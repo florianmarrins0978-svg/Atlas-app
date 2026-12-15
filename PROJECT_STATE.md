@@ -1,5 +1,9 @@
 # État du projet
 
+## L'ASSISTANT CONNAÎT LES ÉCRANS AJOUTÉS DEPUIS NOVEMBRE (15 décembre 2026) : SUR `claude/hopeful-fermi-tlu0vz`, PAS SUR `main`
+
+Sa demande : *« si un utilisateur a la moindre question, il doit pouvoir se retourner sur lui »*. Cent fiches neuves du mode d'emploi (459 au lieu de 359), seize fiches anciennes corrigées, et un garde-fou : `test-mode-emploi.ts` refuse un écran sans fiche (`ARCHITECTURE.md` §691). 553 questions éprouvées. Joué ici : `test-mode-emploi` (39 sur 39), types, lint, contrôles de forme. **Niveau 3** (les fiches nomment l'argent et les rôles) : la batterie attend son « oui », et `test-assistant-explique-l-appli` avec elle (elle vide la base). Écrans pas regardés. `docs/assistant-ce-qu-il-ignorait.md`.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS UNE ERREUR
 
 Sa demande : *« Faut 0 erreur ! »*. `test-devis-complet-e2e` lisait la base à heure fixe pendant que le devis enregistre ses cases l'une après l'autre : elle attend désormais en base ce qu'elle affirme (reproduit en ralentissant les envois, aucune case perdue). `test-main-oeuvre-sur-une-ligne-e2e` attendait une carte que sa règle des trois choix retenus ne montrait plus : `oublierLeChoixDeMainOeuvre` (`scripts/_main-oeuvre-e2e.ts`). `docs/rouges-du-devis-dans-la-batterie.md`.

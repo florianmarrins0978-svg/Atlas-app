@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ L'ASSISTANT : CENT FICHES NEUVES ATTENDENT LA BATTERIE (15 décembre 2026)
+
+Sur `claude/hopeful-fermi-tlu0vz`. Niveau 3 : `npm run verifier:avant-livraison`, **sur son « oui »**, puis `main`. Elle joue aussi `test-assistant-explique-l-appli`, pas jouée ici (elle vide la base). Après : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
+
+Restés ouverts, hors de ce lot :
+
+- **les conditions générales** n'ont pas le téléphone de Scaleway (« [À COMPLÉTER] ») ni le contrat de sous-traitance des données : la fiche `atlas-securite` ne dit que ce qui est écrit ;
+- **« Ajouter sans son accord »** (commencer avant la fin du délai) : la fiche ne dit pas ce que la loi en dit. À écrire seulement s'il le veut, et avec une source.
+
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 
 Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a

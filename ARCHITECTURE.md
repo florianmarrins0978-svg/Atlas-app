@@ -40219,3 +40219,32 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 (`ouvrableParLeClient`, comme le devis). Ouvert par la redirection de port,
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
+## §691 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
+
+**Sa demande du 15 décembre 2026** : *« je pense que l'assistant n'est pas au
+fait de toutes les nouvelles tâches qu'un utilisateur peut faire »*. Il avait
+raison : dix-neuf écrans n'avaient aucune fiche (Pour mon comptable, Ma
+banque, Mon année, Véhicules, Organigramme, Fournisseurs, Numéros de compte,
+Il vous a payé…), et seize fiches décrivaient un écran qui avait changé.
+
+**La racine** : rien ne reliait un écran neuf à ce que l'assistant sait. Les
+fiches s'écrivaient quand une session y pensait, et le contrôle ne vérifiait
+que les fiches existantes, jamais celles qui manquaient.
+
+`test-mode-emploi.ts` lit donc chaque `src/app/**/page.tsx` et refuse celle
+qu'aucune fiche ne couvre. Couvrir, c'est : une `source` ou un `ailleurs` dans
+le dossier de la page, la page elle-même, ou un fichier qu'elle importe
+directement. Une page sans geste à expliquer (une redirection, les maquettes,
+un écran de l'éditeur) s'inscrit dans `ECRANS_SANS_FICHE` avec sa raison, et
+le contrôle refuse une exception qui ne désigne plus rien. Il est vu rouge sans
+fiches.
+
+Écarté : décrire les écrans au modèle dans sa consigne. Une consigne ne se
+confronte pas au code, et `CLAUDE.md` §5 quater le dit pour les gestes ; la
+fiche, elle, porte ses preuves et rougit le jour où un bouton change de nom.
+Écarté aussi : couvrir par le seul dossier de la page. Ma banque se règle sur
+un composant qu'elle importe ; le dossier aurait demandé une fiche en double.
+
+Ce que le contrôle ne voit pas : un geste neuf AJOUTÉ à un écran déjà couvert.
+Celui-là reste au jugement de la session qui l'ajoute.
+

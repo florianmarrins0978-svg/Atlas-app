@@ -38,6 +38,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
       "Tapez les six chiffres reçus par e-mail, puis « Continuer ». Pas reçu, ou le code a expiré ? Touchez « Renvoyer le code ».",
     source: "src/components/atlas/SaisieDuCode.tsx",
     preuves: ["Le code reçu par e-mail", "Renvoyer le code", '"Continuer"'],
+    ailleurs: [{ source: "src/app/verifier-email/EcranDuCode.tsx", preuves: ["<SaisieDuCode"] }],
   },
   {
     id: "arrivee-se-connecter",
@@ -558,14 +559,21 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     intitule: "Noter l'absence d'un salarié (congé, arrêt, déplacement)",
     motsCles: ["absence", "absent", "conge", "conges", "vacances", "arret", "maladie", "noter", "indisponible", "gars"],
     geste:
-      "Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Noter l’absence ». " +
+      "Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Pourquoi » : Congé, " +
+      "Maladie, Sans solde, Déplacement, Formation ou Autre. Une « Note » reste pour vous. Puis « Noter l’absence ». " +
       "Pour l'effacer, touchez la croix sur sa ligne.",
     reserve:
       "Il faut au moins un salarié : seul, posez vos congés dans votre agenda relié. " +
-      "Les absences demandent la formule Entreprise.",
+      "Un déplacement ou une formation comptent comme travaillés. Les absences demandent la formule Entreprise.",
     source: "src/app/reglages/AbsencesEquipe.tsx",
-    preuves: ["+ Noter une absence", "Noter l’absence", "Retirer l'absence de", "reliez votre agenda"],
-    ailleurs: [{ source: "src/app/reglages/equipe/page.tsx", preuves: ['<FonctionReservee fonction="absences" />'] }],
+    preuves: ["+ Noter une absence", "Noter l’absence", "Retirer l'absence de", "reliez votre agenda", 'libelle="Pourquoi"', "<ChoixDeLaNature", 'libelle="Note"'],
+    ailleurs: [
+      { source: "src/app/reglages/equipe/page.tsx", preuves: ['<FonctionReservee fonction="absences" />'] },
+      {
+        source: "src/lib/nature-absence.ts",
+        preuves: ['conge: "Congé"', 'sans_solde: "Sans solde"', 'deplacement: "Déplacement"', 'return nature === "deplacement" || nature === "formation"'],
+      },
+    ],
   },
   {
     id: "reglages-fin-chantier",
@@ -747,7 +755,8 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     motsCles: ["formule", "abonner", "offre", "entreprise", "prix", "annuel", "mois", "annee", "changer", "coute", "abonnement", "prix d'atlas"],
     geste:
       "Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », " +
-      "touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle, ou « Passer à » elle une fois abonné.",
+      "touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle ; une fois abonné, « Passer à » elle, " +
+      "puis « Confirmer ».",
     // Les prix sont LUS dans `FORMULES`, jamais recopiés : l'écran les lit là
     // aussi, et une hausse ne laissera pas l'assistant sur l'ancien tarif.
     reserve:
@@ -756,6 +765,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
       ".",
     source: "src/app/reglages/abonnement/AbonnementClient.tsx",
     preuves: ["Au mois", "À l’année, 2 mois offerts", "S’abonner à", "Passer à", "FORMULES"],
+    ailleurs: [{ source: "src/app/reglages/abonnement/ConfirmerLeChangement.tsx", preuves: ['"Confirmer"'] }],
   },
   // --- Moi ----------------------------------------------------------------------
   {
@@ -908,11 +918,13 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ecran: "Mon entreprise",
     ou: "Réglages, puis Mon entreprise",
     intitule: "Changer le nom, l'adresse, le SIRET, l'IBAN de l'entreprise",
-    motsCles: ["entreprise", "identite", "nom", "adresse", "siret", "iban", "tva", "coordonnees", "siege", "numero"],
-    geste: "Ouvrez « Mon entreprise », corrigez le champ, puis « Enregistrer ».",
-    reserve: "Ces informations figurent en tête de chaque devis et de chaque facture.",
+    motsCles: ["entreprise", "identite", "nom", "adresse", "siret", "iban", "tva", "coordonnees", "siege", "numero", "registre"],
+    geste:
+      "Ouvrez « Mon entreprise », corrigez le champ, puis « Enregistrer ». Le SIRET tapé, la fiche du registre paraît " +
+      "dessous : « Reprendre ces informations » remplit le nom, la forme et l'adresse.",
+    reserve: "Ces informations figurent en tête de chaque devis et de chaque facture. Le SIREN se lit dans le SIRET.",
     source: "src/app/reglages/identite/IdentiteClient.tsx",
-    preuves: ["Nom de l'entreprise", "Adresse du siège", "Enregistrer"],
+    preuves: ["Nom de l'entreprise", "Adresse du siège", "Enregistrer", 'etiquette="SIRET"', "Reprendre ces informations", "Nom, forme et adresse repris du registre."],
   },
   {
     id: "reglages-grilles",
@@ -949,7 +961,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     // remettrait dans sa tête la confusion qu'on vient de retirer du code.
     intitule: "Régler combien de chantiers partent en même temps, vos salariés et leurs absences",
     motsCles: ["equipe", "equipes", "salarie", "salaries", "nom", "prenom", "gars", "absence", "conge", "vacances", "combien", "partent"],
-    geste: "Ouvrez « Équipe » : le nombre de chantiers menés en même temps, vos salariés et leurs absences s'y règlent.",
+    geste:
+      "Ouvrez « Équipe » : les accès à Cause, le nombre de chantiers menés en même temps, vos salariés, " +
+      "leurs jours travaillés, leurs absences et leurs zones de déplacement s'y règlent.",
+    reserve: "Réservé au patron.",
     source: "src/lib/rubriques-reglages.ts",
     preuves: ["Équipe"],
   },

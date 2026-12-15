@@ -58,8 +58,8 @@
 <body>
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
-<p><em>Engendré le 2026-12-07 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>421 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><em>Engendré le 2026-12-15 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
+<p><strong>553 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -67,14 +67,21 @@
 <p>Il présente l'écran Planning, geste par geste, puis détaille celui qu'on lui redemande :</p>
 <ul>
 <li>Ouvrir le planning, le calendrier</li>
+<li>Commencer avant la fin du délai de rétractation de 14 jours</li>
 <li>Déplacer un chantier à un autre jour, ou seulement sa matinée ou son après-midi</li>
 <li>Enlever un chantier d'un jour du planning, sans le supprimer</li>
 <li>Donner la feuille de chantier à l'équipe, le devis sans les prix</li>
 <li>Changer de mois dans le calendrier</li>
 <li>Voir ce qui est posé un jour donné, le matin et l'après-midi</li>
 <li>Comprendre les couleurs des jours du calendrier</li>
+<li>Changer les couleurs du planning, des jours fériés et de l'école</li>
+<li>Voir les jours fériés, et poser un chantier un jour férié</li>
+<li>Voir les jours d'école d'un apprenti au planning</li>
+<li>Que veut dire la goutte sur un jour du planning</li>
+<li>Envoyer au client les dates des passages de son contrat d'entretien</li>
 <li>Poser directement un client sur un jour, sans devis</li>
 <li>Bloquer du temps pour autre chose qu'un chantier : banque, livraison, formation</li>
+<li>Mettre au planning un client que vous facturez avec un autre logiciel</li>
 <li>Poser un client sans date depuis la liste du bas</li>
 <li>Annuler la pose qu'on vient de faire</li>
 <li>Supprimer un chantier qui attend une date</li>
@@ -97,6 +104,7 @@
 <li>Y aller, appeler le client, copier l'adresse</li>
 <li>Voir les sept jours d'avant ou d'après</li>
 <li>Voir les sept jours sous le calendrier</li>
+<li>Noter les heures de chacun pour l'attestation fiscale du client</li>
 </ul>
 <h3 id="-comment-fonctionnent-les-chantiers--">« Comment fonctionnent les chantiers ? »</h3>
 <p>Il présente l'écran Chantiers, geste par geste, puis détaille celui qu'on lui redemande :</p>
@@ -116,6 +124,7 @@
 <li>Retirer un chantier de la liste, devis pas encore écrit</li>
 <li>Annuler une suppression qu'on vient de faire</li>
 <li>Reprendre un chantier là où on s'est arrêté</li>
+<li>Le rappel du contrôle technique d'un véhicule, et le faire partir une fois passé</li>
 </ul>
 <h3 id="-comment-fonctionne-le-devis--">« Comment fonctionne le devis ? »</h3>
 <p>Il présente l'écran Devis, geste par geste, puis détaille celui qu'on lui redemande :</p>
@@ -134,7 +143,7 @@
 <li>Reprendre le prix d'un chantier comparable</li>
 <li>Donner un titre au devis</li>
 <li>Mettre deux taux de TVA sur un même devis</li>
-<li>Passer une ligne d'une TVA à l'autre</li>
+<li>Déplacer une ligne, ou la passer d'une TVA à l'autre</li>
 <li>Retirer une catégorie de TVA</li>
 <li>Ajouter de la main d'œuvre au devis</li>
 <li>Demander un acompte sur le devis</li>
@@ -149,6 +158,7 @@
 <li>Le devis ne se modifie plus, que faire</li>
 <li>Proposer deux dates au choix du client</li>
 <li>Laisser ou non le client proposer une autre date</li>
+<li>Envoyer un devis sans proposer de date</li>
 <li>Changer la durée du chantier avant d'envoyer</li>
 <li>Voir si l'équipe est libre un jour donné</li>
 <li>Enlever ou déplacer un jour proposé</li>
@@ -161,7 +171,18 @@
 <li>Reprendre un devis refusé ou dont le lien a expiré</li>
 <li>Retirer une ligne du devis</li>
 <li>Voir le devis tel que le client le recevra</li>
+<li>Lier plusieurs lignes en un seul forfait</li>
+<li>Délier un forfait pour retrouver ses lignes</li>
+<li>Mettre en gras, en couleur, surligner ou faire une liste dans la description</li>
+<li>Dicter la ponctuation et la mise en forme : deux points, à la ligne, en gras</li>
+<li>Retrouver la signature du client sur un devis accepté</li>
+<li>Commencer une nouvelle page ou ajouter un espace dans le PDF du devis</li>
+<li>Prendre le prix d'achat d'un fournisseur pour une ligne</li>
+<li>Augmenter les prix d'un devis repris, ou prendre ceux de ma grille</li>
+<li>Faire un devis de sous-traitance, en autoliquidation</li>
+<li>Pourquoi mon devis ou ma facture n'a pas de TVA</li>
 <li>Le lien du devis envoyé au client est-il sûr</li>
+<li>Mettre le crédit d'impôt sur un devis ou une facture</li>
 </ul>
 <h3 id="-comment-fonctionne-la-facture--">« Comment fonctionne la facture ? »</h3>
 <p>Il présente l'écran Facture, geste par geste, puis détaille celui qu'on lui redemande :</p>
@@ -170,6 +191,7 @@
 <li>Donner un titre à la facture</li>
 <li>Mettre la facture à jour après avoir renvoyé un devis corrigé</li>
 <li>Écrire les lignes d'une facture faite sans devis</li>
+<li>Facturer en sous-traitance, en autoliquidation</li>
 <li>Marquer la facture acquittée, tout est déjà payé</li>
 <li>Télécharger la facture, la garder sur le téléphone</li>
 <li>Envoyer la facture au client</li>
@@ -182,6 +204,7 @@
 <li>Changer la date d'échéance d'une facture</li>
 <li>Voir la facture en PDF</li>
 <li>Faire une facture de situation, facturer en plusieurs fois</li>
+<li>Envoyer à l'Urssaf la facture d'un client inscrit à l'avance immédiate</li>
 </ul>
 <h3 id="-comment-fonctionne-la-tva--">« Comment fonctionne la tva ? »</h3>
 <p>Il présente l'écran Ma TVA, geste par geste, puis détaille celui qu'on lui redemande :</p>
@@ -200,6 +223,9 @@
 <li>Voir toutes les factures pas encore payées</li>
 <li>Prévenir un client que votre IBAN a changé</li>
 <li>Savoir combien de TVA déclarer</li>
+<li>Noter la facture d'un sous-traitant en autoliquidation</li>
+<li>Ajouter une facture de fournisseur reçue en PDF</li>
+<li>Se faire payer plus de 1 000 € en espèces</li>
 </ul>
 <h3 id="-comment-fonctionne-longlet-terminés--">« Comment fonctionne l'onglet terminés ? »</h3>
 <p>Il présente l'écran Terminés, geste par geste, puis détaille celui qu'on lui redemande :</p>
@@ -211,6 +237,7 @@
 <li>Voir le montant facturé d'un chantier</li>
 <li>Ranger une facture que le client ne paiera pas</li>
 <li>Retrouver les chantiers finis qui ne sont pas encore facturés</li>
+<li>Envoyer à ses clients leur attestation fiscale de l'année</li>
 </ul>
 <h2 id="la-sécurité">La sécurité</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -220,11 +247,11 @@
 </tr></thead><tbody>
 <tr>
 <td>Est-ce que atlas est sécurisé</td>
-<td>Les échanges avec Cause sont toujours chiffrés (https). Chaque entreprise est cloisonnée dans la base elle-même : aucune autre n'y a accès. Votre mot de passe est gardé chiffré, les essais répétés sont freinés, et vous pouvez entrer avec Face ID. Le chiffrement des données sur le disque dépend de l'hébergeur, qui n'est pas encore désigné.</td>
+<td>Les échanges avec Cause sont toujours chiffrés (https). Chaque entreprise est cloisonnée dans la base elle-même : aucune autre n'y a accès. Votre mot de passe est gardé chiffré, les essais répétés sont freinés, et vous pouvez entrer avec Face ID. Cause est hébergé chez Scaleway. Le chiffrement des données sur ses disques n'est pas écrit dans les conditions.</td>
 </tr>
 <tr>
 <td>Mes données sont-elles chiffrées</td>
-<td>Les échanges avec Cause sont toujours chiffrés (https). Chaque entreprise est cloisonnée dans la base elle-même : aucune autre n'y a accès. Votre mot de passe est gardé chiffré, les essais répétés sont freinés, et vous pouvez entrer avec Face ID. Le chiffrement des données sur le disque dépend de l'hébergeur, qui n'est pas encore désigné.</td>
+<td>Les échanges avec Cause sont toujours chiffrés (https). Chaque entreprise est cloisonnée dans la base elle-même : aucune autre n'y a accès. Votre mot de passe est gardé chiffré, les essais répétés sont freinés, et vous pouvez entrer avec Face ID. Cause est hébergé chez Scaleway. Le chiffrement des données sur ses disques n'est pas écrit dans les conditions.</td>
 </tr>
 <tr>
 <td>Mon mot de passe est-il protégé</td>
@@ -248,7 +275,7 @@
 </tr>
 <tr>
 <td>Est-ce qu'il y a une double authentification</td>
-<td>Allumez Double vérification, ajoutez Cause à votre appli d'authentification (Google Authenticator, par exemple), tapez le premier code qu'elle affiche, puis gardez vos codes de secours. Ensuite, chaque connexion par mot de passe demande le code de l'appli. Face ID entre sans code.</td>
+<td>Allumez Double vérification, ajoutez Cause à votre appli d'authentification (Google Authenticator, par exemple), tapez le premier code qu'elle affiche, puis gardez vos codes de secours. Ensuite, chaque connexion par mot de passe demande le code de l'appli, ou « Utiliser un code de secours » sans le téléphone. Face ID entre sans code.</td>
 </tr>
 <tr>
 <td>Mes concurrents peuvent-ils voir mes clients</td>
@@ -362,7 +389,7 @@
 </tr>
 <tr>
 <td>Comment gérer les absences de mes gars</td>
-<td><em>« Réglages » dans la barre du bas, puis Équipe, bloc Absences.</em> Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Noter l’absence ». Pour l'effacer, touchez la croix sur sa ligne. Il faut au moins un salarié : seul, posez vos congés dans votre agenda relié. Les absences demandent la formule Entreprise.</td>
+<td><em>« Réglages » dans la barre du bas, puis Équipe, bloc Absences.</em> Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Pourquoi » : Congé, Maladie, Sans solde, Déplacement, Formation ou Autre. Une « Note » reste pour vous. Puis « Noter l’absence ». Pour l'effacer, touchez la croix sur sa ligne. Il faut au moins un salarié : seul, posez vos congés dans votre agenda relié. Un déplacement ou une formation comptent comme travaillés. Les absences demandent la formule Entreprise.</td>
 </tr>
 <tr>
 <td>Comment ranger mes photos de chantier</td>
@@ -370,11 +397,11 @@
 </tr>
 <tr>
 <td>Qu'est-ce que je peux demander à l'assistant</td>
-<td>L'assistant lit vos chantiers, devis, factures, planning et tarifs. Demandez-lui par exemple « qui me doit de l'argent », « combien j'ai encaissé en septembre », « qu'est-ce que j'ai demain » ou « crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et n'écrit rien sans votre validation.</td>
+<td>L'assistant lit vos chantiers, clients, devis, factures, planning et tarifs, mais aussi votre banque reliée, vos tickets, les factures de vos fournisseurs, vos bilans et les papiers des véhicules. Demandez-lui par exemple « qui me doit de l'argent », « combien j'ai dépensé en octobre », « l'assurance du camion » ou « crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et n'écrit rien sans votre validation.</td>
 </tr>
 <tr>
 <td>L'assistant peut-il me dire qui me doit de l'argent</td>
-<td>L'assistant lit vos chantiers, devis, factures, planning et tarifs. Demandez-lui par exemple « qui me doit de l'argent », « combien j'ai encaissé en septembre », « qu'est-ce que j'ai demain » ou « crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et n'écrit rien sans votre validation.</td>
+<td>L'assistant lit vos chantiers, clients, devis, factures, planning et tarifs, mais aussi votre banque reliée, vos tickets, les factures de vos fournisseurs, vos bilans et les papiers des véhicules. Demandez-lui par exemple « qui me doit de l'argent », « combien j'ai dépensé en octobre », « l'assurance du camion » ou « crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et n'écrit rien sans votre validation.</td>
 </tr>
 <tr>
 <td>Qui peut lire mes devis</td>
@@ -413,15 +440,15 @@
 </tr></thead><tbody>
 <tr>
 <td>Comment on ajoute un client au planning</td>
-<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis « Un client ». Tapez son nom et touchez-le s'il est proposé, choisissez « Matin », « Après-midi » ou « Journée », puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. « Annuler » ramène aux trois choix.</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. « Annuler » referme sans rien poser.</td>
 </tr>
 <tr>
 <td>Comment ajouter un client en attente</td>
-<td>Touchez d'abord le jour dans le calendrier, ouvrez la barre du bas (« À poser sur… »), puis touchez le nom du client. Sans jour touché, la liste montre les clients « en attente d'un jour » sans pouvoir les poser.</td>
+<td>Touchez d'abord le jour dans le calendrier, ouvrez la barre du bas (« À poser sur… »), puis touchez le nom du client. Sans jour touché, la liste montre les clients « en attente d'un jour » sans pouvoir les poser. Un chantier de plusieurs jours se pose jour par jour ; sans durée connue, le tiroir se referme et ses cases s'ouvrent dans la carte du jour.</td>
 </tr>
 <tr>
 <td>Comment ajouter autre chose au planning</td>
-<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis « Autre chose ». Écrivez ce que c'est, choisissez le moment, puis « Poser ».</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis sur l'onglet « Autre chose ». Écrivez ce que c'est, sous « Durée du chantier » cochez « Matin », « Après-midi », ou les deux, puis « Poser ». L'adresse, le téléphone et les « Travaux à faire » sont facultatifs. Sans ce que c'est ni la durée, rien ne se pose. Rien de ce qui est noté ici ne donne de devis ni de facture.</td>
 </tr>
 <tr>
 <td>Comment mettre un salarié absent</td>
@@ -433,23 +460,23 @@
 </tr>
 <tr>
 <td>Comment affilier un salarié à un chantier</td>
-<td><em>« Planning » dans la barre du bas, puis le jour du chantier.</em> Ouvrez le jour, touchez « + Salarié » ou les noms en face du matin ou de l'après-midi, touchez les noms à cocher ou décocher, puis « Fermer ». Il faut des salariés déclarés dans Réglages, Équipe. Un salarié absent ce jour-là est grisé.</td>
+<td><em>« Planning » dans la barre du bas, puis le jour du chantier.</em> Ouvrez le jour, touchez « + Salarié » ou les noms en face du matin ou de l'après-midi, touchez les noms à cocher ou décocher, puis « Valider ». Il faut des salariés déclarés dans Réglages, Équipe. Pour vous cocher vous-même, allumez l'interrupteur de votre ligne, « Sur les chantiers », en tête d'Équipe. Un salarié absent ce jour-là est grisé.</td>
 </tr>
 <tr>
 <td>Que veulent dire les couleurs du planning</td>
-<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : toutes vos équipes sont prises. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme un chantier. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
+<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : le nombre de chantiers par jour est atteint, ou tout le monde est pris. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme quelqu'un de pris. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
 </tr>
 <tr>
 <td>Que signifie au-delà</td>
-<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : toutes vos équipes sont prises. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme un chantier. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
+<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : le nombre de chantiers par jour est atteint, ou tout le monde est pris. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme quelqu'un de pris. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
 </tr>
 <tr>
 <td>Que veut dire au-delà sur le planning</td>
-<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : toutes vos équipes sont prises. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme un chantier. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
+<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : le nombre de chantiers par jour est atteint, ou tout le monde est pris. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme quelqu'un de pris. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
 </tr>
 <tr>
 <td>Pourquoi le jour est en au-delà</td>
-<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : toutes vos équipes sont prises. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme un chantier. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
+<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : le nombre de chantiers par jour est atteint, ou tout le monde est pris. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme quelqu'un de pris. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
 </tr>
 <tr>
 <td>Comment faire pour que au-delà soit à partir de deux chantiers</td>
@@ -476,7 +503,7 @@
 </tr>
 <tr>
 <td>Combien coûte l'abonnement</td>
-<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle, ou « Passer à » elle une fois abonné. Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
+<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle ; une fois abonné, « Passer à » elle, puis « Confirmer ». Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
 </tr>
 <tr>
 <td>Est-ce qu'il y a un essai gratuit</td>
@@ -500,7 +527,7 @@
 </tr>
 <tr>
 <td>Comment exporter mes factures pour mon comptable</td>
-<td>Ouvrez Mes données, puis « Télécharger mes données » : le fichier range vos factures en PDF, dossier par client et par chantier, avec vos devis. La TVA à déclarer est dans « Terminés », « Ma TVA à déclarer ».</td>
+<td>Touchez « Terminés », puis « Pour mon comptable » et « Mes dossiers justifiés » : chaque dossier arrêté s'y trouve en PDF, Excel et FEC. « Envoyer au comptable » lui donne un lien privé, et « Votre comptable » lui ouvre un accès. Fermé au commercial et au salarié.</td>
 </tr>
 <tr>
 <td>Je suis auto-entrepreneur sans tva comment je fais</td>
@@ -508,7 +535,7 @@
 </tr>
 <tr>
 <td>Le client peut signer le devis en ligne ?</td>
-<td>Le client coche la date qui lui va, puis appuie sur « J'accepte ce devis ». Son accord est horodaté et gardé avec le devis. La date est alors retenue dans votre planning.</td>
+<td>Le client coche la date qui lui va et appuie sur « J'accepte ce devis » : la feuille « Votre signature » s'ouvre. Il signe au doigt dans le cadre, puis appuie de nouveau sur « J'accepte ce devis ». Sans signature, rien ne part ; « Effacer » recommence le trait. Son accord est horodaté et gardé avec le devis, et la date est retenue dans votre planning.</td>
 </tr>
 <tr>
 <td>Comment supprimer une facture</td>
@@ -520,11 +547,11 @@
 </tr>
 <tr>
 <td>Comment faire un contrat d'entretien</td>
-<td><em>« Chantiers » dans la barre du bas, puis « Vos clients », puis son nom.</em> Ouvrez la fiche du client, puis « Contrat d’entretien ». Choisissez les prestations, les passages par mois, le prix du passage, la durée et la facturation, puis envoyez-le au client. Une fois accepté, chaque passage arrive au planning, à poser.</td>
+<td><em>« Chantiers » dans la barre du bas, puis « Vos clients », puis son nom.</em> Ouvrez la fiche du client, puis « Contrat d’entretien ». Choisissez les prestations, les passages par mois, le prix du passage, la durée et la facturation, puis « Envoyer à » votre client. Il le signe du doigt sur son lien. Accepté, ses passages arrivent dans « Sans date » le 20 du mois d'avant. La fiche du contrat dit « Envoyé le », « Accepté le » ou « Refusé le » ; « Voir le contrat en PDF » l'ouvre.</td>
 </tr>
 <tr>
 <td>Comment voir mon chiffre d'affaires</td>
-<td>Cause n'a pas d'écran de chiffre d'affaires : demandez-le à l'assistant, par exemple « combien j'ai facturé en septembre » ou « combien j'ai encaissé cette année ».</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon année ».</em> Ouvrez « Mon année » : le chiffre d'affaires facturé cette année, face à votre objectif et à l'an dernier. Pour une autre période, demandez à l'assistant, par exemple « combien j'ai facturé en septembre ». Le patron et la facturation ouvrent « Mon année » ; un commercial ou un salarié, non.</td>
 </tr>
 <tr>
 <td>Comment importer mes clients depuis excel</td>
@@ -536,7 +563,7 @@
 </tr>
 <tr>
 <td>L'assistant peut-il envoyer le devis à ma place ?</td>
-<td>L'assistant lit vos chantiers, devis, factures, planning et tarifs. Demandez-lui par exemple « qui me doit de l'argent », « combien j'ai encaissé en septembre », « qu'est-ce que j'ai demain » ou « crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et n'écrit rien sans votre validation.</td>
+<td>L'assistant lit vos chantiers, clients, devis, factures, planning et tarifs, mais aussi votre banque reliée, vos tickets, les factures de vos fournisseurs, vos bilans et les papiers des véhicules. Demandez-lui par exemple « qui me doit de l'argent », « combien j'ai dépensé en octobre », « l'assurance du camion » ou « crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et n'écrit rien sans votre validation.</td>
 </tr>
 <tr>
 <td>Combien de salariés je peux ajouter</td>
@@ -564,7 +591,7 @@
 </tr>
 <tr>
 <td>C'est quoi le prix d'atlas</td>
-<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle, ou « Passer à » elle une fois abonné. Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
+<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle ; une fois abonné, « Passer à » elle, puis « Confirmer ». Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
 </tr>
 <tr>
 <td>J'ai un souci avec l'appli à qui je m'adresse</td>
@@ -592,7 +619,7 @@
 </tr>
 <tr>
 <td>Comment ajouter mon numéro de siret</td>
-<td>Ouvrez « Mon entreprise », corrigez le champ, puis « Enregistrer ». Ces informations figurent en tête de chaque devis et de chaque facture.</td>
+<td>Ouvrez « Mon entreprise », corrigez le champ, puis « Enregistrer ». Le SIRET tapé, la fiche du registre paraît dessous : « Reprendre ces informations » remplit le nom, la forme et l'adresse. Ces informations figurent en tête de chaque devis et de chaque facture. Le SIREN se lit dans le SIRET.</td>
 </tr>
 <tr>
 <td>Comment envoyer la feuille de route à mes gars</td>
@@ -647,11 +674,11 @@
 </tr>
 <tr>
 <td>Comment faire disparaître une carte notification</td>
-<td><em>« Chantiers », les cartes en haut de la liste.</em> Touchez « J'ai vu » sous la carte. Un rappel revient après son délai si rien n'a bougé. Un contrôle de véhicule revient le lendemain de sa date limite s'il n'est pas passé, en rouge et sans « J'ai vu ».</td>
+<td><em>« Chantiers », les cartes en haut de la liste.</em> Touchez « J'ai vu » sous la carte. Un rappel revient après son délai si rien n'a bougé. Un contrôle de véhicule revient le jour de sa date limite s'il n'est pas passé, sans « J'ai vu », et rouge dès le lendemain.</td>
 </tr>
 <tr>
 <td>Enlever le rappel du contrôle technique du camion</td>
-<td><em>« Chantiers », les cartes en haut de la liste.</em> Touchez « J'ai vu » sous la carte. Un rappel revient après son délai si rien n'a bougé. Un contrôle de véhicule revient le lendemain de sa date limite s'il n'est pas passé, en rouge et sans « J'ai vu ».</td>
+<td><em>« Chantiers », les cartes en haut de la liste.</em> Touchez « J'ai vu » sous la carte. Un rappel revient après son délai si rien n'a bougé. Un contrôle de véhicule revient le jour de sa date limite s'il n'est pas passé, sans « J'ai vu », et rouge dès le lendemain.</td>
 </tr>
 <tr>
 <td>Voir les autres cartes de notifications</td>
@@ -894,7 +921,7 @@
 </tr>
 <tr>
 <td>Comment deplacer une ligne vers l'autre tva</td>
-<td>Gardez le doigt appuyé sur la ligne, puis choisissez « Vers la TVA » voulue, ou « Vers une TVA » pour en créer une. L'appui long ne marche que si le devis a déjà deux TVA, et pas sur un devis parti.</td>
+<td>Gardez le doigt appuyé sur la ligne : elle se soulève. Glissez-la plus haut ou plus bas, jusque dans une autre TVA, puis lâchez. Lâchée sans bouger, choisissez « Vers la TVA » voulue, ou « Vers une TVA » pour en créer une. Pas sur un devis parti. Lâchée sans bouger, la ligne ne propose une autre TVA que si le devis en a déjà deux.</td>
 </tr>
 <tr>
 <td>Comment supprimer une categorie de tva</td>
@@ -902,7 +929,7 @@
 </tr>
 <tr>
 <td>Ou je mets la main d'oeuvre pour le credit d'impot</td>
-<td>Appuyez sur « Main d’œuvre », à côté de « + Ajouter une ligne » dans la TVA voulue : le calcul se montre, avec les hommes, la durée et votre prix du jour par homme. « Mes partenaires », à droite du titre, prend le prix d’un partenaire avec votre marge. « Ajouter la main d’œuvre » pose la ligne. Rouverte, la feuille repart de votre ligne, ou de vos travaux quand elle y est répartie, et « Changer la main d’œuvre » la change ; un partenaire a sa propre ligne. « Répartis sur les travaux » la partage sur vos travaux, chacun la reçoit dans son prix, et votre ligne part. « dont main d’œuvre HT » la reprend toute seule. Sans prix du jour par homme ni marge sur la main d’œuvre, la ligne arrive à chiffrer.</td>
+<td>Appuyez sur « Main d’œuvre », à côté de « + Ajouter une ligne » dans la TVA voulue : le calcul se montre, avec les hommes, la durée et votre prix du jour par homme. « Mes partenaires », à droite du titre, prend le prix d’un partenaire avec votre marge. « Ajouter la main d’œuvre » pose la ligne. Rouverte, la feuille repart de votre ligne, et « Ajouter la main d’œuvre » la change ; repartie de vos travaux quand elle y est répartie, « Changer la main d’œuvre » la change ; un partenaire a sa propre ligne. « Répartis sur les travaux » la partage sur vos travaux, chacun la reçoit dans son prix, et votre ligne part. « dont main d’œuvre HT » la reprend toute seule. Sans prix du jour par homme ni marge sur la main d’œuvre, la ligne arrive à chiffrer.</td>
 </tr>
 <tr>
 <td>Comment demander un acompte</td>
@@ -938,7 +965,7 @@
 </tr>
 <tr>
 <td>Ajouter une note ou des conditions au devis</td>
-<td>Touchez la zone sous « Notes / conditions » et écrivez.</td>
+<td>Touchez la zone sous « Notes / conditions » et écrivez. Votre client la lit sur la page de son devis, juste avant « J'accepte ce devis ».</td>
 </tr>
 <tr>
 <td>Comment dicter une correction dans le devis au micro</td>
@@ -959,6 +986,10 @@
 <tr>
 <td>Je ne veux pas que le client propose une autre date</td>
 <td>Allumez ou éteignez « Votre client peut proposer une autre date ». Allumé, il ne voit que vos jours libres. Éteint, il choisit parmi vos dates ou demande une correction.</td>
+</tr>
+<tr>
+<td>Envoyer un devis sans proposer de date</td>
+<td>Ne touchez aucun jour, ou décochez celui que Cause a posé, puis « Envoyer sans date ». Éteint, votre client signe sans date. Allumez « Votre client peut proposer une date » pour qu'il choisisse la sienne parmi vos jours libres.</td>
 </tr>
 <tr>
 <td>Changer la duree du chantier avant d'envoyer</td>
@@ -1006,7 +1037,7 @@
 </tr>
 <tr>
 <td>Comment le client accepte le devis</td>
-<td>Le client coche la date qui lui va, puis appuie sur « J'accepte ce devis ». Son accord est horodaté et gardé avec le devis. La date est alors retenue dans votre planning.</td>
+<td>Le client coche la date qui lui va et appuie sur « J'accepte ce devis » : la feuille « Votre signature » s'ouvre. Il signe au doigt dans le cadre, puis appuie de nouveau sur « J'accepte ce devis ». Sans signature, rien ne part ; « Effacer » recommence le trait. Son accord est horodaté et gardé avec le devis, et la date est retenue dans votre planning.</td>
 </tr>
 <tr>
 <td>Le client peut il proposer une autre date</td>
@@ -1181,7 +1212,7 @@
 </tr>
 <tr>
 <td>Comment scanner un ticket de caisse</td>
-<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, puis « Ajouter aux achats ». Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, puis « Ajouter aux achats ». Une facture reçue en PDF se choisit de la même façon. Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.</td>
 </tr>
 <tr>
 <td>Ajouter un achat à la main pour la tva</td>
@@ -1244,19 +1275,19 @@
 </tr>
 <tr>
 <td>Que veulent dire les couleurs du calendrier</td>
-<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : toutes vos équipes sont prises. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme un chantier. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
+<td>Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. « Incomplet » : il reste de la place. « Complet » : le nombre de chantiers par jour est atteint, ou tout le monde est pris. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme quelqu'un de pris. Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, « au-delà » commence au troisième chantier.</td>
 </tr>
 <tr>
 <td>Comment ajouter un nouveau client directement au planning sans devis</td>
-<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis « Un client ». Tapez son nom et touchez-le s'il est proposé, choisissez « Matin », « Après-midi » ou « Journée », puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. « Annuler » ramène aux trois choix.</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ». Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. « Annuler » referme sans rien poser.</td>
 </tr>
 <tr>
 <td>Comment bloquer du temps pour la banque</td>
-<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis « Autre chose ». Écrivez ce que c'est, choisissez le moment, puis « Poser ».</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis sur l'onglet « Autre chose ». Écrivez ce que c'est, sous « Durée du chantier » cochez « Matin », « Après-midi », ou les deux, puis « Poser ». L'adresse, le téléphone et les « Travaux à faire » sont facultatifs. Sans ce que c'est ni la durée, rien ne se pose. Rien de ce qui est noté ici ne donne de devis ni de facture.</td>
 </tr>
 <tr>
 <td>Comment je pose un client sans date</td>
-<td>Touchez d'abord le jour dans le calendrier, ouvrez la barre du bas (« À poser sur… »), puis touchez le nom du client. Sans jour touché, la liste montre les clients « en attente d'un jour » sans pouvoir les poser.</td>
+<td>Touchez d'abord le jour dans le calendrier, ouvrez la barre du bas (« À poser sur… »), puis touchez le nom du client. Sans jour touché, la liste montre les clients « en attente d'un jour » sans pouvoir les poser. Un chantier de plusieurs jours se pose jour par jour ; sans durée connue, le tiroir se referme et ses cases s'ouvrent dans la carte du jour.</td>
 </tr>
 <tr>
 <td>Je me suis trompé de jour en posant, comment annuler la pose</td>
@@ -1276,15 +1307,15 @@
 </tr>
 <tr>
 <td>Comment reposer la demi journée qui attend</td>
-<td>Ouvrez la barre du bas, touchez la ligne « ½ journée à poser », puis ouvrez un jour et appuyez sur « Poser ici » en face du matin ou de l'après-midi libre. Le même morceau se prend aussi par « Ajouter », puis « Client en attente ».</td>
+<td>Ouvrez la barre du bas, touchez la ligne « une demi-journée à poser », puis ouvrez un jour et appuyez sur « Poser ici » en face du matin ou de l'après-midi libre. Le même morceau se choisit aussi par « Ajouter », sous « En attente d’un jour » : sa case se coche, puis « Poser ».</td>
 </tr>
 <tr>
 <td>Où sont les clients qui choisissent leur date</td>
-<td>Ouvrez la barre du bas : sous « En attente du client », chaque ligne dit « Il choisit sa date ». Le chantier se pose tout seul quand il a choisi.</td>
+<td>Ouvrez la barre du bas : sous « En attente du client », chaque ligne dit « Il choisit sa date », ou « Envoyé sans date » quand il n'a aucune date à choisir. Le chantier se pose tout seul quand il a choisi.</td>
 </tr>
 <tr>
 <td>Comment je choisis quels salariés vont sur le chantier</td>
-<td><em>« Planning » dans la barre du bas, puis le jour du chantier.</em> Ouvrez le jour, touchez « + Salarié » ou les noms en face du matin ou de l'après-midi, touchez les noms à cocher ou décocher, puis « Fermer ». Il faut des salariés déclarés dans Réglages, Équipe. Un salarié absent ce jour-là est grisé.</td>
+<td><em>« Planning » dans la barre du bas, puis le jour du chantier.</em> Ouvrez le jour, touchez « + Salarié » ou les noms en face du matin ou de l'après-midi, touchez les noms à cocher ou décocher, puis « Valider ». Il faut des salariés déclarés dans Réglages, Équipe. Pour vous cocher vous-même, allumez l'interrupteur de votre ligne, « Sur les chantiers », en tête d'Équipe. Un salarié absent ce jour-là est grisé.</td>
 </tr>
 <tr>
 <td>Comment noter qu'un salarié est absent</td>
@@ -1722,7 +1753,7 @@
 </tr>
 <tr>
 <td>Mettre mon logo sur le devis</td>
-<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « Choisir une image ». Un logo déjà posé se remplace par « Changer » ou s'enlève par « Retirer ». PNG ou JPEG, 1,5 Mo au plus.</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis L'allure de mes devis.</em> Touchez « Ajouter un logo ». Chacun se remplace par « Changer » ou s'enlève par « Retirer ». Quatre logos au plus. PNG ou JPEG, 1,5 Mo au plus.</td>
 </tr>
 <tr>
 <td>Changer la couleur et la police du devis</td>
@@ -1754,7 +1785,7 @@
 </tr>
 <tr>
 <td>Noter un congé d'un salarié</td>
-<td><em>« Réglages » dans la barre du bas, puis Équipe, bloc Absences.</em> Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Noter l’absence ». Pour l'effacer, touchez la croix sur sa ligne. Il faut au moins un salarié : seul, posez vos congés dans votre agenda relié. Les absences demandent la formule Entreprise.</td>
+<td><em>« Réglages » dans la barre du bas, puis Équipe, bloc Absences.</em> Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Pourquoi » : Congé, Maladie, Sans solde, Déplacement, Formation ou Autre. Une « Note » reste pour vous. Puis « Noter l’absence ». Pour l'effacer, touchez la croix sur sa ligne. Il faut au moins un salarié : seul, posez vos congés dans votre agenda relié. Un déplacement ou une formation comptent comme travaillés. Les absences demandent la formule Entreprise.</td>
 </tr>
 <tr>
 <td>Exiger une photo en fin de chantier</td>
@@ -1814,7 +1845,7 @@
 </tr>
 <tr>
 <td>Changer de formule d'abonnement</td>
-<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle, ou « Passer à » elle une fois abonné. Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
+<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle ; une fois abonné, « Passer à » elle, puis « Confirmer ». Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
 </tr>
 <tr>
 <td>Changer mon prénom</td>
@@ -1863,6 +1894,554 @@
 <tr>
 <td>Fermer l'assistant</td>
 <td>Touchez la croix en haut à droite de l'assistant, ou de nouveau la pastille ronde.</td>
+</tr>
+</tbody></table></div>
+<h2 id="le-comptable-la-banque-et-la-tva">Le comptable, la banque et la TVA</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Réponse de l'assistant</th>
+</tr></thead><tbody>
+<tr>
+<td>Où je trouve le dossier pour mon comptable</td>
+<td>Touchez « Terminés » dans la barre du bas, puis la case « Pour mon comptable » : le dossier en cours, ses relevés de banque et les lignes à justifier. Fermé au commercial et au salarié.</td>
+</tr>
+<tr>
+<td>Comment je justifie un achat avec le ticket</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « À justifier », touchez « Photographier le ticket » sur la ligne, prenez la photo ou choisissez-la, vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne. Plusieurs tickets du même montant : Cause demande lequel.</td>
+</tr>
+<tr>
+<td>J'ai perdu le ticket de caisse</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sur la ligne à justifier, touchez « Ticket perdu », puis « Valider ». La ligne porte alors la mention « ticket perdu », et sa TVA n'est pas déduite.</td>
+</tr>
+<tr>
+<td>Joindre la facture du fournisseur à un prélèvement</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sur la ligne à justifier, touchez « Joindre la facture », puis « Photographier la facture » (une photo ou un PDF), ou choisissez une facture déjà rangée. Si le total ne se lit pas, Cause vous le fait taper, puis « Joindre ».</td>
+</tr>
+<tr>
+<td>Cette ligne c'est un salaire, pas une facture</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sur la ligne à justifier, touchez « C'est autre chose », puis ce que c'est : un salaire, un loyer, un prêt, pour moi…</td>
+</tr>
+<tr>
+<td>Ce prélèvement c'est mon loyer</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sur la ligne à justifier, touchez « C'est autre chose », puis ce que c'est : un salaire, un loyer, un prêt, pour moi…</td>
+</tr>
+<tr>
+<td>Relier un paiement reçu sur le compte à sa facture</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sur la ligne d'entrée à justifier, touchez « Choisir la facture », puis celle qui attend ce paiement, ou « Une facture faite hors de Cause ». Celles qui tombent juste viennent en premier.</td>
+</tr>
+<tr>
+<td>Le ticket n'a pas le même montant que la banque</td>
+<td>Cause écrit « Pas le même montant » et montre les deux. Touchez « La joindre quand même », ou choisissez une autre pièce. Pour un paiement en plusieurs fois, « Elle paie une partie ».</td>
+</tr>
+<tr>
+<td>À quoi sert le bouton check up</td>
+<td>En bas de « Pour mon comptable », touchez « Check up » : Cause relie ce qu'il reconnaît et dit ce qui attend votre réponse. Le bouton n'apparaît qu'avec une banque reliée ou des lignes de banque.</td>
+</tr>
+<tr>
+<td>Voir mes relevés de banque du trimestre</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Mes relevés », touchez « Dossier en cours » ou la case de l'année, choisissez « Mois », « Trimestre » ou « Année », puis touchez une période : ses lignes, avec « Tout », « À justifier » et une pastille par catégorie.</td>
+</tr>
+<tr>
+<td>Changer la catégorie d'une dépense</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Ouvrez la période et touchez la ligne. Si elle a sa pièce, touchez encore sa catégorie. Puis choisissez la bonne. « Reprendre celle que dit la pièce » revient à la catégorie d'origine.</td>
+</tr>
+<tr>
+<td>J'ai relié le mauvais ticket</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Ouvrez la période, touchez la ligne, puis « Ce n'est pas le bon ticket » (ou « la bonne facture »).</td>
+</tr>
+<tr>
+<td>Voir le fichier fec avant de l'arrêter</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Le dossier », touchez « Voir le dossier », puis « PDF », « Excel » ou « FEC ». Une ligne pas encore justifiée n'y est pas : l'écran le dit en tête.</td>
+</tr>
+<tr>
+<td>Comment je clôture mon dossier du mois</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », puis « Arrêter et ranger ». « Corriger » ramène au dossier. Possible une fois toutes les lignes justifiées. Un dossier rangé ne change plus.</td>
+</tr>
+<tr>
+<td>Où sont mes anciens dossiers arrêtés</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Dans « Pour mon comptable », touchez « Mes dossiers justifiés ». Les chevrons changent d'année ; sous chaque dossier, la ligne du PDF l'ouvre, celles de l'Excel et du FEC se téléchargent. Gardés dix ans. Avant l'effacement, une carte prévient : « Télécharger » ou « J'ai compris ».</td>
+</tr>
+<tr>
+<td>Télécharger le fichier excel de mon dossier</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable ».</em> Dans « Pour mon comptable », touchez « Mes dossiers justifiés ». Les chevrons changent d'année ; sous chaque dossier, la ligne du PDF l'ouvre, celles de l'Excel et du FEC se téléchargent. Gardés dix ans. Avant l'effacement, une carte prévient : « Télécharger » ou « J'ai compris ».</td>
+</tr>
+<tr>
+<td>Envoyer mon dossier à mon comptable</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Mes dossiers justifiés ».</em> Sous le dossier, touchez « Envoyer au comptable », puis « Envoyer par e-mail » ou « Copier le lien ». « Voir la page qu'il ouvre » montre ce qu'il verra. Le lien est privé et marche un an. Il y coche chaque ligne, puis signe ou renvoie à corriger.</td>
+</tr>
+<tr>
+<td>Mon comptable a rejeté des lignes</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Mes dossiers justifiés ».</em> Sur la carte « Correction demandée » de l'accueil, touchez « Corriger les lignes ». Chaque ligne « Rejetée par votre comptable » porte sa raison : justifiez-la de nouveau. Quand tout l'est, « Prévenir mon comptable ». Ses corrections arrivent d'elles-mêmes sur son lien.</td>
+</tr>
+<tr>
+<td>Où est l'attestation signée par mon comptable</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Mes dossiers justifiés ».</em> Sur la carte « Votre comptable a signé » de l'accueil, touchez « Ouvrir l'attestation ». Elle reste sous son dossier, « Attestation du comptable », puis « Ouvrir ». S'il a rejeté des lignes, la carte dit « Reprendre les lignes ».</td>
+</tr>
+<tr>
+<td>Ranger le bilan de mon comptable</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Mes dossiers justifiés ».</em> Sous le dossier, touchez « Ajouter le bilan du comptable », puis « Photographier les pages » ou « Choisir le PDF reçu ». « Retirer » l'enlève.</td>
+</tr>
+<tr>
+<td>Inviter mon comptable</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Votre comptable ».</em> Dans « Pour mon comptable », touchez « Votre comptable », tapez son e-mail et son nom, puis « Inviter ». Réservé au patron, trois personnes au plus. Cause peut redemander votre mot de passe.</td>
+</tr>
+<tr>
+<td>Enlever l'accès de mon ancien comptable</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Votre comptable ».</em> Dans « Votre comptable », sous son nom : « Renvoyer » ou « Annuler l'invitation » tant qu'il n'est pas entré, « Retirer l'accès » ensuite. Retiré, plus rien ne s'ouvre pour lui ; ce qu'il a déjà téléchargé reste chez lui.</td>
+</tr>
+<tr>
+<td>Qu'est-ce que mon comptable voit</td>
+<td>Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. Il lit vos dossiers arrêtés en PDF, Excel et FEC, sans rien modifier. Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », dit qui a pris quel fichier.</td>
+</tr>
+<tr>
+<td>Envoyer les jours travaillés de mes salariés au comptable</td>
+<td><em>« Terminés » dans la barre du bas, puis « Pour mon comptable », puis « Jours travaillés ».</em> Dans « Pour mon comptable », sous « Mes salariés », touchez « Jours travaillés ». Les chevrons changent de mois. Touchez un salarié pour corriger ses jours et dire pourquoi, puis « Envoyer à mon comptable » : le PDF part. La ligne n'apparaît qu'avec au moins un salarié réglé dans Équipe. « Remettre le calcul » défait une correction.</td>
+</tr>
+<tr>
+<td>Relier mon compte bancaire</td>
+<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Dans « Pour mon comptable », touchez « Relier ma banque », choisissez « Votre banque », touchez « Relier ma banque », puis donnez votre accord sur le site de la banque. Réservé au patron. Une fois reliée, « Ma banque » apparaît dans Réglages. Accès entreprise à carte : ouvrez la question sous le bouton, puis « Utiliser l'accès entreprise ».</td>
+</tr>
+<tr>
+<td>Est-ce que cause peut payer avec ma banque</td>
+<td>Cause lit les entrées et les sorties. Il ne peut ni payer, ni déplacer de l'argent, et ne met rien au relevé de TVA sans votre oui.</td>
+</tr>
+<tr>
+<td>Un virement reçu, c'est quelle facture</td>
+<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Sur la carte « Virement reçu » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : « Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture. « Annuler » défait la réponse tout de suite après.</td>
+</tr>
+<tr>
+<td>L'accord de ma banque expire</td>
+<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Dans « Ma banque », touchez « Renouveler l'accord » quand il arrive à sa fin. Pour arrêter, « Délier ma banque » en bas. Une carte « Votre banque » prévient sur l'accueil, avec « Renouveler ».</td>
+</tr>
+<tr>
+<td>Délier ma banque</td>
+<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Dans « Ma banque », touchez « Renouveler l'accord » quand il arrive à sa fin. Pour arrêter, « Délier ma banque » en bas. Une carte « Votre banque » prévient sur l'accueil, avec « Renouveler ».</td>
+</tr>
+<tr>
+<td>Changer le numéro de compte d'une catégorie</td>
+<td><em>Réglages, puis « Numéros de compte ».</em> Ouvrez « Numéros de compte », touchez la catégorie, tapez le numéro, puis « Enregistrer ». « Reprendre le numéro proposé » revient à celui de Cause. Le patron les change, la facturation les lit. Ils partent dans le PDF, l'Excel et le FEC.</td>
+</tr>
+<tr>
+<td>Reprendre les numéros de compte de mon comptable</td>
+<td><em>Réglages, puis « Numéros de compte ».</em> Dans « Numéros de compte », touchez « Reprendre ceux de mon comptable », choisissez son FEC, puis « Prendre ces numéros » ou « Garder ceux de Cause ». Réservé au patron.</td>
+</tr>
+<tr>
+<td>Facture de mon sous-traitant en autoliquidation</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket » ou « Écrire à la main », allumez « Autoliquidation », choisissez « Son taux », tapez le « Total hors taxe », puis « Ajouter aux achats ». Ma TVA l'ajoute à la collectée et dit la ligne de la déclaration. En franchise, vous la payez sans la déduire.</td>
+</tr>
+<tr>
+<td>Ajouter une facture fournisseur reçue en pdf</td>
+<td><em>« Terminés » dans la barre du bas, puis « Ma TVA à déclarer ».</em> Touchez « Scanner un ticket », puis choisissez le PDF au lieu d'une photo. Vérifiez les montants lus, puis « Ajouter aux achats ».</td>
+</tr>
+<tr>
+<td>Un client veut me payer 2000 euros en espèces</td>
+<td>Au-delà de 1 000 €, chèque ou virement : la loi interdit les espèces quand le client vit en France. Cause le rappelle dès que vous choisissez les espèces pour une telle somme. L'amende, jusqu'à 5 % de la somme, se partage entre vous et lui.</td>
+</tr>
+<tr>
+<td>Attestation de caisse pour un contrôle des impôts</td>
+<td><em>Réglages, puis « Mes données ».</em> Ouvrez « Mes données », touchez « Attestation de caisse », puis « Signer », et ensuite « Télécharger l'attestation ». Réservée au patron. Absente en franchise de TVA. « Signer » reste gris tant que Cause n'a pas signé sa partie.</td>
+</tr>
+<tr>
+<td>Vérifier que mes paiements n'ont pas été modifiés</td>
+<td><em>Réglages, puis « Mes données ».</em> Ouvrez « Mes données », sous « Les paiements » : « Paiements intacts » quand rien n'a été touché, et l'archive de l'année, close au premier paiement de l'année suivante. « Un paiement a été touché » dit lequel ; son original reste dans vos données.</td>
+</tr>
+<tr>
+<td>Mon exercice comptable finit en juin</td>
+<td><em>Réglages, puis « Mon entreprise ».</em> Ouvrez « Mon entreprise », touchez « Fin de votre année comptable », puis le mois : c'est enregistré. Presque toujours le 31 décembre ; mettez la date de votre comptable s'il arrête vos comptes ailleurs.</td>
+</tr>
+</tbody></table></div>
+<h2 id="lentreprise-dans-les-réglages">L'entreprise dans les réglages</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Réponse de l'assistant</th>
+</tr></thead><tbody>
+<tr>
+<td>Où je vois mon chiffre d'affaires de l'année</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon année ».</em> Ouvrez « Mon année » : le chiffre d'affaires facturé cette année, face à votre objectif et à l'an dernier (« Tous les mois »), « Il reste à facturer » d'ici le 31 décembre, « Ce qui peut encore rentrer » (chantiers à facturer, devis signés, devis sans réponse), le « Bénéfice » et « Vos prix ». Le patron et la facturation l'ouvrent ; un commercial ou un salarié, non. Le bénéfice demande votre banque reliée : « Relier ma banque ».</td>
+</tr>
+<tr>
+<td>Combien il me reste à facturer cette année</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon année ».</em> Ouvrez « Mon année » : le chiffre d'affaires facturé cette année, face à votre objectif et à l'an dernier (« Tous les mois »), « Il reste à facturer » d'ici le 31 décembre, « Ce qui peut encore rentrer » (chantiers à facturer, devis signés, devis sans réponse), le « Bénéfice » et « Vos prix ». Le patron et la facturation l'ouvrent ; un commercial ou un salarié, non. Le bénéfice demande votre banque reliée : « Relier ma banque ».</td>
+</tr>
+<tr>
+<td>Comment fixer mon objectif de l'année</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon année ».</em> Dans « Mon année », touchez « Fixer mon objectif », ou « Modifier » s'il est déjà fixé. Tapez le chiffre d'affaires HT visé, le bénéfice si vous voulez, puis « Garder ». Réservé au patron. En franchise de TVA, l'écran prévient quand l'objectif dépasse le plafond.</td>
+</tr>
+<tr>
+<td>Changer mon objectif de chiffre d'affaires</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon année ».</em> Dans « Mon année », touchez « Fixer mon objectif », ou « Modifier » s'il est déjà fixé. Tapez le chiffre d'affaires HT visé, le bénéfice si vous voulez, puis « Garder ». Réservé au patron. En franchise de TVA, l'écran prévient quand l'objectif dépasse le plafond.</td>
+</tr>
+<tr>
+<td>Afficher mon objectif sur terminés</td>
+<td>Dans « Mon année », allumez « Afficher sur Terminés » : la ligne de votre année paraît aussi sur « Terminés ». Réservé au patron. Éteint, elle n'y paraît plus.</td>
+</tr>
+<tr>
+<td>Combien me rapporte une journée d'élagage</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon année ».</em> Dans « Mon année », sous « Vos prix », touchez « Tous les travaux » : pour chaque travail, ce que rapporte la journée et combien de devis sont signés. Rangé par vos tarifs : un chantier compte pour le tarif qui fait plus de la moitié de son montant.</td>
+</tr>
+<tr>
+<td>Comment ajouter mon camion</td>
+<td><em>« Réglages » dans la barre du bas, puis « Véhicules ».</em> Touchez « Ajouter un véhicule », puis donnez sa carte grise : « Prendre une photo », « Photothèque » ou « Choisir un fichier ». Cause y lit la plaque, le modèle et le poids. Réservé au patron. Un document que Cause ne reconnaît pas est rangé quand même : les cases se remplissent à la main.</td>
+</tr>
+<tr>
+<td>Ajouter un véhicule avec la carte grise</td>
+<td><em>« Réglages » dans la barre du bas, puis « Véhicules ».</em> Touchez « Ajouter un véhicule », puis donnez sa carte grise : « Prendre une photo », « Photothèque » ou « Choisir un fichier ». Cause y lit la plaque, le modèle et le poids. Réservé au patron. Un document que Cause ne reconnaît pas est rangé quand même : les cases se remplissent à la main.</td>
+</tr>
+<tr>
+<td>Où je mets l'assurance du camion</td>
+<td><em>« Réglages » dans la barre du bas, puis « Véhicules », puis le véhicule.</em> Touchez le véhicule, puis « Ajouter un document » en bas : carte grise, assurance ou contrôle technique. Cause y lit les dates. Sous « Dates limites », une date se tape aussi à la main ; « À ajouter » dit le papier qui manque. Réservé au patron.</td>
+</tr>
+<tr>
+<td>Ajouter le contrôle technique de la voiture</td>
+<td><em>« Réglages » dans la barre du bas, puis « Véhicules », puis le véhicule.</em> Touchez le véhicule, puis « Ajouter un document » en bas : carte grise, assurance ou contrôle technique. Cause y lit les dates. Sous « Dates limites », une date se tape aussi à la main ; « À ajouter » dit le papier qui manque. Réservé au patron.</td>
+</tr>
+<tr>
+<td>Le rappel du contrôle technique, comment le faire partir une fois passé</td>
+<td>Deux mois avant la date limite, une carte paraît. Contrôle passé, touchez « Ajouter le procès-verbal » ou « Taper la date ». « J’ai vu » la fait partir d'ici là. Seul le patron les reçoit. Ambre à quinze jours, rouge une fois la date passée. Le dernier jour, la carte vue revient sans « J’ai vu », et ne part plus qu'au procès-verbal ajouté ou à la date tapée.</td>
+</tr>
+<tr>
+<td>Mon gars a eu un accident avec le camion, où est l'assurance</td>
+<td><em>« Réglages » dans la barre du bas, puis « Véhicules ».</em> Ouvrez « Véhicules » : sous « En cas d’accident », l'assureur, le « Numéro de contrat » et « Appeler l’assistance ». « Voir » ouvre la copie d'un papier ; l'originale de la carte grise reste dans le véhicule. C'est ce que voit un salarié : tout le monde dans l'entreprise ouvre « Véhicules », seul le patron y change quelque chose. Le contrôle technique ne se montre qu'au patron.</td>
+</tr>
+<tr>
+<td>J'ai vendu le camion comment le retirer</td>
+<td><em>« Réglages » dans la barre du bas, puis « Véhicules », puis le véhicule.</em> Touchez le véhicule, puis « Retirer ce véhicule » et « Retirer » : il quitte la liste et ses rappels s'arrêtent. Réservé au patron. Ses papiers restent dans la sauvegarde. « Garder » annule.</td>
+</tr>
+<tr>
+<td>Où voir l'organigramme</td>
+<td><em>« Réglages » dans la barre du bas, puis « Organigramme ».</em> Ouvrez « Organigramme » : le patron en haut, le « Bureau », puis le « Terrain » rangé sous ses chefs ; ceux qui n'ont pas de chef sont sous « Sans chef ». Tout le monde le lit ; seul le patron le change.</td>
+</tr>
+<tr>
+<td>Nommer un chef d'équipe</td>
+<td><em>« Réglages » dans la barre du bas, puis « Organigramme ».</em> Touchez la personne : allumez « Chef d'équipe », puis cochez « Ses gars ». Pour un gars, choisissez « Son chef », ou « Aucun ». Réservé au patron.</td>
+</tr>
+<tr>
+<td>Mettre un gars sous un chef</td>
+<td><em>« Réglages » dans la barre du bas, puis « Organigramme ».</em> Touchez la personne : allumez « Chef d'équipe », puis cochez « Ses gars ». Pour un gars, choisissez « Son chef », ou « Aucun ». Réservé au patron.</td>
+</tr>
+<tr>
+<td>Ajouter une personne dans l'organigramme</td>
+<td><em>« Réglages » dans la barre du bas, puis « Organigramme ».</em> Touchez « Ajouter une personne », puis dites qui c'est : « Un salarié », « Un commercial » ou « La facturation ». Un salarié : son prénom, son chef, puis « Ajouter ». Les deux autres : « Créer son compte ». Réservé au patron. Vingt personnes au plus sur le terrain.</td>
+</tr>
+<tr>
+<td>Comment ajouter un fournisseur</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires ».</em> Choisissez « Mes fournisseurs » ou « Mes partenaires », tapez le nom dans « Un autre fournisseur » ou « Une société partenaire », puis « Ajouter ». Ou touchez « Prendre un devis en photo » : Cause lit qui l'a émis, puis « Créer sans les prix », ou « Créer et ajouter » ses prix. Réservé au patron. Un fournisseur vend du matériel ; un partenaire, de la main d’œuvre.</td>
+</tr>
+<tr>
+<td>Ajouter mon sous-traitant comme partenaire</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires ».</em> Choisissez « Mes fournisseurs » ou « Mes partenaires », tapez le nom dans « Un autre fournisseur » ou « Une société partenaire », puis « Ajouter ». Ou touchez « Prendre un devis en photo » : Cause lit qui l'a émis, puis « Créer sans les prix », ou « Créer et ajouter » ses prix. Réservé au patron. Un fournisseur vend du matériel ; un partenaire, de la main d’œuvre.</td>
+</tr>
+<tr>
+<td>Noter le prix d'achat d'une pièce chez mon fournisseur</td>
+<td><em>« Réglages » dans la barre du bas, puis « Fournisseurs et partenaires », puis la société.</em> Touchez la société, puis « Prix » : tapez la fourniture, choisissez l'unité et le « Prix HT », puis « Ajouter ce prix ». Plus vite : dans « Devis » ou « Factures », « Prendre un devis en photo » ou « Prendre une facture en photo », puis cochez les prix lus et ajoutez-les. Réservé au patron. Sur une facture lue, un prix qui a monté se voit, l'ancien barré dessous. Le devis dicté prend ces prix après vos tarifs, avec votre marge.</td>
+</tr>
+<tr>
+<td>Comment régler ma marge sur le matériel</td>
+<td>En haut de « Mes fournisseurs », tapez « Ma marge sur le matériel » en pour cent (30 pour 30 %) ; côté « Mes partenaires », « Ma marge sur la main d’œuvre ». Une société peut avoir la sienne : touchez-la, puis « Ma marge chez » elle. 0 % vend au prix du fournisseur. Une case vide n'est pas « sans marge » : la ligne arrive à chiffrer. Au-delà de 200 %, Cause refuse.</td>
+</tr>
+<tr>
+<td>Vendre les pièces sans marge</td>
+<td>En haut de « Mes fournisseurs », tapez « Ma marge sur le matériel » en pour cent (30 pour 30 %) ; côté « Mes partenaires », « Ma marge sur la main d’œuvre ». Une société peut avoir la sienne : touchez-la, puis « Ma marge chez » elle. 0 % vend au prix du fournisseur. Une case vide n'est pas « sans marge » : la ligne arrive à chiffrer. Au-delà de 200 %, Cause refuse.</td>
+</tr>
+<tr>
+<td>Je vais aussi sur les chantiers, comment me cocher</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sous « Combien de salariés », allumez l'interrupteur de votre ligne, celle qui dit « Sur les chantiers » : vous vous cochez au planning comme un salarié. Touchez « Vous » pour écrire votre prénom à la place. Réservé au patron. La ligne paraît dès qu'il y a au moins un salarié.</td>
+</tr>
+<tr>
+<td>Mettre mon prénom à la place de vous sur le planning</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sous « Combien de salariés », allumez l'interrupteur de votre ligne, celle qui dit « Sur les chantiers » : vous vous cochez au planning comme un salarié. Touchez « Vous » pour écrire votre prénom à la place. Réservé au patron. La ligne paraît dès qu'il y a au moins un salarié.</td>
+</tr>
+<tr>
+<td>J'ai une apprentie, comment noter ses jours d'école</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». « Par périodes » : « Ajouter une période » et ses deux dates ; « Sur le calendrier » : touchez les jours. Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ». Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. Demande la formule Entreprise, comme les absences.</td>
+</tr>
+<tr>
+<td>Importer le calendrier du cfa de mon apprenti</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe ».</em> Sur la ligne du salarié, allumez « En apprentissage », puis touchez « Ajouter ses jours d’école ». « Par périodes » : « Ajouter une période » et ses deux dates ; « Sur le calendrier » : touchez les jours. Ou « Importer le calendrier de l'école » en photo ou en fichier : Cause y lit les jours, vérifiez-les. Puis « Valider ». Ses jours d'école paraissent au planning dans sa couleur, comme les fériés, et comptent comme travaillés. Demande la formule Entreprise, comme les absences.</td>
+</tr>
+<tr>
+<td>Régler les zones de déplacement de mes salariés</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe », puis « Zones de déplacement ».</em> Choisissez « Paysage » (barème MSA), « Bâtiment » ou « Pas de zones ». Les zones partent du siège, à vol d'oiseau. Changez le nom ou les km d'une zone, « Ajouter une zone », ou « Remettre le barème ». Tout s'enregistre seul. Réservé au patron. Modèle à vérifier avec votre comptable. Les zones paraissent ensuite dans Jours travaillés et dans le PDF du comptable.</td>
+</tr>
+<tr>
+<td>Les indemnités de trajet par zone msa</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe », puis « Zones de déplacement ».</em> Choisissez « Paysage » (barème MSA), « Bâtiment » ou « Pas de zones ». Les zones partent du siège, à vol d'oiseau. Changez le nom ou les km d'une zone, « Ajouter une zone », ou « Remettre le barème ». Tout s'enregistre seul. Réservé au patron. Modèle à vérifier avec votre comptable. Les zones paraissent ensuite dans Jours travaillés et dans le PDF du comptable.</td>
+</tr>
+<tr>
+<td>Corriger les jours travaillés d'un salarié</td>
+<td><em>« Réglages » dans la barre du bas, puis « Équipe », paquet « Jours travaillés ».</em> Dans « Équipe », sous « Jours travaillés », les flèches changent de mois. Touchez un salarié pour corriger ses jours (« − », « + ») et dire « Pourquoi ». Paraît dès qu'il y a un salarié. Pour l'envoyer à votre comptable, passez par « Pour mon comptable ».</td>
+</tr>
+<tr>
+<td>Noter un arrêt maladie d'un salarié avec le motif</td>
+<td><em>« Réglages » dans la barre du bas, puis Équipe, bloc Absences.</em> Touchez « + Noter une absence », choisissez qui, le premier et le dernier jour, puis « Pourquoi » : Congé, Maladie, Sans solde, Déplacement, Formation ou Autre. Une « Note » reste pour vous. Puis « Noter l’absence ». Pour l'effacer, touchez la croix sur sa ligne. Il faut au moins un salarié : seul, posez vos congés dans votre agenda relié. Un déplacement ou une formation comptent comme travaillés. Les absences demandent la formule Entreprise.</td>
+</tr>
+<tr>
+<td>Remplir mon entreprise depuis le registre avec le siret</td>
+<td>Ouvrez « Mon entreprise », corrigez le champ, puis « Enregistrer ». Le SIRET tapé, la fiche du registre paraît dessous : « Reprendre ces informations » remplit le nom, la forme et l'adresse. Ces informations figurent en tête de chaque devis et de chaque facture. Le SIREN se lit dans le SIRET.</td>
+</tr>
+<tr>
+<td>Agrandir mon logo sur le devis</td>
+<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Touchez « Placer sur la page » : la première page de votre devis s'ouvre. Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts. « Remettre le logo comme aujourd'hui » le remet à sa place d'avant. Réservé au patron. Il faut un devis déjà fait : le logo se place sur le vôtre.</td>
+</tr>
+<tr>
+<td>Déplacer le logo sur la page</td>
+<td><em>« Réglages » dans la barre du bas, puis « Devis &amp; factures », « L'allure de mes devis », puis « Placer sur la page ».</em> Touchez « Placer sur la page » : la première page de votre devis s'ouvre. Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts. « Remettre le logo comme aujourd'hui » le remet à sa place d'avant. Réservé au patron. Il faut un devis déjà fait : le logo se place sur le vôtre.</td>
+</tr>
+<tr>
+<td>Écrire un texte en arc sur mon devis</td>
+<td>Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. Réservé au patron.</td>
+</tr>
+<tr>
+<td>Mettre une photo en fond de page du devis</td>
+<td>Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». Réglez sa « Visibilité » au curseur, et glissez-la sur la page. Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.</td>
+</tr>
+<tr>
+<td>Mettre mon logo en filigrane</td>
+<td>Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». Réglez sa « Visibilité » au curseur, et glissez-la sur la page. Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.</td>
+</tr>
+<tr>
+<td>Ajouter les outils de paysage à mon abonnement</td>
+<td><em>« Réglages » dans la barre du bas, puis « Abonnement ».</em> Dans « Abonnement », sur la carte « Ajoutez les outils de paysage », touchez « Ajouter pour » leur prix, puis le bouton du bas et « Confirmer ». « Retirer » les enlève. Réservé au patron. 6 € HT par mois, ou 60 € HT par an, en plus de la formule.</td>
+</tr>
+<tr>
+<td>Ajouter l'option arrosage à mon abonnement</td>
+<td><em>« Réglages » dans la barre du bas, puis « Abonnement ».</em> Dans « Abonnement », sur la carte « Ajoutez les outils de paysage », touchez « Ajouter pour » leur prix, puis le bouton du bas et « Confirmer ». « Retirer » les enlève. Réservé au patron. 6 € HT par mois, ou 60 € HT par an, en plus de la formule.</td>
+</tr>
+<tr>
+<td>Mes crédits ia sont épuisés</td>
+<td><em>« Réglages » dans la barre du bas, puis « Abonnement ».</em> Ouvrez « Abonnement » : sous « Votre abonnement », « Crédits IA du mois » dit en pour cent ce que l'IA a déjà employé. Épuisés, Cause IA s'arrête jusqu'au premier du mois suivant : d'ici là, tout s'écrit à la main. Ambre quand il en reste peu, rouge une fois épuisés. La formule au-dessus en donne davantage.</td>
+</tr>
+<tr>
+<td>L'ia ne marche plus ce mois-ci, crédits</td>
+<td><em>« Réglages » dans la barre du bas, puis « Abonnement ».</em> Ouvrez « Abonnement » : sous « Votre abonnement », « Crédits IA du mois » dit en pour cent ce que l'IA a déjà employé. Épuisés, Cause IA s'arrête jusqu'au premier du mois suivant : d'ici là, tout s'écrit à la main. Ambre quand il en reste peu, rouge une fois épuisés. La formule au-dessus en donne davantage.</td>
+</tr>
+<tr>
+<td>Passer à la formule au-dessus et confirmer</td>
+<td><em>« Réglages » dans la barre du bas, puis Abonnement.</em> Ouvrez « Abonnement », choisissez « Au mois » ou « À l’année, 2 mois offerts », touchez la formule voulue, puis le bouton du bas : « S’abonner à » elle ; une fois abonné, « Passer à » elle, puis « Confirmer ». Réservé au patron. Artisan : 39 € HT par mois, ou 390 € HT par an. Entreprise : 59 € HT par mois, ou 590 € HT par an. Illimité : 159 € HT par mois, ou 1590 € HT par an.</td>
+</tr>
+</tbody></table></div>
+<h2 id="le-devis-et-la-facture-depuis-novembre">Le devis et la facture, depuis novembre</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Réponse de l'assistant</th>
+</tr></thead><tbody>
+<tr>
+<td>Comment lier plusieurs lignes en un forfait</td>
+<td><em>un chantier, écran Devis, pastille « Forfait » à côté de « Main d’œuvre ».</em> Appuyez sur « Forfait », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas (le nombre suit vos lignes). Elles deviennent une seule ligne au forfait, au prix de leur somme, chaque travail écrit dans sa description. Chaque ligne doit avoir son prix, et toutes la même TVA. « Annuler » sort du choix sans rien lier. Pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Je veux regrouper trois lignes du devis en une seule</td>
+<td><em>un chantier, écran Devis, pastille « Forfait » à côté de « Main d’œuvre ».</em> Appuyez sur « Forfait », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas (le nombre suit vos lignes). Elles deviennent une seule ligne au forfait, au prix de leur somme, chaque travail écrit dans sa description. Chaque ligne doit avoir son prix, et toutes la même TVA. « Annuler » sort du choix sans rien lier. Pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Comment délier un forfait</td>
+<td>Appuyez sur « Délier », sous la description du forfait : les lignes reviennent comme avant, chacune avec son prix. Pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Comment lier des travaux en plus en forfait sur la facture</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Appuyez sur « Forfait », à côté de « Main d’œuvre », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas : elles deviennent une seule ligne au prix de leur somme. « Délier », sous la description du forfait, les rend. Seules les lignes écrites ici se lient : celles du devis accepté restent comme elles sont. Chaque ligne doit avoir son prix, et toutes la même TVA.</td>
+</tr>
+<tr>
+<td>Comment mettre un mot en gras dans le devis</td>
+<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Comment surligner ou changer la couleur du texte</td>
+<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Comment faire une liste à puces dans la description</td>
+<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Quand je dicte comment aller à la ligne</td>
+<td>Dites-les comme à une secrétaire. « deux points » pose « : », et ce que vous dites ensuite va sous ce titre, dans la même ligne du devis. « à la ligne » passe à la ligne, « saute une ligne » laisse une ligne vide, « tiret » ou « puce » commence une liste. « en gras », « en italique », « souligné », « barré », « surligné », « taille 20 », « en doré », « en bordeaux » ou « en vert pin » s'appliquent aux mots que vous venez de dire. Sans ces mots, chaque travail dicté garde sa propre ligne. Les autres couleurs ne se dictent pas.</td>
+</tr>
+<tr>
+<td>Je dis deux points en dictant ça fait quoi</td>
+<td>Dites-les comme à une secrétaire. « deux points » pose « : », et ce que vous dites ensuite va sous ce titre, dans la même ligne du devis. « à la ligne » passe à la ligne, « saute une ligne » laisse une ligne vide, « tiret » ou « puce » commence une liste. « en gras », « en italique », « souligné », « barré », « surligné », « taille 20 », « en doré », « en bordeaux » ou « en vert pin » s'appliquent aux mots que vous venez de dire. Sans ces mots, chaque travail dicté garde sa propre ligne. Les autres couleurs ne se dictent pas.</td>
+</tr>
+<tr>
+<td>Où je vois la signature du client sur le devis</td>
+<td><em>« Chantiers » dans la barre du bas, « Vos clients », le nom du client, onglet « Devis ».</em> Ouvrez le devis accepté : sa signature est dans le cadre « Bon pour accord, signature du client », avec la ligne « Signé en ligne par », son nom et le jour. Le devis du chantier, ouvert en entier, la montre aussi tout en bas.</td>
+</tr>
+<tr>
+<td>Le client doit signer le devis comment il fait</td>
+<td>Le client coche la date qui lui va et appuie sur « J'accepte ce devis » : la feuille « Votre signature » s'ouvre. Il signe au doigt dans le cadre, puis appuie de nouveau sur « J'accepte ce devis ». Sans signature, rien ne part ; « Effacer » recommence le trait. Son accord est horodaté et gardé avec le devis, et la date est retenue dans votre planning.</td>
+</tr>
+<tr>
+<td>Je veux commencer le chantier avant la fin du délai de rétractation</td>
+<td>Posez le chantier : si le jour tombe dans le délai du client, Cause demande « Commencer le … ? ». « Lui demander son accord » pose le chantier et ouvre votre messagerie avec le lien du devis ; « Ajouter sans son accord » le pose quand même ; « Choisir un autre jour » ne pose rien. Tant qu'il n'a pas répondu, le chantier porte « Attend l'accord de » en rouge : touchez-le pour « Continuer sans son accord » ou « Renvoyer le message ».</td>
+</tr>
+<tr>
+<td>Comment le client confirme qu'on commence avant son délai de rétractation</td>
+<td><em>le lien du devis reçu par le client, cadre « Votre intervention ».</em> Sur son lien, sous « Votre intervention », il lit « Votre artisan peut commencer le … », coche la case, puis « Je confirme cette date ». « Je préfère attendre » vous laisse lui proposer un jour après la fin de son délai. Sans la case cochée, la date n'est pas confirmée. Sa réponse reste ensuite écrite dans le même cadre.</td>
+</tr>
+<tr>
+<td>Comment ajouter un saut de page dans le devis</td>
+<td><em>un chantier, écran Devis, « Aperçu du PDF » en bas.</em> Ouvrez « Aperçu du PDF » et touchez la ligne voulue. « Nouvelle page » la fait commencer en haut de la page suivante ; « Un espace ici » laisse un blanc à cet endroit, et « Encore un espace » l'agrandit. « Tout remettre » efface vos sauts et vos espaces. Seulement tant que le devis n'est pas parti. Un saut ou un espace se retire par sa croix ; sur l'écran du devis, le saut se lit « Saut de page ».</td>
+</tr>
+<tr>
+<td>Comment ajouter un espace dans le pdf du devis</td>
+<td><em>un chantier, écran Devis, « Aperçu du PDF » en bas.</em> Ouvrez « Aperçu du PDF » et touchez la ligne voulue. « Nouvelle page » la fait commencer en haut de la page suivante ; « Un espace ici » laisse un blanc à cet endroit, et « Encore un espace » l'agrandit. « Tout remettre » efface vos sauts et vos espaces. Seulement tant que le devis n'est pas parti. Un saut ou un espace se retire par sa croix ; sur l'écran du devis, le saut se lit « Saut de page ».</td>
+</tr>
+<tr>
+<td>Comment zoomer sur le pdf</td>
+<td>Écartez deux doigts sur le document pour l'agrandir. « Page entière » le remet à sa taille. Deux touches rapides l'agrandissent aussi, sauf dans l'aperçu d'un devis pas encore parti, où toucher une ligne sert aux sauts de page.</td>
+</tr>
+<tr>
+<td>Comment prendre le prix de mon fournisseur sur une ligne</td>
+<td>Écrivez la pièce dans la description d'une ligne sans prix : vos prix d'achat chez vos fournisseurs s'affichent dessous, le moins cher d'abord. Touchez-en un : le prix avec votre marge se pose sur la ligne, et le fournisseur reste écrit dessous. Touchez ce nom pour en changer. Pour vous seul : le fournisseur n'apparaît jamais sur le devis du client. Une ligne dictée chiffrée par un prix d'achat porte aussi son nom. Les prix et la marge se règlent dans Réglages, « Fournisseurs et partenaires ».</td>
+</tr>
+<tr>
+<td>Pourquoi il y a le nom du fournisseur sous la ligne</td>
+<td>Écrivez la pièce dans la description d'une ligne sans prix : vos prix d'achat chez vos fournisseurs s'affichent dessous, le moins cher d'abord. Touchez-en un : le prix avec votre marge se pose sur la ligne, et le fournisseur reste écrit dessous. Touchez ce nom pour en changer. Pour vous seul : le fournisseur n'apparaît jamais sur le devis du client. Une ligne dictée chiffrée par un prix d'achat porte aussi son nom. Les prix et la marge se règlent dans Réglages, « Fournisseurs et partenaires ».</td>
+</tr>
+<tr>
+<td>Comment augmenter les prix d'un ancien devis de 10 %</td>
+<td>En haut du devis repris, sous « Augmenter les prix », touchez « + 5 % », « + 10 % » ou « + 30 % », ou tapez le pourcentage. Si vos tarifs ont changé depuis, « Votre grille a changé » le demande d'abord : « Mettre à jour » prend vos prix du jour, « Garder les anciens » les laisse. La hausse ne touche que les lignes reprises que vous n'avez pas retouchées. Les taux ne s'ajoutent pas : 10 % après 5 % donne 10 %. « Changer » revient sur votre réponse.</td>
+</tr>
+<tr>
+<td>Je suis sous-traitant comment faire un devis en autoliquidation</td>
+<td>Allumez l'interrupteur « Sous-traitance, sans TVA » : les lignes passent sans TVA, et le total porte « TVA, autoliquidation » à 0 €. Seulement si vous êtes sous-traitant d'une autre entreprise. L'interrupteur n'apparaît que pour un client entreprise, hors franchise, et pas sur un devis parti.</td>
+</tr>
+<tr>
+<td>Facture en sous-traitance avec le numéro de tva de l'entreprise</td>
+<td>Allumez « Sous-traitance, sans TVA », puis écrivez dessous le « N° TVA de l’entreprise qui vous sous-traite ». La facture passe sans TVA, avec « TVA, autoliquidation » à 0 €. Seulement pour une facture faite sans devis, à un client entreprise, hors franchise, avant son envoi. Une facture née d'un devis suit le devis : la sous-traitance se règle sur lui.</td>
+</tr>
+<tr>
+<td>Pourquoi il n'y a pas de tva sur mon devis</td>
+<td>Votre entreprise est en franchise de TVA : la ligne « TVA non applicable, art. 293 B du CGI » remplace la TVA, et le total s'appelle « Total à payer ». Si vous n'êtes plus en franchise, touchez « Assujettie » dans Réglages, Mon entreprise, « Votre TVA ». Un devis garde le régime qu'il avait en partant : parti avec de la TVA, il la garde. Daté de 2027 ou après, la ligne cite l'article L. 233-3 du CIBS. En sous-traitance, elle devient « TVA, autoliquidation ».</td>
+</tr>
+<tr>
+<td>Est-ce que le client lit les conditions du devis</td>
+<td>Touchez la zone sous « Notes / conditions » et écrivez. Votre client la lit sur la page de son devis, juste avant « J'accepte ce devis ».</td>
+</tr>
+<tr>
+<td>Le client m'a réglé par chèque, je le note comment sur la facture</td>
+<td><em>la facture envoyée, depuis « Terminés ».</em> Ouvrez la facture, touchez « Il m’a payé ». Choisissez « Comment », la date sous « Le », le montant sous « Combien » ou « Tout le reste », puis « C'est noté ». Pour un chèque, le « N° de chèque » est facultatif. Une facture déjà soldée ne s'ouvre plus ici.</td>
+</tr>
+<tr>
+<td>Noter un virement reçu pour une facture envoyée</td>
+<td><em>la facture envoyée, depuis « Terminés ».</em> Ouvrez la facture, touchez « Il m’a payé ». Choisissez « Comment », la date sous « Le », le montant sous « Combien » ou « Tout le reste », puis « C'est noté ». Pour un chèque, le « N° de chèque » est facultatif. Une facture déjà soldée ne s'ouvre plus ici.</td>
+</tr>
+</tbody></table></div>
+<h2 id="le-terrain--planning-arrosage-crédit-dimpôt">Le terrain : planning, arrosage, crédit d'impôt</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Réponse de l'assistant</th>
+</tr></thead><tbody>
+<tr>
+<td>J'ai un client que je facture avec un autre logiciel comment je le mets au planning</td>
+<td><em>« Planning » dans la barre du bas, puis le jour.</em> Ouvrez le jour, appuyez sur « Ajouter » puis sur l'onglet « Autre chose ». Écrivez son nom, son adresse et son téléphone, ajoutez ses travaux sous « Travaux à faire » avec « Ajouter un travail » puis le « + », cochez la durée, puis « Poser ». Sans fiche client : pas de devis ni de facture dans Cause pour lui.</td>
+</tr>
+<tr>
+<td>Comment changer les couleurs du planning</td>
+<td><em>« Planning » dans la barre du bas, à côté de la légende du calendrier.</em> Touchez « Couleurs », à côté de la légende : choisissez une couleur pour chaque état, pour le férié, et pour l'école de chaque apprenti. Chaque choix s'enregistre aussitôt. Réservé au patron : vos salariés voient vos couleurs.</td>
+</tr>
+<tr>
+<td>Est-ce que je peux travailler un jour férié</td>
+<td>Un jour férié porte « Férié » et son nom sur le jour touché, et sa couleur dans le calendrier. Il se travaille : un chantier s'y pose comme un autre jour, et Cause le dit en le posant. Sa couleur se change dans « Couleurs ». Quand l'adresse de votre entreprise est en Alsace ou en Moselle, ses deux jours fériés en plus sont comptés.</td>
+</tr>
+<tr>
+<td>Où je vois les jours fériés</td>
+<td>Un jour férié porte « Férié » et son nom sur le jour touché, et sa couleur dans le calendrier. Il se travaille : un chantier s'y pose comme un autre jour, et Cause le dit en le posant. Sa couleur se change dans « Couleurs ». Quand l'adresse de votre entreprise est en Alsace ou en Moselle, ses deux jours fériés en plus sont comptés.</td>
+</tr>
+<tr>
+<td>Comment je vois quand mon apprenti est à l'école</td>
+<td>Un jour d'école, la case du calendrier prend la couleur de l'apprenti, et le jour touché porte son nom suivi de « à l'école ». Au moment de cocher les salariés d'un chantier, son nom porte aussi « à l'école ». Ses jours d'école se règlent dans Réglages, Équipe, sur la ligne marquée « En apprentissage ». Sa couleur se change dans « Couleurs ».</td>
+</tr>
+<tr>
+<td>C'est quoi la goutte sur le planning</td>
+<td>La goutte marque un jour où un hivernage d'arrosage est posé : touchez le jour pour le voir. L'hivernage se prévoit depuis la fiche du client, avec « Le prévoir ».</td>
+</tr>
+<tr>
+<td>Comment envoyer les dates des passages du contrat à mon client</td>
+<td>Le 20 du mois, les passages du mois suivant arrivent sans date dans la barre du bas : posez-les. Dès que le dernier est posé, « À envoyer » montre ses dates : choisissez « Par SMS » ou « Par e-mail », puis « Envoyer les dates » du mois. L'interrupteur « Votre client peut proposer une autre date » lui laisse changer un jour sur son lien. Sans téléphone ni e-mail sur sa fiche, rien ne part. Envoyées, la ligne dit « Dates … envoyées le … ».</td>
+</tr>
+<tr>
+<td>Comment enregistrer mon plan d'arrosage dans un dossier</td>
+<td><em>« Outils », Plan d'arrosage automatique, sous les réserves du plan.</em> Sous le plan, touchez « Enregistrer dans un dossier ». Choisissez un dossier, ou « Nouveau dossier » : donnez-lui un « Nom du dossier », et son client si vous voulez. Puis « Enregistrer ». Chaque enregistrement ajoute une version au dossier, sans effacer la précédente. Un plan inchangé ne s'enregistre pas deux fois : Cause dit dans quel dossier il est déjà.</td>
+</tr>
+<tr>
+<td>Où je retrouve mes anciens plans d'arrosage</td>
+<td><em>« Outils », Plan d'arrosage automatique, puis « Mes dossiers ».</em> Touchez « Mes dossiers », sous « J’ai déjà un devis fournisseur », puis le dossier : ses versions y sont, la dernière en tête. Touchez-en une pour la revoir telle qu'elle a été rendue ce jour-là. « Nouveau dossier » en crée un vide, à remplir depuis le plan.</td>
+</tr>
+<tr>
+<td>Comment télécharger le pdf du plan d'arrosage</td>
+<td><em>« Outils », Plan d'arrosage automatique, « Mes dossiers », puis le dossier et sa version.</em> Ouvrez la version dans son dossier : « Télécharger le PDF » enregistre le plan, « Voir la saisie » montre ce que vous aviez saisi, et « Reprendre dans l’outil » le rouvre dans le plan d'arrosage pour le refaire. Le PDF ne se tire que d'un plan enregistré dans un dossier, pas de l'écran du plan en cours.</td>
+</tr>
+<tr>
+<td>Comment renommer un dossier d'arrosage</td>
+<td><em>« Outils », Plan d'arrosage automatique, « Mes dossiers », puis le dossier.</em> Ouvrez le dossier : « Renommer », puis « Garder ce nom ». Ou « Supprimer le dossier », puis « Supprimer ». Le calcul, sans rien qui désigne votre client, reste gardé cinq ans : la trace de ce que Cause a rendu.</td>
+</tr>
+<tr>
+<td>Comment voir la nourrice en 3d</td>
+<td><em>« Outils », Plan d'arrosage automatique, à la nourrice.</em> Touchez la nourrice en 3D pour l'éclater, une seconde fois pour la remonter, ou choisissez « Montée » ou « Éclatée ». « De biais », « Dessus » et « De face » changent le point de vue ; avec deux nourrices, « Nourrice 1 » et « Nourrice 2 ». Sur un téléphone qui ne sait pas afficher la 3D, le dessin à plat la remplace.</td>
+</tr>
+<tr>
+<td>Comment changer une pièce de la nourrice</td>
+<td><em>« Outils », Plan d'arrosage automatique, la liste numérotée sous la nourrice.</em> Sous la nourrice, touchez la pièce par son numéro : « Changer » en propose une autre, « Supprimer » la retire, « Voir » la montre dans la 3D. Une pièce retirée revient par « Remettre la pièce », une pièce changée par « Revenir à la pièce proposée ». Pour une pièce en plusieurs exemplaires, choisissez d'abord combien. Une pièce supprimée reste barrée dans la liste et grisée dans la 3D.</td>
+</tr>
+<tr>
+<td>Comment voir le robinet en 3d</td>
+<td>Au piquage sur un robinet de jardin, touchez la pile en 3D pour l'éclater, une seconde fois pour la remonter, ou choisissez « Montée » ou « Éclatée » ; « De face » et « De biais » changent le point de vue. Les pièces se touchent dans la liste dessous. Sur un téléphone qui ne sait pas afficher la 3D, la pile en photos la remplace.</td>
+</tr>
+<tr>
+<td>Comment placer le second regard</td>
+<td><em>« Outils », Plan d'arrosage automatique, à la nourrice, quand le plan compte deux regards.</em> Sous « Les deux regards », touchez « Côte à côte » ou « Ailleurs ». Ailleurs, touchez « Placer le second regard » et glissez-le à sa place sur le jardin : la « Distance entre les deux regards » se remplit. Vous pouvez aussi la taper. Tant que le second regard n'est pas placé, une phrase rouge dit quels réseaux en partent et que le plan les trace depuis le premier.</td>
+</tr>
+<tr>
+<td>Comment faire signer la fiche au client sur place</td>
+<td><em>« Outils » dans la barre du bas, Fiche de chantier, sous les observations.</em> Sous les observations, à « Signature du client », faites signer votre client du doigt, puis envoyez la fiche. « Effacer » recommence la signature. La signature est facultative et se fait avant l'envoi. Signée, la page et le PDF que reçoit le client la portent.</td>
+</tr>
+<tr>
+<td>Comment importer un devis depuis la fiche du client</td>
+<td><em>« Chantiers », « Vos clients », puis son nom, tout en bas de son dossier.</em> Ouvrez la fiche du client et touchez « Importer devis / facture », sous son dossier. Touchez « Choisir mes fichiers » : ses PDF, des photos ou un dossier .zip. Ils se rangent sur sa fiche. Réservé au patron. Un tableau CSV ou Excel s'importe depuis « Vos clients », pas depuis la fiche d'un client.</td>
+</tr>
+<tr>
+<td>Comment ne pas oublier l'hivernage d'un client</td>
+<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, répondez « Oui » à « Ce client a un arrosage automatique ? » puis à « Vous faites son hivernage ? ». De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, « C’est fait » le marque hiverné. La question vient seule quand une facture parle d'arrosage ou qu'il a un contrat d'entretien. Sinon, cochez « Arrosage automatique » et « Vous faites son hivernage » dans « Modifier ses coordonnées ».</td>
+</tr>
+<tr>
+<td>Où je vois tous les arrosages à hiverner</td>
+<td>De novembre à février, touchez la ligne « … arrosages à hiverner », sous la recherche : seuls ces clients restent, une goutte à côté du nom. La croix à côté de « À hiverner » rend tous les clients. Un client sort de la liste dès que son hivernage est marqué « C’est fait ».</td>
+</tr>
+<tr>
+<td>Je n'ai pas de réseau, ma note dictée est perdue ?</td>
+<td>Dictez comme d'habitude. Sans réseau, la note reste sur le téléphone, marquée « Gardée » avec un sablier. Quand le réseau revient, le bouton « Envoyer » reparaît : touchez-le, Cause prépare le devis. « Jeter » l'efface sans l'envoyer. Restez sur cette page jusqu'à l'envoi quand Cause vous le demande.</td>
+</tr>
+<tr>
+<td>Comment mes clients ont le crédit d'impôt</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon entreprise », rubrique « Services à la personne ».</em> Sous « Services à la personne », allumez « Mon entreprise est déclarée sur NOVA », remplissez le « N° de déclaration » et « Déclarée le », puis déposez le « Logo des services à la personne ». Le logo est obligatoire : il se télécharge sur NOVA. Si vous faites aussi autre chose, allumez « Une activité à côté » : la case de vos devis ne sera plus cochée d'office.</td>
+</tr>
+<tr>
+<td>Comment mettre le crédit d'impôt sur le devis</td>
+<td>Sur le devis, l'interrupteur « Services à la personne » dit ce que votre client récupère sur ses impôts. Éteignez-le pour un devis normal. La facture reprend ce choix, et se change encore avant l'envoi. Il n'apparaît que pour une entreprise déclarée et un client particulier. Allumé, le PDF porte votre logo des services à la personne et la mention du crédit d'impôt.</td>
+</tr>
+<tr>
+<td>Où je note les heures pour l'attestation fiscale</td>
+<td><em>la fiche d'intervention, dans « Planning », sous les travaux faits.</em> Dans « Travaux à faire », sous les travaux, à « Combien d'heures ? », choisissez les heures et les minutes de chaque personne, puis « Envoyer le retour du jour ». La question ne vient que pour une entreprise déclarée, sur un chantier dont la case « Services à la personne » est allumée. Sans heures, l'attestation du client reste « À compléter ».</td>
+</tr>
+<tr>
+<td>Comment envoyer les attestations fiscales</td>
+<td>De janvier à fin mars, Terminés porte la ligne « Attestations fiscales » de l'année : touchez-la, puis le client. Relisez son attestation, « Ouvrir le PDF » si besoin, puis « Envoyer à … ». Elle compte ce qui a été payé dans l'année. Une attestation à laquelle il manque quelque chose (des heures, une adresse) le dit et ne part pas. Changée après l'envoi, elle propose « Renvoyer à … ».</td>
+</tr>
+<tr>
+<td>Comment relier l'urssaf pour l'avance immédiate</td>
+<td><em>« Réglages » dans la barre du bas, puis « Mon entreprise », sous « Services à la personne ».</em> Sous « Avance immédiate », touchez « Relier l'Urssaf » et remplissez « Identifiant », « Clé secrète », « Identifiant Urssaf de l'entreprise » et « Code de la nature », que l'Urssaf vous donne. Puis « Relier ». Seulement pour une entreprise déclarée. Cause vérifie ces codes chez l'Urssaf avant de les garder ; « Délier » les retire. Cette liaison est neuve : elle n'a pas encore servi avec un vrai compte Urssaf.</td>
+</tr>
+<tr>
+<td>Comment inscrire un client à l'avance immédiate</td>
+<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, touchez « L'inscrire à l'Urssaf », complétez ce qui manque (sa naissance, son IBAN), puis « Inscrire ». L'Urssaf lui écrit : il a sept jours pour accepter. La rubrique n'apparaît qu'une fois l'Urssaf reliée, pour un client particulier. Son IBAN part à l'Urssaf, sans être gardé par Cause. Inscrit, ses factures partent à l'Urssaf et ses devis n'ont plus d'acompte. Cette liaison est neuve : elle n'a pas encore servi avec un vrai compte Urssaf.</td>
+</tr>
+<tr>
+<td>Comment envoyer la facture à l'urssaf</td>
+<td><em>un chantier, sa facture, sous la case « Services à la personne ».</em> Sur la facture, l'addition dit ce qu'il paie, son crédit d'impôt et ce que l'Urssaf vous verse. Touchez « Envoyer à l'Urssaf », puis « Envoyer ». Le suivi dit ensuite s'il l'a validée, puis quand elle est versée. « Il paie autrement cette fois » l'envoie comme une facture ordinaire. Refusée par l'Urssaf, elle reste un brouillon. Cette liaison est neuve : elle n'a pas encore servi avec un vrai compte Urssaf.</td>
 </tr>
 </tbody></table></div>
 <h2 id="divers">Divers</h2>
@@ -1933,7 +2512,7 @@
 </tr>
 <tr>
 <td>Comment poser un chantier sur un jour du planning</td>
-<td><em>« Planning », dans la barre du bas.</em> Touchez le jour, puis « Ajouter » et « Client en attente », et touchez le nom : sa durée fait le reste.</td>
+<td><em>« Planning », dans la barre du bas.</em> Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez « Choisir ». Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ». Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste.</td>
 </tr>
 <tr>
 <td>Comment laisser une note sur une journée</td>
@@ -1965,11 +2544,15 @@
 </tr>
 <tr>
 <td>Combien de chantiers partent en même temps, où je règle ça</td>
-<td>Ouvrez « Équipe » : le nombre de chantiers menés en même temps, vos salariés et leurs absences s'y règlent.</td>
+<td>Ouvrez « Équipe » : les accès à Cause, le nombre de chantiers menés en même temps, vos salariés, leurs jours travaillés, leurs absences et leurs zones de déplacement s'y règlent. Réservé au patron.</td>
 </tr>
 <tr>
 <td>Comment couper les notifications</td>
 <td>Ouvrez « Notifications » et réglez chaque rappel, ainsi que son délai. Deux alertes ne se coupent pas : la réponse à un devis et le lien de devis expiré.</td>
+</tr>
+<tr>
+<td>Recevoir les notifications sur mon téléphone même Cause fermé</td>
+<td><em>« Réglages » dans la barre du bas, puis Notifications, en haut.</em> Dans « Sur ce téléphone », allumez « Notifications » puis touchez Autoriser. Sous chaque rappel, allumez « Notification » pour ce qui doit sonner, et touchez « M'envoyer un essai » pour voir. Sur iPhone, ajoutez d'abord Cause à l'écran d'accueil. Par défaut, seules les réponses de clients sonnent.</td>
 </tr>
 <tr>
 <td>Comment ouvrir l'assistant</td>

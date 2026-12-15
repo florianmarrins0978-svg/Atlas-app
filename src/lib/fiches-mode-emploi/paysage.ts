@@ -205,6 +205,157 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
       { source: ARROSAGE, preuves: ["<DiscuterLePlan"] },
     ],
   },
+  // --- Plan d'arrosage : ses dossiers (planche du 21 novembre 2026) ----------
+  {
+    id: "arrosage-enregistrer-dossier",
+    ecran: "Plan d'arrosage",
+    ou: "« Outils », Plan d'arrosage automatique, sous les réserves du plan",
+    intitule: "Enregistrer un plan d'arrosage dans un dossier",
+    motsCles: ["enregistrer", "sauvegarder", "garder", "dossier", "conserver", "ranger", "classer"],
+    geste:
+      "Sous le plan, touchez « Enregistrer dans un dossier ». Choisissez un dossier, ou « Nouveau dossier » : " +
+      "donnez-lui un « Nom du dossier », et son client si vous voulez. Puis « Enregistrer ».",
+    reserve:
+      "Chaque enregistrement ajoute une version au dossier, sans effacer la précédente. " +
+      "Un plan inchangé ne s'enregistre pas deux fois : Cause dit dans quel dossier il est déjà.",
+    source: "src/app/paysage/arrosage/EnregistrerDansUnDossier.tsx",
+    preuves: [
+      "Enregistrer dans un dossier",
+      'titre="Dans quel dossier ?"',
+      'nom="Nouveau dossier"',
+      "Nom du dossier",
+      "Ce plan est déjà enregistré tel quel dans {etat.dossier}.",
+    ],
+    ailleurs: [{ source: ARROSAGE, preuves: ["<EnregistrerDansUnDossier"] }],
+  },
+  {
+    id: "arrosage-mes-dossiers",
+    ecran: "Mes dossiers",
+    ou: "« Outils », Plan d'arrosage automatique, puis « Mes dossiers »",
+    intitule: "Retrouver un plan d'arrosage déjà enregistré",
+    motsCles: ["dossier", "dossiers", "retrouver", "ancien", "enregistre", "versions", "historique", "plans"],
+    geste:
+      "Touchez « Mes dossiers », sous « J’ai déjà un devis fournisseur », puis le dossier : ses versions y sont, " +
+      "la dernière en tête. Touchez-en une pour la revoir telle qu'elle a été rendue ce jour-là.",
+    reserve: "« Nouveau dossier » en crée un vide, à remplir depuis le plan.",
+    source: ARROSAGE,
+    preuves: ['href="/paysage/dossiers-arrosage"', 'data-atlas="mes-dossiers"', "Mes dossiers"],
+    ailleurs: [
+      { source: "src/app/paysage/dossiers-arrosage/MesDossiers.tsx", preuves: ["Nouveau dossier", "Aucun dossier encore."] },
+      { source: "src/app/paysage/dossiers-arrosage/PlanRevu.tsx", preuves: ["Tel que rendu ce jour-là."] },
+      { source: "src/server/repositories/dossiers-arrosage.ts", preuves: [".orderBy(desc(plansArrosage.version))"] },
+    ],
+  },
+  {
+    id: "arrosage-plan-enregistre",
+    ecran: "Mes dossiers",
+    ou: "« Outils », Plan d'arrosage automatique, « Mes dossiers », puis le dossier et sa version",
+    intitule: "Télécharger le PDF d'un plan d'arrosage, revoir sa saisie, ou le reprendre",
+    motsCles: ["pdf", "telecharger", "imprimer", "saisie", "reprendre", "revoir", "version", "enregistre"],
+    geste:
+      "Ouvrez la version dans son dossier : « Télécharger le PDF » enregistre le plan, « Voir la saisie » montre ce que " +
+      "vous aviez saisi, et « Reprendre dans l’outil » le rouvre dans le plan d'arrosage pour le refaire.",
+    reserve: "Le PDF ne se tire que d'un plan enregistré dans un dossier, pas de l'écran du plan en cours.",
+    source: "src/app/paysage/dossiers-arrosage/PlanRevu.tsx",
+    preuves: ["Télécharger le PDF", "Voir la saisie", 'titre="Ce que vous avez saisi"', "Reprendre dans l’outil"],
+  },
+  {
+    id: "arrosage-dossier-renommer-supprimer",
+    ecran: "Mes dossiers",
+    ou: "« Outils », Plan d'arrosage automatique, « Mes dossiers », puis le dossier",
+    intitule: "Renommer ou supprimer un dossier d'arrosage",
+    motsCles: ["renommer", "supprimer", "effacer", "dossier", "nom", "changer", "jeter"],
+    geste: "Ouvrez le dossier : « Renommer », puis « Garder ce nom ». Ou « Supprimer le dossier », puis « Supprimer ».",
+    reserve: "Le calcul, sans rien qui désigne votre client, reste gardé cinq ans : la trace de ce que Cause a rendu.",
+    source: "src/app/paysage/dossiers-arrosage/DossierOuvert.tsx",
+    preuves: ["Renommer", "Garder ce nom", "Supprimer le dossier", 'titre="Supprimer ce dossier ?"', "reste gardé 5 ans"],
+  },
+  // --- Plan d'arrosage : la nourrice et le robinet en 3D ---------------------
+  {
+    id: "arrosage-nourrice-3d",
+    ecran: "Plan d'arrosage",
+    ou: "« Outils », Plan d'arrosage automatique, à la nourrice",
+    intitule: "Voir la nourrice en 3D, montée ou éclatée",
+    motsCles: ["nourrice", "3d", "eclatee", "montee", "tourner", "vue", "dessus", "face", "biais", "collecteur"],
+    geste:
+      "Touchez la nourrice en 3D pour l'éclater, une seconde fois pour la remonter, ou choisissez « Montée » ou « Éclatée ». " +
+      "« De biais », « Dessus » et « De face » changent le point de vue ; avec deux nourrices, « Nourrice 1 » et « Nourrice 2 ».",
+    reserve: "Sur un téléphone qui ne sait pas afficher la 3D, le dessin à plat la remplace.",
+    source: "src/app/paysage/arrosage/Nourrice3D.tsx",
+    preuves: [
+      'aria-label="La nourrice en 3D. Un toucher l’éclate, un second la remonte."',
+      '{oui ? "Éclatée" : "Montée"}',
+      'nom: "De biais"',
+      'nom: "Dessus"',
+      'nom: "De face"',
+      "Nourrice {k + 1}",
+    ],
+    ailleurs: [{ source: "src/app/paysage/arrosage/NourriceEclatee.tsx", preuves: ["<Nourrice3D", "repli={"] }],
+  },
+  {
+    id: "arrosage-nourrice-pieces",
+    ecran: "Plan d'arrosage",
+    ou: "« Outils », Plan d'arrosage automatique, la liste numérotée sous la nourrice",
+    intitule: "Changer, supprimer ou montrer une pièce de la nourrice",
+    motsCles: ["piece", "nourrice", "numero", "changer", "supprimer", "remettre", "voir", "remplacer", "raccord"],
+    geste:
+      "Sous la nourrice, touchez la pièce par son numéro : « Changer » en propose une autre, « Supprimer » la retire, " +
+      "« Voir » la montre dans la 3D. Une pièce retirée revient par « Remettre la pièce », une pièce changée par " +
+      "« Revenir à la pièce proposée ».",
+    reserve:
+      "Pour une pièce en plusieurs exemplaires, choisissez d'abord combien. " +
+      "Une pièce supprimée reste barrée dans la liste et grisée dans la 3D.",
+    source: "src/app/paysage/arrosage/NourriceEclatee.tsx",
+    preuves: ['data-atlas="piece-nourrice"', '"line-through"'],
+    ailleurs: [
+      { source: PLAN, preuves: ['libelle: "Voir"', '"Changer la pièce"', '"Remettre la pièce"', '"Revenir à la pièce proposée"', "Remettre les ${n0}"] },
+      { source: "src/app/paysage/arrosage/FeuillePiece.tsx", preuves: ['mot(g.libelle.split(" ")[0])', 'data-atlas="combien"'] },
+    ],
+  },
+  {
+    id: "arrosage-robinet-3d",
+    ecran: "Plan d'arrosage",
+    ou: "« Outils », Plan d'arrosage automatique, au piquage, quand il se fait au robinet de jardin",
+    intitule: "Voir le montage au robinet en 3D",
+    motsCles: ["robinet", "3d", "pile", "montage", "programmateur", "nez", "eclatee", "montee", "vue"],
+    geste:
+      "Au piquage sur un robinet de jardin, touchez la pile en 3D pour l'éclater, une seconde fois pour la remonter, " +
+      "ou choisissez « Montée » ou « Éclatée » ; « De face » et « De biais » changent le point de vue. " +
+      "Les pièces se touchent dans la liste dessous.",
+    reserve: "Sur un téléphone qui ne sait pas afficher la 3D, la pile en photos la remplace.",
+    source: "src/app/paysage/arrosage/Robinet3D.tsx",
+    preuves: [
+      'aria-label="La pile du robinet en 3D. Un toucher l’éclate, un second la remonte."',
+      '{oui ? "Éclatée" : "Montée"}',
+      'nom: "De face"',
+      'nom: "De biais"',
+    ],
+    ailleurs: [{ source: "src/app/paysage/arrosage/MontageAuRobinet.tsx", preuves: ["<Robinet3D"] }],
+  },
+  {
+    id: "arrosage-second-regard",
+    ecran: "Plan d'arrosage",
+    ou: "« Outils », Plan d'arrosage automatique, à la nourrice, quand le plan compte deux regards",
+    intitule: "Placer le second regard quand il y a deux nourrices",
+    motsCles: ["regard", "regards", "second", "deux", "nourrices", "distance", "placer", "ailleurs", "cote"],
+    geste:
+      "Sous « Les deux regards », touchez « Côte à côte » ou « Ailleurs ». Ailleurs, touchez « Placer le second regard » " +
+      "et glissez-le à sa place sur le jardin : la « Distance entre les deux regards » se remplit. Vous pouvez aussi la taper.",
+    reserve:
+      "Tant que le second regard n'est pas placé, une phrase rouge dit quels réseaux en partent et que le plan les trace " +
+      "depuis le premier.",
+    source: "src/app/paysage/arrosage/NourriceEclatee.tsx",
+    preuves: [
+      "Les deux regards",
+      '"Côte à côte"',
+      '"Ailleurs"',
+      '"Placer le second regard"',
+      "Glissez le second regard à sa place.",
+      "Distance entre les deux regards",
+      'data-atlas="reserve-second-regard"',
+    ],
+    ailleurs: [{ source: "src/lib/arrosage/regards.ts", preuves: ["partent du second regard : le plan les trace depuis le premier."] }],
+  },
   // --- Diagnostic végétal ---------------------------------------------------
   {
     id: "diagnostic-details",
@@ -341,7 +492,26 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
         source: "src/lib/passage-entretien.ts",
         preuves: ["Nommez d'abord le client", "Cochez au moins une prestation avant d'envoyer.", "Il ne se renvoie pas."],
       },
+      // La page que le client ouvre : le même rapport, par son lien.
+      { source: "src/app/entretien/[jeton]/page.tsx", preuves: ["<RapportEntretien rapport={rapport} />"] },
     ],
+  },
+  {
+    id: "fiche-chantier-signature",
+    ecran: "Fiche de chantier",
+    ou: "« Outils » dans la barre du bas, Fiche de chantier, sous les observations",
+    intitule: "Faire signer la fiche de chantier au client, sur place",
+    motsCles: ["signer", "signature", "signe", "place", "doigt", "client", "parapher", "entretien"],
+    // Sa planche du 17 novembre 2026 : la toile sous les observations, jamais
+    // obligatoire ; partie, ce qui a été signé, ou rien.
+    geste:
+      "Sous les observations, à « Signature du client », faites signer votre client du doigt, puis envoyez la fiche. " +
+      "« Effacer » recommence la signature.",
+    reserve:
+      "La signature est facultative et se fait avant l'envoi. Signée, la page et le PDF que reçoit le client la portent.",
+    source: FICHE,
+    preuves: ["Signature du client", "<Signature trace={trace} onTrace={setTrace} />", "Signée sur place, le ${jourDeLettre(signature.jour)}."],
+    ailleurs: [{ source: "src/components/atlas/Signature.tsx", preuves: ["Effacer"] }],
   },
   {
     id: "fiche-chantier-autre-jour",
@@ -446,7 +616,11 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
       "Descendez à « Rapports envoyés » : les chevrons changent de mois, le mois touché choisit un jour, ou tapez un nom de client, puis touchez la ligne.",
     source: "src/app/paysage/fiche/RapportsEnvoyes.tsx",
     preuves: ["Rapports envoyés", 'placeholder="Un nom de client"', "<FiltreDeDate"],
-    ailleurs: [{ source: FILTRE, preuves: ['data-atlas="periode-choisie"'] }],
+    ailleurs: [
+      { source: FILTRE, preuves: ['data-atlas="periode-choisie"'] },
+      // Un rapport touché s'ouvre tel que le client l'a reçu.
+      { source: "src/app/documents/entretien/[jeton]/page.tsx", preuves: ['titre="Rapport envoyé"'] },
+    ],
     lieu: true,
   },
   // --- Composer ma fiche ----------------------------------------------------
@@ -646,6 +820,73 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
       "La même question qu'un client seul : s'ils ont des documents, cochez « J’ai sauvegardé ces documents ailleurs ». « Annuler » ressort sans rien supprimer.",
     source: "src/app/clients/ListeClients.tsx",
     preuves: ["DUREE_APPUI_LONG", "<CaseCochee cochee={toutCoche} />", "Supprimer ${n} clients", "Annuler"],
+  },
+  {
+    id: "clients-importer-depuis-sa-fiche",
+    ecran: "Client",
+    ou: "« Chantiers », « Vos clients », puis son nom, tout en bas de son dossier",
+    intitule: "Importer un devis ou une facture directement sur la fiche d'un client",
+    motsCles: ["importer", "import", "ancien", "pdf", "photo", "ranger", "devis", "document", "fiche", "chez"],
+    // Sa demande du 8 novembre 2026 : « à partir de Bernard, cliquer sur
+    // importer un devis ». La pièce se range chez lui, sans question de nom.
+    geste:
+      "Ouvrez la fiche du client et touchez « Importer devis / facture », sous son dossier. " +
+      "Touchez « Choisir mes fichiers » : ses PDF, des photos ou un dossier .zip. Ils se rangent sur sa fiche.",
+    reserve:
+      "Réservé au patron. Un tableau CSV ou Excel s'importe depuis « Vos clients », pas depuis la fiche d'un client.",
+    source: "src/app/clients/PorteImport.tsx",
+    preuves: ["/clients/importer?client=${clientId}", "Importer devis / facture"],
+    ailleurs: [
+      { source: DOSSIER, preuves: ["{importe && <PorteImport clientId={fiche.client.id} />}", "estProprietaire(ctx)"] },
+      {
+        source: "src/app/clients/importer/ImporterPieces.tsx",
+        preuves: ["Choisir mes fichiers", "PDF, photos, dossier .zip.", "Un tableau s’importe depuis Vos clients."],
+      },
+    ],
+  },
+  {
+    id: "clients-hivernage",
+    ecran: "Client",
+    ou: "« Chantiers », « Vos clients », puis son nom",
+    intitule: "Ne pas oublier d'hiverner l'arrosage d'un client",
+    motsCles: ["hivernage", "hiverner", "hiver", "arrosage", "goutte", "purger", "vidanger", "rappel", "oublier"],
+    // Sa demande du 5 novembre 2026, planche « la B » du 6 : Cause ne devine
+    // pas qui a un arrosage, il pose la question, et la goutte suit les deux oui.
+    geste:
+      "Sur sa fiche, répondez « Oui » à « Ce client a un arrosage automatique ? » puis à « Vous faites son hivernage ? ». " +
+      "De novembre à février, la carte « Arrosage à hiverner » s'affiche : « Le prévoir » le pose au planning, " +
+      "« C’est fait » le marque hiverné.",
+    reserve:
+      "La question vient seule quand une facture parle d'arrosage ou qu'il a un contrat d'entretien. " +
+      "Sinon, cochez « Arrosage automatique » et « Vous faites son hivernage » dans « Modifier ses coordonnées ».",
+    source: "src/app/clients/[id]/ArrosageDuClient.tsx",
+    preuves: [
+      "Ce client a un arrosage automatique ?",
+      "Vous faites son hivernage ?",
+      "Arrosage à hiverner",
+      "Le prévoir",
+      "C’est fait",
+      "Le poser au planning",
+    ],
+    ailleurs: [
+      { source: "src/lib/hivernage.ts", preuves: ["Il a un contrat d’entretien.", "parle d’arrosage."] },
+      { source: "src/app/clients/[id]/coordonnees/SesCoordonnees.tsx", preuves: ['libelle="Arrosage automatique"', 'libelle="Vous faites son hivernage"'] },
+      { source: DOSSIER, preuves: ["Modifier ses coordonnées"] },
+    ],
+  },
+  {
+    id: "clients-a-hiverner",
+    ecran: "Vos clients",
+    ou: "« Chantiers », puis « Vos clients », sous la recherche",
+    intitule: "Voir tous les clients dont l'arrosage reste à hiverner",
+    motsCles: ["hiverner", "hivernage", "arrosage", "liste", "tous", "goutte", "clients", "reste"],
+    geste:
+      "De novembre à février, touchez la ligne « … arrosages à hiverner », sous la recherche : seuls ces clients restent, " +
+      "une goutte à côté du nom. La croix à côté de « À hiverner » rend tous les clients.",
+    reserve: "Un client sort de la liste dès que son hivernage est marqué « C’est fait ».",
+    source: "src/app/clients/ListeClients.tsx",
+    preuves: ['data-atlas="rassembler-a-hiverner"', "{compteDesArrosages(nombreAHiverner)}", "À hiverner", 'aria-label="Revenir à tous les clients"'],
+    ailleurs: [{ source: "src/lib/hivernage.ts", preuves: ["arrosages à hiverner"] }],
   },
   // --- Catalogue ------------------------------------------------------------
   {

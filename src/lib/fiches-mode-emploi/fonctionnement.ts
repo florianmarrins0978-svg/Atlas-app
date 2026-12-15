@@ -206,18 +206,24 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
   },
   {
     id: "factures-comptable",
-    ecran: "Mes données",
-    ou: DONNEES,
+    // **Elle envoyait vers « Télécharger mes données »** jusqu'au 15 décembre
+    // 2026, alors que « Pour mon comptable » range depuis novembre un dossier
+    // en PDF, Excel et FEC, et lui ouvre un lien ou un accès. La sauvegarde
+    // reste juste pour qui veut sa copie : c'est la fiche `reglages-donnees`.
+    ecran: "Pour mon comptable",
+    ou: "« Terminés », dans la barre du bas, puis « Pour mon comptable »",
     intitule: "Donner ses factures à son comptable",
     motsCles: ["comptable", "expert", "exporter", "export", "comptabilite", "transmettre", "bilan"],
     geste:
-      "Ouvrez Mes données, puis « Télécharger mes données » : le fichier range vos factures en PDF, " +
-      "dossier par client et par chantier, avec vos devis. La TVA à déclarer est dans « Terminés », « Ma TVA à déclarer ».",
-    source: "src/lib/rangement-sauvegarde.ts",
-    preuves: ['"facture-pdf": "Factures"'],
+      "Touchez « Terminés », puis « Pour mon comptable » et « Mes dossiers justifiés » : chaque dossier arrêté " +
+      "s'y trouve en PDF, Excel et FEC. « Envoyer au comptable » lui donne un lien privé, et « Votre comptable » " +
+      "lui ouvre un accès.",
+    reserve: "Fermé au commercial et au salarié.",
+    source: "src/app/termines/comptable/DossierEnCours.tsx",
+    preuves: ["Mes dossiers justifiés", "Votre comptable"],
     ailleurs: [
-      { source: "src/app/reglages/donnees/BoutonTelecharger.tsx", preuves: ["Télécharger mes données"] },
-      { source: "src/app/termines/tva/page.tsx", preuves: ["Ma TVA"] },
+      { source: "src/app/termines/page.tsx", preuves: ["Pour mon comptable"] },
+      { source: "src/app/termines/comptable/dossiers/MesDossiers.tsx", preuves: ["Envoyer au comptable", '"XLSX" : "FEC"'] },
     ],
   },
   {
@@ -226,25 +232,47 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     ou: "« Chantiers » dans la barre du bas, puis « Vos clients », puis son nom",
     intitule: "Faire un contrat d'entretien à l'année, des passages chaque mois",
     motsCles: ["contrat", "entretien", "annuel", "abonnement", "passages", "passage", "tonte", "regulier", "mensuel"],
+    // **Elle taisait la signature et la date d'arrivée des passages**
+    // (15 décembre 2026) : le client signe au doigt sur son lien depuis le
+    // 18 novembre, et ses passages arrivent le 20 du mois d'avant.
     geste:
       "Ouvrez la fiche du client, puis « Contrat d’entretien ». Choisissez les prestations, les passages par mois, " +
-      "le prix du passage, la durée et la facturation, puis envoyez-le au client. Une fois accepté, chaque passage " +
-      "arrive au planning, à poser.",
+      "le prix du passage, la durée et la facturation, puis « Envoyer à » votre client. Il le signe du doigt sur " +
+      "son lien. Accepté, ses passages arrivent dans « Sans date » le 20 du mois d'avant.",
+    reserve: "La fiche du contrat dit « Envoyé le », « Accepté le » ou « Refusé le » ; « Voir le contrat en PDF » l'ouvre.",
     source: "src/app/clients/[id]/contrat/ContratClient.tsx",
-    preuves: ['"Passages par mois"', '"Prix du passage HT"', "<Intitule>Facturation</Intitule>"],
-    ailleurs: [{ source: "src/app/clients/[id]/RepartirDeCeClient.tsx", preuves: ["Contrat d’entretien"] }],
+    preuves: [
+      '"Passages par mois"',
+      '"Prix du passage HT"',
+      "<Intitule>Facturation</Intitule>",
+      "`Envoyer à ${",
+      "Ses passages arrivent dans « Sans date » le 20 du mois d&apos;avant.",
+      "Voir le contrat en PDF",
+    ],
+    ailleurs: [
+      { source: "src/app/clients/[id]/RepartirDeCeClient.tsx", preuves: ["Contrat d’entretien"] },
+      { source: "src/app/contrat/[jeton]/ReponseContrat.tsx", preuves: ["J'accepte le contrat", "<Signature"] },
+    ],
   },
   {
     id: "chiffre-affaires",
-    ecran: "Assistant",
-    ou: "l'assistant, depuis n'importe quel écran",
+    // **« Cause n'a pas d'écran de chiffre d'affaires » était faux depuis le
+    // 8 novembre 2026** : Mon année le montre. L'assistant reste la porte pour
+    // une autre période que l'année en cours.
+    ecran: "Mon année",
+    ou: "« Réglages » dans la barre du bas, puis « Mon année »",
     intitule: "Voir son chiffre d'affaires, ce qu'on a facturé ou encaissé sur une période",
     motsCles: ["chiffre", "affaires", "gagne", "total", "bilan", "mois", "annee"],
     geste:
-      "Cause n'a pas d'écran de chiffre d'affaires : demandez-le à l'assistant, par exemple « combien j'ai facturé " +
-      "en septembre » ou « combien j'ai encaissé cette année ».",
-    source: "src/server/ai/tools/lire-factures.ts",
-    preuves: ["bilanDeLaPeriode"],
+      "Ouvrez « Mon année » : le chiffre d'affaires facturé cette année, face à votre objectif et à l'an dernier. " +
+      "Pour une autre période, demandez à l'assistant, par exemple « combien j'ai facturé en septembre ».",
+    reserve: "Le patron et la facturation ouvrent « Mon année » ; un commercial ou un salarié, non.",
+    source: "src/app/reglages/mon-annee/MonAnnee.tsx",
+    preuves: ["Chiffre d&apos;affaires", "Facturé cette année,"],
+    ailleurs: [
+      { source: "src/server/ai/tools/lire-factures.ts", preuves: ["bilanDeLaPeriode"] },
+      { source: "src/lib/rubriques-reglages.ts", preuves: ['nom: "Mon année"'] },
+    ],
   },
   {
     id: "clients-importer",
@@ -410,9 +438,11 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     geste:
       "Allumez Double vérification, ajoutez Cause à votre appli d'authentification (Google Authenticator, par " +
       "exemple), tapez le premier code qu'elle affiche, puis gardez vos codes de secours. Ensuite, chaque " +
-      "connexion par mot de passe demande le code de l'appli. Face ID entre sans code.",
+      "connexion par mot de passe demande le code de l'appli, ou « Utiliser un code de secours » sans le " +
+      "téléphone. Face ID entre sans code.",
     source: "src/app/reglages/connexion/SectionDoubleVerification.tsx",
     preuves: ['aria-label="Double vérification"', "Ajouter à mon appli d&apos;authentification", "codes de secours"],
+    ailleurs: [{ source: "src/app/login/code/FormulaireCode.tsx", preuves: ['"Utiliser un code de secours"', '"Entrer"'] }],
   },
   {
     id: "donnees-usage",

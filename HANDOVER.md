@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026)
+
+`ARCHITECTURE.md` §691, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
+
+- **un écran neuf demande sa fiche dans le même lot** : `test-mode-emploi.ts` rougit sur tout `src/app/**/page.tsx` qu'aucune fiche ne couvre (sa `source`, un `ailleurs`, ou un fichier que la page importe). Une page sans geste à expliquer (redirection, maquette, écran de l'éditeur) s'écrit dans `ECRANS_SANS_FICHE`, avec sa raison ;
+- **le classement est fragile** : les mots-clés pèsent selon leur rareté, et une fiche neuve aux mots-clés communs (« facture », « client », « payé ») chasse une réponse ancienne. Devant un rouge des ATTENDUS, on change les mots-clés de la fiche neuve, jamais la question ;
+- **une preuve n'est pas un libellé visible** : `aria-label` et le `libelle` d'`Interrupteur` ne s'affichent pas. La fiche cite ce qu'il LIT (« Sur les chantiers »), la preuve peut viser l'attribut ;
+- les zones neuves : `comptable.ts`, `entreprise.ts`, `credit-d-impot.ts`, et leurs questions sous `comptable`, `entreprise`, `redaction`, `terrain` dans `scripts/_questions-mode-emploi.ts`.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
 
 Deux règles pour les suites du devis (`docs/rouges-du-devis-dans-la-batterie.md`) :
@@ -1322,7 +1331,7 @@ batterie non jouée. `ARCHITECTURE.md` §415.
 
 Fiches de lieu, sommaire et preuves sans commentaires : `ARCHITECTURE.md` §411.
 **Pour ajouter une réponse de l'assistant, on ajoute une FICHE** dans le
-fichier de sa zone (`src/lib/fiches-mode-emploi/`, 324 fiches) et sa question
+fichier de sa zone (`src/lib/fiches-mode-emploi/`, 459 fiches au 15 décembre 2026) et sa question
 dans `scripts/_questions-mode-emploi.ts`, jamais une consigne au modèle.
 `src/lib/mode-emploi.ts` ne porte que le type et la recherche.
 

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Ce que l'assistant ignorait, et ce qu'il sait maintenant</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ce-que-lassistant-ignorait-et-ce-quil-sait-maintenant">Ce que l'assistant ignorait, et ce qu'il sait maintenant</h1>
+<p><em>15 décembre 2026. Branche <code>claude/hopeful-fermi-tlu0vz</code>, pas encore sur <code>main</code>.</em></p>
+<p>Ta demande : <em>« si un utilisateur a la moindre question, il doit pouvoir se retourner sur lui »</em>.</p>
+<p>L'assistant répond aux questions sur l'appli en récitant des <strong>fiches</strong> : une par geste, chacune vérifiée contre le code. Le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Avant</th>
+<th>Maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td>Fiches</td>
+<td>359</td>
+<td><strong>459</strong></td>
+</tr>
+<tr>
+<td>Écrans sans aucune fiche</td>
+<td><strong>19</strong></td>
+<td>0 (3 exceptions déclarées)</td>
+</tr>
+<tr>
+<td>Fiches qui décrivaient un écran disparu ou changé</td>
+<td>16</td>
+<td>0 connue</td>
+</tr>
+<tr>
+<td>Questions éprouvées</td>
+<td>421</td>
+<td><strong>553</strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-quil-a-appris--100-fiches">Ce qu'il a appris : 100 fiches</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Zone</th>
+<th>Fiches</th>
+<th>Ce qu'elles couvrent</th>
+</tr></thead><tbody>
+<tr>
+<td>Pour mon comptable, Ma banque, TVA</td>
+<td>34</td>
+<td>justifier une ligne (ticket, facture, ticket perdu, « C'est autre chose »), Check up, relevés, catégories, arrêter et ranger le dossier, Mes dossiers justifiés, l'envoyer au comptable, ses corrections, son attestation, le bilan, inviter le comptable et lui retirer l'accès, jours travaillés, relier la banque et ce qu'elle permet, virement reçu, numéros de compte (et ceux du comptable par son FEC), autoliquidation d'un achat, facture fournisseur en PDF, plafond des espèces, attestation de caisse, paiements intacts, fin de l'année comptable</td>
+</tr>
+<tr>
+<td>L'entreprise dans les réglages</td>
+<td>24</td>
+<td>Mon année (chiffre d'affaires, objectif, sur Terminés, vos prix), Véhicules (ajout, papiers, rappel du contrôle, accident, retrait), Organigramme, Fournisseurs (ajout, prix d'achat, marge), Équipe (vous sur les chantiers, apprenti, zones, jours travaillés), Placer mon logo (logo, texte arqué, fond de page), Abonnement (outils de paysage, crédits IA)</td>
+</tr>
+<tr>
+<td>Le devis et la facture</td>
+<td>16</td>
+<td>lier et délier un forfait (devis et facture), mise en forme, mise en forme dictée, signature du client, commencer avant le délai (chez vous et chez le client), sauts de page, zoom du PDF, prix d'achat fournisseur, augmenter un devis repris, sous-traitance (devis et facture), franchise de TVA, « Il m'a payé »</td>
+</tr>
+<tr>
+<td>Le terrain</td>
+<td>26</td>
+<td>planning (couleurs, fériés, école, goutte, dates du mois à envoyer, client facturé ailleurs), arrosage (enregistrer, Mes dossiers, PDF, renommer, nourrice et robinet en 3D, pièces, second regard), fiche de chantier signée, importer sur la fiche d'un client, hivernage, dictée sans réseau, crédit d'impôt (déclarer, la case, les heures, les attestations) et avance immédiate (relier l'Urssaf, inscrire un client, envoyer la facture)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-quil-disait-de-faux--16-fiches-corrigées">Ce qu'il disait de faux : 16 fiches corrigées</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Fiche</th>
+<th>Ce qu'elle disait</th>
+<th>Ce qu'elle dit</th>
+</tr></thead><tbody>
+<tr>
+<td>L'hébergement</td>
+<td>aucun hébergeur choisi</td>
+<td>Scaleway, et le chiffrement des disques n'est pas écrit dans les conditions</td>
+</tr>
+<tr>
+<td>Le chiffre d'affaires</td>
+<td>pas d'écran, demander à l'assistant</td>
+<td>Réglages, « Mon année »</td>
+</tr>
+<tr>
+<td>Le dossier du comptable</td>
+<td>le téléchargement de vos données</td>
+<td>Terminés, « Pour mon comptable », « Mes dossiers justifiés »</td>
+</tr>
+<tr>
+<td>Ce que lit l'assistant</td>
+<td>clients, devis, factures</td>
+<td>aussi la banque, les tickets, les factures fournisseurs, les bilans, les papiers des véhicules</td>
+</tr>
+<tr>
+<td>Le contrat d'entretien</td>
+<td>s'arrêtait avant l'envoi</td>
+<td>« Envoyer à », la signature au doigt, les passages qui arrivent le 20</td>
+</tr>
+<tr>
+<td>La double authentification</td>
+<td>le téléphone seul</td>
+<td>aussi « Utiliser un code de secours »</td>
+</tr>
+<tr>
+<td>Le ticket de caisse</td>
+<td>une photo</td>
+<td>une photo ou une facture en PDF</td>
+</tr>
+<tr>
+<td>La carte « J'ai vu »</td>
+<td>un jour d'écart sur le contrôle technique</td>
+<td>le jour exact, vérifié dans le calcul</td>
+</tr>
+<tr>
+<td>L'acceptation du devis</td>
+<td>une coche et un bouton</td>
+<td>la feuille « Votre signature », au doigt</td>
+</tr>
+<tr>
+<td>Les notes du devis</td>
+<td>rien sur le client</td>
+<td>le client les lit avant « J'accepte ce devis »</td>
+</tr>
+<tr>
+<td>« Autre chose » au planning</td>
+<td>matin ou après-midi</td>
+<td>aussi adresse, téléphone, travaux, et rien n'est facturable</td>
+</tr>
+<tr>
+<td>Cocher l'équipe</td>
+<td>sans vous</td>
+<td>comment vous cocher vous-même</td>
+</tr>
+<tr>
+<td>Les absences</td>
+<td>sans raison</td>
+<td>Congé, Maladie, Sans solde, Déplacement, Formation, Autre</td>
+</tr>
+<tr>
+<td>La formule</td>
+<td>sans confirmation</td>
+<td>« Confirmer » après « Passer à »</td>
+</tr>
+<tr>
+<td>Mon entreprise</td>
+<td>taper chaque champ</td>
+<td>le SIRET remplit le reste</td>
+</tr>
+<tr>
+<td>Équipe</td>
+<td>trois réglages</td>
+<td>les accès, les jours travaillés, les zones</td>
+</tr>
+</tbody></table></div>
+<h2 id="pour-que-ça-ne-recommence-pas">Pour que ça ne recommence pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien ne reliait un écran neuf à ce que sait l'assistant : une session ajoutait un écran et oubliait la fiche. <strong>Maintenant, un écran sans fiche fait rougir les contrôles</strong>, et le lot ne peut plus partir sur <code>main</code>. Trois pages en sont dispensées, raison écrite : les maquettes, l'écran des idées reçues (pour l'éditeur seul) et une vieille redirection.</p>
+<p>Ce qu'il ne voit pas : un bouton neuf ajouté à un écran qui a déjà ses fiches. Celui-là reste à la session qui l'ajoute.</p>
+<h2 id="ce-qui-a-été-joué-et-ce-qui-ne-la-pas-été">Ce qui a été joué, et ce qui ne l'a pas été</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Contrôle des fiches</td>
+<td>39 sur 39 : chaque preuve trouvée dans le code, chacune de tes questions ramène la bonne fiche en tête</td>
+</tr>
+<tr>
+<td>Types, lint, tirets, nom Cause, flèches, code mort, couches, pansement</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><code>test-assistant-explique-l-appli</code></td>
+<td><strong>pas jouée</strong> : elle vide la base, donc elle attend ton « oui »</td>
+</tr>
+<tr>
+<td>La batterie</td>
+<td><strong>pas jouée</strong> : le lot est de niveau 3, elle attend ton « oui »</td>
+</tr>
+<tr>
+<td>Les écrans</td>
+<td><strong>pas regardés</strong> : les fiches sont vérifiées contre le code, pas contre l'écran peint</td>
+</tr>
+<tr>
+<td>Les vraies réponses de l'assistant</td>
+<td>pas vérifiable ICI (pas de clé) ; à essayer sur ton espace</td>
+</tr>
+</tbody></table></div>
+<p><strong>Corrigé avant livraison</strong> : une fiche neuve disait « allumez « Vous allez sur les chantiers » ». Ce texte n'est lu que par les lecteurs d'écran ; tu lis « Sur les chantiers ». Toutes les fiches neuves ont été repassées pour ce défaut : c'était la seule.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>Lancer la batterie, puis passer sur <code>main</code></td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Les conditions générales : le téléphone de Scaleway est à « [À COMPLÉTER] », et le contrat de sous-traitance des données reste à faire rédiger</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>« Ajouter sans son accord » : la fiche ne dit pas ce que la loi en dit. À écrire seulement si tu le veux, avec une source</td>
+<td>toi</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-fichiers">Les fichiers</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><code>src/lib/fiches-mode-emploi/</code> (comptable, entreprise, crédit d'impôt, devis, facture, planning, paysage, chantier, réglages, fonctionnement) ; <code>scripts/test-mode-emploi.ts</code> ; <code>scripts/_questions-mode-emploi.ts</code> ; <code>docs/assistant-questions-reponses.md</code> (la liste des 553 questions et de ses réponses) ; <code>ARCHITECTURE.md</code> §691.</p>
+</main>
+</body>
+</html>

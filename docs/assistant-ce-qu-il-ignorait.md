@@ -1,0 +1,93 @@
+# Ce que l'assistant ignorait, et ce qu'il sait maintenant
+
+*15 décembre 2026. Branche `claude/hopeful-fermi-tlu0vz`, pas encore sur `main`.*
+
+Ta demande : *« si un utilisateur a la moindre question, il doit pouvoir se
+retourner sur lui »*.
+
+L'assistant répond aux questions sur l'appli en récitant des **fiches** :
+une par geste, chacune vérifiée contre le code. Le jour où un bouton change
+de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste
+mort.
+
+## Le verdict
+
+| | Avant | Maintenant |
+|---|---|---|
+| Fiches | 359 | **459** |
+| Écrans sans aucune fiche | **19** | 0 (3 exceptions déclarées) |
+| Fiches qui décrivaient un écran disparu ou changé | 16 | 0 connue |
+| Questions éprouvées | 421 | **553** |
+
+## Ce qu'il a appris : 100 fiches
+
+| Zone | Fiches | Ce qu'elles couvrent |
+|---|---|---|
+| Pour mon comptable, Ma banque, TVA | 34 | justifier une ligne (ticket, facture, ticket perdu, « C'est autre chose »), Check up, relevés, catégories, arrêter et ranger le dossier, Mes dossiers justifiés, l'envoyer au comptable, ses corrections, son attestation, le bilan, inviter le comptable et lui retirer l'accès, jours travaillés, relier la banque et ce qu'elle permet, virement reçu, numéros de compte (et ceux du comptable par son FEC), autoliquidation d'un achat, facture fournisseur en PDF, plafond des espèces, attestation de caisse, paiements intacts, fin de l'année comptable |
+| L'entreprise dans les réglages | 24 | Mon année (chiffre d'affaires, objectif, sur Terminés, vos prix), Véhicules (ajout, papiers, rappel du contrôle, accident, retrait), Organigramme, Fournisseurs (ajout, prix d'achat, marge), Équipe (vous sur les chantiers, apprenti, zones, jours travaillés), Placer mon logo (logo, texte arqué, fond de page), Abonnement (outils de paysage, crédits IA) |
+| Le devis et la facture | 16 | lier et délier un forfait (devis et facture), mise en forme, mise en forme dictée, signature du client, commencer avant le délai (chez vous et chez le client), sauts de page, zoom du PDF, prix d'achat fournisseur, augmenter un devis repris, sous-traitance (devis et facture), franchise de TVA, « Il m'a payé » |
+| Le terrain | 26 | planning (couleurs, fériés, école, goutte, dates du mois à envoyer, client facturé ailleurs), arrosage (enregistrer, Mes dossiers, PDF, renommer, nourrice et robinet en 3D, pièces, second regard), fiche de chantier signée, importer sur la fiche d'un client, hivernage, dictée sans réseau, crédit d'impôt (déclarer, la case, les heures, les attestations) et avance immédiate (relier l'Urssaf, inscrire un client, envoyer la facture) |
+
+## Ce qu'il disait de faux : 16 fiches corrigées
+
+| Fiche | Ce qu'elle disait | Ce qu'elle dit |
+|---|---|---|
+| L'hébergement | aucun hébergeur choisi | Scaleway, et le chiffrement des disques n'est pas écrit dans les conditions |
+| Le chiffre d'affaires | pas d'écran, demander à l'assistant | Réglages, « Mon année » |
+| Le dossier du comptable | le téléchargement de vos données | Terminés, « Pour mon comptable », « Mes dossiers justifiés » |
+| Ce que lit l'assistant | clients, devis, factures | aussi la banque, les tickets, les factures fournisseurs, les bilans, les papiers des véhicules |
+| Le contrat d'entretien | s'arrêtait avant l'envoi | « Envoyer à », la signature au doigt, les passages qui arrivent le 20 |
+| La double authentification | le téléphone seul | aussi « Utiliser un code de secours » |
+| Le ticket de caisse | une photo | une photo ou une facture en PDF |
+| La carte « J'ai vu » | un jour d'écart sur le contrôle technique | le jour exact, vérifié dans le calcul |
+| L'acceptation du devis | une coche et un bouton | la feuille « Votre signature », au doigt |
+| Les notes du devis | rien sur le client | le client les lit avant « J'accepte ce devis » |
+| « Autre chose » au planning | matin ou après-midi | aussi adresse, téléphone, travaux, et rien n'est facturable |
+| Cocher l'équipe | sans vous | comment vous cocher vous-même |
+| Les absences | sans raison | Congé, Maladie, Sans solde, Déplacement, Formation, Autre |
+| La formule | sans confirmation | « Confirmer » après « Passer à » |
+| Mon entreprise | taper chaque champ | le SIRET remplit le reste |
+| Équipe | trois réglages | les accès, les jours travaillés, les zones |
+
+## Pour que ça ne recommence pas
+
+Rien ne reliait un écran neuf à ce que sait l'assistant : une session ajoutait
+un écran et oubliait la fiche. **Maintenant, un écran sans fiche fait rougir
+les contrôles**, et le lot ne peut plus partir sur `main`. Trois pages en sont
+dispensées, raison écrite : les maquettes, l'écran des idées reçues (pour
+l'éditeur seul) et une vieille redirection.
+
+Ce qu'il ne voit pas : un bouton neuf ajouté à un écran qui a déjà ses
+fiches. Celui-là reste à la session qui l'ajoute.
+
+## Ce qui a été joué, et ce qui ne l'a pas été
+
+| | |
+|---|---|
+| Contrôle des fiches | 39 sur 39 : chaque preuve trouvée dans le code, chacune de tes questions ramène la bonne fiche en tête |
+| Types, lint, tirets, nom Cause, flèches, code mort, couches, pansement | verts |
+| `test-assistant-explique-l-appli` | **pas jouée** : elle vide la base, donc elle attend ton « oui » |
+| La batterie | **pas jouée** : le lot est de niveau 3, elle attend ton « oui » |
+| Les écrans | **pas regardés** : les fiches sont vérifiées contre le code, pas contre l'écran peint |
+| Les vraies réponses de l'assistant | pas vérifiable ICI (pas de clé) ; à essayer sur ton espace |
+
+**Corrigé avant livraison** : une fiche neuve disait « allumez « Vous allez
+sur les chantiers » ». Ce texte n'est lu que par les lecteurs d'écran ; tu lis
+« Sur les chantiers ». Toutes les fiches neuves ont été repassées pour ce
+défaut : c'était la seule.
+
+## Ce qui reste ouvert
+
+| Point | Qui tranche |
+|---|---|
+| Lancer la batterie, puis passer sur `main` | toi |
+| Les conditions générales : le téléphone de Scaleway est à « [À COMPLÉTER] », et le contrat de sous-traitance des données reste à faire rédiger | toi |
+| « Ajouter sans son accord » : la fiche ne dit pas ce que la loi en dit. À écrire seulement si tu le veux, avec une source | toi |
+
+## Les fichiers
+
+`src/lib/fiches-mode-emploi/` (comptable, entreprise, crédit d'impôt, devis,
+facture, planning, paysage, chantier, réglages, fonctionnement) ;
+`scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
+`docs/assistant-questions-reponses.md` (la liste des 553 questions et de ses
+réponses) ; `ARCHITECTURE.md` §691.
