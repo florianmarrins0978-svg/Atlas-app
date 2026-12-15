@@ -40479,3 +40479,71 @@ acompte, sur un taux autre que le reste de la facture, déplace la part de cet
 acompte déjà déclaré. Les deux lecteurs se trompent désormais ensemble, de la
 même façon, et `TODO.md` le porte.
 
+
+## §695 : Ce qu'un dossier arrêté a reçu ne change plus, et un règlement entre en comptabilité quand sa facture existe
+
+**Trouvé le 15 décembre 2026, en poursuivant la vérification comptable** (*« eh
+bien continue de faire ce qu'il reste à faire »*). Trois défauts, tous
+invisibles à l'écran.
+
+### 1. Une ligne d'un dossier arrêté se retouchait
+
+Aucune action serveur ne refusait de délier, recatégoriser ou rejustifier une
+ligne de banque qu'un dossier arrêté avait reçue. Sa relecture par le lien
+privé du comptable aurait divergé du PDF qu'il a reçu, sans que rien n'entre
+au dossier suivant.
+
+**La règle** (`src/lib/pour-mon-comptable.ts`) : `arretQuiRange` dit quel
+dossier arrêté a reçu la ligne (la même fenêtre que sa relecture,
+`fenetreDuDossierRange`) ; `ligneFigee` la fige, **sauf si le comptable l'a
+rejetée**. Le rejet est la boucle voulue du lot 4 : il demande la correction,
+le patron reprend la ligne depuis Mes dossiers, elle revient « corrigée »
+(`etatDeVerification`), et il peut la reprendre tant que le verdict reste un
+rejet. Lue là où passe chaque geste sur une ligne (`poser`, `poserCategorie`,
+`estFigee` dans `src/server/repositories/pour-mon-comptable.ts`) : ce sont les
+deux seuls écrivains de `mouvements_bancaires`.
+
+**Corrigé en chemin** : la première version figeait tout, et cassait cette
+boucle. `test-verification-comptable-db` et `test-retour-comptable-db` l'ont
+attrapée ; `TODO.md` disait « aucun écran ne la montre », c'était faux (les
+cartes de rejet de Mes dossiers).
+
+**Ce qui n'est pas gardé, faute de chemin** : `supprimerAchatTva` délierait la
+ligne d'un ticket effacé, mais aucun écran n'appelle `supprimerAchatAction`.
+
+### 2. L'arrêt ne vérifiait pas que le FEC tombe juste
+
+`ecrituresEquilibrees` ne tournait qu'en suite. `refusDuDossierCompose` porte
+désormais les deux refus d'un dossier composé (une ligne qui attend sa pièce,
+une écriture qui ne tombe pas juste) ; l'arrêt le lit, journalise le second, et
+dit au patron que l'erreur est celle de Cause, avec `COURRIEL_DE_CAUSE`. 1 500
+dossiers tirés au hasard n'en trouvent aucun : c'est un garde, jamais un chemin
+attendu.
+
+### 3. Un acompte noté sur le brouillon manquait aux deux FEC
+
+Un acompte reçu se note sur la facture encore en brouillon
+(`poserReglementRecu`). Son heure de saisie était son `created_at`. Noté avant
+un arrêt, facture émise après : le dossier arrêté ne lisait pas la facture
+(seules les émises le sont), le suivant croyait l'acompte déjà rangé
+(`dansLeDossier`, saisi avant `apres`). **Il n'entrait dans aucun FEC**, ni sa
+TVA due à l'encaissement, et le client restait débiteur de tout chez le
+comptable. Reproduit en base avant d'être corrigé.
+
+**La règle** : `reglementSaisiLe` (`src/lib/pour-mon-comptable.ts`), la plus
+tardive de sa saisie et de l'émission de sa facture. Posée là où l'heure de
+saisie d'un règlement naît (`lireFacturesAvecPaiements`) ; seul le dossier la
+lit.
+
+**Écarté** : réécrire `created_at` à l'émission. Ce serait effacer quand
+l'argent a été noté, et la trace du règlement retiré (`reglements_retires`) le
+recopie.
+
+### Ce qui reste à trancher, par lui
+
+Un règlement retiré APRÈS l'arrêt du dossier qui l'a rangé
+(`retirerPaiementDans`, depuis Ma TVA ou en défaisant un « oui ») : le FEC
+arrêté le garde, le suivant n'en sait rien. Deux voies, écrites dans
+`TODO.md` : une écriture d'annulation au dossier suivant, ou un refus.
+`majReglementRecu` n'en fait pas partie : il ne corrige qu'un acompte de
+brouillon, que le point 3 ci-dessus range désormais à l’émission.

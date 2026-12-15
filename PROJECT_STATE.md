@@ -1,5 +1,9 @@
 # État du projet
 
+## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR LA BRANCHE, BATTERIE À JOUER
+
+Sa consigne : « continue de faire ce qu'il reste à faire ». Trois défauts comptables invisibles à l'écran, corrigés à la racine, tests rouges d'abord. Une ligne de banque d'un dossier arrêté ne se retouche plus, sauf celle que le comptable a rejetée (`ligneFigee`). L'arrêt refuse un FEC dont une écriture ne tombe pas juste (`refusDuDossierCompose`). Un acompte noté sur le brouillon avant un arrêt, la facture émise après, entre au dossier où la facture est émise (`reglementSaisiLe` ; il manquait aux deux FEC). `ARCHITECTURE.md` §695, `docs/lot-dossier-arrete-fige.md`. Reste à trancher par lui : le règlement retiré après un arrêt (`TODO.md`).
+
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Sa demande, juste après les haies : « pose de pavé, 50 € du m² » écrit sur un devis crée le tarif « Pose de pavé, 50 € le m² » dans Mes tarifs, et le devis suivant le reprend. Un tarif né d'un devis suit le dernier prix écrit ; celui qu'il a posé ou retouché ne bouge jamais ; un tarif retiré ne revient pas ; le devis d'un commercial apprend aussi. Un nom plus précis fait sa catégorie (« Pose de pavé granit »), et la ligne prend le tarif qu'elle nomme. La garde « plusieurs tarifs » du devis dicté juge travail par travail. Migration 0233 (expand seul). `ARCHITECTURE.md` §692. Règles pures et suites base vertes (rouges d'abord), types, lint et gardes verts. Une seule batterie pour les deux lots : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125).

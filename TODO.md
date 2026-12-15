@@ -295,17 +295,19 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 
-## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : à trancher par lui
+## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, à trancher par lui
 
 Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
 rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
-(argent), le test rouge d'abord, et une planche pour le premier point.
+(argent), le test rouge d'abord. Trois lignes réglées le 15 décembre au soir
+(`ARCHITECTURE.md` §695) ; une attend son choix.
 
 | | ce qui se passe | piste |
 |---|---|---|
-| retirer ou corriger un règlement d'une facture déjà rangée (`retirerPaiement`, `majReglementRecu`) | le FEC arrêté le garde, le suivant n'en sait rien ; une date déplacée dans l'en cours le compte deux fois. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux | une contre-passation au dossier suivant (l'écriture qui annule, datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix** |
-| retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif) | aucun écran ne la montre, mais aucune action serveur ne la refuse ; la relecture du lien privé divergerait de son PDF | refuser côté serveur une ligne qu'un dossier arrêté contient (`connuALaFin` d'un dossier rangé) |
-| l'arrêt ne vérifie pas que le FEC est équilibré | `ecrituresEquilibrees` ne tourne qu'en suite ; 1 500 dossiers au hasard n'en trouvent aucun déséquilibré | refuser l'arrêt, avec une phrase, si une écriture ne tombe pas juste |
+| retirer un règlement d'une facture déjà rangée (`retirerPaiementDans` : la ligne barrée de Ma TVA, ou un « oui » défait) | le FEC arrêté le garde, le suivant n'en sait rien. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux. (`majReglementRecu` n'en est pas : il ne corrige qu'un acompte de brouillon) | une écriture d'annulation au dossier suivant (datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix**. Recommandé : l'annulation, qui laisse corriger un « oui » donné à la mauvaise facture |
+| ~~retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif)~~ | ~~aucune action serveur ne la refuse~~ | **FAIT le 15 décembre 2026** : `ligneFigee`, sauf la ligne que le comptable a rejetée |
+| ~~l'arrêt ne vérifie pas que le FEC est équilibré~~ | ~~`ecrituresEquilibrees` ne tourne qu'en suite~~ | **FAIT le 15 décembre 2026** : `refusDuDossierCompose` |
+| ~~un acompte noté sur le brouillon avant un arrêt, la facture émise après~~ | ~~il manque aux deux FEC~~ | **FAIT le 15 décembre 2026** : `reglementSaisiLe` |
 | une écriture commencée avant l'instant de l'arrêt et validée après ses lectures (`ARCHITECTURE.md` §694) | elle porte une heure d'avant l'arrêt sans avoir été lue : elle manque aux deux dossiers. Fenêtre de quelques secondes | ranger à l'arrêt CE QUE le dossier a pris (une table d'appartenance) plutôt que de le déduire des heures |
 
 ## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
