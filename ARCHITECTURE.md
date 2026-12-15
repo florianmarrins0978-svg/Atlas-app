@@ -40680,3 +40680,46 @@ si elle attend sa pièce (`aJustifier`) : la règle reste à un seul endroit.
 
 **Le réglage « les dossiers arrêtés seulement » ferme aussi les pièces** : la
 route rend le même 404 que pour une pièce qui n'existe pas.
+
+## §700 : Chez la comptable, chercher une pièce sur tout l'exercice
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« une
+recherche sur tout l'exercice : un numéro de facture, un nom, un montant
+(« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche une
+pièce. »* Codé le 15 décembre, sur sa consigne *« continue de faire ce qu'il
+reste à faire »*.
+
+**Ce qu'elle parcourt.** L'exercice choisi sur l'écran du client : le dossier en
+cours, s'il est montré et s'il commence dans cet exercice
+(`enCoursDansLExercice`, la règle de la carte « En cours », désormais à un seul
+endroit), puis chacun de ses dossiers arrêtés (`dossiersDeLExercice`, le
+rangement de l'écran). `piecesDeLExercice` relit chaque dossier par les
+lectures de l'arrêt (`lireLeDossier` sur sa fenêtre, `lireFenetreDuDossier`
+pour un dossier arrêté) : ce qu'elle trouve est ce que chaque dossier contient.
+Elle cherche dans les ventes et la banque ; un achat est une ligne de la
+banque, il ne sort pas deux fois.
+
+**La règle, pure** (`piecesTrouvees`). Une saisie en chiffres est un montant :
+sa partie entière doit être celle de la pièce, ses centimes commencer comme les
+siens, sans le signe. **La planche cherchait par le début du nombre ; écarté**,
+parce que « 1250 » aurait aussi rendu 12 500 €. Les mêmes chiffres cherchent
+dans le numéro d'une vente (« 0012 »). Sinon c'est un nom, dans la ligne et sa
+pièce, accents et capitales ignorés. Les plus récentes d'abord, trente au plus,
+et le titre le dit quand il y en a plus (`piecesTrouveesEnMots`).
+
+**La pièce d'un dossier arrêté s'ouvre par son dossier.** La route de §699
+devient `/comptable/clients/<accès>/<dossier>/piece/<rang>`, où `<dossier>` est
+`en-cours` (`DOSSIER_EN_COURS`) ou l'identifiant d'un dossier arrêté ; l'adresse
+du dossier en cours n'a pas bougé (le segment fixe `en-cours` n'a pas de route
+`piece` à lui, Next tombe sur le segment dynamique). `pieceDuDossier` relit le
+dossier demandé sous l'isolation du client, puis passe par `pieceDuRang` comme
+avant : une ligne ne s'ouvre que par le dossier qui la porte, un dossier d'un
+autre client ou inventé ne rend rien. Le dossier en cours caché par le patron
+non plus ; ses dossiers arrêtés, si : il les lui montre toujours.
+
+**Tout se charge avec l'écran, et l'écran filtre.** Les rangs de l'exercice
+partent avec la page, et `ChercherDansLExercice` applique la règle à chaque
+lettre, comme la liste de ses clients (`ListeDesClients`). Une recherche par le
+serveur aurait relu tous les dossiers à chaque lettre. Le champ ne paraît que
+s'il a de quoi trouver. Les rangs se dessinent par `RangsDuCabinet`, le même
+pour l'écran du dossier en cours et pour la recherche.

@@ -261,6 +261,31 @@ async function main() {
       assert.equal((await p.request.get(`${BASE}${adresseDeLaPiece}`)).status(), 404);
     });
 
+    await test("chercher sur l'exercice : un nom, un montant, rien ; effacer rend les dossiers", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      const champ = c.locator('[data-atlas="chercher-piece"]');
+      const titre = c.locator('[data-atlas="pieces-trouvees-titre"]');
+      const trouvee = c.locator('[data-atlas="pieces-trouvees"] [data-atlas="rang"]', { hasText: "CB ESSAI PIECE" });
+      await champ.fill("essai piece");
+      await trouvee.waitFor();
+      assert.equal((await titre.innerText()).trim().toLowerCase(), "1 pièce trouvée");
+      // Ce qu'elle trouve prend la place du dossier en cours et des dossiers arrêtés.
+      assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 0);
+      // Le rang trouvé ouvre la même pièce que l'écran du dossier en cours.
+      assert.equal(await trouvee.locator('[data-atlas="ouvrir-piece"]').getAttribute("href"), adresseDeLaPiece);
+      // Par son montant, tel qu'elle le lit sur le relevé.
+      await champ.fill("6,00");
+      await trouvee.waitFor();
+      await champ.fill("zzzz");
+      await titre.filter({ hasText: /rien sur cet exercice/i }).waitFor();
+      assert.equal(await c.locator('[data-atlas="pieces-trouvees"] [data-atlas="rang"]').count(), 0);
+      await c.click('[data-atlas="effacer-recherche"]');
+      await c.locator('[data-atlas="en-cours"]').waitFor();
+      assert.equal(await c.locator('[data-atlas="pieces-trouvees"]').count(), 0);
+      // La ligne d'aujourd'hui ne s'ouvre pas par le dossier de 2019 : chaque pièce par le sien.
+      assert.equal((await c.request.get(`${BASE}${adresseDeLaPiece.replace("/en-cours/", `/${dossierId}/`)}`)).status(), 404);
+    });
+
     await test("« Les dossiers arrêtés seulement » : la ligne « En cours » disparaît, et son adresse le dit", async () => {
       await p.click('[data-atlas="voit-les-arretes"]');
       await p.locator('[data-atlas="note-acces"]').waitFor();

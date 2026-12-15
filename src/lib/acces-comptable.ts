@@ -156,6 +156,18 @@ export function clientsTrouves<T extends { entreprise: string }>(clients: readon
 // Achats et frais, Banque ; il ne se télécharge qu'une fois arrêté, sans quoi
 // une copie prise avant deviendrait fausse chez elle sans qu'elle le sache.
 
+/**
+ * Le dossier en cours se nomme ainsi dans les adresses de la comptable, là où
+ * un dossier arrêté porte son identifiant : la pièce d'un rang s'ouvre par le
+ * même chemin dans les deux cas.
+ */
+export const DOSSIER_EN_COURS = "en-cours";
+
+/** Le dossier en cours se range dans l'exercice où il commence. */
+export function enCoursDansLExercice(enCours: { du: string } | null, exercice: number | null, moisFin: number): boolean {
+  return enCours !== null && exercice !== null && exerciceDuJour(enCours.du, moisFin) === exercice;
+}
+
 /** Les trois rangées du dossier en cours, dans l'ordre de sa planche. */
 export const RANGEES_EN_COURS = [
   { cle: "ventes", nom: "Ventes", icone: "facture" },
@@ -180,7 +192,7 @@ export type LigneEnCours = PieceDeLaLigne & { id: string; jour: string; montant:
  * ce qu'il ouvre (`null` : rien à montrer). Une vente s'ouvre par son numéro,
  * une ligne par elle-même.
  */
-export type RangDuCabinet = { cle: string; nom: string; situation: string; montant: string; sansPiece: boolean; ouvre: string | null };
+export type RangDuCabinet = { cle: string; jour: string; nom: string; situation: string; montant: string; sansPiece: boolean; ouvre: string | null };
 
 const minuscule = (t: string) => t.charAt(0).toLocaleLowerCase("fr-FR") + t.slice(1);
 const leJour = (jour: string) => `Le ${jourEnMots(jour)}`;
@@ -195,6 +207,7 @@ const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entr
 export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; ventes: readonly RangDuRegistre[] }): Record<RangeeEnCours, RangDuCabinet[]> {
   const ventes = a.ventes.map((r) => ({
     cle: `${r.genre}-${r.numero}`,
+    jour: r.date,
     nom: `${r.genre === "avoir" ? "Avoir" : "Facture"} n\u00b0\u00a0${r.numero}`,
     situation: `${leJour(r.date)}, ${r.client}.`,
     montant: `${r.ttc < 0 ? "\u2212" : ""}${enEuros(Math.abs(r.ttc) / 100)}`,
@@ -205,12 +218,13 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     .filter((l) => l.sens === "sortie" && ((l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe)))
     .map((l) => {
       const fournisseur = fournisseurDeLaPiece(l);
-      return { cle: l.id, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
+      return { cle: l.id, jour: l.jour, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
     });
   const banque = a.lignes.map((l) => {
     const fournisseur = fournisseurDeLaPiece(l);
     return {
       cle: l.id,
+      jour: l.jour,
       nom: l.libelle || l.contrepartie || "Ligne sans libellé",
       situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${minuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
       montant: signe(l),
@@ -235,6 +249,53 @@ export function pieceDuRang(rangs: Record<RangeeEnCours, readonly RangDuCabinet[
   if (!demande || !Object.values(rangs).some((liste) => liste.some((r) => r.ouvre === demande))) return null;
   const vente = /^(facture|avoir)-(.+)$/.exec(demande);
   return vente ? { genre: vente[1] as "facture" | "avoir", numero: vente[2] } : { ligne: demande };
+}
+
+// ─── Chercher une pièce sur l'exercice ───────────────────────────────────────
+//
+// Sa planche du 8 décembre (`appli/soignee/comptable-acces.html`) : « une
+// recherche sur tout l'exercice : un numéro de facture, un nom, un montant
+// (« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche
+// une pièce. » Elle cherche dans les ventes et la banque de chaque dossier
+// (`rangsDuDossierEnCours`) : un achat est une ligne de la banque, il ne
+// sortirait pas deux fois.
+
+/** Ce qu'une recherche montre d'un coup ; le titre dit quand il y en a plus. */
+export const PIECES_TROUVEES_MAX = 30;
+
+/** Le numéro d'une vente, lu dans sa clé (`facture-2026-0012`) ; une ligne de banque n'en a pas. */
+const numeroDuRang = (cle: string) => /^(?:facture|avoir)-(.+)$/.exec(cle)?.[1] ?? null;
+
+/**
+ * Les pièces que la saisie désigne, les plus récentes d'abord. **Une saisie en
+ * chiffres est un montant** : sa partie entière doit être celle de la pièce,
+ * et ses centimes commencer comme les siens. « 1250 » trouve 1 250,00 € et
+ * 1 250,40 €, jamais 12 500 € ni 125 € : la planche cherchait par le début du
+ * nombre, et 12 500 € serait sorti avec. Le signe ne compte pas : elle tape le
+ * montant du relevé, une dépense comme une rentrée. Les mêmes chiffres
+ * cherchent aussi dans le numéro d'une vente (« 0012 »). **Sinon, c'est un
+ * nom** : la ligne et sa pièce, accents et capitales ignorés.
+ */
+export function piecesTrouvees<T extends Pick<RangDuCabinet, "cle" | "jour" | "nom" | "situation" | "montant">>(pieces: readonly T[], saisie: string): T[] {
+  const q = pourChercher(saisie);
+  if (!q) return [];
+  const chiffres = saisie.replace(/[\s€]/g, "").replace(/^[-+\u2212]/, "").replace(".", ",");
+  const montant = /^(\d+)(?:,(\d*))?$/.exec(chiffres);
+  const trouvees = pieces.filter((p) => {
+    if (!montant) return pourChercher(`${p.nom} ${p.situation}`).includes(q);
+    const [entiers, centimes = ""] = p.montant.replace(/[^\d,]/g, "").split(",");
+    if (entiers === montant[1] && centimes.startsWith(montant[2] ?? "")) return true;
+    const numero = numeroDuRang(p.cle);
+    return montant[2] === undefined && numero !== null && numero.replace(/\D/g, "").includes(montant[1]);
+  });
+  return trouvees.sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : 0));
+}
+
+/** Le titre au-dessus des pièces trouvées. */
+export function piecesTrouveesEnMots(n: number): string {
+  if (!n) return "Rien sur cet exercice";
+  const compte = n > 1 ? `${n} pièces trouvées` : "1 pièce trouvée";
+  return n > PIECES_TROUVEES_MAX ? `${compte}, les ${PIECES_TROUVEES_MAX} plus récentes` : compte;
 }
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;

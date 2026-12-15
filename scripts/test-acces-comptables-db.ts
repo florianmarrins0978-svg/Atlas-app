@@ -13,13 +13,15 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
 import { jourIso } from "../src/lib/jour";
+import { DOSSIER_EN_COURS, piecesTrouvees } from "../src/lib/acces-comptable";
 import {
   accesDeLEntreprise,
   clientDuComptable,
   comptableDeLaSession,
   demanderUnCodeComptable,
   dossierEnCoursDuClient,
-  pieceDuDossierEnCours,
+  pieceDuDossier,
+  piecesDeLExercice,
   entrerAvecLeCode,
   fermerLaSessionComptable,
   fichierPourLeComptable,
@@ -129,6 +131,10 @@ async function main() {
   // sa ligne de novembre arrivée.
   const sortie = (libelle: string, date: string, montant: string) => ({ cle: `${libelle}-${date}`, date, montant, sens: "sortie" as const, contrepartie: null, libelle });
   await ajouterMouvements(a, [sortie("CB NOVEMBRE", "2026-11-20", "10.00")]);
+  // Son ticket est photographié avant l'arrêt : la recherche l'ouvre dans le dossier arrêté.
+  const ticketNovembre = await creerAchatTva(a, { dateAchat: "2026-11-20", fournisseur: "BRICO DEPOT", totalTtc: 10, tauxTva: 20, tvaTicket: 1.67, nature: "materiel", photoCle: "entreprises/a/tickets/novembre.jpg", saisie: "main" });
+  const novembre = (await lignesDuReleve(a, "2026-11-01", "2026-11-30")).find((l) => l.libelle === "CB NOVEMBRE")!;
+  assert.equal((await relierTicket(a, novembre.id, ticketNovembre.id, "patron")).ok, true);
   const pdfA = await enregistrerObjet(`entreprises/${a.entrepriseId}/dossiers`, Buffer.from("%PDF A novembre"), ".pdf", "application/pdf");
   const dossierA = await rangerDossier(a, { du: "2026-11-01", au: "2026-11-30", fichierCle: pdfA.storageKey, tailleOctets: pdfA.tailleOctets, empreinte: "a".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-11-30", excelCle: null, fecCle: null });
   assert.ok(dossierA.ok);
@@ -303,21 +309,51 @@ async function main() {
     const enCours = await dossierEnCoursDuClient(jeton, accesA, MAINTENANT);
     assert.ok(enCours && enCours !== "cache");
     assert.deepEqual(enCours.lignes.map((l) => [l.libelle, l.piece]), [["CB EN RETARD", false], ["CB LEROY", true], ["CB POSTE", false]]);
-    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesA, leroy.id, MAINTENANT), { cle: "entreprises/a/tickets/leroy.jpg" });
+    assert.deepEqual(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, leroy.id, MAINTENANT), { cle: "entreprises/a/tickets/leroy.jpg" });
     assert.ok(venteA.pdfStorageKey);
-    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesA, `facture-${venteA.numeroCommercial}`, MAINTENANT), { cle: venteA.pdfStorageKey });
+    assert.deepEqual(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, `facture-${venteA.numeroCommercial}`, MAINTENANT), { cle: venteA.pdfStorageKey });
     // Une ligne sans pièce, une facture qui n'existe pas, un mot inventé : rien.
     const poste = enCours.lignes.find((l) => l.libelle === "CB POSTE")!;
-    assert.equal(await pieceDuDossierEnCours(jeton, accesA, poste.id, MAINTENANT), null);
-    assert.equal(await pieceDuDossierEnCours(jeton, accesA, "facture-2099-9999", MAINTENANT), null);
-    assert.equal(await pieceDuDossierEnCours(jeton, accesA, "../../etc/passwd", MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, poste.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, "facture-2099-9999", MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, "../../etc/passwd", MAINTENANT), null);
     // Bâti Sud : son ticket s'ouvre par son accès, jamais par celui de A.
-    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesB, ligneB.id, MAINTENANT), { cle: "entreprises/b/tickets/pointp.jpg" });
-    assert.equal(await pieceDuDossierEnCours(jeton, accesA, ligneB.id, MAINTENANT), null);
-    assert.equal(await pieceDuDossierEnCours(jeton, accesB, leroy.id, MAINTENANT), null);
+    assert.deepEqual(await pieceDuDossier(jeton, accesB, DOSSIER_EN_COURS, ligneB.id, MAINTENANT), { cle: "entreprises/b/tickets/pointp.jpg" });
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, ligneB.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesB, DOSSIER_EN_COURS, leroy.id, MAINTENANT), null);
     // Les deux factures peuvent porter le même numéro : chacune ouvre la sienne.
-    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesB, `facture-${venteB.numeroCommercial}`, MAINTENANT), { cle: venteB.pdfStorageKey });
+    assert.deepEqual(await pieceDuDossier(jeton, accesB, DOSSIER_EN_COURS, `facture-${venteB.numeroCommercial}`, MAINTENANT), { cle: venteB.pdfStorageKey });
     assert.notEqual(venteA.pdfStorageKey, venteB.pdfStorageKey);
+  });
+
+  await test("la recherche parcourt tout l'exercice, et la pièce d'un dossier arrêté s'ouvre par lui seul", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const pieces = (await piecesDeLExercice(jeton, accesA, 2026, MAINTENANT))!;
+    // Le dossier en cours : sa vente, puis ses lignes de banque ; un achat n'y sort pas deux fois.
+    assert.deepEqual(
+      pieces.filter((p) => p.dossier === DOSSIER_EN_COURS).map((p) => p.nom),
+      [`Facture n\u00b0\u00a0${venteA.numeroCommercial}`, "CB EN RETARD", "CB LEROY", "CB POSTE"]
+    );
+    // Le dossier de novembre, arrêté : sa ligne et sa pièce.
+    const deNovembre = pieces.filter((p) => p.dossier === idA);
+    assert.deepEqual(deNovembre.map((p) => [p.nom, p.ouvre]), [["CB NOVEMBRE", novembre.id]]);
+    assert.equal(pieces.length, 5);
+    assert.deepEqual(piecesTrouvees(pieces, "brico").map((p) => p.cle), [novembre.id]);
+    assert.deepEqual(await pieceDuDossier(jeton, accesA, idA, novembre.id, MAINTENANT), { cle: "entreprises/a/tickets/novembre.jpg" });
+    // Chaque pièce par SON dossier : novembre ne s'ouvre pas par le dossier en cours, ni décembre par novembre.
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, novembre.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, idA, leroy.id, MAINTENANT), null);
+    // Le dossier de Bâti Sud, par l'accès de A : rien ; un dossier inventé non plus.
+    assert.equal(await pieceDuDossier(jeton, accesA, idB, novembre.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesB, idA, novembre.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, "00000000-0000-4000-8000-000000000000", novembre.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, "../en-cours", leroy.id, MAINTENANT), null);
+    // Un autre exercice n'a rien ; Bâti Sud ne voit que le sien, rangé par SA clôture.
+    assert.deepEqual(await piecesDeLExercice(jeton, accesA, 2025, MAINTENANT), []);
+    // Bâti Sud se clôt le 31 mars (plus haut) : novembre 2026 est de son exercice 2027.
+    assert.deepEqual(await piecesDeLExercice(jeton, accesB, 2026, MAINTENANT), []);
+    const chezB = (await piecesDeLExercice(jeton, accesB, 2027, MAINTENANT))!;
+    assert.deepEqual(chezB.map((p) => p.nom).sort(), ["CB DE BATI SUD", `Facture n\u00b0\u00a0${venteB.numeroCommercial}`].sort());
   });
 
   await test("« les dossiers arrêtés seulement » : le dossier en cours ne s'ouvre plus, les dossiers arrêtés si", async () => {
@@ -326,7 +362,10 @@ async function main() {
     await reglerCeQueLeComptableVoit(a, false);
     assert.equal((await accesDeLEntreprise(a)).voitEnCours, false);
     assert.equal(await dossierEnCoursDuClient(jeton, accesA, MAINTENANT), "cache");
-    assert.equal(await pieceDuDossierEnCours(jeton, accesA, leroy.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, leroy.id, MAINTENANT), null);
+    // La recherche ne parcourt plus que les dossiers arrêtés, et leurs pièces s'ouvrent toujours.
+    assert.deepEqual((await piecesDeLExercice(jeton, accesA, 2026, MAINTENANT))!.map((p) => p.dossier), [idA]);
+    assert.deepEqual(await pieceDuDossier(jeton, accesA, idA, novembre.id, MAINTENANT), { cle: "entreprises/a/tickets/novembre.jpg" });
     const chezA = (await clientDuComptable(jeton, accesA, MAINTENANT))!;
     assert.equal(chezA.enCours, null);
     assert.deepEqual(chezA.dossiers.map((d) => d.id), [idA]);
@@ -339,10 +378,13 @@ async function main() {
   await test("le dossier en cours ne s'ouvre ni par l'accès d'un autre comptable, ni sans session", async () => {
     const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
     assert.equal(await dossierEnCoursDuClient(jeton, expert.id, MAINTENANT), null);
-    assert.equal(await pieceDuDossierEnCours(jeton, expert.id, leroy.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, expert.id, DOSSIER_EN_COURS, leroy.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, expert.id, idA, novembre.id, MAINTENANT), null);
+    assert.equal(await piecesDeLExercice(jeton, expert.id, 2026, MAINTENANT), null);
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.equal(await dossierEnCoursDuClient("x".repeat(43), accesA, MAINTENANT), null);
-    assert.equal(await pieceDuDossierEnCours("x".repeat(43), accesA, leroy.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier("x".repeat(43), accesA, DOSSIER_EN_COURS, leroy.id, MAINTENANT), null);
+    assert.equal(await piecesDeLExercice("x".repeat(43), accesA, 2026, MAINTENANT), null);
     assert.equal(await dossierEnCoursDuClient(jeton, "00000000-0000-4000-8000-000000000000", MAINTENANT), null);
   });
 
@@ -359,7 +401,9 @@ async function main() {
     assert.deepEqual((await comptableDeLaSession(jeton))!.clients.map((c) => c.entreprise), ["Bâti Sud"]);
     assert.equal(await clientDuComptable(jeton, accesA), null);
     assert.equal(await fichierPourLeComptable(jeton, accesA, idA, "pdf", plus(64)), null);
-    assert.equal(await pieceDuDossierEnCours(jeton, accesA, leroy.id, plus(64)), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, leroy.id, plus(64)), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, idA, novembre.id, plus(64)), null);
+    assert.equal(await piecesDeLExercice(jeton, accesA, 2026, plus(64)), null);
     const apres = await accesDeLEntreprise(a);
     assert.equal(apres.personnes.some((p) => p.email === CLAIRE), false);
     assert.equal(apres.journal.length, 1);

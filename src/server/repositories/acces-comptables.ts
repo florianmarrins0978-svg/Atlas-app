@@ -12,6 +12,9 @@ import {
   adresseDeConnexion,
   courrielDInvitation,
   courrielDuCodeComptable,
+  dossiersDeLExercice,
+  DOSSIER_EN_COURS,
+  enCoursDansLExercice,
   lireLInvitation,
   pieceDuRang,
   rangsDuDossierEnCours,
@@ -19,11 +22,13 @@ import {
   type Invitation,
   type LigneEnCours,
   type PersonneInvitee,
+  type RangDuCabinet,
 } from "@/lib/acces-comptable";
 import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
-import { lireDossierEnCours } from "./dossiers-comptables";
+import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
 import { ligneAJustifier, lireLesLignesDuDossier, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import type { Ctx } from "./context";
@@ -423,15 +428,18 @@ export async function dossierEnCoursDuClient(jeton: string, accesId: string, mai
       const ouvert = await ouvrirLeClient(tx, email, accesId);
       if (!ouvert) return null;
       if (!ouvert.entreprise.voitEnCours) return "cache";
-      return (await lireLEnCours(tx, ouvert.entreprise.nom, maintenant)).dossier;
+      return (await lireLeDossier(tx, ouvert.entreprise.nom, await lireDossierEnCours(tx, maintenant))).dossier;
     },
     { accessMode: "read only" }
   );
 }
 
-/** Le dossier en cours, dans une transaction dont la session et le client sont DÉJÀ ouverts ; les lignes brutes gardent leurs pièces. */
-async function lireLEnCours(tx: DbOrTx, entreprise: string, maintenant: Date) {
-  const fenetre = await lireDossierEnCours(tx, maintenant);
+/**
+ * Un dossier, en cours ou arrêté, dans une transaction dont la session et le
+ * client sont DÉJÀ ouverts : les lectures de l'arrêt, sur sa fenêtre. Les
+ * lignes brutes gardent leurs pièces.
+ */
+async function lireLeDossier(tx: DbOrTx, entreprise: string, fenetre: FenetreDuDossier) {
   const brutes = await lireLesLignesDuDossier(tx, fenetre);
   const numerosPayes = brutes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
   const ventes = await lireFacturesDuDossier(tx, fenetre, numerosPayes);
@@ -460,28 +468,45 @@ async function lireLEnCours(tx: DbOrTx, entreprise: string, maintenant: Date) {
   return { dossier, brutes };
 }
 
+type ClientOuvert = NonNullable<Awaited<ReturnType<typeof ouvrirLeClient>>>;
+
 /**
- * LA PIÈCE D'UN RANG DU DOSSIER EN COURS : la photo du ticket, la facture
- * reçue, celle faite hors de Cause, ou le PDF d'une facture ou d'un avoir
- * émis. **Seul un rang de la liste qu'elle voit s'ouvre** (`pieceDuRang`, la
- * règle de la page) : le dossier se relit, et une ligne d'un dossier arrêté,
- * sans pièce, ou d'un autre client ne rend rien.
+ * La fenêtre du dossier demandé : le dossier en cours, si le patron le
+ * montre, ou un dossier arrêté par son identifiant, relu sous l'isolation du
+ * client. Rien pour un dossier d'ailleurs ou inventé.
+ */
+async function fenetreDemandee(tx: DbOrTx, ouvert: ClientOuvert, dossier: string, maintenant: Date): Promise<FenetreDuDossier | null> {
+  if (dossier === DOSSIER_EN_COURS) return ouvert.entreprise.voitEnCours ? lireDossierEnCours(tx, maintenant) : null;
+  if (!UUID.test(dossier)) return null;
+  const [d] = await tx.select({ du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe }).from(dossiersComptables).where(eq(dossiersComptables.id, dossier)).limit(1);
+  return d ? lireFenetreDuDossier(tx, d) : null;
+}
+
+/**
+ * LA PIÈCE D'UN RANG, dans le dossier en cours (`DOSSIER_EN_COURS`) ou dans
+ * un dossier arrêté : la photo du ticket, la facture reçue, celle faite hors
+ * de Cause, ou le PDF d'une facture ou d'un avoir émis. **Seul un rang de la
+ * liste qu'elle voit s'ouvre** (`pieceDuRang`, la règle de l'écran) : le
+ * dossier se relit, et une ligne d'un autre dossier, sans pièce, ou d'un
+ * autre client ne rend rien. Le dossier en cours caché par le patron non plus.
  *
  * Elle REGARDE, rien ne s'écrit au journal du patron : le journal dit ce qui
- * a été téléchargé, et le dossier en cours ne se télécharge pas.
+ * a été téléchargé, et une pièce regardée ne l'est pas.
  */
-export async function pieceDuDossierEnCours(jeton: string, accesId: string, rang: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
+export async function pieceDuDossier(jeton: string, accesId: string, dossier: string, rang: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
   return db.transaction(
     async (tx) => {
       const email = await ouvrirLaSession(tx, jeton);
       if (!email) return null;
       const ouvert = await ouvrirLeClient(tx, email, accesId);
-      if (!ouvert?.entreprise.voitEnCours) return null;
-      const { dossier, brutes } = await lireLEnCours(tx, ouvert.entreprise.nom, maintenant);
-      const piece = pieceDuRang(rangsDuDossierEnCours(dossier), rang);
+      if (!ouvert) return null;
+      const fenetre = await fenetreDemandee(tx, ouvert, dossier, maintenant);
+      if (!fenetre) return null;
+      const lu = await lireLeDossier(tx, ouvert.entreprise.nom, fenetre);
+      const piece = pieceDuRang(rangsDuDossierEnCours(lu.dossier), rang);
       if (!piece) return null;
       if ("ligne" in piece) {
-        const ligne = brutes.find((l) => l.id === piece.ligne);
+        const ligne = lu.brutes.find((l) => l.id === piece.ligne);
         const fichier = ligne ? pieceDeLaLigne(ligne) : null;
         return fichier ? { cle: fichier.cle } : null;
       }
@@ -490,6 +515,45 @@ export async function pieceDuDossierEnCours(jeton: string, accesId: string, rang
           ? await tx.select({ cle: factures.pdfStorageKey }).from(factures).where(and(eq(factures.numeroCommercial, piece.numero), eq(factures.statut, "emise"))).limit(1)
           : await tx.select({ cle: avoirs.pdfStorageKey }).from(avoirs).where(eq(avoirs.numero, piece.numero)).limit(1);
       return vente?.cle ? { cle: vente.cle } : null;
+    },
+    { accessMode: "read only" }
+  );
+}
+
+/** Un rang trouvé par la recherche, et le dossier où sa pièce s'ouvre. */
+export type PieceDeLExercice = RangDuCabinet & { dossier: string };
+
+/**
+ * TOUT CE QUE LA RECHERCHE PARCOURT SUR UN EXERCICE (sa planche du
+ * 8 décembre) : les ventes et la banque du dossier en cours, s'il est montré
+ * et s'il est de cet exercice, puis de chacun de ses dossiers arrêtés
+ * (`dossiersDeLExercice`, le rangement de l'écran). Les lectures sont celles
+ * de l'arrêt, dossier par dossier : ce qu'elle trouve est ce que chaque
+ * dossier contient. Un achat est une ligne de la banque : il ne sort qu'une
+ * fois.
+ */
+export async function piecesDeLExercice(jeton: string, accesId: string, exercice: number | null, maintenant: Date = new Date()): Promise<PieceDeLExercice[] | null> {
+  return db.transaction(
+    async (tx) => {
+      const email = await ouvrirLaSession(tx, jeton);
+      if (!email) return null;
+      const ouvert = await ouvrirLeClient(tx, email, accesId);
+      if (!ouvert) return null;
+      if (exercice === null) return [];
+      const { nom, moisFin, voitEnCours } = ouvert.entreprise;
+      const fenetres: { dossier: string; fenetre: FenetreDuDossier }[] = [];
+      if (voitEnCours) {
+        const enCours = await lireDossierEnCours(tx, maintenant);
+        if (enCoursDansLExercice(enCours, exercice, moisFin)) fenetres.push({ dossier: DOSSIER_EN_COURS, fenetre: enCours });
+      }
+      const arretes = await tx.select({ id: dossiersComptables.id, du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe }).from(dossiersComptables);
+      for (const d of dossiersDeLExercice(arretes, exercice, moisFin)) fenetres.push({ dossier: d.id, fenetre: await lireFenetreDuDossier(tx, d) });
+      const pieces: PieceDeLExercice[] = [];
+      for (const { dossier, fenetre } of fenetres) {
+        const rangs = rangsDuDossierEnCours((await lireLeDossier(tx, nom, fenetre)).dossier);
+        for (const r of [...rangs.ventes, ...rangs.banque]) pieces.push({ ...r, dossier });
+      }
+      return pieces;
     },
     { accessMode: "read only" }
   );
