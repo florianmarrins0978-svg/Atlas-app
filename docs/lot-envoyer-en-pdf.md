@@ -73,11 +73,10 @@ coupé. Laissé tel quel : le mot et l'icône sont ceux de ta planche.
 | `test-envoyer-en-pdf-e2e` (neuf) | « Envoyer en PDF », la facture arrêtée, son PDF sous son numéro, « Envoyée le » avant et après rechargement, aucun canal inventé, la fiche du client, la mairie qui garde « Télécharger » | rouge sur le code d'avant (5 cas sur 7 : « Télécharger », « -brouillon.pdf », « Brouillon », absente de la fiche du client), puis 7 sur 7 |
 | `test-telecharger-document-e2e` | le fichier descend, et l'écran dit quand il ne descend pas | 4 sur 4 |
 | Types, style, fiches d'aide, contrôles rapides | | au vert |
-| Batterie (niveau 3, argent) | | à jouer sur ton « oui » |
+| Batterie (niveau 3, argent) | tout le reste de l'appli | au vert : 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un proxy |
 
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
 | La feuille de partage sur ton iPhone : une facture neuve, « Envoyer en PDF », choisir WhatsApp | toi, rien ne l'a ici |
-| La batterie, puis `main` | ton « oui » |

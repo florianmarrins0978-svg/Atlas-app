@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
+
+Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
+
 ## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
@@ -18,21 +22,20 @@ Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 nav
 **Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
 (à jouer chez lui : un client « WhatsApp », « Envoyer le devis »).
 
-## ⏳ « ENVOYER EN PDF » (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE À JOUER SUR SON « OUI »
+## ✅ « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Son choix sur sa planche, « Télécharger l'envoie d'abord ». Sur une facture
 pas encore partie, la pastille dit « Envoyer en PDF » : l'appui l'arrête
 (rangée chez le client), puis ouvre le partage du téléphone ; partie, elle
 redit « Télécharger ». Le départ s'écrit dans l'arrêt (migration 0235), sans
 canal inventé. Une mairie et le client de l'avance immédiate gardent
-« Télécharger ». `ARCHITECTURE.md` §701, `docs/lot-envoyer-en-pdf.md`.
+« Télécharger ». `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`.
 
-Fait : types, style, fiches d'aide, contrôles rapides au vert ; migration
-appliquée sur la base du conteneur. **Reste, sur son « oui »** (le serveur et
-la base d'essai) : `test-envoyer-en-pdf-e2e` rouge sur le code d'avant puis
-vert, `test-telecharger-document-e2e` vert, l'écran de la facture regardé à la
-largeur d'un iPhone, puis la batterie (niveau 3, argent) et `main`.
-**Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez lui.
+Sur son « oui » : `test-envoyer-en-pdf-e2e` rouge sur le code d'avant (5 sur
+7), puis vert (7 sur 7) ; l'écran regardé à 390 et 360 px ; batterie (niveau 3)
+au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
+proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
+lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 

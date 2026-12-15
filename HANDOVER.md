@@ -1,14 +1,18 @@
 # Reprendre le travail
 
-## « ENVOYER EN PDF » (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE À JOUER
+## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`
 
-`ARCHITECTURE.md` §701, `docs/lot-envoyer-en-pdf.md`, migration 0235. Avant d'y toucher :
+`ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`, migration 0235. Avant d'y toucher :
 
 - **un PDF de facture ne sort jamais d'une facture que l'appli ne tient pas pour partie** : la pastille du haut (`telecharger-facture`) et « Télécharger pour Chorus Pro » passent par `arreterAvantLePdf` (`FactureClient.tsx`), qui arrête d'abord. Un geste neuf qui remet le PDF d'une facture en préparation passe par elle ;
 - **le départ en PDF s'écrit dans l'arrêt** (`emettreFacture`, option `enPdf`, colonne `factures.envoyee_en_pdf_le`) : après l'arrêt, la facture est immuable et l'écriture serait refusée ;
 - **« partie » se lit sur les deux départs** : `page.tsx` donne à l'écran le plus récent (lien du client ou PDF). Ne jamais revenir à `envois_factures` seul, ni y écrire une ligne au canal inventé ;
 - **une mairie et le client de l'avance immédiate gardent « Télécharger »** (`enPdf`, `!clientPublic && !voieUrssaf`) ;
 - **une suite qui appuie sur la pastille du PDF prend son propre chantier** (`scripts/_facture-neuve-e2e.ts`) : l'appui arrête la facture.
+
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026)
+
+**Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §701.
 
 ## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`
 

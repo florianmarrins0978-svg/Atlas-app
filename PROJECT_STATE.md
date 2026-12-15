@@ -1,8 +1,12 @@
 # État du projet
 
-## « ENVOYER EN PDF » (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE À JOUER SUR SON « OUI »
+## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Son choix sur sa planche `appli/envoyer-par-whatsapp.html`, « Télécharger l'envoie d'abord ». Sur une facture pas encore partie, « Télécharger » devient « Envoyer en PDF » : l'appui l'arrête (rangée chez le client), puis ouvre le partage du téléphone ; l'écran la dit « Envoyée le », sans canal inventé. Une mairie et le client de l'avance immédiate gardent « Télécharger ». Migration 0235 (expand seul). `ARCHITECTURE.md` §701, `docs/lot-envoyer-en-pdf.md`. Types, style, fiches d'aide et contrôles rapides au vert. Reste : `test-envoyer-en-pdf-e2e` (rouge puis vert), l'écran regardé, la batterie (niveau 3), puis `main`.
+Son choix sur sa planche `appli/envoyer-par-whatsapp.html`, « Télécharger l'envoie d'abord ». Sur une facture pas encore partie, « Télécharger » devient « Envoyer en PDF » : l'appui l'arrête (rangée chez le client), puis ouvre le partage du téléphone ; l'écran la dit « Envoyée le », sans canal inventé. Une mairie et le client de l'avance immédiate gardent « Télécharger ». Migration 0235 (expand seul). `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`. Suite rouge sur le code d'avant puis verte, écran regardé à 390 et 360 px, batterie (niveau 3) verte : 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un proxy. Pas vérifiable ici : la feuille de partage d'iOS.
+
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Trouvé en livrant la recherche de la comptable : un écran supprimé ou déplacé faisait échouer toute construction suivante, et `tsc --noEmit`, sur « Cannot find module » dans le validateur de types d'une AUTRE construction. Chez lui, le banc garde les types de la version servie : sa fiche du 10 décembre servait le code du 4 et disait « LA CONSTRUCTION A ÉCHOUÉ » (un écran supprimé le 6). `scripts/_types-perimes.ts` écarte un dossier de types qui nomme un fichier disparu, à `next.config.ts` (toute commande `next`) et à `npm run typecheck`. `ARCHITECTURE.md` §701, `docs/types-perimes.md`. Rouge d'abord : `tsc --noEmit` sur `main` intact, et `test-types-perimes.ts`. Niveau 3 (configuration) : 710 sur 710 suites base, 244 sur 244 navigateur, construction et connexion derrière un proxy au vert. Chez lui : rallumer l'espace, puis lire « Code SERVI » sur sa fiche.
 
 ## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
