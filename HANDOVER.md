@@ -1,11 +1,12 @@
 # Reprendre le travail
 
-## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026)
+## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §699, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
 
 - **un écran neuf demande sa fiche dans le même lot** : `test-mode-emploi.ts` rougit sur tout `src/app/**/page.tsx` qu'aucune fiche ne couvre (sa `source`, un `ailleurs`, ou un fichier que la page importe). Une page sans geste à expliquer (redirection, maquette, écran de l'éditeur) s'écrit dans `ECRANS_SANS_FICHE`, avec sa raison ;
 - **le classement est fragile** : les mots-clés pèsent selon leur rareté, et une fiche neuve aux mots-clés communs (« facture », « client », « payé ») chasse une réponse ancienne. Devant un rouge des ATTENDUS, on change les mots-clés de la fiche neuve, jamais la question ;
+- **une fiche ne recopie jamais la mention de franchise** : « TVA non applicable… » ne vit que dans `src/lib/franchise-tva.ts`, parce qu'elle change le 1er janvier 2027 ; `test-mention-franchise` rougit sinon (c'est le seul rouge de la première batterie). La fiche dit ce que la ligne fait, la preuve vise l'article ;
 - **une preuve n'est pas un libellé visible** : `aria-label` et le `libelle` d'`Interrupteur` ne s'affichent pas. La fiche cite ce qu'il LIT (« Sur les chantiers »), la preuve peut viser l'attribut ;
 - les zones neuves : `comptable.ts`, `entreprise.ts`, `credit-d-impot.ts`, et leurs questions sous `comptable`, `entreprise`, `redaction`, `terrain` dans `scripts/_questions-mode-emploi.ts`.
 

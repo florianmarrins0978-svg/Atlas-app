@@ -1,8 +1,8 @@
 # Prochaines tâches
 
-## ⏳ L'ASSISTANT : CENT FICHES NEUVES ATTENDENT LA BATTERIE (15 décembre 2026)
+## ✅ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Sur `claude/hopeful-fermi-tlu0vz`. Niveau 3 : `npm run verifier:avant-livraison`, **sur son « oui »**, puis `main`. Elle joue aussi `test-assistant-explique-l-appli`, pas jouée ici (elle vide la base). Après : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
+Batterie complète verte le 15 décembre, sur son « oui » : 709 sur 709 suites base (dont `test-assistant-explique-l-appli`), 244 sur 244 navigateur, connexion derrière un proxy. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Reste à faire, sur son espace : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
 
 Restés ouverts, hors de ce lot :
 

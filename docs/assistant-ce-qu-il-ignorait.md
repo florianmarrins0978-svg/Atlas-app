@@ -17,7 +17,7 @@ mort.
 | Fiches | 359 | **459** |
 | Écrans sans aucune fiche | **19** | 0 (3 exceptions déclarées) |
 | Fiches qui décrivaient un écran disparu ou changé | 16 | 0 connue |
-| Questions éprouvées | 421 | **555** |
+| Questions éprouvées | 421 | **556** |
 
 ## Ce qu'il a appris : 100 fiches
 
@@ -66,8 +66,8 @@ fiches. Celui-là reste à la session qui l'ajoute.
 |---|---|
 | Contrôle des fiches | 39 sur 39 : chaque preuve trouvée dans le code, chacune de tes questions ramène la bonne fiche en tête |
 | Types, lint, tirets, nom Cause, flèches, code mort, couches, pansement | verts |
-| `test-assistant-explique-l-appli` | **pas jouée** : elle vide la base, donc elle attend ton « oui » |
-| La batterie | **pas jouée** : le lot est de niveau 3, elle attend ton « oui » |
+| `test-assistant-explique-l-appli` | verte, dans la batterie |
+| La batterie | **verte**, sur ton « oui » : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy |
 | Les écrans | **pas regardés** : les fiches sont vérifiées contre le code, pas contre l'écran peint |
 | Les vraies réponses de l'assistant | pas vérifiable ICI (pas de clé) ; à essayer sur ton espace |
 
@@ -80,7 +80,6 @@ défaut : c'était la seule.
 
 | Point | Qui tranche |
 |---|---|
-| Lancer la batterie, puis passer sur `main` | toi |
 | Le contrat de sous-traitance des données, à faire rédiger | toi |
 
 ## Après ta réponse du 15 décembre
@@ -118,10 +117,24 @@ La fiche des relevés le dit maintenant. Et `main` a ajouté un réglage à
 « Votre comptable » : « Tout, au fil des jours » lui montre aussi le dossier en
 cours. La fiche de ce qu'il voit le dit aussi, avec une question de plus.
 
+## La batterie, sur ton « oui »
+
+**La première a rougi une fois, et c'était moi.** 708 sur 709 suites base : la
+fiche de la franchise recopiait la phrase « TVA non applicable, art. 293 B du
+CGI ». Cette phrase ne doit vivre qu'à un seul endroit, parce qu'elle change le
+1er janvier 2027 ; recopiée dans une fiche, l'assistant aurait dit l'ancienne
+après cette date. La fiche dit maintenant ce que la ligne fait (elle cite
+l'article 293 B, le total s'appelle « Total à payer »), sans la recopier.
+
+**La seconde est verte** : 709 sur 709 suites base, 244 sur 244 navigateur,
+connexion derrière un proxy. Entre les deux, `main` a ajouté la fin
+d'exercice : un dossier ne la passe plus, et la date proposée s'y arrête. La
+fiche « arrêter le dossier » le dit, avec une question de plus (556).
+
 ## Les fichiers
 
 `src/lib/fiches-mode-emploi/` (comptable, entreprise, crédit d'impôt, devis,
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
-`docs/assistant-questions-reponses.md` (la liste des 555 questions et de ses
+`docs/assistant-questions-reponses.md` (la liste des 556 questions et de ses
 réponses) ; `ARCHITECTURE.md` §699.
