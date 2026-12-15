@@ -1,8 +1,12 @@
 # État du projet
 
-## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR LA BRANCHE, BATTERIE À JOUER
+## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Sa consigne : « continue de faire ce qu'il reste à faire ». Trois défauts comptables invisibles à l'écran, corrigés à la racine, tests rouges d'abord. Une ligne de banque d'un dossier arrêté ne se retouche plus, sauf celle que le comptable a rejetée (`ligneFigee`). L'arrêt refuse un FEC dont une écriture ne tombe pas juste (`refusDuDossierCompose`). Un acompte noté sur le brouillon avant un arrêt, la facture émise après, entre au dossier où la facture est émise (`reglementSaisiLe` ; il manquait aux deux FEC). `ARCHITECTURE.md` §695, `docs/lot-dossier-arrete-fige.md`. Reste à trancher par lui : le règlement retiré après un arrêt (`TODO.md`).
+Sa consigne : « continue de faire ce qu'il reste à faire ». Trois défauts comptables invisibles à l'écran, corrigés à la racine, tests rouges d'abord. Une ligne de banque d'un dossier arrêté ne se retouche plus, sauf celle que le comptable a rejetée (`ligneFigee`). L'arrêt refuse un FEC dont une écriture ne tombe pas juste (`refusDuDossierCompose`). Un acompte noté sur le brouillon avant un arrêt, la facture émise après, entre au dossier où la facture est émise (`reglementSaisiLe` ; il manquait aux deux FEC). `ARCHITECTURE.md` §696, `docs/lot-dossier-arrete-fige.md`. Niveau 3 (argent) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste à trancher par lui : le règlement retiré après un arrêt (`TODO.md`).
+
+## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : BATTERIE VERTE, REJOUÉE APRÈS LA FUSION DE `main`
+
+Sa décision : le devis, la facture et le contrat en préparation portent le même titre que la pièce partie. Le risque du brouillon téléchargé puis partagé lui a été montré, il a choisi la mention seule (`ARCHITECTURE.md` §695). Le champ `statut` du papier de la facture et du contrat est retiré avec elle. Niveau 3 (argent) : batterie jouée sur son « oui », 704 sur 704 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste : sa planche « Envoyer par WhatsApp » (le canal WhatsApp au devis, et « Télécharger » qui envoie d'abord une facture non émise).
 
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

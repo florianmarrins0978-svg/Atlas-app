@@ -2199,7 +2199,7 @@ export async function complementsDeLaFacture(
  */
 export type FactureAImprimer = Pick<
   typeof factures.$inferSelect,
-  | "numeroCommercial" | "statut" | "dateEmission" | "dateEcheance" | "mainDoeuvreHt" | "titre"
+  | "numeroCommercial" | "dateEmission" | "dateEcheance" | "mainDoeuvreHt" | "titre"
   | "entrepriseNom" | "entrepriseRegimeTva" | "entrepriseAdresse" | "entrepriseSiret" | "entrepriseNumeroRm"
   | "entrepriseTelephone" | "entrepriseEmail" | "entrepriseIban" | "entrepriseTitulaireCompte"
   | "entrepriseFormeJuridique" | "entrepriseCapitalSocial" | "entrepriseVilleRcs"
@@ -2228,7 +2228,6 @@ export function donneesFacture(
   const totaux = totauxAvecReduction(lignes, f.tauxTva, f.reductionPourcent);
   return {
     numeroCommercial: f.numeroCommercial,
-    statut: f.statut as "brouillon" | "emise",
     dateEmission: f.dateEmission,
     dateEcheance: f.dateEcheance,
     dateTravaux: f.dateTravaux,
@@ -2384,7 +2383,7 @@ export async function pdfExemplaireAcquitte(
   const complements = await complementsDeLaFacture(tx, entrepriseId, f);
   const habillage = await habillageDeLaFacture(tx, entrepriseId, f);
   const allure = allureDepuisColonnes({ typographie: f.docTypographie, fond: f.docFond, accent: f.docAccent });
-  return genererPdfFacture(donneesFacture({ ...f, statut: "emise" }, lignes, complements), {
+  return genererPdfFacture(donneesFacture(f, lignes, complements), {
     ...habillage,
     allure: allure ?? habillage.allure,
     places: lirePlaces(f.docPlaces),
@@ -2431,9 +2430,6 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
     ...identite,
     ...exemple.client,
     numeroCommercial: await numeroSansLePrendre(tx, entrepriseId, maintenant),
-    // Le statut qui titre « FACTURE », comme la pièce que le client reçoit ;
-    // le mot EXEMPLE est posé par la fabrique, pas par un faux statut.
-    statut: "emise",
     dateEmission: jour,
     dateEcheance: null,
     dateTravaux: jour,
@@ -2628,7 +2624,7 @@ async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, 
     // **Une entreprise reçoit une Factur-X** (`ARCHITECTURE.md` §555) : le
     // même papier, polices embarquées, sans verrou, son XML dedans. C'est
     // cette pièce-là qui s'archive et que son lien sert.
-    const donnees = donneesFacture({ ...avant, ...emetteur, ...adresses, ...dates, statut: "emise" }, lignes, complements);
+    const donnees = donneesFacture({ ...avant, ...emetteur, ...adresses, ...dates }, lignes, complements);
     // **Avec une plateforme reliée, rien ne part sans elle** (son choix 3 B) :
     // une Factur-X que la règle refuse, une liaison coupée ou une plateforme
     // muette défont l'émission entière, numéro compris. Sans plateforme, la

@@ -300,7 +300,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
 rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
 (argent), le test rouge d'abord. Trois lignes réglées le 15 décembre au soir
-(`ARCHITECTURE.md` §695) ; une attend son choix.
+(`ARCHITECTURE.md` §696) ; une attend son choix.
 
 | | ce qui se passe | piste |
 |---|---|---|

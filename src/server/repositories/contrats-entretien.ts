@@ -466,7 +466,6 @@ async function pdfDuContrat(
       reconduit: l.reconduit,
       facturation: l.facturation,
       tauxTva: l.tauxTva,
-      statut: l.statut,
       dateDuDocument: jourIso(l.envoyeLe ?? maintenant),
       // Signé sur son lien : le nom tel que l'en-tête l'imprime, le jour de
       // l'accord à l'heure du patron.

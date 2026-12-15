@@ -36,12 +36,13 @@ Effacer un ticket délierait la ligne qu'il justifie. Aucun écran n'appelle ce 
 | `test-pour-mon-comptable.ts` | les trois règles pures, dont le refus du FEC faux (rouge avant) |
 | `test-fec-au-hasard.ts` | 1 500 dossiers, 0 écart |
 
-**La batterie entière** : voir plus bas, une fois jouée.
+**La batterie entière** (niveau 3, argent), le 15 décembre : types, lint, construction, mémoire du dépôt, **709 sur 709 suites base**, **244 sur 244 suites navigateur**, connexion réelle derrière un proxy, au vert. Puis la rencontre avec `main`, qui avait apporté le retrait de « (BROUILLON) » sur le papier, rejouée à part.
 
 ## Ce qui reste, et qui le tranche
 
 | | Qui |
 |---|---|
 | **Un règlement retiré après l'arrêt du dossier qui l'a rangé** (la ligne barrée de Ma TVA, ou un « oui » défait sur un virement). Le FEC arrêté le garde, le suivant n'en sait rien. Deux voies : une écriture d'annulation au dossier suivant, datée du jour du retrait ; ou un refus qui dit pourquoi. **Ma recommandation : l'annulation.** Le refus vous empêcherait de corriger un « oui » donné à la mauvaise facture, et Cause continuerait de la croire payée | **vous** |
+| **Un dossier peut passer la fin de votre exercice** (par exemple du 1er décembre au 15 janvier) : son FEC mélange alors deux exercices. Je le fais refuser côté serveur, avec la date de fin d'exercice dans le message | Cause, lot suivant |
 | Une écriture commencée une seconde avant l'arrêt et validée juste après peut manquer aux deux dossiers. Fenêtre de quelques secondes ; la parade est connue (`TODO.md`) | Cause, plus tard |
 | Le reste du lot B chez votre comptable (rangement par exercice et par mois, recherche, « Nouveau depuis votre passage », le mois en .zip, ouvrir une pièce depuis l'en cours) | Cause, votre planche du 8 décembre est déjà validée |

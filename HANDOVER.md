@@ -10,7 +10,7 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 
 ## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET LES DEUX DÉFAUTS COMPTABLES DU 15 DÉCEMBRE 2026 : SUR `main`
 
-`ARCHITECTURE.md` §693, §694 et §695, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §693, §694 et §696, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`. Avant d'y toucher :
 
 - **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLesLignesDuDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
 - **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
@@ -19,7 +19,7 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 - **ce qu'un dossier contient se lit dans `dansLeDossier`, jamais dans une date seule** (`ARCHITECTURE.md` §694) : une saisie faite après un arrêt, datée d'un jour déjà arrêté, entre au dossier suivant. Toute lecture neuve d'un dossier (lignes, factures, avoirs, règlements) prend la FENÊTRE (`FenetreDuDossier`), pas `du` et `au` ; `lireLesLignes(tx, du, au)` n'est plus exportée pour cette raison ;
 - **l'instant de l'arrêt se prend à la base AVANT les lectures** (`instantDeLaBase`) et devient `arrete_le` : le prendre après ferait tomber dans les deux dossiers ce qui est saisi pendant la composition ;
 - **la TVA qu'un règlement rend due vient de `partsDesReglements`** (`exigibilite-tva.ts`), pour l'écran TVA comme pour le FEC (`reglementDe`). Une ligne de banque porte le règlement de son « oui » (`virements_recus.paiement_id`) : jamais un prorata du montant viré. `scripts/test-fec-au-hasard.ts` tient l'égalité des deux, au centime.
-- **une ligne d'un dossier arrêté ne se retouche plus, sauf rejetée par le comptable** (`ligneFigee`, `ARCHITECTURE.md` §695) : un geste neuf sur une ligne de banque passe par `poser` (ou lit `estFigee`), jamais par un `update` à côté. Le rejet rouvre la ligne : c'est la boucle du lien privé, ne pas la fermer ;
+- **une ligne d'un dossier arrêté ne se retouche plus, sauf rejetée par le comptable** (`ligneFigee`, `ARCHITECTURE.md` §696) : un geste neuf sur une ligne de banque passe par `poser` (ou lit `estFigee`), jamais par un `update` à côté. Le rejet rouvre la ligne : c'est la boucle du lien privé, ne pas la fermer ;
 - **un règlement entre en comptabilité quand sa facture existe** (`reglementSaisiLe`) : l'heure de saisie d'un règlement se lit dans `lireFacturesAvecPaiements`, jamais dans `paiements_facture.created_at` seul ;
 - **les refus de l'arrêt vivent dans `refusDuDossierCompose`** : un refus neuf s'y ajoute, et la suite du refus « lignes en attente » éprouve le branchement.
 

@@ -34,7 +34,6 @@ const DOSSIER_POLICES = path.join(__dirname, "..", "src", "server", "pdf", "poli
 
 const FACTURE: FacturePdfData = {
   numeroCommercial: "F2026-000007",
-  statut: "emise",
   dateEmission: "2026-09-11",
   entrepriseNom: "Atlas",
   clientNom: "Huguette Groupiron",

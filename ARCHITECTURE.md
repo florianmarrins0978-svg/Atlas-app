@@ -32746,8 +32746,9 @@ retenu plutôt qu'une colonne « échéance choisie ».
 
 Les factures déjà émises ne bougent pas : une pièce partie est immuable, et
 réécrire la date de celle que son client a reçue serait pire que le défaut.
-Le brouillon garde, lui, une date provisoire — la colonne est `NOT NULL`, et le
-PDF d'aperçu porte « FACTURE (BROUILLON) » en titre.
+Le brouillon garde, lui, une date provisoire — la colonne est `NOT NULL`. Son
+PDF d'aperçu portait « FACTURE (BROUILLON) » en titre jusqu'au 15 décembre
+2026 ; depuis, le même titre que l'émise (§695).
 
 **Aucune couche n'a été retirée** : le défaut n'était pas recouvert, il était
 silencieux. Rien ne lisait `emise_le` pour compenser `date_emission`
@@ -39928,7 +39929,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **Sa demande du 9 décembre 2026 au soir** : *« je veux pas un devis d'exemple, je veux le vrai »*. Le lot de `sleepy-thompson` avait posé son dernier devis envoyé, et gardé le devis d'exemple (client inventé, trois lignes factices) pour qui n'en avait envoyé aucun ; un brouillon ne comptait pas.
 
-**La règle, une seule requête** (`papierPourPlacerLeLogo`, `src/server/repositories/devis.ts`) : son dernier devis envoyé ; sans devis envoyé, son dernier brouillon, avec son vrai client et ses lignes, sous le titre « DEVIS (BROUILLON) » qu'il porte ; sans aucun devis, `null`. Un brouillon plus récent ne passe pas devant l'envoyé : l'envoyé est ce que son client a reçu, et un brouillon du matin peut n'avoir encore aucune ligne. **Sans devis, l'écran le dit** (« Faites d'abord un devis : le logo se place sur le vôtre. ») dans la ligne qui disait déjà qu'une page ne s'ouvre pas : un client inventé est ce que `CLAUDE.md` §4 refuse.
+**La règle, une seule requête** (`papierPourPlacerLeLogo`, `src/server/repositories/devis.ts`) : son dernier devis envoyé ; sans devis envoyé, son dernier brouillon, avec son vrai client et ses lignes (sous le titre « DEVIS » depuis le §695) ; sans aucun devis, `null`. Un brouillon plus récent ne passe pas devant l'envoyé : l'envoyé est ce que son client a reçu, et un brouillon du matin peut n'avoir encore aucune ligne. **Sans devis, l'écran le dit** (« Faites d'abord un devis : le logo se place sur le vôtre. ») dans la ligne qui disait déjà qu'une page ne s'ouvre pas : un client inventé est ce que `CLAUDE.md` §4 refuse.
 
 **La racine était la place du code.** La page vivait dans `factures.ts` pour la seule raison qu'elle composait l'exemple à partir de la facture d'exemple ; le vrai devis passait par `devis.ts` (`composerLeDevisAPlacer`), appelé de là. L'exemple retiré, la page rejoint le dépôt des devis, en une fonction ; `composerLeDevisAPlacer`, la branche de l'exemple, l'import de `composerDevisPdf` et le `complements` que `exempleAImprimer` ne rendait plus que pour elle disparaissent. « Voir un exemple » (Devis et factures) garde sa facture d'exemple : ce n'est pas l'écran où il place son logo.
 
@@ -40219,7 +40220,6 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 (`ouvrableParLeClient`, comme le devis). Ouvert par la redirection de port,
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
-
 ## §691 : Un prix de haie par essence, et le général pour ce qui n'en a pas
 
 **Sa demande du 15 décembre 2026**, devant « Tailler une haie, 15,00 € d'un
@@ -40479,8 +40479,42 @@ acompte, sur un taux autre que le reste de la facture, déplace la part de cet
 acompte déjà déclaré. Les deux lecteurs se trompent désormais ensemble, de la
 même façon, et `TODO.md` le porte.
 
+## §695 : Un brouillon porte le même titre que la pièce partie
 
-## §695 : Ce qu'un dossier arrêté a reçu ne change plus, et un règlement entre en comptabilité quand sa facture existe
+**Sa décision du 15 décembre 2026**, devant « FACTURE (BROUILLON) » sur sa
+facture : *« il faut enlever la mention brouillon, que ce soit pour la facture
+ou pour le devis ou pour n'importe quel autre truc ; l'utilisateur sait que
+c'est un brouillon, il ne l'a pas envoyé encore »*.
+
+Le devis, la facture et le contrat d'entretien prennent donc le même titre
+brouillon ou non (« DEVIS », « FACTURE », « CONTRAT D'ENTRETIEN »).
+
+**Le risque lui a été montré avant, et il l'a pris.** Une facture pas encore
+émise porte un bouton « Télécharger » (`FactureClient.tsx`, la feuille de
+partage de l'iPhone) : le PDF du brouillon peut partir par WhatsApp ou par mail
+sans passer par l'émission. Sans la mention, le client reçoit une pièce qui a
+l'air définitive, alors que l'application la garde modifiable (date provisoire,
+lignes, montants) et ne la suit ni ne la relance. Proposé à côté : retirer
+« Télécharger » d'un brouillon, pour qu'une facture ne sorte qu'émise. Il a
+choisi la mention seule ; c'est à rouvrir s'il veut fermer cette porte.
+
+**Ce qui reste et dit l'état** : le nom du fichier téléchargé
+(`F2026-000002-brouillon.pdf`, `nomDuFichier` et la route
+`api/factures/[id]/pdf`), qui sert ses archives à lui.
+
+**Retiré avec la mention, pas laissé dormir** (`CLAUDE.md` §4 quinquies) : le
+champ `statut` des données du papier de la facture (`FacturePdfData`,
+`FactureAImprimer`) et du contrat (`DonneesContratPdf`) ne servait qu'au
+titre. Le composeur ne connaît plus l'état de la pièce, donc ne peut plus
+l'écrire ; les `statut: "emise"` forcés pour titrer l'exemplaire acquitté,
+l'émission et la facture d'exemple sont partis avec. Le devis garde le sien :
+il sert aux phrases d'acompte.
+
+Les contrôles visent l'état là où il existe encore : `test-devis-pdf.ts`
+(composeur, vu rouge avant le retrait), `test-papier-facture-db.ts` et
+`test-contrats-entretien-db.ts` (un vrai brouillon en base, son PDF lu).
+
+## §696 : Ce qu'un dossier arrêté a reçu ne change plus, et un règlement entre en comptabilité quand sa facture existe
 
 **Trouvé le 15 décembre 2026, en poursuivant la vérification comptable** (*« eh
 bien continue de faire ce qu'il reste à faire »*). Trois défauts, tous

@@ -32,7 +32,6 @@ const BASE: DonneesContratPdf = {
   reconduit: true,
   facturation: "passage",
   tauxTva: "20.00",
-  statut: "accepte",
   dateDuDocument: "2026-11-18",
 };
 
@@ -70,7 +69,7 @@ async function main() {
   });
 
   await essai("B. non signé : le cadre vide, la mention d'avant", async () => {
-    const { trace } = await composerContratPdf({ ...BASE, statut: "envoye" });
+    const { trace } = await composerContratPdf(BASE);
     assert.equal(trace.signatures.length, 0);
     assert.equal(trace.cadres.length, 1);
     assert.ok(texte(trace).includes("ou daté et signé ci-contre"), "La mention d'avant a changé.");
