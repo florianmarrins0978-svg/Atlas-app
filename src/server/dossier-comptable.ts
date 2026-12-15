@@ -1,4 +1,5 @@
-import { avantLeDossier, gardeJusquAu, libelleMotif, refusDArret, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { avantLeDossier, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
@@ -257,12 +258,12 @@ async function piecesDejaRangees(ctx: Ctx, f: FenetreDuDossier, lignes: readonly
 export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatComposition> {
   // L'instant de l'arrêt se prend AVANT toute lecture : ce qui est saisi
   // pendant que le dossier se compose va au suivant (`dansLeDossier`).
-  const [enCours, arreteLe] = await Promise.all([dossierEnCours(ctx, demande.maintenant), instantDeLaBase(ctx)]);
+  const [enCours, arreteLe, entreprise] = await Promise.all([dossierEnCours(ctx, demande.maintenant), instantDeLaBase(ctx), getEntreprise(ctx)]);
   // Le début ne se choisit qu'au PREMIER dossier ; ensuite, c'est le lendemain
   // du précédent, et rien d'autre : deux dossiers ne couvrent jamais un même jour.
   const du = enCours.premier && demande.du ? demande.du : enCours.du;
   const aujourdhui = jourIso(demande.maintenant);
-  const refus = refusDArret({ du, au: demande.au, aujourdhui });
+  const refus = refusDArret({ du, au: demande.au, aujourdhui }) ?? refusDExercice({ du, au: demande.au, moisFin: entreprise?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT });
   if (refus) return { ok: false, raison: refus };
   const fenetre: FenetreDuDossier = { du, au: demande.au, debut: enCours.debut, apres: enCours.apres, jusqua: arreteLe };
 
@@ -273,7 +274,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   const lignes = duReleve.filter((l) => !ligneAJustifier(l));
   const enAttente = duReleve.length - lignes.length;
 
-  const [entreprise, liaison, deja] = await Promise.all([getEntreprise(ctx), liaisonDeLEntreprise(ctx), piecesDejaRangees(ctx, fenetre, lignes)]);
+  const [liaison, deja] = await Promise.all([liaisonDeLEntreprise(ctx), piecesDejaRangees(ctx, fenetre, lignes)]);
   const numerosPayes = lignes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
   const factures = await facturesDuDossier(ctx, fenetre, numerosPayes);
   const x: Contexte = {

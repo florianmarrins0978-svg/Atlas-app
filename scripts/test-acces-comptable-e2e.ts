@@ -69,14 +69,16 @@ async function main() {
     await pool.query(`DELETE FROM acces_comptables WHERE entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM codes_comptables WHERE email = ANY($1)`, [[EMAIL, INCONNUE]]);
     await pool.query(`DELETE FROM sessions_comptables WHERE email = $1`, [EMAIL]);
-    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1 AND du = '2019-01-01'`, [entreprise]);
+    // Tous les dossiers du compte de démonstration, pas seulement le sien : la
+    // liste de la comptable s'ouvre sur l'exercice le plus récent, et un
+    // dossier laissé par une autre suite y cacherait celui de 2019.
+    await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
     await pool.query(`UPDATE entreprises SET comptable_voit_en_cours = true WHERE id = $1`, [entreprise]);
   };
   await nettoyer();
 
   // Un dossier arrêté de janvier 2019, avec son FEC : c'est ce qu'elle viendra
-  // chercher. Une année qu'aucune autre suite n'emploie (un dossier est unique
-  // par entreprise et par premier jour).
+  // chercher.
   const pdf = await enregistrerObjet("dossiers-comptables", Buffer.from("%PDF-1.4 essai"), ".pdf");
   const fec = await enregistrerObjet("dossiers-comptables", Buffer.from("JournalCode|JournalLib\n"), ".txt");
   const { rows: d } = await pool.query(
@@ -169,6 +171,33 @@ async function main() {
       assert.match(await p.locator('[data-atlas="personne"]').innerText(), /Accès ouvert le/);
       assert.equal(await p.locator('[data-atlas="renvoyer"]').count(), 0, "une personne entrée n'a plus d'invitation à renvoyer");
       assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
+    });
+
+    // Sa planche du 8 décembre 2026 : le client, l'exercice, puis ses dossiers.
+    await test("ses dossiers se rangent par exercice : le plus récent d'abord, l'autre d'un appui", async () => {
+      const { rows: r } = await pool.query(
+        `INSERT INTO dossiers_comptables (entreprise_id, du, au, fichier_cle, taille_octets, empreinte, garde_jusqu_au)
+         VALUES ($1, '2020-03-01', '2020-03-31', $2, $3, $4, '2030-12-31') RETURNING id`,
+        [entreprise, pdf.storageKey, pdf.tailleOctets, pdf.checksum]
+      );
+      try {
+        await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+        assert.match(await c.locator("main, body").first().innerText(), /xercice clos le 31 décembre\./);
+        const choix = c.locator('[data-atlas="exercices"]');
+        assert.equal((await choix.innerText()).replace(/\s+/g, " ").trim(), "2020 2019");
+        assert.equal(await c.locator('[data-atlas="exercice-2020"]').getAttribute("aria-current"), "page");
+        const liste = async () => (await c.locator('[data-atlas="dossier"]').allInnerTexts()).map((t) => t.split("\n")[0]!.trim());
+        assert.deepEqual(await liste(), ["Du 1ᵉʳ mars 2020 au 31 mars 2020"]);
+        assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 1, "le dossier en cours vit dans l'exercice où il commence");
+
+        await c.click('[data-atlas="exercice-2019"]');
+        await c.waitForURL(`${BASE}/comptable/clients/${accesId}?exercice=2019`);
+        assert.deepEqual(await liste(), ["Du 1ᵉʳ janvier 2019 au 31 janvier 2019"]);
+        assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 0);
+        assert.equal(await c.locator('[data-atlas="exercice-2019"]').getAttribute("aria-current"), "page");
+      } finally {
+        await pool.query(`DELETE FROM dossiers_comptables WHERE id = $1`, [(r[0] as { id: string }).id]);
+      }
     });
 
     await test("« En cours » ouvre le dossier en cours : peut encore changer, ses trois rangées, toutes ses lignes de banque", async () => {

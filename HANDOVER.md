@@ -2,7 +2,7 @@
 
 ## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026)
 
-`ARCHITECTURE.md` §697, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
+`ARCHITECTURE.md` §699, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
 
 - **un écran neuf demande sa fiche dans le même lot** : `test-mode-emploi.ts` rougit sur tout `src/app/**/page.tsx` qu'aucune fiche ne couvre (sa `source`, un `ailleurs`, ou un fichier que la page importe). Une page sans geste à expliquer (redirection, maquette, écran de l'éditeur) s'écrit dans `ECRANS_SANS_FICHE`, avec sa raison ;
 - **le classement est fragile** : les mots-clés pèsent selon leur rareté, et une fiche neuve aux mots-clés communs (« facture », « client », « payé ») chasse une réponse ancienne. Devant un rouge des ATTENDUS, on change les mots-clés de la fiche neuve, jamais la question ;
@@ -19,7 +19,7 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 
 ## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET LES DEUX DÉFAUTS COMPTABLES DU 15 DÉCEMBRE 2026 : SUR `main`
 
-`ARCHITECTURE.md` §693, §694 et §696, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §693, §694, §696, §697 et §698, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`, `docs/lot-dossier-fin-d-exercice.md`. Avant d'y toucher :
 
 - **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLesLignesDuDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
 - **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
@@ -31,6 +31,8 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 - **une ligne d'un dossier arrêté ne se retouche plus, sauf rejetée par le comptable** (`ligneFigee`, `ARCHITECTURE.md` §696) : un geste neuf sur une ligne de banque passe par `poser` (ou lit `estFigee`), jamais par un `update` à côté. Le rejet rouvre la ligne : c'est la boucle du lien privé, ne pas la fermer ;
 - **un règlement entre en comptabilité quand sa facture existe** (`reglementSaisiLe`) : l'heure de saisie d'un règlement se lit dans `lireFacturesAvecPaiements`, jamais dans `paiements_facture.created_at` seul ;
 - **les refus de l'arrêt vivent dans `refusDuDossierCompose`** : un refus neuf s'y ajoute, et la suite du refus « lignes en attente » éprouve le branchement.
+- **un dossier ne passe pas la fin de l'exercice** (`refusDExercice`, lu dans `composerLeDossier`) et **l'écran propose une date que le serveur accepte** (`finProposee`, calculée par la page `termines/comptable`) : une règle de date neuve se pose des deux côtés, jamais au serveur seul. Une suite qui arrête un dossier daté de la veille prend un exercice loin d'aujourd'hui (`exerciceLoinDAujourdhui`), sinon elle rougit au 1er janvier ;
+- **chez la comptable, un client se lit par exercice** (`exercicesDuClient`, `dossiersDeLExercice`, `exerciceChoisi` dans `src/lib/acces-comptable.ts`) : un écran neuf du côté de la comptable (recherche, .zip) porte sur l'exercice choisi, lu dans `?exercice=`. Une suite qui y cherche un dossier précis vide d'abord ceux du compte de démonstration ;
 
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
 

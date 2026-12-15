@@ -2,7 +2,11 @@
 
 ## L'ASSISTANT CONNAÎT LES ÉCRANS AJOUTÉS DEPUIS NOVEMBRE (15 décembre 2026) : SUR `claude/hopeful-fermi-tlu0vz`, PAS SUR `main`
 
-Sa demande : *« si un utilisateur a la moindre question, il doit pouvoir se retourner sur lui »*. Cent fiches neuves du mode d'emploi (459 au lieu de 359), seize fiches anciennes corrigées, et un garde-fou : `test-mode-emploi.ts` refuse un écran sans fiche (`ARCHITECTURE.md` §697). 555 questions éprouvées. Joué ici : `test-mode-emploi` (39 sur 39), types, lint, contrôles de forme. **Niveau 3** (les fiches nomment l'argent et les rôles) : la batterie attend son « oui », et `test-assistant-explique-l-appli` avec elle (elle vide la base). Écrans pas regardés. `docs/assistant-ce-qu-il-ignorait.md`. Dans la même batterie, sur sa décision : les conditions générales en version 7, la ligne de l'hébergeur sans téléphone (Scaleway n'en publie aucun).
+Sa demande : *« si un utilisateur a la moindre question, il doit pouvoir se retourner sur lui »*. Cent fiches neuves du mode d'emploi (459 au lieu de 359), seize fiches anciennes corrigées, et un garde-fou : `test-mode-emploi.ts` refuse un écran sans fiche (`ARCHITECTURE.md` §699). 555 questions éprouvées. Joué ici : `test-mode-emploi` (39 sur 39), types, lint, contrôles de forme. **Niveau 3** (les fiches nomment l'argent et les rôles) : la batterie attend son « oui », et `test-assistant-explique-l-appli` avec elle (elle vide la base). Écrans pas regardés. `docs/assistant-ce-qu-il-ignorait.md`. Dans la même batterie, sur sa décision : les conditions générales en version 7, la ligne de l'hébergeur sans téléphone (Scaleway n'en publie aucun).
+
+## UN DOSSIER NE PASSE PLUS LA FIN DE L'EXERCICE, ET LA COMPTABLE RANGE PAR EXERCICE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Trouvé en poursuivant la vérification comptable. Arrêté en janvier depuis décembre, un dossier mêlait deux exercices dans un même FEC. L'aperçu et l'arrêt le refusent avec la date où l'arrêter (`refusDExercice`) ; l'écran propose cette date d'office (`finProposee`). Une société close au 30 juin arrête d'abord au 30 juin. `ARCHITECTURE.md` §697, `docs/lot-dossier-fin-d-exercice.md`. Dans la même vague, sa planche du 8 décembre : chez la comptable, les dossiers d'un client se rangent par exercice (`ARCHITECTURE.md` §698). Niveau 3 (argent, accès du comptable) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Sur `main` le 15 décembre.
 
 ## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

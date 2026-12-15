@@ -124,4 +124,4 @@ cours. La fiche de ce qu'il voit le dit aussi, avec une question de plus.
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
 `docs/assistant-questions-reponses.md` (la liste des 555 questions et de ses
-réponses) ; `ARCHITECTURE.md` §697.
+réponses) ; `ARCHITECTURE.md` §699.

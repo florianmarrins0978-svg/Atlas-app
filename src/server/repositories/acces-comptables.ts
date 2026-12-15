@@ -326,7 +326,7 @@ async function ouvrirLeClient(tx: DbOrTx, email: string, accesId: string) {
   if (!a) return null;
   await tx.execute(sql`SELECT set_config('app.entreprise_id', ${a.entrepriseId}, true)`);
   const [ent] = await tx
-    .select({ nom: entreprises.nom, siret: entreprises.siret, voitEnCours: entreprises.comptableVoitEnCours })
+    .select({ nom: entreprises.nom, siret: entreprises.siret, voitEnCours: entreprises.comptableVoitEnCours, forme: entreprises.formeJuridique, moisFin: entreprises.moisFinExercice })
     .from(entreprises)
     .where(eq(entreprises.id, a.entrepriseId))
     .limit(1);
@@ -368,7 +368,7 @@ export async function clientDuComptable(
   jeton: string,
   accesId: string,
   maintenant: Date = new Date()
-): Promise<{ email: string; entreprise: string; enCours: { du: string; au: string } | null; dossiers: DossierPourLeCabinet[] } | null> {
+): Promise<{ email: string; entreprise: string; forme: string | null; moisFin: number; enCours: { du: string; au: string } | null; dossiers: DossierPourLeCabinet[] } | null> {
   return db.transaction(
     async (tx) => {
       const email = await ouvrirLaSession(tx, jeton);
@@ -382,6 +382,8 @@ export async function clientDuComptable(
       return {
         email,
         entreprise: ouvert.entreprise.nom,
+        forme: ouvert.entreprise.forme,
+        moisFin: ouvert.entreprise.moisFin,
         enCours: ouvert.entreprise.voitEnCours ? await enCoursEnJours(tx, maintenant) : null,
         dossiers: dossiers.map((d) => ({ id: d.id, du: d.du, au: d.au, excel: Boolean(d.excelCle), fec: Boolean(d.fecCle), arreteLe: d.arreteLe })),
       };

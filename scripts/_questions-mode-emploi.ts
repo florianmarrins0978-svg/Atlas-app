@@ -488,6 +488,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["j'ai relié le mauvais ticket", "comptable-mauvais-ticket"],
     ["voir le fichier fec avant de l'arrêter", "comptable-voir-dossier"],
     ["comment je clôture mon dossier du mois", "comptable-arreter"],
+    ["je peux arrêter mon dossier après la fin de mon exercice", "comptable-arreter"],
     ["où sont mes anciens dossiers arrêtés", "comptable-mes-dossiers"],
     ["télécharger le fichier excel de mon dossier", "comptable-mes-dossiers"],
     ["envoyer mon dossier à mon comptable", "comptable-envoyer-dossier"],

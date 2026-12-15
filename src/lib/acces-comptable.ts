@@ -2,6 +2,7 @@ import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
+import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
 
 /**
  * L'ACCÈS PERMANENT DU COMPTABLE — les règles, sans base ni écran.
@@ -236,3 +237,47 @@ export function situationDeLaRangee(cle: RangeeEnCours, rangs: readonly RangDuCa
 export function situationDuDossierEnCours(p: { du: string; au: string }): string {
   return rienAArreter({ du: p.du, aujourdhui: p.au }) ? `Prochain dossier à partir du ${jourComplet(p.du)}.` : `Depuis le ${jourComplet(p.du)}.`;
 }
+
+// ─── Le rangement par exercice (planche du 8 décembre 2026) ─────────────────
+//
+// Sa planche `appli/soignee/comptable-acces.html` : chez le comptable, le
+// client, l'exercice, puis ses dossiers, « rangé comme dans son logiciel ».
+// Un dossier ne passe plus la fin d'un exercice (`refusDExercice`, le
+// 15 décembre 2026) ; un dossier arrêté avant, à cheval, se range dans les
+// deux exercices qu'il touche, plutôt que de manquer à l'un.
+
+/** Le nom d'un exercice : « 2026 » s'il suit l'année civile, « 2025-2026 » sinon. */
+export function nomDeLExercice(exercice: number, moisFin: number): string {
+  return moisFin === 12 ? String(exercice) : `${exercice - 1}-${exercice}`;
+}
+
+/** La ligne sous le nom du client : « SARL, exercice clos le 31 mars. » */
+export function situationDeLExercice(c: { forme: string | null; moisFin: number }): string {
+  const forme = c.forme?.trim();
+  const clos = `xercice clos le ${finDExerciceEnMots(c.moisFin)}.`;
+  return forme ? `${forme}, e${clos}` : `E${clos}`;
+}
+
+const exercicesDuDossier = (d: { du: string; au: string }, moisFin: number): number[] => {
+  const premier = exerciceDuJour(d.du, moisFin);
+  return Array.from({ length: exerciceDuJour(d.au, moisFin) - premier + 1 }, (_, i) => premier + i);
+};
+
+/** Les exercices d'un client, le plus récent d'abord : ceux de ses dossiers, et celui où commence son dossier en cours. */
+export function exercicesDuClient(c: { dossiers: readonly { du: string; au: string }[]; enCours: { du: string; au: string } | null; moisFin: number }): number[] {
+  const tous = new Set(c.dossiers.flatMap((d) => exercicesDuDossier(d, c.moisFin)));
+  if (c.enCours) tous.add(exerciceDuJour(c.enCours.du, c.moisFin));
+  return [...tous].sort((a, b) => b - a);
+}
+
+/** Les dossiers qu'un exercice range, dans l'ordre reçu. */
+export function dossiersDeLExercice<D extends { du: string; au: string }>(dossiers: readonly D[], exercice: number, moisFin: number): D[] {
+  return dossiers.filter((d) => exercicesDuDossier(d, moisFin).includes(exercice));
+}
+
+/** L'exercice que l'adresse demande, s'il est l'un des siens ; sinon le plus récent. */
+export function exerciceChoisi(demande: string | undefined, exercices: readonly number[]): number | null {
+  const lu = demande && /^\d{4}$/.test(demande) ? Number(demande) : null;
+  return lu !== null && exercices.includes(lu) ? lu : (exercices[0] ?? null);
+}
+

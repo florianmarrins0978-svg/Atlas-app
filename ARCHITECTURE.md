@@ -40582,7 +40582,73 @@ arrêté le garde, le suivant n'en sait rien. Deux voies, écrites dans
 `majReglementRecu` n'en fait pas partie : il ne corrige qu'un acompte de
 brouillon, que le point 3 ci-dessus range désormais à l’émission.
 
-## §697 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
+## §697 : Un dossier ne passe pas la fin de l'exercice, et l'écran propose d'arrêter à sa fin
+
+**Trouvé le 15 décembre 2026, en poursuivant la vérification comptable.** Rien
+n'empêchait un dossier de passer la fin d'exercice. Arrêté le 15 janvier
+depuis le 1er décembre, il mêlait dans un seul FEC deux exercices que le
+comptable clôt séparément ; et le rangement par exercice de sa planche du
+8 décembre (« Exercice clos le 31 mars ») n'aurait pas su où le poser.
+
+**La règle** (`src/lib/pour-mon-comptable.ts`) : `refusDExercice` refuse un
+dossier dont l'arrêt tombe après la fin de l'exercice de son premier jour
+(`finDeLExercice`, `src/lib/exercice.ts`, sur `mois_fin_exercice`), et dit la
+date où l'arrêter. Lue dans `composerLeDossier`, donc à l'aperçu, à son PDF et à
+l'arrêt. `finProposee` donne la date que l'écran propose (aujourd'hui, ou cette
+fin si elle est passée), calculée par la page et lue par la carte
+(`ArretDuDossier`) pour le formulaire comme pour « Voir le dossier » quand des
+lignes attendent. **Le serveur accepte toujours ce que l'écran propose** : la
+faute du 15 décembre au matin (« du 16 décembre au 15 décembre », que l'aperçu
+refusait) ne se refait pas sur une autre règle.
+
+**Écrit à part de `refusDArret`** : `rienAArreter` le lit au jour même pour
+griser le bouton, et passer la fin d'exercice ne doit pas le griser (la date
+proposée s'y arrête).
+
+**Ce que ça change pour une société close hors du 31 décembre** : son premier
+dossier part du 1er janvier (`periodeDuDossierEnCours`) ; l'écran lui propose
+d'abord d'arrêter à la fin de son exercice, puis le suivant part du lendemain.
+
+**Le piège des suites, évité** : un cas daté de la veille ou du lendemain
+passait, chaque 1er janvier, la fin d'un exercice civil. Les cas de
+`test-dossiers-comptables-db.ts` prennent un exercice qui finit à six mois
+d'aujourd'hui (`exerciceLoinDAujourdhui`), et la suite navigateur tient sur
+aujourd'hui seul le jour où hier est dans l'exercice d'avant.
+
+## §698 : Chez la comptable, les dossiers d'un client se rangent par exercice
+
+**Sa planche du 8 décembre 2026** (`appli/soignee/comptable-acces.html`,
+« rangé comme dans son logiciel : l'exercice, le mois, puis… »), codée le
+15 décembre à la suite du §697. Le mot « mois » de la planche reste
+« dossier », comme au lot B1 : un dossier couvre la période que le patron
+choisit.
+
+**Ce qui se voit** (`src/app/comptable/clients/[acces]/page.tsx`) : sous le nom
+du client, « SARL, exercice clos le 31 mars. » (`situationDeLExercice`, dans
+la `precision` de l'en-tête) ; un client de plusieurs exercices les montre en
+capsules au-dessus de ses dossiers (« 2026 », ou « 2025-2026 » pour un
+exercice décalé, `nomDeLExercice`), le plus récent choisi. Un seul exercice ne
+montre pas de capsule : elle ne dirait rien que la ligne ne dise déjà.
+
+**L'exercice vit dans l'adresse** (`?exercice=2026`, `exerciceChoisi`) : un
+lien gardé rouvre le même, et une année inventée retombe sur le plus récent.
+Les règles sont pures, dans `src/lib/acces-comptable.ts` ; le dépôt ne fait que
+rendre la forme et le mois de clôture (`clientDuComptable`, lus dans la
+transaction de sa session comme le reste).
+
+**Un dossier arrêté avant le §697 peut passer la fin d'un exercice** : il se
+range dans les deux exercices qu'il touche (`dossiersDeLExercice`). Le ranger
+dans un seul l'aurait fait manquer à l'autre, au moment de son bilan.
+
+**Le dossier en cours vit dans l'exercice où il commence** : c'est celui où
+son prochain arrêt le rangera (`finProposee`).
+
+**Ce qui a dû changer dans une suite** : `test-acces-comptable-e2e.ts` efface
+désormais tous les dossiers du compte de démonstration en arrivant. La liste
+s'ouvre sur l'exercice le plus récent, et un dossier laissé par une autre suite
+y aurait caché celui de 2019 qu'elle vient chercher.
+
+## §699 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
 
 **Sa demande du 15 décembre 2026** : *« je pense que l'assistant n'est pas au
 fait de toutes les nouvelles tâches qu'un utilisateur peut faire »*. Il avait

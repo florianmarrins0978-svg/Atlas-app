@@ -199,14 +199,19 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     ecran: "Pour mon comptable",
     ou: OU,
     intitule: "Arrêter le dossier à une date et le ranger pour le comptable",
-    motsCles: ["arreter", "cloturer", "fermer", "ranger", "date", "periode", "dossier", "fin", "mois"],
+    motsCles: ["arreter", "cloturer", "fermer", "ranger", "date", "periode", "dossier", "fin", "mois", "exercice"],
     geste:
       "Sous « Le dossier », touchez « Arrêter mon dossier ici », choisissez la date « Au », touchez « Voir le dossier », " +
       "puis « Arrêter et ranger ». « Corriger » ramène au dossier.",
-    reserve: "Possible une fois toutes les lignes justifiées. Un dossier rangé ne change plus.",
+    reserve:
+      "Possible une fois toutes les lignes justifiées. Un dossier rangé ne change plus. " +
+      "Un dossier ne passe pas la fin de votre exercice : la date proposée s'y arrête.",
     source: ARRET,
-    preuves: ["Arrêter mon dossier ici", "Justifiez d’abord les lignes du dessus.", "Au", "Possible une fois"],
-    ailleurs: [{ source: APERCU, preuves: ['"Arrêter et ranger"', "Corriger"] }],
+    preuves: ["Arrêter mon dossier ici", "Justifiez d’abord les lignes du dessus.", "Au", "Possible une fois", "useState(finProposee)"],
+    ailleurs: [
+      { source: APERCU, preuves: ['"Arrêter et ranger"', "Corriger"] },
+      { source: "src/lib/pour-mon-comptable.ts", preuves: ["Un dossier ne passe pas la fin de votre exercice."] },
+    ],
   },
   // --- Mes dossiers justifiés ------------------------------------------------
   {

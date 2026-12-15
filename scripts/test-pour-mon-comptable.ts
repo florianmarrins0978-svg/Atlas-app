@@ -38,6 +38,8 @@ import {
   totalSigne,
   arretQuiRange,
   ligneFigee,
+  refusDExercice,
+  finProposee,
   refusDuDossierCompose,
   reglementSaisiLe,
   type LigneDuDossier,
@@ -281,6 +283,35 @@ test("un arrêt dans le futur, avant le début, ou illisible est refusé", () =>
   assert.match(refusDArret({ du: "2026-05-01", au: "2026-04-30", aujourdhui }) ?? "", /avant le début/);
   assert.match(refusDArret({ du: "2026-01-01", au: "24/10/2026", aujourdhui }) ?? "", /pas lisible/);
   assert.match(refusDArret({ du: "2026-01-01", au: "2026-10-24x", aujourdhui }) ?? "", /pas lisible/);
+});
+
+// Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable : rien
+// n'empêchait un dossier de passer la fin d'exercice. Arrêté le 15 janvier
+// depuis le 1er décembre, son FEC mêlait deux exercices, et le comptable ne
+// pouvait plus le ranger dans l'un ou l'autre.
+test("un dossier ne passe pas la fin de l'exercice, et la phrase dit la date", () => {
+  assert.equal(refusDExercice({ du: "2026-01-01", au: "2026-12-31", moisFin: 12 }), null);
+  assert.equal(refusDExercice({ du: "2026-12-31", au: "2026-12-31", moisFin: 12 }), null);
+  assert.equal(
+    refusDExercice({ du: "2026-12-01", au: "2027-01-15", moisFin: 12 }),
+    "Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au 31 décembre 2026."
+  );
+  // Une société qui finit au 30 juin : juin et juillet ne vont pas ensemble.
+  assert.match(refusDExercice({ du: "2026-06-01", au: "2026-07-15", moisFin: 6 }) ?? "", /au 30 juin 2026\.$/);
+  assert.equal(refusDExercice({ du: "2026-07-01", au: "2027-06-30", moisFin: 6 }), null);
+  // Février d'une année bissextile, pour un exercice clos fin février.
+  assert.match(refusDExercice({ du: "2028-02-01", au: "2028-03-01", moisFin: 2 }) ?? "", /au 29 février 2028\.$/);
+});
+
+test("l'écran propose d'arrêter au plus tard à la fin de l'exercice", () => {
+  assert.equal(finProposee({ du: "2026-12-01", aujourdhui: "2026-12-15", moisFin: 12 }), "2026-12-15");
+  assert.equal(finProposee({ du: "2026-12-01", aujourdhui: "2027-01-15", moisFin: 12 }), "2026-12-31");
+  // Le premier dossier part du 1er janvier : une société close au 30 juin s'arrête d'abord là.
+  assert.equal(finProposee({ du: "2026-01-01", aujourdhui: "2026-12-15", moisFin: 6 }), "2026-06-30");
+  // Ce qui est proposé, le serveur l'accepte.
+  for (const [du, aujourdhui, moisFin] of [["2026-12-01", "2027-01-15", 12], ["2026-01-01", "2026-12-15", 6], ["2025-03-01", "2026-12-15", 3]] as const) {
+    assert.equal(refusDExercice({ du, au: finProposee({ du, aujourdhui, moisFin }), moisFin }), null);
+  }
 });
 
 // Sa capture du 15 décembre 2026 : arrêté au jour même, l'écran proposait

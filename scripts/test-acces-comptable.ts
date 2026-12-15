@@ -16,6 +16,11 @@ import {
   situationDesAcces,
   situationDuClient,
   situationDuDossierEnCours,
+  nomDeLExercice,
+  situationDeLExercice,
+  exercicesDuClient,
+  dossiersDeLExercice,
+  exerciceChoisi,
   type LigneEnCours,
 } from "../src/lib/acces-comptable";
 import { motDeLaPiece } from "../src/lib/pour-mon-comptable";
@@ -218,6 +223,41 @@ test("la ligne sous chaque rangée compte ce qu'elle porte, au singulier comme a
 test("« En cours » dit depuis quand ; arrêté le jour même, il n'a encore rien", () => {
   assert.equal(situationDuDossierEnCours({ du: "2026-12-01", au: "2026-12-15" }), "Depuis le 1ᵉʳ décembre 2026.");
   assert.equal(situationDuDossierEnCours({ du: "2026-12-16", au: "2026-12-15" }), "Prochain dossier à partir du 16 décembre 2026.");
+});
+
+// Le rangement par exercice (planche `appli/soignee/comptable-acces.html`,
+// validée le 8 décembre 2026) : le client, l'exercice, puis ses dossiers.
+test("un exercice se nomme comme chez le comptable, et la ligne dit quand il se clôt", () => {
+  assert.equal(nomDeLExercice(2026, 12), "2026");
+  assert.equal(nomDeLExercice(2027, 3), "2026-2027");
+  assert.equal(situationDeLExercice({ forme: "SARL", moisFin: 3 }), "SARL, exercice clos le 31 mars.");
+  assert.equal(situationDeLExercice({ forme: null, moisFin: 12 }), "Exercice clos le 31 décembre.");
+  assert.equal(situationDeLExercice({ forme: "  ", moisFin: 6 }), "Exercice clos le 30 juin.");
+});
+
+test("les exercices d'un client, le plus récent d'abord, et ses dossiers rangés dans le leur", () => {
+  const dossiers = [
+    { du: "2026-04-01", au: "2026-06-30" },
+    { du: "2025-12-01", au: "2026-01-15" }, // arrêté avant le 15 décembre 2026 : à cheval
+    { du: "2025-01-01", au: "2025-11-30" },
+  ];
+  assert.deepEqual(exercicesDuClient({ dossiers, enCours: { du: "2026-07-01", au: "2026-12-15" }, moisFin: 12 }), [2026, 2025]);
+  // Le dossier en cours peut ouvrir un exercice qu'aucun arrêt n'a encore touché.
+  assert.deepEqual(exercicesDuClient({ dossiers, enCours: { du: "2027-01-01", au: "2027-01-03" }, moisFin: 12 }), [2027, 2026, 2025]);
+  assert.deepEqual(exercicesDuClient({ dossiers: [], enCours: null, moisFin: 12 }), []);
+  // Un dossier à cheval se range dans les DEUX exercices qu'il touche : il manquerait à l'un sinon.
+  assert.deepEqual(dossiersDeLExercice(dossiers, 2026, 12).map((d) => d.du), ["2026-04-01", "2025-12-01"]);
+  assert.deepEqual(dossiersDeLExercice(dossiers, 2025, 12).map((d) => d.du), ["2025-12-01", "2025-01-01"]);
+  // Une société close au 31 mars : avril 2026 ouvre l'exercice 2027.
+  assert.deepEqual(exercicesDuClient({ dossiers, enCours: null, moisFin: 3 }), [2027, 2026, 2025]);
+});
+
+test("l'exercice choisi vient de l'adresse s'il est le sien, sinon c'est le plus récent", () => {
+  assert.equal(exerciceChoisi("2025", [2026, 2025]), 2025);
+  assert.equal(exerciceChoisi(undefined, [2026, 2025]), 2026);
+  assert.equal(exerciceChoisi("2019", [2026, 2025]), 2026);
+  assert.equal(exerciceChoisi("2025x", [2026, 2025]), 2026);
+  assert.equal(exerciceChoisi("2025", []), null);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

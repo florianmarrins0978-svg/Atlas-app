@@ -57,7 +57,8 @@ export default function DossierEnCours({
   joursTravailles,
   votreComptable,
 }: {
-  dossier: { du: string; premier: boolean; aujourdhui: string };
+  /** `finProposee` : la date d'arrêt proposée, jamais après la fin de l'exercice (`finProposee`). */
+  dossier: { du: string; premier: boolean; aujourdhui: string; finProposee: string };
   banque: { nom: string; lue: string | null } | null;
   /** Les tickets perdus depuis le début du dossier : « 3 tickets perdus ». */
   perdus: string | null;
@@ -295,7 +296,7 @@ export default function DossierEnCours({
       <h2 className={rubrique} style={{ color: colors.inkSoft, fontFamily: font.body }}>
         Le dossier
       </h2>
-      <ArretDuDossier du={dossier.du} premier={dossier.premier} aujourdhui={dossier.aujourdhui} aJustifier={n} ouvert={arretOuvert} onOuvert={setArretOuvert} onPasse={setPasse} />
+      <ArretDuDossier du={dossier.du} premier={dossier.premier} aujourdhui={dossier.aujourdhui} finProposee={dossier.finProposee} aJustifier={n} ouvert={arretOuvert} onOuvert={setArretOuvert} onPasse={setPasse} />
       <Link href="/termines/comptable/dossiers" className="mx-6 mt-2.5 flex min-h-[64px] items-center gap-3.5 py-2" data-atlas="mes-dossiers">
         <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}>
           <Icone nom="document" taille={21} />
