@@ -156,11 +156,15 @@
 </tr>
 <tr>
 <td><code>test-pour-mon-comptable.ts</code> (règles de l'arrêt, sans base)</td>
-<td>49 réussis, 0 échec ; rouge avant la correction de vos captures</td>
+<td>50 réussis, 0 échec ; rouge avant la correction de vos captures</td>
 </tr>
 <tr>
 <td><code>test-acces-comptables-db.ts</code> (base, sous le rôle de l'appli)</td>
 <td>23 réussis, 0 échec ; rougit quand le réglage n'est plus lu, et quand l'en cours part du 1er janvier malgré un arrêt</td>
+</tr>
+<tr>
+<td><code>test-fec-au-hasard.ts</code> (1 500 dossiers tirés au hasard)</td>
+<td>0 écart ; 584 dossiers faux sur 2 000 avec l'ancienne règle</td>
 </tr>
 <tr>
 <td>Types, lint du lot</td>
@@ -171,16 +175,43 @@
 <td>verts</td>
 </tr>
 <tr>
-<td><code>test-acces-comptable-e2e.ts</code> (le parcours dans un navigateur)</td>
-<td>deux cas neufs écrits (l'en cours et ses rangées ; le réglage dans les deux sens), <strong>pas joués</strong> : ils demandent le serveur d'essai</td>
+<td>Les 9 suites navigateur de la comptabilité</td>
+<td>9 sur 9, après trois corrections (ci-dessous)</td>
 </tr>
 <tr>
-<td>Les écrans regardés</td>
-<td><strong>pas encore</strong> : même raison</td>
+<td>Batterie entière (niveau 3 : migration, base, argent), sur votre « oui » du 15 décembre</td>
+<td>suites base 704 sur 705, navigateur 244 sur 244, connexion derrière un proxy verte. Le seul rouge, corrigé puis rejoué : types, lint et suites base, 705 sur 705</td>
 </tr>
 <tr>
-<td>Batterie (niveau 3 : migration, base, argent)</td>
-<td><strong>pas jouée</strong>, en attente de votre « oui »</td>
+<td>Les écrans regardés, à la largeur d'un téléphone</td>
+<td>chez la comptable : son client avec « En cours », le dossier en cours (« Peut encore changer », Ventes 2 factures, Banque 3 lignes dont 3 sans pièce), chaque rangée ouverte ; chez vous : « Votre comptable » et son réglage, « Pour mon comptable »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que la batterie et les suites navigateur ont trouvé, corrigé à la racine :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui se passait</th>
+<th>Correction</th>
+</tr></thead><tbody>
+<tr>
+<td>« Votre comptable », chez vous</td>
+<td>la phrase du geste précédent restait affichée : après « Retirer l'accès », on lisait encore « Votre comptable voit aussi le dossier en cours. »</td>
+<td>chaque geste efface la phrase du précédent (<code>VotreComptable.tsx</code>)</td>
+</tr>
+<tr>
+<td>La suite du bouton grisé</td>
+<td>elle attendait qu'un bouton grisé se dégrise pour le toucher</td>
+<td>elle le touche grisé, et vérifie que rien ne s'ouvre</td>
+</tr>
+<tr>
+<td>La suite du réglage</td>
+<td>elle lisait l'interrupteur avant que l'écran ait relu le réglage</td>
+<td>elle attend l'interrupteur, comme dans l'autre sens</td>
+</tr>
+<tr>
+<td>La ligne « En cours » chez la comptable</td>
+<td>le contrôle des boutons ronds la prenait pour un bouton carré</td>
+<td>c'est la plage de votre planche du 8 décembre, au rayon des plages (6 px) : déclarée comme telle, bornée à son repère</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-vos-captures-du-15-décembre-ont-montré">Ce que vos captures du 15 décembre ont montré</h2>
@@ -208,7 +239,7 @@
 </tr>
 <tr>
 <td>Le test</td>
-<td>rouge avant la correction, vert après (<code>test-pour-mon-comptable.ts</code>, 49 sur 49) ; la suite navigateur qui ouvrait les dates le jour même a été adaptée, pas jouée</td>
+<td>rouge avant la correction, vert après (<code>test-pour-mon-comptable.ts</code>) ; la suite navigateur qui ouvrait les dates le jour même éprouve le bouton grisé, verte</td>
 <td><code>scripts/test-dossiers-comptables-e2e.ts</code></td>
 </tr>
 </tbody></table></div>
@@ -226,7 +257,7 @@
 <td>Une saisie faite après un arrêt, datée d'un jour déjà arrêté</td>
 <td>une facture émise le soir, des espèces notées après coup, un avoir, une ligne de banque arrivée en retard : <strong>dans aucun dossier</strong>, donc jamais chez votre comptable</td>
 <td>corrigé : elle entre au dossier suivant, une seule fois, avec sa vraie date</td>
-<td><code>dansLeDossier</code>, <code>src/lib/pour-mon-comptable.ts</code> ; <code>ARCHITECTURE.md</code> §692</td>
+<td><code>dansLeDossier</code>, <code>src/lib/pour-mon-comptable.ts</code> ; <code>ARCHITECTURE.md</code> §694</td>
 </tr>
 <tr>
 <td>La TVA d'une facture payée en plusieurs fois</td>
@@ -277,17 +308,13 @@
 </tbody></table></div>
 <h2 id="une-erreur-de-ma-part">Une erreur de ma part</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé ensuite.</p>
+<p>J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé avant votre « Tu peux faire des tests ».</p>
 <h2 id="ce-qui-reste">Ce qui reste</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
 </tr></thead><tbody>
-<tr>
-<td>Regarder les deux écrans neufs et le réglage, jouer la suite navigateur et la batterie, puis <code>main</code></td>
-<td>nous, sur votre « oui »</td>
-</tr>
 <tr>
 <td>Ouvrir une pièce depuis le dossier en cours</td>
 <td>nous, lot à part</td>

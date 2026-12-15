@@ -40220,7 +40220,7 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
 
-## §691 : Le comptable regarde le dossier en cours avec les lectures de l'arrêt
+## §693 : Le comptable regarde le dossier en cours avec les lectures de l'arrêt
 
 **Sa demande du 15 décembre 2026** : *« ce qui serait bien, c'est qu'il puisse
 avoir accès en temps réel au dossier comptable et voir l'évolution, pas
@@ -40238,7 +40238,7 @@ niveau de la transaction dont l'entreprise est déjà posée, comme
 
 | lecture | sert à |
 |---|---|
-| `lireDossierEnCours(tx, maintenant)` | la fenêtre : du lendemain du dernier arrêt à aujourd'hui, et ce qui a été saisi depuis lui (§692) |
+| `lireDossierEnCours(tx, maintenant)` | la fenêtre : du lendemain du dernier arrêt à aujourd'hui, et ce qui a été saisi depuis lui (§694) |
 | `lireLesLignesDuDossier(tx, fenetre)` | la banque et les pièces de chaque ligne |
 | `lireFacturesAvecPaiements(tx)`, `lireFacturesDuDossier(tx, …)` | les ventes, puis `registreDesVentes` (la fenêtre seule) |
 
@@ -40275,7 +40275,7 @@ Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts` (sous
 `atlas_app`, vues rouges sur deux mutations : le réglage ignoré, la période
 prise au 1er janvier), `test-acces-comptable-e2e.ts`.
 
-## §692 : Ce qui est saisi après un arrêt entre au dossier suivant, et la TVA d'un règlement est celle de l'écran TVA
+## §694 : Ce qui est saisi après un arrêt entre au dossier suivant, et la TVA d'un règlement est celle de l'écran TVA
 
 **Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable à sa demande** :
 *« il faut qu'on n'ait aucun problème sur l'aspect comptable »*. Deux défauts,
@@ -40309,7 +40309,7 @@ avant (une facture d'avant les horodatages).
 `dossiers_comptables.arrete_le` : ce qui est saisi pendant la composition passe
 au suivant, jamais aux deux. Une seule lecture des lignes pour tous les
 lecteurs (`lireLesLignesDuDossier`) : le patron, le comptable du dossier en
-cours (§691), la relecture d'un dossier rangé par le lien privé.
+cours (§693), la relecture d'un dossier rangé par le lien privé.
 
 **Limite connue, écrite dans `TODO.md`** : `now()` est l'heure du DÉBUT d'une
 transaction. Une écriture commencée avant l'instant de l'arrêt et validée après

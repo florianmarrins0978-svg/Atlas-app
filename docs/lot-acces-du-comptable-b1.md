@@ -43,13 +43,23 @@ Du lendemain de votre dernier dossier arrêté jusqu'à aujourd'hui. Sans dossie
 | Contrôle | Résultat |
 |---|---|
 | `test-acces-comptable.ts` (règles, sans base) | 17 réussis, 0 échec ; rougit quand « sans pièce » est forcé à faux |
-| `test-pour-mon-comptable.ts` (règles de l'arrêt, sans base) | 49 réussis, 0 échec ; rouge avant la correction de vos captures |
+| `test-pour-mon-comptable.ts` (règles de l'arrêt, sans base) | 50 réussis, 0 échec ; rouge avant la correction de vos captures |
 | `test-acces-comptables-db.ts` (base, sous le rôle de l'appli) | 23 réussis, 0 échec ; rougit quand le réglage n'est plus lu, et quand l'en cours part du 1er janvier malgré un arrêt |
+| `test-fec-au-hasard.ts` (1 500 dossiers tirés au hasard) | 0 écart ; 584 dossiers faux sur 2 000 avec l'ancienne règle |
 | Types, lint du lot | verts |
 | Aucun tiret, aucune flèche, pas de code mort, les couches, pas de pansement, chartes, nom Cause, une seule recherche, chiffres dans la case, liste des tâches | verts |
-| `test-acces-comptable-e2e.ts` (le parcours dans un navigateur) | deux cas neufs écrits (l'en cours et ses rangées ; le réglage dans les deux sens), **pas joués** : ils demandent le serveur d'essai |
-| Les écrans regardés | **pas encore** : même raison |
-| Batterie (niveau 3 : migration, base, argent) | **pas jouée**, en attente de votre « oui » |
+| Les 9 suites navigateur de la comptabilité | 9 sur 9, après trois corrections (ci-dessous) |
+| Batterie entière (niveau 3 : migration, base, argent), sur votre « oui » du 15 décembre | suites base 704 sur 705, navigateur 244 sur 244, connexion derrière un proxy verte. Le seul rouge, corrigé puis rejoué : types, lint et suites base, 705 sur 705 |
+| Les écrans regardés, à la largeur d'un téléphone | chez la comptable : son client avec « En cours », le dossier en cours (« Peut encore changer », Ventes 2 factures, Banque 3 lignes dont 3 sans pièce), chaque rangée ouverte ; chez vous : « Votre comptable » et son réglage, « Pour mon comptable » |
+
+**Ce que la batterie et les suites navigateur ont trouvé, corrigé à la racine :**
+
+| | Ce qui se passait | Correction |
+|---|---|---|
+| « Votre comptable », chez vous | la phrase du geste précédent restait affichée : après « Retirer l'accès », on lisait encore « Votre comptable voit aussi le dossier en cours. » | chaque geste efface la phrase du précédent (`VotreComptable.tsx`) |
+| La suite du bouton grisé | elle attendait qu'un bouton grisé se dégrise pour le toucher | elle le touche grisé, et vérifie que rien ne s'ouvre |
+| La suite du réglage | elle lisait l'interrupteur avant que l'écran ait relu le réglage | elle attend l'interrupteur, comme dans l'autre sens |
+| La ligne « En cours » chez la comptable | le contrôle des boutons ronds la prenait pour un bouton carré | c'est la plage de votre planche du 8 décembre, au rayon des plages (6 px) : déclarée comme telle, bornée à son repère |
 
 ## Ce que vos captures du 15 décembre ont montré
 
@@ -60,7 +70,7 @@ Vous avez arrêté votre dossier au 15 décembre. L'écran disait ensuite « Dos
 | Arrêté au jour même, le bouton se grise jusqu'au lendemain | corrigé : « Possible à partir du 16 décembre. » sous le bouton, à la place de la feuille de dates | `src/app/termines/comptable/ArretDuDossier.tsx` |
 | L'en-tête | « Prochain dossier à partir du 16 décembre 2026 » | `DossierEnCours.tsx` |
 | La règle | l'écran lit celle du serveur, à la date la plus tardive possible : aujourd'hui | `rienAArreter`, `src/lib/pour-mon-comptable.ts` |
-| Le test | rouge avant la correction, vert après (`test-pour-mon-comptable.ts`, 49 sur 49) ; la suite navigateur qui ouvrait les dates le jour même a été adaptée, pas jouée | `scripts/test-dossiers-comptables-e2e.ts` |
+| Le test | rouge avant la correction, vert après (`test-pour-mon-comptable.ts`) ; la suite navigateur qui ouvrait les dates le jour même éprouve le bouton grisé, verte | `scripts/test-dossiers-comptables-e2e.ts` |
 
 Votre dossier arrêté est bon, et rien n'est à refaire : demain, le bouton se rouvre de lui-même.
 
@@ -70,7 +80,7 @@ Votre consigne : *« il faut qu'on n'ait aucun problème sur l'aspect comptable 
 
 | | Ce qui se passait | Verdict | Où |
 |---|---|---|---|
-| Une saisie faite après un arrêt, datée d'un jour déjà arrêté | une facture émise le soir, des espèces notées après coup, un avoir, une ligne de banque arrivée en retard : **dans aucun dossier**, donc jamais chez votre comptable | corrigé : elle entre au dossier suivant, une seule fois, avec sa vraie date | `dansLeDossier`, `src/lib/pour-mon-comptable.ts` ; `ARCHITECTURE.md` §692 |
+| Une saisie faite après un arrêt, datée d'un jour déjà arrêté | une facture émise le soir, des espèces notées après coup, un avoir, une ligne de banque arrivée en retard : **dans aucun dossier**, donc jamais chez votre comptable | corrigé : elle entre au dossier suivant, une seule fois, avec sa vraie date | `dansLeDossier`, `src/lib/pour-mon-comptable.ts` ; `ARCHITECTURE.md` §694 |
 | La TVA d'une facture payée en plusieurs fois | le FEC disait 166,68 €, votre écran TVA 166,67 €, et 0,01 € restait en attente pour toujours | corrigé : le FEC prend la règle de l'écran TVA | `partsDesReglements`, `src/lib/exigibilite-tva.ts` |
 | Un client qui vire plus que ce qu'il doit | 1 000 € virés sur 900 € dus : le FEC rendait due la TVA des 1 000 € (166,67 € au lieu de 150,00 €) | corrigé : seule la TVA des 900 € notés ; les 100 € restent au crédit du client | `reglementDe`, `src/lib/dossier-du-comptable.ts` |
 
@@ -90,13 +100,12 @@ Votre consigne : *« il faut qu'on n'ait aucun problème sur l'aspect comptable 
 
 ## Une erreur de ma part
 
-J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé ensuite.
+J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé avant votre « Tu peux faire des tests ».
 
 ## Ce qui reste
 
 | | Qui |
 |---|---|
-| Regarder les deux écrans neufs et le réglage, jouer la suite navigateur et la batterie, puis `main` | nous, sur votre « oui » |
 | Ouvrir une pièce depuis le dossier en cours | nous, lot à part |
 | Le reste du lot B : le rangement par exercice et par mois, la recherche, « Nouveau depuis votre passage », le .zip, le dossier de clôture | nous |
 | Prévenir le comptable par e-mail quand un dossier est arrêté | vous : pas tranché |

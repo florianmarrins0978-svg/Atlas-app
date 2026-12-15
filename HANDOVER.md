@@ -1,14 +1,14 @@
 # Reprendre le travail
 
-## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET LES DEUX DÉFAUTS COMPTABLES DU 15 DÉCEMBRE 2026 : SUR LA BRANCHE, BATTERIE À JOUER
+## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET LES DEUX DÉFAUTS COMPTABLES DU 15 DÉCEMBRE 2026 : SUR `main`
 
-`ARCHITECTURE.md` §691 et §692, `docs/lot-acces-du-comptable-b1.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §693 et §694, `docs/lot-acces-du-comptable-b1.md`. Avant d'y toucher :
 
 - **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLesLignesDuDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
 - **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
 - **le mot de la pièce d'une ligne vit dans `motDeLaPiece`** (`src/lib/pour-mon-comptable.ts`), lu par l'en cours ET par le lien privé ;
 - **le réglage est `entreprises.comptable_voit_en_cours`** (0232, `true` par défaut), lu dans la transaction du comptable, jamais à l'écran : « Les dossiers arrêtés seulement » doit fermer l'adresse même tapée à la main (`"cache"`).
-- **ce qu'un dossier contient se lit dans `dansLeDossier`, jamais dans une date seule** (`ARCHITECTURE.md` §692) : une saisie faite après un arrêt, datée d'un jour déjà arrêté, entre au dossier suivant. Toute lecture neuve d'un dossier (lignes, factures, avoirs, règlements) prend la FENÊTRE (`FenetreDuDossier`), pas `du` et `au` ; `lireLesLignes(tx, du, au)` n'est plus exportée pour cette raison ;
+- **ce qu'un dossier contient se lit dans `dansLeDossier`, jamais dans une date seule** (`ARCHITECTURE.md` §694) : une saisie faite après un arrêt, datée d'un jour déjà arrêté, entre au dossier suivant. Toute lecture neuve d'un dossier (lignes, factures, avoirs, règlements) prend la FENÊTRE (`FenetreDuDossier`), pas `du` et `au` ; `lireLesLignes(tx, du, au)` n'est plus exportée pour cette raison ;
 - **l'instant de l'arrêt se prend à la base AVANT les lectures** (`instantDeLaBase`) et devient `arrete_le` : le prendre après ferait tomber dans les deux dossiers ce qui est saisi pendant la composition ;
 - **la TVA qu'un règlement rend due vient de `partsDesReglements`** (`exigibilite-tva.ts`), pour l'écran TVA comme pour le FEC (`reglementDe`). Une ligne de banque porte le règlement de son « oui » (`virements_recus.paiement_id`) : jamais un prorata du montant viré. `scripts/test-fec-au-hasard.ts` tient l'égalité des deux, au centime.
 
