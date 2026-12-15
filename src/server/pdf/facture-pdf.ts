@@ -56,7 +56,6 @@ export type LigneFacturePdf = LigneDocument;
 
 export type FacturePdfData = DonneesDocument & {
   numeroCommercial: string;
-  statut: "brouillon" | "emise";
   dateEmission: string;
   dateEcheance?: string | null;
   /** Le numéro du devis dont la facture est issue, quand il est connu. */
@@ -200,7 +199,9 @@ export async function composerFacturePdf(
     imageDuFond: options.imageDuFond ?? null,
     attestation: options.attestation ?? null,
     servicesALaPersonne: options.servicesALaPersonne ?? null,
-    titre: data.statut === "brouillon" ? "FACTURE (BROUILLON)" : "FACTURE",
+    // Le brouillon porte le même titre que l'émise : sa décision du
+    // 15 décembre 2026 (`ARCHITECTURE.md` §691).
+    titre: "FACTURE",
     numero: data.numeroCommercial,
     titreLibre: data.titre,
     references,

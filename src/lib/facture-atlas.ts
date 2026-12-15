@@ -103,7 +103,6 @@ export function donneesFactureAtlas(p: {
     ok: true,
     donnees: {
       numeroCommercial: p.numero,
-      statut: "emise",
       dateEmission: p.dateEmission,
       // Payée à l'émission : Stripe a encaissé avant que la facture naisse.
       dateEcheance: p.dateEmission,

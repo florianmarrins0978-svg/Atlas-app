@@ -158,9 +158,11 @@ async function main() {
     for (const attendu of ["n° ", "Aménagement du jardin", "Acompte 30 %", "Acompte 50 %", "Net à payer", "870,39", "dont main d", "forfait", "ml"]) {
       assert.ok(texte.includes(attendu), `« ${attendu} » manque au PDF : ${texte.slice(0, 600)}`);
     }
-    for (const attendu of ["FACTURE (BROUILLON)", "BASE HT", "DÉSIGNATION", "UNITÉ", "TOTAL TTC", "LIEU DES TRAVAUX"]) {
+    for (const attendu of ["FACTURE", "BASE HT", "DÉSIGNATION", "UNITÉ", "TOTAL TTC", "LIEU DES TRAVAUX"]) {
       assert.ok(espace(attendu).test(texte), `« ${attendu} » manque au PDF`);
     }
+    // Sa décision du 15 décembre 2026 : plus de « (BROUILLON) » sur le papier.
+    assert.ok(!new RegExp(espace("BROUILLON").source, "i").test(texte), "le brouillon porte encore la mention retirée");
     assert.ok(/Montants versés : chèque n° 1806028 du 02\/09\/2026, 522,23/.test(texte), "« Montants versés » manque");
     assert.ok(texte.includes("Mode de règlement : 30 % à la signature, 50 % à mi-parcours"), "le mode de règlement manque");
     assert.ok(!texte.includes("Sous-total"), "le tableau est encore coupé par taux");

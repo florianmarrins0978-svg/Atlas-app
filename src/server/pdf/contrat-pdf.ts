@@ -33,7 +33,6 @@ export type DonneesContratPdf = Omit<DonneesDocument, "lignes" | "totalHt" | "to
   facturation: FacturationContrat;
   tauxTva: string;
   dateDuDocument: string;
-  statut: "brouillon" | "envoye" | "accepte" | "refuse";
   /**
    * Accepté et signé sur son lien (migration 0184) : le trait se pose dans le
    * cadre, avec son nom et le jour, sans l'heure. Absente : le cadre vide.
@@ -122,9 +121,9 @@ export async function composerContratPdf(
       places: habillage.places,
       autresLogos: habillage.autresLogos ?? [],
       imageDuFond: habillage.imageDuFond ?? null,
-      // Le brouillon le dit, comme un devis : un document non envoyé qui ne le
-      // signale pas peut partir par erreur.
-      titre: d.statut === "brouillon" ? "CONTRAT D'ENTRETIEN (BROUILLON)" : "CONTRAT D'ENTRETIEN",
+      // Le brouillon porte le même titre que l'envoyé, comme le devis : sa
+      // décision du 15 décembre 2026 (`ARCHITECTURE.md` §691).
+      titre: "CONTRAT D'ENTRETIEN",
       references: [
         ["Date", jourNumerique(d.dateDuDocument)],
         ["Durée", `${d.periode.dureeMois} mois${d.reconduit ? ", reconduit" : ""}`],

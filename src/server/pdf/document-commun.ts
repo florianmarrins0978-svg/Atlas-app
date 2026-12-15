@@ -1158,7 +1158,7 @@ export type AttestationDocument = { octets: Uint8Array; mime: string };
 export type ServicesALaPersonneDocument = { logo: LogoDocument | null; mention: string };
 
 export type OptionsDocument = {
-  /** « DEVIS », « FACTURE », ou leur variante brouillon. */
+  /** « DEVIS », « FACTURE », le même pour un brouillon (`ARCHITECTURE.md` §691). */
   titre: string;
   /**
    * L'allure réglée par le patron — typographie, fond, accent.
@@ -1643,8 +1643,6 @@ async function composerUneFois(
   y -= 30;
 
   // ─── Titre à gauche, numéro à droite — sa planche du 14 septembre 2026 ──
-  // Le brouillon le dit : une pièce non émise qui ne le signale pas peut être
-  // transmise par erreur, alors qu'elle n'engage rien.
   const titre = options.titre;
   ecrireEspace(ctx, titre, MARGE, y, APPROCHE_TITRE, { taille: 17, police: ctx.serif });
   if (options.numero) {

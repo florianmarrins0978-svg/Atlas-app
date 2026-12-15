@@ -143,7 +143,6 @@ const EMPREINTE_DEVIS = "d927d4756121b79cef445a950f385dcb1ebf1e7e875ca8e05b621e5
 
 const DOCUMENT: FacturePdfData = {
   numeroCommercial: "F-2026-0004",
-  statut: "emise",
   dateEmission: "2026-08-03",
   dateEcheance: "2026-09-02",
   numeroDevis: "2026-0006",

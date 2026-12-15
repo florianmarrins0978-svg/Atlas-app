@@ -1,5 +1,9 @@
 # État du projet
 
+## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : SUR SA BRANCHE, BATTERIE EN ATTENTE DE SON « OUI »
+
+Sa décision : le devis, la facture et le contrat en préparation portent le même titre que la pièce partie. Le risque du brouillon téléchargé puis partagé lui a été montré, il a choisi la mention seule (`ARCHITECTURE.md` §691). Le champ `statut` du papier de la facture et du contrat est retiré avec elle. Niveau 3 (argent) : suites PDF pures vertes, types verts ; les deux suites base touchées (`test-papier-facture-db`, `test-contrats-entretien-db`) et la batterie attendent son accord.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS UNE ERREUR
 
 Sa demande : *« Faut 0 erreur ! »*. `test-devis-complet-e2e` lisait la base à heure fixe pendant que le devis enregistre ses cases l'une après l'autre : elle attend désormais en base ce qu'elle affirme (reproduit en ralentissant les envois, aucune case perdue). `test-main-oeuvre-sur-une-ligne-e2e` attendait une carte que sa règle des trois choix retenus ne montrait plus : `oublierLeChoixDeMainOeuvre` (`scripts/_main-oeuvre-e2e.ts`). `docs/rouges-du-devis-dans-la-batterie.md`.

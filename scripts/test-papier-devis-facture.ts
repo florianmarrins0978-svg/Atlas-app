@@ -198,7 +198,6 @@ async function main() {
   const FACTURE: FacturePdfData = {
     ...BASE,
     numeroCommercial: "F2026-000021",
-    statut: "emise",
     dateEmission: "2026-09-14",
     dateEcheance: "2026-09-14",
     numeroDevis: "D2026-000014",

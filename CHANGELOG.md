@@ -8,6 +8,8 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-15
 
+- **Plus de « (BROUILLON) » sur le papier** (sa décision : *« l'utilisateur sait que c'est un brouillon, il ne l'a pas envoyé encore »*). Le devis, la facture et le contrat d'entretien en préparation portent le même titre que la pièce partie. Le risque lui a été montré avant (une facture non émise se télécharge et peut partir par WhatsApp en ayant l'air définitive) ; il a choisi de retirer la mention seule. Le champ `statut` qui ne servait qu'à ce titre quitte les données du papier de la facture et du contrat. `ARCHITECTURE.md` §691.
+
 - **Bridge, plateforme agréée, Pennylane : aucun agrément pour Cause** (sa question du 15 décembre, sur l'avis d'un comptable). Lu : les conditions de Bridge (l'artisan contracte avec Perspecteev et désigne Cause « Tiers Utilisateur »), l'ACPR sur les agents, les fiches des impôts (une solution compatible n'est pas immatriculée), l'aide de Pennylane (sa banque passe par Powens ou Bridge). Évite de croire qu'il faut une licence pour mettre Cause en ligne, ou qu'il faut Pennylane pour l'éviter. `docs/bridge-pdp-pennylane-conformite.md`.
 
 ## 2026-12-14
