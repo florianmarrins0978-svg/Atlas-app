@@ -4,6 +4,24 @@
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
 
+## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : DIAGNOSTIC FAIT, RIEN N'EST CODÉ
+
+Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La photo est la facture d'un confrère (celle du 7 décembre, voir « Le logo à sa place » plus bas) : noir sur blanc, police Calibri, un logo dessiné en grand au milieu de l'en-tête, le même en pâle derrière le tableau, le pied centré.
+
+**La lecture a marché, et elle a fait ce qu'elle promet.** Rejouée ici avec la clé OpenAI de l'agent (gpt-4o, le `SYSTEME` de `lire-allure-devis.ts` tel quel, client et IBAN masqués sur l'image) : fond `#ffffff`, accent `#000000`, police `null`, pied « Règlement à réception de la facture », deux lectures identiques. Son écran dit la même chose (couleurs, mentions, police non reconnue) ; son appli lit sans doute par Anthropic, non rejoué ici. **Ce qui fait l'allure de ce document n'est pas dans le périmètre** : le logo n'est jamais repris d'une photo, sa place et le fond de page non plus (`reprendreAllurePhotoAction` ne touche pas aux logos), Calibri n'est pas dans les cinq polices. Rien de visible n'a donc bougé. Les deux logos et l'image de raccord de son aperçu viennent de ses réglages, pas de la photo.
+
+**Effet de bord à lui signaler** : la photo a sans doute remplacé son bas de page par « Règlement à réception de la facture », devis compris (non vérifié sur sa base).
+
+**Essai de découpe, même jour** : gpt-4o, à qui l'on demande la boîte du logo en fractions de l'image, la place dans la bande noire au-dessus de la feuille (haut à 0,05 au lieu de 0,22) et prend la feuille pour 90 % de l'image (65 % en vrai). Les coordonnées du modèle ne suffisent pas : la découpe doit se faire dans l'appli (chercher l'encre autour de l'endroit désigné, rendre le papier transparent, `logoPret` ensuite), et le logo découpé se MONTRE avant de remplacer le sien.
+
+**Ce document ne se publie jamais** : facture d'un confrère, nom et adresse d'un client particulier, IBAN, et le dépôt est public. Une planche prend un document inventé.
+
+| | |
+|---|---|
+| proposé | la photo reprend aussi le logo (découpé, montré, « Prendre ce logo » ou le garder), sa place dans l'en-tête (`doc_places`) et le fond de page avec sa visibilité |
+| à trancher par lui | Calibri : ajouter Carlito (jumelle libre de Calibri, mêmes chasses, licence OFL) en sixième police, ou la laisser à choisir à la main (il est passé à cinq le 7 septembre) |
+| avant de coder | la planche sur le vrai écran figé (`scripts/planche-figee/`), donc un serveur ici : **son « oui » d'abord** (`CLAUDE.md` §5) |
+
 ## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
 Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier).
