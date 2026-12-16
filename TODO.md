@@ -58,6 +58,27 @@ au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
 proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
 lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
 
+## ⏳ LA PAGE DES OUTILS DU SITE DE VENTE FAIT TOMBER LA PUBLICATION, AU HASARD (relevé le 15 décembre 2026)
+
+Trois publications rouges (`pages.yml`) depuis le 9 décembre, et chaque fois
+sur `appli/vente/outils.html`, jamais sur la planche que le lot apportait :
+
+| Publication | Ce qui est tombé |
+|---|---|
+| `cba7dec`, 9 décembre | « en descendant sans s'arrêter, les deux cartes du plan sont écrites » (Tests de bout en bout) |
+| `ad750c3`, 15 décembre, 1er essai | la même (Tests de bout en bout : déploiement sauté, la planche en 404) |
+| `ad750c3`, 15 décembre, relance | « le film outils-client se joue jusqu'au bout » et « reste sous sa dernière image » (Vérification du site en ligne, après un déploiement réussi), mesuré `joue: 0` |
+
+Le même état passe ici : 264 sur 264 (`appli/tests/e2e.js` contre
+`python3 -m http.server`). Ce sont donc des mesures au temps près (défilement
+à 260 px toutes les 700 ms ; treizième film attendu 25 s après douze autres)
+qui ne tiennent pas sur la machine de GitHub. **Une session qui voit sa
+publication rouge sur ces noms-là n'a pas cassé sa planche** : relancer les
+étapes tombées (`gh api -X POST repos/florianmarrins0978-svg/Atlas-app/actions/runs/<id>/rerun-failed-jobs`),
+puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
+indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
+hors du lot qui l'a relevé.
+
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 
 Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
@@ -72,13 +93,42 @@ n'est ouvert qu'au propriétaire de l'application tant que le contrat Enable
 Banking manque (`docs/A-FAIRE.md` §13) : **tous les autres comptes sont
 touchés.** Sa question 36 (`docs/QUESTIONS.md`) le lui dit.
 
-**À trancher par lui, planche d'abord** (le FEC a eu la sienne,
-`appli/soignee/fec-deux-cas.html`). Une piste, à vérifier dans le plan
-comptable de 2026 avant tout code : le chèque reçu au 5112 « chèques à
-encaisser » contre 411, puis 512 contre 5112 à la remise ; le virement noté
-sans banque au 512 contre 411, sans le réécrire quand la banque est reliée
-plus tard. Niveau 3 (argent). Le test rouge d'abord : un chèque noté, sans
-banque, doit solder le 411 et passer sa TVA au 44571.
+**Planche publiée le 15 décembre 2026, sa réponse attendue** :
+`appli/soignee/un-paiement-note-va-partout.html`, posée sur le vrai aperçu du
+dossier, aujourd'hui et corrigé, pour le chèque, le virement, la carte et les
+espèces, banque reliée ou non. Ses chiffres corrigés sortent d'un brouillon de
+la correction (FEC et PDF), passé par les vraies fonctions de l'Excel :
+les huit cas sont équilibrés, le 411 soldé, la TVA au 44571.
+
+**Deux défauts de plus, trouvés en la préparant, et prouvés dans le code** :
+la première page du PDF compte « Encaissé » sur les seules lignes de banque
+des clients (`dossier-comptable-pdf.ts`), donc **0 € aussi pour des espèces** ;
+et, banque reliée, la ligne qui apporte un chèque, une carte ou un virement
+déjà notés est refusée au Check up (`confirmerLaLigneRecue`, puis
+`refusDuPaiement` : « Il ne reste que 0.00 € à recevoir sur cette facture »),
+reste à justifier, et **le dossier ne s'arrête plus**.
+
+**La correction, vérifiée aux sources** (règlement ANC 2022-06, art. 1215-51
+et 1215-53 ; BOFiP BOI-TVA-BASE-20-20, § 40 et 50) : **un paiement noté est la
+seule source** d'un encaissement, et chaque document le lit. Chèque au 5112
+« chèques à encaisser » le jour où il est remis (c'est ce jour-là que la TVA
+est due, § 40), puis 512 contre 5112 au dépôt ; carte au 5115 (d'usage, hors
+de la liste officielle : un numéro que son comptable peut changer) jusqu'à la
+remise ; virement au 512 ; espèces au 530 comme aujourd'hui ; moyen non noté
+au 471. Banque reliée, la ligne qui apporte un paiement déjà noté se rattache
+à lui au lieu d'en créer un second, et ne crédite plus le 411. « Encaissé »
+compte tous les paiements de la période. Niveau 3 (argent). Le test rouge
+d'abord : un chèque noté, sans banque, doit solder le 411 et passer sa TVA
+au 44571. **Restera à régler dans le lot** : une remise de plusieurs chèques
+en une ligne de banque (le Check up ne choisit qu'une facture), et la
+commission d'une remise de carte (627). **Et un libellé par compte** (relevé
+le 16 décembre 2026 en relisant la planche) : le 44574 s'appelle « TVA sur
+encaissements, en attente, 20 % » dans la vente et « TVA sur encaissements,
+en attente » dans le règlement, et c'est déjà ainsi dans le FEC servi
+(`libelleTva` pour VT, `intitule` pour BQ et CA, `src/lib/fec-import.ts`). Un
+même CompteNum doit garder un seul CompteLib : un logiciel qui lit le FEC
+garde l'un des deux, et l'outil de contrôle des impôts peut le relever
+(non vérifié, à confirmer avec Test Compta Demat).
 
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 
