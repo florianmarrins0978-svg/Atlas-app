@@ -43,6 +43,21 @@ async function essai(nom: string, fn: () => Promise<void>) {
   }
 }
 
+/**
+ * Hors d'un serveur Next, `revalidatePath` lève APRÈS l'écriture : un geste
+ * accepté se lit donc dans la base, pas dans la réponse. Un refus, lui, est
+ * rendu avant, et se lit dans la réponse. Les écritures du devis déclarent
+ * leur changement depuis le 16 décembre 2026 (§712) : l'en-tête aussi.
+ */
+async function accepte(geste: Promise<unknown>) {
+  try {
+    return await geste;
+  } catch (e) {
+    if (/static generation store missing/.test((e as Error).message)) return { ok: true };
+    throw e;
+  }
+}
+
 async function main() {
   console.log("=== Les quatre gestes sensibles, et l'ordre des gardes ===\n");
 
@@ -210,14 +225,14 @@ async function main() {
 
   await essai("PAR L'ÉCRAN DU DEVIS : avec la preuve, l'IBAN change", async () => {
     await poserPreuve(utilisateurId, SESSION);
-    const r = await majEmetteurAction({ iban: "FR1420041010050500013M02606" });
+    const r = (await accepte(majEmetteurAction({ iban: "FR1420041010050500013M02606" }))) as { ok: boolean };
     assert.equal(r.ok, true, `refusé alors que la preuve est là : ${JSON.stringify(r)}`);
     assert.equal(await ibanEnBase(), "FR1420041010050500013M02606");
   });
 
   await essai("PAR L'ÉCRAN DU DEVIS : le reste de l'émetteur ne demande rien", async () => {
     await effacerPreuves(utilisateurId);
-    const r = await majEmetteurAction({ telephone: "06 11 22 33 44" });
+    const r = (await accepte(majEmetteurAction({ telephone: "06 11 22 33 44" }))) as { ok: boolean };
     assert.equal(r.ok, true, `un champ ordinaire du devis réclame une preuve : ${JSON.stringify(r)}`);
   });
 
@@ -309,19 +324,6 @@ async function main() {
   const MDP_MEMBRE = "trois-mots-courts-et-un";
   const emailMembre = `membre-gestes-${marque}@test.local`;
   const membre = async () => (await listerAcces(ctxPatron)).find((l) => l.email === emailMembre);
-  /**
-   * Hors d'un serveur Next, `revalidatePath` lève APRÈS l'écriture : un geste
-   * accepté se lit donc dans la base, pas dans la réponse. Un refus, lui, est
-   * rendu avant, et se lit dans la réponse.
-   */
-  const accepte = async (geste: Promise<unknown>) => {
-    try {
-      return await geste;
-    } catch (e) {
-      if (/static generation store missing/.test((e as Error).message)) return { ok: true };
-      throw e;
-    }
-  };
   const saisieMembre = { nom: "Membre", email: emailMembre, motDePasse: MDP_MEMBRE, confirmation: MDP_MEMBRE, role: "salarie" as const };
 
   await essai("DONNER UN ACCÈS SANS PREUVE : refusé, et AUCUN COMPTE N'EST CRÉÉ", async () => {

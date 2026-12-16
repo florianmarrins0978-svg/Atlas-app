@@ -13,6 +13,7 @@ import {
   equipeDeSesParts,
   estLaLigneDeSonEquipe,
   ligneDeSonEquipe,
+  avecLaMarge,
   ligneDeSonPartenaire,
   mainOeuvreDUnPartenaire,
   montantDeLaMainOeuvre,
@@ -24,6 +25,7 @@ import {
   quantiteTapee,
   rangDeLaDuree,
   sansLaPartDeSonEquipe,
+  seCompteEnHommes,
 } from "../src/lib/feuille-main-oeuvre";
 import { ecrireChoix, lireChoix, questionDeLaMainOeuvre } from "../src/lib/main-oeuvre-dictee";
 import type { PrixAchatCandidat } from "../src/lib/prix-achat";
@@ -259,6 +261,62 @@ cas("une marge à donner sur la main d'œuvre : la main d'œuvre arrive à chiff
   const m = mainOeuvreDUnPartenaire(sansMarge, 4);
   assert.equal(m.montant, null);
   assert.match(m.calcul, /arrivera à chiffrer/);
+});
+
+// ── SA MARGE TAPÉE DANS LA FEUILLE, ET SES GARS — sa plainte du 16 décembre 2026 ──
+// *« quand j'ajoute celle de mes partenaires elle s'affiche à 0 »* : sans marge
+// enregistrée, la feuille disait « à donner » sans case où la donner, et la
+// ligne partait à chiffrer. *« je veux pouvoir marquer le nombre de gars pour
+// les partenaires comme pour moi »*.
+
+const [arbres] = prixDesPartenaires(
+  [candidat({ id: "a1", nom: "M.O", unite: "journée", prixHt: "350", societeNom: "Arbres des jardins", margePropre: null })],
+  { materiel: null, mainOeuvre: null }
+);
+
+cas("sans marge enregistrée, la marge tapée dans la feuille chiffre la ligne", () => {
+  assert.equal(mainOeuvreDUnPartenaire(arbres, 1).montant, null, "sans marge, rien ne s'invente");
+  const m = mainOeuvreDUnPartenaire(avecLaMarge(arbres, "1.20"), 1);
+  assert.equal(m.montant, "420.00");
+  assert.equal(m.ligne.prixUnitaire, "420.00");
+  assert.equal(m.calcul.replace(/\s/g, " "), "1 jour × 350 €, plus 20 %");
+});
+
+cas("0 % tapé vend à son prix et le dit ; une case vidée laisse à chiffrer", () => {
+  assert.equal(mainOeuvreDUnPartenaire(avecLaMarge(arbres, "1.00"), 2).montant, "700.00");
+  assert.match(mainOeuvreDUnPartenaire(avecLaMarge(arbres, "1.00"), 2).calcul, /sans marge/);
+  assert.equal(mainOeuvreDUnPartenaire(avecLaMarge(durand, null), 2).montant, null, "vide n'est pas « sans marge »");
+});
+
+cas("la marge tapée passe avant la sienne, et le calcul suit celle de la base", () => {
+  // Durand a 35 % sur sa fiche : 450 × 1,10 = 495 € la journée.
+  assert.equal(mainOeuvreDUnPartenaire(avecLaMarge(durand, "1.10"), 2).montant, "990.00");
+});
+
+cas("ses gars : 2 hommes × 2 jours × 350 €, plus 20 %, font 4 jours sur la ligne", () => {
+  const m = mainOeuvreDUnPartenaire(avecLaMarge(arbres, "1.20"), 2, 2);
+  assert.equal(m.ligne.quantite, "4");
+  assert.equal(m.ligne.prixUnitaire, "420.00");
+  assert.equal(m.montant, "1680.00");
+  assert.equal(m.calcul.replace(/\s/g, " "), "2 hommes × 2 jours × 350 €, plus 20 %");
+});
+
+cas("à l'heure aussi : 3 hommes × 6,5 heures", () => {
+  const m = mainOeuvreDUnPartenaire(aLHeure, 6.5, 3);
+  assert.equal(m.ligne.quantite, "19.5");
+  assert.equal(m.montant, "1404.00");
+});
+
+cas("au forfait ou au m², les hommes ne comptent pas", () => {
+  const [auM2] = prixDesPartenaires(
+    [candidat({ id: "m2", nom: "Pose de gazon", unite: "m²", prixHt: "8", margePropre: "1.20" })],
+    { materiel: null, mainOeuvre: null }
+  );
+  assert.equal(seCompteEnHommes("m²"), false);
+  assert.equal(seCompteEnHommes("forfait"), false);
+  assert.equal(seCompteEnHommes("journée"), true);
+  assert.equal(seCompteEnHommes("heure"), true);
+  assert.equal(mainOeuvreDUnPartenaire(auM2, 40, 3).ligne.quantite, "40");
 });
 
 cas("le prix se dit comme sur sa fiche", () => {

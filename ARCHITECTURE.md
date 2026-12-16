@@ -41286,7 +41286,243 @@ l'échéance de cinq minutes ferment déjà la fabrication et la garde d'un déf
 Suites : `test-cle-appareil.ts` (six cas neufs), `test-face-id-e2e.ts` dans la
 batterie.
 
-## §711 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
+## §711 : Le taux d'une ligne se décide à un seul endroit, et la marge d'un partenaire se tape dans la feuille
+
+**Sa plainte du 16 décembre 2026**, deux captures à l'appui : *« J'ai écrit un
+devis, j'ai ajouté une TVA à 10 et ma ligne s'est supprimée ! […] quand
+j'ajoute la main d'œuvre de mes partenaires elle s'affiche à 0, je veux
+également pouvoir marquer le nombre de gars pour les partenaires comme pour
+moi. »*
+
+**La ligne perdue ne s'est pas reproduite.** Une dizaine de séquences jouées au
+doigt sur un écran de téléphone : ligne ouverte puis TVA, « Ajouter une ligne »
+puis TVA, trois TVA fusionnées, retirées, rajoutées, main d'œuvre d'un
+partenaire dans la TVA à 10 %, clavier Android simulé (composition mot par
+mot), réseau lent à 900 ms. À chaque pas, l'écran et la base portaient la
+ligne, et le rechargement aussi. Ce que l'écran fait et qui peut tromper :
+après « Ajouter une TVA », il défile jusqu'à la TVA neuve, dont la première
+ligne est vide ; la ligne écrite reste au-dessus, hors de l'écran. Rien n'est
+écrit ici comme corrigé.
+
+**Ce que la recherche a trouvé : une TVA ramenée au taux du devis ne le
+suivait plus.** Changer la catégorie à 10 % en 20 % (le taux du devis) écrivait
+« 20.00 » sur chacune de ses lignes au lieu de `null`. Elles avaient l'air
+rentrées chez elles ; au premier changement du taux du devis, elles restaient à
+20 % et une seconde TVA réapparaissait. La règle « le taux du document s'écrit
+`null` » était recopiée trois fois (glisser une ligne, déplacer une ligne, et
+l'écran du devis), et la quatrième copie, `changerTauxCategorie`, l'avait
+oubliée. Elle vit désormais dans `tauxEnBase` (`src/lib/reduction-devis.ts`),
+et toutes la lisent : le dépôt (changer une TVA, y déplacer une ligne), l'écran du devis, le glisser.
+
+**La main d'œuvre d'un partenaire à 0 € : une marge qu'il ne pouvait pas
+donner.** Sans marge enregistrée (ni sur sa fiche, ni sur la main d'œuvre en
+Réglages), la feuille disait « à donner » sans case où la donner, et la ligne
+arrivait à chiffrer. La règle « vide n'est pas sans marge » tient toujours ;
+c'est la case qui manquait. « Votre marge » est une case, comme le jour par
+homme de son équipe : pré-remplie de la marge enregistrée (sa fiche, sinon la
+main d'œuvre), lue en pour cent par la règle de Réglages (`lireMarge`), et ce
+qu'il y tape ne vaut que pour cette ligne. Le serveur relit la case par la même
+règle (`ligneDuChoix`), sur le prix lu en base (`avecLaMarge`).
+
+**Ses gars, comme les siens.** Un partenaire payé au temps, à la journée ou à
+l'heure (`seCompteEnHommes`), a le même compteur « Hommes » que son équipe ;
+au forfait ou au m², les bras ne changent pas le prix, et le compteur ne
+s'affiche pas. La ligne porte le temps total, dans l'unité du partenaire :
+2 hommes × 2 jours font « 4 jours » à son prix de la journée, comme le client
+les paie (`mainOeuvreDUnPartenaire`). Le serveur relit le nombre (entier, de 1
+à 99) et refuse le reste en mots.
+
+**Le calcul se voit avant d'ajouter, sur son téléphone.** Sa demande du
+16 décembre au soir : *« quand je fais 2 jours, 2 hommes avec le prix de mes
+partenaires, ça doit s'afficher »*. Le calcul était juste, et dans la page ;
+mais la feuille d'un partenaire au temps (sa carte, ses gars, la durée, la
+marge) dépasse un téléphone, et le pied collé au bas depuis le 9 décembre
+recouvrait le cadré doré : il ajoutait 1 400 € sans les voir. Le cadré colle
+désormais au-dessus du pied quand la feuille défile, et reste à sa place quand
+tout tient (la planche du 1er novembre : la feuille *montre le calcul AVANT
+d'ajouter*). La hauteur du pied se mesure (`ResizeObserver`), parce qu'elle
+suit ce qu'il porte. Un contrôle qui lisait `textContent` ne pouvait pas le
+voir : `aSonEcran` demande à la page ce qui est peint au centre du total.
+Fait sans planche : rien ne bouge quand la feuille tient, comme le pied du
+9 décembre.
+
+**Hommes × temps s'écrit une fois** (`tempsDesHommes`), pour son équipe comme
+pour un partenaire. La première version refaisait la multiplication dans
+`mainOeuvreDUnPartenaire` : la batterie des trois lots l'a refusée
+(`test-montant-de-ligne`, « la règle n'est écrite qu'à UN endroit »), et elle
+avait raison, deux écritures finissent par arrondir différemment selon qui
+travaille.
+
+**Écarté.** Enregistrer d'office la marge tapée comme marge de la main
+d'œuvre : la case vaudrait alors pour tous ses devis sans qu'il l'ait voulu, et
+le jour par homme de son équipe ne le fait pas non plus. C'est une question à
+lui poser. Et un champ « hommes » en base pour la ligne d'un partenaire : la
+ligne n'en a pas besoin, le temps total suffit au client et au papier.
+
+**Ce qui le tient.** `test-tva-multiple-db.ts` (une TVA ramenée au taux du
+devis le suit ensuite, rouge sur l'ancien dépôt) ; `test-feuille-main-oeuvre.ts`
+(la marge tapée, ses gars, l'heure, le m²) ; `test-main-oeuvre-partenaire-db.ts`
+(le serveur relit la marge et les gars, refuse une marge illisible ou des gars
+impossibles, et ne trouve pas le prix d'une autre entreprise) ;
+`test-devis-tva-et-main-d-oeuvre-e2e.ts` (le devis entier au doigt : TVA
+ajoutée, fusionnée, ramenée, taux du devis changé, TVA retirée, rechargement,
+puis la main d'œuvre d'un partenaire sans marge, avec sa marge, avec ses gars,
+à 0 %, vide, à l'heure, au m², dans une TVA à 5,5 % ; rouge quand `tauxEnBase`
+écrit le taux en dur).
+
+## §712 : Toute écriture du devis le déclare changé, sinon l'aperçu rend l'écran d'avant et le geste suivant efface
+
+**Sa remarque du 16 décembre 2026**, capture du devis à l'appui : *« Quand je
+clique sur aperçu et que je reviens en arrière, le gras souligné du devis a
+disparu. »*
+
+**Ce n'était pas l'affichage du gras.** C'est le cache du RETOUR (§391) :
+revenir de l'aperçu ressort l'écran du devis tel qu'il a été rendu à son
+chargement, tant qu'aucune écriture n'a déclaré qu'il avait changé. L'écran lit
+ses lignes, son titre, ses acomptes et ses sauts de page UNE fois de ce rendu
+(ses `useState(props…)`), et il revenait donc avec tout ce qui précédait la
+visite. Ce n'est pas qu'un écran faux : **le geste suivant réécrivait en base ce
+qu'il montrait.** Toucher la description puis le prix remettait
+`mise_en_forme` à vide, et le gras était perdu pour de bon (mesuré : la base
+portait le gras avant l'aperçu, `null` après le premier geste du retour). Même
+chose pour un prix tapé pendant la visite, une ligne ajoutée (absente au
+retour), et un saut de page retiré dans l'aperçu, que la croix de l'écran du
+devis REMETTAIT, puisqu'elle bascule.
+
+**Vingt-deux des vingt-cinq écritures de l'écran du devis ne déclaraient rien,
+ni les quatre de la mise en page de l'aperçu.** Seules la reprise, la
+sous-traitance et les services à la personne le faisaient ; l'en-tête
+déclarait l'écran de l'envoi, ce qui vidait le cache par chance.
+
+**La racine, à un seul endroit : `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`,
+nommée `leDevisAChange` jusqu'à §713, qui l'a élargie au chantier entier),
+appelée par chaque écriture de `src/app/chantiers/[id]/devis-complet/actions.ts`
+et de `src/app/documents/pdf/actions.ts`. Elle déclarait le MOTIF `/chantiers/[id]/devis-complet` :
+l'émetteur figure sur tous les devis, une ligne ne connaît que son identifiant,
+et le navigateur vide son cache du retour à la moindre déclaration de toute
+façon. `revalidatePath` et non `refresh()` de `next/cache` : les deux vident ce
+cache, et le dépôt déclare déjà ses écritures ainsi (§391) ; deux façons de dire
+la même chose finiraient par diverger.
+
+**Ce que cela coûte, et pourquoi c'est acceptable.** Une écriture qui déclare
+reçoit dans sa réponse l'écran du devis rendu à nouveau au serveur. L'état de
+l'écran n'en bouge pas : il est lu une fois, sous la même clé (`page.tsx`), et
+seule la page gardée pour le retour change. Mesuré ici, en développement, sur
+dix prix tapés à la suite (dix-neuf écritures) : médiane **91 ms** par écriture
+sans la déclaration, **258 à 293 ms** avec. L'écriture part en arrière-plan,
+l'écran ne l'attend pas ; à mesurer en production, où le rendu est plus court.
+
+**Écarté.** Un `router.refresh()` au retour, ou au départ vers l'aperçu : il
+recouvre le défaut pour cette porte et le laisse entier pour toutes les autres
+(la fiche du client, l'envoi, le geste du navigateur), c'est le pansement que
+§391 refusait déjà. Et relire les lignes au montage de l'écran : un second
+chemin de lecture pour une donnée que la page porte déjà.
+
+**La conclusion du 9 décembre était fausse, et elle se corrige ici.** Sa panne
+d'alors (*« aperçu puis retour ça m'a remis mes anciennes lignes »*) avait fait
+écarter « la piste du cache au retour de l'aperçu », parce que
+`test-devis-apercu-retour-e2e` était vert sans correctif. Il l'est encore sans
+celui-ci, et pour une raison étrangère à la question : son geste retire une
+ligne puis part aussitôt, tiroir « Annuler » ouvert, et ce retrait part APRÈS le
+départ vers l'aperçu ; au retour, une requête relit alors le devis (mesuré :
+une requête dans son scénario, aucune dans celui du 16 décembre). Le défaut
+qu'il cherchait était bien là, dès qu'aucune écriture n'est en vol au moment
+de partir.
+
+**Ce qui le tient.** `test-devis-retour-apres-apercu-e2e.ts`, au doigt : gras
+et souligné, par la flèche de la visionneuse et par le retour du navigateur ;
+texte et prix changés ; ligne ajoutée ; titre ; saut de page posé puis retiré
+dans l'aperçu. Pour chacun, l'écran au retour ET la base après qu'il a
+retouché la ligne. Cinq rouges sur six quand la déclaration ne fait rien (le
+titre restait vert grâce à la déclaration de l'écran de l'envoi).
+`test-chantier-declare-ses-ecritures.ts` (son nom depuis §713) tient la règle pour la prochaine action :
+toute action exportée de ces deux fichiers déclare le devis changé, ou dit
+pourquoi elle n'écrit rien ; il aurait désigné les vingt-deux.
+
+**Ce qui reste, non vérifié ici.** La facture porte le même montage (« Voir le
+PDF », état lu une fois, aucune de ses vingt-huit actions ne déclare son changement) :
+`TODO.md`. *Vérifié et corrigé au §713, avec l'envoi du devis.*
+
+## §713 : La facture et l'envoi du devis déclarent leurs écritures ; la déclaration couvre le chantier entier
+
+**Sa demande du 16 décembre 2026 :** *« Fais le lot 2 et 3 […] tu vérifies, tu
+fais des tests, tu corriges et à la racine. »* Le lot 2 : la facture, que §712
+laissait « non vérifiée ». Le lot 3 : sa ligne supprimée après une TVA à 10 %,
+que §711 n'avait pas reproduite.
+
+**La facture perdait des données, mesuré.** `test-facture-retour-apres-pdf-e2e.ts`,
+au doigt, sur le code d'avant : un titre donné, « Voir le PDF », retour (la
+flèche ou celui du téléphone) : l'écran montrait l'ancien titre, et le toucher
+écrivait `null` en base. Le gras posé sur la feuille des lignes, « Revenir à la
+facture » puis retour : la feuille le montrait perdu, et retoucher la ligne
+effaçait `mise_en_forme`. Un prix changé : retoucher la ligne remettait l'ancien
+(1350 au lieu de 1480). Et la facture envoyée, l'accueil, puis retour : elle se
+montrait encore à envoyer. **Six rouges sur six**, aucune des vingt-huit
+actions de `src/app/chantiers/[id]/facture/actions.ts` ne déclarant rien.
+
+**L'envoi du devis, même cause.** Le devis envoyé, l'accueil, puis retour :
+l'écran le montrait encore en brouillon, « à modifier et à envoyer ». Quatre
+actions de `src/app/chantiers/[id]/export/actions.ts` écrivaient sans déclarer : l'envoi, l'envoi au
+client, la reprise et « le client s'est trompé ».
+
+**La ligne perdue (lot 3) est reproduite, et c'est §712.** Un devis neuf, une
+ligne écrite, l'aperçu, retour (les deux portes), puis « Ajouter une TVA » à
+10 % : sur le code d'avant, **la ligne disparaît de l'écran** ; la base la
+garde à ce moment-là. L'écran revenu de l'aperçu était celui d'avant la ligne,
+et le geste suivant le peignait. Vert avec la déclaration. Confiance moyenne à
+forte que ce soit SA panne : il faut qu'il soit passé par l'aperçu (ou une
+autre page du chantier) entre la ligne et la TVA ; un rechargement la lui
+aurait rendue.
+
+**La racine, élargie : `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`,
+ex-`leDevisAChange`) déclare `revalidatePath("/chantiers/[id]", "layout")`, le
+chantier entier. La facture se remplit sur une page (la feuille des lignes) et
+se relit sur une autre ; le devis se montre à son écran, à son envoi, à sa
+fiche. Next.js prévient que la déclaration ne videra un jour que les pages
+qu'elle nomme (`revalidatePath`, « This behavior is temporary ») : nommer
+l'écran qui écrit laisserait alors ses voisines revenir d'avant.
+
+**Treize `router.refresh()` retirés, parce qu'ils compensaient.** Dix dans
+`FactureClient.tsx`, un dans `AvanceImmediateDeLaFacture.tsx`, un dans la
+sous-traitance du devis, un dans la reprise de `ExportClient.tsx`. Une action
+qui déclare reçoit déjà l'écran rendu à nouveau dans sa réponse, appliqué avant
+que sa promesse se résolve (`action-handler.js` : la page se rend dès qu'un
+chemin est déclaré) ; le `refresh` d'après la redemandait une seconde fois.
+Les `router.push` restent : ils mènent ailleurs, ils ne relisent rien.
+
+**Quatre actions de l'envoi n'ont rien à déclarer, et le contrôle porte leur
+raison** (`SANS_DECLARATION`) : `verifierJourProposeAction` lit ;
+`preparerEnvoiAction` et `chargerDevisAction` recomposent le brouillon depuis
+des lignes déjà écrites et déclarées, comme le rendu de l'écran le fait
+lui-même (`chargerDevisPourEcran ?? getOuCreerDevisBrouillon`), et la seconde
+n'est appelée que côté serveur par l'assistant, où une déclaration lèverait
+dans les suites base ; `enregistrerCoordonneeClientAction` précède l'ouverture
+de la messagerie, qu'iOS refuse quand elle tarde après le geste
+(`ouvrir-messagerie.ts`), et un retour qui montrerait la coordonnée absente la
+redemanderait sans rien écraser.
+
+**Le prix, et le risque qu'il porte.** Chaque écriture attend l'écran rendu à
+nouveau (de 0,1 à 0,3 s mesurés au §712). Sur la facture, `preparerLienFactureAction`
+déclare aussi, et elle précède l'ouverture de la messagerie quand la
+coordonnée vient d'être saisie (`TransmettreLaFacture`, « Enregistrer et
+ouvrir ») : ce chemin-là attend désormais ce rendu avant `location.assign`. Non
+mesuré sur un iPhone ; l'écran de secours d'`ouvrir-messagerie.ts` reste en
+place si iOS refuse.
+
+**Ce qui le tient.** `test-facture-retour-apres-pdf-e2e.ts` (neuve, six cas,
+écran ET base) ; `test-devis-retour-apres-apercu-e2e.ts` étendue de trois cas
+(la ligne et la TVA à 10 % par les deux portes, le devis envoyé puis retour) ;
+`test-chantier-declare-ses-ecritures.ts` lit désormais quatre fichiers, et
+rougit sur l'ancien `src/app/chantiers/[id]/facture/actions.ts` comme sur l'ancien `src/app/chantiers/[id]/export/actions.ts`.
+
+**Ce qui reste, mesuré, et ne fait pas partie du lot.** L'application porte
+397 actions serveur ; 151 vivent dans des fichiers qui ne déclarent rien
+(planning, réglages, catalogue…). Et l'assistant applique ses propositions
+(`appliquerPropositionsAction`) sans déclarer : son `router.refresh()` relit
+l'écran courant, pas la page gardée pour le retour. Même défaut possible, à
+d'autres portes : `TODO.md`.
+
+## §714 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
 
 **Sa capture du 16 décembre 2026** : un devis reçu, montré entre deux bandes
 noires, qu'il ne pouvait pas agrandir. Les bandes étaient DANS le fichier : la
@@ -41378,13 +41614,13 @@ jouées), `test-bandes-d-une-capture.ts`, `test-devis-fournisseur-lu.ts`,
 (rouges d'abord). Ce qui reste ouvert (la photo ouverte depuis l'assistant, le
 plafond du calendrier et des véhicules) est dans `TODO.md`.
 
-## §712 : Une fonction exportée, un nom, un fichier ; la dette des doublons ne fait que baisser
+## §715 : Une fonction exportée, un nom, un fichier ; la dette des doublons ne fait que baisser
 
 **Sa demande du 16 décembre 2026 :** *« je veux que la règle pas de doublons et
 pas de rustines passe en priorité. Pour que chaque session, à chaque fois que
 je demande de corriger quelque chose, même si je n'écris pas de corriger à la
 racine, que ça soit une règle stricte. »* Le même jour, quatre des six causes
-d'une journée sur la partie fournisseurs (§711) étaient une règle écrite deux
+d'une journée sur la partie fournisseurs (§714) étaient une règle écrite deux
 fois ou un défaut recouvert, alors que la règle existait en prose (`CLAUDE.md`
 §3 et §4 quater) et que le rappel de la racine était sous les yeux. Plus de
 prose n'aurait rien tenu : la règle devient un contrôle.
@@ -41437,3 +41673,4 @@ s'y branche désormais au lieu d'écrire la sienne :
 la conversion `Number(data.totalTtc)` du PDF qui avait fait recalculer
 l'acompte en virgule flottante. `lignesConditionsDevis` ne prend plus qu'une
 chaîne.
+

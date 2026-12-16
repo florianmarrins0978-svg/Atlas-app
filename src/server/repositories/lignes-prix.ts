@@ -18,6 +18,7 @@ import { ActionRefuseeError } from "../garde-action";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
+import { tauxEnBase } from "../../lib/reduction-devis";
 import { formeDuLibelle } from "../../lib/mise-en-forme";
 import {
   forfaitDesLignes,
@@ -618,7 +619,8 @@ export async function changerTauxCategorie(
   tauxDuDevis: string
 ) {
   const avant = new Decimal(ancien).toFixed(2);
-  const apres = new Decimal(nouveau).toFixed(2);
+  // Ramenée au taux du devis, la catégorie le suit : ses lignes n'en gardent aucun.
+  const apres = tauxEnBase(nouveau, tauxDuDevis);
   const suitLeDevis = new Decimal(tauxDuDevis).toFixed(2) === avant;
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -682,9 +684,6 @@ export async function deplacerLigneVersCategorie(
   taux: string,
   tauxDuDevis: string
 ) {
-  const vise = new Decimal(taux).toFixed(2);
-  const versLAccueil = new Decimal(tauxDuDevis).toFixed(2) === vise;
-
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ligne] = await tx.select().from(lignesPrix).where(eq(lignesPrix.id, ligneId)).limit(1);
     if (!ligne) return null;
@@ -699,7 +698,7 @@ export async function deplacerLigneVersCategorie(
     const [row] = await tx
       .update(lignesPrix)
       .set({
-        tauxTva: versLAccueil ? null : vise,
+        tauxTva: tauxEnBase(taux, tauxDuDevis),
         ordre: dernier + 1,
         updatedAt: new Date(),
       })

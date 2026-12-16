@@ -2,7 +2,7 @@
 
 ## PAS DE DOUBLON, PAS DE RUSTINE (16 décembre 2026)
 
-`CLAUDE.md` §0 invariant 11, `ARCHITECTURE.md` §712, `docs/doublons-et-rustines.md`. Avant d'y toucher :
+`CLAUDE.md` §0 invariant 11, `ARCHITECTURE.md` §715, `docs/doublons-et-rustines.md`. Avant d'y toucher :
 
 - **une règle s'écrit une fois** : avant d'en écrire une, chercher si elle existe (le nom ET le calcul). `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exportée par deux fichiers de `src/`, et une fonction LOCALE qui porte le nom d'une fonction exportée ailleurs ;
 - **la dette est dans `scripts/_doublons.mjs`** (`DETTE`, `DETTE_LOCALE`), lue par le test ET par le garde d'écriture. Fondre un doublon oblige à baisser son compte dans le même lot : le test rougit sinon, et c'est voulu (le compte qu'il regarde doit dire vrai) ;
@@ -17,7 +17,7 @@
 
 ## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
 
-`ARCHITECTURE.md` §711, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §714, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
 
 - **un document reçu s'ouvre par `visionneuseDuDocumentRecu`** (`src/lib/visionneuse-pdf.ts`), jamais en aperçu sous la liste ni dans un nouvel onglet : c'est ce qui donne le zoom et le retour à la fiche. La photo y est peinte par `photoDuDocument` (`VisionneusePdf.tsx`), qui lit le type de la réponse ;
 - **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
@@ -27,6 +27,27 @@
 - **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
 - **le journal ne garde qu'une trace par écran consécutif** (`journalApresVisite`) : deux traces de la même fiche faisaient revenir à la plus ancienne. Ce défaut ne se voyait QUE sur la version bâtie : une suite de retour se joue dans le lanceur (`npm run test:e2e -- --seulement …`), pas seulement contre `next dev` ;
 - **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin. **Ses étapes du soir (4 bis, 5, 9 et la fin du 10 dans le fichier : le devis qui remplace, la facture, le prix tapé à zéro, le dépôt depuis la liste chez un fournisseur qu'il a) n'ont jamais été jouées** : il a dit *« ne lance pas de batterie »*. La première chose à faire sur son « oui » : `npm run test:e2e -- --seulement "fournisseurs-devis"`.
+
+## LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §712, `docs/lot-devis-retour-apres-apercu.md`. Avant d'y toucher :
+
+- **une écriture du devis, de son aperçu, de son envoi ou de la facture appelle `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`, §713), après l'écriture. Sans elle, le retour ressort l'écran d'avant, et le geste suivant réécrit en base ce qu'il montre. `test-chantier-declare-ses-ecritures.ts` refuse une action neuve de `src/app/chantiers/[id]/devis-complet/actions.ts`, `src/app/documents/pdf/actions.ts`, `src/app/chantiers/[id]/facture/actions.ts` ou `src/app/chantiers/[id]/export/actions.ts` qui l'oublie, sauf raison écrite dans `SANS_DECLARATION` ;
+- **pas de `router.refresh()` après une action qui déclare** : sa réponse porte déjà l'écran rendu à nouveau ; treize ont été retirés pour cette raison (§713) ;
+- **hors d'un serveur Next, elle lève APRÈS l'écriture** (« static generation store missing ») : une suite base qui appelle une de ces actions lit le résultat dans la base, comme `test-gestes-sensibles-db.ts` (`accepte`) ;
+- **la conclusion du 9 décembre (« la piste du cache au retour de l'aperçu est écartée ») était fausse** : `test-devis-apercu-retour-e2e` passe sans correctif parce que son retrait part après le départ vers l'aperçu ;
+- **la facture et l'envoi du devis ont été corrigés le même jour** (§713) ; restent les 151 fichiers d'actions qui ne déclarent rien, et l'assistant : `TODO.md`.
+
+## LE DEVIS, TVA CHANGÉE PLUSIEURS FOIS, ET LA MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §711, `docs/lot-devis-tva-et-main-d-oeuvre.md`. Avant d'y toucher :
+
+- **le taux qu'une ligne garde en base se décide dans `tauxEnBase`** (`src/lib/reduction-devis.ts`) : le taux du document s'écrit `null`, et la ligne suit alors le devis. Un geste neuf qui pose un taux (changer, déplacer, glisser) passe par elle, jamais par un `=== tauxDuDevis` recopié : la quatrième copie l'avait oublié ;
+- **la marge d'un partenaire vient de la case de la feuille** (`margeTapee` dans le choix), relue par `lireMarge` au serveur (`ligneDuChoix`) sur le prix lu en base (`avecLaMarge`). Absente (une page d'avant), le serveur prend la marge enregistrée. Vide, la ligne reste à chiffrer : jamais au prix d'achat ;
+- **ses gars ne comptent qu'au temps** (`seCompteEnHommes` : journée, jour, heure, h). La ligne porte le temps total dans l'unité du partenaire ; aucune colonne neuve ;
+- **la ligne perdue du 16 décembre n'est pas reproduite** : si elle revient, lui demander la suite exacte de ses gestes, et si un rechargement la fait revenir (le défilement vers la TVA neuve la cache au-dessus) ;
+- **le calcul de la feuille reste à l'écran au-dessus du bouton** (sa demande du 16 décembre au soir : *« ça doit s'afficher »*) : le cadré doré colle au-dessus du pied (`FeuilleMainDoeuvre.tsx`), à une hauteur MESURÉE sur le pied, jamais recopiée. `test-devis-tva-et-main-d-oeuvre-e2e` vérifie qu'il est à son écran sans rien dessus (`aSonEcran`), pas seulement dans la page ;
+
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
 
 `ARCHITECTURE.md` §709 et §710. Avant d'y toucher :

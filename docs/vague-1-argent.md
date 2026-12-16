@@ -15,7 +15,7 @@ rustine […] oui, tu peux jouer la batterie »*. Les chiffres en §6.
 
 | Étape | Verdict | Ce qui a été fait |
 |---|---|---|
-| 0. Reprendre le lot | fait | la branche de la session précédente reprise en avance rapide. §711 unique, une seule date du 16 décembre dans `CHANGELOG.md`. **Une erreur du lot corrigée** : « treize étapes » pour la suite navigateur des fournisseurs, il y en a onze (1 à 10, et 4 bis) |
+| 0. Reprendre le lot | fait | la branche de la session précédente reprise en avance rapide. §711 unique (devenu §714 à la fusion du soir : `main` avait pris §711 à §713), une seule date du 16 décembre dans `CHANGELOG.md`. **Une erreur du lot corrigée** : « treize étapes » pour la suite navigateur des fournisseurs, il y en a onze (1 à 10, et 4 bis) |
 | 1.1 Le contrôle des doublons | fait, **et plus** | `scripts/test-pas-de-doublon.ts`, dans `npm test`. Il lit aussi les copies LOCALES (une fonction non exportée qui porte le nom d'une fonction exportée ailleurs) : c'était la forme exacte de la copie de la dictée, qu'un contrôle des seuls exports n'aurait pas vue. Vu rouge sur un doublon planté, puis sur une dette pas baissée |
 | 1.2 Le garde d'écriture | fait | `scripts/garde-doublons.mjs`, branché après chaque écriture (`PostToolUse`). Il avertit et ne bloque pas. Dix cas dans `test-garde-doublons.ts` |
 | 1.3 Le message de `test-pas-de-pansement.ts` | fait | il dit désormais ce qu'il a lu (six marqueurs), plus « ce lot corrige à la racine » |

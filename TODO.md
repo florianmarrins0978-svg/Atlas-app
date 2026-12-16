@@ -1,5 +1,33 @@
 # Prochaines tâches
 
+## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS
+
+`ARCHITECTURE.md` §712 et §713, `docs/lot-devis-retour-apres-apercu.md`, `docs/lot-facture-et-ligne-perdue.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main` |
+| ~~même défaut, autre écran~~ | ~~la facture~~ : **corrigé le 16 décembre** (§713), six rouges sur six sur le code d'avant, dont trois pertes en base |
+| ~~même défaut, autre porte~~ | ~~l'envoi du devis~~ : **corrigé le 16 décembre** (§713) |
+| même défaut, ailleurs | 397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois |
+| à mesurer chez lui | sur un iPhone, « Enregistrer et ouvrir » de la facture attend désormais le rendu de la page avant d'ouvrir la messagerie (`preparerLienFactureAction` déclare) ; si iOS refuse, l'écran de secours reste |
+| ~~cause trouvée, à corriger à part~~ | ~~`test-le-client-s-est-trompe-e2e` rouge sur `main` du 15 au 18 décembre~~ : **corrigé sur `main` le 16 décembre** (`78c9123ec`, le motif lit « 1er ») |
+| batterie des trois lots, 1ʳᵉ | le 16 décembre : 719 sur 720 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Rouge du lot 1 : `test-montant-de-ligne` (le compteur de gars d'un partenaire refaisait la multiplication des hommes par le temps), **corrigé** (`tempsDesHommes`, une seule écriture). L'autre rouge, `test-le-client-s-est-trompe-e2e`, venait de `main`, corrigé là-bas. La correction touche le devis (niveau 3) : `verifier-ce-qui-a-bouge.ts` renvoie à la batterie |
+| ~~à jouer, sur son « oui »~~ | ~~une 2ᵉ batterie~~ : **jouée le 16 décembre au soir** : 721 sur 721 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) |
+| non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre (« Un instant… » lu une fois sans attendre) ; vert six fois de suite ensuite. Pas de correctif sans rouge qui se rejoue |
+
+## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
+
+`ARCHITECTURE.md` §711, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main` |
+| ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§713) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
+| à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
+| ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
+| même défaut, autre porte | la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer |
+
 ## ⏳ `test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE
 
 Le cas « une photo couchée par son téléphone se range debout » tombe sur « la photo n'a pas été rangée pour le fond » : `changerFondAction` n'a rien écrit. Mesuré sur le lot des corrections à la racine, qui ne touche rien de cet écran :
@@ -11,6 +39,7 @@ Le cas « une photo couchée par son téléphone se range debout » tombe sur «
 | rien (`npm run test:e2e -- --seulement placer-mon-logo`) | verte |
 | rien, sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) | verte des deux côtés |
 | rien (rattrapage sans suites base) | verte |
+| suites base, puis les 249 suites navigateur (batterie du lot devis, 16 décembre au soir) | rouge, même message |
 
 Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
 
@@ -41,7 +70,7 @@ Sa demande : chercher partout les doublons et les rustines, les corriger, prouve
 
 | | |
 |---|---|
-| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11 (`ARCHITECTURE.md` §712) |
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11 (`ARCHITECTURE.md` §715) |
 | ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
 | ~~la vague 1, argent~~ | **close le 16 décembre à cinq fusions** : le montant d'une ligne, la lecture d'un montant écrit (`montantLu`), la ville d'une adresse (`adresseEnParties`, `src/lib/adresses.ts`), l'acompte du réglage (`echeancierDevis`), sa phrase (`phrasesDuReglage`, « à la signature », sa décision). `docs/vague-1-argent.md` |
 | ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
@@ -51,7 +80,7 @@ Sa demande : chercher partout les doublons et les rustines, les corriger, prouve
 
 ## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : SUR `main`, TROIS RESTES
 
-Le lot (`ARCHITECTURE.md` §711, `docs/lot-fournisseurs-devis-recus.md`) est sur `main` depuis le 16 décembre, avec la vague 1 des doublons : sa suite navigateur verte seule (15 contrôles), puis la batterie entière sur son « oui » (`docs/vague-1-argent.md` §6). Sa réponse du soir est codée (*« un devis avec de nouveaux prix remplace l'ancien »*), et les deux corrections qui n'étaient pas à la racine ont été reprises (une seule règle d'un prix, plus de plafond de pages d'office). Ce qui reste :
+Le lot (`ARCHITECTURE.md` §714, `docs/lot-fournisseurs-devis-recus.md`) est sur `main` depuis le 16 décembre, avec la vague 1 des doublons : sa suite navigateur verte seule (15 contrôles), puis la batterie entière sur son « oui » (`docs/vague-1-argent.md` §6). Sa réponse du soir est codée (*« un devis avec de nouveaux prix remplace l'ancien »*), et les deux corrections qui n'étaient pas à la racine ont été reprises (une seule règle d'un prix, plus de plafond de pages d'office). Ce qui reste :
 
 | | |
 |---|---|

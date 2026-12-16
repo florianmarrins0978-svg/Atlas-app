@@ -20,7 +20,7 @@ Ce qu'il fait :
 - deux doublons déjà corrigés à la racine. Une seule règle pour lire un prix : `montantLu` de `src/lib/import-tarifs.ts` (`lirePrixHt` et `nombreLu` sont supprimés). `refusDuPdfDepose(octets, pagesMax)` n'a plus de plafond par défaut : chaque appelant dit le sien, et un devis de 5 pages passe ;
 - le retour en arrière de la fiche fournisseur, réglé à l'enregistrement du parcours.
 
-Où il est décrit : `docs/lot-fournisseurs-devis-recus.md`, `ARCHITECTURE.md` §711, la section du lot dans `HANDOVER.md`.
+Où il est décrit : `docs/lot-fournisseurs-devis-recus.md`, `ARCHITECTURE.md` §714, la section du lot dans `HANDOVER.md`.
 
 **Niveau 3** (argent, rayon de 93 points d'entrée).
 

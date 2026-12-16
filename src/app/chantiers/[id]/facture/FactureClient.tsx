@@ -335,10 +335,11 @@ export default function FactureClient({
   // déclaration s'est éteinte).
   //
   // **Elle suit la valeur du serveur quand celle-ci change** : reprendre le
-  // devis la réécrit (`instantaneDuDevis`), et l'écran se relit par
-  // `router.refresh()`, qui garde les états. Sans ce rattrapage, l'écran
-  // montrerait la case d'avant la reprise. D'où le `refresh` après chaque
-  // bascule aussi : la valeur lue reste celle de la base.
+  // devis la réécrit (`instantaneDuDevis`), et l'écran se relit par la
+  // réponse de l'écriture, qui déclare le chantier changé (`leChantierAChange`)
+  // et garde les états. Sans ce rattrapage, l'écran montrerait la case d'avant
+  // la reprise. La bascule se relit de même : la valeur lue reste celle de la
+  // base.
   const sapDuServeur = initialFacture?.servicesALaPersonne ?? false;
   const [sapLu, setSapLu] = useState(sapDuServeur);
   const [sap, setSap] = useState(sapDuServeur);
@@ -362,9 +363,7 @@ export default function FactureClient({
       if (!r.succes) {
         setSap(avant);
         setRefusSap(r.erreur);
-        return;
       }
-      router.refresh();
     } finally {
       setSapEnCours(false);
     }
@@ -382,7 +381,6 @@ export default function FactureClient({
       }
       setSousTraitance(r.autoliquidation);
       setTvaClient(r.clientNumeroTva ?? "");
-      router.refresh();
     } finally {
       setSousTraitanceEnCours(false);
     }
@@ -477,13 +475,9 @@ export default function FactureClient({
     setErreur(null);
     try {
       const r = await reprendreLeDevisAction(initialFacture.id);
-      if (!r.succes) {
-        setErreur(r.erreur);
-        return;
-      }
-      // Les lignes et les montants viennent d'être réécrits côté serveur : on
-      // relit l'écran plutôt que d'en reconstruire une copie ici.
-      router.refresh();
+      // Les lignes et les montants viennent d'être réécrits côté serveur : la
+      // réponse de l'écriture porte l'écran relu, sans copie ici.
+      if (!r.succes) setErreur(r.erreur);
     } catch {
       setErreur("Le devis n'a pas pu être repris.");
     } finally {
@@ -496,13 +490,9 @@ export default function FactureClient({
     setErreur(null);
     try {
       const r = await terminerChantierAction(chantierId);
-      if (!r.succes) {
-        setErreur(r.erreur);
-        return;
-      }
-      // La facture vient d'être bâtie côté serveur : on relit l'écran plutôt
-      // que d'en reconstruire une copie ici, qui pourrait s'en écarter.
-      router.refresh();
+      // La facture vient d'être bâtie côté serveur : la réponse de l'écriture
+      // porte l'écran relu, sans copie ici qui pourrait s'en écarter.
+      if (!r.succes) setErreur(r.erreur);
     } catch {
       setErreur("La facture n'a pas pu être préparée.");
     } finally {
@@ -618,7 +608,6 @@ export default function FactureClient({
           `Facture arrêtée, mais le lien n'a pas pu être préparé. ${lien.erreur} ` +
             `Le message tout prêt vous attend ci-dessous.`
         );
-        router.refresh();
         return;
       }
 
@@ -636,7 +625,6 @@ export default function FactureClient({
       const adresse = adressePourLeClient(origine);
       if (!ouvrableParLeClient(adresse)) {
         setErreur(phraseAdresseLocale("votre facture"));
-        router.refresh();
         return;
       }
 
@@ -657,10 +645,9 @@ export default function FactureClient({
         }),
         canalEnvoi
       );
-
-      // Après l'ouverture, jamais avant : l'écran repasse alors sur sa face
-      // « arrêtée », qui porte le message tout prêt si la messagerie a refusé.
-      router.refresh();
+      // L'écran est déjà sur sa face « arrêtée », qui porte le message tout
+      // prêt si la messagerie a refusé : l'arrêt et le lien l'ont déclaré
+      // changé, et leurs réponses l'ont relu.
     } catch {
       setErreur("La facture n'a pas pu être envoyée.");
     } finally {
@@ -1247,7 +1234,6 @@ export default function FactureClient({
               dataAtlas="telecharger-facture"
               disabled={enPdf && (enCours || !verdictEnvoi.possible)}
               avant={enPdf ? () => arreterAvantLePdf("pdf") : undefined}
-              onFini={enPdf ? () => router.refresh() : undefined}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full pl-3 pr-4 text-[14.5px] font-semibold active:scale-[0.98] disabled:opacity-50"
               style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
             >
@@ -1597,7 +1583,6 @@ export default function FactureClient({
                 dataAtlas="telecharger-pour-chorus"
                 disabled={enCours || !verdictEnvoi.possible}
                 avant={() => arreterAvantLePdf("chorus")}
-                onFini={() => router.refresh()}
                 className="atlas-plein inline-flex items-center justify-center gap-2 px-9 py-[13px] text-[17px] disabled:opacity-50"
                 style={{ borderRadius: 9999, fontFamily: font.display, backgroundColor: colors.plein, color: colors.card }}
               >
@@ -1636,7 +1621,7 @@ export default function FactureClient({
                 if (reprendre === "envoi") await envoyerLaFacture(true);
                 // Le PDF attend l'appui suivant : la pastille dit alors
                 // « Télécharger », et la feuille de partage veut un geste frais.
-                else if (await arreterAvantLePdf(reprendre, true)) router.refresh();
+                else await arreterAvantLePdf(reprendre, true);
               }}
             />
           )}

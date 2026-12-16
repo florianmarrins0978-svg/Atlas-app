@@ -4,9 +4,11 @@ import { listerTarifs } from "../repositories/tarifs";
 import { ajouterLignePrix, poserLaLigneDeSonEquipe, type TravailSansSaPart } from "../repositories/lignes-prix";
 import { parseNombreFrancais } from "./parse";
 import { tarifJourHomme } from "@/lib/tarif-main-oeuvre";
+import { lireMarge } from "@/lib/prix-achat";
 import {
+  avecLaMarge,
   ligneDeSonEquipe,
-  ligneDeSonPartenaire,
+  mainOeuvreDUnPartenaire,
   montantDeLaMainOeuvre,
   prixDesPartenaires,
   type ChoixDeMainOeuvre,
@@ -55,10 +57,23 @@ export async function ligneDuChoix(ctx: Ctx, choix: ChoixDeMainOeuvre): Promise<
   }
   const quantite = Number(choix.quantite);
   if (!(quantite > 0 && quantite <= 99999)) return { raison: "Écrivez une quantité au-dessus de zéro." };
+  // Ses gars se relisent comme ceux de son équipe ; absents (une page d'avant), un seul.
+  const hommes = choix.hommes === undefined ? 1 : Number(choix.hommes);
+  if (!(Number.isInteger(hommes) && hommes > 0 && hommes <= 99)) {
+    return { raison: "Le nombre d'hommes ne se lit pas. Rechargez l'écran." };
+  }
   const [candidats, marges] = await Promise.all([prixAchatCandidats(ctx), lireMarges(ctx)]);
-  const prix = prixDesPartenaires(candidats, marges).find((p) => p.id === choix.prixId);
-  if (!prix) return { raison: "Ce prix de partenaire n'existe plus. Rechargez l'écran." };
-  return ligneDeSonPartenaire(prix, quantite);
+  const enBase = prixDesPartenaires(candidats, marges).find((p) => p.id === choix.prixId);
+  if (!enBase) return { raison: "Ce prix de partenaire n'existe plus. Rechargez l'écran." };
+  // Son prix vient toujours de la base ; la marge, de la feuille quand il l'y
+  // a tapée, relue par la règle de Réglages (`lireMarge`).
+  let prix = enBase;
+  if (choix.margeTapee !== undefined) {
+    const lue = lireMarge(String(choix.margeTapee));
+    if (!lue.ok) return { raison: lue.raison };
+    prix = avecLaMarge(enBase, lue.marge);
+  }
+  return mainOeuvreDUnPartenaire(prix, quantite, hommes).ligne;
 }
 
 /**

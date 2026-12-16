@@ -332,6 +332,16 @@ export type PrixDepuisAchat = {
  * Prix d'achat × quantité × marge, et la phrase qui dit d'où il vient. Sans
  * marge, aucun prix : rien n'est ajouté d'office.
  */
+/**
+ * Un prix d'achat multiplié par sa marge (un coefficient, 1.20 pour 20 %), au
+ * centime. La ligne dictée et la feuille « Main d'œuvre », quand il y tape sa
+ * marge, lisent ce calcul-ci : deux arrondis écrits à part finiraient par
+ * différer d'un centime sur le devis.
+ */
+export function venteAvecMarge(achat: Decimal.Value, marge: string): string {
+  return new Decimal(achat).times(marge).toDecimalPlaces(2).toFixed(2);
+}
+
 export function prixDepuisAchat(
   c: PrixAchatCandidat,
   quantite: number,
@@ -340,7 +350,7 @@ export function prixDepuisAchat(
   const generale = c.rubrique === "partenaire" ? marges.mainOeuvre : marges.materiel;
   const marge = margeQuiVaut(c.margePropre, generale);
   const achat = new Decimal(c.prixHt).times(quantite);
-  const vente = marge === null ? null : achat.times(marge).toDecimalPlaces(2).toFixed(2);
+  const vente = marge === null ? null : venteAvecMarge(achat, marge);
   const euros = (d: Decimal) => `${virgule(d.toFixed(2))} €`;
   const debut =
     c.rubrique === "partenaire"
