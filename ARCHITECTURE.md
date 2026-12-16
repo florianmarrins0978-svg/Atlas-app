@@ -41190,18 +41190,32 @@ maquette, quel que soit son dossier. Un `.ts`, `.tsx` ou `.mts` d'`appli/` que
 rien ne charge est de l'outillage (niveau 2). Le reste d'`appli/` reste au
 niveau 1.
 
-**Ce que cela coûte.** Les vues 3D de l'arrosage passent au niveau 3 : aucune
-suite navigateur n'ouvre `/paysage/dossiers-arrosage`, donc rien ne pourrait
-regarder l'écran qu'elles changent (la règle d'avant, appliquée à ce qu'elle
-ne voyait pas). C'est le niveau qu'aurait un changement de `Nourrice3D.tsx`.
+**Le troisième trou, trouvé en mesurant le premier.** Les vues 3D passaient au
+niveau 3 : « aucune suite navigateur n'ouvre `/paysage/dossiers-arrosage` ».
+C'était faux : `test-dossiers-arrosage-e2e` l'ouvre, par
+`` `${BASE}/paysage/dossiers-arrosage` ``. `_suites-ciblees.mjs` ne cherchait
+l'adresse qu'entre guillemets. Vingt et un écrans ouverts par une suite
+passaient pour n'en avoir aucune (52 couverts sur 94), et tout lot qui les
+touchait partait en batterie entière ; trois suites recopiaient leur adresse
+entre guillemets pour être vues, avec un commentaire qui le disait. Une adresse
+se reconnaît désormais ouverte par un guillemet ou un gabarit (`` ` `` ou `}`),
+et suivie d'autre chose qu'une lettre : 70 écrans couverts sur 94, aucun n'a
+perdu sa suite, et les correspondances retirées étaient fausses
+(`/devis-complet` comptait pour `/devis`, `/paysage/fiches-securite` pour
+`/paysage/fiche`). Les vues 3D valent le niveau 2, avec les suites de leurs
+deux écrans, comme `Nourrice3D.tsx`. Ce qui reste large, et sans danger : la
+suite d'un écran enfant compte aussi pour son parent (`/reglages/documents`
+pour `/reglages`) ; chaque parent a aujourd'hui ses propres suites, et une
+suite de trop se joue, elle ne manque pas.
 
 **Écarté.** Une liste des dossiers d'`appli/` que le produit charge : elle
 aurait oublié le suivant, et une liste qui abaisse le niveau est refusée
 (`.claude/rules/testing.md`). Tenir tout `appli/` pour de l'outillage : les
 vues 3D auraient eu le niveau 2 sans qu'aucune suite regarde l'écran.
 
-**Ce qui le tient.** `scripts/test-garde-fusion-main.ts`, trois cas rouges
+**Ce qui le tient.** `scripts/test-garde-fusion-main.ts`, quatre cas rouges
 d'abord : sur un graphe fabriqué, un fichier chargé prend le rayon, les écrans
 et la gravité de qui le charge, et un script de planche compilé vaut 2 ; sur
 le vrai dépôt, la scène de la nourrice (importée par la vue du robinet, pas
-par l'écran) et l'image d'ambiance chargée par `new URL()` sont vues.
+par l'écran) et l'image d'ambiance chargée par `new URL()` sont vues ; une
+adresse écrite dans un gabarit se reconnaît, une adresse voisine non.

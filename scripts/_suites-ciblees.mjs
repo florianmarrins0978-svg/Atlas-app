@@ -41,9 +41,26 @@ function suitesDuDepot(racine) {
   });
 }
 
+/**
+ * L'adresse telle qu'une suite l'écrit : ouverte par un guillemet, ou par un
+ * gabarit (`` `/clients/${id}` ``, `` `${BASE}/paysage/dossiers-arrosage` ``),
+ * et suivie d'autre chose qu'une lettre : `/paysage/arrosage-bis` n'ouvre pas
+ * `/paysage/arrosage`.
+ *
+ * **Les gabarits manquaient — 16 décembre 2026.** Vingt et un écrans ouverts
+ * par une suite passaient pour n'en avoir aucune, et tout lot qui les touchait
+ * partait en batterie entière. Trois suites recopiaient leur adresse entre
+ * guillemets pour être vues.
+ */
+function adresseEcrite(route) {
+  const echappee = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`["'\`}]${echappee}(?![\\w-])`);
+}
+
 /** Les suites qui ouvrent cette adresse — par ce qu'elles écrivent, pas par une table. */
 export function suitesDeLaRoute(racine, route, suites = suitesDuDepot(racine)) {
-  return suites.filter((s) => s.texte.includes(`"${route}`) || s.texte.includes(`'${route}`)).map((s) => s.motif);
+  const ecrite = adresseEcrite(route);
+  return suites.filter((s) => ecrite.test(s.texte)).map((s) => s.motif);
 }
 
 /** Les motifs à passer à `test:e2e -- --seulement`, pour un lot entier. */

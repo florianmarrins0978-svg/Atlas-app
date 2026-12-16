@@ -59,7 +59,7 @@
 <main>
 <h1 id="le-niveau-dun-fichier-dappli-16-décembre-2026">Le niveau d'un fichier d'appli (16 décembre 2026)</h1>
 <p><strong>Sa réponse :</strong> <em>« Ensuite code »</em>, au troisième point ouvert du lot du fond.</p>
-<p><code>ARCHITECTURE.md</code> §709. Lot d'outillage, à part : il ne touche pas l'application.</p>
+<p><code>ARCHITECTURE.md</code> §709. Lot d'outillage : il ne touche pas l'application. <strong>Sa décision du 16 décembre</strong> : une seule batterie pour ce lot et celui des photos (<code>docs/lot-photos-debout-sur-le-papier.md</code>).</p>
 <hr>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -79,6 +79,16 @@
 <td><code>_rayon-impact.mjs</code></td>
 </tr>
 <tr>
+<td><strong>Trouvé en plus</strong> : une suite qui écrit son adresse dans un gabarit (<code>${BASE}/…</code>) ne comptait pas. 21 écrans passaient pour n'avoir aucune suite, donc la batterie entière pour tout lot qui les touchait</td>
+<td><strong>fait</strong> : 70 écrans sur 94 ont leur suite, 52 avant ; aucun n'a perdu la sienne</td>
+<td><code>_suites-ciblees.mjs</code></td>
+</tr>
+<tr>
+<td>Trois suites recopiaient leur adresse entre guillemets pour être vues</td>
+<td>leur commentaire, devenu faux, est retiré</td>
+<td>trois suites <code>-e2e</code></td>
+</tr>
+<tr>
 <td>Une planche que rien ne charge ni ne compile</td>
 <td>reste au niveau 1</td>
 <td></td>
@@ -87,6 +97,7 @@
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le point demandait seulement les scripts de planche. En relisant la règle, le trou de l'arrosage est apparu : même racine (le dossier décidait, pas ce que le produit charge), et plus grave, puisqu'il touche un écran.</p>
+<p><strong>Corrigé noir sur blanc</strong> : la première version de ce document disait que les vues 3D demanderaient la batterie entière, faute de suite sur l'écran des dossiers d'arrosage. La suite existait ; c'est le calcul qui ne la voyait pas. Corrigé, elles valent le niveau 2.</p>
 <h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -104,7 +115,7 @@
 </tbody></table></div>
 <h2 id="ce-que-cela-change-pour-lui">Ce que cela change pour lui</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Un changement des vues 3D de l'arrosage demande désormais la batterie entière : aucune suite navigateur n'ouvre l'écran des dossiers d'arrosage. C'est ce qu'aurait déjà demandé un changement de l'écran lui-même.</p>
+<p>Un changement des vues 3D de l'arrosage joue désormais les suites de ses deux écrans (niveau 2), au lieu de rien. Et 18 écrans de plus ne demandent plus la batterie entière quand un lot les touche : leurs suites suffisent.</p>
 <h2 id="les-preuves">Les preuves</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -114,8 +125,8 @@
 </tr></thead><tbody>
 <tr>
 <td><code>test-garde-fusion-main.ts</code></td>
-<td>un fichier chargé prend le rayon, les écrans et la gravité de qui le charge ; un script compilé vaut 2 ; sur le vrai dépôt, la scène de la nourrice et l'image d'ambiance sont vues</td>
-<td>oui, les trois cas, avant la correction</td>
+<td>un fichier chargé prend le rayon, les écrans et la gravité de qui le charge ; un script compilé vaut 2 ; sur le vrai dépôt, la scène de la nourrice et l'image d'ambiance sont vues ; une adresse dans un gabarit se reconnaît, une adresse voisine non</td>
+<td>oui, les quatre cas, avant la correction</td>
 </tr>
 <tr>
 <td><code>test-apres-fusion</code>, <code>test-ce-qui-a-bouge</code>, <code>test-portee-batterie</code>, types, lint</td>
@@ -123,7 +134,7 @@
 <td>verts</td>
 </tr>
 </tbody></table></div>
-<p><strong>Contrôle du niveau 2 (<code>verifier:avant-fusion</code>) : pas encore joué.</strong> Il vide la base d'essai : il attend son « oui ».</p>
+<p><strong>Batterie : pas encore jouée.</strong> Une seule pour les deux lots, à son feu vert.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -131,12 +142,8 @@
 <th>Qui tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>Le contrôle du niveau 2</td>
-<td>lui, son « oui »</td>
-</tr>
-<tr>
-<td>Une suite navigateur pour l'écran des dossiers d'arrosage</td>
-<td>à écrire, en lot à part ; elle rendrait le niveau 2 aux vues 3D</td>
+<td>La batterie des deux lots</td>
+<td>lui, son feu vert</td>
 </tr>
 </tbody></table></div>
 </main>

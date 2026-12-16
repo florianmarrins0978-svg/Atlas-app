@@ -4,6 +4,8 @@
 (`docs/lot-fond-sur-quelles-pages.md`).
 
 `ARCHITECTURE.md` §708. Aucune migration. Aucun fichier rangé n'est réécrit.
+**Sa décision du 16 décembre** : une seule batterie pour ce lot et celui du
+niveau (`docs/lot-niveau-des-fichiers-d-appli.md`).
 
 ---
 
@@ -30,7 +32,7 @@ logos déjà rangés de côté, ce qui demandait de réécrire leurs fichiers.
 
 | | |
 |---|---|
-| un seul passage pour poser une image dans un PDF | il lit l'étiquette de la photo et la pose debout, angle compris. Rien d'autre ne peut poser une image : le contrôle refuse un autre chemin |
+| un seul passage pour poser une photo dans un PDF | il lit l'étiquette de la photo et la pose debout, angle compris. Le contrôle refuse tout autre chemin pour une photo JPEG. Les signatures, que l'appli dessine elle-même en PNG, n'ont pas d'étiquette et gardent le leur |
 | la photo se range telle qu'elle arrive | l'écran la montre déjà debout (le navigateur lit l'étiquette) ; le papier la lit maintenant pareil |
 | la place du logo n'a pas bougé | elle ne garde que la largeur ; la hauteur se déduit de la photo, lue désormais dans le bon sens |
 
@@ -52,12 +54,12 @@ logos déjà rangés de côté, ce qui demandait de réécrire leurs fichiers.
 | 24 suites pures des PDF et des garde-fous | devis, facture, attestation fiscale, dossier du comptable, fiches de sécurité, plan d'arrosage, import, couches, code mort, pansement, tirets | toutes vertes |
 | un devis rendu et regardé | logo et attestation d'une photo couchée, debout tous les deux | |
 
-**Batterie : pas encore jouée.** Le lot touche le devis et la facture : niveau 3.
+**Batterie : pas encore jouée.** Le lot touche le devis et la facture : niveau 3. Une seule pour les deux lots.
 
 ## Ce qui reste ouvert
 
 | | Qui tranche |
 |---|---|
-| La batterie complète | lui, son « oui » |
+| La batterie des deux lots | lui, son feu vert |
 | Une photo PNG avec une étiquette d'orientation | rare, et pdf-lib ne la lit pas : posée telle qu'elle est rangée. Rien à faire tant qu'aucune n'est vue |
-| Le calcul du niveau de risque tient les scripts des planches pour inertes | à coder, lot d'outillage à part |
+| ~~Le calcul du niveau de risque tient les scripts des planches pour inertes~~ | fait, `docs/lot-niveau-des-fichiers-d-appli.md` |

@@ -2,13 +2,13 @@
 
 ## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026)
 
-`ARCHITECTURE.md` §709. Un fichier d'`appli/` que `src/` charge (`import()`, `new URL()`, de proche en proche) prend le rayon de qui le charge : les vues 3D de l'arrosage valent aujourd'hui le niveau 3, faute de suite navigateur sur `/paysage/dossiers-arrosage`. Un `.ts` ou `.mts` d'`appli/` vaut 2. `neSExecutePas` et `porteUneGravite` prennent le graphe.
+`ARCHITECTURE.md` §709. Un fichier d'`appli/` que `src/` charge (`import()`, `new URL()`, de proche en proche) prend le rayon de qui le charge : les vues 3D de l'arrosage valent le niveau 2, avec les suites de leurs deux écrans. Un `.ts` ou `.mts` d'`appli/` vaut 2. `neSExecutePas` et `porteUneGravite` prennent le graphe. Une suite peut écrire son adresse dans un gabarit (`` `${BASE}/…` ``) : `_suites-ciblees.mjs` la reconnaît, inutile de la recopier entre guillemets.
 
 ## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026)
 
 `ARCHITECTURE.md` §708, aucune migration. Avant d'y toucher :
 
-- **une image qui part dans un PDF passe par `src/server/pdf/image-du-pdf.ts`** : `embarquerImage` puis `dessinerImage`. Un `embedJpg` ailleurs fait rougir `test-photos-debout-pdf.ts` : la photo de téléphone y partirait de côté ;
+- **une photo qui part dans un PDF passe par `src/server/pdf/image-du-pdf.ts`** (les signatures, PNG dessinés par l'appli, n'en ont pas besoin) : `embarquerImage` puis `dessinerImage`. Un `embedJpg` ailleurs fait rougir `test-photos-debout-pdf.ts` : la photo de téléphone y partirait de côté ;
 - **`largeur` et `hauteur` d'une `ImageDuPdf` sont celles que l'œil voit**, étiquette appliquée : une boîte se calcule dessus, jamais sur les pixels rangés ;
 - **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur.
 

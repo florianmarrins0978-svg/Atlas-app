@@ -34,16 +34,7 @@ import { ADRESSE } from "./_adresse";
  */
 const BASE = ADRESSE;
 
-/**
- * Les deux visages, écrits en clair.
- *
- * Ce n'est pas du confort : `_suites-ciblees.mjs` dérive de ces chaînes-là
- * quelles suites éprouvent quel écran, en les cherchant entre guillemets. Une
- * adresse qui ne vit que dans un gabarit `${BASE}/…` ne serait trouvée par
- * personne, et cette suite ne serait jamais jouée par le contrôle de niveau 2
- * d'un lot qui touche cet écran — c'est-à-dire exactement le lot qui la
- * ferait rougir.
- */
+/** Les deux visages. */
 const ACCUEIL = "/";
 const PAGE_ENTIERE = "/chantiers/nouveau";
 

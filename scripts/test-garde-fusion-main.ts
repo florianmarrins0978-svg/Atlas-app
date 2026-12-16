@@ -18,7 +18,7 @@ import { empreinteDesSources, fichiersRemues } from "./_empreinte-des-sources.mj
 import { SUR_MAIN } from "./_rouge-prealable.mjs";
 import { baseDuLot, cheminDuTemoin } from "./_temoin-de-main.mjs";
 import { construireLeGraphe, routeDeLEcran } from "./_rayon-impact.mjs";
-import { suitesDesRoutes } from "./_suites-ciblees.mjs";
+import { suitesDeLaRoute, suitesDesRoutes } from "./_suites-ciblees.mjs";
 
 /**
  * **LE GARDE-FOU QUI NE DÉPEND PAS DE LA MÉMOIRE DE LA SESSION.**
@@ -341,6 +341,25 @@ cas("les suites d'un écran se DÉRIVENT de ce qu'elles ouvrent", () => {
   const suites = suitesDesRoutes(RACINE, ["/clients"]);
   assert.ok(suites.includes("fiche-client"), `« /clients » ne rend pas fiche-client : ${suites.join(", ")}`);
   assert.equal(suitesDesRoutes(RACINE, ["/une-adresse-qui-n-existe-pas"]).length, 0);
+});
+
+cas("une adresse écrite dans un gabarit se reconnaît aussi — 16 décembre 2026", () => {
+  // **Le calcul ne lisait que les guillemets.** `test-dossiers-arrosage-e2e`
+  // ouvre son écran par `${BASE}/paysage/dossiers-arrosage` : « aucune suite
+  // n'ouvre » cet écran, donc niveau 3 pour tout lot qui le touche. Vingt et
+  // un écrans dans ce cas, et trois suites avaient recopié leur adresse entre
+  // guillemets pour être vues.
+  const suite = (texte: string) => [{ motif: "s", texte }];
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/paysage/dossiers-arrosage", suite("await page.goto(`${BASE}/paysage/dossiers-arrosage`);")), ["s"]);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/clients", suite("await page.goto(`/clients/${id}`);")), ["s"]);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/clients", suite('await page.goto(ADRESSE + "/clients");')), ["s"]);
+  assert.deepEqual(suitesDesRoutes(RACINE, ["/paysage/dossiers-arrosage"]), ["dossiers-arrosage"]);
+
+  // **Et une adresse voisine ne compte pas** : `/paysage/arrosage-bis` n'ouvre
+  // pas `/paysage/arrosage`, et « / » n'est pas l'accueil de chaque adresse.
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/paysage/arrosage", suite('goto("/paysage/arrosage-bis")')), []);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/", suite('goto("/clients")')), []);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/", suite('const ACCUEIL = "/";')), ["s"]);
 });
 
 console.log("\n=== Le diff se LIT sans perdre une lettre ===");

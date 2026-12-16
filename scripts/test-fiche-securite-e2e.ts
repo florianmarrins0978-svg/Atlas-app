@@ -23,11 +23,6 @@ const FEUILLE = "[data-atlas='feuille']";
 const BANDEAU = "[data-atlas='fiche-de-securite']";
 const OUVRIR = "[data-atlas='ouvrir-fiche-de-securite']";
 const COMPTE = "[data-atlas='compte-de-la-fiche']";
-// **L'écran, cité en clair.** `_suites-ciblees.mjs` cherche l'adresse entre
-// guillemets pour savoir quelle suite ouvre quel écran ; écrite seulement dans
-// un gabarit (`` `…/${chantierId}` ``), elle ne s'y voyait pas, et le calcul du
-// niveau annonçait « aucune suite navigateur n'ouvre /planning/fiche-de-securite »
-// — alors que celle-ci l'ouvre du premier geste au dernier (22 septembre 2026).
 const ECRAN = "/planning/fiche-de-securite";
 const TEL_DE_L_ENTREPRISE = "Téléphone (en cas d’incident ou d’accident)";
 const SIGNATAIRE = "Nom et prénom du chef d’entreprise (ou de son représentant)";
