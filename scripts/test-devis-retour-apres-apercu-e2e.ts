@@ -26,7 +26,7 @@ import assert from "node:assert/strict";
 import { Pool } from "pg";
 import type { Page } from "playwright";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
-import { ADRESSE } from "./_adresse";
+import { ADRESSE, ACCUEIL_EXACT } from "./_adresse";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
@@ -252,6 +252,85 @@ async function main() {
     await page.getByLabel("Description 1").click();
     await new Promise((r) => setTimeout(r, 1500));
     assert.equal(await titreEnBase(id), "Élagage du chêne", "Toucher le titre au retour a remis l'ancien en base.");
+  });
+
+  // **Sa ligne perdue du 16 décembre, rejouée avec l'aperçu au milieu.** *« J'ai
+  // écrit un devis, j'ai ajouté une TVA à 10 et ma ligne s'est supprimée ! »*
+  // Sans l'aperçu, une dizaine de séquences ne l'ont pas reproduite (§708).
+  // Un devis NEUF ne porte que sa case ouverte au chargement : c'est ce rendu
+  // que le retour ressortait, la ligne écrite entre-temps n'y était pas.
+  for (const par of ["fleche", "navigateur"] as const) {
+    const porte = par === "fleche" ? "la flèche Retour" : "le retour du téléphone";
+    await cas(`un devis neuf, sa ligne écrite, l'aperçu, ${porte}, puis une TVA à 10 % : la ligne est toujours là`, async () => {
+      await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+      await page.fill('input[placeholder="Bernard"]', `M. Apercu tva ${par} ${marque}`);
+      const id = await creerPuisFiche(page);
+      await page.goto(`${BASE}/chantiers/${id}/devis-complet`, { waitUntil: "networkidle" });
+      await page.getByLabel("Description 1").click();
+      await page.keyboard.type("Élagage d'un tilleul");
+      await page.getByLabel("Prix unitaire 1").click();
+      await page.keyboard.type("450");
+      await page.getByLabel("Description 1").click();
+      await quand(
+        () => lignesEnBase(id),
+        (l) => l.length === 1 && l[0].prix === "450.00"
+      );
+
+      await aperçuPuisRetour(page, par);
+      await page.getByRole("button", { name: "Ajouter une TVA" }).click();
+      const champ = page.locator('[data-atlas="feuille-tva"] input').first();
+      await champ.waitFor();
+      await champ.fill("10");
+      await page.getByRole("button", { name: /Ajouter la TVA à 10/ }).click();
+      await page.getByLabel("Taux de TVA de la catégorie 10 %").waitFor();
+      await page.waitForTimeout(800);
+
+      // L'écran et la base se jugent tous les deux : l'un faux ne doit pas
+      // cacher ce que dit l'autre.
+      const fautes: string[] = [];
+      const aLEcran = await peint(page, 1);
+      if (!aLEcran.includes("tilleul")) fautes.push(`Après la TVA à 10 %, la ligne n'est plus à l'écran (vu « ${aLEcran} »).`);
+      const enBase = (await lignesEnBase(id)).filter((l) => l.libelle.trim());
+      if (enBase.length !== 1 || !enBase[0].libelle.includes("tilleul")) {
+        fautes.push(`Après la TVA à 10 %, la base porte ${JSON.stringify(enBase.map((l) => l.libelle))}.`);
+      }
+      if (fautes.length) throw new Error(fautes.join("\n    "));
+    });
+  }
+
+  await cas("le devis envoyé, l'accueil, puis le retour : il se montre parti, plus en brouillon", async () => {
+    // Un client joignable et une adresse : sans eux, l'envoi refuse.
+    await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
+    await page.fill('input[placeholder="Bernard"]', `M. Apercu envoi ${marque}`);
+    await page.fill('input[placeholder="06 12 34 56 78"]', "06 55 44 33 22");
+    await page.fill('[placeholder="12 rue des Lilas, Nantes"]', "10 rue des Lilas, Nantes");
+    const id = await creerPuisFiche(page);
+    const adresse = `${BASE}/chantiers/${id}/devis-complet`;
+    await page.goto(adresse, { waitUntil: "networkidle" });
+    await page.getByLabel("Description 1").click();
+    await page.keyboard.type("Tonte et ramassage");
+    await page.getByLabel("Prix unitaire 1").click();
+    await page.keyboard.type("420");
+    await page.getByLabel("Description 1").click();
+    await quand(
+      () => lignesEnBase(id),
+      (l) => l.length === 1 && l[0].prix === "420.00"
+    );
+    // Il revient plus tard l'envoyer : c'est CE chargement que le retour ressortait.
+    await page.goto(adresse, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Choisir la date" }).click();
+    await page.waitForSelector('[data-atlas="invite-dates"]', { timeout: 30_000 });
+    await page.getByRole("button", { name: "Envoyer le devis" }).click();
+    await page.waitForURL(ACCUEIL_EXACT, { timeout: 30_000 });
+    await page.goBack();
+    await page.waitForURL(adresse);
+    await page
+      .locator("text=/il ne se modifie plus/")
+      .first()
+      .waitFor({ timeout: 5000 })
+      .catch(() => {
+        throw new Error("Au retour, le devis envoyé se montre encore en brouillon, à modifier et à envoyer.");
+      });
   });
 
   await cas("un saut de page posé puis retiré dans l'aperçu : l'écran du devis suit, et sa croix ne le rajoute pas", async () => {

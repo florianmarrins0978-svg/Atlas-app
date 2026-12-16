@@ -1,23 +1,26 @@
 # Prochaines tâches
 
-## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
+## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, UNE SEULE BATTERIE POUR LES TROIS LOTS (SON « OUI » DU 16 DÉCEMBRE)
 
-`ARCHITECTURE.md` §709, `docs/lot-devis-retour-apres-apercu.md`.
+`ARCHITECTURE.md` §709 et §710, `docs/lot-devis-retour-apres-apercu.md`, `docs/lot-facture-et-ligne-perdue.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son « oui », avec le lot TVA ci-dessous, puis `main` |
-| même défaut, autre écran | la facture : « Voir le PDF » puis retour, son état lu une fois (titre, échéance, date des travaux…), et aucune de ses vingt-huit actions ne déclare son changement. Non vérifié à l'écran : un lot à part |
-| même défaut, autre porte | l'envoi du devis (`src/app/chantiers/[id]/export/actions.ts`) ne déclare pas le devis changé : revenu de l'envoi par le retour, l'écran du devis peut se montrer encore brouillon. Non vérifié |
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main` |
+| ~~même défaut, autre écran~~ | ~~la facture~~ : **corrigé le 16 décembre** (§710), six rouges sur six sur le code d'avant, dont trois pertes en base |
+| ~~même défaut, autre porte~~ | ~~l'envoi du devis~~ : **corrigé le 16 décembre** (§710) |
+| même défaut, ailleurs | 397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois |
+| à mesurer chez lui | sur un iPhone, « Enregistrer et ouvrir » de la facture attend désormais le rendu de la page avant d'ouvrir la messagerie (`preparerLienFactureAction` déclare) ; si iOS refuse, l'écran de secours reste |
+| non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre (« Un instant… » lu une fois sans attendre) ; vert six fois de suite ensuite. Pas de correctif sans rouge qui se rejoue |
 
-## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
+## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
 
 `ARCHITECTURE.md` §708, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son « oui », puis `main` |
-| non reproduit | sa ligne supprimée après « Ajouter une TVA » à 10 % : lui demander ses gestes exacts, et si elle revient en rechargeant. Piste sérieuse depuis §709 : une ligne écrite puis un passage par l'aperçu, et elle disparaissait de l'écran au retour (la base la gardait) ; corrigé là |
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main` |
+| ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§710) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
 | à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
 | à lui montrer | sur un iPhone, le total d'un partenaire au temps passe sous le bouton « Ajouter la main d'œuvre » : planche s'il le veut toujours visible |
 | même défaut, autre porte | la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer |

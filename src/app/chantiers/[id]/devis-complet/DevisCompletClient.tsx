@@ -374,16 +374,16 @@ export default function DevisCompletClient(props: Props) {
       setSapEnCours(false);
     }
   }
-  // Les taux viennent d'être réécrits côté serveur : la page se relit, et la
-  // clé de l'écran (`page.tsx`) le fait repartir des lignes réelles plutôt que
-  // de l'état d'avant.
+  // Les taux viennent d'être réécrits côté serveur : l'écriture déclare le
+  // chantier changé, sa réponse porte la page relue, et la clé de l'écran
+  // (`page.tsx`) le fait repartir des lignes réelles plutôt que de l'état
+  // d'avant.
   async function basculerSousTraitance() {
     setSousTraitanceEnCours(true);
     setRefusSousTraitance(null);
     try {
       const r = await majAutoliquidationDevisAction(props.chantierId, !props.sousTraitance);
       if (!r.ok) setRefusSousTraitance(r.raison);
-      else router.refresh();
     } finally {
       setSousTraitanceEnCours(false);
     }

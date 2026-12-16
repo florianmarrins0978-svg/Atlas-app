@@ -203,10 +203,10 @@ export default function ExportClient({
   async function reprendre() {
     setReprise(true);
     try {
+      // L'écran est relu par la réponse même de l'écriture, qui déclare le
+      // chantier changé (`leChantierAChange`) : la nouvelle version, ses lignes
+      // et ses totaux viennent du serveur, jamais d'une copie reconstituée ici.
       await reprendreDevisAction(chantierId);
-      // L'écran est relu : la nouvelle version, ses lignes et ses totaux
-      // viennent du serveur, jamais d'une copie reconstituée ici.
-      router.refresh();
     } finally {
       setReprise(false);
     }

@@ -4,10 +4,11 @@
 
 `ARCHITECTURE.md` §709, `docs/lot-devis-retour-apres-apercu.md`. Avant d'y toucher :
 
-- **une écriture du devis appelle `leDevisAChange()`** (`src/server/le-devis-a-change.ts`), après l'écriture. Sans elle, le retour de l'aperçu ressort l'écran d'avant, et le geste suivant réécrit en base ce qu'il montre. `test-devis-declare-ses-ecritures.ts` refuse une action neuve de `src/app/chantiers/[id]/devis-complet/actions.ts` ou de `src/app/documents/pdf/actions.ts` qui l'oublie ;
+- **une écriture du devis, de son aperçu, de son envoi ou de la facture appelle `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`, §710), après l'écriture. Sans elle, le retour ressort l'écran d'avant, et le geste suivant réécrit en base ce qu'il montre. `test-chantier-declare-ses-ecritures.ts` refuse une action neuve de `devis-complet/actions.ts`, `documents/pdf/actions.ts`, `facture/actions.ts` ou `export/actions.ts` qui l'oublie, sauf raison écrite dans `SANS_DECLARATION` ;
+- **pas de `router.refresh()` après une action qui déclare** : sa réponse porte déjà l'écran rendu à nouveau ; treize ont été retirés pour cette raison (§710) ;
 - **hors d'un serveur Next, elle lève APRÈS l'écriture** (« static generation store missing ») : une suite base qui appelle une de ces actions lit le résultat dans la base, comme `test-gestes-sensibles-db.ts` (`accepte`) ;
 - **la conclusion du 9 décembre (« la piste du cache au retour de l'aperçu est écartée ») était fausse** : `test-devis-apercu-retour-e2e` passe sans correctif parce que son retrait part après le départ vers l'aperçu ;
-- **la facture a le même montage**, non corrigé : `TODO.md`.
+- **la facture et l'envoi du devis ont été corrigés le même jour** (§710) ; restent les 151 fichiers d'actions qui ne déclarent rien, et l'assistant : `TODO.md`.
 
 ## LE DEVIS, TVA CHANGÉE PLUSIEURS FOIS, ET LA MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 

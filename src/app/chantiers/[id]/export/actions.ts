@@ -19,6 +19,7 @@ import { datesHorsFenetre, motifDatesRefusees, nombreDeDatesRecevable, partiSans
 import { fenetrePatron } from "@/lib/disponibilites";
 import { defaireLAcceptation, AcceptationNonDefaite } from "@/server/repositories/acceptation-defaite";
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
+import { leChantierAChange } from "@/server/le-chantier-a-change";
 
 export async function chargerDevisAction(chantierId: string) {
   const ctx = await getCurrentCtx();
@@ -49,6 +50,7 @@ export async function envoyerDevisAction(devisId: string) {
   } catch {
     // Volontairement silencieux : voir commentaire ci-dessus.
   }
+  leChantierAChange();
   return resultat;
 }
 
@@ -67,6 +69,7 @@ export async function reprendreDevisAction(chantierId: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "reprendre le devis");
   const devis = await getOuCreerDevisBrouillon(ctx, chantierId);
+  leChantierAChange();
   return { devisId: devis.id, numeroVersion: devis.numeroVersion };
 }
 
@@ -95,6 +98,7 @@ export async function defaireLAcceptationAction(
     if (err instanceof AcceptationNonDefaite) return { succes: false, erreur: REFUS_ACCEPTATION[err.motif] };
     throw err;
   }
+  leChantierAChange();
   await porterChantierDansAgenda(ctx, chantierId);
   return { succes: true };
 }
@@ -356,6 +360,7 @@ export async function envoyerAuClientAction(
       // réservée quand le client aura choisi.
       dureeDemiJournees: preparation.dureeDemiJournees,
     });
+    leChantierAChange();
     return {
       succes: true,
       lien: `/devis/${envoi.jeton}`,

@@ -8,7 +8,7 @@ de tests pour ça, que tu vérifies et corriges à chaque étape. »*
 
 | Ta demande | Verdict | Où |
 |---|---|---|
-| Le gras souligné disparaît au retour de l'aperçu | **Reproduit, puis corrigé à la racine** | `src/server/le-devis-a-change.ts` |
+| Le gras souligné disparaît au retour de l'aperçu | **Reproduit, puis corrigé à la racine** | `src/server/le-chantier-a-change.ts` (renommé le même jour, voir le lot de la facture) |
 | Ce que le défaut faisait aussi | **Corrigé avec** : le gras effacé en base au geste suivant, un prix ou une ligne de la visite absents au retour, un saut de page retiré dans l'aperçu qui revenait | même endroit |
 | Une batterie de tests | **Faite** : une suite au doigt de 6 cas, et une règle qui refuse la prochaine écriture du devis qui l'oublierait | liste plus bas |
 
@@ -56,7 +56,7 @@ relecture au retour. Sans ce retrait, le défaut était là.
 | Suite | Ce qu'elle tient | Vue rouge |
 |---|---|---|
 | `test-devis-retour-apres-apercu-e2e.ts` (neuve) | au doigt, par la flèche de l'aperçu et par le retour du téléphone : gras et souligné, texte et prix, ligne ajoutée, titre, saut de page posé puis retiré. Pour chacun : l'écran au retour, **et la base après que tu as retouché la ligne** | oui : 5 cas sur 6 rouges sans la correction |
-| `test-devis-declare-ses-ecritures.ts` (neuve) | toute nouvelle saisie du devis doit dire « le devis a changé », sinon les contrôles rougissent | oui : elle aurait désigné les vingt-deux |
+| `test-chantier-declare-ses-ecritures.ts` (neuve, renommée le même jour) | toute nouvelle saisie du devis doit dire « le devis a changé », sinon les contrôles rougissent | oui : elle aurait désigné les vingt-deux |
 
 Suites voisines rejouées ici sur le code corrigé : **45 sur 46 vertes**, toutes
 celles qui touchent l'écran du devis (lignes, TVA, glisser, main d'œuvre,

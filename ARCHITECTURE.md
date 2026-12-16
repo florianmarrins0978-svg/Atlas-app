@@ -41094,9 +41094,10 @@ ni les quatre de la mise en page de l'aperçu.** Seules la reprise, la
 sous-traitance et les services à la personne le faisaient ; l'en-tête
 déclarait l'écran de l'envoi, ce qui vidait le cache par chance.
 
-**La racine, à un seul endroit : `leDevisAChange()`** (`src/server/le-devis-a-change.ts`),
+**La racine, à un seul endroit : `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`,
+nommée `leDevisAChange` jusqu'à §710, qui l'a élargie au chantier entier),
 appelée par chaque écriture de `src/app/chantiers/[id]/devis-complet/actions.ts`
-et de `src/app/documents/pdf/actions.ts`. Elle déclare le MOTIF `/chantiers/[id]/devis-complet` :
+et de `src/app/documents/pdf/actions.ts`. Elle déclarait le MOTIF `/chantiers/[id]/devis-complet` :
 l'émetteur figure sur tous les devis, une ligne ne connaît que son identifiant,
 et le navigateur vide son cache du retour à la moindre déclaration de toute
 façon. `revalidatePath` et non `refresh()` de `next/cache` : les deux vident ce
@@ -41132,12 +41133,91 @@ de partir.
 et souligné, par la flèche de la visionneuse et par le retour du navigateur ;
 texte et prix changés ; ligne ajoutée ; titre ; saut de page posé puis retiré
 dans l'aperçu. Pour chacun, l'écran au retour ET la base après qu'il a
-retouché la ligne. Cinq rouges sur six quand `leDevisAChange` ne fait rien (le
+retouché la ligne. Cinq rouges sur six quand la déclaration ne fait rien (le
 titre restait vert grâce à la déclaration de l'écran de l'envoi).
-`test-devis-declare-ses-ecritures.ts` tient la règle pour la prochaine action :
+`test-chantier-declare-ses-ecritures.ts` (son nom depuis §710) tient la règle pour la prochaine action :
 toute action exportée de ces deux fichiers déclare le devis changé, ou dit
 pourquoi elle n'écrit rien ; il aurait désigné les vingt-deux.
 
 **Ce qui reste, non vérifié ici.** La facture porte le même montage (« Voir le
 PDF », état lu une fois, aucune de ses vingt-huit actions ne déclare son changement) :
-`TODO.md`.
+`TODO.md`. *Vérifié et corrigé au §710, avec l'envoi du devis.*
+
+## §710 : La facture et l'envoi du devis déclarent leurs écritures ; la déclaration couvre le chantier entier
+
+**Sa demande du 16 décembre 2026 :** *« Fais le lot 2 et 3 […] tu vérifies, tu
+fais des tests, tu corriges et à la racine. »* Le lot 2 : la facture, que §709
+laissait « non vérifiée ». Le lot 3 : sa ligne supprimée après une TVA à 10 %,
+que §708 n'avait pas reproduite.
+
+**La facture perdait des données, mesuré.** `test-facture-retour-apres-pdf-e2e.ts`,
+au doigt, sur le code d'avant : un titre donné, « Voir le PDF », retour (la
+flèche ou celui du téléphone) : l'écran montrait l'ancien titre, et le toucher
+écrivait `null` en base. Le gras posé sur la feuille des lignes, « Revenir à la
+facture » puis retour : la feuille le montrait perdu, et retoucher la ligne
+effaçait `mise_en_forme`. Un prix changé : retoucher la ligne remettait l'ancien
+(1350 au lieu de 1480). Et la facture envoyée, l'accueil, puis retour : elle se
+montrait encore à envoyer. **Six rouges sur six**, aucune des vingt-huit
+actions de `facture/actions.ts` ne déclarant rien.
+
+**L'envoi du devis, même cause.** Le devis envoyé, l'accueil, puis retour :
+l'écran le montrait encore en brouillon, « à modifier et à envoyer ». Quatre
+actions de `export/actions.ts` écrivaient sans déclarer : l'envoi, l'envoi au
+client, la reprise et « le client s'est trompé ».
+
+**La ligne perdue (lot 3) est reproduite, et c'est §709.** Un devis neuf, une
+ligne écrite, l'aperçu, retour (les deux portes), puis « Ajouter une TVA » à
+10 % : sur le code d'avant, **la ligne disparaît de l'écran** ; la base la
+garde à ce moment-là. L'écran revenu de l'aperçu était celui d'avant la ligne,
+et le geste suivant le peignait. Vert avec la déclaration. Confiance moyenne à
+forte que ce soit SA panne : il faut qu'il soit passé par l'aperçu (ou une
+autre page du chantier) entre la ligne et la TVA ; un rechargement la lui
+aurait rendue.
+
+**La racine, élargie : `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`,
+ex-`leDevisAChange`) déclare `revalidatePath("/chantiers/[id]", "layout")`, le
+chantier entier. La facture se remplit sur une page (la feuille des lignes) et
+se relit sur une autre ; le devis se montre à son écran, à son envoi, à sa
+fiche. Next.js prévient que la déclaration ne videra un jour que les pages
+qu'elle nomme (`revalidatePath`, « This behavior is temporary ») : nommer
+l'écran qui écrit laisserait alors ses voisines revenir d'avant.
+
+**Treize `router.refresh()` retirés, parce qu'ils compensaient.** Dix dans
+`FactureClient.tsx`, un dans `AvanceImmediateDeLaFacture.tsx`, un dans la
+sous-traitance du devis, un dans la reprise de `ExportClient.tsx`. Une action
+qui déclare reçoit déjà l'écran rendu à nouveau dans sa réponse, appliqué avant
+que sa promesse se résolve (`action-handler.js` : la page se rend dès qu'un
+chemin est déclaré) ; le `refresh` d'après la redemandait une seconde fois.
+Les `router.push` restent : ils mènent ailleurs, ils ne relisent rien.
+
+**Quatre actions de l'envoi n'ont rien à déclarer, et le contrôle porte leur
+raison** (`SANS_DECLARATION`) : `verifierJourProposeAction` lit ;
+`preparerEnvoiAction` et `chargerDevisAction` recomposent le brouillon depuis
+des lignes déjà écrites et déclarées, comme le rendu de l'écran le fait
+lui-même (`chargerDevisPourEcran ?? getOuCreerDevisBrouillon`), et la seconde
+n'est appelée que côté serveur par l'assistant, où une déclaration lèverait
+dans les suites base ; `enregistrerCoordonneeClientAction` précède l'ouverture
+de la messagerie, qu'iOS refuse quand elle tarde après le geste
+(`ouvrir-messagerie.ts`), et un retour qui montrerait la coordonnée absente la
+redemanderait sans rien écraser.
+
+**Le prix, et le risque qu'il porte.** Chaque écriture attend l'écran rendu à
+nouveau (de 0,1 à 0,3 s mesurés au §709). Sur la facture, `preparerLienFactureAction`
+déclare aussi, et elle précède l'ouverture de la messagerie quand la
+coordonnée vient d'être saisie (`TransmettreLaFacture`, « Enregistrer et
+ouvrir ») : ce chemin-là attend désormais ce rendu avant `location.assign`. Non
+mesuré sur un iPhone ; l'écran de secours d'`ouvrir-messagerie.ts` reste en
+place si iOS refuse.
+
+**Ce qui le tient.** `test-facture-retour-apres-pdf-e2e.ts` (neuve, six cas,
+écran ET base) ; `test-devis-retour-apres-apercu-e2e.ts` étendue de trois cas
+(la ligne et la TVA à 10 % par les deux portes, le devis envoyé puis retour) ;
+`test-chantier-declare-ses-ecritures.ts` lit désormais quatre fichiers, et
+rougit sur l'ancien `facture/actions.ts` comme sur l'ancien `export/actions.ts`.
+
+**Ce qui reste, mesuré, et ne fait pas partie du lot.** L'application porte
+397 actions serveur ; 151 vivent dans des fichiers qui ne déclarent rien
+(planning, réglages, catalogue…). Et l'assistant applique ses propositions
+(`appliquerPropositionsAction`) sans déclarer : son `router.refresh()` relit
+l'écran courant, pas la page gardée pour le retour. Même défaut possible, à
+d'autres portes : `TODO.md`.
