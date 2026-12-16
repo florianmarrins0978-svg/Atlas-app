@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La photo d'un devis reprend-elle son allure ? Le banc d'essai du 16 décembre 2026</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-photo-dun-devis-reprend-elle-son-allure--le-banc-dessai-du-16-décembre-2026">La photo d'un devis reprend-elle son allure ? Le banc d'essai du 16 décembre 2026</h1>
+<p><strong>Ta demande :</strong> <em>« fais des tests avec plusieurs styles de devis que tu vas chercher sur internet, du plus simple au plus compliqué, tu vérifies chaque étape et tu testes chaque étape »</em>.</p>
+<p><strong>Ce qui a été fait :</strong> 19 devis publics ou fictifs, 13 photos de papier fabriquées à partir d'eux, quatre modèles de lecture, chaque étape mesurée contre une vérité posée à la main. Les outils sont dans le dépôt (<code>appli/scripts/photo-reprend-le-logo/</code>), les images de tiers n'y sont pas.</p>
+<p><strong>Rien n'est codé dans l'appli.</strong> Ce document dit ce qui marche, ce qui échoue, et ce que tu dois trancher.</p>
+<hr>
+<h2 id="en-bref">En bref</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Les crédits OpenAI de l'agent sont épuisés</strong></td>
+<td>473 lectures ont vidé le compte. Si ton appli utilise le même compte, la dictée peut être en panne : voir §0</td>
+</tr>
+<tr>
+<td><strong>Redresser la page, puis la lire</strong></td>
+<td>les 11 logos sortent entiers et droits, avec chacun des quatre modèles, à chaque répétition</td>
+</tr>
+<tr>
+<td><strong>Ce qui échoue encore</strong></td>
+<td>une photo prise sur une table claire, et l'ombre de la main avec le modèle le plus ancien</td>
+</tr>
+<tr>
+<td><strong>Ce que l'appli fait déjà mal aujourd'hui</strong></td>
+<td>la photo d'un devis peut poser sur TES devis le SIRET, l'adresse ou l'IBAN d'une autre entreprise</td>
+</tr>
+<tr>
+<td><strong>La police</strong></td>
+<td>aucune police reconnue sur 25 documents : la liste de cinq ne contient pas ce que les modèles voient</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="0-à-savoir-dabord--les-crédits-openai-sont-épuisés">0. À savoir d'abord : les crédits OpenAI sont épuisés</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Pendant le banc, OpenAI a répondu <em>« You have no credits remaining »</em>, et le répète encore (vérifié en fin de journée, une seule requête d'un mot).</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>lectures réussies</td>
+<td>473</td>
+</tr>
+<tr>
+<td>ce qui a été envoyé</td>
+<td>842 985 jetons d'entrée, 111 332 jetons de sortie</td>
+</tr>
+<tr>
+<td>le montant</td>
+<td>non vérifié ici : l'agent ne voit pas la facture OpenAI</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que cela peut toucher chez toi, non vérifié :</strong> si la clé OpenAI donnée à l'agent et celle de ton appli sont du même compte OpenAI, <strong>la transcription de la dictée passe par OpenAI</strong> dès qu'une clé OpenAI existe (<code>src/server/env.ts</code>, <code>TRANSCRIPTION_PROVIDER</code>) : elle serait alors refusée jusqu'à la recharge. La rédaction et la lecture des photos passent par Anthropic quand sa clé est posée, donc elles ne seraient pas touchées.</p>
+<p><strong>Pour savoir, en une minute :</strong></p>
+<ol>
+<li>sur ton espace, <code>npm run verifier:ia -- --reseau</code> (ou l'écran Réglages) ;</li>
+<li>si OpenAI y refuse, recharger sur la page « Billing » de ton compte OpenAI ;</li>
+<li>puis dicter une phrase : elle doit être transcrite.</li>
+</ol>
+<hr>
+<h2 id="1-les-documents-essayés-du-plus-simple-au-plus-compliqué">1. Les documents essayés, du plus simple au plus compliqué</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sources publiques (Indy, Obat, Tolteck), téléchargées le 16 décembre ; leurs adresses exactes sont dans <code>banc/corpus.py</code>. La facture de ton confrère n'a servi qu'ici, masquée, et ne quitte pas le poste.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Niveau</th>
+<th>Document</th>
+<th>Ce qu'il porte</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>indy sobre, SumUp, Kafeo, Kicklox</td>
+<td>aucun logo</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Canva</td>
+<td>un titre en couleur, aucun logo</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Clic Facture, micro entreprise, travaux, Zervant, Office, PDF d'Obat</td>
+<td>une case vide « Logo » à la place du logo</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Batirenov, Dupont, Renovia</td>
+<td>un vrai logo, en couleur, en haut à gauche</td>
+</tr>
+<tr>
+<td>4</td>
+<td>indy rose</td>
+<td>un logo BLANC sur une page ROSE</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tolteck sur Excel</td>
+<td>le logo du logiciel, qui ne doit PAS être pris</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Atelier Démo (inventé)</td>
+<td>un logo au milieu, le même en pâle derrière le tableau</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ta photo du confrère</td>
+<td>idem, en vraie photo</td>
+</tr>
+<tr>
+<td>4</td>
+<td>une photo d'ouvrier</td>
+<td>pas un devis du tout</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les photos de papier</strong> sont fabriquées : la feuille posée sur une table, prise de biais, une teinte chaude, un léger flou, compressée comme un téléphone. Sept ordinaires, et six <strong>dures</strong> : très penchée (12°), table claire, sombre et floue, ombre de la main, coin coupé, et tout à la fois. <strong>Aucune vraie photo de papier n'a été essayée</strong>, hormis la tienne.</p>
+<hr>
+<h2 id="2-chaque-étape-mesurée">2. Chaque étape, mesurée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La vérité de chaque logo est le cadre serré de son encre, posé à la main. Le recouvrement se mesure de 0 (à côté) à 1 (exact).</p>
+<h3 id="étape-1-la-lecture-daujourdhui-celle-de-ton-appli">Étape 1. La lecture d'aujourd'hui (celle de ton appli)</h3>
+<p>Les mêmes consignes que ton appli (<code>lire-allure-devis.ts</code>, recopiées mot pour mot), sur 25 documents, gpt-4o et gpt-5.5.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui finirait sur tes devis</th>
+<th>gpt-4o</th>
+<th>gpt-5.5</th>
+</tr></thead><tbody>
+<tr>
+<td>police reconnue parmi les cinq</td>
+<td>0 sur 25</td>
+<td>0 sur 25</td>
+</tr>
+<tr>
+<td>papier blanc lu crème ou gris (photos)</td>
+<td>5 sur 7</td>
+<td>5 sur 7</td>
+</tr>
+<tr>
+<td>couleur d'accent illisible sur le fond (contraste sous 3 pour 1)</td>
+<td>13</td>
+<td>14</td>
+</tr>
+<tr>
+<td>bas de page = coordonnées d'une autre entreprise (SIRET, adresse, RCS)</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>bas de page sans aucun sens (« Page 1 », « Signature »)</td>
+<td>6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>« TVA non applicable, art. 293 B » pris comme bas de page</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>un IBAN dans « moyens de paiement »</td>
+<td>0</td>
+<td>5, dont un IBAN complet avec son BIC</td>
+</tr>
+</tbody></table></div>
+<p><strong>Avec la page blanchie d'abord</strong> (étape 3), le crème tombe à 0 sur 7 pour les deux modèles. Les autres défauts restent du même ordre (de 9 à 14 cas pour l'accent et le bas de page, 6 IBAN pour gpt-5.5) : ils viennent de la lecture, pas de la photo (§5).</p>
+<h3 id="étape-2-logo-ou-pas-et-où-sur-limage-brute">Étape 2. Logo ou pas, et où, sur l'image brute</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>gpt-4o</th>
+<th>gpt-4.1</th>
+<th>gpt-5.2</th>
+<th>gpt-5.5</th>
+</tr></thead><tbody>
+<tr>
+<td>bonne décision (logo, case vide, rien)</td>
+<td>25 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+</tr>
+<tr>
+<td>recouvrement du cadre</td>
+<td>0,23</td>
+<td>0,29</td>
+<td>0,34</td>
+<td>0,73</td>
+</tr>
+</tbody></table></div>
+<p>gpt-4o a pris la case vide « Logo » de Zervant pour un logo. Sur les photos, les cadres tombent souvent sur la table ou à côté : la découpe en sort fausse. <strong>Une seconde lecture, zoomée sur le cadre, n'apporte rien</strong> aux modèles faibles : écartée.</p>
+<h3 id="étape-3-trouver-la-feuille-et-la-remettre-droite">Étape 3. Trouver la feuille et la remettre droite</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>sur une table sombre</td>
+<td>les quatre coins à moins de 0,5 % près, <strong>11 photos sur 11</strong></td>
+</tr>
+<tr>
+<td>sur une table claire</td>
+<td><strong>échec</strong> (erreurs de 20 % et 11 %) : la table et la feuille ont la même clarté</td>
+</tr>
+</tbody></table></div>
+<h3 id="étape-4-lire-la-page-redressée-puis-découper">Étape 4. Lire la page redressée, puis découper</h3>
+<p>C'est le parcours proposé : redresser, blanchir le papier, lire, découper dans l'appli autour du cadre lu.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>gpt-4o</th>
+<th>gpt-4.1</th>
+<th>gpt-5.2</th>
+<th>gpt-5.5</th>
+</tr></thead><tbody>
+<tr>
+<td>document reconnu</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+</tr>
+<tr>
+<td>bonne décision</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+</tr>
+<tr>
+<td>recouvrement du cadre lu</td>
+<td>0,45</td>
+<td>0,52</td>
+<td>0,55</td>
+<td>0,84</td>
+</tr>
+<tr>
+<td><strong>logos découpés entiers</strong></td>
+<td><strong>11 sur 11</strong></td>
+<td><strong>11 sur 11</strong></td>
+<td><strong>11 sur 11</strong></td>
+<td><strong>11 sur 11</strong></td>
+</tr>
+</tbody></table></div>
+<p>Rejoué trois fois avec gpt-4o et gpt-5.5 : mêmes décisions, 11 sur 11 à chaque fois. <strong>Le cadre du modèle n'a pas besoin d'être juste</strong> : il désigne l'endroit, et la découpe trouve l'encre elle-même. Le logo blanc sur la page rose sort entier. Le logo de Tolteck n'est pas pris. La photo d'ouvrier est refusée.</p>
+<h3 id="étape-5-le-fond-de-page">Étape 5. Le fond de page</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>gpt-4o</th>
+<th>gpt-4.1</th>
+<th>gpt-5.2</th>
+<th>gpt-5.5</th>
+</tr></thead><tbody>
+<tr>
+<td>fond présent ou absent, juste</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+<td>26 sur 26</td>
+</tr>
+<tr>
+<td>recouvrement de sa place</td>
+<td>0,50</td>
+<td>0,50</td>
+<td>0,47</td>
+<td>0,86</td>
+</tr>
+</tbody></table></div>
+<h3 id="étape-6-dans-le-vrai-devis">Étape 6. Dans le vrai devis</h3>
+<p>Cinq logos découpés, posés par le vrai geste « Changer » de « Mon logo », à la place que la photo montre, puis le devis rendu par l'appli : <strong>5 sur 5 à leur place</strong>, dont ta photo du confrère avec son fond pâle sur toute la largeur, et le logo blanc sur sa page rose.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Limite vue</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>une photo de petite taille</td>
+<td>donne un logo flou (Batirenov, découpé d'une page de 768 pixels de large)</td>
+</tr>
+<tr>
+<td>un logo blanc</td>
+<td>ne se voit que sur sa page colorée : sur une page blanche, il disparaît</td>
+</tr>
+</tbody></table></div>
+<h3 id="les-six-photos-dures-de-bout-en-bout">Les six photos dures, de bout en bout</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>gpt-4o</th>
+<th>gpt-5.5</th>
+</tr></thead><tbody>
+<tr>
+<td>logo découpé entier</td>
+<td>3 sur 6</td>
+<td>4 sur 6</td>
+</tr>
+<tr>
+<td>réussis</td>
+<td>penchée, sombre et floue, coin coupé</td>
+<td>les mêmes, et l'ombre de la main</td>
+</tr>
+<tr>
+<td>échoués</td>
+<td>table claire, tout ensemble, ombre</td>
+<td>table claire, tout ensemble</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="3-ce-que-le-banc-a-corrigé-en-chemin">3. Ce que le banc a corrigé en chemin</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chaque correction est dans <code>decouper.py</code>, et chacune vient d'un échec vu.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Échec vu</th>
+<th>Correction</th>
+</tr></thead><tbody>
+<tr>
+<td>la table comptée comme papier</td>
+<td>la feuille d'abord : la plus grande plage claire, trous bouchés</td>
+</tr>
+<tr>
+<td>un logo en deux morceaux (ornement coupé)</td>
+<td>on ajoute les morceaux voisins du logo, de proche en proche</td>
+</tr>
+<tr>
+<td>la règle précédente ramenait le bloc d'adresse</td>
+<td>le voisinage se mesure par l'écart entre les cadres, pas par leur part dans la zone</td>
+</tr>
+<tr>
+<td>l'encre teintée par une lumière chaude</td>
+<td>le papier est blanchi quand la page vient d'une photo</td>
+</tr>
+<tr>
+<td>l'ombre de la main comptée comme encre</td>
+<td>le seuil d'encre se règle sur chaque zone, et la page redressée n'est plus redécoupée</td>
+</tr>
+<tr>
+<td>une zone vide faisait planter la découpe</td>
+<td>une zone de moins de 8 pixels rend « aucun logo »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui a été essayé et retiré</strong>, parce que cela ne marchait pas : vérifier la forme de la feuille (proportions A4, angles), qui ne séparait rien ; aplanir l'éclairage, qui n'enlevait pas l'ombre et abîmait la page rose.</p>
+<hr>
+<h2 id="4-ce-qui-échoue-encore">4. Ce qui échoue encore</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Pourquoi</th>
+<th>Ce qui le traiterait</th>
+</tr></thead><tbody>
+<tr>
+<td>feuille sur une table claire</td>
+<td>la feuille ne se distingue pas de la table</td>
+<td>demander de poser la feuille sur une surface sombre, ou laisser l'artisan placer les quatre coins</td>
+</tr>
+<tr>
+<td>ombre de la main, cadre lâche (gpt-4o)</td>
+<td>l'ombre est prise avec le logo</td>
+<td>un modèle plus précis, ou l'artisan qui recadre</td>
+</tr>
+<tr>
+<td>photo de petite taille</td>
+<td>logo flou</td>
+<td>prévenir quand le logo découpé est trop petit pour rester net (seuil à mesurer)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Dans tous les cas, le logo découpé se MONTRE avant de remplacer le tien</strong> (c'est la planche) : un échec se voit et se refuse d'un geste.</p>
+<hr>
+<h2 id="5-les-défauts-de-la-lecture-daujourdhui-déjà-dans-ton-appli">5. Les défauts de la lecture d'aujourd'hui, déjà dans ton appli</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ils existent dès maintenant, indépendamment du logo.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Défaut</th>
+<th>Ce que tu risques</th>
+<th>Correction proposée</th>
+</tr></thead><tbody>
+<tr>
+<td>le bas de page reprend le SIRET, l'adresse ou le RCS du document photographié</td>
+<td>tes devis portent l'identité d'une autre entreprise</td>
+<td>refuser un bas de page qui contient un SIRET, un RCS, une adresse, un téléphone ou un e-mail</td>
+</tr>
+<tr>
+<td>un IBAN dans « moyens de paiement »</td>
+<td>tes clients paient sur le compte d'un autre</td>
+<td>refuser tout IBAN et tout BIC dans cette ligne</td>
+</tr>
+<tr>
+<td>« TVA non applicable » pris comme bas de page</td>
+<td>une mention fausse si tu n'es pas en franchise</td>
+<td>refuser cette mention : elle vient de ton réglage de TVA, pas d'une photo</td>
+</tr>
+<tr>
+<td>un accent illisible sur le fond</td>
+<td>les titres « ÉMETTEUR » et « CLIENT » disparaissent</td>
+<td>foncer l'accent jusqu'à un contraste lisible</td>
+</tr>
+<tr>
+<td>le papier blanc lu crème</td>
+<td>un fond teinté que tu n'as pas choisi</td>
+<td>blanchir la page avant de la lire</td>
+</tr>
+</tbody></table></div>
+<p>Ce sont des règles pures, à écrire dans la relecture de la réponse du modèle. <strong>Elles touchent au devis : niveau 3, donc une batterie, avec ton « oui ».</strong></p>
+<hr>
+<h2 id="6-ce-qui-na-pas-pu-être-éprouvé-ici">6. Ce qui n'a pas pu être éprouvé ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Claude</strong>, qui lit sans doute tes photos</td>
+<td>aucune clé Anthropic sur ce poste : à rejouer sur ton espace</td>
+</tr>
+<tr>
+<td>de vraies photos de papier</td>
+<td>seules des photos fabriquées, plus la tienne</td>
+</tr>
+<tr>
+<td>ton bas de page actuel</td>
+<td>la photo du confrère l'a sans doute remplacé par « Règlement à réception de la facture » : à regarder dans « L'allure de mes devis »</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="7-ce-que-tu-dois-trancher">7. Ce que tu dois trancher</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Ce que je recommande</th>
+</tr></thead><tbody>
+<tr>
+<td>la planche « La photo reprend le logo » te va-t-elle ?</td>
+<td>oui : le banc montre que le logo sort entier quand la page est redressée d'abord</td>
+</tr>
+<tr>
+<td>Carlito en sixième police, pour Calibri ?</td>
+<td>à toi : Calibri a été la police par défaut de Word de 2007 à 2023, donc celle de beaucoup de factures</td>
+</tr>
+<tr>
+<td>corriger les défauts du §5 ?</td>
+<td>oui, en premier : c'est le seul risque déjà présent chez toi</td>
+</tr>
+<tr>
+<td>recharger les crédits OpenAI ?</td>
+<td>oui si ta dictée est touchée (§0)</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="8-rejouer-le-banc">8. Rejouer le banc</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Dans <code>appli/scripts/photo-reprend-le-logo/banc/</code>, avec <code>BANC=&lt;un dossier&gt;</code> qui contient <code>corpus/</code> (les images, en PNG). Les réponses des modèles se gardent en cache : un rejeu ne coûte rien.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ordre</th>
+<th>Script</th>
+<th>Ce qu'il fait</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><code>verite.py</code></td>
+<td>la vérité du logo et du fond de chaque document</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>photos.py</code>, <code>photos_dures.py</code></td>
+<td>les photos de papier (toujours les mêmes)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>pages.py</code></td>
+<td>chaque image redressée en page</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>lire.py</code></td>
+<td>les lectures (de production, élargie, sur les pages)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>e1.py</code></td>
+<td>la lecture d'aujourd'hui jugée</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>e_pages.py</code></td>
+<td>décision, cadre, découpe et fond</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>pipeline_dures.py</code></td>
+<td>les photos dures de bout en bout</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>rendre-dans-le-devis.mjs</code></td>
+<td>le logo posé dans le vrai devis (serveur de démonstration)</td>
+</tr>
+</tbody></table></div>
+<p>La découpe seule : <code>python3 -I decouper.py &lt;image&gt; g,h,d,b &lt;sortie.png&gt;</code>.</p>
+</main>
+</body>
+</html>
