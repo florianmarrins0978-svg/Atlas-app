@@ -1,0 +1,422 @@
+import assert from "node:assert/strict";
+import { Pool } from "pg";
+import sharp from "sharp";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { devices, type Page } from "playwright";
+import { lancerNavigateur } from "./e2e-browser";
+import { ADRESSE } from "./_adresse";
+import { ecrireArchiveZip } from "../src/lib/archive-zip";
+
+// **« Simule plusieurs devis, vois si les prix s'ajoutent correctement,
+// vérifie et corrige chaque étape. »** Sa demande du 16 décembre 2026, avec la
+// capture d'un devis reçu affiché entre deux bandes noires, qu'il ne pouvait
+// pas agrandir.
+//
+// Les règles sont éprouvées sans navigateur (`test-devis-fournisseur-lu.ts`,
+// `test-import-tarifs.ts`, `test-bandes-d-une-capture.ts`). Ce que CETTE suite
+// tient, c'est SON parcours, par SES gestes : appuyer sur « PDF, photo ou
+// Excel », choisir le fichier, décocher, ajouter, regarder ses prix, ouvrir un
+// devis, l'agrandir, revenir. Puis la base, au centime près.
+//
+// Ce qu'elle a trouvé en s'écrivant, et qui reste ici pour toujours :
+//   - le devis en photo montré en noir, sans zoom (étape 6) ;
+//   - « Donnez son nom. », refus de la partie Prix, resté sous les devis (étape 8) ;
+//   - un PDF de cinq pages refusé comme une attestation (étape 7).
+
+const BASE = ADRESSE;
+// Des noms uniques à chaque passage : au second, des prix déjà là feraient
+// croire à des doublons, ou à des prix qui ne s'ajoutent pas.
+const M = `E2E${Date.now() % 100_000_000}`;
+const SOCIETE = `Pépinières ${M}`;
+const NEGOCE = `Négoce ${M}`;
+
+const csv = (lignes: string[]) => Buffer.from(["Désignation;Prix HT;Unité", ...lignes].join("\n"), "utf8");
+
+async function main() {
+  const navigateur = await lancerNavigateur();
+  const contexte = await navigateur.newContext({ ...devices["iPhone 13"] });
+  const page = await contexte.newPage();
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const societes: string[] = [];
+
+  try {
+    await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await page.fill('input[name="email"]', "demo@atlas.local");
+    await page.fill('input[name="password"]', "demo1234");
+    await page.click('button[type="submit"]');
+    await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+
+    // ── 1. Le fournisseur se crée, et sa fiche s'ouvre à une adresse ────────
+    await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    await page.locator('[data-atlas="nom-nouvelle-societe"]').fill(SOCIETE);
+    await page.locator('[data-atlas="ajouter-societe"]').click();
+    await page.locator('[data-atlas="societe"]', { hasText: SOCIETE }).first().click();
+    await page.locator('[data-atlas="fiche-societe"]').waitFor();
+    const societeId = await idDeLaSociete(pool, SOCIETE);
+    societes.push(societeId);
+    assert.match(page.url(), new RegExp(`fiche=${societeId}`), "La fiche ouverte n'est pas dans l'adresse : un retour la refermerait.");
+    console.log("  ✓ le fournisseur se crée, sa fiche s'ouvre à son adresse");
+
+    // ── 2. Un premier devis, en CSV : rien n'est écrit avant son appui ─────
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await page.waitForURL(/partie=devis/);
+    await page.locator('[data-atlas="nom-devis"]').fill(`Devis plantations ${M}`);
+    await deposer(page, "fichier-devis", {
+      name: "devis-plantations.csv",
+      mimeType: "text/csv",
+      buffer: csv([
+        `Albizia julibrissin 14/16 ${M};235,00;u`,
+        `Terreau plantation 50 L ${M};12,50;sac`,
+        `Gazon de placage ${M};1 234,56 € HT;m2`,
+        `Paillage de chanvre ${M};0,125;kg`,
+        `Livraison ${M};0,00;forfait`,
+        `Pose ${M};sur demande;`,
+      ]),
+    });
+    const lu = page.locator('[data-atlas="lu-sur-le-devis"]');
+    await lu.waitFor();
+    const ecranLu = espaces(await lu.innerText());
+    assert.match(ecranLu, /235,00 € par pièce/, `Le premier prix est mal lu : « ${ecranLu} »`);
+    assert.match(ecranLu, /1 234,56 € par m²/, "Un prix à milliers suivi de « € HT » n'est pas lu.");
+    assert.match(ecranLu, /0,13 € par kg/, "0,125 € ne s'arrondit pas au centime le plus proche.");
+    assert.match(ecranLu, /2 lignes sans prix lisible, à taper\./, "Le prix à 0,00 € et « sur demande » doivent être annoncés à taper.");
+    assert.doesNotMatch(ecranLu, /Livraison/, "Un prix à 0,00 € a été pris pour un prix.");
+    assert.equal(await boutonPrendre(page), "Ajouter ces 4 prix");
+    assert.equal((await prixActifs(pool, societeId)).length, 0, "Déposer le devis a déjà écrit des prix : son appui ne sert plus à rien.");
+    console.log("  ✓ le devis est lu au centime, les lignes sans prix sont dites, rien n'est écrit");
+
+    await lu.getByRole("button", { name: /Paillage de chanvre/ }).click();
+    assert.equal(await boutonPrendre(page), "Ajouter ces 3 prix");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await lu.waitFor({ state: "detached" });
+    const devis1 = await idDuRecu(pool, societeId, `Devis plantations ${M}`);
+    assert.deepEqual(resume(await prixActifs(pool, societeId)), [
+      `Albizia julibrissin 14/16 ${M}|pièce|235.00|`,
+      `Gazon de placage ${M}|m²|1234.56|`,
+      `Terreau plantation 50 L ${M}|sac|12.50|`,
+    ]);
+    for (const p of await prixActifs(pool, societeId)) {
+      assert.equal(p.devis_recu_id, devis1, `${p.nom} n'est pas rattaché au devis qui l'a donné.`);
+      assert.match(p.source, new RegExp(`Devis plantations ${M}`), `${p.nom} ne dit pas d'où vient son prix.`);
+    }
+    console.log("  ✓ seuls les prix cochés arrivent, au centime, rattachés à leur devis");
+
+    // ── 3. Ils se lisent dans « Prix » ──────────────────────────────────────
+    await page.locator('[data-atlas="partie-prix"]').click();
+    const albizia = page.locator('[data-atlas="prix-achat"]', { hasText: `Albizia julibrissin 14/16 ${M}` });
+    await albizia.waitFor();
+    assert.match(espaces(await albizia.innerText()), /235,00 €\s+par pièce/);
+    assert.equal(await page.locator('[data-atlas="prix-achat"]').count(), 3);
+    console.log("  ✓ la partie Prix montre les trois prix, tels qu'il les paie");
+
+    // ── 4. Un second devis, en Excel : il ajoute, il ne touche pas au premier
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await page.locator('[data-atlas="nom-devis"]').fill(`Devis complément ${M}`);
+    await deposer(page, "fichier-devis", {
+      name: "complement.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: await classeur([
+        ["Désignation", "Prix HT", "Unité"],
+        [`Albizia julibrissin 16/18 ${M}`, 420, "u"],
+        [`Engrais organique ${M}`, 18.9, "sac"],
+      ]),
+    });
+    await lu.waitFor();
+    assert.equal(await boutonPrendre(page), "Ajouter ces 2 prix");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await lu.waitFor({ state: "detached" });
+    assert.deepEqual(resume(await prixActifs(pool, societeId)), [
+      `Albizia julibrissin 14/16 ${M}|pièce|235.00|`,
+      `Albizia julibrissin 16/18 ${M}|pièce|420.00|`,
+      `Engrais organique ${M}|sac|18.90|`,
+      `Gazon de placage ${M}|m²|1234.56|`,
+      `Terreau plantation 50 L ${M}|sac|12.50|`,
+    ]);
+    console.log("  ✓ un second devis, en Excel, ajoute ses prix sans toucher aux premiers");
+
+    // ── 5. Une facture : elle remplace ce qu'elle confirme, l'ancien barré ──
+    await page.locator('[data-atlas="partie-factures"]').click();
+    await page.waitForURL(/partie=factures/);
+    await page.locator('[data-atlas="nom-facture"]').fill(`Facture janvier ${M}`);
+    await deposer(page, "fichier-facture", {
+      name: "facture.csv",
+      mimeType: "text/csv",
+      buffer: csv([
+        `Albizia julibrissin 14/16 ${M};249,00;u`,
+        `Terreau plantation 50 L ${M};12,50;sac`,
+        `Sable 0/4 ${M};45,00;m3`,
+      ]),
+    });
+    await lu.waitFor();
+    const hausse = lu.getByRole("button", { name: /Albizia julibrissin 14\/16/ });
+    assert.equal(espaces(await hausse.locator("s").innerText()), "235,00 €", "La facture ne montre pas, barré, le prix qu'elle remplace.");
+    assert.equal(await lu.getByRole("button", { name: /Terreau/ }).locator("s").count(), 0, "Un prix inchangé ne se barre pas.");
+    assert.equal(await boutonPrendre(page), "Ajouter ces 3 prix");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await lu.waitFor({ state: "detached" });
+    const facture = await idDuRecu(pool, societeId, `Facture janvier ${M}`);
+    const apresFacture = await prixActifs(pool, societeId);
+    assert.deepEqual(resume(apresFacture), [
+      `Albizia julibrissin 14/16 ${M}|pièce|249.00|235.00`,
+      `Albizia julibrissin 16/18 ${M}|pièce|420.00|`,
+      `Engrais organique ${M}|sac|18.90|`,
+      `Gazon de placage ${M}|m²|1234.56|`,
+      `Sable 0/4 ${M}|m³|45.00|`,
+      `Terreau plantation 50 L ${M}|sac|12.50|`,
+    ]);
+    assert.equal(apresFacture.find((p) => p.nom.startsWith("Albizia julibrissin 14/16"))?.devis_recu_id, facture);
+    const { rows: retires } = await pool.query(
+      `SELECT nom, prix_ht::text AS prix FROM prix_achat WHERE societe_id = $1 AND deleted_at IS NOT NULL ORDER BY nom`,
+      [societeId]
+    );
+    assert.deepEqual(
+      retires.map((r) => `${r.nom}|${r.prix}`),
+      [`Albizia julibrissin 14/16 ${M}|235.00`, `Terreau plantation 50 L ${M}|12.50`],
+      "La facture devait retirer les deux prix qu'elle remplace, et eux seuls."
+    );
+    await page.locator('[data-atlas="partie-prix"]').click();
+    const albiziaPaye = page.locator('[data-atlas="prix-achat"]', { hasText: `Albizia julibrissin 14/16 ${M}` });
+    await albiziaPaye.waitFor();
+    assert.equal(espaces(await albiziaPaye.locator('[data-atlas="prix-avant"]').innerText()), "235,00 €");
+    assert.match(espaces(await albiziaPaye.innerText()), /249,00 €/);
+    assert.equal(await page.locator('[data-atlas="prix-achat"]').count(), 6);
+    console.log("  ✓ la facture remplace les prix qu'elle confirme, l'ancien se lit barré, rien ne double");
+
+    // ── 6. SA capture : un devis en photo, bandes noires comprises ─────────
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await page.locator('[data-atlas="nom-devis"]').fill(`Capture ${M}`);
+    await deposer(page, "fichier-devis", { name: "Screenshot_20261216.png", mimeType: "image/png", buffer: await captureDUnDevis() });
+    await lireOuLaisser(page);
+    const photo = page.locator('[data-atlas="devis-recu"]', { hasText: `Capture ${M}` });
+    await photo.waitFor();
+    await photo.locator('[data-atlas="voir-le-document"]').click();
+    await page.waitForURL(/\/documents\/pdf\?/);
+    const capture = await idDuRecu(pool, societeId, `Capture ${M}`);
+    const adresse = new URL(page.url());
+    assert.equal(adresse.searchParams.get("fichier"), `/reglages/fournisseurs/devis/${capture}/pdf`, "« Voir » n'ouvre pas le devis dans la visionneuse de Cause.");
+    assert.equal(adresse.searchParams.get("titre"), `Capture ${M}`);
+    assert.equal(adresse.searchParams.get("de"), `Devis de ${SOCIETE}`);
+    const cadre = page.locator('[data-atlas="photo-du-document"]');
+    await cadre.waitFor();
+    const boite = await cadre.boundingBox();
+    assert.ok(boite && boite.width > 100, "La photo du devis ne s'est pas peinte.");
+    // Le fichier fait 1080 × 2340 (0,46) ; la page qu'il porte, une A4 (0,71).
+    // Le cadre a la forme de la page : les bandes sombres sont parties.
+    const forme = boite.width / boite.height;
+    assert.ok(Math.abs(forme - 0.707) < 0.03, `Les bandes noires sont encore là : cadre de ${boite.width} × ${boite.height}.`);
+    console.log("  ✓ « Voir » ouvre la capture dans la visionneuse, sans ses bandes noires");
+
+    const x = boite.x + boite.width / 2;
+    const y = boite.y + boite.height / 3;
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(80);
+    await page.touchscreen.tap(x, y);
+    await page.locator('[data-atlas="page-entiere"]').waitFor();
+    // Le zoom s'anime : on attend qu'il se pose, plutôt que de le lire en route.
+    const agrandi = await page
+      .waitForFunction(
+        () => Number((document.querySelector('[data-atlas="document-zoome"]') as HTMLElement | null)?.style.zoom) >= 2,
+        null,
+        { timeout: 5_000 }
+      )
+      .then(
+        () => true,
+        () => false
+      );
+    assert.ok(agrandi, "Deux touches n'agrandissent pas le devis.");
+    await page.locator('[data-atlas="page-entiere"]').click();
+    await page.locator('[data-atlas="page-entiere"]').waitFor({ state: "detached" });
+    console.log("  ✓ deux touches l'agrandissent, « Page entière » le rend entier");
+
+    await page.getByRole("link", { name: "Retour", exact: true }).click();
+    await page.waitForURL(/\/reglages\/fournisseurs\?/);
+    assert.equal(new URL(page.url()).searchParams.get("fiche"), societeId);
+    assert.equal(new URL(page.url()).searchParams.get("partie"), "devis");
+    await photo.waitFor();
+    console.log("  ✓ le retour rouvre sa fiche, sur ses devis");
+
+    // ── 7. Un devis en PDF de cinq pages : gardé, et lisible ───────────────
+    await page.locator('[data-atlas="nom-devis"]').fill(`PDF ${M}`);
+    await deposer(page, "fichier-devis", { name: "devis-5-pages.pdf", mimeType: "application/pdf", buffer: await devisEnPdf(5) });
+    const refus = page.locator('[data-atlas="refus-fiche"]');
+    const pdf = page.locator('[data-atlas="devis-recu"]', { hasText: `PDF ${M}` });
+    await Promise.race([pdf.waitFor(), refus.waitFor()]);
+    assert.equal(await refus.count(), 0, `Un devis de cinq pages est refusé : « ${await refus.first().innerText().catch(() => "")} »`);
+    await lireOuLaisser(page);
+    await pdf.locator('[data-atlas="voir-le-document"]').click();
+    await page.waitForURL(/\/documents\/pdf\?/);
+    await page.locator('[data-atlas="page-pdf"]').nth(4).waitFor();
+    assert.equal(await page.locator('[data-atlas="page-pdf"]').count(), 5);
+    await page.getByRole("link", { name: "Retour", exact: true }).click();
+    await page.waitForURL(/partie=devis/);
+    console.log("  ✓ un PDF de cinq pages se garde et s'ouvre, ses cinq pages peintes");
+
+    // ── 8. Un refus d'une partie ne s'affiche pas sous une autre ───────────
+    await page.locator('[data-atlas="partie-prix"]').click();
+    await page.locator('[data-atlas="ajouter-prix"]').click();
+    await page.locator('[data-atlas="fiche-societe"]').getByText("Donnez son nom.").waitFor();
+    await page.locator('[data-atlas="partie-devis"]').click();
+    await page.locator('[data-atlas="nom-devis"]').waitFor();
+    assert.equal(
+      await page.locator('[data-atlas="fiche-societe"]').getByText("Donnez son nom.").count(),
+      0,
+      "Le refus de la partie Prix reste affiché sous les devis : c'est sa capture du 16 décembre."
+    );
+    console.log("  ✓ « Donnez son nom. » ne suit plus d'une partie à l'autre");
+
+    // ── 9. Un prix tapé à la main ───────────────────────────────────────────
+    await page.locator('[data-atlas="partie-prix"]').click();
+    await page.locator('[data-atlas="article-nom"]').fill(`Arrosoir ${M}`);
+    await page.locator('[data-atlas="article-prix"]').fill("8,90");
+    await page.locator('[data-atlas="ajouter-prix"]').click();
+    await page.locator('[data-atlas="prix-achat"]', { hasText: `Arrosoir ${M}` }).waitFor();
+    assert.ok(resume(await prixActifs(pool, societeId)).includes(`Arrosoir ${M}|pièce|8.90|`));
+    console.log("  ✓ un prix tapé s'ajoute au centime");
+
+    // ── 10. Un devis déposé depuis la liste, sans fournisseur choisi ───────
+    await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    await deposer(page, "fichier-devis-liste", {
+      name: "negoce.csv",
+      mimeType: "text/csv",
+      buffer: csv([`Bordure acier ${M};27,40;ml`, `Géotextile ${M};1,85;m2`]),
+    });
+    const feuille = page.locator('[data-atlas="devis-lu-sans-societe"]');
+    await feuille.waitFor();
+    assert.equal((await pool.query(`SELECT 1 FROM societes_achat WHERE nom = $1`, [NEGOCE])).rowCount, 0);
+    await feuille.locator('[data-atlas="nom-lu"]').fill(NEGOCE);
+    assert.equal(await boutonPrendre(page), "Créer et ajouter ces 2 prix");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await page.locator('[data-atlas="fiche-societe"]', { hasText: NEGOCE }).waitFor();
+    const negoceId = await idDeLaSociete(pool, NEGOCE);
+    societes.push(negoceId);
+    assert.deepEqual(resume(await prixActifs(pool, negoceId)), [`Bordure acier ${M}|ml|27.40|`, `Géotextile ${M}|m²|1.85|`]);
+    assert.match(page.url(), new RegExp(`fiche=${negoceId}`));
+    console.log("  ✓ depuis la liste, le devis crée son fournisseur et ses deux prix");
+
+    console.log("✅ La partie fournisseurs : plusieurs devis, chaque prix au centime, chaque document lisible.");
+  } finally {
+    // Le jeu de démonstration sert à toute la batterie : rien ne reste derrière.
+    if (societes.length > 0) {
+      await pool.query(`DELETE FROM prix_achat WHERE societe_id = ANY($1::uuid[])`, [societes]);
+      await pool.query(`DELETE FROM devis_recus WHERE societe_id = ANY($1::uuid[])`, [societes]);
+      await pool.query(`DELETE FROM societes_achat WHERE id = ANY($1::uuid[])`, [societes]);
+    }
+    await pool.end();
+    await navigateur.close();
+  }
+}
+
+/** Son geste : le bouton, puis le fichier choisi. Jamais le champ caché directement. */
+async function deposer(page: Page, bouton: string, fichier: { name: string; mimeType: string; buffer: Buffer }) {
+  const [choix] = await Promise.all([page.waitForEvent("filechooser"), page.locator(`[data-atlas="${bouton}"]`).click()]);
+  await choix.setFiles(fichier);
+}
+
+/**
+ * Une photo ou un PDF se lisent par l'IA, absente des suites : « Devis gardé »
+ * s'affiche. Là où une clé est posée, la lecture rend des lignes, qu'on laisse.
+ */
+async function lireOuLaisser(page: Page) {
+  const gardé = page.getByText("Cause n’a pas pu en lire les prix");
+  const lu = page.locator('[data-atlas="lu-sur-le-devis"]');
+  await Promise.race([gardé.waitFor(), lu.waitFor()]);
+  if (await lu.count()) await page.locator('[data-atlas="laisser-le-devis"]').click();
+}
+
+async function boutonPrendre(page: Page): Promise<string> {
+  return espaces(await page.locator('[data-atlas="prendre-les-prix"]').innerText());
+}
+
+/** Les espaces insécables des montants (« 1 234,56 € ») lus comme des espaces. */
+function espaces(texte: string): string {
+  return texte.replace(/\s+/g, " ").trim();
+}
+
+type PrixEnBase = { nom: string; unite: string; prix: string; avant: string | null; source: string; devis_recu_id: string | null };
+
+async function prixActifs(pool: Pool, societeId: string): Promise<PrixEnBase[]> {
+  const { rows } = await pool.query<PrixEnBase>(
+    `SELECT nom, unite, prix_ht::text AS prix, prix_avant::text AS avant, source, devis_recu_id
+       FROM prix_achat WHERE societe_id = $1 AND deleted_at IS NULL ORDER BY nom`,
+    [societeId]
+  );
+  return rows;
+}
+
+function resume(prix: PrixEnBase[]): string[] {
+  return prix.map((p) => `${p.nom}|${p.unite}|${p.prix}|${p.avant ?? ""}`);
+}
+
+async function idDeLaSociete(pool: Pool, nom: string): Promise<string> {
+  const { rows } = await pool.query(`SELECT id FROM societes_achat WHERE nom = $1 AND deleted_at IS NULL`, [nom]);
+  assert.equal(rows.length, 1, `La société « ${nom} » n'est pas en base.`);
+  return rows[0].id;
+}
+
+async function idDuRecu(pool: Pool, societeId: string, nom: string): Promise<string> {
+  const { rows } = await pool.query(`SELECT id FROM devis_recus WHERE societe_id = $1 AND nom = $2 AND deleted_at IS NULL`, [societeId, nom]);
+  assert.equal(rows.length, 1, `Le document « ${nom} » n'est pas gardé.`);
+  return rows[0].id;
+}
+
+/**
+ * Sa capture du 16 décembre 2026, refaite : l'écran d'un téléphone (1080 ×
+ * 2340) où sa visionneuse sombre montre une page A4 blanche, avec la même
+ * teinte de bandes (41, 42, 47) relevée sur son image. Des traits sombres
+ * tiennent lieu de texte : ce qui compte est la forme de la page.
+ */
+async function captureDUnDevis(): Promise<Buffer> {
+  const L = 1080;
+  const H = 2340;
+  const haut = 406;
+  const bas = haut + Math.round(L / 0.707);
+  const pixels = Buffer.alloc(L * H * 3);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < L; x++) {
+      const k = (y * L + x) * 3;
+      const surLaPage = y >= haut && y < bas;
+      const texte = surLaPage && x > 90 && x < 900 && (y - haut) % 70 > 40 && (y - haut) % 70 < 56 && y < bas - 200;
+      const [r, g, b] = !surLaPage ? [41, 42, 47] : texte ? [40, 40, 40] : [255, 255, 255];
+      pixels[k] = r;
+      pixels[k + 1] = g;
+      pixels[k + 2] = b;
+    }
+  return sharp(pixels, { raw: { width: L, height: H, channels: 3 } }).png().toBuffer();
+}
+
+async function devisEnPdf(pages: number): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  const police = await doc.embedFont(StandardFonts.Helvetica);
+  for (let n = 1; n <= pages; n++) {
+    const p = doc.addPage([595, 842]);
+    p.drawText(`DEVIS ${M}, page ${n} sur ${pages}`, { x: 50, y: 780, size: 16, font: police, color: rgb(0, 0, 0) });
+    p.drawText(`Albizia julibrissin 14/16    3    235.00    705.00`, { x: 50, y: 720, size: 11, font: police });
+  }
+  return Buffer.from(await doc.save());
+}
+
+/** Un `.xlsx` minimal, tel qu'Excel en produit : textes partagés, nombres en cellules. */
+async function classeur(lignes: (string | number)[][]): Promise<Buffer> {
+  const textes: string[] = [];
+  const echappe = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const cellule = (v: string | number, ref: string) => {
+    if (typeof v === "number") return `<c r="${ref}"><v>${v}</v></c>`;
+    textes.push(v);
+    return `<c r="${ref}" t="s"><v>${textes.length - 1}</v></c>`;
+  };
+  const rangees = lignes.map(
+    (l, i) => `<row r="${i + 1}">${l.map((v, j) => cellule(v, `${String.fromCharCode(65 + j)}${i + 1}`)).join("")}</row>`
+  );
+  const entrees = [
+    { nom: "xl/worksheets/sheet1.xml", contenu: Buffer.from(`<?xml version="1.0"?><worksheet><sheetData>${rangees.join("")}</sheetData></worksheet>`) },
+    { nom: "xl/sharedStrings.xml", contenu: Buffer.from(`<?xml version="1.0"?><sst>${textes.map((t) => `<si><t>${echappe(t)}</t></si>`).join("")}</sst>`) },
+  ];
+  const morceaux: Uint8Array[] = [];
+  for await (const m of ecrireArchiveZip(entrees, new Date())) morceaux.push(m);
+  return Buffer.concat(morceaux);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

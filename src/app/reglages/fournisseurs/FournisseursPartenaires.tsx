@@ -1,8 +1,9 @@
 "use client";
 
 import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
-import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
@@ -52,6 +53,8 @@ import {
 } from "./actions";
 import type { SocieteProposee } from "./actions";
 import Picto from "@/components/atlas/reglages/Picto";
+import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
+import { visionneuseDuDocumentRecu } from "@/lib/visionneuse-pdf";
 
 export type SocieteVue = {
   id: string;
@@ -79,6 +82,32 @@ type Recu = {
 
 type Marges = { materiel: string | null; mainOeuvre: string | null };
 type Partie = "prix" | "devis" | "factures" | "demandes";
+const PARTIES: readonly Partie[] = ["prix", "devis", "factures", "demandes"];
+
+/**
+ * **La fiche ouverte se lit dans l'adresse** (`?fiche=…&partie=devis`), sa
+ * capture du 16 décembre 2026. « Voir » ouvre désormais le devis dans la
+ * visionneuse, un autre écran : gardée dans un état React seul, la fiche se
+ * serait refermée au retour, et il aurait fallu la rouvrir, retoucher
+ * « Devis », redescendre. C'est le geste de la feuille du planning
+ * (`PlanningClient.tsx`, `montrerLesPortes`) : l'adresse se retouche sans
+ * changer d'écran, et le journal la retient pour la flèche.
+ */
+function ficheDeLAdresse(question: string): { id: string | null; partie: Partie } {
+  const q = new URLSearchParams(question);
+  const partie = q.get("partie");
+  return { id: q.get("fiche"), partie: PARTIES.find((p) => p === partie) ?? "prix" };
+}
+
+function ecrireLaFiche(id: string | null, partie: Partie) {
+  const q = new URLSearchParams(window.location.search);
+  q.delete("fiche");
+  q.delete("partie");
+  if (id) q.set("fiche", id);
+  if (id && partie !== "prix") q.set("partie", partie);
+  const ecrit = q.toString();
+  retoucherLAdresse(ecrit ? `?${ecrit}` : window.location.pathname);
+}
 
 /** Ce qui a été tapé, surligné comme dans la liste des clients. */
 function Surligne({ texte, saisie }: { texte: string; saisie: string }) {
@@ -286,16 +315,25 @@ export default function FournisseursPartenaires({
   partenaires,
   marges,
   mois,
+  question,
 }: {
   fournisseurs: SocieteVue[];
   partenaires: SocieteVue[];
   marges: Marges;
   /** Le mois en cours, posé au serveur : l'horloge du téléphone peut différer. */
   mois: string;
+  /** La question de l'adresse, lue au serveur : la fiche qu'elle demande s'ouvre (`ficheDeLAdresse`). */
+  question: string;
 }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
-  const [rubrique, setRubrique] = useState<RubriqueAchat>("fournisseur");
+  // **L'adresse d'abord, le serveur en repli** : revenir de la visionneuse
+  // remonte l'écran sur le rendu serveur de l'ARRIVÉE, d'avant la fiche ouverte.
+  // L'adresse, elle, la porte (`PlanningClient.tsx`, même raison).
+  const [demandee, setDemandee] = useState(() => ficheDeLAdresse(typeof window === "undefined" ? question : window.location.search));
+  const [rubrique, setRubrique] = useState<RubriqueAchat>(() =>
+    partenaires.some((s) => s.id === demandee.id) ? "partenaire" : "fournisseur"
+  );
   const [saisie, setSaisie] = useState("");
   const [nouveau, setNouveau] = useState("");
   const [refus, setRefus] = useState<string | null>(null);
@@ -303,7 +341,18 @@ export default function FournisseursPartenaires({
     materiel: margeEnPourcent(marges.materiel),
     mainOeuvre: margeEnPourcent(marges.mainOeuvre),
   });
-  const [ouverte, setOuverte] = useState<string | null>(null);
+  const ouverte = demandee.id;
+  const setOuverte = (id: string | null) => {
+    ecrireLaFiche(id, "prix");
+    setDemandee({ id, partie: "prix" });
+  };
+  // La flèche de la visionneuse recule par l'historique : l'écran n'est pas
+  // remonté, et c'est l'adresse qui dit quelle fiche était ouverte.
+  useEffect(() => {
+    const relire = () => setDemandee(ficheDeLAdresse(window.location.search));
+    window.addEventListener("popstate", relire);
+    return () => window.removeEventListener("popstate", relire);
+  }, []);
   // Une fiche ouverte depuis une pièce cherchée s'ouvre sur cette pièce (sa
   // planche du 20 novembre 2026, « sa fiche s'ouvre sur ses terreaux »).
   const [rechercheDeLaFiche, setRechercheDeLaFiche] = useState("");
@@ -608,6 +657,8 @@ export default function FournisseursPartenaires({
         <Fiche
           key={fiche.id}
           societe={fiche}
+          partieDeDepart={demandee.partie}
+          onPartie={(p) => ecrireLaFiche(fiche.id, p)}
           rechercheDeDepart={rechercheDeLaFiche}
           rubrique={rubrique}
           generale={generale}
@@ -645,6 +696,8 @@ function PastilleDeMarge({ aDonner, children }: { aDonner: boolean; children: Re
  */
 function Fiche({
   societe,
+  partieDeDepart,
+  onPartie,
   rechercheDeDepart,
   rubrique,
   generale,
@@ -652,6 +705,9 @@ function Fiche({
   onFermer,
 }: {
   societe: SocieteVue;
+  /** La partie que l'adresse demande : « Devis » au retour de la visionneuse. */
+  partieDeDepart: Partie;
+  onPartie: (p: Partie) => void;
   /** Ce qu'il cherchait quand la pièce l'a menée ici : la fiche s'ouvre dessus. */
   rechercheDeDepart: string;
   rubrique: RubriqueAchat;
@@ -664,7 +720,7 @@ function Fiche({
   // La lecture d'un document a sa propre attente : régler la marge pendant
   // ce temps n'affiche pas « Atlas lit le devis », et l'inverse non plus.
   const [lectureEnCours, demarrerLecture] = useTransition();
-  const [partie, setPartie] = useState<Partie>("prix");
+  const [partie, setPartie] = useState<Partie>(partieDeDepart);
   const [saisie, setSaisie] = useState(rechercheDeDepart);
   const [periode, setPeriode] = useState(mois);
   const [margeTapee, setMargeTapee] = useState(margeEnPourcent(societe.marge));
@@ -676,7 +732,6 @@ function Fiche({
   const [refus, setRefus] = useState<string | null>(null);
   const [article, setArticle] = useState({ nom: "", unite: UNITES_ACHAT[rubrique][0], prix: "" });
   const [nomDevis, setNomDevis] = useState("");
-  const [vu, setVu] = useState<string | null>(null);
   const [lu, setLu] = useState<{
     devisId: string;
     lignes: LigneDevisLue[];
@@ -891,11 +946,15 @@ function Fiche({
           valeur={partie}
           onChoix={(p) => {
             setPartie(p);
+            onPartie(p);
             setSaisie("");
-            // Ce qui a été lu sur un devis ne s'affiche pas sous les factures.
+            // Ce qui a été lu sur un devis ne s'affiche pas sous les factures,
+            // ni le refus d'une autre partie : « Donnez son nom. », laissé par
+            // un prix tapé sans nom, restait en rouge sous les devis (sa
+            // capture du 16 décembre 2026).
             setLu(null);
             setLuRien(false);
-            setVu(null);
+            setRefus(null);
           }}
         />
 
@@ -1177,15 +1236,20 @@ function Fiche({
                             : `Reçu le ${d.recuLe}, ${d.nature === "photo" ? "Photo" : d.fichierNom ?? "PDF"}`}
                         </small>
                       </span>
-                      {d.nature === "photo" ? (
-                        <button
-                          type="button"
-                          onClick={() => setVu(vu === d.id ? null : d.id)}
-                          className="min-h-[44px] flex-none pl-2 text-[15.5px] font-semibold"
+                      {/* **Une photo ou un PDF s'ouvrent dans la visionneuse**
+                          (sa capture du 16 décembre 2026) : la photo restait
+                          sous la liste, dans un cadre de 340 px qu'on ne
+                          pouvait pas agrandir, et le PDF partait dans un
+                          onglet du navigateur. Un tableur se télécharge. */}
+                      {d.nature !== "tableur" ? (
+                        <Link
+                          href={visionneuseDuDocumentRecu({ id: d.id, genre: facture ? "facture" : "devis", nom: d.nom, societe: societe.nom })}
+                          data-atlas="voir-le-document"
+                          className="flex min-h-[44px] flex-none items-center pl-2 text-[15.5px] font-semibold"
                           style={{ color: colors.or }}
                         >
                           Voir
-                        </button>
+                        </Link>
                       ) : (
                         <a
                           href={`/reglages/fournisseurs/devis/${d.id}`}
@@ -1200,11 +1264,6 @@ function Fiche({
                     </div>
                   )}
                 />
-              </div>
-            )}
-            {vu && (
-              <div className="mt-3 overflow-hidden rounded-[6px]" style={{ backgroundColor: colors.card }}>
-                <Image src={`/reglages/fournisseurs/devis/${vu}`} alt={facture ? "La facture" : "Le devis"} width={860} height={680} unoptimized className="block h-auto max-h-[340px] w-full bg-white object-contain" />
               </div>
             )}
           </>

@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
+
+`ARCHITECTURE.md` §706, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
+
+- **un document reçu s'ouvre par `visionneuseDuDocumentRecu`** (`src/lib/visionneuse-pdf.ts`), jamais en aperçu sous la liste ni dans un nouvel onglet : c'est ce qui donne le zoom et le retour à la fiche. La photo y est peinte par `photoDuDocument` (`VisionneusePdf.tsx`), qui lit le type de la réponse ;
+- **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
+- **un montant lu passe par `montantLu`**, à la lecture comme à la revalidation du serveur (`prendreLesLignes`). `lirePrixHt` reste celle du prix TAPÉ (elle accepte zéro, sciemment, voir `TODO.md`) ;
+- **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
+- **le journal ne garde qu'une trace par écran consécutif** (`journalApresVisite`) : deux traces de la même fiche faisaient revenir à la plus ancienne. Ce défaut ne se voyait QUE sur la version bâtie : une suite de retour se joue dans le lanceur (`npm run test:e2e -- --seulement …`), pas seulement contre `next dev` ;
+- **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin.
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 
 `ARCHITECTURE.md` §705, migration 0236. Avant d'y toucher :

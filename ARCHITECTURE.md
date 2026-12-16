@@ -41006,3 +41006,65 @@ trois fichiers, 18 contrôles, 14 rouges sur le code d'avant),
 tous les moyens, remis ou non, sa table des comptes écrite à part pour mordre),
 `test-pour-mon-comptable.ts` (la remise), `test-banque-db.ts` (le « oui » relie,
 « Annuler » garde). Ce qui reste ouvert est dans `TODO.md`.
+
+## §706 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
+
+**Sa capture du 16 décembre 2026** : un devis reçu, montré entre deux bandes
+noires, qu'il ne pouvait pas agrandir. Les bandes étaient DANS le fichier : la
+capture d'écran d'un PDF ouvert dans la visionneuse sombre de son téléphone.
+Cause la montrait telle quelle, dans un aperçu de 340 px posé sous la liste,
+et la page de l'appli interdit le zoom du navigateur (`maximumScale: 1`).
+
+**La règle.** « Voir » ouvre tout document reçu (photo ou PDF) dans
+`/documents/pdf`, comme une facture : même zoom à deux doigts, même « Page
+entière », même flèche de retour. L'adresse se fabrique à un seul endroit
+(`visionneuseDuDocumentRecu`, `src/lib/visionneuse-pdf.ts`), que la fiche et
+l'assistant emploient. Un tableur garde son téléchargement.
+
+**La découpe des bandes est une règle pure** (`src/lib/bandes-d-une-capture.ts`),
+jouée à l'affichage sur une copie réduite à 360 px :
+
+| | |
+|---|---|
+| ce qui se retire | une bande UNIFORME (16 de tolérance par canal) et PLUS SOMBRE que le papier (luminance sous 200), d'au moins 2 % du côté et 3 px |
+| ce qui reste | une marge blanche, une photo sur une table (pas uniforme), un trait fin |
+| la garde | plus d'un quart de l'image : rien ne se coupe |
+| la rangée du bord | mêlée de bande et de page à l'échelle réduite, elle part avec la bande (sans quoi un fil sombre restait au bord) |
+
+**Le fichier gardé n'est jamais modifié** : l'original est la preuve de ce que
+le fournisseur a envoyé, et une découpe qui se tromperait couperait une ligne
+du devis pour toujours. À l'écran, une erreur se corrige au prochain lot.
+
+**La fiche ouverte et sa partie vivent dans l'adresse** (`?fiche=…&partie=…`),
+écrites par `retoucherLAdresse` (`journal-navigateur.ts`), qui garde la marque
+de provenance : un `replaceState(null)` l'effaçait, et la flèche du retour ne
+pouvait plus reculer vers la fiche. Le refus d'une partie s'efface en changeant
+de partie (« Donnez son nom. » restait sous les devis).
+
+**Un écran retouché laisse UNE trace dans le journal** (`journalApresVisite`,
+`src/lib/journal-de-navigation.ts`). Ouvrir la fiche puis choisir « Devis »
+laissait deux traces du même écran ; revenu d'un premier document, l'atterrissage
+(`journalJusquACetEcran`) coupait à la plus ancienne, et la flèche du document
+suivant rouvrait la fiche sur « Prix ». Vu sur la version bâtie seulement (en
+développement, le hasard de l'ordre des effets le cachait). La trace du même
+écran se remplace désormais par l'adresse nouvelle : c'est la règle « un écran
+qu'on feuillette reste un seul écran » que le journal disait déjà, tenue là où
+il se range, et non plus seulement à la lecture (`pagePrecedente`). Le planning
+(`?chantier=…`, puis un jour feuilleté) avait la même pente.
+
+**Les prix lus d'un devis se comptent en décimal** (`decimal.js`), de la
+lecture à la remise : `1 − 7/100` vaut 0,9299… en virgule flottante, et
+`Number("1.005").toFixed(2)` rend 1.00. `montantLu` (`import-tarifs.ts`) est la
+seule règle d'un montant lu : elle refuse zéro, accepte « € HT » et les
+milliers, arrondit au centime le plus proche ; la lecture par l'IA et la
+revalidation du serveur (`prendreLesLignes`) l'emploient toutes les deux.
+
+**Un PDF de fournisseur n'a pas de plafond de pages** (`refusDuPdfDepose(brut,
+null)`) : celui par défaut est celui d'une attestation (quatre pages, avec son
+message). Les 8 Mo du fichier bornent déjà tout.
+
+Suites : `test-fournisseurs-devis-e2e.ts` (son parcours, treize étapes, la base
+au centime ; vue rouge sur chacun des quatre correctifs), `test-bandes-d-une-capture.ts`,
+`test-devis-fournisseur-lu.ts`, `test-import-tarifs.ts`. Ce qui reste ouvert
+(deux devis du même fournisseur, la visionneuse de l'assistant, les plafonds de
+l'arrosage et des véhicules) est dans `TODO.md`.

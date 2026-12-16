@@ -37,6 +37,16 @@ cas("les formes réelles sont comprises", () => {
   assert.equal(montantLu("400,00 € HT"), "400.00");
 });
 
+cas("un prix à trois décimales s'arrondit au centime le plus proche, jamais en dessous", () => {
+  // **Trouvé le 16 décembre 2026 en éprouvant ses fournisseurs.** Le montant
+  // passait par un nombre à virgule flottante : 1,005 y vaut 1,00499…, et
+  // `toFixed(2)` rendait 1,00. Une pépinière qui facture 0,125 € la pièce
+  // devenait 0,12 € dans ses prix, un centime de perdu par pièce.
+  assert.equal(montantLu("1,005"), "1.01");
+  assert.equal(montantLu("0,125"), "0.13");
+  assert.equal(montantLu("12,345"), "12.35");
+});
+
 cas("ce qui n'est pas un prix ne devient pas un prix", () => {
   // **Le contrôle central.** Prendre « le premier nombre » ferait entrer 12 €
   // pour « 12/03 » et 400 € pour « 400-500 » — des montants que personne n'a

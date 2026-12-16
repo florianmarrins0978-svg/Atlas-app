@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { auMetreLineaire, lireAdresseMail, lirePrixHt, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
-import type { LectureTableau } from "./import-tarifs";
+import { montantLu, type LectureTableau } from "./import-tarifs";
 
 /**
  * CE QUE L'IA A LU SUR UN DEVIS REÇU d'un fournisseur ou d'un partenaire, en
@@ -63,6 +63,22 @@ function uniteDeLaRubrique(brut: string | null, rubrique: RubriqueAchat): string
   return siennes[0];
 }
 
+/**
+ * Le prix net d'une remise imprimée sur la ligne, au centime le plus proche.
+ *
+ * **En décimal du début à la fin** (16 décembre 2026) : `1 - 7 / 100` vaut
+ * 0,92999… en virgule flottante, et 7 % sur 50,50 € donnaient 46,96 € au lieu
+ * de 46,97 €. Une remise illisible, nulle ou totale ne s'applique pas : le prix
+ * imprimé reste, et rien ne se devine.
+ */
+function apresRemise(prixHt: string, remise: string | null): string {
+  const r = remise === null ? "" : remise.replace(/[\s%]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(r)) return prixHt;
+  const taux = new Decimal(r);
+  if (taux.lessThanOrEqualTo(0) || taux.greaterThanOrEqualTo(100)) return prixHt;
+  return new Decimal(prixHt).times(new Decimal(100).minus(taux)).dividedBy(100).toFixed(2);
+}
+
 /** Le texte du modèle, transformé en lignes, ou `null` s'il n'en rend aucune. */
 export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAchat): DevisLu | null {
   const debut = texte.indexOf("{");
@@ -87,15 +103,22 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
   for (const l of brut.lignes as Record<string, unknown>[]) {
     const designation = chaine(l?.designation);
     const prix = chaine(l?.prix_unitaire_ht);
-    const prixHt = prix === null ? null : lirePrixHt(prix.replace(/€/g, ""));
+    // **Le prix d'une ligne se lit comme sur un tableur** (`montantLu`) : une
+    // seule règle pour la même ligne de devis, qu'elle vienne d'une photo ou
+    // d'un fichier Excel. Elle refuse zéro, qu'un modèle recopierait d'une
+    // colonne « Montant » vide, et lit « 235,00 € HT ».
+    const prixHt = prix === null ? null : montantLu(prix);
     if (!designation || prixHt === null) {
       ecartees++;
       continue;
     }
-    const remise = chaine(l?.remise_pourcent);
-    const r = remise === null ? null : Number(remise.replace(",", ".").replace("%", ""));
-    const net = r !== null && Number.isFinite(r) && r > 0 && r < 100 ? new Decimal(prixHt).times(1 - r / 100).toDecimalPlaces(2).toFixed(2) : prixHt;
-    lignes.push({ designation, reference: chaine(l?.reference), quantite: chaine(l?.quantite), unite: uniteDeLaRubrique(chaine(l?.unite), rubrique), prixHt: net });
+    lignes.push({
+      designation,
+      reference: chaine(l?.reference),
+      quantite: chaine(l?.quantite),
+      unite: uniteDeLaRubrique(chaine(l?.unite), rubrique),
+      prixHt: apresRemise(prixHt, chaine(l?.remise_pourcent)),
+    });
   }
   const total = (v: unknown) => {
     const t = chaine(v);

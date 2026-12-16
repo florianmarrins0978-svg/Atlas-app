@@ -134,16 +134,21 @@ export function lireLeJournal(brut: string | null | undefined): string[] {
  * Quand la flèche est appuyée, elle le dit elle-même — voir
  * `journalSansCetEcran`. Ici, on ne fait que noter les pas.
  *
- * Reste un seul cas particulier : **la même adresse que la dernière** — un
- * rechargement, ou une adresse réécrite sur place. Rien ne s'est passé, et le
- * journal ne bouge pas. Sans cela, recharger vingt fois un écran obligerait à
- * reculer vingt fois pour en sortir.
+ * Reste un seul cas particulier : **le même écran que le dernier pas** — un
+ * rechargement, une fiche ouverte dans l'adresse, une partie choisie, un
+ * trimestre feuilleté. Ce n'est pas un pas de plus : sa trace se REMPLACE par
+ * l'adresse nouvelle. Sans cela, recharger vingt fois un écran obligerait à
+ * reculer vingt fois pour en sortir ; et les traces anciennes d'un même écran
+ * restaient derrière la dernière, où l'atterrissage s'arrêtait
+ * (`journalJusquACetEcran`) : revenue d'un devis, la fiche d'un fournisseur
+ * se rouvrait sur « Prix » au lieu de « Devis » (16 décembre 2026).
  */
 export function journalApresVisite(journal: readonly string[], chemin: string): string[] {
   const propre = journal.map(cheminInterne).filter((c): c is string => c !== null);
   const courant = cheminInterne(chemin);
   if (courant === null) return propre;
-  if (propre[propre.length - 1] === courant) return propre;
+  const dernier = propre[propre.length - 1];
+  if (dernier !== undefined && ecranDe(dernier) === ecranDe(courant)) return [...propre.slice(0, -1), courant];
   return [...propre, courant].slice(-PLAFOND_JOURNAL);
 }
 

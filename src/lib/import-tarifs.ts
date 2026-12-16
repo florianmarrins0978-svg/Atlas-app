@@ -1,3 +1,5 @@
+import Decimal from "decimal.js";
+
 // Reprendre une liste de prix que l'artisan a déjà, plutôt que la lui faire
 // retaper.
 //
@@ -65,8 +67,11 @@ export function montantLu(brut: string): string | null {
   // des prix, et les accepter en prenant le premier nombre ferait entrer un
   // montant que personne n'a écrit.
   if (!/^-?\d+(\.\d+)?$/.test(nettoye)) return null;
-  const valeur = Number(nettoye);
-  if (!Number.isFinite(valeur) || valeur <= 0) return null;
+  // **En décimal exact, jamais en virgule flottante** (16 décembre 2026) :
+  // `Number("1.005").toFixed(2)` rend « 1.00 », la pièce à 0,125 € devenait
+  // 0,12 €. `Decimal` arrondit au centime le plus proche, demi vers le haut.
+  const valeur = new Decimal(nettoye);
+  if (valeur.lessThanOrEqualTo(0)) return null;
   return valeur.toFixed(2);
 }
 

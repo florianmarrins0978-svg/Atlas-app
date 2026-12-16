@@ -55,8 +55,18 @@ function vue(s: SocieteComplete): SocieteVue {
  * **La rubrique refuse un non-propriétaire avant de lire quoi que ce soit**,
  * comme « Mes tarifs » : ce sont ses prix d'achat et ses marges.
  */
-export default async function FournisseursPage() {
+export default async function FournisseursPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await garderLaPage();
+  // La fiche que l'adresse demande (`?fiche=…&partie=devis`) : l'écran la relit
+  // lui-même, qui seul connaît les sociétés et les parties.
+  const params = await searchParams;
+  const question = new URLSearchParams(
+    Object.entries(params).flatMap(([cle, v]) => (typeof v === "string" ? [[cle, v]] : []))
+  ).toString();
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) {
     return (
@@ -89,6 +99,7 @@ export default async function FournisseursPage() {
           partenaires={partenaires.map(vue)}
           marges={marges}
           mois={moisEnCours()}
+          question={question}
         />
       </div>
     </div>

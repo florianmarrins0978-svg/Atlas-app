@@ -4,6 +4,19 @@
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
 
+## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : UNE QUESTION À LUI, ET QUATRE RESTES
+
+Le lot (`ARCHITECTURE.md` §706, `docs/lot-fournisseurs-devis-recus.md`) est sur la branche, sa batterie complète attend son « oui ». Ce qui reste :
+
+| | |
+|---|---|
+| **sa décision** | le même article sur deux devis du même fournisseur fait deux prix : seul `prendreLesLignes` d'une FACTURE remplace (`rapprocherDuPrix`). Au chiffrage, `prixAchatsProposes` prend le moins cher, qui peut être l'offre la plus ancienne. Faut-il qu'un devis plus récent du même fournisseur remplace aussi, l'ancien barré ? Rien n'est codé |
+| le prix tapé | `ajouterPrixAction` lit par `lirePrixHt` : 0,00 € passe, « 8 € » est refusé. Le lui proposer avant de changer |
+| l'assistant | `pieceDuFournisseur` ouvre encore la PHOTO d'un devis reçu dans `VisionneusePhoto` (sans zoom) ; le PDF passe déjà par la visionneuse |
+| l'arrosage | `src/app/paysage/arrosage/actions-fournisseurs.ts` lit un devis fournisseur avec le plafond d'une attestation (4 pages, son message). Lire `.claude/rules/arrosage.md` avant |
+| les véhicules | `src/app/reglages/vehicules/actions.ts` : même plafond, même message d'attestation sur un document de véhicule |
+| le journal | un écran revisité PLUS LOIN (accueil, fiche, devis, fiche, document) : revenu du document par la flèche, l'atterrissage coupe à la première visite de la fiche, et la flèche suivante saute le devis. Défaut d'avant ce lot (`journalJusquACetEcran` prend la première jumelle) ; ce lot n'a réglé que les traces consécutives |
+
 ## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
 Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La photo est la facture d'un confrère (celle du 7 décembre, voir « Le logo à sa place » plus bas) : noir sur blanc, police Calibri, un logo dessiné en grand au milieu de l'en-tête, le même en pâle derrière le tableau, le pied centré.

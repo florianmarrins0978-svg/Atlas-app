@@ -28,6 +28,7 @@ import {
 import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lirePrixHt, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
+import { montantLu } from "@/lib/import-tarifs";
 import {
   lignesDuTableau,
   rapprocherDuPrix,
@@ -266,7 +267,11 @@ async function preparerLeFichier(
     };
   } else if (mime === "application/pdf") {
     const brut = new Uint8Array(await fichier.arrayBuffer());
-    const refusPdf = await refusDuPdfDepose(brut);
+    // Aucun plafond de pages (`null`) : celui par défaut est celui d'une
+    // attestation, quatre pages. Un devis de cinq pages était refusé avec
+    // « une attestation en tient une ou deux » (16 décembre 2026,
+    // `test-fournisseurs-devis-e2e.ts`). Les 8 Mo du fichier bornent déjà tout.
+    const refusPdf = await refusDuPdfDepose(brut, null);
     if (refusPdf) return { ok: false, raison: refusPdf };
     pret = { octets: Buffer.from(brut), extension: ".pdf", mimeRange: mime, nature: "pdf", nomDuFichier: fichier.name.slice(0, 160), luDuTableur: null };
   } else {
@@ -381,7 +386,9 @@ async function prendreLesLignes(
   let refuses = 0;
   for (const l of lignes.slice(0, 200)) {
     const nom = l.designation?.replace(/\s+/g, " ").trim().slice(0, 160);
-    const prixHt = lirePrixHt(String(l.prixHt ?? ""));
+    // La règle qui a lu la ligne la relit ici (`montantLu`) : un prix à zéro
+    // venu du navigateur est refusé comme il l'aurait été sur le devis.
+    const prixHt = montantLu(String(l.prixHt ?? ""));
     if (!nom || prixHt === null || !UNITES_ACHAT[societe.rubrique].includes(l.unite)) {
       refuses++;
       continue;
