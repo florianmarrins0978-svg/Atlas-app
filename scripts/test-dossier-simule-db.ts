@@ -1,33 +1,26 @@
 import assert from "node:assert/strict";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import * as chantiersRepo from "../src/server/repositories/chantiers";
-import * as clientsRepo from "../src/server/repositories/clients";
-import * as devisRepo from "../src/server/repositories/devis";
-import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { emettreFacture, releveTvaCollectee, terminerChantier } from "../src/server/repositories/factures";
-import { noterPaiement, reglementsRecus } from "../src/server/repositories/paiements-facture";
+import { releveTvaCollectee } from "../src/server/repositories/factures";
+import { reglementsRecus } from "../src/server/repositories/paiements-facture";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
-import { ajouterMouvements, confirmerLaLigneRecue, type MouvementEnBase } from "../src/server/repositories/banque";
+import { ajouterMouvements, confirmerLaLigneRecue } from "../src/server/repositories/banque";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
 import { ajouterDevisRecu, creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
 import {
   appliquerCheckUp,
   joindreFactureHorsAtlas,
   joindreFactureRecue,
-  lignesDuReleve,
   marquerTicketPerdu,
   poserCategorie,
   poserMotif,
   relierTicket,
 } from "../src/server/repositories/pour-mon-comptable";
-import { composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { composerLeDossier } from "../src/server/dossier-comptable";
 import { lireClasseur } from "../src/server/import/lire-classeur";
-import type { Feuille } from "../src/lib/xlsx";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
+import { arrondi, colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe as ligneDeLaBanque, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LE DOSSIER DU COMPTABLE, SIMULÉ SUR UN MOIS ENTIER
@@ -71,94 +64,11 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-type Ctx = { utilisateurId: string; entrepriseId: string };
 const MAINTENANT = new Date("2026-12-02T10:00:00Z");
 const DU = "2026-11-01";
 const AU = "2026-11-30";
 const NOVEMBRE = { du: DU, au: AU, debut: null, apres: null, jusqua: null };
-const le = (jour: string) => new Date(`${jour}T10:00:00Z`);
-const arrondi = (n: number) => Math.round(n * 100) / 100;
-
-/** Une facture émise pour de bon, ses lignes à leurs taux. */
-async function vendre(ctx: Ctx, client: string, lignes: { ht: string; taux: string }[], jour: string) {
-  const c = await clientsRepo.creerClient(ctx, { nom: client, telephone: "0612345678" });
-  const chantier = await chantiersRepo.creerChantier(ctx, { nom: `Chez ${client}`, adresseChantier: "5 rue des Lilas", clientId: c.id });
-  for (const [i, l] of lignes.entries()) await prixRepo.ajouterLignePrix(ctx, chantier.id, `Travaux ${i + 1}`, l.ht, { tauxTva: l.taux });
-  const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
-  await devisRepo.envoyerDevis(ctx, devis.id);
-  const f = await emettreFacture(ctx, (await terminerChantier(ctx, chantier.id, le(jour))).id, le(jour));
-  assert.ok(f?.id && f.numeroCommercial, `la facture de ${client} n'est pas émise : la simulation ne mesure rien`);
-  return { id: f.id as string, numero: f.numeroCommercial as string, client };
-}
-
-async function noter(ctx: Ctx, factureId: string, demande: Parameters<typeof noterPaiement>[2]) {
-  const r = await noterPaiement(ctx, factureId, demande);
-  assert.ok(r.ok, `paiement refusé : ${!r.ok ? r.raison : ""}`);
-}
-
-const ligneBanque = (cle: string, jour: string, montant: string, sens: "entree" | "sortie", libelle: string): MouvementEnBase => ({
-  cle,
-  date: jour,
-  montant,
-  sens,
-  contrepartie: null,
-  libelle,
-});
-
-async function ligneDe(ctx: Ctx, libelle: string) {
-  const l = (await lignesDuReleve(ctx, DU, AU)).find((x) => x.libelle === libelle);
-  assert.ok(l, `la ligne « ${libelle} » est introuvable : la simulation ne mesure rien`);
-  return l;
-}
-
-// ─── Le FEC relu, colonne par colonne ────────────────────────────────────────
-
-type LigneFec = { [colonne: string]: string | number; debit: number; credit: number } & Partial<Record<"CompteNum" | "CompteLib" | "CompAuxLib" | "EcritureLib" | "EcritureLet", string>>;
-function lireFec(texte: string): LigneFec[] {
-  const [entete, ...lignes] = texte.split(/\r?\n/).filter((l) => l.length > 0);
-  const noms = entete!.split("\t");
-  return lignes.map((l) => {
-    const cases = l.split("\t");
-    const o = Object.fromEntries(noms.map((n, i) => [n, cases[i] ?? ""])) as Record<string, string>;
-    const nombre = (v: string) => Number(v.replace(",", "."));
-    return { ...o, debit: nombre(o.Debit!), credit: nombre(o.Credit!) };
-  });
-}
-/** Ce qu'un compte a bougé au débit, moins au crédit. */
-const solde = (fec: LigneFec[], compte: string, filtre: (l: LigneFec) => boolean = () => true) =>
-  arrondi(fec.filter((l) => l.CompteNum === compte && filtre(l)).reduce((s, l) => s + l.debit - l.credit, 0));
-const totalAu = (fec: LigneFec[], compte: string, cote: "debit" | "credit") =>
-  arrondi(fec.filter((l) => l.CompteNum === compte).reduce((s, l) => s + l[cote], 0));
-
-// ─── Le PDF relu ─────────────────────────────────────────────────────────────
-
-async function texteDuPdf(octets: Uint8Array): Promise<string> {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const standardFontDataUrl = `${pathToFileURL(path.resolve("node_modules/pdfjs-dist/standard_fonts")).href}/`;
-  const doc = await pdfjs.getDocument({ data: octets.slice(), standardFontDataUrl }).promise;
-  const pages: string[] = [];
-  for (let i = 1; i <= doc.numPages; i++) {
-    const items = (await (await doc.getPage(i)).getTextContent()).items.flatMap((x) => ("str" in x ? [x.str] : []));
-    pages.push(items.join(" "));
-  }
-  return pages.join("\n");
-}
-/** Le texte sans aucune espace : « 6 040,00 € » se lit « 6040,00€ », quelle que soit l'espace posée. */
-const serre = (t: string) => t.replace(/\s+/g, "");
-
-// ─── L'Excel relu ────────────────────────────────────────────────────────────
-
-const valeur = (c: Feuille["lignes"][number][number]) => (c.t === "nombre" || c.t === "formule" ? c.v : c.t === "vide" ? "" : c.v);
-function onglet(d: DossierCompose, nom: string): (string | number)[][] {
-  const f = d.feuilles.find((x) => x.nom === nom);
-  assert.ok(f, `l'onglet ${nom} manque`);
-  return f.lignes.map((r) => r.map(valeur));
-}
-const colonne = (rangees: (string | number)[][], titre: string) => {
-  const i = rangees[0]!.indexOf(titre);
-  assert.ok(i >= 0, `la colonne « ${titre} » manque : ${JSON.stringify(rangees[0])}`);
-  return i;
-};
+const ligneDe = (ctx: Ctx, libelle: string) => ligneDeLaBanque(ctx, libelle, DU, AU);
 
 async function main() {
   await nettoyerBase();
@@ -259,6 +169,10 @@ async function main() {
 
   await test("aucune ligne n'attend sa pièce : toutes sont dans les trois fichiers", () => {
     assert.equal(d.enAttente, 0);
+  });
+
+  await test("le FEC tient son format, ligne par ligne et écriture par écriture", () => {
+    assert.deepEqual(fautesDeFormat(d.fec, DU, AU), []);
   });
 
   await test("chaque écriture du FEC tombe juste", () => {
@@ -364,15 +278,9 @@ async function main() {
   });
 
   await test("l'Excel : la balance des comptes est celle du FEC", () => {
+    assert.deepEqual(ecartsDeLaBalance(d, fec), []);
     const c = onglet(d, "Comptes");
     const compte = colonne(c, "Compte");
-    const s = c[0]!.findIndex((t) => /^Solde/.test(String(t)));
-    assert.ok(s >= 0, `pas de colonne de solde : ${JSON.stringify(c[0])}`);
-    const ecarts = c
-      .slice(1)
-      .filter((r) => /^\d+$/.test(String(r[compte])))
-      .flatMap((r) => (arrondi(Number(r[s])) === solde(fec, String(r[compte])) ? [] : [`${r[compte]} : Excel ${r[s]}, FEC ${solde(fec, String(r[compte]))}`]));
-    assert.deepEqual(ecarts, []);
     for (const n of ["5112", "5115", "530", "44571", "44574", "44566", "512"]) assert.ok(c.some((r) => String(r[compte]) === n), `le compte ${n} manque à la balance`);
   });
 
@@ -393,8 +301,7 @@ async function main() {
   });
 
   await test("le PDF : ce qui est encaissé, c'est tout ce qui a été payé en novembre", () => {
-    // Les quatre chiffres de la première page, dans leur ordre, sous leurs titres.
-    const quatre = pdf.match(/FACTURÉHORSTAXE([^€]+€)ENCAISSÉ([^€]+€)RESTEDÛ([^€]+€)DÉPENSES([^€]+€)/)?.slice(1);
+    const quatre = quatreChiffres(pdf);
     // Encaissé : 1 440 + 1 100 + 600 + 360 + 800 + 960 + 480 + 300.
     assert.deepEqual(quatre, ["7550,00€", "+6040,00€", "3300,00€", "-2685,00€"]);
   });
