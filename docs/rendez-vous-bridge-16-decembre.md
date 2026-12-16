@@ -130,7 +130,8 @@ c'est le minimum de 300 € qui coûte, pas le service.
    aux artisans, pas de la signature. Le branchement prend du temps, et des
    mois gratuits passés sans artisan ne servent à rien.
 2. **La durée d'engagement**, et le préavis pour arrêter.
-3. **Le prix suit les artisans tant qu'on est sous le seuil** : par exemple
-   1,50 € par artisan relié, avec 150 € de plafond, jusqu'à ce que le forfait
-   devienne plus avantageux. C'est la demande qui compte le plus.
+3. **Le prix suit les artisans tant qu'on est sous le seuil** : 1,50 € par
+   artisan relié, sans minimum, jusqu'à 200. À 200 artisans, ça fait leurs
+   300 € : Bridge ne perd rien à terme, et Cause ne paie pas pour des comptes
+   qui n'existent pas encore. C'est la demande qui compte le plus.
 4. Le contrat RGPD et la liste des banques pro couvertes (questions 4 et 8).
