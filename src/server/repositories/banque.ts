@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lte, ne, notExists, or } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { liaisonsBancaires, mouvementsBancaires, virementsRecus } from "../db/schema";
+import { liaisonsBancaires, mouvementsBancaires, paiementsFacture, virementsRecus } from "../db/schema";
 import type { Ctx } from "./context";
 import { noterPaiementDans, retirerPaiementDans } from "./paiements-facture";
 
@@ -165,7 +165,8 @@ export async function virementsDepuis(ctx: Ctx, depuis: string): Promise<Viremen
   });
 }
 
-export type ResultatReponse = { ok: true; paiementId?: string } | { ok: false; raison: string };
+/** `rattache` : le « oui » a relié la ligne à un règlement déjà noté, il n'en a pas noté de nouveau. */
+export type ResultatReponse = { ok: true; paiementId?: string; rattache?: boolean } | { ok: false; raison: string };
 
 /**
  * « Oui » : ce virement paie cette facture.
@@ -191,7 +192,49 @@ export async function confirmerVirement(
   });
 }
 
-/** Le règlement et la réponse, dans une transaction DÉJÀ ouverte où le virement est verrouillé. */
+/**
+ * Les règlements notés qu'aucune ligne de la banque n'apporte encore : ce
+ * qu'une remise peut venir payer (`remisesDesReglements`). Les espèces n'en
+ * sont jamais : elles se déposent par la caisse (« Espèces déposées »), une
+ * liasse pour plusieurs règlements.
+ */
+const sansRemise = (tx: DbOrTx) =>
+  and(
+    or(isNull(paiementsFacture.moyen), ne(paiementsFacture.moyen, "especes")),
+    notExists(
+      tx
+        .select({ id: virementsRecus.id })
+        .from(virementsRecus)
+        .where(and(eq(virementsRecus.paiementId, paiementsFacture.id), eq(virementsRecus.etat, "confirme")))
+    )
+  );
+
+export async function reglementsARemettre(ctx: Ctx): Promise<{ id: string; factureId: string; date: string; montant: string }[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    tx
+      .select({ id: paiementsFacture.id, factureId: paiementsFacture.factureId, date: paiementsFacture.datePaiement, montant: paiementsFacture.montant })
+      .from(paiementsFacture)
+      .where(sansRemise(tx))
+  );
+}
+
+/** Le « oui » qui relie la ligne au règlement déjà noté, dans une transaction DÉJÀ ouverte où le virement est verrouillé. */
+async function relierAuReglement(tx: DbOrTx, v: typeof virementsRecus.$inferSelect, r: { id: string; factureId: string }): Promise<ResultatReponse> {
+  await tx
+    .update(virementsRecus)
+    .set({ etat: "confirme", factureId: r.factureId, paiementId: r.id, rattache: true, reponduAt: new Date() })
+    .where(eq(virementsRecus.id, v.id));
+  return { ok: true as const, paiementId: r.id, rattache: true };
+}
+
+/**
+ * Le règlement et la réponse, dans une transaction DÉJÀ ouverte où le virement est verrouillé.
+ *
+ * **Un règlement déjà noté de ce montant, sur cette facture, et que rien
+ * n'apporte encore, EST celui que la ligne apporte** (sa planche du
+ * 15 décembre 2026) : un acompte noté à la main, puis vu par la banque. En
+ * noter un second ferait payer deux fois la même somme, et la TVA avec.
+ */
 async function confirmerDans(
   tx: DbOrTx,
   ctx: Ctx,
@@ -199,6 +242,14 @@ async function confirmerDans(
   factureId: string,
   montant: string
 ): Promise<ResultatReponse> {
+  const [deja] = await tx
+    .select({ id: paiementsFacture.id, factureId: paiementsFacture.factureId })
+    .from(paiementsFacture)
+    .where(and(eq(paiementsFacture.factureId, factureId), eq(paiementsFacture.montant, v.montant), lte(paiementsFacture.datePaiement, v.jour), sansRemise(tx)))
+    .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt))
+    .limit(1);
+  if (deja) return relierAuReglement(tx, v, deja);
+
   const note = await noterPaiementDans(tx, ctx, factureId, {
     date: v.jour,
     montant,
@@ -234,18 +285,51 @@ export async function confirmerLaLigneRecue(
   montant: string
 ): Promise<ResultatReponse> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [m] = await tx.select().from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).for("update");
-    if (!m || m.sens !== "entree") return { ok: false as const, raison: "Cette ligne n'existe plus." };
-    if (m.justification !== null) return { ok: false as const, raison: "Cette ligne est déjà justifiée." };
+    const v = await virementDeLaLigne(tx, ctx, mouvementId);
+    if (!v.ok) return v;
+    return confirmerDans(tx, ctx, v.virement, factureId, montant);
+  });
+}
 
-    await tx
-      .insert(virementsRecus)
-      .values({ entrepriseId: ctx.entrepriseId, cle: m.cle, jour: m.jour, montant: m.montant, payeur: m.contrepartie, libelle: m.libelle })
-      .onConflictDoNothing({ target: [virementsRecus.entrepriseId, virementsRecus.cle] });
-    const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.cle, m.cle)).for("update");
-    if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
-    if (v.etat === "confirme") return { ok: false as const, raison: "Ce virement paie déjà une facture." };
-    return confirmerDans(tx, ctx, v, factureId, montant);
+/**
+ * Le virement de l'accueil qui porte la ligne reçue, retrouvé par sa clé ou
+ * créé, et verrouillé : la ligne et l'accueil ne répondent qu'une fois.
+ */
+async function virementDeLaLigne(
+  tx: DbOrTx,
+  ctx: Ctx,
+  mouvementId: string
+): Promise<{ ok: true; virement: typeof virementsRecus.$inferSelect } | { ok: false; raison: string }> {
+  const [m] = await tx.select().from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).for("update");
+  if (!m || m.sens !== "entree") return { ok: false as const, raison: "Cette ligne n'existe plus." };
+  if (m.justification !== null) return { ok: false as const, raison: "Cette ligne est déjà justifiée." };
+
+  await tx
+    .insert(virementsRecus)
+    .values({ entrepriseId: ctx.entrepriseId, cle: m.cle, jour: m.jour, montant: m.montant, payeur: m.contrepartie, libelle: m.libelle })
+    .onConflictDoNothing({ target: [virementsRecus.entrepriseId, virementsRecus.cle] });
+  const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.cle, m.cle)).for("update");
+  if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
+  if (v.etat === "confirme") return { ok: false as const, raison: "Ce virement paie déjà une facture." };
+  return { ok: true as const, virement: v };
+}
+
+/**
+ * Le Check up relie une remise au règlement déjà noté qu'elle apporte
+ * (`remisesDesReglements`). Revérifié ici, sous verrou : le règlement peut
+ * avoir été relié ou retiré entre la lecture et l'écriture.
+ */
+export async function relierLaRemise(ctx: Ctx, mouvementId: string, paiementId: string): Promise<ResultatReponse> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const v = await virementDeLaLigne(tx, ctx, mouvementId);
+    if (!v.ok) return v;
+    const [r] = await tx
+      .select({ id: paiementsFacture.id, factureId: paiementsFacture.factureId })
+      .from(paiementsFacture)
+      .where(and(eq(paiementsFacture.id, paiementId), eq(paiementsFacture.montant, v.virement.montant), sansRemise(tx)))
+      .for("update");
+    if (!r) return { ok: false as const, raison: "Ce règlement est déjà apporté par une autre ligne." };
+    return relierAuReglement(tx, v.virement, r);
   });
 }
 
@@ -268,16 +352,19 @@ export async function ecarterVirement(ctx: Ctx, virementId: string): Promise<Res
  * Un « oui » défait retire le règlement qu'il avait noté, avec sa trace
  * (`retirerPaiementDans`, la ligne barrée de Ma TVA) : une erreur de doigt ne
  * laisse pas une TVA déclarée pour un argent qui n'était pas celui-là.
+ *
+ * Un « oui » qui avait RELIÉ un règlement déjà noté (`rattache`) le garde : le
+ * patron l'a noté lui-même, seule la ligne s'en détache.
  */
 export async function defaireReponse(ctx: Ctx, virementId: string): Promise<ResultatReponse> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.id, virementId)).for("update");
     if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
     if (v.etat === "nouveau") return { ok: true as const };
-    if (v.paiementId) await retirerPaiementDans(tx, ctx, v.paiementId);
+    if (v.paiementId && !v.rattache) await retirerPaiementDans(tx, ctx, v.paiementId);
     await tx
       .update(virementsRecus)
-      .set({ etat: "nouveau", factureId: null, paiementId: null, reponduAt: null })
+      .set({ etat: "nouveau", factureId: null, paiementId: null, rattache: false, reponduAt: null })
       .where(eq(virementsRecus.id, virementId));
     return { ok: true as const };
   });

@@ -76,56 +76,39 @@ puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
 indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
 hors du lot qui l'a relevé.
 
-## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
+## ⏳ UN PAIEMENT NOTÉ ENTRE PARTOUT : CE QUI RESTE APRÈS LA CORRECTION DU 16 DÉCEMBRE 2026
 
-Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
-payé », chèque, aucune banque reliée. Le registre des ventes (PDF, onglet
-Ventes de l'Excel) la dit payée, reste dû 0. **Le FEC n'a que l'écriture VT** :
-le 411 reste débiteur de 1 440 €, la TVA reste au 44574 alors que Ma TVA
-compte 240 € à payer en décembre, et la première page du PDF écrit
-« Encaissé 0,00 € » à côté de « Reste dû 0,00 € ». La cause est dans
-`src/lib/fec-import.ts` : un paiement ne s'écrit que depuis une ligne de
-banque (BQ) ou des espèces (CA, `ARCHITECTURE.md` §622). Or relier une banque
-n'est ouvert qu'au propriétaire de l'application tant que le contrat Enable
-Banking manque (`docs/A-FAIRE.md` §13) : **tous les autres comptes sont
-touchés.** Sa question 36 (`docs/QUESTIONS.md`) le lui dit.
+~~Un chèque ou un virement noté à la main n'entrait pas dans le FEC~~ (trouvé
+le 14 décembre 2026, planche `appli/soignee/un-paiement-note-va-partout.html`).
+**Corrigé le 16 décembre 2026**, sur son ordre (*« code la correction, joue la
+batterie »*) : le paiement noté est la seule source d'un encaissement, chacun au
+compte de son moyen ; la ligne de la banque ne fait que le remettre ; le Check
+up et son « oui » relient la remise d'un règlement déjà noté au lieu d'en noter
+un second ; « Encaissé » compte tous les règlements ; un compte garde un seul
+intitulé. `ARCHITECTURE.md` §703, `docs/lot-un-paiement-note-va-partout.md`.
+La simulation d'un mois entier (`test-dossier-simule-db.ts`) le tient.
 
-**Planche publiée le 15 décembre 2026, sa réponse attendue** :
-`appli/soignee/un-paiement-note-va-partout.html`, posée sur le vrai aperçu du
-dossier, aujourd'hui et corrigé, pour le chèque, le virement, la carte et les
-espèces, banque reliée ou non. Ses chiffres corrigés sortent d'un brouillon de
-la correction (FEC et PDF), passé par les vraies fonctions de l'Excel :
-les huit cas sont équilibrés, le 411 soldé, la TVA au 44571.
+**Ce qui reste ouvert, et personne ne l'a encore tranché :**
 
-**Deux défauts de plus, trouvés en la préparant, et prouvés dans le code** :
-la première page du PDF compte « Encaissé » sur les seules lignes de banque
-des clients (`dossier-comptable-pdf.ts`), donc **0 € aussi pour des espèces** ;
-et, banque reliée, la ligne qui apporte un chèque, une carte ou un virement
-déjà notés est refusée au Check up (`confirmerLaLigneRecue`, puis
-`refusDuPaiement` : « Il ne reste que 0.00 € à recevoir sur cette facture »),
-reste à justifier, et **le dossier ne s'arrête plus**.
-
-**La correction, vérifiée aux sources** (règlement ANC 2022-06, art. 1215-51
-et 1215-53 ; BOFiP BOI-TVA-BASE-20-20, § 40 et 50) : **un paiement noté est la
-seule source** d'un encaissement, et chaque document le lit. Chèque au 5112
-« chèques à encaisser » le jour où il est remis (c'est ce jour-là que la TVA
-est due, § 40), puis 512 contre 5112 au dépôt ; carte au 5115 (d'usage, hors
-de la liste officielle : un numéro que son comptable peut changer) jusqu'à la
-remise ; virement au 512 ; espèces au 530 comme aujourd'hui ; moyen non noté
-au 471. Banque reliée, la ligne qui apporte un paiement déjà noté se rattache
-à lui au lieu d'en créer un second, et ne crédite plus le 411. « Encaissé »
-compte tous les paiements de la période. Niveau 3 (argent). Le test rouge
-d'abord : un chèque noté, sans banque, doit solder le 411 et passer sa TVA
-au 44571. **Restera à régler dans le lot** : une remise de plusieurs chèques
-en une ligne de banque (le Check up ne choisit qu'une facture), et la
-commission d'une remise de carte (627). **Et un libellé par compte** (relevé
-le 16 décembre 2026 en relisant la planche) : le 44574 s'appelle « TVA sur
-encaissements, en attente, 20 % » dans la vente et « TVA sur encaissements,
-en attente » dans le règlement, et c'est déjà ainsi dans le FEC servi
-(`libelleTva` pour VT, `intitule` pour BQ et CA, `src/lib/fec-import.ts`). Un
-même CompteNum doit garder un seul CompteLib : un logiciel qui lit le FEC
-garde l'un des deux, et l'outil de contrôle des impôts peut le relever
-(non vérifié, à confirmer avec Test Compta Demat).
+- **une remise de plusieurs chèques en une seule ligne de banque** : le Check up
+  ne relie qu'un règlement au montant exact ; la ligne reste à justifier. Il
+  faudrait choisir plusieurs règlements pour une ligne : une planche d'abord ;
+- **la remise ambiguë d'une facture déjà soldée** : deux règlements du même
+  montant, et le Check up ne choisit pas. Le choix à la main
+  (`CarteARegarder.tsx`, liste de `facturesARapprocher`) ne montre que les
+  factures en attente : une facture soldée par ses règlements notés n'y est pas,
+  et la ligne ne se relie pas à la main. Une planche d'abord ;
+- **la commission d'une remise de carte (627)** : la banque verse 98,50 € pour
+  100 € payés ; la ligne ne tombe pas juste et reste à justifier ;
+- **les dossiers déjà arrêtés avant la correction** : un paiement noté avant
+  cette version, dans un dossier déjà arrêté, n'a jamais été écrit dans le FEC
+  de ce dossier. Sa remise, plus tard, écrit 512 contre 5112 (chèque) ou rien
+  (virement) : le 411 du comptable reste débiteur de ce règlement. Une écriture
+  de rattrapage dans le dossier suivant serait à décider avec son comptable ;
+- **5115 n'est pas dans le plan comptable** (d'usage, confiance 70 %) : son
+  comptable peut le changer dans Réglages, comptes ;
+- **60 jours entre le règlement et sa remise** (`JOURS_AVANT_LA_REMISE`) : un
+  jugement, pas une règle. Un chèque remis plus tard reste à relier à la main.
 
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 

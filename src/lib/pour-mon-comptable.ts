@@ -297,6 +297,64 @@ export function checkUp(sorties: readonly SortieAJustifier[], tickets: readonly 
   return verdicts;
 }
 
+// ─── La remise d'un règlement déjà noté ─────────────────────────────────────
+
+/** Une entrée de la banque qu'aucune facture n'explique encore. */
+export type EntreeAJustifier = { id: string; jour: string; montant: string };
+
+/** Un règlement noté sur une facture, qu'aucune ligne de la banque n'apporte encore. */
+export type ReglementARemettre = { id: string; date: string; montant: string };
+
+/**
+ * Combien de jours un règlement noté peut précéder la ligne qui le remet : un
+ * chèque gardé le temps de finir un chantier, une carte versée deux jours
+ * après. Au-delà, deux montants égaux se ressemblent par hasard, et c'est le
+ * patron qui dit.
+ */
+export const JOURS_AVANT_LA_REMISE = 60;
+
+/**
+ * LA REMISE D'UN CHÈQUE OU D'UNE CARTE DÉJÀ NOTÉS (sa planche « Un paiement
+ * noté va partout », 15 décembre 2026) : la ligne de la banque n'est pas un
+ * nouveau paiement, c'est l'argent du règlement noté qui arrive. Pour chaque
+ * entrée, le règlement qu'elle remet.
+ *
+ * **La même règle que les tickets** (`checkUp`) : le montant au centime, noté
+ * le jour même ou avant, et un seul de chaque côté. Deux règlements de 600 €,
+ * ou deux remises de 600 €, et rien ne se relie seul.
+ *
+ * **Une entrée qu'une facture en attente explique aussi n'est reliée à rien
+ * seule** : un client peut payer par virement le reste exact d'une autre
+ * facture le jour où un chèque du même montant attend sa remise.
+ */
+export function remisesDesReglements(
+  entrees: readonly EntreeAJustifier[],
+  reglements: readonly ReglementARemettre[],
+  restesEnAttente: readonly string[]
+): Map<string, string> {
+  const restes = new Set(restesEnAttente.map((r) => enCentimes(r)));
+  const candidats = new Map<string, string[]>();
+  const pretendants = new Map<string, number>();
+  for (const e of entrees) {
+    const c = enCentimes(e.montant);
+    const ids = reglements
+      .filter((r) => {
+        if (c === null || enCentimes(r.montant) !== c) return false;
+        const ecart = joursEntre(r.date, e.jour);
+        return ecart >= 0 && ecart <= JOURS_AVANT_LA_REMISE;
+      })
+      .map((r) => r.id);
+    candidats.set(e.id, ids);
+    for (const id of ids) pretendants.set(id, (pretendants.get(id) ?? 0) + 1);
+  }
+  const remises = new Map<string, string>();
+  for (const e of entrees) {
+    const ids = candidats.get(e.id) ?? [];
+    if (ids.length === 1 && pretendants.get(ids[0]!) === 1 && !restes.has(enCentimes(e.montant))) remises.set(e.id, ids[0]!);
+  }
+  return remises;
+}
+
 // ─── Les périodes ────────────────────────────────────────────────────────────
 
 export type LigneDuDossier = {

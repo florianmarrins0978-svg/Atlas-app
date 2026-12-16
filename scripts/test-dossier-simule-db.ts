@@ -113,7 +113,7 @@ async function ligneDe(ctx: Ctx, libelle: string) {
 
 // ─── Le FEC relu, colonne par colonne ────────────────────────────────────────
 
-type LigneFec = Record<string, string> & { debit: number; credit: number };
+type LigneFec = { [colonne: string]: string | number; debit: number; credit: number } & Partial<Record<"CompteNum" | "CompteLib" | "CompAuxLib" | "EcritureLib" | "EcritureLet", string>>;
 function lireFec(texte: string): LigneFec[] {
   const [entete, ...lignes] = texte.split(/\r?\n/).filter((l) => l.length > 0);
   const noms = entete!.split("\t");
