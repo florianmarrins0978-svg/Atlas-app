@@ -13,10 +13,24 @@ export type TypeErreurIA =
   | "cle_api_refusee"
   // Le plafond du mois est atteint (`compteur.ts`) : rien n'est parti chez le
   // fournisseur. Ni une panne, ni une clé : l'IA reprend le 1er du mois suivant.
-  | "credits_epuises";
+  | "credits_epuises"
+  // Le compte de Cause chez le fournisseur est vide (`refus-fournisseur.ts`).
+  // Distinct de `quota_depasse`, qui passe en une minute, et de
+  // `credits_epuises`, le plafond de l'artisan : celui-ci ne revient qu'une
+  // fois le compte rechargé.
+  | "credit_fournisseur_epuise";
 
 export type ErreurIA = { type: TypeErreurIA; message: string };
 
 export function erreurIA(type: TypeErreurIA, message: string): ErreurIA {
   return { type, message };
+}
+
+/**
+ * Les refus dont la phrase s'adresse telle quelle à celui qui a demandé : ils
+ * disent quoi faire (attendre le 1er du mois, recharger le compte), et une
+ * phrase générique « réessayez » l'enverrait réessayer pour rien.
+ */
+export function seDitTelQuel(erreur: ErreurIA): boolean {
+  return erreur.type === "credits_epuises" || erreur.type === "credit_fournisseur_epuise";
 }

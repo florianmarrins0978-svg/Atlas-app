@@ -4,6 +4,7 @@ import { getFournisseurTranscription } from "../providers/transcription/fabrique
 import { lireObjetJson } from "../../../lib/json-du-modele";
 import { assemblerCoordonnees, type CoordonneesDictees } from "../../../lib/coordonnees-dictees";
 import { logger } from "../../logger";
+import { seDitTelQuel } from "../errors";
 
 /**
  * De la voix du patron à la fiche de son client.
@@ -50,7 +51,7 @@ export async function lireCoordonneesDictees(octets: Buffer, mimeType: string): 
   const transcripteur = getFournisseurTranscription();
   const transcrit = await transcripteur.transcrire(octets, mimeType);
   if (!transcrit.succes) {
-    return transcrit.erreur.type === "credits_epuises"
+    return seDitTelQuel(transcrit.erreur)
       ? { ok: false, raison: "credits", message: transcrit.erreur.message }
       : { ok: false, raison: "transcription" };
   }

@@ -1,5 +1,6 @@
 import type { FournisseurTranscription, ResultatTranscription } from "./interface";
 import { erreurIA } from "../../errors";
+import { refusDuFournisseur } from "../refus-fournisseur";
 import { getConfigIA } from "../../config";
 import { construireIndiceDictee } from "@/lib/vocabulaire-dictee";
 
@@ -49,21 +50,8 @@ export const fournisseurTranscriptionOpenAI: FournisseurTranscription = {
       });
       clearTimeout(timeout);
 
-      if (reponse.status === 401 || reponse.status === 403) {
-        return {
-          succes: false,
-          erreur: erreurIA("cle_api_refusee", "OPENAI_API_KEY est refusée par OpenAI (HTTP " + reponse.status + ")."),
-        };
-      }
-      if (reponse.status === 429) {
-        return { succes: false, erreur: erreurIA("quota_depasse", "Quota OpenAI dépassé.") };
-      }
       if (!reponse.ok) {
-        console.error(`Transcription OpenAI échouée : HTTP ${reponse.status}`);
-        return {
-          succes: false,
-          erreur: erreurIA("fournisseur_indisponible", `Le service de transcription a répondu une erreur (${reponse.status}).`),
-        };
+        return { succes: false, erreur: await refusDuFournisseur("OpenAI", "transcription", reponse) };
       }
 
       const donnees = (await reponse.json()) as { text?: string };

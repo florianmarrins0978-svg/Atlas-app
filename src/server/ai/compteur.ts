@@ -3,7 +3,7 @@ import { executerAvecContexte, getContexteRequete, idRequeteValideOuGenere } fro
 import { getCurrentCtx } from "../session-ctx";
 import { logger } from "../logger";
 import { coutDUnAppel, coutDUneEcoute, jetonsDe, JETONS_PAR_IMAGE, phraseCreditsEpuises } from "@/lib/credits-ia";
-import { erreurIA, type ErreurIA } from "./errors";
+import { erreurIA, type ErreurIA, type TypeErreurIA } from "./errors";
 import type { FournisseurLLM, MessageConversation, ResultatLLM } from "./providers/llm/interface";
 import type { FournisseurTranscription } from "./providers/transcription/interface";
 import type { Ctx } from "../repositories/context";
@@ -78,9 +78,29 @@ async function avantLAppel(): Promise<{ payeur: Ctx | null } | { refus: ErreurIA
   return { payeur };
 }
 
+/**
+ * Ce que le fournisseur a refusé sans le traiter ne lui est pas payé : clé,
+ * compte vide, limite de débit, panne. Le compter à l'artisan lui faisait
+ * payer chaque essai d'une photo de ticket pendant que le compte de Cause
+ * était vide (16 décembre 2026). Un dépassement de délai, lui, se compte : la
+ * réponse a pu être produite, donc facturée.
+ */
+const REFUS_DU_FOURNISSEUR: ReadonlySet<TypeErreurIA> = new Set([
+  "cle_api_absente",
+  "cle_api_refusee",
+  "quota_depasse",
+  "credit_fournisseur_epuise",
+  "fournisseur_indisponible",
+]);
+
 /** Compter ne doit jamais faire échouer un appel déjà payé : un raté se journalise. */
-async function compter(payeur: Ctx | null, microeuros: number): Promise<void> {
+async function compter(
+  payeur: Ctx | null,
+  r: { succes: true } | { succes: false; erreur: ErreurIA },
+  microeuros: number
+): Promise<void> {
   if (!payeur) return;
+  if (!r.succes && REFUS_DU_FOURNISSEUR.has(r.erreur.type)) return;
   try {
     await ajouterDepense(payeur, microeuros, new Date());
   } catch (e) {
@@ -112,7 +132,7 @@ export function avecCompteurLLM(f: FournisseurLLM): FournisseurLLM {
       const avant = await avantLAppel();
       if ("refus" in avant) return { succes: false, erreur: avant.refus };
       const r = await f.genererTexte(systeme, message, contexte);
-      await compter(avant.payeur, coutDuTexte(f.nom, longueur(systeme, message, contexte), r));
+      await compter(avant.payeur, r, coutDuTexte(f.nom, longueur(systeme, message, contexte), r));
       return r;
     },
   };
@@ -124,7 +144,7 @@ export function avecCompteurLLM(f: FournisseurLLM): FournisseurLLM {
       const r = await appeler(systeme, historique, outils);
       const entree = longueur(systeme) + longueurHistorique(historique) + JSON.stringify(outils.map((o) => [o.nom, o.description])).length;
       const sortie = r.succes ? (r.type === "texte" ? r.texte.length : JSON.stringify(r.appels).length) : 0;
-      await compter(avant.payeur, coutDUnAppel(f.nom, jetonsDe(entree), jetonsDe(sortie)));
+      await compter(avant.payeur, r, coutDUnAppel(f.nom, jetonsDe(entree), jetonsDe(sortie)));
       return r;
     };
   }
@@ -134,7 +154,7 @@ export function avecCompteurLLM(f: FournisseurLLM): FournisseurLLM {
       const avant = await avantLAppel();
       if ("refus" in avant) return { succes: false, erreur: avant.refus };
       const r = await lire(systeme, consigne, image);
-      await compter(avant.payeur, coutDuTexte(f.nom, longueur(systeme, consigne), r, 1));
+      await compter(avant.payeur, r, coutDuTexte(f.nom, longueur(systeme, consigne), r, 1));
       return r;
     };
   }
@@ -144,7 +164,7 @@ export function avecCompteurLLM(f: FournisseurLLM): FournisseurLLM {
       const avant = await avantLAppel();
       if ("refus" in avant) return { succes: false, erreur: avant.refus };
       const r = await lire(systeme, consigne, images, options);
-      await compter(avant.payeur, coutDuTexte(f.nom, longueur(systeme, consigne), r, images.length));
+      await compter(avant.payeur, r, coutDuTexte(f.nom, longueur(systeme, consigne), r, images.length));
       return r;
     };
   }
@@ -158,7 +178,7 @@ export function avecCompteurTranscription(f: FournisseurTranscription): Fourniss
       const avant = await avantLAppel();
       if ("refus" in avant) return { succes: false, erreur: avant.refus };
       const r = await f.transcrire(octets, mimeType, indice);
-      await compter(avant.payeur, coutDUneEcoute(f.nom, octets.length));
+      await compter(avant.payeur, r, coutDUneEcoute(f.nom, octets.length));
       return r;
     },
   };

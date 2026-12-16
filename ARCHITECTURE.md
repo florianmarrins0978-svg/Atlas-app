@@ -41113,3 +41113,64 @@ avant et après nettoyage), `test-placer-mon-logo-e2e.ts` (les trois
 interrupteurs jusqu'à la base, et une vraie photo couchée choisie sur l'écran,
 rouge sans le branchement). Ce qui reste ouvert, les logos déjà rangés couchés
 et les autres photos posées dans un PDF, est dans `TODO.md`.
+
+## §708 : Le refus d'un fournisseur d'IA se lit dans son corps, et ne se compte pas
+
+**Sa demande du 16 décembre 2026** : *« fais un check-up complet de
+l'application »*, après un ticket de gasoil qui ne se lisait plus sur
+`app.cause.fr`.
+
+**Ce qui a été trouvé.** La clé OpenAI de l'agent répond 429
+`{"type":"insufficient_quota","code":"credit_balance_exhausted"}` ; l'écran en
+faisait « Quota OpenAI dépassé. », une limite qui passe en une minute. Un compte
+Anthropic vide répond 400 `invalid_request_error`, « Your credit balance is too
+low » ; l'écran disait « Erreur du fournisseur (400). », et le journal
+« HTTP 400 ». Aucun des deux ne disait la seule chose à faire : recharger le
+compte. La production lit les images avec Anthropic et écoute avec OpenAI ;
+l'état de ses comptes n'est pas lisible d'ici.
+
+**La règle.** `refusDuFournisseur` (`src/server/ai/providers/refus-fournisseur.ts`)
+lit toute réponse refusée : le compte vide d'abord (le type ou le code
+`insufficient_quota`, `credit_balance_exhausted`, `billing_error`, ou la phrase
+d'Anthropic), puis 401 et 403 (la clé), 429 (le débit), le reste (une panne
+nommée par son fournisseur). Un type neuf, `credit_fournisseur_epuise`, distinct
+de `quota_depasse` et de `credits_epuises` (le plafond de l'artisan). Le
+journal garde fournisseur, usage, statut, type et code ; le corps et son
+message jamais, ils peuvent reprendre le texte envoyé.
+
+**Une lecture pour cinq chemins.** Le même tri par code HTTP était recopié dans
+les trois appels d'Anthropic, l'appel d'OpenAI et la transcription. Les copies
+sont retirées, chaque chemin appelle la règle.
+
+**Un refus ne se compte pas.** `compter` (`src/server/ai/compteur.ts`) laisse
+de côté ce que le fournisseur a refusé sans le traiter
+(`REFUS_DU_FOURNISSEUR` : clé absente ou refusée, débit, compte vide, panne).
+Avant, chaque photo de ticket réessayée pendant que le compte de Cause était
+vide mangeait le plafond de l'artisan (une image vaut des milliers de jetons).
+Un délai dépassé se compte toujours : la réponse a pu être produite.
+
+**La phrase se rend telle quelle** quand elle dit quoi faire : `seDitTelQuel`
+(`errors.ts`) remplace les trois comparaisons à `credits_epuises` des dictées
+de coordonnées et de retouches et le cas de l'assistant.
+
+**Écarté.** Garder le code HTTP seul et changer le libellé du 429 : le 429
+d'OpenAI dit aussi bien une limite de débit qu'un compte vide, et le 400
+d'Anthropic une requête mal formée autant qu'un compte vide. Une alerte
+envoyée au patron quand un compte se vide : rien ne mesure ici son solde, et
+la phrase à l'écran le dit au premier essai.
+
+**Ce qui le tient.** `test-appel-fournisseurs-ia.ts` (les trois chemins
+d'Anthropic sans crédit, un 400 ordinaire qui n'est pas pris pour un compte
+vide, OpenAI sans crédit, une vraie limite de débit, la dictée sans crédit ;
+rouges d'abord), `test-credits-ia-db.ts` (neuf refus, zéro compté ; un délai
+dépassé, compté).
+
+**Ce que le bilan a vérifié sans rien trouver**, sur une copie de la
+production montée ici (`next build` en production, stockage S3 sur un
+émulateur à verrou d'objet, sans Redis) : trente-cinq écrans en 200, l'aller
+et retour d'un fichier dans le compartiment, la lecture de ticket jusqu'à
+l'appel à l'IA. Ce que le bilan n'a pas pu vérifier (les journaux de Scaleway,
+le crédit des comptes de la production) et ce qui attend sa décision (son
+essai qui finit sans Stripe, son plafond, les tâches planifiées) :
+`docs/bilan-production-scaleway.md`, `TODO.md`.
+

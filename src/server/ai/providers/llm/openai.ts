@@ -11,6 +11,7 @@ import type {
 import { erreurIA, type ErreurIA } from "../../errors";
 import { getConfigIA } from "../../config";
 import { schemaJsonDeLOutil } from "./schema-outils";
+import { refusDuFournisseur } from "../refus-fournisseur";
 
 // **Pourquoi ce fichier a cessé d'être une ébauche.**
 //
@@ -87,20 +88,8 @@ async function appeler(
     });
     clearTimeout(timeout);
 
-    if (reponse.status === 401 || reponse.status === 403) {
-      return {
-        ok: false,
-        erreur: erreurIA("cle_api_refusee", "OPENAI_API_KEY est refusée par OpenAI (HTTP " + reponse.status + ")."),
-      };
-    }
-    if (reponse.status === 429) {
-      return { ok: false, erreur: erreurIA("quota_depasse", "Quota OpenAI dépassé.") };
-    }
     if (!reponse.ok) {
-      // Le corps de la réponse n'est jamais journalisé : il peut contenir le
-      // texte envoyé, donc le nom et l'adresse du client de l'artisan.
-      console.error(`LLM OpenAI échoué : HTTP ${reponse.status}`);
-      return { ok: false, erreur: erreurIA("fournisseur_indisponible", `Erreur du fournisseur (${reponse.status}).`) };
+      return { ok: false, erreur: await refusDuFournisseur("OpenAI", "texte", reponse) };
     }
     return { ok: true, donnees: (await reponse.json()) as ReponseChat };
   } catch (err) {

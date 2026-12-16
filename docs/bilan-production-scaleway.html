@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Bilan de la production Scaleway (16 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="bilan-de-la-production-scaleway-16-décembre-2026">Bilan de la production Scaleway (16 décembre 2026)</h1>
+<p><strong>Sa demande :</strong> <em>« depuis qu'on a déplacé l'application sur l'hébergeur Scaleway, on a plein de problèmes qu'on n'avait pas avant. Au niveau du devis, des factures, du planning. Là, j'ai essayé de scanner un ticket de gasoil, ça ne fonctionne plus. Fais un check-up complet, refais des tests de tout, corrige chaque bug et revérifie. »</em></p>
+<p><code>ARCHITECTURE.md</code> §708. Aucune migration.</p>
+<hr>
+<h2 id="ce-qui-a-été-regardé-et-comment">Ce qui a été regardé, et comment</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Cette session n'a pas accès à <code>app.cause.fr</code> en tant qu'utilisateur, ni aux journaux de Scaleway (<code>api.scaleway.com</code> est refusé par le mandataire). Une <strong>copie de la production</strong> a donc été montée ici : l'application construite en mode production, le stockage S3 sur un émulateur avec verrou d'objet (comme le compartiment <code>cause-fichiers</code>), sans Redis, une base aux 243 migrations.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Comment</th>
+</tr></thead><tbody>
+<tr>
+<td><code>app.cause.fr</code> répond</td>
+<td>oui</td>
+<td><code>/api/health/ready</code> : base et stockage « ok » ; version servie, le dernier <code>main</code></td>
+</tr>
+<tr>
+<td>La connexion derrière Scaleway</td>
+<td>oui</td>
+<td><code>/api/health/diagnostic</code> : l'origine et l'hôte coïncident</td>
+</tr>
+<tr>
+<td>Les écrans (devis, factures, planning, Terminés, TVA, Réglages…)</td>
+<td>35 ouverts, tous en 200</td>
+<td>sur la copie de la production</td>
+</tr>
+<tr>
+<td>Le rangement d'une photo dans le compartiment S3</td>
+<td>oui, aller et retour</td>
+<td>le chemin de l'application, pas un script à part</td>
+</tr>
+<tr>
+<td>Le scan d'un ticket</td>
+<td>va jusqu'à l'appel à l'IA, photo rangée</td>
+<td><strong>c'est l'IA qui refuse, pas Scaleway</strong> (ci-dessous)</td>
+</tr>
+<tr>
+<td>Le PDF du devis de démonstration</td>
+<td>500 sur la copie, « Attestation décennale illisible »</td>
+<td>pas un défaut : le jeu de démonstration range ses fichiers sur le disque, la copie les cherche dans S3. Son compte de production est né sur Scaleway, ses fichiers y sont</td>
+</tr>
+<tr>
+<td>Une page restée ouverte pendant une mise à jour</td>
+<td>déjà traitée</td>
+<td>« Cause a été mis à jour. Rechargez la page. »</td>
+</tr>
+<tr>
+<td>La CI de <code>main</code></td>
+<td><strong>rouge à chaque poussée depuis le matin</strong></td>
+<td>corrigé (ci-dessous)</td>
+</tr>
+<tr>
+<td>Les déploiements Scaleway</td>
+<td>verts depuis la correction du 16 décembre</td>
+<td><code>ARCHITECTURE.md</code> §706</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Défaut</th>
+<th>Ce qu'il voyait</th>
+<th>Correction</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Un compte Anthropic sans crédit</td>
+<td>« Erreur du fournisseur (400). »</td>
+<td>« Le crédit Anthropic est épuisé : il se recharge sur le compte Anthropic. »</td>
+<td><code>refus-fournisseur.ts</code></td>
+</tr>
+<tr>
+<td>Un compte OpenAI sans crédit</td>
+<td>« Quota OpenAI dépassé. », comme une limite d'une minute</td>
+<td>« Le crédit OpenAI est épuisé : il se recharge sur le compte OpenAI. »</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Un refus du fournisseur</td>
+<td>compté au plafond IA de l'artisan, à chaque nouvel essai</td>
+<td>n'est plus compté ; un délai dépassé, si (la réponse a pu être facturée)</td>
+<td><code>compteur.ts</code></td>
+</tr>
+<tr>
+<td><code>test-personne-db</code></td>
+<td>CI rouge à chaque poussée sur <code>main</code></td>
+<td>l'adresse du super-utilisateur vient d'<code>ATLAS_BASE_SUPER</code>, comme les autres suites</td>
+<td><code>scripts/test-personne-db.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>La phrase vaut pour le scan d'un ticket, la dictée, l'assistant, les coordonnées dictées et les retouches du devis. Le journal garde le statut, le type et le code du refus, jamais son contenu (il peut reprendre le nom d'un client).</p>
+<p>Rouges d'abord : <code>test-appel-fournisseurs-ia.ts</code> (trois cas rouges), <code>test-credits-ia-db.ts</code> (neuf refus comptés 0,06 € avant la correction).</p>
+<h2 id="ce-qui-na-pas-pu-être-vérifié-ici">Ce qui n'a pas pu être vérifié ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Pourquoi</th>
+<th>Ce qui le dira</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Pourquoi SON ticket de gasoil ne passe pas</strong></td>
+<td>pas d'accès à ses journaux ni à ses clés</td>
+<td>le message à l'écran, une fois ce lot en ligne : crédit, plafond, clé ou panne</td>
+</tr>
+<tr>
+<td>Le crédit de ses comptes Anthropic et OpenAI</td>
+<td>la clé OpenAI de <strong>cette session</strong> est vide (« no credits remaining ») ; rien ne dit que c'est le même compte que la production</td>
+<td>ses consoles Anthropic et OpenAI</td>
+</tr>
+<tr>
+<td>Les autres « bugs à droite, à gauche »</td>
+<td>aucun ne s'est montré sur la copie ; sans journaux, rien à lire de chez lui</td>
+<td>une capture de chaque message, ou la clé de lecture Scaleway (<code>docs/A-FAIRE.md</code> §20)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Corrigé noir sur blanc pendant le bilan :</strong> j'ai d'abord cru que la production n'avait plus de crédit OpenAI. C'est la clé de l'agent qui est vide (473 lectures du banc « photo reprend le logo », le même jour) ; celle de la production n'est pas lisible d'ici.</p>
+<h2 id="ce-qui-attend-sa-décision-ou-son-geste">Ce qui attend sa décision ou son geste</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ordre</th>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><strong>Son essai gratuit sur <code>app.cause.fr</code> finit vers le 21 décembre</strong>, et rien ne permet de s'abonner (pas de paiement branché sur Scaleway) : son entreprise passera en lecture seule</td>
+<td>lui décide</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Son plafond IA en production : 5 € par mois.</strong> Sur son banc, une variable l'en sortait ; elle n'existe pas sur Scaleway, et elle attend un identifiant qu'il ne peut lire nulle part</td>
+<td>lui décide</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Vérifier le crédit de ses comptes Anthropic et OpenAI</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ATLAS_EDITEUR_EMAIL</code> : l'adresse de son compte, dans les variables du conteneur <code>cause</code> (ouvre Idées reçues et Vocabulaire)</td>
+<td>lui, sur Scaleway</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Les rappels et la purge des fichiers ne partent jamais : rien n'appelle les tâches planifiées sur Scaleway</td>
+<td>à coder, sur son accord</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Les clés des notifications (VAPID)</td>
+<td>lui, déjà transmises</td>
+</tr>
+</tbody></table></div>
+<p>Pour 1 et 2, la proposition : reconnaître <strong>son</strong> entreprise par l'adresse de son compte, comme l'éditeur de Cause. Elle n'aurait ni essai qui finit, ni plafond IA. Rien n'est codé sans son « oui ».</p>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Niveau 3 (rayon de 175 points d'entrée, et le devis). Résultat : voir la dernière section, écrite à la fin de la mesure.</p>
+</main>
+</body>
+</html>

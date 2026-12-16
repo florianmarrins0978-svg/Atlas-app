@@ -183,6 +183,37 @@ async function main() {
     assert.equal(r.erreur.type, "quota_depasse");
   });
 
+  // **Le compte du fournisseur sans crédit — 16 décembre 2026.** Anthropic le
+  // dit par un 400 dont seul le message parle (le type est celui d'une
+  // requête mal formée). Rendu « Erreur du fournisseur (400). », il ne disait
+  // ni à lui ni au journal qu'il fallait recharger le compte : le scan de son
+  // ticket « ne fonctionnait plus », et rien ne disait pourquoi.
+  const ANTHROPIC_SANS_CREDIT = {
+    type: "error",
+    error: {
+      type: "invalid_request_error",
+      message: "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
+    },
+  };
+  await cas("Anthropic sans crédit : nommé pour ce qu'il est, sur les trois chemins", async () => {
+    prochaine = { statut: 400, corps: ANTHROPIC_SANS_CREDIT };
+    const texte = await fournisseurLLMAnthropic.genererTexte("s", "m");
+    const image = await fournisseurLLMAnthropic.lireImages!("s", "c", [{ base64: "AAAA", mimeType: "image/jpeg" }]);
+    const outils = await fournisseurLLMAnthropic.genererAvecOutils!("s", [{ role: "user", contenu: "x" }], OUTILS);
+    for (const r of [texte, image, outils]) {
+      assert.ok(!r.succes);
+      assert.equal(r.erreur.type, "credit_fournisseur_epuise");
+      assert.match(r.erreur.message, /Anthropic/, "Le message doit nommer le compte à recharger.");
+    }
+  });
+
+  await cas("un 400 ordinaire d'Anthropic n'est pas pris pour un compte vide", async () => {
+    prochaine = { statut: 400, corps: { type: "error", error: { type: "invalid_request_error", message: "messages: field required" } } };
+    const r = await fournisseurLLMAnthropic.genererTexte("s", "m");
+    assert.ok(!r.succes);
+    assert.notEqual(r.erreur.type, "credit_fournisseur_epuise");
+  });
+
   await cas("une réponse vide ne devient pas un devis vide", async () => {
     prochaine = { statut: 200, corps: { content: [] } };
     const r = await fournisseurLLMAnthropic.genererTexte("s", "m");
@@ -268,7 +299,41 @@ async function main() {
     assert.match(r.erreur.message, /OPENAI_API_KEY/);
   });
 
+  // Le corps exact rendu par OpenAI le 16 décembre 2026 à la clé de cette
+  // session : un 429, comme une limite de débit, que seul `type` distingue.
+  // Une limite de débit passe en une minute ; un compte vide ne passe jamais.
+  const OPENAI_SANS_CREDIT = {
+    error: {
+      message: "You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+      type: "insufficient_quota",
+      param: null,
+      code: "credit_balance_exhausted",
+    },
+  };
+  await cas("OpenAI sans crédit : ni une limite de débit, ni une panne", async () => {
+    prochaine = { statut: 429, corps: OPENAI_SANS_CREDIT };
+    const r = await fournisseurLLMOpenAI.genererTexte("s", "m");
+    assert.ok(!r.succes);
+    assert.equal(r.erreur.type, "credit_fournisseur_epuise");
+    assert.match(r.erreur.message, /OpenAI/);
+  });
+
+  await cas("une limite de débit OpenAI reste un quota dépassé", async () => {
+    prochaine = { statut: 429, corps: { error: { type: "requests", code: "rate_limit_exceeded", message: "Rate limit reached" } } };
+    const r = await fournisseurLLMOpenAI.genererTexte("s", "m");
+    assert.ok(!r.succes);
+    assert.equal(r.erreur.type, "quota_depasse");
+  });
+
   console.log("\n=== La dictée, envoyée pour être transcrite ===");
+
+  await cas("la dictée sur un compte OpenAI sans crédit le dit", async () => {
+    prochaine = { statut: 429, corps: OPENAI_SANS_CREDIT };
+    const r = await fournisseurTranscriptionOpenAI.transcrire(Buffer.from("x"), "audio/webm");
+    assert.ok(!r.succes);
+    assert.equal(r.erreur.type, "credit_fournisseur_epuise");
+    assert.match(r.erreur.message, /OpenAI/);
+  });
 
   await cas("l'audio part vraiment, en français, à Whisper", async () => {
     prochaine = { statut: 200, corps: { text: "Taille de haie de laurier, 20 mètres linéaires." } };

@@ -10,6 +10,7 @@ import {
   type RetoucheResolue,
 } from "../../../lib/retouches-devis";
 import { logger } from "../../logger";
+import { seDitTelQuel } from "../errors";
 
 /**
  * De sa voix aux lignes d'un devis — proposées, jamais appliquées.
@@ -172,7 +173,7 @@ export async function lireRetouchesDictees(
   const transcripteur = getFournisseurTranscription();
   const transcrit = await transcripteur.transcrire(octets, mimeType);
   if (!transcrit.succes) {
-    return transcrit.erreur.type === "credits_epuises"
+    return seDitTelQuel(transcrit.erreur)
       ? { ok: false, raison: "credits", message: transcrit.erreur.message }
       : { ok: false, raison: "transcription" };
   }
@@ -183,7 +184,7 @@ export async function lireRetouchesDictees(
 
   const modele = getFournisseurLLM();
   const reponse = await modele.genererTexte(systeme(), transcription, devisEnDonnee(lignes, reductionEnCours));
-  if (!reponse.succes && reponse.erreur.type === "credits_epuises") {
+  if (!reponse.succes && seDitTelQuel(reponse.erreur)) {
     return { ok: false, raison: "credits", message: reponse.erreur.message };
   }
   if (!reponse.succes) {

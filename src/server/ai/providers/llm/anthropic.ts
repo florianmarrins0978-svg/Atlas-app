@@ -10,6 +10,7 @@ import type {
 import { erreurIA } from "../../errors";
 import { getConfigIA } from "../../config";
 import { schemaJsonDeLOutil } from "./schema-outils";
+import { refusDuFournisseur } from "../refus-fournisseur";
 
 type BlocContenuAnthropic =
   | { type: "text"; text: string }
@@ -150,15 +151,8 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
       });
       clearTimeout(timeout);
 
-      if (reponse.status === 401 || reponse.status === 403) {
-        return { succes: false, erreur: erreurIA("cle_api_refusee", `ANTHROPIC_API_KEY est refusée (HTTP ${reponse.status}).`) };
-      }
-      if (reponse.status === 429) {
-        return { succes: false, erreur: erreurIA("quota_depasse", "Quota Anthropic dépassé.") };
-      }
       if (!reponse.ok) {
-        console.error(`Lecture d'image Anthropic échouée : HTTP ${reponse.status}`);
-        return { succes: false, erreur: erreurIA("fournisseur_indisponible", `Erreur du fournisseur (${reponse.status}).`) };
+        return { succes: false, erreur: await refusDuFournisseur("Anthropic", "lecture d'image", reponse) };
       }
       const donnees = (await reponse.json()) as { content?: { type: string; text?: string }[] };
       const texte = donnees.content?.find((b) => b.type === "text")?.text;
@@ -221,18 +215,8 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
       });
       clearTimeout(timeout);
 
-      if (reponse.status === 401 || reponse.status === 403) {
-        return {
-          succes: false,
-          erreur: erreurIA("cle_api_refusee", "ANTHROPIC_API_KEY est refusée par Anthropic (HTTP " + reponse.status + ")."),
-        };
-      }
-      if (reponse.status === 429) {
-        return { succes: false, erreur: erreurIA("quota_depasse", "Quota Anthropic dépassé.") };
-      }
       if (!reponse.ok) {
-        console.error(`LLM Anthropic échoué : HTTP ${reponse.status}`);
-        return { succes: false, erreur: erreurIA("fournisseur_indisponible", `Erreur du fournisseur (${reponse.status}).`) };
+        return { succes: false, erreur: await refusDuFournisseur("Anthropic", "texte", reponse) };
       }
 
       const donnees = (await reponse.json()) as {
@@ -297,18 +281,8 @@ export const fournisseurLLMAnthropic: FournisseurLLM = {
       });
       clearTimeout(timeout);
 
-      if (reponse.status === 401 || reponse.status === 403) {
-        return {
-          succes: false,
-          erreur: erreurIA("cle_api_refusee", "ANTHROPIC_API_KEY est refusée par Anthropic (HTTP " + reponse.status + ")."),
-        };
-      }
-      if (reponse.status === 429) {
-        return { succes: false, erreur: erreurIA("quota_depasse", "Quota Anthropic dépassé.") };
-      }
       if (!reponse.ok) {
-        console.error(`LLM Anthropic (outils) échoué : HTTP ${reponse.status}`);
-        return { succes: false, erreur: erreurIA("fournisseur_indisponible", `Erreur du fournisseur (${reponse.status}).`) };
+        return { succes: false, erreur: await refusDuFournisseur("Anthropic", "outils", reponse) };
       }
 
       const donnees = (await reponse.json()) as { content?: BlocContenuAnthropic[] };
