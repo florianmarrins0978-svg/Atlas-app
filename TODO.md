@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
+
+Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
+
 ## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §704. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot).
@@ -295,7 +299,7 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 | | Qui |
 |---|---|
 | essayer sur son iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai », puis une vraie réponse de client, Cause fermé. **Pas vérifiable ICI** | lui, sur son espace (les clés s'y créent seules au premier allumage) |
-| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`) | le jour du déploiement |
+| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`). **Oubliée de `docs/scaleway-a-transmettre.md`, la liste qu'il a suivie** : le 16 décembre 2026, sa capture de `app.cause.fr` disait « Pas encore en service sur Cause. ». Paire tirée ce jour-là et transmise hors du dépôt, ligne ajoutée à la liste. **Le travail planifié n'est toujours pas posé** : sans lui, les réponses de client sonnent, les rappels non | lui, console Scaleway (secrets du conteneur `cause`) |
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Codé le 9 décembre, voir ci-dessus.**
 
