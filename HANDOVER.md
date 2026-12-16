@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
+
+`ARCHITECTURE.md` §703, migration 0236. Avant d'y toucher :
+
+- **un encaissement s'écrit depuis le règlement noté, jamais depuis la ligne de la banque** (`ecrituresDuDossier`, boucle des `reglements`). Une ligne de client écrit 512 contre le compte du moyen (`compteQueLaLigneCredite`) et son surplus au 411 (`surplusDeLaLigne`). Remettre la ligne comme source, c'est compter deux fois ;
+- **le compte d'un moyen se décide à un seul endroit** : `cleDuMoyen` (`src/lib/dossier-du-comptable.ts`). L'Excel (onglet Banque), le FEC et le PDF le lisent ;
+- **une remise se relie, elle ne se note pas** : `confirmerDans` cherche d'abord un règlement noté du même montant qu'aucune ligne n'apporte (`sansRemise`), le Check up passe par `remisesDesReglements`. `rattache` empêche « Annuler » de retirer ce que le patron a noté ;
+- **`test-fec-au-hasard.ts` écrit sa propre table moyen vers compte** : la relire depuis `cleDuMoyen` rendrait le contrôle aveugle à une erreur de la table (vu le 16 décembre, une mutation restait verte) ;
+- **le bilan du Check up compte aussi les entrées qui attendent** : il ne dit plus « Tout est justifié » au-dessus d'un virement client sans facture.
+
 ## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`
 
 `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`, migration 0235. Avant d'y toucher :

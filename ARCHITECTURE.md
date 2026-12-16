@@ -38870,6 +38870,8 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Sa planche « Le FEC, deux cas »** (`appli/soignee/fec-deux-cas.html`), corrigée puis validée le 29 novembre 2026 : *« je valide la planche du FEC corrigée »*.
 
+**Révisé le 16 décembre 2026 (§703)** : `encaissementsEnEspeces` n'existe plus ; tous les règlements notés passent par `reglementsDuDossier`, les espèces comme les autres, chacun au compte de son moyen. Ce qui suit reste vrai des espèces.
+
 **Un paiement noté « espèces » entre en caisse** (`encaissementsEnEspeces`, `src/lib/dossier-du-comptable.ts`) : journal CA, la caisse (530) au débit, le client (411) au crédit, au jour où il est reçu. Sa part de TVA passe du 44574 au 44571 par **la même règle qu'un virement** (`tvaDuPaiement`), sur la facture après ses avoirs (`factureApresAvoirs`, qui remplace le calcul que `pourLeDossier` faisait de son côté). Une facture que ses espèces soldent ici se lettre.
 
 **Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
@@ -40860,3 +40862,56 @@ prend la voie du lien local ; `test-envoyer-en-pdf-e2e.ts` lit le fichier
 descendu, la base, l'écran avant et après rechargement, la fiche du client, et
 la mairie qui garde « Télécharger ».
 
+
+## §703 : Un paiement noté est la seule source d'un encaissement, et la banque ne fait que le remettre
+
+**Trouvé le 14 décembre 2026, corrigé le 16** (planche
+`appli/soignee/un-paiement-note-va-partout.html`, sa règle : *« on ne peut pas
+avoir des documents qui ne se remplissent pas si on en remplit certains à la
+main, ils doivent tous se suivre »*). Le FEC n'écrivait un règlement que depuis
+une ligne de banque ou des espèces (§622). Sans banque reliée, c'est-à-dire
+pour tous les comptes sauf le sien tant que le contrat Enable Banking manque,
+un chèque noté laissait le 411 débiteur et la TVA au 44574, pendant que le
+registre, l'Excel et Ma TVA la disaient payée.
+
+**La règle.** Le règlement noté sur la facture est LA preuve que le client a
+payé. Il entre au compte de son moyen, au jour où il est reçu, avec la TVA
+qu'il rend due (`partDue`, la règle de l'écran TVA) :
+
+| Le moyen | Le compte | Le journal |
+|---|---|---|
+| virement, avance immédiate | 512 | BQ |
+| chèque | 5112 « chèques à encaisser » (ANC 2022-06) | BQ |
+| carte | 5115 « cartes bancaires à encaisser » (d'usage, hors du PCG) | BQ |
+| espèces | 530 | CA |
+| autre, non dit | 471 | OD |
+
+La ligne de la banque qui l'apporte ne le recompte pas : elle écrit 512 contre
+le compte du moyen (`compteQueLaLigneCredite`), rien pour un virement déjà au
+512, et ce qu'elle apporte au-delà au 411 (`surplusDeLaLigne`). « Encaissé »,
+sur le PDF, est `encaisseDuDossier` : les règlements, plus ce surplus.
+`cleDuMoyen` décide du compte, à un seul endroit.
+
+**La remise se relie, elle ne se note pas.** Le Check up relie une entrée à un
+règlement noté qu'aucune ligne n'apporte (`remisesDesReglements` : même
+montant au centime, reçu au plus 60 jours avant, unique des deux côtés, et
+aucune facture en attente qui attendrait ce montant). Le « oui » d'une ligne
+(manuel ou de l'accueil) fait de même avant de noter quoi que ce soit
+(`confirmerDans`). `virements_recus.rattache` (migration 0236, expand seul) dit
+que le règlement n'est pas le sien : « Annuler » ne le retire pas.
+
+**Un compte, un intitulé.** La TVA de la vente portait « TVA … 20 % » au
+CompteLib du 44574, le règlement « TVA … » : le taux est passé dans
+EcritureLib.
+
+**Écarté.** Garder la ligne de banque comme source et ne noter que sans banque :
+deux sources pour un même paiement, qui divergent dès qu'une banque se relie en
+cours de mois. Et confirmer la ligne d'une facture soldée par un second
+paiement : la facture se croirait payée deux fois.
+
+**Ce qui le tient.** `test-dossier-simule-db.ts` (un mois entier, de la base aux
+trois fichiers, 18 contrôles, 14 rouges sur le code d'avant),
+`test-dossier-trois-fichiers.ts`, `test-fec-au-hasard.ts` (1 500 dossiers,
+tous les moyens, remis ou non, sa table des comptes écrite à part pour mordre),
+`test-pour-mon-comptable.ts` (la remise), `test-banque-db.ts` (le « oui » relie,
+« Annuler » garde). Ce qui reste ouvert est dans `TODO.md`.

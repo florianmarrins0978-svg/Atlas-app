@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { PDFDocument, PDFName, rgb } from "pdf-lib";
 import { composerDossierComptable, type DonneesDossier, type LignePourLeDossier, type PieceDeLaLigne } from "../src/server/pdf/dossier-comptable-pdf";
 import type { CleCompta } from "../src/lib/categories-comptables";
-import { registreDesVentes, type FactureDuDossier } from "../src/lib/dossier-du-comptable";
+import { encaisseDuDossier, registreDesVentes, type FactureDuDossier } from "../src/lib/dossier-du-comptable";
 import { textesGris } from "./_couleurs-du-texte-pdf";
 
 // POUR MON COMPTABLE — le PDF du dossier, ouvert et relu.
@@ -115,6 +115,8 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     exigibilite: "encaissements",
     franchise: false,
     enAttente: 0,
+    // Sans règlement noté : ce que les lignes des clients apportent.
+    encaisse: encaisseDuDossier([], lignes),
     ...autour,
   });
 const dossier = async (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> = {}) => (await composer(lignes, autour)).pdf;
@@ -177,8 +179,8 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, especes: false }] },
-  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, especes: false }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, moyen: "virement", numero: null }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, moyen: "virement", numero: null }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -193,7 +195,7 @@ const FACTURES: FactureDuDossier[] = [
     tva: 37000,
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
-    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, especes: false }],
+    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, moyen: "virement", numero: null }],
   },
 ];
 

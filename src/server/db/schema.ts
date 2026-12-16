@@ -4962,6 +4962,12 @@ export const virementsRecus = pgTable("virements_recus", {
   etat: text("etat", { enum: ["nouveau", "confirme", "ecarte"] }).notNull().default("nouveau"),
   factureId: uuid("facture_id"),
   paiementId: uuid("paiement_id").references(() => paiementsFacture.id, { onDelete: "set null" }),
+  /**
+   * Vrai : le « oui » a relié la ligne à un règlement que le patron avait déjà
+   * noté (un chèque remis, une carte versée), sans en noter un nouveau
+   * (migration 0236). Le défaire garde ce règlement.
+   */
+  rattache: boolean("rattache").notNull().default(false),
   reponduAt: timestamp("repondu_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

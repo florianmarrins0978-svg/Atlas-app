@@ -10,7 +10,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { composerDossierComptable, type LignePourLeDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
 import { ecrituresDuDossier, nomDuFec, texteDuFec } from "../../../src/lib/fec-import";
 import { feuillesDuDossier, nomDeLExcel } from "../../../src/lib/excel-du-dossier";
-import type { RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
+import { encaisseDuDossier, type RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
 import type { CleCompta } from "../../../src/lib/categories-comptables";
 
 const S = process.argv[2]!;
@@ -30,7 +30,7 @@ const lignes = [
 const ventes: RangDuRegistre[] = [
   { numero: "F2026-000041", genre: "facture", facture: "F2026-000041", date: "2026-11-18", client: "Mme Lefèvre", chantier: "Taille de haie", parTaux: [{ taux: "10.00", ht: 48000, tva: 4800 }], ht: 48000, tva: 4800, ttc: 52800, payeeLe: null, enPartie: false, reste: 52800 },
 ];
-const comptes = { clients: "411", fournisseurs: "401", banque: "512", caisse: "531", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452" };
+const comptes = { clients: "411", fournisseurs: "401", banque: "512", caisse: "531", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471" };
 const du = "2026-11-01";
 const au = "2026-11-30";
 
@@ -48,8 +48,9 @@ const { pdf, pageDe } = await composerDossierComptable({
   exigibilite: "encaissements",
   franchise: false,
   enAttente: 0,
+  encaisse: encaisseDuDossier([], lignes),
 });
-const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, especes: [] });
+const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [] });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";
 const feuilles = feuillesDuDossier({ ventes, lignes, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe });
 const fec = nomDuFec(null, du, au);

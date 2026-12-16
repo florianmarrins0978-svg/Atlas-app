@@ -1,5 +1,9 @@
 # État du projet
 
+## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026) : CODÉ, BATTERIE EN COURS
+
+Le règlement noté sur la facture est la seule source d'un encaissement : chacun au compte de son moyen (512, 5112, 5115, 530, 471), la ligne de la banque ne fait que le remettre. Sans banque reliée, un chèque noté entre enfin au FEC. Le Check up et le « oui » relient la remise d'un règlement déjà noté (migration 0236, expand seul). « Encaissé » du PDF compte tous les règlements. `ARCHITECTURE.md` §703, `docs/lot-un-paiement-note-va-partout.md`. La simulation d'un mois (`test-dossier-simule-db.ts`) : 14 rouges sur 18 avant, 18 sur 18 après. Niveau 3 (argent, migration). Reste ouvert : `TODO.md`.
+
 ## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Son choix sur sa planche `appli/envoyer-par-whatsapp.html`, « Télécharger l'envoie d'abord ». Sur une facture pas encore partie, « Télécharger » devient « Envoyer en PDF » : l'appui l'arrête (rangée chez le client), puis ouvre le partage du téléphone ; l'écran la dit « Envoyée le », sans canal inventé. Une mairie et le client de l'avance immédiate gardent « Télécharger ». Migration 0235 (expand seul). `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`. Suite rouge sur le code d'avant puis verte, écran regardé à 390 et 360 px, batterie (niveau 3) verte : 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un proxy. Pas vérifiable ici : la feuille de partage d'iOS.
