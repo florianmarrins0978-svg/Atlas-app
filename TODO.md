@@ -37,6 +37,24 @@ au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
 proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
 lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
 
+## ⏳ LES PLANCHES FIGÉES CACHENT LEURS BOUTONS SOUS LA BARRE, SUR IPHONE (16 décembre 2026)
+
+Sa capture : *« Les boutons sont coupés »*, sur
+`appli/soignee/un-paiement-note-va-partout.html`. La racine est dans
+`scripts/planche-figee/composer.mjs` : il recopiait `--atlas-barre` tel que
+l'appli l'avait mesuré en JavaScript, dans un navigateur sans indicateur
+d'accueil (48 ou 51 px). La planche n'a plus de script pour remesurer ; sur
+son iPhone la barre grandit de `env(safe-area-inset-bottom)` (85 px) et tout
+ce qui se pose sur la variable (capsules, barres d'enregistrement) passe
+dessous.
+
+| | |
+|---|---|
+| sa planche | **corrigée sur `main`** (`c475e1e`), vérifiée sous 34 px de zone émulée (`Emulation.setSafeAreaInsetsOverride`) : la capsule finit 20 px au-dessus de la barre, 14 px dessous avant |
+| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `scripts/test-planche-figee-barre.ts` le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
+| les 60 autres planches | portent la même hauteur figée à la racine (`grep -rlE '<html[^>]*--atlas-barre: ?[1-9][0-9]*px' appli/`) ; à repasser par `styleDeLaRacine` s'il le demande, aucune n'a été touchée |
+| `appli/scripts/zoom-sur-la-facture/composer.mjs` | écrit `styleHtml: "--atlas-barre: 48px;"` à la main, même défaut |
+
 ## ⏳ LA PAGE DES OUTILS DU SITE DE VENTE FAIT TOMBER LA PUBLICATION, AU HASARD (relevé le 15 décembre 2026)
 
 Trois publications rouges (`pages.yml`) depuis le 9 décembre, et chaque fois
