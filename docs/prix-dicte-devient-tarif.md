@@ -89,20 +89,38 @@ fois chacune : les cas concernés sont redevenus rouges, puis la correction a
 | les 31 suites qui touchent le prix, la grille, la dictée | toutes vertes, rejouées après les deux dernières corrections |
 | types, style, pansements, couches, code mort, tirets, flèches, nom Cause | verts |
 | la fiche de l'assistant | « Un prix écrit ou dicté sur un devis devient un tarif », 5 questions ; 32 sur 32 |
-| la batterie complète | **pas jouée** : elle attend ton « oui », une seule avec les lots voisins |
+| la batterie complète, le 16 décembre, sur ton « seulement tes lots » | 713 sur 713 suites base, 245 sur 246 navigateur, connexion derrière un proxy ; le seul rouge l'est aussi sur `main` sans ce lot (voir plus bas) |
+| la voix, avec la clé OpenAI posée sur mon environnement | 12 dictées en voix de synthèse, formats iPhone et Android : tous les prix et toutes les mesures arrivent justes (voir plus bas) |
 
-## Les deux rouges qui ne viennent pas de ce lot
+## Les rouges qui ne viennent pas de ce lot
 
 | Suite | Ce qui se passe |
 |---|---|
 | fermeture de compte | rouge sur `main` tel quel, sans ce lot, après 23 h (heure UTC) : un règlement de douze ans se date un jour avant sa facture. Noté dans `TODO.md`. |
 | documents légaux | rouge seulement sur une base d'essai qui a reçu les CGU d'une autre branche ; verte sur une base propre (12 sur 12). |
+| le client choisit sa date (navigateur) | le jour proposé au client ne s'affiche pas ; rejouée sur `main` seul, elle rougit de la même façon. |
+
+## Ta décision du 16 décembre
+
+Un prix que tu as tapé toi-même dans Mes prix ou Mes tarifs ne bouge pas quand tu dictes un autre prix : ton « Non ». Le devis porte le prix dicté, ta case garde le tien. Un prix appris d'un ancien devis, lui, suit le dernier prix dit.
+
+## La voix, essayée pour de bon
+
+| Dit | Écrit |
+|---|---|
+| mille deux cents euros, deux mille euros, huit euros quarante | 1200 €, 2 000 €, 8,40 € |
+| trente mètres carrés, douze mètres linéaires, huit mètres cubes | juste, les douze fois |
+| douze mètres carrés cinquante | « 12 m² 50 » : à l'IA de lecture de comprendre 12,5 |
+| photinia | **« Fautigna »** |
+| bouleau | **« boulot »** |
+
+Les deux essences mal entendues peuvent envoyer le prix dans la mauvaise case. La correction (souffler les essences de ta grille à la transcription) se fera à part. À confirmer avec ta vraie voix.
 
 ## Ce qui reste
 
 | Quoi | Qui |
 |---|---|
-| la batterie complète, une seule pour les lots qui attendent | toi : ton « oui » |
+| la chaîne entière en voix, jusqu'à Mes prix, avec ta vraie IA de lecture | toi : poser la clé Anthropic sur l'environnement de l'agent |
 | ce que la **vraie** IA fait de « 50 € le mètre carré » : `npm run verifier:chaine-dictee` sur ton espace (ta dictée avec des prix y est la troisième) | toi, une commande ; pas vérifiable ici, il n'y a pas de clé |
 | un prix au m² dit **sans** la surface ne crée pas de tarif : il est signalé « à vérifier ». Le faire demande une case de plus en base | à décider plus tard ; noté dans `TODO.md` |
 

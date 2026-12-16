@@ -1,19 +1,21 @@
 # Prochaines tâches
 
-## ⏳ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-`ARCHITECTURE.md` §704. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot). Reste :
+`ARCHITECTURE.md` §704. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot).
 
-1. **La batterie**, une seule avec les lots voisins, sur son « oui ». Le lot touche le prix : niveau 3.
+Batterie complète le 16 décembre, sur son « oui » (« seulement tes lots »), avec le lot des fiches : 713 sur 713 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e` (le jour proposé au client ne s'affiche pas), rougit de même sur `main` seul (`c475e1eb`, `verifier-rouge-prealable.ts`) : il ne vient pas du lot. Un prix qu'il a tapé lui-même ne bouge pas : son « Non » du 16 décembre (`ARCHITECTURE.md` §704). Reste :
+
+1. **La voix, éprouvée le 16 décembre avec la clé OpenAI** (posée sur l'environnement de l'agent) : douze dictées en voix de synthèse, aux formats d'un iPhone (m4a) et d'un Android (webm), transcrites par le fournisseur de l'appli. Tous les prix et toutes les mesures arrivent justes (« 1200 € », « 2 000 € », « 8,40 € », « 30 mètres carrés »). Deux essences mal entendues : **« photinia » devient « Fautigna », « bouleau » devient « boulot »**. Le fond de langue soufflé (`MOTS_DU_METIER`, `src/lib/vocabulaire-dictee.ts`) ne porte aucune essence : y souffler celles de sa grille, en lot à part. À confirmer avec sa vraie voix. Et « 12 mètres carrés cinquante » s'écrit « 12 m² 50 » : c'est au modèle de lire 12,5.
 2. **Sur son espace** : `npm run verifier:chaine-dictee`. Sa troisième dictée dit si le vrai modèle range « 50 € le mètre carré » en prix à l'unité. Pas vérifiable ici (aucune clé).
 3. **Un prix à l'unité dit SANS quantité** (« la pose de pavé, 50 € le m² ») est signalé « à vérifier » mais ne crée pas de tarif : la prestation n'a pas de case pour un prix unitaire. Il faudrait une colonne `prestations.prix_unitaire_dicte` et son unité (migration d'extension, numéro au-dessus de ceux que `main` et les branches actives posent).
 4. **`test-fermeture-compte-db` rougit sur `main` tel quel** après 23 h (heure UTC) : le règlement de douze ans se date un jour avant sa facture (« Ce règlement est daté d'avant la facture »). Mesuré le 15 décembre sur `182d1f458` sans ce lot.
 
-## ⏳ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : BATTERIE VERTE, PAS ENCORE SUR `main`
+## ✅ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Batterie complète verte le 15 décembre, sur son « oui » : 711 sur 711 suites base (dont `test-assistant-explique-l-appli`), 245 sur 245 navigateur, connexion derrière un proxy, jouée une dernière fois après la fusion du canal WhatsApp, qui touchait les mêmes fiches. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Reste à faire, sur son espace : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
 
-`main` a avancé (« Envoyer en PDF ») avant sa poussée : la rencontre se joue dans la batterie commune, sur son « oui ».
+`main` avait avancé (« Envoyer en PDF ») avant sa poussée : rejouée le 16 décembre avec le lot du prix dicté, verte (voir l'entrée du prix dicté).
 
 Restés ouverts, hors de ce lot :
 
@@ -72,7 +74,7 @@ dessous.
 | | |
 |---|---|
 | sa planche | **corrigée sur `main`** (`c475e1e`), vérifiée sous 34 px de zone émulée (`Emulation.setSafeAreaInsetsOverride`) : la capsule finit 20 px au-dessus de la barre, 14 px dessous avant |
-| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `scripts/test-planche-figee-barre.ts` le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
+| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `test-planche-figee-barre.ts`, sur sa branche, le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
 | les 60 autres planches | portent la même hauteur figée à la racine (`grep -rlE '<html[^>]*--atlas-barre: ?[1-9][0-9]*px' appli/`) ; à repasser par `styleDeLaRacine` s'il le demande, aucune n'a été touchée |
 | `appli/scripts/zoom-sur-la-facture/composer.mjs` | écrit `styleHtml: "--atlas-barre: 48px;"` à la main, même défaut |
 

@@ -1,10 +1,10 @@
 # État du projet
 
-## UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+## UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Sa demande : la dictée crée les catégories comme l'écriture, et le prix qu'il dicte s'inscrit, même quand un prix est déjà enregistré. La ligne dictée garde sa mesure (« 30 m² × 50 € »), le prix dit au m² est multiplié par le code, la ligne ajoutée au micro apprend aussi, et la technique dite (« démontage ») désigne la case de sa grille. Son tarif à lui et sa case à lui ne bougent pas. `ARCHITECTURE.md` §704. Suites vertes (rouges d'abord), `npm test` 711 sur 713 (deux rouges hors du lot, `TODO.md`). Reste : la batterie, et `npm run verifier:chaine-dictee` sur son espace.
 
-## L'ASSISTANT CONNAÎT LES ÉCRANS AJOUTÉS DEPUIS NOVEMBRE (15 décembre 2026) : BATTERIE VERTE, PAS ENCORE SUR `main`
+## L'ASSISTANT CONNAÎT LES ÉCRANS AJOUTÉS DEPUIS NOVEMBRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Sa demande : *« si un utilisateur a la moindre question, il doit pouvoir se retourner sur lui »*. Cent fiches neuves du mode d'emploi (459 au lieu de 359), seize fiches anciennes corrigées, et un garde-fou : `test-mode-emploi.ts` refuse un écran sans fiche (`ARCHITECTURE.md` §703). 556 questions éprouvées. Joué ici : `test-mode-emploi` (39 sur 39), types, lint, contrôles de forme. **Niveau 3** (les fiches nomment l'argent et les rôles). Batterie complète verte le 15 décembre, sur son « oui » : 711 sur 711 suites base (dont `test-assistant-explique-l-appli`), 245 sur 245 navigateur, connexion derrière un proxy, jouée une dernière fois après la fusion du canal WhatsApp, qui touchait les mêmes fiches. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Écrans pas regardés ; les vraies réponses de l'assistant se vérifient sur son espace, avec la clé. `docs/assistant-ce-qu-il-ignorait.md`. Dans la même batterie, sur sa décision : les conditions générales en version 7, la ligne de l'hébergeur sans téléphone (Scaleway n'en publie aucun).
 

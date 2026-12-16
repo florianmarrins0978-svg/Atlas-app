@@ -40909,6 +40909,13 @@ ligne tapée apprenait ; la dictée et le micro ne créaient ni tarif ni case.
 Chaque leçon est gardée à part (`logger.warn`) : une leçon qui échoue ne prive
 pas les deux autres, et n'empêche jamais la ligne.
 
+**Un prix qu'il a tapé lui-même dans Mes prix ou Mes tarifs ne bouge pas.**
+Sa décision du 16 décembre 2026, à la question « le prix dicté doit-il aussi
+remplacer un prix que tu as tapé toi-même ? » : *« Non »*. Le devis porte le
+prix dicté ; la case ou le tarif qu'il a posé à la main garde le sien
+(`poserPrixGrille` en « devis » n'écrase jamais un « saisi »). Un prix appris
+d'un ancien devis, lui, suit le dernier prix dit.
+
 **La ligne garde sa mesure quand la division tombe juste au centime**
 (`auTauxSiJuste`, `src/lib/quantite-commerciale.ts`), et cette règle sert
 désormais aux deux chemins, le prix dicté et la main d'œuvre, qui en avaient
