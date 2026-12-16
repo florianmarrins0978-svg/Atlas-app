@@ -146,3 +146,20 @@ nombre (« 1 », jamais « 1er ») : elle tombait chaque fois que son jour tomba
 un 1er du mois. Rejouée sur `main` (`0137d8a4`), elle y est rouge de la même
 façon ; corrigée (elle accepte « 1er »), elle est verte sur ce lot. Le produit
 n'y est pour rien : le client voit et choisit bien sa date.
+
+## En production
+
+**Servi sur `app.cause.fr` depuis le 16 décembre 2026 au soir** (`baea1db`,
+vérifié : la page de santé répond, et annonce ce commit).
+
+Le premier déploiement a été refusé : les deux clés des notifications ont été
+enregistrées dans la console Scaleway quarante secondes après la bascule, et
+le formulaire de la console a remis l'image qu'il avait lue. La vérification
+n'a donc jamais vu la nouvelle version, et l'image d'avant a été remise toute
+seule : rien n'a été cassé ni perdu. La même version, construite ici comme
+dans l'image, démarre en un dixième de seconde. Le déploiement relancé tel
+quel est passé.
+
+**Ce qu'il reste à faire de ton côté** : scanner un ticket de gasoil sur
+`app.cause.fr`, et me dire ce que l'écran répond. C'est la seule preuve que
+ce poste ne peut pas apporter.
