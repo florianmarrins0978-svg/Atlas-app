@@ -6,7 +6,8 @@ import { bilanDuJournal } from "./_bilan-suites.mjs";
 import { commitCourant } from "./_temoin-de-main.mjs";
 import { cheminsDuLot, evaluerLeLot } from "./_niveau-de-risque.mjs";
 import { suitesDesRoutes } from "./_suites-ciblees.mjs";
-import { prendreUnAtelierSync } from "./_atelier";
+import { prendreUnAtelierSync, suffixeDeLAtelier } from "./_atelier";
+import { etapesDeLaBatterie } from "./_etapes-batterie";
 import { AUTH, CRON, IA_COUPEE, SANS_CLES_IA, basesDeLAtelier } from "./_bases-essai";
 
 /**
@@ -77,10 +78,31 @@ type Etape = {
   suites?: true;
 };
 
+// **La base de l'atelier, montée avant les suites — 16 décembre 2026.** Sur un
+// poste redémarré, l'atelier 1 n'avait pas `atlas_test_a1`, et 246 suites base
+// sont tombées sur « database does not exist » : la batterie entière avait son
+// étape « Atelier », ce contrôle-ci ne l'avait pas. L'étape est PRISE à la
+// batterie, jamais recopiée : deux définitions finiraient par diverger.
+const atelier = etapesDeLaBatterie({
+  APP,
+  OWNER,
+  SUPER,
+  REDIS,
+  DIST_VERIFICATION: `.next-verification${suffixeDeLAtelier(ATELIER)}`,
+}).find((e) => e.nom === "Atelier");
+if (!atelier) throw new Error("La batterie n'a plus d'étape « Atelier » : ce contrôle ne saurait plus monter sa base.");
+
 const ETAPES: Etape[] = [
   { titre: "Types", quoi: "un appel qui ne correspond plus à sa signature", commande: ["npm", "run", "typecheck"] },
   { titre: "Lint", quoi: "les pièges connus de React et de Next", commande: ["npm", "run", "lint"] },
   { titre: "Mémoire du dépôt", quoi: "une documentation qui décrit une version disparue", commande: ["npm", "run", "verifier:memoire"] },
+  {
+    titre: atelier.nom,
+    quoi: atelier.ceQueCaAttrape,
+    commande: [atelier.commande, ...atelier.args],
+    env: atelier.env,
+    envSupprime: atelier.envSupprime,
+  },
   {
     titre: "Suites du dépôt",
     quoi: "les règles métier, l'isolation, et les garde-fous",
