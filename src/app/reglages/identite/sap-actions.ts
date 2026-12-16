@@ -4,7 +4,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { poserLogoServicesALaPersonne, reglerServicesALaPersonne } from "@/server/repositories/services-a-la-personne";
 import { saisieServicesALaPersonneLue, type SaisieServicesALaPersonne } from "@/lib/services-a-la-personne";
-import { refusDuLogo } from "@/lib/allure-documents";
+import { logoCouche, REFUS_LOGO_COUCHE, refusDuLogo } from "@/lib/allure-documents";
 import { jourIso } from "@/lib/jour";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -72,6 +72,8 @@ export async function deposerLogoServicesALaPersonneAction(
 
     const prete = await preparerPhotoEntrante(fichier, "logo des services à la personne");
     if (!prete.ok) return { ok: false, raison: prete.raison };
+    // Couchée, elle partirait de côté sur chaque attestation (`logoCouche`).
+    if (logoCouche(prete.photo.octets, prete.photo.mimeType)) return { ok: false, raison: REFUS_LOGO_COUCHE };
 
     const objet = await enregistrerObjet(
       `entreprises/${ctx.entrepriseId}/logo-services-a-la-personne`,

@@ -22,6 +22,7 @@
  */
 
 import { couleursDocument } from "./design-tokens";
+import { orientationDuJpeg } from "./exif";
 
 /** Une typographie proposée, et le fichier que le PDF embarque. */
 export type Typographie = {
@@ -373,6 +374,21 @@ export const ACCEPT_LOGO = [...LOGOS_ACCEPTES, "application/pdf"].join(",");
  * qu'il envoie — celui-là même que son client télécharge sur son forfait.
  */
 export const LOGO_MAX_OCTETS = 1_500_000;
+
+/**
+ * UN LOGO COUCHÉ : une photo de téléphone dont les pixels sont rangés de côté,
+ * avec le mot EXIF qui dit de la redresser. Le navigateur le lit, le lecteur
+ * du PDF non : debout à l'écran, elle partait couchée sur chaque devis, en
+ * tête comme en fond (trouvé le 16 décembre 2026, en éprouvant les sortes
+ * d'images qu'un artisan choisit). Le téléphone la repeint debout avant de
+ * l'envoyer (`logoPret`), et le serveur refuse d'en ranger une.
+ */
+export function logoCouche(octets: Uint8Array, mime: string): boolean {
+  return mime === "image/jpeg" && orientationDuJpeg(octets) !== null;
+}
+
+/** Ce que le serveur répond à une photo arrivée couchée, par une autre porte que l'écran. */
+export const REFUS_LOGO_COUCHE = "Cette photo se poserait couchée sur le devis. Choisissez-la de nouveau.";
 
 /** Le refus à lui montrer, ou `null` si l'image convient. Dans ses mots. */
 export function refusDuLogo(mime: string, octets: number): string | null {

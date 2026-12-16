@@ -53,6 +53,7 @@ import {
   autreDuDocument,
   boite,
   fondDuDocument,
+  fondSurLaPage,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
@@ -61,6 +62,8 @@ import {
   teteDuDocument,
   texteDuDocument,
   type Bloc,
+  type GenreDePage,
+  type PlaceDuFond,
   type PlaceDuTexte,
   type PlacesDuPapier,
   type TailleImage,
@@ -411,8 +414,14 @@ type Contexte = {
   trace: TraceDocument;
   /** La page sans son fond peint : voir `OptionsDocument.sansPapier`. */
   sansPapier: boolean;
-  /** Le fond de page, posé sur chaque page neuve sous tout le reste ; `null` sans fond. */
-  fond: (PlaceSurLaPage & { image: PDFImage }) | null;
+  /** Le fond de page, posé sous tout le reste des pages où il va ; `null` sans fond. */
+  fond: (PlaceDuFond & { h: number; image: PDFImage }) | null;
+  /**
+   * Le genre de la page en cours : `document` jusqu'à la première annexe. Il
+   * vit ici, et non en paramètre de `pageSuivante`, parce qu'une annexe de
+   * deux pages ouvre sa seconde par `place`, qui ignore tout de l'annexe.
+   */
+  genre: GenreDePage;
 };
 
 /** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
@@ -868,11 +877,13 @@ function poserLogo(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage) {
 
 /**
  * LE FOND DE PAGE (sa planche du 8 décembre 2026, lot 2) : la même image, à la
- * même place, sur chaque page, juste après le papier et sous tout le reste.
- * Il ne pousse jamais l'en-tête : il est derrière.
+ * même place, sur chaque page où il va (sa planche du 16 décembre : le
+ * document, ses conditions générales, son formulaire de rétractation), juste
+ * après le papier et sous tout le reste. Il ne pousse jamais l'en-tête : il
+ * est derrière.
  */
 function poserLeFond(ctx: Contexte) {
-  if (!ctx.fond) return;
+  if (!ctx.fond || !fondSurLaPage(ctx.fond, ctx.genre)) return;
   ctx.trace.imagesDeFond.push({ ...poserImage(ctx, ctx.fond.image, ctx.fond), page: ctx.numeroPage });
 }
 
@@ -1146,6 +1157,18 @@ async function policesArchivables(
 export type LogoDocument = { octets: Uint8Array; mime: string };
 
 /**
+ * Une annexe du devis, après le bon pour accord. Son `genre` dit lequel des
+ * interrupteurs du fond la commande (sa planche du 16 décembre 2026) : une
+ * annexe sans genre ne se compilerait pas, et c'est voulu, une annexe neuve
+ * doit dire si le fond y va.
+ */
+export type AnnexeDocument = {
+  genre: Exclude<GenreDePage, "document">;
+  titre: string;
+  paragraphes: string[];
+};
+
+/**
  * L'attestation d'assurance décennale, déjà lue : un PDF dont on recopie les
  * pages, ou une photo JPEG ou PNG posée sur une page (`src/lib/attestation-decennale.ts`).
  */
@@ -1341,7 +1364,7 @@ export type OptionsDocument = {
    * signe sur ses pages, le reste se lit derrière, comme au dos d'un devis
    * papier, et le formulaire se détache seul. Vide : rien.
    */
-  annexes?: readonly { titre: string; paragraphes: string[] }[];
+  annexes?: readonly AnnexeDocument[];
   /**
    * Le document ne porte AUCUN chiffre : ni colonnes de prix, ni totaux, ni TVA.
    *
@@ -1475,6 +1498,7 @@ async function composerUneFois(
     trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], imagesDeFond: [], enTete: null, signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
     sansPapier: options.sansPapier === true,
     fond: null,
+    genre: "document",
   };
   poserPapier(ctx);
 
@@ -1566,13 +1590,16 @@ async function composerUneFois(
     t1: references.reduce((t, [libelle, valeur]) => t + (referenceSurDeuxLignes(libelle, valeur) ? 12 : 0) + 17, MARGE + 22),
   };
 
-  // ─── Le fond de page : sous tout, sur chaque page ───────────────────────
-  // **Rien ne s'embarque sans fond allumé** : le document de celui qui n'en a
-  // pas sort exactement comme avant, octet pour octet. Quand le fond porte
-  // son logo, l'image s'embarque une fois et sert aux deux.
+  // ─── Le fond de page : sous tout, sur les pages où il va ────────────────
+  // **Rien ne s'embarque sans une page qui le porte** : le document de celui
+  // qui n'en a pas, ou qui l'a retiré de toutes les pages de CE document (une
+  // facture, quand il ne le veut que sur ses conditions), sort exactement
+  // comme sans fond, octet pour octet. Quand le fond porte son logo, l'image
+  // s'embarque une fois et sert aux deux.
   const placeDuFond = options.places?.fond;
+  const genresDuDocument: GenreDePage[] = ["document", ...(options.annexes ?? []).map((a) => a.genre)];
   let imageSienne: PDFImage | null | undefined;
-  if (placeDuFond?.visible) {
+  if (placeDuFond && genresDuDocument.some((g) => fondSurLaPage(placeDuFond, g))) {
     const image = placeDuFond.autre
       ? await imageDuLogo(pdfDoc, options.imageDuFond)
       : (imageSienne = await imageDuLogo(pdfDoc, options.logo));
@@ -2354,6 +2381,7 @@ async function composerUneFois(
   // devis papier. En petit, comme ce genre de texte, et replié par `place` :
   // onze articles font une page, parfois deux.
   for (const annexe of options.annexes ?? []) {
+    ctx.genre = annexe.genre;
     y = pageSuivante(ctx);
     ecrireEspace(ctx, annexe.titre, MARGE, y, APPROCHE_ETIQUETTE, etiquetteBloc);
     y -= 18;

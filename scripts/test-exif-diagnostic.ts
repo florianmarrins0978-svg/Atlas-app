@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { GPS_TEMOIN, contient, jpegAvecExif, pngAvecExif, segment, texte, webpAvecExif } from "./_images-temoins";
 import {
+  orientationDuJpeg,
   porteEncoreDesMetadonnees,
   retirerMetadonnees,
   typeImageAccepte,
@@ -148,6 +149,28 @@ cas("une photo tenue de côté garde son orientation, et rien d'autre", () => {
     assert.deepEqual(retires, ["APP1"]);
     assert.equal(porteEncoreDesMetadonnees(octets, "image/jpeg"), false, "l'orientation seule n'est pas une métadonnée à retirer");
   }
+});
+
+// **Son logo couché sur le devis, 16 décembre 2026.** Le navigateur lit ce mot
+// et redresse la photo ; le PDF ne le lit pas. Le téléphone la repeint donc
+// debout avant de l'envoyer (`logoPret`), et il faut savoir la reconnaître.
+cas("l'orientation d'un JPEG se lit, avant comme après le nettoyage, dans les deux ordres d'octets", () => {
+  for (const ordre of ["MM", "II"] as const) {
+    for (let o = 2; o <= 8; o++) {
+      const depart = jpegTenuDeCote(o, ordre);
+      assert.equal(orientationDuJpeg(depart), o, `orientation ${o} non lue (${ordre})`);
+      assert.equal(orientationDuJpeg(retirerMetadonnees(depart, "image/jpeg").octets), o, `orientation ${o} non lue après nettoyage (${ordre})`);
+    }
+  }
+});
+
+cas("une photo droite, un PNG, un fichier tronqué ou sans EXIF : aucune orientation", () => {
+  assert.equal(orientationDuJpeg(jpegTenuDeCote(1, "MM")), null);
+  assert.equal(orientationDuJpeg(jpegAvecExif()), null, "un EXIF sans orientation se lit couché");
+  assert.equal(orientationDuJpeg(pngAvecExif()), null);
+  assert.equal(orientationDuJpeg(jpegTenuDeCote(6, "MM").subarray(0, 30)), null);
+  assert.equal(orientationDuJpeg(new Uint8Array([0xff, 0xd8])), null);
+  assert.equal(orientationDuJpeg(new Uint8Array(0)), null);
 });
 
 cas("une photo déjà droite ne garde aucun APP1", () => {
