@@ -175,6 +175,7 @@
 <ul>
 <li><strong>« Treize étapes »</strong> (le lot des devis reçus, <code>CHANGELOG.md</code>, <code>PROJECT_STATE.md</code>, le document du lot) : il y en a onze. Corrigé.</li>
 <li><strong>Les trois lectures parallèles écrivent qu'« une autre session modifiait l'arbre »</strong> : c'était cette session, en train de fondre le montant d'une ligne. Retiré des relevés gardés.</li>
+<li><strong>« Le lot a changé »</strong>, disait le contrôle après la deuxième fusion de <code>main</code> : faux. La part du lot était la même, ligne pour ligne ; c'est <code>main</code> qui avait touché trois de ses fichiers ailleurs. J'ai relancé la batterie entière sur ce mot, et tu l'as arrêtée. Le contrôle est corrigé à la racine : il compare désormais la part du lot dans chaque fichier (<code>cheminsOuLeLotABouge</code>, <code>ARCHITECTURE.md</code> §716), et la seconde fusion s'est rejouée en petite batterie.</li>
 </ul>
 <h2 id="6-les-chiffres">6. Les chiffres</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -215,6 +216,14 @@
 <td><code>test-placer-mon-logo-e2e.ts</code>, un cas (« une photo couchée par son téléphone se range debout » : la photo n'était pas en base à temps). Ce lot ne touche ni au logo ni aux photos. Rejoué par <code>verifier-rouge-prealable.ts</code> : <strong>vert sur <code>main</code>, vert sur le lot</strong>. Pas une régression de ce lot ; intermittent, inscrit dans <code>TODO.md</code></td>
 </tr>
 <tr>
+<td><code>main</code> a avancé deux fois sous le lot</td>
+<td>rejoué par <code>verifier-ce-qui-a-bouge.ts</code>, jamais la batterie entière. La première fois : suites base <strong>722/722</strong>, navigateur <strong>44/44</strong>. La seconde : suites base <strong>724/724</strong>, navigateur <strong>129/130</strong></td>
+</tr>
+<tr>
+<td>le rouge de la seconde</td>
+<td><code>test-dossiers-comptables-e2e.ts</code>, un cas (« arrêté au jour même ») : la suite compte ses jours en UTC, le produit au jour de Paris, et il était 0 h 27 à Paris. Rejouée par <code>verifier-rouge-prealable.ts</code> : <strong>rouge sur <code>main</code>, rouge sur le lot</strong>. Pas une régression de ce lot ; inscrite dans <code>TODO.md</code></td>
+</tr>
+<tr>
 <td>écrans regardés (<code>npm run voir</code>)</td>
 <td>Réglages, « Ce qui s'imprime » : le réglage s'appelle « Acompte », « 30 % à la signature », et l'aperçu dit « Mode de règlement : 30 % à la signature, solde à réception de la facture. » Le devis complet s'ouvre. La fiche d'un fournisseur et l'import des pièces sont parcourus par leur suite navigateur</td>
 </tr>
@@ -235,6 +244,10 @@
 </tr>
 <tr>
 <td>le cas du logo qui rougit une fois sur une batterie chargée (§6)</td>
+<td>la session suivante</td>
+</tr>
+<tr>
+<td>la suite des dossiers comptables, qui rougit entre minuit et une heure (§6)</td>
 <td>la session suivante</td>
 </tr>
 <tr>

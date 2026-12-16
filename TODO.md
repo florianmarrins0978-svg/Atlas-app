@@ -43,6 +43,10 @@ Le cas « une photo couchée par son téléphone se range debout » tombe sur «
 
 Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
 
+## ⏳ `test-dossiers-comptables-e2e` ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 16 décembre 2026 à 23 h 27 UTC) : NON CORRIGÉ
+
+Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil.
+
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
 Sa demande : *« fais un check-up complet de l'application »*, après le ticket de gasoil qui ne se lisait plus. Le détail : `docs/bilan-production-scaleway.md`. Corrigé dans le lot : la clé de la photo du ticket rangée sur S3 sous une forme que l'enregistrement refusait (§709, cause probable de son ticket), un compte vide chez Anthropic ou OpenAI se dit pour ce qu'il est et un refus du fournisseur ne se compte plus à l'artisan (§708), le défi de Face ID scellé (§710), `test-personne-db` rejoint la CI. Reste :

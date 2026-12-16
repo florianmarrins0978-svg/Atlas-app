@@ -86,6 +86,13 @@ enregistré n'est réécrit.
 - **Les trois lectures parallèles écrivent qu'« une autre session modifiait
   l'arbre »** : c'était cette session, en train de fondre le montant d'une
   ligne. Retiré des relevés gardés.
+- **« Le lot a changé »**, disait le contrôle après la deuxième fusion de
+  `main` : faux. La part du lot était la même, ligne pour ligne ; c'est
+  `main` qui avait touché trois de ses fichiers ailleurs. J'ai relancé la
+  batterie entière sur ce mot, et tu l'as arrêtée. Le contrôle est corrigé à la
+  racine : il compare désormais la part du lot dans chaque fichier
+  (`cheminsOuLeLotABouge`, `ARCHITECTURE.md` §716), et la seconde
+  fusion s'est rejouée en petite batterie.
 
 ## 6. Les chiffres
 
@@ -99,6 +106,8 @@ enregistré n'est réécrit.
 | `test-fournisseurs-devis-e2e.ts` seule, d'abord | **1/1**, ses 15 contrôles verts |
 | `npm run verifier:avant-livraison` | types, lint, atelier, construction, mémoire du dépôt, fournisseurs d'IA : verts. **Suites base : 722/722.** Données de démonstration : vertes. **Suites navigateur : 246/247.** Connexion derrière un proxy : verte |
 | le seul rouge | `test-placer-mon-logo-e2e.ts`, un cas (« une photo couchée par son téléphone se range debout » : la photo n'était pas en base à temps). Ce lot ne touche ni au logo ni aux photos. Rejoué par `verifier-rouge-prealable.ts` : **vert sur `main`, vert sur le lot**. Pas une régression de ce lot ; intermittent, inscrit dans `TODO.md` |
+| `main` a avancé deux fois sous le lot | rejoué par `verifier-ce-qui-a-bouge.ts`, jamais la batterie entière. La première fois : suites base **722/722**, navigateur **44/44**. La seconde : suites base **724/724**, navigateur **129/130** |
+| le rouge de la seconde | `test-dossiers-comptables-e2e.ts`, un cas (« arrêté au jour même ») : la suite compte ses jours en UTC, le produit au jour de Paris, et il était 0 h 27 à Paris. Rejouée par `verifier-rouge-prealable.ts` : **rouge sur `main`, rouge sur le lot**. Pas une régression de ce lot ; inscrite dans `TODO.md` |
 | écrans regardés (`npm run voir`) | Réglages, « Ce qui s'imprime » : le réglage s'appelle « Acompte », « 30 % à la signature », et l'aperçu dit « Mode de règlement : 30 % à la signature, solde à réception de la facture. » Le devis complet s'ouvre. La fiche d'un fournisseur et l'import des pièces sont parcourus par leur suite navigateur |
 
 ## 7. Ce qui reste ouvert, et qui le tranche
@@ -108,6 +117,7 @@ enregistré n'est réécrit.
 | ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`** (§6) |
 | la lettre de relance et l'attestation fiscale en PDF : leurs suites sont vertes, mais je n'ai pas ouvert un PDF de chaque à l'œil | la session suivante, ou une capture de lui |
 | le cas du logo qui rougit une fois sur une batterie chargée (§6) | la session suivante |
+| la suite des dossiers comptables, qui rougit entre minuit et une heure (§6) | la session suivante |
 | ~~« à la commande » ou « à la signature »~~ | **tranché le 16 décembre : « à la signature »**, codé |
 | le mot des conditions générales d'origine (§4) | **lui** |
 | la vague 2 : les dix premiers cas de `docs/doublons-et-rustines.md` | la session suivante |
