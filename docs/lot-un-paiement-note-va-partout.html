@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Un paiement noté entre partout, une seule fois</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="un-paiement-noté-entre-partout-une-seule-fois">Un paiement noté entre partout, une seule fois</h1>
+<p>16 décembre 2026. Ta planche : <code>appli/soignee/un-paiement-note-va-partout.html</code>. Ta règle : <em>« on ne peut pas avoir des documents qui ne se remplissent pas si on en remplit certains à la main, ils doivent tous se suivre »</em>. Ton ordre : <em>« code la correction, joue la batterie »</em>, puis simuler des achats et des ventes et relire le PDF, l'Excel et le FEC.</p>
+<h2 id="ce-qui-change-pour-toi">Ce qui change pour toi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Où</th>
+<th>Avant</th>
+<th>Maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td>« Il m'a payé », chèque, sans banque reliée</td>
+<td>le FEC n'avait que la facture : client débiteur, TVA restée en attente</td>
+<td>le chèque entre au FEC au jour reçu, le client est soldé, la TVA passe en « collectée »</td>
+</tr>
+<tr>
+<td>Le même chèque remis à la banque</td>
+<td>la ligne refusée au Check up (« Il ne reste que 0.00 € »), le dossier ne s'arrêtait plus</td>
+<td>la ligne se relie seule au chèque noté</td>
+</tr>
+<tr>
+<td>PDF, « Encaissé »</td>
+<td>ne comptait que la banque : 0 € pour des espèces</td>
+<td>tout ce qui a été payé pendant le dossier</td>
+</tr>
+<tr>
+<td>Un acompte noté, puis confirmé depuis la banque</td>
+<td>noté deux fois</td>
+<td>relié au premier, noté une fois</td>
+</tr>
+<tr>
+<td>Réglages, comptes</td>
+<td></td>
+<td>deux numéros de plus : 5112 (chèques à encaisser) et 5115 (cartes à encaisser)</td>
+</tr>
+<tr>
+<td>Check up, sa phrase</td>
+<td>pouvait dire « Tout est justifié » avec un virement client sans facture</td>
+<td>compte ce virement parmi ce qui attend ta réponse</td>
+</tr>
+</tbody></table></div>
+<p>Rien d'autre ne bouge à l'écran.</p>
+<h2 id="la-simulation-que-tu-as-demandée">La simulation que tu as demandée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Un mois de novembre d'un artisan, joué par les vraies portes de l'appli (celles que tu touches), dans une vraie base, puis le dossier composé et ses trois fichiers relus un par un, chacun contre ce qui a été saisi, et entre eux.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui est simulé</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>neuf ventes</td>
+<td>virement lu par la banque, chèque noté puis remis, carte notée puis remise, espèces notées puis déposées, acompte noté avant que la banque le voie, avoir puis solde, facture à deux taux restée impayée, facture d'octobre payée en novembre, avance immédiate</td>
+</tr>
+<tr>
+<td>six achats</td>
+<td>ticket de carburant, facture reçue d'un fournisseur, facture faite hors de Cause, ticket perdu, impôts, sous-traitance autoliquidée</td>
+</tr>
+<tr>
+<td>et</td>
+<td>un apport personnel</td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui est vérifié (18 contrôles)</th>
+</tr></thead><tbody>
+<tr>
+<td>chaque écriture du FEC tombe juste, et aucune ligne n'attend sa pièce</td>
+</tr>
+<tr>
+<td>chaque paiement noté entre au FEC, par le compte de son moyen</td>
+</tr>
+<tr>
+<td>le compte de chaque client bouge de ce qu'il a facturé moins ce qu'il a payé</td>
+</tr>
+<tr>
+<td>la banque du FEC est celle du relevé, plus les virements notés qu'elle n'a pas encore lus</td>
+</tr>
+<tr>
+<td>la TVA collectée du FEC est celle de Ma TVA, au centime ; celle en attente, celle de ce qui n'est pas payé</td>
+</tr>
+<tr>
+<td>chaque achat porte sa charge hors taxe et sa TVA déductible</td>
+</tr>
+<tr>
+<td>un compte garde un seul intitulé ; une facture soldée est lettrée, une facture due ne l'est pas</td>
+</tr>
+<tr>
+<td>Excel : ventes et reste dû, balance égale au FEC, chaque ligne de banque et chaque achat, première feuille</td>
+</tr>
+<tr>
+<td>PDF : l'encaissé, chaque facture et chaque pièce</td>
+</tr>
+<tr>
+<td>la remise du chèque et celle de la carte se relient au paiement noté</td>
+</tr>
+</tbody></table></div>
+<p><strong>14 rouges sur 18 avec le code d'avant, 18 sur 18 après.</strong> Le fichier : <code>scripts/test-dossier-simule-db.ts</code>. Ses attendus sont calculés à la main, jamais repris des fonctions qu'il contrôle.</p>
+<h2 id="point-par-point">Point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Le paiement noté est la seule source d'un encaissement</td>
+<td>fait</td>
+<td><code>src/lib/fec-import.ts</code></td>
+</tr>
+<tr>
+<td>Chaque moyen a son compte : virement 512, chèque 5112, carte 5115, espèces 530, moyen non dit 471</td>
+<td>fait, décidé à un seul endroit</td>
+<td><code>cleDuMoyen</code>, <code>src/lib/dossier-du-comptable.ts</code></td>
+</tr>
+<tr>
+<td>La ligne de la banque ne fait que remettre (512 contre 5112) ; un virement, déjà en banque, rien</td>
+<td>fait</td>
+<td><code>compteQueLaLigneCredite</code></td>
+</tr>
+<tr>
+<td>Ce qu'une ligne apporte en trop reste au client</td>
+<td>fait</td>
+<td><code>surplusDeLaLigne</code></td>
+</tr>
+<tr>
+<td>La TVA passe avec le paiement, par la règle de Ma TVA</td>
+<td>fait</td>
+<td><code>partDue</code></td>
+</tr>
+<tr>
+<td>« Encaissé » du PDF</td>
+<td>corrigé</td>
+<td><code>encaisseDuDossier</code></td>
+</tr>
+<tr>
+<td>Le Check up relie la remise d'un chèque ou d'une carte notés</td>
+<td>fait</td>
+<td><code>remisesDesReglements</code>, <code>appliquerCheckUp</code></td>
+</tr>
+<tr>
+<td>Le « oui » d'une ligne relie au lieu de noter un second paiement</td>
+<td>fait</td>
+<td><code>confirmerDans</code>, <code>src/server/repositories/banque.ts</code></td>
+</tr>
+<tr>
+<td>« Annuler » ne retire pas un paiement que tu as noté toi-même</td>
+<td>fait</td>
+<td>migration 0236 (<code>rattache</code>)</td>
+</tr>
+<tr>
+<td>Le 44574 avait trois intitulés</td>
+<td>corrigé : le taux passe dans le libellé de l'écriture</td>
+<td><code>src/lib/fec-import.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-sur-la-planche">Ce qui a été fait autrement que sur la planche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>La remise d'un chèque se relie seule seulement quand il n'y a aucun doute</strong> : même montant au centime, reçu au plus 60 jours avant, un seul paiement noté possible et une seule ligne, et aucune facture en attente qui attend ce même montant. Dans le doute, la ligne reste à ta main : relier au hasard mettrait le mauvais chèque sur la mauvaise facture, et rien ne le dirait.</p>
+<p><strong>Le compte 5115 n'est pas dans le plan comptable officiel.</strong> C'est l'usage (confiance 70 %). Ton comptable peut le changer dans Réglages, comptes ; le FEC suit.</p>
+<h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Garder la banque comme source et ne noter que sans banque.</strong> Deux sources pour un même paiement : elles divergent dès qu'une banque se relie en cours de mois, et l'on compte deux fois ou zéro fois.</p>
+<h2 id="comment-cest-tenu">Comment c'est tenu</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Ce qu'il tient</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-dossier-simule-db.ts</code></td>
+<td>le mois entier, de la base aux trois fichiers</td>
+</tr>
+<tr>
+<td><code>test-fec-au-hasard.ts</code></td>
+<td>1 500 dossiers tirés au hasard, tous les moyens, remis ou non</td>
+</tr>
+<tr>
+<td><code>test-dossier-trois-fichiers.ts</code></td>
+<td>8 cas neufs : chèque, remise, carte, virement, moyen non dit, lettrage, encaissé, intitulés</td>
+</tr>
+<tr>
+<td><code>test-pour-mon-comptable.ts</code></td>
+<td>6 cas de la remise (unique, deux paiements, deux lignes, facture en attente, délais, centime)</td>
+</tr>
+<tr>
+<td><code>test-banque-db.ts</code></td>
+<td>le « oui » relie, « Annuler » garde, une seconde remise ne reprend pas un chèque déjà remis</td>
+</tr>
+</tbody></table></div>
+<p>Chacun a été vu <strong>rouge</strong> en cassant volontairement la règle qu'il tient. Un trou trouvé ainsi : l'épreuve au hasard relisait la table des comptes qu'elle devait vérifier, et restait verte avec un chèque envoyé au 512. Elle porte maintenant sa propre table.</p>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée en entier (niveau 3 : l'argent et une migration), le 16 décembre :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, construction</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>Suites base</td>
+<td>713 sur 713</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>245 sur 246</td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>Mémoire du dépôt</td>
+<td>rouge : une note que j'avais posée sur <code>main</code> la veille citait un fichier resté sur ma branche. Corrigée par une autre session, reprise ici</td>
+</tr>
+</tbody></table></div>
+<p><code>main</code> avait avancé pendant la mesure : fusionné, puis seule la rencontre rejouée (types, lint, mémoire, 714 suites base sur 714, 126 suites navigateur sur 127). Le rouge restant, <code>test-le-client-s-est-trompe-e2e</code>, rougit aussi sur <code>main</code> : la suite propose au client un jour à 45 jours, aujourd'hui le 1ᵉʳ février, et son motif attend un chiffre suivi d'une espace. Ce lot n'y touche pas ; le garde-fou l'a rejoué des deux côtés. Noté dans <code>TODO.md</code>.</p>
+<p>Écrans regardés : Réglages, comptes, à 390 et 360 pixels (les deux lignes neuves s'y lisent, « Cartes bancaires à encaisser » passe sur deux lignes à 360 comme ses voisines) ; Pour mon comptable. Sur <code>main</code> le 16 décembre.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>Plusieurs chèques remis en une seule ligne de banque : elle reste à justifier</td>
+<td>toi, sur une planche</td>
+</tr>
+<tr>
+<td>Une remise ambiguë (deux paiements du même montant) d'une facture déjà payée : le choix à la main ne montre que les factures en attente</td>
+<td>toi, sur une planche</td>
+</tr>
+<tr>
+<td>La commission d'une carte (la banque verse 98,50 € pour 100 €)</td>
+<td>toi et ton comptable</td>
+</tr>
+<tr>
+<td>Un paiement noté avant cette version, dans un dossier déjà arrêté : il manque à ce FEC-là</td>
+<td>ton comptable (une écriture de rattrapage)</td>
+</tr>
+<tr>
+<td>Les 60 jours entre un chèque et sa remise</td>
+<td>un jugement, à revoir si un chèque remis plus tard reste en attente</td>
+</tr>
+</tbody></table></div>
+<p>Le détail : <code>TODO.md</code>, <code>ARCHITECTURE.md</code> §705.</p>
+</main>
+</body>
+</html>

@@ -98,7 +98,26 @@ porte maintenant sa propre table.
 
 ## La batterie
 
-En cours. Les chiffres s'écrivent ici dès qu'elle rend son verdict.
+Jouée en entier (niveau 3 : l'argent et une migration), le 16 décembre :
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, construction | vert |
+| Suites base | 713 sur 713 |
+| Suites navigateur | 245 sur 246 |
+| Connexion derrière un proxy | vert |
+| Mémoire du dépôt | rouge : une note que j'avais posée sur `main` la veille citait un fichier resté sur ma branche. Corrigée par une autre session, reprise ici |
+
+`main` avait avancé pendant la mesure : fusionné, puis seule la rencontre
+rejouée (types, lint, mémoire, 714 suites base sur 714, 126 suites navigateur
+sur 127). Le rouge restant, `test-le-client-s-est-trompe-e2e`, rougit aussi sur
+`main` : la suite propose au client un jour à 45 jours, aujourd'hui le
+1ᵉʳ février, et son motif attend un chiffre suivi d'une espace. Ce lot n'y
+touche pas ; le garde-fou l'a rejoué des deux côtés. Noté dans `TODO.md`.
+
+Écrans regardés : Réglages, comptes, à 390 et 360 pixels (les deux lignes
+neuves s'y lisent, « Cartes bancaires à encaisser » passe sur deux lignes à
+360 comme ses voisines) ; Pour mon comptable. Sur `main` le 16 décembre.
 
 ## Ce qui reste ouvert
 
