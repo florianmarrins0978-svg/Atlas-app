@@ -13,7 +13,8 @@ sur la version qui est sur `main`, et deux simulations neuves le confirment.
 | les 55 suites comptables (TVA, FEC, Excel, PDF, banque, Check up, achats, avoirs, acomptes, comptable) | **55 sur 55, 459 contrôles** |
 | la simulation d'un mois (neuf ventes, six achats, un apport) | **19 sur 19** |
 | la simulation de deux mois, neuve | **16 sur 16** |
-| les suites navigateur du dossier, de Ma TVA, de la banque et du comptable | RESULTAT_E2E |
+| toutes les suites base de l'appli, pour livrer | **715 sur 715** |
+| les suites navigateur du dossier, de Ma TVA, de la banque et du comptable, dans un vrai navigateur | **13 sur 13, 115 gestes** |
 
 ## Ce qui a été ajouté
 
