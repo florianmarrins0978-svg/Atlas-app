@@ -269,7 +269,29 @@
 <p>Pour 5, Scaleway sait appeler une adresse à heure fixe avec un en-tête secret (déclencheur CRON du conteneur, <code>x-cron-secret</code>). Pas vérifié d'ici : la console de Scaleway ne s'ouvre pas depuis cette session.</p>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Niveau 3 (rayon de 175 points d'entrée, le devis, la connexion). Résultat : voir la dernière ligne, écrite à la fin de la mesure.</p>
+<p>Niveau 3 (rayon de 175 points d'entrée, le devis, la connexion). Batterie complète jouée le 16 décembre 2026 sur <code>93bc969</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, style, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites du dépôt</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td><strong>245 sur 246</strong></td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le seul rouge ne venait pas de ce lot.</strong> <code>test-le-client-s-est-trompe-e2e</code> choisit sur la page du client un jour tiré quarante-cinq jours plus loin. Ce 16 décembre, ce jour était le lundi 1er février 2027, et la page l'écrit « le lundi 1er février 2027 », ce qui est juste. La suite n'attendait qu'un nombre (« 1 », jamais « 1er ») : elle tombait chaque fois que son jour tombait un 1er du mois. Rejouée sur <code>main</code> (<code>0137d8a4</code>), elle y est rouge de la même façon ; corrigée (elle accepte « 1er »), elle est verte sur ce lot. Le produit n'y est pour rien : le client voit et choisit bien sa date.</p>
 </main>
 </body>
 </html>

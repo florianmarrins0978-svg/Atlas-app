@@ -67,7 +67,11 @@ async function leClientAccepte(navigateur: Browser) {
   // Le premier jour que sa page lui propose, par son nom (« le samedi 10 octobre ») :
   // depuis la planche du 31 octobre 2026, la case l'écrit sur deux lignes
   // (« Samedi », « 10 octobre »), et le bouton garde la phrase entière.
-  await page.getByRole("radio", { name: /^le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+ / }).first().check();
+  // **Le premier du mois s'écrit « 1er »** (`joursEnToutesLettres`) : sans le
+  // « er », la suite tombait chaque fois que son jour tiré à quarante-cinq
+  // jours était un 1er, et la batterie du 16 décembre 2026 (« le lundi 1er
+  // février 2027 ») l'a montré.
+  await page.getByRole("radio", { name: /^le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+(er)? / }).first().check();
   // Un jour dans ses 14 jours demande sa demande écrite : il la coche, comme lui.
   const demande = page.getByText(/Je demande expressément/);
   if (await demande.count()) await demande.click();

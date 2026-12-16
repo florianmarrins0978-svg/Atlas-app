@@ -128,5 +128,21 @@ console de Scaleway ne s'ouvre pas depuis cette session.
 
 ## La batterie
 
-Niveau 3 (rayon de 175 points d'entrée, le devis, la connexion). Résultat : voir
-la dernière ligne, écrite à la fin de la mesure.
+Niveau 3 (rayon de 175 points d'entrée, le devis, la connexion). Batterie
+complète jouée le 16 décembre 2026 sur `93bc969`.
+
+| Étape | Résultat |
+|---|---|
+| Types, style, mémoire du dépôt | verts |
+| Suites du dépôt | vertes |
+| Suites navigateur | **245 sur 246** |
+| Connexion derrière un proxy | verte |
+
+**Le seul rouge ne venait pas de ce lot.** `test-le-client-s-est-trompe-e2e`
+choisit sur la page du client un jour tiré quarante-cinq jours plus loin. Ce
+16 décembre, ce jour était le lundi 1er février 2027, et la page l'écrit
+« le lundi 1er février 2027 », ce qui est juste. La suite n'attendait qu'un
+nombre (« 1 », jamais « 1er ») : elle tombait chaque fois que son jour tombait
+un 1er du mois. Rejouée sur `main` (`0137d8a4`), elle y est rouge de la même
+façon ; corrigée (elle accepte « 1er »), elle est verte sur ce lot. Le produit
+n'y est pour rien : le client voit et choisit bien sa date.
