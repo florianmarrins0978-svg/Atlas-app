@@ -13,6 +13,10 @@ d'autres problèmes, corrige-les. N'attends pas que je te demande. »*
 | Le titre de la semaine du planning dépendait d'une valeur voisine | **corrigé** | il dépend maintenant de la date qu'il lit vraiment |
 | Trois lignes mortes dans le fichier commun des PDF | **prêt, pas livré** | voir plus bas |
 
+Contrôle du lot : **718 suites base sur 718, 42 suites navigateur sur 42**,
+dont la fiche d'entretien (14 sur 14) et le test du 1er, joué aujourd'hui sur
+le lundi 1er février (4 sur 4).
+
 ## Le défaut que tes clients voyaient
 
 Tu ouvres une fiche d'entretien sans client, puis tu choisis le client. Son
