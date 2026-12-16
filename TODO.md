@@ -4,7 +4,7 @@
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
 
-## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : DIAGNOSTIC FAIT, RIEN N'EST CODÉ
+## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
 Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La photo est la facture d'un confrère (celle du 7 décembre, voir « Le logo à sa place » plus bas) : noir sur blanc, police Calibri, un logo dessiné en grand au milieu de l'en-tête, le même en pâle derrière le tableau, le pied centré.
 
@@ -20,7 +20,18 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 |---|---|
 | proposé | la photo reprend aussi le logo (découpé, montré, « Prendre ce logo » ou le garder), sa place dans l'en-tête (`doc_places`) et le fond de page avec sa visibilité |
 | à trancher par lui | Calibri : ajouter Carlito (jumelle libre de Calibri, mêmes chasses, licence OFL) en sixième police, ou la laisser à choisir à la main (il est passé à cinq le 7 septembre) |
-| avant de coder | la planche sur le vrai écran figé (`scripts/planche-figee/`), donc un serveur ici : **son « oui » d'abord** (`CLAUDE.md` §5) |
+| avant de coder | ~~la planche sur le vrai écran figé, donc un serveur ici : son « oui » d'abord~~ **posée le 16 décembre sur son « Oui »** (voir dessous) |
+
+**La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels (lignes presque toutes sombres = bandeau d'écran, filets de tableau comblés), puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée). Pas éprouvé : une photo de papier (ombres, page de travers).
+
+**Planche** : `appli/soignee/photo-reprend-le-logo.html`, sur le VRAI écran « L'allure de mes devis » figé après le vrai geste (« Photographier ma facture », lecture réelle par gpt-4o : il rend mot pour mot sa capture), une facture INVENTÉE au nom d'Atelier Démo (`facture-photo.html`, logo `logo-photo.svg`) et la vraie première page du devis de la démo (`genererPdfPourApercu`). Refaire : `photographier.mjs`, `decouper.py`, `figer.mjs` (serveur avec `LLM_PROVIDER=openai`, `NODE_USE_ENV_PROXY=1`), `rendre.mts` de `fond-sur-quelles-pages`, `composer.mjs`.
+
+| | |
+|---|---|
+| ce qui s'ajoute | sous « Repris », le logo découpé dans une case, « Prendre ce logo » et « Garder le mien » (la ligne de « Mon logo » recopiée) |
+| décidé sans lui, et dit | rien ne remplace son logo sans son geste ; « Prendre » pose d'un coup le logo, sa place et le fond de page comme sur la photo ; « Garder le mien » ne touche à aucun des trois. La ligne « Les couleurs, la police et les mentions » devient « Le logo, les couleurs, la police et les mentions » (le texte, pas la place). La réserve commence par une majuscule et ne parle plus du logo |
+| à coder, s'il dit oui | l'action rend la boîte du logo et celle du fond en fractions de la feuille (le `SYSTEME` les demande) ; la découpe dans `src/lib/` en fonction PURE sur des pixels gris (éprouvée sans navigateur), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit |
+| sa question en suspens | Carlito pour Calibri (ligne du dessus) |
 
 ## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
