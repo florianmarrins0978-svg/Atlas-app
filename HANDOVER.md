@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## LA PRODUCTION ET SES NOTIFICATIONS (16 décembre 2026)
+
+- **Un fichier importé par `next.config.ts` doit être recopié dans l'image** (étape « execution » du `Dockerfile`) : `next start` le transpile en démarrant. L'oubli ne se voit pas à la construction, seulement au démarrage, et le déploiement revient alors en silence à l'image d'avant. `scripts/test-image-complete.ts` le refuse (`ARCHITECTURE.md` §706).
+- **Devant « il me manque des versions » sur `app.cause.fr`** : lire d'abord le dernier passage de `deployer-scaleway.yml` (`gh api repos/florianmarrins0978-svg/Atlas-app/actions/workflows/deployer-scaleway.yml/runs?per_page=3`), puis le journal de son étape « Basculer ».
+- **« Pas encore en service sur Cause. » sous Notifications** veut dire : le serveur n'a pas `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`. Sur son espace elles se créent seules ; en production, ce sont des secrets du conteneur `cause`, posés par lui (`docs/scaleway-a-transmettre.md`, partie 7).
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 
 `ARCHITECTURE.md` §705, migration 0236. Avant d'y toucher :

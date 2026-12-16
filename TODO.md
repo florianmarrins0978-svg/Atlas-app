@@ -1,8 +1,8 @@
 # Prochaines tâches
 
-## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
+## ⏳ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOIEMENT À CONSTATER
 
-Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
+Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Reste à constater, après la poussée sur `main` : le déploiement Scaleway vert, et `app.cause.fr` servant le nouveau commit.
 
 ## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 

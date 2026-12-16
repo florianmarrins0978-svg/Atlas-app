@@ -1,5 +1,9 @@
 # État du projet
 
+## LA PRODUCTION RECOIT DE NOUVEAU LES MISES À JOUR (16 décembre 2026)
+
+Depuis le 15 décembre, 17 h 47, chaque déploiement Scaleway tombait au démarrage et revenait à l'image d'avant : le `Dockerfile` ne recopiait pas `scripts/_types-perimes.ts`, que `next.config.ts` importe. Recopié, et tenu par `scripts/test-image-complete.ts` (`ARCHITECTURE.md` §706). Relevé en cherchant pourquoi ses notifications ne s'allumaient pas : la production n'a pas la paire VAPID, absente de la liste des secrets qu'il a suivie (`docs/scaleway-a-transmettre.md`, partie 7, complétée) ; la paire lui a été transmise hors du dépôt, à poser par lui.
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Le règlement noté sur la facture est la seule source d'un encaissement : chacun au compte de son moyen (512, 5112, 5115, 530, 471), la ligne de la banque ne fait que le remettre. Sans banque reliée, un chèque noté entre enfin au FEC. Le Check up et le « oui » relient la remise d'un règlement déjà noté (migration 0236, expand seul). « Encaissé » du PDF compte tous les règlements. `ARCHITECTURE.md` §705, `docs/lot-un-paiement-note-va-partout.md`. La simulation d'un mois (`test-dossier-simule-db.ts`) : 14 rouges sur 18 avant, 18 sur 18 après. Niveau 3 (argent, migration) : 713 sur 713 suites base, 245 sur 246 navigateur (le rouge, `test-le-client-s-est-trompe-e2e`, rougit aussi sur `main`), connexion derrière un proxy au vert. Reste ouvert : `TODO.md`.
