@@ -1,5 +1,9 @@
 # État du projet
 
+## BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : SUR `main` ET EN PRODUCTION, BATTERIE VERTE (245 SUR 246, LE ROUGE VENAIT DE `main`, RÉPARÉ)
+
+Sa demande : un check-up complet depuis le passage à Scaleway. Une copie de la production montée ici (construite, S3 à verrou d'objet, sans Redis) : trente-cinq écrans ouverts sans erreur, la photo d'un ticket rangée dans le compartiment, la lecture jusqu'à l'appel à l'IA. Défauts corrigés : **la cause probable de son ticket de gasoil**, le stockage S3 rangeait la photo sous une autre forme de clé que celle que l'enregistrement vérifiait, donc le ticket lu était refusé (« Cette photo de ticket n'est pas reconnue. »), comme le papier de véhicule et la facture faite ailleurs (§709) ; un compte vide chez le fournisseur d'IA se lisait comme une panne ou une limite de débit, un refus du fournisseur se comptait au plafond de l'artisan (§708) ; le défi de Face ID voyageait en clair et se forgeait (§710) ; `test-personne-db` rougissait en CI à chaque poussée ; `test-le-client-s-est-trompe-e2e` tombait chaque fois que son jour tiré était un 1er du mois (« 1er » non reconnu), rouge aussi sur `main`. `docs/bilan-production-scaleway.md`. Ce qui attend sa décision (essai gratuit qui finit vers le 21 décembre sans moyen de s'abonner, plafond IA de son entreprise, tâches planifiées absentes) : `TODO.md`, en tête.
+
 ## LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Sa planche validée (*« Très bien la planche »*) : trois interrupteurs sous « En fond de page » de « Placer mon logo », le devis et la facture, les conditions générales, le formulaire de rétractation, allumés par défaut. Le PDF pose le fond selon le genre de chaque page. Éprouvé sur quatorze sortes d'images, ce qui a trouvé la photo de téléphone couchée sur le devis : redressée à l'entrée. `ARCHITECTURE.md` §707, `docs/lot-fond-sur-quelles-pages.md`. Reste dans `TODO.md` : les logos déjà rangés couchés, les autres photos posées dans un PDF.
@@ -90,17 +94,17 @@ Poser un chantier signé dans les 14 jours de rétractation de son client ouvre 
 
 Aucun jour touché, la feuille dit « Envoyer sans date » ; le client signe sans date (interrupteur éteint) ou propose la sienne (allumé), et le chantier signé arrive dans « Sans date ». Migration 0219. Batterie jouée avec les sept autres (voir en tête). ~~Ouvert : la demande expresse de rétractation quand la date est posée après la signature.~~ Fermé par le lot ci-dessus.
 
-## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ, PAS EN LIGNE
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE
 
-Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §668). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §668). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Fusionné sur `main` le 9 décembre (relevé le 16 décembre : la mémoire le disait encore sur sa branche).
 
-## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ, PAS EN LIGNE
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE
 
-Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §667) : Terminés de 117 allers à 55 et d'environ 390 à 235 ms à travers le relais ; tous les écrans gagnent la garde. `test-lecture-d-ecran-db` vert, vu rouge sur sept versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §667) : Terminés de 117 allers à 55 et d'environ 390 à 235 ms à travers le relais ; tous les écrans gagnent la garde. `test-lecture-d-ecran-db` vert, vu rouge sur sept versions cassées. Fusionné sur `main` le 9 décembre (relevé le 16 décembre : la mémoire le disait encore sur sa branche).
 
-## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS, PAS EN LIGNE
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE
 
-Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §665). Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ». Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
+Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §665). Fusionné sur `main` le 9 décembre (relevé le 16 décembre : la mémoire le disait encore sur sa branche). Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
 
 À l'ouverture de l'icône sans session, la page se redemande une fois : iOS 27 retiendrait le cookie au premier aller, et il retapait son mot de passe (`src/middleware.ts`, `ARCHITECTURE.md` §666). Même branche, même batterie.
 

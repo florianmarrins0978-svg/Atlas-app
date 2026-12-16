@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from "node:crypto";
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getEnv } from "../env";
+import { cleDeStockage } from "@/lib/cle-de-stockage";
 import type { ObjetStocke } from "./local-storage";
 
 // Même contrat que local-storage.ts (storageKey / tailleOctets / checksum) —
@@ -23,23 +24,15 @@ function client(): S3Client {
   });
 }
 
-// storageKey construite exclusivement à partir de segments contrôlés par
-// cette fonction elle-même (dossier fourni par l'appelant + uuid généré ici)
-// — jamais à partir d'une entrée utilisateur brute : aucun risque de
-// traversée de chemin (".." ou "/" injectés).
-function construireCle(dossier: string, extension: string): string {
-  const dossierSur = dossier.replace(/[^a-zA-Z0-9_-]/g, "_");
-  const extensionSure = extension.replace(/[^a-zA-Z0-9.]/g, "");
-  return `${dossierSur}/${randomUUID()}${extensionSure}`;
-}
-
 export async function enregistrerObjet(
   dossier: string,
   octets: Buffer,
   extension: string,
   mimeType = "application/octet-stream"
 ): Promise<ObjetStocke> {
-  const storageKey = construireCle(dossier, extension);
+  // La même clé que le stockage local (`cle-de-stockage.ts`) : c'est elle
+  // que les écrans vérifient ensuite, et elle avait divergé ici.
+  const storageKey = cleDeStockage(dossier, randomUUID(), extension);
   const config = getEnv().s3!;
   await client().send(
     new PutObjectCommand({ Bucket: config.bucket, Key: storageKey, Body: octets, ContentType: mimeType })

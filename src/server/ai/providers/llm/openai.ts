@@ -11,6 +11,7 @@ import type {
 import { erreurIA, type ErreurIA } from "../../errors";
 import { getConfigIA } from "../../config";
 import { schemaJsonDeLOutil } from "./schema-outils";
+import { appelerLeFournisseur } from "../appel-fournisseur";
 
 // **Pourquoi ce fichier a cessé d'être une ébauche.**
 //
@@ -69,50 +70,24 @@ function construireMessagesOpenAI(systeme: string, historique: MessageConversati
 }
 
 async function appeler(
+  usage: string,
   corps: Record<string, unknown>
 ): Promise<{ ok: true; donnees: ReponseChat } | { ok: false; erreur: ErreurIA }> {
   const cle = getConfigIA().openaiApiKey;
   if (!cle) {
     return { ok: false, erreur: erreurIA("cle_api_absente", "OPENAI_API_KEY n'est pas configurée.") };
   }
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), DELAI_MS);
-    const reponse = await fetch(`${getConfigIA().openaiBaseUrl}/v1/chat/completions`, {
-      method: "POST",
+  const r = await appelerLeFournisseur(
+    "OpenAI",
+    usage,
+    `${getConfigIA().openaiBaseUrl}/v1/chat/completions`,
+    {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
       body: JSON.stringify({ model: MODELE, ...corps }),
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-
-    if (reponse.status === 401 || reponse.status === 403) {
-      return {
-        ok: false,
-        erreur: erreurIA("cle_api_refusee", "OPENAI_API_KEY est refusée par OpenAI (HTTP " + reponse.status + ")."),
-      };
-    }
-    if (reponse.status === 429) {
-      return { ok: false, erreur: erreurIA("quota_depasse", "Quota OpenAI dépassé.") };
-    }
-    if (!reponse.ok) {
-      // Le corps de la réponse n'est jamais journalisé : il peut contenir le
-      // texte envoyé, donc le nom et l'adresse du client de l'artisan.
-      console.error(`LLM OpenAI échoué : HTTP ${reponse.status}`);
-      return { ok: false, erreur: erreurIA("fournisseur_indisponible", `Erreur du fournisseur (${reponse.status}).`) };
-    }
-    return { ok: true, donnees: (await reponse.json()) as ReponseChat };
-  } catch (err) {
-    const estTimeout = err instanceof Error && err.name === "AbortError";
-    console.error("LLM OpenAI : erreur technique", err instanceof Error ? err.message : err);
-    return {
-      ok: false,
-      erreur: estTimeout
-        ? erreurIA("timeout", "Le fournisseur n'a pas répondu à temps.")
-        : erreurIA("fournisseur_indisponible", "Le fournisseur est momentanément indisponible."),
-    };
-  }
+    },
+    DELAI_MS
+  );
+  return r.ok ? { ok: true, donnees: r.donnees as ReponseChat } : r;
 }
 
 export const fournisseurLLMOpenAI: FournisseurLLM = {
@@ -148,7 +123,7 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     if (images.length === 0) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Aucune image à lire.") };
     }
-    const resultat = await appeler({
+    const resultat = await appeler("lecture d'image", {
       ...(options?.modele || getConfigIA().visionModele
         ? { model: options?.modele ?? getConfigIA().visionModele }
         : {}),
@@ -185,7 +160,7 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Message vide, rien à traiter.") };
     }
 
-    const resultat = await appeler({
+    const resultat = await appeler("texte", {
       max_tokens: 1024,
       // Le contexte est un TOUR À PART — voir le fournisseur Anthropic pour le
       // détail : ni dans `system` (autorité d'une règle), ni collé à la dictée
@@ -216,7 +191,7 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     historique: MessageConversation[],
     outils: DefinitionOutil[]
   ): Promise<ResultatLLMAvecOutils> {
-    const resultat = await appeler({
+    const resultat = await appeler("outils", {
       // Le même budget qu'une rédaction : à 1024, une réponse qui résume
       // trois recherches s'arrêtait au milieu d'une phrase.
       max_tokens: 4096,

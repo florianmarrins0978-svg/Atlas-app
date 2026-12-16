@@ -71,7 +71,8 @@ async function leClientAccepte(navigateur: Browser) {
   // « 10 octobre »), et le bouton garde la phrase entière. **Ce nom se demande
   // à la fonction de l'écran, il ne se devine pas** (16 décembre 2026) : un
   // motif écrit ici attendait « un nombre puis une espace », et la suite
-  // tombait chaque fois que le jour visé était un premier du mois (« 1er »).
+  // tombait chaque fois que le jour visé était un premier du mois (« 1er »,
+  // la batterie du 16 décembre 2026 sur « le lundi 1er février 2027 »).
   await page.getByRole("radio", { name: joursEnToutesLettres([jour]), exact: true }).check();
   // Un jour dans ses 14 jours demande sa demande écrite : il la coche, comme lui.
   const demande = page.getByText(/Je demande expressément/);

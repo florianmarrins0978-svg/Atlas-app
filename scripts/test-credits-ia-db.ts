@@ -115,6 +115,48 @@ async function main() {
       assert.equal(ecoutes, 0);
     });
 
+    // **Un refus du fournisseur ne se paie pas, et ne doit pas se compter**
+    // (16 décembre 2026). Le compte Cause vide, chaque photo de ticket
+    // essayée de nouveau mangeait le plafond de l'artisan : une image vaut
+    // des milliers de jetons, et il réessaie trois fois avant d'abandonner.
+    await essai("un appel REFUSÉ par le fournisseur ne coûte rien à l'artisan", async () => {
+      await remettreAZero();
+      const refuse = (type: "credit_fournisseur_epuise" | "cle_api_refusee" | "quota_depasse" | "fournisseur_indisponible") =>
+        avecCompteurLLM({
+          nom: "anthropic",
+          async genererTexte() {
+            return { succes: false, erreur: { type, message: "refusé" } };
+          },
+          async lireImages() {
+            return { succes: false, erreur: { type, message: "refusé" } };
+          },
+        });
+      for (const type of ["credit_fournisseur_epuise", "cle_api_refusee", "quota_depasse", "fournisseur_indisponible"] as const) {
+        await refuse(type).genererTexte("consigne ".repeat(1000), "dictée");
+        await refuse(type).lireImages!("consigne", "ticket", [{ base64: "AAAA", mimeType: "image/jpeg" }]);
+      }
+      const t = avecCompteurTranscription({
+        nom: "openai",
+        async transcrire() {
+          return { succes: false, erreur: { type: "credit_fournisseur_epuise", message: "refusé" } };
+        },
+      });
+      await t.transcrire(Buffer.alloc(100_000), "audio/webm");
+      assert.equal(await depenseDuMois(ctx, new Date()), 0, "un refus du fournisseur a été compté à l'artisan");
+    });
+
+    await essai("une réponse arrivée trop tard, elle, se compte : le fournisseur a pu la facturer", async () => {
+      await remettreAZero();
+      const lent = avecCompteurLLM({
+        nom: "anthropic",
+        async genererTexte() {
+          return { succes: false, erreur: { type: "timeout", message: "trop long" } };
+        },
+      });
+      await lent.genererTexte("consigne ".repeat(1000), "dictée");
+      assert.ok((await depenseDuMois(ctx, new Date())) > 0, "un appel peut-être facturé n'a pas été compté");
+    });
+
     await essai("son entreprise, désignée par le réglage de l'espace, n'est jamais coupée", async () => {
       process.env.ATLAS_IA_SANS_PLAFOND = entreprise.id;
       try {
