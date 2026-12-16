@@ -1,6 +1,5 @@
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } from "./conditions-generales";
-import { enEuros } from "./euros";
-import { echeancierDevis } from "./acomptes-devis";
+import { phrasesDuReglage } from "./acomptes-devis";
 
 /**
  * Les conditions qui s'impriment sur un devis, réglées au lieu d'être en dur.
@@ -226,23 +225,11 @@ export function lignesConditionsDevis(
 ): string[] {
   const lignes: string[] = [];
 
-  if (phrasesAcomptes) {
-    lignes.push(...phrasesAcomptes);
-  } else if (c.acomptePourcent !== null) {
-    // **La B de sa planche, choisie le 14 septembre 2026** — la même rédaction
-    // que `phrasesAcomptes`, pour le réglage seul : le mode, puis les montants
-    // QUAND le total est connu. Sur l'aperçu des réglages il ne l'est pas — et
-    // un chiffre inventé à cet endroit finirait imprimé.
-    lignes.push(`Mode de règlement : ${c.acomptePourcent} % à la commande, solde à réception de la facture.`);
-    if (totalTtc !== undefined) {
-      // **Le montant est celui de l'échéancier, et de lui seul** (16 décembre
-      // 2026) : recalculé ici en nombres à virgule, il imprimait 307,30 € pour
-      // 30 % de 1 024,35 €, quand la ligne des totaux disait 307,31 €.
-      const echeancier = echeancierDevis([{ rang: 1, tauxCumule: String(c.acomptePourcent) }], totalTtc);
-      lignes.push(`Montant à régler à la commande : ${enEuros(echeancier.lignes[0].montant)}`);
-      lignes.push(`Solde restant à régler : ${enEuros(echeancier.reste)}`);
-    }
-  }
+  // **La B de sa planche, choisie le 14 septembre 2026**, et une seule
+  // rédaction : sans échéancier posé, celle du réglage est celle de
+  // l'échéancier (`phrasesDuReglage`). La sienne, écrite ici, imprimait 307,30 €
+  // quand la ligne des totaux disait 307,31 €, et « à la commande ».
+  lignes.push(...(phrasesAcomptes ?? phrasesDuReglage(c.acomptePourcent, totalTtc)));
 
   if (c.delaiPaiementJours !== null) {
     lignes.push(
@@ -321,10 +308,8 @@ export function lignesConditionsFacture(
   montantsVerses: string | null
 ): string[] {
   const lignes: string[] = [];
-  if (modeDeReglement) lignes.push(modeDeReglement);
-  else if (c.acomptePourcent !== null) {
-    lignes.push(`Mode de règlement : ${c.acomptePourcent} % à la commande, solde à réception de la facture.`);
-  }
+  // Sans devis, le mode du réglage, de la même plume que celui des acomptes.
+  lignes.push(...(modeDeReglement ? [modeDeReglement] : phrasesDuReglage(c.acomptePourcent)));
   if (montantsVerses) lignes.push(montantsVerses);
   if (c.moyensPaiement) lignes.push(`Moyens de paiement acceptés : ${c.moyensPaiement}.`);
   if (c.textePied) lignes.push(c.textePied);

@@ -105,7 +105,7 @@
 </tr>
 <tr>
 <td>3. La vague 1</td>
-<td>fait, <strong>quatre fusions</strong></td>
+<td>fait, <strong>cinq fusions</strong></td>
 <td>§2</td>
 </tr>
 <tr>
@@ -114,7 +114,7 @@
 <td>elle attend son « oui » (§7)</td>
 </tr>
 </tbody></table></div>
-<h2 id="2-les-quatre-fusions">2. Les quatre fusions</h2>
+<h2 id="2-les-cinq-fusions">2. Les cinq fusions</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chacune : un test rouge d'abord, une seule version gardée dans <code>src/lib/</code>, les autres supprimées, la dette baissée dans le même geste, le test gardé.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -147,8 +147,14 @@
 <td>le calcul flottant de <code>lignesConditionsDevis</code> (<code>conditions-documents.ts</code>), et les deux conversions en nombre qui le nourrissaient (<code>devis-pdf.ts</code>, l'écran du devis complet)</td>
 <td><code>test-acomptes-devis.ts</code></td>
 </tr>
+<tr>
+<td><strong>La phrase de l'acompte du réglage</strong> : elle avait sa propre rédaction. « 30 % à la commande » quand l'échéancier disait « 30 % à la signature », « 33.33 % » au lieu de « 33,33 % », et un solde de 0,00 € réclamé sur un devis réglé à 100 %. <strong>Sa décision : « on garde à la signature »</strong></td>
+<td><code>phrasesDuReglage</code>, <code>src/lib/acomptes-devis.ts</code> : les phrases de l'échéancier, d'un acompte au taux du réglage. Sans total (l'aperçu des Réglages), le mode seul ; le solde se lit sur le taux, plus sur un reste de 0,00 € qui l'effaçait</td>
+<td>les deux phrases écrites à la main dans <code>conditions-documents.ts</code> (devis et facture née sans devis) ; « à la commande » dans le nom du réglage, qui s'appelle « Acompte » (le champ dit déjà « à la signature »)</td>
+<td><code>test-acomptes-devis.ts</code> (deux cas neufs), <code>test-ce-que-le-devis-dira.ts</code>, <code>test-papier-devis-facture.ts</code></td>
+</tr>
 </tbody></table></div>
-<p><strong>Sa décision du 16 décembre, qui s'applique aux quatre</strong> : <em>« l'application est en phase de test […] on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun montant déjà enregistré n'est réécrit.</p>
+<p><strong>Sa décision du 16 décembre, qui s'applique aux cinq</strong> : <em>« l'application est en phase de test […] on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun montant déjà enregistré n'est réécrit.</p>
 <h2 id="3-fait-autrement-que-le-prompt-et-pourquoi">3. Fait autrement que le prompt, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
@@ -160,7 +166,8 @@
 <h2 id="4-laissé-et-pourquoi">4. Laissé, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li><strong>« à la commande » contre « à la signature »</strong>. La phrase du réglage dit « 30 % à la commande », celle de l'échéancier « 30 % à la signature » : deux rédactions du même moment. Ce n'est pas un calcul, c'est un mot qu'il a choisi (le réglage s'appelle « Acompte à la commande », les conditions générales publiées le disent aussi). À lui de trancher.</li>
+<li><strong>« Acompte à la commande » dans les conditions générales d'origine</strong> (<code>src/lib/conditions-generales.ts</code>). C'est un texte juridique : il se compare mot pour mot à celui que l'artisan a gardé, et le reformuler change la pièce de tous ceux qui ne l'ont pas touchée. « À la commande » y dit la même chose (la commande est le devis signé). À lui de dire s'il le veut réécrit.</li>
+<li><strong>Les planches déjà publiées dans <code>appli/</code></strong> qui montrent « Acompte à la commande » : ce sont des images d'un jour, pas l'appli.</li>
 <li><strong>Un import jamais appelé</strong> (<code>tauxLisible</code> dans <code>src/server/pdf/document-commun.ts:37</code>) : hors de ce lot, inscrit à l'inventaire.</li>
 </ul>
 <h2 id="5-ce-qui-a-été-dit-et-se-révèle-faux">5. Ce qui a été dit et se révèle faux</h2>
@@ -211,7 +218,11 @@
 <td><strong>lui</strong> (son « oui »)</td>
 </tr>
 <tr>
-<td>« à la commande » ou « à la signature »</td>
+<td>~~« à la commande » ou « à la signature »~~</td>
+<td><strong>tranché le 16 décembre : « à la signature »</strong>, codé</td>
+</tr>
+<tr>
+<td>le mot des conditions générales d'origine (§4)</td>
 <td><strong>lui</strong></td>
 </tr>
 <tr>

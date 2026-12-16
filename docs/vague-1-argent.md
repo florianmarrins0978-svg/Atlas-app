@@ -23,10 +23,10 @@ types (`tsc`), lint, et les suites sans base listées en §6.
 | 1.4 Le rappel de la racine | fait | `rappel-racine.mjs` parle sans le mot « corrige » : 22 tournures relevées dans ses messages, 11 phrases où il doit se taire, rouge d'abord. Il rappelle de chercher la règle existante, le nom ET le calcul |
 | 1.5 `CLAUDE.md` | fait | invariant 11, et la colonne « ce que la correction a supprimé » du document de retour |
 | 2. L'inventaire | fait | trois lectures parallèles (noms en double, même règle sous d'autres noms, rustines), puis ce qui touche l'argent et la sécurité confronté au code. `docs/doublons-et-rustines.md`, qui fait foi ; les relevés bruts dans `docs/doublons-et-rustines/` |
-| 3. La vague 1 | fait, **quatre fusions** | §2 |
+| 3. La vague 1 | fait, **cinq fusions** | §2 |
 | 4. La batterie | **pas jouée** | elle attend son « oui » (§7) |
 
-## 2. Les quatre fusions
+## 2. Les cinq fusions
 
 Chacune : un test rouge d'abord, une seule version gardée dans `src/lib/`, les
 autres supprimées, la dette baissée dans le même geste, le test gardé.
@@ -37,8 +37,9 @@ autres supprimées, la dette baissée dans le même geste, le test gardé.
 | **La lecture d'un montant écrit** : les pièces importées exigeaient deux décimales, donc un devis imprimé « 1 250 € » ou lu « 12,5 » par l'IA arrivait sans total ; les tarifs refusaient « 1.250,00 » | `montantLu`, `src/lib/import-tarifs.ts`, qui apprend de la copie supprimée le point des milliers (seulement suivi de la virgule des centimes : « 0.125 » reste le prix d'une pièce), et refuse ce qu'aucune colonne ne tient (100 000 000 € et plus, au lieu d'une erreur de base) | la copie de `src/lib/import-pieces.ts` | `test-import-pieces.ts`, `test-import-tarifs.ts` |
 | **La ville d'une adresse** : la lettre de relance et l'attestation fiscale perdaient la ville d'une adresse finie par « , France » (« Le 27 octobre » sous une adresse à Nantes) ; Factur-X et les jours travaillés gardaient « France » dans la ville quand il suivait un retour à la ligne | `adresseEnParties`, déménagée de `facture-x.ts` dans `src/lib/adresses.ts` ; « Roissy-en-France » garde son nom | `villeDeLAdresse` de `mise-en-demeure.ts` ; l'expression de `zones-deplacement.ts` qui coupait l'adresse à sa façon (sa fonction d'affichage s'appuie désormais sur la règle) | `test-mise-en-demeure.ts`, `test-attestation-fiscale.ts`, `test-facture-x.ts`, `test-jours-travailles.ts` |
 | **L'acompte du réglage** : sous les notes d'un devis sans échéancier posé, l'acompte se recalculait en nombres à virgule. 30 % de 1 024,35 € imprimés 307,30 € sur le PDF, quand l'échéancier et la ligne des totaux disaient 307,31 € (6 040 écarts sur 705 534 couples) | `echeancierDevis`, `src/lib/acomptes-devis.ts` ; le total voyage en chaîne décimale | le calcul flottant de `lignesConditionsDevis` (`conditions-documents.ts`), et les deux conversions en nombre qui le nourrissaient (`devis-pdf.ts`, l'écran du devis complet) | `test-acomptes-devis.ts` |
+| **La phrase de l'acompte du réglage** : elle avait sa propre rédaction. « 30 % à la commande » quand l'échéancier disait « 30 % à la signature », « 33.33 % » au lieu de « 33,33 % », et un solde de 0,00 € réclamé sur un devis réglé à 100 %. **Sa décision : « on garde à la signature »** | `phrasesDuReglage`, `src/lib/acomptes-devis.ts` : les phrases de l'échéancier, d'un acompte au taux du réglage. Sans total (l'aperçu des Réglages), le mode seul ; le solde se lit sur le taux, plus sur un reste de 0,00 € qui l'effaçait | les deux phrases écrites à la main dans `conditions-documents.ts` (devis et facture née sans devis) ; « à la commande » dans le nom du réglage, qui s'appelle « Acompte » (le champ dit déjà « à la signature ») | `test-acomptes-devis.ts` (deux cas neufs), `test-ce-que-le-devis-dira.ts`, `test-papier-devis-facture.ts` |
 
-**Sa décision du 16 décembre, qui s'applique aux quatre** : *« l'application est
+**Sa décision du 16 décembre, qui s'applique aux cinq** : *« l'application est
 en phase de test […] on n'est pas obligé de modifier ce qui est déjà en cours.
 Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave.
 Ce qui compte, c'est que les problèmes soient corrigés. »* Aucun montant déjà
@@ -67,11 +68,14 @@ enregistré n'est réécrit.
 
 ## 4. Laissé, et pourquoi
 
-- **« à la commande » contre « à la signature »**. La phrase du réglage dit
-  « 30 % à la commande », celle de l'échéancier « 30 % à la signature » : deux
-  rédactions du même moment. Ce n'est pas un calcul, c'est un mot qu'il a
-  choisi (le réglage s'appelle « Acompte à la commande », les conditions
-  générales publiées le disent aussi). À lui de trancher.
+- **« Acompte à la commande » dans les conditions générales d'origine**
+  (`src/lib/conditions-generales.ts`). C'est un texte juridique : il se
+  compare mot pour mot à celui que l'artisan a gardé, et le reformuler change
+  la pièce de tous ceux qui ne l'ont pas touchée. « À la commande » y dit la
+  même chose (la commande est le devis signé). À lui de dire s'il le veut
+  réécrit.
+- **Les planches déjà publiées dans `appli/`** qui montrent « Acompte à la
+  commande » : ce sont des images d'un jour, pas l'appli.
 - **Un import jamais appelé** (`tauxLisible` dans
   `src/server/pdf/document-commun.ts:37`) : hors de ce lot, inscrit à
   l'inventaire.
@@ -100,6 +104,7 @@ enregistré n'est réécrit.
 | | Qui |
 |---|---|
 | la batterie : d'abord `npm run test:e2e -- --seulement "fournisseurs-devis"`, puis `npm run verifier:avant-livraison`. Les écrans touchés (le devis complet, la fiche d'un fournisseur, l'import des pièces, la lettre de relance, l'attestation fiscale) ne se regardent qu'avec un serveur : pas vérifiable ici sans son « oui » | **lui** (son « oui ») |
-| « à la commande » ou « à la signature » | **lui** |
+| ~~« à la commande » ou « à la signature »~~ | **tranché le 16 décembre : « à la signature »**, codé |
+| le mot des conditions générales d'origine (§4) | **lui** |
 | la vague 2 : les dix premiers cas de `docs/doublons-et-rustines.md` | la session suivante |
 | les restes du lot des devis reçus : la planche du zoom des photos, le plafond de pages du calendrier et des véhicules | **lui**, puis la session |

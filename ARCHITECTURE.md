@@ -41431,6 +41431,7 @@ s'y branche désormais au lieu d'écrire la sienne :
 | un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` | les tarifs, les fournisseurs, les factures hors Cause, les pièces importées |
 | une adresse coupée en rue, code postal et ville | `adresseEnParties`, `src/lib/adresses.ts` (venue de `facture-x.ts`) | Factur-X, la lettre de relance, l'attestation fiscale, les jours travaillés |
 | l'acompte d'un devis en euros | `echeancierDevis`, `src/lib/acomptes-devis.ts` | la ligne des totaux, les phrases sous les notes, et la phrase du réglage sans échéancier |
+| la phrase d'un acompte (« 30 % à la signature ») | `phrasesAcomptes`, et `phrasesDuReglage` pour le réglage seul, `src/lib/acomptes-devis.ts` | le devis (écran, PDF, aperçu des Réglages) et la facture née sans devis |
 
 **Un total voyage en chaîne décimale** (« 1024.35 »), jamais en nombre : c'est
 la conversion `Number(data.totalTtc)` du PDF qui avait fait recalculer
