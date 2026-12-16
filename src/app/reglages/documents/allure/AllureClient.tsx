@@ -17,6 +17,8 @@ import {
 import { ecrireNumero } from "@/lib/numero-documents";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
+import { logoEnPng, preparerLeDocument } from "@/components/atlas/photo-du-devis";
+import { decouperLeLogo, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { LOGOS_AU_PLUS, type LogoPose, type PlacesDuPapier } from "@/lib/places-du-papier";
 import Interrupteur from "@/components/atlas/Interrupteur";
 import {
@@ -26,6 +28,7 @@ import {
   changerLogoAction,
   fondSurMonLogoAction,
   majAllureAction,
+  prendreLeLogoDeLaPhotoAction,
   reprendreAllurePhotoAction,
   retirerLogoAction,
   type EtatDesLogos,
@@ -125,14 +128,29 @@ export default function AllureClient({
   // su faire (réserve). Le même geste, la même transition que le réglage à la
   // main juste dessous : photographier n'est qu'une autre façon de le remplir.
   const [reprise, setReprise] = useState<{ repris: string[]; reserve: string | null } | null>(null);
+  // Le logo découpé de la photo, PROPOSÉ (sa planche du 16 décembre 2026) :
+  // rien ne remplace le sien sans « Prendre ce logo ». `cadre` est sa place sur
+  // la page, `fond` celle du fond de page qui le reprend.
+  const [propose, setPropose] = useState<{ url: string; fichier: File; cadre: CadreDeLaPage; fond: CadreDeLaPage | null } | null>(
+    null
+  );
+
+  function oublierLaProposition() {
+    if (propose) URL.revokeObjectURL(propose.url);
+    setPropose(null);
+  }
 
   function reprendrePhoto(f: File) {
     setRefus(null);
     setReprise(null);
+    oublierLaProposition();
     setLecture(photoVoulue.current);
-    const formulaire = new FormData();
-    formulaire.append("fichier", f);
     demarrer(async () => {
+      // La page part, remise droite : c'est sur ELLE que le cadre du logo sera
+      // lu, puis découpé (`photo-du-devis.ts`).
+      const prepare = await preparerLeDocument(f);
+      const formulaire = new FormData();
+      formulaire.append("fichier", prepare.envoi);
       const r = await reprendreAllurePhotoAction(formulaire);
       setLecture(null);
       if (!r.ok) {
@@ -142,12 +160,48 @@ export default function AllureClient({
       // On affiche ce que la base porte (l'allure et les mentions relues),
       // jamais ce que la photo a cru voir : c'est ce qui s'imprimera.
       setAllure(r.allure);
+      const decoupe = r.logo && prepare.page ? decouperLeLogo(prepare.page, r.logo) : null;
+      const png = decoupe && (await logoEnPng(decoupe));
+      if (decoupe && png) setPropose({ url: URL.createObjectURL(png), fichier: png, cadre: decoupe.cadre, fond: r.fondDeLaPage });
+      // Un logo vu mais pas découpé se dit : il le chercherait sinon.
+      const manque = r.logo && !png ? "Le logo n’a pas pu être découpé de cette photo, ajoutez-le à la main." : null;
       // **Les mentions relues, elles, ne sont plus affichées ICI** : elles
       // vivent dans « Ce qui s'imprime » depuis le découpage. L'action les a
       // écrites en base, et la réserve ci-dessous dit ce que la photo n'a pas
       // su faire : c'est tout ce que cet écran a le droit d'en montrer.
-      setReprise({ repris: r.repris, reserve: r.reserve });
+      setReprise({ repris: r.repris, reserve: [r.reserve, manque].filter((m) => m !== null).join(" ") || null });
     });
+  }
+
+  /** « Prendre ce logo » : le sien remplacé, à la place de la photo, et son fond de page. */
+  function prendreLeLogo() {
+    const p = propose;
+    if (!p) return;
+    setRefus(null);
+    demarrer(async () => {
+      // La porte de tout logo : la même que « Changer ».
+      const pret = await logoPret(p.fichier);
+      if (!pret.ok) {
+        setRefus(pret.raison);
+        return;
+      }
+      const formulaire = new FormData();
+      formulaire.append("fichier", pret.logo);
+      formulaire.append("cadre", p.cadre.join(","));
+      if (p.fond) formulaire.append("fond", p.fond.join(","));
+      const r = await prendreLeLogoDeLaPhotoAction(formulaire);
+      suivreLesLogos(r);
+      if (!r.ok) return;
+      oublierLaProposition();
+      const pris = ["votre logo", "sa place", ...(p.fond ? ["le fond de page"] : [])];
+      setReprise((avant) => avant && { ...avant, repris: [...pris, ...avant.repris] });
+    });
+  }
+
+  /** « Garder le mien » : rien ne bouge, et c'est dit. */
+  function garderLeMien() {
+    oublierLaProposition();
+    setReprise((avant) => avant && { ...avant, reserve: ["Votre logo reste.", avant.reserve].filter((m) => m !== null).join(" ") });
   }
 
   // Le fond porte l'image qu'il lui a donnée, sinon son logo.
@@ -201,7 +255,8 @@ export default function AllureClient({
           pareil pour sa facture »*, après *« on comprend rien, trop compliqué
           pour modifier »*. Dessiné d'abord (`appli/photographier-mon-devis.html`)
           et tranché ainsi : la photo reprend l'ALLURE (couleurs, police) et les
-          MENTIONS, jamais les lignes ni les prix, jamais le logo.
+          MENTIONS, jamais les lignes ni les prix. Le logo, depuis sa planche
+          du 16 décembre 2026, se propose et ne se pose qu'à son geste.
 
           **La photo d'abord, le réglage à la main dessous** : son choix devant
           la question du 25 août. Un seul champ, sans `capture` : le navigateur
@@ -250,7 +305,7 @@ export default function AllureClient({
         ))}
       </div>
       <p className="mx-6 mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Les couleurs, la police et les mentions. Ni les lignes, ni les prix.
+        Le logo, les couleurs, la police et les mentions. Ni les lignes, ni les prix.
       </p>
 
       {reprise && (
@@ -261,6 +316,52 @@ export default function AllureClient({
               : "Rien n'a pu être repris de cette photo."}
             {reprise.reserve && <span className="mt-1 block text-[14px]">{reprise.reserve}</span>}
           </PlageTon>
+        </div>
+      )}
+
+      {/* Le logo de la photo, sous « Repris », avec ses deux gestes recopiés de
+          la ligne de « Mon logo » (sa planche du 16 décembre 2026). « Garder
+          le mien » ne se montre que s'il en a un. */}
+      {propose && (
+        <div data-atlas="photo-logo" className="mx-[22px] mt-2.5 flex flex-wrap items-center gap-3">
+          <span
+            data-atlas="photo-logo-case"
+            className="grid h-20 w-32 flex-none place-items-center overflow-hidden rounded-[10px] text-[13px]"
+            style={{ backgroundColor: colors.cream, color: colors.inkSoft, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
+          >
+            <Image
+              src={propose.url}
+              alt="Le logo de la photo"
+              width={128}
+              height={80}
+              unoptimized
+              className="h-full w-full object-contain p-1.5"
+            />
+          </span>
+          <span className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              data-atlas="photo-logo-prendre"
+              disabled={enCours}
+              onClick={prendreLeLogo}
+              className="min-h-[44px] rounded-full px-4 text-[15px] font-semibold"
+              style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
+            >
+              Prendre ce logo
+            </button>
+            {logos.some((l) => l.id === null) && (
+              <button
+                type="button"
+                data-atlas="photo-logo-garder"
+                disabled={enCours}
+                onClick={garderLeMien}
+                className="min-h-[44px] rounded-full px-3 text-[16px] font-semibold"
+                style={{ color: colors.ink }}
+              >
+                Garder le mien
+              </button>
+            )}
+          </span>
         </div>
       )}
 

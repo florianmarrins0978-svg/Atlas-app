@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## LA PHOTO REPREND LE LOGO, ET NE LIT PLUS L'IDENTITÉ D'UN AUTRE (16 décembre 2026) : SUR `claude/modest-pascal-0zyb06`, PAS SUR `main`
+
+`ARCHITECTURE.md` §711, aucune migration, document de retour `docs/lot-photo-reprend-le-logo.md`. Avant d'y toucher :
+
+- **le cadre du logo se lit sur la page que le téléphone a envoyée** (`preparerLeDocument`) : changer ce qui part au serveur sans changer ce qui se découpe décale le cadre, en silence ;
+- **la découpe est la règle de `appli/scripts/photo-reprend-le-logo/decouper.py`, à un écart près** (l'allongement en pixels) : une retouche se mesure d'abord sur le banc, puis se recopie ; le harnais de comparaison n'est pas commité, il se refait en lisant les pages en `.rgba` ;
+- **une famille de police ne se propose que si ses fichiers ont tous les signes d'un devis** : `manque` dans `FAMILLES_MISE_EN_FORME`, relu dans les fichiers par `test-polices-documents.ts` ;
+- **un bas de page ou un moyen de paiement lus sur une photo passent par `piedReprenable` et `moyenAccepteDepuisLecture`** : la consigne seule ne suffit pas, les modèles la débordent ;
+- **à jouer avant `main`, avec son « oui »** : la batterie (niveau 3), l'écran « L'allure de mes devis » regardé, une suite base et une suite navigateur pour « Prendre ce logo ».
+
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
 
 `ARCHITECTURE.md` §709 et §710. Avant d'y toucher :

@@ -4,6 +4,7 @@ import path from "node:path";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { TYPOGRAPHIES } from "../src/lib/allure-documents";
+import { FAMILLES_MISE_EN_FORME } from "../src/lib/mise-en-forme";
 import { POLICES_ARCHIVABLES } from "../src/server/pdf/polices-embarquees";
 import {
   CONSIGNES_DE_SECOURS,
@@ -78,10 +79,13 @@ const fichiers = TYPOGRAPHIES.flatMap((t) =>
   t.fichiers ? [t.fichiers.normal, t.fichiers.gras] : []
 );
 
-// **Cinq familles depuis le 7 septembre 2026**, deux fichiers chacune : le
-// normal et le gras. Quatre ont été retirées à sa demande ; leurs fichiers
-// restent sur le disque, mais plus personne ne les sert.
-assert.equal(fichiers.length, 10, `${fichiers.length} fichiers : les cinq familles en portent deux chacune`);
+// **Dix-sept familles depuis le 16 décembre 2026**, deux fichiers chacune : le
+// normal et le gras. Elles viennent de `FAMILLES_MISE_EN_FORME`, la liste du
+// bandeau des descriptions (sa demande : *« tu peux ajouter les 19 polices
+// qu'on a dans l'appli »*), moins les deux qui ne dessinent pas ce qu'un devis
+// écrit. Un chiffre écrit ici, et non recalculé : une famille ajoutée ou
+// retirée sans le savoir fait rougir.
+assert.equal(fichiers.length, 34, `${fichiers.length} fichiers : les dix-sept familles en portent deux chacune`);
 
 // **Et les cinq jumelles d'une Factur-X** (5 novembre 2026,
 // `polices-embarquees.ts`) : la typographie d'origine, embarquée. Elles
@@ -89,6 +93,30 @@ assert.equal(fichiers.length, 10, `${fichiers.length} fichiers : les cinq famill
 fichiers.push(...Object.values(POLICES_ARCHIVABLES));
 
 async function jouer(): Promise<void> {
+  /*
+   * **`manque` DIT VRAI, DANS LES DEUX SENS.** C'est lui qui écarte une famille
+   * de l'allure du document : déclaré à tort, il retire une police qui
+   * marchait ; oublié, il laisse un devis entier s'écrire dans une police qui
+   * n'a pas le « € ». Les deux se lisent ici, dans les fichiers eux-mêmes.
+   */
+  for (const famille of FAMILLES_MISE_EN_FORME) {
+    await verifier(`${famille.nom} — ce qui manque est ce qu'elle déclare`, () => {
+      const absents = new Set<string>();
+      for (const graisse of ["400", "700"]) {
+        const police = fontkit.create(readFileSync(path.join(DOSSIER, `${famille.fichier}-${graisse}.ttf`)));
+        // Lu comme le PDF l'écrit (`layout`, comme plus bas) : une espace
+        // insécable absente de la table s'y écrit avec l'espace ordinaire.
+        for (const c of CARACTERES) {
+          const glyphes = police.layout(c).glyphs;
+          if (glyphes.length === 0 || glyphes.some((g: { id: number }) => g.id === 0)) absents.add(c);
+        }
+      }
+      assert.deepEqual([...absents].sort(), [...(famille.manque ?? "")].sort(), `${famille.nom} ne dessine pas : ${[...absents].join(" ")}`);
+      const dansLAllure = TYPOGRAPHIES.some((t) => t.clef === famille.cle);
+      assert.equal(dansLAllure, !famille.manque, `${famille.nom} : dans l'allure ${dansLAllure}, manque « ${famille.manque ?? ""} »`);
+    });
+  }
+
 for (const fichier of fichiers) {
   await verifier(`${fichier} — chaque caractère a un dessin`, () => {
     const police = fontkit.create(readFileSync(path.join(DOSSIER, fichier)));

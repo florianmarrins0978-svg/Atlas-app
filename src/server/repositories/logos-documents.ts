@@ -160,6 +160,39 @@ export async function retirerUnLogo(ctx: Ctx, id: string | null): Promise<string
 }
 
 /**
+ * « Prendre ce logo », le logo découpé d'une photo de devis (sa planche du
+ * 16 décembre 2026) : il devient le sien, ses places suivent la photo
+ * (`placer`), et, quand la photo le porte aussi en fond de page
+ * (`fondSurLeLogo`), le fond reprend son logo au lieu d'une image à part. Le
+ * tout dans UNE transaction ; rend les clés à effacer APRÈS, celle de l'ancien
+ * logo et celle de l'image du fond qu'il ne porte plus.
+ */
+export async function prendreLeLogoDUnePhoto(
+  ctx: Ctx,
+  logo: { storageKey: string; mime: string },
+  fondSurLeLogo: boolean,
+  placer: (places: PlacesDuPapier | null) => PlacesDuPapier | null
+): Promise<string[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [avant] = await tx
+      .select({ logo: entreprises.logoStorageKey, fond: entreprises.fondStorageKey })
+      .from(entreprises)
+      .where(eq(entreprises.id, ctx.entrepriseId))
+      .limit(1);
+    await tx
+      .update(entreprises)
+      .set({
+        logoStorageKey: logo.storageKey,
+        logoMime: logo.mime,
+        ...(fondSurLeLogo ? { fondStorageKey: null, fondMime: null } : {}),
+      })
+      .where(eq(entreprises.id, ctx.entrepriseId));
+    await reecrireLesPlaces(tx, ctx.entrepriseId, placer);
+    return [avant?.logo, fondSurLeLogo ? avant?.fond : null].filter((c): c is string => !!c && c !== logo.storageKey);
+  });
+}
+
+/**
  * Les places que l'écran « Placer mon logo » envoie, gardées pour les seuls
  * logos qui existent encore : un écran resté ouvert pendant qu'un logo était
  * retiré ailleurs renverrait sa place, et `lirePlaces` n'en garde que trois.

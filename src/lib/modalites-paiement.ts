@@ -78,6 +78,30 @@ export function estUnMoyenAccepte(valeur: string): valeur is MoyenAccepte {
   return MOYENS_ACCEPTES.some((m) => m.valeur === valeur);
 }
 
+/**
+ * Ce qu'une LECTURE a vu (la photo d'un devis) ramené à un choix de la liste,
+ * ou `null`.
+ *
+ * **Payé le 16 décembre 2026** (`docs/essais-photo-reprend-le-logo.md`, §5) :
+ * la photo était la dernière porte qui écrivait un texte libre dans cette case,
+ * et sur 25 devis rejoués elle y avait mis cinq fois l'IBAN qu'elle lisait.
+ * Seuls les MOTS d'un moyen comptent ici ; un numéro, un nom de banque, une
+ * domiciliation n'ont rien à quoi se raccrocher et ne passent donc jamais.
+ *
+ * **Ce qui n'est pas dans sa liste ne s'invente pas** : un devis qui ne prend
+ * que les chèques rend `null`, et son réglage reste celui qu'il a choisi.
+ */
+export function moyenAccepteDepuisLecture(lu: unknown): MoyenAccepte | null {
+  const mots = (Array.isArray(lu) ? lu.filter((m) => typeof m === "string").join(" ") : typeof lu === "string" ? lu : "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+  const vus = [/virement/.test(mots) ? "virement" : null, /cheque/.test(mots) ? "chèque" : null, /especes/.test(mots) ? "espèces" : null]
+    .filter((m): m is string => m !== null)
+    .join(", ");
+  return estUnMoyenAccepte(vus) ? vus : null;
+}
+
 export type IdentiteDePaiement = {
   /** L'IBAN (Réglages → Identité), ou celui figé sur la facture. */
   iban: string | null;

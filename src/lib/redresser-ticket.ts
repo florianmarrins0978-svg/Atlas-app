@@ -54,7 +54,8 @@ function blancheur(r: number, g: number, b: number): number {
   return mi - 0.6 * (ma - mi);
 }
 
-function seuilOtsu(valeurs: ArrayLike<number>): number {
+/** Le seuil qui sépare le mieux deux populations de valeurs (0 à 255), méthode d'Otsu. */
+export function seuilOtsu(valeurs: ArrayLike<number>): number {
   const h = new Array<number>(256).fill(0);
   const n = valeurs.length;
   for (let i = 0; i < n; i++) h[Math.max(0, Math.min(255, valeurs[i]! | 0))]!++;

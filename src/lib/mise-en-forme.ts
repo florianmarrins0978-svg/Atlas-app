@@ -27,8 +27,35 @@
 // Le même module sert l'écran qui édite, le serveur qui enregistre, l'écran
 // qui montre et le PDF : une seule lecture, jamais deux qui divergent.
 
-/** Une famille proposée dans le bandeau ; `fichier` nomme ses deux graisses. */
-export type FamilleMiseEnForme = { cle: string; nom: string; fichier: string; comme?: string };
+/**
+ * Une famille embarquée ; `fichier` nomme ses deux graisses.
+ *
+ * **La MÊME liste sert le bandeau des descriptions ET « L'allure de mes
+ * devis »** (sa demande du 16 décembre 2026 : *« tu peux ajouter les 19
+ * polices qu'on a dans l'appli »*). L'allure en tirait cinq d'une liste à elle,
+ * avec les mêmes fichiers : deux listes, deux réponses à la même question.
+ *
+ * `genre` choisit le repli de l'écran tant que le fichier charge ; `dit` est la
+ * ligne grise sous son nom dans « L'allure » (« Comme Calibri » sans lui) ;
+ * `manque` nomme ce que le fichier ne dessine pas de ce qu'un devis écrit.
+ */
+export type FamilleMiseEnForme = {
+  cle: string;
+  nom: string;
+  fichier: string;
+  comme?: string;
+  genre: "linéale" | "empattements" | "chasse fixe";
+  dit?: string;
+  /**
+   * **Une famille qui ne dessine pas tout ce qu'un devis écrit n'habille pas un
+   * document entier.** Arvo n'a pas le « € » : en police du devis, ses totaux
+   * sortiraient sans lui, sans une erreur. Dans une description, un caractère
+   * manquant s'écrit dans la police du document (`LISEZ-MOI.md`) ; pour le
+   * document lui-même, il n'y a rien dessous. `test-polices-documents.ts`
+   * vérifie dans les fichiers que ce champ dit vrai, dans les deux sens.
+   */
+  manque?: string;
+};
 
 /**
  * Les dix-neuf familles libres de la planche, dans son ordre. « Celle
@@ -40,27 +67,31 @@ export type FamilleMiseEnForme = { cle: string; nom: string; fichier: string; co
  * (`/api/polices`).
  * `scripts/test-mise-en-forme.ts` le vérifie : une police choisie à l'écran que
  * le PDF ne saurait pas écrire serait un écran qui ment.
+ *
+ * **Elles habillent aussi le document entier** dans « L'allure de mes devis »
+ * (`TYPOGRAPHIES`, 16 décembre 2026), toutes sauf celles qui ne dessinent pas
+ * ce qu'un devis écrit (`manque`).
  */
 export const FAMILLES_MISE_EN_FORME: readonly FamilleMiseEnForme[] = [
-  { cle: "archivo-narrow", nom: "Archivo Narrow", fichier: "archivo-narrow", comme: "Arial Narrow" },
-  { cle: "arimo", nom: "Arimo", fichier: "arimo", comme: "Arial" },
-  { cle: "arvo", nom: "Arvo", fichier: "arvo", comme: "Rockwell" },
-  { cle: "caladea", nom: "Caladea", fichier: "caladea", comme: "Cambria" },
-  { cle: "carlito", nom: "Carlito", fichier: "carlito", comme: "Calibri" },
-  { cle: "comic-neue", nom: "Comic Neue", fichier: "comic-neue", comme: "Comic Sans" },
-  { cle: "cousine", nom: "Cousine", fichier: "cousine", comme: "Courier New" },
-  { cle: "eb-garamond", nom: "EB Garamond", fichier: "eb-garamond", comme: "Garamond" },
-  { cle: "gelasio", nom: "Gelasio", fichier: "gelasio", comme: "Georgia" },
-  { cle: "inter", nom: "Inter", fichier: "inter" },
-  { cle: "jost", nom: "Jost", fichier: "jost", comme: "Futura" },
-  { cle: "lato", nom: "Lato", fichier: "lato" },
-  { cle: "libre-franklin", nom: "Libre Franklin", fichier: "libre-franklin", comme: "Franklin Gothic" },
-  { cle: "lora", nom: "Lora", fichier: "lora" },
-  { cle: "merriweather", nom: "Merriweather", fichier: "merriweather" },
-  { cle: "montserrat", nom: "Montserrat", fichier: "montserrat" },
-  { cle: "open-sans", nom: "Open Sans", fichier: "open-sans" },
-  { cle: "roboto", nom: "Roboto", fichier: "roboto" },
-  { cle: "tinos", nom: "Tinos", fichier: "tinos", comme: "Times New Roman" },
+  { cle: "archivo-narrow", nom: "Archivo Narrow", fichier: "archivo-narrow", comme: "Arial Narrow", genre: "linéale", dit: "Étroite, tient plus de lignes" },
+  { cle: "arimo", nom: "Arimo", fichier: "arimo", comme: "Arial", genre: "linéale" },
+  { cle: "arvo", nom: "Arvo", fichier: "arvo", comme: "Rockwell", genre: "empattements", manque: "ŒŸœ€\u00a0" },
+  { cle: "caladea", nom: "Caladea", fichier: "caladea", comme: "Cambria", genre: "empattements" },
+  { cle: "carlito", nom: "Carlito", fichier: "carlito", comme: "Calibri", genre: "linéale" },
+  { cle: "comic-neue", nom: "Comic Neue", fichier: "comic-neue", comme: "Comic Sans", genre: "linéale", manque: "Ÿ" },
+  { cle: "cousine", nom: "Cousine", fichier: "cousine", comme: "Courier New", genre: "chasse fixe" },
+  { cle: "eb-garamond", nom: "EB Garamond", fichier: "eb-garamond", comme: "Garamond", genre: "empattements", dit: "Empattements, classique" },
+  { cle: "gelasio", nom: "Gelasio", fichier: "gelasio", comme: "Georgia", genre: "empattements" },
+  { cle: "inter", nom: "Inter", fichier: "inter", genre: "linéale", dit: "Linéale, neutre" },
+  { cle: "jost", nom: "Jost", fichier: "jost", comme: "Futura", genre: "linéale" },
+  { cle: "lato", nom: "Lato", fichier: "lato", genre: "linéale", dit: "Linéale, ronde" },
+  { cle: "libre-franklin", nom: "Libre Franklin", fichier: "libre-franklin", comme: "Franklin Gothic", genre: "linéale" },
+  { cle: "lora", nom: "Lora", fichier: "lora", genre: "empattements", dit: "Empattements, souple" },
+  { cle: "merriweather", nom: "Merriweather", fichier: "merriweather", genre: "empattements", dit: "Empattements, solide" },
+  { cle: "montserrat", nom: "Montserrat", fichier: "montserrat", genre: "linéale", dit: "Linéale, géométrique" },
+  { cle: "open-sans", nom: "Open Sans", fichier: "open-sans", genre: "linéale", dit: "Linéale, ouverte" },
+  { cle: "roboto", nom: "Roboto", fichier: "roboto", genre: "linéale", dit: "Linéale, celle d'Android" },
+  { cle: "tinos", nom: "Tinos", fichier: "tinos", comme: "Times New Roman", genre: "empattements" },
 ];
 
 /**
