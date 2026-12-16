@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
-import { margeEnMots, margeQuiVaut, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { margeEnMots, margeQuiVaut, prixDepuisAchat, venteAvecMarge, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { enEuros } from "@/lib/euros";
 import { DUREES } from "@/lib/durees-chantier";
@@ -51,7 +51,20 @@ export function rangDeLaDuree(jours: number | null): number {
  */
 export type ChoixDeMainOeuvre =
   | { qui: "equipe"; hommes: number; jours: number; tarif: string | null }
-  | { qui: "partenaire"; prixId: string; quantite: number };
+  | {
+      qui: "partenaire";
+      prixId: string;
+      quantite: number;
+      /** Ses gars, quand il se paie au temps (`seCompteEnHommes`) ; un seul sinon. */
+      hommes?: number;
+      /**
+       * La marge telle qu'il l'a tapée dans la feuille, en pour cent (« 20 »,
+       * « 0 », ou vide). Le serveur la relit (`lireMarge`) comme le tarif de
+       * son équipe : c'est sa décision. Absente (une page d'avant), la marge
+       * de la base vaut.
+       */
+      margeTapee?: string;
+    };
 
 /** Ce que la feuille sait en s'ouvrant : sa dictée, son prix du jour, ses partenaires. */
 export type DonneesMainOeuvre = {
@@ -195,6 +208,30 @@ export function ligneDeSonPartenaire(p: PrixDePartenaire, quantite: number): Lig
   };
 }
 
+/**
+ * Le prix d'un partenaire avec la marge que la feuille porte : celle qu'il y a
+ * tapée, ou `null` quand la case est vide (la ligne arrive alors à chiffrer,
+ * jamais au prix d'achat : vide n'est pas « sans marge »).
+ *
+ * **Sa plainte du 16 décembre 2026** : *« quand j'ajoute celle de mes
+ * partenaires elle s'affiche à 0 »*. Sans marge enregistrée, la feuille disait
+ * « à donner » sans case où la donner. La case est là désormais, et ce qu'il
+ * y tape chiffre la ligne par la règle de la ligne dictée (`venteAvecMarge`).
+ */
+export function avecLaMarge(p: PrixDePartenaire, marge: string | null): PrixDePartenaire {
+  return { ...p, marge, venteHt: marge === null ? null : venteAvecMarge(p.prixHt, marge) };
+}
+
+/**
+ * Un partenaire payé au temps, à la journée ou à l'heure : ses gars se
+ * comptent, comme ceux de son équipe (sa demande du 16 décembre 2026, *« je
+ * veux pouvoir marquer le nombre de gars pour les partenaires comme pour
+ * moi »*). Au forfait ou au m², le prix ne dépend pas des bras.
+ */
+export function seCompteEnHommes(unite: string): boolean {
+  return aLaJournee(unite) || unite === "heure" || unite === "h";
+}
+
 /** À la journée : le partenaire travaille les jours de son chantier, il ne se tape pas. */
 export function aLaJournee(unite: string): boolean {
   return unite === "journée" || unite === "jour";
@@ -242,16 +279,20 @@ export function prixEnMots(p: PrixDePartenaire): string {
  */
 export function mainOeuvreDUnPartenaire(
   p: PrixDePartenaire,
-  quantite: number
+  quantite: number,
+  hommes = 1
 ): { ligne: LigneDeMainOeuvre; montant: string | null; calcul: string } {
-  const ligne = ligneDeSonPartenaire(p, quantite);
+  // Ses gars multiplient le temps : 2 hommes × 2 jours font 4 jours sur la
+  // ligne, à son prix de la journée. Le client lit des jours, comme il les paie.
+  const bras = seCompteEnHommes(p.unite) && Number.isInteger(hommes) && hommes > 1 ? hommes : 1;
+  const ligne = ligneDeSonPartenaire(p, new Decimal(quantite).times(bras).toNumber());
   return {
     ligne,
     montant: montantDeLaMainOeuvre(ligne),
     calcul:
       p.marge === null
         ? "Marge sur la main d’œuvre à donner : la ligne arrivera à chiffrer."
-        : `${enUnite(p.unite, quantite)} × ${sansCentimes(p.prixHt)}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
+        : `${bras > 1 ? `${bras} hommes × ` : ""}${enUnite(p.unite, quantite)} × ${sansCentimes(p.prixHt)}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
   };
 }
 

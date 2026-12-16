@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## LE DEVIS, TVA CHANGÉE PLUSIEURS FOIS, ET LA MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §708, `docs/lot-devis-tva-et-main-d-oeuvre.md`. Avant d'y toucher :
+
+- **le taux qu'une ligne garde en base se décide dans `tauxEnBase`** (`src/lib/reduction-devis.ts`) : le taux du document s'écrit `null`, et la ligne suit alors le devis. Un geste neuf qui pose un taux (changer, déplacer, glisser) passe par elle, jamais par un `=== tauxDuDevis` recopié : la quatrième copie l'avait oublié ;
+- **la marge d'un partenaire vient de la case de la feuille** (`margeTapee` dans le choix), relue par `lireMarge` au serveur (`ligneDuChoix`) sur le prix lu en base (`avecLaMarge`). Absente (une page d'avant), le serveur prend la marge enregistrée. Vide, la ligne reste à chiffrer : jamais au prix d'achat ;
+- **ses gars ne comptent qu'au temps** (`seCompteEnHommes` : journée, jour, heure, h). La ligne porte le temps total dans l'unité du partenaire ; aucune colonne neuve ;
+- **la ligne perdue du 16 décembre n'est pas reproduite** : si elle revient, lui demander la suite exacte de ses gestes, et si un rechargement la fait revenir (le défilement vers la TVA neuve la cache au-dessus) ;
+- **sur un iPhone, le total d'un partenaire au temps passe sous le bouton** : la carte du partenaire et le rang « Hommes » poussent le cadré doré sous « Ajouter la main d'œuvre », il faut faire défiler la feuille. Rien n'a été changé à la mise en page sans planche.
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 
 `ARCHITECTURE.md` §705, migration 0236. Avant d'y toucher :

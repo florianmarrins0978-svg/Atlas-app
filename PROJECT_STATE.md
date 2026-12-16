@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DEVIS, TVA CHANGÉE PLUSIEURS FOIS, ET LA MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Sa plainte : une ligne perdue après « Ajouter une TVA » à 10 %, la main d'œuvre d'un partenaire à 0, et ses gars à compter comme les siens. La ligne perdue n'est pas reproduite (une dizaine de séquences au doigt). Corrigé : une TVA ramenée au taux du devis ne le suivait plus (`tauxEnBase`). Ajouté : la marge du partenaire se tape dans la feuille, et ses gars se comptent à la journée ou à l'heure. `ARCHITECTURE.md` §708. Niveau 3 (devis, argent) : la batterie attend son « oui ».
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Le règlement noté sur la facture est la seule source d'un encaissement : chacun au compte de son moyen (512, 5112, 5115, 530, 471), la ligne de la banque ne fait que le remettre. Sans banque reliée, un chèque noté entre enfin au FEC. Le Check up et le « oui » relient la remise d'un règlement déjà noté (migration 0236, expand seul). « Encaissé » du PDF compte tous les règlements. `ARCHITECTURE.md` §705, `docs/lot-un-paiement-note-va-partout.md`. La simulation d'un mois (`test-dossier-simule-db.ts`) : 14 rouges sur 18 avant, 18 sur 18 après. Rejoué le jour même sur sa demande, sans défaut trouvé : 55 suites comptables vertes, le format du FEC relu ligne par ligne, et une simulation de deux mois avec un arrêt, la TVA aux débits et la franchise (`test-dossier-deux-mois-db.ts`, `docs/lot-series-de-tests-du-dossier.md`). Niveau 3 (argent, migration) : 713 sur 713 suites base, 245 sur 246 navigateur (le rouge, `test-le-client-s-est-trompe-e2e`, rougit aussi sur `main`), connexion derrière un proxy au vert. Reste ouvert : `TODO.md`.

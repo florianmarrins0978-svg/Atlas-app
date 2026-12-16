@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
+
+`ARCHITECTURE.md` §708, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son « oui », puis `main` |
+| non reproduit | sa ligne supprimée après « Ajouter une TVA » à 10 % : lui demander ses gestes exacts, et si elle revient en rechargeant |
+| à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
+| à lui montrer | sur un iPhone, le total d'un partenaire au temps passe sous le bouton « Ajouter la main d'œuvre » : planche s'il le veut toujours visible |
+| même défaut, autre porte | la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer |
+
 ## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le devis : TVA changée plusieurs fois, et la main d'œuvre des partenaires</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-devis--tva-changée-plusieurs-fois-et-la-main-dœuvre-des-partenaires">Le devis : TVA changée plusieurs fois, et la main d'œuvre des partenaires</h1>
+<p>16 décembre 2026. Ta demande : <em>« J'ai écrit un devis, j'ai ajouté une TVA à 10 et ma ligne s'est supprimée ! Teste l'entièreté du devis, change plusieurs fois de TVA ; la main d'œuvre de mes partenaires s'affiche à 0 ; je veux pouvoir marquer le nombre de gars pour les partenaires comme pour moi. Fais une batterie de tests pour ça. »</em></p>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ta demande</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>La ligne supprimée après « Ajouter une TVA » à 10 %</td>
+<td><strong>Pas reproduite.</strong> Rien n'est annoncé comme corrigé</td>
+<td>ci-dessous</td>
+</tr>
+<tr>
+<td>Changer plusieurs fois de TVA</td>
+<td><strong>Un vrai défaut trouvé et corrigé</strong> : une TVA ramenée au taux du devis ne suivait plus le devis</td>
+<td><code>src/lib/reduction-devis.ts</code>, <code>tauxEnBase</code></td>
+</tr>
+<tr>
+<td>La main d'œuvre d'un partenaire à 0</td>
+<td><strong>Corrigé</strong> : la marge se tape dans la feuille</td>
+<td><code>src/components/atlas/FeuilleMainDoeuvre.tsx</code></td>
+</tr>
+<tr>
+<td>Le nombre de gars pour un partenaire</td>
+<td><strong>Fait</strong> : le même compteur « Hommes » que ton équipe, à la journée ou à l'heure</td>
+<td><code>src/lib/feuille-main-oeuvre.ts</code></td>
+</tr>
+<tr>
+<td>Une batterie de tests</td>
+<td><strong>Faite</strong> : une suite au doigt de 18 cas, une suite base de 9 cas, et des cas ajoutés à deux suites</td>
+<td>liste plus bas</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-ligne-supprimée--ce-qui-a-été-joué">La ligne supprimée : ce qui a été joué</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Une dizaine de suites de gestes, au doigt, sur un écran de téléphone :</p>
+<ul>
+<li>une ligne écrite (description, puis prix), puis « Ajouter une TVA » à 10 % ;</li>
+<li>« Ajouter une ligne », puis la TVA ;</li>
+<li>trois TVA (20, 10, 5,5), puis 10 changé en 5,5, puis 5,5 ramené à 20 ;</li>
+<li>une TVA retirée, puis rajoutée ;</li>
+<li>la main d'œuvre d'un partenaire dans la TVA à 10 % ;</li>
+<li>le clavier d'un Android simulé (chaque mot se compose avant d'être validé) ;</li>
+<li>un réseau lent (près d'une seconde par échange).</li>
+</ul>
+<p>À chaque pas, ta ligne était <strong>en base et à l'écran</strong>, et <strong>le rechargement</strong> la montrait encore.</p>
+<p><strong>Ce qui peut tromper l'œil</strong> : après « Ajouter une TVA », l'écran descend jusqu'à la TVA neuve, dont la première ligne est vide. Ta ligne reste au-dessus, hors de l'écran. Si tu revois le défaut : recharge la page. Si elle revient, c'était ça ; sinon, dis-moi tes gestes exacts, dans l'ordre.</p>
+<h2 id="le-défaut-trouvé-en-changeant-de-tva">Le défaut trouvé en changeant de TVA</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Une TVA ramenée au taux du devis (10 % changé en 20 %, le devis étant à 20 %) gardait « 20 » écrit sur chacune de ses lignes. Elles avaient l'air rentrées ; mais dès que tu changeais le taux du devis, elles restaient à 20 % et une seconde TVA réapparaissait.</p>
+<p>La règle était écrite à trois endroits et oubliée au quatrième. Elle est désormais à un seul endroit, et tous les gestes la lisent.</p>
+<h2 id="la-main-dœuvre-dun-partenaire-à-0">La main d'œuvre d'un partenaire à 0</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sans marge enregistrée (ni sur la fiche du partenaire, ni « Ma marge sur la main d'œuvre » dans Réglages), la feuille écrivait « à donner » <strong>sans case où la donner</strong> : la ligne arrivait à chiffrer.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Maintenant</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>« Votre marge »</td>
+<td>une case, comme ton prix du jour par homme</td>
+</tr>
+<tr>
+<td>déjà remplie</td>
+<td>de ta marge enregistrée (la fiche du partenaire d'abord)</td>
+</tr>
+<tr>
+<td>ce que tu y tapes</td>
+<td>vaut pour cette ligne seulement</td>
+</tr>
+<tr>
+<td>vide</td>
+<td>la ligne reste à chiffrer, jamais au prix d'achat</td>
+</tr>
+<tr>
+<td>0</td>
+<td>son prix, sans marge</td>
+</tr>
+</tbody></table></div>
+<p>Le serveur recalcule le prix lui-même, sur le prix du partenaire lu en base : l'écran n'envoie jamais un montant.</p>
+<h2 id="les-gars-dun-partenaire">Les gars d'un partenaire</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>À la journée ou à l'heure, le compteur « Hommes » apparaît, le même que pour ton équipe. 2 hommes × 2 jours à 350 €, plus 20 % : la ligne dit <strong>4 jours à 420 €</strong>, soit 1 680 €. Au m² ou au forfait, le nombre de bras ne change pas le prix : pas de compteur.</p>
+<h2 id="fait-autrement-que-demandé-et-pourquoi">Fait autrement que demandé, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le compteur des gars est posé sans planche.</strong> Tu as dit « comme pour moi » : c'est le compteur de ton équipe, à la même place, rien de dessiné en plus.</li>
+<li><strong>La marge tapée n'est pas enregistrée dans Réglages.</strong> Sinon elle vaudrait pour tous tes devis sans que tu l'aies voulu. C'est une question pour toi (plus bas).</li>
+</ul>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Ce qu'elle tient</th>
+<th>Vue rouge</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-devis-tva-et-main-d-oeuvre-e2e.ts</code> (neuve)</td>
+<td>le devis au doigt : TVA ajoutée, fusionnée, ramenée, taux du devis changé, TVA retirée, rechargement ; puis la main d'œuvre d'un partenaire sans marge, avec marge, avec ses gars, à 0 %, vide, à l'heure, au m², dans une TVA à 5,5 %</td>
+<td>oui, quand le taux s'écrit en dur</td>
+</tr>
+<tr>
+<td><code>test-main-oeuvre-partenaire-db.ts</code> (neuve)</td>
+<td>le serveur relit la marge et les gars, refuse une marge illisible ou des gars impossibles, et ne trouve pas le prix d'une autre entreprise</td>
+<td>à jouer avec la batterie</td>
+</tr>
+<tr>
+<td><code>test-tva-multiple-db.ts</code></td>
+<td>une TVA ramenée au taux du devis le suit ensuite</td>
+<td>oui, sur l'ancien code</td>
+</tr>
+<tr>
+<td><code>test-feuille-main-oeuvre.ts</code></td>
+<td>la marge tapée, les gars, l'heure, le m²</td>
+<td>oui, sur l'ancien code</td>
+</tr>
+</tbody></table></div>
+<p>Suites voisines rejouées au vert ici, sur le code du lot : la feuille de main d'œuvre, les TVA multiples, une TVA seule, la main d'œuvre dictée d'un partenaire, les feuilles du devis, acomptes et remise, la facture (ajouts, sans devis, papier), glisser une ligne, la ligne ouverte (devis et facture), la barre et la main d'œuvre sur une ligne.</p>
+<p><strong>Pas encore joué : la batterie complète.</strong> Le lot touche le devis, donc l'argent : niveau 3. Elle attend ton « oui » ; rien ne part sur <code>main</code> avant.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>La marge tapée dans la feuille devient-elle ta marge de main d'œuvre quand tu n'en as aucune ?</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Sur un iPhone, avec un partenaire au temps, le total passe sous le bouton « Ajouter la main d'œuvre » : il faut faire défiler la feuille. Une planche pour le garder visible ?</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>La main d'œuvre d'un partenaire proposée après une dictée n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer</td>
+<td>à faire, avec ton accord</td>
+</tr>
+<tr>
+<td>La ligne supprimée : tes gestes exacts si elle revient</td>
+<td>toi</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

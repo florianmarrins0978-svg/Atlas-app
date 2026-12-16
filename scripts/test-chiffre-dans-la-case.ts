@@ -152,6 +152,7 @@ const CASES_FIXES: CaseFixe[] = [
   { fichier: "src/app/termines/tva/EnAttenteDePaiement.tsx", repere: 'aria-label="Montant reçu, en euros"', plusLong: "99999,99", pourquoi: "un virement reçu" },
   { fichier: "src/components/atlas/FeuilleMainDoeuvre.tsx", repere: "Quantité, en", plusLong: "999,5", pourquoi: "des heures ou des jours" },
   { fichier: "src/components/atlas/FeuilleMainDoeuvre.tsx", repere: "Prix du jour par homme", plusLong: "9999,99", pourquoi: "le prix d'une journée" },
+  { fichier: "src/components/atlas/FeuilleMainDoeuvre.tsx", repere: "Votre marge sur ce partenaire", plusLong: "999", pourquoi: "une marge en pour cent, entière" },
 ];
 
 /** Les cases chiffrées d'un fichier : `<input>` numériques, et `ChampChiffre` laissées à la mise en page. */

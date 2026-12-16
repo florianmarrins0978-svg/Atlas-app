@@ -41006,3 +41006,66 @@ trois fichiers, 18 contrôles, 14 rouges sur le code d'avant),
 tous les moyens, remis ou non, sa table des comptes écrite à part pour mordre),
 `test-pour-mon-comptable.ts` (la remise), `test-banque-db.ts` (le « oui » relie,
 « Annuler » garde). Ce qui reste ouvert est dans `TODO.md`.
+
+## §708 : Le taux d'une ligne se décide à un seul endroit, et la marge d'un partenaire se tape dans la feuille
+
+**Sa plainte du 16 décembre 2026**, deux captures à l'appui : *« J'ai écrit un
+devis, j'ai ajouté une TVA à 10 et ma ligne s'est supprimée ! […] quand
+j'ajoute la main d'œuvre de mes partenaires elle s'affiche à 0, je veux
+également pouvoir marquer le nombre de gars pour les partenaires comme pour
+moi. »*
+
+**La ligne perdue ne s'est pas reproduite.** Une dizaine de séquences jouées au
+doigt sur un écran de téléphone : ligne ouverte puis TVA, « Ajouter une ligne »
+puis TVA, trois TVA fusionnées, retirées, rajoutées, main d'œuvre d'un
+partenaire dans la TVA à 10 %, clavier Android simulé (composition mot par
+mot), réseau lent à 900 ms. À chaque pas, l'écran et la base portaient la
+ligne, et le rechargement aussi. Ce que l'écran fait et qui peut tromper :
+après « Ajouter une TVA », il défile jusqu'à la TVA neuve, dont la première
+ligne est vide ; la ligne écrite reste au-dessus, hors de l'écran. Rien n'est
+écrit ici comme corrigé.
+
+**Ce que la recherche a trouvé : une TVA ramenée au taux du devis ne le
+suivait plus.** Changer la catégorie à 10 % en 20 % (le taux du devis) écrivait
+« 20.00 » sur chacune de ses lignes au lieu de `null`. Elles avaient l'air
+rentrées chez elles ; au premier changement du taux du devis, elles restaient à
+20 % et une seconde TVA réapparaissait. La règle « le taux du document s'écrit
+`null` » était recopiée trois fois (glisser une ligne, déplacer une ligne, et
+l'écran du devis), et la quatrième copie, `changerTauxCategorie`, l'avait
+oubliée. Elle vit désormais dans `tauxEnBase` (`src/lib/reduction-devis.ts`),
+et toutes la lisent : le dépôt (changer une TVA, y déplacer une ligne), l'écran du devis, le glisser.
+
+**La main d'œuvre d'un partenaire à 0 € : une marge qu'il ne pouvait pas
+donner.** Sans marge enregistrée (ni sur sa fiche, ni sur la main d'œuvre en
+Réglages), la feuille disait « à donner » sans case où la donner, et la ligne
+arrivait à chiffrer. La règle « vide n'est pas sans marge » tient toujours ;
+c'est la case qui manquait. « Votre marge » est une case, comme le jour par
+homme de son équipe : pré-remplie de la marge enregistrée (sa fiche, sinon la
+main d'œuvre), lue en pour cent par la règle de Réglages (`lireMarge`), et ce
+qu'il y tape ne vaut que pour cette ligne. Le serveur relit la case par la même
+règle (`ligneDuChoix`), sur le prix lu en base (`avecLaMarge`).
+
+**Ses gars, comme les siens.** Un partenaire payé au temps, à la journée ou à
+l'heure (`seCompteEnHommes`), a le même compteur « Hommes » que son équipe ;
+au forfait ou au m², les bras ne changent pas le prix, et le compteur ne
+s'affiche pas. La ligne porte le temps total, dans l'unité du partenaire :
+2 hommes × 2 jours font « 4 jours » à son prix de la journée, comme le client
+les paie (`mainOeuvreDUnPartenaire`). Le serveur relit le nombre (entier, de 1
+à 99) et refuse le reste en mots.
+
+**Écarté.** Enregistrer d'office la marge tapée comme marge de la main
+d'œuvre : la case vaudrait alors pour tous ses devis sans qu'il l'ait voulu, et
+le jour par homme de son équipe ne le fait pas non plus. C'est une question à
+lui poser. Et un champ « hommes » en base pour la ligne d'un partenaire : la
+ligne n'en a pas besoin, le temps total suffit au client et au papier.
+
+**Ce qui le tient.** `test-tva-multiple-db.ts` (une TVA ramenée au taux du
+devis le suit ensuite, rouge sur l'ancien dépôt) ; `test-feuille-main-oeuvre.ts`
+(la marge tapée, ses gars, l'heure, le m²) ; `test-main-oeuvre-partenaire-db.ts`
+(le serveur relit la marge et les gars, refuse une marge illisible ou des gars
+impossibles, et ne trouve pas le prix d'une autre entreprise) ;
+`test-devis-tva-et-main-d-oeuvre-e2e.ts` (le devis entier au doigt : TVA
+ajoutée, fusionnée, ramenée, taux du devis changé, TVA retirée, rechargement,
+puis la main d'œuvre d'un partenaire sans marge, avec sa marge, avec ses gars,
+à 0 %, vide, à l'heure, au m², dans une TVA à 5,5 % ; rouge quand `tauxEnBase`
+écrit le taux en dur).

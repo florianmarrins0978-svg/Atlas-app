@@ -8,10 +8,11 @@ import RepartirLaMainOeuvre from "./RepartirLaMainOeuvre";
 import { ListeDesPartenaires, PartenairePris, PastilleMesPartenaires } from "./PartenairesDeLaMainOeuvre";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { margeEnMots } from "@/lib/prix-achat";
+import { lireMarge, margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
   aLaJournee,
+  avecLaMarge,
   equipeDeSaLigne,
   equipeDeSesParts,
   ligneDeSonEquipe,
@@ -20,6 +21,7 @@ import {
   quantiteTapee,
   quantiteDuPartenaire,
   rangDeLaDuree,
+  seCompteEnHommes,
   type ChoixDeMainOeuvre,
   type DonneesMainOeuvre,
   type PrixDePartenaire,
@@ -166,6 +168,10 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const [rang, setRang] = useState(rangDeLaDuree(depart?.jours ?? donnees.jours));
   const [tarif, setTarif] = useState(tarifDeDepart ? virgule(Number(tarifDeDepart)) : "");
   const [quantite, setQuantite] = useState("1");
+  // Les gars du partenaire et la marge qu'il y met : à part de son équipe, pour
+  // que revenir à son équipe retrouve ses hommes à lui.
+  const [hommesDuPartenaire, setHommesDuPartenaire] = useState(1);
+  const [margeTapee, setMargeTapee] = useState("");
   // « Où la mettre » : la barre de l'appli, celle d'« Avant de chiffrer »
   // (`RepartirLaMainOeuvre`), et non une seconde barre. Sur une ligne d'abord,
   // comme la planche : répartir est un choix, pas l'habitude.
@@ -179,9 +185,17 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   );
 
   const alaJournee = qui !== null && aLaJournee(qui.unite);
+  const sesGars = qui !== null && seCompteEnHommes(qui.unite);
   const tarifLu = quantiteTapee(tarif);
+  // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
+  // vide laisse la ligne à chiffrer. Le serveur relit la même case.
+  const margeLue = lireMarge(margeTapee);
+  const partenaire = qui === null || !margeLue.ok ? null : avecLaMarge(qui, margeLue.marge);
   const quantitePartenaire = qui === null ? null : quantiteDuPartenaire(qui, DUREES_MAIN_OEUVRE[rang].jours, quantiteTapee(quantite));
-  const duPartenaire = qui !== null && quantitePartenaire !== null ? mainOeuvreDUnPartenaire(qui, quantitePartenaire) : null;
+  const duPartenaire =
+    partenaire !== null && quantitePartenaire !== null
+      ? mainOeuvreDUnPartenaire(partenaire, quantitePartenaire, sesGars ? hommesDuPartenaire : 1)
+      : null;
   const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu === null ? null : String(tarifLu));
   const ligne = qui === null ? sonEquipe : (duPartenaire?.ligne ?? null);
   const montant = qui === null ? montantDeLaMainOeuvre(sonEquipe) : (duPartenaire?.montant ?? null);
@@ -190,7 +204,13 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
       ? null
       : qui === null
         ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu === null ? null : String(tarifLu) }
-        : { qui: "partenaire", prixId: qui.id, quantite: quantitePartenaire ?? 0 };
+        : {
+            qui: "partenaire",
+            prixId: qui.id,
+            quantite: quantitePartenaire ?? 0,
+            hommes: sesGars ? hommesDuPartenaire : 1,
+            margeTapee,
+          };
   // Répartir demande un montant : une main d'œuvre « à chiffrer » n'a rien à partager.
   const peutRepartir = repartition !== undefined && travaux.length > 0 && montant !== null && Number(montant) > 0;
   const lu = lireChoix(ou);
@@ -213,16 +233,20 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
       ? tarifLu === null
         ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
         : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(tarifLu)} €`
-      : qui.marge === null
-        ? "Sans marge sur la main d’œuvre, la ligne arrivera à chiffrer."
-        : duPartenaire === null
-          ? "Écrivez une quantité au-dessus de zéro."
-          : duPartenaire.calcul;
+      : !margeLue.ok
+        ? margeLue.raison
+        : margeLue.marge === null
+          ? "Sans marge sur la main d’œuvre, la ligne arrivera à chiffrer."
+          : duPartenaire === null
+            ? "Écrivez une quantité au-dessus de zéro."
+            : duPartenaire.calcul;
 
   function choisir(p: PrixDePartenaire) {
     setQui(p);
     setVue("calcul");
     setQuantite("1");
+    setHommesDuPartenaire(1);
+    setMargeTapee(margeEnPourcent(p.marge));
   }
   function revenirASonEquipe() {
     setQui(null);
@@ -257,6 +281,20 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 peutMoins={hommes > 1}
                 moins={() => setHommes((h) => Math.max(1, h - 1))}
                 plus={() => setHommes((h) => Math.min(20, h + 1))}
+              />
+            </Rang>
+          )}
+
+          {/* Ses gars, au même endroit et du même compteur que les siens. */}
+          {sesGars && (
+            <Rang titre="Hommes" sous="À poser">
+              <Compteur
+                nom="Hommes"
+                repere="mo-hommes"
+                valeur={String(hommesDuPartenaire)}
+                peutMoins={hommesDuPartenaire > 1}
+                moins={() => setHommesDuPartenaire((h) => Math.max(1, h - 1))}
+                plus={() => setHommesDuPartenaire((h) => Math.min(20, h + 1))}
               />
             </Rang>
           )}
@@ -313,8 +351,20 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             </Rang>
           ) : (
             <Rang titre="Votre marge" sous={qui.margePropre ? "La sienne, sur sa fiche" : "Main d’œuvre, sur leur prix"}>
-              <span className="text-[19px]" style={{ fontFamily: font.display, color: colors.ink }}>
-                {qui.marge === null ? "à donner" : margeEnMots(qui.marge)}
+              {/* Une case, comme le jour par homme de son équipe : « à donner »
+                  sans case où la donner laissait la ligne à chiffrer. */}
+              <span className="flex items-center gap-1.5 text-[17px]" style={{ color: colors.ink }}>
+                <input
+                  inputMode="numeric"
+                  value={margeTapee}
+                  onChange={(e) => setMargeTapee(e.target.value)}
+                  placeholder="à donner"
+                  aria-label="Votre marge sur ce partenaire, en pour cent"
+                  data-atlas="mo-marge"
+                  className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
+                  style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
+                />
+                %
               </span>
             </Rang>
           )}

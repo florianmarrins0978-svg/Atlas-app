@@ -46,6 +46,7 @@ import {
   tauxANommer,
   tauxDeLaLigne,
   tauxLisible,
+  tauxEnBase,
   tauxTvaPropose,
   tauxTvaValide,
   totauxAvecReduction,
@@ -1225,7 +1226,7 @@ export default function DevisCompletClient(props: Props) {
     if (nouveau === null || nouveau === ancien) return;
     setLignes((cur) =>
       cur.map((l) =>
-        tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === ancien ? { ...l, tauxTva: nouveau } : l
+        tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === ancien ? { ...l, tauxTva: tauxEnBase(nouveau, tauxDuDevis) } : l
       )
     );
     await changerTauxCategorieAction(props.chantierId, ancien, nouveau, tauxDuDevis);
@@ -1244,11 +1245,10 @@ export default function DevisCompletClient(props: Props) {
     if (!ligne) return;
     const propre = tauxTvaValide(taux);
     if (propre === null) return;
-    const versLAccueil = propre === tauxDuDevis;
 
     setLignes((cur) => [
       ...cur.filter((l) => l.id !== ligne.id),
-      { ...ligne, tauxTva: versLAccueil ? null : propre },
+      { ...ligne, tauxTva: tauxEnBase(propre, tauxDuDevis) },
     ]);
     // Une ligne déplacée porte le taux de sa catégorie : elle doit exister en
     // base pour le porter, fût-elle encore vide.
