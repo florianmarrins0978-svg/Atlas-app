@@ -41265,11 +41265,11 @@ facture » puis retour : la feuille le montrait perdu, et retoucher la ligne
 effaçait `mise_en_forme`. Un prix changé : retoucher la ligne remettait l'ancien
 (1350 au lieu de 1480). Et la facture envoyée, l'accueil, puis retour : elle se
 montrait encore à envoyer. **Six rouges sur six**, aucune des vingt-huit
-actions de `facture/actions.ts` ne déclarant rien.
+actions de `src/app/chantiers/[id]/facture/actions.ts` ne déclarant rien.
 
 **L'envoi du devis, même cause.** Le devis envoyé, l'accueil, puis retour :
 l'écran le montrait encore en brouillon, « à modifier et à envoyer ». Quatre
-actions de `export/actions.ts` écrivaient sans déclarer : l'envoi, l'envoi au
+actions de `src/app/chantiers/[id]/export/actions.ts` écrivaient sans déclarer : l'envoi, l'envoi au
 client, la reprise et « le client s'est trompé ».
 
 **La ligne perdue (lot 3) est reproduite, et c'est §709.** Un devis neuf, une
@@ -41320,7 +41320,7 @@ place si iOS refuse.
 écran ET base) ; `test-devis-retour-apres-apercu-e2e.ts` étendue de trois cas
 (la ligne et la TVA à 10 % par les deux portes, le devis envoyé puis retour) ;
 `test-chantier-declare-ses-ecritures.ts` lit désormais quatre fichiers, et
-rougit sur l'ancien `facture/actions.ts` comme sur l'ancien `export/actions.ts`.
+rougit sur l'ancien `src/app/chantiers/[id]/facture/actions.ts` comme sur l'ancien `src/app/chantiers/[id]/export/actions.ts`.
 
 **Ce qui reste, mesuré, et ne fait pas partie du lot.** L'application porte
 397 actions serveur ; 151 vivent dans des fichiers qui ne déclarent rien
