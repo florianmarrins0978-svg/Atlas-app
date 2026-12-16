@@ -162,17 +162,13 @@ puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
 indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
 hors du lot qui l'a relevé.
 
-## ⏳ `test-le-client-s-est-trompe-e2e` ROUGIT QUAND SON JOUR TOMBE LE 1ᵉʳ (trouvé le 16 décembre 2026)
+## ⏳ TROIS IMPORTS MORTS DANS `src/server/pdf/document-commun.ts` : LE RETRAIT ATTEND SA BATTERIE (16 décembre 2026)
 
-La suite propose au client un jour ouvré à 45 jours (`jourAPart`), puis coche
-le bouton dont le nom suit `/^le (lundi|…|dimanche) \d+ /`. Le 16 décembre, ce
-jour est le lundi 1ᵉʳ février 2027, et l'écran écrit « 1ᵉʳ » : le motif ne
-trouve rien, et la suite tombe en 45 s sur « locator.check: Timeout ». Rouge
-sur `main` comme sur le lot du paiement noté (rejouée des deux côtés par
-`verifier-rouge-prealable.ts`). Elle doit le rester jusqu'au 19 décembre, puis
-revenir chaque fois que le jour visé est un 1ᵉʳ. Le produit n'est pas en
-cause, c'est le motif : il doit accepter « 1ᵉʳ ». Hors du lot qui l'a vue, rien
-n'y a été touché.
+`lignesParBloc`, `tauxLisible` et `totauxAvecReduction` y sont importés de
+`src/lib/reduction-devis.ts` et jamais employés (le lint le dit). Les retirer ne
+change rien à l'exécution, mais le fichier atteint 112 points d'entrée : niveau
+3, donc la batterie complète, qui attend son « oui ». Les trois fonctions
+restent vivantes ailleurs : seule la ligne d'import part.
 
 ## ⏳ UN PAIEMENT NOTÉ ENTRE PARTOUT : CE QUI RESTE APRÈS LA CORRECTION DU 16 DÉCEMBRE 2026
 
