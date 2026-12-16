@@ -1,9 +1,9 @@
 "use server";
 
 import { poserVerdictParJeton, renvoyerParJeton } from "@/server/repositories/verification-comptable";
-import { signerLAttestation } from "@/server/attestation-comptable";
+import { signerEtPrevenir } from "@/server/attestation-comptable";
 import { envoyerCourriel } from "@/server/courriel";
-import { lireLaSaisie, type Conclusion } from "@/lib/attestation-comptable";
+import type { Conclusion } from "@/lib/attestation-comptable";
 import { lireLeRenvoi } from "@/lib/retour-comptable";
 import { logger } from "@/server/logger";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -44,30 +44,16 @@ export async function poserVerdictAction(
   }
 }
 
-/** Une signature dessinée tient en quelques dizaines de kilo-octets ; le texte qui la porte, un tiers de plus. */
-const SIGNATURE_MAX_CARACTERES = 560_000;
-
 /**
  * L'ATTESTATION SIGNÉE — sa planche du 27 octobre 2026. Ouverte sans session,
  * comme le verdict : le jeton est la garde, la cadence est bornée, et tout ce
- * que le navigateur envoie se relit (`lireLaSaisie`, `signerLAttestation`).
- *
- * Les deux courriels (le patron, et la copie du comptable, le PDF joint aux
- * deux) partent après le rangement, et leur échec ne défait rien :
- * l'attestation est déjà dans Mes dossiers et sur son accueil.
+ * que le navigateur envoie se relit (`signerEtPrevenir`).
  */
 export async function signerAttestationAction(
   jeton: string,
   saisie: { conclusion: unknown; observations: unknown; signataire: Record<string, unknown> },
   signature: string
 ): Promise<{ ok: true; conclusion: Conclusion; signeLe: string } | { ok: false; raison: string }> {
-  const lue = lireLaSaisie({ conclusion: saisie?.conclusion, observations: saisie?.observations, signataire: saisie?.signataire ?? {} });
-  if (!lue.ok) return lue;
-  const prefixe = "data:image/png;base64,";
-  if (typeof signature !== "string" || !signature.startsWith(prefixe) || signature.length > SIGNATURE_MAX_CARACTERES) {
-    return { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
-  }
-
   const source = await sourceDuVisiteur(horsProductionReelle());
   const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`attestation-comptable:${jeton}`, LIMITES.attestationComptable]];
   if (source !== SOURCE_NON_ETABLIE) seuils.push([`attestation-comptable:source:${source}`, LIMITES.attestationComptableParSource]);
@@ -76,13 +62,7 @@ export async function signerAttestationAction(
   }
 
   try {
-    const r = await signerLAttestation(jeton, lue.valeur, new Uint8Array(Buffer.from(signature.slice(prefixe.length), "base64")), new Date());
-    if (!r.ok) return r;
-    for (const courriel of r.courriels) {
-      const envoi = await envoyerCourriel(courriel);
-      if (!envoi.ok) logger.warn("Un courriel de l'attestation n'est pas parti", { raison: envoi.raison });
-    }
-    return { ok: true, conclusion: r.attestation.conclusion, signeLe: r.attestation.signeLe.toISOString() };
+    return await signerEtPrevenir({ par: "lien", jeton }, { saisie, signature }, new Date());
   } catch (err) {
     logger.error("L'attestation du comptable n'a pas pu se signer", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "L'attestation n'a pas pu s'enregistrer. Réessayez." };

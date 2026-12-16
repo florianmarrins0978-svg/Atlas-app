@@ -4,6 +4,7 @@ import {
   contenuDeLAttestation,
   courrielDeLAttestation,
   lireLaSaisie,
+  lireLaSignature,
   texteDeLaCarte,
   texteDuTampon,
   type LigneAttestee,
@@ -62,6 +63,15 @@ test("chaque manque se dit en mots", () => {
   assert.deepEqual(sans("siren", "8123"), { ok: false, raison: "Le SIREN compte neuf chiffres." });
   assert.deepEqual(sans("fonction", "patron"), { ok: false, raison: "Choisissez votre fonction." });
   assert.deepEqual(lireLaSaisie({ conclusion: "parfait", observations: null, signataire: SIGNATAIRE }), { ok: false, raison: "Choisissez une conclusion." });
+});
+
+// Les deux portes (son lien, son espace) la lisent par la même fonction depuis le 16 décembre 2026.
+test("la signature : un PNG en data URL, borné, sinon on fait signer à nouveau", () => {
+  assert.deepEqual(lireLaSignature("data:image/png;base64,iVBORw0K"), { ok: true, base64: "iVBORw0K" });
+  const refus = { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
+  assert.deepEqual(lireLaSignature("data:image/jpeg;base64,/9j/"), refus);
+  assert.deepEqual(lireLaSignature(null), refus);
+  assert.deepEqual(lireLaSignature(`data:image/png;base64,${"A".repeat(560_000)}`), refus);
 });
 
 test("un numéro d'Ordre ne s'imprime que sous Expert-comptable", () => {

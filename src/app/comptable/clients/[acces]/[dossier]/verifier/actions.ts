@@ -1,6 +1,7 @@
 "use server";
 
 import { poserVerdictAuCabinet, renvoyerAuCabinet } from "@/server/repositories/verification-comptable";
+import { signerEtPrevenir } from "@/server/attestation-comptable";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { empreinteDuJeton } from "@/server/empreinte-du-code";
 import { envoyerCourriel } from "@/server/courriel";
@@ -8,6 +9,7 @@ import { logger } from "@/server/logger";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { lireLeRenvoi } from "@/lib/retour-comptable";
 import { refusDuVerdict, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import type { Conclusion } from "@/lib/attestation-comptable";
 
 /**
  * VALIDER OU REJETER, DEPUIS SON ESPACE (sa réponse du 15 décembre 2026, « il
@@ -67,5 +69,30 @@ export async function renvoyerAuCabinetAction(
   } catch (err) {
     logger.error("Le renvoi de la comptable invitée n'a pas pu s'enregistrer", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "Le renvoi n'a pas pu s'enregistrer. Réessayez." };
+  }
+}
+
+/**
+ * SIGNER L'ATTESTATION, DEPUIS SON ESPACE (sa réponse du 16 décembre 2026,
+ * « il faut qu'elle puisse signer l'attestation depuis son espace »). Le même
+ * chemin que par le lien (`signerEtPrevenir`) : refusée tant qu'une ligne
+ * reste à vérifier, comptes refaits au serveur, jamais réécrite. Sa session est
+ * relue à la lecture du dossier ET au rangement.
+ */
+export async function signerAttestationAuCabinetAction(
+  acces: string,
+  dossier: string,
+  saisie: { conclusion: unknown; observations: unknown; signataire: Record<string, unknown> },
+  signature: string
+): Promise<{ ok: true; conclusion: Conclusion; signeLe: string } | { ok: false; raison: string }> {
+  const jeton = await jetonDeLaSessionComptable();
+  if (!(await verifierLimite(`attestation-comptable:session:${empreinteDuJeton(jeton)}`, LIMITES.attestationComptable)).autorise) {
+    return { ok: false, raison: "Trop de signatures d'un coup. Réessayez dans quelques minutes." };
+  }
+  try {
+    return await signerEtPrevenir({ par: "cabinet", session: jeton, acces, dossier }, { saisie, signature }, new Date());
+  } catch (err) {
+    logger.error("L'attestation de la comptable invitée n'a pas pu se signer", { erreur: err instanceof Error ? err.message : String(err) });
+    return { ok: false, raison: "L'attestation n'a pas pu s'enregistrer. Réessayez." };
   }
 }

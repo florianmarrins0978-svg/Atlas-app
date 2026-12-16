@@ -8,14 +8,13 @@ import {
   avancementDeLaVerification,
   etatDeVerification,
   noteDuRejet,
-  type EtatDeVerification,
   type VerdictDuComptable,
 } from "@/lib/pour-mon-comptable";
 import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue } from "@/lib/attestation-comptable";
 import { courrielDuRetour } from "@/lib/retour-comptable";
-import { lireLesLignesDuDossier, pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
-import { lireFenetreDuDossier } from "./dossiers-comptables";
+import { pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
 import { ouvrirLeDossierDuCabinet } from "./acces-comptables";
+import { avecVerification, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
 import type { Ctx } from "./context";
 
 /**
@@ -38,8 +37,6 @@ import type { Ctx } from "./context";
  */
 
 export type Refus = { ok: false; raison: string };
-
-export type LignePourLeComptable = LigneDuReleve & { verification: EtatDeVerification };
 
 export type DossierPourLeComptable = {
   entreprise: string;
@@ -88,29 +85,7 @@ async function ouvrir(tx: DbOrTx, jeton: string, maintenant: Date) {
   return { envoi, dossier };
 }
 
-/**
- * Les lignes d'un dossier rangé, telles qu'il les a reçues à son arrêt
- * (`fenetreDuDossierRange`) : une ligne arrivée après lui va au suivant, et le
- * « 0 sur 60 » de sa vérification ne bouge pas.
- */
-async function lignesDuDossierRange(tx: DbOrTx, d: { du: string; au: string; arreteLe: Date }): Promise<LigneDuReleve[]> {
-  return lireLesLignesDuDossier(tx, await lireFenetreDuDossier(tx, d));
-}
-
-async function verdictsDuDossier(tx: DbOrTx, dossierId: string) {
-  const v = await tx.select().from(verdictsComptable).where(eq(verdictsComptable.dossierId, dossierId));
-  return new Map(v.map((x) => [x.mouvementId, x]));
-}
-
-function avecVerification(lignes: LigneDuReleve[], verdicts: Map<string, typeof verdictsComptable.$inferSelect>): LignePourLeComptable[] {
-  return lignes.map((l) => ({ ...l, verification: etatDeVerification(verdicts.get(l.id) ?? null, l.justifieLe) }));
-}
-
 type Dossier = typeof dossiersComptables.$inferSelect;
-
-async function lignesVerifiees(tx: DbOrTx, dossier: Dossier): Promise<LignePourLeComptable[]> {
-  return avecVerification(await lignesDuDossierRange(tx, dossier), await verdictsDuDossier(tx, dossier.id));
-}
 
 /**
  * Valider, rejeter, ou enlever le verdict (`null`) d'une ligne du dossier.
@@ -211,6 +186,7 @@ export type DossierAVerifierAuCabinet = {
   email: string;
   lignes: LignePourLeComptable[];
   retour: RetourDuDossier | null;
+  attestation: AttestationDuDossier | null;
 };
 
 /** Le dossier arrêté de son client, tel qu'elle le vérifie depuis son espace, ou rien. */
@@ -220,6 +196,8 @@ export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, 
       const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
       if (!ouvert) return null;
       const { email, entreprise, dossier } = ouvert;
+      const brutes = await lignesDuDossierRange(tx, dossier);
+      const verdicts = await verdictsDuDossier(tx, dossier.id);
       return {
         entreprise,
         du: dossier.du,
@@ -227,8 +205,9 @@ export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, 
         arreteLe: dossier.arreteLe,
         empreinte: dossier.empreinte,
         email,
-        lignes: await lignesVerifiees(tx, dossier),
+        lignes: avecVerification(brutes, verdicts),
         retour: await dernierRetour(tx, dossier.id),
+        attestation: await derniereAttestation(tx, dossier.id, brutes, verdicts),
       };
     },
     { accessMode: "read only" }
@@ -380,111 +359,156 @@ function etatDesVerdicts(verdicts: Map<string, typeof verdictsComptable.$inferSe
  * Le dossier tel que le comptable s'apprête à le signer. **Refusé tant qu'une
  * ligne reste à vérifier** : une attestation porte sur le dossier entier.
  */
+async function dossierASigner(tx: DbOrTx, dossier: Dossier): Promise<{ ok: true; dossier: DossierASigner } | Refus> {
+  const [ent] = await tx.select({ nom: entreprises.nom, email: entreprises.email }).from(entreprises).where(eq(entreprises.id, dossier.entrepriseId)).limit(1);
+  const verdicts = await verdictsDuDossier(tx, dossier.id);
+  const lignes = avecVerification(await lignesDuDossierRange(tx, dossier), verdicts);
+  if (lignes.length === 0 || lignes.some((l) => l.verification.etat !== "valide" && l.verification.etat !== "rejete")) {
+    return { ok: false, raison: "Il reste des lignes à vérifier." };
+  }
+  return {
+    ok: true,
+    dossier: {
+      entrepriseId: dossier.entrepriseId,
+      entreprise: ent?.nom ?? "",
+      email: ent?.email?.trim() || null,
+      du: dossier.du,
+      au: dossier.au,
+      empreinteDuDossier: dossier.empreinte,
+      lignes: lignes.map((l) => ({
+        jour: l.jour,
+        libelle: l.libelle || (l.contrepartie ?? ""),
+        montant: l.montant,
+        sens: l.sens,
+        verdict: l.verification.etat === "rejete" ? ("rejete" as const) : ("valide" as const),
+        note: l.verification.etat === "rejete" ? l.verification.note : null,
+      })),
+      etat: etatDesVerdicts(verdicts),
+    },
+  };
+}
+
 export async function dossierASignerParJeton(jeton: string, maintenant: Date): Promise<{ ok: true; dossier: DossierASigner } | Refus> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
     if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
-    const { envoi, dossier } = ouvert;
-    const [ent] = await tx.select({ nom: entreprises.nom, email: entreprises.email }).from(entreprises).where(eq(entreprises.id, envoi.entrepriseId)).limit(1);
-    const verdicts = await verdictsDuDossier(tx, dossier.id);
-    const lignes = avecVerification(await lignesDuDossierRange(tx, dossier), verdicts);
-    if (lignes.length === 0 || lignes.some((l) => l.verification.etat !== "valide" && l.verification.etat !== "rejete")) {
-      return { ok: false as const, raison: "Il reste des lignes à vérifier." };
-    }
-    return {
-      ok: true as const,
-      dossier: {
-        entrepriseId: envoi.entrepriseId,
-        entreprise: ent?.nom ?? "",
-        email: ent?.email?.trim() || null,
-        du: dossier.du,
-        au: dossier.au,
-        empreinteDuDossier: dossier.empreinte,
-        lignes: lignes.map((l) => ({
-          jour: l.jour,
-          libelle: l.libelle || (l.contrepartie ?? ""),
-          montant: l.montant,
-          sens: l.sens,
-          verdict: l.verification.etat === "rejete" ? ("rejete" as const) : ("valide" as const),
-          note: l.verification.etat === "rejete" ? l.verification.note : null,
-        })),
-        etat: etatDesVerdicts(verdicts),
-      },
-    };
+    return dossierASigner(tx, ouvert.dossier);
   });
+}
+
+/** Le même dossier à signer, depuis son espace (16 décembre 2026). */
+export async function dossierASignerAuCabinet(jeton: string, accesId: string, dossierId: string): Promise<{ ok: true; dossier: DossierASigner } | Refus> {
+  return db.transaction(
+    async (tx) => {
+      const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
+      if (!ouvert) return { ok: false as const, raison: CABINET_FERME };
+      return dossierASigner(tx, ouvert.dossier);
+    },
+    { accessMode: "read only" }
+  );
 }
 
 /**
  * Range l'attestation signée. **Refusé si un verdict a bougé** depuis la
  * lecture : le PDF dirait un état que la base n'a plus.
  */
-export async function rangerAttestationParJeton(
-  jeton: string,
-  a: { saisie: SaisieLue; etat: string; lignes: number; rejetees: number; fichierCle: string; tailleOctets: number; empreinte: string },
-  maintenant: Date
-): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
+export type AttestationARanger = { saisie: SaisieLue; etat: string; lignes: number; rejetees: number; fichierCle: string; tailleOctets: number; empreinte: string };
+
+async function rangerLAttestation(tx: DbOrTx, dossier: Dossier, a: AttestationARanger, maintenant: Date): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
+  if (etatDesVerdicts(await verdictsDuDossier(tx, dossier.id)) !== a.etat) {
+    return { ok: false, raison: "Le dossier a changé pendant la signature. Relisez-le, puis signez à nouveau." };
+  }
+  const s = a.saisie.signataire;
+  const [r] = await tx
+    .insert(attestationsComptable)
+    .values({
+      entrepriseId: dossier.entrepriseId,
+      dossierId: dossier.id,
+      conclusion: a.saisie.conclusion,
+      observations: a.saisie.observations,
+      lignes: a.lignes,
+      validees: a.lignes - a.rejetees,
+      rejetees: a.rejetees,
+      signataireNom: s.nom,
+      signataireFonction: s.fonction,
+      signataireSociete: s.societe,
+      signataireOrdre: s.ordre,
+      signataireSiren: s.siren,
+      signataireAdresse: s.adresse,
+      signataireEmail: s.email,
+      signataireTelephone: s.telephone,
+      fichierCle: a.fichierCle,
+      tailleOctets: a.tailleOctets,
+      empreinte: a.empreinte,
+      signeLe: maintenant,
+    })
+    .returning();
+  return {
+    ok: true,
+    attestation: {
+      id: r.id,
+      conclusion: r.conclusion,
+      lignes: r.lignes,
+      validees: r.validees,
+      rejetees: r.rejetees,
+      signataireNom: r.signataireNom,
+      signataireSociete: r.signataireSociete,
+      signeLe: r.signeLe,
+      aJour: true,
+    },
+  };
+}
+
+export async function rangerAttestationParJeton(jeton: string, a: AttestationARanger, maintenant: Date): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
     if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
-    const { dossier } = ouvert;
-    if (etatDesVerdicts(await verdictsDuDossier(tx, dossier.id)) !== a.etat) {
-      return { ok: false as const, raison: "Le dossier a changé pendant la signature. Relisez-le, puis signez à nouveau." };
-    }
-    const s = a.saisie.signataire;
-    const [r] = await tx
-      .insert(attestationsComptable)
-      .values({
-        entrepriseId: dossier.entrepriseId,
-        dossierId: dossier.id,
-        conclusion: a.saisie.conclusion,
-        observations: a.saisie.observations,
-        lignes: a.lignes,
-        validees: a.lignes - a.rejetees,
-        rejetees: a.rejetees,
-        signataireNom: s.nom,
-        signataireFonction: s.fonction,
-        signataireSociete: s.societe,
-        signataireOrdre: s.ordre,
-        signataireSiren: s.siren,
-        signataireAdresse: s.adresse,
-        signataireEmail: s.email,
-        signataireTelephone: s.telephone,
-        fichierCle: a.fichierCle,
-        tailleOctets: a.tailleOctets,
-        empreinte: a.empreinte,
-        signeLe: maintenant,
-      })
-      .returning();
-    return {
-      ok: true as const,
-      attestation: {
-        id: r.id,
-        conclusion: r.conclusion,
-        lignes: r.lignes,
-        validees: r.validees,
-        rejetees: r.rejetees,
-        signataireNom: r.signataireNom,
-        signataireSociete: r.signataireSociete,
-        signeLe: r.signeLe,
-        aJour: true,
-      },
-    };
+    return rangerLAttestation(tx, ouvert.dossier, a, maintenant);
   });
+}
+
+/** La même attestation, rangée depuis son espace : la session est relue au moment de ranger. */
+export async function rangerAttestationAuCabinet(
+  jeton: string,
+  accesId: string,
+  dossierId: string,
+  a: AttestationARanger,
+  maintenant: Date
+): Promise<{ ok: true; attestation: AttestationDuDossier } | Refus> {
+  return db.transaction(async (tx) => {
+    const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
+    if (!ouvert) return { ok: false as const, raison: CABINET_FERME };
+    return rangerLAttestation(tx, ouvert.dossier, a, maintenant);
+  });
+}
+
+async function fichierDeLaDerniereAttestation(tx: DbOrTx, dossierId: string): Promise<{ cle: string } | null> {
+  const [a] = await tx
+    .select({ cle: attestationsComptable.fichierCle })
+    .from(attestationsComptable)
+    .where(eq(attestationsComptable.dossierId, dossierId))
+    .orderBy(desc(attestationsComptable.signeLe))
+    .limit(1);
+  return a ?? null;
 }
 
 /** Le PDF de la dernière attestation de ce lien, pour que le comptable le garde. */
 export async function fichierDeLAttestationParJeton(jeton: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
-    if (!ouvert) return null;
-    const [a] = await tx
-      .select({ cle: attestationsComptable.fichierCle })
-      .from(attestationsComptable)
-      .where(eq(attestationsComptable.dossierId, ouvert.dossier.id))
-      .orderBy(desc(attestationsComptable.signeLe))
-      .limit(1);
-    return a ?? null;
+    return ouvert ? fichierDeLaDerniereAttestation(tx, ouvert.dossier.id) : null;
   });
+}
+
+/** Le PDF de la dernière attestation du dossier, depuis son espace. */
+export async function fichierDeLAttestationAuCabinet(jeton: string, accesId: string, dossierId: string): Promise<{ cle: string } | null> {
+  return db.transaction(
+    async (tx) => {
+      const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
+      return ouvert ? fichierDeLaDerniereAttestation(tx, ouvert.dossier.id) : null;
+    },
+    { accessMode: "read only" }
+  );
 }
 
 /** Le PDF d'une attestation de l'entreprise, pour le patron. */

@@ -6,7 +6,7 @@ import { colors, couleursDocument, font, surPlein, voile } from "@/lib/design-to
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { avancementDeLaVerification, libellePeriode, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import { moisSeul } from "@/lib/termines-par-mois";
-import { adresseDeLaPiece, poserParLaPorte, type PorteDeLaVerification } from "./porte";
+import { adresseDeLAttestation, adresseDeLaPiece, poserParLaPorte, type PorteDeLaVerification } from "./porte";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import { useRouter } from "next/navigation";
 import { MOT_DE_LA_CONCLUSION, type Conclusion } from "@/lib/attestation-comptable";
@@ -115,7 +115,7 @@ export default function Verification({
   entreprise: string;
   lignes: LigneAVerifier[];
   dossier: { du: string; au: string; empreinte: string };
-  /** La dernière attestation signée sur ce lien, et si le dossier n'a pas bougé depuis. */
+  /** La dernière attestation signée sur ce dossier, et si le dossier n'a pas bougé depuis. */
   attestation: { conclusion: Conclusion; signee: string; aJour: boolean } | null;
   /** « Renvoyé le 27 octobre. », le dernier renvoi à corriger, ou rien. */
   renvoye: string | null;
@@ -325,9 +325,9 @@ export default function Verification({
             sur le dossier entier. Signée et rien n'a bougé depuis, la barre dit
             la conclusion et donne le PDF ; un verdict changé la rend à signer.
           */}
-          {!ligne && tout.total > 0 && ((tout.verifiees === tout.total && porte.par === "lien") || tout.rejetees > 0) && (
+          {!ligne && tout.total > 0 && (tout.verifiees === tout.total || tout.rejetees > 0) && (
             <div className="sticky bottom-0 -mx-4 mt-4 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 md:-mx-6 md:px-6" style={{ background: `linear-gradient(to top, ${colors.cream} 78%, ${voile(colors.cream, 0)})` }} data-atlas="fin-de-verification">
-              {tout.verifiees === tout.total && attestation?.aJour && porte.par === "lien" ? (
+              {tout.verifiees === tout.total && attestation?.aJour ? (
                 <div className="flex items-center gap-3 rounded-[14px] py-1 pl-4 pr-2" style={{ backgroundColor: colors.card }} data-atlas="attestation-signee">
                   <span className="min-w-0 flex-1 py-2 text-[14px]" style={{ color: colors.inkSoft }}>
                     <b className="block text-[15px] font-semibold" style={{ color: colors.ink }}>
@@ -335,14 +335,13 @@ export default function Verification({
                     </b>
                     {attestation.signee}
                   </span>
-                  <BoutonTelechargerDocument fichier={`/comptable/${porte.jeton}/attestation/pdf`} nom="Attestation de vérification.pdf" className="flex min-h-[44px] items-center px-2 text-[15px] font-medium" style={{ color: colors.ink }}>
+                  <BoutonTelechargerDocument fichier={adresseDeLAttestation(porte)} nom="Attestation de vérification.pdf" className="flex min-h-[44px] items-center px-2 text-[15px] font-medium" style={{ color: colors.ink }}>
                     Télécharger
                   </BoutonTelechargerDocument>
                 </div>
               ) : (
                 <div className="mx-auto flex w-full max-w-[560px] flex-col gap-2">
-                  {/* L'attestation vit sur le lien, qui la signe et la sert : depuis son espace, elle n'existe pas encore. */}
-                  {tout.verifiees === tout.total && porte.par === "lien" && (
+                  {tout.verifiees === tout.total && (
                     <button type="button" onClick={() => setSigner(true)} className="flex min-h-[56px] w-full items-center justify-center rounded-full px-5 text-[17px] font-semibold" style={{ backgroundColor: colors.plein, color: surPlein }} data-atlas="terminer-et-signer">
                       Terminer et signer
                     </button>
@@ -379,9 +378,9 @@ export default function Verification({
         />
       )}
 
-      {signer && porte.par === "lien" && (
+      {signer && (
         <Attestation
-          jeton={porte.jeton}
+          porte={porte}
           entreprise={entreprise}
           du={dossier.du}
           au={dossier.au}

@@ -84,6 +84,22 @@ function propre(v: unknown, max: number): string | null {
   return t === "" ? null : t;
 }
 
+/** Une signature dessinée tient en quelques dizaines de kilo-octets ; le texte qui la porte, un tiers de plus. */
+const SIGNATURE_MAX_CARACTERES = 560_000;
+const PREFIXE_DE_LA_SIGNATURE = "data:image/png;base64,";
+
+/**
+ * La signature telle que le navigateur l'envoie : le base64 de son PNG, ou le
+ * refus. Ce qu'elle contient se relit ensuite au serveur, comme un fichier
+ * venu d'ailleurs (`signatureLisible`).
+ */
+export function lireLaSignature(brut: unknown): { ok: true; base64: string } | { ok: false; raison: string } {
+  if (typeof brut !== "string" || !brut.startsWith(PREFIXE_DE_LA_SIGNATURE) || brut.length > SIGNATURE_MAX_CARACTERES) {
+    return { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
+  }
+  return { ok: true, base64: brut.slice(PREFIXE_DE_LA_SIGNATURE.length) };
+}
+
 /**
  * La saisie du comptable, relue au serveur : il n'a pas de compte, tout ce qui
  * vient de son navigateur est un texte à relire. Le même contrôle sert l'écran

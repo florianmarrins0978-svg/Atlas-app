@@ -1,10 +1,16 @@
 # Reprendre le travail
 
+## CHEZ LA COMPTABLE, SIGNER L'ATTESTATION ET REVOIR UNE LIGNE CORRIGÉE DEPUIS SON ESPACE (16 décembre 2026)
+
+**Où vit la règle :** la signature, `src/server/attestation-comptable.ts` (`PorteDeLaSignature`, `signerLAttestation`, `signerEtPrevenir`) et derrière la porte `dossierASigner`, `rangerLAttestation`, `fichierDeLaDerniereAttestation` (`verification-comptable.ts`) ; la signature se lit par `lireLaSignature` (`src/lib/attestation-comptable.ts`) ; son PDF, `src/app/comptable/clients/[acces]/[dossier]/attestation/route.ts`. La ligne corrigée, `nouveautesDuClient` (`src/lib/passage-du-comptable.ts`, genre `corrigees`), nourrie par `dossiersAvecUnRejet` (`acces-comptables.ts`), qui lit les lignes par `lignes-verifiees.ts`.
+
+**Les pièges :** « corrigée » se décide par `etatDeVerification` et nulle part ailleurs (sa vérification et « Nouveau » doivent dire la même chose) ; `lignes-verifiees.ts` existe pour que `acces-comptables.ts` et `verification-comptable.ts` ne s'importent pas l'un l'autre, ne pas y remettre la lecture ; un geste nouveau de signature passe par `signerEtPrevenir`, jamais par une action qui recopie la relecture et les courriels. Suites : `test-acces-comptables-db.ts` (la signature par son espace, refusée tant qu'une ligne attend ou par un autre accès ; la ligne corrigée annoncée puis effacée une fois revue), `test-passage-du-comptable.ts`, `test-attestation-comptable.ts`, `test-acces-comptable-e2e.ts`. `ARCHITECTURE.md` §707.
+
 ## CHEZ LA COMPTABLE, VALIDER ET REJETER DEPUIS SON ESPACE (15 décembre 2026)
 
 **Où vit la règle :** `src/server/repositories/verification-comptable.ts`. Deux portes ouvrent le même dossier : le lien (`ouvrir`, par le jeton) et son espace (`ouvrirLeDossierDuCabinet`, dans `acces-comptables.ts` : session, accès, dossier). Derrière, un seul code : `poserLeVerdict`, `renvoyer`, `lignesVerifiees`. À l'écran, `Verification` et `Renvoi` reçoivent une `porte` (`src/app/comptable/[jeton]/porte.ts`) qui choisit l'action et l'adresse des pièces ; les lignes se mettent en forme dans `lignes-a-verifier.ts` pour les deux pages.
 
-**Les pièges :** un geste nouveau de vérification s'écrit derrière la porte, jamais dans un `...ParJeton` ou un `...AuCabinet` (deux copies divergeraient) ; Mes dossiers montre une vérification quand `suivie` est vrai (un lien parti OU un verdict posé), pas seulement `envoye` ; l'attestation ne vit que sur le lien. Suites : `test-acces-comptables-db.ts` (le geste, le patron qui lit, six refus d'isolation, le retrait), `test-acces-comptable-e2e.ts` (le parcours des deux côtés).
+**Les pièges :** un geste nouveau de vérification s'écrit derrière la porte, jamais dans un `...ParJeton` ou un `...AuCabinet` (deux copies divergeraient) ; Mes dossiers montre une vérification quand `suivie` est vrai (un lien parti OU un verdict posé), pas seulement `envoye` ; l'attestation se signe aux deux portes depuis le 16 décembre (entrée au-dessus). Suites : `test-acces-comptables-db.ts` (le geste, le patron qui lit, six refus d'isolation, le retrait), `test-acces-comptable-e2e.ts` (le parcours des deux côtés).
 
 ## UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT S'ANNULE AU DOSSIER SUIVANT (15 décembre 2026)
 

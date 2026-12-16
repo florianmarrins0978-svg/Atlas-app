@@ -299,6 +299,10 @@ const EXEMPTIONS: Record<string, string> = {
     "Même porte et même serrure que son verdict (15 décembre 2026). Le renvoi est refusé sans ligne rejetée, ne " +
     "touche à aucune ligne (un geste noté, jamais réécrit, migration 0152), porte l'adresse de SA session et " +
     "jamais une saisie, et sa cadence est étroite (LIMITES.retourComptable).",
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts#signerAttestationAuCabinetAction":
+    "Même porte et même serrure que son verdict (16 décembre 2026). La signature relit la session, SON accès et " +
+    "le dossier sous l'entreprise ainsi posée, refuse tant qu'une ligne reste à vérifier, ne touche à aucune ligne " +
+    "(elle range un PDF et une ligne d'attestation, jamais réécrite), et sa cadence est celle du lien, par session.",
   "src/app/comptable/connexion/actions.ts#recevoirUnCodeComptableAction":
     "Le comptable invité n'a pas de compte Cause (14 décembre 2026, ARCHITECTURE.md §689) : aucun rôle n'existe " +
     "pour lui. C'est la porte d'avant la session, comme le code de connexion. Elle répond pareil à toute adresse, " +

@@ -18,7 +18,7 @@ import {
   type LigneAttestee,
 } from "@/lib/attestation-comptable";
 import { jourIso } from "@/lib/jour";
-import { signerAttestationAction } from "./actions";
+import { adresseDeLAttestation, signerParLaPorte, type PorteDeLaVerification } from "./porte";
 import Icone from "@/components/atlas/IconeTrait";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import Tampon from "./Tampon";
@@ -50,7 +50,7 @@ const creux = "inline-flex min-h-[52px] w-full items-center justify-center gap-2
 export type LigneDeLAttestation = LigneAttestee & { id: string };
 
 export default function Attestation({
-  jeton,
+  porte,
   entreprise,
   du,
   au,
@@ -59,7 +59,7 @@ export default function Attestation({
   fermer,
   signee,
 }: {
-  jeton: string;
+  porte: PorteDeLaVerification;
   entreprise: string;
   du: string;
   au: string;
@@ -74,7 +74,8 @@ export default function Attestation({
   const [observations, setObservations] = useState("");
   // Monté après un appui, jamais au premier rendu du serveur : lire l'appareil ici ne fait pas diverger l'hydratation.
   const [garde] = useState<Saisie | null>(signataireGarde);
-  const [saisie, setSaisie] = useState<Saisie>(garde ?? VIDE);
+  // Depuis son espace, son adresse est connue : elle n'a pas à la taper une première fois.
+  const [saisie, setSaisie] = useState<Saisie>(garde ?? (porte.par === "cabinet" ? { ...VIDE, email: porte.email } : VIDE));
   const [modifier, setModifier] = useState(garde === null);
   const [trace, setTrace] = useState(false);
   const [posee, setPosee] = useState(false);
@@ -135,7 +136,7 @@ export default function Attestation({
     const image = toile.current.toDataURL("image/png");
     setRefus(null);
     demarrer(async () => {
-      const r = await signerAttestationAction(jeton, { conclusion, observations, signataire: saisie }, image);
+      const r = await signerParLaPorte(porte, { conclusion, observations, signataire: saisie }, image);
       if (!r.ok) {
         setRefus(r.raison);
         return;
@@ -474,7 +475,7 @@ export default function Attestation({
           )}
           {etape === "envoyee" && (
             <>
-              <BoutonTelechargerDocument fichier={`/comptable/${jeton}/attestation/pdf`} nom="Attestation de vérification.pdf" className={creux} style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }} dataAtlas="telecharger-attestation">
+              <BoutonTelechargerDocument fichier={adresseDeLAttestation(porte)} nom="Attestation de vérification.pdf" className={creux} style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }} dataAtlas="telecharger-attestation">
                 <Icone nom="telecharger" taille={21} />
                 Télécharger le PDF
               </BoutonTelechargerDocument>

@@ -1,15 +1,18 @@
 import { enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
-import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, jourComplet, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
-import type { LignePourLeComptable } from "@/server/repositories/verification-comptable";
+import { jourIso } from "@/lib/jour";
+import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import type { AttestationDuDossier } from "@/server/repositories/verification-comptable";
+import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import type { LigneAVerifier, PieceAffichee } from "./Verification";
 
 /**
- * LES LIGNES TELLES QUE L'ÉCRAN DE VÉRIFICATION LES MONTRE, qu'elle arrive par
- * le lien (`page.tsx`) ou par son espace (`clients/[acces]/[dossier]/verifier`).
- * Une seule mise en forme pour les deux portes : deux copies diraient un jour
- * deux pièces différentes pour la même ligne.
+ * LES LIGNES ET L'ATTESTATION TELLES QUE L'ÉCRAN DE VÉRIFICATION LES MONTRE,
+ * qu'elle arrive par le lien (`page.tsx`) ou par son espace
+ * (`clients/[acces]/[dossier]/verifier`). Une seule mise en forme pour les deux
+ * portes : deux copies diraient un jour deux pièces différentes pour la même
+ * ligne.
  *
  * **La pièce montrée est celle de la JUSTIFICATION d'abord**, la facture
  * d'Atlas confirmée seulement quand rien d'autre ne justifie la ligne : c'est
@@ -94,4 +97,9 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
       verification: l.verification,
     };
   });
+}
+
+/** L'attestation signée, telle que la barre du bas la dit, ou rien. */
+export function attestationAffichee(a: AttestationDuDossier | null) {
+  return a ? { conclusion: a.conclusion, signee: `Signée le ${jourEnMots(jourIso(a.signeLe))}`, aJour: a.aJour } : null;
 }

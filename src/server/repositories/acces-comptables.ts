@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, gt, inArray, isNull, max, min, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, journalComptable, sessionsComptables } from "../db/schema";
+import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, journalComptable, sessionsComptables, verdictsComptable } from "../db/schema";
 import { getEnv } from "../env";
 import { envoyerCourriel } from "../courriel";
 import { logger } from "../logger";
@@ -30,6 +30,7 @@ import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptab
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
 import { ligneAJustifier, lireLesLignesDuDossier, pieceDeLaLigne } from "./pour-mon-comptable";
+import { lignesVerifiees } from "./lignes-verifiees";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import type { Ctx } from "./context";
 
@@ -448,8 +449,8 @@ const passageDe = (a: { dernierPassage: Date | null; passagePrecedent: Date | nu
 
 /**
  * Ce qui a bougé chez un client DÉJÀ ouvert : son dossier en cours, s'il le
- * montre, et ses dossiers arrêtés depuis le repère. Rien quand elle n'est
- * jamais passée.
+ * montre, ses dossiers arrêtés depuis le repère, et les lignes rejetées que le
+ * patron a corrigées depuis. Rien quand elle n'est jamais passée.
  */
 async function nouveautesDuClientOuvert(tx: DbOrTx, ouvert: ClientOuvert, maintenant: Date): Promise<Nouveaute[]> {
   const repere = repereDuPassage(passageDe(ouvert.acces), maintenant);
@@ -459,7 +460,22 @@ async function nouveautesDuClientOuvert(tx: DbOrTx, ouvert: ClientOuvert, mainte
     .from(dossiersComptables)
     .where(gt(dossiersComptables.arreteLe, repere));
   const enCours = ouvert.entreprise.voitEnCours ? await enCoursDepuis(tx, ouvert.entreprise.nom, repere, maintenant) : null;
-  return nouveautesDuClient({ repere, enCours, dossiers });
+  return nouveautesDuClient({ repere, enCours, dossiers, corrigees: await dossiersAvecUnRejet(tx) });
+}
+
+/**
+ * Les dossiers où elle a rejeté au moins une ligne, chacun lu comme SA
+ * vérification le lit (`lignesVerifiees`) : « corrigée » se décide là, et
+ * nulle part ailleurs. Seuls ceux qui portent un rejet se relisent : ce sont
+ * les seuls où une ligne peut l'être.
+ */
+async function dossiersAvecUnRejet(tx: DbOrTx) {
+  const ids = (await tx.selectDistinct({ id: verdictsComptable.dossierId }).from(verdictsComptable).where(eq(verdictsComptable.verdict, "rejete"))).map((r) => r.id);
+  if (!ids.length) return [];
+  const dossiers = await tx.select().from(dossiersComptables).where(inArray(dossiersComptables.id, ids));
+  const lus = [];
+  for (const d of dossiers) lus.push({ id: d.id, du: d.du, au: d.au, lignes: await lignesVerifiees(tx, d) });
+  return lus;
 }
 
 /**

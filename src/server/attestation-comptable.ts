@@ -1,11 +1,28 @@
 import { PDFDocument } from "pdf-lib";
-import { contenuDeLAttestation, courrielDeLAttestation, courrielDeLaCopie, nomDuPdfDeLAttestation, texteDuTampon, type SaisieLue } from "@/lib/attestation-comptable";
-import type { Courriel } from "./courriel";
+import {
+  contenuDeLAttestation,
+  courrielDeLAttestation,
+  courrielDeLaCopie,
+  lireLaSaisie,
+  lireLaSignature,
+  nomDuPdfDeLAttestation,
+  texteDuTampon,
+  type Conclusion,
+  type SaisieLue,
+} from "@/lib/attestation-comptable";
+import { envoyerCourriel, type Courriel } from "./courriel";
 import { jourIso } from "@/lib/jour";
 import { logger } from "./logger";
 import { enregistrerObjet, supprimerObjet } from "./storage";
 import { composerAttestation } from "./pdf/attestation-comptable-pdf";
-import { dossierASignerParJeton, rangerAttestationParJeton, type AttestationDuDossier } from "./repositories/verification-comptable";
+import {
+  dossierASignerAuCabinet,
+  dossierASignerParJeton,
+  rangerAttestationAuCabinet,
+  rangerAttestationParJeton,
+  type AttestationARanger,
+  type AttestationDuDossier,
+} from "./repositories/verification-comptable";
 
 /**
  * SIGNER L'ATTESTATION — lot 6 de « Pour mon comptable », sa planche du
@@ -15,7 +32,22 @@ import { dossierASignerParJeton, rangerAttestationParJeton, type AttestationDuDo
  * ligne reste à vérifier), composer le PDF à partir des verdicts relus, le
  * ranger, puis enregistrer l'attestation, refusée si un verdict a bougé entre
  * les deux lectures. Le PDF d'une signature refusée s'efface.
+ *
+ * DEUX PORTES (16 décembre 2026, sa réponse : « il faut qu'elle puisse signer
+ * l'attestation depuis son espace ») : le lien, ou sa session. Les deux
+ * lectures passent par la même porte ; tout le reste est commun.
  */
+
+/** Par où elle signe : le lien que le patron a envoyé, ou son espace, où sa session ouvre SON client. */
+export type PorteDeLaSignature = { par: "lien"; jeton: string } | { par: "cabinet"; session: string; acces: string; dossier: string };
+
+function lireLeDossier(porte: PorteDeLaSignature, maintenant: Date) {
+  return porte.par === "lien" ? dossierASignerParJeton(porte.jeton, maintenant) : dossierASignerAuCabinet(porte.session, porte.acces, porte.dossier);
+}
+
+function ranger(porte: PorteDeLaSignature, a: AttestationARanger, maintenant: Date) {
+  return porte.par === "lien" ? rangerAttestationParJeton(porte.jeton, a, maintenant) : rangerAttestationAuCabinet(porte.session, porte.acces, porte.dossier, a, maintenant);
+}
 
 /** Un dessin du doigt pèse quelques dizaines de kilo-octets ; au-delà, ce n'est pas une signature. */
 const SIGNATURE_MAX_OCTETS = 400_000;
@@ -41,8 +73,8 @@ async function signatureLisible(png: Uint8Array): Promise<boolean> {
   }
 }
 
-export async function signerLAttestation(jeton: string, saisie: SaisieLue, signaturePng: Uint8Array, maintenant: Date): Promise<ResultatSignature> {
-  const lu = await dossierASignerParJeton(jeton, maintenant);
+export async function signerLAttestation(porte: PorteDeLaSignature, saisie: SaisieLue, signaturePng: Uint8Array, maintenant: Date): Promise<ResultatSignature> {
+  const lu = await lireLeDossier(porte, maintenant);
   if (!lu.ok) return lu;
   if (!(await signatureLisible(signaturePng))) return { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
 
@@ -62,8 +94,8 @@ export async function signerLAttestation(jeton: string, saisie: SaisieLue, signa
   const pdf = await composerAttestation(contenu, signaturePng, texteDuTampon(saisie.conclusion, saisie.signataire.societe, jour), saisie.signataire.societe);
 
   const objet = await enregistrerObjet(`entreprises/${d.entrepriseId}/attestations`, Buffer.from(pdf), ".pdf", "application/pdf");
-  const r = await rangerAttestationParJeton(
-    jeton,
+  const r = await ranger(
+    porte,
     {
       saisie,
       etat: d.etat,
@@ -88,4 +120,29 @@ export async function signerLAttestation(jeton: string, saisie: SaisieLue, signa
   }
   courriels.push({ a: saisie.signataire.email, pieceJointe, ...courrielDeLaCopie({ entreprise: d.entreprise, du: d.du, au: d.au, conclusion: saisie.conclusion }) });
   return { ok: true, attestation: r.attestation, courriels };
+}
+
+/**
+ * CE QUE L'ACTION FAIT, PAR L'UNE OU L'AUTRE PORTE : relire ce que le
+ * navigateur envoie (`lireLaSaisie`, `lireLaSignature`), signer, puis faire
+ * partir les deux courriels (le patron, et la copie du comptable, le PDF joint
+ * aux deux). Leur échec ne défait rien : l'attestation est déjà dans Mes
+ * dossiers et sur son accueil.
+ */
+export async function signerEtPrevenir(
+  porte: PorteDeLaSignature,
+  brut: { saisie: { conclusion: unknown; observations: unknown; signataire: Record<string, unknown> }; signature: unknown },
+  maintenant: Date
+): Promise<{ ok: true; conclusion: Conclusion; signeLe: string } | { ok: false; raison: string }> {
+  const lue = lireLaSaisie({ conclusion: brut.saisie?.conclusion, observations: brut.saisie?.observations, signataire: brut.saisie?.signataire ?? {} });
+  if (!lue.ok) return lue;
+  const signature = lireLaSignature(brut.signature);
+  if (!signature.ok) return signature;
+  const r = await signerLAttestation(porte, lue.valeur, new Uint8Array(Buffer.from(signature.base64, "base64")), maintenant);
+  if (!r.ok) return r;
+  for (const courriel of r.courriels) {
+    const envoi = await envoyerCourriel(courriel);
+    if (!envoi.ok) logger.warn("Un courriel de l'attestation n'est pas parti", { raison: envoi.raison });
+  }
+  return { ok: true, conclusion: r.attestation.conclusion, signeLe: r.attestation.signeLe.toISOString() };
 }

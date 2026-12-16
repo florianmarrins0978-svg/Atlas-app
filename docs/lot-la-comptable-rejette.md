@@ -40,6 +40,6 @@ La batterie complète n'a pas été jouée par moi : elle est commune aux trois 
 
 | Point | Qui |
 |---|---|
-| « 1 ligne corrigée depuis votre rejet » dans « Nouveau depuis votre passage » : se code maintenant que le rejet existe chez elle | moi, au prochain lot |
-| Signer l'attestation depuis son espace | à décider avec vous : est-ce utile, alors que le lien le fait déjà ? |
+| ~~« 1 ligne corrigée depuis votre rejet » dans « Nouveau depuis votre passage »~~ fait le 16 décembre (`docs/lot-la-comptable-signe.md`) | moi |
+| ~~Signer l'attestation depuis son espace~~ vous avez répondu oui le 16 décembre ; fait (`docs/lot-la-comptable-signe.md`) | moi |
 | Regarder l'écran pour de bon | la batterie commune le joue ; je n'ai pas lancé de serveur ici sans votre accord |

@@ -2,7 +2,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { jourComplet, jourEnMots } from "@/lib/pour-mon-comptable";
 import { attestationParJeton, dernierRetourParJeton, dossierParJeton } from "@/server/repositories/verification-comptable";
 import Verification from "./Verification";
-import { lignesAVerifier } from "./lignes-a-verifier";
+import { attestationAffichee, lignesAVerifier } from "./lignes-a-verifier";
 import { jourIso } from "@/lib/jour";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -59,11 +59,7 @@ export default async function PageDuComptable({
       entreprise={dossier.entreprise}
       lignes={lignesAVerifier(dossier.lignes)}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
-      attestation={
-        attestation
-          ? { conclusion: attestation.conclusion, signee: `Signée le ${jourEnMots(jourIso(attestation.signeLe))}`, aJour: attestation.aJour }
-          : null
-      }
+      attestation={attestationAffichee(attestation)}
       renvoye={retour ? `Renvoyé le ${jourEnMots(jourIso(retour.renvoyeLe))}.` : null}
       fermer={apercu ? "/termines/comptable/dossiers" : null}
     />

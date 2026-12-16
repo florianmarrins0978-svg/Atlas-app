@@ -36,7 +36,7 @@ test("jamais passée : rien n'est nouveau, et son premier passage ne rend rien d
   const apres = apresLePassage(jamais, T0);
   assert.deepEqual(apres, { dernier: T0, precedent: null });
   assert.equal(repereDuPassage(apres, a(10 * 60 * 1000)), null, "dans la même séance, toujours rien");
-  assert.deepEqual(nouveautesDuClient({ repere: null, enCours: { ajoutees: 4, sansPiece: 1 }, dossiers: [{ id: "d", du: "2026-11-01", au: "2026-11-30", arreteLe: T0 }] }), []);
+  assert.deepEqual(nouveautesDuClient({ repere: null, enCours: { ajoutees: 4, sansPiece: 1 }, dossiers: [{ id: "d", du: "2026-11-01", au: "2026-11-30", arreteLe: T0 }], corrigees: [] }), []);
 });
 
 test("la séance suivante voit tout ce qui a bougé depuis la fin de la précédente", () => {
@@ -90,14 +90,14 @@ test("ce qui a bougé : le dossier en cours s'il a reçu des pièces, puis les d
     { id: "novembre", du: "2026-11-01", au: "2026-11-30", arreteLe: a(5 * H) },
     { id: "pile", du: "2026-08-01", au: "2026-08-31", arreteLe: T0 },
   ];
-  const n = nouveautesDuClient({ repere, enCours: { ajoutees: 6, sansPiece: 3 }, dossiers });
+  const n = nouveautesDuClient({ repere, enCours: { ajoutees: 6, sansPiece: 3 }, dossiers, corrigees: [] });
   assert.deepEqual(
     n.map((x) => (x.genre === "arrete" ? x.id : x.genre)),
     ["en-cours", "novembre", "octobre"],
     "arrêté avant ou au repère : déjà vu"
   );
-  assert.deepEqual(nouveautesDuClient({ repere, enCours: { ajoutees: 0, sansPiece: 3 }, dossiers: [] }), [], "des lignes sans pièce, rien d'ajouté : rien de nouveau");
-  assert.deepEqual(nouveautesDuClient({ repere, enCours: null, dossiers: [] }), [], "un client qui ne montre pas son dossier en cours");
+  assert.deepEqual(nouveautesDuClient({ repere, enCours: { ajoutees: 0, sansPiece: 3 }, dossiers: [], corrigees: [] }), [], "des lignes sans pièce, rien d'ajouté : rien de nouveau");
+  assert.deepEqual(nouveautesDuClient({ repere, enCours: null, dossiers: [], corrigees: [] }), [], "un client qui ne montre pas son dossier en cours");
 });
 
 test("les phrases : un, plusieurs, aucune ligne sans pièce, la date de l'arrêt", () => {
@@ -117,6 +117,38 @@ test("chaque nouveauté mène où elle se lit : « En cours », ou la carte du d
   assert.equal(adresseDeLaNouveaute("acc", mars, 3), "/comptable/clients/acc?exercice=2026#dossier-d1", "clos le 31 mars : mars finit l'exercice 2026");
   assert.equal(adresseDeLaNouveaute("acc", avril, 3), "/comptable/clients/acc?exercice=2027#dossier-d2", "avril ouvre l'exercice suivant");
   assert.equal(adresseDeLaNouveaute("acc", avril, 12), "/comptable/clients/acc?exercice=2026#dossier-d2");
+});
+
+// Sa réponse du 16 décembre 2026 : « Afficher une ligne corrigée depuis votre rejet. »
+test("une ligne qu'elle a rejetée, justifiée à nouveau depuis son passage : « 1 ligne corrigée depuis votre rejet. », le plus récent d'abord", () => {
+  const corrigee = (justifieLe: Date | null) => ({ verification: { etat: "corrigee" as const, note: "Ticket illisible." }, justifieLe });
+  const rejetee = { verification: { etat: "rejete" as const, note: null, avaitValide: false }, justifieLe: a(2 * H) };
+  const validee = { verification: { etat: "valide" as const }, justifieLe: a(2 * H) };
+  const octobre = { id: "octobre", du: "2026-10-01", au: "2026-10-31" };
+  const septembre = { id: "septembre", du: "2026-09-01", au: "2026-09-30" };
+  const aout = { id: "aout", du: "2026-08-01", au: "2026-08-31" };
+  const n = nouveautesDuClient({
+    repere: T0,
+    enCours: { ajoutees: 1, sansPiece: 0 },
+    dossiers: [{ ...aout, arreteLe: a(1 * H) }],
+    corrigees: [
+      { ...octobre, lignes: [corrigee(a(1 * H)), corrigee(a(-1 * H)), rejetee, validee] },
+      { ...septembre, lignes: [corrigee(a(3 * H)), corrigee(a(2 * H))] },
+      // Rejetée encore, ou corrigée avant son passage, ou sa pièce partie : rien de neuf à revoir.
+      { ...aout, lignes: [rejetee, corrigee(T0), corrigee(null)] },
+    ],
+  });
+  assert.deepEqual(n, [
+    { genre: "en-cours", ajoutees: 1, sansPiece: 0 },
+    { genre: "arrete", ...aout, arreteLe: a(1 * H) },
+    { genre: "corrigees", ...septembre, lignes: 2 },
+    { genre: "corrigees", ...octobre, lignes: 1 },
+  ]);
+  assert.equal(situationDeLaNouveaute({ genre: "corrigees", ...octobre, lignes: 1 }), "1 ligne corrigée depuis votre rejet.");
+  assert.equal(situationDeLaNouveaute({ genre: "corrigees", ...octobre, lignes: 2 }), "2 lignes corrigées depuis votre rejet.");
+  // Elle mène là où la ligne se revoit : sa vérification du dossier.
+  assert.equal(adresseDeLaNouveaute("acc", { genre: "corrigees", ...octobre, lignes: 1 }, 12), "/comptable/clients/acc/octobre/verifier");
+  assert.deepEqual(nouveautesDuClient({ repere: null, enCours: null, dossiers: [], corrigees: [{ ...octobre, lignes: [corrigee(a(1 * H))] }] }), [], "jamais passée : rien de nouveau");
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

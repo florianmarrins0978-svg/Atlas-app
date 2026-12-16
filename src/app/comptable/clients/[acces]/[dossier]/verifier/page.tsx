@@ -6,7 +6,7 @@ import { dossierAVerifierAuCabinet } from "@/server/repositories/verification-co
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import Verification from "../../../../[jeton]/Verification";
-import { lignesAVerifier } from "../../../../[jeton]/lignes-a-verifier";
+import { attestationAffichee, lignesAVerifier } from "../../../../[jeton]/lignes-a-verifier";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,9 @@ export const metadata = { title: "Vérifier ligne à ligne", robots: { index: fa
  * pièce à côté. Ses verdicts sont ceux du lien, rangés par dossier : le patron
  * les lit dans Mes dossiers, au même endroit.
  *
- * Un dossier arrêté seulement : un verdict porte sur une ligne figée.
- * L'attestation reste sur le lien, qui la signe et la sert.
+ * Un dossier arrêté seulement : un verdict porte sur une ligne figée. Elle y
+ * signe aussi l'attestation (sa réponse du 16 décembre 2026), par le même
+ * chemin que le lien (`signerEtPrevenir`).
  *
  * Un accès ou un dossier qui ne sont pas à elle ne se distinguent pas d'un
  * accès inventé : la page n'existe pas.
@@ -45,7 +46,7 @@ export default async function VerifierAuCabinet({ params }: { params: Promise<{ 
       entreprise={dossier.entreprise}
       lignes={lignesAVerifier(dossier.lignes)}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
-      attestation={null}
+      attestation={attestationAffichee(dossier.attestation)}
       renvoye={dossier.retour ? `Renvoyé le ${jourEnMots(jourIso(dossier.retour.renvoyeLe))}.` : null}
       fermer={`/comptable/clients/${acces}#dossier-${dossierId}`}
     />

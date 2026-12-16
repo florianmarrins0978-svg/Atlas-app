@@ -6,6 +6,11 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-16
+
+- **Chez la comptable, signer l'attestation depuis son espace** (sa réponse du 16 décembre, *« il faut qu'elle puisse signer l'attestation depuis son espace »*). « Terminer et signer » paraît dans sa vérification ouverte par sa session, une fois chaque ligne vue ; son adresse est déjà tapée dans « Qui signe », le PDF se télécharge de son espace, et le patron le reçoit comme par le lien. Ce que ça évite : lui faire rouvrir un lien d'e-mail pour signer un dossier qu'elle vient de vérifier ailleurs. Les deux portes signent par le même code (`signerEtPrevenir`), la signature se relit par une seule règle (`lireLaSignature`). `ARCHITECTURE.md` §707.
+- **Chez la comptable, « 1 ligne corrigée depuis votre rejet. »** (sa planche du 8 décembre, son « fais-le aussi » du 16). Une ligne qu'elle a rejetée et que le patron a justifiée autrement depuis son passage s'annonce dans « Nouveau depuis votre passage », et mène à sa vérification ; elle disparaît une fois revue. Ce que ça évite : une correction faite par le patron qui attend sans que personne ne la regarde. « Corrigée » se décide par la règle de sa vérification, jamais une seconde. `ARCHITECTURE.md` §707.
+
 ## 2026-12-15
 
 - **Chez la comptable, valider et rejeter depuis son espace** (sa réponse du 15 décembre, « il faut que la comptable puisse rejeter une ligne »). Sous chaque dossier arrêté, « Vérifier ligne à ligne » ouvre l'écran du lien : Valider, Rejeter avec sa raison, Renvoyer à corriger. Ses rejets arrivent chez le patron dans Mes dossiers, au même endroit qu'un rejet venu du lien ; Mes dossiers les montre même quand aucun lien n'est parti. Ce que ça évite : lui envoyer un lien pour chaque dossier qu'elle a déjà sous les yeux. L'attestation reste sur le lien. Aucune migration, `ARCHITECTURE.md` §706.

@@ -186,10 +186,10 @@ function Nouveau({ acces, nouveautes, moisFin }: { acces: string; nouveautes: re
       </h2>
       <ul className="mx-[22px] rounded-[6px] px-[18px]" style={{ backgroundColor: colors.card }} data-atlas="nouveau">
         {nouveautes.map((n, i) => (
-          <li key={n.genre === "arrete" ? n.id : n.genre} style={i ? { borderTop: `1px solid ${colors.line}` } : undefined}>
+          <li key={n.genre === "en-cours" ? n.genre : `${n.genre}-${n.id}`} style={i ? { borderTop: `1px solid ${colors.line}` } : undefined}>
             <Link href={adresseDeLaNouveaute(acces, n, moisFin)} className="flex min-h-[64px] items-center gap-3 py-2.5" data-atlas={`nouveau-${n.genre}`}>
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] leading-[1.3]">{n.genre === "arrete" ? periodeDuDossier(n) : "En cours"}</span>
+                <span className="block text-[16px] leading-[1.3]">{n.genre === "en-cours" ? "En cours" : periodeDuDossier(n)}</span>
                 <span className="mt-0.5 block text-[14px]" style={{ color: colors.inkSoft }}>
                   {situationDeLaNouveaute(n)}
                 </span>

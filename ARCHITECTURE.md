@@ -41023,12 +41023,12 @@ session pose déjà.
 paraissait tant qu'aucun lien n'était parti : un rejet posé depuis son espace
 serait resté invisible chez lui.
 
-**Ce qui reste sur le lien, et pourquoi.** L'attestation se signe et se sert
-par le jeton (`signerLAttestation`) : depuis son espace, « Terminer et signer »
-n'apparaît pas. Son adresse, au renvoi, est celle de sa session
-(`renvoyerAuCabinet`) : le champ disparaît, rien ne se garde sur l'appareil.
-Le dossier en cours ne se vérifie pas : un verdict porte sur une ligne telle
-qu'un arrêt l'a figée.
+**Ce qui diffère d'une porte à l'autre.** Son adresse, au renvoi, est celle
+de sa session (`renvoyerAuCabinet`) : le champ disparaît, rien ne se garde sur
+l'appareil. Le dossier en cours ne se vérifie pas : un verdict porte sur une
+ligne telle qu'un arrêt l'a figée. *(Écrit le 15 décembre : « l'attestation
+ne se signe que sur le lien ». Faux depuis le 16, §707 : elle se signe aussi
+depuis son espace.)*
 
 **Sa pièce s'ouvre par la route de son espace** (`[dossier]/piece/[rang]`,
 `pieceDuDossier`), qui servait déjà les lignes d'un dossier arrêté à la
@@ -41042,3 +41042,44 @@ compte Cause. Sa session est la garde, relue à chaque appui avec son accès et
 le dossier ; l'accès et le dossier venus du navigateur désignent, ils
 n'ouvrent rien (`test-actions-gardees-db.ts`, `EXEMPTIONS`). La cadence est
 celle du lien, comptée par session.
+
+## §707 : Chez la comptable, signer l'attestation et revoir une ligne corrigée depuis son espace
+
+Ses réponses du 16 décembre 2026 : *« il faut qu'elle puisse signer
+l'attestation depuis son espace »*, et *« afficher une ligne corrigée depuis
+votre rejet, fais-le aussi »*.
+
+**La signature a deux portes, comme le verdict (§706).** `signerLAttestation`
+et `signerEtPrevenir` (`src/server/attestation-comptable.ts`) reçoivent une
+`PorteDeLaSignature` : le lien (son jeton) ou son espace (sa session, son
+accès, le dossier). Derrière la porte, un seul code : `dossierASigner`,
+`rangerLAttestation`, `fichierDeLaDerniereAttestation`
+(`verification-comptable.ts`), chacun ouvert par `...ParJeton` ou
+`...AuCabinet`. `signerEtPrevenir` relit la saisie et la signature, signe, et
+envoie les deux courriels : les deux actions
+(`src/app/comptable/[jeton]/actions.ts`,
+`src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts`) n'en font
+plus qu'un appel. La signature se lit par
+`lireLaSignature` (`src/lib/attestation-comptable.ts`), une seule règle pour
+les deux portes. Son PDF se sert à `/comptable/clients/<accès>/<dossier>/attestation`,
+qui revérifie la session, l'accès et le dossier à chaque appui. Depuis son
+espace, son adresse est déjà tapée dans « Qui signe » (celle de sa session).
+
+**« 1 ligne corrigée depuis votre rejet. »** Sa planche du 8 décembre
+(`appli/soignee/comptable-acces.html`) la posait dans « Nouveau depuis votre
+passage » ; elle attendait que la comptable puisse rejeter (§706). Une ligne
+est corrigée au sens de SA vérification (`etatDeVerification`, la même qui
+écrit « 1 ligne corrigée, à revoir » sur sa page) : rejetée, puis justifiée
+autrement par le patron. Elle est nouvelle quand cette justification date
+d'après le repère du passage (`nouveautesDuClient`, `DossierVerifie`). Une
+ligne dont la pièce est partie (`justifieLe` à `null`) reste à revoir dans sa
+vérification, mais rien ne dit quand elle a bougé : elle n'est pas annoncée.
+La rangée mène à la vérification du dossier.
+
+**Pourquoi `lignes-verifiees.ts`.** Les accès de la comptable doivent lire
+les lignes comme sa vérification les lit, et la vérification dépend déjà des
+accès (`ouvrirLeDossierDuCabinet`). Plutôt que deux modules qui s'importent
+l'un l'autre, la lecture descend dans son propre module (`lignesVerifiees`,
+`avecVerification`, `lignesDuDossierRange`, `verdictsDuDossier`), que les deux
+importent. Seuls les dossiers qui portent un rejet se relisent
+(`dossiersAvecUnRejet`) : ce sont les seuls où une ligne peut être corrigée.

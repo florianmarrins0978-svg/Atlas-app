@@ -6,7 +6,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { rangerDossier } from "../src/server/repositories/dossiers-comptables";
 import { ajouterMouvements } from "../src/server/repositories/banque";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
-import { LIGNE_ARRETEE, lignesDuReleve, poserCategorie, relierTicket } from "../src/server/repositories/pour-mon-comptable";
+import { LIGNE_ARRETEE, lignesDuReleve, marquerTicketPerdu, poserCategorie, relierTicket } from "../src/server/repositories/pour-mon-comptable";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
@@ -35,10 +35,13 @@ import {
 } from "../src/server/repositories/acces-comptables";
 import {
   dossierAVerifierAuCabinet,
+  fichierDeLAttestationAuCabinet,
   poserVerdictAuCabinet,
   renvoyerAuCabinet,
   verificationsDesDossiers,
 } from "../src/server/repositories/verification-comptable";
+import { signerLAttestation } from "../src/server/attestation-comptable";
+import { lireLaSaisie } from "../src/lib/attestation-comptable";
 import { empreinteDuCode, empreinteDuJeton } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
 import { getEnv } from "../src/server/env";
@@ -465,6 +468,40 @@ async function main() {
     assert.equal((await dossierAVerifierAuCabinet(jeton, accesA, idA))!.lignes[0].verification.etat, "a_verifier");
   });
 
+  // Sa réponse du 16 décembre 2026 : « il faut qu'elle puisse signer l'attestation depuis son espace ».
+  await test("elle signe l'attestation depuis son espace, une fois tout vérifié ; le patron la lit, et son PDF ne s'ouvre qu'à elle", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const lue = lireLaSaisie({
+      conclusion: "conforme",
+      observations: "",
+      signataire: { nom: "Claire Martin", fonction: "expert_comptable", societe: "Cabinet Martin", ordre: "14-0001234", siren: "812 345 678", adresse: "1 rue du Port, 49100 Angers", email: CLAIRE, telephone: "02 41 00 00 00" },
+    });
+    assert.ok(lue.ok);
+    const PNG = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"));
+    const porte = (acces: string) => ({ par: "cabinet" as const, session: jeton, acces, dossier: idA });
+
+    assert.deepEqual(await signerLAttestation(porte(accesA), lue.valeur, PNG, plus(75)), { ok: false, raison: "Il reste des lignes à vérifier." });
+    assert.deepEqual(await poserVerdictAuCabinet(jeton, accesA, idA, novembre.id, "valide", null, plus(75)), { ok: true });
+    // Le dossier de A par l'accès de B : fermé, même tout vérifié.
+    assert.deepEqual(await signerLAttestation(porte(accesB), lue.valeur, PNG, plus(76)), { ok: false, raison: "Ce dossier ne vous est plus ouvert." });
+
+    const r = await signerLAttestation(porte(accesA), lue.valeur, PNG, plus(77));
+    assert.ok(r.ok, JSON.stringify(r));
+    assert.deepEqual(r.courriels.map((c) => c.a), [CLAIRE], "la copie part à son adresse ; le patron sans adresse n'en reçoit pas");
+    assert.deepEqual(
+      { conclusion: r.attestation.conclusion, lignes: r.attestation.lignes, rejetees: r.attestation.rejetees },
+      { conclusion: "conforme", lignes: 1, rejetees: 0 }
+    );
+    const vue = (await dossierAVerifierAuCabinet(jeton, accesA, idA))!.attestation;
+    assert.deepEqual([vue?.id, vue?.aJour], [r.attestation.id, true]);
+    assert.equal((await verificationsDesDossiers(a)).find((v) => v.dossierId === idA)!.attestation?.id, r.attestation.id, "le patron ne lit pas son attestation");
+
+    const fichier = await fichierDeLAttestationAuCabinet(jeton, accesA, idA);
+    assert.match(fichier?.cle ?? "", /\/attestations\//);
+    assert.equal(await fichierDeLAttestationAuCabinet(jeton, accesB, idA), null);
+    assert.equal(await fichierDeLAttestationAuCabinet("x".repeat(43), accesA, idA), null);
+  });
+
   await test("« les dossiers arrêtés seulement » : le dossier en cours ne s'ouvre plus, les dossiers arrêtés si", async () => {
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.equal((await accesDeLEntreprise(a)).voitEnCours, true);
@@ -555,6 +592,31 @@ async function main() {
     ]);
   });
 
+  // Sa réponse du 16 décembre 2026 : « Afficher une ligne corrigée depuis votre rejet. »
+  await test("une ligne rejetée que le patron justifie autrement : « corrigée » à son passage suivant, et plus rien une fois revue", async () => {
+    const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
+    // Le patron corrige à l'heure de la machine : les séances se comptent depuis elle.
+    const heures = (h: number) => new Date(Date.now() + h * 3_600_000);
+    const jetonExpert = await entrer("expert@cabinet.test", heures(-49));
+    const corrigees = async (quand: Date) => (await passerChezLeClient(jetonExpert, expert.id, quand))!.filter((n) => n.genre === "corrigees");
+    // Sa séance d'avant-hier : elle rejette la ligne de novembre.
+    assert.deepEqual(await passerChezLeClient(jetonExpert, expert.id, heures(-48)), []);
+    assert.deepEqual(await poserVerdictAuCabinet(jetonExpert, expert.id, idA, novembre.id, "rejete", "Le ticket est illisible", heures(-47.5)), { ok: true });
+    // Le patron la justifie autrement : son rejet lui a rouvert la ligne.
+    assert.deepEqual(await marquerTicketPerdu(a, novembre.id), { ok: true });
+
+    // La séance suivante : la page du client le dit, et sa liste le compte.
+    const nouveautes = (await nouveautesDesClients(jetonExpert, heures(1)))!.get(expert.id);
+    assert.deepEqual(await corrigees(heures(1)), [{ genre: "corrigees", id: idA, du: "2026-11-01", au: "2026-11-30", lignes: 1 }]);
+    assert.equal((await passerChezLeClient(jetonExpert, expert.id, heures(1.2)))!.length, nouveautes, "sa liste et la page du client ne disent pas le même compte");
+    // Le dossier de l'autre client ne porte aucun rejet : rien.
+    assert.deepEqual((await passerChezLeClient(jeton, (await comptableDeLaSession(jeton))!.clients[1].accesId, heures(1)))!.filter((n) => n.genre === "corrigees"), []);
+
+    // Elle la revoit et la valide : la même séance ne l'annonce plus.
+    assert.deepEqual(await poserVerdictAuCabinet(jetonExpert, expert.id, idA, novembre.id, "valide", null, heures(1.3)), { ok: true });
+    assert.deepEqual(await corrigees(heures(1.5)), []);
+  });
+
   await test("retirer coupe à l'instant ; le journal garde ce qui a été téléchargé", async () => {
     const claire = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === CLAIRE)!;
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
@@ -569,6 +631,7 @@ async function main() {
     assert.equal(await noterLeZip(jeton, accesA, "Atelier Démo, novembre 2026.zip", plus(64)), false);
     assert.equal(await dossierAVerifierAuCabinet(jeton, accesA, idA), null);
     assert.equal((await poserVerdictAuCabinet(jeton, accesA, idA, novembre.id, "valide", null, plus(64))).ok, false);
+    assert.equal(await fichierDeLAttestationAuCabinet(jeton, accesA, idA), null);
     assert.equal(await passerChezLeClient(jeton, accesA, plus(600)), null);
     assert.equal((await nouveautesDesClients(jeton, plus(600)))!.has(accesA), false);
     const apres = await accesDeLEntreprise(a);
