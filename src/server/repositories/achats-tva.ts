@@ -1,4 +1,5 @@
 import type { LigneImprimee } from "@/lib/ticket-imprime";
+import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { achatsTva, entreprises } from "../db/schema";
@@ -336,5 +337,10 @@ export async function photoDuTicket(ctx: Ctx, achatId: string): Promise<string |
       .limit(1)
   );
   const cle = ligne?.photoCle ?? null;
-  return cle && cle.startsWith(`entreprises/${ctx.entrepriseId}/tickets/`) ? cle : null;
+  return cleDuDossier(cle, dossierDesTickets(ctx.entrepriseId)) ? cle : null;
+}
+
+/** Où se range la photo d'un ticket : l'écran y range, et ce dépôt n'en sert pas d'autre. */
+export function dossierDesTickets(entrepriseId: string): string {
+  return `entreprises/${entrepriseId}/tickets`;
 }

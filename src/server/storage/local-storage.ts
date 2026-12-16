@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
+import { cleDeStockage, HORS_DU_RANGEMENT } from "@/lib/cle-de-stockage";
 
 // Décision technique documentée : aucun accès réseau vers un stockage objet
 // réel (Cloudflare R2, Vercel Blob, S3) n'est possible dans cet environnement
@@ -40,9 +41,14 @@ export type ObjetStocke = {
  *
  * Or le dossier passé à `enregistrerObjet` porte un `chantierId` venu d'une
  * action serveur, et `path.join` **résout les `..`** : une clé
- * `../../../../tmp/x` sortait de `.storage`. L'adaptateur S3, lui, assainit
- * depuis toujours (`s3-storage.ts`) — deux implémentations du même contrat, une
- * seule prudente, et c'est la faible qui servait sur le banc.
+ * `../../../../tmp/x` sortait de `.storage`. L'adaptateur S3, lui, assainissait
+ * à sa façon, et rendait une autre forme de clé : deux implémentations du même
+ * contrat, et c'est ce qui a cassé le ticket en production le 16 décembre 2026.
+ * Les deux fabriquent désormais leur clé par `cleDeStockage`
+ * (`src/lib/cle-de-stockage.ts`), qui refuse un dossier qui remonte.
+ *
+ * Ce contrôle-ci reste pour la LECTURE et la SUPPRESSION, qui reçoivent une
+ * clé lue en base et ne passent pas par la fabrique.
  *
  * **La vérification est faite APRÈS résolution, pas avant.** Chercher `..` dans
  * la chaîne se contourne (encodages, séparateurs mêlés) ; comparer le chemin
@@ -56,7 +62,7 @@ function cheminPour(storageKey: string): string {
   const chemin = path.resolve(RACINE_STOCKAGE, storageKey);
   const racine = path.resolve(RACINE_STOCKAGE);
   if (chemin !== racine && !chemin.startsWith(racine + path.sep)) {
-    throw new Error("Clé de stockage hors du dossier de stockage, refusée.");
+    throw new Error(HORS_DU_RANGEMENT);
   }
   return chemin;
 }
@@ -79,7 +85,7 @@ export async function enregistrerObjet(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _mimeType?: string
 ): Promise<ObjetStocke> {
-  const storageKey = `${dossier}/${randomUUID()}${extension}`;
+  const storageKey = cleDeStockage(dossier, randomUUID(), extension);
   const chemin = cheminPour(storageKey);
   await mkdir(path.dirname(chemin), { recursive: true });
   await writeFile(chemin, octets);

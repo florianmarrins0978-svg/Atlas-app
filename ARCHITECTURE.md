@@ -41114,7 +41114,179 @@ interrupteurs jusqu'à la base, et une vraie photo couchée choisie sur l'écran
 rouge sans le branchement). Ce qui reste ouvert, les logos déjà rangés couchés
 et les autres photos posées dans un PDF, est dans `TODO.md`.
 
-## §708 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
+## §708 : Le refus d'un fournisseur d'IA se lit dans son corps, et ne se compte pas
+
+**Sa demande du 16 décembre 2026** : *« fais un check-up complet de
+l'application »*, après un ticket de gasoil qui ne se lisait plus sur
+`app.cause.fr`.
+
+**Ce qui a été trouvé.** La clé OpenAI de l'agent répond 429
+`{"type":"insufficient_quota","code":"credit_balance_exhausted"}` ; l'écran en
+faisait « Quota OpenAI dépassé. », une limite qui passe en une minute. Un compte
+Anthropic vide répond 400 `invalid_request_error`, « Your credit balance is too
+low » ; l'écran disait « Erreur du fournisseur (400). », et le journal
+« HTTP 400 ». Aucun des deux ne disait la seule chose à faire : recharger le
+compte. La production lit les images avec Anthropic et écoute avec OpenAI ;
+l'état de ses comptes n'est pas lisible d'ici.
+
+**La règle.** `appelerLeFournisseur` (`src/server/ai/providers/appel-fournisseur.ts`)
+envoie la requête et nomme son issue. Un refus HTTP se lit dans son corps :
+le compte vide d'abord (le type ou le code `insufficient_quota`,
+`credit_balance_exhausted`, `billing_error`, ou la phrase d'Anthropic), puis
+401 et 403 (la clé), 429 (le débit), le reste (une panne nommée par son
+fournisseur). Un type neuf, `credit_fournisseur_epuise`, distinct de
+`quota_depasse` et de `credits_epuises` (le plafond de l'artisan). Le journal
+garde fournisseur, usage, statut, type et code ; le corps et son message
+jamais, ils peuvent reprendre le texte envoyé.
+
+**Une fonction pour cinq chemins.** Le délai, le tri du refus, la lecture de
+la réponse et le `catch` étaient recopiés dans les trois appels d'Anthropic,
+l'appel d'OpenAI et la transcription. Deux copies avaient vieilli : la lecture
+d'image appelait « panne » son propre délai dépassé, et toutes rangeaient
+sous « panne » une réponse 200 illisible, parce que la lecture du JSON vivait
+dans le même `catch` que l'échec de la connexion. Les copies sont retirées ;
+le délai couvre désormais la réponse entière, corps compris.
+
+**Quatre moments, trois noms**, parce que le nom décide de ce qui se paie :
+la connexion n'a jamais été établie, son code le dit (`ECONNREFUSED`,
+`ENOTFOUND`…), rien n'est parti (`fournisseur_indisponible`) ; notre délai a
+coupé l'attente (`timeout`) ; la liaison s'est coupée après l'envoi, ou la
+cause est inconnue ; une réponse est arrivée puis ne se lit pas
+(`reponse_invalide`). **Dans le doute, on compte.**
+
+**Un refus ne se compte pas.** `compter` (`src/server/ai/compteur.ts`) laisse
+de côté ce que le fournisseur n'a pas traité (`rienNEstFacture`, posé dans
+`errors.ts` à côté des types dont il fixe le sens : clé absente ou refusée,
+débit, compte vide, connexion jamais établie). Avant, chaque photo de ticket
+réessayée pendant que le compte de Cause était vide mangeait le plafond de
+l'artisan (une image vaut des milliers de jetons). Ce qui a pu être produit se
+compte toujours.
+
+**La phrase ne demande rien à l'artisan.** « Cause IA est en pause : le
+crédit Anthropic de Cause est épuisé. » Tous les comptes la lisent : elle dit
+que la panne est chez Cause, et nomme le compte à recharger pour celui qui le
+tient. Une première version disait « il se recharge sur le compte
+Anthropic », ce qui envoyait chaque artisan recharger un compte qui n'est pas
+le sien (relevé par la relecture indépendante du lot).
+
+**Le journal ne recopie rien de l'autre bout** : ni le corps, ni son message,
+ni le message d'une exception (celui d'une lecture de JSON recopie le début du
+corps). Le type et le code d'un refus n'y entrent que s'ils ont la forme d'un
+code (`pourLeJournal`).
+
+**`npm run verifier:ia -- --reseau` disait « oui » sur un compte vide** : il
+éprouvait la clé d'OpenAI par `/v1/models`, qui répond 200 sans crédit, avec sa
+propre copie du tri des refus. Il passe désormais par le fournisseur de
+l'application et un appel réel. Joué le 16 décembre contre le vrai OpenAI avec
+la clé de l'agent : « NON : Cause IA est en pause : le crédit OpenAI de Cause
+est épuisé. »
+
+**La phrase se rend telle quelle** quand elle dit quoi faire : `seDitTelQuel`
+(`errors.ts`) remplace les trois comparaisons à `credits_epuises` des dictées
+de coordonnées et de retouches et le cas de l'assistant.
+
+**Écarté.** Faire dire par chaque fournisseur, dans un champ à part, si l'appel
+a pu être facturé : un champ de plus sur chaque erreur, à poser à la main dans
+une quarantaine d'appels, pour la même information que le nom de l'issue, dont
+le sens est désormais écrit à un seul endroit. Les refus d'avant l'envoi
+(message vide, aucune image) restent comptés : c'est le sens sûr, et leur
+estimation est presque nulle. Garder le code HTTP seul et changer le libellé du 429 : le 429
+d'OpenAI dit aussi bien une limite de débit qu'un compte vide, et le 400
+d'Anthropic une requête mal formée autant qu'un compte vide. Une alerte
+envoyée au patron quand un compte se vide : rien ne mesure ici son solde, et
+la phrase à l'écran le dit au premier essai.
+
+**Ce qui le tient.** `test-appel-fournisseurs-ia.ts` (les trois chemins
+d'Anthropic sans crédit, un 400 ordinaire qui n'est pas pris pour un compte
+vide, OpenAI sans crédit, une vraie limite de débit, la dictée sans crédit,
+et sur les cinq chemins une réponse illisible, un délai coupé, une connexion
+jamais établie, une liaison coupée en route ; un journal qui ne recopie pas un
+type de refus piégé ; rouges d'abord), `test-credits-ia-db.ts` (neuf refus, zéro compté ; un délai
+dépassé, compté).
+
+**Ce que le bilan a vérifié sans rien trouver**, sur une copie de la
+production montée ici (`next build` en production, stockage S3 sur un
+émulateur à verrou d'objet, sans Redis) : trente-cinq écrans en 200, l'aller
+et retour d'un fichier dans le compartiment, la lecture de ticket jusqu'à
+l'appel à l'IA. Ce que le bilan n'a pas pu vérifier (les journaux de Scaleway,
+le crédit des comptes de la production) et ce qui attend sa décision (son
+essai qui finit sans Stripe, son plafond, les tâches planifiées) :
+`docs/bilan-production-scaleway.md`, `TODO.md`.
+
+
+## §709 : Une clé de stockage a une seule forme, et une seule question d'appartenance
+
+**Sa plainte du 16 décembre 2026** : *« j'ai essayé de scanner un ticket de
+gasoil, ça ne fonctionne plus »*, depuis le passage sur Scaleway.
+
+**Ce qui a été trouvé.** Chaque stockage fabriquait sa clé à sa façon. Le
+local rendait `entreprises/<id>/tickets/<uuid>.jpg` ; le S3, qui ne sert
+qu'en production, remplaçait les `/` du dossier par des `_` et rendait
+`entreprises_<id>_tickets/<uuid>.jpg`. Quatre endroits vérifiaient ensuite, à
+la main et chacun à sa façon, qu'une clé revenue du navigateur était bien de
+leur entreprise, par un `startsWith` sur la forme du local : l'achat d'un
+ticket (`ajouterAchatAction`), la photo servie du ticket (`photoDuTicket`), le
+classement d'un papier de véhicule, la facture faite hors de Cause (la joindre,
+l'abandonner). Sur Scaleway, le ticket était rangé et lu par l'IA, puis refusé
+à l'enregistrement : « Cette photo de ticket n'est pas reconnue. » Même chute
+pour les deux autres. Un des quatre contrôles oubliait le `..` que les trois
+autres refusaient. Aucune suite ne faisait tourner l'adaptateur S3 : la
+batterie range sur le disque.
+
+**La règle** (`src/lib/cle-de-stockage.ts`). `cleDeStockage(dossier, nom,
+extension)` fabrique la clé pour les deux stockages ; un dossier qui pourrait
+sortir du rangement (`..`, `.`, un segment vide ou un caractère hors de
+`[A-Za-z0-9_.-]`) est **refusé**, jamais assaini : l'ancien S3 réécrivait
+`../..` en `__/__` en silence, et la clé partait ailleurs que là où l'appelant
+la croyait. `cleDuDossier(cle, dossier)` répond à la seule question qu'un écran
+pose : cette clé a-t-elle été rangée directement dans ce dossier ? Chaque écran
+la pose sur le MÊME dossier que celui où il range (`dossierDesTickets`,
+`dossierDesPapiers`, `DOSSIER_HORS_ATLAS`), écrit une fois.
+
+**Ce qui reste**, et pourquoi c'est sans danger. Les clés déjà rangées en
+production sous la forme `entreprises_<id>_…` restent dans la base et se
+relisent telles quelles : `lireObjet` prend la clé entière, aucune lecture ne
+la découpe. Aucune ne porte sur les quatre contrôles : ils refusaient tout ce
+qui avait cette forme, donc rien n'a été enregistré avec. Aucune migration.
+
+`cheminPour` (stockage local) garde sa vérification après résolution : elle
+sert la lecture et la suppression, qui reçoivent une clé lue en base.
+
+**Écarté.** Accepter les deux formes dans les quatre contrôles : la forme du
+S3 aurait continué de diverger, et la question d'appartenance serait restée
+recopiée quatre fois.
+
+Rouge d'abord : `scripts/test-cle-de-stockage.ts`, l'adaptateur S3 joué pour
+de vrai (l'envoi au compartiment remplacé) rendait
+`entreprises_…_tickets/…` et laissait passer `../..`. Pas vérifiable ici : le
+scan de SON ticket sur `app.cause.fr`, qui dira aussi si l'IA répond (§708).
+
+## §710 : Le défi de « Ouvrir avec Face ID » est scellé par le serveur
+
+**Audit du 16 décembre 2026.** Le défi WebAuthn et l'origine sous laquelle
+vérifier la clé voyageaient dans un cookie en clair. Le commentaire disait
+*« le cookie est `httpOnly` : ce qu'on y range n'est pas modifiable depuis la
+page, donc le suivre n'affaiblit rien »* : vrai de la page, faux de celui qui
+frappe avec curl. Une réponse de clé interceptée une fois (une extension, un
+journal qui garde les corps) se rejouait à volonté en remettant son défi dans
+le cookie ; le compteur de la clé, que la plupart des téléphones laissent à
+zéro, ne le voyait pas (`estRejeu` ne peut rien sur deux zéros, c'est la norme).
+
+**La règle** (`src/lib/defi-scelle.ts`). Le cookie porte le défi, l'origine et
+son échéance, scellés par HMAC avec `AUTH_SECRET` ; le nom du cookie entre dans
+le sceau (un défi d'enregistrement ne sert pas à se connecter). `ouvrirDefi`
+refuse un cookie non scellé, altéré, expiré ou d'un autre nom ; le geste se
+refait. Un cookie posé avant cette version est refusé une fois : un toucher de
+plus.
+
+**Écarté.** Une table de défis à usage unique : elle se remplirait de gestes
+abandonnés (le choix d'origine, `cle-appareil.ts`), et le sceau plus
+l'échéance de cinq minutes ferment déjà la fabrication et la garde d'un défi.
+
+Suites : `test-cle-appareil.ts` (six cas neufs), `test-face-id-e2e.ts` dans la
+batterie.
+
+## §711 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
 
 **Sa capture du 16 décembre 2026** : un devis reçu, montré entre deux bandes
 noires, qu'il ne pouvait pas agrandir. Les bandes étaient DANS le fichier : la
