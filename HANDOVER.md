@@ -4,7 +4,8 @@
 
 `ARCHITECTURE.md` §708. Avant d'y toucher :
 
-- **une réponse refusée (`!reponse.ok`) passe par `refusDuFournisseur`** (`src/server/ai/providers/refus-fournisseur.ts`), jamais par un tri du code HTTP recopié : c'est la copie qui avait vieilli. Un fournisseur neuf ajoute son nom à `Fournisseur` et sa variable à `VARIABLE_DE_CLE` ;
+- **un appel à un fournisseur d'IA passe par `appelerLeFournisseur`** (`src/server/ai/providers/appel-fournisseur.ts`) : le délai, le refus, la lecture de la réponse et la panne y sont nommés une fois. Ils étaient recopiés cinq fois, et deux copies avaient vieilli. Un fournisseur neuf ajoute son nom à `Fournisseur` et sa variable à `VARIABLE_DE_CLE` ;
+- **le nom de l'issue décide de ce qui se paie** : `fournisseur_indisponible` veut dire « rien n'est parti », `timeout` et `reponse_invalide` « a pu être facturé ». Ne jamais ranger une réponse reçue sous `fournisseur_indisponible` ;
 - **le code HTTP ne dit pas le compte vide** : Anthropic le dit par un 400 dont seul le message parle, OpenAI par un 429 `insufficient_quota`. Le corps est lu, jamais journalisé ;
 - **ce que le fournisseur refuse ne se compte pas** (`REFUS_DU_FOURNISSEUR`, `compteur.ts`) ; un type d'erreur neuf doit y être rangé ou non, en se demandant si la réponse a pu être facturée ;
 - **une phrase qui dit quoi faire se rend telle quelle** (`seDitTelQuel`, `errors.ts`) : le plafond du mois, le compte à recharger.

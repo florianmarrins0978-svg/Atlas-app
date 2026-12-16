@@ -14,7 +14,7 @@ export type TypeErreurIA =
   // Le plafond du mois est atteint (`compteur.ts`) : rien n'est parti chez le
   // fournisseur. Ni une panne, ni une clé : l'IA reprend le 1er du mois suivant.
   | "credits_epuises"
-  // Le compte de Cause chez le fournisseur est vide (`refus-fournisseur.ts`).
+  // Le compte de Cause chez le fournisseur est vide (`appel-fournisseur.ts`).
   // Distinct de `quota_depasse`, qui passe en une minute, et de
   // `credits_epuises`, le plafond de l'artisan : celui-ci ne revient qu'une
   // fois le compte rechargé.

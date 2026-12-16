@@ -41129,25 +41129,35 @@ low » ; l'écran disait « Erreur du fournisseur (400). », et le journal
 compte. La production lit les images avec Anthropic et écoute avec OpenAI ;
 l'état de ses comptes n'est pas lisible d'ici.
 
-**La règle.** `refusDuFournisseur` (`src/server/ai/providers/refus-fournisseur.ts`)
-lit toute réponse refusée : le compte vide d'abord (le type ou le code
-`insufficient_quota`, `credit_balance_exhausted`, `billing_error`, ou la phrase
-d'Anthropic), puis 401 et 403 (la clé), 429 (le débit), le reste (une panne
-nommée par son fournisseur). Un type neuf, `credit_fournisseur_epuise`, distinct
-de `quota_depasse` et de `credits_epuises` (le plafond de l'artisan). Le
-journal garde fournisseur, usage, statut, type et code ; le corps et son
-message jamais, ils peuvent reprendre le texte envoyé.
+**La règle.** `appelerLeFournisseur` (`src/server/ai/providers/appel-fournisseur.ts`)
+envoie la requête et nomme son issue. Un refus HTTP se lit dans son corps :
+le compte vide d'abord (le type ou le code `insufficient_quota`,
+`credit_balance_exhausted`, `billing_error`, ou la phrase d'Anthropic), puis
+401 et 403 (la clé), 429 (le débit), le reste (une panne nommée par son
+fournisseur). Un type neuf, `credit_fournisseur_epuise`, distinct de
+`quota_depasse` et de `credits_epuises` (le plafond de l'artisan). Le journal
+garde fournisseur, usage, statut, type et code ; le corps et son message
+jamais, ils peuvent reprendre le texte envoyé.
 
-**Une lecture pour cinq chemins.** Le même tri par code HTTP était recopié dans
-les trois appels d'Anthropic, l'appel d'OpenAI et la transcription. Les copies
-sont retirées, chaque chemin appelle la règle.
+**Une fonction pour cinq chemins.** Le délai, le tri du refus, la lecture de
+la réponse et le `catch` étaient recopiés dans les trois appels d'Anthropic,
+l'appel d'OpenAI et la transcription. Deux copies avaient vieilli : la lecture
+d'image appelait « panne » son propre délai dépassé, et toutes rangeaient
+sous « panne » une réponse 200 illisible, parce que la lecture du JSON vivait
+dans le même `catch` que l'échec de la connexion. Les copies sont retirées ;
+le délai couvre désormais la réponse entière, corps compris.
+
+**Trois moments, trois noms**, parce que le nom décide de ce qui se paie :
+la connexion a échoué, rien n'est parti (`fournisseur_indisponible`) ; notre
+délai a coupé l'attente (`timeout`) ; une réponse est arrivée puis s'est
+coupée ou ne se lit pas (`reponse_invalide`).
 
 **Un refus ne se compte pas.** `compter` (`src/server/ai/compteur.ts`) laisse
 de côté ce que le fournisseur a refusé sans le traiter
-(`REFUS_DU_FOURNISSEUR` : clé absente ou refusée, débit, compte vide, panne).
+(`REFUS_DU_FOURNISSEUR` : clé absente ou refusée, débit, compte vide, connexion échouée).
 Avant, chaque photo de ticket réessayée pendant que le compte de Cause était
 vide mangeait le plafond de l'artisan (une image vaut des milliers de jetons).
-Un délai dépassé se compte toujours : la réponse a pu être produite.
+Un délai dépassé et une réponse illisible se comptent toujours : la réponse a pu être produite.
 
 **La phrase se rend telle quelle** quand elle dit quoi faire : `seDitTelQuel`
 (`errors.ts`) remplace les trois comparaisons à `credits_epuises` des dictées
@@ -41161,8 +41171,9 @@ la phrase à l'écran le dit au premier essai.
 
 **Ce qui le tient.** `test-appel-fournisseurs-ia.ts` (les trois chemins
 d'Anthropic sans crédit, un 400 ordinaire qui n'est pas pris pour un compte
-vide, OpenAI sans crédit, une vraie limite de débit, la dictée sans crédit ;
-rouges d'abord), `test-credits-ia-db.ts` (neuf refus, zéro compté ; un délai
+vide, OpenAI sans crédit, une vraie limite de débit, la dictée sans crédit,
+et sur les cinq chemins une réponse illisible, un délai coupé, une connexion
+échouée ; rouges d'abord), `test-credits-ia-db.ts` (neuf refus, zéro compté ; un délai
 dépassé, compté).
 
 **Ce que le bilan a vérifié sans rien trouver**, sur une copie de la

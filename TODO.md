@@ -12,7 +12,6 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 | 4 | **`ATLAS_EDITEUR_EMAIL`** absent du conteneur : Idées reçues et Vocabulaire fermés en production | lui, sur Scaleway | l'adresse de SON compte `app.cause.fr` |
 | 5 | **Aucun appel des tâches planifiées** sur Scaleway : `/api/cron/notifications` et `/api/cron/purge-fichiers` ne partent jamais | à coder, sur son accord | sur le banc, `banc.mjs` les appelait toutes les heures. Les déclencheurs CRON de Scaleway appellent la racine du conteneur : à vérifier avant d'écrire quoi que ce soit |
 | 6 | **Les journaux du conteneur** restent illisibles d'ici (`api.scaleway.com` refusé par le mandataire) | lui, puis Claude | `docs/A-FAIRE.md` §20, jamais fait |
-| 7 | Un délai dépassé chez Anthropic pendant la lecture d'une image se dit `fournisseur_indisponible` (`anthropic.ts`, `lireImages`), donc ne se compte plus, alors que la réponse a pu être facturée | à coder | les deux autres chemins disent `timeout` |
 
 ## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 

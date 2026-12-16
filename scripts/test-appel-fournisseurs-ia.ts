@@ -353,6 +353,62 @@ async function main() {
     assert.equal(r.erreur.type, "reponse_invalide");
   });
 
+  console.log("\n=== Ce qui a été traité chez le fournisseur ne se dit pas « panne » ===");
+
+  // **Le compteur ne compte plus ce que le fournisseur a refusé** (16 décembre
+  // 2026). Il faut donc que le nom de l'erreur dise vrai : une réponse REÇUE
+  // puis illisible, ou une attente coupée par notre délai, ont pu être
+  // facturées, et se comptent. Elles tombaient dans le même `catch` que la
+  // panne réseau, sous « fournisseur_indisponible », et ne se comptaient plus.
+  const CINQ_CHEMINS = [
+    ["Anthropic, texte", () => fournisseurLLMAnthropic.genererTexte("s", "m")],
+    ["Anthropic, image", () => fournisseurLLMAnthropic.lireImages!("s", "c", [{ base64: "AAAA", mimeType: "image/jpeg" }])],
+    ["Anthropic, outils", () => fournisseurLLMAnthropic.genererAvecOutils!("s", [{ role: "user", contenu: "x" }], OUTILS)],
+    ["OpenAI, texte", () => fournisseurLLMOpenAI.genererTexte("s", "m")],
+    ["OpenAI, dictée", () => fournisseurTranscriptionOpenAI.transcrire(Buffer.from("x"), "audio/webm")],
+  ] as const;
+
+  await cas("une réponse 200 illisible est une réponse invalide, sur les cinq chemins", async () => {
+    prochaine = { statut: 200, corps: "{ceci n'est pas du JSON" };
+    for (const [nom, appeler] of CINQ_CHEMINS) {
+      const r = await appeler();
+      assert.ok(!r.succes, nom);
+      assert.equal(r.erreur.type, "reponse_invalide", `${nom} : ${r.erreur.type}`);
+    }
+  });
+
+  await cas("une attente coupée par notre délai est un délai dépassé, sur les cinq chemins", async () => {
+    const vrai = globalThis.fetch;
+    globalThis.fetch = async () => {
+      throw new DOMException("This operation was aborted", "AbortError");
+    };
+    try {
+      for (const [nom, appeler] of CINQ_CHEMINS) {
+        const r = await appeler();
+        assert.ok(!r.succes, nom);
+        assert.equal(r.erreur.type, "timeout", `${nom} : ${r.erreur.type}`);
+      }
+    } finally {
+      globalThis.fetch = vrai;
+    }
+  });
+
+  await cas("un fournisseur injoignable, lui, est une panne, et rien n'est parti", async () => {
+    const vrai = globalThis.fetch;
+    globalThis.fetch = async () => {
+      throw new TypeError("fetch failed");
+    };
+    try {
+      for (const [nom, appeler] of CINQ_CHEMINS) {
+        const r = await appeler();
+        assert.ok(!r.succes, nom);
+        assert.equal(r.erreur.type, "fournisseur_indisponible", `${nom} : ${r.erreur.type}`);
+      }
+    } finally {
+      globalThis.fetch = vrai;
+    }
+  });
+
   console.log("\n=== La chaîne entière : une clé posée, une dictée COMPRISE ===");
 
   // C'est le maillon qui manquait, et la question même du patron : est-ce que
