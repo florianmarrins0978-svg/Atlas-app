@@ -111,12 +111,13 @@
 </tr>
 </tbody></table></div>
 <p><strong>Ce que cela peut toucher chez toi, non vérifié :</strong> si la clé OpenAI donnée à l'agent et celle de ton appli sont du même compte OpenAI, <strong>la transcription de la dictée passe par OpenAI</strong> dès qu'une clé OpenAI existe (<code>src/server/env.ts</code>, <code>TRANSCRIPTION_PROVIDER</code>) : elle serait alors refusée jusqu'à la recharge. La rédaction et la lecture des photos passent par Anthropic quand sa clé est posée, donc elles ne seraient pas touchées.</p>
-<p><strong>Pour savoir, en une minute :</strong></p>
+<p><strong>Pour savoir, en une minute, depuis ton téléphone :</strong></p>
 <ol>
-<li>sur ton espace, <code>npm run verifier:ia -- --reseau</code> (ou l'écran Réglages) ;</li>
-<li>si OpenAI y refuse, recharger sur la page « Billing » de ton compte OpenAI ;</li>
-<li>puis dicter une phrase : elle doit être transcrite.</li>
+<li>ouvrir <code>https://platform.openai.com/settings/organization/billing/overview</code>, connecté au compte OpenAI : « Credit balance » donne le solde ;</li>
+<li>ouvrir <code>https://platform.openai.com/api-keys</code> : si la clé <code>cause-production</code> (et celle de ton espace) y figure, elle partage ce solde, car il est tenu par organisation, pas par clé ;</li>
+<li>si le solde est à zéro, « Add to credit balance » sur la première page, puis dicter une phrase dans l'appli : elle doit être transcrite.</li>
 </ol>
+<p><strong>Corrigé le soir même : <code>npm run verifier:ia -- --reseau</code> ne le voit pas.</strong> Je l'avais conseillé ici. Pour OpenAI, il demande seulement la liste des modèles, qui répond même sans crédit (vérifié avec la clé de l'agent : réponse 200, compte vide). Il dirait « oui » à une dictée en panne.</p>
 <hr>
 <h2 id="1-les-documents-essayés-du-plus-simple-au-plus-compliqué">1. Les documents essayés, du plus simple au plus compliqué</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>

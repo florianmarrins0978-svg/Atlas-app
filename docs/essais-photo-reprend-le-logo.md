@@ -44,11 +44,20 @@ alors refusée jusqu'à la recharge. La rédaction et la lecture des photos
 passent par Anthropic quand sa clé est posée, donc elles ne seraient pas
 touchées.
 
-**Pour savoir, en une minute :**
+**Pour savoir, en une minute, depuis ton téléphone :**
 
-1. sur ton espace, `npm run verifier:ia -- --reseau` (ou l'écran Réglages) ;
-2. si OpenAI y refuse, recharger sur la page « Billing » de ton compte OpenAI ;
-3. puis dicter une phrase : elle doit être transcrite.
+1. ouvrir `https://platform.openai.com/settings/organization/billing/overview`,
+   connecté au compte OpenAI : « Credit balance » donne le solde ;
+2. ouvrir `https://platform.openai.com/api-keys` : si la clé `cause-production`
+   (et celle de ton espace) y figure, elle partage ce solde, car il est tenu par
+   organisation, pas par clé ;
+3. si le solde est à zéro, « Add to credit balance » sur la première page,
+   puis dicter une phrase dans l'appli : elle doit être transcrite.
+
+**Corrigé le soir même : `npm run verifier:ia -- --reseau` ne le voit pas.**
+Je l'avais conseillé ici. Pour OpenAI, il demande seulement la liste des
+modèles, qui répond même sans crédit (vérifié avec la clé de l'agent :
+réponse 200, compte vide). Il dirait « oui » à une dictée en panne.
 
 ---
 
