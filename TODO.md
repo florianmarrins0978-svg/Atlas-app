@@ -1,8 +1,8 @@
 # Prochaines tâches
 
-## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
+## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 
-Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
+Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
 
 ## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
@@ -65,18 +65,21 @@ Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Nivea
 
 **Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : son solde se lit sur la page « Billing » de son compte OpenAI, et il est commun à toutes les clés de l'organisation. **`npm run verifier:ia -- --reseau` ne le voit pas** (je l'avais conseillé, à tort) : pour la transcription, il ne demande que `/v1/models`, qui répond 200 sans crédit (vérifié avec la clé de l'agent, compte vide). À corriger dans `scripts/verifier-ia.ts` (un appel qui consomme, le plus petit possible, et `insufficient_quota` dit en clair), niveau 2, lot à part.
 
-## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
+## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
-Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier).
+Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier). Sa réponse à la planche `appli/soignee/fond-sur-quelles-pages.html` : *« Très bien la planche ensuite fais une batterie de teste avec plusieurs type de logo corrige chaque étape »*.
 
-Planche : `appli/soignee/fond-sur-quelles-pages.html`, sur le VRAI écran « Placer mon logo » figé (fond allumé, logo inventé d'Atelier Démo) et les vraies pages du devis de la démo, composées par `genererPdfPourApercu` avec et sans fond. Outils : `appli/scripts/fond-sur-quelles-pages/` (`figer.mjs`, `pages.mjs` et `rendre.mts`, `composer.mjs`) ; ils demandent un serveur de démonstration, donc son « oui ».
+`ARCHITECTURE.md` §707, document de retour `docs/lot-fond-sur-quelles-pages.md`. Sous « En fond de page » de « Placer mon logo » : « Sur le devis et la facture », « Sur les conditions générales », « Sur le formulaire de rétractation », allumés par défaut. Aucune colonne : `doc_places.fond.pages`. L'écran « Placer » montre toujours le fond. Outils de la planche : `appli/scripts/fond-sur-quelles-pages/` (`figer.mjs`, `pages.mjs` et `rendre.mts`, `composer.mjs`), qui demandent un serveur de démonstration.
 
-| | |
-|---|---|
-| ce qui s'ajoute | sous la visibilité du fond, trois interrupteurs, allumés par défaut (le fond va partout, comme aujourd'hui) : « Sur le devis et la facture », « Sur les conditions générales », « Sur le formulaire de rétractation » |
-| ce qui est décidé sans lui, et dit | « notes et conditions » lu comme les pages des conditions générales : le bloc « Notes / conditions » est DANS la page du devis, un fond par page ne peut pas l'isoler. L'avoir et le contrat suivent « le devis et la facture ». L'attestation d'assurance part telle quelle, sans fond, déjà aujourd'hui |
-| l'écran « Placer » | montre toujours le fond sur sa page : c'est là qu'il le place, quel que soit l'interrupteur |
-| à coder, s'il dit oui | aucune colonne : `doc_places.fond` (JSON, 0222) gagne `pages` (trois booléens), relu par `lireFond` contre une liste fermée, absent = partout ; `poserLeFond` reçoit le genre de la page ouverte (le corps, ou le titre d'annexe dans la boucle des annexes de `document-commun.ts`) ; l'aperçu de « L'allure » peint une page de devis : il suit « Sur le devis et la facture » (à vérifier à l'écran en codant). **Niveau 3** (devis et facture : argent), donc batterie avec son « oui » |
+**Trouvé en éprouvant quatorze sortes d'images** (PNG en couleurs, transparent, gris, palette, 16 bits, entrelacé ; JPEG photo, progressif, gris, CMJN ; très large, debout, minuscule) : une photo de téléphone prise debout partait COUCHÉE sur le devis, et l'écran la montrait debout. Corrigé à l'entrée : `logoPret` la repeint debout, le serveur refuse d'en ranger une couchée (`logoCouche`).
+
+Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (`59d5bd88`, `verifier-rouge-prealable.ts`), comme le 15 décembre.
+
+**Ce qui reste ouvert :**
+
+1. **Les logos rangés couchés entre le 27 octobre et le 16 décembre** partent encore de côté. Les reconnaître : `logoCouche` sur le fichier rangé. Les redresser tous demande un script qui réécrit des fichiers rangés chez chaque artisan : à décider avec lui. Pour un artisan, rechoisir sa photo (« Changer ») suffit.
+2. **Les autres photos posées dans un PDF ignorent aussi l'orientation** : la photo de l'attestation d'assurance (`joindreLAttestation`), les photos du dossier du comptable, les images des fiches de sécurité. Même racine, hors de ce lot ; à corriger à leur entrée, comme le logo.
+3. **`scripts/_niveau-de-risque.mjs` tient tout `appli/` pour inerte (niveau 1)**, alors que `tsc` compile les `.mts` des planches (`tsconfig.json`, `**/*.mts`). Le 16 décembre, `appli/scripts/fond-sur-quelles-pages/rendre.mts` importait `devis.ts` avec son extension et a fait rougir les Types de `main` (réparé par `a1a8d6b`). Un `.mts` de `appli/` devrait compter comme de l'outillage (niveau 2).
 
 ## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

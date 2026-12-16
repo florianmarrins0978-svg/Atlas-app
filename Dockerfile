@@ -94,6 +94,12 @@ COPY --from=construction --chown=node:node /app/public ./public
 COPY --from=construction --chown=node:node /app/src ./src
 COPY --from=construction --chown=node:node /app/drizzle ./drizzle
 COPY --from=construction --chown=node:node /app/next.config.ts /app/instrumentation.ts /app/sentry.server.config.ts /app/tsconfig.json ./
+# `next start` transpile `next.config.ts` en démarrant, avec ce qu'il importe.
+# Sans ce fichier, le conteneur mourait sur « Cannot find module
+# './scripts/_types-perimes' » et chaque déploiement était remis à l'image
+# d'avant (15 et 16 décembre 2026). `scripts/test-image-complete.ts` réclame
+# désormais tout ce que le démarrage d'une image lit en source.
+COPY --from=construction --chown=node:node /app/scripts/_types-perimes.ts ./scripts/
 
 USER node
 EXPOSE 3000

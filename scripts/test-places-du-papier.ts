@@ -37,6 +37,8 @@ import {
   fondAvecUneAutreImage,
   fondDuDocument,
   fondDuJour,
+  fondSurLaPage,
+  GENRES_DE_PAGE,
   grandirTexte,
   OPACITE_FOND_DU_JOUR,
   restylerTexte,
@@ -754,6 +756,52 @@ cas("le texte se relit de la base : la famille connue, la couleur en hexa, l'arc
 cas("un texte allumé n'est plus la page d'aujourd'hui", () => {
   assert.equal(commeAujourdhui({ texte: texte() }, 400, 100), false);
   assert.equal(commeAujourdhui({ texte: texte({ visible: false }) }, 400, 100), true);
+});
+
+// ── Le fond, sur quelles pages (sa planche du 16 décembre 2026) ─────────────
+// `appli/soignee/fond-sur-quelles-pages.html` : trois interrupteurs sous la
+// visibilité du fond. Absents, le fond va partout : c'est le papier d'avant,
+// et celui de toute facture déjà émise.
+
+cas("sans choix de pages, le fond va sur toutes, comme avant", () => {
+  for (const genre of GENRES_DE_PAGE) assert.equal(fondSurLaPage(fondDuJour(2), genre), true, genre);
+  assert.deepEqual(lirePlaces({ fond: fondDuJour(2) })?.fond, fondDuJour(2), "un champ « pages » est apparu tout seul");
+});
+
+cas("chaque interrupteur ne commande que sa page", () => {
+  const f = { ...fondDuJour(2), pages: { document: false, conditions: true, retractation: false } };
+  assert.equal(fondSurLaPage(f, "document"), false);
+  assert.equal(fondSurLaPage(f, "conditions"), true);
+  assert.equal(fondSurLaPage(f, "retractation"), false);
+});
+
+cas("éteint, ou absent, le fond n'est sur aucune page, quels que soient ses choix", () => {
+  const tout = { document: true, conditions: true, retractation: true };
+  for (const genre of GENRES_DE_PAGE) {
+    assert.equal(fondSurLaPage({ ...fondDuJour(2), visible: false, pages: tout }, genre), false, genre);
+    assert.equal(fondSurLaPage(undefined, genre), false, genre);
+  }
+});
+
+cas("ses choix de pages se relisent de la base, et rien d'autre ne passe", () => {
+  const pages = { document: true, conditions: false, retractation: true };
+  assert.deepEqual(lirePlaces({ fond: { ...fondDuJour(2), pages } })?.fond?.pages, pages);
+  const etranger = lirePlaces({ fond: { ...fondDuJour(2), pages: { ...pages, attestation: false } } })?.fond?.pages;
+  assert.deepEqual(etranger, pages, "une clé inconnue est passée");
+  // Abîmé, le fond entier n'est pas posé, comme une place illisible : un
+  // choix à moitié lu le mettrait là où il l'a retiré.
+  for (const faux of [null, "tout", [true, false, true], { document: true, conditions: "non", retractation: true }, { document: true }]) {
+    assert.equal(lirePlaces({ fond: { ...fondDuJour(2), pages: faux } }), null, JSON.stringify(faux));
+  }
+});
+
+cas("les trois genres de page sont ceux de la planche, dans son ordre", () => {
+  assert.deepEqual([...GENRES_DE_PAGE], ["document", "conditions", "retractation"]);
+});
+
+cas("ses choix de pages suivent le fond quand l'image change", () => {
+  const f: PlaceDuFond = { ...fondDuJour(2), pages: { document: false, conditions: true, retractation: true } };
+  assert.deepEqual(fondAvecUneAutreImage(f, 2, 1, true).pages, f.pages);
 });
 
 cas("la page est un A4, et sa marge celle du modèle", () => {
