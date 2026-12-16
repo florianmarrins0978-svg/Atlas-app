@@ -28,6 +28,7 @@ import { noterPaiement } from "../src/server/repositories/paiements-facture";
 import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
 import { echeanceConservation } from "../src/lib/conservation";
+import { jourIso } from "../src/lib/jour";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
 
@@ -485,7 +486,11 @@ async function main() {
   const ancien = await contexte("archive-ancienne");
   const dansAncien = await remplir(ancien, DOUZE_ANS);
   assert.ok(
-    (await noterPaiement(ancien, dansAncien.factureId, { date: versJourIso(ilYA(DOUZE_ANS)), montant: "100.00", moyen: "especes" })).ok
+    // Le jour du règlement se compte comme celui de la facture : à Paris
+    // (`jourIso`, que suit `emettreFacture`). En UTC, entre minuit et une heure
+    // à Paris, il tombait la veille de la facture et se faisait refuser, à
+    // juste titre ; la suite rougissait à cette heure-là (7 décembre 2026).
+    (await noterPaiement(ancien, dansAncien.factureId, { date: jourIso(ilYA(DOUZE_ANS)), montant: "100.00", moyen: "especes" })).ok
   );
   await fermerIlYA(ancien, 31);
   await effacerLeResteDesComptesFermes(MAINTENANT);

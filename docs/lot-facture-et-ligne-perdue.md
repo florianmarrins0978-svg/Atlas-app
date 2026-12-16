@@ -11,7 +11,7 @@ corriges et à la racine. »*
 | 2. La facture, même défaut que l'aperçu du devis | **Reproduit, et pire que prévu : trois pertes en base. Corrigé à la racine** | `src/app/chantiers/[id]/facture/actions.ts` |
 | 2 bis. L'envoi du devis, même cause (trouvé en testant) | **Reproduit, corrigé** | `src/app/chantiers/[id]/export/actions.ts` |
 | 3. Ta ligne supprimée après une TVA à 10 % | **Reproduite. C'était le défaut de l'aperçu, déjà corrigé ; un test la tient** | `scripts/test-devis-retour-apres-apercu-e2e.ts` |
-| Une seule batterie pour les trois lots | **Jouée : un rouge venu de mon lot 1, corrigé à la racine. Il en faut une 2ᵉ, sur ton « oui »** | voir « La batterie » plus bas |
+| Une seule batterie pour les trois lots | **Jouée : un rouge venu de mon lot 1, corrigé à la racine, puis une 2ᵉ batterie, sans rouge venu de ce lot. Sur `main`** | voir « La batterie » |
 
 ## Lot 2 : ce que la facture faisait, mesuré sur l'ancien code
 
@@ -105,6 +105,22 @@ le lot a changé atteint le niveau 3 »). Les suites du domaine sont vertes
 (`test-montant-de-ligne`, `test-feuille-main-oeuvre`, les deux suites base de
 la main d'œuvre), mais ce n'est pas la batterie. Les trois lots ne partent sur
 `main` qu'après elle.
+
+**La 2ᵉ batterie**, jouée le 16 décembre au soir, avec en plus le calcul de la
+main d'œuvre gardé au-dessus du bouton (ton cas : 350 € × 2 jours × 2 hommes) :
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, mémoire du dépôt, construction | vertes |
+| Suites base | **721 sur 721** |
+| Suites navigateur | **248 sur 249** |
+| Connexion derrière un proxy | verte |
+
+Le seul rouge, `test-placer-mon-logo-e2e` (une photo couchée posée en fond de
+page), ne vient pas de ce lot : rejoué seul, il passe sur `main` comme sur le
+lot. Une autre session l'a vu tomber de la même façon le même soir : il ne
+tombe qu'après les suites base, et sa cause est notée dans `TODO.md`. Les trois
+lots sont partis sur `main` après elle.
 
 ## Ce qui reste ouvert
 
