@@ -19,6 +19,8 @@
    chez lui. Une barre à gauche (ordinateur, 0 px) ne réserve rien en bas et
    reste à zéro.
    ======================================================================= */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { styleDeLaRacine } from "./planche-figee/composer.mjs";
 
 let echecs = 0;
@@ -42,6 +44,33 @@ const deuxFois = styleDeLaRacine(figee);
 ok("recomposer une planche ne rajoute pas la zone une seconde fois", deuxFois === figee, deuxFois);
 
 ok("une racine sans style reste sans style", styleDeLaRacine("") === "", styleDeLaRacine(""));
+
+// ─── Les planches déjà publiées ─────────────────────────────────────────────
+// Le composeur corrigé ne répare que ce qu'il recompose. Les planches publiées
+// avant lui gardaient leurs 48 ou 51 px : chacune se relit ici, par la même
+// règle (`styleDeLaRacine` ne doit plus rien y changer). Seules comptent celles
+// qui s'étendent sous l'indicateur d'accueil (`viewport-fit=cover`) : sans lui,
+// la zone du bas vaut zéro et la barre ne grandit pas. Une planche dans une
+// planche (`srcdoc`) s'écrit échappée et n'est pas lue : un cadre n'a pas de
+// zone du bas. Seul le style POSÉ sur `<html>` compte : un `<style>html{…}`
+// perd contre le `:root` de l'appli, qui réserve déjà la zone du bas.
+const APPLI = path.join(__dirname, "..", "appli");
+const planches = (dossier: string): string[] =>
+  readdirSync(dossier, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? planches(path.join(dossier, e.name)) : e.name.endsWith(".html") ? [path.join(dossier, e.name)] : []
+  );
+const styleDeSaRacine = (html: string) => html.match(/<html\b[^>]*\sstyle="([^"]*)"/)?.[1] ?? null;
+const lues = planches(APPLI).filter((f) => /<meta name="viewport"[^>]*viewport-fit=cover/.test(readFileSync(f, "utf8")));
+const coupees = lues.filter((f) => {
+  const style = styleDeSaRacine(readFileSync(f, "utf8"));
+  return style !== null && styleDeLaRacine(style) !== style;
+});
+ok(
+  "aucune planche publiée ne fige la barre sans la zone du bas",
+  coupees.length === 0,
+  `${coupees.length} planche(s) : ${coupees.map((f) => path.relative(APPLI, f)).join(", ")}`
+);
+ok("le contrôle lit bien des planches figées", lues.filter((f) => /--atlas-barre/.test(styleDeSaRacine(readFileSync(f, "utf8")) ?? "")).length >= 50, `${lues.length} planche(s) lue(s)`);
 
 if (echecs) {
   console.error(`\n${echecs} échec(s).`);
