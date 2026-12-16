@@ -11,6 +11,7 @@ import {
   type DonneesDocument,
   type LigneDocument,
   type TraceDocument,
+  type AnnexeDocument,
   type AttestationDocument,
   type LogoDocument,
   type OptionsDocument,
@@ -260,7 +261,7 @@ function annexeConditionsGenerales(data: DevisPdfData, sansPrix: boolean) {
       mediateurCoordonnees: data.entrepriseMediateurCoordonnees,
     })
   );
-  return paragraphes.length ? { titre: TITRE_CONDITIONS_GENERALES, paragraphes } : null;
+  return paragraphes.length ? { genre: "conditions" as const, titre: TITRE_CONDITIONS_GENERALES, paragraphes } : null;
 }
 
 /**
@@ -271,6 +272,7 @@ function annexeConditionsGenerales(data: DevisPdfData, sansPrix: boolean) {
 function annexeFormulaire(data: DevisPdfData, sansPrix: boolean) {
   if (sansPrix || data.autoliquidation) return null;
   return {
+    genre: "retractation" as const,
     titre: TITRE_FORMULAIRE,
     paragraphes: paragraphesFormulaire({
       nom: nomAvecForme(data.entrepriseNom, data.entrepriseFormeJuridique),
@@ -356,7 +358,7 @@ export async function composerDevisPdf(
     // Ses conditions générales, après le bon pour accord.
     // Ses conditions générales, puis le formulaire de rétractation.
     annexes: [annexeConditionsGenerales(data, sansPrix), annexeFormulaire(data, sansPrix)].filter(
-      (a): a is { titre: string; paragraphes: string[] } => a !== null
+      (a): a is AnnexeDocument => a !== null
     ),
     // **Sa décision du 23 août : le devis et la facture SEULEMENT.** La feuille
     // de chantier sort de la même fabrique, avec `sansChiffrage` — sans ce

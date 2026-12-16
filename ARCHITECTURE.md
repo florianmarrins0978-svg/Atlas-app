@@ -41007,7 +41007,114 @@ tous les moyens, remis ou non, sa table des comptes écrite à part pour mordre)
 `test-pour-mon-comptable.ts` (la remise), `test-banque-db.ts` (le « oui » relie,
 « Annuler » garde). Ce qui reste ouvert est dans `TODO.md`.
 
-## §706 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
+## §706 : L'image servie porte tout ce que son démarrage lit en source
+
+**La panne (15 et 16 décembre 2026).** `adf5f38` (§701) fait importer
+`scripts/_types-perimes.ts` par `next.config.ts`. L'étape « execution » du
+`Dockerfile` recopie ses fichiers un par un, et celui-là manquait. La
+construction de l'image passait (l'étape d'avant a tout le dépôt) ; le
+conteneur, lui, mourait au démarrage, puisque `next start` transpile la
+configuration avec ce qu'elle importe : « Cannot find module
+'./scripts/_types-perimes' ». `deployer-scaleway.yml` remettait l'image d'avant
+à chaque fois : `app.cause.fr` est resté sur `695406f` (15 décembre, 17 h 43),
+sans un signe ailleurs que dans le journal du déploiement.
+
+**La correction.** Le fichier est recopié, à sa place (`./scripts/`). Le `try`
+de `next.config.ts` n'y pouvait rien : il entoure l'appel, et l'import statique
+tombe avant lui. Reproduit hors de Docker : le chargeur de configuration de
+Next, sur un dossier qui ne porte que ce que l'image recopie, rend l'erreur
+exacte de Scaleway sans le fichier, et charge la configuration avec.
+
+**Ce qui le tient.** `scripts/test-image-complete.ts` : pour chaque image, les
+fichiers lus en source au démarrage (`next.config.ts` ; le serveur des
+migrations et `run-migrations.ts` qu'il lance), puis leurs imports de proche en
+proche, doivent être recopiés à la même place dans l'étape. Il rougit sur le
+`Dockerfile` du 15 décembre, et rejoue cette panne à chaque passage en
+retirant la ligne ajoutée.
+
+**Écarté.** Sortir l'appel de `next.config.ts` pour ne le jouer qu'à la
+construction : il y est pour que toute commande `next` écarte les types
+périmés (§701), et le déplacer rouvrait la panne de neuf jours de son espace.
+Rendre l'import dynamique, dans le `try` : le démarrage aurait tenu, mais un
+fichier absent de l'image serait devenu muet, ce qui est un pansement.
+Démarrer l'image en CI avant la bascule : elle exige une base et une dizaine
+de secrets, pour voir ce que ce contrôle voit sans rien démarrer.
+
+**Ce qu'il ne voit pas.** Un fichier lu par `readFileSync` ou `new URL(...)`
+plutôt qu'importé : celui-là reste au jugement.
+
+## §707 : Le fond se pose sur les pages qu'il choisit, et une photo couchée se redresse à l'entrée
+
+**Sa demande du 16 décembre 2026** : *« il faut pouvoir mettre un bouton on off
+pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis
+ou notes et condition »*. Sa planche `appli/soignee/fond-sur-quelles-pages.html`
+validée le jour même. Elle revient sur le fond « sur CHAQUE page » du 8 décembre
+(§678).
+
+**La donnée.** Aucune colonne : la place du fond (`doc_places.fond`, JSON, 0222)
+gagne `pages`, trois booléens nommés par `GENRES_DE_PAGE`
+(`src/lib/places-du-papier.ts`) : `document` (le devis, la facture, l'avoir, le
+contrat), `conditions` (l'annexe des conditions générales), `retractation` (le
+formulaire). `lireFond` les relit contre la liste fermée : `pages` présent doit
+porter les trois, sinon le fond entier est refusé. Lu à moitié, il se poserait
+là où il l'a éteint, sans que rien le dise. `pages` absent veut dire partout :
+c'est la règle d'avant, et chaque compte existant la garde sans migration.
+`fondSurLaPage(place, genre)` est la seule question posée, par le PDF comme par
+l'aperçu de « L'allure ».
+
+**Le PDF.** `composerDocument` porte le genre de la page ouverte
+(`ctx.genre`) ; une annexe déclare le sien (`AnnexeDocument.genre`). Le genre
+se pose AVANT `pageSuivante` : les pages de suite que `place()` ouvre pour des
+conditions longues en héritent. Posé après, la première page d'annexe prenait
+le genre de la précédente (la suite le voit rouge). Aucune page ne porte le
+fond : l'image n'est pas embarquée, et le PDF est identique, à l'octet, à celui
+d'un compte sans fond. La feuille de chantier n'a pas de fond, et l'attestation
+d'assurance part jointe telle quelle, comme avant.
+
+**Les écrans.** Trois interrupteurs sous « En fond de page » de « Placer mon
+logo » (`bascule-placer-fond-<genre>`), allumés par défaut. « Placer » montre
+toujours le fond : son papier se compose sans places (`papierPourPlacerLeLogo`)
+et l'écran le peint, puisque c'est là qu'il le place. L'aperçu de « L'allure »
+peint une page de devis et suit `document`.
+
+**Écarté.** Un interrupteur par sorte de pièce (devis, facture, avoir) : il a
+demandé par pages, et sa planche montrait les trois pages d'un même devis. Des
+numéros de page : leur nombre change avec la longueur du devis. « Notes et
+conditions » lu comme les pages des conditions générales : le bloc « Notes /
+conditions » est DANS la page du devis, un fond posé par page ne l'isole pas.
+
+**La photo couchée, trouvée en éprouvant quatorze sortes d'images.** Une photo
+de téléphone prise debout est rangée couchée, avec une orientation EXIF qui dit
+de la tourner. Le nettoyage la garde depuis le 27 octobre 2026
+(`retirerMetadonnees`), le navigateur la suit, pdf-lib l'ignore : l'écran la
+montrait debout, dans une case de la mauvaise forme, et le devis la posait de
+côté. La correction est à l'entrée : `logoPret`, le seul chemin du logo, du fond
+et du logo des services à la personne, repeint debout un JPEG couché par la
+toile (`createImageBitmap` applique l'orientation, la toile ne la garde pas) ; le
+serveur refuse d'en ranger un (`logoCouche`, `REFUS_LOGO_COUCHE`, dans
+`imageRecue` et `sap-actions.ts`). `orientationDuJpeg` (`src/lib/exif.ts`) lit
+l'orientation d'un JPEG ; 1 ne compte pas, puisqu'elle ne tourne rien.
+
+**Écarté pour la photo.** Tourner l'image dans chaque PDF qui la pose
+(`document-commun.ts`, l'attestation fiscale) : il y en a plusieurs, et le
+suivant referait le défaut. Retirer l'orientation au nettoyage : l'écran la
+montrerait couchée à son tour, et les photos de chantier s'en servent.
+Redresser sur le serveur plutôt que refuser : il n'a aucun outil pour
+redessiner une image (sharp n'est qu'une dépendance facultative de Next, que
+`src/` n'emploie pas), et en ajouter un, natif, se poserait sur chaque espace
+pour une photo que l'écran redresse déjà.
+
+**Ce qui le tient.** `test-places-du-papier.ts` (la lecture de `pages`),
+`test-fond-sur-quelles-pages-pdf.ts` (les huit combinaisons, les conditions sur
+deux pages, la facture identique à l'octet, quatorze sortes d'images en en-tête
+et en fond, et la photo couchée ; 29 rouges sans le genre),
+`test-exif-diagnostic.ts` (les huit orientations, dans les deux ordres d'octets,
+avant et après nettoyage), `test-placer-mon-logo-e2e.ts` (les trois
+interrupteurs jusqu'à la base, et une vraie photo couchée choisie sur l'écran,
+rouge sans le branchement). Ce qui reste ouvert, les logos déjà rangés couchés
+et les autres photos posées dans un PDF, est dans `TODO.md`.
+
+## §708 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
 
 **Sa capture du 16 décembre 2026** : un devis reçu, montré entre deux bandes
 noires, qu'il ne pouvait pas agrandir. Les bandes étaient DANS le fichier : la
@@ -41055,16 +41162,46 @@ il se range, et non plus seulement à la lecture (`pagePrecedente`). Le planning
 **Les prix lus d'un devis se comptent en décimal** (`decimal.js`), de la
 lecture à la remise : `1 − 7/100` vaut 0,9299… en virgule flottante, et
 `Number("1.005").toFixed(2)` rend 1.00. `montantLu` (`import-tarifs.ts`) est la
-seule règle d'un montant lu : elle refuse zéro, accepte « € HT » et les
-milliers, arrondit au centime le plus proche ; la lecture par l'IA et la
-revalidation du serveur (`prendreLesLignes`) l'emploient toutes les deux.
+seule règle d'un prix : elle refuse zéro, accepte « € HT » et les milliers,
+arrondit au centime le plus proche. La lecture par l'IA, le tableur, la
+revalidation du serveur (`prendreLesLignes`), **le prix tapé sur la fiche**
+(`ajouterPrixAction`) et le total d'une facture lue l'emploient tous.
 
-**Un PDF de fournisseur n'a pas de plafond de pages** (`refusDuPdfDepose(brut,
-null)`) : celui par défaut est celui d'une attestation (quatre pages, avec son
-message). Les 8 Mo du fichier bornent déjà tout.
+**Corrigé le même soir, sur sa question « as-tu bien corrigé à la racine ? »** :
+le prix tapé passait encore par une seconde règle (`lirePrixHt`, `prix-achat.ts`)
+qui prenait 0,00 € (le chiffrage proposant le prix le moins cher, il l'aurait
+proposé partout) et refusait « 8 € ». Elle est supprimée, avec son `nombreLu` ;
+la facture hors Cause (`facture-hors-atlas-lue.ts`), qui la compensait en
+retirant « € » avant et en refusant zéro après, n'a plus rien à compenser. Et
+`lignesDuTableau` ne relit plus un prix que `lireTableau` a déjà lu.
 
-Suites : `test-fournisseurs-devis-e2e.ts` (son parcours, treize étapes, la base
-au centime ; vue rouge sur chacun des quatre correctifs), `test-bandes-d-une-capture.ts`,
-`test-devis-fournisseur-lu.ts`, `test-import-tarifs.ts`. Ce qui reste ouvert
-(deux devis du même fournisseur, la visionneuse de l'assistant, les plafonds de
-l'arrosage et des véhicules) est dans `TODO.md`.
+**Un PDF n'a pas de plafond de pages d'office** : `refusDuPdfDepose(octets,
+pagesMax)` n'a plus de valeur par défaut, chaque dépôt dit le sien. Le plafond
+de l'attestation (quatre pages, avec son message) ÉTAIT la valeur d'office : le
+devis de fournisseur de cinq pages était refusé comme une attestation, et la
+première correction passait `null` par-dessus chez l'appelant, laissant le piège
+à tout dépôt neuf. Le devis lu pour le plan d'arrosage
+(`lireLeDevisDuPlanAction`) avait le même défaut : `null` aussi. Le calendrier
+de l'école et les papiers d'un véhicule gardent le plafond de l'attestation,
+désormais écrit en toutes lettres chez eux, et son message qui parle
+d'attestation : le leur reste à trancher (`TODO.md`).
+
+**Un devis plus récent REMPLACE le prix qu'il change, comme une facture**
+(sa réponse du 16 décembre 2026 : *« un devis avec de nouveaux prix remplace
+l'ancien »*). Seule la facture remplaçait : un devis ajoutait, deux prix du même
+article cohabitaient, et le chiffrage proposait le moins cher, parfois le plus
+vieux. `prendreLesLignes` rapproche donc tout document (`rapprocherDuPrix`,
+la condition sur le genre a disparu), et l'écran montre l'ancien prix barré pour
+un devis aussi : sur la fiche, et dans le dépôt depuis la liste quand il range
+le devis chez un fournisseur qu'il a déjà (`prixDe`, les prix de la société
+choisie). Une société créée par ce dépôt n'a rien à confronter (`connus` à
+`null`). « Le plus récent » est le dernier déposé, comme pour la facture : il
+voit l'ancien prix barré avant son appui, et décoche la ligne d'un vieux devis.
+
+Suites : `test-fournisseurs-devis-e2e.ts` (son parcours, la base au centime ;
+vue rouge sur chacun des quatre premiers correctifs ; ses étapes du devis qui
+remplace et du prix tapé, écrites le soir, attendent son accord pour être
+jouées), `test-bandes-d-une-capture.ts`, `test-devis-fournisseur-lu.ts`,
+`test-import-tarifs.ts`, `test-prix-achat.ts` et `test-attestation-deposee.ts`
+(rouges d'abord). Ce qui reste ouvert (la photo ouverte depuis l'assistant, le
+plafond du calendrier et des véhicules) est dans `TODO.md`.

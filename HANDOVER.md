@@ -2,14 +2,31 @@
 
 ## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
 
-`ARCHITECTURE.md` §706, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §708, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
 
 - **un document reçu s'ouvre par `visionneuseDuDocumentRecu`** (`src/lib/visionneuse-pdf.ts`), jamais en aperçu sous la liste ni dans un nouvel onglet : c'est ce qui donne le zoom et le retour à la fiche. La photo y est peinte par `photoDuDocument` (`VisionneusePdf.tsx`), qui lit le type de la réponse ;
 - **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
-- **un montant lu passe par `montantLu`**, à la lecture comme à la revalidation du serveur (`prendreLesLignes`). `lirePrixHt` reste celle du prix TAPÉ (elle accepte zéro, sciemment, voir `TODO.md`) ;
+- **un prix passe par `montantLu`, et par rien d'autre** : lu par l'IA, lu sur un tableur, revalidé au serveur (`prendreLesLignes`), tapé sur la fiche (`ajouterPrixAction`), total d'une facture lue. `lirePrixHt`, la seconde règle qui prenait 0,00 €, est supprimée : n'en recréer aucune ;
+- **un devis ou une facture REMPLACE le prix qu'il change** (`prendreLesLignes`, `rapprocherDuPrix`), l'ancien barré à l'écran avant son appui : sur la fiche, et dans le dépôt depuis la liste chez un fournisseur qu'il a déjà (`prixDe`). Sa réponse du 16 décembre ;
+- **`refusDuPdfDepose` n'a plus de plafond d'office** : un dépôt neuf dit le sien (`null` pour un document qui ne se mesure pas en pages). Le plafond de l'attestation, valeur d'office, faisait refuser un devis de cinq pages ;
 - **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
 - **le journal ne garde qu'une trace par écran consécutif** (`journalApresVisite`) : deux traces de la même fiche faisaient revenir à la plus ancienne. Ce défaut ne se voyait QUE sur la version bâtie : une suite de retour se joue dans le lanceur (`npm run test:e2e -- --seulement …`), pas seulement contre `next dev` ;
-- **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin.
+- **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin. **Ses étapes du soir (le devis qui remplace, le prix tapé à zéro, le dépôt depuis la liste chez un fournisseur qu'il a) n'ont jamais été jouées** : il a dit *« ne lance pas de batterie »*. La première chose à faire sur son « oui » : `npm run test:e2e -- --seulement "fournisseurs-devis"`.
+
+## LE FOND, SUR QUELLES PAGES, ET LA PHOTO COUCHÉE (16 décembre 2026)
+
+`ARCHITECTURE.md` §707, aucune migration. Avant d'y toucher :
+
+- **une page sait son genre** (`ctx.genre` dans `composerDocument`) ; une annexe neuve déclare le sien (`AnnexeDocument.genre`), et un genre neuf s'ajoute à `GENRES_DE_PAGE`, que `lireFond` relit en liste fermée : la place d'un compte qui n'a pas le genre neuf doit alors dire ce qu'il vaut, sinon `lireFond` refuse le fond entier ;
+- **le genre se pose AVANT `pageSuivante`** : les pages de suite d'une annexe longue en héritent (`test-fond-sur-quelles-pages-pdf.ts` rougit sinon) ;
+- **une image qui part dans un PDF entre par `logoPret`** : c'est lui qui repeint debout une photo couchée, et le serveur refuse d'en ranger une (`logoCouche`). Une porte neuve qui range une image pour le papier doit faire de même, ou la photo de téléphone partira de côté ;
+- **« Placer » montre toujours le fond**, quels que soient les interrupteurs : son papier se compose sans places, l'écran le peint.
+
+## LA PRODUCTION ET SES NOTIFICATIONS (16 décembre 2026)
+
+- **Un fichier importé par `next.config.ts` doit être recopié dans l'image** (étape « execution » du `Dockerfile`) : `next start` le transpile en démarrant. L'oubli ne se voit pas à la construction, seulement au démarrage, et le déploiement revient alors en silence à l'image d'avant. `scripts/test-image-complete.ts` le refuse (`ARCHITECTURE.md` §706).
+- **Devant « il me manque des versions » sur `app.cause.fr`** : lire d'abord le dernier passage de `deployer-scaleway.yml` (`gh api repos/florianmarrins0978-svg/Atlas-app/actions/workflows/deployer-scaleway.yml/runs?per_page=3`), puis le journal de son étape « Basculer ».
+- **« Pas encore en service sur Cause. » sous Notifications** veut dire : le serveur n'a pas `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`. Sur son espace elles se créent seules ; en production, ce sont des secrets du conteneur `cause`, posés par lui (`docs/scaleway-a-transmettre.md`, partie 7).
 
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 

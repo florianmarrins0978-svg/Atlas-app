@@ -23,7 +23,7 @@ import {
   MESSAGES_PAR_DEFAUT,
   type GenreDocument,
 } from "@/lib/message-client";
-import { normaliserAllure, refusDuLogo, type Allure } from "@/lib/allure-documents";
+import { logoCouche, normaliserAllure, REFUS_LOGO_COUCHE, refusDuLogo, type Allure } from "@/lib/allure-documents";
 import {
   apresLeChangementDe,
   avecUnLogoEnPlus,
@@ -295,6 +295,9 @@ async function imageRecue(
   if (!prete.ok) return { ok: false, raison: prete.raison };
 
   const { octets, extension, mimeType } = prete.photo;
+  // Couchée, elle partirait de côté sur chaque devis : l'écran la repeint
+  // debout (`logoPret`), et une autre porte n'a pas à en ranger une.
+  if (logoCouche(octets, mimeType)) return { ok: false, raison: REFUS_LOGO_COUCHE };
   const taille = await tailleDuLogo({ octets, mime: mimeType });
   if (!taille) return { ok: false, raison: IMAGE_ILLISIBLE };
   return { ok: true, octets, extension, mime: mimeType, taille };

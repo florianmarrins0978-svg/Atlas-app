@@ -27,6 +27,7 @@ import {
   LARGEUR_PAGE,
   MARGE_PAGE,
   opaciteDuCurseur,
+  pagesDuFond,
   placeDesServices,
   placeDuJour,
   placesAEcrire,
@@ -39,6 +40,7 @@ import {
   type Alignement,
   type Bloc,
   type Gamme,
+  type GenreDePage,
   type Guides,
   type LogoPose,
   type PlaceDuFond,
@@ -246,6 +248,18 @@ function versLesPlaces(
   };
   return Object.keys(places).length > 0 ? places : null;
 }
+
+/**
+ * Les pages où va le fond, dans l'ordre de sa planche du 16 décembre 2026
+ * (`appli/soignee/fond-sur-quelles-pages.html`). « Notes et conditions » : les
+ * conditions générales, en annexe ; le bloc des notes vit sur la page du devis
+ * et suit son interrupteur.
+ */
+const PAGES_DU_FOND: readonly [GenreDePage, string][] = [
+  ["document", "Sur le devis et la facture"],
+  ["conditions", "Sur les conditions générales"],
+  ["retractation", "Sur le formulaire de rétractation"],
+];
 
 /** Le premier allumé, dans l'ordre de la planche : ses logos, le texte, le fond. */
 function premierAllume(logos: string[], texte: boolean, fond: boolean): string | null {
@@ -1198,6 +1212,17 @@ export default function PlacerClient({
                 gamme="fond"
                 poser={(o) => poserFond({ ...fond, intensite: o })}
               />
+              {PAGES_DU_FOND.map(([genre, mot]) => (
+                <div key={genre} className="flex min-h-[60px] items-center justify-between gap-3.5" style={rang(false)}>
+                  <span className="text-[16px]">{mot}</span>
+                  <Interrupteur
+                    actif={pagesDuFond(fond)[genre]}
+                    libelle={mot}
+                    repere={`placer-fond-${genre}`}
+                    onChange={(oui) => poserFond({ ...fond, pages: { ...pagesDuFond(fond), [genre]: oui } })}
+                  />
+                </div>
+              ))}
             </>
           )}
           <input

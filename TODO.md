@@ -1,20 +1,20 @@
 # Prochaines tâches
 
-## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
+## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 
-Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
+Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
 
-## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : UNE QUESTION À LUI, ET QUATRE RESTES
+## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : CODÉ SUR LA BRANCHE, SA BATTERIE ATTEND SON « OUI », TROIS RESTES
 
-Le lot (`ARCHITECTURE.md` §706, `docs/lot-fournisseurs-devis-recus.md`) est sur la branche, sa batterie complète attend son « oui ». Ce qui reste :
+Le lot (`ARCHITECTURE.md` §708, `docs/lot-fournisseurs-devis-recus.md`) est sur la branche. Sa réponse du soir est codée (*« un devis avec de nouveaux prix remplace l'ancien »*), et les deux corrections qui n'étaient pas à la racine ont été reprises (une seule règle d'un prix, plus de plafond de pages d'office). Il a dit *« ne lance pas de batterie »* : ni la batterie, ni la suite navigateur n'ont été jouées depuis. Ce qui reste :
 
 | | |
 |---|---|
-| **sa décision** | le même article sur deux devis du même fournisseur fait deux prix : seul `prendreLesLignes` d'une FACTURE remplace (`rapprocherDuPrix`). Au chiffrage, `prixAchatsProposes` prend le moins cher, qui peut être l'offre la plus ancienne. Faut-il qu'un devis plus récent du même fournisseur remplace aussi, l'ancien barré ? Rien n'est codé |
-| le prix tapé | `ajouterPrixAction` lit par `lirePrixHt` : 0,00 € passe, « 8 € » est refusé. Le lui proposer avant de changer |
-| l'assistant | `pieceDuFournisseur` ouvre encore la PHOTO d'un devis reçu dans `VisionneusePhoto` (sans zoom) ; le PDF passe déjà par la visionneuse |
-| l'arrosage | `src/app/paysage/arrosage/actions-fournisseurs.ts` lit un devis fournisseur avec le plafond d'une attestation (4 pages, son message). Lire `.claude/rules/arrosage.md` avant |
-| les véhicules | `src/app/reglages/vehicules/actions.ts` : même plafond, même message d'attestation sur un document de véhicule |
+| ~~sa décision~~ | ~~deux devis du même fournisseur, deux prix~~ **sa réponse du 16 décembre au soir : un devis plus récent remplace l'ancien.** Codé (`prendreLesLignes`, l'ancien barré à l'écran) |
+| ~~le prix tapé~~ | ~~0,00 € passe, « 8 € » refusé~~ **corrigé le 16 décembre** : `lirePrixHt` supprimée, `montantLu` partout |
+| ~~l'arrosage~~ | ~~devis fournisseur au plafond d'une attestation~~ **corrigé le 16 décembre** : `refusDuPdfDepose(brut, null)`, plus de valeur d'office |
+| l'assistant | `pieceDuFournisseur` ouvre encore la PHOTO d'un devis reçu dans `VisionneusePhoto`, sans zoom ni découpe des bandes ; le PDF passe déjà par la visionneuse. La racine est `VisionneusePhoto` elle-même (aucun zoom, six écrans : chantier, retours, fiche de sécurité…) : un geste neuf sur six écrans, donc sa planche d'abord |
+| le calendrier, les véhicules | `src/app/reglages/actions.ts` (calendrier de l'école) et `src/app/reglages/vehicules/actions.ts` gardent le plafond de l'attestation (4 pages) et son message « une attestation en tient une ou deux », écrits chez eux depuis le 16 décembre. Leur plafond est à trancher avec lui |
 | le journal | un écran revisité PLUS LOIN (accueil, fiche, devis, fiche, document) : revenu du document par la flèche, l'atterrissage coupe à la première visite de la fiche, et la flèche suivante saute le devis. Défaut d'avant ce lot (`journalJusquACetEcran` prend la première jumelle) ; ce lot n'a réglé que les traces consécutives |
 
 ## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
@@ -32,10 +32,12 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 | | |
 |---|---|
 | proposé | la photo reprend aussi le logo (découpé, montré, « Prendre ce logo » ou le garder), sa place dans l'en-tête (`doc_places`) et le fond de page avec sa visibilité |
-| à trancher par lui | Calibri : ajouter Carlito (jumelle libre de Calibri, mêmes chasses, licence OFL) en sixième police, ou la laisser à choisir à la main (il est passé à cinq le 7 septembre) |
+| ~~à trancher par lui~~ | ~~Calibri : ajouter Carlito en sixième police~~ **remplacé par sa réponse du soir** : *« Je pense qu'il faut ajouter toutes les polices »*. Carlito est DÉJÀ dans l'appli (8 décembre, `FAMILLES_MISE_EN_FORME`, dix-neuf familles) : ma question proposait d'ajouter ce qui y était. Voir l'entrée « La photo reprend la police » |
 | avant de coder | ~~la planche sur le vrai écran figé, donc un serveur ici : son « oui » d'abord~~ **posée le 16 décembre sur son « Oui »** (voir dessous) |
 
-**La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels (lignes presque toutes sombres = bandeau d'écran, filets de tableau comblés), puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée). Pas éprouvé : une photo de papier (ombres, page de travers).
+**La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels, puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée).
+
+**Le banc d'essai, même jour, sur sa demande** (*« du plus simple au plus compliqué, tu vérifies chaque étape »*) : compte rendu `docs/essais-photo-reprend-le-logo.md`, outils dans `banc/`. 19 devis, 13 photos de papier fabriquées, gpt-4o, 4.1, 5.2 et 5.5. **Il corrige deux affirmations du dessus** : la feuille ne se trouve plus par les lignes sombres (la table passait pour du papier) mais par la plus grande plage claire, trous bouchés ; et les cadres du modèle sur l'image BRUTE sont trop mauvais (recouvrement 0,23 pour gpt-4o, 0,73 pour gpt-5.5, découpes souvent fausses sur photo). **Redresser la page d'abord, puis la lire** : décision juste 26 fois sur 26 pour les quatre modèles, 11 logos sur 11 découpés entiers à chaque répétition, fond trouvé 26 fois sur 26, cinq logos posés à leur place dans le vrai devis. Échouent encore : la feuille sur une table claire (coins faux de 11 à 20 %), l'ombre de la main avec le cadre lâche de gpt-4o ; une petite photo donne un logo flou. Pas éprouvé : Claude (aucune clé ici), de vraies photos de papier.
 
 **Planche** : `appli/soignee/photo-reprend-le-logo.html`, sur le VRAI écran « L'allure de mes devis » figé après le vrai geste (« Photographier ma facture », lecture réelle par gpt-4o : il rend mot pour mot sa capture), une facture INVENTÉE au nom d'Atelier Démo (`facture-photo.html`, logo `logo-photo.svg`) et la vraie première page du devis de la démo (`genererPdfPourApercu`). Refaire : `photographier.mjs`, `decouper.py`, `figer.mjs` (serveur avec `LLM_PROVIDER=openai`, `NODE_USE_ENV_PROXY=1`), `rendre.mts` de `fond-sur-quelles-pages`, `composer.mjs`.
 
@@ -43,21 +45,54 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 |---|---|
 | ce qui s'ajoute | sous « Repris », le logo découpé dans une case, « Prendre ce logo » et « Garder le mien » (la ligne de « Mon logo » recopiée) |
 | décidé sans lui, et dit | rien ne remplace son logo sans son geste ; « Prendre » pose d'un coup le logo, sa place et le fond de page comme sur la photo ; « Garder le mien » ne touche à aucun des trois. La ligne « Les couleurs, la police et les mentions » devient « Le logo, les couleurs, la police et les mentions » (le texte, pas la place). La réserve commence par une majuscule et ne parle plus du logo |
-| à coder, s'il dit oui | l'action rend la boîte du logo et celle du fond en fractions de la feuille (le `SYSTEME` les demande) ; la découpe dans `src/lib/` en fonction PURE sur des pixels gris (éprouvée sans navigateur), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit |
-| sa question en suspens | Carlito pour Calibri (ligne du dessus) |
+| à coder, s'il dit oui | au téléphone, AVANT l'envoi : trouver la feuille, la redresser (homographie, 1 600 pixels au plus), blanchir le papier d'une page venue d'une photo ; envoyer la page redressée, et l'action rend la boîte du logo et celle du fond en fractions de cette page (consigne : `banc/systeme-etendu.txt`). La découpe dans `src/lib/` en fonction PURE, recopiée de `decouper.py` qui fait référence (encre = écart à la couleur du papier, seuil réglé par zone, morceaux voisins ajoutés de proche en proche, zone vide = aucun logo), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit. Un logo découpé trop petit pour rester net : le dire (seuil à mesurer). La table claire : à trancher (demander une surface sombre, ou placer les coins à la main) |
+| sa question en suspens | la planche elle-même ; la police a sa propre entrée |
 
-## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
+## ⏳ LA PHOTO REPREND LA POLICE : LES DIX-NEUF FAMILLES DANS « L'ALLURE » (16 décembre 2026) : MAQUETTE À FAIRE, ELLE DEMANDE UN SERVEUR, DONC SON « OUI »
 
-Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier).
-
-Planche : `appli/soignee/fond-sur-quelles-pages.html`, sur le VRAI écran « Placer mon logo » figé (fond allumé, logo inventé d'Atelier Démo) et les vraies pages du devis de la démo, composées par `genererPdfPourApercu` avec et sans fond. Outils : `appli/scripts/fond-sur-quelles-pages/` (`figer.mjs`, `pages.mjs` et `rendre.mts`, `composer.mjs`) ; ils demandent un serveur de démonstration, donc son « oui ».
+Sa demande : *« Et si le client veut reprendre exactement le modèle de son devis ? Je pense qu'il faut ajouter toutes les polices. »* Elle revient sur son choix du 7 septembre (de dix à cinq, `allure-documents.ts`) : c'est la sienne.
 
 | | |
 |---|---|
-| ce qui s'ajoute | sous la visibilité du fond, trois interrupteurs, allumés par défaut (le fond va partout, comme aujourd'hui) : « Sur le devis et la facture », « Sur les conditions générales », « Sur le formulaire de rétractation » |
-| ce qui est décidé sans lui, et dit | « notes et conditions » lu comme les pages des conditions générales : le bloc « Notes / conditions » est DANS la page du devis, un fond par page ne peut pas l'isoler. L'avoir et le contrat suivent « le devis et la facture ». L'attestation d'assurance part telle quelle, sans fond, déjà aujourd'hui |
-| l'écran « Placer » | montre toujours le fond sur sa page : c'est là qu'il le place, quel que soit l'interrupteur |
-| à coder, s'il dit oui | aucune colonne : `doc_places.fond` (JSON, 0222) gagne `pages` (trois booléens), relu par `lireFond` contre une liste fermée, absent = partout ; `poserLeFond` reçoit le genre de la page ouverte (le corps, ou le titre d'annexe dans la boucle des annexes de `document-commun.ts`) ; l'aperçu de « L'allure » peint une page de devis : il suit « Sur le devis et la facture » (à vérifier à l'écran en codant). **Niveau 3** (devis et facture : argent), donc batterie avec son « oui » |
+| ce qui existe | dix-neuf familles libres, fichiers réduits et éprouvés, pour les descriptions (`FAMILLES_MISE_EN_FORME`, 8 décembre), dont les jumelles de Calibri, Arial, Times, Cambria, Courier, Georgia. `TYPOGRAPHIES` (l'allure) n'en propose que cinq, plus « celle d'aujourd'hui » |
+| refusé, et dit | « toutes les polices existantes » : Calibri, Arial, Times, Helvetica sont sous licence de Microsoft ou Monotype, non embarquables par Cause ; et un modèle ne distingue pas des milliers de polices sur une photo |
+| trouvé par le banc | aucun modèle ne nomme jamais une police (100 réponses sur 100 « nom : null »), parce que la consigne exige la certitude. Ajouter des polices sans changer la question ne change rien |
+| proposé | l'allure propose les dix-neuf (une seule liste pour les deux écrans, plus deux listes qui divergent) ; la lecture demande la plus proche parmi les dix-neuf et ses deux suivantes ; l'écran montre les trois, écrites avec son nom, il choisit à l'œil |
+| la limite à lui dire | la disposition (où vont client, tableau, totaux) ne se reprend pas : un seul gabarit, celui des mentions obligatoires |
+| avant de coder | la maquette sur le vrai écran « L'allure de mes devis », donc un serveur de démonstration ici : son « oui ». Puis la lecture éprouvée avec des crédits OpenAI ou sur son espace avec Claude. `TYPOGRAPHIES` sert le PDF : niveau 3 (devis), batterie avec son « oui » |
+
+## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : NON CORRIGÉ, NIVEAU 3, ATTEND SON « OUI »
+
+Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
+
+| Défaut | Mesuré | Correction proposée |
+|---|---|---|
+| bas de page = SIRET, adresse, RCS du document photographié | 8 sur 25 (les deux modèles) | refuser un `textePied` qui porte SIRET, SIREN, RCS, capital, adresse, téléphone ou e-mail |
+| un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
+| « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
+| bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
+| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | foncer l'accent jusqu'au contraste (il sert de couleur de TEXTE, `document-commun.ts`) |
+| police nommée | 0 sur 25 : « nom : null » dans les 100 réponses, la consigne exige la certitude | voir l'entrée « La photo reprend la police » |
+
+Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
+
+**Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : son solde se lit sur la page « Billing » de son compte OpenAI, et il est commun à toutes les clés de l'organisation. **`npm run verifier:ia -- --reseau` ne le voit pas** (je l'avais conseillé, à tort) : pour la transcription, il ne demande que `/v1/models`, qui répond 200 sans crédit (vérifié avec la clé de l'agent, compte vide). À corriger dans `scripts/verifier-ia.ts` (un appel qui consomme, le plus petit possible, et `insufficient_quota` dit en clair), niveau 2, lot à part.
+
+## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
+
+Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier). Sa réponse à la planche `appli/soignee/fond-sur-quelles-pages.html` : *« Très bien la planche ensuite fais une batterie de teste avec plusieurs type de logo corrige chaque étape »*.
+
+`ARCHITECTURE.md` §707, document de retour `docs/lot-fond-sur-quelles-pages.md`. Sous « En fond de page » de « Placer mon logo » : « Sur le devis et la facture », « Sur les conditions générales », « Sur le formulaire de rétractation », allumés par défaut. Aucune colonne : `doc_places.fond.pages`. L'écran « Placer » montre toujours le fond. Outils de la planche : `appli/scripts/fond-sur-quelles-pages/` (`figer.mjs`, `pages.mjs` et `rendre.mts`, `composer.mjs`), qui demandent un serveur de démonstration.
+
+**Trouvé en éprouvant quatorze sortes d'images** (PNG en couleurs, transparent, gris, palette, 16 bits, entrelacé ; JPEG photo, progressif, gris, CMJN ; très large, debout, minuscule) : une photo de téléphone prise debout partait COUCHÉE sur le devis, et l'écran la montrait debout. Corrigé à l'entrée : `logoPret` la repeint debout, le serveur refuse d'en ranger une couchée (`logoCouche`).
+
+Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (`59d5bd88`, `verifier-rouge-prealable.ts`), comme le 15 décembre.
+
+**Ce qui reste ouvert :**
+
+1. **Les logos rangés couchés entre le 27 octobre et le 16 décembre** partent encore de côté. Les reconnaître : `logoCouche` sur le fichier rangé. Les redresser tous demande un script qui réécrit des fichiers rangés chez chaque artisan : à décider avec lui. Pour un artisan, rechoisir sa photo (« Changer ») suffit.
+2. **Les autres photos posées dans un PDF ignorent aussi l'orientation** : la photo de l'attestation d'assurance (`joindreLAttestation`), les photos du dossier du comptable, les images des fiches de sécurité. Même racine, hors de ce lot ; à corriger à leur entrée, comme le logo.
+3. **`scripts/_niveau-de-risque.mjs` tient tout `appli/` pour inerte (niveau 1)**, alors que `tsc` compile les `.mts` des planches (`tsconfig.json`, `**/*.mts`). Le 16 décembre, `appli/scripts/fond-sur-quelles-pages/rendre.mts` importait `devis.ts` avec son extension et a fait rougir les Types de `main` (réparé par `a1a8d6b`). Un `.mts` de `appli/` devrait compter comme de l'outillage (niveau 2).
 
 ## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
