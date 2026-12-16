@@ -34,8 +34,8 @@ compartiment `cause-fichiers`), sans Redis, une base aux 243 migrations.
 
 | Défaut | Ce qu'il voyait | Correction | Où |
 |---|---|---|---|
-| Un compte Anthropic sans crédit | « Erreur du fournisseur (400). » | « Le crédit Anthropic est épuisé : il se recharge sur le compte Anthropic. » | `appel-fournisseur.ts` |
-| Un compte OpenAI sans crédit | « Quota OpenAI dépassé. », comme une limite d'une minute | « Le crédit OpenAI est épuisé : il se recharge sur le compte OpenAI. » | idem |
+| Un compte Anthropic sans crédit | « Erreur du fournisseur (400). » | « Cause IA est en pause : le crédit Anthropic de Cause est épuisé. » | `appel-fournisseur.ts` |
+| Un compte OpenAI sans crédit | « Quota OpenAI dépassé. », comme une limite d'une minute | « Cause IA est en pause : le crédit OpenAI de Cause est épuisé. » | idem |
 | Un refus du fournisseur | compté au plafond IA de l'artisan, à chaque nouvel essai | n'est plus compté ; un délai dépassé, si (la réponse a pu être facturée) | `compteur.ts` |
 | `test-personne-db` | CI rouge à chaque poussée sur `main` | l'adresse du super-utilisateur vient d'`ATLAS_BASE_SUPER`, comme les autres suites | `scripts/test-personne-db.ts` |
 

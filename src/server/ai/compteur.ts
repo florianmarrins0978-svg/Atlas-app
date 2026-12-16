@@ -3,7 +3,7 @@ import { executerAvecContexte, getContexteRequete, idRequeteValideOuGenere } fro
 import { getCurrentCtx } from "../session-ctx";
 import { logger } from "../logger";
 import { coutDUnAppel, coutDUneEcoute, jetonsDe, JETONS_PAR_IMAGE, phraseCreditsEpuises } from "@/lib/credits-ia";
-import { erreurIA, type ErreurIA, type TypeErreurIA } from "./errors";
+import { erreurIA, rienNEstFacture, type ErreurIA } from "./errors";
 import type { FournisseurLLM, MessageConversation, ResultatLLM } from "./providers/llm/interface";
 import type { FournisseurTranscription } from "./providers/transcription/interface";
 import type { Ctx } from "../repositories/context";
@@ -78,21 +78,6 @@ async function avantLAppel(): Promise<{ payeur: Ctx | null } | { refus: ErreurIA
   return { payeur };
 }
 
-/**
- * Ce que le fournisseur a refusé sans le traiter ne lui est pas payé : clé,
- * compte vide, limite de débit, panne. Le compter à l'artisan lui faisait
- * payer chaque essai d'une photo de ticket pendant que le compte de Cause
- * était vide (16 décembre 2026). Un dépassement de délai, lui, se compte : la
- * réponse a pu être produite, donc facturée.
- */
-const REFUS_DU_FOURNISSEUR: ReadonlySet<TypeErreurIA> = new Set([
-  "cle_api_absente",
-  "cle_api_refusee",
-  "quota_depasse",
-  "credit_fournisseur_epuise",
-  "fournisseur_indisponible",
-]);
-
 /** Compter ne doit jamais faire échouer un appel déjà payé : un raté se journalise. */
 async function compter(
   payeur: Ctx | null,
@@ -100,7 +85,8 @@ async function compter(
   microeuros: number
 ): Promise<void> {
   if (!payeur) return;
-  if (!r.succes && REFUS_DU_FOURNISSEUR.has(r.erreur.type)) return;
+  // Ce que le fournisseur n'a pas traité ne se paie pas (`rienNEstFacture`).
+  if (!r.succes && rienNEstFacture(r.erreur)) return;
   try {
     await ajouterDepense(payeur, microeuros, new Date());
   } catch (e) {

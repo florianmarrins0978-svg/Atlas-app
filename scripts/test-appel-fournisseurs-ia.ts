@@ -396,7 +396,7 @@ async function main() {
   await cas("un fournisseur injoignable, lui, est une panne, et rien n'est parti", async () => {
     const vrai = globalThis.fetch;
     globalThis.fetch = async () => {
-      throw new TypeError("fetch failed");
+      throw new TypeError("fetch failed", { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }) });
     };
     try {
       for (const [nom, appeler] of CINQ_CHEMINS) {
@@ -407,6 +407,49 @@ async function main() {
     } finally {
       globalThis.fetch = vrai;
     }
+  });
+
+  // **Dans le doute, on compte.** Une liaison coupée après l'envoi a pu être
+  // traitée et facturée : seule une connexion jamais établie dit « rien n'est
+  // parti ». Une cause inconnue se range du côté qui compte.
+  await cas("une liaison coupée en route, ou une cause inconnue, n'est jamais dite « rien n'est parti »", async () => {
+    const vrai = globalThis.fetch;
+    try {
+      for (const cause of [Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }), Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }), undefined]) {
+        globalThis.fetch = async () => {
+          throw new TypeError("fetch failed", { cause });
+        };
+        for (const [nom, appeler] of CINQ_CHEMINS) {
+          const r = await appeler();
+          assert.ok(!r.succes, nom);
+          assert.notEqual(r.erreur.type, "fournisseur_indisponible", `${nom}, ${cause?.message ?? "sans cause"} : compté comme si rien n'était parti`);
+        }
+      }
+    } finally {
+      globalThis.fetch = vrai;
+    }
+  });
+
+  // Le type et le code d'un refus viennent du fournisseur (ou d'une adresse
+  // réglée par `ANTHROPIC_BASE_URL`) : le journal n'en garde que ce qui a la
+  // forme d'un code.
+  await cas("le journal ne recopie pas un type ou un code de refus qui n'a pas la forme d'un code", async () => {
+    const piege = "x".repeat(5000) + "\nfaux: journal";
+    prochaine = { statut: 400, corps: { error: { type: piege, code: piege, message: "Jean Dupont, 3 rue des Lilas" } } };
+    const lignes: string[] = [];
+    const vrais = { error: console.error, warn: console.warn, log: console.log };
+    const noter = (...args: unknown[]) => lignes.push(args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "));
+    console.error = noter;
+    console.warn = noter;
+    try {
+      await fournisseurLLMAnthropic.genererTexte("s", "m");
+    } finally {
+      Object.assign(console, vrais);
+    }
+    const journal = lignes.join("\n");
+    assert.ok(journal.includes("ia_refus_fournisseur"), "le refus n'a pas été journalisé du tout");
+    assert.ok(!journal.includes("xxxxxxxxxx"), "un type de refus de 5 000 caractères a été recopié dans le journal");
+    assert.ok(!journal.includes("Dupont"), "le message du fournisseur a été journalisé");
   });
 
   console.log("\n=== La chaîne entière : une clé posée, une dictée COMPRISE ===");

@@ -21,10 +21,15 @@ import { logger } from "../../logger";
  *
  * | le moment | l'issue | facturé ? |
  * |---|---|---|
- * | aucune réponse, la connexion a échoué | `fournisseur_indisponible` | non |
+ * | la connexion n'a jamais été établie | `fournisseur_indisponible` | non |
  * | notre délai a coupé l'attente | `timeout` | peut-être |
  * | un refus HTTP | selon son corps (`classerRefus`) | non |
+ * | la liaison s'est coupée après l'envoi, ou on ne sait pas | `reponse_invalide` | peut-être |
  * | une réponse 200 coupée ou illisible | `reponse_invalide` | oui |
+ *
+ * **Dans le doute, on compte** : seule une connexion jamais établie (son code
+ * le dit) prouve que rien n'est parti. Le reste, c'est-à-dire une liaison
+ * coupée en route ou une cause inconnue, se range du côté qui se paie.
  */
 export type Fournisseur = "Anthropic" | "OpenAI";
 
@@ -41,6 +46,33 @@ const CODES_COMPTE_VIDE = new Set(["insufficient_quota", "credit_balance_exhaust
 const PHRASE_COMPTE_VIDE = /credit balance is too low/i;
 
 type DetailRefus = { type?: string; code?: string; message?: string };
+
+// Ce qui échoue AVANT que la requête parte : adresse introuvable, porte
+// fermée, réseau absent, certificat refusé à la poignée de main.
+const CONNEXION_JAMAIS_ETABLIE = new Set([
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "ECONNREFUSED",
+  "ENETUNREACH",
+  "EHOSTUNREACH",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "CERT_HAS_EXPIRED",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+]);
+
+function connexionJamaisEtablie(err: unknown): boolean {
+  const cause = err instanceof Error ? (err.cause as { code?: unknown } | undefined) : undefined;
+  return typeof cause?.code === "string" && CONNEXION_JAMAIS_ETABLIE.has(cause.code);
+}
+
+// Le type et le code d'un refus viennent de l'autre bout : le journal n'en
+// garde que ce qui a la forme d'un code, jamais un texte qu'il aurait glissé.
+function pourLeJournal(valeur: string | undefined): string | undefined {
+  return valeur && /^[A-Za-z0-9_.-]{1,64}$/.test(valeur) ? valeur : undefined;
+}
 
 function lireJson(corps: string): { lu: true; valeur: unknown } | { lu: false } {
   try {
@@ -67,10 +99,9 @@ function classerRefus(fournisseur: Fournisseur, statut: number, detail: DetailRe
     CODES_COMPTE_VIDE.has(detail.code ?? "") ||
     PHRASE_COMPTE_VIDE.test(detail.message ?? "");
   if (compteVide) {
-    return erreurIA(
-      "credit_fournisseur_epuise",
-      `Le crédit ${fournisseur} est épuisé : il se recharge sur le compte ${fournisseur}.`
-    );
+    // Lue par tous les artisans : elle dit que la panne est chez Cause, pas
+    // chez eux, et elle nomme le compte à recharger pour celui qui le tient.
+    return erreurIA("credit_fournisseur_epuise", `Cause IA est en pause : le crédit ${fournisseur} de Cause est épuisé.`);
   }
   if (statut === 401 || statut === 403) {
     return erreurIA("cle_api_refusee", `${VARIABLE_DE_CLE[fournisseur]} est refusée par ${fournisseur} (HTTP ${statut}).`);
@@ -114,8 +145,8 @@ export async function appelerLeFournisseur(
         fournisseur,
         usage,
         statut: reponse.status,
-        type: detail.type,
-        code: detail.code,
+        type: pourLeJournal(detail.type),
+        code: pourLeJournal(detail.code),
         lecture: erreur.type,
       });
       return { ok: false, erreur };
@@ -128,13 +159,27 @@ export async function appelerLeFournisseur(
     return { ok: true, donnees: json.valeur };
   } catch (err) {
     const coupe = err instanceof Error && err.name === "AbortError";
-    // Une réponse commencée puis interrompue a été produite, donc facturée :
-    // elle se dit invalide, jamais « panne ».
-    const nature = coupe ? "timeout" : statut !== null ? "reponse_invalide" : "fournisseur_indisponible";
-    logger.error("ia_appel_echoue", { fournisseur, usage, statut, nature, erreur: err instanceof Error ? err.message : String(err) });
+    // Une réponse commencée puis interrompue a pu être produite, donc
+    // facturée : elle se dit invalide, jamais « panne ».
+    const nature = coupe
+      ? "timeout"
+      : statut === null && connexionJamaisEtablie(err)
+        ? "fournisseur_indisponible"
+        : "reponse_invalide";
+    const cause = err instanceof Error ? (err.cause as { code?: unknown } | undefined) : undefined;
+    // Le nom et le code de l'erreur, jamais son message : celui d'une lecture
+    // de JSON recopie le début du corps reçu.
+    logger.error("ia_appel_echoue", {
+      fournisseur,
+      usage,
+      statut,
+      nature,
+      erreur: err instanceof Error ? err.name : "inconnue",
+      code: typeof cause?.code === "string" ? pourLeJournal(cause.code) : undefined,
+    });
     if (nature === "timeout") return { ok: false, erreur: erreurIA("timeout", `${fournisseur} n'a pas répondu à temps.`) };
     if (nature === "reponse_invalide") {
-      return { ok: false, erreur: erreurIA("reponse_invalide", `${fournisseur} a coupé sa réponse en route.`) };
+      return { ok: false, erreur: erreurIA("reponse_invalide", `La liaison avec ${fournisseur} s'est coupée en route.`) };
     }
     return { ok: false, erreur: erreurIA("fournisseur_indisponible", `${fournisseur} est injoignable pour l'instant.`) };
   } finally {

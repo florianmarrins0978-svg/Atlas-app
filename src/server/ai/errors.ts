@@ -22,6 +22,30 @@ export type TypeErreurIA =
 
 export type ErreurIA = { type: TypeErreurIA; message: string };
 
+/**
+ * CE QUI NE SE PAIE PAS : le fournisseur n'a rien reçu, ou l'a refusé sans le
+ * traiter (16 décembre 2026). Le compteur (`compteur.ts`) ne compte pas ces
+ * issues à l'artisan ; toutes les autres, si, parce que la réponse a pu être
+ * produite.
+ *
+ * **Ce sens est un contrat, tenu par celui qui nomme l'issue**
+ * (`appel-fournisseur.ts`) : `fournisseur_indisponible` n'y veut dire que
+ * « rien n'est arrivé chez lui » (connexion jamais établie, refus HTTP, ou
+ * fournisseur non implémenté). Une liaison coupée en route, où l'on ne sait
+ * pas, se nomme `reponse_invalide` : dans le doute, on compte.
+ */
+const RIEN_N_EST_FACTURE: ReadonlySet<TypeErreurIA> = new Set([
+  "cle_api_absente",
+  "cle_api_refusee",
+  "quota_depasse",
+  "credit_fournisseur_epuise",
+  "fournisseur_indisponible",
+]);
+
+export function rienNEstFacture(erreur: ErreurIA): boolean {
+  return RIEN_N_EST_FACTURE.has(erreur.type);
+}
+
 export function erreurIA(type: TypeErreurIA, message: string): ErreurIA {
   return { type, message };
 }

@@ -41147,23 +41147,50 @@ sous « panne » une réponse 200 illisible, parce que la lecture du JSON vivait
 dans le même `catch` que l'échec de la connexion. Les copies sont retirées ;
 le délai couvre désormais la réponse entière, corps compris.
 
-**Trois moments, trois noms**, parce que le nom décide de ce qui se paie :
-la connexion a échoué, rien n'est parti (`fournisseur_indisponible`) ; notre
-délai a coupé l'attente (`timeout`) ; une réponse est arrivée puis s'est
-coupée ou ne se lit pas (`reponse_invalide`).
+**Quatre moments, trois noms**, parce que le nom décide de ce qui se paie :
+la connexion n'a jamais été établie, son code le dit (`ECONNREFUSED`,
+`ENOTFOUND`…), rien n'est parti (`fournisseur_indisponible`) ; notre délai a
+coupé l'attente (`timeout`) ; la liaison s'est coupée après l'envoi, ou la
+cause est inconnue ; une réponse est arrivée puis ne se lit pas
+(`reponse_invalide`). **Dans le doute, on compte.**
 
 **Un refus ne se compte pas.** `compter` (`src/server/ai/compteur.ts`) laisse
-de côté ce que le fournisseur a refusé sans le traiter
-(`REFUS_DU_FOURNISSEUR` : clé absente ou refusée, débit, compte vide, connexion échouée).
-Avant, chaque photo de ticket réessayée pendant que le compte de Cause était
-vide mangeait le plafond de l'artisan (une image vaut des milliers de jetons).
-Un délai dépassé et une réponse illisible se comptent toujours : la réponse a pu être produite.
+de côté ce que le fournisseur n'a pas traité (`rienNEstFacture`, posé dans
+`errors.ts` à côté des types dont il fixe le sens : clé absente ou refusée,
+débit, compte vide, connexion jamais établie). Avant, chaque photo de ticket
+réessayée pendant que le compte de Cause était vide mangeait le plafond de
+l'artisan (une image vaut des milliers de jetons). Ce qui a pu être produit se
+compte toujours.
+
+**La phrase ne demande rien à l'artisan.** « Cause IA est en pause : le
+crédit Anthropic de Cause est épuisé. » Tous les comptes la lisent : elle dit
+que la panne est chez Cause, et nomme le compte à recharger pour celui qui le
+tient. Une première version disait « il se recharge sur le compte
+Anthropic », ce qui envoyait chaque artisan recharger un compte qui n'est pas
+le sien (relevé par la relecture indépendante du lot).
+
+**Le journal ne recopie rien de l'autre bout** : ni le corps, ni son message,
+ni le message d'une exception (celui d'une lecture de JSON recopie le début du
+corps). Le type et le code d'un refus n'y entrent que s'ils ont la forme d'un
+code (`pourLeJournal`).
+
+**`npm run verifier:ia -- --reseau` disait « oui » sur un compte vide** : il
+éprouvait la clé d'OpenAI par `/v1/models`, qui répond 200 sans crédit, avec sa
+propre copie du tri des refus. Il passe désormais par le fournisseur de
+l'application et un appel réel. Joué le 16 décembre contre le vrai OpenAI avec
+la clé de l'agent : « NON : Cause IA est en pause : le crédit OpenAI de Cause
+est épuisé. »
 
 **La phrase se rend telle quelle** quand elle dit quoi faire : `seDitTelQuel`
 (`errors.ts`) remplace les trois comparaisons à `credits_epuises` des dictées
 de coordonnées et de retouches et le cas de l'assistant.
 
-**Écarté.** Garder le code HTTP seul et changer le libellé du 429 : le 429
+**Écarté.** Faire dire par chaque fournisseur, dans un champ à part, si l'appel
+a pu être facturé : un champ de plus sur chaque erreur, à poser à la main dans
+une quarantaine d'appels, pour la même information que le nom de l'issue, dont
+le sens est désormais écrit à un seul endroit. Les refus d'avant l'envoi
+(message vide, aucune image) restent comptés : c'est le sens sûr, et leur
+estimation est presque nulle. Garder le code HTTP seul et changer le libellé du 429 : le 429
 d'OpenAI dit aussi bien une limite de débit qu'un compte vide, et le 400
 d'Anthropic une requête mal formée autant qu'un compte vide. Une alerte
 envoyée au patron quand un compte se vide : rien ne mesure ici son solde, et
@@ -41173,7 +41200,8 @@ la phrase à l'écran le dit au premier essai.
 d'Anthropic sans crédit, un 400 ordinaire qui n'est pas pris pour un compte
 vide, OpenAI sans crédit, une vraie limite de débit, la dictée sans crédit,
 et sur les cinq chemins une réponse illisible, un délai coupé, une connexion
-échouée ; rouges d'abord), `test-credits-ia-db.ts` (neuf refus, zéro compté ; un délai
+jamais établie, une liaison coupée en route ; un journal qui ne recopie pas un
+type de refus piégé ; rouges d'abord), `test-credits-ia-db.ts` (neuf refus, zéro compté ; un délai
 dépassé, compté).
 
 **Ce que le bilan a vérifié sans rien trouver**, sur une copie de la

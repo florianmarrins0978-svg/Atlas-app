@@ -161,7 +161,8 @@ export type ResultatRetouches =
    * prononcée (`providers/transcription/dev.ts`).
    */
   | { ok: false; raison: "transcription" | "vide" | "simulee" }
-  // Le plafond du mois : la phrase dit quand l'IA reprend (`compteur.ts`).
+  // Le plafond du mois ou le compte de Cause vide : la phrase dit quoi
+  // attendre (`seDitTelQuel`).
   | { ok: false; raison: "credits"; message: string };
 
 export async function lireRetouchesDictees(
