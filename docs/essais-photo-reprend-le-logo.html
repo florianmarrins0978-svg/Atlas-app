@@ -86,7 +86,7 @@
 </tr>
 <tr>
 <td><strong>La police</strong></td>
-<td>aucune police reconnue sur 25 documents : la liste de cinq ne contient pas ce que les modèles voient</td>
+<td>aucune police nommée sur 25 documents, par aucun modèle : la consigne leur interdit de nommer sans certitude. <strong>Corrigé le soir même, voir §9</strong></td>
 </tr>
 </tbody></table></div>
 <hr>
@@ -485,8 +485,8 @@
 <td>oui : le banc montre que le logo sort entier quand la page est redressée d'abord</td>
 </tr>
 <tr>
-<td>Carlito en sixième police, pour Calibri ?</td>
-<td>à toi : Calibri a été la police par défaut de Word de 2007 à 2023, donc celle de beaucoup de factures</td>
+<td>~~Carlito en sixième police, pour Calibri ?~~</td>
+<td><strong>remplacée par sa réponse du soir</strong> : <em>« il faut ajouter toutes les polices »</em>, voir §9</td>
 </tr>
 <tr>
 <td>corriger les défauts du §5 ?</td>
@@ -548,6 +548,60 @@
 </tr>
 </tbody></table></div>
 <p>La découpe seule : <code>python3 -I decouper.py &lt;image&gt; g,h,d,b &lt;sortie.png&gt;</code>.</p>
+<hr>
+<h2 id="9-corrigé-le-soir-même--la-police-et-ce-que-javais-dit-de-faux">9. Corrigé le soir même : la police, et ce que j'avais dit de faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Ta question :</strong> <em>« Et si le client veut reprendre exactement le modèle de son devis ? Il faut ajouter toutes les polices. »</em></p>
+<p><strong>Ce que j'avais écrit, et qui était faux.</strong> « La liste de cinq ne contient pas ce que les modèles voient. » En relisant les 100 réponses gardées (deux modèles, deux passages, 25 documents) : <strong>aucune ne nomme une police</strong>. Toutes rendent « nom : null ». La consigne de l'appli leur demande de ne nommer qu'avec certitude, et ils ne sont jamais certains. Même la facture inventée, écrite en Carlito (la jumelle de Calibri), n'a pas été nommée. <strong>Ajouter des polices, seul, ne changerait donc rien à la photo</strong> : il faut aussi changer la question.</p>
+<p><strong>Ce que j'avais proposé, et qui était déjà fait.</strong> Carlito n'est pas une police à ajouter : elle est dans l'appli depuis le 8 décembre, avec dix-huit autres, pour la mise en forme des descriptions « comme Word » (<code>FAMILLES_MISE_EN_FORME</code>, <code>src/lib/mise-en-forme.ts</code>). Les fichiers sont là, réduits, éprouvés par <code>test-polices-documents.ts</code>. Seule « L'allure de mes devis » n'en propose que cinq.</p>
+<p><strong>« Toutes les polices existantes » ne se peut pas, pour deux raisons :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la licence</td>
+<td>Calibri, Arial, Times, Helvetica, Garamond appartiennent à Microsoft ou Monotype. Les embarquer dans un PDF fait par Cause demande une licence que nous n'avons pas</td>
+</tr>
+<tr>
+<td>la reconnaissance</td>
+<td>un modèle ne distingue pas des milliers de polices sur une photo de téléphone : plus la liste est longue, plus il se trompe</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui se peut, et couvre presque tous les devis :</strong> les dix-neuf familles déjà dans l'appli. Celles de Word et d'Excel y ont leur jumelle libre, aux mêmes largeurs de lettres, donc le même texte tient sur les mêmes lignes :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Sur son devis</th>
+<th>Dans Cause</th>
+</tr></thead><tbody>
+<tr>
+<td>Calibri</td>
+<td>Carlito</td>
+</tr>
+<tr>
+<td>Arial, Helvetica</td>
+<td>Arimo</td>
+</tr>
+<tr>
+<td>Times New Roman</td>
+<td>Tinos</td>
+</tr>
+<tr>
+<td>Cambria</td>
+<td>Caladea</td>
+</tr>
+<tr>
+<td>Courier New</td>
+<td>Cousine</td>
+</tr>
+<tr>
+<td>Georgia</td>
+<td>Gelasio</td>
+</tr>
+</tbody></table></div>
+<p>Et celles des logiciels de devis : Roboto, Open Sans, Montserrat, Lato, Inter.</p>
+<p><strong>Ce qu'il faut changer pour que la photo la reprenne</strong> (pas éprouvé : plus de crédit OpenAI, pas de clé Anthropic ici) : demander au modèle à laquelle des dix-neuf le texte RESSEMBLE le plus, avec ses deux suivantes, puis montrer les trois, écrites avec le nom de l'artisan, pour qu'il choisisse à l'œil. Le modèle propose, l'artisan tranche.</p>
+<p><strong>« Exactement son modèle » a une limite qu'il faut dire.</strong> La photo reprend le logo et sa place, le fond, les couleurs, la police et les mentions. Elle ne reprend pas la DISPOSITION (où vont le client, les colonnes du tableau, les totaux) : tous les devis de Cause gardent la même, celle qui porte les mentions obligatoires à leur place. La copier serait un éditeur de modèles entier, que je ne recommande pas.</p>
+<p><strong>Ton choix du 7 septembre change.</strong> Tu avais ramené la liste de dix à cinq (« trois linéales neutres, c'est deux de trop »). Dix-neuf, c'est ta demande d'aujourd'hui : la maquette montrera si la liste reste lisible sur le téléphone.</p>
 </main>
 </body>
 </html>

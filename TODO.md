@@ -19,7 +19,7 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 | | |
 |---|---|
 | proposé | la photo reprend aussi le logo (découpé, montré, « Prendre ce logo » ou le garder), sa place dans l'en-tête (`doc_places`) et le fond de page avec sa visibilité |
-| à trancher par lui | Calibri : ajouter Carlito (jumelle libre de Calibri, mêmes chasses, licence OFL) en sixième police, ou la laisser à choisir à la main (il est passé à cinq le 7 septembre) |
+| ~~à trancher par lui~~ | ~~Calibri : ajouter Carlito en sixième police~~ **remplacé par sa réponse du soir** : *« Je pense qu'il faut ajouter toutes les polices »*. Carlito est DÉJÀ dans l'appli (8 décembre, `FAMILLES_MISE_EN_FORME`, dix-neuf familles) : ma question proposait d'ajouter ce qui y était. Voir l'entrée « La photo reprend la police » |
 | avant de coder | ~~la planche sur le vrai écran figé, donc un serveur ici : son « oui » d'abord~~ **posée le 16 décembre sur son « Oui »** (voir dessous) |
 
 **La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels, puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée).
@@ -33,7 +33,20 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 | ce qui s'ajoute | sous « Repris », le logo découpé dans une case, « Prendre ce logo » et « Garder le mien » (la ligne de « Mon logo » recopiée) |
 | décidé sans lui, et dit | rien ne remplace son logo sans son geste ; « Prendre » pose d'un coup le logo, sa place et le fond de page comme sur la photo ; « Garder le mien » ne touche à aucun des trois. La ligne « Les couleurs, la police et les mentions » devient « Le logo, les couleurs, la police et les mentions » (le texte, pas la place). La réserve commence par une majuscule et ne parle plus du logo |
 | à coder, s'il dit oui | au téléphone, AVANT l'envoi : trouver la feuille, la redresser (homographie, 1 600 pixels au plus), blanchir le papier d'une page venue d'une photo ; envoyer la page redressée, et l'action rend la boîte du logo et celle du fond en fractions de cette page (consigne : `banc/systeme-etendu.txt`). La découpe dans `src/lib/` en fonction PURE, recopiée de `decouper.py` qui fait référence (encre = écart à la couleur du papier, seuil réglé par zone, morceaux voisins ajoutés de proche en proche, zone vide = aucun logo), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit. Un logo découpé trop petit pour rester net : le dire (seuil à mesurer). La table claire : à trancher (demander une surface sombre, ou placer les coins à la main) |
-| sa question en suspens | Carlito pour Calibri (ligne du dessus) |
+| sa question en suspens | la planche elle-même ; la police a sa propre entrée |
+
+## ⏳ LA PHOTO REPREND LA POLICE : LES DIX-NEUF FAMILLES DANS « L'ALLURE » (16 décembre 2026) : MAQUETTE À FAIRE, ELLE DEMANDE UN SERVEUR, DONC SON « OUI »
+
+Sa demande : *« Et si le client veut reprendre exactement le modèle de son devis ? Je pense qu'il faut ajouter toutes les polices. »* Elle revient sur son choix du 7 septembre (de dix à cinq, `allure-documents.ts`) : c'est la sienne.
+
+| | |
+|---|---|
+| ce qui existe | dix-neuf familles libres, fichiers réduits et éprouvés, pour les descriptions (`FAMILLES_MISE_EN_FORME`, 8 décembre), dont les jumelles de Calibri, Arial, Times, Cambria, Courier, Georgia. `TYPOGRAPHIES` (l'allure) n'en propose que cinq, plus « celle d'aujourd'hui » |
+| refusé, et dit | « toutes les polices existantes » : Calibri, Arial, Times, Helvetica sont sous licence de Microsoft ou Monotype, non embarquables par Cause ; et un modèle ne distingue pas des milliers de polices sur une photo |
+| trouvé par le banc | aucun modèle ne nomme jamais une police (100 réponses sur 100 « nom : null »), parce que la consigne exige la certitude. Ajouter des polices sans changer la question ne change rien |
+| proposé | l'allure propose les dix-neuf (une seule liste pour les deux écrans, plus deux listes qui divergent) ; la lecture demande la plus proche parmi les dix-neuf et ses deux suivantes ; l'écran montre les trois, écrites avec son nom, il choisit à l'œil |
+| la limite à lui dire | la disposition (où vont client, tableau, totaux) ne se reprend pas : un seul gabarit, celui des mentions obligatoires |
+| avant de coder | la maquette sur le vrai écran « L'allure de mes devis », donc un serveur de démonstration ici : son « oui ». Puis la lecture éprouvée avec des crédits OpenAI ou sur son espace avec Claude. `TYPOGRAPHIES` sert le PDF : niveau 3 (devis), batterie avec son « oui » |
 
 ## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : NON CORRIGÉ, NIVEAU 3, ATTEND SON « OUI »
 
@@ -46,7 +59,7 @@ Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant T
 | « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
 | bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
 | accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | foncer l'accent jusqu'au contraste (il sert de couleur de TEXTE, `document-commun.ts`) |
-| police reconnue | 0 sur 25 | à revoir avec Carlito (question en attente) |
+| police nommée | 0 sur 25 : « nom : null » dans les 100 réponses, la consigne exige la certitude | voir l'entrée « La photo reprend la police » |
 
 Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
 
