@@ -11,7 +11,7 @@ import { revalidatePath } from "next/cache";
  * facture lisent leurs lignes UNE fois de ce rendu : ils revenaient de l'aperçu
  * ou de « Voir le PDF » sans le gras, le prix, la ligne ni le titre de la
  * visite, et le geste suivant réécrivait en base ce qu'ils montraient. Le gras
- * était effacé pour de bon, le titre de la facture aussi (§709, §710).
+ * était effacé pour de bon, le titre de la facture aussi (§712, §713).
  *
  * **Le chantier entier, et non l'écran qui écrit.** La facture se remplit sur
  * une page et se relit sur une autre ; le devis se montre à son écran, à son

@@ -26,7 +26,7 @@ export async function basculerSautDePageAction(
   const valide = cleDeSaut(cle);
   if (!valide) return { ok: false, raison: "Cette ligne ne se coupe pas." };
   // L'écran du devis montre ses sauts, et sa croix les BASCULE : revenu de
-  // l'aperçu sans eux, il rajoutait celui qu'on venait d'y retirer (§709).
+  // l'aperçu sans eux, il rajoutait celui qu'on venait d'y retirer (§712).
   const fait = await basculerSautDePage(ctx, devisId, valide);
   leChantierAChange();
   return fait;

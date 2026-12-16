@@ -9,7 +9,7 @@
  * avait été rendu au premier chargement (§391), et aucune écriture du devis
  * ne l'avait déclaré changé. L'écran revenait donc sans le gras, sans le prix
  * tapé, sans le titre ; et le premier geste suivant RÉÉCRIVAIT en base ce que
- * l'écran montrait, effaçant le gras pour de bon (`ARCHITECTURE.md` §709).
+ * l'écran montrait, effaçant le gras pour de bon (`ARCHITECTURE.md` §712).
  *
  * Chaque cas joue son geste au doigt, puis pose deux questions :
  *
@@ -256,7 +256,7 @@ async function main() {
 
   // **Sa ligne perdue du 16 décembre, rejouée avec l'aperçu au milieu.** *« J'ai
   // écrit un devis, j'ai ajouté une TVA à 10 et ma ligne s'est supprimée ! »*
-  // Sans l'aperçu, une dizaine de séquences ne l'ont pas reproduite (§708).
+  // Sans l'aperçu, une dizaine de séquences ne l'ont pas reproduite (§711).
   // Un devis NEUF ne porte que sa case ouverte au chargement : c'est ce rendu
   // que le retour ressortait, la ligne écrite entre-temps n'y était pas.
   for (const par of ["fleche", "navigateur"] as const) {

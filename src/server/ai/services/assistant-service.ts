@@ -5,7 +5,7 @@ import { jourIso, jourEnTitre } from "../../../lib/jour";
 import type { Ctx } from "../../repositories/context";
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import { outilsDisponibles, getOutil } from "../tools/registre";
-import type { ErreurIA } from "../errors";
+import { seDitTelQuel, type ErreurIA } from "../errors";
 import type { MessageConversation, DefinitionOutil } from "../providers/llm/interface";
 import type { ActionProposee, TypeActionProposee } from "../propositions";
 import { NOM_OUTIL_PROPOSITION, TYPES_ACTION_PROPOSEE } from "../propositions";
@@ -453,6 +453,9 @@ export async function poserQuestion(
 
 // Ne jamais exposer de détail technique (SDK, stack trace) à l'utilisateur.
 function messageErreurUtilisateur(erreur: ErreurIA): string {
+  // Le plafond du mois (la phrase porte sa date de reprise) ou le compte du
+  // fournisseur à recharger : leur phrase dit quoi faire.
+  if (seDitTelQuel(erreur)) return erreur.message;
   switch (erreur.type) {
     case "cle_api_absente":
     case "cle_api_refusee":
@@ -462,9 +465,6 @@ function messageErreurUtilisateur(erreur: ErreurIA): string {
       return "L'assistant met trop de temps à répondre. Réessayez.";
     case "quota_depasse":
       return "L'assistant a atteint sa limite d'utilisation pour l'instant.";
-    case "credits_epuises":
-      // La phrase porte la date de reprise (`phraseCreditsEpuises`).
-      return erreur.message;
     case "schema_invalide":
     case "reponse_invalide":
     default:

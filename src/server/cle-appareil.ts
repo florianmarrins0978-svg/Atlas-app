@@ -12,6 +12,7 @@ import { getEnv } from "./env";
 import { estBancDEssai } from "../profil-banc";
 import { origineWebAuthn, type OrigineWebAuthn } from "../lib/origine-webauthn";
 import { estRejeu, nommerAppareil, type RefusCle } from "../lib/cle-appareil";
+import { ouvrirDefi, scellerDefi } from "../lib/defi-scelle";
 import { ajouterCle, cleParIdentifiant, identifiantsDe, noterUsage } from "./repositories/cles-appareil";
 
 /**
@@ -93,14 +94,17 @@ export async function contexteWebAuthn(origineNavigateur?: string | null): Promi
  * vérifier sous un domaine différent de celui qui a servi à fabriquer la clé :
  * un refus incompréhensible, après un geste réussi.
  *
- * Le cookie est `httpOnly` : ce qu'on y range n'est pas modifiable depuis la
- * page, donc le suivre n'affaiblit rien.
+ * **Le cookie est SCELLÉ** (`src/lib/defi-scelle.ts`). Ce qui vivait ici
+ * disait : *« le cookie est `httpOnly` : ce qu'on y range n'est pas modifiable
+ * depuis la page, donc le suivre n'affaiblit rien »*. C'était vrai de la page,
+ * faux de celui qui frappe avec curl : il écrivait le défi et l'origine de son
+ * choix, et rejouait une réponse de clé interceptée (audit du 16 décembre
+ * 2026). Le sceau vient du serveur, l'échéance est dedans.
  */
-type DefiPose = { defi: string; origine: OrigineWebAuthn };
-
 async function poserDefi(nom: string, defi: string, origine: OrigineWebAuthn): Promise<void> {
   const boite = await cookies();
-  boite.set(nom, JSON.stringify({ defi, origine } satisfies DefiPose), {
+  const expireA = Date.now() + DEFI_DUREE_S * 1000;
+  boite.set(nom, scellerDefi({ defi, origine }, nom, getEnv().authSecret, expireA), {
     httpOnly: true,
     sameSite: "strict",
     secure: origine.origine.startsWith("https://"),
@@ -109,24 +113,18 @@ async function poserDefi(nom: string, defi: string, origine: OrigineWebAuthn): P
   });
 }
 
-async function prendreDefi(nom: string): Promise<DefiPose | null> {
+async function prendreDefi(nom: string): Promise<{ defi: string; origine: OrigineWebAuthn } | null> {
   const boite = await cookies();
   const valeur = boite.get(nom)?.value ?? null;
   // **Consommé à la lecture, réussite ou non.** Un défi qui survivrait à un
   // essai raté se rejouerait ; on préfère faire recommencer le geste.
   if (valeur) boite.delete(nom);
   if (!valeur) return null;
-  try {
-    const lu = JSON.parse(valeur) as Partial<DefiPose>;
-    if (typeof lu?.defi !== "string" || !lu.defi) return null;
-    if (typeof lu?.origine?.rpId !== "string" || typeof lu?.origine?.origine !== "string") return null;
-    return { defi: lu.defi, origine: lu.origine };
-  } catch {
-    // Un cookie d'avant cette version : il portait le défi nu. Le faire
-    // recommencer vaut mieux que de vérifier sous une origine devinée.
-    console.warn("[cle-appareil] défi illisible, geste à refaire");
-    return null;
-  }
+  const ouvert = ouvrirDefi(valeur, nom, getEnv().authSecret, Date.now());
+  // Expiré, d'avant le sceau, ou pas de nous : le geste se refait. Le dire
+  // au journal, sans recopier le cookie.
+  if (!ouvert) console.warn("[cle-appareil] défi refusé (expiré, non scellé ou altéré), geste à refaire");
+  return ouvert;
 }
 
 // ─── L'ENREGISTREMENT : poser une clé sur cet appareil ───────────────────────

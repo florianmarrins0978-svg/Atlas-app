@@ -47,7 +47,7 @@ async function essai(nom: string, fn: () => Promise<void>) {
  * Hors d'un serveur Next, `revalidatePath` lève APRÈS l'écriture : un geste
  * accepté se lit donc dans la base, pas dans la réponse. Un refus, lui, est
  * rendu avant, et se lit dans la réponse. Les écritures du devis déclarent
- * leur changement depuis le 16 décembre 2026 (§709) : l'en-tête aussi.
+ * leur changement depuis le 16 décembre 2026 (§712) : l'en-tête aussi.
  */
 async function accepte(geste: Promise<unknown>) {
   try {

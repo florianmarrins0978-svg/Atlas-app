@@ -7,8 +7,8 @@
  * Vingt-deux des vingt-cinq écritures de l'écran du devis ne le déclaraient
  * pas changé, ni les quatre de l'aperçu, ni aucune des vingt-huit de la
  * facture, ni l'envoi du devis : au retour, l'écran ressortait tel qu'au premier chargement, et le
- * geste suivant réécrivait en base ce qu'il montrait (`ARCHITECTURE.md` §709,
- * §710). Les suites navigateur éprouvent les gestes
+ * geste suivant réécrivait en base ce qu'il montrait (`ARCHITECTURE.md` §712,
+ * §713). Les suites navigateur éprouvent les gestes
  * (`test-devis-retour-apres-apercu-e2e.ts`, `test-facture-retour-apres-pdf-e2e.ts`) ;
  * celle-ci tient la règle pour la prochaine action qu'on écrira : chaque
  * action exportée appelle `leChantierAChange()` après son écriture, elle-même
@@ -94,7 +94,7 @@ for (const fichier of FICHIERS) {
       muettes,
       [],
       `Ces actions écrivent sans déclarer le chantier changé : au retour de l'aperçu ou du PDF, l'écran les ` +
-        `montrera d'avant et le geste suivant les défera (§709). Appeler leChantierAChange() après l'écriture : ` +
+        `montrera d'avant et le geste suivant les défera (§712). Appeler leChantierAChange() après l'écriture : ` +
         muettes.join(", ")
     );
   });

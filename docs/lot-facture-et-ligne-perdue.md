@@ -11,7 +11,7 @@ corriges et à la racine. »*
 | 2. La facture, même défaut que l'aperçu du devis | **Reproduit, et pire que prévu : trois pertes en base. Corrigé à la racine** | `src/app/chantiers/[id]/facture/actions.ts` |
 | 2 bis. L'envoi du devis, même cause (trouvé en testant) | **Reproduit, corrigé** | `src/app/chantiers/[id]/export/actions.ts` |
 | 3. Ta ligne supprimée après une TVA à 10 % | **Reproduite. C'était le défaut de l'aperçu, déjà corrigé ; un test la tient** | `scripts/test-devis-retour-apres-apercu-e2e.ts` |
-| Une seule batterie pour les trois lots | voir « La batterie » plus bas | |
+| Une seule batterie pour les trois lots | **Jouée : un rouge venu de mon lot 1, corrigé à la racine. Il en faut une 2ᵉ, sur ton « oui »** | voir « La batterie » plus bas |
 
 ## Lot 2 : ce que la facture faisait, mesuré sur l'ancien code
 
@@ -81,7 +81,30 @@ l'écran de secours qui existe déjà te propose de l'ouvrir d'un geste.
 
 ## La batterie
 
-*À compléter quand elle aura rendu son verdict.*
+Jouée le 16 décembre, sur les trois lots ensemble (niveau 3 : devis, facture,
+argent).
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, mémoire du dépôt, construction | vertes |
+| Suites base | **719 sur 720** |
+| Suites navigateur | **248 sur 249** |
+| Connexion derrière un proxy | verte |
+
+**Les deux rouges :**
+
+| Suite | D'où | Ce qui a été fait |
+|---|---|---|
+| `test-montant-de-ligne` | **mon lot 1** | Le compteur de gars d'un partenaire refaisait chez lui « hommes × temps », que la ligne de ton équipe calculait déjà. Deux écritures d'une règle que le client paie finissent par arrondir différemment. Une seule fonction désormais (`tempsDesHommes`, `src/lib/feuille-main-oeuvre.ts`), pour ton équipe comme pour un partenaire. Rien ne change sur le devis : 2 hommes × 2 jours font toujours 4 jours |
+| `test-le-client-s-est-trompe-e2e` | `main`, pas ce lot | Un défaut de date du test (il refusait « 1er »). Corrigé sur `main` par une autre session le même soir, et fusionné ici |
+
+**Pourquoi une 2ᵉ batterie, et pas un simple rejeu.** La correction touche une
+règle de prix du devis : c'est le niveau 3, et l'outil qui rejoue seulement ce
+qui a bougé refuse de s'en contenter (`verifier-ce-qui-a-bouge.ts` : « ce que
+le lot a changé atteint le niveau 3 »). Les suites du domaine sont vertes
+(`test-montant-de-ligne`, `test-feuille-main-oeuvre`, les deux suites base de
+la main d'œuvre), mais ce n'est pas la batterie. Les trois lots ne partent sur
+`main` qu'après elle.
 
 ## Ce qui reste ouvert
 

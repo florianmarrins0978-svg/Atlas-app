@@ -5,6 +5,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
 import { enregistrerObjet } from "@/server/storage";
+import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
@@ -44,6 +45,9 @@ import {
  */
 
 const NOM_PROVISOIRE = "Nouveau véhicule";
+
+/** Où se range un papier de véhicule : le dépôt y range, le classement n'en accepte pas d'autre. */
+const dossierDesPapiers = (entrepriseId: string) => `entreprises/${entrepriseId}/vehicules`;
 
 type Refus = { ok: false; raison: string };
 
@@ -147,7 +151,7 @@ export async function ajouterDocumentVehiculeAction(
       };
     }
 
-    const objet = await enregistrerObjet(`entreprises/${ctx.entrepriseId}/vehicules`, octets, extension, mimeRange);
+    const objet = await enregistrerObjet(dossierDesPapiers(ctx.entrepriseId), octets, extension, mimeRange);
     const cible = vehicule ?? (await creerVehicule(ctx, NOM_PROVISOIRE));
 
     if (rangement.statut === "inconnu") {
@@ -194,8 +198,7 @@ export async function classerDocumentVehiculeAction(
   if (!garde.ok) return garde;
   const { ctx } = garde;
   if (!NATURES_DOCUMENT_VEHICULE.includes(nature)) return { ok: false, raison: "Choisissez le papier." };
-  const dossier = `entreprises/${ctx.entrepriseId}/vehicules/`;
-  if (!cle.startsWith(dossier) || cle.includes("..") || !typeDuDocument(cle)) return { ok: false, raison: "Ce document est introuvable." };
+  if (!cleDuDossier(cle, dossierDesPapiers(ctx.entrepriseId)) || !typeDuDocument(cle)) return { ok: false, raison: "Ce document est introuvable." };
   try {
     const v = await mettreAJourVehicule(ctx, vehiculeId, papierRange(nature, cle));
     if (!v) return { ok: false, raison: "Ce véhicule n’existe plus." };

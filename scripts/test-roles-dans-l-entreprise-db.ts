@@ -135,7 +135,7 @@ async function main() {
 
   await essai("E2 : le PATRON change toujours l'en-tête de son devis", async () => {
     await sous(patron);
-    // Hors d'un serveur Next, la déclaration du devis changé (§709) lève
+    // Hors d'un serveur Next, la déclaration du devis changé (§712) lève
     // APRÈS l'écriture : c'est la base qui dit si elle est passée.
     await majEmetteurAction({ telephone: "06 11 22 33 44" }).catch((e: Error) => {
       if (!/static generation store missing/.test(e.message)) throw e;

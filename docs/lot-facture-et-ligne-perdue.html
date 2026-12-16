@@ -83,8 +83,8 @@
 </tr>
 <tr>
 <td>Une seule batterie pour les trois lots</td>
+<td><strong>Jouée : un rouge venu de mon lot 1, corrigé à la racine. Il en faut une 2ᵉ, sur ton « oui »</strong></td>
 <td>voir « La batterie » plus bas</td>
-<td></td>
 </tr>
 </tbody></table></div>
 <h2 id="lot-2--ce-que-la-facture-faisait-mesuré-sur-lancien-code">Lot 2 : ce que la facture faisait, mesuré sur l'ancien code</h2>
@@ -151,7 +151,46 @@
 <p><strong>Un risque, dit franchement</strong> : sur la facture, « Enregistrer et ouvrir » (quand tu tapes le numéro d'un client qui n'en avait pas) attend maintenant ce rendu avant d'ouvrir ta messagerie. Un iPhone peut refuser d'ouvrir une messagerie qui tarde après le geste. Pas mesuré sur un iPhone ; si ça arrive, l'écran de secours qui existe déjà te propose de l'ouvrir d'un geste.</p>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><em>À compléter quand elle aura rendu son verdict.</em></p>
+<p>Jouée le 16 décembre, sur les trois lots ensemble (niveau 3 : devis, facture, argent).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, mémoire du dépôt, construction</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Suites base</td>
+<td><strong>719 sur 720</strong></td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td><strong>248 sur 249</strong></td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les deux rouges :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>D'où</th>
+<th>Ce qui a été fait</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-montant-de-ligne</code></td>
+<td><strong>mon lot 1</strong></td>
+<td>Le compteur de gars d'un partenaire refaisait chez lui « hommes × temps », que la ligne de ton équipe calculait déjà. Deux écritures d'une règle que le client paie finissent par arrondir différemment. Une seule fonction désormais (<code>tempsDesHommes</code>, <code>src/lib/feuille-main-oeuvre.ts</code>), pour ton équipe comme pour un partenaire. Rien ne change sur le devis : 2 hommes × 2 jours font toujours 4 jours</td>
+</tr>
+<tr>
+<td><code>test-le-client-s-est-trompe-e2e</code></td>
+<td><code>main</code>, pas ce lot</td>
+<td>Un défaut de date du test (il refusait « 1er »). Corrigé sur <code>main</code> par une autre session le même soir, et fusionné ici</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pourquoi une 2ᵉ batterie, et pas un simple rejeu.</strong> La correction touche une règle de prix du devis : c'est le niveau 3, et l'outil qui rejoue seulement ce qui a bougé refuse de s'en contenter (<code>verifier-ce-qui-a-bouge.ts</code> : « ce que le lot a changé atteint le niveau 3 »). Les suites du domaine sont vertes (<code>test-montant-de-ligne</code>, <code>test-feuille-main-oeuvre</code>, les deux suites base de la main d'œuvre), mais ce n'est pas la batterie. Les trois lots ne partent sur <code>main</code> qu'après elle.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>

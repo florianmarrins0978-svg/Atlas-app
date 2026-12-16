@@ -4,7 +4,7 @@
  * **Le même défaut que le devis, côté facture — 16 décembre 2026.** Sa
  * remarque du jour portait sur le devis : *« Quand je clique sur aperçu et que
  * je reviens en arrière, le gras souligné du devis a disparu. »* La cause
- * (`ARCHITECTURE.md` §709) n'avait rien de propre au devis : au RETOUR,
+ * (`ARCHITECTURE.md` §712) n'avait rien de propre au devis : au RETOUR,
  * Next.js ressort l'écran tel qu'il avait été rendu au chargement, tant
  * qu'aucune écriture ne l'a déclaré changé. Les écritures de la facture n'en
  * déclaraient aucune.
