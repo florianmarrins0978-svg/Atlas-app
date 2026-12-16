@@ -5,7 +5,7 @@ import { ecrireDernierVerdict, lireDernierVerdict, ilYA } from "./_dernier-verdi
 import { jouerEnGardantLaSortie } from "./_jouer-etape";
 import { bilanDuJournal } from "./_bilan-suites.mjs";
 import { commitCourant, baseDuLot, lireLesReponses } from "./_temoin-de-main.mjs";
-import { cheminsDuLot, estUnPlancher, evaluerLeLot, porteUneGravite, rougesToleres } from "./_niveau-de-risque.mjs";
+import { cheminsDuLot, cheminsOuLeLotABouge, estUnPlancher, evaluerLeLot, porteUneGravite, rougesToleres } from "./_niveau-de-risque.mjs";
 import { suitesDesRoutes } from "./_suites-ciblees.mjs";
 import { construireLeGraphe } from "./_rayon-impact.mjs";
 import { rencontreReelle, rougesApresComplement, suitesDuComplement } from "./_apres-fusion.mjs";
@@ -108,7 +108,13 @@ const rencontre = rencontreReelle({ fichiersDuLot, fichiersDuDelta: bouge, graph
 // **Ce que le lot apporte et ce que `main` apporte ne se doivent pas la même
 // chose** (`_ce-qui-a-bouge.mjs`, `ARCHITECTURE.md` §382) : la gravité de
 // `main` a déjà été éprouvée par `main`. Seul son PLANCHER refait le sol.
-const part = partagerLaRencontre({ fichiers: rencontre.fichiers, fichiersDuLot });
+// **Le lot n'a bougé que là où SA part a bougé** (16 décembre 2026) : un
+// fichier qu'il touche et que `main` a changé loin de lui est une rencontre,
+// pas un lot changé (`cheminsOuLeLotABouge`).
+const part = partagerLaRencontre({
+  fichiers: rencontre.fichiers,
+  fichiersDuLot: cheminsOuLeLotABouge(RACINE, precedent.commit, fichiersDuLot),
+});
 const zone = evaluerLeLot(rencontre.fichiers, { racine: RACINE, graphe });
 const niveauDuLot = evaluerLeLot(part.duLot, { racine: RACINE, graphe }).niveau;
 const plancherVenuDeMain = part.venuDeMain.filter(estUnPlancher);

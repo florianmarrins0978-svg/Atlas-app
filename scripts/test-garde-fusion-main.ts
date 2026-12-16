@@ -10,6 +10,7 @@ import {
   commandeDuNiveau,
   dossierDeLaCommande,
   evaluerLeLot,
+  memePartDuLot,
   poussseVersMain,
   rougesToleres,
   verdictSuffit,
@@ -397,6 +398,18 @@ cas("git -C <dossier> désigne CE dossier — relatif, absolu, ou entre guilleme
 console.log("\n=== Le verdict doit être VERT, au bon niveau, sur CET arbre ===");
 
 const VERT_3 = { quand: 2_000, vert: true, niveau: 3 };
+
+// La part du lot ne s'absout que prouvée : un diff vide ou illisible d'un
+// côté (un fichier non suivi, git qui ne répond pas) ne vaut jamais « la
+// même ». Seuls les numéros de ligne et les empreintes de blob s'ignorent.
+cas("une part du lot vide ou illisible ne vaut jamais « la même »", () => {
+  const diff = "diff --git a/x.ts b/x.ts\nindex 1111..2222 100644\n--- a/x.ts\n+++ b/x.ts\n@@ -1,3 +1,3 @@\n a\n-b\n+c\n d\n";
+  const deplace = diff.replace("index 1111..2222", "index 3333..4444").replace("@@ -1,3 +1,3 @@", "@@ -40,3 +40,3 @@");
+  assert.equal(memePartDuLot(diff, deplace), true, "la même part, déplacée par main, n'est pas reconnue");
+  assert.equal(memePartDuLot(diff, diff.replace("+c", "+c ")), false, "une espace ajoutée par le lot est passée pour rien");
+  assert.equal(memePartDuLot("", ""), false);
+  assert.equal(memePartDuLot(null, diff), false);
+});
 
 cas("aucune vérification jouée : refus", () => {
   const { suffit, raison } = verdictSuffit(null, { niveau: 3 });
@@ -894,6 +907,72 @@ try {
       const change = jouer(`git -C "${d}" push origin HEAD:main`);
       assert.ok(change.refuse);
       assert.match(change.message, /le lot a changé/, "un lot modifié après son verdict est passé");
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  // **Le 16 décembre 2026**, sa réponse : *« tu vas pas rejouer une batterie
+  // juste pour un truc qui a été modifié »*. Une session voisine avait changé
+  // l'écran du devis complet, que ce lot touchait aussi, loin de sa part à
+  // lui. Le garde comptait le fichier comme « changé par le lot » parce que le
+  // lot l'avait touché un jour, et réclamait la batterie entière. Ce qui dit
+  // si le LOT a bougé, c'est SA part du fichier, pas le nom du fichier.
+  cas("main qui touche un fichier du lot, loin de sa part, ne redemande pas la batterie", () => {
+    const d = mkdtempSync(path.join(tmpdir(), "atlas-partage-"));
+    const g = (...a: string[]) => execFileSync("git", ["-C", d, ...a], { stdio: "ignore" });
+    const lignes = (n: number, change: Record<number, string>) =>
+      Array.from({ length: n }, (_, i) => change[i] ?? `export const l${i} = ${i};`).join("\n") + "\n";
+    const verdictDe = (racine: string) =>
+      writeFileSync(
+        path.join(racine, FICHIER_VERDICT),
+        JSON.stringify({
+          quand: Date.now(),
+          vert: true,
+          niveau: 3,
+          empreinte: [...empreinteDesSources(racine)],
+          commit: execFileSync("git", ["-C", racine, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+        })
+      );
+    try {
+      g("init", "-q", "-b", "main");
+      g("config", "user.email", "essai@atlas.test");
+      g("config", "user.name", "Épreuve");
+      g("config", "core.autocrlf", "false");
+      mkdirSync(path.join(d, "src", "lib"), { recursive: true });
+      writeFileSync(path.join(d, "src/lib/partage.ts"), lignes(30, {}));
+      g("add", "-A");
+      g("commit", "-qm", "socle");
+      g("update-ref", "refs/remotes/origin/main", "HEAD");
+
+      // Le lot change la ligne 2, et il est éprouvé au vert.
+      g("checkout", "-q", "-b", "lot");
+      writeFileSync(path.join(d, "src/lib/partage.ts"), lignes(30, { 2: "export const l2 = 200;" }));
+      g("add", "-A");
+      g("commit", "-qm", "le lot");
+      verdictDe(d);
+
+      // La session voisine change la ligne 25 du MÊME fichier ; on refusionne.
+      g("checkout", "-q", "main");
+      writeFileSync(path.join(d, "src/lib/partage.ts"), lignes(30, { 25: "export const l25 = 2500;" }));
+      g("add", "-A");
+      g("commit", "-qm", "le lot d'a côté");
+      g("update-ref", "refs/remotes/origin/main", "HEAD");
+      g("checkout", "-q", "lot");
+      g("merge", "-q", "--no-edit", "main");
+
+      const apresFusion = jouer(`git -C "${d}" push origin HEAD:main`);
+      assert.ok(apresFusion.refuse, "la rencontre avec main n'avait jamais été mesurée");
+      assert.doesNotMatch(apresFusion.message, /le lot a changé/, "la part de main dans un fichier du lot a été mise sur le dos du lot");
+      assert.match(apresFusion.message, /verifier-ce-qui-a-bouge/, "le remède annoncé n'est pas le rattrapage");
+
+      // Sa part à lui, elle, ne s'absout pas : si elle bouge, on remesure.
+      writeFileSync(
+        path.join(d, "src/lib/partage.ts"),
+        lignes(30, { 2: "export const l2 = 201;", 25: "export const l25 = 2500;" })
+      );
+      const change = jouer(`git -C "${d}" push origin HEAD:main`);
+      assert.match(change.message, /le lot a changé/, "la part du lot a changé après son verdict, et elle est passée");
     } finally {
       rmSync(d, { recursive: true, force: true });
     }

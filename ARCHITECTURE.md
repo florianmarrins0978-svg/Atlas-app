@@ -41674,3 +41674,37 @@ la conversion `Number(data.totalTtc)` du PDF qui avait fait recalculer
 l'acompte en virgule flottante. `lignesConditionsDevis` ne prend plus qu'une
 chaîne.
 
+
+## §716 : Un fichier que le lot et `main` ont touché tous deux n'a bougé par le lot que si SA part a bougé
+
+**Sa réponse du 16 décembre 2026**, devant une seconde batterie entière : *« tu
+vas pas rejouer une batterie juste pour un truc qui a été modifié. Tu rejoues
+seulement les modifications. »*
+
+**Le défaut.** Après une fusion de `main`, le rattrapage
+(`verifier-ce-qui-a-bouge.ts`) et le garde de `main` (`quiABouge`) rangeaient
+un fichier remué dans « le lot a changé » dès que le lot l'avait touché un
+jour. Une session voisine avait modifié l'écran du devis complet, ses actions
+et le prix d'achat, loin de la part de ce lot : trois fichiers d'argent,
+donc niveau 3, donc la batterie entière, pour du code que seul `main` avait
+apporté et que son propre garde-fou avait déjà mesuré. C'est la boucle du 17
+septembre (§380), revenue par la porte des fichiers partagés.
+
+**La règle.** `cheminsOuLeLotABouge` (`scripts/_niveau-de-risque.mjs`), seule,
+lue par les deux contrôles : un fichier du lot n'a bougé par le lot que si SA
+part, ce qu'il change par rapport à `main`, diffère entre le verdict
+(`base d'alors..commit du verdict`) et maintenant (`base d'aujourd'hui..arbre`).
+Ne s'ignorent que les numéros de ligne et les empreintes de blob
+(`memePartDuLot`) : le contexte et les espaces comptent. Sinon le fichier est
+une rencontre, et la rencontre se rejoue (ses suites, les suites du fond pour
+la gravité venue de `main`).
+
+**Le doute garde le fichier dans le lot** : pas de commit au verdict, git
+muet, une part vide d'un côté (un fichier non suivi ne se lit pas), un
+changement de `main` assez proche pour entrer dans le contexte. Ce sens-là
+coûte une batterie ; l'autre laisserait passer une régression.
+
+**Ce qui a été supprimé** : rien de plus qu'une condition. Les deux contrôles
+gardent leur logique, et l'appartenance au lot ne se décide plus par le seul
+nom du fichier. Rouge d'abord : `test-garde-fusion-main.ts`, « main qui touche
+un fichier du lot, loin de sa part, ne redemande pas la batterie ».
