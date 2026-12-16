@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-16
+
+- **Planche « Le fond, sur quelles pages »** (`appli/soignee/fond-sur-quelles-pages.html`, sa demande du 16 décembre : *« il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition »*). Posée sur le vrai écran « Placer mon logo » figé, fond allumé : sous la visibilité du fond, « Sur le devis et la facture », « Sur les conditions générales », « Sur le formulaire de rétractation », allumés par défaut. Chacun pilote sa page dans « Ce que reçoit ton client », les trois vraies pages du devis de la démo composées par l'appli avec et sans fond ; « En fond de page » éteint retire le fond partout, sa case et son cadre. Chaque geste répond (`parcourir.mjs`), et la barre d'onglets garde la zone du bas de l'iPhone. Rien dans `src/`.
+
 ## 2026-12-15
 
 - **Un prix dicté fait ce que fait un prix écrit, et la technique dite compte** (sa demande du 15 décembre : *« je veux qu'à la dictée ça fonctionne aussi »*, puis le cyprès en démontage à son prix, `ARCHITECTURE.md` §704). Dicté, « pose de pavé, 30 m², 1 500 € » donnait une ligne « 1 × 1 500 € » et ne créait aucun tarif ; il donne « 30 m² × 50 € » et le tarif « Pose de pavé, 50 € le m² ». « 50 € le mètre carré » se lit comme un prix à l'unité, que le code multiplie ; dit sans la surface, il est signalé « à vérifier ». La ligne ajoutée au micro du devis apprend aussi. « Démontage d'un cyprès, 45 cm, 1 200 € » inscrit 1 200 € dans sa case démontage 40 à 50 cm (seuls ses réponses à l'arrêt comptaient ; la technique dite était perdue, et sans prix dicté la ligne ne prenait même pas celui de sa grille). « 45 cm au pied » ne passe plus pour « abattage au pied », « 65 cm de diamètre 1 arbre » ne se lit plus « diamètre 1 », et « Engazonnement (12,5 m²) » ne laisse plus « 12,5 m² » dans la désignation. Sur ce devis, le prix dit passe avant ses tarifs ; son tarif à lui et sa case à lui ne bougent pas. Ce qui évite : refaire à la main, après chaque dictée, ce qu'il venait de dire.
