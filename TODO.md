@@ -1,5 +1,19 @@
 # Prochaines tâches
 
+## ⏳ `test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE
+
+Le cas « une photo couchée par son téléphone se range debout » tombe sur « la photo n'a pas été rangée pour le fond » : `changerFondAction` n'a rien écrit. Mesuré sur le lot des corrections à la racine, qui ne touche rien de cet écran :
+
+| Ce qui a tourné avant elle | Elle |
+|---|---|
+| suites base, puis 126 suites navigateur (rattrapage) | rouge |
+| suites base seules, puis elle (rattrapage) | rouge |
+| rien (`npm run test:e2e -- --seulement placer-mon-logo`) | verte |
+| rien, sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) | verte des deux côtés |
+| rien (rattrapage sans suites base) | verte |
+
+Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
+
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
 Sa demande : *« fais un check-up complet de l'application »*, après le ticket de gasoil qui ne se lisait plus. Le détail : `docs/bilan-production-scaleway.md`. Corrigé dans le lot : la clé de la photo du ticket rangée sur S3 sous une forme que l'enregistrement refusait (§709, cause probable de son ticket), un compte vide chez Anthropic ou OpenAI se dit pour ce qu'il est et un refus du fournisseur ne se compte plus à l'artisan (§708), le défi de Face ID scellé (§710), `test-personne-db` rejoint la CI. Reste :
