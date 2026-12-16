@@ -97,3 +97,40 @@ Banking pour la suite) : un tableau, quatre lignes, le prix pour 10, 100 et
 
 Envoie-moi en deux lignes le prix et la réponse à la question 3. Je mets à jour
 `docs/A-FAIRE.md` §13 avec ton accord, et je prépare le comparatif.
+
+## Ce que Bridge a proposé, le 16 décembre
+
+Relevé de sa main, le soir du rendez-vous. **Pas encore écrit par Bridge.**
+
+| | |
+|---|---|
+| le forfait | 300 € par mois, jusqu'à 200 artisans reliés |
+| au delà | 1,40 € par artisan en plus, ou un autre forfait |
+| l'agrément | celui de Bridge couvre tout, Cause n'a rien à demander |
+| le geste commercial | 3 mois offerts, puis 150 € par mois pendant 3 mois |
+
+### Ce que ça coûte vraiment
+
+La première année : 0 € × 3, plus 150 € × 3, plus 300 € × 6, soit **2 250 €**
+(hors taxes, à vérifier sur la proposition).
+
+| artisans reliés | coût par artisan et par mois, au plein tarif | face à la formule Artisan (39 € HT) |
+|---|---|---|
+| 5 | 60 € | plus cher que l'abonnement lui même |
+| 20 | 15 € | 38 % de l'abonnement |
+| 50 | 6 € | 15 % |
+| 200 | 1,50 € | 4 % |
+
+**Le forfait n'est bon qu'à partir d'une cinquantaine d'artisans.** En dessous,
+c'est le minimum de 300 € qui coûte, pas le service.
+
+### Ce qui manque avant de signer, à lui demander par écrit
+
+1. **Les 3 mois offerts partent de quand ?** Du jour où la banque est ouverte
+   aux artisans, pas de la signature. Le branchement prend du temps, et des
+   mois gratuits passés sans artisan ne servent à rien.
+2. **La durée d'engagement**, et le préavis pour arrêter.
+3. **Le prix suit les artisans tant qu'on est sous le seuil** : par exemple
+   1,50 € par artisan relié, avec 150 € de plafond, jusqu'à ce que le forfait
+   devienne plus avantageux. C'est la demande qui compte le plus.
+4. Le contrat RGPD et la liste des banques pro couvertes (questions 4 et 8).
