@@ -111,6 +111,89 @@ cas("une police RETIRÉE n'est pas approchée : elle se dit non reconnue", () =>
   assert.equal(typographieDepuisNom("Libre Baskerville"), null);
 });
 
+// ─── CE QUI APPARTIENT À L'ENTREPRISE PHOTOGRAPHIÉE NE SE REPREND PAS ─────
+//
+// 16 décembre 2026, mesuré sur 25 vrais documents (`docs/essais-photo-reprend-
+// le-logo.md` §5) : 8 bas de page rendaient le SIRET, l'adresse ou le RCS du
+// document photographié, et 5 « moyens de paiement » un IBAN, dont un complet
+// avec son BIC. L'action les écrit dans SES réglages, sans étape de plus : ses
+// devis auraient porté l'identité d'une autre entreprise, et ses clients
+// auraient payé sur le compte d'un autre.
+
+const avecConditions = (conditions: Record<string, unknown>) => {
+  const o = JSON.parse(BON) as Record<string, Record<string, unknown>>;
+  return JSON.stringify({ ...o, conditions: { ...o.conditions, ...conditions } });
+};
+const lu = (conditions: Record<string, unknown>) => {
+  const r = lireReponseAllure(avecConditions(conditions));
+  assert.equal(r.ok, true);
+  if (!r.ok) throw new Error("lecture refusée");
+  return r.allure;
+};
+
+cas("un IBAN dans les moyens de paiement n'est PAS repris, et se dit", () => {
+  for (const moyens of [
+    "Virement IBAN FR76 3000 6000 0112 3456 7890 189, BIC AGRIFRPP882",
+    "Virement sur FR7630006000011234567890189",
+    "Chèque ou virement (RIB sur demande : 30006 00001 12345678901 89)",
+    "Virement, BIC : CCBPFRPPMTG",
+  ]) {
+    const a = lu({ moyens_paiement: moyens });
+    assert.equal(a.conditions.moyensPaiement, null, `repris : « ${moyens} »`);
+    assert.match(a.reserve ?? "", /moyens de paiement/, `rien ne le dit pour « ${moyens} »`);
+  }
+});
+
+cas("des moyens de paiement sans numéro de compte se reprennent tels quels", () => {
+  for (const moyens of ["Virement, chèque", "Virement bancaire ou espèces", "Chèque à l'ordre de Eden Nature", "Carte bancaire, virement à 30 jours"]) {
+    assert.equal(lu({ moyens_paiement: moyens }).conditions.moyensPaiement, moyens);
+  }
+});
+
+cas("un bas de page qui porte l'identité d'une entreprise n'est PAS repris, et se dit", () => {
+  for (const pied of [
+    "SARL Les Jardins du Val, capital 10 000 €, RCS Nanterre 512 345 678",
+    "SIRET 512 345 678 00021",
+    "Les Jardins du Val, 12 rue des Lilas, 92000 Nanterre",
+    "Tél. 01 46 12 34 56",
+    "contact@jardins-du-val.fr",
+    "N° TVA intracommunautaire FR12 512345678",
+    "Merci de votre confiance. Jardins du Val, 06 12 34 56 78",
+  ]) {
+    const a = lu({ pied });
+    assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
+    assert.match(a.reserve ?? "", /bas de page/, `rien ne le dit pour « ${pied} »`);
+  }
+});
+
+cas("la mention de franchise de TVA ne se reprend pas d'une photo : elle suit ses réglages", () => {
+  for (const pied of ["TVA non applicable, art. 293 B du CGI", "TVA non applicable article 293B du Code général des impôts"]) {
+    const a = lu({ pied });
+    assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
+    assert.match(a.reserve ?? "", /TVA/, `rien ne le dit pour « ${pied} »`);
+  }
+});
+
+cas("un bas de page sans contenu (« Page 1 », « Signature ») tombe sans bruit", () => {
+  for (const pied of ["Page 1", "Page 1/2", "page 2 sur 3", "Signature", "Bon pour accord", "Lu et approuvé"]) {
+    const a = lu({ pied });
+    assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
+    assert.doesNotMatch(a.reserve ?? "", /bas de page/, `réserve inutile pour « ${pied} »`);
+  }
+});
+
+cas("une vraie formule de bas de page se reprend telle quelle", () => {
+  for (const pied of [
+    "Bien à vous, Eden Nature",
+    "Merci de votre confiance, à très bientôt",
+    "Devis gratuit, valable un mois",
+    "Nous restons à votre disposition pour tout renseignement.",
+  ]) {
+    const a = lu({ pied });
+    assert.equal(a.conditions.textePied, pied);
+  }
+});
+
 cas("un genre seul (« serif ») n'est PAS une police : null", () => {
   assert.equal(typographieDepuisNom("serif"), null);
   assert.equal(typographieDepuisNom("une police avec empattements"), null);

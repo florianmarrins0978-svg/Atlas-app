@@ -62,6 +62,7 @@ Champs attendus :
 Règles ABSOLUES :
 - Tu ne DEVINES jamais. Un champ que tu ne lis pas clairement vaut null.
 - Tu ne rends NI les lignes, NI les prix, NI le nom du client : seulement l'allure et les conditions.
+- "pied" ne porte JAMAIS l'identité de l'entreprise (SIRET, RCS, capital, adresse, téléphone, e-mail) ni une mention de TVA. "moyens_paiement" ne porte JAMAIS d'IBAN, de BIC ni de numéro de compte.
 - Les couleurs sont en hexadécimal "#rrggbb". Les pourcentages et durées sont des nombres.`;
 
 const CONSIGNE = "Décris l'allure de ce document et rends l'objet JSON demandé.";
@@ -96,6 +97,44 @@ export function typographieDepuisNom(nom: string | null): string | null {
  * une couleur au hasard : elle vaut `null`, et le champ d'avant restera. Un
  * acompte hors bornes tombe. Chaque perte se dit en réserve.
  */
+/**
+ * CE QUI APPARTIENT À L'ENTREPRISE PHOTOGRAPHIÉE NE SE REPREND PAS.
+ *
+ * Mesuré le 16 décembre 2026 sur 25 vrais documents, deux modèles
+ * (`docs/essais-photo-reprend-le-logo.md` §5) : 8 bas de page rendaient le
+ * SIRET, l'adresse ou le RCS du document, 5 « moyens de paiement » un IBAN,
+ * dont un complet avec son BIC. L'action de la photo les écrit dans SES
+ * réglages sans autre étape : ses devis portaient l'identité d'un autre, et ses
+ * clients auraient payé sur le compte d'un autre. La consigne le demande au
+ * modèle ; ces règles le garantissent, parce qu'un modèle ne garantit rien.
+ */
+const NUMERO_DE_COMPTE: RegExp[] = [
+  /\b(?:iban|bic|swift|rib)\b/i,
+  // Un IBAN, groupé par quatre ou d'un bloc : deux lettres, deux chiffres, et la suite.
+  /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,}/,
+  // Dix chiffres et plus, même espacés : aucun moyen de paiement n'en a besoin.
+  /\d(?:[\s.-]?\d){9,}/,
+];
+const COORDONNEES: RegExp[] = [
+  /\b(?:siret|siren|rcs|r\.c\.s|capital|ape|naf|tva\s+intra\w*)\b/i,
+  /\bn°\s*(?:de\s+)?tva\b/i,
+  // Un SIREN, seul ou en tête d'un SIRET.
+  /\b\d{3}\s?\d{3}\s?\d{3}\b/,
+  /(?:\+33\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/,
+  /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/,
+  // Un code postal suivi d'une ville, ou un numéro suivi d'une voie.
+  /\b\d{5}\s+[A-ZÀ-Ý]/,
+  /\b\d{1,4}\s*(?:bis|ter)?,?\s+(?:rue|avenue|av\.|boulevard|bd|chemin|allée|impasse|place|route|quai|cours)\b/i,
+  ...NUMERO_DE_COMPTE,
+];
+/** La franchise se dit par SON réglage de TVA (`franchise-tva.ts`), jamais par une photo. */
+const MENTION_DE_TVA = /\b293\s*B\b|tva\s+non\s+applicable/i;
+/** Ce que le modèle prend pour un bas de page et qui n'en est pas un. */
+const SANS_CONTENU =
+  /^(?:page\s*\d+(?:\s*(?:\/|sur)\s*\d+)?|signature(?:\s+du\s+client)?|bon\s+pour\s+accord|lu\s+et\s+approuvé)\s*[.:]?$/i;
+
+const porte = (texte: string, motifs: RegExp[]) => motifs.some((m) => m.test(texte));
+
 export function lireReponseAllure(texte: string): ResultatAllure {
   const debut = texte.indexOf("{");
   const fin = texte.lastIndexOf("}");
@@ -146,6 +185,23 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   }
 
   const c = (brut.conditions ?? {}) as Record<string, unknown>;
+
+  let moyensPaiement = chaine(c.moyens_paiement);
+  if (moyensPaiement !== null && porte(moyensPaiement, NUMERO_DE_COMPTE)) {
+    moyensPaiement = null;
+    reserves.push("les moyens de paiement ne sont pas repris (ils portaient un numéro de compte)");
+  }
+  let textePied = chaine(c.pied);
+  if (textePied !== null && SANS_CONTENU.test(textePied)) {
+    // Rien de perdu : « Page 1 » n'était pas une mention.
+    textePied = null;
+  } else if (textePied !== null && MENTION_DE_TVA.test(textePied)) {
+    textePied = null;
+    reserves.push("la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)");
+  } else if (textePied !== null && porte(textePied, COORDONNEES)) {
+    textePied = null;
+    reserves.push("le bas de page n’est pas repris (il portait les coordonnées d’une entreprise)");
+  }
   const validiteJours = dansBornes(nombre(c.validite_jours), BORNES.validiteJours);
   const acompteBrut = dansBornes(nombre(c.acompte_pourcent), BORNES.acomptePourcent);
   const delaiPaiementJours = dansBornes(nombre(c.delai_paiement_jours), BORNES.delaiPaiementJours);
@@ -155,9 +211,9 @@ export function lireReponseAllure(texte: string): ResultatAllure {
     // devient « 30 »), pour passer par la même validation que l'écran.
     acomptePourcent: acompteBrut === null ? null : String(acompteBrut),
     delaiPaiementJours,
-    moyensPaiement: chaine(c.moyens_paiement),
+    moyensPaiement,
     rappelerPenalites: booleen(c.penalites),
-    textePied: chaine(c.pied),
+    textePied,
   };
 
   // **Le logo se dit toujours**, parce qu'on ne sait pas le reprendre d'une
