@@ -96,12 +96,23 @@ function prixPositif(prix: string | null | undefined): string | null {
 }
 
 /**
+ * Des hommes sur une durée : le temps que la ligne compte, et que le client
+ * paie. 2 hommes × 2 jours font 4 jours d'homme. **La seule écriture de cette
+ * règle**, pour son équipe comme pour un partenaire payé au temps : écrite
+ * deux fois, elle finirait par arrondir différemment selon qui travaille
+ * (`CLAUDE.md` §3).
+ */
+function tempsDesHommes(hommes: number, duree: number): Decimal {
+  return new Decimal(Math.max(0, hommes)).times(Math.max(0, duree)).toDecimalPlaces(2);
+}
+
+/**
  * Son équipe : des jours d'homme au prix du jour par homme — comme l'écrit la
  * préparation du devis (`propositionAvecMainOeuvre`, mode « ligne »), pour que
  * la même main d'œuvre se lise pareil, dictée ou ajoutée à la main.
  */
 export function ligneDeSonEquipe(hommes: number, jours: number, tarifJour: string | null): LigneDeMainOeuvre {
-  const journees = new Decimal(Math.max(0, hommes)).times(Math.max(0, jours)).toDecimalPlaces(2);
+  const journees = tempsDesHommes(hommes, jours);
   return {
     libelle: LIBELLE_LIGNE_MAIN_DOEUVRE,
     quantite: journees.toString(),
@@ -282,10 +293,10 @@ export function mainOeuvreDUnPartenaire(
   quantite: number,
   hommes = 1
 ): { ligne: LigneDeMainOeuvre; montant: string | null; calcul: string } {
-  // Ses gars multiplient le temps : 2 hommes × 2 jours font 4 jours sur la
-  // ligne, à son prix de la journée. Le client lit des jours, comme il les paie.
+  // Ses gars multiplient le temps, comme ceux de son équipe : la ligne porte
+  // des jours, à son prix de la journée. Le client lit des jours, comme il les paie.
   const bras = seCompteEnHommes(p.unite) && Number.isInteger(hommes) && hommes > 1 ? hommes : 1;
-  const ligne = ligneDeSonPartenaire(p, new Decimal(quantite).times(bras).toNumber());
+  const ligne = ligneDeSonPartenaire(p, tempsDesHommes(bras, quantite).toNumber());
   return {
     ligne,
     montant: montantDeLaMainOeuvre(ligne),
