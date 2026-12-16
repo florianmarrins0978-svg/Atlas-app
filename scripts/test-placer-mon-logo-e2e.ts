@@ -15,6 +15,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { Pool } from "pg";
+import sharp from "sharp";
 import type { Page, Request } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
@@ -478,6 +479,29 @@ async function main() {
     const apres = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === false);
     assert.equal(apres?.fond?.autre, false, "« Mon logo » n'a pas rendu son logo au fond");
     assert.equal(await fondEnBase(), null, "l'image du fond est restée rangée alors que rien ne la lit plus");
+    await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  // Trouvé par la batterie de types de logo du 16 décembre 2026 : une photo de
+  // téléphone, pixels couchés et EXIF qui dit de la redresser, était debout à
+  // l'écran et couchée sur le devis. Le téléphone la repeint debout (`logoPret`).
+  await cas("une photo couchée par son téléphone se range debout, et l'écran la pose debout", async () => {
+    const couchee = await sharp({ create: { width: 300, height: 400, channels: 3, background: { r: 40, g: 110, b: 60 } } })
+      .rotate(-90)
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+    await page.setInputFiles('[data-atlas="placer-fond-fichier"]', { name: "photo.jpg", mimeType: "image/jpeg", buffer: couchee });
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === true);
+    assert.equal(lu?.fond?.autre, true, "la photo n'a pas été rangée pour le fond");
+    const cle = await fondEnBase();
+    assert.ok(cle, "la photo n'est pas rangée");
+    const rangee = await sharp(`${process.cwd()}/.storage/${cle}`).metadata();
+    assert.deepEqual([rangee.width, rangee.height, rangee.orientation ?? 1], [300, 400, 1], "la photo est rangée couchée");
+    const fond = await page.locator('[data-atlas="placer-fond"]').boundingBox();
+    assert.ok(fond && fond.width < fond.height, `à l'écran, le fond n'est pas debout (${fond?.width} × ${fond?.height})`);
+    await page.click('[data-atlas="placer-fond-mon-logo"]');
+    await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === false);
     await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
   });
 

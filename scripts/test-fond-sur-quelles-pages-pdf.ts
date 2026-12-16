@@ -17,6 +17,7 @@ import {
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, TITRE_CONDITIONS_GENERALES } from "../src/lib/conditions-generales";
 import { TITRE_FORMULAIRE } from "../src/lib/retractation";
 import { retirerMetadonnees } from "../src/lib/exif";
+import { logoCouche } from "../src/lib/allure-documents";
 
 /**
  * LE FOND, SUR QUELLES PAGES — sa planche du 16 décembre 2026
@@ -284,6 +285,24 @@ async function main() {
   await cas("la feuille de chantier ne porte le fond sur aucune page, quels que soient ses choix", async () => {
     const { trace } = await composerDevisPdf(DEVIS, { sansChiffrage: true, logo: couleurs.logo, places: avecFond(4, sur({})) });
     assert.equal(trace.imagesDeFond.length, 0);
+  });
+
+  /**
+   * LA PHOTO COUCHÉE (16 décembre 2026, trouvée par cette batterie). Un
+   * téléphone range les pixels de côté et écrit dans l'EXIF de la redresser ;
+   * le navigateur le fait, le lecteur du PDF non : son logo était debout à
+   * l'écran et couché sur le devis, en tête comme en fond. Le téléphone la
+   * repeint donc debout avant de l'envoyer (`logoPret`), et le serveur refuse
+   * d'en ranger une couchée (`logoCouche`).
+   */
+  await cas("une photo de téléphone couchée se reconnaît, et repeinte debout le papier la lit debout", async () => {
+    const couchee = rangee("JPEG couché", await (await dessin(300, 400)).rotate(-90).jpeg().withMetadata({ orientation: 6 }).toBuffer(), "image/jpeg");
+    assert.deepEqual(await tailleDuLogo(couchee.logo), { largeur: 400, hauteur: 300 }, "le lecteur du PDF la lit debout : ce cas ne prouve plus rien");
+    assert.equal(logoCouche(couchee.logo.octets, "image/jpeg"), true, "une photo couchée passe pour droite");
+    const repeinte = rangee("JPEG repeint", await sharp(Buffer.from(couchee.logo.octets)).rotate().jpeg().toBuffer(), "image/jpeg");
+    assert.equal(logoCouche(repeinte.logo.octets, "image/jpeg"), false, "repeinte, elle passe encore pour couchée");
+    assert.deepEqual(await tailleDuLogo(repeinte.logo), { largeur: 300, hauteur: 400 });
+    for (const image of images) assert.equal(logoCouche(image.logo.octets, image.logo.mime), false, `${image.nom} passe pour couchée`);
   });
 
   for (const image of images) {

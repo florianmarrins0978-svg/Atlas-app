@@ -306,6 +306,41 @@ function orientationExif(app1: Uint8Array): number | null {
   return null;
 }
 
+/**
+ * L'orientation d'une photo JPEG (2 à 8), ou null : droite, sans EXIF, ou pas
+ * un JPEG lisible. Seul le premier APP1 EXIF compte, et rien n'est lu après le
+ * début du balayage.
+ *
+ * **Pour le logo** (16 décembre 2026) : le navigateur redresse une photo
+ * couchée, le lecteur du PDF non (`logoCouche`).
+ */
+export function orientationDuJpeg(octets: Uint8Array): number | null {
+  if (octets.length < 4 || octets[0] !== 0xff || octets[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 3 < octets.length) {
+    const marqueur = octets[i + 1];
+    // Un octet qui n'ouvre pas de segment, ou un remplissage : on avance d'un.
+    if (octets[i] !== 0xff || marqueur === 0xff) {
+      i++;
+      continue;
+    }
+    if (marqueur === 0xda || marqueur === 0xd9) return null;
+    if (marqueur === 0xd8 || (marqueur >= 0xd0 && marqueur <= 0xd7) || marqueur === 0x01) {
+      i += 2;
+      continue;
+    }
+    const longueur = (octets[i + 2] << 8) | octets[i + 3];
+    const fin = i + 2 + longueur;
+    if (longueur < 2 || fin > octets.length) return null;
+    if (marqueur === 0xe1) {
+      const orientation = orientationExif(octets.subarray(i + 4, fin));
+      if (orientation !== null) return orientation;
+    }
+    i = fin;
+  }
+  return null;
+}
+
 /** Un APP1 qui ne porte que l'orientation, grand-boutiste, une seule entrée. */
 function segmentOrientation(orientation: number): Uint8Array {
   const charge = [
