@@ -22,7 +22,9 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 | à trancher par lui | Calibri : ajouter Carlito (jumelle libre de Calibri, mêmes chasses, licence OFL) en sixième police, ou la laisser à choisir à la main (il est passé à cinq le 7 septembre) |
 | avant de coder | ~~la planche sur le vrai écran figé, donc un serveur ici : son « oui » d'abord~~ **posée le 16 décembre sur son « Oui »** (voir dessous) |
 
-**La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels (lignes presque toutes sombres = bandeau d'écran, filets de tableau comblés), puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée). Pas éprouvé : une photo de papier (ombres, page de travers).
+**La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels, puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée).
+
+**Le banc d'essai, même jour, sur sa demande** (*« du plus simple au plus compliqué, tu vérifies chaque étape »*) : compte rendu `docs/essais-photo-reprend-le-logo.md`, outils dans `banc/`. 19 devis, 13 photos de papier fabriquées, gpt-4o, 4.1, 5.2 et 5.5. **Il corrige deux affirmations du dessus** : la feuille ne se trouve plus par les lignes sombres (la table passait pour du papier) mais par la plus grande plage claire, trous bouchés ; et les cadres du modèle sur l'image BRUTE sont trop mauvais (recouvrement 0,23 pour gpt-4o, 0,73 pour gpt-5.5, découpes souvent fausses sur photo). **Redresser la page d'abord, puis la lire** : décision juste 26 fois sur 26 pour les quatre modèles, 11 logos sur 11 découpés entiers à chaque répétition, fond trouvé 26 fois sur 26, cinq logos posés à leur place dans le vrai devis. Échouent encore : la feuille sur une table claire (coins faux de 11 à 20 %), l'ombre de la main avec le cadre lâche de gpt-4o ; une petite photo donne un logo flou. Pas éprouvé : Claude (aucune clé ici), de vraies photos de papier.
 
 **Planche** : `appli/soignee/photo-reprend-le-logo.html`, sur le VRAI écran « L'allure de mes devis » figé après le vrai geste (« Photographier ma facture », lecture réelle par gpt-4o : il rend mot pour mot sa capture), une facture INVENTÉE au nom d'Atelier Démo (`facture-photo.html`, logo `logo-photo.svg`) et la vraie première page du devis de la démo (`genererPdfPourApercu`). Refaire : `photographier.mjs`, `decouper.py`, `figer.mjs` (serveur avec `LLM_PROVIDER=openai`, `NODE_USE_ENV_PROXY=1`), `rendre.mts` de `fond-sur-quelles-pages`, `composer.mjs`.
 
@@ -30,8 +32,25 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 |---|---|
 | ce qui s'ajoute | sous « Repris », le logo découpé dans une case, « Prendre ce logo » et « Garder le mien » (la ligne de « Mon logo » recopiée) |
 | décidé sans lui, et dit | rien ne remplace son logo sans son geste ; « Prendre » pose d'un coup le logo, sa place et le fond de page comme sur la photo ; « Garder le mien » ne touche à aucun des trois. La ligne « Les couleurs, la police et les mentions » devient « Le logo, les couleurs, la police et les mentions » (le texte, pas la place). La réserve commence par une majuscule et ne parle plus du logo |
-| à coder, s'il dit oui | l'action rend la boîte du logo et celle du fond en fractions de la feuille (le `SYSTEME` les demande) ; la découpe dans `src/lib/` en fonction PURE sur des pixels gris (éprouvée sans navigateur), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit |
+| à coder, s'il dit oui | au téléphone, AVANT l'envoi : trouver la feuille, la redresser (homographie, 1 600 pixels au plus), blanchir le papier d'une page venue d'une photo ; envoyer la page redressée, et l'action rend la boîte du logo et celle du fond en fractions de cette page (consigne : `banc/systeme-etendu.txt`). La découpe dans `src/lib/` en fonction PURE, recopiée de `decouper.py` qui fait référence (encre = écart à la couleur du papier, seuil réglé par zone, morceaux voisins ajoutés de proche en proche, zone vide = aucun logo), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit. Un logo découpé trop petit pour rester net : le dire (seuil à mesurer). La table claire : à trancher (demander une surface sombre, ou placer les coins à la main) |
 | sa question en suspens | Carlito pour Calibri (ligne du dessus) |
+
+## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : NON CORRIGÉ, NIVEAU 3, ATTEND SON « OUI »
+
+Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
+
+| Défaut | Mesuré | Correction proposée |
+|---|---|---|
+| bas de page = SIRET, adresse, RCS du document photographié | 8 sur 25 (les deux modèles) | refuser un `textePied` qui porte SIRET, SIREN, RCS, capital, adresse, téléphone ou e-mail |
+| un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
+| « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
+| bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
+| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | foncer l'accent jusqu'au contraste (il sert de couleur de TEXTE, `document-commun.ts`) |
+| police reconnue | 0 sur 25 | à revoir avec Carlito (question en attente) |
+
+Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
+
+**Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : `npm run verifier:ia -- --reseau` sur son espace.
 
 ## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
@@ -105,24 +124,6 @@ Sur son « oui » : `test-envoyer-en-pdf-e2e` rouge sur le code d'avant (5 sur
 au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
 proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
 lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
-
-## ⏳ LES PLANCHES FIGÉES CACHENT LEURS BOUTONS SOUS LA BARRE, SUR IPHONE (16 décembre 2026)
-
-Sa capture : *« Les boutons sont coupés »*, sur
-`appli/soignee/un-paiement-note-va-partout.html`. La racine est dans
-`scripts/planche-figee/composer.mjs` : il recopiait `--atlas-barre` tel que
-l'appli l'avait mesuré en JavaScript, dans un navigateur sans indicateur
-d'accueil (48 ou 51 px). La planche n'a plus de script pour remesurer ; sur
-son iPhone la barre grandit de `env(safe-area-inset-bottom)` (85 px) et tout
-ce qui se pose sur la variable (capsules, barres d'enregistrement) passe
-dessous.
-
-| | |
-|---|---|
-| sa planche | **corrigée sur `main`** (`c475e1e`), vérifiée sous 34 px de zone émulée (`Emulation.setSafeAreaInsetsOverride`) : la capsule finit 20 px au-dessus de la barre, 14 px dessous avant |
-| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `test-planche-figee-barre.ts`, sur sa branche, le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
-| les 60 autres planches | portent la même hauteur figée à la racine (`grep -rlE '<html[^>]*--atlas-barre: ?[1-9][0-9]*px' appli/`) ; à repasser par `styleDeLaRacine` s'il le demande, aucune n'a été touchée |
-| `appli/scripts/zoom-sur-la-facture/composer.mjs` | écrit `styleHtml: "--atlas-barre: 48px;"` à la main, même défaut |
 
 ## ⏳ LA PAGE DES OUTILS DU SITE DE VENTE FAIT TOMBER LA PUBLICATION, AU HASARD (relevé le 15 décembre 2026)
 
@@ -5526,7 +5527,7 @@ Ce que l'essai a appris, et qui servira au parcours de ses clients :
 
 **Ce qui reste, et qui n'est pas du code** : le contrat pour ses clients (`docs/A-FAIRE.md` §13) ; sans lui, Enable Banking ne relie que les comptes du propriétaire de l'application. **Ce que la suite ne fait pas** : une vraie notification poussée quand Atlas est fermé (la banque se lit quand quelqu'un ouvre l'accueil, Ma TVA ou Ma banque, une fois par demi-heure au plus) ; un virement qui paie deux factures se note à la main (aucune proposition) ; un paiement retiré depuis Ma TVA laisse son virement « confirmé ».
 
-**Devis Powens, reçu le 14 décembre 2026** (Anass Bennis, par mail à contact@cause.fr, sa capture) : abonnement fixe, « quelques centaines d'euros par mois » au démarrage, environ 10 000 € HT par an en vitesse de croisière ; il couvre la technologie, les banques, l'infrastructure et une enveloppe de consommation. Rapporté aux prix de Cause (Artisan 39 € HT par mois), 300 € par mois demandent huit abonnés entiers pour payer la seule lecture des virements, qui reste un confort : « Noter un paiement » marche sans elle. Proposé à lui : décliner pour l'instant, et demander à Enable Banking, déjà branché (`src/server/banque/enable-banking.ts`), son prix de production. Leur base de connaissances le dit au compte relié par mois, sans grille publique ; un minimum mensuel est cité par des tiers, non vérifié. Bridge : « à partir de 499 € par mois » selon un article de 2026, non vérifié.
+**Devis Powens, reçu le 14 décembre 2026, refusé par lui le 16 décembre (« 2 non »)** (Anass Bennis, par mail à contact@cause.fr, sa capture) : abonnement fixe, « quelques centaines d'euros par mois » au démarrage, environ 10 000 € HT par an en vitesse de croisière ; il couvre la technologie, les banques, l'infrastructure et une enveloppe de consommation. Rapporté aux prix de Cause (Artisan 39 € HT par mois), 300 € par mois demandent huit abonnés entiers pour payer la seule lecture des virements, qui reste un confort : « Noter un paiement » marche sans elle. Proposé à lui : décliner pour l'instant, et demander à Enable Banking, déjà branché (`src/server/banque/enable-banking.ts`), son prix de production. Leur base de connaissances le dit au compte relié par mois, sans grille publique ; un minimum mensuel est cité par des tiers, non vérifié. Bridge : « à partir de 499 € par mois » selon un article de 2026, non vérifié.
 
 **Agrément pour Bridge et la plateforme agréée, vérifié le 15 décembre 2026** (`docs/bridge-pdp-pennylane-conformite.md`) : aucun pour Cause. Bridge fournit le service à l'artisan, qui désigne Cause comme « Tiers Utilisateur » (leurs conditions, préambule et article 6) ; confiance 80 %, faute du contrat partenaire, non public. Une solution compatible n'est pas immatriculée (fiches des impôts). Pennylane passe lui aussi par Powens ou Bridge. **À lui** : le message à Bridge (statut d'agent exigé ou non, entreprise individuelle couverte, prix), dans le document.
 
