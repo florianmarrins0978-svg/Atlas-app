@@ -36,9 +36,12 @@ La ligne corrigée disparaît de « Nouveau » dès qu'elle l'a revue (validée 
 | `test-passage-du-comptable.ts` | la règle seule : corrigée depuis sa visite oui, corrigée avant non, encore rejetée non, pièce retirée non, le plus récent d'abord, « 1 ligne » et « 2 lignes » | 9 sur 9, rouge avant le code |
 | `test-attestation-comptable.ts` | la signature se relit pareil aux deux portes : un dessin en PNG, borné en taille, sinon « Signez à nouveau » | 11 sur 11 |
 | `test-verification-comptable-db.ts`, `test-retour-comptable-db.ts`, `test-attestation-comptable-db.ts`, `test-actions-gardees-db.ts` | le lien n'a pas bougé ; sa nouvelle action dit quelle garde la tient (sa connexion, relue à chaque appui) | 13, 7, 8 sur autant, vert |
-| `test-acces-comptable-e2e.ts` | dans un vrai navigateur : elle signe depuis son espace, télécharge le PDF, vous le lisez dans Mes dossiers ; puis « 1 ligne corrigée depuis votre rejet. » mène à sa vérification | écrite, jouée par la batterie commune |
+| `test-acces-comptable-e2e.ts` | dans un vrai navigateur, sur un écran de téléphone : elle rejette, signe depuis son espace, télécharge le PDF, vous le lisez dans Mes dossiers ; puis « 1 ligne corrigée depuis votre rejet. » mène à sa vérification, où la ligne attend en tête | 16 sur 16 |
+| les quatre autres suites navigateur de la comptable (le lien, l'attestation par le lien, le renvoi, Mes dossiers) | rien n'a bougé pour qui passe par le lien | 7, 10, 8 et 15 sur autant |
 
-La batterie complète n'a pas été jouée par moi : elle est commune aux trois sessions, sur votre consigne.
+Ces suites ont été jouées sur votre demande du 16 décembre (*« fais-moi des tests dans un vrai navigateur »*), sur la base d'essai de mon espace de travail : 56 essais sur 56, du premier coup. Les six écrans touchés ont été photographiés pendant le parcours et regardés : rien ne déborde, rien n'est coupé.
+
+La batterie complète (toute l'application) n'a pas encore été jouée : elle attend votre accord.
 
 ## Ce qui a été dit et qui était faux
 
@@ -49,4 +52,4 @@ Le document du 15 décembre (`docs/lot-la-comptable-rejette.md`) disait que l'at
 | Point | Qui |
 |---|---|
 | « Le dossier de clôture » dans « À traiter » chez elle | attend que Cause prépare une clôture |
-| Regarder l'écran pour de bon | la batterie commune le joue ; je n'ai pas lancé de serveur ici sans votre accord |
+| La batterie complète de l'application, puis `main` | votre accord |
