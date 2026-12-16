@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE FOND, SUR QUELLES PAGES, ET LA PHOTO COUCHÉE (16 décembre 2026)
+
+`ARCHITECTURE.md` §706, aucune migration. Avant d'y toucher :
+
+- **une page sait son genre** (`ctx.genre` dans `composerDocument`) ; une annexe neuve déclare le sien (`AnnexeDocument.genre`), et un genre neuf s'ajoute à `GENRES_DE_PAGE`, que `lireFond` relit en liste fermée : la place d'un compte qui n'a pas le genre neuf doit alors dire ce qu'il vaut, sinon `lireFond` refuse le fond entier ;
+- **le genre se pose AVANT `pageSuivante`** : les pages de suite d'une annexe longue en héritent (`test-fond-sur-quelles-pages-pdf.ts` rougit sinon) ;
+- **une image qui part dans un PDF entre par `logoPret`** : c'est lui qui repeint debout une photo couchée, et le serveur refuse d'en ranger une (`logoCouche`). Une porte neuve qui range une image pour le papier doit faire de même, ou la photo de téléphone partira de côté ;
+- **« Placer » montre toujours le fond**, quels que soient les interrupteurs : son papier se compose sans places, l'écran le peint.
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 
 `ARCHITECTURE.md` §705, migration 0236. Avant d'y toucher :

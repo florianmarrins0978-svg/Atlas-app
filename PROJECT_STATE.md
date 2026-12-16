@@ -1,5 +1,9 @@
 # État du projet
 
+## LE FOND, SUR QUELLES PAGES (16 décembre 2026) : CODÉ, BATTERIE À JOUER
+
+Sa planche validée (*« Très bien la planche »*) : trois interrupteurs sous « En fond de page » de « Placer mon logo », le devis et la facture, les conditions générales, le formulaire de rétractation, allumés par défaut. Le PDF pose le fond selon le genre de chaque page. Éprouvé sur quatorze sortes d'images, ce qui a trouvé la photo de téléphone couchée sur le devis : redressée à l'entrée. `ARCHITECTURE.md` §706, `docs/lot-fond-sur-quelles-pages.md`. Reste dans `TODO.md` : les logos déjà rangés couchés, les autres photos posées dans un PDF.
+
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Le règlement noté sur la facture est la seule source d'un encaissement : chacun au compte de son moyen (512, 5112, 5115, 530, 471), la ligne de la banque ne fait que le remettre. Sans banque reliée, un chèque noté entre enfin au FEC. Le Check up et le « oui » relient la remise d'un règlement déjà noté (migration 0236, expand seul). « Encaissé » du PDF compte tous les règlements. `ARCHITECTURE.md` §705, `docs/lot-un-paiement-note-va-partout.md`. La simulation d'un mois (`test-dossier-simule-db.ts`) : 14 rouges sur 18 avant, 18 sur 18 après. Rejoué le jour même sur sa demande, sans défaut trouvé : 55 suites comptables vertes, le format du FEC relu ligne par ligne, et une simulation de deux mois avec un arrêt, la TVA aux débits et la franchise (`test-dossier-deux-mois-db.ts`, `docs/lot-series-de-tests-du-dossier.md`). Niveau 3 (argent, migration) : 713 sur 713 suites base, 245 sur 246 navigateur (le rouge, `test-le-client-s-est-trompe-e2e`, rougit aussi sur `main`), connexion derrière un proxy au vert. Reste ouvert : `TODO.md`.
