@@ -41162,3 +41162,46 @@ le refuser (un texte inventé). Vu rouge avant la correction : la taille
 (300 × 200 au lieu de 200 × 300), le logo (son coin à 31 points au lieu de 82),
 la page importée. Les 249 JPEG de `public/` n'ont aucune étiquette qui tourne :
 le plan d'arrosage sort identique.
+
+## §709 : Un fichier d'`appli/` n'est une maquette que si rien ne le charge ni ne le compile
+
+**Sa réponse « Ensuite code »** (16 décembre 2026) au troisième point ouvert du
+§707 : `scripts/_niveau-de-risque.mjs` tenait tout `appli/` pour inerte
+(niveau 1, relire le rendu suffit).
+
+**Deux trous derrière un seul chemin.** Le premier était connu : `tsconfig.json`
+compile tout `.ts`, `.tsx` et `.mts`, `appli/` compris, et
+`appli/scripts/fond-sur-quelles-pages/rendre.mts` a fait rougir les Types de
+`main` le 16 décembre sans qu'aucun contrôle l'ait compilé avant. Le second a
+été trouvé en relisant la règle : **l'écran de l'arrosage charge ses vues 3D
+depuis `appli/`** (`Nourrice3D.tsx`, `Robinet3D.tsx`, par `import()` et
+`new URL()`). 49 fichiers d'`appli/nourrice-3d/`, `appli/robinet-3d/` et
+`appli/vendor/` s'exécutent chez lui, et un changement de l'un d'eux passait
+au niveau 1.
+
+**La racine : le chemin ne dit pas ce qui s'exécute.** Le graphe d'imports
+(`scripts/_rayon-impact.mjs`) suit désormais ce que `src/` charge hors de
+`src/`, puis ce que ces fichiers chargent à leur tour, de proche en proche ;
+`chargeurs(f)` rend les fichiers de `src/` qui le chargent. Dans
+`evaluerLeLot`, un tel fichier atteint ce que ses chargeurs atteignent : leur
+rayon, leurs écrans, et la gravité de son propre nom. `neSExecutePas` et
+`porteUneGravite` prennent le graphe : un fichier chargé n'est plus une
+maquette, quel que soit son dossier. Un `.ts`, `.tsx` ou `.mts` d'`appli/` que
+rien ne charge est de l'outillage (niveau 2). Le reste d'`appli/` reste au
+niveau 1.
+
+**Ce que cela coûte.** Les vues 3D de l'arrosage passent au niveau 3 : aucune
+suite navigateur n'ouvre `/paysage/dossiers-arrosage`, donc rien ne pourrait
+regarder l'écran qu'elles changent (la règle d'avant, appliquée à ce qu'elle
+ne voyait pas). C'est le niveau qu'aurait un changement de `Nourrice3D.tsx`.
+
+**Écarté.** Une liste des dossiers d'`appli/` que le produit charge : elle
+aurait oublié le suivant, et une liste qui abaisse le niveau est refusée
+(`.claude/rules/testing.md`). Tenir tout `appli/` pour de l'outillage : les
+vues 3D auraient eu le niveau 2 sans qu'aucune suite regarde l'écran.
+
+**Ce qui le tient.** `scripts/test-garde-fusion-main.ts`, trois cas rouges
+d'abord : sur un graphe fabriqué, un fichier chargé prend le rayon, les écrans
+et la gravité de qui le charge, et un script de planche compilé vaut 2 ; sur
+le vrai dépôt, la scène de la nourrice (importée par la vue du robinet, pas
+par l'écran) et l'image d'ambiance chargée par `new URL()` sont vues.

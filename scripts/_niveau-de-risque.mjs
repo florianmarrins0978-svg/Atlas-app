@@ -167,9 +167,24 @@ const ARGENT = [
  */
 const INERTE = [/^docs\//, /^appli\//, /\.md$/i];
 
-/** Ce chemin s'exécute-t-il dans le produit ? La gravité ne se lit que là. */
-export function neSExecutePas(chemin) {
-  return INERTE.some((m) => m.test(String(chemin).replace(/\\/g, "/")));
+/**
+ * Ce que `tsconfig.json` compile : tout `.ts`, `.tsx` et `.mts`, `appli/` compris.
+ * Un script de planche ne s'exécute pas dans le produit, mais une faute de
+ * type y fait rougir les Types de tout le monde : le 16 décembre 2026,
+ * `appli/scripts/fond-sur-quelles-pages/rendre.mts` l'a fait sur `main`.
+ */
+const COMPILÉ = /\.(ts|tsx|mts|cts)$/;
+
+/**
+ * Ce chemin s'exécute-t-il dans le produit ? La gravité ne se lit que là.
+ *
+ * **Le chemin ne suffit plus — 16 décembre 2026.** L'écran de l'arrosage
+ * charge ses vues 3D depuis `appli/` : ce que le produit charge s'exécute chez
+ * lui, quel que soit le dossier. Le graphe le dit (`chargeurs`).
+ */
+export function neSExecutePas(chemin, graphe) {
+  const c = String(chemin).replace(/\\/g, "/");
+  return INERTE.some((m) => m.test(c)) && graphe.chargeurs(c).length === 0;
 }
 
 const teste = (motifs, chemin) => motifs.some((m) => (Array.isArray(m) ? m[0] : m).test(chemin));
@@ -194,11 +209,11 @@ export function estUnPlancher(chemin) {
 }
 
 /** La gravité d'un chemin — l'argent ou la sécurité — sans rien décider avec. */
-export function porteUneGravite(chemin) {
+export function porteUneGravite(chemin, graphe) {
   const c = String(chemin).replace(/\\/g, "/");
   // Une maquette, un document : rien à éprouver, donc rien à remesurer quand
   // `main` les apporte sous un lot (`verifier-ce-qui-a-bouge`).
-  if (neSExecutePas(c)) return false;
+  if (neSExecutePas(c, graphe)) return false;
   return teste(SÉCURITÉ, c) || teste(ARGENT, c);
 }
 
@@ -245,7 +260,7 @@ export function evaluerLeLot(chemins, { racine, graphe } = {}) {
     // **La gravité se lit sur ce qui S'EXÉCUTE.** Une maquette ne facture
     // personne : son nom la désignait, et cinquante minutes partaient pour un
     // fichier qu'aucune étape ne regarde (21 septembre 2026).
-    if (porteUneGravite(chemin)) {
+    if (porteUneGravite(chemin, g)) {
       if (teste(SÉCURITÉ, chemin)) monter(3, "authentification, sessions, isolation ou rôles");
       if (teste(ARGENT, chemin)) monter(3, "l'argent : facturation, TVA, devis ou règlements");
     }
@@ -258,8 +273,19 @@ export function evaluerLeLot(chemins, { racine, graphe } = {}) {
       for (const p of points) atteints.add(p);
       rayonMaximal = Math.max(rayonMaximal, points.length);
       monter(points.length >= RAYON_MAXIMAL_DU_NIVEAU_2 ? 3 : 2, `rayon de ${points.length} point(s) d'entrée`);
+    } else if (g.chargeurs(chemin).length) {
+      // Chargé par le produit hors de `src/` : il atteint ce que ses chargeurs atteignent.
+      const points = [...new Set(g.chargeurs(chemin).flatMap((c) => g.pointsAtteints(c)))];
+      for (const p of points) atteints.add(p);
+      rayonMaximal = Math.max(rayonMaximal, points.length);
+      monter(
+        points.length >= RAYON_MAXIMAL_DU_NIVEAU_2 ? 3 : 2,
+        `chargé par le produit (${g.chargeurs(chemin)[0]}) : rayon de ${points.length} point(s) d'entrée`
+      );
     } else if (/^(scripts|\.claude|\.devcontainer|\.github|maquettes)\//.test(chemin)) {
       monter(2, "l'outillage : ce qui fait tourner le produit sans en faire partie");
+    } else if (/^appli\//.test(chemin) && COMPILÉ.test(chemin)) {
+      monter(2, "un script de planche que tsc compile : une faute de type y fait rougir les Types de tous");
     }
   }
 

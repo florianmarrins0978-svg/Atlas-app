@@ -79,7 +79,7 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 
 1. ~~**Les logos rangés couchés entre le 27 octobre et le 16 décembre** partent encore de côté.~~ **Codé le 16 décembre** (§708) : le papier lit l'étiquette, ils sortent debout sans qu'aucun fichier soit réécrit.
 2. ~~**Les autres photos posées dans un PDF ignorent aussi l'orientation.**~~ **Codé le 16 décembre** (§708) : un seul passage pour toutes, `test-photos-debout-pdf.ts` refuse un `embedJpg` ailleurs.
-3. **`scripts/_niveau-de-risque.mjs` tient tout `appli/` pour inerte (niveau 1)**, alors que `tsc` compile les `.mts` des planches (`tsconfig.json`, `**/*.mts`). Le 16 décembre, `appli/scripts/fond-sur-quelles-pages/rendre.mts` importait `devis.ts` avec son extension et a fait rougir les Types de `main` (réparé par `a1a8d6b`). Un `.mts` de `appli/` devrait compter comme de l'outillage (niveau 2).
+3. ~~**`scripts/_niveau-de-risque.mjs` tient tout `appli/` pour inerte (niveau 1)**, alors que `tsc` compile les `.mts` des planches.~~ **Codé le 16 décembre** (`ARCHITECTURE.md` §709), avec un trou de plus : les 49 fichiers d'`appli/` que l'écran de l'arrosage charge passaient eux aussi pour des maquettes.
 
 ## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

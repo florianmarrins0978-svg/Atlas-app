@@ -112,7 +112,7 @@ const part = partagerLaRencontre({ fichiers: rencontre.fichiers, fichiersDuLot }
 const zone = evaluerLeLot(rencontre.fichiers, { racine: RACINE, graphe });
 const niveauDuLot = evaluerLeLot(part.duLot, { racine: RACINE, graphe }).niveau;
 const plancherVenuDeMain = part.venuDeMain.filter(estUnPlancher);
-const graviteVenueDeMain = part.venuDeMain.some(porteUneGravite);
+const graviteVenueDeMain = part.venuDeMain.some((c) => porteUneGravite(c, graphe));
 const rougesAvant = precedent.rouges ?? [];
 const horsSuitesAvant = precedent.rougesHorsSuites ?? [];
 

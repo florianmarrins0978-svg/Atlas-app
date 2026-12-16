@@ -31,8 +31,9 @@ suffit d'une.
 | **Rayon** | le fichier atteint **10 points d'entrée ou plus** | **3** |
 | **Rayon** | 1 à 9 points d'entrée | **2** |
 | **Indéterminable** | route d'API (`fetch` n'est pas un import), fichier non `.ts`/`.tsx`, fichier effacé ou renommé, écran qu'aucune suite n'ouvre | **3** |
-| **Outillage** | `scripts/`, `.claude/`, `.devcontainer/`, `.github/`, `maquettes/` | **2** |
-| **Ce qui ne s'exécute pas** | `docs/`, `appli/`, un `.md` | **1** |
+| **Chargé par le produit hors de `src/`** | ce que `src/` charge par `import()` ou `new URL()` (les vues 3D de l'arrosage dans `appli/`) : le rayon de qui le charge | **2 ou 3** |
+| **Outillage** | `scripts/`, `.claude/`, `.devcontainer/`, `.github/`, `maquettes/`, un `.ts`/`.tsx`/`.mts` d'`appli/` (tsc le compile) | **2** |
+| **Ce qui ne s'exécute pas** | `docs/`, le reste d'`appli/`, un `.md` | **1** |
 
 **Un point d'entrée n'est pas une catégorie à énumérer : c'est un fichier que
 personne n'importe** — le routeur Next, un cron ou un script l'appelle depuis
@@ -69,7 +70,8 @@ Pour voir le niveau d'un lot sans pousser : `npm run niveau`.
 
 ## Niveau 1 — ce qui ne s'exécute pas
 
-`docs/`, `appli/`, un `.md` : relire le rendu suffit.
+`docs/`, une planche d'`appli/` que rien ne charge ni ne compile, un `.md` :
+relire le rendu suffit.
 
 **Pendant qu'on écrit**, quel que soit le niveau : les suites du domaine
 touché, à la main — `npx tsx scripts/test-<la-suite>.ts`. Un contrôle joué en

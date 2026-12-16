@@ -114,13 +114,14 @@ console.log("\n=== MAX(plancher, rayon, gravité) — sur un graphe FABRIQUÉ ==
  * (`CLAUDE.md` §5 bis). Ce qui se fixe ici, c'est la RÈGLE ; les cas réels sont
  * éprouvés plus bas, sur le vrai graphe.
  */
-function grapheFabrique(rayons: Record<string, string[]>) {
+function grapheFabrique(rayons: Record<string, string[]>, charges: Record<string, string[]> = {}) {
   return {
     connait: (f: string) => f in rayons,
     connaît: (f: string) => f in rayons,
     estPointDentrée: (f: string) => (rayons[f] ?? []).includes(f),
     pointsAtteints: (f: string) => rayons[f] ?? [],
     rayon: (f: string) => (rayons[f] ?? []).length,
+    chargeurs: (f: string) => charges[f] ?? [],
   };
 }
 
@@ -261,6 +262,40 @@ cas("une MAQUETTE au nom d'argent reste niveau 1 — 21 septembre 2026", () => {
   assert.equal(evaluer([".claude/rules/testing.md"]).niveau, 2);
 });
 
+cas("un fichier d'appli/ que le PRODUIT charge prend le rayon de qui le charge — 16 décembre 2026", () => {
+  // **Le trou trouvé en relisant INERTE.** L'écran de l'arrosage charge sa vue
+  // 3D depuis `appli/nourrice-3d/` ; le chemin disait « maquette », donc
+  // niveau 1 : relire le rendu, et l'écran tombait sans qu'aucune suite le
+  // regarde.
+  const vue = "appli/nourrice-3d/vue.js";
+  const charge = grapheFabrique({ [LOCAL]: [LOCAL] }, { [vue]: [LOCAL] });
+  const lot = evaluerLeLot([vue], { racine: RACINE, graphe: charge });
+  assert.equal(lot.niveau, 2, `attendu 2, obtenu ${lot.niveau} : ${lot.raison}`);
+  assert.deepEqual(lot.routes, ["/clients"], "l'écran qui la charge doit être nommé, pour savoir quoi jouer");
+  assert.match(lot.raison, /charg/, "la raison doit dire que le produit charge ce fichier");
+
+  // Chargée par un fichier partagé, elle en prend le rayon.
+  const large = grapheFabrique({ [PARTAGE]: Array.from({ length: 11 }, (_, i) => `src/app/ecran-${i}/page.tsx`) }, { [vue]: [PARTAGE] });
+  assert.equal(evaluerLeLot([vue], { racine: RACINE, graphe: large }).niveau, 3);
+
+  // Et chargée, elle garde sa gravité : ce n'est plus une maquette.
+  const argent = "appli/devis-3d/vue.js";
+  const grave = grapheFabrique({ [LOCAL]: [LOCAL] }, { [argent]: [LOCAL] });
+  assert.equal(evaluerLeLot([argent], { racine: RACINE, graphe: grave }).niveau, 3);
+});
+
+cas("un script de planche que tsc compile est de l'outillage, pas une maquette — 16 décembre 2026", () => {
+  // `appli/scripts/fond-sur-quelles-pages/rendre.mts` a fait rougir les Types
+  // de `main` : `tsconfig.json` compile tout `.ts`, `.tsx` et `.mts`, `appli/`
+  // compris. Niveau 1, rien ne l'avait compilé avant la poussée.
+  for (const script of ["appli/scripts/une-planche/rendre.mts", "appli/scripts/une-planche/jetons.ts", "appli/une-source/entree.tsx"]) {
+    const lot = evaluer([script]);
+    assert.equal(lot.niveau, 2, `${script} : attendu 2, obtenu ${lot.niveau} (${lot.raison})`);
+  }
+  // Le reste d'appli/ que rien ne charge reste une maquette.
+  assert.equal(evaluer(["appli/scripts/une-planche/figer.mjs", "appli/une-planche.html"]).niveau, 1);
+});
+
 cas("et chaque niveau nomme SA commande", () => {
   assert.equal(commandeDuNiveau(3), "npm run verifier:avant-livraison");
   assert.equal(commandeDuNiveau(2), "npm run verifier:avant-fusion");
@@ -277,6 +312,18 @@ cas("une pièce partagée que personne ne liste est vue quand même", () => {
   const r = vrai.rayon("src/lib/civilite.ts");
   assert.ok(r >= 10, `civilite.ts n'atteint que ${r} point(s) d'entrée : le calcul ne voit plus rien`);
   assert.equal(evaluerLeLot(["src/lib/civilite.ts"], { racine: RACINE, graphe: vrai }).niveau, 3);
+});
+
+cas("ce que l'écran de l'arrosage charge depuis appli/ est vu, de proche en proche", () => {
+  const nourrice = "src/app/paysage/arrosage/Nourrice3D.tsx";
+  const robinet = "src/app/paysage/arrosage/Robinet3D.tsx";
+  assert.ok(vrai.chargeurs("appli/nourrice-3d/vue.js").includes(nourrice), "la vue de la nourrice n'est chargée par personne");
+  // Importée par la vue du robinet, pas par l'écran : il faut suivre les imports d'appli/.
+  const scene = vrai.chargeurs("appli/nourrice-3d/scene.js");
+  assert.ok(scene.includes(nourrice) && scene.includes(robinet), `la scène n'est chargée que par ${scene.join(", ") || "personne"}`);
+  assert.ok(vrai.chargeurs("appli/vendor/hdri/studio.exr").includes(robinet), "l'image d'ambiance, chargée par « new URL », n'est pas vue");
+  assert.deepEqual(vrai.chargeurs("appli/essais.html"), [], "une planche passe pour chargée par le produit");
+  assert.ok(evaluerLeLot(["appli/nourrice-3d/scene.js"], { racine: RACINE, graphe: vrai }).niveau >= 2);
 });
 
 cas("un écran de bout de chaîne reste local", () => {
