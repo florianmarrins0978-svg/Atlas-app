@@ -63,7 +63,7 @@ Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant T
 
 Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
 
-**Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : `npm run verifier:ia -- --reseau` sur son espace.
+**Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : son solde se lit sur la page « Billing » de son compte OpenAI, et il est commun à toutes les clés de l'organisation. **`npm run verifier:ia -- --reseau` ne le voit pas** (je l'avais conseillé, à tort) : pour la transcription, il ne demande que `/v1/models`, qui répond 200 sans crédit (vérifié avec la clé de l'agent, compte vide). À corriger dans `scripts/verifier-ia.ts` (un appel qui consomme, le plus petit possible, et `insufficient_quota` dit en clair), niveau 2, lot à part.
 
 ## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
