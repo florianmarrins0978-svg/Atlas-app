@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import BottomSheet from "./BottomSheet";
 import IconeTrait from "./IconeTrait";
 import PrimaryButton from "./PrimaryButton";
@@ -183,6 +183,25 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
         : { mode: "ligne", parts: {}, retires: [] }
     )
   );
+
+  // **Le calcul reste à l'écran, juste au-dessus du bouton** : sa demande du
+  // 16 décembre 2026, *« quand je fais 2 jours, 2 hommes avec le prix de mes
+  // partenaires, ça doit s'afficher »*. La feuille d'un partenaire au temps (sa
+  // carte, ses gars, la durée, la marge) dépasse un téléphone, et le pied collé
+  // au bas recouvrait le calcul : il ajoutait un montant qu'il ne voyait pas.
+  // Le cadré colle donc au-dessus du pied quand la feuille défile, et reste à
+  // sa place quand tout tient. La hauteur du pied se MESURE (elle suit ce
+  // qu'il porte) : une hauteur recopiée ici divergerait au premier changement.
+  const [pied, setPied] = useState<HTMLDivElement | null>(null);
+  const [auDessusDuPied, setAuDessusDuPied] = useState(0);
+  useLayoutEffect(() => {
+    if (!pied) return;
+    const mesurer = () => setAuDessusDuPied(pied.offsetHeight + parseFloat(getComputedStyle(pied).bottom));
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(pied);
+    return () => observateur.disconnect();
+  }, [pied]);
 
   const alaJournee = qui !== null && aLaJournee(qui.unite);
   const sesGars = qui !== null && seCompteEnHommes(qui.unite);
@@ -369,22 +388,32 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             </Rang>
           )}
 
-          <div className="mt-4 rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
-            <p className="text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }} data-atlas="mo-calcul">
-              {calcul}
-            </p>
-            <p
-              className="mt-1 text-[28px] leading-tight"
-              style={{ fontFamily: font.display, color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
-              data-atlas="mo-total"
-            >
-              {montant === null ? "à chiffrer" : enEuros(montant)}
-              {montant !== null && (
-                <small className="ml-1.5 text-[13px] font-semibold tracking-wide" style={{ fontFamily: font.body, color: colors.inkSoft }}>
-                  HT
-                </small>
-              )}
-            </p>
+          {/* Le fond de la feuille sous le cadré : ce qui défile passe dessous,
+              comme sous le pied, au lieu de transparaître dans son voile doré. */}
+          <div
+            className="sticky z-10 -mx-6 px-6 pt-4"
+            style={{
+              bottom: auDessusDuPied,
+              background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})`,
+            }}
+          >
+            <div className="rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
+              <p className="text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }} data-atlas="mo-calcul">
+                {calcul}
+              </p>
+              <p
+                className="mt-1 text-[28px] leading-tight"
+                style={{ fontFamily: font.display, color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
+                data-atlas="mo-total"
+              >
+                {montant === null ? "à chiffrer" : enEuros(montant)}
+                {montant !== null && (
+                  <small className="ml-1.5 text-[13px] font-semibold tracking-wide" style={{ fontFamily: font.body, color: colors.inkSoft }}>
+                    HT
+                  </small>
+                )}
+              </p>
+            </div>
           </div>
 
           {peutRepartir && (
@@ -405,6 +434,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
               contenu passerait visible sous lui ; le dégradé est le fond de la
               feuille, comme le pied du devis. */}
           <div
+            ref={setPied}
             className="sticky -bottom-9 z-10 -mx-6 -mb-9 mt-5 px-6 pb-9 pt-4"
             style={{ background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})` }}
           >

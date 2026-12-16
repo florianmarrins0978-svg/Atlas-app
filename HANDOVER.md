@@ -18,7 +18,7 @@
 - **la marge d'un partenaire vient de la case de la feuille** (`margeTapee` dans le choix), relue par `lireMarge` au serveur (`ligneDuChoix`) sur le prix lu en base (`avecLaMarge`). Absente (une page d'avant), le serveur prend la marge enregistrée. Vide, la ligne reste à chiffrer : jamais au prix d'achat ;
 - **ses gars ne comptent qu'au temps** (`seCompteEnHommes` : journée, jour, heure, h). La ligne porte le temps total dans l'unité du partenaire ; aucune colonne neuve ;
 - **la ligne perdue du 16 décembre n'est pas reproduite** : si elle revient, lui demander la suite exacte de ses gestes, et si un rechargement la fait revenir (le défilement vers la TVA neuve la cache au-dessus) ;
-- **sur un iPhone, le total d'un partenaire au temps passe sous le bouton** : la carte du partenaire et le rang « Hommes » poussent le cadré doré sous « Ajouter la main d'œuvre », il faut faire défiler la feuille. Rien n'a été changé à la mise en page sans planche.
+- **le calcul de la feuille reste à l'écran au-dessus du bouton** (sa demande du 16 décembre au soir : *« ça doit s'afficher »*) : le cadré doré colle au-dessus du pied (`FeuilleMainDoeuvre.tsx`), à une hauteur MESURÉE sur le pied, jamais recopiée. `test-devis-tva-et-main-d-oeuvre-e2e` vérifie qu'il est à son écran sans rien dessus (`aSonEcran`), pas seulement dans la page ;
 
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
 

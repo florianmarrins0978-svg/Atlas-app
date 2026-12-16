@@ -41332,6 +41332,20 @@ s'affiche pas. La ligne porte le temps total, dans l'unité du partenaire :
 les paie (`mainOeuvreDUnPartenaire`). Le serveur relit le nombre (entier, de 1
 à 99) et refuse le reste en mots.
 
+**Le calcul se voit avant d'ajouter, sur son téléphone.** Sa demande du
+16 décembre au soir : *« quand je fais 2 jours, 2 hommes avec le prix de mes
+partenaires, ça doit s'afficher »*. Le calcul était juste, et dans la page ;
+mais la feuille d'un partenaire au temps (sa carte, ses gars, la durée, la
+marge) dépasse un téléphone, et le pied collé au bas depuis le 9 décembre
+recouvrait le cadré doré : il ajoutait 1 400 € sans les voir. Le cadré colle
+désormais au-dessus du pied quand la feuille défile, et reste à sa place quand
+tout tient (la planche du 1er novembre : la feuille *montre le calcul AVANT
+d'ajouter*). La hauteur du pied se mesure (`ResizeObserver`), parce qu'elle
+suit ce qu'il porte. Un contrôle qui lisait `textContent` ne pouvait pas le
+voir : `aSonEcran` demande à la page ce qui est peint au centre du total.
+Fait sans planche : rien ne bouge quand la feuille tient, comme le pied du
+9 décembre.
+
 **Hommes × temps s'écrit une fois** (`tempsDesHommes`), pour son équipe comme
 pour un partenaire. La première version refaisait la multiplication dans
 `mainOeuvreDUnPartenaire` : la batterie des trois lots l'a refusée

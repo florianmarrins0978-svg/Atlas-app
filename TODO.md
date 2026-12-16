@@ -25,7 +25,7 @@
 | à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main` |
 | ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§713) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
 | à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
-| à lui montrer | sur un iPhone, le total d'un partenaire au temps passe sous le bouton « Ajouter la main d'œuvre » : planche s'il le veut toujours visible |
+| ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
 | même défaut, autre porte | la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer |
 
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE

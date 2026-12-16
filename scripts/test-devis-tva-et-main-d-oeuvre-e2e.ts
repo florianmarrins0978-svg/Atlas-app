@@ -22,6 +22,8 @@
  */
 import { lancerNavigateur, ECRAN_DU_PATRON } from "./e2e-browser";
 import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
 import { Pool } from "pg";
 import type { Page } from "playwright";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
@@ -29,6 +31,8 @@ import { ADRESSE } from "./_adresse";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
+// Ses deux écrans de main d'œuvre, à regarder : la feuille, puis le devis.
+const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 
 let echecs = 0;
 async function cas(nom: string, fn: () => Promise<void>) {
@@ -397,6 +401,93 @@ async function main() {
       const l = await quand(lignesMO, (x) => x.length >= 4);
       assert.equal(l[3]?.taux, "5.50", `la main d'œuvre est partie à un autre taux : ${JSON.stringify(l.map((x) => x.taux))}`);
       assert.equal(Number(l[3]?.montant), 437.5);
+    });
+
+    // ── III. SON CAS DU 16 DÉCEMBRE, À SES CHIFFRES ─────────────────────────
+    // *« quand je fais 2 jours, 2 hommes avec le prix de mes partenaires, ça
+    // doit s'afficher. Si le prix de mes partenaires c'est 350, c'est 350
+    // 2 fois, et ensuite le résultat fois 2. Et si à ça j'ajoute une journée,
+    // un homme de ma main d'œuvre, il faut aussi l'ajouter. »* Le total HT se
+    // lit à l'écran avant et après chaque geste : c'est ce qu'il regarde.
+    const totalHtALEcran = async () => {
+      const corps = (await page.locator("body").innerText()).replace(/\s+/g, "");
+      const m = corps.match(/TotalHT([\d.]+,\d{2})€/);
+      return m ? Number(m[1].replace(/\./g, "").replace(",", ".")) : null;
+    };
+    let totalAvant = 0;
+    // **Ce qu'il lit, pas ce que la page contient** : le calcul et le total
+    // doivent être à SON écran, sans rien dessus. La feuille d'un partenaire au
+    // temps (sa carte, ses gars, la durée, la marge) est plus haute qu'un
+    // téléphone, et le bouton collé au bas les recouvrait : le texte était dans
+    // la page, et `textContent` le lisait très bien.
+    const aSonEcran = (repere: string) =>
+      page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return "absent";
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return "une boîte de zéro pixel, rien à mesurer";
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        if (y < 0 || y > window.innerHeight) return `hors de l'écran (${Math.round(y)} pour ${window.innerHeight})`;
+        const dessus = document.elementFromPoint(x, y);
+        return dessus && (dessus === el || el.contains(dessus))
+          ? "visible"
+          : `caché sous « ${(dessus?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40)} »`;
+      }, `[data-atlas="${repere}"]`);
+
+    await cas("son cas : 350 € la journée, 2 jours, 2 hommes, sans marge : 350 × 2 × 2 = 1 400 €", async () => {
+      totalAvant = (await totalHtALEcran()) ?? NaN;
+      assert.ok(Number.isFinite(totalAvant), "le total HT ne se lit pas à l'écran");
+      await ouvrirLePartenaire(prixArbres);
+      await page.fill('[data-atlas="mo-marge"]', "0");
+      await regler("mo-hommes", "2");
+      await regler("mo-duree", "2 jours");
+      assert.equal(await texte('[data-atlas="mo-calcul"]'), "2 hommes × 2 jours × 350 €, sans marge");
+      assert.match(await texte('[data-atlas="mo-total"]'), /^1 400,00 €/);
+      assert.equal(await aSonEcran("mo-calcul"), "visible", "le calcul n'est pas à son écran");
+      assert.equal(await aSonEcran("mo-total"), "visible", "le total n'est pas à son écran");
+      mkdirSync(CAPTURES, { recursive: true });
+      await page.screenshot({ path: path.join(CAPTURES, "mo-partenaire-2-hommes-2-jours.png") });
+      const avant = (await lignesMO()).length;
+      await page.click('[data-atlas="mo-valider"]');
+      const l = await quand(lignesMO, (x) => x.length > avant);
+      const posee = l[l.length - 1];
+      assert.deepEqual(
+        { quantite: Number(posee?.quantite), unite: posee?.unite, prix: Number(posee?.prix), montant: Number(posee?.montant) },
+        { quantite: 4, unite: "jour", prix: 350, montant: 1400 }
+      );
+      const apres = await quand(totalHtALEcran, (t) => t === totalAvant + 1400);
+      assert.equal(apres, totalAvant + 1400, `le total HT n'a pas pris les 1 400 € (avant ${totalAvant}, après ${apres})`);
+    });
+
+    await cas("puis 1 jour, 1 homme de son équipe à 300 € : la ligne s'AJOUTE, et le total compte les deux", async () => {
+      await page.locator('[data-atlas="poser-main-doeuvre"]').first().click();
+      await page.locator('[data-atlas="feuille-mo"]').waitFor();
+      await regler("mo-hommes", "1");
+      await regler("mo-duree", "1 journée");
+      await page.fill('[data-atlas="mo-tarif"]', "300");
+      assert.equal(await texte('[data-atlas="mo-calcul"]'), "1 homme × 1 journée × 300 €");
+      assert.match(await texte('[data-atlas="mo-total"]'), /^300,00 €/);
+      const avant = await lignesMO();
+      await page.click('[data-atlas="mo-valider"]');
+      const l = await quand(lignesMO, (x) => x.some((y) => y.unite === "jour/homme"));
+      const equipe = l.filter((y) => y.unite === "jour/homme");
+      assert.equal(equipe.length, 1, "la ligne de son équipe n'est pas en base, ou en double");
+      assert.deepEqual(
+        { quantite: Number(equipe[0].quantite), prix: Number(equipe[0].prix), montant: Number(equipe[0].montant) },
+        { quantite: 1, prix: 300, montant: 300 }
+      );
+      // La ligne du partenaire reste : son équipe s'ajoute, elle ne remplace rien.
+      assert.equal(l.length, avant.length + 1, "la ligne de son équipe a remplacé une autre ligne");
+      assert.ok(l.some((y) => y.unite === "jour" && Number(y.montant) === 1400), "la ligne du partenaire à 1 400 € a disparu");
+      const apres = await quand(totalHtALEcran, (t) => t === totalAvant + 1700);
+      assert.equal(apres, totalAvant + 1700, `le total HT ne compte pas les deux (avant ${totalAvant}, après ${apres}, attendu + 1 700)`);
+      await page.screenshot({ path: path.join(CAPTURES, "mo-partenaire-et-son-equipe.png"), fullPage: true });
+    });
+
+    await cas("rechargé : les deux lignes sont là, et le total HT les compte", async () => {
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await totalHtALEcran(), totalAvant + 1700, "après rechargement, le total HT a perdu une des deux mains d'œuvre");
     });
 
     await cas("aucune erreur dans la page, du premier geste au dernier", async () => {

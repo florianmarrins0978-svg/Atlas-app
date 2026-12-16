@@ -96,11 +96,40 @@ et la main d'œuvre sur une ligne.
 **Pas encore joué : la batterie complète.** Le lot touche le devis, donc
 l'argent : niveau 3. Elle attend ton « oui » ; rien ne part sur `main` avant.
 
+## Ton cas, à tes chiffres (16 décembre au soir)
+
+Ta demande : *« quand je fais 2 jours, 2 hommes avec le prix de mes
+partenaires, ça doit s'afficher. 350, 2 fois, et ensuite le résultat fois 2.
+Et si j'ajoute une journée, un homme de ma main d'œuvre, il faut aussi
+l'ajouter. »*
+
+| Ton geste | Ce que l'appli fait |
+|---|---|
+| un partenaire à 350 € la journée, 2 hommes, 2 jours, sans marge | la feuille dit « 2 hommes × 2 jours × 350 €, sans marge », puis **1 400,00 € HT** ; la ligne posée : 4 jours à 350 €, 1 400 € |
+| puis ton équipe : 1 homme, 1 journée, à 300 € | une **seconde ligne** s'ajoute (1 jour/homme à 300 €) ; celle du partenaire reste ; le total HT monte de 1 700 € en tout |
+| la page rechargée | les deux lignes sont là, et le total HT les compte |
+
+**Le calcul était juste, mais tu ne l'aurais pas vu.** Sur un écran de
+téléphone, la feuille d'un partenaire (sa carte, tes gars, la durée, la marge)
+est plus haute que l'écran, et le bouton « Ajouter la main d'œuvre » recouvrait
+le calcul et le total. Le cadré reste désormais collé au-dessus du bouton
+quand la feuille défile, et ne bouge pas quand tout tient.
+
+**Éprouvé :** le contrôle regarde ce qui est peint à ton écran, pas seulement
+ce que la page contient (il était rouge : « caché sous Ajouter la main
+d'œuvre »). Deux pièges vus rouges : des gars qu'on oublierait de compter
+(840 € au lieu de 1 680 €), et ta ligne qui remplacerait celle du partenaire.
+Les sept suites qui ouvrent cette feuille, devis et facture, sont vertes.
+
+**Sur le devis**, la ligne du partenaire se lit « 4 jour × 350 € » : les
+2 hommes y sont comptés dans les jours, comme ta ligne à toi se lit en
+jours/homme.
+
 ## Ce qui reste ouvert
 
 | | Qui tranche |
 |---|---|
 | La marge tapée dans la feuille devient-elle ta marge de main d'œuvre quand tu n'en as aucune ? | toi |
-| Sur un iPhone, avec un partenaire au temps, le total passe sous le bouton « Ajouter la main d'œuvre » : il faut faire défiler la feuille. Une planche pour le garder visible ? | toi |
+| ~~Sur un iPhone, avec un partenaire au temps, le total passe sous le bouton~~ : **corrigé le 16 décembre au soir**, voir « Ton cas, à tes chiffres » | fait |
 | La main d'œuvre d'un partenaire proposée après une dictée n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer | à faire, avec ton accord |
 | La ligne supprimée : tes gestes exacts si elle revient | toi |
