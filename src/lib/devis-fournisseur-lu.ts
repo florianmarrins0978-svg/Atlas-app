@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lirePrixHt, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
 import { montantLu, type LectureTableau } from "./import-tarifs";
@@ -122,7 +122,7 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
   }
   const total = (v: unknown) => {
     const t = chaine(v);
-    return t === null ? null : lirePrixHt(t.replace(/€/g, ""));
+    return t === null ? null : montantLu(t);
   };
   return { emetteur: emetteurLu(brut.fournisseur, chaine), lignes, ecartees, totalHt: total(brut.total_ht), totalTtc: total(brut.total_ttc) };
 }
@@ -191,17 +191,18 @@ export function lignesDuTableau(lecture: LectureTableau, rubrique: RubriqueAchat
   let ecartees = lecture.ecartees.length;
   for (const l of lecture.retenues) {
     const designation = l.intitule.replace(/\s+/g, " ").trim().slice(0, 160);
-    const prixHt = lirePrixHt(l.prix);
-    if (!designation || prixHt === null) {
+    // Le prix est déjà lu par la règle des tarifs (`montantLu`) : le relire
+    // ici ne ferait qu'ajouter une seconde règle sur la même cellule.
+    if (!designation) {
       ecartees++;
       continue;
     }
-    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt });
+    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt: l.prix });
   }
   return { emetteur: null, lignes, ecartees, totalHt: null, totalTtc: null };
 }
 
-// ── Une facture confrontée à ses prix ──────────────────────────────────────
+// ── Un devis ou une facture confrontés à ses prix ──────────────────────────
 
 export type PrixConnu = { id: string; nom: string; reference: string | null; unite: string; prixHt: string };
 
@@ -210,7 +211,9 @@ export type Rapprochement =
   | { etat: "inchange" | "plus cher" | "moins cher"; ancien: PrixConnu };
 
 /**
- * Ce que la ligne d'une facture ferait à « Mes prix ». **La référence d'abord**,
+ * Ce que la ligne d'un devis ou d'une facture ferait à ses prix (la partie
+ * « Prix » de la fiche) : le dernier document reçu remplace (16 décembre
+ * 2026, il ne valait que pour la facture). **La référence d'abord**,
  * quand les deux la portent : c'est elle qui désigne la pièce chez le
  * fournisseur. Sinon le même nom, sans accents ni casse, **dans la même unité** :
  * un sac et une palette du même sable sont deux prix.

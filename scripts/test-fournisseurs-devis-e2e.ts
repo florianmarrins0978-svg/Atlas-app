@@ -21,7 +21,11 @@ import { ecrireArchiveZip } from "../src/lib/archive-zip";
 // Ce qu'elle a trouvé en s'écrivant, et qui reste ici pour toujours :
 //   - le devis en photo montré en noir, sans zoom (étape 6) ;
 //   - « Donnez son nom. », refus de la partie Prix, resté sous les devis (étape 8) ;
-//   - un PDF de cinq pages refusé comme une attestation (étape 7).
+//   - un PDF de cinq pages refusé comme une attestation (étape 7) ;
+//   - un prix tapé à 0,00 € accepté, « 8,90 € » refusé (étape 9).
+//
+// Et sa décision du même soir : *« un devis avec de nouveaux prix remplace
+// l'ancien »* (étapes 4 bis et 10), comme une facture (étape 5).
 
 const BASE = ADRESSE;
 // Des noms uniques à chaque passage : au second, des prix déjà là feraient
@@ -134,6 +138,37 @@ async function main() {
     ]);
     console.log("  ✓ un second devis, en Excel, ajoute ses prix sans toucher aux premiers");
 
+    // ── 4 bis. Un devis plus récent REMPLACE le prix qu'il change ───────────
+    // Jusqu'au 16 décembre 2026, il ajoutait : deux prix du même engrais
+    // cohabitaient, et le chiffrage proposait le moins cher, donc le vieux.
+    await page.locator('[data-atlas="nom-devis"]').fill(`Devis révisé ${M}`);
+    await deposer(page, "fichier-devis", {
+      name: "revise.csv",
+      mimeType: "text/csv",
+      buffer: csv([`Engrais organique ${M};19,90;sac`, `Gazon de placage ${M};1 234,56;m2`]),
+    });
+    await lu.waitFor();
+    assert.equal(
+      espaces(await lu.getByRole("button", { name: /Engrais organique/ }).locator("s").innerText()),
+      "18,90 €",
+      "Le devis ne montre pas, barré, le prix qu'il remplace."
+    );
+    assert.equal(await lu.getByRole("button", { name: /Gazon de placage/ }).locator("s").count(), 0, "Un prix inchangé ne se barre pas.");
+    assert.equal(await boutonPrendre(page), "Ajouter ces 2 prix");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await lu.waitFor({ state: "detached" });
+    const revise = await idDuRecu(pool, societeId, `Devis révisé ${M}`);
+    const apresRevise = await prixActifs(pool, societeId);
+    assert.deepEqual(resume(apresRevise), [
+      `Albizia julibrissin 14/16 ${M}|pièce|235.00|`,
+      `Albizia julibrissin 16/18 ${M}|pièce|420.00|`,
+      `Engrais organique ${M}|sac|19.90|18.90`,
+      `Gazon de placage ${M}|m²|1234.56|`,
+      `Terreau plantation 50 L ${M}|sac|12.50|`,
+    ], "Le devis révisé devait remplacer l'engrais, pas l'ajouter à côté.");
+    assert.equal(apresRevise.find((p) => p.nom.startsWith("Engrais"))?.devis_recu_id, revise);
+    console.log("  ✓ un devis plus récent remplace le prix qu'il change, l'ancien se lit barré");
+
     // ── 5. Une facture : elle remplace ce qu'elle confirme, l'ancien barré ──
     await page.locator('[data-atlas="partie-factures"]').click();
     await page.waitForURL(/partie=factures/);
@@ -159,7 +194,7 @@ async function main() {
     assert.deepEqual(resume(apresFacture), [
       `Albizia julibrissin 14/16 ${M}|pièce|249.00|235.00`,
       `Albizia julibrissin 16/18 ${M}|pièce|420.00|`,
-      `Engrais organique ${M}|sac|18.90|`,
+      `Engrais organique ${M}|sac|19.90|18.90`,
       `Gazon de placage ${M}|m²|1234.56|`,
       `Sable 0/4 ${M}|m³|45.00|`,
       `Terreau plantation 50 L ${M}|sac|12.50|`,
@@ -171,8 +206,13 @@ async function main() {
     );
     assert.deepEqual(
       retires.map((r) => `${r.nom}|${r.prix}`),
-      [`Albizia julibrissin 14/16 ${M}|235.00`, `Terreau plantation 50 L ${M}|12.50`],
-      "La facture devait retirer les deux prix qu'elle remplace, et eux seuls."
+      [
+        `Albizia julibrissin 14/16 ${M}|235.00`,
+        `Engrais organique ${M}|18.90`,
+        `Gazon de placage ${M}|1234.56`,
+        `Terreau plantation 50 L ${M}|12.50`,
+      ],
+      "Le devis révisé et la facture devaient retirer les prix qu'ils remplacent, et eux seuls."
     );
     await page.locator('[data-atlas="partie-prix"]').click();
     const albiziaPaye = page.locator('[data-atlas="prix-achat"]', { hasText: `Albizia julibrissin 14/16 ${M}` });
@@ -264,14 +304,20 @@ async function main() {
     );
     console.log("  ✓ « Donnez son nom. » ne suit plus d'une partie à l'autre");
 
-    // ── 9. Un prix tapé à la main ───────────────────────────────────────────
+    // ── 9. Un prix tapé à la main, par la règle du prix lu ──────────────────
+    // Il passait par une autre règle : 0,00 € entrait (et le chiffrage
+    // l'aurait proposé comme le moins cher), « 8,90 € » était refusé.
     await page.locator('[data-atlas="partie-prix"]').click();
     await page.locator('[data-atlas="article-nom"]').fill(`Arrosoir ${M}`);
-    await page.locator('[data-atlas="article-prix"]').fill("8,90");
+    await page.locator('[data-atlas="article-prix"]').fill("0,00");
+    await page.locator('[data-atlas="ajouter-prix"]').click();
+    await page.locator('[data-atlas="refus-fiche"]', { hasText: "Tapez son prix hors taxes." }).waitFor();
+    assert.ok(!resume(await prixActifs(pool, societeId)).some((l) => l.startsWith(`Arrosoir ${M}|`)), "Un prix à 0,00 € a été enregistré.");
+    await page.locator('[data-atlas="article-prix"]').fill("8,90 €");
     await page.locator('[data-atlas="ajouter-prix"]').click();
     await page.locator('[data-atlas="prix-achat"]', { hasText: `Arrosoir ${M}` }).waitFor();
     assert.ok(resume(await prixActifs(pool, societeId)).includes(`Arrosoir ${M}|pièce|8.90|`));
-    console.log("  ✓ un prix tapé s'ajoute au centime");
+    console.log("  ✓ un prix tapé à zéro est refusé, « 8,90 € » s'ajoute au centime");
 
     // ── 10. Un devis déposé depuis la liste, sans fournisseur choisi ───────
     await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
@@ -292,6 +338,25 @@ async function main() {
     assert.deepEqual(resume(await prixActifs(pool, negoceId)), [`Bordure acier ${M}|ml|27.40|`, `Géotextile ${M}|m²|1.85|`]);
     assert.match(page.url(), new RegExp(`fiche=${negoceId}`));
     console.log("  ✓ depuis la liste, le devis crée son fournisseur et ses deux prix");
+
+    // Un second devis du même négoce, rangé chez lui depuis la liste : il
+    // remplace aussi, et l'écran le montre avant son appui.
+    await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    await deposer(page, "fichier-devis-liste", {
+      name: "negoce-2.csv",
+      mimeType: "text/csv",
+      buffer: csv([`Bordure acier ${M};29,90;ml`]),
+    });
+    await feuille.waitFor();
+    await feuille.locator('[data-atlas="ranger-ailleurs"]').click();
+    await feuille.locator('[data-atlas="autres-societes"]').getByRole("button", { name: NEGOCE, exact: true }).click();
+    const bordure = feuille.locator('[data-atlas="lu-sur-le-devis"]').getByRole("button", { name: /Bordure acier/ });
+    assert.equal(espaces(await bordure.locator("s").innerText()), "27,40 €", "Rangé chez un fournisseur qu'il a, le devis ne montre pas le prix qu'il remplace.");
+    assert.equal(await boutonPrendre(page), "Ajouter ce prix");
+    await page.locator('[data-atlas="prendre-les-prix"]').click();
+    await page.locator('[data-atlas="fiche-societe"]', { hasText: NEGOCE }).waitFor();
+    assert.deepEqual(resume(await prixActifs(pool, negoceId)), [`Bordure acier ${M}|ml|29.90|27.40`, `Géotextile ${M}|m²|1.85|`]);
+    console.log("  ✓ rangé depuis la liste chez un fournisseur qu'il a, le devis remplace l'ancien prix");
 
     console.log("✅ La partie fournisseurs : plusieurs devis, chaque prix au centime, chaque document lisible.");
   } finally {

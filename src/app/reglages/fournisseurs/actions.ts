@@ -25,7 +25,7 @@ import {
   reglerMargeSociete,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
-import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lirePrixHt, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
 import { montantLu } from "@/lib/import-tarifs";
@@ -182,7 +182,10 @@ export async function ajouterPrixAction(
   const garde = await patron("ajouter un prix d'achat");
   if (!garde.ok) return garde;
   const nom = ligne.nom.replace(/\s+/g, " ").trim().slice(0, 160);
-  const prixHt = lirePrixHt(ligne.prix);
+  // **La règle du prix lu sur un devis** (`montantLu`), et aucune autre : une
+  // seconde règle prenait 0,00 €, que le chiffrage aurait proposé comme le
+  // moins cher, et refusait « 8 € » (16 décembre 2026).
+  const prixHt = montantLu(ligne.prix);
   if (!nom) return { ok: false, raison: "Donnez son nom." };
   if (prixHt === null) return { ok: false, raison: "Tapez son prix hors taxes." };
   try {
@@ -267,9 +270,8 @@ async function preparerLeFichier(
     };
   } else if (mime === "application/pdf") {
     const brut = new Uint8Array(await fichier.arrayBuffer());
-    // Aucun plafond de pages (`null`) : celui par défaut est celui d'une
-    // attestation, quatre pages. Un devis de cinq pages était refusé avec
-    // « une attestation en tient une ou deux » (16 décembre 2026,
+    // Aucun plafond de pages (`null`) : un devis de cinq pages était refusé
+    // avec « une attestation en tient une ou deux » (16 décembre 2026,
     // `test-fournisseurs-devis-e2e.ts`). Les 8 Mo du fichier bornent déjà tout.
     const refusPdf = await refusDuPdfDepose(brut, null);
     if (refusPdf) return { ok: false, raison: refusPdf };
@@ -369,10 +371,15 @@ type LigneAPrendre = { designation: string; reference?: string | null; unite: st
  * **Rien n'est repris du navigateur sans être relu** : nom, unité et prix se
  * revalident ici, et la société est celle du document, jamais une autre.
  *
- * **Une facture REMPLACE le prix qu'elle confirme ou corrige** : c'est ce qu'il
- * a vraiment payé. Le rapprochement se refait ici, sur les prix en base, avec
- * la règle qui a dessiné l'écran (`rapprocherDuPrix`). Un devis, lui, ajoute
- * comme avant : c'est une offre, pas un prix payé.
+ * **Un devis ou une facture REMPLACE le prix qu'il confirme ou corrige** : le
+ * dernier document reçu dit le prix du moment. Le rapprochement se refait ici,
+ * sur les prix en base, avec la règle qui a dessiné l'écran
+ * (`rapprocherDuPrix`) : un prix remplacé est celui qu'il a vu barré.
+ *
+ * Jusqu'au 16 décembre 2026, seule la facture remplaçait ; un devis ajoutait,
+ * et deux prix du même article cohabitaient, le chiffrage proposant le moins
+ * cher, parfois le plus vieux. Sa réponse : *« un devis avec de nouveaux prix
+ * remplace l'ancien »*.
  */
 async function prendreLesLignes(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
@@ -381,7 +388,7 @@ async function prendreLesLignes(
   lignes: readonly LigneAPrendre[]
 ): Promise<{ ajoutes: number; refuses: number }> {
   const facture = devis.genre === "facture";
-  let connus: PrixConnu[] = facture ? await prixDeLaSociete(ctx, societe.id) : [];
+  let connus: PrixConnu[] = await prixDeLaSociete(ctx, societe.id);
   let ajoutes = 0;
   let refuses = 0;
   for (const l of lignes.slice(0, 200)) {
@@ -402,16 +409,16 @@ async function prendreLesLignes(
       source: facture ? sourceDeLaFactureLue(devis.nom, devis.recuLe) : sourceDuDevisLu(devis.nom, devis.recuLe),
       devisRecuId: devis.id,
     };
-    const r = facture ? rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus) : null;
-    const ancienId = r && r.etat !== "nouveau" ? r.ancien.id : null;
+    const r = rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus);
+    const ancienId = r.etat !== "nouveau" ? r.ancien.id : null;
     const pose = ancienId ? await remplacerPrixAchat(ctx, ancienId, ligne) : await ajouterPrixAchat(ctx, societe.id, ligne);
     if (!pose) {
       refuses++;
       continue;
     }
-    // Deux lignes de la même facture pour la même pièce : la seconde
-    // remplace la première, jamais un prix déjà retiré.
-    if (facture) connus = [pose, ...connus.filter((p) => p.id !== ancienId)];
+    // Deux lignes du même document pour la même pièce : la seconde remplace
+    // la première, jamais un prix déjà retiré.
+    connus = [pose, ...connus.filter((p) => p.id !== ancienId)];
     ajoutes++;
   }
   return { ajoutes, refuses };

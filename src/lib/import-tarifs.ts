@@ -57,6 +57,11 @@ const ENTETE_UNITE = /^(unit|par\b|u\.|mesure)/i;
  *
  * Rend `null` sur tout le reste — « sur devis », « à voir », une cellule vide.
  * C'est une réponse, pas un échec : la ligne sera écartée et signalée.
+ *
+ * **La seule règle d'un prix hors taxes** (16 décembre 2026) : un tarif, la
+ * ligne d'un devis ou d'une facture reçus (tableur ou lue par l'IA), le prix
+ * tapé sur la fiche d'un fournisseur, le total d'une facture lue. Une seconde
+ * règle prenait 0,00 € et refusait « 8 € ».
  */
 export function montantLu(brut: string): string | null {
   const nettoye = brut

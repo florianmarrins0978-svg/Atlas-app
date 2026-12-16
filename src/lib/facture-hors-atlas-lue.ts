@@ -1,4 +1,4 @@
-import { lirePrixHt } from "./prix-achat";
+import { montantLu } from "./import-tarifs";
 
 /**
  * CE QUE L'IA A LU SUR UNE FACTURE FAITE HORS D'ATLAS — celle qu'il a faite à
@@ -28,6 +28,5 @@ export function lireReponseFactureHorsAtlas(texte: string): FactureHorsAtlasLue 
     return null;
   }
   const t = chaine(brut.total_ttc);
-  const total = t === null ? null : lirePrixHt(t.replace(/€/g, ""));
-  return { totalTtc: total !== null && Number(total) > 0 ? total : null, numero: chaine(brut.numero)?.slice(0, 40) ?? null };
+  return { totalTtc: t === null ? null : montantLu(t), numero: chaine(brut.numero)?.slice(0, 40) ?? null };
 }

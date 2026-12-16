@@ -194,9 +194,10 @@ export async function prixDeLaSociete(ctx: Ctx, societeId: string): Promise<Prix
 }
 
 /**
- * Un prix qu'une facture remplace : l'ancien se retire et le nouveau garde sa
- * trace (`prixAvant`), **dans la même transaction**. Les deux à part laisseraient,
- * sur une coupure, deux prix pour la même pièce, ou plus aucun.
+ * Un prix qu'un devis ou une facture remplace : l'ancien se retire et le
+ * nouveau garde sa trace (`prixAvant`), **dans la même transaction**. Les deux
+ * à part laisseraient, sur une coupure, deux prix pour la même pièce, ou plus
+ * aucun.
  */
 export async function remplacerPrixAchat(
   ctx: Ctx,

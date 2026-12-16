@@ -643,6 +643,7 @@ export default function FournisseursPartenaires({
           fichier={devisLu.fichier}
           resultat={devisLu.resultat}
           rubrique={rubrique}
+          prixDe={(id) => societes.find((s) => s.id === id)?.prix ?? []}
           onFermer={() => setDevisLu(null)}
           onRange={(societeId) => {
             setDevisLu(null);
@@ -1176,7 +1177,8 @@ function Fiche({
             {lu && (
               <LuSurLeDevis
                 lu={lu}
-                facture={facture ? { connus: societe.prix, rubrique } : null}
+                connus={{ prix: societe.prix, rubrique }}
+                facture={facture}
                 enCours={enCours}
                 cocher={(i) => setLu({ ...lu, gardees: lu.gardees.map((g, k) => (k === i ? !g : g)) })}
                 prendre={() =>
@@ -1317,10 +1319,13 @@ function Fiche({
 /**
  * Ce qu'Atlas a lu sur le devis, **rien n'est enregistré avant son appui**,
  * comme `ImportTarifs.tsx`. Chaque ligne se décoche d'un rond doré ; une hausse
- * se dit en rouge, l'ancien prix barré dessous.
+ * se dit en rouge, l'ancien prix barré dessous, pour un devis comme pour une
+ * facture : l'un et l'autre remplacent le prix qu'ils changent
+ * (`prendreLesLignes`, 16 décembre 2026).
  */
 function LuSurLeDevis({
   lu,
+  connus,
   facture,
   enCours,
   cocher,
@@ -1332,8 +1337,13 @@ function LuSurLeDevis({
   enPlus,
 }: {
   lu: { lignes: LigneDevisLue[]; ecartees: number; totalHt: string | null; totalTtc: string | null; gardees: boolean[] };
-  /** Une facture se confronte à ses prix : l'ancien montré barré, la hausse en couleur. */
-  facture: { connus: PrixConnu[]; rubrique: RubriqueAchat } | null;
+  /**
+   * Ses prix chez cette société : l'ancien montré barré, la hausse en couleur.
+   * `null` pour une société qui n'existe pas encore : rien à confronter.
+   */
+  connus: { prix: PrixConnu[]; rubrique: RubriqueAchat } | null;
+  /** Une facture montre son total. */
+  facture: boolean;
   enCours: boolean;
   cocher: (i: number) => void;
   prendre: () => void;
@@ -1350,8 +1360,8 @@ function LuSurLeDevis({
   return (
     <div className="mt-3 rounded-[6px] px-4 pb-3 pt-1" style={{ backgroundColor: colors.card }} data-atlas="lu-sur-le-devis">
       {lu.lignes.map((l, i) => {
-        const r = facture ? rapprocherDuPrix(l, facture.connus) : null;
-        const detail = facture && r ? detailDeLaLigneLue(l.reference, r, facture.rubrique) : l.reference ? `réf. ${l.reference}` : null;
+        const r = connus ? rapprocherDuPrix(l, connus.prix) : null;
+        const detail = connus && r ? detailDeLaLigneLue(l.reference, r, connus.rubrique) : l.reference ? `réf. ${l.reference}` : null;
         const hausse = r?.etat === "plus cher";
         return (
           <button
@@ -1451,12 +1461,15 @@ function RangerLeDevisLu({
   fichier,
   resultat,
   rubrique,
+  prixDe,
   onFermer,
   onRange,
 }: {
   fichier: File;
   resultat: ResultatDeLecture;
   rubrique: RubriqueAchat;
+  /** Les prix d'une société qu'il a déjà : un devis rangé chez elle remplace ceux qu'il change. */
+  prixDe: (societeId: string) => PrixConnu[];
   onFermer: () => void;
   onRange: (societeId: string) => void;
 }) {
@@ -1611,7 +1624,8 @@ function RangerLeDevisLu({
             {lu && lu.lignes.length > 0 ? (
               <LuSurLeDevis
                 lu={{ ...lu, gardees }}
-                facture={null}
+                connus={choisie ? { prix: prixDe(choisie.id), rubrique } : null}
+                facture={false}
                 enCours={enCours}
                 cocher={(i) => setGardees(gardees.map((g, k) => (k === i ? !g : g)))}
                 prendre={ranger}

@@ -86,7 +86,10 @@ export async function lireLeDevisDuPlanAction(formData: FormData): Promise<{ ok:
     let mimeLu: string;
     if (mime === "application/pdf") {
       const brut = new Uint8Array(await fichier.arrayBuffer());
-      const refusPdf = await refusDuPdfDepose(brut);
+      // Un devis de fournisseur ne se mesure pas en pages, comme sur sa fiche
+      // (`fournisseurs/actions.ts`) : cinq pages étaient refusées comme une
+      // attestation.
+      const refusPdf = await refusDuPdfDepose(brut, null);
       if (refusPdf) return { ok: false, raison: refusPdf };
       base64 = Buffer.from(brut).toString("base64");
       mimeLu = mime;

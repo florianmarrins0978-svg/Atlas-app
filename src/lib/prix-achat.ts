@@ -43,13 +43,6 @@ export const UNITES_ACHAT: Record<RubriqueAchat, readonly string[]> = {
 const virgule = (n: number | string) => String(n).replace(".", ",");
 
 
-/** Un nombre écrit à la française, ou `null`. */
-function nombreLu(brut: string): number | null {
-  const t = brut.replace(/\s/g, "").replace(",", ".");
-  if (t === "" || !/^\d+(\.\d+)?$/.test(t)) return null;
-  return Number(t);
-}
-
 /**
  * Une marge tapée, EN POUR CENT, rendue en coefficient pour la base : « 30 »
  * donne 1.30, « 0 » donne 1.00 (sans marge). Vide : pas de marge (la générale
@@ -110,12 +103,6 @@ export const MORCEAU_DE_MESSAGE_MAX = 2000;
 export function lireMorceauDeMessage(brut: string): string | null {
   const t = brut.replace(/\r\n?/g, "\n").trim().slice(0, MORCEAU_DE_MESSAGE_MAX);
   return t === "" ? null : t;
-}
-
-/** Un prix hors taxes tapé, ou `null` s'il ne se lit pas. */
-export function lirePrixHt(brut: string): string | null {
-  const n = nombreLu(brut);
-  return n === null ? null : new Decimal(n).toFixed(2);
 }
 
 const ARTICLE_DE_L_UNITE: Record<string, string> = {
