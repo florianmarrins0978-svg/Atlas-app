@@ -135,3 +135,35 @@ c'est le minimum de 300 € qui coûte, pas le service.
    300 € : Bridge ne perd rien à terme, et Cause ne paie pas pour des comptes
    qui n'existent pas encore. C'est la demande qui compte le plus.
 4. Le contrat RGPD et la liste des banques pro couvertes (questions 4 et 8).
+
+## La piste belge que Bridge a donnée : Ponto
+
+Relevé le 16 décembre, par recherche en ligne. Le site de Ponto ne s'ouvre pas
+depuis ce poste : **rien n'est confirmé par Ponto lui même.**
+
+| | ce qu'on sait | d'où |
+|---|---|---|
+| qui | Ponto, de la société belge Isabel Group | isabel.eu |
+| le prix | **par compte relié et par mois**, sans forfait annoncé | myponto.com |
+| deux façons de payer | Cause paie Ponto, ou **l'artisan paie Ponto lui même** | myponto.com, « Partner Paying Model » |
+| combien | environ 4 € par compte et par mois | documentation d'Odoo, ancienne : à confirmer |
+| la France | listée parmi ses pays, environ 1 700 banques en Europe | myponto.com ; aucune liste des banques françaises trouvée |
+
+### Face à Bridge, si le chiffre de 4 € se confirme
+
+| artisans reliés | Ponto (4 € chacun) | Bridge (forfait) |
+|---|---|---|
+| 10 | 40 € | 300 € |
+| 75 | 300 € | 300 € |
+| 200 | 800 € | 300 € |
+
+**Ponto gagne sous 75 artisans, Bridge au dessus.** Changer de prestataire plus
+tard ne touche qu'un fichier du code, mais **chaque artisan devra relier sa
+banque une seconde fois** : l'accord donné à l'un ne passe pas à l'autre.
+
+### Les quatre questions à envoyer à Ponto
+
+1. Le prix par compte relié et par mois, et s'il y a un minimum ou des frais d'ouverture.
+2. Vos banques françaises couvertes pour la lecture des comptes professionnels (Crédit Agricole, Banque Populaire, Caisse d'Épargne, Qonto, Shine).
+3. Votre agrément couvre t il Cause, sans démarche de notre côté ?
+4. Le contrat RGPD, et où les données sont gardées.
