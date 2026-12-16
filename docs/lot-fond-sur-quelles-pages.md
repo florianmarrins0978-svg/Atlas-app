@@ -81,7 +81,7 @@ le fond et le logo des services à la personne.
 
 **Le seul rouge navigateur**, `test-le-client-s-est-trompe-e2e` (le jour proposé
 au client ne s'affiche pas), rougissait déjà sur `main` le 15 décembre, sans ce
-lot (`TODO.md`). Rejoué sur la base de `main` de ce lot : RESULTAT_ROUGE.
+lot (`TODO.md`). Rejoué sur la base de `main` de ce lot (`59d5bd88`, `verifier-rouge-prealable.ts`) : rouge de même. Il ne vient pas de ce lot.
 
 ## Ce qui reste ouvert
 

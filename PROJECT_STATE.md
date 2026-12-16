@@ -1,6 +1,6 @@
 # État du projet
 
-## LE FOND, SUR QUELLES PAGES (16 décembre 2026) : CODÉ, BATTERIE À JOUER
+## LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Sa planche validée (*« Très bien la planche »*) : trois interrupteurs sous « En fond de page » de « Placer mon logo », le devis et la facture, les conditions générales, le formulaire de rétractation, allumés par défaut. Le PDF pose le fond selon le genre de chaque page. Éprouvé sur quatorze sortes d'images, ce qui a trouvé la photo de téléphone couchée sur le devis : redressée à l'entrée. `ARCHITECTURE.md` §706, `docs/lot-fond-sur-quelles-pages.md`. Reste dans `TODO.md` : les logos déjà rangés couchés, les autres photos posées dans un PDF.
 

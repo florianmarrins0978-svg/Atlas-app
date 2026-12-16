@@ -33,13 +33,15 @@ Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne
 | à coder, s'il dit oui | l'action rend la boîte du logo et celle du fond en fractions de la feuille (le `SYSTEME` les demande) ; la découpe dans `src/lib/` en fonction PURE sur des pixels gris (éprouvée sans navigateur), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit |
 | sa question en suspens | Carlito pour Calibri (ligne du dessus) |
 
-## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : CODÉ SUR SON « TRÈS BIEN LA PLANCHE »
+## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
 Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier). Sa réponse à la planche `appli/soignee/fond-sur-quelles-pages.html` : *« Très bien la planche ensuite fais une batterie de teste avec plusieurs type de logo corrige chaque étape »*.
 
 `ARCHITECTURE.md` §706, document de retour `docs/lot-fond-sur-quelles-pages.md`. Sous « En fond de page » de « Placer mon logo » : « Sur le devis et la facture », « Sur les conditions générales », « Sur le formulaire de rétractation », allumés par défaut. Aucune colonne : `doc_places.fond.pages`. L'écran « Placer » montre toujours le fond. Outils de la planche : `appli/scripts/fond-sur-quelles-pages/` (`figer.mjs`, `pages.mjs` et `rendre.mts`, `composer.mjs`), qui demandent un serveur de démonstration.
 
 **Trouvé en éprouvant quatorze sortes d'images** (PNG en couleurs, transparent, gris, palette, 16 bits, entrelacé ; JPEG photo, progressif, gris, CMJN ; très large, debout, minuscule) : une photo de téléphone prise debout partait COUCHÉE sur le devis, et l'écran la montrait debout. Corrigé à l'entrée : `logoPret` la repeint debout, le serveur refuse d'en ranger une couchée (`logoCouche`).
+
+Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (`59d5bd88`, `verifier-rouge-prealable.ts`), comme le 15 décembre.
 
 **Ce qui reste ouvert :**
 
