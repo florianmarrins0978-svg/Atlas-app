@@ -17,7 +17,6 @@ import {
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, TITRE_CONDITIONS_GENERALES } from "../src/lib/conditions-generales";
 import { TITRE_FORMULAIRE } from "../src/lib/retractation";
 import { retirerMetadonnees } from "../src/lib/exif";
-import { logoCouche } from "../src/lib/allure-documents";
 
 /**
  * LE FOND, SUR QUELLES PAGES — sa planche du 16 décembre 2026
@@ -290,19 +289,19 @@ async function main() {
   /**
    * LA PHOTO COUCHÉE (16 décembre 2026, trouvée par cette batterie). Un
    * téléphone range les pixels de côté et écrit dans l'EXIF de la redresser ;
-   * le navigateur le fait, le lecteur du PDF non : son logo était debout à
-   * l'écran et couché sur le devis, en tête comme en fond. Le téléphone la
-   * repeint donc debout avant de l'envoyer (`logoPret`), et le serveur refuse
-   * d'en ranger une couchée (`logoCouche`).
+   * le navigateur le fait, pdf-lib non : son logo était debout à l'écran et
+   * couché sur le devis, en tête comme en fond. Le papier suit désormais
+   * l'étiquette (`image-du-pdf.ts`) : la photo se range telle quelle, se lit
+   * à la taille que l'œil voit, et son fond garde ce rapport. Le sens de
+   * chaque coin, pour les huit étiquettes, est dans `test-photos-debout-pdf.ts`.
    */
-  await cas("une photo de téléphone couchée se reconnaît, et repeinte debout le papier la lit debout", async () => {
+  await cas("une photo de téléphone couchée se lit debout, et son fond garde le rapport que l'œil voit", async () => {
     const couchee = rangee("JPEG couché", await (await dessin(300, 400)).rotate(-90).jpeg().withMetadata({ orientation: 6 }).toBuffer(), "image/jpeg");
-    assert.deepEqual(await tailleDuLogo(couchee.logo), { largeur: 400, hauteur: 300 }, "le lecteur du PDF la lit debout : ce cas ne prouve plus rien");
-    assert.equal(logoCouche(couchee.logo.octets, "image/jpeg"), true, "une photo couchée passe pour droite");
-    const repeinte = rangee("JPEG repeint", await sharp(Buffer.from(couchee.logo.octets)).rotate().jpeg().toBuffer(), "image/jpeg");
-    assert.equal(logoCouche(repeinte.logo.octets, "image/jpeg"), false, "repeinte, elle passe encore pour couchée");
-    assert.deepEqual(await tailleDuLogo(repeinte.logo), { largeur: 300, hauteur: 400 });
-    for (const image of images) assert.equal(logoCouche(image.logo.octets, image.logo.mime), false, `${image.nom} passe pour couchée`);
+    assert.deepEqual(await tailleDuLogo(couchee.logo), { largeur: 300, hauteur: 400 }, "le papier la lit couchée");
+    const pages = sur({});
+    const { pdf, trace } = await composerDevisPdf(DEVIS, { logo: couchee.logo, places: avecFond(300 / 400, pages) });
+    await verifierLePapier(pdf, trace, pages, couchee.nom);
+    for (const f of trace.imagesDeFond) assert.ok(Math.abs(f.largeur / f.hauteur - 0.75) < 0.01, `le fond est couché (${f.largeur} × ${f.hauteur})`);
   });
 
   for (const image of images) {

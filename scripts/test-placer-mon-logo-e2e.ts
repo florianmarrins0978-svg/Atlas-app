@@ -484,8 +484,10 @@ async function main() {
 
   // Trouvé par la batterie de types de logo du 16 décembre 2026 : une photo de
   // téléphone, pixels couchés et EXIF qui dit de la redresser, était debout à
-  // l'écran et couchée sur le devis. Le téléphone la repeint debout (`logoPret`).
-  await cas("une photo couchée par son téléphone se range debout, et l'écran la pose debout", async () => {
+  // l'écran et couchée sur le devis. Elle se range telle quelle, étiquette
+  // comprise, et c'est le papier qui la suit (`image-du-pdf.ts`) : l'écran et
+  // le devis la lisent alors dans le même sens.
+  await cas("une photo couchée par son téléphone se range avec son étiquette, et l'écran la pose debout", async () => {
     const couchee = await sharp({ create: { width: 300, height: 400, channels: 3, background: { r: 40, g: 110, b: 60 } } })
       .rotate(-90)
       .jpeg()
@@ -497,7 +499,7 @@ async function main() {
     const cle = await fondEnBase();
     assert.ok(cle, "la photo n'est pas rangée");
     const rangee = await sharp(`${process.cwd()}/.storage/${cle}`).metadata();
-    assert.deepEqual([rangee.width, rangee.height, rangee.orientation ?? 1], [300, 400, 1], "la photo est rangée couchée");
+    assert.deepEqual([rangee.width, rangee.height, rangee.orientation ?? 1], [400, 300, 6], "la photo n'est pas rangée telle qu'elle est arrivée");
     const fond = await page.locator('[data-atlas="placer-fond"]').boundingBox();
     assert.ok(fond && fond.width < fond.height, `à l'écran, le fond n'est pas debout (${fond?.width} × ${fond?.height})`);
     await page.click('[data-atlas="placer-fond-mon-logo"]');

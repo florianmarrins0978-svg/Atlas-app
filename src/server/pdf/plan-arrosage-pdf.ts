@@ -26,7 +26,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
-import { PDFDocument, popGraphicsState, pushGraphicsState, setCharacterSpacing, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
+import { PDFDocument, popGraphicsState, pushGraphicsState, setCharacterSpacing, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
+import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import { colors, couleursDocument } from "@/lib/design-tokens";
 import type { LigneDuReseau } from "@/lib/arrosage/lignes-du-reseau";
 import type { Maillon, PlanDesPieces, Poste } from "@/lib/arrosage/postes";
@@ -123,9 +124,9 @@ function rubrique(page: PDFPage, texte: string, x: number, y: number, p: Polices
 
 /** Les photos des pièces, lues une fois par document dans `public/`, comme l'écran les sert. */
 class Photos {
-  private cache = new Map<string, Promise<PDFImage | null>>();
+  private cache = new Map<string, Promise<ImageDuPdf | null>>();
   constructor(private doc: PDFDocument) {}
-  lire(chemin: string | null): Promise<PDFImage | null> {
+  lire(chemin: string | null): Promise<ImageDuPdf | null> {
     if (!chemin) return Promise.resolve(null);
     let p = this.cache.get(chemin);
     if (!p) {
@@ -134,7 +135,7 @@ class Photos {
         // Une photo de pièce vit sous `public/arrosage-photos/`, et nulle part ailleurs.
         if (!nom.startsWith(`arrosage-photos${path.sep}`)) return null;
         const octets = await readFile(path.join(process.cwd(), "public", nom));
-        return /\.png$/i.test(nom) ? this.doc.embedPng(octets) : this.doc.embedJpg(octets);
+        return embarquerImage(this.doc, octets, /\.png$/i.test(nom) ? "image/png" : "image/jpeg");
       })();
       this.cache.set(chemin, p);
     }
@@ -153,15 +154,15 @@ async function vignette(page: PDFPage, photos: Photos, poste: { photo: string | 
   const image = await photos.lire(poste.photo);
   if (image) {
     const m = taille * 0.08;
-    const echelle = Math.min((taille - 2 * m) / image.width, (taille - 2 * m) / image.height);
-    const w = image.width * echelle, h = image.height * echelle;
-    page.drawImage(image, { x: x + (taille - w) / 2, y: yHaut - taille + (taille - h) / 2, width: w, height: h, opacity: opacite });
+    const echelle = Math.min((taille - 2 * m) / image.largeur, (taille - 2 * m) / image.hauteur);
+    const w = image.largeur * echelle, h = image.hauteur * echelle;
+    dessinerImage(page, image, { x: x + (taille - w) / 2, y: yHaut - taille + (taille - h) / 2, largeur: w, hauteur: h, opacite });
   }
   const pied = await photos.lire(poste.pied);
   if (pied) {
     const t = taille * 0.55;
-    const echelle = Math.min(t / pied.width, t / pied.height);
-    page.drawImage(pied, { x: x + taille - t * 0.85, y: yHaut - taille - t * 0.15, width: pied.width * echelle, height: pied.height * echelle, opacity: opacite });
+    const echelle = Math.min(t / pied.largeur, t / pied.hauteur);
+    dessinerImage(page, pied, { x: x + taille - t * 0.85, y: yHaut - taille - t * 0.15, largeur: pied.largeur * echelle, hauteur: pied.hauteur * echelle, opacite });
   }
 }
 
@@ -370,7 +371,7 @@ async function pageDeLaNourrice(doc: PDFDocument, n: NonNullable<DonneesPdfDuPla
   if (n.avec.length) sections.push({ titre: images.length > 1 ? "Avec les nourrices" : "Avec la nourrice", lignes: n.avec });
   const haut = y, dispo = y - BAS, COLONNE = 200, ENTRE = 12;
   // La hauteur commune des photos qui tiennent dans ce cadre, côte à côte.
-  const rapports = images.reduce((t, im) => t + im.width / im.height, 0);
+  const rapports = images.reduce((t, im) => t + im.largeur / im.hauteur, 0);
   const hauteur = (w: number, h: number) => (images.length ? Math.min(h, (w - ENTRE * (images.length - 1)) / rapports) : 0);
   // Côte à côte : la liste dans sa colonne, les photos dans le reste.
   const cote = hauteur(UTILE - COLONNE - ECART_COLONNES, dispo);
@@ -378,14 +379,14 @@ async function pageDeLaNourrice(doc: PDFDocument, n: NonNullable<DonneesPdfDuPla
   const dessous = hauteur(UTILE, dispo - hauteurDesSections(sections, UTILE, 2, p) - ECART_COLONNES);
 
   const h = Math.max(cote, dessous);
-  const largeurs = images.map((im) => (im.width / im.height) * h);
+  const largeurs = images.map((im) => (im.largeur / im.hauteur) * h);
   const total = largeurs.reduce((t, w) => t + w, 0) + ENTRE * (images.length - 1);
   let x = cote >= dessous ? MARGE : MARGE + (UTILE - total) / 2;
   const numeros = new Map(n.numerotees.map((l) => [l.ref, l.numero]));
   const dejaVus = new Set<string>();
   for (const [k, image] of images.entries()) {
     const places = await placesDeLaNourrice(n.photos[k].places);
-    page.drawImage(image, { x, y: haut - h, width: largeurs[k], height: h });
+    dessinerImage(page, image, { x, y: haut - h, largeur: largeurs[k], hauteur: h });
     numeroterLaPhoto(page, places, new Map([...numeros].filter(([ref]) => !dejaVus.has(ref))), { x, haut, largeur: largeurs[k], hauteur: h }, p);
     for (const q of places) dejaVus.add(q.ref);
     x += largeurs[k] + ENTRE;

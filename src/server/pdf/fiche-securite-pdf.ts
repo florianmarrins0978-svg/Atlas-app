@@ -4,6 +4,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";
+import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import {
   CONSIGNES_DE_SECOURS,
   DECOUVERTE_FORTUITE,
@@ -280,12 +281,12 @@ class Plume {
     this.page.drawLine({ start: { x: MARGE, y: this.y - 3 }, end: { x: LARGEUR - MARGE, y: this.y - 3 }, thickness: 0.5, color: this.trait });
     this.y -= 8;
   }
-  image(img: PDFImage, largeurMax: number, hauteurMax: number) {
-    const echelle = Math.min(largeurMax / img.width, hauteurMax / img.height, 1);
-    const w = img.width * echelle;
-    const h = img.height * echelle;
+  image(img: ImageDuPdf, largeurMax: number, hauteurMax: number) {
+    const echelle = Math.min(largeurMax / img.largeur, hauteurMax / img.hauteur, 1);
+    const w = img.largeur * echelle;
+    const h = img.hauteur * echelle;
     this.place(h + 6);
-    this.page.drawImage(img, { x: MARGE, y: this.y - h, width: w, height: h });
+    dessinerImage(this.page, img, { x: MARGE, y: this.y - h, largeur: w, hauteur: h });
     this.y -= h + 6;
   }
   /** La tête et le pied de chaque page, posés une fois toutes les pages connues : « page 2 sur 6 ». */
@@ -333,11 +334,12 @@ async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croqui
   page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, color: t(croquis.fond === "blanc" ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.fond), borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
   if (fond) {
     try {
-      const img = fond.mime === "image/png" ? await doc.embedPng(fond.octets) : await doc.embedJpg(fond.octets);
-      // Entière, centrée : la même règle qu'à l'écran (`meet`), sinon les repères tomberaient à côté.
-      const e = Math.min(largeur / img.width, hauteur / img.height);
-      const w = img.width * e, h = img.height * e;
-      page.drawImage(img, { x: MARGE + (largeur - w) / 2, y: haut - hauteur + (hauteur - h) / 2, width: w, height: h });
+      const img = await embarquerImage(doc, fond.octets, fond.mime);
+      // Entière, centrée, et dans le sens de son étiquette : la même règle qu'à
+      // l'écran (`meet`), sinon les repères tomberaient à côté.
+      const e = Math.min(largeur / img.largeur, hauteur / img.hauteur);
+      const w = img.largeur * e, h = img.hauteur * e;
+      dessinerImage(page, img, { x: MARGE + (largeur - w) / 2, y: haut - hauteur + (hauteur - h) / 2, largeur: w, hauteur: h });
     } catch (erreur) {
       console.error("[fiche-securite-pdf] fond du croquis illisible", erreur);
       page.drawText("La photo sous le croquis n’a pas pu être imprimée.", { x: MARGE + 6, y: haut - 14, size: 8, font: police.normale, color: t(TEINTES_DU_CROQUIS.alerte) });
@@ -409,8 +411,8 @@ async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImpri
   page.pushOperators(pushGraphicsState(), rectangle(MARGE, haut - hauteur, largeur, hauteur), clip(), endPath());
   for (const t of carte.tuiles) {
     try {
-      const img = t.mime === "image/png" ? await doc.embedPng(t.octets) : await doc.embedJpg(t.octets);
-      page.drawImage(img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, width: 256 * k, height: 256 * k });
+      const img = await embarquerImage(doc, t.octets, t.mime);
+      dessinerImage(page, img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, largeur: 256 * k, hauteur: 256 * k });
     } catch (erreur) {
       console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
     }
@@ -691,8 +693,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
   if (autresPhotos.length) plume.sousTitre("Photos du balisage et des zones sensibles");
   for (const photo of autresPhotos) {
     try {
-      const img = photo.mime === "image/png" ? await doc.embedPng(photo.octets) : await doc.embedJpg(photo.octets);
-      plume.image(img, LARGE, 300);
+      plume.image(await embarquerImage(doc, photo.octets, photo.mime), LARGE, 300);
     } catch (erreur) {
       console.error("[fiche-securite-pdf] photo jointe illisible", erreur);
       plume.texte("Une photo jointe n’a pas pu être imprimée.", { opacite: GRIS });

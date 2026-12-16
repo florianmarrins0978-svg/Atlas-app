@@ -41088,21 +41088,18 @@ de téléphone prise debout est rangée couchée, avec une orientation EXIF qui 
 de la tourner. Le nettoyage la garde depuis le 27 octobre 2026
 (`retirerMetadonnees`), le navigateur la suit, pdf-lib l'ignore : l'écran la
 montrait debout, dans une case de la mauvaise forme, et le devis la posait de
-côté. La correction est à l'entrée : `logoPret`, le seul chemin du logo, du fond
-et du logo des services à la personne, repeint debout un JPEG couché par la
-toile (`createImageBitmap` applique l'orientation, la toile ne la garde pas) ; le
-serveur refuse d'en ranger un (`logoCouche`, `REFUS_LOGO_COUCHE`, dans
-`imageRecue` et `sap-actions.ts`). `orientationDuJpeg` (`src/lib/exif.ts`) lit
-l'orientation d'un JPEG ; 1 ne compte pas, puisqu'elle ne tourne rien.
+côté. `orientationDuJpeg` (`src/lib/exif.ts`) lit l'orientation d'un JPEG ; 1 ne
+compte pas, puisqu'elle ne tourne rien.
 
-**Écarté pour la photo.** Tourner l'image dans chaque PDF qui la pose
-(`document-commun.ts`, l'attestation fiscale) : il y en a plusieurs, et le
-suivant referait le défaut. Retirer l'orientation au nettoyage : l'écran la
-montrerait couchée à son tour, et les photos de chantier s'en servent.
-Redresser sur le serveur plutôt que refuser : il n'a aucun outil pour
-redessiner une image (sharp n'est qu'une dépendance facultative de Next, que
-`src/` n'emploie pas), et en ajouter un, natif, se poserait sur chaque espace
-pour une photo que l'écran redresse déjà.
+**Corrigé le jour même (§708), et ce paragraphe disait faux.** La première
+correction était à l'entrée : `logoPret` repeignait debout un JPEG couché, le
+serveur refusait d'en ranger un (`logoCouche`). Elle laissait de côté les logos
+déjà rangés et toutes les autres photos posées dans un PDF. J'avais écarté
+« tourner l'image dans chaque PDF » parce qu'il y en a plusieurs et que le
+suivant referait le défaut : c'était vrai d'un geste recopié dans chaque PDF,
+faux d'un passage unique qu'un contrôle impose. C'est ce que fait le §708, et
+la règle d'entrée a été retirée avec ses refus. Retirer l'orientation au
+nettoyage reste écarté : l'écran la montrerait couchée à son tour.
 
 **Ce qui le tient.** `test-places-du-papier.ts` (la lecture de `pages`),
 `test-fond-sur-quelles-pages-pdf.ts` (les huit combinaisons, les conditions sur
@@ -41110,6 +41107,58 @@ deux pages, la facture identique à l'octet, quatorze sortes d'images en en-têt
 et en fond, et la photo couchée ; 29 rouges sans le genre),
 `test-exif-diagnostic.ts` (les huit orientations, dans les deux ordres d'octets,
 avant et après nettoyage), `test-placer-mon-logo-e2e.ts` (les trois
-interrupteurs jusqu'à la base, et une vraie photo couchée choisie sur l'écran,
-rouge sans le branchement). Ce qui reste ouvert, les logos déjà rangés couchés
-et les autres photos posées dans un PDF, est dans `TODO.md`.
+interrupteurs jusqu'à la base, et une vraie photo couchée choisie sur l'écran).
+La photo couchée est désormais tenue par le §708.
+
+## §708 : Une photo se pose sur le papier dans le sens de son étiquette, par un seul passage
+
+**Sa réponse « Ensuite code »** (16 décembre 2026) aux points restés ouverts du
+§707 : les logos déjà rangés couchés, les autres photos posées dans un PDF.
+
+**La racine.** Une photo de téléphone prise debout est rangée couchée, avec
+l'étiquette EXIF 0x0112 qui dit comment la tourner. Le nettoyage la garde
+(27 octobre 2026), le navigateur la suit, pdf-lib l'ignore. Chaque PDF qui
+embarquait un JPEG posait donc la photo de côté : le logo et le fond, le logo
+des services à la personne, la photo de l'attestation d'assurance, les tickets
+du dossier du comptable, les photos et le croquis des fiches de sécurité, une
+facture importée en photo (`photoEnPdf`), les photos du plan d'arrosage.
+
+**Le passage unique.** `src/server/pdf/image-du-pdf.ts` : `embarquerImage`
+embarque l'image ET lit son étiquette, et rend sa taille telle que l'œil la
+voit ; `dessinerImage` la pose debout dans la boîte voulue, angle compris.
+L'image de pdf-lib est cachée derrière un symbole : un écran ou un PDF ne
+peut pas la poser sans passer par `dessinerImage`. La règle du sens est pure,
+dans `src/lib/orientation-image.ts` : pour chaque étiquette, un quart de tour,
+un miroir (une largeur négative, que `drawImage` traduit en `cm`), et le coin
+de la boîte où tombe l'origine de l'image rangée.
+
+**Rien n'est réécrit chez personne.** Les fichiers rangés ne bougent pas : le
+papier les lit autrement. Les logos rangés couchés entre le 27 octobre et le
+16 décembre sortent donc debout dès que ce code est servi, sans script ni
+migration. Leur place n'est pas fausse non plus : elle ne garde que la largeur
+(`doc_places`), la hauteur se déduit du rapport que `tailleDuLogo` rend, et il
+rend désormais celui que l'œil voit, comme l'écran « Placer » (`naturalWidth`).
+
+**La règle d'entrée retirée** (`logoCouche`, `REFUS_LOGO_COUCHE`, la repeinte
+de `logoPret`, les refus de `imageRecue` et de `sap-actions.ts`) : deux règles
+pour une seule question, et l'une ne couvrait que le logo (`CLAUDE.md` §3).
+Une photo couchée choisie aujourd'hui se range telle qu'elle arrive.
+
+**Écarté.** Redresser les fichiers rangés par un script : il réécrirait des
+fichiers chez chaque artisan pour un défaut que la lecture corrige seule.
+Redresser à l'entrée de chaque porte : sept portes, et la huitième referait le
+défaut. Ajouter sharp à `src/` pour tourner les pixels : un module natif de
+plus sur chaque espace, pour un calcul de matrice. Une photo PNG : son
+étiquette (bloc `eXIf`) est rare et pdf-lib ne la lit pas ; elle reste posée
+telle qu'elle est rangée.
+
+**Ce qui le tient.** `scripts/test-photos-debout-pdf.ts`. Son oracle est la
+table de la norme EXIF, écrite à part : pour chaque étiquette, où sont la ligne
+0 et la colonne 0. Il lit la matrice que pdf.js trouve au moment de peindre,
+pour les huit étiquettes : le logo en tête d'une facture, le fond tourné de
+20°, l'attestation d'assurance, une facture importée en photo, et la règle
+pure sous quatre angles. Il refuse un `embedJpg` hors du passage unique, et sait
+le refuser (un texte inventé). Vu rouge avant la correction : la taille
+(300 × 200 au lieu de 200 × 300), le logo (son coin à 31 points au lieu de 82),
+la page importée. Les 249 JPEG de `public/` n'ont aucune étiquette qui tourne :
+le plan d'arrosage sort identique.

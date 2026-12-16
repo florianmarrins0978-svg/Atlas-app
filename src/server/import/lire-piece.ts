@@ -1,6 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { getFournisseurLLM, getFournisseurVision } from "../ai/providers/llm/fabrique";
 import { logger } from "../logger";
+import { dessinerImage, embarquerImage } from "../pdf/image-du-pdf";
 import {
   fusionnerLectures,
   lireChampsDuTexte,
@@ -151,13 +152,14 @@ export async function lireLeHt(octets: Uint8Array): Promise<string | null> {
 /**
  * Une photo devient un PDF d'une page à sa taille : une pièce reste un PDF,
  * sur la fiche comme dans « Tout télécharger ». La photo arrive ici DÉJÀ
- * nettoyée de ses métadonnées (`preparerPhotoEntrante`).
+ * nettoyée de ses métadonnées (`preparerPhotoEntrante`), son étiquette de
+ * sens gardée : la page prend la forme de la photo vue, debout.
  */
 export async function photoEnPdf(octets: Uint8Array, mimeType: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  const image = mimeType === "image/png" ? await doc.embedPng(octets) : await doc.embedJpg(octets);
-  const page = doc.addPage([image.width, image.height]);
-  page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+  const image = await embarquerImage(doc, octets, mimeType);
+  const page = doc.addPage([image.largeur, image.hauteur]);
+  dessinerImage(page, image, { x: 0, y: 0, largeur: image.largeur, hauteur: image.hauteur });
   return doc.save();
 }
 

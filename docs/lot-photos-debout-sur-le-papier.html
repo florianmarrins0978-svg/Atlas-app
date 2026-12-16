@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Une photo debout sur le papier (16 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="une-photo-debout-sur-le-papier-16-décembre-2026">Une photo debout sur le papier (16 décembre 2026)</h1>
+<p><strong>Sa réponse :</strong> <em>« Ensuite code »</em>, aux points restés ouverts du lot du fond (<code>docs/lot-fond-sur-quelles-pages.md</code>).</p>
+<p><code>ARCHITECTURE.md</code> §708. Aucune migration. Aucun fichier rangé n'est réécrit.</p>
+<hr>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point ouvert</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Les logos déjà rangés couchés (27 octobre au 16 décembre)</td>
+<td><strong>fait</strong> : ils sortent debout dès que le code est servi, sans script et sans rien réécrire chez personne</td>
+<td><code>image-du-pdf.ts</code></td>
+</tr>
+<tr>
+<td>La photo de l'attestation d'assurance</td>
+<td>fait</td>
+<td><code>document-commun.ts</code>, <code>joindreLAttestation</code></td>
+</tr>
+<tr>
+<td>Les tickets du dossier du comptable</td>
+<td>fait</td>
+<td><code>dossier-comptable-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Les photos et le croquis des fiches de sécurité</td>
+<td>fait</td>
+<td><code>fiche-securite-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Le logo des services à la personne</td>
+<td>fait</td>
+<td><code>attestation-fiscale-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Une facture importée en photo</td>
+<td>fait : la page prend le sens de la photo</td>
+<td><code>lire-piece.ts</code>, <code>photoEnPdf</code></td>
+</tr>
+<tr>
+<td>Le plan d'arrosage</td>
+<td>passe par le même chemin ; ses 249 photos n'ont aucune étiquette qui tourne, il sort identique</td>
+<td><code>plan-arrosage-pdf.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>La correction de ce matin est retirée, et ce que j'en disais était faux.</strong> J'avais corrigé à l'entrée (l'écran repeignait la photo, le serveur refusait une photo couchée) en écrivant que corriger dans chaque PDF laisserait le suivant refaire le défaut. C'était vrai d'un geste recopié huit fois, faux d'un passage unique qu'un contrôle impose. Et la correction d'entrée laissait les logos déjà rangés de côté, ce qui demandait de réécrire leurs fichiers.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>un seul passage pour poser une image dans un PDF</td>
+<td>il lit l'étiquette de la photo et la pose debout, angle compris. Rien d'autre ne peut poser une image : le contrôle refuse un autre chemin</td>
+</tr>
+<tr>
+<td>la photo se range telle qu'elle arrive</td>
+<td>l'écran la montre déjà debout (le navigateur lit l'étiquette) ; le papier la lit maintenant pareil</td>
+</tr>
+<tr>
+<td>la place du logo n'a pas bougé</td>
+<td>elle ne garde que la largeur ; la hauteur se déduit de la photo, lue désormais dans le bon sens</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qu'il aurait coûté</th>
+</tr></thead><tbody>
+<tr>
+<td>un script qui redresse les fichiers rangés</td>
+<td>réécrire des fichiers chez chaque artisan, pour un défaut que la lecture corrige seule</td>
+</tr>
+<tr>
+<td>redresser à chaque porte d'entrée</td>
+<td>sept portes, et la huitième referait le défaut</td>
+</tr>
+<tr>
+<td>ajouter un outil d'image au serveur</td>
+<td>un programme de plus à installer sur chaque espace, pour un calcul de rotation</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-preuves">Les preuves</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Ce qu'il tient</th>
+<th>Vu rouge</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-photos-debout-pdf.ts</code> (neuf)</td>
+<td>les huit sens d'une photo, contre la table de la norme écrite à part : le logo d'une facture, le fond tourné de 20°, l'attestation d'assurance, une facture importée, la règle sous quatre angles. Il refuse un autre chemin que le passage unique</td>
+<td>oui : la taille, le logo et la page importée, avant la correction ; le garde-fou, sur un texte inventé</td>
+</tr>
+<tr>
+<td><code>test-fond-sur-quelles-pages-pdf.ts</code></td>
+<td>une photo couchée se lit debout et son fond garde son rapport</td>
+<td>adapté</td>
+</tr>
+<tr>
+<td><code>test-placer-mon-logo-e2e.ts</code></td>
+<td>la photo se range avec son étiquette, l'écran la pose debout</td>
+<td>adapté, <strong>pas encore joué</strong> : il demande la batterie</td>
+</tr>
+<tr>
+<td>24 suites pures des PDF et des garde-fous</td>
+<td>devis, facture, attestation fiscale, dossier du comptable, fiches de sécurité, plan d'arrosage, import, couches, code mort, pansement, tirets</td>
+<td>toutes vertes</td>
+</tr>
+<tr>
+<td>un devis rendu et regardé</td>
+<td>logo et attestation d'une photo couchée, debout tous les deux</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>Batterie : pas encore jouée.</strong> Le lot touche le devis et la facture : niveau 3.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie complète</td>
+<td>lui, son « oui »</td>
+</tr>
+<tr>
+<td>Une photo PNG avec une étiquette d'orientation</td>
+<td>rare, et pdf-lib ne la lit pas : posée telle qu'elle est rangée. Rien à faire tant qu'aucune n'est vue</td>
+</tr>
+<tr>
+<td>Le calcul du niveau de risque tient les scripts des planches pour inertes</td>
+<td>à coder, lot d'outillage à part</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { LOGO_MAX_OCTETS, LOGOS_ACCEPTES, logoCouche, refusDuLogo } from "@/lib/allure-documents";
+import { LOGO_MAX_OCTETS, LOGOS_ACCEPTES, refusDuLogo } from "@/lib/allure-documents";
 import { cadreDuDessin, echelleDuRendu, tailleDuLogo, type Cadre } from "@/lib/logo-depuis-un-pdf";
 import { estUnPdf } from "@/lib/type-de-fichier";
 
@@ -19,25 +19,16 @@ export type LogoPret = { ok: true; logo: File } | { ok: false; raison: string };
 /** Au-delà, ce n'est pas un logo : on ne le charge pas dans la mémoire du téléphone. */
 const PDF_MAX_OCTETS = 15 * 1024 * 1024;
 
-/** L'EXIF d'un JPEG est en tête, et un APP1 ne dépasse pas 64 Ko. */
-const DEBUT_LU = 256 * 1024;
-
 export async function logoPret(fichier: File): Promise<LogoPret> {
   if (!estUnPdf(fichier.type, fichier.name)) {
     const refus = refusDuLogo(fichier.type, fichier.size);
+    if (!refus) return { ok: true, logo: fichier };
     // **Trop lourde, dans un format que le devis embarque : on la réduit.**
     // Une photo de téléphone pèse deux à cinq Mo, et le refus lui demandait de
     // la réduire lui-même, ce qu'un téléphone ne sait pas faire. Il a choisi
     // sa photo en fond de page, et rien ne se posait (14 décembre 2026).
-    const tropLourde = refus !== null && (LOGOS_ACCEPTES as readonly string[]).includes(fichier.type) && fichier.size > LOGO_MAX_OCTETS;
-    if (refus && !tropLourde) return { ok: false, raison: refus };
-    // **Couchée, on la repeint debout** (16 décembre 2026) : le navigateur la
-    // redresse, le devis non. La toile la peint comme elle se tient, et ne
-    // garde pas le mot qui disait de la tourner. Une photo trop lourde passe
-    // déjà par la toile.
-    const couchee = !tropLourde && logoCouche(new Uint8Array(await fichier.slice(0, DEBUT_LU).arrayBuffer()), fichier.type);
-    if (!tropLourde && !couchee) return { ok: true, logo: fichier };
-    return imageReduite(fichier, refus ?? "Cette photo n'a pas pu être redressée. Prenez-en une plus légère.");
+    const reductible = (LOGOS_ACCEPTES as readonly string[]).includes(fichier.type) && fichier.size > LOGO_MAX_OCTETS;
+    return reductible ? imageReduite(fichier, refus) : { ok: false, raison: refus };
   }
   if (fichier.size > PDF_MAX_OCTETS) return { ok: false, raison: "Ce PDF est trop lourd pour un logo." };
   return logoDepuisUnPdf(fichier);

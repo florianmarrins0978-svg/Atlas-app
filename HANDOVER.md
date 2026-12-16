@@ -1,12 +1,19 @@
 # Reprendre le travail
 
-## LE FOND, SUR QUELLES PAGES, ET LA PHOTO COUCHÉE (16 décembre 2026)
+## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026)
+
+`ARCHITECTURE.md` §708, aucune migration. Avant d'y toucher :
+
+- **une image qui part dans un PDF passe par `src/server/pdf/image-du-pdf.ts`** : `embarquerImage` puis `dessinerImage`. Un `embedJpg` ailleurs fait rougir `test-photos-debout-pdf.ts` : la photo de téléphone y partirait de côté ;
+- **`largeur` et `hauteur` d'une `ImageDuPdf` sont celles que l'œil voit**, étiquette appliquée : une boîte se calcule dessus, jamais sur les pixels rangés ;
+- **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur.
+
+## LE FOND, SUR QUELLES PAGES (16 décembre 2026)
 
 `ARCHITECTURE.md` §707, aucune migration. Avant d'y toucher :
 
 - **une page sait son genre** (`ctx.genre` dans `composerDocument`) ; une annexe neuve déclare le sien (`AnnexeDocument.genre`), et un genre neuf s'ajoute à `GENRES_DE_PAGE`, que `lireFond` relit en liste fermée : la place d'un compte qui n'a pas le genre neuf doit alors dire ce qu'il vaut, sinon `lireFond` refuse le fond entier ;
 - **le genre se pose AVANT `pageSuivante`** : les pages de suite d'une annexe longue en héritent (`test-fond-sur-quelles-pages-pdf.ts` rougit sinon) ;
-- **une image qui part dans un PDF entre par `logoPret`** : c'est lui qui repeint debout une photo couchée, et le serveur refuse d'en ranger une (`logoCouche`). Une porte neuve qui range une image pour le papier doit faire de même, ou la photo de téléphone partira de côté ;
 - **« Placer » montre toujours le fond**, quels que soient les interrupteurs : son papier se compose sans places, l'écran le peint.
 
 ## LA PRODUCTION ET SES NOTIFICATIONS (16 décembre 2026)

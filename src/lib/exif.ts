@@ -29,6 +29,8 @@
  * proprement, jamais faire tomber une action serveur.
  */
 
+import { orientationTournee, type Orientation } from "./orientation-image";
+
 export type ResultatNettoyage = {
   octets: Uint8Array;
   /** Vrai si le format est reconnu ET que le nettoyage a pu être mené. */
@@ -286,7 +288,7 @@ function nettoyerJpeg(octets: Uint8Array): ResultatNettoyage {
 const ORIENTATION_TAG = 0x0112;
 
 /** L'orientation d'un APP1 EXIF (2 à 8), ou null : absente, droite, ou illisible. */
-function orientationExif(app1: Uint8Array): number | null {
+function orientationExif(app1: Uint8Array): Exclude<Orientation, 1> | null {
   if (app1.length < 14 || String.fromCharCode(...app1.subarray(0, 6)) !== "Exif\0\0") return null;
   const tiff = app1.subarray(6);
   const ordre = String.fromCharCode(tiff[0], tiff[1]);
@@ -300,8 +302,7 @@ function orientationExif(app1: Uint8Array): number | null {
     const e = ifd + 2 + k * 12;
     if (e + 12 > tiff.length) return null;
     if (vue.getUint16(e, petit) !== ORIENTATION_TAG) continue;
-    const v = vue.getUint16(e + 8, petit);
-    return v >= 2 && v <= 8 ? v : null;
+    return orientationTournee(vue.getUint16(e + 8, petit));
   }
   return null;
 }
@@ -311,10 +312,10 @@ function orientationExif(app1: Uint8Array): number | null {
  * un JPEG lisible. Seul le premier APP1 EXIF compte, et rien n'est lu après le
  * début du balayage.
  *
- * **Pour le logo** (16 décembre 2026) : le navigateur redresse une photo
- * couchée, le lecteur du PDF non (`logoCouche`).
+ * **Pour le papier** (16 décembre 2026) : le navigateur suit l'étiquette,
+ * pdf-lib non ; `image-du-pdf.ts` la lit ici pour poser la photo debout.
  */
-export function orientationDuJpeg(octets: Uint8Array): number | null {
+export function orientationDuJpeg(octets: Uint8Array): Exclude<Orientation, 1> | null {
   if (octets.length < 4 || octets[0] !== 0xff || octets[1] !== 0xd8) return null;
   let i = 2;
   while (i + 3 < octets.length) {
