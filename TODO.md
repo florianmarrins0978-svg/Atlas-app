@@ -100,7 +100,14 @@ compte tous les paiements de la période. Niveau 3 (argent). Le test rouge
 d'abord : un chèque noté, sans banque, doit solder le 411 et passer sa TVA
 au 44571. **Restera à régler dans le lot** : une remise de plusieurs chèques
 en une ligne de banque (le Check up ne choisit qu'une facture), et la
-commission d'une remise de carte (627).
+commission d'une remise de carte (627). **Et un libellé par compte** (relevé
+le 16 décembre 2026 en relisant la planche) : le 44574 s'appelle « TVA sur
+encaissements, en attente, 20 % » dans la vente et « TVA sur encaissements,
+en attente » dans le règlement, et c'est déjà ainsi dans le FEC servi
+(`libelleTva` pour VT, `intitule` pour BQ et CA, `src/lib/fec-import.ts`). Un
+même CompteNum doit garder un seul CompteLib : un logiciel qui lit le FEC
+garde l'un des deux, et l'outil de contrôle des impôts peut le relever
+(non vérifié, à confirmer avec Test Compta Demat).
 
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 
