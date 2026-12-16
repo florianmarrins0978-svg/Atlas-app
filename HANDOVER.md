@@ -1,5 +1,13 @@
 # Reprendre le travail
 
+## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
+
+`ARCHITECTURE.md` §709 et §710. Avant d'y toucher :
+
+- **une clé de stockage se fabrique par `cleDeStockage`** (`src/lib/cle-de-stockage.ts`), pour les deux stockages. Le S3 avait sa propre forme, et la production refusait chaque ticket lu. La batterie range sur le disque : l'adaptateur S3 n'est éprouvé que par `test-cle-de-stockage.ts` ;
+- **une clé revenue du navigateur se vérifie par `cleDuDossier(cle, dossier)`**, sur le dossier même où l'écran range, écrit une fois (`dossierDesTickets`, `dossierDesPapiers`, `DOSSIER_HORS_ATLAS`). Jamais un `startsWith` recopié ;
+- **le cookie du défi WebAuthn se scelle** (`src/lib/defi-scelle.ts`, `AUTH_SECRET`). Changer `AUTH_SECRET` fait refaire un geste de Face ID en cours, rien de plus.
+
 ## LES REFUS DES FOURNISSEURS D'IA (16 décembre 2026)
 
 `ARCHITECTURE.md` §708. Avant d'y toucher :

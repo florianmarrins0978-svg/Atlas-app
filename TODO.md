@@ -2,7 +2,7 @@
 
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
-Sa demande : *« fais un check-up complet de l'application »*, après le ticket de gasoil qui ne se lisait plus. Le détail : `docs/bilan-production-scaleway.md`. Corrigé dans le lot (`ARCHITECTURE.md` §708) : un compte vide chez Anthropic ou OpenAI se dit pour ce qu'il est, un refus du fournisseur ne se compte plus à l'artisan, `test-personne-db` rejoint la CI. Reste :
+Sa demande : *« fais un check-up complet de l'application »*, après le ticket de gasoil qui ne se lisait plus. Le détail : `docs/bilan-production-scaleway.md`. Corrigé dans le lot : la clé de la photo du ticket rangée sur S3 sous une forme que l'enregistrement refusait (§709, cause probable de son ticket), un compte vide chez Anthropic ou OpenAI se dit pour ce qu'il est et un refus du fournisseur ne se compte plus à l'artisan (§708), le défi de Face ID scellé (§710), `test-personne-db` rejoint la CI. Reste :
 
 | ordre | quoi | qui | pourquoi |
 |---|---|---|---|
@@ -12,6 +12,10 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 | 4 | **`ATLAS_EDITEUR_EMAIL`** absent du conteneur : Idées reçues et Vocabulaire fermés en production | lui, sur Scaleway | l'adresse de SON compte `app.cause.fr` |
 | 5 | **Aucun appel des tâches planifiées** sur Scaleway : `/api/cron/notifications` et `/api/cron/purge-fichiers` ne partent jamais | à coder, sur son accord | sur le banc, `banc.mjs` les appelait toutes les heures. Les déclencheurs CRON de Scaleway appellent la racine du conteneur : à vérifier avant d'écrire quoi que ce soit |
 | 6 | **Les journaux du conteneur** restent illisibles d'ici (`api.scaleway.com` refusé par le mandataire) | lui, puis Claude | `docs/A-FAIRE.md` §20, jamais fait |
+| 7 | **Combien de mandataires Scaleway pose devant le conteneur** (`ATLAS_PROXY_SAUTS=1`, jamais mesuré) : `/api/health/diagnostic` le dit une fois, sur `app.cause.fr` | Claude, avec une capture de lui | faux, tous les visiteurs partagent le même seau du limiteur (un blocage, pas une porte). Une fois mesuré : l'adresse écrite sur les preuves (`adresse-client.ts`, la première valeur de `x-forwarded-for`, que le client choisit) se lit par la même règle que le limiteur (`source-visiteur.ts`). Laissée telle quelle le 16 décembre : elle accompagne une preuve sans la fonder, et la corriger sans la mesure pourrait écrire l'adresse de Scaleway pour tout le monde |
+| 8 | **`AUTH_URL` absent en production** : Auth.js prend son adresse dans l'en-tête de l'hôte transmis (`AUTH_TRUST_HOST=true`), l'appli dans `ATLAS_URL_PUBLIQUE` | lui, sur Scaleway, après vérification | à poser égale à `ATLAS_URL_PUBLIQUE` ; pas posé d'ici : une connexion cassée en production se répare mal depuis un téléphone. Vérifier d'abord qu'il n'ouvre Cause que par `app.cause.fr` |
+| 9 | **Les gardes d'écran laissent passer sur une panne de base** (`garderLaPage`, `garde-etapes-du-compte.ts`) | à trancher | choix écrit (« une base muette ne ferme pas l'application à ceux qui sont déjà entrés ») ; l'écran relit la base derrière et tombe s'il ne l'a pas. Aucune porte trouvée par l'audit |
+| 10 | Dix scripts de suites recopient l'adresse du super-utilisateur au lieu de lire `ATLAS_BASE_SUPER` | Claude | trouvé en corrigeant `test-personne-db` ; même défaut que celui qui rougissait en CI |
 
 ## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 

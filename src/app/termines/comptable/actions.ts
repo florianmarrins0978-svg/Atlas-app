@@ -10,6 +10,7 @@ import { ajouterBilan, dossierEnCours, retirerBilan } from "@/server/repositorie
 import { arreterLeDossier } from "@/server/dossier-comptable";
 import { creerLienComptable } from "@/server/repositories/verification-comptable";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
+import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
@@ -179,7 +180,7 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
 export type PieceDeposee = { cle: string; nature: "photo" | "pdf"; total: string | null };
 export type ResultatDepot = { ok: true; fait: string } | (Refus & { piece?: PieceDeposee });
 
-const PREFIXE_HORS_ATLAS = (entrepriseId: string) => `entreprises/${entrepriseId}/factures-hors-atlas/`;
+const DOSSIER_HORS_ATLAS = (entrepriseId: string) => `entreprises/${entrepriseId}/factures-hors-atlas`;
 
 /**
  * « Une facture faite hors d'Atlas » : la photo ou le PDF se range, son total
@@ -227,7 +228,7 @@ export async function deposerFactureHorsAtlasAction(formData: FormData): Promise
     mimeRange = prete.photo.mimeType;
     nature = "photo";
   }
-  const objet = await enregistrerObjet(PREFIXE_HORS_ATLAS(ctx.entrepriseId).slice(0, -1), octets, extension, mimeRange);
+  const objet = await enregistrerObjet(DOSSIER_HORS_ATLAS(ctx.entrepriseId), octets, extension, mimeRange);
 
   let total: string | null = null;
   try {
@@ -256,7 +257,7 @@ export async function joindreFactureHorsAtlasAction(
 ): Promise<ResultatDepot> {
   if (!UUID.test(mouvementId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("joindre une facture faite hors de Cause");
-  if (typeof piece?.cle !== "string" || !piece.cle.startsWith(PREFIXE_HORS_ATLAS(ctx.entrepriseId)) || piece.cle.includes("..")) {
+  if (!cleDuDossier(piece?.cle, DOSSIER_HORS_ATLAS(ctx.entrepriseId))) {
     return { ok: false, raison: "Cette facture n'est pas reconnue." };
   }
   if (piece.nature !== "photo" && piece.nature !== "pdf") return { ok: false, raison: "Cette facture n'est pas reconnue." };
@@ -272,7 +273,7 @@ export async function joindreFactureHorsAtlasAction(
 /** « Reprendre la photo », « Annuler » : la facture déposée et jamais jointe quitte le stockage. */
 export async function abandonnerFactureHorsAtlasAction(cle: string): Promise<Fait> {
   const ctx = await contexte("joindre une facture faite hors de Cause");
-  if (typeof cle !== "string" || !cle.startsWith(PREFIXE_HORS_ATLAS(ctx.entrepriseId)) || cle.includes("..")) return { ok: false, raison: "Cette facture n'est pas reconnue." };
+  if (!cleDuDossier(cle, DOSSIER_HORS_ATLAS(ctx.entrepriseId))) return { ok: false, raison: "Cette facture n'est pas reconnue." };
   // Jointe à une ligne, elle se garde : seule la ligne la rend (`apres`).
   if (await pieceDejaJointe(ctx, cle)) return { ok: true };
   await supprimerObjet(cle).catch((err) => logger.warn("Une facture hors de Cause abandonnée n'a pas pu être effacée", { erreur: err instanceof Error ? err.message : String(err) }));

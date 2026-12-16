@@ -41213,3 +41213,75 @@ le crédit des comptes de la production) et ce qui attend sa décision (son
 essai qui finit sans Stripe, son plafond, les tâches planifiées) :
 `docs/bilan-production-scaleway.md`, `TODO.md`.
 
+
+## §709 : Une clé de stockage a une seule forme, et une seule question d'appartenance
+
+**Sa plainte du 16 décembre 2026** : *« j'ai essayé de scanner un ticket de
+gasoil, ça ne fonctionne plus »*, depuis le passage sur Scaleway.
+
+**Ce qui a été trouvé.** Chaque stockage fabriquait sa clé à sa façon. Le
+local rendait `entreprises/<id>/tickets/<uuid>.jpg` ; le S3, qui ne sert
+qu'en production, remplaçait les `/` du dossier par des `_` et rendait
+`entreprises_<id>_tickets/<uuid>.jpg`. Quatre endroits vérifiaient ensuite, à
+la main et chacun à sa façon, qu'une clé revenue du navigateur était bien de
+leur entreprise, par un `startsWith` sur la forme du local : l'achat d'un
+ticket (`ajouterAchatAction`), la photo servie du ticket (`photoDuTicket`), le
+classement d'un papier de véhicule, la facture faite hors de Cause (la joindre,
+l'abandonner). Sur Scaleway, le ticket était rangé et lu par l'IA, puis refusé
+à l'enregistrement : « Cette photo de ticket n'est pas reconnue. » Même chute
+pour les deux autres. Un des quatre contrôles oubliait le `..` que les trois
+autres refusaient. Aucune suite ne faisait tourner l'adaptateur S3 : la
+batterie range sur le disque.
+
+**La règle** (`src/lib/cle-de-stockage.ts`). `cleDeStockage(dossier, nom,
+extension)` fabrique la clé pour les deux stockages ; un dossier qui pourrait
+sortir du rangement (`..`, `.`, un segment vide ou un caractère hors de
+`[A-Za-z0-9_.-]`) est **refusé**, jamais assaini : l'ancien S3 réécrivait
+`../..` en `__/__` en silence, et la clé partait ailleurs que là où l'appelant
+la croyait. `cleDuDossier(cle, dossier)` répond à la seule question qu'un écran
+pose : cette clé a-t-elle été rangée directement dans ce dossier ? Chaque écran
+la pose sur le MÊME dossier que celui où il range (`dossierDesTickets`,
+`dossierDesPapiers`, `DOSSIER_HORS_ATLAS`), écrit une fois.
+
+**Ce qui reste**, et pourquoi c'est sans danger. Les clés déjà rangées en
+production sous la forme `entreprises_<id>_…` restent dans la base et se
+relisent telles quelles : `lireObjet` prend la clé entière, aucune lecture ne
+la découpe. Aucune ne porte sur les quatre contrôles : ils refusaient tout ce
+qui avait cette forme, donc rien n'a été enregistré avec. Aucune migration.
+
+`cheminPour` (stockage local) garde sa vérification après résolution : elle
+sert la lecture et la suppression, qui reçoivent une clé lue en base.
+
+**Écarté.** Accepter les deux formes dans les quatre contrôles : la forme du
+S3 aurait continué de diverger, et la question d'appartenance serait restée
+recopiée quatre fois.
+
+Rouge d'abord : `scripts/test-cle-de-stockage.ts`, l'adaptateur S3 joué pour
+de vrai (l'envoi au compartiment remplacé) rendait
+`entreprises_…_tickets/…` et laissait passer `../..`. Pas vérifiable ici : le
+scan de SON ticket sur `app.cause.fr`, qui dira aussi si l'IA répond (§708).
+
+## §710 : Le défi de « Ouvrir avec Face ID » est scellé par le serveur
+
+**Audit du 16 décembre 2026.** Le défi WebAuthn et l'origine sous laquelle
+vérifier la clé voyageaient dans un cookie en clair. Le commentaire disait
+*« le cookie est `httpOnly` : ce qu'on y range n'est pas modifiable depuis la
+page, donc le suivre n'affaiblit rien »* : vrai de la page, faux de celui qui
+frappe avec curl. Une réponse de clé interceptée une fois (une extension, un
+journal qui garde les corps) se rejouait à volonté en remettant son défi dans
+le cookie ; le compteur de la clé, que la plupart des téléphones laissent à
+zéro, ne le voyait pas (`estRejeu` ne peut rien sur deux zéros, c'est la norme).
+
+**La règle** (`src/lib/defi-scelle.ts`). Le cookie porte le défi, l'origine et
+son échéance, scellés par HMAC avec `AUTH_SECRET` ; le nom du cookie entre dans
+le sceau (un défi d'enregistrement ne sert pas à se connecter). `ouvrirDefi`
+refuse un cookie non scellé, altéré, expiré ou d'un autre nom ; le geste se
+refait. Un cookie posé avant cette version est refusé une fois : un toucher de
+plus.
+
+**Écarté.** Une table de défis à usage unique : elle se remplirait de gestes
+abandonnés (le choix d'origine, `cle-appareil.ts`), et le sceau plus
+l'échéance de cinq minutes ferment déjà la fabrication et la garde d'un défi.
+
+Suites : `test-cle-appareil.ts` (six cas neufs), `test-face-id-e2e.ts` dans la
+batterie.
