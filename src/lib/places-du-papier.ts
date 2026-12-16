@@ -144,12 +144,39 @@ export type PlaceImage = { x: number; t: number; w: number; a: number; intensite
 export type PlaceDuLogo = PlaceImage & { visible: boolean };
 
 /**
- * LE FOND DE PAGE (sa planche du 8 décembre, lot 2) : une image derrière tout
- * le document, sur chaque page. `autre` dit laquelle : `false`, son logo (le
- * premier, celui qu'il a aujourd'hui) ; `true`, l'image qu'il a prise pour le
- * fond (`entreprises.fond_storage_key`).
+ * LES GENRES DE PAGE d'un document, ceux qu'il choisit pour le fond (sa
+ * planche du 16 décembre 2026, `appli/soignee/fond-sur-quelles-pages.html`) :
+ * les pages du document lui-même (devis, facture, avoir, contrat), puis les
+ * deux annexes du devis, ses conditions générales et le formulaire de
+ * rétractation. L'attestation d'assurance n'en est pas : elle part telle que
+ * l'assureur l'a émise, sans fond.
  */
-export type PlaceDuFond = PlaceImage & { visible: boolean; autre: boolean };
+export const GENRES_DE_PAGE = ["document", "conditions", "retractation"] as const;
+export type GenreDePage = (typeof GENRES_DE_PAGE)[number];
+export type PagesDuFond = Record<GenreDePage, boolean>;
+
+/**
+ * LE FOND DE PAGE (sa planche du 8 décembre, lot 2) : une image derrière tout
+ * le document. `autre` dit laquelle : `false`, son logo (le premier, celui
+ * qu'il a aujourd'hui) ; `true`, l'image qu'il a prise pour le fond
+ * (`entreprises.fond_storage_key`). `pages` dit sur quels genres de page il
+ * va ; **absent, sur toutes** : c'est le fond d'avant le 16 décembre, et celui
+ * de toute facture déjà émise.
+ */
+export type PlaceDuFond = PlaceImage & { visible: boolean; autre: boolean; pages?: PagesDuFond };
+
+/** Ses choix de pages ; un fond qui n'en a pas encore va sur toutes. */
+export function pagesDuFond(place: PlaceDuFond): PagesDuFond {
+  return place.pages ?? { document: true, conditions: true, retractation: true };
+}
+
+/**
+ * Le fond va-t-il sur une page de ce genre ? La seule réponse, pour le papier
+ * comme pour l'aperçu : allumé, et ce genre-là n'est pas éteint.
+ */
+export function fondSurLaPage(place: PlaceDuFond | null | undefined, genre: GenreDePage): boolean {
+  return !!place?.visible && pagesDuFond(place)[genre];
+}
 
 export type Alignement = "gauche" | "centre" | "droite";
 
@@ -404,7 +431,7 @@ function lirePlace(brut: unknown): PlaceDuLogo | null {
   return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_MIN, OPACITE_MAX), visible };
 }
 
-/** Le fond, relu : comme un logo, avec sa visibilité à lui et l'image qu'il porte. */
+/** Le fond, relu : comme un logo, avec sa visibilité à lui, l'image qu'il porte et ses pages. */
 function lireFond(brut: unknown): PlaceDuFond | null {
   if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
   const { x, t, w, a, intensite, visible, autre } = brut as Record<string, unknown>;
@@ -413,7 +440,23 @@ function lireFond(brut: unknown): PlaceDuFond | null {
   if (typeof visible !== "boolean" || typeof autre !== "boolean") return null;
   const [nx, nt, nw, na, ni] = nombres as number[];
   if (horsDePortee(nx, nt, nw)) return null;
-  return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_FOND_MIN, OPACITE_FOND_MAX), visible, autre };
+  const lu = { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_FOND_MIN, OPACITE_FOND_MAX), visible, autre };
+  if (!("pages" in brut)) return lu;
+  const pages = lirePages((brut as { pages: unknown }).pages);
+  return pages ? { ...lu, pages } : null;
+}
+
+/**
+ * Ses choix de pages, relus : les trois genres, chacun un booléen, ou `null`.
+ * **Un choix à moitié lu ne se complète pas** : compléter « partout » remettrait
+ * le fond sur une page d'où il l'a retiré. Le fond entier n'est alors pas posé,
+ * comme une place illisible.
+ */
+function lirePages(brut: unknown): PagesDuFond | null {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
+  const o = brut as Record<string, unknown>;
+  if (!GENRES_DE_PAGE.every((g) => typeof o[g] === "boolean")) return null;
+  return { document: o.document as boolean, conditions: o.conditions as boolean, retractation: o.retractation as boolean };
 }
 
 const ALIGNEMENTS: readonly Alignement[] = ["gauche", "centre", "droite"];
