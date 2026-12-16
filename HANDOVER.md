@@ -1,5 +1,25 @@
 # Reprendre le travail
 
+## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
+
+`ARCHITECTURE.md` §709 et §710. Avant d'y toucher :
+
+- **une clé de stockage se fabrique par `cleDeStockage`** (`src/lib/cle-de-stockage.ts`), pour les deux stockages. Le S3 avait sa propre forme, et la production refusait chaque ticket lu. La batterie range sur le disque : l'adaptateur S3 n'est éprouvé que par `test-cle-de-stockage.ts` ;
+- **une clé revenue du navigateur se vérifie par `cleDuDossier(cle, dossier)`**, sur le dossier même où l'écran range, écrit une fois (`dossierDesTickets`, `dossierDesPapiers`, `DOSSIER_HORS_ATLAS`). Jamais un `startsWith` recopié ;
+- **le cookie du défi WebAuthn se scelle** (`src/lib/defi-scelle.ts`, `AUTH_SECRET`). Changer `AUTH_SECRET` fait refaire un geste de Face ID en cours, rien de plus.
+
+## LES REFUS DES FOURNISSEURS D'IA (16 décembre 2026)
+
+`ARCHITECTURE.md` §708. Avant d'y toucher :
+
+- **un appel à un fournisseur d'IA passe par `appelerLeFournisseur`** (`src/server/ai/providers/appel-fournisseur.ts`) : le délai, le refus, la lecture de la réponse et la panne y sont nommés une fois. Ils étaient recopiés cinq fois, et deux copies avaient vieilli. Un fournisseur neuf ajoute son nom à `Fournisseur` et sa variable à `VARIABLE_DE_CLE` ;
+- **le nom de l'issue décide de ce qui se paie** : `fournisseur_indisponible` veut dire « rien n'est parti », `timeout` et `reponse_invalide` « a pu être facturé ». Ne jamais ranger une réponse reçue sous `fournisseur_indisponible` ;
+- **le code HTTP ne dit pas le compte vide** : Anthropic le dit par un 400 dont seul le message parle, OpenAI par un 429 `insufficient_quota`. Le corps est lu, jamais journalisé ;
+- **ce que le fournisseur n'a pas traité ne se compte pas** (`rienNEstFacture`, `errors.ts`, à côté des types dont il fixe le sens) ; un type d'erreur neuf s'y range ou non en se demandant si la réponse a pu être facturée, et dans le doute il n'y entre pas ;
+- **une phrase qui dit quoi faire se rend telle quelle** (`seDitTelQuel`, `errors.ts`) : le plafond du mois, le compte à recharger.
+
+**La production n'est pas le banc** : ni `ATLAS_IA_SANS_PLAFOND`, ni `ATLAS_EDITEUR_EMAIL`, ni appel des tâches planifiées, ni Stripe. Son compte y est en essai. `TODO.md`, en tête.
+
 ## LE FOND, SUR QUELLES PAGES, ET LA PHOTO COUCHÉE (16 décembre 2026)
 
 `ARCHITECTURE.md` §707, aucune migration. Avant d'y toucher :
@@ -13,7 +33,8 @@
 
 - **Un fichier importé par `next.config.ts` doit être recopié dans l'image** (étape « execution » du `Dockerfile`) : `next start` le transpile en démarrant. L'oubli ne se voit pas à la construction, seulement au démarrage, et le déploiement revient alors en silence à l'image d'avant. `scripts/test-image-complete.ts` le refuse (`ARCHITECTURE.md` §706).
 - **Devant « il me manque des versions » sur `app.cause.fr`** : lire d'abord le dernier passage de `deployer-scaleway.yml` (`gh api repos/florianmarrins0978-svg/Atlas-app/actions/workflows/deployer-scaleway.yml/runs?per_page=3`), puis le journal de son étape « Basculer ».
-- **« Pas encore en service sur Cause. » sous Notifications** veut dire : le serveur n'a pas `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`. Sur son espace elles se créent seules ; en production, ce sont des secrets du conteneur `cause`, posés par lui (`docs/scaleway-a-transmettre.md`, partie 7).
+- **« Pas encore en service sur Cause. » sous Notifications** veut dire : le serveur n'a pas `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`. Sur son espace elles se créent seules ; en production, ce sont des secrets du conteneur `cause`, posés par lui le 16 décembre 2026 (essai reçu sur son iPhone). **Ne jamais les changer** (`docs/scaleway-a-transmettre.md`, partie 7).
+- **Un déploiement qui échoue à « Vérifier l'adresse publique » juste après qu'il a touché la console** : il a enregistré les paramètres du conteneur pendant la bascule, et le formulaire a remis l'image qu'il avait lue. Rien de cassé ; la poussée suivante sur `main` redéploie.
 
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 
@@ -166,7 +187,7 @@ Sur `main` le 9 décembre, avec les sept autres lots (voir en tête) : niveau 3 
 
 Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `sansDateAChoisir` (`dates-envoi.ts`) et `aucunJourPropose` (`propositions-de-jours.ts`) ; le reste les lit (`ARCHITECTURE.md` §669). Joué ici, hors batterie : types, lint, `test-devis-sans-date` (16), `test-envois-devis` (43), `test-etat-envoi` (25), `test-migration-0219-base-habitee` (6), `test-mode-emploi` (32), les suites du message, des jours et des règles d'écriture, trois suites navigateur de l'envoi avec date et de la page du client, et le parcours sans date dans un navigateur, écrans regardés. Ces suites base ont vidé la base de démonstration de CE conteneur (sur son « oui » du 8 décembre). Le document de retour : `docs/lot-devis-sans-date.md`.
 
-## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE
 
 `ARCHITECTURE.md` §668, `docs/lot-ecrans-plus-rapides.md`. Même branche que §667, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
 
@@ -176,7 +197,7 @@ Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `
 - **le pool garde ses connexions cinq minutes** : un script qui oublie `pool.end()` rend quand même la main (`allowExitOnIdle`). Ne pas remettre le réglage par défaut sans remesurer l'accueil après une pause ;
 - **remesurer** : `scripts/mesurer-changement-d-ecran.mts` (colonne « connexions » : celles rouvertes pendant l'écran), servi à travers `scripts/relais-latence-base.mjs`.
 
-## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE
 
 `ARCHITECTURE.md` §667, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
 
@@ -187,7 +208,7 @@ Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `
 - **`getCurrentCtx` est en `cache()`** : une fois par rendu, jamais d'une requête à l'autre, et pas dans une action serveur (React ne mémorise que pendant un rendu) ;
 - **remesurer** : `scripts/mesurer-changement-d-ecran.mts`, servi à travers `scripts/relais-latence-base.mjs`.
 
-## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : SUR `main` DEPUIS LE 9 DÉCEMBRE
 
 `ARCHITECTURE.md` §665 et §666. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
 

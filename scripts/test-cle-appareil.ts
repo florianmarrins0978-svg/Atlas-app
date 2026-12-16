@@ -18,6 +18,7 @@ import {
   phraseAppareils,
   type RefusCle,
 } from "../src/lib/cle-appareil";
+import { ouvrirDefi, scellerDefi } from "../src/lib/defi-scelle";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -203,6 +204,56 @@ essai("un abandon de Face ID ne s'écrit jamais comme une erreur", () => {
     assert.match(code, /estAbandon\(nom\)\s*\?\s*console\.warn\s*:\s*console\.error/, `${fichier} ne trie plus abandon et panne`);
   }
 });
+
+// **Audit du 16 décembre 2026 : le défi voyageait en clair.** Celui qui frappe
+// avec curl écrivait le défi et l'origine de son choix, et rejouait une
+// réponse de clé interceptée. Le cookie se scelle (`defi-scelle.ts`).
+{
+  const secret = "un-secret-de-session-pour-l-essai-0000000000";
+  const nom = "atlas-defi-connexion";
+  const pose = { defi: "Zm9v", origine: { rpId: "app.cause.fr", origine: "https://app.cause.fr" } };
+  const t0 = 1_800_000_000_000;
+
+  essai("un défi scellé par le serveur s'ouvre, tel qu'il a été posé", () => {
+    assert.deepEqual(ouvrirDefi(scellerDefi(pose, nom, secret, t0 + 300_000), nom, secret, t0), pose);
+  });
+
+  essai("UN DÉFI ÉCRIT À LA MAIN NE S'OUVRE PAS, même dans l'ancienne forme", () => {
+    const forges = [
+      JSON.stringify(pose),
+      `${Buffer.from(JSON.stringify({ ...pose, expireA: t0 + 1 })).toString("base64url")}.AAAA`,
+      `${Buffer.from(JSON.stringify({ ...pose, expireA: t0 + 1 })).toString("base64url")}.`,
+      "",
+      ".",
+    ];
+    for (const f of forges) assert.equal(ouvrirDefi(f, nom, secret, t0), null, `« ${f.slice(0, 30)} » s'est ouvert`);
+  });
+
+  essai("un défi dont on change l'origine ne s'ouvre plus", () => {
+    const vrai = scellerDefi(pose, nom, secret, t0 + 300_000);
+    const [, signature] = vrai.split(".");
+    const autre = Buffer.from(JSON.stringify({ ...pose, origine: { rpId: "evil.example", origine: "https://evil.example" }, expireA: t0 + 300_000 })).toString("base64url");
+    assert.equal(ouvrirDefi(`${autre}.${signature}`, nom, secret, t0), null);
+  });
+
+  essai("un défi gardé au-delà de son heure ne s'ouvre plus", () => {
+    const v = scellerDefi(pose, nom, secret, t0 + 300_000);
+    assert.equal(ouvrirDefi(v, nom, secret, t0 + 300_000), null);
+    assert.equal(ouvrirDefi(v, nom, secret, t0 + 3_600_000), null);
+  });
+
+  essai("un défi d'enregistrement ne sert pas à se connecter, ni avec un autre secret", () => {
+    const v = scellerDefi(pose, "atlas-defi-enregistrement", secret, t0 + 300_000);
+    assert.equal(ouvrirDefi(v, nom, secret, t0), null);
+    assert.equal(ouvrirDefi(scellerDefi(pose, nom, "un-autre-secret-0000000000000000000000000", t0 + 300_000), nom, secret, t0), null);
+  });
+
+  essai("le serveur ne lit plus le défi qu'à travers le sceau", () => {
+    const code = readFileSync("src/server/cle-appareil.ts", "utf8");
+    assert.match(code, /ouvrirDefi\(valeur, nom, getEnv\(\)\.authSecret, Date\.now\(\)\)/);
+    assert.doesNotMatch(code, /JSON\.parse\(valeur\)/, "le cookie se relit encore en clair");
+  });
+}
 
 console.log("");
 console.log(`Clés d'appareil — ${echecs} échec(s).`);

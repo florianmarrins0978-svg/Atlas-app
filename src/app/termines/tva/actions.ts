@@ -2,7 +2,8 @@
 
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { completerRepasAchat, creerAchatTva, fournisseursAutoliquides, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import { completerRepasAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -129,11 +130,14 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
    * La règle existe déjà, écrite dans `/api/phyto/image/[id]` : « on sert par
    * IDENTIFIANT, jamais par clé de stockage ». Elle n'avait pas été appliquée
    * ici. Le refaire entièrement demanderait de rendre un identifiant plutôt
-   * qu'une clé ; en attendant, on vérifie que la clé a bien la forme que le
-   * serveur produit — et le préfixe porte l'entreprise, donc il tranche.
+   * qu'une clé ; en attendant, on vérifie que la clé a été rangée dans le
+   * dossier des tickets de CETTE entreprise (`cleDuDossier`), le même que
+   * celui où `rangerTicketAction` la range. La forme se recopiait ici à la
+   * main, et le stockage S3 en rendait une autre : en production, chaque
+   * ticket lu était refusé à l'enregistrement (16 décembre 2026).
    */
-  const prefixeAttendu = `entreprises/${ctx.entrepriseId}/tickets/`;
-  if ((photoCle && !photoCle.startsWith(prefixeAttendu)) || (photoNetteCle && !photoNetteCle.startsWith(prefixeAttendu))) {
+  const dossier = dossierDesTickets(ctx.entrepriseId);
+  if ((photoCle && !cleDuDossier(photoCle, dossier)) || (photoNetteCle && !cleDuDossier(photoNetteCle, dossier))) {
     return { ok: false, raison: "Cette photo de ticket n'est pas reconnue." };
   }
 
@@ -276,7 +280,7 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
   const preteNette = nette instanceof File && nette.size > 0 ? await preparerPhotoEntrante(nette, "ticket de TVA") : null;
   if (preteNette && !preteNette.ok) return { ok: false, raison: preteNette.raison };
 
-  const dossier = `entreprises/${ctx.entrepriseId}/tickets`;
+  const dossier = dossierDesTickets(ctx.entrepriseId);
   const objet = await enregistrerObjet(dossier, prete.document.octets, prete.document.extension);
   const objetNet = preteNette?.ok ? await enregistrerObjet(dossier, preteNette.photo.octets, preteNette.photo.extension) : null;
   // L'IA lit la photo nettoyée quand il y en a une : le ticket seul, droit,

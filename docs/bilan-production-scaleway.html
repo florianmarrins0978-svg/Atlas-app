@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Bilan de la production Scaleway (16 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="bilan-de-la-production-scaleway-16-décembre-2026">Bilan de la production Scaleway (16 décembre 2026)</h1>
+<p><strong>Sa demande :</strong> <em>« depuis qu'on a déplacé l'application sur l'hébergeur Scaleway, on a plein de problèmes qu'on n'avait pas avant. Au niveau du devis, des factures, du planning. Là, j'ai essayé de scanner un ticket de gasoil, ça ne fonctionne plus. Fais un check-up complet, refais des tests de tout, corrige chaque bug et revérifie. »</em> Puis : <em>« vérifie que tu corriges tout à la racine, et qu'il n'y ait pas d'empilement de code qui crée des failles »</em>.</p>
+<p><code>ARCHITECTURE.md</code> §708, §709, §710. Aucune migration.</p>
+<hr>
+<h2 id="le-ticket-de-gasoil--la-cause-trouvée">Le ticket de gasoil : la cause trouvée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sur Scaleway, les fichiers vont dans un compartiment S3 ; sur son ancien espace, sur le disque. Les deux rangeaient la photo sous un nom différent :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>le nom de la photo</th>
+</tr></thead><tbody>
+<tr>
+<td>sur le disque</td>
+<td><code>entreprises/&lt;son entreprise&gt;/tickets/&lt;numéro&gt;.jpg</code></td>
+</tr>
+<tr>
+<td>sur Scaleway</td>
+<td><code>entreprises_&lt;son entreprise&gt;_tickets/&lt;numéro&gt;.jpg</code></td>
+</tr>
+</tbody></table></div>
+<p>L'enregistrement de l'achat vérifie que la photo est bien à lui, en regardant le nom, et il attendait la première forme. Sur Scaleway, le ticket était donc photographié, rangé, lu par l'IA, puis <strong>refusé au moment d'enregistrer</strong> : « Cette photo de ticket n'est pas reconnue. »</p>
+<p>Même chute, pour la même raison, sur deux autres gestes : <strong>ranger un papier de véhicule</strong> et <strong>joindre une facture faite hors de Cause</strong> à une ligne de la banque.</p>
+<p>Aucun test ne pouvait le voir : la batterie range sur le disque, jamais dans un compartiment S3. Le test neuf fait tourner le vrai rangement S3.</p>
+<p><strong>Confiance : forte que c'était ça</strong>, pas certaine. Ce qui le confirmera : un ticket scanné et enregistré sur <code>app.cause.fr</code> une fois ce lot en ligne. Si l'écran dit alors autre chose, c'est l'IA (crédit, plafond), et le message dit laquelle.</p>
+<h2 id="ce-qui-a-été-regardé-et-comment">Ce qui a été regardé, et comment</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Cette session n'a pas accès à <code>app.cause.fr</code> en tant qu'utilisateur, ni aux journaux de Scaleway. Une <strong>copie de la production</strong> a donc été montée ici : l'application construite comme en production, le stockage S3 sur un émulateur avec verrou d'objet (comme <code>cause-fichiers</code>), sans Redis, une base aux 243 migrations. Puis un audit de sécurité ciblé sur ce que Scaleway change.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr>
+<td><code>app.cause.fr</code> répond, base et stockage « ok », dernière version servie</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>La connexion derrière Scaleway (origine et hôte)</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>Les écrans (devis, factures, planning, Terminés, TVA, Réglages…)</td>
+<td>35 ouverts, tous sans erreur, sur la copie</td>
+</tr>
+<tr>
+<td>Une photo rangée dans le compartiment S3, puis relue</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>Le scan d'un ticket</td>
+<td>lu par l'IA, puis <strong>refusé à l'enregistrement</strong> (ci-dessus)</td>
+</tr>
+<tr>
+<td>La CI de <code>main</code></td>
+<td>rouge à chaque poussée depuis le matin, corrigée</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Défaut</th>
+<th>Ce qu'il voyait</th>
+<th>Maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Le nom de la photo sur Scaleway</strong></td>
+<td>ticket, papier de véhicule, facture faite ailleurs : refusés</td>
+<td>une seule façon de nommer un fichier, pour le disque et pour Scaleway</td>
+</tr>
+<tr>
+<td>Un compte Anthropic sans crédit</td>
+<td>« Erreur du fournisseur (400). »</td>
+<td>« Cause IA est en pause : le crédit Anthropic de Cause est épuisé. »</td>
+</tr>
+<tr>
+<td>Un compte OpenAI sans crédit</td>
+<td>« Quota OpenAI dépassé. », comme une limite d'une minute</td>
+<td>« Cause IA est en pause : le crédit OpenAI de Cause est épuisé. »</td>
+</tr>
+<tr>
+<td>Un refus du fournisseur d'IA</td>
+<td>compté au plafond IA de l'artisan, à chaque essai</td>
+<td>n'est plus compté ; ce qui a pu être facturé, si</td>
+</tr>
+<tr>
+<td><strong>Face ID</strong></td>
+<td>le jeton du geste pouvait être fabriqué à la main, et une réponse volée rejouée</td>
+<td>le jeton est scellé par le serveur et meurt en cinq minutes</td>
+</tr>
+<tr>
+<td><code>test-personne-db</code></td>
+<td>CI rouge à chaque poussée</td>
+<td>corrigé</td>
+</tr>
+</tbody></table></div>
+<p>Chaque défaut a d'abord eu son test rouge, puis sa correction, puis son vert.</p>
+<h2 id="la-vérification-à-la-racine">La vérification à la racine</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sa question : est-ce que des couches de code empilées créent des failles ? Trois endroits en avaient, et c'est chaque fois la même forme : <strong>une même décision écrite plusieurs fois, et les copies qui divergent</strong> quand la production change.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Où</th>
+<th>Combien de copies</th>
+<th>Ce qu'elles faisaient</th>
+<th>Maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td>Le nom d'un fichier rangé</td>
+<td>2 façons de le fabriquer, 4 de le vérifier</td>
+<td>le disque et Scaleway ne nommaient pas pareil ; une des 4 vérifications oubliait un contrôle de sécurité (<code>..</code>)</td>
+<td>1 et 1 (§709)</td>
+</tr>
+<tr>
+<td>L'appel aux fournisseurs d'IA</td>
+<td>5 copies</td>
+<td>deux copies avaient vieilli : un délai dépassé appelé « panne », une réponse payée non comptée</td>
+<td>1 (§708)</td>
+</tr>
+<tr>
+<td>« Est-ce que l'artisan paie ce refus ? »</td>
+<td>2 listes</td>
+<td>elles ne disaient pas la même chose</td>
+<td>1 (§708)</td>
+</tr>
+</tbody></table></div>
+<p>Ce qui a été regardé et <strong>laissé</strong>, avec la raison :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Pourquoi pas maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td>L'adresse IP écrite sur une preuve (devis accepté, facture reçue) se lit autrement que celle du limiteur : un client peut la choisir</td>
+<td>elle accompagne une preuve sans la fonder ; la corriger avant de mesurer ce que Scaleway pose devant Cause pourrait écrire l'adresse de Scaleway pour tout le monde. À faire après la mesure (<code>TODO.md</code>, ligne 7)</td>
+</tr>
+<tr>
+<td>Auth.js lit son adresse dans l'en-tête transmis, l'appli dans <code>ATLAS_URL_PUBLIQUE</code></td>
+<td>se règle dans les variables du conteneur (<code>AUTH_URL</code>), pas d'ici : une connexion cassée en production se répare mal depuis un téléphone (<code>TODO.md</code>, ligne 8)</td>
+</tr>
+<tr>
+<td>Les gardes d'écran laissent passer quand la base ne répond pas</td>
+<td>choix écrit, l'écran relit la base derrière et tombe ; l'audit n'a trouvé aucune porte (<code>TODO.md</code>, ligne 9)</td>
+</tr>
+<tr>
+<td><code>/api/health/diagnostic</code> montre ses propres en-têtes à qui l'appelle</td>
+<td>c'est l'outil qui mesurera la ligne 7 ; rien d'une entreprise n'y passe</td>
+</tr>
+</tbody></table></div>
+<h2 id="corrigé-noir-sur-blanc">Corrigé noir sur blanc</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>J'ai d'abord écrit « c'est l'IA qui refuse, pas Scaleway ».</strong> C'était incomplet : sur la copie, le scan allait jusqu'à l'IA, et je n'ai pas joué l'enregistrement. C'est l'audit qui a trouvé le refus du nom de la photo, propre à Scaleway.</li>
+<li><strong>J'ai d'abord cru que la production n'avait plus de crédit OpenAI.</strong> C'est la clé de cette session qui est vide (473 lectures du banc « la photo reprend le logo », le même jour) ; celle de la production n'est pas lisible d'ici.</li>
+</ul>
+<h2 id="ce-qui-na-pas-pu-être-vérifié-ici">Ce qui n'a pas pu être vérifié ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Ce qui le dira</th>
+</tr></thead><tbody>
+<tr>
+<td>Son ticket enregistré sur <code>app.cause.fr</code></td>
+<td>un scan, une fois ce lot en ligne</td>
+</tr>
+<tr>
+<td>Le crédit de ses comptes Anthropic et OpenAI</td>
+<td>ses consoles, ou le message à l'écran</td>
+</tr>
+<tr>
+<td>Les autres « bugs à droite, à gauche » : aucun ne s'est montré sur la copie</td>
+<td>une capture de chaque message, ou la clé de lecture des journaux Scaleway (<code>docs/A-FAIRE.md</code> §20)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-attend-sa-décision-ou-son-geste">Ce qui attend sa décision ou son geste</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ordre</th>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><strong>Son essai gratuit sur <code>app.cause.fr</code> finit vers le 21 décembre</strong>, et rien ne permet de s'abonner (pas de paiement branché sur Scaleway) : son entreprise passera en lecture seule</td>
+<td>lui décide</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Son plafond IA en production : 5 € par mois.</strong> Sur son banc, une variable l'en sortait ; elle n'existe pas sur Scaleway</td>
+<td>lui décide</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Le crédit de ses comptes Anthropic et OpenAI</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ATLAS_EDITEUR_EMAIL</code> : l'adresse de son compte, dans les variables du conteneur <code>cause</code> (ouvre Idées reçues et Vocabulaire)</td>
+<td>lui, sur Scaleway</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Les rappels, les purges et les avis des conditions ne partent jamais : rien n'appelle les tâches planifiées sur Scaleway</td>
+<td>à faire, sur son accord</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Les clés des notifications (VAPID)</td>
+<td>lui, déjà transmises</td>
+</tr>
+</tbody></table></div>
+<p>Pour 1 et 2, la proposition : reconnaître <strong>son</strong> entreprise par l'adresse de son compte, comme l'éditeur de Cause. Elle n'aurait ni essai qui finit, ni plafond IA. Rien n'est codé sans son « oui ».</p>
+<p>Pour 5, Scaleway sait appeler une adresse à heure fixe avec un en-tête secret (déclencheur CRON du conteneur, <code>x-cron-secret</code>). Pas vérifié d'ici : la console de Scaleway ne s'ouvre pas depuis cette session.</p>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Niveau 3 (rayon de 175 points d'entrée, le devis, la connexion). Batterie complète jouée le 16 décembre 2026 sur <code>93bc969</code>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, style, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites du dépôt</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td><strong>245 sur 246</strong></td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le seul rouge ne venait pas de ce lot.</strong> <code>test-le-client-s-est-trompe-e2e</code> choisit sur la page du client un jour tiré quarante-cinq jours plus loin. Ce 16 décembre, ce jour était le lundi 1er février 2027, et la page l'écrit « le lundi 1er février 2027 », ce qui est juste. La suite n'attendait qu'un nombre (« 1 », jamais « 1er ») : elle tombait chaque fois que son jour tombait un 1er du mois. Rejouée sur <code>main</code> (<code>0137d8a4</code>), elle y est rouge de la même façon ; corrigée (elle accepte « 1er »), elle est verte sur ce lot. Le produit n'y est pour rien : le client voit et choisit bien sa date.</p>
+<h2 id="en-production">En production</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Servi sur <code>app.cause.fr</code> depuis le 16 décembre 2026 au soir</strong> (<code>baea1db</code>, vérifié : la page de santé répond, et annonce ce commit).</p>
+<p>Le premier déploiement a été refusé : les deux clés des notifications ont été enregistrées dans la console Scaleway quarante secondes après la bascule, et le formulaire de la console a remis l'image qu'il avait lue. La vérification n'a donc jamais vu la nouvelle version, et l'image d'avant a été remise toute seule : rien n'a été cassé ni perdu. La même version, construite ici comme dans l'image, démarre en un dixième de seconde. Le déploiement relancé tel quel est passé.</p>
+<p><strong>Ce qu'il reste à faire de ton côté</strong> : scanner un ticket de gasoil sur <code>app.cause.fr</code>, et me dire ce que l'écran répond. C'est la seule preuve que ce poste ne peut pas apporter.</p>
+</main>
+</body>
+</html>

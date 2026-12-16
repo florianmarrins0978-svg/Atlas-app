@@ -82,6 +82,7 @@ export default async function FichePage({ params }: { params: Promise<{ id: stri
           adresse: c.adresse ?? null,
           telephone: c.telephone ?? null,
           email: c.email ?? null,
+          civilite: c.civilite ?? null,
           canal: c.canalCommunication ?? null,
         }))}
       />

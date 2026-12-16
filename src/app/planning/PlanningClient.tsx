@@ -1672,7 +1672,7 @@ export default function PlanningClient({
     return debut.getUTCMonth() === fin.getUTCMonth()
       ? `Du ${quantieme(debut)} au ${quantieme(fin)} ${moisFin}`
       : `Du ${quantieme(debut)} ${moisDebut} au ${quantieme(fin)} ${moisFin}`;
-  }, [joursDeLaSemaine]);
+  }, [debutFenetre]);
 
   // **Un férié paraît dans la semaine même sans chantier** — sa planche du
   // 5 novembre 2026 : on le voit venir avant d'y poser quelqu'un. La journée
