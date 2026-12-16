@@ -169,10 +169,14 @@ export async function lireRetouchesDictees(
   octets: Buffer,
   mimeType: string,
   lignes: readonly LigneDevis[],
-  reductionEnCours: string | null = null
+  reductionEnCours: string | null,
+  // **Ses mots, comme pour la dictée du chantier** (`indicePourDictee`). Sans
+  // eux, « ajoute une taille de photinia » au micro du devis s'écoutait avec
+  // le seul fond de langue (16 décembre 2026).
+  indice: string
 ): Promise<ResultatRetouches> {
   const transcripteur = getFournisseurTranscription();
-  const transcrit = await transcripteur.transcrire(octets, mimeType);
+  const transcrit = await transcripteur.transcrire(octets, mimeType, indice);
   if (!transcrit.succes) {
     return seDitTelQuel(transcrit.erreur)
       ? { ok: false, raison: "credits", message: transcrit.erreur.message }

@@ -657,6 +657,11 @@ export function celluleDeNature(cleNature: string, cle: string, grilles: Grilles
 
 const PREFIXE_ESSENCE = `${CELLULE_HAIE}|`;
 
+/** L'essence qu'une case de haie porte : « Photinia » pour « ml|Photinia », `null` pour toute autre case. */
+export function essenceDeLaCase(cle: string): string | null {
+  return cle.startsWith(PREFIXE_ESSENCE) ? cle.slice(PREFIXE_ESSENCE.length) : null;
+}
+
 /** Au-delà, ce n'est plus le nom d'une essence : c'est une phrase. */
 const ESSENCE_MAX = 40;
 
