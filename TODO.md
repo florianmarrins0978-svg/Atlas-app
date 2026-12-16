@@ -4,6 +4,35 @@
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Reste à constater, après la poussée sur `main` : le déploiement Scaleway vert, et `app.cause.fr` servant le nouveau commit.
 
+## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
+
+Sa plainte, capture à l'appui : *« J'ai donné cette photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La photo est la facture d'un confrère (celle du 7 décembre, voir « Le logo à sa place » plus bas) : noir sur blanc, police Calibri, un logo dessiné en grand au milieu de l'en-tête, le même en pâle derrière le tableau, le pied centré.
+
+**La lecture a marché, et elle a fait ce qu'elle promet.** Rejouée ici avec la clé OpenAI de l'agent (gpt-4o, le `SYSTEME` de `lire-allure-devis.ts` tel quel, client et IBAN masqués sur l'image) : fond `#ffffff`, accent `#000000`, police `null`, pied « Règlement à réception de la facture », deux lectures identiques. Son écran dit la même chose (couleurs, mentions, police non reconnue) ; son appli lit sans doute par Anthropic, non rejoué ici. **Ce qui fait l'allure de ce document n'est pas dans le périmètre** : le logo n'est jamais repris d'une photo, sa place et le fond de page non plus (`reprendreAllurePhotoAction` ne touche pas aux logos), Calibri n'est pas dans les cinq polices. Rien de visible n'a donc bougé. Les deux logos et l'image de raccord de son aperçu viennent de ses réglages, pas de la photo.
+
+**Effet de bord à lui signaler** : la photo a sans doute remplacé son bas de page par « Règlement à réception de la facture », devis compris (non vérifié sur sa base).
+
+**Essai de découpe, même jour** : gpt-4o, à qui l'on demande la boîte du logo en fractions de l'image, la place dans la bande noire au-dessus de la feuille (haut à 0,05 au lieu de 0,22) et prend la feuille pour 90 % de l'image (65 % en vrai). Les coordonnées du modèle ne suffisent pas : la découpe doit se faire dans l'appli (chercher l'encre autour de l'endroit désigné, rendre le papier transparent, `logoPret` ensuite), et le logo découpé se MONTRE avant de remplacer le sien.
+
+**Ce document ne se publie jamais** : facture d'un confrère, nom et adresse d'un client particulier, IBAN, et le dépôt est public. Une planche prend un document inventé.
+
+| | |
+|---|---|
+| proposé | la photo reprend aussi le logo (découpé, montré, « Prendre ce logo » ou le garder), sa place dans l'en-tête (`doc_places`) et le fond de page avec sa visibilité |
+| à trancher par lui | Calibri : ajouter Carlito (jumelle libre de Calibri, mêmes chasses, licence OFL) en sixième police, ou la laisser à choisir à la main (il est passé à cinq le 7 septembre) |
+| avant de coder | ~~la planche sur le vrai écran figé, donc un serveur ici : son « oui » d'abord~~ **posée le 16 décembre sur son « Oui »** (voir dessous) |
+
+**La découpe, éprouvée le même jour** (`appli/scripts/photo-reprend-le-logo/decouper.py`) : la feuille se trouve par les pixels (lignes presque toutes sombres = bandeau d'écran, filets de tableau comblés), puis l'encre autour de la boîte du modèle, regroupée par une dilatation de 2,4 % de la largeur de la feuille ; c'est le groupe qui occupe le plus la boîte du modèle qui est le logo (le plus fourni serait le tableau), et la zone s'agrandit tant que le groupe touche son bord. Le papier devient transparent. **Sur sa vraie photo**, avec la boîte approximative de gpt-4o, le logo sort entier, détouré (image gardée sur le poste de l'agent, jamais commitée). Pas éprouvé : une photo de papier (ombres, page de travers).
+
+**Planche** : `appli/soignee/photo-reprend-le-logo.html`, sur le VRAI écran « L'allure de mes devis » figé après le vrai geste (« Photographier ma facture », lecture réelle par gpt-4o : il rend mot pour mot sa capture), une facture INVENTÉE au nom d'Atelier Démo (`facture-photo.html`, logo `logo-photo.svg`) et la vraie première page du devis de la démo (`genererPdfPourApercu`). Refaire : `photographier.mjs`, `decouper.py`, `figer.mjs` (serveur avec `LLM_PROVIDER=openai`, `NODE_USE_ENV_PROXY=1`), `rendre.mts` de `fond-sur-quelles-pages`, `composer.mjs`.
+
+| | |
+|---|---|
+| ce qui s'ajoute | sous « Repris », le logo découpé dans une case, « Prendre ce logo » et « Garder le mien » (la ligne de « Mon logo » recopiée) |
+| décidé sans lui, et dit | rien ne remplace son logo sans son geste ; « Prendre » pose d'un coup le logo, sa place et le fond de page comme sur la photo ; « Garder le mien » ne touche à aucun des trois. La ligne « Les couleurs, la police et les mentions » devient « Le logo, les couleurs, la police et les mentions » (le texte, pas la place). La réserve commence par une majuscule et ne parle plus du logo |
+| à coder, s'il dit oui | l'action rend la boîte du logo et celle du fond en fractions de la feuille (le `SYSTEME` les demande) ; la découpe dans `src/lib/` en fonction PURE sur des pixels gris (éprouvée sans navigateur), jouée au téléphone sur une toile (aucune bibliothèque d'image côté serveur), puis `logoPret` et les actions de « Mon logo » ; la place convertie en points par `bornerTete`, le fond par ses bornes. Un document sans logo lisible : pas de case, la réserve le dit |
+| sa question en suspens | Carlito pour Calibri (ligne du dessus) |
+
 ## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
 Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier).
