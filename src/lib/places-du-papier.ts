@@ -165,12 +165,17 @@ export type PagesDuFond = Record<GenreDePage, boolean>;
  */
 export type PlaceDuFond = PlaceImage & { visible: boolean; autre: boolean; pages?: PagesDuFond };
 
+/** Ses choix de pages ; un fond qui n'en a pas encore va sur toutes. */
+export function pagesDuFond(place: PlaceDuFond): PagesDuFond {
+  return place.pages ?? { document: true, conditions: true, retractation: true };
+}
+
 /**
  * Le fond va-t-il sur une page de ce genre ? La seule réponse, pour le papier
  * comme pour l'aperçu : allumé, et ce genre-là n'est pas éteint.
  */
 export function fondSurLaPage(place: PlaceDuFond | null | undefined, genre: GenreDePage): boolean {
-  return !!place?.visible && (place.pages?.[genre] ?? true);
+  return !!place?.visible && pagesDuFond(place)[genre];
 }
 
 export type Alignement = "gauche" | "centre" | "droite";

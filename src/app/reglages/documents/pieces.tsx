@@ -6,6 +6,7 @@ import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
 import {
   autreDuDocument,
+  fondSurLaPage,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   teteDuDocument,
@@ -327,8 +328,10 @@ export function Feuille({
   const ecrit = places?.texte ? composerALEcran(places.texte, typo.fichiers) : null;
   const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
   const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
-  // Le fond porte l'image qu'il lui a donnée, sinon son logo.
-  const fond = places?.fond?.visible ? places.fond : null;
+  // Le fond porte l'image qu'il lui a donnée, sinon son logo. La feuille est
+  // la première page du devis : il y est si « Sur le devis et la facture »
+  // est allumé, la même règle que le papier.
+  const fond = places?.fond && fondSurLaPage(places.fond, "document") ? places.fond : null;
   const sien = logos.find((l) => l.id === null);
   const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
   // Le nom passe sous le plus bas de tous.

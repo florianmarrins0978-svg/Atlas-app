@@ -481,6 +481,42 @@ async function main() {
     await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
   });
 
+  // Sa planche du 16 décembre 2026 : *« un bouton on off pour sélectionner si
+  // on a envie qu'il s'affiche seulement sur les pages du devis ou notes et
+  // conditions »*. L'écran garde le fond à placer, quels que soient ses choix.
+  await cas("ses trois pages s'allument et s'éteignent, partent en base, et l'écran garde le fond", async () => {
+    const bascule = (genre: string) => page.locator(`[data-atlas="bascule-placer-fond-${genre}"]`);
+    for (const genre of ["document", "conditions", "retractation"]) {
+      assert.equal(await bascule(genre).getAttribute("aria-checked"), "true", `« ${genre} » n'est pas allumé d'office`);
+    }
+    await bascule("conditions").click();
+    const sansConditions = await attendreEnBase(placesEnBase, (p) => p?.fond?.pages?.conditions === false);
+    assert.deepEqual(sansConditions?.fond?.pages, { document: true, conditions: false, retractation: true });
+    await bascule("document").click();
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.pages?.document === false);
+    assert.deepEqual(lu?.fond?.pages, { document: false, conditions: false, retractation: true });
+    assert.equal(lu?.fond?.visible, true, "éteindre une page a éteint le fond");
+    assert.equal(await bascule("document").getAttribute("aria-checked"), "false");
+    await page.locator('[data-atlas="placer-fond"] img').waitFor({ timeout: 10_000 });
+    await bascule("retractation").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${CAPTURES}/placer-fond-pages.png` });
+
+    // L'aperçu de L'allure est la page du devis : il suit « Sur le devis et la facture ».
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
+    await page.locator('[data-atlas="allure-feuille-texte"]').waitFor({ timeout: 30_000 });
+    assert.equal(await page.locator('[data-atlas="allure-feuille-fond"]').count(), 0, "l'aperçu montre le fond retiré du devis");
+    assert.equal(await page.getAttribute('[data-atlas="bascule-fond-de-page"]', "aria-checked"), "true");
+
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
+    await bascule("document").click();
+    await bascule("conditions").click();
+    const rallume = await attendreEnBase(placesEnBase, (p) => p?.fond?.pages?.document === true && p?.fond?.pages?.conditions === true);
+    assert.deepEqual(rallume?.fond?.pages, { document: true, conditions: true, retractation: true });
+  });
+
   await cas("l'aperçu de L'allure porte le texte et le fond ; son interrupteur éteint le fond", async () => {
     await page.click('[aria-label="Retour"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
