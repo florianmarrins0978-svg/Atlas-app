@@ -2,12 +2,18 @@
 
 ## LE FOND, SUR QUELLES PAGES, ET LA PHOTO COUCHÉE (16 décembre 2026)
 
-`ARCHITECTURE.md` §706, aucune migration. Avant d'y toucher :
+`ARCHITECTURE.md` §707, aucune migration. Avant d'y toucher :
 
 - **une page sait son genre** (`ctx.genre` dans `composerDocument`) ; une annexe neuve déclare le sien (`AnnexeDocument.genre`), et un genre neuf s'ajoute à `GENRES_DE_PAGE`, que `lireFond` relit en liste fermée : la place d'un compte qui n'a pas le genre neuf doit alors dire ce qu'il vaut, sinon `lireFond` refuse le fond entier ;
 - **le genre se pose AVANT `pageSuivante`** : les pages de suite d'une annexe longue en héritent (`test-fond-sur-quelles-pages-pdf.ts` rougit sinon) ;
 - **une image qui part dans un PDF entre par `logoPret`** : c'est lui qui repeint debout une photo couchée, et le serveur refuse d'en ranger une (`logoCouche`). Une porte neuve qui range une image pour le papier doit faire de même, ou la photo de téléphone partira de côté ;
 - **« Placer » montre toujours le fond**, quels que soient les interrupteurs : son papier se compose sans places, l'écran le peint.
+
+## LA PRODUCTION ET SES NOTIFICATIONS (16 décembre 2026)
+
+- **Un fichier importé par `next.config.ts` doit être recopié dans l'image** (étape « execution » du `Dockerfile`) : `next start` le transpile en démarrant. L'oubli ne se voit pas à la construction, seulement au démarrage, et le déploiement revient alors en silence à l'image d'avant. `scripts/test-image-complete.ts` le refuse (`ARCHITECTURE.md` §706).
+- **Devant « il me manque des versions » sur `app.cause.fr`** : lire d'abord le dernier passage de `deployer-scaleway.yml` (`gh api repos/florianmarrins0978-svg/Atlas-app/actions/workflows/deployer-scaleway.yml/runs?per_page=3`), puis le journal de son étape « Basculer ».
+- **« Pas encore en service sur Cause. » sous Notifications** veut dire : le serveur n'a pas `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`. Sur son espace elles se créent seules ; en production, ce sont des secrets du conteneur `cause`, posés par lui (`docs/scaleway-a-transmettre.md`, partie 7).
 
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 

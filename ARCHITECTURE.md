@@ -41007,7 +41007,43 @@ tous les moyens, remis ou non, sa table des comptes écrite à part pour mordre)
 `test-pour-mon-comptable.ts` (la remise), `test-banque-db.ts` (le « oui » relie,
 « Annuler » garde). Ce qui reste ouvert est dans `TODO.md`.
 
-## §706 : Le fond se pose sur les pages qu'il choisit, et une photo couchée se redresse à l'entrée
+## §706 : L'image servie porte tout ce que son démarrage lit en source
+
+**La panne (15 et 16 décembre 2026).** `adf5f38` (§701) fait importer
+`scripts/_types-perimes.ts` par `next.config.ts`. L'étape « execution » du
+`Dockerfile` recopie ses fichiers un par un, et celui-là manquait. La
+construction de l'image passait (l'étape d'avant a tout le dépôt) ; le
+conteneur, lui, mourait au démarrage, puisque `next start` transpile la
+configuration avec ce qu'elle importe : « Cannot find module
+'./scripts/_types-perimes' ». `deployer-scaleway.yml` remettait l'image d'avant
+à chaque fois : `app.cause.fr` est resté sur `695406f` (15 décembre, 17 h 43),
+sans un signe ailleurs que dans le journal du déploiement.
+
+**La correction.** Le fichier est recopié, à sa place (`./scripts/`). Le `try`
+de `next.config.ts` n'y pouvait rien : il entoure l'appel, et l'import statique
+tombe avant lui. Reproduit hors de Docker : le chargeur de configuration de
+Next, sur un dossier qui ne porte que ce que l'image recopie, rend l'erreur
+exacte de Scaleway sans le fichier, et charge la configuration avec.
+
+**Ce qui le tient.** `scripts/test-image-complete.ts` : pour chaque image, les
+fichiers lus en source au démarrage (`next.config.ts` ; le serveur des
+migrations et `run-migrations.ts` qu'il lance), puis leurs imports de proche en
+proche, doivent être recopiés à la même place dans l'étape. Il rougit sur le
+`Dockerfile` du 15 décembre, et rejoue cette panne à chaque passage en
+retirant la ligne ajoutée.
+
+**Écarté.** Sortir l'appel de `next.config.ts` pour ne le jouer qu'à la
+construction : il y est pour que toute commande `next` écarte les types
+périmés (§701), et le déplacer rouvrait la panne de neuf jours de son espace.
+Rendre l'import dynamique, dans le `try` : le démarrage aurait tenu, mais un
+fichier absent de l'image serait devenu muet, ce qui est un pansement.
+Démarrer l'image en CI avant la bascule : elle exige une base et une dizaine
+de secrets, pour voir ce que ce contrôle voit sans rien démarrer.
+
+**Ce qu'il ne voit pas.** Un fichier lu par `readFileSync` ou `new URL(...)`
+plutôt qu'importé : celui-là reste au jugement.
+
+## §707 : Le fond se pose sur les pages qu'il choisit, et une photo couchée se redresse à l'entrée
 
 **Sa demande du 16 décembre 2026** : *« il faut pouvoir mettre un bouton on off
 pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis

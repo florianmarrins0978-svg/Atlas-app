@@ -2,7 +2,11 @@
 
 ## LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
-Sa planche validée (*« Très bien la planche »*) : trois interrupteurs sous « En fond de page » de « Placer mon logo », le devis et la facture, les conditions générales, le formulaire de rétractation, allumés par défaut. Le PDF pose le fond selon le genre de chaque page. Éprouvé sur quatorze sortes d'images, ce qui a trouvé la photo de téléphone couchée sur le devis : redressée à l'entrée. `ARCHITECTURE.md` §706, `docs/lot-fond-sur-quelles-pages.md`. Reste dans `TODO.md` : les logos déjà rangés couchés, les autres photos posées dans un PDF.
+Sa planche validée (*« Très bien la planche »*) : trois interrupteurs sous « En fond de page » de « Placer mon logo », le devis et la facture, les conditions générales, le formulaire de rétractation, allumés par défaut. Le PDF pose le fond selon le genre de chaque page. Éprouvé sur quatorze sortes d'images, ce qui a trouvé la photo de téléphone couchée sur le devis : redressée à l'entrée. `ARCHITECTURE.md` §707, `docs/lot-fond-sur-quelles-pages.md`. Reste dans `TODO.md` : les logos déjà rangés couchés, les autres photos posées dans un PDF.
+
+## LA PRODUCTION RECOIT DE NOUVEAU LES MISES À JOUR (16 décembre 2026)
+
+Depuis le 15 décembre, 17 h 47, chaque déploiement Scaleway tombait au démarrage et revenait à l'image d'avant : le `Dockerfile` ne recopiait pas `scripts/_types-perimes.ts`, que `next.config.ts` importe. Recopié, et tenu par `scripts/test-image-complete.ts` (`ARCHITECTURE.md` §706). Relevé en cherchant pourquoi ses notifications ne s'allumaient pas : la production n'a pas la paire VAPID, absente de la liste des secrets qu'il a suivie (`docs/scaleway-a-transmettre.md`, partie 7, complétée) ; la paire lui a été transmise hors du dépôt, à poser par lui.
 
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 

@@ -7,7 +7,7 @@ seulement sur les pages du devis ou notes et condition ect »*.
 **Sa réponse à la planche :** *« Très bien la planche ensuite fais une batterie
 de teste avec plusieurs type de logo corrige chaque étape »*.
 
-`ARCHITECTURE.md` §706. Aucune migration.
+`ARCHITECTURE.md` §707. Aucune migration.
 
 ---
 
