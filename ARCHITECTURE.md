@@ -41377,3 +41377,42 @@ jouées), `test-bandes-d-une-capture.ts`, `test-devis-fournisseur-lu.ts`,
 `test-import-tarifs.ts`, `test-prix-achat.ts` et `test-attestation-deposee.ts`
 (rouges d'abord). Ce qui reste ouvert (la photo ouverte depuis l'assistant, le
 plafond du calendrier et des véhicules) est dans `TODO.md`.
+
+## §712 : Une fonction exportée, un nom, un fichier ; la dette des doublons ne fait que baisser
+
+**Sa demande du 16 décembre 2026 :** *« je veux que la règle pas de doublons et
+pas de rustines passe en priorité. Pour que chaque session, à chaque fois que
+je demande de corriger quelque chose, même si je n'écris pas de corriger à la
+racine, que ça soit une règle stricte. »* Le même jour, quatre des six causes
+d'une journée sur la partie fournisseurs (§711) étaient une règle écrite deux
+fois ou un défaut recouvert, alors que la règle existait en prose (`CLAUDE.md`
+§3 et §4 quater) et que le rappel de la racine était sous les yeux. Plus de
+prose n'aurait rien tenu : la règle devient un contrôle.
+
+**Ce qu'une machine sait lire, et ce qu'elle tient.** Un même nom de fonction
+exporté par deux fichiers de `src/` est soit une même règle recopiée (la rustine
+à fondre), soit deux règles sous un même nom (le piège de l'import du mauvais
+fichier). `scripts/_doublons.mjs` les lit dans l'arbre de TypeScript (une
+déclaration sur trois lignes, un type qui contient « => », un gabarit de texte :
+une expression régulière les aurait devinés), hors noms imposés par Next.js
+(`GET`, `generateMetadata`…). Les fonctions seulement : une constante n'est pas
+une règle, un export par défaut n'a pas de nom.
+
+| | |
+|---|---|
+| `test-pas-de-doublon.ts` | REFUSE dans la batterie (`npm test`) un nom neuf en double, ou une copie de plus d'un doublon connu |
+| `garde-doublons.mjs` | AVERTIT après chaque écriture d'un fichier de `src/` (`PostToolUse`) ; il ne bloque pas, parce qu'un déplacement crée un doublon le temps du geste |
+| `rappel-racine.mjs` | rappelle la règle dès qu'il signale un défaut, avec ou sans « corrige » (vingt tournures relevées dans ses messages) |
+| `test-pas-de-pansement.ts` | ne dit plus « ce lot corrige à la racine » : il ne lit que six marqueurs, et l'affichait sur un lot qui portait deux rustines |
+
+**La dette du 16 décembre (56 noms, 127 fichiers) vit dans `_doublons.mjs`**,
+lue par le test et par le garde : une seule liste, sans quoi le garde se tairait
+sur ce que la batterie refuse. Elle ne peut que baisser, et elle doit dire vrai :
+un doublon fondu qui n'en sort pas rougit aussi. C'est ce compte qu'il voit
+baisser lot après lot.
+
+**Ce qu'il ne voit pas**, et qui reste au jugement et à l'inventaire
+(`docs/doublons-et-rustines.md`) : une même règle sous deux noms, une fonction
+locale recopiée, un calcul recopié en ligne, un `?? 0` devant une valeur qui ne
+devrait jamais manquer. Le document de retour d'un lot porte désormais la
+colonne « ce que la correction a supprimé » (`CLAUDE.md` §2 bis).

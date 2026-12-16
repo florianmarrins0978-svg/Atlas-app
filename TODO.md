@@ -21,9 +21,17 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
 
-## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONFIÉ À UNE AUTRE SESSION, RIEN N'EST CODÉ
+## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) EN COURS, BATTERIE SUR SON « OUI »
 
-Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt complet est dans `docs/prompt-doublons-et-rustines.md` ; il porte aussi la reprise du lot des devis reçus ci-dessous, sa batterie comprise, la session qui l'a écrit étant archivée. Premier cas d'argent connu : `montantDeLaLigne` existe 4 fois sur `main`, dont une en nombres à virgule sur l'écran du devis complet (écart visible non mesuré).
+Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de reprise : `docs/prompt-doublons-et-rustines.md`. L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
+
+| | |
+|---|---|
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11 (`ARCHITECTURE.md` §712) |
+| ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
+| **sa décision** | les lignes déjà ajoutées à la DICTÉE sur un demi-centime sont enregistrées un centime en dessous (216,62 € au lieu de 216,63 €). Le PDF lit ce montant enregistré ; l'écran du devis complet montre désormais un centime de plus. Recalculer celles des devis NON envoyés ? Un document envoyé ne change jamais. Combien il y en a ne se mesure que sur sa base |
+| la suite | les autres cas d'argent de l'inventaire, puis un domaine par vague, chacun avec sa batterie |
+| la batterie | sur son « oui » : d'abord `npm run test:e2e -- --seulement "fournisseurs-devis"`, puis `npm run verifier:avant-livraison`, avec le lot des devis reçus |
 
 ## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : CODÉ SUR LA BRANCHE, SA BATTERIE ATTEND SON « OUI », TROIS RESTES
 

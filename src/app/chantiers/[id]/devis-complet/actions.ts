@@ -11,6 +11,10 @@ import { exigerProprietaire } from "@/server/autorisation";
 import { lireMarges, prixAchatCandidats } from "@/server/repositories/fournisseurs-partenaires";
 import { achatRetenuEnMots, prixDepuisAchat } from "@/lib/prix-achat";
 import { seulement } from "@/lib/champs-permis";
+// La ligne ajoutée à la dictée se compte par la règle de toutes les lignes : sa
+// copie d'ici multipliait en nombres à virgule, et ENREGISTRAIT 216,62 € pour
+// 12,50 × 17,33 € quand la même ligne tapée en valait 216,63.
+import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { mettreAJourClient } from "@/server/repositories/clients";
 import {
   modifierLignePrix,
@@ -637,11 +641,6 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
     })),
     reductionPourcent: devis?.reductionPourcent ?? null,
   };
-}
-
-function montantDeLaLigne(quantite: string, prixUnitaire: string): string {
-  const total = Number(quantite) * Number(prixUnitaire);
-  return Number.isFinite(total) ? total.toFixed(2) : "0.00";
 }
 
 // Le taux de TVA et les conditions vivent sur le devis lui-même : ce ne sont

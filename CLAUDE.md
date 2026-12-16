@@ -52,6 +52,20 @@ jamais.*
     recherche vide n'est pas une absence. C'est ainsi qu'on lui a annoncé à tort
     la disparition de la porte du devis (14 septembre 2026). Si l'écran ne peut
     pas s'ouvrir ici, on dit « pas vérifiable ICI » — jamais une affirmation.
+11. **Toute correction se fait à la racine et sans doublon, qu'il écrive « à
+    la racine » ou non.** Sa demande du 16 décembre 2026 : *« même si je
+    n'écris pas de corriger à la racine, que ça soit une règle stricte »*. Ce
+    jour-là, quatre des six causes d'une journée de corrections étaient une
+    règle écrite deux fois ou un défaut recouvert, rappel sous les yeux.
+    Avant d'écrire une règle, on cherche si elle existe (le nom ET le calcul) ;
+    une seconde version d'une règle est une rustine, et une correction qui ne
+    supprime rien dit pourquoi. Ce qui le tient :
+    `scripts/test-pas-de-doublon.ts` (batterie : un nom de fonction exportée,
+    un seul fichier de `src/`, et une dette qui ne fait que baisser),
+    `scripts/garde-doublons.mjs` (avertit à l'écriture),
+    `scripts/rappel-racine.mjs` (rappelle la règle dès qu'il signale un
+    défaut, avec ou sans « corrige ») et `scripts/test-pas-de-pansement.ts`.
+    L'inventaire de ce qui reste : `docs/doublons-et-rustines.md`.
 
 **Ce qui ne dépend pas de la bonne volonté** : `scripts/garde-fusion-main.mjs`
 calcule le niveau de risque sur le diff et refuse une poussée vers `main` dont
@@ -447,9 +461,14 @@ suivant, et il ne s'envoie pas.
 | **et** | le fichier lui est **envoyé**, pas seulement mentionné |
 
 **Ce que le document porte, et rien d'autre :** un verdict par point, le fichier
-qui le fonde, ce qui a été fait autrement et pourquoi, ce qui a été refusé et ce
-qu'il aurait coûté, les chiffres exacts de la batterie, et ce qui reste ouvert —
-avec qui peut le trancher.
+qui le fonde, **ce que la correction a supprimé**, ce qui a été fait autrement
+et pourquoi, ce qui a été refusé et ce qu'il aurait coûté, les chiffres exacts
+de la batterie, et ce qui reste ouvert — avec qui peut le trancher.
+
+**La colonne « ce que la correction a supprimé » est obligatoire** (16 décembre
+2026, invariant 11). Une correction à la racine remplace du code ; si la case
+est vide, elle dit pourquoi rien n'avait à partir. C'est elle qui montre, à lui
+comme à la session suivante, qu'on n'a pas posé une couche de plus.
 
 **Ce qui a été dit et se révèle faux s'y corrige NOIR SUR BLANC.** Deux verdicts
 du lot 2 étaient inexacts ; les écrire a eu plus de valeur que les six points

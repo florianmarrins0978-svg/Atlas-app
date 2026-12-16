@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## PAS DE DOUBLON, PAS DE RUSTINE (16 décembre 2026)
+
+`CLAUDE.md` §0 invariant 11, `ARCHITECTURE.md` §712, `docs/doublons-et-rustines.md`. Avant d'y toucher :
+
+- **une règle s'écrit une fois** : avant d'en écrire une, chercher si elle existe (le nom ET le calcul). `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exportée par deux fichiers de `src/`, et une fonction LOCALE qui porte le nom d'une fonction exportée ailleurs ;
+- **la dette est dans `scripts/_doublons.mjs`** (`DETTE`, `DETTE_LOCALE`), lue par le test ET par le garde d'écriture. Fondre un doublon oblige à baisser son compte dans le même lot : le test rougit sinon, et c'est voulu (le compte qu'il regarde doit dire vrai) ;
+- **le garde d'écriture avertit et ne bloque pas** (`garde-doublons.mjs`, `PostToolUse`) : un déplacement crée un doublon le temps du geste. Il se tait sur ce qui est déjà dans la dette ;
+- **une ligne de devis se compte par `montantDeLaLigne` de `src/lib/montant-de-ligne.ts`, partout** : l'écran du devis complet, la dictée et la reprise avaient leur copie, toutes trois supprimées le 16 décembre. L'écran passe des chaînes décimales (`sommeDesMontants` pour un sous-total), jamais des nombres à virgule ;
+- **ce qui n'a pas été réécrit** : les montants déjà enregistrés par l'ancienne copie de la dictée (un centime de moins sur un demi-centime). Sa décision, `TODO.md`.
+
 ## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
 
 `ARCHITECTURE.md` §711, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
@@ -11,7 +21,7 @@
 - **`refusDuPdfDepose` n'a plus de plafond d'office** : un dépôt neuf dit le sien (`null` pour un document qui ne se mesure pas en pages). Le plafond de l'attestation, valeur d'office, faisait refuser un devis de cinq pages ;
 - **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
 - **le journal ne garde qu'une trace par écran consécutif** (`journalApresVisite`) : deux traces de la même fiche faisaient revenir à la plus ancienne. Ce défaut ne se voyait QUE sur la version bâtie : une suite de retour se joue dans le lanceur (`npm run test:e2e -- --seulement …`), pas seulement contre `next dev` ;
-- **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin. **Ses étapes du soir (le devis qui remplace, le prix tapé à zéro, le dépôt depuis la liste chez un fournisseur qu'il a) n'ont jamais été jouées** : il a dit *« ne lance pas de batterie »*. La première chose à faire sur son « oui » : `npm run test:e2e -- --seulement "fournisseurs-devis"`.
+- **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin. **Ses étapes du soir (4 bis, 5, 9 et la fin du 10 dans le fichier : le devis qui remplace, la facture, le prix tapé à zéro, le dépôt depuis la liste chez un fournisseur qu'il a) n'ont jamais été jouées** : il a dit *« ne lance pas de batterie »*. La première chose à faire sur son « oui » : `npm run test:e2e -- --seulement "fournisseurs-devis"`.
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
 
 `ARCHITECTURE.md` §709 et §710. Avant d'y toucher :

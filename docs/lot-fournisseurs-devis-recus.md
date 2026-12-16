@@ -89,7 +89,9 @@ Le prix tapé à la main y passe aussi depuis le soir (plus haut).
 
 ### Une suite navigateur neuve : `scripts/test-fournisseurs-devis-e2e.ts`
 
-Treize étapes l'après-midi, par tes gestes, sur un écran d'iPhone, puis la
+Treize gestes l'après-midi (onze étapes dans le fichier : 1 à 10, et 4 bis ;
+corrigé le 16 décembre au soir, la première version disait « treize étapes »),
+par tes gestes, sur un écran d'iPhone, puis la
 base au centime. Les ajouts du soir sont en gras : **écrits, pas encore joués**.
 
 1. le fournisseur se crée, sa fiche s'ouvre à son adresse ;
