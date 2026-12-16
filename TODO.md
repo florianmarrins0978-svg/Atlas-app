@@ -106,24 +106,6 @@ au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
 proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
 lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
 
-## ⏳ LES PLANCHES FIGÉES CACHENT LEURS BOUTONS SOUS LA BARRE, SUR IPHONE (16 décembre 2026)
-
-Sa capture : *« Les boutons sont coupés »*, sur
-`appli/soignee/un-paiement-note-va-partout.html`. La racine est dans
-`scripts/planche-figee/composer.mjs` : il recopiait `--atlas-barre` tel que
-l'appli l'avait mesuré en JavaScript, dans un navigateur sans indicateur
-d'accueil (48 ou 51 px). La planche n'a plus de script pour remesurer ; sur
-son iPhone la barre grandit de `env(safe-area-inset-bottom)` (85 px) et tout
-ce qui se pose sur la variable (capsules, barres d'enregistrement) passe
-dessous.
-
-| | |
-|---|---|
-| sa planche | **corrigée sur `main`** (`c475e1e`), vérifiée sous 34 px de zone émulée (`Emulation.setSafeAreaInsetsOverride`) : la capsule finit 20 px au-dessus de la barre, 14 px dessous avant |
-| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `test-planche-figee-barre.ts`, sur sa branche, le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
-| les 60 autres planches | portent la même hauteur figée à la racine (`grep -rlE '<html[^>]*--atlas-barre: ?[1-9][0-9]*px' appli/`) ; à repasser par `styleDeLaRacine` s'il le demande, aucune n'a été touchée |
-| `appli/scripts/zoom-sur-la-facture/composer.mjs` | écrit `styleHtml: "--atlas-barre: 48px;"` à la main, même défaut |
-
 ## ⏳ LA PAGE DES OUTILS DU SITE DE VENTE FAIT TOMBER LA PUBLICATION, AU HASARD (relevé le 15 décembre 2026)
 
 Trois publications rouges (`pages.yml`) depuis le 9 décembre, et chaque fois
@@ -5526,7 +5508,7 @@ Ce que l'essai a appris, et qui servira au parcours de ses clients :
 
 **Ce qui reste, et qui n'est pas du code** : le contrat pour ses clients (`docs/A-FAIRE.md` §13) ; sans lui, Enable Banking ne relie que les comptes du propriétaire de l'application. **Ce que la suite ne fait pas** : une vraie notification poussée quand Atlas est fermé (la banque se lit quand quelqu'un ouvre l'accueil, Ma TVA ou Ma banque, une fois par demi-heure au plus) ; un virement qui paie deux factures se note à la main (aucune proposition) ; un paiement retiré depuis Ma TVA laisse son virement « confirmé ».
 
-**Devis Powens, reçu le 14 décembre 2026** (Anass Bennis, par mail à contact@cause.fr, sa capture) : abonnement fixe, « quelques centaines d'euros par mois » au démarrage, environ 10 000 € HT par an en vitesse de croisière ; il couvre la technologie, les banques, l'infrastructure et une enveloppe de consommation. Rapporté aux prix de Cause (Artisan 39 € HT par mois), 300 € par mois demandent huit abonnés entiers pour payer la seule lecture des virements, qui reste un confort : « Noter un paiement » marche sans elle. Proposé à lui : décliner pour l'instant, et demander à Enable Banking, déjà branché (`src/server/banque/enable-banking.ts`), son prix de production. Leur base de connaissances le dit au compte relié par mois, sans grille publique ; un minimum mensuel est cité par des tiers, non vérifié. Bridge : « à partir de 499 € par mois » selon un article de 2026, non vérifié.
+**Devis Powens, reçu le 14 décembre 2026, refusé par lui le 16 décembre (« 2 non »)** (Anass Bennis, par mail à contact@cause.fr, sa capture) : abonnement fixe, « quelques centaines d'euros par mois » au démarrage, environ 10 000 € HT par an en vitesse de croisière ; il couvre la technologie, les banques, l'infrastructure et une enveloppe de consommation. Rapporté aux prix de Cause (Artisan 39 € HT par mois), 300 € par mois demandent huit abonnés entiers pour payer la seule lecture des virements, qui reste un confort : « Noter un paiement » marche sans elle. Proposé à lui : décliner pour l'instant, et demander à Enable Banking, déjà branché (`src/server/banque/enable-banking.ts`), son prix de production. Leur base de connaissances le dit au compte relié par mois, sans grille publique ; un minimum mensuel est cité par des tiers, non vérifié. Bridge : « à partir de 499 € par mois » selon un article de 2026, non vérifié.
 
 **Agrément pour Bridge et la plateforme agréée, vérifié le 15 décembre 2026** (`docs/bridge-pdp-pennylane-conformite.md`) : aucun pour Cause. Bridge fournit le service à l'artisan, qui désigne Cause comme « Tiers Utilisateur » (leurs conditions, préambule et article 6) ; confiance 80 %, faute du contrat partenaire, non public. Une solution compatible n'est pas immatriculée (fiches des impôts). Pennylane passe lui aussi par Powens ou Bridge. **À lui** : le message à Bridge (statut d'agent exigé ou non, entreprise individuelle couverte, prix), dans le document.
 
