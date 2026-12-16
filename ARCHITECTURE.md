@@ -41063,6 +41063,10 @@ l'orientation d'un JPEG ; 1 ne compte pas, puisqu'elle ne tourne rien.
 (`document-commun.ts`, l'attestation fiscale) : il y en a plusieurs, et le
 suivant referait le défaut. Retirer l'orientation au nettoyage : l'écran la
 montrerait couchée à son tour, et les photos de chantier s'en servent.
+Redresser sur le serveur plutôt que refuser : il n'a aucun outil pour
+redessiner une image (sharp n'est qu'une dépendance facultative de Next, que
+`src/` n'emploie pas), et en ajouter un, natif, se poserait sur chaque espace
+pour une photo que l'écran redresse déjà.
 
 **Ce qui le tient.** `test-places-du-papier.ts` (la lecture de `pages`),
 `test-fond-sur-quelles-pages-pdf.ts` (les huit combinaisons, les conditions sur
