@@ -206,7 +206,6 @@ export function useBrouillon({
     enAttente: !!contenu && statut !== "confirme",
     fraicheur: brouillonInitial?.fraicheur ?? null,
     generer,
-    persister,
     confirmer,
     majLigne,
     persisterLigne,
@@ -232,7 +231,7 @@ export default function BrouillonSection({
   dicteeNonTranscrite: boolean;
 }) {
   const { contenu, statut, lecture, enCours, erreur, conflit, setConflit, enAttente, fraicheur } = brouillon;
-  const { generer, persister, majLigne, persisterLigne, retirerLigne, majChamp, persisterChamp } = brouillon;
+  const { generer, majLigne, persisterLigne, retirerLigne, majChamp, persisterChamp } = brouillon;
 
   if (!transcriptionDisponible && !contenu) {
     // Renvoyer vers la note vocale quand elle a DÉJÀ été enregistrée et

@@ -926,6 +926,18 @@ try {
       assert.match(source, /niveau: [23]/, `${fichier} ne dit pas à quel niveau il a mesuré`);
     }
   });
+
+  cas("le contrôle de niveau 2 monte la base de son atelier avant ses suites", () => {
+    // Le 11 décembre 2026, sur un poste redémarré : 246 suites base tombées sur
+    // « database does not exist », parce que seule la batterie entière montait
+    // la base de l'atelier. L'étape est prise à la batterie, et passe AVANT.
+    const source = readFileSync(path.join(__dirname, "verifier-avant-fusion.ts"), "utf8");
+    assert.match(source, /etapesDeLaBatterie\(/, "l'étape « Atelier » n'est plus prise à la batterie");
+    assert.match(source, /e\.nom === "Atelier"/, "le contrôle de niveau 2 ne monte plus la base de son atelier");
+    const atelier = source.indexOf("titre: atelier.nom");
+    const suites = source.indexOf('titre: "Suites du dépôt"');
+    assert.ok(atelier > 0 && suites > atelier, "la base de l'atelier se monte après les suites qui en ont besoin");
+  });
 } finally {
   rmSync(LOT_D_EPREUVE, { force: true });
   rmSync(TEMOIN, { force: true });
