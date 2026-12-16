@@ -145,7 +145,7 @@ async function main() {
         rappelerPenalites: true,
         textePied: "Évacuation des déchets comprise.",
       }),
-      3480
+      "3480.00"
     );
     // La B du 14 septembre 2026 : le mode en une ligne, le montant sur la suivante,
     // écrit par `enEuros` — l'espace des milliers est la sienne.

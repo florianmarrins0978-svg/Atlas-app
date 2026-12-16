@@ -4,6 +4,7 @@ import { totauxAvecReduction, tauxDeLaLigne } from "./reduction-devis";
 import { mentionFranchise, sousFranchise } from "./franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "./autoliquidation";
 import { uniteAdmise } from "./unite-de-ligne";
+import { adresseEnParties } from "./adresses";
 
 /**
  * LE FICHIER XML D'UNE FACTURE-X, écrit depuis la facture d'Atlas.
@@ -105,27 +106,6 @@ const CODES_UNITE: Record<string, string> = {
 
 export function codeUnite(unite: string | null | undefined): string {
   return CODES_UNITE[uniteAdmise(unite) ?? "u"] ?? "C62";
-}
-
-/**
- * Une adresse écrite d'un trait, rendue en parties : ce qui précède le code
- * postal, le code, la ville.
- *
- * **Les adresses d'Atlas sont du texte libre**, souvent sorties de la Base
- * Adresse Nationale (« 12 rue des Lilas 33000 Bordeaux »). Le format européen
- * veut la ville et le code à part. Sans code postal à cinq chiffres, la règle
- * rend `null` : couper au hasard enverrait une ville fausse.
- */
-export function adresseEnParties(
-  texte: string | null | undefined
-): { ligne: string; codePostal: string; ville: string } | null {
-  const propre = (texte ?? "").replace(/\s+/g, " ").trim();
-  const m = propre.match(/^(.*?)[,\s]*\b(\d{5})\s+([^,\d][^,]*?)\s*(?:,\s*france)?$/i);
-  if (!m) return null;
-  const ligne = m[1].replace(/[,\s]+$/, "").trim();
-  const ville = m[3].trim();
-  if (!ville) return null;
-  return { ligne, codePostal: m[2], ville };
 }
 
 /** Le SIREN, les neuf premiers chiffres du SIRET. */

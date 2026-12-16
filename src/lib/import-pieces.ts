@@ -13,6 +13,10 @@
 
 import { CIVILITES, aDejaUneCivilite, categorieDuClient, pastilleDuMot, type CategorieClient, type Civilite } from "./civilite";
 import { normaliserAdresse, type LigneLue } from "./import-tableau";
+// La lecture d'un montant est celle des tarifs, et elle seule : la copie
+// d'ici exigeait deux décimales et perdait le total d'un devis imprimé
+// « 1 250 € » (16 décembre 2026).
+import { montantLu } from "./import-tarifs";
 
 /**
  * **2 000 documents ou 1 Go par envoi.** Ce qui borne vraiment, c'est l'envoi :
@@ -137,13 +141,6 @@ function jourIsoDe(j: string, m: string, a: string): string | null {
   const d = new Date(Date.UTC(annee, mois - 1, jour));
   if (d.getUTCDate() !== jour) return null;
   return `${annee}-${String(mois).padStart(2, "0")}-${String(jour).padStart(2, "0")}`;
-}
-
-/** « 1 250,00 » → « 1250.00 » ; tout ce qui n'est pas un montant rend `null`. */
-export function montantLu(brut: string): string | null {
-  const net = brut.replace(/[\s  ]/g, "").replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
-  if (!/^\d{1,9}\.\d{2}$/.test(net)) return null;
-  return net;
 }
 
 // ─── L'adresse et le téléphone du client, sans IA ──────────────────────────

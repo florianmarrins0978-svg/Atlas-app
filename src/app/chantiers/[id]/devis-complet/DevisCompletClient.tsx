@@ -813,7 +813,7 @@ export default function DevisCompletClient(props: Props) {
   // retirée, la phrase part aussi (sa décision du 7 octobre 2026).
   const conditionsImprimees = lignesConditionsDevis(
     lireConditions(props.conditionsReglees),
-    totalHt + totalTva,
+    (totalHt + totalTva).toFixed(2),
     phrasesAcomptesDuDevis(props.statut, acomptes, (totalHt + totalTva).toFixed(2)),
     estUnClientProfessionnel(props.client.nom, props.client.civilite)
   );

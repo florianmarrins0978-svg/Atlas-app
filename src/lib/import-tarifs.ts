@@ -48,6 +48,9 @@ const ENTETE_INTITULE = /^(intitul|d[ée]signation|libell|prestation|description
 const ENTETE_PRIX = /^(prix|tarif|montant|pu\b|p\.u|co[ûu]t|€)/i;
 const ENTETE_UNITE = /^(unit|par\b|u\.|mesure)/i;
 
+/** Le plus étroit des montants qu'il remplit : un numeric(10,2). */
+const PLAFOND_D_UN_MONTANT = new Decimal("100000000");
+
 /**
  * Un montant, tel qu'un tableur français l'écrit.
  *
@@ -60,14 +63,17 @@ const ENTETE_UNITE = /^(unit|par\b|u\.|mesure)/i;
  *
  * **La seule règle d'un prix hors taxes** (16 décembre 2026) : un tarif, la
  * ligne d'un devis ou d'une facture reçus (tableur ou lue par l'IA), le prix
- * tapé sur la fiche d'un fournisseur, le total d'une facture lue. Une seconde
- * règle prenait 0,00 € et refusait « 8 € ».
+ * tapé sur la fiche d'un fournisseur, le total d'une facture lue, les totaux
+ * d'un devis ou d'une facture importés. Une seconde règle prenait 0,00 € et
+ * refusait « 8 € » ; une troisième, celle des pièces importées, exigeait deux
+ * décimales et perdait le total d'un devis imprimé « 1 250 € ».
  */
 export function montantLu(brut: string): string | null {
-  const nettoye = brut
-    .replace(/[\s  ]/g, "")
-    .replace(/€|EUR|HT|TTC/gi, "")
-    .replace(",", ".");
+  const sansUnite = brut.replace(/\s/g, "").replace(/€|EUR|HT|TTC/gi, "");
+  // « 1.250,00 » : le point des milliers à la française, reconnu SEULEMENT
+  // quand la virgule des centimes suit. Seul, le point reste celui des
+  // décimales : « 0.125 » est le prix d'une pièce, pas cent vingt-cinq euros.
+  const nettoye = (/^\d{1,3}(\.\d{3})+,\d+$/.test(sansUnite) ? sansUnite.replace(/\./g, "") : sansUnite).replace(",", ".");
   // Un nombre, et rien qui traîne autour : « 12/03 » ou « 400-500 » ne sont pas
   // des prix, et les accepter en prenant le premier nombre ferait entrer un
   // montant que personne n'a écrit.
@@ -75,8 +81,11 @@ export function montantLu(brut: string): string | null {
   // **En décimal exact, jamais en virgule flottante** (16 décembre 2026) :
   // `Number("1.005").toFixed(2)` rend « 1.00 », la pièce à 0,125 € devenait
   // 0,12 €. `Decimal` arrondit au centime le plus proche, demi vers le haut.
-  const valeur = new Decimal(nettoye);
-  if (valeur.lessThanOrEqualTo(0)) return null;
+  const valeur = new Decimal(nettoye).toDecimalPlaces(2);
+  // La plus étroite des colonnes qu'il remplit est un numeric(10,2) : au-delà,
+  // l'enregistrement tomberait sur une erreur de base au lieu d'écarter la
+  // ligne en la signalant.
+  if (valeur.lessThanOrEqualTo(0) || valeur.greaterThanOrEqualTo(PLAFOND_D_UN_MONTANT)) return null;
   return valeur.toFixed(2);
 }
 

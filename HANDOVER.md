@@ -8,7 +8,11 @@
 - **la dette est dans `scripts/_doublons.mjs`** (`DETTE`, `DETTE_LOCALE`), lue par le test ET par le garde d'écriture. Fondre un doublon oblige à baisser son compte dans le même lot : le test rougit sinon, et c'est voulu (le compte qu'il regarde doit dire vrai) ;
 - **le garde d'écriture avertit et ne bloque pas** (`garde-doublons.mjs`, `PostToolUse`) : un déplacement crée un doublon le temps du geste. Il se tait sur ce qui est déjà dans la dette ;
 - **une ligne de devis se compte par `montantDeLaLigne` de `src/lib/montant-de-ligne.ts`, partout** : l'écran du devis complet, la dictée et la reprise avaient leur copie, toutes trois supprimées le 16 décembre. L'écran passe des chaînes décimales (`sommeDesMontants` pour un sous-total), jamais des nombres à virgule ;
-- **ce qui n'a pas été réécrit** : les montants déjà enregistrés par l'ancienne copie de la dictée (un centime de moins sur un demi-centime). Sa décision, `TODO.md`.
+- **un montant écrit se lit par `montantLu` de `src/lib/import-tarifs.ts`**, pièces importées comprises (leur copie est supprimée). Le point des milliers n'y vaut que suivi de la virgule des centimes : seul, « 0.125 » reste le prix d'une pièce ;
+- **une adresse se coupe par `adresseEnParties` de `src/lib/adresses.ts`** (venue de `facture-x.ts`) : la ville d'une lettre, d'une attestation, d'une facture Factur-X ou d'un jour travaillé en sort. N'en écrire aucune autre ;
+- **l'acompte d'un devis en euros vient d'`echeancierDevis`**, même sans échéancier posé ; `lignesConditionsDevis` prend le total en chaîne décimale, jamais en nombre ;
+- **ce qui n'a pas été réécrit, et ne le sera pas** : les montants déjà enregistrés par les anciennes copies (dictée, reprise des prix). Sa décision du 16 décembre : l'appli est en phase de test, ses utilisateurs sont fictifs, on corrige la cause et l'on ne migre pas les données ;
+- **la suite** : les dix premiers cas qui restent sont en tête de `docs/doublons-et-rustines.md` (chiffrage dont HT plus TVA ne fait pas le TTC, paiement écrit en nombre à virgule, prix tapé « 1 234,56 » devenu 0…). Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 
 ## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
 

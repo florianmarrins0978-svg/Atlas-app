@@ -184,7 +184,7 @@ cas("réglé à 100 % : ni « solde à réception », ni ligne de solde", () => 
 
 cas("les acomptes posés remplacent la phrase du réglage dans les notes", () => {
   const c = lireConditions({ acomptePourcent: "30" });
-  const lignes = lignesConditionsDevis(c, 2844, ["Mode de règlement : 40 % à la signature, solde à réception de la facture."]);
+  const lignes = lignesConditionsDevis(c, "2844.00", ["Mode de règlement : 40 % à la signature, solde à réception de la facture."]);
   assert.equal(lignes.filter((l) => l.startsWith("Mode de règlement")).length, 1);
   assert.ok(lignes[0].includes("40 %"), "c'est l'acompte POSÉ qui s'imprime, pas le réglage");
 });
@@ -194,16 +194,29 @@ cas("ligne retirée : la phrase du réglage part aussi — sa décision du 7 oct
   // conditions »* : aucun acompte n'est une mention obligatoire. Garder la
   // phrase faisait signer au client un acompte que l'écran disait retiré.
   const c = lireConditions({ acomptePourcent: "30" });
-  const lignes = lignesConditionsDevis(c, 2844, []);
+  const lignes = lignesConditionsDevis(c, "2844.00", []);
   assert.ok(!lignes.some((l) => /Mode de règlement|à la commande|Solde restant/.test(l)), `un acompte retiré s'imprime encore : ${lignes.join(" | ")}`);
 });
 
 cas("sans échéancier (aperçu des Réglages, devis parti d'avant), la phrase du réglage reste", () => {
   const c = lireConditions({ acomptePourcent: "30" });
-  const lignes = lignesConditionsDevis(c, 2844);
+  const lignes = lignesConditionsDevis(c, "2844.00");
   assert.equal(lignes[0], "Mode de règlement : 30 % à la commande, solde à réception de la facture.");
   assert.equal(lignes[1], `Montant à régler à la commande : ${enEuros("853.20")}`);
   assert.equal(lignes[2], `Solde restant à régler : ${enEuros("1990.80")}`);
+});
+
+// **Un acompte, un seul calcul** (16 décembre 2026). La phrase du réglage
+// recalculait l'acompte en nombres à virgule : sur 1 024,35 € à 30 %, le PDF
+// imprimait 307,30 € quand l'échéancier et la ligne des totaux disaient
+// 307,31 €. Mesuré : 6 040 écarts sur 705 534 couples total et taux.
+cas("la phrase du réglage dit le même acompte que l'échéancier, au centime", () => {
+  for (const [ttc, taux] of [["1024.35", "30"], ["1024.09", "50"], ["2844.00", "30"], ["0.07", "50"], ["99999.99", "33.33"]] as const) {
+    const lignes = lignesConditionsDevis(lireConditions({ acomptePourcent: taux }), ttc);
+    const e = echeancierDevis([{ rang: 1, tauxCumule: taux }], ttc);
+    assert.equal(lignes[1], `Montant à régler à la commande : ${enEuros(e.lignes[0].montant)}`, `${taux} % de ${ttc}`);
+    assert.equal(lignes[2], `Solde restant à régler : ${enEuros(e.reste)}`, `${taux} % de ${ttc}`);
+  }
 });
 
 cas("un devis parti sans acompte posé garde ce que le client a reçu", () => {

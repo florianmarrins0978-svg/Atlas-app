@@ -126,7 +126,6 @@ export const DETTE = {
   moisAbrege: 2,
   moisDuJour: 4,
   moisVoisin: 2,
-  montantLu: 2,
   nomDe: 2,
   nomDuMois: 2,
   normaliser: 3,
@@ -142,7 +141,6 @@ export const DETTE = {
   supprimerObjet: 3,
   tailleDuLogo: 2,
   tauxLisible: 2,
-  villeDeLAdresse: 2,
 };
 
 /**

@@ -41411,8 +41411,28 @@ sur ce que la batterie refuse. Elle ne peut que baisser, et elle doit dire vrai 
 un doublon fondu qui n'en sort pas rougit aussi. C'est ce compte qu'il voit
 baisser lot après lot.
 
+**Il voit aussi la copie LOCALE** : une fonction non exportée qui porte le nom
+d'une fonction exportée ailleurs (`DETTE_LOCALE`, 55 noms le 16 décembre). C'est
+la forme qu'avait la copie de la dictée : un `montantDeLaLigne` local, en nombres
+à virgule, qui écrivait en base à côté de la règle.
+
 **Ce qu'il ne voit pas**, et qui reste au jugement et à l'inventaire
-(`docs/doublons-et-rustines.md`) : une même règle sous deux noms, une fonction
-locale recopiée, un calcul recopié en ligne, un `?? 0` devant une valeur qui ne
-devrait jamais manquer. Le document de retour d'un lot porte désormais la
-colonne « ce que la correction a supprimé » (`CLAUDE.md` §2 bis).
+(`docs/doublons-et-rustines.md`) : une même règle sous deux noms, un calcul
+recopié en ligne, un `?? 0` devant une valeur qui ne devrait jamais manquer. Le
+document de retour d'un lot porte désormais la colonne « ce que la correction a
+supprimé » (`CLAUDE.md` §2 bis).
+
+**Où vivent les règles fondues par la vague 1** (16 décembre 2026), et ce qui
+s'y branche désormais au lieu d'écrire la sienne :
+
+| La règle | Son seul fichier | Ce qui l'appelle au lieu de la recopier |
+|---|---|---|
+| le montant d'une ligne | `montantDeLaLigne`, `src/lib/montant-de-ligne.ts` | l'écran du devis complet, la dictée, la reprise des prix |
+| un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` | les tarifs, les fournisseurs, les factures hors Cause, les pièces importées |
+| une adresse coupée en rue, code postal et ville | `adresseEnParties`, `src/lib/adresses.ts` (venue de `facture-x.ts`) | Factur-X, la lettre de relance, l'attestation fiscale, les jours travaillés |
+| l'acompte d'un devis en euros | `echeancierDevis`, `src/lib/acomptes-devis.ts` | la ligne des totaux, les phrases sous les notes, et la phrase du réglage sans échéancier |
+
+**Un total voyage en chaîne décimale** (« 1024.35 »), jamais en nombre : c'est
+la conversion `Number(data.totalTtc)` du PDF qui avait fait recalculer
+l'acompte en virgule flottante. `lignesConditionsDevis` ne prend plus qu'une
+chaîne.

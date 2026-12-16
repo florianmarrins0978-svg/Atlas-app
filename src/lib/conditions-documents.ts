@@ -1,5 +1,6 @@
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } from "./conditions-generales";
 import { enEuros } from "./euros";
+import { echeancierDevis } from "./acomptes-devis";
 
 /**
  * Les conditions qui s'impriment sur un devis, réglées au lieu d'être en dur.
@@ -204,7 +205,8 @@ export function libelleValidite(c: Conditions): string | null {
  */
 export function lignesConditionsDevis(
   c: Conditions,
-  totalTtc?: number,
+  /** Le TTC du devis, en chaîne décimale (« 1024.35 ») : un montant, pas un nombre à virgule. */
+  totalTtc?: string,
   /**
    * Les phrases de l'échéancier du devis (`phrasesAcomptesDuDevis`) : elles
    * remplacent la phrase du réglage, sinon l'acompte s'imprimerait deux fois.
@@ -232,10 +234,13 @@ export function lignesConditionsDevis(
     // QUAND le total est connu. Sur l'aperçu des réglages il ne l'est pas — et
     // un chiffre inventé à cet endroit finirait imprimé.
     lignes.push(`Mode de règlement : ${c.acomptePourcent} % à la commande, solde à réception de la facture.`);
-    if (totalTtc !== undefined && Number.isFinite(totalTtc)) {
-      const acompte = Math.round(totalTtc * c.acomptePourcent) / 100;
-      lignes.push(`Montant à régler à la commande : ${enEuros(acompte)}`);
-      lignes.push(`Solde restant à régler : ${enEuros(Math.round((totalTtc - acompte) * 100) / 100)}`);
+    if (totalTtc !== undefined) {
+      // **Le montant est celui de l'échéancier, et de lui seul** (16 décembre
+      // 2026) : recalculé ici en nombres à virgule, il imprimait 307,30 € pour
+      // 30 % de 1 024,35 €, quand la ligne des totaux disait 307,31 €.
+      const echeancier = echeancierDevis([{ rang: 1, tauxCumule: String(c.acomptePourcent) }], totalTtc);
+      lignes.push(`Montant à régler à la commande : ${enEuros(echeancier.lignes[0].montant)}`);
+      lignes.push(`Solde restant à régler : ${enEuros(echeancier.reste)}`);
     }
   }
 
