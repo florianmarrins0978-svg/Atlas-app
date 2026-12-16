@@ -4,11 +4,26 @@ import type { DbOrTx } from "../db/client";
 import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
-import { checkUp, dansLeDossier, debutDesTickets, ecartDeMontant, estMotif, ligneFigee, type Ecart, type FenetreDuDossier, type Justification, type Motif, type Verdict } from "@/lib/pour-mon-comptable";
+import {
+  checkUp,
+  dansLeDossier,
+  debutDesTickets,
+  ecartDeMontant,
+  estMotif,
+  ligneFigee,
+  remisesDesReglements,
+  type Ecart,
+  type FenetreDuDossier,
+  type Justification,
+  type Motif,
+  type Verdict,
+} from "@/lib/pour-mon-comptable";
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
 import { dossierQuiRange } from "./dossiers-comptables";
+import { reglementsARemettre, relierLaRemise } from "./banque";
+import { facturesEnAttente } from "./paiements-facture";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -505,7 +520,7 @@ export async function ligneDeposable(ctx: Ctx, mouvementId: string): Promise<{ m
 }
 
 export type BilanCheckUp = {
-  /** Les lignes passées en revue : les sorties qui attendaient leur pièce. */
+  /** Les lignes passées en revue : celles qui attendaient leur pièce. */
   vues: number;
   relies: string[];
   choix: Map<string, string[]>;
@@ -516,9 +531,14 @@ export type BilanCheckUp = {
  * Le Check up : chaque sortie du dossier qui attend sa pièce, contre les
  * tickets libres achetés depuis cinq jours avant elle (`debutDesTickets`). Ce
  * qui est relié seul l'est par Cause, et se défait d'un appui.
+ *
+ * Et chaque entrée qu'aucune facture n'explique encore, contre les règlements
+ * notés qu'aucune ligne n'apporte (`remisesDesReglements`) : la remise d'un
+ * chèque noté se relie à lui, sans noter un second paiement.
  */
 export async function appliquerCheckUp(ctx: Ctx, fenetre: FenetreDuDossier): Promise<BilanCheckUp> {
-  const lignes = (await lignesDuDossier(ctx, fenetre)).filter((l) => l.sens === "sortie" && l.justification === null);
+  const duDossier = await lignesDuDossier(ctx, fenetre);
+  const lignes = duDossier.filter((l) => l.sens === "sortie" && l.justification === null);
   const tickets = await ticketsLibres(ctx, debutDesTickets(fenetre.du, lignes), fenetre.au);
   const verdicts: Map<string, Verdict> = checkUp(
     lignes.map((l) => ({ id: l.id, jour: l.jour, montant: l.montant })),
@@ -532,6 +552,21 @@ export async function appliquerCheckUp(ctx: Ctx, fenetre: FenetreDuDossier): Pro
       else bilan.aucun.push(id);
     } else if (v.genre === "choix") bilan.choix.set(id, v.ticketIds);
     else bilan.aucun.push(id);
+  }
+
+  const entrees = duDossier.filter((l) => l.sens === "entree" && ligneAJustifier(l));
+  if (entrees.length === 0) return bilan;
+  bilan.vues += entrees.length;
+  const [aRemettre, enAttente] = await Promise.all([reglementsARemettre(ctx), facturesEnAttente(ctx)]);
+  const remises = remisesDesReglements(
+    entrees.map((l) => ({ id: l.id, jour: l.jour, montant: l.montant })),
+    aRemettre,
+    enAttente.map((f) => f.reste)
+  );
+  for (const l of entrees) {
+    const paiementId = remises.get(l.id);
+    if (paiementId && (await relierLaRemise(ctx, l.id, paiementId)).ok) bilan.relies.push(l.id);
+    else bilan.aucun.push(l.id);
   }
   return bilan;
 }

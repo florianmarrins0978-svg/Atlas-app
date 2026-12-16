@@ -83,6 +83,8 @@ export type DonneesDossier = {
   lignes: LignePourLeDossier[];
   /** Le registre (`registreDesVentes`) : les ventes de la période, et celles d'avant payées pendant. */
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
+  /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus (`encaisseDuDossier`). */
+  encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
   comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee", string>;
   exigibilite: "encaissements" | "debits";
@@ -880,7 +882,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const ventes = d.ventes.periode;
   const quatre: [string, string, Teinte][] = [
     ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
-    ["Encaissé", signeDuTotal(somme(d.lignes.filter((l) => l.cle === "clients"), (l) => l.ttc), "entree"), ENTREE],
+    ["Encaissé", signeDuTotal(d.encaisse, "entree"), ENTREE],
     ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
     ["Dépenses", signeDuTotal(somme(d.lignes.filter((l) => l.sens === "sortie"), (l) => l.ttc), "sortie"), SORTIE],
   ];

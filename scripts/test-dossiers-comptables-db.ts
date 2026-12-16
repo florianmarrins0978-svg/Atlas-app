@@ -394,11 +394,17 @@ async function main() {
     const compose = await composerLeDossier(vir, { du: null, au: aujourdhui, maintenant: new Date() });
     assert.equal(compose.ok, true, JSON.stringify(compose).slice(0, 200));
     const rangees = (compose as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
-    const duVirement = rangees.filter((r) => r[0] === "BQ" && r[10] === "VIR CARON");
-    const tvaRendueDue = duVirement.filter((r) => r[4]!.startsWith("4457") && r[12] !== "0,00").map((r) => r[12]);
+    // Depuis le 16 décembre 2026, la TVA passe avec le règlement noté, à son
+    // écriture à lui ; la ligne de la banque n'écrit que les 10 € de trop.
+    // La règle éprouvée ne bouge pas : au FEC, la TVA du règlement, une fois.
+    const banque = rangees.filter((r) => r[0] === "BQ");
+    const enEuros = (x: string) => Math.round(Number(x.replace(",", ".")) * 100);
+    const tvaRendueDue = banque.filter((r) => r[4]!.startsWith("44571") && r[12] !== "0,00").map((r) => r[12]);
     assert.deepEqual(tvaRendueDue, [Number(f.totalTva).toFixed(2).replace(".", ",")], "le FEC rend due la TVA du montant viré");
-    const auClient = duVirement.find((r) => r[4]!.startsWith("411"));
-    assert.equal(auClient?.[12], (ttc + 10).toFixed(2).replace(".", ","), "le client n'est pas crédité de tout ce qu'il a viré");
+    const auClient = banque.filter((r) => r[4]!.startsWith("411")).reduce((s, r) => s + enEuros(r[12]!), 0);
+    assert.equal(auClient, Math.round((ttc + 10) * 100), "le client n'est pas crédité de tout ce qu'il a viré, une fois");
+    const enBanque = banque.filter((r) => r[4]!.startsWith("512")).reduce((s, r) => s + enEuros(r[11]!) - enEuros(r[12]!), 0);
+    assert.equal(enBanque, Math.round((ttc + 10) * 100), "la banque ne porte pas exactement ce qui y est entré");
   });
 
   // Trouvé le 15 décembre 2026 : un acompte noté sur la facture encore en

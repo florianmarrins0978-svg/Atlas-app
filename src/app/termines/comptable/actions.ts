@@ -165,6 +165,8 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
   const r = await confirmerLaLigneRecue(ctx, mouvementId, factureId, (centimes / 100).toFixed(2));
   if (!r.ok) return r;
   revalidatePath("/", "layout");
+  // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.
+  if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };
   return {
     ok: true,
     fait:

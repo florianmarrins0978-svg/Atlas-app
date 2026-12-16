@@ -8,6 +8,8 @@ import {
   totauxDuReleve,
   categorieDeLaLigne,
   checkUp,
+  JOURS_AVANT_LA_REMISE,
+  remisesDesReglements,
   clePeriode,
   etatDeLaPeriode,
   resumerPeriodes,
@@ -136,6 +138,54 @@ test("le passage d'un mois à l'autre se compte en jours, pas en chiffres", () =
 });
 
 // ─── La couleur ──────────────────────────────────────────────────────────────
+
+// ─── La remise d'un règlement déjà noté (sa planche du 15 décembre 2026) ────
+
+test("la remise d'un chèque noté se relie à lui : le même montant, noté avant elle", () => {
+  const r = remisesDesReglements([{ id: "remise", jour: "2026-11-14", montant: "1100.00" }], [{ id: "cheque", date: "2026-11-10", montant: "1100.00" }], []);
+  assert.equal(r.get("remise"), "cheque");
+});
+
+test("deux règlements notés du même montant : la remise ne se relie à aucun seule", () => {
+  const r = remisesDesReglements(
+    [{ id: "remise", jour: "2026-11-14", montant: "600.00" }],
+    [
+      { id: "petit", date: "2026-11-10", montant: "600.00" },
+      { id: "roux", date: "2026-11-12", montant: "600.00" },
+    ],
+    []
+  );
+  assert.equal(r.size, 0);
+});
+
+test("deux remises du même montant pour un seul règlement : aucune ne le prend seule", () => {
+  const r = remisesDesReglements(
+    [
+      { id: "a", jour: "2026-11-14", montant: "600.00" },
+      { id: "b", jour: "2026-11-15", montant: "600.00" },
+    ],
+    [{ id: "carte", date: "2026-11-12", montant: "600.00" }],
+    []
+  );
+  assert.equal(r.size, 0);
+});
+
+test("une facture en attente du même reste : la ligne peut être son virement, rien ne se relie seul", () => {
+  const r = remisesDesReglements([{ id: "remise", jour: "2026-11-14", montant: "800.00" }], [{ id: "acompte", date: "2026-11-10", montant: "800.00" }], ["1600.00", "800.00"]);
+  assert.equal(r.size, 0);
+});
+
+test("un règlement noté après la ligne, ou trop longtemps avant, ne se relie pas", () => {
+  const ligne = [{ id: "remise", jour: "2026-11-14", montant: "300.00" }];
+  assert.equal(remisesDesReglements(ligne, [{ id: "apres", date: "2026-11-15", montant: "300.00" }], []).size, 0);
+  assert.equal(JOURS_AVANT_LA_REMISE, 60);
+  assert.equal(remisesDesReglements(ligne, [{ id: "vieux", date: "2026-09-14", montant: "300.00" }], []).size, 0, "61 jours avant");
+  assert.equal(remisesDesReglements(ligne, [{ id: "juste", date: "2026-09-15", montant: "300.00" }], []).get("remise"), "juste", "60 jours avant");
+});
+
+test("au centime : 600,10 € ne remet pas un règlement de 600 €", () => {
+  assert.equal(remisesDesReglements([{ id: "remise", jour: "2026-11-14", montant: "600.10" }], [{ id: "carte", date: "2026-11-12", montant: "600" }], []).size, 0);
+});
 
 test("la couleur vient du ticket, pas du libellé", () => {
   assert.equal(categorieDeLaLigne({ sens: "sortie", libelle: "CB INTERMARCHE", natureDuTicket: "carburant", justification: "ticket" }), "carburant");

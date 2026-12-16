@@ -1,0 +1,22 @@
+-- LA REMISE D'UN RÈGLEMENT DÉJÀ NOTÉ — sa planche du 15 décembre 2026,
+-- « Un paiement noté va partout ».
+--
+-- Un chèque noté dans Terminés, puis remis à la banque : la ligne du relevé
+-- n'est pas un second paiement, c'est l'argent du premier qui arrive. Le
+-- « oui » de la ligne (Check up, ou son choix) la RELIE au règlement noté au
+-- lieu d'en noter un nouveau.
+--
+-- La colonne dit lequel des deux le « oui » a fait :
+--
+--   false : il a noté le règlement (tout ce qui existe avant cette migration,
+--           et tout virement confirmé sans règlement noté avant lui) ;
+--   true  : il a relié la ligne à un règlement que le patron avait noté
+--           lui-même. Défaire ce « oui » délie la ligne et GARDE le
+--           règlement (`defaireReponse`) : le retirer effacerait un chèque
+--           qu'il a reçu.
+--
+-- **EXPAND SEUL** : une colonne à valeur par défaut constante, qu'aucune ligne
+-- existante ne fait réécrire (PostgreSQL 11 et plus), aucun UPDATE, donc
+-- aucune question de RLS. Le code d'avant l'ignore, et ses insertions
+-- prennent false, ce qu'elles font.
+ALTER TABLE "virements_recus" ADD COLUMN IF NOT EXISTS "rattache" boolean NOT NULL DEFAULT false;

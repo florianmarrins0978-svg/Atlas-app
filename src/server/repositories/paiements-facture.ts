@@ -35,6 +35,8 @@ import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
 export type PaiementEnregistre = Paiement & {
   id: string;
   moyen: MoyenDePaiement | null;
+  /** Le numéro du chèque : le dossier du comptable l'écrit au libellé de son règlement. */
+  numero: string | null;
   note: string | null;
   /** `reprise` : supposé par la migration 0045, et l'écran doit le dire. */
   origine: "saisi" | "reprise" | "banque";
@@ -184,6 +186,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
       date: p.datePaiement,
       montant: p.montant,
       moyen: p.moyen,
+      numero: p.numero,
       note: p.note,
       origine: p.origine,
       saisiLe: reglementSaisiLe(p.createdAt, emiseLe.get(p.factureId) ?? null),

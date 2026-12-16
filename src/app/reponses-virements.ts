@@ -56,6 +56,8 @@ export async function confirmerVirementAction(virementId: string, factureId: str
 
   const r = await confirmerVirement(ctx, virementId, factureId, (centimes / 100).toFixed(2));
   if (!r.ok) return r;
+  // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.
+  if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };
 
   if (centimes < reste) {
     return {

@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
+
+Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
+
 ## ⏳ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
 Sa demande : *« pour le fond de page, il s'affiche sur toutes les pages ; il faut pouvoir mettre un bouton on off pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis ou notes et condition etc. »* Elle revient sur « décidé sans lui » du 8 décembre (le fond sur CHAQUE page, plus bas dans ce fichier).
@@ -13,7 +17,6 @@ Planche : `appli/soignee/fond-sur-quelles-pages.html`, sur le VRAI écran « Pla
 | l'écran « Placer » | montre toujours le fond sur sa page : c'est là qu'il le place, quel que soit l'interrupteur |
 | à coder, s'il dit oui | aucune colonne : `doc_places.fond` (JSON, 0222) gagne `pages` (trois booléens), relu par `lireFond` contre une liste fermée, absent = partout ; `poserLeFond` reçoit le genre de la page ouverte (le corps, ou le titre d'annexe dans la boucle des annexes de `document-commun.ts`) ; l'aperçu de « L'allure » peint une page de devis : il suit « Sur le devis et la facture » (à vérifier à l'écran en codant). **Niveau 3** (devis et facture : argent), donc batterie avec son « oui » |
 
-## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 ## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §704. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot).
@@ -113,56 +116,51 @@ puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
 indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
 hors du lot qui l'a relevé.
 
-## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
+## ⏳ `test-le-client-s-est-trompe-e2e` ROUGIT QUAND SON JOUR TOMBE LE 1ᵉʳ (trouvé le 16 décembre 2026)
 
-Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
-payé », chèque, aucune banque reliée. Le registre des ventes (PDF, onglet
-Ventes de l'Excel) la dit payée, reste dû 0. **Le FEC n'a que l'écriture VT** :
-le 411 reste débiteur de 1 440 €, la TVA reste au 44574 alors que Ma TVA
-compte 240 € à payer en décembre, et la première page du PDF écrit
-« Encaissé 0,00 € » à côté de « Reste dû 0,00 € ». La cause est dans
-`src/lib/fec-import.ts` : un paiement ne s'écrit que depuis une ligne de
-banque (BQ) ou des espèces (CA, `ARCHITECTURE.md` §622). Or relier une banque
-n'est ouvert qu'au propriétaire de l'application tant que le contrat Enable
-Banking manque (`docs/A-FAIRE.md` §13) : **tous les autres comptes sont
-touchés.** Sa question 36 (`docs/QUESTIONS.md`) le lui dit.
+La suite propose au client un jour ouvré à 45 jours (`jourAPart`), puis coche
+le bouton dont le nom suit `/^le (lundi|…|dimanche) \d+ /`. Le 16 décembre, ce
+jour est le lundi 1ᵉʳ février 2027, et l'écran écrit « 1ᵉʳ » : le motif ne
+trouve rien, et la suite tombe en 45 s sur « locator.check: Timeout ». Rouge
+sur `main` comme sur le lot du paiement noté (rejouée des deux côtés par
+`verifier-rouge-prealable.ts`). Elle doit le rester jusqu'au 19 décembre, puis
+revenir chaque fois que le jour visé est un 1ᵉʳ. Le produit n'est pas en
+cause, c'est le motif : il doit accepter « 1ᵉʳ ». Hors du lot qui l'a vue, rien
+n'y a été touché.
 
-**Planche publiée le 15 décembre 2026, sa réponse attendue** :
-`appli/soignee/un-paiement-note-va-partout.html`, posée sur le vrai aperçu du
-dossier, aujourd'hui et corrigé, pour le chèque, le virement, la carte et les
-espèces, banque reliée ou non. Ses chiffres corrigés sortent d'un brouillon de
-la correction (FEC et PDF), passé par les vraies fonctions de l'Excel :
-les huit cas sont équilibrés, le 411 soldé, la TVA au 44571.
+## ⏳ UN PAIEMENT NOTÉ ENTRE PARTOUT : CE QUI RESTE APRÈS LA CORRECTION DU 16 DÉCEMBRE 2026
 
-**Deux défauts de plus, trouvés en la préparant, et prouvés dans le code** :
-la première page du PDF compte « Encaissé » sur les seules lignes de banque
-des clients (`dossier-comptable-pdf.ts`), donc **0 € aussi pour des espèces** ;
-et, banque reliée, la ligne qui apporte un chèque, une carte ou un virement
-déjà notés est refusée au Check up (`confirmerLaLigneRecue`, puis
-`refusDuPaiement` : « Il ne reste que 0.00 € à recevoir sur cette facture »),
-reste à justifier, et **le dossier ne s'arrête plus**.
+~~Un chèque ou un virement noté à la main n'entrait pas dans le FEC~~ (trouvé
+le 14 décembre 2026, planche `appli/soignee/un-paiement-note-va-partout.html`).
+**Corrigé le 16 décembre 2026**, sur son ordre (*« code la correction, joue la
+batterie »*) : le paiement noté est la seule source d'un encaissement, chacun au
+compte de son moyen ; la ligne de la banque ne fait que le remettre ; le Check
+up et son « oui » relient la remise d'un règlement déjà noté au lieu d'en noter
+un second ; « Encaissé » compte tous les règlements ; un compte garde un seul
+intitulé. `ARCHITECTURE.md` §705, `docs/lot-un-paiement-note-va-partout.md`.
+La simulation d'un mois entier (`test-dossier-simule-db.ts`) le tient.
 
-**La correction, vérifiée aux sources** (règlement ANC 2022-06, art. 1215-51
-et 1215-53 ; BOFiP BOI-TVA-BASE-20-20, § 40 et 50) : **un paiement noté est la
-seule source** d'un encaissement, et chaque document le lit. Chèque au 5112
-« chèques à encaisser » le jour où il est remis (c'est ce jour-là que la TVA
-est due, § 40), puis 512 contre 5112 au dépôt ; carte au 5115 (d'usage, hors
-de la liste officielle : un numéro que son comptable peut changer) jusqu'à la
-remise ; virement au 512 ; espèces au 530 comme aujourd'hui ; moyen non noté
-au 471. Banque reliée, la ligne qui apporte un paiement déjà noté se rattache
-à lui au lieu d'en créer un second, et ne crédite plus le 411. « Encaissé »
-compte tous les paiements de la période. Niveau 3 (argent). Le test rouge
-d'abord : un chèque noté, sans banque, doit solder le 411 et passer sa TVA
-au 44571. **Restera à régler dans le lot** : une remise de plusieurs chèques
-en une ligne de banque (le Check up ne choisit qu'une facture), et la
-commission d'une remise de carte (627). **Et un libellé par compte** (relevé
-le 16 décembre 2026 en relisant la planche) : le 44574 s'appelle « TVA sur
-encaissements, en attente, 20 % » dans la vente et « TVA sur encaissements,
-en attente » dans le règlement, et c'est déjà ainsi dans le FEC servi
-(`libelleTva` pour VT, `intitule` pour BQ et CA, `src/lib/fec-import.ts`). Un
-même CompteNum doit garder un seul CompteLib : un logiciel qui lit le FEC
-garde l'un des deux, et l'outil de contrôle des impôts peut le relever
-(non vérifié, à confirmer avec Test Compta Demat).
+**Ce qui reste ouvert, et personne ne l'a encore tranché :**
+
+- **une remise de plusieurs chèques en une seule ligne de banque** : le Check up
+  ne relie qu'un règlement au montant exact ; la ligne reste à justifier. Il
+  faudrait choisir plusieurs règlements pour une ligne : une planche d'abord ;
+- **la remise ambiguë d'une facture déjà soldée** : deux règlements du même
+  montant, et le Check up ne choisit pas. Le choix à la main
+  (`CarteARegarder.tsx`, liste de `facturesARapprocher`) ne montre que les
+  factures en attente : une facture soldée par ses règlements notés n'y est pas,
+  et la ligne ne se relie pas à la main. Une planche d'abord ;
+- **la commission d'une remise de carte (627)** : la banque verse 98,50 € pour
+  100 € payés ; la ligne ne tombe pas juste et reste à justifier ;
+- **les dossiers déjà arrêtés avant la correction** : un paiement noté avant
+  cette version, dans un dossier déjà arrêté, n'a jamais été écrit dans le FEC
+  de ce dossier. Sa remise, plus tard, écrit 512 contre 5112 (chèque) ou rien
+  (virement) : le 411 du comptable reste débiteur de ce règlement. Une écriture
+  de rattrapage dans le dossier suivant serait à décider avec son comptable ;
+- **5115 n'est pas dans le plan comptable** (d'usage, confiance 70 %) : son
+  comptable peut le changer dans Réglages, comptes ;
+- **60 jours entre le règlement et sa remise** (`JOURS_AVANT_LA_REMISE`) : un
+  jugement, pas une règle. Un chèque remis plus tard reste à relier à la main.
 
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 
@@ -309,7 +307,7 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 | | Qui |
 |---|---|
 | essayer sur son iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai », puis une vraie réponse de client, Cause fermé. **Pas vérifiable ICI** | lui, sur son espace (les clés s'y créent seules au premier allumage) |
-| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`) | le jour du déploiement |
+| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`). **Oubliée de `docs/scaleway-a-transmettre.md`, la liste qu'il a suivie** : le 16 décembre 2026, sa capture de `app.cause.fr` disait « Pas encore en service sur Cause. ». Paire tirée ce jour-là et transmise hors du dépôt, ligne ajoutée à la liste. **Le travail planifié n'est toujours pas posé** : sans lui, les réponses de client sonnent, les rappels non | lui, console Scaleway (secrets du conteneur `cause`) |
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Codé le 9 décembre, voir ci-dessus.**
 
