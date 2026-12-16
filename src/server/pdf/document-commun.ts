@@ -33,9 +33,6 @@ import { lignesChorus } from "@/lib/facture-publique";
 import {
   libelleReduction,
   recoitLaRemise,
-  lignesParBloc,
-  tauxLisible,
-  totauxAvecReduction,
   TITRE_TRAVAUX_SUPPLEMENTAIRES,
 } from "@/lib/reduction-devis";
 import type { PositionMentionsLegales } from "@/lib/mentions-legales";
