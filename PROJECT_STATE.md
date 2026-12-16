@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Sa plainte : le gras souligné disparaît quand il revient de l'aperçu. Cause : vingt-deux écritures du devis sur vingt-cinq (et les quatre de la mise en page de l'aperçu) ne déclaraient pas le devis changé, et le retour ressortait l'écran du premier chargement ; le geste suivant effaçait alors le gras en base. Corrigé à un seul endroit (`leDevisAChange`), tenu par une suite au doigt et une règle sur les actions. `ARCHITECTURE.md` §709. Niveau 3 : la batterie attend son « oui ».
+
 ## LE DEVIS, TVA CHANGÉE PLUSIEURS FOIS, ET LA MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 Sa plainte : une ligne perdue après « Ajouter une TVA » à 10 %, la main d'œuvre d'un partenaire à 0, et ses gars à compter comme les siens. La ligne perdue n'est pas reproduite (une dizaine de séquences au doigt). Corrigé : une TVA ramenée au taux du devis ne le suivait plus (`tauxEnBase`). Ajouté : la marge du partenaire se tape dans la feuille, et ses gars se comptent à la journée ou à l'heure. `ARCHITECTURE.md` §708. Niveau 3 (devis, argent) : la batterie attend son « oui ».

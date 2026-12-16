@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
+
+`ARCHITECTURE.md` §709, `docs/lot-devis-retour-apres-apercu.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son « oui », avec le lot TVA ci-dessous, puis `main` |
+| même défaut, autre écran | la facture : « Voir le PDF » puis retour, son état lu une fois (titre, échéance, date des travaux…), et aucune de ses vingt-huit actions ne déclare son changement. Non vérifié à l'écran : un lot à part |
+| même défaut, autre porte | l'envoi du devis (`src/app/chantiers/[id]/export/actions.ts`) ne déclare pas le devis changé : revenu de l'envoi par le retour, l'écran du devis peut se montrer encore brouillon. Non vérifié |
+
 ## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
 
 `ARCHITECTURE.md` §708, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
@@ -7,7 +17,7 @@
 | | |
 |---|---|
 | à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), sur son « oui », puis `main` |
-| non reproduit | sa ligne supprimée après « Ajouter une TVA » à 10 % : lui demander ses gestes exacts, et si elle revient en rechargeant |
+| non reproduit | sa ligne supprimée après « Ajouter une TVA » à 10 % : lui demander ses gestes exacts, et si elle revient en rechargeant. Piste sérieuse depuis §709 : une ligne écrite puis un passage par l'aperçu, et elle disparaissait de l'écran au retour (la base la gardait) ; corrigé là |
 | à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
 | à lui montrer | sur un iPhone, le total d'un partenaire au temps passe sous le bouton « Ajouter la main d'œuvre » : planche s'il le veut toujours visible |
 | même défaut, autre porte | la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer |

@@ -41069,3 +41069,75 @@ ajoutée, fusionnée, ramenée, taux du devis changé, TVA retirée, rechargemen
 puis la main d'œuvre d'un partenaire sans marge, avec sa marge, avec ses gars,
 à 0 %, vide, à l'heure, au m², dans une TVA à 5,5 % ; rouge quand `tauxEnBase`
 écrit le taux en dur).
+
+## §709 : Toute écriture du devis le déclare changé, sinon l'aperçu rend l'écran d'avant et le geste suivant efface
+
+**Sa remarque du 16 décembre 2026**, capture du devis à l'appui : *« Quand je
+clique sur aperçu et que je reviens en arrière, le gras souligné du devis a
+disparu. »*
+
+**Ce n'était pas l'affichage du gras.** C'est le cache du RETOUR (§391) :
+revenir de l'aperçu ressort l'écran du devis tel qu'il a été rendu à son
+chargement, tant qu'aucune écriture n'a déclaré qu'il avait changé. L'écran lit
+ses lignes, son titre, ses acomptes et ses sauts de page UNE fois de ce rendu
+(ses `useState(props…)`), et il revenait donc avec tout ce qui précédait la
+visite. Ce n'est pas qu'un écran faux : **le geste suivant réécrivait en base ce
+qu'il montrait.** Toucher la description puis le prix remettait
+`mise_en_forme` à vide, et le gras était perdu pour de bon (mesuré : la base
+portait le gras avant l'aperçu, `null` après le premier geste du retour). Même
+chose pour un prix tapé pendant la visite, une ligne ajoutée (absente au
+retour), et un saut de page retiré dans l'aperçu, que la croix de l'écran du
+devis REMETTAIT, puisqu'elle bascule.
+
+**Vingt-deux des vingt-cinq écritures de l'écran du devis ne déclaraient rien,
+ni les quatre de la mise en page de l'aperçu.** Seules la reprise, la
+sous-traitance et les services à la personne le faisaient ; l'en-tête
+déclarait l'écran de l'envoi, ce qui vidait le cache par chance.
+
+**La racine, à un seul endroit : `leDevisAChange()`** (`src/server/le-devis-a-change.ts`),
+appelée par chaque écriture de `src/app/chantiers/[id]/devis-complet/actions.ts`
+et de `src/app/documents/pdf/actions.ts`. Elle déclare le MOTIF `/chantiers/[id]/devis-complet` :
+l'émetteur figure sur tous les devis, une ligne ne connaît que son identifiant,
+et le navigateur vide son cache du retour à la moindre déclaration de toute
+façon. `revalidatePath` et non `refresh()` de `next/cache` : les deux vident ce
+cache, et le dépôt déclare déjà ses écritures ainsi (§391) ; deux façons de dire
+la même chose finiraient par diverger.
+
+**Ce que cela coûte, et pourquoi c'est acceptable.** Une écriture qui déclare
+reçoit dans sa réponse l'écran du devis rendu à nouveau au serveur. L'état de
+l'écran n'en bouge pas : il est lu une fois, sous la même clé (`page.tsx`), et
+seule la page gardée pour le retour change. Mesuré ici, en développement, sur
+dix prix tapés à la suite (dix-neuf écritures) : médiane **91 ms** par écriture
+sans la déclaration, **258 à 293 ms** avec. L'écriture part en arrière-plan,
+l'écran ne l'attend pas ; à mesurer en production, où le rendu est plus court.
+
+**Écarté.** Un `router.refresh()` au retour, ou au départ vers l'aperçu : il
+recouvre le défaut pour cette porte et le laisse entier pour toutes les autres
+(la fiche du client, l'envoi, le geste du navigateur), c'est le pansement que
+§391 refusait déjà. Et relire les lignes au montage de l'écran : un second
+chemin de lecture pour une donnée que la page porte déjà.
+
+**La conclusion du 9 décembre était fausse, et elle se corrige ici.** Sa panne
+d'alors (*« aperçu puis retour ça m'a remis mes anciennes lignes »*) avait fait
+écarter « la piste du cache au retour de l'aperçu », parce que
+`test-devis-apercu-retour-e2e` était vert sans correctif. Il l'est encore sans
+celui-ci, et pour une raison étrangère à la question : son geste retire une
+ligne puis part aussitôt, tiroir « Annuler » ouvert, et ce retrait part APRÈS le
+départ vers l'aperçu ; au retour, une requête relit alors le devis (mesuré :
+une requête dans son scénario, aucune dans celui du 16 décembre). Le défaut
+qu'il cherchait était bien là, dès qu'aucune écriture n'est en vol au moment
+de partir.
+
+**Ce qui le tient.** `test-devis-retour-apres-apercu-e2e.ts`, au doigt : gras
+et souligné, par la flèche de la visionneuse et par le retour du navigateur ;
+texte et prix changés ; ligne ajoutée ; titre ; saut de page posé puis retiré
+dans l'aperçu. Pour chacun, l'écran au retour ET la base après qu'il a
+retouché la ligne. Cinq rouges sur six quand `leDevisAChange` ne fait rien (le
+titre restait vert grâce à la déclaration de l'écran de l'envoi).
+`test-devis-declare-ses-ecritures.ts` tient la règle pour la prochaine action :
+toute action exportée de ces deux fichiers déclare le devis changé, ou dit
+pourquoi elle n'écrit rien ; il aurait désigné les vingt-deux.
+
+**Ce qui reste, non vérifié ici.** La facture porte le même montage (« Voir le
+PDF », état lu une fois, aucune de ses vingt-huit actions ne déclare son changement) :
+`TODO.md`.
