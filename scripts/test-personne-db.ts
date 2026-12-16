@@ -54,10 +54,15 @@ async function essai(nom: string, fn: () => Promise<void>) {
  * pose ce que les écrans auraient posé, et ne prouve rien par là. Ce qui est
  * éprouvé se lit, ensuite, sous `atlas_app`.
  */
+//
+// **L'adresse vient d'`ATLAS_BASE_SUPER`, comme dans les autres suites**
+// (`test-credits-ia-db.ts`), et la base de l'atelier est gardée. La version
+// d'avant fabriquait `postgres` SANS mot de passe : vert ici, où le
+// super-utilisateur entre sans en donner, rouge en CI à chaque poussée depuis
+// le 16 décembre 2026 (« client password must be a string »).
 function adresseSuperUtilisateur(): string {
-  const url = new URL(process.env.DATABASE_URL!);
-  url.username = "postgres";
-  url.password = "";
+  const url = new URL(process.env.ATLAS_BASE_SUPER ?? "postgresql://postgres:postgres_ci_pw@localhost:5432/atlas_test");
+  url.pathname = new URL(process.env.DATABASE_URL!).pathname;
   return url.toString();
 }
 
