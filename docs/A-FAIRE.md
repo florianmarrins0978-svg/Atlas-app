@@ -1013,6 +1013,10 @@ Les noms qui reviennent en France : **Bridge**, **Powens**, **Tink**,
 gratuite jusqu'à un volume donné ; **à vérifier au devis, je ne l'ai pas
 constaté moi-même**.
 
+*Le 16 décembre 2026, vous avez dit non au devis de Powens (reçu le
+14 décembre : environ 10 000 € HT par an, quelques centaines d'euros par mois
+au démarrage).*
+
 ### Les trois choses à demander, quel que soit celui que vous retenez
 
 | Quoi | Pourquoi ça compte |

@@ -72,6 +72,21 @@ const SCRIPT = `
 `;
 
 /**
+ * Le style de la racine figée, tel qu'il entre dans la planche.
+ *
+ * `--atlas-barre` y est la hauteur que la barre d'onglets a publiée en
+ * JavaScript (`AtlasBottomNav.tsx`), mesurée ici sans indicateur d'accueil.
+ * Sur un iPhone, `.atlas-nav-basse` grandit de `env(safe-area-inset-bottom)`
+ * et la planche n'a plus de script pour remesurer : la capsule posée dessus
+ * passait sous la barre (sa capture du 16 décembre 2026). On fige donc ce que
+ * l'appli publierait chez lui : la mesure plus la zone du bas. Zéro (barre à
+ * gauche, ordinateur) ne réserve rien en bas et reste zéro.
+ */
+export function styleDeLaRacine(styleHtml) {
+  return styleHtml.replace(/--atlas-barre:\s*([1-9]\d*(?:\.\d+)?px)\s*;/, "--atlas-barre: calc($1 + env(safe-area-inset-bottom));");
+}
+
+/**
  * @param {object} o
  * @param {string} o.css feuilles de l'appli
  * @param {{nom: string, etape?: string, corps: {html: string, classeBody: string, styleHtml: string}}[]} o.etats
@@ -86,7 +101,7 @@ export async function composer(o) {
   const blocs = o.etats
     .map((e) => `<div data-planche="${e.nom}"${e.etape ? ` data-etape="${e.etape}"` : ""}>${e.corps.html}</div>`)
     .join("\n");
-  const brut = `<!doctype html><html lang="fr" style="${premier.styleHtml}"><head><meta charset="utf-8">
+  const brut = `<!doctype html><html lang="fr" style="${styleDeLaRacine(premier.styleHtml)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${o.titre}</title>
 <style>${o.css}</style><style>${STYLE_PLANCHE}</style></head>
