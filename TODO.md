@@ -1,5 +1,32 @@
 # Prochaines tâches
 
+## 🔴 LA PRODUCTION NE REÇOIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026)
+
+Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. Correction de **niveau 3** (`Dockerfile`, `next.config.ts`), donc batterie sur son « oui » ; et un contrôle qui démarre l'image finale avant la bascule, puisque la construction, elle, passe au vert.
+
+## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §704. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot).
+
+Batterie complète le 16 décembre, sur son « oui » (« seulement tes lots »), avec le lot des fiches : 713 sur 713 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e` (le jour proposé au client ne s'affiche pas), rougit de même sur `main` seul (`c475e1eb`, `verifier-rouge-prealable.ts`) : il ne vient pas du lot. Un prix qu'il a tapé lui-même ne bouge pas : son « Non » du 16 décembre (`ARCHITECTURE.md` §704). Reste :
+
+1. **La voix, éprouvée le 16 décembre avec la clé OpenAI** (posée sur l'environnement de l'agent) : douze dictées en voix de synthèse, aux formats d'un iPhone (m4a) et d'un Android (webm), transcrites par le fournisseur de l'appli. Tous les prix et toutes les mesures arrivent justes (« 1200 € », « 2 000 € », « 8,40 € », « 30 mètres carrés »). Deux essences mal entendues : **« photinia » devient « Fautigna », « bouleau » devient « boulot »**. Le fond de langue soufflé (`MOTS_DU_METIER`, `src/lib/vocabulaire-dictee.ts`) ne porte aucune essence : y souffler celles de sa grille, en lot à part. À confirmer avec sa vraie voix. Et « 12 mètres carrés cinquante » s'écrit « 12 m² 50 » : c'est au modèle de lire 12,5.
+2. **Sur son espace** : `npm run verifier:chaine-dictee`. Sa troisième dictée dit si le vrai modèle range « 50 € le mètre carré » en prix à l'unité. Pas vérifiable ici (aucune clé).
+3. **Un prix à l'unité dit SANS quantité** (« la pose de pavé, 50 € le m² ») est signalé « à vérifier » mais ne crée pas de tarif : la prestation n'a pas de case pour un prix unitaire. Il faudrait une colonne `prestations.prix_unitaire_dicte` et son unité (migration d'extension, numéro au-dessus de ceux que `main` et les branches actives posent).
+4. **`test-fermeture-compte-db` rougit sur `main` tel quel** après 23 h (heure UTC) : le règlement de douze ans se date un jour avant sa facture (« Ce règlement est daté d'avant la facture »). Mesuré le 15 décembre sur `182d1f458` sans ce lot.
+
+## ✅ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Batterie complète verte le 15 décembre, sur son « oui » : 711 sur 711 suites base (dont `test-assistant-explique-l-appli`), 245 sur 245 navigateur, connexion derrière un proxy, jouée une dernière fois après la fusion du canal WhatsApp, qui touchait les mêmes fiches. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Reste à faire, sur son espace : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
+
+`main` avait avancé (« Envoyer en PDF ») avant sa poussée : rejouée le 16 décembre avec le lot du prix dicté, verte (voir l'entrée du prix dicté).
+
+Restés ouverts, hors de ce lot :
+
+- ~~**le téléphone de l'hébergeur** dans les conditions générales (« [À COMPLÉTER] », version 6).~~ **Fait le 15 décembre 2026**, sur sa décision : version 7, la ligne telle que Scaleway la publie (nom, adresse, RCS), Scaleway ne publiant aucun téléphone. En vigueur le 15 janvier 2027 ;
+- **le contrat de sous-traitance des données** reste à faire rédiger : la fiche `atlas-securite` ne dit que ce qui est écrit ;
+- ~~**« Ajouter sans son accord »** : la fiche ne disait pas ce que la loi en dit.~~ **Écrit le 15 décembre 2026**, sur son « oui » : article L221-25, relu sur service-public.gouv.fr (F10485).
+
 ## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
 
 Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
@@ -51,7 +78,7 @@ dessous.
 | | |
 |---|---|
 | sa planche | **corrigée sur `main`** (`c475e1e`), vérifiée sous 34 px de zone émulée (`Emulation.setSafeAreaInsetsOverride`) : la capsule finit 20 px au-dessus de la barre, 14 px dessous avant |
-| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `scripts/test-planche-figee-barre.ts` le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
+| l'outil | `styleDeLaRacine` fige la mesure plus la zone du bas, et `test-planche-figee-barre.ts`, sur sa branche, le tient (vu rouge sur l'ancien comportement). **Commité sur `claude/awesome-keller-rn6vzc` (`851fe42`), pas sur `main`** : niveau 2, `npm run verifier:avant-fusion` attend son « oui » |
 | les 60 autres planches | portent la même hauteur figée à la racine (`grep -rlE '<html[^>]*--atlas-barre: ?[1-9][0-9]*px' appli/`) ; à repasser par `styleDeLaRacine` s'il le demande, aucune n'a été touchée |
 | `appli/scripts/zoom-sur-la-facture/composer.mjs` | écrit `styleHtml: "--atlas-barre: 48px;"` à la main, même défaut |
 
@@ -85,7 +112,7 @@ batterie »*) : le paiement noté est la seule source d'un encaissement, chacun 
 compte de son moyen ; la ligne de la banque ne fait que le remettre ; le Check
 up et son « oui » relient la remise d'un règlement déjà noté au lieu d'en noter
 un second ; « Encaissé » compte tous les règlements ; un compte garde un seul
-intitulé. `ARCHITECTURE.md` §703, `docs/lot-un-paiement-note-va-partout.md`.
+intitulé. `ARCHITECTURE.md` §705, `docs/lot-un-paiement-note-va-partout.md`.
 La simulation d'un mois entier (`test-dossier-simule-db.ts`) le tient.
 
 **Ce qui reste ouvert, et personne ne l'a encore tranché :**
@@ -255,7 +282,7 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 | | Qui |
 |---|---|
 | essayer sur son iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai », puis une vraie réponse de client, Cause fermé. **Pas vérifiable ICI** | lui, sur son espace (les clés s'y créent seules au premier allumage) |
-| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`) | le jour du déploiement |
+| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`). **Oubliée de `docs/scaleway-a-transmettre.md`, la liste qu'il a suivie** : le 16 décembre 2026, sa capture de `app.cause.fr` disait « Pas encore en service sur Cause. ». Paire tirée ce jour-là et transmise hors du dépôt, ligne ajoutée à la liste. **Le travail planifié n'est toujours pas posé** : sans lui, les réponses de client sonnent, les rappels non | lui, console Scaleway (secrets du conteneur `cause`) |
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Codé le 9 décembre, voir ci-dessus.**
 

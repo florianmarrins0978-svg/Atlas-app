@@ -11,6 +11,7 @@ import { ligneDejaAuDetail, type LigneVisee } from "../../lib/proposition-au-det
 import { libelleAvecDetail } from "../../lib/detail-de-la-ligne";
 import { habillerLeLibelle } from "../../lib/forme-dictee";
 import { listerPrestations } from "../repositories/prestations";
+import { apprendreDeLaLigne } from "../services/apprendre-de-la-ligne";
 
 export type LigneEcrite = { id: string; libelle: string; montant: string };
 
@@ -171,6 +172,11 @@ export async function appliquerPropositionPrix(
     } catch {
       // Volontairement silencieux : voir ci-dessus.
     }
+    // **Le prix qu'il a dicté enseigne comme un prix écrit** (sa demande du
+    // 15 décembre 2026 : *« je veux qu'à la dictée ça fonctionne aussi »*).
+    // Après le lien : c'est lui qui dit quels travaux la ligne vend. Un prix
+    // que l'application a calculé, lui, n'enseigne rien.
+    if (proposee.dicte) await apprendreDeLaLigne(ctx, ligne);
     // Le détail relu en début de fonction ne connaît pas les lignes qu'on vient
     // d'écrire : sans cet ajout, deux lignes au même libellé passeraient toutes
     // les deux dans la même boucle.

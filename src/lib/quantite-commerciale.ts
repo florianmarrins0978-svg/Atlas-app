@@ -1,3 +1,5 @@
+import Decimal from "decimal.js";
+
 // **Deux quantités, et il ne faut jamais les confondre.**
 //
 // | | Où elle vit | Ce qu'elle dit |
@@ -71,6 +73,37 @@ export function quantiteCommerciale(
   if (!Number.isFinite(valeur) || valeur <= 0) return forfait;
 
   return { quantite: String(valeur), unite, origine: "prestation" };
+}
+
+const NOMBRE = /^\d+(\.\d+)?$/;
+
+/**
+ * Un montant qu'il a décidé, décomposé par sa mesure : « 30 m² × 50 € » pour
+ * 1 500 €.
+ *
+ * **Seulement quand la mesure le divise au centime près.** 1 000 € pour 30 m²
+ * ferait 33,33 € le m², donc 999,90 € sur la ligne : on ne change jamais un
+ * montant qu'il a dit pour le faire tomber juste. La ligne reste alors au
+ * forfait, et `null` le dit.
+ *
+ * **Une mesure a une unité, même quand elle vaut 1** : « 1 m³ × 80 € » se
+ * relit, « 1 × 80 € » ne dit plus de quoi, et le tarif qu'on en tirerait
+ * vendrait 80 € cinq mètres cubes.
+ */
+export function auTauxSiJuste(
+  montant: string,
+  mesure: { quantite: string; unite: string | null }
+): { quantite: string; unite: string; prixUnitaire: string } | null {
+  const unite = mesure.unite?.trim();
+  const q = mesure.quantite.trim().replace(",", ".");
+  // Un nombre qui ne se lit pas n'a pas de mesure : la ligne reste au forfait.
+  if (!unite || !NOMBRE.test(q) || !NOMBRE.test(montant.trim())) return null;
+  const quantite = new Decimal(q);
+  const total = new Decimal(montant.trim());
+  if (quantite.lte(0) || total.lte(0)) return null;
+  const unitaire = total.div(quantite).toDecimalPlaces(2);
+  if (!unitaire.times(quantite).equals(total)) return null;
+  return { quantite: quantite.toString(), unite, prixUnitaire: unitaire.toFixed(2) };
 }
 
 /**

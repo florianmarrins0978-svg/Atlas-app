@@ -126,7 +126,11 @@ function motsDe(texte: string): string[] {
     // retirerait une mesure qu'on n'a pas reconnue.
     .replace(/²/g, "2")
     .replace(/³/g, "3")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    // « 12,5 » est UN nombre, écrit comme une colonne l'écrit (« 12.5 ») : le
+    // filtre suivant en faisait deux, 12 et 5, qu'aucune colonne ne porte, et
+    // la mesure restait sur la désignation (15 décembre 2026).
+    .replace(/(\d)[.,](?=\d)/g, "$1.")
+    .replace(/(?<!\d)\.|\.(?!\d)|[^\p{L}\p{N}.]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean);

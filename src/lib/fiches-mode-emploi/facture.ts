@@ -138,6 +138,44 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "facture-forfait",
+    ecran: "Travaux en plus",
+    ou: OU_REMPLIR,
+    intitule: "Lier des travaux en un forfait sur la facture, ou les délier",
+    motsCles: ["lier", "forfait", "regrouper", "grouper", "fusionner", "reunir", "delier", "facture", "travaux"],
+    geste:
+      "Appuyez sur « Forfait », à côté de « Main d’œuvre », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas : elles deviennent une seule ligne au prix de leur somme. " +
+      "« Délier », sous la description du forfait, les rend.",
+    reserve:
+      "Seules les lignes écrites ici se lient : celles du devis accepté restent comme elles sont. Chaque ligne doit avoir son prix, et toutes la même TVA.",
+    source: S,
+    preuves: ['libelle="Forfait"', "<BarreDuForfait", 'data-atlas="choisir-pour-le-forfait"', 'data-atlas="delier-le-forfait"', "Délier", "lierEnForfaitFactureAction"],
+    ailleurs: [{ source: "src/components/atlas/ChoixDuForfait.tsx", preuves: ["lignes en un forfait"] }],
+  },
+  {
+    id: "facture-sous-traitance",
+    ecran: "Facture",
+    ou: OU_FACTURE,
+    intitule: "Facturer en sous-traitance, en autoliquidation",
+    motsCles: ["sous", "traitance", "soustraitance", "traitant", "autoliquidation", "entreprise", "btp", "facture", "numero"],
+    geste:
+      "Allumez « Sous-traitance, sans TVA », puis écrivez dessous le « N° TVA de l’entreprise qui vous sous-traite ». " +
+      "La facture passe sans TVA, avec « TVA, autoliquidation » à 0 €.",
+    reserve:
+      "Seulement pour une facture faite sans devis, à un client entreprise, hors franchise, avant son envoi. " +
+      "Une facture née d'un devis suit le devis : la sous-traitance se règle sur lui.",
+    source: F,
+    preuves: [
+      'data-atlas="carte-sous-traitance"',
+      'aria-label="Sous-traitance, sans TVA"',
+      "N° TVA de l’entreprise qui vous sous-traite",
+      'placeholder="FR suivi de 11 chiffres"',
+      "initialFacture.devisId === null",
+      "TVA, autoliquidation",
+    ],
+    ailleurs: [{ source: "src/server/repositories/factures.ts", preuves: ["autoliquidation: d.autoliquidation"] }],
+  },
+  {
     id: "facture-remise",
     ecran: "Travaux en plus",
     ou: OU_REMPLIR,
@@ -501,10 +539,11 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Scanner un ticket de caisse pour la TVA déductible",
     motsCles: ["scanner", "ticket", "photo", "caisse", "achat", "facture", "fournisseur", "deductible", "carburant"],
     geste:
-      "Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, puis « Ajouter aux achats ».",
+      "Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, puis « Ajouter aux achats ». " +
+      "Une facture reçue en PDF se choisit de la même façon.",
     reserve: "Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.",
     source: ACH,
-    preuves: ['"Scanner un ticket"'],
+    preuves: ['"Scanner un ticket"', "accept={ACCEPT_PHOTOS_OU_PDF}"],
     ailleurs: [{ source: FEUILLE, preuves: ['"Ajouter aux achats"', "Gardez le papier, la photo ne le remplace pas."] }],
   },
   {
@@ -625,6 +664,26 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ],
     lieu: true,
   },
+  // **L'écran « Il vous a payé » n'avait aucune fiche** (15 décembre 2026) :
+  // « facture-payee » passe par Ma TVA, et le bouton plein de la facture
+  // envoyée, celui qu'il touche le plus, n'était dit nulle part.
+  {
+    id: "facture-il-m-a-paye",
+    ecran: "Il vous a payé",
+    ou: "la facture envoyée, depuis « Terminés »",
+    intitule: "Noter le paiement depuis la facture : chèque, virement, espèces, carte",
+    motsCles: ["regle", "reglement", "encaisse", "encaisser", "cheque", "virement", "especes", "carte", "montant", "date"],
+    geste:
+      "Ouvrez la facture, touchez « Il m’a payé ». Choisissez « Comment », la date sous « Le », le montant sous " +
+      "« Combien » ou « Tout le reste », puis « C'est noté ».",
+    reserve: "Pour un chèque, le « N° de chèque » est facultatif. Une facture déjà soldée ne s'ouvre plus ici.",
+    source: "src/app/chantiers/[id]/facture/paiement/PaiementClient.tsx",
+    preuves: ['aria-labelledby="paiement-comment"', "N° de chèque", "Combien", "Tout le reste, {enEuros(reste)}", "C&apos;est noté"],
+    ailleurs: [
+      { source: "src/app/chantiers/[id]/facture/SuiteDeLaFacture.tsx", preuves: ["Il m’a payé"] },
+      { source: "src/app/chantiers/[id]/facture/paiement/page.tsx", preuves: ['titre="Il vous a payé"', 'f.etat === "soldee"'] },
+    ],
+  },
   {
     id: "il-ne-paiera-pas",
     ecran: "Terminés",
@@ -635,8 +694,12 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
       "Touchez « Terminés », la ligne du chantier, puis « Il ne me paiera pas ». La facture se range dans « Non payées », " +
       "et Cause ne vous la rappelle plus. S'il paie un jour, ouvrez-la et touchez « J'ai reçu le paiement ».",
     source: "src/app/termines/ListeTermines.tsx",
-    preuves: ["Il ne me paiera pas"],
-    ailleurs: [{ source: "src/app/chantiers/[id]/facture/SuiteDeLaFacture.tsx", preuves: ["J&apos;ai reçu le paiement"] }],
+    preuves: ["Il ne me paiera pas", 'href="/termines/non-payees"'],
+    ailleurs: [
+      { source: "src/app/chantiers/[id]/facture/SuiteDeLaFacture.tsx", preuves: ["J&apos;ai reçu le paiement"] },
+      { source: "src/app/chantiers/[id]/facture/non-payee/page.tsx", preuves: ['titre="Il ne vous paiera pas"'] },
+      { source: "src/app/termines/non-payees/page.tsx", preuves: ['titre="Non payées"', "Reste à recevoir"] },
+    ],
     lieu: true,
   },
   {

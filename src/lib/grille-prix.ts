@@ -478,6 +478,54 @@ export function toutesLesCellules(axes: Axes): Cellule[] {
 }
 
 /**
+ * Les mots qui disent une façon d'abattre, et la rangée qu'ils désignent.
+ *
+ * **L'ordre compte** : « démontage avec rétention » contient « démontage », et
+ * la rétention vaut plus cher. Le cas le plus précis d'abord.
+ *
+ * **« 45 cm au pied » est un diamètre**, mesuré au pied de l'arbre
+ * (`mesures-arbre.ts`) : il ne dit pas comment on l'abat. Le lire comme
+ * « abattage au pied » rangerait un démontage dans la rangée la moins chère.
+ */
+const TECHNIQUES_DITES: readonly { cle: string; motif: RegExp }[] = [
+  { cle: "demontage_retention", motif: /\br[ée]tention/i },
+  { cle: "demontage", motif: /\bd[ée]mont/i },
+  { cle: "au_pied", motif: /(?<!\d\s*(?:cm|centim[èe]tres?)?\s*)\bau\s+pied/i },
+];
+
+/**
+ * La façon d'abattre qu'il a DITE dans ses mots, ou `null`.
+ *
+ * **Une seule lecture de ces mots** pour les trois qui en ont besoin : l'arrêt
+ * d'avant-chiffrage, qui ne la redemande pas ; le prix, qui va chercher sa
+ * case ; la grille, qui y range ce qu'il a dicté. Le 15 décembre 2026, l'arrêt
+ * la lisait et se taisait, le prix et la grille ne lisaient que ses réponses :
+ * « démontage d'un cyprès, 45 cm, 1 200 € » ne prenait pas le prix de sa case,
+ * et n'y inscrivait rien.
+ */
+export function techniqueDite(texte: string): string | null {
+  return TECHNIQUES_DITES.find((t) => t.motif.test(texte))?.cle ?? null;
+}
+
+/**
+ * La façon d'abattre d'une ligne : sa réponse à l'arrêt d'abord, la colonne
+ * ensuite, ses mots enfin.
+ *
+ * Sa réponse passe devant parce qu'elle corrige ce que la transcription a pu
+ * mal entendre ; la colonne parce qu'elle est une valeur posée, pas une
+ * ressemblance de mots.
+ */
+export function techniqueDeLAbattage(
+  reponse: string | null,
+  prestations: readonly { libelle: string; methode?: string | null; detail?: string | null }[]
+): string | null {
+  if (reponse?.trim()) return reponse.trim();
+  const posee = prestations.map((p) => p.methode?.trim()).find((m) => !!m);
+  if (posee) return posee;
+  return techniqueDite(prestations.map((p) => [p.libelle, p.detail ?? ""].join(" ")).join(" "));
+}
+
+/**
  * La case de la grille d'abattage : la technique, puis le diamètre.
  *
  * `null` dès qu'il manque l'une des deux — et c'est le cas normal au début

@@ -2,13 +2,26 @@
 
 ## UN PAIEMENT NOTÉ ENTRE PARTOUT (16 décembre 2026)
 
-`ARCHITECTURE.md` §703, migration 0236. Avant d'y toucher :
+`ARCHITECTURE.md` §705, migration 0236. Avant d'y toucher :
 
 - **un encaissement s'écrit depuis le règlement noté, jamais depuis la ligne de la banque** (`ecrituresDuDossier`, boucle des `reglements`). Une ligne de client écrit 512 contre le compte du moyen (`compteQueLaLigneCredite`) et son surplus au 411 (`surplusDeLaLigne`). Remettre la ligne comme source, c'est compter deux fois ;
 - **le compte d'un moyen se décide à un seul endroit** : `cleDuMoyen` (`src/lib/dossier-du-comptable.ts`). L'Excel (onglet Banque), le FEC et le PDF le lisent ;
 - **une remise se relie, elle ne se note pas** : `confirmerDans` cherche d'abord un règlement noté du même montant qu'aucune ligne n'apporte (`sansRemise`), le Check up passe par `remisesDesReglements`. `rattache` empêche « Annuler » de retirer ce que le patron a noté ;
 - **`test-fec-au-hasard.ts` écrit sa propre table moyen vers compte** : la relire depuis `cleDuMoyen` rendrait le contrôle aveugle à une erreur de la table (vu le 16 décembre, une mutation restait verte) ;
 - **le bilan du Check up compte aussi les entrées qui attendent** : il ne dit plus « Tout est justifié » au-dessus d'un virement client sans facture.
+## UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+L'apprentissage : `src/server/services/apprendre-de-la-ligne.ts`, appelé par `majLigneAction` et le `case "ajouter"` d'`appliquerRetouchesAction` (`src/app/chantiers/[id]/devis-complet/actions.ts`) et par `appliquerPropositionPrix` quand la ligne porte `dicte` (`src/server/chiffrage/appliquer-proposition.ts`). Le marqueur `dicte` naît dans `proposition-prix.ts` (branche du prix dicté, et `horsMO.dicte` du chemin main d'œuvre). La mesure : `auTauxSiJuste` (`src/lib/quantite-commerciale.ts`). Le prix à l'unité : `prixUnitaire` (`src/server/ai/schemas/extraction.ts`, l'invite d'`extraction-service.ts`), additionné dans `structureDeLaPrestation` ; dit sans quantité, `prixSansQuantite` le met dans « à vérifier ». Un forfait qui vend un travail mesuré fait un tarif à l'unité (`laMesure`, `tarif-depuis-devis.ts`). La technique : `techniqueDite` et `techniqueDeLAbattage` (`src/lib/grille-prix.ts`). Le diamètre : l'ordre des motifs de `mesures-arbre.ts`. La décimale de la désignation : `motsDe` (`libelle-client.ts`). La fiche de l'assistant : `reglages-tarifs-appris`. Pour rejouer : `npx tsx scripts/test-tarif-depuis-dictee-db.ts` (base d'essai). `ARCHITECTURE.md` §704.
+
+## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §703, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
+
+- **un écran neuf demande sa fiche dans le même lot** : `test-mode-emploi.ts` rougit sur tout `src/app/**/page.tsx` qu'aucune fiche ne couvre (sa `source`, un `ailleurs`, ou un fichier que la page importe). Une page sans geste à expliquer (redirection, maquette, écran de l'éditeur) s'écrit dans `ECRANS_SANS_FICHE`, avec sa raison ;
+- **le classement est fragile** : les mots-clés pèsent selon leur rareté, et une fiche neuve aux mots-clés communs (« facture », « client », « payé ») chasse une réponse ancienne. Devant un rouge des ATTENDUS, on change les mots-clés de la fiche neuve, jamais la question ;
+- **une fiche ne recopie jamais la mention de franchise** : « TVA non applicable… » ne vit que dans `src/lib/franchise-tva.ts`, parce qu'elle change le 1er janvier 2027 ; `test-mention-franchise` rougit sinon (c'est le seul rouge de la première batterie). La fiche dit ce que la ligne fait, la preuve vise l'article ;
+- **une preuve n'est pas un libellé visible** : `aria-label` et le `libelle` d'`Interrupteur` ne s'affichent pas. La fiche cite ce qu'il LIT (« Sur les chantiers »), la preuve peut viser l'attribut ;
+- les zones neuves : `comptable.ts`, `entreprise.ts`, `credit-d-impot.ts`, et leurs questions sous `comptable`, `entreprise`, `redaction`, `terrain` dans `scripts/_questions-mode-emploi.ts`.
 
 ## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`
 
@@ -1381,7 +1394,7 @@ batterie non jouée. `ARCHITECTURE.md` §415.
 
 Fiches de lieu, sommaire et preuves sans commentaires : `ARCHITECTURE.md` §411.
 **Pour ajouter une réponse de l'assistant, on ajoute une FICHE** dans le
-fichier de sa zone (`src/lib/fiches-mode-emploi/`, 324 fiches) et sa question
+fichier de sa zone (`src/lib/fiches-mode-emploi/`, 459 fiches au 15 décembre 2026) et sa question
 dans `scripts/_questions-mode-emploi.ts`, jamais une consigne au modèle.
 `src/lib/mode-emploi.ts` ne porte que le type et la recherche.
 

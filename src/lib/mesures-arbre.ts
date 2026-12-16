@@ -21,10 +21,15 @@
  */
 const DIAMETRE = [
   /(?:⌀|Ø)\s*(\d{1,3})/i,
-  /diam[èe]tre\s*(?:de\s*)?(\d{1,3})/i,
   // « centimètres » en toutes lettres autant que « cm » : une dictée dit
   // « quatre-vingt-dix centimètres de diamètre », pas « 90 cm ».
+  //
+  // **Avant « diamètre 70 »** : le nombre qui PRÉCÈDE « de diamètre » lui
+  // appartient, celui qui suit appartient à autre chose. Le texte d'une ligne
+  // dictée colle sa description à sa quantité, « 65 cm de diamètre 1 arbre »,
+  // et l'ordre inverse y lisait un tronc de 1 cm (15 décembre 2026).
   /(\d{1,3})\s*(?:cm|centim[èe]tres?)\s*de\s*diam[èe]tre/i,
+  /diam[èe]tre\s*(?:de\s*)?(\d{1,3})/i,
 
   // ─── DEUX TOURNURES DE MÉTIER, et deux seulement ────────────────────────
   //

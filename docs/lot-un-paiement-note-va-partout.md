@@ -110,4 +110,4 @@ En cours. Les chiffres s'écrivent ici dès qu'elle rend son verdict.
 | Un paiement noté avant cette version, dans un dossier déjà arrêté : il manque à ce FEC-là | ton comptable (une écriture de rattrapage) |
 | Les 60 jours entre un chèque et sa remise | un jugement, à revoir si un chèque remis plus tard reste en attente |
 
-Le détail : `TODO.md`, `ARCHITECTURE.md` §703.
+Le détail : `TODO.md`, `ARCHITECTURE.md` §705.

@@ -31,8 +31,7 @@ import { seDelie } from "@/lib/lier-en-forfait";
 import { reponsesSousLesLignes } from "@/lib/reponses-sous-le-travail";
 import { listerPrestationsDuDevis } from "@/server/repositories/prestations";
 import { noterRetenu } from "@/server/repositories/termes-metier";
-import { apprendrePrixGrille } from "@/server/services/apprendre-grille";
-import { apprendreTarif } from "@/server/services/apprendre-tarif";
+import { apprendreDeLaLigne } from "@/server/services/apprendre-de-la-ligne";
 import { mettreAJourAdresseChantier } from "@/server/repositories/chantiers";
 import {
   mettreAJourEnTeteDevis,
@@ -140,18 +139,25 @@ export async function majLigneAction(
   // Volontairement APRÈS l'enregistrement, et sans jamais le faire échouer :
   // ne pas savoir tirer une leçon d'une ligne ne doit pas empêcher d'écrire
   // cette ligne. L'apprentissage ne gêne pas le travail.
-  await retenirLecon(ctx, id);
-
-  // **Et c'est ici qu'il apprend à LIRE une dictée.**
   //
-  // La leçon ci-dessus retient un prix ; celle-ci retient une façon de
-  // découper. Le patron, le 7 août 2026, expliquant pourquoi il a écrit
-  // 850 + 250 plutôt que 1 000 + 100 : « si le client ne veut pas la fente, il
-  // va trouver le reste cher ; et s'il nous prend juste pour la fente, 100 €
-  // ce n'est pas assez ». Cet écart-là ne se devine pas — il s'observe.
-  //
-  // Silencieux et non bloquant, pour la même raison que ci-dessus.
+  // Sa mémoire des prix, sa grille, et la tâche qu'elle ne connaît pas qui
+  // devient un tarif (sa demande du 15 décembre 2026 : *« je mets 50 € du mètre
+  // carré ; à chaque fois qu'il y a une tâche qu'elle ne connaît pas, elle crée
+  // une catégorie avec un prix »*). La même leçon que son prix dicté
+  // (`apprendre-de-la-ligne.ts`), sur la ligne que la base vient de rendre et
+  // non sur ce que l'écran a envoyé.
   if (ligne) {
+    await apprendreDeLaLigne(ctx, ligne);
+
+    // **Et c'est ici qu'il apprend à LIRE une dictée.**
+    //
+    // La leçon ci-dessus retient un prix ; celle-ci retient une façon de
+    // découper. Le patron, le 7 août 2026, expliquant pourquoi il a écrit
+    // 850 + 250 plutôt que 1 000 + 100 : « si le client ne veut pas la fente, il
+    // va trouver le reste cher ; et s'il nous prend juste pour la fente, 100 €
+    // ce n'est pas assez ». Cet écart-là ne se devine pas — il s'observe.
+    //
+    // Silencieux et non bloquant, pour la même raison que ci-dessus.
     try {
       const lignes = await listerLignesPrix(ctx, ligne.chantierId);
       await noterRetenu(
@@ -161,40 +167,6 @@ export async function majLigneAction(
       );
     } catch {
       // Ne jamais faire échouer une saisie parce qu'on n'a pas su l'observer.
-    }
-
-    // **Et c'est ici que sa grille de fendage se remplit.**
-    //
-    // *« Le mieux, c'est que je fasse plein de devis et que tu enregistres
-    // toutes mes modifications, et dans un mois tu sauras les remplir tout
-    // seul. »* — le 7 août 2026. Une grille de 48 cases qu'il devrait remplir
-    // à l'avance ne serait jamais remplie ; celle-ci se remplit en travaillant.
-    try {
-      await apprendrePrixGrille(ctx, ligne.chantierId, {
-        // Son identifiant : c'est ce qui permet de savoir quelles prestations
-        // cette ligne vend, donc de lire leurs natures et leurs mesures en
-        // colonnes plutôt que de relire son texte (migration 0069).
-        id: ligne.id,
-        libelle: ligne.libelle,
-        montant: ligne.montant,
-      });
-    } catch {
-      // Même règle : l'apprentissage ne gêne pas le travail.
-    }
-
-    // **Et une tâche qu'elle ne connaît pas devient un tarif** (sa demande du
-    // 15 décembre 2026 : *« je mets 50 € du mètre carré ; à chaque fois qu'il y
-    // a une tâche qu'elle ne connaît pas, elle crée une catégorie avec un
-    // prix »*). La ligne que la base vient de rendre, pas ce que l'écran a
-    // envoyé : quantité, unité et prix y sont ceux qui sont enregistrés.
-    try {
-      await apprendreTarif(ctx, ligne);
-    } catch (err) {
-      // Même règle, mais dite : un tarif qui ne naît pas sans un mot ne se
-      // diagnostique pas (`AGENTS.md`).
-      logger.warn("Tarif non appris depuis la ligne du devis", {
-        erreur: err instanceof Error ? err.message : String(err),
-      });
     }
   }
 
@@ -607,7 +579,7 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
         // part chez un client — le refus le plus ancien du produit.
         const prix = c.prixUnitaire ?? "0";
         const quantite = c.quantite ?? "1";
-        await ajouterLignePrix(ctx, chantierId, c.libelle, montantDeLaLigne(quantite, prix), {
+        const ajoutee = await ajouterLignePrix(ctx, chantierId, c.libelle, montantDeLaLigne(quantite, prix), {
           quantite,
           prixUnitaire: prix,
           // **L'unité dictée suit la quantité jusqu'au document.** « vingt
@@ -621,6 +593,10 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
           // jamais pris de l'écran (`achatQuiChiffreLAjout`).
           achatRetenu: c.prixUnitaire === null ? null : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix }),
         });
+        // **Une ligne ajoutée au micro enseigne comme une ligne tapée** : il a
+        // dit ce travail et vu son prix avant de cocher. « Rajoute la pose de
+        // pavé, 30 m² à 50 € le m² » crée sa catégorie comme s'il l'avait écrite.
+        await apprendreDeLaLigne(ctx, ajoutee);
         break;
       }
     }
