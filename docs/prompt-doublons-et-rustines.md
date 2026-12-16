@@ -15,7 +15,7 @@ Fusionner la branche d'une autre session est interdit sans lui (CLAUDE.md §6, p
 Ce qu'il fait :
 
 - un devis ou une facture reçus d'un fournisseur s'ouvrent dans la visionneuse de Cause (`/documents/pdf`), avec le zoom. Les bandes noires d'une capture se rognent à l'affichage (`bandesDeLaCapture`), et le fichier gardé n'est jamais touché ;
-- les prix se comptent au centime, en decimal.js (46,97 € et plus 46,96 €) ;
+- les prix se comptent au centime, en decimal.js (46,97 €, là où l'ancien calcul donnait 46,96 €) ;
 - **sa décision** : un devis aux nouveaux prix remplace l'ancien (`remplacerPrixAchat`, l'ancien prix s'affiche barré) ;
 - deux doublons déjà corrigés à la racine. Une seule règle pour lire un prix : `montantLu` de `src/lib/import-tarifs.ts` (`lirePrixHt` et `nombreLu` sont supprimés). `refusDuPdfDepose(octets, pagesMax)` n'a plus de plafond par défaut : chaque appelant dit le sien, et un devis de 5 pages passe ;
 - le retour en arrière de la fiche fournisseur, réglé à l'enregistrement du parcours.
