@@ -17,6 +17,7 @@ import type { LigneExtraite } from "../server/ai/schemas/extraction";
 import { diametreLu, futLu, hauteurLue } from "./mesures-arbre";
 import { nature } from "./natures-prestation";
 import { montantDicte } from "./retouches-devis";
+import { montantDeLaLigne } from "./montant-de-ligne";
 
 export type PrestationStructuree = {
   /**
@@ -77,6 +78,36 @@ export function prixLu(brut: string | null | undefined): string | null {
 }
 
 /**
+ * Le total d'un prix dit à l'unité : « 30 m² à 50 € le m² », 1 500 €.
+ *
+ * **La multiplication se fait ici, jamais par le modèle** (15 décembre 2026) :
+ * un modèle qui recopiait 50 en guise de total vendait l'allée 50 €. Le même
+ * calcul qu'une ligne tapée sur le devis (`montantDeLaLigne`), arrondi au
+ * centime comme elle. Sans quantité, il n'y a pas de total : rien.
+ */
+function totalAuPrixUnitaire(quantite: string, prixUnitaire: string | null): string | null {
+  return prixUnitaire === null ? null : prixLu(montantDeLaLigne(quantite, prixUnitaire));
+}
+
+/**
+ * Les prix dits à l'unité sans la quantité qui en ferait un total : « la pose
+ * de pavé, 50 € le m² », sans la surface.
+ *
+ * **Ils ne deviennent pas un montant** : une ligne « 1 m² × 50 € » serait une
+ * surface inventée, et elle partirait chez le client. Ils ne se taisent pas non
+ * plus : le rapport de la dictée le dit, et la ligne attend sa quantité.
+ */
+export function prixSansQuantite(lignes: readonly LigneExtraite[]): string[] {
+  return lignes.flatMap((ligne) => {
+    const unitaire = prixLu(ligne.prixUnitaire);
+    if (unitaire === null || prixLu(ligne.prix) !== null) return [];
+    if (quantiteLue(ligne.quantite) !== null && ligne.unite?.trim()) return [];
+    const par = ligne.unite?.trim() || "unité";
+    return [`${ligne.libelle.trim()} : ${Number(unitaire).toLocaleString("fr-FR")} € par ${par} dit sans la quantité, à donner sur le devis.`];
+  });
+}
+
+/**
  * Un nombre écrit par un modèle, ou rien.
  *
  * **La virgule est acceptée** — « 12,5 » — parce qu'un artisan l'écrit ainsi et
@@ -134,7 +165,7 @@ export function structureDeLaPrestation(ligne: LigneExtraite): PrestationStructu
     espece: ligne.espece?.trim() || null,
     caracteristiques: mesuresDeLaDictee(ligne),
     aConfirmer: ligne.aConfirmer,
-    prixDicte: prixLu(ligne.prix),
+    prixDicte: prixLu(ligne.prix) ?? (ensemble ? totalAuPrixUnitaire(quantite, prixLu(ligne.prixUnitaire)) : null),
     detail: detailLu(ligne.detail),
   };
 }

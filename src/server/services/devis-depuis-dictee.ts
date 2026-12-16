@@ -18,7 +18,7 @@ import { appliquerPropositionPrix } from "../chiffrage/appliquer-proposition";
 import { peutPreparerLaPiece } from "../../lib/preparation-devis";
 import { listerPrecisions, enregistrerPrecisions, type Precision } from "../repositories/precisions-chantier";
 import { listerPrestations, listerPrestationsDuDevis, completerPrestation } from "../repositories/prestations";
-import { structureDepuisPrecisions } from "../../lib/prestation-structuree";
+import { prixSansQuantite, structureDepuisPrecisions } from "../../lib/prestation-structuree";
 import { debutsDUnLibelleEnrichi, questionsAvantChiffrage, type QuestionChiffrage } from "../../lib/questions-chiffrage";
 import { lireGrilles } from "../repositories/grilles-reglables";
 import { lignesVendables } from "../../lib/lignes-vendables";
@@ -554,6 +554,7 @@ async function chiffrerEtPreparer(
     ...(vues.aSignaler ?? []),
     ...(contenu?.ambiguites ?? []),
     ...(contenu?.informationsManquantes ?? []),
+    ...prixSansQuantite(contenu?.prestations ?? []),
   ];
 
   return {

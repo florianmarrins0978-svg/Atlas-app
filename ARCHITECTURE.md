@@ -38870,7 +38870,7 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Sa planche « Le FEC, deux cas »** (`appli/soignee/fec-deux-cas.html`), corrigée puis validée le 29 novembre 2026 : *« je valide la planche du FEC corrigée »*.
 
-**Révisé le 16 décembre 2026 (§703)** : `encaissementsEnEspeces` n'existe plus ; tous les règlements notés passent par `reglementsDuDossier`, les espèces comme les autres, chacun au compte de son moyen. Ce qui suit reste vrai des espèces.
+**Révisé le 16 décembre 2026 (§705)** : `encaissementsEnEspeces` n'existe plus ; tous les règlements notés passent par `reglementsDuDossier`, les espèces comme les autres, chacun au compte de son moyen. Ce qui suit reste vrai des espèces.
 
 **Un paiement noté « espèces » entre en caisse** (`encaissementsEnEspeces`, `src/lib/dossier-du-comptable.ts`) : journal CA, la caisse (530) au débit, le client (411) au crédit, au jour où il est reçu. Sa part de TVA passe du 44574 au 44571 par **la même règle qu'un virement** (`tvaDuPaiement`), sur la facture après ses avoirs (`factureApresAvoirs`, qui remplace le calcul que `pourLeDossier` faisait de son côté). Une facture que ses espèces soldent ici se lettre.
 
@@ -40862,8 +40862,99 @@ prend la voie du lien local ; `test-envoyer-en-pdf-e2e.ts` lit le fichier
 descendu, la base, l'écran avant et après rechargement, la fiche du client, et
 la mairie qui garde « Télécharger ».
 
+## §703 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
 
-## §703 : Un paiement noté est la seule source d'un encaissement, et la banque ne fait que le remettre
+**Sa demande du 15 décembre 2026** : *« je pense que l'assistant n'est pas au
+fait de toutes les nouvelles tâches qu'un utilisateur peut faire »*. Il avait
+raison : dix-neuf écrans n'avaient aucune fiche (Pour mon comptable, Ma
+banque, Mon année, Véhicules, Organigramme, Fournisseurs, Numéros de compte,
+Il vous a payé…), et seize fiches décrivaient un écran qui avait changé.
+
+**La racine** : rien ne reliait un écran neuf à ce que l'assistant sait. Les
+fiches s'écrivaient quand une session y pensait, et le contrôle ne vérifiait
+que les fiches existantes, jamais celles qui manquaient.
+
+`test-mode-emploi.ts` lit donc chaque `src/app/**/page.tsx` et refuse celle
+qu'aucune fiche ne couvre. Couvrir, c'est : une `source` ou un `ailleurs` dans
+le dossier de la page, la page elle-même, ou un fichier qu'elle importe
+directement. Une page sans geste à expliquer (une redirection, les maquettes,
+un écran de l'éditeur) s'inscrit dans `ECRANS_SANS_FICHE` avec sa raison, et
+le contrôle refuse une exception qui ne désigne plus rien. Il est vu rouge sans
+fiches.
+
+Écarté : décrire les écrans au modèle dans sa consigne. Une consigne ne se
+confronte pas au code, et `CLAUDE.md` §5 quater le dit pour les gestes ; la
+fiche, elle, porte ses preuves et rougit le jour où un bouton change de nom.
+Écarté aussi : couvrir par le seul dossier de la page. Ma banque se règle sur
+un composant qu'elle importe ; le dossier aurait demandé une fiche en double.
+
+Ce que le contrôle ne voit pas : un geste neuf AJOUTÉ à un écran déjà couvert.
+Celui-là reste au jugement de la session qui l'ajoute.
+
+## §704 : Un prix dicté fait ce que fait un prix écrit, et la technique dite compte
+
+**Sa demande du 15 décembre 2026 :** *« je veux qu'à la dictée ça fonctionne
+aussi »*, puis : *« s'il te dit pour le cyprès, 2 points, démontage, et qu'il
+te donne le prix pour cette catégorie-là, je veux qu'elle s'inscrive ; même si
+on a des prix enregistrés, s'il a d'autres prix en tête et qu'il te les donne
+à la dictée, il faut les écrire »*.
+
+**Un seul endroit apprend d'une ligne du devis** :
+`src/server/services/apprendre-de-la-ligne.ts` (mémoire des prix, grille,
+tarif). Trois chemins y passent, et ce sont les trois où IL décide d'un prix :
+la ligne tapée (`majLigneAction`), la ligne ajoutée au micro (`case
+"ajouter"` d'`appliquerRetouchesAction`), et la ligne de la dictée qui porte
+le prix qu'il a dit (`appliquerPropositionPrix`, seulement si `proposee.dicte`).
+Un prix CALCULÉ (grille, tarif, main d'œuvre) n'enseigne jamais : il
+reviendrait plus tard avec l'autorité de l'expérience. Jusque-là, seule la
+ligne tapée apprenait ; la dictée et le micro ne créaient ni tarif ni case.
+Chaque leçon est gardée à part (`logger.warn`) : une leçon qui échoue ne prive
+pas les deux autres, et n'empêche jamais la ligne.
+
+**Un prix qu'il a tapé lui-même dans Mes prix ou Mes tarifs ne bouge pas.**
+Sa décision du 16 décembre 2026, à la question « le prix dicté doit-il aussi
+remplacer un prix que tu as tapé toi-même ? » : *« Non »*. Le devis porte le
+prix dicté ; la case ou le tarif qu'il a posé à la main garde le sien
+(`poserPrixGrille` en « devis » n'écrase jamais un « saisi »). Un prix appris
+d'un ancien devis, lui, suit le dernier prix dit.
+
+**La ligne garde sa mesure quand la division tombe juste au centime**
+(`auTauxSiJuste`, `src/lib/quantite-commerciale.ts`), et cette règle sert
+désormais aux deux chemins, le prix dicté et la main d'œuvre, qui en avaient
+chacun une. « 30 m², 1 500 € » se lit « 30 m² × 50 » ; « 30 m², 1 000 € »
+reste un montant de 1 000 € (33,333… ne se facture pas), et son tarif naît au
+m² quand même. Une mesure garde son unité même à 1 (« 1 m³ × 80 »).
+
+**Un prix dit à l'unité a sa case** (`prixUnitaire`, contrat d'extraction) :
+« 30 m² à 50 € le m² » rend `prixUnitaire: 50`, et c'est le code qui
+multiplie (`montantDeLaLigne`), jamais le modèle. Un modèle qui recopiait 50
+en guise de total vendait l'allée 50 €. Dit sans quantité, rien n'est inventé :
+la ligne reste à chiffrer et « à vérifier » le dit (`prixSansQuantite`).
+
+**La technique DITE compte, et elle se lit à un seul endroit**
+(`techniqueDite`, `techniqueDeLAbattage`, `src/lib/grille-prix.ts`). L'arrêt
+d'avant-chiffrage lisait « démontage » dans le libellé et ne demandait rien ;
+le prix et la grille ne lisaient que ses réponses. « Démontage d'un cyprès,
+45 cm, 1 200 € » ne s'inscrivait donc dans aucune case, et sans prix dicté,
+la ligne ne prenait même pas le prix de sa grille. L'ordre : sa réponse à
+l'arrêt, la colonne `methode`, ses mots. Les trois appelants
+(`questions-chiffrage.ts`, `proposition-prix.ts`, `apprendre-grille.ts`)
+lisent la même fonction. **« 45 cm au pied » est un diamètre**, pas une
+technique : l'ancienne lecture s'y trompait et taisait la question. Et une
+technique dite que SA grille n'a pas se redemande : sinon ni prix ni question.
+
+**« N cm de diamètre » se lit avant « diamètre N »** (`mesures-arbre.ts`). Le
+texte d'une ligne dictée colle sa description à sa quantité : « 65 cm de
+diamètre 1 arbre » se lisait « diamètre 1 », contredisait la colonne, et la
+grille n'apprenait rien.
+
+**Ce qui n'est pas vérifiable ici** : ce que le vrai modèle rend de « 50 € le
+mètre carré ». `npm run verifier:chaine-dictee` le joue sur son espace (sa
+dictée « avec des prix » y est la troisième). Ici, la chaîne est jouée de la
+réponse du modèle jusqu'à Mes tarifs et Mes prix, sous `atlas_app`
+(`scripts/test-tarif-depuis-dictee-db.ts`, 30 cas).
+
+## §705 : Un paiement noté est la seule source d'un encaissement, et la banque ne fait que le remettre
 
 **Trouvé le 14 décembre 2026, corrigé le 16** (planche
 `appli/soignee/un-paiement-note-va-partout.html`, sa règle : *« on ne peut pas

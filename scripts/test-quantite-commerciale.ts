@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../src/lib/quantite-commerciale";
+import { auTauxSiJuste, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../src/lib/quantite-commerciale";
 
 // **La quantité PHYSIQUE et la quantité COMMERCIALE ne se synchronisent pas.**
 //
@@ -89,6 +89,37 @@ cas("une longueur ne pose pas la question — elle est déjà multipliée", () =
 
 cas("un seul exemplaire ne pose aucune question", () => {
   assert.equal(prevenirQuantiteNonMultipliee([{ quantite: "1", unite: "souche" }]), null);
+});
+
+// **Un montant qu'il a dit, décomposé par sa mesure — 15 décembre 2026.**
+// « 30 m², 1 500 € » s'écrivait « 1 × 1 500 € » : le client lisait un forfait,
+// et le tarif qu'on en tirait vendait 1 500 € n'importe quelle allée.
+
+cas("30 m² pour 1 500 € : 30 m² × 50 €", () => {
+  assert.deepEqual(auTauxSiJuste("1500.00", { quantite: "30", unite: "m²" }), { quantite: "30", unite: "m²", prixUnitaire: "50.00" });
+});
+
+cas("12,5 m² pour 105 € : 12,5 × 8,40 €", () => {
+  assert.deepEqual(auTauxSiJuste("105.00", { quantite: "12,5", unite: "m²" }), { quantite: "12.5", unite: "m²", prixUnitaire: "8.40" });
+});
+
+cas("1 m³ pour 80 € : une mesure garde son unité même à 1", () => {
+  assert.deepEqual(auTauxSiJuste("80", { quantite: "1", unite: "m³" }), { quantite: "1", unite: "m³", prixUnitaire: "80.00" });
+});
+
+cas("30 m² pour 1 000 € : 33,33 € ferait 999,90 €, la ligne reste au forfait", () => {
+  assert.equal(auTauxSiJuste("1000.00", { quantite: "30", unite: "m²" }), null);
+});
+
+cas("un forfait sans unité reste un forfait", () => {
+  assert.equal(auTauxSiJuste("150.00", { quantite: "1", unite: null }), null);
+});
+
+cas("une quantité ou un montant illisibles, nuls ou négatifs : aucune décomposition", () => {
+  assert.equal(auTauxSiJuste("1500", { quantite: "trente", unite: "m²" }), null);
+  assert.equal(auTauxSiJuste("1500", { quantite: "0", unite: "m²" }), null);
+  assert.equal(auTauxSiJuste("0", { quantite: "30", unite: "m²" }), null);
+  assert.equal(auTauxSiJuste("-1500", { quantite: "30", unite: "m²" }), null);
 });
 
 console.log(`\n${reussites} réussite(s), ${echecs} échec(s).`);
