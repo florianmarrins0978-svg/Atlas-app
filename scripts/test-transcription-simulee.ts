@@ -55,7 +55,7 @@ async function main() {
   const A = { entrepriseId: entreprise.id, utilisateurId };
 
   await test("Le fournisseur de développement marque son texte de remplacement", async () => {
-    const r = await fournisseurTranscriptionDev.transcrire(Buffer.from("abc"), "audio/webm");
+    const r = await fournisseurTranscriptionDev.transcrire(Buffer.from("abc"));
     assert.equal(r.succes, true);
     if (!r.succes) return;
     assert.ok(
@@ -95,7 +95,7 @@ async function main() {
       dureeSecondes: 12,
     });
 
-    const simulee = await fournisseurTranscriptionDev.transcrire(Buffer.from("x".repeat(64)), "audio/webm");
+    const simulee = await fournisseurTranscriptionDev.transcrire(Buffer.from("x".repeat(64)));
     assert.equal(simulee.succes, true);
     if (!simulee.succes) return;
     await notesRepo.enregistrerSuccesTranscription(A, chantier.id, simulee.texte);

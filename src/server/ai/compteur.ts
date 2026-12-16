@@ -160,10 +160,10 @@ export function avecCompteurLLM(f: FournisseurLLM): FournisseurLLM {
 export function avecCompteurTranscription(f: FournisseurTranscription): FournisseurTranscription {
   return {
     nom: f.nom,
-    async transcrire(octets, mimeType, indice) {
+    async transcrire(octets, indice) {
       const avant = await avantLAppel();
       if ("refus" in avant) return { succes: false, erreur: avant.refus };
-      const r = await f.transcrire(octets, mimeType, indice);
+      const r = await f.transcrire(octets, indice);
       await compter(avant.payeur, r, coutDUneEcoute(f.nom, octets.length));
       return r;
     },

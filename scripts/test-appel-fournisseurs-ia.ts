@@ -3,6 +3,7 @@ import http from "node:http";
 import { AddressInfo } from "node:net";
 import { _reinitialiserEnvPourTests } from "../src/server/env";
 import { z } from "zod";
+import { temoinWebm } from "./_temoins-audio";
 import type { MessageConversation } from "../src/server/ai/providers/llm/interface";
 
 // **Ce qui part réellement chez le fournisseur, et ce qu'on comprend de sa réponse.**
@@ -329,7 +330,7 @@ async function main() {
 
   await cas("la dictée sur un compte OpenAI sans crédit le dit", async () => {
     prochaine = { statut: 429, corps: OPENAI_SANS_CREDIT };
-    const r = await fournisseurTranscriptionOpenAI.transcrire(Buffer.from("x"), "audio/webm");
+    const r = await fournisseurTranscriptionOpenAI.transcrire(Buffer.from(temoinWebm()));
     assert.ok(!r.succes);
     assert.equal(r.erreur.type, "credit_fournisseur_epuise");
     assert.match(r.erreur.message, /OpenAI/);
@@ -337,18 +338,24 @@ async function main() {
 
   await cas("l'audio part vraiment, en français, à Whisper", async () => {
     prochaine = { statut: 200, corps: { text: "Taille de haie de laurier, 20 mètres linéaires." } };
-    const r = await fournisseurTranscriptionOpenAI.transcrire(Buffer.from("des-octets-audio"), "audio/webm");
+    // Un vrai en-tête webm, suivi d'une marque qu'on retrouve dans l'envoi :
+    // depuis le 16 décembre 2026, le fournisseur nomme le fichier d'après le
+    // format LU dans les octets, et des octets qui ne sont pas du son ne
+    // partent plus (`test-transcription-openai-format.ts`).
+    const son = Buffer.concat([Buffer.from(temoinWebm()), Buffer.from("des-octets-audio")]);
+    const r = await fournisseurTranscriptionOpenAI.transcrire(son);
     assert.ok(r.succes, `La transcription aurait dû réussir : ${JSON.stringify(r)}`);
     assert.equal(r.texte, "Taille de haie de laurier, 20 mètres linéaires.");
     assert.equal(derniere?.chemin, "/v1/audio/transcriptions");
     assert.match(derniere!.corps, /whisper-1/);
     assert.match(derniere!.corps, /name="language"[\s\S]*?fr/);
     assert.match(derniere!.corps, /des-octets-audio/, "Les octets de la dictée ne sont pas partis.");
+    assert.match(derniere!.corps, /filename="note\.webm"/, "Le fichier ne part pas sous le nom de son format.");
   });
 
   await cas("une transcription vide n'est jamais présentée comme un texte", async () => {
     prochaine = { statut: 200, corps: {} };
-    const r = await fournisseurTranscriptionOpenAI.transcrire(Buffer.from("x"), "audio/webm");
+    const r = await fournisseurTranscriptionOpenAI.transcrire(Buffer.from(temoinWebm()));
     assert.ok(!r.succes);
     assert.equal(r.erreur.type, "reponse_invalide");
   });
@@ -365,7 +372,7 @@ async function main() {
     ["Anthropic, image", () => fournisseurLLMAnthropic.lireImages!("s", "c", [{ base64: "AAAA", mimeType: "image/jpeg" }])],
     ["Anthropic, outils", () => fournisseurLLMAnthropic.genererAvecOutils!("s", [{ role: "user", contenu: "x" }], OUTILS)],
     ["OpenAI, texte", () => fournisseurLLMOpenAI.genererTexte("s", "m")],
-    ["OpenAI, dictée", () => fournisseurTranscriptionOpenAI.transcrire(Buffer.from("x"), "audio/webm")],
+    ["OpenAI, dictée", () => fournisseurTranscriptionOpenAI.transcrire(Buffer.from(temoinWebm()))],
   ] as const;
 
   await cas("une réponse 200 illisible est une réponse invalide, sur les cinq chemins", async () => {

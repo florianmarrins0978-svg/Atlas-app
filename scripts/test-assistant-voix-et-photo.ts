@@ -107,12 +107,12 @@ async function main() {
   await test("LA DICTÉE, elle, s'éprouve ICI de bout en bout", async () => {
     // Le fournisseur `dev` transcrit sans réseau ni clé : c'est la seule moitié
     // de ce lot qui soit vérifiable sur ce poste, et il faut le dire.
-    const r = await getFournisseurTranscription().transcrire(Buffer.from("des octets"), "audio/webm");
+    const r = await getFournisseurTranscription().transcrire(Buffer.from("des octets"));
     assert.equal(r.succes, true);
   });
 
   await test("Un enregistrement VIDE est refusé, jamais transcrit en silence", async () => {
-    const r = await getFournisseurTranscription().transcrire(Buffer.alloc(0), "audio/webm");
+    const r = await getFournisseurTranscription().transcrire(Buffer.alloc(0));
     assert.equal(r.succes, false);
   });
 

@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## L'INDICE DE LA DICTÉE (16 décembre 2026)
+
+`ARCHITECTURE.md` §745. Avant d'y toucher :
+
+- **Whisper ne garde que les 223 DERNIERS jetons de l'indice** (`whisper/decoding.py`, ligne 609). `construireIndiceDictee` écrit donc le plus important en dernier ; un mot ajouté en tête est le premier à tomber ;
+- **ses mots viennent de quatre sources** (`indicePourDictee`) : les essences de sa grille, ses cartes du catalogue et leurs « mes mots », les termes du métier, puis le fond de langue (`MOTS_DU_METIER`) ;
+- **tout chemin qui transcrit passe `indicePourDictee(ctx)`** ; sans indice, le fournisseur souffle le seul fond de langue ;
+- **le nom du fichier envoyé sort des octets** (`reconnaitreAudio`) : aucun fournisseur de transcription ne reçoit le type annoncé par le téléphone, et `transcrire` n'a plus que `(octets, indice?)` ;
+- **pour mesurer** : `npx tsx scripts/verifier-vocabulaire-dictee.mts` avec une clé OpenAI créditée ; dans une session du nuage, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt OPENAI_API_KEY=proxy-injected TRANSCRIPTION_PROVIDER=openai`.
+
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
 
 `ARCHITECTURE.md` §731, `docs/lot-petits-defauts.md`. Avant d'y toucher :

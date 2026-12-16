@@ -45,7 +45,7 @@ export async function lancerTranscription(ctx: Ctx, chantierId: string) {
   const fournisseur = getFournisseurTranscription();
   // **Son vocabulaire part AVANT l'écoute** (28 août 2026) : c'est ici qu'il
   // dicte le plus, et c'est ici que « désherbage » devenait « herbages ».
-  const resultat = await fournisseur.transcrire(octets, note.mimeType, await indicePourDictee(ctx));
+  const resultat = await fournisseur.transcrire(octets, await indicePourDictee(ctx));
 
   if (!resultat.succes) {
     return enregistrerEchecTranscription(ctx, chantierId, resultat.erreur.message);

@@ -48,9 +48,9 @@ export type ResultatDictee =
   // attendre (`seDitTelQuel`).
   | { ok: false; raison: "credits"; message: string };
 
-export async function lireCoordonneesDictees(octets: Buffer, mimeType: string): Promise<ResultatDictee> {
+export async function lireCoordonneesDictees(octets: Buffer): Promise<ResultatDictee> {
   const transcripteur = getFournisseurTranscription();
-  const transcrit = await transcripteur.transcrire(octets, mimeType);
+  const transcrit = await transcripteur.transcrire(octets);
   if (!transcrit.succes) {
     return seDitTelQuel(transcrit.erreur)
       ? { ok: false, raison: "credits", message: transcrit.erreur.message }

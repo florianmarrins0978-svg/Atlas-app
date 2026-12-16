@@ -14,6 +14,7 @@ import { construireIndiceDictee, MAX_MOTS_INDICE, MOTS_DU_METIER } from "../src/
 import { indicePourDictee } from "../src/server/ai/indice-dictee";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMot, creerEntree, listerCartes } from "../src/server/repositories/mots-catalogue";
+import { poserPrixGrille } from "../src/server/repositories/grille-prix";
 
 let passed = 0;
 let failed = 0;
@@ -39,14 +40,17 @@ async function main() {
     assert.match(indice, /désherbage/i, "le mot de sa colère du 28 août n'est pas soufflé");
   });
 
-  await test("SES MOTS PASSENT DEVANT le fond de langue", async () => {
-    // Quand la place manque, c'est le fond de langue qu'on sacrifie — jamais ce
-    // qu'il a pris la peine d'apprendre à Atlas.
+  await test("SES MOTS S'ÉCRIVENT EN DERNIER, là où Whisper écoute", async () => {
+    // Whisper ne garde que la FIN de l'indice (223 jetons). Ce contrôle
+    // exigeait l'inverse jusqu'au 16 décembre 2026 : ses mots en tête, donc
+    // les premiers à tomber dès que l'indice débordait, et il débordait
+    // toujours (282 jetons sans une seule de ses cartes).
     const indice = construireIndiceDictee(["Rabattage de charmille"]);
     const sien = indice.indexOf("Rabattage de charmille");
     const commun = indice.indexOf("désherbage");
     assert.ok(sien >= 0, "son mot n'est pas dans l'indice");
-    assert.ok(sien < commun, "son mot passe APRÈS le fond de langue : il sautera le premier");
+    assert.ok(sien > commun, "son mot passe AVANT le fond de langue : Whisper le coupera le premier");
+    assert.ok(indice.endsWith("Rabattage de charmille."), `l'indice ne finit pas par son mot : « …${indice.slice(-60)} »`);
   });
 
   await test("Un mot dit deux fois n'occupe pas deux places", async () => {
@@ -54,13 +58,14 @@ async function main() {
     assert.equal((indice.match(/désherbage/gi) ?? []).length, 1);
   });
 
-  await test("L'INDICE EST BORNÉ — les services le tronquent par la fin, sans prévenir", async () => {
+  await test("L'INDICE EST BORNÉ, et son mot le plus important ferme la phrase", async () => {
     const beaucoup = Array.from({ length: 500 }, (_, i) => `motalui${i}`);
     const indice = construireIndiceDictee(beaucoup);
     const compte = indice.split(", ").length;
     assert.ok(compte <= MAX_MOTS_INDICE, `${compte} mots soufflés au lieu de ${MAX_MOTS_INDICE} au plus`);
-    // Et ce sont bien les SIENS qui restent.
-    assert.match(indice, /motalui0/);
+    // Ce sont bien les SIENS qui restent, et le premier qu'il a donné est le
+    // dernier écrit : c'est lui que Whisper entend à coup sûr.
+    assert.ok(indice.endsWith("motalui0."), `« …${indice.slice(-40)} »`);
     assert.doesNotMatch(indice, new RegExp(MOTS_DU_METIER[MOTS_DU_METIER.length - 1]));
   });
 
@@ -105,6 +110,13 @@ async function main() {
     assert.match(indice, /rabattage sévère/i, "le mot qu'il a appris à Atlas n'arrive pas au transcripteur");
     // Et le fond de langue est toujours là derrière.
     assert.match(indice, /désherbage/i);
+
+    // **Les essences de SA grille de haie passent en dernier** (16 décembre
+    // 2026) : « photinia » mal entendu créait une case « Fautigna ».
+    await poserPrixGrille(ctx, "haie", "ml|Photinia", "15");
+    const avecSaGrille = await indicePourDictee(ctx);
+    assert.ok(avecSaGrille.endsWith("Photinia."), `l'essence de sa grille ne ferme pas l'indice : « …${avecSaGrille.slice(-60)} »`);
+    assert.ok(avecSaGrille.indexOf("rabattage sévère") < avecSaGrille.indexOf("Photinia"));
   });
 
   await pg.end();

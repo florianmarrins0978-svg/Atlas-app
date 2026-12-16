@@ -39,13 +39,13 @@ async function main() {
   // --- Fournisseur transcription (dev) ---
 
   await test("Fournisseur transcription dev : succès sur un fichier non vide", async () => {
-    const resultat = await fournisseurTranscriptionDev.transcrire(Buffer.from("abc"), "audio/webm");
+    const resultat = await fournisseurTranscriptionDev.transcrire(Buffer.from("abc"));
     assert.equal(resultat.succes, true);
     if (resultat.succes) assert.match(resultat.texte, /simulée/);
   });
 
   await test("Fournisseur transcription dev : échec propre sur fichier vide (jamais de texte inventé)", async () => {
-    const resultat = await fournisseurTranscriptionDev.transcrire(Buffer.from(""), "audio/webm");
+    const resultat = await fournisseurTranscriptionDev.transcrire(Buffer.from(""));
     assert.equal(resultat.succes, false);
   });
 

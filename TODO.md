@@ -1,5 +1,19 @@
 # Prochaines tâches
 
+## ⏳ LA DICTÉE ENTEND SES MOTS (16 décembre 2026) : SUR LA BRANCHE DE SESSION, BATTERIE À JOUER SUR SON « OUI »
+
+`ARCHITECTURE.md` §745, `docs/la-dictee-entend-mieux.md`. Corrigé et éprouvé ici, rouges d'abord : ses mots et les essences de sa grille s'écrivent en fin d'indice, là où Whisper écoute ; le micro du devis les reçoit ; le nom du fichier envoyé sort du format lu (ogg, mp3, wav, flac) ; plus aucun fournisseur de transcription ne reçoit le type annoncé. Le lot touche le devis : niveau 3, la batterie entière attend son « oui ».
+
+| ordre | quoi | qui | pourquoi |
+|---|---|---|---|
+| 1 | **Le crédit du compte OpenAI** : c'est le point 3 du bilan de la production, plus bas | lui | la mesure l'attend |
+| 2 | **Jouer la série de 66 phrases** : `npx tsx scripts/verifier-vocabulaire-dictee.mts`, puis `-- --voix nova` | Claude, après le 1 | dit quels mots du métier sortent mal ; quelques centimes |
+| 3 | **Corriger les mots mal entendus** et décider ce qui entre dans `MOTS_DU_METIER` (le fond tient 195 des 223 jetons : un mot qui entre en pousse un autre) | Claude, sur la mesure | |
+| 4 | **Comparer `whisper-1` à `gpt-4o-transcribe` et `gpt-4o-mini-transcribe`** sur la même série | Claude, après le 2 | ils lisent l'indice autrement ; meilleur sur les mots rares, non vérifié |
+| 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
+| 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
+| 7 | Le chargement des clés IA est recopié dans quatre outils de mesure (`verifier-ia.ts`, `verifier-chaine-dictee.mts`, `verifier-dictee-devis.mts`, `verifier-vocabulaire-dictee.mts`) : une fonction commune | Claude, lot à part | outillage seulement ; trois des quatre sont hors de ce lot |
+
 ## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
 `docs/lot-planche-sans-banque-suite.md`. Ses réponses : *« 2 ok »*, *« 1 oui »*. La planche : `appli/soignee/sans-banque-suite.html`.
@@ -500,7 +514,7 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 
 Batterie complète le 16 décembre, sur son « oui » (« seulement tes lots »), avec le lot des fiches : 713 sur 713 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e` (le jour proposé au client ne s'affiche pas), rougit de même sur `main` seul (`c475e1eb`, `verifier-rouge-prealable.ts`) : il ne vient pas du lot. Un prix qu'il a tapé lui-même ne bouge pas : son « Non » du 16 décembre (`ARCHITECTURE.md` §704). Reste :
 
-1. **La voix, éprouvée le 16 décembre avec la clé OpenAI** (posée sur l'environnement de l'agent) : douze dictées en voix de synthèse, aux formats d'un iPhone (m4a) et d'un Android (webm), transcrites par le fournisseur de l'appli. Tous les prix et toutes les mesures arrivent justes (« 1200 € », « 2 000 € », « 8,40 € », « 30 mètres carrés »). Deux essences mal entendues : **« photinia » devient « Fautigna », « bouleau » devient « boulot »**. Le fond de langue soufflé (`MOTS_DU_METIER`, `src/lib/vocabulaire-dictee.ts`) ne porte aucune essence : y souffler celles de sa grille, en lot à part. À confirmer avec sa vraie voix. Et « 12 mètres carrés cinquante » s'écrit « 12 m² 50 » : c'est au modèle de lire 12,5.
+1. **La voix, éprouvée le 16 décembre avec la clé OpenAI** (posée sur l'environnement de l'agent) : douze dictées en voix de synthèse, aux formats d'un iPhone (m4a) et d'un Android (webm), transcrites par le fournisseur de l'appli. Tous les prix et toutes les mesures arrivent justes (« 1200 € », « 2 000 € », « 8,40 € », « 30 mètres carrés »). Deux essences mal entendues : **« photinia » devient « Fautigna », « bouleau » devient « boulot »**. Le fond de langue soufflé (`MOTS_DU_METIER`, `src/lib/vocabulaire-dictee.ts`) ne porte aucune essence. **Repris** (`ARCHITECTURE.md` §745) : les essences de sa grille entrent dans l'indice, et ses mots s'y écrivent là où Whisper écoute ; la mesure attend le crédit OpenAI. À confirmer avec sa vraie voix. Et « 12 mètres carrés cinquante » s'écrit « 12 m² 50 » : c'est au modèle de lire 12,5.
 2. **Sur son espace** : `npm run verifier:chaine-dictee`. Sa troisième dictée dit si le vrai modèle range « 50 € le mètre carré » en prix à l'unité. Pas vérifiable ici (aucune clé).
 3. **Un prix à l'unité dit SANS quantité** (« la pose de pavé, 50 € le m² ») est signalé « à vérifier » mais ne crée pas de tarif : la prestation n'a pas de case pour un prix unitaire. Il faudrait une colonne `prestations.prix_unitaire_dicte` et son unité (migration d'extension, numéro au-dessus de ceux que `main` et les branches actives posent).
 4. ~~**`test-fermeture-compte-db` rougit sur `main` tel quel** après 23 h (heure UTC) : le règlement de douze ans se date un jour avant sa facture (« Ce règlement est daté d'avant la facture »). Mesuré le 15 décembre sur `182d1f458` sans ce lot.~~ **Corrigé le 16 décembre 2026** (l'entrée « ROUGIT ENTRE MINUIT ET UNE HEURE », plus bas).
