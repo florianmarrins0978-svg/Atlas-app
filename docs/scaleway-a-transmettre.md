@@ -87,11 +87,13 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `DATABASE_URL` | `postgresql://atlas_app:<mot de passe>@<adresse privée>:5432/<base>` |
 | `AUTH_SECRET` | 32 caractères au hasard, au moins |
 | `CRON_SECRET` | 16 caractères au moins |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | la paire des notifications sur le téléphone, tirée **une seule fois** par `node scripts/cles-notifications.mjs` et gardée (copie dans Secret Manager, comme les autres). Sans elle, Réglages, Notifications dit « Pas encore en service sur Cause. ». **Ne jamais la changer** : une paire neuve rend muets les téléphones déjà abonnés. Absente de cette liste jusqu'au 16 décembre 2026, d'où sa capture de ce jour-là |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | la paire des notifications sur le téléphone, tirée **une seule fois** par `node scripts/cles-notifications.mjs` et gardée (copie dans Secret Manager, comme les autres). Sans elle, Réglages, Notifications dit « Pas encore en service sur Cause. ». **Ne jamais la changer** : une paire neuve rend muets les téléphones déjà abonnés. Absente de cette liste jusqu'au 16 décembre 2026, d'où sa capture de ce jour-là. **Posée le 16 décembre 2026**, l'essai reçu sur son iPhone |
 | `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | la clé de l'application IAM **`cause-fichiers`** (créée le 5 décembre 2026, policy `cause-fichiers-droits` : `ObjectStorageObjectsRead`, `Write`, `Delete`, projet `Cause-beta` seul, donc jamais `cause-sauvegardes`). Clé à générer au moment de remplir ce secret, projet préféré Object Storage `Cause-beta`, **expiration 4 décembre 2027** comme celle du déploiement : le même rappel couvre les deux |
 | `BREVO_API_KEY` | clé Brevo **`cause-production`** créée le 5 décembre 2026 : accès restreint, **seulement Emails transactionnels sur Tous** (l'appli n'appelle que `POST /v3/smtp/email`, vérifié), expire le 5 décembre 2027 ou après 90 jours sans servir ; couverte par le même rappel |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA. Anthropic : clé `cause-production` dans la console Claude. OpenAI : clé de compte de service `cause-production`, projet Default, sans expiration (son choix du 5 décembre 2026), plafond de dépenses à poser à 20 $ et alerte à 15 $ (menu Alerts) |
 | `SENTRY_DSN` | facultatif |
+
+**Enregistrer les paramètres d'un conteneur, jamais pendant un déploiement.** Le formulaire de la console renvoie l'image qu'il a lue en s'ouvrant : le 16 décembre 2026, ses deux secrets enregistrés quarante secondes après la bascule de `baea1db` ont remis l'image d'avant, et le déploiement a échoué à sa vérification. Rien de perdu, mais regarder d'abord que « Déployer sur Scaleway » ne tourne pas (GitHub, Actions).
 
 **Variables simples du conteneur `cause`**
 
