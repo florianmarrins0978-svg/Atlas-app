@@ -59,7 +59,7 @@
 <main>
 <h1 id="doublons-et-rustines-vague-1-argent--fait-et-ce-qui-a-été-fait-autrement">Doublons et rustines, vague 1 (argent) : fait, et ce qui a été fait autrement</h1>
 <p><strong>Le 16 décembre 2026.</strong> En réponse au prompt de reprise de la session précédente (<code>docs/prompt-doublons-et-rustines.md</code>). Chaque affirmation porte le fichier qui la fonde.</p>
-<p><strong>État : sur la branche <code>claude/awesome-noether-pg2wkx</code>, pas sur <code>main</code>.</strong> Avec le lot des devis reçus d'un fournisseur, que la même branche porte. Niveau 3 (argent). <strong>Aucune batterie, aucune suite base ni navigateur n'a été jouée</strong> : sa consigne, <em>« ne lance pas de batterie »</em>, et aucun « oui » depuis. Joué ici : types (<code>tsc</code>), lint, et les suites sans base listées en §6.</p>
+<p><strong>État : batterie verte, poussé sur <code>main</code> le 16 décembre</strong>, avec le lot des devis reçus d'un fournisseur, que la même branche porte. Niveau 3 (argent). Son « oui » : <em>« si tout a été corrigé à la racine et qu'il n'y a pas de rustine […] oui, tu peux jouer la batterie »</em>. Les chiffres en §6.</p>
 <hr>
 <h2 id="1-verdicts-sur-le-prompt">1. Verdicts sur le prompt</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -110,8 +110,8 @@
 </tr>
 <tr>
 <td>4. La batterie</td>
-<td><strong>pas jouée</strong></td>
-<td>elle attend son « oui » (§7)</td>
+<td><strong>verte</strong></td>
+<td>d'abord la suite des fournisseurs seule (ses 15 contrôles verts), puis la batterie entière ; un seul rouge, rejoué vert sur <code>main</code> comme sur le lot (§6)</td>
 </tr>
 </tbody></table></div>
 <h2 id="2-les-cinq-fusions">2. Les cinq fusions</h2>
@@ -203,8 +203,20 @@
 <td><code>test-pas-de-doublon</code>, <code>test-garde-doublons</code>, <code>test-rappel-racine</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-montant-de-ligne</code>, <code>test-reprise-des-prix</code>, <code>test-import-tarifs</code>, <code>test-import-pieces</code>, <code>test-prix-achat</code>, <code>test-devis-fournisseur-lu</code>, <code>test-facture-hors-atlas-lue</code>, <code>test-adresses</code>, <code>test-facture-x</code>, <code>test-facture-atlas</code>, <code>test-mise-en-demeure</code>, <code>test-attestation-fiscale</code>, <code>test-attestation-fiscale-pdf</code>, <code>test-jours-travailles</code>, <code>test-acomptes-devis</code>, <code>test-ce-que-le-devis-dira</code>, <code>test-conditions-sur-le-devis</code>, <code>test-documents-en-regle</code>, <code>test-papier-devis-facture</code>, <code>test-planche-b-devis</code>, <code>test-resume-devis-et-factures</code></td>
 </tr>
 <tr>
-<td>suites base, suites navigateur, batterie</td>
-<td><strong>pas jouées</strong></td>
+<td><code>test-fournisseurs-devis-e2e.ts</code> seule, d'abord</td>
+<td><strong>1/1</strong>, ses 15 contrôles verts</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td>types, lint, atelier, construction, mémoire du dépôt, fournisseurs d'IA : verts. <strong>Suites base : 722/722.</strong> Données de démonstration : vertes. <strong>Suites navigateur : 246/247.</strong> Connexion derrière un proxy : verte</td>
+</tr>
+<tr>
+<td>le seul rouge</td>
+<td><code>test-placer-mon-logo-e2e.ts</code>, un cas (« une photo couchée par son téléphone se range debout » : la photo n'était pas en base à temps). Ce lot ne touche ni au logo ni aux photos. Rejoué par <code>verifier-rouge-prealable.ts</code> : <strong>vert sur <code>main</code>, vert sur le lot</strong>. Pas une régression de ce lot ; intermittent, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>écrans regardés (<code>npm run voir</code>)</td>
+<td>Réglages, « Ce qui s'imprime » : le réglage s'appelle « Acompte », « 30 % à la signature », et l'aperçu dit « Mode de règlement : 30 % à la signature, solde à réception de la facture. » Le devis complet s'ouvre. La fiche d'un fournisseur et l'import des pièces sont parcourus par leur suite navigateur</td>
 </tr>
 </tbody></table></div>
 <h2 id="7-ce-qui-reste-ouvert-et-qui-le-tranche">7. Ce qui reste ouvert, et qui le tranche</h2>
@@ -214,8 +226,16 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie : d'abord <code>npm run test:e2e -- --seulement "fournisseurs-devis"</code>, puis <code>npm run verifier:avant-livraison</code>. Les écrans touchés (le devis complet, la fiche d'un fournisseur, l'import des pièces, la lettre de relance, l'attestation fiscale) ne se regardent qu'avec un serveur : pas vérifiable ici sans son « oui »</td>
-<td><strong>lui</strong> (son « oui »)</td>
+<td>~~la batterie~~</td>
+<td><strong>verte le 16 décembre, poussé sur <code>main</code></strong> (§6)</td>
+</tr>
+<tr>
+<td>la lettre de relance et l'attestation fiscale en PDF : leurs suites sont vertes, mais je n'ai pas ouvert un PDF de chaque à l'œil</td>
+<td>la session suivante, ou une capture de lui</td>
+</tr>
+<tr>
+<td>le cas du logo qui rougit une fois sur une batterie chargée (§6)</td>
+<td>la session suivante</td>
 </tr>
 <tr>
 <td>~~« à la commande » ou « à la signature »~~</td>

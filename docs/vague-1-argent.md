@@ -4,11 +4,10 @@
 précédente (`docs/prompt-doublons-et-rustines.md`). Chaque affirmation porte le
 fichier qui la fonde.
 
-**État : sur la branche `claude/awesome-noether-pg2wkx`, pas sur `main`.** Avec
-le lot des devis reçus d'un fournisseur, que la même branche porte. Niveau 3
-(argent). **Aucune batterie, aucune suite base ni navigateur n'a été jouée** :
-sa consigne, *« ne lance pas de batterie »*, et aucun « oui » depuis. Joué ici :
-types (`tsc`), lint, et les suites sans base listées en §6.
+**État : batterie verte, poussé sur `main` le 16 décembre**, avec le lot des
+devis reçus d'un fournisseur, que la même branche porte. Niveau 3 (argent).
+Son « oui » : *« si tout a été corrigé à la racine et qu'il n'y a pas de
+rustine […] oui, tu peux jouer la batterie »*. Les chiffres en §6.
 
 ---
 
@@ -24,7 +23,7 @@ types (`tsc`), lint, et les suites sans base listées en §6.
 | 1.5 `CLAUDE.md` | fait | invariant 11, et la colonne « ce que la correction a supprimé » du document de retour |
 | 2. L'inventaire | fait | trois lectures parallèles (noms en double, même règle sous d'autres noms, rustines), puis ce qui touche l'argent et la sécurité confronté au code. `docs/doublons-et-rustines.md`, qui fait foi ; les relevés bruts dans `docs/doublons-et-rustines/` |
 | 3. La vague 1 | fait, **cinq fusions** | §2 |
-| 4. La batterie | **pas jouée** | elle attend son « oui » (§7) |
+| 4. La batterie | **verte** | d'abord la suite des fournisseurs seule (ses 15 contrôles verts), puis la batterie entière ; un seul rouge, rejoué vert sur `main` comme sur le lot (§6) |
 
 ## 2. Les cinq fusions
 
@@ -97,13 +96,18 @@ enregistré n'est réécrit.
 | `tsc --noEmit` | vert |
 | lint des fichiers touchés | vert |
 | suites sans base, toutes vertes | `test-pas-de-doublon`, `test-garde-doublons`, `test-rappel-racine`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-montant-de-ligne`, `test-reprise-des-prix`, `test-import-tarifs`, `test-import-pieces`, `test-prix-achat`, `test-devis-fournisseur-lu`, `test-facture-hors-atlas-lue`, `test-adresses`, `test-facture-x`, `test-facture-atlas`, `test-mise-en-demeure`, `test-attestation-fiscale`, `test-attestation-fiscale-pdf`, `test-jours-travailles`, `test-acomptes-devis`, `test-ce-que-le-devis-dira`, `test-conditions-sur-le-devis`, `test-documents-en-regle`, `test-papier-devis-facture`, `test-planche-b-devis`, `test-resume-devis-et-factures` |
-| suites base, suites navigateur, batterie | **pas jouées** |
+| `test-fournisseurs-devis-e2e.ts` seule, d'abord | **1/1**, ses 15 contrôles verts |
+| `npm run verifier:avant-livraison` | types, lint, atelier, construction, mémoire du dépôt, fournisseurs d'IA : verts. **Suites base : 722/722.** Données de démonstration : vertes. **Suites navigateur : 246/247.** Connexion derrière un proxy : verte |
+| le seul rouge | `test-placer-mon-logo-e2e.ts`, un cas (« une photo couchée par son téléphone se range debout » : la photo n'était pas en base à temps). Ce lot ne touche ni au logo ni aux photos. Rejoué par `verifier-rouge-prealable.ts` : **vert sur `main`, vert sur le lot**. Pas une régression de ce lot ; intermittent, inscrit dans `TODO.md` |
+| écrans regardés (`npm run voir`) | Réglages, « Ce qui s'imprime » : le réglage s'appelle « Acompte », « 30 % à la signature », et l'aperçu dit « Mode de règlement : 30 % à la signature, solde à réception de la facture. » Le devis complet s'ouvre. La fiche d'un fournisseur et l'import des pièces sont parcourus par leur suite navigateur |
 
 ## 7. Ce qui reste ouvert, et qui le tranche
 
 | | Qui |
 |---|---|
-| la batterie : d'abord `npm run test:e2e -- --seulement "fournisseurs-devis"`, puis `npm run verifier:avant-livraison`. Les écrans touchés (le devis complet, la fiche d'un fournisseur, l'import des pièces, la lettre de relance, l'attestation fiscale) ne se regardent qu'avec un serveur : pas vérifiable ici sans son « oui » | **lui** (son « oui ») |
+| ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`** (§6) |
+| la lettre de relance et l'attestation fiscale en PDF : leurs suites sont vertes, mais je n'ai pas ouvert un PDF de chaque à l'œil | la session suivante, ou une capture de lui |
+| le cas du logo qui rougit une fois sur une batterie chargée (§6) | la session suivante |
 | ~~« à la commande » ou « à la signature »~~ | **tranché le 16 décembre : « à la signature »**, codé |
 | le mot des conditions générales d'origine (§4) | **lui** |
 | la vague 2 : les dix premiers cas de `docs/doublons-et-rustines.md` | la session suivante |
