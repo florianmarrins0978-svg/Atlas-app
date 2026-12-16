@@ -167,3 +167,37 @@ banque une seconde fois** : l'accord donné à l'un ne passe pas à l'autre.
 2. Vos banques françaises couvertes pour la lecture des comptes professionnels (Crédit Agricole, Banque Populaire, Caisse d'Épargne, Qonto, Shine).
 3. Votre agrément couvre t il Cause, sans démarche de notre côté ?
 4. Le contrat RGPD, et où les données sont gardées.
+
+## Le tour du monde des prestataires, le 16 décembre
+
+Recherche en ligne, sans pouvoir ouvrir les sites des prestataires depuis ce
+poste (l'ajout des accès a été refusé). **Chaque prix est à confirmer par
+écrit** ; la colonne « sûr ? » dit ce qu'il vaut.
+
+| prestataire | pays | comment il fait payer | prix trouvé | sûr ? | la France |
+|---|---|---|---|---|---|
+| **Bridge** | France | forfait | 300 € par mois jusqu'à 200 artisans, offre du 16 décembre | oui, dit au rendez vous | oui |
+| **Enable Banking** | Finlande | par compte relié et par mois, avec une facture minimum | sur devis depuis avril 2026 | non publié | oui ; **déjà branché dans Cause** |
+| **Igdrasil** | Suède | par compte relié, dégressif, publié | environ 18 € par mois pour les 5 premiers, puis jusqu'à 0,68 € par compte | publié | annoncée ; revend Enable Banking |
+| **Ponto** (Isabel) | Belgique | par compte relié, dégressif ; Cause paie ou l'artisan paie | entre 1 € et 4 € par compte, selon les logiciels qui l'emploient | moyen | annoncée, aucune liste trouvée |
+| **finAPI** | Allemagne | par paliers, publié | 100 € par mois jusqu'à 200 utilisateurs, comptes pro compris | publié | **douteuse** : 11 pays, France non confirmée |
+| **Powens** | France | sur devis | rien de fiable | non | oui |
+| Tink, TrueLayer, Yapily, Salt Edge | Europe | sur devis, pour les grands comptes | rien de publié | non | oui |
+| GoCardless | Royaume Uni | fermé aux nouveaux comptes depuis juillet 2025 | sans objet | oui | sans objet |
+| open-banking.io | Danemark | 3 € puis 1 € par compte | publié | agrément introuvable, banques danoises surtout | écarté |
+
+### Ce que ça change
+
+**Igdrasil montre le prix réel d'Enable Banking** : il le revend, avec une
+marge, à moins d'un euro le compte au delà de 150 comptes. Enable Banking en
+direct devrait donc coûter autour de ce prix, sans forfait de 300 €. Et c'est
+le seul prestataire **déjà branché dans le code** : rien à réécrire, et aucun
+artisan à faire relier de nouveau plus tard.
+
+### L'ordre conseillé
+
+1. **Enable Banking** : demander le devis (formulaire « Get a Quote »), avec le
+   montant exact de la facture minimum. C'est la question décisive.
+2. **Ponto** : les quatre questions déjà écrites plus haut.
+3. **finAPI**, seulement s'il couvre les banques françaises.
+4. **Bridge** en repli, avec la demande d'un prix par artisan.
