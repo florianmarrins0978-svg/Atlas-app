@@ -59,7 +59,7 @@
 <main>
 <h1 id="doublons-et-rustines-vague-2-argent--fait-et-ce-qui-a-été-fait-autrement">Doublons et rustines, vague 2 (argent) : fait, et ce qui a été fait autrement</h1>
 <p><strong>Le 17 décembre 2026.</strong> En réponse au prompt de la vague suivante, relayé par lui (<code>docs/prompt-vague-suivante-doublons.md</code>). Chaque affirmation porte le fichier qui la fonde.</p>
-<p><strong>État : le code des quatre cas, les corrections des deux relectures et les vrais tests sont faits sur la branche de la session ; la batterie entière suit.</strong> Niveau 3 (argent, <code>npm run niveau</code>). Rien n'est sur <code>main</code>. Les chiffres de la batterie s'écriront en §7.</p>
+<p><strong>État : batterie entière verte le 17 décembre (729 suites base sur 729, 254 suites navigateur sur 254, connexion derrière un proxy), cinq écrans regardés ; le lot part sur <code>main</code> avec ce document.</strong> Niveau 3 (argent, <code>npm run niveau</code>). Les chiffres sont en §7.</p>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Je veux du code propre pour chaque élément. »</blockquote>
@@ -183,8 +183,8 @@
 </tr>
 <tr>
 <td>écrans regardés</td>
-<td><code>npm run voir</code>, après la batterie</td>
-<td>3 : le devis complet, le paiement d'une facture, Ma TVA</td>
+<td><code>npm run voir -- /chantiers/&lt;id&gt;/devis-complet</code>, <code>npm run voir -- /chantiers/&lt;id&gt;/facture</code>, <code>npm run voir -- /chantiers/&lt;id&gt;/facture/paiement</code>, <code>npm run voir -- /termines/tva</code>, <code>npm run voir -- /reglages/prix</code>, après la batterie, sur ses données de démonstration</td>
+<td>5 : le devis complet, la facture, le paiement d'une facture, Ma TVA, Mes prix ; aucun ne signale d'erreur serveur. La feuille de main d'œuvre est une feuille montante, que <code>npm run voir</code> n'ouvre pas : ses gestes sont joués par <code>test-montants-tapes-e2e</code> (6 sur 6, dans la batterie)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -642,7 +642,7 @@
 <tr>
 <td>skill, trouvaille 7 : un écran touché non regardé (<code>npm run niveau</code>)</td>
 <td>1 : la facture, Ma TVA déductible, le comptable, les tarifs, les fournisseurs, l'entretien, et les autres</td>
-<td>voir §7, ligne des écrans regardés (<code>npm run voir</code>)</td>
+<td>vrai : regardés après la batterie, <code>npm run voir -- /chantiers/&lt;id&gt;/facture/paiement</code> et quatre autres (inventaires, ligne des écrans regardés), aucune erreur serveur. Deux factures renvoyaient du paiement vers la facture : réglées en entier par les suites (1 440 € sur 1 440 €, 1 200 € sur 1 200 €, lu en base), et la page renvoie une facture soldée, lu : <code>src/app/chantiers/[id]/facture/paiement/page.tsx:25</code>. La pastille « À régler avant » d'une facture soldée dit l'échéance de toute facture émise, lu : <code>src/app/chantiers/[id]/facture/FactureClient.tsx:796</code> ; le lot n'y touche pas (<code>git diff origin/main --stat -- "src/app/chantiers/[id]/facture/"</code> : <code>PaiementClient.tsx</code> seul). Les comptables, tarifs, fournisseurs et l'entretien : leurs suites navigateur dans la batterie, vertes</td>
 </tr>
 <tr>
 <td>skill, trouvaille 8 : l'inventaire du cas 5 (<code>git grep -n "A26" -- docs/doublons-et-rustines/inventaire-B.md</code>)</td>
@@ -754,7 +754,7 @@
 </tr>
 <tr>
 <td><code>npm run verifier:avant-livraison</code></td>
-<td><strong>attend son « oui »</strong></td>
+<td><strong>vert</strong>, le 17 décembre de 10 h 15 à 11 h 33 (Paris), sur 0bc6ffc : types, lint, atelier, construction, mémoire, fournisseurs d'IA, <strong>729 suites base sur 729</strong>, <strong>254 suites navigateur sur 254</strong>, connexion derrière un proxy</td>
 </tr>
 <tr>
 <td><code>test-paiements-facture-db.ts</code></td>
@@ -769,8 +769,8 @@
 <td>sur c1a02de, <strong>4 rouges</strong> : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, <strong>la ligne ouverte rouge</strong> (rien d'écrit) ; sur la branche, <strong>5 sur 5 verts</strong>, puis, avec le cas neuf du prix du jour (rouge : « 12/03 » affiché 1 203,00 € HT), <strong>6 sur 6</strong> ; joués avec <code>test-tva-au-paiement-e2e</code> (9 sur 9, l'étape « 1e3 » comprise) et <code>test-ligne-ouverte-devis-e2e</code> (6 sur 6)</td>
 </tr>
 <tr>
-<td>écrans à regarder (<code>npm run voir</code>)</td>
-<td>le devis complet (« 1 234,56 » dans un prix), le paiement d'une facture, Ma TVA (en attente de paiement, un ticket)</td>
+<td>écrans regardés (<code>npm run voir</code>)</td>
+<td>5 sur ses données de démonstration, aucune erreur serveur : le devis complet, la facture, le paiement d'une facture, Ma TVA, Mes prix</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
@@ -785,10 +785,6 @@
 <th></th>
 <th>Qui</th>
 </tr></thead><tbody>
-<tr>
-<td>la batterie, puis <code>main</code></td>
-<td><strong>lui</strong> (« oui »), puis la session</td>
-</tr>
 <tr>
 <td>le cas 5 : les lecteurs d'un montant qui restent, six d'un taux, quatorze d'une quantité, les trois <code>nombre</code> de l'IA</td>
 <td>la vague suivante</td>
