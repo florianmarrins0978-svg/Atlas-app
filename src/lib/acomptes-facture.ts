@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import { enEuros } from "./euros";
 import { jourNumerique } from "./jour";
 import { echeancierDevis, type AcompteDevis } from "./acomptes-devis";
+import { montantLu } from "./import-tarifs";
 
 /**
  * ─── LES ACOMPTES REÇUS SUR LA FACTURE — sa planche du 14 septembre 2026 ────
@@ -227,13 +228,11 @@ export function refusDuReglementRecu(
   dejaRecus: readonly Pick<ReglementRecu, "montant">[],
   neuf: { date: string; montant: string }
 ): string | null {
-  let montant: Decimal;
-  try {
-    montant = new Decimal(String(neuf.montant ?? "").replace(/\s/g, "").replace(",", ".") || "0");
-  } catch {
-    return "Le montant reçu doit être un nombre positif.";
-  }
-  if (!montant.isFinite() || montant.lessThanOrEqualTo(0)) return "Le montant reçu doit être un nombre positif.";
+  // Lu par la règle d'un montant tapé, celle avec laquelle le dépôt l'écrit
+  // (`montantLu`, vague 2 des doublons) : jugé et écrit au même centime.
+  const lu = montantLu(String(neuf.montant ?? ""));
+  if (lu === null) return "Le montant reçu doit être un nombre positif.";
+  const montant = new Decimal(lu);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) return "La date du règlement manque, ou n'est pas une date.";
   const reste = new Decimal(netAPayer(totalTtc, dejaRecus));
   if (montant.greaterThan(reste)) return `Il ne reste que ${enEuros(reste.toFixed(2))} à recevoir sur cette facture.`;
