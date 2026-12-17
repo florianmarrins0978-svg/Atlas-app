@@ -11,7 +11,7 @@ avoir que des corrections à la racine. »*
 | 1. Deux cents saisies ne disaient pas « c'est enregistré » | **Reproduit, corrigé à la racine, partout** | près de 80 relectures de page qui compensaient | `src/server/declarer-l-ecriture.ts` |
 | 2. Le partenaire après la dictée, sans marge ni gars | **Corrigé, avec les pièces de la feuille, aucune copie** | le calcul du partenaire écrit deux fois, à l'écran et au serveur | `src/components/atlas/PartenairesDeLaMainOeuvre.tsx` |
 | 3. Ta ligne perdue, rejouée par chaque porte | **Une porte de plus trouvée : l'assistant. Corrigé à la racine** | quatre écritures du même chiffre à l'écran du devis | `src/lib/recaler-sur-la-base.ts` |
-| 4. Le téléchargement rouge une fois sur sept | POINT_4_VERDICT | POINT_4_SUPPRIME | `scripts/test-telecharger-document-e2e.ts` |
+| 4. Le téléchargement rouge une fois sur sept | **Rejoué 70 fois, jamais tombé. Aucune correction inventée** | rien : sans rouge qui se rejoue, rien à corriger | `scripts/test-telecharger-document-e2e.ts` |
 | Une seule batterie | BATTERIE_VERDICT | | voir « La batterie » |
 
 ## Point 1 : chaque saisie dit « c'est enregistré »
@@ -76,7 +76,27 @@ rechargement. La règle est prête, c'est noté dans `TODO.md`.
 
 ## Point 4 : le téléchargement
 
-POINT_4_DETAIL
+Rejoué **70 fois** contre l'appli construite, sans rien changer au test ni à
+l'appli :
+
+| Conditions | Passages | Rouges |
+|---|---|---|
+| au calme, l'un après l'autre | 20 | 0 |
+| les quatre cœurs de la machine occupés à 100 % | 20 | 0 |
+| trois copies en même temps, dix fois | 30 | 0 |
+
+**Il n'est jamais tombé, donc je ne corrige rien.** Une correction sans rouge
+qui se rejoue serait une supposition.
+
+**Mon hypothèse, dite comme telle (confiance moyenne)** : le test lit le
+libellé du bouton une seule fois, à l'instant où le fichier part, sans
+attendre. Si l'écran met quelques millisecondes de plus à remettre
+« Télécharger », le test lit encore « Un instant… ». Toi, tu ne verrais rien :
+le libellé revient aussitôt après. Ce qui me ferait changer d'avis : un rouge
+qui se rejoue, avec un bouton resté sur « Un instant… » plus d'une seconde.
+
+S'il retombe pendant la batterie, je garde son journal entier et je le rejoue
+seul, avant de toucher quoi que ce soit.
 
 ## Les tests
 

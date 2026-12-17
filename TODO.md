@@ -11,7 +11,7 @@
 | point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
 | point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
 | même défaut, reste de l'écran du devis | le client, l'adresse du chantier et l'émetteur y vivent aussi dans des états semés une fois ; l'assistant sait changer les deux premiers (`modifier_client`, `modifier_adresse_chantier`) et l'écran les montrerait d'avant jusqu'au rechargement. La règle à trois termes de `recalerLesLignes` vaut pour une valeur seule ; à étendre avec une suite qui rougit d'abord |
-| point 4 | voir le document de retour |
+| point 4, non reproduit | `test-telecharger-document-e2e` rejoué 70 fois le 17 décembre (20 au calme, 20 sous charge, 30 trois à la fois) : 0 rouge. Rien n'est corrigé. Hypothèse (confiance moyenne) : le test lit « Un instant… » une seule fois, à l'instant du fichier parti, sans attendre. S'il retombe : garder son journal entier, le rejouer seul, puis rouge d'abord |
 
 ## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS
 
@@ -27,7 +27,7 @@
 | ~~cause trouvée, à corriger à part~~ | ~~`test-le-client-s-est-trompe-e2e` rouge sur `main` du 15 au 18 décembre~~ : **corrigé sur `main` le 16 décembre** (`78c9123ec`, le motif lit « 1er ») |
 | batterie des trois lots, 1ʳᵉ | le 16 décembre : 719 sur 720 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Rouge du lot 1 : `test-montant-de-ligne` (le compteur de gars d'un partenaire refaisait la multiplication des hommes par le temps), **corrigé** (`tempsDesHommes`, une seule écriture). L'autre rouge, `test-le-client-s-est-trompe-e2e`, venait de `main`, corrigé là-bas. La correction touche le devis (niveau 3) : `verifier-ce-qui-a-bouge.ts` renvoie à la batterie |
 | ~~à jouer, sur son « oui »~~ | ~~une 2ᵉ batterie~~ : **jouée le 16 décembre au soir** : 721 sur 721 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) |
-| non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre (« Un instant… » lu une fois sans attendre) ; vert six fois de suite ensuite. Pas de correctif sans rouge qui se rejoue |
+| non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre ; rejoué 70 fois le 17 décembre sans tomber : voir l'entrée de ses quatre points, en tête |
 
 ## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
 
