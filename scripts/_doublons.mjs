@@ -192,7 +192,12 @@ export const DETTE_LOCALE = {
   moisDecale: 1,
   natureDeLaCle: 1,
   nomDe: 3,
-  nombre: 9,
+  // `nombre: 9` est sorti le 17 décembre 2026 (vague 2) : la doublure
+  // exportée de `nombreSaisi` dans ChampsDuDevis.tsx est supprimée, et les
+  // neuf `nombre` locaux ne portent plus le nom d'une fonction exportée. Ils
+  // ne sont pas tous corrigés pour autant : trois sont la même lecture d'une
+  // réponse de l'IA (`lire-ticket`, `lire-allure-devis`, `lire-croquis`),
+  // inscrite à l'inventaire (`docs/doublons-et-rustines.md`).
   normaliser: 6,
   noterLecture: 1,
   prixLu: 1,

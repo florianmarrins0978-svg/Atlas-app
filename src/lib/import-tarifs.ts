@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { chiffreCanonique } from "./chiffre-saisi";
 
 // Reprendre une liste de prix que l'artisan a déjà, plutôt que la lui faire
 // retaper.
@@ -69,19 +70,18 @@ const PLAFOND_D_UN_MONTANT = new Decimal("100000000");
  * décimales et perdait le total d'un devis imprimé « 1 250 € ».
  */
 export function montantLu(brut: string): string | null {
-  const sansUnite = brut.replace(/\s/g, "").replace(/€|EUR|HT|TTC/gi, "");
-  // « 1.250,00 » : le point des milliers à la française, reconnu SEULEMENT
-  // quand la virgule des centimes suit. Seul, le point reste celui des
-  // décimales : « 0.125 » est le prix d'une pièce, pas cent vingt-cinq euros.
-  const nettoye = (/^\d{1,3}(\.\d{3})+,\d+$/.test(sansUnite) ? sansUnite.replace(/\./g, "") : sansUnite).replace(",", ".");
-  // Un nombre, et rien qui traîne autour : « 12/03 » ou « 400-500 » ne sont pas
-  // des prix, et les accepter en prenant le premier nombre ferait entrer un
-  // montant que personne n'a écrit.
-  if (!/^-?\d+(\.\d+)?$/.test(nettoye)) return null;
+  // **Le nombre se lit par LA lecture d'un nombre tapé** (`chiffreCanonique`,
+  // vague 2 des doublons, 17 décembre 2026) : l'espace et le point des
+  // milliers, l'euro, le HT. Ce montant avait la sienne, qui collait « 12 50 »
+  // en 1 250 € et « 12€50 » aussi, pendant que l'autre ne lisait pas
+  // « 1 234,56 ». « 12/03 » ou « 400-500 » ne sont pas des prix : les deux
+  // les refusent.
+  const lu = chiffreCanonique(brut);
+  if (lu === null) return null;
   // **En décimal exact, jamais en virgule flottante** (16 décembre 2026) :
   // `Number("1.005").toFixed(2)` rend « 1.00 », la pièce à 0,125 € devenait
   // 0,12 €. `Decimal` arrondit au centime le plus proche, demi vers le haut.
-  const valeur = new Decimal(nettoye).toDecimalPlaces(2);
+  const valeur = new Decimal(lu).toDecimalPlaces(2);
   // La plus étroite des colonnes qu'il remplit est un numeric(10,2) : au-delà,
   // l'enregistrement tomberait sur une erreur de base au lieu d'écarter la
   // ligne en la signalant.

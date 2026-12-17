@@ -24,7 +24,6 @@ import {
   Intertitre,
   Reference,
   ZoneQuiGrandit,
-  nombre,
   normaliser,
 } from "./ChampsDuDevis";
 // **L'écran compte une ligne comme le serveur l'enregistre** (16 décembre
@@ -35,7 +34,7 @@ import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { DescriptionMiseEnForme } from "./DescriptionMiseEnForme";
 import { adressesDuDocument } from "@/lib/adresses";
 import { enEuros, sommeDesMontants } from "@/lib/euros";
-import { chiffreLisible } from "@/lib/chiffre-saisi";
+import { chiffreLisible, nombreSaisi } from "@/lib/chiffre-saisi";
 import { recalerLesLignes } from "@/lib/recaler-sur-la-base";
 import { jourNumerique } from "@/lib/jour";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
@@ -841,7 +840,7 @@ export default function DevisCompletClient(props: Props) {
       lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), tauxTva: l.tauxTva })),
       sansTvaDuDevis
     ),
-    String(nombre(tauxTva)),
+    String(nombreSaisi(tauxTva)),
     remiseVisible ? reduction : null
   );
   const brutHt = Number(totaux.brutHt);
@@ -865,7 +864,7 @@ export default function DevisCompletClient(props: Props) {
   //
   // Le taux du devis reste la catégorie d'accueil : c'est là que retombent les
   // lignes sans taux — toutes celles écrites avant ce lot.
-  // **NORMALISÉ À DEUX DÉCIMALES, et ce n'est pas cosmétique.** `String(nombre())`
+  // **NORMALISÉ À DEUX DÉCIMALES, et ce n'est pas cosmétique.** `String(nombreSaisi())`
   // rendait « 20 » pendant que les catégories portent « 20.00 » : la comparaison
   // qui masque le « − » sur la catégorie d'accueil échouait, et un bouton
   // « retirer » s'affichait sur elle — un bouton qui ne pouvait rien faire, le
@@ -2553,7 +2552,7 @@ export default function DevisCompletClient(props: Props) {
         // Les totaux de l'écran, la remise en plus : la même règle que le
         // devis posé (`totauxAvecReduction`), donc le même chiffre ensuite.
         lignes={lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), tauxTva: l.tauxTva }))}
-        tauxDuDocument={String(nombre(tauxTva))}
+        tauxDuDocument={String(nombreSaisi(tauxTva))}
         onAppliquer={(taux) => {
           setFeuille(null);
           setRemiseOuverte(true);
