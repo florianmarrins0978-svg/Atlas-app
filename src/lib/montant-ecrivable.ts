@@ -38,6 +38,8 @@
  * comme telle dans le rapport de clôture.
  */
 
+import { chiffreCanonique } from "./chiffre-saisi";
+
 /** Ce que `numeric(10,2)` peut contenir : huit chiffres avant la virgule. */
 export const MONTANT_MAXIMAL = 99_999_999.99;
 
@@ -120,7 +122,13 @@ function verifierNombre(n: number): MontantVerifie {
  * l'argent au devis sans passer par la remise), illisible, ou au delà de ce que
  * la colonne peut tenir (une erreur 500 à la place d'un refus).
  */
-export function nombreDeLigneAdmis(brut: string): boolean {
-  const n = Number(String(brut).trim().replace(/[\s €]/g, "").replace(",", "."));
-  return String(brut).trim() !== "" && Number.isFinite(n) && n >= 0 && n <= MONTANT_MAXIMAL;
+export function nombreDeLigneLu(brut: string): string | null {
+  // **Lu par LA lecture d'un nombre tapé** (`chiffreCanonique`), celle qui
+  // calcule le montant de la ligne (`montantDeLaLigne`), et rendu tel que lu
+  // pour que le dépôt écrive ce qui a été contrôlé. Ce contrôle avait sa
+  // lecture à lui, par `Number()`, et ne rendait qu'un oui : « 1e3 » passait,
+  // s'écrivait 1 000 € en prix unitaire, et le montant se calculait 0,00 €
+  // (relecture de la vague 2 des doublons, 17 décembre 2026).
+  const lu = chiffreCanonique(brut);
+  return lu !== null && Number(lu) >= 0 && Number(lu) <= MONTANT_MAXIMAL ? lu : null;
 }

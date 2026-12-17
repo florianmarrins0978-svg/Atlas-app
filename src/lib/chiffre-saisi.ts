@@ -42,13 +42,15 @@ export function chiffreCanonique(valeur: string | number | null | undefined): st
 }
 
 /**
- * L'euro, le HT ou le TTC écrits autour du nombre : « 8 € », « 400,00 €HT »,
- * « EUR 12 ». Seulement AUTOUR : « 12€50 » n'est ni 12 ni 1 250, il se refuse.
+ * L'euro, le HT ou le TTC écrits autour du nombre, devant ou derrière et dans
+ * n'importe quel ordre : « 8 € », « 400,00 €HT », « EUR 12 », « HT 400 »,
+ * « 400 HT € » (la lecture des tarifs les lisait tous avant d'y être branchée).
+ * Seulement AUTOUR : « 12€50 » n'est ni 12 ni 1 250, il se refuse.
  * Le « % » n'en est pas : une colonne de taux lue comme une colonne de prix
  * ferait importer des tarifs à 20 € (`import-tarifs.ts`, la colonne des prix
  * se reconnaît à sa forme).
  */
-const UNITES_AUTOUR = /^(?:€|eur)?\s*(.*?)\s*(?:€|eur)?\s*(?:ht|ttc)?$/i;
+const UNITES_AUTOUR = /^(?:(?:€|eur|ht|ttc)\s*)*(.*?)(?:\s*(?:€|eur|ht|ttc))*$/i;
 /**
  * L'espace des milliers, du clavier, d'Excel (insécable) ou d'un téléphone
  * (fine insécable) : seulement par groupes de trois. « 12 50 » n'est pas

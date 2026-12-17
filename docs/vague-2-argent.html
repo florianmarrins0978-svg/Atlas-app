@@ -276,14 +276,55 @@
 <td>12 suites sans base vertes (<code>test-achat-tva</code>, <code>test-plafond-des-especes</code>, <code>test-photo-entrante</code>, <code>test-document-a-lire</code>…), <code>tsc</code>, lint, gardes. Pour la batterie : 4 suites base (<code>test-assistant-joint-les-pieces-db</code>, <code>test-reglement-panne-de-base</code>, <code>test-roles-capacites-db</code>, <code>test-ticket-en-pdf</code>) et 23 suites navigateur (Ma TVA, le comptable, la facture, le planning)</td>
 </tr>
 <tr>
-<td><strong>Les deux écrans de paiement</strong> (A23) : Ma TVA grisait « 1 234,56 » que le serveur accepte, et allumait « 12/03 »</td>
+<td><strong>Les deux écrans de paiement</strong> (A23) : Ma TVA grisait « 1 234,56 » que le serveur accepte, et allumait « 1e3 », qu'il refuse</td>
 <td><code>montantLu</code>, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces</td>
 <td><code>Number(montant.replace(",", "."))</code> dans <code>EnAttenteDePaiement.tsx</code></td>
-<td><code>test-tva-au-paiement-e2e.ts</code> (étape neuve : « 1 000 » allume le bouton, « 12/03 » le grise), à jouer dans la batterie</td>
+<td><code>test-tva-au-paiement-e2e.ts</code> (étape neuve : « 1 000 » allume le bouton, « 1e3 » le grise)</td>
 <td>10 suites sans base vertes, <code>tsc</code>, lint, gardes. Pour la batterie : 4 suites base, 15 suites navigateur</td>
 </tr>
 </tbody></table></div>
 <p><strong>Sa décision du 16 décembre, qui vaut ici</strong> : <em>« Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun paiement déjà écrit n'est réécrit.</p>
+<h2 id="3-bis-trouvé-par-la-relecture-indépendante-et-corrigé">3 bis. Trouvé par la relecture indépendante, et corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Avant de lancer la batterie, une relecture menée par un autre agent, sans mes conclusions sous les yeux, a repris le lot. Chaque point a été vérifié dans le code avant d'être cru, et chacun a eu son test rouge avant sa correction.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a trouvé</th>
+<th>La correction, à la racine</th>
+<th>Ce que la correction a supprimé</th>
+<th>Le test rouge, puis vert</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Créé par le cas 3.</strong> Le contrôle d'une ligne de devis (<code>nombreDeLigneAdmis</code>) lisait par <code>Number()</code>, le montant de la ligne par <code>chiffreCanonique</code>. Le cas 3 a fait refuser « 1e3 » au second, pas au premier : une requête forgée écrivait 1 000 € de prix unitaire et un montant de 0,00 €</td>
+<td>le contrôle lit par <code>chiffreCanonique</code> et rend ce qu'il a lu (<code>nombreDeLigneLu</code>, <code>src/lib/montant-ecrivable.ts</code>) ; le dépôt des lignes écrit ce nombre-là, jamais le texte reçu</td>
+<td>la lecture par <code>Number()</code> du contrôle ; <code>exigerNombresDeLigne</code>, qui ne rendait qu'un oui ; l'écriture du texte reçu tel quel (« 1 234,56 » admis par le contrôle, puis refusé par PostgreSQL : une erreur 500)</td>
+<td><code>test-chiffre-saisi.ts</code> (« 1e3 passe le contrôle d'une ligne »), <code>test-nombres-de-ligne-db.ts</code> (deux cas neufs, refusés par PostgreSQL avant, écrits 1234.56 et 600.00 après)</td>
+</tr>
+<tr>
+<td>La ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) lisait le prix par <code>Number()</code> : « 1 234,56 » tapé avant la description ne faisait pas naître la ligne, et le prix se perdait</td>
+<td><code>chiffreCanonique</code>, la lecture qui écrira la case</td>
+<td>ses deux lectures par <code>Number()</code></td>
+<td><code>test-ligne-ouverte-devis.ts</code> (cas neuf) ; et le geste au navigateur, ci-dessous</td>
+</tr>
+<tr>
+<td><code>montantLu</code>, posé sur <code>chiffreCanonique</code> au cas 3, refusait « HT 400 », « TTC 1 250,00 », « 400 HT € », que sa lecture d'avant lisait</td>
+<td>les unités se lisent devant ou derrière le nombre, dans n'importe quel ordre (<code>UNITES_AUTOUR</code>)</td>
+<td>rien : la même règle, élargie</td>
+<td><code>test-chiffre-saisi.ts</code> (cas neuf)</td>
+</tr>
+<tr>
+<td>Les deux contrôles du « 1e3 » ne prouvaient rien : à l'écran, l'étape « 12/03 » était grisée avant comme après ; dans la base, « 1e3 » venait après deux paiements, quand le reste dû suffisait à le refuser</td>
+<td>l'écran essaie « 1e3 », que l'ancien bouton allumait (<code>Number("1e3")</code> vaut 1 000) ; la base essaie « 1e3 » d'abord, quand 1 440 € restent dus, et lit la raison du refus</td>
+<td>les deux étapes qui ne discriminaient pas</td>
+<td>joué sur l'ancien code (c1a02de) : « « 1e3 » a été accepté », rouge ; vert sur la branche</td>
+</tr>
+<tr>
+<td>Le pansement du « % » était mal déclaré : il ne vaut pas que pour le taux, tout champ lu par <code>montantSaisi</code> prend « 45 % » pour 45 € (le total payé d'un ticket, le total hors facture)</td>
+<td>la déclaration le dit, dans le code et dans <code>TODO.md</code></td>
+<td>rien : c'est une déclaration</td>
+<td>(aucun : rien ne change à l'exécution)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Gardé malgré la relecture, et pourquoi.</strong> Le dépôt des paiements écrit <code>montantLu(…) ?? ""</code>. Ce n'est pas un défaut maquillé : le refus relit le même texte juste avant et rend le bon message ; un « "" » qui passerait quand même serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont appelés que par ce dépôt.</p>
 <h2 id="4-fait-autrement-que-le-prompt-et-pourquoi">4. Fait autrement que le prompt, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
@@ -299,10 +340,15 @@
 <li><strong>Le cas 5</strong> (onze lecteurs d'un montant, six d'un taux) : chacun a ses appelants et ses écrans ; les fondre tous fait une vague à lui seul. La liste à jour est dans <code>docs/doublons-et-rustines.md</code>, ligne 5.</li>
 <li><strong>Les trois <code>nombre</code> de l'IA</strong> (ticket, allure du devis, croquis) : une copie mot pour mot l'une de l'autre, qui colle elle aussi les chiffres (« 12/03 » rendu par le modèle donne 1 203 € sur un ticket). Inscrits à l'inventaire, avec le cas 5.</li>
 <li><strong>Ce qui ne se lit pas, dans une ligne de devis, vaut encore 0.</strong> « 1 234,56 » est lu ; « 12/03 » tapé dans un prix devient 0 sans un mot. L'inventaire proposait un refus visible : c'est un changement d'écran, donc une planche d'abord (<code>CLAUDE.md</code> §3 bis), et ce n'était pas le cas 3. Inscrit à l'inventaire.</li>
-<li><strong>Les suites base et navigateur</strong> : aucune n'a été jouée ici. Elles vident la base ou prennent le port 3000, donc elles attendent son « oui » (<code>CLAUDE.md</code> §5). Elles sont toutes dans la batterie.</li>
+<li><strong>« 1 250 ,00 » et « 1 2 5 0,00 » restent refusés par <code>montantLu</code></strong>, que sa lecture d'avant acceptait. L'import des pièces cherche <code>\d[\d\s .]*,\d{2}</code> dans le texte d'un PDF, qui peut rendre ces formes ; ce n'est pas vérifié sur de vrais PDF. Un montant refusé y reste vide et signalé, jamais inventé.</li>
+<li><strong>Cinq lecteurs que l'inventaire ne listait pas</strong>, trouvés par la relecture, y sont désormais (ligne 5), dont deux faux sur de l'argent : la saisie de la répartition de la main d'œuvre (« 12,50 » vaut 1 250 €) et la quantité du devis d'arrosage (« 12/03 » vaut 1 203). Ils partent avec le cas 5.</li>
 </ul>
 <h2 id="6-ce-qui-a-été-dit-et-se-révèle-faux">6. Ce qui a été dit et se révèle faux</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Ma TVA allumait « 12/03 » »</strong> : faux. L'ancien bouton lisait par <code>Number()</code>, qui ne lit pas « 12/03 » : il était déjà grisé. C'est « 1e3 » qu'il allumait. La phrase fausse était dans ce document, dans l'inventaire et dans le message du commit db738e0 ; les deux premiers sont corrigés, le commit ne se réécrit pas.</li>
+<li><strong>« Rien de cassé ailleurs »</strong> n'était pas encore vrai : le cas 3 avait décalé le contrôle d'une ligne de devis et le calcul de son montant (§3 bis, première ligne). Aucune suite ne l'aurait vu.</li>
+</ul>
 <ul>
 <li><strong>« Les quatre cas à la racine »</strong> : vrai pour la règle gardée et les copies supprimées, mais le « % » laissé dans <code>montantSaisi</code> était un cas particulier à côté de la règle, et il n'était écrit nulle part comme tel. Relu sur ta question du 17 décembre, il porte désormais « pansement assumé » et sa ligne dans <code>TODO.md</code>.</li>
 </ul>
@@ -331,7 +377,7 @@
 </tr>
 <tr>
 <td>lint des fichiers touchés</td>
-<td>vert après chaque correction (17 fichiers au dernier passage)</td>
+<td>vert après chaque correction (17 fichiers au dernier passage, puis les 12 de la relecture)</td>
 </tr>
 <tr>
 <td>gardes</td>
@@ -340,6 +386,10 @@
 <tr>
 <td>suites sans base</td>
 <td>vertes après chaque correction (§3)</td>
+</tr>
+<tr>
+<td>les suites qui importent le code touché par la relecture</td>
+<td><strong>97 sur 97 vertes</strong>, jouées une à une sur une base montée ici (liste tirée par <code>grep</code> des imports : <code>chiffre-saisi</code>, <code>montant-ecrivable</code>, <code>ligne-ouverte-devis</code>, <code>lignes-prix</code>, <code>import-tarifs</code>, <code>achat-tva</code>, <code>montant-de-ligne</code>)</td>
 </tr>
 <tr>
 <td><code>npm run niveau</code></td>
@@ -351,7 +401,15 @@
 </tr>
 <tr>
 <td><code>test-paiements-facture-db.ts</code></td>
-<td>à jouer sur c1a02de (rouge attendu), puis sur la branche (vert)</td>
+<td><strong>rouge sur c1a02de</strong> (« 1,005 » écrit 1.00 ; puis, l'étape remise en tête, « « 1e3 » a été accepté »), <strong>vert sur la branche</strong> (21 sur 21)</td>
+</tr>
+<tr>
+<td><code>test-nombres-de-ligne-db.ts</code></td>
+<td><strong>rouge</strong> avant la correction de la relecture (le texte reçu partait tel quel, et PostgreSQL refusait « 1 234,56 », « 1,5 », « 400 € » et « HT 400 »), <strong>vert</strong> après</td>
+</tr>
+<tr>
+<td><code>test-montants-tapes-e2e.ts</code> (neuf, ses gestes au navigateur)</td>
+<td>sur c1a02de, <strong>4 rouges</strong> : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, <strong>la ligne ouverte rouge</strong> (rien d'écrit) ; sur la branche, <strong>5 sur 5 verts</strong>, joués avec <code>test-tva-au-paiement-e2e</code> (9 sur 9, l'étape « 1e3 » comprise) et <code>test-ligne-ouverte-devis-e2e</code> (6 sur 6)</td>
 </tr>
 <tr>
 <td>écrans à regarder (<code>npm run voir</code>)</td>

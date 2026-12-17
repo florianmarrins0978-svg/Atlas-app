@@ -71,11 +71,31 @@ ceux qui s'en servaient **avant** la correction suivante.
 | **2. Le paiement reçu** (`src/server/repositories/paiements-facture.ts`) : lu en décimal par le refus, en nombre à virgule par l'écriture | `montantLu`, `src/lib/import-tarifs.ts`, pour le refus ET l'écriture : ce qui est écrit est exactement ce que le refus a lu | la lecture propre de `refusDuPaiement` (`exigibilite-tva.ts`) et de `refusDuReglementRecu` (`acomptes-facture.ts`) ; la lecture recopiée en ligne dans `noterPaiementDans` ; `montantPropre` ; les trois `Number(montant).toFixed(2)` ; la lecture de l'écran du paiement (`PaiementClient.tsx`) | `test-exigibilite-tva.ts`, `test-papier-devis-facture.ts` (cas neufs, rouges puis verts) ; `test-paiements-facture-db.ts` (cas neuf sur les trois portes : « 1,005 » écrit 1.01, « 2,675 » 2.68, « 1,255 » 1.26, « 1e3 » refusé), **commité seul avant la correction** (c1a02de) pour qu'on le voie rouge à la batterie | 8 suites sans base vertes (`test-acces-roles`, `test-dossier-trois-fichiers`, `test-exigibilite-tva`, `test-fec-au-hasard`, `test-papier-devis-facture`, `test-plafond-des-especes`, `test-tva-par-taux`, `test-virement-en-mots`), `tsc`, lint, gardes. Pour la batterie : 25 suites base (règlements, factures, avoirs, dossier du comptable, FEC, rappels, banque…) et 5 suites navigateur (`test-avoir-et-non-payee`, `test-papier-facture`, `test-plafond-des-especes`, `test-tva-au-paiement`, `test-tva-virement-de-la-banque`) |
 | **3. Un nombre tapé** (`src/lib/chiffre-saisi.ts`) : la lecture du devis ignorait les espaces et le point des milliers et l'euro, et acceptait « 1e3 » ; celle des prix avait sa propre version | `chiffreCanonique` : espaces des milliers (y compris les deux espaces insécables), point des milliers suivi de la virgule, euro, EUR, HT et TTC autour ; « 1e3 », « 0x10 », « 12 50 », « 12€50 » refusés. `montantLu` s'écrit dessus (positif, sous 100 000 000 €, deux décimales) | la lecture propre de `montantLu` (unités, milliers, motif) ; `nombre`, exportée par `ChampsDuDevis.tsx`, qui ne faisait qu'appeler `nombreSaisi` (le compteur des copies locales baisse de 9 : voir §6) | `scripts/test-chiffre-saisi.ts` (neuf) : 7 cas rouges sur 8, puis vert | 193 suites citent ces lecteurs. 35 suites sans base vertes (prix, import des pièces et des tarifs, devis fournisseur lu, facture lue, montant de ligne, reprise des prix, prix d'achat, FEC, TVA par taux…), `tsc`, lint, gardes. Pour la batterie : 60 suites base et 98 suites navigateur |
 | **4. Le montant d'un ticket** (`src/lib/achat-tva.ts`) : tout ce qui n'est pas chiffre retiré, le reste collé | `chiffreCanonique`, puis l'arrondi décimal au centime | le tri des caractères et `Math.round(n * 100) / 100` | `scripts/test-achat-tva.ts` (cas neuf : « 12/03 » rouge à 1 203, puis refusé ; `tvaDuTicket("12/03", 50)` ne rend plus rien) | 12 suites sans base vertes (`test-achat-tva`, `test-plafond-des-especes`, `test-photo-entrante`, `test-document-a-lire`…), `tsc`, lint, gardes. Pour la batterie : 4 suites base (`test-assistant-joint-les-pieces-db`, `test-reglement-panne-de-base`, `test-roles-capacites-db`, `test-ticket-en-pdf`) et 23 suites navigateur (Ma TVA, le comptable, la facture, le planning) |
-| **Les deux écrans de paiement** (A23) : Ma TVA grisait « 1 234,56 » que le serveur accepte, et allumait « 12/03 » | `montantLu`, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces | `Number(montant.replace(",", "."))` dans `EnAttenteDePaiement.tsx` | `test-tva-au-paiement-e2e.ts` (étape neuve : « 1 000 » allume le bouton, « 12/03 » le grise), à jouer dans la batterie | 10 suites sans base vertes, `tsc`, lint, gardes. Pour la batterie : 4 suites base, 15 suites navigateur |
+| **Les deux écrans de paiement** (A23) : Ma TVA grisait « 1 234,56 » que le serveur accepte, et allumait « 1e3 », qu'il refuse | `montantLu`, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces | `Number(montant.replace(",", "."))` dans `EnAttenteDePaiement.tsx` | `test-tva-au-paiement-e2e.ts` (étape neuve : « 1 000 » allume le bouton, « 1e3 » le grise) | 10 suites sans base vertes, `tsc`, lint, gardes. Pour la batterie : 4 suites base, 15 suites navigateur |
 
 **Sa décision du 16 décembre, qui vaut ici** : *« Les PDF qui gardent l'ancien
 montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les
 problèmes soient corrigés. »* Aucun paiement déjà écrit n'est réécrit.
+
+## 3 bis. Trouvé par la relecture indépendante, et corrigé
+
+Avant de lancer la batterie, une relecture menée par un autre agent, sans mes
+conclusions sous les yeux, a repris le lot. Chaque point a été vérifié dans le
+code avant d'être cru, et chacun a eu son test rouge avant sa correction.
+
+| Ce qu'elle a trouvé | La correction, à la racine | Ce que la correction a supprimé | Le test rouge, puis vert |
+|---|---|---|---|
+| **Créé par le cas 3.** Le contrôle d'une ligne de devis (`nombreDeLigneAdmis`) lisait par `Number()`, le montant de la ligne par `chiffreCanonique`. Le cas 3 a fait refuser « 1e3 » au second, pas au premier : une requête forgée écrivait 1 000 € de prix unitaire et un montant de 0,00 € | le contrôle lit par `chiffreCanonique` et rend ce qu'il a lu (`nombreDeLigneLu`, `src/lib/montant-ecrivable.ts`) ; le dépôt des lignes écrit ce nombre-là, jamais le texte reçu | la lecture par `Number()` du contrôle ; `exigerNombresDeLigne`, qui ne rendait qu'un oui ; l'écriture du texte reçu tel quel (« 1 234,56 » admis par le contrôle, puis refusé par PostgreSQL : une erreur 500) | `test-chiffre-saisi.ts` (« 1e3 passe le contrôle d'une ligne »), `test-nombres-de-ligne-db.ts` (deux cas neufs, refusés par PostgreSQL avant, écrits 1234.56 et 600.00 après) |
+| La ligne ouverte d'un devis vide (`ligneOuverteAEcrire`) lisait le prix par `Number()` : « 1 234,56 » tapé avant la description ne faisait pas naître la ligne, et le prix se perdait | `chiffreCanonique`, la lecture qui écrira la case | ses deux lectures par `Number()` | `test-ligne-ouverte-devis.ts` (cas neuf) ; et le geste au navigateur, ci-dessous |
+| `montantLu`, posé sur `chiffreCanonique` au cas 3, refusait « HT 400 », « TTC 1 250,00 », « 400 HT € », que sa lecture d'avant lisait | les unités se lisent devant ou derrière le nombre, dans n'importe quel ordre (`UNITES_AUTOUR`) | rien : la même règle, élargie | `test-chiffre-saisi.ts` (cas neuf) |
+| Les deux contrôles du « 1e3 » ne prouvaient rien : à l'écran, l'étape « 12/03 » était grisée avant comme après ; dans la base, « 1e3 » venait après deux paiements, quand le reste dû suffisait à le refuser | l'écran essaie « 1e3 », que l'ancien bouton allumait (`Number("1e3")` vaut 1 000) ; la base essaie « 1e3 » d'abord, quand 1 440 € restent dus, et lit la raison du refus | les deux étapes qui ne discriminaient pas | joué sur l'ancien code (c1a02de) : « « 1e3 » a été accepté », rouge ; vert sur la branche |
+| Le pansement du « % » était mal déclaré : il ne vaut pas que pour le taux, tout champ lu par `montantSaisi` prend « 45 % » pour 45 € (le total payé d'un ticket, le total hors facture) | la déclaration le dit, dans le code et dans `TODO.md` | rien : c'est une déclaration | (aucun : rien ne change à l'exécution) |
+
+**Gardé malgré la relecture, et pourquoi.** Le dépôt des paiements écrit
+`montantLu(…) ?? ""`. Ce n'est pas un défaut maquillé : le refus relit le même
+texte juste avant et rend le bon message ; un « "" » qui passerait quand même
+serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont
+appelés que par ce dépôt.
 
 ## 4. Fait autrement que le prompt, et pourquoi
 
@@ -116,11 +136,26 @@ problèmes soient corrigés. »* Aucun paiement déjà écrit n'est réécrit.
   proposait un refus visible : c'est un changement d'écran, donc une planche
   d'abord (`CLAUDE.md` §3 bis), et ce n'était pas le cas 3. Inscrit à
   l'inventaire.
-- **Les suites base et navigateur** : aucune n'a été jouée ici. Elles vident la
-  base ou prennent le port 3000, donc elles attendent son « oui » (`CLAUDE.md`
-  §5). Elles sont toutes dans la batterie.
+- **« 1 250 ,00 » et « 1 2 5 0,00 » restent refusés par `montantLu`**, que sa
+  lecture d'avant acceptait. L'import des pièces cherche
+  `\d[\d\s .]*,\d{2}` dans le texte d'un PDF, qui peut rendre ces formes ;
+  ce n'est pas vérifié sur de vrais PDF. Un montant refusé y reste vide et
+  signalé, jamais inventé.
+- **Cinq lecteurs que l'inventaire ne listait pas**, trouvés par la relecture,
+  y sont désormais (ligne 5), dont deux faux sur de l'argent : la saisie de la
+  répartition de la main d'œuvre (« 12,50 » vaut 1 250 €) et la quantité du
+  devis d'arrosage (« 12/03 » vaut 1 203). Ils partent avec le cas 5.
 
 ## 6. Ce qui a été dit et se révèle faux
+
+- **« Ma TVA allumait « 12/03 » »** : faux. L'ancien bouton lisait par
+  `Number()`, qui ne lit pas « 12/03 » : il était déjà grisé. C'est « 1e3 »
+  qu'il allumait. La phrase fausse était dans ce document, dans l'inventaire et
+  dans le message du commit db738e0 ; les deux premiers sont corrigés, le
+  commit ne se réécrit pas.
+- **« Rien de cassé ailleurs »** n'était pas encore vrai : le cas 3 avait
+  décalé le contrôle d'une ligne de devis et le calcul de son montant (§3 bis,
+  première ligne). Aucune suite ne l'aurait vu.
 
 - **« Les quatre cas à la racine »** : vrai pour la règle gardée et les copies
   supprimées, mais le « % » laissé dans `montantSaisi` était un cas particulier
@@ -149,12 +184,15 @@ problèmes soient corrigés. »* Aucun paiement déjà écrit n'est réécrit.
 | noms exportés en double | **53 et 120 fichiers**, avant comme après |
 | copies locales | **54 noms et 103 copies** le matin, **53 et 94** après |
 | `tsc --noEmit` | vert après chaque correction |
-| lint des fichiers touchés | vert après chaque correction (17 fichiers au dernier passage) |
+| lint des fichiers touchés | vert après chaque correction (17 fichiers au dernier passage, puis les 12 de la relecture) |
 | gardes | `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret` : verts après chaque correction |
 | suites sans base | vertes après chaque correction (§3) |
+| les suites qui importent le code touché par la relecture | **97 sur 97 vertes**, jouées une à une sur une base montée ici (liste tirée par `grep` des imports : `chiffre-saisi`, `montant-ecrivable`, `ligne-ouverte-devis`, `lignes-prix`, `import-tarifs`, `achat-tva`, `montant-de-ligne`) |
 | `npm run niveau` | 3, l'argent |
 | `npm run verifier:avant-livraison` | **attend son « oui »** |
-| `test-paiements-facture-db.ts` | à jouer sur c1a02de (rouge attendu), puis sur la branche (vert) |
+| `test-paiements-facture-db.ts` | **rouge sur c1a02de** (« 1,005 » écrit 1.00 ; puis, l'étape remise en tête, « « 1e3 » a été accepté »), **vert sur la branche** (21 sur 21) |
+| `test-nombres-de-ligne-db.ts` | **rouge** avant la correction de la relecture (le texte reçu partait tel quel, et PostgreSQL refusait « 1 234,56 », « 1,5 », « 400 € » et « HT 400 »), **vert** après |
+| `test-montants-tapes-e2e.ts` (neuf, ses gestes au navigateur) | sur c1a02de, **4 rouges** : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, **la ligne ouverte rouge** (rien d'écrit) ; sur la branche, **5 sur 5 verts**, joués avec `test-tva-au-paiement-e2e` (9 sur 9, l'étape « 1e3 » comprise) et `test-ligne-ouverte-devis-e2e` (6 sur 6) |
 | écrans à regarder (`npm run voir`) | le devis complet (« 1 234,56 » dans un prix), le paiement d'une facture, Ma TVA (en attente de paiement, un ticket) |
 
 ## 8. Ce qui reste ouvert, et qui le tranche

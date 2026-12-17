@@ -176,7 +176,7 @@
 </tr>
 <tr>
 <td>~~le bouton « en attente de paiement » qui refusait ce que le serveur accepte~~</td>
-<td>« 1 234,56 » grisait le bouton de Ma TVA, accepté par le serveur ; « 12/03 » l'allumait</td>
+<td>« 1 234,56 » grisait le bouton de Ma TVA, accepté par le serveur ; « 1e3 » l'allumait, refusé par le serveur (« 12/03 », écrit ici d'abord, était déjà grisé : corrigé le 17 décembre par la relecture)</td>
 <td><code>montantLu</code>, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces</td>
 <td><code>Number(montant.replace(",", "."))</code> dans <code>EnAttenteDePaiement.tsx</code> (inventaire B, A23, venu avec le paiement)</td>
 <td>vague 2, 17 décembre</td>
@@ -271,7 +271,7 @@
 <td>5</td>
 <td>Onze lectures d'un montant tapé encore à part, six d'un taux</td>
 <td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A18, A20, A24 et A25</td>
-<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code> et les deux écrans de paiement sur <code>chiffreCanonique</code>. Restent <code>montantEcrivable</code>, <code>nombreDeLigneAdmis</code>, <code>lireMontant</code> (avoir), <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code>, <code>prixLu</code>, la grille de prix (A18) et les trois <code>nombre</code> de l'IA (A24) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. Trop large pour une vague de cinq : la suivante</td>
+<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code>, les deux écrans de paiement, le contrôle d'une ligne de devis (<code>nombreDeLigneLu</code>, ex-<code>nombreDeLigneAdmis</code>) et la ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) sur <code>chiffreCanonique</code>. Restent <code>montantEcrivable</code>, <code>lireMontant</code> (avoir), <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code>, <code>prixLu</code>, la grille de prix (A18) et les trois <code>nombre</code> de l'IA (A24) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. <strong>Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là</strong> : <code>montantMainDoeuvreValide</code> (<code>src/lib/main-doeuvre-devis.ts</code>, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de <code>src/components/atlas/RepartirLaMainOeuvre.tsx</code> (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €), <code>quantiteLue</code> du devis d'arrosage (<code>src/lib/arrosage/devis-du-plan.ts</code>, « 12/03 » vaut 1 203), <code>memeValeur</code> (<code>src/lib/hausse-du-devis.ts</code>) et <code>d()</code> (<code>src/lib/exigibilite-tva.ts</code>). Trop large pour une vague de cinq : la suivante</td>
 <td>relevé, en partie fait</td>
 </tr>
 <tr>

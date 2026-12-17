@@ -11,7 +11,7 @@ import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import { ajouterLignePrix, listerLignesPrix, modifierLignePrix } from "../src/server/repositories/lignes-prix";
-import { nombreDeLigneAdmis } from "../src/lib/montant-ecrivable";
+import { nombreDeLigneLu } from "../src/lib/montant-ecrivable";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void> | void) {
@@ -28,8 +28,8 @@ async function main() {
   console.log("=== Les nombres d'une ligne de devis ===\n");
 
   await essai("la règle : positif, lisible, borné ; les décimales de l'écran passent", () => {
-    for (const ok of ["0", "0.00", "17.50", "0,125", "1 250", "99999999.99"]) assert.equal(nombreDeLigneAdmis(ok), true, ok);
-    for (const ko of ["-1", "-0.01", "abc", "", "Infinity", "1e12", "100000000"]) assert.equal(nombreDeLigneAdmis(ko), false, ko);
+    for (const ok of ["0", "0.00", "17.50", "0,125", "1 250", "99999999.99"]) assert.notEqual(nombreDeLigneLu(ok), null, ok);
+    for (const ko of ["-1", "-0.01", "abc", "", "Infinity", "1e12", "100000000"]) assert.equal(nombreDeLigneLu(ko), null, ko);
   });
 
   const marque = Date.now();
@@ -53,6 +53,20 @@ async function main() {
 
   await essai("une ligne AJOUTÉE avec un montant négatif est refusée", async () => {
     await assert.rejects(ajouterLignePrix(ctx, chantier.id, "Remise cachée", "-100.00"), /nombre négatif/);
+  });
+
+  // **Ce qui s'écrit est ce qui a été lu** (relecture de la vague 2 des
+  // doublons, 17 décembre 2026). Le contrôle lit « 1 234,56 » ou « HT 400 »
+  // comme le calcul du montant ; le dépôt écrivait pourtant le texte reçu, et
+  // PostgreSQL le refusait : une erreur 500 à la place d'une ligne juste.
+  await essai("un prix écrit avec ses milliers s'écrit tel qu'il a été lu", async () => {
+    const r = await modifierLignePrix(ctx, ligne.id, { prixUnitaire: "1 234,56" });
+    assert.deepEqual([r?.prixUnitaire, r?.montant], ["1234.56", "24691.20"]);
+  });
+
+  await essai("une ligne ajoutée « HT 600 », 1,5 fois « 400 € », s'écrit telle qu'elle a été lue", async () => {
+    const l = await ajouterLignePrix(ctx, chantier.id, "Bordure", "HT 600", { quantite: "1,5", prixUnitaire: "400 €" });
+    assert.deepEqual([l.montant, l.quantite, l.prixUnitaire], ["600.00", "1.50", "400.00"]);
   });
 
   await essai("un prix ordinaire passe, et le montant suit la quantité", async () => {

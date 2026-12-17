@@ -321,12 +321,13 @@ async function main() {
     // il part avec le règlement et se relit sur sa ligne.
     await ligne.locator('[data-atlas="moyen-du-reglement"]').selectOption("cheque");
     // **Le bouton lit le montant comme le serveur** (vague 2 des doublons,
-    // 17 décembre 2026) : sa copie grisait « 1 000 », que le serveur accepte,
-    // et laissait passer « 12/03 », qu'il refuse.
+    // 17 décembre 2026) : sa copie (`Number()`) grisait « 1 000 », que le
+    // serveur accepte, et allumait « 1e3 », qu'il refuse. (« 12/03 », lui,
+    // était déjà grisé : la relecture l'a vu, le premier jet l'affirmait.)
     await caseMontant.fill("1 000");
     assert.ok(await bouton.isEnabled(), "« 1 000 » grise le bouton alors que le serveur l'accepte");
-    await caseMontant.fill("12/03");
-    assert.ok(!(await bouton.isEnabled()), "« 12/03 » allume le bouton alors que le serveur le refuse");
+    await caseMontant.fill("1e3");
+    assert.ok(!(await bouton.isEnabled()), "« 1e3 » allume le bouton alors que le serveur le refuse");
     await caseMontant.fill("600");
     await bouton.click();
 

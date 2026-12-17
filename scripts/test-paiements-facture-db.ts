@@ -254,10 +254,14 @@ async function main() {
     // 1 000 €. Une seule lecture désormais (`montantLu`), pour juger et écrire.
     const ctx = await contexte("lu-ecrit");
     const facture = await factureEmise(ctx, "1200.00");
+    // « 1e3 » d'abord, quand 1 440 € restent dus : plus tard, le reste dû
+    // suffirait à le refuser, et le contrôle ne prouverait plus rien (la
+    // relecture l'a vu sur le premier jet).
+    const refuse = await noterPaiement(ctx, facture.id, { date: "2026-08-19", montant: "1e3" });
+    assert.strictEqual(refuse.ok, false, "« 1e3 » a été accepté");
+    assert.match(refuse.ok ? "" : refuse.raison, /nombre positif/);
     assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1,005" })).ok);
     assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-21", montant: "1 234,56" })).ok);
-    const refuse = await noterPaiement(ctx, facture.id, { date: "2026-08-22", montant: "1e3" });
-    assert.strictEqual(refuse.ok, false, "« 1e3 » a été accepté");
     assert.deepStrictEqual((await reglementsRecus(ctx, facture.id)).map((g) => g.montant), ["1.01", "1234.56"]);
 
     // La facture en cours : l'acompte reçu posé, puis corrigé.

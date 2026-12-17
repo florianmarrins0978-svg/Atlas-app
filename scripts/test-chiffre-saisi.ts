@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import Decimal from "decimal.js";
 import { chiffreCanonique, chiffreLisible } from "../src/lib/chiffre-saisi";
 import { montantLu } from "../src/lib/import-tarifs";
+import { nombreDeLigneLu } from "../src/lib/montant-ecrivable";
+import { montantDeLaLigne } from "../src/lib/montant-de-ligne";
 import { normaliser } from "../src/app/chantiers/[id]/devis-complet/ChampsDuDevis";
 
 /**
@@ -110,6 +112,35 @@ cas("un montant se lit par la lecture des chiffres, puis se borne et s'arrondit 
   assert.equal(montantLu("1,005"), "1.01");
   assert.equal(montantLu("99 999 999,99"), "99999999.99");
   assert.equal(montantLu("12 50"), null);
+});
+
+cas("le HT, le TTC et l'euro se lisent avant comme après le nombre, dans n'importe quel ordre", () => {
+  // Trouvé par la relecture de la vague 2 : la lecture des tarifs les retirait
+  // où qu'ils soient, celle-ci seulement « € » devant et « € HT » derrière.
+  // « HT 400 » ou « 400 HT € » d'un tableau de fournisseur n'étaient plus lus.
+  assert.equal(chiffreCanonique("HT 400"), "400");
+  assert.equal(chiffreCanonique("TTC 1 250,00"), "1250");
+  assert.equal(chiffreCanonique("400 HT €"), "400");
+  assert.equal(chiffreCanonique("€ HT 12,50"), "12.5");
+  assert.equal(montantLu("400 HT €"), "400.00");
+  // Seulement AUTOUR : au milieu, ce n'est plus un nombre écrit.
+  assert.equal(chiffreCanonique("12€50"), null);
+  assert.equal(chiffreCanonique("12 HT 50"), null);
+  assert.equal(chiffreCanonique("HT"), null);
+});
+
+cas("le contrôle d'une ligne de devis lit le nombre comme le calcul de son montant", () => {
+  // Trouvé par la relecture de la vague 2 : le contrôle lisait par `Number()`,
+  // le montant par `chiffreCanonique`. « 1e3 » passait le contrôle, s'écrivait
+  // 1 000 € en prix unitaire, et le montant de la ligne se calculait 0,00 €.
+  for (const texte of ["1e3", "0x10", "Infinity", "12 50", "12/03", "-5", "", "douze"]) {
+    assert.equal(nombreDeLigneLu(texte), null, `« ${texte} » passe le contrôle d'une ligne`);
+  }
+  for (const texte of ["0", "0,125", "1 234,56", "1.234,56", "8 €", "1250", "99 999 999,99"]) {
+    const lu = nombreDeLigneLu(texte);
+    assert.equal(lu, chiffreCanonique(texte), `« ${texte} » : le contrôle ne rend pas ce que la lecture lit`);
+    assert.equal(montantDeLaLigne("1", texte), new Decimal(lu ?? "NaN").toDecimalPlaces(2).toFixed(2), `« ${texte} » : contrôle et montant ne lisent pas le même nombre`);
+  }
 });
 
 console.log(echecs === 0 ? "\nTout est vert." : `\n${echecs} échec(s).`);

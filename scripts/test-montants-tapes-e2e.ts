@@ -21,7 +21,8 @@ import { ADRESSE } from "./_adresse";
 // et l'on lit ce que la BASE a gardé, ou ce que l'écran calcule.
 //
 // Ce qui était faux avant la vague, et que chaque cas refait :
-//   le devis   « 1 234,56 » dans un prix de ligne s'écrivait 0 ;
+//   le devis   « 1 234,56 » dans un prix de ligne s'écrivait 0 ; tapé dans la
+//              ligne ouverte d'un devis vide, il ne s'écrivait pas du tout ;
 //   le paiement « 1,005 » s'écrivait 1,00 € ; « 1e3 » s'écrivait 1 000 € ;
 //   le ticket  « 12/03 » valait 1 203 €, et sa TVA de 200,50 € s'ajoutait.
 
@@ -88,6 +89,31 @@ async function main() {
       page
     );
     assert.deepEqual(ligne, { pu: "1234.56", montant: "2469.12" }, `la base a gardé ${JSON.stringify(ligne)}`);
+  });
+
+  await cas("le devis vide : « 1 234,56 » tapé dans la ligne ouverte d'avance, avant la description, fait naître la ligne", async () => {
+    // Trouvé par la relecture de la vague 2 : la question « y a-t-il quelque
+    // chose à écrire ? » lisait le prix par `Number()`, qui ne lit pas
+    // « 1 234,56 ». La ligne ne naissait pas, et le prix tapé se perdait.
+    const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} ligne ouverte` });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} ligne ouverte`, clientId: client.id });
+    await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+    await page.goto(`${BASE}/chantiers/${chantier.id}/devis-complet`, { waitUntil: "networkidle" });
+    const prix = page.getByLabel("Prix unitaire 1", { exact: true });
+    await prix.waitFor({ state: "visible", timeout: 20_000 });
+    assert.equal((await page.getByLabel("Description 1", { exact: true }).innerText()).trim(), "", "la ligne ouverte n'est pas vide");
+    await prix.fill("1 234,56");
+    await prix.press("Tab");
+    const ligne = await relire(
+      async () =>
+        (await pool.query<{ pu: string; montant: string }>(
+          `SELECT prix_unitaire::text AS pu, montant::text AS montant FROM lignes_prix WHERE chantier_id = $1`,
+          [chantier.id]
+        )).rows[0],
+      (l) => l !== undefined,
+      page
+    );
+    assert.deepEqual(ligne, { pu: "1234.56", montant: "1234.56" }, `la base a gardé ${JSON.stringify(ligne)}`);
   });
 
   // Une facture partie de 1 440 € TTC, comme celle du plafond des espèces.

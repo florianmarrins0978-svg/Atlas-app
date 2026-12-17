@@ -41947,7 +41947,7 @@ le refus d'un paiement et s'écrivait 1 000 € ; « 1,005 » était accepté po
 **La règle.** `chiffreCanonique` (`src/lib/chiffre-saisi.ts`) est LA lecture
 d'un nombre tapé : les espaces des milliers (U+0020, U+00A0, U+202F), le point
 des milliers quand la virgule des centimes le suit, l'euro, EUR, HT et TTC
-autour ; elle refuse la notation scientifique, l'hexadécimal, des chiffres
+autour, devant ou derrière et dans n'importe quel ordre ; elle refuse la notation scientifique, l'hexadécimal, des chiffres
 séparés par autre chose (« 12/03 », « 12 50 », « 12€50 »). Elle rend une chaîne
 décimale, jamais un nombre à virgule. Les lecteurs d'un sens précis s'écrivent
 dessus et n'ajoutent que leurs bornes :
@@ -41957,6 +41957,8 @@ dessus et n'ajoutent que leurs bornes :
 | `nombreSaisi` | un nombre pour l'écran du devis (quantité, prix de ligne, remise négative) ; ce qui ne se lit pas y vaut encore 0, sans refus visible |
 | `montantLu` (`import-tarifs.ts`) | un prix : positif, sous 100 000 000 €, deux décimales |
 | `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux |
+| `nombreDeLigneLu` (`montant-ecrivable.ts`) | un nombre de ligne de devis venu d'une requête : positif ou nul, sous ce que la colonne tient ; il rend ce qu'il a lu, et le dépôt des lignes écrit ce nombre-là |
+| `ligneOuverteAEcrire` (`ligne-ouverte-devis.ts`) | rien : la ligne ouverte d'un devis vide naît dès qu'un prix ou une quantité se lit |
 
 **Pourquoi le « % » n'est pas une unité de `chiffreCanonique`.** Retiré comme
 l'euro, « 20 % » deviendrait un montant de 20 ; la lecture d'un tableau de
@@ -41968,7 +41970,11 @@ lui-même, le temps d'une règle des taux (`tauxLu`, cas 5 de l'inventaire).
 écriture qui relit en nombre à virgule ne parlent pas du même montant. Le
 paiement d'une facture lit une fois par `montantLu`, refuse sur cette valeur,
 et l'écrit telle quelle ; l'écran lit de même pour son bouton, « Tout le
-reste » et le plafond des espèces.
+reste » et le plafond des espèces. Une ligne de devis aussi : son contrôle
+lisait par `Number()` et son montant par `chiffreCanonique`, si bien qu'après
+le cas 3 une requête forgée « 1e3 » écrivait 1 000 € de prix et 0,00 € de
+montant ; et le texte reçu partait tel quel en base, où « 1 234,56 », admis,
+faisait une erreur 500 (trouvé par la relecture indépendante du lot).
 
 **Le chiffrage compte comme le devis qu'il prépare.** `moteur.ts` arrondit
 chaque part au centime avant la suivante et prend sa TVA et son TTC à
@@ -41979,9 +41985,12 @@ TTC ne s'additionnaient pas 27 718 fois sur 64 960.
 des deux refus de paiement, `montantPropre` et la copie en ligne de
 `paiements-facture.ts`, ses trois `Number(montant).toFixed(2)`, le tri des
 caractères de `montantSaisi`, `nombre` de `ChampsDuDevis.tsx`, les lectures
-des deux écrans de paiement, la TVA recopiée du chiffrage.
+des deux écrans de paiement, la TVA recopiée du chiffrage, la lecture par
+`Number()` de `nombreDeLigneAdmis` (devenu `nombreDeLigneLu`) et de
+`ligneOuverteAEcrire`, `exigerNombresDeLigne` et l'écriture du texte reçu.
 
 **Ce qui reste à part**, et que l'inventaire tient : onze lecteurs d'un montant
-(`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `prixLu`…), six
-d'un taux, et les trois `nombre` des lectures de l'IA, qui collent encore les
+(`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `prixLu`,
+`montantMainDoeuvreValide`, la saisie de `RepartirLaMainOeuvre`, la quantité du
+devis d'arrosage…), six d'un taux, et les trois `nombre` des lectures de l'IA, qui collent encore les
 chiffres (`docs/doublons-et-rustines.md`, cas 5).

@@ -12,7 +12,7 @@ import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import { memeValeur } from "../../lib/hausse-du-devis";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
-import { nombreDeLigneAdmis } from "../../lib/montant-ecrivable";
+import { nombreDeLigneLu } from "../../lib/montant-ecrivable";
 import { estLaLigneDeSonEquipe, partsAppliquees, sansLaPartDeSonEquipe, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import { ActionRefuseeError } from "../garde-action";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
@@ -28,11 +28,22 @@ import {
   type LigneDuForfait,
 } from "../../lib/lier-en-forfait";
 
-/** Refuse avant toute écriture un nombre qu'aucun écran n'envoie (`nombreDeLigneAdmis`). */
-function exigerNombresDeLigne(...nombres: (string | undefined)[]): void {
-  if (nombres.some((n) => n !== undefined && !nombreDeLigneAdmis(n))) {
-    throw new ActionRefuseeError("écrire sur une ligne un nombre négatif, illisible ou démesuré");
-  }
+/**
+ * Lit un nombre de ligne comme le calcul de son montant le lit
+ * (`nombreDeLigneLu`), et refuse avant toute écriture ce qu'aucun écran
+ * n'envoie. **Ce qui s'écrit est ce qui a été lu** : le texte reçu partait tel
+ * quel en base, et « 1 234,56 », admis par le contrôle et compté 1 234,56 €
+ * dans le montant, faisait refuser la ligne par PostgreSQL, une erreur 500
+ * (relecture de la vague 2 des doublons, 17 décembre 2026).
+ */
+function nombreDeLigne(n: string): string;
+function nombreDeLigne(n: string | undefined): string | undefined;
+function nombreDeLigne(n: string | null | undefined): string | null | undefined;
+function nombreDeLigne(n: string | null | undefined): string | null | undefined {
+  if (n === null || n === undefined) return n;
+  const lu = nombreDeLigneLu(n);
+  if (lu === null) throw new ActionRefuseeError("écrire sur une ligne un nombre négatif, illisible ou démesuré");
+  return lu;
 }
 
 /**
@@ -159,15 +170,16 @@ async function insererLigne(
   montant: string,
   options?: OptionsDeLigneNeuve
 ) {
-  exigerNombresDeLigne(
-    montant,
-    options?.quantite,
-    options?.prixUnitaire,
-    options?.partMainDoeuvre ?? undefined,
-    options?.joursMainDoeuvre ?? undefined,
-    options?.partAncienne ?? undefined,
-    options?.partGrille ?? undefined
-  );
+  montant = nombreDeLigne(montant);
+  options = options && {
+    ...options,
+    quantite: nombreDeLigne(options.quantite),
+    prixUnitaire: nombreDeLigne(options.prixUnitaire),
+    partMainDoeuvre: nombreDeLigne(options.partMainDoeuvre),
+    joursMainDoeuvre: nombreDeLigne(options.joursMainDoeuvre),
+    partAncienne: nombreDeLigne(options.partAncienne),
+    partGrille: nombreDeLigne(options.partGrille),
+  };
   const existantes = await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId));
   const sansTva = await sansTvaSurLeChantier(tx, chantierId);
   const [row] = await tx
@@ -251,7 +263,12 @@ async function reecrireLigne(
   data: DonneesDeLigne,
   duServeur?: DuServeur
 ) {
-  exigerNombresDeLigne(data.montant, data.quantite, data.prixUnitaire);
+  data = {
+    ...data,
+    montant: nombreDeLigne(data.montant),
+    quantite: nombreDeLigne(data.quantite),
+    prixUnitaire: nombreDeLigne(data.prixUnitaire),
+  };
   // **Les deux sens de l'invariant `montant = quantité × prix unitaire`.**
   //
   // De bas en haut : un montant modifié seul (écran Prix, où c'est le seul
@@ -920,7 +937,7 @@ export async function poserLesPartsDeMainDoeuvre(
       lues.map((l) => ({ id: l.id, quantite: l.quantite, prixUnitaire: base(l).prixUnitaire, partMainDoeuvre: base(l).partMainDoeuvre })),
       parts
     );
-    if (repris.some((r) => !nombreDeLigneAdmis(r.montant) || !nombreDeLigneAdmis(r.prixUnitaire))) {
+    if (repris.some((r) => nombreDeLigneLu(r.montant) === null || nombreDeLigneLu(r.prixUnitaire) === null)) {
       return { ok: false, raison: "Cette main d'œuvre ferait un prix démesuré. Vérifiez le calcul." };
     }
     const posees: (TravailRepris & { joursMainDoeuvre: string | null })[] = [];
