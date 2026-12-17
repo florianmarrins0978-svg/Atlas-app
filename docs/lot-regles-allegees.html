@@ -296,7 +296,7 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>15</td>
+<td>24</td>
 </tr>
 <tr>
 <td>fichiers relus à chaque session</td>
@@ -476,7 +476,39 @@
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>À remplir après le contrôle de niveau 2.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npm run niveau</code></td>
+<td>niveau 2 (l'outillage), aucun écran atteint</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code>, base montée (<code>source scripts/monter-base-locale.sh</code>), sur l'arbre final</td>
+<td>vert : types, lint, mémoire du dépôt, atelier, <strong>728 suites sur 728</strong></td>
+</tr>
+<tr>
+<td>le même contrôle, avant les corrections de la revue</td>
+<td>vert, 728 sur 728 ; périmé par les corrections, d'où le second passage</td>
+</tr>
+<tr>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td>vert ; rouge sur la première passe (sa phrase coupée sur deux lignes, deux chemins du rappel retiré dans <code>CHANGELOG.md</code>), corrigé</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-garde-fusion-main.ts</code>, <code>test-garde-doublons.ts</code></td>
+<td>rouges d'abord : les dépendances n'étaient pas installées dans ce conteneur (<code>Cannot find package 'typescript'</code>) ; verts après <code>npm ci</code> (95 et 10 cas)</td>
+</tr>
+<tr>
+<td>Les suites navigateur</td>
+<td>aucune : aucun écran atteint</td>
+</tr>
+<tr>
+<td>La batterie entière</td>
+<td>pas jouée : le niveau 2 ne la demande pas</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>

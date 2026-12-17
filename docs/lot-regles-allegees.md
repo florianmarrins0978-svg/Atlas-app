@@ -74,7 +74,7 @@ Puis ses choix : « Version courte : oui », quinze règles à supprimer (12, 21
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 15 |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 24 |
 | fichiers relus à chaque session | `grep -c "^@" CLAUDE.md` (plus `CLAUDE.md` lui-même) | 6 |
 | lignes de ces six fichiers, avant | `git show origin/main:<fichier> \| wc -l` | 2545 |
 | lignes de ces six fichiers, après | `wc -l CLAUDE.md AGENTS.md .claude/rules/{testing,migrations,deployment-safety,regarder-l-ecran}.md` | 397 |
@@ -120,7 +120,15 @@ Le skill `revue-des-oublis`, sur le diff et les trois premières sections : trei
 
 ## Les contrôles
 
-À remplir après le contrôle de niveau 2.
+| Contrôle | Résultat |
+|---|---|
+| `npm run niveau` | niveau 2 (l'outillage), aucun écran atteint |
+| `npm run verifier:avant-fusion`, base montée (`source scripts/monter-base-locale.sh`), sur l'arbre final | vert : types, lint, mémoire du dépôt, atelier, **728 suites sur 728** |
+| le même contrôle, avant les corrections de la revue | vert, 728 sur 728 ; périmé par les corrections, d'où le second passage |
+| `node scripts/verifier-memoire.mjs` | vert ; rouge sur la première passe (sa phrase coupée sur deux lignes, deux chemins du rappel retiré dans `CHANGELOG.md`), corrigé |
+| `npx tsx scripts/test-garde-fusion-main.ts`, `test-garde-doublons.ts` | rouges d'abord : les dépendances n'étaient pas installées dans ce conteneur (`Cannot find package 'typescript'`) ; verts après `npm ci` (95 et 10 cas) |
+| Les suites navigateur | aucune : aucun écran atteint |
+| La batterie entière | pas jouée : le niveau 2 ne la demande pas |
 
 ## La mesure
 
