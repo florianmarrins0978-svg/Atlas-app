@@ -12,7 +12,7 @@ avoir que des corrections à la racine. »*
 | 2. Le partenaire après la dictée, sans marge ni gars | **Corrigé, avec les pièces de la feuille, aucune copie** | le calcul du partenaire écrit deux fois, à l'écran et au serveur | `src/components/atlas/PartenairesDeLaMainOeuvre.tsx` |
 | 3. Ta ligne perdue, rejouée par chaque porte | **Une porte de plus trouvée : l'assistant. Corrigé à la racine** | quatre écritures du même chiffre à l'écran du devis | `src/lib/recaler-sur-la-base.ts` |
 | 4. Le téléchargement rouge une fois sur sept | **Rejoué 70 fois, jamais tombé. Aucune correction inventée** | rien : sans rouge qui se rejoue, rien à corriger | `scripts/test-telecharger-document-e2e.ts` |
-| Une seule batterie | BATTERIE_VERDICT | | voir « La batterie » |
+| Une seule batterie | **Verte pour les quatre points.** Un seul rouge, celui du logo, déjà rouge sur `main` hier : rejoué sur `main` et sur le lot, même sort des deux côtés | rien | voir « La batterie » |
 
 ## Point 1 : chaque saisie dit « c'est enregistré »
 
@@ -113,10 +113,24 @@ Avant la batterie, 17 suites du devis rejouées au doigt : **17 sur 17 vertes**.
 
 ## La batterie
 
-BATTERIE_DETAIL
+Jouée le 17 décembre 2026, une seule fois pour les quatre points. Une première tentative s'est arrêtée à mi-chemin, sans un rouge : la machine a redémarré. Elle a été relancée telle quelle.
+
+| Étape | Résultat |
+|---|---|
+| types, style, construction, mémoire du dépôt, fournisseurs d'IA | vertes |
+| suites base de données | **725 sur 725** |
+| suites navigateur | **251 sur 252** |
+| connexion derrière un proxy | verte |
+
+Le téléchargement du point 4 (`test-telecharger-document-e2e`) y est vert, comme les 17 suites du devis.
+
+**Le seul rouge : `test-placer-mon-logo-e2e`**, cas « une photo couchée par son téléphone se range debout ». Il est déjà rouge sur `main` depuis hier, noté dans `TODO.md` (« cause non trouvée ») ; ce lot n'y change que la déclaration d'écriture des actions du logo, et le rouge l'a précédée. Rejoué seul sur la base de `main` puis sur ce lot (`verifier-rouge-prealable.ts`) : **vert des deux côtés**. Verdict du garde-fou : aucune régression nouvelle, la fusion est ouverte.
+
+Ce rouge n'est pas corrigé ici : il sort des quatre points, et sa cause n'est pas trouvée. Je n'ai rien inventé pour le faire taire.
 
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
 | le nom du client, l'adresse et tes coordonnées sur l'écran du devis, après l'assistant (même défaut que le point 3) | moi, au lot suivant, avec un test rouge d'abord |
+| le rouge du logo couché, qui ne tombe qu'au milieu de la batterie : cause toujours pas trouvée | moi, sur ton « oui », dans un lot à lui |

@@ -1,12 +1,12 @@
 # Prochaines tâches
 
-## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : CODÉS, UNE BATTERIE À JOUER SUR SON « OUI » DÉJÀ DONNÉ, PUIS `main`
+## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : BATTERIE VERTE, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS SUR L'ÉCRAN DU DEVIS
 
 `ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3), une seule pour les quatre points, puis `main` |
+| ~~à jouer~~ | **jouée le 17 décembre 2026**, une seule pour les quatre points : 725 sur 725 suites base, 251 sur 252 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`), même sort des deux côtés |
 | point 1 | toute écriture se déclare (`declarerLEcriture`), contrôle sur tous les fichiers d'action (§717) |
 | point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
 | point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
@@ -53,6 +53,9 @@ Le cas « une photo couchée par son téléphone se range debout » tombe sur «
 | rien, sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) | verte des deux côtés |
 | rien (rattrapage sans suites base) | verte |
 | suites base, puis les 249 suites navigateur (batterie du lot devis, 16 décembre au soir) | rouge, même message |
+| suites base, puis les 252 suites navigateur (batterie des quatre points, 17 décembre, vers 2 h UTC) | rouge, même message ; seule sur `main` puis sur le lot : verte des deux côtés |
+
+**Ce que le journal du serveur a dit le 17 décembre**, lu après la batterie des quatre points : aucune ligne « Enregistrement de l'image du fond impossible », donc l'action n'a pas levé. Une photo de « logo d'entreprise » a été nettoyée à 02:17:23 UTC, seul bloc retiré `APP2` ; la photo couchée est le seul JPEG que cette suite envoie. Si c'était elle (probable, pas prouvé : le journal de la suite n'a pas d'heure), elle est arrivée sans `APP1`, donc déjà repeinte debout par l'écran (`logoPret`). Si l'action a refusé, c'est par un des retours muets d'`imageRecue` (la limite de téléversement, la photo couchée, l'image illisible), qui ne journalisent rien. **Prochain geste, avant toute hypothèse** : rendre ces trois refus bavards (`AGENTS.md`), puis rejouer `npm test` et cette suite seule.
 
 Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
 
