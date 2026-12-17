@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## LES RÈGLES DU DÉPÔT ALLÉGÉES (17 décembre 2026)
+
+`docs/lot-regles-allegees.md`.
+
+| | |
+|---|---|
+| fait | 2 545 lignes de règles lues à chaque session, 397 maintenant (145 072 octets, 20 712) ; ses quinze suppressions, puis celles qu'il a déléguées |
+| ouvert, retiré des règles sur sa décision | **le démarrage de son espace sert le code neuf même si une migration a échoué** : il construit et bascule sans lire leur verdict ; seule la fiche le dit. Le mécanisme sûr (migrations vertes, puis construction, puis bascule ; sinon l'ancienne version continue de servir) attend sa décision |
+| ouvert, retiré des règles sur sa décision | **le verrou de la batterie est un seul fichier à la racine** (`.atlas-batterie-en-cours.json`) : deux ateliers ne peuvent pas mesurer en même temps. Ne jamais forcer le verrou d'une autre session (`rendre --force` efface sa mesure) |
+| ouvert, né de ce lot | six commentaires de `src/` citent une règle que ce lot a retirée : « jamais de règle dupliquée » (l'ancien §3, devenu « pas de doublon », la première règle) dans cinq fichiers (`git grep -n "amais de règle dupliquée" -- src`), et l'ancien §2 bis (les textes venus de ChatGPT) dans `src/lib/reprise-des-prix.ts`. Les corriger touche l'argent (`factures.ts`, `reprise-des-prix.ts`), donc le niveau 3 : au prochain lot qui ouvre ces fichiers. Ceux de `scripts/` et `.claude/` sont corrigés, sauf deux que le calcul du niveau classe « sessions » (niveau 3) : `scripts/ouvrir-session.mjs:20` (§1.0, à lire §1) et `scripts/test-preparer-sessions.ts:149` (« jamais de règle dupliquée ») |
+| ouvert, préexistant | quatre renvois visaient déjà une section absente sur `origin/main` : `CLAUDE.md` §10 (deux fois), §217, §3 quinquies |
+
 ## DEUX RESTES DU LOT OUTILLAGE DU 17 DÉCEMBRE 2026 (`docs/lot-outillage-voir-et-pages.md`)
 
 | | |

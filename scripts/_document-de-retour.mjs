@@ -270,7 +270,7 @@ export function messageDuRetour({ documents }) {
     ...GABARIT.split("\n").map((l) => `    ${l}`),
     "",
     "La revue indépendante se joue avec le skill revue-des-oublis, à la fin du lot.",
-    "Un lot de documents seuls n'en a pas besoin (CLAUDE.md, la première règle)."
+    "Un lot de documents seuls n'en a pas besoin (CLAUDE.md §2 bis)."
   );
   return lignes;
 }
