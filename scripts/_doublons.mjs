@@ -187,7 +187,9 @@ export const DETTE_LOCALE = {
   jourNumerique: 1,
   lendemain: 1,
   libelleDuree: 1,
-  lireMontant: 1,
+  // `lireMontant: 1` est sorti le 17 décembre 2026 (vague 2, la revue des
+  // oublis) : la lecture locale de la grille de prix est remplacée par
+  // `montantLu`, côté serveur comme côté écran.
   messageAttente: 1,
   moisDecale: 1,
   natureDeLaCle: 1,

@@ -27,7 +27,6 @@ import {
 import { lireConditions, lignesConditionsFacture, type ConditionsLues } from "@/lib/conditions-documents";
 import { enEuros } from "@/lib/euros";
 import { totauxAvecReduction } from "@/lib/reduction-devis";
-import Decimal from "decimal.js";
 
 // LA FACTURE — le même papier que le devis, sa planche du 14 septembre 2026
 // (`appli/le-papier-devis-et-facture.html`) : *« il faut uniformiser les deux
@@ -165,19 +164,21 @@ function notesEnGras(data: FacturePdfData): string[] {
  * ce chiffre que le client reprend pour son crédit d'impôt. Avec plusieurs
  * taux, rien ne dit lequel porte la main d'œuvre : la ligne se tait plutôt
  * que d'inventer (`docs/AGENT.md` §3).
+ *
+ * **Le TTC se compte par LA règle des totaux** (vague 2 des doublons,
+ * 17 décembre 2026) : le HT remisé arrondi, puis sa TVA. Recalculé ici d'un
+ * trait à pleine précision, il donnait 98,11 € là où la règle du papier donne
+ * 98,10 € (99,99 € remisés de 7 %, à 5,5 %).
  */
 function informations(data: FacturePdfData): string[] {
   if (!data.mainDoeuvreHt) return [];
-  const { parTaux } = totauxAvecReduction(data.lignes, data.tauxTva, data.reductionPourcent ?? null);
+  const remise = data.reductionPourcent ?? null;
+  const { parTaux } = totauxAvecReduction(data.lignes, data.tauxTva, remise);
   if (parTaux.length !== 1) return [];
-  const remise = data.reductionPourcent ? new Decimal(data.reductionPourcent) : new Decimal(0);
-  const ttc = new Decimal(data.mainDoeuvreHt)
-    .times(new Decimal(1).minus(remise.dividedBy(100)))
-    .times(new Decimal(1).plus(new Decimal(parTaux[0].taux).dividedBy(100)))
-    .toDecimalPlaces(2);
+  const ttc = totauxAvecReduction([{ montant: data.mainDoeuvreHt }], parTaux[0].taux, remise).totalTtc;
   // En franchise, aucune taxe n'est comprise : « TTC » le dirait.
   const taxe = enFranchise(data) ? "" : " TTC";
-  return [`Pour information, montant de la main d’œuvre${taxe} : ${enEuros(ttc.toFixed(2))}.`];
+  return [`Pour information, montant de la main d’œuvre${taxe} : ${enEuros(ttc)}.`];
 }
 
 export async function composerFacturePdf(

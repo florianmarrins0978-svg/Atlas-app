@@ -214,6 +214,20 @@ async function main() {
     assert.equal((await lireGrillePrix(A)).length, avant, "une case inventée a été écrite");
   });
 
+  // Vague 2 des doublons (17 décembre 2026) : la case se lisait par sa propre
+  // lecture et s'écrivait en virgule flottante. « 1,005 » perdait son centime,
+  // « 1e3 » s'écrivait 1 000 €.
+  await test("une case s'écrit telle que LA lecture d'un montant la lit : « 1,005 » vaut 1,01, « 1e3 » n'est pas un prix", async () => {
+    const axes = (await lireGrilles(A)).axes;
+    const cellule = celluleAbattage("au_pied", 15, axes)!;
+    await poserPrixGrille(A, "abattage", cellule.cle, "1,005");
+    assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), "1.01");
+    await poserPrixGrille(A, "abattage", cellule.cle, "1 234,56 €");
+    assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), "1234.56");
+    await poserPrixGrille(A, "abattage", cellule.cle, "1e3");
+    assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), undefined, "« 1e3 » s'est écrit dans la case");
+  });
+
   await test("retirer un travail range ses prix sans les effacer", async () => {
     const g = await lireGrilles(A);
     const perso = g.natures.find((n) => !n.integree)!;

@@ -4,8 +4,8 @@
 lui (`docs/prompt-vague-suivante-doublons.md`). Chaque affirmation porte le
 fichier qui la fonde.
 
-**État : le code des quatre cas, les corrections de la relecture et les vrais
-tests sont faits sur la branche de la session ; la batterie entière suit.**
+**État : le code des quatre cas, les corrections des deux relectures et les
+vrais tests sont faits sur la branche de la session ; la batterie entière suit.**
 Niveau 3 (argent, `npm run niveau`). Rien n'est sur `main`. Les chiffres de la
 batterie s'écriront en §7.
 
@@ -32,21 +32,26 @@ paiement écrit par `toFixed`, le prix « 1 234,56 » qui devient 0, le ticket
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 34 |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 43 |
 | écrans atteints | `npm run niveau` | 87 (les écrans à adresse variable, comme le devis complet d'un chantier, n'y sont pas nommés) |
-| suites sans navigateur qui importent le code touché | `grep -rlE "chiffre-saisi\|montant-ecrivable\|ligne-ouverte-devis\|repositories/lignes-prix\|import-tarifs\|achat-tva\|montant-de-ligne" scripts/test-*.ts \| grep -vc -- "-e2e"` | 97, jouées une à une sur une base montée ici : 97 vertes |
-| suites navigateur qui l'importent | la même, avec `grep -c -- "-e2e"` | 17, dans la batterie ; 3 jouées avant elle (ci-dessous) |
+| suites sans navigateur qui importent un fichier du lot | le motif tiré du diff, `git diff --name-only origin/main...HEAD -- src \| sed -E 's#^src/##; s#\.tsx?$##' \| paste -sd'\|'`, puis `git grep -lE "(<le motif>)\"" -- 'scripts/test-*.ts' \| grep -vc -- "-e2e\."` | 129 ; plus 5 de la première liste, tirée d'un motif écrit de mémoire (montant de ligne, reprise des prix, cadences, garde des doublons, `repository-tests-3`) : 134, jouées une à une sur une base montée ici, **134 vertes** ; et `test-ia-08-orchestrateur`, `test-ia-02-assistant`, qui traversent le chiffrage sans l'importer : vertes |
+| suites navigateur des écrans touchés | les suites navigateur qui importent un fichier du lot (12), plus celles qui ouvrent la feuille de main d'œuvre (`git grep -l "_main-oeuvre-e2e\|feuille-mo\|poser-main-doeuvre" -- 'scripts/test-*-e2e.ts'`), les grilles (`reglages/prix`), le paiement et Ma TVA (`facture/paiement\|termines/tva`) | 42, dans la batterie ; `test-montants-tapes-e2e` (6 sur 6), `test-tva-au-paiement-e2e`, `test-ligne-ouverte-devis-e2e` jouées avant elle |
 | ce qui emploie le dépôt des lignes de devis | `git grep -l "nombreDeLigneLu\\|repositories/lignes-prix" -- src scripts` | 118 |
 | ce qui emploie le dépôt des paiements | `git grep -l "repositories/paiements-facture" -- src scripts` | 46 |
 | ce qui emploie les deux refus de paiement | `git grep -l "exigibilite-tva\\|acomptes-facture" -- src scripts` | 39 |
 | ce qui emploie la lecture d'un nombre tapé | `git grep -l "chiffre-saisi" -- src scripts` | 17 |
-| ce qui emploie `montantLu` | `git grep -l "import-tarifs" -- src scripts` | 21 |
+| ce qui emploie `montantLu` | `git grep -l "import-tarifs" -- src scripts` | 25 |
+| ce qui emploie le papier de la facture | `git grep -l "pdf/facture-pdf" -- src scripts` | 21 |
+| ce qui emploie la grille de prix | `git grep -l "repositories/grille-prix\\|GrillesPrixClient" -- src scripts` | 19 |
+| ce qui emploie le prix dicté | `git grep -l "prestation-structuree" -- src scripts` | 15 |
+| ce qui emploie l'apprentissage de la grille | `git grep -l "services/apprendre-grille" -- src scripts` | 4 |
+| ce qui emploie la feuille de main d'œuvre | `git grep -l "FeuilleMainDoeuvre" -- src scripts` | 7 |
 | ce qui emploie `montantSaisi` | `git grep -l "achat-tva" -- src scripts` | 20 |
 | ce qui emploie la ligne ouverte | `git grep -l "ligneOuverteAEcrire" -- src scripts` | 4 |
 | ce qui emploie le chiffrage | `git grep -l "chiffrage/moteur" -- src scripts` | 2 |
 | les écrans de paiement et ce qui les cite | `git grep -l "EnAttenteDePaiement\\|PaiementClient" -- src scripts` | 9 |
 | noms supprimés encore cités | `git grep -n "nombreDeLigneAdmis\\|exigerNombresDeLigne\\|montantPropre" -- src scripts` | 0 |
-| lectures à la main d'un nombre qui restent (cas 5) | `git grep -nE "replace\(\",\", \"\.\"\)" -- src` | 61 |
+| lectures à la main d'un nombre qui restent (cas 5) | `git grep -nE "replace\(\",\", \"\.\"\)" -- src` | 59 (61 avant la revue des oublis : la grille de prix, serveur et écran) |
 | lectures par `Number(String(…))` dans `src/lib` | `git grep -n "Number(String(" -- src/lib` | 9 |
 | écrans regardés | `npm run voir`, après la batterie | 3 : le devis complet, le paiement d'une facture, Ma TVA |
 
@@ -63,6 +68,11 @@ paiement écrit par `toFixed`, le prix « 1 234,56 » qui devient 0, le ticket
 | relecture : la ligne ouverte lit par `chiffreCanonique` | `git grep -n "Number(String(ligne" -- src` : 0 | `git grep -l "ligneOuverteAEcrire" -- src scripts` : 4 | `test-ligne-ouverte-devis` rouge puis vert ; `test-montants-tapes-e2e`, la ligne ouverte rouge sur 02bf24a, verte sur la branche ; `test-ligne-ouverte-devis-e2e` 6 sur 6 |
 | relecture : les unités se lisent dans tout ordre (`UNITES_AUTOUR`) | `git grep -n "UNITES_AUTOUR" -- src` : 2, sa définition et son emploi | `git grep -l "chiffre-saisi" -- src scripts` : 17 | `test-chiffre-saisi` rouge puis vert ; `test-import-tarifs`, `test-import-tarifs-db`, dans les 97 |
 | relecture : la déclaration du pansement du « % » | `git grep -n "pansement assumé" -- src` : 11, chacun avec sa ligne dans `TODO.md` | `git grep -l "achat-tva" -- src scripts` : 20 | `test-pas-de-pansement` vert ; rien ne change à l'exécution |
+| revue des oublis : la main d'œuvre TTC de la facture par `totauxAvecReduction` | `git grep -n "times(new Decimal(1).plus" -- src` : 0 | `git grep -l "pdf/facture-pdf" -- src scripts` : 21 | `test-papier-devis-facture` rouge puis vert ; les 19 suites du papier une à une (allure, attestation, facture, Factur-X, polices, franchise…) : 19 vertes ; les 134 suites |
+| revue des oublis : le prix dicté arrondi par `montantLu` | `git grep -nE "Number\([^)]*\)\.toFixed\(2\)" -- src/lib` : 3, deux commentaires et `import-tableau.ts:472`, qui suit un motif à deux décimales au plus (exact, pas le même défaut) ; et `src/server/orchestrateur/workflow.ts:78`, la moyenne des prix, déjà à l'inventaire | `git grep -l "prestation-structuree" -- src scripts` : 15 | `test-prestation-structuree` rouge puis vert ; les 134 suites |
+| revue des oublis : la grille de prix lit et écrit par `montantLu`, serveur et écran | `git grep -n "toFixed(2)" -- src/server/repositories/grille-prix.ts src/app/reglages/prix` : 0 | `git grep -l "repositories/grille-prix\|GrillesPrixClient" -- src scripts` : 19 | `test-cases-reglables-db` rouge puis vert ; `test-haie-par-essence-db` ; les 134 suites ; l'écran des grilles dans la batterie (`test-cases-reglables-e2e`, `test-prix-e2e`) |
+| revue des oublis : le prix appris d'un devis se divise en décimal | `git grep -nE "/ [a-zA-Z.]+\)\.toFixed\(2\)" -- src` : 1, la moyenne des prix (`workflow.ts:78`), à l'inventaire | `git grep -l "services/apprendre-grille" -- src scripts` : 4 | `test-haie-par-essence-db` rouge puis vert ; `test-devis-grilles`, `test-dictee-devis-identite-db`, dans les 134 |
+| revue des oublis : le prix du jour de la main d'œuvre par `montantLu` | `git grep -n "quantiteTapee(" -- src` : 3, des quantités (A26, à l'inventaire) | `git grep -l "FeuilleMainDoeuvre" -- src scripts` : 7 | `test-montants-tapes-e2e` rouge puis vert (6 sur 6) ; les suites navigateur de la feuille dans la batterie (`test-feuille-main-oeuvre-e2e`, `test-main-oeuvre-barre-e2e`, `test-planche-b-devis-e2e`…) |
 
 Et partout : `npx tsc --noEmit` à 0, ESLint à 0 sur les fichiers touchés, les
 cinq gardes et `verifier:memoire` verts.
@@ -126,7 +136,7 @@ ceux qui s'en servaient **avant** la correction suivante.
 
 | Ce qui était faux | La règle gardée | Ce que la correction a supprimé | Le test rouge, puis vert | Ce qui a été rejoué pour voir que rien n'a cassé ailleurs |
 |---|---|---|---|---|
-| **1. Le chiffrage** (`src/server/chiffrage/moteur.ts`) : chaque montant arrondi depuis la valeur exacte, et sa propre TVA. 1,5 j × 150,08 € à 12,5 % de marge : 292,64 € HT plus 58,53 € de TVA, TTC annoncé 351,16 € | `totauxAvecReduction`, `src/lib/reduction-devis.ts`, la règle du devis que le chiffrage prépare ; chaque part arrondie au centime avant d'entrer dans la suivante | le calcul de la TVA et du TTC recopié dans `moteur.ts` | `scripts/test-chiffrage-qui-s-additionne.ts` (neuf) : 7 cas rouges, 27 718 sur 64 960 ; puis vert, 0 sur 64 960 | ses appelants : `chiffrerChantier`, l'outil de l'assistant `calculer-chiffrage.ts`, l'orchestrateur et `proposition-builder.ts` (le HT proposé devient le montant d'une ligne), le fournisseur d'IA de démonstration. `tsc`, lint, les cinq gardes au vert. Suites base qui le traversent, pour la batterie : `test-ia-06-chiffrage`, `test-ia-08-orchestrateur`, `test-ia-02-assistant` (aucune n'affirme un chiffre du chiffrage) |
+| **1. Le chiffrage** (`src/server/chiffrage/moteur.ts`) : chaque montant arrondi depuis la valeur exacte, et sa propre TVA. 1,5 j × 150,08 € à 12,5 % de marge : 292,64 € HT plus 58,53 € de TVA, TTC annoncé 351,16 € | `totauxAvecReduction`, `src/lib/reduction-devis.ts`, la règle du devis que le chiffrage prépare ; chaque part arrondie au centime avant d'entrer dans la suivante | le calcul de la TVA et du TTC recopié dans `moteur.ts` | `scripts/test-chiffrage-qui-s-additionne.ts` (neuf) : 7 cas rouges, 27 718 sur 64 960 ; puis vert, 0 sur 64 960 | ses appelants : `chiffrerChantier`, l'outil de l'assistant `calculer-chiffrage.ts`, l'orchestrateur et `proposition-builder.ts` (le HT proposé devient le montant d'une ligne), le fournisseur d'IA de démonstration. `tsc`, lint, les cinq gardes au vert. Suites base qui le traversent : `test-ia-06-chiffrage` (elle affirme une TVA de 200,40 € et un TTC de 1 202,40 € : écrit ici d'abord « aucune n'affirme un chiffre », c'était faux, trouvé par la revue des oublis), `test-ia-08-orchestrateur`, `test-ia-02-assistant`, jouées (§7) |
 | **2. Le paiement reçu** (`src/server/repositories/paiements-facture.ts`) : lu en décimal par le refus, en nombre à virgule par l'écriture | `montantLu`, `src/lib/import-tarifs.ts`, pour le refus ET l'écriture : ce qui est écrit est exactement ce que le refus a lu | la lecture propre de `refusDuPaiement` (`exigibilite-tva.ts`) et de `refusDuReglementRecu` (`acomptes-facture.ts`) ; la lecture recopiée en ligne dans `noterPaiementDans` ; `montantPropre` ; les trois `Number(montant).toFixed(2)` ; la lecture de l'écran du paiement (`PaiementClient.tsx`) | `test-exigibilite-tva.ts`, `test-papier-devis-facture.ts` (cas neufs, rouges puis verts) ; `test-paiements-facture-db.ts` (cas neuf sur les trois portes : « 1,005 » écrit 1.01, « 2,675 » 2.68, « 1,255 » 1.26, « 1e3 » refusé), **commité seul avant la correction** (c1a02de) pour qu'on le voie rouge à la batterie | 8 suites sans base vertes (`test-acces-roles`, `test-dossier-trois-fichiers`, `test-exigibilite-tva`, `test-fec-au-hasard`, `test-papier-devis-facture`, `test-plafond-des-especes`, `test-tva-par-taux`, `test-virement-en-mots`), `tsc`, lint, gardes. Pour la batterie : 25 suites base (règlements, factures, avoirs, dossier du comptable, FEC, rappels, banque…) et 5 suites navigateur (`test-avoir-et-non-payee`, `test-papier-facture`, `test-plafond-des-especes`, `test-tva-au-paiement`, `test-tva-virement-de-la-banque`) |
 | **3. Un nombre tapé** (`src/lib/chiffre-saisi.ts`) : la lecture du devis ignorait les espaces et le point des milliers et l'euro, et acceptait « 1e3 » ; celle des prix avait sa propre version | `chiffreCanonique` : espaces des milliers (y compris les deux espaces insécables), point des milliers suivi de la virgule, euro, EUR, HT et TTC autour ; « 1e3 », « 0x10 », « 12 50 », « 12€50 » refusés. `montantLu` s'écrit dessus (positif, sous 100 000 000 €, deux décimales) | la lecture propre de `montantLu` (unités, milliers, motif) ; `nombre`, exportée par `ChampsDuDevis.tsx`, qui ne faisait qu'appeler `nombreSaisi` (le compteur des copies locales baisse de 9 : voir §6) | `scripts/test-chiffre-saisi.ts` (neuf) : 7 cas rouges sur 8, puis vert | 193 suites citent ces lecteurs. 35 suites sans base vertes (prix, import des pièces et des tarifs, devis fournisseur lu, facture lue, montant de ligne, reprise des prix, prix d'achat, FEC, TVA par taux…), `tsc`, lint, gardes. Pour la batterie : 60 suites base et 98 suites navigateur |
 | **4. Le montant d'un ticket** (`src/lib/achat-tva.ts`) : tout ce qui n'est pas chiffre retiré, le reste collé | `chiffreCanonique`, puis l'arrondi décimal au centime | le tri des caractères et `Math.round(n * 100) / 100` | `scripts/test-achat-tva.ts` (cas neuf : « 12/03 » rouge à 1 203, puis refusé ; `tvaDuTicket("12/03", 50)` ne rend plus rien) | 12 suites sans base vertes (`test-achat-tva`, `test-plafond-des-especes`, `test-photo-entrante`, `test-document-a-lire`…), `tsc`, lint, gardes. Pour la batterie : 4 suites base (`test-assistant-joint-les-pieces-db`, `test-reglement-panne-de-base`, `test-roles-capacites-db`, `test-ticket-en-pdf`) et 23 suites navigateur (Ma TVA, le comptable, la facture, le planning) |
@@ -156,11 +166,27 @@ texte juste avant et rend le bon message ; un « "" » qui passerait quand même
 serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont
 appelés que par ce dépôt.
 
+## 3 ter. Ce que la revue des oublis a fait corriger
+
+Le skill `revue-des-oublis`, sur le lot fini, a rendu douze trouvailles. Chacune
+a été lue dans le code avant d'être crue (le fichier et la ligne sont dans la
+colonne de gauche). Quatre étaient le même défaut que les cas 1, 2 et 4,
+ailleurs : corrigées à la racine, chacune avec son test rouge.
+
+| Ce qu'elle a trouvé, lu dans le code | La correction, à la racine | Ce que la correction a supprimé | Le test rouge, puis vert |
+|---|---|---|---|
+| **Le prix du jour de la feuille de main d'œuvre** (`src/components/atlas/FeuilleMainDoeuvre.tsx`, `const tarifLu = quantiteTapee(tarif)`) se lisait comme une quantité, tout ce qui n'est pas chiffre retiré : « 12/03 » valait 1 203 € le jour, « 1e3 » 13 €. Le même défaut que le cas 4 | `montantLu`, et l'écran garde son texte (« × 450 € ») | la lecture du prix par `quantiteTapee` et ses trois `String(tarifLu)` | `test-montants-tapes-e2e.ts` (cas neuf, au navigateur) : rouge, « « 12/03 » a été lu comme un prix : 1 203,00 €HT », puis vert |
+| **La grille de prix** (`src/server/repositories/grille-prix.ts`, `lireMontant` puis `montant.toFixed(2)` ; sa copie à l'écran, `GrillesPrixClient.tsx`) : sa lecture à elle, puis une écriture en nombre à virgule. « 1,005 » écrit 1,00 €, « 1e3 » 1 000 €. Le même défaut que le cas 2 | `montantLu`, au serveur et à l'écran : ce que la case affiche est ce que le serveur écrit | `lireMontant` du dépôt (le compteur des copies locales baisse de 1), sa copie à l'écran, les deux `toFixed(2)` | `test-cases-reglables-db.ts` (cas neuf) : rouge, « '1.00' == '1.01' », puis vert |
+| **Le prix appris d'un devis** (`src/server/services/apprendre-grille.ts`, `(montant / longueur).toFixed(2)`, même chose à la tonne) : divisé en nombre à virgule, 1,13 € pour 2 m s'apprenait 0,56 €. Le même défaut, et déjà à l'inventaire (B, A8) | la division en décimal (`parUnite`), et l'arrondi est celui de la case (`montantLu`) | les trois écritures par `toFixed(2)` | `test-haie-par-essence-db.ts` (cas neuf) : rouge, puis vert (0,57 €) |
+| **Le prix dicté** (`src/lib/prestation-structuree.ts`, `prixLu` : `Number(montant).toFixed(2)`) : « 1,005 » dicté devenait 1,00 €. Le même défaut que le cas 2 | `montantLu` sur ce que `montantDicte` a lu | l'arrondi en nombre à virgule et le refus de zéro, que `montantLu` fait déjà | `test-prestation-structuree.ts` (cas neuf) : rouge, puis vert (1,01 €) |
+| **La main d'œuvre TTC de la facture** (`src/server/pdf/facture-pdf.ts`, `informations()`) : recalculée d'un trait à pleine précision, à côté de la règle des totaux du même papier. Le même défaut que le cas 1. L'exemple de la revue (100,05 €, 10 %, 20 %) ne diverge pas : mesuré, c'est 99,99 € remisés de 7 % à 5,5 % qui donne 98,11 € contre 98,10 € | `totauxAvecReduction`, comme les totaux | le calcul en ligne et l'import de `Decimal` | `test-papier-devis-facture.ts` (cas neuf) : rouge, « montant de la main d’œuvre TTC : 98,11 € », puis vert |
+
 ## La revue indépendante
 
 Deux relectures. La première, avant que le skill `revue-des-oublis` arrive sur
 `main` : un agent sans mes conclusions, qui a reçu le diff et la demande. La
-seconde, par le skill lui-même, sur le lot fini.
+seconde, par le skill lui-même, sur le lot fini : douze trouvailles, toutes
+lues dans le code avant d'en rien faire.
 
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |
 |---|---|---|
@@ -170,6 +196,15 @@ seconde, par le skill lui-même, sur le lot fini.
 | première : les pansements déclarés du lot | 1 : le « % » ne vaut pas que pour le taux | la déclaration corrigée, dans le code et `TODO.md` |
 | première : ce qui s'écrit sans être relu (`git grep -n "?? \"\"" -- src/server/repositories/paiements-facture.ts`) | 1 : `montantLu(…) ?? ""`, trois fois | écarté, avec sa raison (ci-dessus) |
 | première : les lecteurs d'un nombre que l'inventaire ne liste pas | 1 : cinq lecteurs, dont deux faux sur de l'argent | inscrits au cas 5 de l'inventaire |
+| skill, trouvailles 1 à 4 : le même défaut ailleurs (lectures d'un montant, `toFixed` sur un nombre à virgule, TTC recalculé) | 4 : le prix du jour de la main d'œuvre, la grille de prix (et le prix appris, A8), le prix dicté, la main d'œuvre TTC de la facture | lues dans le code, corrigées à la racine, chacune rouge puis verte (§3 ter) ; l'exemple chiffré de la quatrième était faux, un autre a été mesuré |
+| skill, trouvaille 5 : des suites qui traversent le lot et n'ont pas été jouées | 1 : `test-ia-06-chiffrage` affirme une TVA et un TTC du chiffrage (la ligne du cas 1, §3, disait le contraire : faux, corrigé) ; `test-plafond-des-especes-e2e` et `test-papier-facture-e2e` | jouées (§7) |
+| skill, trouvaille 6 : la liste des suites tirée d'un motif trop étroit | 1 : neuf fichiers du lot n'y étaient pas (`exigibilite-tva`, `acomptes-facture`, `chiffrage/moteur`…) | la liste se tire désormais des fichiers du lot eux-mêmes (`git diff --name-only`), 134 suites (inventaires) |
+| skill, trouvaille 7 : des écrans touchés pas regardés | 1 : la facture, Ma TVA déductible, le comptable, les tarifs, les fournisseurs, l'entretien, et les 84 autres | regardés après la batterie, ceux que le lot change de comportement (§7) ; les autres n'ont qu'un import commun, leurs suites navigateur sont dans la batterie |
+| skill, trouvaille 8 : l'inventaire du cas 5 | 1 : les quatorze lecteurs d'une quantité (A26, dont `quantiteTapee`) n'y étaient pas, et « onze lectures » n'avait pas sa commande | inscrits, avec la commande et son nombre (`docs/doublons-et-rustines.md`, ligne 5) |
+| skill, trouvaille 9 : le cas 3 tenu à moitié | 1 : à l'écran, ce qui ne se lit pas vaut encore 0 sans un mot | écarté de ce lot : un refus visible change l'écran, donc une planche d'abord (`CLAUDE.md` §3 bis). La ligne 3 de l'inventaire le dit désormais |
+| skill, trouvaille 10 : deux règles d'arrondi, et le pansement | 1 : `montantSaisi` et `montantLu` arrondissent tous deux au centime ; la déclaration du « % » disait « quand le taux aura sa lecture », or `tauxTvaValide` existe | l'arrondi écarté : leurs contrats diffèrent (le ticket admet zéro et les négatifs, le prix non), et ce qu'ils partagent, la lecture, est déjà `chiffreCanonique`. La déclaration corrigée, dans le code et `TODO.md` : la lecture d'un taux existe mais refuse « 20 % » |
+| skill, trouvaille 11 : la correction d'une ligne de facture (`src/server/repositories/factures.ts`, `lire`) | 1 : un négatif passe, un nombre démesuré fait une erreur de base (colonnes `numeric(10,2)`) | antérieur au lot. Inscrit à l'inventaire : borner comme une ligne de devis refuserait aussi le négatif, et une ligne de facture qui retire de l'argent est sa décision |
+| skill, trouvaille 12 : un nom disparu encore cité | 1 : `ARCHITECTURE.md` nommait `nombreDeLigneAdmis` sans dire ce qu'il est devenu | la mention « devenu `nombreDeLigneLu` », avec son renvoi |
 
 ## 4. Fait autrement que le prompt, et pourquoi
 
@@ -198,7 +233,7 @@ seconde, par le skill lui-même, sur le lot fini.
 
 ## 5. Laissé, et pourquoi
 
-- **Le cas 5** (onze lecteurs d'un montant, six d'un taux) : chacun a ses
+- **Le cas 5** (les lecteurs d'un montant qui restent, six d'un taux, quatorze d'une quantité) : chacun a ses
   appelants et ses écrans ; les fondre tous fait une vague à lui seul. La liste
   à jour est dans `docs/doublons-et-rustines.md`, ligne 5.
 - **Les trois `nombre` de l'IA** (ticket, allure du devis, croquis) : une copie
@@ -241,6 +276,17 @@ seconde, par le skill lui-même, sur le lot fini.
   à virgule (10,01), donc le test n'aurait jamais rougi sur l'ancien code. Ce
   sont « 1,005 », « 2,675 » et « 1,255 » qui s'écrivaient un centime en
   dessous ; le test prend ces trois-là.
+- **« Aucune suite n'affirme un chiffre du chiffrage »** (§3, ligne du cas 1) :
+  faux, `test-ia-06-chiffrage` affirme sa TVA et son TTC. Trouvé par la revue
+  des oublis ; la suite a été jouée.
+- **« Les 97 suites qui importent le code touché »** : la liste venait d'un
+  motif écrit de mémoire, et neuf fichiers du lot n'y étaient pas (le chiffrage,
+  les deux refus de paiement…). Elle se tire désormais des fichiers du lot
+  eux-mêmes : 134 suites.
+- **« Les quatre cas à la racine, le même défaut cherché ailleurs »** : le
+  même défaut restait à quatre endroits (le prix du jour de la main d'œuvre, la
+  grille de prix, le prix dicté, la main d'œuvre TTC de la facture), trouvés
+  par la revue des oublis et corrigés (§3 ter).
 - **Le compteur des copies locales baisse de 9, pour une seule fonction
   supprimée.** Ce n'est pas neuf copies fondues : `nombre` n'est plus exportée,
   donc les neuf fonctions locales du même nom ne copient plus rien d'exporté.
@@ -256,22 +302,23 @@ seconde, par le skill lui-même, sur le lot fini.
 | | |
 |---|---|
 | noms exportés en double | **53 et 120 fichiers**, avant comme après |
-| copies locales | **54 noms et 103 copies** le matin, **53 et 94** après |
+| copies locales | **54 noms et 103 copies** le matin, **53 et 94** après les quatre cas, **52 et 93** après la revue des oublis (`lireMontant` de la grille) |
 | `tsc --noEmit` | vert après chaque correction |
 | lint des fichiers touchés | vert après chaque correction (17 fichiers au dernier passage, puis les 12 de la relecture) |
 | gardes | `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret` : verts après chaque correction |
 | suites sans base | vertes après chaque correction (§3) |
-| les suites qui importent le code touché par la relecture | **97 sur 97 vertes**, jouées une à une sur une base montée ici (liste tirée par `grep` des imports : `chiffre-saisi`, `montant-ecrivable`, `ligne-ouverte-devis`, `lignes-prix`, `import-tarifs`, `achat-tva`, `montant-de-ligne`) |
+| les suites qui importent un fichier du lot | **97 sur 97 vertes** après la première relecture (liste tirée d'un motif écrit de mémoire, trop étroit) ; **134 sur 134 vertes** après la revue des oublis, la liste tirée du diff (inventaires), jouées une à une sur une base montée ici ; et `test-ia-08-orchestrateur`, `test-ia-02-assistant` |
+| les suites du papier de la facture | **19 sur 19 vertes**, après la correction de la main d'œuvre TTC |
 | `npm run niveau` | 3, l'argent |
 | `npm run verifier:avant-livraison` | **attend son « oui »** |
 | `test-paiements-facture-db.ts` | **rouge sur c1a02de** (« 1,005 » écrit 1.00 ; puis, l'étape remise en tête, « « 1e3 » a été accepté »), **vert sur la branche** (21 sur 21) |
 | `test-nombres-de-ligne-db.ts` | **rouge** avant la correction de la relecture (le texte reçu partait tel quel, et PostgreSQL refusait « 1 234,56 », « 1,5 », « 400 € » et « HT 400 »), **vert** après |
-| `test-montants-tapes-e2e.ts` (neuf, ses gestes au navigateur) | sur c1a02de, **4 rouges** : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, **la ligne ouverte rouge** (rien d'écrit) ; sur la branche, **5 sur 5 verts**, joués avec `test-tva-au-paiement-e2e` (9 sur 9, l'étape « 1e3 » comprise) et `test-ligne-ouverte-devis-e2e` (6 sur 6) |
+| `test-montants-tapes-e2e.ts` (neuf, ses gestes au navigateur) | sur c1a02de, **4 rouges** : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, **la ligne ouverte rouge** (rien d'écrit) ; sur la branche, **5 sur 5 verts**, puis, avec le cas neuf du prix du jour (rouge : « 12/03 » affiché 1 203,00 € HT), **6 sur 6** ; joués avec `test-tva-au-paiement-e2e` (9 sur 9, l'étape « 1e3 » comprise) et `test-ligne-ouverte-devis-e2e` (6 sur 6) |
 | écrans à regarder (`npm run voir`) | le devis complet (« 1 234,56 » dans un prix), le paiement d'une facture, Ma TVA (en attente de paiement, un ticket) |
 
 ## La mesure
 
-- trouvé par la revue : 8 (la première relecture ; une écartée avec sa raison)
+- trouvé par la revue : 20 (8 par la première relecture, une écartée avec sa raison ; 12 par le skill `revue-des-oublis`, toutes vraies une fois lues dans le code, dont deux laissées hors du lot avec leur raison : le cas 3 à moitié, qui demande une planche, et la ligne de facture, qui demande sa décision)
 - trouvé par le patron après livraison : 0
 
 ## 8. Ce qui reste ouvert, et qui le tranche
@@ -279,5 +326,7 @@ seconde, par le skill lui-même, sur le lot fini.
 | | Qui |
 |---|---|
 | la batterie, puis `main` | **lui** (« oui »), puis la session |
-| le cas 5 : onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA, la grille de prix | la vague suivante |
+| le cas 5 : les lecteurs d'un montant qui restent, six d'un taux, quatorze d'une quantité, les trois `nombre` de l'IA | la vague suivante |
+| la correction d'une ligne de facture : un négatif y passe ; le borner comme le devis le refuserait | **lui** : une ligne de facture peut-elle retirer de l'argent ? |
+| ce qui ne se lit pas dans une ligne de devis vaut 0 sans un mot (le cas 3 à moitié) | une planche d'abord, puis **lui** |
 | les cas 6 à 10 (main d'œuvre dictée à la dizaine, date de règlement impossible, compteur des connexions muet, droit de facturer par défaut, facture figée sans émetteur) | les vagues suivantes |

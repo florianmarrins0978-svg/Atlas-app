@@ -116,6 +116,25 @@ async function main() {
     assert.deepEqual(ligne, { pu: "1234.56", montant: "1234.56" }, `la base a gardé ${JSON.stringify(ligne)}`);
   });
 
+  await cas("la main d'œuvre : « 12/03 » tapé en prix du jour ne vaut rien, la ligne reste à chiffrer", async () => {
+    // Trouvé par la revue des oublis de la vague 2 : le prix du jour se lisait
+    // en retirant tout ce qui n'est pas chiffre, « 12/03 » valait 1 203 € le
+    // jour, « 1e3 » 13 €.
+    const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} main d'œuvre` });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} main d'œuvre`, clientId: client.id });
+    await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de haie de thuyas", "200.00", { quantite: "2", prixUnitaire: "100.00", unite: "ml" });
+    await page.goto(`${BASE}/chantiers/${chantier.id}/devis-complet`, { waitUntil: "networkidle" });
+    await page.click('[data-atlas="poser-main-doeuvre"]');
+    await page.locator('[data-atlas="feuille-mo"]').waitFor({ timeout: 10_000 });
+    const total = page.locator('[data-atlas="mo-total"]');
+    await page.fill('[data-atlas="mo-tarif"]', "450");
+    assert.notEqual((await total.innerText()).trim(), "à chiffrer", "« 450 » n'a pas été lu");
+    for (const illisible of ["12/03", "1e3"]) {
+      await page.fill('[data-atlas="mo-tarif"]', illisible);
+      assert.equal((await total.innerText()).trim(), "à chiffrer", `« ${illisible} » a été lu comme un prix : ${await total.innerText()}`);
+    }
+  });
+
   // Une facture partie de 1 440 € TTC, comme celle du plafond des espèces.
   const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} paiement` });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} paiement`, clientId: client.id });

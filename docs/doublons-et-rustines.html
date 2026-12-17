@@ -258,7 +258,7 @@
 <td>~~Un prix tapé « 1 234,56 » dans une ligne de devis devient 0~~</td>
 <td><code>src/lib/chiffre-saisi.ts</code></td>
 <td>~~l'espace des milliers n'est pas lu~~</td>
-<td><strong>vrai : corrigé le 17 décembre</strong> (vague 2)</td>
+<td><strong>vrai : corrigé le 17 décembre</strong> (vague 2) pour ce qui se lit. <strong>À moitié tenu</strong> (revue des oublis du 17 décembre) : ce qui ne se lit pas (« 12/03 ») vaut encore 0 sans un mot, à l'écran ; un refus visible change l'écran, donc une planche d'abord (ligne « un prix ou une quantité illisible… » ci-dessous)</td>
 </tr>
 <tr>
 <td>~~4~~</td>
@@ -269,9 +269,9 @@
 </tr>
 <tr>
 <td>5</td>
-<td>Onze lectures d'un montant tapé encore à part, six d'un taux</td>
-<td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A18, A20, A24 et A25</td>
-<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code>, les deux écrans de paiement, le contrôle d'une ligne de devis (<code>nombreDeLigneLu</code>, ex-<code>nombreDeLigneAdmis</code>) et la ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) sur <code>chiffreCanonique</code>. Restent <code>montantEcrivable</code>, <code>lireMontant</code> (avoir), <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code>, <code>prixLu</code>, la grille de prix (A18) et les trois <code>nombre</code> de l'IA (A24) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. <strong>Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là</strong> : <code>montantMainDoeuvreValide</code> (<code>src/lib/main-doeuvre-devis.ts</code>, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de <code>src/components/atlas/RepartirLaMainOeuvre.tsx</code> (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €), <code>quantiteLue</code> du devis d'arrosage (<code>src/lib/arrosage/devis-du-plan.ts</code>, « 12/03 » vaut 1 203), <code>memeValeur</code> (<code>src/lib/hausse-du-devis.ts</code>) et <code>d()</code> (<code>src/lib/exigibilite-tva.ts</code>). Trop large pour une vague de cinq : la suivante</td>
+<td>Des lectures d'un montant tapé encore à part : neuf qui portent un nom exporté (<code>git grep -nE "export function (montantEcrivable|lireMontant|lireEurosSaisis|montantDuTableau|enCentimes|capitalEnBase|montantDicte|montantMainDoeuvreValide|memeValeur)\(" -- src</code> : 9 le 17 décembre), et des copies locales nommées ci-contre ; six d'un taux ; quatorze d'une quantité</td>
+<td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A20, A24, A25 et A26</td>
+<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code>, les deux écrans de paiement, le contrôle d'une ligne de devis (<code>nombreDeLigneLu</code>, ex-<code>nombreDeLigneAdmis</code>) et la ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) sur <code>chiffreCanonique</code> ; et, après la revue des oublis du 17 décembre, sur <code>montantLu</code> : le prix dicté (<code>prixLu</code>), la grille de prix (A18, serveur et écran) et le prix du jour de la feuille de main d'œuvre (« 12/03 » y valait 1 203 € le jour). Restent <code>montantEcrivable</code>, <code>lireMontant</code> (avoir), <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code> et les trois <code>nombre</code> de l'IA (A24) ; les quatorze lecteurs d'une quantité (A26, dont <code>quantiteTapee</code> de la feuille de main d'œuvre : « 1/2 » vaut 12) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. <strong>Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là</strong> : <code>montantMainDoeuvreValide</code> (<code>src/lib/main-doeuvre-devis.ts</code>, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de <code>src/components/atlas/RepartirLaMainOeuvre.tsx</code> (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €), <code>quantiteLue</code> du devis d'arrosage (<code>src/lib/arrosage/devis-du-plan.ts</code>, « 12/03 » vaut 1 203), <code>memeValeur</code> (<code>src/lib/hausse-du-devis.ts</code>) et <code>d()</code> (<code>src/lib/exigibilite-tva.ts</code>). Trop large pour une vague de cinq : la suivante</td>
 <td>relevé, en partie fait</td>
 </tr>
 <tr>
@@ -351,10 +351,10 @@
 <td>relevé</td>
 </tr>
 <tr>
-<td>moyenne des prix, prix unitaire appris</td>
-<td>inventaire B</td>
-<td>un centime dans 24 % et 4 % des cas essayés</td>
-<td>relevé</td>
+<td>moyenne des prix, ~~prix unitaire appris~~</td>
+<td>inventaire B (A8)</td>
+<td>un centime dans 24 % et 4 % des cas essayés. Le prix au mètre et à la tonne appris d'un devis se divise en décimal depuis le 17 décembre (<code>apprendre-grille.ts</code>, revue des oublis de la vague 2 : 1,13 € pour 2 m s'apprenait 0,56 €)</td>
+<td>relevé ; le prix appris corrigé</td>
 </tr>
 <tr>
 <td>un taux écrit deux fois (<code>tauxLisible</code>), et une troisième fois par <code>chiffreLisible</code></td>
@@ -385,6 +385,12 @@
 <td><code>bilan-periode.ts:57-69</code>, <code>acomptes-facture.ts:162, 167</code>, <code>acomptes-devis.ts:120</code>, <code>pour-mon-comptable.ts:400, 506</code></td>
 <td>morts aujourd'hui (colonnes non nulles) ; un vide compterait 0</td>
 <td>relevé</td>
+</tr>
+<tr>
+<td>une ligne de facture corrigée accepte un nombre négatif ou démesuré</td>
+<td><code>src/server/repositories/factures.ts</code>, <code>lire</code> de la correction d'une ligne</td>
+<td>lu par <code>chiffreCanonique</code>, sans les bornes de <code>nombreDeLigneLu</code> : au-delà de 99 999 999,99 la base refuse (colonnes <code>numeric(10,2)</code>), une erreur au lieu d'un refus ; un négatif passe. Une ligne de facture peut-elle retirer de l'argent : sa décision, avant d'y poser la borne du devis</td>
+<td>relevé par la revue des oublis du 17 décembre</td>
 </tr>
 <tr>
 <td>l'autoliquidation d'un chantier introuvable vaut « non »</td>

@@ -305,6 +305,16 @@ async function main() {
     assert.ok(tout.includes("main d’œuvre TTC : 495,00"), `la main d'œuvre TTC n'est pas au taux de ses lignes : ${tout.slice(-400)}`);
   });
 
+  await cas("la main d'œuvre TTC suit la règle des totaux : HT remisé arrondi, puis la TVA (vague 2 des doublons)", async () => {
+    // 99,99 € remisés de 7 % : 92,99 € HT, 5,11 € de TVA à 5,5 %, 98,10 €.
+    // Calculée d'un trait à pleine précision, elle disait 98,11 € : un centime
+    // de plus que la règle qui fait les totaux du même papier.
+    const aCinq = FACTURE.lignes.map((l) => ({ ...l, tauxTva: "5.50" }));
+    const { trace } = await composerFacturePdf({ ...FACTURE, lignes: aCinq, mainDoeuvreHt: "99.99", reductionPourcent: "7", reductionMontant: null });
+    const tout = trace.textes.map((t) => t.contenu).join(" ");
+    assert.ok(tout.includes("main d’œuvre TTC : 98,10"), `la main d'œuvre TTC ne suit pas la règle des totaux : ${tout.slice(-300)}`);
+  });
+
   await cas("acquittée : le tampon, et le net à zéro", async () => {
     const solde: ReglementRecu = { date: "2026-09-21", montant: "1193.55", moyen: "virement", numero: null, solde: true, libelle: null };
     const { trace } = await composerFacturePdf({ ...FACTURE, reglements: [cheque, virement, solde] });

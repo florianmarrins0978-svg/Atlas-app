@@ -36204,7 +36204,7 @@ l'écran, plus le contour.
 
 **Trente jours** (sa décision du 26 octobre). Le jeton est réémis à chaque requête : une session servie chaque jour ne mourait jamais, et un cookie copié vivait jusqu'au changement de mot de passe. `sessionTropAncienne` (`src/lib/identite-session.ts`) compte depuis `authentifieLe`, posé à la vraie connexion et jamais avancé par une réémission ; `getCurrentCtx` renvoie alors vers `/api/session-perimee`, la même porte que la coupure, en vrai 307 depuis le gabarit. Un jeton sans `authentifieLe` (d'avant le 25 août) est tenu pour trop ancien : il se reconnecte une fois. `test-identite-session.ts`, `test-session-perimee-e2e.ts` (rouge sans la limite).
 
-**Les nombres d'une ligne** (`nombreDeLigneAdmis`, `src/lib/montant-ecrivable.ts`). Le serveur recalculait déjà le montant et la base fige un devis émis ; restait la requête forgée : un prix négatif retirait de l'argent sans passer par la remise, un nombre démesuré faisait une erreur 500. `ajouterLignePrix` et `modifierLignePrix` refusent avant d'écrire. Plus large que `montantEcrivable`, délibérément : « 0,125 » m³ passe, comme avant. `test-nombres-de-ligne-db.ts`.
+**Les nombres d'une ligne** (`nombreDeLigneAdmis`, `src/lib/montant-ecrivable.ts` ; devenu `nombreDeLigneLu` le 17 décembre 2026, §724). Le serveur recalculait déjà le montant et la base fige un devis émis ; restait la requête forgée : un prix négatif retirait de l'argent sans passer par la remise, un nombre démesuré faisait une erreur 500. `ajouterLignePrix` et `modifierLignePrix` refusent avant d'écrire. Plus large que `montantEcrivable`, délibérément : « 0,125 » m³ passe, comme avant. `test-nombres-de-ligne-db.ts`.
 
 **Le terminal de son espace lit la clé du serveur** (`poserLaCleDeLEspace`, `scripts/secret-de-l-espace.ts`). Depuis E1 (§503), le serveur reçoit la clé de l'espace par `banc.mjs`, mais un terminal garde la valeur de `docker-compose.yml` : `npm run empreinte` aurait rendu une empreinte absente du journal, et l'épreuve d'une restauration aurait déclaré ses secrets illisibles. Les deux scripts lisent désormais le fichier de l'espace. Écarté : écrire dans `~/.bashrc` pour tous les terminaux (une persistance que rien ne demandait).
 
@@ -42027,6 +42027,12 @@ dessus et n'ajoutent que leurs bornes :
 | `nombreDeLigneLu` (`montant-ecrivable.ts`) | un nombre de ligne de devis venu d'une requête : positif ou nul, sous ce que la colonne tient ; il rend ce qu'il a lu, et le dépôt des lignes écrit ce nombre-là |
 | `ligneOuverteAEcrire` (`ligne-ouverte-devis.ts`) | rien : la ligne ouverte d'un devis vide naît dès qu'un prix ou une quantité se lit |
 
+Sur `montantLu` aussi, depuis la revue des oublis du même jour : le prix dicté
+(`prixLu`, `prestation-structuree.ts`), la case d'une grille de prix
+(`poserPrixGrille`, et l'écran des grilles qui en avait une copie) et le prix
+du jour de la feuille de main d'œuvre (`FeuilleMainDoeuvre.tsx`), qui se lisait
+comme une quantité, chiffres collés : « 12/03 » y valait 1 203 € le jour.
+
 **Pourquoi le « % » n'est pas une unité de `chiffreCanonique`.** Retiré comme
 l'euro, « 20 % » deviendrait un montant de 20 ; la lecture d'un tableau de
 tarifs, qui prend pour prix la dernière colonne la plus remplie de montants,
@@ -42041,7 +42047,17 @@ reste » et le plafond des espèces. Une ligne de devis aussi : son contrôle
 lisait par `Number()` et son montant par `chiffreCanonique`, si bien qu'après
 le cas 3 une requête forgée « 1e3 » écrivait 1 000 € de prix et 0,00 € de
 montant ; et le texte reçu partait tel quel en base, où « 1 234,56 », admis,
-faisait une erreur 500 (trouvé par la relecture indépendante du lot).
+faisait une erreur 500 (trouvé par la relecture indépendante du lot). La case
+d'une grille de prix de même : sa lecture à elle, puis une écriture en nombre
+à virgule, « 1,005 » écrit 1,00 € et « 1e3 » 1 000 €.
+
+**Un montant tiré d'un autre se compte en décimal, par la règle qui fait le
+papier.** La main d'œuvre TTC de la facture (« pour information ») prend son
+TTC à `totauxAvecReduction`, comme les totaux du même papier : recalculée d'un
+trait, elle disait 98,11 € là où la règle donne 98,10 € (99,99 € remisés de
+7 %, à 5,5 %). Le prix au mètre ou à la tonne qu'une grille apprend d'un devis
+se divise en décimal, et c'est la case qui l'arrondit : 1,13 € pour 2 m
+s'apprenait 0,56 €.
 
 **Le chiffrage compte comme le devis qu'il prépare.** `moteur.ts` arrondit
 chaque part au centime avant la suivante et prend sa TVA et son TTC à
@@ -42054,10 +42070,17 @@ des deux refus de paiement, `montantPropre` et la copie en ligne de
 caractères de `montantSaisi`, `nombre` de `ChampsDuDevis.tsx`, les lectures
 des deux écrans de paiement, la TVA recopiée du chiffrage, la lecture par
 `Number()` de `nombreDeLigneAdmis` (devenu `nombreDeLigneLu`) et de
-`ligneOuverteAEcrire`, `exigerNombresDeLigne` et l'écriture du texte reçu.
+`ligneOuverteAEcrire`, `exigerNombresDeLigne` et l'écriture du texte reçu ;
+puis, après la revue des oublis, l'arrondi en nombre à virgule de `prixLu`, la
+lecture de la grille de prix (`lireMontant` du dépôt et sa copie à l'écran),
+ses `toFixed(2)`, les trois divisions en nombre à virgule de
+`apprendre-grille.ts` et le TTC recalculé de la facture.
 
-**Ce qui reste à part**, et que l'inventaire tient : onze lecteurs d'un montant
-(`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `prixLu`,
+**Ce qui reste à part**, et que l'inventaire tient : des lecteurs d'un montant
+(`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `montantDicte`,
 `montantMainDoeuvreValide`, la saisie de `RepartirLaMainOeuvre`, la quantité du
-devis d'arrosage…), six d'un taux, et les trois `nombre` des lectures de l'IA, qui collent encore les
-chiffres (`docs/doublons-et-rustines.md`, cas 5).
+devis d'arrosage…), six d'un taux, quatorze d'une quantité (dont
+`quantiteTapee`, qui colle encore les chiffres), les trois `nombre` des
+lectures de l'IA (`docs/doublons-et-rustines.md`, cas 5), et la correction
+d'une ligne de facture, qui lit par `chiffreCanonique` sans les bornes d'une
+ligne de devis (un négatif y passe : sa décision).

@@ -82,7 +82,7 @@ export function tvaDue(collectee: number, deductible: number): number {
  * jusqu'à la règle des taux (cas 5 de `docs/doublons-et-rustines.md`).
  */
 export function montantSaisi(texte: string | null | undefined): number | null {
-  // pansement assumé : le champ du taux lit « 20 % » par cette lecture d'un montant ; refusé, la TVA calculée s'effacerait et le ticket se noterait sans TVA. Le prix en est que tout champ lu ici, total payé et total hors facture compris, prend « 45 % » pour 45 €. À retirer quand le taux aura sa lecture.
+  // pansement assumé : le champ du taux lit « 20 % » par cette lecture d'un montant ; refusé, la TVA calculée s'effacerait et le ticket se noterait sans TVA. Le prix en est que tout champ lu ici, total payé et total hors facture compris, prend « 45 % » pour 45 €. La lecture d'un taux existe (`tauxTvaValide`, `reduction-devis.ts`) mais refuse « 20 % » : à retirer quand la règle des taux (cas 5 de l'inventaire) lira le « % ».
   const lu = chiffreCanonique(String(texte ?? "").replace(/\s*%\s*$/, ""));
   return lu === null ? null : new Decimal(lu).toDecimalPlaces(2).toNumber();
 }
