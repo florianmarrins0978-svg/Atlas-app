@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
@@ -132,6 +132,15 @@ type LigneEcran = {
  */
 const montantDe = (l: { quantite: string; prixUnitaire: string }) =>
   montantDeLaLigne(l.quantite, l.prixUnitaire);
+
+/**
+ * Le rang d'une ligne dans son bloc, d'une TVA à l'autre : le numéro lu à voix
+ * haute (« Description du travail supplémentaire 3 ») suit l'ordre de
+ * l'écran, comme sur le devis. Compté TVA par TVA, il repartait de 1 à chaque
+ * taux, et deux lignes portaient le même nom (revue du 17 décembre 2026).
+ */
+const numeroDansLeBloc = <T,>(categories: readonly { lignes: readonly T[] }[], ligne: T) =>
+  categories.flatMap((c) => c.lignes).indexOf(ligne);
 
 export default function TravauxSupplementairesClient({
   chantierId,
@@ -720,38 +729,31 @@ export default function TravauxSupplementairesClient({
    * borne sa ligne en l'air à lui-même, comme le devis la borne à son tableau.
    *
    * Lâchée sans avoir bougé, rien ne s'ouvre : la feuille « Déplacer cette
-   * ligne » du devis n'a pas d'équivalent ici, et le glissé fait ce qu'elle
-   * fait (changer de TVA).
+   * ligne » du devis n'a pas d'équivalent ici. Le glissé mène aux TVA déjà
+   * ouvertes ; une TVA nouvelle s'ouvre par « Ajouter une TVA », la feuille du
+   * devis l'ouvrait aussi d'ici (`TODO.md`, sa décision).
    */
-  const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
-  const [glisse, setGlisse] = useState<{ id: string; place: PlaceDansLeDevis; enLAir: boolean } | null>(null);
   const blocDuDevis = useRef<HTMLDivElement>(null);
   const blocEnPlus = useRef<HTMLDivElement>(null);
   const sansTvaALEcran = franchise !== null;
   const eclairerSurPlace = useArrivee({ amener: false });
+  const reglageDuGlisse = {
+    // Pendant qu'il choisit les lignes d'un forfait, un appui les coche : il
+    // ne doit pas, en plus, les soulever. La page ne s'ouvre pas sur une
+    // facture arrêtée.
+    actif: choixDuForfait === null,
+    onPoser: (id: string, place: PlaceDansLeDevis, bouge: boolean) => void poserLaLigne(id, place, bouge),
+  };
+  const auDevis = useGlisserLesLignes(blocDuDevis, reglageDuGlisse);
+  const auxAjouts = useGlisserLesLignes(blocEnPlus, reglageDuGlisse);
+  // Un seul bloc a la main à la fois : le doigt n'est que dans l'un des deux.
+  const glisse = auDevis.glisse ?? auxAjouts.glisse;
+  const ligneSaisie = auDevis.ligneSaisie ?? auxAjouts.ligneSaisie;
   const placeVisee = glisse
     ? placeSurLaFacture(lignes, { devisId }, glisse.id, glisse.place, tauxTvaFacture, sansTvaALEcran)
     : null;
   const devisAffiche = placeVisee ? categoriesPendantLeGlisse(categoriesDuDevis, glisse!.id, placeVisee) : categoriesDuDevis;
   const categoriesAffichees = placeVisee ? categoriesPendantLeGlisse(categories, glisse!.id, placeVisee) : categories;
-  const rappelsDuGlisse = {
-    // Pendant qu'il choisit les lignes d'un forfait, un appui les coche : il
-    // ne doit pas, en plus, les soulever. La page ne s'ouvre pas sur une
-    // facture arrêtée.
-    actif: choixDuForfait === null,
-    onSaisie: setLigneSaisie,
-    onSoulever: (id: string, place: PlaceDansLeDevis) => setGlisse({ id, place, enLAir: true }),
-    onPlacer: (place: PlaceDansLeDevis) => setGlisse((g) => (g ? { ...g, place } : g)),
-    onRelacher: () => setGlisse((g) => (g ? { ...g, enLAir: false } : g)),
-    onPoser: (id: string, place: PlaceDansLeDevis, bouge: boolean) => void poserLaLigne(id, place, bouge),
-    onAnnuler: () => setGlisse(null),
-  };
-  const recalerLeDevis = useGlisserLesLignes(blocDuDevis, rappelsDuGlisse);
-  const recalerEnPlus = useGlisserLesLignes(blocEnPlus, rappelsDuGlisse);
-  useLayoutEffect(() => {
-    recalerLeDevis();
-    recalerEnPlus();
-  }, [glisse, recalerLeDevis, recalerEnPlus]);
 
   /**
    * La ligne lâchée reste où il l'a posée. Le serveur ne reçoit que la ligne,
@@ -760,7 +762,6 @@ export default function TravauxSupplementairesClient({
    * le prix qu'il vient de quitter part d'abord, comme pour le forfait.
    */
   async function poserLaLigne(id: string, place: PlaceDansLeDevis, bouge: boolean) {
-    setGlisse(null);
     const ligne = lignes.find((l) => l.id === id);
     if (!ligne || !bouge) return;
     const pose = poserLaLigneSurLaFacture(lignes, { devisId }, id, place, tauxTvaFacture, sansTvaALEcran);
@@ -782,7 +783,9 @@ export default function TravauxSupplementairesClient({
         )
       );
     } catch {
-      porter({ succes: false, erreur: "La première ligne n'a pas pu être enregistrée. Réessayez." });
+      // La ligne ouverte d'avance est seule sur sa facture : elle ne glisse
+      // jamais. Ce qui tombe ici, c'est l'action elle-même (le réseau).
+      porter({ succes: false, erreur: "La ligne n'a pas pu être déplacée. Réessayez." });
     }
   }
 
@@ -1074,17 +1077,18 @@ export default function TravauxSupplementairesClient({
             )}
           </p>
           {enTeteDesColonnes}
-          {devisAffiche.map((categorie, rang) => {
-            // Le numéro lu à voix haute suit l'ordre de l'écran, d'un taux à l'autre.
-            const avant = devisAffiche.slice(0, rang).reduce((n, c) => n + c.lignes.length, 0);
-            return (
-              <div key={categorie.taux} data-glisser-tva={categorie.taux}>
-                {categorie.lignes.map((l, i) =>
-                  rangee(l, avant + i, { repere: "ligne-du-devis", nature: "de la ligne", enChoix: false, choisie: false })
-                )}
-              </div>
-            );
-          })}
+          {devisAffiche.map((categorie) => (
+            <div key={categorie.taux} data-glisser-tva={categorie.taux}>
+              {categorie.lignes.map((l) =>
+                rangee(l, numeroDansLeBloc(devisAffiche, l), {
+                  repere: "ligne-du-devis",
+                  nature: "de la ligne",
+                  enChoix: false,
+                  choisie: false,
+                })
+              )}
+            </div>
+          ))}
         </section>
       )}
       </div>
@@ -1164,9 +1168,9 @@ export default function TravauxSupplementairesClient({
                 </div>
               )}
 
-              {categorie.lignes.map((l, i) => {
+              {categorie.lignes.map((l) => {
                 const enChoix = choixDuForfait !== null && seLie(l);
-                return rangee(l, i, {
+                return rangee(l, numeroDansLeBloc(categoriesAffichees, l), {
                   repere: "ligne-supplement",
                   nature: sansDevis ? "de la ligne" : "du travail supplémentaire",
                   enChoix,

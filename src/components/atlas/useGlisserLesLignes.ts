@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
 import { colors, voile } from "@/lib/design-tokens";
 
 /**
- * RESTER APPUYÉ, GLISSER, POSER — les lignes du devis.
+ * RESTER APPUYÉ, GLISSER, POSER — les lignes du devis, et celles de la facture
+ * depuis le 17 décembre 2026 (*« exactement la même chose que pour les
+ * devis »*, `ARCHITECTURE.md` §727).
  *
  * **Sa demande du 7 décembre 2026 :** *« si on reste appuyé sur les lignes du
  * devis, qu'on puisse les déplacer… je reste appuyé sur la ligne du milieu et
@@ -108,7 +110,7 @@ const BORD_PX = 90;
 const COURBE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
 
 type Rappels = {
-  /** Faux : rien ne s'arme (devis parti). */
+  /** Faux : rien ne s'arme (devis parti, choix d'un forfait en cours). */
   actif: boolean;
   /** Le doigt est posé sur cette ligne, ou ne l'est plus : le retour de l'appui. */
   onSaisie: (id: string | null) => void;
@@ -141,16 +143,43 @@ type Leve = {
 
 const memePlace = (a: PlaceDansLeDevis, b: PlaceDansLeDevis) => a.taux === b.taux && a.avant === b.avant;
 
+/** La ligne qu'il glisse, où elle va se poser, et si elle est encore en l'air. */
+export type LigneGlissee = { id: string; place: PlaceDansLeDevis; enLAir: boolean };
+
 /**
- * Rend `recaler`, que l'écran appelle après chaque rendu qui a déplacé la place
- * (`useLayoutEffect`) : la carte reste sous le doigt, les voisines glissent.
+ * Rend l'état du geste, que l'écran dessine : la ligne en main (`glisse`) et
+ * celle sous le doigt avant qu'elle se soulève (`ligneSaisie`).
+ *
+ * **L'état vit ici, pas dans l'écran** (revue du 17 décembre 2026) : le devis
+ * et la facture recopiaient les mêmes six rappels et le même recalage, et la
+ * première retouche de l'un aurait laissé l'autre à l'ancienne. L'écran ne
+ * dit que deux choses : si le geste s'arme (`actif`), et quoi faire de la
+ * ligne posée (`onPoser`, appelé une fois la ligne redescendue, l'état déjà
+ * rendu).
  */
-export function useGlisserLesLignes(conteneur: RefObject<HTMLElement | null>, options: Rappels): () => void {
+export function useGlisserLesLignes(
+  conteneur: RefObject<HTMLElement | null>,
+  options: Pick<Rappels, "actif" | "onPoser">
+): { glisse: LigneGlissee | null; ligneSaisie: string | null } {
+  const [glisse, setGlisse] = useState<LigneGlissee | null>(null);
+  const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
   // Les rappels du dernier rendu : ils lisent les lignes de l'écran telles
   // qu'elles sont au moment du geste, pas au moment où il a commencé.
-  const rappels = useRef(options);
+  const courants: Rappels = {
+    actif: options.actif,
+    onSaisie: setLigneSaisie,
+    onSoulever: (id, place) => setGlisse({ id, place, enLAir: true }),
+    onPlacer: (place) => setGlisse((g) => (g ? { ...g, place } : g)),
+    onRelacher: () => setGlisse((g) => (g ? { ...g, enLAir: false } : g)),
+    onPoser: (id, place, bouge) => {
+      setGlisse(null);
+      options.onPoser(id, place, bouge);
+    },
+    onAnnuler: () => setGlisse(null),
+  };
+  const rappels = useRef(courants);
   useLayoutEffect(() => {
-    rappels.current = options;
+    rappels.current = courants;
   });
   const etat = useRef<{ leve: Leve | null; recaler: () => void }>({ leve: null, recaler: () => {} });
 
@@ -412,5 +441,11 @@ export function useGlisserLesLignes(conteneur: RefObject<HTMLElement | null>, op
     };
   }, [conteneur]);
 
-  return useCallback(() => etat.current.recaler(), []);
+  // Après chaque rendu qui a déplacé la place : la carte reste sous le doigt,
+  // les voisines glissent.
+  useLayoutEffect(() => {
+    etat.current.recaler();
+  }, [glisse]);
+
+  return { glisse, ligneSaisie };
 }

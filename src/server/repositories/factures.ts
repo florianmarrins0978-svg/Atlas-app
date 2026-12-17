@@ -40,7 +40,7 @@ import { ALLURE_PAR_DEFAUT, allureDepuisColonnes } from "../../lib/allure-docume
 import { lirePlaces } from "../../lib/places-du-papier";
 import { repriseDuDevis } from "../../lib/facture-face-au-devis";
 import { factureNeeSansDevis } from "../../lib/bloc-de-la-ligne";
-import { poserLaLigneSurLaFacture, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
+import { ecrituresDuGlisse, poserLaLigneSurLaFacture, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { pourcentValide, tauxTvaValide, totauxAvecReduction, type LigneRemisable } from "../../lib/reduction-devis";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import {
@@ -1641,14 +1641,11 @@ export async function glisserLigneSurLaFacture(
     const [f] = await tx.select({ tauxTva: factures.tauxTva }).from(factures).where(eq(factures.id, factureId)).limit(1);
     const pose = poserLaLigneSurLaFacture(lignes, garde, ligneId, place, f!.tauxTva, garde.sansTva);
     if (!pose.change) return { ok: true, change: false };
-    for (const [rang, l] of pose.lignes.entries()) {
-      const avant = lignes.find((x) => x.id === l.id)!;
-      const nouveauTaux = l.id === ligneId && pose.tauxChange ? { tauxTva: l.tauxTva ?? null } : {};
-      if (avant.ordre === rang && !("tauxTva" in nouveauTaux)) continue;
+    for (const { id, ...ecrit } of ecrituresDuGlisse(lignes, pose, ligneId)) {
       await tx
         .update(lignesFacture)
-        .set({ ordre: rang, ...nouveauTaux })
-        .where(and(eq(lignesFacture.id, l.id), eq(lignesFacture.factureId, factureId)));
+        .set({ ...ecrit })
+        .where(and(eq(lignesFacture.id, id), eq(lignesFacture.factureId, factureId)));
     }
     return { ok: true, change: true };
   });

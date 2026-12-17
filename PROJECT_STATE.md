@@ -2,7 +2,7 @@
 
 ## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
-Sa demande : sur la facture, le même bandeau que le devis, et déplacer les lignes en restant appuyé, « tout pareil » ; et le lien du courriel qui ne se touche pas. Le bandeau y était déjà (vu à l'écran) ; le glissé est fait, bloc par bloc, par la règle du devis (`poserLaLigneSurLaFacture`) ; le lien vient de `mailto:`, et sa racine (Cause envoie le courriel en HTML) revient sur sa décision du 3 août : la question lui est posée. Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
+Sa demande : sur la facture, le même bandeau que le devis, et déplacer les lignes en restant appuyé, « tout pareil » ; et le lien du courriel qui ne se touche pas. Le bandeau y était déjà (vu à l'écran) ; le glissé est fait, bloc par bloc, par la règle du devis (`poserLaLigneSurLaFacture`) ; le lien vient de `mailto:`, et sa racine (la pièce part de Cause, par Brevo) est sa décision du 20 septembre (`docs/A-FAIRE.md` §16), débloquée le 4 décembre : c'est le lot suivant, planche d'abord. La revue indépendante a fait sortir deux recopies du devis (l'écriture du glissé, l'état du geste), désormais partagées. Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
 
 ## `npm run voir` ET LA PAGE D'UN DOCUMENT (17 décembre 2026) : OUTILLAGE, NIVEAU 2
 

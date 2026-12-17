@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   categoriesPendantLeGlisse,
+  ecrituresDuGlisse,
   placeSurLaFacture,
   poserLaLigneGlissee,
   poserLaLigneSurLaFacture,
@@ -204,6 +205,34 @@ cas("FACTURE : l'écran dessine la ligne du devis à la place que la base écrir
   // sur la bande d'une autre TVA, elle se dessine au bout de la sienne.
   const place = placeSurLaFacture(facture, DUN_DEVIS, "tonte", { taux: "10.00", avant: "terre" }, DEVIS);
   assert.deepEqual(place, { taux: "20.00", avant: null });
+});
+
+// ─── CE QUE LA BASE ÉCRIT APRÈS LE GLISSÉ — revue du 17 décembre 2026 ──────
+// Le devis et la facture recopiaient la même boucle d'écriture : une seule
+// règle dit désormais quelle ligne change de rang, et laquelle de taux.
+
+cas("ÉCRITURES : seules les lignes dont le rang change s'écrivent, à leur nouveau rang", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 1 }, { id: "c", ordre: 2 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("a"), l("c"), l("b")], tauxChange: false }, "c");
+  assert.deepEqual(ecrit, [{ id: "c", ordre: 1 }, { id: "b", ordre: 2 }]);
+});
+
+cas("ÉCRITURES : la ligne posée dans l'autre TVA écrit son taux, même restée à son rang", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 1 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("a"), l("b", "10.00")], tauxChange: true }, "b");
+  assert.deepEqual(ecrit, [{ id: "b", ordre: 1, tauxTva: "10.00" }]);
+});
+
+cas("ÉCRITURES : revenue au taux du document, le taux s'écrit vide, jamais oublié", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 1 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("b"), l("a")], tauxChange: true }, "b");
+  assert.deepEqual(ecrit, [{ id: "b", ordre: 0, tauxTva: null }, { id: "a", ordre: 1 }]);
+});
+
+cas("ÉCRITURES : deux lignes au même rang en base reçoivent chacune le leur", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 0 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("a"), l("b")], tauxChange: false }, "a");
+  assert.deepEqual(ecrit, [{ id: "b", ordre: 1 }]);
 });
 
 if (echecs > 0) {

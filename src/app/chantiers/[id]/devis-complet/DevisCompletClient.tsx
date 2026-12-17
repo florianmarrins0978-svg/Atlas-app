@@ -9,7 +9,7 @@ import {
   ligneOuverteAEcrire,
   ligneOuverteAPoser,
 } from "@/lib/ligne-ouverte-devis";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
@@ -437,15 +437,6 @@ export default function DevisCompletClient(props: Props) {
   const [feuilleOuverte, setFeuilleOuverte] = useState(false);
 
   /**
-   * La ligne qu'un appui long vient de saisir, et celle qui se soulève.
-   *
-   * **Deux états et non un** : `saisie` s'allume dès que le doigt se pose et
-   * s'éteint au relâchement — c'est le retour du geste, sans lui on ne sait pas
-   * que l'appui a été compris. `aDeplacer` ne s'allume que si la ligne
-   * soulevée est relâchée sans avoir bougé, et c'est elle qui ouvre la feuille.
-   */
-  const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
-  /**
    * LIER DES LIGNES EN UN FORFAIT — sa planche du 9 décembre 2026
    * (`appli/soignee/devis-lier-en-forfait.html`). `null` : il ne choisit pas ;
    * sinon les lignes qu'il a touchées, dans l'ordre de ses doigts (le serveur
@@ -463,9 +454,13 @@ export default function DevisCompletClient(props: Props) {
   const prixDesAchats = useRef(
     new Map<string, string>(props.lignesInitiales.filter((l) => l.achatRetenu).map((l) => [l.id, l.prixUnitaire]))
   );
+  /**
+   * La ligne soulevée puis relâchée sans avoir bougé : c'est elle qui ouvre la
+   * feuille « Déplacer cette ligne ». Le retour de l'appui (`ligneSaisie`, dès
+   * que le doigt se pose) et la ligne en main (`glisse`) viennent du crochet du
+   * glissé (`useGlisserLesLignes`).
+   */
   const [aDeplacer, setADeplacer] = useState<Ligne | null>(null);
-  /** La ligne qu'il glisse, où elle va se poser, et si elle est encore en l'air. */
-  const [glisse, setGlisse] = useState<{ id: string; place: PlaceDansLeDevis; enLAir: boolean } | null>(null);
   const tableauDesLignes = useRef<HTMLDivElement>(null);
 
   /** L'identifiant en base de la ligne ouverte d'avance, une fois écrite : à l'écran, elle garde le sien. */
@@ -896,22 +891,14 @@ export default function DevisCompletClient(props: Props) {
    * glisser la place, jusque dans l'autre TVA. Pendant le glissé, l'écran la
    * dessine à sa place visée ; rien ne s'écrit avant qu'il la lâche.
    */
-  const categoriesAffichees = glisse ? categoriesPendantLeGlisse(categories, glisse.id, glisse.place) : categories;
-  const recalerLeGlisse = useGlisserLesLignes(tableauDesLignes, {
+  const { glisse, ligneSaisie } = useGlisserLesLignes(tableauDesLignes, {
     // Un devis parti ne se retouche plus, comme le reste de cet écran.
     // Pendant qu'il choisit les lignes d'un forfait, un appui les coche : il
     // ne doit pas, en plus, les soulever.
     actif: !fige && choixDuForfait === null,
-    onSaisie: setLigneSaisie,
-    onSoulever: (id, place) => setGlisse({ id, place, enLAir: true }),
-    onPlacer: (place) => setGlisse((g) => (g ? { ...g, place } : g)),
-    onRelacher: () => setGlisse((g) => (g ? { ...g, enLAir: false } : g)),
     onPoser: (id, place, bouge) => void poserLaLigne(id, place, bouge),
-    onAnnuler: () => setGlisse(null),
   });
-  useLayoutEffect(() => {
-    recalerLeGlisse();
-  }, [glisse, recalerLeGlisse]);
+  const categoriesAffichees = glisse ? categoriesPendantLeGlisse(categories, glisse.id, glisse.place) : categories;
 
   function majLigneLocale(id: string, champ: keyof Ligne, valeur: string) {
     setLignes((cur) => cur.map((l) => (l.id === id ? { ...l, [champ]: valeur } : l)));
@@ -1307,7 +1294,6 @@ export default function DevisCompletClient(props: Props) {
    * relit ses lignes et rejoue la même règle (`poserLaLigneGlissee`).
    */
   async function poserLaLigne(id: string, place: PlaceDansLeDevis, bouge: boolean) {
-    setGlisse(null);
     const ligne = lignes.find((l) => l.id === id);
     if (!ligne) return;
     if (!bouge) {
