@@ -1,12 +1,12 @@
 # Prochaines tâches
 
-## ⏳ LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : CODÉ, BATTERIE À JOUER APRÈS CELLE DE LA SESSION 7, PUIS `main`
+## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis), **une fois la batterie de la session 7 entièrement finie** (sa consigne du 17 décembre), puis `main` |
+| ~~à jouer~~ | **jouée le 17 décembre 2026**, après celle de la session 7 (sa consigne) : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
 | fait | `useSuitLeServeur` et `recalerSurLaBase` : les lignes, le client, l'adresse du chantier et l'émetteur suivent chaque rendu du serveur ; rouge d'abord (`test-devis-ouvert-suit-la-base-e2e`), et la perte prouvée : sa case touchée réécrivait l'ancienne valeur en base |
 | les autres écrans | le planning (`absencesRendues`) et les écrans qui sèment un état depuis le serveur ne sont pas passés au crochet : chacun avec un test rouge d'abord, s'il s'y trouve une écriture faite ailleurs pendant qu'il est ouvert |
 

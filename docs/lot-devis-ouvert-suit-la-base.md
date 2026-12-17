@@ -9,7 +9,7 @@
 | Le téléphone du client corrigé par l'assistant, devis ouvert | **Corrigé à la racine.** La case montre le nouveau numéro, et ta case touchée le garde | le suivi des lignes écrit à la main dans l'écran | `src/components/atlas/useSuitLeServeur.ts` |
 | Tes coordonnées changées sur un autre appareil | **Corrigé, par la même pièce** | la copie à l'écran du dernier IBAN accepté : c'est le serveur qui le dit | `src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx` |
 | L'adresse du chantier changée sur un autre appareil | **Corrigé, par la même pièce** | la règle des lignes, fondue dans une règle unique pour tout l'écran | `src/lib/recaler-sur-la-base.ts` |
-| La batterie | BATTERIE_VERDICT | | voir « La batterie » |
+| La batterie | **Verte, sans un rouge** : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy | | voir « La batterie » |
 
 ## Ce qui se passait, et c'était pire qu'un écran en retard
 
@@ -45,7 +45,16 @@ Avant la batterie, les 30 suites navigateur du devis et de ses voisins rejouées
 
 ## La batterie
 
-BATTERIE_DETAIL
+Jouée le 17 décembre 2026, une fois la batterie de la session 7 entièrement finie (ta consigne), sur `main` d'alors (`56be1e92b`) plus ce lot. Niveau 3 : le devis.
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, construction, mémoire du dépôt | verts |
+| Suites base de données | 725 sur 725 |
+| Suites navigateur | 253 sur 253 |
+| Connexion derrière un proxy | verte |
+
+Aucun rouge, et celui du logo des deux batteries d'avant (`test-placer-mon-logo-e2e`) est passé vert cette fois, sa photo couchée comprise : c'est le lot suivant, qui le rend bavard et corrige un autre défaut vu en le regardant.
 
 ## Ce qui reste ouvert
 

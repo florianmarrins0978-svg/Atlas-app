@@ -1,8 +1,8 @@
 # État du projet
 
-## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER APRÈS CELLE DE LA SESSION 7
+## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Le client, l'adresse du chantier et l'émetteur de l'écran du devis suivent chaque rendu du serveur, comme ses lignes : un seul crochet (`useSuitLeServeur`), une seule règle (`recalerSurLaBase`, §720). Avant, la case touchée réécrivait l'ancienne valeur par-dessus une écriture de l'assistant ou d'un autre appareil. Document : `docs/lot-devis-ouvert-suit-la-base.md`.
+Le client, l'adresse du chantier et l'émetteur de l'écran du devis suivent chaque rendu du serveur, comme ses lignes : un seul crochet (`useSuitLeServeur`), une seule règle (`recalerSurLaBase`, §720). Avant, la case touchée réécrivait l'ancienne valeur par-dessus une écriture de l'assistant ou d'un autre appareil. Document : `docs/lot-devis-ouvert-suit-la-base.md`. Batterie verte sans un rouge : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy. Niveau 3 (devis).
 
 ## SES QUATRE POINTS DU 16 DÉCEMBRE 2026 (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
