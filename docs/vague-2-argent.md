@@ -92,10 +92,12 @@ problèmes soient corrigés. »* Aucun paiement déjà écrit n'est réécrit.
   taux « 20 % » deviendrait un montant de 20, et la lecture d'un tableau de
   tarifs, qui prend pour prix la dernière colonne la plus remplie de montants,
   pourrait prendre la colonne des taux.
-- **Le ticket lit encore « 20 % » dans le champ du taux.** `montantSaisi` sert
-  aussi à ce champ : le refuser aurait vidé la TVA calculée et rangé le ticket
-  avec 0 € de TVA déductible. Le « % » final se retire là, et là seulement, en
-  attendant la règle des taux (cas 5, `tauxLu`).
+- **Un pansement reste, et il est avoué.** Le champ du taux d'un ticket passe
+  par `montantSaisi`, une lecture de montant. Refuser « 20 % » y aurait vidé la
+  TVA calculée et rangé le ticket avec 0 € de TVA déductible : le « % » final
+  s'y retire donc encore. C'est écrit « pansement assumé » dans
+  `src/lib/achat-tva.ts` et dans `TODO.md`, et cela part avec la règle des taux
+  (cas 5). Le fondre maintenant aurait créé une septième lecture d'un taux.
 - **Le HT d'un chiffrage peut bouger d'un centime** par rapport à hier : les
   parts sont désormais arrondies au centime avant de s'additionner, comme sur
   le devis. Le chiffrage est une proposition, jamais enregistrée telle quelle.
@@ -119,6 +121,12 @@ problèmes soient corrigés. »* Aucun paiement déjà écrit n'est réécrit.
   §5). Elles sont toutes dans la batterie.
 
 ## 6. Ce qui a été dit et se révèle faux
+
+- **« Les quatre cas à la racine »** : vrai pour la règle gardée et les copies
+  supprimées, mais le « % » laissé dans `montantSaisi` était un cas particulier
+  à côté de la règle, et il n'était écrit nulle part comme tel. Relu sur ta
+  question du 17 décembre, il porte désormais « pansement assumé » et sa ligne
+  dans `TODO.md`.
 
 - **Mon premier test de la base prenait « 10,005 »** : il tombe juste en nombre
   à virgule (10,01), donc le test n'aurait jamais rougi sur l'ancien code. Ce

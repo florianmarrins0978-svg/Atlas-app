@@ -77,11 +77,12 @@ export function tvaDue(collectee: number, deductible: number): number {
  * chiffres collés, si bien que « 12/03 » valait 1 203 € et « 1e3 » 13 €, et
  * l'arrondi en nombre à virgule rendait « 1,005 » à 1 €.
  *
- * Le « % » final est retiré parce que le taux du ticket passe aussi par ici :
- * « 20 % » refusé effacerait la TVA calculée, et le ticket se noterait sans
- * TVA. Le taux aura sa lecture (cas 5 de `docs/doublons-et-rustines.md`).
+ * Le taux du ticket passe aussi par ici, alors qu'un taux n'est pas un
+ * montant : c'est la seconde lecture d'un taux (inventaire B, A25), qui reste
+ * jusqu'à la règle des taux (cas 5 de `docs/doublons-et-rustines.md`).
  */
 export function montantSaisi(texte: string | null | undefined): number | null {
+  // pansement assumé : le champ du taux lit « 20 % » par cette lecture d'un montant ; refusé, la TVA calculée s'effacerait et le ticket se noterait sans TVA. À retirer quand le taux aura sa lecture.
   const lu = chiffreCanonique(String(texte ?? "").replace(/\s*%\s*$/, ""));
   return lu === null ? null : new Decimal(lu).toDecimalPlaces(2).toNumber();
 }

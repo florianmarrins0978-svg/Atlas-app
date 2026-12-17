@@ -290,7 +290,7 @@
 <li><strong>La lecture gardée est celle du devis, et celle des prix s'écrit dessus.</strong> <code>chiffreCanonique</code> lisait déjà les quantités, les prix et les taux de la ligne de devis ; <code>montantLu</code> y ajoute ses bornes d'un prix (positif, plafonné, deux décimales). Garder <code>montantLu</code> comme base aurait refusé une remise négative dans une ligne de devis.</li>
 <li><strong><code>montantLu</code> reste dans <code>src/lib/import-tarifs.ts</code>.</strong> Le déménager dans un fichier de lecture aurait touché tous ses importateurs pour un nom de fichier : hors du cas, et un lot qui fait deux choses ne se défait plus pour une seule.</li>
 <li><strong>« % » n'est pas une unité pour <code>chiffreCanonique</code>.</strong> Retiré comme l'euro, un taux « 20 % » deviendrait un montant de 20, et la lecture d'un tableau de tarifs, qui prend pour prix la dernière colonne la plus remplie de montants, pourrait prendre la colonne des taux.</li>
-<li><strong>Le ticket lit encore « 20 % » dans le champ du taux.</strong> <code>montantSaisi</code> sert aussi à ce champ : le refuser aurait vidé la TVA calculée et rangé le ticket avec 0 € de TVA déductible. Le « % » final se retire là, et là seulement, en attendant la règle des taux (cas 5, <code>tauxLu</code>).</li>
+<li><strong>Un pansement reste, et il est avoué.</strong> Le champ du taux d'un ticket passe par <code>montantSaisi</code>, une lecture de montant. Refuser « 20 % » y aurait vidé la TVA calculée et rangé le ticket avec 0 € de TVA déductible : le « % » final s'y retire donc encore. C'est écrit « pansement assumé » dans <code>src/lib/achat-tva.ts</code> et dans <code>TODO.md</code>, et cela part avec la règle des taux (cas 5). Le fondre maintenant aurait créé une septième lecture d'un taux.</li>
 <li><strong>Le HT d'un chiffrage peut bouger d'un centime</strong> par rapport à hier : les parts sont désormais arrondies au centime avant de s'additionner, comme sur le devis. Le chiffrage est une proposition, jamais enregistrée telle quelle.</li>
 </ul>
 <h2 id="5-laissé-et-pourquoi">5. Laissé, et pourquoi</h2>
@@ -303,6 +303,9 @@
 </ul>
 <h2 id="6-ce-qui-a-été-dit-et-se-révèle-faux">6. Ce qui a été dit et se révèle faux</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Les quatre cas à la racine »</strong> : vrai pour la règle gardée et les copies supprimées, mais le « % » laissé dans <code>montantSaisi</code> était un cas particulier à côté de la règle, et il n'était écrit nulle part comme tel. Relu sur ta question du 17 décembre, il porte désormais « pansement assumé » et sa ligne dans <code>TODO.md</code>.</li>
+</ul>
 <ul>
 <li><strong>Mon premier test de la base prenait « 10,005 »</strong> : il tombe juste en nombre à virgule (10,01), donc le test n'aurait jamais rougi sur l'ancien code. Ce sont « 1,005 », « 2,675 » et « 1,255 » qui s'écrivaient un centime en dessous ; le test prend ces trois-là.</li>
 <li><strong>Le compteur des copies locales baisse de 9, pour une seule fonction supprimée.</strong> Ce n'est pas neuf copies fondues : <code>nombre</code> n'est plus exportée, donc les neuf fonctions locales du même nom ne copient plus rien d'exporté. Trois d'entre elles restent une vraie copie l'une de l'autre (ci-dessus), et l'inventaire les tient puisque le compteur ne les voit plus.</li>
