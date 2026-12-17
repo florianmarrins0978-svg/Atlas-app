@@ -159,7 +159,7 @@ export default function FormulaireFicheDeSecurite({
     if (aEnvoyer === dejaEnvoye.current) return;
     let vivant = true;
     async function envoyer() {
-      const r = await enregistrerLaFicheAction(chantierId, { contenu, etapeVue, loiLue: true, rafraichirLesEcrans: false });
+      const r = await enregistrerLaFicheAction(chantierId, { contenu, etapeVue, loiLue: true });
       if (r.ok) dejaEnvoye.current = aEnvoyer;
       else if (vivant) setRefus(r.raison);
     }

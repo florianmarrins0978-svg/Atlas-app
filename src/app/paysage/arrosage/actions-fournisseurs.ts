@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { logger } from "@/server/logger";
@@ -52,7 +52,7 @@ export async function enregistrerLaDemandeAction(
       quantite: String(l.quantite ?? "").slice(0, 30),
     }));
     await enregistrerDemande(ctx, s.id, { titre: titre.trim().slice(0, 120) || "Plan d’arrosage", origine: "arrosage", lignes: propres });
-    revalidatePath("/reglages/fournisseurs");
+    declarerLEcriture();
     return { ok: true, nom: s.nom };
   } catch (err) {
     logger.error("Enregistrement d'une demande au fournisseur impossible", { erreur: err instanceof Error ? err.message : String(err) });

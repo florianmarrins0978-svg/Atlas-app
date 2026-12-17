@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import Icone from "@/components/atlas/IconeTrait";
 import Paquet from "@/components/atlas/reglages/Paquet";
@@ -30,7 +29,6 @@ const CHOIX: { valeur: Convention; titre: string; quoi: string }[] = [
 const copie = (z: readonly Zone[]) => z.map((x) => ({ ...x }));
 
 export default function ZonesDeDeplacement({ initial, adresse, sombre }: { initial: ReglageZones; adresse: string | null; sombre: boolean }) {
-  const router = useRouter();
   const [convention, setConvention] = useState<Convention>(initial.convention);
   const [zones, setZones] = useState<Zone[]>(copie(initial.zones));
   // Ce qui est tapé, champ par champ : un « 2 » en route vers « 25 » ne doit
@@ -50,7 +48,6 @@ export default function ZonesDeDeplacement({ initial, adresse, sombre }: { initi
       const r = await reglerLesZonesAction({ convention: c, zones: z, teinte: initial.teinte });
       if (!r.ok) setRefus(r.raison);
       else setDepartSitue(r.departSitue);
-      router.refresh();
     };
     if (delai) plusTard.current = setTimeout(geste, delai);
     else void geste();

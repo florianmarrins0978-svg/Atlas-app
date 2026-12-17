@@ -369,7 +369,6 @@ export default function Verification({
             .filter((l) => l.verification.etat === "rejete")
             .map((l) => ({ id: l.id, jour: l.jour, libelle: l.libelle, montant: l.montantBrut, sens: l.sens, note: l.verification.etat === "rejete" ? l.verification.note : null }))}
           fermer={() => setRenvoyer(false)}
-          renvoye={() => router.refresh()}
         />
       )}
 

@@ -102,8 +102,10 @@ export default function ConfirmerLeChangement({
     setMessage(null);
     demarrer(async () => {
       const r = await changerDeFormuleAction(voulu.formule, voulu.periodicite, [...voulu.modules]);
+      // Le changement a déclaré son écriture : l'écran derrière la feuille est
+      // déjà relu quand elle se referme.
       if (r.ok) {
-        window.location.reload();
+        fermer();
         return;
       }
       setMessage(r.message);

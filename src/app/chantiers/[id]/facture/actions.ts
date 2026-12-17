@@ -2,7 +2,7 @@
 
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { leChantierAChange } from "@/server/le-chantier-a-change";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
   emettreFacture,
   majEcheanceFacture,
@@ -82,7 +82,7 @@ export async function terminerChantierAction(chantierId: string): Promise<Result
   await exigerFacturation(ctx, "terminer le chantier et préparer la facture");
   try {
     const facture = await terminerChantier(ctx, chantierId);
-    leChantierAChange();
+    declarerLEcriture();
     return { succes: true, factureId: facture.id };
   } catch (err) {
     if (err instanceof FinChantierImpossibleError) {
@@ -147,7 +147,7 @@ export async function emettreFactureAction(
   if (manques.length > 0) return { succes: false, erreur: phraseDesManques(manques), manques };
   try {
     const facture = await emettreFacture(ctx, factureId, new Date(), { malgreLePlafond, enPdf });
-    leChantierAChange();
+    declarerLEcriture();
     return {
       succes: true,
       numero: facture.numeroCommercial,
@@ -188,7 +188,7 @@ export async function envoyerALUrssafAction(factureId: string): Promise<Resultat
   if (manques.length > 0) return { succes: false, erreur: phraseDesManques(manques), manques };
   try {
     const facture = await emettreFacture(ctx, factureId, new Date(), { versLUrssaf: true });
-    leChantierAChange();
+    declarerLEcriture();
     return { succes: true, numero: facture.numeroCommercial };
   } catch (err) {
     if (
@@ -226,7 +226,7 @@ export async function reprendreLeDevisAction(factureId: string): Promise<Resulta
   await exigerFacturation(ctx, "reprendre le devis sur la facture");
   try {
     const r = await reprendreLeDevisSurLaFacture(ctx, factureId);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, numeroDevis: r.numeroDevis } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Devis non repris sur la facture", {
@@ -255,7 +255,7 @@ export async function majEcheanceFactureAction(
   await exigerFacturation(ctx, "changer l'échéance de la facture");
   try {
     const r = await majEcheanceFacture(ctx, factureId, dateEcheance);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, dateEcheance: r.dateEcheance } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Échéance de facture non modifiée", {
@@ -303,11 +303,11 @@ export async function preparerLienFactureAction(
       // SMS vers e-mail après avoir préparé le lien. Le jeton reste le même,
       // seul le registre se met d'accord avec ce qui va réellement partir.
       if (existant.canal !== canal) await corrigerCanalEnvoiFacture(ctx, existant.id, canal);
-      leChantierAChange();
+      declarerLEcriture();
       return { succes: true, jeton: existant.jeton };
     }
     const envoi = await creerEnvoiFacture(ctx, factureId, canal, new Date(), coordonneeTapee);
-    leChantierAChange();
+    declarerLEcriture();
     return { succes: true, jeton: envoi.jeton };
   } catch (e) {
     return { succes: false, erreur: e instanceof Error ? e.message : "Le lien n'a pas pu être préparé." };
@@ -325,7 +325,7 @@ export async function preparerLienAcquitteAction(factureId: string, canal: Canal
   if (!estUnCanal(canal)) return { succes: false, erreur: CANAL_INCONNU };
   try {
     const r = await preparerEnvoiAcquitte(ctx, factureId, canal);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, jeton: r.jeton } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Exemplaire acquitté non préparé", { erreur: err instanceof Error ? err.message : String(err) });
@@ -392,7 +392,7 @@ export async function majReductionFactureAction(
   await exigerFacturation(ctx, "changer le prix accordé au client");
   try {
     const r = await majReductionDeFacture(ctx, factureId, pourcent);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok
       ? { succes: true, reductionPourcent: r.reductionPourcent }
       : { succes: false, erreur: r.raison };
@@ -412,7 +412,7 @@ export async function ajouterLigneDeFactureAction(
   await exigerFacturation(ctx, "ajouter une ligne de facture");
   try {
     const r = await ajouterLigneDeFacture(ctx, factureId, taux);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok
       ? { succes: true, ligneId: r.ligne.id, supplement: r.ligne.supplement }
       : { succes: false, erreur: r.raison };
@@ -440,7 +440,7 @@ export async function majLigneDeFactureAction(
   await exigerFacturation(ctx, "corriger une ligne de facture");
   try {
     const r = await majLigneDeFacture(ctx, factureId, ligneId, champs);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, montant: r.montant } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Ligne de facture non corrigée", {
@@ -458,7 +458,7 @@ export async function retirerLignesDeFactureAction(
   await exigerFacturation(ctx, "retirer des lignes de facture");
   try {
     const r = await retirerLignesDeFacture(ctx, factureId, ligneId);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Lignes de facture non retirées", {
@@ -482,7 +482,7 @@ export async function lierEnForfaitFactureAction(
   const voulus = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").slice(0, 500) : [];
   try {
     const r = await lierEnForfaitSurLaFacture(ctx, factureId, voulus);
-    leChantierAChange();
+    declarerLEcriture();
     return r;
   } catch (err) {
     logger.error("Forfait de facture non lié", { erreur: err instanceof Error ? err.message : String(err) });
@@ -498,7 +498,7 @@ export async function delierLeForfaitFactureAction(
   await exigerFacturation(ctx, "délier un forfait de la facture");
   try {
     const r = await delierLeForfaitDeLaFacture(ctx, factureId, forfaitId);
-    leChantierAChange();
+    declarerLEcriture();
     return r;
   } catch (err) {
     logger.error("Forfait de facture non délié", { erreur: err instanceof Error ? err.message : String(err) });
@@ -519,7 +519,7 @@ export async function majTitreFactureAction(
   await exigerFacturation(ctx, "donner un titre à la facture");
   try {
     const r = await majTitreDeFacture(ctx, factureId, titre);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, titre: r.titre } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Titre de la facture non enregistré", { erreur: err instanceof Error ? err.message : String(err) });
@@ -536,7 +536,7 @@ export async function majReferencesChorusFactureAction(
   await exigerFacturation(ctx, "noter le numéro d'engagement de la facture");
   try {
     const r = await majReferencesChorusFacture(ctx, factureId, saisie);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok
       ? { succes: true, numeroEngagement: r.numeroEngagement, codeService: r.codeService }
       : { succes: false, erreur: r.raison };
@@ -554,7 +554,7 @@ export async function majMainDoeuvreFactureAction(
   await exigerFacturation(ctx, "nommer la main d'œuvre sur la facture");
   try {
     const r = await majMainDoeuvreDeFacture(ctx, factureId, valeur);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, mainDoeuvreHt: r.mainDoeuvreHt } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Main d'œuvre de la facture non enregistrée", { erreur: err instanceof Error ? err.message : String(err) });
@@ -599,7 +599,7 @@ export async function ajouterMainDoeuvreDeFactureAction(
     const ligne = await ligneDuChoix(ctx, choix);
     if ("raison" in ligne) return { succes: false, erreur: ligne.raison };
     const r = await ajouterMainDoeuvreDeFacture(ctx, factureId, taux, ligne);
-    leChantierAChange();
+    declarerLEcriture();
     if (!r.ok) return { succes: false, erreur: r.raison };
     const { id, libelle, quantite, unite, prixUnitaire, montant, tauxTva, supplement } = r.ligne;
     return {
@@ -623,7 +623,7 @@ async function enReglements(
 ): Promise<ResultatReglements> {
   try {
     const r = await fn();
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, reglements: r.reglements } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error(`${geste} : impossible`, { erreur: err instanceof Error ? err.message : String(err) });
@@ -675,7 +675,7 @@ export async function faireUnAvoirAction(
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "faire un avoir");
   const r = await faireUnAvoir(ctx, factureId, demande);
-  leChantierAChange();
+  declarerLEcriture();
   if (!r.ok) return { succes: false, erreur: r.refus };
   return { succes: true, avoirId: r.avoir.id };
 }
@@ -684,7 +684,7 @@ export async function declarerNonPayeeAction(factureId: string): Promise<{ succe
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "ranger la facture dans les non payées");
   const r = await declarerNonPayee(ctx, factureId);
-  leChantierAChange();
+  declarerLEcriture();
   if (!r.ok) return { succes: false, erreur: r.refus };
   return { succes: true };
 }
@@ -696,7 +696,7 @@ export async function recuLePaiementAction(
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter le paiement");
   const r = await noterPaiement(ctx, factureId, demande);
-  leChantierAChange();
+  declarerLEcriture();
   if (!r.ok) return { succes: false, erreur: r.raison };
   return { succes: true };
 }
@@ -713,7 +713,7 @@ export async function majDateTravauxFactureAction(
   await exigerFacturation(ctx, "corriger la date des travaux");
   try {
     const r = await majDateTravauxFacture(ctx, factureId, date);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, dateTravaux: r.dateTravaux } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Date des travaux non enregistrée", { erreur: err instanceof Error ? err.message : String(err) });
@@ -731,7 +731,7 @@ export async function majAutoliquidationFactureAction(
   await exigerFacturation(ctx, "facturer en sous-traitance");
   try {
     const r = await majAutoliquidationFacture(ctx, factureId, active);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok
       ? { succes: true, autoliquidation: r.autoliquidation, clientNumeroTva: r.clientNumeroTva }
       : { succes: false, erreur: r.raison };
@@ -753,7 +753,7 @@ export async function majServicesALaPersonneFactureAction(
   await exigerFacturation(ctx, "cocher les services à la personne");
   try {
     const r = await majServicesALaPersonneFacture(ctx, factureId, coche === true);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, servicesALaPersonne: r.servicesALaPersonne } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Case services à la personne de la facture non enregistrée", {
@@ -771,7 +771,7 @@ export async function majTvaClientFactureAction(
   await exigerFacturation(ctx, "noter le numéro de TVA du client");
   try {
     const r = await majTvaClientFacture(ctx, factureId, numero);
-    leChantierAChange();
+    declarerLEcriture();
     return r.ok ? { succes: true, clientNumeroTva: r.clientNumeroTva } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Numéro de TVA du client non enregistré", { erreur: err instanceof Error ? err.message : String(err) });

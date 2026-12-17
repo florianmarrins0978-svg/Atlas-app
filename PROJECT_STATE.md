@@ -1,5 +1,9 @@
 # État du projet
 
+## SES QUATRE POINTS DU 16 DÉCEMBRE 2026 (17 décembre 2026) : SUR SA BRANCHE, UNE BATTERIE À JOUER
+
+Sa demande : les points 2, 4, 1 et 3 d'une seule batterie, sans rustine. Point 1 : toute écriture de l'appli se déclare par `declarerLEcriture()` (§717), le contrôle lit tous les fichiers d'action, près de quatre-vingts relectures qui compensaient sont retirées. Point 2 : la marge et les gars du partenaire après la dictée, par les pièces de la feuille (§719). Point 3 : la ligne perdue rejouée par quatre portes ; celle de l'assistant n'entrait pas à l'écran du devis ouvert, recalé désormais sur chaque rendu du serveur (`recalerLesLignes`, §718). Point 4 et chiffres : `docs/lot-quatre-points.md`.
+
 ## LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 Sa plainte : le gras souligné disparaît quand il revient de l'aperçu. Cause : vingt-deux écritures du devis sur vingt-cinq (et les quatre de la mise en page de l'aperçu) ne déclaraient pas le devis changé, et le retour ressortait l'écran du premier chargement ; le geste suivant effaçait alors le gras en base. Corrigé à un seul endroit (`leChantierAChange`), tenu par une suite au doigt et une règle sur les actions. `ARCHITECTURE.md` §712. **Étendu le même jour à la facture et à l'envoi du devis** (§713) : la facture perdait son titre, son gras et son prix au retour de « Voir le PDF », mesuré ; et la ligne perdue après une TVA à 10 % est reproduite, c'était ce défaut. Niveau 3 : une seule batterie pour les trois lots, sur son « oui » du 16 décembre.

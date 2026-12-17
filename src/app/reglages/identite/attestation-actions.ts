@@ -13,6 +13,7 @@ import { lireAttestation } from "@/server/ai/services/lire-attestation";
 import { remarquesSurLAttestation, type AttestationLue } from "@/lib/attestation-lue";
 import { jourIso } from "@/lib/jour";
 import { getEntreprise } from "@/server/repositories/entreprises";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * DÉPOSER L'ATTESTATION DÉCENNALE — son choix A du 5 octobre 2026
@@ -77,6 +78,7 @@ export async function deposerAttestationAction(
       });
     }
     await mettreAJourEntreprise(ctx, { attestationDecennale: { ...rangee, lue } });
+    declarerLEcriture();
     const entreprise = await getEntreprise(ctx);
     const remarques = remarquesSurLAttestation(lue, entreprise?.assureurDecennale, jourIso(new Date()));
     return { ok: true, remarques: remarques.map((r) => r.libelle) };
@@ -98,6 +100,7 @@ export async function retirerAttestationAction(): Promise<{ ok: true } | { ok: f
   }
   try {
     await mettreAJourEntreprise(ctx, { attestationDecennale: null });
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Retrait de l'attestation décennale impossible", {

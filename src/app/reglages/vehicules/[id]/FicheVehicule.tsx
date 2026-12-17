@@ -87,9 +87,8 @@ export default function FicheVehicule({
     demarrer(async () => {
       const r = await modifierChampVehiculeAction(id, champ, brut);
       setRefusDuChamp((p) => ({ ...p, [champ]: r.ok ? undefined : r.raison }));
-      if (r.ok) router.refresh();
       // Refusée, la valeur n'est pas en base : c'est de nouveau `valeurs` qui dit vrai.
-      else delete envoyees.current[champ];
+      if (!r.ok) delete envoyees.current[champ];
     });
   };
 
@@ -340,7 +339,6 @@ export default function FicheVehicule({
           setAjout(false);
           setAvis(r.message);
           setJusteLus(r.remplis);
-          router.refresh();
           // Le doré s'efface : il dit « vient d'être lu », pas « lu un jour ».
           setTimeout(() => setJusteLus([]), 2200);
         }}

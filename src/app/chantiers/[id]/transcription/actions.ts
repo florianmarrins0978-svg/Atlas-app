@@ -4,7 +4,7 @@ import { exigerEcran } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getNoteVocale, enregistrerSuccesTranscription } from "@/server/repositories/notes-vocales";
 import { lancerTranscription } from "@/server/ai/services/transcription-service";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Lancer, ou relancer, la transcription de la note du chantier.
@@ -20,7 +20,9 @@ import { revalidatePath } from "next/cache";
 export async function lancerTranscriptionAction(chantierId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "lancer une transcription");
-  return lancerTranscription(ctx, chantierId);
+  const transcription = await lancerTranscription(ctx, chantierId);
+  declarerLEcriture();
+  return transcription;
 }
 
 // Le patron écrit lui-même ce qu'il a dicté.
@@ -68,8 +70,7 @@ export async function enregistrerTexteDicteAction(chantierId: string, texte: unk
 
   // L'écran des informations lit la transcription pour décider quoi proposer :
   // sans cela, il continuerait d'annoncer qu'aucune dictée ne l'alimente.
-  revalidatePath(`/chantiers/${chantierId}/transcription`);
-  revalidatePath(`/chantiers/${chantierId}/informations`);
+  declarerLEcriture();
 
   return { succes: true as const };
 }

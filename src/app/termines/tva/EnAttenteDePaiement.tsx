@@ -142,7 +142,9 @@ export default function EnAttenteDePaiement({
       else {
         const f = factures.find((x) => x.id === id);
         if (f) setRentrees((r) => [...r, { id: f.id, nom: f.clientNom ?? "Client", montant: f.reste }]);
-        router.refresh();
+        // `soldeFactureAction` a déclaré son écriture ; le virement rangé, lui,
+        // laisse l'écran choisir quand se relire (`ReponseVirement.tsx`).
+        if (v?.enUneFois) router.refresh();
       }
     } catch {
       // **Ce qui reste ici, c'est l'appel qui n'est jamais revenu** — et rien
@@ -341,9 +343,10 @@ export default function EnAttenteDePaiement({
                   choisirMoyen={(m) => setMoyens((t) => ({ ...t, [f.id]: m }))}
                   aujourdHui={aujourdHui}
                   onErreur={setErreur}
-                  onFini={() => {
+                  onFini={(virementRange) => {
                     setOuverte(null);
-                    router.refresh();
+                    // Voir `solder` : seul le virement rangé attend qu'on le relise.
+                    if (virementRange) router.refresh();
                   }}
                 />
               )}
@@ -399,9 +402,8 @@ export default function EnAttenteDePaiement({
                             const r = await retirerPaiementAction(p.id);
                             if (!r.ok) return setErreur(r.raison);
                           } catch {
-                            return setErreur("Votre espace n’a pas répondu. Réessayez.");
+                            setErreur("Votre espace n’a pas répondu. Réessayez.");
                           }
-                          router.refresh();
                         }}
                         // 36 px : une cible isolée dans un rang serré, visée du pouce.
                         className="flex h-9 w-9 flex-none items-center justify-center text-[15px]"
@@ -438,9 +440,8 @@ export default function EnAttenteDePaiement({
                             const res = await remettrePaiementAction(r.id);
                             if (!res.ok) return setErreur(res.raison);
                           } catch {
-                            return setErreur("Votre espace n’a pas répondu. Réessayez.");
+                            setErreur("Votre espace n’a pas répondu. Réessayez.");
                           }
-                          router.refresh();
                         }}
                         className="min-h-[44px] flex-none pl-1.5 text-[14px]"
                         style={{ color: colors.or }}
@@ -494,7 +495,8 @@ function SaisieDuReglement({
   choisirMoyen: (m: MoyenDePaiement) => void;
   aujourdHui: string;
   onErreur: (m: string | null) => void;
-  onFini: () => void;
+  /** `virementRange` : le virement de la banque s'est rangé, et l'écran doit se relire. */
+  onFini: (virementRange: boolean) => void;
 }) {
   // **Ce que la banque a inscrit remplit la saisie** — sa B du 28 octobre
   // 2026 : la date et le montant du virement, qu'il n'a plus qu'à relire.
@@ -600,7 +602,7 @@ function SaisieDuReglement({
               ? await confirmerVirementAction(parLaBanque.virementId, facture.id)
               : await noterPaiementAction(facture.id, date, montant, moyen);
             if (!r.ok) onErreur(r.raison);
-            else onFini();
+            else onFini(Boolean(leVirement));
           } catch {
             // Voir `solder` plus haut : la panne de base revient en valeur.
             onErreur("Votre espace n’a pas répondu. Réessayez.");

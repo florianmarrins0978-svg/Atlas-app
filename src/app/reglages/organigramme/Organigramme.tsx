@@ -55,10 +55,7 @@ export default function Organigramme({
     demarrer(async () => {
       const r = await geste();
       if (!r.ok) setMessage(r.message);
-      else {
-        if (fermer) setOuvert(null);
-        router.refresh();
-      }
+      else if (fermer) setOuvert(null);
     });
   }
 

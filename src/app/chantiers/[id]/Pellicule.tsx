@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { useRouter } from "next/navigation";
 import { colors, libelleCaps, surPlein, voile } from "@/lib/design-tokens";
 import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
@@ -62,10 +61,9 @@ export default function Pellicule({
   assurerChantier?: () => Promise<string>;
   initiales: VignettePhoto[];
 }) {
-  const router = useRouter();
   // L'état de départ vient du serveur, puis cet écran vit seul : ce qu'on
   // ajoute ou retire ici ne doit pas être écrasé par un rendu du serveur qui
-  // arriverait en retard (le `router.refresh()` ci-dessous en déclenche un).
+  // arriverait en retard (chaque photo rangée en déclenche un).
   const [photos, setPhotos] = useState<VignettePhoto[]>(initiales);
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -135,11 +133,10 @@ export default function Pellicule({
       }
       setPhotos((p) => [...p, { id: ajout.id, storageKey: ajout.storageKey }]);
     }
-    setEnCours(false);
     // Le statut du chantier et l'étape suivante se déduisent du nombre de
-    // photos : sans cela, la fiche continuerait de réclamer ce qu'on vient de
-    // faire.
-    router.refresh();
+    // photos : chaque photo rangée déclare son écriture, et la fiche cesse de
+    // réclamer ce qu'on vient de faire.
+    setEnCours(false);
   }
 
   // La visionneuse feuillette les photos VISIBLES : une photo retirée dans le

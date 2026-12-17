@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import {
   dateDeLIdee,
@@ -45,7 +44,6 @@ export type IdeeRecueAffichee = {
  * (`useRetraits`). L'artisan ne voit donc jamais un état qu'on a annulé.
  */
 export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
-  const router = useRouter();
   const [onglet, setOnglet] = useState<OngletIdees>("nouvelles");
   const tris = useRef(new Map<string, TriIdee>());
   const [enCours, setEnCours] = useState<Record<string, TriIdee>>({});
@@ -176,10 +174,7 @@ export default function IdeesRecues({ idees }: { idees: IdeeRecueAffichee[] }) {
       <FeuilleDeReponse
         idee={repondreA}
         fermer={() => setRepondreA(null)}
-        envoyee={() => {
-          setRepondreA(null);
-          router.refresh();
-        }}
+        envoyee={() => setRepondreA(null)}
       />
     </div>
   );

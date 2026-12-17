@@ -22,7 +22,7 @@ import { debutDesQuestions, facturesARapprocher } from "@/server/banque/question
 
 export type ReponseVirement = { ok: true; fait: string } | { ok: false; raison: string };
 
-// **Pas de `revalidatePath` ici, et c'est voulu.** Il relirait l'écran dans la
+// **Pas de déclaration ici, et c'est voulu.** Elle relirait l'écran dans la
 // foulée de l'appui : la carte de l'accueil disparaîtrait avant qu'il ait lu
 // « la facture est payée », et avec elle le bouton Annuler. C'est l'écran qui
 // décide quand se relire (`ReponseVirement`, prop `relire`).

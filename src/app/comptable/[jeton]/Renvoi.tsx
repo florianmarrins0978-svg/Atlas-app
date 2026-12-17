@@ -27,13 +27,11 @@ export default function Renvoi({
   entreprise,
   lignes,
   fermer,
-  renvoye,
 }: {
   jeton: string;
   entreprise: string;
   lignes: LigneRenvoyee[];
   fermer: () => void;
-  renvoye: () => void;
 }) {
   const [fait, setFait] = useState(false);
   const [mot, setMot] = useState("");
@@ -55,7 +53,6 @@ export default function Renvoi({
       }
       garderLEmail(email.trim());
       setFait(true);
-      renvoye();
     });
   }
 

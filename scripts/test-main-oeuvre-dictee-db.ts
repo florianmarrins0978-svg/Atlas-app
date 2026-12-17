@@ -495,6 +495,52 @@ async function main() {
     assert.ok(p.explication.donneesManquantes.some((m) => /partenaire/.test(m)), JSON.stringify(p.explication.donneesManquantes));
   });
 
+  // **Son cas, par la dictée — 16 décembre 2026.** La feuille du devis comptait
+  // déjà ses gars et sa marge ; la carte « Avant de chiffrer » ne les avait
+  // pas, et sa réponse les perdait en route : un partenaire sans marge
+  // enregistrée arrivait à chiffrer, et deux hommes en valaient un.
+  await test("son cas par la dictée : 350 € la journée, 2 jours, 2 hommes, 20 % tapés font 4 jours à 420 €", async () => {
+    const A = await sonEntreprise("partenaire-gars-marge");
+    const societe = await creerSociete(A, "partenaire", "Paysages Leroy");
+    const journee = await ajouterPrixAchat(A, societe.id, { nom: "Ouvrier paysagiste", unite: "journée", prixHt: "350", source: "essai" });
+    const c = await chantierDicte(A, {
+      prestations: [{ ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" }],
+      dureePrevue: "2 jours",
+      tailleEquipe: "2 hommes",
+    });
+    await repondre(A, c.id, {
+      mode: "ligne",
+      parts: {},
+      retires: [],
+      partenaire: { prixId: journee.id, quantite: 2, hommes: 2, margeTapee: "20" },
+    });
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    const mo = p.lignes.find((l) => l.mainDoeuvre);
+    assert.deepEqual(
+      mo && [Number(mo.montant), mo.quantite, mo.unite],
+      [1680, "4", "journée"],
+      `2 hommes × 2 jours × 350 € × 1,20 : ${JSON.stringify(p.lignes)}`
+    );
+    assert.ok(
+      p.explication.calcul.some((x) => /Paysages Leroy/.test(x.detail) && /2 hommes × 2 jours × 350\s€, plus 20\s%/.test(x.detail)),
+      JSON.stringify(p.explication.calcul)
+    );
+  });
+
+  await test("une marge tapée qui ne se lit pas ne chiffre rien : la main d'œuvre arrive à chiffrer, et la phrase le dit", async () => {
+    const A = await sonEntreprise("partenaire-marge-illisible");
+    const { journee } = await sesPartenaires(A);
+    const c = await chantierDicte(A, {
+      prestations: [{ ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" }],
+      dureePrevue: "2 jours",
+      tailleEquipe: "2 hommes",
+    });
+    await repondre(A, c.id, { mode: "ligne", parts: {}, retires: [], partenaire: { prixId: journee.id, quantite: 2, margeTapee: "beaucoup" } });
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    assert.deepEqual(p.lignes.map((l) => l.montant), [null, "300.00"], JSON.stringify(p.lignes));
+    assert.ok(p.explication.donneesManquantes.some((m) => /marge/i.test(m)), JSON.stringify(p.explication.donneesManquantes));
+  });
+
   // **« dont main d'œuvre HT » voit la main d'œuvre DICTÉE** (2 novembre 2026).
   // La préparation du devis écrivait la ligne « Main d'œuvre : … » sans son
   // drapeau, et les parts réparties fondues dans le prix de chaque travail :

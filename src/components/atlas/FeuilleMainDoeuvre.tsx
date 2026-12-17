@@ -2,24 +2,29 @@
 
 import { useLayoutEffect, useState } from "react";
 import BottomSheet from "./BottomSheet";
-import IconeTrait from "./IconeTrait";
 import PrimaryButton from "./PrimaryButton";
 import RepartirLaMainOeuvre from "./RepartirLaMainOeuvre";
-import { ListeDesPartenaires, PartenairePris, PastilleMesPartenaires } from "./PartenairesDeLaMainOeuvre";
+import {
+  ListeDesPartenaires,
+  PartenairePris,
+  PastilleMesPartenaires,
+  SaMarge,
+  SaQuantite,
+  SesGars,
+} from "./PartenairesDeLaMainOeuvre";
+import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { lireMarge, margeEnPourcent } from "@/lib/prix-achat";
+import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
   aLaJournee,
-  avecLaMarge,
   equipeDeSaLigne,
   equipeDeSesParts,
   ligneDeSonEquipe,
-  mainOeuvreDUnPartenaire,
   montantDeLaMainOeuvre,
+  partenaireALEcran,
   quantiteTapee,
-  quantiteDuPartenaire,
   rangDeLaDuree,
   seCompteEnHommes,
   type ChoixDeMainOeuvre,
@@ -89,68 +94,6 @@ export default function FeuilleMainDoeuvre(props: Props) {
 
 const virgule = (n: number | string) => String(n).replace(".", ",");
 
-function Compteur({
-  valeur,
-  moins,
-  plus,
-  peutMoins,
-  repere,
-  nom,
-}: {
-  valeur: string;
-  moins: () => void;
-  plus: () => void;
-  peutMoins: boolean;
-  repere: string;
-  nom: string;
-}) {
-  const rond = "grid h-11 w-11 place-items-center rounded-full disabled:opacity-40";
-  return (
-    <div className="flex items-center gap-3">
-      <button
-        type="button"
-        onClick={moins}
-        disabled={!peutMoins}
-        aria-label={`${nom}, moins`}
-        data-atlas={`${repere}-moins`}
-        className={rond}
-        style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-      >
-        <IconeTrait nom="moins" taille={20} />
-      </button>
-      <output className="min-w-[68px] text-center text-[19px]" style={{ fontFamily: font.display, color: colors.ink }} data-atlas={repere}>
-        {valeur}
-      </output>
-      <button
-        type="button"
-        onClick={plus}
-        aria-label={`${nom}, plus`}
-        data-atlas={`${repere}-plus`}
-        className={rond}
-        style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-      >
-        <IconeTrait nom="plus" taille={20} />
-      </button>
-    </div>
-  );
-}
-
-function Rang({ titre, sous, children }: { titre: string; sous: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-3" style={{ boxShadow: `inset 0 -1px 0 ${colors.line}` }}>
-      <div className="min-w-0">
-        <p className="text-[17px]" style={{ fontFamily: font.display, color: colors.ink }}>
-          {titre}
-        </p>
-        <p className="text-[14px]" style={{ color: colors.inkSoft }}>
-          {sous}
-        </p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer }: Props) {
   const travaux = repartition?.travaux ?? [];
   // Sa ligne d'abord : ce qu'il a déjà posé sur la pièce, puis la dictée.
@@ -208,26 +151,28 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const tarifLu = quantiteTapee(tarif);
   // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
   // vide laisse la ligne à chiffrer. Le serveur relit la même case.
-  const margeLue = lireMarge(margeTapee);
-  const partenaire = qui === null || !margeLue.ok ? null : avecLaMarge(qui, margeLue.marge);
-  const quantitePartenaire = qui === null ? null : quantiteDuPartenaire(qui, DUREES_MAIN_OEUVRE[rang].jours, quantiteTapee(quantite));
-  const duPartenaire =
-    partenaire !== null && quantitePartenaire !== null
-      ? mainOeuvreDUnPartenaire(partenaire, quantitePartenaire, sesGars ? hommesDuPartenaire : 1)
-      : null;
+  const alEcran =
+    qui === null
+      ? null
+      : partenaireALEcran(qui, {
+          jours: DUREES_MAIN_OEUVRE[rang].jours,
+          quantite: quantiteTapee(quantite),
+          hommes: hommesDuPartenaire,
+          margeTapee,
+        });
   const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu === null ? null : String(tarifLu));
-  const ligne = qui === null ? sonEquipe : (duPartenaire?.ligne ?? null);
-  const montant = qui === null ? montantDeLaMainOeuvre(sonEquipe) : (duPartenaire?.montant ?? null);
+  const ligne = alEcran === null ? sonEquipe : alEcran.ligne;
+  const montant = alEcran === null ? montantDeLaMainOeuvre(sonEquipe) : alEcran.montant;
   const choixDeLaFeuille: ChoixDeMainOeuvre | null =
     ligne === null
       ? null
-      : qui === null
+      : qui === null || alEcran === null
         ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu === null ? null : String(tarifLu) }
         : {
             qui: "partenaire",
             prixId: qui.id,
-            quantite: quantitePartenaire ?? 0,
-            hommes: sesGars ? hommesDuPartenaire : 1,
+            quantite: alEcran.quantite ?? 0,
+            hommes: alEcran.hommes,
             margeTapee,
           };
   // Répartir demande un montant : une main d'œuvre « à chiffrer » n'a rien à partager.
@@ -248,17 +193,11 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   };
 
   const calcul =
-    qui === null
-      ? tarifLu === null
+    alEcran !== null
+      ? alEcran.calcul
+      : tarifLu === null
         ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
-        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(tarifLu)} €`
-      : !margeLue.ok
-        ? margeLue.raison
-        : margeLue.marge === null
-          ? "Sans marge sur la main d’œuvre, la ligne arrivera à chiffrer."
-          : duPartenaire === null
-            ? "Écrivez une quantité au-dessus de zéro."
-            : duPartenaire.calcul;
+        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(tarifLu)} €`;
 
   function choisir(p: PrixDePartenaire) {
     setQui(p);
@@ -292,8 +231,8 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
           )}
 
           {qui === null && (
-            <Rang titre="Hommes" sous={depart ? repris : donnees.hommes ? "Repris de votre dictée" : "Votre équipe"}>
-              <Compteur
+            <RangDeFeuille titre="Hommes" sous={depart ? repris : donnees.hommes ? "Repris de votre dictée" : "Votre équipe"}>
+              <CompteurDeFeuille
                 nom="Hommes"
                 repere="mo-hommes"
                 valeur={String(hommes)}
@@ -301,29 +240,18 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 moins={() => setHommes((h) => Math.max(1, h - 1))}
                 plus={() => setHommes((h) => Math.min(20, h + 1))}
               />
-            </Rang>
+            </RangDeFeuille>
           )}
 
           {/* Ses gars, au même endroit et du même compteur que les siens. */}
-          {sesGars && (
-            <Rang titre="Hommes" sous="À poser">
-              <Compteur
-                nom="Hommes"
-                repere="mo-hommes"
-                valeur={String(hommesDuPartenaire)}
-                peutMoins={hommesDuPartenaire > 1}
-                moins={() => setHommesDuPartenaire((h) => Math.max(1, h - 1))}
-                plus={() => setHommesDuPartenaire((h) => Math.min(20, h + 1))}
-              />
-            </Rang>
-          )}
+          {sesGars && <SesGars hommes={hommesDuPartenaire} onChange={setHommesDuPartenaire} />}
 
           {qui === null || alaJournee ? (
-            <Rang
+            <RangDeFeuille
               titre="Durée"
               sous={qui === null && depart ? repris : qui === null && donnees.jours ? "Repris de votre dictée" : "À poser"}
             >
-              <Compteur
+              <CompteurDeFeuille
                 nom="Durée"
                 repere="mo-duree"
                 valeur={DUREES_MAIN_OEUVRE[rang].libelle}
@@ -331,23 +259,13 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 moins={() => setRang((r) => Math.max(0, r - 1))}
                 plus={() => setRang((r) => Math.min(DUREES_MAIN_OEUVRE.length - 1, r + 1))}
               />
-            </Rang>
+            </RangDeFeuille>
           ) : (
-            <Rang titre={qui.unite === "heure" || qui.unite === "h" ? "Heures" : `Quantité, en ${qui.unite}`} sous="À taper">
-              <input
-                inputMode="decimal"
-                value={quantite}
-                onChange={(e) => setQuantite(e.target.value)}
-                aria-label={`Quantité, en ${qui.unite}`}
-                data-atlas="mo-quantite"
-                className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
-                style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-              />
-            </Rang>
+            <SaQuantite prix={qui} saisie={quantite} onChange={setQuantite} />
           )}
 
           {qui === null ? (
-            <Rang
+            <RangDeFeuille
               titre="Le jour par homme"
               sous={
                 depart?.tarif && Number(depart.tarif) !== Number(donnees.tarifJour)
@@ -367,25 +285,9 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
                 style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
               />
-            </Rang>
+            </RangDeFeuille>
           ) : (
-            <Rang titre="Votre marge" sous={qui.margePropre ? "La sienne, sur sa fiche" : "Main d’œuvre, sur leur prix"}>
-              {/* Une case, comme le jour par homme de son équipe : « à donner »
-                  sans case où la donner laissait la ligne à chiffrer. */}
-              <span className="flex items-center gap-1.5 text-[17px]" style={{ color: colors.ink }}>
-                <input
-                  inputMode="numeric"
-                  value={margeTapee}
-                  onChange={(e) => setMargeTapee(e.target.value)}
-                  placeholder="à donner"
-                  aria-label="Votre marge sur ce partenaire, en pour cent"
-                  data-atlas="mo-marge"
-                  className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
-                  style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-                />
-                %
-              </span>
-            </Rang>
+            <SaMarge prix={qui} saisie={margeTapee} onChange={setMargeTapee} />
           )}
 
           {/* Le fond de la feuille sous le cadré : ce qui défile passe dessous,

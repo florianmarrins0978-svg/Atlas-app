@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
@@ -56,8 +56,6 @@ const TABLEUR_MAX_OCTETS = 5_000_000;
 
 type Refus = { ok: false; raison: string };
 
-const rafraichir = () => revalidatePath("/reglages/fournisseurs");
-
 async function patron(action: string): Promise<{ ok: true; ctx: Awaited<ReturnType<typeof getCurrentCtx>> } | Refus> {
   const ctx = await getCurrentCtx();
   try {
@@ -80,7 +78,7 @@ export async function creerSocieteAction(rubrique: RubriqueAchat, nom: string): 
   if (rubrique !== "fournisseur" && rubrique !== "partenaire") return { ok: false, raison: "Cette rubrique n’existe pas." };
   try {
     const s = await creerSociete(garde.ctx, rubrique, propre.slice(0, 120));
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, id: s.id };
   } catch (err) {
     journaliser("Création d'un fournisseur impossible", err);
@@ -100,7 +98,7 @@ export async function reglerMargeGeneraleAction(
   if (!lu.ok) return lu;
   try {
     const m = await reglerMarge(garde.ctx, laquelle, lu.marge);
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, marge: m[laquelle] };
   } catch (err) {
     journaliser("Réglage d'une marge impossible", err);
@@ -117,7 +115,7 @@ export async function reglerMargeSocieteAction(id: string, brut: string): Promis
   try {
     const s = await reglerMargeSociete(garde.ctx, id, lu.marge);
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, marge: s.marge };
   } catch (err) {
     journaliser("Réglage de la marge d'une société impossible", err);
@@ -155,7 +153,7 @@ export async function reglerContactAction(
     if (!avant || avant.rubrique !== "fournisseur") return { ok: false, raison: "Ce fournisseur n’existe plus." };
     const s = await reglerContactSociete(garde.ctx, avant.id, aRegler);
     if (!s) return { ok: false, raison: "Ce fournisseur n’existe plus." };
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, email: s.email, telephone: s.telephone, debut: s.debutMail, fin: s.finMail };
   } catch (err) {
     journaliser("Réglage du contact d'un fournisseur impossible", err);
@@ -189,7 +187,7 @@ export async function ajouterPrixAction(
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
     if (!UNITES_ACHAT[s.rubrique].includes(ligne.unite)) return { ok: false, raison: "Choisissez son unité." };
     await ajouterPrixAchat(garde.ctx, s.id, { nom, unite: ligne.unite, prixHt, source: `Tapé le ${aujourdhui()}` });
-    rafraichir();
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     journaliser("Ajout d'un prix d'achat impossible", err);
@@ -202,7 +200,7 @@ export async function retirerPrixAction(id: string): Promise<{ ok: true } | Refu
   if (!garde.ok) return garde;
   try {
     if (!(await retirerPrixAchat(garde.ctx, id))) return { ok: false, raison: "Ce prix n’existe plus." };
-    rafraichir();
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     journaliser("Retrait d'un prix d'achat impossible", err);
@@ -347,7 +345,7 @@ export async function deposerDevisRecuAction(
     if (genre === "facture" && lu && (lu.totalHt !== null || lu.totalTtc !== null)) {
       await poserTotauxDuDevisRecu(ctx, devis.id, { totalHt: lu.totalHt, totalTtc: lu.totalTtc });
     }
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, devisId: devis.id, lu };
   } catch (err) {
     journaliser("Dépôt d'un devis reçu impossible", err);
@@ -422,7 +420,7 @@ export async function accepterLignesDuDevisAction(
     const societe = await getSociete(garde.ctx, devis.societeId);
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
     const r = await prendreLesLignes(garde.ctx, devis, societe, lignes);
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, ...r };
   } catch (err) {
     journaliser("Prise des prix d'un devis reçu impossible", err);
@@ -526,7 +524,7 @@ export async function rangerLeDevisLuAction(
     }
     const devis = await garderLeFichier(ctx, societeId, prep.pret, formData.get("nomDevis"), "devis");
     const r = await prendreLesLignes(ctx, devis, { id: societeId, rubrique }, lignes);
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, societeId, ...r };
   } catch (err) {
     journaliser("Rangement d'un devis lu impossible", err);

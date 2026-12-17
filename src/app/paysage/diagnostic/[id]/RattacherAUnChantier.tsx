@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, libelleCaps } from "@/lib/design-tokens";
 import { rattacherAction } from "../actions";
 
@@ -32,7 +31,6 @@ export default function RattacherAUnChantier({
   const [choisi, setChoisi] = useState(chantierId ?? "");
   const [phrase, setPhrase] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
-  const router = useRouter();
 
   if (chantiers.length === 0) {
     return (
@@ -78,7 +76,6 @@ export default function RattacherAUnChantier({
               return;
             }
             setPhrase("Rattaché.");
-            router.refresh();
           })
         }
         className="mt-[10px] text-[13px]"

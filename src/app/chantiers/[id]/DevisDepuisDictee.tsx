@@ -65,8 +65,8 @@ type Props = {
    *
    * **Deux notions vivaient dans `auto`, et elles se sont séparées le 30 août
    * 2026** : « la chaîne part toute seule » et « on est déjà arrivé ». Sur la
-   * page du devis les deux coïncident — `refresh` suffit, et `push` vers
-   * l'adresse courante ne rejouerait pas le rendu serveur. Sur la fiche client,
+   * page du devis les deux coïncident : l'écriture déclarée suffit, et `push`
+   * vers l'adresse courante ne rejouerait pas le rendu serveur. Sur la fiche client,
    * la chaîne part toute seule elle aussi (l'avion vient d'envoyer la note),
    * mais il reste à FAIRE LE CHEMIN : sans cette distinction, l'écran
    * rafraîchissait la fiche et le devis n'arrivait jamais.
@@ -187,11 +187,10 @@ export default function DevisDepuisDictee({
         // qu'il devait dire se lit maintenant sur le devis lui-même : les
         // lignes y sont, le total aussi, et la mention « recopiée mot à mot »
         // s'affiche là-bas quand aucun modèle n'a compris la dictée.
-        // **Déjà sur le devis en mode automatique** : `push` vers l'adresse
-        // courante ne rejoue pas le rendu serveur, et l'écran resterait sur
-        // « Atlas prépare le devis… » devant un devis pourtant écrit.
-        if (surLeDevis) router.refresh();
-        else router.push(`/chantiers/${chantierId}/devis-complet`);
+        // **Déjà sur le devis en mode automatique**, il n'y a nulle part où
+        // aller : l'action a déclaré son écriture, et le devis écrit est déjà
+        // peint quand elle répond.
+        if (!surLeDevis) router.push(`/chantiers/${chantierId}/devis-complet`);
         return;
       }
       if (r.statut === "conflit") return setEtat({ type: "conflit" });
@@ -418,13 +417,12 @@ export default function DevisDepuisDictee({
           questions={etat.questions}
           onAbandon={() => setEtat({ type: "repos" })}
           onEchec={(texte) => setEtat({ type: "message", texte, reprise: true })}
-          /* **Le même partage que `lancer` — et pour le même piège.** Sur la
-             page du devis, `push` vers l'adresse courante ne rejoue pas le
-             rendu serveur : le patron répondait à ses questions et restait
-             devant la feuille vide qu'il venait de remplir. */
-          onPrepare={() =>
-            surLeDevis ? router.refresh() : router.push(`/chantiers/${chantierId}/devis-complet`)
-          }
+          /* **Le même partage que `lancer`.** Sur la page du devis, l'action a
+             déclaré son écriture : le devis est déjà peint, il n'y a nulle part
+             où aller. */
+          onPrepare={() => {
+            if (!surLeDevis) router.push(`/chantiers/${chantierId}/devis-complet`);
+          }}
         />
       )}
 

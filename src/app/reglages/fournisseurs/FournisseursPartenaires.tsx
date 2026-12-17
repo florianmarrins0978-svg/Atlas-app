@@ -3,7 +3,6 @@
 import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
 import FiltreDeDate from "@/components/atlas/FiltreDeDate";
@@ -293,7 +292,6 @@ export default function FournisseursPartenaires({
   /** Le mois en cours, posé au serveur : l'horloge du téléphone peut différer. */
   mois: string;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [rubrique, setRubrique] = useState<RubriqueAchat>("fournisseur");
   const [saisie, setSaisie] = useState("");
@@ -365,11 +363,7 @@ export default function FournisseursPartenaires({
     if (!lireMarge(valeur).ok) return;
     demarrer(async () => {
       const r = await reglerMargeGeneraleAction(laquelle, valeur);
-      if (!r.ok) setRefus(r.raison);
-      else {
-        setRefus(null);
-        router.refresh();
-      }
+      setRefus(r.ok ? null : r.raison);
     });
   };
 
@@ -382,7 +376,6 @@ export default function FournisseursPartenaires({
       else {
         setRefus(null);
         setNouveau("");
-        router.refresh();
       }
     });
   };
@@ -599,7 +592,6 @@ export default function FournisseursPartenaires({
             setDevisLu(null);
             setRechercheDeLaFiche("");
             setOuverte(societeId);
-            router.refresh();
           }}
         />
       )}
@@ -659,7 +651,6 @@ function Fiche({
   mois: string;
   onFermer: () => void;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   // La lecture d'un document a sa propre attente : régler la marge pendant
   // ce temps n'affiche pas « Atlas lit le devis », et l'inverse non plus.
@@ -703,13 +694,7 @@ function Fiche({
     },
   });
 
-  const apres = (r: { ok: true } | { ok: false; raison: string }) => {
-    if (!r.ok) setRefus(r.raison);
-    else {
-      setRefus(null);
-      router.refresh();
-    }
-  };
+  const apres = (r: { ok: true } | { ok: false; raison: string }) => setRefus(r.ok ? null : r.raison);
 
   const enregistrerMarge = (valeur: string) => {
     const l = lireMarge(valeur);
@@ -721,7 +706,6 @@ function Fiche({
     demarrer(async () => {
       const r = await reglerMargeSocieteAction(societe.id, valeur);
       if (!r.ok) setAlerteMarge(r.raison);
-      else router.refresh();
     });
   };
 
@@ -736,7 +720,6 @@ function Fiche({
     demarrer(async () => {
       const r = await reglerContactAction(societe.id, { email: valeur });
       if (!r.ok) setAlerteAdresse(r.raison);
-      else router.refresh();
     });
   };
 
@@ -751,7 +734,6 @@ function Fiche({
     demarrer(async () => {
       const r = await reglerContactAction(societe.id, { telephone: valeur });
       if (!r.ok) setAlerteTelephone(r.raison);
-      else router.refresh();
     });
   };
 
@@ -773,7 +755,6 @@ function Fiche({
       setNomDevis("");
       if (r.lu && r.lu.lignes.length > 0) setLu({ devisId: r.devisId, ...r.lu, gardees: r.lu.lignes.map(() => true) });
       else setLuRien(true);
-      router.refresh();
     });
   };
 

@@ -1,5 +1,18 @@
 # Prochaines tâches
 
+## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : CODÉS, UNE BATTERIE À JOUER SUR SON « OUI » DÉJÀ DONNÉ, PUIS `main`
+
+`ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3), une seule pour les quatre points, puis `main` |
+| point 1 | toute écriture se déclare (`declarerLEcriture`), contrôle sur tous les fichiers d'action (§717) |
+| point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
+| point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
+| même défaut, reste de l'écran du devis | le client, l'adresse du chantier et l'émetteur y vivent aussi dans des états semés une fois ; l'assistant sait changer les deux premiers (`modifier_client`, `modifier_adresse_chantier`) et l'écran les montrerait d'avant jusqu'au rechargement. La règle à trois termes de `recalerLesLignes` vaut pour une valeur seule ; à étendre avec une suite qui rougit d'abord |
+| point 4 | voir le document de retour |
+
 ## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS
 
 `ARCHITECTURE.md` §712 et §713, `docs/lot-devis-retour-apres-apercu.md`, `docs/lot-facture-et-ligne-perdue.md`.
@@ -9,7 +22,7 @@
 | à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main` |
 | ~~même défaut, autre écran~~ | ~~la facture~~ : **corrigé le 16 décembre** (§713), six rouges sur six sur le code d'avant, dont trois pertes en base |
 | ~~même défaut, autre porte~~ | ~~l'envoi du devis~~ : **corrigé le 16 décembre** (§713) |
-| même défaut, ailleurs | 397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois |
+| ~~même défaut, ailleurs~~ | **corrigé le 17 décembre** (§717, son point 1). ~~397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois~~ |
 | à mesurer chez lui | sur un iPhone, « Enregistrer et ouvrir » de la facture attend désormais le rendu de la page avant d'ouvrir la messagerie (`preparerLienFactureAction` déclare) ; si iOS refuse, l'écran de secours reste |
 | ~~cause trouvée, à corriger à part~~ | ~~`test-le-client-s-est-trompe-e2e` rouge sur `main` du 15 au 18 décembre~~ : **corrigé sur `main` le 16 décembre** (`78c9123ec`, le motif lit « 1er ») |
 | batterie des trois lots, 1ʳᵉ | le 16 décembre : 719 sur 720 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Rouge du lot 1 : `test-montant-de-ligne` (le compteur de gars d'un partenaire refaisait la multiplication des hommes par le temps), **corrigé** (`tempsDesHommes`, une seule écriture). L'autre rouge, `test-le-client-s-est-trompe-e2e`, venait de `main`, corrigé là-bas. La correction touche le devis (niveau 3) : `verifier-ce-qui-a-bouge.ts` renvoie à la batterie |
@@ -26,7 +39,7 @@
 | ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§713) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
 | à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
 | ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
-| même défaut, autre porte | la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur : sans marge enregistrée, elle arrive encore à chiffrer |
+| ~~même défaut, autre porte~~ | **corrigé le 17 décembre** (§719, son point 2) : ~~la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur~~ |
 
 ## ⏳ `test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE
 

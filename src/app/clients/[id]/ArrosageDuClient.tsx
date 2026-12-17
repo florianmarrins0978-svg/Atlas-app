@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type React from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import Goutte from "@/components/atlas/Goutte";
@@ -62,7 +61,6 @@ export default function ArrosageDuClient({
   /** Poser au planning, c'est écrire le planning : le patron et le commercial. */
   peutPoser: boolean;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
   const [tiroir, setTiroir] = useState<{ message: string; annuler: () => Promise<unknown> } | null>(null);
@@ -73,7 +71,6 @@ export default function ArrosageDuClient({
     demarrer(async () => {
       const r = await repondreSurLArrosageAction(clientId, question, oui);
       if (!r.ok) setRefus(r.raison);
-      else router.refresh();
     });
   }
 
@@ -85,13 +82,9 @@ export default function ArrosageDuClient({
         setRefus(r.raison);
         return;
       }
-      router.refresh();
       setTiroir({
         message: "Hiverné. La goutte part.",
-        annuler: async () => {
-          await annulerHivernageFaitAction(clientId, r.precedent);
-          router.refresh();
-        },
+        annuler: () => annulerHivernageFaitAction(clientId, r.precedent),
       });
     });
   }
@@ -190,13 +183,9 @@ export default function ArrosageDuClient({
           fermer={() => setFeuilleOuverte(false)}
           pose={(chantierId) => {
             setFeuilleOuverte(false);
-            router.refresh();
             setTiroir({
               message: "Posé au planning.",
-              annuler: async () => {
-                await supprimerChantierAction(chantierId);
-                router.refresh();
-              },
+              annuler: () => supprimerChantierAction(chantierId),
             });
           }}
         />

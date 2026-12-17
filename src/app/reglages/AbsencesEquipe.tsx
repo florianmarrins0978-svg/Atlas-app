@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
@@ -92,7 +91,6 @@ export default function AbsencesEquipe({
    */
   agendaRelie: boolean;
 }) {
-  const router = useRouter();
 
   const [ouverte, setOuverte] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -242,7 +240,6 @@ export default function AbsencesEquipe({
     }
     setOuverte(false);
     setLiberes(r.chantiersLiberes);
-    router.refresh();
   }
 
   async function retirer(id: string) {
@@ -256,9 +253,7 @@ export default function AbsencesEquipe({
         suivant.delete(id);
         return suivant;
       });
-      return;
     }
-    router.refresh();
   }
 
   // La même règle que le serveur, jamais une seconde : c'est elle qui décide

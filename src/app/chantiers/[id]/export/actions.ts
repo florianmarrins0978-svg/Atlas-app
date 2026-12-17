@@ -19,7 +19,7 @@ import { datesHorsFenetre, motifDatesRefusees, nombreDeDatesRecevable, partiSans
 import { fenetrePatron } from "@/lib/disponibilites";
 import { defaireLAcceptation, AcceptationNonDefaite } from "@/server/repositories/acceptation-defaite";
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
-import { leChantierAChange } from "@/server/le-chantier-a-change";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 export async function chargerDevisAction(chantierId: string) {
   const ctx = await getCurrentCtx();
@@ -31,6 +31,7 @@ export async function chargerDevisAction(chantierId: string) {
   await exigerMontants(ctx, "ouvrir le devis");
   const devis = await getOuCreerDevisBrouillon(ctx, chantierId);
   const prestations = await listerPrestations(ctx, chantierId);
+  declarerLEcriture();
   return { devis, prestations: prestations.map((p) => p.libelle) };
 }
 
@@ -50,7 +51,7 @@ export async function envoyerDevisAction(devisId: string) {
   } catch {
     // Volontairement silencieux : voir commentaire ci-dessus.
   }
-  leChantierAChange();
+  declarerLEcriture();
   return resultat;
 }
 
@@ -69,7 +70,7 @@ export async function reprendreDevisAction(chantierId: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "reprendre le devis");
   const devis = await getOuCreerDevisBrouillon(ctx, chantierId);
-  leChantierAChange();
+  declarerLEcriture();
   return { devisId: devis.id, numeroVersion: devis.numeroVersion };
 }
 
@@ -98,7 +99,7 @@ export async function defaireLAcceptationAction(
     if (err instanceof AcceptationNonDefaite) return { succes: false, erreur: REFUS_ACCEPTATION[err.motif] };
     throw err;
   }
-  leChantierAChange();
+  declarerLEcriture();
   await porterChantierDansAgenda(ctx, chantierId);
   return { succes: true };
 }
@@ -360,7 +361,7 @@ export async function envoyerAuClientAction(
       // réservée quand le client aura choisi.
       dureeDemiJournees: preparation.dureeDemiJournees,
     });
-    leChantierAChange();
+    declarerLEcriture();
     return {
       succes: true,
       lien: `/devis/${envoi.jeton}`,

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
@@ -50,13 +50,6 @@ const NOM_PROVISOIRE = "Nouveau véhicule";
 const dossierDesPapiers = (entrepriseId: string) => `entreprises/${entrepriseId}/vehicules`;
 
 type Refus = { ok: false; raison: string };
-
-function rafraichir(id: string) {
-  revalidatePath("/reglages/vehicules");
-  revalidatePath(`/reglages/vehicules/${id}`);
-  // L'accueil porte les rappels des contrôles.
-  revalidatePath("/");
-}
 
 async function patron(action: string): Promise<{ ok: true; ctx: Awaited<ReturnType<typeof getCurrentCtx>> } | Refus> {
   const ctx = await getCurrentCtx();
@@ -155,7 +148,7 @@ export async function ajouterDocumentVehiculeAction(
     const cible = vehicule ?? (await creerVehicule(ctx, NOM_PROVISOIRE));
 
     if (rangement.statut === "inconnu") {
-      rafraichir(cible.id);
+      declarerLEcriture();
       return { ok: "a-classer", vehiculeId: cible.id, cle: objet.storageKey };
     }
 
@@ -173,7 +166,7 @@ export async function ajouterDocumentVehiculeAction(
       // qu'il a déjà donné ne se remplace jamais.
       ...(cible.nom === NOM_PROVISOIRE && typeof modele === "string" ? { nom: modele } : {}),
     });
-    rafraichir(cible.id);
+    declarerLEcriture();
     const remplis = (Object.keys(rangement.champs) as ChampVehicule[]).filter((c) => rangement.champs[c] !== null);
     return { ok: true, vehiculeId: cible.id, message: phraseDeLecture(rangement.nature, remplis.length), remplis };
   } catch (err) {
@@ -202,7 +195,7 @@ export async function classerDocumentVehiculeAction(
   try {
     const v = await mettreAJourVehicule(ctx, vehiculeId, papierRange(nature, cle));
     if (!v) return { ok: false, raison: "Ce véhicule n’existe plus." };
-    rafraichir(vehiculeId);
+    declarerLEcriture();
     return { ok: true, message: `Rangé comme ${NOM_DOCUMENT_VEHICULE[nature].toLowerCase()}. Remplissez les cases à la main.` };
   } catch (err) {
     logger.error("Classement d'un papier de véhicule impossible", {
@@ -234,7 +227,7 @@ export async function modifierChampVehiculeAction(
     const sources: SourcesVehicule = { ...avant.sources };
     delete sources[champ];
     await mettreAJourVehicule(ctx, vehiculeId, { [champ]: lu.valeur, sources } as Partial<VehiculeEnBase>);
-    rafraichir(vehiculeId);
+    declarerLEcriture();
     return { ok: true, valeur: lu.valeur };
   } catch (err) {
     logger.error("Modification d'un véhicule impossible", {
@@ -251,7 +244,7 @@ export async function retirerVehiculeAction(vehiculeId: string): Promise<{ ok: t
   try {
     const retire = await retirerVehicule(garde.ctx, vehiculeId);
     if (!retire) return { ok: false, raison: "Ce véhicule n’existe plus." };
-    rafraichir(vehiculeId);
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Retrait d'un véhicule impossible", {
@@ -278,7 +271,7 @@ export async function marquerRappelVehiculeVuAction(
   if (!garde.ok) return garde;
   try {
     const r = await marquerRappelVehiculeVu(garde.ctx, vehiculeId, controle, avant, jourIso(new Date()));
-    if (r.ok) rafraichir(vehiculeId);
+    if (r.ok) declarerLEcriture();
     return r;
   } catch (err) {
     logger.error("Rappel d'un contrôle non rangé", {

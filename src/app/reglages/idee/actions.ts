@@ -10,6 +10,7 @@ import { envoyerIdee } from "@/server/repositories/idees";
 import { logger } from "@/server/logger";
 import { LectureSeuleError } from "@/server/db/with-entreprise";
 import { CONTACT_ATLAS } from "@/lib/contact-atlas";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * UNE IDÉE POUR L'APPLI — les deux gestes de l'artisan (sa planche du
@@ -77,7 +78,9 @@ export async function envoyerIdeeAction(texte: string): Promise<{ succes: boolea
 
   try {
     const resultat = await envoyerIdee(ctx, texte);
-    return resultat.ok ? { succes: true } : { succes: false, erreur: resultat.message };
+    if (!resultat.ok) return { succes: false, erreur: resultat.message };
+    declarerLEcriture();
+    return { succes: true };
   } catch (erreur) {
     // **Essai fini ou abonnement arrêté : l'appli n'écrit plus rien**, une idée
     // non plus (`withEntreprise`, lecture seule). On le dit, et l'on donne

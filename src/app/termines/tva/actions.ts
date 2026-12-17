@@ -13,7 +13,7 @@ import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
 import type { MoyenDePaiement } from "@/lib/acomptes-facture";
 import { lireTicket, type TicketLu } from "@/server/ai/services/lire-ticket";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
   noterPaiement,
   remettrePaiement,
@@ -183,6 +183,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // l'arrivée de la donnée, et non à l'ouverture d'un écran : deux écrans
   // diraient sinon deux comptes différents.
   await appliquerCheckUp(ctx, await dossierEnCours(ctx, new Date()));
+  declarerLEcriture();
   return { ok: true, id: ligne.id };
 }
 
@@ -213,6 +214,7 @@ export async function completerRepasAction(id: string, formData: FormData): Prom
     justificatif: formData.get("justificatif") === "oui",
   });
   if (!ligne) return { ok: false, raison: "Ce repas n'a pas pu être complété." };
+  declarerLEcriture();
   return { ok: true, id: ligne.id };
 }
 
@@ -223,6 +225,7 @@ export async function supprimerAchatAction(id: string): Promise<{ ok: boolean }>
   // `undefined` = la RLS a filtré, ou la ligne était déjà retirée. Dans les
   // deux cas l'écran doit remettre la ligne plutôt que la faire disparaître à
   // tort (`ARCHITECTURE.md` §48).
+  if (ligne) declarerLEcriture();
   return { ok: Boolean(ligne) };
 }
 
@@ -384,9 +387,9 @@ export async function soldeFactureAction(
   await exigerFacturation(ctx, "solder une facture");
   const r = await sansPanneMuette("Facture soldée", ECHEC_NOTE, () => soldera(ctx, factureId, aujourdHui, moyen));
   // **Seulement quand l'argent est entré, et HORS de l'enveloppe ci-dessus.**
-  // Rafraîchir après un refus ne sert à rien ; et une panne de `revalidatePath`
+  // Rafraîchir après un refus ne sert à rien ; et une panne de la déclaration
   // annoncerait « non enregistré » sur un règlement qui, lui, est bien en base.
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -401,7 +404,7 @@ export async function noterPaiementAction(
   const r = await sansPanneMuette("Règlement noté", ECHEC_NOTE, () =>
     noterPaiement(ctx, factureId, { date, montant, moyen })
   );
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -419,7 +422,7 @@ export async function retirerPaiementAction(paiementId: string): Promise<{ ok: t
     await retirerPaiement(ctx, paiementId);
     return { ok: true as const };
   });
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -428,7 +431,7 @@ export async function remettrePaiementAction(reglementId: string): Promise<Resul
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "remettre un paiement");
   const r = await sansPanneMuette("Règlement remis", ECHEC_REMISE, () => remettrePaiement(ctx, reglementId));
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 

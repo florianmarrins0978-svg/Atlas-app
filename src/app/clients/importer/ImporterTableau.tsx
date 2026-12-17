@@ -160,7 +160,6 @@ export default function ImporterTableau({
       // « N documents rangés », et « Annuler » : sur sa fiche quand l'import
       // en part, sur Vos clients sinon (`BandeImport`).
       router.push(pourLeClient ? `/clients/${pourLeClient.id}` : "/clients");
-      router.refresh();
       return;
     }
     const corps = new FormData();

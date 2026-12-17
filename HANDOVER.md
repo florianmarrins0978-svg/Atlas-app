@@ -1,10 +1,23 @@
 # Reprendre le travail
 
+## SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : LES ÉCRITURES DÉCLARÉES, LE PARTENAIRE APRÈS LA DICTÉE, LA LIGNE PAR CHAQUE PORTE, LE TÉLÉCHARGEMENT
+
+`ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`. Avant d'y toucher :
+
+- **toute action serveur qui écrit appelle `declarerLEcriture()`** (`src/server/declarer-l-ecriture.ts`), après l'écriture, dans TOUS les fichiers d'action de `src/`. C'est `refresh()` de Next.js : la réponse porte l'écran rendu à nouveau, et l'historique gardé pour le retour est vidé. `scripts/test-ecritures-declarees.ts` refuse une action neuve qui l'oublie, sauf raison écrite dans `SANS_DECLARATION` ; il refuse aussi tout autre appel à `next/cache` (`revalidatePath`, `revalidateTag`) : une seconde façon de déclarer serait celle qu'on oublie ;
+- **une action qui pose ou retire le cookie de session ne déclare pas** : Next.js relit déjà l'écran, et la déclaration le restreindrait (la raison `COOKIE` du contrôle) ;
+- **pas de `router.refresh()` ni de `location.reload()` après une action qui déclare** : ils redemandaient l'écran une seconde fois. Ceux qui restent ont une raison écrite à côté : après un `fetch` vers une route (une route ne déclare pas), une attente qui relit, un écran de secours ;
+- **hors d'un serveur Next, la déclaration ne fait rien** (`NEXT_RUNTIME` absent) : les suites base appellent les actions comme des fonctions ;
+- **un écran qui garde ses valeurs dans un `useState` ne les relit PAS après la déclaration** : la déclaration sert le RETOUR (l'écran remonte, et relit). Une écriture faite pendant que l'écran est ouvert (l'assistant) doit lui être rendue : l'écran du devis le fait pour ses LIGNES par `recalerLesLignes` (`src/lib/recaler-sur-la-base.ts`, §718), champ par champ, sans jamais toucher à ce que le doigt écrit. Le client, l'adresse et l'émetteur du même écran ne sont pas encore recalés (`TODO.md`) ;
+- **une ligne ajoutée par l'écran du devis passe par `avecLaLigne`** : le rendu neuf du serveur peut l'avoir apportée avant la réponse du geste ; un `[...cur, ligne]` la doublerait ;
+- **la main d'œuvre d'un partenaire se règle par les mêmes pièces dans la feuille et après la dictée** (`PartenairesDeLaMainOeuvre.tsx`, `partenaireALEcran`, `relirePartenaire`, §719). Une troisième porte prend ces pièces, jamais une copie ;
+- **le téléchargement qui avait rougi une fois sur sept** : voir `docs/lot-quatre-points.md`, point 4.
+
 ## LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 `ARCHITECTURE.md` §712, `docs/lot-devis-retour-apres-apercu.md`. Avant d'y toucher :
 
-- **une écriture du devis, de son aperçu, de son envoi ou de la facture appelle `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`, §713), après l'écriture. Sans elle, le retour ressort l'écran d'avant, et le geste suivant réécrit en base ce qu'il montre. `test-chantier-declare-ses-ecritures.ts` refuse une action neuve de `src/app/chantiers/[id]/devis-complet/actions.ts`, `src/app/documents/pdf/actions.ts`, `src/app/chantiers/[id]/facture/actions.ts` ou `src/app/chantiers/[id]/export/actions.ts` qui l'oublie, sauf raison écrite dans `SANS_DECLARATION` ;
+- **une écriture du devis, de son aperçu, de son envoi ou de la facture déclare son changement** : `leChantierAChange()` alors, `declarerLEcriture()` depuis le §717, qui l'a étendue à toute l'appli ;
 - **pas de `router.refresh()` après une action qui déclare** : sa réponse porte déjà l'écran rendu à nouveau ; treize ont été retirés pour cette raison (§713) ;
 - **hors d'un serveur Next, elle lève APRÈS l'écriture** (« static generation store missing ») : une suite base qui appelle une de ces actions lit le résultat dans la base, comme `test-gestes-sensibles-db.ts` (`accepte`) ;
 - **la conclusion du 9 décembre (« la piste du cache au retour de l'aperçu est écartée ») était fausse** : `test-devis-apercu-retour-e2e` passe sans correctif parce que son retrait part après le départ vers l'aperçu ;

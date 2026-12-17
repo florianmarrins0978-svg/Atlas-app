@@ -9,7 +9,7 @@ import {
   retirerLesSautsDePage,
 } from "@/server/repositories/devis";
 import { cleDeSaut } from "@/lib/sauts-de-page";
-import { leChantierAChange } from "@/server/le-chantier-a-change";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * « Nouvelle page ici », et la croix d'un saut — sa planche du 3 novembre
@@ -28,7 +28,7 @@ export async function basculerSautDePageAction(
   // L'écran du devis montre ses sauts, et sa croix les BASCULE : revenu de
   // l'aperçu sans eux, il rajoutait celui qu'on venait d'y retirer (§712).
   const fait = await basculerSautDePage(ctx, devisId, valide);
-  leChantierAChange();
+  declarerLEcriture();
   return fait;
 }
 
@@ -37,7 +37,7 @@ export async function retirerLesSautsDePageAction(devisId: string): Promise<{ ok
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "mettre en page un devis");
   const fait = await retirerLesSautsDePage(ctx, devisId);
-  leChantierAChange();
+  declarerLEcriture();
   return fait;
 }
 
@@ -55,7 +55,7 @@ export async function ajouterUnEspaceAction(
   const valide = cleDeSaut(cle);
   if (!valide) return { ok: false, raison: "Cette ligne ne prend pas d'espace." };
   const fait = await ajouterUnEspaceDevant(ctx, devisId, valide);
-  leChantierAChange();
+  declarerLEcriture();
   return fait;
 }
 
@@ -69,6 +69,6 @@ export async function retirerLesEspacesAction(
   const valide = cleDeSaut(cle);
   if (!valide) return { ok: false, raison: "Cette ligne ne prend pas d'espace." };
   const fait = await retirerLesEspacesDevant(ctx, devisId, valide);
-  leChantierAChange();
+  declarerLEcriture();
   return fait;
 }

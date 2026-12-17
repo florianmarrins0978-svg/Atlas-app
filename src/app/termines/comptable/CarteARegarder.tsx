@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
@@ -81,7 +80,6 @@ export default function CarteARegarder({
   /** Posée sous sa ligne du relevé, qui porte déjà le nom, le montant et ce qui manque : la carte ne redit que les gestes. */
   sousLaLigne?: boolean;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [etape, setEtape] = useState<Etape>({ e: "ouvert" });
   const [refus, setRefus] = useState<string | null>(null);
@@ -93,10 +91,9 @@ export default function CarteARegarder({
   // la même feuille que Ma TVA, et le ticket rejoint sa ligne à l'enregistrement.
   const [feuille, setFeuille] = useState<(DepartDeLaFeuille & { aujourdHui: string }) | null>(null);
 
-  const fini = (texte: string) => {
-    onFait?.(texte);
-    router.refresh();
-  };
+  // Chaque geste qui mène ici a déclaré son écriture : la liste est déjà
+  // relue quand il répond.
+  const fini = (texte: string) => onFait?.(texte);
 
   /**
    * Joue un geste. Un refus porteur d'un écart ouvre l'encart des deux

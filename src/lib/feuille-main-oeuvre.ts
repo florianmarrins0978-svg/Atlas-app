@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
-import { margeEnMots, margeQuiVaut, prixDepuisAchat, venteAvecMarge, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { lireMarge, margeEnMots, margeQuiVaut, prixDepuisAchat, venteAvecMarge, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { enEuros } from "@/lib/euros";
 import { DUREES } from "@/lib/durees-chantier";
@@ -41,6 +41,24 @@ export function rangDeLaDuree(jours: number | null): number {
 }
 
 /**
+ * Un partenaire choisi, tel que l'écran le renvoie : la feuille du devis comme
+ * la carte de la dictée (`ChoixMainOeuvre`). Une seule forme pour les deux,
+ * relue au serveur par une seule fonction (`relirePartenaire`).
+ */
+export type PartenaireChoisi = {
+  prixId: string;
+  quantite: number;
+  /** Ses gars, quand il se paie au temps (`seCompteEnHommes`) ; un seul sinon. */
+  hommes?: number;
+  /**
+   * La marge telle qu'il l'a tapée, en pour cent (« 20 », « 0 », ou vide). Le
+   * serveur la relit (`lireMarge`) comme le tarif de son équipe : c'est sa
+   * décision. Absente (une page d'avant), la marge de la base vaut.
+   */
+  margeTapee?: string;
+};
+
+/**
  * Ce que la feuille renvoie quand il appuie : un CHOIX, jamais un prix.
  *
  * **Le prix se recalcule au serveur, jamais sur la parole de l'écran** : les
@@ -51,20 +69,7 @@ export function rangDeLaDuree(jours: number | null): number {
  */
 export type ChoixDeMainOeuvre =
   | { qui: "equipe"; hommes: number; jours: number; tarif: string | null }
-  | {
-      qui: "partenaire";
-      prixId: string;
-      quantite: number;
-      /** Ses gars, quand il se paie au temps (`seCompteEnHommes`) ; un seul sinon. */
-      hommes?: number;
-      /**
-       * La marge telle qu'il l'a tapée dans la feuille, en pour cent (« 20 »,
-       * « 0 », ou vide). Le serveur la relit (`lireMarge`) comme le tarif de
-       * son équipe : c'est sa décision. Absente (une page d'avant), la marge
-       * de la base vaut.
-       */
-      margeTapee?: string;
-    };
+  | ({ qui: "partenaire" } & PartenaireChoisi);
 
 /** Ce que la feuille sait en s'ouvrant : sa dictée, son prix du jour, ses partenaires. */
 export type DonneesMainOeuvre = {
@@ -304,6 +309,42 @@ export function mainOeuvreDUnPartenaire(
       p.marge === null
         ? "Marge sur la main d’œuvre à donner : la ligne arrivera à chiffrer."
         : `${bras > 1 ? `${bras} hommes × ` : ""}${enUnite(p.unite, quantite)} × ${sansCentimes(p.prixHt)}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
+  };
+}
+
+/**
+ * Un partenaire tel que l'écran le montre pendant qu'il le règle : la marge de
+ * sa case relue par la règle de Réglages, ses gars quand il se paie au temps,
+ * la quantité que la règle accepte, la ligne et le calcul en clair.
+ *
+ * **La feuille du devis et la carte de la dictée l'emploient toutes deux.**
+ * Le 16 décembre 2026, la carte n'avait ni sa marge ni ses gars : elle
+ * chiffrait autrement que la feuille ce qu'elle devait chiffrer pareil
+ * (`CLAUDE.md` §3). Le serveur rejoue les mêmes règles (`relirePartenaire`).
+ * `ligne` vaut `null` quand rien ne se pose : une marge qui ne se lit pas, ou
+ * aucune quantité. Une marge vide pose une ligne à chiffrer.
+ */
+export function partenaireALEcran(
+  p: PrixDePartenaire,
+  saisie: { jours: number; quantite: number | null; hommes: number; margeTapee: string }
+): { quantite: number | null; hommes: number; ligne: LigneDeMainOeuvre | null; montant: string | null; calcul: string } {
+  const margeLue = lireMarge(saisie.margeTapee);
+  const quantite = quantiteDuPartenaire(p, saisie.jours, saisie.quantite);
+  const hommes = seCompteEnHommes(p.unite) ? saisie.hommes : 1;
+  const chiffre =
+    margeLue.ok && quantite !== null ? mainOeuvreDUnPartenaire(avecLaMarge(p, margeLue.marge), quantite, hommes) : null;
+  return {
+    quantite,
+    hommes,
+    ligne: chiffre?.ligne ?? null,
+    montant: chiffre?.montant ?? null,
+    calcul: !margeLue.ok
+      ? margeLue.raison
+      : margeLue.marge === null
+        ? "Sans marge sur la main d’œuvre, la ligne arrivera à chiffrer."
+        : chiffre === null
+          ? "Écrivez une quantité au-dessus de zéro."
+          : chiffre.calcul,
   };
 }
 

@@ -12,6 +12,7 @@ import { preparerDocumentALire } from "@/server/document-a-lire";
 import { getFournisseurTranscription } from "@/server/ai/providers/transcription/fabrique";
 import { indicePourDictee } from "@/server/ai/indice-dictee";
 import { regarderPhoto } from "@/server/ai/services/regarder-photo";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Le fil déjà écrit, relu à l'ouverture du panneau.
@@ -41,6 +42,7 @@ export async function viderFilAction(): Promise<void> {
   const role = await getRole(ctx);
   if (!role || !peutUtiliserLAssistant(role)) return;
   await viderFilAssistant(ctx);
+  declarerLEcriture();
 }
 
 /**
@@ -238,6 +240,7 @@ export async function poserQuestionAction(
         { role: "user", contenu: question },
         { role: "assistant", contenu: reponse.texte },
       ]);
+      declarerLEcriture();
     } catch (erreur) {
       logger.error("Le fil de l'assistant n'a pas pu être écrit", { erreur });
     }

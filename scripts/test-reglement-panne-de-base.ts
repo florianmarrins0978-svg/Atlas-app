@@ -125,11 +125,9 @@ async function main() {
   });
 
   await cas("son cas, base saine : 495,00 € sur 745,00 € dont 250,00 € reçus, c'est accepté", async () => {
-    // Par le dépôt et non par l'action : `revalidatePath` exige un contexte de
-    // requête que ce script n'a pas, et c'est la seule chose qui manque ici. Ce
-    // que ce cas défend est la RÈGLE — son montant était juste au centime.
+    // Par l'ACTION, la porte qu'il prend : son montant était juste au centime.
     assert.equal(enAttente.reste, "495.00");
-    const r = await noterPaiement(ctx, facture.id, { date: "2026-09-17", montant: "495" });
+    const r = await noterPaiementAction(facture.id, "2026-09-17", "495", "virement");
     assert.ok(r.ok, `la règle a refusé un montant juste : ${r.ok ? "" : r.raison}`);
     assert.equal(r.ok ? r.reste : "", "0.00");
   });

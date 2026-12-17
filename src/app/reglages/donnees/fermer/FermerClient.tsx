@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import ChoixDesFactures from "@/components/atlas/reglages/ChoixDesFactures";
@@ -94,7 +93,6 @@ export default function FermerClient({
   choixFactures: ChoixFactures | null;
   nomFichier: string;
 }) {
-  const router = useRouter();
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   const [preuve, setPreuve] = useState<string | null>(null);
@@ -112,7 +110,6 @@ export default function FermerClient({
       const r = await geste();
       if (r.ok) {
         setQuestion(false);
-        router.refresh();
         return;
       }
       if (r.preuveExigee) setPreuve(r.message);

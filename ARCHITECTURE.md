@@ -41394,8 +41394,9 @@ ni les quatre de la mise en page de l'aperçu.** Seules la reprise, la
 sous-traitance et les services à la personne le faisaient ; l'en-tête
 déclarait l'écran de l'envoi, ce qui vidait le cache par chance.
 
-**La racine, à un seul endroit : `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`,
-nommée `leDevisAChange` jusqu'à §713, qui l'a élargie au chantier entier),
+**La racine, à un seul endroit : `leChantierAChange()`** (aujourd'hui
+`declarerLEcriture()`, `src/server/declarer-l-ecriture.ts`, §717 ; nommée
+`leDevisAChange` jusqu'à §713, qui l'a élargie au chantier entier),
 appelée par chaque écriture de `src/app/chantiers/[id]/devis-complet/actions.ts`
 et de `src/app/documents/pdf/actions.ts`. Elle déclarait le MOTIF `/chantiers/[id]/devis-complet` :
 l'émetteur figure sur tous les devis, une ligne ne connaît que son identifiant,
@@ -41474,8 +41475,8 @@ forte que ce soit SA panne : il faut qu'il soit passé par l'aperçu (ou une
 autre page du chantier) entre la ligne et la TVA ; un rechargement la lui
 aurait rendue.
 
-**La racine, élargie : `leChantierAChange()`** (`src/server/le-chantier-a-change.ts`,
-ex-`leDevisAChange`) déclare `revalidatePath("/chantiers/[id]", "layout")`, le
+**La racine, élargie : `leChantierAChange()`** (ex-`leDevisAChange`, devenue
+`declarerLEcriture()` au §717) déclare `revalidatePath("/chantiers/[id]", "layout")`, le
 chantier entier. La facture se remplit sur une page (la feuille des lignes) et
 se relit sur une autre ; le devis se montre à son écran, à son envoi, à sa
 fiche. Next.js prévient que la déclaration ne videra un jour que les pages
@@ -41521,3 +41522,119 @@ rougit sur l'ancien `src/app/chantiers/[id]/facture/actions.ts` comme sur l'anci
 (`appliquerPropositionsAction`) sans déclarer : son `router.refresh()` relit
 l'écran courant, pas la page gardée pour le retour. Même défaut possible, à
 d'autres portes : `TODO.md`.
+
+## §717 : Toute écriture de l'appli se déclare, par une seule porte
+
+**Sa demande du 16 décembre 2026 (son point 1) :** *« éliminer toute rustine
+et avoir que des corrections à la racine »*. §712 et §713 avaient fait déclarer
+le devis, la facture et l'envoi ; restaient environ deux cents actions qui
+écrivaient sans rien dire, partout ailleurs (catalogue, planning, réglages,
+messages, assistant). Même défaut à chaque porte : le retour du téléphone rend
+l'écran gardé d'avant l'écriture, et le geste suivant réécrit l'ancienne
+valeur.
+
+**Le rouge d'abord.** `scripts/test-retour-apres-ecriture-e2e.ts`, sur le code
+d'avant : un prix du catalogue changé, une autre page, retour : l'écran montrait
+l'ancien prix ; un message au client écrit, même chose. Vert avec la porte
+unique.
+
+**Une seule porte : `declarerLEcriture()`** (`src/server/declarer-l-ecriture.ts`,
+ex-`le-chantier-a-change.ts`). C'est `refresh()` de Next.js : la réponse de
+l'action porte l'écran rendu à nouveau, et le cache du routeur gardé pour le
+retour est vidé. `revalidatePath` a été écarté : il faut nommer les pages, et
+Next.js annonce qu'il ne videra un jour que celles-là ; une page oubliée
+reviendrait d'avant. Hors d'un serveur Next (`NEXT_RUNTIME` absent), elle ne
+fait rien : les suites base appellent les actions comme des fonctions.
+
+**Ce qui la tient : `scripts/test-ecritures-declarees.ts`** (ex-`test-chantier-declare-ses-ecritures.ts`).
+Il lit TOUS les fichiers d'action de `src/`, et refuse une action qui écrit
+sans déclarer, sauf raison écrite dans `SANS_DECLARATION` : elle lit (`LIT`),
+elle pose ou retire le cookie de session (`COOKIE`, Next.js relit déjà l'écran
+et la déclaration le restreindrait), elle envoie un code (`CODE`), elle sert une
+page publique par jeton (`PUBLIC`). Il refuse aussi tout autre appel à
+`next/cache`, et la déclaration hors d'un fichier d'action (pendant un rendu,
+elle lèverait).
+
+**Ce que la correction a supprimé.** Près de quatre-vingts `router.refresh()`
+et `location.reload()` placés après une action : ils redemandaient l'écran une
+seconde fois, et masquaient l'absence de déclaration sur l'écran courant
+seulement, jamais sur la page gardée pour le retour. Ceux qui restent ont leur
+raison écrite à côté : après un `fetch` vers une route (une route ne déclare
+pas), une attente qui relit, un écran de secours.
+
+**La limite, nommée.** La déclaration rend un écran neuf ; un écran qui garde
+ses valeurs dans un `useState` les a reçues une fois et ne les relit pas. C'est
+ce qui gardait la ligne reprise par l'assistant hors de l'écran du devis : §718.
+
+## §718 : L'écran du devis se recale sur chaque rendu du serveur, sans toucher à ce que le doigt écrit
+
+**Son point 3 (16 décembre 2026) :** rejouer la ligne perdue par chaque porte.
+`scripts/test-ligne-perdue-par-chaque-porte-e2e.ts` : la fiche du client
+renseignée depuis le devis, la même puis le retour du téléphone, une ligne
+reprise par l'assistant, le devis écrit par la dictée ; chaque fois une TVA à
+10 % ensuite, et les lignes vérifiées à l'écran ET en base. **Trois vertes,
+une rouge** : la ligne reprise par l'assistant était en base, absente de
+l'écran (« à l'écran, /Broyage/ manque »).
+
+**La racine.** `DevisCompletClient` garde ses lignes dans un état à lui, semé
+une fois depuis `lignesInitiales`, et ne le recalait que sur SES gestes.
+L'assistant écrit pendant que l'écran est ouvert ; sa déclaration (§717)
+apportait le rendu neuf, que l'écran jetait. Plus grave que l'affichage :
+chaque sortie de champ renvoie la ligne entière telle que l'écran la voit
+(`majLigneAction`), donc une ligne changée ailleurs aurait été réécrite avec
+ses valeurs d'avant.
+
+**La règle : `recalerLesLignes`** (`src/lib/recaler-sur-la-base.ts`), pure, à
+trois termes et champ par champ : ce que le serveur rendait (`avant`), ce qu'il
+rend (`apres`), ce que l'écran montre. Un champ prend la valeur du serveur
+quand le serveur l'a changée ET que l'écran ne s'en était pas écarté. Une ligne
+née ailleurs entre à sa place ; une ligne retirée ailleurs sort ; une ligne que
+l'écran vient de retirer ne revient pas ; la ligne ouverte d'avance garde son
+identifiant d'écran (`idOuverteEnBase`). Appliquée pendant le rendu, comme les
+absences du planning.
+
+**Écarté, et pourquoi.** Remplacer toutes les lignes par celles du serveur :
+un rendu neuf arrive après chaque sortie de champ, pendant que le doigt écrit
+déjà dans le suivant, et ce qu'il tape aurait disparu. Changer la clé de
+l'écran pour le remonter : même perte, et le champ actif démonté. Recharger la
+page après l'assistant : un pansement, qui laissait la réécriture des valeurs
+d'avant.
+
+**Ce que la correction a supprimé, ou fondu.** Quatre écritures de la même
+normalisation (« 11,57 », un prix jamais posé reste vide) deviennent une
+seule, `commeALEcran` : comparées entre elles, deux écritures du même chiffre
+se seraient lues comme un changement. Les trois ajouts de ligne de l'écran
+passent par `avecLaLigne` : la ligne n'entre qu'une fois, que le rendu neuf
+l'ait apportée avant la réponse du geste ou non.
+
+**L'ordre sur lequel elle repose.** L'action serveur rend sa réponse avant que
+le routeur ne peigne le rendu qu'elle porte (`server-action-reducer` de
+Next.js) : l'identifiant en base de la ligne ouverte est donc connu avant le
+recalage. Si Next.js inversait cet ordre, la ligne ouverte apparaîtrait deux
+fois ; `scripts/test-ligne-ouverte-devis-e2e.ts` le verrait.
+
+**Ce qui reste, et n'est pas dans le lot.** Le même écran garde aussi le
+client, l'adresse du chantier et l'émetteur dans des états à lui ; l'assistant
+sait changer les deux premiers (`modifier_client`, `modifier_adresse_chantier`).
+La règle est prête ; l'étendre est inscrit dans `TODO.md`.
+
+## §719 : Un partenaire se règle par les mêmes pièces dans la feuille et après la dictée
+
+**Son point 2 (16 décembre 2026) :** la main d'œuvre d'un partenaire proposée
+après une dictée (`MainOeuvreDeLaDictee.tsx`) n'avait ni la case de la marge
+ni le compteur des gars, que la feuille du devis a depuis §711.
+
+**Mêmes pièces, aucune copie.** Les rangées vivent dans
+`PartenairesDeLaMainOeuvre.tsx` (`SesGars`, `SaQuantite`, `SaMarge`), posées
+sur `RangDeFeuille` et `CompteurDeFeuille` (`RangDeLaFeuille.tsx`, sortis de
+la feuille). Le calcul à l'écran est une seule fonction pure,
+`partenaireALEcran` (`src/lib/feuille-main-oeuvre.ts`) : la quantité, les gars
+(au temps seulement, `seCompteEnHommes`), la marge lue par `lireMarge`, et la
+phrase du calcul. Au serveur, `relirePartenaire`
+(`src/server/chiffrage/main-oeuvre-choisie.ts`) relit le prix, les gars et la
+marge pour les deux chemins ; chacun garde ses phrases (la feuille dit
+« Rechargez l'écran », la dictée laisse la ligne à chiffrer).
+
+**Noms choisis contre le contrôle des doublons (§715).** `Rang` et `Compteur`
+existent en local dans cinq autres écrans, avec d'autres formes ; exportés
+sous ce nom, ils seraient devenus des copies locales d'un nom exporté.

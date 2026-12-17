@@ -32,6 +32,7 @@ import { DescriptionMiseEnForme } from "./DescriptionMiseEnForme";
 import { adressesDuDocument } from "@/lib/adresses";
 import { enEuros } from "@/lib/euros";
 import { chiffreLisible } from "@/lib/chiffre-saisi";
+import { recalerLesLignes } from "@/lib/recaler-sur-la-base";
 import { jourNumerique } from "@/lib/jour";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
@@ -201,6 +202,30 @@ type Ligne = {
  * 2026.
  */
 const CLE_REDUCTION = "prix-accorde-au-client";
+
+/**
+ * Une ligne lue en base, écrite comme l'écran l'écrit : « 11,57 », jamais
+ * « 11.57 ». Un prix jamais posé n'arrive PAS dans le champ : la règle est
+ * celle du montant « à chiffrer », et elle n'est écrite qu'une fois.
+ *
+ * Une seule fonction pour l'ouverture de l'écran, ses recalages sur la base et
+ * les lignes que rend un geste : comparées entre elles (`recalerLesLignes`),
+ * deux écritures différentes du même chiffre se liraient comme un changement.
+ */
+function commeALEcran<L extends { quantite: string; prixUnitaire: string }>(l: L): L {
+  return { ...l, quantite: chiffreLisible(l.quantite), prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)) };
+}
+
+/**
+ * Ajoute la ligne que l'écran vient de faire écrire, ou la remplace si elle y
+ * est déjà : le rendu neuf du serveur a pu l'apporter avant la réponse du
+ * geste (`recalerLesLignes`). Elle n'entre qu'une fois, d'où qu'elle vienne.
+ */
+function avecLaLigne(lignes: Ligne[], ligne: Ligne): Ligne[] {
+  return lignes.some((l) => l.id === ligne.id)
+    ? lignes.map((l) => (l.id === ligne.id ? { ...l, ...ligne } : l))
+    : [...lignes, ligne];
+}
 
 
 type Props = {
@@ -444,13 +469,7 @@ export default function DevisCompletClient(props: Props) {
   const [client, setClient] = useState(props.client);
   const [adresseChantier, setAdresseChantier] = useState(props.adresseChantier);
   const [lignes, setLignes] = useState<Ligne[]>(() => {
-    const ecrites = props.lignesInitiales.map((l) => ({
-      ...l,
-      quantite: chiffreLisible(l.quantite),
-      // Un prix jamais posé n'arrive PAS dans le champ : la règle est celle
-      // du montant « à chiffrer », et elle n'est écrite qu'une fois.
-      prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-    }));
+    const ecrites = props.lignesInitiales.map(commeALEcran);
     // **La feuille s'ouvre avec sa première ligne** — sa demande du
     // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
     // dit pourquoi, et ce qui la fait naître.
@@ -462,6 +481,32 @@ export default function DevisCompletClient(props: Props) {
       ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", quantite: "1", prixUnitaire: "", montant: "0.00", tauxTva: null }]
       : ecrites;
   });
+
+  /** L'identifiant en base de la ligne ouverte d'avance, une fois écrite : à l'écran, elle garde le sien. */
+  const [idOuverteEnBase, setIdOuverteEnBase] = useState<string | null>(null);
+
+  /**
+   * **L'écran se recale sur chaque rendu neuf du serveur** (son point 3, le
+   * 16 décembre 2026). Une ligne reprise par l'assistant pendant que le devis
+   * est ouvert arrivait dans ce rendu, et l'écran la jetait : il ne recalait
+   * ses lignes que sur ses propres gestes. La règle, et pourquoi elle ne
+   * touche jamais à ce que le doigt écrit, vit dans `recalerLesLignes`.
+   *
+   * Ajusté PENDANT le rendu, comme les absences du planning : le geste que
+   * React documente pour suivre une valeur reçue, sans repeindre deux fois.
+   *
+   * L'identifiant de la ligne ouverte est connu avant ce rendu : l'action
+   * serveur rend sa réponse AVANT que le routeur ne peigne le rendu neuf
+   * qu'elle porte (`server-action-reducer` de Next), et `idEnBase` le retient
+   * dès la réponse.
+   */
+  const [lignesRendues, setLignesRendues] = useState(props.lignesInitiales);
+  if (lignesRendues !== props.lignesInitiales) {
+    setLignesRendues(props.lignesInitiales);
+    const avant = lignesRendues.map(commeALEcran);
+    const apres = props.lignesInitiales.map(commeALEcran);
+    setLignes((cur) => recalerLesLignes(avant, apres, cur, (id) => (id === idOuverteEnBase ? LIGNE_OUVERTE : id)));
+  }
 
   /**
    * L'écriture de la ligne ouverte, une fois pour toutes.
@@ -498,7 +543,10 @@ export default function DevisCompletClient(props: Props) {
   async function idEnBase(l: Ligne): Promise<string> {
     if (!estLigneOuverte(l.id)) return l.id;
     if (!ecritureDeLaLigneOuverte.current) {
-      const envoi = ajouterLigneAction(props.chantierId, l.tauxTva ?? null).then((creee) => creee.id);
+      const envoi = ajouterLigneAction(props.chantierId, l.tauxTva ?? null).then((creee) => {
+        setIdOuverteEnBase(creee.id);
+        return creee.id;
+      });
       envoi.catch(() => {
         if (ecritureDeLaLigneOuverte.current === envoi) ecritureDeLaLigneOuverte.current = null;
       });
@@ -1054,9 +1102,8 @@ export default function DevisCompletClient(props: Props) {
       if (ouverte) await idEnBase(ouverte);
       return ajouterLigneAction(props.chantierId, tauxDeLaCategorie ?? null);
     });
-    setLignes((cur) => [
-      ...cur,
-      {
+    setLignes((cur) =>
+      avecLaLigne(cur, {
         id: creee.id,
         libelle: "",
         quantite: "1",
@@ -1064,8 +1111,8 @@ export default function DevisCompletClient(props: Props) {
         montant: "0.00",
         aChiffrer: false,
         tauxTva: creee.tauxTva ?? null,
-      },
-    ]);
+      })
+    );
   }
 
   /**
@@ -1179,7 +1226,7 @@ export default function DevisCompletClient(props: Props) {
       hommesMainDoeuvre: posee.hommesMainDoeuvre,
     };
     setLignes((cur) =>
-      (pose.changee ? cur.map((l) => (l.id === posee.id ? { ...l, ...aLEcran } : l)) : [...cur, aLEcran]).map(sansSaPart(pose.sorties))
+      avecLaLigne(cur, aLEcran).map(sansSaPart(pose.sorties))
     );
     annoncer(`ligne:${posee.id}`);
   }
@@ -1204,9 +1251,8 @@ export default function DevisCompletClient(props: Props) {
       return ajouterCategorieTvaAction(props.chantierId, propose);
     });
     if (!creee) return;
-    setLignes((cur) => [
-      ...cur,
-      {
+    setLignes((cur) =>
+      avecLaLigne(cur, {
         id: creee.id,
         libelle: "",
         quantite: "1",
@@ -1214,8 +1260,8 @@ export default function DevisCompletClient(props: Props) {
         montant: "0.00",
         aChiffrer: false,
         tauxTva: creee.tauxTva ?? propose,
-      },
-    ]);
+      })
+    );
     // Le bloc entier, sa bande et sa première ligne : sa clé est celle qui groupe.
     annoncer(`tva:${tauxDeLaLigne({ tauxTva: creee.tauxTva ?? propose }, tauxDuDevis)}`);
   }
@@ -1314,13 +1360,7 @@ export default function DevisCompletClient(props: Props) {
    * serveur entières, réponses à sa grille comprises (`versLEcran`).
    */
   function poserLesLignesDuServeur(fait: Extract<LignesDuDevisApresLeForfait, { ok: true }>) {
-    setLignes(
-      fait.lignes.map((l) => ({
-        ...l,
-        quantite: chiffreLisible(l.quantite),
-        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-      }))
-    );
+    setLignes(fait.lignes.map(commeALEcran));
   }
 
   /** Une ligne qui peut entrer dans un forfait : la ligne ouverte d'avance, vide, n'existe pas encore. */
@@ -1372,13 +1412,7 @@ export default function DevisCompletClient(props: Props) {
    */
   async function appliquerRetouches(changements: Changement[]) {
     const apres = await appliquerRetouchesAction(props.chantierId, changements);
-    setLignes(
-      apres.lignes.map((l) => ({
-        ...l,
-        quantite: chiffreLisible(l.quantite),
-        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-      }))
-    );
+    setLignes(apres.lignes.map(commeALEcran));
     // **Le prix accordé se recale lui aussi**, et il ne s'en déduit pas : il ne
     // tombe sur aucune ligne. Sans ces deux lignes, « retire-moi les cinq pour
     // cent » était compris, coché, enregistré — et l'écran continuait de les

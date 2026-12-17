@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { ecrireObjectif, ecrireSurTermines } from "@/server/repositories/mon-annee";
@@ -21,8 +21,6 @@ import { jourIso } from "@/lib/jour";
  */
 export type Resultat = { ok: true } | { ok: false; raison: string };
 
-const ECRAN = "/reglages/mon-annee";
-
 export async function ecrireObjectifAction(chiffreAffaires: string, benefice: string): Promise<Resultat> {
   const ctx = await getCurrentCtx();
   try {
@@ -40,8 +38,7 @@ export async function ecrireObjectifAction(chiffreAffaires: string, benefice: st
     console.error("[reglages/mon-annee] objectif refusé", erreur);
     return { ok: false, raison: "Impossible d'enregistrer pour l'instant. Réessayez." };
   }
-  revalidatePath(ECRAN);
-  revalidatePath("/termines");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -58,7 +55,6 @@ export async function ecrireSurTerminesAction(oui: boolean): Promise<Resultat> {
     console.error("[reglages/mon-annee] interrupteur refusé", erreur);
     return { ok: false, raison: "Impossible d'enregistrer pour l'instant. Réessayez." };
   }
-  revalidatePath(ECRAN);
-  revalidatePath("/termines");
+  declarerLEcriture();
   return { ok: true };
 }

@@ -115,7 +115,6 @@ export default function BandeImport({ duClient = null }: { duClient?: string | n
               const r = await annulerRangementAction(etat.id).catch(() => ({ ok: false as const, raison: "Le réseau ne répond pas." }));
               setAnnulation(false);
               if (r.ok) {
-                router.refresh();
                 setRelire((n) => n + 1);
               } else {
                 setRefus(r.raison);

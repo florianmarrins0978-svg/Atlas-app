@@ -128,10 +128,8 @@ export default function AchatsTva({
         // sonde, jamais autrement : la ligne était bien en base, l'écran ne
         // bougeait pas. `push` suffit, la page étant `force-dynamic`.
         router.push(`/termines/tva?annee=${cible.annee}&t=${cible.numero}`);
-        return;
       }
     }
-    router.refresh();
   }
 
   /**

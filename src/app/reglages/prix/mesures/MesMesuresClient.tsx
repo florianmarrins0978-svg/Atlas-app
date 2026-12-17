@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { casesParTranche, type Grilles, type NomAxe } from "@/lib/grille-prix";
@@ -35,7 +34,6 @@ export default function MesMesuresClient({
 }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [defait, setDefait] = useState<{ axe: NomAxe; cle: string; nom: string; prix: number } | null>(null);
-  const router = useRouter();
 
   const BLOCS: { axe: NomAxe; titre: string; aide: string; lignes: { cle: string; libelle: string }[] }[] = [
     {
@@ -97,7 +95,6 @@ export default function MesMesuresClient({
                     onRetirer={async () => {
                       const r = await retirerTrancheAction(bloc.axe, ligne.cle);
                       setDefait({ axe: bloc.axe, cle: ligne.cle, nom: ligne.libelle, prix: r.prixEmportes });
-                      router.refresh();
                     }}
                   />
                 </div>
@@ -133,7 +130,6 @@ export default function MesMesuresClient({
             onClick={async () => {
               await rendreTrancheAction(defait.axe, defait.cle);
               setDefait(null);
-              router.refresh();
             }}
             className="min-h-9 rounded-full px-4 py-2 text-[13px] font-semibold"
             style={{ backgroundColor: colors.card, color: colors.rust }}
@@ -170,7 +166,6 @@ function AjouterTranche({
   const [de, setDe] = useState("");
   const [a, setA] = useState("");
   const [enCours, setEnCours] = useState(false);
-  const router = useRouter();
   const unite = axe === "hauteur" ? "m" : "cm";
   const consequence = casesParTranche(axe, grilles);
 
@@ -228,7 +223,6 @@ function AjouterTranche({
             setOuvert(false);
             setDe("");
             setA("");
-            router.refresh();
           }}
           className="atlas-plein min-h-[40px] rounded-full px-4 py-2 text-[14px] font-medium disabled:opacity-40"
           style={{ backgroundColor: colors.plein, color: colors.card }}
@@ -254,7 +248,6 @@ function AjouterFacon({ onErreur }: { onErreur: (m: string | null) => void }) {
   const [ouvert, setOuvert] = useState(false);
   const [nom, setNom] = useState("");
   const [enCours, setEnCours] = useState(false);
-  const router = useRouter();
 
   if (!ouvert) {
     return (
@@ -293,7 +286,6 @@ function AjouterFacon({ onErreur }: { onErreur: (m: string | null) => void }) {
           }
           setOuvert(false);
           setNom("");
-          router.refresh();
         }}
         className="atlas-plein min-h-[40px] rounded-full px-4 py-2 text-[14px] font-medium disabled:opacity-40"
         style={{ backgroundColor: colors.plein, color: colors.card }}

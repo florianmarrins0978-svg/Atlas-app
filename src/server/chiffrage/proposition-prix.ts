@@ -24,7 +24,14 @@ import {
   sortisParLaCroix,
   tarifAvecSonHomme,
 } from "../../lib/main-oeuvre-dictee";
-import { mainOeuvreDUnPartenaire, prixDesPartenaires, quantiteDuPartenaire } from "../../lib/feuille-main-oeuvre";
+import {
+  mainOeuvreDUnPartenaire,
+  prixDesPartenaires,
+  quantiteDuPartenaire,
+  type PartenaireChoisi,
+  type PrixDePartenaire,
+} from "../../lib/feuille-main-oeuvre";
+import { relirePartenaire } from "./main-oeuvre-choisie";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "../../lib/main-doeuvre-devis";
 import {
   lignesVendables,
@@ -730,25 +737,33 @@ export async function questionMainOeuvre(
 }
 
 /**
- * Le partenaire de sa réponse, relu en base sous son entreprise : son prix,
- * la quantité que la règle accepte (les jours dictés à la journée), la ligne
- * et son calcul. `introuvable` quand le prix n'est pas (ou plus) le sien, ou
- * qu'aucune quantité ne se lit.
+ * Le partenaire de sa réponse, relu comme celui de la feuille du devis
+ * (`relirePartenaire`) : son prix en base, ses gars, sa marge tapée. La
+ * quantité est celle que la règle accepte, les jours dictés à la journée.
+ * `aChiffrer` porte la phrase qui dit pourquoi la main d'œuvre ne se chiffre
+ * pas : rien de plausible ne la remplace.
  */
 async function partenaireDuChoix(
   ctx: Ctx,
-  choisi: { prixId: string; quantite: number },
+  choisi: PartenaireChoisi,
   jours: number,
 ): Promise<
-  | ({ prix: ReturnType<typeof prixDesPartenaires>[number] } & ReturnType<typeof mainOeuvreDUnPartenaire>)
-  | { introuvable: true }
+  | ({ prix: PrixDePartenaire } & ReturnType<typeof mainOeuvreDUnPartenaire>)
+  | { aChiffrer: string }
 > {
-  const [candidats, marges] = await Promise.all([prixAchatCandidats(ctx), lireMarges(ctx)]);
-  const prix = prixDesPartenaires(candidats, marges).find((p) => p.id === choisi.prixId);
-  if (!prix) return { introuvable: true };
-  const quantite = quantiteDuPartenaire(prix, jours, choisi.quantite);
-  if (quantite === null) return { introuvable: true };
-  return { prix, ...mainOeuvreDUnPartenaire(prix, quantite) };
+  const relu = await relirePartenaire(ctx, choisi);
+  if ("refus" in relu) {
+    const pourquoi =
+      relu.refus === "introuvable"
+        ? "Le prix de partenaire choisi n'existe plus"
+        : relu.refus === "hommes"
+          ? "Le nombre d'hommes de votre partenaire ne se lit pas"
+          : relu.raison.replace(/\.$/, "");
+    return { aChiffrer: `${pourquoi} : la main d'œuvre est à chiffrer.` };
+  }
+  const quantite = quantiteDuPartenaire(relu.prix, jours, choisi.quantite);
+  if (quantite === null) return { aChiffrer: "La quantité de votre partenaire ne se lit pas : la main d'œuvre est à chiffrer." };
+  return { prix: relu.prix, ...mainOeuvreDUnPartenaire(relu.prix, quantite, relu.hommes) };
 }
 
 /**
@@ -838,8 +853,8 @@ async function propositionAvecMainOeuvre(
           ` × ${mo.tarif.prix} € = ${totalMO.toFixed(2)} € (votre tarif « ${mo.tarif.intitule} »).`,
       });
     }
-  } else if ("introuvable" in partenaire) {
-    donneesManquantes.push("Le prix de partenaire choisi n'existe plus : la main d'œuvre est à chiffrer.");
+  } else if ("aChiffrer" in partenaire) {
+    donneesManquantes.push(partenaire.aChiffrer);
   } else {
     calcul.push({
       libelle: "Main d'œuvre",
@@ -927,7 +942,7 @@ async function propositionAvecMainOeuvre(
       ? journees > 0 && totalMO !== null
         ? totalMO.toFixed(2)
         : null
-      : "introuvable" in partenaire
+      : "aChiffrer" in partenaire
         ? null
         : partenaire.montant;
   if (choix.mode === "ligne" || dedans.length === 0) {
@@ -938,8 +953,8 @@ async function propositionAvecMainOeuvre(
     // vend aucun : elle les avalait, et le détail de chacun se collait sous
     // elle sans dire lequel était à qui. Elle porte le nom de la ligne posée
     // par « + Main d'œuvre », la même main d'œuvre se lit pareil.
-    // La ligne d'un partenaire dit son nom, comme celle de la feuille du devis.
-    const sienne = partenaire !== null && !("introuvable" in partenaire) ? partenaire.ligne : null;
+    // La ligne d'un partenaire est celle de la feuille du devis (`ligneDeSonPartenaire`).
+    const sienne = partenaire !== null && !("aChiffrer" in partenaire) ? partenaire.ligne : null;
     placees.push({
       // Sa place d'avant : devant le premier travail qu'elle couvrait.
       rang: dedans.length > 0 ? dedans[0].rang - 0.5 : Number.MAX_SAFE_INTEGER,
@@ -1024,8 +1039,8 @@ async function propositionAvecMainOeuvre(
           ? mo.tarif === null
             ? "La main d'œuvre est à chiffrer : votre prix du jour par homme n'est pas réglé."
             : "La main d'œuvre vient de VOTRE tarif, appliqué aux jours et aux hommes que vous avez dictés."
-          : "introuvable" in partenaire
-            ? "La main d'œuvre est à chiffrer : le prix de partenaire choisi n'existe plus."
+          : "aChiffrer" in partenaire
+            ? partenaire.aChiffrer
             : "La main d'œuvre vient du prix de votre partenaire, avec votre marge.",
       elementsPrisEnCompte: d.explication.elementsPrisEnCompte,
       calcul,

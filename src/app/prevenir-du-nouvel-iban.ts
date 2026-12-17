@@ -3,6 +3,7 @@
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { facturesAvecAncienIban, marquerIbanSignale, type FactureAPrevenir } from "@/server/repositories/factures";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * PRÉVENIR SES CLIENTS QUE L'IBAN A CHANGÉ — les deux gestes, à un seul endroit.
@@ -45,5 +46,6 @@ export async function prevenirAction(factureId: string): Promise<FactureAPreveni
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "signaler le nouvel IBAN à un client");
   await marquerIbanSignale(ctx, factureId);
+  declarerLEcriture();
   return facturesAvecAncienIban(ctx);
 }

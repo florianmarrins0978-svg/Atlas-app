@@ -43,21 +43,6 @@ async function essai(nom: string, fn: () => Promise<void>) {
   }
 }
 
-/**
- * Hors d'un serveur Next, `revalidatePath` lève APRÈS l'écriture : un geste
- * accepté se lit donc dans la base, pas dans la réponse. Un refus, lui, est
- * rendu avant, et se lit dans la réponse. Les écritures du devis déclarent
- * leur changement depuis le 16 décembre 2026 (§712) : l'en-tête aussi.
- */
-async function accepte(geste: Promise<unknown>) {
-  try {
-    return await geste;
-  } catch (e) {
-    if (/static generation store missing/.test((e as Error).message)) return { ok: true };
-    throw e;
-  }
-}
-
 async function main() {
   console.log("=== Les quatre gestes sensibles, et l'ordre des gardes ===\n");
 
@@ -225,14 +210,14 @@ async function main() {
 
   await essai("PAR L'ÉCRAN DU DEVIS : avec la preuve, l'IBAN change", async () => {
     await poserPreuve(utilisateurId, SESSION);
-    const r = (await accepte(majEmetteurAction({ iban: "FR1420041010050500013M02606" }))) as { ok: boolean };
+    const r = await majEmetteurAction({ iban: "FR1420041010050500013M02606" });
     assert.equal(r.ok, true, `refusé alors que la preuve est là : ${JSON.stringify(r)}`);
     assert.equal(await ibanEnBase(), "FR1420041010050500013M02606");
   });
 
   await essai("PAR L'ÉCRAN DU DEVIS : le reste de l'émetteur ne demande rien", async () => {
     await effacerPreuves(utilisateurId);
-    const r = (await accepte(majEmetteurAction({ telephone: "06 11 22 33 44" }))) as { ok: boolean };
+    const r = await majEmetteurAction({ telephone: "06 11 22 33 44" });
     assert.equal(r.ok, true, `un champ ordinaire du devis réclame une preuve : ${JSON.stringify(r)}`);
   });
 
@@ -336,7 +321,7 @@ async function main() {
 
   await essai("DONNER UN ACCÈS AVEC preuve : le compte naît", async () => {
     await poserPreuve(utilisateurId, SESSION);
-    const r = await accepte(donnerUnAccesAction(saisieMembre));
+    const r = await donnerUnAccesAction(saisieMembre);
     assert.deepEqual(r, { ok: true });
     assert.ok(await membre());
   });
@@ -360,9 +345,9 @@ async function main() {
 
   await essai("AVEC la preuve, changer le rôle puis retirer l'accès passent", async () => {
     await poserPreuve(utilisateurId, SESSION);
-    assert.deepEqual(await accepte(changerLeRoleAction((await membre())!.id, "commercial")), { ok: true });
+    assert.deepEqual(await changerLeRoleAction((await membre())!.id, "commercial"), { ok: true });
     assert.equal((await membre())!.role, "commercial");
-    assert.deepEqual(await accepte(retirerUnAccesAction((await membre())!.id)), { ok: true });
+    assert.deepEqual(await retirerUnAccesAction((await membre())!.id), { ok: true });
     assert.equal(await membre(), undefined);
   });
 
