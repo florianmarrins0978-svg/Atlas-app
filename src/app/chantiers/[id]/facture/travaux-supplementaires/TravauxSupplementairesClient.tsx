@@ -11,12 +11,15 @@ import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { colors, font, smallCaps, voile } from "@/lib/design-tokens";
 import { avecCivilite, type CiviliteClient } from "@/lib/civilite";
-import { ligneAttendSonPrix, prixAEcrire } from "@/lib/preparation-devis";
+import { ligneAttendSonPrix } from "@/lib/preparation-devis";
+import { casesRemisesSurLaBase, ligneEnCases } from "@/lib/cases-de-ligne";
 import {
+  CASES_DE_LA_LIGNE_OUVERTE,
   LIGNE_OUVERTE,
   estLigneOuverte,
   ligneOuverteAEcrire,
   ligneOuverteAPoserSurLaFacture,
+  refusDeLaLigneOuverte,
 } from "@/lib/ligne-ouverte-devis";
 import {
   lignesParCategorie,
@@ -210,14 +213,12 @@ export default function TravauxSupplementairesClient({
    * **Toutes les lignes sont des cases depuis le 17 décembre 2026**, celles du
    * devis comprises : il corrige leur prix avant l'envoi. Le montant, lui,
    * garde la valeur de la base jusqu'à la première frappe.
+   *
+   * **La même écriture que le devis** (`ligneEnCases`), depuis le refus du
+   * prix négatif sur le devis (17 décembre 2026) : chacun avait la sienne.
    */
-  const enCases = (l: LigneEcran): LigneEcran => ({
-    ...l,
-    quantite: chiffreLisible(l.quantite),
-    prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-  });
   const [lignes, setLignes] = useState<LigneEcran[]>(() => {
-    const ecrites = lignesInitiales.map(enCases);
+    const ecrites = lignesInitiales.map(ligneEnCases);
     // **LA FEUILLE S'OUVRE AVEC SA PREMIÈRE LIGNE — sa demande du 22 septembre
     // 2026 :** *« quand je crée une facture il devrait déjà avoir une ligne
     // d'ouverte ; je ne dois pas avoir besoin d'ajouter une ligne au début »*.
@@ -235,9 +236,8 @@ export default function TravauxSupplementairesClient({
           {
             id: LIGNE_OUVERTE,
             libelle: "",
-            quantite: "1",
+            ...CASES_DE_LA_LIGNE_OUVERTE,
             unite: null,
-            prixUnitaire: "",
             montant: "0",
             tauxTva: null,
             // Sans devis, une ligne neuve est ORDINAIRE — c'est ce que le
@@ -529,6 +529,18 @@ export default function TravauxSupplementairesClient({
     frais: Parameters<typeof majLigneDeFactureAction>[2]
   ) {
     const ligne = { ...l, ...frais };
+    // **Un chiffre refusé ne fait pas naître la ligne ouverte** : créée, puis
+    // refusée par le dépôt, elle restait vide en base, en face de 0,00 € chez
+    // le client. Tant qu'elle n'y est pas, la phrase du dépôt se lit ici, et
+    // la case reprend ce avec quoi la ligne est née.
+    if (estLigneOuverte(ligne.id) && !ecritureDeLaLigneOuverte.current) {
+      const raison = refusDeLaLigneOuverte(frais);
+      if (raison) {
+        porter({ succes: false, erreur: raison });
+        remettreSurLaBase(l.id, frais, CASES_DE_LA_LIGNE_OUVERTE);
+        return;
+      }
+    }
     if (estLigneOuverte(ligne.id) && !ligneOuverteAEcrire(ligne)) return;
     enTransition(async () => {
       try {
@@ -543,24 +555,22 @@ export default function TravauxSupplementairesClient({
         // 1 140 €, jusqu'au rechargement. La ligne reprend ce que la base garde,
         // et seulement dans la case envoyée : une autre case de la ligne peut
         // être en train de s'écrire.
-        if (!r.succes && r.enBase) {
-          const enBase = enCases({ ...ligne, ...r.enBase });
-          setLignes((liste) =>
-            liste.map((x) => {
-              if (x.id !== l.id) return x;
-              const remise = {
-                ...x,
-                ...(frais.quantite !== undefined ? { quantite: enBase.quantite } : {}),
-                ...(frais.prixUnitaire !== undefined ? { prixUnitaire: enBase.prixUnitaire } : {}),
-              };
-              return { ...remise, montant: montantDe(remise) };
-            })
-          );
-        }
+        if (!r.succes && r.enBase) remettreSurLaBase(l.id, frais, r.enBase);
       } catch {
         porter({ succes: false, erreur: "La ligne n'a pas pu être enregistrée. Réessayez." });
       }
     });
+  }
+
+  /** La ligne reprend ce que la base garde, dans les seules cases envoyées. */
+  function remettreSurLaBase(id: string, frais: Parameters<typeof casesRemisesSurLaBase>[1], enBase: Parameters<typeof casesRemisesSurLaBase>[2]) {
+    setLignes((liste) =>
+      liste.map((x) => {
+        if (x.id !== id) return x;
+        const remise = casesRemisesSurLaBase(x, frais, enBase);
+        return { ...remise, montant: montantDe(remise) };
+      })
+    );
   }
 
   /**
@@ -578,18 +588,18 @@ export default function TravauxSupplementairesClient({
       const posee = r.ligne;
       setLignes((liste) => [
         ...liste,
-        {
+        // Les cases de la ligne, comme au chargement : pas de zéro dans le
+        // prix d'une main d'œuvre arrivée à chiffrer.
+        ligneEnCases({
           id: posee.id,
           libelle: posee.libelle,
-          // Les cases de la ligne, comme au chargement : pas de zéro dans le
-          // prix d'une main d'œuvre arrivée à chiffrer.
-          quantite: chiffreLisible(posee.quantite),
+          quantite: posee.quantite,
           unite: posee.unite,
-          prixUnitaire: prixAEcrire(chiffreLisible(posee.prixUnitaire)),
+          prixUnitaire: posee.prixUnitaire,
           montant: posee.montant,
           tauxTva: posee.tauxTva,
           supplement: posee.supplement,
-        },
+        }),
       ]);
       if (r.mainDoeuvreHt !== null) {
         setMainDoeuvre(chiffreLisible(r.mainDoeuvreHt));
@@ -697,7 +707,7 @@ export default function TravauxSupplementairesClient({
    */
   function poserLesLignesDuServeur(fait: Extract<LignesDeFactureApresLeForfait, { ok: true }>) {
     const duServeur = fait.lignes.map((l) =>
-      enCases({
+      ligneEnCases({
         id: l.id,
         libelle: l.libelle,
         miseEnForme: l.miseEnForme,

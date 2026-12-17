@@ -37,6 +37,7 @@
  */
 
 import { chiffreCanonique } from "./chiffre-saisi";
+import { lireLeNombreTape, type CaseDeLigne } from "./montant-ecrivable";
 
 /**
  * L'identifiant de la ligne ouverte d'avance.
@@ -53,6 +54,40 @@ export const LIGNE_OUVERTE = "ligne-ouverte";
 
 export function estLigneOuverte(id: string): boolean {
   return id === LIGNE_OUVERTE;
+}
+
+/**
+ * Les cases avec lesquelles la ligne ouverte naît, sur le devis comme sur la
+ * facture : une quantité de 1, aucun prix. C'est aussi ce qu'elle reprend
+ * quand un chiffre tapé est refusé avant qu'elle soit en base
+ * (`refusDeLaLigneOuverte`).
+ */
+export const CASES_DE_LA_LIGNE_OUVERTE = { quantite: "1", prixUnitaire: "" } as const;
+
+/**
+ * La phrase qui refuse un chiffre tapé sur la ligne ouverte, ou `null`.
+ *
+ * **Un chiffre refusé ne fait pas naître la ligne** (revue des oublis du
+ * 17 décembre 2026). « -50 » tapé en premier comptait comme quelque chose à
+ * écrire : la ligne vide naissait en base, puis le dépôt refusait le prix, et
+ * elle restait. C'était la ligne vide du 7 août, par une autre porte.
+ *
+ * Tant qu'elle n'est pas en base, aucun dépôt ne peut refuser à sa place ni
+ * dire ce qu'elle garde : la phrase est donc celle du dépôt
+ * (`lireLeNombreTape`), lue ici avant de la créer. Une case vide n'est pas un
+ * refus : le dépôt la lit comme « rien ».
+ */
+export function refusDeLaLigneOuverte(frais: { quantite?: string; prixUnitaire?: string }): string | null {
+  const cases: [string | undefined, CaseDeLigne][] = [
+    [frais.quantite, "une quantité"],
+    [frais.prixUnitaire, "un prix"],
+  ];
+  for (const [saisi, quoi] of cases) {
+    if (saisi === undefined || saisi.trim() === "") continue;
+    const lu = lireLeNombreTape(saisi, quoi);
+    if (!lu.ok) return lu.raison;
+  }
+  return null;
 }
 
 /**
@@ -101,7 +136,7 @@ export function ligneOuverteAEcrire(ligne: {
   const prix = chiffreCanonique(ligne.prixUnitaire);
   if (prix !== null && Number(prix) !== 0) return true;
   const quantite = chiffreCanonique(ligne.quantite);
-  return quantite !== null && Number(quantite) !== 1;
+  return quantite !== null && Number(quantite) !== Number(CASES_DE_LA_LIGNE_OUVERTE.quantite);
 }
 
 /**

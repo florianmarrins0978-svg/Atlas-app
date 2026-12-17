@@ -123,6 +123,25 @@ async function main() {
     );
   });
 
+  await test("un prix négatif sur la ligne ouverte se refuse, et n'écrit aucune ligne vide", async () => {
+    // **Revue des oublis du 17 décembre 2026.** « -50 » tapé en premier comptait
+    // comme quelque chose à écrire : la ligne vide naissait en base, puis le
+    // dépôt refusait le prix, et elle restait, en face de 0,00 € chez le client.
+    const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();
+    await prix.fill("-50");
+    await prix.blur();
+    await page
+      .getByText("Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.")
+      .waitFor({ timeout: 10000 })
+      .catch(() => {
+        throw new Error("aucune phrase ne dit que le prix négatif de la ligne ouverte est refusé");
+      });
+    assert.strictEqual(await prix.inputValue(), "", "la case de la ligne ouverte garde le prix refusé");
+    await page.waitForTimeout(1500);
+    const apres = await lignesEnBase();
+    assert.strictEqual(apres.rowCount, 0, `un prix refusé a fait naître ${apres.rowCount} ligne(s) vide(s) en base`);
+  });
+
   await test("son premier mot fait naître la ligne, une seule fois", async () => {
     const description = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]').first();
     const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();

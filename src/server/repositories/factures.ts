@@ -47,7 +47,7 @@ import {
   lireLesLignesDeFactureDuForfait,
   type LigneDeFactureDuForfait,
 } from "../../lib/lier-en-forfait";
-import { lireLeNombreDeLigne } from "../../lib/montant-ecrivable";
+import { lireLeNombreTape, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/main-doeuvre-devis";
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
@@ -1394,19 +1394,12 @@ export async function majLigneDeFacture(
     // `chiffreCanonique` seul, et « -50 » retirait 50 € sans le dire, alors que
     // le retrait d'une ligne enlève désormais ce qui n'a pas été fait. La même
     // règle refuse aussi le démesuré, que PostgreSQL rendait en erreur 500.
-    // La règle dit elle-même pourquoi elle refuse (`lireLeNombreDeLigne`) :
-    // ici, on ne fait que le dire avec ses mots.
-    const lire = (saisi: string | undefined, enBase: string, defaut: string, quoi: string) => {
+    // La règle dit elle-même pourquoi elle refuse, avec les mots du devis
+    // (`lireLeNombreTape`) : la phrase ne s'écrit plus ici.
+    const lire = (saisi: string | undefined, enBase: string, defaut: string, quoi: CaseDeLigne) => {
       if (saisi === undefined) return { ok: true as const, valeur: enBase };
       if (saisi.trim() === "") return { ok: true as const, valeur: defaut };
-      const lu = lireLeNombreDeLigne(saisi);
-      if (lu.ok) return { ok: true as const, valeur: lu.valeur };
-      const raison = {
-        illisible: `« ${saisi.trim()} » n'est pas ${quoi}.`,
-        negatif: `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)} ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.`,
-        demesure: `« ${saisi.trim()} » dépasse ce qu'une ligne peut porter.`,
-      }[lu.pourquoi];
-      return { ok: false as const, raison };
+      return lireLeNombreTape(saisi, quoi);
     };
     // **Un refus rend ce que la ligne garde en base**, et l'écran s'y remet
     // (`persisterLigne`) : il calcule le total sur ce qu'il tape, et sans cela

@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## UN NOMBRE DE LIGNE REFUSÉ SE DIT, ET L'ÉCRAN SE REMET SUR LA BASE (17 décembre 2026)
+
+`ARCHITECTURE.md` §727, `docs/lot-prix-negatif-devis.md`. Avant d'y toucher :
+
+- **un nombre de ligne du devis se refuse par `NombreDeLigneRefuseError`** (`lignes-prix.ts`), jamais par `ActionRefuseeError` : celui-là est le refus de droit, qui ne dit pas pourquoi. Une action qui écrit un nombre tapé le rend en valeur (`majLigneAction`), sans quoi l'écran ne lit qu'un identifiant ;
+- **la phrase du refus est `lireLeNombreTape`** (`montant-ecrivable.ts`), pour le devis et la facture ;
+- **une case de ligne s'écrit par `ligneEnCases` / `prixEnCase`, et se remet après un refus par `casesRemisesSurLaBase`** (`src/lib/cases-de-ligne.ts`) : la case ENVOYÉE seule. Le devis remet aussi l'ancien prix barré et le fournisseur, que l'écran efface avant la réponse ;
+- **une retouche dictée passe par la règle de la ligne** (`montantDicte` appelle `nombreDeLigneLu`) : ce qu'aucune ligne ne peut porter n'est pas proposé. Et `appliquerRetouchesAction` relit le refus de `majLigneAction` : un refus arrête les retouches ;
+- **la ligne ouverte ne naît pas d'un chiffre refusé** : tant qu'elle n'est pas en base, `refusDeLaLigneOuverte` dit la phrase du dépôt avant de la créer, et la case reprend `CASES_DE_LA_LIGNE_OUVERTE` (`ligne-ouverte-devis.ts`, devis et facture). Un geste neuf qui écrit la ligne ouverte passe par là ;
+- **le même prix négatif hors des lignes n'est pas corrigé** (achats de TVA, grille, Mes tarifs, main d'œuvre de la facture) : `TODO.md`, un lot à part.
+
 ## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
 
 `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`. Avant d'y toucher :
@@ -8,7 +19,7 @@
 - **la provenance range, elle n'interdit plus** : `ligneDuDevis` (`src/lib/bloc-de-la-ligne.ts`) décide du bloc à l'écran ; le papier sépare par `supplement`. Une ligne du devis dont le prix change reste une ligne du devis, et un forfait mêlant les deux blocs est refusé ;
 - **toute écriture qui change le total rend « dont main d'œuvre »** (`mainDoeuvreTenueSousLeTotal`), et l'écran l'affiche (`tenirLaMainDoeuvre`). Un geste neuf qui change le total fait de même ;
 - **une rangée de l'écran se dessine par `rangee()`**, pour les deux blocs, et la croix par `CroixDeLaLigne` (partagée avec le devis) ;
-- **un chiffre refusé sur une ligne revient de la base** : le refus de `majLigneDeFacture` porte `enBase`, et `persisterLigne` remet la case envoyée sur ces chiffres. Un geste neuf qui écrit un chiffre de ligne rend de même ce que la base garde ; sans cela, le total de l'écran compte ce qu'elle a refusé. Le prix et la quantité se lisent par `lireLeNombreDeLigne`, la règle du devis qui dit pourquoi elle refuse : un appelant neuf dit ce cas, il ne le redevine pas ;
+- **un chiffre refusé sur une ligne revient de la base** : le refus de `majLigneDeFacture` porte `enBase`, et `persisterLigne` remet la case envoyée sur ces chiffres. Un geste neuf qui écrit un chiffre de ligne rend de même ce que la base garde ; sans cela, le total de l'écran compte ce qu'elle a refusé. Le prix et la quantité se lisent par `lireLeNombreTape`, la règle du devis qui dit pourquoi elle refuse, avec sa phrase : un appelant neuf la reprend, il ne la réécrit pas ;
 - **le tiroir « Annuler » garde masqué ce qu'il écrit**, jusqu'à la réponse de chaque écriture (`useRetraits`, `enEcriture`) : un écran qui garde sa liste en état la retire lui-même dans `valider`, avant de rendre la main, sans quoi la ligne reparaît ;
 - **le bouton s'appelle « Modifier la facture »** et l'écran « Facture » (sa réponse du 17 décembre). Pour faire quitter une case, une planche clique le titre de l'écran (`h1`), jamais son mot ;
 - **les règlements reçus se comparent au total à l'envoi**, par une seule règle (`refusDesReglementsAuDelaDuTotal`, `src/lib/acomptes-facture.ts`) que l'envoi (`emettreDansLaBase`) et la facture électronique appellent. Un refus neuf de l'envoi se rend par sa classe d'erreur, ajoutée aux deux `catch` de `src/app/chantiers/[id]/facture/actions.ts` : sans elle, l'écran dit « La facture n'a pas pu être envoyée. » (vu rouge au navigateur).

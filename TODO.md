@@ -12,6 +12,40 @@
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
+## UN PRIX NÉGATIF EST REFUSÉ, ET NE RESTE PAS À L'ÉCRAN : DEVIS, DICTÉE, ÉCRAN PRIX (17 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+`ARCHITECTURE.md` §727, `docs/lot-prix-negatif-devis.md`.
+
+| | |
+|---|---|
+| fait | le dépôt du devis refuse un nombre de ligne par `NombreDeLigneRefuseError` (la phrase, et ce que la ligne garde) au lieu d'un refus de droit sans phrase ; `majLigneAction` le rend en valeur ; l'écran du devis dit le refus sous la ligne et remet la case, l'ancien prix barré et le fournisseur sur la base ; une seule phrase pour le devis et la facture (`lireLeNombreTape`), une seule écriture des cases (`src/lib/cases-de-ligne.ts`, qui remplace `commeALEcran`, `enCases` et quatre copies) ; une retouche dictée négative ou démesurée n'est plus proposée (`montantDicte`) ; l'écran Prix ne garde plus le montant refusé dans sa case |
+| fait, sur la revue des oublis | un chiffre refusé ne fait plus naître la ligne ouverte d'un devis ou d'une facture vide (`refusDeLaLigneOuverte`) : « -50 » tapé en premier y laissait une ligne vide en base, celle qui fait perdre une dictée et part chez le client à 0,00 € ; une retouche dictée fabriquée à prix négatif arrête les retouches au lieu de passer en silence à la suivante ; la dernière copie de `ligneEnCases` (la main d'œuvre posée sur la facture) |
+| joué | rouge d'abord au navigateur (`test-devis-a-la-main-e2e`, `test-case-du-prix-e2e`), puis vert ; 75 suites base qui emploient le code touché, vertes ; les suites navigateur du devis, de la facture et de l'écran Prix (le document, §4) |
+| sa décision | la batterie entière (niveau 3, l'argent) : son « oui » |
+| ouvert | l'écran Prix dit d'un négatif « « -50 » n'est pas un montant. » (`montantEcrivable`), le devis et la facture « ne se tape pas en négatif » : unir les deux lectures changerait aussi le refus de la troisième décimale, qu'il n'a pas demandé. La case, elle, reprend la ligne pour tout refus sur les trois écrans, troisième décimale comprise : la phrase cite ce qu'il a tapé |
+| ouvert | une description quittée avant la réponse à un prix refusé repart avec ce prix : chaque sortie de case envoie la ligne entière, bâtie sur l'état du moment (`DevisCompletClient.tsx`, `persisterLigne`). Toute la ligne est refusée, et la description reste à l'écran sans être en base jusqu'à l'écriture suivante. Lu dans le code, pas joué. La racine : n'envoyer que la case quittée |
+| ouvert | la ligne ouverte déjà en base, sans description ni prix lisible : « abc » tapé dans son prix n'écrit rien et ne dit rien (`ligneOuverteAEcrire`), comme avant ce lot. Un négatif y est bien refusé par le dépôt |
+
+## LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) : SA DÉCISION, UN LOT À PART
+
+Trouvé par la revue des oublis du lot du devis (`docs/lot-prix-negatif-devis.md`), puis par le relevé de chaque case de prix (`git grep -n 'inputMode="decimal"\|type="number"' -- src`, 41 cases, et les 9 écrans qui emploient `ChampChiffre`). Chaque ligne ci-dessous a été relue dans le code.
+
+| l'écran | ce que « -50 » y fait | lu |
+|---|---|---|
+| **Achats de TVA, « Total payé »** | **l'achat s'enregistre à -50,00 €** : `montantSaisi` garde le signe, `tvaDuTicket("", -50)` rend 0, `achatComplet` l'accepte, aucune contrainte sur `total_ttc` | `src/lib/achat-tva.ts:86`, `:128`, `:140` ; `src/app/termines/tva/actions.ts:59`, `:76`, `:154` ; `drizzle/0036_achats_tva.sql:79` |
+| main d'œuvre de la facture (« dont main d'œuvre ») | **efface le montant enregistré**, sans un mot : un négatif vaut « aucune » | `src/lib/main-doeuvre-devis.ts:91` ; `src/server/repositories/factures.ts:1727` |
+| grille de prix (Réglages, Prix) | **efface le prix posé**, à l'écran et en base, sans un mot | `src/server/repositories/grille-prix.ts:100-104` ; `src/lib/import-tarifs.ts:88` |
+| répartir la main d'œuvre | le signe tombe : « -50 » devient 50 € | `src/components/atlas/RepartirLaMainOeuvre.tsx:185` |
+| Mes tarifs | la case et la ligne repliée gardent « -50 », la base refuse sans phrase (`CHECK (prix >= 0)`) | `src/app/reglages/ReglagesClient.tsx:59` ; `src/server/repositories/tarifs.ts:15-18` ; `drizzle/0001_securite_integrite.sql:10` |
+| contrat d'entretien, prix d'un passage | refusé avec une phrase, mais tant que « -50 » reste, rien d'autre ne s'enregistre | `src/app/clients/[id]/contrat/ContratClient.tsx:290` |
+| paiement partiel (TVA, en attente de paiement) | bouton grisé, aucune phrase | `src/app/termines/tva/EnAttenteDePaiement.tsx:516-517`, `:594` |
+| prix d'achat d'un fournisseur ; facture hors de Cause | refusés à l'appui, par une phrase qui ne dit pas « négatif » (« Tapez son prix hors taxes. », « Tapez le total de la facture. ») | `src/app/reglages/fournisseurs/actions.ts:188` ; `src/app/termines/comptable/actions.ts:264-265` |
+
+| | |
+|---|---|
+| sa décision | les corriger, dans un lot à part (une tâche, un lot : `CLAUDE.md` §6). La phrase des lignes (« retirez plutôt la ligne avec sa croix ») ne convient pas à un tarif ni à un achat : chacun dit le refus avec ses mots, par la même lecture |
+| le premier | l'achat négatif : il entre au relevé de TVA |
+
 ## ✅ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`.
@@ -20,7 +54,7 @@
 |---|---|
 | fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes ; un acompte reçu plus grand que le total corrigé arrête l'envoi (`refusDesReglementsAuDelaDuTotal`, la même règle que Factur-X) |
 | fait, sur ses réponses du 17 décembre | le bouton dit **« Modifier la facture »**, et l'écran qu'il ouvre « Facture » ; **le prix et la quantité négatifs se refusent** sur une ligne de facture, par la règle du devis (`lireLeNombreDeLigne`, que `nombreDeLigneLu` reprend) ; le refus rend ce que la base garde, et l'écran s'y remet : son total ne compte plus le chiffre refusé (rouge d'abord, 600 € au lieu de 1 140 €) |
-| le même défaut sur le devis, hors du lot | `DevisCompletClient.tsx` envoie la ligne par `void persisterLigne` sans lire de réponse, et `modifierLignePrix` refuse un nombre négatif en levant (`lignes-prix.ts:45`) : la case garde « -50 », le total le compte, et aucune phrase ne le dit (lu dans le code, pas joué au navigateur). À faire : rendre le refus en valeur, l'écran s'y remet comme la facture, rouge d'abord |
+| ~~le même défaut sur le devis, hors du lot~~ | **corrigé le 17 décembre 2026** sur sa demande (*« Un prix négatif doit être refusé et pas affiché »*) : voir l'entrée du dessus, `docs/lot-prix-negatif-devis.md` |
 | la batterie | niveau 3 (l'argent), sur son « oui » du 17 décembre : **verte**, 729 suites base sur 729, 255 navigateur sur 255, la connexion derrière un proxy |
 | ~~sa décision~~ | ~~le prix négatif~~ : **oui, le refuser** (17 décembre 2026). Fait |
 | ~~sa décision~~ | ~~« Annuler » hors de l'écran sur le téléphone~~ : **non** (17 décembre 2026). La pile des retirés reste sous les lignes, sur les dix-sept écrans (`git grep -l "useRetraits(" -- src \| grep -v useRetraits.ts \| wc -l` rend 17) ; ne pas le rouvrir sans lui |

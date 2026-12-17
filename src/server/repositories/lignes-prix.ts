@@ -12,9 +12,8 @@ import { listerTarifs } from "./tarifs";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import { memeValeur } from "../../lib/hausse-du-devis";
 import { uniteAdmise } from "../../lib/unite-de-ligne";
-import { nombreDeLigneLu } from "../../lib/montant-ecrivable";
+import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/montant-ecrivable";
 import { estLaLigneDeSonEquipe, partsAppliquees, sansLaPartDeSonEquipe, type TravailRepris } from "../../lib/feuille-main-oeuvre";
-import { ActionRefuseeError } from "../garde-action";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
@@ -29,22 +28,58 @@ import {
 } from "../../lib/lier-en-forfait";
 
 /**
+ * Un nombre de ligne refusé : la phrase qui le dit, et ce que la ligne garde
+ * en base (`null` pour une ligne qui n'y est pas encore). Levé ici, rendu en
+ * valeur par l'action du devis (`majLigneAction`).
+ *
+ * **Ce que la ligne garde, c'est aussi ce que l'écran efface avant la
+ * réponse** : l'ancien prix barré tombe dès qu'il tape, le fournisseur écrit
+ * sous la ligne dès qu'il quitte la case. Le refus les lui rend, sans quoi
+ * ils disparaissaient de l'écran jusqu'au rechargement alors que la base les
+ * garde.
+ *
+ * **Ce n'est plus un refus de DROIT** (`ActionRefuseeError`) : celui-là ne dit
+ * pas pourquoi, et c'est voulu pour qui n'a pas le droit. Un prix négatif
+ * arrivait donc à l'écran du devis sous « Action indisponible », que Next
+ * remplace par un identifiant ; l'écran n'en lisait rien, gardait « -50 »
+ * dans la case, et son total le comptait (sa demande du 17 décembre 2026 :
+ * *« Un prix négatif doit être refusé et pas affiché »*).
+ */
+export class NombreDeLigneRefuseError extends Error {
+  constructor(
+    readonly raison: string,
+    readonly enBase: {
+      quantite: string;
+      prixUnitaire: string;
+      prixAncien: string | null;
+      prixGrille: string | null;
+      achatRetenu: string | null;
+    } | null
+  ) {
+    super(raison);
+    this.name = "NombreDeLigneRefuseError";
+  }
+}
+
+/**
  * Lit un nombre de ligne comme le calcul de son montant le lit
- * (`nombreDeLigneLu`), et refuse avant toute écriture ce qu'aucun écran
+ * (`lireLeNombreTape`), et refuse avant toute écriture ce qu'aucun écran
  * n'envoie. **Ce qui s'écrit est ce qui a été lu** : le texte reçu partait tel
  * quel en base, et « 1 234,56 », admis par le contrôle et compté 1 234,56 €
  * dans le montant, faisait refuser la ligne par PostgreSQL, une erreur 500
  * (relecture de la vague 2 des doublons, 17 décembre 2026).
  */
-function nombreDeLigne(n: string): string;
-function nombreDeLigne(n: string | undefined): string | undefined;
-function nombreDeLigne(n: string | null | undefined): string | null | undefined;
-function nombreDeLigne(n: string | null | undefined): string | null | undefined {
+function nombreDeLigne(n: string, quoi: CaseDeLigne, enBase?: EnBase): string;
+function nombreDeLigne(n: string | undefined, quoi: CaseDeLigne, enBase?: EnBase): string | undefined;
+function nombreDeLigne(n: string | null | undefined, quoi: CaseDeLigne, enBase?: EnBase): string | null | undefined;
+function nombreDeLigne(n: string | null | undefined, quoi: CaseDeLigne, enBase: EnBase = null): string | null | undefined {
   if (n === null || n === undefined) return n;
-  const lu = nombreDeLigneLu(n);
-  if (lu === null) throw new ActionRefuseeError("écrire sur une ligne un nombre négatif, illisible ou démesuré");
-  return lu;
+  const lu = lireLeNombreTape(n, quoi);
+  if (!lu.ok) throw new NombreDeLigneRefuseError(lu.raison, enBase);
+  return lu.valeur;
 }
+
+type EnBase = NombreDeLigneRefuseError["enBase"];
 
 /**
  * L'ordre des lignes d'un chantier : celui que l'écran montre ET celui que le
@@ -170,15 +205,15 @@ async function insererLigne(
   montant: string,
   options?: OptionsDeLigneNeuve
 ) {
-  montant = nombreDeLigne(montant);
+  montant = nombreDeLigne(montant, "un montant");
   options = options && {
     ...options,
-    quantite: nombreDeLigne(options.quantite),
-    prixUnitaire: nombreDeLigne(options.prixUnitaire),
-    partMainDoeuvre: nombreDeLigne(options.partMainDoeuvre),
-    joursMainDoeuvre: nombreDeLigne(options.joursMainDoeuvre),
-    partAncienne: nombreDeLigne(options.partAncienne),
-    partGrille: nombreDeLigne(options.partGrille),
+    quantite: nombreDeLigne(options.quantite, "une quantité"),
+    prixUnitaire: nombreDeLigne(options.prixUnitaire, "un prix"),
+    partMainDoeuvre: nombreDeLigne(options.partMainDoeuvre, "un montant"),
+    joursMainDoeuvre: nombreDeLigne(options.joursMainDoeuvre, "une quantité"),
+    partAncienne: nombreDeLigne(options.partAncienne, "un prix"),
+    partGrille: nombreDeLigne(options.partGrille, "un prix"),
   };
   const existantes = await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId));
   const sansTva = await sansTvaSurLeChantier(tx, chantierId);
@@ -263,11 +298,23 @@ async function reecrireLigne(
   data: DonneesDeLigne,
   duServeur?: DuServeur
 ) {
+  // **Lue AVANT les nombres** : un refus rend ce que la ligne garde, et
+  // l'écran s'y remet au lieu de garder le chiffre refusé (`majLigneAction`).
+  const [avant] = await tx.select().from(lignesPrix).where(eq(lignesPrix.id, id)).limit(1);
+  const enBase = avant
+    ? {
+        quantite: avant.quantite,
+        prixUnitaire: avant.prixUnitaire,
+        prixAncien: avant.prixAncien,
+        prixGrille: avant.prixGrille,
+        achatRetenu: avant.achatRetenu,
+      }
+    : null;
   data = {
     ...data,
-    montant: nombreDeLigne(data.montant),
-    quantite: nombreDeLigne(data.quantite),
-    prixUnitaire: nombreDeLigne(data.prixUnitaire),
+    montant: nombreDeLigne(data.montant, "un montant", enBase),
+    quantite: nombreDeLigne(data.quantite, "une quantité", enBase),
+    prixUnitaire: nombreDeLigne(data.prixUnitaire, "un prix", enBase),
   };
   // **Les deux sens de l'invariant `montant = quantité × prix unitaire`.**
   //
@@ -291,7 +338,6 @@ async function reecrireLigne(
     "libelle", "montant", "quantite", "prixUnitaire", "unite", "aChiffrer", "tauxTva",
   ]);
   if (data.unite !== undefined) patch.unite = uniteAdmise(data.unite);
-  const [avant] = await tx.select().from(lignesPrix).where(eq(lignesPrix.id, id)).limit(1);
   // **La forme ne s'écrit qu'avec son texte, et relue ici** : l'action est
   // appelable avec l'objet qu'on veut, et ce qui part en base n'est jamais
   // que des morceaux de la liste fermée (`lireMiseEnForme`), jamais du HTML.

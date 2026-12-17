@@ -45,6 +45,7 @@ import Decimal from "decimal.js";
 import { montantEcrivable } from "../src/lib/montant-ecrivable";
 import { enMontant } from "../src/lib/euros";
 import { ligneAttendSonPrix, lignesEnAttenteDePrix, prixAEcrire } from "../src/lib/preparation-devis";
+import { casesRemisesSurLaBase, ligneEnCases } from "../src/lib/cases-de-ligne";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -286,6 +287,22 @@ essai("un prix posé s'écrit tel quel", () => {
   assert.equal(prixAEcrire("1200,50"), "1200,50");
   assert.equal(prixAEcrire("0,50"), "0,50", "un demi-euro n'est pas un zéro");
   assert.equal(prixAEcrire("-30"), "-30");
+});
+
+// **UNE SEULE ÉCRITURE DES CASES, POUR LE DEVIS ET LA FACTURE** (17 décembre
+// 2026). Après un refus, la case envoyée reprend ce que la base garde : sa
+// demande, *« Un prix négatif doit être refusé et pas affiché »*.
+essai("une ligne lue en base s'écrit comme ses cases : pas de point, pas de zéro", () => {
+  assert.deepEqual(ligneEnCases({ id: "a", quantite: "2.50", prixUnitaire: "0.00" }), { id: "a", quantite: "2,5", prixUnitaire: "" });
+  assert.deepEqual(ligneEnCases({ id: "b", quantite: "1.00", prixUnitaire: "1250.00" }), { id: "b", quantite: "1", prixUnitaire: "1250" });
+});
+
+essai("après un refus, SEULE la case envoyée reprend ce que la base garde", () => {
+  const ecran = { id: "a", quantite: "3", prixUnitaire: "-50" };
+  const base = { quantite: "1.00", prixUnitaire: "1250.00" };
+  assert.deepEqual(casesRemisesSurLaBase(ecran, { prixUnitaire: "-50" }, base), { id: "a", quantite: "3", prixUnitaire: "1250" });
+  assert.deepEqual(casesRemisesSurLaBase({ ...ecran, quantite: "-2" }, { quantite: "-2" }, base), { id: "a", quantite: "1", prixUnitaire: "-50" });
+  assert.deepEqual(casesRemisesSurLaBase(ecran, {}, base), ecran, "une case qu'on n'a pas envoyée ne bouge pas");
 });
 
 // **L'ANCIEN COMPORTEMENT, REJOUÉ** — un contrôle qui n'a jamais échoué ne

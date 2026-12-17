@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import {
+  CASES_DE_LA_LIGNE_OUVERTE,
   LIGNE_OUVERTE,
   estLigneOuverte,
   ligneOuverteAEcrire,
   ligneOuverteAPoser,
+  refusDeLaLigneOuverte,
 } from "../src/lib/ligne-ouverte-devis";
 
 // **« Quand j'ouvre la page du devis il doit avoir une ligne d'ouverte déjà,
@@ -100,6 +102,24 @@ cas("un prix tapé avec ses milliers ou son euro fait naître la ligne (vague 2 
   assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "1e3", unite: null }), false);
   // Une quantité effacée ne vaut pas une ligne : la case la rendrait à 1.
   assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "", prixUnitaire: "", unite: null }), false);
+});
+
+cas("un chiffre refusé ne fait pas naître la ligne : la phrase du dépôt, et ses cases de naissance", () => {
+  // Revue des oublis du 17 décembre 2026 : « -50 » tapé en premier créait la
+  // ligne vide en base avant que le dépôt refuse le prix. La phrase se lit
+  // donc avant, et c'est celle du dépôt (`lireLeNombreTape`).
+  assert.equal(refusDeLaLigneOuverte({ prixUnitaire: "-50" }), "Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.");
+  assert.equal(refusDeLaLigneOuverte({ quantite: "-2" }), "Une quantité ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.");
+  assert.equal(refusDeLaLigneOuverte({ prixUnitaire: "100000000" }), "« 100000000 » dépasse ce qu'une ligne peut porter.");
+  assert.equal(refusDeLaLigneOuverte({ prixUnitaire: "1e3" }), "« 1e3 » n'est pas un prix.");
+  // Ce que le dépôt accepte n'est pas un refus : une case vide, un prix lisible.
+  assert.equal(refusDeLaLigneOuverte({ prixUnitaire: "" }), null);
+  assert.equal(refusDeLaLigneOuverte({ prixUnitaire: "1 250", quantite: "2,5" }), null);
+  assert.equal(refusDeLaLigneOuverte({}), null);
+  // Les cases qu'elle reprend sont celles avec lesquelles elle naît, et une
+  // ligne qui ne porte qu'elles n'a rien à écrire.
+  assert.deepEqual(CASES_DE_LA_LIGNE_OUVERTE, { quantite: "1", prixUnitaire: "" });
+  assert.equal(ligneOuverteAEcrire({ libelle: "", ...CASES_DE_LA_LIGNE_OUVERTE, unite: null }), false);
 });
 
 console.log(

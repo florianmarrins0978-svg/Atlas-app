@@ -173,10 +173,14 @@ export default function PrixClient({
 
     const lu = montantEcrivable(texte);
     if (!lu.ok) {
-      // **On garde ce qu'il a tapé.** Reformater ou vider la case effacerait
-      // sous ses yeux le chiffre qu'il vient d'écrire, et il ne saurait plus
-      // ce qu'il corrige.
+      // **La case reprend ce que la ligne garde, et la phrase cite ce qu'il a
+      // tapé** — sa demande du 17 décembre 2026 : *« Un prix négatif doit
+      // être refusé et pas affiché »*. La case gardait « -50 » sous son refus
+      // (le choix du 4 septembre, pour qu'il sache ce qu'il corrige) : la
+      // phrase le lui dit désormais (« « -50 » n'est pas un montant. »), et le
+      // devis comme la facture font de même.
       setRefusMontant((cur) => ({ ...cur, [id]: lu.raison }));
+      setSaisies((cur) => sans(cur, id));
       return;
     }
 

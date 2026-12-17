@@ -108,8 +108,26 @@ async function main() {
     `le total affiche « ${total} » alors que la base porte 1400.50`
   );
 
+  // ─── UN MONTANT NÉGATIF EST REFUSÉ, ET NE RESTE PAS DANS LA CASE ─────────
+  // Sa demande du 17 décembre 2026 : *« Un prix négatif doit être refusé et
+  // pas affiché »*. La case gardait « -50 » sous son refus ; elle reprend ce
+  // que la ligne garde, et la phrase cite ce qu'il a tapé.
+  const lisible = (t: string) => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ").trim();
+  const caseDuMontant = page.getByLabel("Montant de la ligne, en euros").first();
+  await caseDuMontant.fill("-50");
+  await caseDuMontant.blur();
+  const refus = page.getByRole("alert").filter({ hasText: "-50" });
+  await refus.first().waitFor({ timeout: 10_000 }).catch(() => {
+    throw new Error("aucune phrase ne dit que « -50 » est refusé");
+  });
+  assert.equal(lisible(await refus.first().innerText()), "« -50 » n'est pas un montant.");
+  assert.equal(lisible(await caseDuMontant.inputValue()), "1 400,50", "la case garde le montant refusé");
+  const totalApres = await page.locator("p").filter({ hasText: /€/ }).first().innerText();
+  assert.match(lisible(totalApres), /1 400,50/, `le total affiche « ${totalApres} » après le refus`);
+
   await navigateur.close();
   console.log("✅ La case du prix garde sa virgule, et la base la reçoit.");
+  console.log("✅ Un montant négatif est refusé, et la case reprend ce que la ligne garde.");
 }
 
 main().catch((e) => {

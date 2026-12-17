@@ -29,6 +29,7 @@ import {
   lierEnForfait,
   delierLeForfait,
   type LignesApresLeForfait,
+  NombreDeLigneRefuseError,
 } from "@/server/repositories/lignes-prix";
 import { seDelie } from "@/lib/lier-en-forfait";
 import { reponsesSousLesLignes } from "@/lib/reponses-sous-le-travail";
@@ -136,7 +137,20 @@ export async function majLigneAction(
 ) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "modifier une ligne du devis");
-  const ligne = await modifierLignePrix(ctx, id, data);
+  // **Un nombre refusé se rend en valeur**, avec ce que la ligne garde :
+  // levé, son message n'arrive jamais à l'écran (Next le remplace par un
+  // identifiant), et l'écran gardait le « -50 » dans sa case et son total
+  // (sa demande du 17 décembre 2026 : *« Un prix négatif doit être refusé et
+  // pas affiché »*).
+  let ligne: Awaited<ReturnType<typeof modifierLignePrix>>;
+  try {
+    ligne = await modifierLignePrix(ctx, id, data);
+  } catch (erreur) {
+    if (erreur instanceof NombreDeLigneRefuseError) {
+      return { ok: false as const, raison: erreur.raison, enBase: erreur.enBase };
+    }
+    throw erreur;
+  }
 
   // **C'est ici que l'agent apprend.** Ce que le patron écrit sur son devis est
   // sa décision — pas notre proposition, pas une moyenne, pas un calcul. Rien
@@ -178,7 +192,7 @@ export async function majLigneAction(
   }
 
   declarerLEcriture();
-  return ligne;
+  return { ok: true as const };
 }
 
 /**
@@ -586,11 +600,15 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
         break;
       }
       case "prix":
-        await majLigneAction(c.ligneId, { prixUnitaire: c.prixUnitaire });
+      case "quantite": {
+        const fait = await majLigneAction(c.ligneId, c.type === "prix" ? { prixUnitaire: c.prixUnitaire } : { quantite: c.quantite });
+        // **Un nombre refusé arrête les retouches, comme l'ajout** dont
+        // `insererLigne` lève le même refus. La dictée n'en rend jamais
+        // (`montantDicte`) : il vient d'un appel fabriqué, et passer en silence
+        // à la retouche suivante appliquerait la moitié de ce qui a été coché.
+        if (!fait.ok) throw new NombreDeLigneRefuseError(fait.raison, fait.enBase);
         break;
-      case "quantite":
-        await majLigneAction(c.ligneId, { quantite: c.quantite });
-        break;
+      }
       case "libelle":
         // Sa forme part avec son texte, et `null` efface l'ancienne : un
         // libellé redicté ne garde pas l'habit de celui qu'il remplace.

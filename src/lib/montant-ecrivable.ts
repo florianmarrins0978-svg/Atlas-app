@@ -128,9 +128,9 @@ export function nombreDeLigneLu(brut: string): string | null {
 }
 
 /**
- * La même règle, qui dit POURQUOI elle refuse : la facture le dit à l'écran
- * (« ne se tape pas en négatif »), et l'appelant n'a plus à redeviner le cas
- * par le signe. Le refus de la facture le redéduisait à côté de la règle
+ * La même règle, qui dit POURQUOI elle refuse : `lireLeNombreTape` le dit à
+ * l'écran (« ne se tape pas en négatif »), et l'appelant n'a plus à redeviner
+ * le cas par le signe. Le refus de la facture le redéduisait à côté de la règle
  * (la revue des oublis du 17 décembre 2026) : une seconde rédaction.
  */
 export function lireLeNombreDeLigne(
@@ -147,4 +147,31 @@ export function lireLeNombreDeLigne(
   if (Number(lu) < 0) return { ok: false, pourquoi: "negatif" };
   if (Number(lu) > MONTANT_MAXIMAL) return { ok: false, pourquoi: "demesure" };
   return { ok: true, valeur: lu };
+}
+
+/** Ce que porte la case d'une ligne, tel que la phrase de son refus le nomme. */
+export type CaseDeLigne = "un prix" | "une quantité" | "un montant";
+
+/**
+ * Le nombre tapé dans une case de ligne, ou la phrase qui dit pourquoi il est
+ * refusé.
+ *
+ * **Une seule rédaction du refus, pour le devis ET la facture** — sa demande
+ * du 17 décembre 2026 : *« Un prix négatif doit être refusé et pas
+ * affiché »*. La phrase vivait dans le dépôt des factures ; le devis, lui,
+ * refusait sans phrase (`Action indisponible`, que Next remplace par un
+ * identifiant), et l'écran gardait le « -50 » dans sa case et dans son total.
+ */
+export function lireLeNombreTape(
+  saisi: string,
+  quoi: CaseDeLigne
+): { ok: true; valeur: string } | { ok: false; raison: string } {
+  const lu = lireLeNombreDeLigne(saisi);
+  if (lu.ok) return lu;
+  const raison = {
+    illisible: `« ${saisi.trim()} » n'est pas ${quoi}.`,
+    negatif: `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)} ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.`,
+    demesure: `« ${saisi.trim()} » dépasse ce qu'une ligne peut porter.`,
+  }[lu.pourquoi];
+  return { ok: false, raison };
 }

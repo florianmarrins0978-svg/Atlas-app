@@ -41803,7 +41803,7 @@ d'avant.
 
 **Ce que la correction a supprimé, ou fondu.** Quatre écritures de la même
 normalisation (« 11,57 », un prix jamais posé reste vide) deviennent une
-seule, `commeALEcran` : comparées entre elles, deux écritures du même chiffre
+seule, `commeALEcran` (devenue `ligneEnCases`, §727) : comparées entre elles, deux écritures du même chiffre
 se seraient lues comme un changement. Les trois ajouts de ligne de l'écran
 passent par `avecLaLigne` : la ligne n'entre qu'une fois, que le rendu neuf
 l'ait apportée avant la réponse du geste ou non.
@@ -42275,7 +42275,8 @@ depuis l'audit du 26 octobre (`montant-ecrivable.ts`). Elle dit désormais
 pourquoi elle refuse, `lireLeNombreDeLigne` (illisible, négatif, démesuré), et
 `nombreDeLigneLu` la reprend : `majLigneDeFacture` lit la quantité et le prix
 par elle, et dit le cas avec ses mots (« Un prix ne se tape pas en négatif :
-retirez plutôt la ligne avec sa croix. »). Le cas se redéduisait par le signe
+retirez plutôt la ligne avec sa croix. » ; la phrase vit depuis dans
+`lireLeNombreTape`, commune au devis, §727). Le cas se redéduisait par le signe
 à côté de la règle : la revue l'a vu. Elle refuse aussi le démesuré, que
 PostgreSQL rendait en erreur 500. Une ligne négative déjà en base
 n'est pas réécrite : elle se retire par sa croix.
@@ -42320,3 +42321,67 @@ navigateur, vu rouge 5 fois sur 6 sur le code d'avant), et en base
 `test-travaux-supplementaires-db.ts`, `test-lier-en-forfait-facture-db.ts`,
 `test-facture-sans-devis-db.ts`, `test-bloc-de-la-ligne.ts`. Le détail du lot :
 `docs/lot-corriger-la-facture.md`.
+
+## §727 : Un nombre de ligne refusé se dit, et l'écran se remet sur la base
+
+**Sa demande du 17 décembre 2026 :** *« Un prix négatif doit être refusé et
+pas affiché. »* Sur le devis, « -50 » tapé dans un prix était refusé par la
+base, mais la case gardait « -50 », le total le comptait, et rien ne le
+disait.
+
+**La racine n'était pas l'écran.** `modifierLignePrix` refusait par
+`ActionRefuseeError`, le refus de DROIT, qui ne dit volontairement pas
+pourquoi (`garde-action.ts`). Levé dans une action, son message devient un
+identifiant opaque (`AGENTS.md`). L'écran, qui envoyait la ligne par
+`void persisterLigne`, n'avait donc rien à lire.
+
+| | |
+|---|---|
+| le refus | `NombreDeLigneRefuseError` (`lignes-prix.ts`) : la phrase, et ce que la ligne garde en base (cases, ancien prix, fournisseur) |
+| la phrase | `lireLeNombreTape` (`montant-ecrivable.ts`), une seule pour le devis et la facture : elle vivait dans `majLigneDeFacture` |
+| l'action | `majLigneAction` le rend en valeur, comme `majLigneDeFactureAction` |
+| l'écran | dit la phrase sous la ligne et remet la case ENVOYÉE, seule, sur la base (`casesRemisesSurLaBase`, `src/lib/cases-de-ligne.ts`), avec ce qu'il avait effacé d'avance |
+
+**Une seule écriture des cases.** `commeALEcran` (devis), `enCases`
+(facture) et quatre copies de `prixAEcrire(chiffreLisible(…))`, dont la
+ligne de main d'œuvre posée sur la facture qui recopiait aussi la quantité,
+faisaient la même chose ; elles sont devenues `ligneEnCases` et `prixEnCase`,
+qui servent aussi la remise après un refus.
+
+**La ligne ouverte ne naît pas d'un chiffre refusé** (revue des oublis).
+« -50 » tapé en premier sur un devis ou une facture vide comptait comme
+quelque chose à écrire : la ligne naissait vide en base, le dépôt refusait le
+prix, et elle restait. Sur le devis, c'est la ligne qui fait perdre une
+dictée (§ de la ligne ouverte, `ligne-ouverte-devis.ts`) ; sur la facture,
+elle part chez le client à 0,00 €. Tant qu'elle n'est pas en base, aucun
+dépôt ne peut répondre : `refusDeLaLigneOuverte` lit la phrase du dépôt
+(`lireLeNombreTape`) avant de la créer, et la case reprend
+`CASES_DE_LA_LIGNE_OUVERTE`, celles avec lesquelles elle naît sur les deux
+écrans. Une fois en base, c'est le dépôt qui refuse, comme pour toute ligne.
+
+**Une retouche dictée refusée arrête les retouches.** `appliquerRetouchesAction`
+passe par `majLigneAction`, qui rend désormais le refus au lieu de le lever :
+sans le relire, la retouche refusée passait en silence et les suivantes
+s'appliquaient. Elle lève `NombreDeLigneRefuseError`, comme l'ajout dont
+`insererLigne` lève le même refus. La dictée n'en propose jamais
+(`montantDicte`) : seul un appel fabriqué l'atteint.
+
+**Le même défaut, par deux autres portes.** La dictée proposait « … € →
+-50 € » à cocher : `montantDicte` passe désormais par la règle de la ligne
+(`nombreDeLigneLu`), et un nombre qu'aucune ligne ne peut porter n'est plus
+proposé. L'écran Prix gardait « -50 » sous sa phrase : il remet la case sur
+la ligne, et sa phrase cite ce qui a été tapé.
+
+**Ce qui n'est pas dans ce lot.** Le même prix négatif passe ailleurs, hors
+des lignes : un achat de TVA s'enregistre à -50 €, la main d'œuvre d'une
+facture et la grille de prix effacent leur montant, Mes tarifs le garde dans
+sa case (`TODO.md`, « LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS »). Chacun
+demande sa phrase (« retirez plutôt la ligne avec sa croix » ne convient pas à
+un tarif) : un lot à part.
+
+**Ce qui le tient.** `test-devis-a-la-main-e2e`, `test-case-du-prix-e2e`,
+`test-ligne-ouverte-devis-e2e` et `test-ligne-ouverte-facture-e2e` (vus
+rouges), `test-nombres-de-ligne-db` (l'action rend le refus et ce que la ligne
+garde ; une retouche fabriquée arrête les retouches, vue rouge),
+`test-retouches-devis`, `test-case-du-prix`, `test-ligne-ouverte-devis`. Le
+détail : `docs/lot-prix-negatif-devis.md`.

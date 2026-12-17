@@ -2,11 +2,14 @@
 
 import { DEBUT_DES_TRAVAUX } from "@/lib/retractation";
 import Link from "next/link";
-import { ligneAttendSonPrix, lignesEnAttenteDePrix, prixAEcrire } from "@/lib/preparation-devis";
+import { ligneAttendSonPrix, lignesEnAttenteDePrix } from "@/lib/preparation-devis";
+import { casesRemisesSurLaBase, ligneEnCases, prixEnCase } from "@/lib/cases-de-ligne";
 import {
+  CASES_DE_LA_LIGNE_OUVERTE,
   LIGNE_OUVERTE,
   estLigneOuverte,
   ligneOuverteAEcrire,
+  refusDeLaLigneOuverte,
   ligneOuverteAPoser,
 } from "@/lib/ligne-ouverte-devis";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -207,19 +210,6 @@ type Ligne = {
  * 2026.
  */
 const CLE_REDUCTION = "prix-accorde-au-client";
-
-/**
- * Une ligne lue en base, écrite comme l'écran l'écrit : « 11,57 », jamais
- * « 11.57 ». Un prix jamais posé n'arrive PAS dans le champ : la règle est
- * celle du montant « à chiffrer », et elle n'est écrite qu'une fois.
- *
- * Une seule fonction pour l'ouverture de l'écran, ses recalages sur la base et
- * les lignes que rend un geste : comparées entre elles (`recalerLesLignes`),
- * deux écritures différentes du même chiffre se liraient comme un changement.
- */
-function commeALEcran<L extends { quantite: string; prixUnitaire: string }>(l: L): L {
-  return { ...l, quantite: chiffreLisible(l.quantite), prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)) };
-}
 
 /**
  * Ajoute la ligne que l'écran vient de faire écrire, ou la remplace si elle y
@@ -457,6 +447,10 @@ export default function DevisCompletClient(props: Props) {
   // fournisseur écrit dessous ; et ce qui a été refusé, sous la ligne en cause.
   const [achatOuvert, setAchatOuvert] = useState<string | null>(null);
   const [refusAchat, setRefusAchat] = useState<{ id: string; raison: string } | null>(null);
+  // Un chiffre que la base refuse (« -50 »), sous la ligne en cause : sa
+  // demande du 17 décembre 2026, *« Un prix négatif doit être refusé et pas
+  // affiché »*. La case, elle, reprend ce que la base garde.
+  const [refusDuChiffre, setRefusDuChiffre] = useState<{ id: string; raison: string } | null>(null);
   // Le prix qu'un prix d'achat a posé, par ligne : celui que le serveur compare
   // pour faire tomber la mention (`modifierLignePrix`). Le champ, lui, porte
   // déjà ce qu'il tape au moment où il le quitte.
@@ -486,7 +480,7 @@ export default function DevisCompletClient(props: Props) {
   const [emetteur, setEmetteur] = useSuitLeServeur(props.emetteur);
   const [client, setClient] = useSuitLeServeur(props.client);
   const [adresseChantier, setAdresseChantier] = useSuitLeServeur(props.adresseChantier);
-  const lignesDuServeur = useMemo(() => props.lignesInitiales.map(commeALEcran), [props.lignesInitiales]);
+  const lignesDuServeur = useMemo(() => props.lignesInitiales.map(ligneEnCases), [props.lignesInitiales]);
   const [lignes, setLignes] = useSuitLeServeur<Ligne[]>(lignesDuServeur, {
     // **La feuille s'ouvre avec sa première ligne** — sa demande du
     // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
@@ -497,7 +491,7 @@ export default function DevisCompletClient(props: Props) {
         nombreDeLignes: ecrites.length,
         dicteeAPreparer: props.dicteeAPreparer ?? false,
       })
-        ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", quantite: "1", prixUnitaire: "", montant: "0.00", tauxTva: null }]
+        ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", ...CASES_DE_LA_LIGNE_OUVERTE, montant: "0.00", tauxTva: null }]
         : ecrites,
     recaler: (avant, apres, ecran) => recalerLesLignes(avant, apres, ecran, (id) => (id === idOuverteEnBase ? LIGNE_OUVERTE : id)),
   });
@@ -980,6 +974,17 @@ export default function DevisCompletClient(props: Props) {
     frais?: Partial<Pick<Ligne, "libelle" | "miseEnForme" | "quantite" | "prixUnitaire" | "unite">>
   ) {
     const ligne = { ...l, ...frais };
+    // **Un chiffre refusé ne fait pas naître la ligne ouverte** : créée, puis
+    // refusée par le dépôt, elle restait vide en base. Tant qu'elle n'y est
+    // pas, la phrase du dépôt se lit ici, et la case reprend ce avec quoi la
+    // ligne est née.
+    if (estLigneOuverte(ligne.id) && !ecritureDeLaLigneOuverte.current) {
+      const raison = refusDeLaLigneOuverte(frais ?? {});
+      if (raison) {
+        direLeRefusDuChiffre(l.id, raison, frais, { ...CASES_DE_LA_LIGNE_OUVERTE, prixAncien: null, prixGrille: null, achatRetenu: null });
+        return;
+      }
+    }
     // **La ligne ouverte d'avance ne s'écrit qu'une fois qu'elle porte quelque
     // chose.** Sans quoi le doigt posé sur la description puis retiré laisserait
     // une ligne vide en base — celle qui fait disparaître une dictée
@@ -1007,7 +1012,7 @@ export default function DevisCompletClient(props: Props) {
     //
     // L'écriture de la ligne ouverte vit DANS la file : sans cela, les deux
     // sorties attendraient la même création puis repartiraient ensemble.
-    await aLaSuite(async () =>
+    const r = await aLaSuite(async () =>
       majLigneAction(await idEnBase(ligne), {
         libelle: ligne.libelle,
         quantite: normaliser(ligne.quantite, "1"),
@@ -1020,6 +1025,42 @@ export default function DevisCompletClient(props: Props) {
         // (`reecrireLigne`).
         ...(frais && "miseEnForme" in frais ? { miseEnForme: frais.miseEnForme } : {}),
       })
+    );
+    if (r.ok) {
+      setRefusDuChiffre((refus) => (refus?.id === l.id ? null : refus));
+      return;
+    }
+    if (r.enBase) direLeRefusDuChiffre(l.id, r.raison, frais, r.enBase);
+    else setRefusDuChiffre({ id: l.id, raison: r.raison });
+  }
+
+  /**
+   * **Un chiffre refusé ne reste ni dans sa case ni dans le total**, et la
+   * phrase dit pourquoi (sa demande du 17 décembre 2026). Le total se calcule
+   * sur ce que l'écran tape : sans ce retour, le « -50 » refusé restait
+   * compté, sans un mot, jusqu'au rechargement. La même remise que la facture
+   * (`casesRemisesSurLaBase`) ; et ce que l'écran avait effacé d'avance
+   * (l'ancien prix barré, le fournisseur) revient avec elle.
+   */
+  function direLeRefusDuChiffre(
+    id: string,
+    raison: string,
+    frais: Partial<Pick<Ligne, "quantite" | "prixUnitaire">> | undefined,
+    enBase: NonNullable<Extract<Awaited<ReturnType<typeof majLigneAction>>, { ok: false }>["enBase"]>
+  ) {
+    setRefusDuChiffre({ id, raison });
+    if (enBase.achatRetenu) prixDesAchats.current.set(id, enBase.prixUnitaire);
+    setLignes((cur) =>
+      cur.map((x) =>
+        x.id === id
+          ? {
+              ...casesRemisesSurLaBase(x, frais ?? {}, enBase),
+              prixAncien: enBase.prixAncien,
+              prixGrille: enBase.prixGrille,
+              achatRetenu: enBase.achatRetenu,
+            }
+          : x
+      )
     );
   }
 
@@ -1069,7 +1110,7 @@ export default function DevisCompletClient(props: Props) {
     setLignes((cur) =>
       cur.map((x) =>
         x.id === l.id
-          ? { ...x, prixUnitaire: prixAEcrire(chiffreLisible(vente)), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
+          ? { ...x, prixUnitaire: prixEnCase(vente), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
           : x
       )
     );
@@ -1082,7 +1123,7 @@ export default function DevisCompletClient(props: Props) {
     prixDesAchats.current.set(l.id, r.ligne.prixUnitaire);
     // Écrit comme à l'ouverture de l'écran : « 11,57 », jamais « 11.57 ».
     setLignes((cur) =>
-      cur.map((x) => (x.id === l.id ? { ...x, ...r.ligne, prixUnitaire: prixAEcrire(chiffreLisible(r.ligne.prixUnitaire)) } : x))
+      cur.map((x) => (x.id === l.id ? { ...x, ...r.ligne, prixUnitaire: prixEnCase(r.ligne.prixUnitaire) } : x))
     );
   }
 
@@ -1354,7 +1395,7 @@ export default function DevisCompletClient(props: Props) {
    * serveur entières, réponses à sa grille comprises (`versLEcran`).
    */
   function poserLesLignesDuServeur(fait: Extract<LignesDuDevisApresLeForfait, { ok: true }>) {
-    setLignes(fait.lignes.map(commeALEcran));
+    setLignes(fait.lignes.map(ligneEnCases));
   }
 
   /** Une ligne qui peut entrer dans un forfait : la ligne ouverte d'avance, vide, n'existe pas encore. */
@@ -1406,7 +1447,7 @@ export default function DevisCompletClient(props: Props) {
    */
   async function appliquerRetouches(changements: Changement[]) {
     const apres = await appliquerRetouchesAction(props.chantierId, changements);
-    setLignes(apres.lignes.map(commeALEcran));
+    setLignes(apres.lignes.map(ligneEnCases));
     // **Le prix accordé se recale lui aussi**, et il ne s'en déduit pas : il ne
     // tombe sur aucune ligne. Sans ces deux lignes, « retire-moi les cinq pour
     // cent » était compris, coché, enregistré — et l'écran continuait de les
@@ -1579,7 +1620,7 @@ export default function DevisCompletClient(props: Props) {
                 // La part suit le prix : sans elle, « dont main d'œuvre HT »
                 // garderait l'ancienne main d'œuvre jusqu'au rechargement.
                 return m
-                  ? { ...l, prixUnitaire: prixAEcrire(chiffreLisible(m.prixUnitaire)), montant: m.montant, partMainDoeuvre: m.partMainDoeuvre }
+                  ? { ...l, prixUnitaire: prixEnCase(m.prixUnitaire), montant: m.montant, partMainDoeuvre: m.partMainDoeuvre }
                   : l;
               })
             )
@@ -2097,6 +2138,12 @@ export default function DevisCompletClient(props: Props) {
               )}
             </Cellule>
             </>
+            )}
+
+            {refusDuChiffre?.id === l.id && (
+              <p role="alert" className="-mt-1 text-[13px] leading-[1.45] sm:col-span-5" style={{ color: colors.alert }}>
+                {refusDuChiffre.raison}
+              </p>
             )}
 
             {/* La part répartie se DIT sous son travail (la planche du 1er

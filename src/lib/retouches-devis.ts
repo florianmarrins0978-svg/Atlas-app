@@ -31,6 +31,7 @@
 import { LIBELLE_REDUCTION, libelleReduction, pourcentValide } from "./reduction-devis";
 import { uniteDictee } from "./unites-tarif";
 import { lireLaFormeDictee } from "./forme-dictee";
+import { nombreDeLigneLu } from "./montant-ecrivable";
 import type { MiseEnForme } from "./mise-en-forme";
 
 /** Une ligne du devis, telle que l'écran la tient. */
@@ -257,6 +258,17 @@ function rangValide(lignes: readonly LigneDevis[], rang: number | null | undefin
  * l'écran dira que la ligne arrive vide.
  */
 export function montantDicte(valeur: unknown): string | null {
+  const lu = lireLeMontantDicte(valeur);
+  // **Un nombre qu'aucune ligne ne peut porter n'est pas proposé** — sa
+  // demande du 17 décembre 2026 : *« Un prix négatif doit être refusé et pas
+  // affiché »*. Un « -50 » rendu par le modèle s'écrivait « … € → -50 € »
+  // parmi les retouches à cocher (`direRetouche`), et le dépôt le refusait
+  // ensuite. Jugé par la règle de la ligne (`nombreDeLigneLu`), jamais par
+  // une seconde.
+  return lu !== null && nombreDeLigneLu(lu) !== null ? lu : null;
+}
+
+function lireLeMontantDicte(valeur: unknown): string | null {
   if (typeof valeur === "number") return Number.isFinite(valeur) ? String(valeur) : null;
   if (typeof valeur !== "string") return null;
   const nettoye = valeur
