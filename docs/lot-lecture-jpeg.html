@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La lecture du JPEG corrigée dans la bibliothèque des PDF</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-lecture-du-jpeg-corrigée-dans-la-bibliothèque-des-pdf">La lecture du JPEG corrigée dans la bibliothèque des PDF</h1>
+<p>17 décembre 2026. Ta demande : <em>« Retirer le pansement assumé de <code>embarquerImage</code> en corrigeant le défaut là où il est : dans la bibliothèque des PDF. Pas de doublon, que des corrections à la racine, pas de rustine. Après chaque correction, des vérifications pour voir si ça n'a rien cassé ailleurs. »</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Le JPEG lu au mauvais octet</td>
+<td><strong>Corrigé dans la bibliothèque</strong> : <code>pdf-lib</code> est désormais sa reprise maintenue, <code>@cantoo/pdf-lib</code> 2.11.1, sous le même nom. Aucun <code>import</code> touché</td>
+<td>la copie de l'image dans <code>embarquerImage</code>, et sa ligne de <code>TODO.md</code></td>
+<td><code>package.json</code>, <code>src/server/pdf/image-du-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Les polices en sous-ensemble</td>
+<td><strong>Tombaient avec la reprise, réparé à la racine</strong> : le fontkit de la reprise remplace l'ancien</td>
+<td><code>@pdf-lib/fontkit</code></td>
+<td><code>package.json</code>, 11 <code>import</code></td>
+</tr>
+<tr>
+<td>Les autres lectures au mauvais octet</td>
+<td><strong>Aucune trouvée</strong> dans la reprise ni dans son fontkit. Chaque porte où nous donnons des octets a son cas : l'image, l'ouverture d'un PDF, la page reprise, la police</td>
+<td>rien : des cas ajoutés, pas de code</td>
+<td><code>scripts/test-image-du-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Un PDF coupé en route, déposé</td>
+<td><strong>La reprise l'ouvrait avec ce qui reste</strong>, et une attestation de deux pages passait avec une seule. Refusé désormais par la règle de la porte</td>
+<td>rien : l'ancien refus venait du hasard du lecteur, aucune ligne ne le portait</td>
+<td><code>src/server/pdf/attestation-deposee.ts</code></td>
+</tr>
+<tr>
+<td>Un caractère hors WinAnsi</td>
+<td><strong>La reprise écrit « ? » au lieu de refuser.</strong> L'assainissement en amont reste, et le test dit maintenant pourquoi</td>
+<td>rien : la règle était déjà à sa place</td>
+<td><code>scripts/test-texte-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Tous les PDF, avant et après</td>
+<td><strong>2 416 PDF peints page à page, 5 347 pages.</strong> 1 167 identiques au pixel ; 1 249 ne changent que par des pointillés qui partent d'un autre point ; aucun texte, aucun chiffre, aucune page ne change. 19 % plus lourds en moyenne</td>
+<td>rien</td>
+<td>voir « Tous les PDF »</td>
+</tr>
+<tr>
+<td>La batterie</td>
+<td><strong>Pas jouée jusqu'au bout : arrêtée sur ta demande.</strong> Verte tant qu'elle a tourné. Rien n'est poussé sur <code>main</code></td>
+<td></td>
+<td>voir « La batterie »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La bibliothèque qui fabrique les PDF, dans sa dernière version (1.17.1, mai 2022), lisait un JPEG depuis le début du bloc de mémoire où il est rangé, sans regarder où il commence. Le serveur range les petites images à la suite les unes des autres : un petit logo pouvait manquer à un devis, au hasard. Le lot précédent avait donné à la bibliothèque une copie de l'image : un pansement assumé, parce qu'on ne pouvait pas toucher la bibliothèque. Elle n'est plus maintenue ; sa reprise l'est, et lit l'image à sa place.</p>
+<h2 id="la-correction">La correction</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la bibliothèque</td>
+<td><code>"pdf-lib": "npm:@cantoo/pdf-lib@2.11.1"</code>, épinglée comme <code>next</code> : une bibliothèque qui fabrique des factures ne change pas d'elle-même</td>
+</tr>
+<tr>
+<td>le fontkit</td>
+<td><code>@cantoo/fontkit</code> 2.0.12. Avec l'ancien, la fiche de sécurité, la mise en demeure, les attestations de caisse et fiscale, le plan d'arrosage et les jours travaillés tombaient</td>
+</tr>
+<tr>
+<td>la porte des images</td>
+<td>ne choisit plus que le lecteur du format ; la copie est partie</td>
+</tr>
+<tr>
+<td>la porte des PDF déposés</td>
+<td>refuse un fichier sans <code>%%EOF</code> dans son dernier kilo-octet, la marque qu'un PDF est entier (attestation, bilan du comptable, devis d'un fournisseur)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Rouge d'abord.</strong> Sur l'ancienne bibliothèque, la copie retirée : <code>test-image-du-pdf</code> rouge, 2 cas sur 4 (« SOI not found in JPEG »). Sur la reprise : vert.</p>
+<h2 id="ce-que-la-reprise-change-et-ce-quon-en-a-fait">Ce que la reprise change, et ce qu'on en a fait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Son journal des changements n'est pas dans son paquet : les changements ont été relevés sur ses sources, version contre version, pour chaque fonction que nos fichiers emploient.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Avant</th>
+<th>Après</th>
+<th>Ce qui le tient</th>
+</tr></thead><tbody>
+<tr>
+<td>un caractère hors WinAnsi (police standard)</td>
+<td>refus, le devis ne partait pas</td>
+<td>« ? » à sa place, sans un mot</td>
+<td><code>texteDuPapier</code> avant d'écrire ou de mesurer ; <code>test-texte-pdf</code></td>
+</tr>
+<tr>
+<td>un PDF coupé en route</td>
+<td>refusé 8 fois sur 12 coupures, par hasard du lecteur</td>
+<td>accepté 11 fois sur 12</td>
+<td>la porte refuse sans <code>%%EOF</code> ; <code>test-attestation-deposee</code>, 12 coupures</td>
+</tr>
+<tr>
+<td>une page reprise dont le cadre ne part pas de zéro</td>
+<td>décalée et rognée : le titre d'une facture d'essai disparaissait</td>
+<td>posée entière</td>
+<td>une pièce importée du dossier du comptable s'y lit mieux</td>
+</tr>
+<tr>
+<td>un trait pointillé (le cadre de signature d'un devis, les zones du plan de la fiche de sécurité)</td>
+<td>ses tirets partent d'un point du trait</td>
+<td>d'un autre point : mêmes tirets, décalés le long du trait</td>
+<td>rien à tenir : voir « Tous les PDF »</td>
+</tr>
+<tr>
+<td>le poids d'un PDF</td>
+<td>les pages rangées dans la partie compressée</td>
+<td>les pages écrites en clair, et une compression un peu moins serrée</td>
+<td>19 % de plus en moyenne, même rendu : voir « Tous les PDF »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui ne change pas, vérifié</strong> : le refus d'un PDF à mot de passe (même message) ; la protection de nos PDF (la reprise ne chiffre ni ne déchiffre que si on le lui demande, jamais ici) ; les dates et les métadonnées ; la longueur des polices (<code>/Length1</code>), toujours posée par nous.</p>
+<h2 id="les-quatre-points-à-risque">Les quatre points à risque</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui a été vérifié</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1. La protection</strong></td>
+<td><code>test-devis-non-modifiable</code> : AES-128, ouverture sans mot de passe, impression oui et retouche non, pages vraiment chiffrées, deux protections du même devis identiques à l'octet. <code>pdfinfo</code> sur les jours travaillés : « change:no »</td>
+<td>vert</td>
+</tr>
+<tr>
+<td><strong>2. Les six portes qui ouvrent un PDF</strong></td>
+<td>voir le tableau suivant</td>
+<td>chaque refus tient</td>
+</tr>
+<tr>
+<td><strong>3. Factur-X</strong></td>
+<td>14 factures Factur-X, avant et après (<code>test-facture-x</code>, l'émission, les factures de Cause, la plateforme) : le XML <code>factur-x.xml</code> identique à l'octet ; le catalogue, les métadonnées PDF/A-3 (mêmes une fois les dates ôtées), l'intention de sortie sRGB, les deux pièces jointes et leurs relations (<code>Alternative</code>, <code>Supplement</code>) identiques. L'attestation jointe change de poids dans les essais seulement : l'essai la fabrique avec la bibliothèque, alors qu'en vrai c'est le fichier déposé, joint à l'octet (<code>attestationLue</code>)</td>
+<td>identique</td>
+</tr>
+<tr>
+<td><strong>4. Les PDF qui partent ou se figent</strong></td>
+<td>la facture émise (9 PDF), l'avoir et sa facture (12), la facture d'abonnement à Cause (4), la facture envoyée à la plateforme (20) : peints avant et après. Protection inchangée (AES, retouche interdite), polices embarquées les mêmes</td>
+<td>identiques au pixel</td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>La porte</th>
+<th>Son cas</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>l'attestation déposée (<code>attestation-deposee.ts</code>)</td>
+<td>pas un PDF ; mot de passe ; trop de pages ; coupé en route (neuf) ; au milieu d'un bloc (neuf)</td>
+<td>refus justes</td>
+</tr>
+<tr>
+<td>l'attestation jointe au devis (<code>document-commun.ts</code>)</td>
+<td>« un PDF joint ajoute ses pages »</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>la protection (<code>proteger-pdf.ts</code>)</td>
+<td>les six cas du point 1</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>Factur-X (<code>facture-x-pdf.ts</code>)</td>
+<td><code>test-facture-x</code>, <code>test-facture-x-emission-db</code></td>
+<td>vert</td>
+</tr>
+<tr>
+<td>le dossier du comptable, deux fois (<code>dossier-comptable-pdf.ts</code>)</td>
+<td>une pièce illisible n'empêche pas le dossier de sortir ; la page reprise au milieu d'un bloc (neuf)</td>
+<td>vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="tous-les-pdf">Tous les PDF</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chaque PDF que les suites base fabriquent a été gardé deux fois : avec l'ancienne bibliothèque, puis avec la reprise. Chacun est peint page à page et comparé au pixel.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>PDF</th>
+</tr></thead><tbody>
+<tr>
+<td>identiques au pixel</td>
+<td>1 167</td>
+</tr>
+<tr>
+<td>seul change le cadre pointillé de signature d'un devis</td>
+<td>1 242</td>
+</tr>
+<tr>
+<td>le même cadre, et le nom horodaté que l'essai donne à un contrat d'entretien</td>
+<td>6</td>
+</tr>
+<tr>
+<td>seuls changent les pointillés de deux zones du plan de la fiche de sécurité</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td><strong>2 416</strong>, soit 5 347 pages, sur 113 suites</td>
+</tr>
+</tbody></table></div>
+<p>Aucun échec de rendu. Aucun texte, aucun montant, aucun nombre de pages ne change. Six PDF de plus après : ceux des cas ajoutés.</p>
+<p><strong>Les suites base, jouées deux fois pour cette mesure : 723 sur 726, avant comme après.</strong> Avant, trois rouges sans rapport avec les PDF : l'ouverture et la préparation des sessions, et la notification touchée. Après, les deux premiers, et le veilleur pendant une relance, vert quand on le rejoue seul, avec l'ancienne bibliothèque comme avec la nouvelle.</p>
+<p><strong>Le seul changement d'allure : les pointillés.</strong> Le cadre de signature d'un devis, et le cercle et le rectangle pointillés du plan de la fiche de sécurité, ont les mêmes tirets, au même endroit, qui partent d'un autre point du trait. Il faut agrandir pour le voir.</p>
+<p><strong>Les deux fabricants qu'aucune suite base n'appelle</strong>, la mise en demeure et les jours travaillés, ont été composés à part avec les deux bibliothèques : identiques au pixel (3 PDF).</p>
+<p><strong>Le poids.</strong> 19 % de plus en moyenne sur 2 403 paires (41,1 Mo avant, 49,1 Mo après), de 2 % de moins à 176 % de plus. Deux causes :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>les pages</td>
+<td>la reprise écrit chaque page en clair, hors de la partie compressée. Or chaque texte écrit ajoute à sa page un renvoi à sa police : des centaines par page. C'était déjà là, mais compressé. Un document d'essai de 5 pages passe de 46 à 93 Ko</td>
+</tr>
+<tr>
+<td>la compression</td>
+<td>un autre outil, un peu moins serré : les polices du Factur-X, identiques une fois décompressées, pèsent 2 % de plus</td>
+</tr>
+</tbody></table></div>
+<p>Aucune limite de poids ne s'applique à un PDF qui part. Le plus lourd des essais, le plan d'arrosage, passe de 658 à 736 Ko.</p>
+<h2 id="comment-les-listes-ont-été-tirées">Comment les listes ont été tirées</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chaque liste vérifiée ici sort du code par une commande, pas de mémoire.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>La liste</th>
+<th>La commande</th>
+<th>Le résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>les portes qui ouvrent un PDF existant</td>
+<td>`grep -rnE "PDFDocument\.load\(\</td>
+<td>\.embedPdf\(" src/`</td>
+<td>6 : Factur-X, la protection, l'attestation déposée, l'attestation jointe, le dossier du comptable deux fois</td>
+</tr>
+<tr>
+<td>les portes d'une image ou d'une police</td>
+<td>`grep -rnE "\.embedJpg\(\</td>
+<td>\.embedPng\(\</td>
+<td>\.embedFont\(" src/`</td>
+<td>les images par <code>embarquerImage</code> seule ; les polices dans 8 fichiers, toutes chargées par le fontkit de la reprise</td>
+</tr>
+<tr>
+<td>les fabricants de PDF</td>
+<td>`grep -rl 'from "pdf-lib"' src/ \</td>
+<td>xargs grep -l "\.save("`</td>
+<td>13 fichiers ; 11 fabriquent pendant les suites base, les 2 autres (mise en demeure, jours travaillés) ont été composés à part</td>
+</tr>
+<tr>
+<td>les PDF comparés</td>
+<td>un crochet sur l'enregistrement de chaque PDF, pendant <code>npm test</code>, avant puis après</td>
+<td>2 416 PDF, 113 suites</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-le-prompt-disait-de-faux">Ce que le prompt disait de faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'il disait</th>
+<th>Ce qui est vrai</th>
+</tr></thead><tbody>
+<tr>
+<td>« la reprise dit rester compatible avec <code>@pdf-lib/fontkit</code> »</td>
+<td><strong>faux pour une police en sous-ensemble</strong> : six fabricants tombaient (« Cannot read properties of undefined (reading 'pos') »)</td>
+</tr>
+<tr>
+<td>ses dépendances : <code>fflate</code>, <code>culori</code>, <code>node-html-better-parser</code>, <code>tslib</code></td>
+<td>il en manque une : <code>html-entities</code>, qu'elle demande sans l'installer elle-même (npm l'installe)</td>
+</tr>
+<tr>
+<td>« son espace lance <code>npm ci</code> »</td>
+<td><strong>seulement quand la mise à jour apporte du code neuf</strong> (<code>demarrer.sh</code>, <code>MISE_A_JOUR = faite</code>). Une poussée sur <code>main</code> en apporte : rien d'autre à faire de ton côté</td>
+</tr>
+<tr>
+<td>« lis le journal des changements de la reprise »</td>
+<td>il n'est pas dans son paquet npm : relevé sur ses sources</td>
+</tr>
+</tbody></table></div>
+<p><strong>Et une erreur à moi, corrigée avant livraison.</strong> Mon premier cas pour l'ouverture d'un PDF au milieu d'un bloc restait vert quand je sabotais la lecture : le lecteur de PDF garde le dernier objet de chaque numéro, et le vrai fichier écrasait le leurre posé devant lui. Le leurre est maintenant posé des deux côtés, et les cinq cas sensibles rougissent sous sabotage.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui peut le trancher</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Préexistant</strong> : la phrase sous la signature (« Signé en ligne par … ») est mesurée avant d'être assainie. Avec l'ancienne bibliothèque, un nom de signataire comme « Wąs » faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près</td>
+<td>un lot à part, sur ton accord</td>
+</tr>
+<tr>
+<td><strong>Préexistant</strong> : un PDF déposé qui s'ouvre sans aucune page fait lever la porte au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle</td>
+<td>un lot à part, sur ton accord</td>
+</tr>
+<tr>
+<td><strong>Révélé par la reprise</strong> : chaque texte écrit ajoute à sa page un renvoi à sa police, et la page ne se compresse plus. Poser la police une fois par page dans nos fabricants rendrait le poids d'avant, ou moins</td>
+<td>un lot à part, si le poids gêne un jour ; rien ne le demande aujourd'hui</td>
+</tr>
+<tr>
+<td>La reprise sait fabriquer elle-même un Factur-X (<code>embedFacturX</code>) : pas adopté, notre porte (<code>enPdfA3</code>) reste</td>
+<td>personne : écarté, rien ne le demande</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Lancée sur ton « oui » du prompt, puis <strong>arrêtée sur ton message « Ne lance pas de batterie »</strong>, avec tous ses processus. Ce qu'elle avait mesuré avant l'arrêt, sur le lot fusionné avec <code>main</code> :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint, construction, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>suites base</td>
+<td>726 sur 726</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td>coupées en route, aucun rouge jusque-là</td>
+</tr>
+<tr>
+<td>connexion derrière un proxy</td>
+<td>pas jouée</td>
+</tr>
+</tbody></table></div>
+<p>Le lot attend, commité, sur sa branche. <strong>Rien n'est sur <code>main</code></strong>, et ton espace sert toujours l'ancienne bibliothèque. Pour livrer, il faut la batterie entière (niveau 3 : <code>package.json</code> est un plancher, la porte des attestations atteint 114 points d'entrée), à ton « oui ».</p>
+</main>
+</body>
+</html>

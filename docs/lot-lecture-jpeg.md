@@ -12,7 +12,7 @@
 | Un PDF coupé en route, déposé | **La reprise l'ouvrait avec ce qui reste**, et une attestation de deux pages passait avec une seule. Refusé désormais par la règle de la porte | rien : l'ancien refus venait du hasard du lecteur, aucune ligne ne le portait | `src/server/pdf/attestation-deposee.ts` |
 | Un caractère hors WinAnsi | **La reprise écrit « ? » au lieu de refuser.** L'assainissement en amont reste, et le test dit maintenant pourquoi | rien : la règle était déjà à sa place | `scripts/test-texte-pdf.ts` |
 | Tous les PDF, avant et après | **2 416 PDF peints page à page, 5 347 pages.** 1 167 identiques au pixel ; 1 249 ne changent que par des pointillés qui partent d'un autre point ; aucun texte, aucun chiffre, aucune page ne change. 19 % plus lourds en moyenne | rien | voir « Tous les PDF » |
-| La batterie | [À REMPLIR] | | voir « La batterie » |
+| La batterie | **Pas jouée jusqu'au bout : arrêtée sur ta demande.** Verte tant qu'elle a tourné. Rien n'est poussé sur `main` | | voir « La batterie » |
 
 ## Ce qui se passait
 
@@ -122,4 +122,13 @@ Chaque liste vérifiée ici sort du code par une commande, pas de mémoire.
 
 ## La batterie
 
-[À REMPLIR]
+Lancée sur ton « oui » du prompt, puis **arrêtée sur ton message « Ne lance pas de batterie »**, avec tous ses processus. Ce qu'elle avait mesuré avant l'arrêt, sur le lot fusionné avec `main` :
+
+| | |
+|---|---|
+| types, lint, construction, mémoire du dépôt | verts |
+| suites base | 726 sur 726 |
+| suites navigateur | coupées en route, aucun rouge jusque-là |
+| connexion derrière un proxy | pas jouée |
+
+Le lot attend, commité, sur sa branche. **Rien n'est sur `main`**, et ton espace sert toujours l'ancienne bibliothèque. Pour livrer, il faut la batterie entière (niveau 3 : `package.json` est un plancher, la porte des attestations atteint 114 points d'entrée), à ton « oui ».

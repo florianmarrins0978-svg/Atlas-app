@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| à jouer | la batterie (niveau 3 : `package.json` est un plancher, la porte des attestations atteint 114 points d'entrée) |
+| à jouer | la batterie (niveau 3 : `package.json` est un plancher, la porte des attestations atteint 114 points d'entrée), **à son « oui »** : lancée le 17 décembre puis arrêtée à sa demande (« Ne lance pas de batterie »), verte jusque-là (types, lint, construction, mémoire, 726 sur 726 suites base ; suites navigateur coupées en route). Rien sur `main` |
 | fait | `pdf-lib` = `@cantoo/pdf-lib` 2.11.1, `@cantoo/fontkit` 2.0.12 ; la copie du JPEG est partie, rouge d'abord sur 1.17.1 (`test-image-du-pdf`) ; chaque porte d'octets (image, ouverture, page reprise, police) a son cas au milieu d'un bloc ; un PDF coupé en route se refuse (`test-attestation-deposee`) ; « ? » à la place d'un caractère hors WinAnsi (`test-texte-pdf`) ; 2 416 PDF des suites base peints avant et après : même rendu, sauf des pointillés décalés le long du trait |
 | ouvert, révélé par la reprise | le poids : chaque `drawText` qui reçoit sa police ajoute à sa page un renvoi de plus vers elle (`setFont`), des centaines par page. Compressé, il pesait peu ; la reprise écrit les pages en clair, d'où 19 % de plus en moyenne. Racine : poser la police une fois par page dans nos fabricants. Rien ne le demande aujourd'hui (aucune limite de poids sur un PDF qui part) |
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
