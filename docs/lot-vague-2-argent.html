@@ -592,82 +592,87 @@
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
-<th>Ce que la session en a fait</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
 <td>première : les lectures d'un nombre que le lot laisse à côté de celles qu'il fond (<code>git grep -n "Number(" -- src/lib/montant-ecrivable.ts src/lib/ligne-ouverte-devis.ts</code>)</td>
 <td>2 : le contrôle d'une ligne de devis et la ligne ouverte lisaient encore par <code>Number()</code>, et le cas 3 avait décalé le premier de son montant</td>
-<td>vérifiées dans le code, corrigées à la racine avec leur test rouge (§3 bis)</td>
+<td>corrigées à la racine (§3 bis), lu : <code>src/lib/montant-ecrivable.ts:125</code> (<code>nombreDeLigneLu</code>), <code>src/lib/ligne-ouverte-devis.ts:101</code> ; rouges puis vertes : <code>npx tsx scripts/test-nombres-de-ligne-db.ts</code>, <code>npx tsx scripts/test-ligne-ouverte-devis.ts</code></td>
 </tr>
 <tr>
-<td>première : les tests qui ne rougiraient pas sur l'ancien code</td>
+<td>première : les tests qui ne rougiraient pas sur l'ancien code, en relisant <code>scripts/test-tva-au-paiement-e2e.ts</code> et <code>scripts/test-paiements-facture-db.ts</code></td>
 <td>2 : « 12/03 » à l'écran (déjà grisé avant), « 1e3 » en base (refusé par le reste dû)</td>
-<td>vérifiées en relisant l'ancien code, rendues discriminantes, rouges prouvés sur c1a02de</td>
+<td>rendus discriminants, joués sur l'ancien code (c1a02de) : <code>npx tsx scripts/test-paiements-facture-db.ts</code> rend « « 1e3 » a été accepté », rouge ; vert sur la branche</td>
 </tr>
 <tr>
-<td>première : ce que <code>montantLu</code> lisait avant le cas 3</td>
+<td>première : ce que <code>montantLu</code> lisait avant le cas 3 (<code>git show c1a02de:src/lib/import-tarifs.ts</code>)</td>
 <td>1 : « HT 400 », « 400 HT € » refusés ; et « 1 250 ,00 », « 1 2 5 0,00 »</td>
-<td>les unités élargies ; les deux autres gardés refusés, avec leur raison (§5)</td>
+<td>les unités élargies, lu : <code>src/lib/chiffre-saisi.ts:53</code> (<code>UNITES_AUTOUR</code>) ; <code>npx tsx scripts/test-chiffre-saisi.ts</code> rouge puis vert. Les deux autres gardés refusés, avec leur raison (§5)</td>
 </tr>
 <tr>
-<td>première : les pansements déclarés du lot</td>
+<td>première : les pansements déclarés du lot (<code>git grep -n "pansement assumé" -- src/lib/achat-tva.ts</code>)</td>
 <td>1 : le « % » ne vaut pas que pour le taux</td>
-<td>la déclaration corrigée, dans le code et <code>TODO.md</code></td>
+<td>la déclaration corrigée, lu : <code>src/lib/achat-tva.ts:85</code>, <code>TODO.md:140</code></td>
 </tr>
 <tr>
 <td>première : ce qui s'écrit sans être relu (<code>git grep -n "?? \"\"" -- src/server/repositories/paiements-facture.ts</code>)</td>
 <td>1 : <code>montantLu(…) ?? ""</code>, trois fois</td>
-<td>écarté, avec sa raison (ci-dessus)</td>
+<td>écarté, avec sa raison (§3 bis), lu : <code>src/server/repositories/paiements-facture.ts:285</code>, <code>:596</code>, <code>:643</code>, chacune après le refus qui relit le même texte</td>
 </tr>
 <tr>
-<td>première : les lecteurs d'un nombre que l'inventaire ne liste pas</td>
+<td>première : les lecteurs d'un nombre que l'inventaire ne liste pas, relus par la session (<code>git grep -nE "function (montantMainDoeuvreValide|memeValeur)" -- src/lib</code>)</td>
 <td>1 : cinq lecteurs, dont deux faux sur de l'argent</td>
-<td>inscrits au cas 5 de l'inventaire</td>
+<td>inscrits au cas 5, lu : <code>docs/doublons-et-rustines.md:98</code></td>
 </tr>
 <tr>
-<td>skill, trouvailles 1 à 4 : le même défaut ailleurs (lectures d'un montant, <code>toFixed</code> sur un nombre à virgule, TTC recalculé)</td>
+<td>skill, trouvailles 1 à 4 : le même défaut ailleurs (<code>git grep -nE 'replace\\(/\\[\\^\\\\d' -- src</code>, <code>git grep -nE "Number\\([^)]<em>\\)\\.toFixed\\(2\\)" -- src</code>, <code>git grep -nF '.replace("€", "")' -- src</code>, <code>git grep -nE "\\.times\\(.</em>(taux|Tva)" -- src/server src/lib</code>)</td>
 <td>4 : le prix du jour de la main d'œuvre, la grille de prix (et le prix appris, A8), le prix dicté, la main d'œuvre TTC de la facture</td>
-<td>lues dans le code, corrigées à la racine, chacune rouge puis verte (§3 ter) ; l'exemple chiffré de la quatrième était faux, un autre a été mesuré</td>
+<td>les quatre vrais une fois lus, corrigés à la racine (§3 ter), lu : <code>src/components/atlas/FeuilleMainDoeuvre.tsx:155</code>, <code>src/server/repositories/grille-prix.ts:101</code>, <code>src/app/reglages/prix/GrillesPrixClient.tsx:100</code>, <code>src/server/services/apprendre-grille.ts:46</code>, <code>src/lib/prestation-structuree.ts:79</code>, <code>src/server/pdf/facture-pdf.ts:178</code>. L'exemple chiffré de la quatrième était faux : mesuré, 100,05 € à 10 % et 20 % ne diverge pas, 99,99 € à 7 % et 5,5 % si. Rouges puis verts : <code>npx tsx scripts/test-papier-devis-facture.ts</code>, <code>npx tsx scripts/test-prestation-structuree.ts</code>, <code>npx tsx scripts/test-cases-reglables-db.ts</code>, <code>npx tsx scripts/test-haie-par-essence-db.ts</code>, <code>npm run test:e2e -- --seulement "montants-tapes"</code></td>
 </tr>
 <tr>
-<td>skill, trouvaille 5 : des suites qui traversent le lot et n'ont pas été jouées</td>
-<td>1 : <code>test-ia-06-chiffrage</code> affirme une TVA et un TTC du chiffrage (la ligne du cas 1, §3, disait le contraire : faux, corrigé) ; <code>test-plafond-des-especes-e2e</code> et <code>test-papier-facture-e2e</code></td>
-<td>jouées (§7)</td>
+<td>skill, trouvaille 5 : les appelants non joués (<code>git grep -ln "chiffrage/moteur" -- src scripts</code>, <code>npm run niveau</code>)</td>
+<td>1 : <code>test-ia-06-chiffrage</code> affirme une TVA et un TTC du chiffrage, et la ligne du cas 1 (§3) disait le contraire ; <code>test-plafond-des-especes-e2e</code> et <code>test-papier-facture-e2e</code> pas joués</td>
+<td>vrai, lu : <code>scripts/test-ia-06-chiffrage.ts:59</code>. La phrase du §3 corrigée ; <code>npx tsx scripts/test-ia-06-chiffrage.ts</code> vert, et <code>test-ia-08-orchestrateur</code>, <code>test-ia-02-assistant</code> ; les deux suites navigateur dans la batterie (§7)</td>
 </tr>
 <tr>
-<td>skill, trouvaille 6 : la liste des suites tirée d'un motif trop étroit</td>
-<td>1 : neuf fichiers du lot n'y étaient pas (<code>exigibilite-tva</code>, <code>acomptes-facture</code>, <code>chiffrage/moteur</code>…)</td>
-<td>la liste se tire désormais des fichiers du lot eux-mêmes (<code>git diff --name-only</code>), 134 suites (inventaires)</td>
+<td>skill, trouvaille 6 : une liste sans sa commande, les 18 commandes de <code>## Les inventaires</code> rejouées une à une (<code>git diff --name-only origin/main...HEAD -- src</code> contre le motif des suites)</td>
+<td>1 : le motif des 97 suites ne couvrait pas neuf fichiers du lot (<code>exigibilite-tva</code>, <code>acomptes-facture</code>, <code>chiffrage/moteur</code>…)</td>
+<td>vrai : la liste se tire désormais du diff (<code>git diff --name-only origin/main...HEAD -- src</code>), 134 suites, jouées vertes une à une (inventaires, §7)</td>
 </tr>
 <tr>
-<td>skill, trouvaille 7 : des écrans touchés pas regardés</td>
-<td>1 : la facture, Ma TVA déductible, le comptable, les tarifs, les fournisseurs, l'entretien, et les 84 autres</td>
-<td>regardés après la batterie, ceux que le lot change de comportement (§7) ; les autres n'ont qu'un import commun, leurs suites navigateur sont dans la batterie</td>
+<td>skill, trouvaille 7 : un écran touché non regardé (<code>npm run niveau</code>)</td>
+<td>1 : la facture, Ma TVA déductible, le comptable, les tarifs, les fournisseurs, l'entretien, et les autres</td>
+<td>voir §7, ligne des écrans regardés (<code>npm run voir</code>)</td>
 </tr>
 <tr>
-<td>skill, trouvaille 8 : l'inventaire du cas 5</td>
+<td>skill, trouvaille 8 : l'inventaire du cas 5 (<code>git grep -n "A26" -- docs/doublons-et-rustines/inventaire-B.md</code>)</td>
 <td>1 : les quatorze lecteurs d'une quantité (A26, dont <code>quantiteTapee</code>) n'y étaient pas, et « onze lectures » n'avait pas sa commande</td>
-<td>inscrits, avec la commande et son nombre (<code>docs/doublons-et-rustines.md</code>, ligne 5)</td>
+<td>vrai, lu : <code>docs/doublons-et-rustines/inventaire-B.md:50</code>. Inscrits, avec la commande et son nombre : <code>docs/doublons-et-rustines.md:98</code></td>
 </tr>
 <tr>
-<td>skill, trouvaille 9 : le cas 3 tenu à moitié</td>
-<td>1 : à l'écran, ce qui ne se lit pas vaut encore 0 sans un mot</td>
-<td>écarté de ce lot : un refus visible change l'écran, donc une planche d'abord (<code>CLAUDE.md</code> §3 bis). La ligne 3 de l'inventaire le dit désormais</td>
+<td>skill, trouvaille 9 : ce que sa demande voulait, phrase par phrase (<code>## La demande</code>)</td>
+<td>1 : le cas 3 tenu à moitié, à l'écran ce qui ne se lit pas vaut encore 0 sans un mot</td>
+<td>vrai, lu : <code>src/lib/chiffre-saisi.ts:87</code> (<code>nombreSaisi</code>). Écarté de ce lot : un refus visible change l'écran, donc une planche d'abord (<code>CLAUDE.md</code> §3 bis). Écrit à l'inventaire : <code>docs/doublons-et-rustines.md:96</code></td>
 </tr>
 <tr>
-<td>skill, trouvaille 10 : deux règles d'arrondi, et le pansement</td>
-<td>1 : <code>montantSaisi</code> et <code>montantLu</code> arrondissent tous deux au centime ; la déclaration du « % » disait « quand le taux aura sa lecture », or <code>tauxTvaValide</code> existe</td>
-<td>l'arrondi écarté : leurs contrats diffèrent (le ticket admet zéro et les négatifs, le prix non), et ce qu'ils partagent, la lecture, est déjà <code>chiffreCanonique</code>. La déclaration corrigée, dans le code et <code>TODO.md</code> : la lecture d'un taux existe mais refuse « 20 % »</td>
+<td>skill, trouvaille 10 : une règle de <code>CLAUDE.md</code> enfreinte, le doublon (<code>montantSaisi</code> contre <code>montantLu</code>)</td>
+<td>1 : les deux arrondissent au centime ; la déclaration du « % » disait « quand le taux aura sa lecture », or <code>tauxTvaValide</code> existe</td>
+<td>lu : <code>src/lib/import-tarifs.ts:72</code>, <code>src/lib/achat-tva.ts:84</code>, <code>src/lib/reduction-devis.ts:109</code>. L'arrondi écarté : leurs contrats diffèrent (le ticket admet zéro et les négatifs, le prix non), et ce qu'ils partagent, la lecture, est déjà <code>chiffreCanonique</code>. La déclaration corrigée : <code>src/lib/achat-tva.ts:85</code>, <code>TODO.md:140</code></td>
 </tr>
 <tr>
-<td>skill, trouvaille 11 : la correction d'une ligne de facture (<code>src/server/repositories/factures.ts</code>, <code>lire</code>)</td>
-<td>1 : un négatif passe, un nombre démesuré fait une erreur de base (colonnes <code>numeric(10,2)</code>)</td>
-<td>antérieur au lot. Inscrit à l'inventaire : borner comme une ligne de devis refuserait aussi le négatif, et une ligne de facture qui retire de l'argent est sa décision</td>
+<td>skill, trouvaille 11 : le doublon <code>lire</code> de <code>factures.ts</code> contre <code>nombreDeLigneLu</code></td>
+<td>1 : la correction d'une ligne de facture laisse passer un négatif, et un nombre démesuré fait une erreur de base</td>
+<td>vrai, lu : <code>src/server/repositories/factures.ts:1405</code>, <code>src/server/db/schema.ts:3196</code> (<code>numeric(10,2)</code>), et <code>grep -rn "CHECK" drizzle/*.sql | grep -i lignes_facture</code> : rien. Antérieur au lot ; inscrit (<code>docs/doublons-et-rustines.md:124</code>) : borner comme une ligne de devis refuserait le négatif, et une ligne de facture qui retire de l'argent est sa décision</td>
 </tr>
 <tr>
-<td>skill, trouvaille 12 : un nom disparu encore cité</td>
-<td>1 : <code>ARCHITECTURE.md</code> nommait <code>nombreDeLigneAdmis</code> sans dire ce qu'il est devenu</td>
-<td>la mention « devenu <code>nombreDeLigneLu</code> », avec son renvoi</td>
+<td>skill, trouvaille 12 : la mémoire (<code>git grep -n "nombreDeLigneAdmis" -- ARCHITECTURE.md</code>)</td>
+<td>1 : un paragraphe nommait <code>nombreDeLigneAdmis</code> comme la règle actuelle</td>
+<td>vrai ; la mention « devenu <code>nombreDeLigneLu</code> », lu : <code>ARCHITECTURE.md:36207</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>rien sous ce nom : sa consigne d'alors n'avait pas cette liste (elle est arrivée sur <code>main</code> après la revue). Trois doutes dans ses trouvailles : <code>import-tableau.ts</code> (trouvaille 3), l'absence de contrainte sur <code>lignes_facture</code> (11), des archives datées (12)</td>
+<td>lus par la session : <code>src/lib/import-tableau.ts:471</code> n'admet que deux décimales au plus, <code>toFixed</code> y est exact, écarté ; <code>grep -rn "CHECK" drizzle/*.sql | grep -i lignes_facture</code> ne rend rien, le doute était juste ; <code>ARCHITECTURE.md:36207</code> garde son texte daté, avec la mention de ce que le nom est devenu</td>
 </tr>
 </tbody></table></div>
 <h2 id="4-fait-autrement-que-le-prompt-et-pourquoi">4. Fait autrement que le prompt, et pourquoi</h2>

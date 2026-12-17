@@ -176,6 +176,17 @@ cas("le rappel dit de jouer de vrais tests, contre une base montée (17 décembr
   }
 });
 
+cas("le rappel dit de vérifier en LISANT le code, et d'avouer ce qui ne l'a pas été (17 décembre 2026)", () => {
+  // Sa règle : *« je veux qu'à chaque fois, il vérifie en lisant le code et pas
+  // en inventant ou en déduisant »*. « À chaque fois » : la prose de la
+  // première règle se lit au début d'une session et s'oublie ; ce rappel part
+  // à chaque correction. Trouvé par la revue de cette règle.
+  // (La casse ne compte pas : le rappel peut appuyer un mot en capitales.)
+  for (const attendu of ["lisant le code", "fichier:ligne", "pas vérifié"]) {
+    assert.ok(RAPPEL.toLowerCase().includes(attendu), `le rappel ne porte pas « ${attendu} »`);
+  }
+});
+
 cas("il est BRANCHÉ sur chaque message", () => {
   const reglages = readFileSync(path.join(__dirname, "..", ".claude", "settings.json"), "utf8");
   assert.ok(
