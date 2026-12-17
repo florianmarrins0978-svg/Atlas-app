@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Avant l'envoi, toute ligne de la facture se retire et son prix se change</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="avant-lenvoi-toute-ligne-de-la-facture-se-retire-et-son-prix-se-change">Avant l'envoi, toute ligne de la facture se retire et son prix se change</h1>
+<p><strong>Le 17 décembre 2026.</strong> Chaque affirmation porte le fichier qui la fonde ou la commande jouée.</p>
+<p><strong>État : codé, suites du lot vertes contre une base montée (base et navigateur), la batterie entière attend son « oui ».</strong> Niveau 3 (l'argent, <code>npm run niveau</code>). Les chiffres sont en §4.</p>
+<p><strong>Ce que la revue a ajouté</strong> : un acompte déjà reçu pouvait dépasser le total une fois une ligne retirée, et la facture partait avec « Net à payer 0,00 € ». L'envoi le refuse désormais, avec une phrase qui dit quoi corriger (§2).</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Ce que je veux, c'est que avant d'envoyer la facture, je puisse supprimer des lignes si je le souhaite et je puisse modifier le prix des lignes si je le souhaite. Et qu'en fonction de si je supprime une ligne ou si je modifie le prix, que le total bouge en conséquence. Pas de rustine ! Corrige tout à la racine, vérifie chaque ligne tape sur base de teste réel pas inventé ! Vérifie que ce que tu modifie ne casse rien ailleurs »</blockquote>
+<p>Elle suit ses questions du même jour : <em>« Il faut la possibilité de pouvoir supprimer la ligne qui n'a pas été faite. Est-ce que l'on peut modifier le prix d'une tâche sur la facture ? Si je supprime le prix d'une tâche de ma facture, est-ce que le total change en conséquence ? »</em></p>
+<p>Elle remplace sa règle du 9 septembre 2026 : <em>« le devis ne se réécrit pas, seulement la case travaux supplémentaires ; le reste, impossible de les modifier »</em> (<code>ARCHITECTURE.md</code> §326). Le devis lui-même ne bouge toujours pas (<code>trg_devis_immuable</code>) : c'est sa recopie sur la facture en brouillon qui se corrige.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>29, dont les deux anciens chemins (<code>lignes-corrigeables.ts</code> et sa suite) : git n'y voit pas un renommage, le contenu ayant trop changé</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>87 (les écrans à adresse variable, comme la facture d'un chantier, n'y sont pas nommés)</td>
+</tr>
+<tr>
+<td>ce qui interdisait de corriger une ligne du devis, sur <code>main</code></td>
+<td><code>git grep -n "seulesLesLignesCorrigeables(|ligneSeCorrige(" origin/main -- src | grep -v "function "</code></td>
+<td>7 : quatre <code>WHERE</code> du dépôt (<code>majLigneDeFacture</code>, <code>retirerLignesDeFacture</code>, <code>lierEnForfaitSurLaFacture</code>, <code>delierLeForfaitDeLaFacture</code>), trois emplois dans l'écran</td>
+</tr>
+<tr>
+<td>noms supprimés encore cités</td>
+<td><code>git grep -n "seulesLesLignesCorrigeables|ligneSeCorrige|prixToujours|lignes-corrigeables" -- src scripts drizzle</code></td>
+<td>3 : deux commentaires qui racontent le changement (<code>bloc-de-la-ligne.ts:6</code>, <code>factures.ts:1136</code>), et le commentaire de colonne d'une migration déjà passée (<code>drizzle/0086_facture_sans_devis.sql:38</code>), laissé tel quel (§3)</td>
+</tr>
+<tr>
+<td>qui appelle les quatre fonctions du dépôt, dans <code>src/</code></td>
+<td><code>git grep -l "majLigneDeFacture|retirerLignesDeFacture|lierEnForfaitSurLaFacture|delierLeForfaitDeLaFacture" -- src</code></td>
+<td>3 : le dépôt, <code>facture/actions.ts</code>, l'écran</td>
+</tr>
+<tr>
+<td>suites base qui appellent ces fonctions</td>
+<td>la même commande, <code>-- scripts</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>suites sans navigateur qui lisent ou importent un fichier touché</td>
+<td><code>git grep -l "TravauxSupplementairesClient|DevisCompletClient|travaux-supplementaires/page|facture/actions|repositories/factures|detail-de-ligne|bloc-de-la-ligne|lignes-corrigeables|fiches-mode-emploi|CroixDeLaLigne" -- 'scripts/test-*.ts' | grep -v -- "-e2e.ts"</code></td>
+<td>64</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent l'écran des lignes de la facture</td>
+<td><code>git grep -l "travaux-supplementaires|ajouter-travaux-supplementaires" -- 'scripts/*-e2e.ts'</code></td>
+<td>13, la suite neuve comprise</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans de la facture (lignes, envoi, règlements)</td>
+<td><code>grep -l "/facture\b|envoyer-la-facture|reglement-recu|travaux-supplementaires" scripts/*-e2e.ts | grep -v "scripts/_"</code></td>
+<td>25</td>
+</tr>
+<tr>
+<td>qui envoie une facture, dans <code>src/</code></td>
+<td><code>git grep -n "emettreFacture(" -- src | grep -v "function emettreFacture"</code></td>
+<td>3 : l'envoi (<code>actions.ts:150</code>), l'Urssaf (<code>actions.ts:192</code>), le passage d'entretien (<code>contrats-entretien.ts:570</code>)</td>
+</tr>
+<tr>
+<td>qui compare les règlements reçus au total à l'envoi</td>
+<td><code>git grep -n "refusDesReglementsAuDelaDuTotal(" -- src</code></td>
+<td>3 : la règle (<code>acomptes-facture.ts:181</code>), l'envoi (<code>factures.ts:2646</code>), la facture électronique (<code>facture-x.ts:197</code>)</td>
+</tr>
+<tr>
+<td>suites base qui envoient une facture ou lisent ses règlements</td>
+<td><code>git grep -l "lib/acomptes-facture|lib/facture-x\"|emettreFacture(|envoyerALUrssaf|emettreFactureAction" -- 'scripts/test-*.ts' | grep -v -- "-e2e.ts"</code></td>
+<td>54</td>
+</tr>
+<tr>
+<td>suites navigateur du devis qui touchent la croix ou « Retirer »</td>
+<td><code>comm -12 &lt;(git grep -l "devis-complet" -- 'scripts/<em>-e2e.ts' | sort) &lt;(git grep -lE "croix-ligne|\"Retirer|'Retirer|/Retirer" -- 'scripts/</em>-e2e.ts' | sort)</code></td>
+<td>9, plus <code>test-retirer-sans-casser-le-lien-e2e</code> (qui ouvre le devis complet et retire)</td>
+</tr>
+<tr>
+<td>fiches d'aide qui citent la croix</td>
+<td><code>git grep -n "croix-ligne|&lt;CroixDeLaLigne" -- src/lib/fiches-mode-emploi</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>gestes de l'écran qui changent le total et rendent « dont main d'œuvre »</td>
+<td><code>grep -n "tenirLaMainDoeuvre(" TravauxSupplementairesClient.tsx</code></td>
+<td>4 lignes : la définition (<code>:307</code>) et trois appels, la croix (<code>:331</code>), une case qui quitte (<code>:539</code>), la catégorie retirée (<code>:646</code>)</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir -- /chantiers/&lt;id&gt;/facture/travaux-supplementaires --large</code> (une facture en brouillon née d'un devis, quatre lignes du devis : chacune a sa case de prix et sa croix, le total suit) et <code>npm run voir -- /chantiers/&lt;id&gt;/devis-complet --large</code> (la croix à la même place, sur une ligne ouverte vide : les deux lignes posées à la main en base pour l'essai n'étaient plus là à l'ouverture, un état fabriqué ne vaut pas un geste, et les 10 suites du devis jouent la croix par son geste), sur la version bâtie servie avec le profil des suites</td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la garde des lignes retirée des quatre <code>WHERE</code> du dépôt (<code>src/server/repositories/factures.ts</code>)</td>
+<td><code>git grep -n "supplement, true" -- src/server</code> : 0 ; la seule garde qui reste est <code>factureEncoreEnBrouillon</code> et le trigger de 0018</td>
+<td><code>git grep -l "majLigneDeFacture|retirerLignesDeFacture|lierEnForfaitSurLaFacture|delierLeForfaitDeLaFacture" -- src scripts</code> : 3 fichiers de <code>src/</code>, 15 suites</td>
+<td><code>test-travaux-supplementaires-db</code> rouge (13 sur 16) puis vert (16 sur 16) ; <code>test-lier-en-forfait-facture-db</code> rouge (2 échecs) puis vert ; <code>test-facture-sans-devis-db</code> 21 sur 21 ; les 15 suites, une à une</td>
+</tr>
+<tr>
+<td>une facture émise ne bouge toujours pas</td>
+<td><code>git grep -n "trg_lignes_facture_immuable" -- drizzle</code></td>
+<td><code>git grep -l "majLigneDeFacture|retirerLignesDeFacture|lierEnForfaitSurLaFacture|delierLeForfaitDeLaFacture" -- src scripts</code> : les mêmes 3 fichiers de <code>src/</code> et 15 suites</td>
+<td><code>test-travaux-supplementaires-db</code>, « UNE FACTURE PARTIE NE SE RETOUCHE PLUS » ; <code>test-facture-sans-devis-db</code>, la ligne d'une facture émise</td>
+</tr>
+<tr>
+<td>une ligne d'une autre facture ne se touche pas depuis celle-ci (le <code>WHERE</code> porte la facture ET la ligne)</td>
+<td>les quatre fonctions, lues : <code>factures.ts:1354</code>, <code>:1439</code>, <code>:1480</code>, <code>:1543</code></td>
+<td><code>git grep -l "majLigneDeFacture|retirerLignesDeFacture|lierEnForfaitSurLaFacture|delierLeForfaitDeLaFacture" -- src scripts</code> : les mêmes 3 fichiers de <code>src/</code> et 15 suites</td>
+<td><code>test-travaux-supplementaires-db</code>, « une ligne d'une AUTRE facture ne se touche pas depuis celle-ci »</td>
+</tr>
+<tr>
+<td>« dont main d'œuvre » tenu sous le total (<code>mainDoeuvreTenueSousLeTotal</code>)</td>
+<td><code>git grep -n "montantMainDoeuvreValide(" -- src/server</code> : 2, la saisie (<code>factures.ts:1713</code>) et la borne neuve (<code>factures.ts:1743</code>) ; le papier (<code>facture-pdf.ts:175</code>) et l'écran de la facture lisent le montant gardé sans le borner : la borne posée à l'écriture les sert tous</td>
+<td><code>git grep -ln "mainDoeuvreHt" -- src</code> : 10 fichiers</td>
+<td><code>test-travaux-supplementaires-db</code>, « DONT MAIN D'ŒUVRE RESTE UNE PART DU TOTAL » (900, puis 300, puis 200, puis 200) ; <code>test-corriger-la-facture-e2e</code>, case 5 (400 à l'écran et en base) ; <code>test-papier-facture-db</code>, <code>test-facture-x-emission-db</code></td>
+</tr>
+<tr>
+<td>un forfait garde la provenance de ses lignes</td>
+<td><code>grep -n "supplement" src/server/pdf/document-commun.ts</code> : le papier sépare les blocs par <code>supplement</code></td>
+<td><code>lierEnForfaitFactureAction</code>, l'écran</td>
+<td><code>test-lier-en-forfait-facture-db</code> (le mélange refusé, deux lignes du devis liées puis déliées) ; <code>test-lier-en-forfait-facture-e2e</code></td>
+</tr>
+<tr>
+<td><code>lignes-corrigeables.ts</code> devient <code>bloc-de-la-ligne.ts</code>, <code>ligneSeCorrige</code> part</td>
+<td><code>git grep -n "seulesLesLignesCorrigeables|ligneSeCorrige|prixToujours|lignes-corrigeables" -- src scripts drizzle</code> : 3, deux commentaires et la migration 0086 (voir l'inventaire)</td>
+<td><code>git grep -l "bloc-de-la-ligne" -- src scripts</code> : le dépôt, l'écran, la page, <code>schema.ts</code> (un commentaire), sa suite</td>
+<td><code>test-bloc-de-la-ligne</code> 4 sur 4 ; <code>npx tsc --noEmit</code> à 0</td>
+</tr>
+<tr>
+<td>l'écran : un seul balisage de rangée (<code>rangee()</code>) pour les deux blocs, cases et croix partout</td>
+<td><code>grep -n 'Prix unitaire ${nature}' TravauxSupplementairesClient.tsx</code> : 1, une seule case de prix pour les deux blocs ; le montant reste un texte, il se calcule (<code>:895</code>)</td>
+<td><code>git grep -l "travaux-supplementaires|ajouter-travaux-supplementaires" -- 'scripts/*-e2e.ts'</code> : 13 suites navigateur, la neuve comprise</td>
+<td>les 12, vertes (dans les 22 ci-dessous) ; <code>test-corriger-la-facture-e2e</code> rouge sur le code de <code>main</code> (1 sur 6), vert sur le lot (6 sur 6)</td>
+</tr>
+<tr>
+<td>la croix extraite du devis (<code>CroixDeLaLigne</code>)</td>
+<td><code>git grep -n 'aria-label={</code>Retirer' -- src<code> : 16 autres boutons « Retirer ». Deux retirent une ligne d'une autre pièce, lus : le brouillon de la dictée (</code>BrouillonSection.tsx:723<code>, un × dessiné de 32 px) et le contrat d'entretien (</code>ContratClient.tsx:373<code>, un « − » doré) ; d'autres écrans, d'autres dessins, gardés hors de ce lot. Les quatorze autres retirent autre chose qu'une ligne (un mot, une fiche, une absence, un règlement, leur libellé le dit), et </code>LigneRetirable` est le glissement, un autre geste</td>
+<td><code>git grep -l "CroixDeLaLigne" -- src</code> : les deux écrans ; la fiche d'aide « Retirer une ligne du devis »</td>
+<td>les 9 suites du devis et <code>test-retirer-sans-casser-le-lien-e2e</code>, vertes ; <code>test-mode-emploi</code> <strong>rouge sur ce lot</strong> (la fiche cherchait la croix dans l'écran du devis), corrigé, puis vert 39 sur 39</td>
+</tr>
+<tr>
+<td>l'option <code>prixToujours</code> retirée de <code>detail-de-ligne.ts</code></td>
+<td><code>git grep -n "prixToujours" -- src scripts</code> : 0</td>
+<td><code>git grep -l "detail-de-ligne" -- src scripts</code></td>
+<td><code>test-detail-de-ligne</code> vert</td>
+</tr>
+<tr>
+<td>la liste des lignes visibles mémorisée (le compilateur React renonçait à l'écran)</td>
+<td><code>npx eslint</code> sur les fichiers touchés : 3 erreurs <code>preserve-manual-memoization</code> nées du lot, 0 après</td>
+<td><code>git grep -l "TravauxSupplementairesClient" -- src</code> : la page seule (les deux fiches d'aide le citent en commentaire)</td>
+<td><code>npx eslint</code> sur les fichiers touchés à 0 ; les 13 suites navigateur de l'écran rejouées après la correction</td>
+</tr>
+<tr>
+<td>deux fiches d'aide : le forfait (la phrase « celles du devis accepté restent comme elles sont » était devenue fausse), et la fiche neuve « Retirer une ligne de la facture, ou changer son prix »</td>
+<td><code>git grep -n -i "restent comme elles sont|intouchable" -- src/lib/fiches-mode-emploi</code> : 0</td>
+<td><code>git grep -ln "lib/mode-emploi\"" -- src | grep -v fiches-mode-emploi</code> : l'outil de l'assistant (<code>rechercher-mode-emploi.ts</code>)</td>
+<td><code>test-mode-emploi</code> 39 sur 39, deux questions neuves comprises</td>
+</tr>
+<tr>
+<td>l'envoi refuse des règlements reçus plus grands que le total (<code>refusDesReglementsAuDelaDuTotal</code>, appelée dans <code>emettreDansLaBase</code>)</td>
+<td><code>git show origin/main:src/lib/facture-x.ts | grep -n "dépassent"</code> : la facture électronique portait seule ce refus (<code>:197</code>), pour elle ; elle appelle désormais la même règle (<code>facture-x.ts:197</code>). <code>git grep -n "netAPayer(" -- src</code> : l'écran et le papier ramènent l'écart à 0 ; ils ne décident pas de l'envoi</td>
+<td>les 3 envois de l'inventaire : l'écran et l'Urssaf rendent la phrase (<code>FactureReglementsAuDelaDuTotalError</code> dans leurs deux <code>catch</code>, <code>actions.ts</code>) ; le passage d'entretien (<code>contrats-entretien.ts:570</code>) rend sa phrase d'échec, « Envoyez-la depuis Terminés », où l'écran de la facture rend la phrase exacte</td>
+<td><code>test-travaux-supplementaires-db</code> <strong>rouge</strong> (16 sur 17 : « Missing expected rejection ») puis vert 17 sur 17 ; <code>test-corriger-la-facture-e2e</code> <strong>rouge</strong> sans la classe dans le <code>catch</code> (6 sur 7 : l'écran disait « La facture n'a pas pu être envoyée. ») puis vert 7 sur 7 ; les 54 suites base de l'inventaire ; les 25 suites navigateur des écrans de la facture</td>
+</tr>
+<tr>
+<td>le refus de la facture électronique passe par la même règle</td>
+<td><code>git grep -n "règlements reçus.*dépassent" -- src</code> : la phrase n'est écrite qu'une fois, dans la règle (<code>acomptes-facture.ts:188</code>) ; l'autre ligne est le commentaire de la classe d'erreur (<code>factures.ts:2033</code>)</td>
+<td><code>facture-x.ts</code>, <code>test-facture-x</code></td>
+<td><code>test-facture-x</code> 18 sur 18 (son cas <code>:180</code> attend « dépassent ») ; <code>test-facture-x-emission-db</code></td>
+</tr>
+<tr>
+<td>des commentaires devenus faux (la page qui « n'écrit que sur les suppléments », le renvoi de <code>detailDeLaLigne</code>, <code>ligneDuDevis</code> « comme le papier »), deux fiches d'aide (le tiroir, « Reprendre ce devis », le forfait)</td>
+<td><code>git grep -n -i "seules lignes marquées|la même règle que sur les travaux en plus" -- src</code> : 0</td>
+<td><code>git grep -ln "lib/mode-emploi\"" -- src | grep -v fiches-mode-emploi</code> : l'outil de l'assistant (<code>rechercher-mode-emploi.ts</code>) ; les commentaires ne s'exécutent pas</td>
+<td><code>test-mode-emploi</code> 39 sur 39, <code>test-aucun-tiret</code>, <code>npx tsc --noEmit</code></td>
+</tr>
+<tr>
+<td><code>TODO.md</code> (la règle « en lecture seule » révisée, deux décisions ouvertes) et <code>ARCHITECTURE.md</code> §726</td>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td><code>git grep -l "TODO.md" -- scripts/verifier-memoire.mjs scripts/test-todo-sans-titre-menteur.ts</code> : 2 contrôles, et les sessions suivantes</td>
+<td><code>verifier-memoire</code> vert, <code>test-todo-sans-titre-menteur</code> vert</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>verifier:memoire</code> vert, et les gardes du dépôt vertes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-nom-cause</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-une-seule-recherche</code>, <code>test-chartes-lisibles</code>).</p>
+<hr>
+<h2 id="1-ce-qui-se-passait">1. Ce qui se passait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sur une facture née d'un devis, l'écran des lignes (« Travaux en plus ») dessinait les lignes du devis en texte, sans case ni croix, et le dépôt les excluait de ses écritures : quatre <code>WHERE</code> portaient <code>seulesLesLignesCorrigeables</code> (<code>factures.ts</code> sur <code>main</code> : 1387, 1469, 1518, 1575). Changer un prix ou retirer une ligne du devis ne touchait donc aucune ligne, sans erreur. La seule façon d'enlever une ligne non faite était d'en ajouter une négative.</p>
+<p>Vu rouge avant toute correction, contre une base montée :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Sur le code de <code>main</code></th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-corriger-la-facture-e2e</code> (neuve, son geste au navigateur)</td>
+<td>1 sur 6 : « le prix de la ligne du devis n'est pas une case », « une ligne du devis n'a pas sa croix »</td>
+</tr>
+<tr>
+<td><code>test-travaux-supplementaires-db</code> (cas réécrits)</td>
+<td>13 sur 16 : le prix refusé (« elle vient du devis »), 0 ligne retirée, <code>mainDoeuvreHt</code> absent</td>
+</tr>
+<tr>
+<td><code>test-lier-en-forfait-facture-db</code> (cas réécrits)</td>
+<td>2 échecs</td>
+</tr>
+</tbody></table></div>
+<h2 id="2-la-correction-à-la-racine">2. La correction, à la racine</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Fichier</th>
+<th>Ce que la correction a supprimé</th>
+</tr></thead><tbody>
+<tr>
+<td>la garde des lignes quitte l'écriture : le <code>WHERE</code> ne porte plus que la facture et la ligne ; la seule garde est le brouillon</td>
+<td><code>src/server/repositories/factures.ts</code></td>
+<td><code>seulesLesLignesCorrigeables</code> et ses quatre emplois</td>
+</tr>
+<tr>
+<td>la règle dit le bloc d'une ligne, plus son droit</td>
+<td><code>src/lib/bloc-de-la-ligne.ts</code> (ex <code>lignes-corrigeables.ts</code>)</td>
+<td><code>ligneSeCorrige</code></td>
+</tr>
+<tr>
+<td>une seule rangée pour les deux blocs : cases, croix, <code>Lier</code></td>
+<td><code>TravauxSupplementairesClient.tsx</code>, <code>rangee()</code></td>
+<td>le second balisage (les lignes du devis en <code>&lt;span&gt;</code>), <code>TexteMisEnForme</code> et <code>detailDeLaLigne</code> sur cet écran</td>
+</tr>
+<tr>
+<td>une seule croix pour le devis et la facture</td>
+<td><code>src/components/atlas/CroixDeLaLigne.tsx</code></td>
+<td>la croix et son long commentaire, recopiés dans <code>DevisCompletClient.tsx</code></td>
+</tr>
+<tr>
+<td>le retrait passe par le tiroir (« Annuler » six secondes), comme sur le devis</td>
+<td><code>useRetraits</code>, <code>TiroirDesRetires</code></td>
+<td>rien : la croix n'existait pas sur cet écran</td>
+</tr>
+<tr>
+<td>« dont main d'œuvre » tenu sous le total, dans la transaction de l'écriture</td>
+<td><code>mainDoeuvreTenueSousLeTotal</code> (<code>factures.ts</code>), <code>tenirLaMainDoeuvre</code> (l'écran)</td>
+<td>rien n'avait à partir : la borne n'existait qu'à la saisie, et le geste qui la rend nécessaire est neuf</td>
+</tr>
+<tr>
+<td>un forfait garde la provenance de ses lignes ; le mélange se refuse</td>
+<td><code>lierEnForfaitSurLaFacture</code></td>
+<td>la garde qui refusait toute ligne du devis</td>
+</tr>
+<tr>
+<td><code>prixToujours</code></td>
+<td><code>src/lib/detail-de-ligne.ts</code></td>
+<td>l'option, morte une fois chaque ligne en cases</td>
+</tr>
+<tr>
+<td>la liste des lignes visibles mémorisée</td>
+<td>l'écran</td>
+<td>les trois avertissements du compilateur React que le lot avait fait naître</td>
+</tr>
+<tr>
+<td>l'aide de l'appli</td>
+<td><code>src/lib/fiches-mode-emploi/facture.ts</code>, <code>devis.ts</code></td>
+<td>la phrase « celles du devis accepté restent comme elles sont » ; la preuve de la croix, déplacée vers <code>CroixDeLaLigne</code> ; « « Annuler » reste en bas de l'écran » et « « Reprendre ce devis » remet les lignes », deux promesses que l'écran ne tient pas (la revue, trouvailles 2 et 5)</td>
+</tr>
+<tr>
+<td>un acompte reçu plus grand que le total corrigé arrête l'envoi, avec la phrase qui dit quoi corriger</td>
+<td><code>src/lib/acomptes-facture.ts</code> (<code>refusDesReglementsAuDelaDuTotal</code>), appelée par <code>emettreDansLaBase</code> et par <code>facture-x.ts</code></td>
+<td>le refus que la facture électronique portait seule (<code>du.isNegative()</code>, « Les règlements reçus dépassent le total de la facture. ») : une règle pour les deux</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui n'a pas changé, et protège toujours</strong> : une facture émise refuse toute écriture (<code>factureEncoreEnBrouillon</code>, et <code>trg_lignes_facture_immuable</code>, <code>drizzle/0018_factures.sql:139</code>). Aucune migration.</p>
+<h2 id="3-fait-autrement-et-pourquoi">3. Fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La garde n'a pas été gardée « par prudence » à côté du geste neuf.</strong> Garder <code>seulesLesLignesCorrigeables</code> et ajouter une porte pour les lignes du devis aurait fait deux règles pour une question (le brouillon) : une rustine.</li>
+<li><strong>Le bouton d'entrée dit toujours « Travaux en plus »</strong> (<code>FactureClient.tsx:1054</code>). Une demande d'affichage change le texte, et le texte se décide avec lui : sa question est en §5.</li>
+<li><strong>Le retrait d'une ligne n'est pas refusé quand l'acompte reçu dépasse le nouveau total.</strong> Il corrige d'abord ce qui n'a pas été fait ; c'est l'envoi qui s'arrête, et la phrase lui dit de corriger un règlement ou une ligne.</li>
+<li><strong>Le passage d'entretien garde sa phrase</strong> (« Envoyez-la depuis Terminés », <code>contrats-entretien.ts:561</code>) : l'écran de la facture, où il l'envoie, rend la phrase exacte (<code>test-corriger-la-facture-e2e</code>, cas 7).</li>
+<li><strong>Le commentaire de colonne de la migration 0086</strong> cite encore <code>lignes-corrigeables.ts</code> (<code>drizzle/0086_facture_sans_devis.sql:38</code>). Une migration passée ne se réécrit pas, et une migration neuve pour un commentaire ajouterait un numéro et un risque pour rien : il reste, comme un texte d'histoire.</li>
+<li><strong>La pile des retirés reste sous les lignes</strong>, comme sur le devis. Mesuré sur un iPhone 13, « Annuler » sort de l'écran sur les deux (§5).</li>
+<li><strong>« dont main d'œuvre » ne fait que tenir sous le total.</strong> Le suivre ligne à ligne demande le drapeau de la main d'œuvre sur <code>lignes_facture</code>, une migration : sa décision (§5).</li>
+</ul>
+<h2 id="4-les-chiffres">4. Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>suites base qui emploient un fichier touché</td>
+<td>64 sur 64, une à une, contre PostgreSQL et Redis montés</td>
+</tr>
+<tr>
+<td>suites base qui envoient une facture ou lisent ses règlements (après la règle du trop-reçu)</td>
+<td>54 sur 54, une à une, contre PostgreSQL et Redis montés (la commande est dans les inventaires)</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td>22 sur 22 (12 de l'écran des lignes de la facture, 10 du devis) ; puis, sur le code final, les 25 des écrans de la facture : 25 sur 25</td>
+</tr>
+<tr>
+<td>la suite neuve</td>
+<td><code>test-corriger-la-facture-e2e</code> : 1 sur 6 sur le code de <code>main</code>, 6 sur 6 sur le lot ; son cas 7 (l'acompte) rouge sans la phrase, puis 7 sur 7</td>
+</tr>
+<tr>
+<td><code>test-travaux-supplementaires-db</code></td>
+<td>13 sur 16 sur le code de <code>main</code> ; 16 sur 16 ; le cas de l'acompte rouge (16 sur 17), puis 17 sur 17</td>
+</tr>
+<tr>
+<td>la batterie entière</td>
+<td><strong>pas jouée</strong> : niveau 3, elle attend son « oui »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, un second agent qui n'a vu ni la conversation ni ses conclusions : sa demande, le diff et les inventaires. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -n "supplement, true|supplement === true|supplement !== true" -- src</code>, <code>git grep -n "update(lignesFacture)|delete(lignesFacture)|insert(lignesFacture)" -- src</code>, <code>git grep -n "montantMainDoeuvreValide(|mainDoeuvreTenueSousLeTotal(" -- src</code></td>
+<td>aucune garde des lignes du devis restée à l'écriture ; les trouvailles 1 et 6</td>
+<td>relu : <code>git grep -n "supplement, true" -- src/server</code> rend 0 ; les trouvailles, une par ligne plus bas</td>
+</tr>
+<tr>
+<td>les appelants et les écrans : <code>npm run niveau</code>, <code>git grep -n "majLigneDeFactureAction|retirerLignesDeFactureAction|lierEnForfaitFactureAction|delierLeForfaitFactureAction" -- src</code>, <code>useRetraits.ts</code>, <code>ReglementsRecus.tsx:105-140</code>, <code>FactureClient.tsx:945-1060</code></td>
+<td>tous les appelants passent un identifiant ; les trouvailles 1, 2, 3</td>
+<td>relu : <code>retirerLignesDeFactureAction(factureId, ligneId: string)</code> (<code>actions.ts</code>) ; les trouvailles plus bas</td>
+</tr>
+<tr>
+<td>les listes : les 11 commandes des inventaires rejouées (<code>git diff --name-only origin/main...HEAD</code>, <code>git grep -l … -- 'scripts/*-e2e.ts'</code>, <code>grep -n "tenirLaMainDoeuvre(" …</code>)</td>
+<td>8 nombres retrouvés ; les trouvailles 8, 11, 12, 13</td>
+<td>les commandes rejouées par la session après la règle du trop-reçu, et les nombres des inventaires en sortent : <code>git diff --name-only origin/main...HEAD</code> rend 29, les suites de l'écran des lignes 13, <code>tenirLaMainDoeuvre(</code> 4 lignes</td>
+</tr>
+<tr>
+<td>les écrans touchés regardés : <code>/chantiers/[id]/facture/travaux-supplementaires</code> et <code>/chantiers/[id]/devis-complet</code>, comparés à la ligne « écrans regardés »</td>
+<td>les deux le sont ; la trouvaille 5</td>
+<td><code>npm run voir</code> sur les deux, puis la mesure au téléphone (trouvaille 5)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>node scripts/verifier-memoire.mjs</code>, <code>git grep -n "seulesLesLignesCorrigeables|ligneSeCorrige|prixToujours|lignes-corrigeables"</code> sur tout le dépôt, <code>ARCHITECTURE.md</code> §326 et §726</td>
+<td>les trouvailles 7, 8, 9, 10</td>
+<td><code>node scripts/verifier-memoire.mjs</code> vert après les corrections</td>
+</tr>
+<tr>
+<td>les règles de <code>CLAUDE.md</code> : le doublon (<code>git grep -n "lignesParBloc|recoitLaRemise|ligneDuDevis(" -- src</code>), la rustine, le code mort, les couches (<code>bloc-de-la-ligne.ts</code>, <code>CroixDeLaLigne.tsx</code>), les tirets des textes neufs</td>
+<td>la trouvaille 4</td>
+<td><code>npx tsx scripts/test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code> : verts</td>
+</tr>
+<tr>
+<td>ce que sa demande voulait : retirer (la croix, <code>factures.ts:1450</code>), changer le prix (<code>Prix unitaire ${nature}</code>), le total qui suit (<code>factures.ts:2591</code>)</td>
+<td>tenu, sauf pour l'acompte déjà reçu et la porte d'entrée : les trouvailles 1, 2, 3</td>
+<td>le geste joué au navigateur : <code>test-corriger-la-facture-e2e</code>, 7 sur 7, dans les 25 suites jouées par <code>npm run test:e2e -- --seulement "&lt;les 25 motifs&gt;"</code> (retirer une ligne du devis, changer son prix, le total relu en base) ; les trouvailles plus bas</td>
+</tr>
+<tr>
+<td><strong>1.</strong> un acompte reçu face au total corrigé : <code>sed -n 160,170p src/lib/acomptes-facture.ts</code> (<code>netAPayer</code> ramène l'écart à 0), <code>sed -n 226,240p</code> (le refus n'a lieu qu'à la saisie)</td>
+<td>un vrai trou, né de ce lot : la pièce partait avec un acompte plus grand qu'elle et « Net à payer 0,00 € »</td>
+<td><strong>corrigé à la racine</strong> : une règle à l'envoi (<code>acomptes-facture.ts:181</code>, appelée <code>factures.ts:2646</code>), la même que la facture électronique (<code>facture-x.ts:197</code>, son refus d'avant supprimé). Rouge puis vert en base (<code>npx tsx scripts/test-travaux-supplementaires-db.ts</code> : 16 sur 17, puis 17 sur 17) et au navigateur (<code>test-corriger-la-facture-e2e</code> : 6 sur 7, puis 7 sur 7)</td>
+</tr>
+<tr>
+<td><strong>2.</strong> la fiche « Reprendre ce devis » : <code>grep -n "reprise.aJour" FactureClient.tsx</code>, <code>sed -n 45,59p src/lib/facture-face-au-devis.ts</code></td>
+<td>la fiche promettait de remettre les lignes, mais le bouton ne se montre que si un devis plus récent est parti (<code>FactureClient.tsx:945</code>, <code>facture-face-au-devis.ts:53</code>)</td>
+<td><strong>corrigé</strong> : la fiche (<code>fiches-mode-emploi/facture.ts</code>) et <code>ARCHITECTURE.md</code> §726 disent que seul « Annuler », dans les six secondes, remet une ligne. <code>npx tsx scripts/test-mode-emploi.ts</code> 39 sur 39</td>
+</tr>
+<tr>
+<td><strong>3.</strong> la porte d'entrée : <code>sed -n 1045,1060p FactureClient.tsx</code></td>
+<td>le bouton dit toujours « Travaux en plus » (<code>FactureClient.tsx:1054</code>)</td>
+<td><strong>à lui</strong> : relu à <code>FactureClient.tsx:1054</code> ; un libellé se décide avec lui (<code>CLAUDE.md</code> §3 bis), sa question est en §5</td>
+</tr>
+<tr>
+<td><strong>4.</strong> une seconde règle du bloc ? <code>git grep -n "lignesParBloc|recoitLaRemise|ligneDuDevis(" -- src</code></td>
+<td><code>ligneDuDevis</code> répondrait à la question de <code>lignesParBloc</code></td>
+<td><strong>écarté comme doublon</strong>, avec ce qui a été lu : <code>git show origin/main:src/lib/lignes-corrigeables.ts</code> rend <code>return factureNeeSansDevis(facture) || ligne.supplement === true</code>, dont <code>ligneDuDevis</code> (<code>bloc-de-la-ligne.ts:64</code>) est la négation exacte : le lot a renommé la règle sans en ajouter. <code>recoitLaRemise</code> (<code>reduction-devis.ts:125</code>) répond à une autre question (la remise vaut aussi sans devis). <strong>Le commentaire faux corrigé</strong> (<code>TravauxSupplementairesClient.tsx:340</code>)</td>
+</tr>
+<tr>
+<td><strong>5.</strong> la place d'« Annuler » : <code>grep -n "&lt;TiroirDesRetires" TravauxSupplementairesClient.tsx</code>, <code>grep -n "\.atlas-tiroir" -A20 src/app/globals.css</code></td>
+<td>« Annuler » s'ouvre sous toute la carte des catégories, et la fiche disait « en bas de l'écran »</td>
+<td><strong>mesuré au navigateur</strong> sur un iPhone 13 (664 px visibles), version bâtie : « Annuler » à 1 191 px (aucun travail en plus) et 1 905 px (trois) sur la facture, à 1 305 px sur le devis complet de <code>main</code>. La pile suit les lignes (<code>globals.css:747-771</code>) et une ligne mesure environ 350 px : la remonter sous la carte du devis ne suffirait pas. <strong>La fiche corrigée</strong> (« sous les lignes ») ; le geste est le même sur dix-sept écrans (<code>grep -rln "TiroirDesRetires" src/app src/components</code>) : une planche d'abord, à lui (§5)</td>
+</tr>
+<tr>
+<td><strong>6.</strong> <code>sed -n 17,36p travaux-supplementaires/page.tsx</code>, <code>sed -n 336,343p facture/actions.ts</code></td>
+<td>deux commentaires disaient que l'écran n'écrit que sur les suppléments</td>
+<td><strong>corrigés</strong> ; <code>git grep -n -i "seules lignes marquées" -- src</code> rend 0</td>
+</tr>
+<tr>
+<td><strong>7.</strong> <code>git grep -n "detailDeLaLigne" -- src</code></td>
+<td><code>FactureClient.tsx:977</code> renvoyait aux travaux en plus, qui ne l'emploient plus</td>
+<td><strong>corrigé</strong> ; <code>git grep -n "la même règle que sur les travaux en plus" -- src</code> rend 0</td>
+</tr>
+<tr>
+<td><strong>8.</strong> <code>git grep -n "lignes-corrigeables" -- drizzle</code></td>
+<td><code>drizzle/0086_facture_sans_devis.sql:38</code> cite le fichier renommé, et l'inventaire ne lisait pas <code>drizzle/</code></td>
+<td><strong>la commande élargie</strong> (<code>-- src scripts drizzle</code>, 3) ; le commentaire de colonne <strong>laissé</strong> : une migration passée ne se réécrit pas (§3)</td>
+</tr>
+<tr>
+<td><strong>9.</strong> <code>sed -n 12968,12981p TODO.md</code></td>
+<td>« les lignes d'origine, en lecture seule » encore donné pour acquis</td>
+<td><strong>corrigé</strong> : la note de révision du 17 décembre sous la ligne ; <code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code> vert</td>
+</tr>
+<tr>
+<td><strong>10.</strong> <code>grep -n "enChoix: false" TravauxSupplementairesClient.tsx</code></td>
+<td>la mémoire et la fiche décrivaient un forfait de deux lignes du devis, qu'aucun écran n'offre</td>
+<td><strong>corrigé</strong> : relu à <code>TravauxSupplementairesClient.tsx:940</code> ; <code>ARCHITECTURE.md</code> §726 et la fiche disent que le dépôt l'accepte et que l'écran ne propose que les travaux en plus</td>
+</tr>
+<tr>
+<td><strong>11.</strong> <code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>27 écrits, 26 rendus</td>
+<td><strong>corrigé</strong> : <code>git diff --name-only origin/main...HEAD</code>, rejouée après la règle du trop-reçu, rend 29</td>
+</tr>
+<tr>
+<td><strong>12.</strong> <code>git grep -l "travaux-supplementaires|ajouter-travaux-supplementaires" -- 'scripts/*-e2e.ts' | wc -l</code></td>
+<td>12 écrits, 13 rendus</td>
+<td><strong>corrigé</strong> : <code>git grep -l "travaux-supplementaires|ajouter-travaux-supplementaires" -- 'scripts/*-e2e.ts'</code> rend 13, la suite neuve comprise</td>
+</tr>
+<tr>
+<td><strong>13.</strong> <code>grep -n "tenirLaMainDoeuvre(" TravauxSupplementairesClient.tsx</code></td>
+<td>3 écrits, 4 lignes rendues</td>
+<td><strong>corrigé</strong> : la définition (<code>:307</code>) et trois appels (<code>:331</code>, <code>:539</code>, <code>:646</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : ce que voit le téléphone (« Annuler » hors de l'écran)</td>
+<td>rien : elle n'a pas pu ouvrir l'écran</td>
+<td><strong>joué par la session</strong> au navigateur, sur la version bâtie : voir la trouvaille 5</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : un envoi pendant que la pile est ouverte</td>
+<td>rien : il faut le jouer au navigateur</td>
+<td><strong>lu, pas joué</strong> : la pile écrit au démontage de l'écran (<code>useRetraits.ts:217-222</code>), et Next.js joue les actions serveur une à une (<code>app-call-server.js</code> réexporte <code>sequential-call-server</code>, <code>app-router-instance.js:166-172</code>, <code>next.config.ts:93</code> sans <code>concurrentRouterQueue</code>) : le retrait part avant l'envoi pressé ensuite. Le refus du trop-reçu relit de toute façon les lignes en base à l'envoi (<code>factures.ts:2646</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : les autres lecteurs de <code>factures.total_ttc</code>, réécrit seulement à l'envoi</td>
+<td>rien : elle ne les a pas lus jusqu'au bout</td>
+<td><strong>lus jusqu'au bout</strong> : <code>fiche-client.ts:345</code> et <code>:694</code>, <code>rappels.ts:264</code> filtrent <code>emise</code> ; Terminés (<code>termines-par-mois.ts:123-147</code>) ne prend le total de la facture que si elle est émise, sinon celui du devis (<code>factures.ts:2876</code>) ; <code>mon-annee.ts:135</code> passe par la même règle. Aucun écran ne montre le total gardé d'un brouillon</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : les suites, <code>tsc</code> et ESLint</td>
+<td>rien : la consigne de la revue les lui interdit</td>
+<td><strong>joués par la session</strong> : §4 ; <code>npx tsc --noEmit</code> à 0, <code>npx eslint</code> à 0 sur les fichiers touchés</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>trouvé par la revue : 13</td>
+<td>une corrigée dans le code (1), onze dans les commentaires, l'aide, la mémoire et les inventaires, une laissée à sa décision (3)</td>
+</tr>
+<tr>
+<td>trouvé par le patron après livraison : 0</td>
+<td>à remplir par la session qui corrigera un oubli qu'il signale sur ce lot</td>
+</tr>
+</tbody></table></div>
+<h2 id="5-ce-qui-reste-ouvert">5. Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Le libellé du bouton « Travaux en plus »</strong> sur l'écran de la facture : il y mène aussi pour retirer une ligne ou changer un prix. Un autre mot ?</td>
+<td>lui</td>
+</tr>
+<tr>
+<td><strong>« Annuler » hors de l'écran sur le téléphone</strong>, après une croix, sur la facture comme sur le devis (déjà avant ce lot). La pile est la même sur dix-sept écrans : une planche d'abord</td>
+<td>lui</td>
+</tr>
+<tr>
+<td><strong>Une facture en brouillon payée au-delà de son total corrigé</strong> affiche « Net à payer 0,00 € » et « Facture acquittée » jusqu'à l'envoi, que le serveur refuse désormais. Le dire sur l'écran est un changement d'affichage</td>
+<td>lui</td>
+</tr>
+<tr>
+<td><strong>« dont main d'œuvre » ne suit pas exactement une ligne de main d'œuvre retirée</strong> : il reste sous le total. La racine demande une migration (le drapeau de la main d'œuvre sur <code>lignes_facture</code>)</td>
+<td>lui</td>
+</tr>
+<tr>
+<td><strong>Le prix négatif</strong> reste accepté ; le retrait le rend inutile pour enlever ce qui n'a pas été fait</td>
+<td>lui</td>
+</tr>
+<tr>
+<td><strong>La batterie entière</strong> (niveau 3, l'argent)</td>
+<td>son « oui »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
