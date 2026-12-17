@@ -7,7 +7,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { jourCourt, jourEtMois, jourNumerique } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
 import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
-import { montantSaisi } from "@/lib/achat-tva";
+import { montantLu } from "@/lib/import-tarifs";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
 import { noterPaiementAction, remettrePaiementAction, retirerPaiementAction, soldeFactureAction } from "./actions";
@@ -511,8 +511,10 @@ function SaisieDuReglement({
   // Le montant de la banque, lui, est un chiffre lu, pas inventé.
   const [montant, setMontant] = useState(montantDeLaBanque);
   const [enCours, setEnCours] = useState(false);
-  // La virgule du clavier français compte autant que le point.
-  const rien = !(Number(montant.replace(",", ".")) > 0);
+  // Lu par la règle du serveur (`montantLu`, vague 2 des doublons) : sa copie
+  // ici grisait le bouton sur « 1 234,56 », que le serveur accepte.
+  const lu = montantLu(montant);
+  const rien = lu === null;
 
   return (
     // Un filet la sépare des deux boutons du dessus, comme sur sa planche.
@@ -584,7 +586,7 @@ function SaisieDuReglement({
           €
         </span>
       </div>
-      {especesAuDelaDuPlafond(moyen, montantSaisi(montant), facture.paiements) && <PlafondDesEspeces marge="" />}
+      {especesAuDelaDuPlafond(moyen, lu === null ? null : Number(lu), facture.paiements) && <PlafondDesEspeces marge="" />}
       <button
         type="button"
         // Rien de tapé, rien à enregistrer : le refus se voit AVANT l'appui,

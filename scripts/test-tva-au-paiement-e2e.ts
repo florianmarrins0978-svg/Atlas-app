@@ -320,6 +320,13 @@ async function main() {
     // **« Payé par » — sa planche du 9 octobre 2026.** Choisi avant d'appuyer,
     // il part avec le règlement et se relit sur sa ligne.
     await ligne.locator('[data-atlas="moyen-du-reglement"]').selectOption("cheque");
+    // **Le bouton lit le montant comme le serveur** (vague 2 des doublons,
+    // 17 décembre 2026) : sa copie grisait « 1 000 », que le serveur accepte,
+    // et laissait passer « 12/03 », qu'il refuse.
+    await caseMontant.fill("1 000");
+    assert.ok(await bouton.isEnabled(), "« 1 000 » grise le bouton alors que le serveur l'accepte");
+    await caseMontant.fill("12/03");
+    assert.ok(!(await bouton.isEnabled()), "« 12/03 » allume le bouton alors que le serveur le refuse");
     await caseMontant.fill("600");
     await bouton.click();
 

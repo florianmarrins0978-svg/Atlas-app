@@ -8,7 +8,6 @@ import RubanGlissant, { CASE_DU_RUBAN } from "@/components/atlas/RubanGlissant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros, enMontant } from "@/lib/euros";
 import { especesAuDelaDuPlafond, LIBELLES_MOYEN, type MoyenDePaiement } from "@/lib/acomptes-facture";
-import { montantSaisi as nombreTape } from "@/lib/achat-tva";
 import { montantLu } from "@/lib/import-tarifs";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { recuLePaiementAction } from "../actions";
@@ -70,8 +69,9 @@ export default function PaiementClient({
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
-  // « Tout le reste » compare le montant lu par la règle du serveur
-  // (`montantLu`) ; le texte tapé part tel quel, et le serveur le lit pareil.
+  // « Tout le reste » et le plafond des espèces lisent le montant par la règle
+  // du serveur (`montantLu`) ; le texte tapé part tel quel, et le serveur le
+  // lit pareil.
   const lu = montantLu(montant);
   const toutLeReste = lu !== null && Number(lu) === Number(reste);
   const rang = Math.max(0, RUBAN.findIndex((r) => r.moyen === moyen));
@@ -194,7 +194,7 @@ export default function PaiementClient({
         </button>
       </div>
 
-      {especesAuDelaDuPlafond(moyen, nombreTape(montant), dejaRecus) && <PlafondDesEspeces />}
+      {especesAuDelaDuPlafond(moyen, lu === null ? null : Number(lu), dejaRecus) && <PlafondDesEspeces />}
 
       {erreur && (
         <p className="mt-4 text-center text-[13.5px]" style={{ color: colors.alert }} role="alert">
