@@ -158,7 +158,7 @@ export default async function PageDevisClient({ params }: { params: Promise<{ je
      initiales à l'or, puis qui écrit et pour qui. La carte à ombre a laissé
      la place à deux plages, comme dans l'appli. */
   return (
-    <div className="min-h-dvh px-[18px] pt-2.5 pb-2" style={{ backgroundColor: colors.cream, color: colors.ink }}>
+    <div className="atlas-a-l-encre min-h-dvh px-[18px] pt-2.5 pb-2" style={{ backgroundColor: colors.cream, color: colors.ink }}>
       <div className="mx-auto flex w-full max-w-md flex-col">
         {/* L'en-tête du document : qui écrit, pour qui, combien, et la pièce
             à emporter. Les suites y cherchent le téléchargement. */}

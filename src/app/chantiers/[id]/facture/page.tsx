@@ -134,7 +134,7 @@ export default async function FacturePage({
   const avoirs = existante?.facture.statut === "emise" ? await avoirsDeLaFacture(ctx, existante.facture.id) : [];
 
   return (
-    <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
+    <div className="atlas-a-l-encre" style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <div className="pb-16">
         {/* **L'en-tête des écrans soignés** — sa planche du 2 novembre 2026 :
             le retour cerné et l'assistant sur une ligne, le titre seul dessous,

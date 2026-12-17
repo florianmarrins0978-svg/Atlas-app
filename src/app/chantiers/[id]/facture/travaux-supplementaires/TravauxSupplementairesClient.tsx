@@ -1035,7 +1035,7 @@ export default function TravauxSupplementairesClient({
   }
 
   return (
-    <main className="min-h-screen pb-24" style={{ backgroundColor: colors.cream }}>
+    <main className="atlas-a-l-encre min-h-screen pb-24" style={{ backgroundColor: colors.cream }}>
       {/* **« Facture », avec ou sans devis.** Sans devis, le point 2 des trois
           qu'il a acceptés sur la planche : *« ça ouvre une page de FACTURE, du
           même dessin »*. Un écran qui dit « travaux en plus » sur la seule

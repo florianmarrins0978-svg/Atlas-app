@@ -3,6 +3,7 @@ import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/factu
 import { composerDevisPdf } from "../src/server/pdf/devis-pdf";
 import { couleursDocument } from "../src/lib/design-tokens";
 import { PIED_DOCUMENT, type TraceDocument } from "../src/server/pdf/document-commun";
+import { textesGris } from "./_couleurs-du-texte-pdf";
 
 // La facture est la seconde pièce que le client reçoit — et la seule qu'il
 // paie. Elle partage sa feuille avec le devis (`document-commun.ts`), ce que
@@ -214,6 +215,21 @@ async function main() {
         `« ${t.contenu} » (page ${t.page}) descend sous le plancher, sur le numéro de page.`
       );
     }
+  });
+
+  // Sa demande du 17 septembre 2026, redite le 17 décembre pour le devis et
+  // la facture : « rien en gris ». La palette le dit (`teintesDe`, §378) ; ici
+  // on lit ce que la page PEINT, opération par opération, avec la règle des
+  // documents du comptable. L'acompte reçu et l'échéance sont dedans : ce sont
+  // les lignes « douces » qui ont été grises.
+  await cas("rien n'est écrit en gris sur la facture, acomptes compris", async () => {
+    const reglements = [{ date: "2026-08-10", montant: "800.00", moyen: "virement" as const, numero: null, solde: false, libelle: null }];
+    const { pdf, trace } = await composerFacturePdf({ ...FACTURE, reglements, acomptesDuDevis: [{ rang: 1, tauxCumule: "30" }] });
+    assert.ok(trace.textes.some((t) => t.contenu.startsWith("-") && t.contenu.includes("800,00")), "l'acompte reçu n'est pas sous le total : le cas ne lit pas ce qu'il croit");
+    const { total, encre, grises } = await textesGris(pdf);
+    assert.ok(total > 30, `seulement ${total} textes relus`);
+    assert.ok(encre, "l'encre de la facture n'a pas été relue");
+    assert.deepEqual(grises, [], `des textes de la facture sont en gris : ${grises.join(", ")}`);
   });
 
   await cas("le PDF produit est un vrai PDF, non vide", async () => {

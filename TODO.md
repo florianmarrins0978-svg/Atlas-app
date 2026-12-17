@@ -1,5 +1,16 @@
 # Prochaines tâches
 
+## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
+
+| | |
+|---|---|
+| fait | les cinq écrans de la pièce et le bandeau de mise en forme à l'encre (`.atlas-a-l-encre`, `globals.css`) ; l'exemple d'une case vide à l'encre, en italique ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
+| à jouer | la batterie (niveau 3 : l'argent, et `globals.css`), sur son « oui » |
+| à lui demander | l'exemple d'une case vide en noir italique peut se lire comme une case remplie (« Titre (optionnel) », la note du chantier) : s'il le préfère pâle, une ligne de `globals.css` le rend |
+| à lui demander | les écrans voisins (paiement, avoir, impayée, mise en demeure, l'écran de retour du client) et la barre du bas gardent leur gris : ils ne sont pas la pièce. S'il les veut à l'encre, la même classe se pose sur leur racine |
+
 ## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ CODÉ, SUR SA BRANCHE, BATTERIE À JOUER ; DEUX QUESTIONS À LUI
 
 `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.

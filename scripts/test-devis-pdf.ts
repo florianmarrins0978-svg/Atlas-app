@@ -8,6 +8,7 @@ import {
 } from "../src/server/pdf/devis-pdf";
 import { TITRE_FORMULAIRE } from "../src/lib/retractation";
 import { couleursDocument } from "../src/lib/design-tokens";
+import { textesGris } from "./_couleurs-du-texte-pdf";
 
 // Le devis d'Atlas doit être celui d'Arborea (`appli/devis-modele.html`).
 //
@@ -427,6 +428,23 @@ async function main() {
     assert.equal(titre.page, 2, "le formulaire n'est pas sur sa propre page");
     const total = trace.textes.find((t) => t.contenu === "Total TTC");
     assert.equal(total?.page, 1, "le devis lui-même déborde sur une seconde page");
+  });
+
+  // Sa demande du 17 septembre 2026, redite le 17 décembre : « rien en gris ».
+  // On lit ce que la page PEINT, avec la règle des documents du comptable ;
+  // l'acompte demandé et la remise sont dedans, comme les mentions du pied.
+  await cas("rien n'est écrit en gris sur le devis, acompte et remise compris", async () => {
+    const { pdf, trace } = await composerDevisPdf({
+      ...DEVIS,
+      conditionsReglees: { acomptePourcent: "30" },
+      reductionPourcent: "10",
+      reductionMontant: "100.00",
+    } as DevisPdfData);
+    assert.ok(trace.textes.some((t) => /acompte/i.test(t.contenu)), "aucun acompte sous le total : le cas ne lit pas ce qu'il croit");
+    const { total, encre, grises } = await textesGris(pdf);
+    assert.ok(total > 30, `seulement ${total} textes relus`);
+    assert.ok(encre, "l'encre du devis n'a pas été relue");
+    assert.deepEqual(grises, [], `des textes du devis sont en gris : ${grises.join(", ")}`);
   });
 
   await cas("le PDF produit est un vrai PDF, non vide", async () => {

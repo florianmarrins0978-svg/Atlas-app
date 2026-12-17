@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Sa demande : rien en gris sur le devis et la facture. Le papier l'était déjà (§378). Les écrans passent à l'encre par une règle unique de `globals.css`, posée sur les cinq écrans de la pièce et sur le bandeau de mise en forme ; l'exemple d'une case vide passe à l'encre en italique. Restent à leur couleur : l'or, le vert pin, un bouton éteint, la barre du bas, et les écrans voisins (paiement, avoir, impayée, mise en demeure, retour du client). Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
+
 ## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 Sa demande : sur la facture, le même bandeau que le devis, et déplacer les lignes en restant appuyé, « tout pareil » ; et le lien du courriel qui ne se touche pas. Le bandeau y était déjà (vu à l'écran) ; le glissé est fait, bloc par bloc, par la règle du devis (`poserLaLigneSurLaFacture`) ; le lien vient de `mailto:`, et sa racine (la pièce part de Cause, par Brevo) est sa décision du 20 septembre (`docs/A-FAIRE.md` §16), débloquée le 4 décembre : c'est le lot suivant, planche d'abord. La revue indépendante a fait sortir deux recopies du devis (l'écriture du glissé, l'état du geste), désormais partagées. Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.

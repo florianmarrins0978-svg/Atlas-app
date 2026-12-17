@@ -42379,3 +42379,53 @@ d'abord), `scripts/test-glisser-ligne-facture-db.ts` (la base sous
 `scripts/test-glisser-ligne-facture-e2e.ts` (souris et doigt, vu rouge 8 fois
 sur 9 sur l'écran d'avant), la fiche `facture-ligne-deplacer` du mode d'emploi.
 Le détail du lot : `docs/lot-facture-comme-le-devis.md`.
+
+## §728 : Le devis et la facture s'écrivent à l'encre, l'écran comme le papier
+
+**Sa demande du 17 décembre 2026 :** *« pour la facture et le devis il faut
+que tout soit écrit en noir minimum rien en gris »*.
+
+**Ce qui a été mesuré, pas supposé.** Le papier l'était déjà : les PDF du devis
+et de la facture ne portent que deux couleurs de texte, l'encre `#1c1c1a` et
+l'or `#b98b47` (§378, `teintesDe`). Les écrans, non : « Qté », « Prix
+unitaire HT », « Total HT », « Règlements reçus », « Devis établi par »
+s'écrivaient en `colors.muted` (`#8a8578`) ou `colors.inkSoft` (`#4a4a44`),
+environ cent trente emplois dans une trentaine de fichiers, et l'exemple d'une
+case vide prenait le gris du navigateur.
+
+**La règle vit une fois, dans `globals.css`** (`.atlas-a-l-encre`) : sur la
+pièce, `--atlas-muted`, `--atlas-inkSoft` et `--muted` valent l'encre de la
+charte posée. C'est le geste des chartes (`variablesCharte`) réduit à deux
+teintes, donc sur Nuit et Sylve le texte suit l'encre claire. Les écrans
+gardent leurs noms de teinte : recopier cent trente `colors.ink` aurait laissé
+la règle nulle part, et la case suivante l'aurait oubliée. Le jour où il veut
+une nuance, elle se repose là.
+
+**Où elle est posée** : la racine des cinq écrans (devis complet, facture,
+« Facture » des ajouts, page du devis au client, page de la facture au
+client), et le bandeau de mise en forme, monté par un portail sur `body` donc
+hors de l'écran (`BandeauMiseEnForme.tsx`).
+
+**L'exemple d'une case vide passe à l'encre, en italique** : sa règle du
+24 novembre 2026, *« ce que tu veux faire ressortir, soit tu modifies la
+police, soit tu mets en gras »*. Le sélecteur pèse (0,1,2), plus que
+`.atlas-case::placeholder` et `.atlas-recherche::placeholder` (0,1,1).
+
+**Ce qui ne bouge pas** : l'or et le vert pin (ses couleurs, pas des gris,
+comme au §378), un bouton éteint (en noir il aurait l'air appuyable), la barre
+du bas (la même sur tous les écrans), et les écrans voisins de la facture
+(paiement, avoir, impayée, mise en demeure) comme l'écran de retour du client,
+qui ne sont pas la pièce.
+
+**Ce que la correction a supprimé** : aucun code, parce qu'aucune couche ne
+compensait le gris ; deux commentaires faux de `document-commun.ts` (« l'acompte
+en gris ») disent désormais l'encre.
+
+**Ce qui le tient.** `scripts/test-devis-facture-a-l-encre-e2e.ts` lit ce que
+le navigateur peint (couleur, opacité, fond) sur les cinq écrans et dans le
+bandeau, liste des polices ouverte, et refuse tout gris par la règle de
+`estGris` (`scripts/_couleurs-du-texte-pdf.ts`) ; vu rouge sur ses neuf cas
+avant la règle. Côté papier, `test-devis-pdf.ts` et `test-facture-pdf.ts`
+refusent un texte gris, acomptes et remise compris, vus rouges en remettant
+l'ancienne étiquette `#6b6b5c`. Le détail du lot :
+`docs/lot-devis-facture-a-l-encre.md`.

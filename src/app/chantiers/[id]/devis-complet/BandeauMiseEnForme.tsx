@@ -504,7 +504,10 @@ export function BandeauMiseEnForme({
     <div
       ref={racine}
       data-fs-bandeau=""
-      className="atlas-colonne-fixe"
+      // Monté hors de l'écran (un portail sur `body`), le bandeau ne reçoit
+      // pas la règle de la pièce : il la porte lui-même (`globals.css`, « le
+      // devis et la facture s'écrivent à l'encre »).
+      className="atlas-a-l-encre atlas-colonne-fixe"
       style={{
         bottom: 0,
         zIndex: 60,

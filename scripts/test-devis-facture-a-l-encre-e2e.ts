@@ -1,0 +1,286 @@
+/**
+ * ─── LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE, RIEN EN GRIS ─────────────
+ *
+ * Sa demande du 17 décembre 2026 : *« pour la facture et le devis il faut que
+ * tout soit écrit en noir minimum rien en gris si c pas le cas il faut
+ * corriger »*.
+ *
+ * La suite ouvre, sous le compte de démonstration, les cinq écrans où le
+ * devis et la facture s'écrivent ou se lisent : le devis à écrire, la
+ * facture, la facture à corriger, et les deux pages que le client ouvre par
+ * son lien. Le bandeau de mise en forme, monté hors de l'écran (un portail
+ * sur `body`), se lit aussi, ouvert du doigt sur une description.
+ *
+ * Ce qu'elle lit est ce que le navigateur PEINT (`getComputedStyle`), jamais
+ * le code : la couleur de chaque texte, fondue dans son opacité et posée sur
+ * son fond réel. Un gris se reconnaît par la règle des documents du
+ * comptable (`estGris`, `_couleurs-du-texte-pdf.ts`), la même pour le papier
+ * et l'écran : deux règles du gris finiraient par diverger.
+ *
+ * Ce qui n'est PAS du gris, et ce qu'elle laisse donc passer :
+ * - l'accent de l'appli (le vert pin, `colors.rust`) : une couleur, presque
+ *   l'encre, que la règle des documents prendrait pour un gris ;
+ * - l'or et les couleurs de signal (brouillon, envoyée, à régler) ;
+ * - un texte clair posé sur un aplat (un bouton plein) ;
+ * - un bouton éteint (`disabled`) : en noir, il aurait l'air d'appuyable ;
+ * - la barre du bas, qui n'est pas la pièce : elle est la même partout.
+ *
+ * Et l'exemple d'une case vide s'écrit à l'encre lui aussi, en italique,
+ * pour ne pas se lire comme une case remplie.
+ *
+ * **Sait échouer** : sur le code d'avant, chaque écran rougit en nommant ses
+ * textes gris (« Qté », « Prix unitaire HT », « Total HT »…).
+ */
+import assert from "node:assert/strict";
+import { eq } from "drizzle-orm";
+import type { Page } from "playwright";
+import { lancerNavigateur } from "./e2e-browser";
+import { pool, db } from "../src/server/db/client";
+import { users, membresEntreprise } from "../src/server/db/schema";
+import * as clientsRepo from "../src/server/repositories/clients";
+import * as chantiersRepo from "../src/server/repositories/chantiers";
+import * as devisRepo from "../src/server/repositories/devis";
+import * as prixRepo from "../src/server/repositories/lignes-prix";
+import { ajouterLigneDeFacture, emettreFacture, majLigneDeFacture, terminerChantier } from "../src/server/repositories/factures";
+import { creerEnvoi } from "../src/server/repositories/envois-devis";
+import { creerEnvoiFacture } from "../src/server/repositories/envois-factures";
+import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { colors } from "../src/lib/design-tokens";
+import { estGris } from "./_couleurs-du-texte-pdf";
+import { ADRESSE } from "./_adresse";
+
+const BASE = ADRESSE;
+let echecs = 0;
+async function cas(nom: string, verifier: () => Promise<void>) {
+  try {
+    await verifier();
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.error(`  ✗ ${nom}\n    ${(e as Error).message}`);
+  }
+}
+
+/** « var(--atlas-rust, #2f3b2f) » → « #2f3b2f » : la valeur peinte sans charte posée. */
+const repli = (jeton: string) => (jeton.match(/#[0-9a-f]{6}/i)?.[0] ?? jeton).toLowerCase();
+/** L'accent de l'appli : une couleur, pas un gris (voir l'en-tête). */
+const ACCENTS = [repli(colors.rust), repli(colors.rustDeep)];
+
+type Texte = { texte: string; couleur: string; italique: boolean; exemple: boolean };
+
+/**
+ * Chaque texte visible de la page (ou du seul `portee`), avec la couleur que
+ * l'œil reçoit : la teinte du texte fondue dans son opacité, sur le premier
+ * fond opaque derrière lui. Les exemples des cases vides et les valeurs des
+ * cases remplies en font partie.
+ *
+ * **Écrit en chaîne, jamais en fonction** : `tsx` nomme les fonctions avec
+ * un auxiliaire `__name` qui n'existe pas dans la page, et l'évaluation y
+ * tomberait sur « __name is not defined » (`e2e-browser.ts`, même raison).
+ */
+const RELEVE_DANS_LA_PAGE = `(function (portee) {
+  var racine = portee ? document.querySelector(portee) : document.body;
+  if (!racine) return [];
+  function rgba(s) {
+    var m = (s.match(/[\\d.]+/g) || ["0", "0", "0", "1"]).map(Number);
+    return { r: m[0], g: m[1], b: m[2], a: m[3] === undefined ? 1 : m[3] };
+  }
+  function lum(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function L(c) { return 0.2126 * lum(c.r) + 0.7152 * lum(c.g) + 0.0722 * lum(c.b); }
+  function hexa(c) { return "#" + [c.r, c.g, c.b].map(function (v) { return Math.round(v).toString(16).padStart(2, "0"); }).join(""); }
+  function opacite(el) { var op = 1; for (var e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity); return op; }
+  function fondDe(el) {
+    for (var e = el; e; e = e.parentElement) { var f = rgba(getComputedStyle(e).backgroundColor); if (f.a > 0.5) return f; }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  }
+  function ecarte(el) {
+    return !!el.closest(".atlas-nav-basse") || !!el.closest("svg") || !!el.closest(":disabled, [aria-disabled='true']");
+  }
+  // Un texte plus clair que son fond est posé sur un aplat : ce n'est pas
+  // un gris sur la page, c'est l'écriture d'un bouton plein.
+  function peint(el, couleur, enPlus) {
+    var c = rgba(couleur); var fond = fondDe(el); var a = c.a * opacite(el) * enPlus;
+    var vu = { r: c.r * a + fond.r * (1 - a), g: c.g * a + fond.g * (1 - a), b: c.b * a + fond.b * (1 - a) };
+    return L(vu) > L(fond) ? null : hexa(vu);
+  }
+  var sortie = []; var vus = new Set();
+  var marche = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  for (var n = marche.nextNode(); n; n = marche.nextNode()) {
+    var texte = (n.textContent || "").replace(/\\s+/g, " ").trim();
+    var el = n.parentElement;
+    if (!texte || !el || vus.has(el) || ecarte(el)) continue;
+    vus.add(el);
+    var cs = getComputedStyle(el); var boite = el.getBoundingClientRect();
+    if (cs.visibility === "hidden" || boite.width === 0 || boite.height === 0 || opacite(el) === 0) continue;
+    var couleur = peint(el, cs.color, 1);
+    if (couleur) sortie.push({ texte: texte.slice(0, 60), couleur: couleur, italique: cs.fontStyle === "italic", exemple: false });
+  }
+  racine.querySelectorAll("input, textarea, select").forEach(function (champ) {
+    if (["checkbox", "radio", "hidden", "file", "range", "color"].indexOf(champ.type) >= 0 || ecarte(champ)) return;
+    var boite = champ.getBoundingClientRect();
+    if (boite.width === 0 || boite.height === 0 || opacite(champ) === 0) return;
+    if (champ.value) {
+      var c1 = peint(champ, getComputedStyle(champ).color, 1);
+      if (c1) sortie.push({ texte: String(champ.value).slice(0, 60), couleur: c1, italique: false, exemple: false });
+    } else if (champ.placeholder) {
+      var ph = getComputedStyle(champ, "::placeholder");
+      var c2 = peint(champ, ph.color, Number(ph.opacity || 1));
+      if (c2) sortie.push({ texte: champ.placeholder.slice(0, 60), couleur: c2, italique: ph.fontStyle === "italic", exemple: true });
+    }
+  });
+  return sortie;
+})`;
+
+async function textesPeints(page: Page, portee: string | null = null): Promise<Texte[]> {
+  return (await page.evaluate(`${RELEVE_DANS_LA_PAGE}(${JSON.stringify(portee)})`)) as Texte[];
+}
+
+/** Les textes gris d'un relevé, en une ligne chacun ; vide quand tout est à l'encre. */
+function gris(releve: Texte[]): string[] {
+  return releve
+    .filter((t) => estGris(t.couleur) && !ACCENTS.includes(t.couleur))
+    .map((t) => `« ${t.texte} » en ${t.couleur}${t.exemple ? " (exemple d'une case vide)" : ""}`);
+}
+
+/** Un relevé vide ne prouve rien : il faut du texte, et de l'encre parmi lui. */
+function relevePlein(releve: Texte[], minimum: number) {
+  assert.ok(releve.length >= minimum, `seulement ${releve.length} textes relevés : l'écran n'était pas posé`);
+  assert.ok(
+    releve.some((t) => t.couleur === repli(colors.ink)),
+    "aucun texte à l'encre relevé : la mesure ne lit pas ce qu'elle croit"
+  );
+}
+
+async function ouvrir(page: Page, chemin: string) {
+  await page.goto(`${BASE}${chemin}`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => !document.body.innerText.includes("CHARGEMENT"), null, { timeout: 20_000 }).catch(() => {});
+  await page.waitForTimeout(400);
+}
+
+async function main() {
+  const [demo] = await db.select().from(users).where(eq(users.email, "demo@atlas.local")).limit(1);
+  if (!demo) throw new Error("le compte de démonstration est absent : la base n'est pas amorcée");
+  const [m] = await db
+    .select({ e: membresEntreprise.entrepriseId })
+    .from(membresEntreprise)
+    .where(eq(membresEntreprise.utilisateurId, demo.id))
+    .limit(1);
+  const ctx = { utilisateurId: demo.id, entrepriseId: m!.e };
+  const suffixe = Date.now();
+
+  // Un devis à écrire : deux lignes, sans prix pour l'une (l'exemple « 0,00 »).
+  const clientA = await clientsRepo.creerClient(ctx, { nom: `Encre devis ${suffixe}`, telephone: "06 79 98 45 14" });
+  const chantierA = await chantiersRepo.creerChantier(ctx, { nom: `Encre devis ${suffixe}`, clientId: clientA.id, adresseChantier: "10 rue des Lilas, Nantes" });
+  await prixRepo.ajouterLignePrix(ctx, chantierA.id, "Taille de la haie", "450.00");
+  await prixRepo.ajouterLignePrix(ctx, chantierA.id, "Évacuation des déchets verts", "250.00");
+  await devisRepo.getOuCreerDevisBrouillon(ctx, chantierA.id);
+
+  // Une facture d'un devis parti, en brouillon, avec un travail en plus ; et
+  // le lien que le client du devis ouvre.
+  const clientB = await clientsRepo.creerClient(ctx, { nom: `Encre facture ${suffixe}`, telephone: "06 79 98 45 14" });
+  const chantierB = await chantiersRepo.creerChantier(ctx, { nom: `Encre facture ${suffixe}`, clientId: clientB.id, adresseChantier: "10 rue des Lilas, Nantes" });
+  await prixRepo.ajouterLignePrix(ctx, chantierB.id, "Tonte de la pelouse", "300.00");
+  await prixRepo.ajouterLignePrix(ctx, chantierB.id, "Taille de la haie", "450.00");
+  const devisB = await devisRepo.getOuCreerDevisBrouillon(ctx, chantierB.id);
+  await devisRepo.envoyerDevis(ctx, devisB.id);
+  const maintenant = new Date();
+  const envoiDevis = await creerEnvoi(
+    ctx,
+    {
+      chantierId: chantierB.id,
+      devisId: devisB.id,
+      canal: "sms",
+      datesProposees: [5, 9].map((n) => versJourIso(ajouterJours(maintenant, n))),
+      contenuDevis: `devis-encre-${suffixe}`,
+    },
+    maintenant
+  );
+  const factureB = await terminerChantier(ctx, chantierB.id);
+  const enPlus = await ajouterLigneDeFacture(ctx, factureB.id, null);
+  if (!enPlus.ok) throw new Error(`Montage : le travail en plus est refusé (${enPlus.raison}).`);
+  await majLigneDeFacture(ctx, factureB.id, enPlus.ligne.id, { libelle: "Dessouchage", quantite: "1", prixUnitaire: "120" });
+
+  // Une facture émise, et le lien que son client ouvre.
+  const clientC = await clientsRepo.creerClient(ctx, { nom: `Encre émise ${suffixe}`, telephone: "06 79 98 45 14" });
+  const chantierC = await chantiersRepo.creerChantier(ctx, { nom: `Encre émise ${suffixe}`, clientId: clientC.id, adresseChantier: "10 rue des Lilas, Nantes" });
+  await prixRepo.ajouterLignePrix(ctx, chantierC.id, "Élagage du tilleul", "800.00");
+  const devisC = await devisRepo.getOuCreerDevisBrouillon(ctx, chantierC.id);
+  await devisRepo.envoyerDevis(ctx, devisC.id);
+  const factureC = await terminerChantier(ctx, chantierC.id);
+  await emettreFacture(ctx, factureC.id);
+  const envoiFacture = await creerEnvoiFacture(ctx, factureC.id, "sms", new Date());
+
+  const navigateur = await lancerNavigateur();
+  const contexte = await navigateur.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true });
+  const page = await contexte.newPage();
+  try {
+    await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+    await page.fill('input[name="email"]', "demo@atlas.local");
+    await page.fill('input[name="password"]', "demo1234");
+    await page.click('button[type="submit"]');
+    await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
+
+    const ecrans: [string, string, number][] = [
+      ["le devis à écrire", `/chantiers/${chantierA.id}/devis-complet`, 40],
+      ["la facture", `/chantiers/${chantierB.id}/facture`, 25],
+      ["la facture à corriger", `/chantiers/${chantierB.id}/facture/travaux-supplementaires`, 25],
+      ["la facture émise", `/chantiers/${chantierC.id}/facture`, 15],
+      ["le devis chez le client", `/devis/${envoiDevis.jeton}`, 10],
+      ["la facture chez le client", `/factures/${envoiFacture.jeton}`, 10],
+    ];
+    for (const [nom, chemin, minimum] of ecrans) {
+      await cas(`${nom} : rien n'est écrit en gris`, async () => {
+        await ouvrir(page, chemin);
+        const releve = await textesPeints(page);
+        relevePlein(releve, minimum);
+        const enGris = gris(releve);
+        assert.equal(enGris.length, 0, `${enGris.length} textes en gris sur ${chemin} : ${enGris.join(", ")}`);
+      });
+    }
+
+    await cas("l'exemple d'une case vide est à l'encre, en italique, pour ne pas se lire rempli", async () => {
+      await ouvrir(page, `/chantiers/${chantierA.id}/devis-complet`);
+      const exemples = (await textesPeints(page)).filter((t) => t.exemple);
+      assert.ok(exemples.length >= 3, `seulement ${exemples.length} cases vides relevées sur le devis`);
+      const droits = exemples.filter((t) => !t.italique).map((t) => `« ${t.texte} »`);
+      assert.equal(droits.length, 0, `des exemples de cases vides ne sont pas en italique : ${droits.join(", ")}`);
+    });
+
+    for (const [nom, chemin] of [
+      ["le devis", `/chantiers/${chantierA.id}/devis-complet`],
+      ["la facture", `/chantiers/${chantierB.id}/facture/travaux-supplementaires`],
+    ] as const) {
+      await cas(`le bandeau de mise en forme, ouvert sur ${nom}, n'écrit rien en gris`, async () => {
+        await ouvrir(page, chemin);
+        const zone = page.locator("[data-fs-zone]").first();
+        assert.ok((await zone.count()) > 0, "aucune description à mettre en forme sur l'écran");
+        await zone.scrollIntoViewIfNeeded();
+        await zone.tap();
+        await page.locator("[data-fs-bandeau]").first().waitFor({ state: "visible", timeout: 10_000 });
+        // La liste des polices s'ouvre aussi : « comme Arial » y est écrit
+        // sous chaque nom, et c'est là que le bandeau avait son gris.
+        await page.locator('[data-fs-bandeau] button[aria-label="Police"]').first().tap();
+        await page.locator('[data-fs-bandeau] [role="group"][aria-label="Police"]').first().waitFor({ state: "visible", timeout: 10_000 });
+        const releve = await textesPeints(page, "[data-fs-bandeau]");
+        assert.ok(releve.length >= 6, `seulement ${releve.length} textes relevés dans le bandeau`);
+        assert.ok(releve.some((t) => t.texte.startsWith("comme ")), "la liste des polices ne montre aucun « comme … » : la mesure ne lit pas la liste");
+        const enGris = gris(releve);
+        assert.equal(enGris.length, 0, `des textes du bandeau sont en gris : ${enGris.join(", ")}`);
+      });
+    }
+  } finally {
+    await navigateur.close();
+    await pool.end();
+  }
+
+  if (echecs > 0) {
+    console.error(`\n${echecs} cas en échec.`);
+    process.exit(1);
+  }
+  console.log("\nLe devis et la facture s'écrivent à l'encre.");
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

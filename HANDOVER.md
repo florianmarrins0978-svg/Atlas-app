@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026)
+
+`ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`. Avant d'y toucher :
+
+- **la règle vit dans `globals.css`, une fois** (`.atlas-a-l-encre`) : sur la pièce, `muted` et `inkSoft` valent l'encre de la charte. Un écran ou un texte neuf du devis ou de la facture écrit avec ses teintes habituelles ; il ne recopie pas `colors.ink` ;
+- **la classe se pose sur la RACINE de l'écran** (devis complet, facture, « Facture » des ajouts, devis et facture chez le client) ; ce qui sort de l'écran par un portail la porte lui-même, comme `BandeauMiseEnForme` ;
+- **l'exemple d'une case vide est à l'encre, en italique** : un exemple neuf n'a rien à faire, le sélecteur de la pièce pèse plus que ceux des cases ;
+- **ce qui reste à sa couleur** : l'or, le vert pin, un bouton éteint, la barre du bas. `test-devis-facture-a-l-encre-e2e` les épargne par leur nom ; une teinte neuve se décide avec lui avant d'entrer dans cette liste.
+
 ## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026)
 
 `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`. Avant d'y toucher :
