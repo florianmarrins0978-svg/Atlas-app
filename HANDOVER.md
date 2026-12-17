@@ -48,7 +48,7 @@
 - **un nombre tapé se lit par `chiffreCanonique` de `src/lib/chiffre-saisi.ts`** (vague 2, 17 décembre, `ARCHITECTURE.md` §724) : espaces et point des milliers, euro, HT, TTC lus ; « 1e3 », « 0x10 », « 12/03 », « 12 50 » refusés. `montantLu` (un prix : positif, plafonné, deux décimales), `montantSaisi` (un ticket) et `nombreDeLigneLu` (une ligne de devis, dont le dépôt écrit ce qu'il a lu) s'écrivent dessus. Un lecteur neuf l'appelle, il ne retire pas les caractères lui-même. Le « % » n'en est pas une unité : un taux ne doit pas devenir un montant ;
 - **un paiement reçu s'écrit tel que son refus l'a lu** : `refusDuPaiement`, `refusDuReglementRecu` et `paiements-facture.ts` lisent par `montantLu`, et l'écriture garde sa chaîne. Plus de `Number(montant).toFixed(2)` sur un montant (« 1,005 » s'écrivait 1,00) ;
 - **le chiffrage proposé compte sa TVA par `totauxAvecReduction`**, la règle du devis, et arrondit chaque part avant la suivante (`moteur.ts`) ;
-- **la suite** : le cas 5 de `docs/doublons-et-rustines.md` (onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA), puis les cas 6 à 10. Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge et la vérification de ceux qui s'en servent. Document de la vague 2 : `docs/vague-2-argent.md`.
+- **la suite** : le cas 5 de `docs/doublons-et-rustines.md` (onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA), puis les cas 6 à 10. Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge et la vérification de ceux qui s'en servent. Document de la vague 2 : `docs/lot-vague-2-argent.md`.
 
 ## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
 

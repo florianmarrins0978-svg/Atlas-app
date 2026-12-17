@@ -4,9 +4,68 @@
 lui (`docs/prompt-vague-suivante-doublons.md`). Chaque affirmation porte le
 fichier qui la fonde.
 
-**État : le code des quatre cas est commité sur la branche de la session, la
-batterie attend son « oui ».** Niveau 3 (argent, `npm run niveau`). Rien n'est
-sur `main`. Les chiffres de la batterie s'écriront en §7.
+**État : le code des quatre cas, les corrections de la relecture et les vrais
+tests sont faits sur la branche de la session ; la batterie entière suit.**
+Niveau 3 (argent, `npm run niveau`). Rien n'est sur `main`. Les chiffres de la
+batterie s'écriront en §7.
+
+## La demande
+
+> « Je veux du code propre pour chaque élément. »
+
+> « qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. » (16 décembre)
+
+> « je ne veux pas de doublons, de rustine, et chaque correction doit être faite à la racine avec des vérifications. Dès qu'il y a une modification, il doit y avoir une vérification que ça n'ait pas cassé quelque chose d'autre ailleurs. » (17 décembre)
+
+Et sur ce lot, le 17 décembre :
+
+> « Tous corriger à la racine pas de doublon et pas de rustine ? Vérification que tout fonctionne et que rien n'a été casser ailleurs ? »
+
+> « Je veux que tu fasse de réels test »
+
+Le périmètre vient du prompt de la vague suivante, qu'il a relayé : les cas 1 à
+4 de `docs/doublons-et-rustines.md` (le chiffrage qui ne s'additionne pas, le
+paiement écrit par `toFixed`, le prix « 1 234,56 » qui devient 0, le ticket
+« 12/03 » qui vaut 1 203 €), et le 5 s'il tient dans la même vague.
+
+## Les inventaires
+
+| Liste | Commande qui l'a tirée du code | Nombre |
+|---|---|---|
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 36 |
+| écrans atteints | `npm run niveau` | 87 (les écrans à adresse variable, comme le devis complet d'un chantier, n'y sont pas nommés) |
+| suites sans navigateur qui importent le code touché | `grep -rlE "chiffre-saisi\|montant-ecrivable\|ligne-ouverte-devis\|repositories/lignes-prix\|import-tarifs\|achat-tva\|montant-de-ligne" scripts/test-*.ts \| grep -vc -- "-e2e"` | 97, jouées une à une sur une base montée ici : 97 vertes |
+| suites navigateur qui l'importent | la même, avec `grep -c -- "-e2e"` | 17, dans la batterie ; 3 jouées avant elle (ci-dessous) |
+| ce qui emploie le dépôt des lignes de devis | `git grep -l "nombreDeLigneLu\\|repositories/lignes-prix" -- src scripts` | 118 |
+| ce qui emploie le dépôt des paiements | `git grep -l "repositories/paiements-facture" -- src scripts` | 46 |
+| ce qui emploie les deux refus de paiement | `git grep -l "exigibilite-tva\\|acomptes-facture" -- src scripts` | 39 |
+| ce qui emploie la lecture d'un nombre tapé | `git grep -l "chiffre-saisi" -- src scripts` | 17 |
+| ce qui emploie `montantLu` | `git grep -l "import-tarifs" -- src scripts` | 21 |
+| ce qui emploie `montantSaisi` | `git grep -l "achat-tva" -- src scripts` | 20 |
+| ce qui emploie la ligne ouverte | `git grep -l "ligneOuverteAEcrire" -- src scripts` | 4 |
+| ce qui emploie le chiffrage | `git grep -l "chiffrage/moteur" -- src scripts` | 2 |
+| les écrans de paiement et ce qui les cite | `git grep -l "EnAttenteDePaiement\\|PaiementClient" -- src scripts` | 9 |
+| noms supprimés encore cités | `git grep -n "nombreDeLigneAdmis\\|exigerNombresDeLigne\\|montantPropre" -- src scripts` | 0 |
+| lectures à la main d'un nombre qui restent (cas 5) | `git grep -nE "replace\(\",\", \"\.\"\)" -- src` | 61 |
+| lectures par `Number(String(…))` dans `src/lib` | `git grep -n "Number(String(" -- src/lib` | 9 |
+| écrans regardés | `npm run voir`, après la batterie | 3 : le devis complet, le paiement d'une facture, Ma TVA |
+
+## Ce que chaque modification peut casser ailleurs
+
+| Modification | Le même défaut ailleurs | Qui l'emploie | Ce qui y a été joué |
+|---|---|---|---|
+| cas 1 : le chiffrage compte sa TVA par `totauxAvecReduction` | `git grep -nE "\.times\(.*(taux\|Tva)" -- src/server src/lib` : 15 calculs de TVA ; lus, les contrats d'entretien (2), le papier, l'avoir : chacun part d'un montant déjà au centime, pas le même défaut ; les autres (acomptes, remises, le devis lui-même) non relus un par un | `git grep -l "chiffrage/moteur" -- src scripts` : 2 | `test-chiffrage-qui-s-additionne` : 27 718 sur 64 960 rouges, puis 0 ; `tsc`, lint, gardes |
+| cas 2 : le paiement s'écrit tel que son refus l'a lu (`montantLu`) | `git grep -n "Number(.*).toFixed(2)" -- src/server/repositories` : 0 | `git grep -l "repositories/paiements-facture" -- src scripts` : 46 | `test-paiements-facture-db` rouge sur c1a02de, vert sur la branche (21 sur 21) ; 8 suites sans base ; les 97 suites ; `test-tva-au-paiement-e2e` 9 sur 9 ; `test-montants-tapes-e2e` (« 1e3 », « 1,005 ») |
+| cas 3 : `chiffreCanonique` lit les milliers et les unités, refuse « 1e3 » | `git grep -nE "replace\(\",\", \"\.\"\)" -- src` : 61 lectures à la main, le cas 5 | `git grep -l "chiffre-saisi" -- src scripts` : 17 | `test-chiffre-saisi` rouge puis vert ; 35 suites sans base ; les 97 suites ; `test-montants-tapes-e2e` (le prix d'une ligne), `test-ligne-ouverte-devis-e2e` 6 sur 6 |
+| cas 4 : le ticket lit par `chiffreCanonique` | `git grep -n "replace(/\[^0-9" -- src` : 1, la saisie de la répartition de la main d'œuvre, inscrite au cas 5 | `git grep -l "achat-tva" -- src scripts` : 20 | `test-achat-tva` rouge puis vert ; 12 suites sans base ; `test-montants-tapes-e2e` (le ticket) |
+| les deux écrans de paiement lisent par `montantLu` | `git grep -n "Number(montant" -- src/app` : 2, chacun met en forme un montant de la base, aucun ne lit une saisie | `git grep -l "EnAttenteDePaiement\\|PaiementClient" -- src scripts` : 9 | `test-tva-au-paiement-e2e` 9 sur 9 (« 1 000 » allume, « 1e3 » grise) ; `test-montants-tapes-e2e` |
+| relecture : le contrôle d'une ligne de devis lit et rend ce qu'il a lu (`nombreDeLigneLu`), le dépôt l'écrit | `git grep -n "Number(String(" -- src/lib` : 9 lectures de quantités dictées ou rendues par l'IA, le cas 5 | `git grep -l "nombreDeLigneLu\\|repositories/lignes-prix" -- src scripts` : 118 | `test-nombres-de-ligne-db` rouge puis vert ; `test-chiffre-saisi` ; les 97 suites, vertes |
+| relecture : la ligne ouverte lit par `chiffreCanonique` | `git grep -n "Number(String(ligne" -- src` : 0 | `git grep -l "ligneOuverteAEcrire" -- src scripts` : 4 | `test-ligne-ouverte-devis` rouge puis vert ; `test-montants-tapes-e2e`, la ligne ouverte rouge sur 02bf24a, verte sur la branche ; `test-ligne-ouverte-devis-e2e` 6 sur 6 |
+| relecture : les unités se lisent dans tout ordre (`UNITES_AUTOUR`) | `git grep -n "UNITES_AUTOUR" -- src` : 2, sa définition et son emploi | `git grep -l "chiffre-saisi" -- src scripts` : 17 | `test-chiffre-saisi` rouge puis vert ; `test-import-tarifs`, `test-import-tarifs-db`, dans les 97 |
+| relecture : la déclaration du pansement du « % » | `git grep -n "pansement assumé" -- src` : 11, chacun avec sa ligne dans `TODO.md` | `git grep -l "achat-tva" -- src scripts` : 20 | `test-pas-de-pansement` vert ; rien ne change à l'exécution |
+
+Et partout : `npx tsc --noEmit` à 0, ESLint à 0 sur les fichiers touchés, les
+cinq gardes et `verifier:memoire` verts.
 
 ---
 
@@ -77,7 +136,7 @@ ceux qui s'en servaient **avant** la correction suivante.
 montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les
 problèmes soient corrigés. »* Aucun paiement déjà écrit n'est réécrit.
 
-## 3 bis. Trouvé par la relecture indépendante, et corrigé
+## 3 bis. Ce que la première relecture a fait corriger
 
 Avant de lancer la batterie, une relecture menée par un autre agent, sans mes
 conclusions sous les yeux, a repris le lot. Chaque point a été vérifié dans le
@@ -96,6 +155,21 @@ code avant d'être cru, et chacun a eu son test rouge avant sa correction.
 texte juste avant et rend le bon message ; un « "" » qui passerait quand même
 serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont
 appelés que par ce dépôt.
+
+## La revue indépendante
+
+Deux relectures. La première, avant que le skill `revue-des-oublis` arrive sur
+`main` : un agent sans mes conclusions, qui a reçu le diff et la demande. La
+seconde, par le skill lui-même, sur le lot fini.
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |
+|---|---|---|
+| première : les lectures d'un nombre que le lot laisse à côté de celles qu'il fond (`git grep -n "Number(" -- src/lib/montant-ecrivable.ts src/lib/ligne-ouverte-devis.ts`) | 2 : le contrôle d'une ligne de devis et la ligne ouverte lisaient encore par `Number()`, et le cas 3 avait décalé le premier de son montant | vérifiées dans le code, corrigées à la racine avec leur test rouge (§3 bis) |
+| première : les tests qui ne rougiraient pas sur l'ancien code | 2 : « 12/03 » à l'écran (déjà grisé avant), « 1e3 » en base (refusé par le reste dû) | vérifiées en relisant l'ancien code, rendues discriminantes, rouges prouvés sur c1a02de |
+| première : ce que `montantLu` lisait avant le cas 3 | 1 : « HT 400 », « 400 HT € » refusés ; et « 1 250 ,00 », « 1 2 5 0,00 » | les unités élargies ; les deux autres gardés refusés, avec leur raison (§5) |
+| première : les pansements déclarés du lot | 1 : le « % » ne vaut pas que pour le taux | la déclaration corrigée, dans le code et `TODO.md` |
+| première : ce qui s'écrit sans être relu (`git grep -n "?? \"\"" -- src/server/repositories/paiements-facture.ts`) | 1 : `montantLu(…) ?? ""`, trois fois | écarté, avec sa raison (ci-dessus) |
+| première : les lecteurs d'un nombre que l'inventaire ne liste pas | 1 : cinq lecteurs, dont deux faux sur de l'argent | inscrits au cas 5 de l'inventaire |
 
 ## 4. Fait autrement que le prompt, et pourquoi
 
@@ -194,6 +268,11 @@ appelés que par ce dépôt.
 | `test-nombres-de-ligne-db.ts` | **rouge** avant la correction de la relecture (le texte reçu partait tel quel, et PostgreSQL refusait « 1 234,56 », « 1,5 », « 400 € » et « HT 400 »), **vert** après |
 | `test-montants-tapes-e2e.ts` (neuf, ses gestes au navigateur) | sur c1a02de, **4 rouges** : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, **la ligne ouverte rouge** (rien d'écrit) ; sur la branche, **5 sur 5 verts**, joués avec `test-tva-au-paiement-e2e` (9 sur 9, l'étape « 1e3 » comprise) et `test-ligne-ouverte-devis-e2e` (6 sur 6) |
 | écrans à regarder (`npm run voir`) | le devis complet (« 1 234,56 » dans un prix), le paiement d'une facture, Ma TVA (en attente de paiement, un ticket) |
+
+## La mesure
+
+- trouvé par la revue : 8 (la première relecture ; une écartée avec sa raison)
+- trouvé par le patron après livraison : 0
 
 ## 8. Ce qui reste ouvert, et qui le tranche
 

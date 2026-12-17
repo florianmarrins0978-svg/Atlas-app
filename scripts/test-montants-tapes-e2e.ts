@@ -12,7 +12,7 @@ import { emettreFacture, terminerChantier } from "../src/server/repositories/fac
 import { ADRESSE } from "./_adresse";
 
 // UN MONTANT TAPÉ, PAR LE DOIGT DU PATRON, SUR LES TROIS ÉCRANS QUI L'ÉCRIVENT
-// (vague 2 des doublons, 17 décembre 2026, `docs/vague-2-argent.md`).
+// (vague 2 des doublons, 17 décembre 2026, `docs/lot-vague-2-argent.md`).
 //
 // Sa demande, devant des suites sans base et un contrôle des types : *« je veux
 // que tu fasses de réels tests »*. Les règles se tiennent sans navigateur

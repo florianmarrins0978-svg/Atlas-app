@@ -42004,7 +42004,7 @@ parade ne marche pas, et on le lui dit.
 
 ## §724 : Un nombre tapé se lit par une seule règle, et ce qui s'écrit est ce qui a été lu
 
-**La vague 2 des doublons, le 17 décembre 2026** (`docs/vague-2-argent.md`).
+**La vague 2 des doublons, le 17 décembre 2026** (`docs/lot-vague-2-argent.md`).
 Mesuré avant d'y toucher : un même texte tapé donnait cinq résultats selon
 l'écran. « 1 234,56 » valait 0 dans le prix d'une ligne de devis et 1 234,56 €
 sur l'écran des prix ; « 12/03 » valait 1 203 € sur un ticket ; « 1e3 » passait

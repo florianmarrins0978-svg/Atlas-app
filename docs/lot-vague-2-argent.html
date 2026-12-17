@@ -59,7 +59,173 @@
 <main>
 <h1 id="doublons-et-rustines-vague-2-argent--fait-et-ce-qui-a-été-fait-autrement">Doublons et rustines, vague 2 (argent) : fait, et ce qui a été fait autrement</h1>
 <p><strong>Le 17 décembre 2026.</strong> En réponse au prompt de la vague suivante, relayé par lui (<code>docs/prompt-vague-suivante-doublons.md</code>). Chaque affirmation porte le fichier qui la fonde.</p>
-<p><strong>État : le code des quatre cas est commité sur la branche de la session, la batterie attend son « oui ».</strong> Niveau 3 (argent, <code>npm run niveau</code>). Rien n'est sur <code>main</code>. Les chiffres de la batterie s'écriront en §7.</p>
+<p><strong>État : le code des quatre cas, les corrections de la relecture et les vrais tests sont faits sur la branche de la session ; la batterie entière suit.</strong> Niveau 3 (argent, <code>npm run niveau</code>). Rien n'est sur <code>main</code>. Les chiffres de la batterie s'écriront en §7.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Je veux du code propre pour chaque élément. »</blockquote>
+<blockquote>« qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. » (16 décembre)</blockquote>
+<blockquote>« je ne veux pas de doublons, de rustine, et chaque correction doit être faite à la racine avec des vérifications. Dès qu'il y a une modification, il doit y avoir une vérification que ça n'ait pas cassé quelque chose d'autre ailleurs. » (17 décembre)</blockquote>
+<p>Et sur ce lot, le 17 décembre :</p>
+<blockquote>« Tous corriger à la racine pas de doublon et pas de rustine ? Vérification que tout fonctionne et que rien n'a été casser ailleurs ? »</blockquote>
+<blockquote>« Je veux que tu fasse de réels test »</blockquote>
+<p>Le périmètre vient du prompt de la vague suivante, qu'il a relayé : les cas 1 à 4 de <code>docs/doublons-et-rustines.md</code> (le chiffrage qui ne s'additionne pas, le paiement écrit par <code>toFixed</code>, le prix « 1 234,56 » qui devient 0, le ticket « 12/03 » qui vaut 1 203 €), et le 5 s'il tient dans la même vague.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>36</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>87 (les écrans à adresse variable, comme le devis complet d'un chantier, n'y sont pas nommés)</td>
+</tr>
+<tr>
+<td>suites sans navigateur qui importent le code touché</td>
+<td><code>grep -rlE "chiffre-saisi|montant-ecrivable|ligne-ouverte-devis|repositories/lignes-prix|import-tarifs|achat-tva|montant-de-ligne" scripts/test-*.ts | grep -vc -- "-e2e"</code></td>
+<td>97, jouées une à une sur une base montée ici : 97 vertes</td>
+</tr>
+<tr>
+<td>suites navigateur qui l'importent</td>
+<td>la même, avec <code>grep -c -- "-e2e"</code></td>
+<td>17, dans la batterie ; 3 jouées avant elle (ci-dessous)</td>
+</tr>
+<tr>
+<td>ce qui emploie le dépôt des lignes de devis</td>
+<td><code>git grep -l "nombreDeLigneLu\|repositories/lignes-prix" -- src scripts</code></td>
+<td>118</td>
+</tr>
+<tr>
+<td>ce qui emploie le dépôt des paiements</td>
+<td><code>git grep -l "repositories/paiements-facture" -- src scripts</code></td>
+<td>46</td>
+</tr>
+<tr>
+<td>ce qui emploie les deux refus de paiement</td>
+<td><code>git grep -l "exigibilite-tva\|acomptes-facture" -- src scripts</code></td>
+<td>39</td>
+</tr>
+<tr>
+<td>ce qui emploie la lecture d'un nombre tapé</td>
+<td><code>git grep -l "chiffre-saisi" -- src scripts</code></td>
+<td>17</td>
+</tr>
+<tr>
+<td>ce qui emploie <code>montantLu</code></td>
+<td><code>git grep -l "import-tarifs" -- src scripts</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>ce qui emploie <code>montantSaisi</code></td>
+<td><code>git grep -l "achat-tva" -- src scripts</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>ce qui emploie la ligne ouverte</td>
+<td><code>git grep -l "ligneOuverteAEcrire" -- src scripts</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>ce qui emploie le chiffrage</td>
+<td><code>git grep -l "chiffrage/moteur" -- src scripts</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>les écrans de paiement et ce qui les cite</td>
+<td><code>git grep -l "EnAttenteDePaiement\|PaiementClient" -- src scripts</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>noms supprimés encore cités</td>
+<td><code>git grep -n "nombreDeLigneAdmis\|exigerNombresDeLigne\|montantPropre" -- src scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>lectures à la main d'un nombre qui restent (cas 5)</td>
+<td><code>git grep -nE "replace\(\",\", \"\.\"\)" -- src</code></td>
+<td>61</td>
+</tr>
+<tr>
+<td>lectures par <code>Number(String(…))</code> dans <code>src/lib</code></td>
+<td><code>git grep -n "Number(String(" -- src/lib</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir</code>, après la batterie</td>
+<td>3 : le devis complet, le paiement d'une facture, Ma TVA</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>cas 1 : le chiffrage compte sa TVA par <code>totauxAvecReduction</code></td>
+<td><code>git grep -nE "\.times\(.*(taux|Tva)" -- src/server src/lib</code> : 15 calculs de TVA ; lus, les contrats d'entretien (2), le papier, l'avoir : chacun part d'un montant déjà au centime, pas le même défaut ; les autres (acomptes, remises, le devis lui-même) non relus un par un</td>
+<td><code>git grep -l "chiffrage/moteur" -- src scripts</code> : 2</td>
+<td><code>test-chiffrage-qui-s-additionne</code> : 27 718 sur 64 960 rouges, puis 0 ; <code>tsc</code>, lint, gardes</td>
+</tr>
+<tr>
+<td>cas 2 : le paiement s'écrit tel que son refus l'a lu (<code>montantLu</code>)</td>
+<td><code>git grep -n "Number(.*).toFixed(2)" -- src/server/repositories</code> : 0</td>
+<td><code>git grep -l "repositories/paiements-facture" -- src scripts</code> : 46</td>
+<td><code>test-paiements-facture-db</code> rouge sur c1a02de, vert sur la branche (21 sur 21) ; 8 suites sans base ; les 97 suites ; <code>test-tva-au-paiement-e2e</code> 9 sur 9 ; <code>test-montants-tapes-e2e</code> (« 1e3 », « 1,005 »)</td>
+</tr>
+<tr>
+<td>cas 3 : <code>chiffreCanonique</code> lit les milliers et les unités, refuse « 1e3 »</td>
+<td><code>git grep -nE "replace\(\",\", \"\.\"\)" -- src</code> : 61 lectures à la main, le cas 5</td>
+<td><code>git grep -l "chiffre-saisi" -- src scripts</code> : 17</td>
+<td><code>test-chiffre-saisi</code> rouge puis vert ; 35 suites sans base ; les 97 suites ; <code>test-montants-tapes-e2e</code> (le prix d'une ligne), <code>test-ligne-ouverte-devis-e2e</code> 6 sur 6</td>
+</tr>
+<tr>
+<td>cas 4 : le ticket lit par <code>chiffreCanonique</code></td>
+<td><code>git grep -n "replace(/\[^0-9" -- src</code> : 1, la saisie de la répartition de la main d'œuvre, inscrite au cas 5</td>
+<td><code>git grep -l "achat-tva" -- src scripts</code> : 20</td>
+<td><code>test-achat-tva</code> rouge puis vert ; 12 suites sans base ; <code>test-montants-tapes-e2e</code> (le ticket)</td>
+</tr>
+<tr>
+<td>les deux écrans de paiement lisent par <code>montantLu</code></td>
+<td><code>git grep -n "Number(montant" -- src/app</code> : 2, chacun met en forme un montant de la base, aucun ne lit une saisie</td>
+<td><code>git grep -l "EnAttenteDePaiement\|PaiementClient" -- src scripts</code> : 9</td>
+<td><code>test-tva-au-paiement-e2e</code> 9 sur 9 (« 1 000 » allume, « 1e3 » grise) ; <code>test-montants-tapes-e2e</code></td>
+</tr>
+<tr>
+<td>relecture : le contrôle d'une ligne de devis lit et rend ce qu'il a lu (<code>nombreDeLigneLu</code>), le dépôt l'écrit</td>
+<td><code>git grep -n "Number(String(" -- src/lib</code> : 9 lectures de quantités dictées ou rendues par l'IA, le cas 5</td>
+<td><code>git grep -l "nombreDeLigneLu\|repositories/lignes-prix" -- src scripts</code> : 118</td>
+<td><code>test-nombres-de-ligne-db</code> rouge puis vert ; <code>test-chiffre-saisi</code> ; les 97 suites, vertes</td>
+</tr>
+<tr>
+<td>relecture : la ligne ouverte lit par <code>chiffreCanonique</code></td>
+<td><code>git grep -n "Number(String(ligne" -- src</code> : 0</td>
+<td><code>git grep -l "ligneOuverteAEcrire" -- src scripts</code> : 4</td>
+<td><code>test-ligne-ouverte-devis</code> rouge puis vert ; <code>test-montants-tapes-e2e</code>, la ligne ouverte rouge sur 02bf24a, verte sur la branche ; <code>test-ligne-ouverte-devis-e2e</code> 6 sur 6</td>
+</tr>
+<tr>
+<td>relecture : les unités se lisent dans tout ordre (<code>UNITES_AUTOUR</code>)</td>
+<td><code>git grep -n "UNITES_AUTOUR" -- src</code> : 2, sa définition et son emploi</td>
+<td><code>git grep -l "chiffre-saisi" -- src scripts</code> : 17</td>
+<td><code>test-chiffre-saisi</code> rouge puis vert ; <code>test-import-tarifs</code>, <code>test-import-tarifs-db</code>, dans les 97</td>
+</tr>
+<tr>
+<td>relecture : la déclaration du pansement du « % »</td>
+<td><code>git grep -n "pansement assumé" -- src</code> : 11, chacun avec sa ligne dans <code>TODO.md</code></td>
+<td><code>git grep -l "achat-tva" -- src scripts</code> : 20</td>
+<td><code>test-pas-de-pansement</code> vert ; rien ne change à l'exécution</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, les cinq gardes et <code>verifier:memoire</code> verts.</p>
 <hr>
 <h2 id="1-verdicts-sur-le-prompt">1. Verdicts sur le prompt</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -284,7 +450,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>Sa décision du 16 décembre, qui vaut ici</strong> : <em>« Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun paiement déjà écrit n'est réécrit.</p>
-<h2 id="3-bis-trouvé-par-la-relecture-indépendante-et-corrigé">3 bis. Trouvé par la relecture indépendante, et corrigé</h2>
+<h2 id="3-bis-ce-que-la-première-relecture-a-fait-corriger">3 bis. Ce que la première relecture a fait corriger</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Avant de lancer la batterie, une relecture menée par un autre agent, sans mes conclusions sous les yeux, a repris le lot. Chaque point a été vérifié dans le code avant d'être cru, et chacun a eu son test rouge avant sa correction.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -325,6 +491,45 @@
 </tr>
 </tbody></table></div>
 <p><strong>Gardé malgré la relecture, et pourquoi.</strong> Le dépôt des paiements écrit <code>montantLu(…) ?? ""</code>. Ce n'est pas un défaut maquillé : le refus relit le même texte juste avant et rend le bon message ; un « "" » qui passerait quand même serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont appelés que par ce dépôt.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Deux relectures. La première, avant que le skill <code>revue-des-oublis</code> arrive sur <code>main</code> : un agent sans mes conclusions, qui a reçu le diff et la demande. La seconde, par le skill lui-même, sur le lot fini.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>première : les lectures d'un nombre que le lot laisse à côté de celles qu'il fond (<code>git grep -n "Number(" -- src/lib/montant-ecrivable.ts src/lib/ligne-ouverte-devis.ts</code>)</td>
+<td>2 : le contrôle d'une ligne de devis et la ligne ouverte lisaient encore par <code>Number()</code>, et le cas 3 avait décalé le premier de son montant</td>
+<td>vérifiées dans le code, corrigées à la racine avec leur test rouge (§3 bis)</td>
+</tr>
+<tr>
+<td>première : les tests qui ne rougiraient pas sur l'ancien code</td>
+<td>2 : « 12/03 » à l'écran (déjà grisé avant), « 1e3 » en base (refusé par le reste dû)</td>
+<td>vérifiées en relisant l'ancien code, rendues discriminantes, rouges prouvés sur c1a02de</td>
+</tr>
+<tr>
+<td>première : ce que <code>montantLu</code> lisait avant le cas 3</td>
+<td>1 : « HT 400 », « 400 HT € » refusés ; et « 1 250 ,00 », « 1 2 5 0,00 »</td>
+<td>les unités élargies ; les deux autres gardés refusés, avec leur raison (§5)</td>
+</tr>
+<tr>
+<td>première : les pansements déclarés du lot</td>
+<td>1 : le « % » ne vaut pas que pour le taux</td>
+<td>la déclaration corrigée, dans le code et <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>première : ce qui s'écrit sans être relu (<code>git grep -n "?? \"\"" -- src/server/repositories/paiements-facture.ts</code>)</td>
+<td>1 : <code>montantLu(…) ?? ""</code>, trois fois</td>
+<td>écarté, avec sa raison (ci-dessus)</td>
+</tr>
+<tr>
+<td>première : les lecteurs d'un nombre que l'inventaire ne liste pas</td>
+<td>1 : cinq lecteurs, dont deux faux sur de l'argent</td>
+<td>inscrits au cas 5 de l'inventaire</td>
+</tr>
+</tbody></table></div>
 <h2 id="4-fait-autrement-que-le-prompt-et-pourquoi">4. Fait autrement que le prompt, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
@@ -416,6 +621,12 @@
 <td>le devis complet (« 1 234,56 » dans un prix), le paiement d'une facture, Ma TVA (en attente de paiement, un ticket)</td>
 </tr>
 </tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 8 (la première relecture ; une écartée avec sa raison)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
 <h2 id="8-ce-qui-reste-ouvert-et-qui-le-tranche">8. Ce qui reste ouvert, et qui le tranche</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
