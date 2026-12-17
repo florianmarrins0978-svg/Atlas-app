@@ -1,5 +1,9 @@
 # État du projet
 
+## DOUBLONS ET RUSTINES, VAGUE 2 (ARGENT) (17 décembre 2026) : CODÉE, SA BATTERIE ATTEND SON « OUI »
+
+Les quatre premiers cas de l'inventaire, lus dans le code : tous vrais. Le chiffrage proposé ne s'additionnait pas (27 718 chiffrages sur 64 960) : il compte sa TVA par `totauxAvecReduction`, la règle du devis, et arrondit chaque part avant la suivante. Un paiement reçu se lisait en décimal au refus et s'écrivait en nombre à virgule (« 1,005 » écrit 1,00 ; « 1e3 » écrit 1 000 €) : refus et écriture lisent par `montantLu`, trois copies de la lecture supprimées. Un nombre tapé se lit par `chiffreCanonique` (« 1 234,56 » dans un prix de devis ne devient plus 0 ; « 1e3 », « 0x10 », « 12/03 » refusés), et `montantLu` s'écrit dessus. Le ticket ne colle plus les chiffres (« 12/03 » valait 1 203 €). Ma TVA lit le paiement comme le serveur. Copies locales : 54 noms et 103 copies le matin, 53 et 94 après ; noms exportés en double inchangés (53, 120 fichiers). Suites sans base, `tsc`, lint et gardes verts après chaque correction ; suites base et navigateur dans la batterie, qui attend son « oui ». Niveau 3 (argent). `docs/vague-2-argent.md`, `ARCHITECTURE.md` §723.
+
 ## LA PAGE DU LOGO (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Le rouge intermittent du logo couché avait une cause : pdf-lib lit un JPEG depuis le début de son bloc de mémoire, et une petite photo y commence n'importe où. Une seule porte, `embarquerImage`, pose toute image dans un PDF (§721). Vu au passage : L'allure et « Placer sur la page » faisaient tomber le rendu du serveur dès qu'un texte y était posé ; le texte se compose une fois le navigateur aux commandes (§722). Les refus d'une image du logo se journalisent. Document : `docs/lot-page-du-logo.md`. Niveau 3 (la porte des images atteint 112 points d'entrée). Batterie verte sans un rouge : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy.

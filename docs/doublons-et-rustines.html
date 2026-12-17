@@ -71,18 +71,22 @@
 <th></th>
 <th>16 décembre, avant</th>
 <th>après la vague 1</th>
+<th>après la vague 2 (17 décembre)</th>
 </tr></thead><tbody>
 <tr>
 <td>noms de fonction exportés par plusieurs fichiers de <code>src/</code></td>
 <td>56 noms, 127 fichiers</td>
+<td>53 noms, 120 fichiers</td>
 <td>53 noms, 120 fichiers</td>
 </tr>
 <tr>
 <td>fonctions locales qui portent le nom d'une fonction exportée ailleurs</td>
 <td>55 noms, 104 copies</td>
 <td>54 noms, 103 copies</td>
+<td>53 noms, 94 copies</td>
 </tr>
 </tbody></table></div>
+<p>La vague 2 a fondu des règles écrites sous des noms DIFFÉRENTS (le chiffrage et le devis, trois lectures d'un montant) : le compteur ne les voyait pas, il ne pouvait donc pas baisser pour elles. Ce qu'il a perdu, c'est le nom <code>nombre</code>, que l'écran du devis complet exportait : les neuf fonctions locales du même nom ne copient plus une fonction exportée. Trois d'entre elles (<code>lire-ticket.ts</code>, <code>lire-allure-devis.ts</code>, <code>lire-croquis.ts</code>) restent une vraie copie l'une de l'autre, et sont inscrites plus bas (« Argent, suite »).</p>
 <p>Ce que le compteur ne voit pas (une même règle sous deux noms, un calcul recopié en ligne, un <code>?? 0</code> qui cache un manque) est relevé à la main plus bas.</p>
 <h2 id="déjà-corrigé">Déjà corrigé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -141,6 +145,41 @@
 <td><code>phrasesDuReglage</code>, <code>src/lib/acomptes-devis.ts</code>, sur les phrases de l'échéancier ; sa décision, « à la signature »</td>
 <td>les deux phrases écrites à la main dans <code>conditions-documents.ts</code> (devis, facture sans devis)</td>
 <td>vague 1, 16 décembre</td>
+</tr>
+<tr>
+<td>~~le chiffrage proposé qui ne s'additionne pas~~</td>
+<td>le moteur arrondissait HT, TVA et TTC chacun de son côté, et additionnait la marge au sous-total sans arrondir : 1,5 j × 150,08 € à 12,5 % de marge annonçait 292,64 + 58,53 = 351,16. Sur 64 960 chiffrages balayés, 27 718 ne s'additionnaient pas (le TTC 18 810 fois, le HT 13 600 fois)</td>
+<td><code>totauxAvecReduction</code>, <code>src/lib/reduction-devis.ts</code> : le chiffrage compte sa TVA comme le devis qu'il prépare</td>
+<td>le calcul de la TVA et du TTC recopié dans <code>src/server/chiffrage/moteur.ts</code></td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~un paiement reçu lu d'une façon, écrit d'une autre~~</td>
+<td>le refus lisait le montant en décimal, l'écriture en nombre à virgule : « 1,005 » accepté pour 1,01 et écrit 1,00 ; pire, « 1e3 » et « 0x10 » passaient le refus et s'écrivaient 1 000 € et 16 €</td>
+<td><code>montantLu</code>, <code>src/lib/import-tarifs.ts</code>, pour le refus ET l'écriture</td>
+<td>la lecture des deux refus (<code>refusDuPaiement</code>, <code>refusDuReglementRecu</code>), la copie en ligne et <code>montantPropre</code> de <code>paiements-facture.ts</code>, les trois <code>Number(montant).toFixed(2)</code>, la lecture de l'écran du paiement</td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~un nombre tapé lu de deux façons~~</td>
+<td>« 1 234,56 » tapé dans le prix d'une ligne de devis devenait 0, quand l'écran des prix l'acceptait ; « 1.234,56 » et « 8 € » aussi</td>
+<td><code>chiffreCanonique</code>, <code>src/lib/chiffre-saisi.ts</code>, qui lit désormais les espaces et le point des milliers, l'euro, HT et TTC, et refuse « 1e3 » et « 0x10 » ; <code>montantLu</code> s'écrit dessus</td>
+<td>la lecture propre de <code>montantLu</code> (unités, milliers, motif) ; <code>nombre</code> exporté par <code>ChampsDuDevis.tsx</code>, qui ne faisait qu'appeler <code>nombreSaisi</code></td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~un ticket « 12/03 » qui vaut 1 203 €~~</td>
+<td><code>montantSaisi</code> retirait tout ce qui n'est pas chiffre puis collait le reste : « 12/03 » 1 203 €, « 1e3 » 13 €, « 45,90 (2 articles) » 45,90 €, « 1,005 » 1,00 €</td>
+<td><code>chiffreCanonique</code> ; « 20 % » reste lu 20 dans le champ du taux, en attendant la règle des taux (cas 5)</td>
+<td>le tri des caractères et l'arrondi <code>Math.round(n * 100) / 100</code> de <code>src/lib/achat-tva.ts</code></td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~le bouton « en attente de paiement » qui refusait ce que le serveur accepte~~</td>
+<td>« 1 234,56 » grisait le bouton de Ma TVA, accepté par le serveur ; « 12/03 » l'allumait</td>
+<td><code>montantLu</code>, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces</td>
+<td><code>Number(montant.replace(",", "."))</code> dans <code>EnAttenteDePaiement.tsx</code> (inventaire B, A23, venu avec le paiement)</td>
+<td>vague 2, 17 décembre</td>
 </tr>
 </tbody></table></div>
 <h3 id="le-montant-dune-ligne--lécart-mesuré">Le montant d'une ligne : l'écart mesuré</h3>
@@ -201,39 +240,39 @@
 <th>État</th>
 </tr></thead><tbody>
 <tr>
-<td>1</td>
-<td>Le chiffrage proposé ne s'additionne pas</td>
+<td>~~1~~</td>
+<td>~~Le chiffrage proposé ne s'additionne pas~~</td>
 <td><code>src/server/chiffrage/moteur.ts</code></td>
-<td>HT, TVA et TTC arrondis chacun de leur côté : 292,64 + 58,53 = 351,17, TTC annoncé 351,16 (3 000 cas sur 10 001)</td>
-<td>relevé</td>
+<td>~~HT, TVA et TTC arrondis chacun de leur côté~~</td>
+<td><strong>vrai, et plus large : corrigé le 17 décembre</strong> (vague 2) ; le HT lui-même ne valait pas sous-total plus marge</td>
 </tr>
 <tr>
-<td>2</td>
-<td>Un paiement reçu s'écrit en nombre à virgule</td>
-<td><code>src/server/repositories/paiements-facture.ts:306, 606, 653</code></td>
-<td><code>Number(montant).toFixed(2)</code> : « 1,005 » s'écrit 1,00 quand la vérification le lit 1,01</td>
-<td>vérifié</td>
+<td>~~2~~</td>
+<td>~~Un paiement reçu s'écrit en nombre à virgule~~</td>
+<td><code>src/server/repositories/paiements-facture.ts</code></td>
+<td>~~<code>Number(montant).toFixed(2)</code>~~</td>
+<td><strong>vrai, et pire : corrigé le 17 décembre</strong> (vague 2) ; « 1e3 » s'écrivait 1 000 €</td>
 </tr>
 <tr>
-<td>3</td>
-<td>Un prix tapé « 1 234,56 » dans une ligne de devis devient 0</td>
-<td><code>ChampsDuDevis.tsx</code> (<code>normaliser</code>), <code>src/lib/chiffre-saisi.ts</code></td>
-<td>l'espace des milliers n'est pas lu ; l'écran des prix, lui, l'accepte</td>
-<td>relevé</td>
+<td>~~3~~</td>
+<td>~~Un prix tapé « 1 234,56 » dans une ligne de devis devient 0~~</td>
+<td><code>src/lib/chiffre-saisi.ts</code></td>
+<td>~~l'espace des milliers n'est pas lu~~</td>
+<td><strong>vrai : corrigé le 17 décembre</strong> (vague 2)</td>
 </tr>
 <tr>
-<td>4</td>
-<td>Un ticket d'achat tapé « 12/03 » vaut 1 203 €</td>
-<td><code>src/lib/achat-tva.ts:71</code> (<code>montantSaisi</code>)</td>
-<td>tout ce qui n'est pas chiffre est retiré, puis les chiffres collés</td>
-<td>relevé</td>
+<td>~~4~~</td>
+<td>~~Un ticket d'achat tapé « 12/03 » vaut 1 203 €~~</td>
+<td><code>src/lib/achat-tva.ts</code> (<code>montantSaisi</code>)</td>
+<td>~~les chiffres collés~~</td>
+<td><strong>vrai : corrigé le 17 décembre</strong> (vague 2)</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Treize lectures d'un montant tapé, six d'un taux</td>
-<td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A20 et A25</td>
-<td>« 20 % » refusé par quatre lecteurs de taux sur six ; le bouton TVA en attente refuse ce que le serveur accepte</td>
-<td>relevé</td>
+<td>Onze lectures d'un montant tapé encore à part, six d'un taux</td>
+<td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A18, A20, A24 et A25</td>
+<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code> et les deux écrans de paiement sur <code>chiffreCanonique</code>. Restent <code>montantEcrivable</code>, <code>nombreDeLigneAdmis</code>, <code>lireMontant</code> (avoir), <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code>, <code>prixLu</code>, la grille de prix (A18) et les trois <code>nombre</code> de l'IA (A24) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. Trop large pour une vague de cinq : la suivante</td>
+<td>relevé, en partie fait</td>
 </tr>
 <tr>
 <td>6</td>
@@ -281,6 +320,18 @@
 <th>Écart</th>
 <th>État</th>
 </tr></thead><tbody>
+<tr>
+<td>le nombre rendu par l'IA, trois copies identiques (<code>nombre</code> local)</td>
+<td><code>lire-ticket.ts</code>, <code>lire-allure-devis.ts</code>, <code>lire-croquis.ts</code> (inventaire B, A24)</td>
+<td>« 12/03 » rendu par le modèle donne 1 203 € sur le ticket, « 1e3 » 13. Le compteur ne les voit plus depuis que <code>nombre</code> n'est plus exporté (vague 2) : cette ligne les tient</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>un prix ou une quantité illisible dans une ligne de devis vaut 0 sans un mot</td>
+<td><code>normaliser</code> (<code>ChampsDuDevis.tsx</code>) par <code>nombreSaisi</code></td>
+<td>« 12/03 » tapé dans un prix devient 0 ; l'inventaire B (A21) propose un refus visible, qui demande une planche d'abord</td>
+<td>vérifié</td>
+</tr>
 <tr>
 <td>un délai de paiement illisible s'imprime « à réception »</td>
 <td><code>informations/actions.ts:918-920</code> (<code>Number()</code> sans contrôle), <code>conditions-documents.ts:140-143</code> (<code>?? 0</code>)</td>

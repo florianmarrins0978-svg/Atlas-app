@@ -41934,3 +41934,54 @@ paire `useFichierPret` + `composerALEcran` recopiée dans L'allure et dans
 et « Placer sur la page » se rendent au serveur » : il lit la page que le
 serveur rend, pas celle que le navigateur recolle. Vu rouge sur l'ancien code
 (200, sans l'écran).
+
+## §723 : Un nombre tapé se lit par une seule règle, et ce qui s'écrit est ce qui a été lu
+
+**La vague 2 des doublons, le 17 décembre 2026** (`docs/vague-2-argent.md`).
+Mesuré avant d'y toucher : un même texte tapé donnait cinq résultats selon
+l'écran. « 1 234,56 » valait 0 dans le prix d'une ligne de devis et 1 234,56 €
+sur l'écran des prix ; « 12/03 » valait 1 203 € sur un ticket ; « 1e3 » passait
+le refus d'un paiement et s'écrivait 1 000 € ; « 1,005 » était accepté pour
+1,01 € et écrit 1,00 €.
+
+**La règle.** `chiffreCanonique` (`src/lib/chiffre-saisi.ts`) est LA lecture
+d'un nombre tapé : les espaces des milliers (U+0020, U+00A0, U+202F), le point
+des milliers quand la virgule des centimes le suit, l'euro, EUR, HT et TTC
+autour ; elle refuse la notation scientifique, l'hexadécimal, des chiffres
+séparés par autre chose (« 12/03 », « 12 50 », « 12€50 »). Elle rend une chaîne
+décimale, jamais un nombre à virgule. Les lecteurs d'un sens précis s'écrivent
+dessus et n'ajoutent que leurs bornes :
+
+| | ce qu'il ajoute |
+|---|---|
+| `nombreSaisi` | un nombre pour l'écran du devis (quantité, prix de ligne, remise négative) ; ce qui ne se lit pas y vaut encore 0, sans refus visible |
+| `montantLu` (`import-tarifs.ts`) | un prix : positif, sous 100 000 000 €, deux décimales |
+| `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux |
+
+**Pourquoi le « % » n'est pas une unité de `chiffreCanonique`.** Retiré comme
+l'euro, « 20 % » deviendrait un montant de 20 ; la lecture d'un tableau de
+tarifs, qui prend pour prix la dernière colonne la plus remplie de montants,
+pourrait alors prendre celle des taux. Le champ du taux d'un ticket le retire
+lui-même, le temps d'une règle des taux (`tauxLu`, cas 5 de l'inventaire).
+
+**Ce qui s'écrit est ce qui a été lu.** Un refus qui lit en décimal et une
+écriture qui relit en nombre à virgule ne parlent pas du même montant. Le
+paiement d'une facture lit une fois par `montantLu`, refuse sur cette valeur,
+et l'écrit telle quelle ; l'écran lit de même pour son bouton, « Tout le
+reste » et le plafond des espèces.
+
+**Le chiffrage compte comme le devis qu'il prépare.** `moteur.ts` arrondit
+chaque part au centime avant la suivante et prend sa TVA et son TTC à
+`totauxAvecReduction` : arrondis chacun depuis la valeur exacte, HT, TVA et
+TTC ne s'additionnaient pas 27 718 fois sur 64 960.
+
+**Ce que la correction a supprimé.** La lecture propre de `montantLu`, celle
+des deux refus de paiement, `montantPropre` et la copie en ligne de
+`paiements-facture.ts`, ses trois `Number(montant).toFixed(2)`, le tri des
+caractères de `montantSaisi`, `nombre` de `ChampsDuDevis.tsx`, les lectures
+des deux écrans de paiement, la TVA recopiée du chiffrage.
+
+**Ce qui reste à part**, et que l'inventaire tient : onze lecteurs d'un montant
+(`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `prixLu`…), six
+d'un taux, et les trois `nombre` des lectures de l'IA, qui collent encore les
+chiffres (`docs/doublons-et-rustines.md`, cas 5).
