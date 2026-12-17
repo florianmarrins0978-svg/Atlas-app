@@ -18,11 +18,13 @@
 
 | | |
 |---|---|
-| fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes |
+| fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes ; un acompte reçu plus grand que le total corrigé arrête l'envoi (`refusDesReglementsAuDelaDuTotal`, la même règle que Factur-X) |
 | la batterie | niveau 3 (l'argent) : elle attend son « oui » |
 | sa décision | **le prix négatif** : le retrait le rend inutile pour enlever ce qui n'a pas été fait. Le refuser sur une ligne de facture (et de devis) ? Rien n'est codé |
 | sa décision | **« dont main d'œuvre » ne suit pas exactement une ligne de main d'œuvre retirée** : il ne fait que rester sous le total. La racine : le drapeau de la main d'œuvre sur `lignes_facture` (une migration), puis « dont » calculé comme sur le devis (§459) |
 | à lui dire | « Reprendre le devis » efface ses corrections des lignes du devis (c'est son rôle : remettre les prix du devis) ; le bouton d'entrée dit toujours « Travaux en plus » |
+| sa décision | **« Annuler » hors de l'écran sur le téléphone** : la pile des retirés suit les lignes, jamais fixe (`globals.css` `.atlas-tiroir`, choisi pour ne pas couvrir la dernière ligne). Mesuré sur un iPhone 13 (664 px visibles) : « Annuler » à 1 191 px sur la facture, 1 305 px sur le devis complet, déjà avant ce lot. Les dix-sept écrans qui la portent changeraient ensemble : une planche d'abord (§3 bis) |
+| sa décision | **une facture en brouillon payée au-delà de son total corrigé** affiche « Net à payer 0,00 € » et « Facture acquittée » jusqu'à l'envoi, que le serveur refuse. Dire le trop-reçu sur l'écran est un changement d'affichage : à lui |
 
 ## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
 
@@ -12979,6 +12981,11 @@ travaux supplémentaires ; le reste, impossible de les modifier »*.
 | les lignes d'origine | **en lecture seule**, jamais modifiables |
 | la catégorie « Travaux supplémentaires » | **créée d'office**, seule zone qui s'écrit |
 | une TVA différente sur ces lignes | oui — le geste `+ Ajouter une TVA` de l'écran du devis |
+
+**Révisé par lui le 17 décembre 2026** (`ARCHITECTURE.md` §726) : la ligne
+« les lignes d'origine, en lecture seule » ne vaut plus pour une facture en
+brouillon. Toute ligne s'y retire et son prix s'y change, avant l'envoi ; une
+facture partie ne bouge plus.
 
 La planche essayable qui porte tout cela :
 `appli/travaux-supplementaires-sur-le-devis.html`.

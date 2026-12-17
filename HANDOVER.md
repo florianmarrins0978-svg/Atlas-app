@@ -7,7 +7,8 @@
 - **la seule garde des lignes est le brouillon** : `factureEncoreEnBrouillon` en tête de chaque geste, et `trg_lignes_facture_immuable` (migration 0018) pour une facture émise. Ne pas remettre de garde par ligne dans un `WHERE` : sa demande du 17 décembre l'a retirée ;
 - **la provenance range, elle n'interdit plus** : `ligneDuDevis` (`src/lib/bloc-de-la-ligne.ts`) décide du bloc à l'écran ; le papier sépare par `supplement`. Une ligne du devis dont le prix change reste une ligne du devis, et un forfait mêlant les deux blocs est refusé ;
 - **toute écriture qui change le total rend « dont main d'œuvre »** (`mainDoeuvreTenueSousLeTotal`), et l'écran l'affiche (`tenirLaMainDoeuvre`). Un geste neuf qui change le total fait de même ;
-- **une rangée de l'écran se dessine par `rangee()`**, pour les deux blocs, et la croix par `CroixDeLaLigne` (partagée avec le devis).
+- **une rangée de l'écran se dessine par `rangee()`**, pour les deux blocs, et la croix par `CroixDeLaLigne` (partagée avec le devis) ;
+- **les règlements reçus se comparent au total à l'envoi**, par une seule règle (`refusDesReglementsAuDelaDuTotal`, `src/lib/acomptes-facture.ts`) que l'envoi (`emettreDansLaBase`) et la facture électronique appellent. Un refus neuf de l'envoi se rend par sa classe d'erreur, ajoutée aux deux `catch` de `src/app/chantiers/[id]/facture/actions.ts` : sans elle, l'écran dit « La facture n'a pas pu être envoyée. » (vu rouge au navigateur).
 
 ## `pdf-lib` EST `@cantoo/pdf-lib`, SOUS LE MÊME NOM (17 décembre 2026)
 

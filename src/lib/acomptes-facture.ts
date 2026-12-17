@@ -168,6 +168,26 @@ export function netAPayer(totalTtc: string | number, reglements: readonly Pick<R
   return Decimal.max(0, new Decimal(totalTtc || 0).minus(new Decimal(totalRecu(reglements)))).toFixed(2);
 }
 
+/**
+ * Des règlements reçus plus grands que la facture : elle ne part pas.
+ *
+ * **Le total d'un brouillon bouge après l'acompte** (17 décembre 2026) : une
+ * ligne retirée ou un prix baissé le font passer sous ce qui est déjà reçu,
+ * et `refusDuReglementRecu` ne compare qu'au moment où l'on note. `netAPayer`
+ * rend alors 0, et la pièce partait avec un acompte plus grand qu'elle.
+ * La facture électronique le refusait seule ; c'est la même règle, appelée
+ * par l'envoi de toute facture et par elle (`xmlFactureX`).
+ */
+export function refusDesReglementsAuDelaDuTotal(
+  totalTtc: string | number,
+  reglements: readonly Pick<ReglementRecu, "montant">[]
+): string | null {
+  const recu = new Decimal(totalRecu(reglements));
+  const total = new Decimal(totalTtc || 0);
+  if (!recu.greaterThan(total)) return null;
+  return `Les règlements reçus (${enEuros(recu.toFixed(2))}) dépassent le total de la facture (${enEuros(total.toFixed(2))}) : corrigez un règlement ou une ligne avant de l'envoyer.`;
+}
+
 /** Acquittée : plus rien à payer, et au moins un règlement reçu. */
 export function estAcquittee(totalTtc: string | number, reglements: readonly Pick<ReglementRecu, "montant">[]): boolean {
   return reglements.length > 0 && new Decimal(netAPayer(totalTtc, reglements)).isZero();

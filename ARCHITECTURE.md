@@ -40091,9 +40091,11 @@ pas touché.
 **Ce qui se lie est ce que `seulesLesLignesCorrigeables` désigne**, la garde
 des autres gestes de la facture : les travaux en plus, ou toutes les lignes
 d'une facture sans devis. Une ligne du devis envoyée par l'écran fait refuser
-le geste entier. (Révisé le 17 décembre 2026, §726 : la garde est retirée ;
-deux lignes du devis se lient, et seul le mélange d'une ligne du devis et
-d'un travail en plus est refusé.)
+le geste entier. (Révisé le 17 décembre 2026, §726 : la garde est retirée
+du dépôt, qui lie deux lignes du devis entre elles et ne refuse que le
+mélange d'une ligne du devis et d'un travail en plus. L'écran, lui, ne
+propose toujours au forfait que les travaux en plus : les lignes du devis n'y
+ont pas de choix, `enChoix: false`.)
 
 **Le rang des autres lignes ne bouge pas**, contrairement au devis : le
 forfait prend le rang de la première ligne liée, et « Délier » ne fait que
@@ -42205,8 +42207,9 @@ La facture d'un devis se lit en deux blocs, à l'écran comme sur le papier
 est ajouté. Une ligne du devis dont le prix change **reste une ligne du devis**.
 D'où deux conséquences, codées :
 
-- **le forfait garde la provenance de ses lignes** : deux lignes du devis se
-  lient et leur forfait reste dans le bloc du devis ; une ligne du devis et un
+- **le forfait garde la provenance de ses lignes** : le dépôt lie deux lignes
+  du devis et leur forfait reste dans le bloc du devis (l'écran ne les propose
+  pas au choix du forfait, seuls les travaux en plus s'y choisissent) ; une ligne du devis et un
   travail en plus refusent de se lier (« Une ligne du devis et un travail en
   plus ne se lient pas ensemble. »). Lier les deux aurait fait passer un prix
   accepté dans « Travaux supplémentaires » ou l'inverse, sur le papier du
@@ -42232,12 +42235,38 @@ c'est sa décision, inscrite dans `TODO.md`. Et un total ramené à zéro ne bor
 rien (règle du 14 septembre, `main-doeuvre-devis.ts`) : une facture vide ne
 part pas, et la borne revient à la ligne suivante qui reçoit un prix.
 
+### Un acompte plus grand que la facture ne part pas
+
+Un règlement noté sur un brouillon n'était comparé au total qu'au moment de sa
+saisie (`refusDuReglementRecu`). Une ligne retirée ou un prix baissé ensuite
+font passer le total sous ce qui est déjà reçu ; `netAPayer` rend alors 0, et
+la pièce partait avec un acompte plus grand qu'elle et « Net à payer
+0,00 € ». Trouvé par la revue indépendante du lot, vu rouge en base puis au
+navigateur, où l'écran disait « La facture n'a pas pu être envoyée. ».
+
+**Une seule règle, `refusDesReglementsAuDelaDuTotal` (`acomptes-facture.ts`),
+appelée à l'envoi de toute facture** (`emettreDansLaBase`, là où passent
+l'écran, l'Urssaf et le passage d'entretien) avec le total que la pièce porte.
+La facture électronique la portait seule, pour elle (« Les règlements reçus
+dépassent le total de la facture. ») : elle appelle désormais la même, et
+l'envoi en PDF ordinaire d'un client entreprise, qui retombait sur le papier
+quand elle refusait, ne laisse plus rien passer. Le refus revient à l'écran en
+valeur (`FactureReglementsAuDelaDuTotalError`, dans les deux actions d'envoi).
+
+**Ce qu'elle ne fait pas** : refuser le retrait ou la baisse elle-même. Il
+corrige d'abord ce qui n'a pas été fait ; c'est la pièce qui ne part pas tant
+que l'acompte la dépasse, et la phrase lui dit quoi corriger. L'écran du
+brouillon montre encore « Net à payer 0,00 € » dans ce cas : l'y signaler est
+un changement d'affichage, à dessiner avec lui.
+
 ### Ce qu'il doit savoir, et qui n'a pas changé
 
 **« Reprendre le devis » efface ses corrections des lignes du devis** : il
 supprime les lignes `supplement = false` et recopie le dernier devis envoyé
-(`reprendreLeDevisSurLaFacture`). C'est son rôle (remettre les prix du devis) ;
-ce qui a été ajouté en plus survit, comme avant.
+(`reprendreLeDevisSurLaFacture`). Le bouton ne se montre que si le devis a été
+renvoyé depuis la facture (`repriseDuDevis`) : ce n'est pas un retour en
+arrière, et une ligne retirée ne revient que par « Annuler », dans les six
+secondes. Ce qui a été ajouté en plus survit, comme avant.
 
 **Un prix négatif reste accepté** sur une ligne. Le retrait rend la ligne
 négative inutile pour « enlever ce qui n'a pas été fait » ; la refuser est une

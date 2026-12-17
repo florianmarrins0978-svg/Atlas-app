@@ -337,8 +337,10 @@ export default function TravauxSupplementairesClient({
   /**
    * DANS QUEL BLOC TOMBE CHAQUE LIGNE, et seulement celles qui restent.
    *
-   * **La règle n'est pas écrite ici** : c'est `ligneDuDevis`, la provenance que
-   * le papier imprime aussi en deux blocs. Une ligne retirée quitte son bloc et
+   * **La règle n'est pas écrite ici** : c'est `ligneDuDevis`. Le papier imprime
+   * les mêmes deux blocs par `lignesParBloc`, qui lit la même colonne
+   * `supplement` ; il ne dessine pas de bloc « Le devis » sur une facture sans
+   * devis, et cet écran non plus. Une ligne retirée quitte son bloc et
    * les totaux dès l'appui : un total qui ne bouge pas après un retrait fait
    * douter que le retrait ait eu lieu (le parti du devis).
    *

@@ -29,7 +29,10 @@ export const dynamic = "force-dynamic";
  * supplémentaires ; le reste, impossible de les modifier ».*
  *
  * Cette page montre donc la feuille — les lignes du devis, ses totaux — mais
- * elle écrit sur la FACTURE, dans les seules lignes marquées `supplement`.
+ * elle écrit sur la FACTURE, jamais sur le devis. **Sa demande du 17 décembre
+ * 2026** (`ARCHITECTURE.md` §726) : sur la facture en brouillon, les lignes
+ * venues du devis se retirent et leur prix se change aussi ; le devis parti,
+ * lui, ne bouge toujours pas.
  *
  * **Deux refus avant même d'ouvrir**, et ils renvoient plutôt que d'afficher un
  * écran mort : pas de facture (rien à compléter), facture déjà arrêtée (elle

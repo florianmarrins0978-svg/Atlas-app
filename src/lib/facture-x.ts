@@ -5,6 +5,7 @@ import { mentionFranchise, sousFranchise } from "./franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "./autoliquidation";
 import { uniteAdmise } from "./unite-de-ligne";
 import { adresseEnParties } from "./adresses";
+import { refusDesReglementsAuDelaDuTotal, totalRecu } from "./acomptes-facture";
 
 /**
  * LE FICHIER XML D'UNE FACTURE-X, écrit depuis la facture d'Atlas.
@@ -191,10 +192,12 @@ export function xmlFactureX(f: FacturePourFactureX, mentionLegale: string): Resu
     return refus("En sous-traitance, il faut le numéro de TVA ou le SIRET du client.");
   }
 
-  const prepaye = (f.reglements ?? []).reduce((s, r) => s.plus(new Decimal(r.montant)), new Decimal(0));
-  const ttc = new Decimal(totaux.totalTtc);
-  const du = ttc.minus(prepaye);
-  if (du.isNegative()) return refus("Les règlements reçus dépassent le total de la facture.");
+  // La règle de l'envoi de toute facture, appelée et non recopiée : elle
+  // refuse avant d'arriver ici, et le format la tient aussi pour lui seul.
+  const tropRecu = refusDesReglementsAuDelaDuTotal(totaux.totalTtc, f.reglements ?? []);
+  if (tropRecu) return refus(tropRecu);
+  const prepaye = new Decimal(totalRecu(f.reglements ?? []));
+  const du = new Decimal(totaux.totalTtc).minus(prepaye);
   const echeance = f.dateEcheance ? jour102(f.dateEcheance) : null;
   const conditions = (f.conditionsPaiement ?? "").trim();
   // BR-CO-25 : un montant dû demande une échéance ou des conditions écrites.

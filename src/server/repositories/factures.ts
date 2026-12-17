@@ -23,7 +23,7 @@ import {
 } from "../db/schema";
 import { conditionsDepuisEntreprise, type ConditionsLues } from "../../lib/conditions-documents";
 import type { AcompteDevis } from "../../lib/acomptes-devis";
-import type { ReglementRecu } from "../../lib/acomptes-facture";
+import { refusDesReglementsAuDelaDuTotal, type ReglementRecu } from "../../lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
@@ -2030,6 +2030,14 @@ export class FactureEnRetardSurLeDevisError extends Error {
   }
 }
 
+/** Les règlements reçus dépassent le total : la phrase est celle de la règle. */
+export class FactureReglementsAuDelaDuTotalError extends Error {
+  constructor(phrase: string) {
+    super(phrase);
+    this.name = "FactureReglementsAuDelaDuTotalError";
+  }
+}
+
 export class FactureDejaEmiseError extends Error {
   constructor() {
     super("Cette facture a déjà été émise.");
@@ -2631,6 +2639,12 @@ async function emettreDansLaBase(
     // une facture émise est immuable (trigger PostgreSQL), et un PDF reconstruit
     // depuis les données du jour ne serait plus celui que le client a reçu.
     const complements = await complementsDeLaFacture(tx, ctx.entrepriseId, avant);
+    // **Le total que la pièce porte, face à ce qui est déjà reçu.** Une ligne
+    // retirée ou un prix baissé après l'acompte le font passer dessous ; la
+    // pièce partait alors avec « Net à payer 0,00 € » sous un acompte plus
+    // grand qu'elle. Ici passe toute facture qui part.
+    const tropRecu = refusDesReglementsAuDelaDuTotal(totalTtc.toFixed(2), complements.reglements);
+    if (tropRecu) throw new FactureReglementsAuDelaDuTotalError(tropRecu);
 
     // La case et le client viennent de la facture, l'attestation de l'émetteur du jour.
     const habillage2 = await habillageDeLaFacture(tx, ctx.entrepriseId, { ...avant, ...emetteur });

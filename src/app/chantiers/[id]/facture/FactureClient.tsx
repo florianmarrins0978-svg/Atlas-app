@@ -974,7 +974,8 @@ export default function FactureClient({
           (`lignesParBloc`, le même tri qu'ici).
 
           **Chaque ligne dit sa quantité et son prix en petit dessous**
-          (`detailDeLaLigne`, la même règle que sur les travaux en plus).
+          (`detailDeLaLigne`). Les travaux en plus l'écrivaient aussi jusqu'au
+          17 décembre 2026 : ils y sont devenus des cases.
 
           **Le devis se NOMME, version comprise.** Le papier écrit « Établie à
           partir du devis n° … » depuis toujours ; et les deux versions d'un devis

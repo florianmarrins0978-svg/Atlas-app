@@ -28,6 +28,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { majMainDoeuvreDeFacture, terminerChantier } from "../src/server/repositories/factures";
+import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
@@ -82,7 +83,9 @@ async function factureDUnDevis(nom: string): Promise<{ chantierId: string; factu
     .limit(1);
   const ctx = { utilisateurId: demo.id, entrepriseId: m!.e };
   const client = await clientsRepo.creerClient(ctx, { nom: `Client ${nom}`, telephone: "06 79 98 45 14" });
-  const chantier = await chantiersRepo.creerChantier(ctx, { nom, clientId: client.id });
+  // L'adresse du chantier est une mention de la facture : sans elle, l'envoi
+  // refuserait avant la règle que le dernier cas éprouve.
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom, clientId: client.id, adresseChantier: "10 rue des Lilas, Nantes" });
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Tonte de la pelouse", "300.00");
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie", "450.00");
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Évacuation des déchets verts", "250.00");
@@ -91,6 +94,15 @@ async function factureDUnDevis(nom: string): Promise<{ chantierId: string; factu
   const facture = await terminerChantier(ctx, chantier.id);
   const mo = await majMainDoeuvreDeFacture(ctx, facture.id, "900");
   if (!mo.ok) throw new Error(`Montage : « dont main d'œuvre » refusé (${mo.raison}).`);
+  // L'acompte reçu à la signature, noté quand la facture valait 1 200 € : la
+  // règle de la saisie le laisse passer, et c'est ensuite que le total baisse.
+  const acompte = await poserReglementRecu(ctx, facture.id, {
+    date: "2026-12-01",
+    montant: "600.00",
+    moyen: "virement",
+    numero: null,
+  });
+  if (!acompte.ok) throw new Error(`Montage : l'acompte est refusé (${acompte.raison}).`);
   return { chantierId: chantier.id, factureId: facture.id };
 }
 
@@ -200,6 +212,28 @@ async function main() {
       const texte = lisible((await page.locator("main").textContent()) ?? "");
       assert.ok(texte.includes("480,00 €"), "la page de la facture ne porte pas le total corrigé");
       assert.ok(!texte.includes("Tonte de la pelouse"), "la ligne retirée est encore sur la facture");
+    });
+
+    await cas("l'acompte reçu passe le total corrigé : l'envoi refuse, et la phrase le dit", async () => {
+      // 600 € reçus avant les corrections, 480 € de facture après : la pièce
+      // partait avec « Net à payer 0,00 € » sous un acompte plus grand qu'elle.
+      await page.locator('[data-atlas="envoyer-la-facture"]').click();
+      // Le refus de l'envoi s'affiche dans l'alerte de l'écran (`role="alert"`),
+      // une fois la réponse du serveur revenue.
+      let dit = "";
+      for (const essai of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+        if (essai > 0) await page.waitForTimeout(essai * 400);
+        // Une alerte vide reste dans l'écran : seules celles qui disent quelque chose comptent.
+        dit = (await page.getByRole("alert").allTextContents()).map(lisible).filter(Boolean).join(" | ");
+        if (dit.includes("règlements")) break;
+      }
+      assert.equal(
+        dit,
+        "Les règlements reçus (600,00 €) dépassent le total de la facture (480,00 €) : corrigez un règlement ou une ligne avant de l'envoyer.",
+        "le refus n'arrive pas à l'écran avec sa phrase"
+      );
+      const statut = (await pool.query(`SELECT statut FROM factures WHERE id = $1`, [factureId])).rows[0]?.statut;
+      assert.equal(statut, "brouillon", "la facture est partie avec un acompte plus grand qu'elle");
     });
   } finally {
     await contexte.close();

@@ -26,6 +26,7 @@ import {
   manquesDeLaFactureAEmettre,
   FactureDejaEmiseError,
   FactureEnRetardSurLeDevisError,
+  FactureReglementsAuDelaDuTotalError,
   FacturePasPriseParLaPlateformeError,
   FacturePasPriseParLUrssafError,
   FacturePasseLePlafondError,
@@ -157,6 +158,7 @@ export async function emettreFactureAction(
     if (
       err instanceof FactureDejaEmiseError ||
       err instanceof FactureEnRetardSurLeDevisError ||
+      err instanceof FactureReglementsAuDelaDuTotalError ||
       err instanceof FacturePasPriseParLaPlateformeError ||
       err instanceof FactureAvecTvaEnFranchiseError
     ) {
@@ -194,6 +196,7 @@ export async function envoyerALUrssafAction(factureId: string): Promise<Resultat
     if (
       err instanceof FactureDejaEmiseError ||
       err instanceof FactureEnRetardSurLeDevisError ||
+      err instanceof FactureReglementsAuDelaDuTotalError ||
       err instanceof FacturePasPriseParLUrssafError ||
       err instanceof FacturePasseLePlafondError ||
       err instanceof FactureAvecTvaEnFranchiseError
@@ -339,7 +342,9 @@ export async function preparerLienAcquitteAction(factureId: string, canal: Canal
 //
 // *« Si on effectue des travaux en plus chez un client, on n'a aucun moyen de
 // rajouter les TS sur la facture. »* Et sa règle du 9 : *« le devis ne se
-// réécrit pas, seulement la case travaux supplémentaires ».*
+// réécrit pas, seulement la case travaux supplémentaires ».* Sa demande du
+// 17 décembre 2026 l'a élargie pour la facture en brouillon : toute ligne s'y
+// retire et son prix s'y change, le devis parti restant intact (§726).
 //
 // **Le refus se rend en VALEUR, jamais en exception** (`AGENTS.md`) : le
 // message d'une exception d'action serveur n'arrive pas jusqu'à lui — Next.js

@@ -15,6 +15,7 @@ import {
   retirerLignesDeFacture,
   terminerChantier,
 } from "../src/server/repositories/factures";
+import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { factures, lignesFacture } from "../src/server/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -348,6 +349,37 @@ async function main() {
     const h = await majLigneDeFacture(ctx, facture.id, restante.id, { prixUnitaire: "5000" });
     assert.ok(h.ok);
     assert.equal(await mainDoeuvreEnBase(ctx, facture.id), "200.00", "« dont main d'œuvre » a grossi tout seul");
+  });
+
+  await test("UN RÈGLEMENT REÇU QUI PASSE LE TOTAL ARRÊTE L'ENVOI, et la facture reste à corriger", async () => {
+    // L'acompte n'est comparé au total qu'au moment où on le note
+    // (`refusDuReglementRecu`). Une ligne retirée ensuite fait passer le total
+    // sous ce qui est déjà reçu : la pièce partait avec « Net à payer 0,00 € »
+    // sous un acompte plus grand que la facture.
+    const { facture } = await factureEnBrouillon(ctx, "1000.00", "300.00");
+    const recu = await poserReglementRecu(ctx, facture.id, {
+      date: "2026-12-01",
+      montant: "1560.00",
+      moyen: "virement",
+      numero: null,
+    });
+    assert.ok(recu.ok, recu.ok ? "" : recu.raison);
+
+    const grande = (await lignesDe(ctx, facture.id)).find((l) => l.montant === "1000.00");
+    assert.ok(grande);
+    const r = await retirerLignesDeFacture(ctx, facture.id, grande.id);
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+
+    await assert.rejects(
+      emettreFacture(ctx, facture.id),
+      /Les règlements reçus \(1\s560,00\s€\) dépassent le total de la facture \(360,00\s€\)/,
+      "la facture est partie avec un règlement plus grand qu'elle"
+    );
+    const statut = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+      const [f] = await tx.select({ statut: factures.statut }).from(factures).where(eq(factures.id, facture.id));
+      return f?.statut;
+    });
+    assert.equal(statut, "brouillon", "la facture refusée n'est plus un brouillon");
   });
 
   await test("une ligne d'une AUTRE facture ne se touche pas depuis celle-ci", async () => {

@@ -116,9 +116,12 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Retirer une ligne de la facture, ou changer son prix",
     motsCles: ["ligne", "prix", "retirer", "supprimer", "enlever", "changer", "corriger", "baisser", "pas faite", "facture"],
     geste:
-      "Touchez le prix de la ligne pour le changer. La croix, en haut à droite de la ligne, la retire, et « Annuler » reste six secondes en bas de l'écran. " +
+      "Touchez le prix de la ligne pour le changer. La croix, en haut à droite de la ligne, la retire, et « Annuler » reste six secondes sous les lignes. " +
       "Les lignes du devis se corrigent comme les autres, et le total suit.",
-    reserve: "Seulement avant l'envoi de la facture. « Reprendre ce devis » remet les lignes et les prix du devis.",
+    // « Reprendre ce devis » ne se montre que si le devis a été renvoyé
+    // depuis (`repriseDuDevis`) : ce n'est pas un retour en arrière.
+    reserve:
+      "Seulement avant l'envoi de la facture. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes et ses prix à la place de ces corrections.",
     source: S,
     preuves: ["<CroixDeLaLigne", "<TiroirDesRetires", 'repere: "ligne-du-devis"', "Prix unitaire ${nature}"],
     ailleurs: [{ source: "src/components/atlas/CroixDeLaLigne.tsx", preuves: ['data-atlas="croix-ligne"'] }],
@@ -164,9 +167,10 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
       "Appuyez sur « Forfait », à côté de « Main d’œuvre », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas : elles deviennent une seule ligne au prix de leur somme. " +
       "« Délier », sous la description du forfait, les rend.",
     // **Révisé le 17 décembre 2026** (`ARCHITECTURE.md` §726) : les lignes du
-    // devis se lient entre elles ; seul le mélange des deux blocs se refuse.
+    // devis se corrigent, mais l'écran ne les propose toujours pas au forfait
+    // (`enChoix: false`) ; le dépôt refuse en plus le mélange des deux blocs.
     reserve:
-      "Une ligne du devis et un travail en plus ne se lient pas ensemble. Chaque ligne doit avoir son prix, et toutes la même TVA.",
+      "Seules les lignes écrites ici se lient, jamais celles du devis. Chaque ligne doit avoir son prix, et toutes la même TVA.",
     source: S,
     preuves: ['libelle="Forfait"', "<BarreDuForfait", 'data-atlas="choisir-pour-le-forfait"', 'data-atlas="delier-le-forfait"', "Délier", "lierEnForfaitFactureAction"],
     ailleurs: [
