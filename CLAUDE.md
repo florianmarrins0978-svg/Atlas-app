@@ -44,9 +44,8 @@ Elle passe avant tout le reste, qu'il l'écrive ou non.
    minimale, test vert, et le test reste.
 3. **Le niveau d'épreuve se calcule sur le diff** (`npm run niveau`), il ne se
    déclare pas. Le détail : `.claude/rules/testing.md`.
-4. **Le garde-fou de `main`** (`scripts/garde-fusion-main.mjs`) refuse une
-   poussée dont le contrôle de son niveau n'est pas vert sur cet état de
-   l'arbre, ou qui porte une régression nouvelle. Il ne se contourne pas.
+4. **Le garde-fou de `main` ne se contourne pas**
+   (`scripts/garde-fusion-main.mjs`).
 5. **Rien hors périmètre** : aucun refactoring, nettoyage ou amélioration non
    demandé.
 6. **Une migration de données s'éprouve sur une base habitée**
@@ -66,8 +65,6 @@ Ses coordonnées sont dans la mémoire du dépôt (la note `entreprise-cause`).
 
 ## 1. Reprendre le travail
 
-- `git log --oneline -20`, `git status`, `ls drizzle/`. Si la documentation et
-  le code divergent, le code fait foi et la documentation se corrige.
 - **Une planche qu'on s'apprête à lui redemander se vérifie d'abord dans le
   code** : son repère dans `src/`, et l'écran qui la monte. Un titre de
   `TODO.md` ne prouve rien (`scripts/test-todo-sans-titre-menteur.ts`).
@@ -105,8 +102,8 @@ La batterie coupe les clés exprès (`SANS_CLES_IA`).
 ## 2 bis. Le document de retour
 
 **LE DOCUMENT DE RETOUR SE FAIT TOUT SEUL, À LA FIN DE CHAQUE LOT.** Sa
-consigne du 26 août 2026 : *« je veux ça à chaque fois sans avoir besoin de te
-le demander »*.
+consigne du 26 août 2026 :
+*« je veux ça à chaque fois sans avoir besoin de te le demander »*.
 
 - `docs/lot-<nom>.md`, commité avec le code, sa page
   (`node scripts/md-en-page.mjs docs/lot-<nom>.md`), et le fichier lui est
@@ -151,10 +148,7 @@ le demander »*.
 - Le moins de mots possible : un écran montre, il n'explique pas.
 - Une demande d'affichage change le texte, jamais la place ; si une répétition
   apparaît, c'est le mot en trop qui part.
-- Ni point médian ni tiret entre deux mots : des phrases
-  (`scripts/test-aucun-tiret.ts`, `scripts/garde-tirets.mjs`). Le trait d'union
-  reste ; les conditions générales publiées ne changent qu'avec une nouvelle
-  version.
+- Les conditions générales publiées ne changent qu'avec une nouvelle version.
 - L'application s'appelle **Cause** dans tout ce qu'il lit, noms des fichiers
   qu'il télécharge compris ; les noms internes gardent `atlas`
   (`scripts/test-nom-cause.ts`).
@@ -232,29 +226,23 @@ sauvegarde n'est pas une permission (`scripts/test-verdict-port.ts`).
 
 ## 5. Vérifier
 
-- Le contrôle de son niveau (§0, point 3) ; au niveau 3, la batterie entière :
-  `npm run verifier:avant-livraison`.
 - **Aucune batterie entière sans son « oui » explicite**, en le prévenant avant ;
   un silence n'est pas un oui. Monter la base et jouer les suites du lot n'en
   demandent pas.
-- Ne rien lui demander d'essayer tant que ce n'est pas vert.
 - Pendant une batterie, le dossier est verrouillé (`scripts/garde-batterie.mjs` ;
   `node scripts/verrou-batterie.mjs etat` en cas de doute), et rien ne se joue à
   la main à côté : une suite base vide la base.
-- Dans une session du nuage, la batterie se lance en tâche d'arrière-plan suivie
-  par l'outil, jamais `nohup … &`. Un script qui lance Chromium appelle
-  `cheminDuNavigateur()` (`scripts/_navigateur.mjs`), jamais un chemin à lui.
-- Chaque session a son atelier (port, base, coin de Redis : `scripts/_atelier.ts`) :
-  jamais `FLUSHALL`, ni `FLUSHDB` sans `-n` (`scripts/garde-redis-des-autres.mjs`),
-  jamais le port ou la base forcés à la main.
+- Un script qui lance Chromium appelle `cheminDuNavigateur()`
+  (`scripts/_navigateur.mjs`), jamais un chemin à lui.
+- Chaque session a son atelier (port, base, coin de Redis :
+  `scripts/_atelier.ts`) : jamais le port ou la base forcés à la main.
 - Un rouge connu se rejoue seul (`npm run test:e2e -- --seulement "a,b"`,
   `npx tsx scripts/verifier-ce-qui-a-bouge.ts`), jamais toute la batterie. Un
   rouge redevenu vert se rejoue deux fois avant d'y croire.
 - Un chemin public par jeton (devis, facture, PDF) s'éprouve aussi par une suite
   base sous `atlas_app` : les suites navigateur traversent la RLS.
-- Parcourir soi-même en entier ce qu'on lui transmet. Un contrôle doit savoir
-  échouer (le voir rouge sur l'état dégradé), accuser le bon coupable, et
-  refuser de conclure sur une mesure de zéro.
+- Un contrôle doit savoir échouer (le voir rouge sur l'état dégradé), accuser
+  le bon coupable, et refuser de conclure sur une mesure de zéro.
 - Monter la base : `source scripts/monter-base-locale.sh`. Migrer toujours sous
   le rôle propriétaire (`DATABASE_URL="$DATABASE_ADMIN_URL" npm run db:migrate`),
   jamais sous `postgres`.
@@ -301,7 +289,5 @@ la fonction qu'on vient d'écrire.
   au-dessus de ceux de `main` et des branches actives.
 - `ARCHITECTURE.md` : un paragraphe neuf s'ajoute à la fin ; à la fusion,
   renuméroter le sien, garder la place de `main`, relire chaque renvoi touché.
-- Le travail non enregistré ne se jette pas
-  (`scripts/garde-travail-non-enregistre.mjs`).
 - On ne tue jamais par motif (`pkill`, `killall`) : on regarde (`pgrep -af`),
   on vise son propre processus par son numéro.

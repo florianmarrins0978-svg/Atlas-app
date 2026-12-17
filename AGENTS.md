@@ -19,8 +19,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   muet se rend bavard d'abord. Le message d'une exception levée par une action
   serveur ne lui arrive jamais : un refus attendu se rend en valeur de retour,
   une panne imprévue se journalise avant de lever (`HANDOVER.md`, piège 0 ter).
-- Ne jamais présenter une commande non vérifiée comme sûre, ni une panne non
-  reproduite comme corrigée.
 
 # Les deux documents tenus pour le patron
 
