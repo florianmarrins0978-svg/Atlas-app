@@ -35,6 +35,10 @@
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
+// Une barre dans une commande s'écrit `\|` : la ligne se coupe comme la page
+// la rend, par la seule règle des tableaux (`_tableau-markdown.mjs`).
+import { casesDuTableau } from "./_tableau-markdown.mjs";
+
 /** Où vit le document de retour d'un lot (`CLAUDE.md` §2 bis). */
 export const MOTIF_DOCUMENT = /^docs\/lot-[^/]+\.md$/;
 
@@ -109,16 +113,6 @@ function lignesDeLaSection(lignes, titre) {
   return lignes.slice(debut + 1, fin === -1 ? lignes.length : fin);
 }
 
-/**
- * Les cases d'une ligne de tableau, coupées comme les coupe le rendu : sur
- * chaque barre qui n'est pas précédée d'une barre oblique. Une barre dans une
- * commande s'écrit donc `\|`, sans quoi le tableau rendu se décale aussi.
- */
-function cases(ligne) {
-  const t = ligne.trim().replace(/^\|/, "").replace(/\|$/, "");
-  return t.split(/(?<!\\)\|/).map((c) => c.trim());
-}
-
 /** Les lignes de données des tableaux d'une section, sans en-têtes ni séparateurs. */
 function lignesDeTableau(section) {
   const rangees = [];
@@ -133,7 +127,7 @@ function lignesDeTableau(section) {
       enTete = false;
       continue;
     }
-    rangees.push(cases(l));
+    rangees.push(casesDuTableau(l));
   }
   return rangees;
 }

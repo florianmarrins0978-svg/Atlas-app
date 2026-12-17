@@ -67,6 +67,11 @@ Contrôles exigés : npm run verifier:avant-fusion, dont les suites …
 
 Pour voir le niveau d'un lot sans pousser : `npm run niveau`.
 
+**Et un lot de niveau 2 ou 3 part avec son document de retour** (17 décembre
+2026) : sans `docs/lot-<nom>.md` à cinq sections dans son diff, la poussée est
+refusée, gabarit à l'appui (`CLAUDE.md` §2 bis, `scripts/_document-de-retour.mjs`).
+Un lot de niveau 1 n'en a pas besoin.
+
 ## Niveau 1 — ce qui ne s'exécute pas
 
 `docs/`, `appli/`, un `.md` : relire le rendu suffit.

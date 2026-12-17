@@ -122,6 +122,7 @@ jamais.*
     recherche vide n'est pas une absence. C'est ainsi qu'on lui a annoncé à tort
     la disparition de la porte du devis (14 septembre 2026). Si l'écran ne peut
     pas s'ouvrir ici, on dit « pas vérifiable ICI » — jamais une affirmation.
+
 **Ce qui ne dépend pas de la bonne volonté** : `scripts/garde-fusion-main.mjs`
 calcule le niveau de risque sur le diff et refuse une poussée vers `main` dont
 le contrôle n'a pas été joué au vert sur cet état de l'arbre — **ou qui porte
@@ -493,7 +494,9 @@ dictées — n'étaient dans aucun de ses six points.
    qui marche toujours.
 5. **Ce qui a été dit et qui se révèle faux se corrige NOIR SUR BLANC**, dans le
    document qu'il lui retransmet. Deux de mes verdicts du lot 2 étaient
-   inexacts ; les écrire a plus de valeur que les six points justes.
+   inexacts ; les écrire a plus de valeur que les six points justes. Idem au
+   lot 3, où la revue hostile a corrigé mon propre correctif avant livraison :
+   c'est ce genre de paragraphe qui rend le reste croyable.
 
 **LE DOCUMENT DE RETOUR SE FAIT TOUT SEUL, À LA FIN DE CHAQUE LOT.**
 
@@ -511,11 +514,11 @@ suivant, et il ne s'envoie pas.
 
 | | |
 |---|---|
-| **où** | `docs/<nom-du-lot>.md`, dans le dépôt, commité avec le code |
-| **plus** | sa page consultable — `node scripts/md-en-page.mjs docs/<nom>.md` |
+| **où** | `docs/lot-<nom>.md`, dans le dépôt, commité avec le code |
+| **plus** | sa page consultable — `node scripts/md-en-page.mjs docs/lot-<nom>.md` |
 | **et** | le fichier lui est **envoyé**, pas seulement mentionné |
 
-**Ce que le document porte, et rien d'autre :** un verdict par point, le fichier
+**Ce que le document porte :** un verdict par point, le fichier
 qui le fonde, **ce que la correction a supprimé**, ce qui a été fait autrement
 et pourquoi, ce qui a été refusé et ce qu'il aurait coûté, les chiffres exacts
 de la batterie, et ce qui reste ouvert — avec qui peut le trancher.
@@ -543,18 +546,11 @@ et son refus montre le gabarit à remplir. Il ne lit que le document du lot,
 jamais les anciens ; une barre dans une commande s'écrit `\|`. Modèle :
 `docs/lot-aucun-oubli.md`, le premier à les porter.
 
-**Ce qui a été dit et se révèle faux s'y corrige NOIR SUR BLANC.** Deux verdicts
-du lot 2 étaient inexacts ; les écrire a eu plus de valeur que les six points
-justes. Idem au lot 3, où la revue hostile a corrigé mon propre correctif avant
-livraison — c'est ce genre de paragraphe qui rend le reste croyable.
-
 **Et le récapitulatif de la conversation ne le remplace jamais** : il le résume
 en cinq lignes, et donne le chemin du document. Le détail vit dans le fichier.
 
-**Le document de retour se tient à jour.** `docs/lot-2-securite-verdict.md` est
-le modèle : un verdict par point, le fichier qui le fonde, ce qui a été fait
-autrement et pourquoi, ce qui a été refusé, et ce qui reste. Il le lui
-retransmet — un document périmé le ferait travailler sur une version disparue.
+**Le document de retour se tient à jour.** Il le lui retransmet : un document
+périmé le ferait travailler sur une version disparue.
 
 ---
 

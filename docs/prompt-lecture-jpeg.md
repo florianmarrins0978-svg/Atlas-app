@@ -61,7 +61,7 @@ Et le texte : si la reprise mesure une lettre autrement, une ligne peut passer �
    - `npm ci` depuis zéro dans le dossier du lot : mon espace le joue à chaque allumage (`.devcontainer/demarrer.sh`).
 7. `npm run niveau` : `package.json` est un plancher, donc niveau 3 et la batterie complète. Lance-la en tâche suivie, sortie vers un fichier (CLAUDE.md §5).
 8. **Mon espace** joue `npm ci` à chaque allumage (`.devcontainer/demarrer.sh`, vu le 17 décembre) : revérifie-le, et dis-moi s'il faut faire quoi que ce soit de plus avant de pousser.
-9. Le document de retour, `docs/lot-lecture-jpeg.md`, sa page, et envoie-le moi (CLAUDE.md §2 bis) : un verdict par point, ce que la correction a supprimé, les chiffres exacts de la batterie.
+9. Le document de retour, `docs/lot-lecture-jpeg.md`, sa page, et envoie-le moi (CLAUDE.md §2 bis) : un verdict par point, ce que la correction a supprimé, les chiffres exacts de la batterie, et ses cinq sections (la demande, les inventaires, ce que chaque modification peut casser ailleurs, la revue indépendante, la mesure). La revue, le skill `revue-des-oublis`, se lance une fois les trois premières écrites ; la poussée sur `main` contrôle la forme (`docs/lot-aucun-oubli.md`).
 
 ## Ce que j'ai appris en le trouvant
 

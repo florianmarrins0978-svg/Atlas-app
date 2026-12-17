@@ -35,6 +35,11 @@
  *      porte, et le seul remède coûtait trente à cinquante minutes — à
  *      repayer à chaque `main` qui avance. Une session n'attend plus qu'une
  *      autre répare son lot pour fusionner un changement sans rapport.
+ *   5. **un lot de niveau 2 ou 3 part avec son document de retour** — sa
+ *      demande du 17 décembre 2026, « aucun oubli ». Le diff porte un
+ *      `docs/lot-<nom>.md` dont les cinq sections ont leur forme
+ *      (`_document-de-retour.mjs`) ; sinon le refus montre le gabarit. Seul
+ *      le document du lot se lit, jamais les anciens.
  *
  * **Ce qu'il ne fait PAS**, et c'est délibéré : il ne dit rien des poussées sur
  * une branche de session — on y pousse pour mettre à l'abri, et gêner ce
@@ -134,15 +139,10 @@ function cequiABouge(verdict) {
   }
 }
 
-// **Il ne lit l'entrée standard que quand il EST le geste** — même contrat que
-// les autres déclencheurs du dépôt. Sans cette porte, une suite qui importe sa
-// décision (`tiretsDuLot`) attendait une entrée qui ne venait jamais, et
-// restait pendue : un contrôle qui ne rend pas la main ne prouve rien.
-const APPELE_DIRECTEMENT =
-  Boolean(process.argv[1]) && process.argv[1].replace(/\\/g, "/").endsWith("garde-fusion-main.mjs");
-
+// Il n'exporte rien et personne ne l'importe : la décision des tirets, qui
+// obligeait à une porte « appelé directement », vit dans `_tirets.mjs` depuis
+// le 17 décembre 2026.
 let entree = "";
-if (APPELE_DIRECTEMENT) {
 process.stdin.on("data", (bloc) => (entree += bloc));
 process.stdin.on("end", async () => {
   let commande = "";
@@ -181,7 +181,6 @@ process.stdin.on("end", async () => {
     process.exit(2);
   }
 });
-}
 
 /** Le jugement d'une poussée vers « main », une fois la commande reconnue. */
 async function juger(commande, dossierDeLaSession) {
@@ -333,10 +332,21 @@ async function juger(commande, dossierDeLaSession) {
   if (suffit) {
     // Ce qu'on tolère se DIT : un rouge qui passe en silence redeviendrait
     // invisible, et c'est exactement la faute qu'on reproche à une liste.
+    // Et il se dit À LA SESSION : un texte brut rendu avec le code 0 avant un
+    // outil ne va qu'au journal de débogage (code.claude.com/docs/en/hooks).
+    // Ce `console.log` était muet depuis qu'il existe, comme l'était le rappel
+    // du dossier ChatGPT ; la revue des oublis du 17 décembre 2026 l'a vu.
+    // Aucune `permissionDecision` : informer ne contourne pas les permissions.
     if (toleres.length > 0) {
-      console.log(
-        `Fusion ouverte avec ${toleres.length} rouge(s) déjà rouge(s) sur la base main ` +
-          `${String(base).slice(0, 8)}, aucune régression nouvelle : ${toleres.join(", ")}`
+      process.stdout.write(
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: "PreToolUse",
+            additionalContext:
+              `Fusion ouverte avec ${toleres.length} rouge(s) déjà rouge(s) sur la base main ` +
+              `${String(base).slice(0, 8)}, aucune régression nouvelle : ${toleres.join(", ")}`,
+          },
+        })
       );
     }
     process.exit(0);

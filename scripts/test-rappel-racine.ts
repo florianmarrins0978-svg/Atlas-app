@@ -153,6 +153,19 @@ cas("le rappel porte la vérification d'ailleurs et la revue (17 décembre 2026)
   }
 });
 
+cas("le document s'écrit AVANT la revue, et l'oubli qu'il signale se compte (17 décembre 2026)", () => {
+  // Trouvé par la revue des oublis du lot « aucun oubli » : le rappel disait la
+  // revue PUIS le document, alors que la revue ne lit que la demande, les
+  // inventaires et « ce que chaque modification peut casser ailleurs ».
+  const document = RAPPEL.indexOf("docs/lot-");
+  const revue = RAPPEL.indexOf("revue-des-oublis");
+  assert.ok(document !== -1 && revue !== -1 && document < revue, "le rappel doit nommer le document avant la revue");
+  // Et ce rappel part quand il signale un défaut : c'est à ce moment-là
+  // qu'un oubli sur un lot déjà livré doit se compter, dans le document de CE
+  // lot, sans quoi la mesure dépend de la mémoire d'une session.
+  assert.ok(RAPPEL.includes("trouvé par le patron après livraison"), "le rappel ne dit pas de compter l'oubli signalé");
+});
+
 cas("il est BRANCHÉ sur chaque message", () => {
   const reglages = readFileSync(path.join(__dirname, "..", ".claude", "settings.json"), "utf8");
   assert.ok(

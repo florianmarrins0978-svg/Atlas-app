@@ -41986,6 +41986,15 @@ et toute panne du garde rend le code 2 avec « npm ci ». Rouge d'abord : le cas
 `garde-doublons` plantent aussi sans TypeScript : ils ne servent qu'à
 l'écriture, et la poussée relit les tirets.
 
+**Ce que la revue de ce lot a trouvé, et qui le confirme.** Le même défaut
+que le rappel retiré, dans le garde lui-même : l'annonce d'un rouge toléré
+partait en texte brut avec le code 0, qui avant un outil ne va qu'au journal.
+Elle part en `additionalContext`, sans `permissionDecision` (« allow »
+sauterait la demande de permission). Et deux façons de couper une ligne de
+tableau : le contrôle respectait `\|`, la page coupait dessus. Une seule
+désormais, `casesDuTableau` (`scripts/_tableau-markdown.mjs`), comme le rendu
+de GitHub : la barre échappée reste dans sa case et s'affiche comme une barre.
+
 **La limite assumée.** Le garde lit l'arbre, comme pour le niveau : un document
 écrit et non commité compte, et ne partirait pas avec la poussée (`TODO.md`).
 

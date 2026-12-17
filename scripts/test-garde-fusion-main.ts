@@ -792,8 +792,21 @@ try {
     );
     const { refuse, message } = jouer("git push origin claude/mon-lot:main");
     assert.equal(refuse, false, `refusé : ${message}`);
-    assert.match(message, /Fusion ouverte avec 1 rouge\(s\)/, "ce qui est toléré doit être DIT");
-    assert.match(message, /test-outil-windows\.ts/);
+    // DIT à la SESSION, pas au journal : un texte brut rendu avec le code 0
+    // avant un outil n'arrive jamais au modèle (code.claude.com/docs/en/hooks,
+    // trouvé par la revue des oublis du 17 décembre 2026). Le champ qui
+    // l'informe est `additionalContext`, sans décision : la poussée suit le
+    // circuit des permissions habituel.
+    let rendu: { hookSpecificOutput?: { hookEventName?: string; additionalContext?: string; permissionDecision?: string } };
+    try {
+      rendu = JSON.parse(message);
+    } catch {
+      throw new Error(`l'annonce n'est pas du JSON, la session ne la lira pas : ${message}`);
+    }
+    assert.equal(rendu.hookSpecificOutput?.hookEventName, "PreToolUse");
+    assert.equal(rendu.hookSpecificOutput?.permissionDecision, undefined, "informer ne décide rien à la place des permissions");
+    assert.match(rendu.hookSpecificOutput?.additionalContext ?? "", /Fusion ouverte avec 1 rouge\(s\)/, "ce qui est toléré doit être DIT");
+    assert.match(rendu.hookSpecificOutput?.additionalContext ?? "", /test-outil-windows\.ts/);
   });
 
   cas("le même verdict avec UN rouge de plus est refusé, et le refus nomme le nouveau", () => {
@@ -1181,20 +1194,29 @@ cas("la consigne de la revue vit à UN endroit, isolée, et lit les sections que
 
 {
   const d = mkdtempSync(path.join(tmpdir(), "atlas-retour-"));
-  execFileSync("git", ["-C", RACINE, "worktree", "add", "-q", "--detach", d, "origin/main"]);
   const ici = (f: string) => path.join(d, f);
   const pousser = () => jouer("git push origin HEAD:main", d);
   const CODE = "scripts/_epreuve-document-de-retour.mjs";
   const SIEN = "docs/lot-epreuve-document-de-retour.md";
   const ANCIEN = "docs/lot-page-du-logo.md";
-  const ancienAvant = readFileSync(ici(ANCIEN), "utf8");
+  // Le dossier se pose DANS un cas (trouvé par la revue des oublis, 17 décembre
+  // 2026) : sans `origin/main`, la suite entière plantait sans dire pourquoi,
+  // et un échec après l'ajout laissait le dossier enregistré dans `.git`.
+  let pose = false;
+  let ancienAvant = "";
+  cas("un dossier détaché sur origin/main, où le lot ne porte que ce que les cas y écrivent", () => {
+    const r = spawnSync("git", ["-C", RACINE, "worktree", "add", "-q", "--detach", d, "origin/main"], { encoding: "utf8" });
+    assert.equal(r.status, 0, `le dossier ne se pose pas (origin/main absent ? git fetch origin main) : ${r.stderr}`);
+    pose = true;
+    ancienAvant = readFileSync(ici(ANCIEN), "utf8");
+  });
   // Un verdict vert sur CET arbre : la seule raison de refuser qui reste est le document.
   const verdictVert = () =>
     writeFileSync(
       ici(FICHIER_VERDICT),
       JSON.stringify({ quand: Date.now(), vert: true, niveau: 3, empreinte: [...empreinteDesSources(d)] })
     );
-  try {
+  if (pose) try {
     cas("un lot de CODE sans document de retour est refusé, et le refus dit quoi écrire", () => {
       writeFileSync(ici(CODE), "// éphémère\n");
       verdictVert();
@@ -1248,6 +1270,7 @@ cas("la consigne de la revue vit à UN endroit, isolée, et lit les sections que
   } finally {
     execFileSync("git", ["-C", RACINE, "worktree", "remove", "--force", d]);
   }
+  else rmSync(d, { recursive: true, force: true });
 }
 
 /**
