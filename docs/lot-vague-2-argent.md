@@ -32,7 +32,7 @@ paiement écrit par `toFixed`, le prix « 1 234,56 » qui devient 0, le ticket
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 36 |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 34 |
 | écrans atteints | `npm run niveau` | 87 (les écrans à adresse variable, comme le devis complet d'un chantier, n'y sont pas nommés) |
 | suites sans navigateur qui importent le code touché | `grep -rlE "chiffre-saisi\|montant-ecrivable\|ligne-ouverte-devis\|repositories/lignes-prix\|import-tarifs\|achat-tva\|montant-de-ligne" scripts/test-*.ts \| grep -vc -- "-e2e"` | 97, jouées une à une sur une base montée ici : 97 vertes |
 | suites navigateur qui l'importent | la même, avec `grep -c -- "-e2e"` | 17, dans la batterie ; 3 jouées avant elle (ci-dessous) |
