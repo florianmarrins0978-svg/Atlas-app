@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026** (niveau 3 : la porte des images atteint 112 points d'entrée) : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
+| fait | les refus d'une image du logo se journalisent ; une seule porte vers le PDF (`embarquerImage`), rouge d'abord (`test-image-du-pdf`) ; le texte ne se compose plus au serveur (`useTexteALEcran`, `useSurLeClient`), rouge d'abord dans `test-placer-mon-logo-e2e` |
+| pansement assumé | la copie du JPEG dans `embarquerImage` : le défaut est dans pdf-lib 1.17.1 (`JpegEmbedder` lit `octets.buffer` depuis zéro). À retirer quand une version de pdf-lib lira un JPEG à sa place ; le test `test-image-du-pdf` dira alors si la copie sert encore |
+
 ## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`.
@@ -51,7 +61,9 @@
 | ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
 | ~~même défaut, autre porte~~ | **corrigé le 17 décembre** (§719, son point 2) : ~~la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur~~ |
 
-## ⏳ `test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE
+## ~~`test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE~~ CAUSE TROUVÉE ET CORRIGÉE LE 17 DÉCEMBRE 2026 (`ARCHITECTURE.md` §721)
+
+**La cause**, donnée par les refus rendus bavards au premier rouge suivant : « illisible par le lecteur du PDF ». pdf-lib lit un JPEG depuis le début de son bloc de mémoire ; une petite photo, rangée par Node dans sa réserve commune, y commence n'importe où. Le hasard venait de là, pas des suites base. Corrigé par une seule porte, `embarquerImage`, tenue par `scripts/test-image-du-pdf.ts`. L'historique ci-dessous reste, pour la méthode.
 
 Le cas « une photo couchée par son téléphone se range debout » tombe sur « la photo n'a pas été rangée pour le fond » : `changerFondAction` n'a rien écrit. Mesuré sur le lot des corrections à la racine, qui ne touche rien de cet écran :
 
@@ -106,7 +118,7 @@ Sa demande : chercher partout les doublons et les rustines, les corriger, prouve
 | ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
 | la suite | vague 2, argent encore : les dix premiers cas de `docs/doublons-et-rustines.md` (le chiffrage dont HT plus TVA ne fait pas le TTC, le paiement écrit en nombre à virgule, le prix « 1 234,56 » devenu 0, le ticket « 12/03 » lu 1 203 €, les treize lectures d'un montant tapé). Puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
 | ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`**, avec le lot des devis reçus : suites base 722/722, navigateur 246/247 (le seul rouge, le logo ci-dessous, vert rejoué sur `main` et sur le lot), connexion derrière un proxy verte (`docs/vague-1-argent.md` §6) |
-| le logo, une fois rouge | rouge une fois dans la batterie du 16 décembre. Suivi à UN seul endroit : l'entrée « `test-placer-mon-logo-e2e` ROUGIT… », plus haut. Une autre session en a trouvé la cause le 17 décembre (la bibliothèque des PDF lisait mal une petite photo JPEG) ; sa correction était en batterie, pas encore sur `main`, quand cette ligne a été écrite |
+| ~~le logo, une fois rouge~~ | rouge une fois dans la batterie du 16 décembre. Suivi à UN seul endroit : l'entrée « `test-placer-mon-logo-e2e` ROUGIT… », plus haut. **Cause trouvée et corrigée le 17 décembre 2026** : la bibliothèque des PDF lisait mal une petite photo JPEG (`ARCHITECTURE.md` §721, `embarquerImage`) |
 
 ## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : SUR `main`, TROIS RESTES
 

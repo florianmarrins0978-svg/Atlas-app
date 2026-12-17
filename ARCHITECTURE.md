@@ -41870,3 +41870,67 @@ l'entreprise quittée avec un espace final est donc dans ce cas ; rien ne s'y
 perd, la case garde ce qu'il a tapé. Les autres écrans qui sèment
 un état depuis le serveur (le planning, par exemple) n'ont pas été touchés :
 le crochet est prêt pour eux, et c'est inscrit dans `TODO.md`.
+
+## §721 : Une image entre dans un PDF par une seule porte, qui la lit au bon octet
+
+**Le défaut, mesuré le 17 décembre 2026.** `test-placer-mon-logo-e2e` rougissait
+une batterie sur deux sur la photo couchée du fond, jamais quand on la cherchait.
+Rendre les refus d'`imageRecue` bavards a donné la cause au premier rouge
+suivant : « illisible par le lecteur du PDF », pour une photo que ce lecteur lit
+très bien hors de l'application. pdf-lib 1.17.1 lit un JPEG depuis le **début de
+son bloc de mémoire** (`new DataView(octets.buffer)` dans son `JpegEmbedder`),
+sans regarder où l'image y commence. Node range les petits tampons, moins de
+4 Ko, dans une réserve commune de 8 Ko : `Buffer.from` d'une photo nettoyée
+(`preparerPhotoEntrante`), d'un objet relu du stockage (`s3-storage.ts`).
+L'image y commence n'importe où, selon ce que le serveur a réservé avant elle,
+et pdf-lib lit alors ce qui la précède : « SOI not found in JPEG ». D'où le
+hasard : la même suite, verte seule, rouge après d'autres. Le lecteur PNG part du
+bon octet (éprouvé).
+
+**Ce que le patron aurait vu.** Un petit logo JPEG (moins de 4 Ko) refusé
+« Cette image ne s'ouvre pas » une fois sur plusieurs ; et, relu du stockage
+pour un devis, posé ou non au hasard de la mémoire du serveur.
+
+**La règle.** Une seule porte, `embarquerImage` (`src/server/pdf/image-du-pdf.ts`),
+qui choisit le lecteur du format et donne au lecteur JPEG une copie à sa taille,
+qui commence au premier octet de son bloc. Les quatorze appels qui posaient
+eux-mêmes une image (le logo des devis et des attestations, les pièces
+importées, la fiche de sécurité, le dossier comptable, le plan d'arrosage, les
+signatures) passent par elle. `scripts/test-image-du-pdf.ts` pose l'image au
+milieu d'un bloc, de façon sûre, et refuse toute autre porte dans `src/`.
+
+**Ce que la correction a supprimé.** Les neuf choix du lecteur écrits à la main
+(`mime === "image/png" ? embedPng : embedJpg`, et ses variantes sur l'extension ou
+la signature du fichier) : le format se lit à la porte.
+
+**Écarté.** Corriger les producteurs (`Buffer.from`, la lecture du stockage) :
+chaque nouveau chemin d'octets aurait pu retomber dedans. Corriger pdf-lib dans
+`node_modules` : effacé au prochain `npm install`, et aucun mécanisme de
+correctif n'existe dans ce dépôt. La copie est donc un **pansement assumé**, à
+la seule porte, et inscrit dans `TODO.md` : il se retire quand pdf-lib lira un
+JPEG à sa place.
+
+## §722 : Ce qui se mesure dans le navigateur ne se compose pas au serveur
+
+**Le défaut, vu le 17 décembre 2026** en lisant le journal du serveur pendant
+la suite du logo : « ReferenceError: document is not defined », à chaque
+ouverture de L'allure et de « Placer sur la page » dès qu'un texte y est posé.
+La chasse d'une lettre se lit sur la toile du navigateur (`texte-encadre.tsx`),
+et le texte se composait pendant le rendu, serveur compris. Le serveur rendait
+alors une page sans l'écran, et le téléphone le refaisait seul.
+
+**La règle.** `useTexteALEcran` compose le texte une fois le navigateur aux
+commandes, et rend `null` au rendu du serveur. Le savoir « le navigateur a-t-il
+la main » vit dans `useSurLeClient` (`src/lib/use-sur-le-client.ts`), un
+`useSyncExternalStore` à deux instantanés : le premier rendu du navigateur reste
+celui du serveur (sans quoi « Hydration failed », §68).
+
+**Ce que la correction a supprimé.** Les deux copies de ce savoir dans
+`use-adresse-client.ts` (le même `useSyncExternalStore` écrit deux fois), et la
+paire `useFichierPret` + `composerALEcran` recopiée dans L'allure et dans
+« Placer sur la page » : un seul crochet la porte.
+
+**Le test qui le tient.** `test-placer-mon-logo-e2e`, « un texte posé, L'allure
+et « Placer sur la page » se rendent au serveur » : il lit la page que le
+serveur rend, pas celle que le navigateur recolle. Vu rouge sur l'ancien code
+(200, sans l'écran).

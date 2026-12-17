@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## UNE IMAGE ENTRE DANS UN PDF PAR `embarquerImage`, ET RIEN D'AUTRE (17 décembre 2026)
+
+`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`. **Une image posée dans un PDF passe par `embarquerImage`** (`src/server/pdf/image-du-pdf.ts`), jamais par `embedJpg` ou `embedPng` appelés à la main : pdf-lib lit un JPEG depuis le début de son bloc de mémoire, et une petite image relue du stockage ou nettoyée y commence n'importe où (`scripts/test-image-du-pdf.ts` refuse toute autre porte). **Ce qui se mesure dans le navigateur ne se compose pas au rendu du serveur** : `useSurLeClient` (`src/lib/use-sur-le-client.ts`) dit quand le navigateur a la main, et `useTexteALEcran` attend ce moment pour composer le texte de la page. **Les refus d'une image du logo se journalisent** (`imageRecue`, « Image du logo refusée » et sa cause) : c'est ce qui a donné la cause du rouge du logo.
+
 ## UN ÉTAT SEMÉ PAR LE SERVEUR LE SUIT : `useSuitLeServeur` (17 décembre 2026)
 
 `ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`. L'écran du devis sème ses lignes, son client, l'adresse du chantier et l'émetteur par `useSuitLeServeur` (`src/components/atlas/useSuitLeServeur.ts`) ; la règle vit dans `recalerSurLaBase` (`src/lib/recaler-sur-la-base.ts`). **Un état neuf qui copie une valeur du serveur passe par ce crochet**, jamais par `useState(props.x)` seul ni par un `useEffect` qui recopie : le premier laisse la case touchée réécrire l'ancienne valeur, le second efface ce que le doigt écrit. Le test qui le tient : `scripts/test-devis-ouvert-suit-la-base-e2e.ts`.

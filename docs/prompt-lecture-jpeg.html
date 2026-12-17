@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Prompt : corriger à la racine la lecture du JPEG dans les PDF</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="prompt--corriger-à-la-racine-la-lecture-du-jpeg-dans-les-pdf">Prompt : corriger à la racine la lecture du JPEG dans les PDF</h1>
+<p>Ce texte vient de la session Claude qui a trouvé le défaut, le 17 décembre 2026 (<code>docs/lot-page-du-logo.md</code>). Vérifie chaque affirmation dans le code et sur npm avant d'agir (CLAUDE.md §2 bis) ; ce qui est faux, corrige-le et dis-le.</p>
+<h2 id="ma-demande">Ma demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Retirer le pansement assumé de <code>embarquerImage</code> en corrigeant le défaut là où il est : dans la bibliothèque des PDF. Pas de doublon, que des corrections à la racine, pas de rustine. Après chaque correction, des vérifications pour voir si ça n'a rien cassé ailleurs.</p>
+<p>Batterie : tu as mon oui pour la lancer une fois tes vérifications vertes, et pour pousser sur <code>main</code> si elle est verte (ma règle du 21 octobre).</p>
+<h2 id="où-on-en-est">Où on en est</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le défaut</strong> (<code>ARCHITECTURE.md</code> §721) : pdf-lib 1.17.1 lit un JPEG depuis le début de son bloc de mémoire (<code>new DataView(imageData.buffer)</code>, <code>node_modules/pdf-lib/cjs/core/embedders/JpegEmbedder.js</code> ligne 40), sans regarder où l'image commence. Une petite image (moins de 4 Ko), rangée par Node dans sa réserve commune, y commence n'importe où : refusée ou absente d'un PDF, au hasard.</li>
+<li><strong>Ce qui le contourne aujourd'hui</strong> : une seule porte, <code>embarquerImage</code> (<code>src/server/pdf/image-du-pdf.ts</code>), qui donne au lecteur JPEG une copie (<code>new Uint8Array(octets)</code>), marquée « pansement assumé ». Tous les appels qui posent une image dans un PDF passent par elle.</li>
+<li><strong>Le test qui le tient</strong> : <code>scripts/test-image-du-pdf.ts</code> pose l'image au milieu d'un bloc et refuse toute autre porte dans <code>src/</code>. Il reste, quoi que tu fasses.</li>
+<li><strong>L'entrée à fermer</strong> : <code>TODO.md</code>, « LA PAGE DU LOGO », ligne « pansement assumé ».</li>
+</ul>
+<h2 id="ce-qui-a-été-vérifié-le-17-décembre-à-revérifier">Ce qui a été vérifié le 17 décembre (à revérifier)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>pdf-lib</td>
+<td>1.17.1 est la dernière version publiée (<code>npm view pdf-lib</code>, modifiée en mai 2022). Aucune version ne corrigera le défaut</td>
+</tr>
+<tr>
+<td><code>@cantoo/pdf-lib</code></td>
+<td>reprise maintenue de pdf-lib, licence MIT, 2.11.1, modifiée en septembre 2026. Son <code>JpegEmbedder</code> lit <code>new DataView(imageData.buffer, imageData.byteOffset, imageData.byteLength)</code> : le défaut y est corrigé</td>
+</tr>
+<tr>
+<td>ses dépendances</td>
+<td><code>fflate</code>, <code>culori</code>, <code>node-html-better-parser</code>, <code>tslib</code> (pdf-lib prenait <code>pako</code>)</td>
+</tr>
+<tr>
+<td>chez nous</td>
+<td>45 fichiers de <code>src/</code> et <code>scripts/</code> importent <code>pdf-lib</code> ou <code>@pdf-lib/fontkit</code>, dont 19 dans <code>src/</code> (<code>seed.ts</code> compris) ; 24 adresses rendent un PDF ; aucun écran n'emploie pdf-lib dans le navigateur</td>
+</tr>
+<tr>
+<td><code>@pdf-lib/fontkit</code></td>
+<td>la reprise dit rester compatible avec lui (son README)</td>
+</tr>
+<tr>
+<td>ce qui ne bouge pas</td>
+<td>les factures émises et les avoirs sont servis depuis le fichier rangé au premier envoi (<code>pdf_storage_key</code>) : ils ne changeront pas. Les empreintes du contrat et de l'envoi du devis portent sur leur contenu, pas sur les octets du PDF</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-racine-dans-cet-ordre">La racine, dans cet ordre</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>La reprise maintenue, par un alias</strong> : <code>"pdf-lib": "npm:@cantoo/pdf-lib@&lt;version&gt;"</code> dans <code>package.json</code>. Les 45 imports ne changent pas. C'est la correction à la racine si rien ne casse.</li>
+<li><strong>Si la reprise casse quelque chose qui ne se corrige pas à sa racine</strong> : un correctif de la ligne fautive de pdf-lib 1.17.1 (<code>patch-package</code>). Il coûte une dépendance et une étape d'installation de plus, sur mon espace aussi : dis-le avant de le choisir.</li>
+<li><strong>Si ni l'un ni l'autre ne tient</strong> : la copie reste, et tu me dis pourquoi, chiffres à l'appui.</li>
+</ol>
+<h2 id="ce-qui-peut-abîmer-lapplication--les-trois-points-les-plus-risqués">Ce qui peut abîmer l'application : les trois points les plus risqués</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>La protection des PDF</strong> (<code>src/server/pdf/proteger-pdf.ts</code>) chiffre elle-même le document avec les pièces internes de pdf-lib. La reprise sait chiffrer et déchiffrer : elle pourrait chiffrer une seconde fois, ou casser le fichier à l'enregistrement. Un PDF protégé doit toujours s'ouvrir sans mot de passe, refuser la modification, et rester identique d'un enregistrement à l'autre.</li>
+<li><strong>Les six portes qui ouvrent un PDF existant</strong> : <code>facture-x-pdf.ts</code>, <code>proteger-pdf.ts</code>, <code>attestation-deposee.ts</code>, <code>document-commun.ts</code> (l'attestation jointe au devis), <code>dossier-comptable-pdf.ts</code> (deux fois). La reprise déchiffre ce que pdf-lib refusait : un PDF à mot de passe déposé par l'artisan, ou une facture protégée glissée dans le dossier comptable, peuvent changer de sort. Chaque refus doit rester juste, et chacune de ces portes a son cas.</li>
+<li><strong>La facture électronique</strong> (<code>facture-x-pdf.ts</code>) : métadonnées PDF/A-3, fichier joint, catalogue. Une différence ici rend la facture non conforme sans que rien ne se voie à l'écran.</li>
+</ol>
+<p>Et le texte : si la reprise mesure une lettre autrement, une ligne peut passer à la ligne et pousser une page. C'est ce que la comparaison en images attrape.</p>
+<h2 id="comment-faire">Comment faire</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li>Un lot isolé, parti de <code>origin/main</code> propre (CLAUDE.md §6), dans son propre dossier.</li>
+<li><strong>Lis le journal des changements de <code>@cantoo/pdf-lib</code> depuis 1.17.1</strong>, et dresse la liste de chaque fonction de pdf-lib que nos 45 fichiers emploient et qui a changé. Regarde en particulier : <code>@pdf-lib/fontkit</code> et <code>registerFontkit</code>, <code>embedFont</code> avec <code>subset</code>, <code>embedPdf</code>, <code>PDFDocument.load</code>, les signatures, la protection des PDF (<code>src/server/pdf/proteger-pdf.ts</code>), la facture électronique (<code>test-facture-x</code>).</li>
+<li><strong>Rouge d'abord</strong> : retire la copie de <code>embarquerImage</code>. <code>test-image-du-pdf</code> doit rougir sur pdf-lib 1.17.1. S'il reste vert, il ne prouve rien : arrête et dis-le.</li>
+<li><strong>Change la dépendance</strong>, sans remettre la copie : <code>test-image-du-pdf</code> doit passer au vert. Retire alors le commentaire « pansement assumé », la ligne de <code>TODO.md</code>, et mets à jour §721 (ce que la correction a supprimé : la copie).</li>
+<li><strong>Cherche les autres lectures au mauvais octet</strong>, dans la nouvelle bibliothèque et dans <code>@pdf-lib/fontkit</code> : toute lecture de <code>.buffer</code> sans <code>byteOffset</code>. Pour chaque porte où nous donnons des octets (<code>PDFDocument.load</code>, <code>embedPdf</code>, <code>embedFont</code>), un cas qui les pose au milieu d'un bloc. Le même helper que <code>test-image-du-pdf</code> (<code>auMilieuDUnBloc</code>), jamais une seconde copie.</li>
+<li><strong>Les vérifications, après chaque correction :</strong> - les suites base de chaque fichier PDF touché (<code>grep -rlE "pdf-lib|document-commun|image-du-pdf" scripts/<em>.ts</code>), <strong>sous le rôle <code>atlas_app</code></strong>. Sous le rôle <code>postgres</code>, les contrôles d'isolation rougissent à tort (payé le 17 décembre) ; - les suites navigateur des écrans qui sortent un PDF ; - <strong>regarder TOUS les PDF</strong> avant et après. La liste se tire du code, pas de ce prompt : <code>find src/app -path "</em>pdf*" -name route.ts</code> (24 adresses le 17 décembre) et <code>grep -rl "from \"pdf-lib\"" src</code>. Ce jour-là : devis (le sien et la page publique), facture (et sa page publique, et l'exemple des réglages), avoir (les deux adresses), facture électronique, contrat d'entretien (les deux adresses), feuille et fiche de chantier, fiche de sécurité, plan d'arrosage, mise en demeure, attestation fiscale, attestation comptable (aperçu, attestations, page du comptable), attestation de caisse, attestation déposée, dossier comptable, jours travaillés, ticket de TVA, pièces importées, devis fournisseur, document de véhicule, attestation des données (<code>reglages/donnees</code>). Peins chaque page en image, avant et après, et compare. Un PDF qui change d'aspect, même juste, se dit ; - <code>npm ci</code> depuis zéro dans le dossier du lot : mon espace le joue à chaque allumage (<code>.devcontainer/demarrer.sh</code>).</li>
+<li><code>npm run niveau</code> : <code>package.json</code> est un plancher, donc niveau 3 et la batterie complète. Lance-la en tâche suivie, sortie vers un fichier (CLAUDE.md §5).</li>
+<li><strong>Mon espace</strong> joue <code>npm ci</code> à chaque allumage (<code>.devcontainer/demarrer.sh</code>, vu le 17 décembre) : revérifie-le, et dis-moi s'il faut faire quoi que ce soit de plus avant de pousser.</li>
+<li>Le document de retour, <code>docs/lot-lecture-jpeg.md</code>, sa page, et envoie-le moi (CLAUDE.md §2 bis) : un verdict par point, ce que la correction a supprimé, les chiffres exacts de la batterie.</li>
+</ol>
+<h2 id="ce-que-jai-appris-en-le-trouvant">Ce que j'ai appris en le trouvant</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>Le défaut ne se rejoue pas au hasard : il dépend de ce que le serveur a rangé avant l'image. Pose l'image au milieu d'un bloc, de façon sûre (<code>test-image-du-pdf</code>).</li>
+<li>Une suite navigateur reconstruit l'application : ne lance rien d'autre pendant qu'elle tourne.</li>
+<li>Un refus muet se rend bavard d'abord : c'est le journal qui a donné la cause, pas une hypothèse.</li>
+</ul>
+</main>
+</body>
+</html>

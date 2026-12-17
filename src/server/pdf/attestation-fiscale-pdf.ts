@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -92,7 +93,7 @@ function enLignes(texte: string, police: PDFFont, taille: number, largeur: numbe
 async function imageDuLogo(doc: PDFDocument, logo: LogoDocument | null): Promise<PDFImage | null> {
   if (!logo) return null;
   try {
-    return logo.mime === "image/png" ? await doc.embedPng(logo.octets) : await doc.embedJpg(logo.octets);
+    return await embarquerImage(doc, logo.octets, logo.mime);
   } catch (err) {
     logger.error("Logo des services à la personne illisible, attestation composée sans lui", {
       mime: logo.mime,

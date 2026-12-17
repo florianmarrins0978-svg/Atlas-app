@@ -267,17 +267,26 @@ async function imageRecue(
   const fichier = formData.get("fichier");
   if (!(fichier instanceof File)) return { ok: false, raison: "Aucune image reçue." };
 
+  // **Chaque refus d'ici se journalise** (`AGENTS.md` : un défaut muet se rend
+  // d'abord bavard). La photo couchée du fond rougissait dans chaque batterie,
+  // jamais seule, et le journal ne disait pas ce qui l'avait renvoyée.
+  // `preparerPhotoEntrante` journalise déjà les siens.
+  const refuser = (raison: string, cause: string) => {
+    logger.info("Image du logo refusée", { cause, type: fichier.type, octets: fichier.size });
+    return { ok: false as const, raison };
+  };
+
   // **Le refus vient de la même fonction que l'écran** (`refusDuLogo`) : un
   // format que le PDF ne sait pas embarquer doit être dit ici, pendant qu'il
   // peut encore en choisir un autre — pas découvert sur le devis du client.
   const refus = refusDuLogo(fichier.type, fichier.size);
-  if (refus) return { ok: false, raison: refus };
+  if (refus) return refuser(refus, "format ou poids");
 
   const limite = await verifierLimite(
     `televersement:${ctx.entrepriseId}`,
     LIMITES.televersementFichier
   );
-  if (!limite.autorise) return { ok: false, raison: limite.message };
+  if (!limite.autorise) return refuser(limite.message, "limite de téléversement");
 
   /**
    * **LE LOGO EST NETTOYÉ, LUI AUSSI — et il partait le plus loin de tous.**
@@ -301,9 +310,9 @@ async function imageRecue(
   const { octets, extension, mimeType } = prete.photo;
   // Couchée, elle partirait de côté sur chaque devis : l'écran la repeint
   // debout (`logoPret`), et une autre porte n'a pas à en ranger une.
-  if (logoCouche(octets, mimeType)) return { ok: false, raison: REFUS_LOGO_COUCHE };
+  if (logoCouche(octets, mimeType)) return refuser(REFUS_LOGO_COUCHE, "photo couchée");
   const taille = await tailleDuLogo({ octets, mime: mimeType });
-  if (!taille) return { ok: false, raison: IMAGE_ILLISIBLE };
+  if (!taille) return refuser(IMAGE_ILLISIBLE, "illisible par le lecteur du PDF");
   return { ok: true, octets, extension, mime: mimeType, taille };
 }
 
