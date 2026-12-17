@@ -66,7 +66,9 @@ async function main() {
   const { pool } = await import("../src/server/db/client");
   const { nettoyerBase, prouverIdentite } = await import("./_test-db");
 
-  const SES_MOYENS = "Virement, chèque";
+  // L'un des trois choix (sa décision du 18 septembre 2026), et pas celui que
+  // les photos ci-dessous rangent : on voit ainsi ce qui a bougé.
+  const SES_MOYENS = "virement, chèque, espèces";
   const SON_PIED = "Bien à vous, Eden Nature";
 
   async function monter() {
@@ -95,11 +97,20 @@ async function main() {
   try {
     await nettoyerBase();
 
-    await essai("l'IBAN lu sur la photo n'entre pas dans ses réglages : ses moyens de paiement restent les siens", async () => {
+    await essai("l'IBAN lu sur la photo n'entre NULLE PART dans ses réglages : seul le virement se range", async () => {
       const ctx = await monter();
       const r = await photographier(ctx, { moyens_paiement: "Virement IBAN FR76 3000 6000 0112 3456 7890 189, BIC AGRIFRPP882" });
+      assert.equal(r.moyens, "virement");
+      const ligne = JSON.stringify(await entreprisesRepo.getEntreprise(ctx));
+      // Les chiffres propres au compte de l'autre : « FR76 » ouvre tout IBAN français.
+      assert.doesNotMatch(ligne, /0112 3456|AGRIFRPP/, "le compte d'un autre est dans sa ligne d'entreprise");
+    });
+
+    await essai("des moyens hors des trois choix ne touchent pas les siens, et le disent", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, { moyens_paiement: "Carte bancaire, virement à 30 jours" });
       assert.equal(r.moyens, SES_MOYENS);
-      assert.match(r.repris.reserve ?? "", /moyens de paiement ne sont pas repris/);
+      assert.match(r.repris.reserve ?? "", /moyens de paiement sont à choisir à la main/);
     });
 
     await essai("le SIRET et l'adresse d'un autre n'entrent pas dans son bas de page : le sien reste", async () => {
@@ -118,8 +129,8 @@ async function main() {
 
     await essai("des mentions sans compte ni coordonnées se reprennent, et le disent", async () => {
       const ctx = await monter();
-      const r = await photographier(ctx, { moyens_paiement: "Virement bancaire ou espèces", pied: "Merci de votre confiance" });
-      assert.equal(r.moyens, "Virement bancaire ou espèces");
+      const r = await photographier(ctx, { moyens_paiement: "Chèque ou virement", pied: "Merci de votre confiance" });
+      assert.equal(r.moyens, "virement, chèque");
       assert.equal(r.pied, "Merci de votre confiance");
       assert.ok(r.repris.repris.includes("vos mentions"), `repris : ${r.repris.repris.join(", ")}`);
       assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement|bas de page/);
@@ -128,7 +139,7 @@ async function main() {
     await essai("une entreprise voisine ne voit rien bouger chez elle", async () => {
       const a = await monter();
       const b = await monter();
-      await photographier(a, { moyens_paiement: "Chèque uniquement", pied: "À bientôt" });
+      await photographier(a, { moyens_paiement: "Virement bancaire", pied: "À bientôt" });
       const chezB = await entreprisesRepo.getEntreprise(b);
       assert.equal(chezB?.moyensPaiement, SES_MOYENS);
       assert.equal(chezB?.textePiedDocuments, SON_PIED);

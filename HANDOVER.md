@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## UN TEXTE LU NE S'ÉCRIT DANS SES RÉGLAGES QUE PAR LA RÈGLE DE SA CASE (17 décembre 2026)
+
+`ARCHITECTURE.md` §726, `docs/lot-photo-d-un-devis.md`. Avant d'y toucher :
+
+- **Les moyens de paiement sont trois valeurs, en base comme à l'écran.** `normaliserConditions` n'écrit pas un texte que `moyenAccepteLu` ne range pas : un geste qui écrit autre chose ne fait RIEN, sans erreur. Une porte nouvelle qui écrit les moyens le dit à l'écran, comme l'assistant (`regler_documents`).
+- **Une valeur libre d'avant reste en base** et s'affiche en pastille de plus (`ConditionsClient.tsx`) ; la toucher la range dans l'un des trois choix.
+- **Ce que la photo retire du bas de page vit dans `lire-allure-devis.ts`** ; les listes viennent d'ailleurs (`VOIES`, `FORMES_DE_SOCIETE`, `TELEPHONE`, `EMAIL`, `citeLaFranchise`). Ne pas y recopier une liste.
+- **Le geste se rejoue** : `npx tsx scripts/eprouver-photo-du-devis.mts` (serveur de développement, faux modèle ; la version bâtie refuse un modèle détourné).
+
 ## `pdf-lib` EST `@cantoo/pdf-lib`, SOUS LE MÊME NOM (17 décembre 2026)
 
 `ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`. Avant d'y toucher :
@@ -5985,7 +5994,7 @@ Nouvelle brique, sur l'écran Réglages → Documents. Avant d'y toucher :
 | | |
 |---|---|
 | **La lecture vit dans un service** | `src/server/ai/services/lire-allure-devis.ts`. `lireReponseAllure` est PURE et éprouvée sans clé (`scripts/test-lecture-allure-devis.ts`) ; `lireAllureDevis` appelle le fournisseur de vision — **non vérifié ici**, à jouer sur son espace avec sa clé, comme la dictée |
-| **L'action fusionne, elle n'écrase pas** | `reprendreAllurePhotoAction` (`actions.ts`) : un champ non lu (`null`) laisse la valeur d'avant. On ne pose une police que sur une famille reconnue ; une couleur mal lue vaut `null` ; un acompte hors bornes tombe |
+| **La photo fusionne, elle n'écrase pas** | `reprendreAllureLue` (`lire-allure-devis.ts`, appelée par `reprendreAllurePhotoAction`) : un champ non lu (`null`) laisse la valeur d'avant. On ne pose une police que sur une famille reconnue ; une couleur mal lue vaut `null` ; un acompte hors bornes tombe |
 | **Le logo n'est JAMAIS repris** | un modèle décrit une image, il ne la découpe pas. La réserve le dit toujours — ne pas « améliorer » ça en croyant reprendre le logo |
 | **La photo passe par la porte unique** | `preparerPhotoEntrante`, comme le logo : métadonnées GPS retirées avant tout envoi |
 | **Vu à l'écran** | `npx tsx scripts/capture-documents-photo.mts <dossier>` (serveur bâti + connecté). Le `next dev` de ce conteneur ne découvre pas les routes — servir une version **bâtie** (`next build` + `next start`, `ATLAS_PROFIL=banc AUTH_TRUST_HOST=true`) |

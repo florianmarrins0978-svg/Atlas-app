@@ -34,7 +34,8 @@ cas("un objet propre se lit entièrement", () => {
   assert.equal(r.allure.conditions.validiteJours, 30);
   assert.equal(r.allure.conditions.acomptePourcent, "30");
   assert.equal(r.allure.conditions.delaiPaiementJours, 45);
-  assert.equal(r.allure.conditions.moyensPaiement, "Virement, chèque");
+  // Rangé dans l'un des trois choix, comme les pastilles l'écrivent (18 septembre 2026).
+  assert.equal(r.allure.conditions.moyensPaiement, "virement, chèque");
   assert.equal(r.allure.conditions.rappelerPenalites, true);
   assert.equal(r.allure.conditions.textePied, "Bien à vous, Eden Nature");
 });
@@ -131,22 +132,34 @@ const lu = (conditions: Record<string, unknown>) => {
   return r.allure;
 };
 
-cas("un IBAN dans les moyens de paiement n'est PAS repris, et se dit", () => {
-  for (const moyens of [
-    "Virement IBAN FR76 3000 6000 0112 3456 7890 189, BIC AGRIFRPP882",
-    "Virement sur FR7630006000011234567890189",
-    "Chèque ou virement (RIB sur demande : 30006 00001 12345678901 89)",
-    "Virement, BIC : CCBPFRPPMTG",
-  ]) {
-    const a = lu({ moyens_paiement: moyens });
-    assert.equal(a.conditions.moyensPaiement, null, `repris : « ${moyens} »`);
-    assert.match(a.reserve ?? "", /moyens de paiement/, `rien ne le dit pour « ${moyens} »`);
+cas("un IBAN dans les moyens de paiement ne passe jamais : seul le choix reconnu reste", () => {
+  for (const [moyens, attendu] of [
+    ["Virement IBAN FR76 3000 6000 0112 3456 7890 189, BIC AGRIFRPP882", "virement"],
+    ["Virement sur FR7630006000011234567890189", "virement"],
+    ["Chèque ou virement (RIB sur demande : 30006 00001 12345678901 89)", "virement, chèque"],
+    ["IBAN FR76 3000 6000 0112 3456 7890 189", null],
+  ] as const) {
+    assert.equal(lu({ moyens_paiement: moyens }).conditions.moyensPaiement, attendu, `« ${moyens} »`);
   }
 });
 
-cas("des moyens de paiement sans numéro de compte se reprennent tels quels", () => {
-  for (const moyens of ["Virement, chèque", "Virement bancaire ou espèces", "Chèque à l'ordre de Eden Nature", "Carte bancaire, virement à 30 jours"]) {
-    assert.equal(lu({ moyens_paiement: moyens }).conditions.moyensPaiement, moyens);
+cas("les moyens de paiement lus se rangent dans l'un des trois choix", () => {
+  for (const [moyens, attendu] of [
+    ["Virement, chèque", "virement, chèque"],
+    ["Virement bancaire", "virement"],
+    ["Virement, chèque ou espèces", "virement, chèque, espèces"],
+  ] as const) {
+    const a = lu({ moyens_paiement: moyens });
+    assert.equal(a.conditions.moyensPaiement, attendu, `« ${moyens} »`);
+    assert.doesNotMatch(a.reserve ?? "", /moyens de paiement/, `réserve inutile pour « ${moyens} »`);
+  }
+});
+
+cas("des moyens hors des trois choix ne se reprennent pas, et se disent", () => {
+  for (const moyens of ["Carte bancaire, virement à 30 jours", "Chèque à l'ordre de Les Jardins du Val", "Espèces"]) {
+    const a = lu({ moyens_paiement: moyens });
+    assert.equal(a.conditions.moyensPaiement, null, `repris : « ${moyens} »`);
+    assert.match(a.reserve ?? "", /moyens de paiement/, `rien ne le dit pour « ${moyens} »`);
   }
 });
 
@@ -159,6 +172,10 @@ cas("un bas de page qui porte l'identité d'une entreprise n'est PAS repris, et 
     "contact@jardins-du-val.fr",
     "N° TVA intracommunautaire FR12 512345678",
     "Merci de votre confiance. Jardins du Val, 06 12 34 56 78",
+    "Les Jardins du Val, 3 allée des Pins",
+    "Jardins du Val, 12 av. Foch",
+    "Bien à vous, SARL Les Jardins du Val",
+    "Jardins du Val, 78200 Mantes-la-Jolie",
   ]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
@@ -167,7 +184,11 @@ cas("un bas de page qui porte l'identité d'une entreprise n'est PAS repris, et 
 });
 
 cas("la mention de franchise de TVA ne se reprend pas d'une photo : elle suit ses réglages", () => {
-  for (const pied of ["TVA non applicable, art. 293 B du CGI", "TVA non applicable article 293B du Code général des impôts"]) {
+  for (const pied of [
+    "TVA non applicable, art. 293 B du CGI",
+    "TVA non applicable article 293B du Code général des impôts",
+    "TVA non applicable, article L. 233-3 du code des impositions sur les biens et services (CIBS).",
+  ]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
     assert.match(a.reserve ?? "", /TVA/, `rien ne le dit pour « ${pied} »`);
@@ -188,6 +209,10 @@ cas("une vraie formule de bas de page se reprend telle quelle", () => {
     "Merci de votre confiance, à très bientôt",
     "Devis gratuit, valable un mois",
     "Nous restons à votre disposition pour tout renseignement.",
+    // « sa », « ei », « entreprise » sont des mots de société pour un NOM
+    // (`civilite.ts`) ; dans une phrase, ils n'en sont pas.
+    "Merci de votre confiance et à bientôt pour sa réalisation",
+    "Notre entreprise vous remercie de votre confiance",
   ]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, pied);

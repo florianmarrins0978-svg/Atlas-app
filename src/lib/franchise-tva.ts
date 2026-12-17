@@ -30,6 +30,21 @@ export function mentionFranchise(jour: string): string {
 }
 
 /**
+ * CE TEXTE CITE-T-IL LA FRANCHISE ? Les deux phrases de `mentionFranchise`, et
+ * celles que les autres logiciels impriment.
+ *
+ * **Une seule règle pour la reconnaître** (17 décembre 2026). La lecture d'une
+ * pièce importée cherchait « 293 B » seul, et aurait manqué toute pièce en
+ * franchise datée de 2027 ; la photo d'un devis en avait recopié une autre.
+ * Elle vit à côté de la phrase, et `test-mention-franchise` les confronte.
+ */
+const CITE_LA_FRANCHISE = /\b293\s*B\b|\bL\.?\s*233-3\b|\btva\s+non\s+applicable\b/i;
+
+export function citeLaFranchise(texte: string): boolean {
+  return CITE_LA_FRANCHISE.test(texte);
+}
+
+/**
  * Le document est-il sous franchise ?
  *
  * Le régime FIGÉ sur le document décide. Un document d'avant qu'il soit figé

@@ -1,5 +1,6 @@
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } from "./conditions-generales";
 import { phrasesDuReglage } from "./acomptes-devis";
+import { moyenAccepteLu } from "./modalites-paiement";
 
 /**
  * Les conditions qui s'impriment sur un devis, réglées au lieu d'être en dur.
@@ -164,6 +165,12 @@ export function lireConditions(brut: ConditionsLues | null | undefined): Conditi
  * ne s'imprimait après le bon pour accord. Un troisième appelant aurait refait
  * la même faute. La règle vit donc ici : ce qui n'est pas dit ne bouge pas.
  * `null` reste « éteint », `""` reste « allumé, rien écrit ».
+ *
+ * **LES MOYENS DE PAIEMENT S'ÉCRIVENT PARMI LES TROIS CHOIX, OU PAS DU TOUT —
+ * 17 décembre 2026.** Sa décision du 18 septembre n'était tenue que par les
+ * pastilles de l'écran ; la photo d'un devis et l'assistant écrivaient du texte
+ * libre, IBAN d'un autre compris. Un texte qui ne se range dans aucun choix ne
+ * s'écrit pas : la clef reste absente, et l'ancien réglage ne bouge pas.
  */
 export function normaliserConditions(saisie: ConditionsLues): {
   validiteJours?: number | null;
@@ -176,13 +183,16 @@ export function normaliserConditions(saisie: ConditionsLues): {
 } {
   const c = lireConditions({ ...saisie, validiteJours: saisie.validiteJours ?? null });
   const dite = (clef: keyof ConditionsLues) => saisie[clef] !== undefined;
+  // `null` (éteint) et `""` passent tels quels ; un texte hors des trois choix
+  // vaut `undefined`, c'est-à-dire « pas dit ».
+  const moyens = c.moyensPaiement ? (moyenAccepteLu(c.moyensPaiement) ?? undefined) : c.moyensPaiement;
   return {
     ...(dite("validiteJours") ? { validiteJours: c.validiteJours } : {}),
     ...(dite("acomptePourcent")
       ? { acomptePourcent: c.acomptePourcent === null ? null : String(c.acomptePourcent) }
       : {}),
     ...(dite("delaiPaiementJours") ? { delaiPaiementJours: c.delaiPaiementJours } : {}),
-    ...(dite("moyensPaiement") ? { moyensPaiement: c.moyensPaiement } : {}),
+    ...(dite("moyensPaiement") && moyens !== undefined ? { moyensPaiement: moyens } : {}),
     ...(dite("rappelerPenalites") ? { rappelerPenalites: c.rappelerPenalites } : {}),
     ...(dite("textePied") ? { textePied: c.textePied } : {}),
     ...(dite("conditionsGenerales") ? { conditionsGenerales: c.conditionsGenerales } : {}),

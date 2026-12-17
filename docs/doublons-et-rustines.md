@@ -152,6 +152,8 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 | 39 fichiers font leur propre `normalize("NFD")` | `src/lib/` | relevé |
 | deux `memeAdresse` qui ne disent pas la même chose | `adresses.ts:21`, `suggestions-adresse.ts:129` : « 10 rue X. » et « 10 rue X » | relevé |
 | deux lectures d'un CSV, deux décodages d'un fichier | `import-tableau.ts`, `lire-csv.ts`, `decoder-texte.ts` : un guillemet au milieu d'une case avale le séparateur | relevé |
+| deux listes des mots d'une voie, qui ne portent pas les mêmes mots | `import-pieces.ts` (`VOIES`, reprise par la photo d'un devis le 17 décembre), `commune-adresse.ts` (`EST_UNE_VOIE` : « ruelle », « villa », « zac »… que l'autre n'a pas). `import-tableau.ts` tient une table des abréviations, autre contrat | relevé le 17 décembre (`docs/lot-photo-d-un-devis.md`) |
+| deux règles du téléphone français | `coordonnees-dictees.ts` (`TELEPHONE`, reprise par la photo d'un devis), `import-pieces.ts` (la sienne, plus stricte, avec des groupes pour le réécrire). Les unir change ce que l'import de ses anciennes pièces accepte | relevé le 17 décembre (même lot) |
 
 ### Les homonymes qui ne sont pas la même règle (32 noms)
 

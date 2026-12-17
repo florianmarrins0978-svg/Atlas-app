@@ -15,6 +15,7 @@ import {
 } from "../src/lib/import-pieces";
 import { planDeRangement } from "../src/lib/import-tableau";
 import { montantLu } from "../src/lib/import-tarifs";
+import { mentionFranchise } from "../src/lib/franchise-tva";
 import { CIVILITES, categorieDuClient } from "../src/lib/civilite";
 import { entreesDuZip, lireEntree, ZipIllisible } from "../src/lib/lire-zip";
 import { ecrireArchiveZip } from "../src/lib/archive-zip";
@@ -391,6 +392,14 @@ async function main() {
 
   await cas("en franchise, « 293 B » imprimé : le HT est le total à payer", () => {
     const t = "FACTURE n° 7 12/05/2025 Mme Lenoir Net à payer 500,00 € TVA non applicable, art. 293 B du CGI";
+    assert.equal(lireChampsDuTexte(t).montantHt, "500.00");
+  });
+
+  // À partir du 1er janvier 2027, la franchise cite le CIBS, plus le CGI
+  // (`franchise-tva.ts`) : chercher « 293 B » seul aurait laissé le HT inconnu
+  // sur toute pièce en franchise de 2027.
+  await cas("en franchise, la phrase du CIBS imprimée : le HT est le total à payer", () => {
+    const t = `FACTURE n° 8 05/01/2027 Mme Lenoir Net à payer 500,00 € ${mentionFranchise("2027-01-05")}`;
     assert.equal(lireChampsDuTexte(t).montantHt, "500.00");
   });
 

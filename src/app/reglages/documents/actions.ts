@@ -662,7 +662,9 @@ export async function reprendreAllurePhotoAction(
     const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
-    return { ok: true, ...(await reprendreAllureLue(ctx, lu.allure)) };
+    const repris = await reprendreAllureLue(ctx, lu.allure);
+    declarerLEcriture();
+    return { ok: true, ...repris };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),

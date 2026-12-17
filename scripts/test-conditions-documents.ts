@@ -71,6 +71,19 @@ async function main() {
     assert.equal(libelleValidite(lireConditions({ validiteJours: 15 })), "15 jours");
   });
 
+  // SA DÉCISION DU 18 SEPTEMBRE 2026 (trois choix, jamais un champ libre)
+  // TENUE LÀ OÙ TOUT S'ÉCRIT : l'écran, l'assistant et la photo d'un devis
+  // passent tous par ici (`mettreAJourEntreprise`).
+  await essai("les moyens de paiement ne s'écrivent que parmi les trois choix", () => {
+    assert.equal(normaliserConditions({ moyensPaiement: "Virement et chèque" }).moyensPaiement, "virement, chèque");
+    assert.equal(normaliserConditions({ moyensPaiement: "virement" }).moyensPaiement, "virement");
+    const horsListe = normaliserConditions({ moyensPaiement: "Carte bancaire" });
+    assert.equal("moyensPaiement" in horsListe, false, "un moyen hors des trois choix s'écrit");
+    const compte = normaliserConditions({ moyensPaiement: "IBAN FR76 3000 6000 0112 3456 7890 189" });
+    assert.equal("moyensPaiement" in compte, false, "un numéro de compte s'écrit dans les moyens de paiement");
+    assert.equal(normaliserConditions({ moyensPaiement: null }).moyensPaiement, null, "éteindre ne s'écrit plus");
+  });
+
   // ON BORNE AU LIEU DE REFUSER : un doigt qui glisse ne doit pas éteindre le
   // réglage, ce qui serait l'inverse de ce qu'il voulait.
   await essai("une saisie aberrante est ramenée dans ses bornes", () => {

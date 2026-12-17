@@ -563,6 +563,27 @@ async function main() {
     assert.equal(String(apres?.acomptePourcent ?? ""), "30.00");
   });
 
+  await test("RÉGLER LES MOYENS DE PAIEMENT : l'un des trois choix, ou un refus qui le dit", async () => {
+    /**
+     * Sa décision du 18 septembre 2026 : trois choix, jamais un champ libre.
+     * Le dépôt n'écrit rien d'autre ; l'assistant doit donc le DIRE, au lieu
+     * d'annoncer appliqué un réglage qui n'a pas bougé.
+     *
+     * **Une seule confirmation pour les deux**, et c'est délibéré : la suite
+     * en est à trente par minute sur l'entreprise A, le plafond de
+     * `LIMITES.confirmationProposition`. Une de plus et un test VOISIN rougit
+     * sur « Trop de tentatives » (inscrit dans `TODO.md`).
+     */
+    const { resultats } = await confirmer(A, null, [
+      { type: "regler_documents", description: "Moyens de paiement", donnees: { moyensPaiement: "Virement et chèque" } },
+      { type: "regler_documents", description: "Moyens de paiement", donnees: { moyensPaiement: "Carte bancaire" } },
+    ]);
+    assert.equal(resultats[0].statut, "appliquee", resultats[0].message);
+    assert.equal(resultats[1].statut, "conflit", "un moyen hors des trois choix se dit appliqué");
+    assert.match(resultats[1].message ?? "", /Virement seulement/);
+    assert.equal((await entreprisesRepo.getEntreprise(A))?.moyensPaiement, "virement, chèque", "le refus a touché la base, ou le choix ne s'est pas rangé");
+  });
+
   await test("Une proposition de réglage VIDE se refuse au lieu de ne rien faire", async () => {
     const { resultats } = await confirmer(A, null, [
       { type: "regler_documents", description: "Régler les documents", donnees: {} },

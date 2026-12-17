@@ -17,7 +17,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { mentionFranchise, PASSAGE_AU_CIBS } from "../src/lib/franchise-tva";
+import { citeLaFranchise, mentionFranchise, PASSAGE_AU_CIBS } from "../src/lib/franchise-tva";
 
 const ANCIENNE = "TVA non applicable, art. 293 B du CGI.";
 const NOUVELLE = "TVA non applicable, article L. 233-3 du code des impositions sur les biens et services (CIBS).";
@@ -28,6 +28,17 @@ assert.equal(mentionFranchise("2026-12-31"), ANCIENNE, "Le 31 décembre 2026, l'
 assert.equal(mentionFranchise("2027-01-01"), NOUVELLE, "Le 1er janvier 2027, la phrase passe au CIBS.");
 assert.equal(mentionFranchise("2031-06-15"), NOUVELLE);
 console.log("  ✓ la phrase bascule le 1er janvier 2027, ni avant ni après");
+
+// LA PHRASE SE RECONNAÎT PAR LA MÊME RÈGLE PARTOUT (17 décembre 2026) : la
+// lecture d'une pièce importée ne cherchait que « 293 B », et aurait manqué
+// toute pièce en franchise datée de 2027. Le détecteur est confronté ici à la
+// phrase que Cause imprime : si elle change, ce contrôle le dit.
+assert.equal(citeLaFranchise(mentionFranchise("2026-12-31")), true, "La phrase de 2026 n'est pas reconnue.");
+assert.equal(citeLaFranchise(mentionFranchise("2027-01-01")), true, "La phrase du CIBS n'est pas reconnue.");
+assert.equal(citeLaFranchise("TVA non applicable, art.293B du CGI"), true);
+assert.equal(citeLaFranchise("Total HT 900,00 € TVA 20 % 180,00 €"), false);
+assert.equal(citeLaFranchise("Merci de votre confiance."), false);
+console.log("  ✓ les deux phrases se reconnaissent par une seule règle");
 
 // Une seule source pour la phrase : aucun autre fichier de src/ ne l'écrit.
 const RACINE = path.join(__dirname, "..", "src");

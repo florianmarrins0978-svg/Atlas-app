@@ -40,6 +40,7 @@ import { supprimerChantier, SuppressionChantierRefusee } from "@/server/reposito
 import { noterAbsenceEquipe } from "@/server/repositories/absences-equipe";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
 import type { ConditionsLues } from "@/lib/conditions-documents";
+import { MOYENS_ACCEPTES, moyenAccepteLu } from "@/lib/modalites-paiement";
 import {
   ajouterPrestation as ajouterPrestationEntretien,
   retirerPrestation as retirerPrestationEntretien,
@@ -940,7 +941,22 @@ export async function appliquerPropositionsAction(
           if (donnees.validiteJours !== undefined) conditions.validiteJours = Number(donnees.validiteJours);
           if (donnees.acomptePourcent !== undefined) conditions.acomptePourcent = String(donnees.acomptePourcent);
           if (donnees.delaiPaiementJours !== undefined) conditions.delaiPaiementJours = Number(donnees.delaiPaiementJours);
-          if (typeof donnees.moyensPaiement === "string") conditions.moyensPaiement = donnees.moyensPaiement;
+          if (typeof donnees.moyensPaiement === "string") {
+            // **Trois choix, jamais un texte libre** (sa décision du 18 septembre
+            // 2026). Le dépôt n'écrit pas le reste ; on le DIT ici, sinon il
+            // lirait « appliqué » sur un réglage qui n'a pas bougé.
+            if (donnees.moyensPaiement.trim() !== "" && moyenAccepteLu(donnees.moyensPaiement) === null) {
+              const titres = MOYENS_ACCEPTES.map((m) => `« ${m.titre} »`);
+              resultats.push({
+                ...base,
+                statut: "conflit",
+                categorie: "donnee_invalide",
+                message: `Les moyens de paiement se choisissent parmi ${titres.slice(0, -1).join(", ")} ou ${titres.at(-1)}.`,
+              });
+              break;
+            }
+            conditions.moyensPaiement = donnees.moyensPaiement;
+          }
           if (typeof donnees.rappelerPenalites === "boolean") conditions.rappelerPenalites = donnees.rappelerPenalites;
           if (typeof donnees.textePied === "string") conditions.textePied = donnees.textePied;
           if (Object.keys(conditions).length === 0) {

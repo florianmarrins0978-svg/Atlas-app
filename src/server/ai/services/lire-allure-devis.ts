@@ -1,10 +1,13 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import type { Ctx } from "../../repositories/context";
 import { getEntreprise, mettreAJourEntreprise } from "../../repositories/entreprises";
-import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { couleurNettoyee, normaliserAllure, TYPOGRAPHIES, type Allure } from "@/lib/allure-documents";
 import { BORNES, type ConditionsLues } from "@/lib/conditions-documents";
 import { EMAIL, TELEPHONE } from "@/lib/coordonnees-dictees";
+import { FORMES_DE_SOCIETE } from "@/lib/civilite";
+import { citeLaFranchise } from "@/lib/franchise-tva";
+import { VOIES } from "@/lib/import-pieces";
+import { moyenAccepteLu } from "@/lib/modalites-paiement";
 
 /**
  * Lire l'ALLURE d'un devis photographié — pour que ses futurs documents lui
@@ -105,29 +108,34 @@ export function typographieDepuisNom(nom: string | null): string | null {
  * clients auraient payé sur le compte d'un autre. La consigne le demande au
  * modèle ; ces règles le garantissent, parce qu'un modèle ne garantit rien.
  */
-const NUMERO_DE_COMPTE: RegExp[] = [
-  /\b(?:iban|bic|swift|rib)\b/i,
-  // Un IBAN, groupé par quatre ou d'un bloc : deux lettres, deux chiffres, et la suite.
-  /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,}/,
-  // Dix chiffres et plus, même espacés : aucun moyen de paiement n'en a besoin.
-  /\d(?:[\s.-]?\d){9,}/,
-];
 const COORDONNEES: RegExp[] = [
-  /\b(?:siret|siren|rcs|r\.c\.s|capital|ape|naf|tva\s+intra\w*)\b/i,
+  /\b(?:siret|siren|rcs|r\.c\.s|capital|ape|naf|tva\s+intra\w*|iban|bic|swift|rib)\b/i,
   /\bn°\s*(?:de\s+)?tva\b/i,
   // Un SIREN, seul ou en tête d'un SIRET.
   /\b\d{3}\s?\d{3}\s?\d{3}\b/,
+  // Un IBAN, groupé par quatre ou d'un bloc ; puis dix chiffres et plus, même
+  // espacés : un numéro de compte, et aucune formule de politesse n'en a.
+  /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,}/,
+  /\d(?:[\s.-]?\d){9,}/,
   // Le téléphone et l'e-mail se reconnaissent comme dans une dictée : une
   // seule règle pour les deux (`coordonnees-dictees.ts`).
   TELEPHONE,
   EMAIL,
-  // Un code postal suivi d'une ville, ou un numéro suivi d'une voie.
+  // Un numéro suivi d'une voie, par la liste des voies de l'import des pièces
+  // (`import-pieces.ts`). **Pas de `\b` après la voie** : « av. » finit sur un
+  // point, et « 12 av. Foch » passait.
+  new RegExp(
+    `\\b\\d{1,4}\\s*(?:bis|ter)?,?\\s+(?:${VOIES.map((v) => v.replace(/\./g, "\\.")).join("|")})(?=[\\s,]|$)`,
+    "i"
+  ),
+  // Un code postal suivi d'une majuscule. `communeDeLAdresse` ne sert pas
+  // ici : faite pour un champ d'adresse, elle rend le dernier morceau après
+  // une virgule, et « Merci, à bientôt » y aurait une commune.
   /\b\d{5}\s+[A-ZÀ-Ý]/,
-  /\b\d{1,4}\s*(?:bis|ter)?,?\s+(?:rue|avenue|av\.|boulevard|bd|chemin|allée|impasse|place|route|quai|cours)\b/i,
-  ...NUMERO_DE_COMPTE,
+  // Une forme de société (`civilite.ts`), en CAPITALES seulement : dans une
+  // phrase, « sa » et « ei » en minuscules sont des mots ordinaires.
+  new RegExp(`\\b(?:${FORMES_DE_SOCIETE.map((f) => f.toUpperCase()).join("|")})\\b`),
 ];
-/** La franchise se dit par SON réglage de TVA (`franchise-tva.ts`), jamais par une photo. */
-const MENTION_DE_TVA = /\b293\s*B\b|tva\s+non\s+applicable/i;
 /** Ce que le modèle prend pour un bas de page et qui n'en est pas un. */
 const SANS_CONTENU =
   /^(?:page\s*\d+(?:\s*(?:\/|sur)\s*\d+)?|signature(?:\s+du\s+client)?|bon\s+pour\s+accord|lu\s+et\s+approuvé)\s*[.:]?$/i;
@@ -192,16 +200,20 @@ export function lireReponseAllure(texte: string): ResultatAllure {
 
   const c = (brut.conditions ?? {}) as Record<string, unknown>;
 
-  let moyensPaiement = chaine(c.moyens_paiement);
-  if (moyensPaiement !== null && porte(moyensPaiement, NUMERO_DE_COMPTE)) {
-    moyensPaiement = null;
-    reserves.push("les moyens de paiement ne sont pas repris (ils portaient un numéro de compte)");
+  // **L'un des trois choix, ou rien** (sa décision du 18 septembre 2026,
+  // `modalites-paiement.ts`) : un IBAN n'est aucun des trois mots, et ne
+  // passe donc jamais.
+  const moyensEcrits = chaine(c.moyens_paiement);
+  const moyensPaiement = moyensEcrits === null ? null : moyenAccepteLu(moyensEcrits);
+  if (moyensEcrits !== null && moyensPaiement === null) {
+    reserves.push("les moyens de paiement sont à choisir à la main");
   }
   let textePied = chaine(c.pied);
   if (textePied !== null && SANS_CONTENU.test(textePied)) {
     // Rien de perdu : « Page 1 » n'était pas une mention.
     textePied = null;
-  } else if (textePied !== null && MENTION_DE_TVA.test(textePied)) {
+  } else if (textePied !== null && citeLaFranchise(textePied)) {
+    // La franchise se dit par SON réglage de TVA, jamais par une photo.
     textePied = null;
     reserves.push("la mention de TVA n’est pas reprise (elle suit vos réglages de TVA)");
   } else if (textePied !== null && porte(textePied, COORDONNEES)) {
@@ -262,6 +274,10 @@ export async function lireAllureDevis(base64: string, mimeType: string): Promise
  * repris. C'est la moitié de « Photographier mon devis » qui touche la base :
  * elle vit ici, et non dans l'action, pour qu'une suite la joue contre une base
  * montée, telle que l'écran l'emploie (`scripts/test-allure-photo-db.ts`).
+ *
+ * **L'écriture se déclare dans l'action, pas ici** : `declarerLEcriture` ne
+ * vit que dans les fichiers d'action, sans quoi un rendu qui l'appellerait
+ * lèverait (`scripts/test-ecritures-declarees.ts`).
  */
 export async function reprendreAllureLue(
   ctx: Ctx,
@@ -283,7 +299,7 @@ export async function reprendreAllureLue(
 
   // **Ce que la photo n'a pas lu (`null`) ne s'ENVOIE pas**, et c'est le dépôt
   // qui garde le reste tel quel (`normaliserConditions`, 14 septembre 2026).
-  // Cette action renvoyait les six réglages relus autour de ceux de la
+  // L'action de la photo renvoyait les six réglages relus autour de ceux de la
   // photo — et n'avait pas appris la clef née le 13 (0090) : ses conditions
   // générales repartaient à « effacé », plus rien ne s'imprimait au dos du
   // devis. Une relecture ici ne peut que retomber dans cet oubli.
@@ -298,11 +314,11 @@ export async function reprendreAllureLue(
   };
 
   await mettreAJourEntreprise(ctx, { allure, conditions });
-  declarerLEcriture();
 
   // **On relit la base, jamais ce qu'on vient de demander.** Une couleur mal
   // formée y est retombée sur le défaut, et l'écran doit montrer ce qui
-  // s'imprimera — c'est la règle des deux autres actions de cet écran.
+  // s'imprimera, comme les autres actions de l'écran de l'allure
+  // (`src/app/reglages/documents/actions.ts`).
   const apres = await getEntreprise(ctx);
   const allureRelue = normaliserAllure({
     typographie: apres?.docTypographie ?? undefined,

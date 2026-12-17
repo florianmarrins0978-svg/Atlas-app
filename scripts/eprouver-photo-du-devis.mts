@@ -1,0 +1,180 @@
+import http from "node:http";
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { setTimeout as attendre } from "node:timers/promises";
+import { Pool } from "pg";
+import { lancerNavigateur } from "./e2e-browser";
+import { baseDeLAtelier, prendreUnAtelier } from "./_atelier";
+
+/**
+ * SON GESTE, AU DOIGT : « Photographier mon devis », puis ce que l'écran dit et
+ * ce que la base garde.
+ *
+ * ───────────────────────────────────────────────────────────────────────────
+ * **Pourquoi ce n'est pas une suite de la batterie.** Le fournisseur d'essai
+ * (`LLM_PROVIDER=dev`) ne lit pas d'image, et la version bâtie refuse à raison
+ * un modèle détourné (`OPENAI_BASE_URL`, `src/server/env.ts`). Ce script sert
+ * donc le serveur de DÉVELOPPEMENT, branché sur un faux modèle qui rend ce que
+ * gpt-4o a rendu sur de vrais devis (`docs/essais-photo-reprend-le-logo.md`
+ * §5). Le reste est le vrai chemin : l'écran, l'action, la règle, la base.
+ *
+ * Joué le 17 décembre 2026 (`docs/lot-photo-d-un-devis.md`). Confronté au code
+ * d'avant le lot, l'IBAN et le SIRET de l'autre entraient dans ses réglages.
+ *
+ * **Ce qu'il suppose** : `DATABASE_URL` sur un rôle qui traverse la RLS, et la
+ * base de l'atelier amorcée (le compte de démonstration). Il change les moyens
+ * de paiement et le bas de page d'« Atelier Démo » : une base d'essai, jamais
+ * la sienne.
+ *
+ *     npx tsx scripts/eprouver-photo-du-devis.mts [préfixe des captures]
+ * ───────────────────────────────────────────────────────────────────────────
+ */
+
+const RACINE = path.resolve(import.meta.dirname, "..");
+const atelier = await prendreUnAtelier();
+const BASE = atelier.adresse;
+const urlBase = process.env.DATABASE_URL;
+if (!urlBase) throw new Error("DATABASE_URL manque : un rôle qui traverse la RLS, sur une base amorcée.");
+const DATABASE_URL = baseDeLAtelier(urlBase, atelier);
+const sortie = process.argv[2] ?? path.join(tmpdir(), "geste-photo");
+
+let reponse = "";
+let appels = 0;
+const faux = http.createServer((req, res) => {
+  req.on("data", () => {});
+  req.on("end", () => {
+    appels++;
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ choices: [{ message: { content: reponse } }] }));
+  });
+});
+await new Promise<void>((r) => faux.listen(0, "127.0.0.1", r));
+const portFaux = (faux.address() as { port: number }).port;
+
+const serveur = spawn(process.execPath, [path.join(RACINE, "node_modules/next/dist/bin/next"), "dev", "-p", String(atelier.port)], {
+  cwd: RACINE,
+  env: {
+    ...process.env,
+    DATABASE_URL,
+    ATLAS_URL_PUBLIQUE: "https://atlas-suites.test",
+    // Un autre dossier de construction réécrit `tsconfig.json` sous `next dev`.
+    ATLAS_DIST_DIR: ".next",
+    ATLAS_EDITEUR_EMAIL: "",
+    AUTH_TRUST_HOST: "true",
+    TRANSCRIPTION_PROVIDER: "dev",
+    LLM_PROVIDER: "openai",
+    OPENAI_API_KEY: "cle-openai-de-test",
+    OPENAI_BASE_URL: `http://127.0.0.1:${portFaux}`,
+  },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let journal = "";
+serveur.stdout.on("data", (d) => (journal += d));
+serveur.stderr.on("data", (d) => (journal += d));
+
+const pool = new Pool({ connectionString: DATABASE_URL });
+const reglages = async () => {
+  const r = await pool.query(`SELECT * FROM entreprises WHERE nom = 'Atelier Démo'`);
+  if (r.rowCount !== 1) throw new Error(`entreprise de démonstration : ${r.rowCount} ligne(s), la base n'est pas amorcée`);
+  return r.rows[0] as Record<string, unknown>;
+};
+
+let echecs = 0;
+const verifier = (ok: boolean, nom: string, detail = "") => {
+  if (!ok) echecs++;
+  console.log(`  ${ok ? "✓" : "✗"} ${nom}${detail ? `\n    ${detail}` : ""}`);
+};
+
+try {
+  let pret = false;
+  for (let i = 0; i < 600 && !pret; i++) {
+    // Le serveur de développement n'écoute pas encore : ce n'est pas une panne.
+    pret = await fetch(`${BASE}/login`).then((r) => r.ok, () => false);
+    if (!pret) await attendre(500);
+  }
+  if (!pret) throw new Error("le serveur de développement n'a jamais répondu");
+
+  const navigateur = await lancerNavigateur();
+  const page = await (await navigateur.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  page.setDefaultTimeout(180_000);
+  await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+  await page.fill('input[name="email"]', "demo@atlas.local");
+  await page.fill('input[name="password"]', "demo1234");
+  await page.click('button[type="submit"]');
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 120_000 });
+
+  const image = readFileSync(path.join(RACINE, "public/apple-touch-icon.png"));
+  const photographier = async (conditions: Record<string, unknown>, nom: string) => {
+    reponse = JSON.stringify({
+      fond: "#FFFFFF",
+      accent: "#2F3B2F",
+      police: { empattements: false, nom: null },
+      conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
+    });
+    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    // Le seul passage hors du doigt : le sélecteur de fichiers du téléphone.
+    const avant = appels;
+    const choix = page.waitForEvent("filechooser");
+    await page.click('[data-atlas="photo-devis"]');
+    await (await choix).setFiles({ name: "devis.png", mimeType: "image/png", buffer: image });
+    const bloc = page.locator('[data-atlas="photo-repris"]');
+    await bloc.waitFor({ timeout: 120_000 });
+    await bloc.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${sortie}-${nom}.png` });
+    return { texte: (await bloc.innerText()).replace(/\s+/g, " ").trim(), appele: appels - avant };
+  };
+
+  console.log(`=== Photographier mon devis, au doigt (${BASE}) ===`);
+  const avant = await reglages();
+
+  const a = await photographier(
+    {
+      moyens_paiement: "Virement bancaire IBAN FR76 3000 6000 0112 3456 7890 189 BIC AGRIFRPP",
+      pied: "SARL Jardins du Val, 12 rue des Lilas 78200 Mantes, SIRET 812 345 678 00021",
+    },
+    "iban-siret"
+  );
+  console.log("  l'écran :", a.texte);
+  verifier(a.appele === 1, "la photo est passée par le modèle", `appels : ${a.appele}`);
+  verifier(/n.est pas repris \(il portait les coordonnées d.une entreprise\)/.test(a.texte), "l'écran dit que le bas de page n'est pas repris");
+  const apresA = await reglages();
+  verifier(apresA.moyens_paiement === "virement", "seul le virement se range dans ses moyens de paiement", JSON.stringify(apresA.moyens_paiement));
+  verifier(apresA.texte_pied_documents === avant.texte_pied_documents, "son bas de page reste le sien", JSON.stringify(apresA.texte_pied_documents));
+  // Les chiffres propres au compte de l'autre : « FR76 » seul est le début de
+  // tout IBAN français, celui de la démonstration compris.
+  verifier(!/0112 3456|AGRIFRPP|812 345/.test(JSON.stringify(apresA)), "ni l'IBAN ni le SIRET de l'autre dans sa ligne d'entreprise");
+
+  const b = await photographier({ pied: "TVA non applicable, art. 293 B du CGI" }, "293b");
+  console.log("  l'écran :", b.texte);
+  verifier(/la mention de TVA n.est pas reprise/.test(b.texte), "l'écran dit que la mention de TVA n'est pas reprise");
+  verifier((await reglages()).texte_pied_documents === avant.texte_pied_documents, "son bas de page reste le sien après la 293 B");
+
+  const c = await photographier({ moyens_paiement: "Carte bancaire ou virement" }, "hors-choix");
+  console.log("  l'écran :", c.texte);
+  verifier(/moyens de paiement sont à choisir à la main/.test(c.texte), "l'écran dit que les moyens de paiement sont à choisir");
+  verifier((await reglages()).moyens_paiement === "virement", "un moyen hors des trois choix ne touche pas les siens");
+
+  const d = await photographier({ moyens_paiement: "Virement ou chèque", pied: "Merci de votre confiance" }, "propre");
+  console.log("  l'écran :", d.texte);
+  verifier(/Repris : .*vos mentions/.test(d.texte), "des mentions propres sont reprises, et l'écran le dit");
+  const apresD = await reglages();
+  verifier(
+    apresD.moyens_paiement === "virement, chèque" && apresD.texte_pied_documents === "Merci de votre confiance",
+    "elles sont dans ses réglages, rangées dans l'un des trois choix",
+    JSON.stringify({ moyens: apresD.moyens_paiement, pied: apresD.texte_pied_documents })
+  );
+
+  await navigateur.close();
+} catch (e) {
+  echecs++;
+  console.log("  ✗ le geste n'a pas pu se jouer :", (e as Error).message);
+  console.log(journal.slice(-3000));
+} finally {
+  serveur.kill("SIGTERM");
+  faux.close();
+  await pool.end();
+}
+console.log(echecs === 0 ? "\n✅ 0 échec" : `\n❌ ${echecs} échec(s)`);
+process.exit(echecs === 0 ? 0 : 1);

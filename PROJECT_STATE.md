@@ -1,5 +1,9 @@
 # État du projet
 
+## LA PHOTO D'UN DEVIS NE POSE PLUS L'IDENTITÉ D'UN AUTRE (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Un IBAN, un SIRET, une adresse ou la mention 293 B lus sur la photo d'un autre devis n'entrent plus dans ses réglages, et l'écran le dit. Les moyens de paiement s'écrivent parmi ses trois choix, d'où qu'ils viennent (photo, assistant, écran), par `normaliserConditions`. Trouvé en chemin : une pièce importée en franchise datée de 2027 aurait perdu son HT (`citeLaFranchise`). Joué en base, au doigt, et dans 141 suites base. Niveau 3 (le devis) : la batterie attend son « oui ». `ARCHITECTURE.md` §726, `docs/lot-photo-d-un-devis.md`.
+
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `pdf-lib` est sa reprise maintenue, `@cantoo/pdf-lib` 2.11.1 (alias npm, aucun `import` touché), avec `@cantoo/fontkit` 2.0.12. La copie du JPEG dans `embarquerImage` est partie. Les écarts de la reprise sont tenus par des cas : « ? » à la place d'un caractère hors WinAnsi, un PDF coupé refusé au dépôt, une page reprise posée entière (`ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`). Les 2 416 PDF des suites base, peints avant et après, ont le même rendu, sauf des pointillés décalés le long du trait ; ils pèsent 19 % de plus. Rejoué dans une base montée après la fusion de `main` : 75 suites vertes. La revue des oublis a trouvé huit choses, toutes vraies : sept corrigées (commentaires, `HANDOVER.md`, découpeur remesuré, §725, `scripts/_pdf-blanc.ts`), les écrans de dépôt dans la batterie. Batterie verte : 729 suites base, 254 suites navigateur, la connexion derrière un proxy.

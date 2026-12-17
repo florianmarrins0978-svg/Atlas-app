@@ -42157,3 +42157,44 @@ sa ligne de `TODO.md` ; `@pdf-lib/fontkit` ; et, de l'arbre des dépendances,
 plus, une étape à chaque installation, et une bibliothèque abandonnée à
 maintenir nous-mêmes. Adopter l'`embedFacturX` et le `convertToPDFA` de la
 reprise : hors de ce lot, `enPdfA3` (`facture-x-pdf.ts`) reste notre porte.
+
+## §726 : Ce qui s'écrit dans ses réglages depuis un texte lu passe par la règle de la case qu'il remplit
+
+**Le défaut (16 décembre 2026, `docs/essais-photo-reprend-le-logo.md` §5).**
+La photo d'un devis écrivait dans ses réglages ce que le modèle lisait : sur 25
+vrais documents, 8 bas de page portaient le SIRET, l'adresse ou le RCS du
+document photographié, 5 lignes de paiement un IBAN. Ses devis auraient imprimé
+l'identité d'un autre, et ses clients payé sur le compte d'un autre.
+
+**La décision.** Une case qui a une règle la tient là où TOUT s'écrit, pas sur
+l'écran qui la montre. Les moyens de paiement sont trois choix depuis sa
+décision du 18 septembre 2026 ; seules les pastilles le tenaient, et la photo
+comme l'assistant écrivaient du texte libre. `moyenAccepteLu`
+(`src/lib/modalites-paiement.ts`) range un texte dans l'un des trois ou dans
+aucun ; `normaliserConditions` (`src/lib/conditions-documents.ts`), seule porte
+de `mettreAJourEntreprise`, n'écrit pas le reste. L'assistant le DIT
+(`regler_documents`, un conflit qui nomme les trois choix) au lieu d'annoncer
+« appliqué » un réglage qui n'a pas bougé.
+
+**Le bas de page reste un texte libre**, c'est le sien. La photo seule en
+retire ce qui appartient à une entreprise (`lire-allure-devis.ts`) : un numéro
+de compte, un SIREN, un téléphone, un e-mail, une voie, un code postal, une
+forme de société en capitales, et la mention de franchise, qui suit son réglage
+de TVA. Les listes sont reprises, jamais recopiées : les voies de l'import des
+pièces (`VOIES`), les formes de société de la civilité (`FORMES_DE_SOCIETE`),
+le téléphone et l'e-mail de la dictée, la franchise par `citeLaFranchise`
+(`src/lib/franchise-tva.ts`), confrontée à la phrase que Cause imprime.
+
+**Écarté.** `estUneEntreprise` sur le bas de page : faite pour un NOM, sa liste
+porte « sa », « ei », « ville », « entreprise », et « à bientôt pour sa
+réalisation » serait tombé. `communeDeLAdresse` pour le code postal : faite pour
+un champ d'adresse, elle rend le dernier morceau après une virgule. Une
+migration des valeurs déjà écrites par d'anciennes photos : rien ne distingue
+son propre IBAN de celui d'un autre (`TODO.md`). Un nom d'entreprise nu au bas
+de page ne se reconnaît pas : à lui de dire si la photo doit encore reprendre
+le bas de page.
+
+**Trouvé en chemin.** La lecture d'une pièce importée reconnaissait la franchise
+par « 293 B » seul (`import-pieces.ts`) : à partir du 1er janvier 2027, la
+mention cite le CIBS, et le HT d'une pièce en franchise serait resté inconnu.
+Elle passe par `citeLaFranchise`. `docs/lot-photo-d-un-devis.md`.

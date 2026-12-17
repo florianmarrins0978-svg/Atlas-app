@@ -64,119 +64,7 @@
 <blockquote>« Oui corrige à la racine, Et s'il y a d'autres problèmes, corrige-les. N'attends pas que je te demande de les corriger. »</blockquote>
 <p>Puis, pendant le lot :</p>
 <blockquote>« Une nouvelle règle est en vigueur , chaque correction doit être jouer dans une base et testé avant d'être valider, aucun rustine accepter, tout doit être corriger à la racine ! Chaque correction doit être contrôler pour vérifier que rien n'a été casser ailleurs ! Tout doit être vérifier et jamais inventer !! »</blockquote>
-<p>Le défaut corrigé vient de <code>TODO.md</code> (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (<code>docs/essais-photo-reprend-le-logo.md</code> §5).</p>
-<h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<div class="tablewrap"><table><thead><tr>
-<th>Liste</th>
-<th>Commande qui l'a tirée du code</th>
-<th>Nombre</th>
-</tr></thead><tbody>
-<tr>
-<td>fichiers du lot</td>
-<td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>11</td>
-</tr>
-<tr>
-<td>écrans atteints</td>
-<td><code>npm run niveau</code></td>
-<td>55, tous par <code>src/server/pdf/document-commun.ts</code> (trois imports retirés). L'écran de la photo : <code>/reglages/documents/allure</code></td>
-</tr>
-<tr>
-<td>points d'entrée atteints</td>
-<td><code>npm run niveau</code></td>
-<td>112, par <code>document-commun.ts</code></td>
-</tr>
-<tr>
-<td>appels de <code>reprendreAllureLue</code></td>
-<td><code>git grep -n "reprendreAllureLue(" -- src scripts</code></td>
-<td>3 : sa définition, l'action de l'écran, la suite en base</td>
-</tr>
-<tr>
-<td>appels de <code>lireAllureDevis</code></td>
-<td><code>git grep -n "lireAllureDevis(" -- src scripts</code></td>
-<td>3 : sa définition, l'action de l'écran, la suite en base</td>
-</tr>
-<tr>
-<td>appels de <code>lireReponseAllure</code></td>
-<td><code>git grep -n "lireReponseAllure(" -- src scripts</code></td>
-<td>11 : sa définition, <code>lireAllureDevis</code>, 9 dans la suite pure</td>
-</tr>
-<tr>
-<td>fichiers qui importent <code>coordonnees-dictees</code></td>
-<td><code>git grep -l 'coordonnees-dictees' -- src scripts</code></td>
-<td>6</td>
-</tr>
-<tr>
-<td>emplois de <code>TELEPHONE</code> et <code>EMAIL</code></td>
-<td><code>git grep -nE '\b(TELEPHONE|EMAIL)\b' -- src</code></td>
-<td>9 lignes : 6 dans <code>coordonnees-dictees.ts</code>, 3 dans <code>lire-allure-devis.ts</code> ; et <code>src/lib/import-pieces.ts</code> a son propre <code>TELEPHONE</code> (voir « Ce qui reste ouvert »)</td>
-</tr>
-<tr>
-<td>fichiers qui importent <code>document-commun</code></td>
-<td><code>git grep -l 'pdf/document-commun' -- src scripts</code></td>
-<td>19, dont 7 dans <code>src/</code></td>
-</tr>
-<tr>
-<td>lecteurs d'IA qui écrivent dans l'entreprise</td>
-<td><code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code></td>
-<td>1 : la photo de l'allure</td>
-</tr>
-<tr>
-<td>imports inutilisés restant dans <code>src/</code></td>
-<td><code>npx eslint src</code> (règle <code>no-unused-vars</code>)</td>
-<td>0 import ; 1 paramètre, <code>_contexte</code> de <code>src/server/ai/providers/llm/dev.ts:30</code>, voulu par son interface</td>
-</tr>
-<tr>
-<td>suites base rejouées</td>
-<td><code>git grep -lE 'coordonnees-dictees|pdf/document-commun|lire-allure-devis|reglages/documents/actions' -- 'scripts/test-<em>.ts'</code>, plus <code>ls scripts/test-</em>pdf<em>.ts scripts/test-</em>allure*.ts</code>, plus les quatre gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>), sans les <code>-e2e</code> : 44 ; plus 5 nommées (<code>test-aucun-tiret</code>, <code>test-mentions-legales</code>, <code>test-places-du-papier</code>, <code>test-polices-documents</code>, <code>test-polices-embarquees</code>)</td>
-<td>49, toutes vertes, base montée ici, sous <code>atlas_app</code></td>
-</tr>
-<tr>
-<td>suites navigateur des écrans touchés</td>
-<td><code>git grep -lE "reglages/documents" -- 'scripts/test-*-e2e.ts'</code> : 9 ; plus 2 qui ouvrent un PDF du document commun (<code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code>)</td>
-<td>11, toutes vertes (<code>npm run test:e2e -- --seulement "…"</code> : « 11/11 suites réussies »)</td>
-</tr>
-<tr>
-<td>le geste à l'écran</td>
-<td>un script joué une fois (le serveur de développement, un faux modèle, le doigt sur « Photographier mon devis »)</td>
-<td>3 photos, 9 vérifications, toutes vraies</td>
-</tr>
-</tbody></table></div>
-<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<div class="tablewrap"><table><thead><tr>
-<th>Modification</th>
-<th>Le même défaut ailleurs</th>
-<th>Qui emploie ce qui a été touché</th>
-<th>Ce qui y a été joué</th>
-</tr></thead><tbody>
-<tr>
-<td><code>lireReponseAllure</code> refuse un numéro de compte dans les moyens de paiement, des coordonnées d'entreprise ou la mention 293 B au bas de page, et le dit en réserve (<code>src/server/ai/services/lire-allure-devis.ts:97</code> à <code>:135</code>, <code>:195</code> à <code>:210</code>) ; la consigne du modèle le demande aussi (<code>:69</code>)</td>
-<td>d'autres lectures d'un document écrites dans SES réglages : <code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code> : 1, celle-ci. Parmi les 7 autres lecteurs (<code>ls src/server/ai/services/lire-*.ts</code>), deux ont une action qui écrit dans l'entreprise : l'attestation décennale range ce qu'elle a LU à part (<code>attestationDecennaleLue</code>, <code>src/server/repositories/entreprises.ts:415</code>) et le compare à l'assureur qu'il a saisi, sans le remplacer (<code>src/app/reglages/identite/attestation-actions.ts:80</code> à <code>:83</code>) ; le calendrier de l'école est rendu à l'écran, sans écriture (<code>src/app/reglages/actions.ts:900</code>)</td>
-<td><code>git grep -n "lireReponseAllure(" -- src scripts</code> : 11 ; <code>npm run niveau</code> : l'écran <code>/reglages/documents/allure</code></td>
-<td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 cas rouges avant, 0 échec après, 18 cas ; <code>npx tsx scripts/test-allure-photo-db.ts</code> : 5 sur 5 ; le geste à l'écran, 9 sur 9 ; <code>test-allure-de-mes-devis-e2e</code> vert</td>
-</tr>
-<tr>
-<td>l'écriture des réglages sort de l'action dans <code>reprendreAllureLue</code> (<code>src/server/ai/services/lire-allure-devis.ts:266</code>), corps déplacé tel quel ; l'action l'appelle (<code>src/app/reglages/documents/actions.ts:665</code>)</td>
-<td>une copie du corps déplacé restée ailleurs : <code>git grep -n "aDesConditions" -- src</code> : 2 lignes, toutes deux dans <code>reprendreAllureLue</code>. Les imports que l'action gardait servent encore à ses autres actions (<code>src/app/reglages/documents/actions.ts:76</code> à <code>:78</code>), et <code>npx eslint</code> n'en signale aucun</td>
-<td><code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
-<td><code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 5 sans le correctif, 5 sur 5 avec, une entreprise voisine inchangée ; le geste à l'écran : « Repris : vos couleurs, vos mentions » et la base relue ; <code>npx tsc --noEmit</code> : 0 erreur</td>
-</tr>
-<tr>
-<td><code>TELEPHONE</code> et <code>EMAIL</code> exportés de <code>src/lib/coordonnees-dictees.ts:63</code> et <code>:66</code>, repris au lieu d'une copie</td>
-<td>une autre règle du téléphone : <code>git grep -nE "const TELEPHONE" -- src</code> : 2, celle-ci et <code>src/lib/import-pieces.ts:204</code>, préexistante (voir « Ce qui reste ouvert »)</td>
-<td><code>git grep -l 'coordonnees-dictees' -- src scripts</code> : 6 ; écrans <code>/chantiers/nouveau</code> (la dictée), <code>/reglages/documents/allure</code></td>
-<td><code>npx tsx scripts/test-coordonnees-dictees.ts</code>, <code>npx tsx scripts/test-attente-longue.ts</code> : verts. L'écran <code>/chantiers/nouveau</code> : pas vérifié à l'écran ; seul le mot <code>export</code> change, la règle est la même</td>
-</tr>
-<tr>
-<td>trois imports morts retirés de <code>src/server/pdf/document-commun.ts</code> (<code>lignesParBloc</code>, <code>tauxLisible</code>, <code>totauxAvecReduction</code>)</td>
-<td><code>npx eslint src</code> : 0 import inutilisé restant</td>
-<td><code>git grep -l 'pdf/document-commun' -- src scripts</code> : 19 ; <code>npm run niveau</code> : 112 points d'entrée, 55 écrans</td>
-<td><code>npx tsc --noEmit</code> : 0 erreur ; toutes les suites PDF (<code>ls scripts/test-<em>pdf</em>.ts</code>) dans les 49 : vertes ; <code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code> : vertes. Les 53 autres écrans : pas vérifié à l'écran, joués par la batterie sur ton « oui »</td>
-</tr>
-</tbody></table></div>
-<p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>npx tsx scripts/test-couches.ts</code> « Aucune remontée nouvelle », <code>npx tsx scripts/test-aucun-tiret.ts</code> vert, aucune ligne de pansement ajoutée (<code>git diff origin/main...HEAD -- src scripts \| grep -cE "^\+.*(pansement assumé\|@ts-ignore\|@ts-expect-error\|eslint-disable\|as any\|!important)"</code> : 0).</p>
+<p>Le défaut corrigé vient de <code>TODO.md</code> (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (<code>docs/essais-photo-reprend-le-logo.md</code> §5) : 8 bas de page portaient le SIRET, l'adresse ou le RCS du document photographié, 5 lignes de paiement un IBAN, et la photo les écrivait dans ses réglages.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -186,23 +74,33 @@
 </tr></thead><tbody>
 <tr>
 <td>Un IBAN lu sur la photo</td>
-<td><strong>ne s'écrit plus</strong> dans ses moyens de paiement, et l'écran le dit</td>
-<td><code>lire-allure-devis.ts</code></td>
+<td><strong>n'entre plus nulle part</strong> : seul le virement se range dans ses moyens de paiement</td>
+<td><code>lire-allure-devis.ts</code>, <code>modalites-paiement.ts</code></td>
 </tr>
 <tr>
-<td>Le SIRET, l'adresse, le RCS d'un autre au bas de page</td>
+<td>Des moyens de paiement hors de ses trois choix (« Carte bancaire », « Espèces » seules)</td>
+<td><strong>ne s'écrivent plus</strong>, ni par la photo, ni par l'assistant, ni par une porte future ; l'écran et l'assistant le disent</td>
+<td><code>conditions-documents.ts</code></td>
+</tr>
+<tr>
+<td>Le SIRET, l'adresse, le RCS, une forme de société d'un autre au bas de page</td>
 <td><strong>ne s'écrivent plus</strong>, et l'écran le dit</td>
 <td><code>lire-allure-devis.ts</code></td>
 </tr>
 <tr>
-<td>La mention 293 B lue sur la photo</td>
+<td>La mention de franchise lue sur la photo (293 B, ou celle du CIBS)</td>
 <td><strong>ne s'écrit plus</strong> : elle suit son réglage de TVA</td>
-<td><code>lire-allure-devis.ts</code></td>
+<td><code>franchise-tva.ts</code></td>
 </tr>
 <tr>
 <td>« Page 1 », « Signature » pris pour un bas de page</td>
 <td><strong>tombent sans bruit</strong></td>
 <td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>Trouvé en chemin : une pièce importée en franchise, datée de 2027</td>
+<td><strong>son HT n'aurait plus été lu</strong> : la lecture ne cherchait que « 293 B ». Corrigé</td>
+<td><code>import-pieces.ts</code></td>
 </tr>
 <tr>
 <td>L'accent illisible, le papier crème</td>
@@ -215,16 +113,189 @@
 <td><code>document-commun.ts</code></td>
 </tr>
 <tr>
-<td>Joué dans une vraie base</td>
-<td><strong>oui</strong> : 5 cas sous <code>atlas_app</code>, 49 suites base, 11 suites d'écran, le geste une fois</td>
-<td>voir « Les inventaires »</td>
-</tr>
-<tr>
 <td>La batterie</td>
 <td><strong>attend ton « oui »</strong> (niveau 3 : le devis)</td>
 <td></td>
 </tr>
 </tbody></table></div>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>30</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>90 ; celui de la photo : <code>/reglages/documents/allure</code> ; celui des pastilles : <code>/reglages/documents/conditions</code></td>
+</tr>
+<tr>
+<td>points d'entrée atteints</td>
+<td><code>npm run niveau</code></td>
+<td>175, par <code>src/lib/civilite.ts</code> (un mot <code>export</code> ajouté) ; 112 par <code>document-commun.ts</code></td>
+</tr>
+<tr>
+<td>écritures des moyens de paiement en base</td>
+<td><code>git grep -n "moyensPaiement:" -- src/server/repositories</code>, puis <code>src/server/repositories/entreprises.ts:323</code> lu</td>
+<td>6 : <code>mettreAJourEntreprise</code>, par <code>normaliserConditions</code> (la photo, l'assistant, les pastilles) ; la création du compte, déjà fermée par <code>estUnMoyenAccepte</code> (<code>creation-compte.ts:167</code>) ; 4 copies de la valeur de l'entreprise sur un devis ou une facture (<code>devis.ts:297</code>, <code>:744</code>, <code>factures.ts:2135</code>, <code>:2162</code>)</td>
+</tr>
+<tr>
+<td>lectures d'un texte de moyens de paiement</td>
+<td><code>git grep -nE "virement" -- 'src/lib/<em>.ts' 'src/server/</em>.ts'</code>, puis lecture</td>
+<td>1 : <code>modalites-paiement.ts:106</code> ; les autres lignes sont des libellés ou la banque</td>
+</tr>
+<tr>
+<td>emplois de <code>moyenAccepteLu</code></td>
+<td><code>git grep -n "moyenAccepteLu(" -- src scripts</code></td>
+<td>6 : sa définition, <code>normaliserConditions</code>, l'assistant, la photo, 2 dans sa suite</td>
+</tr>
+<tr>
+<td>emplois de <code>citeLaFranchise</code></td>
+<td><code>git grep -n "citeLaFranchise(" -- src scripts</code></td>
+<td>8 : sa définition, l'import des pièces, la photo, 5 dans <code>test-mention-franchise</code></td>
+</tr>
+<tr>
+<td>détections de la franchise hors de <code>franchise-tva.ts</code></td>
+<td><code>git grep -nE "293" -- 'src/<em>.ts' 'src/</em>.tsx'</code>, puis lecture</td>
+<td>0 : les autres lignes sont des textes d'aide et la phrase elle-même</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>modalites-paiement</code></td>
+<td><code>git grep -lE "(lib/|\./|\.\./)modalites-paiement\"" -- src</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>conditions-documents</code></td>
+<td><code>git grep -lE "(lib/|\./|\.\./)conditions-documents\"" -- src</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>import-pieces</code></td>
+<td><code>git grep -lE "(lib/|\./|\.\./)import-pieces\"" -- src</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>franchise-tva</code></td>
+<td><code>git grep -lE "(lib/|\./|\.\./)franchise-tva\"" -- src</code></td>
+<td>22</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>civilite</code></td>
+<td><code>git grep -lE "(lib/|\./|\.\./)civilite\"" -- src</code></td>
+<td>72</td>
+</tr>
+<tr>
+<td>emplois de <code>TELEPHONE</code> et <code>EMAIL</code></td>
+<td><code>git grep -nE '\b(TELEPHONE|EMAIL)\b' -- src</code></td>
+<td>12 lignes : 6 dans <code>coordonnees-dictees.ts</code>, 3 dans <code>lire-allure-devis.ts</code>, 3 dans <code>import-pieces.ts</code>, qui a sa propre règle (voir « Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td>listes des mots d'une voie</td>
+<td><code>git grep -lnE "boulevard" -- src</code>, puis lecture</td>
+<td>3 : <code>VOIES</code> (<code>import-pieces.ts:150</code>, reprise ici), <code>EST_UNE_VOIE</code> (<code>commune-adresse.ts</code>), une table d'abréviations (<code>import-tableau.ts:491</code>, autre contrat)</td>
+</tr>
+<tr>
+<td>copies de <code>normalize("NFD")</code> dans <code>src/lib</code></td>
+<td><code>git grep -c 'normalize("NFD")' -- 'src/lib/<em>.ts' 'src/lib/</em><em>/</em>.ts'</code></td>
+<td>39 fichiers, comme avant le lot : la photo reprend <code>normaliserPourRecherche</code></td>
+</tr>
+<tr>
+<td>lecteurs d'IA qui écrivent dans l'entreprise</td>
+<td><code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code></td>
+<td>1 : la photo de l'allure</td>
+</tr>
+<tr>
+<td>suites base rejouées</td>
+<td><code>git grep -lE "declarerLEcriture|normaliserConditions|moyensPaiement|…|regler_documents" -- 'scripts/test-*.ts'</code> (19 motifs) : 123 ; plus les 49 du premier tour ; plus 11 gardes ; sans les <code>-e2e</code></td>
+<td>141, toutes vertes, base montée ici, sous <code>atlas_app</code> ; puis 24 rejouées sur le code final (<code>git grep -lE "modalites-paiement|conditions-documents|lire-allure-devis|informations/actions|recherche-client" -- 'scripts/test-*.ts'</code>) : 24 vertes</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>npm run test:e2e -- --seulement "…"</code> (16 motifs : les 11 du premier tour, plus le compte, l'import des pièces, l'assistant, la fiche d'informations)</td>
+<td>16, « 16/16 suites réussies »</td>
+</tr>
+<tr>
+<td>le geste à l'écran</td>
+<td><code>npx tsx scripts/eprouver-photo-du-devis.mts</code></td>
+<td>11 constats, « ✅ 0 échec » (quatre photos, la base relue après chacune)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>moyenAccepteLu</code> range un texte dans l'un de ses trois choix, ou dans aucun (<code>src/lib/modalites-paiement.ts:100</code>) ; un autre moyen (carte, prélèvement…) dans le texte donne aucun, pour ne pas lui retirer en silence ce qu'il accepte</td>
+<td>une autre lecture d'un texte de moyens : <code>git grep -nE "virement" -- 'src/lib/<em>.ts' 'src/server/</em>.ts'</code> : aucune</td>
+<td><code>git grep -n "moyenAccepteLu(" -- src scripts</code> : 6</td>
+<td><code>npx tsx scripts/test-modalites-paiement.ts</code> : rouge avant (la fonction n'existait pas), 0 échec après, 14 textes et les 3 valeurs</td>
+</tr>
+<tr>
+<td><code>normaliserConditions</code> n'écrit pas un moyen de paiement hors des trois choix ; <code>null</code> et <code>""</code> passent tels quels (<code>src/lib/conditions-documents.ts:188</code>)</td>
+<td>une porte qui écrirait les moyens sans elle : <code>git grep -n "moyensPaiement:" -- src/server/repositories</code> : la création du compte, déjà fermée (<code>creation-compte.ts:167</code>), et les copies figées sur un devis ou une facture</td>
+<td><code>git grep -n "normaliserConditions(" -- src</code> : sa définition et <code>mettreAJourEntreprise</code> ; <code>git grep -lE "(lib/|\./|\.\./)conditions-documents\"" -- src</code> : 15</td>
+<td><code>npx tsx scripts/test-conditions-documents.ts</code> : 1 rouge avant, 0 après ; l'ancien cas « <code>"   "</code> reste allumé » passe toujours. Une valeur libre d'AVANT reste en base et s'affiche en pastille de plus (<code>ConditionsClient.tsx:197</code>) : pas vérifié à l'écran sur une telle valeur</td>
+</tr>
+<tr>
+<td>l'assistant refuse un moyen hors des trois choix, en les nommant, au lieu d'annoncer « appliqué » (<code>src/app/chantiers/[id]/informations/actions.ts:948</code>) ; sa consigne nomme les trois valeurs, tirées de la liste (<code>assistant-service.ts:151</code>)</td>
+<td>un autre geste de l'assistant qui écrit un réglage : <code>git grep -n "mettreAJourEntreprise" -- 'src/app/chantiers/[id]/informations/actions.ts'</code> : un seul appel, celui-ci (<code>:966</code>)</td>
+<td><code>git grep -n "regler_documents" -- src</code> : la liste des gestes, la consigne, l'action</td>
+<td><code>npx tsx scripts/test-agent-gestes.ts</code> : 1 rouge avant, 36 sur 36 après ; et rouge de nouveau, la correction retirée (fichiers remis à <code>HEAD</code>, puis restaurés et comparés par <code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la photo range les moyens lus, et dit quand elle ne peut pas (<code>src/server/ai/services/lire-allure-devis.ts:207</code>) ; le bas de page refuse les coordonnées d'une entreprise (<code>:111</code> à <code>:138</code>) et la franchise (<code>:215</code>)</td>
+<td>un autre lecteur qui écrit dans ses réglages : <code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code> : 1, celui-ci. L'attestation décennale range ce qu'elle a lu à part (<code>src/server/repositories/entreprises.ts:415</code>) ; le calendrier de l'école est rendu à l'écran sans écriture (<code>src/app/reglages/actions.ts:900</code>)</td>
+<td><code>git grep -n "lireReponseAllure(" -- src scripts</code> : 11 ; <code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
+<td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 rouges avant, 0 après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 6 sans la correction, 6 sur 6 avec ; le geste : 11 sur 11, « ✅ 0 échec »</td>
+</tr>
+<tr>
+<td>la liste des voies (<code>VOIES</code>, <code>import-pieces.ts:150</code>) et les formes de société (<code>FORMES_DE_SOCIETE</code>, <code>civilite.ts:346</code>) exportées, reprises au lieu d'une copie</td>
+<td><code>git grep -lnE "boulevard" -- src</code> : une seconde liste des voies, <code>EST_UNE_VOIE</code> de <code>commune-adresse.ts</code>, préexistante (voir « Ce qui reste ouvert »)</td>
+<td><code>git grep -nw "VOIES" -- src/lib/import-pieces.ts src/server</code> : l'import (3 lignes), la photo ; <code>git grep -nw "FORMES_DE_SOCIETE" -- src</code> : la civilité, la photo</td>
+<td>seul le mot <code>export</code> change : <code>npx tsx scripts/test-import-pieces.ts</code>, <code>npx tsx scripts/test-civilite.ts</code>, <code>npx tsx scripts/test-rapport-civilite-pdf.ts</code> dans les 141, verts ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td><code>citeLaFranchise</code> reconnaît la franchise (<code>src/lib/franchise-tva.ts:43</code>), confrontée aux deux phrases que Cause imprime ; l'import des pièces l'emploie au lieu de « 293 B » seul (<code>src/lib/import-pieces.ts:689</code>)</td>
+<td><code>git grep -nE "293" -- 'src/<em>.ts' 'src/</em>.tsx'</code> : aucune autre détection</td>
+<td><code>git grep -lE "(lib/|\./|\.\./)import-pieces\"" -- src</code> : 10, dont l'écran <code>/clients/importer</code></td>
+<td><code>npx tsx scripts/test-mention-franchise.ts</code> et <code>npx tsx scripts/test-import-pieces.ts</code> : rouges avant (un cas de 2027), verts après ; <code>test-importer-pieces-e2e</code> : vert, dans les 16</td>
+</tr>
+<tr>
+<td><code>normaliserPourRecherche</code> reprise pour retirer les accents, au lieu d'une quarantième copie (<code>modalites-paiement.ts:103</code>)</td>
+<td><code>git grep -c 'normalize("NFD")' -- 'src/lib/<em>.ts' 'src/lib/</em><em>/</em>.ts'</code> : 39 fichiers, déjà relevés (<code>docs/doublons-et-rustines.md</code>, « Textes et imports »)</td>
+<td><code>git grep -lE "(lib/|\./|\.\./)recherche-client\"" -- src</code> : 15</td>
+<td><code>recherche-client.ts</code> n'est pas touchée ; les 24 suites rejouées sur le code final, vertes</td>
+</tr>
+<tr>
+<td>l'écriture des réglages de la photo sort de l'action dans <code>reprendreAllureLue</code> (<code>lire-allure-devis.ts:282</code>) ; <code>declarerLEcriture</code> reste dans l'action (<code>src/app/reglages/documents/actions.ts:666</code>)</td>
+<td>une copie du corps déplacé : <code>git grep -n "aDesConditions" -- src</code> : 2 lignes, toutes deux dans <code>reprendreAllureLue</code></td>
+<td><code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
+<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> : 2 rouges quand l'appel était dans le service (trouvé par la revue), tous les cas passent après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> : 6 sur 6</td>
+</tr>
+<tr>
+<td><code>TELEPHONE</code> et <code>EMAIL</code> exportés de <code>src/lib/coordonnees-dictees.ts:63</code> et <code>:66</code></td>
+<td><code>git grep -nE "const TELEPHONE" -- src</code> : 2, celle-ci et <code>import-pieces.ts:204</code>, préexistante</td>
+<td><code>git grep -l 'coordonnees-dictees' -- src scripts</code> : 6</td>
+<td><code>npx tsx scripts/test-coordonnees-dictees.ts</code> : vert. L'écran <code>/chantiers/nouveau</code> : pas vérifié à l'écran ; seul le mot <code>export</code> change</td>
+</tr>
+<tr>
+<td>trois imports morts retirés de <code>src/server/pdf/document-commun.ts</code></td>
+<td><code>npx eslint src</code> : 0 import inutilisé restant</td>
+<td><code>git grep -l 'pdf/document-commun' -- src scripts</code> : 19 ; 112 points d'entrée</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; les suites PDF (<code>ls scripts/test-<em>pdf</em>.ts</code>) dans les 141 : vertes ; <code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code> : verts, dans les 16</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>npx eslint --max-warnings 0</code> sur les 19 fichiers de code du lot sans un avertissement, <code>npx tsx scripts/test-couches.ts</code>, <code>npx tsx scripts/test-pas-de-pansement.ts</code>, <code>npx tsx scripts/test-pas-de-code-mort.ts</code>, <code>npx tsx scripts/test-pas-de-doublon.ts</code>, <code>npx tsx scripts/test-aucun-tiret.ts</code> verts, <code>npm run verifier:memoire</code> « cohérente ».</p>
 <h2 id="ce-qui-a-été-fait-autrement">Ce qui a été fait autrement</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -232,21 +303,114 @@
 <th>Pourquoi</th>
 </tr></thead><tbody>
 <tr>
-<td>la moitié de l'action qui écrit en base a été sortie dans <code>reprendreAllureLue</code></td>
-<td>sans session, rien ne pouvait jouer l'action contre une base. Ta règle exige la base : la suite appelle exactement ce que l'écran appelle, sans recopie</td>
+<td>les moyens de paiement ne sont plus « filtrés » : ils sont <strong>rangés</strong> dans l'un de tes trois choix</td>
+<td>ta décision du 18 septembre (trois choix, jamais un champ libre) n'était tenue que par les pastilles. Filtrer l'IBAN laissait passer « Chèque à l'ordre de Les Jardins du Val ». Ranger ferme la porte entière, pour toutes les portes</td>
 </tr>
 <tr>
-<td>le téléphone et l'e-mail ne sont pas réécrits</td>
-<td>la première version les recopiait de la dictée : un doublon. Ils sont exportés de là et repris</td>
+<td>la règle vit dans <code>normaliserConditions</code>, pas dans la photo</td>
+<td>c'est là que tout s'écrit. Une porte ajoutée demain la suit sans qu'on y pense</td>
+</tr>
+<tr>
+<td><code>estUneEntreprise</code> n'est pas reprise pour le bas de page</td>
+<td>elle est faite pour un NOM : sa liste porte « sa », « ei », « entreprise », et « à bientôt pour sa réalisation » serait tombé. Seules les formes juridiques, en capitales, sont reprises</td>
+</tr>
+<tr>
+<td><code>communeDeLAdresse</code> n'est pas reprise pour le code postal</td>
+<td>faite pour un champ d'adresse, elle rend le dernier morceau après une virgule : « Merci, à bientôt » y aurait une commune</td>
 </tr>
 <tr>
 <td>le geste joué sur le serveur de développement</td>
 <td>la version bâtie refuse, à raison, un modèle détourné vers une adresse d'essai (<code>src/server/env.ts:673</code>)</td>
 </tr>
+<tr>
+<td>le cas de l'assistant groupe ses deux propositions en une confirmation</td>
+<td>la suite est au plafond du limiteur (30 par minute) ; une de plus faisait rougir un test voisin. Préexistant, inscrit dans <code>TODO.md</code></td>
+</tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>À faire.</p>
+<p>Un second agent a relu le lot avec la méthode <code>revue-des-oublis</code> (<code>.claude/skills/revue-des-oublis/SKILL.md</code>), sans mes conclusions. Quatorze trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cherché</th>
+<th>Trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>les gardes qui lisent le code source, <code>npx tsx scripts/test-ecritures-declarees.ts</code></td>
+<td>F1 : <code>declarerLEcriture</code> déplacé dans un fichier qui n'est pas une action, 2 cas en échec</td>
+<td><strong>vrai, corrigé</strong> : l'appel revient dans l'action (<code>src/app/reglages/documents/actions.ts:666</code>) ; la suite passe. Leçon : choisir les suites aussi par ce qu'elles LISENT, pas seulement par ce qu'elles importent</td>
+</tr>
+<tr>
+<td>sa décision du 18 septembre, <code>src/lib/modalites-paiement.ts:40</code> à <code>:80</code></td>
+<td>F2 : les moyens de paiement écrits en texte libre, contre ses trois choix</td>
+<td><strong>vrai, corrigé</strong> : <code>moyenAccepteLu</code> (<code>modalites-paiement.ts:100</code>), la porte dans <code>normaliserConditions</code> (<code>conditions-documents.ts:188</code>)</td>
+</tr>
+<tr>
+<td>un nom d'entreprise au bas de page, <code>src/server/ai/services/lire-allure-devis.ts:111</code></td>
+<td>F3 : « Les Jardins du Val vous remercient » passe encore</td>
+<td><strong>en partie</strong> : une forme de société en capitales est refusée (<code>lire-allure-devis.ts:137</code>). Un nom nu ne se reconnaît pas : <strong>question à toi</strong>, voir « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td>les autres portes qui écrivent les moyens, <code>git grep -n "moyensPaiement" -- src/app</code></td>
+<td>F4 : l'assistant (<code>regler_documents</code>) écrit les moyens sans règle</td>
+<td><strong>vrai, corrigé</strong> : un refus qui nomme les trois choix (<code>informations/actions.ts:948</code>), la consigne (<code>assistant-service.ts:151</code>). Le bas de page de l'assistant n'est pas touché : ce sont tes mots dictés, que tu confirmes</td>
+</tr>
+<tr>
+<td>ce que d'anciennes photos ont déjà écrit, <code>src/app/reglages/documents/conditions/ConditionsClient.tsx:197</code></td>
+<td>F5 : un IBAN ou une adresse d'un autre déjà en base</td>
+<td><strong>vrai, pas corrigé par une migration</strong> : rien ne distingue ton IBAN de celui d'un autre. Inscrit dans <code>TODO.md</code> ; à regarder sur ton écran des conditions</td>
+</tr>
+<tr>
+<td>le geste, <code>ls scripts/eprouver-*.mts</code></td>
+<td>F6 : le geste joué une fois n'était pas rejouable</td>
+<td><strong>vrai, corrigé</strong> : <code>scripts/eprouver-photo-du-devis.mts</code>. Pas dans la batterie : le fournisseur d'essai ne lit pas d'image (<code>src/server/ai/providers/llm/fabrique.ts:69</code>)</td>
+</tr>
+<tr>
+<td>les copies, <code>docs/doublons-et-rustines/inventaire-B.md:48</code> lu</td>
+<td>F7 : <code>nombre</code> recopié dans trois lecteurs, et une seconde règle du téléphone dans <code>import-pieces.ts:204</code></td>
+<td><strong>écarté pour <code>nombre</code></strong> : déjà inventorié (A24), il part avec la vague des doublons. <strong>Le téléphone</strong> : préexistant, ajouté à l'inventaire (<code>docs/doublons-et-rustines.md</code>, « Textes et imports »)</td>
+</tr>
+<tr>
+<td>le reste du banc, <code>docs/essais-photo-reprend-le-logo.md</code> §5</td>
+<td>F8 : l'accent illisible, le papier crème</td>
+<td><strong>hors lot</strong> : ils changent ce que tu vois, donc une planche d'abord (<code>TODO.md</code>). Je te la propose</td>
+</tr>
+<tr>
+<td>les règles déjà dans le dépôt, <code>git grep -lnE "boulevard" -- src</code></td>
+<td>F9 : listes recopiées (voies, sociétés, franchise)</td>
+<td><strong>corrigé</strong> : <code>VOIES</code>, <code>FORMES_DE_SOCIETE</code>, <code>citeLaFranchise</code> repris. <code>estUneEntreprise</code> et <code>communeDeLAdresse</code> écartés, raisons au code (<code>lire-allure-devis.ts:131</code> et <code>:135</code>)</td>
+</tr>
+<tr>
+<td><code>node -e</code> sur le motif des voies, « 12 av. Foch »</td>
+<td>F10 : « av. » ne se reconnaissait pas (<code>\b</code> après un point)</td>
+<td><strong>vrai, corrigé</strong> : un regard en avant (<code>lire-allure-devis.ts:127</code>). « allée » marchait déjà, contrairement à ce que la revue disait</td>
+</tr>
+<tr>
+<td>le décompte, <code>git grep -nE '\b(TELEPHONE|EMAIL)\b' -- src</code></td>
+<td>F11 : le document disait 9 lignes, la commande en rend 12</td>
+<td><strong>vrai, corrigé</strong> dans « Les inventaires », sur ce que rend <code>git grep -nE '\b(TELEPHONE|EMAIL)\b' -- src</code> : 12 lignes</td>
+</tr>
+<tr>
+<td>les écrans, <code>npm run voir -- /reglages/documents/conditions</code></td>
+<td>F12 : les écrans touchés n'avaient pas été regardés</td>
+<td><strong>vrai, corrigé</strong> : regardés après les quatre photos de <code>npx tsx scripts/eprouver-photo-du-devis.mts</code>, avec <code>npm run voir -- /reglages/documents/conditions --large</code> et <code>npm run voir -- /reglages/documents/allure --large</code>. L'allure dit « le bas de page n’est pas repris (il portait les coordonnées d’une entreprise) » ; les conditions cochent « Virement et chèque », l'aperçu dit « Moyens de paiement acceptés : virement, chèque. » et le bas de page reste « Merci de votre confiance »</td>
+</tr>
+<tr>
+<td>la mémoire, <code>git grep -n "reprendreAllurePhotoAction" -- HANDOVER.md TODO.md</code></td>
+<td>F13 : <code>HANDOVER.md</code> disait « l'action fusionne », des renvois de ligne décalés, l'entrée sous la mauvaise date, deux commentaires qui disaient « cette action »</td>
+<td><strong>vrai, corrigé</strong> : <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>docs/doublons-et-rustines/inventaire-B.md:48</code> et <code>:85</code>, <code>CHANGELOG.md</code> sous le 17, les commentaires (<code>lire-allure-devis.ts:302</code>, <code>:320</code>)</td>
+</tr>
+<tr>
+<td>le banc, <code>appli/scripts/photo-reprend-le-logo/banc/lire.py:15</code></td>
+<td>F14 : le banc lit la consigne dans le code, la consigne a changé</td>
+<td><strong>écarté</strong> : <code>lire.py:15</code> la relit à chaque passage, et <code>lire.py:23</code> range le cache sous cette consigne ; un nouveau passage mesure la neuve, jamais les vieilles réponses</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la lecture d'une VRAIE photo par un vrai modèle ; les valeurs déjà écrites sur ta base ; une vraie pièce de 2027</td>
+<td>pas vérifiable ICI : sans clé, le fournisseur d'essai ne lit pas d'image (<code>src/server/ai/providers/llm/fabrique.ts:69</code>), et ta base n'est pas sur ce poste. À jouer sur ton espace : photographier ton devis sur « L'allure de mes devis »</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -254,16 +418,32 @@
 <th>Qui peut le trancher</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Préexistant</strong> : <code>src/lib/import-pieces.ts:204</code> reconnaît le téléphone par sa propre règle, plus stricte (ni <code>0033</code>, ni espaces libres), avec des groupes pour le réécrire. Les unir change ce que l'import de ses anciennes pièces accepte</td>
-<td>un lot à part, sur ton accord</td>
+<td><strong>Un nom d'entreprise nu au bas de page</strong> (« Les Jardins du Val vous remercient ») passe encore : aucune règle ne reconnaît un nom. Faut-il que la photo cesse de reprendre le bas de page ?</td>
+<td>toi</td>
+</tr>
+<tr>
+<td><strong>Les valeurs déjà écrites par d'anciennes photos</strong> (un IBAN ou une adresse d'un autre) restent en base. À regarder sur ton écran des conditions</td>
+<td>toi, sur ton espace</td>
 </tr>
 <tr>
 <td>L'accent illisible et le papier crème lus sur une photo</td>
 <td>une planche d'abord, sur ton choix</td>
 </tr>
 <tr>
+<td><strong>Préexistant</strong> : deux règles du téléphone (<code>import-pieces.ts:204</code>, plus stricte) et deux listes des voies (<code>commune-adresse.ts</code>). Inscrits à l'inventaire des doublons</td>
+<td>la vague des doublons</td>
+</tr>
+<tr>
+<td><strong>Préexistant</strong> : <code>test-agent-gestes</code> est au plafond du limiteur, un cas de plus fait rougir un voisin</td>
+<td>un lot à part, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><strong>Préexistant</strong> : <code>npm run voir</code>, juste après le démarrage du serveur, a rendu la porte d'entrée à la place de l'écran demandé, avec un code 0</td>
+<td>un lot à part, <code>TODO.md</code></td>
+</tr>
+<tr>
 <td>La lecture d'une VRAIE photo par un vrai modèle</td>
-<td>pas vérifiable ICI (aucune clé) ; à jouer sur ton espace</td>
+<td>pas vérifiable ICI ; à jouer sur ton espace</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
@@ -272,7 +452,8 @@
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>trouvé par la revue : 0</li>
+<li>trouvé par la revue : 14 (13 vrais : 9 corrigés, 4 laissés ouverts avec leur raison, F3, F5, F7, F8 ; 1 écarté, F14)</li>
+<li>trouvé en corrigeant : 3 (la franchise de 2027 dans l'import des pièces ; le plafond du limiteur dans <code>test-agent-gestes</code> ; <code>npm run voir</code> qui photographie la porte d'entrée sans le dire quand le serveur vient de démarrer, laissé ouvert dans <code>TODO.md</code> : c'est un autre sujet)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 </main>
