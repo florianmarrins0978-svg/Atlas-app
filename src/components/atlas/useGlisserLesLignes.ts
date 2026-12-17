@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 import type { PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
+import { colors, voile } from "@/lib/design-tokens";
 
 /**
  * RESTER APPUYÉ, GLISSER, POSER — les lignes du devis.
@@ -49,6 +50,57 @@ import type { PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
  * dernière ; la place, elle, suit le doigt jusqu'au bout (trouvé en jouant la
  * planche : bornée elle aussi, la ligne ne pouvait plus passer la première).
  */
+/**
+ * CE QUE L'ÉCRAN DESSINE AUTOUR DU GESTE, pour le devis et la facture.
+ *
+ * Sa demande du 17 décembre 2026 sur la facture : *« il faut faire exactement
+ * la même chose que pour les devis, tout pareil »*. Le dessin vivait dans
+ * l'écran du devis ; recopié sur la facture, la première retouche de l'un
+ * aurait laissé l'autre à l'ancienne (`CLAUDE.md`, la première règle).
+ *
+ * | | |
+ * |---|---|
+ * | `place` | la place reste dans le tableau, teintée : on voit où la ligne se posera |
+ * | `carte` | la ligne en l'air, son ombre ; tenue sous le doigt, rien ne se sélectionne (le téléphone ouvrirait sa loupe au lieu de laisser glisser) |
+ * | `ligne` | le retour de l'appui, AVANT qu'elle se soulève : sans lui on ne sait pas que l'appui a été compris, et on relâche trop tôt. Le même retour quand il la coche pour un forfait |
+ *
+ * `margeDroite` : ce que la carte rend déjà au bord de la feuille (le devis,
+ * `-mr-5 pr-5`). En l'air, elle déborde encore de 12 px de chaque côté : le
+ * texte reste à sa place, la ligne ne colle pas au bord de son ombre.
+ */
+export function dessinDuGlisse(
+  { enMain, tenue, enLAir, marquee }: { enMain: boolean; tenue: boolean; enLAir: boolean; marquee: boolean },
+  margeDroite = 0
+): { place: CSSProperties | undefined; carte: CSSProperties; ligne: CSSProperties } {
+  return {
+    place: enMain ? { backgroundColor: colors.rustTint, borderRadius: 14 } : undefined,
+    carte: {
+      ...(tenue ? { WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } : {}),
+      ...(enMain
+        ? {
+            overflow: "visible",
+            zIndex: 30,
+            marginLeft: -12,
+            paddingLeft: 12,
+            marginRight: -(12 + margeDroite),
+            paddingRight: 12 + margeDroite,
+            borderRadius: 14,
+            backgroundColor: colors.card,
+            boxShadow: enLAir
+              ? `0 22px 44px -14px ${voile(colors.ink, 0.38)}, 0 2px 8px ${voile(colors.ink, 0.08)}`
+              : "none",
+          }
+        : {}),
+    },
+    ligne: {
+      backgroundColor: marquee ? colors.rustTint : undefined,
+      transform: marquee ? "scale(0.99)" : undefined,
+      borderRadius: marquee ? 6 : undefined,
+      transition: "background-color .18s, transform .18s",
+    },
+  };
+}
+
 export const DELAI_APPUI_LONG_MS = 500;
 const TOLERANCE_PX = 10;
 /** Près du bord, la page défile d'elle-même : un devis de dix lignes ne tient pas dans l'écran. */

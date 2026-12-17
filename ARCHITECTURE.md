@@ -42320,3 +42320,52 @@ navigateur, vu rouge 5 fois sur 6 sur le code d'avant), et en base
 `test-travaux-supplementaires-db.ts`, `test-lier-en-forfait-facture-db.ts`,
 `test-facture-sans-devis-db.ts`, `test-bloc-de-la-ligne.ts`. Le détail du lot :
 `docs/lot-corriger-la-facture.md`.
+
+## §727 : Une ligne de la facture se glisse comme une ligne du devis, bloc par bloc
+
+**Sa demande du 17 décembre 2026, mot pour mot :** *« on doit comme pour un
+devis pouvoir écrire en gras souligner ect le même bandeau que pour le devis,
+et pouvoir déplacer les cases en restant appuyer dessus, enfaite il faut faire
+exactement la même chose que pour les devis tout pareil »*.
+
+Le bandeau existait déjà sur « Modifier la facture » (`DescriptionMiseEnForme`
+dans `rangee()`, vu à l'écran) : rien n'y a changé. Le glissé, lui, manquait.
+
+### Une seule règle, appliquée au bloc de la ligne
+
+| | où |
+|---|---|
+| la règle | `poserLaLigneSurLaFacture` et `placeSurLaFacture` (`src/lib/glisser-une-ligne.ts`) : `poserLaLigneGlissee`, la règle du devis, appliquée au seul bloc de la ligne (`ligneDuDevis`) ; l'autre bloc garde ses rangs |
+| la base | `glisserLigneSurLaFacture` (`src/server/repositories/factures.ts`) : relit les lignes, rejoue la même règle, renumérote `ordre` ; garde `factureEncoreEnBrouillon` |
+| l'écran | `TravauxSupplementairesClient.tsx` : `useGlisserLesLignes` une fois par bloc, chacun dans un cadre permanent (le crochet s'attache une fois à son conteneur : un cadre qui disparaît après « tout retirer » le laisserait sourd au retour) |
+| le dessin | `dessinDuGlisse` (`src/components/atlas/useGlisserLesLignes.ts`), sorti de l'écran du devis : les deux écrans l'appellent |
+
+**Pourquoi un geste par bloc.** Le papier sépare « Le devis » de ce qui s'y
+ajoute (`lignesParBloc`, par `supplement`) : une ligne du devis glissée parmi
+les travaux en plus aurait changé de bloc sur la pièce du client. Elle reste
+donc au devis, à son taux. Un travail en plus, ou toute ligne d'une facture
+sans devis, va jusque dans l'autre TVA et en prend le taux, comme sur le devis.
+Sans TVA, la ligne change de place, jamais de taux.
+
+**Le bloc « Le devis » de l'éditeur se range TVA par TVA**, comme le papier et
+l'écran « Facture » : il suivait l'ordre brut des rangs, et une ligne glissée
+se serait posée ailleurs que là où il la voyait.
+
+**Ce qui n'a pas été porté.** Sur le devis, la ligne tenue sans bouger ouvre
+« Déplacer cette ligne » ; sur la facture, rien ne s'ouvre. Le glissé fait déjà
+ce que fait la feuille, et la porter demandait de la sortir de l'écran du devis
+(`TODO.md`, sa décision).
+
+**Le lien du courriel**, troisième point de la même demande : le bouton
+« E-mail » ouvre sa messagerie par `mailto:` (`lienTransmission`,
+`src/lib/message-client.ts`), qui ne porte que du texte brut ; c'est sa
+messagerie qui décide d'en faire un lien. La seule racine est que Cause envoie
+lui-même le courriel en HTML, ce qui revient sur sa décision du 3 août 2026
+(`docs/A-FAIRE.md` §5). Rien n'est changé, la question lui est posée.
+
+**Ce qui le tient.** `scripts/test-glisser-une-ligne.ts` (la règle, rouge
+d'abord), `scripts/test-glisser-ligne-facture-db.ts` (la base sous
+`atlas_app`, vue rouge en remplaçant la règle par celle du devis seul),
+`scripts/test-glisser-ligne-facture-e2e.ts` (souris et doigt, vu rouge 8 fois
+sur 9 sur l'écran d'avant), la fiche `facture-ligne-deplacer` du mode d'emploi.
+Le détail du lot : `docs/lot-facture-comme-le-devis.md`.

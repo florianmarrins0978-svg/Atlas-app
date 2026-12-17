@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026)
+
+`ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`. Avant d'y toucher :
+
+- **une seule règle, par bloc** : `poserLaLigneSurLaFacture` (`src/lib/glisser-une-ligne.ts`) sert l'écran ET `glisserLigneSurLaFacture`. Une ligne du devis ne sort pas du bloc « Le devis » : ne pas la laisser glisser parmi les travaux en plus, le papier la rangerait ailleurs ;
+- **le crochet s'attache une fois à son conteneur** (`useGlisserLesLignes`, effet sur `[conteneur]`) : un bloc qui peut disparaître se met dans un cadre qui, lui, reste (`blocDuDevis`) ;
+- **le dessin du glissé vit dans `dessinDuGlisse`** : un écran neuf qui glisse l'appelle, il ne le recopie pas ;
+- **le bloc « Le devis » de l'éditeur se range TVA par TVA**, comme le papier (`lignesParBloc`) : un ordre différent poserait la ligne ailleurs que là où il la voit.
+
 ## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
 
 `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`. Avant d'y toucher :

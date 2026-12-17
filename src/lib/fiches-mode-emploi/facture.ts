@@ -127,6 +127,27 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ailleurs: [{ source: "src/components/atlas/CroixDeLaLigne.tsx", preuves: ['data-atlas="croix-ligne"'] }],
   },
   {
+    // **Sa demande du 17 décembre 2026** : *« pouvoir déplacer les cases en
+    // restant appuyé dessus, il faut faire exactement la même chose que pour
+    // les devis »*. Le geste du devis (`useGlisserLesLignes`), bloc par bloc.
+    id: "facture-ligne-deplacer",
+    ecran: "Modifier la facture",
+    ou: OU_REMPLIR,
+    intitule: "Déplacer une ligne de la facture, ou passer un travail en plus dans une autre TVA",
+    motsCles: ["deplacer", "ligne", "ordre", "glisser", "monter", "descendre", "bouger", "tva", "facture", "passer"],
+    geste:
+      "Gardez le doigt appuyé sur la ligne : elle se soulève. Glissez-la plus haut ou plus bas, puis lâchez. " +
+      "Un travail en plus passe aussi dans une autre TVA, dont il prend le taux.",
+    reserve:
+      "Seulement avant l'envoi de la facture. Une ligne du devis reste dans le bloc du devis, à son taux. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes dans son ordre.",
+    source: S,
+    preuves: ["useGlisserLesLignes(blocDuDevis", "useGlisserLesLignes(blocEnPlus", "glisserLigneDeFactureAction", "data-glisser-tva={categorie.taux}"],
+    ailleurs: [
+      { source: "src/lib/glisser-une-ligne.ts", preuves: ["export function poserLaLigneSurLaFacture"] },
+      { source: "src/server/repositories/factures.ts", preuves: ["export async function glisserLigneSurLaFacture"] },
+    ],
+  },
+  {
     id: "facture-supplement-retirer",
     ecran: "Modifier la facture",
     ou: OU_REMPLIR,

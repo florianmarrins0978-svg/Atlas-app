@@ -583,6 +583,9 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["je veux regrouper trois lignes du devis en une seule", "devis-lier-forfait"],
     ["comment délier un forfait", "devis-delier-forfait"],
     ["comment lier des travaux en plus en forfait sur la facture", "facture-forfait"],
+    // Sa demande du 17 décembre 2026 : le glissé du devis, sur la facture.
+    ["comment déplacer une ligne sur la facture", "facture-ligne-deplacer"],
+    ["je veux remonter une ligne de la facture en restant appuyé", "facture-ligne-deplacer"],
     // La mise en forme de la description, au doigt et à la voix.
     ["comment mettre un mot en gras dans le devis", "devis-mise-en-forme"],
     ["comment surligner ou changer la couleur du texte", "devis-mise-en-forme"],
