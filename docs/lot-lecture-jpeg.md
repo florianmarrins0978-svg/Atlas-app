@@ -210,7 +210,6 @@ Poussé sur `main` le 17 décembre (`418dd41..48b094d`), le garde-fou d'accord.
 | | |
 |---|---|
 | app.cause.fr | sert **`48b094d`** : `https://app.cause.fr/api/health/banc` dit « 17/12/2026 13:33, 48b094de3b88, main », `live` et `ready` à 200. La mise en ligne a joué les migrations, basculé, puis vérifié l'adresse publique elle-même |
-| ton espace d'essai | **éteint** : sa fiche date du 10 décembre. Rallumé, il prend `main` tout seul |
 | les paquets | `npm audit` : aucune alerte sur la reprise ni sur ses dépendances (10 alertes modérées, toutes ailleurs) |
 
 ## La mesure
