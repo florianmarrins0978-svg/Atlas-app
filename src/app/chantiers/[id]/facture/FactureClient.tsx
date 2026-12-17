@@ -1056,7 +1056,11 @@ export default function FactureClient({
             <div className={lignesAffichees.length > 0 ? "mt-4" : ""}>
               <PastilleAjout
                 libelle={sansDevis ? "Remplir la facture" : "Modifier la facture"}
-                icone="plus"
+                // Le crayon dit « modifier », sa réponse du 17 décembre 2026
+                // (« Le stylo me va pour modifier ») ; le « + » disait ajouter.
+                // « Remplir la facture » garde le sien : il ne s'est prononcé
+                // que sur « modifier ».
+                icone={sansDevis ? "plus" : "crayon"}
                 or
                 onClick={() => router.push(`/chantiers/${chantierId}/facture/travaux-supplementaires`)}
                 repere="ajouter-travaux-supplementaires"
