@@ -64,6 +64,9 @@
 <blockquote>« Oui corrige à la racine, Et s'il y a d'autres problèmes, corrige-les. N'attends pas que je te demande de les corriger. »</blockquote>
 <p>Puis, pendant le lot :</p>
 <blockquote>« Une nouvelle règle est en vigueur , chaque correction doit être jouer dans une base et testé avant d'être valider, aucun rustine accepter, tout doit être corriger à la racine ! Chaque correction doit être contrôler pour vérifier que rien n'a été casser ailleurs ! Tout doit être vérifier et jamais inventer !! »</blockquote>
+<p>Et, devant la question de la planche pour l'accent et le papier :</p>
+<blockquote>« Montre moi des exemple que je comprenne bien, Photo pas besoin de planche »</blockquote>
+<p>Les exemples sont pour la question du bas de page, toujours ouverte. « Photo pas besoin de planche » est lu comme : corriger le papier et l'accent sans planche. S'il voulait dire « laisse tomber », la correction se retire d'un commit.</p>
 <p>Le défaut corrigé vient de <code>TODO.md</code> (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (<code>docs/essais-photo-reprend-le-logo.md</code> §5) : 8 bas de page portaient le SIRET, l'adresse ou le RCS du document photographié, 5 lignes de paiement un IBAN, et la photo les écrivait dans ses réglages.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -103,9 +106,29 @@
 <td><code>import-pieces.ts</code></td>
 </tr>
 <tr>
-<td>L'accent illisible, le papier crème</td>
-<td><strong>pas touchés</strong> : ils changent ce qu'il voit, donc une planche d'abord</td>
-<td><code>TODO.md</code></td>
+<td>Le papier blanc d'une photo, lu crème ou gris</td>
+<td><strong>ne repeint plus ton fond</strong> : la photo ne pose qu'un fond sombre, tu gardes le tien</td>
+<td><code>allure-documents.ts</code> (<code>fondClair</code>), <code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>Un accent trop pâle pour écrire « CLIENT », « LIEU DES TRAVAUX », la remise et le tampon</td>
+<td><strong>se fonce jusqu'à se lire</strong> (s'éclaircit sur un fond sombre), sa teinte gardée, et l'écran le dit ; aucune des paires que l'écran te propose ne bouge</td>
+<td><code>allure-documents.ts</code> (<code>accentLisible</code>)</td>
+</tr>
+<tr>
+<td>Trouvé par la seconde revue : l'encre de tes documents sur un fond vif ou moyen (vert vif, gris moyen)</td>
+<td><strong>prend la plus lisible des deux</strong> : l'ancienne règle posait l'encre claire sur un vert vif (contraste 1,2). Aucune teinte proposée ne change d'encre</td>
+<td><code>allure-documents.ts</code> (<code>fondClair</code>)</td>
+</tr>
+<tr>
+<td>Trouvé par la seconde revue : un accent blanc lu sur du blanc ; une couleur de planning noire sur une apparence sombre</td>
+<td><strong>se corrigent</strong> : la règle des chartes s'arrêtait au premier pas. Les huit chartes ne changent pas d'un caractère</td>
+<td><code>chartes.ts</code> (<code>detacher</code>)</td>
+</tr>
+<tr>
+<td>« Repris : vos couleurs » quand seul l'accent était pris</td>
+<td><strong>dit ce qui a été pris</strong> : « votre couleur d’accent », « votre fond de page », ou « vos couleurs »</td>
+<td><code>lire-allure-devis.ts</code></td>
 </tr>
 <tr>
 <td>Les trois imports morts du PDF</td>
@@ -127,13 +150,13 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers du lot</td>
-<td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>30</td>
+<td><code>npm run niveau</code> (« fichier(s) dans ce lot »)</td>
+<td>46</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
 <td><code>npm run niveau</code></td>
-<td>90 ; celui de la photo : <code>/reglages/documents/allure</code> ; celui des pastilles : <code>/reglages/documents/conditions</code></td>
+<td>87 ; celui de la photo : <code>/reglages/documents/allure</code> ; celui des pastilles : <code>/reglages/documents/conditions</code></td>
 </tr>
 <tr>
 <td>points d'entrée atteints</td>
@@ -206,6 +229,21 @@
 <td>39 fichiers, comme avant le lot : la photo reprend <code>normaliserPourRecherche</code></td>
 </tr>
 <tr>
+<td>appels de <code>detacher</code></td>
+<td><code>git grep -n "detacher(" -- src</code></td>
+<td>13 lignes : sa définition, 9 dans <code>chartes.ts</code>, <code>couleurs-planning.ts:122</code>, <code>jours-d-ecole.ts:228</code>, <code>accentLisible</code></td>
+</tr>
+<tr>
+<td>lecteurs de l'encre et du « clair »</td>
+<td><code>git grep -n "fondClair(|encreSurFond(" -- src</code></td>
+<td>7 lignes : l'aperçu de l'écran (<code>pieces.tsx:300</code>), le PDF (<code>document-commun.ts:178</code>), la photo (<code>lire-allure-devis.ts:211</code>), et 4 dans <code>allure-documents.ts</code> lui-même</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>chartes</code></td>
+<td><code>git grep -lE "(lib/|\./|\.\./)chartes\"" -- src</code></td>
+<td>22</td>
+</tr>
+<tr>
 <td>lecteurs d'IA qui écrivent dans l'entreprise</td>
 <td><code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code></td>
 <td>1 : la photo de l'allure</td>
@@ -213,17 +251,17 @@
 <tr>
 <td>suites base rejouées</td>
 <td><code>git grep -lE "declarerLEcriture|normaliserConditions|moyensPaiement|…|regler_documents" -- 'scripts/test-*.ts'</code> (19 motifs) : 123 ; plus les 49 du premier tour ; plus 11 gardes ; sans les <code>-e2e</code></td>
-<td>141, toutes vertes, base montée ici, sous <code>atlas_app</code> ; puis 24 rejouées sur le code final (<code>git grep -lE "modalites-paiement|conditions-documents|lire-allure-devis|informations/actions|recherche-client" -- 'scripts/test-*.ts'</code>) : 24 vertes</td>
+<td>141, toutes vertes, base montée ici, sous <code>atlas_app</code> ; puis 24 rejouées sur le code final (<code>git grep -lE "modalites-paiement|conditions-documents|lire-allure-devis|informations/actions|recherche-client" -- 'scripts/test-*.ts'</code>) : 24 vertes ; puis, après la correction du papier et de l'accent, toutes celles qui atteignent les fichiers touchés, de proche en proche par les imports (<code>src/lib/chartes.ts</code>, <code>src/lib/allure-documents.ts</code>, <code>src/server/ai/services/lire-allure-devis.ts</code>), sans les <code>-e2e</code> : 277, toutes vertes, base montée ici</td>
 </tr>
 <tr>
 <td>suites navigateur des écrans touchés</td>
 <td><code>npm run test:e2e -- --seulement "…"</code> (16 motifs : les 11 du premier tour, plus le compte, l'import des pièces, l'assistant, la fiche d'informations)</td>
-<td>16, « 16/16 suites réussies »</td>
+<td>16, « 16/16 suites réussies » ; puis, sur le code final, les 29 motifs des suites navigateur qui atteignent <code>chartes.ts</code>, <code>allure-documents.ts</code> et <code>lire-allure-devis.ts</code> : 30 retenues (« fiche-client-e2e » attrape aussi <code>test-retour-fiche-client-e2e</code>), « 30/30 suites réussies »</td>
 </tr>
 <tr>
 <td>le geste à l'écran</td>
 <td><code>npx tsx scripts/eprouver-photo-du-devis.mts</code></td>
-<td>11 constats, « ✅ 0 échec » (quatre photos, la base relue après chacune)</td>
+<td>11 constats, « ✅ 0 échec » (quatre photos, la base relue après chacune) ; puis, sur le code final, 14 constats sur cinq photos, « ✅ 0 échec », l'écran disant « Repris : votre couleur d’accent » ; et l'écran de l'allure regardé (<code>npm run voir -- /reglages/documents/allure --large</code>) : l'accent ajusté s'y peint, ton fond reste le tien</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -253,10 +291,10 @@
 <td><code>npx tsx scripts/test-agent-gestes.ts</code> : 1 rouge avant, 36 sur 36 après ; et rouge de nouveau, la correction retirée (fichiers remis à <code>HEAD</code>, puis restaurés et comparés par <code>cmp</code>)</td>
 </tr>
 <tr>
-<td>la photo range les moyens lus, et dit quand elle ne peut pas (<code>src/server/ai/services/lire-allure-devis.ts:207</code>) ; le bas de page refuse les coordonnées d'une entreprise (<code>:111</code> à <code>:138</code>) et la franchise (<code>:215</code>)</td>
+<td>la photo range les moyens lus, et dit quand elle ne peut pas (<code>src/server/ai/services/lire-allure-devis.ts:231</code>) ; le bas de page refuse les coordonnées d'une entreprise (<code>:125</code> à <code>:152</code>) et la franchise (<code>:239</code>)</td>
 <td>un autre lecteur qui écrit dans ses réglages : <code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code> : 1, celui-ci. L'attestation décennale range ce qu'elle a lu à part (<code>src/server/repositories/entreprises.ts:415</code>) ; le calendrier de l'école est rendu à l'écran sans écriture (<code>src/app/reglages/actions.ts:900</code>)</td>
-<td><code>git grep -n "lireReponseAllure(" -- src scripts</code> : 11 ; <code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
-<td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 rouges avant, 0 après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 6 sans la correction, 6 sur 6 avec ; le geste : 11 sur 11, « ✅ 0 échec »</td>
+<td><code>git grep -n "lireReponseAllure(" -- src scripts</code> : 13 ; <code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
+<td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 rouges avant, 0 après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 6 sans la correction, 6 sur 6 avec (12 sur 12 sur le code final) ; le geste : 14 constats sur 5 photos, « ✅ 0 échec »</td>
 </tr>
 <tr>
 <td>la liste des voies (<code>VOIES</code>, <code>import-pieces.ts:150</code>) et les formes de société (<code>FORMES_DE_SOCIETE</code>, <code>civilite.ts:346</code>) exportées, reprises au lieu d'une copie</td>
@@ -277,10 +315,10 @@
 <td><code>recherche-client.ts</code> n'est pas touchée ; les 24 suites rejouées sur le code final, vertes</td>
 </tr>
 <tr>
-<td>l'écriture des réglages de la photo sort de l'action dans <code>reprendreAllureLue</code> (<code>lire-allure-devis.ts:282</code>) ; <code>declarerLEcriture</code> reste dans l'action (<code>src/app/reglages/documents/actions.ts:666</code>)</td>
+<td>l'écriture des réglages de la photo sort de l'action dans <code>reprendreAllureLue</code> (<code>lire-allure-devis.ts:306</code>) ; <code>declarerLEcriture</code> reste dans l'action (<code>src/app/reglages/documents/actions.ts:666</code>)</td>
 <td>une copie du corps déplacé : <code>git grep -n "aDesConditions" -- src</code> : 2 lignes, toutes deux dans <code>reprendreAllureLue</code></td>
 <td><code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
-<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> : 2 rouges quand l'appel était dans le service (trouvé par la revue), tous les cas passent après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> : 6 sur 6</td>
+<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> : 2 rouges quand l'appel était dans le service (trouvé par la revue), tous les cas passent après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> : 6 sur 6, puis 12 sur 12 sur le code final</td>
 </tr>
 <tr>
 <td><code>TELEPHONE</code> et <code>EMAIL</code> exportés de <code>src/lib/coordonnees-dictees.ts:63</code> et <code>:66</code></td>
@@ -293,6 +331,30 @@
 <td><code>npx eslint src</code> : 0 import inutilisé restant</td>
 <td><code>git grep -l 'pdf/document-commun' -- src scripts</code> : 19 ; 112 points d'entrée</td>
 <td><code>npx tsc --noEmit</code> : 0 erreur ; les suites PDF (<code>ls scripts/test-<em>pdf</em>.ts</code>) dans les 141 : vertes ; <code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code> : verts, dans les 16</td>
+</tr>
+<tr>
+<td><code>fondClair</code> (<code>src/lib/allure-documents.ts:352</code>) sort d'<code>encreSurFond</code> (<code>:338</code>), puis se mesure au contraste des chartes : le fond où l'encre sombre se lit mieux que la claire. L'ancienne luminosité pesée à part (0,299, 0,587, 0,114, seuil 150) est retirée</td>
+<td>une autre façon de dire « clair » pour un document : <code>git grep -n "0.587" -- src</code> : une, <code>redresser-ticket.ts:516</code>, qui pèse les pixels d'une photo de ticket, autre contrat</td>
+<td><code>git grep -n "fondClair(|encreSurFond(" -- src</code> : l'aperçu (<code>pieces.tsx:300</code>), le PDF (<code>document-commun.ts:178</code>), la photo (<code>lire-allure-devis.ts:211</code>)</td>
+<td><code>npx tsx scripts/test-allure-documents.ts</code> : rouge avant sur <code>#00ee00</code> (encre claire, 1,43 contre 11,61), vert après. Mesuré sur 5 832 fonds : 1 652 changent d'encre, tous pour une plus lisible, le pire passe de 1,24 à 4,08 ; aucune des teintes proposées ni des fonds de charte ne change. <code>npx tsx scripts/test-allure-pdf.ts</code>, <code>npx tsx scripts/test-fond-sur-quelles-pages-pdf.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>accentLisible</code> (<code>src/lib/allure-documents.ts:374</code>) et son seuil <code>CONTRASTE_ACCENT_MINIMAL</code> (<code>:214</code>), calculé sur les paires que l'écran propose</td>
+<td>une autre correction d'accent : <code>git grep -n "accentLisible(" -- src</code> : la photo seule ; le nuancier n'y passe pas, c'est sa décision</td>
+<td><code>git grep -n "accentLisible(" -- src scripts</code> : 7 lignes</td>
+<td><code>npx tsx scripts/test-allure-documents.ts</code> : 3 rouges avant, puis la grille de 11 fonds sur 12 accents, rouge avant (<code>#ffffff</code> sur <code>#ffffff</code>), vert après ; aucune paire proposée ne bouge</td>
+</tr>
+<tr>
+<td><code>detacher</code> ne lit plus sa borne que du côté où il va (<code>src/lib/chartes.ts:268</code>)</td>
+<td>la même boucle ailleurs : <code>git grep -n "i \* 0.005" -- src</code> : 1, la sienne</td>
+<td><code>git grep -n "detacher(" -- src</code> : 13 lignes ; <code>git grep -lE "(lib/|\./|\.\./)chartes\"" -- src</code> : 22 fichiers</td>
+<td>l'ancienne et la nouvelle comparées sur 131 072 appels (4 096 couleurs, les 8 chartes, deux seuils, deux sens) : 16 changent, tous du noir ou du blanc purs ; les 8 chartes rendent les mêmes variables au caractère près. <code>npx tsx scripts/test-chartes-lisibles.ts</code> : 17 sur 17</td>
+</tr>
+<tr>
+<td>la photo ne pose qu'un fond sombre (<code>lire-allure-devis.ts:211</code>), l'accent se mesure à l'écriture contre le fond qui s'imprimera (<code>:324</code>), les réserves deviennent une liste (<code>:69</code>, composée à <code>:382</code>), et « Repris » dit ce qui a été pris (<code>:364</code>)</td>
+<td><code>git grep -n "\.reserve\b" -- src/app/reglages/documents</code> : l'écran (<code>AllureClient.tsx:149</code> et <code>:262</code>), qui lit la phrase composée ; son type ne change pas (<code>actions.ts:643</code>)</td>
+<td><code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
+<td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 10 rouges avant, 0 après ; <code>npx tsx scripts/test-allure-photo-db.ts</code> : 2 rouges sur 9, puis 1 sur 12 (le libellé), 12 sur 12 après ; le geste : 14 constats, « ✅ 0 échec »</td>
 </tr>
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>npx eslint --max-warnings 0</code> sur les 19 fichiers de code du lot sans un avertissement, <code>npx tsx scripts/test-couches.ts</code>, <code>npx tsx scripts/test-pas-de-pansement.ts</code>, <code>npx tsx scripts/test-pas-de-code-mort.ts</code>, <code>npx tsx scripts/test-pas-de-doublon.ts</code>, <code>npx tsx scripts/test-aucun-tiret.ts</code> verts, <code>npm run verifier:memoire</code> « cohérente ».</p>
@@ -323,6 +385,26 @@
 <td>la version bâtie refuse, à raison, un modèle détourné vers une adresse d'essai (<code>src/server/env.ts:673</code>)</td>
 </tr>
 <tr>
+<td>le papier n'est pas blanchi avant la lecture, comme le banc le proposait</td>
+<td>il faut d'abord trouver la feuille, ce qui échoue sur une table claire (<code>docs/essais-photo-reprend-le-logo.md</code>, étape 3), et cela changerait la lecture de tout le reste. La photo ne pose qu'un fond sombre : un fond clair n'est simplement pas repris</td>
+</tr>
+<tr>
+<td>un fond clair teinté exprès (une page rose pâle) n'est pas repris non plus</td>
+<td>sur une photo, une feuille rose pâle et une feuille blanche sous une lampe chaude ont la même couleur. Les reconnaître à leur couleur demanderait un seuil inventé. Une seule des 26 pages essayées en portait un ; tu le choisis au nuancier, alors que l'erreur inverse repeindrait tous tes devis</td>
+</tr>
+<tr>
+<td>l'encre et le sens de l'accent se mesurent au contraste des chartes, pas par une luminosité pesée à part</td>
+<td>la même mesure que le seuil : deux façons de dire « clair » donnaient l'encre claire sur un vert vif, et un accent qui s'éclaircissait sans jamais pouvoir se lire</td>
+</tr>
+<tr>
+<td>l'accent n'est pas foncé jusqu'aux 3 pour 1 de la norme</td>
+<td>ton doré sur ton papier est à 2,9 : il aurait été foncé. Le seuil est le plus faible contraste que l'écran te propose déjà (le doré sur le gris clair, 2,5), calculé, pas choisi (<code>CONTRASTE_ACCENT_MINIMAL</code>)</td>
+</tr>
+<tr>
+<td>l'accent se mesure à l'écriture, pas à la lecture</td>
+<td>seule l'écriture connaît le fond qui s'imprimera (le tien, puisque le papier ne se reprend pas). La lecture rend donc ses réserves en liste, et la phrase de l'écran se compose là (<code>reserves</code>)</td>
+</tr>
+<tr>
 <td>le cas de l'assistant groupe ses deux propositions en une confirmation</td>
 <td>la suite est au plafond du limiteur (30 par minute) ; une de plus faisait rougir un test voisin. Préexistant, inscrit dans <code>TODO.md</code></td>
 </tr>
@@ -346,9 +428,9 @@
 <td><strong>vrai, corrigé</strong> : <code>moyenAccepteLu</code> (<code>modalites-paiement.ts:100</code>), la porte dans <code>normaliserConditions</code> (<code>conditions-documents.ts:188</code>)</td>
 </tr>
 <tr>
-<td>un nom d'entreprise au bas de page, <code>src/server/ai/services/lire-allure-devis.ts:111</code></td>
+<td>un nom d'entreprise au bas de page, <code>src/server/ai/services/lire-allure-devis.ts:125</code></td>
 <td>F3 : « Les Jardins du Val vous remercient » passe encore</td>
-<td><strong>en partie</strong> : une forme de société en capitales est refusée (<code>lire-allure-devis.ts:137</code>). Un nom nu ne se reconnaît pas : <strong>question à toi</strong>, voir « Ce qui reste ouvert »</td>
+<td><strong>en partie</strong> : une forme de société en capitales est refusée (<code>lire-allure-devis.ts:151</code>). Un nom nu ne se reconnaît pas : <strong>question à toi</strong>, voir « Ce qui reste ouvert »</td>
 </tr>
 <tr>
 <td>les autres portes qui écrivent les moyens, <code>git grep -n "moyensPaiement" -- src/app</code></td>
@@ -373,17 +455,17 @@
 <tr>
 <td>le reste du banc, <code>docs/essais-photo-reprend-le-logo.md</code> §5</td>
 <td>F8 : l'accent illisible, le papier crème</td>
-<td><strong>hors lot</strong> : ils changent ce que tu vois, donc une planche d'abord (<code>TODO.md</code>). Je te la propose</td>
+<td><strong>vrai, corrigé</strong> sur ta réponse « Photo pas besoin de planche » : <code>fondClair</code> et <code>accentLisible</code> (<code>src/lib/allure-documents.ts:352</code> et <code>:374</code>), mesurés à l'écriture (<code>reprendreAllureLue</code>). La seconde revue, ci-dessous, a trouvé onze défauts dans cette correction</td>
 </tr>
 <tr>
 <td>les règles déjà dans le dépôt, <code>git grep -lnE "boulevard" -- src</code></td>
 <td>F9 : listes recopiées (voies, sociétés, franchise)</td>
-<td><strong>corrigé</strong> : <code>VOIES</code>, <code>FORMES_DE_SOCIETE</code>, <code>citeLaFranchise</code> repris. <code>estUneEntreprise</code> et <code>communeDeLAdresse</code> écartés, raisons au code (<code>lire-allure-devis.ts:131</code> et <code>:135</code>)</td>
+<td><strong>corrigé</strong> : <code>VOIES</code>, <code>FORMES_DE_SOCIETE</code>, <code>citeLaFranchise</code> repris. <code>estUneEntreprise</code> et <code>communeDeLAdresse</code> écartés, raisons au code (<code>lire-allure-devis.ts:145</code> et <code>:149</code>)</td>
 </tr>
 <tr>
 <td><code>node -e</code> sur le motif des voies, « 12 av. Foch »</td>
 <td>F10 : « av. » ne se reconnaissait pas (<code>\b</code> après un point)</td>
-<td><strong>vrai, corrigé</strong> : un regard en avant (<code>lire-allure-devis.ts:127</code>). « allée » marchait déjà, contrairement à ce que la revue disait</td>
+<td><strong>vrai, corrigé</strong> : un regard en avant (<code>lire-allure-devis.ts:142</code>). « allée » marchait déjà, contrairement à ce que la revue disait</td>
 </tr>
 <tr>
 <td>le décompte, <code>git grep -nE '\b(TELEPHONE|EMAIL)\b' -- src</code></td>
@@ -398,7 +480,7 @@
 <tr>
 <td>la mémoire, <code>git grep -n "reprendreAllurePhotoAction" -- HANDOVER.md TODO.md</code></td>
 <td>F13 : <code>HANDOVER.md</code> disait « l'action fusionne », des renvois de ligne décalés, l'entrée sous la mauvaise date, deux commentaires qui disaient « cette action »</td>
-<td><strong>vrai, corrigé</strong> : <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>docs/doublons-et-rustines/inventaire-B.md:48</code> et <code>:85</code>, <code>CHANGELOG.md</code> sous le 17, les commentaires (<code>lire-allure-devis.ts:302</code>, <code>:320</code>)</td>
+<td><strong>vrai, corrigé</strong> : <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>docs/doublons-et-rustines/inventaire-B.md:48</code> et <code>:85</code>, <code>CHANGELOG.md</code> sous le 17, les commentaires (<code>lire-allure-devis.ts:333</code>, <code>:351</code>)</td>
 </tr>
 <tr>
 <td>le banc, <code>appli/scripts/photo-reprend-le-logo/banc/lire.py:15</code></td>
@@ -409,6 +491,69 @@
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>la lecture d'une VRAIE photo par un vrai modèle ; les valeurs déjà écrites sur ta base ; une vraie pièce de 2027</td>
 <td>pas vérifiable ICI : sans clé, le fournisseur d'essai ne lit pas d'image (<code>src/server/ai/providers/llm/fabrique.ts:69</code>), et ta base n'est pas sur ce poste. À jouer sur ton espace : photographier ton devis sur « L'allure de mes devis »</td>
+</tr>
+</tbody></table></div>
+<h3 id="la-seconde-revue-sur-la-correction-du-papier-et-de-laccent">La seconde revue, sur la correction du papier et de l'accent</h3>
+<p>Un autre agent a relu ce que la correction ajoutait, sans mes conclusions. Onze trouvailles, toutes vraies.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cherché</th>
+<th>Trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>la demande, <code>docs/lot-photo-d-un-devis.md</code></td>
+<td>S1 : ta phrase n'était citée qu'en partie</td>
+<td><strong>corrigé</strong> : citée en entier, dans « La demande », recopiée de ton message tel que <code>git grep -n "Photo pas besoin" -- docs/lot-photo-d-un-devis.md</code> le montre</td>
+</tr>
+<tr>
+<td><code>detacher</code>, <code>src/lib/chartes.ts:268</code></td>
+<td>S2 : une couleur déjà au bout (blanc qu'on fonce, noir qu'on éclaircit) sortait telle quelle, sans un mot : un accent blanc restait blanc sur du blanc</td>
+<td><strong>corrigé</strong> : la borne ne se lit que du côté où l'on va. Rouge d'abord (<code>npx tsx scripts/test-allure-documents.ts</code>, « tout accent se lit sur tout fond »), vert après ; 16 appels sur 131 072 changent, les 8 chartes sont identiques</td>
+</tr>
+<tr>
+<td>le sens de la correction, <code>src/lib/allure-documents.ts:352</code></td>
+<td>S3 : le sens venait d'une luminosité pesée à part, le seuil du contraste des chartes ; sur un vert vif, l'accent s'éclaircissait sans jamais pouvoir se lire, et l'encre de tes documents y était claire (1,2)</td>
+<td><strong>corrigé à la racine</strong> : <code>fondClair</code> se mesure au contraste des chartes, pour l'encre comme pour l'accent. Rouge d'abord sur <code>#00ee00</code>, vert après (<code>npx tsx scripts/test-allure-documents.ts</code>)</td>
+</tr>
+<tr>
+<td>le papier, <code>src/server/ai/services/lire-allure-devis.ts:202</code></td>
+<td>S4 : un fond clair teinté exprès (une page rose pâle) n'est pas repris, sans un mot, et deux commentaires le disaient mal</td>
+<td><strong>décision gardée et dite</strong> : sur une photo, le rose pâle et le crème d'une lampe se recouvrent ; une seule page sur 26 en portait. Les commentaires réécrits (<code>lire-allure-devis.ts:202</code>, <code>allure-documents.ts:342</code>) ; « Ce qui a été fait autrement » le dit</td>
+</tr>
+<tr>
+<td>les essais, <code>scripts/test-allure-photo-db.ts</code></td>
+<td>S5 : aucun essai sur un fond sombre ni sur une photo sans couleur, et une ligne qui recopiait la formule du seuil</td>
+<td><strong>corrigé</strong> : trois essais en base (un fond sombre lu, ton fond sombre avec un accent sombre, une photo sans couleur qui ne touche pas à ta paire) ; ils sont passés du premier coup, ils couvrent ce qui marchait déjà. La ligne recopiée remplacée par un essai de comportement (<code>npx tsx scripts/test-allure-documents.ts</code>)</td>
+</tr>
+<tr>
+<td>les phrases, <code>CHANGELOG.md</code></td>
+<td>S6 : « tes quatre teintes ne bougent jamais », faux sur un fond sombre choisi à la main</td>
+<td><strong>corrigé</strong> : « aucune paire que l'écran propose ne bouge », ce que <code>npx tsx scripts/test-allure-documents.ts</code> vérifie</td>
+</tr>
+<tr>
+<td>ce que l'accent écrit, <code>git grep -n "titrePartie" -- src/server/pdf</code></td>
+<td>S7 : « ÉMETTEUR » n'est plus imprimé depuis le 25 août ; l'accent écrit « CLIENT », « LIEU DES TRAVAUX », la remise, le tampon</td>
+<td><strong>corrigé</strong> dans le code (<code>allure-documents.ts:360</code>), <code>ARCHITECTURE.md</code> §727, <code>CHANGELOG.md</code> et ce document</td>
+</tr>
+<tr>
+<td>la page, <code>docs/lot-photo-d-un-devis.html</code></td>
+<td>S8 : la page consultable n'était pas refaite</td>
+<td><strong>corrigé</strong> : <code>node scripts/md-en-page.mjs docs/lot-photo-d-un-devis.md</code></td>
+</tr>
+<tr>
+<td>les inventaires, <code>npm run niveau</code></td>
+<td>S9 : les lignes de la correction manquaient, et des comptes étaient périmés</td>
+<td><strong>corrigé</strong> : les comptes relus par leur commande (<code>npm run niveau</code>, <code>git grep -n "detacher(" -- src</code>), quatre lignes ajoutées au tableau des modifications</td>
+</tr>
+<tr>
+<td>les renvois, <code>docs/doublons-et-rustines/inventaire-B.md:48</code></td>
+<td>S10 : les numéros de ligne de <code>lire-allure-devis.ts</code> décalés de 14 à 24</td>
+<td><strong>corrigé</strong> ici et dans <code>docs/doublons-et-rustines/inventaire-B.md:48</code> et <code>:85</code></td>
+</tr>
+<tr>
+<td>l'écran, <code>src/server/ai/services/lire-allure-devis.ts:364</code></td>
+<td>S11 : « Repris : vos couleurs » quand seul l'accent était pris</td>
+<td><strong>corrigé</strong> : « votre couleur d’accent », « votre fond de page » ou « vos couleurs ». Rouge d'abord (<code>npx tsx scripts/test-allure-photo-db.ts</code>), vert après</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -426,15 +571,15 @@
 <td>toi, sur ton espace</td>
 </tr>
 <tr>
-<td>L'accent illisible et le papier crème lus sur une photo</td>
-<td>une planche d'abord, sur ton choix</td>
-</tr>
-<tr>
 <td><strong>Préexistant</strong> : deux règles du téléphone (<code>import-pieces.ts:204</code>, plus stricte) et deux listes des voies (<code>commune-adresse.ts</code>). Inscrits à l'inventaire des doublons</td>
 <td>la vague des doublons</td>
 </tr>
 <tr>
 <td><strong>Préexistant</strong> : <code>test-agent-gestes</code> est au plafond du limiteur, un cas de plus fait rougir un voisin</td>
+<td>un lot à part, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><strong>Préexistant</strong> : la page d'un document tourne sans fin sur une ligne de tableau sans en-tête (<code>scripts/md-en-page.mjs:204</code>) ; ce document en portait une, réparée</td>
 <td>un lot à part, <code>TODO.md</code></td>
 </tr>
 <tr>
@@ -445,6 +590,14 @@
 <td>La lecture d'une VRAIE photo par un vrai modèle</td>
 <td>pas vérifiable ICI ; à jouer sur ton espace</td>
 </tr>
+<tr>
+<td><strong>Préexistant</strong> : l'écran de l'allure dit encore « Émetteur » (l'aide de l'accent, <code>AllureClient.tsx:548</code>, et l'aperçu, <code>pieces.tsx:431</code>), que le devis n'imprime plus depuis le 25 août. Vu avec <code>npm run voir -- /reglages/documents/allure --large</code></td>
+<td>toi : ce sont des mots de ton écran</td>
+</tr>
+<tr>
+<td>Deux planches recopient l'ancienne règle de l'encre (<code>appli/soignee/reglages-documents.html:1028</code>, <code>appli/allure-mieux-rangee.html:239</code>). Elles ne diffèrent de l'appli que sur un fond moyen ; ce sont des maquettes, pas l'appli</td>
+<td>à refaire seulement si on y revient</td>
+</tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -452,8 +605,9 @@
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>trouvé par la revue : 14 (13 vrais : 9 corrigés, 4 laissés ouverts avec leur raison, F3, F5, F7, F8 ; 1 écarté, F14)</li>
-<li>trouvé en corrigeant : 3 (la franchise de 2027 dans l'import des pièces ; le plafond du limiteur dans <code>test-agent-gestes</code> ; <code>npm run voir</code> qui photographie la porte d'entrée sans le dire quand le serveur vient de démarrer, laissé ouvert dans <code>TODO.md</code> : c'est un autre sujet)</li>
+<li>trouvé par la revue : 14 (13 vrais : 10 corrigés, 3 laissés ouverts avec leur raison, F3, F5, F7 ; 1 écarté, F14)</li>
+<li>trouvé par la seconde revue, sur la correction du papier et de l'accent : 11 (11 vrais : 10 corrigés, 1 décision gardée et dite, S4)</li>
+<li>trouvé en corrigeant : 5 (la franchise de 2027 dans l'import des pièces ; le plafond du limiteur dans <code>test-agent-gestes</code> ; <code>npm run voir</code> qui photographie la porte d'entrée sans le dire quand le serveur vient de démarrer ; l'écran de l'allure qui dit encore « Émetteur » ; la page d'un document qui tourne sans fin sur une ligne de tableau sans en-tête. Les trois derniers laissés ouverts dans <code>TODO.md</code> : ce sont d'autres sujets)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 </main>

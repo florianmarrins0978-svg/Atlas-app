@@ -1,7 +1,14 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import type { Ctx } from "../../repositories/context";
 import { getEntreprise, mettreAJourEntreprise } from "../../repositories/entreprises";
-import { couleurNettoyee, normaliserAllure, TYPOGRAPHIES, type Allure } from "@/lib/allure-documents";
+import {
+  accentLisible,
+  couleurNettoyee,
+  fondClair,
+  normaliserAllure,
+  TYPOGRAPHIES,
+  type Allure,
+} from "@/lib/allure-documents";
 import { BORNES, type ConditionsLues } from "@/lib/conditions-documents";
 import { EMAIL, TELEPHONE } from "@/lib/coordonnees-dictees";
 import { FORMES_DE_SOCIETE } from "@/lib/civilite";
@@ -51,8 +58,15 @@ export type AllureLue = {
   typographie: string | null;
   /** Les mentions / conditions lues — mêmes champs que la saisie à la main. */
   conditions: ConditionsLues;
-  /** Ce que la lecture n'a pas su faire, en français, pour l'écran. */
-  reserve: string | null;
+  /**
+   * Ce que la lecture n'a pas su faire, en français, pour l'écran.
+   *
+   * **Une liste, et la phrase se compose à l'écriture** (`reprendreAllureLue`,
+   * 17 décembre 2026) : ce que l'accent devient dépend du fond qui
+   * s'imprimera, et seule l'écriture le connaît (le sien, quand la photo n'en
+   * donne pas).
+   */
+  reserves: readonly string[];
 };
 
 export type ResultatAllure =
@@ -182,9 +196,19 @@ export function lireReponseAllure(texte: string): ResultatAllure {
 
   const reserves: string[] = [];
 
-  const fond = couleurNettoyee(chaine(brut.fond));
+  const fondLu = couleurNettoyee(chaine(brut.fond));
   const accent = couleurNettoyee(chaine(brut.accent));
-  if (fond === null && accent === null) reserves.push("les couleurs n’ont pas pu être lues");
+  if (fondLu === null && accent === null) reserves.push("les couleurs n’ont pas pu être lues");
+  // **LE PAPIER N'EST PAS UN RÉGLAGE** (17 décembre 2026). Sur 7 photos de
+  // papier BLANC, 5 se lisaient crème ou gris (`docs/essais-photo-reprend-le-
+  // logo.md` §5) : la lumière teinte la feuille, et la photo repeignait tous
+  // ses devis d'une couleur qu'il n'a pas choisie. La photo ne pose donc qu'un
+  // fond SOMBRE, celui qui prend l'encre claire (`fondClair`). Un fond clair
+  // teinté exprès n'est pas repris non plus, et c'est voulu : une feuille rose
+  // pâle et une feuille blanche sous une lampe chaude ont la même couleur sur
+  // une photo, et une seule des 26 pages essayées en portait un (indy). Il le
+  // choisit au nuancier ; se tromper dans l'autre sens repeindrait tout.
+  const fond = fondLu !== null && fondClair(fondLu) ? null : fondLu;
 
   const police = (brut.police ?? {}) as Record<string, unknown>;
   const typographie = typographieDepuisNom(chaine(police.nom));
@@ -245,7 +269,7 @@ export function lireReponseAllure(texte: string): ResultatAllure {
       accent,
       typographie,
       conditions,
-      reserve: reserves.length === 0 ? null : `${reserves.join(", ")}.`,
+      reserves,
     },
   };
 }
@@ -291,10 +315,17 @@ export async function reprendreAllureLue(
     fond: e?.docFond ?? undefined,
     accent: e?.docAccent ?? undefined,
   });
+  const fond = lue.fond ?? actuelle.fond;
+  const accentVoulu = lue.accent ?? actuelle.accent;
+  // **L'accent se mesure contre le fond qui s'imprimera** : celui de la photo,
+  // ou le sien quand elle n'en donne pas. Une photo qui n'a lu aucune couleur
+  // ne touche pas à la paire qu'il a choisie au nuancier.
+  const couleursLues = lue.fond !== null || lue.accent !== null;
+  const accent = couleursLues ? accentLisible(accentVoulu, fond) : accentVoulu;
   const allure: Allure = {
     typographie: lue.typographie ?? actuelle.typographie,
-    fond: lue.fond ?? actuelle.fond,
-    accent: lue.accent ?? actuelle.accent,
+    fond,
+    accent,
   };
 
   // **Ce que la photo n'a pas lu (`null`) ne s'ENVOIE pas**, et c'est le dépôt
@@ -328,7 +359,11 @@ export async function reprendreAllureLue(
   // Ce qui a réellement été repris — pour que l'écran le montre, et ne
   // laisse pas croire qu'il a pris ce que la photo n'a pas vu.
   const repris: string[] = [];
-  if (lue.fond !== null || lue.accent !== null) repris.push("vos couleurs");
+  // Ce qui a été lu, et lui seul : « vos couleurs » quand seul l'accent est
+  // pris (le papier ne l'est pas) lui ferait chercher un fond qui n'a pas bougé.
+  if (lue.fond !== null && lue.accent !== null) repris.push("vos couleurs");
+  else if (lue.fond !== null) repris.push("votre fond de page");
+  else if (lue.accent !== null) repris.push("votre couleur d’accent");
   if (lue.typographie !== null) repris.push("votre police");
   const aDesConditions =
     cl.validiteJours !== null ||
@@ -343,5 +378,10 @@ export async function reprendreAllureLue(
   // les montre plus depuis le découpage du 7 septembre, et un retour que
   // personne ne lit finit par mentir — celui-ci ignorait déjà les conditions
   // générales.
-  return { repris, reserve: lue.reserve, allure: allureRelue };
+  // Les couleurs d'abord, dans l'ordre où la lecture dit le reste.
+  const reserves = [
+    ...(accent !== accentVoulu ? ["la couleur d’accent est ajustée pour rester lisible"] : []),
+    ...lue.reserves,
+  ];
+  return { repris, reserve: reserves.length === 0 ? null : `${reserves.join(", ")}.`, allure: allureRelue };
 }

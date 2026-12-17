@@ -7,6 +7,8 @@ import { setTimeout as attendre } from "node:timers/promises";
 import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { baseDeLAtelier, prendreUnAtelier } from "./_atelier";
+import { ALLURE_PAR_DEFAUT, CONTRASTE_ACCENT_MINIMAL } from "../src/lib/allure-documents";
+import { contraste } from "../src/lib/chartes";
 
 /**
  * SON GESTE, AU DOIGT : « Photographier mon devis », puis ce que l'écran dit et
@@ -106,10 +108,14 @@ try {
   await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 120_000 });
 
   const image = readFileSync(path.join(RACINE, "public/apple-touch-icon.png"));
-  const photographier = async (conditions: Record<string, unknown>, nom: string) => {
+  const photographier = async (
+    conditions: Record<string, unknown>,
+    nom: string,
+    couleurs: { fond?: string; accent?: string } = {}
+  ) => {
     reponse = JSON.stringify({
-      fond: "#FFFFFF",
-      accent: "#2F3B2F",
+      fond: couleurs.fond ?? "#FFFFFF",
+      accent: couleurs.accent ?? "#2F3B2F",
       police: { empattements: false, nom: null },
       conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
     });
@@ -164,6 +170,24 @@ try {
     apresD.moyens_paiement === "virement, chèque" && apresD.texte_pied_documents === "Merci de votre confiance",
     "elles sont dans ses réglages, rangées dans l'un des trois choix",
     JSON.stringify({ moyens: apresD.moyens_paiement, pied: apresD.texte_pied_documents })
+  );
+
+  // Le papier blanc teinté par la lumière, et un doré trop pâle pour écrire
+  // « ÉMETTEUR » (17 décembre 2026, `docs/essais-photo-reprend-le-logo.md` §5).
+  const e = await photographier({}, "accent-pale", { fond: "#F2ECE0", accent: "#F2DC9A" });
+  console.log("  l'écran :", e.texte);
+  verifier(/couleur d.accent est ajustée pour rester lisible/.test(e.texte), "l'écran dit que l'accent est ajusté");
+  const apresE = await reglages();
+  // Le fond qui s'imprime, pas la colonne : vide, elle vaut le fond par défaut
+  // (`normaliserAllure`), et un accent changé l'y écrit en toutes lettres.
+  const fondImprime = (v: unknown) => (typeof v === "string" ? v : ALLURE_PAR_DEFAUT.fond);
+  const sonFond = fondImprime(apresE.doc_fond);
+  verifier(sonFond === fondImprime(avant.doc_fond), "le papier de la photo ne repeint pas son fond", `${fondImprime(avant.doc_fond)} puis ${sonFond}`);
+  const accentE = typeof apresE.doc_accent === "string" ? apresE.doc_accent : "";
+  verifier(
+    accentE !== "" && accentE !== "#f2dc9a" && contraste(accentE, sonFond) >= CONTRASTE_ACCENT_MINIMAL,
+    "l'accent écrit se lit sur son fond",
+    `${accentE} sur ${sonFond} : ${accentE ? contraste(accentE, sonFond).toFixed(2) : "rien"}`
   );
 
   await navigateur.close();

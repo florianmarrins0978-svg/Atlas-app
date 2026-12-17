@@ -210,9 +210,9 @@ Sa demande : *« Et si le client veut reprendre exactement le modèle de son dev
 | la limite à lui dire | la disposition (où vont client, tableau, totaux) ne se reprend pas : un seul gabarit, celui des mentions obligatoires |
 | avant de coder | la maquette sur le vrai écran « L'allure de mes devis », donc un serveur de démonstration ici : son « oui ». Puis la lecture éprouvée avec des crédits OpenAI ou sur son espace avec Claude. `TYPOGRAPHIES` sert le PDF : niveau 3 (devis), batterie avec son « oui » |
 
-## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : BAS DE PAGE ET IBAN CORRIGÉS, LA BATTERIE ATTEND SON « OUI » ; L'ACCENT RESTE
+## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : BAS DE PAGE, IBAN, PAPIER ET ACCENT CORRIGÉS, LA BATTERIE ATTEND SON « OUI »
 
-**Codé le 16 décembre 2026, repris le 17 après la revue indépendante**, sur sa consigne *« s'il y a d'autres problèmes, corrige-les »* : les moyens de paiement lus se rangent dans l'un de ses trois choix (`moyenAccepteLu`), et `normaliserConditions` n'écrit rien d'autre, d'où que ça vienne (la photo, l'assistant, l'écran) : un IBAN ne passe donc jamais. Le bas de page refuse les coordonnées d'une entreprise (numéro de compte, SIREN, téléphone, e-mail, voie, code postal, forme de société en capitales) et la mention de franchise (`citeLaFranchise`), et l'écran le dit ; « Page 1 » tombe sans bruit. Rouge d'abord dans six suites, puis vert ; joué sous `atlas_app` (`scripts/test-allure-photo-db.ts`) et au doigt (`scripts/eprouver-photo-du-devis.mts`). `docs/lot-photo-d-un-devis.md`, `ARCHITECTURE.md` §726. **L'accent illisible n'est pas touché** : foncer une couleur change ce qu'il voit, donc une planche d'abord. Le papier crème non plus (blanchir la page avant de la lire).
+**Codé le 16 décembre 2026, repris le 17 après la revue indépendante**, sur sa consigne *« s'il y a d'autres problèmes, corrige-les »* : les moyens de paiement lus se rangent dans l'un de ses trois choix (`moyenAccepteLu`), et `normaliserConditions` n'écrit rien d'autre, d'où que ça vienne (la photo, l'assistant, l'écran) : un IBAN ne passe donc jamais. Le bas de page refuse les coordonnées d'une entreprise (numéro de compte, SIREN, téléphone, e-mail, voie, code postal, forme de société en capitales) et la mention de franchise (`citeLaFranchise`), et l'écran le dit ; « Page 1 » tombe sans bruit. Rouge d'abord dans six suites, puis vert ; joué sous `atlas_app` (`scripts/test-allure-photo-db.ts`) et au doigt (`scripts/eprouver-photo-du-devis.mts`). `docs/lot-photo-d-un-devis.md`, `ARCHITECTURE.md` §727. **Le papier et l'accent, corrigés le 17 décembre sur son « Photo pas besoin de planche »** : un fond clair lu sur une photo ne se reprend pas (`fondClair`), et l'accent se fonce jusqu'au plus faible contraste que l'écran propose (`accentLisible`, `CONTRASTE_ACCENT_MINIMAL`) ; l'écran le dit. Rouge d'abord, puis vert, en base et au doigt.
 
 **Reste ouvert, à lui de trancher** :
 
@@ -227,7 +227,7 @@ Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant T
 | un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
 | « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
 | bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
-| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | foncer l'accent jusqu'au contraste (il sert de couleur de TEXTE, `document-commun.ts`) |
+| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | **fait le 17 décembre** : foncé, ou éclairci sur un fond sombre, jusqu'au plus faible contraste que l'écran propose (2,5, pas 3 : le doré de ses devis est à 2,9), à l'écriture (`accentLisible`, `reprendreAllureLue`) |
 | police nommée | 0 sur 25 : « nom : null » dans les 100 réponses, la consigne exige la certitude | voir l'entrée « La photo reprend la police » |
 
 Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
@@ -237,6 +237,14 @@ Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Nivea
 ## ⏳ `test-agent-gestes` EST AU PLAFOND DU LIMITEUR (17 décembre 2026)
 
 Trouvé en y ajoutant un cas : la suite confirme trente propositions par minute sur la même entreprise, et `LIMITES.confirmationProposition` en permet trente. Une de plus et un test VOISIN rougit sur « Trop de tentatives », sans rien dire de la cause. Le cas des moyens de paiement groupe donc ses deux propositions en une confirmation. **À faire** : que la suite tienne son budget sans dépendre de son nombre de cas (une entreprise par domaine de gestes, par exemple), lot à part, niveau 2.
+
+## ⏳ L'ÉCRAN DE L'ALLURE DIT ENCORE « ÉMETTEUR », QUE LE DEVIS N'IMPRIME PLUS (17 décembre 2026) : À LUI DE DIRE
+
+Vu avec `npm run voir -- /reglages/documents/allure --large`, après le lot de la photo. L'aide de la couleur d'accent dit *« Les intitulés « Émetteur » et « Client », et la remise quand il y en a une. »* (`src/app/reglages/documents/allure/AllureClient.tsx:548`), et l'aperçu écrit « ÉMETTEUR et CLIENT » (`src/app/reglages/documents/pieces.tsx:431`). Le devis n'imprime plus « ÉMETTEUR » depuis le 25 août 2026 (`document-commun.ts:1704`) ; l'accent y écrit « CLIENT », « LIEU DES TRAVAUX », la remise et le tampon (`titrePartie`). Préexistant, hors du lot. Ce sont des mots de son écran : ils changent sur son accord, à la même place.
+
+## ⏳ LA PAGE D'UN DOCUMENT TOURNE SANS FIN SUR UNE LIGNE DE TABLEAU SANS EN-TÊTE (17 décembre 2026) : À CORRIGER, LOT À PART
+
+Trouvé en régénérant `docs/lot-photo-d-un-devis.html` : une ligne vide glissée au milieu d'un tableau, et `node scripts/md-en-page.mjs` ne rendait plus la main. Reproduit sur un fichier de trois lignes (`# T`, `Un texte.`, `| a | b |`) : coupé au bout de 10 secondes, code 124. Une ligne qui commence par `|` sans ligne de séparation sous elle n'est ni un tableau (`scripts/md-en-page.mjs:127`) ni un paragraphe (`:204` l'exclut) : la boucle n'avance plus. Le document du lot est réparé (la ligne vide retirée) ; le générateur, non. La correction : qu'un paragraphe consomme toujours sa première ligne, avec un essai rouge d'abord dans `scripts/test-tableau-markdown.ts`.
 
 ## ⏳ `npm run voir` PHOTOGRAPHIE LA PORTE SANS LE DIRE QUAND LE SERVEUR VIENT DE DÉMARRER (17 décembre 2026)
 

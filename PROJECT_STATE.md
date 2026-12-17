@@ -2,7 +2,7 @@
 
 ## LA PHOTO D'UN DEVIS NE POSE PLUS L'IDENTITÉ D'UN AUTRE (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
-Un IBAN, un SIRET, une adresse ou la mention 293 B lus sur la photo d'un autre devis n'entrent plus dans ses réglages, et l'écran le dit. Les moyens de paiement s'écrivent parmi ses trois choix, d'où qu'ils viennent (photo, assistant, écran), par `normaliserConditions`. Trouvé en chemin : une pièce importée en franchise datée de 2027 aurait perdu son HT (`citeLaFranchise`). Joué en base, au doigt, et dans 141 suites base. Niveau 3 (le devis) : la batterie attend son « oui ». `ARCHITECTURE.md` §726, `docs/lot-photo-d-un-devis.md`.
+Un IBAN, un SIRET, une adresse ou la mention 293 B lus sur la photo d'un autre devis n'entrent plus dans ses réglages, et l'écran le dit. Les moyens de paiement s'écrivent parmi ses trois choix, d'où qu'ils viennent (photo, assistant, écran), par `normaliserConditions`. Le papier blanc d'une photo ne repeint plus son fond, et un accent trop pâle se fonce jusqu'à se lire (sa réponse : *« Photo pas besoin de planche »*). Trouvé en chemin : une pièce importée en franchise datée de 2027 aurait perdu son HT (`citeLaFranchise`). Joué en base, au doigt, et dans les suites base qui atteignent le code touché. Niveau 3 (le devis) : la batterie attend son « oui ». `ARCHITECTURE.md` §727, `docs/lot-photo-d-un-devis.md`.
 
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 

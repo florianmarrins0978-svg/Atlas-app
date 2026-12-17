@@ -22,13 +22,17 @@ function cas(nom: string, f: () => void) {
 
 console.log("=== Lire l'allure d'un devis photographié ===\n");
 
+/** Ce que l'écran lira : la phrase se compose à l'écriture (`reprendreAllureLue`). */
+const reserve = (a: { reserves: readonly string[] }) => a.reserves.join(", ");
+
 const BON = `{"fond":"#FAF9F5","accent":"#2F3B2F","police":{"empattements":true,"nom":"EB Garamond"},"conditions":{"validite_jours":30,"acompte_pourcent":30,"delai_paiement_jours":45,"moyens_paiement":"Virement, chèque","penalites":true,"pied":"Bien à vous, Eden Nature"}}`;
 
 cas("un objet propre se lit entièrement", () => {
   const r = lireReponseAllure(BON);
   assert.equal(r.ok, true);
   if (!r.ok) return;
-  assert.equal(r.allure.fond, "#faf9f5");
+  // Un fond clair est le papier : il ne se reprend pas (17 décembre 2026, plus bas).
+  assert.equal(r.allure.fond, null);
   assert.equal(r.allure.accent, "#2f3b2f");
   assert.equal(r.allure.typographie, "eb-garamond");
   assert.equal(r.allure.conditions.validiteJours, 30);
@@ -44,7 +48,7 @@ cas("le logo est TOUJOURS annoncé comme non repris", () => {
   const r = lireReponseAllure(BON);
   assert.equal(r.ok, true);
   if (!r.ok) return;
-  assert.ok(r.allure.reserve && /logo/i.test(r.allure.reserve), `réserve : ${r.allure.reserve}`);
+  assert.ok(/logo/i.test(reserve(r.allure)), `réserve : ${reserve(r.allure)}`);
 });
 
 cas("une police non reconnue ne pose AUCUNE typographie, et se dit", () => {
@@ -54,7 +58,7 @@ cas("une police non reconnue ne pose AUCUNE typographie, et se dit", () => {
   assert.equal(r.ok, true);
   if (!r.ok) return;
   assert.equal(r.allure.typographie, null);
-  assert.ok(r.allure.reserve && /police/i.test(r.allure.reserve), `réserve : ${r.allure.reserve}`);
+  assert.ok(/police/i.test(reserve(r.allure)), `réserve : ${reserve(r.allure)}`);
 });
 
 cas("une couleur mal écrite vaut null, pas une couleur au hasard", () => {
@@ -69,7 +73,7 @@ cas("aucune couleur lisible se dit en réserve", () => {
   const r = lireReponseAllure(`{"fond":null,"accent":null,"police":{"nom":"Inter"},"conditions":{}}`);
   assert.equal(r.ok, true);
   if (!r.ok) return;
-  assert.ok(r.allure.reserve && /couleur/i.test(r.allure.reserve), `réserve : ${r.allure.reserve}`);
+  assert.ok(/couleur/i.test(reserve(r.allure)), `réserve : ${reserve(r.allure)}`);
 });
 
 cas("un acompte hors bornes tombe (300 % n'existe pas)", () => {
@@ -89,6 +93,26 @@ cas("le modèle qui entoure son objet d'une phrase est quand même lu", () => {
   assert.equal(r.ok, true);
   if (!r.ok) return;
   assert.equal(r.allure.typographie, "lato");
+});
+
+cas("le papier d'une photo ne devient pas son fond : un fond clair ne se reprend pas", () => {
+  // 5 photos de papier BLANC sur 7 se lisaient crème ou gris (`docs/essais-
+  // photo-reprend-le-logo.md` §5) : la lumière teinte le papier, et la photo
+  // repeignait tous ses devis d'une couleur qu'il n'a pas choisie. Un fond
+  // clair est un papier, pas un réglage : il garde le sien, comme pour
+  // « Page 1 », sans bruit. Un fond sombre, lui, ne se confond pas avec un papier.
+  for (const fond of ["#FFFFFF", "#f2ece0", "#ece9e1", "#e9e6df", "#faf9f5"]) {
+    const r = lireReponseAllure(`{"fond":"${fond}","accent":"#2f3b2f","police":{"nom":null},"conditions":{}}`);
+    assert.equal(r.ok, true);
+    if (!r.ok) return;
+    assert.equal(r.allure.fond, null, `fond repris : ${fond}`);
+    assert.equal(r.allure.accent, "#2f3b2f");
+    assert.doesNotMatch(reserve(r.allure), /couleur|fond/, `réserve inutile pour ${fond}`);
+  }
+  const sombre = lireReponseAllure(`{"fond":"#1c2b1c","accent":"#c9a45c","police":{"nom":null},"conditions":{}}`);
+  assert.equal(sombre.ok, true);
+  if (!sombre.ok) return;
+  assert.equal(sombre.allure.fond, "#1c2b1c");
 });
 
 console.log("\n=== Rapprocher une police d'une des cinq ===\n");
@@ -151,7 +175,7 @@ cas("les moyens de paiement lus se rangent dans l'un des trois choix", () => {
   ] as const) {
     const a = lu({ moyens_paiement: moyens });
     assert.equal(a.conditions.moyensPaiement, attendu, `« ${moyens} »`);
-    assert.doesNotMatch(a.reserve ?? "", /moyens de paiement/, `réserve inutile pour « ${moyens} »`);
+    assert.doesNotMatch(reserve(a), /moyens de paiement/, `réserve inutile pour « ${moyens} »`);
   }
 });
 
@@ -159,7 +183,7 @@ cas("des moyens hors des trois choix ne se reprennent pas, et se disent", () => 
   for (const moyens of ["Carte bancaire, virement à 30 jours", "Chèque à l'ordre de Les Jardins du Val", "Espèces"]) {
     const a = lu({ moyens_paiement: moyens });
     assert.equal(a.conditions.moyensPaiement, null, `repris : « ${moyens} »`);
-    assert.match(a.reserve ?? "", /moyens de paiement/, `rien ne le dit pour « ${moyens} »`);
+    assert.match(reserve(a), /moyens de paiement/, `rien ne le dit pour « ${moyens} »`);
   }
 });
 
@@ -179,7 +203,7 @@ cas("un bas de page qui porte l'identité d'une entreprise n'est PAS repris, et 
   ]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
-    assert.match(a.reserve ?? "", /bas de page/, `rien ne le dit pour « ${pied} »`);
+    assert.match(reserve(a), /bas de page/, `rien ne le dit pour « ${pied} »`);
   }
 });
 
@@ -191,7 +215,7 @@ cas("la mention de franchise de TVA ne se reprend pas d'une photo : elle suit se
   ]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
-    assert.match(a.reserve ?? "", /TVA/, `rien ne le dit pour « ${pied} »`);
+    assert.match(reserve(a), /TVA/, `rien ne le dit pour « ${pied} »`);
   }
 });
 
@@ -199,7 +223,7 @@ cas("un bas de page sans contenu (« Page 1 », « Signature ») tombe sans brui
   for (const pied of ["Page 1", "Page 1/2", "page 2 sur 3", "Signature", "Bon pour accord", "Lu et approuvé"]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, null, `repris : « ${pied} »`);
-    assert.doesNotMatch(a.reserve ?? "", /bas de page/, `réserve inutile pour « ${pied} »`);
+    assert.doesNotMatch(reserve(a), /bas de page/, `réserve inutile pour « ${pied} »`);
   }
 });
 

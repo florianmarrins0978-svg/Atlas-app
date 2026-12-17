@@ -21,6 +21,7 @@
  * c'est le client qui recevrait le document mal peint (`CLAUDE.md` §3).
  */
 
+import { contraste, detacher } from "./chartes";
 import { couleursDocument } from "./design-tokens";
 import { orientationDuJpeg } from "./exif";
 
@@ -201,6 +202,19 @@ export const TEINTES_ACCENT: readonly TeinteProposee[] = [
   { teinte: "#1c1c1a", nom: "Noir" },
 ];
 
+/**
+ * LE PLUS FAIBLE CONTRASTE QUE CAUSE PROPOSE LUI-MÊME entre un accent et un fond.
+ *
+ * **Il se calcule sur les raccourcis, il ne se choisit pas** (17 décembre
+ * 2026). La paire la plus faible est le doré d'aujourd'hui sur le gris clair,
+ * vers 2,5 pour 1 : un seuil plus haut, les 3 pour 1 de la norme pour un gros
+ * titre, foncerait le doré qu'il a gardé sur son propre papier (2,9) ; un
+ * seuil plus bas laisserait passer pire que tout ce que l'écran lui offre.
+ */
+export const CONTRASTE_ACCENT_MINIMAL = Math.min(
+  ...TEINTES_FOND.flatMap((f) => TEINTES_ACCENT.map((a) => contraste(a.teinte, f.teinte)))
+);
+
 /** La teinte parmi ses raccourcis, ou `null` : il l'a prise au nuancier libre. */
 export function teinteProposee(teintes: readonly TeinteProposee[], teinte: string): TeinteProposee | null {
   const voulue = couleurNettoyee(teinte);
@@ -308,6 +322,11 @@ export function estLAllureParDefaut(a: Allure): boolean {
   );
 }
 
+// L'encre douce sert les mentions et les intitulés : elle doit rester lisible
+// sur du papier, donc elle s'écarte peu de l'encre pleine.
+const ENCRES_SUR_CLAIR = { encre: "#141414", encreDouce: "#4a4a44" } as const;
+const ENCRES_SUR_SOMBRE = { encre: "#f5f3ee", encreDouce: "#cfccc4" } as const;
+
 /**
  * L'ENCRE SUIT LE FOND — elle ne se choisit pas.
  *
@@ -315,21 +334,46 @@ export function estLAllureParDefaut(a: Allure): boolean {
  * fond sombre avec une encre noire donnerait un devis illisible, et il ne s'en
  * apercevrait qu'à l'impression, chez son client. Lui offrir un second réglage
  * pour l'encre ne ferait que déplacer le piège d'un cran.
- *
- * Le seuil suit la luminosité perçue — le vert compte plus que le bleu pour
- * l'œil, d'où les coefficients. Ce ne sont pas des chiffres de goût.
  */
-export function encreSurFond(fond: string): { encre: string; encreDouce: string } {
+export function encreSurFond(fond: string): Readonly<{ encre: string; encreDouce: string }> {
+  return fondClair(fond) ? ENCRES_SUR_CLAIR : ENCRES_SUR_SOMBRE;
+}
+
+/**
+ * Un fond CLAIR : celui où l'encre sombre se lit mieux que la claire.
+ *
+ * **Mesuré comme tout contraste de Cause** (`contraste`, les chartes), et non
+ * plus par une luminosité pesée à part : celle-ci donnait l'encre claire sur un
+ * vert vif (contraste 1,4) ou sur un gris moyen, un devis à moitié lisible. Le
+ * 17 décembre 2026, une seule mesure pour trois usages : l'encre de ses
+ * documents, le sens où l'accent d'une photo se corrige (`accentLisible`), et
+ * le papier qu'une photo ne reprend pas (`lire-allure-devis.ts`).
+ */
+export function fondClair(fond: string): boolean {
   const c = couleurNettoyee(fond) ?? ALLURE_PAR_DEFAUT.fond;
-  const r = parseInt(c.slice(1, 3), 16);
-  const v = parseInt(c.slice(3, 5), 16);
-  const b = parseInt(c.slice(5, 7), 16);
-  const clair = 0.299 * r + 0.587 * v + 0.114 * b > 150;
-  // L'encre douce sert les mentions et les intitulés : elle doit rester lisible
-  // sur du papier, donc elle s'écarte peu de l'encre pleine.
-  return clair
-    ? { encre: "#141414", encreDouce: "#4a4a44" }
-    : { encre: "#f5f3ee", encreDouce: "#cfccc4" };
+  return contraste(ENCRES_SUR_CLAIR.encre, c) >= contraste(ENCRES_SUR_SOMBRE.encre, c);
+}
+
+/**
+ * UN ACCENT QUI SE LIT SUR SON FOND — sa teinte gardée, sa clarté seule bougée.
+ *
+ * **L'accent est une couleur de TEXTE** : sur le devis, il écrit « CLIENT »,
+ * « LIEU DES TRAVAUX », la remise, le tampon (`document-commun.ts`,
+ * `titrePartie`). Sur 25 documents lus, 13 à 14 accents se perdaient sur leur
+ * fond (`docs/essais-photo-reprend-le-logo.md` §5), et ces titres
+ * disparaissaient du devis.
+ *
+ * Il se fonce sur un fond clair, s'éclaircit sur un sombre, par la règle qui
+ * décale déjà les signaux des chartes sans changer leur teinte (`detacher`).
+ * Un accent assez lisible sort intact, donc aucune paire que l'écran propose
+ * ne bouge (`CONTRASTE_ACCENT_MINIMAL`).
+ *
+ * **Elle ne sert qu'à ce que la photo pose** : au nuancier, il voit l'aperçu
+ * de ce qu'il choisit, et c'est sa décision.
+ */
+export function accentLisible(accent: string, fond: string): string {
+  if (contraste(accent, fond) >= CONTRASTE_ACCENT_MINIMAL) return accent;
+  return detacher(accent, [fond], CONTRASTE_ACCENT_MINIMAL, fondClair(fond) ? -1 : 1);
 }
 
 // **`enComposantes` RETIRÉE LE 5 SEPTEMBRE 2026 — audit de santé.**

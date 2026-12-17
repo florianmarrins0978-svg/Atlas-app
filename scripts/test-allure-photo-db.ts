@@ -42,10 +42,13 @@ async function essai(nom: string, fn: () => Promise<void>) {
   }
 }
 
-const reponse = (conditions: Record<string, unknown>) =>
+type CouleursLues = { fond?: string | null; accent?: string | null };
+// Une couleur absente de l'objet prend celle d'une photo ordinaire ; `null`
+// est une photo où le modèle n'a pas su la lire.
+const reponse = (conditions: Record<string, unknown>, couleurs: CouleursLues = {}) =>
   JSON.stringify({
-    fond: "#FFFFFF",
-    accent: "#2F3B2F",
+    fond: "fond" in couleurs ? couleurs.fond : "#FFFFFF",
+    accent: "accent" in couleurs ? couleurs.accent : "#2F3B2F",
     police: { empattements: false, nom: null },
     conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
   });
@@ -62,6 +65,8 @@ async function main() {
 
   // Importés APRÈS l'environnement : la configuration se lit au premier appel.
   const { lireAllureDevis, reprendreAllureLue } = await import("../src/server/ai/services/lire-allure-devis");
+  const { ALLURE_PAR_DEFAUT, CONTRASTE_ACCENT_MINIMAL } = await import("../src/lib/allure-documents");
+  const { contraste } = await import("../src/lib/chartes");
   const entreprisesRepo = await import("../src/server/repositories/entreprises");
   const { pool } = await import("../src/server/db/client");
   const { nettoyerBase, prouverIdentite } = await import("./_test-db");
@@ -82,15 +87,25 @@ async function main() {
   }
 
   /** La photo, lue puis posée, comme le fait l'écran. */
-  async function photographier(ctx: Awaited<ReturnType<typeof monter>>, conditions: Record<string, unknown>) {
-    reponseDuModele = reponse(conditions);
+  async function photographier(
+    ctx: Awaited<ReturnType<typeof monter>>,
+    conditions: Record<string, unknown>,
+    couleurs: CouleursLues = {}
+  ) {
+    reponseDuModele = reponse(conditions, couleurs);
     const avant = appels;
     const lu = await lireAllureDevis(IMAGE, "image/png");
     assert.equal(appels, avant + 1, "la lecture n'est pas passée par le fournisseur");
     assert.ok(lu.ok, lu.ok ? "" : lu.raison);
     const repris = await reprendreAllureLue(ctx, lu.allure);
     const e = await entreprisesRepo.getEntreprise(ctx);
-    return { repris, moyens: e?.moyensPaiement ?? null, pied: e?.textePiedDocuments ?? null };
+    return {
+      repris,
+      moyens: e?.moyensPaiement ?? null,
+      pied: e?.textePiedDocuments ?? null,
+      fond: e?.docFond ?? null,
+      accent: e?.docAccent ?? null,
+    };
   }
 
   console.log("=== Photographier un devis, contre une base montée ===\n");
@@ -134,6 +149,71 @@ async function main() {
       assert.equal(r.pied, "Merci de votre confiance");
       assert.ok(r.repris.repris.includes("vos mentions"), `repris : ${r.repris.repris.join(", ")}`);
       assert.doesNotMatch(r.repris.reserve ?? "", /moyens de paiement|bas de page/);
+    });
+
+    // 17 décembre 2026, le reste du banc (`docs/essais-photo-reprend-le-logo.md`
+    // §5) : le papier blanc d'une photo se lisait crème, et l'accent lu se
+    // perdait sur le fond dans 13 à 14 documents sur 25.
+    await essai("le papier photographié ne repeint pas son fond", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, { fond: "#F2ECE0" });
+      assert.equal(r.fond ?? ALLURE_PAR_DEFAUT.fond, ALLURE_PAR_DEFAUT.fond, `fond écrit : ${r.fond}`);
+      assert.equal(r.accent, "#2f3b2f");
+      // Seul l'accent a été pris : « vos couleurs » lui ferait chercher un fond
+      // qui n'a pas changé.
+      assert.deepEqual(r.repris.repris.filter((x) => /couleur/.test(x)), ["votre couleur d’accent"]);
+    });
+
+    await essai("un fond SOMBRE lu se reprend, avec l'accent, et l'écran dit « vos couleurs »", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, { fond: "#1C2B1C", accent: "#C9A45C" });
+      assert.equal(r.fond, "#1c2b1c");
+      assert.ok(contraste(r.accent ?? "", "#1c2b1c") >= CONTRASTE_ACCENT_MINIMAL, `${r.accent} illisible sur #1c2b1c`);
+      assert.ok(r.repris.repris.includes("vos couleurs"), r.repris.repris.join(", "));
+    });
+
+    await essai("sur SON fond sombre, l'accent sombre d'une photo s'éclaircit jusqu'à se lire", async () => {
+      // Le contraste se mesure contre le fond qui s'imprimera, le sien : la
+      // photo ne lui reprend pas son papier blanc.
+      const ctx = await monter();
+      await entreprisesRepo.mettreAJourEntreprise(ctx, { allure: { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c" } });
+      const r = await photographier(ctx, {}, { fond: "#FFFFFF", accent: "#2F3B2F" });
+      assert.equal(r.fond, "#1c2b1c", "la photo a touché à son fond");
+      assert.ok(r.accent !== null && r.accent !== "#2f3b2f", `accent écrit : ${r.accent}`);
+      assert.ok(contraste(r.accent ?? "", "#1c2b1c") >= CONTRASTE_ACCENT_MINIMAL, `${r.accent} illisible sur #1c2b1c`);
+      assert.match(r.repris.reserve ?? "", /couleur d’accent est ajustée pour rester lisible/);
+    });
+
+    await essai("une photo sans couleur ne touche pas à la paire qu'il a choisie, même peu lisible", async () => {
+      // Au nuancier, c'est sa décision (`accentLisible`) : une photo qui n'a
+      // rien lu n'a rien à corriger.
+      const ctx = await monter();
+      await entreprisesRepo.mettreAJourEntreprise(ctx, { allure: { ...ALLURE_PAR_DEFAUT, fond: "#1c2b1c", accent: "#2f3b2f" } });
+      const r = await photographier(ctx, {}, { fond: null, accent: null });
+      assert.equal(r.fond, "#1c2b1c");
+      assert.equal(r.accent, "#2f3b2f");
+      assert.ok(!r.repris.repris.some((x) => /couleur/.test(x)), r.repris.repris.join(", "));
+      assert.match(r.repris.reserve ?? "", /couleurs n’ont pas pu être lues/);
+      assert.doesNotMatch(r.repris.reserve ?? "", /ajustée/);
+    });
+
+    await essai("un accent trop pâle se fonce jusqu'à se lire sur SON fond, et l'écran le dit", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, { fond: "#FFFFFF", accent: "#F2DC9A" });
+      // Le contraste se mesure contre le fond qui s'imprimera : le sien, puisque
+      // le papier ne se reprend pas.
+      const sonFond = r.fond ?? ALLURE_PAR_DEFAUT.fond;
+      assert.ok(r.accent !== null && r.accent !== "#f2dc9a", `accent écrit : ${r.accent}`);
+      assert.ok(contraste(r.accent ?? "", sonFond) >= CONTRASTE_ACCENT_MINIMAL, `${r.accent} illisible sur ${sonFond}`);
+      assert.equal(r.repris.allure.accent, r.accent, "l'écran ne montre pas ce qui s'imprimera");
+      assert.match(r.repris.reserve ?? "", /couleur d’accent est ajustée pour rester lisible/);
+    });
+
+    await essai("un accent lisible se reprend tel quel, sans un mot", async () => {
+      const ctx = await monter();
+      const r = await photographier(ctx, {}, { accent: "#6E2433" });
+      assert.equal(r.accent, "#6e2433");
+      assert.doesNotMatch(r.repris.reserve ?? "", /accent/);
     });
 
     await essai("une entreprise voisine ne voit rien bouger chez elle", async () => {
