@@ -42358,10 +42358,20 @@ ce que fait la feuille, et la porter demandait de la sortir de l'écran du devis
 
 **Le lien du courriel**, troisième point de la même demande : le bouton
 « E-mail » ouvre sa messagerie par `mailto:` (`lienTransmission`,
-`src/lib/message-client.ts`), qui ne porte que du texte brut ; c'est sa
-messagerie qui décide d'en faire un lien. La seule racine est que Cause envoie
-lui-même le courriel en HTML, ce qui revient sur sa décision du 3 août 2026
-(`docs/A-FAIRE.md` §5). Rien n'est changé, la question lui est posée.
+`src/lib/message-client.ts`), qui ne porte que du texte ; c'est sa messagerie
+qui décide d'en faire un lien. Le constat et sa racine sont ceux du
+20 septembre 2026 (`docs/A-FAIRE.md` §16) : la pièce part de Cause, par Brevo,
+avec un vrai bouton. Décidé ce jour-là, bloqué par le nom de domaine, débloqué
+le 4 décembre. C'est un lot à part (il change ce que fait le bouton « E-mail »,
+donc une planche d'abord) ; ne pas le lui redemander.
+
+**Ce que la revue a fait sortir** (le détail : le document du lot). La boucle
+d'écriture après un glissé était écrite deux fois (devis, facture) : elle vit
+dans `ecrituresDuGlisse`. L'état du geste (la ligne en main, la ligne sous le
+doigt, six rappels, le recalage) était recopié dans les deux écrans : il vit
+dans `useGlisserLesLignes`, qui le rend ; l'écran ne dit que `actif` et
+`onPoser`. Le numéro lu à voix haute repartait de 1 à chaque TVA du bloc
+« En plus » : les deux blocs comptent par `numeroDansLeBloc`.
 
 **Ce qui le tient.** `scripts/test-glisser-une-ligne.ts` (la règle, rouge
 d'abord), `scripts/test-glisser-ligne-facture-db.ts` (la base sous

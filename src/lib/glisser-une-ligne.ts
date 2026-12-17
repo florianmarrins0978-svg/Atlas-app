@@ -93,6 +93,31 @@ export function poserLaLigneGlissee<T extends { id: string; tauxTva?: string | n
 }
 
 /**
+ * Ce que la base écrit après un glissé : le rang de chaque ligne qui en
+ * change, et le taux de la ligne posée quand elle a changé de TVA.
+ *
+ * **Une seule règle pour le devis et la facture** (revue du 17 décembre
+ * 2026) : les deux dépôts recopiaient la même boucle, et la première retouche
+ * de l'une aurait laissé l'autre à l'ancienne. Toutes les lignes sont
+ * comparées, pas seulement celle qui bouge : deux lignes au même rang en base
+ * (un ajout en rafale) en reçoivent chacune un. Revenue au taux du document,
+ * la ligne écrit un taux vide (`null`) : c'est ce que la base appelle « le
+ * taux du document ».
+ */
+export function ecrituresDuGlisse<T extends { id: string; tauxTva?: string | null }>(
+  avant: readonly { id: string; ordre: number }[],
+  pose: { lignes: readonly T[]; tauxChange: boolean },
+  id: string
+): { id: string; ordre: number; tauxTva?: string | null }[] {
+  const rangAvant = new Map(avant.map((l) => [l.id, l.ordre]));
+  return pose.lignes.flatMap((l, rang) => {
+    const taux = l.id === id && pose.tauxChange ? { tauxTva: l.tauxTva ?? null } : {};
+    if (rangAvant.get(l.id) === rang && !("tauxTva" in taux)) return [];
+    return [{ id: l.id, ordre: rang, ...taux }];
+  });
+}
+
+/**
  * GLISSER UNE LIGNE DE LA FACTURE — sa demande du 17 décembre 2026.
  *
  * *« Pouvoir déplacer les cases en restant appuyé dessus, en fait il faut
