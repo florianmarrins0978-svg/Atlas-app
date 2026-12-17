@@ -32,10 +32,16 @@ Tout est sur `main`. Rien à fusionner d'une autre branche.
    - **un test ROUGE** : les mêmes entrées à toutes les versions (0, vide, « 1 234,56 », « 8 € », le demi-centime, une remise négative, une grande quantité), et l'on note où elles divergent ;
    - **une seule version, pure, dans `src/lib/`** (decimal.js pour l'argent). Tous les appelants s'y branchent, **les autres versions sont SUPPRIMÉES** ;
    - le test passe au **vert** et **reste** ;
+   - **SA RÈGLE : chaque correction a son test de vérification que rien n'a cassé ailleurs, AVANT de passer à la correction suivante.** Le test rouge puis vert prouve la règle gardée ; il ne dit rien de ceux qui s'en servaient. Donc, pour chaque correction :
+     1. la liste de **tous** ceux qui employaient une version supprimée ou la version gardée : `grep -rln "<le nom>" src/`, plus une recherche du calcul lui-même (le concept, pas seulement le nom) ;
+     2. pour chacun, **les suites qui l'éprouvent** : `grep -ln "<le fichier ou la fonction>" scripts/test-*.ts`. Un appelant qu'aucune suite n'éprouve : tu lui en écris une, ou tu le dis noir sur blanc ;
+     3. tu les **joues toutes**, plus `tsc`, le lint et les gardes (`test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`) ;
+     4. les suites navigateur des écrans de ces appelants (`npm run test:e2e -- --seulement "<motifs>"`) demandent un serveur, donc **son « oui »** : une ligne pour le demander, ou bien elles se jouent dans la batterie de fin de vague, et tu le dis ;
+     5. dans le document de retour, une colonne **« ce qui a été rejoué pour voir que rien n'a cassé ailleurs »**, avec les suites et leur résultat, correction par correction ;
    - la dette de `scripts/_doublons.mjs` baisse du nombre exact de noms disparus ;
    - si un chiffre change sur un document déjà envoyé, c'est accepté (sa décision plus haut), mais dis-le dans le document de retour.
 3. Une correction qui ne supprime rien dit pourquoi, dans le commit et dans le document. Une correction qui résiste sort de la vague, elle ne retient pas les autres.
-4. Pendant l'écriture : les suites pures du domaine, plus celles des fichiers qui importent ce que tu as fusionné. `npm run niveau` donne le niveau. Restent verts : `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `tsc`, le lint, `verifier:memoire`.
+4. À la fin de la vague, avant la batterie, tout ensemble encore une fois : les suites de chaque correction (point 2), et `npm run niveau` pour le niveau. Restent verts : `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `tsc`, le lint, `verifier:memoire`.
 
 ## La batterie
 
@@ -53,7 +59,7 @@ Rien hors des cas de ta vague (CLAUDE.md §0, point 5). Ni les noms internes (`d
 
 ## Ce qu'on lui rend
 
-- `docs/vague-<n>-<domaine>.md` et sa page (`node scripts/md-en-page.mjs`), **envoyé**. Modèle : `docs/vague-1-argent.md`. Un verdict par cas, le fichier qui le fonde, **ce que la correction a supprimé**, ce qui a été fait autrement, les chiffres de la batterie, ce qui reste.
+- `docs/vague-<n>-<domaine>.md` et sa page (`node scripts/md-en-page.mjs`), **envoyé**. Modèle : `docs/vague-1-argent.md`. Un verdict par cas, le fichier qui le fonde, **ce que la correction a supprimé**, **ce qui a été rejoué pour voir que rien n'a cassé ailleurs**, ce qui a été fait autrement, les chiffres de la batterie, ce qui reste.
 - `docs/doublons-et-rustines.md` : les lignes barrées avec leur date, le compteur mis à jour.
 - À lui, cinq lignes : ce qui est fait, ce qui reste, le compteur avant et après.
 
