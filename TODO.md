@@ -24,6 +24,7 @@
 | la batterie | niveau 3 (l'argent), sur son « oui » du 17 décembre : **verte**, 729 suites base sur 729, 255 navigateur sur 255, la connexion derrière un proxy |
 | ~~sa décision~~ | ~~le prix négatif~~ : **oui, le refuser** (17 décembre 2026). Fait |
 | ~~sa décision~~ | ~~« Annuler » hors de l'écran sur le téléphone~~ : **non** (17 décembre 2026). La pile des retirés reste sous les lignes, sur les dix-sept écrans (`git grep -l "useRetraits(" -- src \| grep -v useRetraits.ts \| wc -l` rend 17) ; ne pas le rouvrir sans lui |
+| ~~sa décision~~ | ~~figer la description, la quantité et l'unité des lignes du devis~~ : **non** (17 décembre 2026, *« Non laisse tout modifiable »*). Toute la ligne du devis reste modifiable sur la facture en brouillon ; ne pas le rouvrir sans lui |
 | ~~sa décision~~ | ~~une facture en brouillon payée au-delà de son total corrigé~~ : **non** (17 décembre 2026). L'écran garde « Net à payer 0,00 € » ; l'envoi refuse et dit pourquoi |
 | sa décision | **« dont main d'œuvre » ne suit pas exactement une ligne de main d'œuvre retirée** : il ne fait que rester sous le total. La racine : le drapeau de la main d'œuvre sur `lignes_facture` (une migration), puis « dont » calculé comme sur le devis (§459) |
 | à lui dire | « Reprendre le devis » efface ses corrections des lignes du devis (c'est son rôle : remettre les prix du devis) |

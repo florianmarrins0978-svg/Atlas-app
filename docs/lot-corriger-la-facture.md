@@ -189,8 +189,8 @@ Vu rouge avant toute correction, contre une base montée :
   balisage de rangée pour les deux blocs porte la description, la quantité et
   l'unité en cases : la quantité sert le forfait fait en partie, qu'il a
   demandé ; la description corrige une faute avant l'envoi. Figer ces trois
-  cases sur les lignes du devis serait une condition de plus dans la rangée ;
-  s'il le veut, elle se pose.
+  cases sur les lignes du devis serait une condition de plus dans la rangée.
+  Sa réponse, le même soir : *« Non laisse tout modifiable »*.
 - **Le « + » reste devant « Modifier la facture ».** Il a demandé le mot ; le
   dessin du bouton se décide sur une planche (`CLAUDE.md` §3 bis), et la question
   est en §5.
@@ -273,7 +273,7 @@ conversation. Douze trouvailles, toutes relues dans le code.
 | **12.** `git grep -n "Travaux en plus" -- appli/scripts` | l'en-tête de l'outil de la planche du forfait et son surtitre portaient l'ancien nom | **corrigé** : `appli/scripts/facture-lier-en-forfait/figer.mjs:1` et `composer.mjs` (« Facture ») ; `node --check` sur les deux. La visite guidée (`visite-guidee/parcourir.mjs:226`) attend son « oui » (§5) |
 | ce qu'elle n'a pas pu vérifier : les suites et la batterie | rien : la consigne de la revue les lui interdit | **joués par la session** : §4 |
 | ce qu'elle n'a pas pu vérifier : la ligne retirée qui reparaît le temps de l'appel (`useRetraits.ts:166-167`, avant la correction, vidait la pile avant d'écrire) | une hypothèse, que seul l'écran tranche | **mesuré, vrai, corrigé** : un observateur sur le total dans `test-corriger-la-facture-e2e` a vu « 1 140,00 € puis 840,00 € puis 480,00 € » ; `useRetraits` garde masqué ce qu'il écrit (`enEcriture`), puis le cas est vert, et les 23 suites du tiroir aussi |
-| ce qu'elle n'a pas pu vérifier : la description, la quantité et l'unité des lignes du devis, en cases | une question pour lui | **à lui** (§3 et §5) : lu à `TravauxSupplementairesClient.tsx:847`, `:882`, `:891` (`fige={false}`) |
+| ce qu'elle n'a pas pu vérifier : la description, la quantité et l'unité des lignes du devis, en cases | une question pour lui | **à lui**, tranché : tout reste modifiable (§3) ; lu à `TravauxSupplementairesClient.tsx:847`, `:882`, `:891` (`fige={false}`) |
 | ce qu'elle n'a pas pu vérifier : le « + » de « Modifier la facture » | une question de dessin | **regardé** (`npm run voir`), **à lui** : une planche d'abord (§5) |
 
 ## La mesure
@@ -295,5 +295,5 @@ conversation. Douze trouvailles, toutes relues dans le code.
 | ~~Le prix négatif~~ | **tranché** : oui, refusé, fait |
 | **Le même refus muet sur l'écran du devis** : un prix négatif y est refusé en base, mais la case le garde et le total le compte, sans phrase (`TODO.md`) | une session, rouge d'abord, un lot à part |
 | **Le « + » devant « Modifier la facture »** : il venait de « Travaux en plus », qui ajoutait ; un crayon dirait mieux « modifier ». Une planche d'abord | lui |
-| **Toute la ligne du devis se corrige** (description, quantité, unité, prix) : à figer sauf le prix, s'il le veut | lui |
+| ~~Toute la ligne du devis se corrige~~ (description, quantité, unité, prix) | **tranché** : *« Non laisse tout modifiable »*, rien ne change |
 | ~~La batterie entière~~ (niveau 3, l'argent) | **verte** le 17 décembre, sur son « oui » (§4) |

@@ -463,7 +463,7 @@
 <li><strong>Une ligne négative déjà en base n'est pas réécrite.</strong> Le refus vit à l'écriture, comme sur le devis ; une ligne d'avant se retire par sa croix. Refuser aussi l'envoi d'une facture qui en porte une ferait une seconde règle pour la même question.</li>
 <li><strong>Après un refus, seule la case envoyée revient de la base.</strong> La ligne entière aurait pu reprendre ce que la base garde, mais une autre case de la même ligne peut être en train de s'écrire : la remettre effacerait ce que le doigt tape.</li>
 <li><strong>Le devis n'est pas corrigé ici</strong>, alors qu'il a le même défaut par un autre chemin (sa ligne part sans qu'on lise la réponse, et le refus lève). Ce n'est pas l'écran de sa demande, et la correction y demande la même méthode, rouge d'abord : elle est dans <code>TODO.md</code>.</li>
-<li><strong>Toute la ligne du devis se corrige, pas seulement son prix.</strong> Un seul balisage de rangée pour les deux blocs porte la description, la quantité et l'unité en cases : la quantité sert le forfait fait en partie, qu'il a demandé ; la description corrige une faute avant l'envoi. Figer ces trois cases sur les lignes du devis serait une condition de plus dans la rangée ; s'il le veut, elle se pose.</li>
+<li><strong>Toute la ligne du devis se corrige, pas seulement son prix.</strong> Un seul balisage de rangée pour les deux blocs porte la description, la quantité et l'unité en cases : la quantité sert le forfait fait en partie, qu'il a demandé ; la description corrige une faute avant l'envoi. Figer ces trois cases sur les lignes du devis serait une condition de plus dans la rangée. Sa réponse, le même soir : <em>« Non laisse tout modifiable »</em>.</li>
 <li><strong>Le « + » reste devant « Modifier la facture ».</strong> Il a demandé le mot ; le dessin du bouton se décide sur une planche (<code>CLAUDE.md</code> §3 bis), et la question est en §5.</li>
 <li><strong>Le tiroir a été corrigé dans le crochet commun</strong>, et pas sur la facture seule : les dix-sept écrans qui retirent par lui faisaient reparaître la ligne le temps de l'appel. Une ligne reste masquée jusqu'à la réponse de SON écriture, et pas au-delà (la note vocale, dont la clé est le chantier, ne doit pas rester invisible pour toujours, <code>useRetraits.ts</code>). Sur un écran dont la liste vient du serveur, la ligne peut encore reparaître le temps du rafraîchissement de la page : pas mesuré, et hors de ce lot.</li>
 <li><strong>La visite guidée n'est pas refaite.</strong> Elle fige des écrans sur une base de démonstration amorcée, ce qui demande son « oui » (<code>TODO.md</code>).</li>
@@ -716,7 +716,7 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier : la description, la quantité et l'unité des lignes du devis, en cases</td>
 <td>une question pour lui</td>
-<td><strong>à lui</strong> (§3 et §5) : lu à <code>TravauxSupplementairesClient.tsx:847</code>, <code>:882</code>, <code>:891</code> (<code>fige={false}</code>)</td>
+<td><strong>à lui</strong>, tranché : tout reste modifiable (§3) ; lu à <code>TravauxSupplementairesClient.tsx:847</code>, <code>:882</code>, <code>:891</code> (<code>fige={false}</code>)</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier : le « + » de « Modifier la facture »</td>
@@ -778,8 +778,8 @@
 <td>lui</td>
 </tr>
 <tr>
-<td><strong>Toute la ligne du devis se corrige</strong> (description, quantité, unité, prix) : à figer sauf le prix, s'il le veut</td>
-<td>lui</td>
+<td>~~Toute la ligne du devis se corrige~~ (description, quantité, unité, prix)</td>
+<td><strong>tranché</strong> : <em>« Non laisse tout modifiable »</em>, rien ne change</td>
 </tr>
 <tr>
 <td>~~La batterie entière~~ (niveau 3, l'argent)</td>
