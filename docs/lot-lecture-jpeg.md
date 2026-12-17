@@ -203,6 +203,16 @@ Relancée sur ton second « oui », une fois la racine, les rustines et le rejeu
 
 **Les écrans de dépôt, pas ouverts à la main** : leur code ne change pas, ni la phrase de refus, et les deux suites ci-dessus les parcourent avec un vrai PDF. Ce qui change sous tes yeux, c'est le PDF que l'appli fabrique : il a été regardé page à page, 2 416 fois (« Tous les PDF »).
 
+## La mise en ligne
+
+Poussé sur `main` le 17 décembre (`418dd41..48b094d`), le garde-fou d'accord.
+
+| | |
+|---|---|
+| app.cause.fr | sert **`48b094d`** : `https://app.cause.fr/api/health/banc` dit « 17/12/2026 13:33, 48b094de3b88, main », `live` et `ready` à 200. La mise en ligne a joué les migrations, basculé, puis vérifié l'adresse publique elle-même |
+| ton espace d'essai | **éteint** : sa fiche date du 10 décembre. Rallumé, il prend `main` tout seul |
+| les paquets | `npm audit` : aucune alerte sur la reprise ni sur ses dépendances (10 alertes modérées, toutes ailleurs) |
+
 ## La mesure
 
 - trouvé par la revue : 8, toutes vraies une fois lues ; 7 corrigées, la huitième (les écrans de dépôt) jouée par la batterie, verte

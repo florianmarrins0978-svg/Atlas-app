@@ -606,6 +606,26 @@
 </tr>
 </tbody></table></div>
 <p><strong>Les écrans de dépôt, pas ouverts à la main</strong> : leur code ne change pas, ni la phrase de refus, et les deux suites ci-dessus les parcourent avec un vrai PDF. Ce qui change sous tes yeux, c'est le PDF que l'appli fabrique : il a été regardé page à page, 2 416 fois (« Tous les PDF »).</p>
+<h2 id="la-mise-en-ligne">La mise en ligne</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Poussé sur <code>main</code> le 17 décembre (<code>418dd41..48b094d</code>), le garde-fou d'accord.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>app.cause.fr</td>
+<td>sert <strong><code>48b094d</code></strong> : <code>https://app.cause.fr/api/health/banc</code> dit « 17/12/2026 13:33, 48b094de3b88, main », <code>live</code> et <code>ready</code> à 200. La mise en ligne a joué les migrations, basculé, puis vérifié l'adresse publique elle-même</td>
+</tr>
+<tr>
+<td>ton espace d'essai</td>
+<td><strong>éteint</strong> : sa fiche date du 10 décembre. Rallumé, il prend <code>main</code> tout seul</td>
+</tr>
+<tr>
+<td>les paquets</td>
+<td><code>npm audit</code> : aucune alerte sur la reprise ni sur ses dépendances (10 alertes modérées, toutes ailleurs)</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
