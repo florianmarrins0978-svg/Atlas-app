@@ -36204,7 +36204,7 @@ l'écran, plus le contour.
 
 **Trente jours** (sa décision du 26 octobre). Le jeton est réémis à chaque requête : une session servie chaque jour ne mourait jamais, et un cookie copié vivait jusqu'au changement de mot de passe. `sessionTropAncienne` (`src/lib/identite-session.ts`) compte depuis `authentifieLe`, posé à la vraie connexion et jamais avancé par une réémission ; `getCurrentCtx` renvoie alors vers `/api/session-perimee`, la même porte que la coupure, en vrai 307 depuis le gabarit. Un jeton sans `authentifieLe` (d'avant le 25 août) est tenu pour trop ancien : il se reconnecte une fois. `test-identite-session.ts`, `test-session-perimee-e2e.ts` (rouge sans la limite).
 
-**Les nombres d'une ligne** (`nombreDeLigneAdmis`, `src/lib/montant-ecrivable.ts`). Le serveur recalculait déjà le montant et la base fige un devis émis ; restait la requête forgée : un prix négatif retirait de l'argent sans passer par la remise, un nombre démesuré faisait une erreur 500. `ajouterLignePrix` et `modifierLignePrix` refusent avant d'écrire. Plus large que `montantEcrivable`, délibérément : « 0,125 » m³ passe, comme avant. `test-nombres-de-ligne-db.ts`.
+**Les nombres d'une ligne** (`nombreDeLigneAdmis`, `src/lib/montant-ecrivable.ts` ; devenu `nombreDeLigneLu` le 17 décembre 2026, §724). Le serveur recalculait déjà le montant et la base fige un devis émis ; restait la requête forgée : un prix négatif retirait de l'argent sans passer par la remise, un nombre démesuré faisait une erreur 500. `ajouterLignePrix` et `modifierLignePrix` refusent avant d'écrire. Plus large que `montantEcrivable`, délibérément : « 0,125 » m³ passe, comme avant. `test-nombres-de-ligne-db.ts`.
 
 **Le terminal de son espace lit la clé du serveur** (`poserLaCleDeLEspace`, `scripts/secret-de-l-espace.ts`). Depuis E1 (§503), le serveur reçoit la clé de l'espace par `banc.mjs`, mais un terminal garde la valeur de `docker-compose.yml` : `npm run empreinte` aurait rendu une empreinte absente du journal, et l'épreuve d'une restauration aurait déclaré ses secrets illisibles. Les deux scripts lisent désormais le fichier de l'espace. Écarté : écrire dans `~/.bashrc` pour tous les terminaux (une persistance que rien ne demandait).
 
@@ -41905,7 +41905,7 @@ la signature du fichier) : le format se lit à la porte.
 **Écarté.** Corriger les producteurs (`Buffer.from`, la lecture du stockage) :
 chaque nouveau chemin d'octets aurait pu retomber dedans.
 
-**Corrigé dans la bibliothèque, le même jour** (§723). La porte donnait
+**Corrigé dans la bibliothèque, le même jour** (§725). La porte donnait
 d'abord au lecteur JPEG une copie à sa taille : un pansement assumé, faute de
 pouvoir toucher pdf-lib. `pdf-lib` est désormais sa reprise maintenue, qui lit
 l'image à sa place, et **la copie est partie** avec sa ligne de `TODO.md`.
@@ -41935,7 +41935,170 @@ et « Placer sur la page » se rendent au serveur » : il lit la page que le
 serveur rend, pas celle que le navigateur recolle. Vu rouge sur l'ancien code
 (200, sans l'écran).
 
-## §723 : pdf-lib est sa reprise maintenue, `@cantoo/pdf-lib`, sous le même nom
+## §723 : Ce qui tient « aucun oubli » : la forme à la poussée, la revue par un second agent
+
+**La demande, 17 décembre 2026** : *« Comment on peut faire pour être sûr que
+lorsque je demande une correction puis une vérification, qu'il n'y ait aucun
+oubli ? »* Trois causes relevées : des listes faites de mémoire, la
+vérification de ce qu'on a corrigé et pas de ce qui l'emploie, et sa question
+« t'es sûr ? », seule à trouver les oublis.
+
+**La décision.** Deux pièces, et pas une de plus.
+
+1. **La forme, contrôlée au moment de la livraison.** `garde-fusion-main.mjs`,
+   une fois le niveau calculé, refuse un lot de niveau 2 ou 3 dont le diff ne
+   porte pas un `docs/lot-<nom>.md` complet. La règle vit seule, sans
+   dépendance, dans `scripts/_document-de-retour.mjs` : cinq titres exacts, une
+   commande et un nombre sur chaque liste, une revue qui dit ce qu'elle a
+   cherché, les deux lignes de la mesure. Elle ne juge pas la qualité.
+2. **La revue, par un agent qui ne sait pas ce que la session a conclu.**
+   `.claude/skills/revue-des-oublis/SKILL.md`, `context: fork` sur Explore :
+   le sous-agent ne voit pas la conversation, et ne lit du document que la
+   demande, les inventaires et « ce que chaque modification peut casser
+   ailleurs ». Sa consigne n'existe qu'à cet endroit
+   (`test-garde-fusion-main.ts` le tient).
+
+**Pourquoi à la poussée, et jamais à la fin d'un tour.** Un crochet de fin de
+tour ne parle qu'en bloquant (code 2) : il forcerait une session qui pose une
+question à écrire un document à moitié. La poussée est le seul moment où le
+document doit être fini.
+
+**Pourquoi le diff du lot, et jamais les anciens.** 117 documents ont précédé
+la forme ; les lire ferait refuser tout lot. Un ancien document touché seul ne
+suffit pas (il n'a pas les sections), un lot en plusieurs poussées retouche le
+sien (`cheminsDuLot` part de la base commune avec `main`), et un lot de
+documents seuls (niveau 1) n'est pas contrôlé.
+
+**Ce que la correction a supprimé.** `rappel-dossier-chatgpt.mjs` et son
+branchement à la fin de tour : il sortait avec le code 0 en écrivant sur la
+sortie d'erreur, que Claude Code ne montre jamais à la session
+(code.claude.com/docs/en/hooks). Muet depuis sa création, il regardait une
+convention abandonnée. Avec lui, le contrôle d'index de `verifier-memoire.mjs`
+et l'invariant 11 de `CLAUDE.md`, seconde version de la première règle.
+
+**Le défaut trouvé en chemin : un garde qui plante laisse passer.** Le garde de
+`main` importait la règle des tirets, donc TypeScript, avant de lire la
+commande. Dans un conteneur sans `node_modules`, il sortait avec le code 1, que
+Claude Code traite comme une erreur non bloquante : toute poussée sur `main`
+partait sans niveau ni verdict. Les tirets se chargent désormais à la demande,
+et toute panne du garde rend le code 2 avec « npm ci ». Rouge d'abord : le cas
+« sans ses dépendances » de `test-garde-fusion-main.ts`. `garde-tirets` et
+`garde-doublons` plantent aussi sans TypeScript : ils ne servent qu'à
+l'écriture, et la poussée relit les tirets.
+
+**Ce que la revue de ce lot a trouvé, et qui le confirme.** Le même défaut
+que le rappel retiré, dans le garde lui-même : l'annonce d'un rouge toléré
+partait en texte brut avec le code 0, qui avant un outil ne va qu'au journal.
+Elle part en `additionalContext`, sans `permissionDecision` (« allow »
+sauterait la demande de permission). Et deux façons de couper une ligne de
+tableau : le contrôle respectait `\|`, la page coupait dessus. Une seule
+désormais, `casesDuTableau` (`scripts/_tableau-markdown.mjs`), comme le rendu
+de GitHub : la barre échappée reste dans sa case et s'affiche comme une barre.
+
+**La limite assumée.** Le garde lit l'arbre, comme pour le niveau : un document
+écrit et non commité compte, et ne partirait pas avec la poussée (`TODO.md`).
+
+**La mesure.** Chaque document porte « trouvé par la revue » et « trouvé par le
+patron après livraison ». Si la seconde ne tombe pas à zéro en trois lots, la
+parade ne marche pas, et on le lui dit.
+
+**Et la revue LIT, elle ne déduit pas** (sa règle du 17 décembre 2026 :
+*« je veux qu'à chaque fois, il vérifie en lisant le code et pas en inventant
+ou en déduisant »*). La première revue de ce lot a rendu des trouvailles « avec
+un doute », et la session en a tranché huit sans dire ce qu'elle avait lu. La
+consigne du skill fonde désormais chaque trouvaille sur la ligne lue et citée,
+et met à part ce qui n'a pas pu l'être ; ce qui est mis à part a sa ligne dans
+le document (`LIGNE_NON_VERIFIE`), sans quoi un soupçon sorti des trouvailles
+disparaissait sans bruit. Le contrôle refuse une décision sans ligne ni
+commande, « ce qui y a été joué » sans la suite qui a tourné, une recherche
+sans sa commande, et une revue sans cette ligne. Un seul aveu, « pas vérifié »
+(et « pas vérifiable ICI », celui de l'invariant 10). Il voit la forme d'une
+citation, pas qu'elle soit juste : c'est encore la mesure qui le dira.
+
+## §724 : Un nombre tapé se lit par une seule règle, et ce qui s'écrit est ce qui a été lu
+
+**La vague 2 des doublons, le 17 décembre 2026** (`docs/lot-vague-2-argent.md`).
+Mesuré avant d'y toucher : un même texte tapé donnait cinq résultats selon
+l'écran. « 1 234,56 » valait 0 dans le prix d'une ligne de devis et 1 234,56 €
+sur l'écran des prix ; « 12/03 » valait 1 203 € sur un ticket ; « 1e3 » passait
+le refus d'un paiement et s'écrivait 1 000 € ; « 1,005 » était accepté pour
+1,01 € et écrit 1,00 €.
+
+**La règle.** `chiffreCanonique` (`src/lib/chiffre-saisi.ts`) est LA lecture
+d'un nombre tapé : les espaces des milliers (U+0020, U+00A0, U+202F), le point
+des milliers quand la virgule des centimes le suit, l'euro, EUR, HT et TTC
+autour, devant ou derrière et dans n'importe quel ordre ; elle refuse la notation scientifique, l'hexadécimal, des chiffres
+séparés par autre chose (« 12/03 », « 12 50 », « 12€50 »). Elle rend une chaîne
+décimale, jamais un nombre à virgule. Les lecteurs d'un sens précis s'écrivent
+dessus et n'ajoutent que leurs bornes :
+
+| | ce qu'il ajoute |
+|---|---|
+| `nombreSaisi` | un nombre pour l'écran du devis (quantité, prix de ligne, remise négative) ; ce qui ne se lit pas y vaut encore 0, sans refus visible |
+| `montantLu` (`import-tarifs.ts`) | un prix : positif, sous 100 000 000 €, deux décimales |
+| `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux |
+| `nombreDeLigneLu` (`montant-ecrivable.ts`) | un nombre de ligne de devis venu d'une requête : positif ou nul, sous ce que la colonne tient ; il rend ce qu'il a lu, et le dépôt des lignes écrit ce nombre-là |
+| `ligneOuverteAEcrire` (`ligne-ouverte-devis.ts`) | rien : la ligne ouverte d'un devis vide naît dès qu'un prix ou une quantité se lit |
+
+Sur `montantLu` aussi, depuis la revue des oublis du même jour : le prix dicté
+(`prixLu`, `prestation-structuree.ts`), la case d'une grille de prix
+(`poserPrixGrille`, et l'écran des grilles qui en avait une copie) et le prix
+du jour de la feuille de main d'œuvre (`FeuilleMainDoeuvre.tsx`), qui se lisait
+comme une quantité, chiffres collés : « 12/03 » y valait 1 203 € le jour.
+
+**Pourquoi le « % » n'est pas une unité de `chiffreCanonique`.** Retiré comme
+l'euro, « 20 % » deviendrait un montant de 20 ; la lecture d'un tableau de
+tarifs, qui prend pour prix la dernière colonne la plus remplie de montants,
+pourrait alors prendre celle des taux. Le champ du taux d'un ticket le retire
+lui-même, le temps d'une règle des taux (`tauxLu`, cas 5 de l'inventaire).
+
+**Ce qui s'écrit est ce qui a été lu.** Un refus qui lit en décimal et une
+écriture qui relit en nombre à virgule ne parlent pas du même montant. Le
+paiement d'une facture lit une fois par `montantLu`, refuse sur cette valeur,
+et l'écrit telle quelle ; l'écran lit de même pour son bouton, « Tout le
+reste » et le plafond des espèces. Une ligne de devis aussi : son contrôle
+lisait par `Number()` et son montant par `chiffreCanonique`, si bien qu'après
+le cas 3 une requête forgée « 1e3 » écrivait 1 000 € de prix et 0,00 € de
+montant ; et le texte reçu partait tel quel en base, où « 1 234,56 », admis,
+faisait une erreur 500 (trouvé par la relecture indépendante du lot). La case
+d'une grille de prix de même : sa lecture à elle, puis une écriture en nombre
+à virgule, « 1,005 » écrit 1,00 € et « 1e3 » 1 000 €.
+
+**Un montant tiré d'un autre se compte en décimal, par la règle qui fait le
+papier.** La main d'œuvre TTC de la facture (« pour information ») prend son
+TTC à `totauxAvecReduction`, comme les totaux du même papier : recalculée d'un
+trait, elle disait 98,11 € là où la règle donne 98,10 € (99,99 € remisés de
+7 %, à 5,5 %). Le prix au mètre ou à la tonne qu'une grille apprend d'un devis
+se divise en décimal, et c'est la case qui l'arrondit : 1,13 € pour 2 m
+s'apprenait 0,56 €.
+
+**Le chiffrage compte comme le devis qu'il prépare.** `moteur.ts` arrondit
+chaque part au centime avant la suivante et prend sa TVA et son TTC à
+`totauxAvecReduction` : arrondis chacun depuis la valeur exacte, HT, TVA et
+TTC ne s'additionnaient pas 27 718 fois sur 64 960.
+
+**Ce que la correction a supprimé.** La lecture propre de `montantLu`, celle
+des deux refus de paiement, `montantPropre` et la copie en ligne de
+`paiements-facture.ts`, ses trois `Number(montant).toFixed(2)`, le tri des
+caractères de `montantSaisi`, `nombre` de `ChampsDuDevis.tsx`, les lectures
+des deux écrans de paiement, la TVA recopiée du chiffrage, la lecture par
+`Number()` de `nombreDeLigneAdmis` (devenu `nombreDeLigneLu`) et de
+`ligneOuverteAEcrire`, `exigerNombresDeLigne` et l'écriture du texte reçu ;
+puis, après la revue des oublis, l'arrondi en nombre à virgule de `prixLu`, la
+lecture de la grille de prix (`lireMontant` du dépôt et sa copie à l'écran),
+ses `toFixed(2)`, les trois divisions en nombre à virgule de
+`apprendre-grille.ts` et le TTC recalculé de la facture.
+
+**Ce qui reste à part**, et que l'inventaire tient : des lecteurs d'un montant
+(`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `montantDicte`,
+`montantMainDoeuvreValide`, la saisie de `RepartirLaMainOeuvre`, la quantité du
+devis d'arrosage…), six d'un taux, quatorze d'une quantité (dont
+`quantiteTapee`, qui colle encore les chiffres), les trois `nombre` des
+lectures de l'IA (`docs/doublons-et-rustines.md`, cas 5), et la correction
+d'une ligne de facture, qui lit par `chiffreCanonique` sans les bornes d'une
+ligne de devis (un négatif y passe : sa décision).
+
+## §725 : pdf-lib est sa reprise maintenue, `@cantoo/pdf-lib`, sous le même nom
 
 **Le défaut.** pdf-lib 1.17.1 est sa dernière version (mai 2022), et son lecteur
 JPEG lit depuis le début du bloc de mémoire (§721). Une copie de l'image le

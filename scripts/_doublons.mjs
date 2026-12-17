@@ -187,12 +187,19 @@ export const DETTE_LOCALE = {
   jourNumerique: 1,
   lendemain: 1,
   libelleDuree: 1,
-  lireMontant: 1,
+  // `lireMontant: 1` est sorti le 17 décembre 2026 (vague 2, la revue des
+  // oublis) : la lecture locale de la grille de prix est remplacée par
+  // `montantLu`, côté serveur comme côté écran.
   messageAttente: 1,
   moisDecale: 1,
   natureDeLaCle: 1,
   nomDe: 3,
-  nombre: 9,
+  // `nombre: 9` est sorti le 17 décembre 2026 (vague 2) : la doublure
+  // exportée de `nombreSaisi` dans ChampsDuDevis.tsx est supprimée, et les
+  // neuf `nombre` locaux ne portent plus le nom d'une fonction exportée. Ils
+  // ne sont pas tous corrigés pour autant : trois sont la même lecture d'une
+  // réponse de l'IA (`lire-ticket`, `lire-allure-devis`, `lire-croquis`),
+  // inscrite à l'inventaire (`docs/doublons-et-rustines.md`).
   normaliser: 6,
   noterLecture: 1,
   prixLu: 1,
@@ -343,7 +350,7 @@ export const CE_QU_ON_FAIT = [
   "Avant d'écrire une règle, chercher si elle existe déjà : le NOM et le",
   "CONCEPT (un grep du calcul, pas seulement du mot). Puis, selon le cas :",
   "  1. c'est la même règle : l'importer, ne pas la réécrire. Une seconde",
-  "     version d'une règle est une rustine (CLAUDE.md §0, invariant 11) ;",
+  "     version d'une règle est une rustine (CLAUDE.md, la première règle) ;",
   "  2. ce sont deux règles différentes : donner à la nouvelle un nom qui dit",
   "     ce qu'elle fait de différent.",
 ].join("\n");

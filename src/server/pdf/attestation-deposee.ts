@@ -33,7 +33,7 @@ export async function refusDuPdfDepose(octets: Uint8Array, pagesMax: number | nu
   // **Un PDF entier finit par `%%EOF`**, et les lecteurs le cherchent dans son
   // dernier kilo-octet. Un fichier coupé en route (un envoi interrompu, une
   // copie abîmée) l'a perdu. pdf-lib, depuis sa reprise (`ARCHITECTURE.md`
-  // §723), répare ce qu'il peut et rend ce qui reste : une attestation de deux
+  // §725), répare ce qu'il peut et rend ce qui reste : une attestation de deux
   // pages coupée à moitié passait avec une seule, et partait ainsi chez chaque
   // client. L'ancienne version la refusait par hasard, deux fois sur trois ;
   // ici, c'est la règle.

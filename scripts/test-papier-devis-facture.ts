@@ -176,6 +176,14 @@ async function main() {
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "0" }), "Le montant reçu doit être un nombre positif.");
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "", montant: "10" }), "La date du règlement manque, ou n'est pas une date.");
     assert.match(refusDuReglementRecu("1740.78", [cheque], { date: "2026-09-14", montant: "2000" }) ?? "", /Il ne reste que 1 218,55/);
+    // Lu par la règle des montants (vague 2 des doublons, 17 décembre 2026) :
+    // le dépôt écrit ce que le refus a lu, au centime.
+    for (const montant of ["1e3", "0x10", "12/03", "0,004"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), "Le montant reçu doit être un nombre positif.", `« ${montant} »`);
+    }
+    for (const montant of ["1 234,56", "8 €", "1.234,56"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), null, `« ${montant} »`);
+    }
     // Et un acompte daté d'AVANT la facture est normal : c'est celui de la signature.
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "522,23" }), null);
   });
@@ -295,6 +303,16 @@ async function main() {
     const tout = trace.textes.map((t) => t.contenu).join(" ");
     // 450 € HT à 10 % : 495,00 €, et non 540,00 € au taux du document.
     assert.ok(tout.includes("main d’œuvre TTC : 495,00"), `la main d'œuvre TTC n'est pas au taux de ses lignes : ${tout.slice(-400)}`);
+  });
+
+  await cas("la main d'œuvre TTC suit la règle des totaux : HT remisé arrondi, puis la TVA (vague 2 des doublons)", async () => {
+    // 99,99 € remisés de 7 % : 92,99 € HT, 5,11 € de TVA à 5,5 %, 98,10 €.
+    // Calculée d'un trait à pleine précision, elle disait 98,11 € : un centime
+    // de plus que la règle qui fait les totaux du même papier.
+    const aCinq = FACTURE.lignes.map((l) => ({ ...l, tauxTva: "5.50" }));
+    const { trace } = await composerFacturePdf({ ...FACTURE, lignes: aCinq, mainDoeuvreHt: "99.99", reductionPourcent: "7", reductionMontant: null });
+    const tout = trace.textes.map((t) => t.contenu).join(" ");
+    assert.ok(tout.includes("main d’œuvre TTC : 98,10"), `la main d'œuvre TTC ne suit pas la règle des totaux : ${tout.slice(-300)}`);
   });
 
   await cas("acquittée : le tampon, et le net à zéro", async () => {

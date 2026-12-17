@@ -3,6 +3,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { grillePrix } from "../db/schema";
 import type { Ctx } from "./context";
 import { celluleDeNature, type Cellule, type Grilles } from "../../lib/grille-prix";
+import { montantLu } from "../../lib/import-tarifs";
 import { lireGrilles } from "./grilles-reglables";
 
 /**
@@ -69,28 +70,6 @@ export async function prixConnusDe(ctx: Ctx, nature: string, grillesConnues?: Gr
 }
 
 /**
- * Le montant tel qu'un artisan l'écrit, ou `null` si ce n'en est pas un.
- *
- * **« 1 200 » doit valoir mille deux cents, pas rien.** Un `Number()` posé
- * directement sur cette chaîne rend `NaN` — et comme un montant illisible
- * EFFACE la case, taper un prix à quatre chiffres avec une espace l'aurait
- * supprimée en silence. Le patron aurait vu son prix disparaître à l'instant
- * même où il le posait, sans un mot d'explication.
- *
- * Les espaces (y compris l'insécable que produit un clavier de téléphone), la
- * virgule décimale et le symbole € sont donc acceptés.
- */
-function lireMontant(prix: string | null): number | null {
-  const propre = (prix ?? "")
-    .replace(/[\s\u00a0\u202f]/g, "")
-    .replace("€", "")
-    .replace(",", ".");
-  if (propre === "") return null;
-  const montant = Number(propre);
-  return Number.isFinite(montant) && montant > 0 ? montant : null;
-}
-
-/**
  * Pose ou corrige le prix d'une case.
  *
  * Un prix vide ou nul **efface** la case au lieu d'y écrire zéro : une case
@@ -114,7 +93,12 @@ export async function poserPrixGrille(
   const grilles = await lireGrilles(ctx);
   if (!celluleDeNature(nature, cle, grilles)) return;
 
-  const montant = lireMontant(prix);
+  // **Lu par LA lecture d'un montant tapé** (`montantLu`, vague 2 des
+  // doublons, 17 décembre 2026) : « 1 200 », « 250 € », « 250,50 », et
+  // l'arrondi au centime en décimal exact. La case avait sa propre lecture et
+  // s'écrivait en virgule flottante : « 1,005 » y perdait son centime, « 1e3 »
+  // s'écrivait 1 000 €. Ce qui ne se lit pas, zéro compris, efface la case.
+  const montant = montantLu(prix ?? "");
   if (montant === null) {
     await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
       await tx.delete(grillePrix).where(and(eq(grillePrix.nature, nature), eq(grillePrix.cellule, cle)));
@@ -125,10 +109,10 @@ export async function poserPrixGrille(
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     await tx
       .insert(grillePrix)
-      .values({ entrepriseId: ctx.entrepriseId, nature, cellule: cle, prix: montant.toFixed(2), origine })
+      .values({ entrepriseId: ctx.entrepriseId, nature, cellule: cle, prix: montant, origine })
       .onConflictDoUpdate({
         target: [grillePrix.entrepriseId, grillePrix.nature, grillePrix.cellule],
-        set: { prix: montant.toFixed(2), origine, constateLe: sql`now()` },
+        set: { prix: montant, origine, constateLe: sql`now()` },
         // Une observation ne piétine pas une décision : si le patron a posé ce
         // prix lui-même dans les réglages, un devis ne le réécrit pas dans son
         // dos. L'inverse, si : ce qu'il vient d'écrire sur un vrai devis vaut

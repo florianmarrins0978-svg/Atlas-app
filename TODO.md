@@ -2,7 +2,7 @@
 
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : BATTERIE À JOUER
 
-`ARCHITECTURE.md` §721 et §723, `docs/lot-lecture-jpeg.md`.
+`ARCHITECTURE.md` §721 et §725, `docs/lot-lecture-jpeg.md`.
 
 | | |
 |---|---|
@@ -12,15 +12,25 @@
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
-## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : À FAIRE, SON PROMPT EST ÉCRIT
+## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
 
-`docs/prompt-aucun-oubli.md`, et la première règle de `CLAUDE.md` (sa partie « ce qui ne la tient PAS encore »).
+Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouvert), hors de son périmètre.
 
 | | |
 |---|---|
-| la cause | des listes faites de mémoire, une vérification de ce qu'on a corrigé et pas de ce qui l'emploie, une relecture critique qui n'arrive que quand il demande « t'es sûr ? » |
-| à faire | une revue indépendante avant « fini », à un seul endroit du dépôt ; un document de retour dont la forme se contrôle à la poussée sur `main` ; `rappel-dossier-chatgpt.mjs` réaligné ou retiré ; `rappel-racine.mjs` renvoyé à la première règle |
-| niveau attendu | 2 (outillage), à confirmer par `npm run niveau` |
+| le défaut | son téléphone écrit l'apostrophe typographique ’. `rappel-panne.mjs` ne reconnaît pas « je n’arrive pas » (vérifié : faux avec ’, vrai avec '), `rappel-racine.mjs` pas « n’apparait pas » ni « ne s’ouvre » |
+| le doublon | `aplatir` vit en trois copies (`grep -ln "function aplatir" scripts/*.mjs` : rappel-arrosage, rappel-panne, rappel-racine), et `test-pas-de-doublon.ts` ne lit que `src/` |
+| à faire | une seule `aplatir` qui ramène ’ à ', employée par les trois rappels ; un cas ’ dans chacune de leurs suites, rouge d'abord |
+
+## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : FAIT
+
+`docs/lot-aucun-oubli.md`, `ARCHITECTURE.md` §723.
+
+| | |
+|---|---|
+| fait | la revue indépendante (`.claude/skills/revue-des-oublis/SKILL.md`) ; le document de retour contrôlé à la poussée sur `main` (`scripts/_document-de-retour.mjs`) ; `rappel-dossier-chatgpt.mjs` retiré (muet) ; `rappel-racine.mjs` renvoyé à la première règle ; le garde de `main` qui plantait sans dépendances ferme désormais la porte |
+| à suivre | la mesure, sur trois lots : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Si elle ne tombe pas à zéro, le lui dire |
+| limite | le garde lit l'arbre, pas le commit : un document écrit et non commité compte, et ne partirait pas avec la poussée. La même limite vaut pour le code, dont le niveau se mesure aussi dans l'arbre. À trancher si elle mord : refuser une poussée dont l'arbre n'est pas propre |
 
 ## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
@@ -127,17 +137,19 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
 
-## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, LA VAGUE 2 RESTE
+## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, VAGUE 2 CODÉE, SA BATTERIE ATTEND SON « OUI »
 
 Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de chaque vague suivante : `docs/prompt-vague-suivante-doublons.md` (celui du 16 décembre, `docs/prompt-doublons-et-rustines.md`, a servi à la vague 1). L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
 
 | | |
 |---|---|
-| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11 (`ARCHITECTURE.md` §715) |
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11, devenu la première règle le 17 décembre (`ARCHITECTURE.md` §715) |
 | ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
 | ~~la vague 1, argent~~ | **close le 16 décembre à cinq fusions** : le montant d'une ligne, la lecture d'un montant écrit (`montantLu`), la ville d'une adresse (`adresseEnParties`, `src/lib/adresses.ts`), l'acompte du réglage (`echeancierDevis`), sa phrase (`phrasesDuReglage`, « à la signature », sa décision). `docs/vague-1-argent.md` |
 | ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
-| la suite | vague 2, argent encore : les dix premiers cas de `docs/doublons-et-rustines.md` (le chiffrage dont HT plus TVA ne fait pas le TTC, le paiement écrit en nombre à virgule, le prix « 1 234,56 » devenu 0, le ticket « 12/03 » lu 1 203 €, les treize lectures d'un montant tapé). Puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
+| ~~la vague 2, argent~~ | **sur `main` le 17 décembre, batterie verte** (niveau 3) : le chiffrage compte sa TVA comme le devis (`totauxAvecReduction`), le paiement reçu s'écrit tel que son refus l'a lu (`montantLu`), un nombre tapé se lit d'une seule façon (`chiffreCanonique` : « 1 234,56 » ne devient plus 0), le ticket ne colle plus les chiffres (« 12/03 »), et Ma TVA lit le paiement comme le serveur. La relecture indépendante y a ajouté le contrôle d'une ligne de devis et la ligne ouverte (§3 bis du document) ; la revue des oublis, le prix du jour de la main d'œuvre, la grille de prix, le prix dicté et la main d'œuvre TTC de la facture (§3 ter). `docs/lot-vague-2-argent.md`. Fait le 17 décembre : `test-paiements-facture-db.ts` rouge sur c1a02de, vert sur la branche ; `test-montants-tapes-e2e` rouge sur l'ancien code, vert sur la branche. Batterie entière verte (729 base, 254 navigateur) ; le devis complet, la facture, le paiement, Ma TVA et Mes prix regardés |
+| un pansement avoué de la vague 2 | `montantSaisi` (`src/lib/achat-tva.ts`) retire le « % » final parce que le champ du taux d'un ticket passe par cette lecture d'un montant. Il vaut pour tous ses champs : le total payé d'un ticket et le total hors facture prennent « 45 % » pour 45 € (relecture du 17 décembre). La lecture d'un taux existe (`tauxTvaValide`) mais refuse « 20 % » (revue des oublis du 17 décembre). À retirer quand la règle des taux (cas 5) lira le « % » : le champ du taux la prendra, et `montantSaisi` ne lira plus que des montants |
+| la suite | le cas 5 (onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA, la grille de prix), puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
 | ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`**, avec le lot des devis reçus : suites base 722/722, navigateur 246/247 (le seul rouge, le logo ci-dessous, vert rejoué sur `main` et sur le lot), connexion derrière un proxy verte (`docs/vague-1-argent.md` §6) |
 | ~~le logo, une fois rouge~~ | rouge une fois dans la batterie du 16 décembre. Suivi à UN seul endroit : l'entrée « `test-placer-mon-logo-e2e` ROUGIT… », plus haut. **Cause trouvée et corrigée le 17 décembre 2026** : la bibliothèque des PDF lisait mal une petite photo JPEG (`ARCHITECTURE.md` §721, `embarquerImage`) |
 

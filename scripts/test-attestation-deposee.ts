@@ -104,7 +104,7 @@ async function main() {
 
   // **Un fichier coupé en route** (un envoi interrompu, une copie abîmée) :
   // pdf-lib 1.17.1 refusait de l'ouvrir deux fois sur trois, par hasard plus
-  // que par règle. Sa reprise (17 décembre 2026, `ARCHITECTURE.md` §723)
+  // que par règle. Sa reprise (17 décembre 2026, `ARCHITECTURE.md` §725)
   // répare ce qu'elle peut et rend ce qui reste : coupée à moitié, une
   // attestation de deux pages passait avec une seule, et partait ainsi chez
   // chaque client. Le refus est désormais la règle de cette porte, et chaque

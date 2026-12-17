@@ -67,14 +67,21 @@ Contrôles exigés : npm run verifier:avant-fusion, dont les suites …
 
 Pour voir le niveau d'un lot sans pousser : `npm run niveau`.
 
+**Et un lot de niveau 2 ou 3 part avec son document de retour** (17 décembre
+2026) : sans `docs/lot-<nom>.md` à cinq sections dans son diff, la poussée est
+refusée, gabarit à l'appui (`CLAUDE.md` §2 bis, `scripts/_document-de-retour.mjs`).
+Un lot de niveau 1 n'en a pas besoin.
+
 ## Niveau 1 — ce qui ne s'exécute pas
 
 `docs/`, `appli/`, un `.md` : relire le rendu suffit.
 
 **Pendant qu'on écrit**, quel que soit le niveau : les suites du domaine
-touché, à la main — `npx tsx scripts/test-<la-suite>.ts`. Un contrôle joué en
-boucle sur ce qu'on vient d'écrire vaut mieux qu'une batterie jouée une fois à
-la fin.
+touché, à la main — `npx tsx scripts/test-<la-suite>.ts`, **contre une base
+montée**, et les suites navigateur des écrans touchés, sans lui demander
+(`CLAUDE.md`, la première règle, point 3 : sa demande de vrais tests du
+17 décembre 2026). Un contrôle joué en boucle sur ce qu'on vient d'écrire vaut
+mieux qu'une batterie jouée une fois à la fin.
 
 ## Niveau 2 — un lot à impact BORNÉ
 

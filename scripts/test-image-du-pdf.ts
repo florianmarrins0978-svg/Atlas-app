@@ -8,7 +8,7 @@
 // `test-placer-mon-logo-e2e` tombait ainsi une batterie sur deux, « illisible
 // par le lecteur du PDF » : la même image, lue au mauvais octet. La
 // bibliothèque est depuis sa reprise maintenue, `@cantoo/pdf-lib`, qui lit à
-// la bonne place (`ARCHITECTURE.md` §721 et §723).
+// la bonne place (`ARCHITECTURE.md` §721 et §725).
 //
 // Le hasard de la réserve ne se rejoue pas : chaque fichier se pose ici, de
 // façon sûre, au milieu d'un bloc plus grand, derrière un leurre quand il en

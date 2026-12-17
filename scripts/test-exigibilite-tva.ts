@@ -200,6 +200,22 @@ cas("un montant qui n'en est pas un est refusé", () => {
   }
 });
 
+cas("UN MONTANT TAPÉ SE LIT PAR LA RÈGLE DES MONTANTS (vague 2 des doublons, 17 décembre 2026)", () => {
+  // Le refus lisait le texte en décimal, le dépôt l'écrivait en nombre à
+  // virgule : « 1e3 » et « 0x10 » passaient le refus et s'écrivaient 1 000 € et
+  // 16 €, « 0,004 » passait et s'écrivait 0,00 €. Une seule lecture désormais,
+  // `montantLu`, pour juger comme pour écrire.
+  for (const montant of ["1e3", "0x10", "12/03", "0,004"]) {
+    assert.ok(refusDuPaiement(FACTURE, [], { date: "2026-08-20", montant }), `« ${montant} » a été accepté`);
+  }
+  for (const montant of ["1 234,56", "1 234,56", "8 €", "1,005"]) {
+    assert.equal(refusDuPaiement(FACTURE, [], { date: "2026-08-20", montant }), null, `« ${montant} » a été refusé`);
+  }
+  // Le demi-centime se juge arrondi, comme il s'écrit : 1 440,004 € n'est pas
+  // plus que le reste dû de 1 440,00 €.
+  assert.equal(refusDuPaiement(FACTURE, [], { date: "2026-08-20", montant: "1440,004" }), null);
+});
+
 cas("une date qui n'en est pas une est refusée", () => {
   for (const date of ["", "20/08/2026", "2026-8-5"]) {
     assert.ok(refusDuPaiement(FACTURE, [], { date, montant: "100.00" }), `« ${date} » a été acceptée`);

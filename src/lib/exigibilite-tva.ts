@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { montantLu } from "./import-tarifs";
 
 /**
  * Quand la TVA d'une facture devient exigible — et ce qu'un paiement partiel
@@ -174,20 +175,14 @@ export function refusDuPaiement(
   dejaRegles: readonly Paiement[],
   neuf: Paiement
 ): string | null {
-  // **`new Decimal("zéro")` LÈVE, il ne rend pas NaN.** Un montant illisible
-  // ferait donc sortir une exception d'une action serveur — et Next.js la
-  // remplace en production par un identifiant opaque : le patron lirait « une
-  // erreur est survenue » là où on voulait lui dire ce qui cloche
-  // (`AGENTS.md`). Le refus doit rester une VALEUR DE RETOUR, toujours.
-  let montant: Decimal;
-  try {
-    montant = new Decimal(String(neuf.montant ?? "").replace(",", ".") || "0");
-  } catch {
-    return "Le montant reçu doit être un nombre positif.";
-  }
-  if (!montant.isFinite() || montant.lessThanOrEqualTo(0)) {
-    return "Le montant reçu doit être un nombre positif.";
-  }
+  // **Lu par la règle d'un montant tapé** (`montantLu`, vague 2 des doublons,
+  // 17 décembre 2026), celle avec laquelle le dépôt l'écrit : ce refus lisait
+  // « 1,005 » 1,01 € quand le dépôt écrivait 1,00 €, et laissait passer
+  // « 1e3 » ou « 0x10 ». Illisible, nul ou négatif, il ne se lit pas, et le
+  // refus reste une VALEUR DE RETOUR (`AGENTS.md`).
+  const lu = montantLu(String(neuf.montant ?? ""));
+  if (lu === null) return "Le montant reçu doit être un nombre positif.";
+  const montant = new Decimal(lu);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) {
     return "La date du règlement manque, ou n'est pas une date.";
   }

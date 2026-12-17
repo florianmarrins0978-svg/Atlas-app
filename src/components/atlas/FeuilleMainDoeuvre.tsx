@@ -15,6 +15,7 @@ import {
 import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
+import { montantLu } from "@/lib/import-tarifs";
 import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
@@ -148,7 +149,10 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
 
   const alaJournee = qui !== null && aLaJournee(qui.unite);
   const sesGars = qui !== null && seCompteEnHommes(qui.unite);
-  const tarifLu = quantiteTapee(tarif);
+  // **Le prix du jour se lit comme tout montant tapé** (`montantLu`, vague 2
+  // des doublons, 17 décembre 2026). Lu comme une quantité, qui retire tout ce
+  // qui n'est pas chiffre, « 12/03 » valait 1 203 € le jour et « 1e3 » 13 €.
+  const tarifLu = montantLu(tarif);
   // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
   // vide laisse la ligne à chiffrer. Le serveur relit la même case.
   const alEcran =
@@ -160,14 +164,14 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
           hommes: hommesDuPartenaire,
           margeTapee,
         });
-  const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu === null ? null : String(tarifLu));
+  const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu);
   const ligne = alEcran === null ? sonEquipe : alEcran.ligne;
   const montant = alEcran === null ? montantDeLaMainOeuvre(sonEquipe) : alEcran.montant;
   const choixDeLaFeuille: ChoixDeMainOeuvre | null =
     ligne === null
       ? null
       : qui === null || alEcran === null
-        ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu === null ? null : String(tarifLu) }
+        ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu }
         : {
             qui: "partenaire",
             prixId: qui.id,
@@ -183,7 +187,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const question: QuestionMainOeuvre = {
     total: montant ?? "0",
     detail: "",
-    prixJourHomme: tarifLu === null ? "" : String(tarifLu),
+    prixJourHomme: tarifLu ?? "",
     travaux: travaux.map((t) => ({ cle: t.id, libelle: t.libelle, part: 0, grille: null, prixSurUneLigne: t.montant })),
     engins: [],
     hommes,
@@ -197,7 +201,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
       ? alEcran.calcul
       : tarifLu === null
         ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
-        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(tarifLu)} €`;
+        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`;
 
   function choisir(p: PrixDePartenaire) {
     setQui(p);

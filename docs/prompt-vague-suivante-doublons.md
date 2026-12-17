@@ -8,7 +8,7 @@ Ce texte vient de la session Claude qui a fait la vague 1 des doublons (16 et 17
 
 Tout est sur `main`. Rien à fusionner d'une autre branche.
 
-- Le robinet est fermé : `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exporté deux fois dans `src/` (et une copie locale d'une fonction exportée ailleurs). Sa dette, dans `scripts/_doublons.mjs`, ne peut que baisser. `scripts/garde-doublons.mjs` avertit à l'écriture. CLAUDE.md §0, invariant 11.
+- Le robinet est fermé : `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exporté deux fois dans `src/` (et une copie locale d'une fonction exportée ailleurs). Sa dette, dans `scripts/_doublons.mjs`, ne peut que baisser. `scripts/garde-doublons.mjs` avertit à l'écriture. CLAUDE.md, la première règle : depuis le 17 décembre, une vague se termine par le skill `revue-des-oublis` et un document `docs/lot-<nom>.md` à cinq sections, dont la poussée sur `main` contrôle la forme (`docs/lot-aucun-oubli.md`).
 - **Corrigé** : 7 cas (2 au lot fournisseurs, 5 à la vague 1, argent). Le tableau « Déjà corrigé » de `docs/doublons-et-rustines.md` dit ce que chaque correction a supprimé.
 - **Reste** :
   - le compteur : **53 noms exportés en double dans 120 fichiers, 54 copies locales (103 copies)** ;
@@ -36,8 +36,8 @@ Tout est sur `main`. Rien à fusionner d'une autre branche.
      1. la liste de **tous** ceux qui employaient une version supprimée ou la version gardée : `grep -rln "<le nom>" src/`, plus une recherche du calcul lui-même (le concept, pas seulement le nom) ;
      2. pour chacun, **les suites qui l'éprouvent** : `grep -ln "<le fichier ou la fonction>" scripts/test-*.ts`. Un appelant qu'aucune suite n'éprouve : tu lui en écris une, ou tu le dis noir sur blanc ;
      3. tu les **joues toutes**, plus `tsc`, le lint et les gardes (`test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`) ;
-     4. les suites navigateur des écrans de ces appelants (`npm run test:e2e -- --seulement "<motifs>"`) demandent un serveur, donc **son « oui »** : une ligne pour le demander, ou bien elles se jouent dans la batterie de fin de vague, et tu le dis ;
-     5. dans le document de retour, une colonne **« ce qui a été rejoué pour voir que rien n'a cassé ailleurs »**, avec les suites et leur résultat, correction par correction ;
+     4. les suites navigateur des écrans de ces appelants (`npm run test:e2e -- --seulement "<motifs>"`) se jouent aussi, contre la base montée, sans lui demander : sa règle du 17 décembre 2026, *« que tu montes une base et que tu me fasses de vrais tests »* (CLAUDE.md, la première règle, point 3). Seule la batterie de fin de vague garde son « oui » ;
+     5. dans le document de retour, la section **« Ce que chaque modification peut casser ailleurs »** (CLAUDE.md §2 bis) : correction par correction, le même défaut ailleurs, qui l'emploie, chacun avec sa commande, et les suites jouées avec leur résultat ;
    - la dette de `scripts/_doublons.mjs` baisse du nombre exact de noms disparus ;
    - si un chiffre change sur un document déjà envoyé, c'est accepté (sa décision plus haut), mais dis-le dans le document de retour.
 3. Une correction qui ne supprime rien dit pourquoi, dans le commit et dans le document. Une correction qui résiste sort de la vague, elle ne retient pas les autres.
@@ -59,7 +59,7 @@ Rien hors des cas de ta vague (CLAUDE.md §0, point 5). Ni les noms internes (`d
 
 ## Ce qu'on lui rend
 
-- `docs/vague-<n>-<domaine>.md` et sa page (`node scripts/md-en-page.mjs`), **envoyé**. Modèle : `docs/vague-1-argent.md`. Un verdict par cas, le fichier qui le fonde, **ce que la correction a supprimé**, **ce qui a été rejoué pour voir que rien n'a cassé ailleurs**, ce qui a été fait autrement, les chiffres de la batterie, ce qui reste.
+- `docs/lot-vague-<n>-<domaine>.md` (le nom compte : la poussée sur `main` ne lit que `docs/lot-*.md`) et sa page (`node scripts/md-en-page.mjs`), **envoyé**. Un verdict par cas, le fichier qui le fonde, **ce que la correction a supprimé**, ce qui a été fait autrement, les chiffres de la batterie, ce qui reste, et les cinq sections de CLAUDE.md §2 bis : la demande, les inventaires, ce que chaque modification peut casser ailleurs, la revue indépendante (le skill `revue-des-oublis`, lancé une fois les trois premières écrites), la mesure. Modèles : `docs/vague-1-argent.md` pour le verdict, `docs/lot-aucun-oubli.md` pour les sections.
 - `docs/doublons-et-rustines.md` : les lignes barrées avec leur date, le compteur mis à jour.
 - À lui, cinq lignes : ce qui est fait, ce qui reste, le compteur avant et après.
 

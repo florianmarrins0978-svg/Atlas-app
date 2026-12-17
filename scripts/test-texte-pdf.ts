@@ -26,7 +26,7 @@ import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf
  *
  * Le premier cas confronte `pdf-lib` au caractère BRUT. La bibliothèque d'avant
  * (1.17.1) le refusait, et le devis ne partait pas ; celle d'aujourd'hui, sa
- * reprise `@cantoo/pdf-lib` (17 décembre 2026, `ARCHITECTURE.md` §723), écrit
+ * reprise `@cantoo/pdf-lib` (17 décembre 2026, `ARCHITECTURE.md` §725), écrit
  * « ? » à sa place, sans un mot. Le garde-fou garde donc sa raison d'être,
  * retournée : sans lui, le devis part, et il dit « ? 80 cm ». Si un jour la
  * bibliothèque écrivait autre chose, ce cas rougirait et dirait que la
