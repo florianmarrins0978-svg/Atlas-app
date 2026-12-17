@@ -12,6 +12,16 @@
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
+## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : À FAIRE, SON PROMPT EST ÉCRIT
+
+`docs/prompt-aucun-oubli.md`, et la première règle de `CLAUDE.md` (sa partie « ce qui ne la tient PAS encore »).
+
+| | |
+|---|---|
+| la cause | des listes faites de mémoire, une vérification de ce qu'on a corrigé et pas de ce qui l'emploie, une relecture critique qui n'arrive que quand il demande « t'es sûr ? » |
+| à faire | une revue indépendante avant « fini », à un seul endroit du dépôt ; un document de retour dont la forme se contrôle à la poussée sur `main` ; `rappel-dossier-chatgpt.mjs` réaligné ou retiré ; `rappel-racine.mjs` renvoyé à la première règle |
+| niveau attendu | 2 (outillage), à confirmer par `npm run niveau` |
+
 ## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.

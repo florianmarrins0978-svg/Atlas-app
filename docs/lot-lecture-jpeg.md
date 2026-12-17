@@ -89,6 +89,17 @@ Aucun échec de rendu. Aucun texte, aucun montant, aucun nombre de pages ne chan
 
 Aucune limite de poids ne s'applique à un PDF qui part. Le plus lourd des essais, le plan d'arrosage, passe de 658 à 736 Ko.
 
+## Comment les listes ont été tirées
+
+Chaque liste vérifiée ici sort du code par une commande, pas de mémoire.
+
+| La liste | La commande | Le résultat |
+|---|---|---|
+| les portes qui ouvrent un PDF existant | `grep -rnE "PDFDocument\.load\(\|\.embedPdf\(" src/` | 6 : Factur-X, la protection, l'attestation déposée, l'attestation jointe, le dossier du comptable deux fois |
+| les portes d'une image ou d'une police | `grep -rnE "\.embedJpg\(\|\.embedPng\(\|\.embedFont\(" src/` | les images par `embarquerImage` seule ; les polices dans 8 fichiers, toutes chargées par le fontkit de la reprise |
+| les fabricants de PDF | `grep -rl 'from "pdf-lib"' src/ \| xargs grep -l "\.save("` | 13 fichiers ; 11 fabriquent pendant les suites base, les 2 autres (mise en demeure, jours travaillés) ont été composés à part |
+| les PDF comparés | un crochet sur l'enregistrement de chaque PDF, pendant `npm test`, avant puis après | 2 416 PDF, 113 suites |
+
 ## Ce que le prompt disait de faux
 
 | Ce qu'il disait | Ce qui est vrai |

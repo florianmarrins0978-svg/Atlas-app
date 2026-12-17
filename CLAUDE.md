@@ -4,6 +4,54 @@ Ce fichier est lu au début de **chaque** conversation. Ce qui n'y figure pas �
 ou dans les documents qu'il désigne — n'existe pas : aucune décision ne doit
 reposer sur le souvenir d'un échange précédent.
 
+## LA PREMIÈRE RÈGLE : pas de doublon, pas de rustine, la racine, et chaque modification vérifiée ailleurs
+
+**Sa demande du 17 décembre 2026, pour qu'elle soit la première chose que
+toute session lit :** *« je ne veux pas de doublons, de rustine, et chaque
+correction doit être faite à la racine avec des vérifications. Dès qu'il y a
+une modification, il doit y avoir une vérification que ça n'ait pas cassé
+quelque chose d'autre ailleurs. »* (« rustine » : sa dictée a écrit
+« routine ».) Elle prolonge celle du 16 décembre :
+*« même si je n'écris pas de corriger à la racine, que ça soit une règle
+stricte »*. Elle vaut qu'il l'écrive ou non, et elle passe avant tout le reste
+de ce fichier.
+
+1. **Pas de doublon.** Avant d'écrire une règle, une fonction, un contrôle,
+   un rappel ou un paragraphe, on cherche s'il existe (le nom ET le calcul).
+   Une seconde version d'une règle est une rustine. Le 16 décembre, quatre des
+   six causes d'une journée de corrections étaient une règle écrite deux fois
+   ou un défaut recouvert, rappel sous les yeux.
+2. **Pas de rustine : la racine.** On corrige là où le défaut part, pas là où
+   il se voit, et l'on retire ce qui compensait. Une correction qui ne
+   supprime rien dit pourquoi. Quand la racine est hors d'atteinte :
+   `pansement assumé : <la raison>` et une entrée dans `TODO.md` (§4 quater).
+3. **Chaque modification est suivie, tout de suite, de la vérification de ce
+   qu'elle peut casser AILLEURS**, et pas seulement de ce qu'elle corrige :
+   - qui emploie ce qui a été touché : `npm run niveau` (les points d'entrée
+     et les écrans atteints) et la recherche de ses appelants ;
+   - les suites de ces appelants, jouées à la main
+     (`npx tsx scripts/test-<…>.ts`), et `npx tsc --noEmit` ;
+   - le résultat se dit, rouge compris. Ce qui n'a pas pu être vérifié se dit
+     « pas vérifié », jamais « ça marche ».
+
+   Cela ne remplace pas le contrôle de fin de lot (§0, point 3), et ne lance
+   aucune batterie sans son « oui » (§5).
+4. **Une liste de ce qu'on vérifie se tire du code par une commande, jamais
+   de mémoire**, et la commande s'écrit avec son résultat. Le 17 décembre, un
+   prompt a listé 8 PDF, puis 24 : le code en sortait davantage, et c'est lui
+   qui a dû demander deux fois « t'es sûr ? ».
+
+**Ce qui la tient aujourd'hui :** `scripts/test-pas-de-doublon.ts` (batterie :
+un nom de fonction exportée, un seul fichier de `src/`, et une dette qui ne
+fait que baisser), `scripts/garde-doublons.mjs` (avertit à l'écriture),
+`scripts/rappel-racine.mjs` (la rappelle dès qu'il signale un défaut, avec ou
+sans « corrige »), `scripts/test-pas-de-pansement.ts`, et `npm run niveau`.
+L'inventaire de ce qui reste : `docs/doublons-et-rustines.md`.
+
+**Ce qui ne la tient PAS encore :** rien n'oblige à vérifier ailleurs après
+chaque modification, ni ne relit un lot avant qu'il soit dit fini. Le lot qui
+doit le faire est décrit dans `docs/prompt-aucun-oubli.md`.
+
 @AGENTS.md
 @.claude/rules/testing.md
 @.claude/rules/migrations.md
@@ -53,19 +101,8 @@ jamais.*
     la disparition de la porte du devis (14 septembre 2026). Si l'écran ne peut
     pas s'ouvrir ici, on dit « pas vérifiable ICI » — jamais une affirmation.
 11. **Toute correction se fait à la racine et sans doublon, qu'il écrive « à
-    la racine » ou non.** Sa demande du 16 décembre 2026 : *« même si je
-    n'écris pas de corriger à la racine, que ça soit une règle stricte »*. Ce
-    jour-là, quatre des six causes d'une journée de corrections étaient une
-    règle écrite deux fois ou un défaut recouvert, rappel sous les yeux.
-    Avant d'écrire une règle, on cherche si elle existe (le nom ET le calcul) ;
-    une seconde version d'une règle est une rustine, et une correction qui ne
-    supprime rien dit pourquoi. Ce qui le tient :
-    `scripts/test-pas-de-doublon.ts` (batterie : un nom de fonction exportée,
-    un seul fichier de `src/`, et une dette qui ne fait que baisser),
-    `scripts/garde-doublons.mjs` (avertit à l'écriture),
-    `scripts/rappel-racine.mjs` (rappelle la règle dès qu'il signale un
-    défaut, avec ou sans « corrige ») et `scripts/test-pas-de-pansement.ts`.
-    L'inventaire de ce qui reste : `docs/doublons-et-rustines.md`.
+    la racine » ou non.** C'est LA PREMIÈRE RÈGLE, en tête de ce fichier,
+    avec ce qui la tient et ce qui ne la tient pas encore.
 
 **Ce qui ne dépend pas de la bonne volonté** : `scripts/garde-fusion-main.mjs`
 calcule le niveau de risque sur le diff et refuse une poussée vers `main` dont
