@@ -195,8 +195,8 @@ cas("tout accent se lit sur tout fond, même du blanc sur du blanc", () => {
 
 cas("un accent illisible se fonce sur un fond clair, s'éclaircit sur un sombre, et garde sa teinte", () => {
   // 13 à 14 accents sur 25 documents lus se perdaient sur leur fond
-  // (`docs/essais-photo-reprend-le-logo.md` §5) : l'accent écrit « ÉMETTEUR »
-  // et « CLIENT » (`document-commun.ts`), qui disparaissaient du devis.
+  // (`docs/essais-photo-reprend-le-logo.md` §5) : l'accent écrit « CLIENT »
+  // et « LIEU DES TRAVAUX » (`document-commun.ts`), qui disparaissaient du devis.
   const pale = "#f2dc9a";
   const fonce = accentLisible(pale, "#ffffff");
   assert.notEqual(fonce, pale);

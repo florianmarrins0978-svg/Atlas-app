@@ -99,7 +99,7 @@ function couleurHexa(hexa: string): RGB {
 // et là seulement.
 const PALETTE = {
   encre: couleursDocument.encre,
-  titrePartie: couleursDocument.accent, // « ÉMETTEUR » / « CLIENT »
+  titrePartie: couleursDocument.accent, // « CLIENT », « LIEU DES TRAVAUX »
   traitClair: "#e2ded3", // --paper-warm — un filet, pas une écriture
   papier: couleursDocument.papier, // le devis n'est pas sur du blanc
 } as const;

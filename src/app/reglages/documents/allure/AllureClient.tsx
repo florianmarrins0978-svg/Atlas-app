@@ -540,12 +540,13 @@ export default function AllureClient({
             // **CETTE PHRASE A PROMIS DEUX FOIS CE QUE LE PDF NE FAIT PAS.** Le
             // total d'abord (corrigé le 7 septembre 2026), puis « le trait sous
             // le titre » : `document-commun.ts` le trace à l'encre claire. Seuls
-            // les intitulés « Émetteur » et « Client » et la remise prennent
-            // l'accent (`titrePartie`). Une aide qui annonce ce que le document
-            // ne fait pas se paie à la première capture : il change l'accent,
-            // regarde son devis, et croit à une panne (sa planche du
-            // 26 octobre 2026).
-            aide="Les intitulés « Émetteur » et « Client », et la remise quand il y en a une."
+            // les intitulés « Client » et « Lieu des travaux » et la remise
+            // prennent l'accent (`titrePartie`) ; « Émetteur » n'est plus
+            // imprimé depuis le 25 août 2026, et l'aide l'a promis jusqu'au
+            // 17 décembre. Une aide qui annonce ce que le document ne fait pas
+            // se paie à la première capture : il change l'accent, regarde son
+            // devis, et croit à une panne (sa planche du 26 octobre 2026).
+            aide="Les intitulés « Client » et « Lieu des travaux », et la remise quand il y en a une."
             rapides={TEINTES_ACCENT.map((t) => [t.teinte, t.nom])}
             onChoisir={(v) => poserAllure({ accent: v })}
           />

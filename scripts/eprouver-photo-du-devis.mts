@@ -173,7 +173,7 @@ try {
   );
 
   // Le papier blanc teinté par la lumière, et un doré trop pâle pour écrire
-  // « ÉMETTEUR » (17 décembre 2026, `docs/essais-photo-reprend-le-logo.md` §5).
+  // « CLIENT » (17 décembre 2026, `docs/essais-photo-reprend-le-logo.md` §5).
   const e = await photographier({}, "accent-pale", { fond: "#F2ECE0", accent: "#F2DC9A" });
   console.log("  l'écran :", e.texte);
   verifier(/couleur d.accent est ajustée pour rester lisible/.test(e.texte), "l'écran dit que l'accent est ajusté");

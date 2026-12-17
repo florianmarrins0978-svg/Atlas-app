@@ -428,7 +428,7 @@ export function Feuille({
         </span>
       </p>
       <p className="mb-1 mt-[9px] text-[13px] font-bold tracking-[0.1em]" style={{ color: allure.accent }}>
-        ÉMETTEUR et CLIENT
+        CLIENT et LIEU DES TRAVAUX
       </p>
       {["Taille de haie", "Évacuation des déchets"].map((l) => (
         <div

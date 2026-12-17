@@ -14,6 +14,10 @@ Et, devant la question de la planche pour l'accent et le papier :
 
 > « Montre moi des exemple que je comprenne bien, Photo pas besoin de planche »
 
+Puis, après le récapitulatif qui mettait trois défauts de côté :
+
+> « Fait les corrections »
+
 Les exemples sont pour la question du bas de page, toujours ouverte. « Photo pas besoin de planche » est lu comme : corriger le papier et l'accent sans planche. S'il voulait dire « laisse tomber », la correction se retire d'un commit.
 
 Le défaut corrigé vient de `TODO.md` (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (`docs/essais-photo-reprend-le-logo.md` §5) : 8 bas de page portaient le SIRET, l'adresse ou le RCS du document photographié, 5 lignes de paiement un IBAN, et la photo les écrivait dans ses réglages.
@@ -34,13 +38,14 @@ Le défaut corrigé vient de `TODO.md` (16 décembre 2026), relevé par le banc 
 | Trouvé par la seconde revue : un accent blanc lu sur du blanc ; une couleur de planning noire sur une apparence sombre | **se corrigent** : la règle des chartes s'arrêtait au premier pas. Les huit chartes ne changent pas d'un caractère | `chartes.ts` (`detacher`) |
 | « Repris : vos couleurs » quand seul l'accent était pris | **dit ce qui a été pris** : « votre couleur d’accent », « votre fond de page », ou « vos couleurs » | `lire-allure-devis.ts` |
 | Les trois imports morts du PDF | **retirés** | `document-commun.ts` |
+| Sur ton « Fait les corrections » : l'écran de l'allure promettait « Émetteur » en couleur d'accent, que le devis n'imprime plus depuis le 25 août | **dit « Client » et « Lieu des travaux »**, aux mêmes places | `AllureClient.tsx`, `pieces.tsx` |
 | La batterie | **attend ton « oui »** (niveau 3 : le devis) | |
 
 ## Les inventaires
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `npm run niveau` (« fichier(s) dans ce lot ») | 46 |
+| fichiers du lot | `npm run niveau` (« fichier(s) dans ce lot »), recompté après le dernier commit | 35 |
 | écrans atteints | `npm run niveau` | 87 ; celui de la photo : `/reglages/documents/allure` ; celui des pastilles : `/reglages/documents/conditions` |
 | points d'entrée atteints | `npm run niveau` | 175, par `src/lib/civilite.ts` (un mot `export` ajouté) ; 112 par `document-commun.ts` |
 | écritures des moyens de paiement en base | `git grep -n "moyensPaiement:" -- src/server/repositories`, puis `src/server/repositories/entreprises.ts:323` lu | 6 : `mettreAJourEntreprise`, par `normaliserConditions` (la photo, l'assistant, les pastilles) ; la création du compte, déjà fermée par `estUnMoyenAccepte` (`creation-compte.ts:167`) ; 4 copies de la valeur de l'entreprise sur un devis ou une facture (`devis.ts:297`, `:744`, `factures.ts:2135`, `:2162`) |
@@ -82,6 +87,7 @@ Le défaut corrigé vient de `TODO.md` (16 décembre 2026), relevé par le banc 
 | `accentLisible` (`src/lib/allure-documents.ts:374`) et son seuil `CONTRASTE_ACCENT_MINIMAL` (`:214`), calculé sur les paires que l'écran propose | une autre correction d'accent : `git grep -n "accentLisible(" -- src` : la photo seule ; le nuancier n'y passe pas, c'est sa décision | `git grep -n "accentLisible(" -- src scripts` : 7 lignes | `npx tsx scripts/test-allure-documents.ts` : 3 rouges avant, puis la grille de 11 fonds sur 12 accents, rouge avant (`#ffffff` sur `#ffffff`), vert après ; aucune paire proposée ne bouge |
 | `detacher` ne lit plus sa borne que du côté où il va (`src/lib/chartes.ts:268`) | la même boucle ailleurs : `git grep -n "i \* 0.005" -- src` : 1, la sienne | `git grep -n "detacher(" -- src` : 13 lignes ; `git grep -lE "(lib/\|\./\|\.\./)chartes\"" -- src` : 22 fichiers | l'ancienne et la nouvelle comparées sur 131 072 appels (4 096 couleurs, les 8 chartes, deux seuils, deux sens) : 16 changent, tous du noir ou du blanc purs ; les 8 chartes rendent les mêmes variables au caractère près. `npx tsx scripts/test-chartes-lisibles.ts` : 17 sur 17 |
 | la photo ne pose qu'un fond sombre (`lire-allure-devis.ts:211`), l'accent se mesure à l'écriture contre le fond qui s'imprimera (`:324`), les réserves deviennent une liste (`:69`, composée à `:382`), et « Repris » dit ce qui a été pris (`:364`) | `git grep -n "\.reserve\b" -- src/app/reglages/documents` : l'écran (`AllureClient.tsx:149` et `:262`), qui lit la phrase composée ; son type ne change pas (`actions.ts:643`) | `git grep -n "reprendreAllureLue(" -- src scripts` : 3 | `npx tsx scripts/test-lecture-allure-devis.ts` : 10 rouges avant, 0 après ; `npx tsx scripts/test-allure-photo-db.ts` : 2 rouges sur 9, puis 1 sur 12 (le libellé), 12 sur 12 après ; le geste : 14 constats, « ✅ 0 échec » |
+| l'écran de l'allure ne promet plus « Émetteur » : l'aide de l'accent dit « Les intitulés « Client » et « Lieu des travaux », et la remise quand il y en a une. » (`src/app/reglages/documents/allure/AllureClient.tsx:549`), l'aperçu « CLIENT et LIEU DES TRAVAUX » (`src/app/reglages/documents/pieces.tsx:431`), aux mêmes places ; deux commentaires suivent (`document-commun.ts:102`, `eprouver-photo-du-devis.mts:175`) | un autre texte qui promet « Émetteur » : `git grep -n -i "émetteur" -- 'src/*.tsx' 'src/*.ts'` : 4 lignes, trois commentaires du devis et « vos documents n'ont pas d'émetteur » (`IdentiteClient.tsx:359`), qui parle du nom de l'entreprise, juste | `git grep -n "CLIENT et LIEU\|Lieu des travaux »" -- src` : 3 lignes, l'aide et l'aperçu ; l'écran `/reglages/documents/allure` | les 9 suites navigateur qui ouvrent `/reglages/documents` (`npm run test:e2e -- --seulement "…"`) : « 9/9 suites réussies » ; l'écran regardé avec `npm run voir -- /reglages/documents/allure --large` : les deux phrases à leur place |
 
 Et partout : `npx tsc --noEmit` à 0 erreur, `npx eslint --max-warnings 0` sur les 19 fichiers de code du lot sans un avertissement, `npx tsx scripts/test-couches.ts`, `npx tsx scripts/test-pas-de-pansement.ts`, `npx tsx scripts/test-pas-de-code-mort.ts`, `npx tsx scripts/test-pas-de-doublon.ts`, `npx tsx scripts/test-aucun-tiret.ts` verts, `npm run verifier:memoire` « cohérente ».
 
@@ -149,10 +155,7 @@ Un autre agent a relu ce que la correction ajoutait, sans mes conclusions. Onze 
 | **Les valeurs déjà écrites par d'anciennes photos** (un IBAN ou une adresse d'un autre) restent en base. À regarder sur ton écran des conditions | toi, sur ton espace |
 | **Préexistant** : deux règles du téléphone (`import-pieces.ts:204`, plus stricte) et deux listes des voies (`commune-adresse.ts`). Inscrits à l'inventaire des doublons | la vague des doublons |
 | **Préexistant** : `test-agent-gestes` est au plafond du limiteur, un cas de plus fait rougir un voisin | un lot à part, `TODO.md` |
-| **Préexistant** : la page d'un document tourne sans fin sur une ligne de tableau sans en-tête (`scripts/md-en-page.mjs:204`) ; ce document en portait une, réparée | un lot à part, `TODO.md` |
-| **Préexistant** : `npm run voir`, juste après le démarrage du serveur, a rendu la porte d'entrée à la place de l'écran demandé, avec un code 0 | un lot à part, `TODO.md` |
 | La lecture d'une VRAIE photo par un vrai modèle | pas vérifiable ICI ; à jouer sur ton espace |
-| **Préexistant** : l'écran de l'allure dit encore « Émetteur » (l'aide de l'accent, `AllureClient.tsx:548`, et l'aperçu, `pieces.tsx:431`), que le devis n'imprime plus depuis le 25 août. Vu avec `npm run voir -- /reglages/documents/allure --large` | toi : ce sont des mots de ton écran |
 | Deux planches recopient l'ancienne règle de l'encre (`appli/soignee/reglages-documents.html:1028`, `appli/allure-mieux-rangee.html:239`). Elles ne diffèrent de l'appli que sur un fond moyen ; ce sont des maquettes, pas l'appli | à refaire seulement si on y revient |
 
 ## La batterie
@@ -163,5 +166,5 @@ Pas jouée : elle attend ton « oui ».
 
 - trouvé par la revue : 14 (13 vrais : 10 corrigés, 3 laissés ouverts avec leur raison, F3, F5, F7 ; 1 écarté, F14)
 - trouvé par la seconde revue, sur la correction du papier et de l'accent : 11 (11 vrais : 10 corrigés, 1 décision gardée et dite, S4)
-- trouvé en corrigeant : 5 (la franchise de 2027 dans l'import des pièces ; le plafond du limiteur dans `test-agent-gestes` ; `npm run voir` qui photographie la porte d'entrée sans le dire quand le serveur vient de démarrer ; l'écran de l'allure qui dit encore « Émetteur » ; la page d'un document qui tourne sans fin sur une ligne de tableau sans en-tête. Les trois derniers laissés ouverts dans `TODO.md` : ce sont d'autres sujets)
+- trouvé en corrigeant : 5 (la franchise de 2027 dans l'import des pièces ; le plafond du limiteur dans `test-agent-gestes` ; `npm run voir` qui photographie la porte d'entrée sans le dire quand le serveur vient de démarrer ; l'écran de l'allure qui dit encore « Émetteur » ; la page d'un document qui tourne sans fin sur une ligne de tableau sans en-tête. « Émetteur » corrigé dans ce lot, sur ton « Fait les corrections » ; la page sans fin et `npm run voir` corrigés dans le lot de l'outillage, `docs/lot-outillage-voir-et-pages.md` ; le plafond du limiteur reste ouvert dans `TODO.md`)
 - trouvé par le patron après livraison : 0
