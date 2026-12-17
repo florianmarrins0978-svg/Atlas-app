@@ -19,6 +19,14 @@ Le serveur doit tourner (`npm run dev`). La commande se connecte, franchit
 l'acceptation des documents, attend que l'écran soit posé, rend le texte et
 écrit l'image dans `/tmp/atlas-vu`.
 
+**Et elle échoue, code 1 et une phrase, quand elle n'atteint pas l'écran
+demandé** : une connexion refusée, le code de la double vérification, ou
+toute autre adresse que celle demandée (la porte, l'adresse à vérifier, un
+renvoi) ; elle nomme les deux. Les documents à accepter, elle les franchit. Un échec de `voir` n'est donc jamais un constat sur
+l'écran : c'est une mesure impossible. Jusqu'au 17 décembre 2026, sur un
+serveur qui venait de démarrer, elle photographiait la porte avec un code 0
+(`scripts/test-voir-un-ecran-e2e.ts`).
+
 ## Pourquoi elle existe
 
 **Sa colère du 14 septembre 2026 :** *« ça arrive trop souvent que tu me donnes

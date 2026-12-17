@@ -261,7 +261,7 @@ async function jouer(): Promise<void> {
     verdict: vert
       ? `✅ Rattrapage au vert sur le verdict du ${new Date(precedent!.quand).toLocaleString("fr-FR")} (niveau ${precedent!.niveau}).`
       : `❌ Rattrapage : ${rouges.length} suite(s) rouge(s)${horsSuites.length ? `, hors suites : ${horsSuites.join(", ")}` : ""}`,
-    empreinte: empreinteDesSources(RACINE),
+    empreinte: empreinteAvant,
     niveau: precedent!.niveau,
     rouges,
     rougesHorsSuites: horsSuites,

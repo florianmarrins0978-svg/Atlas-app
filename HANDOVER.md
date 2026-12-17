@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## `npm run voir` ÉCHOUE PLUTÔT QUE DE PHOTOGRAPHIER LA PORTE (17 décembre 2026)
+
+`docs/lot-outillage-voir-et-pages.md`. **Un code non nul de `npm run voir` veut dire : l'écran n'a pas été vu.** La commande attend que la connexion aboutisse (l'adresse quitte `/login`) ou que l'écran écrive son refus, franchit les documents à accepter sur le chemin, puis compare l'adresse atteinte à l'adresse demandée : différentes, elle échoue en nommant les deux. **Pas de liste de murs** : la première correction en tenait une, et elle oubliait `/verifier-email`. Avant, sur un serveur froid, elle rendait la porte avec un code 0. **Un script qui se connecte attend ce qu'il affirme, jamais une durée** : le même principe tient déjà `test-connexion-limite-e2e.ts`. Et `md-en-page.mjs` ne prend un tableau que sur sa ligne de séparation, lue par `debutDeTableau` (`scripts/_tableau-markdown.mjs`), la même que le contrôle du document de retour : une ligne en barres sans elle reste du texte, au lieu de bloquer la page. **Un contrôle qui dépose un verdict relève l'empreinte AVANT ses étapes** et n'en dépose aucun si l'arbre a bougé pendant (`test-batterie-solitaire.ts`) : le niveau 2 tamponnait l'arbre d'après jusqu'au 17 décembre.
+
 ## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
 
 `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`. Avant d'y toucher :

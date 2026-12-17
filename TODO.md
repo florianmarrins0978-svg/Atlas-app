@@ -1,5 +1,12 @@
 # Prochaines tâches
 
+## DEUX RESTES DU LOT OUTILLAGE DU 17 DÉCEMBRE 2026 (`docs/lot-outillage-voir-et-pages.md`)
+
+| | |
+|---|---|
+| tableaux sans en-tête | 15, dans 5 documents (`ARCHITECTURE.md`, `HANDOVER.md`, `TODO.md`, `docs/lot-3-f1-f13-lecture.md`, `docs/lot-3-m11-rapport.md`) : une ligne en barres sans séparation sous elle, rendue en texte par la page comme par GitHub. Les relever avec `debutDeTableau` (`scripts/_tableau-markdown.mjs`), et leur donner un en-tête quand on touche ces documents ; deux ne sont pas des tableaux (une case coupée sur deux lignes) |
+| `scripts/capture-documents-legaux.mts:58` | finit en succès quand il ne photographie rien : la même faute que `voir` avant ce lot. Un lot d'outillage à part |
+
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §721 et §725, `docs/lot-lecture-jpeg.md`.
@@ -5462,7 +5469,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **Le jeu de démo pose `lignes_prix` sans `prix_unitaire`** (`src/server/db/seed.ts`, Reprise de toiture) : Devis complet recalcule quantité × 0 et affiche 0,00 € partout, alors que le devis envoyé vaut 1 990,80 €. Artefact du jeu de démo, pas du produit ; il trompe quiconque regarde cet écran sur le poste. Et ouvrir Devis complet sur Rénovation salle de bain prépare le devis avec le faux fournisseur d'IA du poste (`LLM_PROVIDER=dev`), qui découpe la dictée en prestations absurdes (« Alors pour la salle de bain de monsieur Bernard ») : regarder Informations ou Prix APRÈS cet écran montre ces lignes-là.
 
-**`npm run voir` a fini sur `/bienvenue` au premier essai, serveur froid** (31 octobre) : la connexion attend 800 ms après l'envoi, la première compilation en prend davantage, et l'écran demandé part sans session. Non reproduit à chaud ; un `waitForURL` hors de `/login` après l'envoi l'éviterait.
+~~**`npm run voir` a fini sur `/bienvenue` au premier essai, serveur froid** (31 octobre) : la connexion attend 800 ms après l'envoi, la première compilation en prend davantage, et l'écran demandé part sans session. Non reproduit à chaud ; un `waitForURL` hors de `/login` après l'envoi l'éviterait.~~ **CORRIGÉ le 17 décembre 2026** (`docs/lot-outillage-voir-et-pages.md`) : reproduit sur un serveur froid (connexion de 2,8 s, code 0 sur la porte), la commande attend que l'adresse quitte `/login` ou que l'écran écrive son refus, et échoue quand l'écran atteint est un mur qu'on n'a pas demandé (`scripts/voir-un-ecran.mts`, `scripts/test-voir-un-ecran-e2e.ts`, rouge avant).
 
 **Deux suites rouges sur `main`, vues le 1er novembre 2026, non creusées :** `test-maquettes-hors-production.ts` (« mod.default is not a function ») et `test-stockage-banc.ts` (« m.lireObjet is not a function »), toutes deux au chargement d'un module. Rejouées sur la base `f85a7d95` par `verifier-rouge-prealable.ts` : rouges aussi, donc d'avant le lot de la barre de recherche, qui ne les touche pas. Elles ne bloquent personne (le garde-fou les reconnaît), mais `test-stockage-banc` garde « le stockage local refusé en production » : tant qu'elle est rouge, ce garde-fou-là ne garde rien. À regarder en premier.
 
@@ -10484,7 +10491,8 @@ son ordre, quelle que soit l'heure du chantier. Cela revient sur sa règle du
 21 août — *« le nom toujours en premier ! »* — et le pourquoi est écrit dans
 `ARCHITECTURE.md` §313, pour qu'on ne la défasse pas une troisième fois.
 
----|---|
+| | |
+|---|---|
 | la logique | **juste** — chantier posé l'après-midi, « Après-midi » est la pastille allumée ; un appui sur « Matin » écrit bien `creneau_debut = matin` |
 | ce que l'œil lit | **les deux moitiés de la journée changent de place** : chantier l'après-midi → la fiche se lit `APRÈS-MIDI` puis `MATIN` ; chantier le matin → `MATIN` puis `APRÈS-MIDI` |
 
