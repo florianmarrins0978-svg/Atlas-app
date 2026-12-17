@@ -42,7 +42,7 @@ batterie entière est jouée.
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 29, dont les deux anciens chemins (`lignes-corrigeables.ts` et sa suite) : git n'y voit pas un renommage, le contenu ayant trop changé |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 38 sur le commit de ses réponses (29 avant elles), dont les deux anciens chemins (`lignes-corrigeables.ts` et sa suite) : git n'y voit pas un renommage, le contenu ayant trop changé |
 | écrans atteints | `npm run niveau` | 87 (les écrans à adresse variable, comme la facture d'un chantier, n'y sont pas nommés). Ils ne sont pas regardés un à un : ce qui les tient est la batterie entière (§4). Les quatre que le lot change sont regardés (ligne « écrans regardés ») ; les dix-sept du tiroir partagent `useRetraits`, et ses 23 suites navigateur sont jouées (§4) |
 | ce qui interdisait de corriger une ligne du devis, sur `main` | `git grep -n "seulesLesLignesCorrigeables(\|ligneSeCorrige(" origin/main -- src \| grep -v "function "` | 7 : quatre `WHERE` du dépôt (`majLigneDeFacture`, `retirerLignesDeFacture`, `lierEnForfaitSurLaFacture`, `delierLeForfaitDeLaFacture`), trois emplois dans l'écran |
 | noms supprimés encore cités | `git grep -n "seulesLesLignesCorrigeables\|ligneSeCorrige\|prixToujours\|lignes-corrigeables" -- src scripts drizzle` | 3 : deux commentaires qui racontent le changement (`bloc-de-la-ligne.ts:6`, `factures.ts:1136`), et le commentaire de colonne d'une migration déjà passée (`drizzle/0086_facture_sans_devis.sql:38`), laissé tel quel (§3) |
