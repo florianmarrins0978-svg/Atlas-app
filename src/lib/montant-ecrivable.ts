@@ -123,6 +123,19 @@ function verifierNombre(n: number): MontantVerifie {
  * la colonne peut tenir (une erreur 500 à la place d'un refus).
  */
 export function nombreDeLigneLu(brut: string): string | null {
+  const lu = lireLeNombreDeLigne(brut);
+  return lu.ok ? lu.valeur : null;
+}
+
+/**
+ * La même règle, qui dit POURQUOI elle refuse : la facture le dit à l'écran
+ * (« ne se tape pas en négatif »), et l'appelant n'a plus à redeviner le cas
+ * par le signe. Le refus de la facture le redéduisait à côté de la règle
+ * (la revue des oublis du 17 décembre 2026) : une seconde rédaction.
+ */
+export function lireLeNombreDeLigne(
+  brut: string
+): { ok: true; valeur: string } | { ok: false; pourquoi: "illisible" | "negatif" | "demesure" } {
   // **Lu par LA lecture d'un nombre tapé** (`chiffreCanonique`), celle qui
   // calcule le montant de la ligne (`montantDeLaLigne`), et rendu tel que lu
   // pour que le dépôt écrive ce qui a été contrôlé. Ce contrôle avait sa
@@ -130,5 +143,8 @@ export function nombreDeLigneLu(brut: string): string | null {
   // s'écrivait 1 000 € en prix unitaire, et le montant se calculait 0,00 €
   // (relecture de la vague 2 des doublons, 17 décembre 2026).
   const lu = chiffreCanonique(brut);
-  return lu !== null && Number(lu) >= 0 && Number(lu) <= MONTANT_MAXIMAL ? lu : null;
+  if (lu === null) return { ok: false, pourquoi: "illisible" };
+  if (Number(lu) < 0) return { ok: false, pourquoi: "negatif" };
+  if (Number(lu) > MONTANT_MAXIMAL) return { ok: false, pourquoi: "demesure" };
+  return { ok: true, valeur: lu };
 }

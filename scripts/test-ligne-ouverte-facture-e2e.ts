@@ -160,6 +160,40 @@ async function main() {
     assert.match(await cases.first().innerText(), /électrovanne/i, "la ligne écrite ne se retrouve pas au rechargement");
   });
 
+  // **LA CROIX, sur une facture SANS devis — 17 décembre 2026.** Chaque ligne
+  // porte une croix depuis sa demande (« supprimer des lignes avant
+  // d'envoyer ») : avant, seule la catégorie entière se retirait. La ligne
+  // écrite quitte la base à la fermeture du tiroir ; la ligne ouverte, jamais
+  // écrite, part sans un appel au serveur (`idDejaEcrit` rend `null`).
+  const attendreLaBase = async (voulu: number) => {
+    const fin = Date.now() + 20_000;
+    let lues = await lignesEnBase();
+    while (lues.rowCount !== voulu && Date.now() < fin) {
+      await page.waitForTimeout(400);
+      lues = await lignesEnBase();
+    }
+    return lues.rowCount;
+  };
+
+  await test("sans devis, la croix retire sa ligne, et la base la perd à la fermeture du tiroir", async () => {
+    await page.locator('[data-atlas="ligne-supplement"] [data-atlas="croix-ligne"]').first().click();
+    assert.strictEqual(await page.locator('[data-atlas="ligne-supplement"]').count(), 0, "la ligne retirée est encore à l'écran");
+    assert.strictEqual(await attendreLaBase(0), 0, "la ligne retirée est encore en base");
+  });
+
+  await test("la ligne ouverte se retire aussi par sa croix, sans rien écrire en base", async () => {
+    await page.reload({ waitUntil: "networkidle" });
+    const lignes = page.locator('[data-atlas="ligne-supplement"]');
+    assert.strictEqual(await lignes.count(), 1, "la feuille vide ne rouvre pas sa ligne");
+    await lignes.first().locator('[data-atlas="croix-ligne"]').click();
+    assert.strictEqual(await lignes.count(), 0, "la ligne ouverte retirée est encore à l'écran");
+    // Le tiroir se ferme à six secondes : on attend au-delà, et la base doit
+    // être restée vide, sans phrase de refus à l'écran.
+    await page.waitForTimeout(8_000);
+    assert.strictEqual((await lignesEnBase()).rowCount, 0, "retirer la ligne ouverte a écrit une ligne en base");
+    assert.strictEqual(await page.getByText("n'a pas pu", { exact: false }).count(), 0, "un refus s'affiche après le retrait de la ligne ouverte");
+  });
+
   // **CE QUE CETTE SUITE NE MESURE PAS ICI, et il faut le dire.** Qu'une
   // facture NÉE D'UN DEVIS n'ouvre aucune case d'avance se joue sur une facture
   // qu'aucun geste de cette suite ne produit : l'amorçage n'en pose pas, et en

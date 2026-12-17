@@ -21,7 +21,7 @@ const PUB = "src/app/factures/[jeton]/page.tsx";
 
 const OU_FACTURE = "« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture";
 const OU_REMPLIR =
-  "« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus »";
+  "« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture »";
 const OU_TVA = "« Terminés » dans la barre du bas, puis « Ma TVA à déclarer »";
 
 export const FICHES_FACTURE: FicheModeEmploi[] = [
@@ -62,17 +62,17 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-travaux-supplementaires",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_FACTURE,
     intitule: "Ajouter des travaux supplémentaires sur la facture",
     motsCles: ["supplementaire", "supplementaires", "supplement", "rajouter", "ajouter", "travaux", "plus", "extra", "ligne"],
     geste:
-      "Sous les lignes de la facture, appuyez sur « Travaux en plus », puis « Ajouter un travail » : " +
+      "Sous les lignes de la facture, appuyez sur « Modifier la facture », puis « Ajouter un travail » : " +
       "écrivez la description, la quantité, l'unité et le prix. Finissez par « Revenir à la facture ».",
     reserve:
       "Seulement tant que la facture n'est pas envoyée. Le devis d'origine ne bouge pas : les lignes s'ajoutent sous « En plus », et la facture les marque « En plus ».",
     source: F,
-    preuves: ['"Travaux en plus"', "reprise.aJour &&", "En plus"],
+    preuves: ['"Modifier la facture"', "reprise.aJour &&", "En plus"],
     ailleurs: [{ source: S, preuves: ['"Ajouter un travail"', "Revenir à la facture", '"En plus"'] }],
   },
   {
@@ -91,7 +91,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-lignes-tva",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Mettre un autre taux de TVA sur des lignes de la facture",
     motsCles: ["tva", "taux", "10", "20", "5", "categorie", "plusieurs", "changer"],
@@ -111,7 +111,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     // d'envoyer la facture, je puisse supprimer des lignes si je le souhaite et
     // je puisse modifier le prix des lignes »*. Les lignes du devis comprises.
     id: "facture-ligne-corriger",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Retirer une ligne de la facture, ou changer son prix",
     motsCles: ["ligne", "prix", "retirer", "supprimer", "enlever", "changer", "corriger", "baisser", "pas faite", "facture"],
@@ -128,7 +128,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-supplement-retirer",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Retirer des travaux supplémentaires de la facture",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "virer", "supplementaires", "travaux", "lignes"],
@@ -139,7 +139,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-main-doeuvre",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Ajouter de la main d'œuvre sur la facture",
     motsCles: ["main", "oeuvre", "doeuvre", "mo", "heures", "dont", "facture", "indiquer", "partenaire", "equipe"],
@@ -159,7 +159,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-forfait",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Lier des travaux en un forfait sur la facture, ou les délier",
     motsCles: ["lier", "forfait", "regrouper", "grouper", "fusionner", "reunir", "delier", "facture", "travaux"],
@@ -203,7 +203,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-remise",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Faire une remise sur la facture",
     motsCles: ["remise", "reduction", "rabais", "ristourne", "geste", "commercial", "pourcentage", "facture"],
@@ -223,7 +223,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-reglement-recu",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Noter sur la facture un acompte ou un règlement déjà reçu",
     motsCles: ["acompte", "acomptes", "reglement", "recu", "arrhes", "avance", "deduire", "verse", "paye"],
@@ -237,7 +237,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-moyen-paiement",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Choisir chèque, virement, espèces ou carte, et noter le numéro du chèque",
     motsCles: ["cheque", "virement", "especes", "carte", "moyen", "paiement", "numero", "cb", "liquide"],
@@ -250,7 +250,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-reglement-nommer",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Renommer un règlement : arrhes, acompte, avance",
     motsCles: ["renommer", "nom", "arrhes", "acompte", "intitule", "libelle", "appeler", "reglement"],
@@ -261,7 +261,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-reglement-retirer",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Retirer un règlement noté sur la facture",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "annuler", "reglement", "acompte", "erreur"],
@@ -392,11 +392,11 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Modifier ou corriger une facture",
     motsCles: ["modifier", "corriger", "changer", "erreur", "rectifier", "facture", "montant"],
     geste:
-      "Avant l'envoi, appuyez sur « Travaux en plus » ou « Remplir la facture », sous les lignes. " +
+      "Avant l'envoi, appuyez sur « Modifier la facture » ou « Remplir la facture », sous les lignes. " +
       "Une fois envoyée, elle ne se modifie plus.",
     reserve: "Une correction après l'envoi passerait par un avoir.",
     source: F,
-    preuves: ['"Remplir la facture"', '"Travaux en plus"', "Une correction passerait par un avoir."],
+    preuves: ['"Remplir la facture"', '"Modifier la facture"', "Une correction passerait par un avoir."],
   },
   // --- Page de la facture côté client -----------------------------------------
   {

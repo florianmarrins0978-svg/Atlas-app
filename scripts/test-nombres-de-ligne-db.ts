@@ -11,7 +11,7 @@ import { pool } from "../src/server/db/client";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import { ajouterLignePrix, listerLignesPrix, modifierLignePrix } from "../src/server/repositories/lignes-prix";
-import { nombreDeLigneLu } from "../src/lib/montant-ecrivable";
+import { lireLeNombreDeLigne, nombreDeLigneLu } from "../src/lib/montant-ecrivable";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void> | void) {
@@ -30,6 +30,19 @@ async function main() {
   await essai("la règle : positif, lisible, borné ; les décimales de l'écran passent", () => {
     for (const ok of ["0", "0.00", "17.50", "0,125", "1 250", "99999999.99"]) assert.notEqual(nombreDeLigneLu(ok), null, ok);
     for (const ko of ["-1", "-0.01", "abc", "", "Infinity", "1e12", "100000000"]) assert.equal(nombreDeLigneLu(ko), null, ko);
+  });
+
+  await essai("la règle dit pourquoi elle refuse, et rend la même valeur que `nombreDeLigneLu`", () => {
+    // La facture le dit à l'écran (« ne se tape pas en négatif ») : la raison
+    // vient de la règle, jamais d'une seconde lecture du signe.
+    const pourquoi = (brut: string) => {
+      const lu = lireLeNombreDeLigne(brut);
+      return lu.ok ? lu.valeur : lu.pourquoi;
+    };
+    assert.deepEqual(
+      ["-1", "-0,01", "abc", "", "100000000", "99999999.99", "1 250", "0,125"].map(pourquoi),
+      ["negatif", "negatif", "illisible", "illisible", "demesure", "99999999.99", nombreDeLigneLu("1 250"), nombreDeLigneLu("0,125")]
+    );
   });
 
   const marque = Date.now();

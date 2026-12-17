@@ -537,6 +537,26 @@ export default function TravauxSupplementairesClient({
         // additionnerait l'ancien.
         const r = await aLaSuite(async () => majLigneDeFactureAction(factureId, await idEnBase(ligne), frais));
         if (porter(r) && r.succes) tenirLaMainDoeuvre(r.mainDoeuvreHt);
+        // **Un chiffre refusé ne reste pas dans le total.** L'écran compte ce
+        // qu'il tape (`majLocale`) : sans ce retour, le « -50 » refusé restait
+        // dans la case et le total annonçait 600 € quand la base en gardait
+        // 1 140 €, jusqu'au rechargement. La ligne reprend ce que la base garde,
+        // et seulement dans la case envoyée : une autre case de la ligne peut
+        // être en train de s'écrire.
+        if (!r.succes && r.enBase) {
+          const enBase = enCases({ ...ligne, ...r.enBase });
+          setLignes((liste) =>
+            liste.map((x) => {
+              if (x.id !== l.id) return x;
+              const remise = {
+                ...x,
+                ...(frais.quantite !== undefined ? { quantite: enBase.quantite } : {}),
+                ...(frais.prixUnitaire !== undefined ? { prixUnitaire: enBase.prixUnitaire } : {}),
+              };
+              return { ...remise, montant: montantDe(remise) };
+            })
+          );
+        }
       } catch {
         porter({ succes: false, erreur: "La ligne n'a pas pu être enregistrée. Réessayez." });
       }
@@ -903,10 +923,13 @@ export default function TravauxSupplementairesClient({
 
   return (
     <main className="min-h-screen pb-24" style={{ backgroundColor: colors.cream }}>
-      {/* **« Facture » quand il n'y a pas de devis** — le point 2 des trois
+      {/* **« Facture », avec ou sans devis.** Sans devis, le point 2 des trois
           qu'il a acceptés sur la planche : *« ça ouvre une page de FACTURE, du
           même dessin »*. Un écran qui dit « travaux en plus » sur la seule
-          chose qu'on facture se photographie et s'envoie au client.
+          chose qu'on facture se photographie et s'envoie au client. Avec un
+          devis, depuis sa réponse du 17 décembre 2026 (*« Change par modifier
+          la facture »*) : l'écran corrige aussi les lignes du devis, et ses
+          deux blocs gardent leurs mots, « Le devis » et « En plus ».
 
           **L'en-tête des écrans soignés** (sa planche du 2 novembre 2026) : le
           retour cerné et l'assistant sur une ligne, le titre seul, la
@@ -914,7 +937,7 @@ export default function TravauxSupplementairesClient({
           la facture, d'où l'on vient et où l'on revient. */}
       <EnTeteEcran
         allure="soignee"
-        titre={sansDevis ? "Facture" : "Travaux en plus"}
+        titre="Facture"
         precision={situation}
         retour={{ href: `/chantiers/${chantierId}/facture`, libelle: "Retour à la facture" }}
       />

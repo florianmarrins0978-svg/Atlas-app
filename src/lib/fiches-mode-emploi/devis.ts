@@ -724,7 +724,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
       "A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme.",
     reserve:
       "Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. " +
-      "Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.",
+      "Le même bandeau sert sur la facture, dans « Modifier la facture » et « Remplir la facture ». Pas sur un devis parti.",
     source: "src/app/chantiers/[id]/devis-complet/BandeauMiseEnForme.tsx",
     preuves: [
       'aria-label="Mise en forme"',
@@ -913,7 +913,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
   {
     id: "devis-franchise",
     ecran: "Devis",
-    ou: "un chantier, écran Devis ou Travaux en plus, sous le Total HT",
+    ou: "un chantier, écran Devis ou Modifier la facture, sous le Total HT",
     intitule: "Pourquoi mon devis ou ma facture n'a pas de TVA",
     motsCles: ["tva", "non", "applicable", "293", "cgi", "cibs", "franchise", "disparu", "absente", "total"],
     geste:

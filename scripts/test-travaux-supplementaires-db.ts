@@ -305,6 +305,34 @@ async function main() {
     assert.equal(emise.totalTtc, "960.60", `TTC : ${emise.totalTtc}`);
   });
 
+  // **Sa réponse du 17 décembre 2026 : refuser le prix négatif.** Le retrait
+  // enlève ce qui n'a pas été fait ; une ligne négative retirait de l'argent
+  // sans le dire. Le devis la refusait déjà (`nombreDeLigneLu`) : la facture
+  // lit le même nombre, par la même règle.
+  await test("UN PRIX OU UNE QUANTITÉ NÉGATIFS SE REFUSENT, et la ligne ne bouge pas", async () => {
+    const { facture } = await factureEnBrouillon(ctx, "1000.00");
+    const duDevis = await ligneDuDevis(ctx, facture.id);
+    const prix = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "-50" });
+    assert.equal(prix.ok, false, "un prix négatif s'est écrit sur la facture");
+    assert.match(prix.ok ? "" : prix.raison, /Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix\./);
+    const quantite = await majLigneDeFacture(ctx, facture.id, duDevis.id, { quantite: "-2" });
+    assert.equal(quantite.ok, false, "une quantité négative s'est écrite sur la facture");
+    assert.match(quantite.ok ? "" : quantite.raison, /Une quantité ne se tape pas en négatif/);
+    const demesure = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "100000000" });
+    assert.equal(demesure.ok, false, "un prix plus grand que la colonne est passé");
+    assert.match(demesure.ok ? "" : demesure.raison, /100000000/);
+    // Chaque refus rend ce que la ligne garde : l'écran s'y remet, et son
+    // total redit celui de la base (`persisterLigne`).
+    for (const refus of [prix, quantite, demesure]) {
+      assert.deepEqual(refus.ok ? null : refus.enBase, { quantite: "1.00", prixUnitaire: "1000.00" }, "le refus ne dit pas ce que la base garde");
+    }
+
+    const [relue] = await lignesDe(ctx, facture.id);
+    assert.deepEqual([relue.prixUnitaire, relue.quantite, relue.montant], ["1000.00", "1.00", "1000.00"], "la ligne a bougé");
+    const emise = await emettreFacture(ctx, facture.id);
+    assert.equal(emise.totalHt, "1000.00", `HT : ${emise.totalHt}`);
+  });
+
   await test("…et une ligne du devis qui n'a pas été faite se retire : le total perd son montant", async () => {
     const { facture } = await factureEnBrouillon(ctx, "1000.00", "300.00");
     const avant = await lignesDe(ctx, facture.id);

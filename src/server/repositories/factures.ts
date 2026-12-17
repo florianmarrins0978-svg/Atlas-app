@@ -47,7 +47,7 @@ import {
   lireLesLignesDeFactureDuForfait,
   type LigneDeFactureDuForfait,
 } from "../../lib/lier-en-forfait";
-import { chiffreCanonique } from "../../lib/chiffre-saisi";
+import { lireLeNombreDeLigne } from "../../lib/montant-ecrivable";
 import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/main-doeuvre-devis";
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
@@ -1365,17 +1365,20 @@ export async function majLigneDeFacture(
     /** La forme de la description, posée au bandeau comme sur le devis (migration 0220). */
     miseEnForme?: unknown;
   }
-): Promise<{ ok: true; montant: string; mainDoeuvreHt: string | null } | Refus> {
+): Promise<
+  | { ok: true; montant: string; mainDoeuvreHt: string | null }
+  | (Refus & { enBase: { quantite: string; prixUnitaire: string } | null })
+> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
-    if (!garde.ok) return garde;
+    if (!garde.ok) return { ...garde, enBase: null };
 
     const [avant] = await tx
       .select()
       .from(lignesFacture)
       .where(and(eq(lignesFacture.id, ligneId), eq(lignesFacture.factureId, factureId)))
       .limit(1);
-    if (!avant) return { ok: false, raison: "Cette ligne n'est plus sur la facture : rechargez la page." };
+    if (!avant) return { ok: false, raison: "Cette ligne n'est plus sur la facture : rechargez la page.", enBase: null };
 
     // **Ce que le champ porte se LIT ici, pas à l'écran** — sa capture du
     // 15 septembre 2026 : « 2,50 » tapé au clavier français, PostgreSQL refuse
@@ -1384,18 +1387,36 @@ export async function majLigneDeFacture(
     // prochain écran aurait refait le même défaut (`CLAUDE.md` §4 quater). Une
     // case vidée vaut « 1 » et « 0 », comme sur le devis ; ce qui n'est pas un
     // nombre se refuse avec ses mots, jamais par « Réessayez ».
+    //
+    // **Le nombre d'une ligne se lit par la règle du devis** (`lireLeNombreDeLigne`),
+    // sa réponse du 17 décembre 2026 : refuser le prix négatif. Le devis le
+    // refusait depuis l'audit du 26 octobre ; la facture lisait par
+    // `chiffreCanonique` seul, et « -50 » retirait 50 € sans le dire, alors que
+    // le retrait d'une ligne enlève désormais ce qui n'a pas été fait. La même
+    // règle refuse aussi le démesuré, que PostgreSQL rendait en erreur 500.
+    // La règle dit elle-même pourquoi elle refuse (`lireLeNombreDeLigne`) :
+    // ici, on ne fait que le dire avec ses mots.
     const lire = (saisi: string | undefined, enBase: string, defaut: string, quoi: string) => {
       if (saisi === undefined) return { ok: true as const, valeur: enBase };
       if (saisi.trim() === "") return { ok: true as const, valeur: defaut };
-      const canon = chiffreCanonique(saisi);
-      return canon === null
-        ? { ok: false as const, raison: `« ${saisi.trim()} » n'est pas ${quoi}.` }
-        : { ok: true as const, valeur: canon };
+      const lu = lireLeNombreDeLigne(saisi);
+      if (lu.ok) return { ok: true as const, valeur: lu.valeur };
+      const raison = {
+        illisible: `« ${saisi.trim()} » n'est pas ${quoi}.`,
+        negatif: `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)} ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.`,
+        demesure: `« ${saisi.trim()} » dépasse ce qu'une ligne peut porter.`,
+      }[lu.pourquoi];
+      return { ok: false as const, raison };
     };
+    // **Un refus rend ce que la ligne garde en base**, et l'écran s'y remet
+    // (`persisterLigne`) : il calcule le total sur ce qu'il tape, et sans cela
+    // il annonçait 600 € sur le « -50 » refusé pendant que la base gardait
+    // 1 140 €, jusqu'au rechargement (suite navigateur, 17 décembre 2026).
+    const enBase = { quantite: avant.quantite, prixUnitaire: avant.prixUnitaire };
     const quantite = lire(champs.quantite, avant.quantite, "1", "une quantité");
-    if (!quantite.ok) return quantite;
+    if (!quantite.ok) return { ...quantite, enBase };
     const prixUnitaire = lire(champs.prixUnitaire, avant.prixUnitaire, "0", "un prix");
-    if (!prixUnitaire.ok) return prixUnitaire;
+    if (!prixUnitaire.ok) return { ...prixUnitaire, enBase };
     const montant = montantDeLaLigne(quantite.valeur, prixUnitaire.valeur);
 
     await tx

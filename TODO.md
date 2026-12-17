@@ -12,19 +12,22 @@
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
-## ⏳ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : CODÉ, SUITES DU LOT VERTES, LA BATTERIE ATTEND SON « OUI »
+## ⏳ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : CODÉ, SUITES DU LOT VERTES, LA BATTERIE TOURNE SUR SON « OUI »
 
 `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`.
 
 | | |
 |---|---|
 | fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes ; un acompte reçu plus grand que le total corrigé arrête l'envoi (`refusDesReglementsAuDelaDuTotal`, la même règle que Factur-X) |
-| la batterie | niveau 3 (l'argent) : elle attend son « oui » |
-| sa décision | **le prix négatif** : le retrait le rend inutile pour enlever ce qui n'a pas été fait. Le refuser sur une ligne de facture (et de devis) ? Rien n'est codé |
+| fait, sur ses réponses du 17 décembre | le bouton dit **« Modifier la facture »**, et l'écran qu'il ouvre « Facture » ; **le prix et la quantité négatifs se refusent** sur une ligne de facture, par la règle du devis (`lireLeNombreDeLigne`, que `nombreDeLigneLu` reprend) ; le refus rend ce que la base garde, et l'écran s'y remet : son total ne compte plus le chiffre refusé (rouge d'abord, 600 € au lieu de 1 140 €) |
+| le même défaut sur le devis, hors du lot | `DevisCompletClient.tsx` envoie la ligne par `void persisterLigne` sans lire de réponse, et `modifierLignePrix` refuse un nombre négatif en levant (`lignes-prix.ts:45`) : la case garde « -50 », le total le compte, et aucune phrase ne le dit (lu dans le code, pas joué au navigateur). À faire : rendre le refus en valeur, l'écran s'y remet comme la facture, rouge d'abord |
+| la batterie | niveau 3 (l'argent) : **son « oui » du 17 décembre** |
+| ~~sa décision~~ | ~~le prix négatif~~ : **oui, le refuser** (17 décembre 2026). Fait |
+| ~~sa décision~~ | ~~« Annuler » hors de l'écran sur le téléphone~~ : **non** (17 décembre 2026). La pile des retirés reste sous les lignes, sur les dix-sept écrans (`git grep -l "useRetraits(" -- src \| grep -v useRetraits.ts \| wc -l` rend 17) ; ne pas le rouvrir sans lui |
+| ~~sa décision~~ | ~~une facture en brouillon payée au-delà de son total corrigé~~ : **non** (17 décembre 2026). L'écran garde « Net à payer 0,00 € » ; l'envoi refuse et dit pourquoi |
 | sa décision | **« dont main d'œuvre » ne suit pas exactement une ligne de main d'œuvre retirée** : il ne fait que rester sous le total. La racine : le drapeau de la main d'œuvre sur `lignes_facture` (une migration), puis « dont » calculé comme sur le devis (§459) |
-| à lui dire | « Reprendre le devis » efface ses corrections des lignes du devis (c'est son rôle : remettre les prix du devis) ; le bouton d'entrée dit toujours « Travaux en plus » |
-| sa décision | **« Annuler » hors de l'écran sur le téléphone** : la pile des retirés suit les lignes, jamais fixe (`globals.css` `.atlas-tiroir`, choisi pour ne pas couvrir la dernière ligne). Mesuré sur un iPhone 13 (664 px visibles) : « Annuler » à 1 191 px sur la facture, 1 305 px sur le devis complet, déjà avant ce lot. Les dix-sept écrans qui la portent changeraient ensemble : une planche d'abord (§3 bis) |
-| sa décision | **une facture en brouillon payée au-delà de son total corrigé** affiche « Net à payer 0,00 € » et « Facture acquittée » jusqu'à l'envoi, que le serveur refuse. Dire le trop-reçu sur l'écran est un changement d'affichage : à lui |
+| à lui dire | « Reprendre le devis » efface ses corrections des lignes du devis (c'est son rôle : remettre les prix du devis) |
+| à refaire | **la visite guidée** (`appli/visite-guidee.html`, servie par l'appli) fige encore la facture d'avant : le bouton « Travaux en plus », les lignes du devis en texte. La refaire demande une base de démonstration amorcée (`appli/scripts/visite-guidee/LISEZ-MOI.md`), donc son « oui » |
 
 ## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
 

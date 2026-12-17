@@ -42268,9 +42268,44 @@ renvoyé depuis la facture (`repriseDuDevis`) : ce n'est pas un retour en
 arrière, et une ligne retirée ne revient que par « Annuler », dans les six
 secondes. Ce qui a été ajouté en plus survit, comme avant.
 
-**Un prix négatif reste accepté** sur une ligne. Le retrait rend la ligne
-négative inutile pour « enlever ce qui n'a pas été fait » ; la refuser est une
-décision à lui (`TODO.md`).
+**Un prix ou une quantité négatifs se refusent** sur une ligne de facture,
+sa réponse du 17 décembre 2026. Le retrait enlève ce qui n'a pas été fait ; une
+ligne négative retirait de l'argent sans le dire. La règle est celle du devis
+depuis l'audit du 26 octobre (`montant-ecrivable.ts`). Elle dit désormais
+pourquoi elle refuse, `lireLeNombreDeLigne` (illisible, négatif, démesuré), et
+`nombreDeLigneLu` la reprend : `majLigneDeFacture` lit la quantité et le prix
+par elle, et dit le cas avec ses mots (« Un prix ne se tape pas en négatif :
+retirez plutôt la ligne avec sa croix. »). Le cas se redéduisait par le signe
+à côté de la règle : la revue l'a vu. Elle refuse aussi le démesuré, que
+PostgreSQL rendait en erreur 500. Une ligne négative déjà en base
+n'est pas réécrite : elle se retire par sa croix.
+
+**Un refus rend ce que la base garde, et l'écran s'y remet.** L'écran calcule le
+total sur ce qu'il tape (`majLocale`) : le « -50 » refusé restait dans la case,
+et le total annonçait 600 € pendant que la base gardait 1 140 €, jusqu'au
+rechargement (vu par la suite navigateur, rouge d'abord). Le refus de
+`majLigneDeFacture` porte désormais `enBase` (quantité et prix de la ligne),
+l'action le rend dans `ResultatLigneCorrigee`, et `persisterLigne` remet la case
+envoyée, et elle seule, sur ces chiffres. Le `montant` que l'action rendait au
+succès est parti : aucun écran ne le lisait. Le devis a le même défaut, par un
+autre chemin (`TODO.md`).
+
+**Le tiroir « Annuler » garde masqué ce qu'il écrit** (`useRetraits`, les
+dix-sept écrans qui retirent). Fermé, il vidait sa pile AVANT l'appel au
+serveur : la ligne retirée reparaissait le temps de l'appel, et son montant
+avec (1 140 €, puis 840 €, puis 480 € sur la facture, relevé dans le DOM par
+`test-corriger-la-facture-e2e`, rouge d'abord). Une ligne reste masquée
+jusqu'à la réponse de SON écriture (`enEcriture`), et pas au-delà : un succès
+laisse l'écran la retirer de sa liste, un refus la ramène avec son motif, et
+la note vocale (dont la clé est le chantier) ne reste pas invisible pour
+toujours. Sur un écran dont la liste vient du serveur, elle peut encore
+reparaître le temps du rafraîchissement : pas mesuré.
+
+**La porte s'appelle « Modifier la facture »**, sa réponse du même jour, et
+l'écran qu'elle ouvre « Facture », comme pour une facture sans devis :
+« Travaux en plus » ne disait pas qu'on y corrige les lignes du devis. Les deux
+blocs de l'écran gardent leurs mots, « Le devis » et « En plus ». La visite
+guidée fige encore l'écran d'avant (`TODO.md`).
 
 **Ce que la correction a supprimé.** `seulesLesLignesCorrigeables` et ses quatre
 emplois dans le `WHERE` ; `ligneSeCorrige` ; l'option `prixToujours` de

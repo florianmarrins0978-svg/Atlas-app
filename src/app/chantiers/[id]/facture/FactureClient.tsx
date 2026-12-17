@@ -1045,14 +1045,17 @@ export default function FactureClient({
               Il se tait aussi quand un devis plus récent est parti : le bandeau
               du dessus dit déjà quoi faire (capture du 4 septembre).
 
-              **Le mot change avec la pièce.** Sur une facture née d'un devis, ce
-              qu'on ajoute EST un travail en plus. Sur une facture directe, il n'y
-              a pas de supplément : il y a les lignes, et c'est le seul endroit où
-              on les saisit (planche du 10 septembre 2026, point 1). */}
+              **Le mot change avec la pièce.** Sur une facture directe, il n'y a
+              pas de supplément : il y a les lignes, et c'est le seul endroit où
+              on les saisit (planche du 10 septembre 2026, point 1). Sur une
+              facture née d'un devis, on y ajoute un travail, on y retire une
+              ligne du devis ou l'on change son prix : « Modifier la facture »,
+              sa réponse du 17 décembre 2026 (« Travaux en plus » ne disait que
+              l'ajout). */}
           {!emise && reprise.aJour && (
             <div className={lignesAffichees.length > 0 ? "mt-4" : ""}>
               <PastilleAjout
-                libelle={sansDevis ? "Remplir la facture" : "Travaux en plus"}
+                libelle={sansDevis ? "Remplir la facture" : "Modifier la facture"}
                 icone="plus"
                 or
                 onClick={() => router.push(`/chantiers/${chantierId}/facture/travaux-supplementaires`)}

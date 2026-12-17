@@ -353,7 +353,7 @@ export async function preparerLienAcquitteAction(factureId: string, canal: Canal
 // sa facture est simplement déjà partie.
 
 export type ResultatTravaux =
-  | { succes: true; montant?: string }
+  | { succes: true }
   | { succes: false; erreur: string };
 
 /**
@@ -362,8 +362,18 @@ export type ResultatTravaux =
  * pour que l'écran montre ce qui s'imprimera.
  */
 export type ResultatLigneTouchee =
-  | { succes: true; montant?: string; mainDoeuvreHt: string | null }
+  | { succes: true; mainDoeuvreHt: string | null }
   | { succes: false; erreur: string };
+
+/**
+ * Ce que rend une ligne CORRIGÉE : un refus porte aussi la quantité et le prix
+ * que la base garde (`null` quand elle n'en garde rien de lisible pour
+ * l'écran : facture partie, ligne disparue, panne). L'écran remet la ligne sur
+ * ces chiffres, et son total redit celui de la base (`persisterLigne`).
+ */
+export type ResultatLigneCorrigee =
+  | { succes: true; mainDoeuvreHt: string | null }
+  | { succes: false; erreur: string; enBase: { quantite: string; prixUnitaire: string } | null };
 
 /**
  * CE QUE REND UNE LIGNE AJOUTÉE — et pourquoi ce n'est plus `ResultatTravaux`.
@@ -449,20 +459,20 @@ export async function majLigneDeFactureAction(
     tauxTva?: string | null;
     miseEnForme?: unknown;
   }
-): Promise<ResultatLigneTouchee> {
+): Promise<ResultatLigneCorrigee> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "corriger une ligne de facture");
   try {
     const r = await majLigneDeFacture(ctx, factureId, ligneId, champs);
     declarerLEcriture();
     return r.ok
-      ? { succes: true, montant: r.montant, mainDoeuvreHt: r.mainDoeuvreHt }
-      : { succes: false, erreur: r.raison };
+      ? { succes: true, mainDoeuvreHt: r.mainDoeuvreHt }
+      : { succes: false, erreur: r.raison, enBase: r.enBase };
   } catch (err) {
     logger.error("Ligne de facture non corrigée", {
       erreur: err instanceof Error ? err.message : String(err),
     });
-    return { succes: false, erreur: "La correction n'a pas pu être enregistrée. Réessayez." };
+    return { succes: false, erreur: "La correction n'a pas pu être enregistrée. Réessayez.", enBase: null };
   }
 }
 

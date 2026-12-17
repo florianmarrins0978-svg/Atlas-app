@@ -134,11 +134,25 @@ async function main() {
     await page.click('button[type="submit"]');
     await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
-    // ── SA PORTE : la facture, puis « Travaux en plus » ─────────────────────
+    // ── SA PORTE : la facture, puis « Modifier la facture » ─────────────────
+    // Sa réponse du 17 décembre 2026 : *« Change par modifier la facture »*.
+    // « Travaux en plus » ne disait pas qu'on y retire une ligne du devis ni
+    // qu'on y change son prix ; l'écran qu'elle ouvre s'appelle « Facture »,
+    // comme celui d'une facture sans devis.
     await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
-    await page.click('[data-atlas="ajouter-travaux-supplementaires"]');
-    await page.waitForURL(/travaux-supplementaires/, { timeout: 15_000 });
-    await page.waitForLoadState("networkidle");
+    const porte = page.locator('[data-atlas="ajouter-travaux-supplementaires"]');
+    await cas("la porte dit « Modifier la facture », et l'écran qu'elle ouvre « Facture »", async () => {
+      assert.equal(lisible((await porte.textContent()) ?? ""), "Modifier la facture", "le bouton ne dit pas « Modifier la facture »");
+      await porte.click();
+      await page.waitForURL(/travaux-supplementaires/, { timeout: 15_000 });
+      await page.waitForLoadState("networkidle");
+      assert.equal(lisible(await page.locator("h1").first().innerText()), "Facture", "l'écran des lignes ne s'appelle pas « Facture »");
+    });
+    if (!/travaux-supplementaires/.test(page.url())) {
+      await porte.click();
+      await page.waitForURL(/travaux-supplementaires/, { timeout: 15_000 });
+      await page.waitForLoadState("networkidle");
+    }
     const duDevis = page.locator('[data-atlas="ligne-du-devis"]');
 
     await cas("les trois lignes du devis sont à l'écran, et le Total TTC vaut 1 200 €", async () => {
@@ -176,6 +190,35 @@ async function main() {
       assert.equal(total, "1 140,00 €");
     });
 
+    // Sa réponse du 17 décembre 2026 : refuser le prix négatif. Le retrait
+    // enlève ce qui n'a pas été fait ; une ligne négative retirait de l'argent
+    // sans le dire.
+    await cas("un prix négatif se refuse : la phrase le dit, la base et le total ne bougent pas", async () => {
+      const prix = page.locator('input[aria-label="Prix unitaire de la ligne 2"]');
+      await prix.click();
+      await prix.fill("-50");
+      await page.keyboard.press("Tab");
+      // Le refus d'une ligne s'écrit sous les lignes, dans un paragraphe
+      // (`erreur` de l'écran) : on le lit par sa phrase, là où il la lit.
+      const phrase = page.getByText("ne se tape pas en négatif", { exact: false });
+      await phrase.first().waitFor({ timeout: 10_000 }).catch((e: Error) => {
+        throw new Error(`aucun refus à l'écran : ${e.message.split("\n")[0]}`);
+      });
+      assert.equal(lisible((await phrase.first().textContent()) ?? ""), "Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.");
+      // **Le total de l'écran redit la base dès le refus**, sans attendre un
+      // rechargement : il annonçait 600 € sur le « -50 » refusé (première
+      // mesure de cette suite, 17 décembre 2026), et la case gardait « -50 ».
+      assert.equal(
+        await quandLEcran(page, "total-ttc", (t) => t === "1 140,00 €"),
+        "1 140,00 €",
+        "le total de l'écran compte le prix refusé"
+      );
+      assert.equal(await prix.inputValue(), "400", "la case garde le prix refusé");
+      assert.equal((await lignes())[1]?.prix, "400.00", "le prix négatif s'est écrit en base");
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await quandLEcran(page, "total-ttc", (t) => t === "1 140,00 €"), "1 140,00 €");
+    });
+
     await cas("la croix retire une ligne : le total baisse tout de suite, « Annuler » la rend", async () => {
       const croix = page.locator('[data-atlas="ligne-du-devis"] [data-atlas="croix-ligne"]');
       assert.equal(await croix.count(), 3, "une ligne du devis n'a pas sa croix");
@@ -196,15 +239,56 @@ async function main() {
       await croix.nth(2).click();
       await croix.nth(0).click();
       assert.equal(await quandLEcran(page, "total-ttc", (t) => t === "480,00 €"), "480,00 €");
+      // **Chaque total que l'écran peint jusqu'à l'écriture, relevé dans le
+      // DOM**, et pas seulement le dernier : à la fermeture du tiroir, une
+      // ligne retirée qui reparaît le temps de l'appel au serveur remet son
+      // montant dans le total, puis le retire (la revue du 17 décembre 2026).
+      // En texte, et non en fonction : tsx nomme les fonctions qu'il compile
+      // (`__name`), et ce nom n'existe pas dans la page.
+      await page.evaluate(`(() => {
+        window.__totaux = [];
+        const lire = () => document.querySelector('[data-atlas="total-ttc"]')?.textContent ?? "";
+        new MutationObserver(() => {
+          const t = lire();
+          if (window.__totaux[window.__totaux.length - 1] !== t) window.__totaux.push(t);
+        }).observe(document.body, { subtree: true, childList: true, characterData: true });
+      })()`);
       // Le tiroir écrit à sa fermeture : six secondes, ou en quittant l'écran.
       const restantes = await quandLaBase(lignes, (ls) => ls.length === 1);
       assert.deepEqual(restantes.map((l) => l.libelle), ["Taille de la haie"], "les lignes retirées sont encore en base");
+      await page.waitForTimeout(1500);
+      const peints = ((await page.evaluate("window.__totaux")) as string[]).map(lisible);
+      assert.deepEqual(
+        peints.filter((t) => t !== "480,00 €"),
+        [],
+        `le total est revenu en arrière pendant l'écriture : ${peints.join(" puis ")}`
+      );
       assert.equal(await quandLaBase(mainDoeuvre, (mo) => mo === "400.00"), "400.00", "« dont main d'œuvre » dépasse le total HT en base");
       const lu = await page.locator('[data-atlas="montant-main-doeuvre"]').inputValue();
       assert.equal(lisible(lu).replace(/\s/g, ""), "400", "l'écran montre une main d'œuvre plus grande que le total");
       await page.reload({ waitUntil: "networkidle" });
       assert.equal(await duDevis.count(), 1);
       assert.equal(await quandLEcran(page, "total-ttc", (t) => t === "480,00 €"), "480,00 €");
+    });
+
+    await cas("un travail en plus se retire aussi par sa croix : le total et la base le perdent", async () => {
+      // Avant le 17 décembre 2026, un travail en plus ne se retirait pas seul :
+      // seule sa catégorie entière partait. Chaque ligne porte sa croix.
+      await page.getByRole("button", { name: "Ajouter un travail" }).first().click();
+      const description = page.getByLabel("Description du travail supplémentaire 1", { exact: true });
+      await description.waitFor({ timeout: 10_000 });
+      await description.fill("Ramassage des feuilles");
+      const prix = page.locator('input[aria-label="Prix unitaire du travail supplémentaire 1"]');
+      await prix.click();
+      await prix.fill("100");
+      await page.keyboard.press("Tab");
+      // 400 + 100 = 500 HT, 600 TTC.
+      assert.equal(await quandLEcran(page, "total-ttc", (t) => t === "600,00 €"), "600,00 €", "le travail en plus ne compte pas dans le total");
+      await quandLaBase(lignes, (ls) => ls.some((l) => l.supplement && l.prix === "100.00"));
+      await page.locator('[data-atlas="ligne-supplement"] [data-atlas="croix-ligne"]').first().click();
+      assert.equal(await quandLEcran(page, "total-ttc", (t) => t === "480,00 €"), "480,00 €", "la croix ne retire pas le travail en plus du total");
+      const restantes = await quandLaBase(lignes, (ls) => ls.length === 1);
+      assert.deepEqual(restantes.map((l) => l.libelle), ["Taille de la haie"], "le travail en plus est encore en base");
     });
 
     await cas("la facture relue porte le total corrigé", async () => {
