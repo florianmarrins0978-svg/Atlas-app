@@ -12,6 +12,7 @@ import {
   montantSaisi,
   NATURES_ACHAT,
   recuperation,
+  refusDuTicket,
   saisieDepuisLaLecture,
   tvaDepuisTtc,
   tvaDuTicket,
@@ -103,6 +104,7 @@ export default function FeuilleAchat({
   // Une TVA venue de la lecture, ou écrite par lui, ne s'écrase plus par le
   // calcul : son ticket fait foi.
   const [tvaEcrite, setTvaEcrite] = useState(saisie.tvaEcrite);
+  const [nombresQuittes, setNombresQuittes] = useState(true);
 
   // **Ce qu'est l'achat — sa demande du 13 octobre 2026.** Tout se note ; seul
   // ce qui se récupère compte (`recuperation`, `src/lib/achat-tva.ts`).
@@ -211,7 +213,21 @@ export default function FeuilleAchat({
   // Autoliquidée : la même règle que le dépôt dit ce qui est dû et ce qui se déduit.
   const dueAuto = auto ? achatAutoliquide({ baseHt: montantSaisi(ttc), taux: tauxAuto, franchise: Boolean(contexte?.franchise) }) : null;
 
-  const armé = fournisseur.trim() !== "" && (auto ? dueAuto !== null : tvaTicket !== null) && nature !== null && !enCours;
+  // **Un nombre négatif ne se note pas** (sa demande du 17 décembre 2026 :
+  // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La règle est celle
+  // que l'action rejoue (`refusDuTicket`) ; autoliquidée, la feuille n'envoie
+  // ni taux ni TVA. Le bouton suit la frappe ; **la phrase attend que la case
+  // soit quittée** : dite à chaque touche, « 12 500 » en cours de frappe
+  // passait par « « 12 5 » n'est pas un total. » (revue des oublis). Ce que
+  // la photo a lu compte comme quitté.
+  const refusDesNombres = refusDuTicket({ ttc, taux: auto ? "" : taux, tva: auto ? "" : tva });
+
+  const armé =
+    fournisseur.trim() !== "" &&
+    refusDesNombres === null &&
+    (auto ? dueAuto !== null : tvaTicket !== null) &&
+    nature !== null &&
+    !enCours;
 
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
@@ -350,9 +366,11 @@ export default function FeuilleAchat({
             value={ttc}
             onChange={(e) => {
               setTtc(e.target.value);
+              setNombresQuittes(false);
               setEcart(null);
               recalculer(e.target.value, taux);
             }}
+            onBlur={() => setNombresQuittes(true)}
             placeholder="0,00 €"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -365,8 +383,10 @@ export default function FeuilleAchat({
             value={taux}
             onChange={(e) => {
               setTaux(e.target.value);
+              setNombresQuittes(false);
               recalculer(ttc, e.target.value);
             }}
+            onBlur={() => setNombresQuittes(true)}
             placeholder="aucun"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -377,8 +397,10 @@ export default function FeuilleAchat({
             value={tva}
             onChange={(e) => {
               setTva(e.target.value);
+              setNombresQuittes(false);
               setTvaEcrite(true);
             }}
+            onBlur={() => setNombresQuittes(true)}
             placeholder={montantSaisi(ttc) === null ? "calculée" : "aucune"}
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -440,9 +462,9 @@ export default function FeuilleAchat({
 
       {avantLeBouton?.(date)}
 
-      {refus && (
+      {(refus ?? (nombresQuittes ? refusDesNombres : null)) && (
         <p role="alert" className="mt-2.5 text-center text-[13px]" style={{ color: colors.alert }}>
-          {refus}
+          {refus ?? refusDesNombres}
         </p>
       )}
 

@@ -1,5 +1,6 @@
 import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
+import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { MOIS_LONGS } from "./mois";
 import { jourLisible } from "./jour";
 import { enCapitale } from "./chantier-etat";
@@ -276,6 +277,23 @@ export type ContratRelu = {
 };
 
 /**
+ * Le prix d'un passage tapé, à deux décimales, `null` s'il reste à chiffrer,
+ * ou la phrase qui dit pourquoi il ne s'écrit pas.
+ *
+ * **Par la règle de toute case** (`lireUnMontantAuCentime`), sa demande du
+ * 17 décembre 2026 : *« Huit autres écrans acceptent encore un prix
+ * négatif »*. « -50 » se disait « ne se lit pas » et restait dans la case ;
+ * l'écran s'en sert pour remettre le dernier prix lisible (`ContratClient`).
+ */
+export function prixDuPassage(
+  brut: string | null,
+  libelle: string
+): { ok: true; prix: string | null } | { ok: false; refus: string } {
+  const lu = lireUnMontantAuCentime(brut ?? "", `le prix de « ${libelle} »`);
+  return lu.ok ? { ok: true, prix: lu.montant } : { ok: false, refus: lu.raison };
+}
+
+/**
  * Relit ce que l'écran envoie, et le REFUSE en le disant plutôt que de le
  * corriger en silence. Un brouillon peut porter des prix à chiffrer ; un
  * contrat qu'on envoie, non (`pretAPartir`).
@@ -304,20 +322,14 @@ export function relireContrat(saisi: ContratSaisi): { ok: true; contrat: Contrat
     if (!Number.isInteger(brute.foisParMois) || brute.foisParMois < 1 || brute.foisParMois > MAX_PASSAGES_PAR_MOIS) {
       return { ok: false, refus: `« ${libelle} » : de 1 à ${MAX_PASSAGES_PAR_MOIS} passages par mois.` };
     }
-    let prix: string | null = null;
-    if (brute.prixPassageHt !== null && String(brute.prixPassageHt).trim() !== "") {
-      const lu = chiffreCanonique(brute.prixPassageHt);
-      if (lu === null || new Decimal(lu).isNegative()) {
-        return { ok: false, refus: `Le prix de « ${libelle} » ne se lit pas.` };
-      }
-      prix = new Decimal(lu).toFixed(2);
-    }
+    const prix = prixDuPassage(brute.prixPassageHt, libelle);
+    if (!prix.ok) return prix;
     prestations.push({
       libelle,
       famille: libelleNettoye(brute.famille ?? null),
       mois,
       foisParMois: brute.foisParMois,
-      prixPassageHt: prix,
+      prixPassageHt: prix.prix,
     });
   }
   return {

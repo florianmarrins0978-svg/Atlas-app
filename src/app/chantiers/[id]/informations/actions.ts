@@ -35,7 +35,7 @@ import { getClient, mettreAJourClient, trouverOuCreerClient } from "@/server/rep
 import { listerChantiersPourAffichage } from "@/server/repositories/chantiers";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import { filtrerClientsParNom } from "@/lib/recherche-client";
-import { creerTarif, modifierTarif, supprimerTarif } from "@/server/repositories/tarifs";
+import { creerTarif, modifierTarif, PrixDeTarifRefuseError, supprimerTarif } from "@/server/repositories/tarifs";
 import { supprimerChantier, SuppressionChantierRefusee } from "@/server/repositories/chantiers";
 import { noterAbsenceEquipe } from "@/server/repositories/absences-equipe";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
@@ -821,7 +821,14 @@ export async function appliquerPropositionsAction(
             resultats.push({ ...base, statut: "conflit", categorie: "donnee_invalide", message: "Intitulé ou prix manquant." });
             break;
           }
-          await creerTarif(ctx, { intitule, prix, unite: String(donnees.unite ?? "").trim() || undefined });
+          try {
+            await creerTarif(ctx, { intitule, prix, unite: String(donnees.unite ?? "").trim() || undefined });
+          } catch (err) {
+            // « -50 » : la phrase du refus, celle de l'écran Mes tarifs.
+            if (!(err instanceof PrixDeTarifRefuseError)) throw err;
+            resultats.push({ ...base, statut: "conflit", categorie: "donnee_invalide", message: err.raison });
+            break;
+          }
           resultats.push({ ...base, statut: "appliquee" });
           break;
         }
@@ -838,7 +845,13 @@ export async function appliquerPropositionsAction(
             resultats.push({ ...base, statut: "conflit", categorie: "donnee_invalide", message: "Rien à corriger." });
             break;
           }
-          await modifierTarif(ctx, tarifId, maj);
+          try {
+            await modifierTarif(ctx, tarifId, maj);
+          } catch (err) {
+            if (!(err instanceof PrixDeTarifRefuseError)) throw err;
+            resultats.push({ ...base, statut: "conflit", categorie: "donnee_invalide", message: err.raison });
+            break;
+          }
           resultats.push({ ...base, statut: "appliquee" });
           break;
         }

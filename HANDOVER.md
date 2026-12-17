@@ -1,5 +1,17 @@
 # Reprendre le travail
 
+## HORS D'UNE LIGNE AUSSI, UN NOMBRE REFUSÉ SE DIT, ET RIEN NE S'EFFACE (17 décembre 2026)
+
+`ARCHITECTURE.md` §728, `docs/lot-prix-negatif-autres-ecrans.md`. Avant d'y toucher :
+
+- **une case où se tape un montant lit par `lireLeNombreTape(saisi, quoi, ou)`** (`montant-ecrivable.ts`) ; `ou` vaut `"sur une ligne"` (la phrase propose la croix) ou `"dans une case"`. Jamais une lecture à soi, ni `replace(/[^0-9]/g, "")`. Les quantités n'y sont pas encore (`quantiteTapee`, cas 5 de `docs/doublons-et-rustines.md`) ;
+- **un montant tapé passe par `lireUnMontantTape`** (`import-tarifs.ts`) : `null` pour une case vide ou à zéro, la phrase pour un refus. Le calcul (vide, lecture, centime) vit une fois, dans `lireUnMontantAuCentime` (`montant-ecrivable.ts`). `montantLu` en est la forme muette : un tableau importé, ou une case qui dit son refus elle-même (le paiement). Une case qui la prend et se tait confond « -50 » et une case vide, et c'est ce qui effaçait la grille et la main d'œuvre de la facture ;
+- **la phrase d'un refus se dit quand la case est quittée**, le bouton suit la frappe : dite à chaque touche, « 12 500 » passe par « « 12 5 » n'est pas un montant. » ;
+- **un refus n'efface jamais ce qui est en base** : `poserPrixGrille` et `majMainDoeuvreDeFacture` rendent le refus avec ce que la base garde, et l'écran s'y remet. Seule une case VIDÉE efface ;
+- **le ticket d'un achat se juge par `refusDuTicket`** (`achat-tva.ts`), à l'écran et dans l'action : total, taux et TVA ;
+- **un tarif refusé est `PrixDeTarifRefuseError`** (`tarifs.ts`) : l'écran le reçoit en valeur, l'assistant en conflit. Un geste neuf qui écrit un tarif le lit aussi ;
+- **le contrat remet le dernier texte LISIBLE tapé** (`prixLisible`, `ContratClient.tsx`), pas le prix réécrit : son enregistrement automatique part du texte, et le réécrire relançait une écriture qui effaçait la phrase.
+
 ## UN NOMBRE DE LIGNE REFUSÉ SE DIT, ET L'ÉCRAN SE REMET SUR LA BASE (17 décembre 2026)
 
 `ARCHITECTURE.md` §727, `docs/lot-prix-negatif-devis.md`. Avant d'y toucher :
@@ -9,7 +21,7 @@
 - **une case de ligne s'écrit par `ligneEnCases` / `prixEnCase`, et se remet après un refus par `casesRemisesSurLaBase`** (`src/lib/cases-de-ligne.ts`) : la case ENVOYÉE seule. Le devis remet aussi l'ancien prix barré et le fournisseur, que l'écran efface avant la réponse ;
 - **une retouche dictée passe par la règle de la ligne** (`montantDicte` appelle `nombreDeLigneLu`) : ce qu'aucune ligne ne peut porter n'est pas proposé. Et `appliquerRetouchesAction` relit le refus de `majLigneAction` : un refus arrête les retouches ;
 - **la ligne ouverte ne naît pas d'un chiffre refusé** : tant qu'elle n'est pas en base, `refusDeLaLigneOuverte` dit la phrase du dépôt avant de la créer, et la case reprend `CASES_DE_LA_LIGNE_OUVERTE` (`ligne-ouverte-devis.ts`, devis et facture). Un geste neuf qui écrit la ligne ouverte passe par là ;
-- **le même prix négatif hors des lignes n'est pas corrigé** (achats de TVA, grille, Mes tarifs, main d'œuvre de la facture) : `TODO.md`, un lot à part.
+- **le même prix négatif hors des lignes est corrigé le même soir** : la section du dessous.
 
 ## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
 

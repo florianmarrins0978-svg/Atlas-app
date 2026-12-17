@@ -41679,7 +41679,7 @@ s'y branche désormais au lieu d'écrire la sienne :
 | La règle | Son seul fichier | Ce qui l'appelle au lieu de la recopier |
 |---|---|---|
 | le montant d'une ligne | `montantDeLaLigne`, `src/lib/montant-de-ligne.ts` | l'écran du devis complet, la dictée, la reprise des prix |
-| un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` | les tarifs, les fournisseurs, les factures hors Cause, les pièces importées |
+| un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` ; tapé dans une case qui dit son refus, `lireUnMontantTape` (même fichier, §728) | les tarifs, les pièces importées ; et, depuis le 17 décembre au soir, par `lireUnMontantTape` : les fournisseurs, les factures hors Cause, la grille, la feuille de main d'œuvre |
 | une adresse coupée en rue, code postal et ville | `adresseEnParties`, `src/lib/adresses.ts` (venue de `facture-x.ts`) | Factur-X, la lettre de relance, l'attestation fiscale, les jours travaillés |
 | l'acompte d'un devis en euros | `echeancierDevis`, `src/lib/acomptes-devis.ts` | la ligne des totaux, les phrases sous les notes, et la phrase du réglage sans échéancier |
 | la phrase d'un acompte (« 30 % à la signature ») | `phrasesAcomptes`, et `phrasesDuReglage` pour le réglage seul, `src/lib/acomptes-devis.ts` | le devis (écran, PDF, aperçu des Réglages) et la facture née sans devis |
@@ -42049,8 +42049,8 @@ dessus et n'ajoutent que leurs bornes :
 | | ce qu'il ajoute |
 |---|---|
 | `nombreSaisi` | un nombre pour l'écran du devis (quantité, prix de ligne, remise négative) ; ce qui ne se lit pas y vaut encore 0, sans refus visible |
-| `montantLu` (`import-tarifs.ts`) | un prix : positif, sous 100 000 000 €, deux décimales |
-| `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux |
+| `montantLu` (`import-tarifs.ts`) | un prix : positif, deux décimales ; depuis §728, la forme muette de `lireUnMontantTape`, sous le plafond d'une ligne (99 999 999,99 €) |
+| `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux ; depuis §728, un négatif ne s'y lit plus (`refusDuTicket` en dit la phrase) |
 | `nombreDeLigneLu` (`montant-ecrivable.ts`) | un nombre de ligne de devis venu d'une requête : positif ou nul, sous ce que la colonne tient ; il rend ce qu'il a lu, et le dépôt des lignes écrit ce nombre-là |
 | `ligneOuverteAEcrire` (`ligne-ouverte-devis.ts`) | rien : la ligne ouverte d'un devis vide naît dès qu'un prix ou une quantité se lit |
 
@@ -42105,8 +42105,8 @@ ses `toFixed(2)`, les trois divisions en nombre à virgule de
 
 **Ce qui reste à part**, et que l'inventaire tient : des lecteurs d'un montant
 (`montantEcrivable`, `lireMontant` de l'avoir, `capitalEnBase`, `montantDicte`,
-`montantMainDoeuvreValide`, la saisie de `RepartirLaMainOeuvre`, la quantité du
-devis d'arrosage…), six d'un taux, quatorze d'une quantité (dont
+la quantité du devis d'arrosage…, `montantMainDoeuvreValide` et la saisie de
+`RepartirLaMainOeuvre` ramenés le 17 décembre au soir, §728), six d'un taux, quatorze d'une quantité (dont
 `quantiteTapee`, qui colle encore les chiffres), les trois `nombre` des
 lectures de l'IA (`docs/doublons-et-rustines.md`, cas 5), et la correction
 d'une ligne de facture, qui lit par `chiffreCanonique` sans les bornes d'une
@@ -42372,12 +42372,10 @@ s'appliquaient. Elle lève `NombreDeLigneRefuseError`, comme l'ajout dont
 proposé. L'écran Prix gardait « -50 » sous sa phrase : il remet la case sur
 la ligne, et sa phrase cite ce qui a été tapé.
 
-**Ce qui n'est pas dans ce lot.** Le même prix négatif passe ailleurs, hors
-des lignes : un achat de TVA s'enregistre à -50 €, la main d'œuvre d'une
-facture et la grille de prix effacent leur montant, Mes tarifs le garde dans
-sa case (`TODO.md`, « LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS »). Chacun
-demande sa phrase (« retirez plutôt la ligne avec sa croix » ne convient pas à
-un tarif) : un lot à part.
+**Ce qui n'était pas dans ce lot.** Le même prix négatif passait ailleurs,
+hors des lignes : un achat de TVA s'enregistrait à -50 €, la main d'œuvre
+d'une facture et la grille de prix effaçaient leur montant, Mes tarifs le
+gardait dans sa case. Corrigé le même soir, dans un lot à part : §728.
 
 **Ce qui le tient.** `test-devis-a-la-main-e2e`, `test-case-du-prix-e2e`,
 `test-ligne-ouverte-devis-e2e` et `test-ligne-ouverte-facture-e2e` (vus
@@ -42385,3 +42383,38 @@ rouges), `test-nombres-de-ligne-db` (l'action rend le refus et ce que la ligne
 garde ; une retouche fabriquée arrête les retouches, vue rouge),
 `test-retouches-devis`, `test-case-du-prix`, `test-ligne-ouverte-devis`. Le
 détail : `docs/lot-prix-negatif-devis.md`.
+
+## §728 : Hors d'une ligne aussi, un nombre refusé se dit, et rien ne s'efface
+
+**Sa demande du 17 décembre 2026 :** *« Huit autres écrans acceptent encore
+un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. »*
+
+**La racine commune.** Chaque case lisait le nombre à sa façon, et les
+lectures partagées (`montantLu`, `montantSaisi`) rendaient `null` pour
+« -50 » comme pour une case vide. Chaque écran en concluait autre chose : la
+grille de prix et la main d'œuvre de la facture effaçaient leur montant, le
+ticket gardait le signe et l'achat entrait au relevé, la répartition de la
+main d'œuvre retirait le signe, Mes tarifs laissait la base refuser sans
+phrase.
+
+| | |
+|---|---|
+| la règle | `lireLeNombreTape(saisi, quoi, ou)` (`montant-ecrivable.ts`) : la même lecture pour une ligne et pour une case ; `ou` ne change que la fin de la phrase (une ligne propose sa croix, une case non) |
+| un montant tapé | `lireUnMontantAuCentime` (`montant-ecrivable.ts`) : vide, puis la lecture, puis le centime ; zéro reste zéro. Sur elle, `lireUnMontantTape` (`import-tarifs.ts`) : `null` pour une case vide ou à zéro, la phrase pour un refus ; le champ d'un ticket et le prix d'un passage. `montantLu` est la forme muette de `lireUnMontantTape` : un tableau importé, où une ligne écartée se signale à part, et les cases qui disent leur refus elles-mêmes (le paiement : « Le montant reçu doit être un nombre positif. »). Une case qui la prend et se tait confond « -50 » et une case vide. `PLAFOND_D_UN_MONTANT`, recopie du plafond d'une ligne, est retiré |
+| le ticket | `refusDuTicket` (`achat-tva.ts`) : total, taux et TVA, la même phrase sous la feuille et dans l'action |
+| un refus qui efface | ne l'est plus : `poserPrixGrille` et `majMainDoeuvreDeFacture` rendent le refus avec ce que la base garde, et l'écran s'y remet. Vider la case efface toujours |
+| un tarif | `PrixDeTarifRefuseError` (`tarifs.ts`), rendu en valeur par `modifierTarifAction`, en conflit par les gestes de l'assistant |
+| le contrat | `prixDuPassage` (`contrats-entretien.ts`), et l'écran remet le dernier texte LISIBLE tapé : remettre le prix réécrit relançait l'enregistrement automatique, dont le succès effaçait la phrase |
+| la phrase | se dit quand la case est QUITTÉE, comme sur le devis ; le bouton, lui, suit la frappe. Dite à chaque touche, « 12 500 » passait par « « 12 5 » n'est pas un total. » (revue des oublis) |
+| la feuille de main d'œuvre | le prix du jour refusé ne devient plus « à chiffrer » : le bouton s'éteint, la phrase vient à la place du calcul (revue des oublis) |
+
+**Ce que la règle ne décide pas.** Un zéro reste permis là où il l'était :
+un tarif à 0 € s'écrit, une case de grille à 0 s'efface. Seuls le négatif,
+l'illisible et le démesuré se refusent, pareil sur chaque case qui passe par
+ces lectures. Les quantités n'y passent pas encore (`quantiteTapee` garde ses
+seuls chiffres : « -2 » vaut 2, cas 5 de `docs/doublons-et-rustines.md`), ni
+le total d'un achat en base, qui n'a pas de contrainte (`TODO.md`).
+
+**Ce qui le tient.** `test-prix-negatif-partout-db` (13 cas, vu rouge sur 12),
+`test-prix-negatif-partout-e2e` (7 écrans), `test-agent-gestes` (le tarif
+négatif de l'assistant, vu rouge). Le détail : `docs/lot-prix-negatif-autres-ecrans.md`.

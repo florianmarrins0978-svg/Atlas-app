@@ -7,7 +7,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { jourCourt, jourEtMois, jourNumerique } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
 import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
-import { montantLu } from "@/lib/import-tarifs";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
 import { noterPaiementAction, remettrePaiementAction, retirerPaiementAction, soldeFactureAction } from "./actions";
@@ -511,10 +511,17 @@ function SaisieDuReglement({
   // Le montant de la banque, lui, est un chiffre lu, pas inventé.
   const [montant, setMontant] = useState(montantDeLaBanque);
   const [enCours, setEnCours] = useState(false);
-  // Lu par la règle du serveur (`montantLu`, vague 2 des doublons) : sa copie
-  // ici grisait le bouton sur « 1 234,56 », que le serveur accepte.
-  const lu = montantLu(montant);
-  const rien = lu === null;
+  // Lu par la règle du serveur (`lireUnMontantTape`, vague 2 des doublons) :
+  // sa copie ici grisait le bouton sur « 1 234,56 », que le serveur accepte.
+  // Et ce qui se refuse (« -50 ») le dit sous la case, sa demande du
+  // 17 décembre 2026 : le bouton s'éteignait sans un mot. **La phrase attend
+  // que la case soit quittée**, comme sur le devis : dite à chaque touche,
+  // « 12 500 » en cours de frappe passait par « « 12 5 » n'est pas un
+  // montant. » (revue des oublis). Le bouton, lui, suit la frappe.
+  const lu = lireUnMontantTape(montant, "un montant");
+  const [caseQuittee, setCaseQuittee] = useState(true);
+  const recu = lu.ok ? lu.montant : null;
+  const rien = recu === null;
 
   return (
     // Un filet la sépare des deux boutons du dessus, comme sur sa planche.
@@ -574,7 +581,11 @@ function SaisieDuReglement({
           </span>
           <input
             value={montant}
-            onChange={(e) => setMontant(e.target.value)}
+            onChange={(e) => {
+              setMontant(e.target.value);
+              setCaseQuittee(false);
+            }}
+            onBlur={() => setCaseQuittee(true)}
             inputMode="decimal"
             placeholder="0,00"
             aria-label="Montant reçu, en euros"
@@ -586,7 +597,12 @@ function SaisieDuReglement({
           €
         </span>
       </div>
-      {especesAuDelaDuPlafond(moyen, lu === null ? null : Number(lu), facture.paiements) && <PlafondDesEspeces marge="" />}
+      {!lu.ok && caseQuittee && (
+        <p role="alert" className="m-0 text-[13px]" style={{ color: colors.alert }}>
+          {lu.raison}
+        </p>
+      )}
+      {especesAuDelaDuPlafond(moyen, recu === null ? null : Number(recu), facture.paiements) && <PlafondDesEspeces marge="" />}
       <button
         type="button"
         // Rien de tapé, rien à enregistrer : le refus se voit AVANT l'appui,

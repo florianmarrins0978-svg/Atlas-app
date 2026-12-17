@@ -28,6 +28,7 @@ import {
   montantDeLaPrestation,
   passagesDeLaPrestation,
   periodeEnLettres,
+  prixDuPassage,
   relireContrat,
   totauxDuContrat,
   type ContratSaisi,
@@ -103,7 +104,12 @@ function jourDit(iso: string): string {
   return `${j === 1 ? "1er" : j} ${MOIS_LONGS[Number(iso.slice(5, 7)) - 1]}`;
 }
 
-type Ligne = PrestationContrat & { cle: number; prixSaisi: string };
+/**
+ * `prixSaisi` : ce qui est dans la case ; `prixLisible` : ce qu'il y a tapé de
+ * lisible en dernier, tel quel, donc ce qui s'est enregistré. La case le
+ * reprend quand ce qu'il tape se refuse, et rien ne repart à la base.
+ */
+type Ligne = PrestationContrat & { cle: number; prixSaisi: string; prixLisible: string };
 
 export default function ContratClient(props: Props) {
   const { contrat } = props;
@@ -144,11 +150,10 @@ function Editeur({
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
   const [lignes, setLignes] = useState<Ligne[]>(() =>
-    (depart?.prestations ?? []).map((p, i) => ({
-      ...p,
-      cle: i,
-      prixSaisi: p.prixPassageHt === null ? "" : p.prixPassageHt.replace(".", ","),
-    }))
+    (depart?.prestations ?? []).map((p, i) => {
+      const prixSaisi = p.prixPassageHt === null ? "" : p.prixPassageHt.replace(".", ",");
+      return { ...p, cle: i, prixSaisi, prixLisible: prixSaisi };
+    })
   );
   const [cleSuivante, setCleSuivante] = useState(lignes.length);
   const [debut, setDebut] = useState(depart?.periode.debut ?? premierDuMoisSuivant(aujourdhui));
@@ -202,7 +207,7 @@ function Editeur({
     setLignes((ls) => ls.map((l) => (l.cle === cle ? { ...l, ...modif } : l)));
   }
   function ajouter(famille: string | null, libelle: string) {
-    setLignes((ls) => [...ls, { libelle, famille, mois: [], foisParMois: 1, prixPassageHt: null, cle: cleSuivante, prixSaisi: "" }]);
+    setLignes((ls) => [...ls, { libelle, famille, mois: [], foisParMois: 1, prixPassageHt: null, cle: cleSuivante, prixSaisi: "", prixLisible: "" }]);
     setCleSuivante((c) => c + 1);
     setAjoutOuvert(false);
     setLibre("");
@@ -424,7 +429,19 @@ function Editeur({
                   value={l.prixSaisi}
                   placeholder="à chiffrer"
                   aria-label={`Prix du passage de ${l.libelle}`}
-                  onChange={(e) => changer(l.cle, { prixSaisi: e.target.value })}
+                  onChange={(e) => {
+                    const lisible = prixDuPassage(e.target.value, l.libelle).ok;
+                    changer(l.cle, { prixSaisi: e.target.value, ...(lisible ? { prixLisible: e.target.value } : {}) });
+                  }}
+                  // **Refusé et pas affiché** (sa demande du 17 décembre 2026) :
+                  // « -50 » ne reste pas dans la case, qui reprend le dernier
+                  // prix lisible, et la phrase dit pourquoi.
+                  onBlur={() => {
+                    const lu = prixDuPassage(l.prixSaisi, l.libelle);
+                    if (lu.ok) return;
+                    changer(l.cle, { prixSaisi: l.prixLisible });
+                    setRefus(lu.refus);
+                  }}
                   className="min-h-11 w-24 rounded-[10px] border-0 px-2.5 text-right text-[19px] tabular-nums outline-none placeholder:text-[15px] focus:shadow-[inset_0_0_0_2px_var(--atlas-rust)]"
                   style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.display, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
                 />

@@ -28,7 +28,7 @@ import {
 import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
-import { montantLu } from "@/lib/import-tarifs";
+import { lireUnMontantTape, montantLu } from "@/lib/import-tarifs";
 import {
   lignesDuTableau,
   rapprocherDuPrix,
@@ -180,11 +180,15 @@ export async function ajouterPrixAction(
   const garde = await patron("ajouter un prix d'achat");
   if (!garde.ok) return garde;
   const nom = ligne.nom.replace(/\s+/g, " ").trim().slice(0, 160);
-  // **La règle du prix lu sur un devis** (`montantLu`), et aucune autre : une
-  // seconde règle prenait 0,00 €, que le chiffrage aurait proposé comme le
-  // moins cher, et refusait « 8 € » (16 décembre 2026).
-  const prixHt = montantLu(ligne.prix);
+  // **La règle du prix lu sur un devis** (`lireUnMontantTape`), et aucune
+  // autre : une seconde règle prenait 0,00 €, que le chiffrage aurait proposé
+  // comme le moins cher, et refusait « 8 € » (16 décembre 2026). Et le refus
+  // dit pourquoi (17 décembre 2026) : « -50 » s'entendait répondre « Tapez son
+  // prix hors taxes » par qui venait de le taper.
+  const lu = lireUnMontantTape(ligne.prix, "un prix");
   if (!nom) return { ok: false, raison: "Donnez son nom." };
+  if (!lu.ok) return { ok: false, raison: lu.raison };
+  const prixHt = lu.montant;
   if (prixHt === null) return { ok: false, raison: "Tapez son prix hors taxes." };
   try {
     const s = await getSociete(garde.ctx, societeId);

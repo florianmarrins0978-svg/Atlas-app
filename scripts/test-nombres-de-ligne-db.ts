@@ -51,7 +51,7 @@ async function main() {
   // affiché »). Le devis refusait sans phrase, la facture avait la sienne.
   await essai("la phrase du refus nomme la case, et cite ce qui ne se lit pas", () => {
     const raison = (brut: string, quoi: "un prix" | "une quantité" | "un montant") => {
-      const lu = lireLeNombreTape(brut, quoi);
+      const lu = lireLeNombreTape(brut, quoi, "sur une ligne");
       return lu.ok ? lu.valeur : lu.raison;
     };
     assert.deepEqual(

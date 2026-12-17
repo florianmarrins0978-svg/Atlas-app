@@ -417,8 +417,13 @@ export default function TravauxSupplementairesClient({
       const r = await majMainDoeuvreFactureAction(factureId, valeurBrute.trim() || null);
       if (!r.succes) {
         setErreur(r.erreur);
+        // Un montant refusé (« -50 ») : la case reprend ce que la facture
+        // garde, comme une ligne du devis (sa demande du 17 décembre 2026,
+        // *« refusé et pas affiché »*).
+        if (r.mainDoeuvreHt !== undefined) setMainDoeuvre(chiffreLisible(r.mainDoeuvreHt ?? ""));
         return;
       }
+      setErreur(null);
       // Ce que la BASE a retenu, jamais ce qu'il a tapé : le serveur borne le
       // montant au total HT, et l'écran doit montrer la valeur bornée.
       const montant = r.mainDoeuvreHt ?? null;

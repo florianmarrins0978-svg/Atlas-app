@@ -74,7 +74,7 @@ function nombreDeLigne(n: string | undefined, quoi: CaseDeLigne, enBase?: EnBase
 function nombreDeLigne(n: string | null | undefined, quoi: CaseDeLigne, enBase?: EnBase): string | null | undefined;
 function nombreDeLigne(n: string | null | undefined, quoi: CaseDeLigne, enBase: EnBase = null): string | null | undefined {
   if (n === null || n === undefined) return n;
-  const lu = lireLeNombreTape(n, quoi);
+  const lu = lireLeNombreTape(n, quoi, "sur une ligne");
   if (!lu.ok) throw new NombreDeLigneRefuseError(lu.raison, enBase);
   return lu.valeur;
 }

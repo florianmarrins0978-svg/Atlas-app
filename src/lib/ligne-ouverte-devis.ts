@@ -84,7 +84,7 @@ export function refusDeLaLigneOuverte(frais: { quantite?: string; prixUnitaire?:
   ];
   for (const [saisi, quoi] of cases) {
     if (saisi === undefined || saisi.trim() === "") continue;
-    const lu = lireLeNombreTape(saisi, quoi);
+    const lu = lireLeNombreTape(saisi, quoi, "sur une ligne");
     if (!lu.ok) return lu.raison;
   }
   return null;

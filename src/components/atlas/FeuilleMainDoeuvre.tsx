@@ -15,7 +15,7 @@ import {
 import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { montantLu } from "@/lib/import-tarifs";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
@@ -149,10 +149,16 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
 
   const alaJournee = qui !== null && aLaJournee(qui.unite);
   const sesGars = qui !== null && seCompteEnHommes(qui.unite);
-  // **Le prix du jour se lit comme tout montant tapé** (`montantLu`, vague 2
-  // des doublons, 17 décembre 2026). Lu comme une quantité, qui retire tout ce
-  // qui n'est pas chiffre, « 12/03 » valait 1 203 € le jour et « 1e3 » 13 €.
-  const tarifLu = montantLu(tarif);
+  // **Le prix du jour se lit comme tout montant tapé** (`lireUnMontantTape`,
+  // vague 2 des doublons, 17 décembre 2026). Lu comme une quantité, qui retire
+  // tout ce qui n'est pas chiffre, « 12/03 » valait 1 203 € le jour et « 1e3 »
+  // 13 €. **Et un prix refusé ne devient pas « à chiffrer »** (revue des oublis
+  // du lot du prix négatif) : « -50 » se lisait comme une case vide, la ligne
+  // partait sans prix, sans un mot. Le bouton s'éteint, et la phrase vient à
+  // la place du calcul une fois la case quittée, comme sur le devis.
+  const tarifTape = lireUnMontantTape(tarif, "un prix");
+  const tarifLu = tarifTape.ok ? tarifTape.montant : null;
+  const [tarifQuitte, setTarifQuitte] = useState(true);
   // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
   // vide laisse la ligne à chiffrer. Le serveur relit la même case.
   const alEcran =
@@ -168,7 +174,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const ligne = alEcran === null ? sonEquipe : alEcran.ligne;
   const montant = alEcran === null ? montantDeLaMainOeuvre(sonEquipe) : alEcran.montant;
   const choixDeLaFeuille: ChoixDeMainOeuvre | null =
-    ligne === null
+    ligne === null || (alEcran === null && !tarifTape.ok)
       ? null
       : qui === null || alEcran === null
         ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu }
@@ -196,10 +202,13 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     partenaires: [],
   };
 
+  const refusDuTarif = alEcran === null && !tarifTape.ok && tarifQuitte ? tarifTape.raison : null;
   const calcul =
     alEcran !== null
       ? alEcran.calcul
-      : tarifLu === null
+      : refusDuTarif !== null
+        ? refusDuTarif
+        : tarifLu === null
         ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
         : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`;
 
@@ -282,7 +291,11 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
               <input
                 inputMode="decimal"
                 value={tarif}
-                onChange={(e) => setTarif(e.target.value)}
+                onChange={(e) => {
+                  setTarif(e.target.value);
+                  setTarifQuitte(false);
+                }}
+                onBlur={() => setTarifQuitte(true)}
                 placeholder="à chiffrer"
                 aria-label="Prix du jour par homme, en euros"
                 data-atlas="mo-tarif"
@@ -304,7 +317,12 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             }}
           >
             <div className="rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
-              <p className="text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }} data-atlas="mo-calcul">
+              <p
+                className="text-[14.5px] tabular-nums"
+                role={refusDuTarif !== null ? "alert" : undefined}
+                style={{ color: refusDuTarif !== null ? colors.alert : colors.inkSoft }}
+                data-atlas="mo-calcul"
+              >
                 {calcul}
               </p>
               <p

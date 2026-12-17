@@ -3,7 +3,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { grillePrix } from "../db/schema";
 import type { Ctx } from "./context";
 import { celluleDeNature, type Cellule, type Grilles } from "../../lib/grille-prix";
-import { montantLu } from "../../lib/import-tarifs";
+import { lireUnMontantTape } from "../../lib/import-tarifs";
 import { lireGrilles } from "./grilles-reglables";
 
 /**
@@ -86,24 +86,31 @@ export async function poserPrixGrille(
   cle: string,
   prix: string | null,
   origine: "saisi" | "devis" = "saisi"
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; raison: string; prix: string | null }> {
   // **La case est validée ici, contre la liste des cases possibles.** C'est ce
   // qui fait qu'une clé fabriquée depuis un navigateur n'écrit rien : la garde
   // n'est pas dans l'écran, qui ne protège que ce qu'on regarde.
   const grilles = await lireGrilles(ctx);
-  if (!celluleDeNature(nature, cle, grilles)) return;
+  if (!celluleDeNature(nature, cle, grilles)) return { ok: false, raison: "Cette case n'existe plus.", prix: null };
 
-  // **Lu par LA lecture d'un montant tapé** (`montantLu`, vague 2 des
+  // **Lu par LA lecture d'un montant tapé** (`lireUnMontantTape`, vague 2 des
   // doublons, 17 décembre 2026) : « 1 200 », « 250 € », « 250,50 », et
   // l'arrondi au centime en décimal exact. La case avait sa propre lecture et
   // s'écrivait en virgule flottante : « 1,005 » y perdait son centime, « 1e3 »
-  // s'écrivait 1 000 €. Ce qui ne se lit pas, zéro compris, efface la case.
-  const montant = montantLu(prix ?? "");
+  // s'écrivait 1 000 €. Une case vide, ou à zéro, s'efface.
+  //
+  // **Ce qui ne se lit pas ne l'efface plus** (sa demande du 17 décembre 2026 :
+  // *« Huit autres écrans acceptent encore un prix négatif »*) : « -50 » ou
+  // « gratuit » effaçaient le prix posé sans un mot. Le refus se rend avec ce
+  // que la case garde, et l'écran s'y remet.
+  const lu = lireUnMontantTape(prix ?? "", "un prix");
+  if (!lu.ok) return { ok: false, raison: lu.raison, prix: (await prixConnusDe(ctx, nature, grilles)).get(cle) ?? null };
+  const montant = lu.montant;
   if (montant === null) {
     await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
       await tx.delete(grillePrix).where(and(eq(grillePrix.nature, nature), eq(grillePrix.cellule, cle)));
     });
-    return;
+    return { ok: true };
   }
 
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -121,4 +128,5 @@ export async function poserPrixGrille(
           origine === "saisi" ? undefined : sql`${grillePrix.origine} = 'devis'`,
       });
   });
+  return { ok: true };
 }

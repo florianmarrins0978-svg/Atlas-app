@@ -48,6 +48,7 @@ import {
   type LigneDeFactureDuForfait,
 } from "../../lib/lier-en-forfait";
 import { lireLeNombreTape, type CaseDeLigne } from "../../lib/montant-ecrivable";
+import { lireUnMontantTape } from "../../lib/import-tarifs";
 import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/main-doeuvre-devis";
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
@@ -1399,7 +1400,7 @@ export async function majLigneDeFacture(
     const lire = (saisi: string | undefined, enBase: string, defaut: string, quoi: CaseDeLigne) => {
       if (saisi === undefined) return { ok: true as const, valeur: enBase };
       if (saisi.trim() === "") return { ok: true as const, valeur: defaut };
-      return lireLeNombreTape(saisi, quoi);
+      return lireLeNombreTape(saisi, quoi, "sur une ligne");
     };
     // **Un refus rend ce que la ligne garde en base**, et l'écran s'y remet
     // (`persisterLigne`) : il calcule le total sur ce qu'il tape, et sans cela
@@ -1714,17 +1715,31 @@ export async function majReductionDeFacture(
 /**
  * « dont main d'œuvre HT » sur la facture, tant qu'elle est en brouillon —
  * la même borne que le devis (`montantMainDoeuvreValide`) : une part ne
- * dépasse pas le tout. `null` retire la ligne.
+ * dépasse pas le tout. `null` ou une case vide retirent la ligne.
+ *
+ * **Un montant refusé ne la retire pas** (sa demande du 17 décembre 2026 :
+ * *« Huit autres écrans acceptent encore un prix négatif »*). « -50 » valait
+ * « aucune » et effaçait la main d'œuvre sans un mot. Le refus se rend avec
+ * ce que la facture garde, et la case s'y remet.
  */
 export async function majMainDoeuvreDeFacture(
   ctx: Ctx,
   factureId: string,
   valeur: string | null
-): Promise<{ ok: true; mainDoeuvreHt: string | null } | Refus> {
+): Promise<{ ok: true; mainDoeuvreHt: string | null } | (Refus & { mainDoeuvreHt?: string | null })> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
-    const mainDoeuvreHt = montantMainDoeuvreValide(valeur, await brutHtDeLaFacture(tx, factureId));
+    const lu = lireUnMontantTape(valeur ?? "", "un montant");
+    if (!lu.ok) {
+      const [f] = await tx
+        .select({ mainDoeuvreHt: factures.mainDoeuvreHt })
+        .from(factures)
+        .where(eq(factures.id, factureId))
+        .limit(1);
+      return { ok: false, raison: lu.raison, mainDoeuvreHt: f?.mainDoeuvreHt ?? null };
+    }
+    const mainDoeuvreHt = montantMainDoeuvreValide(lu.montant, await brutHtDeLaFacture(tx, factureId));
     await tx.update(factures).set({ mainDoeuvreHt }).where(eq(factures.id, factureId));
     return { ok: true, mainDoeuvreHt };
   });

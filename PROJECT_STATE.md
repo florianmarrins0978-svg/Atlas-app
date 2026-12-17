@@ -1,8 +1,12 @@
 # État du projet
 
+## HORS D'UNE LIGNE AUSSI, UN PRIX NÉGATIF EST REFUSÉ (17 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+Sa demande : *« Huit autres écrans acceptent encore un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. »* L'achat de TVA (total, taux et TVA du ticket), la main d'œuvre de la facture, la grille de prix, la répartition de la main d'œuvre, Mes tarifs (et l'assistant), le contrat d'entretien, le paiement en attente, le prix d'achat d'un fournisseur, la facture hors de Cause et la feuille de main d'œuvre (trouvée par la revue) refusent « -50 » par la même lecture, disent pourquoi quand la case est quittée, et n'effacent plus rien. Sur la même branche que le devis et le crayon de « Modifier la facture » : une seule batterie. `ARCHITECTURE.md` §728, `docs/lot-prix-negatif-autres-ecrans.md`.
+
 ## UN PRIX NÉGATIF EST REFUSÉ, ET NE RESTE PAS À L'ÉCRAN (17 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
 
-Sa demande : *« Un prix négatif doit être refusé et pas affiché. »* Sur le devis, le refus dit pourquoi sous la ligne, et la case, le total, l'ancien prix barré et le fournisseur reviennent sur ce que la base garde. La dictée ne propose plus de retouche négative, l'écran Prix ne garde plus le montant refusé. Trouvé par la revue : un chiffre refusé ne fait plus naître la ligne ouverte d'un devis ou d'une facture vide (elle restait vide en base). Le même prix négatif sur d'autres écrans (un achat de TVA à -50 € s'enregistre, la grille et la main d'œuvre d'une facture effacent leur montant) : un lot à part, `TODO.md`. Une seule phrase (`lireLeNombreTape`) et une seule écriture des cases (`src/lib/cases-de-ligne.ts`) pour le devis et la facture. `ARCHITECTURE.md` §727, `docs/lot-prix-negatif-devis.md`.
+Sa demande : *« Un prix négatif doit être refusé et pas affiché. »* Sur le devis, le refus dit pourquoi sous la ligne, et la case, le total, l'ancien prix barré et le fournisseur reviennent sur ce que la base garde. La dictée ne propose plus de retouche négative, l'écran Prix ne garde plus le montant refusé. Trouvé par la revue : un chiffre refusé ne fait plus naître la ligne ouverte d'un devis ou d'une facture vide (elle restait vide en base). Le même prix négatif sur d'autres écrans : corrigé le même soir, la section du dessus. Une seule phrase (`lireLeNombreTape`) et une seule écriture des cases (`src/lib/cases-de-ligne.ts`) pour le devis et la facture. `ARCHITECTURE.md` §727, `docs/lot-prix-negatif-devis.md`.
 
 ## AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE CORRIGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 

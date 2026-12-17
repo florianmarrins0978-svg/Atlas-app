@@ -224,8 +224,11 @@ async function main() {
     assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), "1.01");
     await poserPrixGrille(A, "abattage", cellule.cle, "1 234,56 €");
     assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), "1234.56");
-    await poserPrixGrille(A, "abattage", cellule.cle, "1e3");
-    assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), undefined, "« 1e3 » s'est écrit dans la case");
+    // Refusé, il n'efface plus le prix posé (17 décembre 2026, sa demande sur
+    // les prix négatifs) : la case garde 1 234,56 €.
+    const r = await poserPrixGrille(A, "abattage", cellule.cle, "1e3");
+    assert.deepEqual(r, { ok: false, raison: "« 1e3 » n'est pas un prix.", prix: "1234.56" });
+    assert.equal((await prixConnusDe(A, "abattage")).get(cellule.cle), "1234.56", "« 1e3 » a touché la case");
   });
 
   await test("retirer un travail range ses prix sans les effacer", async () => {

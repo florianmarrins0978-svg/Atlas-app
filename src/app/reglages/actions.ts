@@ -3,7 +3,7 @@
 import { PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { veilleurEnVie } from "@/server/etat-banc";
-import { creerTarif, listerTarifs, modifierTarif, supprimerTarif } from "@/server/repositories/tarifs";
+import { creerTarif, getTarif, listerTarifs, modifierTarif, PrixDeTarifRefuseError, supprimerTarif } from "@/server/repositories/tarifs";
 import { lireFichierTarifs } from "@/server/import/lire-fichier-tarifs";
 import { montantLu, rapprocher, type LigneImportee, type TarifExistant } from "@/lib/import-tarifs";
 import { exigerProprietaire } from "@/server/autorisation";
@@ -135,12 +135,25 @@ export async function creerTarifAction(intitule: string, prix: string) {
   return tarif;
 }
 
-export async function modifierTarifAction(id: string, data: { intitule?: string; prix?: string; unite?: string }) {
+/**
+ * **Un prix refusé se rend, avec celui que le tarif garde** (sa demande du
+ * 17 décembre 2026) : la case s'y remet, et la phrase dit pourquoi. Levé, le
+ * refus serait remplacé par un identifiant (`AGENTS.md`).
+ */
+export async function modifierTarifAction(
+  id: string,
+  data: { intitule?: string; prix?: string; unite?: string }
+): Promise<{ ok: true; tarif: Awaited<ReturnType<typeof modifierTarif>> } | { ok: false; raison: string; prix: string | null }> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier un tarif");
-  const tarif = await modifierTarif(ctx, id, data);
-  declarerLEcriture();
-  return tarif;
+  try {
+    const tarif = await modifierTarif(ctx, id, data);
+    declarerLEcriture();
+    return { ok: true, tarif };
+  } catch (err) {
+    if (!(err instanceof PrixDeTarifRefuseError)) throw err;
+    return { ok: false, raison: err.raison, prix: (await getTarif(ctx, id))?.prix ?? null };
+  }
 }
 
 export async function supprimerTarifAction(id: string) {

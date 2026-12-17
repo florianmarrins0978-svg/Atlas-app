@@ -7,7 +7,7 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, refusDuTicket, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
@@ -55,6 +55,16 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // depuis le Check up (lot 5 de « Pour mon comptable »).
   const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
   if (mouvementId && !/^[0-9a-f-]{36}$/i.test(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
+
+  // **Un nombre négatif ne s'enregistre pas** (sa demande du 17 décembre 2026 :
+  // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La phrase est celle
+  // que la feuille écrit déjà sous ses cases : une requête forgée l'entend aussi.
+  const refusDesNombres = refusDuTicket({
+    ttc: String(formData.get("totalTtc") ?? ""),
+    taux: String(formData.get("tauxTva") ?? ""),
+    tva: String(formData.get("tvaTicket") ?? ""),
+  });
+  if (refusDesNombres) return { ok: false, raison: refusDesNombres };
 
   const totalTtc = montantSaisi(String(formData.get("totalTtc") ?? ""));
   const tauxTva = montantSaisi(String(formData.get("tauxTva") ?? ""));

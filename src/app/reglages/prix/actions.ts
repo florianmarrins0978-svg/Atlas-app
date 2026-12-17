@@ -44,13 +44,15 @@ import type { FormeGrille, NomAxe } from "@/lib/grille-prix";
  * à un contrôle de rôle. Ce qui se ferme ici, c'est la SAISIE À LA MAIN.
  *
  * Un prix vide efface la case : elle redevient une question posée, ce qui est
- * exactement ce qu'on veut quand on se rend compte qu'un prix était faux.
+ * exactement ce qu'on veut quand on se rend compte qu'un prix était faux. Un
+ * prix refusé (« -50 ») se rend avec ce que la case garde : il n'efface rien.
  */
 export async function poserPrixGrilleAction(nature: NatureGrilleServeur, cle: string, prix: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "poser un prix dans vos grilles");
-  await poserPrixGrille(ctx, nature, cle, prix, "saisi");
-  declarerLEcriture();
+  const r = await poserPrixGrille(ctx, nature, cle, prix, "saisi");
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 // ---------------------------------------------------------------------------

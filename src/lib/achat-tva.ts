@@ -22,8 +22,7 @@
 // tranche donc pas : l'alcool d'un repas, le repas pris seul, le gazole non
 // routier des machines. Son comptable (`TODO.md`).
 
-import Decimal from "decimal.js";
-import { chiffreCanonique } from "./chiffre-saisi";
+import { lireUnMontantAuCentime } from "./montant-ecrivable";
 
 /** Deux façons pour un achat d'entrer : l'objectif, ou le clavier. */
 export type SaisieAchat = "scan" | "main";
@@ -69,7 +68,7 @@ export function tvaDue(collectee: number, deductible: number): number {
  * champ qui refuse sa façon d'écrire est un champ qu'il abandonne.
  *
  * Rend `null` sur ce qui n'est pas un nombre — jamais zéro, qui serait un
- * montant, donc un mensonge.
+ * montant, donc un mensonge — et sur un nombre négatif (`lireUnChampDuTicket`).
  *
  * **Lu par LA lecture d'un nombre tapé** (`chiffreCanonique`, vague 2 des
  * doublons, 17 décembre 2026), puis arrondi au centime en décimal. Ce champ
@@ -82,9 +81,51 @@ export function tvaDue(collectee: number, deductible: number): number {
  * jusqu'à la règle des taux (cas 5 de `docs/doublons-et-rustines.md`).
  */
 export function montantSaisi(texte: string | null | undefined): number | null {
-  // pansement assumé : le champ du taux lit « 20 % » par cette lecture d'un montant ; refusé, la TVA calculée s'effacerait et le ticket se noterait sans TVA. Le prix en est que tout champ lu ici, total payé et total hors facture compris, prend « 45 % » pour 45 €. La lecture d'un taux existe (`tauxTvaValide`, `reduction-devis.ts`) mais refuse « 20 % » : à retirer quand la règle des taux (cas 5 de l'inventaire) lira le « % ».
-  const lu = chiffreCanonique(String(texte ?? "").replace(/\s*%\s*$/, ""));
-  return lu === null ? null : new Decimal(lu).toDecimalPlaces(2).toNumber();
+  const lu = lireUnChampDuTicket(texte, "un montant");
+  return lu.ok ? lu.montant : null;
+}
+
+/**
+ * Le même champ, qui dit POURQUOI il refuse : `null` pour un champ vide, la
+ * phrase du refus pour ce qui ne s'écrit pas sur un ticket.
+ *
+ * **Sa demande du 17 décembre 2026 :** *« Le pire : un achat de TVA
+ * s'enregistre à -50 € »*. Ce champ gardait le signe : un total de -50 €
+ * entrait au relevé, et une TVA négative fausse la TVA à payer de tout le
+ * mois. Un avoir de fournisseur n'est pas un ticket : il n'a pas d'écran ici.
+ * Le refus se lit par la règle de toute case (`lireUnMontantAuCentime`). Sa
+ * borne est celle d'un montant : le taux, un `numeric(5, 2)`, n'en a pas
+ * d'autre ici (`TODO.md`).
+ */
+function lireUnChampDuTicket(
+  texte: string | null | undefined,
+  quoi: string
+): { ok: true; montant: number | null } | { ok: false; raison: string } {
+  // pansement assumé : le champ du taux lit « 20 % » par cette lecture d'un montant ; refusé, la TVA calculée s'effacerait et le ticket se noterait sans TVA. Le prix en est que le total payé prend « 45 % » pour 45 €. La lecture d'un taux existe (`tauxTvaValide`, `reduction-devis.ts`) mais refuse « 20 % » : à retirer quand la règle des taux (cas 5 de l'inventaire) lira le « % ».
+  const lu = lireUnMontantAuCentime(String(texte ?? "").replace(/\s*%\s*$/, ""), quoi);
+  if (!lu.ok) return lu;
+  return { ok: true, montant: lu.montant === null ? null : Number(lu.montant) };
+}
+
+/**
+ * La première phrase de refus des trois nombres d'un ticket, ou `null` s'ils
+ * se lisent tous (vides compris : un ticket sans taux reste un ticket).
+ *
+ * **La même phrase sous la case et au retour du serveur** : la feuille éteint
+ * son bouton et le dit, l'action refuse avec les mêmes mots ce qu'une requête
+ * forgée enverrait (`CLAUDE.md` §3, jamais de règle dupliquée).
+ */
+export function refusDuTicket(champs: { ttc: string; taux: string; tva: string }): string | null {
+  const nombres: [string, string][] = [
+    [champs.ttc, "un total"],
+    [champs.taux, "un taux"],
+    [champs.tva, "une TVA"],
+  ];
+  for (const [texte, quoi] of nombres) {
+    const lu = lireUnChampDuTicket(texte, quoi);
+    if (!lu.ok) return lu.raison;
+  }
+  return null;
 }
 
 /** Un montant tel qu'il s'écrit dans un champ : « 18,90 », jamais « 18,9 ». */

@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { montantLu } from "./import-tarifs";
 
 /**
  * LA MAIN D'ŒUVRE SUR LE DEVIS — la A, sa réponse du 13 octobre 2026.
@@ -84,11 +85,13 @@ function lisible(v: string | number | null | undefined): Decimal {
  * pose dès que des lignes existent, ici comme à la régénération du brouillon.
  */
 export function montantMainDoeuvreValide(valeur: unknown, brutHt: string | number): string | null {
-  if (valeur === null || valeur === undefined || valeur === "") return null;
-  const brut = typeof valeur === "number" ? String(valeur) : String(valeur).replace(/\s/g, "").replace(",", ".");
-  if (!/^-?\d+(\.\d+)?$/.test(brut)) return null;
-  const n = new Decimal(brut);
-  if (n.lessThanOrEqualTo(0)) return null;
+  // **Lu par LA lecture d'un montant** (`montantLu`, 17 décembre 2026) : ce
+  // montant avait son expression à lui, qui ne lisait pas « 450 € ». Ce qui
+  // ne se lit pas vaut « aucune » ici ; la facture dit pourquoi elle le refuse
+  // avant d'arriver là (`majMainDoeuvreDeFacture`).
+  const lu = montantLu(String(valeur ?? ""));
+  if (lu === null) return null;
+  const n = new Decimal(lu);
   const plafond = new Decimal(String(brutHt));
   if (plafond.lessThanOrEqualTo(0)) return n.toDecimalPlaces(2).toFixed(2);
   return (n.greaterThan(plafond) ? plafond : n).toDecimalPlaces(2).toFixed(2);

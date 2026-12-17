@@ -4,7 +4,7 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { ecartDeMontant, estMotif } from "@/lib/pour-mon-comptable";
 import { estCleCompta } from "@/lib/categories-comptables";
 import { enEuros } from "@/lib/euros";
-import { montantSaisi } from "@/lib/achat-tva";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { enCentimes, montantANoter } from "@/lib/rapprochement-bancaire";
 import { ajouterBilan, dossierEnCours, retirerBilan } from "@/server/repositories/dossiers-comptables";
 import { arreterLeDossier } from "@/server/dossier-comptable";
@@ -261,9 +261,14 @@ export async function joindreFactureHorsAtlasAction(
     return { ok: false, raison: "Cette facture n'est pas reconnue." };
   }
   if (piece.nature !== "photo" && piece.nature !== "pdf") return { ok: false, raison: "Cette facture n'est pas reconnue." };
-  const total = piece.total === null ? null : montantSaisi(String(piece.total));
-  if (total === null || total <= 0) return { ok: false, raison: "Tapez le total de la facture.", piece };
-  const propre: PieceDeposee = { cle: piece.cle, nature: piece.nature, total: total.toFixed(2) };
+  // **Lu comme tout total tapé** (`lireUnMontantTape`), sa demande du
+  // 17 décembre 2026 : « -50 » s'entendait répondre « Tapez le total » par qui
+  // venait de le taper. Le champ d'un ticket (`montantSaisi`) lisait aussi
+  // « 45 % » pour 45 €.
+  const lu = lireUnMontantTape(piece.total === null ? "" : String(piece.total), "un total");
+  if (!lu.ok) return { ok: false, raison: lu.raison, piece };
+  if (lu.montant === null) return { ok: false, raison: "Tapez le total de la facture.", piece };
+  const propre: PieceDeposee = { cle: piece.cle, nature: piece.nature, total: lu.montant };
   const r = await joindreFactureHorsAtlas(ctx, mouvementId, propre, malgreEcart === true);
   if (!r.ok) return { ...r, piece: propre };
   await apres(r);

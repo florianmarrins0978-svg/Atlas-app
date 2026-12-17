@@ -26,7 +26,10 @@
 | ouvert | une description quittée avant la réponse à un prix refusé repart avec ce prix : chaque sortie de case envoie la ligne entière, bâtie sur l'état du moment (`DevisCompletClient.tsx`, `persisterLigne`). Toute la ligne est refusée, et la description reste à l'écran sans être en base jusqu'à l'écriture suivante. Lu dans le code, pas joué. La racine : n'envoyer que la case quittée |
 | ouvert | la ligne ouverte déjà en base, sans description ni prix lisible : « abc » tapé dans son prix n'écrit rien et ne dit rien (`ligneOuverteAEcrire`), comme avant ce lot. Un négatif y est bien refusé par le dépôt |
 
-## LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) : SA DÉCISION, UN LOT À PART
+## ✅ LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) : CORRIGÉ LE SOIR MÊME, SUR LA BRANCHE, LA BATTERIE ATTEND SON « OUI »
+
+`ARCHITECTURE.md` §728, `docs/lot-prix-negatif-autres-ecrans.md`. Sa demande : *« Corrige ça : Huit autres écrans acceptent encore un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. »* Les huit écrans ci-dessous refusent « -50 » par une seule lecture (`lireLeNombreTape`, `lireUnMontantTape`), disent pourquoi, et n'effacent plus rien. Reste : la batterie entière (niveau 3, l'argent), sur son « oui », avec le lot du devis et le crayon.
+
 
 Trouvé par la revue des oublis du lot du devis (`docs/lot-prix-negatif-devis.md`), puis par le relevé de chaque case de prix (`git grep -n 'inputMode="decimal"\|type="number"' -- src`, 41 cases, et les 9 écrans qui emploient `ChampChiffre`). Chaque ligne ci-dessous a été relue dans le code.
 
@@ -43,8 +46,11 @@ Trouvé par la revue des oublis du lot du devis (`docs/lot-prix-negatif-devis.md
 
 | | |
 |---|---|
-| sa décision | les corriger, dans un lot à part (une tâche, un lot : `CLAUDE.md` §6). La phrase des lignes (« retirez plutôt la ligne avec sa croix ») ne convient pas à un tarif ni à un achat : chacun dit le refus avec ses mots, par la même lecture |
-| le premier | l'achat négatif : il entre au relevé de TVA |
+| ~~sa décision~~ | ~~les corriger, dans un lot à part~~ : **fait le 17 décembre 2026**. Chaque écran dit le refus avec ses mots, par la même lecture |
+| ~~le premier~~ | ~~l'achat négatif~~ : **refusé**, total, taux et TVA du ticket (`refusDuTicket`) |
+| ouvert, sa décision | **un achat négatif déjà enregistré reste au relevé** : le lot empêche les nouveaux, il ne touche pas aux anciens (rien ne s'efface sans lui). Les voir, en lecture seule : `SELECT date_achat, fournisseur, total_ttc FROM achats_tva WHERE total_ttc < 0 AND deleted_at IS NULL;` (sous `withEntreprise`, ou en `postgres`). Les retirer, c'est son geste, depuis l'écran |
+| ouvert, une session | `total_ttc` n'a pas de contrainte en base (`drizzle/0036_achats_tva.sql:79`), quand `tva_ticket` et `tva_deductible` en ont une (`>= 0`). Tous les chemins passent par `montantSaisi`, qui ne lit plus un négatif ; la contrainte serait la garde de la base. C'est une migration sur une base habitée, qui peut déjà porter un négatif (la ligne du dessus) : expand/contract, après sa décision sur les anciens |
+| ouvert, préexistant | un taux de ticket « 1000 » passe la lecture (sa borne est celle d'un montant) et fait tomber l'enregistrement : `taux_tva` est un `numeric(5, 2)` (`0036_achats_tva.sql:80`), et `creerAchatTva` n'a pas de refus pour lui. La règle des taux (cas 5 de `docs/doublons-et-rustines.md`) le tranchera |
 
 ## ✅ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
@@ -166,7 +172,7 @@ Les entreprises de démonstration changent d'identifiant à chaque amorçage, et
 
 ## ⏳ `test-dossiers-comptables-e2e` ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 16 décembre 2026 à 23 h 27 UTC) : NON CORRIGÉ
 
-Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil.
+Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil. **Revu le 17 décembre 2026 à 23 h 05 UTC**, même cas, même message (« … à partir du 18 décembre »), pendant les suites du lot du prix négatif, qui ne touche pas aux dossiers.
 
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 

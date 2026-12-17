@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { chiffreCanonique } from "./chiffre-saisi";
+import { lireUnMontantAuCentime } from "./montant-ecrivable";
 
 // Reprendre une liste de prix que l'artisan a déjà, plutôt que la lui faire
 // retaper.
@@ -49,9 +49,6 @@ const ENTETE_INTITULE = /^(intitul|d[ée]signation|libell|prestation|description
 const ENTETE_PRIX = /^(prix|tarif|montant|pu\b|p\.u|co[ûu]t|€)/i;
 const ENTETE_UNITE = /^(unit|par\b|u\.|mesure)/i;
 
-/** Le plus étroit des montants qu'il remplit : un numeric(10,2). */
-const PLAFOND_D_UN_MONTANT = new Decimal("100000000");
-
 /**
  * Un montant, tel qu'un tableur français l'écrit.
  *
@@ -70,23 +67,43 @@ const PLAFOND_D_UN_MONTANT = new Decimal("100000000");
  * décimales et perdait le total d'un devis imprimé « 1 250 € ».
  */
 export function montantLu(brut: string): string | null {
+  const lu = lireUnMontantTape(brut, "un montant");
+  return lu.ok ? lu.montant : null;
+}
+
+/**
+ * Le même montant, tapé par le patron dans une case : `null` pour une case
+ * vide (ou à zéro), et la phrase du refus pour ce qui ne s'écrit pas.
+ *
+ * **Sa demande du 17 décembre 2026 :** *« Huit autres écrans acceptent encore
+ * un prix négatif »*. `montantLu` rendait `null` pour « -50 » comme pour une
+ * case vide, et chaque écran en concluait à sa façon : la grille de prix
+ * effaçait sa case, la fiche d'un fournisseur demandait « Tapez son prix »
+ * à qui venait de le taper. Le refus se dit maintenant, par la phrase de toute
+ * case (`lireLeNombreTape`), et `montantLu` n'en est plus que la forme muette.
+ * Celle-là sert un tableau importé, où une ligne écartée se signale à part,
+ * et les cases qui disent leur refus elles-mêmes (le paiement : « Le montant
+ * reçu doit être un nombre positif. ») ; une case qui la prend et se tait
+ * confond « -50 » et une case vide.
+ */
+export function lireUnMontantTape(
+  saisi: string,
+  quoi: string
+): { ok: true; montant: string | null } | { ok: false; raison: string } {
   // **Le nombre se lit par LA lecture d'un nombre tapé** (`chiffreCanonique`,
   // vague 2 des doublons, 17 décembre 2026) : l'espace et le point des
   // milliers, l'euro, le HT. Ce montant avait la sienne, qui collait « 12 50 »
   // en 1 250 € et « 12€50 » aussi, pendant que l'autre ne lisait pas
   // « 1 234,56 ». « 12/03 » ou « 400-500 » ne sont pas des prix : les deux
-  // les refusent.
-  const lu = chiffreCanonique(brut);
-  if (lu === null) return null;
-  // **En décimal exact, jamais en virgule flottante** (16 décembre 2026) :
-  // `Number("1.005").toFixed(2)` rend « 1.00 », la pièce à 0,125 € devenait
-  // 0,12 €. `Decimal` arrondit au centime le plus proche, demi vers le haut.
-  const valeur = new Decimal(lu).toDecimalPlaces(2);
-  // La plus étroite des colonnes qu'il remplit est un numeric(10,2) : au-delà,
-  // l'enregistrement tomberait sur une erreur de base au lieu d'écarter la
-  // ligne en la signalant.
-  if (valeur.lessThanOrEqualTo(0) || valeur.greaterThanOrEqualTo(PLAFOND_D_UN_MONTANT)) return null;
-  return valeur.toFixed(2);
+  // les refusent. Le plafond est celui d'une ligne : la plus étroite des
+  // colonnes qu'il remplit est un numeric(10,2), et ce montant avait le sien,
+  // recopié (`PLAFOND_D_UN_MONTANT`, retiré).
+  const lu = lireUnMontantAuCentime(saisi, quoi);
+  if (!lu.ok || lu.montant === null) return lu;
+  // Zéro n'est pas un prix (un tarif à 0 € se proposerait avec l'autorité de
+  // sa grille) ; ce n'est pas non plus une faute de frappe : la case est vide.
+  if (new Decimal(lu.montant).lessThanOrEqualTo(0)) return { ok: true, montant: null };
+  return lu;
 }
 
 /** Une unité plausible : courte, sans chiffre. « jour/homme », « ml », « m² ». */

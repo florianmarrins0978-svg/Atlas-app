@@ -38,6 +38,7 @@
  * comme telle dans le rapport de clôture.
  */
 
+import Decimal from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
 
 /** Ce que `numeric(10,2)` peut contenir : huit chiffres avant la virgule. */
@@ -153,25 +154,60 @@ export function lireLeNombreDeLigne(
 export type CaseDeLigne = "un prix" | "une quantité" | "un montant";
 
 /**
- * Le nombre tapé dans une case de ligne, ou la phrase qui dit pourquoi il est
- * refusé.
+ * Le nombre tapé dans une case, ou la phrase qui dit pourquoi il est refusé.
  *
  * **Une seule rédaction du refus, pour le devis ET la facture** — sa demande
  * du 17 décembre 2026 : *« Un prix négatif doit être refusé et pas
  * affiché »*. La phrase vivait dans le dépôt des factures ; le devis, lui,
  * refusait sans phrase (`Action indisponible`, que Next remplace par un
  * identifiant), et l'écran gardait le « -50 » dans sa case et dans son total.
+ *
+ * **Et pour toute autre case** (sa demande du même soir : *« Huit autres
+ * écrans acceptent encore un prix négatif »*). Un achat de TVA, un tarif ou
+ * le prix d'un passage n'ont pas de croix à proposer : `ou` dit où vit la
+ * case, et seule la fin de la phrase change. La règle, elle, reste une.
  */
 export function lireLeNombreTape(
   saisi: string,
-  quoi: CaseDeLigne
+  quoi: string,
+  ou: "sur une ligne" | "dans une case"
 ): { ok: true; valeur: string } | { ok: false; raison: string } {
+  const Quoi = `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)}`;
+  if (saisi.trim() === "") return { ok: false, raison: `Tapez ${quoi}.` };
   const lu = lireLeNombreDeLigne(saisi);
   if (lu.ok) return lu;
+  const surUneLigne = ou === "sur une ligne";
   const raison = {
     illisible: `« ${saisi.trim()} » n'est pas ${quoi}.`,
-    negatif: `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)} ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.`,
-    demesure: `« ${saisi.trim()} » dépasse ce qu'une ligne peut porter.`,
+    negatif: surUneLigne
+      ? `${Quoi} ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.`
+      : `${Quoi} ne se tape pas en négatif.`,
+    demesure: surUneLigne
+      ? `« ${saisi.trim()} » dépasse ce qu'une ligne peut porter.`
+      : `« ${saisi.trim()} » est trop grand.`,
   }[lu.pourquoi];
   return { ok: false, raison };
+}
+
+/**
+ * Un montant tapé dans une case, au centime : `null` pour une case vide, la
+ * phrase du refus pour ce qui ne s'écrit pas.
+ *
+ * **Une seule fois, le calcul que trois cases recopiaient** (revue des oublis
+ * du 17 décembre 2026) : le montant tapé hors d'une ligne (`lireUnMontantTape`),
+ * un champ de ticket et le prix d'un passage faisaient chacun « vide, puis la
+ * lecture, puis le centime ». Zéro reste zéro : à chaque case de dire ce qu'il
+ * vaut (une grille l'efface, une TVA ou un passage le gardent).
+ */
+export function lireUnMontantAuCentime(
+  saisi: string,
+  quoi: string
+): { ok: true; montant: string | null } | { ok: false; raison: string } {
+  if (saisi.trim() === "") return { ok: true, montant: null };
+  const lu = lireLeNombreTape(saisi, quoi, "dans une case");
+  if (!lu.ok) return lu;
+  // **En décimal exact, jamais en virgule flottante** (16 décembre 2026) :
+  // `Number("1.005").toFixed(2)` rend « 1.00 », la pièce à 0,125 € devenait
+  // 0,12 €. `Decimal` arrondit au centime le plus proche, demi vers le haut.
+  return { ok: true, montant: new Decimal(lu.valeur).toDecimalPlaces(2).toFixed(2) };
 }

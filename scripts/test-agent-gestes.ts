@@ -252,6 +252,26 @@ async function main() {
     assert.equal((await tarifsRepo.getTarif(A, tarif.id))!.prix, "95.00");
   });
 
+  // Sa demande du 17 décembre 2026 : *« Huit autres écrans acceptent encore un
+  // prix négatif »*. « -50 » tombait sur la contrainte de la base, et le geste
+  // partait en erreur sans dire pourquoi.
+  await test("Un tarif négatif se refuse, avec la phrase de l'écran Mes tarifs", async () => {
+    const tarif = await tarifsRepo.creerTarif(A, { intitule: "Ramassage", prix: "60.00" });
+    const { resultats } = await confirmer(A, null, [
+      { type: "creer_tarif", description: "Négatif", donnees: { intitule: "Désherbage", prix: "-50" } },
+      { type: "modifier_tarif", description: "Ramassage à -50", donnees: { tarifId: tarif.id, prix: "-50" } },
+    ]);
+    assert.deepEqual(
+      resultats.map((r) => [r.statut, r.message]),
+      [
+        ["conflit", "Un prix ne se tape pas en négatif."],
+        ["conflit", "Un prix ne se tape pas en négatif."],
+      ]
+    );
+    assert.equal((await tarifsRepo.getTarif(A, tarif.id))!.prix, "60.00");
+    assert.ok(!(await tarifsRepo.listerTarifs(A)).some((t) => t.intitule === "Désherbage"));
+  });
+
   // --- Ce qui doit REFUSER ------------------------------------------------
 
   await test("Isolation : un chantier de l'entreprise voisine est indiscernable d'un disparu", async () => {

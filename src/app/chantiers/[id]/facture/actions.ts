@@ -586,7 +586,9 @@ export async function majMainDoeuvreFactureAction(
   try {
     const r = await majMainDoeuvreDeFacture(ctx, factureId, valeur);
     declarerLEcriture();
-    return r.ok ? { succes: true, mainDoeuvreHt: r.mainDoeuvreHt } : { succes: false, erreur: r.raison };
+    if (r.ok) return { succes: true, mainDoeuvreHt: r.mainDoeuvreHt };
+    // Un montant refusé rend ce que la facture garde : la case s'y remet.
+    return r.mainDoeuvreHt === undefined ? { succes: false, erreur: r.raison } : { succes: false, erreur: r.raison, mainDoeuvreHt: r.mainDoeuvreHt };
   } catch (err) {
     logger.error("Main d'œuvre de la facture non enregistrée", { erreur: err instanceof Error ? err.message : String(err) });
     return { succes: false, erreur: "La main d'œuvre n'a pas pu être enregistrée. Réessayez." };
