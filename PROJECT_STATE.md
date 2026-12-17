@@ -1,5 +1,9 @@
 # État du projet
 
+## AUCUN OUBLI (17 décembre 2026) : LE DOCUMENT DE RETOUR CONTRÔLÉ À LA POUSSÉE, LA REVUE INDÉPENDANTE
+
+Sa question : comment être sûr qu'une correction puis une vérification ne repartent avec aucun oubli. La poussée sur `main` d'un lot de code refuse désormais un document `docs/lot-<nom>.md` sans ses cinq sections (listes avec leur commande et leur nombre, ce que chaque modification peut casser ailleurs, revue, mesure), et le skill `revue-des-oublis` fait relire le lot par un agent qui ne connaît pas les conclusions (§723). Le rappel ChatGPT, muet depuis sa création, est retiré ; le garde de `main`, qui laissait tout passer sans `node_modules`, ferme désormais la porte. Document de retour : `docs/lot-aucun-oubli.md`. Niveau 2.
+
 ## LA PAGE DU LOGO (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Le rouge intermittent du logo couché avait une cause : pdf-lib lit un JPEG depuis le début de son bloc de mémoire, et une petite photo y commence n'importe où. Une seule porte, `embarquerImage`, pose toute image dans un PDF (§721). Vu au passage : L'allure et « Placer sur la page » faisaient tomber le rendu du serveur dès qu'un texte y était posé ; le texte se compose une fois le navigateur aux commandes (§722). Les refus d'une image du logo se journalisent. Document : `docs/lot-page-du-logo.md`. Niveau 3 (la porte des images atteint 112 points d'entrée). Batterie verte sans un rouge : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy.

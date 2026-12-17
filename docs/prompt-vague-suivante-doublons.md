@@ -8,7 +8,7 @@ Ce texte vient de la session Claude qui a fait la vague 1 des doublons (16 et 17
 
 Tout est sur `main`. Rien à fusionner d'une autre branche.
 
-- Le robinet est fermé : `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exporté deux fois dans `src/` (et une copie locale d'une fonction exportée ailleurs). Sa dette, dans `scripts/_doublons.mjs`, ne peut que baisser. `scripts/garde-doublons.mjs` avertit à l'écriture. CLAUDE.md §0, invariant 11.
+- Le robinet est fermé : `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exporté deux fois dans `src/` (et une copie locale d'une fonction exportée ailleurs). Sa dette, dans `scripts/_doublons.mjs`, ne peut que baisser. `scripts/garde-doublons.mjs` avertit à l'écriture. CLAUDE.md, la première règle : depuis le 17 décembre, une vague se termine par le skill `revue-des-oublis` et un document `docs/lot-<nom>.md` à cinq sections, dont la poussée sur `main` contrôle la forme (`docs/lot-aucun-oubli.md`).
 - **Corrigé** : 7 cas (2 au lot fournisseurs, 5 à la vague 1, argent). Le tableau « Déjà corrigé » de `docs/doublons-et-rustines.md` dit ce que chaque correction a supprimé.
 - **Reste** :
   - le compteur : **53 noms exportés en double dans 120 fichiers, 54 copies locales (103 copies)** ;

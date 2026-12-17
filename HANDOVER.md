@@ -21,9 +21,19 @@
 - **la main d'œuvre d'un partenaire se règle par les mêmes pièces dans la feuille et après la dictée** (`PartenairesDeLaMainOeuvre.tsx`, `partenaireALEcran`, `relirePartenaire`, §719). Une troisième porte prend ces pièces, jamais une copie ;
 - **le téléchargement qui avait rougi une fois sur sept** : voir `docs/lot-quatre-points.md`, point 4.
 
+## AUCUN OUBLI : LE DOCUMENT DE RETOUR ET LA REVUE (17 décembre 2026)
+
+`CLAUDE.md` (la première règle, point 5, et §2 bis), `ARCHITECTURE.md` §723, `docs/lot-aucun-oubli.md`. Avant de livrer un lot de code :
+
+- **à la fin du lot, `/revue-des-oublis`** (le dossier du lot en argument s'il n'est pas le dossier courant). Le second agent ne lit du document que La demande, Les inventaires et « Ce que chaque modification peut casser ailleurs » : écrire ces trois sections AVANT de la lancer. Chaque trouvaille se vérifie, puis se corrige ou s'écarte avec sa raison ;
+- **le document `docs/lot-<nom>.md` porte cinq sections**, dont `garde-fusion-main.mjs` contrôle la forme à la poussée sur `main` (`scripts/_document-de-retour.mjs`) : son refus montre le gabarit. Une barre dans une commande s'écrit `\|` ;
+- **un lot de documents seuls n'en a pas besoin** (niveau 1), et le contrôle ne lit jamais les anciens documents ;
+- **un garde qui plante ferme la porte** : sans `node_modules`, la poussée est refusée avec « npm ci ». Avant, elle passait sans aucun contrôle ;
+- **la mesure** : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Une session qui corrige un oubli qu'il a signalé sur un lot livré incrémente la ligne dans le document de CE lot. Si elle ne tombe pas à zéro en trois lots, on le lui dit.
+
 ## PAS DE DOUBLON, PAS DE RUSTINE (16 décembre 2026)
 
-`CLAUDE.md` §0 invariant 11, `ARCHITECTURE.md` §715, `docs/doublons-et-rustines.md`. Avant d'y toucher :
+`CLAUDE.md`, la première règle, `ARCHITECTURE.md` §715, `docs/doublons-et-rustines.md`. Avant d'y toucher :
 
 - **une règle s'écrit une fois** : avant d'en écrire une, chercher si elle existe (le nom ET le calcul). `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exportée par deux fichiers de `src/`, et une fonction LOCALE qui porte le nom d'une fonction exportée ailleurs ;
 - **la dette est dans `scripts/_doublons.mjs`** (`DETTE`, `DETTE_LOCALE`), lue par le test ET par le garde d'écriture. Fondre un doublon oblige à baisser son compte dans le même lot : le test rougit sinon, et c'est voulu (le compte qu'il regarde doit dire vrai) ;
