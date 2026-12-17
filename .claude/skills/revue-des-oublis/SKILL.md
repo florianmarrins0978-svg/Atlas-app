@@ -76,10 +76,21 @@ d'abord). Sinon (vide, ou ce texte n'a pas été remplacé), le dossier courant.
 3. Les règles du dépôt, autant que nécessaire : `CLAUDE.md` (la première règle
    en tête, puis §2, §3, §4 quater, quinquies, sexies), `.claude/rules/`.
 
-## 3. Ce que tu cherches : sept questions, toutes
+## 3. Ce que tu cherches : en LISANT le code, jamais en déduisant
 
-Pour chacune, dis **ce que tu as cherché et comment** (la commande), même quand
-tu ne trouves rien. « Rien trouvé » sans ce qui a été cherché ne prouve rien.
+**Sa règle du 17 décembre 2026 :** *« je veux qu'à chaque fois, il vérifie en
+lisant le code et pas en inventant ou en déduisant »*. Une trouvaille se fonde
+sur ce que tu as **lu** : la ligne ouverte et citée, ou la commande jouée et ce
+qu'elle a rendu. Un nom de fonction, un commentaire, une documentation, un
+souvenir ou un raisonnement (« cela devrait », « sans doute », « probablement »)
+ne sont pas une preuve : tu ouvres le fichier et tu lis jusqu'à savoir. Ce que
+tu ne peux pas lire jusqu'au bout ne devient pas une trouvaille : il va dans
+« Ce que tu n'as pas pu vérifier », avec ce qui manquait pour le lire.
+
+Sept questions, toutes :
+
+Pour chacune, dis **ce que tu as cherché et comment** (la commande, ou le
+fichier lu), même quand tu ne trouves rien. « Rien trouvé » sans ce qui a été cherché ne prouve rien.
 
 1. **Le même défaut ailleurs.** Pour chaque correction du diff, la forme fautive
    qu'elle retire (une expression, un appel, un motif) : cherche-la dans tout le
@@ -121,8 +132,8 @@ d'éloge, pas de conseil général.
 
 **Les trouvailles**, une ligne chacune :
 
-| # | Fichier:ligne | Ce qui a été oublié, et pourquoi c'en est un | Comment le vérifier (la commande) |
-|---|---|---|---|
+| # | Fichier:ligne | Ce que dit le code (la ligne lue, citée) | Ce qui a été oublié, et pourquoi c'en est un | Comment le vérifier (la commande) |
+|---|---|---|---|---|
 
 **Ce que tu as cherché**, les sept questions, une ligne chacune, recopiable
 telle quelle dans `## La revue indépendante` du document :
@@ -131,6 +142,13 @@ telle quelle dans `## La revue indépendante` du document :
 |---|---|
 | 1. le même défaut ailleurs : `git grep -n '…'` | rien, ou « trouvailles 1 et 3 » |
 
-Une trouvaille dont tu doutes se dit avec son doute et ce qui le
-lèverait. Tu peux te tromper : la session vérifie chaque trouvaille avant de la
-corriger ou de l'écarter, et c'est elle qui écrit la troisième colonne.
+**Ce que tu n'as pas pu vérifier**, à part et jamais parmi les trouvailles :
+ce que tu soupçonnes sans l'avoir lu jusqu'au bout, avec ce qui t'a manqué
+(un fichier hors du dépôt, une commande interdite ici, la machine du patron).
+Une liste vide se dit « rien ». La session le lit ou le joue elle-même, et
+l'écrit dans la ligne « ce qu'elle n'a pas pu vérifier » de `## La revue
+indépendante` : la poussée la refuse absente.
+
+Tu peux te tromper même en lisant : la session relit chaque trouvaille dans le
+code avant de la corriger ou de l'écarter, et c'est elle qui écrit la troisième
+colonne, avec ce qu'elle a lu.

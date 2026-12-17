@@ -50,14 +50,28 @@ de ce fichier.
    de mémoire**, et la commande s'écrit avec son résultat. Le 17 décembre, un
    prompt a listé 8 PDF, puis 24 : le code en sortait davantage, et c'est lui
    qui a dû demander deux fois « t'es sûr ? ».
+
+   **Et toute vérification se fait en LISANT le code, jamais en inventant ni
+   en déduisant.** Sa règle du 17 décembre 2026 : *« je veux qu'à chaque fois,
+   il vérifie en lisant le code et pas en inventant ou en déduisant »*. Ce qui
+   s'affirme sur le code cite ce qui a été lu : la ligne (`fichier:ligne`), ou
+   la commande jouée et sa sortie. Un nom, un commentaire, une documentation,
+   un souvenir ou un raisonnement ne sont pas une preuve : on ouvre le fichier
+   (un écran, on l'ouvre aussi : l'invariant 10). Ce qui n'a pas été lu jusqu'au
+   bout se dit « pas vérifié » (point 3), et ne sert ni à corriger ni à
+   conclure. Vaut pour la session, pour la revue, et pour tout agent à qui
+   l'on délègue une recherche : son rapport se relit dans le code avant d'être
+   cru.
 5. **Avant de dire « fini », une revue indépendante** : le skill
    `revue-des-oublis` (`.claude/skills/revue-des-oublis/SKILL.md`, la seule
    place où vit sa consigne). Un second agent, qui ne voit ni la conversation
    ni les conclusions, reçoit sa demande telle qu'il l'a écrite, le diff et les
    inventaires, et n'a qu'une mission : trouver ce qui a été oublié. Une revue
-   par lot de code, à la fin. Chaque trouvaille se vérifie (un relecteur se
-   trompe aussi), puis se corrige ou s'écarte avec sa raison, dans le document
-   de retour.
+   par lot de code, à la fin. Chaque trouvaille cite la ligne lue, et la
+   session la relit dans le code (un relecteur se trompe aussi), puis la
+   corrige ou l'écarte avec sa raison et ce qu'elle a lu, dans le document de
+   retour. Ce que la revue n'a pas pu vérifier, la session le lit ou le joue
+   elle-même, sur sa ligne du document.
 
 **Ce qui la tient :** `scripts/test-pas-de-doublon.ts` (batterie :
 un nom de fonction exportée, un seul fichier de `src/`, et une dette qui ne
@@ -547,8 +561,8 @@ nomme `docs/lot-<nom>.md` et porte, en plus de ce qui précède :
 |---|---|
 | `## La demande` | sa demande, telle qu'il l'a écrite, mot pour mot |
 | `## Les inventaires` | chaque liste (fichiers, écrans, PDF, appelants), avec la commande qui l'a tirée du code et son nombre |
-| `## Ce que chaque modification peut casser ailleurs` | par modification : le même défaut ailleurs (sa commande), qui emploie ce qui a été touché (sa commande), et ce qui y a été joué |
-| `## La revue indépendante` | ce que le skill `revue-des-oublis` a cherché, ce qu'il a trouvé, ce que la session en a fait |
+| `## Ce que chaque modification peut casser ailleurs` | par modification : le même défaut ailleurs (sa commande), qui emploie ce qui a été touché (sa commande), et ce qui y a été joué (la suite ou la commande, ou « pas vérifié ») |
+| `## La revue indépendante` | ce que le skill `revue-des-oublis` a cherché et comment, ce qu'il a trouvé, ce que la session en a fait et ce qu'elle a lu pour le dire (`fichier:ligne` ou la commande) ; et la ligne « ce qu'elle n'a pas pu vérifier », que la session tranche de même |
 | `## La mesure` | « trouvé par la revue : N » et « trouvé par le patron après livraison : N » |
 
 `garde-fusion-main.mjs` en contrôle la forme (`scripts/_document-de-retour.mjs`),

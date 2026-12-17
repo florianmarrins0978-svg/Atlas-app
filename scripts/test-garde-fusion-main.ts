@@ -46,7 +46,7 @@ import { suitesDesRoutes } from "./_suites-ciblees.mjs";
  */
 
 import { tiretsDuLot } from "./_tirets.mjs";
-import { GABARIT, SECTIONS, documentsDuLot, manquesDuDocument, retourDuLot } from "./_document-de-retour.mjs";
+import { GABARIT, LIGNE_NON_VERIFIE, SECTIONS, documentsDuLot, manquesDuDocument, retourDuLot } from "./_document-de-retour.mjs";
 
 const RACINE = path.join(__dirname, "..");
 const HOOK = path.join(__dirname, "garde-fusion-main.mjs");
@@ -112,8 +112,9 @@ const DOCUMENT_COMPLET = [
   "",
   "| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |",
   "|---|---|---|",
-  "| le même défaut dans les autres écrans : `grep -rn onClick src/app` | un second bouton muet | corrigé |",
-  "| ce que la demande voulait et que le diff ne fait pas | rien | |",
+  "| le même défaut dans les autres écrans : `grep -rn onClick src/app` | un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+  "| ce que la demande voulait et que le diff ne fait pas : `git diff origin/main...HEAD` | rien | |",
+  "| ce qu'elle n'a pas pu vérifier | la suite du planning, qu'elle n'a pas le droit de jouer | joué : `npx tsx scripts/test-planning.ts`, vert |",
   "",
   "## La mesure",
   "",
@@ -1126,15 +1127,94 @@ cas("la règle : le document complet passe, le gabarit recopié sans y toucher n
 
 cas("la règle : « rien » sans ce qui a été cherché est refusé", () => {
   const sansMethode = DOCUMENT_COMPLET.replace(
-    "| ce que la demande voulait et que le diff ne fait pas | rien | |",
+    "| ce que la demande voulait et que le diff ne fait pas : `git diff origin/main...HEAD` | rien | |",
     "| | rien | |"
   );
   assert.ok(manquesDuDocument(sansMethode).some((m) => /ce qu'elle a cherché/.test(m)));
 });
 
 cas("la règle : une trouvaille ni corrigée ni écartée est refusée", () => {
-  const enPlan = DOCUMENT_COMPLET.replace("| un second bouton muet | corrigé |", "| un second bouton muet | |");
+  const enPlan = DOCUMENT_COMPLET.replace("| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |", "| un second bouton muet | |");
   assert.ok(manquesDuDocument(enPlan).some((m) => /ni corrigée ni écartée/.test(m)));
+});
+
+cas("la règle : une trouvaille tranchée sans dire ce qui a été LU est refusée (17 décembre 2026)", () => {
+  // Sa règle : *« je veux qu'à chaque fois, il vérifie en lisant le code et pas
+  // en inventant ou en déduisant »*. « Corrigé » seul ne dit pas où la
+  // trouvaille a été vérifiée ; la ligne lue, ou la commande jouée, si.
+  const deduite = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| un second bouton muet | corrigé |"
+  );
+  assert.ok(
+    manquesDuDocument(deduite).some((m) => /lu/.test(m) && /second bouton muet|onClick/.test(m)),
+    `une décision sans rien de lu est passée : ${JSON.stringify(manquesDuDocument(deduite))}`
+  );
+  // Écartée, elle le dit aussi : une raison sans rien de lu est une déduction.
+  const ecarteeSansLecture = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| un second bouton muet | écarté : ce bouton ne sert sans doute plus |"
+  );
+  assert.ok(manquesDuDocument(ecarteeSansLecture).some((m) => /lu/.test(m)));
+});
+
+cas("la règle : « ce qui y a été joué » nomme la suite ou la commande, ou dit « pas vérifié » (17 décembre 2026)", () => {
+  // Le même défaut que la décision sans rien de lu, une section plus haut :
+  // « tout est vert » ne dit pas ce qui a tourné.
+  const sansSuite = DOCUMENT_COMPLET.replace("| `npx tsx scripts/test-planning.ts`, vert |", "| tout est vert |");
+  assert.ok(manquesDuDocument(sansSuite).some((m) => /joué/.test(m) && /bouton/.test(m)), JSON.stringify(manquesDuDocument(sansSuite)));
+  const avoue = DOCUMENT_COMPLET.replace("| `npx tsx scripts/test-planning.ts`, vert |", "| pas vérifié : l'écran demande une photo |");
+  assert.deepEqual(manquesDuDocument(avoue), []);
+  // Trouvé par la revue de cette règle : l'invariant 10 et `regarder-l-ecran.md`
+  // prescrivent « pas vérifiable ICI » pour un écran qui ne s'ouvre pas ici ;
+  // le contrôle refusait la formule que le dépôt dicte.
+  const iciImpossible = DOCUMENT_COMPLET.replace("| `npx tsx scripts/test-planning.ts`, vert |", "| pas vérifiable ICI : l'écran demande une photo |");
+  assert.deepEqual(manquesDuDocument(iciImpossible), []);
+});
+
+cas("la règle : « rien ne … » est une trouvaille, seul « rien » dit qu'il n'y a rien (17 décembre 2026)", () => {
+  // Trouvé par la revue : « rien ne rappelait de compter un oubli » passait pour
+  // « rien trouvé », et sa décision échappait aux deux contrôles. Huit
+  // décisions sans rien de lu dans `docs/lot-aucun-oubli.md`, le contrôle en
+  // voyait sept.
+  const phrase = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| rien ne prévient l'artisan | vrai : corrigé |"
+  );
+  assert.ok(manquesDuDocument(phrase).some((m) => /lu/.test(m) && /onClick/.test(m)), JSON.stringify(manquesDuDocument(phrase)));
+  const enPlan = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| rien n'avertit l'artisan | |"
+  );
+  assert.ok(manquesDuDocument(enPlan).some((m) => /ni corrigée ni écartée/.test(m)), JSON.stringify(manquesDuDocument(enPlan)));
+  for (const rien of ["rien", "rien.", "rien : 0 écran atteint", "rien trouvé"]) {
+    const vide = DOCUMENT_COMPLET.replace("| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |", `| ${rien} | |`);
+    assert.deepEqual(manquesDuDocument(vide), [], `« ${rien} » devrait dire qu'il n'y a rien`);
+  }
+});
+
+cas("la règle : ce que la revue a cherché dit COMMENT (la commande, ou le fichier lu) (17 décembre 2026)", () => {
+  // La consigne de la revue l'exige pour chaque question ; le document ne le
+  // demandait pas, et « le même défaut ailleurs » sans sa commande passait.
+  const sansComment = DOCUMENT_COMPLET.replace(
+    "| le même défaut dans les autres écrans : `grep -rn onClick src/app` |",
+    "| le même défaut dans les autres écrans |"
+  );
+  assert.ok(manquesDuDocument(sansComment).some((m) => /cherché/.test(m)), JSON.stringify(manquesDuDocument(sansComment)));
+});
+
+cas("la règle : ce que la revue n'a pas pu vérifier a sa ligne, et la session le tranche en lisant (17 décembre 2026)", () => {
+  // Trouvé par la revue : la consigne met à part ce qu'elle n'a pas pu lire,
+  // et rien ne disait où cela allait. Un soupçon sortait des trouvailles et
+  // disparaissait sans bruit.
+  const ligne = "| ce qu'elle n'a pas pu vérifier | la suite du planning, qu'elle n'a pas le droit de jouer | joué : `npx tsx scripts/test-planning.ts`, vert |";
+  const sansLigne = DOCUMENT_COMPLET.replace(ligne + "\n", "");
+  assert.notEqual(sansLigne, DOCUMENT_COMPLET);
+  assert.ok(manquesDuDocument(sansLigne).some((m) => m.includes(LIGNE_NON_VERIFIE)), JSON.stringify(manquesDuDocument(sansLigne)));
+  const laissee = DOCUMENT_COMPLET.replace(ligne, "| ce qu'elle n'a pas pu vérifier | la suite du planning, qu'elle n'a pas le droit de jouer | |");
+  assert.ok(manquesDuDocument(laissee).some((m) => /ni corrigée ni écartée/.test(m)), JSON.stringify(manquesDuDocument(laissee)));
+  const rien = DOCUMENT_COMPLET.replace(ligne, "| ce qu'elle n'a pas pu vérifier | rien | |");
+  assert.deepEqual(manquesDuDocument(rien), []);
 });
 
 cas("la règle : une liste sans sa commande, ou sans son nombre, est refusée", () => {
@@ -1183,6 +1263,15 @@ cas("la consigne de la revue vit à UN endroit, isolée, et lit les sections que
   for (const titre of [SECTIONS.demande, SECTIONS.inventaires, SECTIONS.ailleurs]) {
     assert.ok(consigne.includes(titre), `la revue ne lit pas « ${titre} » : la règle et sa consigne ont divergé`);
   }
+  // Sa règle du 17 décembre 2026 : *« il vérifie en lisant le code et pas en
+  // inventant ou en déduisant »*. Chaque trouvaille cite la ligne lue ; ce qui
+  // n'a pas été lu jusqu'au bout part dans une liste à part, jamais parmi les
+  // trouvailles (la consigne d'avant y admettait une trouvaille « avec son
+  // doute »).
+  assert.match(consigne, /\| Ce que dit le code \(la ligne lue, citée\) \|/, "les trouvailles ne citent pas la ligne lue");
+  assert.match(consigne, /\*\*Ce que tu n'as pas pu vérifier\*\*/, "ce qui n'est pas vérifié n'a pas sa liste à part");
+  assert.ok(consigne.includes(LIGNE_NON_VERIFIE), `la consigne ne dit pas que ce qu'elle n'a pas pu vérifier va dans la ligne « ${LIGNE_NON_VERIFIE} » du document`);
+  assert.doesNotMatch(consigne, /avec son\s+doute/, "une trouvaille peut encore se rendre avec son doute");
   // Une seule consigne : aucune autre copie dans le dépôt.
   // (La phrase se compose ici, sans quoi ce fichier serait lui-même la copie trouvée.)
   const phrase = ["Ta seule mission", "trouver ce qui a été oublié"].join(" : ");

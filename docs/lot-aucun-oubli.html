@@ -122,6 +122,12 @@
 <td><code>CLAUDE.md</code>, <code>scripts/rappel-racine.mjs</code></td>
 </tr>
 <tr>
+<td>Vérifier en lisant le code (ta règle, demandée après la livraison)</td>
+<td><strong>Inscrite et contrôlée</strong> : la première règle, point 4, la dit pour la session, la revue et tout agent délégué ; le rappel de chaque correction aussi. La revue fonde chaque trouvaille sur la ligne lue, dit comment elle a cherché, et met à part ce qu'elle n'a pas pu lire, que la session lit ou joue elle-même. À la poussée sont refusées : une trouvaille tranchée sans rien de lu (« corrigé » seul), « tout est vert » sans la suite qui l'a dit, une recherche sans sa commande, et une revue sans sa ligne « ce qu'elle n'a pas pu vérifier »</td>
+<td>la phrase de la revue « une trouvaille dont tu doutes se dit avec son doute », qui laissait une déduction passer pour une trouvaille ; la liste des mots vagues (<code>VAGUE</code>), que l'exigence de la commande remplace ; la formule « non vérifié », troisième façon de dire « pas vérifié »</td>
+<td><code>CLAUDE.md</code>, <code>.claude/skills/revue-des-oublis/SKILL.md</code>, <code>scripts/_document-de-retour.mjs</code>, <code>scripts/rappel-racine.mjs</code></td>
+</tr>
+<tr>
 <td>L'invariant 11</td>
 <td><strong>Retiré</strong> : c'était une seconde version de la première règle</td>
 <td>l'invariant 11 du §0 ; ses renvois pointent la première règle</td>
@@ -253,6 +259,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »</em></p>
 <p>Et pendant le lot : <em>« Je veux également que lorsque tu fais des tests, que tu fasses de vrais tests, que tu montes une base et que tu me fasses de vrais tests, et que cette règle soit inscrite. »</em> Puis <em>« Oui »</em> pour que les suites navigateur des écrans touchés se jouent aussi sans te demander.</p>
+<p>Et après la livraison : <em>« Et je veux qu'à chaque fois, il vérifie en lisant le code et pas en inventant ou en déduisant. »</em></p>
 <p>Et dans le prompt du 17 décembre (<code>docs/prompt-aucun-oubli.md</code>) : <em>« Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà. »</em></p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -262,13 +269,18 @@
 <th>Nombre</th>
 </tr></thead><tbody>
 <tr>
-<td>fichiers du lot</td>
-<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>fichiers de la première poussée</td>
+<td><code>git diff --name-only aaec935 102d39b</code></td>
 <td>31</td>
 </tr>
 <tr>
-<td>documents de retour déjà là, que le contrôle ne lit pas</td>
-<td><code>git ls-tree --name-only origin/main docs/ | grep -c "^docs/lot-.*\.md$"</code></td>
+<td>fichiers de la seconde poussée (ta règle « en lisant le code »)</td>
+<td><code>git diff --name-only 102d39b</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td>documents de retour déjà là avant le lot, que le contrôle ne lit pas</td>
+<td><code>git ls-tree --name-only aaec935 docs/ | grep -c "^docs/lot-.*\.md$"</code></td>
 <td>117</td>
 </tr>
 <tr>
@@ -304,7 +316,7 @@
 <tr>
 <td>scripts qui nomment <code>docs/lot-</code> (un contrôle en double ?)</td>
 <td><code>git grep -l "docs/lot-" -- scripts</code></td>
-<td>6, un seul contrôle : <code>_document-de-retour.mjs</code> ; les autres citent un document</td>
+<td>7 (6 écrit à la première poussée : <code>garde-fusion-main.mjs</code> oublié), un seul contrôle : <code>_document-de-retour.mjs</code>, que le garde appelle ; les autres citent un document</td>
 </tr>
 <tr>
 <td>documents qui portent une barre échappée dans un tableau</td>
@@ -397,6 +409,30 @@
 <td><code>test-garde-fusion-main.ts</code> : 0 échec, et <code>git worktree list</code> n'en garde aucun</td>
 </tr>
 <tr>
+<td>le contrôle : une décision de la revue sans rien de lu, « ce qui y a été joué » sans la suite, une recherche sans sa commande, la ligne de ce que la revue n'a pas pu vérifier</td>
+<td><code>git grep -n "UNE_COMMANDE" -- scripts</code> : la même exigence (des accents graves) que pour les listes, une seule expression ; la règle d'aujourd'hui jouée sur le document d'avant, <code>git show 102d39b:docs/lot-aucun-oubli.md</code> : 8 décisions sans rien de lu (l'ancienne règle n'en voyait que 7, « rien ne… » lui échappait), 6 recherches sans commande, réécrites</td>
+<td><code>git grep -l "manquesDuDocument|retourDuLot|LIGNE_NON_VERIFIE" -- scripts .claude</code> : <code>garde-fusion-main.mjs</code>, <code>test-garde-fusion-main.ts</code></td>
+<td><code>test-garde-fusion-main.ts</code> : cinq cas neufs, rouges d'abord (deux, puis quatre), puis 0 échec ; <code>manquesDuDocument</code> sur ce document : <code>[]</code></td>
+</tr>
+<tr>
+<td>la consigne de la revue : lire, citer, et ce qui n'a pas été lu à part</td>
+<td><code>git grep -n "avec son doute" -- scripts .claude CLAUDE.md docs/prompt-*.md</code> : plus que la suite qui le refuse (<code>test-garde-fusion-main.ts:1222</code>) ; la consigne vit dans le seul skill</td>
+<td><code>git grep -l "revue-des-oublis" -- scripts .claude CLAUDE.md HANDOVER.md</code> : <code>CLAUDE.md</code>, <code>HANDOVER.md</code>, <code>_document-de-retour.mjs</code>, <code>rappel-racine.mjs</code> et sa suite, <code>test-garde-fusion-main.ts</code></td>
+<td><code>test-garde-fusion-main.ts</code> : le cas de la consigne exige la colonne de la ligne lue, la section à part et la ligne que la règle exige, rouge d'abord (deux fois) ; <code>test-rappel-racine.ts</code></td>
+</tr>
+<tr>
+<td>le rappel de chaque correction : vérifier en lisant le code</td>
+<td><code>grep -n -i "lisant|fichier:ligne" scripts/rappel-*.mjs</code> : le seul rappel qui dit la première règle est <code>rappel-racine.mjs</code></td>
+<td><code>git grep -l "rappel-racine" -- scripts .claude</code> : <code>settings.json</code>, <code>test-rappel-racine.ts</code></td>
+<td><code>test-rappel-racine.ts</code> : un cas neuf, rouge d'abord, puis 0 échec ; le rappel joué pour de vrai sur « corrige le bouton du planning, il ne marche pas »</td>
+</tr>
+<tr>
+<td><code>CLAUDE.md</code> : la règle de lecture, une seule formule d'aveu, la ligne de la revue</td>
+<td><code>grep -n "non vérifié" CLAUDE.md</code> : plus que « une commande non vérifiée » (§3 bis), qui dit autre chose ; <code>grep -n "pas vérifi" CLAUDE.md .claude/rules/*.md</code> : « pas vérifié » et « pas vérifiable ICI », que le contrôle accepte tous deux</td>
+<td>lu par chaque session ; <code>test-rappel-racine.ts</code> exige le titre de la première règle</td>
+<td><code>node scripts/verifier-memoire.mjs</code> vert ; <code>test-rappel-racine.ts</code> vert</td>
+</tr>
+<tr>
 <td><code>CLAUDE.md</code>, <code>testing.md</code>, les prompts en attente, ta règle des vrais tests</td>
 <td><code>node scripts/verifier-memoire.mjs</code> : chaque chemin cité existe ; <code>grep -n "docs/&lt;nom\|rien d'autre :\|est le modèle" CLAUDE.md</code> : plus de contradiction ; <code>grep -rn "navigateur.<em>oui\|vide la base" CLAUDE.md .claude/rules docs/prompt-</em>.md</code> : la phrase du §5 et le point 4 du prompt de la vague 2, qui mettaient les suites du lot sous ton oui, réécrits ; les autres lignes trouvées parlent d'autre chose (ne rien jouer pendant une batterie, les gestes qui effacent tes données, le prompt de la vague 1, qui a servi)</td>
 <td>lu par chaque session ; <code>test-rappel-racine.ts</code> exige le titre de la première règle</td>
@@ -427,81 +463,134 @@
 <p>La revue a trouvé dans ce faux lot ce que ta question trouvait d'habitude. Le dossier a été retiré.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Jouée sur ce lot une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Elle a rejoué les commandes des inventaires, et sa recherche a suivi ses sept questions. Chaque trouvaille a été vérifiée avant d'être corrigée ou écartée.</p>
+<p>Jouée deux fois, chaque fois une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
+<p><strong>La première revue</strong>, sur le lot livré. Ce qu'elle a cherché porte la commande de son propre rapport.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
-<th>Ce que la session en a fait</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
 <td>les prompts en attente, contre le nom que le garde lit (<code>grep -n "docs/.<em>\.md" docs/prompt-</em>.md</code>)</td>
 <td>le prompt de la vague 2 fait écrire <code>docs/vague-&lt;n&gt;-&lt;domaine&gt;.md</code> : la vague aurait été refusée ; sa colonne « ce qui a été rejoué » doublait la section « ailleurs » ; sa page disait encore « invariant 11 »</td>
-<td>vrai : <code>docs/lot-vague-&lt;n&gt;-&lt;domaine&gt;.md</code>, les cinq sections, la colonne remplacée par la section, la page régénérée</td>
+<td>vrai, lu dans <code>docs/prompt-vague-suivante-doublons.md:62</code> (« <code>docs/vague-&lt;n&gt;-&lt;domaine&gt;.md</code> ») contre <code>scripts/_document-de-retour.mjs</code> (<code>MOTIF_DOCUMENT = /^docs\/lot-[^/]+\.md$/</code>) : <code>docs/lot-vague-&lt;n&gt;-&lt;domaine&gt;.md</code>, les cinq sections, la colonne remplacée par la section, la page régénérée</td>
 </tr>
 <tr>
-<td>les commandes des inventaires, rejouées</td>
+<td>les commandes des inventaires, rejouées (<code>git diff --name-only origin/main...HEAD | wc -l</code>, et <code>manquesDuDocument</code> sur ce document)</td>
 <td>deux cases « Nombre » sans chiffre, que mon propre contrôle refusait ; « 20 fichiers » quand la commande en rendait 21</td>
-<td>vrai : corrigé, et le compte refait à la fin du lot</td>
+<td>vrai, lu par <code>manquesDuDocument</code> joué sur ce document (deux manques « n'a pas son nombre ») et <code>git diff --name-only origin/main...HEAD | wc -l</code> (21) : corrigé, et le compte refait à la fin du lot</td>
 </tr>
 <tr>
 <td>la façon de couper un tableau (<code>grep -n split scripts/md-en-page.mjs</code>)</td>
 <td>la page coupait sur chaque barre, le contrôle respectait <code>|</code> : la règle écrite dans <code>CLAUDE.md</code> cassait la page du document</td>
-<td>vrai, et le commentaire de mon <code>cases()</code> disait faux (« comme les coupe le rendu »). Corrigé à la racine : une seule fonction, rouge d'abord ; trois pages déjà publiées réparées</td>
+<td>vrai, lu dans <code>scripts/md-en-page.mjs:128</code> (<code>l.slice(1, -1).split("|")</code>) et <code>docs/lot-whatsapp.html</code> (une case <code>"sms" \</code> coupée en deux) ; mon <code>cases()</code> disait faux (« comme les coupe le rendu »). Corrigé à la racine : une seule fonction, rouge d'abord ; trois pages déjà publiées réparées</td>
 </tr>
 <tr>
-<td>la sortie de chaque crochet branché</td>
+<td>la sortie de chaque crochet branché (<code>grep -n "console.log\|process.stdout.write" scripts/garde-fusion-main.mjs</code>)</td>
 <td>l'annonce « fusion ouverte avec N rouges » partait en texte brut avec le code 0 : muette, le défaut même du rappel retiré, que ma recherche manquait (je ne cherchais que la sortie d'erreur)</td>
-<td>vrai, confirmé dans la documentation : passée en <code>additionalContext</code>, rouge d'abord</td>
+<td>vrai, lu dans <code>scripts/garde-fusion-main.mjs:337</code> (<code>console.log(</code> puis <code>process.exit(0)</code>) et dans la documentation (code.claude.com/docs/en/hooks : le texte brut d'avant un outil ne va qu'au journal) : passée en <code>additionalContext</code>, rouge d'abord</td>
 </tr>
 <tr>
 <td>l'ordre que donnent le rappel et <code>HANDOVER.md</code></td>
 <td>le rappel disait la revue PUIS le document ; la revue lit pourtant le document</td>
-<td>vrai : le rappel dit le document d'abord, et sa suite le tient</td>
+<td>vrai, lu par <code>sed -n 120,130p scripts/rappel-racine.mjs</code> (« le skill <code>revue-des-oublis</code>, puis le document de retour ») contre la ligne que ce lot venait d'écrire dans <code>HANDOVER.md</code> (« écrire ces trois sections AVANT de la lancer ») : le rappel dit le document d'abord, et sa suite le tient</td>
 </tr>
 <tr>
 <td>ce qui fait tenir la mesure sans mémoire (<code>grep -n "patron après livraison" scripts/*.mjs</code>)</td>
 <td>rien ne rappelait de compter un oubli signalé sur un lot livré, au moment où il le signale</td>
-<td>vrai : le rappel de la racine, qui part à ce moment-là, le dit ; sa suite le tient</td>
+<td>vrai, <code>grep -n "patron après livraison" scripts/*.mjs</code> ne rendait rien : le rappel de la racine, qui part à ce moment-là, le dit ; sa suite le tient</td>
 </tr>
 <tr>
 <td>les contradictions de <code>CLAUDE.md</code> §2 bis</td>
 <td>trois : le nom (<code>docs/&lt;nom-du-lot&gt;.md</code> contre <code>docs/lot-&lt;nom&gt;.md</code>), « et rien d'autre » contre « en plus », deux modèles</td>
-<td>vrai : un nom, un contenu, un modèle ; le paragraphe « noir sur blanc » écrit deux fois dans la même section fondu en un</td>
+<td>vrai, lu par <code>sed -n 498,565p CLAUDE.md</code> (« <code>docs/&lt;nom-du-lot&gt;.md</code> », « et rien d'autre », deux modèles : <code>lot-2-securite-verdict.md</code> et <code>lot-aucun-oubli.md</code>, et un second « noir sur blanc ») et <code>grep -n "5. \<em>\</em>Ce qui a été dit" CLAUDE.md</code> (le premier, ligne 494) : un nom, un contenu, un modèle, et les deux « noir sur blanc » fondus en un</td>
 </tr>
 <tr>
-<td>les descriptions du garde</td>
+<td>les descriptions du garde (<code>grep -n "document" .claude/rules/testing.md</code>, <code>sed -n 16,30p scripts/garde-fusion-main.mjs</code>)</td>
 <td>ni <code>testing.md</code> ni l'en-tête du garde ne disaient le contrôle du document</td>
-<td>vrai : les deux le disent</td>
+<td>vrai, lu dans <code>.claude/rules/testing.md:57-59</code> et <code>scripts/garde-fusion-main.mjs:16-30</code> (quatre points, aucun document) : les deux le disent</td>
 </tr>
 <tr>
 <td>le code mort (<code>grep -n "^export"</code> et les importeurs du garde)</td>
 <td>la porte « appelé directement » n'existait que pour un export parti avec ce lot</td>
-<td>vrai : retirée</td>
+<td>vrai, <code>grep -n "^export" scripts/garde-fusion-main.mjs</code> et <code>git grep -n 'from "./garde-fusion-main'</code> ne rendaient rien : la porte <code>APPELE_DIRECTEMENT</code> retirée</td>
 </tr>
 <tr>
 <td>la mise en page de <code>CLAUDE.md</code></td>
 <td>la ligne vide qui suivait l'invariant 11 partie avec lui : le paragraphe suivant se collait au point 10</td>
-<td>vrai : remise</td>
+<td>vrai, lu dans <code>CLAUDE.md:124-125</code> (« <strong>Ce qui ne dépend pas de la bonne volonté</strong> » collé au point 10) : la ligne vide remise</td>
 </tr>
 <tr>
-<td>les renvois à l'invariant 11</td>
+<td>les renvois à l'invariant 11 (<code>git grep -n "invariant 11" -- PROJECT_STATE.md TODO.md</code>)</td>
 <td><code>PROJECT_STATE.md</code> y renvoyait encore</td>
-<td>vrai : corrigé comme <code>TODO.md</code></td>
+<td>vrai, <code>git grep -n "invariant 11" -- PROJECT_STATE.md</code> rendait la ligne 21 : corrigé comme <code>TODO.md</code></td>
 </tr>
 <tr>
-<td>le prompt de la lecture du JPEG, en attente</td>
+<td>le prompt de la lecture du JPEG, en attente (<code>sed -n 64p docs/prompt-lecture-jpeg.md</code>)</td>
 <td>il décrivait le document sans les cinq sections</td>
-<td>vrai, le refus l'aurait dit trop tard : le prompt le dit</td>
+<td>vrai, lu dans <code>docs/prompt-lecture-jpeg.md:64</code> (« un verdict par point, ce que la correction a supprimé, les chiffres exacts de la batterie », sans les sections) : le prompt les dit</td>
 </tr>
 <tr>
-<td>la suite en intégration continue</td>
+<td>la suite en intégration continue (<code>grep -n "pull_request\|fetch-depth" .github/workflows/ci.yml</code>)</td>
 <td>le dossier détaché sur <code>origin/main</code> se posait hors d'un cas : sans <code>origin/main</code>, toute la suite plantait sans dire pourquoi</td>
-<td>vrai : il se pose dans un cas, et un échec dit quoi faire. Pas vu rouge : il faudrait retirer <code>origin/main</code> du dépôt</td>
+<td>vrai, lu dans <code>scripts/test-garde-fusion-main.ts:1197</code> (<code>worktree add</code> avant le <code>try</code>, hors d'un <code>cas</code>) et <code>.github/workflows/ci.yml:6</code> (<code>pull_request</code>) : il se pose dans un cas, et un échec dit quoi faire. Pas vu rouge : il faudrait retirer <code>origin/main</code> du dépôt</td>
 </tr>
 <tr>
 <td>ce qui tourne hors du <code>try</code> du garde</td>
 <td>lire la commande et le dossier visé peut lever, et rendrait 1</td>
-<td>écarté : ce sont trois expressions régulières sur une chaîne et un <code>git</code> qui avale ses erreurs, aucune ne lève ; et les imports du garde ne demandent aucune dépendance (le cas « sans dépendances » le prouve)</td>
+<td>écarté, lu dans <code>scripts/_niveau-de-risque.mjs:380-412</code> (<code>poussseVersMain</code> et <code>dossierDeLaCommande</code> : des expressions régulières sur <code>String(commande)</code>) et <code>scripts/garde-fusion-main.mjs:74-80</code> (<code>git()</code> rend <code>null</code> au lieu de lever) : rien n'y lève ; et les imports du garde ne demandent aucune dépendance (le cas « sans dépendances » le prouve)</td>
+</tr>
+</tbody></table></div>
+<p><strong>La seconde revue</strong>, sur ta règle « en lisant le code ». Sa consigne avait déjà la colonne de la ligne lue et la liste à part de ce qu'elle n'a pas pu vérifier. Les lignes citées sont celles de la version qu'elle a relue, avant correction.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>l'aveu que le dépôt dicte (<code>grep -n "non vérifié\|pas vérifié\|vérifiable ICI" CLAUDE.md .claude/rules/regarder-l-ecran.md</code>)</td>
+<td>le contrôle n'acceptait que « pas vérifié » ; ma règle écrivait « non vérifié », et l'invariant 10 dicte « pas vérifiable ICI » : une session qui suivait la règle était refusée</td>
+<td>vrai, lu dans <code>scripts/_document-de-retour.mjs:184</code> (<code>/^pas v[ée]rifi[ée]/i</code>, que « vérifiable » ne passe pas) et <code>CLAUDE.md:60</code> (« non vérifié ») : une seule formule, « pas vérifié » (point 3), et le contrôle accepte aussi « pas vérifiable ICI » ; rouge d'abord</td>
+</tr>
+<tr>
+<td>« rien » dans la règle (<code>git grep -n "rien" -- scripts/_document-de-retour.mjs</code>)</td>
+<td>« rien ne rappelait… » passait pour « rien trouvé » : sa décision échappait au contrôle ; huit décisions sans rien de lu, pas sept</td>
+<td>vrai, lu dans <code>scripts/_document-de-retour.mjs:197</code> (<code>/^rien\b/i</code>), et compté avec la règle corrigée sur <code>git show 102d39b:docs/lot-aucun-oubli.md</code> : 8. « rien » ne vaut plus que seul ou suivi d'une ponctuation ; rouge d'abord ; « sept » corrigé dans <code>CHANGELOG.md</code> et <code>ARCHITECTURE.md</code></td>
+</tr>
+<tr>
+<td>ce qui reprend la première règle (<code>grep -n -i "lisant\|déduis\|fichier:ligne" scripts/rappel-racine.mjs scripts/test-rappel-racine.ts</code>)</td>
+<td>le rappel qui part à chaque correction ne portait pas la règle : « à chaque fois » ne tenait que par la prose</td>
+<td>vrai, lu dans <code>scripts/rappel-racine.mjs:124-136</code> (« Et rien d'oublié », sans un mot de la lecture) : le rappel la dit, <code>test-rappel-racine.ts</code> l'exige, rouge d'abord</td>
+</tr>
+<tr>
+<td>où va ce que la revue n'a pas pu vérifier (<code>git grep -n -i "pas pu vérifier" -- CLAUDE.md HANDOVER.md scripts</code>)</td>
+<td>nulle part : un soupçon sorti des trouvailles disparaissait sans bruit</td>
+<td>vrai, la commande ne rendait que la suite du garde : la ligne « ce qu'elle n'a pas pu vérifier » de la revue, exigée à la poussée (<code>LIGNE_NON_VERIFIE</code>), que la session tranche en lisant ou en jouant ; la consigne, <code>CLAUDE.md</code> et <code>HANDOVER.md</code> le disent ; rouge d'abord</td>
+</tr>
+<tr>
+<td>les commandes des inventaires, rejouées (<code>git ls-tree --name-only origin/main docs/ | grep -c "^docs/lot-.*\.md$"</code>, <code>git grep -l "docs/lot-" -- scripts</code>)</td>
+<td>« sept » ne sortait pas de sa commande ; 117 était devenu 118 (ce document) ; 6 était 7 dès la première poussée ; les 31 fichiers ne se retrouvaient plus depuis <code>origin/main</code> ; cet ajout n'était inventorié nulle part</td>
+<td>vrai, rejouées : 118, 7, 0. Les commandes partent du commit d'avant le lot (<code>aaec935</code>) et de la première poussée (<code>102d39b</code>), le compte de huit sort de la règle, et cet ajout a sa ligne</td>
+</tr>
+<tr>
+<td>ce que §2 bis dit de « ce qui y a été joué » (<code>git diff HEAD -- CLAUDE.md</code>)</td>
+<td>on n'apprenait qu'au refus que la colonne nomme la suite</td>
+<td>vrai, lu dans <code>CLAUDE.md:562</code> (« et ce qui y a été joué », sans plus) : §2 bis et l'en-tête du gabarit le disent</td>
+</tr>
+<tr>
+<td>un doublon de la règle de lecture (<code>grep -n "Chercher avant d'affirmer\|On REGARDE l'écran\|non vérifié" CLAUDE.md</code>)</td>
+<td>la règle écrite sans renvoi vers l'invariant 10 et le §5 ter, avec une troisième formule d'aveu</td>
+<td>vrai en partie, lu dans <code>CLAUDE.md:143-148</code> (l'invariant 10 : un écran, on l'ouvre) et <code>CLAUDE.md:1514</code> (§5 ter : chercher avant de dire impossible) : deux cas de la même exigence, pas une seconde version. La règle renvoie à l'invariant 10 et prend la formule du point 3</td>
+</tr>
+<tr>
+<td>la colonne de ce qu'elle a cherché (<code>sed -n 194,196p scripts/_document-de-retour.mjs</code>)</td>
+<td>une recherche sans sa commande passait, quand la consigne l'exige</td>
+<td>vrai, lu dans <code>scripts/_document-de-retour.mjs:195</code> (<code>VAGUE(r[0])</code> : un mot vague refusé, une phrase sans commande acceptée) : le contrôle exige la commande ou le fichier lu, et <code>VAGUE</code> est supprimé ; six recherches de la première revue reprennent la commande de son propre rapport, relu dans la transcription</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites (sa consigne lui interdit de les jouer) ; <code>manquesDuDocument</code> sur ce document ; les rouges d'abord de <code>CHANGELOG.md</code></td>
+<td>joué : <code>npx tsx scripts/test-garde-fusion-main.ts</code> et <code>test-rappel-racine.ts</code>, 0 échec ; <code>manquesDuDocument</code> : <code>[]</code> ; les rouges, vus avant chaque correction (cinq cas de la règle, un du rappel)</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
@@ -533,8 +622,18 @@
 </tr>
 <tr>
 <td><code>test-garde-fusion-main.ts</code>, une seule consigne</td>
-<td>la consigne de la revue vit dans le seul skill, forké, et nomme les cinq sections</td>
-<td></td>
+<td>la consigne de la revue vit dans le seul skill, forké, nomme les cinq sections, exige la ligne lue, et envoie ce qui n'a pas pu l'être dans la ligne que la règle exige</td>
+<td>oui, deux fois</td>
+</tr>
+<tr>
+<td><code>test-garde-fusion-main.ts</code>, ce qui a été lu</td>
+<td>une trouvaille « corrigé » ou « écarté » sans ligne ni commande est refusée, « rien ne… » compris ; « ce qui y a été joué » nomme la suite, ou dit « pas vérifié » ou « pas vérifiable ICI » ; une recherche dit sa commande ; la ligne « ce qu'elle n'a pas pu vérifier » est exigée, et tranchée</td>
+<td>oui, 2 cas, puis 4</td>
+</tr>
+<tr>
+<td><code>test-rappel-racine.ts</code>, la lecture</td>
+<td>le rappel dit de vérifier en lisant le code, de citer <code>fichier:ligne</code>, et « pas vérifié »</td>
+<td>oui</td>
 </tr>
 <tr>
 <td><code>test-tableau-markdown.ts</code> (neuf)</td>
@@ -575,8 +674,8 @@
 <th></th>
 </tr></thead><tbody>
 <tr>
-<td>trouvé par la revue : 13</td>
-<td>14 trouvailles, 13 vraies et corrigées, 1 écartée</td>
+<td>trouvé par la revue : 21</td>
+<td>22 trouvailles en deux revues : 14 à la première (13 vraies et corrigées, 1 écartée), 8 à la seconde (vraies et corrigées, dont une en partie)</td>
 </tr>
 <tr>
 <td>trouvé par le patron après livraison : 0</td>

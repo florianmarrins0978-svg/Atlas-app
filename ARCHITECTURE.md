@@ -42002,3 +42002,15 @@ de GitHub : la barre échappée reste dans sa case et s'affiche comme une barre.
 patron après livraison ». Si la seconde ne tombe pas à zéro en trois lots, la
 parade ne marche pas, et on le lui dit.
 
+**Et la revue LIT, elle ne déduit pas** (sa règle du 17 décembre 2026 :
+*« je veux qu'à chaque fois, il vérifie en lisant le code et pas en inventant
+ou en déduisant »*). La première revue de ce lot a rendu des trouvailles « avec
+un doute », et la session en a tranché huit sans dire ce qu'elle avait lu. La
+consigne du skill fonde désormais chaque trouvaille sur la ligne lue et citée,
+et met à part ce qui n'a pas pu l'être ; ce qui est mis à part a sa ligne dans
+le document (`LIGNE_NON_VERIFIE`), sans quoi un soupçon sorti des trouvailles
+disparaissait sans bruit. Le contrôle refuse une décision sans ligne ni
+commande, « ce qui y a été joué » sans la suite qui a tourné, une recherche
+sans sa commande, et une revue sans cette ligne. Un seul aveu, « pas vérifié »
+(et « pas vérifiable ICI », celui de l'invariant 10). Il voit la forme d'une
+citation, pas qu'elle soit juste : c'est encore la mesure qui le dira.

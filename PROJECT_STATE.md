@@ -2,7 +2,7 @@
 
 ## AUCUN OUBLI (17 décembre 2026) : LE DOCUMENT DE RETOUR CONTRÔLÉ À LA POUSSÉE, LA REVUE INDÉPENDANTE
 
-Sa question : comment être sûr qu'une correction puis une vérification ne repartent avec aucun oubli. La poussée sur `main` d'un lot de code refuse désormais un document `docs/lot-<nom>.md` sans ses cinq sections (listes avec leur commande et leur nombre, ce que chaque modification peut casser ailleurs, revue, mesure), et le skill `revue-des-oublis` fait relire le lot par un agent qui ne connaît pas les conclusions (§723). Le rappel ChatGPT, muet depuis sa création, est retiré ; le garde de `main`, qui laissait tout passer sans `node_modules`, ferme désormais la porte. Document de retour : `docs/lot-aucun-oubli.md`. Niveau 2.
+Sa question : comment être sûr qu'une correction puis une vérification ne repartent avec aucun oubli. La poussée sur `main` d'un lot de code refuse désormais un document `docs/lot-<nom>.md` sans ses cinq sections (listes avec leur commande et leur nombre, ce que chaque modification peut casser ailleurs, revue, mesure), et le skill `revue-des-oublis` fait relire le lot par un agent qui ne connaît pas les conclusions (§723). Le rappel ChatGPT, muet depuis sa création, est retiré ; le garde de `main`, qui laissait tout passer sans `node_modules`, ferme désormais la porte. Et sa règle du même jour : toute vérification se fait en lisant le code ; une décision de la revue sans la ligne lue ou la commande jouée est refusée. Document de retour : `docs/lot-aucun-oubli.md`. Niveau 2.
 
 ## LA PAGE DU LOGO (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 

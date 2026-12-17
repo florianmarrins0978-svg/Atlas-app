@@ -17,7 +17,10 @@
  *   · la relecture n'arrivait que quand il demandait « t'es sûr ? » : « La
  *     revue indépendante », faite par un second agent
  *     (`.claude/skills/revue-des-oublis`), chaque trouvaille vérifiée puis
- *     corrigée ou écartée.
+ *     corrigée ou écartée. **Vérifiée en LISANT le code** (sa règle du
+ *     17 décembre 2026, *« il vérifie en lisant le code et pas en inventant ou
+ *     en déduisant »*) : la décision cite la ligne lue ou la commande jouée,
+ *     et ce que la revue n'a pas pu lire a sa ligne, que la session tranche.
  *
  * Et « La mesure » dit si la méthode marche : ce que la revue a trouvé, et ce
  * que LUI a trouvé après la livraison. Si la seconde ligne ne tombe pas à zéro
@@ -58,6 +61,13 @@ export const SECTIONS = {
 };
 
 /**
+ * La ligne de la revue où va ce qu'elle n'a pas pu vérifier (sa consigne le met
+ * à part des trouvailles) : la session le lit ou le joue, et dit ce qu'elle a lu.
+ * Sans elle, un soupçon sorti des trouvailles disparaissait sans bruit.
+ */
+export const LIGNE_NON_VERIFIE = "ce qu'elle n'a pas pu vérifier";
+
+/**
  * Ce que le refus montre à remplir. **Recopié tel quel, il est refusé** : ses
  * cases à remplir (« … », « N ») sont exactement ce que le contrôle refuse. Un
  * gabarit qui passerait sans qu'on y touche ferait de ce contrôle une formalité.
@@ -76,15 +86,16 @@ export const GABARIT = [
   "",
   SECTIONS.ailleurs,
   "",
-  "| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |",
+  "| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué (la suite, ou « pas vérifié ») |",
   "|---|---|---|---|",
   "| … | `grep -rn \"<la forme>\" src/` : N | `npm run niveau` : N écran(s) | … |",
   "",
   SECTIONS.revue,
   "",
-  "| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |",
+  "| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |",
   "|---|---|---|",
   "| … | … | … |",
+  `| ${LIGNE_NON_VERIFIE} | … | … |`,
   "",
   SECTIONS.mesure,
   "",
@@ -134,8 +145,13 @@ function lignesDeTableau(section) {
 
 const UNE_COMMANDE = /`[^`]+`/;
 const VIDE = (c) => !c || /^[\s.…\-–—]*$/.test(c);
-// Ce qui ne dit pas ce qu'on a cherché : un mot qui couvre tout, ou rien.
-const VAGUE = (c) => VIDE(c) || /^(rien|tout|le lot|tout le lot|ras|n\/a|néant)\.?$/i.test(c.trim());
+// L'aveu que le dépôt prescrit : « pas vérifié » (la première règle, point 3)
+// et « pas vérifiable ICI » (l'invariant 10). Une seule formule par sens.
+const UN_AVEU = /^pas v[ée]rifi/i;
+// « rien », « rien : 0 écran », « rien trouvé » ; jamais « rien ne prévient… »,
+// qui est une trouvaille et passait pour l'absence d'en avoir.
+const RIEN_TROUVE = /^rien(\s+trouv[ée])?\s*($|[.,;:(])/i;
+const EST_LA_LIGNE_NON_VERIFIE = (c) => String(c ?? "").replace(/’/g, "'").trim().toLowerCase().startsWith(LIGNE_NON_VERIFIE);
 
 /**
  * Ce qui manque à ce document pour être un document de retour complet.
@@ -175,7 +191,13 @@ export function manquesDuDocument(texte) {
     for (const r of rangees) {
       if (!UNE_COMMANDE.test(r[1] ?? "")) manques.push(`« ${r[0]} » : où ailleurs le même défaut, sans la commande qui l'a cherché`);
       if (!UNE_COMMANDE.test(r[2] ?? "")) manques.push(`« ${r[0]} » : qui emploie ce qui a été touché, sans la commande qui l'a sorti`);
+      // Ce qui a tourné se NOMME (la suite, la commande) : « tout est vert »
+      // est une conclusion sans ce qui l'a lue (sa règle du 17 décembre 2026,
+      // « en lisant le code et pas en déduisant »). L'aveu passe tel quel.
       if (VIDE(r[3])) manques.push(`« ${r[0]} » : ce qui y a été joué n'est pas dit (« pas vérifié » se dit aussi)`);
+      else if (!UNE_COMMANDE.test(r[3]) && !UN_AVEU.test(r[3])) {
+        manques.push(`« ${r[0]} » : ce qui y a été joué ne nomme ni la suite ni la commande (\`npx tsx scripts/test-….ts\`), ni ne dit « pas vérifié »`);
+      }
     }
   }
 
@@ -183,11 +205,22 @@ export function manquesDuDocument(texte) {
   if (revue) {
     const rangees = lignesDeTableau(revue);
     if (rangees.length === 0) manques.push(`« ${SECTIONS.revue} » n'a aucune ligne (cherché | trouvé | ce que la session en a fait)`);
+    if (rangees.length > 0 && !rangees.some((r) => EST_LA_LIGNE_NON_VERIFIE(r[0]))) {
+      manques.push(`« ${SECTIONS.revue} » n'a pas la ligne « ${LIGNE_NON_VERIFIE} » (« rien » se dit aussi)`);
+    }
     for (const r of rangees) {
-      if (VAGUE(r[0])) manques.push(`une ligne de la revue ne dit pas ce qu'elle a cherché (« ${r[1] || "rien"} » sans ce qui a été cherché ne prouve rien)`);
+      // Ce qu'elle a cherché, et COMMENT : la commande, ou le fichier lu. « Rien
+      // trouvé » sans ce qui a été cherché ne prouve rien (sa consigne l'exige).
+      if (!EST_LA_LIGNE_NON_VERIFIE(r[0]) && !UNE_COMMANDE.test(r[0] ?? "")) {
+        manques.push(`une ligne de la revue ne dit pas ce qu'elle a cherché ni comment, la commande ou le fichier lu (« ${r[1] || "rien"} » sans cela ne prouve rien)`);
+      }
       if (VIDE(r[1])) manques.push(`« ${r[0]} » : la revue ne dit pas ce qu'elle a trouvé (« rien » se dit aussi)`);
-      else if (!/^rien\b/i.test(r[1]) && VIDE(r[2])) {
+      else if (!RIEN_TROUVE.test(r[1]) && VIDE(r[2])) {
         manques.push(`« ${r[0]} » : la trouvaille n'est ni corrigée ni écartée avec sa raison`);
+      } else if (!RIEN_TROUVE.test(r[1]) && !UNE_COMMANDE.test(r[2])) {
+        // « Corrigé » ou « écarté » seuls ne disent pas où la trouvaille a été
+        // vérifiée : une décision sans rien de lu est une déduction.
+        manques.push(`« ${r[0]} » : la décision ne dit pas ce qui a été lu pour la prendre (la ligne, \`fichier:ligne\`, ou la commande jouée)`);
       }
     }
   }
