@@ -36,7 +36,7 @@ Tout est sur `main`. Rien à fusionner d'une autre branche.
      1. la liste de **tous** ceux qui employaient une version supprimée ou la version gardée : `grep -rln "<le nom>" src/`, plus une recherche du calcul lui-même (le concept, pas seulement le nom) ;
      2. pour chacun, **les suites qui l'éprouvent** : `grep -ln "<le fichier ou la fonction>" scripts/test-*.ts`. Un appelant qu'aucune suite n'éprouve : tu lui en écris une, ou tu le dis noir sur blanc ;
      3. tu les **joues toutes**, plus `tsc`, le lint et les gardes (`test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`) ;
-     4. les suites navigateur des écrans de ces appelants (`npm run test:e2e -- --seulement "<motifs>"`) demandent un serveur, donc **son « oui »** : une ligne pour le demander, ou bien elles se jouent dans la batterie de fin de vague, et tu le dis ;
+     4. les suites navigateur des écrans de ces appelants (`npm run test:e2e -- --seulement "<motifs>"`) se jouent aussi, contre la base montée, sans lui demander : sa règle du 17 décembre 2026, *« que tu montes une base et que tu me fasses de vrais tests »* (CLAUDE.md, la première règle, point 3). Seule la batterie de fin de vague garde son « oui » ;
      5. dans le document de retour, la section **« Ce que chaque modification peut casser ailleurs »** (CLAUDE.md §2 bis) : correction par correction, le même défaut ailleurs, qui l'emploie, chacun avec sa commande, et les suites jouées avec leur résultat ;
    - la dette de `scripts/_doublons.mjs` baisse du nombre exact de noms disparus ;
    - si un chiffre change sur un document déjà envoyé, c'est accepté (sa décision plus haut), mais dis-le dans le document de retour.

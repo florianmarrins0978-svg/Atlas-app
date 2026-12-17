@@ -77,9 +77,11 @@ Un lot de niveau 1 n'en a pas besoin.
 `docs/`, `appli/`, un `.md` : relire le rendu suffit.
 
 **Pendant qu'on écrit**, quel que soit le niveau : les suites du domaine
-touché, à la main — `npx tsx scripts/test-<la-suite>.ts`. Un contrôle joué en
-boucle sur ce qu'on vient d'écrire vaut mieux qu'une batterie jouée une fois à
-la fin.
+touché, à la main — `npx tsx scripts/test-<la-suite>.ts`, **contre une base
+montée**, et les suites navigateur des écrans touchés, sans lui demander
+(`CLAUDE.md`, la première règle, point 3 : sa demande de vrais tests du
+17 décembre 2026). Un contrôle joué en boucle sur ce qu'on vient d'écrire vaut
+mieux qu'une batterie jouée une fois à la fin.
 
 ## Niveau 2 — un lot à impact BORNÉ
 

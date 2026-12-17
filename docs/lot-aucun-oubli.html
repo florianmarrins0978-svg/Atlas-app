@@ -116,6 +116,12 @@
 <td><code>scripts/_tableau-markdown.mjs</code></td>
 </tr>
 <tr>
+<td>De vrais tests, contre une base montée (ta règle, demandée pendant le lot)</td>
+<td><strong>Inscrite</strong> dans la première règle, point 3 : suites base et suites navigateur des écrans touchés, contre PostgreSQL et Redis montés, sans te demander ; la batterie entière garde ton oui. Le rappel de chaque correction le dit</td>
+<td>la phrase du §5 qui mettait sous ton oui « tout ce qui vide la base », suites du lot comprises, et celle du prompt de la vague 2 qui demandait ton oui pour les suites navigateur</td>
+<td><code>CLAUDE.md</code>, <code>scripts/rappel-racine.mjs</code></td>
+</tr>
+<tr>
 <td>L'invariant 11</td>
 <td><strong>Retiré</strong> : c'était une seconde version de la première règle</td>
 <td>l'invariant 11 du §0 ; ses renvois pointent la première règle</td>
@@ -246,6 +252,7 @@
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »</em></p>
+<p>Et pendant le lot : <em>« Je veux également que lorsque tu fais des tests, que tu fasses de vrais tests, que tu montes une base et que tu me fasses de vrais tests, et que cette règle soit inscrite. »</em> Puis <em>« Oui »</em> pour que les suites navigateur des écrans touchés se jouent aussi sans te demander.</p>
 <p>Et dans le prompt du 17 décembre (<code>docs/prompt-aucun-oubli.md</code>) : <em>« Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà. »</em></p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -372,10 +379,10 @@
 <td><code>test-numeros-migrations.ts</code> : 0 échec ; <code>verifier-memoire.mjs</code> vert</td>
 </tr>
 <tr>
-<td><code>rappel-racine.mjs</code> : la première règle, le document avant la revue, la mesure</td>
+<td><code>rappel-racine.mjs</code> : la première règle, de vrais tests contre une base montée, le document avant la revue, la mesure</td>
 <td><code>git grep -n "invariant 11" -- scripts CLAUDE.md HANDOVER.md TODO.md PROJECT_STATE.md</code> : <code>_doublons.mjs</code>, <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>PROJECT_STATE.md</code> corrigés ; le reste est l'histoire, dans <code>CHANGELOG.md</code> et les anciens documents</td>
 <td><code>git grep -l "rappel-racine" -- scripts .claude</code> : <code>settings.json</code>, <code>test-rappel-racine.ts</code></td>
-<td><code>test-rappel-racine.ts</code> : rouge d'abord (2 cas, puis 1 pour l'ordre et la mesure), puis 0 échec ; les quatre autres rappels : 0 échec</td>
+<td><code>test-rappel-racine.ts</code> : rouge d'abord (2 cas, puis 1 pour l'ordre et la mesure, puis 1 pour la base montée), puis 0 échec ; les quatre autres rappels : 0 échec ; le rappel joué pour de vrai sur « corrige le bouton, il ne marche pas »</td>
 </tr>
 <tr>
 <td>le renvoi de <code>_doublons.mjs</code></td>
@@ -390,8 +397,8 @@
 <td><code>test-garde-fusion-main.ts</code> : 0 échec, et <code>git worktree list</code> n'en garde aucun</td>
 </tr>
 <tr>
-<td><code>CLAUDE.md</code>, <code>testing.md</code>, les prompts en attente</td>
-<td><code>node scripts/verifier-memoire.mjs</code> : chaque chemin cité existe ; <code>grep -n "docs/&lt;nom\|rien d'autre :\|est le modèle" CLAUDE.md</code> : plus de contradiction</td>
+<td><code>CLAUDE.md</code>, <code>testing.md</code>, les prompts en attente, ta règle des vrais tests</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : chaque chemin cité existe ; <code>grep -n "docs/&lt;nom\|rien d'autre :\|est le modèle" CLAUDE.md</code> : plus de contradiction ; <code>grep -rn "navigateur.<em>oui\|vide la base" CLAUDE.md .claude/rules docs/prompt-</em>.md</code> : la phrase du §5 et le point 4 du prompt de la vague 2, qui mettaient les suites du lot sous ton oui, réécrits ; les autres lignes trouvées parlent d'autre chose (ne rien jouer pendant une batterie, les gestes qui effacent tes données, le prompt de la vague 1, qui a servi)</td>
 <td>lu par chaque session ; <code>test-rappel-racine.ts</code> exige le titre de la première règle</td>
 <td><code>verifier-memoire.mjs</code> vert ; <code>test-rappel-racine.ts</code> vert</td>
 </tr>
@@ -536,13 +543,31 @@
 </tr>
 <tr>
 <td><code>test-rappel-racine.ts</code></td>
-<td>le rappel renvoie à la première règle, à <code>npm run niveau</code>, au document AVANT la revue, et à la ligne de la mesure</td>
-<td>oui, 2 cas, puis 1</td>
+<td>le rappel renvoie à la première règle, à <code>npm run niveau</code>, à la base montée et aux suites navigateur, au document AVANT la revue, et à la ligne de la mesure</td>
+<td>oui, 2 cas, puis 1, puis 1</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Niveau 2 (l'outillage, aucun écran) : <code>npm run verifier:avant-fusion</code>, sur ton oui. Résultat écrit à la poussée.</p>
+<p>Niveau 2 (l'outillage, aucun écran) : <code>npm run verifier:avant-fusion</code>, sur ton oui, contre PostgreSQL et Redis montés dans ce conteneur (<code>source scripts/monter-base-locale.sh</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites du dépôt</td>
+<td>727 sur 727</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>aucune : le lot n'atteint aucun écran</td>
+</tr>
+</tbody></table></div>
+<p>Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict rejoué seul (<code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>).</p>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>

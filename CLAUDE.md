@@ -29,13 +29,23 @@ de ce fichier.
    qu'elle peut casser AILLEURS**, et pas seulement de ce qu'elle corrige :
    - qui emploie ce qui a été touché : `npm run niveau` (les points d'entrée
      et les écrans atteints) et la recherche de ses appelants ;
-   - les suites de ces appelants, jouées à la main
-     (`npx tsx scripts/test-<…>.ts`), et `npx tsc --noEmit` ;
-   - le résultat se dit, rouge compris. Ce qui n'a pas pu être vérifié se dit
-     « pas vérifié », jamais « ça marche ».
+   - **de vrais tests, contre une base MONTÉE.** Sa règle du 17 décembre 2026 :
+     *« que tu fasses de vrais tests, que tu montes une base et que tu me
+     fasses de vrais tests »*. Les suites de ces appelants se jouent à la main
+     (`npx tsx scripts/test-<…>.ts`) contre PostgreSQL et Redis montés :
+     `source scripts/monter-base-locale.sh` dans un conteneur du nuage (§5,
+     « Monter la base ici »), l'atelier de la session chez lui. Et, son « oui »
+     du même jour, les suites navigateur des écrans touchés
+     (`npm run test:e2e -- --seulement "<motifs>"`). Une base absente se monte :
+     elle ne justifie jamais « pas vérifiable ICI ». `tsc`, une fonction
+     appelée à la main ou un état fabriqué à côté de son geste (§5 quater) ne
+     sont pas un test. Puis `npx tsc --noEmit` ;
+   - le résultat se dit, avec ses chiffres, rouge compris. Ce qui n'a pas pu
+     être vérifié se dit « pas vérifié », jamais « ça marche ».
 
-   Cela ne remplace pas le contrôle de fin de lot (§0, point 3), et ne lance
-   aucune batterie sans son « oui » (§5).
+   Cela ne remplace pas le contrôle de fin de lot (§0, point 3). Monter la
+   base et y jouer les suites du lot, base et navigateur, ne demande pas son
+   « oui » ; la batterie entière, toujours (§5).
 4. **Une liste de ce qu'on vérifie se tire du code par une commande, jamais
    de mémoire**, et la commande s'écrit avec son résultat. Le 17 décembre, un
    prompt a listé 8 PDF, puis 24 : le code en sortait davantage, et c'est lui
@@ -1106,9 +1116,11 @@ Une ligne suffit avant de la lancer, et l'on attend sa réponse.
 dans un conteneur du nuage où personne d'autre ne mesure :** *« Ne lance
 aucune batterie !!!! Sans mon autorisation »*. Une question posée n'est pas
 une autorisation, et son silence non plus : le lot attend, commité, sur sa
-branche locale. Vaut aussi pour
-tout ce qui prend le port 3000 ou vide la base — les suites navigateur, le seed,
-un serveur de développement.
+branche locale. Vaut aussi pour le seed et pour ce qui prend le port 3000 ou
+vide une base qu'une autre session emploie. **Ce qui n'en a plus besoin, depuis
+le 17 décembre 2026 :** monter la base de sa session et y jouer les suites du
+lot, base et navigateur des écrans touchés (la première règle, point 3 : sa
+demande de vrais tests, et son « oui » du même jour).
 
 **ET LE DOSSIER SE FERME PENDANT QU'ELLE MESURE — ce n'est plus une consigne,
 c'est un verrou.** Sa colère du 9 septembre 2026 : *« comment ça se fait qu'à

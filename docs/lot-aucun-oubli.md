@@ -14,6 +14,7 @@
 | Le garde de `main`, sans ses dépendances | **Corrigé à la racine** : il plantait et laissait passer la poussée sans rien contrôler ; il ferme désormais la porte | l'import des tirets en tête du garde, qui chargeait la bibliothèque TypeScript avant même de savoir si la commande était une poussée | `scripts/garde-fusion-main.mjs`, `scripts/_tirets.mjs` |
 | L'annonce « fusion ouverte avec N rouges » | **Trouvé par la revue, corrigé** : muette comme le rappel ChatGPT, elle part désormais dans le champ que la session lit | le texte brut écrit sur la sortie standard | `scripts/garde-fusion-main.mjs` |
 | Les pages des documents, avec une barre dans une commande | **Trouvé par la revue, corrigé à la racine** : la page et le contrôle coupaient un tableau chacun à leur façon ; trois pages déjà publiées étaient cassées | les deux façons de couper une ligne, remplacées par une seule | `scripts/_tableau-markdown.mjs` |
+| De vrais tests, contre une base montée (ta règle, demandée pendant le lot) | **Inscrite** dans la première règle, point 3 : suites base et suites navigateur des écrans touchés, contre PostgreSQL et Redis montés, sans te demander ; la batterie entière garde ton oui. Le rappel de chaque correction le dit | la phrase du §5 qui mettait sous ton oui « tout ce qui vide la base », suites du lot comprises, et celle du prompt de la vague 2 qui demandait ton oui pour les suites navigateur | `CLAUDE.md`, `scripts/rappel-racine.mjs` |
 | L'invariant 11 | **Retiré** : c'était une seconde version de la première règle | l'invariant 11 du §0 ; ses renvois pointent la première règle | `CLAUDE.md`, `scripts/rappel-racine.mjs`, `scripts/_doublons.mjs` |
 
 ## Ce qui se passait
@@ -72,6 +73,8 @@ Constaté en l'employant : `$ARGUMENTS` arrive bien au skill forké (le faux lot
 
 *« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »*
 
+Et pendant le lot : *« Je veux également que lorsque tu fais des tests, que tu fasses de vrais tests, que tu montes une base et que tu me fasses de vrais tests, et que cette règle soit inscrite. »* Puis *« Oui »* pour que les suites navigateur des écrans touchés se jouent aussi sans te demander.
+
 Et dans le prompt du 17 décembre (`docs/prompt-aucun-oubli.md`) : *« Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà. »*
 
 ## Les inventaires
@@ -103,10 +106,10 @@ Et dans le prompt du 17 décembre (`docs/prompt-aucun-oubli.md`) : *« Fais que 
 | une seule façon de couper un tableau (`casesDuTableau`) | `git grep -n "function cases\b\\|slice(1, -1).split" -- scripts` : 0, plus aucune coupe à part ; `grep -l '\\\|' docs/*.md` : 3 pages cassées, régénérées, et leur diff ne touche que ces lignes | `git grep -l "_tableau-markdown\\|md-en-page" -- scripts .github package.json .claude` : `_document-de-retour.mjs`, `md-en-page.mjs` | `test-tableau-markdown.ts` (neuf) : rouge d'abord (4 cases au lieu de 3, et la page qui coupe seule), puis vert ; `test-garde-fusion-main.ts` : 0 échec |
 | le rappel ChatGPT retiré | `for f in $(grep -o 'scripts/[a-z-]*\.mjs' .claude/settings.json \| sort -u); do grep -c "console.error\\|process.stderr" $f; done` : les autres crochets parlent en JSON ; leur sortie d'erreur ne sert qu'à une entrée illisible | `git grep -l "rappel-dossier-chatgpt" -- scripts .claude .github package.json` : plus rien | `node scripts/verifier-memoire.mjs`, et `.claude/settings.json` relu comme JSON |
 | l'index de `verifier-memoire.mjs` retiré | `git grep -n "pour-chatgpt" -- scripts` : plus aucun contrôle | `git grep -l "verifier-memoire" -- scripts .claude package.json` : `package.json`, `test-numeros-migrations.ts`, le skill de la revue | `test-numeros-migrations.ts` : 0 échec ; `verifier-memoire.mjs` vert |
-| `rappel-racine.mjs` : la première règle, le document avant la revue, la mesure | `git grep -n "invariant 11" -- scripts CLAUDE.md HANDOVER.md TODO.md PROJECT_STATE.md` : `_doublons.mjs`, `HANDOVER.md`, `TODO.md`, `PROJECT_STATE.md` corrigés ; le reste est l'histoire, dans `CHANGELOG.md` et les anciens documents | `git grep -l "rappel-racine" -- scripts .claude` : `settings.json`, `test-rappel-racine.ts` | `test-rappel-racine.ts` : rouge d'abord (2 cas, puis 1 pour l'ordre et la mesure), puis 0 échec ; les quatre autres rappels : 0 échec |
+| `rappel-racine.mjs` : la première règle, de vrais tests contre une base montée, le document avant la revue, la mesure | `git grep -n "invariant 11" -- scripts CLAUDE.md HANDOVER.md TODO.md PROJECT_STATE.md` : `_doublons.mjs`, `HANDOVER.md`, `TODO.md`, `PROJECT_STATE.md` corrigés ; le reste est l'histoire, dans `CHANGELOG.md` et les anciens documents | `git grep -l "rappel-racine" -- scripts .claude` : `settings.json`, `test-rappel-racine.ts` | `test-rappel-racine.ts` : rouge d'abord (2 cas, puis 1 pour l'ordre et la mesure, puis 1 pour la base montée), puis 0 échec ; les quatre autres rappels : 0 échec ; le rappel joué pour de vrai sur « corrige le bouton, il ne marche pas » |
 | le renvoi de `_doublons.mjs` | `git grep -n "CE_QU_ON_FAIT" -- scripts` | `git grep -l "_doublons" -- scripts .claude` : `garde-doublons.mjs`, `test-garde-doublons.ts`, `test-pas-de-doublon.ts` | `test-garde-doublons.ts`, `test-pas-de-doublon.ts` : 0 échec, dette inchangée |
 | le dossier détaché du test, posé dans un cas | `git grep -n "worktree\", \"add" -- scripts/test-garde-fusion-main.ts` : l'autre (ligne de la session `-C`) était déjà dans un cas | la suite elle-même, jouée par `npm test` | `test-garde-fusion-main.ts` : 0 échec, et `git worktree list` n'en garde aucun |
-| `CLAUDE.md`, `testing.md`, les prompts en attente | `node scripts/verifier-memoire.mjs` : chaque chemin cité existe ; `grep -n "docs/<nom\\|rien d'autre :\\|est le modèle" CLAUDE.md` : plus de contradiction | lu par chaque session ; `test-rappel-racine.ts` exige le titre de la première règle | `verifier-memoire.mjs` vert ; `test-rappel-racine.ts` vert |
+| `CLAUDE.md`, `testing.md`, les prompts en attente, ta règle des vrais tests | `node scripts/verifier-memoire.mjs` : chaque chemin cité existe ; `grep -n "docs/<nom\\|rien d'autre :\\|est le modèle" CLAUDE.md` : plus de contradiction ; `grep -rn "navigateur.*oui\\|vide la base" CLAUDE.md .claude/rules docs/prompt-*.md` : la phrase du §5 et le point 4 du prompt de la vague 2, qui mettaient les suites du lot sous ton oui, réécrits ; les autres lignes trouvées parlent d'autre chose (ne rien jouer pendant une batterie, les gestes qui effacent tes données, le prompt de la vague 1, qui a servi) | lu par chaque session ; `test-rappel-racine.ts` exige le titre de la première règle | `verifier-memoire.mjs` vert ; `test-rappel-racine.ts` vert |
 
 Et partout : `npx tsc --noEmit` à 0, ESLint à 0 sur les fichiers touchés, `test-pas-de-pansement.ts` à 0.
 
@@ -153,11 +156,19 @@ Jouée sur ce lot une fois la demande, les inventaires et « ce que chaque modif
 | `test-garde-fusion-main.ts`, l'annonce d'un rouge toléré | elle part en `additionalContext`, sans décision | oui, « n'est pas du JSON » |
 | `test-garde-fusion-main.ts`, une seule consigne | la consigne de la revue vit dans le seul skill, forké, et nomme les cinq sections | |
 | `test-tableau-markdown.ts` (neuf) | une barre échappée reste dans sa case de la page, et la page comme le contrôle coupent par `casesDuTableau` | oui, 2 cas sur 4 |
-| `test-rappel-racine.ts` | le rappel renvoie à la première règle, à `npm run niveau`, au document AVANT la revue, et à la ligne de la mesure | oui, 2 cas, puis 1 |
+| `test-rappel-racine.ts` | le rappel renvoie à la première règle, à `npm run niveau`, à la base montée et aux suites navigateur, au document AVANT la revue, et à la ligne de la mesure | oui, 2 cas, puis 1, puis 1 |
 
 ## La batterie
 
-Niveau 2 (l'outillage, aucun écran) : `npm run verifier:avant-fusion`, sur ton oui. Résultat écrit à la poussée.
+Niveau 2 (l'outillage, aucun écran) : `npm run verifier:avant-fusion`, sur ton oui, contre PostgreSQL et Redis montés dans ce conteneur (`source scripts/monter-base-locale.sh`).
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, mémoire du dépôt | verts |
+| Suites du dépôt | 727 sur 727 |
+| Suites navigateur | aucune : le lot n'atteint aucun écran |
+
+Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict rejoué seul (`npx tsx scripts/verifier-ce-qui-a-bouge.ts`).
 
 ## La mesure
 

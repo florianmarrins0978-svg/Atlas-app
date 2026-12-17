@@ -166,6 +166,16 @@ cas("le document s'écrit AVANT la revue, et l'oubli qu'il signale se compte (17
   assert.ok(RAPPEL.includes("trouvé par le patron après livraison"), "le rappel ne dit pas de compter l'oubli signalé");
 });
 
+cas("le rappel dit de jouer de vrais tests, contre une base montée (17 décembre 2026)", () => {
+  // Sa règle : *« que tu fasses de vrais tests, que tu montes une base et que
+  // tu me fasses de vrais tests, et que cette règle soit inscrite »*. Elle vit
+  // dans la première règle (point 3) ; le rappel part à chaque correction, au
+  // moment où l'on choisit quoi jouer.
+  for (const attendu of ["monter-base-locale.sh", "test:e2e"]) {
+    assert.ok(RAPPEL.includes(attendu), `le rappel ne porte pas « ${attendu} »`);
+  }
+});
+
 cas("il est BRANCHÉ sur chaque message", () => {
   const reglages = readFileSync(path.join(__dirname, "..", ".claude", "settings.json"), "utf8");
   assert.ok(

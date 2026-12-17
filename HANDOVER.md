@@ -28,6 +28,7 @@
 - **à la fin du lot, `/revue-des-oublis`** (le dossier du lot en argument s'il n'est pas le dossier courant). Le second agent ne lit du document que La demande, Les inventaires et « Ce que chaque modification peut casser ailleurs » : écrire ces trois sections AVANT de la lancer. Chaque trouvaille se vérifie, puis se corrige ou s'écarte avec sa raison ;
 - **le document `docs/lot-<nom>.md` porte cinq sections**, dont `garde-fusion-main.mjs` contrôle la forme à la poussée sur `main` (`scripts/_document-de-retour.mjs`) : son refus montre le gabarit. Une barre dans une commande s'écrit `\|` ;
 - **un lot de documents seuls n'en a pas besoin** (niveau 1), et le contrôle ne lit jamais les anciens documents ;
+- **de vrais tests, contre une base montée, sans lui demander** (sa règle du 17 décembre, `CLAUDE.md`, la première règle, point 3) : `source scripts/monter-base-locale.sh` si `pg_isready` ne répond pas, puis les suites base du lot et les suites navigateur des écrans touchés. La batterie entière, elle, attend toujours son « oui » ;
 - **un garde qui plante ferme la porte** : sans `node_modules`, la poussée est refusée avec « npm ci ». Avant, elle passait sans aucun contrôle ;
 - **la mesure** : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Une session qui corrige un oubli qu'il a signalé sur un lot livré incrémente la ligne dans le document de CE lot. Si elle ne tombe pas à zéro en trois lots, on le lui dit.
 
