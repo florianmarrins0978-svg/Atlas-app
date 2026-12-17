@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Aucun oubli : le document de retour contrôlé à la poussée, et une revue indépendante avant « fini »</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="aucun-oubli--le-document-de-retour-contrôlé-à-la-poussée-et-une-revue-indépendante-avant--fini-">Aucun oubli : le document de retour contrôlé à la poussée, et une revue indépendante avant « fini »</h1>
+<p>17 décembre 2026. Ta question sur les oublis, et ce qui la tient désormais sans la mémoire d'une session.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Les listes faites de mémoire</td>
+<td><strong>Contrôlé à la poussée sur <code>main</code></strong> : dans le document du lot, chaque liste porte la commande qui l'a tirée du code, et son nombre</td>
+<td>rien n'avait à partir : aucune règle ne le demandait</td>
+<td><code>scripts/_document-de-retour.mjs</code></td>
+</tr>
+<tr>
+<td>Ce qui emploie ce qu'on a touché</td>
+<td><strong>Contrôlé à la poussée</strong> : par modification, le même défaut ailleurs et qui l'emploie, chacun avec sa commande, et ce qui y a été joué</td>
+<td>le paragraphe « ce qui ne la tient PAS encore » de la première règle, qui le disait non tenu</td>
+<td><code>scripts/_document-de-retour.mjs</code>, <code>CLAUDE.md</code></td>
+</tr>
+<tr>
+<td>Ton « t'es sûr ? »</td>
+<td><strong>Une revue indépendante avant « fini »</strong> : un second agent, qui ne voit ni la conversation ni les conclusions, cherche ce qui a été oublié</td>
+<td>rien n'existait</td>
+<td><code>.claude/skills/revue-des-oublis/SKILL.md</code></td>
+</tr>
+<tr>
+<td>La mesure</td>
+<td><strong>Contrôlée</strong> : « trouvé par la revue » et « trouvé par le patron après livraison », avec leur nombre</td>
+<td></td>
+<td><code>scripts/_document-de-retour.mjs</code></td>
+</tr>
+<tr>
+<td>Le rappel du dossier ChatGPT</td>
+<td><strong>Retiré</strong> : il était muet depuis sa création (la documentation de Claude Code le confirme), et regardait une convention que plus personne ne suit</td>
+<td><code>scripts/rappel-dossier-chatgpt.mjs</code>, son branchement à la fin de tour, et le contrôle d'index de <code>verifier-memoire.mjs</code></td>
+<td><code>.claude/settings.json</code></td>
+</tr>
+<tr>
+<td>Le garde de <code>main</code>, sans ses dépendances</td>
+<td><strong>Corrigé à la racine</strong> : il plantait et laissait passer la poussée sans rien contrôler ; il ferme désormais la porte</td>
+<td>l'import des tirets en tête du garde, qui chargeait la bibliothèque TypeScript avant même de savoir si la commande était une poussée</td>
+<td><code>scripts/garde-fusion-main.mjs</code>, <code>scripts/_tirets.mjs</code></td>
+</tr>
+<tr>
+<td>L'annonce « fusion ouverte avec N rouges »</td>
+<td><strong>Trouvé par la revue, corrigé</strong> : muette comme le rappel ChatGPT, elle part désormais dans le champ que la session lit</td>
+<td>le texte brut écrit sur la sortie standard</td>
+<td><code>scripts/garde-fusion-main.mjs</code></td>
+</tr>
+<tr>
+<td>Les pages des documents, avec une barre dans une commande</td>
+<td><strong>Trouvé par la revue, corrigé à la racine</strong> : la page et le contrôle coupaient un tableau chacun à leur façon ; trois pages déjà publiées étaient cassées</td>
+<td>les deux façons de couper une ligne, remplacées par une seule</td>
+<td><code>scripts/_tableau-markdown.mjs</code></td>
+</tr>
+<tr>
+<td>De vrais tests, contre une base montée (ta règle, demandée pendant le lot)</td>
+<td><strong>Inscrite</strong> dans la première règle, point 3 : suites base et suites navigateur des écrans touchés, contre PostgreSQL et Redis montés, sans te demander ; la batterie entière garde ton oui. Le rappel de chaque correction le dit</td>
+<td>la phrase du §5 qui mettait sous ton oui « tout ce qui vide la base », suites du lot comprises, et celle du prompt de la vague 2 qui demandait ton oui pour les suites navigateur</td>
+<td><code>CLAUDE.md</code>, <code>scripts/rappel-racine.mjs</code></td>
+</tr>
+<tr>
+<td>L'invariant 11</td>
+<td><strong>Retiré</strong> : c'était une seconde version de la première règle</td>
+<td>l'invariant 11 du §0 ; ses renvois pointent la première règle</td>
+<td><code>CLAUDE.md</code>, <code>scripts/rappel-racine.mjs</code>, <code>scripts/_doublons.mjs</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Les trois causes du prompt sont exactes : des listes de mémoire (8 PDF, puis 24, le code en sortait davantage), la vérification de ce qu'on a corrigé et pas de ce qui l'emploie, et ta question qui trouvait les oublis. Rien dans le dépôt ne demandait une liste avec sa commande, ni une relecture qui ne vienne pas de la session elle-même.</p>
+<p><strong>Le rappel du dossier ChatGPT ne t'a jamais servi.</strong> Il sortait avec le code 0 et écrivait sur la sortie d'erreur. La documentation de Claude Code est nette : <em>« Claude never sees stderr from a hook that exits 0 »</em>. Il n'a donc jamais rien dit à une session. Et il regardait <code>docs/pour-chatgpt/NN-<em>.md</code> (19 dossiers), une convention remplacée par les 117 <code>docs/lot-</em>.md</code>.</p>
+<p><strong>Le garde de <code>main</code> laissait passer une poussée dans un conteneur neuf.</strong> Trouvé au début de ce lot : ce conteneur n'avait pas <code>node_modules</code>. Le garde importait la règle des tirets, qui charge TypeScript, avant de lire la commande. Sans dépendances, il plantait avec le code 1, que Claude Code traite comme « laisser faire ». Toute poussée sur <code>main</code> passait alors sans niveau, sans verdict, sans rien.</p>
+<h2 id="ce-que-dit-la-documentation-de-claude-code">Ce que dit la documentation de Claude Code</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Lue le 17 décembre 2026.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Source</th>
+</tr></thead><tbody>
+<tr>
+<td>un crochet qui sort avec 0 : sa sortie d'erreur n'arrive jamais à la session</td>
+<td>code.claude.com/docs/en/hooks</td>
+</tr>
+<tr>
+<td>le texte brut de sa sortie standard n'arrive au modèle que pour l'envoi d'un message, l'ouverture d'une session et quelques autres ; avant un outil, il ne va qu'au journal de débogage</td>
+<td>code.claude.com/docs/en/hooks</td>
+</tr>
+<tr>
+<td>avant un outil, <code>additionalContext</code> est le champ qui informe le modèle ; <code>permissionDecision: "allow"</code> sauterait la demande de permission, et ne s'emploie donc pas pour informer</td>
+<td>code.claude.com/docs/en/hooks</td>
+</tr>
+<tr>
+<td>le code 2 bloque, et sa sortie d'erreur devient la raison ; tout autre code non nul ne bloque pas : le geste passe</td>
+<td>code.claude.com/docs/en/hooks</td>
+</tr>
+<tr>
+<td>un crochet de fin de tour qui bloque fait continuer la session ; <code>stop_hook_active</code> garde contre la boucle</td>
+<td>code.claude.com/docs/en/hooks</td>
+</tr>
+<tr>
+<td>un skill <code>context: fork</code> part dans un nouveau sous-agent, qui ne voit pas la conversation ; <code>agent</code> choisit lequel, <code>background: false</code> attend son rapport</td>
+<td>code.claude.com/docs/en/skills</td>
+</tr>
+<tr>
+<td>l'agent Explore n'a ni Edit ni Write, mais il a Bash : ce n'est pas une lecture seule garantie par ses outils</td>
+<td>code.claude.com/docs/en/sub-agents</td>
+</tr>
+<tr>
+<td>un skill ajouté en cours de session se lit sans redémarrer</td>
+<td>code.claude.com/docs/en/skills</td>
+</tr>
+</tbody></table></div>
+<p>Constaté en l'employant : <code>$ARGUMENTS</code> arrive bien au skill forké (le faux lot et ce lot ont reçu leur dossier). <strong>Pas vérifié en pratique</strong> : que <code>additionalContext</code> arrive au modèle quand le crochet ne pose aucune décision. La documentation donne le champ pour cet événement sans le lier à une décision ; aucune poussée de ce lot n'avait de rouge à annoncer.</p>
+<h2 id="la-correction">La correction</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>le contrôle, au moment de la livraison</td>
+<td><code>garde-fusion-main.mjs</code>, après le niveau : un lot de niveau 2 ou 3 sans document <code>docs/lot-&lt;nom&gt;.md</code> complet ne part pas sur <code>main</code>. Le refus montre le gabarit à remplir</td>
+</tr>
+<tr>
+<td>sa règle, à part et sans dépendance</td>
+<td><code>scripts/_document-de-retour.mjs</code> : les cinq sections, ce que chacune doit porter, le gabarit, et le message du refus</td>
+</tr>
+<tr>
+<td>la revue</td>
+<td><code>.claude/skills/revue-des-oublis/SKILL.md</code>, la seule place où vit sa consigne : sept questions, lecture seule, chaque trouvaille avec son fichier, sa ligne, ce qui a été oublié, et comment le vérifier</td>
+</tr>
+<tr>
+<td>un garde qui ne sait pas juger ferme</td>
+<td>les tirets se chargent à la demande, et une panne du garde rend le code 2 avec « npm ci »</td>
+</tr>
+<tr>
+<td>ce qu'il tolère, dit à la session</td>
+<td>l'annonce d'un rouge déjà rouge sur <code>main</code> part en <code>additionalContext</code>, sans décision : la poussée suit le circuit habituel des permissions</td>
+</tr>
+<tr>
+<td>une ligne de tableau, une seule façon de la couper</td>
+<td><code>casesDuTableau</code> (<code>scripts/_tableau-markdown.mjs</code>), employée par la page et par le contrôle ; <code>|</code> reste dans sa case et s'affiche comme une barre</td>
+</tr>
+<tr>
+<td>la première règle</td>
+<td><code>CLAUDE.md</code> : la revue devient son point 5 ; le moment de la livraison et ce qu'aucun contrôle ne tient y sont écrits ; §2 bis porte les cinq sections, sans plus se contredire sur le nom, le contenu et le modèle du document</td>
+</tr>
+<tr>
+<td>les renvois</td>
+<td><code>rappel-racine.mjs</code> rappelle ce qu'il faut vérifier ailleurs, le document AVANT la revue, et de compter l'oubli d'un lot déjà livré ; <code>_doublons.mjs</code> renvoie à la première règle ; <code>testing.md</code>, l'en-tête du garde et les deux prompts en attente disent le contrôle du document</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que le contrôle voit, et ce qu'il ne voit pas.</strong> Il lit la forme : les sections, une commande et un nombre sur chaque liste, une revue qui dit ce qu'elle a cherché (« rien trouvé » sans ce qui a été cherché est refusé), les deux lignes de la mesure. Il ne juge pas la qualité : une commande peut être la mauvaise, une liste incomplète, une demande mal recopiée. Il ne prouve pas non plus que la revue a tourné. C'est la revue, puis la mesure, qui le disent.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>un skill, pas un agent de projet</strong></td>
+<td><code>context: fork</code> donne exactement le second agent demandé, sans la conversation. Un skill s'appelle par son nom et reçoit le dossier du lot ; le dépôt en a déjà un sur ce modèle (<code>atlas-code-health</code>). Un agent de <code>.claude/agents/</code> aurait demandé une seconde place pour dire comment l'appeler</td>
+</tr>
+<tr>
+<td><strong>la lecture seule tient à la consigne</strong></td>
+<td>Explore n'a ni Edit ni Write, mais il garde Bash. La consigne liste ce qu'il peut lancer (lire, chercher, git en lecture, <code>npm run niveau</code>, <code>verifier-memoire</code>) et lui interdit toute suite</td>
+</tr>
+<tr>
+<td><strong>le rappel ChatGPT retiré, pas réaligné</strong></td>
+<td>muet, il n'avertissait personne ; le rendre audible demandait le code 2 à la fin d'un tour, donc bloquer une fin de tour, ce que tu as exclu. Le contrôle utile vit maintenant à la poussée</td>
+</tr>
+<tr>
+<td><strong>le contrôle à la poussée, jamais à la fin d'un tour</strong></td>
+<td>une session s'arrête pour poser une question ; elle n'a pas à écrire un document à moitié</td>
+</tr>
+<tr>
+<td><strong>seul le document du lot</strong></td>
+<td>le garde ne lit que les <code>docs/lot-*.md</code> du diff, jamais les 117 anciens. Un ancien document touché seul ne suffit pas (il n'a pas les sections) ; avec le sien, oui</td>
+</tr>
+<tr>
+<td><strong>un lot poussé en plusieurs fois</strong></td>
+<td>le lot se compte depuis la base commune avec <code>main</code> (<code>cheminsDuLot</code>). Une seconde poussée de code ne porte plus le document déjà sur <code>main</code> : elle le retouche pour dire ce qu'elle apporte, ou en écrit un</td>
+</tr>
+<tr>
+<td><strong>les documents seuls</strong></td>
+<td>niveau 1 : le contrôle se tait</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »</em></p>
+<p>Et pendant le lot : <em>« Je veux également que lorsque tu fais des tests, que tu fasses de vrais tests, que tu montes une base et que tu me fasses de vrais tests, et que cette règle soit inscrite. »</em> Puis <em>« Oui »</em> pour que les suites navigateur des écrans touchés se jouent aussi sans te demander.</p>
+<p>Et dans le prompt du 17 décembre (<code>docs/prompt-aucun-oubli.md</code>) : <em>« Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà. »</em></p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>31</td>
+</tr>
+<tr>
+<td>documents de retour déjà là, que le contrôle ne lit pas</td>
+<td><code>git ls-tree --name-only origin/main docs/ | grep -c "^docs/lot-.*\.md$"</code></td>
+<td>117</td>
+</tr>
+<tr>
+<td>dossiers de l'ancienne convention ChatGPT</td>
+<td><code>ls docs/pour-chatgpt/[0-9][0-9]-*.md | wc -l</code></td>
+<td>19</td>
+</tr>
+<tr>
+<td>crochets branchés après le lot</td>
+<td><code>grep -o 'scripts/[a-z-]*\.mjs' .claude/settings.json | sort -u | wc -l</code></td>
+<td>12 (13 avant)</td>
+</tr>
+<tr>
+<td>crochets qui écrivent du texte brut sur la sortie standard</td>
+<td><code>grep -ln "console\.log(" $(grep -o 'scripts/[a-z-]*\.mjs' .claude/settings.json | sort -u)</code></td>
+<td>0 après le lot (1 avant : <code>garde-fusion-main</code>)</td>
+</tr>
+<tr>
+<td>gardes qui importent un module du dépôt</td>
+<td><code>grep -l 'from "\./' scripts/garde-*.mjs</code></td>
+<td>4 : batterie, doublons, fusion-main, tirets</td>
+</tr>
+<tr>
+<td>points d'entrée et écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>0 écran ; niveau 2, l'outillage</td>
+</tr>
+<tr>
+<td>ce qui emploie chaque fichier touché</td>
+<td><code>git grep -l "&lt;fichier&gt;" -- scripts .claude .github package.json</code></td>
+<td>7 au plus (<code>garde-fusion-main</code>), 0 pour le rappel retiré ; le détail dans la section suivante</td>
+</tr>
+<tr>
+<td>scripts qui nomment <code>docs/lot-</code> (un contrôle en double ?)</td>
+<td><code>git grep -l "docs/lot-" -- scripts</code></td>
+<td>6, un seul contrôle : <code>_document-de-retour.mjs</code> ; les autres citent un document</td>
+</tr>
+<tr>
+<td>documents qui portent une barre échappée dans un tableau</td>
+<td><code>grep -l '\\|' docs/*.md</code></td>
+<td>5, dont ce document ; 3 autres avaient une page, cassée, régénérée (<code>doublons-et-rustines</code>, <code>lot-whatsapp</code>, <code>page-blanche-au-demarrage</code>)</td>
+</tr>
+<tr>
+<td>prompts en attente qui décrivent un document de retour</td>
+<td><code>grep -ln "document de retour\|lot-.<em>\.md" docs/prompt-</em>.md</code></td>
+<td>4, dont 2 en attente, repris : <code>prompt-vague-suivante-doublons</code>, <code>prompt-lecture-jpeg</code> (les deux autres ont servi)</td>
+</tr>
+<tr>
+<td>copies d'<code>aplatir</code> dans les rappels</td>
+<td><code>grep -ln "function aplatir" scripts/*.mjs</code></td>
+<td>3</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>le garde de <code>main</code> qui plantait sans dépendances</td>
+<td><code>grep -l 'from "\./' scripts/garde-*.mjs</code> : <code>garde-tirets</code> et <code>garde-doublons</code> plantent aussi sans TypeScript, mais ils ne servent qu'à l'écriture et la poussée relit les tirets ; <code>garde-batterie</code> n'importe que <code>verrou-batterie.mjs</code>, sans dépendance</td>
+<td><code>git grep -l "garde-fusion-main" -- scripts .claude .github package.json</code> : <code>settings.json</code>, <code>.claude/rules/testing.md</code>, <code>_dernier-verdict.ts</code>, <code>_empreinte-des-sources.mjs</code>, <code>_tirets.mjs</code>, <code>_document-de-retour.mjs</code>, <code>test-garde-fusion-main.ts</code></td>
+<td><code>test-garde-fusion-main.ts</code> : 0 échec, dont un cas neuf sans dépendances (code 2, « npm ci »), rouge sur l'ancien garde (code 1)</td>
+</tr>
+<tr>
+<td>l'annonce du garde, passée en <code>additionalContext</code></td>
+<td><code>grep -ln "console\.log(" $(grep -o 'scripts/[a-z-]*\.mjs' .claude/settings.json | sort -u)</code> : plus aucun crochet n'écrit de texte brut ; le délégué (<code>-C</code>) renvoie la sortie du garde visé telle quelle, donc le même JSON</td>
+<td><code>git grep -n "Fusion ouverte" -- scripts</code> : le garde et sa suite</td>
+<td><code>test-garde-fusion-main.ts</code> : le cas « OUVRE la fusion, en le disant » exige désormais le JSON ; rouge d'abord (« n'est pas du JSON »), puis vert</td>
+</tr>
+<tr>
+<td>la porte « appelé directement » retirée du garde</td>
+<td><code>git grep -n "APPELE_DIRECTEMENT" -- scripts</code> : plus rien</td>
+<td><code>git grep -n 'from "./garde-fusion-main' -- scripts</code> : personne ne l'importe</td>
+<td><code>test-garde-fusion-main.ts</code> : 0 échec ; <code>node --check</code></td>
+</tr>
+<tr>
+<td><code>tiretsDuLot</code> déménagé dans <code>_tirets.mjs</code></td>
+<td><code>git grep -n "tiretsDuLot" -- scripts</code> : une seule définition</td>
+<td><code>git grep -l "_tirets" -- scripts .claude</code> : <code>_doublons.mjs</code>, <code>garde-fusion-main.mjs</code>, <code>garde-tirets.mjs</code>, <code>test-aucun-tiret.ts</code>, <code>test-garde-fusion-main.ts</code></td>
+<td><code>test-aucun-tiret.ts</code>, <code>test-garde-tirets.ts</code>, <code>test-garde-fusion-main.ts</code> : 0 échec</td>
+</tr>
+<tr>
+<td>le contrôle du document de retour</td>
+<td><code>git grep -l "docs/lot-" -- scripts</code> : aucun autre contrôle</td>
+<td><code>git grep -l "_document-de-retour" -- scripts .claude</code> : <code>garde-fusion-main.mjs</code>, <code>test-garde-fusion-main.ts</code></td>
+<td>7 cas de la règle et 6 sur un vrai dossier détaché sur <code>origin/main</code> : rouges d'abord (3 sur l'ancien garde), puis verts ; un faux lot de bout en bout (plus bas)</td>
+</tr>
+<tr>
+<td>une seule façon de couper un tableau (<code>casesDuTableau</code>)</td>
+<td><code>git grep -n "function cases\b\|slice(1, -1).split" -- scripts</code> : 0, plus aucune coupe à part ; <code>grep -l '\\|' docs/*.md</code> : 3 pages cassées, régénérées, et leur diff ne touche que ces lignes</td>
+<td><code>git grep -l "_tableau-markdown\|md-en-page" -- scripts .github package.json .claude</code> : <code>_document-de-retour.mjs</code>, <code>md-en-page.mjs</code></td>
+<td><code>test-tableau-markdown.ts</code> (neuf) : rouge d'abord (4 cases au lieu de 3, et la page qui coupe seule), puis vert ; <code>test-garde-fusion-main.ts</code> : 0 échec</td>
+</tr>
+<tr>
+<td>le rappel ChatGPT retiré</td>
+<td><code>for f in $(grep -o 'scripts/[a-z-]*\.mjs' .claude/settings.json | sort -u); do grep -c "console.error\|process.stderr" $f; done</code> : les autres crochets parlent en JSON ; leur sortie d'erreur ne sert qu'à une entrée illisible</td>
+<td><code>git grep -l "rappel-dossier-chatgpt" -- scripts .claude .github package.json</code> : plus rien</td>
+<td><code>node scripts/verifier-memoire.mjs</code>, et <code>.claude/settings.json</code> relu comme JSON</td>
+</tr>
+<tr>
+<td>l'index de <code>verifier-memoire.mjs</code> retiré</td>
+<td><code>git grep -n "pour-chatgpt" -- scripts</code> : plus aucun contrôle</td>
+<td><code>git grep -l "verifier-memoire" -- scripts .claude package.json</code> : <code>package.json</code>, <code>test-numeros-migrations.ts</code>, le skill de la revue</td>
+<td><code>test-numeros-migrations.ts</code> : 0 échec ; <code>verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td><code>rappel-racine.mjs</code> : la première règle, de vrais tests contre une base montée, le document avant la revue, la mesure</td>
+<td><code>git grep -n "invariant 11" -- scripts CLAUDE.md HANDOVER.md TODO.md PROJECT_STATE.md</code> : <code>_doublons.mjs</code>, <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>PROJECT_STATE.md</code> corrigés ; le reste est l'histoire, dans <code>CHANGELOG.md</code> et les anciens documents</td>
+<td><code>git grep -l "rappel-racine" -- scripts .claude</code> : <code>settings.json</code>, <code>test-rappel-racine.ts</code></td>
+<td><code>test-rappel-racine.ts</code> : rouge d'abord (2 cas, puis 1 pour l'ordre et la mesure, puis 1 pour la base montée), puis 0 échec ; les quatre autres rappels : 0 échec ; le rappel joué pour de vrai sur « corrige le bouton, il ne marche pas »</td>
+</tr>
+<tr>
+<td>le renvoi de <code>_doublons.mjs</code></td>
+<td><code>git grep -n "CE_QU_ON_FAIT" -- scripts</code></td>
+<td><code>git grep -l "_doublons" -- scripts .claude</code> : <code>garde-doublons.mjs</code>, <code>test-garde-doublons.ts</code>, <code>test-pas-de-doublon.ts</code></td>
+<td><code>test-garde-doublons.ts</code>, <code>test-pas-de-doublon.ts</code> : 0 échec, dette inchangée</td>
+</tr>
+<tr>
+<td>le dossier détaché du test, posé dans un cas</td>
+<td><code>git grep -n "worktree\", \"add" -- scripts/test-garde-fusion-main.ts</code> : l'autre (ligne de la session <code>-C</code>) était déjà dans un cas</td>
+<td>la suite elle-même, jouée par <code>npm test</code></td>
+<td><code>test-garde-fusion-main.ts</code> : 0 échec, et <code>git worktree list</code> n'en garde aucun</td>
+</tr>
+<tr>
+<td><code>CLAUDE.md</code>, <code>testing.md</code>, les prompts en attente, ta règle des vrais tests</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : chaque chemin cité existe ; <code>grep -n "docs/&lt;nom\|rien d'autre :\|est le modèle" CLAUDE.md</code> : plus de contradiction ; <code>grep -rn "navigateur.<em>oui\|vide la base" CLAUDE.md .claude/rules docs/prompt-</em>.md</code> : la phrase du §5 et le point 4 du prompt de la vague 2, qui mettaient les suites du lot sous ton oui, réécrits ; les autres lignes trouvées parlent d'autre chose (ne rien jouer pendant une batterie, les gestes qui effacent tes données, le prompt de la vague 1, qui a servi)</td>
+<td>lu par chaque session ; <code>test-rappel-racine.ts</code> exige le titre de la première règle</td>
+<td><code>verifier-memoire.mjs</code> vert ; <code>test-rappel-racine.ts</code> vert</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>test-pas-de-pansement.ts</code> à 0.</p>
+<h2 id="le-parcours-entier-sur-un-faux-lot">Le parcours entier, sur un faux lot</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Un dossier détaché sur <code>origin/main</code>, une vraie petite correction (l'apostrophe ’ dans un rappel), et un document sans revue ni mesure.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>la poussée sur <code>main</code></td>
+<td><strong>refusée</strong>, code 2 : il manque la revue et la mesure, gabarit montré</td>
+</tr>
+<tr>
+<td><code>/revue-des-oublis &lt;le dossier&gt;</code></td>
+<td><strong>huit oublis trouvés</strong>, dont deux vrais nombres faux dans le document, le même défaut dans un second rappel, trois copies de la même fonction, et aucun test rouge</td>
+</tr>
+<tr>
+<td>le document complété</td>
+<td>la poussée <strong>acceptée</strong>, code 0</td>
+</tr>
+</tbody></table></div>
+<p>La revue a trouvé dans ce faux lot ce que ta question trouvait d'habitude. Le dossier a été retiré.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée sur ce lot une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Elle a rejoué les commandes des inventaires, et sa recherche a suivi ses sept questions. Chaque trouvaille a été vérifiée avant d'être corrigée ou écartée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>les prompts en attente, contre le nom que le garde lit (<code>grep -n "docs/.<em>\.md" docs/prompt-</em>.md</code>)</td>
+<td>le prompt de la vague 2 fait écrire <code>docs/vague-&lt;n&gt;-&lt;domaine&gt;.md</code> : la vague aurait été refusée ; sa colonne « ce qui a été rejoué » doublait la section « ailleurs » ; sa page disait encore « invariant 11 »</td>
+<td>vrai : <code>docs/lot-vague-&lt;n&gt;-&lt;domaine&gt;.md</code>, les cinq sections, la colonne remplacée par la section, la page régénérée</td>
+</tr>
+<tr>
+<td>les commandes des inventaires, rejouées</td>
+<td>deux cases « Nombre » sans chiffre, que mon propre contrôle refusait ; « 20 fichiers » quand la commande en rendait 21</td>
+<td>vrai : corrigé, et le compte refait à la fin du lot</td>
+</tr>
+<tr>
+<td>la façon de couper un tableau (<code>grep -n split scripts/md-en-page.mjs</code>)</td>
+<td>la page coupait sur chaque barre, le contrôle respectait <code>|</code> : la règle écrite dans <code>CLAUDE.md</code> cassait la page du document</td>
+<td>vrai, et le commentaire de mon <code>cases()</code> disait faux (« comme les coupe le rendu »). Corrigé à la racine : une seule fonction, rouge d'abord ; trois pages déjà publiées réparées</td>
+</tr>
+<tr>
+<td>la sortie de chaque crochet branché</td>
+<td>l'annonce « fusion ouverte avec N rouges » partait en texte brut avec le code 0 : muette, le défaut même du rappel retiré, que ma recherche manquait (je ne cherchais que la sortie d'erreur)</td>
+<td>vrai, confirmé dans la documentation : passée en <code>additionalContext</code>, rouge d'abord</td>
+</tr>
+<tr>
+<td>l'ordre que donnent le rappel et <code>HANDOVER.md</code></td>
+<td>le rappel disait la revue PUIS le document ; la revue lit pourtant le document</td>
+<td>vrai : le rappel dit le document d'abord, et sa suite le tient</td>
+</tr>
+<tr>
+<td>ce qui fait tenir la mesure sans mémoire (<code>grep -n "patron après livraison" scripts/*.mjs</code>)</td>
+<td>rien ne rappelait de compter un oubli signalé sur un lot livré, au moment où il le signale</td>
+<td>vrai : le rappel de la racine, qui part à ce moment-là, le dit ; sa suite le tient</td>
+</tr>
+<tr>
+<td>les contradictions de <code>CLAUDE.md</code> §2 bis</td>
+<td>trois : le nom (<code>docs/&lt;nom-du-lot&gt;.md</code> contre <code>docs/lot-&lt;nom&gt;.md</code>), « et rien d'autre » contre « en plus », deux modèles</td>
+<td>vrai : un nom, un contenu, un modèle ; le paragraphe « noir sur blanc » écrit deux fois dans la même section fondu en un</td>
+</tr>
+<tr>
+<td>les descriptions du garde</td>
+<td>ni <code>testing.md</code> ni l'en-tête du garde ne disaient le contrôle du document</td>
+<td>vrai : les deux le disent</td>
+</tr>
+<tr>
+<td>le code mort (<code>grep -n "^export"</code> et les importeurs du garde)</td>
+<td>la porte « appelé directement » n'existait que pour un export parti avec ce lot</td>
+<td>vrai : retirée</td>
+</tr>
+<tr>
+<td>la mise en page de <code>CLAUDE.md</code></td>
+<td>la ligne vide qui suivait l'invariant 11 partie avec lui : le paragraphe suivant se collait au point 10</td>
+<td>vrai : remise</td>
+</tr>
+<tr>
+<td>les renvois à l'invariant 11</td>
+<td><code>PROJECT_STATE.md</code> y renvoyait encore</td>
+<td>vrai : corrigé comme <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>le prompt de la lecture du JPEG, en attente</td>
+<td>il décrivait le document sans les cinq sections</td>
+<td>vrai, le refus l'aurait dit trop tard : le prompt le dit</td>
+</tr>
+<tr>
+<td>la suite en intégration continue</td>
+<td>le dossier détaché sur <code>origin/main</code> se posait hors d'un cas : sans <code>origin/main</code>, toute la suite plantait sans dire pourquoi</td>
+<td>vrai : il se pose dans un cas, et un échec dit quoi faire. Pas vu rouge : il faudrait retirer <code>origin/main</code> du dépôt</td>
+</tr>
+<tr>
+<td>ce qui tourne hors du <code>try</code> du garde</td>
+<td>lire la commande et le dossier visé peut lever, et rendrait 1</td>
+<td>écarté : ce sont trois expressions régulières sur une chaîne et un <code>git</code> qui avale ses erreurs, aucune ne lève ; et les imports du garde ne demandent aucune dépendance (le cas « sans dépendances » le prouve)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Test</th>
+<th>Ce qu'il tient</th>
+<th>Vu rouge d'abord</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-garde-fusion-main.ts</code>, 7 cas neufs de la règle</td>
+<td>le titre exact de chaque section, une liste sans commande ou sans nombre, une revue vague, la mesure, le gabarit refusé tel quel</td>
+<td>la règle est neuve</td>
+</tr>
+<tr>
+<td><code>test-garde-fusion-main.ts</code>, 6 cas sur un dossier détaché</td>
+<td>du code sans document refusé (avec plus de 50 anciens documents dans l'arbre), un document incomplet refusé, un complet accepté, un ancien document seul refusé, un ancien avec le sien accepté, des documents seuls acceptés sans verdict</td>
+<td>oui, 3 sur l'ancien garde</td>
+</tr>
+<tr>
+<td><code>test-garde-fusion-main.ts</code>, sans dépendances</td>
+<td>le garde ferme la porte, code 2, et dit « npm ci »</td>
+<td>oui, code 1 sur l'ancien garde</td>
+</tr>
+<tr>
+<td><code>test-garde-fusion-main.ts</code>, l'annonce d'un rouge toléré</td>
+<td>elle part en <code>additionalContext</code>, sans décision</td>
+<td>oui, « n'est pas du JSON »</td>
+</tr>
+<tr>
+<td><code>test-garde-fusion-main.ts</code>, une seule consigne</td>
+<td>la consigne de la revue vit dans le seul skill, forké, et nomme les cinq sections</td>
+<td></td>
+</tr>
+<tr>
+<td><code>test-tableau-markdown.ts</code> (neuf)</td>
+<td>une barre échappée reste dans sa case de la page, et la page comme le contrôle coupent par <code>casesDuTableau</code></td>
+<td>oui, 2 cas sur 4</td>
+</tr>
+<tr>
+<td><code>test-rappel-racine.ts</code></td>
+<td>le rappel renvoie à la première règle, à <code>npm run niveau</code>, à la base montée et aux suites navigateur, au document AVANT la revue, et à la ligne de la mesure</td>
+<td>oui, 2 cas, puis 1, puis 1</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Niveau 2 (l'outillage, aucun écran) : <code>npm run verifier:avant-fusion</code>, sur ton oui, contre PostgreSQL et Redis montés dans ce conteneur (<code>source scripts/monter-base-locale.sh</code>).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites du dépôt</td>
+<td>727 sur 727</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>aucune : le lot n'atteint aucun écran</td>
+</tr>
+</tbody></table></div>
+<p>Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict, rejoué seul sur la même base (<code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>) : types et lint verts, 727 suites base sur 727.</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>trouvé par la revue : 13</td>
+<td>14 trouvailles, 13 vraies et corrigées, 1 écartée</td>
+</tr>
+<tr>
+<td>trouvé par le patron après livraison : 0</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>l'apostrophe ’ de ton téléphone : <code>rappel-panne</code> ne reconnaît pas « je n’arrive pas », <code>rappel-racine</code> pas « n’apparait pas » ; et <code>aplatir</code> vit en trois copies, que <code>test-pas-de-doublon</code> ne voit pas (il ne lit que <code>src/</code>)</td>
+<td>un lot à part, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>le garde lit l'arbre, pas le commit : un document écrit mais non commité compte, et ne partirait pas. C'est la même limite que pour le code, que le niveau mesure aussi dans l'arbre</td>
+<td>inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>additionalContext</code> sans décision, avant un outil : le champ est documenté, son arrivée au modèle sans décision ne l'est pas. À regarder la première fois qu'une poussée annonce un rouge toléré</td>
+<td>la session qui la verra</td>
+</tr>
+<tr>
+<td>la mesure sur trois lots : si « trouvé par le patron après livraison » ne tombe pas à zéro, la parade ne marche pas, et on te le dit. <code>grep -H "trouvé par le patron après livraison" docs/lot-*.md</code></td>
+<td>chaque session qui livre</td>
+</tr>
+<tr>
+<td>« le dernier dossier ChatGPT ajouté le 9 décembre » : pas vérifiable ici, l'historique de ce conteneur commence le 12 décembre</td>
+<td>personne : sans effet, le rappel est retiré</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

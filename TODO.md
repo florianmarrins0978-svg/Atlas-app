@@ -1,14 +1,24 @@
 # Prochaines tâches
 
-## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : À FAIRE, SON PROMPT EST ÉCRIT
+## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
 
-`docs/prompt-aucun-oubli.md`, et la première règle de `CLAUDE.md` (sa partie « ce qui ne la tient PAS encore »).
+Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouvert), hors de son périmètre.
 
 | | |
 |---|---|
-| la cause | des listes faites de mémoire, une vérification de ce qu'on a corrigé et pas de ce qui l'emploie, une relecture critique qui n'arrive que quand il demande « t'es sûr ? » |
-| à faire | une revue indépendante avant « fini », à un seul endroit du dépôt ; un document de retour dont la forme se contrôle à la poussée sur `main` ; `rappel-dossier-chatgpt.mjs` réaligné ou retiré ; `rappel-racine.mjs` renvoyé à la première règle |
-| niveau attendu | 2 (outillage), à confirmer par `npm run niveau` |
+| le défaut | son téléphone écrit l'apostrophe typographique ’. `rappel-panne.mjs` ne reconnaît pas « je n’arrive pas » (vérifié : faux avec ’, vrai avec '), `rappel-racine.mjs` pas « n’apparait pas » ni « ne s’ouvre » |
+| le doublon | `aplatir` vit en trois copies (`grep -ln "function aplatir" scripts/*.mjs` : rappel-arrosage, rappel-panne, rappel-racine), et `test-pas-de-doublon.ts` ne lit que `src/` |
+| à faire | une seule `aplatir` qui ramène ’ à ', employée par les trois rappels ; un cas ’ dans chacune de leurs suites, rouge d'abord |
+
+## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : FAIT
+
+`docs/lot-aucun-oubli.md`, `ARCHITECTURE.md` §723.
+
+| | |
+|---|---|
+| fait | la revue indépendante (`.claude/skills/revue-des-oublis/SKILL.md`) ; le document de retour contrôlé à la poussée sur `main` (`scripts/_document-de-retour.mjs`) ; `rappel-dossier-chatgpt.mjs` retiré (muet) ; `rappel-racine.mjs` renvoyé à la première règle ; le garde de `main` qui plantait sans dépendances ferme désormais la porte |
+| à suivre | la mesure, sur trois lots : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Si elle ne tombe pas à zéro, le lui dire |
+| limite | le garde lit l'arbre, pas le commit : un document écrit et non commité compte, et ne partirait pas avec la poussée. La même limite vaut pour le code, dont le niveau se mesure aussi dans l'arbre. À trancher si elle mord : refuser une poussée dont l'arbre n'est pas propre |
 
 ## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
@@ -122,7 +132,7 @@ Sa demande : chercher partout les doublons et les rustines, les corriger, prouve
 
 | | |
 |---|---|
-| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11 (`ARCHITECTURE.md` §715) |
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11, devenu la première règle le 17 décembre (`ARCHITECTURE.md` §715) |
 | ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
 | ~~la vague 1, argent~~ | **close le 16 décembre à cinq fusions** : le montant d'une ligne, la lecture d'un montant écrit (`montantLu`), la ville d'une adresse (`adresseEnParties`, `src/lib/adresses.ts`), l'acompte du réglage (`echeancierDevis`), sa phrase (`phrasesDuReglage`, « à la signature », sa décision). `docs/vague-1-argent.md` |
 | ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |

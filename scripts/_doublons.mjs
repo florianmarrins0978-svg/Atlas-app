@@ -348,7 +348,7 @@ export const CE_QU_ON_FAIT = [
   "Avant d'écrire une règle, chercher si elle existe déjà : le NOM et le",
   "CONCEPT (un grep du calcul, pas seulement du mot). Puis, selon le cas :",
   "  1. c'est la même règle : l'importer, ne pas la réécrire. Une seconde",
-  "     version d'une règle est une rustine (CLAUDE.md §0, invariant 11) ;",
+  "     version d'une règle est une rustine (CLAUDE.md, la première règle) ;",
   "  2. ce sont deux règles différentes : donner à la nouvelle un nom qui dit",
   "     ce qu'elle fait de différent.",
 ].join("\n");

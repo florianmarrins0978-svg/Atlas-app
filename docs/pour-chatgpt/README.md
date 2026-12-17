@@ -1,5 +1,13 @@
 # Les dossiers à transmettre à ChatGPT
 
+**Fermé le 17 décembre 2026.** Le document de retour d'un lot vit dans
+`docs/lot-<nom>.md` (`CLAUDE.md` §2 bis), et la poussée sur `main` en contrôle
+la forme (`scripts/_document-de-retour.mjs`). Le rappel qui renvoyait ici à
+chaque fin de tour (`rappel-dossier-chatgpt.mjs`) est retiré : il sortait avec
+le code 0, que Claude Code ne montre jamais à la session, donc il n'a jamais
+parlé. Ces dix-neuf dossiers restent comme le chemin parcouru ; on n'en ajoute
+plus.
+
 **Consigne du patron, 26 août 2026 :** *« Je vais tout montrer à ChatGPT, donc
 fais-moi des dossiers que je peux lui copier-coller à chaque fois. »*
 

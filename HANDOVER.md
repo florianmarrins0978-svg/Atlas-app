@@ -21,9 +21,20 @@
 - **la main d'œuvre d'un partenaire se règle par les mêmes pièces dans la feuille et après la dictée** (`PartenairesDeLaMainOeuvre.tsx`, `partenaireALEcran`, `relirePartenaire`, §719). Une troisième porte prend ces pièces, jamais une copie ;
 - **le téléchargement qui avait rougi une fois sur sept** : voir `docs/lot-quatre-points.md`, point 4.
 
+## AUCUN OUBLI : LE DOCUMENT DE RETOUR ET LA REVUE (17 décembre 2026)
+
+`CLAUDE.md` (la première règle, point 5, et §2 bis), `ARCHITECTURE.md` §723, `docs/lot-aucun-oubli.md`. Avant de livrer un lot de code :
+
+- **à la fin du lot, `/revue-des-oublis`** (le dossier du lot en argument s'il n'est pas le dossier courant). Le second agent ne lit du document que La demande, Les inventaires et « Ce que chaque modification peut casser ailleurs » : écrire ces trois sections AVANT de la lancer. Chaque trouvaille se vérifie, puis se corrige ou s'écarte avec sa raison ;
+- **le document `docs/lot-<nom>.md` porte cinq sections**, dont `garde-fusion-main.mjs` contrôle la forme à la poussée sur `main` (`scripts/_document-de-retour.mjs`) : son refus montre le gabarit. Une barre dans une commande s'écrit `\|` ;
+- **un lot de documents seuls n'en a pas besoin** (niveau 1), et le contrôle ne lit jamais les anciens documents ;
+- **de vrais tests, contre une base montée, sans lui demander** (sa règle du 17 décembre, `CLAUDE.md`, la première règle, point 3) : `source scripts/monter-base-locale.sh` si `pg_isready` ne répond pas, puis les suites base du lot et les suites navigateur des écrans touchés. La batterie entière, elle, attend toujours son « oui » ;
+- **un garde qui plante ferme la porte** : sans `node_modules`, la poussée est refusée avec « npm ci ». Avant, elle passait sans aucun contrôle ;
+- **la mesure** : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Une session qui corrige un oubli qu'il a signalé sur un lot livré incrémente la ligne dans le document de CE lot. Si elle ne tombe pas à zéro en trois lots, on le lui dit.
+
 ## PAS DE DOUBLON, PAS DE RUSTINE (16 décembre 2026)
 
-`CLAUDE.md` §0 invariant 11, `ARCHITECTURE.md` §715, `docs/doublons-et-rustines.md`. Avant d'y toucher :
+`CLAUDE.md`, la première règle, `ARCHITECTURE.md` §715, `docs/doublons-et-rustines.md`. Avant d'y toucher :
 
 - **une règle s'écrit une fois** : avant d'en écrire une, chercher si elle existe (le nom ET le calcul). `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exportée par deux fichiers de `src/`, et une fonction LOCALE qui porte le nom d'une fonction exportée ailleurs ;
 - **la dette est dans `scripts/_doublons.mjs`** (`DETTE`, `DETTE_LOCALE`), lue par le test ET par le garde d'écriture. Fondre un doublon oblige à baisser son compte dans le même lot : le test rougit sinon, et c'est voulu (le compte qu'il regarde doit dire vrai) ;
@@ -34,7 +45,7 @@
 - **l'acompte d'un devis en euros vient d'`echeancierDevis`**, même sans échéancier posé ; `lignesConditionsDevis` prend le total en chaîne décimale, jamais en nombre ;
 - **la phrase de l'acompte du réglage est celle de l'échéancier** (`phrasesDuReglage`) : « à la signature », sa décision du 16 décembre. Ne pas réécrire une phrase d'acompte à la main dans `conditions-documents.ts` ; le solde se lit sur le taux (`soldeAReception`), jamais sur le reste ;
 - **ce qui n'a pas été réécrit, et ne le sera pas** : les montants déjà enregistrés par les anciennes copies (dictée, reprise des prix). Sa décision du 16 décembre : l'appli est en phase de test, ses utilisateurs sont fictifs, on corrige la cause et l'on ne migre pas les données ;
-- **un nombre tapé se lit par `chiffreCanonique` de `src/lib/chiffre-saisi.ts`** (vague 2, 17 décembre, `ARCHITECTURE.md` §723) : espaces et point des milliers, euro, HT, TTC lus ; « 1e3 », « 0x10 », « 12/03 », « 12 50 » refusés. `montantLu` (un prix : positif, plafonné, deux décimales), `montantSaisi` (un ticket) et `nombreDeLigneLu` (une ligne de devis, dont le dépôt écrit ce qu'il a lu) s'écrivent dessus. Un lecteur neuf l'appelle, il ne retire pas les caractères lui-même. Le « % » n'en est pas une unité : un taux ne doit pas devenir un montant ;
+- **un nombre tapé se lit par `chiffreCanonique` de `src/lib/chiffre-saisi.ts`** (vague 2, 17 décembre, `ARCHITECTURE.md` §724) : espaces et point des milliers, euro, HT, TTC lus ; « 1e3 », « 0x10 », « 12/03 », « 12 50 » refusés. `montantLu` (un prix : positif, plafonné, deux décimales), `montantSaisi` (un ticket) et `nombreDeLigneLu` (une ligne de devis, dont le dépôt écrit ce qu'il a lu) s'écrivent dessus. Un lecteur neuf l'appelle, il ne retire pas les caractères lui-même. Le « % » n'en est pas une unité : un taux ne doit pas devenir un montant ;
 - **un paiement reçu s'écrit tel que son refus l'a lu** : `refusDuPaiement`, `refusDuReglementRecu` et `paiements-facture.ts` lisent par `montantLu`, et l'écriture garde sa chaîne. Plus de `Number(montant).toFixed(2)` sur un montant (« 1,005 » s'écrivait 1,00) ;
 - **le chiffrage proposé compte sa TVA par `totauxAvecReduction`**, la règle du devis, et arrondit chaque part avant la suivante (`moteur.ts`) ;
 - **la suite** : le cas 5 de `docs/doublons-et-rustines.md` (onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA), puis les cas 6 à 10. Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge et la vérification de ceux qui s'en servent. Document de la vague 2 : `docs/vague-2-argent.md`.

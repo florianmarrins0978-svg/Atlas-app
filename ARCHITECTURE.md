@@ -41935,7 +41935,74 @@ et « Placer sur la page » se rendent au serveur » : il lit la page que le
 serveur rend, pas celle que le navigateur recolle. Vu rouge sur l'ancien code
 (200, sans l'écran).
 
-## §723 : Un nombre tapé se lit par une seule règle, et ce qui s'écrit est ce qui a été lu
+## §723 : Ce qui tient « aucun oubli » : la forme à la poussée, la revue par un second agent
+
+**La demande, 17 décembre 2026** : *« Comment on peut faire pour être sûr que
+lorsque je demande une correction puis une vérification, qu'il n'y ait aucun
+oubli ? »* Trois causes relevées : des listes faites de mémoire, la
+vérification de ce qu'on a corrigé et pas de ce qui l'emploie, et sa question
+« t'es sûr ? », seule à trouver les oublis.
+
+**La décision.** Deux pièces, et pas une de plus.
+
+1. **La forme, contrôlée au moment de la livraison.** `garde-fusion-main.mjs`,
+   une fois le niveau calculé, refuse un lot de niveau 2 ou 3 dont le diff ne
+   porte pas un `docs/lot-<nom>.md` complet. La règle vit seule, sans
+   dépendance, dans `scripts/_document-de-retour.mjs` : cinq titres exacts, une
+   commande et un nombre sur chaque liste, une revue qui dit ce qu'elle a
+   cherché, les deux lignes de la mesure. Elle ne juge pas la qualité.
+2. **La revue, par un agent qui ne sait pas ce que la session a conclu.**
+   `.claude/skills/revue-des-oublis/SKILL.md`, `context: fork` sur Explore :
+   le sous-agent ne voit pas la conversation, et ne lit du document que la
+   demande, les inventaires et « ce que chaque modification peut casser
+   ailleurs ». Sa consigne n'existe qu'à cet endroit
+   (`test-garde-fusion-main.ts` le tient).
+
+**Pourquoi à la poussée, et jamais à la fin d'un tour.** Un crochet de fin de
+tour ne parle qu'en bloquant (code 2) : il forcerait une session qui pose une
+question à écrire un document à moitié. La poussée est le seul moment où le
+document doit être fini.
+
+**Pourquoi le diff du lot, et jamais les anciens.** 117 documents ont précédé
+la forme ; les lire ferait refuser tout lot. Un ancien document touché seul ne
+suffit pas (il n'a pas les sections), un lot en plusieurs poussées retouche le
+sien (`cheminsDuLot` part de la base commune avec `main`), et un lot de
+documents seuls (niveau 1) n'est pas contrôlé.
+
+**Ce que la correction a supprimé.** `rappel-dossier-chatgpt.mjs` et son
+branchement à la fin de tour : il sortait avec le code 0 en écrivant sur la
+sortie d'erreur, que Claude Code ne montre jamais à la session
+(code.claude.com/docs/en/hooks). Muet depuis sa création, il regardait une
+convention abandonnée. Avec lui, le contrôle d'index de `verifier-memoire.mjs`
+et l'invariant 11 de `CLAUDE.md`, seconde version de la première règle.
+
+**Le défaut trouvé en chemin : un garde qui plante laisse passer.** Le garde de
+`main` importait la règle des tirets, donc TypeScript, avant de lire la
+commande. Dans un conteneur sans `node_modules`, il sortait avec le code 1, que
+Claude Code traite comme une erreur non bloquante : toute poussée sur `main`
+partait sans niveau ni verdict. Les tirets se chargent désormais à la demande,
+et toute panne du garde rend le code 2 avec « npm ci ». Rouge d'abord : le cas
+« sans ses dépendances » de `test-garde-fusion-main.ts`. `garde-tirets` et
+`garde-doublons` plantent aussi sans TypeScript : ils ne servent qu'à
+l'écriture, et la poussée relit les tirets.
+
+**Ce que la revue de ce lot a trouvé, et qui le confirme.** Le même défaut
+que le rappel retiré, dans le garde lui-même : l'annonce d'un rouge toléré
+partait en texte brut avec le code 0, qui avant un outil ne va qu'au journal.
+Elle part en `additionalContext`, sans `permissionDecision` (« allow »
+sauterait la demande de permission). Et deux façons de couper une ligne de
+tableau : le contrôle respectait `\|`, la page coupait dessus. Une seule
+désormais, `casesDuTableau` (`scripts/_tableau-markdown.mjs`), comme le rendu
+de GitHub : la barre échappée reste dans sa case et s'affiche comme une barre.
+
+**La limite assumée.** Le garde lit l'arbre, comme pour le niveau : un document
+écrit et non commité compte, et ne partirait pas avec la poussée (`TODO.md`).
+
+**La mesure.** Chaque document porte « trouvé par la revue » et « trouvé par le
+patron après livraison ». Si la seconde ne tombe pas à zéro en trois lots, la
+parade ne marche pas, et on le lui dit.
+
+## §724 : Un nombre tapé se lit par une seule règle, et ce qui s'écrit est ce qui a été lu
 
 **La vague 2 des doublons, le 17 décembre 2026** (`docs/vague-2-argent.md`).
 Mesuré avant d'y toucher : un même texte tapé donnait cinq résultats selon
