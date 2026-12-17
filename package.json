@@ -52,7 +52,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1097.0",
     "@cantoo/fontkit": "2.0.12",
-    "@sentry/nextjs": "^10.76.2",
+    "@sentry/nextjs": "^11.27.0",
     "@simplewebauthn/browser": "^13.3.0",
     "@simplewebauthn/server": "^13.3.3",
     "bcryptjs": "^3.0.3",
