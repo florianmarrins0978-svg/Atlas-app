@@ -196,6 +196,8 @@ Niveau 2 (l'outillage, aucun écran) : `npm run verifier:avant-fusion`, sur ton 
 
 Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict, rejoué seul sur la même base (`npx tsx scripts/verifier-ce-qui-a-bouge.ts`) : types et lint verts, 727 suites base sur 727.
 
+Puis la seconde poussée, ta règle « en lisant le code », rejouée de même sur la base montée (`npx tsx scripts/verifier-ce-qui-a-bouge.ts`) : types, lint et atelier verts, 727 suites base sur 727, « la fusion est ouverte au niveau 2 ».
+
 ## La mesure
 
 | | |
