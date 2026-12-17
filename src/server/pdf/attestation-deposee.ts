@@ -1,5 +1,4 @@
 import { PDFDocument, PDFName } from "pdf-lib";
-import { ATTESTATION_MAX_PAGES } from "@/lib/attestation-decennale";
 
 /**
  * L'ATTESTATION DÉPOSÉE EN PDF : la vérifier avant de la ranger, et la
@@ -16,13 +15,16 @@ import { ATTESTATION_MAX_PAGES } from "@/lib/attestation-decennale";
  * | il a plus de quatre pages | ce n'est plus une attestation, et chaque devis gonflerait d'autant |
  */
 /**
- * `pagesMax` : le plafond de pages, celui de l'attestation par défaut.
- * **`null` pour un document qui ne se mesure pas en pages** : le bilan du
- * comptable en compte vingt à soixante (24 octobre 2026), et le plafond de
- * l'attestation le refusait en le prenant pour une attestation. La taille du
- * fichier, elle, reste bornée à l'entrée (`verifierTailleFichier`).
+ * `pagesMax` : le plafond de pages, **que chaque dépôt donne lui-même**.
+ * `ATTESTATION_MAX_PAGES` pour l'attestation ; **`null` pour un document qui
+ * ne se mesure pas en pages** : le bilan du comptable en compte vingt à
+ * soixante (24 octobre 2026), un devis de fournisseur cinq (16 décembre 2026).
+ * Le plafond de l'attestation était la valeur d'office, et les deux étaient
+ * refusés comme des attestations : sans valeur d'office, un dépôt neuf ne
+ * l'hérite plus sans le dire. La taille du fichier, elle, reste bornée à
+ * l'entrée (`verifierTailleFichier`).
  */
-export async function refusDuPdfDepose(octets: Uint8Array, pagesMax: number | null = ATTESTATION_MAX_PAGES): Promise<string | null> {
+export async function refusDuPdfDepose(octets: Uint8Array, pagesMax: number | null): Promise<string | null> {
   const entete = new TextDecoder().decode(octets.slice(0, 5));
   if (entete !== "%PDF-") return "Ce fichier n'est pas un PDF lisible.";
   let doc: PDFDocument;

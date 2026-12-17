@@ -13,6 +13,34 @@
 - **la main d'œuvre d'un partenaire se règle par les mêmes pièces dans la feuille et après la dictée** (`PartenairesDeLaMainOeuvre.tsx`, `partenaireALEcran`, `relirePartenaire`, §719). Une troisième porte prend ces pièces, jamais une copie ;
 - **le téléchargement qui avait rougi une fois sur sept** : voir `docs/lot-quatre-points.md`, point 4.
 
+## PAS DE DOUBLON, PAS DE RUSTINE (16 décembre 2026)
+
+`CLAUDE.md` §0 invariant 11, `ARCHITECTURE.md` §715, `docs/doublons-et-rustines.md`. Avant d'y toucher :
+
+- **une règle s'écrit une fois** : avant d'en écrire une, chercher si elle existe (le nom ET le calcul). `scripts/test-pas-de-doublon.ts` refuse un nom de fonction exportée par deux fichiers de `src/`, et une fonction LOCALE qui porte le nom d'une fonction exportée ailleurs ;
+- **la dette est dans `scripts/_doublons.mjs`** (`DETTE`, `DETTE_LOCALE`), lue par le test ET par le garde d'écriture. Fondre un doublon oblige à baisser son compte dans le même lot : le test rougit sinon, et c'est voulu (le compte qu'il regarde doit dire vrai) ;
+- **le garde d'écriture avertit et ne bloque pas** (`garde-doublons.mjs`, `PostToolUse`) : un déplacement crée un doublon le temps du geste. Il se tait sur ce qui est déjà dans la dette ;
+- **une ligne de devis se compte par `montantDeLaLigne` de `src/lib/montant-de-ligne.ts`, partout** : l'écran du devis complet, la dictée et la reprise avaient leur copie, toutes trois supprimées le 16 décembre. L'écran passe des chaînes décimales (`sommeDesMontants` pour un sous-total), jamais des nombres à virgule ;
+- **un montant écrit se lit par `montantLu` de `src/lib/import-tarifs.ts`**, pièces importées comprises (leur copie est supprimée). Le point des milliers n'y vaut que suivi de la virgule des centimes : seul, « 0.125 » reste le prix d'une pièce ;
+- **une adresse se coupe par `adresseEnParties` de `src/lib/adresses.ts`** (venue de `facture-x.ts`) : la ville d'une lettre, d'une attestation, d'une facture Factur-X ou d'un jour travaillé en sort. N'en écrire aucune autre ;
+- **l'acompte d'un devis en euros vient d'`echeancierDevis`**, même sans échéancier posé ; `lignesConditionsDevis` prend le total en chaîne décimale, jamais en nombre ;
+- **la phrase de l'acompte du réglage est celle de l'échéancier** (`phrasesDuReglage`) : « à la signature », sa décision du 16 décembre. Ne pas réécrire une phrase d'acompte à la main dans `conditions-documents.ts` ; le solde se lit sur le taux (`soldeAReception`), jamais sur le reste ;
+- **ce qui n'a pas été réécrit, et ne le sera pas** : les montants déjà enregistrés par les anciennes copies (dictée, reprise des prix). Sa décision du 16 décembre : l'appli est en phase de test, ses utilisateurs sont fictifs, on corrige la cause et l'on ne migre pas les données ;
+- **la suite** : les dix premiers cas qui restent sont en tête de `docs/doublons-et-rustines.md` (chiffrage dont HT plus TVA ne fait pas le TTC, paiement écrit en nombre à virgule, prix tapé « 1 234,56 » devenu 0…). Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
+
+## LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026)
+
+`ARCHITECTURE.md` §714, `docs/lot-fournisseurs-devis-recus.md`. Avant d'y toucher :
+
+- **un document reçu s'ouvre par `visionneuseDuDocumentRecu`** (`src/lib/visionneuse-pdf.ts`), jamais en aperçu sous la liste ni dans un nouvel onglet : c'est ce qui donne le zoom et le retour à la fiche. La photo y est peinte par `photoDuDocument` (`VisionneusePdf.tsx`), qui lit le type de la réponse ;
+- **la découpe ne touche jamais le fichier gardé** : `bandesDeLaCapture` ne sert qu'à l'affichage. Ses seuils (uniforme, plus sombre que le papier, 2 % minimum, un quart maximum) sont tenus par `test-bandes-d-une-capture.ts` ;
+- **un prix passe par `montantLu`, et par rien d'autre** : lu par l'IA, lu sur un tableur, revalidé au serveur (`prendreLesLignes`), tapé sur la fiche (`ajouterPrixAction`), total d'une facture lue. `lirePrixHt`, la seconde règle qui prenait 0,00 €, est supprimée : n'en recréer aucune ;
+- **un devis ou une facture REMPLACE le prix qu'il change** (`prendreLesLignes`, `rapprocherDuPrix`), l'ancien barré à l'écran avant son appui : sur la fiche, et dans le dépôt depuis la liste chez un fournisseur qu'il a déjà (`prixDe`). Sa réponse du 16 décembre ;
+- **`refusDuPdfDepose` n'a plus de plafond d'office** : un dépôt neuf dit le sien (`null` pour un document qui ne se mesure pas en pages). Le plafond de l'attestation, valeur d'office, faisait refuser un devis de cinq pages ;
+- **la fiche ouverte s'écrit dans l'adresse par `retoucherLAdresse`**, jamais par `replaceState(null)` : la marque de provenance doit survivre, sinon la flèche ne recule plus ;
+- **le journal ne garde qu'une trace par écran consécutif** (`journalApresVisite`) : deux traces de la même fiche faisaient revenir à la plus ancienne. Ce défaut ne se voyait QUE sur la version bâtie : une suite de retour se joue dans le lanceur (`npm run test:e2e -- --seulement …`), pas seulement contre `next dev` ;
+- **`test-fournisseurs-devis-e2e.ts` porte ses propres fichiers** (CSV, un `.xlsx` par `ecrireArchiveZip`, une capture par `sharp`, un PDF par `pdf-lib`) et nettoie ses sociétés à la fin. **Ses étapes du soir (4 bis, 5, 9 et la fin du 10 dans le fichier : le devis qui remplace, la facture, le prix tapé à zéro, le dépôt depuis la liste chez un fournisseur qu'il a) n'ont jamais été jouées** : il a dit *« ne lance pas de batterie »*. La première chose à faire sur son « oui » : `npm run test:e2e -- --seulement "fournisseurs-devis"`.
+
 ## LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 `ARCHITECTURE.md` §712, `docs/lot-devis-retour-apres-apercu.md`. Avant d'y toucher :

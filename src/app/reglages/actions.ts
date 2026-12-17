@@ -38,6 +38,7 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { relirePeriodesDEcole, type PeriodeDEcole, type PeriodeSaisie } from "@/lib/jours-d-ecole";
 import { jourIso } from "@/lib/jour";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
+import { ATTESTATION_MAX_PAGES } from "@/lib/attestation-decennale";
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
 import { lireCalendrierEcole } from "@/server/ai/services/lire-calendrier-ecole";
 
@@ -883,7 +884,9 @@ export async function lireCalendrierEcoleAction(
     let mimeLu: string;
     if (mime === "application/pdf") {
       const brut = new Uint8Array(await fichier.arrayBuffer());
-      const refusPdf = await refusDuPdfDepose(brut);
+      // Le plafond de l'attestation, hérité d'office jusqu'au 16 décembre
+      // 2026 et gardé tel quel : le sien reste à trancher (`TODO.md`).
+      const refusPdf = await refusDuPdfDepose(brut, ATTESTATION_MAX_PAGES);
       if (refusPdf) return { ok: false, raison: refusPdf };
       octets = Buffer.from(brut);
       mimeLu = mime;

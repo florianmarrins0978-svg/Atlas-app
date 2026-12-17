@@ -26,11 +26,6 @@ import ChampChiffre from "@/components/atlas/ChampChiffre";
 // au champ au repos. Il se lit désormais dans `--voile-champ`, que la feuille
 // pose avec `voile(colors.ink, …)` (`design-tokens.ts`) : clair sur une charte
 // sombre, sombre sur une charte claire.
-/** Le montant d'une ligne — quantité × prix unitaire, comme sur le modèle. */
-export function montantDeLaLigne(l: { quantite: string; prixUnitaire: string }): number {
-  return nombre(l.quantite) * nombre(l.prixUnitaire);
-}
-
 /**
  * Lit un nombre saisi à la française (« 1,5 ») comme à l'anglaise (« 1.5 »).
  *

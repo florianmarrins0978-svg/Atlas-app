@@ -18,10 +18,10 @@ import {
   reprendreLaLigne,
   reprendreLesLignes,
   resumeDeLaReprise,
-  montantDeLaLigne,
   type LigneAReprendre,
   type TarifDuJour,
 } from "../src/lib/reprise-des-prix";
+import { montantDeLaLigne } from "../src/lib/montant-de-ligne";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -152,14 +152,32 @@ essai("un libellé vide ne s'accroche pas à un tarif d'intitulé vide", () => {
   assert.equal(r.prixUnitaire, "42.00");
 });
 
+/** Le montant que la reprise rend pour une ligne : ce qui sera écrit dans le devis neuf. */
+const montantRepris = (quantite: string, prixUnitaire: string) =>
+  reprendreLaLigne(ligne({ libelle: "Sans tarif", quantite, prixUnitaire }), []).montant;
+
 essai("le montant s'arrondit au centime, jamais un flottant qui traîne", () => {
-  assert.equal(montantDeLaLigne("3", "0.10"), "0.30");
-  assert.equal(montantDeLaLigne("1.15", "1.00"), "1.15");
-  assert.equal(montantDeLaLigne("12.5", "17.33"), "216.63");
+  assert.equal(montantRepris("3", "0.10"), "0.30");
+  assert.equal(montantRepris("1.15", "1.00"), "1.15");
+  assert.equal(montantRepris("12.5", "17.33"), "216.63");
+});
+
+// **La reprise comptait une ligne avec SA copie de la règle** (16 décembre
+// 2026) : le prix arrondi en centimes, puis multiplié en nombres à virgule.
+// Sur 660 231 paires à deux décimales, 379 sortaient un centime en dessous du
+// devis d'origine : 0,57 × 35,50 € donnait 20,23 € au lieu de 20,24 €, et la
+// ligne reprise ne valait plus la ligne qu'elle recopiait. Elle compte
+// désormais par la règle du devis (`montant-de-ligne.ts`).
+essai("une ligne reprise vaut ce que le devis l'a comptée, au centime", () => {
+  assert.equal(montantRepris("0.57", "35.50"), montantDeLaLigne("0.57", "35.50"));
+  assert.equal(montantRepris("0.57", "35.50"), "20.24");
+  assert.equal(montantRepris("0.29", "61.50"), "17.84");
+  // Une remise (prix négatif) s'arrondit comme le devis : en s'éloignant de zéro.
+  assert.equal(montantRepris("12.5", "-17.33"), "-216.63");
 });
 
 essai("un prix illisible ne fabrique pas un montant", () => {
-  assert.equal(montantDeLaLigne("2", "n'importe quoi"), "0.00");
+  assert.equal(montantRepris("2", "n'importe quoi"), "0.00");
 });
 
 essai("l'ordre du devis est respecté", () => {

@@ -68,6 +68,71 @@ export function cheminsDuLot(racine) {
   ];
 }
 
+/**
+ * LES FICHIERS DONT LA PART DU LOT A BOUGÉ DEPUIS LE VERDICT — 16 décembre 2026.
+ *
+ * Sa réponse : *« tu vas pas rejouer une batterie juste pour un truc qui a été
+ * modifié »*. Une session voisine avait changé l'écran du devis complet, que
+ * le lot touchait aussi, loin de sa part. Le garde de `main` et le rattrapage
+ * comptaient le fichier comme « changé par le lot » parce que le lot l'avait
+ * touché un jour, et réclamaient la batterie entière pour du code que seul
+ * `main` avait apporté, déjà passé par son propre garde-fou.
+ *
+ * **Ce qui dit si le LOT a bougé, c'est SA part du fichier** : ce qu'il change
+ * par rapport à `main`, au verdict (`base d'alors..commit du verdict`) et
+ * maintenant (`base d'aujourd'hui..arbre`). Identique, contexte compris et
+ * espaces compris, le fichier n'a bougé que par `main` : c'est une rencontre.
+ *
+ * **Tout doute garde le fichier dans le lot**, donc vers la remesure : pas de
+ * commit au verdict, git qui ne répond pas, une part vide d'un côté (un
+ * fichier non suivi ne se lit pas), ou un changement de `main` assez proche
+ * pour entrer dans le contexte. Se tromper dans ce sens coûte une batterie ;
+ * dans l'autre, une régression qui passe sans être vue.
+ *
+ * @param {string} racine
+ * @param {string | null | undefined} commitDuVerdict
+ * @param {string[]} fichiersDuLot
+ * @returns {string[]}
+ */
+export function cheminsOuLeLotABouge(racine, commitDuVerdict, fichiersDuLot) {
+  if (!commitDuVerdict) return fichiersDuLot;
+  const git = (...args) => {
+    try {
+      return execFileSync("git", ["-C", racine, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
+    } catch {
+      return null;
+    }
+  };
+  const baseDAlors = git("merge-base", "origin/main", commitDuVerdict)?.trim();
+  const baseDAujourdhui = git("merge-base", "origin/main", "HEAD")?.trim();
+  if (!baseDAlors || !baseDAujourdhui) return fichiersDuLot;
+  const options = ["diff", "--binary", "--no-color", "--no-ext-diff", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/"];
+  return fichiersDuLot.filter((f) => {
+    const avant = git(...options, baseDAlors, commitDuVerdict, "--", f);
+    const apres = git(...options, baseDAujourdhui, "--", f);
+    return !memePartDuLot(avant, apres);
+  });
+}
+
+/**
+ * Deux diffs d'un même fichier disent-ils la même part du lot ? Seuls les
+ * numéros de ligne (`@@`) et les empreintes de blob (`index`) sont ignorés :
+ * `main` les déplace sans toucher à la part du lot. Un diff vide ou illisible
+ * ne prouve rien, donc ne vaut jamais « la même ».
+ *
+ * @param {string | null} avant
+ * @param {string | null} apres
+ */
+export function memePartDuLot(avant, apres) {
+  if (!avant || !apres) return false;
+  const part = (diff) =>
+    diff
+      .split("\n")
+      .filter((l) => !l.startsWith("index ") && !l.startsWith("@@ "))
+      .join("\n");
+  return part(avant) === part(apres);
+}
+
 /** Les chemins d'un `git diff --name-only` : une ligne, un chemin. */
 export function cheminsDuDiff(sortie) {
   return sortie.split("\n").map((l) => l.trim()).filter(Boolean);

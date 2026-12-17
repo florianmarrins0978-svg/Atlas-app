@@ -1,4 +1,4 @@
-import { adresseDeLaVisionneuse } from "./visionneuse-pdf";
+import { adresseDeLaVisionneuse, visionneuseDuDocumentRecu } from "./visionneuse-pdf";
 import { adresseOuvrirLaPiece, jourCourt, type PieceDuClient } from "./documents-du-client";
 import { NOM_DOCUMENT_VEHICULE, type NatureDocumentVehicule } from "./vehicules";
 
@@ -316,7 +316,7 @@ export function pieceDuFournisseur(recu: {
   return creerPiece({
     genre: "piece_fournisseur",
     adresse:
-      recu.nature === "pdf" ? adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: nom, titre: recu.nom }) : fichier,
+      recu.nature === "pdf" ? visionneuseDuDocumentRecu({ id: recu.recuId, genre: recu.genre, nom: recu.nom, societe: recu.societe }) : fichier,
     titre: recu.nom || nom,
     montant: recu.montant,
     detail: avecLeJour(nom, recu.date),

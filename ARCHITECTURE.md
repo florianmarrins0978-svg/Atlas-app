@@ -41523,6 +41523,193 @@ rougit sur l'ancien `src/app/chantiers/[id]/facture/actions.ts` comme sur l'anci
 l'écran courant, pas la page gardée pour le retour. Même défaut possible, à
 d'autres portes : `TODO.md`.
 
+## §714 : Un document reçu d'un fournisseur se regarde dans la visionneuse, sans les bandes de sa capture
+
+**Sa capture du 16 décembre 2026** : un devis reçu, montré entre deux bandes
+noires, qu'il ne pouvait pas agrandir. Les bandes étaient DANS le fichier : la
+capture d'écran d'un PDF ouvert dans la visionneuse sombre de son téléphone.
+Cause la montrait telle quelle, dans un aperçu de 340 px posé sous la liste,
+et la page de l'appli interdit le zoom du navigateur (`maximumScale: 1`).
+
+**La règle.** « Voir » ouvre tout document reçu (photo ou PDF) dans
+`/documents/pdf`, comme une facture : même zoom à deux doigts, même « Page
+entière », même flèche de retour. L'adresse se fabrique à un seul endroit
+(`visionneuseDuDocumentRecu`, `src/lib/visionneuse-pdf.ts`), que la fiche et
+l'assistant emploient. Un tableur garde son téléchargement.
+
+**La découpe des bandes est une règle pure** (`src/lib/bandes-d-une-capture.ts`),
+jouée à l'affichage sur une copie réduite à 360 px :
+
+| | |
+|---|---|
+| ce qui se retire | une bande UNIFORME (16 de tolérance par canal) et PLUS SOMBRE que le papier (luminance sous 200), d'au moins 2 % du côté et 3 px |
+| ce qui reste | une marge blanche, une photo sur une table (pas uniforme), un trait fin |
+| la garde | plus d'un quart de l'image : rien ne se coupe |
+| la rangée du bord | mêlée de bande et de page à l'échelle réduite, elle part avec la bande (sans quoi un fil sombre restait au bord) |
+
+**Le fichier gardé n'est jamais modifié** : l'original est la preuve de ce que
+le fournisseur a envoyé, et une découpe qui se tromperait couperait une ligne
+du devis pour toujours. À l'écran, une erreur se corrige au prochain lot.
+
+**La fiche ouverte et sa partie vivent dans l'adresse** (`?fiche=…&partie=…`),
+écrites par `retoucherLAdresse` (`journal-navigateur.ts`), qui garde la marque
+de provenance : un `replaceState(null)` l'effaçait, et la flèche du retour ne
+pouvait plus reculer vers la fiche. Le refus d'une partie s'efface en changeant
+de partie (« Donnez son nom. » restait sous les devis).
+
+**Un écran retouché laisse UNE trace dans le journal** (`journalApresVisite`,
+`src/lib/journal-de-navigation.ts`). Ouvrir la fiche puis choisir « Devis »
+laissait deux traces du même écran ; revenu d'un premier document, l'atterrissage
+(`journalJusquACetEcran`) coupait à la plus ancienne, et la flèche du document
+suivant rouvrait la fiche sur « Prix ». Vu sur la version bâtie seulement (en
+développement, le hasard de l'ordre des effets le cachait). La trace du même
+écran se remplace désormais par l'adresse nouvelle : c'est la règle « un écran
+qu'on feuillette reste un seul écran » que le journal disait déjà, tenue là où
+il se range, et non plus seulement à la lecture (`pagePrecedente`). Le planning
+(`?chantier=…`, puis un jour feuilleté) avait la même pente.
+
+**Les prix lus d'un devis se comptent en décimal** (`decimal.js`), de la
+lecture à la remise : `1 − 7/100` vaut 0,9299… en virgule flottante, et
+`Number("1.005").toFixed(2)` rend 1.00. `montantLu` (`import-tarifs.ts`) est la
+seule règle d'un prix : elle refuse zéro, accepte « € HT » et les milliers,
+arrondit au centime le plus proche. La lecture par l'IA, le tableur, la
+revalidation du serveur (`prendreLesLignes`), **le prix tapé sur la fiche**
+(`ajouterPrixAction`) et le total d'une facture lue l'emploient tous.
+
+**Corrigé le même soir, sur sa question « as-tu bien corrigé à la racine ? »** :
+le prix tapé passait encore par une seconde règle (`lirePrixHt`, `prix-achat.ts`)
+qui prenait 0,00 € (le chiffrage proposant le prix le moins cher, il l'aurait
+proposé partout) et refusait « 8 € ». Elle est supprimée, avec son `nombreLu` ;
+la facture hors Cause (`facture-hors-atlas-lue.ts`), qui la compensait en
+retirant « € » avant et en refusant zéro après, n'a plus rien à compenser. Et
+`lignesDuTableau` ne relit plus un prix que `lireTableau` a déjà lu.
+
+**Un PDF n'a pas de plafond de pages d'office** : `refusDuPdfDepose(octets,
+pagesMax)` n'a plus de valeur par défaut, chaque dépôt dit le sien. Le plafond
+de l'attestation (quatre pages, avec son message) ÉTAIT la valeur d'office : le
+devis de fournisseur de cinq pages était refusé comme une attestation, et la
+première correction passait `null` par-dessus chez l'appelant, laissant le piège
+à tout dépôt neuf. Le devis lu pour le plan d'arrosage
+(`lireLeDevisDuPlanAction`) avait le même défaut : `null` aussi. Le calendrier
+de l'école et les papiers d'un véhicule gardent le plafond de l'attestation,
+désormais écrit en toutes lettres chez eux, et son message qui parle
+d'attestation : le leur reste à trancher (`TODO.md`).
+
+**Un devis plus récent REMPLACE le prix qu'il change, comme une facture**
+(sa réponse du 16 décembre 2026 : *« un devis avec de nouveaux prix remplace
+l'ancien »*). Seule la facture remplaçait : un devis ajoutait, deux prix du même
+article cohabitaient, et le chiffrage proposait le moins cher, parfois le plus
+vieux. `prendreLesLignes` rapproche donc tout document (`rapprocherDuPrix`,
+la condition sur le genre a disparu), et l'écran montre l'ancien prix barré pour
+un devis aussi : sur la fiche, et dans le dépôt depuis la liste quand il range
+le devis chez un fournisseur qu'il a déjà (`prixDe`, les prix de la société
+choisie). Une société créée par ce dépôt n'a rien à confronter (`connus` à
+`null`). « Le plus récent » est le dernier déposé, comme pour la facture : il
+voit l'ancien prix barré avant son appui, et décoche la ligne d'un vieux devis.
+
+Suites : `test-fournisseurs-devis-e2e.ts` (son parcours, la base au centime ;
+vue rouge sur chacun des quatre premiers correctifs ; ses étapes du devis qui
+remplace et du prix tapé, écrites le soir, attendent son accord pour être
+jouées), `test-bandes-d-une-capture.ts`, `test-devis-fournisseur-lu.ts`,
+`test-import-tarifs.ts`, `test-prix-achat.ts` et `test-attestation-deposee.ts`
+(rouges d'abord). Ce qui reste ouvert (la photo ouverte depuis l'assistant, le
+plafond du calendrier et des véhicules) est dans `TODO.md`.
+
+## §715 : Une fonction exportée, un nom, un fichier ; la dette des doublons ne fait que baisser
+
+**Sa demande du 16 décembre 2026 :** *« je veux que la règle pas de doublons et
+pas de rustines passe en priorité. Pour que chaque session, à chaque fois que
+je demande de corriger quelque chose, même si je n'écris pas de corriger à la
+racine, que ça soit une règle stricte. »* Le même jour, quatre des six causes
+d'une journée sur la partie fournisseurs (§714) étaient une règle écrite deux
+fois ou un défaut recouvert, alors que la règle existait en prose (`CLAUDE.md`
+§3 et §4 quater) et que le rappel de la racine était sous les yeux. Plus de
+prose n'aurait rien tenu : la règle devient un contrôle.
+
+**Ce qu'une machine sait lire, et ce qu'elle tient.** Un même nom de fonction
+exporté par deux fichiers de `src/` est soit une même règle recopiée (la rustine
+à fondre), soit deux règles sous un même nom (le piège de l'import du mauvais
+fichier). `scripts/_doublons.mjs` les lit dans l'arbre de TypeScript (une
+déclaration sur trois lignes, un type qui contient « => », un gabarit de texte :
+une expression régulière les aurait devinés), hors noms imposés par Next.js
+(`GET`, `generateMetadata`…). Les fonctions seulement : une constante n'est pas
+une règle, un export par défaut n'a pas de nom.
+
+| | |
+|---|---|
+| `test-pas-de-doublon.ts` | REFUSE dans la batterie (`npm test`) un nom neuf en double, ou une copie de plus d'un doublon connu |
+| `garde-doublons.mjs` | AVERTIT après chaque écriture d'un fichier de `src/` (`PostToolUse`) ; il ne bloque pas, parce qu'un déplacement crée un doublon le temps du geste |
+| `rappel-racine.mjs` | rappelle la règle dès qu'il signale un défaut, avec ou sans « corrige » (vingt tournures relevées dans ses messages) |
+| `test-pas-de-pansement.ts` | ne dit plus « ce lot corrige à la racine » : il ne lit que six marqueurs, et l'affichait sur un lot qui portait deux rustines |
+
+**La dette du 16 décembre (56 noms, 127 fichiers) vit dans `_doublons.mjs`**,
+lue par le test et par le garde : une seule liste, sans quoi le garde se tairait
+sur ce que la batterie refuse. Elle ne peut que baisser, et elle doit dire vrai :
+un doublon fondu qui n'en sort pas rougit aussi. C'est ce compte qu'il voit
+baisser lot après lot.
+
+**Il voit aussi la copie LOCALE** : une fonction non exportée qui porte le nom
+d'une fonction exportée ailleurs (`DETTE_LOCALE`, 55 noms le 16 décembre). C'est
+la forme qu'avait la copie de la dictée : un `montantDeLaLigne` local, en nombres
+à virgule, qui écrivait en base à côté de la règle.
+
+**Ce qu'il ne voit pas**, et qui reste au jugement et à l'inventaire
+(`docs/doublons-et-rustines.md`) : une même règle sous deux noms, un calcul
+recopié en ligne, un `?? 0` devant une valeur qui ne devrait jamais manquer. Le
+document de retour d'un lot porte désormais la colonne « ce que la correction a
+supprimé » (`CLAUDE.md` §2 bis).
+
+**Où vivent les règles fondues par la vague 1** (16 décembre 2026), et ce qui
+s'y branche désormais au lieu d'écrire la sienne :
+
+| La règle | Son seul fichier | Ce qui l'appelle au lieu de la recopier |
+|---|---|---|
+| le montant d'une ligne | `montantDeLaLigne`, `src/lib/montant-de-ligne.ts` | l'écran du devis complet, la dictée, la reprise des prix |
+| un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` | les tarifs, les fournisseurs, les factures hors Cause, les pièces importées |
+| une adresse coupée en rue, code postal et ville | `adresseEnParties`, `src/lib/adresses.ts` (venue de `facture-x.ts`) | Factur-X, la lettre de relance, l'attestation fiscale, les jours travaillés |
+| l'acompte d'un devis en euros | `echeancierDevis`, `src/lib/acomptes-devis.ts` | la ligne des totaux, les phrases sous les notes, et la phrase du réglage sans échéancier |
+| la phrase d'un acompte (« 30 % à la signature ») | `phrasesAcomptes`, et `phrasesDuReglage` pour le réglage seul, `src/lib/acomptes-devis.ts` | le devis (écran, PDF, aperçu des Réglages) et la facture née sans devis |
+
+**Un total voyage en chaîne décimale** (« 1024.35 »), jamais en nombre : c'est
+la conversion `Number(data.totalTtc)` du PDF qui avait fait recalculer
+l'acompte en virgule flottante. `lignesConditionsDevis` ne prend plus qu'une
+chaîne.
+
+
+## §716 : Un fichier que le lot et `main` ont touché tous deux n'a bougé par le lot que si SA part a bougé
+
+**Sa réponse du 16 décembre 2026**, devant une seconde batterie entière : *« tu
+vas pas rejouer une batterie juste pour un truc qui a été modifié. Tu rejoues
+seulement les modifications. »*
+
+**Le défaut.** Après une fusion de `main`, le rattrapage
+(`verifier-ce-qui-a-bouge.ts`) et le garde de `main` (`quiABouge`) rangeaient
+un fichier remué dans « le lot a changé » dès que le lot l'avait touché un
+jour. Une session voisine avait modifié l'écran du devis complet, ses actions
+et le prix d'achat, loin de la part de ce lot : trois fichiers d'argent,
+donc niveau 3, donc la batterie entière, pour du code que seul `main` avait
+apporté et que son propre garde-fou avait déjà mesuré. C'est la boucle du 17
+septembre (§380), revenue par la porte des fichiers partagés.
+
+**La règle.** `cheminsOuLeLotABouge` (`scripts/_niveau-de-risque.mjs`), seule,
+lue par les deux contrôles : un fichier du lot n'a bougé par le lot que si SA
+part, ce qu'il change par rapport à `main`, diffère entre le verdict
+(`base d'alors..commit du verdict`) et maintenant (`base d'aujourd'hui..arbre`).
+Ne s'ignorent que les numéros de ligne et les empreintes de blob
+(`memePartDuLot`) : le contexte et les espaces comptent. Sinon le fichier est
+une rencontre, et la rencontre se rejoue (ses suites, les suites du fond pour
+la gravité venue de `main`).
+
+**Le doute garde le fichier dans le lot** : pas de commit au verdict, git
+muet, une part vide d'un côté (un fichier non suivi ne se lit pas), un
+changement de `main` assez proche pour entrer dans le contexte. Ce sens-là
+coûte une batterie ; l'autre laisserait passer une régression.
+
+**Ce qui a été supprimé** : rien de plus qu'une condition. Les deux contrôles
+gardent leur logique, et l'appartenance au lot ne se décide plus par le seul
+nom du fichier. Rouge d'abord : `test-garde-fusion-main.ts`, « main qui touche
+un fichier du lot, loin de sa part, ne redemande pas la batterie ».
+
 ## §717 : Toute écriture de l'appli se déclare, par une seule porte
 
 **Sa demande du 16 décembre 2026 (son point 1) :** *« éliminer toute rustine

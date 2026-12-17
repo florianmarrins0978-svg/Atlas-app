@@ -111,8 +111,8 @@ async function main() {
   await essai("devis parti sans acompte posé : la phrase qu'il a reçue reste", async () => {
     const lu = await papier({ ...BASE, acomptes: [] });
     assert.ok(!lu.includes("Reste à régler"), "un reste à régler sans acompte");
-    assert.ok(lu.includes("Mode de règlement : 30 % à la commande"), "un devis envoyé a perdu sa phrase");
-    assert.ok(lu.includes("Montant à régler à la commande : 853,20"), "un devis envoyé a perdu son montant");
+    assert.ok(lu.includes("Mode de règlement : 30 % à la signature"), "un devis envoyé a perdu sa phrase");
+    assert.ok(lu.includes("Montant à régler à la signature : 853,20"), "un devis envoyé a perdu son montant");
   });
 
   await essai("un devis d'avant (sans la colonne) sort identique à lui-même", async () => {

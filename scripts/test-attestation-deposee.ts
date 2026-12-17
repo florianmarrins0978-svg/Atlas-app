@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { PDFDocument, PDFName, PDFArray } from "pdf-lib";
 import { deflateSync } from "node:zlib";
 import { refusDuPdfDepose, sansAnnotations } from "../src/server/pdf/attestation-deposee";
+import { ATTESTATION_MAX_PAGES } from "../src/lib/attestation-decennale";
 import { protegerContreModification } from "../src/server/pdf/proteger-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
 
@@ -76,12 +77,12 @@ async function main() {
   console.log("— Le dépôt —");
 
   await cas("une page, ou quatre : acceptée", async () => {
-    assert.equal(await refusDuPdfDepose(await pdfDe(1)), null);
-    assert.equal(await refusDuPdfDepose(await pdfDe(4)), null);
+    assert.equal(await refusDuPdfDepose(await pdfDe(1), ATTESTATION_MAX_PAGES), null);
+    assert.equal(await refusDuPdfDepose(await pdfDe(4), ATTESTATION_MAX_PAGES), null);
   });
 
   await cas("cinq pages : ce n'est plus une attestation", async () => {
-    assert.match((await refusDuPdfDepose(await pdfDe(5))) ?? "", /5 pages/);
+    assert.match((await refusDuPdfDepose(await pdfDe(5), ATTESTATION_MAX_PAGES)) ?? "", /5 pages/);
   });
 
   await cas("sans plafond, un bilan de trente pages passe, et la vérification du PDF reste", async () => {
@@ -89,13 +90,21 @@ async function main() {
     assert.match((await refusDuPdfDepose(new TextEncoder().encode("<html>bilan</html>"), null)) ?? "", /pas un PDF/);
   });
 
+  await cas("aucun plafond par défaut : chaque dépôt dit le sien", async () => {
+    // Le plafond de l'attestation était la valeur d'office : un devis de
+    // fournisseur de cinq pages était refusé comme une attestation (sa fiche,
+    // 16 décembre 2026), et tout dépôt neuf l'aurait hérité sans le dire.
+    // Sans valeur d'office, un appel qui oublie son plafond ne compile pas.
+    assert.equal(refusDuPdfDepose.length, 2, "le plafond de pages a repris une valeur par défaut");
+  });
+
   await cas("ce qui n'est pas un PDF se refuse, quel que soit le type annoncé", async () => {
-    assert.match((await refusDuPdfDepose(new TextEncoder().encode("<html>bonjour</html>"))) ?? "", /pas un PDF/);
+    assert.match((await refusDuPdfDepose(new TextEncoder().encode("<html>bonjour</html>"), ATTESTATION_MAX_PAGES)) ?? "", /pas un PDF/);
   });
 
   await cas("un PDF protégé par un mot de passe se refuse, et le refus dit quoi faire", async () => {
     const protege = await protegerContreModification(await pdfDe(1));
-    assert.match((await refusDuPdfDepose(protege)) ?? "", /protégé par un mot de passe/);
+    assert.match((await refusDuPdfDepose(protege, ATTESTATION_MAX_PAGES)) ?? "", /protégé par un mot de passe/);
   });
 
   console.log("— Le papier —");

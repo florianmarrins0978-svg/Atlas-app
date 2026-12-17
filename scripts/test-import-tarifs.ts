@@ -37,6 +37,37 @@ cas("les formes réelles sont comprises", () => {
   assert.equal(montantLu("400,00 € HT"), "400.00");
 });
 
+cas("un prix à trois décimales s'arrondit au centime le plus proche, jamais en dessous", () => {
+  // **Trouvé le 16 décembre 2026 en éprouvant ses fournisseurs.** Le montant
+  // passait par un nombre à virgule flottante : 1,005 y vaut 1,00499…, et
+  // `toFixed(2)` rendait 1,00. Une pépinière qui facture 0,125 € la pièce
+  // devenait 0,12 € dans ses prix, un centime de perdu par pièce.
+  assert.equal(montantLu("1,005"), "1.01");
+  assert.equal(montantLu("0,125"), "0.13");
+  assert.equal(montantLu("12,345"), "12.35");
+});
+
+cas("le point des milliers à la française se lit, quand la virgule des centimes suit", () => {
+  // **La lecture des pièces importées le savait, celle des tarifs non**
+  // (16 décembre 2026) : deux copies d'une règle, chacune avec son trou. Un
+  // tableur exporté « 1.250,00 » perdait ses lignes de plus de mille euros.
+  assert.equal(montantLu("1.250,00"), "1250.00");
+  assert.equal(montantLu("12.500,50 €"), "12500.50");
+  assert.equal(montantLu("1.250.000,00"), "1250000.00");
+  // Sans virgule, le point reste celui des décimales : 0.125 € la pièce.
+  assert.equal(montantLu("0.125"), "0.13");
+  assert.equal(montantLu("1.25,00"), null);
+});
+
+cas("un montant que la colonne ne peut pas tenir n'est pas un prix", () => {
+  // Le plus étroit des montants qu'elle remplit est un numeric(10,2) : au-delà
+  // de 99 999 999,99 €, l'enregistrement tomberait sur une erreur de base au
+  // lieu d'écarter la ligne en la signalant.
+  assert.equal(montantLu("99 999 999,99"), "99999999.99");
+  assert.equal(montantLu("100 000 000,00"), null);
+  assert.equal(montantLu("99999999,999"), null);
+});
+
 cas("ce qui n'est pas un prix ne devient pas un prix", () => {
   // **Le contrôle central.** Prendre « le premier nombre » ferait entrer 12 €
   // pour « 12/03 » et 400 € pour « 400-500 » — des montants que personne n'a

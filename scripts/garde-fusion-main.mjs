@@ -50,6 +50,7 @@ import { fileURLToPath } from "node:url";
 import {
   FICHIER_VERDICT,
   cheminsDuLot,
+  cheminsOuLeLotABouge,
   commandeDuNiveau,
   dossierDeLaCommande,
   evaluerLeLot,
@@ -297,7 +298,9 @@ process.stdin.on("end", () => {
     // `null` — un verdict d'avant l'empreinte — vaut « on ne sait pas » : le
     // lot passe alors pour inconnu, et l'on remesure. Jamais l'inverse.
     remues: remues ?? ["l'empreinte de la vérification manque"],
-    fichiersDuLot: remues ? fichiersDuLot : null,
+    // Un fichier que le lot a touché ET que `main` a changé n'a bougé par le
+    // lot que si SA part a bougé (16 décembre 2026, `cheminsOuLeLotABouge`).
+    fichiersDuLot: remues ? cheminsOuLeLotABouge(RACINE, verdict?.commit, fichiersDuLot) : null,
     mainABouge,
     reponses: lireLesReponses(),
     base,

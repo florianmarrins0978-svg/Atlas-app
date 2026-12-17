@@ -24,13 +24,17 @@ import {
   Intertitre,
   Reference,
   ZoneQuiGrandit,
-  montantDeLaLigne,
   nombre,
   normaliser,
 } from "./ChampsDuDevis";
+// **L'écran compte une ligne comme le serveur l'enregistre** (16 décembre
+// 2026). Il avait sa copie, en nombres à virgule : 12,50 × 17,33 € s'affichait
+// 216,62 € quand le devis enregistré et son PDF disaient 216,63 €, et le total
+// de l'écran pouvait ne pas être celui du document qui part.
+import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { DescriptionMiseEnForme } from "./DescriptionMiseEnForme";
 import { adressesDuDocument } from "@/lib/adresses";
-import { enEuros } from "@/lib/euros";
+import { enEuros, sommeDesMontants } from "@/lib/euros";
 import { chiffreLisible } from "@/lib/chiffre-saisi";
 import { recalerLesLignes } from "@/lib/recaler-sur-la-base";
 import { jourNumerique } from "@/lib/jour";
@@ -790,7 +794,7 @@ export default function DevisCompletClient(props: Props) {
   const dontMainDoeuvre = mainDoeuvreDesLignes(
     lignesVisibles.map((l) => ({
       mainDoeuvre: l.mainDoeuvre,
-      montant: montantDeLaLigne(l).toFixed(2),
+      montant: montantDeLaLigne(l.quantite, l.prixUnitaire),
       partMainDoeuvre: l.partMainDoeuvre,
     }))
   );
@@ -832,7 +836,7 @@ export default function DevisCompletClient(props: Props) {
   const lignesAJuger = lignesVisibles.map((l) => ({
     id: l.id,
     libelle: l.libelle,
-    montant: montantDeLaLigne(l).toFixed(2),
+    montant: montantDeLaLigne(l.quantite, l.prixUnitaire),
     aChiffrer: l.aChiffrer,
   }));
   const refusDePrix = lignesEnAttenteDePrix(lignesAJuger);
@@ -844,7 +848,7 @@ export default function DevisCompletClient(props: Props) {
   const sansTvaDuDevis = props.sousTraitance || props.franchise !== null;
   const totaux = totauxAvecReduction(
     lignesDeLaPiece(
-      lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l).toFixed(2), tauxTva: l.tauxTva })),
+      lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), tauxTva: l.tauxTva })),
       sansTvaDuDevis
     ),
     String(nombre(tauxTva)),
@@ -858,7 +862,7 @@ export default function DevisCompletClient(props: Props) {
   // retirée, la phrase part aussi (sa décision du 7 octobre 2026).
   const conditionsImprimees = lignesConditionsDevis(
     lireConditions(props.conditionsReglees),
-    totalHt + totalTva,
+    (totalHt + totalTva).toFixed(2),
     phrasesAcomptesDuDevis(props.statut, acomptes, (totalHt + totalTva).toFixed(2)),
     estUnClientProfessionnel(props.client.nom, props.client.civilite)
   );
@@ -1148,8 +1152,8 @@ export default function DevisCompletClient(props: Props) {
   /** Ce qu'un travail vaut sans la part de son équipe : ce qu'il redeviendra quand elle change. */
   const sansSaMainDoeuvre = (l: Ligne) =>
     Number(
-      sansLaPartDeSonEquipe({ quantite: l.quantite, montant: montantDeLaLigne(l).toFixed(2), partMainDoeuvre: l.partMainDoeuvre, joursMainDoeuvre: l.joursMainDoeuvre })
-        ?.montant ?? montantDeLaLigne(l)
+      sansLaPartDeSonEquipe({ quantite: l.quantite, montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre, joursMainDoeuvre: l.joursMainDoeuvre })
+        ?.montant ?? montantDeLaLigne(l.quantite, l.prixUnitaire)
     );
 
   /** Les travaux que le serveur a rendus à leur prix sans la part de son équipe. */
@@ -2115,12 +2119,12 @@ export default function DevisCompletClient(props: Props) {
               {/* **« À chiffrer » n'est pas « 0,00 € ».** Un zéro se lit
                   « gratuit », et le devis pouvait partir ainsi (26 août 2026).
                   Dès qu'il pose un montant, l'état tombe de lui-même. */}
-              {ligneAttendSonPrix({ libelle: l.libelle, montant: montantDeLaLigne(l).toFixed(2), aChiffrer: l.aChiffrer }) ? (
+              {ligneAttendSonPrix({ libelle: l.libelle, montant: montantDeLaLigne(l.quantite, l.prixUnitaire), aChiffrer: l.aChiffrer }) ? (
                 <span className="text-[16px]" style={{ color: colors.or }}>
                   à chiffrer
                 </span>
               ) : (
-                <span className="text-[16px]">{enEuros(montantDeLaLigne(l))}</span>
+                <span className="text-[16px]">{enEuros(montantDeLaLigne(l.quantite, l.prixUnitaire))}</span>
               )}
             </Cellule>
             </>
@@ -2131,9 +2135,9 @@ export default function DevisCompletClient(props: Props) {
                 ne s'expliquerait plus. La même règle que « dont » (bornée au
                 montant de la ligne). Sur SA ligne, sous le montant : posée
                 dans la cellule, elle écrasait le libellé « Montant HT ». */}
-            {!l.mainDoeuvre && mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l), partMainDoeuvre: l.partMainDoeuvre }).greaterThan(0) && (
+            {!l.mainDoeuvre && mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre }).greaterThan(0) && (
               <p className="text-right text-[13px] sm:col-span-5" style={{ color: colors.inkSoft, marginTop: -6, marginBottom: 6 }} data-atlas="part-main-doeuvre">
-                dont {enEuros(mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l), partMainDoeuvre: l.partMainDoeuvre }).toNumber())} de main d’œuvre
+                dont {enEuros(mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre }).toNumber())} de main d’œuvre
               </p>
             )}
 
@@ -2204,9 +2208,11 @@ export default function DevisCompletClient(props: Props) {
             <span>Sous-total HT</span>
             <span style={{ color: colors.ink }}>
               {enEuros(
-                categorie.lignes
-                  .filter((l) => !retraits.estRetire(l.id))
-                  .reduce((somme, l) => somme + montantDeLaLigne(l), 0)
+                sommeDesMontants(
+                  categorie.lignes
+                    .filter((l) => !retraits.estRetire(l.id))
+                    .map((l) => montantDeLaLigne(l.quantite, l.prixUnitaire))
+                )
               )}
             </span>
           </div>
@@ -2556,7 +2562,7 @@ export default function DevisCompletClient(props: Props) {
         ouverte={feuille === "remise"}
         // Les totaux de l'écran, la remise en plus : la même règle que le
         // devis posé (`totauxAvecReduction`), donc le même chiffre ensuite.
-        lignes={lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l).toFixed(2), tauxTva: l.tauxTva }))}
+        lignes={lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), tauxTva: l.tauxTva }))}
         tauxDuDocument={String(nombre(tauxTva))}
         onAppliquer={(taux) => {
           setFeuille(null);

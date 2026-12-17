@@ -139,11 +139,16 @@ batterie entière.
 | Ce qui a bougé depuis le verdict | Ce qu'il faut jouer |
 |---|---|
 | rien, au contenu près | **rien** — la fusion s'ouvre, même après une fusion |
-| un fichier **du lot** | le contrôle de son niveau |
-| **seulement** ce que `main` a apporté | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` |
+| la **part du lot** dans un fichier | le contrôle de son niveau |
+| **seulement** ce que `main` a apporté, même dans un fichier que le lot touche aussi | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` |
 
 Le garde-fou nomme lui-même le complément dans son refus : il n'y a plus à s'en
 souvenir au bout de trois heures. `ARCHITECTURE.md` §380.
+
+**Un fichier que le lot et `main` ont touché tous deux** (16 décembre 2026,
+*« tu rejoues seulement les modifications »*) : c'est la part du lot qui
+décide, jamais le nom du fichier (`cheminsOuLeLotABouge`, `ARCHITECTURE.md`
+§716). Dans le doute, il reste au lot.
 
 ## Un rouge CORRIGÉ se rejoue seul — 17 septembre 2026, 23 h
 

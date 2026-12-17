@@ -107,6 +107,12 @@ export type EcheancierDevis = {
   reste: string;
   /** « Reste à régler après acompte », au pluriel dès le deuxième. */
   libelleReste: string;
+  /**
+   * Un solde tombe à la réception de la facture : le dernier taux cumulé
+   * n'atteint pas 100 %. Il se lit sur le TAUX, jamais sur le reste : l'aperçu
+   * des Réglages n'a pas de total, et un reste de 0,00 € y effaçait le solde.
+   */
+  soldeAReception: boolean;
 };
 
 /**
@@ -136,10 +142,12 @@ export function echeancierDevis(
     };
   });
   const reste = Decimal.max(0, ttc.minus(dejaVerse)).toFixed(2);
+  const dernierTaux = cumules.length ? cumules[cumules.length - 1] : "0";
   return {
     lignes,
     reste,
     libelleReste: `Reste à régler après acompte${lignes.length > 1 ? "s" : ""}`,
+    soldeAReception: new Decimal(dernierTaux).lessThan(100),
   };
 }
 
@@ -178,19 +186,40 @@ export function libelleLigneAcompte(ligne: LigneAcompte): string {
  */
 export function modeDeReglement(echeancier: EcheancierDevis): string | null {
   if (echeancier.lignes.length === 0) return null;
-  const solde = new Decimal(echeancier.reste).greaterThan(0);
   const etapes = echeancier.lignes.map((l) => `${l.tauxCumule} % ${l.moment}`);
-  return `Mode de règlement : ${etapes.join(", ")}${solde ? ", solde à réception de la facture" : ""}.`;
+  return `Mode de règlement : ${etapes.join(", ")}${echeancier.soldeAReception ? ", solde à réception de la facture" : ""}.`;
 }
 
 export function phrasesAcomptes(echeancier: EcheancierDevis): string[] {
   if (echeancier.lignes.length === 0) return [];
-  const solde = new Decimal(echeancier.reste).greaterThan(0);
   return [
     modeDeReglement(echeancier) as string,
     ...echeancier.lignes.map((l) => `Montant à régler ${l.moment} : ${enEuros(l.montant)}`),
-    ...(solde ? [`Solde restant à régler : ${enEuros(echeancier.reste)}`] : []),
+    ...(echeancier.soldeAReception ? [`Solde restant à régler : ${enEuros(echeancier.reste)}`] : []),
   ];
+}
+
+/**
+ * Les phrases du RÉGLAGE seul, quand le devis n'a pas d'échéancier à lui :
+ * l'aperçu des Réglages, un devis parti avant les acomptes posés, une facture
+ * née sans devis. **Ce sont celles de l'échéancier**, d'un acompte au taux du
+ * réglage : la phrase du réglage avait sa propre rédaction, et elle disait « à
+ * la commande » quand l'échéancier disait « à la signature », « 33.33 % » pour
+ * « 33,33 % », un acompte arrondi autrement (16 décembre 2026, sa décision :
+ * *« on garde à la signature »*).
+ *
+ * Sans total, le mode seul : un montant inventé à cet endroit finirait imprimé.
+ */
+export function phrasesDuReglage(
+  tauxReglage: string | number | null | undefined,
+  totalTtc?: string
+): string[] {
+  const acompte = acompteDOffice(tauxReglage);
+  if (!acompte) return [];
+  const echeancier = echeancierDevis([acompte], totalTtc ?? "0");
+  if (totalTtc !== undefined) return phrasesAcomptes(echeancier);
+  const mode = modeDeReglement(echeancier);
+  return mode ? [mode] : [];
 }
 
 /**

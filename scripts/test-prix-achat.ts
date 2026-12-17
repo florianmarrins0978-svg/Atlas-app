@@ -21,6 +21,7 @@ import {
   prixDUneLigneDictee,
   type PrixAchatCandidat,
 } from "../src/lib/prix-achat";
+import { montantLu } from "../src/lib/import-tarifs";
 
 // Ses règles du 18 et du 19 octobre 2026 (`src/lib/prix-achat.ts`), avec ses
 // chiffres à lui : le sac de ciment acheté 8 €, sa marge de 30 % (le
@@ -262,6 +263,19 @@ test("le rond d'une société porte les lettres de ses mots à majuscule, jamais
   assert.equal(initialesDeLaSociete("Écorces et Bois"), "ÉB");
   assert.equal(initialesDeLaSociete("pépinière rivière"), "PR");
   assert.equal(initialesDeLaSociete("   "), "?");
+});
+
+test("un prix tapé à la main se lit comme un prix lu sur un devis : zéro refusé, « 8 € » lu", () => {
+  // Sa fiche du 16 décembre 2026 : le prix tapé passait par une autre règle
+  // que le prix lu (`lirePrixHt`, supprimée). Elle prenait 0,00 €, que le
+  // chiffrage aurait proposé comme le moins cher, et refusait « 8 € ». Le prix
+  // tapé passe désormais par `montantLu` (`ajouterPrixAction`).
+  assert.equal(montantLu("0"), null);
+  assert.equal(montantLu("0,00"), null);
+  assert.equal(montantLu("8 €"), "8.00");
+  assert.equal(montantLu("8,90 € HT"), "8.90");
+  assert.equal(montantLu("0,125"), "0.13");
+  assert.equal(montantLu("sur devis"), null);
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

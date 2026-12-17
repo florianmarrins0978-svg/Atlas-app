@@ -258,6 +258,10 @@ cas("le montant acquitté, ses moyens, le lieu et la date", () => {
   assert.equal(PAPIER.lieuEtDate, "Angers, le 12 janvier 2027");
   const sansVille = contenuDeLAttestationFiscale({ ...ORGANISME, adresse: "Le Bourg" }, VASSEUR, CALCUL, "2027-01-12");
   assert.equal(sansVille.lieuEtDate, "Le 12 janvier 2027");
+  // La lecture de la lettre de relance, partagée : elle perdait la ville
+  // d'une adresse finie par « , France » (16 décembre 2026).
+  const avecPays = contenuDeLAttestationFiscale({ ...ORGANISME, adresse: "2 place du Ralliement, 49000 Angers, France" }, VASSEUR, CALCUL, "2027-01-12");
+  assert.equal(avecPays.lieuEtDate, "Angers, le 12 janvier 2027");
 });
 
 cas("aucun repli d'écran ne part sur le papier", () => {

@@ -188,7 +188,7 @@ async function main() {
     // conditions »* : le papier ne réclame plus ce que l'écran a retiré.
     const notes = lisible((await page.locator('[data-atlas="conditions-imprimees"]').allInnerTexts()).join("\n"));
     assert.ok(!notes.includes("Mode de règlement"), `un acompte retiré reste dans les notes :\n${notes}`);
-    assert.ok(!notes.includes("à la commande"), `un acompte retiré reste dans les notes :\n${notes}`);
+    assert.ok(!notes.includes("à la signature"), `un acompte retiré reste dans les notes :\n${notes}`);
   });
 
   // Le réglage revient à ce qu'il était : cette suite ne laisse rien derrière elle.

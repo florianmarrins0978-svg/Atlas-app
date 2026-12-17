@@ -5,7 +5,6 @@ import {
   formatDuFichier,
   fusionnerLectures,
   lireChampsDuTexte,
-  montantLu,
   refusDeLEnvoi,
   relireReponseIA,
   RIEN_LU,
@@ -15,6 +14,7 @@ import {
   statutApresLecture,
 } from "../src/lib/import-pieces";
 import { planDeRangement } from "../src/lib/import-tableau";
+import { montantLu } from "../src/lib/import-tarifs";
 import { CIVILITES, categorieDuClient } from "../src/lib/civilite";
 import { entreesDuZip, lireEntree, ZipIllisible } from "../src/lib/lire-zip";
 import { ecrireArchiveZip } from "../src/lib/archive-zip";
@@ -149,7 +149,16 @@ async function main() {
   await cas("les montants à la française", () => {
     assert.equal(montantLu("1 250,00"), "1250.00");
     assert.equal(montantLu("1.250,00"), "1250.00");
-    assert.equal(montantLu("12,5"), null);
+  });
+
+  // **Une seule lecture d'un montant, celle des tarifs** (16 décembre 2026).
+  // Les pièces importées avaient leur copie, qui exigeait deux décimales : un
+  // devis imprimé « 1 250 € » ou lu « 12,5 » par l'IA arrivait sans montant,
+  // alors que la même cellule passait dans les tarifs.
+  await cas("le total lu par l'IA se lit comme un prix de tarif, centimes écrits ou non", () => {
+    const r = relireReponseIA('{"genre":"devis","montant_ttc":"1 250 €","montant_ht":"12,5"}');
+    assert.equal(r?.montantTtc, "1250.00");
+    assert.equal(r?.montantHt, "12.50");
   });
 
   console.log("\nLe nom du client, quelle que soit son écriture (3 novembre 2026)");

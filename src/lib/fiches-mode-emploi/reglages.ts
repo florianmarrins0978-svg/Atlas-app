@@ -395,10 +395,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     motsCles: ["validite", "acompte", "delai", "paiement", "jours", "pourcentage", "condition", "devis", "facture"],
     geste:
       "Ouvrez « Ce qui s'imprime sur le devis », allumez l'interrupteur de la ligne voulue, puis écrivez le chiffre : " +
-      "« Durée de validité », « Acompte à la commande » ou « Délai de paiement ».",
+      "« Durée de validité », « Acompte » ou « Délai de paiement ».",
     reserve: "Les documents déjà faits ne changent pas.",
     source: "src/app/reglages/documents/conditions/ConditionsClient.tsx",
-    preuves: ["Durée de validité", "Acompte à la commande", "Délai de paiement"],
+    preuves: ["Durée de validité", "Acompte", "Délai de paiement"],
     ailleurs: [{ source: "src/lib/rubriques-reglages.ts", preuves: ["Ce qui s'imprime sur le devis"] }],
   },
   {

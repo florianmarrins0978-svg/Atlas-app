@@ -3,7 +3,7 @@
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
-import { refusDeLAttestation } from "@/lib/attestation-decennale";
+import { ATTESTATION_MAX_PAGES, refusDeLAttestation } from "@/lib/attestation-decennale";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -51,7 +51,7 @@ export async function deposerAttestationAction(
     let lus: Buffer;
     if (mime === "application/pdf") {
       const octets = new Uint8Array(await fichier.arrayBuffer());
-      const refusPdf = await refusDuPdfDepose(octets);
+      const refusPdf = await refusDuPdfDepose(octets, ATTESTATION_MAX_PAGES);
       if (refusPdf) return { ok: false, raison: refusPdf };
       lus = Buffer.from(octets);
       const objet = await enregistrerObjet(dossier, lus, ".pdf", mime);

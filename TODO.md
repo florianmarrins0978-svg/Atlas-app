@@ -56,6 +56,10 @@ Le cas « une photo couchée par son téléphone se range debout » tombe sur «
 
 Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
 
+## ⏳ `test-dossiers-comptables-e2e` ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 16 décembre 2026 à 23 h 27 UTC) : NON CORRIGÉ
+
+Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil.
+
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
 Sa demande : *« fais un check-up complet de l'application »*, après le ticket de gasoil qui ne se lisait plus. Le détail : `docs/bilan-production-scaleway.md`. Corrigé dans le lot : la clé de la photo du ticket rangée sur S3 sous une forme que l'enregistrement refusait (§709, cause probable de son ticket), un compte vide chez Anthropic ou OpenAI se dit pour ce qu'il est et un refus du fournisseur ne se compte plus à l'artisan (§708), le défi de Face ID scellé (§710), `test-personne-db` rejoint la CI. Reste :
@@ -76,6 +80,33 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 ## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
+
+## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, LA VAGUE 2 RESTE
+
+Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de reprise : `docs/prompt-doublons-et-rustines.md`. L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
+
+| | |
+|---|---|
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11 (`ARCHITECTURE.md` §715) |
+| ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
+| ~~la vague 1, argent~~ | **close le 16 décembre à cinq fusions** : le montant d'une ligne, la lecture d'un montant écrit (`montantLu`), la ville d'une adresse (`adresseEnParties`, `src/lib/adresses.ts`), l'acompte du réglage (`echeancierDevis`), sa phrase (`phrasesDuReglage`, « à la signature », sa décision). `docs/vague-1-argent.md` |
+| ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
+| la suite | vague 2, argent encore : les dix premiers cas de `docs/doublons-et-rustines.md` (le chiffrage dont HT plus TVA ne fait pas le TTC, le paiement écrit en nombre à virgule, le prix « 1 234,56 » devenu 0, le ticket « 12/03 » lu 1 203 €, les treize lectures d'un montant tapé). Puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
+| ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`**, avec le lot des devis reçus : suites base 722/722, navigateur 246/247 (le seul rouge, le logo ci-dessous, vert rejoué sur `main` et sur le lot), connexion derrière un proxy verte (`docs/vague-1-argent.md` §6) |
+| le logo, une fois rouge | `test-placer-mon-logo-e2e.ts`, cas « une photo couchée par son téléphone se range debout » : rouge une fois dans la batterie du 16 décembre (la photo pas en base à temps), vert rejoué sur `main` et sur le lot. Intermittent : chercher si `attendreEnBase` attend assez sous charge, ou si le redressement de la photo (`aace9d6`) ralentit l'envoi. Ne pas le classer « capricieux » sans l'avoir compris |
+
+## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : SUR `main`, TROIS RESTES
+
+Le lot (`ARCHITECTURE.md` §714, `docs/lot-fournisseurs-devis-recus.md`) est sur `main` depuis le 16 décembre, avec la vague 1 des doublons : sa suite navigateur verte seule (15 contrôles), puis la batterie entière sur son « oui » (`docs/vague-1-argent.md` §6). Sa réponse du soir est codée (*« un devis avec de nouveaux prix remplace l'ancien »*), et les deux corrections qui n'étaient pas à la racine ont été reprises (une seule règle d'un prix, plus de plafond de pages d'office). Ce qui reste :
+
+| | |
+|---|---|
+| ~~sa décision~~ | ~~deux devis du même fournisseur, deux prix~~ **sa réponse du 16 décembre au soir : un devis plus récent remplace l'ancien.** Codé (`prendreLesLignes`, l'ancien barré à l'écran) |
+| ~~le prix tapé~~ | ~~0,00 € passe, « 8 € » refusé~~ **corrigé le 16 décembre** : `lirePrixHt` supprimée, `montantLu` partout |
+| ~~l'arrosage~~ | ~~devis fournisseur au plafond d'une attestation~~ **corrigé le 16 décembre** : `refusDuPdfDepose(brut, null)`, plus de valeur d'office |
+| l'assistant | `pieceDuFournisseur` ouvre encore la PHOTO d'un devis reçu dans `VisionneusePhoto`, sans zoom ni découpe des bandes ; le PDF passe déjà par la visionneuse. La racine est `VisionneusePhoto` elle-même (aucun zoom, six écrans : chantier, retours, fiche de sécurité…) : un geste neuf sur six écrans, donc sa planche d'abord |
+| le calendrier, les véhicules | `src/app/reglages/actions.ts` (calendrier de l'école) et `src/app/reglages/vehicules/actions.ts` gardent le plafond de l'attestation (4 pages) et son message « une attestation en tient une ou deux », écrits chez eux depuis le 16 décembre. Leur plafond est à trancher avec lui |
+| le journal | un écran revisité PLUS LOIN (accueil, fiche, devis, fiche, document) : revenu du document par la flèche, l'atterrissage coupe à la première visite de la fiche, et la flèche suivante saute le devis. Défaut d'avant ce lot (`journalJusquACetEcran` prend la première jumelle) ; ce lot n'a réglé que les traces consécutives |
 
 ## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 

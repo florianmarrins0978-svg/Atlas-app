@@ -190,7 +190,7 @@ async function main() {
       "Moyens de paiement acceptés : virement, chèque.",
     ]);
     // Sans devis : la phrase du réglage.
-    assert.equal(lignesConditionsFacture(c, null, null)[0], "Mode de règlement : 30 % à la commande, solde à réception de la facture.");
+    assert.equal(lignesConditionsFacture(c, null, null)[0], "Mode de règlement : 30 % à la signature, solde à réception de la facture.");
   });
 
   console.log("\n=== Le papier, sur les deux pièces ===\n");

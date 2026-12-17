@@ -101,7 +101,7 @@ async function main() {
     const texte = await papierDeLaFacture(ctx, facture);
     assert.ok(texte.includes("Terrasse bois"), "le papier de la facture n'a pas été lu");
     assert.ok(!texte.includes("Mode de règlement"), "la facture réclame l'acompte retiré du devis");
-    assert.ok(!texte.includes("à la commande"), "la facture réclame l'acompte retiré du devis");
+    assert.ok(!texte.includes("à la signature"), "la facture réclame l'acompte retiré du devis");
   });
 
   await test("acompte gardé : le devis parti et sa facture le disent", async () => {
