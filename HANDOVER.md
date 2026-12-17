@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## UN ÉTAT SEMÉ PAR LE SERVEUR LE SUIT : `useSuitLeServeur` (17 décembre 2026)
+
+`ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`. L'écran du devis sème ses lignes, son client, l'adresse du chantier et l'émetteur par `useSuitLeServeur` (`src/components/atlas/useSuitLeServeur.ts`) ; la règle vit dans `recalerSurLaBase` (`src/lib/recaler-sur-la-base.ts`). **Un état neuf qui copie une valeur du serveur passe par ce crochet**, jamais par `useState(props.x)` seul ni par un `useEffect` qui recopie : le premier laisse la case touchée réécrire l'ancienne valeur, le second efface ce que le doigt écrit. Le test qui le tient : `scripts/test-devis-ouvert-suit-la-base-e2e.ts`.
+
 ## SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : LES ÉCRITURES DÉCLARÉES, LE PARTENAIRE APRÈS LA DICTÉE, LA LIGNE PAR CHAQUE PORTE, LE TÉLÉCHARGEMENT
 
 `ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`. Avant d'y toucher :
@@ -8,7 +12,7 @@
 - **une action qui pose ou retire le cookie de session ne déclare pas** : Next.js relit déjà l'écran, et la déclaration le restreindrait (la raison `COOKIE` du contrôle) ;
 - **pas de `router.refresh()` ni de `location.reload()` après une action qui déclare** : ils redemandaient l'écran une seconde fois. Ceux qui restent ont une raison écrite à côté : après un `fetch` vers une route (une route ne déclare pas), une attente qui relit, un écran de secours ;
 - **hors d'un serveur Next, la déclaration ne fait rien** (`NEXT_RUNTIME` absent) : les suites base appellent les actions comme des fonctions ;
-- **un écran qui garde ses valeurs dans un `useState` ne les relit PAS après la déclaration** : la déclaration sert le RETOUR (l'écran remonte, et relit). Une écriture faite pendant que l'écran est ouvert (l'assistant) doit lui être rendue : l'écran du devis le fait pour ses LIGNES par `recalerLesLignes` (`src/lib/recaler-sur-la-base.ts`, §718), champ par champ, sans jamais toucher à ce que le doigt écrit. Le client, l'adresse et l'émetteur du même écran ne sont pas encore recalés (`TODO.md`) ;
+- **un écran qui garde ses valeurs dans un `useState` ne les relit PAS après la déclaration** : la déclaration sert le RETOUR (l'écran remonte, et relit). Une écriture faite pendant que l'écran est ouvert (l'assistant) doit lui être rendue : l'écran du devis le fait pour ses lignes, son client, l'adresse du chantier et l'émetteur par **un seul crochet, `useSuitLeServeur`** (`src/components/atlas/useSuitLeServeur.ts`, §720), qui applique une seule règle, `recalerSurLaBase` (`src/lib/recaler-sur-la-base.ts`) : ce qui a changé au serveur entre, ce que le doigt a écrit reste. **Un état neuf semé par le serveur passe par ce crochet, jamais par un `useState(props.x)` ni par un `useEffect` qui recopie** : semé une fois, il laisse la case touchée réécrire l'ancienne valeur par-dessus une écriture faite ailleurs (vu le 17 décembre, `test-devis-ouvert-suit-la-base-e2e`) ;
 - **une ligne ajoutée par l'écran du devis passe par `avecLaLigne`** : le rendu neuf du serveur peut l'avoir apportée avant la réponse du geste ; un `[...cur, ligne]` la doublerait ;
 - **la main d'œuvre d'un partenaire se règle par les mêmes pièces dans la feuille et après la dictée** (`PartenairesDeLaMainOeuvre.tsx`, `partenaireALEcran`, `relirePartenaire`, §719). Une troisième porte prend ces pièces, jamais une copie ;
 - **le téléchargement qui avait rougi une fois sur sept** : voir `docs/lot-quatre-points.md`, point 4.

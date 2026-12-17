@@ -1,6 +1,16 @@
 # Prochaines tâches
 
-## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : BATTERIE VERTE, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS SUR L'ÉCRAN DU DEVIS
+## ⏳ LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : CODÉ, BATTERIE À JOUER APRÈS CELLE DE LA SESSION 7, PUIS `main`
+
+`ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis), **une fois la batterie de la session 7 entièrement finie** (sa consigne du 17 décembre), puis `main` |
+| fait | `useSuitLeServeur` et `recalerSurLaBase` : les lignes, le client, l'adresse du chantier et l'émetteur suivent chaque rendu du serveur ; rouge d'abord (`test-devis-ouvert-suit-la-base-e2e`), et la perte prouvée : sa case touchée réécrivait l'ancienne valeur en base |
+| les autres écrans | le planning (`absencesRendues`) et les écrans qui sèment un état depuis le serveur ne sont pas passés au crochet : chacun avec un test rouge d'abord, s'il s'y trouve une écriture faite ailleurs pendant qu'il est ouvert |
+
+## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : BATTERIE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`.
 
@@ -10,7 +20,7 @@
 | point 1 | toute écriture se déclare (`declarerLEcriture`), contrôle sur tous les fichiers d'action (§717) |
 | point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
 | point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
-| même défaut, reste de l'écran du devis | le client, l'adresse du chantier et l'émetteur y vivent aussi dans des états semés une fois ; l'assistant sait changer les deux premiers (`modifier_client`, `modifier_adresse_chantier`) et l'écran les montrerait d'avant jusqu'au rechargement. La règle à trois termes de `recalerLesLignes` vaut pour une valeur seule ; à étendre avec une suite qui rougit d'abord |
+| ~~même défaut, reste de l'écran du devis~~ | **codé le 17 décembre 2026** (§720, l'entrée ci-dessus) |
 | point 4, non reproduit | `test-telecharger-document-e2e` rejoué 70 fois le 17 décembre (20 au calme, 20 sous charge, 30 trois à la fois) : 0 rouge. Rien n'est corrigé. Hypothèse (confiance moyenne) : le test lit « Un instant… » une seule fois, à l'instant du fichier parti, sans attendre. S'il retombe : garder son journal entier, le rejouer seul, puis rouge d'abord |
 
 ## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS

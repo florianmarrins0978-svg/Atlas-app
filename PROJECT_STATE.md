@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER APRÈS CELLE DE LA SESSION 7
+
+Le client, l'adresse du chantier et l'émetteur de l'écran du devis suivent chaque rendu du serveur, comme ses lignes : un seul crochet (`useSuitLeServeur`), une seule règle (`recalerSurLaBase`, §720). Avant, la case touchée réécrivait l'ancienne valeur par-dessus une écriture de l'assistant ou d'un autre appareil. Document : `docs/lot-devis-ouvert-suit-la-base.md`.
+
 ## SES QUATRE POINTS DU 16 DÉCEMBRE 2026 (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Sa demande : les points 2, 4, 1 et 3 d'une seule batterie, sans rustine. Point 1 : toute écriture de l'appli se déclare par `declarerLEcriture()` (§717), le contrôle lit tous les fichiers d'action, près de quatre-vingts relectures qui compensaient sont retirées. Point 2 : la marge et les gars du partenaire après la dictée, par les pièces de la feuille (§719). Point 3 : la ligne perdue rejouée par quatre portes ; celle de l'assistant n'entrait pas à l'écran du devis ouvert, recalé désormais sur chaque rendu du serveur (`recalerLesLignes`, §718). Point 4 et chiffres : `docs/lot-quatre-points.md`. Batterie unique : 725 sur 725 suites base, 251 sur 252 navigateur, connexion derrière un proxy ; le rouge (`test-placer-mon-logo-e2e`) est celui de `main`, même sort des deux côtés.

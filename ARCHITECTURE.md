@@ -41800,10 +41800,9 @@ Next.js) : l'identifiant en base de la ligne ouverte est donc connu avant le
 recalage. Si Next.js inversait cet ordre, la ligne ouverte apparaîtrait deux
 fois ; `scripts/test-ligne-ouverte-devis-e2e.ts` le verrait.
 
-**Ce qui reste, et n'est pas dans le lot.** Le même écran garde aussi le
-client, l'adresse du chantier et l'émetteur dans des états à lui ; l'assistant
-sait changer les deux premiers (`modifier_client`, `modifier_adresse_chantier`).
-La règle est prête ; l'étendre est inscrit dans `TODO.md`.
+**Ce qui restait, réglé le 17 décembre 2026 (§720).** Le même écran gardait
+aussi le client, l'adresse du chantier et l'émetteur dans des états à lui. La
+règle a été étendue à eux, par un seul crochet.
 
 ## §719 : Un partenaire se règle par les mêmes pièces dans la feuille et après la dictée
 
@@ -41825,3 +41824,49 @@ marge pour les deux chemins ; chacun garde ses phrases (la feuille dit
 **Noms choisis contre le contrôle des doublons (§715).** `Rang` et `Compteur`
 existent en local dans cinq autres écrans, avec d'autres formes ; exportés
 sous ce nom, ils seraient devenus des copies locales d'un nom exporté.
+
+## §720 : Un état semé par le serveur le suit, par un seul crochet et une seule règle
+
+**Le reste de son point 3 (17 décembre 2026).** §718 recalait les LIGNES du
+devis ; l'en-tête vivait encore dans des états semés une fois : le client, l'adresse du
+chantier, l'émetteur. `scripts/test-devis-ouvert-suit-la-base-e2e.ts`, vu
+rouge sur l'ancien code : le téléphone du client corrigé par l'assistant,
+devis ouvert, restait vide à l'écran ; le téléphone de l'entreprise et
+l'adresse du chantier changés sur un autre appareil restaient les anciens au
+geste suivant. **Et c'était une perte, pas un retard** : chaque case renvoie
+sa valeur en la quittant (`ChampNu`, `onBlur`). Une copie du test sans les
+assertions d'écran l'a montré : sa case touchée réécrivait le téléphone vide
+par-dessus celui de l'assistant, et l'ancien numéro de l'entreprise par-dessus
+le neuf.
+
+**La racine est la même que §718, et elle a une seule réponse.**
+`recalerSurLaBase` (`src/lib/recaler-sur-la-base.ts`) porte la règle à trois
+termes pour toute valeur : une valeur seule, un objet champ par champ, une
+liste entière. `recalerLesLignes` s'en sert pour chaque ligne, en plus de sa
+règle d'ordre. `useSuitLeServeur` (`src/components/atlas/useSuitLeServeur.ts`)
+porte le suivi du rendu neuf : l'état se sème au premier rendu, puis se recale
+PENDANT chaque rendu où la valeur reçue change d'identité. L'écran du devis
+l'emploie pour ses lignes, son client, l'adresse du chantier et l'émetteur.
+
+**Ce que la correction a supprimé.** Le suivi des lignes écrit à la main dans
+l'écran (`lignesRendues`, son `if` pendant le rendu) : il passe par le crochet.
+`recalerUneLigne` : fondue dans la règle générale, sans son cas particulier de
+l'identifiant (le serveur rend le même identifiant des deux côtés, le champ ne
+bouge donc jamais). `ibanEnregistre`, la copie à l'écran du dernier IBAN
+accepté : c'est maintenant le serveur qui le dit (`props.emetteur.iban`), puisque
+l'écriture acceptée se déclare et qu'une écriture refusée ne change rien.
+
+**Écarté, et pourquoi.** Une règle par case, ou un `useEffect` qui recopie la
+valeur reçue : la recopie efface ce que le doigt écrit (le quatrième cas du
+test le tient), et un effet repeint deux fois. Recharger la page après
+l'assistant : un pansement, qui laissait la case touchée réécrire l'ancienne
+valeur.
+
+**La limite, dite.** Une case que l'écran a écrite autrement que le serveur ne
+la range reste « écartée » du serveur : un changement fait ailleurs ensuite n'y
+entrerait pas avant le rechargement. Aujourd'hui, seul l'émetteur range autrement
+ce qu'on tape : `mettreAJourEntreprise` retire les espaces de bord. Une case de
+l'entreprise quittée avec un espace final est donc dans ce cas ; rien ne s'y
+perd, la case garde ce qu'il a tapé. Les autres écrans qui sèment
+un état depuis le serveur (le planning, par exemple) n'ont pas été touchés :
+le crochet est prêt pour eux, et c'est inscrit dans `TODO.md`.

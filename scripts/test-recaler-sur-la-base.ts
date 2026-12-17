@@ -1,14 +1,16 @@
 /**
- * Les lignes de l'écran du devis recalées sur un rendu neuf du serveur, sans
- * base ni écran (`src/lib/recaler-sur-la-base.ts`).
+ * Ce que l'écran garde à lui, recalé sur un rendu neuf du serveur, sans base
+ * ni écran (`src/lib/recaler-sur-la-base.ts`).
  *
  * Né le 16 décembre 2026, de son point 3 : une ligne reprise par l'assistant
  * pendant que le devis était ouvert n'apparaissait qu'au rechargement
- * (`test-ligne-perdue-par-chaque-porte-e2e`). Ce que la suite tient : ce qui
- * arrive d'ailleurs entre, et ce que le doigt écrit ne s'efface jamais.
+ * (`test-ligne-perdue-par-chaque-porte-e2e`). Étendu le 17 au client, à
+ * l'adresse du chantier et à l'émetteur (`test-devis-ouvert-suit-la-base-e2e`),
+ * par la même règle. Ce que la suite tient : ce qui arrive d'ailleurs entre,
+ * et ce que le doigt écrit ne s'efface jamais.
  */
 import assert from "node:assert/strict";
-import { recalerLesLignes } from "../src/lib/recaler-sur-la-base";
+import { recalerLesLignes, recalerSurLaBase } from "../src/lib/recaler-sur-la-base";
 
 let echecs = 0;
 function cas(nom: string, fn: () => void) {
@@ -100,6 +102,36 @@ cas("des objets neufs au même contenu ne se lisent pas comme un changement", ()
   const ecran = [l("a", "A", "1", { reponses: ["oui"] })];
   const r = recalerLesLignes([l("a", "A", "1", { reponses: ["oui"] })], [l("a", "A", "1", { reponses: ["oui"] })], ecran);
   assert.equal(r[0], ecran[0]);
+});
+
+console.log("Une valeur seule, un objet : la même règle");
+cas("l'adresse du chantier changée ailleurs entre à l'écran", () => {
+  assert.equal(recalerSurLaBase("", "12 rue des Tilleuls", ""), "12 rue des Tilleuls");
+});
+cas("l'adresse qu'il tape reste, même si le serveur en rend une autre", () => {
+  assert.equal(recalerSurLaBase("", "12 rue des Tilleuls", "8 avenue"), "8 avenue");
+});
+cas("sa propre écriture revenue du serveur ne bouge rien", () => {
+  assert.equal(recalerSurLaBase("", "8 avenue", "8 avenue"), "8 avenue");
+});
+cas("le serveur inchangé laisse l'écran tel quel", () => {
+  assert.equal(recalerSurLaBase("12 rue", "12 rue", "12 ru"), "12 ru");
+});
+const fiche = (telephone: string, email: string) => ({ nom: "Zorglub", civilite: null as string | null, telephone, email });
+cas("le téléphone corrigé par l'assistant entre, l'e-mail qu'il tape reste", () => {
+  const r = recalerSurLaBase(fiche("", ""), fiche("0612345678", ""), fiche("", "en.cours@"));
+  assert.deepEqual(r, fiche("0612345678", "en.cours@"));
+});
+cas("rien de changé au serveur : le même objet, donc aucun rendu de plus", () => {
+  const ecran = fiche("06", "a@");
+  assert.equal(recalerSurLaBase(fiche("", ""), fiche("", ""), ecran), ecran);
+});
+cas("un champ que le serveur n'avait pas encore entre aussi", () => {
+  const r = recalerSurLaBase<Record<string, string>>({ nom: "A" }, { nom: "A", iban: "FR76" }, { nom: "A" });
+  assert.deepEqual(r, { nom: "A", iban: "FR76" });
+});
+cas("une liste se compare entière : changée au serveur et pas à l'écran, elle entre", () => {
+  assert.deepEqual(recalerSurLaBase(["a"], ["a", "b"], ["a"]), ["a", "b"]);
 });
 
 if (echecs) {

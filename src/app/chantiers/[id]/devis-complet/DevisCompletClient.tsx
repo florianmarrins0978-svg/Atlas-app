@@ -9,7 +9,7 @@ import {
   ligneOuverteAEcrire,
   ligneOuverteAPoser,
 } from "@/lib/ligne-ouverte-devis";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
@@ -42,6 +42,7 @@ import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import { useSuitLeServeur } from "@/components/atlas/useSuitLeServeur";
 import { CIVILITES, estUnClientProfessionnel, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
 import type { Changement } from "@/lib/retouches-devis";
 import {
@@ -379,8 +380,6 @@ export default function DevisCompletClient(props: Props) {
   const [sousTraitanceEnCours, setSousTraitanceEnCours] = useState(false);
   /** L'IBAN refusé faute d'identité récente, à réécrire une fois prouvée. */
   const [ibanAProuver, setIbanAProuver] = useState<{ motif: string; iban: string } | null>(null);
-  /** Le dernier IBAN que le serveur a accepté : abandonner la preuve y revient. */
-  const [ibanEnregistre, setIbanEnregistre] = useState(props.emetteur.iban);
   const [refusSousTraitance, setRefusSousTraitance] = useState<string | null>(null);
   // La case « Services à la personne » : posée tout de suite, remise où elle
   // était si le serveur refuse. Une case qui resterait cochée à l'écran sur un
@@ -469,48 +468,39 @@ export default function DevisCompletClient(props: Props) {
   const [glisse, setGlisse] = useState<{ id: string; place: PlaceDansLeDevis; enLAir: boolean } | null>(null);
   const tableauDesLignes = useRef<HTMLDivElement>(null);
 
-  const [emetteur, setEmetteur] = useState(props.emetteur);
-  const [client, setClient] = useState(props.client);
-  const [adresseChantier, setAdresseChantier] = useState(props.adresseChantier);
-  const [lignes, setLignes] = useState<Ligne[]>(() => {
-    const ecrites = props.lignesInitiales.map(commeALEcran);
-    // **La feuille s'ouvre avec sa première ligne** — sa demande du
-    // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
-    // dit pourquoi, et ce qui la fait naître.
-    return ligneOuverteAPoser({
-      statut: props.statut,
-      nombreDeLignes: ecrites.length,
-      dicteeAPreparer: props.dicteeAPreparer ?? false,
-    })
-      ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", quantite: "1", prixUnitaire: "", montant: "0.00", tauxTva: null }]
-      : ecrites;
-  });
-
   /** L'identifiant en base de la ligne ouverte d'avance, une fois écrite : à l'écran, elle garde le sien. */
   const [idOuverteEnBase, setIdOuverteEnBase] = useState<string | null>(null);
 
   /**
-   * **L'écran se recale sur chaque rendu neuf du serveur** (son point 3, le
-   * 16 décembre 2026). Une ligne reprise par l'assistant pendant que le devis
-   * est ouvert arrivait dans ce rendu, et l'écran la jetait : il ne recalait
-   * ses lignes que sur ses propres gestes. La règle, et pourquoi elle ne
-   * touche jamais à ce que le doigt écrit, vit dans `recalerLesLignes`.
+   * **Ce que l'écran garde à lui suit chaque rendu neuf du serveur** (son
+   * point 3, 16 et 17 décembre 2026) : une ligne reprise ou un téléphone
+   * corrigé par l'assistant, devis ouvert, une adresse changée sur un autre
+   * appareil. La règle, et pourquoi elle ne touche jamais à ce que le doigt
+   * écrit, vit dans `recalerSurLaBase` ; le suivi, dans `useSuitLeServeur`.
    *
-   * Ajusté PENDANT le rendu, comme les absences du planning : le geste que
-   * React documente pour suivre une valeur reçue, sans repeindre deux fois.
-   *
-   * L'identifiant de la ligne ouverte est connu avant ce rendu : l'action
-   * serveur rend sa réponse AVANT que le routeur ne peigne le rendu neuf
-   * qu'elle porte (`server-action-reducer` de Next), et `idEnBase` le retient
-   * dès la réponse.
+   * L'identifiant de la ligne ouverte est connu avant le rendu neuf : l'action
+   * serveur rend sa réponse AVANT que le routeur ne peigne le rendu qu'elle
+   * porte (`server-action-reducer` de Next), et `idEnBase` le retient dès la
+   * réponse.
    */
-  const [lignesRendues, setLignesRendues] = useState(props.lignesInitiales);
-  if (lignesRendues !== props.lignesInitiales) {
-    setLignesRendues(props.lignesInitiales);
-    const avant = lignesRendues.map(commeALEcran);
-    const apres = props.lignesInitiales.map(commeALEcran);
-    setLignes((cur) => recalerLesLignes(avant, apres, cur, (id) => (id === idOuverteEnBase ? LIGNE_OUVERTE : id)));
-  }
+  const [emetteur, setEmetteur] = useSuitLeServeur(props.emetteur);
+  const [client, setClient] = useSuitLeServeur(props.client);
+  const [adresseChantier, setAdresseChantier] = useSuitLeServeur(props.adresseChantier);
+  const lignesDuServeur = useMemo(() => props.lignesInitiales.map(commeALEcran), [props.lignesInitiales]);
+  const [lignes, setLignes] = useSuitLeServeur<Ligne[]>(lignesDuServeur, {
+    // **La feuille s'ouvre avec sa première ligne** — sa demande du
+    // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
+    // dit pourquoi, et ce qui la fait naître.
+    depart: (ecrites) =>
+      ligneOuverteAPoser({
+        statut: props.statut,
+        nombreDeLignes: ecrites.length,
+        dicteeAPreparer: props.dicteeAPreparer ?? false,
+      })
+        ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", quantite: "1", prixUnitaire: "", montant: "0.00", tauxTva: null }]
+        : ecrites,
+    recaler: (avant, apres, ecran) => recalerLesLignes(avant, apres, ecran, (id) => (id === idOuverteEnBase ? LIGNE_OUVERTE : id)),
+  });
 
   /**
    * L'écriture de la ligne ouverte, une fois pour toutes.
@@ -2620,8 +2610,7 @@ export default function DevisCompletClient(props: Props) {
             // Le refus vient du SERVEUR, qui compare à ce qui est en base : cet
             // écran ne décide pas quand l'identité se redemande.
             const r = await majEmetteurAction({ iban: duChamp });
-            if (r.ok) setIbanEnregistre(duChamp);
-            else if (r.preuveExigee) setIbanAProuver({ motif: r.raison, iban: duChamp });
+            if (!r.ok && r.preuveExigee) setIbanAProuver({ motif: r.raison, iban: duChamp });
           }}
         />
         {/* La même fenêtre que Réglages, Identité : prouver, puis réécrire. */}
@@ -2630,16 +2619,13 @@ export default function DevisCompletClient(props: Props) {
           motif={ibanAProuver?.motif ?? ""}
           onAbandon={() => {
             setIbanAProuver(null);
-            setEmetteur({ ...emetteur, iban: ibanEnregistre });
+            // Le dernier IBAN accepté est celui que le serveur rend.
+            setEmetteur({ ...emetteur, iban: props.emetteur.iban });
           }}
           onProuve={() => {
             const iban = ibanAProuver?.iban;
             setIbanAProuver(null);
-            if (iban !== undefined) {
-              void majEmetteurAction({ iban }).then((r) => {
-                if (r.ok) setIbanEnregistre(iban);
-              });
-            }
+            if (iban !== undefined) void majEmetteurAction({ iban });
           }}
         />
       </section>
