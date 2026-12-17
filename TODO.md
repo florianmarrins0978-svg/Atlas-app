@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ CODÉ, SUR SA BRANCHE, BATTERIE À JOUER ; DEUX QUESTIONS À LUI
+
+`ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
+
+| | |
+|---|---|
+| fait | glisser une ligne sur « Modifier la facture », au doigt et à la souris, bloc par bloc (`poserLaLigneSurLaFacture`, `glisserLigneSurLaFacture`, `glisserLigneDeFactureAction`) ; le dessin partagé avec le devis (`dessinDuGlisse`) ; la fiche du mode d'emploi `facture-ligne-deplacer` |
+| à jouer | la batterie (niveau 3 : l'argent), sur son « oui » |
+| sa décision | **le lien du courriel** : `mailto:` ne porte que du texte, et Outlook pour iOS n'en a pas fait un lien. La racine : Cause envoie le courriel lui-même, en HTML (Brevo, `htmlDuCourriel`), ce qui revient sur sa décision du 3 août 2026 (`docs/A-FAIRE.md` §5). Le même défaut touche devis, facture, avoir, entretien, contrat |
+| sa décision | **le bandeau sur l'écran « Facture »** (celui d'avant « Modifier la facture ») : s'il le veut là aussi, une planche d'abord (`CLAUDE.md` §3 bis) |
+| sa décision | **« Déplacer cette ligne »** à l'appui long sans glisser, comme sur le devis : la feuille vit dans l'écran du devis, la porter est un lot de plus |
+
 ## LES RÈGLES DU DÉPÔT ALLÉGÉES (17 décembre 2026)
 
 `docs/lot-regles-allegees.md`.

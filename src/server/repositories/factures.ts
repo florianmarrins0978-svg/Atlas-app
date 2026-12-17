@@ -40,6 +40,7 @@ import { ALLURE_PAR_DEFAUT, allureDepuisColonnes } from "../../lib/allure-docume
 import { lirePlaces } from "../../lib/places-du-papier";
 import { repriseDuDevis } from "../../lib/facture-face-au-devis";
 import { factureNeeSansDevis } from "../../lib/bloc-de-la-ligne";
+import { poserLaLigneSurLaFacture, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { pourcentValide, tauxTvaValide, totauxAvecReduction, type LigneRemisable } from "../../lib/reduction-devis";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import {
@@ -1605,6 +1606,51 @@ export async function delierLeForfaitDeLaFacture(
       .returning({ id: lignesFacture.id });
     await tx.delete(lignesFacture).where(and(eq(lignesFacture.id, forfaitId), eq(lignesFacture.factureId, factureId)));
     return { ok: true, lignes: await lignesDeLaFacture(tx, factureId), ecrites: rendues.map((r) => r.id) };
+  });
+}
+
+/**
+ * GLISSER UNE LIGNE DE LA FACTURE — sa demande du 17 décembre 2026 : *« il
+ * faut faire exactement la même chose que pour les devis »*. Le geste du devis
+ * (`glisserLigneDuDevis`), sur la facture encore en brouillon.
+ *
+ * L'écran n'envoie que la ligne, la TVA et sa voisine du dessous : la base
+ * relit ses lignes et rejoue la règle de l'écran (`poserLaLigneSurLaFacture`),
+ * qui garde chaque ligne dans son bloc. Un onglet resté ouvert ne réécrit donc
+ * pas un ordre que la base n'a plus. **Les rangs se renumérotent dans l'ordre
+ * relu**, ceux de l'autre bloc compris quand ils glissent d'un cran : deux
+ * lignes au même rang se rendraient dans un ordre que la base choisit.
+ */
+export async function glisserLigneSurLaFacture(
+  ctx: Ctx,
+  factureId: string,
+  ligneId: string,
+  place: PlaceDansLeDevis
+): Promise<{ ok: true; change: boolean } | Refus> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const garde = await factureEncoreEnBrouillon(tx, factureId);
+    if (!garde.ok) return garde;
+    const lignes = await tx
+      .select({ id: lignesFacture.id, tauxTva: lignesFacture.tauxTva, supplement: lignesFacture.supplement, ordre: lignesFacture.ordre })
+      .from(lignesFacture)
+      .where(eq(lignesFacture.factureId, factureId))
+      .orderBy(asc(lignesFacture.ordre), asc(lignesFacture.id));
+    if (!lignes.some((l) => l.id === ligneId)) {
+      return { ok: false, raison: "Cette ligne n'est plus sur la facture : rechargez la page." };
+    }
+    const [f] = await tx.select({ tauxTva: factures.tauxTva }).from(factures).where(eq(factures.id, factureId)).limit(1);
+    const pose = poserLaLigneSurLaFacture(lignes, garde, ligneId, place, f!.tauxTva, garde.sansTva);
+    if (!pose.change) return { ok: true, change: false };
+    for (const [rang, l] of pose.lignes.entries()) {
+      const avant = lignes.find((x) => x.id === l.id)!;
+      const nouveauTaux = l.id === ligneId && pose.tauxChange ? { tauxTva: l.tauxTva ?? null } : {};
+      if (avant.ordre === rang && !("tauxTva" in nouveauTaux)) continue;
+      await tx
+        .update(lignesFacture)
+        .set({ ordre: rang, ...nouveauTaux })
+        .where(and(eq(lignesFacture.id, l.id), eq(lignesFacture.factureId, factureId)));
+    }
+    return { ok: true, change: true };
   });
 }
 

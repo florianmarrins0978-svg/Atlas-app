@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Sa demande : sur la facture, le même bandeau que le devis, et déplacer les lignes en restant appuyé, « tout pareil » ; et le lien du courriel qui ne se touche pas. Le bandeau y était déjà (vu à l'écran) ; le glissé est fait, bloc par bloc, par la règle du devis (`poserLaLigneSurLaFacture`) ; le lien vient de `mailto:`, et sa racine (Cause envoie le courriel en HTML) revient sur sa décision du 3 août : la question lui est posée. Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
+
 ## `npm run voir` ET LA PAGE D'UN DOCUMENT (17 décembre 2026) : OUTILLAGE, NIVEAU 2
 
 Sa demande : *« Fait les corrections »*. `npm run voir` ne rend plus la porte à la place de l'écran avec un code 0 : il attend la connexion, franchit les documents à accepter, et échoue dès que l'adresse atteinte n'est pas celle demandée. `md-en-page.mjs` ne tourne plus sans fin sur un tableau sans séparation, et lit le début d'un tableau par la même règle que le contrôle du document de retour. Trouvé en corrigeant : le contrôle du niveau 2 tamponnait l'arbre d'après sa mesure ; il relève l'empreinte avant, comme la batterie. Reste : 15 tableaux sans en-tête dans 5 documents, `capture-documents-legaux.mts` qui finit en succès sans photo. `docs/lot-outillage-voir-et-pages.md`.

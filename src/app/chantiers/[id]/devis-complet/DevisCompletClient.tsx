@@ -96,7 +96,7 @@ import FlecheRetour from "@/components/atlas/FlecheRetour";
 import { coordonneesDepuisLeDevis } from "@/lib/retour-du-devis";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import { useGlisserLesLignes } from "@/components/atlas/useGlisserLesLignes";
+import { dessinDuGlisse, useGlisserLesLignes } from "@/components/atlas/useGlisserLesLignes";
 import { categoriesPendantLeGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import EnvoiAuClient from "../export/EnvoiAuClient";
@@ -1842,7 +1842,10 @@ export default function DevisCompletClient(props: Props) {
           const enChoix = choixDuForfait !== null && seLie(l);
           const choisie = enChoix && choixDuForfait.includes(l.id);
           // Saisie pour glisser, ou cochée pour un forfait : le même retour sous le doigt.
-          const marquee = ligneSaisie === l.id || choisie;
+          const dessin = dessinDuGlisse(
+            { enMain, tenue, enLAir: glisse?.enLAir ?? false, marquee: ligneSaisie === l.id || choisie },
+            20
+          );
           return (
           // **Plus de glissement sur le devis** : sa demande du 16 octobre 2026,
           // « il faut totalement retirer le slide pour supprimer une ligne pour
@@ -1857,37 +1860,13 @@ export default function DevisCompletClient(props: Props) {
           // **La place et la carte** (`useGlisserLesLignes`) : la place reste dans
           // le tableau, teintée, pour qu'on voie où la ligne va se poser ; la
           // carte se soulève au-dessus et suit le doigt.
-          <div
-            key={l.id}
-            data-glisser-ligne={l.id}
-            style={enMain ? { backgroundColor: colors.rustTint, borderRadius: 14 } : undefined}
-          >
+          <div key={l.id} data-glisser-ligne={l.id} style={dessin.place}>
+          {/* `-mr-5 pr-5` : la marge de la feuille, que la carte en l'air garde (`dessinDuGlisse`). */}
           <div
             className="atlas-ligne -mr-5 pr-5"
             data-glisser-carte
             data-retiree={retraits.estRetire(l.id) ? "oui" : "non"}
-            style={{
-              // Tenue sous le doigt, rien ne se sélectionne : le téléphone
-              // ouvrirait sa loupe au lieu de laisser la ligne glisser.
-              ...(tenue ? { WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } : {}),
-              // En l'air, elle déborde de 12 px de chaque côté : le texte reste à
-              // sa place, la ligne ne colle pas au bord de son ombre.
-              ...(enMain
-                ? {
-                    overflow: "visible",
-                    zIndex: 30,
-                    marginLeft: -12,
-                    paddingLeft: 12,
-                    marginRight: -32,
-                    paddingRight: 32,
-                    borderRadius: 14,
-                    backgroundColor: colors.card,
-                    boxShadow: glisse.enLAir
-                      ? `0 22px 44px -14px ${voile(colors.ink, 0.38)}, 0 2px 8px ${voile(colors.ink, 0.08)}`
-                      : "none",
-                  }
-                : {}),
-            }}
+            style={dessin.carte}
           >
           {/* Le saut de page DANS la chute : l'enveloppe se referme par son
               unique rangée de grille (`globals.css`), un second enfant y
@@ -1896,16 +1875,7 @@ export default function DevisCompletClient(props: Props) {
           {sautDevant(`ligne:${l.id}`)}
           <div
             className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
-            style={{
-              borderBottom: `1px solid ${colors.lineSoft}`,
-              // Le retour du geste : la ligne se soulève PENDANT l'appui, avant
-              // que la feuille s'ouvre. Sans lui, on ne sait pas que l'appui a
-              // été compris, et on relâche trop tôt.
-              backgroundColor: marquee ? colors.rustTint : undefined,
-              transform: marquee ? "scale(0.99)" : undefined,
-              borderRadius: marquee ? 6 : undefined,
-              transition: "background-color .18s, transform .18s",
-            }}
+            style={{ borderBottom: `1px solid ${colors.lineSoft}`, ...dessin.ligne }}
             {...arrivee(`ligne:${l.id}`)}
           >
             {/* **Pendant le choix d'un forfait, toute la ligne se touche** (sa
