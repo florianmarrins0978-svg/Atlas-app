@@ -4,7 +4,7 @@
 la commande jouée.
 
 **État : codé, suites du lot vertes contre une base montée (base et
-navigateur), la batterie entière jouée sur son « oui » (§4).** Niveau 3 (l'argent,
+navigateur), la batterie entière verte sur son « oui » (§4), sur `main`.** Niveau 3 (l'argent,
 `npm run niveau`). Les chiffres sont en §4.
 
 **Ce que la revue a ajouté** : un acompte déjà reçu pouvait dépasser le total
@@ -218,7 +218,7 @@ Vu rouge avant toute correction, contre une base montée :
 | `test-travaux-supplementaires-db` | 13 sur 16 sur le code de `main` ; 16 sur 16 ; le cas de l'acompte rouge (16 sur 17), puis 17 sur 17 |
 | après ses réponses (le refus du négatif, le retour de la base, le tiroir) | les 13 suites navigateur de l'écran des lignes : 13 sur 13 ; les 23 suites navigateur du tiroir « Annuler » : 23 sur 23 ; `test-ligne-ouverte-facture-e2e` 6 sur 6 ; `test-travaux-supplementaires-db` 18 sur 18, `test-nombres-de-ligne-db` 8 sur 8, `test-facture-sans-devis-db` 21 sur 21, `test-lier-en-forfait-facture-db` vert, `test-montant-ecrivable`, `test-chiffre-saisi`, `test-case-du-prix` verts |
 | les rouges vus avant chaque correction de ce soir | le total après un prix refusé (« 600,00 € » au lieu de « 1 140,00 € ») ; le total pendant l'écriture du retrait (« 1 140,00 € puis 840,00 € puis 480,00 € ») ; le bouton (« Travaux en plus ») ; le prix négatif écrit en base (17 sur 18) |
-| la batterie entière | jouée sur son « oui » : voir la ligne suivante |
+| la batterie entière (`npm run verifier:avant-livraison`), sur son « oui » | **verte** : types, lint, construction, mémoire du dépôt, 729 suites base sur 729, 255 suites navigateur sur 255, la connexion derrière un proxy |
 
 ## La revue indépendante
 
@@ -296,4 +296,4 @@ conversation. Douze trouvailles, toutes relues dans le code.
 | **Le même refus muet sur l'écran du devis** : un prix négatif y est refusé en base, mais la case le garde et le total le compte, sans phrase (`TODO.md`) | une session, rouge d'abord, un lot à part |
 | **Le « + » devant « Modifier la facture »** : il venait de « Travaux en plus », qui ajoutait ; un crayon dirait mieux « modifier ». Une planche d'abord | lui |
 | **Toute la ligne du devis se corrige** (description, quantité, unité, prix) : à figer sauf le prix, s'il le veut | lui |
-| **La batterie entière** (niveau 3, l'argent) | son « oui » donné le 17 décembre : jouée (§4) |
+| ~~La batterie entière~~ (niveau 3, l'argent) | **verte** le 17 décembre, sur son « oui » (§4) |

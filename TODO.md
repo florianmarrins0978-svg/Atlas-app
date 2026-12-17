@@ -12,7 +12,7 @@
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
-## ⏳ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : CODÉ, SUITES DU LOT VERTES, LA BATTERIE TOURNE SUR SON « OUI »
+## ✅ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`.
 
@@ -21,7 +21,7 @@
 | fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes ; un acompte reçu plus grand que le total corrigé arrête l'envoi (`refusDesReglementsAuDelaDuTotal`, la même règle que Factur-X) |
 | fait, sur ses réponses du 17 décembre | le bouton dit **« Modifier la facture »**, et l'écran qu'il ouvre « Facture » ; **le prix et la quantité négatifs se refusent** sur une ligne de facture, par la règle du devis (`lireLeNombreDeLigne`, que `nombreDeLigneLu` reprend) ; le refus rend ce que la base garde, et l'écran s'y remet : son total ne compte plus le chiffre refusé (rouge d'abord, 600 € au lieu de 1 140 €) |
 | le même défaut sur le devis, hors du lot | `DevisCompletClient.tsx` envoie la ligne par `void persisterLigne` sans lire de réponse, et `modifierLignePrix` refuse un nombre négatif en levant (`lignes-prix.ts:45`) : la case garde « -50 », le total le compte, et aucune phrase ne le dit (lu dans le code, pas joué au navigateur). À faire : rendre le refus en valeur, l'écran s'y remet comme la facture, rouge d'abord |
-| la batterie | niveau 3 (l'argent) : **son « oui » du 17 décembre** |
+| la batterie | niveau 3 (l'argent), sur son « oui » du 17 décembre : **verte**, 729 suites base sur 729, 255 navigateur sur 255, la connexion derrière un proxy |
 | ~~sa décision~~ | ~~le prix négatif~~ : **oui, le refuser** (17 décembre 2026). Fait |
 | ~~sa décision~~ | ~~« Annuler » hors de l'écran sur le téléphone~~ : **non** (17 décembre 2026). La pile des retirés reste sous les lignes, sur les dix-sept écrans (`git grep -l "useRetraits(" -- src \| grep -v useRetraits.ts \| wc -l` rend 17) ; ne pas le rouvrir sans lui |
 | ~~sa décision~~ | ~~une facture en brouillon payée au-delà de son total corrigé~~ : **non** (17 décembre 2026). L'écran garde « Net à payer 0,00 € » ; l'envoi refuse et dit pourquoi |
