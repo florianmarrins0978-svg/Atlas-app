@@ -131,7 +131,8 @@ export type OptionsFacturePdf = {
  * 50 % », « Acompte » —, puis « Net à payer » dans la fonte du total.
  *
  * **Le trait d'union, jamais le « moins » typographique** : WinAnsi ne le
- * connaît pas, et c'est toute la facture qui ne se générerait plus.
+ * connaît pas, et l'acompte sortirait « ? » (avant la reprise de pdf-lib,
+ * `ARCHITECTURE.md` §725, c'était toute la facture qui ne se générait plus).
  */
 function lignesApresTotal(data: FacturePdfData): { libelle: string; montant: string; style?: "doux" | "grand" }[] {
   const reglements = data.reglements ?? [];

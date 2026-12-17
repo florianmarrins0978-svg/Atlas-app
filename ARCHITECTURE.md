@@ -14492,7 +14492,9 @@ C'est l'inverse de ce qu'on écrit d'ordinaire, et ça a été payé.
 Ni l'un ni l'autre n'est sûr avec le fontkit que `pdf-lib` embarque. Les
 dix-huit fichiers ont donc été réduits **une fois pour toutes**, hors ligne, au
 latin dont ses documents ont besoin — 3,9 Mo → 570 ko —, et le PDF les prend
-tels quels. Un devis habillé pèse 40 à 60 ko.
+tels quels. Un devis habillé pèse 40 à 60 ko. Remesuré avec le fontkit de la
+reprise le 17 décembre 2026 (§725) : le découpeur perd encore la fin d'une
+phrase sur Arvo, la décision tient.
 
 La commande est dans `src/server/pdf/polices/LISEZ-MOI.md`.
 `scripts/test-polices-documents.ts` monte la garde : chaque caractère qu'un
@@ -42111,8 +42113,10 @@ sans toucher un seul `import`. La version est épinglée, comme `next` et
 même. `@cantoo/fontkit` 2.0.12 remplace `@pdf-lib/fontkit` : la reprise appelle
 `subset.encode()` sans argument, l'ancien fontkit l'attend avec un flux, et
 toute police en sous-ensemble tombait (« Cannot read properties of undefined
-(reading 'pos') ») : fiche de sécurité, mise en demeure, attestations de caisse
-et fiscale, plan d'arrosage, jours travaillés. Le texte de la reprise dit
+(reading 'pos') ») : les sept fabricants qui découpent leur police
+(`grep -rn "subset: true" src/ --include=*.ts | grep embedFont | cut -d: -f1 | sort -u`),
+fiche de sécurité, mise en demeure, attestations de caisse, fiscale et
+comptable, plan d'arrosage, jours travaillés. Le texte de la reprise dit
 l'ancien fontkit compatible ; c'est faux pour les sous-ensembles.
 
 **Ce que la reprise change, et ce qu'on en a fait.** Relevé sur ses sources
@@ -42136,6 +42140,14 @@ s'écrivent pareil, et la reprise ne réécrit les métadonnées PDF/A que pour 
 propre `convertToPDFA`, que nous n'appelons pas. Chaque PDF des suites base
 est peint avant et après, page à page : le compte et les écarts sont dans
 `docs/lot-lecture-jpeg.md`.
+
+**Le découpeur de polices, remesuré.** Les 51 fichiers de `polices/`, embarqués
+entiers puis en sous-ensemble avec `@cantoo/fontkit`, et peints : aucun ne fait
+plus tomber la bibliothèque, Archivo Narrow compris ; 49 rendus identiques ; et
+Arvo, en 400 comme en 700, perd la fin de sa phrase en sous-ensemble, sans un
+mot. Le découpeur ment donc encore : `subset: false` reste la règle des polices
+choisies (§164). Les sept fabricants qui découpent n'emploient qu'EB Garamond,
+Inter et Atlas Archive Serif, dont les rendus sont identiques.
 
 **Ce que la correction a supprimé.** La copie du JPEG dans `embarquerImage` et
 sa ligne de `TODO.md` ; `@pdf-lib/fontkit` ; et, de l'arbre des dépendances,

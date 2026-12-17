@@ -5,6 +5,7 @@ import { refusDuPdfDepose, sansAnnotations } from "../src/server/pdf/attestation
 import { ATTESTATION_MAX_PAGES } from "../src/lib/attestation-decennale";
 import { protegerContreModification } from "../src/server/pdf/proteger-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
+import { pdfBlanc } from "./_pdf-blanc";
 
 /**
  * L'ATTESTATION DÉCENNALE DÉPOSÉE — son choix A du 5 octobre 2026.
@@ -20,12 +21,6 @@ async function cas(nom: string, fn: () => Promise<void>) {
   await fn();
   ok++;
   console.log(`  ✓ ${nom}`);
-}
-
-async function pdfDe(pages: number): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  for (let i = 0; i < pages; i++) doc.addPage([595.28, 841.89]);
-  return doc.save();
 }
 
 /** Un PNG d'un pixel, écrit à la main : aucune dépendance d'image dans les suites. */
@@ -77,16 +72,16 @@ async function main() {
   console.log("— Le dépôt —");
 
   await cas("une page, ou quatre : acceptée", async () => {
-    assert.equal(await refusDuPdfDepose(await pdfDe(1), ATTESTATION_MAX_PAGES), null);
-    assert.equal(await refusDuPdfDepose(await pdfDe(4), ATTESTATION_MAX_PAGES), null);
+    assert.equal(await refusDuPdfDepose(await pdfBlanc(1), ATTESTATION_MAX_PAGES), null);
+    assert.equal(await refusDuPdfDepose(await pdfBlanc(4), ATTESTATION_MAX_PAGES), null);
   });
 
   await cas("cinq pages : ce n'est plus une attestation", async () => {
-    assert.match((await refusDuPdfDepose(await pdfDe(5), ATTESTATION_MAX_PAGES)) ?? "", /5 pages/);
+    assert.match((await refusDuPdfDepose(await pdfBlanc(5), ATTESTATION_MAX_PAGES)) ?? "", /5 pages/);
   });
 
   await cas("sans plafond, un bilan de trente pages passe, et la vérification du PDF reste", async () => {
-    assert.equal(await refusDuPdfDepose(await pdfDe(30), null), null);
+    assert.equal(await refusDuPdfDepose(await pdfBlanc(30), null), null);
     assert.match((await refusDuPdfDepose(new TextEncoder().encode("<html>bilan</html>"), null)) ?? "", /pas un PDF/);
   });
 
@@ -122,7 +117,7 @@ async function main() {
   });
 
   await cas("un PDF protégé par un mot de passe se refuse, et le refus dit quoi faire", async () => {
-    const protege = await protegerContreModification(await pdfDe(1));
+    const protege = await protegerContreModification(await pdfBlanc(1));
     assert.match((await refusDuPdfDepose(protege, ATTESTATION_MAX_PAGES)) ?? "", /protégé par un mot de passe/);
   });
 
@@ -140,7 +135,7 @@ async function main() {
   await cas("un PDF joint ajoute ses pages, une photo en ajoute une", async () => {
     const seule = await PDFDocument.load((await composerFacturePdf(FACTURE)).pdf, { ignoreEncryption: true });
     const avecPdf = await PDFDocument.load(
-      (await composerFacturePdf(FACTURE, { attestation: { octets: await pdfDe(2), mime: "application/pdf" } })).pdf,
+      (await composerFacturePdf(FACTURE, { attestation: { octets: await pdfBlanc(2), mime: "application/pdf" } })).pdf,
       { ignoreEncryption: true }
     );
     const avecPhoto = await PDFDocument.load(

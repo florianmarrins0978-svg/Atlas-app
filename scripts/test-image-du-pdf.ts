@@ -25,6 +25,7 @@ import { tailleDuLogo } from "../src/server/pdf/document-commun";
 import { refusDuPdfDepose } from "../src/server/pdf/attestation-deposee";
 import { photoEnPdf } from "../src/server/import/lire-piece";
 import { PDFDocument } from "pdf-lib";
+import { pdfBlanc } from "./_pdf-blanc";
 
 let echecs = 0;
 const cas = async (nom: string, verifier: () => Promise<void> | void) => {
@@ -56,13 +57,6 @@ function auMilieuDUnBloc(fichier: Uint8Array, leurre: Uint8Array = new Uint8Arra
   bloc.set(fichier, debut);
   bloc.set(leurre, debut + fichier.length + 64);
   return bloc.subarray(debut, debut + fichier.length);
-}
-
-/** Un PDF de `pages` pages, toutes de la même taille. */
-async function pdfDe(pages: number, largeur: number, hauteur: number): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  for (let i = 0; i < pages; i++) doc.addPage([largeur, hauteur]);
-  return doc.save();
 }
 
 /** Les fichiers de `src/`, pour la règle : une seule porte. */
@@ -98,8 +92,8 @@ async function main() {
 
   // Un PDF de 1 page, encadré par un leurre de 3 : lu au mauvais octet, il en
   // aurait 3, et la porte des attestations déposées le refuserait.
-  const pdf = await pdfDe(1, 300, 400);
-  const leurre = await pdfDe(3, 500, 500);
+  const pdf = await pdfBlanc(1, [300, 400]);
+  const leurre = await pdfBlanc(3, [500, 500]);
 
   await cas("un PDF déposé s'ouvre, même au milieu de son bloc", async () => {
     assert.equal(await refusDuPdfDepose(auMilieuDUnBloc(pdf, leurre), 1), null);

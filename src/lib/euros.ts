@@ -12,7 +12,8 @@ export function enEuros(montant: string | number): string {
   const valeur = typeof montant === "number" ? montant : Number(montant);
   const formate = FORMAT_EUROS.format(Number.isFinite(valeur) ? valeur : 0);
   // **`Intl` sépare les milliers par une espace fine insécable (U+202F)** —
-  // illisible à l'écran, mais qui fait planter un PDF : l'encodage WinAnsi des
+  // invisible à l'écran, mais qu'un PDF écrit « ? » (il refusait de se faire
+  // avant la reprise de pdf-lib, `ARCHITECTURE.md` §725) : l'encodage WinAnsi des
   // polices standard de `pdf-lib` ne la connaît pas (`document-commun.ts`,
   // `formatMontant`, avait déjà buté dessus pour les totaux). Trouvé le
   // 30 août 2026 en imprimant un capital social pour la première fois — le
