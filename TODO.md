@@ -12,6 +12,18 @@
 | ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
 | ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
 
+## ⏳ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : CODÉ, SUITES DU LOT VERTES, LA BATTERIE ATTEND SON « OUI »
+
+`ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`.
+
+| | |
+|---|---|
+| fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes |
+| la batterie | niveau 3 (l'argent) : elle attend son « oui » |
+| sa décision | **le prix négatif** : le retrait le rend inutile pour enlever ce qui n'a pas été fait. Le refuser sur une ligne de facture (et de devis) ? Rien n'est codé |
+| sa décision | **« dont main d'œuvre » ne suit pas exactement une ligne de main d'œuvre retirée** : il ne fait que rester sous le total. La racine : le drapeau de la main d'œuvre sur `lignes_facture` (une migration), puis « dont » calculé comme sur le devis (§459) |
+| à lui dire | « Reprendre le devis » efface ses corrections des lignes du devis (c'est son rôle : remettre les prix du devis) ; le bouton d'entrée dit toujours « Travaux en plus » |
+
 ## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
 
 Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouvert), hors de son périmètre.
@@ -137,7 +149,7 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
 
-## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, VAGUE 2 CODÉE, SA BATTERIE ATTEND SON « OUI »
+## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUES 1 ET 2 (ARGENT) SUR `main`, LA SUITE : LE CAS 5
 
 Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de chaque vague suivante : `docs/prompt-vague-suivante-doublons.md` (celui du 16 décembre, `docs/prompt-doublons-et-rustines.md`, a servi à la vague 1). L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
 

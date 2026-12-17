@@ -26135,6 +26135,10 @@ c'est le contrôle central de `test-travaux-supplementaires-db.ts`.
 Sa règle du même jour : *« le devis ne se réécrit pas, seulement la case travaux
 supplémentaires ; le reste, impossible de les modifier »*.
 
+**Révisée par lui le 17 décembre 2026 (§726)** : sur une facture en brouillon,
+toute ligne se retire et son prix se change. Le tableau qui suit décrit ce
+qui tenait jusque-là.
+
 | | |
 |---|---|
 | à l'écran | les lignes du devis sont des `<span>`, pas des champs en lecture seule — il n'y a pas d'attribut à rouvrir |
@@ -27915,7 +27919,9 @@ saisir ses lignes au motif qu'elles ne sont pas des « travaux supplémentaires 
 donnait une facture qu'on ne peut pas remplir.
 
 Ce que la colonne disait n'était donc pas « c'est un supplément » mais **« cette
-ligne ne vient pas d'un devis »**. La règle vit dans `src/lib/lignes-corrigeables.ts`,
+ligne ne vient pas d'un devis »**. La règle vivait dans `lignes-corrigeables.ts`
+(devenu `src/lib/bloc-de-la-ligne.ts` le 17 décembre 2026 : toute ligne d'une
+facture en brouillon se corrige depuis, §726),
 fonction pure, et sert **deux fois** : l'écran pour dessiner un champ plutôt
 qu'un texte, le dépôt dans le `WHERE` de ses écritures. Deux rédactions auraient
 divergé, et c'est celle de l'écriture qu'on aurait oublié de corriger — la seule
@@ -27924,8 +27930,10 @@ qui empêche vraiment de réécrire un prix accepté.
 **Le cas limite qui compte :** `supplement = null` (les factures d'avant la
 migration 0082) reste **protégé**. « Jamais marquée » ne veut pas dire « c'est un
 supplément » ; l'inverse aurait rouvert rétroactivement toutes les anciennes
-factures. `scripts/test-lignes-corrigeables.ts` le tient, et il a été vu ROUGE
-sur ce cas précis avant d'être cru.
+factures. `test-lignes-corrigeables.ts` le tenait, et il a été vu ROUGE
+sur ce cas précis avant d'être cru. (Révisé le 17 décembre 2026, §726 : une
+ligne `null` se range dans le bloc du devis, et se corrige comme lui avant
+l'envoi ; `scripts/test-bloc-de-la-ligne.ts` tient ce rangement.)
 
 ### Deux renommages, et pourquoi ils n'étaient pas cosmétiques
 
@@ -40083,7 +40091,9 @@ pas touché.
 **Ce qui se lie est ce que `seulesLesLignesCorrigeables` désigne**, la garde
 des autres gestes de la facture : les travaux en plus, ou toutes les lignes
 d'une facture sans devis. Une ligne du devis envoyée par l'écran fait refuser
-le geste entier.
+le geste entier. (Révisé le 17 décembre 2026, §726 : la garde est retirée ;
+deux lignes du devis se lient, et seul le mélange d'une ligne du devis et
+d'un travail en plus est refusé.)
 
 **Le rang des autres lignes ne bouge pas**, contrairement au devis : le
 forfait prend le rang de la première ligne liée, et « Délier » ne fait que
@@ -42157,3 +42167,92 @@ sa ligne de `TODO.md` ; `@pdf-lib/fontkit` ; et, de l'arbre des dépendances,
 plus, une étape à chaque installation, et une bibliothèque abandonnée à
 maintenir nous-mêmes. Adopter l'`embedFacturX` et le `convertToPDFA` de la
 reprise : hors de ce lot, `enPdfA3` (`facture-x-pdf.ts`) reste notre porte.
+
+## §726 : Avant l'envoi, toute ligne de la facture se retire et son prix se change
+
+**Sa demande du 17 décembre 2026, mot pour mot :** *« Ce que je veux, c'est que
+avant d'envoyer la facture, je puisse supprimer des lignes si je le souhaite et
+je puisse modifier le prix des lignes si je le souhaite. Et qu'en fonction de si
+je supprime une ligne ou si je modifie le prix, que le total bouge en
+conséquence. »*
+
+Elle remplace sa règle du 9 septembre (*« le devis ne se réécrit pas, seulement
+la case travaux supplémentaires ; le reste, impossible de les modifier »*, §326
+et le paragraphe « Deux gardes plutôt qu'une »). Le devis lui-même ne bouge
+toujours pas (`trg_devis_immuable`) : c'est sa recopie sur la facture qui se
+corrige, tant que la facture est un brouillon.
+
+### Où vivait l'interdiction, et ce qui l'a remplacée
+
+| | avant | depuis |
+|---|---|---|
+| la règle | `lignes-corrigeables.ts`, « quelle ligne se corrige » | `src/lib/bloc-de-la-ligne.ts`, « dans quel bloc tombe une ligne » (`ligneDuDevis`, `factureNeeSansDevis`) |
+| l'écriture | `seulesLesLignesCorrigeables` dans le `WHERE` de `majLigneDeFacture`, `retirerLignesDeFacture`, `lierEnForfaitSurLaFacture`, `delierLeForfaitDeLaFacture` | supprimée : le `WHERE` ne porte plus que la facture et la ligne |
+| la seule garde | | `factureEncoreEnBrouillon` (`src/server/repositories/factures.ts`) en tête de chaque geste, et le trigger `trg_lignes_facture_immuable` (migration 0018) qui refuse toute écriture sur une facture émise |
+| l'écran | les lignes du devis en texte, sans croix | `rangee()` de `TravauxSupplementairesClient.tsx` dessine les deux blocs avec le même balisage : cases et croix partout |
+
+**Pourquoi la garde des lignes n'a pas été gardée « par prudence ».** Elle
+répondait à une question que sa demande supprime. La garder aurait laissé deux
+règles pour une seule question (le brouillon), et l'écran aurait dû la
+contourner pour obéir à sa demande : c'est la définition d'une rustine. Ce que
+la base protège vraiment (une pièce partie ne se réécrit pas) est tenu par le
+statut et par le trigger, sans elle.
+
+### Ce qui reste : la provenance
+
+La facture d'un devis se lit en deux blocs, à l'écran comme sur le papier
+(`document-commun.ts` sépare par `supplement`) : « Le devis », puis ce qui s'y
+est ajouté. Une ligne du devis dont le prix change **reste une ligne du devis**.
+D'où deux conséquences, codées :
+
+- **le forfait garde la provenance de ses lignes** : deux lignes du devis se
+  lient et leur forfait reste dans le bloc du devis ; une ligne du devis et un
+  travail en plus refusent de se lier (« Une ligne du devis et un travail en
+  plus ne se lient pas ensemble. »). Lier les deux aurait fait passer un prix
+  accepté dans « Travaux supplémentaires » ou l'inverse, sur le papier du
+  client ;
+- **une ligne nulle (factures d'avant la migration 0082)** se range dans le
+  bloc du devis, et se corrige comme lui.
+
+### « dont main d'œuvre » reste une part du total
+
+`factures.main_doeuvre_ht` est un montant gardé, pas une somme de lignes : les
+lignes de la facture ne portent pas le drapeau de la main d'œuvre (§459).
+Retirer ou baisser une ligne pouvait donc laisser « dont main d'œuvre 900 € »
+sous un total de 300 €. `mainDoeuvreTenueSousLeTotal` le borne au brut HT dans
+la même transaction que l'écriture, par la règle de la saisie
+(`montantMainDoeuvreValide`), et le rend à l'écran, qui l'affiche
+(`tenirLaMainDoeuvre`).
+
+**Elle ne fait que tenir, jamais grossir, et c'est sa limite.** Retirer la
+ligne de main d'œuvre elle-même ne retire rien de « dont » tant qu'il reste
+sous le total. La racine serait le drapeau de la main d'œuvre sur
+`lignes_facture` (une migration, puis « dont » calculé comme sur le devis) :
+c'est sa décision, inscrite dans `TODO.md`. Et un total ramené à zéro ne borne
+rien (règle du 14 septembre, `main-doeuvre-devis.ts`) : une facture vide ne
+part pas, et la borne revient à la ligne suivante qui reçoit un prix.
+
+### Ce qu'il doit savoir, et qui n'a pas changé
+
+**« Reprendre le devis » efface ses corrections des lignes du devis** : il
+supprime les lignes `supplement = false` et recopie le dernier devis envoyé
+(`reprendreLeDevisSurLaFacture`). C'est son rôle (remettre les prix du devis) ;
+ce qui a été ajouté en plus survit, comme avant.
+
+**Un prix négatif reste accepté** sur une ligne. Le retrait rend la ligne
+négative inutile pour « enlever ce qui n'a pas été fait » ; la refuser est une
+décision à lui (`TODO.md`).
+
+**Ce que la correction a supprimé.** `seulesLesLignesCorrigeables` et ses quatre
+emplois dans le `WHERE` ; `ligneSeCorrige` ; l'option `prixToujours` de
+`detail-de-ligne.ts`, morte une fois chaque ligne en cases ; le second balisage
+de rangée de l'écran (devis en texte, suppléments en cases) ; la croix écrite
+deux fois (devis, facture), devenue `CroixDeLaLigne`. Les cas de suites qui
+exigeaient le refus (« le devis ne se réécrit pas », « les lignes du devis sont
+intouchables ») ont été réécrits pour exiger le geste.
+
+**Ce qui le tient.** `scripts/test-corriger-la-facture-e2e.ts` (son geste au
+navigateur, vu rouge 5 fois sur 6 sur le code d'avant), et en base
+`test-travaux-supplementaires-db.ts`, `test-lier-en-forfait-facture-db.ts`,
+`test-facture-sans-devis-db.ts`, `test-bloc-de-la-ligne.ts`. Le détail du lot :
+`docs/lot-corriger-la-facture.md`.

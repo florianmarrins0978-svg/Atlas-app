@@ -2723,8 +2723,8 @@ export const factures = pgTable(
      *
      * **NUL = facture directe (migration 0086)**, faite sans devis — sa demande
      * du 10 septembre 2026 : un dépannage réglé sur place n'en a pas, et n'en
-     * aura jamais. Il n'y a alors rien à reprendre, et toutes les lignes se
-     * saisissent à la main (`src/lib/lignes-corrigeables.ts`).
+     * aura jamais. Il n'y a alors rien à reprendre, ni bloc « Le devis » :
+     * toutes les lignes se saisissent à la main (`src/lib/bloc-de-la-ligne.ts`).
      *
      * Le nul n'est pas un trou dans les données : c'est le fait qu'il n'y a pas
      * eu de devis. L'alternative — un devis fantôme derrière chaque facture

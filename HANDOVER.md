@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
+
+`ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`. Avant d'y toucher :
+
+- **la seule garde des lignes est le brouillon** : `factureEncoreEnBrouillon` en tête de chaque geste, et `trg_lignes_facture_immuable` (migration 0018) pour une facture émise. Ne pas remettre de garde par ligne dans un `WHERE` : sa demande du 17 décembre l'a retirée ;
+- **la provenance range, elle n'interdit plus** : `ligneDuDevis` (`src/lib/bloc-de-la-ligne.ts`) décide du bloc à l'écran ; le papier sépare par `supplement`. Une ligne du devis dont le prix change reste une ligne du devis, et un forfait mêlant les deux blocs est refusé ;
+- **toute écriture qui change le total rend « dont main d'œuvre »** (`mainDoeuvreTenueSousLeTotal`), et l'écran l'affiche (`tenirLaMainDoeuvre`). Un geste neuf qui change le total fait de même ;
+- **une rangée de l'écran se dessine par `rangee()`**, pour les deux blocs, et la croix par `CroixDeLaLigne` (partagée avec le devis).
+
 ## `pdf-lib` EST `@cantoo/pdf-lib`, SOUS LE MÊME NOM (17 décembre 2026)
 
 `ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`. Avant d'y toucher :
@@ -3034,7 +3043,7 @@ les dépendances et recopier le `.env`.
 |---|---|
 | sa demande | *« il faut que l'on puisse facturer sans avoir besoin de passer par la case devis »* (10), puis *« sous retour d'intervention, collé à droite, tu mets créer une facture en doré »* (11) |
 | la racine | `factures.devis_id` était `NOT NULL` : aucune facture ne pouvait exister sans devis. Migration `drizzle/0086_facture_sans_devis.sql` |
-| la règle neuve | `src/lib/lignes-corrigeables.ts` — quelles lignes se corrigent. Appelée par l'écran ET par le `WHERE` du dépôt, jamais écrite deux fois |
+| la règle neuve | `lignes-corrigeables.ts`, quelles lignes se corrigent. Appelée par l'écran ET par le `WHERE` du dépôt, jamais écrite deux fois. Devenue `src/lib/bloc-de-la-ligne.ts` le 17 décembre 2026 (`ARCHITECTURE.md` §726) |
 | la porte | `src/app/termines/ListeTermines.tsx`, seconde rangée sous les onglets. **Pas** une 4ᵉ pastille : elle déborde de 75 px, mesuré |
 | renommé | `ajouterLigneDeFacture`/`majLigneDeFacture`/`retirerLignesDeFacture` (ex-« travaux supplémentaires »), et `peutPreparerLaPiece` (ex-`peutPreparerDevis`) |
 | supprimé | le composant d'anneau extrait pour porter DEUX gestes sur l'accueil — la porte a déménagé dans Terminés, l'accueil n'en a plus qu'un, et un fichier que rien n'importe se supprime (`CLAUDE.md` §4 quinquies). `git log` le retrouve |

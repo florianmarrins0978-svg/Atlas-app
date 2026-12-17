@@ -1,5 +1,9 @@
 # État du projet
 
+## AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE CORRIGE (17 décembre 2026) : CODÉ, SUITES DU LOT VERTES, LA BATTERIE ATTEND SON « OUI »
+
+Sa demande : sur une facture pas encore envoyée, retirer une ligne ou changer son prix, et que le total suive. Sa règle du 9 septembre (les lignes du devis intouchables) est remplacée : la garde `seulesLesLignesCorrigeables` est retirée de l'écriture, la seule garde est le brouillon (`factureEncoreEnBrouillon` et le trigger de la migration 0018). Les deux blocs de l'écran ont cases et croix, par un seul balisage ; « dont main d'œuvre » reste sous le total ; un forfait garde la provenance de ses lignes. `ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`.
+
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `pdf-lib` est sa reprise maintenue, `@cantoo/pdf-lib` 2.11.1 (alias npm, aucun `import` touché), avec `@cantoo/fontkit` 2.0.12. La copie du JPEG dans `embarquerImage` est partie. Les écarts de la reprise sont tenus par des cas : « ? » à la place d'un caractère hors WinAnsi, un PDF coupé refusé au dépôt, une page reprise posée entière (`ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`). Les 2 416 PDF des suites base, peints avant et après, ont le même rendu, sauf des pointillés décalés le long du trait ; ils pèsent 19 % de plus. Rejoué dans une base montée après la fusion de `main` : 75 suites vertes. La revue des oublis a trouvé huit choses, toutes vraies : sept corrigées (commentaires, `HANDOVER.md`, découpeur remesuré, §725, `scripts/_pdf-blanc.ts`), les écrans de dépôt dans la batterie. Batterie verte : 729 suites base, 254 suites navigateur, la connexion derrière un proxy.
@@ -1985,12 +1989,12 @@ Le parcours entier — **Terminés → Créer une facture → fiche client → l
 | | |
 |---|---|
 | la racine | `factures.devis_id` était `NOT NULL` — migration `0086`. Le faux devis caché a été écarté : il aurait consommé un numéro de la suite commerciale |
-| quelles lignes il peut saisir | `src/lib/lignes-corrigeables.ts` — une règle pure, appelée par l'écran ET par le `WHERE` du dépôt |
+| quelles lignes il peut saisir | `lignes-corrigeables.ts`, une règle pure, appelée par l'écran ET par le `WHERE` du dépôt. Devenue `src/lib/bloc-de-la-ligne.ts` le 17 décembre 2026 : toutes, avant l'envoi (`ARCHITECTURE.md` §726) |
 | la porte | le bouton doré de `src/app/termines/ListeTermines.tsx`, seconde rangée, collé à droite |
 | la fiche client | `FormulaireNouveauChantier` avec `pour="facture"` — le même écran, sans la note vocale ni les photos |
 | la facture naît vide | `creerFactureSansDevis` — aucune ligne inventée |
 | **elle ne part pas vide** | `peutPreparerLaPiece` — la règle du devis, élargie et renommée |
-| les suites | `test-lignes-corrigeables` (4), `test-facture-sans-devis-db` (14), `test-facture-sans-devis-e2e` (le chemin qu'IL prend) |
+| les suites | `test-lignes-corrigeables` (4, devenue `test-bloc-de-la-ligne`), `test-facture-sans-devis-db` (14), `test-facture-sans-devis-e2e` (le chemin qu'IL prend) |
 | le détail | `ARCHITECTURE.md` §326 · le document pour lui : `docs/facture-sans-devis-verdict.md` |
 
 **La porte a changé de place en cours de route** : codée sur l'accueil le

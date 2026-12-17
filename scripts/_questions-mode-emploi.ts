@@ -159,6 +159,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["où j'écris les lignes d'une facture sans devis", "facture-remplir-sans-devis"],
     ["comment mettre de la tva à 10 sur une ligne de la facture", "facture-lignes-tva"],
     ["comment supprimer les travaux supplémentaires", "facture-supplement-retirer"],
+    ["comment supprimer une ligne de la facture qui n'a pas été faite", "facture-ligne-corriger"],
+    ["comment changer le prix d'une ligne sur la facture", "facture-ligne-corriger"],
     ["comment j'indique la main d'oeuvre sur la facture", "facture-main-doeuvre"],
     ["comment faire une remise sur une facture", "facture-remise"],
     ["le client m'a versé un acompte, je le mets où sur la facture", "facture-reglement-recu"],

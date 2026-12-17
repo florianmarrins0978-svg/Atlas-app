@@ -40,6 +40,7 @@ import { jourNumerique } from "@/lib/jour";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
+import CroixDeLaLigne from "@/components/atlas/CroixDeLaLigne";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { useSuitLeServeur } from "@/components/atlas/useSuitLeServeur";
 import { CIVILITES, estUnClientProfessionnel, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
@@ -1979,20 +1980,8 @@ export default function DevisCompletClient(props: Props) {
                   onChoisir={(c) => void choisirUnPrixDAchat(l, c)}
                 />
               )}
-              {/* **La croix au-dessus de la colonne des chiffres, montée au
-                  haut de la ligne** : sa réponse « D » du 16 octobre 2026
-                  (`appli/devis-croix-plus-a-droite.html`), après *« il arrive
-                  encore fréquemment qu'on appuie sur la petite croix sans faire
-                  exprès »*. Sa zone de 44 px commençait 8 px après la fin du
-                  texte : en retouchant une description, on retirait la ligne.
-                  Elle en est à 18 px, poussée de 20 px vers le bord de la
-                  feuille (`-right-5`), et le × se dessine en haut de sa zone
-                  (`items-start`), qui reste entière dans la ligne (`-top-3`
-                  annule le `py-3`). Toujours sur la rangée du TEXTE : c'est
-                  sur la quantité et le prix que « Retirer » se posait sous son
-                  doigt. Sur grand écran, la ligne devient un tableau : 20 px
-                  la poseraient sur la colonne Qté, elle s'arrête donc au bord
-                  de l'espace entre les deux (`sm:-right-3`, le `sm:gap-3`). */}
+              {/* La croix au-dessus de la colonne des chiffres, montée au
+                  haut de la ligne : sa place est dite dans `CroixDeLaLigne`. */}
               {/* Le rond, à la place exacte de la croix : sur grand écran, posé
                   au bout de la ligne, il couvrait le montant. */}
               {enChoix && (
@@ -2002,16 +1991,7 @@ export default function DevisCompletClient(props: Props) {
                 />
               )}
               {!fige && choixDuForfait === null && (
-                <button
-                  type="button"
-                  aria-label={`Retirer ${nomDeLaLigne}`}
-                  data-atlas="croix-ligne"
-                  onClick={() => retraits.retirer(l.id, nomDeLaLigne)}
-                  className="absolute -right-5 -top-3 flex sm:-right-3 h-11 w-11 items-start justify-center text-[22px] leading-none"
-                  style={{ color: colors.muted }}
-                >
-                  ×
-                </button>
+                <CroixDeLaLigne nom={nomDeLaLigne} onRetirer={() => retraits.retirer(l.id, nomDeLaLigne)} />
               )}
             </div>
 

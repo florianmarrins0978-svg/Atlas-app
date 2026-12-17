@@ -352,6 +352,15 @@ export type ResultatTravaux =
   | { succes: false; erreur: string };
 
 /**
+ * Ce que rend un geste sur une ligne qui change le total : « dont main d'œuvre
+ * HT » tel que la base l'a tenu sous le nouveau total (`mainDoeuvreTenueSousLeTotal`),
+ * pour que l'écran montre ce qui s'imprimera.
+ */
+export type ResultatLigneTouchee =
+  | { succes: true; montant?: string; mainDoeuvreHt: string | null }
+  | { succes: false; erreur: string };
+
+/**
  * CE QUE REND UNE LIGNE AJOUTÉE — et pourquoi ce n'est plus `ResultatTravaux`.
  *
  * Les trois gestes ne rapportent pas la même chose : l'ajout rend une ligne, la
@@ -435,13 +444,15 @@ export async function majLigneDeFactureAction(
     tauxTva?: string | null;
     miseEnForme?: unknown;
   }
-): Promise<ResultatTravaux> {
+): Promise<ResultatLigneTouchee> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "corriger une ligne de facture");
   try {
     const r = await majLigneDeFacture(ctx, factureId, ligneId, champs);
     declarerLEcriture();
-    return r.ok ? { succes: true, montant: r.montant } : { succes: false, erreur: r.raison };
+    return r.ok
+      ? { succes: true, montant: r.montant, mainDoeuvreHt: r.mainDoeuvreHt }
+      : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Ligne de facture non corrigée", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -452,14 +463,19 @@ export async function majLigneDeFactureAction(
 
 export async function retirerLignesDeFactureAction(
   factureId: string,
-  ligneId?: string
-): Promise<ResultatTravaux> {
+  ligneId: string
+): Promise<ResultatLigneTouchee> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "retirer des lignes de facture");
+  // Une action serveur s'appelle avec ce qu'on veut : sans identifiant, il n'y
+  // a pas de ligne à retirer, et le dépôt n'en devine aucune.
+  if (typeof ligneId !== "string" || ligneId === "") {
+    return { succes: false, erreur: "Aucune ligne à retirer : rechargez la page." };
+  }
   try {
     const r = await retirerLignesDeFacture(ctx, factureId, ligneId);
     declarerLEcriture();
-    return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
+    return r.ok ? { succes: true, mainDoeuvreHt: r.mainDoeuvreHt } : { succes: false, erreur: r.raison };
   } catch (err) {
     logger.error("Lignes de facture non retirées", {
       erreur: err instanceof Error ? err.message : String(err),

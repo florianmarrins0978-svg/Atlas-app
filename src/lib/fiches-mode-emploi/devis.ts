@@ -632,7 +632,10 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
       "La ligne tombe et « Annuler » reste six secondes en bas de l'écran.",
     reserve: "Un devis déjà parti chez le client ne se modifie plus : il faut le reprendre (voir « Corriger un devis envoyé »).",
     source: "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx",
-    preuves: ['data-atlas="croix-ligne"', "useRetraits"],
+    // La croix vit dans `CroixDeLaLigne` depuis le 17 décembre 2026 : la
+    // facture monte la même.
+    preuves: ["<CroixDeLaLigne", "useRetraits"],
+    ailleurs: [{ source: "src/components/atlas/CroixDeLaLigne.tsx", preuves: ['data-atlas="croix-ligne"'] }],
   },
   {
     id: "devis-remise",
