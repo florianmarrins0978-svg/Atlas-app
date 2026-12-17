@@ -108,7 +108,7 @@ Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés,
 
 ## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, LA VAGUE 2 RESTE
 
-Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de reprise : `docs/prompt-doublons-et-rustines.md`. L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
+Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de chaque vague suivante : `docs/prompt-vague-suivante-doublons.md` (celui du 16 décembre, `docs/prompt-doublons-et-rustines.md`, a servi à la vague 1). L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
 
 | | |
 |---|---|
@@ -118,7 +118,7 @@ Sa demande : chercher partout les doublons et les rustines, les corriger, prouve
 | ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
 | la suite | vague 2, argent encore : les dix premiers cas de `docs/doublons-et-rustines.md` (le chiffrage dont HT plus TVA ne fait pas le TTC, le paiement écrit en nombre à virgule, le prix « 1 234,56 » devenu 0, le ticket « 12/03 » lu 1 203 €, les treize lectures d'un montant tapé). Puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
 | ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`**, avec le lot des devis reçus : suites base 722/722, navigateur 246/247 (le seul rouge, le logo ci-dessous, vert rejoué sur `main` et sur le lot), connexion derrière un proxy verte (`docs/vague-1-argent.md` §6) |
-| ~~le logo, une fois rouge~~ | **cause trouvée le 17 décembre 2026** : pdf-lib lisait la petite photo au mauvais octet (`ARCHITECTURE.md` §721), corrigé par `embarquerImage` |
+| ~~le logo, une fois rouge~~ | rouge une fois dans la batterie du 16 décembre. Suivi à UN seul endroit : l'entrée « `test-placer-mon-logo-e2e` ROUGIT… », plus haut. **Cause trouvée et corrigée le 17 décembre 2026** : la bibliothèque des PDF lisait mal une petite photo JPEG (`ARCHITECTURE.md` §721, `embarquerImage`) |
 
 ## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : SUR `main`, TROIS RESTES
 

@@ -71,8 +71,8 @@ enregistré n'est réécrit.
   (`src/lib/conditions-generales.ts`). C'est un texte juridique : il se
   compare mot pour mot à celui que l'artisan a gardé, et le reformuler change
   la pièce de tous ceux qui ne l'ont pas touchée. « À la commande » y dit la
-  même chose (la commande est le devis signé). À lui de dire s'il le veut
-  réécrit.
+  même chose (la commande est le devis signé). **Sa réponse du
+  17 décembre 2026 : non**, le texte reste tel quel.
 - **Les planches déjà publiées dans `appli/`** qui montrent « Acompte à la
   commande » : ce sont des images d'un jour, pas l'appli.
 - **Un import jamais appelé** (`tauxLisible` dans
@@ -119,6 +119,6 @@ enregistré n'est réécrit.
 | le cas du logo qui rougit une fois sur une batterie chargée (§6) | la session suivante |
 | la suite des dossiers comptables, qui rougit entre minuit et une heure (§6) | la session suivante |
 | ~~« à la commande » ou « à la signature »~~ | **tranché le 16 décembre : « à la signature »**, codé |
-| le mot des conditions générales d'origine (§4) | **lui** |
+| ~~le mot des conditions générales d'origine (§4)~~ | **tranché le 17 décembre : on n'y touche pas** |
 | la vague 2 : les dix premiers cas de `docs/doublons-et-rustines.md` | la session suivante |
 | les restes du lot des devis reçus : la planche du zoom des photos, le plafond de pages du calendrier et des véhicules | **lui**, puis la session |
