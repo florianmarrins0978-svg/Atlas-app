@@ -111,6 +111,7 @@ Une revue hostile, par un agent qui n'avait que le diff et la description du lot
 ## La mesure
 
 - contrôle du niveau 2 : `npm run verifier:avant-fusion`, rejoué sur l'arbre final sans y toucher, au vert : types, lint, mémoire du dépôt, 729 suites sur 729 (la première mesure, verte aussi, avait été tamponnée sur un arbre modifié pendant qu'elle tournait : c'est le défaut trouvé en corrigeant)
+- après la fusion de `main` (les règles allégées, 30 fichiers dont `scripts/_document-de-retour.mjs`) : `npx tsx scripts/verifier-ce-qui-a-bouge.ts` au vert : types, lint, 728 suites base sur 728 (`main` a retiré `test-rappel-impeccable.ts`), `test-bourrage-porte-derobee-e2e.ts` 1 sur 1
 - trouvé par la revue : 13 (9 vrais : 7 corrigés, 1 corrigé en partie, 1 laissé hors du lot ; 3 faux ; 1 incertain, laissé)
 - trouvé en corrigeant : 3 (la boucle des murs ne voyait jamais le mur ; 15 tableaux sans en-tête dans le dépôt ; le contrôle du niveau 2 tamponnait un arbre modifié pendant sa mesure)
 - trouvé par le patron après livraison : 0

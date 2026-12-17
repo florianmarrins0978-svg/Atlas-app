@@ -376,6 +376,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>contrôle du niveau 2 : <code>npm run verifier:avant-fusion</code>, rejoué sur l'arbre final sans y toucher, au vert : types, lint, mémoire du dépôt, 729 suites sur 729 (la première mesure, verte aussi, avait été tamponnée sur un arbre modifié pendant qu'elle tournait : c'est le défaut trouvé en corrigeant)</li>
+<li>après la fusion de <code>main</code> (les règles allégées, 30 fichiers dont <code>scripts/_document-de-retour.mjs</code>) : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> au vert : types, lint, 728 suites base sur 728 (<code>main</code> a retiré <code>test-rappel-impeccable.ts</code>), <code>test-bourrage-porte-derobee-e2e.ts</code> 1 sur 1</li>
 <li>trouvé par la revue : 13 (9 vrais : 7 corrigés, 1 corrigé en partie, 1 laissé hors du lot ; 3 faux ; 1 incertain, laissé)</li>
 <li>trouvé en corrigeant : 3 (la boucle des murs ne voyait jamais le mur ; 15 tableaux sans en-tête dans le dépôt ; le contrôle du niveau 2 tamponnait un arbre modifié pendant sa mesure)</li>
 <li>trouvé par le patron après livraison : 0</li>
