@@ -176,6 +176,14 @@ async function main() {
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "0" }), "Le montant reçu doit être un nombre positif.");
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "", montant: "10" }), "La date du règlement manque, ou n'est pas une date.");
     assert.match(refusDuReglementRecu("1740.78", [cheque], { date: "2026-09-14", montant: "2000" }) ?? "", /Il ne reste que 1 218,55/);
+    // Lu par la règle des montants (vague 2 des doublons, 17 décembre 2026) :
+    // le dépôt écrit ce que le refus a lu, au centime.
+    for (const montant of ["1e3", "0x10", "12/03", "0,004"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), "Le montant reçu doit être un nombre positif.", `« ${montant} »`);
+    }
+    for (const montant of ["1 234,56", "8 €", "1.234,56"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), null, `« ${montant} »`);
+    }
     // Et un acompte daté d'AVANT la facture est normal : c'est celui de la signature.
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "522,23" }), null);
   });
