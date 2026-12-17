@@ -354,7 +354,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>CLAUDE.md</code> réécrit, ses sections gardées</td>
-<td><code>grep -rhoE "CLAUDE\.md.? ?§ ?[0-9]+(\.[0-9]+)?…" src scripts .claude</code> : 26 sections citées ; §1.0 (3 renvois, corrigés en §1) ; §10, §217, §3 quinquies déjà absentes sur <code>origin/main</code> ; deux renvois à §2 bis parlaient de la règle de ChatGPT (celui de <code>scripts/</code> corrigé, celui de <code>src/</code> dans <code>TODO.md</code>)</td>
+<td><code>grep -rhoE "CLAUDE\.md.? ?§ ?[0-9]+(\.[0-9]+)?…" src scripts .claude</code> : 26 sections citées ; §1.0 (3 renvois : deux corrigés en §1, le troisième dans <code>TODO.md</code>) ; §10, §217, §3 quinquies déjà absentes sur <code>origin/main</code> ; deux renvois à §2 bis parlaient de la règle de ChatGPT (celui de <code>scripts/</code> corrigé, celui de <code>src/</code> dans <code>TODO.md</code>)</td>
 <td><code>grep -rlE "\"CLAUDE\.md\"" scripts/<em>.ts scripts/</em>.mjs</code> : 3 lecteurs</td>
 <td><code>node scripts/verifier-memoire.mjs</code>, <code>npx tsx scripts/test-rappel-racine.ts</code> (12 verts), <code>npx tsx scripts/test-rapport-espace.ts</code> (18 verts)</td>
 </tr>
@@ -431,7 +431,7 @@
 <tr>
 <td><code>grep -rnE "§ ?1\.0" src scripts .claude</code></td>
 <td>6. trois renvois à §1.0, sous-section retirée ; mon inventaire l'avait manqué (ma commande écrasait « .0 »)</td>
-<td>corrigé en « §1 », qui porte la même règle ; lu <code>scripts/ouvrir-session.mjs:20</code>, <code>scripts/_temoin-de-main.mjs:11</code>, <code>scripts/test-garde-fusion-main.ts:916</code></td>
+<td>corrigé en « §1 », qui porte la même règle, dans <code>scripts/_temoin-de-main.mjs:11</code> et <code>scripts/test-garde-fusion-main.ts:916</code> ; <code>scripts/ouvrir-session.mjs:20</code> laissé et inscrit dans <code>TODO.md</code> : le toucher classe le lot au niveau 3 (<code>npm run niveau</code> : « sessions »)</td>
 </tr>
 <tr>
 <td><code>git grep -nE "§ ?0 bis" -- TODO.md src</code></td>
@@ -441,7 +441,7 @@
 <tr>
 <td><code>git grep -nE "jamais de règle dupliquée|le code fait foi|pire qu.absente" -- scripts src .claude</code></td>
 <td>8. « préexistant » faux dans <code>TODO.md</code> ; d'autres renvois devenus faux : « jamais de règle dupliquée » (10), « le code fait foi » (5)</td>
-<td>corrigé : « le code fait foi » revient en une ligne au §1 ; les quatre de <code>scripts/</code> et celui du skill repointés ; les cinq de <code>src/</code> et <code>reprise-des-prix.ts</code> inscrits dans <code>TODO.md</code> (niveau 3)</td>
+<td>corrigé : « le code fait foi » revient en une ligne au §1 ; trois de <code>scripts/</code> et celui du skill repointés (<code>scripts/test-preparer-sessions.ts:149</code> laissé, même raison que la trouvaille 6) ; les cinq de <code>src/</code> et <code>reprise-des-prix.ts</code> inscrits dans <code>TODO.md</code> (niveau 3)</td>
 </tr>
 <tr>
 <td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>

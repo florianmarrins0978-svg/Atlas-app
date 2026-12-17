@@ -146,7 +146,7 @@ console.log("=== Un dossier de travail par session ===\n");
 //
 // Le remède n'est pas de lui apprendre l'orthographe : c'est que les deux
 // noms marchent. Ils pointent le MÊME script — il n'y a pas deux commandes,
-// il y a deux portes (`CLAUDE.md`, la première règle : pas de doublon).
+// il y a deux portes (`CLAUDE.md` §3, jamais de règle dupliquée).
 cas("« session:preparer » et « sessions:preparer » mènent au même script", () => {
   const paquet = JSON.parse(
     readFileSync(path.join(RACINE, "package.json"), "utf8")
