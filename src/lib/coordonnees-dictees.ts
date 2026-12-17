@@ -60,10 +60,10 @@ export type CoordonneesDictees = {
  * milieu d'une suite de chiffres plus longue — un numéro à onze chiffres doit
  * être rejeté, pas raboté.
  */
-const TELEPHONE = /(?<!\d)(?:\+33|0033|0)\s*[1-9](?:[\s.\-]*\d){8}(?!\d)/;
+export const TELEPHONE = /(?<!\d)(?:\+33|0033|0)\s*[1-9](?:[\s.\-]*\d){8}(?!\d)/;
 
 /** Volontairement simple : on reconnaît une adresse, on ne la valide pas. */
-const EMAIL = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/;
+export const EMAIL = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/;
 
 /**
  * LES MOTS QUI ARRÊTENT LE RECOLLAGE.

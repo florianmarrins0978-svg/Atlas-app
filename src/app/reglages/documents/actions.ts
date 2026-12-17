@@ -40,7 +40,7 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
-import { lireAllureDevis } from "@/server/ai/services/lire-allure-devis";
+import { lireAllureDevis, reprendreAllureLue } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
@@ -662,67 +662,7 @@ export async function reprendreAllurePhotoAction(
     const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
-    // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)
-    // ne doit pas écraser ce qu'il avait posé.
-    const e = await getEntreprise(ctx);
-    const actuelle = normaliserAllure({
-      typographie: e?.docTypographie ?? undefined,
-      fond: e?.docFond ?? undefined,
-      accent: e?.docAccent ?? undefined,
-    });
-    const allure: Allure = {
-      typographie: lu.allure.typographie ?? actuelle.typographie,
-      fond: lu.allure.fond ?? actuelle.fond,
-      accent: lu.allure.accent ?? actuelle.accent,
-    };
-
-    // **Ce que la photo n'a pas lu (`null`) ne s'ENVOIE pas**, et c'est le dépôt
-    // qui garde le reste tel quel (`normaliserConditions`, 14 septembre 2026).
-    // Cette action renvoyait les six réglages relus autour de ceux de la
-    // photo — et n'avait pas appris la clef née le 13 (0090) : ses conditions
-    // générales repartaient à « effacé », plus rien ne s'imprimait au dos du
-    // devis. Une relecture ici ne peut que retomber dans cet oubli.
-    const cl = lu.allure.conditions;
-    const conditions: ConditionsLues = {
-      ...(cl.validiteJours !== null ? { validiteJours: cl.validiteJours } : {}),
-      ...(cl.acomptePourcent !== null ? { acomptePourcent: cl.acomptePourcent } : {}),
-      ...(cl.delaiPaiementJours !== null ? { delaiPaiementJours: cl.delaiPaiementJours } : {}),
-      ...(cl.moyensPaiement !== null ? { moyensPaiement: cl.moyensPaiement } : {}),
-      ...(cl.rappelerPenalites !== null ? { rappelerPenalites: cl.rappelerPenalites } : {}),
-      ...(cl.textePied !== null ? { textePied: cl.textePied } : {}),
-    };
-
-    await mettreAJourEntreprise(ctx, { allure, conditions });
-    declarerLEcriture();
-
-    // **On relit la base, jamais ce qu'on vient de demander.** Une couleur mal
-    // formée y est retombée sur le défaut, et l'écran doit montrer ce qui
-    // s'imprimera — c'est la règle des deux autres actions de cet écran.
-    const apres = await getEntreprise(ctx);
-    const allureRelue = normaliserAllure({
-      typographie: apres?.docTypographie ?? undefined,
-      fond: apres?.docFond ?? undefined,
-      accent: apres?.docAccent ?? undefined,
-    });
-    // Ce qui a réellement été repris — pour que l'écran le montre, et ne
-    // laisse pas croire qu'il a pris ce que la photo n'a pas vu.
-    const repris: string[] = [];
-    if (lu.allure.fond !== null || lu.allure.accent !== null) repris.push("vos couleurs");
-    if (lu.allure.typographie !== null) repris.push("votre police");
-    const aDesConditions =
-      cl.validiteJours !== null ||
-      cl.acomptePourcent !== null ||
-      cl.delaiPaiementJours !== null ||
-      cl.moyensPaiement !== null ||
-      cl.rappelerPenalites !== null ||
-      cl.textePied !== null;
-    if (aDesConditions) repris.push("vos mentions");
-
-    // Les mentions relues ne repartent pas vers l'écran : celui de l'allure ne
-    // les montre plus depuis le découpage du 7 septembre, et un retour que
-    // personne ne lit finit par mentir — celui-ci ignorait déjà les conditions
-    // générales.
-    return { ok: true, repris, reserve: lu.allure.reserve, allure: allureRelue };
+    return { ok: true, ...(await reprendreAllureLue(ctx, lu.allure)) };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),

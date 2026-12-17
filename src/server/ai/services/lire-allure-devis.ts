@@ -1,6 +1,10 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
-import { couleurNettoyee, TYPOGRAPHIES } from "@/lib/allure-documents";
+import type { Ctx } from "../../repositories/context";
+import { getEntreprise, mettreAJourEntreprise } from "../../repositories/entreprises";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
+import { couleurNettoyee, normaliserAllure, TYPOGRAPHIES, type Allure } from "@/lib/allure-documents";
 import { BORNES, type ConditionsLues } from "@/lib/conditions-documents";
+import { EMAIL, TELEPHONE } from "@/lib/coordonnees-dictees";
 
 /**
  * Lire l'ALLURE d'un devis photographié — pour que ses futurs documents lui
@@ -120,8 +124,10 @@ const COORDONNEES: RegExp[] = [
   /\bn°\s*(?:de\s+)?tva\b/i,
   // Un SIREN, seul ou en tête d'un SIRET.
   /\b\d{3}\s?\d{3}\s?\d{3}\b/,
-  /(?:\+33\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/,
-  /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/,
+  // Le téléphone et l'e-mail se reconnaissent comme dans une dictée : une
+  // seule règle pour les deux (`coordonnees-dictees.ts`).
+  TELEPHONE,
+  EMAIL,
   // Un code postal suivi d'une ville, ou un numéro suivi d'une voie.
   /\b\d{5}\s+[A-ZÀ-Ý]/,
   /\b\d{1,4}\s*(?:bis|ter)?,?\s+(?:rue|avenue|av\.|boulevard|bd|chemin|allée|impasse|place|route|quai|cours)\b/i,
@@ -249,4 +255,77 @@ export async function lireAllureDevis(base64: string, mimeType: string): Promise
     return { ok: false, raison: r.erreur.message };
   }
   return lireReponseAllure(r.texte);
+}
+
+/**
+ * Poser dans ses réglages l'allure LUE sur un document, et dire ce qui a été
+ * repris. C'est la moitié de « Photographier mon devis » qui touche la base :
+ * elle vit ici, et non dans l'action, pour qu'une suite la joue contre une base
+ * montée, telle que l'écran l'emploie (`scripts/test-allure-photo-db.ts`).
+ */
+export async function reprendreAllureLue(
+  ctx: Ctx,
+  lue: AllureLue
+): Promise<{ repris: string[]; reserve: string | null; allure: Allure }> {
+  // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)
+  // ne doit pas écraser ce qu'il avait posé.
+  const e = await getEntreprise(ctx);
+  const actuelle = normaliserAllure({
+    typographie: e?.docTypographie ?? undefined,
+    fond: e?.docFond ?? undefined,
+    accent: e?.docAccent ?? undefined,
+  });
+  const allure: Allure = {
+    typographie: lue.typographie ?? actuelle.typographie,
+    fond: lue.fond ?? actuelle.fond,
+    accent: lue.accent ?? actuelle.accent,
+  };
+
+  // **Ce que la photo n'a pas lu (`null`) ne s'ENVOIE pas**, et c'est le dépôt
+  // qui garde le reste tel quel (`normaliserConditions`, 14 septembre 2026).
+  // Cette action renvoyait les six réglages relus autour de ceux de la
+  // photo — et n'avait pas appris la clef née le 13 (0090) : ses conditions
+  // générales repartaient à « effacé », plus rien ne s'imprimait au dos du
+  // devis. Une relecture ici ne peut que retomber dans cet oubli.
+  const cl = lue.conditions;
+  const conditions: ConditionsLues = {
+    ...(cl.validiteJours !== null ? { validiteJours: cl.validiteJours } : {}),
+    ...(cl.acomptePourcent !== null ? { acomptePourcent: cl.acomptePourcent } : {}),
+    ...(cl.delaiPaiementJours !== null ? { delaiPaiementJours: cl.delaiPaiementJours } : {}),
+    ...(cl.moyensPaiement !== null ? { moyensPaiement: cl.moyensPaiement } : {}),
+    ...(cl.rappelerPenalites !== null ? { rappelerPenalites: cl.rappelerPenalites } : {}),
+    ...(cl.textePied !== null ? { textePied: cl.textePied } : {}),
+  };
+
+  await mettreAJourEntreprise(ctx, { allure, conditions });
+  declarerLEcriture();
+
+  // **On relit la base, jamais ce qu'on vient de demander.** Une couleur mal
+  // formée y est retombée sur le défaut, et l'écran doit montrer ce qui
+  // s'imprimera — c'est la règle des deux autres actions de cet écran.
+  const apres = await getEntreprise(ctx);
+  const allureRelue = normaliserAllure({
+    typographie: apres?.docTypographie ?? undefined,
+    fond: apres?.docFond ?? undefined,
+    accent: apres?.docAccent ?? undefined,
+  });
+  // Ce qui a réellement été repris — pour que l'écran le montre, et ne
+  // laisse pas croire qu'il a pris ce que la photo n'a pas vu.
+  const repris: string[] = [];
+  if (lue.fond !== null || lue.accent !== null) repris.push("vos couleurs");
+  if (lue.typographie !== null) repris.push("votre police");
+  const aDesConditions =
+    cl.validiteJours !== null ||
+    cl.acomptePourcent !== null ||
+    cl.delaiPaiementJours !== null ||
+    cl.moyensPaiement !== null ||
+    cl.rappelerPenalites !== null ||
+    cl.textePied !== null;
+  if (aDesConditions) repris.push("vos mentions");
+
+  // Les mentions relues ne repartent pas vers l'écran : celui de l'allure ne
+  // les montre plus depuis le découpage du 7 septembre, et un retour que
+  // personne ne lit finit par mentir — celui-ci ignorait déjà les conditions
+  // générales.
+  return { repris, reserve: lue.reserve, allure: allureRelue };
 }
