@@ -10,7 +10,7 @@
 | Un petit logo JPEG sur un devis | **Corrigé, par la même porte** : relu du stockage, il pouvait manquer au hasard | | les quatorze appels passent par elle |
 | L'allure et « Placer sur la page », avec un texte posé | **Corrigé à la racine** : le serveur ne rendait pas l'écran, ton téléphone le refaisait seul | deux copies du « le navigateur a-t-il la main », et la paire qui composait le texte, recopiée dans deux écrans | `src/app/reglages/documents/texte-encadre.tsx`, `src/lib/use-sur-le-client.ts` |
 | Les refus d'une image du logo | **Rendus bavards** : chacun dit sa cause dans le journal | | `src/app/reglages/documents/actions.ts` |
-| La batterie | BATTERIE_VERDICT | | voir « La batterie » |
+| La batterie | **Verte, sans un rouge** : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy | | voir « La batterie » |
 
 ## Ce qui se passait
 
@@ -45,13 +45,22 @@ Ce que tu aurais vu : un petit logo JPEG refusé « Cette image ne s'ouvre pas �
 |---|---|---|
 | `test-image-du-pdf.ts` (neuf) | une image au milieu d'un bloc de mémoire entre dans le PDF, par le logo et par une pièce importée ; aucune autre porte dans `src/` | oui, 3 cas sur 4 sur l'ancien code (le PNG, témoin, passait) |
 | `test-placer-mon-logo-e2e.ts`, un cas neuf | la page que le serveur rend, texte posé, porte bien L'allure et « Placer sur la page » | oui, « le serveur rend 200, sans l'écran » |
-| `test-placer-mon-logo-e2e.ts`, la photo couchée | rejouée seule sur l'ancien code : rouge, « illisible par le lecteur du PDF » ; sur la correction : LOGO_VERDICT | |
+| `test-placer-mon-logo-e2e.ts`, la photo couchée | rejouée seule sur l'ancien code : rouge, « illisible par le lecteur du PDF » ; sur la correction : verte seule, puis verte dans la batterie | |
 
 Avant la batterie, les 39 suites base qui fabriquent un PDF ou touchent ces fichiers : 39 sur 39 vertes.
 
 ## La batterie
 
-BATTERIE_DETAIL
+Jouée le 17 décembre 2026 sur `main` d'alors (`529bf25d8`, le lot du devis compris) plus ce lot. Niveau 3 : la porte des images atteint 112 points d'entrée.
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, construction, mémoire du dépôt | verts |
+| Suites base de données | 726 sur 726 (la neuve, `test-image-du-pdf`, comprise) |
+| Suites navigateur | 253 sur 253, le logo couché compris |
+| Connexion derrière un proxy | verte |
+
+Le journal du serveur de la batterie : plus aucun « document is not defined », et aucune image du logo refusée.
 
 ## Ce qui reste ouvert
 

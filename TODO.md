@@ -1,12 +1,12 @@
 # Prochaines tâches
 
-## ⏳ LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : CODÉ, BATTERIE EN COURS, PUIS `main`
+## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.
 
 | | |
 |---|---|
-| à jouer | `npm run verifier:avant-livraison` (niveau 3 : la porte des images atteint 112 points d'entrée), puis `main` |
+| ~~à jouer~~ | **jouée le 17 décembre 2026** (niveau 3 : la porte des images atteint 112 points d'entrée) : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
 | fait | les refus d'une image du logo se journalisent ; une seule porte vers le PDF (`embarquerImage`), rouge d'abord (`test-image-du-pdf`) ; le texte ne se compose plus au serveur (`useTexteALEcran`, `useSurLeClient`), rouge d'abord dans `test-placer-mon-logo-e2e` |
 | pansement assumé | la copie du JPEG dans `embarquerImage` : le défaut est dans pdf-lib 1.17.1 (`JpegEmbedder` lit `octets.buffer` depuis zéro). À retirer quand une version de pdf-lib lira un JPEG à sa place ; le test `test-image-du-pdf` dira alors si la copie sert encore |
 
