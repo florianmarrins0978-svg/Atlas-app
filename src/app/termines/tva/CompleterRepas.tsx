@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font, libelleCaps } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { recuperation } from "@/lib/achat-tva";
@@ -33,7 +32,6 @@ export default function CompleterRepas({
   tauxTva: number | null;
   tvaTicket: number;
 }) {
-  const router = useRouter();
   const [ouverte, setOuverte] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -67,7 +65,6 @@ export default function CompleterRepas({
       return;
     }
     setOuverte(false);
-    router.refresh();
   }
 
   return (

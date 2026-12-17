@@ -17,6 +17,7 @@
    ======================================================================= */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { casesDuTableau } from "./_tableau-markdown.mjs";
 
 const SOURCE = process.argv[2];
 if (!SOURCE) {
@@ -124,8 +125,9 @@ function convertir(markdown) {
 
     // Tableau
     if (ligne.startsWith("|") && lignes[i + 1]?.match(/^\|[\s:|-]+\|$/)) {
-      const cellules = (l) =>
-        l.slice(1, -1).split("|").map((c) => c.trim());
+      // Une barre échappée `\|` reste dans sa case : la seule règle des
+      // tableaux, celle du contrôle du document de retour aussi.
+      const cellules = casesDuTableau;
       const entetes = cellules(ligne);
       i += 2;
       const corps = [];

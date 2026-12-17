@@ -7,6 +7,7 @@ import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { logger } from "@/server/logger";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Le nom du compte, écrit depuis les réglages.
@@ -31,6 +32,7 @@ export async function ecrireIdentiteAction(identite: {
   const ctx = await getCurrentCtx();
   try {
     await ecrireIdentite(ctx, identite);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     // Journalisé AVANT de rendre : sans cela le défaut serait muet, et c'est le
@@ -72,6 +74,7 @@ export async function poserMaPhotoAction(
     );
     const { avant } = await poserMaPhoto(ctx, objet.storageKey);
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true, photo: objet.storageKey };
   } catch (err) {
     logger.error("Enregistrement de la photo de profil impossible", {
@@ -87,6 +90,7 @@ export async function retirerMaPhotoAction(): Promise<{ ok: true } | { ok: false
   try {
     const { avant } = await poserMaPhoto(ctx, null);
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Retrait de la photo de profil impossible", {

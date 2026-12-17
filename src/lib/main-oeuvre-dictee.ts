@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import type { PrixDePartenaire } from "./feuille-main-oeuvre";
+import type { PartenaireChoisi, PrixDePartenaire } from "./feuille-main-oeuvre";
 
 /**
  * La main d'œuvre qu'il DICTE : où elle va sur le devis, et combien.
@@ -41,9 +41,10 @@ export type ChoixMainOeuvre = {
   /**
    * Le prix d'un de ses partenaires, pris à la place de son équipe : son « B »
    * du 4 novembre 2026 (`appli/soignee/main-oeuvre-dictee-partenaires.html`).
-   * Absent : son équipe, à son tarif. Le prix se relit en base, jamais ici.
+   * Absent : son équipe, à son tarif. Le prix se relit en base, jamais ici ;
+   * ses gars et sa marge, comme dans la feuille du devis.
    */
-  partenaire?: { prixId: string; quantite: number };
+  partenaire?: PartenaireChoisi;
 };
 
 /** Ce que la carte « Avant de chiffrer » montre pour la main d'œuvre. */
@@ -115,13 +116,27 @@ export function lireChoix(valeur: string | null | undefined): ChoixMainOeuvre | 
     }
   }
   const retires = Array.isArray(b.retires) ? b.retires.filter((r): r is string => typeof r === "string") : [];
-  const p = b.partenaire as Record<string, unknown> | null | undefined;
-  const partenaire =
-    p && typeof p === "object" && typeof p.prixId === "string" && p.prixId !== "" &&
-    typeof p.quantite === "number" && Number.isFinite(p.quantite) && p.quantite > 0
-      ? { prixId: p.prixId, quantite: p.quantite }
-      : undefined;
+  const partenaire = lirePartenaire(b.partenaire);
   return partenaire ? { mode: b.mode, parts, retires, partenaire } : { mode: b.mode, parts, retires };
+}
+
+/**
+ * Le partenaire d'une réponse. Absents, ses gars et sa marge laissent un
+ * homme et la marge de la base (une réponse d'avant le 16 décembre 2026).
+ * Présents, ils partent tels quels : **le serveur seul les relit**
+ * (`relirePartenaire`), comme ceux de la feuille du devis, et dit pourquoi ils
+ * ne se lisent pas. Les relire ici aussi ferait deux règles, et des gars
+ * écartés ici rendraient le devis à son équipe sans le dire.
+ */
+function lirePartenaire(brut: unknown): PartenaireChoisi | undefined {
+  if (!brut || typeof brut !== "object") return undefined;
+  const p = brut as Record<string, unknown>;
+  if (typeof p.prixId !== "string" || p.prixId === "") return undefined;
+  if (typeof p.quantite !== "number" || !Number.isFinite(p.quantite) || p.quantite <= 0) return undefined;
+  const choisi: PartenaireChoisi = { prixId: p.prixId, quantite: p.quantite };
+  if (p.hommes !== undefined) choisi.hommes = Number(p.hommes);
+  if (p.margeTapee !== undefined) choisi.margeTapee = String(p.margeTapee);
+  return choisi;
 }
 
 /**

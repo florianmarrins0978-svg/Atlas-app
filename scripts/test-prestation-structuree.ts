@@ -184,6 +184,13 @@ cas("« environ 50 » n'est pas un prix", () => {
   assert.equal(structureDeLaPrestation(dite({ prixUnitaire: "environ 50" })).prixDicte, null);
 });
 
+// Vague 2 des doublons (17 décembre 2026) : arrondi en virgule flottante,
+// « 1,005 » perdait son centime (`Number("1.005").toFixed(2)` rend « 1.00 »).
+cas("un prix dicté s'arrondit au centime le plus proche, en décimal exact", () => {
+  assert.equal(structureDeLaPrestation(dite({ prix: "1,005" })).prixDicte, "1.01");
+  assert.equal(structureDeLaPrestation(dite({ quantite: "1", prixUnitaire: "1,005" })).prixDicte, "1.01");
+});
+
 cas("un prix à l'unité sans quantité se dit dans le rapport, et lui seul", () => {
   assert.deepEqual(
     prixSansQuantite([

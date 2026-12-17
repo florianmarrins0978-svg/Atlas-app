@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
@@ -25,9 +25,10 @@ import {
   reglerMargeSociete,
   retirerPrixAchat,
 } from "@/server/repositories/fournisseurs-partenaires";
-import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lirePrixHt, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
+import { lireAdresseMail, lireMarge, lireMorceauDeMessage, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "@/lib/prix-achat";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
+import { montantLu } from "@/lib/import-tarifs";
 import {
   lignesDuTableau,
   rapprocherDuPrix,
@@ -56,8 +57,6 @@ const TABLEUR_MAX_OCTETS = 5_000_000;
 
 type Refus = { ok: false; raison: string };
 
-const rafraichir = () => revalidatePath("/reglages/fournisseurs");
-
 async function patron(action: string): Promise<{ ok: true; ctx: Awaited<ReturnType<typeof getCurrentCtx>> } | Refus> {
   const ctx = await getCurrentCtx();
   try {
@@ -80,7 +79,7 @@ export async function creerSocieteAction(rubrique: RubriqueAchat, nom: string): 
   if (rubrique !== "fournisseur" && rubrique !== "partenaire") return { ok: false, raison: "Cette rubrique n’existe pas." };
   try {
     const s = await creerSociete(garde.ctx, rubrique, propre.slice(0, 120));
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, id: s.id };
   } catch (err) {
     journaliser("Création d'un fournisseur impossible", err);
@@ -100,7 +99,7 @@ export async function reglerMargeGeneraleAction(
   if (!lu.ok) return lu;
   try {
     const m = await reglerMarge(garde.ctx, laquelle, lu.marge);
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, marge: m[laquelle] };
   } catch (err) {
     journaliser("Réglage d'une marge impossible", err);
@@ -117,7 +116,7 @@ export async function reglerMargeSocieteAction(id: string, brut: string): Promis
   try {
     const s = await reglerMargeSociete(garde.ctx, id, lu.marge);
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, marge: s.marge };
   } catch (err) {
     journaliser("Réglage de la marge d'une société impossible", err);
@@ -155,7 +154,7 @@ export async function reglerContactAction(
     if (!avant || avant.rubrique !== "fournisseur") return { ok: false, raison: "Ce fournisseur n’existe plus." };
     const s = await reglerContactSociete(garde.ctx, avant.id, aRegler);
     if (!s) return { ok: false, raison: "Ce fournisseur n’existe plus." };
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, email: s.email, telephone: s.telephone, debut: s.debutMail, fin: s.finMail };
   } catch (err) {
     journaliser("Réglage du contact d'un fournisseur impossible", err);
@@ -181,7 +180,10 @@ export async function ajouterPrixAction(
   const garde = await patron("ajouter un prix d'achat");
   if (!garde.ok) return garde;
   const nom = ligne.nom.replace(/\s+/g, " ").trim().slice(0, 160);
-  const prixHt = lirePrixHt(ligne.prix);
+  // **La règle du prix lu sur un devis** (`montantLu`), et aucune autre : une
+  // seconde règle prenait 0,00 €, que le chiffrage aurait proposé comme le
+  // moins cher, et refusait « 8 € » (16 décembre 2026).
+  const prixHt = montantLu(ligne.prix);
   if (!nom) return { ok: false, raison: "Donnez son nom." };
   if (prixHt === null) return { ok: false, raison: "Tapez son prix hors taxes." };
   try {
@@ -189,7 +191,7 @@ export async function ajouterPrixAction(
     if (!s) return { ok: false, raison: "Cette société n’existe plus." };
     if (!UNITES_ACHAT[s.rubrique].includes(ligne.unite)) return { ok: false, raison: "Choisissez son unité." };
     await ajouterPrixAchat(garde.ctx, s.id, { nom, unite: ligne.unite, prixHt, source: `Tapé le ${aujourdhui()}` });
-    rafraichir();
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     journaliser("Ajout d'un prix d'achat impossible", err);
@@ -202,7 +204,7 @@ export async function retirerPrixAction(id: string): Promise<{ ok: true } | Refu
   if (!garde.ok) return garde;
   try {
     if (!(await retirerPrixAchat(garde.ctx, id))) return { ok: false, raison: "Ce prix n’existe plus." };
-    rafraichir();
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     journaliser("Retrait d'un prix d'achat impossible", err);
@@ -266,7 +268,10 @@ async function preparerLeFichier(
     };
   } else if (mime === "application/pdf") {
     const brut = new Uint8Array(await fichier.arrayBuffer());
-    const refusPdf = await refusDuPdfDepose(brut);
+    // Aucun plafond de pages (`null`) : un devis de cinq pages était refusé
+    // avec « une attestation en tient une ou deux » (16 décembre 2026,
+    // `test-fournisseurs-devis-e2e.ts`). Les 8 Mo du fichier bornent déjà tout.
+    const refusPdf = await refusDuPdfDepose(brut, null);
     if (refusPdf) return { ok: false, raison: refusPdf };
     pret = { octets: Buffer.from(brut), extension: ".pdf", mimeRange: mime, nature: "pdf", nomDuFichier: fichier.name.slice(0, 160), luDuTableur: null };
   } else {
@@ -347,7 +352,7 @@ export async function deposerDevisRecuAction(
     if (genre === "facture" && lu && (lu.totalHt !== null || lu.totalTtc !== null)) {
       await poserTotauxDuDevisRecu(ctx, devis.id, { totalHt: lu.totalHt, totalTtc: lu.totalTtc });
     }
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, devisId: devis.id, lu };
   } catch (err) {
     journaliser("Dépôt d'un devis reçu impossible", err);
@@ -364,10 +369,15 @@ type LigneAPrendre = { designation: string; reference?: string | null; unite: st
  * **Rien n'est repris du navigateur sans être relu** : nom, unité et prix se
  * revalident ici, et la société est celle du document, jamais une autre.
  *
- * **Une facture REMPLACE le prix qu'elle confirme ou corrige** : c'est ce qu'il
- * a vraiment payé. Le rapprochement se refait ici, sur les prix en base, avec
- * la règle qui a dessiné l'écran (`rapprocherDuPrix`). Un devis, lui, ajoute
- * comme avant : c'est une offre, pas un prix payé.
+ * **Un devis ou une facture REMPLACE le prix qu'il confirme ou corrige** : le
+ * dernier document reçu dit le prix du moment. Le rapprochement se refait ici,
+ * sur les prix en base, avec la règle qui a dessiné l'écran
+ * (`rapprocherDuPrix`) : un prix remplacé est celui qu'il a vu barré.
+ *
+ * Jusqu'au 16 décembre 2026, seule la facture remplaçait ; un devis ajoutait,
+ * et deux prix du même article cohabitaient, le chiffrage proposant le moins
+ * cher, parfois le plus vieux. Sa réponse : *« un devis avec de nouveaux prix
+ * remplace l'ancien »*.
  */
 async function prendreLesLignes(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
@@ -376,12 +386,14 @@ async function prendreLesLignes(
   lignes: readonly LigneAPrendre[]
 ): Promise<{ ajoutes: number; refuses: number }> {
   const facture = devis.genre === "facture";
-  let connus: PrixConnu[] = facture ? await prixDeLaSociete(ctx, societe.id) : [];
+  let connus: PrixConnu[] = await prixDeLaSociete(ctx, societe.id);
   let ajoutes = 0;
   let refuses = 0;
   for (const l of lignes.slice(0, 200)) {
     const nom = l.designation?.replace(/\s+/g, " ").trim().slice(0, 160);
-    const prixHt = lirePrixHt(String(l.prixHt ?? ""));
+    // La règle qui a lu la ligne la relit ici (`montantLu`) : un prix à zéro
+    // venu du navigateur est refusé comme il l'aurait été sur le devis.
+    const prixHt = montantLu(String(l.prixHt ?? ""));
     if (!nom || prixHt === null || !UNITES_ACHAT[societe.rubrique].includes(l.unite)) {
       refuses++;
       continue;
@@ -395,16 +407,16 @@ async function prendreLesLignes(
       source: facture ? sourceDeLaFactureLue(devis.nom, devis.recuLe) : sourceDuDevisLu(devis.nom, devis.recuLe),
       devisRecuId: devis.id,
     };
-    const r = facture ? rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus) : null;
-    const ancienId = r && r.etat !== "nouveau" ? r.ancien.id : null;
+    const r = rapprocherDuPrix({ designation: nom, reference: ligne.reference, unite: l.unite, prixHt }, connus);
+    const ancienId = r.etat !== "nouveau" ? r.ancien.id : null;
     const pose = ancienId ? await remplacerPrixAchat(ctx, ancienId, ligne) : await ajouterPrixAchat(ctx, societe.id, ligne);
     if (!pose) {
       refuses++;
       continue;
     }
-    // Deux lignes de la même facture pour la même pièce : la seconde
-    // remplace la première, jamais un prix déjà retiré.
-    if (facture) connus = [pose, ...connus.filter((p) => p.id !== ancienId)];
+    // Deux lignes du même document pour la même pièce : la seconde remplace
+    // la première, jamais un prix déjà retiré.
+    connus = [pose, ...connus.filter((p) => p.id !== ancienId)];
     ajoutes++;
   }
   return { ajoutes, refuses };
@@ -422,7 +434,7 @@ export async function accepterLignesDuDevisAction(
     const societe = await getSociete(garde.ctx, devis.societeId);
     if (!societe) return { ok: false, raison: "Cette société n’existe plus." };
     const r = await prendreLesLignes(garde.ctx, devis, societe, lignes);
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, ...r };
   } catch (err) {
     journaliser("Prise des prix d'un devis reçu impossible", err);
@@ -526,7 +538,7 @@ export async function rangerLeDevisLuAction(
     }
     const devis = await garderLeFichier(ctx, societeId, prep.pret, formData.get("nomDevis"), "devis");
     const r = await prendreLesLignes(ctx, devis, { id: societeId, rubrique }, lignes);
-    rafraichir();
+    declarerLEcriture();
     return { ok: true, societeId, ...r };
   } catch (err) {
     journaliser("Rangement d'un devis lu impossible", err);

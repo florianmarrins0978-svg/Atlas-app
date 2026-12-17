@@ -26,25 +26,15 @@ import ChampChiffre from "@/components/atlas/ChampChiffre";
 // au champ au repos. Il se lit désormais dans `--voile-champ`, que la feuille
 // pose avec `voile(colors.ink, …)` (`design-tokens.ts`) : clair sur une charte
 // sombre, sombre sur une charte claire.
-/** Le montant d'une ligne — quantité × prix unitaire, comme sur le modèle. */
-export function montantDeLaLigne(l: { quantite: string; prixUnitaire: string }): number {
-  return nombre(l.quantite) * nombre(l.prixUnitaire);
-}
-
 /**
- * Lit un nombre saisi à la française (« 1,5 ») comme à l'anglaise (« 1.5 »).
+ * Une valeur vide vaut le défaut, jamais `NaN` en base.
  *
- * **La même lecture que le dépôt** (`chiffre-saisi.ts`, 15 septembre 2026) :
- * une seconde écriture ici finirait par diverger de ce que la base accepte —
- * c'est ce qui bloquait « 2,50 » sur la facture.
+ * **La même lecture que le dépôt** (`chiffre-saisi.ts`, 15 septembre 2026), et
+ * sous son nom : la doublure `nombre()` qui l'enveloppait ici est partie à la
+ * vague 2 des doublons (17 décembre 2026), avec le « 1 234,56 » devenu 0.
  */
-export function nombre(valeur: string): number {
-  return nombreSaisi(valeur);
-}
-
-/** Une valeur vide vaut le défaut, jamais `NaN` en base. */
 export function normaliser(valeur: string, defaut: string): string {
-  const n = nombre(valeur);
+  const n = nombreSaisi(valeur);
   return valeur.trim() === "" ? defaut : String(n);
 }
 

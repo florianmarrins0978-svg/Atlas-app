@@ -1,4 +1,5 @@
 import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import { charte } from "@/lib/chartes";
 import { couleursDocument } from "@/lib/design-tokens";
 import { logger } from "../logger";
@@ -375,7 +376,7 @@ function embarquer(c: Composition, f: Fichier): Promise<Embarque | null> {
         return { genre: "page", objet };
       }
       const png = f.octets[0] === 0x89 && f.octets[1] === 0x50;
-      return { genre: "image", objet: png ? await c.doc.embedPng(f.octets) : await c.doc.embedJpg(f.octets) };
+      return { genre: "image", objet: await embarquerImage(c.doc, f.octets, png ? "image/png" : "image/jpeg") };
     } catch (err) {
       // Un fichier que pdf-lib ne sait pas lire n'empêche pas le dossier de
       // sortir : sa place le dit sur le PDF, et le journal dit pourquoi.

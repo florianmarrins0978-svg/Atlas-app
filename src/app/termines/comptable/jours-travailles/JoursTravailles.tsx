@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import Icone from "@/components/atlas/IconeTrait";
@@ -109,7 +108,6 @@ function situation(s: SalarieVu): { texte: string; ambre?: boolean } {
 }
 
 export default function JoursTravailles(p: Props) {
-  const router = useRouter();
   const [, demarrer] = useTransition();
   const [salaries, setSalaries] = useState(p.salaries);
   const [teinte, setTeinte] = useState<TeinteZones>(p.zones?.teinte ?? "turquoise");
@@ -156,7 +154,6 @@ export default function JoursTravailles(p: Props) {
     demarrer(async () => {
       const r = await geste();
       if (!r.ok) setRefus(r.raison);
-      router.refresh();
     });
   }
 

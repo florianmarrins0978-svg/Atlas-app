@@ -9,7 +9,7 @@
  * pas** : sa réponse 5, une trace sert au moment d'un litige, souvent après
  * avoir arrêté l'option. Tous demandent l'écran « Paysage » de son rôle.
  */
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerEcran, exigerFonction } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getConfigIA } from "@/server/ai/config";
@@ -147,7 +147,7 @@ export async function enregistrerLePlanAction(formulaire: FormData): Promise<Eta
     modele: photoCle ? getConfigIA().visionModele ?? null : null,
   });
   if (!r.ok) return { etat: "refus", raison: r.raison };
-  revalidatePath("/paysage/dossiers-arrosage");
+  declarerLEcriture();
   if (r.deja) return { etat: "deja", dossierId: r.dossierId, dossier: nomDuDossierChoisi };
   return { etat: "enregistre", dossierId: r.dossierId, dossier: nomDuDossierChoisi, version: r.version, le: maintenant.toISOString() };
 }
@@ -159,7 +159,7 @@ export async function creerDossierAction(formulaire: FormData): Promise<EtatDuGe
   await exigerEcran(ctx, "/paysage", "créer un dossier d'arrosage");
   const r = await creerDossier(ctx, { nom: formulaire.get("nom"), clientId: clientDe(formulaire) });
   if (!r.ok) return r;
-  revalidatePath("/paysage/dossiers-arrosage");
+  declarerLEcriture();
   return { ok: true, id: r.id };
 }
 
@@ -168,7 +168,7 @@ export async function renommerDossierAction(id: string, formulaire: FormData): P
   await exigerEcran(ctx, "/paysage", "renommer un dossier d'arrosage");
   const r = await renommerDossier(ctx, id, { nom: formulaire.get("nom"), clientId: clientDe(formulaire) });
   if (!r.ok) return r;
-  revalidatePath("/paysage/dossiers-arrosage");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -177,6 +177,6 @@ export async function supprimerDossierAction(id: string): Promise<EtatDuGeste> {
   await exigerEcran(ctx, "/paysage", "supprimer un dossier d'arrosage");
   const r = await supprimerDossier(ctx, id);
   if (!r.ok) return r;
-  revalidatePath("/paysage/dossiers-arrosage");
+  declarerLEcriture();
   return { ok: true };
 }

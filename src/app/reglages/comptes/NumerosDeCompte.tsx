@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import Paquet from "@/components/atlas/reglages/Paquet";
@@ -36,7 +35,6 @@ import { poserNumeroAction, rendreLesNumerosAction, reprendreLesNumerosAction } 
  * l'écran dit le refus avant l'appui, le serveur le redit s'il passe quand même.
  */
 export default function NumerosDeCompte({ patron, situation, choisis }: { patron: boolean; situation: Situation; choisis: NumerosChoisis }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [ouverte, setOuverte] = useState<CleCompta | null>(null);
   const [saisie, setSaisie] = useState("");
@@ -85,7 +83,6 @@ export default function NumerosDeCompte({ patron, situation, choisis }: { patron
       setFec(null);
       const n = Object.keys(numeros).length;
       setDit(`${n === 1 ? "Un numéro repris" : `${n} numéros repris`} de son fichier, dans le PDF, l'Excel et le FEC.`);
-      router.refresh();
     });
   }
 
@@ -112,7 +109,6 @@ export default function NumerosDeCompte({ patron, situation, choisis }: { patron
       }
       setOuverte(null);
       setDit(`${nomCategorie(cle)} : ${r.numero ?? compteSuggere(cle, situation)}, repris dans le PDF, l'Excel et le FEC.`);
-      router.refresh();
     });
   }
   function toutRendre() {
@@ -123,7 +119,6 @@ export default function NumerosDeCompte({ patron, situation, choisis }: { patron
         return;
       }
       setDit("Les numéros proposés sont revenus.");
-      router.refresh();
     });
   }
 

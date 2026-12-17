@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { colors, libelleCaps, texteSituation } from "@/lib/design-tokens";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { enregistrerTexteDicteAction } from "./actions";
@@ -38,7 +37,6 @@ type Props = {
 };
 
 export default function TexteDicte({ chantierId, texteActuel, ouvrir, libelleFerme, aligne = "centre" }: Props) {
-  const router = useRouter();
   const [texte, setTexte] = useState(texteActuel);
   const [ouvert, setOuvert] = useState(ouvrir);
   const [enCours, setEnCours] = useState(false);
@@ -55,7 +53,6 @@ export default function TexteDicte({ chantierId, texteActuel, ouvrir, libelleFer
         return;
       }
       setEnregistre(true);
-      router.refresh();
     } catch {
       setErreur("Le texte n'a pas pu être enregistré. Vérifiez votre connexion.");
     } finally {

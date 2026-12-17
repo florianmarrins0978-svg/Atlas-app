@@ -139,6 +139,24 @@ export function tauxDeLaLigne(
 }
 
 /**
+ * Le taux qu'une ligne GARDE en base quand elle passe dans une catégorie.
+ *
+ * **Au taux du document, elle n'en garde aucun (`null`) : elle le suit.** C'est
+ * ce que portent les lignes de la catégorie d'accueil, et ce que le retrait
+ * d'une catégorie y remet. Écrire « 20.00 » à la place confond deux lignes à
+ * l'écran, puis les sépare au premier changement du taux du devis : une TVA
+ * à 20 % réapparaît sous ses yeux (16 décembre 2026, le changement de taux
+ * d'une catégorie l'avait recopiée sans ce cas, `test-tva-multiple-db.ts`).
+ *
+ * Déplacer, glisser et changer le taux d'une catégorie lisent cette règle-ci,
+ * et aucune autre : trois copies existaient, la quatrième l'avait oubliée.
+ */
+export function tauxEnBase(taux: string, tauxDuDocument: string): string | null {
+  const vise = new Decimal(taux).toFixed(2);
+  return vise === new Decimal(tauxDuDocument).toFixed(2) ? null : vise;
+}
+
+/**
  * Un pourcentage tel qu'il a pu être dicté ou saisi, ramené à une valeur sûre.
  *
  * **Hors bornes, on borne au lieu de refuser** — même choix que les conditions

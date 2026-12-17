@@ -9,7 +9,7 @@ import { nomDuChantier } from "@/lib/nom-chantier";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
 import { telephoneLu } from "@/lib/numero-telephone";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Enregistrer les coordonnées d'un chantier QUI EXISTE.
@@ -139,11 +139,7 @@ export async function reprendreChantierAction(
     // L'accueil porte la ligne qu'il vient de corriger : sans cela il
     // retrouverait « Adresse non renseignée » après avoir enregistré, et
     // croirait le geste sans effet.
-    revalidatePath("/");
-    // **Cet écran-ci, et plus la fiche du chantier** (4 septembre 2026,
-    // `ARCHITECTURE.md` §254) : `/chantiers/[id]` ne rend plus qu'une
-    // redirection, et revalider une redirection ne rafraîchit rien.
-    revalidatePath(`/chantiers/${chantierId}/coordonnees`);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     // **Rendre le défaut bavard AVANT de le corriger** (`AGENTS.md`) : sans

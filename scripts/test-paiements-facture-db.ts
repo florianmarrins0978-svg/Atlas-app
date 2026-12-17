@@ -19,6 +19,8 @@ import {
   retirerPaiement,
   reglementsRecus,
   soldera,
+  poserReglementRecu,
+  majReglementRecu,
 } from "../src/server/repositories/paiements-facture";
 import { nomAcompte } from "../src/lib/acomptes-facture";
 import { trimestre } from "../src/server/trimestre";
@@ -243,6 +245,38 @@ async function main() {
     });
     assert.strictEqual(r.ok, false);
     assert.strictEqual((await reglementsRecus(ctx, autre.id)).length, 0);
+  });
+
+  await test("UN MONTANT TAPÉ S'ÉCRIT TEL QUE LE REFUS L'A LU, sur les trois portes (vague 2 des doublons)", async () => {
+    // Le refus lisait en décimal, l'écriture en nombre à virgule
+    // (`Number(montant).toFixed(2)`) : « 1,005 » s'écrivait 1,00 € quand le
+    // refus l'avait jugé 1,01 €, « 2,675 » 2,67 €, et « 1e3 » passait pour
+    // 1 000 €. Une seule lecture désormais (`montantLu`), pour juger et écrire.
+    const ctx = await contexte("lu-ecrit");
+    const facture = await factureEmise(ctx, "1200.00");
+    // « 1e3 » d'abord, quand 1 440 € restent dus : plus tard, le reste dû
+    // suffirait à le refuser, et le contrôle ne prouverait plus rien (la
+    // relecture l'a vu sur le premier jet).
+    const refuse = await noterPaiement(ctx, facture.id, { date: "2026-08-19", montant: "1e3" });
+    assert.strictEqual(refuse.ok, false, "« 1e3 » a été accepté");
+    assert.match(refuse.ok ? "" : refuse.raison, /nombre positif/);
+    assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1,005" })).ok);
+    assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-21", montant: "1 234,56" })).ok);
+    assert.deepStrictEqual((await reglementsRecus(ctx, facture.id)).map((g) => g.montant), ["1.01", "1234.56"]);
+
+    // La facture en cours : l'acompte reçu posé, puis corrigé.
+    const client = await clientsRepo.creerClient(ctx, { nom: "M. Petit", telephone: "0612345679" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Massif", clientId: client.id });
+    await prixRepo.ajouterLignePrix(ctx, chantier.id, "Plantation", "500.00");
+    const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+    await devisRepo.envoyerDevis(ctx, devis.id);
+    const brouillon = await terminerChantier(ctx, chantier.id, MAINTENANT);
+    const pose = await poserReglementRecu(ctx, brouillon.id, { date: "2026-08-20", montant: "2,675", moyen: "virement", numero: null });
+    assert.ok(pose.ok, pose.ok ? "" : pose.raison);
+    assert.deepStrictEqual(pose.ok && pose.reglements.map((g) => g.montant), ["2.68"]);
+    const corrige = await majReglementRecu(ctx, pose.ok ? pose.reglements[0].id : "", { montant: "1,255" });
+    assert.ok(corrige.ok, corrige.ok ? "" : corrige.raison);
+    assert.deepStrictEqual(corrige.ok && corrige.reglements.map((g) => g.montant), ["1.26"]);
   });
 
   await test("UN MONTANT PLUS GRAND QUE LE RESTE DÛ EST REFUSÉ, et rien n'est écrit", async () => {

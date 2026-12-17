@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { poserPrixGrille, type NatureGrilleServeur } from "@/server/repositories/grille-prix";
 import {
@@ -50,7 +50,7 @@ export async function poserPrixGrilleAction(nature: NatureGrilleServeur, cle: st
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "poser un prix dans vos grilles");
   await poserPrixGrille(ctx, nature, cle, prix, "saisi");
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
 }
 
 // ---------------------------------------------------------------------------
@@ -71,7 +71,7 @@ export async function ajouterTrancheAction(
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier les tranches de vos grilles");
   const r = await ajouterTranche(ctx, axe, { de, a });
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
   return r;
 }
 
@@ -79,7 +79,7 @@ export async function ajouterTechniqueAction(libelle: string): Promise<Ajout> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier les façons d'abattre");
   const r = await ajouterTechnique(ctx, libelle);
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
   return r;
 }
 
@@ -87,7 +87,7 @@ export async function ajouterNatureAction(titre: string, forme: FormeGrille): Pr
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "ajouter un travail à vos grilles");
   const r = await ajouterNature(ctx, { titre, forme });
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
   return r;
 }
 
@@ -102,7 +102,7 @@ export async function retirerTrancheAction(axe: NomAxe, cle: string): Promise<Re
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "retirer une tranche de vos grilles");
   const r = await retirerTranche(ctx, axe, cle);
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
   return r;
 }
 
@@ -110,13 +110,13 @@ export async function rendreTrancheAction(axe: NomAxe, cle: string): Promise<voi
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "remettre une tranche dans vos grilles");
   await rendreTranche(ctx, axe, cle);
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
 }
 
 export async function retirerNatureAction(cle: string): Promise<Retrait> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "retirer un travail de vos grilles");
   const r = await retirerNature(ctx, cle);
-  revalidatePath("/reglages/prix");
+  declarerLEcriture();
   return r;
 }

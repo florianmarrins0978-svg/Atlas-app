@@ -230,7 +230,7 @@ function blocNotes(data: DevisPdfData, sansPrix: boolean): { sien: string | null
 
   const reglees = lignesConditionsDevis(
     lireConditions(data.conditionsReglees),
-    Number(data.totalTtc),
+    data.totalTtc,
     phrasesAcomptesDuDevis(data.statut, data.acomptes ?? [], data.totalTtc),
     estUnClientProfessionnel(data.clientNom, data.clientCivilite)
   );

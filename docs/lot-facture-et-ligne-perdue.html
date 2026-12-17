@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La facture revient telle que tu l'as laissée, et ta ligne perdue est retrouvée</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-facture-revient-telle-que-tu-las-laissée-et-ta-ligne-perdue-est-retrouvée">La facture revient telle que tu l'as laissée, et ta ligne perdue est retrouvée</h1>
+<p>16 décembre 2026. Ta demande : <em>« Fais le lot 2 et 3 et à la fin j'aurai une seule batterie pour les 3 lots. Et pareil, tu vérifies, tu fais des tests, tu corriges et à la racine. »</em></p>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Lot</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>2. La facture, même défaut que l'aperçu du devis</td>
+<td><strong>Reproduit, et pire que prévu : trois pertes en base. Corrigé à la racine</strong></td>
+<td><code>src/app/chantiers/[id]/facture/actions.ts</code></td>
+</tr>
+<tr>
+<td>2 bis. L'envoi du devis, même cause (trouvé en testant)</td>
+<td><strong>Reproduit, corrigé</strong></td>
+<td><code>src/app/chantiers/[id]/export/actions.ts</code></td>
+</tr>
+<tr>
+<td>3. Ta ligne supprimée après une TVA à 10 %</td>
+<td><strong>Reproduite. C'était le défaut de l'aperçu, déjà corrigé ; un test la tient</strong></td>
+<td><code>scripts/test-devis-retour-apres-apercu-e2e.ts</code></td>
+</tr>
+<tr>
+<td>Une seule batterie pour les trois lots</td>
+<td><strong>Jouée : un rouge venu de mon lot 1, corrigé à la racine, puis une 2ᵉ batterie, sans rouge venu de ce lot. Sur <code>main</code></strong></td>
+<td>voir « La batterie »</td>
+</tr>
+</tbody></table></div>
+<h2 id="lot-2--ce-que-la-facture-faisait-mesuré-sur-lancien-code">Lot 2 : ce que la facture faisait, mesuré sur l'ancien code</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ton geste</th>
+<th>Avant la correction</th>
+</tr></thead><tbody>
+<tr>
+<td>un titre donné, « Voir le PDF », retour</td>
+<td>l'ancien titre affiché, et <strong>le toucher l'effaçait en base</strong></td>
+</tr>
+<tr>
+<td>le gras posé sur la feuille des lignes, « Revenir à la facture », retour</td>
+<td>la feuille sans le gras, et <strong>retoucher la ligne l'effaçait en base</strong></td>
+</tr>
+<tr>
+<td>un prix changé, puis le même retour</td>
+<td>l'ancien prix affiché, et <strong>retoucher la ligne remettait l'ancien prix en base</strong> (1350 au lieu de 1480)</td>
+</tr>
+<tr>
+<td>la facture envoyée, l'accueil, retour</td>
+<td>elle se montrait encore « à envoyer »</td>
+</tr>
+</tbody></table></div>
+<p>Six cas, six rouges sur l'ancien code, six verts avec la correction.</p>
+<p><strong>L'envoi du devis faisait pareil</strong> : le devis envoyé, l'accueil, retour, et il se montrait encore en brouillon, « à modifier et à envoyer ».</p>
+<h2 id="lot-3--ta-ligne-perdue">Lot 3 : ta ligne perdue</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rejouée au doigt sur l'ancien code : un devis neuf, une ligne écrite, l'aperçu, retour (la flèche ou celui du téléphone), puis « Ajouter une TVA » à 10 %. <strong>La ligne disparaît de l'écran.</strong> La base, elle, la gardait : un rechargement te l'aurait rendue.</p>
+<p>C'est le défaut du lot de l'aperçu : l'écran revenu était celui d'avant ta ligne. Avec la correction, la ligne reste, par les deux portes.</p>
+<p><strong>Confiance : moyenne à forte que ce soit ta panne.</strong> Il faut que tu sois passé par l'aperçu, ou une autre page du chantier, entre la ligne et la TVA. Si ce n'était pas le cas, dis-le : ce serait une autre cause.</p>
+<h2 id="la-correction-à-la-racine">La correction, à la racine</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Un seul endroit, <code>leChantierAChange()</code> : chaque saisie du devis, de son aperçu, de son envoi et de la facture dit maintenant <strong>« le chantier a changé »</strong>, et plus seulement « le devis a changé ». La facture se remplit sur une page et se relit sur une autre : dire seulement l'écran qui écrit aurait laissé l'autre revenir d'avant.</p>
+<p><strong>Treize rattrapages retirés.</strong> L'écran de la facture redemandait la page après chaque geste, pour compenser ce défaut. Ils faisaient le travail deux fois : la réponse de la saisie porte déjà la page à jour.</p>
+<p><strong>Quatre gestes de l'envoi ne disent rien, et c'est voulu.</strong> Vérifier un jour proposé ne fait que lire. Ouvrir la feuille d'envoi recompose le devis depuis des lignes déjà enregistrées. Et enregistrer le téléphone d'un client se fait juste avant d'ouvrir ta messagerie, qu'un iPhone refuse quand elle tarde. La raison de chacun est écrite dans le contrôle.</p>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Ce qu'elle tient</th>
+<th>Vue rouge</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-facture-retour-apres-pdf-e2e.ts</code> (neuve)</td>
+<td>au doigt : titre, gras, prix, envoi, par la flèche et par le retour du téléphone ; l'écran au retour <strong>et</strong> la base après le geste suivant</td>
+<td>oui : 6 sur 6</td>
+</tr>
+<tr>
+<td><code>test-devis-retour-apres-apercu-e2e.ts</code> (3 cas de plus)</td>
+<td>ta ligne et la TVA à 10 %, par les deux portes ; le devis envoyé puis retour</td>
+<td>oui : 3 sur 3</td>
+</tr>
+<tr>
+<td><code>test-chantier-declare-ses-ecritures.ts</code> (renommée, 4 fichiers lus)</td>
+<td>toute nouvelle saisie du devis, de l'aperçu, de l'envoi ou de la facture doit dire « le chantier a changé »</td>
+<td>oui, sur l'ancienne facture et l'ancien envoi</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-jai-fait-autrement-et-ce-que-ça-coûte">Ce que j'ai fait autrement, et ce que ça coûte</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Ce que ça coûte</strong> : chaque saisie renvoie la page à jour, environ 0,2 seconde de plus (mesuré au lot de l'aperçu). Elle part en arrière-plan : tu ne l'attends pas en tapant.</p>
+<p><strong>Un risque, dit franchement</strong> : sur la facture, « Enregistrer et ouvrir » (quand tu tapes le numéro d'un client qui n'en avait pas) attend maintenant ce rendu avant d'ouvrir ta messagerie. Un iPhone peut refuser d'ouvrir une messagerie qui tarde après le geste. Pas mesuré sur un iPhone ; si ça arrive, l'écran de secours qui existe déjà te propose de l'ouvrir d'un geste.</p>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée le 16 décembre, sur les trois lots ensemble (niveau 3 : devis, facture, argent).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, mémoire du dépôt, construction</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Suites base</td>
+<td><strong>719 sur 720</strong></td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td><strong>248 sur 249</strong></td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les deux rouges :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>D'où</th>
+<th>Ce qui a été fait</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-montant-de-ligne</code></td>
+<td><strong>mon lot 1</strong></td>
+<td>Le compteur de gars d'un partenaire refaisait chez lui « hommes × temps », que la ligne de ton équipe calculait déjà. Deux écritures d'une règle que le client paie finissent par arrondir différemment. Une seule fonction désormais (<code>tempsDesHommes</code>, <code>src/lib/feuille-main-oeuvre.ts</code>), pour ton équipe comme pour un partenaire. Rien ne change sur le devis : 2 hommes × 2 jours font toujours 4 jours</td>
+</tr>
+<tr>
+<td><code>test-le-client-s-est-trompe-e2e</code></td>
+<td><code>main</code>, pas ce lot</td>
+<td>Un défaut de date du test (il refusait « 1er »). Corrigé sur <code>main</code> par une autre session le même soir, et fusionné ici</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pourquoi une 2ᵉ batterie, et pas un simple rejeu.</strong> La correction touche une règle de prix du devis : c'est le niveau 3, et l'outil qui rejoue seulement ce qui a bougé refuse de s'en contenter (<code>verifier-ce-qui-a-bouge.ts</code> : « ce que le lot a changé atteint le niveau 3 »). Les suites du domaine sont vertes (<code>test-montant-de-ligne</code>, <code>test-feuille-main-oeuvre</code>, les deux suites base de la main d'œuvre), mais ce n'est pas la batterie. Les trois lots ne partent sur <code>main</code> qu'après elle.</p>
+<p><strong>La 2ᵉ batterie</strong>, jouée le 16 décembre au soir, avec en plus le calcul de la main d'œuvre gardé au-dessus du bouton (ton cas : 350 € × 2 jours × 2 hommes) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, mémoire du dépôt, construction</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Suites base</td>
+<td><strong>721 sur 721</strong></td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td><strong>248 sur 249</strong></td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p>Le seul rouge, <code>test-placer-mon-logo-e2e</code> (une photo couchée posée en fond de page), ne vient pas de ce lot : rejoué seul, il passe sur <code>main</code> comme sur le lot. Une autre session l'a vu tomber de la même façon le même soir : il ne tombe qu'après les suites base, et sa cause est notée dans <code>TODO.md</code>. Les trois lots sont partis sur <code>main</code> après elle.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>Le même défaut ailleurs : l'appli a 397 saisies, 151 sont dans des fichiers qui ne disent jamais « ça a changé » (planning, réglages, catalogue…), et l'assistant non plus. Un retour vers une page déjà vue peut la montrer d'avant. À traiter écran par écran, avec un test au doigt pour chacun</td>
+<td>moi, sur ton accord, écran par écran</td>
+</tr>
+<tr>
+<td>Ta ligne : étais-tu passé par l'aperçu entre la ligne et la TVA ?</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>« Enregistrer et ouvrir » de la facture sur ton iPhone : la messagerie s'ouvre-t-elle toujours d'un geste ?</td>
+<td>toi, au prochain envoi</td>
+</tr>
+<tr>
+<td><code>test-telecharger-document-e2e</code> rouge une fois sur sept aujourd'hui, vert six fois ensuite : pas reproduit, donc pas touché</td>
+<td>moi, s'il revient</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -1,6 +1,100 @@
 # Prochaines tâches
 
-## ⏳ `test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE
+## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §721 et §725, `docs/lot-lecture-jpeg.md`.
+
+| | |
+|---|---|
+| joué | la batterie (niveau 3 : `package.json` est un plancher, la porte des attestations atteint 114 points d'entrée) : lancée le 17 décembre puis arrêtée à sa demande (« Ne lance pas de batterie »), relancée sur son second « oui » une fois la racine, les rustines et le rejeu dans la base vérifiés (75 suites vertes dans `atlas_test_a9`, sous `atlas_app`) : **verte**, 729 suites base, 254 suites navigateur, la connexion derrière un proxy |
+| fait | `pdf-lib` = `@cantoo/pdf-lib` 2.11.1, `@cantoo/fontkit` 2.0.12 ; la copie du JPEG est partie, rouge d'abord sur 1.17.1 (`test-image-du-pdf`) ; chaque porte d'octets (image, ouverture, page reprise, police) a son cas au milieu d'un bloc ; un PDF coupé en route se refuse (`test-attestation-deposee`) ; « ? » à la place d'un caractère hors WinAnsi (`test-texte-pdf`) ; 2 416 PDF des suites base peints avant et après : même rendu, sauf des pointillés décalés le long du trait. La revue des oublis : 8 trouvailles, toutes vraies ; corrigés, huit commentaires qui disaient « la bibliothèque refuse », deux lignes de `HANDOVER.md`, le découpeur remesuré sur 51 polices (Arvo perd encore sa fin, `subset: false` reste), §725 à sept fabricants, et une seule fabrique de PDF blanc pour les suites (`scripts/_pdf-blanc.ts`) |
+| ouvert, révélé par la reprise | le poids : chaque `drawText` qui reçoit sa police ajoute à sa page un renvoi de plus vers elle (`setFont`), des centaines par page. Compressé, il pesait peu ; la reprise écrit les pages en clair, d'où 19 % de plus en moyenne. Racine : poser la police une fois par page dans nos fabricants. Rien ne le demande aujourd'hui (aucune limite de poids dans notre code sur un PDF qui part ; celles de Brevo et de la plateforme, pas vérifié) |
+| ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
+| ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
+
+## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
+
+Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouvert), hors de son périmètre.
+
+| | |
+|---|---|
+| le défaut | son téléphone écrit l'apostrophe typographique ’. `rappel-panne.mjs` ne reconnaît pas « je n’arrive pas » (vérifié : faux avec ’, vrai avec '), `rappel-racine.mjs` pas « n’apparait pas » ni « ne s’ouvre » |
+| le doublon | `aplatir` vit en trois copies (`grep -ln "function aplatir" scripts/*.mjs` : rappel-arrosage, rappel-panne, rappel-racine), et `test-pas-de-doublon.ts` ne lit que `src/` |
+| à faire | une seule `aplatir` qui ramène ’ à ', employée par les trois rappels ; un cas ’ dans chacune de leurs suites, rouge d'abord |
+
+## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : FAIT
+
+`docs/lot-aucun-oubli.md`, `ARCHITECTURE.md` §723.
+
+| | |
+|---|---|
+| fait | la revue indépendante (`.claude/skills/revue-des-oublis/SKILL.md`) ; le document de retour contrôlé à la poussée sur `main` (`scripts/_document-de-retour.mjs`) ; `rappel-dossier-chatgpt.mjs` retiré (muet) ; `rappel-racine.mjs` renvoyé à la première règle ; le garde de `main` qui plantait sans dépendances ferme désormais la porte |
+| à suivre | la mesure, sur trois lots : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Si elle ne tombe pas à zéro, le lui dire |
+| limite | le garde lit l'arbre, pas le commit : un document écrit et non commité compte, et ne partirait pas avec la poussée. La même limite vaut pour le code, dont le niveau se mesure aussi dans l'arbre. À trancher si elle mord : refuser une poussée dont l'arbre n'est pas propre |
+
+## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026** (niveau 3 : la porte des images atteint 112 points d'entrée) : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
+| fait | les refus d'une image du logo se journalisent ; une seule porte vers le PDF (`embarquerImage`), rouge d'abord (`test-image-du-pdf`) ; le texte ne se compose plus au serveur (`useTexteALEcran`, `useSurLeClient`), rouge d'abord dans `test-placer-mon-logo-e2e` |
+
+## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026**, après celle de la session 7 (sa consigne) : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
+| fait | `useSuitLeServeur` et `recalerSurLaBase` : les lignes, le client, l'adresse du chantier et l'émetteur suivent chaque rendu du serveur ; rouge d'abord (`test-devis-ouvert-suit-la-base-e2e`), et la perte prouvée : sa case touchée réécrivait l'ancienne valeur en base |
+| les autres écrans | le planning (`absencesRendues`) et les écrans qui sèment un état depuis le serveur ne sont pas passés au crochet : chacun avec un test rouge d'abord, s'il s'y trouve une écriture faite ailleurs pendant qu'il est ouvert |
+
+## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026**, une seule pour les quatre points : 725 sur 725 suites base, 251 sur 252 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`), même sort des deux côtés |
+| point 1 | toute écriture se déclare (`declarerLEcriture`), contrôle sur tous les fichiers d'action (§717) |
+| point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
+| point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
+| ~~même défaut, reste de l'écran du devis~~ | **codé le 17 décembre 2026** (§720, l'entrée ci-dessus) |
+| point 4, non reproduit | `test-telecharger-document-e2e` rejoué 70 fois le 17 décembre (20 au calme, 20 sous charge, 30 trois à la fois) : 0 rouge. Rien n'est corrigé. Hypothèse (confiance moyenne) : le test lit « Un instant… » une seule fois, à l'instant du fichier parti, sans attendre. S'il retombe : garder son journal entier, le rejouer seul, puis rouge d'abord |
+
+## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS
+
+`ARCHITECTURE.md` §712 et §713, `docs/lot-devis-retour-apres-apercu.md`, `docs/lot-facture-et-ligne-perdue.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main` |
+| ~~même défaut, autre écran~~ | ~~la facture~~ : **corrigé le 16 décembre** (§713), six rouges sur six sur le code d'avant, dont trois pertes en base |
+| ~~même défaut, autre porte~~ | ~~l'envoi du devis~~ : **corrigé le 16 décembre** (§713) |
+| ~~même défaut, ailleurs~~ | **corrigé le 17 décembre** (§717, son point 1). ~~397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois~~ |
+| à mesurer chez lui | sur un iPhone, « Enregistrer et ouvrir » de la facture attend désormais le rendu de la page avant d'ouvrir la messagerie (`preparerLienFactureAction` déclare) ; si iOS refuse, l'écran de secours reste |
+| ~~cause trouvée, à corriger à part~~ | ~~`test-le-client-s-est-trompe-e2e` rouge sur `main` du 15 au 18 décembre~~ : **corrigé sur `main` le 16 décembre** (`78c9123ec`, le motif lit « 1er ») |
+| batterie des trois lots, 1ʳᵉ | le 16 décembre : 719 sur 720 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Rouge du lot 1 : `test-montant-de-ligne` (le compteur de gars d'un partenaire refaisait la multiplication des hommes par le temps), **corrigé** (`tempsDesHommes`, une seule écriture). L'autre rouge, `test-le-client-s-est-trompe-e2e`, venait de `main`, corrigé là-bas. La correction touche le devis (niveau 3) : `verifier-ce-qui-a-bouge.ts` renvoie à la batterie |
+| ~~à jouer, sur son « oui »~~ | ~~une 2ᵉ batterie~~ : **jouée le 16 décembre au soir** : 721 sur 721 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) |
+| non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre ; rejoué 70 fois le 17 décembre sans tomber : voir l'entrée de ses quatre points, en tête |
+
+## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
+
+`ARCHITECTURE.md` §711, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main` |
+| ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§713) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
+| à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
+| ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
+| ~~même défaut, autre porte~~ | **corrigé le 17 décembre** (§719, son point 2) : ~~la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur~~ |
+
+## ~~`test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE~~ CAUSE TROUVÉE ET CORRIGÉE LE 17 DÉCEMBRE 2026 (`ARCHITECTURE.md` §721)
+
+**La cause**, donnée par les refus rendus bavards au premier rouge suivant : « illisible par le lecteur du PDF ». pdf-lib lit un JPEG depuis le début de son bloc de mémoire ; une petite photo, rangée par Node dans sa réserve commune, y commence n'importe où. Le hasard venait de là, pas des suites base. Corrigé par une seule porte, `embarquerImage`, tenue par `scripts/test-image-du-pdf.ts`. L'historique ci-dessous reste, pour la méthode.
 
 Le cas « une photo couchée par son téléphone se range debout » tombe sur « la photo n'a pas été rangée pour le fond » : `changerFondAction` n'a rien écrit. Mesuré sur le lot des corrections à la racine, qui ne touche rien de cet écran :
 
@@ -11,8 +105,16 @@ Le cas « une photo couchée par son téléphone se range debout » tombe sur «
 | rien (`npm run test:e2e -- --seulement placer-mon-logo`) | verte |
 | rien, sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) | verte des deux côtés |
 | rien (rattrapage sans suites base) | verte |
+| suites base, puis les 249 suites navigateur (batterie du lot devis, 16 décembre au soir) | rouge, même message |
+| suites base, puis les 252 suites navigateur (batterie des quatre points, 17 décembre, vers 2 h UTC) | rouge, même message ; seule sur `main` puis sur le lot : verte des deux côtés |
+
+**Ce que le journal du serveur a dit le 17 décembre**, lu après la batterie des quatre points : aucune ligne « Enregistrement de l'image du fond impossible », donc l'action n'a pas levé. Une photo de « logo d'entreprise » a été nettoyée à 02:17:23 UTC, seul bloc retiré `APP2` ; la photo couchée est le seul JPEG que cette suite envoie. Si c'était elle (probable, pas prouvé : le journal de la suite n'a pas d'heure), elle est arrivée sans `APP1`, donc déjà repeinte debout par l'écran (`logoPret`). Si l'action a refusé, c'est par un des retours muets d'`imageRecue` (la limite de téléversement, la photo couchée, l'image illisible), qui ne journalisent rien. **Prochain geste, avant toute hypothèse** : rendre ces trois refus bavards (`AGENTS.md`), puis rejouer `npm test` et cette suite seule.
 
 Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
+
+## ⏳ `test-dossiers-comptables-e2e` ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 16 décembre 2026 à 23 h 27 UTC) : NON CORRIGÉ
+
+Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil.
 
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
@@ -34,6 +136,35 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 ## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
+
+## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, VAGUE 2 CODÉE, SA BATTERIE ATTEND SON « OUI »
+
+Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de chaque vague suivante : `docs/prompt-vague-suivante-doublons.md` (celui du 16 décembre, `docs/prompt-doublons-et-rustines.md`, a servi à la vague 1). L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
+
+| | |
+|---|---|
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11, devenu la première règle le 17 décembre (`ARCHITECTURE.md` §715) |
+| ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
+| ~~la vague 1, argent~~ | **close le 16 décembre à cinq fusions** : le montant d'une ligne, la lecture d'un montant écrit (`montantLu`), la ville d'une adresse (`adresseEnParties`, `src/lib/adresses.ts`), l'acompte du réglage (`echeancierDevis`), sa phrase (`phrasesDuReglage`, « à la signature », sa décision). `docs/vague-1-argent.md` |
+| ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
+| ~~la vague 2, argent~~ | **sur `main` le 17 décembre, batterie verte** (niveau 3) : le chiffrage compte sa TVA comme le devis (`totauxAvecReduction`), le paiement reçu s'écrit tel que son refus l'a lu (`montantLu`), un nombre tapé se lit d'une seule façon (`chiffreCanonique` : « 1 234,56 » ne devient plus 0), le ticket ne colle plus les chiffres (« 12/03 »), et Ma TVA lit le paiement comme le serveur. La relecture indépendante y a ajouté le contrôle d'une ligne de devis et la ligne ouverte (§3 bis du document) ; la revue des oublis, le prix du jour de la main d'œuvre, la grille de prix, le prix dicté et la main d'œuvre TTC de la facture (§3 ter). `docs/lot-vague-2-argent.md`. Fait le 17 décembre : `test-paiements-facture-db.ts` rouge sur c1a02de, vert sur la branche ; `test-montants-tapes-e2e` rouge sur l'ancien code, vert sur la branche. Batterie entière verte (729 base, 254 navigateur) ; le devis complet, la facture, le paiement, Ma TVA et Mes prix regardés |
+| un pansement avoué de la vague 2 | `montantSaisi` (`src/lib/achat-tva.ts`) retire le « % » final parce que le champ du taux d'un ticket passe par cette lecture d'un montant. Il vaut pour tous ses champs : le total payé d'un ticket et le total hors facture prennent « 45 % » pour 45 € (relecture du 17 décembre). La lecture d'un taux existe (`tauxTvaValide`) mais refuse « 20 % » (revue des oublis du 17 décembre). À retirer quand la règle des taux (cas 5) lira le « % » : le champ du taux la prendra, et `montantSaisi` ne lira plus que des montants |
+| la suite | le cas 5 (onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA, la grille de prix), puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
+| ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`**, avec le lot des devis reçus : suites base 722/722, navigateur 246/247 (le seul rouge, le logo ci-dessous, vert rejoué sur `main` et sur le lot), connexion derrière un proxy verte (`docs/vague-1-argent.md` §6) |
+| ~~le logo, une fois rouge~~ | rouge une fois dans la batterie du 16 décembre. Suivi à UN seul endroit : l'entrée « `test-placer-mon-logo-e2e` ROUGIT… », plus haut. **Cause trouvée et corrigée le 17 décembre 2026** : la bibliothèque des PDF lisait mal une petite photo JPEG (`ARCHITECTURE.md` §721, `embarquerImage`) |
+
+## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : SUR `main`, TROIS RESTES
+
+Le lot (`ARCHITECTURE.md` §714, `docs/lot-fournisseurs-devis-recus.md`) est sur `main` depuis le 16 décembre, avec la vague 1 des doublons : sa suite navigateur verte seule (15 contrôles), puis la batterie entière sur son « oui » (`docs/vague-1-argent.md` §6). Sa réponse du soir est codée (*« un devis avec de nouveaux prix remplace l'ancien »*), et les deux corrections qui n'étaient pas à la racine ont été reprises (une seule règle d'un prix, plus de plafond de pages d'office). Ce qui reste :
+
+| | |
+|---|---|
+| ~~sa décision~~ | ~~deux devis du même fournisseur, deux prix~~ **sa réponse du 16 décembre au soir : un devis plus récent remplace l'ancien.** Codé (`prendreLesLignes`, l'ancien barré à l'écran) |
+| ~~le prix tapé~~ | ~~0,00 € passe, « 8 € » refusé~~ **corrigé le 16 décembre** : `lirePrixHt` supprimée, `montantLu` partout |
+| ~~l'arrosage~~ | ~~devis fournisseur au plafond d'une attestation~~ **corrigé le 16 décembre** : `refusDuPdfDepose(brut, null)`, plus de valeur d'office |
+| l'assistant | `pieceDuFournisseur` ouvre encore la PHOTO d'un devis reçu dans `VisionneusePhoto`, sans zoom ni découpe des bandes ; le PDF passe déjà par la visionneuse. La racine est `VisionneusePhoto` elle-même (aucun zoom, six écrans : chantier, retours, fiche de sécurité…) : un geste neuf sur six écrans, donc sa planche d'abord |
+| le calendrier, les véhicules | `src/app/reglages/actions.ts` (calendrier de l'école) et `src/app/reglages/vehicules/actions.ts` gardent le plafond de l'attestation (4 pages) et son message « une attestation en tient une ou deux », écrits chez eux depuis le 16 décembre. Leur plafond est à trancher avec lui |
+| le journal | un écran revisité PLUS LOIN (accueil, fiche, devis, fiche, document) : revenu du document par la flèche, l'atterrissage coupe à la première visite de la fiche, et la flèche suivante saute le devis. Défaut d'avant ce lot (`journalJusquACetEcran` prend la première jumelle) ; ce lot n'a réglé que les traces consécutives |
 
 ## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
@@ -383,7 +514,7 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 |---|---|
 | essayer sur son iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai », puis une vraie réponse de client, Cause fermé. **Allumé et essai reçu le 16 décembre 2026, sur `app.cause.fr`.** Le toucher est éprouvé hors iPhone (`test-toucher-une-notification.ts` : le vrai `sw.js`, Cause fermée ou ouverte, et un vrai Chromium) ; **l'essai touché sur son iPhone le 16 décembre 2026 ouvre bien Réglages, Notifications** (son « la 1 fonctionne ») ; reste une vraie réponse de client (doit ouvrir l'accueil, la carte en tête) | lui, sur son iPhone |
 | en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`). **Oubliée de `docs/scaleway-a-transmettre.md`, la liste qu'il a suivie** : le 16 décembre 2026, sa capture de `app.cause.fr` disait « Pas encore en service sur Cause. ». Paire tirée ce jour-là et transmise hors du dépôt, ligne ajoutée à la liste. **Posée par lui le 16 décembre, à 19 h 49 : « Activé sur ce téléphone. », et l'essai reçu sur son iPhone (sa capture).** **Le réveil horaire est posé depuis le 16 décembre 2026, 21 h 58** (déclencheur CRON `rappels`, `docs/scaleway-a-transmettre.md`, étape 10) ; pas encore constaté qu'un rappel sonne, rien ne partant avant 8 h | lui, console Scaleway (le travail planifié seul) |
-| **un réglage « heures des rappels »** dans Réglages, Notifications, **8 h à 20 h par défaut** (sa demande du 16 décembre 2026 : *« je veux bien un réglage heure des rappels dans réglage notification, comme ça eux ils choisiront. Sinon par défaut tu peux laisser 20h 8h »*). Aujourd'hui `HEURE_DE_DEBUT` et `HEURE_DE_FIN` sont fixes dans `src/lib/notifications-telephone.ts`, et seuls les rappels se taisent : une réponse de client sonne à toute heure. **La planche d'abord**, posée sur le vrai écran (`CLAUDE.md` §3 bis, 2 quinquies) ; elle demande un serveur ici, donc son « oui » | Claude, la planche ; lui, le choix |
+| **un réglage « heures des rappels »** dans Réglages, Notifications, **8 h à 20 h par défaut** (sa demande du 16 décembre 2026 : *« je veux bien un réglage heure des rappels dans réglage notification, comme ça eux ils choisiront. Sinon par défaut tu peux laisser 20h 8h »*). Aujourd'hui `HEURE_DE_DEBUT` et `HEURE_DE_FIN` sont fixes dans `src/lib/notifications-telephone.ts`, et seuls les rappels se taisent : une réponse de client sonne à toute heure. **Planche posée le 16 décembre 2026 sur le vrai écran**, `https://florianmarrins0978-svg.github.io/Atlas-app/heures-des-rappels.html` (`appli/scripts/heures-des-rappels/`). Tranché sur la planche : la ligne au bas de « Ce que vous réglez », sous les quatre rappels qu'elle fait taire ; elle n'existe que si un rappel sonne sur le téléphone (rappel allumé et sa Notification allumée), comme le délai d'un rappel éteint ; de 5 h au plus tôt à 23 h au plus tard, une heure d'écart au moins, donc ni minuit franchi ni « toute la journée » (un rappel n'est jamais urgent) ; réglage de l'entreprise, comme le choix des types. **Rien n'est codé : attend son choix** | lui, le choix ; puis Claude, le code |
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Codé le 9 décembre, voir ci-dessus.**
 

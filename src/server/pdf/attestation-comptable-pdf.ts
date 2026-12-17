@@ -1,5 +1,6 @@
 import { PDFDocument, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import { embarquerImage } from "./image-du-pdf";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { charte } from "@/lib/chartes";
@@ -205,7 +206,7 @@ export async function composerAttestation(c: ContenuAttestation, signaturePng: U
   doc.setSubject(papier(c.periode));
   doc.setCreator("Cause");
   const p = await polices(doc);
-  const signature: PDFImage = await doc.embedPng(signaturePng);
+  const signature: PDFImage = await embarquerImage(doc, signaturePng, "image/png");
   const verdict = TEINTE_DU_TON[TON_DE_LA_CONCLUSION[c.conclusion]];
   const plume = new Plume(doc, p);
 

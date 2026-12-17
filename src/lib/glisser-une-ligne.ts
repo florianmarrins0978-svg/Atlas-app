@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { lignesDeLaPiece } from "./franchise-tva";
-import { lignesParCategorie, tauxDeLaLigne } from "./reduction-devis";
+import { lignesParCategorie, tauxDeLaLigne, tauxEnBase } from "./reduction-devis";
 
 /**
  * GLISSER UNE LIGNE DU DEVIS — sa demande du 7 décembre 2026.
@@ -85,7 +85,7 @@ export function poserLaLigneGlissee<T extends { id: string; tauxTva?: string | n
     .map(({ id: autre }) => {
       const ligne = parId.get(autre)!;
       if (autre !== id || !tauxChange) return ligne;
-      return { ...ligne, tauxTva: vise === new Decimal(tauxDuDocument).toFixed(2) ? null : vise };
+      return { ...ligne, tauxTva: tauxEnBase(vise, tauxDuDocument) };
     });
   const change = tauxChange || apres.some((l, i) => l.id !== lignes[i]!.id);
   return change ? { lignes: apres, change, tauxChange } : inchange;

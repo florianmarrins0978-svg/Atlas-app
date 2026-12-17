@@ -163,6 +163,15 @@ async function main() {
     assert.ok(!toutes.some((c) => c.prix === "99.00"), "une clé hors règle a écrit un prix");
   });
 
+  // Vague 2 des doublons (17 décembre 2026) : le prix au mètre se divisait en
+  // virgule flottante, 1,13 € pour 2 m s'apprenait 0,56 €.
+  await test("le prix au mètre appris se divise en décimal exact : 1,13 € pour 2 m, 0,57 €", async () => {
+    const chantier = await chantierDeHaie(A, "photinia", 2);
+    const ligne = await ligneDeHaie(A, chantier.id);
+    await ilEcrit(A, chantier.id, ligne, "1.13");
+    assert.equal((await prixConnusDe(A, "haie")).get("ml|Photinia"), "0.57");
+  });
+
   console.log(`\n${reussites} réussite(s), ${echecs} échec(s).`);
   if (echecs > 0) process.exitCode = 1;
 }

@@ -88,6 +88,20 @@ cas("un prix seul suffit, et une quantité seule aussi", () => {
   assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "", unite: "ml" }), true);
 });
 
+cas("un prix tapé avec ses milliers ou son euro fait naître la ligne (vague 2 des doublons)", () => {
+  // Trouvé par la relecture de la vague 2 : cette question lisait le prix par
+  // `Number()`, qui ne connaît ni l'espace des milliers ni l'euro. « 1 234,56 »
+  // tapé avant la description ne faisait pas naître la ligne, et le prix se
+  // perdait. Elle lit désormais comme la case qui l'écrit (`chiffreCanonique`).
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "1 234,56", unite: null }), true);
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "8 €", unite: null }), true);
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1 000", prixUnitaire: "", unite: null }), true);
+  // Ce qui ne se lit pas n'est pas un prix : rien à écrire.
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "1", prixUnitaire: "1e3", unite: null }), false);
+  // Une quantité effacée ne vaut pas une ligne : la case la rendrait à 1.
+  assert.equal(ligneOuverteAEcrire({ libelle: "", quantite: "", prixUnitaire: "", unite: null }), false);
+});
+
 console.log(
   echecs === 0
     ? "\n✅ La ligne ouverte d'avance — 0 échec(s).\n"

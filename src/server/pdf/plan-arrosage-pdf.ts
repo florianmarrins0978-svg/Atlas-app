@@ -25,8 +25,9 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { PDFDocument, popGraphicsState, pushGraphicsState, setCharacterSpacing, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import { colors, couleursDocument } from "@/lib/design-tokens";
 import type { LigneDuReseau } from "@/lib/arrosage/lignes-du-reseau";
 import type { Maillon, PlanDesPieces, Poste } from "@/lib/arrosage/postes";
@@ -134,7 +135,7 @@ class Photos {
         // Une photo de pièce vit sous `public/arrosage-photos/`, et nulle part ailleurs.
         if (!nom.startsWith(`arrosage-photos${path.sep}`)) return null;
         const octets = await readFile(path.join(process.cwd(), "public", nom));
-        return /\.png$/i.test(nom) ? this.doc.embedPng(octets) : this.doc.embedJpg(octets);
+        return embarquerImage(this.doc, octets, /\.png$/i.test(nom) ? "image/png" : "image/jpeg");
       })();
       this.cache.set(chemin, p);
     }

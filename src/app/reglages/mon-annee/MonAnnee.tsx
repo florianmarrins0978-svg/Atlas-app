@@ -8,7 +8,6 @@
  */
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import JaugeAnnee from "@/components/atlas/JaugeAnnee";
@@ -134,7 +133,6 @@ export default function MonAnnee({
   parJournee: number | null;
   conseils: ConseilsDePrix;
 }) {
-  const router = useRouter();
   const [feuille, setFeuille] = useState<null | "objectif" | "mois" | "tous" | "benefice" | "travaux">(null);
   const [allume, setAllume] = useState(surTermines);
   const [saisieCa, setSaisieCa] = useState("");
@@ -162,7 +160,6 @@ export default function MonAnnee({
         return;
       }
       setFeuille(null);
-      router.refresh();
     });
   }
 

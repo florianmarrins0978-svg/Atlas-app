@@ -225,7 +225,6 @@ async function main() {
         contenu: { ...fiche.contenu, photoIds: [photoHorsPortee] },
         etapeVue: 1,
         loiLue: false,
-        rafraichirLesEcrans: false,
       })
     );
     await tenter(() => retirerPhotoDeLaFicheAction(sien.id, photoHorsPortee));

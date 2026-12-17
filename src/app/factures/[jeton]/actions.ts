@@ -10,6 +10,7 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { horsProductionReelle, sourceDuVisiteur } from "@/server/source-visiteur";
 import { SOURCE_NON_ETABLIE } from "@/lib/source-visiteur";
 import { adresseClient } from "@/lib/adresse-client";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * « Ah ouais mais j'ai pas vu votre facture » — les deux écritures du client.
@@ -104,6 +105,7 @@ export async function accuserReceptionAction(jeton: string): Promise<EtatRecepti
     if (!r.ok) return { erreur: r.raison };
     // La date part en ISO : c'est l'écran qui la met en mots, avec le reste de
     // ses libellés. Deux façons de dire un jour finiraient par diverger.
+    declarerLEcriture();
     return { confirmeLe: r.accuseLe.toISOString() };
   } catch (e) {
     logger.error("La réception d'une facture n'a pas pu être enregistrée", { erreur: String(e) });

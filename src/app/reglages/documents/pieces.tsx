@@ -17,7 +17,7 @@ import {
 } from "@/lib/places-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
-import { composerALEcran, fichierDuTexte, TexteDessine, useFichierPret } from "./texte-encadre";
+import { TexteDessine, useTexteALEcran } from "./texte-encadre";
 
 /**
  * LES PIÈCES COMMUNES AUX QUATRE ÉCRANS DE « DEVIS & FACTURES ».
@@ -324,8 +324,7 @@ export function Feuille({
     return { ...l, pose: r && tete && apercu ? apercuDUnAutre(r, tete, apercu, sienVisible) : null };
   });
   // Le texte, mesuré dans la police même du PDF ; vide, le papier ne le pose pas.
-  useFichierPret(places?.texte ? fichierDuTexte(places.texte, typo.fichiers) : null);
-  const ecrit = places?.texte ? composerALEcran(places.texte, typo.fichiers) : null;
+  const ecrit = useTexteALEcran(places?.texte, typo.fichiers);
   const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
   const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
   // Le fond porte l'image qu'il lui a donnée, sinon son logo. La feuille est

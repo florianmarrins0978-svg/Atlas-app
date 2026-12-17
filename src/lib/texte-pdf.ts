@@ -24,11 +24,13 @@
 // | **U+2300, le signe ⌀** | `questions-chiffrage.ts` | *celle-ci* |
 //
 // Trois rustines, un seul défaut : les polices standard d'un PDF sont encodées
-// en **WinAnsi**, qui ne connaît que 224 caractères, et `pdf-lib` refuse la
-// page entière dès qu'un seul lui échappe. Réparer au cas par cas, c'est
+// en **WinAnsi**, qui ne connaît que 224 caractères, et `pdf-lib` refusait la
+// page entière dès qu'un seul lui échappait. Sa reprise (`ARCHITECTURE.md`
+// §725) ne refuse plus : elle écrit « ? » à sa place, sans un mot, et la lettre
+// est perdue au lieu du devis. Réparer au cas par cas, c'est
 // attendre le quatrième — et le quatrième arrivera d'une DICTÉE, pas du code :
-// un nom de client, une note, un mot recopié d'un site. Le devis serait alors
-// bloqué par une chaîne que personne n'a écrite.
+// un nom de client, une note, un mot recopié d'un site. Le devis porterait
+// alors un « ? » venu d'une chaîne que personne n'a écrite.
 //
 // D'où la règle : **on assainit à l'entrée du papier, une fois pour toutes.**
 //

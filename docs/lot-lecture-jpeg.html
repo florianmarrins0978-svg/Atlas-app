@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La lecture du JPEG corrigée dans la bibliothèque des PDF</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-lecture-du-jpeg-corrigée-dans-la-bibliothèque-des-pdf">La lecture du JPEG corrigée dans la bibliothèque des PDF</h1>
+<p>17 décembre 2026.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Retirer le pansement assumé de <code>embarquerImage</code> en corrigeant le défaut là où il est : dans la bibliothèque des PDF. Pas de doublon, que des corrections à la racine, pas de rustine. Après chaque correction, des vérifications pour voir si ça n'a rien cassé ailleurs. »</blockquote>
+<blockquote>« Batterie : tu as mon oui pour la lancer une fois tes vérifications vertes, et pour pousser sur <code>main</code> si elle est verte (ma règle du 21 octobre). »</blockquote>
+<p>Puis, pendant qu'elle tournait :</p>
+<blockquote>« Ne la ce pas de batterie »</blockquote>
+<p>Et ensuite :</p>
+<blockquote>« Si tu as vérifié que tout a été corrigé à la racine, qu'il n'y a pas de rustine, que tu as rejoué dans une vraie base pour voir que rien n'est cassé, alors oui, tu peux lancer la batterie. »</blockquote>
+<p>Le prompt entier, tel que tu l'as relayé : <code>docs/prompt-lecture-jpeg.md</code>.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>56, dont aucun n'est touché dans son code (<code>git diff --name-only origin/main...HEAD -- src/app src/components</code> : 0). Ce qui change pour eux est le PDF qu'ils fabriquent, peint page à page plus bas</td>
+</tr>
+<tr>
+<td>points d'entrée atteints</td>
+<td><code>npm run niveau</code></td>
+<td>114</td>
+</tr>
+<tr>
+<td>fichiers qui emploient la bibliothèque des PDF</td>
+<td><code>git grep -l 'from "pdf-lib"' -- src scripts</code></td>
+<td>45, dont 19 dans <code>src/</code></td>
+</tr>
+<tr>
+<td>fabricants de PDF</td>
+<td><code>grep -rl 'from "pdf-lib"' src/ | xargs grep -l "\.save("</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>portes qui ouvrent un PDF existant</td>
+<td><code>grep -rnE "PDFDocument\.load\(|\.embedPdf\(" src/</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>appels de la porte des PDF déposés</td>
+<td><code>git grep -n "refusDuPdfDepose(" -- src</code></td>
+<td>8 : sa définition et 7 appelants</td>
+</tr>
+<tr>
+<td>portes d'une image vers un PDF</td>
+<td><code>git grep -nE "\.embedJpg\(|\.embedPng\(" -- src</code></td>
+<td>2, toutes deux dans <code>embarquerImage</code></td>
+</tr>
+<tr>
+<td>fichiers qui passent par <code>embarquerImage</code></td>
+<td><code>git grep -l "embarquerImage" -- src</code></td>
+<td>9 : sa définition et 8 fichiers qui l'appellent, 14 fois</td>
+</tr>
+<tr>
+<td>polices chargées hors des polices standard</td>
+<td><code>grep -rnE "\.embedFont\(" src/ | grep -v "StandardFonts"</code></td>
+<td>20 lignes, dans 8 fichiers</td>
+</tr>
+<tr>
+<td>fichiers qui importent le fontkit</td>
+<td><code>git grep -l "@cantoo/fontkit" -- src scripts</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>ce qui reste de l'ancien fontkit et de ses paquets</td>
+<td><code>git grep -n "@pdf-lib/" -- src scripts package.json</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>suites sans navigateur qui importent du code des PDF</td>
+<td><code>git grep -lE '"pdf-lib"|server/pdf/|_police-seule|import/lire-piece|attestation-comptable"' -- 'scripts/test-*.ts' | grep -vc -- "-e2e"</code></td>
+<td>50, toutes rejouées dans la base après la fusion de <code>main</code></td>
+</tr>
+<tr>
+<td>suites que <code>main</code> a changées depuis le départ du lot</td>
+<td><code>git diff --name-only 84c14d0...origin/main -- 'scripts/test-*.ts' | grep -vc -- "-e2e"</code></td>
+<td>14, rejouées</td>
+</tr>
+<tr>
+<td>suites des appelants des portes</td>
+<td><code>git grep -lE "refusDuPdfDepose|attestation-deposee|reglages/actions|identite/attestation-actions|vehicules/actions|fournisseurs/actions|actions-fournisseurs|termines/comptable/actions" -- 'scripts/test-*.ts'</code></td>
+<td>9, rejouées</td>
+</tr>
+<tr>
+<td>suites rejouées dans la base après la fusion de <code>main</code></td>
+<td>les trois listes ci-dessus mises ensemble (<code>sort -u</code> : 70, toutes jouées), et cinq de plus : quatre que le prompt nommait (<code>test-aucun-tiret</code>, <code>test-mentions-legales</code>, <code>test-placer-sur-le-vrai-devis-db</code>, <code>test-places-du-papier</code>) et <code>test-rangement-sauvegarde</code>, gardée du premier relevé des appelants</td>
+<td>75, toutes vertes</td>
+</tr>
+<tr>
+<td>PDF peints avant et après</td>
+<td>un crochet sur l'enregistrement de chaque PDF, pendant <code>npm test</code>, avec l'ancienne bibliothèque puis la reprise</td>
+<td>2 416 PDF, 5 347 pages, 113 suites</td>
+</tr>
+<tr>
+<td>polices embarquées en sous-ensemble, remesurées avec le fontkit de la reprise</td>
+<td><code>ls src/server/pdf/polices/*.ttf | wc -l</code>, chacune embarquée puis lue par pdfjs</td>
+<td>51 : aucune ne tombe, 49 identiques, Arvo 400 et 700 perdent la fin de leur phrase</td>
+</tr>
+<tr>
+<td>fabricants qui découpent leurs polices</td>
+<td><code>grep -rn "subset: true" src/ --include=*.ts | grep embedFont | cut -d: -f1 | sort -u</code></td>
+<td>7, qui n'emploient qu'EB Garamond, Inter et Atlas Archive Serif</td>
+</tr>
+<tr>
+<td>commentaires qui disaient « la bibliothèque refuse »</td>
+<td><code>grep -rn "pdf-lib refuse|refuse le caractère" src scripts</code>, avant correction</td>
+<td>8, et un message d'assertion ; 0 après</td>
+</tr>
+<tr>
+<td>copies de la fabrique d'un PDF blanc dans les suites</td>
+<td><code>grep -n "async function pdfDe" scripts/test-*.ts</code>, avant correction</td>
+<td>3 ; 0 après, une seule dans <code>scripts/_pdf-blanc.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>pdf-lib</code> devient sa reprise maintenue, <code>@cantoo/pdf-lib</code> 2.11.1, sous le même nom (<code>package.json:64</code>) : le JPEG se lit à sa place dans son bloc</td>
+<td>dans notre code, <code>git grep -nE "new DataView\(" -- src</code> : 9 ; un commentaire, cinq passent <code>byteOffset</code>, et les trois qui ne le passent pas lisent ou écrivent un tableau qu'elles viennent de créer, qui commence à zéro (<code>src/lib/exif.ts:454</code>, <code>src/server/pdf/proteger-pdf.ts:134</code>, <code>src/lib/lire-zip.ts:33</code>). Dans la reprise, son lecteur JPEG passe <code>byteOffset</code> (<code>node_modules/pdf-lib/cjs/core/embedders/JpegEmbedder.js:31</code>) ; <code>grep -rnE "\.buffer\)" node_modules/pdf-lib/cjs | grep -v byteOffset</code> : 8, toutes dans son module PNG. Celle du décodage (<code>packages/upng/rgba.js:96</code>) part d'un tableau qu'il vient de créer, et l'entrée y est recopiée d'abord (<code>packages/upng/decode.js:33</code>) ; les sept autres sont dans l'encodeur, que la bibliothèque n'appelle pas (<code>grep -rnE "upng[_a-z0-9]*\.default\.(encode|quantize|encodeLL|compress|dither)" node_modules/pdf-lib/cjs</code> hors de <code>packages/upng</code> : 0)</td>
+<td><code>git grep -l 'from "pdf-lib"' -- src scripts</code> : 45 ; <code>npm run niveau</code> : 114 points d'entrée, 56 écrans</td>
+<td><code>npx tsx scripts/test-image-du-pdf.ts</code> rouge sur 1.17.1 (2 cas), vert sur la reprise ; <code>npm test</code> 723 sur 726 avant et après, les mêmes rouges sans rapport ; 2 416 PDF peints avant et après ; après la fusion de <code>main</code>, les 75 suites dans la base <code>atlas_test_a9</code>, sous <code>atlas_app</code> : vertes</td>
+</tr>
+<tr>
+<td>le fontkit de la reprise, <code>@cantoo/fontkit</code> 2.0.12, remplace <code>@pdf-lib/fontkit</code> (11 <code>import</code>)</td>
+<td><code>git grep -n "@pdf-lib/" -- src scripts package.json</code> : 0</td>
+<td><code>git grep -l "@cantoo/fontkit" -- src scripts</code> : 13 ; <code>grep -rnE "\.embedFont\(" src/ | grep -v "StandardFonts"</code> : 20 lignes dans 8 fichiers</td>
+<td><code>npx tsx scripts/test-polices-embarquees.ts</code> 9 sur 9, <code>test-polices-documents</code> 31, <code>test-pdf-du-plan-arrosage</code>, <code>test-fiche-securite</code>, <code>test-mise-en-demeure</code>, <code>test-attestation-fiscale-pdf</code>, <code>test-attestation-comptable</code> 10, <code>test-attestation-caisse-db</code> 6 : verts. La mise en demeure et les jours travaillés, qu'aucune suite base n'imprime, composés à part avec les deux bibliothèques : identiques au pixel</td>
+</tr>
+<tr>
+<td><code>embarquerImage</code> ne copie plus l'image (<code>src/server/pdf/image-du-pdf.ts:25</code>)</td>
+<td><code>git grep -nE "\.embedJpg\(|\.embedPng\(" -- src</code> : 2, toutes deux dans <code>embarquerImage</code> ; aucune autre copie de compensation dans les fabricants : <code>git grep -nE "\.slice\(\)" -- src/server/pdf</code> : 0</td>
+<td><code>git grep -l "embarquerImage" -- src</code> : 9 fichiers, 14 appels</td>
+<td><code>npx tsx scripts/test-image-du-pdf.ts</code> : 7 cas, dont 5 rougissent quand on sabote la lecture ; <code>test-logo-a-sa-place-pdf</code>, <code>test-dossier-comptable-pdf</code> 26, <code>test-fiche-securite</code>, <code>test-import-pieces</code>, <code>test-attestation-comptable</code>, <code>test-devis-signe-pdf</code>, <code>test-fiche-signee-pdf</code>, <code>test-contrat-signe-pdf</code> : verts</td>
+</tr>
+<tr>
+<td>la porte des PDF déposés refuse un fichier sans <code>%%EOF</code> dans son dernier kilo-octet (<code>src/server/pdf/attestation-deposee.ts:40</code>)</td>
+<td>l'autre porte d'un PDF venu de dehors, <code>git grep -n "refusDuPdfImporte(" -- src</code> : la pièce importée, lue par pdfjs, que le lot ne change pas. Les mêmes coupures : 10 refusées sur 12 ; coupé à 99 %, pdfjs lit les deux pages et tout leur texte (essai joué : « 2 page(s) [page 1 | page 2] ») : rien de perdu. Les quatre autres portes de <code>grep -rnE "PDFDocument\.load\(|\.embedPdf\(" src/</code> ouvrent un PDF que nous venons de fabriquer, ou un PDF déjà passé par l'une des deux</td>
+<td><code>git grep -n "refusDuPdfDepose(" -- src</code> : 7 appelants (l'attestation, l'identité, les véhicules, les fournisseurs, ceux de l'arrosage, le comptable deux fois)</td>
+<td><code>npx tsx scripts/test-attestation-deposee.ts</code> rouge puis vert, 9 vérifications dont 12 coupures ; <code>test-identite-entreprise</code> 9, <code>test-reglages-action</code> 4, <code>test-auth-autorisation</code> 8, <code>test-ecritures-declarees</code>, <code>test-mise-a-jour-role-db</code>, <code>test-cadences-gardees</code>, <code>test-garde-doublons</code>, <code>test-mise-a-jour-espace</code> : verts, mais aucune n'entre par l'action d'un appelant (la revue l'a relevé). Les sept rendent le refus tel quel, phrase inchangée (<code>src/app/reglages/identite/attestation-actions.ts:55</code> et les six autres, cités dans « La revue indépendante »). Un PDF entier déposé à l'écran : <code>scripts/test-fournisseurs-devis-e2e.ts:280</code> et <code>scripts/test-dossiers-comptables-e2e.ts:249</code>, dans la batterie. L'identité, les véhicules, le calendrier et l'arrosage : pas vérifié par une suite de leur écran</td>
+</tr>
+<tr>
+<td><code>ouvrirUnePolice</code> (<code>scripts/_police-seule.ts</code>) : une police ouverte par le fontkit de la reprise, pour les suites</td>
+<td><code>git grep -n "fontkit.create" -- src scripts</code> : 1, elle</td>
+<td><code>git grep -l "_police-seule" -- scripts</code> : 2</td>
+<td><code>npx tsx scripts/test-pdf-du-plan-arrosage.ts</code>, <code>npx tsx scripts/test-polices-documents.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>test-texte-pdf</code> dit pourquoi l'assainissement reste : la reprise écrit « ? » au lieu de refuser un signe hors WinAnsi</td>
+<td><code>git grep -n "StandardFonts\." -- src</code> : 15 lignes dans 3 fichiers. Le dossier du comptable passe tout son texte par <code>papier()</code> (<code>src/server/pdf/dossier-comptable-pdf.ts:177</code>) ; le jeu d'essai n'écrit qu'une phrase du code ; le document commun mesure des textes avant de les assainir (<code>src/server/pdf/document-commun.ts:1853</code>, et la phrase de la signature) : préexistant, dans ce qui reste ouvert</td>
+<td><code>git grep -l "texte-pdf" -- src scripts</code> : 8</td>
+<td><code>npx tsx scripts/test-texte-pdf.ts</code> : vert, son premier cas rouge sur 1.17.1 (le refus)</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>node scripts/verifier-memoire.mjs</code> cohérent, aucune ligne de pansement ajoutée (<code>git diff origin/main...HEAD -- src scripts \| grep -cE "^\+.*(pansement assumé\|@ts-ignore\|@ts-expect-error\|eslint-disable\|as any\|!important)"</code> : 0).</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Le JPEG lu au mauvais octet</td>
+<td><strong>Corrigé dans la bibliothèque</strong> : <code>pdf-lib</code> est désormais sa reprise maintenue, <code>@cantoo/pdf-lib</code> 2.11.1, sous le même nom. Aucun <code>import</code> touché</td>
+<td>la copie de l'image dans <code>embarquerImage</code>, et sa ligne de <code>TODO.md</code></td>
+<td><code>package.json</code>, <code>src/server/pdf/image-du-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Les polices en sous-ensemble</td>
+<td><strong>Tombaient avec la reprise, réparé à la racine</strong> : le fontkit de la reprise remplace l'ancien</td>
+<td><code>@pdf-lib/fontkit</code></td>
+<td><code>package.json</code>, 11 <code>import</code></td>
+</tr>
+<tr>
+<td>Les autres lectures au mauvais octet</td>
+<td><strong>Aucune trouvée</strong> dans la reprise, dans son fontkit, ni dans notre code. Chaque porte où nous donnons des octets a son cas : l'image, l'ouverture d'un PDF, la page reprise, la police</td>
+<td>rien : des cas ajoutés, pas de code</td>
+<td><code>scripts/test-image-du-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Un PDF coupé en route, déposé</td>
+<td><strong>La reprise l'ouvrait avec ce qui reste</strong>, et une attestation de deux pages passait avec une seule. Refusé désormais par la règle de la porte</td>
+<td>rien : l'ancien refus venait du hasard du lecteur, aucune ligne ne le portait</td>
+<td><code>src/server/pdf/attestation-deposee.ts</code></td>
+</tr>
+<tr>
+<td>Un caractère hors WinAnsi</td>
+<td><strong>La reprise écrit « ? » au lieu de refuser.</strong> L'assainissement en amont reste, et le test dit maintenant pourquoi</td>
+<td>rien : la règle était déjà à sa place</td>
+<td><code>scripts/test-texte-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Tous les PDF, avant et après</td>
+<td><strong>2 416 PDF peints page à page, 5 347 pages.</strong> 1 167 identiques au pixel ; 1 249 ne changent que par des pointillés qui partent d'un autre point ; aucun texte, aucun chiffre, aucune page ne change. 19 % plus lourds en moyenne</td>
+<td>rien</td>
+<td>voir « Tous les PDF »</td>
+</tr>
+<tr>
+<td>Rejoué dans une vraie base</td>
+<td><strong>75 suites, vertes</strong>, après la fusion de <code>main</code>, dans une base montée ici et migrée (243 migrations), sous le rôle de l'application</td>
+<td></td>
+<td>voir « Les inventaires »</td>
+</tr>
+<tr>
+<td>La batterie</td>
+<td><strong>verte</strong> : 729 suites base, 254 suites navigateur, la connexion derrière un proxy</td>
+<td></td>
+<td>voir « La batterie »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La bibliothèque qui fabrique les PDF, dans sa dernière version (1.17.1, mai 2022), lisait un JPEG depuis le début du bloc de mémoire où il est rangé, sans regarder où il commence. Le serveur range les petites images à la suite les unes des autres : un petit logo pouvait manquer à un devis, au hasard. Le lot précédent avait donné à la bibliothèque une copie de l'image : un pansement assumé, parce qu'on ne pouvait pas toucher la bibliothèque. Elle n'est plus maintenue ; sa reprise l'est, et lit l'image à sa place.</p>
+<h2 id="la-correction">La correction</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la bibliothèque</td>
+<td><code>"pdf-lib": "npm:@cantoo/pdf-lib@2.11.1"</code>, épinglée comme <code>next</code> : une bibliothèque qui fabrique des factures ne change pas d'elle-même</td>
+</tr>
+<tr>
+<td>le fontkit</td>
+<td><code>@cantoo/fontkit</code> 2.0.12. Avec l'ancien, la fiche de sécurité, la mise en demeure, les attestations de caisse et fiscale, le plan d'arrosage et les jours travaillés tombaient</td>
+</tr>
+<tr>
+<td>la porte des images</td>
+<td>ne choisit plus que le lecteur du format ; la copie est partie</td>
+</tr>
+<tr>
+<td>la porte des PDF déposés</td>
+<td>refuse un fichier sans <code>%%EOF</code> dans son dernier kilo-octet, la marque qu'un PDF est entier (attestation, bilan du comptable, devis d'un fournisseur)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Rouge d'abord.</strong> Sur l'ancienne bibliothèque, la copie retirée : <code>test-image-du-pdf</code> rouge, 2 cas sur 4 (« SOI not found in JPEG »). Sur la reprise : vert.</p>
+<h2 id="ce-que-la-reprise-change-et-ce-quon-en-a-fait">Ce que la reprise change, et ce qu'on en a fait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Son journal des changements n'est pas dans son paquet : les changements ont été relevés sur ses sources, version contre version, pour chaque fonction que nos fichiers emploient.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Avant</th>
+<th>Après</th>
+<th>Ce qui le tient</th>
+</tr></thead><tbody>
+<tr>
+<td>un caractère hors WinAnsi (police standard)</td>
+<td>refus, le devis ne partait pas</td>
+<td>« ? » à sa place, sans un mot</td>
+<td><code>texteDuPapier</code> avant d'écrire ou de mesurer ; <code>test-texte-pdf</code></td>
+</tr>
+<tr>
+<td>un PDF coupé en route</td>
+<td>refusé 8 fois sur 12 coupures, par hasard du lecteur</td>
+<td>accepté 11 fois sur 12</td>
+<td>la porte refuse sans <code>%%EOF</code> ; <code>test-attestation-deposee</code>, 12 coupures</td>
+</tr>
+<tr>
+<td>une page reprise dont le cadre ne part pas de zéro</td>
+<td>décalée et rognée : le titre d'une facture d'essai disparaissait</td>
+<td>posée entière</td>
+<td>une pièce importée du dossier du comptable s'y lit mieux</td>
+</tr>
+<tr>
+<td>un trait pointillé (le cadre de signature d'un devis, les zones du plan de la fiche de sécurité)</td>
+<td>ses tirets partent d'un point du trait</td>
+<td>d'un autre point : mêmes tirets, décalés le long du trait</td>
+<td>rien à tenir : voir « Tous les PDF »</td>
+</tr>
+<tr>
+<td>le poids d'un PDF</td>
+<td>les pages rangées dans la partie compressée</td>
+<td>les pages écrites en clair, et une compression un peu moins serrée</td>
+<td>19 % de plus en moyenne, même rendu : voir « Tous les PDF »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui ne change pas, vérifié</strong> : le refus d'un PDF à mot de passe (même message) ; la protection de nos PDF (la reprise ne chiffre ni ne déchiffre que si on le lui demande, jamais ici) ; les dates et les métadonnées ; la longueur des polices (<code>/Length1</code>), toujours posée par nous.</p>
+<h2 id="les-quatre-points-à-risque">Les quatre points à risque</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui a été vérifié</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1. La protection</strong></td>
+<td><code>test-devis-non-modifiable</code> : AES-128, ouverture sans mot de passe, impression oui et retouche non, pages vraiment chiffrées, deux protections du même devis identiques à l'octet. <code>pdfinfo</code> sur les jours travaillés : « change:no »</td>
+<td>vert</td>
+</tr>
+<tr>
+<td><strong>2. Les six portes qui ouvrent un PDF</strong></td>
+<td>voir le tableau suivant</td>
+<td>chaque refus tient</td>
+</tr>
+<tr>
+<td><strong>3. Factur-X</strong></td>
+<td>14 factures Factur-X, avant et après (<code>test-facture-x</code>, l'émission, les factures de Cause, la plateforme) : le XML <code>factur-x.xml</code> identique à l'octet ; le catalogue, les métadonnées PDF/A-3 (mêmes une fois les dates ôtées), l'intention de sortie sRGB, les deux pièces jointes et leurs relations (<code>Alternative</code>, <code>Supplement</code>) identiques. L'attestation jointe change de poids dans les essais seulement : l'essai la fabrique avec la bibliothèque, alors qu'en vrai c'est le fichier déposé, joint à l'octet (<code>attestationLue</code>)</td>
+<td>identique</td>
+</tr>
+<tr>
+<td><strong>4. Les PDF qui partent ou se figent</strong></td>
+<td>la facture émise (9 PDF), l'avoir et sa facture (12), la facture d'abonnement à Cause (4), la facture envoyée à la plateforme (20) : peints avant et après. Protection inchangée (AES, retouche interdite), polices embarquées les mêmes</td>
+<td>identiques au pixel</td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>La porte</th>
+<th>Son cas</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>l'attestation déposée (<code>attestation-deposee.ts</code>)</td>
+<td>pas un PDF ; mot de passe ; trop de pages ; coupé en route (neuf) ; au milieu d'un bloc (neuf)</td>
+<td>refus justes</td>
+</tr>
+<tr>
+<td>l'attestation jointe au devis (<code>document-commun.ts</code>)</td>
+<td>« un PDF joint ajoute ses pages »</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>la protection (<code>proteger-pdf.ts</code>)</td>
+<td>les six cas du point 1</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>Factur-X (<code>facture-x-pdf.ts</code>)</td>
+<td><code>test-facture-x</code>, <code>test-facture-x-emission-db</code></td>
+<td>vert</td>
+</tr>
+<tr>
+<td>le dossier du comptable, deux fois (<code>dossier-comptable-pdf.ts</code>)</td>
+<td>une pièce illisible n'empêche pas le dossier de sortir ; la page reprise au milieu d'un bloc (neuf)</td>
+<td>vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="tous-les-pdf">Tous les PDF</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chaque PDF que les suites base fabriquent a été gardé deux fois : avec l'ancienne bibliothèque, puis avec la reprise. Chacun est peint page à page et comparé au pixel.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>PDF</th>
+</tr></thead><tbody>
+<tr>
+<td>identiques au pixel</td>
+<td>1 167</td>
+</tr>
+<tr>
+<td>seul change le cadre pointillé de signature d'un devis</td>
+<td>1 242</td>
+</tr>
+<tr>
+<td>le même cadre, et le nom horodaté que l'essai donne à un contrat d'entretien</td>
+<td>6</td>
+</tr>
+<tr>
+<td>seuls changent les pointillés de deux zones du plan de la fiche de sécurité</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td><strong>2 416</strong>, soit 5 347 pages, sur 113 suites</td>
+</tr>
+</tbody></table></div>
+<p>Aucun échec de rendu. Aucun texte, aucun montant, aucun nombre de pages ne change. Six PDF de plus après : ceux des cas ajoutés.</p>
+<p><strong>Les suites base, jouées deux fois pour cette mesure : 723 sur 726, avant comme après.</strong> Avant, trois rouges sans rapport avec les PDF : l'ouverture et la préparation des sessions, et la notification touchée. Après, les deux premiers, et le veilleur pendant une relance, vert quand on le rejoue seul, avec l'ancienne bibliothèque comme avec la nouvelle.</p>
+<p><strong>Le seul changement d'allure : les pointillés.</strong> Le cadre de signature d'un devis, et le cercle et le rectangle pointillés du plan de la fiche de sécurité, ont les mêmes tirets, au même endroit, qui partent d'un autre point du trait. Il faut agrandir pour le voir.</p>
+<p><strong>Les deux fabricants qu'aucune suite base n'appelle</strong>, la mise en demeure et les jours travaillés, ont été composés à part avec les deux bibliothèques : identiques au pixel (3 PDF).</p>
+<p><strong>Le poids.</strong> 19 % de plus en moyenne sur 2 403 paires (41,1 Mo avant, 49,1 Mo après), de 2 % de moins à 176 % de plus. Deux causes :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>les pages</td>
+<td>la reprise écrit chaque page en clair, hors de la partie compressée. Or chaque texte écrit ajoute à sa page un renvoi à sa police : des centaines par page. C'était déjà là, mais compressé. Un document d'essai de 5 pages passe de 46 à 93 Ko</td>
+</tr>
+<tr>
+<td>la compression</td>
+<td>un autre outil, un peu moins serré : les polices du Factur-X, identiques une fois décompressées, pèsent 2 % de plus</td>
+</tr>
+</tbody></table></div>
+<p>Notre code ne pose aucune limite de poids à un PDF qui part (<code>grep -nE "taille|length|limite" src/server/courriel/brevo.ts</code> : 0 ; la seule limite, 15 Mo, vise ce qu'on téléverse, <code>src/server/upload-limits.ts:4</code>). Celles de Brevo et de la plateforme : pas vérifié. Le plus lourd des essais, le plan d'arrosage, passe de 658 à 736 Ko.</p>
+<h2 id="ce-que-le-prompt-disait-de-faux">Ce que le prompt disait de faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'il disait</th>
+<th>Ce qui est vrai</th>
+</tr></thead><tbody>
+<tr>
+<td>« la reprise dit rester compatible avec <code>@pdf-lib/fontkit</code> »</td>
+<td><strong>faux pour une police en sous-ensemble</strong> : six fabricants tombaient (« Cannot read properties of undefined (reading 'pos') »)</td>
+</tr>
+<tr>
+<td>ses dépendances : <code>fflate</code>, <code>culori</code>, <code>node-html-better-parser</code>, <code>tslib</code></td>
+<td>il en manque une : <code>html-entities</code>, qu'elle demande sans l'installer elle-même (npm l'installe)</td>
+</tr>
+<tr>
+<td>« son espace lance <code>npm ci</code> »</td>
+<td><strong>seulement quand la mise à jour apporte du code neuf</strong> (<code>demarrer.sh</code>, <code>MISE_A_JOUR = faite</code>). Une poussée sur <code>main</code> en apporte : rien d'autre à faire de ton côté</td>
+</tr>
+<tr>
+<td>« lis le journal des changements de la reprise »</td>
+<td>il n'est pas dans son paquet npm : relevé sur ses sources</td>
+</tr>
+</tbody></table></div>
+<p><strong>Et une erreur à moi, corrigée avant livraison.</strong> Mon premier cas pour l'ouverture d'un PDF au milieu d'un bloc restait vert quand je sabotais la lecture : le lecteur de PDF garde le dernier objet de chaque numéro, et le vrai fichier écrasait le leurre posé devant lui. Le leurre est maintenant posé des deux côtés, et les cinq cas sensibles rougissent sous sabotage.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée sur le lot fini et fusionné, par un agent qui n'a lu que le dépôt. Huit trouvailles, toutes vraies une fois lues ; sept corrigées, la huitième jouée par la batterie, verte.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>git grep -n "refusDuPdfDepose(" -- src</code>, puis les suites citées pour ses appelants</td>
+<td><strong>vrai</strong> : aucune suite base n'entre par l'action d'un appelant ; <code>test-vehicules</code> n'éprouve que des fonctions pures</td>
+<td>les sept appelants rendent le refus tel quel (<code>src/app/reglages/identite/attestation-actions.ts:55</code>, <code>src/app/reglages/vehicules/actions.ts:116</code>, <code>src/app/reglages/fournisseurs/actions.ts:275</code>, <code>src/app/paysage/arrosage/actions-fournisseurs.ts:93</code>, <code>src/app/reglages/actions.ts:890</code>, <code>src/app/termines/comptable/actions.ts:217</code> et <code>:323</code>), et la phrase existait sur <code>main</code> (<code>git show origin/main:src/server/pdf/attestation-deposee.ts | grep -n "ne s'ouvre pas"</code> : ligne 37). Deux suites navigateur déposent un PDF entier par cette porte : <code>scripts/test-fournisseurs-devis-e2e.ts:280</code>, <code>scripts/test-dossiers-comptables-e2e.ts:249</code> ; elles tournent dans la batterie. L'identité, les véhicules, le calendrier et l'arrosage : pas vérifié par une suite de leur écran</td>
+</tr>
+<tr>
+<td><code>grep -rn "pdf-lib refuse|refuse le caractère" src scripts</code></td>
+<td><strong>vrai</strong> : huit commentaires disaient encore que la bibliothèque refuse un caractère hors WinAnsi, et un message d'assertion aussi</td>
+<td>corrigés pour dire « ? » et renvoyer à §725 : <code>src/server/pdf/document-commun.ts:246</code>, <code>:255</code>, <code>:265</code>, <code>:2079</code>, <code>src/server/pdf/facture-pdf.ts:134</code>, <code>src/server/pdf/avoir-pdf.ts:26</code>, <code>src/lib/euros.ts:15</code>, <code>src/lib/texte-pdf.ts:27</code>, <code>scripts/test-reduction-pdf.ts:123</code>. La même commande rend 0</td>
+</tr>
+<tr>
+<td><code>sed -n 9p HANDOVER.md</code></td>
+<td><strong>vrai</strong> : la ligne disait que la bibliothèque refuse</td>
+<td>réécrite : « ? » à l'écriture comme à la mesure, et les deux mesures qui échappent encore à l'assainissement (<code>HANDOVER.md:9</code>)</td>
+</tr>
+<tr>
+<td><code>sed -n 15p HANDOVER.md</code></td>
+<td><strong>vrai</strong> : la ligne décrivait encore la copie de l'image</td>
+<td>réécrite : une seule porte, la reprise lit à sa place, <code>scripts/test-image-du-pdf.ts</code> refuse toute autre porte (lu : <code>scripts/test-image-du-pdf.ts:124</code>). Les entrées datées de <code>PROJECT_STATE.md</code> et <code>TODO.md</code> d'avant restent : ce sont des historiques</td>
+</tr>
+<tr>
+<td><code>grep -n "fontkit" src/server/pdf/document-commun.ts</code></td>
+<td><strong>vrai</strong> : trois commentaires parlaient du découpeur de l'ancien fontkit</td>
+<td><strong>remesuré</strong> sur les 51 polices du dossier, embarquées en sous-ensemble puis lues par pdfjs : plus rien ne tombe, 49 rendus identiques, Arvo 400 et 700 perdent la fin de leur phrase. <code>subset: false</code> reste ; commentaires corrigés (<code>src/server/pdf/document-commun.ts:973</code>, <code>:1065</code>, <code>:1108</code>), <code>src/server/pdf/polices/LISEZ-MOI.md</code>, <code>ARCHITECTURE.md</code> §164 et §725</td>
+</tr>
+<tr>
+<td><code>npm run voir</code> sur les écrans de dépôt</td>
+<td><strong>vrai</strong> : aucun écran regardé</td>
+<td>leur code ne change pas (<code>git diff --name-only origin/main...HEAD -- src/app src/components</code> : 0) et la phrase de refus non plus ; les deux suites navigateur de la première ligne les parcourent dans la batterie. Regardés ou non : dit dans « La batterie »</td>
+</tr>
+<tr>
+<td><code>grep -rn "subset: true" src/ --include=*.ts | grep embedFont | cut -d: -f1 | sort -u</code></td>
+<td><strong>vrai</strong> : §725 nommait six fabricants qui découpent, il y en a sept (l'attestation comptable manquait)</td>
+<td>corrigé, avec la commande (<code>ARCHITECTURE.md</code> §725)</td>
+</tr>
+<tr>
+<td><code>grep -n "async function pdfDe" scripts/test-*.ts</code></td>
+<td><strong>vrai</strong> : la même fonction écrite trois fois dans trois suites</td>
+<td>une seule, <code>scripts/_pdf-blanc.ts</code> ; les trois copies sont parties (même commande : 0). Sous sabotage de la lecture, <code>test-image-du-pdf</code> rougit toujours sur ses cinq cas</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>l'option <code>throwOnInvalidObject</code> à la place du <code>%%EOF</code> ; le découpeur ; le fontkit dans le serveur bâti ; une pièce coupée acceptée par pdfjs puis reprise ; les limites de poids d'envoi ; le chiffrement de la reprise</td>
+<td><strong>joué par la session</strong> : <code>throwOnInvalidObject</code> accepte des coupures à 85, 95 et 99 % et n'en refuse qu'une, donc écarté comme doublon du <code>%%EOF</code> ; le découpeur, remesuré (ligne ci-dessus) ; la pièce coupée à 99 % reprise avec ses 2 pages ; le serveur bâti, joué par la construction et les suites navigateur de la batterie. <strong>Pas vérifié</strong> : les limites de Brevo et de la plateforme (<code>grep -nE "taille|length|limite" src/server/courriel/brevo.ts</code> : 0, aucune chez nous). Le chiffrement de la reprise n'est jamais appelé (<code>git grep -n "\.encrypt(" -- src</code> : 0)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui peut le trancher</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Préexistant</strong> : la phrase sous la signature (« Signé en ligne par … ») et <code>ecrireCentre</code> (<code>document-commun.ts:1853</code>) sont mesurées avant d'être assainies. Avec l'ancienne bibliothèque, un nom de signataire comme « Wąs » faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près</td>
+<td>un lot à part, sur ton accord</td>
+</tr>
+<tr>
+<td><strong>Préexistant</strong> : un PDF déposé qui s'ouvre sans aucune page fait lever la porte au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle</td>
+<td>un lot à part, sur ton accord</td>
+</tr>
+<tr>
+<td><strong>Révélé par la reprise</strong> : chaque texte écrit ajoute à sa page un renvoi à sa police, et la page ne se compresse plus. Poser la police une fois par page dans nos fabricants rendrait le poids d'avant, ou moins</td>
+<td>un lot à part, si le poids gêne un jour ; rien ne le demande aujourd'hui</td>
+</tr>
+<tr>
+<td>La reprise sait fabriquer elle-même un Factur-X (<code>embedFacturX</code>) : pas adopté, notre porte (<code>enPdfA3</code>) reste</td>
+<td>personne : écarté, rien ne le demande</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Lancée une première fois sur ton « oui » du prompt, puis <strong>arrêtée sur ton message « Ne lance pas de batterie »</strong>, avec tous ses processus. Ce qu'elle avait mesuré avant l'arrêt, sur le lot fusionné avec <code>main</code> de ce moment :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint, construction, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>suites base</td>
+<td>726 sur 726</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td>coupées en route, aucun rouge jusque-là</td>
+</tr>
+<tr>
+<td>connexion derrière un proxy</td>
+<td>pas jouée</td>
+</tr>
+</tbody></table></div>
+<p>Relancée sur ton second « oui », une fois la racine, les rustines et le rejeu dans la base vérifiés, sur le lot entier (<code>b7e80a3</code>, <code>main</code> à <code>418dd41</code>, qui n'a pas bougé pendant la mesure) : <strong>verte</strong>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint, construction, mémoire du dépôt, fournisseurs d'IA</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>suites base</td>
+<td><strong>729 sur 729</strong></td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td><strong>254 sur 254</strong>, dont les deux qui déposent un PDF entier par la porte : le bilan du comptable, 12 pages (« le bilan du comptable s'ajoute, s'ouvre et se retire »), et le devis d'un fournisseur, 5 pages (« un PDF de cinq pages se garde et s'ouvre, ses cinq pages peintes »)</td>
+</tr>
+<tr>
+<td>connexion derrière un proxy</td>
+<td>réussie, l'écran des chantiers s'affiche</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les écrans de dépôt, pas ouverts à la main</strong> : leur code ne change pas, ni la phrase de refus, et les deux suites ci-dessus les parcourent avec un vrai PDF. Ce qui change sous tes yeux, c'est le PDF que l'appli fabrique : il a été regardé page à page, 2 416 fois (« Tous les PDF »).</p>
+<h2 id="la-mise-en-ligne">La mise en ligne</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Poussé sur <code>main</code> le 17 décembre (<code>418dd41..48b094d</code>), le garde-fou d'accord.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>app.cause.fr</td>
+<td>sert <strong><code>48b094d</code></strong> : <code>https://app.cause.fr/api/health/banc</code> dit « 17/12/2026 13:33, 48b094de3b88, main », <code>live</code> et <code>ready</code> à 200. La mise en ligne a joué les migrations, basculé, puis vérifié l'adresse publique elle-même</td>
+</tr>
+<tr>
+<td>les paquets</td>
+<td><code>npm audit</code> : aucune alerte sur la reprise ni sur ses dépendances (10 alertes modérées, toutes ailleurs)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 8, toutes vraies une fois lues ; 7 corrigées, la huitième (les écrans de dépôt) jouée par la batterie, verte</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

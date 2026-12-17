@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { accesDeLaFonction, exigerEcran } from "@/server/garde-action";
 import { prendreLOffre, rendreLOffre } from "@/server/repositories/offres";
 import { phraseDeLaFermeture } from "@/lib/abonnements";
@@ -140,7 +140,7 @@ export async function analyserPhotoAction(formData: FormData): Promise<Resultat>
   if (rangee) {
     await executerAnalyse(ctx, diagnosticId, [{ base64: prete.photo.base64, mimeType: prete.photo.mimeType }], false);
   }
-  revalidatePath(`/paysage/diagnostic/${diagnosticId}`);
+  declarerLEcriture();
   return { ok: true, id: diagnosticId };
 }
 
@@ -228,7 +228,7 @@ export async function ajouterComplementAction(diagnosticId: string, formData: Fo
     // départage les deux hypothèses.
     await executerAnalyse(ctx, diagnosticId, await relirePhotos(ctx, diagnosticId), true);
   }
-  revalidatePath(`/paysage/diagnostic/${diagnosticId}`);
+  declarerLEcriture();
   return { ok: true, id: diagnosticId };
 }
 
@@ -260,7 +260,7 @@ export async function reprendreAnalyseAction(diagnosticId: string): Promise<Resu
 
   // La relance compte depuis la BASE : une seule, même après une panne.
   await executerAnalyse(ctx, diagnosticId, images, diagnostic.complementsDemandes > 0);
-  revalidatePath(`/paysage/diagnostic/${diagnosticId}`);
+  declarerLEcriture();
   return { ok: true, id: diagnosticId };
 }
 
@@ -340,6 +340,6 @@ export async function rattacherAction(diagnosticId: string, chantierId: string):
         r.refus === "chantier_absent" ? "Ce chantier n’existe plus." : "Ce diagnostic n’existe plus.",
     };
   }
-  revalidatePath(`/paysage/diagnostic/${diagnosticId}`);
+  declarerLEcriture();
   return { ok: true };
 }

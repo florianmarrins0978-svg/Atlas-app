@@ -9,6 +9,7 @@ import ZoomDuDocument from "@/components/atlas/ZoomDuDocument";
 import type { PDFPageProxy } from "pdfjs-dist";
 import type { ElementTrace } from "@/server/pdf/document-commun";
 import { PIXELS_MAX_PAR_TOILE, definitionDeLaToile } from "@/lib/zoom-du-document";
+import { bandesDeLaCapture, type Bandes } from "@/lib/bandes-d-une-capture";
 import {
   ajouterUnEspaceAction,
   basculerSautDePageAction,
@@ -117,6 +118,59 @@ async function repeindreALaLoupe(toiles: ToilePeinte[], loupe: number, toujoursV
   }
 }
 
+/** Le plus grand côté de l'image réduite où se cherchent les bandes : assez pour voir un trait, rien à calculer. */
+const COTE_D_ANALYSE = 360;
+
+/**
+ * Une photo de document, posée comme une page : à la largeur de l'écran, dans
+ * le cadre qu'on agrandit à deux doigts, **sans les bandes sombres d'une
+ * capture d'écran** (`bandesDeLaCapture`, sa capture du 16 décembre 2026).
+ *
+ * Les bandes se cherchent sur une copie réduite ; l'image montrée reste
+ * l'originale, à sa pleine définition, que le cadre recadre. Agrandie, elle se
+ * lit donc nette, comme une page de PDF repeinte.
+ */
+async function photoDuDocument(blob: Blob): Promise<{ adresse: string; cadre: HTMLDivElement }> {
+  const adresse = URL.createObjectURL(blob);
+  const image = document.createElement("img");
+  image.src = adresse;
+  image.alt = "";
+  await image.decode();
+  const echelle = Math.min(1, COTE_D_ANALYSE / Math.max(image.naturalWidth, image.naturalHeight));
+  const largeur = Math.max(1, Math.round(image.naturalWidth * echelle));
+  const hauteur = Math.max(1, Math.round(image.naturalHeight * echelle));
+  const toile = document.createElement("canvas");
+  toile.width = largeur;
+  toile.height = hauteur;
+  const pinceau = toile.getContext("2d", { willReadFrequently: true });
+  // Sans pinceau, l'image se montre entière : rien n'est coupé à l'aveugle.
+  let bandes: Bandes = { haut: 0, bas: 0, gauche: 0, droite: 0 };
+  if (pinceau) {
+    pinceau.drawImage(image, 0, 0, largeur, hauteur);
+    bandes = bandesDeLaCapture(pinceau.getImageData(0, 0, largeur, hauteur).data, largeur, hauteur);
+  }
+  const garde = { largeur: 1 - bandes.gauche - bandes.droite, hauteur: 1 - bandes.haut - bandes.bas };
+
+  const cadre = document.createElement("div");
+  cadre.setAttribute("data-atlas", "photo-du-document");
+  cadre.setAttribute("role", "img");
+  cadre.setAttribute("aria-label", "Le document");
+  cadre.style.position = "relative";
+  cadre.style.overflow = "hidden";
+  cadre.style.aspectRatio = `${image.naturalWidth * garde.largeur} / ${image.naturalHeight * garde.hauteur}`;
+  // Les décalages en pour cent : `left` se compte sur la largeur du cadre,
+  // `top` sur sa hauteur, d'où chaque bande divisée par ce qui reste.
+  image.style.position = "absolute";
+  image.style.display = "block";
+  image.style.maxWidth = "none";
+  image.style.width = `${100 / garde.largeur}%`;
+  image.style.height = "auto";
+  image.style.left = `${(-bandes.gauche / garde.largeur) * 100}%`;
+  image.style.top = `${(-bandes.haut / garde.hauteur) * 100}%`;
+  cadre.appendChild(image);
+  return { adresse, cadre };
+}
+
 /**
  * La phrase ne revient plus une fois comprise : au premier saut, ou sur
  * « Compris ». Retenue par CE téléphone seulement : c'est une aide, pas une
@@ -175,6 +229,7 @@ export default function VisionneusePdf({
     const conteneur = pages.current;
     if (!conteneur) return;
     let abandonne = false;
+    let adressePhoto: string | null = null;
     // La roue la première fois (l'état de départ) ; ensuite, la page d'avant
     // reste sous les yeux jusqu'à ce que la nouvelle soit prête : vidée
     // d'abord, elle ferait remonter l'écran tout en haut à chaque saut posé.
@@ -185,6 +240,24 @@ export default function VisionneusePdf({
         // Le refus se DIT avec son code : « introuvable » et « session
         // expirée » ne se réparent pas au même endroit.
         setEtat({ refus: `Le document ne s'ouvre pas (réponse ${reponse.status}).` });
+        return;
+      }
+      // **Une photo de document se regarde ici aussi** (sa capture du
+      // 16 décembre 2026) : le devis d'un fournisseur pris en photo s'ouvrait
+      // dans un cadre figé qu'on ne pouvait pas agrandir. La route dit ce
+      // qu'elle sert ; une image n'a pas de pages à peindre.
+      if ((reponse.headers.get("content-type") ?? "").startsWith("image/")) {
+        const photo = await photoDuDocument(await reponse.blob());
+        if (abandonne) {
+          URL.revokeObjectURL(photo.adresse);
+          return;
+        }
+        adressePhoto = photo.adresse;
+        conteneur.replaceChildren(photo.cadre);
+        toiles.current = [];
+        setFeuilles([]);
+        setMise(null);
+        setEtat("peint");
         return;
       }
       const octets = await reponse.arrayBuffer();
@@ -244,6 +317,7 @@ export default function VisionneusePdf({
 
     return () => {
       abandonne = true;
+      if (adressePhoto) URL.revokeObjectURL(adressePhoto);
     };
   }, [fichier, adresseMiseEnPage, peinture]);
 

@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { totauxAvecReduction } from "../../lib/reduction-devis";
 import type { Chiffrage, ChiffrageAvecVariantes, EntreesChiffrage, LigneExplication, TypeVariante } from "./types";
 
 // Ajustement de marge par variante — un simple décalage en points de
@@ -30,7 +31,7 @@ export function calculerChiffrage(entrees: EntreesChiffrage, margeCiblePourcentO
     const coutChef = entrees.aUnChefEquipe
       ? new Decimal(entrees.joursEstimes).times(p.coutJournalierChefEquipe)
       : new Decimal(0);
-    coutMainOeuvre = coutOuvriers.plus(coutChef);
+    coutMainOeuvre = coutOuvriers.plus(coutChef).toDecimalPlaces(2);
     explications.push({
       libelle: "Main-d'œuvre",
       detail: `${entrees.joursEstimes} jour(s) × ${entrees.nombreOuvriers} ouvrier(s) × ${p.coutJournalierOuvrier} €/jour${
@@ -53,11 +54,17 @@ export function calculerChiffrage(entrees: EntreesChiffrage, margeCiblePourcentO
 
   const autresCouts = new Decimal(0);
 
-  const sousTotal = coutMainOeuvre.plus(coutMateriel).plus(coutDeplacement).plus(autresCouts);
-  const marge = sousTotal.times(margePourcent).dividedBy(100);
+  // **Chaque montant est arrondi au centime AVANT d'entrer dans le suivant**
+  // (vague 2 des doublons, 17 décembre 2026). Arrondis chacun depuis la valeur
+  // exacte, ils ne s'additionnaient pas une fois sur trois : 292,64 € HT et
+  // 58,53 € de TVA pour un TTC annoncé de 351,16 €. Ce qu'il lit, il le refait
+  // de tête, et le compte doit tomber juste.
+  const sousTotal = coutMainOeuvre.plus(coutMateriel).plus(coutDeplacement).plus(autresCouts).toDecimalPlaces(2);
+  const marge = sousTotal.times(margePourcent).dividedBy(100).toDecimalPlaces(2);
   const prixConseille = sousTotal.plus(marge);
-  const tva = prixConseille.times(p.tauxTvaDefaut).dividedBy(100);
-  const prixTtc = prixConseille.plus(tva);
+  // La TVA et le TTC d'un HT : la règle du devis que ce chiffrage prépare, et
+  // aucune autre. Une copie ici arrondissait la TVA sur le HT exact.
+  const totaux = totauxAvecReduction([{ montant: prixConseille.toFixed(2) }], p.tauxTvaDefaut);
 
   explications.push({
     libelle: "Marge",
@@ -79,8 +86,8 @@ export function calculerChiffrage(entrees: EntreesChiffrage, margeCiblePourcentO
     marge: marge.toFixed(2),
     prixConseille: prixConseille.toFixed(2),
     tauxTva: p.tauxTvaDefaut,
-    tva: tva.toFixed(2),
-    prixTtc: prixTtc.toFixed(2),
+    tva: totaux.totalTva,
+    prixTtc: totaux.totalTtc,
     explications,
     avertissements,
   };

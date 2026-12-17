@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerFacturation } from "@/server/garde-action";
 import { noterLEnvoi } from "@/server/repositories/attestations-fiscales";
@@ -36,7 +36,6 @@ export async function noterLEnvoiAction(
   }
   const r = await noterLEnvoi(ctx, annee, clientId);
   if (!r.ok) return r;
-  revalidatePath("/termines");
-  revalidatePath("/termines/attestations-fiscales");
+  declarerLEcriture();
   return { ok: true };
 }

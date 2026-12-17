@@ -22,17 +22,49 @@ import { Decimal } from "decimal.js";
  * sans espaces autour : un nombre. « douze », « 1,000,5 », vide : `null` — et
  * c'est à l'appelant de dire ce qu'il en fait (un défaut, un refus), jamais à
  * cette fonction d'inventer un zéro.
+ *
+ * **Et elle est LA lecture d'un nombre tapé** (vague 2 des doublons,
+ * 17 décembre 2026) : « 1 234,56 », « 1.234,56 », « 8 € » se lisent ici, et
+ * nulle part ailleurs. Elle ne lisait pas l'espace des milliers quand la
+ * lecture des montants le lisait : « 1 234,56 » tapé dans le prix d'une ligne
+ * du devis devenait 0. `montantLu` (un montant) et `montantSaisi` (un ticket)
+ * s'appuient sur elle.
  */
 export function chiffreCanonique(valeur: string | number | null | undefined): string | null {
-  const propre = String(valeur ?? "").trim().replace(",", ".");
-  if (propre === "") return null;
-  try {
-    const n = new Decimal(propre);
-    return n.isFinite() ? n.toString() : null;
-  } catch {
-    return null;
-  }
+  const nombre = String(valeur ?? "").trim().replace(UNITES_AUTOUR, "$1");
+  const sansEspaces = MILLIERS_ESPACES.test(nombre) ? nombre.replace(/\s/g, "") : nombre;
+  const sansPoints = MILLIERS_POINTS.test(sansEspaces) ? sansEspaces.replace(/\./g, "") : sansEspaces;
+  const propre = sansPoints.replace(",", ".");
+  if (!NOMBRE_ECRIT.test(propre)) return null;
+  // `toFixed()` sans argument : jamais « 1e-8 » en sortie, un chiffre lu se
+  // relit tel quel.
+  return new Decimal(propre).toFixed();
 }
+
+/**
+ * L'euro, le HT ou le TTC écrits autour du nombre, devant ou derrière et dans
+ * n'importe quel ordre : « 8 € », « 400,00 €HT », « EUR 12 », « HT 400 »,
+ * « 400 HT € » (la lecture des tarifs les lisait tous avant d'y être branchée).
+ * Seulement AUTOUR : « 12€50 » n'est ni 12 ni 1 250, il se refuse.
+ * Le « % » n'en est pas : une colonne de taux lue comme une colonne de prix
+ * ferait importer des tarifs à 20 € (`import-tarifs.ts`, la colonne des prix
+ * se reconnaît à sa forme).
+ */
+const UNITES_AUTOUR = /^(?:(?:€|eur|ht|ttc)\s*)*(.*?)(?:\s*(?:€|eur|ht|ttc))*$/i;
+/**
+ * L'espace des milliers, du clavier, d'Excel (insécable) ou d'un téléphone
+ * (fine insécable) : seulement par groupes de trois. « 12 50 » n'est pas
+ * 1 250 €, c'est une saisie à reprendre.
+ */
+const MILLIERS_ESPACES = /^[-+]?\d{1,3}(\s\d{3})+([.,]\d*)?$/;
+/** « 1.234,56 » : le point des milliers, seulement quand la virgule suit. Seul, le point est celui des décimales. */
+const MILLIERS_POINTS = /^[-+]?\d{1,3}(\.\d{3})+,\d*$/;
+/**
+ * Un nombre tel qu'une personne l'écrit, et rien d'autre. `Decimal` accepte
+ * aussi « 1e3 » et « 0x10 », que personne ne tape : ils passaient pour 1 000
+ * et 16 (vague 2 des doublons, 17 décembre 2026).
+ */
+const NOMBRE_ECRIT = /^[-+]?(\d+\.?\d*|\.\d+)$/;
 
 /**
  * LE CHEMIN INVERSE : un chiffre de la base, relu comme il l'aurait tapé.

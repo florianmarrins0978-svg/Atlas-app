@@ -337,7 +337,6 @@ function Editeur({
         lien: `${adresse}/contrat/${e.jeton}`,
       });
       ouvrirAdresse(lienTransmission({ canal, destinataire, message }), canal);
-      router.refresh();
     });
   }
 

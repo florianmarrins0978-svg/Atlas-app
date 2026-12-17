@@ -18,6 +18,7 @@ import { diametreLu, futLu, hauteurLue } from "./mesures-arbre";
 import { nature } from "./natures-prestation";
 import { montantDicte } from "./retouches-devis";
 import { montantDeLaLigne } from "./montant-de-ligne";
+import { montantLu } from "./import-tarifs";
 
 export type PrestationStructuree = {
   /**
@@ -70,11 +71,14 @@ export type PrestationStructuree = {
  * dicté dans la note et un prix dicté dans le devis ne doivent pas se lire de
  * deux façons. Zéro et les négatifs en plus : ce ne sont pas des prix qu'on
  * prononce pour un travail, et un zéro se lirait « gratuit » sur le devis.
+ *
+ * **Arrondi par `montantLu`, en décimal exact** (vague 2 des doublons,
+ * 17 décembre 2026) : `Number("1.005").toFixed(2)` rend « 1.00 », et le prix
+ * dicté perdait son centime. `montantLu` refuse aussi zéro et les négatifs.
  */
 export function prixLu(brut: string | null | undefined): string | null {
   const montant = montantDicte(brut);
-  if (montant === null || Number(montant) <= 0) return null;
-  return Number(montant).toFixed(2);
+  return montant === null ? null : montantLu(montant);
 }
 
 /**

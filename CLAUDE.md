@@ -4,6 +4,100 @@ Ce fichier est lu au début de **chaque** conversation. Ce qui n'y figure pas �
 ou dans les documents qu'il désigne — n'existe pas : aucune décision ne doit
 reposer sur le souvenir d'un échange précédent.
 
+## LA PREMIÈRE RÈGLE : pas de doublon, pas de rustine, la racine, et chaque modification vérifiée ailleurs
+
+**Sa demande du 17 décembre 2026, pour qu'elle soit la première chose que
+toute session lit :** *« je ne veux pas de doublons, de rustine, et chaque
+correction doit être faite à la racine avec des vérifications. Dès qu'il y a
+une modification, il doit y avoir une vérification que ça n'ait pas cassé
+quelque chose d'autre ailleurs. »* (« rustine » : sa dictée a écrit
+« routine ».) Elle prolonge celle du 16 décembre :
+*« même si je n'écris pas de corriger à la racine, que ça soit une règle
+stricte »*. Elle vaut qu'il l'écrive ou non, et elle passe avant tout le reste
+de ce fichier.
+
+1. **Pas de doublon.** Avant d'écrire une règle, une fonction, un contrôle,
+   un rappel ou un paragraphe, on cherche s'il existe (le nom ET le calcul).
+   Une seconde version d'une règle est une rustine. Le 16 décembre, quatre des
+   six causes d'une journée de corrections étaient une règle écrite deux fois
+   ou un défaut recouvert, rappel sous les yeux.
+2. **Pas de rustine : la racine.** On corrige là où le défaut part, pas là où
+   il se voit, et l'on retire ce qui compensait. Une correction qui ne
+   supprime rien dit pourquoi. Quand la racine est hors d'atteinte :
+   `pansement assumé : <la raison>` et une entrée dans `TODO.md` (§4 quater).
+3. **Chaque modification est suivie, tout de suite, de la vérification de ce
+   qu'elle peut casser AILLEURS**, et pas seulement de ce qu'elle corrige :
+   - qui emploie ce qui a été touché : `npm run niveau` (les points d'entrée
+     et les écrans atteints) et la recherche de ses appelants ;
+   - **de vrais tests, contre une base MONTÉE.** Sa règle du 17 décembre 2026 :
+     *« que tu fasses de vrais tests, que tu montes une base et que tu me
+     fasses de vrais tests »*. Les suites de ces appelants se jouent à la main
+     (`npx tsx scripts/test-<…>.ts`) contre PostgreSQL et Redis montés :
+     `source scripts/monter-base-locale.sh` dans un conteneur du nuage (§5,
+     « Monter la base ici »), l'atelier de la session chez lui. Et, son « oui »
+     du même jour, les suites navigateur des écrans touchés
+     (`npm run test:e2e -- --seulement "<motifs>"`). Une base absente se monte :
+     elle ne justifie jamais « pas vérifiable ICI ». `tsc`, une fonction
+     appelée à la main ou un état fabriqué à côté de son geste (§5 quater) ne
+     sont pas un test. Puis `npx tsc --noEmit` ;
+   - le résultat se dit, avec ses chiffres, rouge compris. Ce qui n'a pas pu
+     être vérifié se dit « pas vérifié », jamais « ça marche ».
+
+   Cela ne remplace pas le contrôle de fin de lot (§0, point 3). Monter la
+   base et y jouer les suites du lot, base et navigateur, ne demande pas son
+   « oui » ; la batterie entière, toujours (§5).
+4. **Une liste de ce qu'on vérifie se tire du code par une commande, jamais
+   de mémoire**, et la commande s'écrit avec son résultat. Le 17 décembre, un
+   prompt a listé 8 PDF, puis 24 : le code en sortait davantage, et c'est lui
+   qui a dû demander deux fois « t'es sûr ? ».
+
+   **Et toute vérification se fait en LISANT le code, jamais en inventant ni
+   en déduisant.** Sa règle du 17 décembre 2026 : *« je veux qu'à chaque fois,
+   il vérifie en lisant le code et pas en inventant ou en déduisant »*. Ce qui
+   s'affirme sur le code cite ce qui a été lu : la ligne (`fichier:ligne`), ou
+   la commande jouée et sa sortie. Un nom, un commentaire, une documentation,
+   un souvenir ou un raisonnement ne sont pas une preuve : on ouvre le fichier
+   (un écran, on l'ouvre aussi : l'invariant 10). Ce qui n'a pas été lu jusqu'au
+   bout se dit « pas vérifié » (point 3), et ne sert ni à corriger ni à
+   conclure. Vaut pour la session, pour la revue, et pour tout agent à qui
+   l'on délègue une recherche : son rapport se relit dans le code avant d'être
+   cru.
+5. **Avant de dire « fini », une revue indépendante** : le skill
+   `revue-des-oublis` (`.claude/skills/revue-des-oublis/SKILL.md`, la seule
+   place où vit sa consigne). Un second agent, qui ne voit ni la conversation
+   ni les conclusions, reçoit sa demande telle qu'il l'a écrite, le diff et les
+   inventaires, et n'a qu'une mission : trouver ce qui a été oublié. Une revue
+   par lot de code, à la fin. Chaque trouvaille cite la ligne lue, et la
+   session la relit dans le code (un relecteur se trompe aussi), puis la
+   corrige ou l'écarte avec sa raison et ce qu'elle a lu, dans le document de
+   retour. Ce que la revue n'a pas pu vérifier, la session le lit ou le joue
+   elle-même, sur sa ligne du document.
+
+**Ce qui la tient :** `scripts/test-pas-de-doublon.ts` (batterie :
+un nom de fonction exportée, un seul fichier de `src/`, et une dette qui ne
+fait que baisser), `scripts/garde-doublons.mjs` (avertit à l'écriture),
+`scripts/rappel-racine.mjs` (la rappelle dès qu'il signale un défaut, avec ou
+sans « corrige »), `scripts/test-pas-de-pansement.ts`, et `npm run niveau`.
+L'inventaire de ce qui reste : `docs/doublons-et-rustines.md`.
+
+**Et le moment de la livraison** (17 décembre 2026, `docs/lot-aucun-oubli.md`) :
+`garde-fusion-main.mjs` refuse la poussée sur `main` d'un lot de code (niveau 2
+ou 3) dont le document de retour `docs/lot-<nom>.md` manque ou n'a pas sa forme
+(§2 bis, `scripts/_document-de-retour.mjs`). Un lot de documents seuls n'en a
+pas besoin. Il ne bloque jamais une fin de tour : une session s'arrête pour
+poser une question, elle n'a pas à écrire un document à moitié.
+
+**Ce qu'aucun contrôle ne tient, et qui reste au jugement :** la forme se
+vérifie, pas la qualité. Une commande peut être la mauvaise, une liste
+incomplète, une demande mal recopiée. Ce qui se garantit, c'est que chaque
+oubli soit cherché avec une méthode ; ce qui ne se voit que sur son téléphone,
+avec ses données, reste à lui de le trouver. **La mesure le dit** : chaque
+document porte « trouvé par la revue » et « trouvé par le patron après
+livraison », la seconde remplie par la session qui corrige un oubli qu'il a
+signalé sur un lot livré, dans le document de CE lot. Si elle ne tombe pas à
+zéro en trois lots, la parade ne marche pas, et on le lui dit :
+`grep -H "trouvé par le patron après livraison" docs/lot-*.md`.
+
 @AGENTS.md
 @.claude/rules/testing.md
 @.claude/rules/migrations.md
@@ -424,7 +518,9 @@ dictées — n'étaient dans aucun de ses six points.
    qui marche toujours.
 5. **Ce qui a été dit et qui se révèle faux se corrige NOIR SUR BLANC**, dans le
    document qu'il lui retransmet. Deux de mes verdicts du lot 2 étaient
-   inexacts ; les écrire a plus de valeur que les six points justes.
+   inexacts ; les écrire a plus de valeur que les six points justes. Idem au
+   lot 3, où la revue hostile a corrigé mon propre correctif avant livraison :
+   c'est ce genre de paragraphe qui rend le reste croyable.
 
 **LE DOCUMENT DE RETOUR SE FAIT TOUT SEUL, À LA FIN DE CHAQUE LOT.**
 
@@ -442,27 +538,43 @@ suivant, et il ne s'envoie pas.
 
 | | |
 |---|---|
-| **où** | `docs/<nom-du-lot>.md`, dans le dépôt, commité avec le code |
-| **plus** | sa page consultable — `node scripts/md-en-page.mjs docs/<nom>.md` |
+| **où** | `docs/lot-<nom>.md`, dans le dépôt, commité avec le code |
+| **plus** | sa page consultable — `node scripts/md-en-page.mjs docs/lot-<nom>.md` |
 | **et** | le fichier lui est **envoyé**, pas seulement mentionné |
 
-**Ce que le document porte, et rien d'autre :** un verdict par point, le fichier
-qui le fonde, ce qui a été fait autrement et pourquoi, ce qui a été refusé et ce
-qu'il aurait coûté, les chiffres exacts de la batterie, et ce qui reste ouvert —
-avec qui peut le trancher.
+**Ce que le document porte :** un verdict par point, le fichier
+qui le fonde, **ce que la correction a supprimé**, ce qui a été fait autrement
+et pourquoi, ce qui a été refusé et ce qu'il aurait coûté, les chiffres exacts
+de la batterie, et ce qui reste ouvert — avec qui peut le trancher.
 
-**Ce qui a été dit et se révèle faux s'y corrige NOIR SUR BLANC.** Deux verdicts
-du lot 2 étaient inexacts ; les écrire a eu plus de valeur que les six points
-justes. Idem au lot 3, où la revue hostile a corrigé mon propre correctif avant
-livraison — c'est ce genre de paragraphe qui rend le reste croyable.
+**La colonne « ce que la correction a supprimé » est obligatoire** (16 décembre
+2026, la première règle). Une correction à la racine remplace du code ; si la case
+est vide, elle dit pourquoi rien n'avait à partir. C'est elle qui montre, à lui
+comme à la session suivante, qu'on n'a pas posé une couche de plus.
+
+**ET CINQ SECTIONS, CONTRÔLÉES À LA POUSSÉE SUR `main` — 17 décembre 2026.**
+Sa demande : *« être sûr que lorsque je demande une correction puis une
+vérification, qu'il n'y ait aucun oubli »*. Le document d'un lot de code se
+nomme `docs/lot-<nom>.md` et porte, en plus de ce qui précède :
+
+| Section | Ce qu'elle porte |
+|---|---|
+| `## La demande` | sa demande, telle qu'il l'a écrite, mot pour mot |
+| `## Les inventaires` | chaque liste (fichiers, écrans, PDF, appelants), avec la commande qui l'a tirée du code et son nombre |
+| `## Ce que chaque modification peut casser ailleurs` | par modification : le même défaut ailleurs (sa commande), qui emploie ce qui a été touché (sa commande), et ce qui y a été joué (la suite ou la commande, ou « pas vérifié ») |
+| `## La revue indépendante` | ce que le skill `revue-des-oublis` a cherché et comment, ce qu'il a trouvé, ce que la session en a fait et ce qu'elle a lu pour le dire (`fichier:ligne` ou la commande) ; et la ligne « ce qu'elle n'a pas pu vérifier », que la session tranche de même |
+| `## La mesure` | « trouvé par la revue : N » et « trouvé par le patron après livraison : N » |
+
+`garde-fusion-main.mjs` en contrôle la forme (`scripts/_document-de-retour.mjs`),
+et son refus montre le gabarit à remplir. Il ne lit que le document du lot,
+jamais les anciens ; une barre dans une commande s'écrit `\|`. Modèle :
+`docs/lot-aucun-oubli.md`, le premier à les porter.
 
 **Et le récapitulatif de la conversation ne le remplace jamais** : il le résume
 en cinq lignes, et donne le chemin du document. Le détail vit dans le fichier.
 
-**Le document de retour se tient à jour.** `docs/lot-2-securite-verdict.md` est
-le modèle : un verdict par point, le fichier qui le fonde, ce qui a été fait
-autrement et pourquoi, ce qui a été refusé, et ce qui reste. Il le lui
-retransmet — un document périmé le ferait travailler sur une version disparue.
+**Le document de retour se tient à jour.** Il le lui retransmet : un document
+périmé le ferait travailler sur une version disparue.
 
 ---
 
@@ -1018,9 +1130,11 @@ Une ligne suffit avant de la lancer, et l'on attend sa réponse.
 dans un conteneur du nuage où personne d'autre ne mesure :** *« Ne lance
 aucune batterie !!!! Sans mon autorisation »*. Une question posée n'est pas
 une autorisation, et son silence non plus : le lot attend, commité, sur sa
-branche locale. Vaut aussi pour
-tout ce qui prend le port 3000 ou vide la base — les suites navigateur, le seed,
-un serveur de développement.
+branche locale. Vaut aussi pour le seed et pour ce qui prend le port 3000 ou
+vide une base qu'une autre session emploie. **Ce qui n'en a plus besoin, depuis
+le 17 décembre 2026 :** monter la base de sa session et y jouer les suites du
+lot, base et navigateur des écrans touchés (la première règle, point 3 : sa
+demande de vrais tests, et son « oui » du même jour).
 
 **ET LE DOSSIER SE FERME PENDANT QU'ELLE MESURE — ce n'est plus une consigne,
 c'est un verrou.** Sa colère du 9 septembre 2026 : *« comment ça se fait qu'à

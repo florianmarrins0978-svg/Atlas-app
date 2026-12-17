@@ -7,6 +7,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { codeCarre } from "@/server/code-carre";
 import { ecrireCle } from "@/lib/double-verification";
 import { commencerActivation, confirmerActivation, desactiver } from "@/server/repositories/double-verification";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * ACTIVER ET DÉSACTIVER LA DOUBLE VÉRIFICATION — `appli/double-verification.html`.
@@ -36,7 +37,10 @@ export async function confirmerActivationAction(
 ): Promise<{ ok: true; codesSecours: string[] } | { ok: false; message: string }> {
   const ctx = await getCurrentCtx();
   const r = await confirmerActivation(ctx.utilisateurId, code);
-  if (r.ok) return r;
+  if (r.ok) {
+    declarerLEcriture();
+    return r;
+  }
   return {
     ok: false,
     message: r.refus === "code-faux" ? "Ce code n'est pas le bon." : "Recommencez depuis le début.",
@@ -46,5 +50,7 @@ export async function confirmerActivationAction(
 export async function desactiverAction(code: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const ctx = await getCurrentCtx();
   const r = await desactiver(ctx.utilisateurId, code);
-  return r.ok ? { ok: true } : { ok: false, message: "Ce code n'est pas le bon." };
+  if (!r.ok) return { ok: false, message: "Ce code n'est pas le bon." };
+  declarerLEcriture();
+  return { ok: true };
 }

@@ -13,6 +13,7 @@ import {
 } from "../../lib/exigibilite-tva";
 import { estUnMoyenDePaiement, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
+import { montantLu } from "../../lib/import-tarifs";
 import { reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
@@ -278,10 +279,10 @@ export async function noterPaiementDans(
     await tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, factureId))
   ).map((p) => ({ date: p.datePaiement, montant: p.montant }));
 
-  const montant = String(demande.montant ?? "")
-    .replace(/[\s  ]/g, "")
-    .replace("€", "")
-    .replace(",", ".");
+  // **Lu une fois, par la règle d'un montant tapé** (`montantLu`) : ce que le
+  // refus juge est ce qui s'écrit, au centime. Illisible, il vaut "" et le
+  // refus le dit avec ses mots.
+  const montant = montantLu(String(demande.montant ?? "")) ?? "";
   const pourTva: FacturePourTva = {
     ...facture,
     avoirs: (await avoirsDesFactures(tx, [factureId])).get(factureId) ?? [],
@@ -303,7 +304,7 @@ export async function noterPaiementDans(
     entrepriseId: ctx.entrepriseId,
     factureId,
     datePaiement: demande.date,
-    montant: Number(montant).toFixed(2),
+    montant,
     moyen: demande.moyen ?? null,
     // Comme sur la facture en cours (`poserReglementRecu`) : seul un chèque a
     // un numéro, et un numéro vide n'en est pas un.
@@ -582,10 +583,6 @@ function libellePropre(libelle: string | null | undefined): string | null {
   return libelle?.trim() || null;
 }
 
-function montantPropre(montant: string): string {
-  return String(montant ?? "").replace(/[\s  ]/g, "").replace("€", "").replace(",", ".");
-}
-
 /** Pose un acompte reçu sur une facture en brouillon. Le refus revient en valeur, avec ses mots. */
 export async function poserReglementRecu(
   ctx: Ctx,
@@ -596,14 +593,14 @@ export async function poserReglementRecu(
     const garde = await factureEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
     const deja = await lireReglements(tx, factureId);
-    const montant = montantPropre(saisie.montant);
+    const montant = montantLu(String(saisie.montant ?? "")) ?? "";
     const refus = refusDuReglementRecu(garde.facture.totalTtc, deja, { date: saisie.date, montant });
     if (refus) return { ok: false as const, raison: refus };
     await tx.insert(paiementsFacture).values({
       entrepriseId: ctx.entrepriseId,
       factureId,
       datePaiement: saisie.date,
-      montant: Number(montant).toFixed(2),
+      montant,
       moyen: saisie.moyen,
       numero: saisie.moyen === "cheque" ? saisie.numero?.trim() || null : null,
       libelle: libellePropre(saisie.libelle),
@@ -643,14 +640,14 @@ export async function majReglementRecu(
       libelle: correction.libelle === undefined ? p.libelle : correction.libelle,
     };
     const autres = (await lireReglements(tx, p.factureId)).filter((g) => g.id !== reglementId);
-    const montant = montantPropre(saisie.montant);
+    const montant = montantLu(String(saisie.montant ?? "")) ?? "";
     const refus = refusDuReglementRecu(garde.facture.totalTtc, autres, { date: saisie.date, montant });
     if (refus) return { ok: false as const, raison: refus };
     await tx
       .update(paiementsFacture)
       .set({
         datePaiement: saisie.date,
-        montant: Number(montant).toFixed(2),
+        montant,
         moyen: saisie.moyen,
         numero: saisie.moyen === "cheque" ? saisie.numero?.trim() || null : null,
         libelle: libellePropre(saisie.libelle),

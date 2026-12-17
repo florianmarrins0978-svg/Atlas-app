@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Doublons et rustines : l'inventaire (16 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="doublons-et-rustines--linventaire-16-décembre-2026">Doublons et rustines : l'inventaire (16 décembre 2026)</h1>
+<p>Sa demande : <em>« qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. »</em></p>
+<p>Ce document porte <strong>tout</strong> ce qui a été trouvé, une ligne par cas. Il se met à jour à chaque vague : une ligne corrigée se barre, avec sa date et ce que la correction a supprimé. Les trois relevés bruts, tels que trois lectures parallèles les ont rendus le 16 décembre, sont dans <code>docs/doublons-et-rustines/</code> (<code>inventaire-A.md</code> : les noms exportés en double ; <code>inventaire-B.md</code> : la même règle sous d'autres noms ; <code>inventaire-C.md</code> : les rustines). <strong>Ce fichier-ci fait foi</strong> : une ligne n'y est dite « vérifiée » que lue dans le code par la session qui l'écrit.</p>
+<h2 id="sa-décision-du-16-décembre--on-corrige-la-cause-pas-les-données">Sa décision du 16 décembre : on corrige la cause, pas les données</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« Pour l'instant, l'application est en phase de test. Donc les utilisateurs, c'est des utilisateurs fictifs. Donc l'idée, c'est de corriger tous les problèmes, mais on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em></p>
+<p>Aucune migration de données ne suit ces fusions : un montant déjà enregistré reste ce qu'il est, seul ce qui s'écrit désormais est juste.</p>
+<h2 id="le-compteur">Le compteur</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ce que <code>scripts/test-pas-de-doublon.ts</code> mesure, et qui ne peut que baisser (<code>scripts/_doublons.mjs</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>16 décembre, avant</th>
+<th>après la vague 1</th>
+<th>après la vague 2 (17 décembre)</th>
+</tr></thead><tbody>
+<tr>
+<td>noms de fonction exportés par plusieurs fichiers de <code>src/</code></td>
+<td>56 noms, 127 fichiers</td>
+<td>53 noms, 120 fichiers</td>
+<td>53 noms, 120 fichiers</td>
+</tr>
+<tr>
+<td>fonctions locales qui portent le nom d'une fonction exportée ailleurs</td>
+<td>55 noms, 104 copies</td>
+<td>54 noms, 103 copies</td>
+<td>53 noms, 94 copies</td>
+</tr>
+</tbody></table></div>
+<p>La vague 2 a fondu des règles écrites sous des noms DIFFÉRENTS (le chiffrage et le devis, trois lectures d'un montant) : le compteur ne les voyait pas, il ne pouvait donc pas baisser pour elles. Ce qu'il a perdu, c'est le nom <code>nombre</code>, que l'écran du devis complet exportait : les neuf fonctions locales du même nom ne copient plus une fonction exportée. Trois d'entre elles (<code>lire-ticket.ts</code>, <code>lire-allure-devis.ts</code>, <code>lire-croquis.ts</code>) restent une vraie copie l'une de l'autre, et sont inscrites plus bas (« Argent, suite »).</p>
+<p>Ce que le compteur ne voit pas (une même règle sous deux noms, un calcul recopié en ligne, un <code>?? 0</code> qui cache un manque) est relevé à la main plus bas.</p>
+<h2 id="déjà-corrigé">Déjà corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Ce que les copies faisaient de faux</th>
+<th>La règle gardée</th>
+<th>Ce que la correction a supprimé</th>
+<th>Quand</th>
+</tr></thead><tbody>
+<tr>
+<td>~~deux règles pour lire un prix~~</td>
+<td>le prix tapé prenait 0,00 € et refusait « 8 € »</td>
+<td><code>montantLu</code>, <code>src/lib/import-tarifs.ts</code></td>
+<td><code>lirePrixHt</code> et <code>nombreLu</code> (<code>src/lib/prix-achat.ts</code>)</td>
+<td>lot fournisseurs, 16 décembre</td>
+</tr>
+<tr>
+<td>~~un plafond de pages par défaut que les appelants contredisaient~~</td>
+<td>le devis de 5 pages d'un fournisseur refusé</td>
+<td><code>refusDuPdfDepose(octets, pagesMax)</code>, sans valeur d'office</td>
+<td>la valeur d'office (4 pages)</td>
+<td>lot fournisseurs, 16 décembre</td>
+</tr>
+<tr>
+<td>~~le montant d'une ligne écrit quatre fois~~</td>
+<td>un centime faux, 8 231 fois sur 660 231 paires (tableau plus bas)</td>
+<td><code>montantDeLaLigne</code>, <code>src/lib/montant-de-ligne.ts</code></td>
+<td>trois copies : <code>ChampsDuDevis.tsx</code> (l'écran du devis complet), la fonction locale de <code>devis-complet/actions.ts</code> (la dictée), <code>reprise-des-prix.ts</code> (qui ÉCRIVAIT en base)</td>
+<td>vague 1, 16 décembre</td>
+</tr>
+<tr>
+<td>~~la lecture d'un montant écrit, deux fois sous le même nom~~</td>
+<td>les pièces importées exigeaient deux décimales : un devis imprimé « 1 250 € » ou lu « 12,5 » par l'IA arrivait sans total. Les tarifs, eux, refusaient « 1.250,00 »</td>
+<td><code>montantLu</code>, <code>src/lib/import-tarifs.ts</code>, qui lit désormais le point des milliers quand la virgule suit, et refuse ce qu'aucune colonne ne peut tenir (100 000 000 € et plus)</td>
+<td>la copie de <code>src/lib/import-pieces.ts</code></td>
+<td>vague 1, 16 décembre</td>
+</tr>
+<tr>
+<td>~~la ville d'une adresse, lue trois fois~~</td>
+<td>la lettre de relance et l'attestation fiscale perdaient la ville d'une adresse finie par « , France » (« Le 27 octobre » sous une adresse à Nantes) ; Factur-X et les jours travaillés gardaient « France » dans la ville quand il suivait un retour à la ligne</td>
+<td><code>adresseEnParties</code>, déménagée de <code>facture-x.ts</code> dans <code>src/lib/adresses.ts</code> ; « Roissy-en-France » garde son nom</td>
+<td><code>villeDeLAdresse</code> de <code>src/lib/mise-en-demeure.ts</code>, et l'expression de <code>src/lib/zones-deplacement.ts</code> qui coupait l'adresse à sa façon</td>
+<td>vague 1, 16 décembre</td>
+</tr>
+<tr>
+<td>~~l'acompte du réglage calculé deux fois~~</td>
+<td>sous les notes d'un devis sans échéancier posé, l'acompte se recalculait en nombres à virgule : 307,30 € pour 30 % de 1 024,35 €, quand l'échéancier disait 307,31 € (6 040 écarts sur 705 534 couples)</td>
+<td><code>echeancierDevis</code>, <code>src/lib/acomptes-devis.ts</code> ; le total voyage en chaîne décimale</td>
+<td>le calcul flottant de <code>lignesConditionsDevis</code> (<code>src/lib/conditions-documents.ts</code>) et ses deux conversions en nombre (<code>devis-pdf.ts</code>, l'écran du devis complet)</td>
+<td>vague 1, 16 décembre</td>
+</tr>
+<tr>
+<td>~~la phrase de l'acompte écrite deux fois~~</td>
+<td>la phrase du réglage avait sa rédaction : « à la commande » contre « à la signature », « 33.33 % » contre « 33,33 % », un solde de 0,00 € sur un devis réglé à 100 %</td>
+<td><code>phrasesDuReglage</code>, <code>src/lib/acomptes-devis.ts</code>, sur les phrases de l'échéancier ; sa décision, « à la signature »</td>
+<td>les deux phrases écrites à la main dans <code>conditions-documents.ts</code> (devis, facture sans devis)</td>
+<td>vague 1, 16 décembre</td>
+</tr>
+<tr>
+<td>~~le chiffrage proposé qui ne s'additionne pas~~</td>
+<td>le moteur arrondissait HT, TVA et TTC chacun de son côté, et additionnait la marge au sous-total sans arrondir : 1,5 j × 150,08 € à 12,5 % de marge annonçait 292,64 + 58,53 = 351,16. Sur 64 960 chiffrages balayés, 27 718 ne s'additionnaient pas (le TTC 18 810 fois, le HT 13 600 fois)</td>
+<td><code>totauxAvecReduction</code>, <code>src/lib/reduction-devis.ts</code> : le chiffrage compte sa TVA comme le devis qu'il prépare</td>
+<td>le calcul de la TVA et du TTC recopié dans <code>src/server/chiffrage/moteur.ts</code></td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~un paiement reçu lu d'une façon, écrit d'une autre~~</td>
+<td>le refus lisait le montant en décimal, l'écriture en nombre à virgule : « 1,005 » accepté pour 1,01 et écrit 1,00 ; pire, « 1e3 » et « 0x10 » passaient le refus et s'écrivaient 1 000 € et 16 €</td>
+<td><code>montantLu</code>, <code>src/lib/import-tarifs.ts</code>, pour le refus ET l'écriture</td>
+<td>la lecture des deux refus (<code>refusDuPaiement</code>, <code>refusDuReglementRecu</code>), la copie en ligne et <code>montantPropre</code> de <code>paiements-facture.ts</code>, les trois <code>Number(montant).toFixed(2)</code>, la lecture de l'écran du paiement</td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~un nombre tapé lu de deux façons~~</td>
+<td>« 1 234,56 » tapé dans le prix d'une ligne de devis devenait 0, quand l'écran des prix l'acceptait ; « 1.234,56 » et « 8 € » aussi</td>
+<td><code>chiffreCanonique</code>, <code>src/lib/chiffre-saisi.ts</code>, qui lit désormais les espaces et le point des milliers, l'euro, HT et TTC, et refuse « 1e3 » et « 0x10 » ; <code>montantLu</code> s'écrit dessus</td>
+<td>la lecture propre de <code>montantLu</code> (unités, milliers, motif) ; <code>nombre</code> exporté par <code>ChampsDuDevis.tsx</code>, qui ne faisait qu'appeler <code>nombreSaisi</code></td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~un ticket « 12/03 » qui vaut 1 203 €~~</td>
+<td><code>montantSaisi</code> retirait tout ce qui n'est pas chiffre puis collait le reste : « 12/03 » 1 203 €, « 1e3 » 13 €, « 45,90 (2 articles) » 45,90 €, « 1,005 » 1,00 €</td>
+<td><code>chiffreCanonique</code> ; « 20 % » reste lu 20 dans le champ du taux, en attendant la règle des taux (cas 5)</td>
+<td>le tri des caractères et l'arrondi <code>Math.round(n * 100) / 100</code> de <code>src/lib/achat-tva.ts</code></td>
+<td>vague 2, 17 décembre</td>
+</tr>
+<tr>
+<td>~~le bouton « en attente de paiement » qui refusait ce que le serveur accepte~~</td>
+<td>« 1 234,56 » grisait le bouton de Ma TVA, accepté par le serveur ; « 1e3 » l'allumait, refusé par le serveur (« 12/03 », écrit ici d'abord, était déjà grisé : corrigé le 17 décembre par la relecture)</td>
+<td><code>montantLu</code>, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces</td>
+<td><code>Number(montant.replace(",", "."))</code> dans <code>EnAttenteDePaiement.tsx</code> (inventaire B, A23, venu avec le paiement)</td>
+<td>vague 2, 17 décembre</td>
+</tr>
+</tbody></table></div>
+<h3 id="le-montant-dune-ligne--lécart-mesuré">Le montant d'une ligne : l'écart mesuré</h3>
+<p>Les quatre versions, mêmes entrées (les cas qui divergeaient sont désormais dans <code>test-reprise-des-prix.ts</code> et <code>test-montant-de-ligne.ts</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>quantité × prix</th>
+<th>la règle (décimal)</th>
+<th>la reprise</th>
+<th>l'écran du devis complet</th>
+<th>la dictée (enregistrée)</th>
+</tr></thead><tbody>
+<tr>
+<td>12,50 × 17,33</td>
+<td>216,63</td>
+<td>216,63</td>
+<td><strong>216,62</strong></td>
+<td><strong>216,62</strong></td>
+</tr>
+<tr>
+<td>0,57 × 35,50</td>
+<td>20,24</td>
+<td><strong>20,23</strong></td>
+<td>20,24</td>
+<td>20,24</td>
+</tr>
+<tr>
+<td>0,01 × 35,50</td>
+<td>0,36</td>
+<td>0,36</td>
+<td><strong>0,35</strong></td>
+<td><strong>0,35</strong></td>
+</tr>
+<tr>
+<td>« 2,5 » × 100</td>
+<td>250,00</td>
+<td><strong>0,00</strong></td>
+<td>250,00</td>
+<td><strong>0,00</strong></td>
+</tr>
+<tr>
+<td>12,5 × −17,33 (une remise)</td>
+<td>−216,63</td>
+<td><strong>−216,62</strong></td>
+<td><strong>−216,62</strong></td>
+<td><strong>−216,62</strong></td>
+</tr>
+</tbody></table></div>
+<p>Sur 660 231 paires à deux décimales (la précision de la base) : l'écran et la dictée se trompaient d'un centime <strong>8 231 fois</strong>, la reprise <strong>379 fois</strong>.</p>
+<p>Le PDF et les totaux du devis lisent le montant ENREGISTRÉ de chaque ligne. Une ligne ajoutée à la dictée, ou reprise des prix, sur un demi-centime, était enregistrée un centime à côté : elle le reste (sa décision plus haut), et ce qui s'enregistre désormais est juste.</p>
+<h2 id="les-dix-premiers-cas-qui-restent-argent-dabord">Les dix premiers cas qui restent, argent d'abord</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>« Vérifié » : lu dans le code par cette session. « Relevé » : mesuré par une lecture parallèle, à confronter au code avant d'y toucher.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Cas</th>
+<th>Où</th>
+<th>Ce qui est faux</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>~~1~~</td>
+<td>~~Le chiffrage proposé ne s'additionne pas~~</td>
+<td><code>src/server/chiffrage/moteur.ts</code></td>
+<td>~~HT, TVA et TTC arrondis chacun de leur côté~~</td>
+<td><strong>vrai, et plus large : corrigé le 17 décembre</strong> (vague 2) ; le HT lui-même ne valait pas sous-total plus marge</td>
+</tr>
+<tr>
+<td>~~2~~</td>
+<td>~~Un paiement reçu s'écrit en nombre à virgule~~</td>
+<td><code>src/server/repositories/paiements-facture.ts</code></td>
+<td>~~<code>Number(montant).toFixed(2)</code>~~</td>
+<td><strong>vrai, et pire : corrigé le 17 décembre</strong> (vague 2) ; « 1e3 » s'écrivait 1 000 €</td>
+</tr>
+<tr>
+<td>~~3~~</td>
+<td>~~Un prix tapé « 1 234,56 » dans une ligne de devis devient 0~~</td>
+<td><code>src/lib/chiffre-saisi.ts</code></td>
+<td>~~l'espace des milliers n'est pas lu~~</td>
+<td><strong>vrai : corrigé le 17 décembre</strong> (vague 2) pour ce qui se lit. <strong>À moitié tenu</strong> (revue des oublis du 17 décembre) : ce qui ne se lit pas (« 12/03 ») vaut encore 0 sans un mot, à l'écran ; un refus visible change l'écran, donc une planche d'abord (ligne « un prix ou une quantité illisible… » ci-dessous)</td>
+</tr>
+<tr>
+<td>~~4~~</td>
+<td>~~Un ticket d'achat tapé « 12/03 » vaut 1 203 €~~</td>
+<td><code>src/lib/achat-tva.ts</code> (<code>montantSaisi</code>)</td>
+<td>~~les chiffres collés~~</td>
+<td><strong>vrai : corrigé le 17 décembre</strong> (vague 2)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Des lectures d'un montant tapé encore à part : neuf qui portent un nom exporté (<code>git grep -nE "export function (montantEcrivable|lireMontant|lireEurosSaisis|montantDuTableau|enCentimes|capitalEnBase|montantDicte|montantMainDoeuvreValide|memeValeur)\(" -- src</code> : 9 le 17 décembre), et des copies locales nommées ci-contre ; six d'un taux ; quatorze d'une quantité</td>
+<td><code>docs/doublons-et-rustines/inventaire-B.md</code>, A20, A24, A25 et A26</td>
+<td>la vague 2 a ramené <code>montantLu</code>, <code>montantSaisi</code>, les deux écrans de paiement, le contrôle d'une ligne de devis (<code>nombreDeLigneLu</code>, ex-<code>nombreDeLigneAdmis</code>) et la ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) sur <code>chiffreCanonique</code> ; et, après la revue des oublis du 17 décembre, sur <code>montantLu</code> : le prix dicté (<code>prixLu</code>), la grille de prix (A18, serveur et écran) et le prix du jour de la feuille de main d'œuvre (« 12/03 » y valait 1 203 € le jour). Restent <code>montantEcrivable</code>, <code>lireMontant</code> (avoir), <code>lireEurosSaisis</code>, <code>montantDuTableau</code>, <code>enCentimes</code> (rapprochement), <code>capitalEnBase</code>, <code>montantDicte</code> et les trois <code>nombre</code> de l'IA (A24) ; les quatorze lecteurs d'une quantité (A26, dont <code>quantiteTapee</code> de la feuille de main d'œuvre : « 1/2 » vaut 12) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. <strong>Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là</strong> : <code>montantMainDoeuvreValide</code> (<code>src/lib/main-doeuvre-devis.ts</code>, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de <code>src/components/atlas/RepartirLaMainOeuvre.tsx</code> (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €), <code>quantiteLue</code> du devis d'arrosage (<code>src/lib/arrosage/devis-du-plan.ts</code>, « 12/03 » vaut 1 203), <code>memeValeur</code> (<code>src/lib/hausse-du-devis.ts</code>) et <code>d()</code> (<code>src/lib/exigibilite-tva.ts</code>). Trop large pour une vague de cinq : la suivante</td>
+<td>relevé, en partie fait</td>
+</tr>
+<tr>
+<td>6</td>
+<td>La main d'œuvre dictée se répartit à la dizaine</td>
+<td><code>src/lib/main-oeuvre-dictee.ts</code></td>
+<td>1 000 € sur une grille à 333,33 s'écrivent 330 et 670</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Une date de règlement impossible passe</td>
+<td>dates de règlement et d'échéance</td>
+<td>« 2026-02-30 » accepté, alors que <code>estUnJourValide</code> le refuse</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Le compteur des connexions ratées se tait s'il ne peut plus écrire</td>
+<td><code>src/server/repositories/tentatives-connexion.ts:138</code> (et <code>:72</code>, <code>:155</code>)</td>
+<td>un <code>catch</code> muet : si la table refuse, la protection contre les essais en rafale est coupée sans un mot</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Le droit de facturer est accordé par défaut</td>
+<td><code>src/server/repositories/contrats-entretien.ts:526-531</code></td>
+<td><code>peutFacturer = true</code> : un appelant qui oublie le cinquième argument fait facturer un salarié</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Une facture peut se figer sans émetteur</td>
+<td><code>src/server/repositories/factures.ts:359</code> (<code>identiteDeLEmetteur</code>)</td>
+<td><code>e?.nom ?? ""</code> : entreprise introuvable, facture émise sans nom ni SIRET au lieu d'un refus ; même repli sur le FEC et l'attestation de caisse</td>
+<td>vérifié</td>
+</tr>
+</tbody></table></div>
+<h2 id="le-reste-par-domaine-les-vagues-suivantes">Le reste, par domaine (les vagues suivantes)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.</p>
+<h3 id="argent-suite">Argent, suite</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Où</th>
+<th>Écart</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>le nombre rendu par l'IA, trois copies identiques (<code>nombre</code> local)</td>
+<td><code>lire-ticket.ts</code>, <code>lire-allure-devis.ts</code>, <code>lire-croquis.ts</code> (inventaire B, A24)</td>
+<td>« 12/03 » rendu par le modèle donne 1 203 € sur le ticket, « 1e3 » 13. Le compteur ne les voit plus depuis que <code>nombre</code> n'est plus exporté (vague 2) : cette ligne les tient</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>un prix ou une quantité illisible dans une ligne de devis vaut 0 sans un mot</td>
+<td><code>normaliser</code> (<code>ChampsDuDevis.tsx</code>) par <code>nombreSaisi</code></td>
+<td>« 12/03 » tapé dans un prix devient 0 ; l'inventaire B (A21) propose un refus visible, qui demande une planche d'abord</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>un délai de paiement illisible s'imprime « à réception »</td>
+<td><code>informations/actions.ts:918-920</code> (<code>Number()</code> sans contrôle), <code>conditions-documents.ts:140-143</code> (<code>?? 0</code>)</td>
+<td>« trente » donne 0 jour sur les devis et factures</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>la TVA d'un HT écrite neuf fois, la TVA tirée d'un TTC deux fois</td>
+<td>inventaire B, A12</td>
+<td>aucun écart mesuré sur des données réelles</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>euros vers centimes écrit neuf fois (<code>enCentimes</code> ×2, <code>centimes</code> ×4, <code>centimesDe</code>…)</td>
+<td>inventaire B, A15 ; inventaire A</td>
+<td>écart seulement sous le centime ; <code>dossier-du-comptable.ts:22</code> compte 0 pour un montant vide</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>moyenne des prix, ~~prix unitaire appris~~</td>
+<td>inventaire B (A8)</td>
+<td>un centime dans 24 % et 4 % des cas essayés. Le prix au mètre et à la tonne appris d'un devis se divise en décimal depuis le 17 décembre (<code>apprendre-grille.ts</code>, revue des oublis de la vague 2 : 1,13 € pour 2 m s'apprenait 0,56 €)</td>
+<td>relevé ; le prix appris corrigé</td>
+</tr>
+<tr>
+<td>un taux écrit deux fois (<code>tauxLisible</code>), et une troisième fois par <code>chiffreLisible</code></td>
+<td><code>reduction-devis.ts:324</code>, <code>tva-par-taux.ts:154</code>, <code>chiffre-saisi.ts</code></td>
+<td>une seule arrondit ; aucun écart sur des taux de la base</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>un montant écrit en euros par neuf formateurs locaux (<code>euros</code>)</td>
+<td><code>devis/[jeton]/page.tsx</code> (la page du client), <code>RepartirLaMainOeuvre.tsx</code> (« 12,5 € »), <code>pour-mon-comptable.ts</code> et <code>dossier-comptable-pdf.ts</code> (la même enveloppe deux fois)…</td>
+<td>une même somme s'écrit de trois façons</td>
+<td>vérifié</td>
+</tr>
+<tr>
+<td>le PDF d'une facture absent du stockage, sans trace</td>
+<td><code>envois-factures.ts:360</code>, <code>envois-devis.ts:916</code>, quatre routes <code>api/…/pdf</code></td>
+<td><code>catch</code> muets ; l'avoir, lui, journalise</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>le lien de facture rend le message brut d'une exception</td>
+<td><code>facture/actions.ts:304</code></td>
+<td>aucun journal, et un message interne peut atteindre l'écran</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td><code>|| 0</code> et <code>?? 0</code> sur des montants obligatoires</td>
+<td><code>bilan-periode.ts:57-69</code>, <code>acomptes-facture.ts:162, 167</code>, <code>acomptes-devis.ts:120</code>, <code>pour-mon-comptable.ts:400, 506</code></td>
+<td>morts aujourd'hui (colonnes non nulles) ; un vide compterait 0</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>une ligne de facture corrigée accepte un nombre négatif ou démesuré</td>
+<td><code>src/server/repositories/factures.ts</code>, <code>lire</code> de la correction d'une ligne</td>
+<td>lu par <code>chiffreCanonique</code>, sans les bornes de <code>nombreDeLigneLu</code> : au-delà de 99 999 999,99 la base refuse (colonnes <code>numeric(10,2)</code>), une erreur au lieu d'un refus ; un négatif passe. Une ligne de facture peut-elle retirer de l'argent : sa décision, avant d'y poser la borne du devis</td>
+<td>relevé par la revue des oublis du 17 décembre</td>
+</tr>
+<tr>
+<td>l'autoliquidation d'un chantier introuvable vaut « non »</td>
+<td><code>preparation-envoi.ts:402, 410</code></td>
+<td>facture sans la mention, au lieu d'un refus</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>des défauts de paramètres qui ne servent qu'aux suites</td>
+<td><code>sansTva = false</code>, <code>sousTraitance = false</code>, <code>alsaceMoselle = false</code>…</td>
+<td>un appelant neuf qui les oublie facture avec TVA, sans erreur de type</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>la période de TVA écrite deux fois</td>
+<td><code>pour-mon-comptable.ts:467</code>, <code>periode-tva.ts:105</code></td>
+<td>« 1ᵉʳ trimestre » contre « 1er trimestre »</td>
+<td>relevé</td>
+</tr>
+</tbody></table></div>
+<h3 id="sécurité">Sécurité</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Où</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>la garde du patron avale toute panne (23 fois)</td>
+<td><code>try { exigerProprietaire } catch { "Seul le patron…" }</code> dans les actions des Réglages : une panne de base se lit comme un refus de rôle</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>« devis prêt » rend 401 pour toute erreur, l'import rend 404</td>
+<td><code>api/chantiers/[chantierId]/devis-pret/route.ts:83</code>, <code>src/server/import/garde.ts:15</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>deux <code>ajouterPrestationAction</code> portent deux contrôles d'accès sous le même nom</td>
+<td><code>informations/actions.ts:65</code>, <code>paysage/fiche/composer/actions.ts:43</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>l'adaptateur S3 lit et efface toute clé sans la contrôler, le local la borne</td>
+<td><code>src/server/storage/s3-storage.ts</code></td>
+<td>relevé</td>
+</tr>
+</tbody></table></div>
+<h3 id="dates">Dates</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Où</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>le jour et le mois de l'abonnement lus en UTC</td>
+<td><code>abonnements.ts:973, 983</code> contre <code>jour.ts</code>, <code>outils-du-planning.ts</code> : le prélèvement du 9 s'affiche le 8 près de minuit</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris</td>
+<td><code>fiche-securite-pdf.ts:81</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>le PDF du contrat d'entretien daté en UTC</td>
+<td>inventaire B</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td><code>grilleDuMois(2026, 12)</code> : décembre dans un fichier, janvier 2027 dans l'autre</td>
+<td><code>calendrier.ts:54</code>, <code>mois.ts:47</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>huit tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ »)</td>
+<td><code>jour.ts:157</code> promet pourtant « une seule table »</td>
+<td>relevé</td>
+</tr>
+</tbody></table></div>
+<h3 id="textes-et-imports">Textes et imports</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Où</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>39 fichiers font leur propre <code>normalize("NFD")</code></td>
+<td><code>src/lib/</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>deux <code>memeAdresse</code> qui ne disent pas la même chose</td>
+<td><code>adresses.ts:21</code>, <code>suggestions-adresse.ts:129</code> : « 10 rue X. » et « 10 rue X »</td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>deux lectures d'un CSV, deux décodages d'un fichier</td>
+<td><code>import-tableau.ts</code>, <code>lire-csv.ts</code>, <code>decoder-texte.ts</code> : un guillemet au milieu d'une case avale le séparateur</td>
+<td>relevé</td>
+</tr>
+</tbody></table></div>
+<h3 id="les-homonymes-qui-ne-sont-pas-la-même-règle-32-noms">Les homonymes qui ne sont pas la même règle (32 noms)</h3>
+<p>Ils ne trompent pas un calcul : ils trompent celui qui lit. La correction est de renommer la copie qui a le moins d'appelants (liste et noms proposés : <code>inventaire-A.md</code>, sections 2 et 4). Trois d'entre eux forcent déjà un alias à l'import (<code>ajouterPrestationEntretien</code>, <code>ceQueLaFicheDitDeLUrssaf</code>, <code>tauxEnMots</code>).</p>
+<h3 id="rustines-écrites-et-toujours-vivantes">Rustines écrites et toujours vivantes</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Où</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>huit <code>&lt;img&gt;</code> assumés, quand <code>TODO.md</code> en compte sept</td>
+<td><code>src/app/paysage/arrosage/</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>un « pansement » sans la formule exacte, donc invisible au contrôle</td>
+<td><code>src/server/ai/tools/chantier-vise.ts:50</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>un <code>setTimeout(…, 0)</code> qui contourne une règle de lint</td>
+<td><code>AnnonceTransmission.tsx:36</code></td>
+<td>relevé</td>
+</tr>
+<tr>
+<td>un import jamais appelé</td>
+<td><code>tauxLisible</code> dans <code>src/server/pdf/document-commun.ts:37</code></td>
+<td>vérifié</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

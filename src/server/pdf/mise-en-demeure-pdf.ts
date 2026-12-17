@@ -1,5 +1,5 @@
 import { PDFDocument, PDFFont, PDFPage, rgb, type RGB } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";

@@ -55,13 +55,12 @@ export default function ApparenceClient({ initiale }: { initiale: NomCharte }) {
    * complet** — sur l'écran même, puis sur « Chantiers », puis sur
    * « Planning ». Il ne recharge jamais : il touche les onglets du bas.
    *
-   * **Pourquoi ni `revalidatePath` ni `router.refresh()`.** Les variables sont
-   * posées par le gabarit RACINE, sur l'élément `<html>`. Or ce gabarit est
-   * partagé par tous les écrans : une navigation côté client ne le rejoue pas,
-   * elle ne remplace que le contenu — l'attribut `style` de `<html>` reste donc
-   * celui du document initial, quoi qu'on invalide au serveur. Et
-   * `revalidatePath("/", "layout")` avait déjà été retiré pour une bonne
-   * raison : il vidait le cache de toute l'application à chaque appui.
+   * **Pourquoi l'écran repeint lui-même.** Les variables sont posées par le
+   * gabarit RACINE, sur l'élément `<html>`. Or ce gabarit est partagé par tous
+   * les écrans : une navigation côté client ne le rejoue pas, elle ne remplace
+   * que le contenu, et l'attribut `style` de `<html>` reste donc celui du
+   * document initial. Attendre la réponse du serveur ferait en plus attendre
+   * la couleur une seconde sous son doigt.
    *
    * **C'est le même élément pendant toute la visite**, et c'est ce qui rend ce
    * geste juste plutôt que rustique : on écrit sur `<html>` exactement ce que le

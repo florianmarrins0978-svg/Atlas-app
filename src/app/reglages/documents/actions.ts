@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise, getEntreprise } from "@/server/repositories/entreprises";
@@ -74,6 +74,7 @@ export async function majConditionsAction(
     // enregistre ce qu'il montre. Les mêler obligerait maintenant à réécrire
     // trois messages pour changer un pourcentage.
     await mettreAJourEntreprise(ctx, { conditions: saisie });
+    declarerLEcriture();
     const e = await getEntreprise(ctx);
     const c = conditionsDepuisEntreprise(e);
     return {
@@ -137,6 +138,7 @@ export async function majMessagesAction(
       if (refus) return { ok: false, raison: refus };
     }
     await mettreAJourEntreprise(ctx, { messages: saisie });
+    declarerLEcriture();
     const e = await getEntreprise(ctx);
     return {
       ok: true,
@@ -176,6 +178,7 @@ export async function majAllureAction(
   try {
     await exigerProprietaire(ctx, "modifier l'allure des documents");
     await mettreAJourEntreprise(ctx, { allure: saisie });
+    declarerLEcriture();
     const e = await getEntreprise(ctx);
     return {
       ok: true,
@@ -213,6 +216,7 @@ export async function majFormatNumeroAction(
   try {
     await exigerProprietaire(ctx, "modifier le format des numéros");
     await mettreAJourEntreprise(ctx, { formatNumero: clef });
+    declarerLEcriture();
     const e = await getEntreprise(ctx);
     return { ok: true, format: e?.formatNumero ?? FORMAT_PAR_DEFAUT };
   } catch (err) {
@@ -263,17 +267,26 @@ async function imageRecue(
   const fichier = formData.get("fichier");
   if (!(fichier instanceof File)) return { ok: false, raison: "Aucune image reçue." };
 
+  // **Chaque refus d'ici se journalise** (`AGENTS.md` : un défaut muet se rend
+  // d'abord bavard). La photo couchée du fond rougissait dans chaque batterie,
+  // jamais seule, et le journal ne disait pas ce qui l'avait renvoyée.
+  // `preparerPhotoEntrante` journalise déjà les siens.
+  const refuser = (raison: string, cause: string) => {
+    logger.info("Image du logo refusée", { cause, type: fichier.type, octets: fichier.size });
+    return { ok: false as const, raison };
+  };
+
   // **Le refus vient de la même fonction que l'écran** (`refusDuLogo`) : un
   // format que le PDF ne sait pas embarquer doit être dit ici, pendant qu'il
   // peut encore en choisir un autre — pas découvert sur le devis du client.
   const refus = refusDuLogo(fichier.type, fichier.size);
-  if (refus) return { ok: false, raison: refus };
+  if (refus) return refuser(refus, "format ou poids");
 
   const limite = await verifierLimite(
     `televersement:${ctx.entrepriseId}`,
     LIMITES.televersementFichier
   );
-  if (!limite.autorise) return { ok: false, raison: limite.message };
+  if (!limite.autorise) return refuser(limite.message, "limite de téléversement");
 
   /**
    * **LE LOGO EST NETTOYÉ, LUI AUSSI — et il partait le plus loin de tous.**
@@ -297,9 +310,9 @@ async function imageRecue(
   const { octets, extension, mimeType } = prete.photo;
   // Couchée, elle partirait de côté sur chaque devis : l'écran la repeint
   // debout (`logoPret`), et une autre porte n'a pas à en ranger une.
-  if (logoCouche(octets, mimeType)) return { ok: false, raison: REFUS_LOGO_COUCHE };
+  if (logoCouche(octets, mimeType)) return refuser(REFUS_LOGO_COUCHE, "photo couchée");
   const taille = await tailleDuLogo({ octets, mime: mimeType });
-  if (!taille) return { ok: false, raison: IMAGE_ILLISIBLE };
+  if (!taille) return refuser(IMAGE_ILLISIBLE, "illisible par le lecteur du PDF");
   return { ok: true, octets, extension, mime: mimeType, taille };
 }
 
@@ -348,6 +361,7 @@ export async function ajouterLogoAction(formData: FormData): Promise<EtatDesLogo
         recue.mime
       );
       await mettreAJourEntreprise(ctx, { logo: { storageKey: objet.storageKey, mime: recue.mime } });
+      declarerLEcriture();
       return etatDesLogos(ctx);
     }
 
@@ -388,6 +402,7 @@ export async function ajouterLogoAction(formData: FormData): Promise<EtatDesLogo
       await supprimerObjet(objet.storageKey);
       return { ok: false, raison: QUATRE_AU_PLUS };
     }
+    declarerLEcriture();
     return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Ajout d'un logo impossible", {
@@ -433,6 +448,7 @@ export async function changerLogoAction(formData: FormData): Promise<EtatDesLogo
           : {}),
       });
       if (avant?.logoStorageKey) await supprimerObjet(avant.logoStorageKey);
+      declarerLEcriture();
       return etatDesLogos(ctx);
     }
 
@@ -456,6 +472,7 @@ export async function changerLogoAction(formData: FormData): Promise<EtatDesLogo
       return { ok: false, raison: LOGO_PARTI };
     }
     await supprimerObjet(ancienne);
+    declarerLEcriture();
     return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Enregistrement du logo impossible", {
@@ -510,6 +527,7 @@ export async function changerFondAction(formData: FormData): Promise<EtatDesLogo
       return { ...(lues ?? {}), fond: { ...place, visible: true } };
     });
     if (ancienne && ancienne !== objet.storageKey) await supprimerObjet(ancienne);
+    declarerLEcriture();
     return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Enregistrement de l'image du fond impossible", {
@@ -547,6 +565,7 @@ export async function fondSurMonLogoAction(): Promise<EtatDesLogos> {
       return { ...lues, fond: place };
     });
     if (ancienne) await supprimerObjet(ancienne);
+    declarerLEcriture();
     return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Retour du fond sur son logo impossible", {
@@ -586,7 +605,7 @@ export async function basculerFondAction(visible: boolean): Promise<EtatDesLogos
       return fond ? { ...(lues ?? {}), fond: { ...fond, visible } } : lues;
     });
     // L'aperçu de L'allure se relit, comme après « Placer mon logo ».
-    revalidatePath("/reglages/documents/allure");
+    declarerLEcriture();
     return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Bascule du fond de page impossible", {
@@ -674,6 +693,7 @@ export async function reprendreAllurePhotoAction(
     };
 
     await mettreAJourEntreprise(ctx, { allure, conditions });
+    declarerLEcriture();
 
     // **On relit la base, jamais ce qu'on vient de demander.** Une couleur mal
     // formée y est retombée sur le défaut, et l'écran doit montrer ce qui
@@ -726,6 +746,7 @@ export async function retirerLogoAction(id: string | null): Promise<EtatDesLogos
     if (id !== null && !estUnIdentifiantDeLogo(id)) return { ok: false, raison: LOGO_PARTI };
     const ancienne = await retirerUnLogo(ctx, id);
     if (ancienne) await supprimerObjet(ancienne);
+    declarerLEcriture();
     return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Retrait du logo impossible", {
@@ -756,7 +777,7 @@ export async function placerLogoAction(
     // **L'aperçu de L'allure se relit au retour** (9 décembre 2026). La flèche
     // y ramène en reculant (`FlecheRetour`), et Next rend alors la page telle
     // qu'il l'avait gardée : le logo y restait à son ancienne place, ou caché.
-    revalidatePath("/reglages/documents/allure");
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Enregistrement de la place du logo impossible", {

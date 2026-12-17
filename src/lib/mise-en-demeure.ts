@@ -27,6 +27,7 @@
 import Decimal from "decimal.js";
 import { jourDeLettre, jourLisible } from "./jour";
 import { enEuros } from "./euros";
+import { adresseEnParties } from "./adresses";
 import { avecCivilite, detacherCivilite, porteDejaSonAppellation, type CiviliteChoisie } from "./civilite";
 
 export type FacturePourMiseEnDemeure = {
@@ -113,18 +114,6 @@ export function phraseDeLAttente(echeance: string, aujourdHui: string): string {
 }
 
 /**
- * La ville de l'entreprise, lue après son code postal — ou rien.
- *
- * **Rien plutôt qu'une ville devinée** : « Nantes, le… » sous l'adresse d'une
- * entreprise de Rezé serait une erreur sur une pièce qu'on produit devant un
- * juge. Sans code postal lisible, la lettre écrit « Le 27 octobre 2026 ».
- */
-export function villeDeLAdresse(adresse: string | null): string | null {
-  const m = adresse?.match(/\b\d{5}\s+([^,\n\d][^,\n]*)$/m);
-  return m ? m[1]!.trim() : null;
-}
-
-/**
  * « Monsieur Martin, » / « Madame Roux, » — et « Madame, Monsieur, » quand on
  * ne sait pas : une société, ou un client sans civilité choisie.
  *
@@ -144,7 +133,10 @@ function appeler(nom: string | null, civilite: CiviliteChoisie): { appellation: 
 }
 
 export function lettreDeMiseEnDemeure(f: FacturePourMiseEnDemeure, aujourdHui: string): LettreMiseEnDemeure {
-  const ville = villeDeLAdresse(f.entrepriseAdresse);
+  // **Rien plutôt qu'une ville devinée** : « Nantes, le… » sous l'adresse
+  // d'une entreprise de Rezé serait une erreur sur une pièce qu'on produit
+  // devant un juge. Sans code postal lisible, la lettre écrit « Le 27 octobre ».
+  const ville = adresseEnParties(f.entrepriseAdresse)?.ville ?? null;
   const jour = jourDeLettre(aujourdHui);
   const { appellation, dans } = appeler(f.clientNom, f.clientCivilite);
   const reste = new Decimal(f.reste);

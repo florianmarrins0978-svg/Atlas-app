@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
@@ -84,7 +83,6 @@ export default function ExigibiliteTva({
 }) {
   const [choisie, setChoisie] = useState<Exigibilite>(actuelle);
   const [enCours, setEnCours] = useState(false);
-  const router = useRouter();
 
   async function choisir(regime: Exigibilite) {
     if (regime === choisie) return;
@@ -92,7 +90,6 @@ export default function ExigibiliteTva({
     setEnCours(true);
     try {
       await reglerExigibiliteAction(regime);
-      router.refresh();
     } catch {
       setChoisie(actuelle);
     } finally {

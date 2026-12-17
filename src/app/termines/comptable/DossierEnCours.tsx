@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
 import { debutDuDossierEnMots, jourComplet, jourEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
@@ -74,7 +73,6 @@ export default function DossierEnCours({
   /** « Aucun accès », « Claire Martin a accès » ; `null` hors du patron : la ligne ne paraît pas. */
   votreComptable: string | null;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [decoupage, setDecoupage] = useState<Decoupage>("mois");
   // **Deux cases côte à côte** (sa planche du 8 novembre 2026) : le dossier en
@@ -108,7 +106,6 @@ export default function DossierEnCours({
               r.restent > 0 ? `${r.restent} ${r.restent > 1 ? "attendent" : "attend"} votre réponse.` : "Tout est justifié."
             }`
       );
-      router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }

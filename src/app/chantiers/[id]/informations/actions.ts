@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { chantierDuGeste } from "@/server/ai/tools/chantier-vise";
 import { jourIso } from "@/lib/jour";
 import { estUnCanal } from "@/lib/canal-client";
@@ -65,13 +65,17 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 export async function ajouterPrestationAction(chantierId: string, libelle: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "ajouter une prestation");
-  return ajouterPrestation(ctx, chantierId, libelle);
+  const prestation = await ajouterPrestation(ctx, chantierId, libelle);
+  declarerLEcriture();
+  return prestation;
 }
 
 export async function modifierPrestationAction(id: string, libelle: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "modifier une prestation");
-  return modifierPrestation(ctx, id, libelle);
+  const prestation = await modifierPrestation(ctx, id, libelle);
+  declarerLEcriture();
+  return prestation;
 }
 
 /**
@@ -95,31 +99,41 @@ export async function corrigerMesurePrestationAction(
   // c'est `test-actions-gardees-db.ts` qui l'a relevée à la fusion du 30 août
   // — la première prise du contrôle élargi, sur du code écrit ailleurs.
   await exigerEcran(ctx, "/chantiers", "corriger la mesure d'une prestation");
-  return corrigerMesurePrestation(ctx, id, mesure);
+  const prestation = await corrigerMesurePrestation(ctx, id, mesure);
+  declarerLEcriture();
+  return prestation;
 }
 
 export async function supprimerPrestationAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "supprimer une prestation");
-  return supprimerPrestation(ctx, id);
+  const retiree = await supprimerPrestation(ctx, id);
+  declarerLEcriture();
+  return retiree;
 }
 
 export async function ajouterMaterielAction(chantierId: string, libelle: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "ajouter du matériel");
-  return ajouterMateriel(ctx, chantierId, libelle);
+  const materiel = await ajouterMateriel(ctx, chantierId, libelle);
+  declarerLEcriture();
+  return materiel;
 }
 
 export async function modifierMaterielAction(id: string, libelle: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "modifier du matériel");
-  return modifierMateriel(ctx, id, libelle);
+  const materiel = await modifierMateriel(ctx, id, libelle);
+  declarerLEcriture();
+  return materiel;
 }
 
 export async function supprimerMaterielAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "supprimer du matériel");
-  return supprimerMateriel(ctx, id);
+  const retire = await supprimerMateriel(ctx, id);
+  declarerLEcriture();
+  return retire;
 }
 
 export async function mettreAJourDureeEquipeAction(
@@ -129,13 +143,17 @@ export async function mettreAJourDureeEquipeAction(
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "changer la durée ou l'équipe");
   await exigerDureeEtEquipeModifiables(ctx, chantierId, "changer la durée ou l'équipe");
-  return mettreAJourDureeEquipe(ctx, chantierId, data);
+  const chantier = await mettreAJourDureeEquipe(ctx, chantierId, data);
+  declarerLEcriture();
+  return chantier;
 }
 
 export async function validerInformationsAction(chantierId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "valider les informations");
-  return marquerInformationsVerifiees(ctx, chantierId);
+  const chantier = await marquerInformationsVerifiees(ctx, chantierId);
+  declarerLEcriture();
+  return chantier;
 }
 
 // Analyse un texte libre (ou une transcription) et retourne une PROPOSITION —
@@ -174,6 +192,7 @@ export async function appliquerExtractionAction(
       tailleEquipe: confirmee.tailleEquipe,
     });
   }
+  declarerLEcriture();
   return { prestationsCreees, materielCree };
 }
 
@@ -200,6 +219,7 @@ export async function genererBrouillonAction(chantierId: string, remplacer = fal
   if (resultat.statut === "conflit") {
     return { statut: "conflit" as const, propositionNouvelle: resultat.propositionNouvelle };
   }
+  declarerLEcriture();
   return resultat;
 }
 
@@ -214,6 +234,7 @@ export async function enregistrerBrouillonAction(chantierId: string, contenu: un
   }
   const brouillon = await enregistrerCorrectionHumaine(ctx, chantierId, analyse.data);
   if (!brouillon) return { succes: false as const, erreur: "Aucun brouillon à modifier." };
+  declarerLEcriture();
   return { succes: true as const, brouillon };
 }
 
@@ -225,6 +246,7 @@ export async function confirmerBrouillonAction(chantierId: string) {
   await exigerEcran(ctx, "/chantiers", "confirmer le brouillon de devis");
   const resultat = await confirmerBrouillon(ctx, chantierId);
   if (!resultat.succes) return { succes: false as const, erreur: resultat.erreur };
+  declarerLEcriture();
   return { succes: true as const, prestationsCreees: resultat.prestationsCreees, materielCree: resultat.materielCree };
 }
 
@@ -1032,6 +1054,7 @@ export async function appliquerPropositionsAction(
     }
   }
 
+  declarerLEcriture();
   return { resultats, avertissement };
 }
 
@@ -1083,16 +1106,9 @@ export async function preparerDevisDepuisDicteeAction(chantierId: string, rempla
   }
 
   if (resultat.statut === "prepare") {
-    // Les trois écrans que l'enchaînement vient de modifier. Sans cela, le
-    // patron revient sur « Informations » et y trouve la page d'avant : il
-    // croirait que rien ne s'est passé.
-    //
-    // **La fiche du chantier a quitté cette liste le 4 septembre 2026**
-    // (`ARCHITECTURE.md` §254) : son adresse ne rend plus qu'une
-    // redirection, et revalider une redirection ne rafraîchit rien.
-    revalidatePath(`/chantiers/${chantierId}/informations`);
-    revalidatePath(`/chantiers/${chantierId}/prix`);
-    revalidatePath(`/chantiers/${chantierId}/export`);
+    // Sans cela, le patron revient sur « Informations » et y trouve la page
+    // d'avant : il croirait que rien ne s'est passé.
+    declarerLEcriture();
   }
 
   // Le conflit ne traverse pas la frontière client tel quel : seul ce qui sert
@@ -1120,10 +1136,7 @@ export async function repondreQuestionsChiffrageAction(
   const resultat = await enregistrerPrecisionsEtReprendre(ctx, chantierId, reponses);
 
   if (resultat.statut === "prepare") {
-    revalidatePath(`/chantiers/${chantierId}/informations`);
-    revalidatePath(`/chantiers/${chantierId}/prix`);
-    revalidatePath(`/chantiers/${chantierId}/export`);
-    revalidatePath(`/chantiers/${chantierId}/devis-complet`);
+    declarerLEcriture();
   }
 
   if (resultat.statut === "conflit") {

@@ -142,6 +142,23 @@ async function main() {
     assert.equal(lignes.filter((l) => l.tauxTva === null).length, 0);
   });
 
+  await essai("une TVA ramenée au taux du devis le SUIT ensuite, comme les autres lignes", async () => {
+    // **Payé le 16 décembre 2026, en changeant plusieurs fois de TVA.** La
+    // catégorie à 10 % ramenée à 20 % écrivait « 20.00 » sur ses lignes, quand
+    // les autres lignes à 20 % portent `null` : elles suivent le devis. Les
+    // deux se confondaient à l'écran, puis se séparaient au premier changement
+    // du taux du devis, et une TVA à 20 % réapparaissait sous ses yeux.
+    const { ctx, chantierId, devisId } = await monterDevisMixte();
+    await changerTauxCategorie(ctx, chantierId, "10.00", "20.00", "20.00");
+    const lignes = await listerLignesPrix(ctx, chantierId);
+    assert.equal(lignes.filter((l) => l.tauxTva === null).length, 5, `taux écrits : ${JSON.stringify(lignes.map((l) => l.tauxTva))}`);
+
+    const d = await mettreAJourEnTeteDevis(ctx, devisId, { tauxTva: "10" });
+    assert.ok(d);
+    // Tout suit le devis : 10 % de 3 316,80, et non 10 % sur trois lignes et 20 % sur deux.
+    assert.equal(d.totalTva, "331.68");
+  });
+
   await essai("RETIRER une catégorie ne supprime pas ses lignes", async () => {
     // La faute à ne pas commettre : il retire une TVA posée par erreur et perd
     // du même geste le travail qu'il venait de chiffrer, sans un mot.

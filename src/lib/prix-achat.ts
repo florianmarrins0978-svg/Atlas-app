@@ -43,13 +43,6 @@ export const UNITES_ACHAT: Record<RubriqueAchat, readonly string[]> = {
 const virgule = (n: number | string) => String(n).replace(".", ",");
 
 
-/** Un nombre écrit à la française, ou `null`. */
-function nombreLu(brut: string): number | null {
-  const t = brut.replace(/\s/g, "").replace(",", ".");
-  if (t === "" || !/^\d+(\.\d+)?$/.test(t)) return null;
-  return Number(t);
-}
-
 /**
  * Une marge tapée, EN POUR CENT, rendue en coefficient pour la base : « 30 »
  * donne 1.30, « 0 » donne 1.00 (sans marge). Vide : pas de marge (la générale
@@ -110,12 +103,6 @@ export const MORCEAU_DE_MESSAGE_MAX = 2000;
 export function lireMorceauDeMessage(brut: string): string | null {
   const t = brut.replace(/\r\n?/g, "\n").trim().slice(0, MORCEAU_DE_MESSAGE_MAX);
   return t === "" ? null : t;
-}
-
-/** Un prix hors taxes tapé, ou `null` s'il ne se lit pas. */
-export function lirePrixHt(brut: string): string | null {
-  const n = nombreLu(brut);
-  return n === null ? null : new Decimal(n).toFixed(2);
 }
 
 const ARTICLE_DE_L_UNITE: Record<string, string> = {
@@ -345,6 +332,16 @@ export type PrixDepuisAchat = {
  * Prix d'achat × quantité × marge, et la phrase qui dit d'où il vient. Sans
  * marge, aucun prix : rien n'est ajouté d'office.
  */
+/**
+ * Un prix d'achat multiplié par sa marge (un coefficient, 1.20 pour 20 %), au
+ * centime. La ligne dictée et la feuille « Main d'œuvre », quand il y tape sa
+ * marge, lisent ce calcul-ci : deux arrondis écrits à part finiraient par
+ * différer d'un centime sur le devis.
+ */
+export function venteAvecMarge(achat: Decimal.Value, marge: string): string {
+  return new Decimal(achat).times(marge).toDecimalPlaces(2).toFixed(2);
+}
+
 export function prixDepuisAchat(
   c: PrixAchatCandidat,
   quantite: number,
@@ -353,7 +350,7 @@ export function prixDepuisAchat(
   const generale = c.rubrique === "partenaire" ? marges.mainOeuvre : marges.materiel;
   const marge = margeQuiVaut(c.margePropre, generale);
   const achat = new Decimal(c.prixHt).times(quantite);
-  const vente = marge === null ? null : achat.times(marge).toDecimalPlaces(2).toFixed(2);
+  const vente = marge === null ? null : venteAvecMarge(achat, marge);
   const euros = (d: Decimal) => `${virgule(d.toFixed(2))} €`;
   const debut =
     c.rubrique === "partenaire"

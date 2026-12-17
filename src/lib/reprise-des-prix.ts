@@ -46,6 +46,10 @@
 // divergence porterait ici un nom : un devis repris au mauvais prix.
 import Decimal from "decimal.js";
 import { memeMot } from "./mots-catalogue";
+// Une ligne reprise se compte par la règle du devis, et par aucune autre : sa
+// copie d'ici arrondissait le prix avant de multiplier en nombres à virgule,
+// et sortait un centime de moins que le devis repris (0,57 × 35,50 €).
+import { montantDeLaLigne } from "./montant-de-ligne";
 import { auJourParHomme, tarifJourHomme } from "./tarif-main-oeuvre";
 
 /** Une ligne du chantier qu'on reprend, telle qu'elle est en base. */
@@ -137,14 +141,6 @@ function memeMontant(a: string, b: string): boolean {
 function centimes(montant: string): number {
   const n = Number(montant);
   return Number.isFinite(n) ? Math.round(n * 100) : Number.NaN;
-}
-
-/** `quantité × prix`, en centimes, rendu comme la base l'écrit. */
-export function montantDeLaLigne(quantite: string, prixUnitaire: string): string {
-  const q = Number(quantite);
-  const p = centimes(prixUnitaire);
-  if (!Number.isFinite(q) || !Number.isFinite(p)) return "0.00";
-  return (Math.round(q * p) / 100).toFixed(2);
 }
 
 /**

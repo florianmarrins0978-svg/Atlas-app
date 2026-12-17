@@ -36,6 +36,8 @@
  * ───────────────────────────────────────────────────────────────────────────
  */
 
+import { chiffreCanonique } from "./chiffre-saisi";
+
 /**
  * L'identifiant de la ligne ouverte d'avance.
  *
@@ -93,10 +95,13 @@ export function ligneOuverteAEcrire(ligne: {
 }): boolean {
   if (ligne.libelle.trim() !== "") return true;
   if ((ligne.unite ?? "").trim() !== "") return true;
-  const prix = Number(String(ligne.prixUnitaire ?? "").replace(",", ".").trim());
-  if (Number.isFinite(prix) && prix !== 0) return true;
-  const quantite = Number(String(ligne.quantite ?? "").replace(",", ".").trim());
-  return Number.isFinite(quantite) && quantite !== 1;
+  // Lus comme la case les écrira (`chiffreCanonique`, vague 2 des doublons) :
+  // `Number()` ne lisait pas « 1 234,56 », et ce prix tapé avant la
+  // description se perdait. Ce qui ne se lit pas n'est rien à écrire.
+  const prix = chiffreCanonique(ligne.prixUnitaire);
+  if (prix !== null && Number(prix) !== 0) return true;
+  const quantite = chiffreCanonique(ligne.quantite);
+  return quantite !== null && Number(quantite) !== 1;
 }
 
 /**

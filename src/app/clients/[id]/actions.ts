@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerMontants } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { effacerClient } from "@/server/repositories/donnees-client";
@@ -57,8 +57,7 @@ export async function supprimerClientAction(
     return { ok: false, message: "Ce client n'existe plus." };
   }
 
-  revalidatePath("/clients");
-  revalidatePath(`/clients/${clientId}`);
+  declarerLEcriture();
 
   return {
     ok: true,
@@ -130,8 +129,7 @@ export async function refaireLeChantierAction(
 
   const reprises = await reprendreLesLignesPrix(ctx, depuisChantierId, chantier.id);
 
-  revalidatePath("/");
-  revalidatePath(`/clients/${clientId}`);
+  declarerLEcriture();
   return {
     ok: true,
     chantierId: chantier.id,

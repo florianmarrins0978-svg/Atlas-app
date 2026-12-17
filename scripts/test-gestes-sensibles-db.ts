@@ -309,19 +309,6 @@ async function main() {
   const MDP_MEMBRE = "trois-mots-courts-et-un";
   const emailMembre = `membre-gestes-${marque}@test.local`;
   const membre = async () => (await listerAcces(ctxPatron)).find((l) => l.email === emailMembre);
-  /**
-   * Hors d'un serveur Next, `revalidatePath` lève APRÈS l'écriture : un geste
-   * accepté se lit donc dans la base, pas dans la réponse. Un refus, lui, est
-   * rendu avant, et se lit dans la réponse.
-   */
-  const accepte = async (geste: Promise<unknown>) => {
-    try {
-      return await geste;
-    } catch (e) {
-      if (/static generation store missing/.test((e as Error).message)) return { ok: true };
-      throw e;
-    }
-  };
   const saisieMembre = { nom: "Membre", email: emailMembre, motDePasse: MDP_MEMBRE, confirmation: MDP_MEMBRE, role: "salarie" as const };
 
   await essai("DONNER UN ACCÈS SANS PREUVE : refusé, et AUCUN COMPTE N'EST CRÉÉ", async () => {
@@ -334,7 +321,7 @@ async function main() {
 
   await essai("DONNER UN ACCÈS AVEC preuve : le compte naît", async () => {
     await poserPreuve(utilisateurId, SESSION);
-    const r = await accepte(donnerUnAccesAction(saisieMembre));
+    const r = await donnerUnAccesAction(saisieMembre);
     assert.deepEqual(r, { ok: true });
     assert.ok(await membre());
   });
@@ -358,9 +345,9 @@ async function main() {
 
   await essai("AVEC la preuve, changer le rôle puis retirer l'accès passent", async () => {
     await poserPreuve(utilisateurId, SESSION);
-    assert.deepEqual(await accepte(changerLeRoleAction((await membre())!.id, "commercial")), { ok: true });
+    assert.deepEqual(await changerLeRoleAction((await membre())!.id, "commercial"), { ok: true });
     assert.equal((await membre())!.role, "commercial");
-    assert.deepEqual(await accepte(retirerUnAccesAction((await membre())!.id)), { ok: true });
+    assert.deepEqual(await retirerUnAccesAction((await membre())!.id), { ok: true });
     assert.equal(await membre(), undefined);
   });
 

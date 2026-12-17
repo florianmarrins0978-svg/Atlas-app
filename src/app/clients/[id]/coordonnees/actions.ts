@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerEcran } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getClient, mettreAJourClient } from "@/server/repositories/clients";
@@ -118,7 +118,6 @@ export async function enregistrerSesCoordonneesAction(
     return { ok: false, raison: "Ces coordonnées n'ont pas pu être enregistrées." };
   }
 
-  revalidatePath(`/clients/${clientId}`);
-  revalidatePath("/clients");
+  declarerLEcriture();
   return { ok: true };
 }

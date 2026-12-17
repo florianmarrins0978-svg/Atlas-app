@@ -34,10 +34,11 @@ import { phraseDuRefus, refusDeLAbsence, type MomentDuJour } from "@/lib/absence
 import { versionExecutee } from "@/server/version-executee";
 import { issueApresMiseAJour, lireIssueMigrations } from "@/lib/issue-mise-a-jour";
 import { estBancDEssai } from "@/profil-banc";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { relirePeriodesDEcole, type PeriodeDEcole, type PeriodeSaisie } from "@/lib/jours-d-ecole";
 import { jourIso } from "@/lib/jour";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
+import { ATTESTATION_MAX_PAGES } from "@/lib/attestation-decennale";
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
 import { lireCalendrierEcole } from "@/server/ai/services/lire-calendrier-ecole";
 
@@ -49,21 +50,11 @@ import { lireCalendrierEcole } from "@/server/ai/services/lire-calendrier-ecole"
  * devrait connaître les deux. Effacer un nom, c'est revenir au repli
  * « Équipe B » — un état normal (`ARCHITECTURE.md` §51).
  */
-/**
- * Équipe montre les jours travaillés sous « Combien de salariés ? » (sa
- * demande du 8 novembre 2026). Un nom, un salarié de plus, une absence notée
- * sur ce même écran changent ces jours : sans cette relecture, le bloc
- * garderait le compte d'avant jusqu'au rechargement, sous ses yeux.
- */
-function revaliderLesJoursDEquipe() {
-  revalidatePath("/reglages/equipe");
-}
-
 export async function nommerEquipeAction(rang: number, nom: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "nommer une équipe");
   const enregistree = await nommerEquipe(ctx, rang, nom);
-  revaliderLesJoursDEquipe();
+  declarerLEcriture();
   return { rang: enregistree.rang, nom: enregistree.nom };
 }
 
@@ -104,6 +95,7 @@ export async function poserPhotoSalarieAction(
     );
     const { avant } = await poserPhotoSalarie(ctx, rang, objet.storageKey);
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true, photo: objet.storageKey };
   } catch (err) {
     logger.error("Enregistrement de la photo d'un salarié impossible", {
@@ -125,6 +117,7 @@ export async function retirerPhotoSalarieAction(
     await exigerProprietaire(ctx, "retirer la photo d'un salarié");
     const { avant } = await poserPhotoSalarie(ctx, rang, null);
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Retrait de la photo d'un salarié impossible", {
@@ -137,19 +130,24 @@ export async function retirerPhotoSalarieAction(
 export async function creerTarifAction(intitule: string, prix: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "créer un tarif");
-  return creerTarif(ctx, { intitule, prix });
+  const tarif = await creerTarif(ctx, { intitule, prix });
+  declarerLEcriture();
+  return tarif;
 }
 
 export async function modifierTarifAction(id: string, data: { intitule?: string; prix?: string; unite?: string }) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier un tarif");
-  return modifierTarif(ctx, id, data);
+  const tarif = await modifierTarif(ctx, id, data);
+  declarerLEcriture();
+  return tarif;
 }
 
 export async function supprimerTarifAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "supprimer un tarif");
-  return supprimerTarif(ctx, id);
+  await supprimerTarif(ctx, id);
+  declarerLEcriture();
 }
 
 // --- Reprendre une liste de prix déjà existante ----------------------------
@@ -269,6 +267,7 @@ export async function appliquerImportTarifsAction(choix: {
     misAJour++;
   }
 
+  declarerLEcriture();
   const tarifs = await listerTarifs(ctx);
   return {
     crees,
@@ -306,7 +305,7 @@ export async function appliquerImportTarifsAction(choix: {
 /**
  * Le rythme du relevé — au mois, ou au trimestre.
  *
- * **`revalidatePath` N'EST PAS UNE PRÉCAUTION ICI : c'est la moitié du geste.**
+ * **La déclaration N'EST PAS UNE PRÉCAUTION ICI : c'est la moitié du geste.**
  *
  * Sa plainte du 26 août 2026 : *« quand je change entre tous les mois et tous
  * les trois mois, c'est pareil, rien ne se passe »*. Il avait raison, et le
@@ -325,16 +324,15 @@ export async function appliquerImportTarifsAction(choix: {
  * rouverte est toujours juste ; lui bascule sans quitter l'écran. C'est sa
  * SÉQUENCE qu'il fallait rejouer, pas son geste (`AGENTS.md`).
  *
- * Les deux écrans qui portent ce réglage sont nommés : le relevé, où le rythme
- * décide du découpage entier, et « Mon entreprise », où la case cochée doit
- * survivre à un retour en arrière.
+ * Deux écrans portent ce réglage : le relevé, où le rythme décide du découpage
+ * entier, et « Mon entreprise », où la case cochée doit survivre à un retour en
+ * arrière. La déclaration les couvre tous les deux (`declarerLEcriture`).
  */
 export async function mettreAJourPeriodiciteTvaAction(periodiciteTva: "mensuelle" | "trimestrielle") {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier la périodicité du relevé de TVA");
   const e = await mettreAJourEntreprise(ctx, { periodiciteTva });
-  revalidatePath("/termines/tva");
-  revalidatePath("/reglages/identite");
+  declarerLEcriture();
   return { periodiciteTva: e?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT };
 }
 
@@ -354,14 +352,14 @@ export async function reglerExigibiliteAction(regime: Exigibilite): Promise<void
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "changer le moment où votre TVA devient exigible");
   await reglerExigibilite(ctx, regime);
-  revalidatePath("/termines/tva");
-  revalidatePath("/reglages/identite");
+  declarerLEcriture();
 }
 
 export async function mettreAJourNombreEquipesAction(nombreEquipes: number) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier le nombre d'équipes");
   const e = await mettreAJourEntreprise(ctx, { nombreEquipes });
+  declarerLEcriture();
   return { nombreEquipes: e?.nombreEquipes ?? 1 };
 }
 
@@ -380,7 +378,7 @@ export async function mettreAJourNombreSalariesAction(nombreSalaries: number) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "modifier le nombre de salariés");
   const e = await mettreAJourEntreprise(ctx, { nombreSalaries });
-  revaliderLesJoursDEquipe();
+  declarerLEcriture();
   return { nombreSalaries: e?.nombreSalaries ?? 0 };
 }
 
@@ -394,8 +392,7 @@ export async function poserPatronSurLesChantiersAction(oui: boolean) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "dire si vous allez sur les chantiers");
   const pose = await poserPatronSurLesChantiers(ctx, oui === true);
-  revaliderLesJoursDEquipe();
-  revalidatePath("/planning");
+  declarerLEcriture();
   return { patronSurLesChantiers: pose };
 }
 
@@ -408,8 +405,7 @@ export async function nommerLePatronAction(nom: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "changer votre nom sur le planning");
   const pose = await nommerLePatron(ctx, typeof nom === "string" ? nom : null);
-  revaliderLesJoursDEquipe();
-  revalidatePath("/planning");
+  declarerLEcriture();
   return { nom: pose };
 }
 
@@ -477,7 +473,7 @@ export async function noterAbsenceAction(formData: FormData): Promise<ResultatAb
     nature,
   });
   if (!ligne) return { ok: false, raison: "Cette équipe n\u2019existe pas." };
-  revaliderLesJoursDEquipe();
+  declarerLEcriture();
   // **Ce que le congé a défait remonte jusqu'à l'écran** — sa consigne du
   // 8 septembre 2026, « pas de pansement, corrige à la racine ». Retirer une
   // affectation devenue fausse est la bonne réponse ; la retirer EN SILENCE
@@ -499,7 +495,7 @@ export async function retirerAbsenceAction(id: string): Promise<{ ok: boolean }>
   await exigerProprietaire(ctx, "retirer l'absence d'une équipe");
   await exigerFonction(ctx, "absences", "retirer l'absence d'une équipe");
   const ligne = await retirerAbsenceEquipe(ctx, id);
-  if (ligne) revaliderLesJoursDEquipe();
+  if (ligne) declarerLEcriture();
   return { ok: Boolean(ligne) };
 }
 
@@ -534,6 +530,7 @@ export async function absenceDuJourAction(
 
   const r = await absenceDuJour(ctx, { rang, jour, moment, nature });
   if (!r) return { ok: false, raison: "Cette équipe n\u2019existe pas." };
+  declarerLEcriture();
   return { ok: true, ...r };
 }
 
@@ -806,8 +803,7 @@ export async function basculerApprentissageAction(
   await exigerFonction(ctx, "absences", "dire qu'un salarié est en apprentissage");
   if (!Number.isInteger(rang) || rang < 1) return { ok: false, raison: "Ce salarié est introuvable." };
   const pose = await poserEnApprentissage(ctx, rang, oui === true, jourIso(new Date()));
-  revaliderLesJoursDEquipe();
-  revalidatePath("/planning");
+  declarerLEcriture();
   return { ok: true, ...pose };
 }
 
@@ -836,8 +832,7 @@ export async function validerFicheApprentiAction(
   const nomme = await nommerEquipe(ctx, rang, typeof nom === "string" ? nom : null);
   const pose = await remplacerJoursDEcole(ctx, rang, relues.periodes, jourIso(new Date()));
   if (!pose) return { ok: false, raison: "Ce salarié est introuvable." };
-  revaliderLesJoursDEquipe();
-  revalidatePath("/planning");
+  declarerLEcriture();
   return { ok: true, nom: nomme.nom, periodes: relues.periodes, chantiersLiberes: pose.chantiersLiberes };
 }
 
@@ -849,7 +844,7 @@ export async function poserCouleurEcoleAction(
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "changer la couleur des jours d'école");
   const r = await poserCouleurEcole(ctx, rang, typeof couleur === "string" ? couleur : "");
-  if (r.ok) revalidatePath("/planning");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -889,7 +884,9 @@ export async function lireCalendrierEcoleAction(
     let mimeLu: string;
     if (mime === "application/pdf") {
       const brut = new Uint8Array(await fichier.arrayBuffer());
-      const refusPdf = await refusDuPdfDepose(brut);
+      // Le plafond de l'attestation, hérité d'office jusqu'au 16 décembre
+      // 2026 et gardé tel quel : le sien reste à trancher (`TODO.md`).
+      const refusPdf = await refusDuPdfDepose(brut, ATTESTATION_MAX_PAGES);
       if (refusPdf) return { ok: false, raison: refusPdf };
       octets = Buffer.from(brut);
       mimeLu = mime;

@@ -95,7 +95,6 @@ export default function SesCoordonnees({
       // **On le repose sur sa fiche, pas ailleurs.** C'est l'écran d'où il
       // vient, et c'est là qu'il vérifie que la correction a pris.
       router.push(retour.href);
-      router.refresh();
     });
   }
 

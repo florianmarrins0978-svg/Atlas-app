@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { delierPlateforme, relierPlateforme } from "@/server/repositories/plateforme-facture";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Relie le compte de la plateforme agréée (son choix 2 A du 5 novembre 2026) :
@@ -23,6 +24,7 @@ export async function relierPlateformeAction(formulaire: FormData): Promise<void
     secret: String(formulaire.get("secret") ?? ""),
   });
   if (!r.ok) redirect(`/reglages/facture-electronique?issue=refus&raison=${encodeURIComponent(r.raison)}`);
+  declarerLEcriture();
   redirect("/reglages/facture-electronique?issue=relie");
 }
 
@@ -31,5 +33,6 @@ export async function delierPlateformeAction(): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "délier une plateforme de facture électronique");
   await delierPlateforme(ctx);
+  declarerLEcriture();
   redirect("/reglages/facture-electronique");
 }

@@ -4,14 +4,18 @@ import { listerTarifs } from "../repositories/tarifs";
 import { ajouterLignePrix, poserLaLigneDeSonEquipe, type TravailSansSaPart } from "../repositories/lignes-prix";
 import { parseNombreFrancais } from "./parse";
 import { tarifJourHomme } from "@/lib/tarif-main-oeuvre";
+import { lireMarge } from "@/lib/prix-achat";
 import {
+  avecLaMarge,
   ligneDeSonEquipe,
-  ligneDeSonPartenaire,
+  mainOeuvreDUnPartenaire,
   montantDeLaMainOeuvre,
   prixDesPartenaires,
   type ChoixDeMainOeuvre,
   type DonneesMainOeuvre,
   type LigneDeMainOeuvre,
+  type PartenaireChoisi,
+  type PrixDePartenaire,
 } from "@/lib/feuille-main-oeuvre";
 
 /**
@@ -55,10 +59,54 @@ export async function ligneDuChoix(ctx: Ctx, choix: ChoixDeMainOeuvre): Promise<
   }
   const quantite = Number(choix.quantite);
   if (!(quantite > 0 && quantite <= 99999)) return { raison: "Écrivez une quantité au-dessus de zéro." };
+  const relu = await relirePartenaire(ctx, choix);
+  if ("refus" in relu) {
+    if (relu.refus === "marge") return { raison: relu.raison };
+    return {
+      raison:
+        relu.refus === "hommes"
+          ? "Le nombre d'hommes ne se lit pas. Rechargez l'écran."
+          : "Ce prix de partenaire n'existe plus. Rechargez l'écran.",
+    };
+  }
+  return mainOeuvreDUnPartenaire(relu.prix, quantite, relu.hommes).ligne;
+}
+
+/**
+ * Un partenaire choisi, relu sous son entreprise : son prix en base, ses gars,
+ * et la marge qu'il a tapée, relue par la règle de Réglages (`lireMarge`).
+ *
+ * **La feuille du devis et la carte de la dictée passent toutes deux par
+ * ici** (`ligneDuChoix`, `partenaireDuChoix`). Avant le 16 décembre 2026, la
+ * dictée avait sa propre relecture, sans gars ni marge : 2 hommes et 20 %
+ * choisis sur la carte n'auraient rien chiffré de plus (`CLAUDE.md` §3).
+ *
+ * La quantité n'y est pas : la feuille la relit telle qu'il l'a tapée, la
+ * dictée sur les jours dictés (`quantiteDuPartenaire`). Chacune dit le refus
+ * avec ses mots, parce qu'elles n'offrent pas le même remède : recharger la
+ * feuille, ou chiffrer la ligne sur le devis.
+ */
+export async function relirePartenaire(
+  ctx: Ctx,
+  choisi: PartenaireChoisi
+): Promise<
+  | { prix: PrixDePartenaire; hommes: number }
+  | { refus: "introuvable" }
+  | { refus: "hommes" }
+  | { refus: "marge"; raison: string }
+> {
+  // Ses gars se relisent comme ceux de son équipe ; absents (une page d'avant), un seul.
+  const hommes = choisi.hommes === undefined ? 1 : Number(choisi.hommes);
+  if (!(Number.isInteger(hommes) && hommes > 0 && hommes <= 99)) return { refus: "hommes" };
   const [candidats, marges] = await Promise.all([prixAchatCandidats(ctx), lireMarges(ctx)]);
-  const prix = prixDesPartenaires(candidats, marges).find((p) => p.id === choix.prixId);
-  if (!prix) return { raison: "Ce prix de partenaire n'existe plus. Rechargez l'écran." };
-  return ligneDeSonPartenaire(prix, quantite);
+  const enBase = prixDesPartenaires(candidats, marges).find((p) => p.id === choisi.prixId);
+  if (!enBase) return { refus: "introuvable" };
+  // Son prix vient toujours de la base ; la marge, de l'écran quand il l'y a
+  // tapée. Absente (une page d'avant), celle de la base vaut.
+  if (choisi.margeTapee === undefined) return { prix: enBase, hommes };
+  const lue = lireMarge(String(choisi.margeTapee));
+  if (!lue.ok) return { refus: "marge", raison: lue.raison };
+  return { prix: avecLaMarge(enBase, lue.marge), hommes };
 }
 
 /**

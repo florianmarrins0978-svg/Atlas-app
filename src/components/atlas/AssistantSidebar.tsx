@@ -320,10 +320,6 @@ export default function AssistantSidebar() {
       setMessages((cur) =>
         cur.map((m, i) => (i === indexMessage ? { ...m, statutPropositions: "appliquee", resultats, avertissement } : m))
       );
-      // Rafraîchit les données serveur de l'écran courant (pas un rechargement
-      // complet de la page) — les propositions décochées ne sont jamais
-      // exécutées, seules celles retenues ci-dessus le sont.
-      router.refresh();
     } finally {
       setEnCours(false);
     }

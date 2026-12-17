@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { ecartDeMontant, estMotif } from "@/lib/pour-mon-comptable";
 import { estCleCompta } from "@/lib/categories-comptables";
 import { enEuros } from "@/lib/euros";
@@ -65,7 +65,7 @@ async function contexte(action: string) {
 async function apres(r: Fait): Promise<Fait> {
   if (!r.ok) return r;
   if (r.pieceRetiree) await supprimerObjet(r.pieceRetiree).catch((err) => logger.warn("Une facture hors de Cause remplacée n'a pas pu être effacée", { erreur: err instanceof Error ? err.message : String(err) }));
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -82,7 +82,7 @@ export async function checkUpAction(): Promise<BilanDuCheckUp> {
   const lecture = await lireLaBanque(ctx, { maintenant });
   if (!lecture.ok) return lecture;
   const b = await appliquerCheckUp(ctx, await dossierEnCours(ctx, maintenant));
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true, vues: b.vues, relies: b.relies.length, restent: b.choix.size + b.aucun.length };
 }
 
@@ -165,7 +165,7 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
 
   const r = await confirmerLaLigneRecue(ctx, mouvementId, factureId, (centimes / 100).toFixed(2));
   if (!r.ok) return r;
-  revalidatePath("/", "layout");
+  declarerLEcriture();
   // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.
   if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };
   return {
@@ -292,7 +292,7 @@ export async function arreterDossierAction(du: string | null, au: string): Promi
   if (!JOUR.test(au) || (du !== null && !JOUR.test(du))) return { ok: false, raison: "La date n'est pas lisible." };
   const ctx = await contexte("arrêter le dossier du comptable");
   const r = await arreterLeDossier(ctx, { du, au, maintenant: new Date() });
-  if (r.ok) revalidatePath("/termines", "layout");
+  if (r.ok) declarerLEcriture();
   return r.ok ? { ok: true } : r;
 }
 
@@ -344,7 +344,7 @@ export async function ajouterBilanAction(formData: FormData): Promise<Fait> {
     await supprimerObjet(objet.storageKey);
     return r;
   }
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -354,7 +354,7 @@ export async function retirerBilanAction(id: string): Promise<Fait> {
   const cle = await retirerBilan(ctx, id);
   if (!cle) return { ok: false, raison: "Ce bilan n'existe plus." };
   await supprimerObjet(cle);
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -368,6 +368,6 @@ export async function envoyerAuComptableAction(dossierId: string): Promise<{ ok:
   const ctx = await contexte("envoyer un dossier au comptable");
   const r = await creerLienComptable(ctx, dossierId, new Date());
   if (!r.ok) return r;
-  revalidatePath("/termines/comptable/dossiers");
+  declarerLEcriture();
   return { ok: true, chemin: `/comptable/${r.jeton}` };
 }

@@ -344,6 +344,7 @@ essai("la ville d'une adresse, et la phrase d'un jour sans zone", () => {
   assert.deepEqual(villeDeLAdresse("14 rue Crébillon, 44000 Nantes"), { ville: "44000 Nantes", rue: "14 rue Crébillon" });
   assert.deepEqual(villeDeLAdresse("14 rue Crébillon 44000 Nantes, France"), { ville: "44000 Nantes", rue: "14 rue Crébillon" });
   assert.deepEqual(villeDeLAdresse("Les Landes"), { ville: "Les Landes", rue: null });
+  assert.deepEqual(villeDeLAdresse("10 rue Denfert Rochereau\n78200 Mantes-la-Jolie\nFrance"), { ville: "78200 Mantes-la-Jolie", rue: "10 rue Denfert Rochereau" });
   const p = placerLeJour({ jour: "2026-11-04", chantiers: [{ nom: "Mme Roux", adresse: "Les Landes", position: null }] }, NANTES, zones);
   assert.equal(phraseDuJourSansZone(p), "Mercredi 4 novembre, Les Landes, adresse non située");
 });

@@ -11,6 +11,7 @@ import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
+import { montantLu } from "@/lib/import-tarifs";
 import {
   casesDUneForme,
   casesParTranche,
@@ -92,27 +93,26 @@ export default function GrillesPrixClient({ initiales, grilles }: { initiales: C
   async function poser(nature: string, cle: string, saisi: string) {
     const identifiant = `${nature}|${cle}`;
     const avant = cases.get(identifiant) ?? null;
-    // Les mêmes tolérances que le serveur (`lireMontant`) : « 1 200 », « 250 € »,
-    // « 250,50 ». Sans elles, l'écran effacerait une case que le serveur, lui,
-    // aurait remplie, et le patron verrait son prix disparaître en le posant.
-    const valeur = saisi.replace(/[\s  ]/g, "").replace("€", "").replace(",", ".");
-    const montant = Number(valeur);
-    const efface = valeur === "" || !Number.isFinite(montant) || montant <= 0;
+    // **La lecture même du serveur** (`montantLu`, vague 2 des doublons,
+    // 17 décembre 2026) : « 1 200 », « 250 € », « 250,50 ». L'écran en avait
+    // une copie, en virgule flottante : il affichait 1,00 € une case que le
+    // serveur écrivait 1,01 €, et allumait « 1e3 » à 1 000 €.
+    const montant = montantLu(saisi);
 
     // Rien n'a changé : ne pas écrire, pour ne pas transformer une case posée à
     // la main en observation, ni réveiller une révision pour rien.
-    if ((avant?.prix ?? "") === (efface ? "" : montant.toFixed(2))) return;
+    if ((avant?.prix ?? "") === (montant ?? "")) return;
 
     setCases((m) => {
       const suivant = new Map(m);
-      if (efface) suivant.delete(identifiant);
-      else suivant.set(identifiant, { nature, cle, prix: montant.toFixed(2), origine: "saisi" });
+      if (montant === null) suivant.delete(identifiant);
+      else suivant.set(identifiant, { nature, cle, prix: montant, origine: "saisi" });
       return suivant;
     });
     setErreur(null);
 
     try {
-      await poserPrixGrilleAction(nature, cle, efface ? "" : String(montant));
+      await poserPrixGrilleAction(nature, cle, montant ?? "");
     } catch {
       // On remet ce qui était là : un prix affiché mais pas enregistré est pire
       // qu'un prix absent. Il se retrouverait sur un devis à la prochaine

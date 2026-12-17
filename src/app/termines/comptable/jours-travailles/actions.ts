@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerFacturation } from "@/server/garde-action";
 import { changerLaTeinte, corrigerLeMois } from "@/server/repositories/jours-travailles";
@@ -24,7 +24,7 @@ async function corriger(entree: Parameters<typeof corrigerLeMois>[1]): Promise<R
   await exigerFacturation(ctx, "corriger les jours travaillés");
   const fait = await corrigerLeMois(ctx, entree);
   if (!fait) return REFUS;
-  revalidatePath("/termines/comptable/jours-travailles");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -47,6 +47,6 @@ export async function choisirLaTeinteAction(teinte: string): Promise<Retour> {
   await exigerFacturation(ctx, "choisir la couleur des zones");
   const fait = await changerLaTeinte(ctx, teinte);
   if (!fait) return REFUS;
-  revalidatePath("/termines/comptable/jours-travailles");
+  declarerLEcriture();
   return { ok: true };
 }

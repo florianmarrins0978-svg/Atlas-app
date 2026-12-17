@@ -29,11 +29,11 @@ import { exigerLesOutils } from "./_outil-requis";
 import { outilsFactureX } from "./_outils-facture-x";
 import {
   xmlFactureX,
-  adresseEnParties,
   codeUnite,
   sirenDe,
   type FacturePourFactureX,
 } from "../src/lib/facture-x";
+import { adresseEnParties } from "../src/lib/adresses";
 import { totauxAvecReduction } from "../src/lib/reduction-devis";
 import { inflateSync } from "node:zlib";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, StandardFonts, type PDFRef } from "pdf-lib";
@@ -141,6 +141,10 @@ console.log("Les règles pures");
 await ok("une adresse se coupe au code postal, avec ou sans virgule", () => {
   assert.deepEqual(adresseEnParties("18 avenue de la Gare, 33000 Bordeaux"), { ligne: "18 avenue de la Gare", codePostal: "33000", ville: "Bordeaux" });
   assert.deepEqual(adresseEnParties("4 chemin des Vignes\n33500 Libourne, France"), { ligne: "4 chemin des Vignes", codePostal: "33500", ville: "Libourne" });
+  // Le pays après un retour à la ligne, comme après une virgule ; et une
+  // commune qui le porte dans son nom le garde (16 décembre 2026).
+  assert.deepEqual(adresseEnParties("10 rue Denfert Rochereau\n78200 Mantes-la-Jolie\nFrance"), { ligne: "10 rue Denfert Rochereau", codePostal: "78200", ville: "Mantes-la-Jolie" });
+  assert.deepEqual(adresseEnParties("3 rue de Paris, 95700 Roissy-en-France"), { ligne: "3 rue de Paris", codePostal: "95700", ville: "Roissy-en-France" });
   assert.equal(adresseEnParties("Lieu-dit Le Bourg"), null);
   assert.equal(adresseEnParties(null), null);
 });

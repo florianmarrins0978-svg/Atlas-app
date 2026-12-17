@@ -1,0 +1,171 @@
+# Doublons et rustines : l'inventaire (16 décembre 2026)
+
+Sa demande : *« qu'il aille me chercher partout dans l'application où il y a des
+doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a
+corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose
+d'autre ailleurs. »*
+
+Ce document porte **tout** ce qui a été trouvé, une ligne par cas. Il se met à
+jour à chaque vague : une ligne corrigée se barre, avec sa date et ce que la
+correction a supprimé. Les trois relevés bruts, tels que trois lectures
+parallèles les ont rendus le 16 décembre, sont dans `docs/doublons-et-rustines/`
+(`inventaire-A.md` : les noms exportés en double ; `inventaire-B.md` : la même
+règle sous d'autres noms ; `inventaire-C.md` : les rustines). **Ce fichier-ci
+fait foi** : une ligne n'y est dite « vérifiée » que lue dans le code par la
+session qui l'écrit.
+
+## Sa décision du 16 décembre : on corrige la cause, pas les données
+
+*« Pour l'instant, l'application est en phase de test. Donc les utilisateurs,
+c'est des utilisateurs fictifs. Donc l'idée, c'est de corriger tous les
+problèmes, mais on n'est pas obligé de modifier ce qui est déjà en cours. Les
+PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce
+qui compte, c'est que les problèmes soient corrigés. »*
+
+Aucune migration de données ne suit ces fusions : un montant déjà enregistré
+reste ce qu'il est, seul ce qui s'écrit désormais est juste.
+
+## Le compteur
+
+Ce que `scripts/test-pas-de-doublon.ts` mesure, et qui ne peut que baisser
+(`scripts/_doublons.mjs`) :
+
+| | 16 décembre, avant | après la vague 1 | après la vague 2 (17 décembre) |
+|---|---|---|---|
+| noms de fonction exportés par plusieurs fichiers de `src/` | 56 noms, 127 fichiers | 53 noms, 120 fichiers | 53 noms, 120 fichiers |
+| fonctions locales qui portent le nom d'une fonction exportée ailleurs | 55 noms, 104 copies | 54 noms, 103 copies | 53 noms, 94 copies |
+
+La vague 2 a fondu des règles écrites sous des noms DIFFÉRENTS (le chiffrage
+et le devis, trois lectures d'un montant) : le compteur ne les voyait pas, il
+ne pouvait donc pas baisser pour elles. Ce qu'il a perdu, c'est le nom
+`nombre`, que l'écran du devis complet exportait : les neuf fonctions locales
+du même nom ne copient plus une fonction exportée. Trois d'entre elles
+(`lire-ticket.ts`, `lire-allure-devis.ts`, `lire-croquis.ts`) restent une
+vraie copie l'une de l'autre, et sont inscrites plus bas (« Argent, suite »).
+
+Ce que le compteur ne voit pas (une même règle sous deux noms, un calcul recopié
+en ligne, un `?? 0` qui cache un manque) est relevé à la main plus bas.
+
+## Déjà corrigé
+
+| Cas | Ce que les copies faisaient de faux | La règle gardée | Ce que la correction a supprimé | Quand |
+|---|---|---|---|---|
+| ~~deux règles pour lire un prix~~ | le prix tapé prenait 0,00 € et refusait « 8 € » | `montantLu`, `src/lib/import-tarifs.ts` | `lirePrixHt` et `nombreLu` (`src/lib/prix-achat.ts`) | lot fournisseurs, 16 décembre |
+| ~~un plafond de pages par défaut que les appelants contredisaient~~ | le devis de 5 pages d'un fournisseur refusé | `refusDuPdfDepose(octets, pagesMax)`, sans valeur d'office | la valeur d'office (4 pages) | lot fournisseurs, 16 décembre |
+| ~~le montant d'une ligne écrit quatre fois~~ | un centime faux, 8 231 fois sur 660 231 paires (tableau plus bas) | `montantDeLaLigne`, `src/lib/montant-de-ligne.ts` | trois copies : `ChampsDuDevis.tsx` (l'écran du devis complet), la fonction locale de `devis-complet/actions.ts` (la dictée), `reprise-des-prix.ts` (qui ÉCRIVAIT en base) | vague 1, 16 décembre |
+| ~~la lecture d'un montant écrit, deux fois sous le même nom~~ | les pièces importées exigeaient deux décimales : un devis imprimé « 1 250 € » ou lu « 12,5 » par l'IA arrivait sans total. Les tarifs, eux, refusaient « 1.250,00 » | `montantLu`, `src/lib/import-tarifs.ts`, qui lit désormais le point des milliers quand la virgule suit, et refuse ce qu'aucune colonne ne peut tenir (100 000 000 € et plus) | la copie de `src/lib/import-pieces.ts` | vague 1, 16 décembre |
+| ~~la ville d'une adresse, lue trois fois~~ | la lettre de relance et l'attestation fiscale perdaient la ville d'une adresse finie par « , France » (« Le 27 octobre » sous une adresse à Nantes) ; Factur-X et les jours travaillés gardaient « France » dans la ville quand il suivait un retour à la ligne | `adresseEnParties`, déménagée de `facture-x.ts` dans `src/lib/adresses.ts` ; « Roissy-en-France » garde son nom | `villeDeLAdresse` de `src/lib/mise-en-demeure.ts`, et l'expression de `src/lib/zones-deplacement.ts` qui coupait l'adresse à sa façon | vague 1, 16 décembre |
+| ~~l'acompte du réglage calculé deux fois~~ | sous les notes d'un devis sans échéancier posé, l'acompte se recalculait en nombres à virgule : 307,30 € pour 30 % de 1 024,35 €, quand l'échéancier disait 307,31 € (6 040 écarts sur 705 534 couples) | `echeancierDevis`, `src/lib/acomptes-devis.ts` ; le total voyage en chaîne décimale | le calcul flottant de `lignesConditionsDevis` (`src/lib/conditions-documents.ts`) et ses deux conversions en nombre (`devis-pdf.ts`, l'écran du devis complet) | vague 1, 16 décembre |
+| ~~la phrase de l'acompte écrite deux fois~~ | la phrase du réglage avait sa rédaction : « à la commande » contre « à la signature », « 33.33 % » contre « 33,33 % », un solde de 0,00 € sur un devis réglé à 100 % | `phrasesDuReglage`, `src/lib/acomptes-devis.ts`, sur les phrases de l'échéancier ; sa décision, « à la signature » | les deux phrases écrites à la main dans `conditions-documents.ts` (devis, facture sans devis) | vague 1, 16 décembre |
+| ~~le chiffrage proposé qui ne s'additionne pas~~ | le moteur arrondissait HT, TVA et TTC chacun de son côté, et additionnait la marge au sous-total sans arrondir : 1,5 j × 150,08 € à 12,5 % de marge annonçait 292,64 + 58,53 = 351,16. Sur 64 960 chiffrages balayés, 27 718 ne s'additionnaient pas (le TTC 18 810 fois, le HT 13 600 fois) | `totauxAvecReduction`, `src/lib/reduction-devis.ts` : le chiffrage compte sa TVA comme le devis qu'il prépare | le calcul de la TVA et du TTC recopié dans `src/server/chiffrage/moteur.ts` | vague 2, 17 décembre |
+| ~~un paiement reçu lu d'une façon, écrit d'une autre~~ | le refus lisait le montant en décimal, l'écriture en nombre à virgule : « 1,005 » accepté pour 1,01 et écrit 1,00 ; pire, « 1e3 » et « 0x10 » passaient le refus et s'écrivaient 1 000 € et 16 € | `montantLu`, `src/lib/import-tarifs.ts`, pour le refus ET l'écriture | la lecture des deux refus (`refusDuPaiement`, `refusDuReglementRecu`), la copie en ligne et `montantPropre` de `paiements-facture.ts`, les trois `Number(montant).toFixed(2)`, la lecture de l'écran du paiement | vague 2, 17 décembre |
+| ~~un nombre tapé lu de deux façons~~ | « 1 234,56 » tapé dans le prix d'une ligne de devis devenait 0, quand l'écran des prix l'acceptait ; « 1.234,56 » et « 8 € » aussi | `chiffreCanonique`, `src/lib/chiffre-saisi.ts`, qui lit désormais les espaces et le point des milliers, l'euro, HT et TTC, et refuse « 1e3 » et « 0x10 » ; `montantLu` s'écrit dessus | la lecture propre de `montantLu` (unités, milliers, motif) ; `nombre` exporté par `ChampsDuDevis.tsx`, qui ne faisait qu'appeler `nombreSaisi` | vague 2, 17 décembre |
+| ~~un ticket « 12/03 » qui vaut 1 203 €~~ | `montantSaisi` retirait tout ce qui n'est pas chiffre puis collait le reste : « 12/03 » 1 203 €, « 1e3 » 13 €, « 45,90 (2 articles) » 45,90 €, « 1,005 » 1,00 € | `chiffreCanonique` ; « 20 % » reste lu 20 dans le champ du taux, en attendant la règle des taux (cas 5) | le tri des caractères et l'arrondi `Math.round(n * 100) / 100` de `src/lib/achat-tva.ts` | vague 2, 17 décembre |
+| ~~le bouton « en attente de paiement » qui refusait ce que le serveur accepte~~ | « 1 234,56 » grisait le bouton de Ma TVA, accepté par le serveur ; « 1e3 » l'allumait, refusé par le serveur (« 12/03 », écrit ici d'abord, était déjà grisé : corrigé le 17 décembre par la relecture) | `montantLu`, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces | `Number(montant.replace(",", "."))` dans `EnAttenteDePaiement.tsx` (inventaire B, A23, venu avec le paiement) | vague 2, 17 décembre |
+
+### Le montant d'une ligne : l'écart mesuré
+
+Les quatre versions, mêmes entrées (les cas qui divergeaient sont désormais dans
+`test-reprise-des-prix.ts` et `test-montant-de-ligne.ts`) :
+
+| quantité × prix | la règle (décimal) | la reprise | l'écran du devis complet | la dictée (enregistrée) |
+|---|---|---|---|---|
+| 12,50 × 17,33 | 216,63 | 216,63 | **216,62** | **216,62** |
+| 0,57 × 35,50 | 20,24 | **20,23** | 20,24 | 20,24 |
+| 0,01 × 35,50 | 0,36 | 0,36 | **0,35** | **0,35** |
+| « 2,5 » × 100 | 250,00 | **0,00** | 250,00 | **0,00** |
+| 12,5 × −17,33 (une remise) | −216,63 | **−216,62** | **−216,62** | **−216,62** |
+
+Sur 660 231 paires à deux décimales (la précision de la base) : l'écran et la
+dictée se trompaient d'un centime **8 231 fois**, la reprise **379 fois**.
+
+Le PDF et les totaux du devis lisent le montant ENREGISTRÉ de chaque ligne. Une
+ligne ajoutée à la dictée, ou reprise des prix, sur un demi-centime, était
+enregistrée un centime à côté : elle le reste (sa décision plus haut), et ce qui
+s'enregistre désormais est juste.
+
+## Les dix premiers cas qui restent, argent d'abord
+
+« Vérifié » : lu dans le code par cette session. « Relevé » : mesuré par une
+lecture parallèle, à confronter au code avant d'y toucher.
+
+| | Cas | Où | Ce qui est faux | État |
+|---|---|---|---|---|
+| ~~1~~ | ~~Le chiffrage proposé ne s'additionne pas~~ | `src/server/chiffrage/moteur.ts` | ~~HT, TVA et TTC arrondis chacun de leur côté~~ | **vrai, et plus large : corrigé le 17 décembre** (vague 2) ; le HT lui-même ne valait pas sous-total plus marge |
+| ~~2~~ | ~~Un paiement reçu s'écrit en nombre à virgule~~ | `src/server/repositories/paiements-facture.ts` | ~~`Number(montant).toFixed(2)`~~ | **vrai, et pire : corrigé le 17 décembre** (vague 2) ; « 1e3 » s'écrivait 1 000 € |
+| ~~3~~ | ~~Un prix tapé « 1 234,56 » dans une ligne de devis devient 0~~ | `src/lib/chiffre-saisi.ts` | ~~l'espace des milliers n'est pas lu~~ | **vrai : corrigé le 17 décembre** (vague 2) pour ce qui se lit. **À moitié tenu** (revue des oublis du 17 décembre) : ce qui ne se lit pas (« 12/03 ») vaut encore 0 sans un mot, à l'écran ; un refus visible change l'écran, donc une planche d'abord (ligne « un prix ou une quantité illisible… » ci-dessous) |
+| ~~4~~ | ~~Un ticket d'achat tapé « 12/03 » vaut 1 203 €~~ | `src/lib/achat-tva.ts` (`montantSaisi`) | ~~les chiffres collés~~ | **vrai : corrigé le 17 décembre** (vague 2) |
+| 5 | Des lectures d'un montant tapé encore à part : neuf qui portent un nom exporté (`git grep -nE "export function (montantEcrivable\|lireMontant\|lireEurosSaisis\|montantDuTableau\|enCentimes\|capitalEnBase\|montantDicte\|montantMainDoeuvreValide\|memeValeur)\(" -- src` : 9 le 17 décembre), et des copies locales nommées ci-contre ; six d'un taux ; quatorze d'une quantité | `docs/doublons-et-rustines/inventaire-B.md`, A20, A24, A25 et A26 | la vague 2 a ramené `montantLu`, `montantSaisi`, les deux écrans de paiement, le contrôle d'une ligne de devis (`nombreDeLigneLu`, ex-`nombreDeLigneAdmis`) et la ligne ouverte d'un devis vide (`ligneOuverteAEcrire`) sur `chiffreCanonique` ; et, après la revue des oublis du 17 décembre, sur `montantLu` : le prix dicté (`prixLu`), la grille de prix (A18, serveur et écran) et le prix du jour de la feuille de main d'œuvre (« 12/03 » y valait 1 203 € le jour). Restent `montantEcrivable`, `lireMontant` (avoir), `lireEurosSaisis`, `montantDuTableau`, `enCentimes` (rapprochement), `capitalEnBase`, `montantDicte` et les trois `nombre` de l'IA (A24) ; les quatorze lecteurs d'une quantité (A26, dont `quantiteTapee` de la feuille de main d'œuvre : « 1/2 » vaut 12) ; et les six lecteurs de taux, dont « 20 % » refusé par quatre. **Trouvés par la relecture du 17 décembre, absents de cette liste jusque-là** : `montantMainDoeuvreValide` (`src/lib/main-doeuvre-devis.ts`, « 1.234,56 » vide la case sans un mot, « 12 50 » vaut 1 250), la saisie de `src/components/atlas/RepartirLaMainOeuvre.tsx` (tout ce qui n'est pas chiffre retiré : « 12,50 » vaut 1 250 €), `quantiteLue` du devis d'arrosage (`src/lib/arrosage/devis-du-plan.ts`, « 12/03 » vaut 1 203), `memeValeur` (`src/lib/hausse-du-devis.ts`) et `d()` (`src/lib/exigibilite-tva.ts`). Trop large pour une vague de cinq : la suivante | relevé, en partie fait |
+| 6 | La main d'œuvre dictée se répartit à la dizaine | `src/lib/main-oeuvre-dictee.ts` | 1 000 € sur une grille à 333,33 s'écrivent 330 et 670 | relevé |
+| 7 | Une date de règlement impossible passe | dates de règlement et d'échéance | « 2026-02-30 » accepté, alors que `estUnJourValide` le refuse | relevé |
+| 8 | Le compteur des connexions ratées se tait s'il ne peut plus écrire | `src/server/repositories/tentatives-connexion.ts:138` (et `:72`, `:155`) | un `catch` muet : si la table refuse, la protection contre les essais en rafale est coupée sans un mot | vérifié |
+| 9 | Le droit de facturer est accordé par défaut | `src/server/repositories/contrats-entretien.ts:526-531` | `peutFacturer = true` : un appelant qui oublie le cinquième argument fait facturer un salarié | vérifié |
+| 10 | Une facture peut se figer sans émetteur | `src/server/repositories/factures.ts:359` (`identiteDeLEmetteur`) | `e?.nom ?? ""` : entreprise introuvable, facture émise sans nom ni SIRET au lieu d'un refus ; même repli sur le FEC et l'attestation de caisse | vérifié |
+
+## Le reste, par domaine (les vagues suivantes)
+
+Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
+
+### Argent, suite
+
+| Cas | Où | Écart | État |
+|---|---|---|---|
+| le nombre rendu par l'IA, trois copies identiques (`nombre` local) | `lire-ticket.ts`, `lire-allure-devis.ts`, `lire-croquis.ts` (inventaire B, A24) | « 12/03 » rendu par le modèle donne 1 203 € sur le ticket, « 1e3 » 13. Le compteur ne les voit plus depuis que `nombre` n'est plus exporté (vague 2) : cette ligne les tient | vérifié |
+| un prix ou une quantité illisible dans une ligne de devis vaut 0 sans un mot | `normaliser` (`ChampsDuDevis.tsx`) par `nombreSaisi` | « 12/03 » tapé dans un prix devient 0 ; l'inventaire B (A21) propose un refus visible, qui demande une planche d'abord | vérifié |
+| un délai de paiement illisible s'imprime « à réception » | `informations/actions.ts:918-920` (`Number()` sans contrôle), `conditions-documents.ts:140-143` (`?? 0`) | « trente » donne 0 jour sur les devis et factures | vérifié |
+| la TVA d'un HT écrite neuf fois, la TVA tirée d'un TTC deux fois | inventaire B, A12 | aucun écart mesuré sur des données réelles | relevé |
+| euros vers centimes écrit neuf fois (`enCentimes` ×2, `centimes` ×4, `centimesDe`…) | inventaire B, A15 ; inventaire A | écart seulement sous le centime ; `dossier-du-comptable.ts:22` compte 0 pour un montant vide | relevé |
+| moyenne des prix, ~~prix unitaire appris~~ | inventaire B (A8) | un centime dans 24 % et 4 % des cas essayés. Le prix au mètre et à la tonne appris d'un devis se divise en décimal depuis le 17 décembre (`apprendre-grille.ts`, revue des oublis de la vague 2 : 1,13 € pour 2 m s'apprenait 0,56 €) | relevé ; le prix appris corrigé |
+| un taux écrit deux fois (`tauxLisible`), et une troisième fois par `chiffreLisible` | `reduction-devis.ts:324`, `tva-par-taux.ts:154`, `chiffre-saisi.ts` | une seule arrondit ; aucun écart sur des taux de la base | vérifié |
+| un montant écrit en euros par neuf formateurs locaux (`euros`) | `devis/[jeton]/page.tsx` (la page du client), `RepartirLaMainOeuvre.tsx` (« 12,5 € »), `pour-mon-comptable.ts` et `dossier-comptable-pdf.ts` (la même enveloppe deux fois)… | une même somme s'écrit de trois façons | vérifié |
+| le PDF d'une facture absent du stockage, sans trace | `envois-factures.ts:360`, `envois-devis.ts:916`, quatre routes `api/…/pdf` | `catch` muets ; l'avoir, lui, journalise | relevé |
+| le lien de facture rend le message brut d'une exception | `facture/actions.ts:304` | aucun journal, et un message interne peut atteindre l'écran | relevé |
+| `\|\| 0` et `?? 0` sur des montants obligatoires | `bilan-periode.ts:57-69`, `acomptes-facture.ts:162, 167`, `acomptes-devis.ts:120`, `pour-mon-comptable.ts:400, 506` | morts aujourd'hui (colonnes non nulles) ; un vide compterait 0 | relevé |
+| une ligne de facture corrigée accepte un nombre négatif ou démesuré | `src/server/repositories/factures.ts`, `lire` de la correction d'une ligne | lu par `chiffreCanonique`, sans les bornes de `nombreDeLigneLu` : au-delà de 99 999 999,99 la base refuse (colonnes `numeric(10,2)`), une erreur au lieu d'un refus ; un négatif passe. Une ligne de facture peut-elle retirer de l'argent : sa décision, avant d'y poser la borne du devis | relevé par la revue des oublis du 17 décembre |
+| l'autoliquidation d'un chantier introuvable vaut « non » | `preparation-envoi.ts:402, 410` | facture sans la mention, au lieu d'un refus | relevé |
+| des défauts de paramètres qui ne servent qu'aux suites | `sansTva = false`, `sousTraitance = false`, `alsaceMoselle = false`… | un appelant neuf qui les oublie facture avec TVA, sans erreur de type | relevé |
+| la période de TVA écrite deux fois | `pour-mon-comptable.ts:467`, `periode-tva.ts:105` | « 1ᵉʳ trimestre » contre « 1er trimestre » | relevé |
+
+### Sécurité
+
+| Cas | Où | État |
+|---|---|---|
+| la garde du patron avale toute panne (23 fois) | `try { exigerProprietaire } catch { "Seul le patron…" }` dans les actions des Réglages : une panne de base se lit comme un refus de rôle | relevé |
+| « devis prêt » rend 401 pour toute erreur, l'import rend 404 | `api/chantiers/[chantierId]/devis-pret/route.ts:83`, `src/server/import/garde.ts:15` | relevé |
+| deux `ajouterPrestationAction` portent deux contrôles d'accès sous le même nom | `informations/actions.ts:65`, `paysage/fiche/composer/actions.ts:43` | relevé |
+| l'adaptateur S3 lit et efface toute clé sans la contrôler, le local la borne | `src/server/storage/s3-storage.ts` | relevé |
+
+### Dates
+
+| Cas | Où | État |
+|---|---|---|
+| le jour et le mois de l'abonnement lus en UTC | `abonnements.ts:973, 983` contre `jour.ts`, `outils-du-planning.ts` : le prélèvement du 9 s'affiche le 8 près de minuit | relevé |
+| la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris | `fiche-securite-pdf.ts:81` | relevé |
+| le PDF du contrat d'entretien daté en UTC | inventaire B | relevé |
+| `grilleDuMois(2026, 12)` : décembre dans un fichier, janvier 2027 dans l'autre | `calendrier.ts:54`, `mois.ts:47` | relevé |
+| huit tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ ») | `jour.ts:157` promet pourtant « une seule table » | relevé |
+
+### Textes et imports
+
+| Cas | Où | État |
+|---|---|---|
+| 39 fichiers font leur propre `normalize("NFD")` | `src/lib/` | relevé |
+| deux `memeAdresse` qui ne disent pas la même chose | `adresses.ts:21`, `suggestions-adresse.ts:129` : « 10 rue X. » et « 10 rue X » | relevé |
+| deux lectures d'un CSV, deux décodages d'un fichier | `import-tableau.ts`, `lire-csv.ts`, `decoder-texte.ts` : un guillemet au milieu d'une case avale le séparateur | relevé |
+
+### Les homonymes qui ne sont pas la même règle (32 noms)
+
+Ils ne trompent pas un calcul : ils trompent celui qui lit. La correction est de
+renommer la copie qui a le moins d'appelants (liste et noms proposés :
+`inventaire-A.md`, sections 2 et 4). Trois d'entre eux forcent déjà un alias à
+l'import (`ajouterPrestationEntretien`, `ceQueLaFicheDitDeLUrssaf`,
+`tauxEnMots`).
+
+### Rustines écrites et toujours vivantes
+
+| Cas | Où | État |
+|---|---|---|
+| huit `<img>` assumés, quand `TODO.md` en compte sept | `src/app/paysage/arrosage/` | relevé |
+| un « pansement » sans la formule exacte, donc invisible au contrôle | `src/server/ai/tools/chantier-vise.ts:50` | relevé |
+| un `setTimeout(…, 0)` qui contourne une règle de lint | `AnnonceTransmission.tsx:36` | relevé |
+| un import jamais appelé | `tauxLisible` dans `src/server/pdf/document-commun.ts:37` | vérifié |

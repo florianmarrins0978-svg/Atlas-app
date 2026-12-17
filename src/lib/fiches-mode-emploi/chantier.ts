@@ -460,7 +460,7 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
     reserve: "Le bouton n'apparaît pas quand l'enregistrement a été effacé après une transcription réussie.",
     source: TRANSCRIPTION,
     preuves: ['libelle="Lancer la transcription"', 'libelle="Relancer la transcription"', "note?.storageKey &&"],
-    ailleurs: [{ source: RELANCER, preuves: ["lancerTranscriptionAction(chantierId)", "router.refresh()"] }],
+    ailleurs: [{ source: RELANCER, preuves: ["lancerTranscriptionAction(chantierId)"] }],
   },
   // --- Écran Transcription --------------------------------------------------
   {

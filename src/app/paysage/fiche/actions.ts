@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerEcran, exigerFonction } from "@/server/garde-action";
 import { getRole } from "@/server/autorisation";
 import { peutFacturer } from "@/lib/acces-roles";
@@ -58,7 +58,7 @@ export async function ouvrirFicheAction(jour: string): Promise<Resultat> {
 
   const r = await ouvrirPassage(ctx, jour);
   if (!r.ok) return { ok: false, phrase: PHRASE_REFUS_PASSAGE[r.refus] };
-  revalidatePath("/paysage/fiche");
+  declarerLEcriture();
   redirect(`/paysage/fiche/${r.id}`);
 }
 
@@ -72,6 +72,7 @@ export async function cocherLigneAction(
   await exigerFonction(ctx, "fiche-chantier", "cocher une prestation faite");
   const r = await cocherLigne(ctx, passageId, ligneId, faite);
   if (!r.ok) return { ok: false, phrase: PHRASE_REFUS_PASSAGE[r.refus] };
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -84,6 +85,7 @@ export async function majPassageAction(
   await exigerFonction(ctx, "fiche-chantier", "mettre à jour un passage");
   const r = await majPassage(ctx, passageId, champs);
   if (!r.ok) return { ok: false, phrase: PHRASE_REFUS_PASSAGE[r.refus] };
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -106,7 +108,7 @@ export async function nommerClientAction(
   await exigerFonction(ctx, "fiche-chantier", "nommer le client d'un passage");
   const r = await nommerClient(ctx, passageId, clientId);
   if (!r.ok) return { ok: false, phrase: PHRASE_REFUS_PASSAGE[r.refus] };
-  revalidatePath(`/paysage/fiche/${passageId}`);
+  declarerLEcriture();
   return { ok: true, reprises: r.reprises, lignes: r.lignes };
 }
 
@@ -127,7 +129,7 @@ export async function supprimerFicheAction(passageId: string): Promise<Resultat>
   await exigerFonction(ctx, "fiche-chantier", "supprimer un passage d'entretien");
   const r = await supprimerPassage(ctx, passageId);
   if (!r.ok) return { ok: false, phrase: PHRASE_REFUS_PASSAGE[r.refus] };
-  revalidatePath("/paysage/fiche");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -154,7 +156,7 @@ export async function envoyerFicheAction(
   if (!estUnCanal(canal)) return { ok: false, phrase: CANAL_INCONNU };
   const r = await figerPassage(ctx, passageId, signature);
   if (!r.ok) return { ok: false, phrase: r.phrase };
-  revalidatePath("/paysage/fiche");
+  declarerLEcriture();
   return { ok: true, lien: `/entretien/${r.jeton}`, facture: await laFactureQuiPartAvec(ctx, passageId, canal) };
 }
 
@@ -178,6 +180,6 @@ async function laFactureQuiPartAvec(
     Boolean(role && peutFacturer(role))
   );
   if (r === null || !r.ok) return r;
-  revalidatePath("/termines");
+  declarerLEcriture();
   return { ok: true, lien: `/factures/${r.jeton}` };
 }

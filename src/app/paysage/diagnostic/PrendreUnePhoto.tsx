@@ -78,7 +78,6 @@ export default function PrendreUnePhoto({
               return;
             }
             router.push(`/paysage/diagnostic/${r.id}`);
-            router.refresh();
           });
         }}
       />

@@ -8,8 +8,9 @@
  *
  * Ce que la suite éprouve, par la porte d'entrée (`CLAUDE.md` §5 quater) : il
  * dicte, la carte s'ouvre, il touche la pastille puis un prix ; la question et
- * le calcul suivent ; la croix revient à son équipe ; une heure se tape ; et
- * le devis porte au centime ce que la carte a montré, au nom du partenaire.
+ * le calcul suivent ; la croix revient à son équipe ; une heure se tape ; ses
+ * gars et sa marge se posent comme dans la feuille du devis (16 décembre
+ * 2026) ; et le devis porte au centime ce que la carte a montré.
  * Les règles sont éprouvées sans écran (`test-feuille-main-oeuvre.ts`) et en
  * base (`test-main-oeuvre-dictee-db.ts`) ; ce qui n'existe qu'ici, c'est le
  * chemin qu'il prend.
@@ -126,6 +127,28 @@ async function main() {
       assert.equal(await carte.locator('[data-atlas="mo-quantite"]').count(), 0, "à la journée, rien ne se tape");
     });
 
+    // Sa demande du 16 décembre 2026 : la carte n'avait ni ses gars ni sa marge,
+    // que la feuille du devis lui donne. Ce sont les mêmes rangs.
+    await cas("ses gars et sa marge, comme dans la feuille : 2 hommes × 2 jours × 450 €, plus 20 %", async () => {
+      assert.equal(await carte.locator('[data-atlas="mo-hommes"]').innerText(), "1");
+      const marge = carte.locator('[data-atlas="mo-marge"]');
+      assert.equal(await marge.inputValue(), "35", "la marge de sa fiche s'y lit d'abord");
+      await carte.locator('[data-atlas="mo-hommes-plus"]').click();
+      await marge.fill("20");
+      assert.equal(await carte.locator('[data-atlas="mo-hommes"]').innerText(), "2");
+      assert.equal(espaces(await question.innerText()), "Où mettre les 2 160 € de main d'œuvre ?");
+      assert.equal(espaces(await detail.innerText()), "2 hommes × 2 jours × 450 €, plus 20 %");
+    });
+
+    await cas("une marge qui ne se lit pas le dit, et ne chiffre rien", async () => {
+      const marge = carte.locator('[data-atlas="mo-marge"]');
+      await marge.fill("beaucoup");
+      assert.equal(espaces(await question.innerText()), "Où mettre la main d'œuvre ?");
+      assert.match(espaces(await detail.innerText()), /pour cent/);
+      await marge.fill("20");
+      assert.equal(espaces(await question.innerText()), "Où mettre les 2 160 € de main d'œuvre ?");
+    });
+
     await cas("la croix revient à son équipe, sa question et son calcul", async () => {
       await carte.locator('[data-atlas="mo-revenir"]').click();
       assert.equal(espaces(await question.innerText()), deSonEquipe);
@@ -140,6 +163,14 @@ async function main() {
       await quantite.fill("10");
       assert.equal(espaces(await question.innerText()), "Où mettre les 720 € de main d'œuvre ?");
       assert.equal(espaces(await detail.innerText()), "10 heures × 60 €, plus 20 %");
+      assert.equal(await carte.locator('[data-atlas="mo-hommes"]').innerText(), "1", "un autre partenaire repart d'un homme");
+    });
+
+    await cas("à l'heure aussi, ses gars et sa marge : 2 hommes × 10 heures × 60 €, plus 25 %", async () => {
+      await carte.locator('[data-atlas="mo-hommes-plus"]').click();
+      await carte.locator('[data-atlas="mo-marge"]').fill("25");
+      assert.equal(espaces(await question.innerText()), "Où mettre les 1 500 € de main d'œuvre ?");
+      assert.equal(espaces(await detail.innerText()), "2 hommes × 10 heures × 60 €, plus 25 %");
     });
 
     await cas("le devis porte la ligne de son partenaire, au centime de ce que la carte montrait", async () => {
@@ -152,8 +183,9 @@ async function main() {
       assert.ok(!rows.some((l) => String(l.libelle).includes(morel)), "le nom du partenaire est sur le devis du client");
       const sienne = rows.find((l) => l.unite === "h");
       assert.ok(sienne, `aucune ligne à l'heure : ${rows.map((l) => `${l.libelle} (${l.unite})`).join(" || ")}`);
-      assert.equal(Number(sienne.montant), 720);
-      assert.equal(Number(sienne.quantite), 10);
+      // 2 hommes × 10 heures à 75 € (60 € plus 25 %) : 20 heures sur la ligne.
+      assert.equal(Number(sienne.montant), 1500);
+      assert.equal(Number(sienne.quantite), 20);
       // L'unité s'écrit comme sur toutes les lignes du devis (`unite-de-ligne.ts`) :
       // « h » pour l'heure, comme la feuille du devis écrit « jour » pour la journée.
       assert.equal(sienne.unite, "h");

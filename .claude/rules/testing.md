@@ -67,14 +67,21 @@ Contrôles exigés : npm run verifier:avant-fusion, dont les suites …
 
 Pour voir le niveau d'un lot sans pousser : `npm run niveau`.
 
+**Et un lot de niveau 2 ou 3 part avec son document de retour** (17 décembre
+2026) : sans `docs/lot-<nom>.md` à cinq sections dans son diff, la poussée est
+refusée, gabarit à l'appui (`CLAUDE.md` §2 bis, `scripts/_document-de-retour.mjs`).
+Un lot de niveau 1 n'en a pas besoin.
+
 ## Niveau 1 — ce qui ne s'exécute pas
 
 `docs/`, `appli/`, un `.md` : relire le rendu suffit.
 
 **Pendant qu'on écrit**, quel que soit le niveau : les suites du domaine
-touché, à la main — `npx tsx scripts/test-<la-suite>.ts`. Un contrôle joué en
-boucle sur ce qu'on vient d'écrire vaut mieux qu'une batterie jouée une fois à
-la fin.
+touché, à la main — `npx tsx scripts/test-<la-suite>.ts`, **contre une base
+montée**, et les suites navigateur des écrans touchés, sans lui demander
+(`CLAUDE.md`, la première règle, point 3 : sa demande de vrais tests du
+17 décembre 2026). Un contrôle joué en boucle sur ce qu'on vient d'écrire vaut
+mieux qu'une batterie jouée une fois à la fin.
 
 ## Niveau 2 — un lot à impact BORNÉ
 
@@ -139,11 +146,16 @@ batterie entière.
 | Ce qui a bougé depuis le verdict | Ce qu'il faut jouer |
 |---|---|
 | rien, au contenu près | **rien** — la fusion s'ouvre, même après une fusion |
-| un fichier **du lot** | le contrôle de son niveau |
-| **seulement** ce que `main` a apporté | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` |
+| la **part du lot** dans un fichier | le contrôle de son niveau |
+| **seulement** ce que `main` a apporté, même dans un fichier que le lot touche aussi | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` |
 
 Le garde-fou nomme lui-même le complément dans son refus : il n'y a plus à s'en
 souvenir au bout de trois heures. `ARCHITECTURE.md` §380.
+
+**Un fichier que le lot et `main` ont touché tous deux** (16 décembre 2026,
+*« tu rejoues seulement les modifications »*) : c'est la part du lot qui
+décide, jamais le nom du fichier (`cheminsOuLeLotABouge`, `ARCHITECTURE.md`
+§716). Dans le doute, il reste au lot.
 
 ## Un rouge CORRIGÉ se rejoue seul — 17 septembre 2026, 23 h
 

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Doublons et rustines, vague 1 (argent) : fait, et ce qui a été fait autrement</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="doublons-et-rustines-vague-1-argent--fait-et-ce-qui-a-été-fait-autrement">Doublons et rustines, vague 1 (argent) : fait, et ce qui a été fait autrement</h1>
+<p><strong>Le 16 décembre 2026.</strong> En réponse au prompt de reprise de la session précédente (<code>docs/prompt-doublons-et-rustines.md</code>). Chaque affirmation porte le fichier qui la fonde.</p>
+<p><strong>État : batterie verte, poussé sur <code>main</code> le 16 décembre</strong>, avec le lot des devis reçus d'un fournisseur, que la même branche porte. Niveau 3 (argent). Son « oui » : <em>« si tout a été corrigé à la racine et qu'il n'y a pas de rustine […] oui, tu peux jouer la batterie »</em>. Les chiffres en §6.</p>
+<hr>
+<h2 id="1-verdicts-sur-le-prompt">1. Verdicts sur le prompt</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Verdict</th>
+<th>Ce qui a été fait</th>
+</tr></thead><tbody>
+<tr>
+<td>0. Reprendre le lot</td>
+<td>fait</td>
+<td>la branche de la session précédente reprise en avance rapide. §711 unique (devenu §714 à la fusion du soir : <code>main</code> avait pris §711 à §713), une seule date du 16 décembre dans <code>CHANGELOG.md</code>. <strong>Une erreur du lot corrigée</strong> : « treize étapes » pour la suite navigateur des fournisseurs, il y en a onze (1 à 10, et 4 bis)</td>
+</tr>
+<tr>
+<td>1.1 Le contrôle des doublons</td>
+<td>fait, <strong>et plus</strong></td>
+<td><code>scripts/test-pas-de-doublon.ts</code>, dans <code>npm test</code>. Il lit aussi les copies LOCALES (une fonction non exportée qui porte le nom d'une fonction exportée ailleurs) : c'était la forme exacte de la copie de la dictée, qu'un contrôle des seuls exports n'aurait pas vue. Vu rouge sur un doublon planté, puis sur une dette pas baissée</td>
+</tr>
+<tr>
+<td>1.2 Le garde d'écriture</td>
+<td>fait</td>
+<td><code>scripts/garde-doublons.mjs</code>, branché après chaque écriture (<code>PostToolUse</code>). Il avertit et ne bloque pas. Dix cas dans <code>test-garde-doublons.ts</code></td>
+</tr>
+<tr>
+<td>1.3 Le message de <code>test-pas-de-pansement.ts</code></td>
+<td>fait</td>
+<td>il dit désormais ce qu'il a lu (six marqueurs), plus « ce lot corrige à la racine »</td>
+</tr>
+<tr>
+<td>1.4 Le rappel de la racine</td>
+<td>fait</td>
+<td><code>rappel-racine.mjs</code> parle sans le mot « corrige » : 22 tournures relevées dans ses messages, 11 phrases où il doit se taire, rouge d'abord. Il rappelle de chercher la règle existante, le nom ET le calcul</td>
+</tr>
+<tr>
+<td>1.5 <code>CLAUDE.md</code></td>
+<td>fait</td>
+<td>invariant 11, et la colonne « ce que la correction a supprimé » du document de retour</td>
+</tr>
+<tr>
+<td>2. L'inventaire</td>
+<td>fait</td>
+<td>trois lectures parallèles (noms en double, même règle sous d'autres noms, rustines), puis ce qui touche l'argent et la sécurité confronté au code. <code>docs/doublons-et-rustines.md</code>, qui fait foi ; les relevés bruts dans <code>docs/doublons-et-rustines/</code></td>
+</tr>
+<tr>
+<td>3. La vague 1</td>
+<td>fait, <strong>cinq fusions</strong></td>
+<td>§2</td>
+</tr>
+<tr>
+<td>4. La batterie</td>
+<td><strong>verte</strong></td>
+<td>d'abord la suite des fournisseurs seule (ses 15 contrôles verts), puis la batterie entière ; un seul rouge, rejoué vert sur <code>main</code> comme sur le lot (§6)</td>
+</tr>
+</tbody></table></div>
+<h2 id="2-les-cinq-fusions">2. Les cinq fusions</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chacune : un test rouge d'abord, une seule version gardée dans <code>src/lib/</code>, les autres supprimées, la dette baissée dans le même geste, le test gardé.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui était faux</th>
+<th>La règle gardée</th>
+<th>Ce que la correction a supprimé</th>
+<th>Le test rouge, puis vert</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Le montant d'une ligne</strong> : l'écran du devis complet et la dictée en nombres à virgule (12,50 × 17,33 € affichés 216,62 € au lieu de 216,63 €), la reprise des prix en centimes à virgule (0,57 × 35,50 € écrits 20,23 € au lieu de 20,24 €). 8 231 erreurs sur 660 231 paires, et deux des copies ÉCRIVAIENT en base</td>
+<td><code>montantDeLaLigne</code>, <code>src/lib/montant-de-ligne.ts</code> (décimal)</td>
+<td>trois copies : <code>ChampsDuDevis.tsx</code>, la fonction locale de <code>devis-complet/actions.ts</code>, celle de <code>reprise-des-prix.ts</code></td>
+<td><code>test-reprise-des-prix.ts</code></td>
+</tr>
+<tr>
+<td><strong>La lecture d'un montant écrit</strong> : les pièces importées exigeaient deux décimales, donc un devis imprimé « 1 250 € » ou lu « 12,5 » par l'IA arrivait sans total ; les tarifs refusaient « 1.250,00 »</td>
+<td><code>montantLu</code>, <code>src/lib/import-tarifs.ts</code>, qui apprend de la copie supprimée le point des milliers (seulement suivi de la virgule des centimes : « 0.125 » reste le prix d'une pièce), et refuse ce qu'aucune colonne ne tient (100 000 000 € et plus, au lieu d'une erreur de base)</td>
+<td>la copie de <code>src/lib/import-pieces.ts</code></td>
+<td><code>test-import-pieces.ts</code>, <code>test-import-tarifs.ts</code></td>
+</tr>
+<tr>
+<td><strong>La ville d'une adresse</strong> : la lettre de relance et l'attestation fiscale perdaient la ville d'une adresse finie par « , France » (« Le 27 octobre » sous une adresse à Nantes) ; Factur-X et les jours travaillés gardaient « France » dans la ville quand il suivait un retour à la ligne</td>
+<td><code>adresseEnParties</code>, déménagée de <code>facture-x.ts</code> dans <code>src/lib/adresses.ts</code> ; « Roissy-en-France » garde son nom</td>
+<td><code>villeDeLAdresse</code> de <code>mise-en-demeure.ts</code> ; l'expression de <code>zones-deplacement.ts</code> qui coupait l'adresse à sa façon (sa fonction d'affichage s'appuie désormais sur la règle)</td>
+<td><code>test-mise-en-demeure.ts</code>, <code>test-attestation-fiscale.ts</code>, <code>test-facture-x.ts</code>, <code>test-jours-travailles.ts</code></td>
+</tr>
+<tr>
+<td><strong>L'acompte du réglage</strong> : sous les notes d'un devis sans échéancier posé, l'acompte se recalculait en nombres à virgule. 30 % de 1 024,35 € imprimés 307,30 € sur le PDF, quand l'échéancier et la ligne des totaux disaient 307,31 € (6 040 écarts sur 705 534 couples)</td>
+<td><code>echeancierDevis</code>, <code>src/lib/acomptes-devis.ts</code> ; le total voyage en chaîne décimale</td>
+<td>le calcul flottant de <code>lignesConditionsDevis</code> (<code>conditions-documents.ts</code>), et les deux conversions en nombre qui le nourrissaient (<code>devis-pdf.ts</code>, l'écran du devis complet)</td>
+<td><code>test-acomptes-devis.ts</code></td>
+</tr>
+<tr>
+<td><strong>La phrase de l'acompte du réglage</strong> : elle avait sa propre rédaction. « 30 % à la commande » quand l'échéancier disait « 30 % à la signature », « 33.33 % » au lieu de « 33,33 % », et un solde de 0,00 € réclamé sur un devis réglé à 100 %. <strong>Sa décision : « on garde à la signature »</strong></td>
+<td><code>phrasesDuReglage</code>, <code>src/lib/acomptes-devis.ts</code> : les phrases de l'échéancier, d'un acompte au taux du réglage. Sans total (l'aperçu des Réglages), le mode seul ; le solde se lit sur le taux, plus sur un reste de 0,00 € qui l'effaçait</td>
+<td>les deux phrases écrites à la main dans <code>conditions-documents.ts</code> (devis et facture née sans devis) ; « à la commande » dans le nom du réglage, qui s'appelle « Acompte » (le champ dit déjà « à la signature »)</td>
+<td><code>test-acomptes-devis.ts</code> (deux cas neufs), <code>test-ce-que-le-devis-dira.ts</code>, <code>test-papier-devis-facture.ts</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Sa décision du 16 décembre, qui s'applique aux cinq</strong> : <em>« l'application est en phase de test […] on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun montant déjà enregistré n'est réécrit.</p>
+<h2 id="3-fait-autrement-que-le-prompt-et-pourquoi">3. Fait autrement que le prompt, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le choix des fusions.</strong> La liste de départ citait le taux de TVA écrit deux fois (<code>tauxLisible</code>) et les centimes (<code>enCentimes</code>). Mesurées, leurs copies ne divergent sur <strong>aucune</strong> donnée de la base (taux et montants y ont deux décimales) : elles restent des doublons, pas des erreurs. La ville d'une adresse et l'acompte du réglage, eux, <strong>imprimaient</strong> du faux. « L'argent d'abord » a été lu comme « ce qui est faux d'abord » ; les deux autres sont dans l'inventaire, pour la vague suivante.</li>
+<li><strong>La ville n'est pas de l'argent pur</strong> : c'est la lettre de relance d'une facture impayée et l'attestation fiscale du crédit d'impôt, deux documents qu'on produit devant un juge ou les impôts. Elle est entrée dans la vague pour cette raison.</li>
+<li><strong>La règle gardée a grandi.</strong> La lecture d'un montant prend à la copie supprimée ce qu'elle savait faire (le point des milliers) et gagne une borne : une fusion qui n'aurait gardé que la plus pauvre des deux versions aurait cassé l'import des pièces.</li>
+<li><strong>L'arrêt demandé devant un document existant</strong> (« un document envoyé ne change jamais de montant ») n'a pas eu à jouer : sa décision le rend sans objet en phase de test, et aucune fusion ne réécrit une ligne enregistrée.</li>
+</ul>
+<h2 id="4-laissé-et-pourquoi">4. Laissé, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Acompte à la commande » dans les conditions générales d'origine</strong> (<code>src/lib/conditions-generales.ts</code>). C'est un texte juridique : il se compare mot pour mot à celui que l'artisan a gardé, et le reformuler change la pièce de tous ceux qui ne l'ont pas touchée. « À la commande » y dit la même chose (la commande est le devis signé). <strong>Sa réponse du 17 décembre 2026 : non</strong>, le texte reste tel quel.</li>
+<li><strong>Les planches déjà publiées dans <code>appli/</code></strong> qui montrent « Acompte à la commande » : ce sont des images d'un jour, pas l'appli.</li>
+<li><strong>Un import jamais appelé</strong> (<code>tauxLisible</code> dans <code>src/server/pdf/document-commun.ts:37</code>) : hors de ce lot, inscrit à l'inventaire.</li>
+</ul>
+<h2 id="5-ce-qui-a-été-dit-et-se-révèle-faux">5. Ce qui a été dit et se révèle faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Treize étapes »</strong> (le lot des devis reçus, <code>CHANGELOG.md</code>, <code>PROJECT_STATE.md</code>, le document du lot) : il y en a onze. Corrigé.</li>
+<li><strong>Les trois lectures parallèles écrivent qu'« une autre session modifiait l'arbre »</strong> : c'était cette session, en train de fondre le montant d'une ligne. Retiré des relevés gardés.</li>
+<li><strong>« Le lot a changé »</strong>, disait le contrôle après la deuxième fusion de <code>main</code> : faux. La part du lot était la même, ligne pour ligne ; c'est <code>main</code> qui avait touché trois de ses fichiers ailleurs. J'ai relancé la batterie entière sur ce mot, et tu l'as arrêtée. Le contrôle est corrigé à la racine : il compare désormais la part du lot dans chaque fichier (<code>cheminsOuLeLotABouge</code>, <code>ARCHITECTURE.md</code> §716), et la seconde fusion s'est rejouée en petite batterie.</li>
+</ul>
+<h2 id="6-les-chiffres">6. Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>noms exportés en double</td>
+<td>56 noms et 127 fichiers le matin, <strong>53 et 120</strong> le soir</td>
+</tr>
+<tr>
+<td>copies locales</td>
+<td>55 noms et 104 copies le matin, <strong>54 et 103</strong> le soir</td>
+</tr>
+<tr>
+<td><code>tsc --noEmit</code></td>
+<td>vert</td>
+</tr>
+<tr>
+<td>lint des fichiers touchés</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>suites sans base, toutes vertes</td>
+<td><code>test-pas-de-doublon</code>, <code>test-garde-doublons</code>, <code>test-rappel-racine</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-montant-de-ligne</code>, <code>test-reprise-des-prix</code>, <code>test-import-tarifs</code>, <code>test-import-pieces</code>, <code>test-prix-achat</code>, <code>test-devis-fournisseur-lu</code>, <code>test-facture-hors-atlas-lue</code>, <code>test-adresses</code>, <code>test-facture-x</code>, <code>test-facture-atlas</code>, <code>test-mise-en-demeure</code>, <code>test-attestation-fiscale</code>, <code>test-attestation-fiscale-pdf</code>, <code>test-jours-travailles</code>, <code>test-acomptes-devis</code>, <code>test-ce-que-le-devis-dira</code>, <code>test-conditions-sur-le-devis</code>, <code>test-documents-en-regle</code>, <code>test-papier-devis-facture</code>, <code>test-planche-b-devis</code>, <code>test-resume-devis-et-factures</code></td>
+</tr>
+<tr>
+<td><code>test-fournisseurs-devis-e2e.ts</code> seule, d'abord</td>
+<td><strong>1/1</strong>, ses 15 contrôles verts</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td>types, lint, atelier, construction, mémoire du dépôt, fournisseurs d'IA : verts. <strong>Suites base : 722/722.</strong> Données de démonstration : vertes. <strong>Suites navigateur : 246/247.</strong> Connexion derrière un proxy : verte</td>
+</tr>
+<tr>
+<td>le seul rouge</td>
+<td><code>test-placer-mon-logo-e2e.ts</code>, un cas (« une photo couchée par son téléphone se range debout » : la photo n'était pas en base à temps). Ce lot ne touche ni au logo ni aux photos. Rejoué par <code>verifier-rouge-prealable.ts</code> : <strong>vert sur <code>main</code>, vert sur le lot</strong>. Pas une régression de ce lot ; intermittent, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>main</code> a avancé deux fois sous le lot</td>
+<td>rejoué par <code>verifier-ce-qui-a-bouge.ts</code>, jamais la batterie entière. La première fois : suites base <strong>722/722</strong>, navigateur <strong>44/44</strong>. La seconde : suites base <strong>724/724</strong>, navigateur <strong>129/130</strong></td>
+</tr>
+<tr>
+<td>le rouge de la seconde</td>
+<td><code>test-dossiers-comptables-e2e.ts</code>, un cas (« arrêté au jour même ») : la suite compte ses jours en UTC, le produit au jour de Paris, et il était 0 h 27 à Paris. Rejouée par <code>verifier-rouge-prealable.ts</code> : <strong>rouge sur <code>main</code>, rouge sur le lot</strong>. Pas une régression de ce lot ; inscrite dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>écrans regardés (<code>npm run voir</code>)</td>
+<td>Réglages, « Ce qui s'imprime » : le réglage s'appelle « Acompte », « 30 % à la signature », et l'aperçu dit « Mode de règlement : 30 % à la signature, solde à réception de la facture. » Le devis complet s'ouvre. La fiche d'un fournisseur et l'import des pièces sont parcourus par leur suite navigateur</td>
+</tr>
+</tbody></table></div>
+<h2 id="7-ce-qui-reste-ouvert-et-qui-le-tranche">7. Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>~~la batterie~~</td>
+<td><strong>verte le 16 décembre, poussé sur <code>main</code></strong> (§6)</td>
+</tr>
+<tr>
+<td>la lettre de relance et l'attestation fiscale en PDF : leurs suites sont vertes, mais je n'ai pas ouvert un PDF de chaque à l'œil</td>
+<td>la session suivante, ou une capture de lui</td>
+</tr>
+<tr>
+<td>le cas du logo qui rougit une fois sur une batterie chargée (§6)</td>
+<td>la session suivante</td>
+</tr>
+<tr>
+<td>la suite des dossiers comptables, qui rougit entre minuit et une heure (§6)</td>
+<td>la session suivante</td>
+</tr>
+<tr>
+<td>~~« à la commande » ou « à la signature »~~</td>
+<td><strong>tranché le 16 décembre : « à la signature »</strong>, codé</td>
+</tr>
+<tr>
+<td>~~le mot des conditions générales d'origine (§4)~~</td>
+<td><strong>tranché le 17 décembre : on n'y touche pas</strong></td>
+</tr>
+<tr>
+<td>la vague 2 : les dix premiers cas de <code>docs/doublons-et-rustines.md</code></td>
+<td>la session suivante</td>
+</tr>
+<tr>
+<td>les restes du lot des devis reçus : la planche du zoom des photos, le plafond de pages du calendrier et des véhicules</td>
+<td><strong>lui</strong>, puis la session</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -146,7 +146,7 @@ assert.equal(
   0,
   "le détecteur accuse du code juste — un contrôle qui parle à tort s'apprend à être ignoré"
 );
-console.log("  ok    du code qui corrige à la racine n'est pas accusé");
+console.log("  ok    du code sans marqueur n'est pas accusé");
 
 // L'aveu, sur la ligne comme au-dessus.
 assert.equal(
@@ -202,4 +202,9 @@ if (avoues.length > 0) {
   console.log(`  ok    ${avoues.length} contournement(s) avoué(s), et TODO.md les porte`);
 }
 
-console.log("\n✅ Aucun pansement : ce lot corrige à la racine.");
+// **Il ne dit que ce qu'il a vérifié** (16 décembre 2026). Il affichait « ce
+// lot corrige à la racine » sur un lot qui portait deux rustines : une règle
+// écrite deux fois et un plafond par défaut que les appelants contredisaient.
+// Aucun des six marqueurs ne les voit ; les doublons de noms sont l'affaire de
+// `test-pas-de-doublon.ts`, et le reste du jugement de la relecture.
+console.log(`\n✅ Aucun des ${PANSEMENTS.length} marqueurs de pansement dans ce lot (la racine reste au jugement de la relecture).`);

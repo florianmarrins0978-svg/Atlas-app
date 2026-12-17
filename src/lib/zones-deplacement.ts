@@ -22,6 +22,7 @@ import type { JourIso, Moment } from "@/lib/disponibilites";
 import { distanceOiseauKm } from "@/lib/appariement-demi-journees";
 import { momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
 import { compteTravaille } from "@/lib/nature-absence";
+import { adresseEnParties } from "@/lib/adresses";
 
 export const CONVENTIONS = ["aucune", "paysage", "batiment"] as const;
 export type Convention = (typeof CONVENTIONS)[number];
@@ -412,10 +413,11 @@ export function oklchEnRgb(L: number, C: number, h: number): string {
  */
 export function villeDeLAdresse(adresse: string | null): { ville: string; rue: string | null } {
   if (!adresse) return { ville: "Adresse non écrite", rue: null };
-  const m = adresse.match(/^(.*?)[,\s]*\b(\d{5})\s+([^,]+?)\s*(?:,\s*France)?\s*$/i);
-  if (!m) return { ville: adresse.trim(), rue: null };
-  const rue = m[1].replace(/[,\s]+$/, "").trim();
-  return { ville: `${m[2]} ${m[3]}`, rue: rue || null };
+  // La coupe est celle de toute adresse (`adresseEnParties`) : la copie d'ici
+  // gardait « France » dans la ville quand il suivait un retour à la ligne.
+  const parties = adresseEnParties(adresse);
+  if (!parties) return { ville: adresse.trim(), rue: null };
+  return { ville: `${parties.codePostal} ${parties.ville}`, rue: parties.ligne || null };
 }
 
 /** « Mercredi 4 novembre » : la date telle qu'il la cherche dans sa tête. */

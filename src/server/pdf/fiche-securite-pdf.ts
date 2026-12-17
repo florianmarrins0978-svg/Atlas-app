@@ -1,6 +1,7 @@
 import { LineCapStyle, PDFDocument, PDFFont, PDFImage, PDFPage, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb, type RGB } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import type { CarteImprimee } from "../carte/geoplateforme-tuiles";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";
@@ -333,7 +334,7 @@ async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croqui
   page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, color: t(croquis.fond === "blanc" ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.fond), borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
   if (fond) {
     try {
-      const img = fond.mime === "image/png" ? await doc.embedPng(fond.octets) : await doc.embedJpg(fond.octets);
+      const img = await embarquerImage(doc, fond.octets, fond.mime);
       // Entière, centrée : la même règle qu'à l'écran (`meet`), sinon les repères tomberaient à côté.
       const e = Math.min(largeur / img.width, hauteur / img.height);
       const w = img.width * e, h = img.height * e;
@@ -409,7 +410,7 @@ async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImpri
   page.pushOperators(pushGraphicsState(), rectangle(MARGE, haut - hauteur, largeur, hauteur), clip(), endPath());
   for (const t of carte.tuiles) {
     try {
-      const img = t.mime === "image/png" ? await doc.embedPng(t.octets) : await doc.embedJpg(t.octets);
+      const img = await embarquerImage(doc, t.octets, t.mime);
       page.drawImage(img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, width: 256 * k, height: 256 * k });
     } catch (erreur) {
       console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
@@ -691,7 +692,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
   if (autresPhotos.length) plume.sousTitre("Photos du balisage et des zones sensibles");
   for (const photo of autresPhotos) {
     try {
-      const img = photo.mime === "image/png" ? await doc.embedPng(photo.octets) : await doc.embedJpg(photo.octets);
+      const img = await embarquerImage(doc, photo.octets, photo.mime);
       plume.image(img, LARGE, 300);
     } catch (erreur) {
       console.error("[fiche-securite-pdf] photo jointe illisible", erreur);
@@ -793,7 +794,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     let signee = false;
     if (data.signaturePng?.startsWith("data:image/png;base64,")) {
       try {
-        const img = await doc.embedPng(Buffer.from(data.signaturePng.slice("data:image/png;base64,".length), "base64"));
+        const img = await embarquerImage(doc, Buffer.from(data.signaturePng.slice("data:image/png;base64,".length), "base64"), "image/png");
         const e = Math.min((largeurCadre - 20) / img.width, 64 / img.height);
         plume.page.drawImage(img, { x: cadreX + (largeurCadre - img.width * e) / 2, y: haut - 8 - img.height * e, width: img.width * e, height: img.height * e });
         signee = true;
@@ -832,7 +833,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     for (const l of c.lectures) {
       let image: PDFImage | undefined;
       try {
-        image = await doc.embedPng(Buffer.from(l.png.slice("data:image/png;base64,".length), "base64"));
+        image = await embarquerImage(doc, Buffer.from(l.png.slice("data:image/png;base64,".length), "base64"), "image/png");
       } catch (erreur) {
         console.error("[fiche-securite-pdf] signature de lecture illisible", erreur);
       }

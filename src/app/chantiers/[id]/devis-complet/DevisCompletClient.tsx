@@ -9,7 +9,7 @@ import {
   ligneOuverteAEcrire,
   ligneOuverteAPoser,
 } from "@/lib/ligne-ouverte-devis";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
@@ -24,19 +24,24 @@ import {
   Intertitre,
   Reference,
   ZoneQuiGrandit,
-  montantDeLaLigne,
-  nombre,
   normaliser,
 } from "./ChampsDuDevis";
+// **L'écran compte une ligne comme le serveur l'enregistre** (16 décembre
+// 2026). Il avait sa copie, en nombres à virgule : 12,50 × 17,33 € s'affichait
+// 216,62 € quand le devis enregistré et son PDF disaient 216,63 €, et le total
+// de l'écran pouvait ne pas être celui du document qui part.
+import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { DescriptionMiseEnForme } from "./DescriptionMiseEnForme";
 import { adressesDuDocument } from "@/lib/adresses";
-import { enEuros } from "@/lib/euros";
-import { chiffreLisible } from "@/lib/chiffre-saisi";
+import { enEuros, sommeDesMontants } from "@/lib/euros";
+import { chiffreLisible, nombreSaisi } from "@/lib/chiffre-saisi";
+import { recalerLesLignes } from "@/lib/recaler-sur-la-base";
 import { jourNumerique } from "@/lib/jour";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import { useSuitLeServeur } from "@/components/atlas/useSuitLeServeur";
 import { CIVILITES, estUnClientProfessionnel, estUnePersonne, type CiviliteClient } from "@/lib/civilite";
 import type { Changement } from "@/lib/retouches-devis";
 import {
@@ -46,6 +51,7 @@ import {
   tauxANommer,
   tauxDeLaLigne,
   tauxLisible,
+  tauxEnBase,
   tauxTvaPropose,
   tauxTvaValide,
   totauxAvecReduction,
@@ -201,6 +207,30 @@ type Ligne = {
  */
 const CLE_REDUCTION = "prix-accorde-au-client";
 
+/**
+ * Une ligne lue en base, écrite comme l'écran l'écrit : « 11,57 », jamais
+ * « 11.57 ». Un prix jamais posé n'arrive PAS dans le champ : la règle est
+ * celle du montant « à chiffrer », et elle n'est écrite qu'une fois.
+ *
+ * Une seule fonction pour l'ouverture de l'écran, ses recalages sur la base et
+ * les lignes que rend un geste : comparées entre elles (`recalerLesLignes`),
+ * deux écritures différentes du même chiffre se liraient comme un changement.
+ */
+function commeALEcran<L extends { quantite: string; prixUnitaire: string }>(l: L): L {
+  return { ...l, quantite: chiffreLisible(l.quantite), prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)) };
+}
+
+/**
+ * Ajoute la ligne que l'écran vient de faire écrire, ou la remplace si elle y
+ * est déjà : le rendu neuf du serveur a pu l'apporter avant la réponse du
+ * geste (`recalerLesLignes`). Elle n'entre qu'une fois, d'où qu'elle vienne.
+ */
+function avecLaLigne(lignes: Ligne[], ligne: Ligne): Ligne[] {
+  return lignes.some((l) => l.id === ligne.id)
+    ? lignes.map((l) => (l.id === ligne.id ? { ...l, ...ligne } : l))
+    : [...lignes, ligne];
+}
+
 
 type Props = {
   /**
@@ -349,8 +379,6 @@ export default function DevisCompletClient(props: Props) {
   const [sousTraitanceEnCours, setSousTraitanceEnCours] = useState(false);
   /** L'IBAN refusé faute d'identité récente, à réécrire une fois prouvée. */
   const [ibanAProuver, setIbanAProuver] = useState<{ motif: string; iban: string } | null>(null);
-  /** Le dernier IBAN que le serveur a accepté : abandonner la preuve y revient. */
-  const [ibanEnregistre, setIbanEnregistre] = useState(props.emetteur.iban);
   const [refusSousTraitance, setRefusSousTraitance] = useState<string | null>(null);
   // La case « Services à la personne » : posée tout de suite, remise où elle
   // était si le serveur refuse. Une case qui resterait cochée à l'écran sur un
@@ -373,16 +401,16 @@ export default function DevisCompletClient(props: Props) {
       setSapEnCours(false);
     }
   }
-  // Les taux viennent d'être réécrits côté serveur : la page se relit, et la
-  // clé de l'écran (`page.tsx`) le fait repartir des lignes réelles plutôt que
-  // de l'état d'avant.
+  // Les taux viennent d'être réécrits côté serveur : l'écriture déclare le
+  // chantier changé, sa réponse porte la page relue, et la clé de l'écran
+  // (`page.tsx`) le fait repartir des lignes réelles plutôt que de l'état
+  // d'avant.
   async function basculerSousTraitance() {
     setSousTraitanceEnCours(true);
     setRefusSousTraitance(null);
     try {
       const r = await majAutoliquidationDevisAction(props.chantierId, !props.sousTraitance);
       if (!r.ok) setRefusSousTraitance(r.raison);
-      else router.refresh();
     } finally {
       setSousTraitanceEnCours(false);
     }
@@ -439,27 +467,38 @@ export default function DevisCompletClient(props: Props) {
   const [glisse, setGlisse] = useState<{ id: string; place: PlaceDansLeDevis; enLAir: boolean } | null>(null);
   const tableauDesLignes = useRef<HTMLDivElement>(null);
 
-  const [emetteur, setEmetteur] = useState(props.emetteur);
-  const [client, setClient] = useState(props.client);
-  const [adresseChantier, setAdresseChantier] = useState(props.adresseChantier);
-  const [lignes, setLignes] = useState<Ligne[]>(() => {
-    const ecrites = props.lignesInitiales.map((l) => ({
-      ...l,
-      quantite: chiffreLisible(l.quantite),
-      // Un prix jamais posé n'arrive PAS dans le champ : la règle est celle
-      // du montant « à chiffrer », et elle n'est écrite qu'une fois.
-      prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-    }));
+  /** L'identifiant en base de la ligne ouverte d'avance, une fois écrite : à l'écran, elle garde le sien. */
+  const [idOuverteEnBase, setIdOuverteEnBase] = useState<string | null>(null);
+
+  /**
+   * **Ce que l'écran garde à lui suit chaque rendu neuf du serveur** (son
+   * point 3, 16 et 17 décembre 2026) : une ligne reprise ou un téléphone
+   * corrigé par l'assistant, devis ouvert, une adresse changée sur un autre
+   * appareil. La règle, et pourquoi elle ne touche jamais à ce que le doigt
+   * écrit, vit dans `recalerSurLaBase` ; le suivi, dans `useSuitLeServeur`.
+   *
+   * L'identifiant de la ligne ouverte est connu avant le rendu neuf : l'action
+   * serveur rend sa réponse AVANT que le routeur ne peigne le rendu qu'elle
+   * porte (`server-action-reducer` de Next), et `idEnBase` le retient dès la
+   * réponse.
+   */
+  const [emetteur, setEmetteur] = useSuitLeServeur(props.emetteur);
+  const [client, setClient] = useSuitLeServeur(props.client);
+  const [adresseChantier, setAdresseChantier] = useSuitLeServeur(props.adresseChantier);
+  const lignesDuServeur = useMemo(() => props.lignesInitiales.map(commeALEcran), [props.lignesInitiales]);
+  const [lignes, setLignes] = useSuitLeServeur<Ligne[]>(lignesDuServeur, {
     // **La feuille s'ouvre avec sa première ligne** — sa demande du
     // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
     // dit pourquoi, et ce qui la fait naître.
-    return ligneOuverteAPoser({
-      statut: props.statut,
-      nombreDeLignes: ecrites.length,
-      dicteeAPreparer: props.dicteeAPreparer ?? false,
-    })
-      ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", quantite: "1", prixUnitaire: "", montant: "0.00", tauxTva: null }]
-      : ecrites;
+    depart: (ecrites) =>
+      ligneOuverteAPoser({
+        statut: props.statut,
+        nombreDeLignes: ecrites.length,
+        dicteeAPreparer: props.dicteeAPreparer ?? false,
+      })
+        ? [...ecrites, { id: LIGNE_OUVERTE, libelle: "", quantite: "1", prixUnitaire: "", montant: "0.00", tauxTva: null }]
+        : ecrites,
+    recaler: (avant, apres, ecran) => recalerLesLignes(avant, apres, ecran, (id) => (id === idOuverteEnBase ? LIGNE_OUVERTE : id)),
   });
 
   /**
@@ -497,7 +536,10 @@ export default function DevisCompletClient(props: Props) {
   async function idEnBase(l: Ligne): Promise<string> {
     if (!estLigneOuverte(l.id)) return l.id;
     if (!ecritureDeLaLigneOuverte.current) {
-      const envoi = ajouterLigneAction(props.chantierId, l.tauxTva ?? null).then((creee) => creee.id);
+      const envoi = ajouterLigneAction(props.chantierId, l.tauxTva ?? null).then((creee) => {
+        setIdOuverteEnBase(creee.id);
+        return creee.id;
+      });
       envoi.catch(() => {
         if (ecritureDeLaLigneOuverte.current === envoi) ecritureDeLaLigneOuverte.current = null;
       });
@@ -741,7 +783,7 @@ export default function DevisCompletClient(props: Props) {
   const dontMainDoeuvre = mainDoeuvreDesLignes(
     lignesVisibles.map((l) => ({
       mainDoeuvre: l.mainDoeuvre,
-      montant: montantDeLaLigne(l).toFixed(2),
+      montant: montantDeLaLigne(l.quantite, l.prixUnitaire),
       partMainDoeuvre: l.partMainDoeuvre,
     }))
   );
@@ -783,7 +825,7 @@ export default function DevisCompletClient(props: Props) {
   const lignesAJuger = lignesVisibles.map((l) => ({
     id: l.id,
     libelle: l.libelle,
-    montant: montantDeLaLigne(l).toFixed(2),
+    montant: montantDeLaLigne(l.quantite, l.prixUnitaire),
     aChiffrer: l.aChiffrer,
   }));
   const refusDePrix = lignesEnAttenteDePrix(lignesAJuger);
@@ -795,10 +837,10 @@ export default function DevisCompletClient(props: Props) {
   const sansTvaDuDevis = props.sousTraitance || props.franchise !== null;
   const totaux = totauxAvecReduction(
     lignesDeLaPiece(
-      lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l).toFixed(2), tauxTva: l.tauxTva })),
+      lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), tauxTva: l.tauxTva })),
       sansTvaDuDevis
     ),
-    String(nombre(tauxTva)),
+    String(nombreSaisi(tauxTva)),
     remiseVisible ? reduction : null
   );
   const brutHt = Number(totaux.brutHt);
@@ -809,7 +851,7 @@ export default function DevisCompletClient(props: Props) {
   // retirée, la phrase part aussi (sa décision du 7 octobre 2026).
   const conditionsImprimees = lignesConditionsDevis(
     lireConditions(props.conditionsReglees),
-    totalHt + totalTva,
+    (totalHt + totalTva).toFixed(2),
     phrasesAcomptesDuDevis(props.statut, acomptes, (totalHt + totalTva).toFixed(2)),
     estUnClientProfessionnel(props.client.nom, props.client.civilite)
   );
@@ -822,7 +864,7 @@ export default function DevisCompletClient(props: Props) {
   //
   // Le taux du devis reste la catégorie d'accueil : c'est là que retombent les
   // lignes sans taux — toutes celles écrites avant ce lot.
-  // **NORMALISÉ À DEUX DÉCIMALES, et ce n'est pas cosmétique.** `String(nombre())`
+  // **NORMALISÉ À DEUX DÉCIMALES, et ce n'est pas cosmétique.** `String(nombreSaisi())`
   // rendait « 20 » pendant que les catégories portent « 20.00 » : la comparaison
   // qui masque le « − » sur la catégorie d'accueil échouait, et un bouton
   // « retirer » s'affichait sur elle — un bouton qui ne pouvait rien faire, le
@@ -1053,9 +1095,8 @@ export default function DevisCompletClient(props: Props) {
       if (ouverte) await idEnBase(ouverte);
       return ajouterLigneAction(props.chantierId, tauxDeLaCategorie ?? null);
     });
-    setLignes((cur) => [
-      ...cur,
-      {
+    setLignes((cur) =>
+      avecLaLigne(cur, {
         id: creee.id,
         libelle: "",
         quantite: "1",
@@ -1063,8 +1104,8 @@ export default function DevisCompletClient(props: Props) {
         montant: "0.00",
         aChiffrer: false,
         tauxTva: creee.tauxTva ?? null,
-      },
-    ]);
+      })
+    );
   }
 
   /**
@@ -1100,8 +1141,8 @@ export default function DevisCompletClient(props: Props) {
   /** Ce qu'un travail vaut sans la part de son équipe : ce qu'il redeviendra quand elle change. */
   const sansSaMainDoeuvre = (l: Ligne) =>
     Number(
-      sansLaPartDeSonEquipe({ quantite: l.quantite, montant: montantDeLaLigne(l).toFixed(2), partMainDoeuvre: l.partMainDoeuvre, joursMainDoeuvre: l.joursMainDoeuvre })
-        ?.montant ?? montantDeLaLigne(l)
+      sansLaPartDeSonEquipe({ quantite: l.quantite, montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre, joursMainDoeuvre: l.joursMainDoeuvre })
+        ?.montant ?? montantDeLaLigne(l.quantite, l.prixUnitaire)
     );
 
   /** Les travaux que le serveur a rendus à leur prix sans la part de son équipe. */
@@ -1178,7 +1219,7 @@ export default function DevisCompletClient(props: Props) {
       hommesMainDoeuvre: posee.hommesMainDoeuvre,
     };
     setLignes((cur) =>
-      (pose.changee ? cur.map((l) => (l.id === posee.id ? { ...l, ...aLEcran } : l)) : [...cur, aLEcran]).map(sansSaPart(pose.sorties))
+      avecLaLigne(cur, aLEcran).map(sansSaPart(pose.sorties))
     );
     annoncer(`ligne:${posee.id}`);
   }
@@ -1203,9 +1244,8 @@ export default function DevisCompletClient(props: Props) {
       return ajouterCategorieTvaAction(props.chantierId, propose);
     });
     if (!creee) return;
-    setLignes((cur) => [
-      ...cur,
-      {
+    setLignes((cur) =>
+      avecLaLigne(cur, {
         id: creee.id,
         libelle: "",
         quantite: "1",
@@ -1213,8 +1253,8 @@ export default function DevisCompletClient(props: Props) {
         montant: "0.00",
         aChiffrer: false,
         tauxTva: creee.tauxTva ?? propose,
-      },
-    ]);
+      })
+    );
     // Le bloc entier, sa bande et sa première ligne : sa clé est celle qui groupe.
     annoncer(`tva:${tauxDeLaLigne({ tauxTva: creee.tauxTva ?? propose }, tauxDuDevis)}`);
   }
@@ -1225,7 +1265,7 @@ export default function DevisCompletClient(props: Props) {
     if (nouveau === null || nouveau === ancien) return;
     setLignes((cur) =>
       cur.map((l) =>
-        tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === ancien ? { ...l, tauxTva: nouveau } : l
+        tauxDeLaLigne({ tauxTva: l.tauxTva }, tauxDuDevis) === ancien ? { ...l, tauxTva: tauxEnBase(nouveau, tauxDuDevis) } : l
       )
     );
     await changerTauxCategorieAction(props.chantierId, ancien, nouveau, tauxDuDevis);
@@ -1244,11 +1284,10 @@ export default function DevisCompletClient(props: Props) {
     if (!ligne) return;
     const propre = tauxTvaValide(taux);
     if (propre === null) return;
-    const versLAccueil = propre === tauxDuDevis;
 
     setLignes((cur) => [
       ...cur.filter((l) => l.id !== ligne.id),
-      { ...ligne, tauxTva: versLAccueil ? null : propre },
+      { ...ligne, tauxTva: tauxEnBase(propre, tauxDuDevis) },
     ]);
     // Une ligne déplacée porte le taux de sa catégorie : elle doit exister en
     // base pour le porter, fût-elle encore vide.
@@ -1314,13 +1353,7 @@ export default function DevisCompletClient(props: Props) {
    * serveur entières, réponses à sa grille comprises (`versLEcran`).
    */
   function poserLesLignesDuServeur(fait: Extract<LignesDuDevisApresLeForfait, { ok: true }>) {
-    setLignes(
-      fait.lignes.map((l) => ({
-        ...l,
-        quantite: chiffreLisible(l.quantite),
-        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-      }))
-    );
+    setLignes(fait.lignes.map(commeALEcran));
   }
 
   /** Une ligne qui peut entrer dans un forfait : la ligne ouverte d'avance, vide, n'existe pas encore. */
@@ -1372,13 +1405,7 @@ export default function DevisCompletClient(props: Props) {
    */
   async function appliquerRetouches(changements: Changement[]) {
     const apres = await appliquerRetouchesAction(props.chantierId, changements);
-    setLignes(
-      apres.lignes.map((l) => ({
-        ...l,
-        quantite: chiffreLisible(l.quantite),
-        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-      }))
-    );
+    setLignes(apres.lignes.map(commeALEcran));
     // **Le prix accordé se recale lui aussi**, et il ne s'en déduit pas : il ne
     // tombe sur aucune ligne. Sans ces deux lignes, « retire-moi les cinq pour
     // cent » était compris, coché, enregistré — et l'écran continuait de les
@@ -2081,12 +2108,12 @@ export default function DevisCompletClient(props: Props) {
               {/* **« À chiffrer » n'est pas « 0,00 € ».** Un zéro se lit
                   « gratuit », et le devis pouvait partir ainsi (26 août 2026).
                   Dès qu'il pose un montant, l'état tombe de lui-même. */}
-              {ligneAttendSonPrix({ libelle: l.libelle, montant: montantDeLaLigne(l).toFixed(2), aChiffrer: l.aChiffrer }) ? (
+              {ligneAttendSonPrix({ libelle: l.libelle, montant: montantDeLaLigne(l.quantite, l.prixUnitaire), aChiffrer: l.aChiffrer }) ? (
                 <span className="text-[16px]" style={{ color: colors.or }}>
                   à chiffrer
                 </span>
               ) : (
-                <span className="text-[16px]">{enEuros(montantDeLaLigne(l))}</span>
+                <span className="text-[16px]">{enEuros(montantDeLaLigne(l.quantite, l.prixUnitaire))}</span>
               )}
             </Cellule>
             </>
@@ -2097,9 +2124,9 @@ export default function DevisCompletClient(props: Props) {
                 ne s'expliquerait plus. La même règle que « dont » (bornée au
                 montant de la ligne). Sur SA ligne, sous le montant : posée
                 dans la cellule, elle écrasait le libellé « Montant HT ». */}
-            {!l.mainDoeuvre && mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l), partMainDoeuvre: l.partMainDoeuvre }).greaterThan(0) && (
+            {!l.mainDoeuvre && mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre }).greaterThan(0) && (
               <p className="text-right text-[13px] sm:col-span-5" style={{ color: colors.inkSoft, marginTop: -6, marginBottom: 6 }} data-atlas="part-main-doeuvre">
-                dont {enEuros(mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l), partMainDoeuvre: l.partMainDoeuvre }).toNumber())} de main d’œuvre
+                dont {enEuros(mainDoeuvreDeLaLigne({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), partMainDoeuvre: l.partMainDoeuvre }).toNumber())} de main d’œuvre
               </p>
             )}
 
@@ -2170,9 +2197,11 @@ export default function DevisCompletClient(props: Props) {
             <span>Sous-total HT</span>
             <span style={{ color: colors.ink }}>
               {enEuros(
-                categorie.lignes
-                  .filter((l) => !retraits.estRetire(l.id))
-                  .reduce((somme, l) => somme + montantDeLaLigne(l), 0)
+                sommeDesMontants(
+                  categorie.lignes
+                    .filter((l) => !retraits.estRetire(l.id))
+                    .map((l) => montantDeLaLigne(l.quantite, l.prixUnitaire))
+                )
               )}
             </span>
           </div>
@@ -2522,8 +2551,8 @@ export default function DevisCompletClient(props: Props) {
         ouverte={feuille === "remise"}
         // Les totaux de l'écran, la remise en plus : la même règle que le
         // devis posé (`totauxAvecReduction`), donc le même chiffre ensuite.
-        lignes={lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l).toFixed(2), tauxTva: l.tauxTva }))}
-        tauxDuDocument={String(nombre(tauxTva))}
+        lignes={lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l.quantite, l.prixUnitaire), tauxTva: l.tauxTva }))}
+        tauxDuDocument={String(nombreSaisi(tauxTva))}
         onAppliquer={(taux) => {
           setFeuille(null);
           setRemiseOuverte(true);
@@ -2580,8 +2609,7 @@ export default function DevisCompletClient(props: Props) {
             // Le refus vient du SERVEUR, qui compare à ce qui est en base : cet
             // écran ne décide pas quand l'identité se redemande.
             const r = await majEmetteurAction({ iban: duChamp });
-            if (r.ok) setIbanEnregistre(duChamp);
-            else if (r.preuveExigee) setIbanAProuver({ motif: r.raison, iban: duChamp });
+            if (!r.ok && r.preuveExigee) setIbanAProuver({ motif: r.raison, iban: duChamp });
           }}
         />
         {/* La même fenêtre que Réglages, Identité : prouver, puis réécrire. */}
@@ -2590,16 +2618,13 @@ export default function DevisCompletClient(props: Props) {
           motif={ibanAProuver?.motif ?? ""}
           onAbandon={() => {
             setIbanAProuver(null);
-            setEmetteur({ ...emetteur, iban: ibanEnregistre });
+            // Le dernier IBAN accepté est celui que le serveur rend.
+            setEmetteur({ ...emetteur, iban: props.emetteur.iban });
           }}
           onProuve={() => {
             const iban = ibanAProuver?.iban;
             setIbanAProuver(null);
-            if (iban !== undefined) {
-              void majEmetteurAction({ iban }).then((r) => {
-                if (r.ok) setIbanEnregistre(iban);
-              });
-            }
+            if (iban !== undefined) void majEmetteurAction({ iban });
           }}
         />
       </section>

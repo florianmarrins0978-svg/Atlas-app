@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { after } from "next/server";
 import { deposerLeDevisSigne, enregistrerLAccordDuClient, enregistrerReponse } from "@/server/repositories/envois-devis";
 import { pousserLAccordDuClient, pousserLaReponseDuClient } from "@/server/repositories/notifications-telephone";
@@ -136,7 +136,7 @@ export async function repondreALAccordAction(
   // La page se redessine depuis la base : ce qu'elle montre ensuite (« Jeudi
   // 10 décembre. », « Date à convenir. ») est ce que Cause a écrit, et ce que
   // le client relira en rouvrant son SMS.
-  revalidatePath(`/devis/${jeton}`);
+  declarerLEcriture();
   return undefined;
 }
 
@@ -216,7 +216,7 @@ export async function repondreAction(
     if (!r.succes) return { erreur: MESSAGES[r.motif] ?? "Impossible d'enregistrer votre réponse." };
     logger.info("Devis refusé par le client");
     after(() => pousserLaReponseDuClient(jeton));
-    // Pas de revalidatePath ici : re-rendre la page la ferait basculer sur
+    // Pas de déclaration ici : re-rendre la page la ferait basculer sur
     // l'écran « déjà répondu » et remplacerait le formulaire AVANT que le
     // client ait vu sa confirmation. Il la verra au prochain chargement, s'il
     // revient — c'est le rôle de cet écran, pas celui de cet instant.
