@@ -95,13 +95,6 @@ export function typographieDepuisNom(nom: string | null): string | null {
 }
 
 /**
- * Le texte du modèle, transformé en allure — ou refusé.
- *
- * **Ne réutilise que ce qui est VALIDE.** Une couleur mal écrite ne devient pas
- * une couleur au hasard : elle vaut `null`, et le champ d'avant restera. Un
- * acompte hors bornes tombe. Chaque perte se dit en réserve.
- */
-/**
  * CE QUI APPARTIENT À L'ENTREPRISE PHOTOGRAPHIÉE NE SE REPREND PAS.
  *
  * Mesuré le 16 décembre 2026 sur 25 vrais documents, deux modèles
@@ -141,6 +134,13 @@ const SANS_CONTENU =
 
 const porte = (texte: string, motifs: RegExp[]) => motifs.some((m) => m.test(texte));
 
+/**
+ * Le texte du modèle, transformé en allure — ou refusé.
+ *
+ * **Ne réutilise que ce qui est VALIDE.** Une couleur mal écrite ne devient pas
+ * une couleur au hasard : elle vaut `null`, et le champ d'avant restera. Un
+ * acompte hors bornes tombe. Chaque perte se dit en réserve.
+ */
 export function lireReponseAllure(texte: string): ResultatAllure {
   const debut = texte.indexOf("{");
   const fin = texte.lastIndexOf("}");

@@ -225,6 +225,8 @@ Ils existent dès maintenant, indépendamment du logo.
 Ce sont des règles pures, à écrire dans la relecture de la réponse du modèle.
 **Elles touchent au devis : niveau 3, donc une batterie, avec ton « oui ».**
 
+**Les trois premiers sont corrigés le 17 décembre 2026** (`docs/lot-photo-d-un-devis.md`). L'accent et le papier crème restent : ils changent ce que tu vois, donc une planche d'abord.
+
 ---
 
 ## 6. Ce qui n'a pas pu être éprouvé ici

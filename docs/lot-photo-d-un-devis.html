@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La photo d'un devis ne pose plus l'identité d'une autre entreprise</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-photo-dun-devis-ne-pose-plus-lidentité-dune-autre-entreprise">La photo d'un devis ne pose plus l'identité d'une autre entreprise</h1>
+<p>17 décembre 2026. Troisième lot de <code>docs/lot-corrections-a-la-racine.md</code>.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Oui corrige à la racine, Et s'il y a d'autres problèmes, corrige-les. N'attends pas que je te demande de les corriger. »</blockquote>
+<p>Puis, pendant le lot :</p>
+<blockquote>« Une nouvelle règle est en vigueur , chaque correction doit être jouer dans une base et testé avant d'être valider, aucun rustine accepter, tout doit être corriger à la racine ! Chaque correction doit être contrôler pour vérifier que rien n'a été casser ailleurs ! Tout doit être vérifier et jamais inventer !! »</blockquote>
+<p>Le défaut corrigé vient de <code>TODO.md</code> (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (<code>docs/essais-photo-reprend-le-logo.md</code> §5).</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>55, tous par <code>src/server/pdf/document-commun.ts</code> (trois imports retirés). L'écran de la photo : <code>/reglages/documents/allure</code></td>
+</tr>
+<tr>
+<td>points d'entrée atteints</td>
+<td><code>npm run niveau</code></td>
+<td>112, par <code>document-commun.ts</code></td>
+</tr>
+<tr>
+<td>appels de <code>reprendreAllureLue</code></td>
+<td><code>git grep -n "reprendreAllureLue(" -- src scripts</code></td>
+<td>3 : sa définition, l'action de l'écran, la suite en base</td>
+</tr>
+<tr>
+<td>appels de <code>lireAllureDevis</code></td>
+<td><code>git grep -n "lireAllureDevis(" -- src scripts</code></td>
+<td>3 : sa définition, l'action de l'écran, la suite en base</td>
+</tr>
+<tr>
+<td>appels de <code>lireReponseAllure</code></td>
+<td><code>git grep -n "lireReponseAllure(" -- src scripts</code></td>
+<td>11 : sa définition, <code>lireAllureDevis</code>, 9 dans la suite pure</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>coordonnees-dictees</code></td>
+<td><code>git grep -l 'coordonnees-dictees' -- src scripts</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>emplois de <code>TELEPHONE</code> et <code>EMAIL</code></td>
+<td><code>git grep -nE '\b(TELEPHONE|EMAIL)\b' -- src</code></td>
+<td>9 lignes : 6 dans <code>coordonnees-dictees.ts</code>, 3 dans <code>lire-allure-devis.ts</code> ; et <code>src/lib/import-pieces.ts</code> a son propre <code>TELEPHONE</code> (voir « Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td>fichiers qui importent <code>document-commun</code></td>
+<td><code>git grep -l 'pdf/document-commun' -- src scripts</code></td>
+<td>19, dont 7 dans <code>src/</code></td>
+</tr>
+<tr>
+<td>lecteurs d'IA qui écrivent dans l'entreprise</td>
+<td><code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code></td>
+<td>1 : la photo de l'allure</td>
+</tr>
+<tr>
+<td>imports inutilisés restant dans <code>src/</code></td>
+<td><code>npx eslint src</code> (règle <code>no-unused-vars</code>)</td>
+<td>0 import ; 1 paramètre, <code>_contexte</code> de <code>src/server/ai/providers/llm/dev.ts:30</code>, voulu par son interface</td>
+</tr>
+<tr>
+<td>suites base rejouées</td>
+<td><code>git grep -lE 'coordonnees-dictees|pdf/document-commun|lire-allure-devis|reglages/documents/actions' -- 'scripts/test-<em>.ts'</code>, plus <code>ls scripts/test-</em>pdf<em>.ts scripts/test-</em>allure*.ts</code>, plus les quatre gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>), sans les <code>-e2e</code> : 44 ; plus 5 nommées (<code>test-aucun-tiret</code>, <code>test-mentions-legales</code>, <code>test-places-du-papier</code>, <code>test-polices-documents</code>, <code>test-polices-embarquees</code>)</td>
+<td>49, toutes vertes, base montée ici, sous <code>atlas_app</code></td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>git grep -lE "reglages/documents" -- 'scripts/test-*-e2e.ts'</code> : 9 ; plus 2 qui ouvrent un PDF du document commun (<code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code>)</td>
+<td>11, toutes vertes (<code>npm run test:e2e -- --seulement "…"</code> : « 11/11 suites réussies »)</td>
+</tr>
+<tr>
+<td>le geste à l'écran</td>
+<td>un script joué une fois (le serveur de développement, un faux modèle, le doigt sur « Photographier mon devis »)</td>
+<td>3 photos, 9 vérifications, toutes vraies</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>lireReponseAllure</code> refuse un numéro de compte dans les moyens de paiement, des coordonnées d'entreprise ou la mention 293 B au bas de page, et le dit en réserve (<code>src/server/ai/services/lire-allure-devis.ts:97</code> à <code>:135</code>, <code>:195</code> à <code>:210</code>) ; la consigne du modèle le demande aussi (<code>:69</code>)</td>
+<td>d'autres lectures d'un document écrites dans SES réglages : <code>git grep -ln "mettreAJourEntreprise" -- src/server/ai</code> : 1, celle-ci. Parmi les 7 autres lecteurs (<code>ls src/server/ai/services/lire-*.ts</code>), deux ont une action qui écrit dans l'entreprise : l'attestation décennale range ce qu'elle a LU à part (<code>attestationDecennaleLue</code>, <code>src/server/repositories/entreprises.ts:415</code>) et le compare à l'assureur qu'il a saisi, sans le remplacer (<code>src/app/reglages/identite/attestation-actions.ts:80</code> à <code>:83</code>) ; le calendrier de l'école est rendu à l'écran, sans écriture (<code>src/app/reglages/actions.ts:900</code>)</td>
+<td><code>git grep -n "lireReponseAllure(" -- src scripts</code> : 11 ; <code>npm run niveau</code> : l'écran <code>/reglages/documents/allure</code></td>
+<td><code>npx tsx scripts/test-lecture-allure-devis.ts</code> : 4 cas rouges avant, 0 échec après, 18 cas ; <code>npx tsx scripts/test-allure-photo-db.ts</code> : 5 sur 5 ; le geste à l'écran, 9 sur 9 ; <code>test-allure-de-mes-devis-e2e</code> vert</td>
+</tr>
+<tr>
+<td>l'écriture des réglages sort de l'action dans <code>reprendreAllureLue</code> (<code>src/server/ai/services/lire-allure-devis.ts:266</code>), corps déplacé tel quel ; l'action l'appelle (<code>src/app/reglages/documents/actions.ts:665</code>)</td>
+<td>une copie du corps déplacé restée ailleurs : <code>git grep -n "aDesConditions" -- src</code> : 2 lignes, toutes deux dans <code>reprendreAllureLue</code>. Les imports que l'action gardait servent encore à ses autres actions (<code>src/app/reglages/documents/actions.ts:76</code> à <code>:78</code>), et <code>npx eslint</code> n'en signale aucun</td>
+<td><code>git grep -n "reprendreAllureLue(" -- src scripts</code> : 3</td>
+<td><code>npx tsx scripts/test-allure-photo-db.ts</code> sous <code>atlas_app</code> : 3 rouges sur 5 sans le correctif, 5 sur 5 avec, une entreprise voisine inchangée ; le geste à l'écran : « Repris : vos couleurs, vos mentions » et la base relue ; <code>npx tsc --noEmit</code> : 0 erreur</td>
+</tr>
+<tr>
+<td><code>TELEPHONE</code> et <code>EMAIL</code> exportés de <code>src/lib/coordonnees-dictees.ts:63</code> et <code>:66</code>, repris au lieu d'une copie</td>
+<td>une autre règle du téléphone : <code>git grep -nE "const TELEPHONE" -- src</code> : 2, celle-ci et <code>src/lib/import-pieces.ts:204</code>, préexistante (voir « Ce qui reste ouvert »)</td>
+<td><code>git grep -l 'coordonnees-dictees' -- src scripts</code> : 6 ; écrans <code>/chantiers/nouveau</code> (la dictée), <code>/reglages/documents/allure</code></td>
+<td><code>npx tsx scripts/test-coordonnees-dictees.ts</code>, <code>npx tsx scripts/test-attente-longue.ts</code> : verts. L'écran <code>/chantiers/nouveau</code> : pas vérifié à l'écran ; seul le mot <code>export</code> change, la règle est la même</td>
+</tr>
+<tr>
+<td>trois imports morts retirés de <code>src/server/pdf/document-commun.ts</code> (<code>lignesParBloc</code>, <code>tauxLisible</code>, <code>totauxAvecReduction</code>)</td>
+<td><code>npx eslint src</code> : 0 import inutilisé restant</td>
+<td><code>git grep -l 'pdf/document-commun' -- src scripts</code> : 19 ; <code>npm run niveau</code> : 112 points d'entrée, 55 écrans</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; toutes les suites PDF (<code>ls scripts/test-<em>pdf</em>.ts</code>) dans les 49 : vertes ; <code>test-visionneuse-pdf-e2e</code>, <code>test-envoyer-en-pdf-e2e</code> : vertes. Les 53 autres écrans : pas vérifié à l'écran, joués par la batterie sur ton « oui »</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0 erreur, <code>npx tsx scripts/test-couches.ts</code> « Aucune remontée nouvelle », <code>npx tsx scripts/test-aucun-tiret.ts</code> vert, aucune ligne de pansement ajoutée (<code>git diff origin/main...HEAD -- src scripts \| grep -cE "^\+.*(pansement assumé\|@ts-ignore\|@ts-expect-error\|eslint-disable\|as any\|!important)"</code> : 0).</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Un IBAN lu sur la photo</td>
+<td><strong>ne s'écrit plus</strong> dans ses moyens de paiement, et l'écran le dit</td>
+<td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>Le SIRET, l'adresse, le RCS d'un autre au bas de page</td>
+<td><strong>ne s'écrivent plus</strong>, et l'écran le dit</td>
+<td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>La mention 293 B lue sur la photo</td>
+<td><strong>ne s'écrit plus</strong> : elle suit son réglage de TVA</td>
+<td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>« Page 1 », « Signature » pris pour un bas de page</td>
+<td><strong>tombent sans bruit</strong></td>
+<td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>L'accent illisible, le papier crème</td>
+<td><strong>pas touchés</strong> : ils changent ce qu'il voit, donc une planche d'abord</td>
+<td><code>TODO.md</code></td>
+</tr>
+<tr>
+<td>Les trois imports morts du PDF</td>
+<td><strong>retirés</strong></td>
+<td><code>document-commun.ts</code></td>
+</tr>
+<tr>
+<td>Joué dans une vraie base</td>
+<td><strong>oui</strong> : 5 cas sous <code>atlas_app</code>, 49 suites base, 11 suites d'écran, le geste une fois</td>
+<td>voir « Les inventaires »</td>
+</tr>
+<tr>
+<td>La batterie</td>
+<td><strong>attend ton « oui »</strong> (niveau 3 : le devis)</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement">Ce qui a été fait autrement</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>la moitié de l'action qui écrit en base a été sortie dans <code>reprendreAllureLue</code></td>
+<td>sans session, rien ne pouvait jouer l'action contre une base. Ta règle exige la base : la suite appelle exactement ce que l'écran appelle, sans recopie</td>
+</tr>
+<tr>
+<td>le téléphone et l'e-mail ne sont pas réécrits</td>
+<td>la première version les recopiait de la dictée : un doublon. Ils sont exportés de là et repris</td>
+</tr>
+<tr>
+<td>le geste joué sur le serveur de développement</td>
+<td>la version bâtie refuse, à raison, un modèle détourné vers une adresse d'essai (<code>src/server/env.ts:673</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>À faire.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui peut le trancher</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Préexistant</strong> : <code>src/lib/import-pieces.ts:204</code> reconnaît le téléphone par sa propre règle, plus stricte (ni <code>0033</code>, ni espaces libres), avec des groupes pour le réécrire. Les unir change ce que l'import de ses anciennes pièces accepte</td>
+<td>un lot à part, sur ton accord</td>
+</tr>
+<tr>
+<td>L'accent illisible et le papier crème lus sur une photo</td>
+<td>une planche d'abord, sur ton choix</td>
+</tr>
+<tr>
+<td>La lecture d'une VRAIE photo par un vrai modèle</td>
+<td>pas vérifiable ICI (aucune clé) ; à jouer sur ton espace</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Pas jouée : elle attend ton « oui ».</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 0</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
