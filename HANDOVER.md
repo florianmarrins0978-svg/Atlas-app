@@ -9,6 +9,7 @@
 - **Un caractère hors WinAnsi, sur une police standard, devient « ? » sans un mot**, à l'écriture comme à la mesure : tout texte posé passe d'abord par `texteDuPapier` / `surLePapier`. Deux mesures y échappent encore dans `document-commun.ts`, `ecrireCentre` et la phrase de la signature (`TODO.md`) : un texte neuf se mesure assaini.
 - **Un PDF abîmé s'ouvre avec ce qui reste.** Une porte qui doit refuser un fichier incomplet le dit elle-même : `refusDuPdfDepose` exige `%%EOF` dans le dernier kilo-octet.
 - **Une porte qui donne des octets à la bibliothèque a son cas au milieu d'un bloc** (`auMilieuDUnBloc` de `test-image-du-pdf`, un seul helper).
+- **Un PDF blanc pour une suite se fabrique par `pdfBlanc`** (`scripts/_pdf-blanc.ts`). Trois suites en tenaient chacune sa copie ; la revue des oublis l'a relevé.
 
 ## UNE IMAGE ENTRE DANS UN PDF PAR `embarquerImage`, ET RIEN D'AUTRE (17 décembre 2026)
 

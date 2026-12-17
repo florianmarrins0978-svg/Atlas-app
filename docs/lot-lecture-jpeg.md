@@ -68,7 +68,7 @@ Et partout : `npx tsc --noEmit` à 0 erreur, `node scripts/verifier-memoire.mjs`
 | Un caractère hors WinAnsi | **La reprise écrit « ? » au lieu de refuser.** L'assainissement en amont reste, et le test dit maintenant pourquoi | rien : la règle était déjà à sa place | `scripts/test-texte-pdf.ts` |
 | Tous les PDF, avant et après | **2 416 PDF peints page à page, 5 347 pages.** 1 167 identiques au pixel ; 1 249 ne changent que par des pointillés qui partent d'un autre point ; aucun texte, aucun chiffre, aucune page ne change. 19 % plus lourds en moyenne | rien | voir « Tous les PDF » |
 | Rejoué dans une vraie base | **75 suites, vertes**, après la fusion de `main`, dans une base montée ici et migrée (243 migrations), sous le rôle de l'application | | voir « Les inventaires » |
-| La batterie | voir « La batterie » | | |
+| La batterie | **verte** : 729 suites base, 254 suites navigateur, la connexion derrière un proxy | | voir « La batterie » |
 
 ## Ce qui se passait
 
@@ -158,7 +158,7 @@ Notre code ne pose aucune limite de poids à un PDF qui part (`grep -nE "taille|
 
 ## La revue indépendante
 
-Jouée sur le lot fini et fusionné, par un agent qui n'a lu que le dépôt. Huit trouvailles, toutes vraies une fois lues ; sept corrigées, la huitième attend la batterie.
+Jouée sur le lot fini et fusionné, par un agent qui n'a lu que le dépôt. Huit trouvailles, toutes vraies une fois lues ; sept corrigées, la huitième jouée par la batterie, verte.
 
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
@@ -192,9 +192,18 @@ Lancée une première fois sur ton « oui » du prompt, puis **arrêtée sur ton
 | suites navigateur | coupées en route, aucun rouge jusque-là |
 | connexion derrière un proxy | pas jouée |
 
-Relancée sur ton second « oui », une fois la racine, les rustines et le rejeu dans la base vérifiés : ses chiffres viennent ici.
+Relancée sur ton second « oui », une fois la racine, les rustines et le rejeu dans la base vérifiés, sur le lot entier (`b7e80a3`, `main` à `418dd41`, qui n'a pas bougé pendant la mesure) : **verte**.
+
+| | |
+|---|---|
+| types, lint, construction, mémoire du dépôt, fournisseurs d'IA | verts |
+| suites base | **729 sur 729** |
+| suites navigateur | **254 sur 254**, dont les deux qui déposent un PDF entier par la porte : le bilan du comptable, 12 pages (« le bilan du comptable s'ajoute, s'ouvre et se retire »), et le devis d'un fournisseur, 5 pages (« un PDF de cinq pages se garde et s'ouvre, ses cinq pages peintes ») |
+| connexion derrière un proxy | réussie, l'écran des chantiers s'affiche |
+
+**Les écrans de dépôt, pas ouverts à la main** : leur code ne change pas, ni la phrase de refus, et les deux suites ci-dessus les parcourent avec un vrai PDF. Ce qui change sous tes yeux, c'est le PDF que l'appli fabrique : il a été regardé page à page, 2 416 fois (« Tous les PDF »).
 
 ## La mesure
 
-- trouvé par la revue : 8, toutes vraies une fois lues ; 7 corrigées, la huitième (les écrans de dépôt) attend la batterie
+- trouvé par la revue : 8, toutes vraies une fois lues ; 7 corrigées, la huitième (les écrans de dépôt) jouée par la batterie, verte
 - trouvé par le patron après livraison : 0

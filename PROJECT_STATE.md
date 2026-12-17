@@ -1,8 +1,8 @@
 # État du projet
 
-## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE (17 décembre 2026) : BATTERIE À JOUER À SON « OUI », PAS SUR `main`
+## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-`pdf-lib` est sa reprise maintenue, `@cantoo/pdf-lib` 2.11.1 (alias npm, aucun `import` touché), avec `@cantoo/fontkit` 2.0.12. La copie du JPEG dans `embarquerImage` est partie. Les écarts de la reprise sont tenus par des cas : « ? » à la place d'un caractère hors WinAnsi, un PDF coupé refusé au dépôt, une page reprise posée entière (`ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`). Les 2 416 PDF des suites base, peints avant et après, ont le même rendu, sauf des pointillés décalés le long du trait ; ils pèsent 19 % de plus. Rejoué dans une base montée après la fusion de `main` : 75 suites vertes. La revue des oublis a trouvé huit choses, toutes vraies : sept corrigées (commentaires, `HANDOVER.md`, découpeur remesuré, §725, `scripts/_pdf-blanc.ts`), les écrans de dépôt dans la batterie.
+`pdf-lib` est sa reprise maintenue, `@cantoo/pdf-lib` 2.11.1 (alias npm, aucun `import` touché), avec `@cantoo/fontkit` 2.0.12. La copie du JPEG dans `embarquerImage` est partie. Les écarts de la reprise sont tenus par des cas : « ? » à la place d'un caractère hors WinAnsi, un PDF coupé refusé au dépôt, une page reprise posée entière (`ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`). Les 2 416 PDF des suites base, peints avant et après, ont le même rendu, sauf des pointillés décalés le long du trait ; ils pèsent 19 % de plus. Rejoué dans une base montée après la fusion de `main` : 75 suites vertes. La revue des oublis a trouvé huit choses, toutes vraies : sept corrigées (commentaires, `HANDOVER.md`, découpeur remesuré, §725, `scripts/_pdf-blanc.ts`), les écrans de dépôt dans la batterie. Batterie verte : 729 suites base, 254 suites navigateur, la connexion derrière un proxy.
 
 ## DOUBLONS ET RUSTINES, VAGUE 2 (ARGENT) (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
