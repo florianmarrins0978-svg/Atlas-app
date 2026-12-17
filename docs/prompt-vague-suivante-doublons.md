@@ -41,7 +41,7 @@ Tout est sur `main`. Rien à fusionner d'une autre branche.
 
 - **Son « oui » d'abord**, une ligne pour le demander, puis tu attends, le travail commité sur ta branche (CLAUDE.md §5).
 - En tâche suivie (`run_in_background`, sortie vers un fichier), jamais `nohup … &`, jamais par `tail`.
-- **Pas entre minuit et une heure à Paris** : `test-dossiers-comptables-e2e` compte ses jours en UTC et y rougit à coup sûr (inscrit dans `TODO.md`). `test-placer-mon-logo-e2e` rougit parfois sans cause trouvée.
+- **Pas entre minuit et une heure à Paris** : `test-dossiers-comptables-e2e` compte ses jours en UTC et y rougit à coup sûr (inscrit dans `TODO.md`). `test-placer-mon-logo-e2e` rougissait parfois : une autre session en a trouvé la cause le 17 décembre (la bibliothèque des PDF lisait mal une petite photo JPEG) et la corrige ; lis son entrée dans `TODO.md` pour savoir si c'est sur `main`.
 - Un rouge : `npx tsx scripts/verifier-rouge-prealable.ts` (avec l'environnement de la batterie : `DATABASE_URL` du rôle `postgres`, `REDIS_URL`, `AUTH_SECRET`, `CRON_SECRET`, `LLM_PROVIDER=dev`). Rouge aussi sur `main` : pas le tien.
 - Un rouge corrigé, ou `main` qui avance sous ton lot : `npx tsx scripts/verifier-ce-qui-a-bouge.ts`, **jamais** la batterie entière. Depuis le 16 décembre, le garde-fou juge sur la PART du lot dans un fichier, et non sur son seul nom (`ARCHITECTURE.md` §716) : un fichier que `main` a touché ailleurs ne redemande plus la batterie.
 - Les écrans touchés se regardent (`npm run voir -- <écran>`).
