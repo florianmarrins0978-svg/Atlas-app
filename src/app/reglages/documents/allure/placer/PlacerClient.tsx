@@ -52,7 +52,7 @@ import {
 } from "@/lib/places-du-papier";
 import { changerFondAction, fondSurMonLogoAction, placerLogoAction, type EtatDesLogos } from "../../actions";
 import { Enregistre } from "../../pieces";
-import { composerALEcran, fichierDuTexte, quandPret, TexteDessine, useFichierPret, type FichiersDuDocument } from "../../texte-encadre";
+import { composerALEcran, fichierDuTexte, quandPret, TexteDessine, useFichierPret, useTexteALEcran, type FichiersDuDocument } from "../../texte-encadre";
 import OutilsDuTexte from "./OutilsDuTexte";
 
 /**
@@ -353,8 +353,7 @@ export default function PlacerClient({
   // recompose quand elle arrive.
   const fichierDuTexteDuJour = fichierDuTexte(STYLE_DU_TEXTE_DU_JOUR, typographie);
   useFichierPret(fichierDuTexteDuJour);
-  useFichierPret(texte ? fichierDuTexte(texte, typographie) : null);
-  const ecrit = texte ? composerALEcran(texte, typographie) : null;
+  const ecrit = useTexteALEcran(texte, typographie);
   const mesureDe = (style: StyleDuTexte) => composerALEcran(style, typographie).compose.mesure;
 
   const rapportDe = (c: string) => {

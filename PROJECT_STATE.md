@@ -1,5 +1,9 @@
 # État du projet
 
+## LA PAGE DU LOGO (17 décembre 2026) : CODÉ, BATTERIE EN COURS
+
+Le rouge intermittent du logo couché avait une cause : pdf-lib lit un JPEG depuis le début de son bloc de mémoire, et une petite photo y commence n'importe où. Une seule porte, `embarquerImage`, pose toute image dans un PDF (§721). Vu au passage : L'allure et « Placer sur la page » faisaient tomber le rendu du serveur dès qu'un texte y était posé ; le texte se compose une fois le navigateur aux commandes (§722). Les refus d'une image du logo se journalisent. Document : `docs/lot-page-du-logo.md`. Niveau 3 (la porte des images atteint 112 points d'entrée).
+
 ## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Le client, l'adresse du chantier et l'émetteur de l'écran du devis suivent chaque rendu du serveur, comme ses lignes : un seul crochet (`useSuitLeServeur`), une seule règle (`recalerSurLaBase`, §720). Avant, la case touchée réécrivait l'ancienne valeur par-dessus une écriture de l'assistant ou d'un autre appareil. Document : `docs/lot-devis-ouvert-suit-la-base.md`. Batterie verte sans un rouge : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy. Niveau 3 (devis).

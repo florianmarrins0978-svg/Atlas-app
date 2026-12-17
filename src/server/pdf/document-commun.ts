@@ -14,6 +14,7 @@ import {
   rgb,
   RGB,
 } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import Decimal from "decimal.js";
 import { couleursDocument } from "@/lib/design-tokens";
 import {
@@ -854,7 +855,7 @@ export async function tailleDuLogo(logo: LogoDocument): Promise<TailleImage | nu
 
 /** Le logo dans le PDF, au lecteur de son format : le même pour le poser et pour le mesurer. */
 function embarquer(pdfDoc: PDFDocument, logo: LogoDocument): Promise<PDFImage> {
-  return logo.mime === "image/png" ? pdfDoc.embedPng(logo.octets) : pdfDoc.embedJpg(logo.octets);
+  return embarquerImage(pdfDoc, logo.octets, logo.mime);
 }
 
 /**
@@ -2364,7 +2365,7 @@ async function composerUneFois(
     if (signature) {
       // Le trait garde ses proportions et tient dans le cadre, à quatre points
       // du bord : déformé, ce ne serait plus sa signature.
-      const image = await ctx.pdfDoc.embedPng(signature.png);
+      const image = await embarquerImage(ctx.pdfDoc, signature.png, "image/png");
       const echelle = Math.min((largeurSignature - 8) / image.width, (50 - 8) / image.height);
       const largeur = image.width * echelle;
       const hauteur = image.height * echelle;
@@ -2495,8 +2496,7 @@ async function joindreLAttestation(pdfDoc: PDFDocument, attestation: Attestation
     });
     return;
   }
-  const image =
-    attestation.mime === "image/png" ? await pdfDoc.embedPng(attestation.octets) : await pdfDoc.embedJpg(attestation.octets);
+  const image = await embarquerImage(pdfDoc, attestation.octets, attestation.mime);
   const page = pdfDoc.addPage([LARGEUR, HAUTEUR]);
   const echelle = Math.min((LARGEUR - 2 * MARGE) / image.width, (HAUTEUR - 2 * MARGE) / image.height, 1);
   const largeur = image.width * echelle;

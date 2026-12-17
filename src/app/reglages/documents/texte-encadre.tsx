@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { familleDe, SURLIGNEUR } from "@/lib/mise-en-forme";
 import type { StyleDuTexte } from "@/lib/places-du-papier";
 import { composerLeTexte, enChemin, EPAISSEUR_SOULIGNE, TEXTE_VIDE, type Point, type TexteCompose } from "@/lib/texte-de-la-page";
+import { useSurLeClient } from "@/lib/use-sur-le-client";
 
 /**
  * LE TEXTE ENCADRÉ, À L'ÉCRAN — lot 3 de sa planche du 8 décembre 2026.
@@ -120,6 +121,23 @@ export function composerALEcran(style: StyleDuTexte, document: FichiersDuDocumen
   const fichier = fichierDuTexte(style, document);
   const vide = !style.valeur.trim();
   return { compose: composerLeTexte(vide ? TEXTE_VIDE : style.valeur, style, (c) => chasse(fichier, c)), fichier, vide };
+}
+
+/**
+ * Le texte composé pour l'écran, dans la police qu'il charge ; `null` sans
+ * style, et au rendu du serveur.
+ *
+ * **Le serveur ne compose rien** (17 décembre 2026) : la chasse d'une lettre
+ * se lit sur la toile du navigateur, et le serveur n'en a pas. Composé pendant
+ * son rendu, le texte levait « document is not defined » à chaque ouverture
+ * de L'allure et de « Placer sur la page » dès qu'un texte y était posé, et
+ * le téléphone refaisait l'écran seul. Il apparaît au premier rendu du
+ * navigateur (`useSurLeClient`).
+ */
+export function useTexteALEcran(style: StyleDuTexte | null | undefined, document: FichiersDuDocument): TexteALEcran | null {
+  useFichierPret(style ? fichierDuTexte(style, document) : null);
+  const surLeClient = useSurLeClient();
+  return style && surLeClient ? composerALEcran(style, document) : null;
 }
 
 /** L'échelle du dessin : à un pixel par cadratin, un navigateur arrondit mal. */
