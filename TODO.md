@@ -96,7 +96,7 @@ Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés,
 
 ## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUE 1 (ARGENT) SUR `main`, LA VAGUE 2 RESTE
 
-Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de reprise : `docs/prompt-doublons-et-rustines.md`. L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
+Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de chaque vague suivante : `docs/prompt-vague-suivante-doublons.md` (celui du 16 décembre, `docs/prompt-doublons-et-rustines.md`, a servi à la vague 1). L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
 
 | | |
 |---|---|

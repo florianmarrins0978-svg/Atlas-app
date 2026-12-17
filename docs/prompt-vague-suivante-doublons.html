@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — prompt-vague-suivante-doublons.md</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<p>Ce texte vient de la session Claude qui a fait la vague 1 des doublons (16 et 17 décembre 2026). Il sert à CHAQUE vague suivante, jusqu'à ce que l'inventaire soit vide. Vérifie chaque affirmation dans le code avant d'agir (CLAUDE.md §2 bis) ; ce qui est faux, corrige-le et dis-le.</p>
+<h2 id="sa-demande-dans-ses-mots">Sa demande, dans ses mots</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>« Je veux du code propre pour chaque élément. » Et le 16 décembre : « qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. »</p>
+<h2 id="où-on-en-est">Où on en est</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Tout est sur <code>main</code>. Rien à fusionner d'une autre branche.</p>
+<ul>
+<li>Le robinet est fermé : <code>scripts/test-pas-de-doublon.ts</code> refuse un nom de fonction exporté deux fois dans <code>src/</code> (et une copie locale d'une fonction exportée ailleurs). Sa dette, dans <code>scripts/_doublons.mjs</code>, ne peut que baisser. <code>scripts/garde-doublons.mjs</code> avertit à l'écriture. CLAUDE.md §0, invariant 11.</li>
+<li><strong>Corrigé</strong> : 7 cas (2 au lot fournisseurs, 5 à la vague 1, argent). Le tableau « Déjà corrigé » de <code>docs/doublons-et-rustines.md</code> dit ce que chaque correction a supprimé.</li>
+<li><strong>Reste</strong> : - le compteur : <strong>53 noms exportés en double dans 120 fichiers, 54 copies locales (103 copies)</strong> ; - les « dix premiers cas » de <code>docs/doublons-et-rustines.md</code>, puis les tableaux par domaine (argent suite, sécurité, dates, textes et imports), puis les 32 homonymes, puis les rustines écrites.</li>
+<li>Les relevés bruts des trois lectures du 16 décembre : <code>docs/doublons-et-rustines/inventaire-A.md</code>, <code>-B.md</code>, <code>-C.md</code>. <strong><code>docs/doublons-et-rustines.md</code> fait foi.</strong> Une ligne « relevé » n'a été lue que par une lecture parallèle ; confronte-la au code avant d'y toucher. Deux de ces lectures se sont déjà trompées.</li>
+</ul>
+<h2 id="ses-décisions-déjà-données--ne-pas-les-lui-redemander">Ses décisions, déjà données : ne pas les lui redemander</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>les données existantes</td>
+<td>on corrige la cause, on ne migre rien. « Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. » (16 décembre)</td>
+</tr>
+<tr>
+<td>l'acompte</td>
+<td>« 30 % à la signature », jamais « à la commande » (16 décembre, codé)</td>
+</tr>
+<tr>
+<td>le texte des conditions générales d'origine (« Acompte à la commande », <code>src/lib/conditions-generales.ts</code>)</td>
+<td><strong>non</strong>, on n'y touche pas (17 décembre)</td>
+</tr>
+<tr>
+<td>après que <code>main</code> a avancé</td>
+<td>« Tu rejoues seulement les modifications. Une petite batterie. » Jamais la batterie entière parce qu'une autre session a fusionné (17 décembre, il a arrêté celle que je relançais)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ta-vague--la-prochaine-et-une-seule-à-la-fois">Ta vague : la prochaine, et une seule à la fois</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li>Prends les <strong>3 à 5 premières lignes non barrées d'un même domaine</strong>, dans l'ordre du fichier : les dix premiers cas d'abord, l'argent d'abord. La vague 2, c'est donc les cas 1 à 4 (le chiffrage qui ne s'additionne pas, le paiement écrit par <code>toFixed</code>, le prix « 1 234,56 » qui devient 0, le ticket « 12/03 » qui vaut 1 203 €), et le 5 s'il tient dans la même vague. Deux sujets sans rapport ne se groupent pas (CLAUDE.md §6).</li>
+<li>Pour chaque cas, dans cet ordre : - <strong>le lire dans le code</strong> ; s'il est faux, barre-le avec la raison ; - <strong>un test ROUGE</strong> : les mêmes entrées à toutes les versions (0, vide, « 1 234,56 », « 8 € », le demi-centime, une remise négative, une grande quantité), et l'on note où elles divergent ; - <strong>une seule version, pure, dans <code>src/lib/</code></strong> (decimal.js pour l'argent). Tous les appelants s'y branchent, <strong>les autres versions sont SUPPRIMÉES</strong> ; - le test passe au <strong>vert</strong> et <strong>reste</strong> ; - la dette de <code>scripts/_doublons.mjs</code> baisse du nombre exact de noms disparus ; - si un chiffre change sur un document déjà envoyé, c'est accepté (sa décision plus haut), mais dis-le dans le document de retour.</li>
+<li>Une correction qui ne supprime rien dit pourquoi, dans le commit et dans le document. Une correction qui résiste sort de la vague, elle ne retient pas les autres.</li>
+<li>Pendant l'écriture : les suites pures du domaine, plus celles des fichiers qui importent ce que tu as fusionné. <code>npm run niveau</code> donne le niveau. Restent verts : <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>tsc</code>, le lint, <code>verifier:memoire</code>.</li>
+</ol>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Son « oui » d'abord</strong>, une ligne pour le demander, puis tu attends, le travail commité sur ta branche (CLAUDE.md §5).</li>
+<li>En tâche suivie (<code>run_in_background</code>, sortie vers un fichier), jamais <code>nohup … &amp;</code>, jamais par <code>tail</code>.</li>
+<li><strong>Pas entre minuit et une heure à Paris</strong> : <code>test-dossiers-comptables-e2e</code> compte ses jours en UTC et y rougit à coup sûr (inscrit dans <code>TODO.md</code>). <code>test-placer-mon-logo-e2e</code> rougit parfois sans cause trouvée.</li>
+<li>Un rouge : <code>npx tsx scripts/verifier-rouge-prealable.ts</code> (avec l'environnement de la batterie : <code>DATABASE_URL</code> du rôle <code>postgres</code>, <code>REDIS_URL</code>, <code>AUTH_SECRET</code>, <code>CRON_SECRET</code>, <code>LLM_PROVIDER=dev</code>). Rouge aussi sur <code>main</code> : pas le tien.</li>
+<li>Un rouge corrigé, ou <code>main</code> qui avance sous ton lot : <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>, <strong>jamais</strong> la batterie entière. Depuis le 16 décembre, le garde-fou juge sur la PART du lot dans un fichier, et non sur son seul nom (<code>ARCHITECTURE.md</code> §716) : un fichier que <code>main</code> a touché ailleurs ne redemande plus la batterie.</li>
+<li>Les écrans touchés se regardent (<code>npm run voir -- &lt;écran&gt;</code>).</li>
+<li>Vert et <code>git push origin HEAD:main</code> accepté par le garde-fou (il se juge à la poussée) : c'est livré. Ne pas écrire « poussé sur <code>main</code> » dans les documents avant que ce soit vrai.</li>
+</ul>
+<h2 id="ce-que-tu-ne-touches-pas">Ce que tu ne touches pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien hors des cas de ta vague (CLAUDE.md §0, point 5). Ni les noms internes (<code>data-atlas</code>, <code>atlas_*</code>), ni le texte des conditions générales.</p>
+<h2 id="ce-quon-lui-rend">Ce qu'on lui rend</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><code>docs/vague-&lt;n&gt;-&lt;domaine&gt;.md</code> et sa page (<code>node scripts/md-en-page.mjs</code>), <strong>envoyé</strong>. Modèle : <code>docs/vague-1-argent.md</code>. Un verdict par cas, le fichier qui le fonde, <strong>ce que la correction a supprimé</strong>, ce qui a été fait autrement, les chiffres de la batterie, ce qui reste.</li>
+<li><code>docs/doublons-et-rustines.md</code> : les lignes barrées avec leur date, le compteur mis à jour.</li>
+<li>À lui, cinq lignes : ce qui est fait, ce qui reste, le compteur avant et après.</li>
+</ul>
+<p>Puis, si la vague est sur <code>main</code> et qu'il le veut, la suivante, de la même façon. « Plus aucun doublon » se fera en plusieurs vagues ; le compteur dit où on en est.</p>
+</main>
+</body>
+</html>
