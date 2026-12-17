@@ -87,6 +87,24 @@ cas("un montant se tape comme le patron l'écrit", () => {
   assert.equal(montantSaisi("  7,08  "), 7.08);
 });
 
+cas("UN MONTANT TAPÉ SE LIT PAR LA LECTURE DES CHIFFRES, sans coller ce qui l'entoure (vague 2 des doublons)", () => {
+  // Tout ce qui n'était pas chiffre était retiré, puis les chiffres collés :
+  // « 12/03 » valait 1 203 €, « 1e3 » 13 €, « 45,90 (2 articles) » 45,9 €.
+  // Et l'arrondi en nombre à virgule rendait « 1,005 » à 1 €.
+  for (const texte of ["12/03", "1e3", "0x10", "45,90 (2 articles)", "12 50", "12€50"]) {
+    assert.equal(montantSaisi(texte), null, `« ${texte} »`);
+  }
+  assert.equal(montantSaisi("1,005"), 1.01);
+  assert.equal(montantSaisi("1.234,56"), 1234.56);
+  assert.equal(montantSaisi("1 234,56"), 1234.56);
+  assert.equal(montantSaisi("0"), 0, "une TVA de zéro est un montant");
+  assert.equal(montantSaisi("5,5"), 5.5);
+  // Le taux du ticket se tape dans ce champ aussi : « 20 % » reste 20, en
+  // attendant la lecture des taux (cas 5 de l'inventaire).
+  assert.equal(montantSaisi("20 %"), 20);
+  assert.equal(tvaDuTicket("12/03", 50), null, "une TVA illisible n'est pas un ticket sans TVA");
+});
+
 cas("ce qui n'est pas un nombre ne devient pas zéro", () => {
   assert.equal(montantSaisi(""), null);
   assert.equal(montantSaisi("   "), null);

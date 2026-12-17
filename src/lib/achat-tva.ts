@@ -22,6 +22,9 @@
 // tranche donc pas : l'alcool d'un repas, le repas pris seul, le gazole non
 // routier des machines. Son comptable (`TODO.md`).
 
+import Decimal from "decimal.js";
+import { chiffreCanonique } from "./chiffre-saisi";
+
 /** Deux façons pour un achat d'entrer : l'objectif, ou le clavier. */
 export type SaisieAchat = "scan" | "main";
 
@@ -67,18 +70,20 @@ export function tvaDue(collectee: number, deductible: number): number {
  *
  * Rend `null` sur ce qui n'est pas un nombre — jamais zéro, qui serait un
  * montant, donc un mensonge.
+ *
+ * **Lu par LA lecture d'un nombre tapé** (`chiffreCanonique`, vague 2 des
+ * doublons, 17 décembre 2026), puis arrondi au centime en décimal. Ce champ
+ * avait la sienne : tout ce qui n'était pas chiffre était retiré, puis les
+ * chiffres collés, si bien que « 12/03 » valait 1 203 € et « 1e3 » 13 €, et
+ * l'arrondi en nombre à virgule rendait « 1,005 » à 1 €.
+ *
+ * Le « % » final est retiré parce que le taux du ticket passe aussi par ici :
+ * « 20 % » refusé effacerait la TVA calculée, et le ticket se noterait sans
+ * TVA. Le taux aura sa lecture (cas 5 de `docs/doublons-et-rustines.md`).
  */
 export function montantSaisi(texte: string | null | undefined): number | null {
-  if (texte === null || texte === undefined) return null;
-  const propre = texte
-    .replace(/ /g, " ")
-    .replace(/[^\d,.\-]/g, "")
-    .replace(/\s/g, "")
-    .replace(",", ".");
-  if (propre === "" || propre === "-" || propre === ".") return null;
-  const n = Number(propre);
-  if (!Number.isFinite(n)) return null;
-  return Math.round(n * 100) / 100;
+  const lu = chiffreCanonique(String(texte ?? "").replace(/\s*%\s*$/, ""));
+  return lu === null ? null : new Decimal(lu).toDecimalPlaces(2).toNumber();
 }
 
 /** Un montant tel qu'il s'écrit dans un champ : « 18,90 », jamais « 18,9 ». */
