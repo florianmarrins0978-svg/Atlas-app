@@ -24,9 +24,13 @@ import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf
  *
  * ─── Et elle sait échouer ──────────────────────────────────────────────────
  *
- * Le premier cas confronte `pdf-lib` au caractère BRUT et exige son refus. Si
- * un jour WinAnsi l'acceptait, ce cas rougirait et dirait que le garde-fou n'a
- * plus de raison d'être — plutôt que de le laisser dormir pour toujours.
+ * Le premier cas confronte `pdf-lib` au caractère BRUT. La bibliothèque d'avant
+ * (1.17.1) le refusait, et le devis ne partait pas ; celle d'aujourd'hui, sa
+ * reprise `@cantoo/pdf-lib` (17 décembre 2026, `ARCHITECTURE.md` §723), écrit
+ * « ? » à sa place, sans un mot. Le garde-fou garde donc sa raison d'être,
+ * retournée : sans lui, le devis part, et il dit « ? 80 cm ». Si un jour la
+ * bibliothèque écrivait autre chose, ce cas rougirait et dirait que la
+ * prémisse a changé, plutôt que de laisser le garde-fou dormir pour toujours.
  */
 
 const cas = (nom: string, f: () => void | Promise<void>) => essais.push([nom, f]);
@@ -35,23 +39,24 @@ const essais: [string, () => void | Promise<void>][] = [];
 const DIAMETRE = "\u2300"; // ⌀ — celui du produit
 const O_BARRE = "\u00d8"; // Ø — celui que le papier sait écrire
 
-cas("le mur existe bien : pdf-lib REFUSE le signe brut", async () => {
+cas("le mur existe bien : pdf-lib écrit « ? » à la place du signe brut", async () => {
   const doc = await PDFDocument.create();
   const page = doc.addPage();
   const police = await doc.embedFont(StandardFonts.Helvetica);
 
-  assert.throws(
-    () => page.drawText(`${DIAMETRE} 80 cm`, { x: 40, y: 700, size: 10, font: police }),
-    /WinAnsi cannot encode/,
-    "si ce refus disparaissait, tout ce fichier serait devenu inutile — et il faudrait le dire"
+  // Il ne refuse plus rien : c'est ce qui rend le défaut muet, donc ce qui
+  // oblige à assainir avant. `<3F>` est le code de « ? » dans WinAnsi.
+  page.drawText(`${DIAMETRE} 80 cm`, { x: 40, y: 700, size: 10, font: police });
+  assert.equal(
+    police.encodeText(DIAMETRE).toString(),
+    police.encodeText("?").toString(),
+    "si la bibliothèque n'écrivait plus « ? », tout ce fichier serait à relire, et il faudrait le dire"
   );
 
-  // **Mesurer échoue autant qu'écrire**, et c'est ce qui obligeait à assainir
-  // avant les calculs de retrait, pas seulement au moment de poser l'encre.
-  assert.throws(
-    () => police.widthOfTextAtSize(`${DIAMETRE} 80 cm`, 10),
-    /WinAnsi cannot encode/
-  );
+  // **Mesurer se trompe autant qu'écrire** : la largeur est celle du « ? »,
+  // et c'est ce qui oblige à assainir avant les calculs de retrait, pas
+  // seulement au moment de poser l'encre.
+  assert.equal(police.widthOfTextAtSize(`${DIAMETRE} 80 cm`, 10), police.widthOfTextAtSize("? 80 cm", 10));
 });
 
 cas("assaini, le même texte passe — et garde son rond barré", async () => {

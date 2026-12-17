@@ -41877,8 +41877,8 @@ le crochet est prêt pour eux, et c'est inscrit dans `TODO.md`.
 une batterie sur deux sur la photo couchée du fond, jamais quand on la cherchait.
 Rendre les refus d'`imageRecue` bavards a donné la cause au premier rouge
 suivant : « illisible par le lecteur du PDF », pour une photo que ce lecteur lit
-très bien hors de l'application. pdf-lib 1.17.1 lit un JPEG depuis le **début de
-son bloc de mémoire** (`new DataView(octets.buffer)` dans son `JpegEmbedder`),
+très bien hors de l'application. pdf-lib 1.17.1 lisait un JPEG depuis le **début
+de son bloc de mémoire** (`new DataView(octets.buffer)` dans son `JpegEmbedder`),
 sans regarder où l'image y commence. Node range les petits tampons, moins de
 4 Ko, dans une réserve commune de 8 Ko : `Buffer.from` d'une photo nettoyée
 (`preparerPhotoEntrante`), d'un objet relu du stockage (`s3-storage.ts`).
@@ -41892,8 +41892,7 @@ bon octet (éprouvé).
 pour un devis, posé ou non au hasard de la mémoire du serveur.
 
 **La règle.** Une seule porte, `embarquerImage` (`src/server/pdf/image-du-pdf.ts`),
-qui choisit le lecteur du format et donne au lecteur JPEG une copie à sa taille,
-qui commence au premier octet de son bloc. Les quatorze appels qui posaient
+qui choisit le lecteur du format. Les quatorze appels qui posaient
 eux-mêmes une image (le logo des devis et des attestations, les pièces
 importées, la fiche de sécurité, le dossier comptable, le plan d'arrosage, les
 signatures) passent par elle. `scripts/test-image-du-pdf.ts` pose l'image au
@@ -41904,11 +41903,12 @@ milieu d'un bloc, de façon sûre, et refuse toute autre porte dans `src/`.
 la signature du fichier) : le format se lit à la porte.
 
 **Écarté.** Corriger les producteurs (`Buffer.from`, la lecture du stockage) :
-chaque nouveau chemin d'octets aurait pu retomber dedans. Corriger pdf-lib dans
-`node_modules` : effacé au prochain `npm install`, et aucun mécanisme de
-correctif n'existe dans ce dépôt. La copie est donc un **pansement assumé**, à
-la seule porte, et inscrit dans `TODO.md` : il se retire quand pdf-lib lira un
-JPEG à sa place.
+chaque nouveau chemin d'octets aurait pu retomber dedans.
+
+**Corrigé dans la bibliothèque, le même jour** (§723). La porte donnait
+d'abord au lecteur JPEG une copie à sa taille : un pansement assumé, faute de
+pouvoir toucher pdf-lib. `pdf-lib` est désormais sa reprise maintenue, qui lit
+l'image à sa place, et **la copie est partie** avec sa ligne de `TODO.md`.
 
 ## §722 : Ce qui se mesure dans le navigateur ne se compose pas au serveur
 
@@ -41934,3 +41934,51 @@ paire `useFichierPret` + `composerALEcran` recopiée dans L'allure et dans
 et « Placer sur la page » se rendent au serveur » : il lit la page que le
 serveur rend, pas celle que le navigateur recolle. Vu rouge sur l'ancien code
 (200, sans l'écran).
+
+## §723 : pdf-lib est sa reprise maintenue, `@cantoo/pdf-lib`, sous le même nom
+
+**Le défaut.** pdf-lib 1.17.1 est sa dernière version (mai 2022), et son lecteur
+JPEG lit depuis le début du bloc de mémoire (§721). Une copie de l'image le
+compensait à notre porte : un pansement assumé, faute de mécanisme de correctif.
+
+**La règle.** `package.json` porte `"pdf-lib": "npm:@cantoo/pdf-lib@2.11.1"` :
+la reprise maintenue (licence MIT, lecteur JPEG corrigé), sous le même nom, donc
+sans toucher un seul `import`. La version est épinglée, comme `next` et
+`pdfjs-dist` : une bibliothèque qui fabrique des factures ne change pas d'elle
+même. `@cantoo/fontkit` 2.0.12 remplace `@pdf-lib/fontkit` : la reprise appelle
+`subset.encode()` sans argument, l'ancien fontkit l'attend avec un flux, et
+toute police en sous-ensemble tombait (« Cannot read properties of undefined
+(reading 'pos') ») : fiche de sécurité, mise en demeure, attestations de caisse
+et fiscale, plan d'arrosage, jours travaillés. Le texte de la reprise dit
+l'ancien fontkit compatible ; c'est faux pour les sous-ensembles.
+
+**Ce que la reprise change, et ce qu'on en a fait.** Relevé sur ses sources
+(son journal n'est pas dans le paquet), puis éprouvé :
+
+| | avant | après | ce qui le tient |
+|---|---|---|---|
+| un caractère hors WinAnsi, police standard | refus « WinAnsi cannot encode » | « ? » à sa place, sans un mot | `texteDuPapier` en amont, `test-texte-pdf` (prémisse retournée) |
+| un PDF coupé en route | refusé deux fois sur trois, par hasard du lecteur | ouvert avec ce qui reste | `refusDuPdfDepose` exige `%%EOF` dans le dernier kilo-octet, `test-attestation-deposee` |
+| une page reprise dont le cadre ne part pas de (0, 0) | décalée et rognée | posée entière | une pièce importée du dossier du comptable s'y lit mieux |
+| un JPEG, un PDF, une police au milieu d'un bloc | le JPEG lu au mauvais octet | chacun lu à sa place | `test-image-du-pdf`, leurre des deux côtés, vu rouge sous sabotage |
+| un trait pointillé (cadre de signature du devis, zones du plan de la fiche de sécurité) | ses tirets partent d'un point du tracé | d'un autre point : mêmes tirets, décalés le long du trait | rien à tenir : vu au rendu sur 1 249 des 2 416 PDF |
+| le poids d'un PDF | le catalogue et les pages dans le flux compressé | écrits en clair, hors du flux compressé ; la compression passe de `pako` à `fflate` | 19 % de plus en moyenne, même rendu. Une page porte un renvoi à sa police par texte écrit (`setFont` à chaque `drawText`) : il pesait peu compressé, il se voit en clair (`TODO.md`) |
+
+**Ce qui ne change pas, vérifié dans le source puis au rendu.** Le refus d'un
+PDF chiffré (même message, `/encrypt/i`) ; la reprise ne déchiffre que si on lui
+donne un mot de passe, et ne chiffre que si on appelle `encrypt()` : jamais ici,
+donc `proteger-pdf.ts` reste seul maître du chiffrement. `/Length1` n'est
+toujours pas écrit (`annoncerLaLongueurDesPolices` reste). Les dates du PDF
+s'écrivent pareil, et la reprise ne réécrit les métadonnées PDF/A que pour son
+propre `convertToPDFA`, que nous n'appelons pas. Chaque PDF des suites base
+est peint avant et après, page à page : le compte et les écarts sont dans
+`docs/lot-lecture-jpeg.md`.
+
+**Ce que la correction a supprimé.** La copie du JPEG dans `embarquerImage` et
+sa ligne de `TODO.md` ; `@pdf-lib/fontkit` ; et, de l'arbre des dépendances,
+`@pdf-lib/standard-fonts`, `@pdf-lib/upng`, `pako` et un second `tslib`.
+
+**Écarté.** Un correctif posé sur 1.17.1 (`patch-package`) : une dépendance de
+plus, une étape à chaque installation, et une bibliothèque abandonnée à
+maintenir nous-mêmes. Adopter l'`embedFacturX` et le `convertToPDFA` de la
+reprise : hors de ce lot, `enPdfA3` (`facture-x-pdf.ts`) reste notre porte.

@@ -1,6 +1,6 @@
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { embarquerImage } from "./image-du-pdf";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { charte } from "@/lib/chartes";

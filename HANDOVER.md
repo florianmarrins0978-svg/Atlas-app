@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## `pdf-lib` EST `@cantoo/pdf-lib`, SOUS LE MÊME NOM (17 décembre 2026)
+
+`ARCHITECTURE.md` §723, `docs/lot-lecture-jpeg.md`. Avant d'y toucher :
+
+- **`import … from "pdf-lib"` charge la reprise** (`"pdf-lib": "npm:@cantoo/pdf-lib@2.11.1"`, épinglée). La documentation de pdf-lib 1.17.1 ne vaut plus mot pour mot : lire ses sources dans `node_modules/pdf-lib/`.
+- **Le fontkit est `@cantoo/fontkit`.** `@pdf-lib/fontkit` fait tomber toute police en sous-ensemble avec la reprise ; ne pas le remettre, même si un exemple trouvé ailleurs le montre.
+- **Un caractère hors WinAnsi, sur une police standard, devient « ? » sans un mot** : tout texte posé ou MESURÉ passe d'abord par `texteDuPapier` / `surLePapier`.
+- **Un PDF abîmé s'ouvre avec ce qui reste.** Une porte qui doit refuser un fichier incomplet le dit elle-même : `refusDuPdfDepose` exige `%%EOF` dans le dernier kilo-octet.
+- **Une porte qui donne des octets à la bibliothèque a son cas au milieu d'un bloc** (`auMilieuDUnBloc` de `test-image-du-pdf`, un seul helper).
+
 ## UNE IMAGE ENTRE DANS UN PDF PAR `embarquerImage`, ET RIEN D'AUTRE (17 décembre 2026)
 
 `ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`. **Une image posée dans un PDF passe par `embarquerImage`** (`src/server/pdf/image-du-pdf.ts`), jamais par `embedJpg` ou `embedPng` appelés à la main : pdf-lib lit un JPEG depuis le début de son bloc de mémoire, et une petite image relue du stockage ou nettoyée y commence n'importe où (`scripts/test-image-du-pdf.ts` refuse toute autre porte). **Ce qui se mesure dans le navigateur ne se compose pas au rendu du serveur** : `useSurLeClient` (`src/lib/use-sur-le-client.ts`) dit quand le navigateur a la main, et `useTexteALEcran` attend ce moment pour composer le texte de la page. **Les refus d'une image du logo se journalisent** (`imageRecue`, « Image du logo refusée » et sa cause) : c'est ce qui a donné la cause du rouge du logo.

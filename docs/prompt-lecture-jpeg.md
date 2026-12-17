@@ -2,6 +2,8 @@
 
 Ce texte vient de la session Claude qui a trouvé le défaut, le 17 décembre 2026 (`docs/lot-page-du-logo.md`). Vérifie chaque affirmation dans le code et sur npm avant d'agir (CLAUDE.md §2 bis) ; ce qui est faux, corrige-le et dis-le.
 
+**Exécuté le 17 décembre 2026.** Trois affirmations ci-dessous étaient fausses ou incomplètes : l'ancien fontkit n'est PAS compatible avec la reprise pour une police en sous-ensemble, la reprise demande aussi `html-entities`, et le démarrage de son espace ne lance `npm ci` que quand du code neuf arrive. Le détail est dans `docs/lot-lecture-jpeg.md`, « Ce que le prompt disait de faux ».
+
 ## Ma demande
 
 Retirer le pansement assumé de `embarquerImage` en corrigeant le défaut là où il est : dans la bibliothèque des PDF. Pas de doublon, que des corrections à la racine, pas de rustine. Après chaque correction, des vérifications pour voir si ça n'a rien cassé ailleurs.

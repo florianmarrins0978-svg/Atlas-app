@@ -1,5 +1,7 @@
 import { PDFDocument, PDFName } from "pdf-lib";
 
+const NE_S_OUVRE_PAS = "Ce PDF ne s'ouvre pas. Déposez-en une autre copie, ou une photo.";
+
 /**
  * L'ATTESTATION DÉPOSÉE EN PDF : la vérifier avant de la ranger, et la
  * NETTOYER avant de la joindre.
@@ -11,6 +13,7 @@ import { PDFDocument, PDFName } from "pdf-lib";
  * | | |
  * |---|---|
  * | ce n'est pas un PDF | le type annoncé par le navigateur ne prouve rien : on lit l'en-tête |
+ * | il est coupé en route | ce qui en reste passerait pour lui (voir `refusDuPdfDepose`) |
  * | il est protégé par un mot de passe | ses pages ne se recopient pas |
  * | il a plus de quatre pages | ce n'est plus une attestation, et chaque devis gonflerait d'autant |
  */
@@ -27,6 +30,14 @@ import { PDFDocument, PDFName } from "pdf-lib";
 export async function refusDuPdfDepose(octets: Uint8Array, pagesMax: number | null): Promise<string | null> {
   const entete = new TextDecoder().decode(octets.slice(0, 5));
   if (entete !== "%PDF-") return "Ce fichier n'est pas un PDF lisible.";
+  // **Un PDF entier finit par `%%EOF`**, et les lecteurs le cherchent dans son
+  // dernier kilo-octet. Un fichier coupé en route (un envoi interrompu, une
+  // copie abîmée) l'a perdu. pdf-lib, depuis sa reprise (`ARCHITECTURE.md`
+  // §723), répare ce qu'il peut et rend ce qui reste : une attestation de deux
+  // pages coupée à moitié passait avec une seule, et partait ainsi chez chaque
+  // client. L'ancienne version la refusait par hasard, deux fois sur trois ;
+  // ici, c'est la règle.
+  if (!new TextDecoder("latin1").decode(octets.subarray(-1024)).includes("%%EOF")) return NE_S_OUVRE_PAS;
   let doc: PDFDocument;
   try {
     doc = await PDFDocument.load(octets, { updateMetadata: false });
@@ -34,7 +45,7 @@ export async function refusDuPdfDepose(octets: Uint8Array, pagesMax: number | nu
     const chiffre = err instanceof Error && /encrypt/i.test(err.message);
     return chiffre
       ? "Ce PDF est protégé par un mot de passe. Déposez-en une copie sans protection, ou une photo."
-      : "Ce PDF ne s'ouvre pas. Déposez-en une autre copie, ou une photo.";
+      : NE_S_OUVRE_PAS;
   }
   const pages = doc.getPageCount();
   if (pages === 0) return "Ce PDF n'a aucune page.";

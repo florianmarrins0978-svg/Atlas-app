@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : BATTERIE À JOUER
+
+`ARCHITECTURE.md` §721 et §723, `docs/lot-lecture-jpeg.md`.
+
+| | |
+|---|---|
+| à jouer | la batterie (niveau 3 : `package.json` est un plancher, la porte des attestations atteint 114 points d'entrée) |
+| fait | `pdf-lib` = `@cantoo/pdf-lib` 2.11.1, `@cantoo/fontkit` 2.0.12 ; la copie du JPEG est partie, rouge d'abord sur 1.17.1 (`test-image-du-pdf`) ; chaque porte d'octets (image, ouverture, page reprise, police) a son cas au milieu d'un bloc ; un PDF coupé en route se refuse (`test-attestation-deposee`) ; « ? » à la place d'un caractère hors WinAnsi (`test-texte-pdf`) ; 2 416 PDF des suites base peints avant et après : même rendu, sauf des pointillés décalés le long du trait |
+| ouvert, révélé par la reprise | le poids : chaque `drawText` qui reçoit sa police ajoute à sa page un renvoi de plus vers elle (`setFont`), des centaines par page. Compressé, il pesait peu ; la reprise écrit les pages en clair, d'où 19 % de plus en moyenne. Racine : poser la police une fois par page dans nos fabricants. Rien ne le demande aujourd'hui (aucune limite de poids sur un PDF qui part) |
+| ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
+| ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
+
 ## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.
@@ -8,7 +20,6 @@
 |---|---|
 | ~~à jouer~~ | **jouée le 17 décembre 2026** (niveau 3 : la porte des images atteint 112 points d'entrée) : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
 | fait | les refus d'une image du logo se journalisent ; une seule porte vers le PDF (`embarquerImage`), rouge d'abord (`test-image-du-pdf`) ; le texte ne se compose plus au serveur (`useTexteALEcran`, `useSurLeClient`), rouge d'abord dans `test-placer-mon-logo-e2e` |
-| pansement assumé | la copie du JPEG dans `embarquerImage` : le défaut est dans pdf-lib 1.17.1 (`JpegEmbedder` lit `octets.buffer` depuis zéro). À retirer quand une version de pdf-lib lira un JPEG à sa place ; le test `test-image-du-pdf` dira alors si la copie sert encore |
 
 ## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
 

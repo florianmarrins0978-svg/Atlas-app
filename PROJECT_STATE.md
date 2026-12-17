@@ -1,5 +1,9 @@
 # État du projet
 
+## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE (17 décembre 2026) : BATTERIE À JOUER
+
+`pdf-lib` est sa reprise maintenue, `@cantoo/pdf-lib` 2.11.1 (alias npm, aucun `import` touché), avec `@cantoo/fontkit` 2.0.12. La copie du JPEG dans `embarquerImage` est partie. Les écarts de la reprise sont tenus par des cas : « ? » à la place d'un caractère hors WinAnsi, un PDF coupé refusé au dépôt, une page reprise posée entière (`ARCHITECTURE.md` §723, `docs/lot-lecture-jpeg.md`). Les 2 416 PDF des suites base, peints avant et après, ont le même rendu, sauf des pointillés décalés le long du trait ; ils pèsent 19 % de plus.
+
 ## LA PAGE DU LOGO (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Le rouge intermittent du logo couché avait une cause : pdf-lib lit un JPEG depuis le début de son bloc de mémoire, et une petite photo y commence n'importe où. Une seule porte, `embarquerImage`, pose toute image dans un PDF (§721). Vu au passage : L'allure et « Placer sur la page » faisaient tomber le rendu du serveur dès qu'un texte y était posé ; le texte se compose une fois le navigateur aux commandes (§722). Les refus d'une image du logo se journalisent. Document : `docs/lot-page-du-logo.md`. Niveau 3 (la porte des images atteint 112 points d'entrée). Batterie verte sans un rouge : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy.

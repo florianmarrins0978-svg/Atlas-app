@@ -25,7 +25,7 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { PDFDocument, popGraphicsState, pushGraphicsState, setCharacterSpacing, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import { embarquerImage } from "./image-du-pdf";
 import { colors, couleursDocument } from "@/lib/design-tokens";

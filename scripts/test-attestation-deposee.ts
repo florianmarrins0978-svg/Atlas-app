@@ -102,6 +102,25 @@ async function main() {
     assert.match((await refusDuPdfDepose(new TextEncoder().encode("<html>bonjour</html>"), ATTESTATION_MAX_PAGES)) ?? "", /pas un PDF/);
   });
 
+  // **Un fichier coupé en route** (un envoi interrompu, une copie abîmée) :
+  // pdf-lib 1.17.1 refusait de l'ouvrir deux fois sur trois, par hasard plus
+  // que par règle. Sa reprise (17 décembre 2026, `ARCHITECTURE.md` §723)
+  // répare ce qu'elle peut et rend ce qui reste : coupée à moitié, une
+  // attestation de deux pages passait avec une seule, et partait ainsi chez
+  // chaque client. Le refus est désormais la règle de cette porte, et chaque
+  // coupure le prouve.
+  await cas("un PDF coupé en route se refuse, où que tombe la coupure", async () => {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < 2; i++) doc.addPage([595.28, 841.89]).drawText(`Attestation, page ${i + 1}`, { x: 60, y: 760, size: 14 });
+    for (const entier of [await doc.save({ useObjectStreams: false }), await doc.save()]) {
+      assert.equal(await refusDuPdfDepose(entier, ATTESTATION_MAX_PAGES), null, "le fichier entier doit passer");
+      for (const part of [0.3, 0.5, 0.7, 0.85, 0.95, 0.99]) {
+        const coupe = entier.slice(0, Math.floor(entier.length * part));
+        assert.match((await refusDuPdfDepose(coupe, ATTESTATION_MAX_PAGES)) ?? "accepté", /ne s'ouvre pas/, `coupé à ${part * 100} %`);
+      }
+    }
+  });
+
   await cas("un PDF protégé par un mot de passe se refuse, et le refus dit quoi faire", async () => {
     const protege = await protegerContreModification(await pdfDe(1));
     assert.match((await refusDuPdfDepose(protege, ATTESTATION_MAX_PAGES)) ?? "", /protégé par un mot de passe/);

@@ -1,7 +1,7 @@
 import { LineCapStyle, PDFDocument, PDFFont, PDFImage, PDFPage, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb, type RGB } from "pdf-lib";
 import { embarquerImage } from "./image-du-pdf";
 import type { CarteImprimee } from "../carte/geoplateforme-tuiles";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";

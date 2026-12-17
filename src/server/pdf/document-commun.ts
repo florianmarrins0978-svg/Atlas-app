@@ -25,7 +25,7 @@ import {
   typographieDe,
   type Allure,
 } from "@/lib/allure-documents";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { logger } from "@/server/logger";
