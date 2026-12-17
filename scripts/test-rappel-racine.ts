@@ -137,9 +137,18 @@ cas("le rappel porte la règle des doublons (16 décembre 2026)", () => {
     "CONCEPT",
     "seconde version",
     "ne supprime rien",
-    "invariant 11",
+    "la première règle",
     "test-pas-de-doublon.ts",
   ]) {
+    assert.ok(RAPPEL.includes(attendu), `le rappel ne porte pas « ${attendu} »`);
+  }
+});
+
+cas("le rappel porte la vérification d'ailleurs et la revue (17 décembre 2026)", () => {
+  // Sa demande : *« être sûr que lorsque je demande une correction puis une
+  // vérification, il n'y ait aucun oubli »*. Le rappel parle au moment de la
+  // correction : c'est là que la méthode doit être sous les yeux.
+  for (const attendu of ["npm run niveau", "revue-des-oublis", "docs/lot-"]) {
     assert.ok(RAPPEL.includes(attendu), `le rappel ne porte pas « ${attendu} »`);
   }
 });
@@ -162,9 +171,11 @@ cas("la règle qu'il rappelle existe bien dans CLAUDE.md", () => {
   // Un rappel qui renvoie à un paragraphe disparu envoie chercher dans le vide.
   const regles = readFileSync(path.join(__dirname, "..", "CLAUDE.md"), "utf8");
   assert.ok(regles.includes("## 4 quater."), "CLAUDE.md n'a plus de §4 quater");
+  // Le rappel renvoie à la première règle, en tête de CLAUDE.md (17 décembre
+  // 2026) ; l'invariant 11, qui n'en était plus qu'un renvoi, est parti.
   assert.ok(
-    regles.includes("11. **Toute correction se fait à la racine et sans doublon"),
-    "CLAUDE.md n'a plus son invariant 11 : le rappel y renvoie dans le vide"
+    regles.includes("## LA PREMIÈRE RÈGLE : pas de doublon, pas de rustine, la racine"),
+    "CLAUDE.md n'a plus sa première règle : le rappel y renvoie dans le vide"
   );
   assert.ok(
     regles.toLowerCase().includes("pansement"),

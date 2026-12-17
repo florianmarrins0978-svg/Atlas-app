@@ -60,33 +60,10 @@ import {
 import { empreinteDesSources, fichiersRemues } from "./_empreinte-des-sources.mjs";
 import { suitesDesRoutes } from "./_suites-ciblees.mjs";
 import { baseDuLot, cheminDuTemoin } from "./_temoin-de-main.mjs";
-import { fautesDuFichier, fichierQuiSAffiche, CE_QUI_REMPLACE } from "./_tirets.mjs";
-
-/**
- * Les tirets qu'un lot emmènerait sur « main », quel que soit son niveau.
- *
- * **Sa question du 23 septembre 2026 :** *« mais si dans la maquette il met
- * des tirets n'importe où, quand il va pousser sur main il va pousser avec
- * les tirets ? Donc c'est pas bon. »* Il avait raison, et c'était un trou
- * entier : une maquette est INERTE (`_niveau-de-risque.mjs`), donc un lot qui
- * n'en touche que est de niveau 1 et ne joue RIEN. Le contrôle de la batterie
- * ne le voyait donc jamais.
- *
- * Il lit les fichiers du lot, et eux seuls : moins d'une seconde, et il refuse
- * avant que la phrase parte chez lui (`ARCHITECTURE.md` §410).
- */
-export function tiretsDuLot(racine, fichiers) {
-  const trouves = [];
-  for (const chemin of fichiers) {
-    if (!fichierQuiSAffiche(chemin)) continue;
-    const entier = path.join(racine, chemin);
-    if (!existsSync(entier)) continue; // un fichier supprimé n'affiche plus rien.
-    for (const f of fautesDuFichier(chemin, readFileSync(entier, "utf8"))) {
-      trouves.push(`${chemin}:${f.ligne}  ${f.texte.slice(0, 90)}`);
-    }
-  }
-  return trouves;
-}
+import { messageDuRetour, retourDuLot } from "./_document-de-retour.mjs";
+// `_tirets.mjs` ne s'importe pas ici : il charge TypeScript, et un garde-fou
+// qui plante en se chargeant rend 1, que Claude Code lit « laisse passer »
+// (17 décembre 2026). Il se charge au moment de juger une poussée, plus bas.
 
 // **Le dossier se décide par la commande, pas par la session** (sa règle du
 // 17 septembre 2026, `dossierDeLaCommande`) : `git -C <dossier> push …` fait
@@ -167,7 +144,7 @@ const APPELE_DIRECTEMENT =
 let entree = "";
 if (APPELE_DIRECTEMENT) {
 process.stdin.on("data", (bloc) => (entree += bloc));
-process.stdin.on("end", () => {
+process.stdin.on("end", async () => {
   let commande = "";
   try {
     commande = JSON.parse(entree)?.tool_input?.command ?? "";
@@ -175,10 +152,39 @@ process.stdin.on("end", () => {
     process.exit(0); // Rien de lisible : on ne gêne personne.
   }
 
-  const dossierDeLaSession = RACINE;
+  const dossierDeLaSessionAvant = RACINE;
   RACINE = dossierDeLaCommande(commande, RACINE);
   const branche = git("rev-parse", "--abbrev-ref", "HEAD");
   if (!poussseVersMain(commande, branche)) process.exit(0);
+
+  // **UN GARDE-FOU QUI NE PEUT PAS JUGER FERME LA PORTE — 17 décembre 2026.**
+  // Claude Code laisse passer le geste sur tout code autre que 2 : une
+  // exception levée ici, une dépendance absente, et la poussée partait sans
+  // contrôle. C'est arrivé dans un conteneur du nuage qui n'avait pas encore
+  // fait `npm ci`. Le délégué qui plante ferme déjà la porte (plus bas) ;
+  // le garde-fou lui-même, désormais aussi.
+  try {
+    await juger(commande, dossierDeLaSessionAvant);
+  } catch (e) {
+    console.error(
+      [
+        "❌ Poussée sur « main » refusée : le garde-fou n'a pas pu rendre de verdict.",
+        "",
+        `   ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`,
+        "",
+        "   La cause la plus fréquente : ce dossier n'a pas ses dépendances.",
+        "   Depuis ce dossier :  npm ci",
+        "",
+        "   Ne pas savoir ce qu'on pousse n'est jamais une raison d'ouvrir.",
+      ].join("\n")
+    );
+    process.exit(2);
+  }
+});
+}
+
+/** Le jugement d'une poussée vers « main », une fois la commande reconnue. */
+async function juger(commande, dossierDeLaSession) {
 
   // ─── LE GARDE-FOU DU DOSSIER VISÉ, PAS CELUI DE LA SESSION — 21 sept. 2026 ──
   //
@@ -258,6 +264,7 @@ process.stdin.on("end", () => {
   const fichiersDuLot = cheminsDuLot(RACINE);
 
   // Aucun tiret ne passe vers « main », quel que soit le niveau du lot.
+  const { tiretsDuLot, CE_QUI_REMPLACE } = await import("./_tirets.mjs");
   const tirets = tiretsDuLot(RACINE, fichiersDuLot);
   if (tirets.length > 0) {
     console.error(
@@ -282,6 +289,20 @@ process.stdin.on("end", () => {
   const lot = evaluerLeLot(fichiersDuLot, { racine: RACINE });
   if (lot.niveau === 1) process.exit(0); // documents seuls : rien d'autre à éprouver.
 
+  // **LE DOCUMENT DE RETOUR DU LOT — 17 décembre 2026.** Sa demande : *« être
+  // sûr que lorsque je demande une correction puis une vérification, il n'y
+  // ait aucun oubli »*. La poussée sur « main » est le moment de la livraison :
+  // c'est là, et pas à la fin d'un tour, qu'un lot de code doit porter son
+  // document, ses listes tirées du code et sa revue indépendante
+  // (`_document-de-retour.mjs`). Il se lit dans l'arbre, comme le reste du
+  // lot. Ses manques se disent avec les autres refus : savoir tout ce qui
+  // manque vaut mieux que l'apprendre poussée après poussée.
+  const retour = retourDuLot(fichiersDuLot, (chemin) => {
+    const entier = path.join(RACINE, chemin);
+    return existsSync(entier) ? readFileSync(entier, "utf8") : null;
+  });
+  const sansRetour = retour.complet ? [] : ["", ...messageDuRetour(retour)];
+
   const base = baseDuLot(RACINE);
   const verdict = lireVerdict();
   // **`main` a-t-il vraiment avancé depuis la mesure ?** Sans cette question,
@@ -305,6 +326,10 @@ process.stdin.on("end", () => {
     reponses: lireLesReponses(),
     base,
   });
+  if (suffit && !retour.complet) {
+    console.error(["Poussée sur « main » refusée : le document de retour du lot manque ou n'est pas complet.", ...sansRetour].join("\n"));
+    process.exit(2);
+  }
   if (suffit) {
     // Ce qu'on tolère se DIT : un rouge qui passe en silence redeviendrait
     // invisible, et c'est exactement la faute qu'on reproche à une liste.
@@ -349,6 +374,7 @@ process.stdin.on("end", () => {
         "",
         "Sans rencontre, il repose le verdict tel quel et la fusion s'ouvre.",
         "Avec rencontre, il rejoue CES fichiers-là, et rien d'autre.",
+        ...sansRetour,
       ].join("\n")
     );
     process.exit(2);
@@ -402,8 +428,8 @@ process.stdin.on("end", () => {
       "Le niveau se CALCULE sur le diff — plancher, rayon d'impact, gravité —,",
       "jamais sur ce qu'on en pense (.claude/rules/testing.md). Pousser sur la",
       "branche de session reste libre : c'est la fusion vers « main » qui attend.",
+      ...sansRetour,
     ].join("\n")
   );
   process.exit(2);
-});
 }

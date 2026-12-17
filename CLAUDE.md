@@ -40,17 +40,39 @@ de ce fichier.
    de mémoire**, et la commande s'écrit avec son résultat. Le 17 décembre, un
    prompt a listé 8 PDF, puis 24 : le code en sortait davantage, et c'est lui
    qui a dû demander deux fois « t'es sûr ? ».
+5. **Avant de dire « fini », une revue indépendante** : le skill
+   `revue-des-oublis` (`.claude/skills/revue-des-oublis/SKILL.md`, la seule
+   place où vit sa consigne). Un second agent, qui ne voit ni la conversation
+   ni les conclusions, reçoit sa demande telle qu'il l'a écrite, le diff et les
+   inventaires, et n'a qu'une mission : trouver ce qui a été oublié. Une revue
+   par lot de code, à la fin. Chaque trouvaille se vérifie (un relecteur se
+   trompe aussi), puis se corrige ou s'écarte avec sa raison, dans le document
+   de retour.
 
-**Ce qui la tient aujourd'hui :** `scripts/test-pas-de-doublon.ts` (batterie :
+**Ce qui la tient :** `scripts/test-pas-de-doublon.ts` (batterie :
 un nom de fonction exportée, un seul fichier de `src/`, et une dette qui ne
 fait que baisser), `scripts/garde-doublons.mjs` (avertit à l'écriture),
 `scripts/rappel-racine.mjs` (la rappelle dès qu'il signale un défaut, avec ou
 sans « corrige »), `scripts/test-pas-de-pansement.ts`, et `npm run niveau`.
 L'inventaire de ce qui reste : `docs/doublons-et-rustines.md`.
 
-**Ce qui ne la tient PAS encore :** rien n'oblige à vérifier ailleurs après
-chaque modification, ni ne relit un lot avant qu'il soit dit fini. Le lot qui
-doit le faire est décrit dans `docs/prompt-aucun-oubli.md`.
+**Et le moment de la livraison** (17 décembre 2026, `docs/lot-aucun-oubli.md`) :
+`garde-fusion-main.mjs` refuse la poussée sur `main` d'un lot de code (niveau 2
+ou 3) dont le document de retour `docs/lot-<nom>.md` manque ou n'a pas sa forme
+(§2 bis, `scripts/_document-de-retour.mjs`). Un lot de documents seuls n'en a
+pas besoin. Il ne bloque jamais une fin de tour : une session s'arrête pour
+poser une question, elle n'a pas à écrire un document à moitié.
+
+**Ce qu'aucun contrôle ne tient, et qui reste au jugement :** la forme se
+vérifie, pas la qualité. Une commande peut être la mauvaise, une liste
+incomplète, une demande mal recopiée. Ce qui se garantit, c'est que chaque
+oubli soit cherché avec une méthode ; ce qui ne se voit que sur son téléphone,
+avec ses données, reste à lui de le trouver. **La mesure le dit** : chaque
+document porte « trouvé par la revue » et « trouvé par le patron après
+livraison », la seconde remplie par la session qui corrige un oubli qu'il a
+signalé sur un lot livré, dans le document de CE lot. Si elle ne tombe pas à
+zéro en trois lots, la parade ne marche pas, et on le lui dit :
+`grep -H "trouvé par le patron après livraison" docs/lot-*.md`.
 
 @AGENTS.md
 @.claude/rules/testing.md
@@ -100,10 +122,6 @@ jamais.*
     recherche vide n'est pas une absence. C'est ainsi qu'on lui a annoncé à tort
     la disparition de la porte du devis (14 septembre 2026). Si l'écran ne peut
     pas s'ouvrir ici, on dit « pas vérifiable ICI » — jamais une affirmation.
-11. **Toute correction se fait à la racine et sans doublon, qu'il écrive « à
-    la racine » ou non.** C'est LA PREMIÈRE RÈGLE, en tête de ce fichier,
-    avec ce qui la tient et ce qui ne la tient pas encore.
-
 **Ce qui ne dépend pas de la bonne volonté** : `scripts/garde-fusion-main.mjs`
 calcule le niveau de risque sur le diff et refuse une poussée vers `main` dont
 le contrôle n'a pas été joué au vert sur cet état de l'arbre — **ou qui porte
@@ -503,9 +521,27 @@ et pourquoi, ce qui a été refusé et ce qu'il aurait coûté, les chiffres exa
 de la batterie, et ce qui reste ouvert — avec qui peut le trancher.
 
 **La colonne « ce que la correction a supprimé » est obligatoire** (16 décembre
-2026, invariant 11). Une correction à la racine remplace du code ; si la case
+2026, la première règle). Une correction à la racine remplace du code ; si la case
 est vide, elle dit pourquoi rien n'avait à partir. C'est elle qui montre, à lui
 comme à la session suivante, qu'on n'a pas posé une couche de plus.
+
+**ET CINQ SECTIONS, CONTRÔLÉES À LA POUSSÉE SUR `main` — 17 décembre 2026.**
+Sa demande : *« être sûr que lorsque je demande une correction puis une
+vérification, qu'il n'y ait aucun oubli »*. Le document d'un lot de code se
+nomme `docs/lot-<nom>.md` et porte, en plus de ce qui précède :
+
+| Section | Ce qu'elle porte |
+|---|---|
+| `## La demande` | sa demande, telle qu'il l'a écrite, mot pour mot |
+| `## Les inventaires` | chaque liste (fichiers, écrans, PDF, appelants), avec la commande qui l'a tirée du code et son nombre |
+| `## Ce que chaque modification peut casser ailleurs` | par modification : le même défaut ailleurs (sa commande), qui emploie ce qui a été touché (sa commande), et ce qui y a été joué |
+| `## La revue indépendante` | ce que le skill `revue-des-oublis` a cherché, ce qu'il a trouvé, ce que la session en a fait |
+| `## La mesure` | « trouvé par la revue : N » et « trouvé par le patron après livraison : N » |
+
+`garde-fusion-main.mjs` en contrôle la forme (`scripts/_document-de-retour.mjs`),
+et son refus montre le gabarit à remplir. Il ne lit que le document du lot,
+jamais les anciens ; une barre dans une commande s'écrit `\|`. Modèle :
+`docs/lot-aucun-oubli.md`, le premier à les porter.
 
 **Ce qui a été dit et se révèle faux s'y corrige NOIR SUR BLANC.** Deux verdicts
 du lot 2 étaient inexacts ; les écrire a eu plus de valeur que les six points
