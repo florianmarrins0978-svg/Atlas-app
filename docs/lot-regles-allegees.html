@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les règles du dépôt allégées</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-règles-du-dépôt-allégées">Les règles du dépôt allégées</h1>
+<p>17 décembre 2026. Branche <code>claude/busy-galileo-rdhf5h</code>.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Ce qu'une session relit avant chaque demande</td>
+<td><strong>2 545 lignes, 397 maintenant</strong> (145 072 octets, 20 712 : environ 40 000 jetons, 5 800)</td>
+<td><code>wc -lc</code> sur les six fichiers chargés, avant (<code>origin/main</code>) et après</td>
+</tr>
+<tr>
+<td>Ses quinze suppressions</td>
+<td>faites</td>
+<td>le tableau « Ses choix, un par un »</td>
+</tr>
+<tr>
+<td>La version courte</td>
+<td>faite : chaque règle gardée en une à trois lignes, son histoire laissée à git et à <code>CHANGELOG.md</code></td>
+<td><code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.claude/rules/*.md</code></td>
+</tr>
+<tr>
+<td>La règle 20 (ses coordonnées)</td>
+<td>passée dans la mémoire de Claude Code (la note <code>entreprise-cause</code>) ; <code>CLAUDE.md</code> §0 bis y renvoie, et à <code>EDITEUR</code> dans le code</td>
+<td><code>src/lib/attestation-caisse.ts:22</code> cite §0 bis : la section reste pour que ce renvoi tienne</td>
+</tr>
+<tr>
+<td>Ses deux notes de mémoire (103, 104)</td>
+<td>effacées</td>
+<td><code>memory_delete</code> : « Removed: 2 of 2 »</td>
+</tr>
+<tr>
+<td>La seconde passe, sur sa délégation</td>
+<td>sur ses quinze propositions : huit retirées (deux en partie), sept gardées (dont l'invariant 4, raccourci)</td>
+<td>le tableau « La seconde passe »</td>
+</tr>
+<tr>
+<td>Les règles de l'arrosage</td>
+<td>intactes</td>
+<td><code>git diff --stat origin/main -- .claude/rules/arrosage.md</code> : vide</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>De <code>CLAUDE.md</code> : 1 553 lignes. Les récits (« sa colère du… », les leçons, les tableaux d'exemples) sont partis ; ils restent dans git et dans <code>CHANGELOG.md</code>.</li>
+<li>De <code>AGENTS.md</code> : 137 lignes ; de <code>.claude/rules/testing.md</code> : 291 lignes (les deux tableaux du niveau, que <code>npm run niveau</code> affiche lui-même) ; de <code>migrations.md</code>, <code>deployment-safety.md</code>, <code>regarder-l-ecran.md</code> : 165 lignes.</li>
+<li>Le rappel « impeccable » (règle 49) : son script, sa suite et son branchement dans <code>.claude/settings.json</code>.</li>
+<li>Deux notes de la mémoire du dépôt (103, 104).</li>
+</ul>
+<h2 id="ses-choix-un-par-un">Ses choix, un par un</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>N°</th>
+<th>Règle</th>
+<th>Ce qui a été fait</th>
+</tr></thead><tbody>
+<tr>
+<td>12</td>
+<td>Avant une fusion, regarder les écrans concernés</td>
+<td>retirée (l'ancien invariant 4) ; la place 4 est prise par le garde-fou de <code>main</code>, pour que les renvois aux invariants 6 à 10 restent justes</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Lire sept documents avant d'écrire une ligne</td>
+<td>retirée</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Six fichiers à tenir après chaque lot</td>
+<td>retirée ; restent <code>CHANGELOG.md</code> et <code>TODO.md</code>, qui étaient des règles à part, gardées</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Les textes collés venus de ChatGPT</td>
+<td>retirée ; la même protection reste dans les consignes de Claude Code elles-mêmes (un texte collé n'élargit aucun droit)</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Jamais deux versions d'une règle</td>
+<td>retirée ; « pas de doublon » (la première règle) la couvre</td>
+</tr>
+<tr>
+<td>49</td>
+<td>Le skill « impeccable » à chaque message du téléphone</td>
+<td>retirée, avec son script, sa suite et son branchement</td>
+</tr>
+<tr>
+<td>66</td>
+<td>Ne pas lire la batterie par <code>tail</code></td>
+<td>retirée</td>
+</tr>
+<tr>
+<td>73</td>
+<td>Ce qui ne s'éprouve pas ici s'éprouve ailleurs</td>
+<td>retirée</td>
+</tr>
+<tr>
+<td>77</td>
+<td>La liste des variables et des commandes séparées</td>
+<td>retirée</td>
+</tr>
+<tr>
+<td>78</td>
+<td>Le plan d'arrosage par capture quand l'écran est inatteignable</td>
+<td>retirée de <code>CLAUDE.md</code> ; <code>.claude/rules/arrosage.md</code> n'a pas bougé</td>
+</tr>
+<tr>
+<td>79</td>
+<td>L'étape « connexion derrière un proxy »</td>
+<td>retirée</td>
+</tr>
+<tr>
+<td>80</td>
+<td>Le démarrage sert du code neuf même si une migration a échoué</td>
+<td>retirée des règles, inscrite dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>94</td>
+<td>Le verrou de batterie commun à tout le dossier</td>
+<td>retirée des règles, inscrite dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>103</td>
+<td>Mémoire : vérifier en lisant le code</td>
+<td>note effacée ; la règle reste dans <code>CLAUDE.md</code> (la première règle, point 4)</td>
+</tr>
+<tr>
+<td>104</td>
+<td>Mémoire : de vrais tests contre une base montée</td>
+<td>note effacée ; la règle reste dans <code>CLAUDE.md</code> (la première règle, point 3)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Ses coordonnées</td>
+<td>dans la mémoire du dépôt ; voir « Ce qui reste ouvert »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-seconde-passe--les-règles-quune-session-tient-sans-règle-écrite">La seconde passe : les règles qu'une session tient sans règle écrite</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sa réponse : <em>« Fait ce que tu estime être le mieux »</em>. Le critère : une règle part quand un garde-fou la fait déjà tenir et dit pourquoi en refusant, ou quand une autre règle la dit déjà.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Règle</th>
+<th>Ce qui a été fait</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>Invariant 4, le garde-fou de <code>main</code></td>
+<td>raccourci à une ligne, gardé</td>
+<td>le garde-fou refuse seul et dit quoi faire (<code>scripts/garde-fusion-main.mjs:383-434</code>) ; mais retirer la place décalerait les invariants 6 à 10, cités neuf fois dans le code</td>
+</tr>
+<tr>
+<td>Les deux tableaux du niveau (<code>testing.md</code>)</td>
+<td>retirés</td>
+<td><code>npm run niveau</code> affiche le niveau, la raison et le contrôle exigé (<code>scripts/dire-le-niveau.mjs:27-31</code>)</td>
+</tr>
+<tr>
+<td>Le travail non enregistré</td>
+<td>retiré</td>
+<td><code>scripts/garde-travail-non-enregistre.mjs</code> refuse le geste</td>
+</tr>
+<tr>
+<td><code>FLUSHALL</code>, <code>FLUSHDB</code> sans <code>-n</code></td>
+<td>retiré</td>
+<td><code>scripts/garde-redis-des-autres.mjs</code> refuse et donne la bonne commande</td>
+</tr>
+<tr>
+<td>Ni point médian ni tiret</td>
+<td><strong>gardé</strong>, en une ligne</td>
+<td>retiré d'abord ; la revue a montré que le refus de <code>scripts/garde-tirets.mjs:68</code> renvoie à <code>CLAUDE.md</code> §3 pour l'expliquer</td>
+</tr>
+<tr>
+<td>« Ne jamais présenter une commande non vérifiée comme sûre » (<code>AGENTS.md</code>)</td>
+<td>retiré</td>
+<td>la première règle, point 3 : « ce qui n'a pas été vérifié se dit pas vérifié »</td>
+</tr>
+<tr>
+<td>La batterie en arrière-plan, jamais <code>nohup</code></td>
+<td>retiré ; la ligne sur Chromium reste</td>
+<td>Claude Code dans le nuage le fait de lui-même ; le chemin de Chromium, non</td>
+</tr>
+<tr>
+<td>« Parcourir soi-même ce qu'on lui transmet »</td>
+<td>retiré ; « un contrôle doit savoir échouer » reste</td>
+<td>l'invariant 1 dit la première moitié ; la seconde n'est dite nulle part ailleurs</td>
+</tr>
+<tr>
+<td>« Ne rien lui demander d'essayer tant que ce n'est pas vert »</td>
+<td>retiré</td>
+<td>invariant 1 et « rien n'est livré tant que ce n'est pas sur <code>main</code> »</td>
+</tr>
+<tr>
+<td>« <code>git log</code>, <code>git status</code> » (§1)</td>
+<td>retiré</td>
+<td>geste d'office de toute session ; « le code fait foi, la documentation se corrige » est <strong>gardé</strong> : cinq fichiers y renvoient (<code>git grep -n "pire qu.absente|le code fait foi" -- scripts src</code>)</td>
+</tr>
+<tr>
+<td>« Le contrôle de son niveau » (§5, première ligne)</td>
+<td>retiré</td>
+<td><code>testing.md</code> le dit, en une ligne</td>
+</tr>
+<tr>
+<td><code>pkill</code> par motif</td>
+<td><strong>gardé</strong></td>
+<td>sur son PC, hors du mode automatique, rien n'empêche une session de tuer le serveur d'une autre</td>
+</tr>
+<tr>
+<td>Les commentaires disent pourquoi</td>
+<td><strong>gardé</strong></td>
+<td>une session ne le fait pas d'elle-même</td>
+</tr>
+<tr>
+<td>§5 ter, chercher avant de dire « impossible »</td>
+<td><strong>gardé</strong></td>
+<td>quatre fichiers y renvoient (<code>grep -rn "§5 ter" src scripts</code>)</td>
+</tr>
+<tr>
+<td>Les rappels automatiques <code>rappel-racine</code> et <code>rappel-regarder-l-ecran</code></td>
+<td><strong>gardés</strong></td>
+<td>ils ne coûtent rien tant qu'ils se taisent, et chacun vise une faute qu'il a reprochée plusieurs fois ; les retirer ne raccourcit pas la lecture du début de session, qui était sa plainte</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>je pense que il y a trop de règles dans ce dossier pour cette application, et que du coup déjà avant de faire ce que je vous demande, vous êtes obligé de relire toutes les règles et ça prend énormément de tokens, et je pense que vous vous perdez dans toutes les règles qu'il y a. Si tu es d'accord avec moi, il faudrait que tu me fasses un petit document et tu me listes toutes les règles que vous avez notées et que vous relisez à chaque fois. Et tu me mets la possibilité de te les valider ou non. Comme ça, moi, je vais faire une sélection de celles qu'on garde et de celles qu'on vire. Celles que je te valide via le petit document que tu vas me donner, tu les gardes, et les autres, je voudrais que tu les supprimes pour alléger un peu les règles du dossier. Qu'est-ce que tu en penses ?</blockquote>
+<p>Puis ses choix : « Version courte : oui », quinze règles à supprimer (12, 21, 26, 29, 36, 49, 66, 73, 77, 78, 79, 80, 94, 103, 104), « Tout le reste est gardé », et « La 20 on peux pas la supprimer et la garder dans la mémoire plutôt que dans une règle ? ». Puis : « Si certaine règle tu pense que les session peuvent le faire sans avoir de règle proposé moi de les supprimer aussi ». Puis, aux quinze propositions : « Fait ce que tu estime être le mieux ».</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>fichiers relus à chaque session</td>
+<td><code>grep -c "^@" CLAUDE.md</code> (plus <code>CLAUDE.md</code> lui-même)</td>
+<td>6</td>
+</tr>
+<tr>
+<td>lignes de ces six fichiers, avant</td>
+<td><code>git show origin/main:&lt;fichier&gt; | wc -l</code></td>
+<td>2545</td>
+</tr>
+<tr>
+<td>lignes de ces six fichiers, après</td>
+<td><code>wc -l CLAUDE.md AGENTS.md .claude/rules/{testing,migrations,deployment-safety,regarder-l-ecran}.md</code></td>
+<td>397</td>
+</tr>
+<tr>
+<td>règles de la page de tri (son choix)</td>
+<td>la page publiée, ses identifiants <code>p1</code> à <code>n2</code></td>
+<td>104</td>
+</tr>
+<tr>
+<td>citations de <code>CLAUDE.md</code> entre guillemets absentes des règles</td>
+<td>un script Python sur <code>git grep -n -E "CLAUDE\.md|AGENTS\.md" -- scripts .claude src</code></td>
+<td>51, dont 6 visent une règle retirée (dans <code>src/</code>, <code>TODO.md</code>) ; les autres sont des libellés d'écran ou des paraphrases</td>
+</tr>
+<tr>
+<td>suites qui lisent ces fichiers ou les branchements</td>
+<td><code>grep -rlE "\"(CLAUDE|AGENTS)\.md\"|rules\", ?\"|settings\.json\"" scripts/<em>.ts scripts/</em>.mjs</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>sections de <code>CLAUDE.md</code> citées dans le code</td>
+<td><code>grep -rhoE "CLAUDE\.md.? ?§ ?[0-9]+(\.[0-9]+)?( (bis|ter|quater|quinquies|sexies|septies))?" src scripts .claude | sort -u</code></td>
+<td>26</td>
+</tr>
+<tr>
+<td>renvois aux numéros d'invariant</td>
+<td><code>grep -rnoE "invariants? [0-9]+( et [0-9]+)?" src scripts .claude</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>chemins cités entre accents graves que la mémoire contrôle</td>
+<td><code>node scripts/verifier-memoire.mjs</code></td>
+<td>0 mort</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>CLAUDE.md</code> réécrit, ses sections gardées</td>
+<td><code>grep -rhoE "CLAUDE\.md.? ?§ ?[0-9]+(\.[0-9]+)?…" src scripts .claude</code> : 26 sections citées ; §1.0 (3 renvois, corrigés en §1) ; §10, §217, §3 quinquies déjà absentes sur <code>origin/main</code> ; deux renvois à §2 bis parlaient de la règle de ChatGPT (celui de <code>scripts/</code> corrigé, celui de <code>src/</code> dans <code>TODO.md</code>)</td>
+<td><code>grep -rlE "\"CLAUDE\.md\"" scripts/<em>.ts scripts/</em>.mjs</code> : 3 lecteurs</td>
+<td><code>node scripts/verifier-memoire.mjs</code>, <code>npx tsx scripts/test-rappel-racine.ts</code> (12 verts), <code>npx tsx scripts/test-rapport-espace.ts</code> (18 verts)</td>
+</tr>
+<tr>
+<td>Invariant 4 raccourci, les autres numéros gardés</td>
+<td><code>grep -rnoE "invariants? [0-9]+" src scripts .claude</code> : 9 renvois, aux invariants 6 à 11 ; le 7 et le 10 relus, même sens qu'avant</td>
+<td><code>grep -rn "invariant 4" src scripts .claude</code> : 0</td>
+<td>lu, <code>scripts/test-fermeture-compte-db.ts:45</code>, <code>scripts/_devis-et-facture.ts:67</code>, <code>scripts/_document-de-retour.mjs:149</code></td>
+</tr>
+<tr>
+<td><code>.claude/rules/testing.md</code> réduit à trois lignes</td>
+<td><code>grep -rn "testing.md" scripts</code> : 10 citations, toutes en commentaire ou en chemin</td>
+<td><code>grep -n "testing.md" scripts/test-garde-fusion-main.ts</code> : 2, qui jugent le chemin, pas le contenu</td>
+<td><code>npx tsx scripts/test-garde-fusion-main.ts</code> : 95 verts</td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code> réécrit, le bloc de Next.js gardé mot pour mot</td>
+<td><code>grep -n "next dev" node_modules/next/dist/server/lib/generate-agent-files.js</code> : le bloc qu'il réécrit</td>
+<td><code>grep -rlE "\"AGENTS\.md\"" scripts</code> : 1 (<code>verifier-memoire.mjs</code>)</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : vert</td>
+</tr>
+<tr>
+<td>Le rappel « impeccable » retiré, avec sa suite</td>
+<td><code>grep -rn "rappel-impeccable" . --include=<em>.md --include=</em>.json --include=<em>.mjs --include=</em>.ts</code> : il restait deux chemins dans <code>CHANGELOG.md:886</code>, mis en prose</td>
+<td><code>grep -n "rappel" .claude/settings.json</code> : 4 rappels branchés, plus celui-là</td>
+<td><code>npx tsx scripts/test-pas-de-code-mort.ts</code> (vert), <code>npx tsx scripts/test-rappel-panne.ts</code>, <code>test-rappel-arrosage.ts</code>, <code>test-rappel-regarder-l-ecran.ts</code>, <code>test-rappel-racine.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>CLAUDE.md</code> §2 bis : sa phrase « sans avoir besoin de te le demander »</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : la réécriture l'avait coupée sur deux lignes, et le contrôle ne la trouvait plus ; remise sur une ligne</td>
+<td><code>grep -n "RAPPELS_ATTENDUS" scripts/verifier-memoire.mjs</code></td>
+<td><code>node scripts/verifier-memoire.mjs</code> : vert</td>
+</tr>
+<tr>
+<td><code>.claude/settings.json</code> : un branchement de moins</td>
+<td><code>python3 -m json.tool .claude/settings.json</code> : JSON valide</td>
+<td><code>grep -rl "settings.json" scripts</code> : <code>test-garde-doublons.ts</code> y lit son branchement</td>
+<td><code>npx tsx scripts/test-garde-doublons.ts</code> : 10 verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, sur le diff et les trois premières sections : treize trouvailles, toutes relues dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les règles gardées, comparées aux nouveaux fichiers (<code>git show origin/main:CLAUDE.md</code>)</td>
+<td>1. « la maquette reste, même écartée » a disparu sans qu'il l'ait choisie ; <code>.claude/skills/atlas-code-health/SKILL.md:237</code> y renvoie</td>
+<td>corrigé : la phrase revient en une ligne au §3 bis ; lu <code>git show origin/main:CLAUDE.md | sed -n 780,786p</code></td>
+</tr>
+<tr>
+<td>les renvois des messages de refus (<code>grep -n "CLAUDE.md" scripts/garde-*.mjs</code>)</td>
+<td>2. le refus de <code>scripts/garde-tirets.mjs:68</code> renvoie à §3 pour la règle des tirets, retirée par la seconde passe</td>
+<td>corrigé : la règle revient en une ligne au §3 ; lu <code>scripts/garde-tirets.mjs:64-70</code></td>
+</tr>
+<tr>
+<td>idem (<code>grep -n "règle B" scripts/verifier-memoire.mjs</code>)</td>
+<td>3. « <code>CLAUDE.md</code> §6, règle B » : le §6 n'a plus de règle B</td>
+<td>corrigé en « §6 », deux endroits ; lu <code>scripts/verifier-memoire.mjs:79</code> et <code>:105</code></td>
+</tr>
+<tr>
+<td>idem (<code>scripts/_document-de-retour.mjs</code>)</td>
+<td>4. « documents seuls… (la première règle) » : c'est le §2 bis qui le dit</td>
+<td>corrigé en « §2 bis » ; lu <code>scripts/_document-de-retour.mjs:280</code></td>
+</tr>
+<tr>
+<td>les skills (<code>grep -rn "CLAUDE.md|AGENTS.md" .claude/skills</code>)</td>
+<td>5. deux skills citent des phrases retirées (« jamais de règle dupliquée », « rien n'est acté valide »)</td>
+<td>corrigé : renvoi à la première règle et à l'invariant 1 ; lu <code>.claude/skills/atlas-code-health/SKILL.md:150</code>, <code>.claude/skills/verification-before-completion/SKILL.md:8</code></td>
+</tr>
+<tr>
+<td><code>grep -rnE "§ ?1\.0" src scripts .claude</code></td>
+<td>6. trois renvois à §1.0, sous-section retirée ; mon inventaire l'avait manqué (ma commande écrasait « .0 »)</td>
+<td>corrigé en « §1 », qui porte la même règle ; lu <code>scripts/ouvrir-session.mjs:20</code>, <code>scripts/_temoin-de-main.mjs:11</code>, <code>scripts/test-garde-fusion-main.ts:916</code></td>
+</tr>
+<tr>
+<td><code>git grep -nE "§ ?0 bis" -- TODO.md src</code></td>
+<td>7. trois renvois disent ses coordonnées « dans le §0 bis » ; « la mémoire du dépôt » y désignait autre chose qu'au §2</td>
+<td>corrigé en partie : §0 bis dit « la mémoire de Claude Code » et renvoie aussi à <code>EDITEUR</code> (<code>src/lib/attestation-caisse.ts:22</code>) ; les deux lignes de <code>TODO.md</code> sont de l'histoire, laissées</td>
+</tr>
+<tr>
+<td><code>git grep -nE "jamais de règle dupliquée|le code fait foi|pire qu.absente" -- scripts src .claude</code></td>
+<td>8. « préexistant » faux dans <code>TODO.md</code> ; d'autres renvois devenus faux : « jamais de règle dupliquée » (10), « le code fait foi » (5)</td>
+<td>corrigé : « le code fait foi » revient en une ligne au §1 ; les quatre de <code>scripts/</code> et celui du skill repointés ; les cinq de <code>src/</code> et <code>reprise-des-prix.ts</code> inscrits dans <code>TODO.md</code> (niveau 3)</td>
+</tr>
+<tr>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>9. le document disait 15 fichiers, il y en avait 12</td>
+<td>corrigé, recompté par <code>git diff --name-only origin/main...HEAD | wc -l</code> après le dernier commit</td>
+</tr>
+<tr>
+<td>la commande de l'inventaire des sections (<code>docs/lot-regles-allegees.md</code>, « Les inventaires »)</td>
+<td>10. coupée par « … », elle ne se rejouait pas</td>
+<td>corrigé : la commande entière, rejouée (<code>grep -rhoE … | sort -u</code> : 26)</td>
+</tr>
+<tr>
+<td><code>ls docs/lot-regles-allegees.*</code></td>
+<td>11. pas de page</td>
+<td>corrigé : <code>node scripts/md-en-page.mjs docs/lot-regles-allegees.md</code></td>
+</tr>
+<tr>
+<td><code>sed -n 52,63p README.md</code></td>
+<td>12. le README disait encore « tenue à jour après chaque lot » pour sept fichiers</td>
+<td>corrigé : <code>TODO.md</code> et <code>CHANGELOG.md</code>, renvoi à <code>CLAUDE.md</code> §2 ; lu <code>README.md:52-56</code></td>
+</tr>
+<tr>
+<td><code>grep -n "schéma qu'il suppose|monter-base-locale" CLAUDE.md .claude/rules/*.md</code></td>
+<td>13. trois phrases écrites deux fois (invariants 6, 8, 9 et leurs fichiers ; la base à monter)</td>
+<td>corrigé : les fichiers de règles ne répètent plus l'invariant ; le §5 ne redit plus comment monter la base ; lu <code>.claude/rules/deployment-safety.md:5-13</code>, <code>.claude/rules/migrations.md:5-7</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>six règles cochées « garder » absentes (44, 61, 65, 70, 89, 98, et 63 en partie) ; la lecture de la note <code>entreprise-cause</code> depuis son PC ; les suites</td>
+<td>les six sont celles de la seconde passe qu'il a déléguées (le tableau « La seconde passe ») ; la 44 est revenue (trouvaille 2). Son PC : pas vérifiable ICI. Les suites : jouées par la session, « Les contrôles » ; lu <code>TODO.md:7-14</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>À remplir après le contrôle de niveau 2.</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 13</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La règle 20</strong> : la mettre en mémoire allège la lecture, mais ne cache rien. Son adresse et son téléphone sont aussi dans le code (<code>src/server/documents-legaux/versions.ts</code>, <code>src/lib/attestation-caisse.ts</code>) et dans l'historique de git, sur un dépôt public. Pas vérifié : qu'une session lancée sur son PC lise la mémoire du dépôt.</li>
+<li>Les deux points sortis des règles (le démarrage qui sert du code neuf après une migration en échec ; le verrou de batterie unique) sont dans <code>TODO.md</code>, en attente de sa décision.</li>
+<li>Deux commentaires renvoient à l'ancien §2 bis (<code>src/lib/reprise-des-prix.ts</code>, <code>scripts/test-bourrage-porte-derobee-e2e.ts</code>) : le premier touche l'argent, donc le niveau 3 ; inscrit dans <code>TODO.md</code>.</li>
+</ul>
+</main>
+</body>
+</html>

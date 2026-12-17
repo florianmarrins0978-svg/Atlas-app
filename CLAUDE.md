@@ -61,10 +61,14 @@ Elle passe avant tout le reste, qu'il l'écrive ou non.
 
 ## 0 bis. Son entreprise
 
-Ses coordonnées sont dans la mémoire du dépôt (la note `entreprise-cause`).
+Ses coordonnées sont dans la mémoire de Claude Code (la note `entreprise-cause`),
+hors du dépôt ; l'éditeur imprimé sur ses documents : `EDITEUR`,
+`src/lib/attestation-caisse.ts`.
 
 ## 1. Reprendre le travail
 
+- Si la documentation et le code divergent, le code fait foi et la documentation
+  se corrige : une documentation périmée est pire qu'absente.
 - **Une planche qu'on s'apprête à lui redemander se vérifie d'abord dans le
   code** : son repère dans `src/`, et l'écran qui la monte. Un titre de
   `TODO.md` ne prouve rien (`scripts/test-todo-sans-titre-menteur.ts`).
@@ -148,7 +152,9 @@ consigne du 26 août 2026 :
 - Le moins de mots possible : un écran montre, il n'explique pas.
 - Une demande d'affichage change le texte, jamais la place ; si une répétition
   apparaît, c'est le mot en trop qui part.
-- Les conditions générales publiées ne changent qu'avec une nouvelle version.
+- Ni point médian ni tiret entre deux mots : des phrases
+  (`scripts/garde-tirets.mjs`). Les conditions générales publiées ne changent
+  qu'avec une nouvelle version.
 - L'application s'appelle **Cause** dans tout ce qu'il lit, noms des fichiers
   qu'il télécharge compris ; les noms internes gardent `atlas`
   (`scripts/test-nom-cause.ts`).
@@ -159,7 +165,8 @@ consigne du 26 août 2026 :
 ## 3 bis. Les maquettes
 
 - Une demande d'apparence ou de geste se dessine d'abord ; `src/` ne se touche
-  qu'une fois la maquette choisie.
+  qu'une fois la maquette choisie. Une maquette écartée reste : elle raconte le
+  chemin.
 - Une planche à regarder vit dans `appli/`, avec son lien dans
   `appli/essais.html` : seul `appli/` est publié.
 - Lui donner l'adresse entière
@@ -243,9 +250,9 @@ sauvegarde n'est pas une permission (`scripts/test-verdict-port.ts`).
   base sous `atlas_app` : les suites navigateur traversent la RLS.
 - Un contrôle doit savoir échouer (le voir rouge sur l'état dégradé), accuser
   le bon coupable, et refuser de conclure sur une mesure de zéro.
-- Monter la base : `source scripts/monter-base-locale.sh`. Migrer toujours sous
-  le rôle propriétaire (`DATABASE_URL="$DATABASE_ADMIN_URL" npm run db:migrate`),
-  jamais sous `postgres`.
+- Migrer toujours sous le rôle propriétaire
+  (`DATABASE_URL="$DATABASE_ADMIN_URL" npm run db:migrate`), jamais sous
+  `postgres`.
 
 ## 5 bis. Un contrôle fixe la règle, pas le libellé
 

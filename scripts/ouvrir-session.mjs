@@ -17,7 +17,7 @@ import { RACINE, SOUS_WINDOWS, worktreesExistants } from "./preparer-sessions.mj
  * choisir lequel, d'y aller, et de se souvenir duquel était pris. Trois gestes
  * à répéter cinq fois par soirée, et une erreur possible à chaque fois : deux
  * sessions dans le même dossier, c'est-à-dire exactement la panne que les
- * dossiers venaient supprimer (`CLAUDE.md` §1.0).
+ * dossiers venaient supprimer (`CLAUDE.md` §1).
  *
  *     npm run session          # et c'est tout, où qu'on soit dans le dépôt
  *

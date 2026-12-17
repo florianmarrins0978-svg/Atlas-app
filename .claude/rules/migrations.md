@@ -2,10 +2,9 @@
 
 Importé par `CLAUDE.md` (invariants 6 et 7).
 
-- **Une migration de données** (`UPDATE`, `DELETE`, backfill, contrainte posée
-  sur des lignes existantes) s'éprouve sur une base habitée : une base vide la
-  rend verte par construction. Modèle :
-  `scripts/test-migration-0087-base-habitee.ts`.
+- Est une migration de données : `UPDATE`, `DELETE`, backfill, contrainte posée
+  sur des lignes existantes. Une base vide la rend verte par construction.
+  Modèle : `scripts/test-migration-0087-base-habitee.ts`.
 - **Sous FORCE RLS, `atlas_owner` ne voit aucune ligne sans contexte** (il n'a
   pas `BYPASSRLS`) : un `UPDATE` touche zéro ligne, sans erreur. Avant d'en
   écrire un : `grep -rn "FORCE ROW LEVEL SECURITY" drizzle/ | grep <la_table>`.

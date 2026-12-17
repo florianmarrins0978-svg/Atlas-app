@@ -913,7 +913,7 @@ try {
   // vert, `main` qui avance dessous, la fusion — et ce que le garde-fou
   // annonce alors. Un dépôt d'essai, et non celui-ci, parce qu'il faut faire
   // bouger `main` pour de bon, ce qu'on ne fait pas dans l'arbre d'une session
-  // voisine (`CLAUDE.md` §1.0).
+  // voisine (`CLAUDE.md` §1).
   cas("main qui avance sous un lot vert ne redemande JAMAIS la batterie", () => {
     const d = mkdtempSync(path.join(tmpdir(), "atlas-fusion-"));
     const g = (...a: string[]) => execFileSync("git", ["-C", d, ...a], { stdio: "ignore" });

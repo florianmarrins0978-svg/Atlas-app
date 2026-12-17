@@ -6,10 +6,11 @@
 
 | | |
 |---|---|
-| fait | 2 545 lignes de règles lues à chaque session, 391 maintenant (145 072 octets, 20 512) ; ses quinze suppressions, puis celles qu'il a déléguées |
+| fait | 2 545 lignes de règles lues à chaque session, 397 maintenant (145 072 octets, 20 712) ; ses quinze suppressions, puis celles qu'il a déléguées |
 | ouvert, retiré des règles sur sa décision | **le démarrage de son espace sert le code neuf même si une migration a échoué** : il construit et bascule sans lire leur verdict ; seule la fiche le dit. Le mécanisme sûr (migrations vertes, puis construction, puis bascule ; sinon l'ancienne version continue de servir) attend sa décision |
 | ouvert, retiré des règles sur sa décision | **le verrou de la batterie est un seul fichier à la racine** (`.atlas-batterie-en-cours.json`) : deux ateliers ne peuvent pas mesurer en même temps. Ne jamais forcer le verrou d'une autre session (`rendre --force` efface sa mesure) |
-| ouvert, préexistant | deux commentaires renvoient à l'ancien `CLAUDE.md` §2 bis (les textes venus de ChatGPT, règle retirée) : `src/lib/reprise-des-prix.ts:17` et `scripts/test-bourrage-porte-derobee-e2e.ts:33` ; quatre renvois visaient déjà une section absente avant ce lot (§10 deux fois, §217, §3 quinquies). Le premier fichier touche l'argent (niveau 3) : à corriger par le prochain lot qui l'ouvre |
+| ouvert, né de ce lot | six commentaires de `src/` citent une règle que ce lot a retirée : « jamais de règle dupliquée » (l'ancien §3, devenu « pas de doublon », la première règle) dans cinq fichiers (`git grep -n "amais de règle dupliquée" -- src`), et l'ancien §2 bis (les textes venus de ChatGPT) dans `src/lib/reprise-des-prix.ts`. Les corriger touche l'argent (`factures.ts`, `reprise-des-prix.ts`), donc le niveau 3 : au prochain lot qui ouvre ces fichiers. Ceux de `scripts/` et `.claude/` sont corrigés |
+| ouvert, préexistant | quatre renvois visaient déjà une section absente sur `origin/main` : `CLAUDE.md` §10 (deux fois), §217, §3 quinquies |
 
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
