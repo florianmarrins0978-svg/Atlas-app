@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Prompt : qu'aucune correction ne reparte avec un oubli</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="prompt--quaucune-correction-ne-reparte-avec-un-oubli">Prompt : qu'aucune correction ne reparte avec un oubli</h1>
+<p>Ce texte vient de la session Claude du 17 décembre 2026. Vérifie chaque affirmation dans le code avant d'agir (CLAUDE.md §2 bis) ; ce qui est faux, corrige-le et dis-le.</p>
+<h2 id="ma-demande">Ma demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »</em></p>
+<p>Et la première règle de CLAUDE.md, posée le même jour : pas de doublon, pas de rustine, la racine, et après chaque modification la vérification de ce qu'elle peut casser ailleurs.</p>
+<p>Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà.</p>
+<p>Contrôle : tu as mon oui pour <code>npm run verifier:avant-fusion</code> si <code>npm run niveau</code> dit 2, et pour pousser sur <code>main</code> s'il est vert. S'il dit 3, demande-moi.</p>
+<h2 id="pourquoi-il-y-a-eu-des-oublis-le-17-décembre">Pourquoi il y a eu des oublis le 17 décembre</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>Les listes étaient faites de mémoire.</strong> Le prompt de la lecture du JPEG a listé 8 PDF, puis 24 ; le code en sortait davantage (mise en demeure, rapport d'entretien, facture d'abonnement de Cause, papier du logo…).</li>
+<li><strong>On vérifie ce qu'on a corrigé, pas ce qui emploie ce qu'on a touché.</strong></li>
+<li><strong>La relecture critique n'arrive que quand je demande « t'es sûr ? ».</strong> Les deux fois, c'est ma question qui a trouvé les oublis.</li>
+</ol>
+<h2 id="ce-quil-faut-obtenir--trois-parades-et-une-mesure">Ce qu'il faut obtenir : trois parades et une mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Cause</th>
+<th>Parade</th>
+</tr></thead><tbody>
+<tr>
+<td>listes de mémoire</td>
+<td>dans le document de retour, chaque liste (fichiers, écrans, PDF, appelants) porte la commande qui l'a sortie du code, et son nombre</td>
+</tr>
+<tr>
+<td>ce qui emploie la correction</td>
+<td>pour chaque correction, deux réponses écrites, chacune avec sa commande : <strong>où ailleurs le même défaut</strong> (la même forme, cherchée) ; <strong>qui emploie ce qui a été touché</strong> (<code>npm run niveau</code> donne les points d'entrée et les écrans) et ce qui y a été joué</td>
+</tr>
+<tr>
+<td>mon « t'es sûr ? »</td>
+<td>avant de dire « fini », une <strong>revue indépendante</strong> : un second agent qui reçoit ma demande telle que je l'ai écrite et le diff du lot, <strong>pas</strong> les conclusions de la session. Sa seule mission : trouver ce qui a été oublié. La session vérifie chaque trouvaille (un relecteur se trompe aussi), la corrige ou l'écarte en disant pourquoi, et l'écrit dans le document</td>
+</tr>
+</tbody></table></div>
+<p><strong>La mesure</strong> : chaque document de retour porte deux lignes, « trouvé par la revue » et « trouvé par le patron après livraison ». La seconde se remplit par la session qui corrige un oubli que j'ai signalé sur un lot déjà livré, dans le document de CE lot. Si elle ne tombe pas à zéro en trois lots, la parade ne marche pas : dis-le-moi.</p>
+<h2 id="ce-qui-existe-déjà-vérifié-le-17-décembre--à-réemployer-jamais-à-doubler">Ce qui existe déjà (vérifié le 17 décembre) : à réemployer, jamais à doubler</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>les documents de retour</td>
+<td><code>docs/&lt;nom-du-lot&gt;.md</code> (CLAUDE.md §2 bis) : 117 <code>docs/lot-*.md</code> le 17 décembre. Modèle : <code>docs/lot-page-du-logo.md</code></td>
+</tr>
+<tr>
+<td><code>scripts/rappel-dossier-chatgpt.mjs</code></td>
+<td>branché sur <code>Stop</code>. Il regarde <code>docs/pour-chatgpt/NN-*.md</code>, une convention plus ancienne (19 dossiers, le dernier ajouté le 9 décembre) : il parle donc sur chaque lot de code même quand son document de retour existe. Et il sort avec le code 0 en écrivant sur la sortie d'erreur ; d'après ce que je sais de Claude Code, ce message n'arrive alors jamais à la session (seul un code 2, ou une décision <code>block</code>, lui revient). <strong>À vérifier dans la documentation de Claude Code</strong> avant de t'y fier : si c'est confirmé, ce rappel est muet depuis sa création</td>
+</tr>
+<tr>
+<td><code>scripts/garde-fusion-main.mjs</code></td>
+<td>lit déjà les fichiers du lot avant son niveau (<code>tiretsDuLot</code>, règle dans <code>scripts/_tirets.mjs</code>) et refuse la poussée : c'est le moment de la livraison, et le précédent pour contrôler le document de retour</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code></td>
+<td><code>scripts/dire-le-niveau.mjs</code> et <code>evaluerLeLot</code> (<code>scripts/_niveau-de-risque.mjs</code>) rendent déjà <code>pointsAtteints</code> et <code>routes</code> : c'est la réponse à « qui emploie ce que j'ai touché », à ne pas recalculer ailleurs</td>
+</tr>
+<tr>
+<td>le graphe d'imports</td>
+<td><code>construireLeGraphe</code> et <code>pointsAtteints</code> (<code>scripts/_rayon-impact.mjs</code>) : ce qui a sorti la vraie liste des PDF</td>
+</tr>
+<tr>
+<td><code>scripts/rappel-racine.mjs</code></td>
+<td>branché sur chaque message, rappelle la racine et les doublons ; il renvoie à l'invariant 11, devenu un renvoi vers la première règle</td>
+</tr>
+<tr>
+<td><code>.claude/skills/atlas-code-health</code></td>
+<td>un skill en lecture seule (<code>context: fork</code>, <code>agent: Explore</code>) : le modèle d'une revue qui ne touche à rien. <code>.claude/skills/verification-before-completion</code> existe aussi</td>
+</tr>
+<tr>
+<td><code>.claude/agents/</code></td>
+<td>n'existe pas</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contraintes">Les contraintes</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Un garde-fou qui parle à tort s'apprend à être ignoré</strong> (CLAUDE.md §1 bis). Le contrôle se tait sur un lot de documents seuls (niveau 1). Il ne bloque pas une fin de tour au milieu d'un lot : une session s'arrête pour me poser une question, elle ne doit pas être forcée d'écrire un document à moitié. Le moment qui compte est la poussée sur <code>main</code>.</li>
+<li>Ne contrôler que le document du lot (diff contre <code>main</code>), jamais les 117 anciens.</li>
+<li>Le contrôle mécanique ne voit que la forme : les sections présentes, chaque liste avec sa commande et son nombre, une revue qui dit ce qu'elle a cherché (« rien trouvé » sans ce qui a été cherché est refusé). Il ne juge pas la qualité : dis-le dans le document.</li>
+<li>La consigne de la revue vit à <strong>un seul endroit</strong> du dépôt (un skill ou un agent de projet), jamais recopiée dans chaque prompt.</li>
+<li>Une revue par lot, à la fin, pas une par modification : elle coûte.</li>
+<li>Un lot qui se pousse en plusieurs fois, ou une poussée de documents seuls après un lot de code : regarde comment <code>garde-fusion-main.mjs</code> découpe déjà un lot (<code>cheminsDuLot</code>) avant de décider.</li>
+</ul>
+<h2 id="comment-faire">Comment faire</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li>Un lot isolé, depuis <code>origin/main</code> propre (CLAUDE.md §6).</li>
+<li>Lis la documentation de Claude Code sur les crochets (<code>Stop</code>, <code>PreToolUse</code>, codes de sortie, <code>stop_hook_active</code>) et sur les skills et agents de projet. Écris dans le document de retour ce qu'elle dit, avec la source.</li>
+<li>Décide sur les faits ce que devient <code>rappel-dossier-chatgpt.mjs</code> : le réaligner sur <code>docs/&lt;lot&gt;.md</code>, ou le retirer si le contrôle de la poussée le couvre. Deux mécanismes pour une même règle, c'est un doublon. <code>scripts/verifier-memoire.mjs</code> exige aussi l'index de <code>docs/pour-chatgpt/</code> : regarde ce qu'il devient.</li>
+<li><strong>Rouge d'abord</strong>, dans <code>scripts/test-garde-fusion-main.ts</code> ou sa voisine : un lot de code sans document de retour complet est refusé ; un lot de documents seuls passe ; un lot complet passe ; un document ancien, hors du lot, n'est jamais lu.</li>
+<li>Le contrôle : le plus probable, dans <code>garde-fusion-main.mjs</code> à côté de <code>tiretsDuLot</code>, avec sa règle pure dans un module à part comme <code>_tirets.mjs</code>. Son refus dit quoi écrire.</li>
+<li>La consigne de la revue, à un seul endroit. Elle reçoit ma demande telle que je l'ai écrite, le diff, et les inventaires du document ; <strong>pas</strong> les conclusions. Elle cherche : - le même défaut ailleurs ; - les appelants et les écrans atteints non vérifiés ; - une liste sans sa commande ; - un écran touché qui n'a pas été regardé (<code>npm run voir</code>) ; - la mémoire du dépôt non tenue (CLAUDE.md §2) ; - une règle de CLAUDE.md enfreinte : doublon, rustine, code mort, couches, tirets ; - ce que ma demande voulait et que le diff ne fait pas.</li>
+</ol>
+<p>Lecture seule. Chaque trouvaille : le fichier, la ligne, pourquoi, et comment le vérifier.</p>
+<ol>
+<li><code>scripts/rappel-racine.mjs</code> et <code>scripts/_doublons.mjs</code> renvoient à l'invariant 11 : fais-les renvoyer à la première règle, et adapte <code>scripts/test-rappel-racine.ts</code> (il exige aujourd'hui la ligne « 11. **Toute correction se fait à la racine et sans doublon » dans CLAUDE.md : c'est pour lui que cette ligne a été gardée).</li>
+<li>Après chaque modification, la première règle : <code>npm run niveau</code>, les appelants, leurs suites. Puis éprouve le parcours entier sur un faux lot : une correction, la revue, le document, la poussée refusée puis acceptée. Un contrôle jamais vu rouge ne prouve rien.</li>
+<li>Applique-le à ce lot lui-même : son document de retour, <code>docs/lot-aucun-oubli.md</code>, est le premier à porter les sections, revue comprise.</li>
+<li>Mets à jour la première règle de CLAUDE.md (« Ce qui ne la tient PAS encore » devient ce qui la tient), <code>ARCHITECTURE.md</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code>, <code>HANDOVER.md</code>.</li>
+<li><code>npm run niveau</code>, son contrôle, <code>main</code>, et envoie-moi le document de retour et sa page (CLAUDE.md §2 bis).</li>
+</ol>
+<h2 id="ce-que-je-ne-veux-pas">Ce que je ne veux pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>Un mécanisme de plus à côté de ceux qui existent.</li>
+<li>Un contrôle qui me ralentit sans rien attraper : s'il bloque un lot légitime, il se corrige à la racine, pas avec une exception.</li>
+<li>Qu'on me dise « aucun oubli garanti ». Ce qui se garantit, c'est que chaque oubli soit cherché avec une méthode. Ce qui ne se voit que sur mon téléphone, avec mes données, reste à moi de le trouver.</li>
+</ul>
+</main>
+</body>
+</html>
