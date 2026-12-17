@@ -168,7 +168,7 @@ Niveau 2 (l'outillage, aucun écran) : `npm run verifier:avant-fusion`, sur ton 
 | Suites du dépôt | 727 sur 727 |
 | Suites navigateur | aucune : le lot n'atteint aucun écran |
 
-Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict rejoué seul (`npx tsx scripts/verifier-ce-qui-a-bouge.ts`).
+Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict, rejoué seul sur la même base (`npx tsx scripts/verifier-ce-qui-a-bouge.ts`) : types et lint verts, 727 suites base sur 727.
 
 ## La mesure
 
