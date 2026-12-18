@@ -43,9 +43,9 @@ async function cas(nom: string, fn: () => Promise<void>) {
 }
 
 /** Attend que la base ait rattrapé l'écran : les écritures partent à la suite du geste. */
-async function quand<T>(lire: () => Promise<T>, vrai: (v: T) => boolean): Promise<T> {
+async function quand<T>(lire: () => Promise<T>, vrai: (v: T) => boolean, essais = 40): Promise<T> {
   let v = await lire();
-  for (let i = 0; i < 40 && !vrai(v); i++) {
+  for (let i = 0; i < essais && !vrai(v); i++) {
     await new Promise((r) => setTimeout(r, 250));
     v = await lire();
   }
@@ -53,6 +53,25 @@ async function quand<T>(lire: () => Promise<T>, vrai: (v: T) => boolean): Promis
 }
 
 const chiffres = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "");
+
+/**
+ * CE QUE LA CASE MONTRE, une fois que l'écran neuf est posé.
+ *
+ * Next.js rend le résultat d'une action AVANT de poser l'écran que
+ * `declarerLEcriture` a demandé (`server-action-reducer.js:258`), et le pose
+ * dans une transition (`sequential-call-server.js:27`,
+ * `app-router-instance.js:129`). Lue à l'instant de la croix de l'assistant,
+ * la case montrait encore l'ancienne valeur une fois sur six sur main (une
+ * sonde, le 18 décembre 2026), et la suite rougissait sans défaut du produit.
+ * Une pause fixe le cachait seulement : elle a été retirée de
+ * `unGesteSurLeDevis`.
+ *
+ * **Deux secondes, pas dix** : au-delà, il aurait le temps de fermer, de
+ * toucher la case et d'en sortir, et la case renverrait l'ancienne valeur
+ * par-dessus la neuve (`ChampNu`, `onBlur`). L'écran neuf est arrivé en moins
+ * de 70 ms ici ; une case qui ne suit jamais (§720) rougit au bout des deux.
+ */
+const surLEcran = <T,>(lire: () => Promise<T>, vrai: (v: T) => boolean) => quand(lire, vrai, 8);
 
 /** Des lettres seules : l'assistant lit le nom du client en lettres. */
 const enLettres = (n: number) =>
@@ -82,7 +101,7 @@ async function unDevisPour(page: Page, nom: string): Promise<string> {
 /**
  * Un geste sur le devis, rien de plus : un chiffre ajouté au prix de sa
  * ligne. L'écriture se déclare, et le serveur rend l'écran à nouveau, avec
- * ce qui a changé ailleurs.
+ * ce qui a changé ailleurs : ce que l'écran montre se lit par `surLEcran`.
  */
 async function unGesteSurLeDevis(page: Page, chantierId: string) {
   const avant = await prixEnBase(chantierId);
@@ -94,8 +113,6 @@ async function unGesteSurLeDevis(page: Page, chantierId: string) {
     () => prixEnBase(chantierId),
     (p) => p !== avant
   );
-  await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(500);
 }
 const prixEnBase = async (chantierId: string) =>
   String((await pool.query(`SELECT prix_unitaire FROM lignes_prix WHERE chantier_id = $1 LIMIT 1`, [chantierId])).rows[0]?.prix_unitaire);
@@ -148,7 +165,10 @@ async function main() {
       assert.equal(chiffres(lu), "0612345678", "l'assistant n'a pas écrit le téléphone");
       await page.click('[data-atlas="fermer-assistant"]');
 
-      const aLEcran = await page.getByLabel("Téléphone du client", { exact: true }).inputValue();
+      const aLEcran = await surLEcran(
+        () => page.getByLabel("Téléphone du client", { exact: true }).inputValue(),
+        (v) => chiffres(v) === "0612345678"
+      );
       assert.equal(chiffres(aLEcran), "0612345678", `à l'écran, le téléphone du client est resté « ${aLEcran} »`);
 
       await ilToucheLaCase(page, "Téléphone du client");
@@ -161,7 +181,10 @@ async function main() {
       await pool.query(`UPDATE entreprises SET telephone = '0699887766' WHERE id = $1`, [ent]);
       await unGesteSurLeDevis(page, id);
 
-      const aLEcran = await page.getByLabel("Téléphone de l'entreprise", { exact: true }).inputValue();
+      const aLEcran = await surLEcran(
+        () => page.getByLabel("Téléphone de l'entreprise", { exact: true }).inputValue(),
+        (v) => chiffres(v) === "0699887766"
+      );
       assert.equal(chiffres(aLEcran), "0699887766", `à l'écran, le téléphone de l'entreprise est resté « ${aLEcran} »`);
 
       await ilToucheLaCase(page, "Téléphone de l'entreprise");
@@ -179,12 +202,18 @@ async function main() {
       await pool.query(`UPDATE chantiers SET adresse_chantier = $2 WHERE id = $1`, [id, adresse]);
       await unGesteSurLeDevis(page, id);
 
-      const adresseDuClient = await page.getByLabel("Adresse du client", { exact: true }).inputValue();
+      const adresseDuClient = await surLEcran(
+        () => page.getByLabel("Adresse du client", { exact: true }).inputValue(),
+        (v) => v.replace(/\s+/g, " ").trim() === chezLui
+      );
       assert.equal(adresseDuClient.replace(/\s+/g, " ").trim(), chezLui, `à l'écran, l'adresse du client est « ${adresseDuClient} »`);
 
       const champ = page.getByLabel("Adresse du chantier", { exact: true });
-      assert.ok((await champ.count()) > 0, "l'adresse du chantier n'a pas paru sur le devis");
-      const aLEcran = await champ.inputValue();
+      assert.ok((await surLEcran(() => champ.count(), (n) => n > 0)) > 0, "l'adresse du chantier n'a pas paru sur le devis");
+      const aLEcran = await surLEcran(
+        () => champ.inputValue(),
+        (v) => v.replace(/\s+/g, " ").trim() === adresse
+      );
       assert.equal(aLEcran.replace(/\s+/g, " ").trim(), adresse, `à l'écran, l'adresse du chantier est « ${aLEcran} »`);
 
       await ilToucheLaCase(page, "Adresse du chantier");

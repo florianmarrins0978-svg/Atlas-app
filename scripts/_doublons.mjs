@@ -10,7 +10,7 @@
  * Ce qui l'a fait naître : une journée sur la partie fournisseurs, six causes,
  * dont quatre étaient une règle écrite deux fois (deux façons de lire un prix,
  * deux façons de montrer un document reçu…). La règle existait en prose
- * (`CLAUDE.md` §3, « jamais de règle dupliquée ») et le rappel de la racine
+ * (`CLAUDE.md`, la première règle : « pas de doublon ») et le rappel de la racine
  * était sous les yeux : elle a été violée quand même. Ce qui tient, c'est un
  * contrôle mécanique.
  *

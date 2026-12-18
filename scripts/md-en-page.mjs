@@ -17,7 +17,7 @@
    ======================================================================= */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { casesDuTableau } from "./_tableau-markdown.mjs";
+import { casesDuTableau, debutDeTableau, estUneRangee } from "./_tableau-markdown.mjs";
 
 const SOURCE = process.argv[2];
 if (!SOURCE) {
@@ -89,6 +89,13 @@ function convertir(markdown) {
   // Trouvé le 4 septembre 2026 sur un document que `git stash` venait de
   // convertir en CRLF (`core.autocrlf`, poste Windows). Le même document
   // passait la veille : rien n'avait changé dans le Markdown.
+  //
+  // **La boucle elle-même n'est fermée que depuis le 17 décembre 2026** : une
+  // ligne vide glissée au milieu d'un tableau laissait des lignes en barres
+  // sans séparation, et la même boucle reprenait. Le début d'un tableau n'a
+  // plus qu'une définition (`debutDeTableau`, celle du contrôle du document de
+  // retour aussi), et un paragraphe prend toujours
+  // sa première ligne (`scripts/test-tableau-markdown.ts`).
   const lignes = markdown.split(/\r?\n/);
   const sortie = [];
   const sections = [];
@@ -124,14 +131,14 @@ function convertir(markdown) {
     }
 
     // Tableau
-    if (ligne.startsWith("|") && lignes[i + 1]?.match(/^\|[\s:|-]+\|$/)) {
+    if (debutDeTableau(lignes, i)) {
       // Une barre échappée `\|` reste dans sa case : la seule règle des
       // tableaux, celle du contrôle du document de retour aussi.
       const cellules = casesDuTableau;
       const entetes = cellules(ligne);
       i += 2;
       const corps = [];
-      while (i < lignes.length && lignes[i].startsWith("|")) {
+      while (i < lignes.length && estUneRangee(lignes[i])) {
         corps.push(cellules(lignes[i]));
         i++;
       }
@@ -197,11 +204,15 @@ function convertir(markdown) {
     }
 
     // Paragraphe : les retours à la ligne du Markdown ne coupent pas le texte.
-    const bloc = [];
+    // Il prend TOUJOURS sa première ligne : aucune branche n'a voulu d'elle,
+    // et la laisser là ferait tourner la boucle sans fin.
+    const bloc = [ligne.trim()];
+    i++;
     while (
       i < lignes.length &&
       lignes[i].trim() !== "" &&
-      !/^(#{1,4}\s|>|[-*]\s|\d+\.\s|\||---\s*$)/.test(lignes[i])
+      !/^(#{1,4}\s|>|[-*]\s|\d+\.\s|---\s*$)/.test(lignes[i]) &&
+      !debutDeTableau(lignes, i)
     ) {
       bloc.push(lignes[i].trim());
       i++;

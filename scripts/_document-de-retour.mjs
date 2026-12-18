@@ -40,7 +40,7 @@
 
 // Une barre dans une commande s'écrit `\|` : la ligne se coupe comme la page
 // la rend, par la seule règle des tableaux (`_tableau-markdown.mjs`).
-import { casesDuTableau } from "./_tableau-markdown.mjs";
+import { casesDuTableau, debutDeTableau, estUneRangee } from "./_tableau-markdown.mjs";
 
 /** Où vit le document de retour d'un lot (`CLAUDE.md` §2 bis). */
 export const MOTIF_DOCUMENT = /^docs\/lot-[^/]+\.md$/;
@@ -127,18 +127,11 @@ function lignesDeLaSection(lignes, titre) {
 /** Les lignes de données des tableaux d'une section, sans en-têtes ni séparateurs. */
 function lignesDeTableau(section) {
   const rangees = [];
-  let enTete = true;
-  for (const l of section) {
-    if (!l.trim().startsWith("|")) {
-      enTete = true; // une ligne hors tableau : le prochain tableau a son en-tête.
-      continue;
-    }
-    if (/^\|?\s*:?-{3,}/.test(l.trim())) continue;
-    if (enTete) {
-      enTete = false;
-      continue;
-    }
-    rangees.push(casesDuTableau(l));
+  // Un tableau commence comme sur la page (`debutDeTableau`) : des rangées
+  // que la page ne montre pas comme un tableau ne se comptent pas ici.
+  for (let k = 0; k < section.length; k++) {
+    if (!debutDeTableau(section, k)) continue;
+    for (k += 2; k < section.length && estUneRangee(section[k]); k++) rangees.push(casesDuTableau(section[k]));
   }
   return rangees;
 }
@@ -277,7 +270,7 @@ export function messageDuRetour({ documents }) {
     ...GABARIT.split("\n").map((l) => `    ${l}`),
     "",
     "La revue indépendante se joue avec le skill revue-des-oublis, à la fin du lot.",
-    "Un lot de documents seuls n'en a pas besoin (CLAUDE.md, la première règle)."
+    "Un lot de documents seuls n'en a pas besoin (CLAUDE.md §2 bis)."
   );
   return lignes;
 }

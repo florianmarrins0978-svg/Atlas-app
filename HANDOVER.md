@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026)
+
+`ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`. Avant d'y toucher :
+
+- **la règle vit dans `globals.css`, une fois** (`.atlas-a-l-encre`) : sur la pièce, `muted` et `inkSoft` valent l'encre de la charte. Un écran ou un texte neuf du devis ou de la facture écrit avec ses teintes habituelles ; il ne recopie pas `colors.ink` ;
+- **la classe se pose au GABARIT de la route, jamais à la racine d'un écran** : `PieceALEncre` est le `layout.tsx` de `chantiers/[id]/devis-complet`, `chantiers/[id]/prix`, `chantiers/[id]/export`, `chantiers/[id]/facture`, `devis/[jeton]` et `factures/[jeton]`. Un écran neuf sous ces routes est à l'encre sans rien faire. Ce qui sort du gabarit l'emporte avec `PieceALEncre` : le portail du bandeau (`DescriptionMiseEnForme.tsx`), l'aperçu du PDF quand `estLePapierDeLaPiece` le dit ;
+- **l'exemple d'une case vide est à l'encre, en italique** : un exemple neuf n'a rien à faire, le sélecteur de la pièce pèse plus que ceux des cases ; un exemple qui n'est pas un `::placeholder` porte `data-atlas="exemple-de-la-description"`, comme celui de la description ;
+- **un gris s'écrit par sa teinte (`colors.muted`, `colors.inkSoft`), jamais par une opacité** : la règle ne reprend que les teintes (`Calendrier.tsx`) ;
+- **ce qui reste à sa couleur** : l'or, le vert pin, un bouton éteint, la barre du bas, « Chargement… » et l'écran d'erreur rendus au-dessus des gabarits (`src/app/loading.tsx`, `src/app/chantiers/[id]/loading.tsx`, `src/app/chantiers/[id]/error.tsx`), les jours passés et de fin de semaine de `MoisCharge.tsx`. `test-devis-facture-a-l-encre-e2e` épargne l'accent, la barre du bas, les icônes, un bouton éteint et un texte plus clair que son fond (l'écriture d'un bouton plein) ; une teinte neuve se décide avec lui avant d'y entrer ;
+- **un écran neuf de la pièce s'ajoute à la liste de la suite**, avec une adresse qui y mène vraiment : elle refuse un écran qui renvoie ailleurs.
+
 ## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026)
 
 `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`. Avant d'y toucher :
@@ -9,6 +20,10 @@
 - **l'état du geste vit dans le crochet** : il rend `{ glisse, ligneSaisie }`, l'écran ne lui dit que `actif` et `onPoser`. Ne pas remettre d'états ni de rappels dans un écran ; ce que la base écrit après un glissé se calcule par `ecrituresDuGlisse`, pour le devis comme pour la facture ;
 - **le dessin du glissé vit dans `dessinDuGlisse`** : un écran neuf qui glisse l'appelle, il ne le recopie pas ;
 - **le bloc « Le devis » de l'éditeur se range TVA par TVA**, comme le papier (`lignesParBloc`) : un ordre différent poserait la ligne ailleurs que là où il la voit.
+
+## `npm run voir` ÉCHOUE PLUTÔT QUE DE PHOTOGRAPHIER LA PORTE (17 décembre 2026)
+
+`docs/lot-outillage-voir-et-pages.md`. **Un code non nul de `npm run voir` veut dire : l'écran n'a pas été vu.** La commande attend que la connexion aboutisse (l'adresse quitte `/login`) ou que l'écran écrive son refus, franchit les documents à accepter sur le chemin, puis compare l'adresse atteinte à l'adresse demandée : différentes, elle échoue en nommant les deux. **Pas de liste de murs** : la première correction en tenait une, et elle oubliait `/verifier-email`. Avant, sur un serveur froid, elle rendait la porte avec un code 0. **Un script qui se connecte attend ce qu'il affirme, jamais une durée** : le même principe tient déjà `test-connexion-limite-e2e.ts`. Et `md-en-page.mjs` ne prend un tableau que sur sa ligne de séparation, lue par `debutDeTableau` (`scripts/_tableau-markdown.mjs`), la même que le contrôle du document de retour : une ligne en barres sans elle reste du texte, au lieu de bloquer la page. **Un contrôle qui dépose un verdict relève l'empreinte AVANT ses étapes** et n'en dépose aucun si l'arbre a bougé pendant (`test-batterie-solitaire.ts`) : le niveau 2 tamponnait l'arbre d'après jusqu'au 17 décembre.
 
 ## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
 

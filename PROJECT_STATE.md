@@ -1,8 +1,16 @@
 # État du projet
 
-## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+## LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, SUR `main`
 
-Sa demande : sur la facture, le même bandeau que le devis, et déplacer les lignes en restant appuyé, « tout pareil » ; et le lien du courriel qui ne se touche pas. Le bandeau y était déjà (vu à l'écran) ; le glissé est fait, bloc par bloc, par la règle du devis (`poserLaLigneSurLaFacture`) ; le lien vient de `mailto:`, et sa racine (la pièce part de Cause, par Brevo) est sa décision du 20 septembre (`docs/A-FAIRE.md` §16), débloquée le 4 décembre : c'est le lot suivant, planche d'abord. La revue indépendante a fait sortir deux recopies du devis (l'écriture du glissé, l'état du geste), désormais partagées. Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
+Sa demande : rien en gris sur le devis et la facture. Le papier l'était déjà (§378). Les écrans passent à l'encre par une règle unique de `globals.css`, posée au gabarit des six routes de la pièce (`PieceALEncre` : devis complet, ses prix, devis parti, la facture et tous ses écrans, les deux pages du client), sur le bandeau de mise en forme et sur l'aperçu du PDF de la pièce ; l'exemple d'une case vide passe à l'encre en italique. Restent à leur couleur : l'or, le vert pin, un bouton éteint, la barre du bas, les jours passés et de fin de semaine de la feuille d'envoi. Niveau 3 (l'argent) : batterie jouée le 18 décembre sur son « oui », avec l'autre lot du jour, 257/258, le seul rouge déjà rouge sur `main` (le « 1er » de `test-message-sans-autre-date-e2e`). `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
+
+## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026) : BATTERIE JOUÉE, SUR `main`
+
+Sa demande : sur la facture, le même bandeau que le devis, et déplacer les lignes en restant appuyé, « tout pareil » ; et le lien du courriel qui ne se touche pas. Le bandeau y était déjà (vu à l'écran) ; le glissé est fait, bloc par bloc, par la règle du devis (`poserLaLigneSurLaFacture`) ; le lien vient de `mailto:`, et sa racine (la pièce part de Cause, par Brevo) est sa décision du 20 septembre (`docs/A-FAIRE.md` §16), débloquée le 4 décembre : c'est le lot suivant, planche d'abord. La revue indépendante a fait sortir deux recopies du devis (l'écriture du glissé, l'état du geste), désormais partagées. Niveau 3 (l'argent) : batterie jouée le 18 décembre sur son « oui », avec l'autre lot du jour, 257/258, le seul rouge déjà rouge sur `main` (le « 1er » de `test-message-sans-autre-date-e2e`). `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
+
+## `npm run voir` ET LA PAGE D'UN DOCUMENT (17 décembre 2026) : OUTILLAGE, NIVEAU 2
+
+Sa demande : *« Fait les corrections »*. `npm run voir` ne rend plus la porte à la place de l'écran avec un code 0 : il attend la connexion, franchit les documents à accepter, et échoue dès que l'adresse atteinte n'est pas celle demandée. `md-en-page.mjs` ne tourne plus sans fin sur un tableau sans séparation, et lit le début d'un tableau par la même règle que le contrôle du document de retour. Trouvé en corrigeant : le contrôle du niveau 2 tamponnait l'arbre d'après sa mesure ; il relève l'empreinte avant, comme la batterie. Reste : 15 tableaux sans en-tête dans 5 documents, `capture-documents-legaux.mts` qui finit en succès sans photo. `docs/lot-outillage-voir-et-pages.md`.
 
 ## AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE CORRIGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 

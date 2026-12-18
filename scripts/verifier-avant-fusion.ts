@@ -1,6 +1,7 @@
 import path from "node:path";
-import { empreinteDesSources } from "./_empreinte-des-sources.mjs";
+import { empreinteDesSources, fichiersRemues } from "./_empreinte-des-sources.mjs";
 import { ecrireDernierVerdict } from "./_dernier-verdict";
+import { phraseDuVerdictCaduc } from "./_batterie-solitaire";
 import { jouerEnGardantLaSortie } from "./_jouer-etape";
 import { bilanDuJournal } from "./_bilan-suites.mjs";
 import { commitCourant } from "./_temoin-de-main.mjs";
@@ -149,6 +150,11 @@ const rouges: string[] = [];
 const rougesHorsSuites: string[] = [];
 
 async function jouerLesControles(): Promise<void> {
+  // **L'arbre MESURÉ est celui d'avant les étapes — 17 décembre 2026.** Relevée
+  // à la fin, l'empreinte tamponnait « mesuré » un fichier réécrit pendant que
+  // les suites tournaient, et le garde-fou ouvrait `main` dessus. La batterie
+  // relevait déjà la sienne au départ ; c'est la même règle, au même endroit.
+  const empreinteAvant = empreinteDesSources(RACINE);
   for (const etape of ETAPES) {
     console.log(`\n\x1b[1m→ ${etape.titre}\x1b[0m`);
     const [programme, ...args] = etape.commande;
@@ -170,6 +176,14 @@ async function jouerLesControles(): Promise<void> {
     }
   }
 
+  // Un verdict rendu sur un arbre qui a bougé ne porte sur rien : ni vert ni
+  // rouge ne se dépose, comme pour la batterie.
+  const remues = fichiersRemues(empreinteAvant, empreinteDesSources(RACINE));
+  if (remues.length > 0) {
+    console.error(`\n${phraseDuVerdictCaduc(remues)}`);
+    process.exit(1);
+  }
+
   // **Le MÊME témoin que la batterie**, avec son niveau — jamais un second
   // fichier à côté. Deux façons de dire « voilà ce qui a été mesuré, et sur quel
   // arbre » finiraient par se contredire (`CLAUDE.md` §3). Déposé vert OU
@@ -182,7 +196,7 @@ async function jouerLesControles(): Promise<void> {
       echecs.length === 0
         ? `✅ Niveau 2 au vert (types, lint, mémoire, suites du dépôt${suitesCiblees.length ? `, ${suitesCiblees.length} suite(s) navigateur` : ""}).`
         : `❌ Niveau 2 : ${echecs.length} étape(s) en échec : ${echecs.join(", ")}`,
-    empreinte: empreinteDesSources(RACINE),
+    empreinte: empreinteAvant,
     niveau: 2,
     rouges,
     rougesHorsSuites,

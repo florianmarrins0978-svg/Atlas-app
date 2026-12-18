@@ -9,8 +9,8 @@
    pour dire pourquoi ils sont partis. Un contrôle qui interdirait
    d'expliquer se ferait contourner.
 
-   Deux implémentations de la même lecture auraient divergé (`CLAUDE.md`
-   §3, « jamais de règle dupliquée ») : la première ne connaissait pas les
+   Deux implémentations de la même lecture auraient divergé (`CLAUDE.md`,
+   la première règle : « pas de doublon ») : la première ne connaissait pas les
    chaînes, et prenait le « // » d'une adresse `https://…` pour le début
    d'un commentaire — tout ce qui suivait sur la ligne devenait invisible
    au contrôle, y compris un libellé fautif.

@@ -186,6 +186,8 @@ délibéré.
 
 À la place, le jeton porte deux marques posées par Atlas :
 
+| | |
+|---|---|
 | `sessionId` | l'identité — la preuve de M11 s'y accroche |
 | `authentifieLe` | l'ancienneté — **c'est elle que la coupure compare** |
 
@@ -234,6 +236,8 @@ preuve récente n'aurait pas su à quelle session appartenir.
 
 ### Ce que « me déconnecter partout » révoque, exactement
 
+| | |
+|---|---|
 | Révoque | **les sessions** — toutes celles authentifiées avant la coupure |
 | Ne révoque PAS | **les clés Face ID.** Elles peuvent produire une NOUVELLE session après la coupure, et c'est voulu |
 

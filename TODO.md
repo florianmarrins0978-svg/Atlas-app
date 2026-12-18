@@ -1,18 +1,53 @@
 # Prochaines tâches
 
-## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ CODÉ, SUR SA BRANCHE, BATTERIE À JOUER ; DEUX QUESTIONS À LUI
+## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, POUSSÉ SUR `main` ; DES QUESTIONS À LUI
+
+`ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
+
+| | |
+|---|---|
+| fait | les six routes de la pièce à l'encre, au gabarit (`PieceALEncre`, `.atlas-a-l-encre` de `globals.css`), avec le bandeau de mise en forme, l'aperçu du PDF de la pièce, le calendrier du client et la miniature des Réglages ; l'exemple d'une case vide à l'encre, en italique ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
+| joué | la batterie (niveau 3 : l'argent, et `globals.css`) : son « oui » du 18 décembre, jouée sur la vague avec la facture comme le devis, rejouée après le correctif de `test-devis-ouvert-suit-la-base-e2e` : 257/258, le seul rouge déjà rouge sur `main` (le « 1er », ci-dessous) |
+| à lui demander | l'exemple d'une case vide en noir italique peut se lire comme une case remplie (« Titre (optionnel) », la note du chantier) : s'il le préfère pâle, une ligne de `globals.css` le rend |
+| à lui demander | la barre du bas garde son gris (elle est la même sur tous les écrans) : s'il la veut à l'encre sur la pièce, c'est une planche |
+| à lui demander, planche d'abord | la feuille d'envoi du devis (`MoisCharge.tsx:486, 725`) écrit pâles les initiales du samedi et du dimanche, et les numéros des jours passés et de fin de semaine (un voile) : un état du jour, dans un composant partagé, que la règle ne touche pas |
+| à lui montrer | dans `ChoixCanal`, l'onglet actif ne se distingue plus que par son trait d'or (l'inactif n'est plus gris) |
+| laissé, dit | « Chargement… » de `src/app/chantiers/[id]/loading.tsx` et de `src/app/loading.tsx` (celui des pages du client), l'écran d'erreur de `src/app/chantiers/[id]/error.tsx` : au-dessus des gabarits, une seconde |
+| hors lot, trouvé en jouant les suites | `test-message-sans-autre-date-e2e` rougit les jours où la date du lien tombe un 1er : son motif `jusqu'au \S+ \d+ \S+` ne lit pas « 1er ». Défaut du test, pas du message ; à corriger dans son propre lot |
+| hors lot, trouvé par la relecture du correctif de `test-devis-ouvert-suit-la-base-e2e` (18 décembre 2026) | une suite qui lit l'écran juste après un geste peut le lire avant que Next.js y pose le rendu neuf (`server-action-reducer.js:258`). 63 lectures de ce genre dans les suites navigateur (`grep -n -B1 -E "\.(inputValue\|textContent\|innerText\|isVisible)\(" scripts/*-e2e.ts \| grep -E "^\S+-[0-9]+-.*\.(click\|press\|fill\|type\|check\|uncheck\|selectOption)\(" \| wc -l`), quatre regardées (des états de l'écran, sans risque) ; et 53 `waitForLoadState("networkidle")` dans 37 suites, qui ne font rien sur une page déjà chargée (Playwright `types.d.ts:5437`). Dans `test-devis-ouvert-suit-la-base-e2e` même : le cas 4 attend 500 ms fixes que le rendu arrive, et les contrôles « garde » lisent la base après 800 ms fixes. À trier, dans son propre lot |
+
+## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ POUSSÉ SUR `main` ; LE LIEN DU COURRIEL ENSUITE, DES QUESTIONS À LUI
 
 `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
 
 | | |
 |---|---|
 | fait | glisser une ligne sur « Modifier la facture », au doigt et à la souris, bloc par bloc (`poserLaLigneSurLaFacture`, `glisserLigneSurLaFacture`, `glisserLigneDeFactureAction`) ; le dessin, l'état du geste et l'écriture partagés avec le devis (`dessinDuGlisse`, `useGlisserLesLignes`, `ecrituresDuGlisse`) ; la fiche du mode d'emploi `facture-ligne-deplacer`. Suites base et navigateur des écrans touchés vertes (20 sur 20 au navigateur), revue indépendante : 13 trouvailles, toutes traitées |
-| à jouer | la batterie (niveau 3 : l'argent), sur son « oui » |
+| joué | la batterie (niveau 3 : l'argent), sur son « oui » du 18 décembre, avec le lot de l'encre : 257/258, le seul rouge déjà rouge sur `main` |
 | **le lot suivant, déjà décidé** | **le lien du courriel** : `mailto:` ne porte que du texte, et Outlook pour iOS n'en a pas fait un lien. Sa décision du 20 septembre 2026 (`docs/A-FAIRE.md` §16) : la pièce part de Cause, par Brevo, avec un vrai bouton, son nom d'entreprise en expéditeur, les réponses vers son adresse ; le SMS ne bouge pas. Bloquée par le domaine, débloquée le 4 décembre (cause.fr et « Cause <contact@cause.fr> » vérifiés chez Brevo). **Ne pas la lui redemander.** Le geste du bouton « E-mail » change : une planche d'abord. Ce qui part par `mailto:` aujourd'hui : `git grep -ln "lienTransmission(" -- src` (10 fichiers, 9 écrans et la règle), et le dossier au comptable (`MesDossiers.tsx:422`, où le lien suit la phrase sans ligne vide, contre la règle du 10 août). À lire avant d'écrire : l'en-tête de `brevo.ts` (« jamais une donnée client ») et `docs/A-FAIRE.md` §5, que sa décision du 20 septembre remplace pour les pièces |
 | sa décision | **le bandeau sur l'écran « Facture »** (celui d'avant « Modifier la facture ») : s'il le veut là aussi, une planche d'abord (`CLAUDE.md` §3 bis) |
 | sa décision | **« Déplacer cette ligne »** à l'appui long sans glisser, comme sur le devis : la feuille vit dans l'écran du devis, la porter est un lot de plus. Elle ouvre aussi une TVA nouvelle ; sur la facture, « Ajouter une TVA » l'ouvre avec une ligne neuve, puis on y glisse la ligne |
 | sa décision | **une ligne du devis ne change pas de TVA sur la facture** (elle en change sur le devis) : le bloc « Le devis » de la facture ne règle aucune TVA, et c'est le taux d'un prix accepté par le client |
 | hors de ce lot, préexistant | **l'avoir liste les lignes dans l'ordre brut des rangs** (`avoirs.ts:230`, `AvoirClient.tsx:100`), pas dans celui du papier (`lignesParBloc`) : avec deux TVA ajoutées en alternance, l'ordre du choix diffère de celui du papier. Le glissé n'y ajoute rien. Racine : ranger le choix par `lignesParBloc`, rouge d'abord |
+
+## LES RÈGLES DU DÉPÔT ALLÉGÉES (17 décembre 2026)
+
+`docs/lot-regles-allegees.md`.
+
+| | |
+|---|---|
+| fait | 2 545 lignes de règles lues à chaque session, 397 maintenant (145 072 octets, 20 712) ; ses quinze suppressions, puis celles qu'il a déléguées |
+| ouvert, retiré des règles sur sa décision | **le démarrage de son espace sert le code neuf même si une migration a échoué** : il construit et bascule sans lire leur verdict ; seule la fiche le dit. Le mécanisme sûr (migrations vertes, puis construction, puis bascule ; sinon l'ancienne version continue de servir) attend sa décision |
+| ouvert, retiré des règles sur sa décision | **le verrou de la batterie est un seul fichier à la racine** (`.atlas-batterie-en-cours.json`) : deux ateliers ne peuvent pas mesurer en même temps. Ne jamais forcer le verrou d'une autre session (`rendre --force` efface sa mesure) |
+| ouvert, né de ce lot | six commentaires de `src/` citent une règle que ce lot a retirée : « jamais de règle dupliquée » (l'ancien §3, devenu « pas de doublon », la première règle) dans cinq fichiers (`git grep -n "amais de règle dupliquée" -- src`), et l'ancien §2 bis (les textes venus de ChatGPT) dans `src/lib/reprise-des-prix.ts`. Les corriger touche l'argent (`factures.ts`, `reprise-des-prix.ts`), donc le niveau 3 : au prochain lot qui ouvre ces fichiers. Ceux de `scripts/` et `.claude/` sont corrigés, sauf deux que le calcul du niveau classe « sessions » (niveau 3) : `scripts/ouvrir-session.mjs:20` (§1.0, à lire §1) et `scripts/test-preparer-sessions.ts:149` (« jamais de règle dupliquée ») |
+| ouvert, préexistant | quatre renvois visaient déjà une section absente sur `origin/main` : `CLAUDE.md` §10 (deux fois), §217, §3 quinquies |
+
+## DEUX RESTES DU LOT OUTILLAGE DU 17 DÉCEMBRE 2026 (`docs/lot-outillage-voir-et-pages.md`)
+
+| | |
+|---|---|
+| tableaux sans en-tête | 15, dans 5 documents (`ARCHITECTURE.md`, `HANDOVER.md`, `TODO.md`, `docs/lot-3-f1-f13-lecture.md`, `docs/lot-3-m11-rapport.md`) : une ligne en barres sans séparation sous elle, rendue en texte par la page comme par GitHub. Les relever avec `debutDeTableau` (`scripts/_tableau-markdown.mjs`), et leur donner un en-tête quand on touche ces documents ; deux ne sont pas des tableaux (une case coupée sur deux lignes) |
+| `scripts/capture-documents-legaux.mts:58` | finit en succès quand il ne photographie rien : la même faute que `voir` avant ce lot. Un lot d'outillage à part |
 
 ## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
@@ -5476,7 +5511,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **Le jeu de démo pose `lignes_prix` sans `prix_unitaire`** (`src/server/db/seed.ts`, Reprise de toiture) : Devis complet recalcule quantité × 0 et affiche 0,00 € partout, alors que le devis envoyé vaut 1 990,80 €. Artefact du jeu de démo, pas du produit ; il trompe quiconque regarde cet écran sur le poste. Et ouvrir Devis complet sur Rénovation salle de bain prépare le devis avec le faux fournisseur d'IA du poste (`LLM_PROVIDER=dev`), qui découpe la dictée en prestations absurdes (« Alors pour la salle de bain de monsieur Bernard ») : regarder Informations ou Prix APRÈS cet écran montre ces lignes-là.
 
-**`npm run voir` a fini sur `/bienvenue` au premier essai, serveur froid** (31 octobre) : la connexion attend 800 ms après l'envoi, la première compilation en prend davantage, et l'écran demandé part sans session. Non reproduit à chaud ; un `waitForURL` hors de `/login` après l'envoi l'éviterait.
+~~**`npm run voir` a fini sur `/bienvenue` au premier essai, serveur froid** (31 octobre) : la connexion attend 800 ms après l'envoi, la première compilation en prend davantage, et l'écran demandé part sans session. Non reproduit à chaud ; un `waitForURL` hors de `/login` après l'envoi l'éviterait.~~ **CORRIGÉ le 17 décembre 2026** (`docs/lot-outillage-voir-et-pages.md`) : reproduit sur un serveur froid (connexion de 2,8 s, code 0 sur la porte), la commande attend que l'adresse quitte `/login` ou que l'écran écrive son refus, et échoue quand l'écran atteint est un mur qu'on n'a pas demandé (`scripts/voir-un-ecran.mts`, `scripts/test-voir-un-ecran-e2e.ts`, rouge avant).
 
 **Deux suites rouges sur `main`, vues le 1er novembre 2026, non creusées :** `test-maquettes-hors-production.ts` (« mod.default is not a function ») et `test-stockage-banc.ts` (« m.lireObjet is not a function »), toutes deux au chargement d'un module. Rejouées sur la base `f85a7d95` par `verifier-rouge-prealable.ts` : rouges aussi, donc d'avant le lot de la barre de recherche, qui ne les touche pas. Elles ne bloquent personne (le garde-fou les reconnaît), mais `test-stockage-banc` garde « le stockage local refusé en production » : tant qu'elle est rouge, ce garde-fou-là ne garde rien. À regarder en premier.
 
@@ -10498,7 +10533,8 @@ son ordre, quelle que soit l'heure du chantier. Cela revient sur sa règle du
 21 août — *« le nom toujours en premier ! »* — et le pourquoi est écrit dans
 `ARCHITECTURE.md` §313, pour qu'on ne la défasse pas une troisième fois.
 
----|---|
+| | |
+|---|---|
 | la logique | **juste** — chantier posé l'après-midi, « Après-midi » est la pastille allumée ; un appui sur « Matin » écrit bien `creneau_debut = matin` |
 | ce que l'œil lit | **les deux moitiés de la journée changent de place** : chantier l'après-midi → la fiche se lit `APRÈS-MIDI` puis `MATIN` ; chantier le matin → `MATIN` puis `APRÈS-MIDI` |
 
