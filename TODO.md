@@ -1,13 +1,13 @@
 # Prochaines tâches
 
-## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, POUSSÉ SUR `main` ; DES QUESTIONS À LUI
 
 `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
 
 | | |
 |---|---|
 | fait | les six routes de la pièce à l'encre, au gabarit (`PieceALEncre`, `.atlas-a-l-encre` de `globals.css`), avec le bandeau de mise en forme, l'aperçu du PDF de la pièce, le calendrier du client et la miniature des Réglages ; l'exemple d'une case vide à l'encre, en italique ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
-| à jouer | la batterie (niveau 3 : l'argent, et `globals.css`) : son « oui » du 18 décembre, jouée sur la vague avec la facture comme le devis ; rejouée après le correctif de `test-devis-ouvert-suit-la-base-e2e` |
+| joué | la batterie (niveau 3 : l'argent, et `globals.css`) : son « oui » du 18 décembre, jouée sur la vague avec la facture comme le devis, rejouée après le correctif de `test-devis-ouvert-suit-la-base-e2e` : 257/258, le seul rouge déjà rouge sur `main` (le « 1er », ci-dessous) |
 | à lui demander | l'exemple d'une case vide en noir italique peut se lire comme une case remplie (« Titre (optionnel) », la note du chantier) : s'il le préfère pâle, une ligne de `globals.css` le rend |
 | à lui demander | la barre du bas garde son gris (elle est la même sur tous les écrans) : s'il la veut à l'encre sur la pièce, c'est une planche |
 | à lui demander, planche d'abord | la feuille d'envoi du devis (`MoisCharge.tsx:486, 725`) écrit pâles les initiales du samedi et du dimanche, et les numéros des jours passés et de fin de semaine (un voile) : un état du jour, dans un composant partagé, que la règle ne touche pas |
@@ -16,14 +16,14 @@
 | hors lot, trouvé en jouant les suites | `test-message-sans-autre-date-e2e` rougit les jours où la date du lien tombe un 1er : son motif `jusqu'au \S+ \d+ \S+` ne lit pas « 1er ». Défaut du test, pas du message ; à corriger dans son propre lot |
 | hors lot, trouvé par la relecture du correctif de `test-devis-ouvert-suit-la-base-e2e` (18 décembre 2026) | une suite qui lit l'écran juste après un geste peut le lire avant que Next.js y pose le rendu neuf (`server-action-reducer.js:258`). 63 lectures de ce genre dans les suites navigateur (`grep -n -B1 -E "\.(inputValue\|textContent\|innerText\|isVisible)\(" scripts/*-e2e.ts \| grep -E "^\S+-[0-9]+-.*\.(click\|press\|fill\|type\|check\|uncheck\|selectOption)\(" \| wc -l`), quatre regardées (des états de l'écran, sans risque) ; et 53 `waitForLoadState("networkidle")` dans 37 suites, qui ne font rien sur une page déjà chargée (Playwright `types.d.ts:5437`). Dans `test-devis-ouvert-suit-la-base-e2e` même : le cas 4 attend 500 ms fixes que le rendu arrive, et les contrôles « garde » lisent la base après 800 ms fixes. À trier, dans son propre lot |
 
-## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ CODÉ, SUR SA BRANCHE, BATTERIE À JOUER ; DEUX QUESTIONS À LUI
+## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ POUSSÉ SUR `main` ; LE LIEN DU COURRIEL ENSUITE, DES QUESTIONS À LUI
 
 `ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
 
 | | |
 |---|---|
 | fait | glisser une ligne sur « Modifier la facture », au doigt et à la souris, bloc par bloc (`poserLaLigneSurLaFacture`, `glisserLigneSurLaFacture`, `glisserLigneDeFactureAction`) ; le dessin, l'état du geste et l'écriture partagés avec le devis (`dessinDuGlisse`, `useGlisserLesLignes`, `ecrituresDuGlisse`) ; la fiche du mode d'emploi `facture-ligne-deplacer`. Suites base et navigateur des écrans touchés vertes (20 sur 20 au navigateur), revue indépendante : 13 trouvailles, toutes traitées |
-| à jouer | la batterie (niveau 3 : l'argent), sur son « oui » |
+| joué | la batterie (niveau 3 : l'argent), sur son « oui » du 18 décembre, avec le lot de l'encre : 257/258, le seul rouge déjà rouge sur `main` |
 | **le lot suivant, déjà décidé** | **le lien du courriel** : `mailto:` ne porte que du texte, et Outlook pour iOS n'en a pas fait un lien. Sa décision du 20 septembre 2026 (`docs/A-FAIRE.md` §16) : la pièce part de Cause, par Brevo, avec un vrai bouton, son nom d'entreprise en expéditeur, les réponses vers son adresse ; le SMS ne bouge pas. Bloquée par le domaine, débloquée le 4 décembre (cause.fr et « Cause <contact@cause.fr> » vérifiés chez Brevo). **Ne pas la lui redemander.** Le geste du bouton « E-mail » change : une planche d'abord. Ce qui part par `mailto:` aujourd'hui : `git grep -ln "lienTransmission(" -- src` (10 fichiers, 9 écrans et la règle), et le dossier au comptable (`MesDossiers.tsx:422`, où le lien suit la phrase sans ligne vide, contre la règle du 10 août). À lire avant d'écrire : l'en-tête de `brevo.ts` (« jamais une donnée client ») et `docs/A-FAIRE.md` §5, que sa décision du 20 septembre remplace pour les pièces |
 | sa décision | **le bandeau sur l'écran « Facture »** (celui d'avant « Modifier la facture ») : s'il le veut là aussi, une planche d'abord (`CLAUDE.md` §3 bis) |
 | sa décision | **« Déplacer cette ligne »** à l'appui long sans glisser, comme sur le devis : la feuille vit dans l'écran du devis, la porter est un lot de plus. Elle ouvre aussi une TVA nouvelle ; sur la facture, « Ajouter une TVA » l'ouvre avec une ligne neuve, puis on y glisse la ligne |

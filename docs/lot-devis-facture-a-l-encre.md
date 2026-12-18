@@ -219,7 +219,7 @@ construite).
 | la suite corrigée, après la relecture (toute lecture de l'écran par `surLEcran`, deux secondes ; la pause de `unGesteSurLeDevis` retirée), sur l'en-tête figé | la même, le client, l'émetteur et l'adresse du chantier semés une fois (`useState` à la place de `useSuitLeServeur`, `DevisCompletClient.tsx:481-483`, le temps de la mesure, remis ensuite : `git diff --stat -- src/` vide) | 0/1 : les trois cas rouges, chacun pour sa raison (« le téléphone du client est resté «  » », « le téléphone de l'entreprise est resté « 02 40 00 00 00 » », « l'adresse du client est «  » ») ; le quatrième vert |
 | la même, sur le vrai code | la même, deux fois | 1/1 puis 1/1, les quatre cas verts chaque fois |
 | ce qui a bougé depuis la batterie | `npx tsx scripts/verifier-ce-qui-a-bouge.ts` | refusé : « ce que le lot a changé atteint le niveau 3 ». Le nom de la suite contient « devis », que la gravité de l'argent lit (`scripts/_niveau-de-risque.mjs:211`) : une liste qui remonte le niveau, acceptée exprès (`.claude/rules/testing.md`). D'où la batterie rejouée |
-| la batterie entière, seconde fois | `npm run verifier:avant-livraison`, sur la vague et son correctif de suite | À REMPLIR |
+| la batterie entière, seconde fois | `npm run verifier:avant-livraison`, sur la vague et son correctif de suite | tout vert sauf les suites navigateur, 257/258 ; le seul rouge, `test-message-sans-autre-date-e2e` (le « 1er » : « jusqu'au lundi 1er février 2027 »), rejoué sur `main` (`npx tsx scripts/verifier-rouge-prealable.ts`) : « Aucune régression nouvelle. Même sort des deux côtés ». `test-devis-ouvert-suit-la-base-e2e` (ses quatre cas) et `test-devis-facture-a-l-encre-e2e` verts ; la connexion derrière un proxy verte |
 
 ## La revue indépendante
 
