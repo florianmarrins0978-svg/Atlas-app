@@ -42,7 +42,10 @@ async function cas(nom: string, fn: () => Promise<void>) {
   }
 }
 
-/** Attend que la base ait rattrapé l'écran : les écritures partent à la suite du geste. */
+/**
+ * Attend qu'une lecture ait rattrapé le geste : la base (les écritures partent
+ * à la suite du geste), ou l'écran que le serveur rend à nouveau.
+ */
 async function quand<T>(lire: () => Promise<T>, vrai: (v: T) => boolean): Promise<T> {
   let v = await lire();
   for (let i = 0; i < 40 && !vrai(v); i++) {
@@ -148,7 +151,17 @@ async function main() {
       assert.equal(chiffres(lu), "0612345678", "l'assistant n'a pas écrit le téléphone");
       await page.click('[data-atlas="fermer-assistant"]');
 
-      const aLEcran = await page.getByLabel("Téléphone du client", { exact: true }).inputValue();
+      // L'écran rendu à nouveau arrive dans la réponse de l'écriture
+      // (`declarerLEcriture`), mais Next.js le pose dans une transition, APRÈS
+      // le « appliqué » : de 20 à 65 ms plus tard, mesuré le 18 décembre 2026
+      // sur main comme sur le lot. Lue à l'instant de la croix, la case était
+      // encore vide une fois sur six sur main, et la suite rougissait sans
+      // défaut. On attend donc l'écran comme on attend la base : une case qui
+      // ne suit jamais (§720) reste vide au bout des dix secondes, et rougit.
+      const aLEcran = await quand(
+        () => page.getByLabel("Téléphone du client", { exact: true }).inputValue(),
+        (v) => chiffres(v) === "0612345678"
+      );
       assert.equal(chiffres(aLEcran), "0612345678", `à l'écran, le téléphone du client est resté « ${aLEcran} »`);
 
       await ilToucheLaCase(page, "Téléphone du client");
