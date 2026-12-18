@@ -42388,44 +42388,90 @@ que tout soit écrit en noir minimum rien en gris »*.
 **Ce qui a été mesuré, pas supposé.** Le papier l'était déjà : les PDF du devis
 et de la facture ne portent que deux couleurs de texte, l'encre `#1c1c1a` et
 l'or `#b98b47` (§378, `teintesDe`). Les écrans, non : « Qté », « Prix
-unitaire HT », « Total HT », « Règlements reçus », « Devis établi par »
+unitaire HT », « Total HT », « Règlements reçus », « Devis nº »
 s'écrivaient en `colors.muted` (`#8a8578`) ou `colors.inkSoft` (`#4a4a44`),
-environ cent trente emplois dans une trentaine de fichiers, et l'exemple d'une
-case vide prenait le gris du navigateur.
+161 lignes dans 38 fichiers des six routes de la pièce, sans compter les
+composants partagés qu'elles montent, et l'exemple d'une case vide prenait le
+gris du navigateur.
 
 **La règle vit une fois, dans `globals.css`** (`.atlas-a-l-encre`) : sur la
 pièce, `--atlas-muted`, `--atlas-inkSoft` et `--muted` valent l'encre de la
 charte posée. C'est le geste des chartes (`variablesCharte`) réduit à deux
 teintes, donc sur Nuit et Sylve le texte suit l'encre claire. Les écrans
-gardent leurs noms de teinte : recopier cent trente `colors.ink` aurait laissé
-la règle nulle part, et la case suivante l'aurait oubliée. Le jour où il veut
-une nuance, elle se repose là.
+gardent leurs noms de teinte : recopier 164 `colors.ink` aurait laissé la
+règle nulle part, et la case suivante l'aurait oubliée. Le jour où il veut une
+nuance, elle se repose là.
 
-**Où elle est posée** : la racine des cinq écrans (devis complet, facture,
-« Facture » des ajouts, page du devis au client, page de la facture au
-client), et le bandeau de mise en forme, monté par un portail sur `body` donc
-hors de l'écran (`BandeauMiseEnForme.tsx`).
+**Où elle est posée : au GABARIT de la route, jamais à la racine d'un écran.**
+`PieceALEncre` (`src/components/atlas/PieceALEncre.tsx`, une boîte
+`display: contents` qui ne pèse rien dans la mise en page) est le `layout.tsx`
+de six routes : `chantiers/[id]/devis-complet`, `chantiers/[id]/prix` (les
+prix du devis), `chantiers/[id]/export` (le devis parti), `chantiers/[id]/facture` (la facture et tous ses écrans :
+paiement, avoir, impayé, non payée, mise en demeure, « Facture » des ajouts),
+`devis/[jeton]` et `factures/[jeton]` (les deux pages du client, retour et
+lien périmé compris). La première version posait la classe à la racine de
+cinq écrans : la revue a trouvé le devis parti, six écrans de la facture et
+l'écran de retour du client restés gris, parce qu'un écran neuf ou un écran
+rendu à côté de la racine échappait à une liste tenue à la main ; la seconde
+revue a trouvé l'écran « Prix ». Le gabarit couvre ce qui naîtra sous la
+route.
 
-**L'exemple d'une case vide passe à l'encre, en italique** : sa règle du
-24 novembre 2026, *« ce que tu veux faire ressortir, soit tu modifies la
+Deux choses sortent du gabarit et emportent la règle : le bandeau de mise en
+forme, monté par un portail sur `body` (`DescriptionMiseEnForme.tsx`), et
+l'aperçu du PDF, qui vit sous `/documents/pdf` et ne devient la pièce que
+lorsqu'il montre un devis, une facture ou un avoir de l'artisan
+(`estLePapierDeLaPiece`, `src/lib/visionneuse-pdf.ts`). Un devis REÇU d'un
+fournisseur n'en est pas.
+
+**La miniature des Réglages dit ce que le papier portera** : « Adresse, SIRET,
+téléphone », « n° » et le trait qui tient la place d'un montant y passent de
+`encreDouce` à `encre` (`src/app/reglages/documents/pieces.tsx`), comme sur le
+papier ; l'encre douce reste au filet sous chaque ligne, que le papier trace
+aussi en clair (`traitClair`).
+
+**Un gris s'écrit par sa teinte, jamais par une opacité.** La règle ne
+reprend que `muted` et `inkSoft` ; le calendrier que le client ouvre pour
+proposer une autre date écrivait ses initiales et la phrase des jours barrés
+en `opacity-45` et `opacity-55`, hors d'atteinte. Ils passent à `colors.muted`
+(`Calendrier.tsx`) : à l'encre sur la pièce, le même gris doux ailleurs (les
+dates du mois d'un contrat). Une opacité reste ce qu'elle dit : un état, un
+jour barré, un bouton éteint.
+
+**L'exemple d'une case vide passe à l'encre, en italique**, qu'il soit le
+`::placeholder` d'une case ou le texte posé sur la description vide
+(`data-atlas="exemple-de-la-description"`, `DescriptionMiseEnForme.tsx`) : sa
+règle du 24 novembre 2026, *« ce que tu veux faire ressortir, soit tu modifies la
 police, soit tu mets en gras »*. Le sélecteur pèse (0,1,2), plus que
 `.atlas-case::placeholder` et `.atlas-recherche::placeholder` (0,1,1).
 
 **Ce qui ne bouge pas** : l'or et le vert pin (ses couleurs, pas des gris,
 comme au §378), un bouton éteint (en noir il aurait l'air appuyable), la barre
-du bas (la même sur tous les écrans), et les écrans voisins de la facture
-(paiement, avoir, impayée, mise en demeure) comme l'écran de retour du client,
-qui ne sont pas la pièce.
+du bas (montée par `CadreApplication`, au-dessus des gabarits),
+« Chargement… » de `src/app/chantiers/[id]/loading.tsx` et de
+`src/app/loading.tsx` (celui des pages du client), et l'écran d'erreur de
+`src/app/chantiers/[id]/error.tsx` (au-dessus aussi, et d'une seconde), et les
+jours de fin de semaine et les jours passés de la feuille d'envoi
+(`MoisCharge.tsx`), pâles comme un bouton éteint : un état du jour, dans un
+composant partagé, qui demande une planche s'il le veut autrement.
 
-**Ce que la correction a supprimé** : aucun code, parce qu'aucune couche ne
-compensait le gris ; deux commentaires faux de `document-commun.ts` (« l'acompte
-en gris ») disent désormais l'encre.
+**Ce que la règle change sans le chercher**, dans les composants partagés que
+la pièce monte : le trait d'un cerne (`FlecheRetour`), une bordure
+(`RepartirLaMainOeuvre`) passent à l'encre ; et dans `ChoixCanal`, l'onglet
+actif ne se distingue plus que par son trait d'or, puisque l'inactif n'est
+plus gris.
+
+**Ce que la correction a supprimé** : la classe posée à la racine de cinq
+écrans et sur `BandeauMiseEnForme` (la première version), remplacée par les
+six gabarits ; les deux opacités du calendrier ; deux commentaires faux de
+`document-commun.ts` (« l'acompte en gris »). Aucune couche ne compensait le
+gris.
 
 **Ce qui le tient.** `scripts/test-devis-facture-a-l-encre-e2e.ts` lit ce que
-le navigateur peint (couleur, opacité, fond) sur les cinq écrans et dans le
-bandeau, liste des polices ouverte, et refuse tout gris par la règle de
-`estGris` (`scripts/_couleurs-du-texte-pdf.ts`) ; vu rouge sur ses neuf cas
-avant la règle. Côté papier, `test-devis-pdf.ts` et `test-facture-pdf.ts`
-refusent un texte gris, acomptes et remise compris, vus rouges en remettant
-l'ancienne étiquette `#6b6b5c`. Le détail du lot :
+le navigateur peint (couleur, opacité, fond) sur dix-sept écrans, dans le
+calendrier du client, dans le bandeau liste des polices ouverte, dans la miniature des Réglages et dans la barre
+d'un aperçu de devis touché, et refuse tout gris par la règle de `estGris`
+(`scripts/_couleurs-du-texte-pdf.ts`) ; il refuse aussi un écran qui renvoie
+ailleurs. Vu rouge avant chaque pose. Côté papier, `test-devis-pdf.ts` et
+`test-facture-pdf.ts` refusent un texte gris, acomptes et remise compris, vus
+rouges en remettant l'ancienne étiquette `#6b6b5c`. Le détail du lot :
 `docs/lot-devis-facture-a-l-encre.md`.

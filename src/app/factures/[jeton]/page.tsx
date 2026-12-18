@@ -109,7 +109,7 @@ export default async function PageFactureClient({ params }: { params: Promise<{ 
      la carte s'en vont : une plage claire sur le fond suffit, comme dans
      l'appli. */
   return (
-    <div className="atlas-a-l-encre min-h-dvh px-3.5 pt-4 pb-7" style={{ backgroundColor: colors.cream, color: colors.ink }}>
+    <div className="min-h-dvh px-3.5 pt-4 pb-7" style={{ backgroundColor: colors.cream, color: colors.ink }}>
       <div className="mx-auto w-full max-w-md rounded-[22px] px-[22px] pt-[30px] pb-[22px] text-center" style={{ backgroundColor: colors.card }}>
         <p className="text-[13px] font-bold uppercase tracking-[0.24em]" style={{ color: colors.or }}>
           Facture

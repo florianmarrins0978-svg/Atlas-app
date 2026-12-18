@@ -173,7 +173,7 @@ export default async function DevisCompletPage({
   return (
     <div
       style={{ backgroundColor: colors.rustTint, color: colors.ink, fontFamily: font.body, minHeight: "100dvh" }}
-      className="atlas-a-l-encre px-3 py-4 sm:px-6 sm:py-8"
+      className="px-3 py-4 sm:px-6 sm:py-8"
     >
       {/* Le retour et le micro vivent DANS l'écran client depuis le 15 août
           2026 : le micro doit toucher aux lignes du devis, donc à son état, et

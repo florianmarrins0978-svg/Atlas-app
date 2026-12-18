@@ -2,7 +2,7 @@
 
 ## LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
-Sa demande : rien en gris sur le devis et la facture. Le papier l'était déjà (§378). Les écrans passent à l'encre par une règle unique de `globals.css`, posée sur les cinq écrans de la pièce et sur le bandeau de mise en forme ; l'exemple d'une case vide passe à l'encre en italique. Restent à leur couleur : l'or, le vert pin, un bouton éteint, la barre du bas, et les écrans voisins (paiement, avoir, impayée, mise en demeure, retour du client). Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
+Sa demande : rien en gris sur le devis et la facture. Le papier l'était déjà (§378). Les écrans passent à l'encre par une règle unique de `globals.css`, posée au gabarit des six routes de la pièce (`PieceALEncre` : devis complet, ses prix, devis parti, la facture et tous ses écrans, les deux pages du client), sur le bandeau de mise en forme et sur l'aperçu du PDF de la pièce ; l'exemple d'une case vide passe à l'encre en italique. Restent à leur couleur : l'or, le vert pin, un bouton éteint, la barre du bas, les jours passés et de fin de semaine de la feuille d'envoi. Niveau 3 (l'argent) : la batterie attend son « oui ». `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
 
 ## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 

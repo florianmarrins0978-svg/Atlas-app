@@ -1248,8 +1248,8 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
  * tout soit écrit en noir minimum rien en gris ». Le papier l'était déjà
  * (`teintesDe` dans `document-commun.ts`, `ARCHITECTURE.md` §378) ; les
  * écrans, non : « Qté », « Prix unitaire HT », « Total HT », « Règlements
- * reçus » s'écrivaient en `muted` et en `inkSoft`, dans une trentaine de
- * fichiers.
+ * reçus » s'écrivaient en `muted` et en `inkSoft`, plus de cent
+ * quarante lignes (le compte et sa commande : `ARCHITECTURE.md` §728).
  *
  * La règle vit ICI, une fois, comme celle du papier : sur la pièce, les deux
  * teintes secondaires VALENT l'encre de la charte posée. C'est le geste des
@@ -1261,25 +1261,32 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
  * `colors.ink` aurait laissé la règle nulle part, et la case suivante
  * l'aurait oubliée.
  *
+ * La classe se pose par `PieceALEncre`, au gabarit de chaque route de la
+ * pièce (le devis, ses prix, le devis parti, la facture et ses écrans, les
+ * deux pages du client), et sur ce qui en sort : le bandeau de mise en forme,
+ * l'aperçu du PDF quand il montre la pièce.
+ *
  * Ce qui ne bouge pas : l'or et le vert pin (ses couleurs, pas des gris,
  * comme au §378), un bouton éteint (en noir, il aurait l'air d'appuyable) et
  * la barre du bas (elle n'est pas la pièce, elle est la même partout).
  *
- * L'exemple d'une case vide passe à l'encre lui aussi, en italique : sa règle
- * du 24 novembre 2026, « ce que tu veux faire ressortir, soit tu modifies la
- * police, soit tu mets en gras », plutôt qu'un gris pour dire qu'une case est
- * vide. Le sélecteur pèse plus que `.atlas-case::placeholder` et
+ * L'exemple d'une case vide passe à l'encre lui aussi, en italique, qu'il
+ * soit le `::placeholder` d'une case ou le texte posé sur la description vide
+ * (`DescriptionMiseEnForme`) : sa règle du 24 novembre 2026, « ce que tu veux
+ * faire ressortir, soit tu modifies la police, soit tu mets en gras », plutôt
+ * qu'un gris pour dire qu'une case est vide. Le sélecteur pèse plus que `.atlas-case::placeholder` et
  * `.atlas-recherche::placeholder` (0,1,2 contre 0,1,1) : l'ordre du fichier
  * ne décide de rien.
  *
  * Tenu par `scripts/test-devis-facture-a-l-encre-e2e.ts`, qui lit ce que le
- * navigateur peint sur les cinq écrans et dans le bandeau de mise en forme. */
+ * navigateur peint sur chacun de ces écrans. */
 .atlas-a-l-encre {
   --atlas-muted: var(--atlas-ink, #1c1c1a);
   --atlas-inkSoft: var(--atlas-ink, #1c1c1a);
   --muted: var(--atlas-ink, #1c1c1a);
 }
-.atlas-a-l-encre :is(input, textarea)::placeholder {
+.atlas-a-l-encre :is(input, textarea)::placeholder,
+.atlas-a-l-encre [data-atlas="exemple-de-la-description"] {
   color: var(--atlas-ink, #1c1c1a);
   opacity: 1;
   font-style: italic;

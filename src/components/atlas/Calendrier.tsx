@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { colors } from "@/lib/design-tokens";
 import { libelleJourBarre, phraseJoursBarres } from "@/lib/jours-barres";
 import {
   etatDuJour,
@@ -114,7 +115,10 @@ export default function Calendrier({
         {["L", "M", "M", "J", "V", "S", "D"].map((initiale, i) => (
           // Les initiales se répètent (M, M) : `aria-hidden` évite de les faire
           // lire, et l'intitulé complet de chaque jour vit sur son bouton.
-          <span key={i} aria-hidden className="pb-1 text-[11px] uppercase opacity-45">
+          // Le gris passe par sa teinte, jamais par une opacité : sur la page
+          // du devis, la règle de la pièce rend `muted` à l'encre (`globals.css`,
+          // `.atlas-a-l-encre`) ; une opacité lui échappait.
+          <span key={i} aria-hidden className="pb-1 text-[11px] uppercase" style={{ color: colors.muted }}>
             {initiale}
           </span>
         ))}
@@ -180,7 +184,9 @@ export default function Calendrier({
           durée qui déborde. Voir `src/lib/jours-barres.ts` pour le récit et le
           cas reproduit. */}
       {occupes.length > 0 && (
-        <p className="mt-2 text-[12px] opacity-55">{phraseJoursBarres(dureeDemiJournees)}</p>
+        <p className="mt-2 text-[12px]" style={{ color: colors.muted }}>
+          {phraseJoursBarres(dureeDemiJournees)}
+        </p>
       )}
     </div>
   );
