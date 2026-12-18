@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { colors, font, libelleCaps, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import {
   achatAutoliquide,
   factureRepasExigee,
@@ -12,6 +13,7 @@ import {
   montantSaisi,
   NATURES_ACHAT,
   recuperation,
+  lireLeChampDuTicket,
   refusDuTicket,
   saisieDepuisLaLecture,
   tvaDepuisTtc,
@@ -104,7 +106,9 @@ export default function FeuilleAchat({
   // Une TVA venue de la lecture, ou écrite par lui, ne s'écrase plus par le
   // calcul : son ticket fait foi.
   const [tvaEcrite, setTvaEcrite] = useState(saisie.tvaEcrite);
-  const [nombresQuittes, setNombresQuittes] = useState(true);
+  // La phrase du dernier nombre refusé (`useCaseQuiRefuse`). Ce que la photo a
+  // lu se juge dès l'ouverture : rien ne quittera sa case pour le relire.
+  const [refusDUneCase, setRefusDUneCase] = useState(() => refusDuTicket(saisie));
 
   // **Ce qu'est l'achat — sa demande du 13 octobre 2026.** Tout se note ; seul
   // ce qui se récupère compte (`recuperation`, `src/lib/achat-tva.ts`).
@@ -216,11 +220,51 @@ export default function FeuilleAchat({
   // **Un nombre négatif ne se note pas** (sa demande du 17 décembre 2026 :
   // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La règle est celle
   // que l'action rejoue (`refusDuTicket`) ; autoliquidée, la feuille n'envoie
-  // ni taux ni TVA. Le bouton suit la frappe ; **la phrase attend que la case
-  // soit quittée** : dite à chaque touche, « 12 500 » en cours de frappe
-  // passait par « « 12 5 » n'est pas un total. » (revue des oublis). Ce que
-  // la photo a lu compte comme quitté.
+  // ni taux ni TVA. Le bouton suit la frappe ; la case quittée sur un refus
+  // reprend ce qu'elle portait, et la phrase le dit (`useCaseQuiRefuse`).
   const refusDesNombres = refusDuTicket({ ttc, taux: auto ? "" : taux, tva: auto ? "" : tva });
+  // Une case reprise rend aussi ce que sa frappe avait changé à côté : une TVA
+  // tapée puis refusée ne reste pas « écrite » (le total suivant ne la
+  // recalculerait plus), et la coche d'un repas ne tombe pas sur un total refusé.
+  const garderACote = () => {
+    const ecrite = tvaEcrite;
+    const coche = justificatif;
+    return () => {
+      setTvaEcrite(ecrite);
+      setJustificatif(coche);
+    };
+  };
+  const caseTtc = useCaseQuiRefuse({
+    valeur: ttc,
+    poser: (v) => {
+      setTtc(v);
+      setEcart(null);
+      recalculer(v, taux);
+    },
+    lire: (v) => lireLeChampDuTicket("ttc", v),
+    dire: setRefusDUneCase,
+    garder: garderACote,
+  });
+  const caseTaux = useCaseQuiRefuse({
+    valeur: taux,
+    poser: (v) => {
+      setTaux(v);
+      recalculer(ttc, v);
+    },
+    lire: (v) => lireLeChampDuTicket("taux", v),
+    dire: setRefusDUneCase,
+    garder: garderACote,
+  });
+  const caseTva = useCaseQuiRefuse({
+    valeur: tva,
+    poser: (v) => {
+      setTva(v);
+      setTvaEcrite(true);
+    },
+    lire: (v) => lireLeChampDuTicket("tva", v),
+    dire: setRefusDUneCase,
+    garder: garderACote,
+  });
 
   const armé =
     fournisseur.trim() !== "" &&
@@ -363,14 +407,7 @@ export default function FeuilleAchat({
         <Ligne libelle={auto ? "Total hors taxe" : "Total payé"}>
           <input
             inputMode="decimal"
-            value={ttc}
-            onChange={(e) => {
-              setTtc(e.target.value);
-              setNombresQuittes(false);
-              setEcart(null);
-              recalculer(e.target.value, taux);
-            }}
-            onBlur={() => setNombresQuittes(true)}
+            {...caseTtc}
             placeholder="0,00 €"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -380,13 +417,7 @@ export default function FeuilleAchat({
         <Ligne libelle="Taux">
           <input
             inputMode="decimal"
-            value={taux}
-            onChange={(e) => {
-              setTaux(e.target.value);
-              setNombresQuittes(false);
-              recalculer(ttc, e.target.value);
-            }}
-            onBlur={() => setNombresQuittes(true)}
+            {...caseTaux}
             placeholder="aucun"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -394,13 +425,7 @@ export default function FeuilleAchat({
         <Ligne libelle="TVA du ticket">
           <input
             inputMode="decimal"
-            value={tva}
-            onChange={(e) => {
-              setTva(e.target.value);
-              setNombresQuittes(false);
-              setTvaEcrite(true);
-            }}
-            onBlur={() => setNombresQuittes(true)}
+            {...caseTva}
             placeholder={montantSaisi(ttc) === null ? "calculée" : "aucune"}
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -462,9 +487,9 @@ export default function FeuilleAchat({
 
       {avantLeBouton?.(date)}
 
-      {(refus ?? (nombresQuittes ? refusDesNombres : null)) && (
+      {(refus ?? refusDUneCase) && (
         <p role="alert" className="mt-2.5 text-center text-[13px]" style={{ color: colors.alert }}>
-          {refus ?? refusDesNombres}
+          {refus ?? refusDUneCase}
         </p>
       )}
 

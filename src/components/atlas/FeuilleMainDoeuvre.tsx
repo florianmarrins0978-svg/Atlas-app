@@ -16,6 +16,7 @@ import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
+import { useCaseQuiRefuse } from "./useCaseQuiRefuse";
 import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
@@ -154,11 +155,14 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   // tout ce qui n'est pas chiffre, « 12/03 » valait 1 203 € le jour et « 1e3 »
   // 13 €. **Et un prix refusé ne devient pas « à chiffrer »** (revue des oublis
   // du lot du prix négatif) : « -50 » se lisait comme une case vide, la ligne
-  // partait sans prix, sans un mot. Le bouton s'éteint, et la phrase vient à
-  // la place du calcul une fois la case quittée, comme sur le devis.
-  const tarifTape = lireUnMontantTape(tarif, "un prix");
+  // partait sans prix, sans un mot. Le bouton s'éteint pendant la frappe ; la
+  // case quittée sur un refus reprend ce qu'elle portait, et la phrase vient à
+  // la place du calcul (`useCaseQuiRefuse`).
+  const lireLeTarif = (v: string) => lireUnMontantTape(v, "un prix");
+  const tarifTape = lireLeTarif(tarif);
   const tarifLu = tarifTape.ok ? tarifTape.montant : null;
-  const [tarifQuitte, setTarifQuitte] = useState(true);
+  const [refusDuTarifTape, setRefusDuTarifTape] = useState<string | null>(null);
+  const caseTarif = useCaseQuiRefuse({ valeur: tarif, poser: setTarif, lire: lireLeTarif, dire: setRefusDuTarifTape });
   // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
   // vide laisse la ligne à chiffrer. Le serveur relit la même case.
   const alEcran =
@@ -202,7 +206,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     partenaires: [],
   };
 
-  const refusDuTarif = alEcran === null && !tarifTape.ok && tarifQuitte ? tarifTape.raison : null;
+  const refusDuTarif = alEcran === null ? refusDuTarifTape : null;
   const calcul =
     alEcran !== null
       ? alEcran.calcul
@@ -290,12 +294,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             >
               <input
                 inputMode="decimal"
-                value={tarif}
-                onChange={(e) => {
-                  setTarif(e.target.value);
-                  setTarifQuitte(false);
-                }}
-                onBlur={() => setTarifQuitte(true)}
+                {...caseTarif}
                 placeholder="à chiffrer"
                 aria-label="Prix du jour par homme, en euros"
                 data-atlas="mo-tarif"

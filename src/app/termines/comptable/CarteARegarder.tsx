@@ -5,10 +5,12 @@ import { colors, font } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
 import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
 import { rangerTicketAction } from "../tva/actions";
 import {
@@ -84,6 +86,15 @@ export default function CarteARegarder({
   const [etape, setEtape] = useState<Etape>({ e: "ouvert" });
   const [refus, setRefus] = useState<string | null>(null);
   const [totalTape, setTotalTape] = useState("");
+  // « -50 » se refuse à la sortie de la case, par la règle que l'action
+  // rejoue (`joindreFactureHorsAtlasAction`), et la case revient à ce
+  // qu'elle portait.
+  const caseTotal = useCaseQuiRefuse({
+    valeur: totalTape,
+    poser: setTotalTape,
+    lire: (v) => lireUnMontantTape(v, "un total"),
+    dire: setRefus,
+  });
   const objectif = useRef<HTMLInputElement>(null);
   const fichierHorsAtlas = useRef<HTMLInputElement>(null);
   const priseDuTicket = usePriseDuTicket(() => objectif.current?.click());
@@ -312,8 +323,7 @@ export default function CarteARegarder({
             </span>
             <input
               inputMode="decimal"
-              value={totalTape}
-              onChange={(e) => setTotalTape(e.target.value)}
+              {...caseTotal}
               placeholder="0,00"
               className="min-w-0 flex-1 bg-transparent text-right text-[17px] tabular-nums outline-none"
               data-atlas="total-facture-hors-atlas"

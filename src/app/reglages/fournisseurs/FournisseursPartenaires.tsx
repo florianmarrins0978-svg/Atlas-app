@@ -10,6 +10,7 @@ import FiltreDeDate from "@/components/atlas/FiltreDeDate";
 import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
 import LigneReglage, { styleValeurReglage } from "@/components/atlas/reglages/LigneReglage";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
@@ -37,6 +38,7 @@ import {
   societesAMontrer,
   type RubriqueAchat,
 } from "@/lib/prix-achat";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { detailDeLaLigneLue, rapprocherDuPrix, type DevisLu, type EmetteurLu, type LigneDevisLue, type PrixConnu } from "@/lib/devis-fournisseur-lu";
 import {
   accepterLignesDuDevisAction,
@@ -723,6 +725,14 @@ function Fiche({
   const [alerteTelephone, setAlerteTelephone] = useState<string | null>(null);
   const [refus, setRefus] = useState<string | null>(null);
   const [article, setArticle] = useState({ nom: "", unite: UNITES_ACHAT[rubrique][0], prix: "" });
+  // « -50 » se refuse à la sortie de la case, par la règle que l'action
+  // rejoue (`ajouterPrixAction`), et la case revient à ce qu'elle portait.
+  const casePrix = useCaseQuiRefuse({
+    valeur: article.prix,
+    poser: (prix) => setArticle((a) => ({ ...a, prix })),
+    lire: (v) => lireUnMontantTape(v, "un prix"),
+    dire: setRefus,
+  });
   const [nomDevis, setNomDevis] = useState("");
   const [lu, setLu] = useState<{
     devisId: string;
@@ -1064,8 +1074,7 @@ function Fiche({
                 ))}
               </select>
               <input
-                value={article.prix}
-                onChange={(e) => setArticle({ ...article, prix: e.target.value })}
+                {...casePrix}
                 inputMode="decimal"
                 placeholder="Prix HT"
                 aria-label="Prix HT"

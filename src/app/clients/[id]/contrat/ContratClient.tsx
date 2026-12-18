@@ -435,7 +435,10 @@ function Editeur({
                   }}
                   // **Refusé et pas affiché** (sa demande du 17 décembre 2026) :
                   // « -50 » ne reste pas dans la case, qui reprend le dernier
-                  // prix lisible, et la phrase dit pourquoi.
+                  // prix lisible, et la phrase dit pourquoi. Pas
+                  // `useCaseQuiRefuse` : ce contrat s'enregistre pendant la
+                  // frappe, et ce que la base garde est le dernier prix lisible,
+                  // pas celui qu'avait la case en y entrant.
                   onBlur={() => {
                     const lu = prixDuPassage(l.prixSaisi, l.libelle);
                     if (lu.ok) return;

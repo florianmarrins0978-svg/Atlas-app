@@ -12,6 +12,7 @@ import { emettreFacture, majMainDoeuvreDeFacture, terminerChantier } from "../sr
 import { creerTarif } from "../src/server/repositories/tarifs";
 import { oublierLeChoixDeMainOeuvre } from "./_main-oeuvre-e2e";
 import { ADRESSE } from "./_adresse";
+import { photoDeTicket } from "./_photo-de-ticket";
 
 // « -50 » TAPÉ PAR LE DOIGT DU PATRON, SUR CHAQUE ÉCRAN QUI L'ACCEPTAIT.
 //
@@ -81,7 +82,7 @@ async function main() {
   const page = await (await navigateur.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await seConnecter(page);
 
-  await cas("l'achat : « -50 » en total payé se refuse avant l'appui, le bouton reste éteint", async () => {
+  await cas("l'achat : « -50 » en total payé se refuse avant l'appui, la case revient vide", async () => {
     await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Écrire à la main" }).click();
     await page.locator('[data-atlas="bascule-autoliquidation"]').waitFor({ timeout: 15_000 });
@@ -96,14 +97,41 @@ async function main() {
     await page.getByLabel("Total payé").pressSequentially("00");
     await page.getByLabel("Total payé").blur();
     assert.equal(await page.getByRole("alert").count(), alertesAvant, "« 12 500 » quitté se refuse");
+    // **Refusé et pas affiché** (sa règle du 17 décembre 2026) : la case
+    // quittée reprend ce qu'elle portait avant qu'il y touche, ici rien.
+    await page.getByLabel("Total payé").fill("");
+    await page.getByLabel("Total payé").blur();
     await page.getByLabel("Total payé").fill("-50");
     await page.getByLabel("Total payé").blur();
     await phraseVue(page, "Un total ne se tape pas en négatif.");
+    assert.equal(await page.getByLabel("Total payé").inputValue(), "", "la case garde « -50 »");
     assert.equal(await page.locator('[data-atlas="ajouter-aux-achats"]').isDisabled(), true, "« -50 » peut s'ajouter aux achats");
     assert.equal(await page.getByLabel("TVA du ticket").inputValue(), "", "une TVA se calcule sur « -50 »");
     await page.getByLabel("Total payé").fill("120");
     assert.equal(await page.getByText("Un total ne se tape pas en négatif.").count(), 0, "la phrase reste après un total juste");
     assert.equal(await page.locator('[data-atlas="ajouter-aux-achats"]').isDisabled(), false, "un total juste ne s'ajoute pas");
+    await page.getByLabel("Total payé").blur();
+    assert.equal(await page.getByLabel("TVA du ticket").inputValue(), "20,00");
+    // Repris, le total refait ce que sa frappe avait défait : la TVA le suit.
+    await page.getByLabel("Total payé").fill("-50");
+    await page.getByLabel("Total payé").blur();
+    await phraseVue(page, "Un total ne se tape pas en négatif.");
+    assert.equal(await page.getByLabel("Total payé").inputValue(), "120", "la case garde « -50 » au lieu de 120");
+    assert.equal(await page.getByLabel("TVA du ticket").inputValue(), "20,00", "la TVA reste calculée sur « -50 »");
+    // **La revue du 18 décembre** : une TVA refusée reprenait son texte, mais
+    // restait « écrite par lui », et ne suivait plus le total.
+    await page.getByLabel("TVA du ticket").fill("-5");
+    await page.getByLabel("TVA du ticket").blur();
+    await phraseVue(page, "Une TVA ne se tape pas en négatif.");
+    assert.equal(await page.getByLabel("TVA du ticket").inputValue(), "20,00", "la case de la TVA garde « -5 »");
+    await page.getByLabel("Total payé").fill("240");
+    await page.getByLabel("Total payé").blur();
+    assert.equal(await page.getByLabel("TVA du ticket").inputValue(), "40,00", "la TVA reprise ne suit plus le total");
+    await page.getByLabel("Taux", { exact: true }).fill("-20");
+    await page.getByLabel("Taux", { exact: true }).blur();
+    await phraseVue(page, "Un taux ne se tape pas en négatif.");
+    assert.equal(await page.getByLabel("Taux", { exact: true }).inputValue(), "20", "la case du taux garde « -20 »");
+    assert.equal(await page.getByLabel("TVA du ticket").inputValue(), "40,00", "la TVA reste calculée sur « -20 »");
   });
 
   await cas("la main d'œuvre de la facture : « -50 » ne l'efface plus, la case reprend 400", async () => {
@@ -209,7 +237,7 @@ async function main() {
     assert.deepEqual([apres?.foisParMois, apres?.prixPassageHt], [2, "45.00"], "le passage ajouté après le refus ne s'est pas enregistré");
   });
 
-  await cas("le paiement en attente : « -50 » se dit sous la case, le bouton reste éteint", async () => {
+  await cas("le paiement en attente : « -50 » se dit sous la case, qui reprend 120", async () => {
     await pool.query(`UPDATE entreprises SET tva_exigibilite = 'encaissements' WHERE id = $1`, [ctx.entrepriseId]);
     const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} paiement` });
     const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} paiement`, clientId: client.id });
@@ -222,34 +250,82 @@ async function main() {
     await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
     const ligne = page.locator("li").filter({ hasText: numero });
     await ligne.locator('[data-atlas="noter-un-reglement"]').click();
-    await ligne.getByLabel("Montant reçu, en euros").pressSequentially("12 5");
+    const montantRecu = ligne.getByLabel("Montant reçu, en euros");
+    await montantRecu.pressSequentially("12 5");
     assert.equal(await ligne.getByRole("alert").count(), 0, "une phrase de refus s'affiche pendant la frappe de « 12 500 »");
-    await ligne.getByLabel("Montant reçu, en euros").fill("-50");
-    await ligne.getByLabel("Montant reçu, en euros").blur();
+    await montantRecu.fill("120");
+    await montantRecu.blur();
+    // La case quittée reprend ce qu'elle portait avant qu'il y touche : 120.
+    await montantRecu.fill("-50");
+    await montantRecu.blur();
     await ligne.getByText("Un montant ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
-    assert.equal(await ligne.getByRole("button", { name: "Enregistrer ce règlement" }).isDisabled(), true);
-    await ligne.getByLabel("Montant reçu, en euros").fill("");
+    assert.equal(await montantRecu.inputValue(), "120", "la case garde « -50 »");
+    assert.equal(await ligne.getByRole("button", { name: "Enregistrer ce règlement" }).isDisabled(), false, "la case reprend 120 et le bouton reste éteint");
+    await montantRecu.fill("-50");
+    await montantRecu.blur();
+    await montantRecu.fill("");
     assert.equal(await ligne.getByText("Un montant ne se tape pas en négatif.").count(), 0, "la phrase reste sur une case vide");
   });
 
-  await cas("la feuille de main d'œuvre : « -50 » au jour par homme ne part pas « à chiffrer » sans un mot", async () => {
+  await cas("la feuille de main d'œuvre : « -50 » au jour par homme se dit, la case reprend 280", async () => {
     const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} feuille` });
     const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} feuille`, clientId: client.id });
     await page.goto(`${BASE}/chantiers/${chantier.id}/devis-complet`, { waitUntil: "networkidle" });
     await page.click('[data-atlas="poser-main-doeuvre"]');
     await page.locator('[data-atlas="feuille-mo"]').waitFor();
     const tarif = page.locator('[data-atlas="mo-tarif"]');
+    await tarif.fill("280");
+    await tarif.blur();
+    // La case quittée reprend ce qu'elle portait avant qu'il y touche : 280,
+    // même vidée d'abord dans le même geste.
     await tarif.fill("");
     await tarif.pressSequentially("-50");
     await tarif.blur();
     await phraseVue(page, "Un prix ne se tape pas en négatif.");
-    assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "« -50 » peut s'ajouter en main d'œuvre à chiffrer");
-    await tarif.fill("280");
-    await tarif.blur();
+    assert.equal(await tarif.inputValue(), "280", "la case garde « -50 »");
+    assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), false, "la case reprend 280 et le bouton reste éteint");
+    await tarif.fill("300");
     assert.equal(await page.getByText("Un prix ne se tape pas en négatif.").count(), 0, "la phrase reste après un prix juste");
+    await tarif.blur();
     assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), false, "un prix juste ne s'ajoute pas");
     const lignes = await pool.query(`SELECT count(*)::int AS n FROM lignes_prix WHERE chantier_id = $1`, [chantier.id]);
     assert.equal(lignes.rows[0].n, 0, "une ligne s'est écrite pendant le refus");
+  });
+
+  await cas("le prix d'achat d'un fournisseur : « -50 » se dit, la case revient vide", async () => {
+    await page.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    await page.locator('[data-atlas="nom-nouvelle-societe"]').fill(`${marque} fournisseur`);
+    await page.locator('[data-atlas="ajouter-societe"]').click();
+    await page.locator('[data-atlas="societe"]', { hasText: `${marque} fournisseur` }).first().click();
+    const fiche = page.locator('[data-atlas="fiche-societe"]');
+    await fiche.waitFor();
+    await page.locator('[data-atlas="partie-prix"]').click();
+    await page.locator('[data-atlas="article-nom"]').fill("Terreau");
+    const prix = page.locator('[data-atlas="article-prix"]');
+    await prix.fill("-50");
+    await prix.blur();
+    await fiche.getByText("Un prix ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
+    assert.equal(await prix.inputValue(), "", "la case garde « -50 »");
+    await prix.fill("12");
+    assert.equal(await fiche.getByText("Un prix ne se tape pas en négatif.").count(), 0, "la phrase reste après un prix juste");
+  });
+
+  await cas("le total d'une facture hors de Cause : « -50 » se dit, la case revient vide", async () => {
+    const libelle = `CB ${marque} HORS CAUSE`;
+    await pool.query(
+      `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle) VALUES ($1, $2, CURRENT_DATE, 88.88, 'sortie', $3)`,
+      [ctx.entrepriseId, `${marque}-HORS`, libelle]
+    );
+    await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+    const carte = page.locator('[data-atlas="ligne-a-regarder"]', { hasText: libelle });
+    await carte.locator('[data-atlas="fichier-facture-hors-atlas"]').setInputFiles({ name: "facture.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    const total = carte.locator('[data-atlas="total-facture-hors-atlas"]');
+    await total.waitFor({ timeout: 30_000 });
+    await total.fill("-50");
+    await total.blur();
+    await carte.getByText("Un total ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
+    assert.equal(await total.inputValue(), "", "la case garde « -50 »");
+    assert.equal(await carte.locator('[data-atlas="joindre-facture-hors-atlas"]').isDisabled(), true, "« -50 » peut se joindre");
   });
 
   await cas("la répartition de la main d'œuvre dictée : « -50 » ne devient plus 50 €", async () => {
@@ -284,6 +360,7 @@ async function main() {
 
   await navigateur.close();
   await pool.query(`DELETE FROM achats_tva WHERE fournisseur LIKE $1`, [`${marque}%`]);
+  await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle LIKE $2`, [ctx.entrepriseId, `${marque}%`]);
   console.log(`\n${echecs === 0 ? "✅" : "❌"} « -50 » sur chaque écran qui l'acceptait : ${echecs} échec(s).`);
   await pool.end();
   process.exit(echecs === 0 ? 0 : 1);

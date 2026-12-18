@@ -107,6 +107,21 @@ function lireUnChampDuTicket(
   return { ok: true, montant: lu.montant === null ? null : Number(lu.montant) };
 }
 
+/** Le nom de chaque nombre d'un ticket, dans la phrase qui le refuse. */
+const QUOI_DU_TICKET = { ttc: "un total", taux: "un taux", tva: "une TVA" } as const;
+type ChampDuTicket = keyof typeof QUOI_DU_TICKET;
+
+/**
+ * Un des trois nombres d'un ticket, lu avec SA phrase de refus.
+ *
+ * **Lu case par case par la feuille** : la case quittée sur un refus reprend
+ * ce qu'elle portait (`useCaseQuiRefuse`), et la phrase est celle que
+ * `refusDuTicket` rend au serveur, parce que c'est la même lecture.
+ */
+export function lireLeChampDuTicket(champ: ChampDuTicket, texte: string) {
+  return lireUnChampDuTicket(texte, QUOI_DU_TICKET[champ]);
+}
+
 /**
  * La première phrase de refus des trois nombres d'un ticket, ou `null` s'ils
  * se lisent tous (vides compris : un ticket sans taux reste un ticket).
@@ -115,14 +130,9 @@ function lireUnChampDuTicket(
  * son bouton et le dit, l'action refuse avec les mêmes mots ce qu'une requête
  * forgée enverrait (`CLAUDE.md` §3, jamais de règle dupliquée).
  */
-export function refusDuTicket(champs: { ttc: string; taux: string; tva: string }): string | null {
-  const nombres: [string, string][] = [
-    [champs.ttc, "un total"],
-    [champs.taux, "un taux"],
-    [champs.tva, "une TVA"],
-  ];
-  for (const [texte, quoi] of nombres) {
-    const lu = lireUnChampDuTicket(texte, quoi);
+export function refusDuTicket(champs: Record<ChampDuTicket, string>): string | null {
+  for (const champ of Object.keys(QUOI_DU_TICKET) as ChampDuTicket[]) {
+    const lu = lireLeChampDuTicket(champ, champs[champ]);
     if (!lu.ok) return lu.raison;
   }
   return null;

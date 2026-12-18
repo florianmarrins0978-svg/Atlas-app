@@ -42401,12 +42401,13 @@ phrase.
 |---|---|
 | la règle | `lireLeNombreTape(saisi, quoi, ou)` (`montant-ecrivable.ts`) : la même lecture pour une ligne et pour une case ; `ou` ne change que la fin de la phrase (une ligne propose sa croix, une case non) |
 | un montant tapé | `lireUnMontantAuCentime` (`montant-ecrivable.ts`) : vide, puis la lecture, puis le centime ; zéro reste zéro. Sur elle, `lireUnMontantTape` (`import-tarifs.ts`) : `null` pour une case vide ou à zéro, la phrase pour un refus ; le champ d'un ticket et le prix d'un passage. `montantLu` est la forme muette de `lireUnMontantTape` : un tableau importé, où une ligne écartée se signale à part, et les cases qui disent leur refus elles-mêmes (le paiement : « Le montant reçu doit être un nombre positif. »). Une case qui la prend et se tait confond « -50 » et une case vide. `PLAFOND_D_UN_MONTANT`, recopie du plafond d'une ligne, est retiré |
-| le ticket | `refusDuTicket` (`achat-tva.ts`) : total, taux et TVA, la même phrase sous la feuille et dans l'action |
+| le ticket | `refusDuTicket` (`achat-tva.ts`) : total, taux et TVA, la même phrase sous la feuille et dans l'action ; `lireLeChampDuTicket` lit un seul des trois, avec la même phrase, pour sa case |
 | un refus qui efface | ne l'est plus : `poserPrixGrille` et `majMainDoeuvreDeFacture` rendent le refus avec ce que la base garde, et l'écran s'y remet. Vider la case efface toujours |
 | un tarif | `PrixDeTarifRefuseError` (`tarifs.ts`), rendu en valeur par `modifierTarifAction`, en conflit par les gestes de l'assistant |
 | le contrat | `prixDuPassage` (`contrats-entretien.ts`), et l'écran remet le dernier texte LISIBLE tapé : remettre le prix réécrit relançait l'enregistrement automatique, dont le succès effaçait la phrase |
 | la phrase | se dit quand la case est QUITTÉE, comme sur le devis ; le bouton, lui, suit la frappe. Dite à chaque touche, « 12 500 » passait par « « 12 5 » n'est pas un total. » (revue des oublis) |
-| la feuille de main d'œuvre | le prix du jour refusé ne devient plus « à chiffrer » : le bouton s'éteint, la phrase vient à la place du calcul (revue des oublis) |
+| refusé et PAS AFFICHÉ, sans base | `useCaseQuiRefuse` (`src/components/atlas/`) : une case que rien en base ne tient encore (le total, le taux et la TVA d'un ticket, le montant reçu, le jour par homme de la feuille, le prix d'achat d'un fournisseur, le total d'une facture hors de Cause) reprend, quittée sur un refus, ce qu'elle portait quand le doigt s'y est posé, et rejoue le geste entier de l'écran (`poser` : la TVA suit le total repris). `garder` rend ce que la frappe avait changé à côté (une TVA tapée puis refusée ne reste pas « écrite », sans quoi le total suivant ne la recalculait plus ; la coche d'un repas). La phrase passe par la place unique de l'écran (`dire`), la dernière dite, et part à la touche suivante : chaque case avec sa phrase, celle d'un total refusé cachait celle de la TVA (revue des oublis du 18 décembre). Les photos du lot l'ont montré : « -50 » restait écrit au-dessus de sa phrase. Une case dont le prix est en base le reprend du serveur (Mes tarifs, la grille, la main d'œuvre de la facture, le devis) ; le contrat remet son dernier texte lisible |
+| la feuille de main d'œuvre | le prix du jour refusé ne devient plus « à chiffrer » : la case reprend son prix, la phrase vient à la place du calcul (revue des oublis) |
 
 **Ce que la règle ne décide pas.** Un zéro reste permis là où il l'était :
 un tarif à 0 € s'écrit, une case de grille à 0 s'efface. Seuls le négatif,
@@ -42416,5 +42417,5 @@ seuls chiffres : « -2 » vaut 2, cas 5 de `docs/doublons-et-rustines.md`), ni
 le total d'un achat en base, qui n'a pas de contrainte (`TODO.md`).
 
 **Ce qui le tient.** `test-prix-negatif-partout-db` (13 cas, vu rouge sur 12),
-`test-prix-negatif-partout-e2e` (7 écrans), `test-agent-gestes` (le tarif
+`test-prix-negatif-partout-e2e` (10 écrans, dont la case qui reprend sa valeur : vue rouge sur 3, puis sur la TVA reprise, le fournisseur et la facture hors de Cause), `test-agent-gestes` (le tarif
 négatif de l'assistant, vu rouge). Le détail : `docs/lot-prix-negatif-autres-ecrans.md`.

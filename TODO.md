@@ -51,6 +51,8 @@ Trouvé par la revue des oublis du lot du devis (`docs/lot-prix-negatif-devis.md
 | ouvert, sa décision | **un achat négatif déjà enregistré reste au relevé** : le lot empêche les nouveaux, il ne touche pas aux anciens (rien ne s'efface sans lui). Les voir, en lecture seule : `SELECT date_achat, fournisseur, total_ttc FROM achats_tva WHERE total_ttc < 0 AND deleted_at IS NULL;` (sous `withEntreprise`, ou en `postgres`). Les retirer, c'est son geste, depuis l'écran |
 | ouvert, une session | `total_ttc` n'a pas de contrainte en base (`drizzle/0036_achats_tva.sql:79`), quand `tva_ticket` et `tva_deductible` en ont une (`>= 0`). Tous les chemins passent par `montantSaisi`, qui ne lit plus un négatif ; la contrainte serait la garde de la base. C'est une migration sur une base habitée, qui peut déjà porter un négatif (la ligne du dessus) : expand/contract, après sa décision sur les anciens |
 | ouvert, préexistant | un taux de ticket « 1000 » passe la lecture (sa borne est celle d'un montant) et fait tomber l'enregistrement : `taux_tva` est un `numeric(5, 2)` (`0036_achats_tva.sql:80`), et `creerAchatTva` n'a pas de refus pour lui. La règle des taux (cas 5 de `docs/doublons-et-rustines.md`) le tranchera |
+| ouvert, sa décision | **« -50 » refusé mais encore affiché, sur deux cases hors du lot** (trouvé le 18 décembre 2026 en regardant les écrans du lot, puis par la revue des oublis). Le total, le taux et la TVA d'un ticket, le paiement en attente, la feuille de main d'œuvre, le prix d'achat d'un fournisseur et le total d'une facture hors de Cause reprennent désormais leur valeur (`useCaseQuiRefuse`, `src/components/atlas/`). Restent, refusés avec leur phrase mais « -50 » laissé dans la case : le paiement de la facture (`facture/paiement/PaiementClient.tsx:75`, `montantLu` et sa phrase à lui, « Le montant reçu doit être un nombre positif. ») et l'avoir (`facture/avoir/AvoirClient.tsx:65`, un refus calculé en direct qui mêle le montant et le choix de la ligne : « Touchez la ligne… » ne doit pas faire reprendre le montant). Ni l'un ni l'autre n'était dans les huit écrans : ils refusaient déjà « -50 ». Le remède : `useCaseQuiRefuse` sur chaque case, le paiement lu par `lireUnMontantTape` comme le paiement en attente, et pour l'avoir séparer d'abord le refus du montant de celui de la ligne. Un cas rouge par écran d'abord. Commande du relevé : `git grep -n 'inputMode="decimal"\|type="number"' -- src` |
+| ouvert, préexistant, hors du lot | **« Bénéfice » de Mon année fait tomber le signe** : `src/app/reglages/mon-annee/MonAnnee.tsx:632`, `e.target.value.replace(/[^\d]/g, "")`, si bien que « -50 000 » devient 50 000 sans un mot. Un bénéfice peut être négatif (une perte) : il ne s'agit pas de le refuser mais de le lire avec son signe. Trouvé par la revue des oublis du 18 décembre 2026 ; la recherche du lot (`replace(/[^0-9]/g`) ne voyait pas l'écriture `[^\d]`. À trancher avec lui : une perte se tape-t-elle ici ? |
 
 ## ✅ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
 
@@ -2947,6 +2949,13 @@ rejoué sur `main` (`verifier-rouge-prealable.ts` : même sort des deux côtés)
 Le produit est juste ; ce sont les deux motifs à corriger, dans un lot à part
 (accepter `\d+(er)? `). D'ici là, ces deux rouges ne bloquent personne : le
 garde-fou les reconnaît comme préexistants.
+
+**Revu le 18 décembre 2026 à 0 h UTC** : `test-le-client-s-est-trompe-e2e` est
+corrigé (`78c9123ec`) ; `test-message-sans-autre-date-e2e` ne l'est pas, et il
+est retombé (18 décembre + 45 jours = lundi 1er février 2027). Son motif, ligne
+171, refuse « 1er » : `node -e` sur « lundi 1er février 2027 » rend `false`,
+sur « mardi 2 février 2027 » `true`. Ni la suite ni `src/lib/message-client.ts`
+ne sont touchés par le lot du prix négatif (`docs/lot-prix-negatif-autres-ecrans.md`).
 
 ## ~~⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, EN DESSIN (17 novembre 2026)~~ TRANCHÉ LE 18 NOVEMBRE : LE C DE LA PREMIÈRE PLANCHE (« JE PRENDS LA C DE LA PREMIÈRE PLANCHE »), INSTALLÉ LE 18 NOVEMBRE
 
