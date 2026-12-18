@@ -4,8 +4,11 @@
 la commande jouée.
 
 **État : codé, suites du lot jouées contre une base montée (base et
-navigateur), sur la branche de la session. Niveau 3 (l'argent, et
-`globals.css`, `npm run niveau`) : la batterie attend son « oui ».**
+navigateur). Niveau 3 (l'argent, et `globals.css`, `npm run niveau`). Son
+« oui » du 18 décembre (*« Une fois que toutes les corrections ont été faites,
+testées et approuvées, tu peux lancer la batterie »*) : la batterie se joue
+sur une vague, ce lot et celui du glisser (`docs/lot-facture-comme-le-devis.md`)
+posés ensemble sur `main` à jour.**
 
 ## La demande
 
@@ -53,7 +56,7 @@ sous ces routes est à l'encre sans rien faire.
 | le devis à écrire | `src/app/chantiers/[id]/devis-complet/layout.tsx` |
 | les prix du devis | `src/app/chantiers/[id]/prix/layout.tsx` |
 | le devis parti | `src/app/chantiers/[id]/export/layout.tsx` |
-| la facture et ses huit écrans (Modifier, paiement, avoir, avoir d'un numéro, impayé, non payée, mise en demeure) | `src/app/chantiers/[id]/facture/layout.tsx` |
+| la facture et ses sept écrans (Modifier, paiement, avoir, un avoir fait, impayé, non payée, mise en demeure) | `src/app/chantiers/[id]/facture/layout.tsx` |
 | le devis chez le client, retours et lien périmé compris | `src/app/devis/[jeton]/layout.tsx` |
 | la facture chez le client, retours et lien périmé compris | `src/app/factures/[jeton]/layout.tsx` |
 | le bandeau de mise en forme, monté par un portail sur `body` | `src/app/chantiers/[id]/devis-complet/DescriptionMiseEnForme.tsx` |
@@ -131,11 +134,17 @@ Aucun code ne compensait le gris : il n'y avait pas de couche à retirer.
 
 ## Ce qui a été fait autrement, et pourquoi
 
-- **Une règle, pas cent quarante-sept remplacements.** Remplacer chaque
+- **Une règle, pas cent soixante-quatre remplacements** (82 `inkSoft` et 82 `muted`, inventaire ci-dessus). Remplacer chaque
   `colors.muted` et `colors.inkSoft` de la pièce par `colors.ink` aurait laissé
   la règle nulle part : la case suivante, écrite avec la teinte habituelle,
   aurait repris le gris. La règle vit à un endroit, comme celle du papier
   (§378).
+- **Une vague, une batterie.** Ce lot et celui du glisser
+  (`docs/lot-facture-comme-le-devis.md`) sont ses deux corrections du même
+  soir sur la pièce (`CLAUDE.md` §6, l'exception de la vague) : la règle de
+  l'encre couvre l'écran où vit le glissé, leur rencontre devait se mesurer de
+  toute façon, et une heure de batterie est épargnée. Un rouge qui ne tient
+  qu'à l'un des deux le fait sortir de la vague.
 - **Au gabarit, pas à la racine des écrans.** La première version, posée écran
   par écran, a oublié trois choses que la revue a trouvées ; un gabarit couvre
   tout ce qui est rendu sous la route, et ce qui naîtra.
@@ -158,15 +167,43 @@ Aucun code ne compensait le gris : il n'y avait pas de couche à retirer.
 | dans `ChoixCanal`, l'onglet actif ne se distingue plus que par son trait d'or | lui, à regarder |
 | « Chargement… » de `src/app/chantiers/[id]/loading.tsx` et de `src/app/loading.tsx` (l'attente des pages du client), et l'écran d'erreur de `src/app/chantiers/[id]/error.tsx`, restent gris : ils sont au-dessus des gabarits, et d'une seconde | laissé |
 | `test-message-sans-autre-date-e2e` rougit quand la date du lien tombe un 1er (« jusqu'au lundi 1er février 2027 ») : défaut du test, hors de ce lot (`TODO.md`) | une session, dans son lot |
-| la batterie entière (niveau 3) | son « oui » |
+| la batterie entière (niveau 3) | jouée sur la vague, son « oui » du 18 décembre (« Les suites jouées ») |
 
 ## Les écrans regardés
 
-À REMPLIR
+Sur la version construite du lot, servie comme le lanceur la sert, avec
+`npm run voir -- <l'écran>` (la commande de `main`, qui refuse de
+photographier un autre écran que celui demandé).
+
+| Écran | Ce qu'on y voit |
+|---|---|
+| les prix du devis (`/chantiers/<id>/prix`) | « Total », « Somme des lignes du détail… », « Proposition », « Aucun prix proposable », « Voir le détail », « Relancer le calcul », « Détail » : à l'encre. Le bouton éteint « Préparer le devis » reste pâle, et la barre du bas grise (tous deux laissés, voir « Ce qui reste ouvert ») |
+| un avoir fait (`/chantiers/<id>/facture/avoir/<avoirId>`) | « Avoir A2026-000001 de 40,00 € sur la facture… » à l'encre ; « Par e-mail », « Par WhatsApp » restent dans l'or |
+| le devis chez le client (`/devis/<jeton>`) | tout à l'encre : le montant HT et la TVA, les dates proposées, « Vous pouvez vous rétracter… », « Votre accord est horodaté… » |
+| la facture (`/chantiers/<id>/facture`) | à l'encre ; « Titre (optionnel) » en noir italique, la question laissée ouverte |
+| le devis à écrire (`/chantiers/<id>/devis-complet`) | « DEVIS N° », « DATE », « VALIDITÉ », les coordonnées : à l'encre |
+| le devis parti (`/chantiers/<id>/export`) | pas regardé à la main : le chantier de démonstration choisi renvoyait au devis à écrire, et `npm run voir` a refusé de photographier l'autre écran. La suite l'ouvre avec une adresse qui y mène vraiment, et le relève vert |
+| le calendrier du client | pas regardé à la main : il ne s'ouvre qu'en touchant « Je propose », que `npm run voir` ne fait pas. La suite le touche et le relève : vu rouge (8 textes) puis vert |
 
 ## Les suites jouées, et la batterie
 
-À REMPLIR
+Toutes contre la base montée de la session (`source
+scripts/monter-base-locale.sh`), les suites navigateur par le lanceur officiel
+(`npm run test:e2e -- --seulement "<motifs>"`, qui bâtit puis sert la version
+construite).
+
+| Quoi | Commande | Résultat |
+|---|---|---|
+| la suite du lot, première version | `npm run test:e2e -- --seulement "devis-facture-a-l-encre"` | rouge sur l'ancien code (les nombres du verdict), puis 1/1, 20 cas verts |
+| les suites des écrans touchés, première version | `npm run test:e2e -- --seulement "<les 122 motifs>"` | 121/122 ; le rouge, `test-message-sans-autre-date-e2e` : sa phrase attendue (`jusqu'au \S+ \d+ \S+`, `scripts/test-message-sans-autre-date-e2e.ts:171`) ne reconnaît pas « 1er », que la date du lien porte ce jour-là (« samedi 1er août », `src/lib/jour.ts:15`) : hors du lot, aucun des deux fichiers touché, inscrit dans `TODO.md` |
+| la suite du lot après la seconde revue, sur l'ancien code | la même | 0/1 : trois cas rouges, « les prix du devis » (6 textes), « l'exemple d'une case vide » (non relevé), « le calendrier du devis chez le client » (8 textes) |
+| la même, sur le code final | la même | 1/1, 23 cas verts (dix-sept écrans, la miniature, l'aperçu, l'exemple, le calendrier, le bandeau deux fois) |
+| les suites des écrans retouchés, code final | `npm run test:e2e -- --seulement "<les 124 motifs>"` | 46 jouées, toutes vertes, puis arrêtées à la 47ᵉ : la batterie les rejoue toutes, sur les deux lots réunis (dernière ligne). Arrêter a évité une heure et demie de double mesure |
+| la règle de l'aperçu | `npx tsx scripts/test-visionneuse-pdf.ts` | rouge d'abord (« is not a function »), puis « Tout est vert » |
+| le papier | `npx tsx scripts/test-devis-pdf.ts`, `test-facture-pdf.ts`, `test-acomptes-pdf.ts`, `test-allure-pdf.ts` | verts ; les cas neufs vus rouges avec l'ancienne étiquette `#6b6b5c` (83 textes, 58) |
+| les garde-fous | `npx tsx scripts/test-pas-de-doublon.ts`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `test-aucune-fleche`, `test-pas-de-pansement`, `test-chartes-lisibles`, `test-chartes`, `test-une-seule-recherche`, `test-nom-cause`, `test-chiffre-dans-la-case`, `test-allure-documents`, `test-allure-pdf` | les treize verts sur le code final |
+| les types, le style, la mémoire | `npx tsc --noEmit` ; `npx eslint <les fichiers du lot>` ; `node scripts/verifier-memoire.mjs` | 0 erreur ; 0 erreur ; « Mémoire du dépôt cohérente (8 fichiers vérifiés) » |
+| la batterie entière | `npm run verifier:avant-livraison`, dans une vague avec le lot du glisser (`docs/lot-facture-comme-le-devis.md`), posée sur `main` à jour | À REMPLIR |
 
 ## La revue indépendante
 
