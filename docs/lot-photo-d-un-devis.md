@@ -18,7 +18,13 @@ Puis, après le récapitulatif qui mettait trois défauts de côté :
 
 > « Fait les corrections »
 
-Les exemples sont pour la question du bas de page, toujours ouverte. « Photo pas besoin de planche » est lu comme : corriger le papier et l'accent sans planche. S'il voulait dire « laisse tomber », la correction se retire d'un commit.
+Puis, sur la question du bas de page :
+
+> « La 1 avec la possibilité de tout modifier ou supprimer »
+
+La photo continue donc de reprendre le bas de page. Tout ce qu'elle pose se modifie ou s'éteint déjà dans ses réglages, sans code de plus : chaque mention a son interrupteur et sa valeur sur « Ce qui s'imprime » (`src/app/reglages/documents/conditions/ConditionsClient.tsx:233` pour le bas de page, éteint il vaut `null`), regardé avec `npm run voir -- /reglages/documents/conditions` ; les couleurs et la police sur « L'allure de mes devis ».
+
+Les exemples étaient pour cette question. « Photo pas besoin de planche » est lu comme : corriger le papier et l'accent sans planche. S'il voulait dire « laisse tomber », la correction se retire d'un commit.
 
 Le défaut corrigé vient de `TODO.md` (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (`docs/essais-photo-reprend-le-logo.md` §5) : 8 bas de page portaient le SIRET, l'adresse ou le RCS du document photographié, 5 lignes de paiement un IBAN, et la photo les écrivait dans ses réglages.
 
@@ -151,7 +157,7 @@ Un autre agent a relu ce que la correction ajoutait, sans mes conclusions. Onze 
 
 | | Qui peut le trancher |
 |---|---|
-| **Un nom d'entreprise nu au bas de page** (« Les Jardins du Val vous remercient ») passe encore : aucune règle ne reconnaît un nom. Faut-il que la photo cesse de reprendre le bas de page ? | toi |
+| **Un nom d'entreprise nu au bas de page** (« Les Jardins du Val vous remercient ») passe encore : aucune règle ne reconnaît un nom. **Tranché le 18 décembre** : la photo le reprend, il le modifie ou l'efface sur « Ce qui s'imprime » | tranché |
 | **Les valeurs déjà écrites par d'anciennes photos** (un IBAN ou une adresse d'un autre) restent en base. À regarder sur ton écran des conditions | toi, sur ton espace |
 | **Préexistant** : deux règles du téléphone (`import-pieces.ts:204`, plus stricte) et deux listes des voies (`commune-adresse.ts`). Inscrits à l'inventaire des doublons | la vague des doublons |
 | **Préexistant** : `test-agent-gestes` est au plafond du limiteur, un cas de plus fait rougir un voisin | un lot à part, `TODO.md` |

@@ -68,7 +68,10 @@
 <blockquote>« Montre moi des exemple que je comprenne bien, Photo pas besoin de planche »</blockquote>
 <p>Puis, après le récapitulatif qui mettait trois défauts de côté :</p>
 <blockquote>« Fait les corrections »</blockquote>
-<p>Les exemples sont pour la question du bas de page, toujours ouverte. « Photo pas besoin de planche » est lu comme : corriger le papier et l'accent sans planche. S'il voulait dire « laisse tomber », la correction se retire d'un commit.</p>
+<p>Puis, sur la question du bas de page :</p>
+<blockquote>« La 1 avec la possibilité de tout modifier ou supprimer »</blockquote>
+<p>La photo continue donc de reprendre le bas de page. Tout ce qu'elle pose se modifie ou s'éteint déjà dans ses réglages, sans code de plus : chaque mention a son interrupteur et sa valeur sur « Ce qui s'imprime » (<code>src/app/reglages/documents/conditions/ConditionsClient.tsx:233</code> pour le bas de page, éteint il vaut <code>null</code>), regardé avec <code>npm run voir -- /reglages/documents/conditions</code> ; les couleurs et la police sur « L'allure de mes devis ».</p>
+<p>Les exemples étaient pour cette question. « Photo pas besoin de planche » est lu comme : corriger le papier et l'accent sans planche. S'il voulait dire « laisse tomber », la correction se retire d'un commit.</p>
 <p>Le défaut corrigé vient de <code>TODO.md</code> (16 décembre 2026), relevé par le banc de la photo sur 25 vrais documents (<code>docs/essais-photo-reprend-le-logo.md</code> §5) : 8 bas de page portaient le SIRET, l'adresse ou le RCS du document photographié, 5 lignes de paiement un IBAN, et la photo les écrivait dans ses réglages.</p>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -576,8 +579,8 @@
 <th>Qui peut le trancher</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Un nom d'entreprise nu au bas de page</strong> (« Les Jardins du Val vous remercient ») passe encore : aucune règle ne reconnaît un nom. Faut-il que la photo cesse de reprendre le bas de page ?</td>
-<td>toi</td>
+<td><strong>Un nom d'entreprise nu au bas de page</strong> (« Les Jardins du Val vous remercient ») passe encore : aucune règle ne reconnaît un nom. <strong>Tranché le 18 décembre</strong> : la photo le reprend, il le modifie ou l'efface sur « Ce qui s'imprime »</td>
+<td>tranché</td>
 </tr>
 <tr>
 <td><strong>Les valeurs déjà écrites par d'anciennes photos</strong> (un IBAN ou une adresse d'un autre) restent en base. À regarder sur ton écran des conditions</td>

@@ -216,7 +216,7 @@ Sa demande : *« Et si le client veut reprendre exactement le modèle de son dev
 
 **Reste ouvert, à lui de trancher** :
 
-- **un nom d'entreprise NU au bas de page passe encore** (« Les Jardins du Val vous remercient ») : aucune règle ne reconnaît un nom. Faut-il que la photo cesse de reprendre le bas de page ?
+- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ».
 - **ce que d'anciennes photos ont déjà écrit reste en base** : un IBAN ou une adresse d'un autre dans ses moyens de paiement ou son bas de page. Aucune migration : rien ne distingue son propre IBAN de celui d'un autre. L'écran des conditions montre une ancienne valeur de paiement en pastille de plus (`ConditionsClient.tsx`) ; son bas de page, lui, se relit sur l'écran des conditions. Pas vérifié sur sa base.
 
 Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
