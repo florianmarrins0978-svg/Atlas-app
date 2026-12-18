@@ -41885,6 +41885,19 @@ perd, la case garde ce qu'il a tapé. Les autres écrans qui sèment
 un état depuis le serveur (le planning, par exemple) n'ont pas été touchés :
 le crochet est prêt pour eux, et c'est inscrit dans `TODO.md`.
 
+**Une suite lit l'écran en l'attendant (18 décembre 2026).** Next.js rend le
+résultat d'une action AVANT de poser l'écran neuf que `declarerLEcriture` a
+demandé (`server-action-reducer.js:258`), et le pose dans une transition
+(`sequential-call-server.js:27`, `app-router-instance.js:129`). Lue à
+l'instant de la croix de l'assistant, la case du téléphone était encore vide
+une fois sur six sur `main` (une sonde de six tours) : la suite rougissait sans
+défaut du produit, et ailleurs une pause fixe de 500 ms cachait la même course.
+Toute lecture de l'écran y passe désormais par `surLEcran`, l'attente bornée de
+la base serrée à deux secondes : au-delà, il aurait le temps de toucher la case
+et d'y renvoyer l'ancienne valeur. Une case qui ne suit pas rougit toujours (vu
+sur l'en-tête semé une fois). `docs/lot-devis-facture-a-l-encre.md`, « Les
+suites jouées » ; les autres suites, à trier (`TODO.md`).
+
 ## §721 : Une image entre dans un PDF par une seule porte, qui la lit au bon octet
 
 **Le défaut, mesuré le 17 décembre 2026.** `test-placer-mon-logo-e2e` rougissait

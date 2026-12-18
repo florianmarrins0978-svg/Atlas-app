@@ -7,13 +7,14 @@
 | | |
 |---|---|
 | fait | les six routes de la pièce à l'encre, au gabarit (`PieceALEncre`, `.atlas-a-l-encre` de `globals.css`), avec le bandeau de mise en forme, l'aperçu du PDF de la pièce, le calendrier du client et la miniature des Réglages ; l'exemple d'une case vide à l'encre, en italique ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
-| à jouer | la batterie (niveau 3 : l'argent, et `globals.css`), sur son « oui » |
+| à jouer | la batterie (niveau 3 : l'argent, et `globals.css`) : son « oui » du 18 décembre, jouée sur la vague avec la facture comme le devis ; rejouée après le correctif de `test-devis-ouvert-suit-la-base-e2e` |
 | à lui demander | l'exemple d'une case vide en noir italique peut se lire comme une case remplie (« Titre (optionnel) », la note du chantier) : s'il le préfère pâle, une ligne de `globals.css` le rend |
 | à lui demander | la barre du bas garde son gris (elle est la même sur tous les écrans) : s'il la veut à l'encre sur la pièce, c'est une planche |
 | à lui demander, planche d'abord | la feuille d'envoi du devis (`MoisCharge.tsx:486, 725`) écrit pâles les initiales du samedi et du dimanche, et les numéros des jours passés et de fin de semaine (un voile) : un état du jour, dans un composant partagé, que la règle ne touche pas |
 | à lui montrer | dans `ChoixCanal`, l'onglet actif ne se distingue plus que par son trait d'or (l'inactif n'est plus gris) |
 | laissé, dit | « Chargement… » de `src/app/chantiers/[id]/loading.tsx` et de `src/app/loading.tsx` (celui des pages du client), l'écran d'erreur de `src/app/chantiers/[id]/error.tsx` : au-dessus des gabarits, une seconde |
 | hors lot, trouvé en jouant les suites | `test-message-sans-autre-date-e2e` rougit les jours où la date du lien tombe un 1er : son motif `jusqu'au \S+ \d+ \S+` ne lit pas « 1er ». Défaut du test, pas du message ; à corriger dans son propre lot |
+| hors lot, trouvé par la relecture du correctif de `test-devis-ouvert-suit-la-base-e2e` (18 décembre 2026) | une suite qui lit l'écran juste après un geste peut le lire avant que Next.js y pose le rendu neuf (`server-action-reducer.js:258`). 63 lectures de ce genre dans les suites navigateur (`grep -n -B1 -E "\.(inputValue\|textContent\|innerText\|isVisible)\(" scripts/*-e2e.ts \| grep -E "^\S+-[0-9]+-.*\.(click\|press\|fill\|type\|check\|uncheck\|selectOption)\(" \| wc -l`), quatre regardées (des états de l'écran, sans risque) ; et 53 `waitForLoadState("networkidle")` dans 37 suites, qui ne font rien sur une page déjà chargée (Playwright `types.d.ts:5437`). Dans `test-devis-ouvert-suit-la-base-e2e` même : le cas 4 attend 500 ms fixes que le rendu arrive, et les contrôles « garde » lisent la base après 800 ms fixes. À trier, dans son propre lot |
 
 ## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ CODÉ, SUR SA BRANCHE, BATTERIE À JOUER ; DEUX QUESTIONS À LUI
 
