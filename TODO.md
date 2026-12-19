@@ -2,13 +2,15 @@
 
 ## ⏳ L'ACOMPTE SE COCHE QUAND IL EST REÇU (19 décembre 2026) : CODÉ SUR `lot/acompte-decoche`, ATTEND SON « OUI » À LA BATTERIE
 
-`ARCHITECTURE.md` §729, `docs/lot-acompte-coche.md`, la planche `appli/soignee/facture-acompte-a-cocher.html` (feuille A).
+`ARCHITECTURE.md` §729, `docs/lot-acompte-coche.md`, `docs/lot-solde-en-tuiles.md`, la planche `appli/soignee/facture-acompte-a-cocher.html` (feuille A).
 
 | | |
 |---|---|
-| fait | l'acompte du devis arrive décoché ; le rond ouvre la feuille du moyen (quatre tuiles), le rond plein le décoche ; « Règlement reçu » ne propose plus l'acompte ; la banque reconnaît chaque acompte d'un devis parti, et « Oui » le coche, avant la facture comme après ; migration 0237 |
+| fait | l'acompte du devis arrive décoché ; le rond ouvre la feuille du moyen (quatre tuiles), le rond plein le décoche ; « Règlement reçu » ne propose plus l'acompte ; la banque reconnaît chaque acompte d'un devis parti, et « Oui » le coche, avant la facture comme après ; migration 0237 ; « Facture acquittée » après l'envoi passe par la même feuille (sa réponse du 19 décembre, « oui même tuile ») ; le chèque et les espèces ont le même dessin sur « Il m'a payé » |
+| ses réponses du 19 décembre | batterie : « non » pour l'instant ; facture d'acompte pour le comptable : « non » ; les tuiles du solde : « oui », fait |
 | pourquoi pas sur `main` | niveau 3 (`npm run niveau`) : la batterie entière est exigée, et il a dit « pas de batterie » |
-| à lui | 1. le « oui » à la batterie (`npm run verifier:avant-livraison`) ; 2. un chèque d'acompte reçu à la signature : le noter dès le devis (une colonne neuve, deux temps), ou à la naissance de la facture comme aujourd'hui ; 3. « Facture acquittée » après l'envoi choisit encore son moyen par pastilles : des tuiles aussi ? ; 4. pour le comptable, un acompte reçu avant sa facture reste « à justifier » jusqu'à la fin du chantier : faut-il une facture d'acompte ? |
+| à lui | 1. le « oui » à la batterie (`npm run verifier:avant-livraison`) ; 2. un chèque reçu pendant les travaux ne se note nulle part avant la facture (« Créer la facture » termine le chantier, `factures.ts:788`) : un geste « reçu » sur le devis signé, avec les mêmes tuiles ? ; 3. avant l'envoi, « Facture acquittée » écrit « virement » d'office (`paiements-facture.ts:857`), et le PDF l'imprime dans « Montants versés » : les tuiles là aussi ? |
+| défauts lus dans le code, ni joués ni corrigés (déjà sur `main`) | une remise de chèque reconnue par la banque est notée « virement » (`banque.ts:277`, `:559`, `:600`) ; avec un avoir, le solde noté laisse l'interrupteur éteint et sans tampon (`ReglementsRecus.tsx`, `estAcquittee(totalTtc, …)` sans les avoirs) |
 | dette laissée | la règle « le devis qui fait foi » recopiée hors de `devis.ts` (`mon-annee.ts:173`, `fiche-client.ts:365` et `:738`, `dossier-client.ts:48`, `fiche-chantier-pdf.ts:119`) ; « Cette ligne est déjà justifiée. » écrit aussi dans `banque.ts` |
 
 ## ⏳ L'URSSAF CALCULÉE PAR CAUSE (19 décembre 2026) : RECHERCHE FAITE, TROIS DÉCISIONS À LUI

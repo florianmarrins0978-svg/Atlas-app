@@ -1,3 +1,5 @@
+import type { MoyenPropose } from "@/lib/acomptes-facture";
+
 /**
  * LES ICÔNES AU TRAIT — les tracés des planches du 25 octobre 2026
  * (`appli/soignee/kit.js`, ICONES) : un trait, sans remplissage, de la couleur
@@ -44,9 +46,10 @@ const TRACES = {
   etiquette: <><path d="M3.5 12.5V4.5h8l9 9-8 8z" /><circle cx="8" cy="8.5" r="1.5" /></>,
   // La carte du ruban « Comment », et « Une ligne » de l'avoir (planche de la facture).
   carte: <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 14.5h3" /></>,
-  // Le chèque et le billet du moyen d'un acompte, avec `banque` et `carte`
-  // (sa planche du 19 décembre 2026, `appli/soignee/facture-acompte-a-cocher.html`) :
-  // la ligne du montant et la signature, puis le billet et son rond.
+  // Le chèque et le billet de chaque moyen touché, avec `banque` et `carte`
+  // (`ICONE_DU_MOYEN` ; sa planche du 19 décembre 2026,
+  // `appli/soignee/facture-acompte-a-cocher.html`) : la ligne du montant et la
+  // signature, puis le billet et son rond.
   cheque: <><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6 10h7M6 14.6c1-1.5 1.9-1.6 2.4-.5s1.4 1.1 2.3-.2c.5-.7 1-.8 1.5-.1M15.5 14.5h3" /></>,
   billet: <><rect x="2.5" y="6.5" width="19" height="11" rx="1.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5h.01M18 14.5h.01" /></>,
   // Les zones de déplacement (planche du 5 novembre 2026), le tracé de `kit.js`.
@@ -63,6 +66,20 @@ const TRACES = {
 } as const;
 
 export type NomIcone = keyof typeof TRACES;
+
+/**
+ * LE DESSIN DE CHAQUE MOYEN, le même partout où il se touche : le ruban
+ * « Comment » de « Il m'a payé » et la feuille du moyen de la facture (sa
+ * planche du 19 décembre 2026). Deux tables le disaient, l'une avec le crayon
+ * et l'euro, l'autre avec le chèque et le billet : le même chèque se dessinait
+ * de deux façons d'un écran à l'autre.
+ */
+export const ICONE_DU_MOYEN: Record<MoyenPropose, NomIcone> = {
+  cheque: "cheque",
+  virement: "banque",
+  especes: "billet",
+  carte: "carte",
+};
 
 export default function IconeTrait({ nom, taille = 20, epaisseur = 1.75, className }: { nom: NomIcone; taille?: number; epaisseur?: number; className?: string }) {
   return (

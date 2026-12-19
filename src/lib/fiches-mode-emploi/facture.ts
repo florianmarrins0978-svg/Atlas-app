@@ -321,7 +321,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     reserve:
       "Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : il demande alors comment le client a payé, puis « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.",
     source: R,
-    preuves: ['aria-label="Facture acquittée"', "Net à payer", "basculerAcquitteeAction", 'data-atlas="moyen-du-solde"'],
+    preuves: ['aria-label="Facture acquittée"', "Net à payer", "noter: (m) => basculerAcquitteeAction(factureId, true, m)"],
     ailleurs: [
       { source: F, preuves: ["emise={emise}"] },
       { source: "src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx", preuves: ["Envoyer la facture acquittée"] },
