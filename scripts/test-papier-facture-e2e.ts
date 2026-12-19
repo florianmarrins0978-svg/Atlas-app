@@ -207,9 +207,9 @@ async function main() {
       const rond = page.locator('[data-atlas="acompte-a-cocher"] [data-atlas="rond-acompte"]');
       assert.equal(await rond.count(), 1, "l'acompte du devis ne se propose pas décoché");
       await rond.click();
-      await page.waitForSelector('[data-atlas="feuille-moyen-acompte"]', { timeout: 10_000 });
-      await page.click('[data-atlas="moyen-acompte"][data-moyen="cheque"]');
-      await page.waitForSelector('[data-atlas="feuille-moyen-acompte"]', { state: "detached", timeout: 15_000 });
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      await page.click('[data-atlas="tuile-moyen"][data-moyen="cheque"]');
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
       const net = lisible(await page.locator('[data-atlas="net-a-payer"]').innerText());
       assert.ok(net.includes("1 337,28"), `le net ne déduit pas l'acompte : ${net}`);
     });

@@ -17,6 +17,9 @@
  * sur ce devis, une fois que l'utilisateur l'a accepté il se remet
  * automatiquement »*. La carte de l'accueil, son « Oui », et la facture qui
  * naît avec l'acompte coché.
+ *
+ * Et « Facture acquittée » sur une facture partie : la même feuille, sa
+ * réponse du 19 décembre 2026, *« oui même tuile »*.
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -29,10 +32,10 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { terminerChantier } from "../src/server/repositories/factures";
+import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
 import { cocherAcompte, reglementsRecus, retirerReglementRecu } from "../src/server/repositories/paiements-facture";
 import { ajouterVirements } from "../src/server/repositories/banque";
-import { jourIso } from "../src/lib/jour";
+import { jourIso, jourNumerique } from "../src/lib/jour";
 import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
@@ -132,9 +135,9 @@ async function main() {
   /** Le rond touché, puis la tuile ; la feuille se referme sur la réponse du serveur. */
   const cocher = async (p: Page, nom: string, moyen: string) => {
     await rondDe(p, nom).tap();
-    await p.waitForSelector('[data-atlas="feuille-moyen-acompte"]', { timeout: 10_000 });
-    await p.locator(`[data-atlas="moyen-acompte"][data-moyen="${moyen}"]`).tap();
-    await p.waitForSelector('[data-atlas="feuille-moyen-acompte"]', { state: "detached", timeout: 15_000 });
+    await p.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+    await p.locator(`[data-atlas="tuile-moyen"][data-moyen="${moyen}"]`).tap();
+    await p.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
   };
 
   try {
@@ -160,11 +163,11 @@ async function main() {
 
     await cas("le rond ouvre la feuille : le nom, le montant reçu aujourd'hui, quatre tuiles larges ; « Annuler » ne note rien", async () => {
       await rondDe(page, "Acompte 30 %").tap();
-      const feuille = page.locator('[data-atlas="feuille-moyen-acompte"]');
+      const feuille = page.locator('[data-atlas="feuille-du-moyen"]');
       await feuille.waitFor({ timeout: 10_000 });
       const texte = lisible(await feuille.innerText());
       assert.ok(texte.includes("Acompte 30 %") && texte.includes("360,00 €, reçu aujourd’hui"), `la feuille dit : ${texte}`);
-      const tuiles = feuille.locator('[data-atlas="moyen-acompte"]');
+      const tuiles = feuille.locator('[data-atlas="tuile-moyen"]');
       assert.deepEqual((await tuiles.allInnerTexts()).map((t) => t.trim()), ["Chèque", "Virement", "Espèces", "Carte"]);
       for (let i = 0; i < 4; i++) {
         const b = (await tuiles.nth(i).boundingBox())!;
@@ -206,14 +209,14 @@ async function main() {
       const ailleurs = await cocherAcompte(ctx, factureId, 1, "cheque", jourIso(new Date()));
       assert.ok(ailleurs.ok, JSON.stringify(ailleurs));
       await rondDe(page, "Acompte 30 %").tap();
-      const feuille = page.locator('[data-atlas="feuille-moyen-acompte"]');
+      const feuille = page.locator('[data-atlas="feuille-du-moyen"]');
       await feuille.waitFor({ timeout: 10_000 });
-      await feuille.locator('[data-atlas="moyen-acompte"][data-moyen="virement"]').tap();
+      await feuille.locator('[data-atlas="tuile-moyen"][data-moyen="virement"]').tap();
       await feuille.getByRole("alert").waitFor({ timeout: 15_000 });
       assert.equal(lisible(await feuille.getByRole("alert").innerText()), "Cet acompte est déjà coché.");
       assert.equal(await page.locator('[data-atlas="refus-reglement"]').count(), 0, "le refus est écrit deux fois, sous la feuille aussi");
       assert.equal(
-        await feuille.locator('[data-atlas="moyen-acompte"][data-moyen="virement"]').getAttribute("aria-pressed"),
+        await feuille.locator('[data-atlas="tuile-moyen"][data-moyen="virement"]').getAttribute("aria-pressed"),
         "false",
         "la tuile refusée reste pleine : il croirait le virement noté"
       );
@@ -286,6 +289,52 @@ async function main() {
       assert.deepEqual(await reglementsDe(nee.id), [{ rang: 1, montant: "687.60", moyen: "virement", date: jourIso(new Date()) }]);
       await page.locator('[data-atlas="net-a-payer"]').scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${CAPTURES}/acompte-coche-par-la-banque.png` });
+    });
+
+    await cas("la facture partie : « Facture acquittée » ouvre la MÊME feuille, « Solde » et le net ; la tuile note le solde avec SON moyen", async () => {
+      const partie = await factureADeuxAcomptes(`Solde à la tuile ${Date.now()}`);
+      await emettreFacture(partie.ctx, partie.factureId);
+      await page.goto(`${BASE}/chantiers/${partie.chantierId}/facture`, { waitUntil: "networkidle" });
+      await page.waitForSelector('[data-atlas="reglements-recus"]', { timeout: 30_000 });
+      const interrupteur = page.locator('[data-atlas="facture-acquittee"]');
+      const feuille = page.locator('[data-atlas="feuille-du-moyen"]');
+      assert.equal(await net(page), "1 200,00 €");
+
+      await interrupteur.tap();
+      await feuille.waitFor({ timeout: 10_000 });
+      const texte = lisible(await feuille.innerText());
+      assert.ok(texte.includes("Solde") && texte.includes("1 200,00 €, reçu aujourd’hui"), `la feuille dit : ${texte}`);
+      assert.deepEqual((await feuille.locator('[data-atlas="tuile-moyen"]').allInnerTexts()).map((t) => t.trim()), ["Chèque", "Virement", "Espèces", "Carte"]);
+      assert.equal(await interrupteur.getAttribute("aria-checked"), "true", "l'interrupteur ne s'allume pas pendant le choix");
+      await page.screenshot({ path: `${CAPTURES}/solde-feuille-du-moyen.png` });
+      await feuille.getByRole("button", { name: "Annuler" }).tap();
+      await feuille.waitFor({ state: "detached", timeout: 10_000 });
+      assert.equal(await interrupteur.getAttribute("aria-checked"), "false", "« Annuler » laisse l'interrupteur allumé");
+      assert.deepEqual(await reglementsDe(partie.factureId), [], "« Annuler » a noté le solde");
+
+      await interrupteur.tap();
+      await feuille.waitFor({ timeout: 10_000 });
+      await feuille.locator('[data-atlas="tuile-moyen"][data-moyen="cheque"]').tap();
+      await feuille.waitFor({ state: "detached", timeout: 15_000 });
+      assert.equal(await interrupteur.getAttribute("aria-checked"), "true");
+      assert.equal(await net(page), "0,00 €");
+      // Le tampon s'écrit en petites capitales : innerText rend ce que l'œil lit.
+      const tampon = lisible(await page.locator('[data-atlas="acquittee"]').innerText());
+      assert.equal(tampon.toLowerCase(), `acquittée le ${jourNumerique(jourIso(new Date()))}`);
+      assert.deepEqual(await reglementsDe(partie.factureId), [{ rang: null, montant: "1200.00", moyen: "cheque", date: jourIso(new Date()) }]);
+      // Le but du geste : l'assurance du client réclame la facture acquittée.
+      const envoiAcquittee = page.getByText("Envoyer la facture acquittée", { exact: true });
+      await envoiAcquittee.waitFor({ timeout: 10_000 });
+      await page.locator('[data-atlas="net-a-payer"]').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/solde-note-au-cheque.png` });
+
+      // Éteint, le solde part : la facture redevient due.
+      await interrupteur.tap();
+      await page.waitForFunction(() => document.querySelector('[data-atlas="facture-acquittee"]')?.getAttribute("aria-checked") === "false", null, { timeout: 15_000 });
+      assert.equal(await feuille.count(), 0, "éteindre rouvre la feuille");
+      assert.equal(await net(page), "1 200,00 €");
+      assert.deepEqual(await reglementsDe(partie.factureId), []);
+      assert.equal(await envoiAcquittee.count(), 0, "éteinte, la facture s'envoie encore acquittée");
     });
   } finally {
     await navigateur.close();

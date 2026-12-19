@@ -42539,3 +42539,12 @@ une question** (`retirerPaiementDans`, `virementRedevientQuestion`) : le rond,
 « Annuler » et « Facture acquittée » éteinte passent par là. Pour le comptable,
 l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
 (`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.
+
+**Le solde d'une facture partie passe par la même feuille** (sa réponse du
+19 décembre 2026, « oui même tuile ») : « Facture acquittée » l'ouvre avec
+« Solde » (`nomAcompte`) et le net, et la tuile note par
+`basculerAcquitteeAction`. La feuille prend ce qu'elle note (`ANoter` : un nom,
+un montant, l'action) ; l'interrupteur reste allumé le temps du choix. Le
+dessin de chaque moyen n'a qu'une table (`ICONE_DU_MOYEN`, `IconeTrait.tsx`),
+lue aussi par le ruban « Comment » de « Il m'a payé ». Le détail :
+`docs/lot-solde-en-tuiles.md`.
