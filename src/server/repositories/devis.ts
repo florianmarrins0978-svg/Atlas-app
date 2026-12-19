@@ -132,12 +132,24 @@ export async function getDevisPourChantier(ctx: Ctx, chantierId: string) {
  * écrans disent enfin la même chose du même chantier.
  */
 export function lireDevisQuiFaitFoi(tx: DbOrTx, chantierId: string) {
+  return devisQuiFontFoi(tx, chantierId);
+}
+
+/**
+ * Le devis qui fait foi de CHAQUE chantier, en une lecture : la banque cherche
+ * l'acompte attendu de tous les devis partis à chaque ouverture de l'accueil
+ * (`acomptesAttendus`). Même règle que `lireDevisQuiFaitFoi`, qui l'appelle.
+ */
+export function lireLesDevisQuiFontFoi(tx: DbOrTx) {
+  return devisQuiFontFoi(tx);
+}
+
+function devisQuiFontFoi(tx: DbOrTx, chantierId?: string) {
   return tx
-    .select()
+    .selectDistinctOn([devis.chantierId])
     .from(devis)
-    .where(and(eq(devis.chantierId, chantierId), eq(devis.statut, "envoye")))
-    .orderBy(desc(devis.numeroVersion))
-    .limit(1);
+    .where(and(eq(devis.statut, "envoye"), chantierId === undefined ? undefined : eq(devis.chantierId, chantierId)))
+    .orderBy(devis.chantierId, desc(devis.numeroVersion));
 }
 
 export async function devisQuiFaitFoi(ctx: Ctx, chantierId: string) {
@@ -575,11 +587,18 @@ export async function getAcomptesDevis(ctx: Ctx, devisId: string): Promise<Acomp
  */
 export async function getPromesseDuDevis(ctx: Ctx, devisId: string | null): Promise<PromesseDuDevis> {
   if (!devisId) return AUCUNE_PROMESSE;
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx.select({ totalTtc: devis.totalTtc }).from(devis).where(eq(devis.id, devisId)).limit(1);
-    if (!d) return AUCUNE_PROMESSE;
-    return { acomptes: await lireAcomptes(tx, devisId), totalTtc: d.totalTtc };
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lirePromesseDuDevis(tx, devisId));
+}
+
+/**
+ * La même lecture, dans une transaction déjà ouverte : cocher un acompte la
+ * fait sous le verrou de sa facture (`cocherAcompte`).
+ */
+export async function lirePromesseDuDevis(tx: DbOrTx, devisId: string | null): Promise<PromesseDuDevis> {
+  if (!devisId) return AUCUNE_PROMESSE;
+  const [d] = await tx.select({ totalTtc: devis.totalTtc }).from(devis).where(eq(devis.id, devisId)).limit(1);
+  if (!d) return AUCUNE_PROMESSE;
+  return { acomptes: await lireAcomptes(tx, devisId), totalTtc: d.totalTtc };
 }
 
 /**

@@ -3,9 +3,11 @@ import { jourEtMois } from "./jour";
 import {
   enCentimes,
   facturesProposees,
-  proposerFacture,
+  proposerPourLeVirement,
+  type AcompteARapprocher,
+  type CiblesDuVirement,
   type FactureARapprocher,
-  type Proposition,
+  type PropositionDuVirement,
   type VirementRecu,
 } from "./rapprochement-bancaire";
 
@@ -24,11 +26,13 @@ import {
 
 export type VirementAQuestionner = VirementRecu & { id: string; etat: "nouveau" | "confirme" | "ecarte" };
 
-export type ChoixDeFacture = {
-  factureId: string;
+/** Une facture, ou l'acompte attendu d'un devis (`cible` de la question). */
+export type ChoixDuVirement = {
+  id: string;
+  /** Le numéro de la facture, ou celui du devis de l'acompte. */
   numero: string;
   client: string | null;
-  /** « 120,00 € » : ce qui reste dû sur la facture. */
+  /** « 120,00 € » : ce qui reste dû sur la facture, ou ce que l'acompte demande. */
   reste: string;
 };
 
@@ -49,30 +53,48 @@ export type QuestionDeVirement = {
   question: string;
   /** « Oui », ou « Oui, une partie » pour un acompte. */
   oui: string;
-  /** Une facture, ou plusieurs quand il doit choisir. */
-  choix: ChoixDeFacture[];
-  genre: Exclude<Proposition["genre"], "aucune">;
+  /** Ce que le oui paie : une facture partie, ou l'acompte attendu d'un devis. */
+  cible: PropositionDuVirement["cible"];
+  /** Une facture ou un acompte, ou plusieurs quand il doit choisir. */
+  choix: ChoixDuVirement[];
+  genre: Exclude<PropositionDuVirement["proposition"]["genre"], "aucune">;
 };
 
-function versChoix(f: FactureARapprocher): ChoixDeFacture {
-  return { factureId: f.id, numero: f.numero, client: f.clientNom, reste: enEuros(Number(f.reste)) };
+function versChoix(f: FactureARapprocher): ChoixDuVirement {
+  return { id: f.id, numero: f.numero, client: f.clientNom, reste: enEuros(Number(f.reste)) };
 }
 
-function raisonDe(p: Exclude<Proposition, { genre: "aucune" }>): string {
-  if (p.genre === "plusieurs") return "Pas de numéro de facture sur le virement.";
-  if (p.indice === "numero") return "Le numéro de la facture est écrit sur le virement.";
+/** Une proposition qui désigne quelque chose. */
+type PropositionUtile =
+  | { cible: "facture"; proposition: Exclude<PropositionDuVirement["proposition"], { genre: "aucune" }> }
+  | { cible: "acompte"; proposition: Exclude<PropositionDuVirement["proposition"], { genre: "aucune" }> };
+
+function raisonDe({ cible, proposition: p }: PropositionUtile): string {
+  if (p.genre === "plusieurs") return `Pas de numéro ${cible === "facture" ? "de facture" : "de devis"} sur le virement.`;
+  if (p.indice === "numero") return `Le numéro ${cible === "facture" ? "de la facture" : "du devis"} est écrit sur le virement.`;
   if (p.indice === "nom") return "Pas de numéro sur le virement, mais le montant et le nom correspondent.";
   return "Pas de numéro ni de nom sur le virement, seulement le montant.";
 }
 
-function questionDe(p: Exclude<Proposition, { genre: "aucune" }>, montantCentimes: number): string {
-  if (p.genre === "plusieurs") return `${p.factures.length} factures font ${enEuros(montantCentimes / 100)}. Laquelle ?`;
-  const f = p.facture;
-  if (p.genre === "partie") return `Une partie de la facture ${f.numero}, qui attend ${enEuros(Number(f.reste))} ?`;
-  if (p.genre === "trop") {
-    return `C'est la facture ${f.numero} ? Elle attend ${enEuros(Number(f.reste))}, le virement fait ${enEuros(montantCentimes / 100)}.`;
+/**
+ * « la facture F2026-000028 », « l'acompte 30 % du devis n° 2026-000014 » :
+ * ce que le oui désigne, dans la question ET dans la réponse (`reponses-virements.ts`).
+ */
+export function pieceDuVirement(cible: PropositionDuVirement["cible"], f: FactureARapprocher | AcompteARapprocher): string {
+  if (cible === "facture" || !("nom" in f)) return `la facture ${f.numero}`;
+  return `l'${f.nom.charAt(0).toLowerCase()}${f.nom.slice(1)} du devis n° ${f.numero}`;
+}
+
+function questionDe({ cible, proposition: p }: PropositionUtile, montantCentimes: number): string {
+  const recu = enEuros(montantCentimes / 100);
+  if (p.genre === "plusieurs") {
+    return cible === "facture" ? `${p.factures.length} factures font ${recu}. Laquelle ?` : `${p.factures.length} acomptes font ${recu}. Lequel ?`;
   }
-  return `C'est la facture ${f.numero} ?`;
+  const piece = pieceDuVirement(cible, p.facture);
+  const attend = enEuros(Number(p.facture.reste));
+  if (p.genre === "partie") return `Une partie de ${piece}, qui attend ${attend} ?`;
+  if (p.genre === "trop") return `C'est ${piece} ? ${cible === "facture" ? "Elle" : "Il"} attend ${attend}, le virement fait ${recu}.`;
+  return `C'est ${piece} ?`;
 }
 
 /**
@@ -82,16 +104,28 @@ function questionDe(p: Exclude<Proposition, { genre: "aucune" }>, montantCentime
  * remboursement de la MSA arrivent aussi sur le compte, et une carte pour
  * chacun noierait les vrais paiements. Ils restent lisibles dans Ma banque.
  */
+/**
+ * Pourquoi une ligne reçue ne se justifie plus à la main : le « oui » de
+ * l'accueil a déjà dit ce que ce virement paie. Une facture de Cause, ou
+ * l'acompte d'un devis dont la facture n'existe pas encore (migration 0237),
+ * qu'elle justifiera en naissant (`porterLesAcomptesRecus`).
+ */
+export function refusDuVirementConfirme(v: { factureId: string | null }): string {
+  return v.factureId ? "Ce virement paie déjà une facture de Cause." : "Ce virement est l'acompte d'un devis : sa facture le justifiera.";
+}
+
 export function questionsDesVirements(
   virements: readonly VirementAQuestionner[],
-  factures: readonly FactureARapprocher[]
+  cibles: CiblesDuVirement
 ): QuestionDeVirement[] {
   const questions: QuestionDeVirement[] = [];
   for (const v of virements) {
     if (v.etat !== "nouveau") continue;
-    const p = proposerFacture(v, factures);
+    const pv = proposerPourLeVirement(v, cibles);
+    const p = pv.proposition;
     const montant = enCentimes(v.montant);
     if (p.genre === "aucune" || montant === null) continue;
+    const utile = { cible: pv.cible, proposition: p } as PropositionUtile;
     questions.push({
       virementId: v.id,
       quand: new Date(`${v.date}T12:00:00Z`).getTime(),
@@ -100,10 +134,11 @@ export function questionsDesVirements(
       jour: v.date,
       montantRecu: v.montant,
       quandEtLibelle: v.libelle ? `Le ${jourEtMois(v.date)}, ${v.libelle}.` : `Le ${jourEtMois(v.date)}.`,
-      raison: raisonDe(p),
-      question: questionDe(p, montant),
+      raison: raisonDe(utile),
+      question: questionDe(utile, montant),
       oui: p.genre === "partie" ? "Oui, une partie" : "Oui",
-      choix: facturesProposees(p).map(versChoix),
+      cible: pv.cible,
+      choix: facturesProposees<FactureARapprocher>(p).map(versChoix),
       genre: p.genre,
     });
   }
@@ -148,11 +183,12 @@ export type VirementSurLaFacture = {
  */
 export function virementsParFacture(questions: readonly QuestionDeVirement[]): Record<string, VirementSurLaFacture> {
   const parFacture: Record<string, VirementSurLaFacture> = {};
-  const recentes = [...questions].sort((a, b) => b.quand - a.quand);
+  // Un acompte n'a pas encore de facture : sa question vit sur l'accueil seul.
+  const recentes = questions.filter((q) => q.cible === "facture").sort((a, b) => b.quand - a.quand);
   for (const q of recentes) {
     for (const c of q.choix) {
-      if (parFacture[c.factureId]) continue;
-      parFacture[c.factureId] = {
+      if (parFacture[c.id]) continue;
+      parFacture[c.id] = {
         virementId: q.virementId,
         vu: vuSurLaBanque(q),
         raison: q.raison,

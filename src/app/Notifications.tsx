@@ -601,7 +601,7 @@ function CarteVirement({ question }: { question: QuestionDeVirement }) {
       <p className="mt-1 text-[15px] leading-[1.45]" style={{ color: couleurs.texte }}>
         {question.quandEtLibelle} {question.raison}
       </p>
-      <ReponseVirement virementId={question.virementId} question={question.question} oui={question.oui} choix={question.choix} />
+      <ReponseVirement virementId={question.virementId} question={question.question} oui={question.oui} cible={question.cible} choix={question.choix} />
     </div>
   );
 }

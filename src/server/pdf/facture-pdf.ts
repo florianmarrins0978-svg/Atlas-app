@@ -138,8 +138,8 @@ function lignesApresTotal(data: FacturePdfData): { libelle: string; montant: str
   const reglements = data.reglements ?? [];
   const acomptes = data.acomptesDuDevis ?? [];
   return [
-    ...reglements.map((g, i) => ({
-      libelle: nomAcompte(reglements, i, acomptes),
+    ...reglements.map((g) => ({
+      libelle: nomAcompte(g, acomptes),
       montant: `-${g.montant}`,
       style: "doux" as const,
     })),

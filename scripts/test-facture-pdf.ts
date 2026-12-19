@@ -223,7 +223,7 @@ async function main() {
   // documents du comptable. L'acompte reçu et l'échéance sont dedans : ce sont
   // les lignes « douces » qui ont été grises.
   await cas("rien n'est écrit en gris sur la facture, acomptes compris", async () => {
-    const reglements = [{ date: "2026-08-10", montant: "800.00", moyen: "virement" as const, numero: null, solde: false, libelle: null }];
+    const reglements = [{ date: "2026-08-10", montant: "800.00", moyen: "virement" as const, numero: null, solde: false, libelle: null, acompteRang: 1 }];
     const { pdf, trace } = await composerFacturePdf({ ...FACTURE, reglements, acomptesDuDevis: [{ rang: 1, tauxCumule: "30" }] });
     assert.ok(trace.textes.some((t) => t.contenu.startsWith("-") && t.contenu.includes("800,00")), "l'acompte reçu n'est pas sous le total : le cas ne lit pas ce qu'il croit");
     const { total, encre, grises } = await textesGris(pdf);

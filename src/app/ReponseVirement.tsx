@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
-import type { ChoixDeFacture } from "@/lib/virement-en-mots";
+import type { ChoixDuVirement, QuestionDeVirement } from "@/lib/virement-en-mots";
 import {
   confirmerVirementAction,
   defaireVirementAction,
@@ -28,14 +28,17 @@ export default function ReponseVirement({
   virementId,
   question,
   oui,
+  cible,
   choix,
   relire = false,
 }: {
   virementId: string;
   question: string;
   oui: string;
-  /** Une facture : « Oui » / « Non ». Plusieurs : la liste, puis « Aucune ». */
-  choix: ChoixDeFacture[];
+  /** Une facture, ou l'acompte d'un devis : le mot du refus s'accorde (« Aucune », « Aucun »). */
+  cible: QuestionDeVirement["cible"];
+  /** Une facture ou un acompte : « Oui » / « Non ». Plusieurs : la liste, puis « Aucune ». */
+  choix: ChoixDuVirement[];
   relire?: boolean;
 }) {
   const router = useRouter();
@@ -93,10 +96,10 @@ export default function ReponseVirement({
         <div className="mt-2.5 flex flex-col overflow-hidden rounded-[12px]" style={{ gap: 1, backgroundColor: colors.lineSoft }}>
           {choix.map((c) => (
             <button
-              key={c.factureId}
+              key={c.id}
               type="button"
               disabled={enCours}
-              onClick={() => jouer(() => confirmerVirementAction(virementId, c.factureId))}
+              onClick={() => jouer(() => confirmerVirementAction(virementId, c.id))}
               className="flex min-h-[50px] items-baseline justify-between gap-3 px-3.5 py-3 text-left disabled:opacity-60"
               style={{ backgroundColor: colors.cream, color: colors.ink }}
             >
@@ -119,7 +122,7 @@ export default function ReponseVirement({
             type="button"
             data-atlas="oui-virement"
             disabled={enCours}
-            onClick={() => jouer(() => confirmerVirementAction(virementId, choix[0].factureId))}
+            onClick={() => jouer(() => confirmerVirementAction(virementId, choix[0].id))}
             className="atlas-plein min-h-[44px] rounded-full px-5 py-2.5 text-[14px] font-medium disabled:opacity-60"
             style={{ backgroundColor: colors.plein, color: colors.card }}
           >
@@ -134,7 +137,7 @@ export default function ReponseVirement({
           className={`min-h-[44px] text-[14px] font-medium disabled:opacity-60 ${plusieurs ? "-mx-2 px-2" : "px-2"}`}
           style={{ color: colors.inkSoft }}
         >
-          {plusieurs ? (choix.length === 2 ? "Aucune des deux" : "Aucune") : "Non"}
+          {!plusieurs ? "Non" : cible === "facture" ? (choix.length === 2 ? "Aucune des deux" : "Aucune") : choix.length === 2 ? "Aucun des deux" : "Aucun"}
         </button>
       </div>
       {refus && (

@@ -38,6 +38,7 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { tauxTvaValide } from "@/lib/reduction-devis";
 import type { ArretDuPlafond } from "@/lib/franchise-plafond";
 import {
+  cocherAcompte,
   poserReglementRecu,
   majReglementRecu,
   retirerReglementRecu,
@@ -696,6 +697,13 @@ export async function poserReglementRecuAction(factureId: string, saisie: Saisie
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter un acompte reçu");
   return enReglements("Acompte reçu", () => poserReglementRecu(ctx, factureId, saisie));
+}
+
+/** Le rond d'un acompte du devis, décoché : il le note reçu, avec le moyen touché. */
+export async function cocherAcompteAction(factureId: string, rang: number, moyen: MoyenDePaiement): Promise<ResultatReglements> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "noter un acompte reçu");
+  return enReglements("Acompte coché", () => cocherAcompte(ctx, factureId, rang, moyen, jourIso(new Date())));
 }
 
 export async function majReglementRecuAction(reglementId: string, correction: CorrectionReglement): Promise<ResultatReglements> {

@@ -3070,6 +3070,17 @@ export const paiementsFacture = pgTable(
      */
     solde: boolean("solde").notNull().default(false),
     origine: text("origine", { enum: ["saisi", "reprise", "banque"] }).notNull().default("saisi"),
+    /**
+     * L'acompte du devis que ce règlement EST (migration 0237) : son rang, 1 à
+     * la signature, 2 à mi-parcours, 3 à l'avancement. Il fait son nom
+     * (« Acompte 30 % », `nomAcompte`) et le coche sur la facture.
+     *
+     * `null` : un règlement qui n'est pas un acompte du devis, le solde, des
+     * arrhes, ce que pose « Règlement reçu ». Le nom se déduisait de la place
+     * dans la liste : décocher le premier de deux acomptes aurait donné au
+     * second le nom du premier.
+     */
+    acompteRang: smallint("acompte_rang"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -3098,6 +3109,8 @@ export const reglementsRetires = pgTable(
     libelle: text("libelle"),
     solde: boolean("solde").notNull().default(false),
     origine: text("origine", { enum: ["saisi", "reprise", "banque"] }).notNull(),
+    /** L'acompte du devis qu'il était (migration 0237) : « Remettre » le rend tel quel. */
+    acompteRang: smallint("acompte_rang"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     retireLe: timestamp("retire_le", { withTimezone: true }).notNull().defaultNow(),
     retirePar: uuid("retire_par"),
@@ -4968,6 +4981,14 @@ export const virementsRecus = pgTable("virements_recus", {
    * (migration 0236). Le défaire garde ce règlement.
    */
   rattache: boolean("rattache").notNull().default(false),
+  /**
+   * L'acompte du devis auquel il a dit OUI (migration 0237, sa demande du
+   * 17 décembre 2026). L'acompte d'un devis se paie à la signature, bien
+   * avant que la facture existe : le oui s'écrit ici, et devient un règlement
+   * coché sur la facture quand elle naît (`terminerChantier`). Une fois la
+   * facture là, `paiementId` le porte aussi.
+   */
+  acompteDevisId: uuid("acompte_devis_id"),
   reponduAt: timestamp("repondu_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

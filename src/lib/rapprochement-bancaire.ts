@@ -51,14 +51,33 @@ export type FactureARapprocher = {
   dateEmission: string;
 };
 
+/**
+ * L'ACOMPTE ATTENDU D'UN DEVIS PARTI — sa demande du 17 décembre 2026 : *« si
+ * un virement a été reçu que l'appli capte que c'est sur ce devis, une fois
+ * que l'utilisateur l'a accepté il se remet automatiquement »*.
+ *
+ * Il se rapproche comme une facture, par la même règle : son numéro est celui
+ * du devis (que le client recopie), son reste ce que le devis demande à ce
+ * rang, sa date celle de l'envoi du devis. `id` est celui de l'acompte du
+ * devis (`acomptes_devis`) ; `nom` le dit comme la facture le dira
+ * (« Acompte 30 % »).
+ */
+export type AcompteARapprocher = FactureARapprocher & {
+  devisId: string;
+  nom: string;
+  rang: number;
+  /** Coché à la main : le règlement que le virement apporte (`acomptesQueLaBanqueAttend`). */
+  dejaNote: string | null;
+};
+
 /** Ce qui a fait proposer la facture — l'écran le dit, pour qu'il sache pourquoi. */
 export type Indice = "numero" | "nom" | "montant";
 
-export type Proposition =
-  | { genre: "juste"; facture: FactureARapprocher; indice: Indice }
-  | { genre: "partie"; facture: FactureARapprocher; indice: Indice }
-  | { genre: "trop"; facture: FactureARapprocher; indice: "numero" }
-  | { genre: "plusieurs"; factures: FactureARapprocher[] }
+export type Proposition<F extends FactureARapprocher = FactureARapprocher> =
+  | { genre: "juste"; facture: F; indice: Indice }
+  | { genre: "partie"; facture: F; indice: Indice }
+  | { genre: "trop"; facture: F; indice: "numero" }
+  | { genre: "plusieurs"; factures: F[] }
   | { genre: "aucune" };
 
 /** « 120.00 », « 120,5 », « 120 » en centimes ; `null` pour ce qui n'est pas un montant. */
@@ -120,7 +139,7 @@ export function numeroLu(numeroFacture: string, virement: VirementRecu): boolean
   return new RegExp(`(?<!\\d)${echapper(sansLettre)}(?!\\d)`).test(lu);
 }
 
-export function proposerFacture(virement: VirementRecu, factures: readonly FactureARapprocher[]): Proposition {
+export function proposerFacture<F extends FactureARapprocher>(virement: VirementRecu, factures: readonly F[]): Proposition<F> {
   const montant = enCentimes(virement.montant);
   if (montant === null || montant <= 0) return { genre: "aucune" };
 
@@ -164,7 +183,7 @@ export function proposerFacture(virement: VirementRecu, factures: readonly Factu
 }
 
 /** Les factures qu'une proposition désigne — celles auxquelles un « oui » peut s'appliquer. */
-export function facturesProposees(p: Proposition): FactureARapprocher[] {
+export function facturesProposees<F extends FactureARapprocher>(p: Proposition<F>): F[] {
   if (p.genre === "aucune") return [];
   if (p.genre === "plusieurs") return p.factures;
   return [p.facture];
@@ -182,4 +201,43 @@ export function montantANoter(virement: Pick<VirementRecu, "montant">, facture: 
   const reste = enCentimes(facture.reste);
   if (montant === null || reste === null) return null;
   return Math.min(montant, reste);
+}
+
+/** Ce qu'un virement reçu peut payer : les factures parties, et les acomptes attendus des devis partis. */
+export type CiblesDuVirement = {
+  factures: readonly FactureARapprocher[];
+  acomptes: readonly AcompteARapprocher[];
+};
+
+export type PropositionDuVirement =
+  | { cible: "facture"; proposition: Proposition<FactureARapprocher> }
+  | { cible: "acompte"; proposition: Proposition<AcompteARapprocher> };
+
+/**
+ * **La facture d'abord, l'acompte ensuite.** Une facture partie attend son
+ * argent et le client a son numéro sous les yeux : ce que la règle trouvait
+ * avant l'acompte, elle le trouve toujours. Un virement qu'aucune facture
+ * n'explique se lit ensuite contre les acomptes attendus, par la même règle.
+ */
+export function proposerPourLeVirement(virement: VirementRecu, cibles: CiblesDuVirement): PropositionDuVirement {
+  const facture = proposerFacture(virement, cibles.factures);
+  if (facture.genre !== "aucune") return { cible: "facture", proposition: facture };
+  return { cible: "acompte", proposition: proposerFacture(virement, unAcompteParDevis(virement, cibles.acomptes)) };
+}
+
+/**
+ * **Un acompte par devis, choisi devant CE virement** : celui dont il a le
+ * montant, sinon le premier dans l'ordre du devis. Les acomptes d'un devis
+ * portent tous son numéro, que `proposerFacture` ne départage pas (il se tait
+ * devant deux numéros lus) ; le client, lui, paie le deuxième par virement
+ * quand il a payé le premier par chèque.
+ */
+function unAcompteParDevis(virement: VirementRecu, acomptes: readonly AcompteARapprocher[]): AcompteARapprocher[] {
+  const montant = enCentimes(virement.montant);
+  const parDevis = new Map<string, AcompteARapprocher[]>();
+  for (const a of acomptes) parDevis.set(a.devisId, [...(parDevis.get(a.devisId) ?? []), a]);
+  return [...parDevis.values()].map((lesSiens) => {
+    const dansLOrdre = [...lesSiens].sort((x, y) => x.rang - y.rang);
+    return dansLOrdre.find((a) => enCentimes(a.reste) === montant) ?? dansLOrdre[0];
+  });
 }

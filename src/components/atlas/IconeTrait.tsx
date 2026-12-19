@@ -44,6 +44,11 @@ const TRACES = {
   etiquette: <><path d="M3.5 12.5V4.5h8l9 9-8 8z" /><circle cx="8" cy="8.5" r="1.5" /></>,
   // La carte du ruban « Comment », et « Une ligne » de l'avoir (planche de la facture).
   carte: <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 14.5h3" /></>,
+  // Le chèque et le billet du moyen d'un acompte, avec `banque` et `carte`
+  // (sa planche du 19 décembre 2026, `appli/soignee/facture-acompte-a-cocher.html`) :
+  // la ligne du montant et la signature, puis le billet et son rond.
+  cheque: <><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6 10h7M6 14.6c1-1.5 1.9-1.6 2.4-.5s1.4 1.1 2.3-.2c.5-.7 1-.8 1.5-.1M15.5 14.5h3" /></>,
+  billet: <><rect x="2.5" y="6.5" width="19" height="11" rx="1.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5h.01M18 14.5h.01" /></>,
   // Les zones de déplacement (planche du 5 novembre 2026), le tracé de `kit.js`.
   lieu: <><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
   liste: <path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4 6.5h.6M4 12h.6M4 17.5h.6" />,

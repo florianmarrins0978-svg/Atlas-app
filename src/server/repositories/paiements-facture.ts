@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { entreprises, factures, lignesFacture, paiementsFacture, reglementsRetires } from "../db/schema";
+import { entreprises, factures, lignesFacture, paiementsFacture, reglementsRetires, virementsRecus } from "../db/schema";
 import type { Ctx } from "./context";
 import {
   etatPaiement,
@@ -11,7 +11,17 @@ import {
   type FacturePourTva,
   type Paiement,
 } from "../../lib/exigibilite-tva";
-import { estUnMoyenDePaiement, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
+import {
+  MOYENS_PROPOSES,
+  estUnMoyenDePaiement,
+  netAPayer,
+  refusDuReglementRecu,
+  type MoyenDePaiement,
+  type ReglementRecu,
+} from "../../lib/acomptes-facture";
+import { echeancierDevis } from "../../lib/acomptes-devis";
+import { montantANoter } from "../../lib/rapprochement-bancaire";
+import { lirePromesseDuDevis } from "./devis";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
 import { montantLu } from "../../lib/import-tarifs";
 import { reglementSaisiLe } from "../../lib/pour-mon-comptable";
@@ -366,13 +376,41 @@ export async function retirerPaiement(ctx: Ctx, paiementId: string): Promise<voi
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => retirerPaiementDans(tx, ctx, paiementId));
 }
 
-/** Le cœur de `retirerPaiement`, dans une transaction déjà ouverte — l'annulation d'un « oui ». */
+/**
+ * Le cœur de `retirerPaiement`, dans une transaction déjà ouverte : l'annulation
+ * d'un « oui », le rond d'un acompte décoché.
+ *
+ * **Sur un brouillon, le règlement part sans trace** : rien n'est encore au
+ * relevé, et c'est la règle de `retirerReglementRecu`. Le virement qui l'avait
+ * apporté redevient une question : sans quoi il resterait « confirmé » sur un
+ * règlement qui n'existe plus, et la banque ne reproposerait jamais l'acompte
+ * (`acomptesAttendus`). Sur une facture émise, le retrait garde sa trace (la
+ * ligne barrée de Ma TVA).
+ */
 export async function retirerPaiementDans(tx: DbOrTx, ctx: Ctx, paiementId: string): Promise<void> {
   const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
   // Celui d'une autre entreprise est invisible ici : la RLS a déjà répondu.
   if (!p) return;
-  await tx.insert(reglementsRetires).values({ ...p, retirePar: ctx.utilisateurId });
+  const [f] = await tx.select({ statut: factures.statut }).from(factures).where(eq(factures.id, p.factureId)).limit(1);
+  if (f?.statut === "brouillon") {
+    // AVANT la suppression : elle met `paiement_id` à NULL, et le virement ne se retrouverait plus.
+    await virementRedevientQuestion(tx, eq(virementsRecus.paiementId, paiementId));
+  } else {
+    await tx.insert(reglementsRetires).values({ ...p, retirePar: ctx.utilisateurId });
+  }
   await tx.delete(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
+}
+
+/**
+ * Le virement redevient une question : sa réponse s'efface, et la carte
+ * revient sur l'accueil. Une seule écriture pour « Annuler » (`defaireReponse`),
+ * l'acompte décoché, et l'acompte que la facture née ne peut pas recevoir.
+ */
+export async function virementRedevientQuestion(tx: DbOrTx, quels: SQL | undefined): Promise<void> {
+  await tx
+    .update(virementsRecus)
+    .set({ etat: "nouveau", factureId: null, paiementId: null, acompteDevisId: null, rattache: false, reponduAt: null })
+    .where(quels);
 }
 
 /**
@@ -421,6 +459,7 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
       libelle: r.libelle,
       solde: r.solde,
       origine: r.origine,
+      acompteRang: r.acompteRang,
       createdAt: r.createdAt,
     });
     await tx.delete(reglementsRetires).where(eq(reglementsRetires.id, reglementId));
@@ -519,7 +558,7 @@ export type ReglementEnregistre = ReglementRecu & { id: string };
  * Une facture ÉMISE, elle, garde la colonne — figée au moment de l'émission,
  * c'est le chiffre que le client a reçu, et ses lignes ne bougent plus.
  */
-async function factureEnBrouillon(tx: DbOrTx, factureId: string) {
+export async function factureEnBrouillon(tx: DbOrTx, factureId: string) {
   const [f] = await tx
     .select({
       id: factures.id,
@@ -557,6 +596,7 @@ export async function lireReglements(tx: DbOrTx, factureId: string): Promise<Reg
     numero: p.numero,
     solde: p.solde,
     libelle: p.libelle,
+    acompteRang: p.acompteRang,
   }));
 }
 
@@ -592,11 +632,41 @@ export async function poserReglementRecu(
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
-    const deja = await lireReglements(tx, factureId);
-    const montant = montantLu(String(saisie.montant ?? "")) ?? "";
-    const refus = refusDuReglementRecu(garde.facture.totalTtc, deja, { date: saisie.date, montant });
-    if (refus) return { ok: false as const, raison: refus };
-    await tx.insert(paiementsFacture).values({
+    const pose = await poserSurLeBrouillon(tx, ctx, factureId, garde.facture.totalTtc, saisie, { acompteRang: null, origine: "saisi" });
+    if (!pose.ok) return pose;
+    return { ok: true as const, reglements: await lireReglements(tx, factureId) };
+  });
+}
+
+/** Ce qu'un règlement posé sur un brouillon est, au delà de ce qui se tape. */
+type LienDuReglement = {
+  /** L'acompte du devis qu'il est (`acompteRang`), `null` pour un autre règlement. */
+  acompteRang: number | null;
+  origine: "saisi" | "banque";
+  note?: string | null;
+};
+
+/**
+ * LA pose d'un règlement sur une facture en brouillon, dans une transaction
+ * déjà ouverte et gardée (`factureEnBrouillon`) : « Règlement reçu », l'acompte
+ * coché et le « oui » d'un virement passent tous par elle. La règle du montant
+ * (`refusDuReglementRecu`) ne s'écrit donc qu'une fois.
+ */
+async function poserSurLeBrouillon(
+  tx: DbOrTx,
+  ctx: Ctx,
+  factureId: string,
+  totalTtc: string,
+  saisie: SaisieReglement,
+  lien: LienDuReglement
+): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
+  const deja = await lireReglements(tx, factureId);
+  const montant = montantLu(String(saisie.montant ?? "")) ?? "";
+  const refus = refusDuReglementRecu(totalTtc, deja, { date: saisie.date, montant });
+  if (refus) return { ok: false as const, raison: refus };
+  const [pose] = await tx
+    .insert(paiementsFacture)
+    .values({
       entrepriseId: ctx.entrepriseId,
       factureId,
       datePaiement: saisie.date,
@@ -604,10 +674,77 @@ export async function poserReglementRecu(
       moyen: saisie.moyen,
       numero: saisie.moyen === "cheque" ? saisie.numero?.trim() || null : null,
       libelle: libellePropre(saisie.libelle),
-      origine: "saisi",
-    });
+      origine: lien.origine,
+      acompteRang: lien.acompteRang,
+      note: lien.note ?? null,
+    })
+    .returning({ id: paiementsFacture.id });
+  return { ok: true as const, id: pose.id };
+}
+
+/**
+ * ─── COCHER L'ACOMPTE DU DEVIS — sa demande du 17 décembre 2026 ────────────
+ *
+ * *« il faudrait que l'acompte soit décoché par défaut ! mais facilement
+ * recochable »*. Le rond d'un acompte décoché (`acomptesACocher`) le note
+ * reçu : ce que le devis prévoyait à ce rang, sur SON total, au jour dit, avec
+ * le moyen qu'il a TOUCHÉ (rien n'est supposé : le relevé de TVA le lit).
+ * Le montant se calcule ici, jamais sur ce que l'écran envoie.
+ *
+ * La facture est verrouillée le temps d'écrire : deux appuis partis ensemble
+ * n'en cochent qu'un (et la base refuserait le second,
+ * `paiements_facture_acompte_unique`).
+ */
+export async function cocherAcompte(
+  ctx: Ctx,
+  factureId: string,
+  rang: number,
+  moyen: MoyenDePaiement,
+  aujourdHui: string
+): Promise<{ ok: true; reglements: ReglementEnregistre[] } | { ok: false; raison: string }> {
+  if (!MOYENS_PROPOSES.some((m) => m === moyen)) return { ok: false, raison: "Choisissez comment le client a payé." };
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const coche = await cocherAcompteDans(tx, ctx, factureId, rang, { date: aujourdHui, moyen, origine: "saisi" });
+    if (!coche.ok) return coche;
     return { ok: true as const, reglements: await lireReglements(tx, factureId) };
   });
+}
+
+/**
+ * Le cœur de `cocherAcompte`, dans une transaction déjà ouverte : le « oui »
+ * d'un virement reconnu comme l'acompte du devis le coche par la même porte
+ * (`repositories/banque.ts`). `montant` : ce que la banque a apporté, jamais
+ * plus que l'acompte ; absent, ce que le devis prévoyait.
+ */
+export async function cocherAcompteDans(
+  tx: DbOrTx,
+  ctx: Ctx,
+  factureId: string,
+  rang: number,
+  recu: { date: string; moyen: MoyenDePaiement; origine: "saisi" | "banque"; montant?: string; note?: string }
+): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
+  const [f] = await tx.select({ devisId: factures.devisId }).from(factures).where(eq(factures.id, factureId)).limit(1).for("update");
+  if (!f) return { ok: false as const, raison: "Cette facture est introuvable." };
+  const garde = await factureEnBrouillon(tx, factureId);
+  if (!garde.ok) return garde;
+  const promesse = await lirePromesseDuDevis(tx, f.devisId);
+  const ligne = echeancierDevis(promesse.acomptes, promesse.totalTtc).lignes.find((l) => l.rang === rang);
+  if (!ligne) return { ok: false as const, raison: "Le devis de cette facture ne prévoit pas cet acompte." };
+  if ((await lireReglements(tx, factureId)).some((g) => g.acompteRang === rang)) {
+    return { ok: false as const, raison: "Cet acompte est déjà coché." };
+  }
+  // Un virement plus grand que l'acompte n'en note que l'acompte : le surplus
+  // reste à régler avec le client, comme sur une facture (`montantANoter`).
+  const centimes = recu.montant === undefined ? null : montantANoter({ montant: recu.montant }, { reste: ligne.montant });
+  if (recu.montant !== undefined && centimes === null) return { ok: false as const, raison: "Ce montant est illisible." };
+  return poserSurLeBrouillon(
+    tx,
+    ctx,
+    factureId,
+    garde.facture.totalTtc,
+    { date: recu.date, montant: centimes === null ? ligne.montant : (centimes / 100).toFixed(2), moyen: recu.moyen, numero: null },
+    { acompteRang: rang, origine: recu.origine, note: recu.note }
+  );
 }
 
 /**
@@ -667,7 +804,7 @@ export async function retirerReglementRecu(
     if (!p) return { ok: false as const, raison: "Ce règlement est introuvable." };
     const garde = await factureEnBrouillon(tx, p.factureId);
     if (!garde.ok) return garde;
-    await tx.delete(paiementsFacture).where(eq(paiementsFacture.id, reglementId));
+    await retirerPaiementDans(tx, ctx, reglementId);
     return { ok: true as const, reglements: await lireReglements(tx, p.factureId) };
   });
 }
@@ -700,9 +837,13 @@ export async function basculerAcquittee(
     const garde = await factureEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
     if (!allumee) {
-      await tx
-        .delete(paiementsFacture)
+      // Par la porte de tout retrait : le virement qui apportait le solde
+      // redevient une question, au lieu de rester confirmé sur rien.
+      const soldes = await tx
+        .select({ id: paiementsFacture.id })
+        .from(paiementsFacture)
         .where(and(eq(paiementsFacture.factureId, factureId), eq(paiementsFacture.solde, true)));
+      for (const solde of soldes) await retirerPaiementDans(tx, ctx, solde.id);
       return { ok: true as const, reglements: await lireReglements(tx, factureId) };
     }
     const deja = await lireReglements(tx, factureId);

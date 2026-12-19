@@ -22,6 +22,7 @@ import {
 import {
   basculerAcquittee,
   majReglementRecu,
+  cocherAcompte,
   poserReglementRecu,
   reglementsRecus,
   retirerReglementRecu,
@@ -118,13 +119,17 @@ async function main() {
 
   console.log("\n=== Les acomptes reçus ===\n");
 
-  await essai("l'acompte de la signature se pose, DATÉ D'AVANT la facture — c'est normal", async () => {
-    const r = await poserReglementRecu(ctx, factureId, { date: "2026-09-02", montant: "522,23", moyen: "cheque", numero: "1806028" });
+  await essai("l'acompte de la signature se coche, DATÉ D'AVANT la facture — c'est normal", async () => {
+    // Depuis le 19 décembre 2026, l'acompte du devis se coche (`cocherAcompte`) :
+    // son montant est celui du devis, pas un chiffre tapé.
+    const r = await cocherAcompte(ctx, factureId, 1, "cheque", "2026-09-02");
     assert.ok(r.ok, JSON.stringify(r));
     assert.equal(r.reglements.length, 1);
     assert.equal(r.reglements[0].montant, "522.23");
-    assert.equal(r.reglements[0].numero, "1806028");
+    assert.equal(r.reglements[0].acompteRang, 1);
     assert.equal(r.reglements[0].solde, false);
+    const n = await majReglementRecu(ctx, r.reglements[0].id, { numero: "1806028" });
+    assert.ok(n.ok && n.reglements[0].numero === "1806028", JSON.stringify(n));
   });
 
   await essai("il se corrige — un virement n'a pas de numéro — et il se refuse au-delà du reste", async () => {
@@ -153,7 +158,8 @@ async function main() {
   console.log("\n=== Le papier ===\n");
 
   await essai("le PDF dit l'acompte 30 %, le 50 % d'office, le net à payer, les montants versés, le titre", async () => {
-    await poserReglementRecu(ctx, factureId, { date: "2026-09-14", montant: "348.16", moyen: "cheque", numero: "5236985" });
+    const second = await cocherAcompte(ctx, factureId, 2, "cheque", "2026-09-14");
+    assert.ok(second.ok && second.reglements.some((g) => g.acompteRang === 2 && g.montant === "348.16"), JSON.stringify(second));
     const texte = texteDuPdf(await genererPdfFacturePourApercu(ctx, factureId));
     for (const attendu of ["n° ", "Aménagement du jardin", "Acompte 30 %", "Acompte 50 %", "Net à payer", "870,39", "dont main d", "forfait", "ml"]) {
       assert.ok(texte.includes(attendu), `« ${attendu} » manque au PDF : ${texte.slice(0, 600)}`);
@@ -184,7 +190,7 @@ async function main() {
     assert.ok(ecrit.ok);
     assert.equal(ecrit.reglements[0].libelle, "Arrhes à la signature");
     assert.equal(
-      nomAcompte(ecrit.reglements, 0, [{ rang: 1, tauxCumule: "30" }]),
+      nomAcompte(ecrit.reglements[0], [{ rang: 1, tauxCumule: "30" }]),
       "Arrhes à la signature",
       "la proposition a écrasé ce qu'il a écrit"
     );
@@ -201,7 +207,7 @@ async function main() {
     });
     assert.ok(efface.ok);
     assert.equal(efface.reglements[0].libelle, null, "une case vidée a été enregistrée telle quelle");
-    assert.equal(nomAcompte(efface.reglements, 0, [{ rang: 1, tauxCumule: "30" }]), "Acompte 30 %");
+    assert.equal(nomAcompte(efface.reglements[0], [{ rang: 1, tauxCumule: "30" }]), "Acompte 30 %");
   });
 
   await essai("un champ corrigé seul garde les autres, même deux corrigés en même temps", async () => {
