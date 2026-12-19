@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — L'Urssaf calculée par Cause : ce que font les autres, et comment faire mieux</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lurssaf-calculée-par-cause--ce-que-font-les-autres-et-comment-faire-mieux">L'Urssaf calculée par Cause : ce que font les autres, et comment faire mieux</h1>
+<p><strong>19 décembre 2026.</strong> Lot de recherche, sans code. Rien de <code>src/</code> n'a bougé.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>J'ai vu que certaine appli faisait le calcule automatique pour l'Urssaf je suppose que c'est seulement pour les auto va te renseigner comment elle font il faut qu'on fasse mieux que eux je te donne accès à tout les site que tu souhaites</blockquote>
+<h2 id="le-verdict-en-cinq-lignes">Le verdict, en cinq lignes</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>Ta supposition est à moitié juste.</strong> Déclarer et payer à la place de l'artisan, par l'API de l'Urssaf : seulement pour les auto-entrepreneurs. Calculer : possible pour tous les indépendants (micro, EI au réel, EURL, SASU), avec le modèle de calcul que l'Urssaf publie elle-même. Les salariés relèvent de la paie (la DSN), un autre métier : hors sujet ici.</li>
+<li><strong>Le meilleur sur le marché, Abby</strong>, se connecte à l'Urssaf, tire le chiffre d'affaires des factures encaissées, déclare et paie sans quitter l'appli, et rappelle les échéances. À partir de 9 € HT par mois (offre Start), auto-entrepreneurs seulement.</li>
+<li><strong>Les logiciels du bâtiment (Obat, Tolteck, Batappli) ne font rien d'Urssaf</strong> sur leurs pages, et <strong>Indy exclut les entreprises individuelles au réel en BIC</strong>, c'est-à-dire les artisans au réel.</li>
+<li><strong>Où Cause peut battre Abby</strong> : un artisan qui fournit les matériaux a une activité mixte ; la fourniture se déclare en vente (12,3 %), la pose en service (21,2 %). Pour un paysagiste à 4 000 € de main d'œuvre et 1 500 € de fournitures par mois, tout déclarer en service coûte <strong>137 € de plus par mois, 1 644 € par an</strong> (calcul officiel, plus bas). Aucun concurrent lu ne ventile la fourniture et la pose d'une même ligne.</li>
+<li><strong>Déclarer et payer à sa place demande une habilitation de Cause par l'Urssaf</strong> (API gratuite, sur dossier). Ça, c'est ton geste ; le reste se code.</li>
+</ol>
+<h2 id="ce-que-font-les-autres">Ce que font les autres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Appli</th>
+<th>Calcule</th>
+<th>Déclare et paie</th>
+<th>D'où vient le chiffre</th>
+<th>Activité mixte</th>
+<th>Qui</th>
+<th>Prix</th>
+<th>Source</th>
+<th>Confiance</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Abby</strong></td>
+<td>oui</td>
+<td><strong>oui</strong> : « Connecté directement à l'URSSAF : télédéclaration intégrée », « Paiement des cotisations directement depuis Abby »</td>
+<td>« À partir de vos factures encaissées, Abby calcule automatiquement le chiffre d'affaires à déclarer »</td>
+<td>« Distinction automatique des catégories d'activité » ; leur page artisan montre un « Devis pose + fourniture » sans dire comment il se ventile</td>
+<td>auto-entrepreneurs</td>
+<td>estimation gratuite ; « Déclaration Urssaf » dans l'offre Start, 9 € HT par mois</td>
+<td>abby.fr/declarations-urssaf-tva, abby.fr/pour-qui/artisan, abby.fr/tarifs, lus le 19 décembre 2026</td>
+<td>haute sur ce qu'ils annoncent ; leur méthode de ventilation n'est pas décrite</td>
+</tr>
+<tr>
+<td><strong>Indy</strong></td>
+<td>« une estimation de vos charges sociales en temps réel »</td>
+<td><strong>non</strong> : leur guide renvoie à autoentrepreneur.urssaf.fr ; « Notification à chaque échéance »</td>
+<td>banque synchronisée</td>
+<td>non décrit</td>
+<td>micro, EI en BNC, sociétés ; <strong>« entreprises individuelles en BIC au régime réel » exclues</strong></td>
+<td>à partir de 0 €</td>
+<td>indy.fr et trois guides, lus le 19 décembre 2026</td>
+<td>haute</td>
+</tr>
+<tr>
+<td><strong>Tiime</strong></td>
+<td>non lu</td>
+<td>« reste à faire vous-même », selon le comparatif d'Abby</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>abby.fr/comparatifs (concurrent)</td>
+<td>basse</td>
+</tr>
+<tr>
+<td><strong>Freebe</strong></td>
+<td>CA encaissé et cotisations calculés, la déclaration pré-remplie que l'utilisateur valide (selon un test de presse)</td>
+<td>non établi</td>
+<td></td>
+<td></td>
+<td>freelances</td>
+<td></td>
+<td>leptidigital.fr ; leur centre d'aide répond 404</td>
+<td>basse</td>
+</tr>
+<tr>
+<td><strong>Obat, Tolteck, Batappli</strong></td>
+<td>rien trouvé</td>
+<td>rien trouvé</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>pages d'accueil (Obat : sa page micro-entreprise) : aucune occurrence de « Urssaf » ni de « cotisation »</td>
+<td>moyenne : seules leurs pages publiques ont été lues</td>
+</tr>
+<tr>
+<td><strong>L'Urssaf</strong> (son propre site et son appli)</td>
+<td>oui, à la saisie</td>
+<td>oui</td>
+<td>l'artisan tape son chiffre</td>
+<td>une ligne par activité</td>
+<td>tous les auto-entrepreneurs</td>
+<td>gratuit</td>
+<td>autoentrepreneur.urssaf.fr</td>
+<td>haute</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le mécanisme d'Abby</strong> porte un nom : l'<strong>API Tierce Déclaration auto-entrepreneur</strong> de l'Urssaf. Elle « facilite l'accès aux éditeurs de logiciels, aux plateformes collaboratives et de services en ligne » ; elle est « gratuite avec un accès restreint », en OAuth2 (client credentials) ; l'accès se demande par un formulaire, « Une fois le dossier validé, un accès API bac à sable puis un accès API production sont fournis ». Ses opérations : savoir si un compte est éligible et sa périodicité, enregistrer le mandat de l'artisan, <strong>estimer</strong> les cotisations sur un chiffre donné, <strong>déclarer</strong> le chiffre (retour : les cotisations dues), <strong>payer</strong> par télépaiement SEPA, gérer les mandats SEPA (data.gouv.fr, fiche de l'API). Contact : contact.tiercedeclaration@urssaf.fr. « Un auto-entrepreneur ne peut avoir qu'un seul tiers déclarant actif (une seule plateforme) pour le moment » (autoentrepreneur.urssaf.fr, questions fréquentes), et il garde la main : il ajoute lui-même sur le site de l'Urssaf ce que le tiers ne connaît pas (« informations tierce déclaration »).</p>
+<h2 id="les-règles-de-2026-relues-à-la-source">Les règles de 2026, relues à la source</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Toutes sur autoentrepreneur.urssaf.fr, « L'essentiel du statut », lu le 19 décembre 2026, sauf mention contraire.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Règle</th>
+<th>Valeur</th>
+<th>Confiance</th>
+</tr></thead><tbody>
+<tr>
+<td>Ce qui se déclare</td>
+<td>« le CA correspond au total des factures encaissées sur la période », <strong>hors taxe</strong> ; le bénéfice ne compte pas</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Une déclaration, plusieurs lignes</td>
+<td>« vous devez ventiler vos chiffres d'affaires en autant de lignes que vous exercez d'activités » (questions fréquentes)</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Taux, vente de marchandises (BIC)</td>
+<td><strong>12,3 %</strong></td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Taux, prestations de services commerciales et artisanales (BIC)</td>
+<td><strong>21,2 %</strong></td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Taux, autres prestations (BNC)</td>
+<td>25,6 %</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Acre</td>
+<td>services BIC : <strong>10,6 %</strong> pour un début avant le 30 juin 2026, <strong>15,9 %</strong> à compter du 1er juillet 2026 ; vente : 6,2 % puis 9,3 % ; « jusqu'à la fin du 3ème trimestre civil suivant la date d'inscription »</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Formation professionnelle (CFP)</td>
+<td>artisans <strong>0,3 %</strong>, commerçants 0,1 %, libéraux 0,2 %</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Taxe de la chambre de métiers (TFC)</td>
+<td>services artisanaux <strong>0,480 %</strong> (Alsace 0,650 %, Moselle 0,830 %) ; achat revente d'un artisan 0,220 % (0,290 %, 0,370 %) ; « à compter de la deuxième année d'activité », et « pas due si le chiffre d'affaires de l'avant dernière année est inférieur à 5 000 € »</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Versement libératoire de l'impôt</td>
+<td>vente 1 %, services BIC 1,7 %, BNC 2,2 %</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Plafonds de la micro-entreprise</td>
+<td>vente <strong>203 100 €</strong>, services <strong>83 600 €</strong> ; activité mixte : total sous 203 100 € <strong>et</strong> services sous 83 600 € ; proratisés la première année ; dépassés deux années de suite, on sort du régime</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Échéances</td>
+<td>déclaration mensuelle ou trimestrielle, <strong>même à zéro</strong> ; reportée au jour ouvré suivant un samedi, un dimanche ou un férié</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Le bâtiment qui fournit les matériaux</td>
+<td>activité mixte : la règle « s'applique notamment aux entrepreneurs du secteur du bâtiment qui fournissent non seulement la main-d'œuvre, mais aussi les matériaux ou matières premières entrant à titre principal dans l'ouvrage » ; qui « ne fournit que les produits accessoires » reste en service (BOFiP, BOI-BIC-DECLA-10-10-20, § 130 et 140)</td>
+<td>haute pour l'impôt ; <strong>moyenne</strong> pour le report sur la déclaration Urssaf, que les guides affirment mais qu'aucun texte de l'Urssaf lu ne dit en ces termes</td>
+</tr>
+</tbody></table></div>
+<h2 id="le-calcul-officiel-essayé-ici">Le calcul officiel, essayé ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>L'Urssaf publie les règles de son simulateur (mon-entreprise.urssaf.fr) en paquet npm : <strong><code>modele-social</code>, licence MIT, version 12.0.0 publiée le 18 décembre 2026</strong> (registry.npmjs.org), à lancer avec <code>publicodes</code>. Essayé dans un dossier de travail, hors du dépôt :</p>
+<p>``<code> npm install publicodes modele-social@12.0.0 </code>``</p>
+<p>Le cas : auto-entrepreneur artisan, activité mixte, 4 000 € de services et 1 500 € de ventes encaissés par mois, en décembre 2026.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ligne</th>
+<th>Modèle officiel</th>
+<th>Refait à la main</th>
+</tr></thead><tbody>
+<tr>
+<td>taux services, taux vente</td>
+<td>21,2 %, 12,3 %</td>
+<td>la table de l'Urssaf</td>
+</tr>
+<tr>
+<td>cotisations</td>
+<td>1 033 €</td>
+<td>4 000 × 21,2 % + 1 500 × 12,3 % = 1 032,50</td>
+</tr>
+<tr>
+<td>CFP</td>
+<td>16,50 €</td>
+<td>5 500 × 0,3 %</td>
+</tr>
+<tr>
+<td>TFC</td>
+<td>22 €</td>
+<td>4 000 × 0,48 % + 1 500 × 0,22 % = 22,50, arrondi ligne par ligne</td>
+</tr>
+<tr>
+<td><strong>total du mois</strong></td>
+<td><strong>1 071,50 €</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>le même chiffre, tout en services</td>
+<td><strong>1 208,50 €</strong></td>
+<td><strong>137 € de plus par mois, 1 644 € par an</strong></td>
+</tr>
+<tr>
+<td>Acre, entreprise créée le 1er septembre 2026</td>
+<td>taux services 15,9 %, total 812,50 €</td>
+<td>21,2 × 75 %</td>
+</tr>
+<tr>
+<td>versement libératoire</td>
+<td>996 € par an</td>
+<td>48 000 × 1,7 % + 18 000 × 1 %</td>
+</tr>
+<tr>
+<td>plafonds</td>
+<td>203 100 € et 83 600 €</td>
+<td>la page de l'Urssaf</td>
+</tr>
+<tr>
+<td>EI au réel, artisan, 80 000 € de chiffre et 30 000 € de charges par an</td>
+<td>15 667 € de cotisations, 34 333 € de revenu net</td>
+<td>non refait à la main</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le modèle n'est pas parfait</strong> : il compte la TFC dès la première année (22 € pour une entreprise créée le 1er septembre 2026), quand la page de l'Urssaf dit « à compter de la deuxième année ». Deux conséquences : Cause éprouve le modèle contre la page de l'Urssaf, cas par cas ; et, une fois habilité, il demande à l'Urssaf elle-même son estimation (l'opération « Estimer » de l'API) avant d'afficher un montant à payer.</p>
+<h2 id="ce-que-cause-sait-déjà-et-ce-qui-lui-manque">Ce que Cause sait déjà, et ce qui lui manque</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'il faut</th>
+<th>Dans Cause</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>les encaissements, datés</td>
+<td>oui : la date, le montant, le moyen (dont « avance immédiate »), l'origine (saisi, reprise, banque)</td>
+<td><code>src/server/db/schema.ts:3049</code>, <code>:3051</code>, <code>:3072</code></td>
+</tr>
+<tr>
+<td>le hors taxe de ce qui est encaissé</td>
+<td>à calculer : un paiement est un montant reçu ; son HT se tire de sa facture</td>
+<td>même table</td>
+</tr>
+<tr>
+<td>la main d'œuvre d'une facture</td>
+<td><strong>un seul total par facture</strong>, « dont main d'œuvre HT », recopié du devis et retouchable en brouillon</td>
+<td><code>src/server/db/schema.ts:2894</code></td>
+</tr>
+<tr>
+<td>la main d'œuvre ligne par ligne</td>
+<td>sur le <strong>devis</strong> seulement (le drapeau et la part répartie) ; les lignes de <strong>facture</strong> ne la portent pas</td>
+<td><code>src/server/db/schema.ts:1915</code>, <code>:1917</code> ; <code>lignesFacture</code> à <code>:3182</code></td>
+</tr>
+<tr>
+<td>la fourniture ligne par ligne</td>
+<td><strong>nulle part</strong> ; le code le dit lui-même : « L'appli ne sait pas quelle ligne est une vente et laquelle un service »</td>
+<td><code>src/lib/franchise-plafond.ts:34</code></td>
+</tr>
+<tr>
+<td>le statut (micro ou réel), la nature (artisanale ou commerciale), l'Acre, le versement libératoire, la périodicité, l'Alsace ou la Moselle</td>
+<td><strong>rien</strong> : la forme juridique est un texte libre imprimé sur les pièces ; seul le régime de TVA est un réglage</td>
+<td><code>src/server/db/schema.ts:146</code>, <code>:211</code></td>
+</tr>
+<tr>
+<td>le bénéfice (pour l'EI au réel)</td>
+<td>une estimation sur la banque reliée ; sans banque, rien</td>
+<td><code>src/lib/mon-annee.ts:388</code></td>
+</tr>
+<tr>
+<td>une liaison OAuth2 avec l'Urssaf</td>
+<td>oui, pour l'avance immédiate : jeton « client credentials », refus rendus en valeur, adresses surchargeables pour le bac à sable</td>
+<td><code>src/server/urssaf/tiers-de-prestation.ts:17</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Le point à ne pas se raconter</strong> : <code>HT moins main d'œuvre</code> ne donne pas la fourniture. Ce reste contient aussi le déplacement, l'évacuation des déchets, la location d'engin, qui sont des services. Le compter en vente ferait sous-déclarer : redressement. Seule une ligne <strong>marquée fourniture</strong> passe en vente ; une ligne sans marque reste en service, le côté qui ne coûte jamais de redressement (<code>CLAUDE.md</code> §4 : un champ sans source reste vide et signalé).</p>
+<h2 id="faire-mieux-queux--le-plan-dans-lordre">Faire mieux qu'eux : le plan, dans l'ordre</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>#</th>
+<th>Quoi</th>
+<th>En quoi c'est mieux</th>
+<th>Ce que ça demande</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><strong>Les réglages de la situation</strong> : micro ou réel, artisanale ou commerciale, date de début (pour l'Acre et la TFC), Acre oui ou non, versement libératoire, mensuel ou trimestriel, Alsace ou Moselle</td>
+<td>sans eux, aucun chiffre juste ; une règle qui dépend de la situation est un réglage (<code>CLAUDE.md</code> §3)</td>
+<td>une migration (colonnes nullables) et un écran dans Mon entreprise ; la date de début et la nature se lisent aussi chez l'État (<code>recherche-entreprises.api.gouv.fr</code>)</td>
+<td>session</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Le calcul, par le modèle de l'Urssaf</strong> : une fonction pure dans <code>src/lib/</code> qui prend les encaissements HT ventilés et la situation, et rend cotisations, CFP, TFC, versement libératoire, pour la période</td>
+<td>les taux changent chaque année : un paquet tenu par l'Urssaf, mis à jour en changeant de version, plutôt que des taux recopiés à la main ; éprouvé contre la page de l'Urssaf (la TFC de la première année d'abord)</td>
+<td>ajouter <code>publicodes</code> et <code>modele-social</code> ; un test par ligne de la table ci-dessus</td>
+<td>session</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>La ventilation fourniture et pose</strong> : une marque « fourniture » sur la ligne (celle de la grille de prix, recopiée au devis puis à la facture, comme la main d'œuvre l'est déjà) ; une ligne « fourniture et pose » se coupe par sa part de main d'œuvre</td>
+<td><strong>c'est l'avantage</strong> : 1 644 € par an sur le cas ci-dessus, que ni Abby ni personne de lu ne promet pour une ligne mixte</td>
+<td>une migration sur trois tables de lignes ; la feuille de main d'œuvre du devis sait déjà répartir</td>
+<td>session, après sa planche</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Le montant à mettre de côté, au moment où l'argent arrive</strong> : « sur ces 1 200 €, 214 € sont à l'Urssaf », et le total de la période en cours avec sa date limite</td>
+<td>Abby et Indy rappellent l'échéance ; personne de lu ne le dit au paiement reçu</td>
+<td>se pose sur le paiement reçu et sur Terminés</td>
+<td>session, après sa planche</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Le contrôle par la banque</strong> : un virement reçu sur la banque reliée sans facture en face, c'est du chiffre oublié ; un prélèvement de l'Urssaf reconnu, c'est la période payée</td>
+<td>Abby ne part que des factures</td>
+<td>la lecture de la banque existe déjà</td>
+<td>session</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Les plafonds de la micro</strong> (203 100 € et 83 600 €, la première année proratisée, deux années de suite), à côté de celui de la franchise de TVA qui existe déjà</td>
+<td>un artisan qui vend beaucoup de végétaux voit enfin le bon plafond</td>
+<td>la ventilation du point 3</td>
+<td>session</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Déclarer et payer depuis Cause</strong>, par l'API Tierce Déclaration</td>
+<td>à égalité avec Abby, pas mieux ; mais c'est ce qui évite à l'artisan d'ouvrir le site de l'Urssaf</td>
+<td><strong>la souscription de Cause à l'API</strong>, sur dossier : contrat, bac à sable, puis production</td>
+<td><strong>toi</strong> : la demande de souscription sur portailapi.urssaf.fr, au nom de ton entreprise</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>L'EI au réel</strong> : l'estimation de l'année sur le bénéfice de la banque, face à ce que l'Urssaf prélève, et l'écart à mettre de côté avant la régularisation</td>
+<td>Indy exclut l'EI en BIC au réel, Abby ne sert que les micros</td>
+<td>le modèle le calcule déjà (essai ci-dessus) ; une banque reliée</td>
+<td>session, plus tard</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui ne se fait pas</strong> : les cotisations des salariés (la paie et la DSN, un logiciel à part), et toute déclaration envoyée sans un geste de l'artisan (<code>CLAUDE.md</code> §4).</p>
+<h2 id="ce-que-tu-dois-trancher">Ce que tu dois trancher</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>Lancer la demande d'habilitation à l'API Tierce Déclaration</strong> (point 7) ? C'est un contrat entre ton entreprise et l'Urssaf ; aucune session ne le signe à ta place. Le reste du plan avance sans elle, avec les points 1 à 6.</li>
+<li><strong>Par quoi commencer</strong> : je recommande 1, 2, 3 et 4 ensemble, dessinés d'abord sur une planche (<code>CLAUDE.md</code> §3 bis) : c'est là que Cause dépasse Abby. Le 7 ne fait que le rattraper.</li>
+<li><strong>Où ça vit à l'écran</strong> : dans Mon année, sur Terminés à côté de la ligne de la franchise, ou une rubrique « Urssaf » dans Mon entreprise. La planche montrera les trois.</li>
+</ol>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Pourquoi</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>un <strong>éditeur de logiciel</strong> comme Cause est-il accepté au même titre qu'une plateforme ?</td>
+<td>data.gouv.fr nomme les éditeurs, le site de l'Urssaf ne parle que des « plateformes de services en ligne éligibles », et Abby, éditeur, le fait ; le portail de l'API répondait 503 le 19 décembre</td>
+<td>l'Urssaf, à la souscription</td>
+</tr>
+<tr>
+<td>la fourniture d'un paysagiste (végétaux, pavés, gravier) se déclare-t-elle en vente <strong>à l'Urssaf</strong> ?</td>
+<td>le BOFiP le dit pour l'impôt ; les guides l'étendent à l'Urssaf ; aucun texte de l'Urssaf lu ne le dit en ces termes</td>
+<td>une question écrite à l'Urssaf avant de coder le point 3</td>
+</tr>
+<tr>
+<td>un artisan qui travaille aussi par une plateforme (qui prélève ses cotisations depuis le 1er janvier 2027) peut-il avoir Cause comme tiers déclarant ?</td>
+<td>« un seul tiers déclarant actif »</td>
+<td>l'Urssaf, à la souscription</td>
+</tr>
+<tr>
+<td>la méthode exacte d'Abby pour ventiler</td>
+<td>leur page dit « distinction automatique » sans la décrire</td>
+<td>un essai de leur offre (14 jours gratuits), si tu veux le savoir</td>
+</tr>
+<tr>
+<td>Freebe et Tiime</td>
+<td>pages de Freebe introuvables (404), Tiime lu seulement chez son concurrent</td>
+<td>non bloquant</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-ce-lot-a-supprimé">Ce que ce lot a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien : lot de recherche, aucun code touché. Les fichiers téléchargés et les essais du modèle sont restés dans le dossier de travail de la session, hors du dépôt.</p>
+<h2 id="sources">Sources</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>autoentrepreneur.urssaf.fr, « L'essentiel du statut » ; « Questions fréquentes » ; « Informations tierce déclaration » (lus le 19 décembre 2026)</li>
+<li>data.gouv.fr, « API Tierce Déclaration auto-entrepreneur » (lu le 19 décembre 2026)</li>
+<li>BOFiP, BOI-BIC-DECLA-10-10-20, § 130 et 140 (bofip.impots.gouv.fr)</li>
+<li>registry.npmjs.org, paquet <code>modele-social</code> 12.0.0 ; github.com/betagouv/mon-entreprise (README)</li>
+<li>abby.fr : declarations-urssaf-tva, pour-qui/artisan, tarifs (lus le 19 décembre 2026)</li>
+<li>indy.fr : accueil, guides « déclaration Urssaf », « provision Urssaf », « calcul des cotisations » (lus le 19 décembre 2026)</li>
+<li>obat.fr/micro-entreprise, tolteck.com, batappli.fr (lus le 19 décembre 2026)</li>
+</ul>
+</main>
+</body>
+</html>
