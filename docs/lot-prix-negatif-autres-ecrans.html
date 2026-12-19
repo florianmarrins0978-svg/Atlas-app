@@ -165,12 +165,12 @@
 <tr>
 <td>les suites base des 18 et 19 décembre (paiement, avoir, geste suivant)</td>
 <td><code>git grep -lE "lib/(import-tarifs|acomptes-facture|exigibilite-tva|avoir)['\"]|repositories/(paiements-facture|factures)['\"]|lireUnMontantTape|montantLu|montantRecuAEcrire|calculerAvoir|useCaseQuiRefuse" -- 'scripts/test-*.ts' | grep -v -- '-e2e\.'</code> : chaque suite qui nomme un module ou une fonction touchés (<code>factures.ts</code> depuis la trouvaille 10 de la troisième revue). Le 18, la session avait tiré 43 suites par un script à elle, non gardé (la troisième revue l'a relevé) : cette commande les remplace</td>
-<td>72</td>
+<td>72 ; 73 après la fusion de <code>main</code> le 19 décembre (<code>test-glisser-ligne-facture-db</code>, apportée par main)</td>
 </tr>
 <tr>
 <td>les suites navigateur des 18 et 19 décembre</td>
 <td><code>git grep --untracked -l -e "/facture/paiement" -e "/facture/avoir" -e "travaux-supplementaires" -e "/termines/tva" -e "/termines/comptable" -e "/reglages/fournisseurs" -e "feuille-mo" -e "mo-valider" -e "_main-oeuvre-e2e" -e "poser-main-doeuvre" -e "envoyer-contrat" -- 'scripts/<em>-e2e.ts'</code> (le <code>_main-oeuvre-e2e</code> qu'elle rend est une aide, pas une suite), plus <code>test-avoir-et-non-payee-e2e</code> (il ouvre l'avoir depuis Terminés), <code>test-calcul-prix-e2e</code>, <code>test-tva-seule-garde-ses-lignes-e2e</code>, <code>test-contrat-quitte-e2e</code>, <code>test-fiche-entretien-e2e</code> et <code>test-repartir-du-client-e2e</code> (le contrat), 50 ; plus celles qui ouvrent l'écran Prix, <code>git grep --untracked -lE '/prix(\?|</code>|")' -- 'scripts/</em>-e2e.ts'`, 28. Le 18, la session en avait joué 43 sans les motifs du contrat et de l'écran Prix (la troisième revue a recompté 41 avec la commande d'alors)</td>
-<td>72</td>
+<td>72 ; 74 après la fusion de <code>main</code> (<code>test-devis-facture-a-l-encre-e2e</code>, <code>test-glisser-ligne-facture-e2e</code>, apportées par main)</td>
 </tr>
 <tr>
 <td>les suites navigateur rejouées après la case qui reprend sa valeur</td>
@@ -631,6 +631,10 @@
 <tr>
 <td>suites base, le 19 décembre</td>
 <td>les 72 de l'inventaire, après <code>factures.ts</code> : <strong>72 sur 72</strong></td>
+</tr>
+<tr>
+<td>la rencontre avec <code>main</code>, le 19 décembre</td>
+<td><code>main</code> avait avancé de 21 commits (l'encre du devis et de la facture, le glissé d'une ligne de facture, les règles allégées). Cinq fichiers de <code>src/</code> touchés des deux côtés (<code>comm -12 &lt;(git diff --name-only a1453ed2a 3f6b08e3c -- src | sort) &lt;(git diff --name-only a1453ed2a origin/main -- src | sort)</code>) : <code>factures.ts</code>, <code>lignes-prix.ts</code>, <code>facture/actions.ts</code>, <code>DevisCompletClient.tsx</code>, <code>TravauxSupplementairesClient.tsx</code>, fusionnés sans conflit, main n'y touchant que le glissé ; plus <code>globals.css</code> et les gabarits de la pièce (un plancher), aucune migration. Rejoué sur l'arbre fusionné : 74 suites base (les 73 de l'inventaire et <code>test-glisser-une-ligne</code>), <strong>74 sur 74</strong> ; 75 suites navigateur (les 72, les deux de main qui ouvrent ces écrans et <code>test-voir-un-ecran-e2e</code>, apportée aussi), <strong>75 sur 75</strong> ; <code>npm run verifier:connexion</code> vert ; <code>npx tsc --noEmit</code> 0, le lint et les gardes verts. Les paragraphes du lot deviennent §729 et §730 d'<code>ARCHITECTURE.md</code>, main ayant pris §727 et §728</td>
 </tr>
 <tr>
 <td>écrans regardés, le 19 décembre</td>
