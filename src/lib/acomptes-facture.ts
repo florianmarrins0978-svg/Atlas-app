@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { enEuros } from "./euros";
 import { jourNumerique } from "./jour";
 import { echeancierDevis, type AcompteDevis } from "./acomptes-devis";
-import { montantLu } from "./import-tarifs";
+import { lireUnMontantTape } from "./import-tarifs";
 
 /**
  * ─── LES ACOMPTES REÇUS SUR LA FACTURE — sa planche du 14 septembre 2026 ────
@@ -234,6 +234,25 @@ export function empreinteDesReglements(reglements: readonly ReglementRecu[]): st
 }
 
 /**
+ * Le montant d'un règlement reçu, à enregistrer : la lecture de toute case de
+ * Cause (`lireUnMontantTape`), et vide ou à zéro, il n'est pas un règlement.
+ *
+ * **Sa réponse du 18 décembre 2026 :** *« Oui un nombre négatif ne doit pas
+ * passer »*. Chaque porte d'un règlement lisait le montant en silence
+ * (`montantLu`) : « -50 » valait une case vide, et le refus disait « Le
+ * montant reçu doit être un nombre positif. », la phrase d'une case vide. Les
+ * portes lisent ici, leurs cases par `lireUnMontantTape`, et « -50 » se dit
+ * négatif partout. La phrase d'une case vide vivait deux fois, ici et dans
+ * `refusDuPaiement`.
+ */
+export function montantRecuAEcrire(saisi: string): { ok: true; montant: string } | { ok: false; raison: string } {
+  const lu = lireUnMontantTape(saisi);
+  if (!lu.ok) return lu;
+  if (lu.montant === null) return { ok: false, raison: "Le montant reçu doit être un nombre positif." };
+  return { ok: true, montant: lu.montant };
+}
+
+/**
  * Ce qu'un règlement reçu doit respecter pour être posé sur une facture en
  * brouillon. Rendu en VALEUR, jamais levé : le refus doit arriver à l'écran
  * avec ses mots (`AGENTS.md`).
@@ -248,11 +267,11 @@ export function refusDuReglementRecu(
   dejaRecus: readonly Pick<ReglementRecu, "montant">[],
   neuf: { date: string; montant: string }
 ): string | null {
-  // Lu par la règle d'un montant tapé, celle avec laquelle le dépôt l'écrit
-  // (`montantLu`, vague 2 des doublons) : jugé et écrit au même centime.
-  const lu = montantLu(String(neuf.montant ?? ""));
-  if (lu === null) return "Le montant reçu doit être un nombre positif.";
-  const montant = new Decimal(lu);
+  // Lu par la règle d'un montant reçu, celle avec laquelle le dépôt l'écrit
+  // (`montantRecuAEcrire`) : jugé et écrit au même centime.
+  const lu = montantRecuAEcrire(String(neuf.montant ?? ""));
+  if (!lu.ok) return lu.raison;
+  const montant = new Decimal(lu.montant);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) return "La date du règlement manque, ou n'est pas une date.";
   const reste = new Decimal(netAPayer(totalTtc, dejaRecus));
   if (montant.greaterThan(reste)) return `Il ne reste que ${enEuros(reste.toFixed(2))} à recevoir sur cette facture.`;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
+import { useJusquAuGesteSuivant } from "@/components/atlas/useCaseQuiRefuse";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
@@ -149,6 +150,7 @@ function Editeur({
   const origine = useAdressePourLeClient(origineServeur);
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
+  const apresUnPrixRefuse = useJusquAuGesteSuivant();
   const [lignes, setLignes] = useState<Ligne[]>(() =>
     (depart?.prestations ?? []).map((p, i) => {
       const prixSaisi = p.prixPassageHt === null ? "" : p.prixPassageHt.replace(".", ",");
@@ -429,7 +431,9 @@ function Editeur({
                   value={l.prixSaisi}
                   placeholder="à chiffrer"
                   aria-label={`Prix du passage de ${l.libelle}`}
+                  onFocus={apresUnPrixRefuse.lever}
                   onChange={(e) => {
+                    apresUnPrixRefuse.lever();
                     const lisible = prixDuPassage(e.target.value, l.libelle).ok;
                     changer(l.cle, { prixSaisi: e.target.value, ...(lisible ? { prixLisible: e.target.value } : {}) });
                   }}
@@ -438,11 +442,14 @@ function Editeur({
                   // prix lisible, et la phrase dit pourquoi. Pas
                   // `useCaseQuiRefuse` : ce contrat s'enregistre pendant la
                   // frappe, et ce que la base garde est le dernier prix lisible,
-                  // pas celui qu'avait la case en y entrant.
+                  // pas celui qu'avait la case en y entrant. Le geste qui la
+                  // quitte ainsi n'envoie rien : sans quoi « Envoyer », rallumé
+                  // par le prix repris, partait au doigt avec l'ancien prix.
                   onBlur={() => {
                     const lu = prixDuPassage(l.prixSaisi, l.libelle);
                     if (lu.ok) return;
                     changer(l.cle, { prixSaisi: l.prixLisible });
+                    apresUnPrixRefuse.armer();
                     setRefus(lu.refus);
                   }}
                   className="min-h-11 w-24 rounded-[10px] border-0 px-2.5 text-right text-[19px] tabular-nums outline-none placeholder:text-[15px] focus:shadow-[inset_0_0_0_2px_var(--atlas-rust)]"
@@ -738,7 +745,7 @@ function Editeur({
         <button
           type="button"
           onClick={apercu}
-          disabled={enCours || lignes.length === 0}
+          disabled={enCours || lignes.length === 0 || apresUnPrixRefuse.actif}
           className="mt-1.5 inline-flex min-h-12 items-center gap-1.5 border-0 bg-transparent px-1 text-[16px] font-semibold disabled:opacity-45"
           style={{ color: colors.rust }}
         >
@@ -766,7 +773,7 @@ function Editeur({
         <button
           type="button"
           onClick={envoyer}
-          disabled={enCours || manque !== null || !canal}
+          disabled={enCours || manque !== null || !canal || apresUnPrixRefuse.actif}
           className="atlas-plein block min-h-[52px] w-full rounded-full border-0 text-[17px] disabled:opacity-45"
           style={{ backgroundColor: colors.plein, color: surPlein, fontFamily: font.display }}
           data-atlas="envoyer-contrat"

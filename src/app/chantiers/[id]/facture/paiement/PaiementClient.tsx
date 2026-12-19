@@ -8,7 +8,8 @@ import RubanGlissant, { CASE_DU_RUBAN } from "@/components/atlas/RubanGlissant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros, enMontant } from "@/lib/euros";
 import { especesAuDelaDuPlafond, LIBELLES_MOYEN, type MoyenDePaiement } from "@/lib/acomptes-facture";
-import { montantLu } from "@/lib/import-tarifs";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { recuLePaiementAction } from "../actions";
 
@@ -70,10 +71,16 @@ export default function PaiementClient({
   const [enCours, setEnCours] = useState(false);
 
   // « Tout le reste » et le plafond des espèces lisent le montant par la règle
-  // du serveur (`montantLu`) ; le texte tapé part tel quel, et le serveur le
-  // lit pareil.
-  const lu = montantLu(montant);
+  // du serveur (`lireUnMontantTape`) ; le texte tapé part tel quel, et le
+  // serveur le lit pareil.
+  const lecture = lireUnMontantTape(montant);
+  const lu = lecture.ok ? lecture.montant : null;
   const toutLeReste = lu !== null && Number(lu) === Number(reste);
+  // **Sa réponse du 18 décembre 2026 :** *« Oui un nombre négatif ne doit pas
+  // passer »*. « -50 » quitté restait écrit, et ne se refusait qu'à l'appui,
+  // par la phrase d'une case vide. Quitté, il se dit à la place de l'erreur,
+  // et la case reprend ce qu'elle portait en y entrant (`useCaseQuiRefuse`).
+  const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireUnMontantTape, dire: setErreur });
   const rang = Math.max(0, RUBAN.findIndex((r) => r.moyen === moyen));
 
   async function noter() {
@@ -172,8 +179,7 @@ export default function PaiementClient({
             id="montant-paiement"
             inputMode="decimal"
             autoComplete="off"
-            value={montant}
-            onChange={(e) => setMontant(e.target.value)}
+            {...caseMontant.caseProps}
             className="h-full min-w-0 flex-1 border-0 bg-transparent text-right outline-none"
             style={{ fontFamily: font.display, fontSize: 40, lineHeight: "68px", color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
             data-atlas="paiement-montant"
@@ -185,7 +191,12 @@ export default function PaiementClient({
         <button
           type="button"
           aria-pressed={toutLeReste}
-          onClick={() => setMontant(enMontant(reste))}
+          onClick={() => {
+            // Le reste dû remplace ce qui avait été refusé : la phrase du
+            // refus ne parle plus de ce que la case montre.
+            setErreur(null);
+            setMontant(enMontant(reste));
+          }}
           className="mt-2 inline-flex min-h-[44px] items-center rounded-full px-4 text-[14.5px] font-semibold active:scale-[0.98]"
           style={{ color: colors.ink, boxShadow: toutLeReste ? `inset 0 0 0 2px ${colors.ink}` : `inset 0 0 0 1.5px ${colors.line}` }}
           data-atlas="paiement-tout-le-reste"
@@ -202,7 +213,7 @@ export default function PaiementClient({
         </p>
       )}
       <div className="mt-7">
-        <PrimaryButton pleineLargeur onClick={noter} disabled={enCours} repere="paiement-noter">
+        <PrimaryButton pleineLargeur onClick={noter} disabled={enCours || caseMontant.vientDeRefuser} repere="paiement-noter">
           C&apos;est noté
         </PrimaryButton>
       </div>

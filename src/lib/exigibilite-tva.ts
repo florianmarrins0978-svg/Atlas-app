@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { montantLu } from "./import-tarifs";
+import { montantRecuAEcrire } from "./acomptes-facture";
 
 /**
  * Quand la TVA d'une facture devient exigible — et ce qu'un paiement partiel
@@ -175,14 +175,14 @@ export function refusDuPaiement(
   dejaRegles: readonly Paiement[],
   neuf: Paiement
 ): string | null {
-  // **Lu par la règle d'un montant tapé** (`montantLu`, vague 2 des doublons,
-  // 17 décembre 2026), celle avec laquelle le dépôt l'écrit : ce refus lisait
-  // « 1,005 » 1,01 € quand le dépôt écrivait 1,00 €, et laissait passer
-  // « 1e3 » ou « 0x10 ». Illisible, nul ou négatif, il ne se lit pas, et le
-  // refus reste une VALEUR DE RETOUR (`AGENTS.md`).
-  const lu = montantLu(String(neuf.montant ?? ""));
-  if (lu === null) return "Le montant reçu doit être un nombre positif.";
-  const montant = new Decimal(lu);
+  // **Lu par la règle d'un montant reçu** (`montantRecuAEcrire`), celle avec
+  // laquelle le dépôt l'écrit : ce refus lisait « 1,005 » 1,01 € quand le
+  // dépôt écrivait 1,00 €, et laissait passer « 1e3 » ou « 0x10 » (vague 2 des
+  // doublons, 17 décembre 2026). Illisible, nul ou négatif, il se refuse avec
+  // sa phrase, et le refus reste une VALEUR DE RETOUR (`AGENTS.md`).
+  const lu = montantRecuAEcrire(String(neuf.montant ?? ""));
+  if (!lu.ok) return lu.raison;
+  const montant = new Decimal(lu.montant);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) {
     return "La date du règlement manque, ou n'est pas une date.";
   }

@@ -518,10 +518,9 @@ function SaisieDuReglement({
   // 17 décembre 2026 : le bouton s'éteignait sans un mot. Le bouton suit la
   // frappe ; la case quittée sur un refus reprend ce qu'elle portait, et la
   // phrase le dit (`useCaseQuiRefuse`).
-  const lireLeMontant = (v: string) => lireUnMontantTape(v, "un montant");
-  const lu = lireLeMontant(montant);
+  const lu = lireUnMontantTape(montant);
   const [refusDuMontant, setRefusDuMontant] = useState<string | null>(null);
-  const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireLeMontant, dire: setRefusDuMontant });
+  const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireUnMontantTape, dire: setRefusDuMontant });
   const recu = lu.ok ? lu.montant : null;
   const rien = recu === null;
 
@@ -582,7 +581,7 @@ function SaisieDuReglement({
             Montant reçu
           </span>
           <input
-            {...caseMontant}
+            {...caseMontant.caseProps}
             inputMode="decimal"
             placeholder="0,00"
             aria-label="Montant reçu, en euros"
@@ -604,7 +603,7 @@ function SaisieDuReglement({
         type="button"
         // Rien de tapé, rien à enregistrer : le refus se voit AVANT l'appui,
         // plutôt que de revenir en message une seconde plus tard.
-        disabled={enCours || rien}
+        disabled={enCours || rien || caseMontant.vientDeRefuser}
         onClick={async () => {
           setEnCours(true);
           onErreur(null);

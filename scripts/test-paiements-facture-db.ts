@@ -251,7 +251,9 @@ async function main() {
     // Le refus lisait en décimal, l'écriture en nombre à virgule
     // (`Number(montant).toFixed(2)`) : « 1,005 » s'écrivait 1,00 € quand le
     // refus l'avait jugé 1,01 €, « 2,675 » 2,67 €, et « 1e3 » passait pour
-    // 1 000 €. Une seule lecture désormais (`montantLu`), pour juger et écrire.
+    // 1 000 €. Une seule lecture désormais (`montantRecuAEcrire`), pour juger
+    // et écrire ; et depuis le 18 décembre 2026, « 1e3 » se dit illisible au
+    // lieu de la phrase d'une case vide.
     const ctx = await contexte("lu-ecrit");
     const facture = await factureEmise(ctx, "1200.00");
     // « 1e3 » d'abord, quand 1 440 € restent dus : plus tard, le reste dû
@@ -259,7 +261,7 @@ async function main() {
     // relecture l'a vu sur le premier jet).
     const refuse = await noterPaiement(ctx, facture.id, { date: "2026-08-19", montant: "1e3" });
     assert.strictEqual(refuse.ok, false, "« 1e3 » a été accepté");
-    assert.match(refuse.ok ? "" : refuse.raison, /nombre positif/);
+    assert.strictEqual(refuse.ok ? "" : refuse.raison, "« 1e3 » n'est pas un montant.");
     assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-20", montant: "1,005" })).ok);
     assert.ok((await noterPaiement(ctx, facture.id, { date: "2026-08-21", montant: "1 234,56" })).ok);
     assert.deepStrictEqual((await reglementsRecus(ctx, facture.id)).map((g) => g.montant), ["1.01", "1234.56"]);

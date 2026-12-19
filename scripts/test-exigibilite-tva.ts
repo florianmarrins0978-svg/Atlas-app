@@ -200,6 +200,14 @@ cas("un montant qui n'en est pas un est refusé", () => {
   }
 });
 
+cas("UN MONTANT NÉGATIF SE DIT NÉGATIF : sa réponse du 18 décembre 2026", () => {
+  // « Le montant reçu doit être un nombre positif. » était la phrase de
+  // « -100 » comme d'une case vide : il ne savait pas ce qu'il avait mal tapé.
+  assert.equal(refusDuPaiement(FACTURE, [], { date: "2026-08-20", montant: "-100" }), "Un montant ne se tape pas en négatif.");
+  assert.equal(refusDuPaiement(FACTURE, [], { date: "2026-08-20", montant: "" }), "Le montant reçu doit être un nombre positif.");
+  assert.equal(refusDuPaiement(FACTURE, [], { date: "2026-08-20", montant: "zéro" }), "« zéro » n'est pas un montant.");
+});
+
 cas("UN MONTANT TAPÉ SE LIT PAR LA RÈGLE DES MONTANTS (vague 2 des doublons, 17 décembre 2026)", () => {
   // Le refus lisait le texte en décimal, le dépôt l'écrivait en nombre à
   // virgule : « 1e3 » et « 0x10 » passaient le refus et s'écrivaient 1 000 € et

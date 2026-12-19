@@ -294,7 +294,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             >
               <input
                 inputMode="decimal"
-                {...caseTarif}
+                {...caseTarif.caseProps}
                 placeholder="à chiffrer"
                 aria-label="Prix du jour par homme, en euros"
                 data-atlas="mo-tarif"
@@ -362,7 +362,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             style={{ background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})` }}
           >
             <PrimaryButton
-              disabled={choixDeLaFeuille === null}
+              disabled={choixDeLaFeuille === null || caseTarif.vientDeRefuser}
               repere="mo-valider"
               pleineLargeur
               onClick={() => {

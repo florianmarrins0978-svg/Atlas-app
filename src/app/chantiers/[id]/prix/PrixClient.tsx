@@ -8,6 +8,7 @@ import PrimaryButton from "@/components/atlas/PrimaryButton";
 import LigneRetirable from "@/components/atlas/LigneRetirable";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import { useJusquAuGesteSuivant } from "@/components/atlas/useCaseQuiRefuse";
 import {
   ajouterLignePrixAction,
   modifierLignePrixAction,
@@ -48,6 +49,10 @@ export default function PrixClient({
   const [propositionVisible, setPropositionVisible] = useState(!saisieManuelle);
   const [lignes, setLignes] = useState<Ligne[]>(initialLignes);
   const [validationEnCours, setValidationEnCours] = useState(false);
+  // Le geste qui quitte un montant refusé ne prépare pas le devis : touché
+  // avec « -50 » dans la case, « Préparer le devis » validait l'ancien prix
+  // dans le même geste (le 19 décembre 2026, `useJusquAuGesteSuivant`).
+  const apresUnMontantRefuse = useJusquAuGesteSuivant();
   const [erreurValidation, setErreurValidation] = useState<string | null>(null);
 
   // **Ce qu'il est en train de TAPER, séparé de ce qui est enregistré.**
@@ -181,6 +186,7 @@ export default function PrixClient({
       // devis comme la facture font de même.
       setRefusMontant((cur) => ({ ...cur, [id]: lu.raison }));
       setSaisies((cur) => sans(cur, id));
+      apresUnMontantRefuse.armer();
       return;
     }
 
@@ -377,7 +383,11 @@ export default function PrixClient({
                         saisies[ligne.id] ??
                         (montantEstNul(ligne.montant) ? "" : enMontant(ligne.montant))
                       }
-                      onChange={(e) => setSaisies((cur) => ({ ...cur, [ligne.id]: e.target.value }))}
+                      onFocus={apresUnMontantRefuse.lever}
+                      onChange={(e) => {
+                        apresUnMontantRefuse.lever();
+                        setSaisies((cur) => ({ ...cur, [ligne.id]: e.target.value }));
+                      }}
                       onBlur={(e) => persisterMontant(ligne.id, e.currentTarget.value)}
                       className={`w-[108px] flex-shrink-0 border-0 px-3 py-3 text-right outline-none ${classePlage}`}
                       style={{ ...plage, fontVariantNumeric: "tabular-nums" }}
@@ -447,7 +457,7 @@ export default function PrixClient({
               )}
             </div>
           )}
-          <PrimaryButton onClick={valider} disabled={validationEnCours || !verdict.possible}>
+          <PrimaryButton onClick={valider} disabled={validationEnCours || !verdict.possible || apresUnMontantRefuse.actif}>
             {validationEnCours ? "Validation…" : "Préparer le devis"}
           </PrimaryButton>
           {erreurValidation && (

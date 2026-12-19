@@ -178,9 +178,14 @@ async function main() {
     assert.match(refusDuReglementRecu("1740.78", [cheque], { date: "2026-09-14", montant: "2000" }) ?? "", /Il ne reste que 1 218,55/);
     // Lu par la règle des montants (vague 2 des doublons, 17 décembre 2026) :
     // le dépôt écrit ce que le refus a lu, au centime.
-    for (const montant of ["1e3", "0x10", "12/03", "0,004"]) {
-      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), "Le montant reçu doit être un nombre positif.", `« ${montant} »`);
+    for (const montant of ["1e3", "0x10", "12/03"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), `« ${montant} » n'est pas un montant.`);
     }
+    // Arrondi au centime, il vaut zéro : la phrase du montant nul.
+    assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "0,004" }), "Le montant reçu doit être un nombre positif.");
+    // Sa réponse du 18 décembre 2026 : « un nombre négatif ne doit pas passer ».
+    // Il passait déjà pas ; il se disait « nombre positif », comme un montant vide.
+    assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "-50" }), "Un montant ne se tape pas en négatif.");
     for (const montant of ["1 234,56", "8 €", "1.234,56"]) {
       assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), null, `« ${montant} »`);
     }

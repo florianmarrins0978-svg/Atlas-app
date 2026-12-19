@@ -162,7 +162,9 @@ async function main() {
     await page.click('[data-atlas="paiement-noter"]');
     const refus = page.locator('[data-atlas="paiement-saisie"] [role="alert"]');
     await refus.waitFor({ timeout: 10_000 });
-    assert.match(await refus.innerText(), /nombre positif/);
+    // La phrase d'un montant illisible, depuis le 18 décembre 2026 : celle
+    // d'une case vide (« nombre positif ») ne disait pas ce qui était faux.
+    assert.strictEqual((await refus.innerText()).trim(), "« 1e3 » n'est pas un montant.");
     assert.deepEqual(await paiements(), [], "un paiement s'est écrit");
   });
 

@@ -11,9 +11,8 @@ import {
   type FacturePourTva,
   type Paiement,
 } from "../../lib/exigibilite-tva";
-import { estUnMoyenDePaiement, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
+import { estUnMoyenDePaiement, montantRecuAEcrire, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
-import { montantLu } from "../../lib/import-tarifs";
 import { reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
@@ -279,10 +278,13 @@ export async function noterPaiementDans(
     await tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, factureId))
   ).map((p) => ({ date: p.datePaiement, montant: p.montant }));
 
-  // **Lu une fois, par la règle d'un montant tapé** (`montantLu`) : ce que le
-  // refus juge est ce qui s'écrit, au centime. Illisible, il vaut "" et le
-  // refus le dit avec ses mots.
-  const montant = montantLu(String(demande.montant ?? "")) ?? "";
+  // **Lu une fois, par la règle d'un montant reçu** (`montantRecuAEcrire`) :
+  // ce que le refus juge est ce qui s'écrit, au centime. La lecture muette
+  // d'avant changeait « -50 » en "", et le refus disait la phrase d'une case
+  // vide (sa réponse du 18 décembre 2026).
+  const lu = montantRecuAEcrire(String(demande.montant ?? ""));
+  if (!lu.ok) return { ok: false as const, raison: lu.raison };
+  const montant = lu.montant;
   const pourTva: FacturePourTva = {
     ...facture,
     avoirs: (await avoirsDesFactures(tx, [factureId])).get(factureId) ?? [],
@@ -593,7 +595,9 @@ export async function poserReglementRecu(
     const garde = await factureEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
     const deja = await lireReglements(tx, factureId);
-    const montant = montantLu(String(saisie.montant ?? "")) ?? "";
+    const lu = montantRecuAEcrire(String(saisie.montant ?? ""));
+    if (!lu.ok) return { ok: false as const, raison: lu.raison };
+    const montant = lu.montant;
     const refus = refusDuReglementRecu(garde.facture.totalTtc, deja, { date: saisie.date, montant });
     if (refus) return { ok: false as const, raison: refus };
     await tx.insert(paiementsFacture).values({
@@ -640,7 +644,9 @@ export async function majReglementRecu(
       libelle: correction.libelle === undefined ? p.libelle : correction.libelle,
     };
     const autres = (await lireReglements(tx, p.factureId)).filter((g) => g.id !== reglementId);
-    const montant = montantLu(String(saisie.montant ?? "")) ?? "";
+    const lu = montantRecuAEcrire(String(saisie.montant ?? ""));
+    if (!lu.ok) return { ok: false as const, raison: lu.raison };
+    const montant = lu.montant;
     const refus = refusDuReglementRecu(garde.facture.totalTtc, autres, { date: saisie.date, montant });
     if (refus) return { ok: false as const, raison: refus };
     await tx

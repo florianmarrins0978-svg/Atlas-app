@@ -1074,7 +1074,7 @@ function Fiche({
                 ))}
               </select>
               <input
-                {...casePrix}
+                {...casePrix.caseProps}
                 inputMode="decimal"
                 placeholder="Prix HT"
                 aria-label="Prix HT"
@@ -1086,7 +1086,7 @@ function Fiche({
             </div>
             <button
               type="button"
-              disabled={enCours}
+              disabled={enCours || casePrix.vientDeRefuser}
               data-atlas="ajouter-prix"
               onClick={() =>
                 demarrer(async () => {

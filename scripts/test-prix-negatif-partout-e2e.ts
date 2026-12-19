@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool, db } from "../src/server/db/client";
 import { users, membresEntreprise } from "../src/server/db/schema";
@@ -10,6 +10,7 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, majMainDoeuvreDeFacture, terminerChantier } from "../src/server/repositories/factures";
 import { creerTarif } from "../src/server/repositories/tarifs";
+import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { oublierLeChoixDeMainOeuvre } from "./_main-oeuvre-e2e";
 import { ADRESSE } from "./_adresse";
 import { photoDeTicket } from "./_photo-de-ticket";
@@ -73,6 +74,39 @@ async function relire<T>(lire: () => Promise<T>, attendu: (v: T) => boolean, pag
 /** La phrase du refus, visible à l'écran, dix secondes au plus. */
 async function phraseVue(page: Page, phrase: string) {
   await page.getByText(phrase, { exact: true }).first().waitFor({ state: "visible", timeout: 10_000 });
+}
+
+/**
+ * L'APPUI SUR LE BOUTON, la case encore ouverte sur « -50 » : le geste qui la
+ * quitte. **Trouvé le 18 décembre 2026, par une sonde** : la case quittée
+ * reprenait sa valeur, le bouton se rallumait dans le même geste, et l'appui
+ * enregistrait la valeur d'avant (120 € de règlement, 280 € de main d'œuvre).
+ * Le doigt, pas la souris : sur un téléphone, l'appui suit la sortie de la
+ * case dans la même tâche du navigateur.
+ */
+async function toucher(doigt: Page, bouton: Locator) {
+  await bouton.scrollIntoViewIfNeeded();
+  const b = await bouton.boundingBox();
+  if (!b || b.width === 0) throw new Error("le bouton n'est pas à l'écran : le cas ne mesure rien");
+  await doigt.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+}
+
+/** Un nombre de lignes en base qui ne doit PAS bouger : on lui laisse le temps de mentir. */
+async function resteA<T>(lire: () => Promise<T>, attendu: T, page: Page, message: string) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(800);
+  assert.equal(await lire(), attendu, message);
+}
+
+/** Une facture émise de 600 € HT au nom de la marque du passage. */
+async function factureEmiseDe(ctx: { utilisateurId: string; entrepriseId: string }, nom: string) {
+  const client = await clientsRepo.creerClient(ctx, { nom: `Client ${nom}` });
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom, clientId: client.id });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie", "600.00");
+  const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+  await devisRepo.envoyerDevis(ctx, devis.id);
+  const brouillon = await terminerChantier(ctx, chantier.id);
+  return { chantierId: chantier.id, brouillon, emise: () => emettreFacture(ctx, brouillon.id) };
 }
 
 async function main() {
@@ -260,7 +294,12 @@ async function main() {
     await montantRecu.blur();
     await ligne.getByText("Un montant ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
     assert.equal(await montantRecu.inputValue(), "120", "la case garde « -50 »");
-    assert.equal(await ligne.getByRole("button", { name: "Enregistrer ce règlement" }).isDisabled(), false, "la case reprend 120 et le bouton reste éteint");
+    // Le geste qui a quitté la case n'enregistre rien (`useCaseQuiRefuse`, la
+    // sonde du 18 décembre 2026) ; le suivant, si : 120 se garde.
+    const enregistrer = ligne.getByRole("button", { name: "Enregistrer ce règlement" });
+    assert.equal(await enregistrer.isDisabled(), true, "le geste qui quitte la case sur un refus peut enregistrer");
+    await montantRecu.click();
+    assert.equal(await enregistrer.isDisabled(), false, "la case reprend 120 et le bouton reste éteint");
     await montantRecu.fill("-50");
     await montantRecu.blur();
     await montantRecu.fill("");
@@ -283,6 +322,9 @@ async function main() {
     await tarif.blur();
     await phraseVue(page, "Un prix ne se tape pas en négatif.");
     assert.equal(await tarif.inputValue(), "280", "la case garde « -50 »");
+    // Le geste qui a quitté la case n'enregistre rien ; le suivant, si.
+    assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "le geste qui quitte la case sur un refus peut enregistrer");
+    await tarif.click();
     assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), false, "la case reprend 280 et le bouton reste éteint");
     await tarif.fill("300");
     assert.equal(await page.getByText("Un prix ne se tape pas en négatif.").count(), 0, "la phrase reste après un prix juste");
@@ -356,6 +398,247 @@ async function main() {
     await champ.press("Enter");
     await carte.getByText("Un montant ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
     assert.deepEqual(await montants(), avant, "« -50 » a changé la répartition");
+  });
+
+  // ── Sa réponse du 18 décembre 2026 : « Oui un nombre négatif ne doit pas
+  //    passer ». Le paiement de la facture, son acompte, l'avoir ; puis
+  //    l'appui sur le bouton, la case encore ouverte sur « -50 ». ─────────
+  const nombreDe = async (sql: string, params: unknown[]) => (await pool.query<{ n: number }>(sql, params)).rows[0].n;
+  const paiementsDe = (factureId: string) => nombreDe(`SELECT count(*)::int AS n FROM paiements_facture WHERE facture_id = $1`, [factureId]);
+
+  await cas("le paiement de la facture : « -50 » se dit, la case reprend le reste dû", async () => {
+    const f = await factureEmiseDe(ctx, `${marque} paiement de la facture`);
+    const facture = await f.emise();
+    await page.goto(`${BASE}/chantiers/${f.chantierId}/facture/paiement`, { waitUntil: "networkidle" });
+    const combien = page.locator('[data-atlas="paiement-montant"]');
+    const reste = await combien.inputValue();
+    assert.ok(/\d/.test(reste), `la case n'est pas remplie du reste dû : « ${reste} »`);
+    await combien.fill("-50");
+    await combien.blur();
+    await phraseVue(page, "Un montant ne se tape pas en négatif.");
+    assert.equal(await combien.inputValue(), reste, "la case garde « -50 »");
+    assert.equal(await paiementsDe(facture.id), 0);
+    // « Tout le reste » remplit la case d'un montant juste : la phrase du
+    // refus d'avant ne reste pas sous lui (revue des oublis du 18 décembre).
+    await combien.fill("300");
+    await combien.blur();
+    await combien.fill("-50");
+    await combien.blur();
+    await phraseVue(page, "Un montant ne se tape pas en négatif.");
+    await page.locator('[data-atlas="paiement-tout-le-reste"]').click();
+    assert.equal(await combien.inputValue(), reste, "« Tout le reste » ne remplit pas la case");
+    assert.equal(await page.getByText("Un montant ne se tape pas en négatif.", { exact: true }).count(), 0, "la phrase du refus reste sous le reste dû");
+  });
+
+  await cas("l'acompte d'une facture en brouillon : « -50 » se dit, la case reprend 200", async () => {
+    const f = await factureEmiseDe(ctx, `${marque} acompte`);
+    const r = await poserReglementRecu(ctx, f.brouillon.id, { date: "2026-12-18", montant: "200", moyen: "virement", numero: null });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    await page.goto(`${BASE}/chantiers/${f.chantierId}/facture/travaux-supplementaires`, { waitUntil: "networkidle" });
+    const montant = page.locator('[data-atlas="montant-reglement"]').first();
+    await montant.waitFor({ timeout: 20_000 });
+    await montant.fill("-50");
+    await montant.press("Tab");
+    await phraseVue(page, "Un montant ne se tape pas en négatif.");
+    assert.equal(await montant.inputValue(), "200", "la case garde « -50 »");
+    const enBase = async () => (await pool.query<{ m: string }>(`SELECT montant::text AS m FROM paiements_facture WHERE facture_id = $1`, [f.brouillon.id])).rows.map((x) => x.m);
+    assert.deepEqual(await enBase(), ["200.00"], "L'ACOMPTE A CHANGÉ");
+  });
+
+  await cas("l'avoir : « -50 » se dit en quittant la case, qui reprend 100 ; « 1 5 » ne gronde pas pendant la frappe", async () => {
+    const f = await factureEmiseDe(ctx, `${marque} avoir`);
+    await f.emise();
+    await page.goto(`${BASE}/chantiers/${f.chantierId}/facture/avoir`, { waitUntil: "networkidle" });
+    const montant = page.locator('[data-atlas="avoir-montant"]');
+    await montant.pressSequentially("1 5");
+    assert.equal(await page.getByText("« 1 5 » n'est pas un montant.").count(), 0, "une phrase de refus s'affiche pendant la frappe de « 1 500 »");
+    await montant.fill("100");
+    await montant.blur();
+    await montant.fill("-50");
+    await montant.blur();
+    await phraseVue(page, "Un montant ne se tape pas en négatif.");
+    assert.equal(await montant.inputValue(), "100", "la case garde « -50 »");
+    // Un autre choix fait de son refus le dernier dit : « Une ligne » sans
+    // ligne touchée le demande, et la phrase du montant ne le cache pas
+    // (revue des oublis du 18 décembre).
+    await page.locator('[data-atlas="avoir-sur-ligne"]').click();
+    await phraseVue(page, "Touchez la ligne sur laquelle porte l'avoir.");
+    assert.equal(await page.getByText("Un montant ne se tape pas en négatif.", { exact: true }).count(), 0, "la phrase du montant cache celle de la ligne");
+    await page.locator('[data-atlas="avoir-sur-tout"]').click();
+    // Une phrase qui dépend de la facture, elle, se dit toujours pendant la frappe.
+    await montant.fill("100000");
+    await page.getByText(/^C'est plus que la facture/).waitFor({ timeout: 10_000 });
+  });
+
+  const doigt = await (await navigateur.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })).newPage();
+  await seConnecter(doigt);
+
+  await cas("APPUI : le paiement de la facture, « -50 » encore dans la case, n'enregistre rien ; l'appui suivant enregistre le reste", async () => {
+    const f = await factureEmiseDe(ctx, `${marque} appui paiement`);
+    const facture = await f.emise();
+    await doigt.goto(`${BASE}/chantiers/${f.chantierId}/facture/paiement`, { waitUntil: "networkidle" });
+    const combien = doigt.locator('[data-atlas="paiement-montant"]');
+    const reste = await combien.inputValue();
+    await combien.fill("-50");
+    const noter = doigt.locator('[data-atlas="paiement-noter"]');
+    await toucher(doigt, noter);
+    await phraseVue(doigt, "Un montant ne se tape pas en négatif.");
+    assert.equal(await combien.inputValue(), reste);
+    await resteA(() => paiementsDe(facture.id), 0, doigt, "L'APPUI A ENREGISTRÉ UN PAIEMENT");
+    await toucher(doigt, noter);
+    assert.equal(await relire(() => paiementsDe(facture.id), (n) => n === 1, doigt), 1, "l'appui suivant n'enregistre pas ce que la case montre");
+  });
+
+  await cas("APPUI : l'avoir, « -50 » encore dans la case, n'est pas fait", async () => {
+    const f = await factureEmiseDe(ctx, `${marque} appui avoir`);
+    const facture = await f.emise();
+    await doigt.goto(`${BASE}/chantiers/${f.chantierId}/facture/avoir`, { waitUntil: "networkidle" });
+    const montant = doigt.locator('[data-atlas="avoir-montant"]');
+    await montant.fill("100");
+    await montant.blur();
+    await montant.fill("-50");
+    await toucher(doigt, doigt.locator('[data-atlas="avoir-valider"]'));
+    await phraseVue(doigt, "Un montant ne se tape pas en négatif.");
+    assert.equal(await montant.inputValue(), "100");
+    await resteA(() => nombreDe(`SELECT count(*)::int AS n FROM avoirs WHERE facture_id = $1`, [facture.id]), 0, doigt, "L'APPUI A FAIT UN AVOIR");
+  });
+
+  await cas("APPUI : le paiement en attente, « -50 » encore dans la case, n'enregistre pas 120", async () => {
+    const f = await factureEmiseDe(ctx, `${marque} appui attente`);
+    const facture = await f.emise();
+    const numero = (await pool.query<{ numero: string }>(`SELECT numero_commercial AS numero FROM factures WHERE id = $1`, [facture.id])).rows[0].numero;
+    await doigt.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+    const ligne = doigt.locator("li").filter({ hasText: numero });
+    await ligne.locator('[data-atlas="noter-un-reglement"]').click();
+    const montantRecu = ligne.getByLabel("Montant reçu, en euros");
+    await montantRecu.fill("120");
+    await montantRecu.blur();
+    await montantRecu.fill("-50");
+    await toucher(doigt, ligne.getByRole("button", { name: "Enregistrer ce règlement" }));
+    await ligne.getByText("Un montant ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
+    assert.equal(await montantRecu.inputValue(), "120");
+    await resteA(() => paiementsDe(facture.id), 0, doigt, "L'APPUI A ENREGISTRÉ 120 €");
+  });
+
+  await cas("APPUI : la feuille de main d'œuvre, « -50 » encore dans la case, n'ajoute pas 280", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} appui feuille` });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} appui feuille`, clientId: client.id });
+    await doigt.goto(`${BASE}/chantiers/${chantier.id}/devis-complet`, { waitUntil: "networkidle" });
+    await doigt.click('[data-atlas="poser-main-doeuvre"]');
+    await doigt.locator('[data-atlas="feuille-mo"]').waitFor();
+    const tarif = doigt.locator('[data-atlas="mo-tarif"]');
+    await tarif.fill("280");
+    await tarif.blur();
+    await tarif.fill("-50");
+    await toucher(doigt, doigt.locator('[data-atlas="mo-valider"]'));
+    await phraseVue(doigt, "Un prix ne se tape pas en négatif.");
+    assert.equal(await tarif.inputValue(), "280");
+    await resteA(() => nombreDe(`SELECT count(*)::int AS n FROM lignes_prix WHERE chantier_id = $1`, [chantier.id]), 0, doigt, "L'APPUI A AJOUTÉ LA MAIN D'ŒUVRE");
+  });
+
+  await cas("APPUI : le ticket, « -50 » encore dans le total, ne s'ajoute pas aux achats", async () => {
+    await doigt.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+    await doigt.getByRole("button", { name: "Écrire à la main" }).click();
+    await doigt.locator('[data-atlas="bascule-autoliquidation"]').waitFor({ timeout: 15_000 });
+    await doigt.fill('input[placeholder="Station, magasin…"]', `${marque} appui ticket`);
+    await doigt.click('[data-nature="autre"]');
+    await doigt.getByLabel("Taux", { exact: true }).fill("20");
+    await doigt.getByLabel("Total payé").fill("120");
+    await doigt.getByLabel("Total payé").blur();
+    await doigt.getByLabel("Total payé").fill("-50");
+    await toucher(doigt, doigt.locator('[data-atlas="ajouter-aux-achats"]'));
+    await phraseVue(doigt, "Un total ne se tape pas en négatif.");
+    assert.equal(await doigt.getByLabel("Total payé").inputValue(), "120");
+    await resteA(() => nombreDe(`SELECT count(*)::int AS n FROM achats_tva WHERE fournisseur = $1`, [`${marque} appui ticket`]), 0, doigt, "L'APPUI A AJOUTÉ L'ACHAT");
+  });
+
+  await cas("APPUI : le prix d'un fournisseur, « -50 » encore dans la case, garde sa phrase et n'écrit rien", async () => {
+    await doigt.goto(`${BASE}/reglages/fournisseurs`, { waitUntil: "networkidle" });
+    await doigt.locator('[data-atlas="nom-nouvelle-societe"]').fill(`${marque} appui fournisseur`);
+    await doigt.locator('[data-atlas="ajouter-societe"]').click();
+    await doigt.locator('[data-atlas="societe"]', { hasText: `${marque} appui fournisseur` }).first().click();
+    const fiche = doigt.locator('[data-atlas="fiche-societe"]');
+    await fiche.waitFor();
+    await doigt.locator('[data-atlas="partie-prix"]').click();
+    const article = `Terreau ${marque}`;
+    await doigt.locator('[data-atlas="article-nom"]').fill(article);
+    const prix = doigt.locator('[data-atlas="article-prix"]');
+    await prix.fill("12");
+    await prix.blur();
+    await prix.fill("-50");
+    await toucher(doigt, doigt.locator('[data-atlas="ajouter-prix"]'));
+    await fiche.getByText("Un prix ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
+    await resteA(() => nombreDe(`SELECT count(*)::int AS n FROM prix_achat WHERE nom = $1`, [article]), 0, doigt, "L'APPUI A ÉCRIT LE PRIX");
+    assert.equal(await fiche.getByText("Un prix ne se tape pas en négatif.", { exact: true }).count(), 1, "la phrase du refus a été remplacée par celle du serveur");
+    assert.equal(await prix.inputValue(), "12");
+  });
+
+  await cas("APPUI : le contrat, « -50 » encore dans le prix, ne part pas chez le client", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} appui contrat`, telephone: "0612345678" });
+    const prestation = `Tonte appui ${Date.now()}`;
+    await doigt.goto(`${BASE}/clients/${client.id}/contrat`, { waitUntil: "networkidle" });
+    await doigt.waitForSelector('[data-atlas="ecran-contrat-entretien"]');
+    await doigt.getByRole("button", { name: "Ajouter une prestation", exact: true }).click();
+    await doigt.getByLabel("Écrire une prestation").fill(prestation);
+    await doigt.locator('[data-atlas="famille-de-la-fiche"] button').first().click();
+    await doigt.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await doigt.locator('[aria-label="avril"]').first().click();
+    const prix = doigt.getByLabel(`Prix du passage de ${prestation}`);
+    await prix.fill("45");
+    const statut = async () =>
+      (await pool.query<{ statut: string }>(`SELECT statut FROM contrats_entretien WHERE client_id = $1`, [client.id])).rows.map((r) => r.statut).join(",");
+    const prixEnBase = async () =>
+      (await pool.query<{ p: string | null }>(
+        `SELECT p->>'prixPassageHt' AS p FROM contrats_entretien, jsonb_array_elements(prestations) p WHERE client_id = $1 AND p->>'libelle' = $2`,
+        [client.id, prestation]
+      )).rows[0]?.p ?? null;
+    assert.equal(await relire(prixEnBase, (p) => p === "45.00", doigt), "45.00", "le prix de 45 € ne s'est pas enregistré : le cas ne mesure rien");
+    await prix.fill("-50");
+    await toucher(doigt, doigt.locator('[data-atlas="envoyer-contrat"]'));
+    await phraseVue(doigt, `Le prix de « ${prestation} » ne se tape pas en négatif.`);
+    assert.equal(await prix.inputValue(), "45");
+    await resteA(statut, "brouillon", doigt, "L'APPUI A ENVOYÉ LE CONTRAT");
+  });
+
+  await cas("APPUI : la facture hors de Cause, « -50 » sur un total déjà tapé, ne se joint pas", async () => {
+    const libelle = `CB ${marque} APPUI HORS CAUSE`;
+    await pool.query(
+      `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle) VALUES ($1, $2, CURRENT_DATE, 77.77, 'sortie', $3)`,
+      [ctx.entrepriseId, `${marque}-APPUI-HORS`, libelle]
+    );
+    await doigt.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+    const carte = doigt.locator('[data-atlas="ligne-a-regarder"]', { hasText: libelle });
+    await carte.locator('[data-atlas="fichier-facture-hors-atlas"]').setInputFiles({ name: "facture.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    const total = carte.locator('[data-atlas="total-facture-hors-atlas"]');
+    await total.waitFor({ timeout: 30_000 });
+    await total.fill("77,77");
+    await total.blur();
+    await total.fill("-50");
+    await toucher(doigt, carte.locator('[data-atlas="joindre-facture-hors-atlas"]'));
+    await carte.getByText("Un total ne se tape pas en négatif.", { exact: true }).waitFor({ timeout: 10_000 });
+    assert.equal(await total.inputValue(), "77,77");
+    const joint = async () =>
+      (await pool.query<{ n: number }>(`SELECT count(*)::int AS n FROM mouvements_bancaires WHERE cle = $1 AND justification IS NOT NULL`, [`${marque}-APPUI-HORS`])).rows[0].n;
+    await resteA(joint, 0, doigt, "L'APPUI A JOINT LA FACTURE");
+  });
+
+  // **Trouvé le 19 décembre 2026, en cherchant le défaut du contrat ailleurs** :
+  // l'écran Prix reprend lui aussi le montant d'un refus à la sortie de case,
+  // et « Préparer le devis » marque les prix validés.
+  await cas("APPUI : l'écran Prix, « -50 » encore dans un montant, ne prépare pas le devis", async () => {
+    const client = await clientsRepo.creerClient(ctx, { nom: `Client ${marque} appui prix` });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: `${marque} appui prix`, clientId: client.id });
+    await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie", "600.00");
+    await doigt.goto(`${BASE}/chantiers/${chantier.id}/prix?saisie=manuelle`, { waitUntil: "networkidle" });
+    const montant = doigt.getByLabel("Montant de la ligne, en euros").first();
+    await montant.fill("-50");
+    await toucher(doigt, doigt.getByRole("button", { name: "Préparer le devis", exact: true }));
+    await phraseVue(doigt, "« -50 » n'est pas un montant.");
+    assert.equal(await montant.inputValue(), "600,00");
+    const valide = async () =>
+      (await pool.query<{ v: boolean }>(`SELECT prix_valide_at IS NOT NULL AS v FROM chantiers WHERE id = $1`, [chantier.id])).rows[0].v;
+    await resteA(valide, false, doigt, "L'APPUI A PRÉPARÉ LE DEVIS");
+    assert.ok(doigt.url().includes("/prix"), "l'appui a quitté l'écran Prix pour le devis");
   });
 
   await navigateur.close();

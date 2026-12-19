@@ -60,11 +60,15 @@
 <h1 id="un-prix-négatif-est-refusé-sur-les-huit-autres-écrans">Un prix négatif est refusé sur les huit autres écrans</h1>
 <p><strong>Le 17 décembre 2026.</strong> Chaque affirmation porte le fichier qui la fonde ou la commande jouée.</p>
 <p><strong>État : codé, suites du lot vertes contre une base montée (base et navigateur), §4.</strong> Niveau 3 (l'argent, <code>npm run niveau</code>) : la batterie entière attend son « oui ». Ce lot part sur la même branche que celui du devis (<code>docs/lot-prix-negatif-devis.md</code>) et que le crayon de « Modifier la facture » : un même sujet, une seule batterie (<code>CLAUDE.md</code> §6, la vague).</p>
+<p><strong>Le 18 décembre 2026, sa réponse a ajouté deux écrans</strong> : le paiement de la facture et l'avoir (« La demande », plus bas). Le même jour, une sonde au navigateur a trouvé que le geste qui quitte une case refusée enregistrait quand même : il est corrigé dans la case commune, pour les neuf cases.</p>
+<p><strong>Le 19 décembre 2026, la troisième revue</strong> a trouvé le même geste sur le contrat d'entretien (« Envoyer », touché avec « -50 » dans un prix, partait chez le client à l'ancien prix), deux phrases restées après un autre choix (l'avoir, « Tout le reste » du paiement), et des inventaires périmés. En cherchant le défaut du contrat ailleurs, la session l'a trouvé sur l'écran Prix du chantier (« Préparer le devis » validait l'ancien prix). Tout est corrigé, rouge d'abord (« La revue indépendante », la troisième).</p>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Corrige ça : Huit autres écrans acceptent encore un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. Je les ai notés dans TODO.md pour un prochain lot. »</blockquote>
 <p>Et la règle qu'il a posée juste avant, sur le devis, que ce lot tient sur chaque écran :</p>
 <blockquote>« Un prix négatif doit être refusé et pas affiché. Donc corrige ce défaut. En appliquant les règles pas de rustine, corriger à la racine et vérification obligatoire à chaque fois. »</blockquote>
+<p>Puis, le 18 décembre 2026, à la question « le paiement de la facture et l'avoir gardent « -50 » sous leur phrase, je les corrige pareil ? » :</p>
+<blockquote>« Oui un nombre négatif ne doit pas passer »</blockquote>
 <p>Les huit écrans sont ceux de <code>TODO.md</code>, « LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) », relevés par la revue du lot du devis. Ses règles s'y appliquent : pas de doublon, pas de rustine, la racine, et chaque modification vérifiée ailleurs, contre une base montée.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -76,7 +80,7 @@
 <tr>
 <td>fichiers du lot</td>
 <td><code>{ git diff --name-only 9e987cbbd; git ls-files --others --exclude-standard; } | sort -u | wc -l</code>, la page de ce document générée (depuis le crayon, commité à part, <code>9e987cbbd</code>)</td>
-<td>43 : 28 de <code>src/</code>, dont 1 neuf (<code>src/components/atlas/useCaseQuiRefuse.ts</code>, la case qui reprend sa valeur, ajoutée après les écrans regardés ; la fiche d'un fournisseur et la carte du comptable l'ont prise après la seconde revue) ; 6 suites, dont 2 neuves (<code>test-prix-negatif-partout-db</code>, <code>test-prix-negatif-partout-e2e</code>) ; 5 de mémoire du dépôt ; <code>docs/doublons-et-rustines.md</code> et sa page ; ce document et sa page</td>
+<td>54, recompté le 19 décembre : 34 de <code>src/</code>, dont 1 neuf (<code>src/components/atlas/useCaseQuiRefuse.ts</code>, la case qui reprend sa valeur, et <code>useJusquAuGesteSuivant</code>, le geste suivant) ; 11 suites, dont 2 neuves (<code>test-prix-negatif-partout-db</code>, <code>test-prix-negatif-partout-e2e</code>) ; 5 de mémoire du dépôt ; <code>docs/doublons-et-rustines.md</code> et sa page ; ce document et sa page</td>
 </tr>
 <tr>
 <td>les écrans du relevé (le même défaut)</td>
@@ -86,12 +90,12 @@
 <tr>
 <td>les lectures d'un nombre tapé qui disent le refus</td>
 <td><code>grep -rn "lireLeNombreTape(|lireUnMontantTape(|lireUnMontantAuCentime(" src | grep -v "export function"</code></td>
-<td>17 : 6 de <code>lireLeNombreTape</code> (les deux dépôts des lignes, la ligne ouverte, le tarif, la répartition de la main d'œuvre, <code>lireUnMontantAuCentime</code> lui-même) ; 3 de <code>lireUnMontantAuCentime</code> (le contrat, le ticket, <code>lireUnMontantTape</code>) ; 8 de <code>lireUnMontantTape</code> (grille de prix à l'écran et au dépôt, main d'œuvre de la facture, feuille de main d'œuvre, paiement, prix d'achat d'un fournisseur, facture hors de Cause, <code>montantLu</code>)</td>
+<td>23 appels, recomptés le 19 décembre : 6 de <code>lireLeNombreTape</code> (les deux dépôts des lignes, la ligne ouverte, le tarif, la répartition de la main d'œuvre, <code>lireUnMontantAuCentime</code> lui-même) ; 3 de <code>lireUnMontantAuCentime</code> (le contrat, le ticket, <code>lireUnMontantTape</code>) ; 14 de <code>lireUnMontantTape</code> (grille de prix à l'écran et au dépôt, main d'œuvre de la facture, feuille de main d'œuvre, paiement de la facture, paiement en attente, l'avoir à l'écran et dans <code>calculerAvoir</code>, <code>montantRecuAEcrire</code>, prix d'achat d'un fournisseur à l'écran et dans l'action, facture hors de Cause à l'écran et dans l'action, <code>montantLu</code>). Trois cases la passent au hook sans l'appeler (<code>grep -rn "lire: lireUnMontantTape" src</code>, 3 : le paiement de la facture, l'avoir, le paiement en attente)</td>
 </tr>
 <tr>
 <td>les appelants de la forme muette <code>montantLu</code></td>
 <td><code>grep -rn "montantLu(" src | grep -v "export function" | wc -l</code></td>
-<td>21, dont <code>montantMainDoeuvreValide</code>, qui avait sa propre lecture ; la feuille de main d'œuvre en est sortie (revue, trouvaille 1)</td>
+<td>21, dont <code>montantMainDoeuvreValide</code>, qui avait sa propre lecture ; la feuille de main d'œuvre en est sortie (revue, trouvaille 1). Le 18 décembre : 15, le paiement de la facture en est sorti (ses trois portes, sa case et les deux refus d'un règlement)</td>
 </tr>
 <tr>
 <td>les appelants de <code>montantSaisi</code></td>
@@ -101,17 +105,32 @@
 <tr>
 <td>les appelants de <code>refusDuTicket</code></td>
 <td><code>grep -rn "refusDuTicket(" src | grep -v "export function"</code></td>
-<td>2 : la feuille d'achat et son action</td>
+<td>3 : l'action, et deux dans la feuille d'achat (la case lue à l'ouverture, <code>FeuilleAchat.tsx:111</code>, et la règle de la frappe, <code>:225</code>)</td>
 </tr>
 <tr>
 <td>les cases qui reprennent leur valeur sur un refus, sans base derrière elles</td>
 <td><code>grep -rn "useCaseQuiRefuse(" src | grep -v "export function"</code></td>
-<td>7 : le total, le taux et la TVA d'un ticket (<code>FeuilleAchat.tsx</code>), le montant reçu (<code>EnAttenteDePaiement.tsx</code>), le jour par homme (<code>FeuilleMainDoeuvre.tsx</code>), le prix d'achat d'un fournisseur (<code>FournisseursPartenaires.tsx</code>), le total d'une facture hors de Cause (<code>CarteARegarder.tsx</code>)</td>
+<td>9 : le total, le taux et la TVA d'un ticket (<code>FeuilleAchat.tsx</code>), le montant reçu (<code>EnAttenteDePaiement.tsx</code>), le jour par homme (<code>FeuilleMainDoeuvre.tsx</code>), le prix d'achat d'un fournisseur (<code>FournisseursPartenaires.tsx</code>), le total d'une facture hors de Cause (<code>CarteARegarder.tsx</code>) ; depuis le 18 décembre, le paiement de la facture (<code>PaiementClient.tsx</code>) et l'avoir (<code>AvoirClient.tsx</code>)</td>
+</tr>
+<tr>
+<td>les boutons éteints du refus au geste suivant</td>
+<td><code>grep -rln "vientDeRefuser|useJusquAuGesteSuivant" src | grep -v useCaseQuiRefuse.ts</code></td>
+<td>9 écrans : le paiement de la facture, l'avoir, le paiement en attente, la feuille de main d'œuvre, le ticket (ses deux boutons d'écart et son armement), le prix d'un fournisseur, le total d'une facture hors de Cause ; depuis le 19 décembre, par <code>useJusquAuGesteSuivant</code>, le contrat (« Envoyer » et « Aperçu ») et l'écran Prix (« Préparer le devis »)</td>
+</tr>
+<tr>
+<td>les écrans touchés, regardés</td>
+<td><code>{ git diff --name-only 9e987cbbd; git ls-files --others --exclude-standard; } | grep -E '^src/(app|components)/.*\.tsx$'</code>, puis chaque écran qui monte le fichier</td>
+<td>12 fichiers d'écran, sur 11 écrans : Ma TVA (le ticket et le paiement en attente), la carte du comptable, la feuille de main d'œuvre (montée sur le devis complet et la facture), Réglages Prix, Mes tarifs, Réglages fournisseurs, les travaux supplémentaires (la main d'œuvre de la facture), le paiement de la facture, l'avoir, le contrat, la répartition de la main d'œuvre. Photographiés après le refus au fil de <code>test-prix-negatif-partout-e2e</code> (§4, « écrans regardés ») ; le 19 décembre, le paiement après « Tout le reste », l'avoir après « Une ligne » et le contrat après « -50 »</td>
+</tr>
+<tr>
+<td>les portes d'un règlement reçu</td>
+<td><code>grep -rn "montantRecuAEcrire(" src | grep -v "export function"</code></td>
+<td>5 : les trois portes du dépôt (<code>paiements-facture.ts:285</code>, <code>:598</code>, <code>:647</code>), <code>refusDuReglementRecu</code> (<code>acomptes-facture.ts:272</code>) et <code>refusDuPaiement</code> (<code>exigibilite-tva.ts:183</code>)</td>
 </tr>
 <tr>
 <td>les cases de chiffre relues pour « refusé mais encore affiché »</td>
 <td><code>git grep -n 'inputMode="decimal"|type="number"' -- src</code> puis la case relue autour de sa ligne</td>
-<td>41 lignes. Un montant sans base : 5 cases corrigées ici (7 avec le taux et la TVA), 2 laissées à sa décision, hors des neuf écrans (paiement de la facture, avoir : <code>TODO.md</code>, avec la raison). Un prix en base, repris du serveur : Prix, grille, Mes tarifs (par <code>ChampChiffre</code>), main d'œuvre de la facture, contrat. Pas un prix : arrosage, mesures, zones (km), jours travaillés, quantité d'un partenaire, pourcentage de reprise, taux. Pas vérifié : la réponse à une question de la dictée (<code>DevisDepuisDictee.tsx:605</code>)</td>
+<td>41 lignes. Un montant sans base : 7 cases corrigées ici (9 avec le taux et la TVA), dont le paiement de la facture et l'avoir sur sa réponse du 18 décembre. Un prix en base, repris du serveur : Prix, grille, Mes tarifs (par <code>ChampChiffre</code>), main d'œuvre de la facture, contrat. Pas un prix : arrosage, mesures, zones (km), jours travaillés, quantité d'un partenaire, pourcentage de reprise, taux. Pas vérifié : la réponse à une question de la dictée (<code>DevisDepuisDictee.tsx:605</code>)</td>
 </tr>
 <tr>
 <td>les appelants de <code>poserPrixGrille</code></td>
@@ -131,7 +150,7 @@
 <tr>
 <td>les écrans atteints</td>
 <td><code>npm run niveau</code> (sur toute la branche : le devis, le crayon et ce lot)</td>
-<td>87 adresses et 70 fichiers, relus à la fin ; niveau 3, l'argent</td>
+<td>87 adresses et 86 fichiers le 19 décembre (les commits du devis et du crayon compris) ; niveau 3, l'argent</td>
 </tr>
 <tr>
 <td>les suites base qui emploient le code touché</td>
@@ -142,6 +161,16 @@
 <td>les suites navigateur rejouées</td>
 <td>l'union de trois tirages : <code>suitesDesRoutes</code> sur les écrans atteints (<code>scripts/_suites-ciblees.mjs</code>, 126) ; les mêmes écrans avec leurs segments dynamiques (<code>/chantiers/[id]/…</code> lu comme <code>/chantiers/${…}/…</code>, que <code>suitesDesRoutes</code> ne reconnaît pas) ; <code>git grep -l -e "&lt;chemin touché&gt;" -- 'scripts/*-e2e.ts'</code>. Puis <code>npm run test:e2e -- --seulement "test-&lt;motif&gt;-e2e.,…"</code></td>
 <td>171 sur 260</td>
+</tr>
+<tr>
+<td>les suites base des 18 et 19 décembre (paiement, avoir, geste suivant)</td>
+<td><code>git grep -lE "lib/(import-tarifs|acomptes-facture|exigibilite-tva|avoir)['\"]|repositories/(paiements-facture|factures)['\"]|lireUnMontantTape|montantLu|montantRecuAEcrire|calculerAvoir|useCaseQuiRefuse" -- 'scripts/test-*.ts' | grep -v -- '-e2e\.'</code> : chaque suite qui nomme un module ou une fonction touchés (<code>factures.ts</code> depuis la trouvaille 10 de la troisième revue). Le 18, la session avait tiré 43 suites par un script à elle, non gardé (la troisième revue l'a relevé) : cette commande les remplace</td>
+<td>72</td>
+</tr>
+<tr>
+<td>les suites navigateur des 18 et 19 décembre</td>
+<td><code>git grep --untracked -l -e "/facture/paiement" -e "/facture/avoir" -e "travaux-supplementaires" -e "/termines/tva" -e "/termines/comptable" -e "/reglages/fournisseurs" -e "feuille-mo" -e "mo-valider" -e "_main-oeuvre-e2e" -e "poser-main-doeuvre" -e "envoyer-contrat" -- 'scripts/<em>-e2e.ts'</code> (le <code>_main-oeuvre-e2e</code> qu'elle rend est une aide, pas une suite), plus <code>test-avoir-et-non-payee-e2e</code> (il ouvre l'avoir depuis Terminés), <code>test-calcul-prix-e2e</code>, <code>test-tva-seule-garde-ses-lignes-e2e</code>, <code>test-contrat-quitte-e2e</code>, <code>test-fiche-entretien-e2e</code> et <code>test-repartir-du-client-e2e</code> (le contrat), 50 ; plus celles qui ouvrent l'écran Prix, <code>git grep --untracked -lE '/prix(\?|</code>|")' -- 'scripts/</em>-e2e.ts'`, 28. Le 18, la session en avait joué 43 sans les motifs du contrat et de l'écran Prix (la troisième revue a recompté 41 avec la commande d'alors)</td>
+<td>72</td>
 </tr>
 <tr>
 <td>les suites navigateur rejouées après la case qui reprend sa valeur</td>
@@ -177,7 +206,7 @@
 </tr>
 <tr>
 <td>la main d'œuvre de la facture : « -50 » ne l'efface plus, le refus rend ce que la base garde (<code>majMainDoeuvreDeFacture</code>, <code>factures.ts:1725</code>)</td>
-<td>le même effacement dans la grille de prix (corrigé ci-dessous). Les écrans qui lisent encore un montant sans dire le refus : <code>grep -rln "montantLu(" src/app src/components</code>, 3 (le paiement de la facture, qui dit le sien, l'import des tarifs, les fournisseurs)</td>
+<td>le même effacement dans la grille de prix (corrigé ci-dessous). Les écrans qui lisent encore un montant sans dire le refus : <code>grep -rln "montantLu(" src/app src/components</code>, 2 le 19 décembre (l'import des tarifs, les fournisseurs) ; le paiement de la facture en est sorti le 18</td>
 <td><code>grep -rn "majMainDoeuvreDeFacture(" src | grep -v "export async function"</code> : 1, <code>majMainDoeuvreFactureAction</code> ; l'écran remet la case sur la valeur rendue (<code>TravauxSupplementairesClient.tsx</code>)</td>
 <td><code>test-prix-negatif-partout-db</code> et <code>-e2e</code> <strong>rouges</strong> puis verts ; les suites de la facture et de la main d'œuvre (<code>main-oeuvre-*</code>, <code>feuille-main-oeuvre</code>)</td>
 </tr>
@@ -201,7 +230,7 @@
 </tr>
 <tr>
 <td>le paiement en attente dit le refus sous la case (<code>EnAttenteDePaiement.tsx</code>)</td>
-<td>le bouton grisé sans phrase, le même défaut que la feuille d'achat. Les cases qui lisent un montant à l'écran : <code>grep -rn "lireUnMontantTape(|lireUnMontantAuCentime(" src/app src/components</code>, 5, chacune avec sa phrase</td>
+<td>le bouton grisé sans phrase, le même défaut que la feuille d'achat. Les cases qui lisent un montant à l'écran : <code>grep -rn "lireUnMontantTape(|lireUnMontantAuCentime(" src/app src/components</code>, 9 le 19 décembre, chacune dit sa phrase par sa case ou son action</td>
 <td><code>grep -rn "import EnAttenteDePaiement" src</code> : 1, l'écran Ma TVA (<code>termines/tva/page.tsx:24</code>)</td>
 <td><code>test-prix-negatif-partout-e2e</code> ; <code>test-plafond-des-especes-e2e</code>, <code>test-tva-au-paiement-e2e</code></td>
 </tr>
@@ -231,8 +260,8 @@
 </tr>
 <tr>
 <td>la case quittée sur un refus reprend sa valeur : <code>useCaseQuiRefuse</code> (<code>src/components/atlas/useCaseQuiRefuse.ts</code>), et <code>lireLeChampDuTicket</code> lit un nombre du ticket avec la phrase de <code>refusDuTicket</code> (<code>achat-tva.ts</code>). Trouvé en regardant les écrans : « -50 » restait écrit au-dessus de sa phrase</td>
-<td><code>git grep -n 'inputMode="decimal"|type="number"' -- src</code>, 41 lignes relues (inventaire) : 2 cases hors des neuf écrans gardent encore un refus affiché, inscrites dans <code>TODO.md</code> (le paiement de la facture, l'avoir)</td>
-<td><code>grep -rn "useCaseQuiRefuse(|lireLeChampDuTicket(" src | grep -v "export function"</code> : 7 cases et <code>refusDuTicket</code> ; les écrans qui les montent : <code>git grep -ln "FeuilleAchat|EnAttenteDePaiement|FeuilleMainDoeuvre|FournisseursPartenaires|CarteARegarder" -- src</code> (Ma TVA, la carte du comptable, le devis complet, les travaux supplémentaires, Réglages fournisseurs)</td>
+<td><code>git grep -n 'inputMode="decimal"|type="number"' -- src</code>, 41 lignes relues (inventaire) : 2 cases hors des neuf écrans gardaient encore un refus affiché (le paiement de la facture, l'avoir), corrigées le 18 sur sa réponse</td>
+<td><code>grep -rn "useCaseQuiRefuse(|lireLeChampDuTicket(" src | grep -v "export function"</code> : 13 le 19 décembre, les 9 cases et 4 lectures d'un champ du ticket ; les écrans qui les montent : <code>git grep -ln "FeuilleAchat|EnAttenteDePaiement|FeuilleMainDoeuvre|FournisseursPartenaires|CarteARegarder" -- src</code> (Ma TVA, la carte du comptable, le devis complet, les travaux supplémentaires, Réglages fournisseurs)</td>
 <td><code>test-prix-negatif-partout-e2e</code> <strong>rouge</strong> (« la case garde « -50 » », 3 sur 8), puis <strong>rouge</strong> sur la seconde revue (3 sur 10, puis 1 sur 10 : la TVA reprise ne suivait plus le total), puis vert ; les 42 suites navigateur des écrans qui montent ces cases ; <code>test-achat-tva</code>, <code>test-ticket-en-pdf</code>, <code>test-prix-negatif-partout-db</code></td>
 </tr>
 <tr>
@@ -240,6 +269,48 @@
 <td>le serveur ramenait déjà un négatif à rien (<code>prixPositif</code>, <code>feuille-main-oeuvre.ts:93</code>) : c'est l'écran qui se taisait</td>
 <td>le composant, monté sur le devis complet et la facture (<code>git grep -ln "FeuilleMainDoeuvre" -- src</code>)</td>
 <td><code>test-prix-negatif-partout-e2e</code> <strong>rouge</strong> (la phrase attendue, absente) puis vert ; <code>test-feuille-main-oeuvre-e2e</code>, <code>test-montants-tapes-e2e</code></td>
+</tr>
+<tr>
+<td>le montant d'un règlement reçu se lit par <code>lireUnMontantTape</code>, et <code>montantRecuAEcrire</code> (<code>acomptes-facture.ts:248</code>) dit le refus d'une case vide : « -50 » se dit négatif au lieu de « Le montant reçu doit être un nombre positif. »</td>
+<td>la phrase d'une case vide vivait deux fois (<code>refusDuReglementRecu</code>, <code>refusDuPaiement</code>) : une seule place. Les autres lectures d'un règlement : <code>grep -rn "montantLu(" src/server/repositories/paiements-facture.ts</code>, 0</td>
+<td>les cinq portes de l'inventaire ; à travers elles <code>noterPaiementDans</code>, appelé aussi par la banque (<code>banque.ts:253</code>) et l'avance immédiate (<code>avance-immediate.ts:595</code>), qui passent des montants de la base, positifs ; et <code>noterPaiement</code>, par l'écran du paiement et par Ma TVA (<code>noterPaiementAction</code>, <code>termines/tva/actions.ts:414</code>), qui passent le montant tapé dans la case, lu par la même règle</td>
+<td><code>test-prix-negatif-partout-db</code> <strong>rouge</strong> puis vert ; <code>test-papier-devis-facture</code> et <code>test-exigibilite-tva</code> <strong>rouges</strong> puis verts ; <code>test-paiements-facture-db</code> (« 1e3 » se dit illisible, l'attente changée) ; les 43 suites base resserrées</td>
+</tr>
+<tr>
+<td>l'avoir lit son montant par <code>lireUnMontantTape</code> (<code>avoir.ts:191</code>) ; sa lecture à lui (<code>lireMontant</code>) est retirée</td>
+<td>elle refusait « -50 » en disant « Ce montant ne se lit pas. » et collait « 1 5 » en 15 €. Une autre lecture à elle : <code>git grep -n "lireMontant\b" -- src</code>, 1, le commentaire qui dit son retrait (<code>avoir.ts:187</code>) ; les lectures encore à part, au cas 5 de <code>docs/doublons-et-rustines.md</code></td>
+<td><code>grep -rn "calculerAvoir(" src | grep -v "export function"</code> : 2, l'écran en direct (<code>AvoirClient.tsx:64</code>) et le serveur (<code>avoirs.ts:93</code>)</td>
+<td><code>test-avoir</code> <strong>rouge</strong> puis vert ; <code>test-avoirs-db</code>, <code>test-motif-avoir-lisible</code> ; <code>test-prix-negatif-partout-db</code></td>
+</tr>
+<tr>
+<td>le paiement de la facture et l'avoir prennent <code>useCaseQuiRefuse</code> ; l'avoir sépare le refus du montant (à la sortie de case) du refus calculé (la ligne, le plafond), en direct</td>
+<td>« Touchez la ligne… » ne fait pas reprendre le montant : seul un montant illisible ou négatif le fait. Les autres cases du hook : <code>git grep -n "useCaseQuiRefuse(" -- src | grep -v "export function"</code>, 9 dans 7 fichiers, chacune ne reprend que sur sa propre lecture</td>
+<td>les deux écrans : <code>grep -rln "PaiementClient|AvoirClient" src/app</code></td>
+<td><code>test-prix-negatif-partout-e2e</code> <strong>rouge</strong> (3 cas) puis vert ; <code>test-avoir-et-non-payee-e2e</code>, les suites de la facture</td>
+</tr>
+<tr>
+<td>le geste qui quitte une case refusée n'enregistre rien : <code>vientDeRefuser</code> éteint les boutons du refus au geste suivant (<code>useJusquAuGesteSuivant</code>, <code>useCaseQuiRefuse.ts:108</code>, depuis le 19 décembre). Trouvé par une sonde de la session : un doigt posé sur « Noter » avec « -50 » dans la case notait le reste dû</td>
+<td>la même faille sur chaque case du hook (<code>git grep -n "useCaseQuiRefuse(" -- src</code>, 9) : 5 rouges au toucher sur 6 (le ticket passait par chance)</td>
+<td><code>git grep -n "vientDeRefuser" -- src</code>, 7 écrans hors du hook (le ticket réunit ses trois cases, <code>FeuilleAchat.tsx:271</code>) ; deux attentes de <code>test-prix-negatif-partout-e2e</code> disaient le bouton allumé juste après le refus, elles disent désormais qu'il l'est au geste suivant</td>
+<td><code>test-prix-negatif-partout-e2e</code>, 6 cas au toucher (<code>hasTouch</code>), <strong>rouges</strong> puis verts ; les 43 suites navigateur</td>
+</tr>
+<tr>
+<td>19 décembre : l'état « du refus au geste suivant » sort du hook dans <code>useJusquAuGesteSuivant</code> (<code>useCaseQuiRefuse.ts:108</code>) ; <code>useCaseQuiRefuse</code> l'emploie, le contrat le prend pour « Envoyer » et « Aperçu » (<code>ContratClient.tsx:153</code>, <code>:748</code>, <code>:776</code>), l'écran Prix pour « Préparer le devis » (<code>PrixClient.tsx</code>)</td>
+<td>les cases qui reprennent un refus à leur façon et ont un bouton qui enregistre à côté : <code>grep -rln "onBlur=" src/app src/components --include=*.tsx | xargs grep -ln 'inputMode="decimal"|type="number"|ChampChiffre'</code>, 13 fichiers relus. Reprise immédiate et bouton qui enregistre : le contrat et l'écran Prix (<code>PrixClient.tsx:182</code>, « Préparer le devis » marque les prix validés). Reprise après la réponse du serveur (lignes du devis et de la facture, grille, Mes tarifs, main d'œuvre de la facture) : le geste part avec ce que la base garde, qui n'a pas changé ; l'envoi du devis demande son propre geste (<code>EnvoiAuClient.tsx:1258</code>), celui de la facture vit sur un autre écran que ses lignes</td>
+<td><code>git grep -n "useJusquAuGesteSuivant(" -- src | grep -v "export function"</code> : 3, le hook (<code>useCaseQuiRefuse.ts:57</code>, donc ses 9 cases, le même état), le contrat (<code>ContratClient.tsx:153</code>), l'écran Prix (<code>PrixClient.tsx:55</code>)</td>
+<td><code>test-prix-negatif-partout-e2e</code>, l'appui du contrat <strong>rouge</strong> (statut « envoye ») puis vert, l'appui de l'écran Prix <strong>rouge</strong> (<code>prix_valide_at</code> posé) puis vert ; les 72 suites navigateur du §4</td>
+</tr>
+<tr>
+<td>19 décembre : l'avoir retire la phrase du montant quand un autre choix est fait (<code>autreChoix</code>, <code>AvoirClient.tsx:73</code>) ; « Tout le reste » du paiement la retire (<code>PaiementClient.tsx:198</code>)</td>
+<td>la phrase restée sous un autre refus : le paiement en attente n'a pas de choix qui change le montant à côté de sa case (<code>EnAttenteDePaiement.tsx</code>), le ticket rend la sienne à chaque frappe (<code>dire(null)</code>)</td>
+<td><code>git grep -n "autreChoix|setMontant(enMontant(reste))" -- src</code> : l'avoir (<code>AvoirClient.tsx:73</code>, ses quatre choix), le paiement (<code>PaiementClient.tsx:198</code>)</td>
+<td><code>test-prix-negatif-partout-e2e</code>, deux attentes neuves <strong>rouges</strong> (la phrase restée, « Touchez la ligne » caché) puis vertes ; <code>test-avoir-et-non-payee-e2e</code>, <code>test-montants-tapes-e2e</code>, <code>test-plafond-des-especes-e2e</code></td>
+</tr>
+<tr>
+<td>19 décembre : <code>factures.ts:1733</code> ne passe plus « un montant » à <code>lireUnMontantTape</code>, qui le dit d'elle-même</td>
+<td><code>grep -rn 'lireUnMontantTape([^)]*"un montant")' src</code>, 0</td>
+<td><code>majMainDoeuvreDeFacture</code> : la phrase est la même</td>
+<td>les 72 suites base de l'inventaire, une à une (<code>npx tsx scripts/&lt;la suite&gt;.ts</code>), 72 sur 72</td>
 </tr>
 <tr>
 <td>le crayon de « Modifier la facture » (commit <code>9e987cbbd</code>, <code>FactureClient.tsx:1063</code>)</td>
@@ -294,6 +365,41 @@
 <td>prix d'achat d'un fournisseur ; facture hors de Cause</td>
 <td>refusés</td>
 <td>« Tapez son prix », « Tapez le total »</td>
+</tr>
+<tr>
+<td>paiement de la facture (18 décembre)</td>
+<td>refusé, « Le montant reçu doit être un nombre positif. »</td>
+<td>« -50 » dans la case</td>
+</tr>
+<tr>
+<td>avoir (18 décembre)</td>
+<td>refusé, « Ce montant ne se lit pas. »</td>
+<td>« -50 » dans la case ; « 1 5 » valait 15 €</td>
+</tr>
+<tr>
+<td>toute case refusée, au toucher (18 décembre)</td>
+<td>le doigt posé sur le bouton quittait la case</td>
+<td>le bouton enregistrait la valeur reprise, sans qu'il l'ait voulu</td>
+</tr>
+<tr>
+<td>contrat d'entretien, au toucher (19 décembre)</td>
+<td>le doigt posé sur « Envoyer » quittait le prix refusé</td>
+<td><strong>le contrat partait chez le client à l'ancien prix</strong></td>
+</tr>
+<tr>
+<td>écran Prix du chantier, au toucher (19 décembre)</td>
+<td>le doigt posé sur « Préparer le devis » quittait le montant refusé</td>
+<td>les prix validés à l'ancien montant, l'écran passait au devis et la phrase se perdait</td>
+</tr>
+<tr>
+<td>avoir, puis « Une ligne » (19 décembre)</td>
+<td>la phrase du montant restait</td>
+<td>« Touchez la ligne… » ne se disait pas</td>
+</tr>
+<tr>
+<td>paiement, puis « Tout le reste » (19 décembre)</td>
+<td>la case prenait le reste dû</td>
+<td>la phrase du refus restait dessous</td>
 </tr>
 </tbody></table></div>
 <p>La racine commune : chaque case lisait le nombre à sa façon, et les lectures partagées rendaient <code>null</code> pour un négatif comme pour une case vide. Chaque écran en concluait autre chose : effacer, se taire, ou garder le signe.</p>
@@ -384,6 +490,36 @@
 <td>les trois états « case quittée » (<code>nombresQuittes</code>, <code>caseQuittee</code>, <code>tarifQuitte</code>), leurs <code>onBlur</code>, et les sept <code>onChange</code> devenus le <code>poser</code> de chaque case ; la liste des trois noms du ticket écrite dans <code>refusDuTicket</code>, devenue la table <code>QUOI_DU_TICKET</code> ; la phrase propre à chaque case du ticket (<code>refusDesCases</code>), devenue la place unique de l'écran</td>
 </tr>
 <tr>
+<td>le règlement reçu (18 décembre)</td>
+<td>fait</td>
+<td><code>src/lib/acomptes-facture.ts</code> (<code>montantRecuAEcrire</code>), <code>exigibilite-tva.ts</code>, <code>paiements-facture.ts</code>, <code>PaiementClient.tsx</code>, <code>EnAttenteDePaiement.tsx</code></td>
+<td>la lecture muette (<code>montantLu</code>) des trois portes, de la case et des deux refus ; la phrase d'une case vide écrite deux fois</td>
+</tr>
+<tr>
+<td>l'avoir (18 décembre)</td>
+<td>fait</td>
+<td><code>src/lib/avoir.ts</code>, <code>AvoirClient.tsx</code></td>
+<td><code>lireMontant</code>, sa lecture à lui</td>
+</tr>
+<tr>
+<td>le geste qui quitte la case (18 décembre)</td>
+<td>fait</td>
+<td><code>src/components/atlas/useCaseQuiRefuse.ts</code>, les sept écrans qui le montent</td>
+<td>rien à retirer : la case n'avait aucune parade ; les boutons prennent <code>vientDeRefuser</code> à côté de leurs conditions</td>
+</tr>
+<tr>
+<td>le geste qui quitte la case, partagé (19 décembre)</td>
+<td>fait</td>
+<td><code>src/components/atlas/useCaseQuiRefuse.ts</code> (<code>useJusquAuGesteSuivant</code>), <code>ContratClient.tsx</code>, <code>PrixClient.tsx</code></td>
+<td>l'état et son écoute de la fenêtre sortent du hook au lieu d'être recopiés : <code>useCaseQuiRefuse</code> n'en garde plus sa copie</td>
+</tr>
+<tr>
+<td>la phrase qui cachait un autre refus (19 décembre)</td>
+<td>fait</td>
+<td><code>AvoirClient.tsx</code> (<code>autreChoix</code>), <code>PaiementClient.tsx</code></td>
+<td>rien : la phrase restait faute d'être retirée ; le geste qui change ce qu'elle disait la retire</td>
+</tr>
+<tr>
 <td>la feuille de main d'œuvre (revue)</td>
 <td>fait</td>
 <td><code>src/components/atlas/FeuilleMainDoeuvre.tsx</code></td>
@@ -401,7 +537,12 @@
 <li><strong>Une seule phrase par écran, la dernière dite.</strong> Chaque case du ticket gardait d'abord sa phrase : un total refusé, puis une TVA refusée, et c'est la phrase du total qui restait. La case dit sa phrase par la place unique de l'écran (<code>dire</code>), celle où vivait déjà le refus du serveur.</li>
 <li><strong>Ce que la frappe a changé à côté revient aussi.</strong> Taper dans la TVA la marque « écrite » : refusée puis reprise, elle restait marquée, et un total changé ensuite ne la recalculait plus (<code>FeuilleAchat.tsx:154</code>). Un total refusé pouvait aussi décocher la pièce d'un repas (<code>:152</code>). <code>garder</code> rend les deux.</li>
 <li><strong>Le fournisseur et la facture hors de Cause sont corrigés dans ce lot.</strong> Ils sont dans les neuf écrans : les laisser à sa décision contredisait sa règle (seconde revue, trouvaille 1). Chacun a son cas rouge.</li>
-<li><strong>Deux cases hors des neuf écrans gardent encore un refus affiché.</strong> Le paiement de la facture et l'avoir refusaient déjà « -50 » avant le lot, avec leur phrase, mais le laissent dans la case. L'avoir mêle dans un même refus le montant et le choix de la ligne (<code>AvoirClient.tsx:65</code>) : il faut les séparer avant d'y poser la case, sans quoi « Touchez la ligne… » ferait reprendre le montant. <code>TODO.md</code> les porte avec leurs lignes et leur remède.</li>
+<li><strong>Le paiement de la facture et l'avoir, sur sa réponse.</strong> Ils refusaient déjà « -50 » avant le lot, mais le laissaient dans la case. L'avoir mêlait dans un même refus le montant et le choix de la ligne : le refus du montant vient désormais de la case, à sa sortie ; celui de la ligne et du plafond reste calculé en direct, sans faire reprendre le montant.</li>
+<li><strong>Une seule lecture d'un montant reçu, sans nom de plus.</strong> Le premier jet donnait au paiement et à l'avoir chacun sa fonction (<code>lireLeMontantRecu</code>, <code>lireLeMontantDeLAvoir</code>), deux noms pour le même calcul. Retirées avant le commit : <code>lireUnMontantTape</code> dit « un montant » quand on ne lui nomme rien d'autre, et les deux cases la prennent telle quelle.</li>
+<li><strong>Le geste qui quitte la case n'enregistre rien.</strong> Chromium rend un bouton éteint dans la foulée de la sortie de case sourd au clic de ce même geste, au doigt comme à la souris (une sonde de la session). Les boutons s'éteignent donc du refus au geste suivant (le doigt qui se pose, une touche, la case reprise). Écartés : avaler tout clic (il avalerait « Annuler » et la navigation), attendre que la case soit retouchée (un bouton grisé sans raison), une minuterie (un pansement, <code>CLAUDE.md</code> §4 quater).</li>
+<li><strong>Le contrat et l'écran Prix prennent l'état, pas le hook.</strong> Leur case reprend un refus à sa façon (le contrat, son dernier prix lisible, que la base garde ; l'écran Prix, ce que la ligne garde) : le hook reprendrait un texte que la base n'a jamais eu. Seul l'état « du refus au geste suivant » leur manquait ; il sort du hook (<code>useJusquAuGesteSuivant</code>) au lieu d'être écrit une seconde fois.</li>
+<li><strong>« Aperçu » du contrat s'éteint aussi.</strong> Il enregistre le contrat avant d'ouvrir le PDF, et l'écran quitté emporte la phrase du refus.</li>
+<li><strong>Les cases que le serveur reprend ne sont pas touchées.</strong> Les lignes du devis et de la facture, la grille, Mes tarifs et la main d'œuvre de la facture reprennent leur valeur à la réponse du serveur : le geste part avec ce que la base garde, qui n'a pas bougé, et aucun bouton à côté n'envoie dans le même geste (l'envoi du devis demande le sien, <code>EnvoiAuClient.tsx:1258</code> ; celui de la facture vit sur un autre écran que ses lignes). Lu, pas joué au toucher.</li>
 <li><strong>La feuille de main d'œuvre est un neuvième écran.</strong> Il n'était pas dans le relevé de <code>TODO.md</code> ; la revue l'a trouvé. Le serveur ne l'enregistrait pas négatif (<code>prixPositif</code>, <code>feuille-main-oeuvre.ts:93</code>), mais la ligne partait « à chiffrer » sans dire pourquoi.</li>
 <li><strong>Le prix appris d'un devis n'est pas touché.</strong> Il appelle le même dépôt de la grille (<code>apprendre-grille.ts:187</code>, <code>:201</code>, <code>:228</code>), et n'apprend pas une ligne à 0 ou moins (<code>apprendre-grille.ts:130</code>). Il ignore la réponse : un prix appris qui dépasse ce qu'une case tient ne l'efface plus (l'ancien plafond rendait <code>null</code>, donc l'effacement), il ne l'écrit pas.</li>
 </ul>
@@ -454,6 +595,46 @@
 <tr>
 <td>écrans regardés</td>
 <td>au fil de <code>test-prix-negatif-partout-e2e</code>, sur le serveur bâti, une capture après chaque phrase : d'abord les huit écrans et le crayon ; puis, après la case qui reprend sa valeur, les cinq écrans qu'elle touche. Le total payé revenu à 120 sous « Un total ne se tape pas en négatif. », la TVA revenue à 20,00 puis passée à 40,00 avec le total à 240, le taux revenu à 20, le montant reçu revenu à 120, le jour par homme revenu à 280 (la phrase à la place du calcul, le total 280,00 € dessous), le prix d'achat d'un fournisseur et le total d'une facture hors de Cause revenus vides, leur phrase dessous, « Joindre » éteint</td>
+</tr>
+<tr>
+<td>le rouge d'abord, le 18 décembre (paiement, avoir, geste au toucher)</td>
+<td>sans la correction : <code>test-avoir</code> 2 échecs (« -50 » disait « Ce montant ne se lit pas. »), <code>test-papier-devis-facture</code> et <code>test-exigibilite-tva</code> 1 chacun (la phrase d'une case vide pour « -50 »), <code>test-prix-negatif-partout-db</code> 3 sur 16 (le paiement, l'acompte, l'avoir), <code>test-prix-negatif-partout-e2e</code> 8 sur 19 : la case du paiement, de l'acompte et de l'avoir gardait « -50 », et au toucher le paiement de la facture, l'avoir, le paiement en attente (120 noté), la feuille de main d'œuvre (280 ajouté) et le prix d'un fournisseur (12 écrit) enregistraient. Le ticket passait par chance</td>
+</tr>
+<tr>
+<td>suites base, le 18 décembre</td>
+<td>les 43 resserrées : 42 vertes, 1 rouge, <code>test-paiements-facture-db</code> (« 1e3 » dit « n'est pas un montant » au lieu de la phrase d'une case vide ; l'attente suit la phrase juste). Puis, le doublon retiré : les 39 qui lisent un module touché et 6 de la lecture commune, <strong>45 sur 45</strong></td>
+</tr>
+<tr>
+<td>suites navigateur, le 18 décembre</td>
+<td>les 43 : <strong>42 sur 43</strong>, <code>test-montants-tapes-e2e</code> rouge sur la même phrase de « 1e3 » ; l'attente changée, rejouée deux fois : verte</td>
+</tr>
+<tr>
+<td>écrans regardés, le 18 décembre</td>
+<td>le paiement de la facture après « -50 » : la case revenue à 720,00, « Un montant ne se tape pas en négatif. » dessous, « C'est noté » éteint ; l'avoir : la case revenue vide, la même phrase, « Faire l'avoir » éteint</td>
+</tr>
+<tr>
+<td>attentes changées, le 18 décembre, et pourquoi</td>
+<td><code>test-paiements-facture-db</code>, <code>test-montants-tapes-e2e</code> : « 1e3 » se dit illisible, la règle (refusé, rien d'écrit) reste. Deux cas de <code>test-prix-negatif-partout-e2e</code> disaient le bouton allumé juste après le refus : il l'est au geste suivant, et le cas le joue</td>
+</tr>
+<tr>
+<td>le rouge d'abord, le 19 décembre (la troisième revue)</td>
+<td><code>test-prix-negatif-partout-e2e</code>, 21 cas, contre le code d'avant ses corrections, la garde de « Joindre » (<code>CarteARegarder.tsx</code>) retirée exprès pour voir le cas savoir échouer : <strong>4 échecs sur 21</strong>. Le paiement : après « Tout le reste », la phrase du refus restait sous le reste dû (<code>1 !== 0</code>) ; l'avoir : après « Une ligne », « Touchez la ligne sur laquelle porte l'avoir. » jamais affichée, la phrase du montant la cachait ; le contrat : la phrase du refus jamais vue, l'appui sur « Envoyer » avait fait partir le contrat ; la facture hors de Cause : la ligne jointe, sa phrase partie avec elle. La garde remise et les corrections posées : <strong>21 sur 21</strong></td>
+</tr>
+<tr>
+<td>le rouge d'abord, l'écran Prix</td>
+<td>le cas neuf contre le code d'avant : <strong>1 échec sur 22</strong>, « L'APPUI A PRÉPARÉ LE DEVIS » (<code>prix_valide_at</code> posé avec « -50 » encore dans la case) ; les 21 autres verts</td>
+</tr>
+<tr>
+<td>suites navigateur, le 19 décembre</td>
+<td>les 7 des écrans que la troisième revue touche (<code>prix-negatif-partout</code>, <code>contrat-quitte</code>, <code>fiche-entretien</code>, <code>repartir-du-client</code>, <code>avoir-et-non-payee</code>, <code>montants-tapes</code>, <code>plafond-des-especes</code>) : <strong>7 sur 7</strong>. Puis, l'écran Prix corrigé, les 72 de l'inventaire : <strong>72 sur 72</strong>, <code>test-prix-negatif-partout-e2e</code> à 22 cas sur 22</td>
+</tr>
+<tr>
+<td>suites base, le 19 décembre</td>
+<td>les 72 de l'inventaire, après <code>factures.ts</code> : <strong>72 sur 72</strong></td>
+</tr>
+<tr>
+<td>écrans regardés, le 19 décembre</td>
+<td>sur le serveur bâti, à la largeur d'un téléphone. Le paiement : « -50 » refusé, puis « Tout le reste » : la case à 720,00, aucune phrase dessous, « C'est noté » allumé. L'avoir : 100, puis « -50 » refusé, puis « Une ligne » : la case revenue à 100, « Touchez la ligne sur laquelle porte l'avoir. » dessous, « Faire l'avoir » éteint. Le contrat : 45, puis « -50 » : la case revenue à 45, « Le prix de « Tonte de la pelouse » ne se tape pas en négatif. » sous « Envoyer à M. Exemple » éteint, « Aperçu du PDF » éteint. L'écran Prix : la case revenue à 600,00, « « -50 » n'est pas un montant. » dessous, « Préparer le devis » éteint. Vu en passant, hors du lot : le contrat écrit « 1 factures » pour un seul passage (<code>TODO.md</code>)</td>
 </tr>
 <tr>
 <td><code>npx tsc --noEmit</code></td>
@@ -621,6 +802,83 @@
 <td><strong>regardé</strong> : les photos du §4, prises par une copie de <code>scripts/test-prix-negatif-partout-e2e.ts</code> : la TVA revenue à 20,00 puis 40,00 avec le total, et la feuille qui montre la phrase au-dessus de 280,00 € HT</td>
 </tr>
 </tbody></table></div>
+<p><strong>La troisième revue, le 19 décembre 2026.</strong> Le même skill, sur ce qui a changé depuis le commit <code>b90b9cdb9</code> : le paiement de la facture, l'avoir et le geste qui quitte la case. Il a rejoué les commandes des inventaires, relu chaque bouton des écrans qui montent le hook, les appelants de <code>montantRecuAEcrire</code>, la mémoire du dépôt, et sa réponse du 18 décembre. Onze trouvailles, chacune relue dans le code ; ce qu'il n'a pas pu jouer, la session l'a joué.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>chaque bouton des écrans du hook : <code>grep -n "disabled=" </code> sur les sept écrans</td>
+<td>1. « J'ai reçu le paiement » ne prend pas <code>vientDeRefuser</code></td>
+<td><strong>écarté</strong> : il solde le reste dû sans lire la case (<code>solder</code>, <code>EnAttenteDePaiement.tsx:134</code>, <code>soldeFactureAction(id, aujourdHui, moyenDe(id))</code>) ; la règle vise les boutons qui enregistrent ce que la case porte, écrit désormais dans le hook (<code>useCaseQuiRefuse.ts</code>, au-dessus de <code>useJusquAuGesteSuivant</code>)</td>
+</tr>
+<tr>
+<td>une phrase qui cache un autre refus : <code>AvoirClient.tsx</code>, <code>PaiementClient.tsx</code></td>
+<td>2. l'avoir : après « -50 », « Une ligne » ne disait plus « Touchez la ligne… » ; le paiement : « Tout le reste » laissait la phrase sous le reste dû</td>
+<td><strong>corrigé</strong>, rouge d'abord (§4) : <code>autreChoix</code> (<code>AvoirClient.tsx:73</code>) sur la portée, la ligne et le motif ; <code>setErreur(null)</code> dans « Tout le reste » (<code>PaiementClient.tsx:198</code>)</td>
+</tr>
+<tr>
+<td>les boutons du hook joués au toucher : <code>grep -n "APPUI" scripts/test-prix-negatif-partout-e2e.ts</code></td>
+<td>3. « Joindre » de la facture hors de Cause et les deux boutons d'écart du ticket jamais joués au doigt</td>
+<td><strong>corrigé</strong> pour « Joindre » : un cas au toucher, rouge le garde retiré (la facture jointe), vert le garde remis. <strong>Pas joué</strong> pour les boutons d'écart : il faut un ticket lu sur photo qui ne tombe pas sur la ligne de banque. Lu : ils prennent le même état que l'armement joué au toucher (<code>disabled={enCours || caseRefusee}</code>, <code>FeuilleAchat.tsx:514</code>, <code>:517</code>)</td>
+</tr>
+<tr>
+<td>les écrans regardés dans les inventaires : <code>grep -n "regard" docs/lot-prix-negatif-autres-ecrans.md</code></td>
+<td>4. aucune ligne ne les listait</td>
+<td><strong>corrigé</strong> : la ligne « les écrans touchés, regardés » (<code>docs/lot-prix-negatif-autres-ecrans.md:56</code>), avec sa commande, 12 fichiers d'écran sur 11 écrans</td>
+</tr>
+<tr>
+<td>les commandes des inventaires rejouées : <code>git diff --name-only</code>, <code>npm run niveau</code>, <code>grep -rn "refusDuTicket(" src</code></td>
+<td>5. des nombres périmés : 43 fichiers (54), 17 lectures (23), 2 appels de <code>refusDuTicket</code> (3), 70 fichiers au niveau (86), 43 suites navigateur (41 par la commande d'alors), 3 et 5 dans « Ce que chaque modification peut casser ailleurs » (2 et 9), « 7 cases » (13 avec les lectures du ticket), deux cases dites encore à corriger</td>
+<td><strong>corrigé</strong> : chaque nombre recompté par sa commande le 19 décembre, la commande écrite à côté (« Les inventaires ») ; par exemple <code>grep -rn "refusDuTicket(" src | grep -v "export function"</code> rend 3 (<code>docs/lot-prix-negatif-autres-ecrans.md:53</code>)</td>
+</tr>
+<tr>
+<td>la liste des suites base : sa commande, <code>ls scripts/suites-base-delta.mjs</code></td>
+<td>6. <code>node suites-base-delta.mjs</code> n'est pas dans le dépôt</td>
+<td><strong>corrigé</strong> : une commande <code>git grep</code> qui nomme les modules et les fonctions touchés (<code>docs/lot-prix-negatif-autres-ecrans.md:65</code>), 72 suites. Celles qu'elle ajoutait aux 43 du 18 (29, surtout par <code>factures.ts</code>) ont été jouées : <strong>72 sur 72</strong> (§4)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>grep -rn "lireMontant" docs ARCHITECTURE.md</code></td>
+<td>7. <code>lireMontant</code> de l'avoir encore dit « à part »</td>
+<td><strong>corrigé</strong> dans <code>docs/doublons-et-rustines.md</code> (cas 5, 8 lecteurs par sa commande) et <code>ARCHITECTURE.md</code> §724. <strong>Écarté</strong> pour <code>docs/doublons-et-rustines/inventaire-B.md:44</code> : un relevé brut du 16 décembre, dont l'en-tête renvoie au document qui fait foi (<code>inventaire-B.md:3</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>grep -n "montantLu" HANDOVER.md ARCHITECTURE.md</code></td>
+<td>8. le paiement « lit par <code>montantLu</code> » (<code>HANDOVER.md:98</code>, §724)</td>
+<td><strong>corrigé</strong> : <code>montantRecuAEcrire</code>, sur <code>lireUnMontantTape</code></td>
+</tr>
+<tr>
+<td>la page de ce document : <code>git status --short docs/lot-prix-negatif-autres-ecrans.html</code></td>
+<td>9. pas régénérée</td>
+<td><strong>fait</strong> : <code>node scripts/md-en-page.mjs docs/lot-prix-negatif-autres-ecrans.md</code></td>
+</tr>
+<tr>
+<td>un nom de case recopié : <code>grep -rn 'lireUnMontantTape([^)]*"un montant")' src</code></td>
+<td>10. <code>factures.ts:1733</code> passait « un montant », que la fonction dit d'elle-même</td>
+<td><strong>corrigé</strong> : l'argument retiré (<code>factures.ts:1733</code>), la phrase est la même (<code>quoi = "un montant"</code>, <code>import-tarifs.ts</code>) ; la même commande rend 0 ; les 72 suites base vertes</td>
+</tr>
+<tr>
+<td>les commentaires contre le code : <code>PaiementClient.tsx</code>, <code>useCaseQuiRefuse.ts</code></td>
+<td>11. <code>PaiementClient.tsx</code> disait que la case « reprend le reste dû » ; l'en-tête du hook ne nommait ni l'avoir ni le paiement de la facture</td>
+<td><strong>corrigé</strong> : « reprend ce qu'elle portait en y entrant » (<code>PaiementClient.tsx:82</code>) ; l'en-tête les nomme (<code>useCaseQuiRefuse.ts:9</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : le contrat au toucher</td>
+<td>sans navigateur</td>
+<td><strong>joué</strong>, et c'était un défaut : « Envoyer » touché avec « -50 » dans un prix envoyait le contrat (statut « envoye ») à l'ancien prix. <strong>Corrigé</strong> à la racine : l'état du geste suivant sort du hook (<code>useJusquAuGesteSuivant</code>), le contrat le prend pour « Envoyer » et « Aperçu ». Rouge puis vert (§4)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : le même défaut sur les autres cases qui reprennent un refus</td>
+<td>la session l'a cherché</td>
+<td><strong>lu puis joué</strong> : 13 fichiers relus (commande au tableau « Ce que chaque modification peut casser ailleurs »). L'écran Prix reprend sa case tout de suite et « Préparer le devis » marque les prix validés : un cas au toucher, <strong>rouge</strong> (<code>prix_valide_at</code> posé, « L'APPUI A PRÉPARÉ LE DEVIS »), corrigé par le même état (<code>PrixClient.tsx</code>), vert (§4). Les lignes du devis et de la facture, la grille, Mes tarifs et la main d'œuvre de la facture reprennent après la réponse du serveur : le geste part avec ce que la base garde ; l'envoi du devis demande son propre geste (<code>EnvoiAuClient.tsx:1258</code>), celui de la facture vit sur un autre écran que ses lignes. Pas joué au toucher</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier : un iPhone (WebKit), et « Entrée » après une tabulation</td>
+<td>sans appareil</td>
+<td><strong>pas vérifié</strong> : Chromium seul, au doigt et à la souris. Lu pour le clavier : la tabulation quitte la case (le refus, la phrase, la case reprise), et « Entrée » est le geste suivant (<code>keydown</code>, <code>useCaseQuiRefuse.ts:108</code>) : il enregistre ce que la case montre, comme le doigt d'après</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -628,8 +886,8 @@
 <th></th>
 </tr></thead><tbody>
 <tr>
-<td>trouvé par la revue : 21</td>
-<td>la première revue, 11 : 8 retenues (1, 3, 7, 9 et 11 corrigées dans le code ou la mémoire ; 4, 5 et 6 dans ce document), 3 écartées avec leur raison (2, 8, 10). La seconde, 10 : 8 retenues (1, 2, 3, 6, 7 et 10 corrigées ; 4 faite ; 9 inscrite dans <code>TODO.md</code>), 2 écartées avec leur raison (5, 8). Hors des 21 : une phrase qui clignotait pendant la frappe, que la première revue soupçonnait sans pouvoir la jouer ; « -50 » encore affiché dans trois cases, trouvé par la session en regardant ses photos ; la phrase du total qui cachait celle de la TVA, trouvée par le cas neuf de la trouvaille 3</td>
+<td>trouvé par la revue : 32</td>
+<td>la première revue, 11 : 8 retenues (1, 3, 7, 9 et 11 corrigées dans le code ou la mémoire ; 4, 5 et 6 dans ce document), 3 écartées avec leur raison (2, 8, 10). La seconde, 10 : 8 retenues (1, 2, 3, 6, 7 et 10 corrigées ; 4 faite ; 9 inscrite dans <code>TODO.md</code>), 2 écartées avec leur raison (5, 8). La troisième, 11 : 10 retenues (2, 3, 4, 5, 6, 7, 8, 10 et 11 corrigées, 9 faite ; 3 sans les boutons d'écart du ticket, 7 sans le relevé brut du 16 décembre), 1 écartée avec sa raison (1). Hors des 32 : deux défauts trouvés en jouant ce que la troisième n'avait pas pu jouer (« Envoyer » du contrat et « Préparer le devis » de l'écran Prix partaient avec « -50 » encore dans la case) ; une phrase qui clignotait pendant la frappe, que la première revue soupçonnait sans pouvoir la jouer ; « -50 » encore affiché dans trois cases, trouvé par la session en regardant ses photos ; la phrase du total qui cachait celle de la TVA, trouvée par le cas neuf de la trouvaille 3</td>
 </tr>
 <tr>
 <td>trouvé par le patron après livraison : 0</td>
@@ -659,8 +917,8 @@
 <td>une session : la vague suivante des doublons</td>
 </tr>
 <tr>
-<td>deux cases hors des neuf écrans gardent « -50 » affiché sous leur refus : le paiement de la facture, l'avoir (<code>TODO.md</code>, avec leurs lignes)</td>
-<td><strong>lui</strong> : les corriger de la même façon</td>
+<td>~~deux cases hors des neuf écrans gardent « -50 » affiché sous leur refus : le paiement de la facture, l'avoir~~</td>
+<td><strong>tranché</strong> le 18 décembre : <em>« Oui un nombre négatif ne doit pas passer »</em>, corrigées</td>
 </tr>
 <tr>
 <td>~~« Bénéfice » de Mon année fait tomber le signe d'un nombre tapé (<code>MonAnnee.tsx:632</code>)~~</td>

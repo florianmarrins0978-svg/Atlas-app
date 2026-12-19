@@ -323,7 +323,7 @@ export default function CarteARegarder({
             </span>
             <input
               inputMode="decimal"
-              {...caseTotal}
+              {...caseTotal.caseProps}
               placeholder="0,00"
               className="min-w-0 flex-1 bg-transparent text-right text-[17px] tabular-nums outline-none"
               data-atlas="total-facture-hors-atlas"
@@ -333,7 +333,7 @@ export default function CarteARegarder({
           <div className="mt-3.5 flex flex-col gap-0.5">
             <button
               type="button"
-              disabled={enCours || totalTape.trim() === ""}
+              disabled={enCours || totalTape.trim() === "" || caseTotal.vientDeRefuser}
               onClick={() => joindreLue({ ...etape.piece, total: totalTape }, false)}
               className={creux}
               style={styleCreux}

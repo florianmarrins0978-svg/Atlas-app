@@ -17,20 +17,28 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { terminerChantier } from "../src/server/repositories/factures";
+import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
+import { reglementsRecus } from "../src/server/repositories/paiements-facture";
+import { avoirsDeLaFacture } from "../src/server/repositories/avoirs";
 import { listerAchatsTva } from "../src/server/repositories/achats-tva";
 import { poserPrixGrille, prixConnusDe } from "../src/server/repositories/grille-prix";
 import { lireGrilles } from "../src/server/repositories/grilles-reglables";
 import { celluleAbattage } from "../src/lib/grille-prix";
 import { creerTarif, getTarif } from "../src/server/repositories/tarifs";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { factures } from "../src/server/db/schema";
+import { factures, paiementsFacture } from "../src/server/db/schema";
 import { eq } from "drizzle-orm";
 import { lireLeNombreTape } from "../src/lib/montant-ecrivable";
 import { montantSaisi } from "../src/lib/achat-tva";
 import { relireContrat } from "../src/lib/contrats-entretien";
 import { ajouterAchatAction } from "../src/app/termines/tva/actions";
-import { majMainDoeuvreFactureAction } from "../src/app/chantiers/[id]/facture/actions";
+import {
+  faireUnAvoirAction,
+  majMainDoeuvreFactureAction,
+  majReglementRecuAction,
+  poserReglementRecuAction,
+  recuLePaiementAction,
+} from "../src/app/chantiers/[id]/facture/actions";
 import { poserPrixGrilleAction } from "../src/app/reglages/prix/actions";
 import { modifierTarifAction } from "../src/app/reglages/actions";
 import { ajouterPrixAction } from "../src/app/reglages/fournisseurs/actions";
@@ -176,6 +184,59 @@ async function main() {
       const piece = { cle: `entreprises/${ctx.entrepriseId}/factures-hors-atlas/x.jpg`, nature: "photo" as const, total: "-50" };
       const r = await joindreFactureHorsAtlasAction("00000000-0000-4000-8000-000000000000", piece);
       assert.deepEqual(r, { ok: false, raison: "Un total ne se tape pas en négatif.", piece });
+    });
+
+    // ── Sa réponse du 18 décembre 2026 : « Oui un nombre négatif ne doit pas
+    //    passer », pour le paiement de la facture et pour l'avoir ──────────
+    const factureDe = async (nom: string) => {
+      const client = await clientsRepo.creerClient(ctx, { nom, telephone: "0612345678" });
+      const chantier = await chantiersRepo.creerChantier(ctx, { nom: `Chez ${nom}`, adresseChantier: "3 rue des Lilas", clientId: client.id });
+      await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de la haie", "600.00");
+      const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+      await devisRepo.envoyerDevis(ctx, devis.id);
+      return terminerChantier(ctx, chantier.id);
+    };
+    const paiementsDe = (factureId: string) =>
+      withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+        tx.select({ montant: paiementsFacture.montant }).from(paiementsFacture).where(eq(paiementsFacture.factureId, factureId))
+      );
+
+    await essai("le paiement de la facture : « -50 » se refuse en disant « négatif », rien n'est noté", async () => {
+      const emise = await emettreFacture(ctx, (await factureDe("M. Roux")).id);
+      const r = await recuLePaiementAction(emise.id, { date: emise.dateEmission!, montant: "-50", moyen: "virement", numero: null });
+      assert.deepEqual(r, { succes: false, erreur: "Un montant ne se tape pas en négatif." });
+      assert.equal((await paiementsDe(emise.id)).length, 0, "LE PAIEMENT NÉGATIF A ÉTÉ NOTÉ");
+      // Le vide et le zéro gardent leur phrase, et un vrai paiement passe.
+      for (const montant of ["", "0"]) {
+        assert.deepEqual(await recuLePaiementAction(emise.id, { date: emise.dateEmission!, montant, moyen: "virement", numero: null }), {
+          succes: false,
+          erreur: "Le montant reçu doit être un nombre positif.",
+        });
+      }
+      assert.deepEqual(await recuLePaiementAction(emise.id, { date: emise.dateEmission!, montant: "120,00", moyen: "virement", numero: null }), { succes: true });
+      assert.deepEqual((await paiementsDe(emise.id)).map((p) => p.montant), ["120.00"]);
+    });
+
+    await essai("l'acompte d'une facture en brouillon : « -50 » se refuse en disant « négatif », posé comme corrigé", async () => {
+      const brouillon = await factureDe("Mme Lenoir");
+      const posee = { date: "2026-12-18", montant: "-50", moyen: "virement" as const, numero: null };
+      assert.deepEqual(await poserReglementRecuAction(brouillon.id, posee), { succes: false, erreur: "Un montant ne se tape pas en négatif." });
+      const bon = await poserReglementRecuAction(brouillon.id, { ...posee, montant: "200" });
+      assert.equal(bon.succes, true, JSON.stringify(bon));
+      const [acompte] = await reglementsRecus(ctx, brouillon.id);
+      assert.deepEqual(await majReglementRecuAction(acompte.id, { montant: "-50" }), { succes: false, erreur: "Un montant ne se tape pas en négatif." });
+      assert.deepEqual((await paiementsDe(brouillon.id)).map((p) => p.montant), ["200.00"], "L'ACOMPTE A CHANGÉ");
+    });
+
+    await essai("l'avoir : « -50 » se refuse en disant « négatif », aucun avoir n'est fait", async () => {
+      const emise = await emettreFacture(ctx, (await factureDe("M. Perrin")).id);
+      const r = await faireUnAvoirAction(emise.id, { portee: null, montantTtc: "-50", motif: "Geste commercial" });
+      assert.deepEqual(r, { succes: false, erreur: "Un montant ne se tape pas en négatif." });
+      assert.equal((await avoirsDeLaFacture(ctx, emise.id)).length, 0, "L'AVOIR NÉGATIF A ÉTÉ FAIT");
+      assert.deepEqual(await faireUnAvoirAction(emise.id, { portee: null, montantTtc: "0", motif: "Geste commercial" }), {
+        succes: false,
+        erreur: "Un avoir de 0 € ne change rien.",
+      });
     });
   } finally {
     delete process.env.AUTH_TEST_UTILISATEUR_ID;

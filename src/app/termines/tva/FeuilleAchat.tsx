@@ -266,7 +266,11 @@ export default function FeuilleAchat({
     garder: garderACote,
   });
 
+  // Le geste qui vient de quitter une case sur un refus n'enregistre rien
+  // (`useCaseQuiRefuse`) : ni l'ajout, ni les deux boutons de l'écart.
+  const caseRefusee = caseTtc.vientDeRefuser || caseTaux.vientDeRefuser || caseTva.vientDeRefuser;
   const armé =
+    !caseRefusee &&
     fournisseur.trim() !== "" &&
     refusDesNombres === null &&
     (auto ? dueAuto !== null : tvaTicket !== null) &&
@@ -407,7 +411,7 @@ export default function FeuilleAchat({
         <Ligne libelle={auto ? "Total hors taxe" : "Total payé"}>
           <input
             inputMode="decimal"
-            {...caseTtc}
+            {...caseTtc.caseProps}
             placeholder="0,00 €"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -417,7 +421,7 @@ export default function FeuilleAchat({
         <Ligne libelle="Taux">
           <input
             inputMode="decimal"
-            {...caseTaux}
+            {...caseTaux.caseProps}
             placeholder="aucun"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -425,7 +429,7 @@ export default function FeuilleAchat({
         <Ligne libelle="TVA du ticket">
           <input
             inputMode="decimal"
-            {...caseTva}
+            {...caseTva.caseProps}
             placeholder={montantSaisi(ttc) === null ? "calculée" : "aucune"}
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -507,10 +511,10 @@ export default function FeuilleAchat({
             <span className="tabular-nums">{enEuros(ecart.piece / 100)}</span>
           </p>
           <p className="mt-1.5 text-[14px] leading-[1.45]">{ecartEnMots(ecart, "sortie")} Corrigez le total s’il est mal lu.</p>
-          <button type="button" disabled={enCours} onClick={() => enregistrer("malgreEcart")} className="mt-2.5 min-h-[46px] w-full rounded-full text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="joindre-ticket-malgre-ecart">
+          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer("malgreEcart")} className="mt-2.5 min-h-[46px] w-full rounded-full text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="joindre-ticket-malgre-ecart">
             Le joindre quand même
           </button>
-          <button type="button" disabled={enCours} onClick={() => enregistrer("sansLaLigne")} className="min-h-[44px] w-full text-[15px] font-medium" style={{ color: colors.inkSoft }} data-atlas="ranger-sans-joindre">
+          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer("sansLaLigne")} className="min-h-[44px] w-full text-[15px] font-medium" style={{ color: colors.inkSoft }} data-atlas="ranger-sans-joindre">
             Le ranger sans le joindre
           </button>
         </div>

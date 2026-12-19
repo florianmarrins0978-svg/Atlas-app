@@ -1730,7 +1730,7 @@ export async function majMainDoeuvreDeFacture(
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
-    const lu = lireUnMontantTape(valeur ?? "", "un montant");
+    const lu = lireUnMontantTape(valeur ?? "");
     if (!lu.ok) {
       const [f] = await tx
         .select({ mainDoeuvreHt: factures.mainDoeuvreHt })
