@@ -3,7 +3,8 @@
 import { useState } from "react";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import BottomSheet from "@/components/atlas/BottomSheet";
-import IconeTrait, { ICONE_DU_MOYEN } from "@/components/atlas/IconeTrait";
+import IconeTrait from "@/components/atlas/IconeTrait";
+import TuilesDuMoyen from "@/components/atlas/TuilesDuMoyen";
 import { colors, font, smallCaps, surPlein } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { ttcApresAvoirs } from "@/lib/avoir";
@@ -13,6 +14,7 @@ import {
   LIBELLES_MOYEN,
   MOYENS_PROPOSES,
   acomptesACocher,
+  moyenEnTete,
   especesAuDelaDuPlafond,
   estAcquittee,
   montantDuReglementRecu,
@@ -383,33 +385,7 @@ export default function ReglementsRecus({
             <p className="mb-5 mt-1.5 text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }}>
               {enEuros(enChoix.montant)}, reçu aujourd’hui
             </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              {MOYENS_PROPOSES.map((m) => {
-                const touche = moyenTouche === m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    data-atlas="tuile-moyen"
-                    data-moyen={m}
-                    aria-pressed={touche}
-                    disabled={enCours}
-                    onClick={() => void noter(enChoix, m)}
-                    className={`flex min-h-[96px] flex-col items-start justify-between gap-[18px] rounded-[16px] p-4 text-left text-[16.5px] font-medium transition-[background-color,color,transform] duration-200 active:scale-[0.97] ${touche ? "atlas-plein" : ""}`}
-                    style={
-                      touche
-                        ? { backgroundColor: colors.plein, color: surPlein }
-                        : { backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }
-                    }
-                  >
-                    <span className="transition-colors duration-200" style={{ color: touche ? surPlein : colors.or }}>
-                      <IconeTrait nom={ICONE_DU_MOYEN[m]} taille={28} />
-                    </span>
-                    {moyenEnTete(m)}
-                  </button>
-                );
-              })}
-            </div>
+            <TuilesDuMoyen touche={moyenTouche} eteintes={enCours} onChoisir={(m) => void noter(enChoix, m)} />
             {erreur && (
               <p role="alert" className="mt-3 text-[13px]" style={{ color: colors.alert }}>
                 {erreur}
@@ -590,11 +566,6 @@ function NomDuReglement({ propose, auFini }: { propose: string; auFini: (ecrit: 
 }
 
 const styleEntete = { fontSize: 9.5, letterSpacing: "0.2em", textTransform: "uppercase" as const, fontWeight: 500 };
-
-/** « Chèque », « Virement » : le moyen en tête d'un choix. */
-function moyenEnTete(m: MoyenDePaiement): string {
-  return LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1);
-}
 
 /**
  * Ce que la feuille du moyen note : un acompte du devis, ou le solde d'une

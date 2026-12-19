@@ -25,6 +25,7 @@ import type { AcompteDevis } from "../../lib/acomptes-devis";
 import { refusDesReglementsAuDelaDuTotal, type ReglementRecu } from "../../lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
+import { porterLesAcomptesNotes } from "./paiements-facture";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
@@ -783,6 +784,10 @@ async function poserLaFactureBrouillon(
   if (lignes.length > 0) {
     await tx.insert(lignesFacture).values(lignesAPoser(ctx.entrepriseId, facture.id, lignes, sans));
   }
+  // Les acomptes notés au fil du chantier deviennent ses règlements en
+  // naissant (sa demande du 19 décembre 2026) : par devis, contrat ou
+  // facture directe, chaque facture d'un chantier naît ici.
+  await porterLesAcomptesNotes(tx, facture, chantierId);
 
   await tx
     .update(chantiers)

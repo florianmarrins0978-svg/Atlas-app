@@ -14,6 +14,7 @@ import {
 import type { Ctx } from "./context";
 import { acomptesQueLaBanqueAttend, type ReglementPourLaBanque } from "../../lib/acomptes-facture";
 import { jourIso } from "../../lib/jour";
+import { surUneFacture } from "../../lib/acomptes-du-chantier";
 import { refusDuVirementConfirme } from "../../lib/virement-en-mots";
 import type { AcompteARapprocher } from "../../lib/rapprochement-bancaire";
 import { lireLesDevisQuiFontFoi } from "./devis";
@@ -221,6 +222,10 @@ export async function confirmerVirement(
  */
 const sansRemise = (tx: DbOrTx) =>
   and(
+    // Un acompte noté sur son chantier, avant sa facture (migration 0238),
+    // n'est pas encore proposé : le « oui » d'une ligne s'écrit sur une
+    // facture (`virements_recus_oui_a_une_facture`).
+    isNotNull(paiementsFacture.factureId),
     or(isNull(paiementsFacture.moyen), ne(paiementsFacture.moyen, "especes")),
     notExists(
       tx
@@ -236,6 +241,7 @@ export async function reglementsARemettre(ctx: Ctx): Promise<{ id: string; factu
       .select({ id: paiementsFacture.id, factureId: paiementsFacture.factureId, date: paiementsFacture.datePaiement, montant: paiementsFacture.montant })
       .from(paiementsFacture)
       .where(sansRemise(tx))
+      .then((reglements) => reglements.filter(surUneFacture))
   );
 }
 
@@ -269,7 +275,7 @@ async function confirmerDans(
     .where(and(eq(paiementsFacture.factureId, factureId), eq(paiementsFacture.montant, v.montant), lte(paiementsFacture.datePaiement, v.jour), sansRemise(tx)))
     .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt))
     .limit(1);
-  if (deja) return relierAuReglement(tx, v, deja);
+  if (deja) return relierAuReglement(tx, v, { id: deja.id, factureId });
 
   const note = await noterPaiementDans(tx, ctx, factureId, {
     date: v.jour,
@@ -349,7 +355,7 @@ export async function relierLaRemise(ctx: Ctx, mouvementId: string, paiementId: 
       .from(paiementsFacture)
       .where(and(eq(paiementsFacture.id, paiementId), eq(paiementsFacture.montant, v.virement.montant), sansRemise(tx)))
       .for("update");
-    if (!r) return { ok: false as const, raison: "Ce règlement est déjà apporté par une autre ligne." };
+    if (!r || !surUneFacture(r)) return { ok: false as const, raison: "Ce règlement est déjà apporté par une autre ligne." };
     return relierAuReglement(tx, v.virement, r);
   });
 }
@@ -544,7 +550,7 @@ export async function confirmerAcompte(
         .from(paiementsFacture)
         .where(and(eq(paiementsFacture.id, acompte.dejaNote), sansRemise(tx)))
         .for("update");
-      if (!r) return { ok: false as const, raison: "Cet acompte est déjà apporté par une autre ligne." };
+      if (!r || !surUneFacture(r)) return { ok: false as const, raison: "Cet acompte est déjà apporté par une autre ligne." };
       // Relié, le règlement coché garde son montant : la ligne doit apporter
       // exactement celui-là, sinon le relevé justifierait une somme par une autre.
       if (r.montant !== v.montant) return { ok: false as const, raison: "Cet acompte est coché pour un autre montant. Corrigez-le sur la facture." };

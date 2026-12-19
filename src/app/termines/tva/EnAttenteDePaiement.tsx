@@ -6,7 +6,7 @@ import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { jourCourt, jourEtMois, jourNumerique } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
-import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, moyenEnTete, type MoyenDePaiement } from "@/lib/acomptes-facture";
 import { montantLu } from "@/lib/import-tarifs";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
@@ -697,7 +697,6 @@ function euros(montant: string): string {
  * d'autant.
  */
 function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: MoyenDePaiement) => void }) {
-  const libelle = (m: MoyenDePaiement) => LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1);
   return (
     <label className="mt-3.5 grid grid-cols-[auto_1fr] items-center gap-3" data-atlas="paye-par">
       <span className="text-[14.5px] font-semibold" style={{ color: colors.inkSoft }}>
@@ -709,7 +708,7 @@ function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: Moye
           className="flex min-h-[48px] items-center justify-between gap-2 px-3.5"
           style={{ color: colors.ink, fontSize: "16px" }}
         >
-          <span>{libelle(moyen)}</span>
+          <span>{moyenEnTete(moyen)}</span>
           <svg width="12" height="12" viewBox="0 0 20 20" fill="none">
             <path d="M5 8l5 5 5-5" stroke={colors.muted} strokeWidth="1.8" strokeLinecap="round" />
           </svg>
@@ -724,7 +723,7 @@ function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: Moye
         >
           {MOYENS_PROPOSES.map((m) => (
             <option key={m} value={m}>
-              {libelle(m)}
+              {moyenEnTete(m)}
             </option>
           ))}
         </select>

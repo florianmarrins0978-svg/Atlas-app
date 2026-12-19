@@ -32,6 +32,11 @@ export type MoyenDePaiement = "virement" | "cheque" | "especes" | "carte" | "ava
 export const MOYENS_PROPOSES = ["cheque", "virement", "especes", "carte"] as const satisfies readonly MoyenDePaiement[];
 export type MoyenPropose = (typeof MOYENS_PROPOSES)[number];
 
+/** Un moyen qui a sa tuile et son dessin (`TuilesDuMoyen`). */
+export function estUnMoyenPropose(m: MoyenDePaiement | null): m is MoyenPropose {
+  return (MOYENS_PROPOSES as readonly string[]).includes(m ?? "");
+}
+
 export const LIBELLES_MOYEN: Record<MoyenDePaiement, string> = {
   cheque: "chèque",
   virement: "virement",
@@ -73,6 +78,14 @@ export function especesAuDelaDuPlafond(
  * Un moyen venu du navigateur est-il l'un des nôtres ? La base le refuserait
  * aussi, mais en LEVANT : le refus doit revenir en valeur (`AGENTS.md`).
  */
+/**
+ * « Chèque », « Virement » : le moyen en tête d'un choix ou d'une tuile. Deux
+ * écrans le recopiaient chacun (la facture, Ma TVA) : il vit ici, une fois.
+ */
+export function moyenEnTete(m: MoyenDePaiement): string {
+  return LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1);
+}
+
 export function estUnMoyenDePaiement(m: unknown): m is MoyenDePaiement {
   return typeof m === "string" && Object.hasOwn(LIBELLES_MOYEN, m);
 }
@@ -358,12 +371,26 @@ export function refusDuReglementRecu(
   dejaRecus: readonly Pick<ReglementRecu, "montant">[],
   neuf: { date: string; montant: string }
 ): string | null {
+  const refus = refusDeLaSaisie(neuf);
+  if (refus) return refus;
+  const lu = montantLu(String(neuf.montant));
+  if (lu !== null && depasseLeReste(totalTtc, dejaRecus, lu)) {
+    return `Il ne reste que ${enEuros(netAPayer(totalTtc, dejaRecus))} à recevoir sur cette facture.`;
+  }
+  return null;
+}
+
+/**
+ * Ce qui refuse un règlement quel qu'il soit : un montant illisible, une date
+ * absente. Un acompte noté sur son chantier n'a pas encore de facture, donc
+ * pas de reste à recevoir (sa demande du 19 décembre 2026, « aucune limite ») :
+ * il ne passe que par cette règle-ci.
+ */
+export function refusDeLaSaisie(neuf: { date: string; montant: string }): string | null {
   // Lu par la règle d'un montant tapé, celle avec laquelle le dépôt l'écrit
   // (`montantLu`, vague 2 des doublons) : jugé et écrit au même centime.
-  const lu = montantLu(String(neuf.montant ?? ""));
-  if (lu === null) return "Le montant reçu doit être un nombre positif.";
+  if (montantLu(String(neuf.montant ?? "")) === null) return "Le montant reçu doit être un nombre positif.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) return "La date du règlement manque, ou n'est pas une date.";
-  if (depasseLeReste(totalTtc, dejaRecus, lu)) return `Il ne reste que ${enEuros(netAPayer(totalTtc, dejaRecus))} à recevoir sur cette facture.`;
   return null;
 }
 
