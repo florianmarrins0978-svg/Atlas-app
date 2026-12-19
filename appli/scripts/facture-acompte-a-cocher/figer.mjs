@@ -5,10 +5,9 @@
 // virement a été reçu que l'appli capte que c'est sur ce devis une fois que
 // l'utilisateur l'a accepté il se remet automatiquement »*.
 //
-// Quatre écrans, joués comme lui sur une base d'essai amorcée :
+// Trois écrans, joués comme lui sur une base d'essai amorcée :
 //   · la facture d'un devis à acompte, avec un règlement reçu (la ligne cochée)
 //     puis sans (la ligne attendue) ;
-//   · le choix du moyen de « Facture acquittée », sur une facture partie ;
 //   · la carte « Virement reçu » de l'accueil, puis sa réponse après « Oui ».
 // Usage :
 //   ATLAS_ADRESSE=http://localhost:3000 DATABASE_URL=<rôle propriétaire ou postgres> \
@@ -33,7 +32,7 @@ const f = await ligne(`
   JOIN acomptes_devis a ON a.devis_id = d.id
   JOIN chantiers ch ON ch.id = f.chantier_id JOIN clients c ON c.id = ch.client_id
   WHERE f.statut = 'brouillon' ORDER BY f.created_at DESC LIMIT 1`);
-// Une facture partie, pour le choix du moyen et la carte du virement.
+// Une facture partie, pour la carte du virement.
 const partie = await ligne(`
   SELECT f.id, f.chantier_id, f.total_ttc FROM factures f
   WHERE f.statut = 'emise' AND f.entreprise_id = $1
@@ -87,13 +86,7 @@ try {
   await aller(`/chantiers/${f.chantier_id}/facture`, '[data-atlas="net-a-payer"]');
   await figer("facture-sans");
 
-  // 3. Le choix du moyen, sur une facture partie : « Facture acquittée » le demande.
-  await aller(`/chantiers/${partie.chantier_id}/facture`, '[data-atlas="facture-acquittee"]');
-  await page.locator('[data-atlas="facture-acquittee"]').click();
-  await page.locator('[data-atlas="moyen-du-solde"]').waitFor({ timeout: 30000 });
-  await figer("moyen");
-
-  // 4. L'accueil et sa carte « Virement reçu », au montant de la facture partie.
+  // 3. L'accueil et sa carte « Virement reçu », au montant de la facture partie.
   await base.query(
     `INSERT INTO virements_recus (entreprise_id, cle, jour, montant, payeur, libelle)
      VALUES ($1, 'planche-acompte-' || $2::text, current_date, $3, 'MME GROSPIRON', 'VIR SEPA MME GROSPIRON')
