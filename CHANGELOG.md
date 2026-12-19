@@ -9,9 +9,6 @@ Format : le plus récent en tête.
 ## 2026-12-19
 
 - **La planche de l'acompte qui se coche quand il est reçu** (sa demande du 17 décembre : *« il faudrait que l'acompte soit décocher par défaut ! mais facilement recochable »*), sur sa vraie facture : `appli/soignee/facture-acompte-a-cocher.html`. Lu dans le code : « Règlement reçu » pose l'acompte du devis comme reçu dès l'appui, daté du jour, en chèque (`ReglementsRecus.tsx:129-137`), et la banque ne relie un virement qu'à une facture partie. Proposé : l'acompte du devis arrive décoché, se coche d'un appui avec son moyen, et « Oui » sur un virement relié à l'acompte le coche seul. Rien n'est codé. `docs/lot-acompte-planche.md`.
-
-## 2026-12-19
-
 - **L'Urssaf calculée par Cause : la recherche avant de dessiner** (sa demande du 19 décembre : *« il faut qu'on fasse mieux que eux »*, `docs/lot-urssaf-calcul-automatique.md`). Abby déclare et paie à l'Urssaf pour les auto-entrepreneurs, par l'API Tierce Déclaration ; Indy exclut l'EI en BIC au réel ; Obat, Tolteck et Batappli n'en parlent pas. Les taux de 2026 relus sur le site de l'Urssaf, et le modèle de calcul que l'Urssaf publie (`modele-social` 12.0.0) essayé sur un paysagiste : séparer la fourniture (12,3 %) de la pose (21,2 %) vaut 1 644 € par an sur 5 500 € encaissés par mois. Ce que ça évite : coder des taux recopiés à la main, compter `HT moins main d'œuvre` comme de la vente (le déplacement et l'évacuation sont des services : redressement), et croire le modèle officiel sur la TFC de la première année, qu'il compte à tort. Aucun code touché.
 
 ## 2026-12-17
