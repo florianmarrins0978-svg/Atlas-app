@@ -2,13 +2,13 @@
 
 ## HORS D'UNE LIGNE AUSSI, UN NOMBRE REFUSÉ SE DIT, ET RIEN NE S'EFFACE (17 décembre 2026)
 
-`ARCHITECTURE.md` §728, `docs/lot-prix-negatif-autres-ecrans.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §730, `docs/lot-prix-negatif-autres-ecrans.md`. Avant d'y toucher :
 
 - **une case où se tape un montant lit par `lireLeNombreTape(saisi, quoi, ou)`** (`montant-ecrivable.ts`) ; `ou` vaut `"sur une ligne"` (la phrase propose la croix) ou `"dans une case"`. Jamais une lecture à soi, ni `replace(/[^0-9]/g, "")`. Les quantités n'y sont pas encore (`quantiteTapee`, cas 5 de `docs/doublons-et-rustines.md`) ;
 - **un montant tapé passe par `lireUnMontantTape`** (`import-tarifs.ts`) : `null` pour une case vide ou à zéro, la phrase pour un refus. Le calcul (vide, lecture, centime) vit une fois, dans `lireUnMontantAuCentime` (`montant-ecrivable.ts`). Sans nom de case, elle dit « un montant » : le paiement et l'avoir la prennent telle quelle, jamais par une fonction à eux. `montantLu` en est la forme muette : un tableau importé, ou ce qui a dit son refus avant (la main d'œuvre de la facture). Une case qui la prend et se tait confond « -50 » et une case vide, et c'est ce qui effaçait la grille et la main d'œuvre de la facture ;
 - **un règlement reçu s'écrit par `montantRecuAEcrire`** (`acomptes-facture.ts`) : ses trois portes et ses deux refus (`refusDuReglementRecu`, `refusDuPaiement`). La phrase d'une case vide n'y vit qu'une fois ;
 - **la phrase d'un refus se dit quand la case est quittée**, le bouton suit la frappe : dite à chaque touche, « 12 500 » passe par « « 12 5 » n'est pas un montant. » ;
-- **et ce qui est refusé ne reste pas affiché** : une case que rien en base ne tient (le ticket, le montant reçu en attente et celui de la facture, l'avoir, le jour par homme de la feuille, le prix d'achat d'un fournisseur, le total d'une facture hors de Cause) passe par `useCaseQuiRefuse` (`src/components/atlas/`), qui lui fait reprendre, quittée sur un refus, ce qu'elle portait quand le doigt s'y est posé. Son `poser` est le geste entier de l'écran (la TVA suit le total), son `garder` rend ce que la frappe a changé à côté (la TVA « écrite », la coche d'un repas), et sa phrase passe par la place UNIQUE de l'écran (`dire`) : une phrase par case cachait la seconde sous la première. Une case neuve de ce genre le prend, plutôt qu'un `onBlur` à elle. Elle étale `caseProps` sur son `<input>`, et **chaque bouton qui enregistre ce qu'elle porte prend `vientDeRefuser` dans son `disabled`** : sans lui, le doigt posé sur le bouton quitte la case, la reprise s'y fait, et le bouton enregistre la valeur reprise (une sonde du 18 décembre, `ARCHITECTURE.md` §728). Une case qui reprend sa valeur autrement (le contrat, l'écran Prix du chantier) prend `useJusquAuGesteSuivant`, le même état, sans le recopier. Un autre choix sur l'écran retire la phrase du montant : la dernière dite ne cache pas celle d'un autre refus (l'avoir, « Tout le reste » du paiement) ;
+- **et ce qui est refusé ne reste pas affiché** : une case que rien en base ne tient (le ticket, le montant reçu en attente et celui de la facture, l'avoir, le jour par homme de la feuille, le prix d'achat d'un fournisseur, le total d'une facture hors de Cause) passe par `useCaseQuiRefuse` (`src/components/atlas/`), qui lui fait reprendre, quittée sur un refus, ce qu'elle portait quand le doigt s'y est posé. Son `poser` est le geste entier de l'écran (la TVA suit le total), son `garder` rend ce que la frappe a changé à côté (la TVA « écrite », la coche d'un repas), et sa phrase passe par la place UNIQUE de l'écran (`dire`) : une phrase par case cachait la seconde sous la première. Une case neuve de ce genre le prend, plutôt qu'un `onBlur` à elle. Elle étale `caseProps` sur son `<input>`, et **chaque bouton qui enregistre ce qu'elle porte prend `vientDeRefuser` dans son `disabled`** : sans lui, le doigt posé sur le bouton quitte la case, la reprise s'y fait, et le bouton enregistre la valeur reprise (une sonde du 18 décembre, `ARCHITECTURE.md` §730). Une case qui reprend sa valeur autrement (le contrat, l'écran Prix du chantier) prend `useJusquAuGesteSuivant`, le même état, sans le recopier. Un autre choix sur l'écran retire la phrase du montant : la dernière dite ne cache pas celle d'un autre refus (l'avoir, « Tout le reste » du paiement) ;
 - **un refus n'efface jamais ce qui est en base** : `poserPrixGrille` et `majMainDoeuvreDeFacture` rendent le refus avec ce que la base garde, et l'écran s'y remet. Seule une case VIDÉE efface ;
 - **le ticket d'un achat se juge par `refusDuTicket`** (`achat-tva.ts`), à l'écran et dans l'action : total, taux et TVA ;
 - **un tarif refusé est `PrixDeTarifRefuseError`** (`tarifs.ts`) : l'écran le reçoit en valeur, l'assistant en conflit. Un geste neuf qui écrit un tarif le lit aussi ;
@@ -16,14 +16,39 @@
 
 ## UN NOMBRE DE LIGNE REFUSÉ SE DIT, ET L'ÉCRAN SE REMET SUR LA BASE (17 décembre 2026)
 
-`ARCHITECTURE.md` §727, `docs/lot-prix-negatif-devis.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §729, `docs/lot-prix-negatif-devis.md`. Avant d'y toucher :
 
 - **un nombre de ligne du devis se refuse par `NombreDeLigneRefuseError`** (`lignes-prix.ts`), jamais par `ActionRefuseeError` : celui-là est le refus de droit, qui ne dit pas pourquoi. Une action qui écrit un nombre tapé le rend en valeur (`majLigneAction`), sans quoi l'écran ne lit qu'un identifiant ;
 - **la phrase du refus est `lireLeNombreTape`** (`montant-ecrivable.ts`), pour le devis et la facture ;
 - **une case de ligne s'écrit par `ligneEnCases` / `prixEnCase`, et se remet après un refus par `casesRemisesSurLaBase`** (`src/lib/cases-de-ligne.ts`) : la case ENVOYÉE seule. Le devis remet aussi l'ancien prix barré et le fournisseur, que l'écran efface avant la réponse ;
 - **une retouche dictée passe par la règle de la ligne** (`montantDicte` appelle `nombreDeLigneLu`) : ce qu'aucune ligne ne peut porter n'est pas proposé. Et `appliquerRetouchesAction` relit le refus de `majLigneAction` : un refus arrête les retouches ;
 - **la ligne ouverte ne naît pas d'un chiffre refusé** : tant qu'elle n'est pas en base, `refusDeLaLigneOuverte` dit la phrase du dépôt avant de la créer, et la case reprend `CASES_DE_LA_LIGNE_OUVERTE` (`ligne-ouverte-devis.ts`, devis et facture). Un geste neuf qui écrit la ligne ouverte passe par là ;
-- **le même prix négatif hors des lignes est corrigé le même soir** : la section du dessous.
+- **le même prix négatif hors des lignes est corrigé le même soir** : la section du dessus.
+
+## LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026)
+
+`ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`. Avant d'y toucher :
+
+- **la règle vit dans `globals.css`, une fois** (`.atlas-a-l-encre`) : sur la pièce, `muted` et `inkSoft` valent l'encre de la charte. Un écran ou un texte neuf du devis ou de la facture écrit avec ses teintes habituelles ; il ne recopie pas `colors.ink` ;
+- **la classe se pose au GABARIT de la route, jamais à la racine d'un écran** : `PieceALEncre` est le `layout.tsx` de `chantiers/[id]/devis-complet`, `chantiers/[id]/prix`, `chantiers/[id]/export`, `chantiers/[id]/facture`, `devis/[jeton]` et `factures/[jeton]`. Un écran neuf sous ces routes est à l'encre sans rien faire. Ce qui sort du gabarit l'emporte avec `PieceALEncre` : le portail du bandeau (`DescriptionMiseEnForme.tsx`), l'aperçu du PDF quand `estLePapierDeLaPiece` le dit ;
+- **l'exemple d'une case vide est à l'encre, en italique** : un exemple neuf n'a rien à faire, le sélecteur de la pièce pèse plus que ceux des cases ; un exemple qui n'est pas un `::placeholder` porte `data-atlas="exemple-de-la-description"`, comme celui de la description ;
+- **un gris s'écrit par sa teinte (`colors.muted`, `colors.inkSoft`), jamais par une opacité** : la règle ne reprend que les teintes (`Calendrier.tsx`) ;
+- **ce qui reste à sa couleur** : l'or, le vert pin, un bouton éteint, la barre du bas, « Chargement… » et l'écran d'erreur rendus au-dessus des gabarits (`src/app/loading.tsx`, `src/app/chantiers/[id]/loading.tsx`, `src/app/chantiers/[id]/error.tsx`), les jours passés et de fin de semaine de `MoisCharge.tsx`. `test-devis-facture-a-l-encre-e2e` épargne l'accent, la barre du bas, les icônes, un bouton éteint et un texte plus clair que son fond (l'écriture d'un bouton plein) ; une teinte neuve se décide avec lui avant d'y entrer ;
+- **un écran neuf de la pièce s'ajoute à la liste de la suite**, avec une adresse qui y mène vraiment : elle refuse un écran qui renvoie ailleurs.
+
+## UNE LIGNE DE LA FACTURE SE GLISSE COMME UNE LIGNE DU DEVIS (17 décembre 2026)
+
+`ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`. Avant d'y toucher :
+
+- **une seule règle, par bloc** : `poserLaLigneSurLaFacture` (`src/lib/glisser-une-ligne.ts`) sert l'écran ET `glisserLigneSurLaFacture`. Une ligne du devis ne sort pas du bloc « Le devis » : ne pas la laisser glisser parmi les travaux en plus, le papier la rangerait ailleurs ;
+- **le crochet s'attache une fois à son conteneur** (`useGlisserLesLignes`, effet sur `[conteneur]`) : un bloc qui peut disparaître se met dans un cadre qui, lui, reste (`blocDuDevis`) ;
+- **l'état du geste vit dans le crochet** : il rend `{ glisse, ligneSaisie }`, l'écran ne lui dit que `actif` et `onPoser`. Ne pas remettre d'états ni de rappels dans un écran ; ce que la base écrit après un glissé se calcule par `ecrituresDuGlisse`, pour le devis comme pour la facture ;
+- **le dessin du glissé vit dans `dessinDuGlisse`** : un écran neuf qui glisse l'appelle, il ne le recopie pas ;
+- **le bloc « Le devis » de l'éditeur se range TVA par TVA**, comme le papier (`lignesParBloc`) : un ordre différent poserait la ligne ailleurs que là où il la voit.
+
+## `npm run voir` ÉCHOUE PLUTÔT QUE DE PHOTOGRAPHIER LA PORTE (17 décembre 2026)
+
+`docs/lot-outillage-voir-et-pages.md`. **Un code non nul de `npm run voir` veut dire : l'écran n'a pas été vu.** La commande attend que la connexion aboutisse (l'adresse quitte `/login`) ou que l'écran écrive son refus, franchit les documents à accepter sur le chemin, puis compare l'adresse atteinte à l'adresse demandée : différentes, elle échoue en nommant les deux. **Pas de liste de murs** : la première correction en tenait une, et elle oubliait `/verifier-email`. Avant, sur un serveur froid, elle rendait la porte avec un code 0. **Un script qui se connecte attend ce qu'il affirme, jamais une durée** : le même principe tient déjà `test-connexion-limite-e2e.ts`. Et `md-en-page.mjs` ne prend un tableau que sur sa ligne de séparation, lue par `debutDeTableau` (`scripts/_tableau-markdown.mjs`), la même que le contrôle du document de retour : une ligne en barres sans elle reste du texte, au lieu de bloquer la page. **Un contrôle qui dépose un verdict relève l'empreinte AVANT ses étapes** et n'en dépose aucun si l'arbre a bougé pendant (`test-batterie-solitaire.ts`) : le niveau 2 tamponnait l'arbre d'après jusqu'au 17 décembre.
 
 ## UNE FACTURE EN BROUILLON SE CORRIGE LIGNE PAR LIGNE, DEVIS COMPRIS (17 décembre 2026)
 

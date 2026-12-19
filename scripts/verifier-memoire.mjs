@@ -76,7 +76,7 @@ for (const fichier of FICHIERS) {
   //
   // Ce contrôle ne les empêche pas de naître ; il les fait voir **avant la
   // poussée**, au moment où l'on sait encore lequel est le sien.
-  // `CLAUDE.md` §6, règle B : c'est le nôtre qu'on renumérote, jamais celui de
+  // `CLAUDE.md` §6 : c'est le nôtre qu'on renumérote, jamais celui de
   // `main`, et il s'ajoute à la FIN.
   if (fichier === "ARCHITECTURE.md") {
     // **Les huit doublons DÉJÀ sur `main` au 26 août 2026.** Les renuméroter
@@ -102,7 +102,7 @@ for (const fichier of FICHIERS) {
         problemes.push(
           `ARCHITECTURE.md — le paragraphe §${numero} existe ${combien} fois : ` +
             "une fusion a laissé deux sessions sous le même numéro. Renuméroter LE SIEN " +
-            "(celui qui n'est pas encore sur `main`), et le poser à la fin (`CLAUDE.md` §6, règle B)."
+            "(celui qui n'est pas encore sur `main`), et le poser à la fin (`CLAUDE.md` §6)."
         );
       }
     }

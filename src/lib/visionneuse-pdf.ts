@@ -54,6 +54,18 @@ export function devisAMettreEnPage(fichier: string, couper: unknown): string | n
   return APERCU_DU_DEVIS.exec(fichier)?.[1] ?? null;
 }
 
+const PAPIER_DE_LA_PIECE = /^\/api\/(devis|factures|avoirs)\/[^/]+\/pdf$/;
+
+/**
+ * Le fichier est-il le papier d'un devis, d'une facture ou d'un avoir de
+ * l'artisan ? L'aperçu prend alors la règle de la pièce et s'écrit à l'encre
+ * (`PieceALEncre`, `ARCHITECTURE.md` §728). Un devis REÇU d'un fournisseur
+ * vit à une autre adresse (`visionneuseDuDocumentRecu`) et n'en est pas.
+ */
+export function estLePapierDeLaPiece(fichier: string): boolean {
+  return PAPIER_DE_LA_PIECE.test(fichier.split("?")[0]);
+}
+
 /** Où l'aperçu lit la place de chaque ligne du devis. */
 export function adresseDeLaMiseEnPage(devisId: string): string {
   return `/api/devis/${devisId}/mise-en-page`;

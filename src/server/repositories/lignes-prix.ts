@@ -16,7 +16,7 @@ import { lireLeNombreTape, nombreDeLigneLu, type CaseDeLigne } from "../../lib/m
 import { estLaLigneDeSonEquipe, partsAppliquees, sansLaPartDeSonEquipe, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
-import { poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
+import { ecrituresDuGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { tauxEnBase } from "../../lib/reduction-devis";
 import { formeDuLibelle } from "../../lib/mise-en-forme";
 import {
@@ -496,14 +496,11 @@ export async function glisserLigneDuDevis(
 
     const pose = poserLaLigneGlissee(lignes, ligneId, place, tauxDuDevis, sans);
     if (!pose.change) return false;
-    for (const [rang, l] of pose.lignes.entries()) {
-      const avant = lignes.find((x) => x.id === l.id)!;
-      const nouveauTaux = l.id === ligneId && pose.tauxChange ? { tauxTva: l.tauxTva ?? null } : {};
-      if (avant.ordre === rang && !("tauxTva" in nouveauTaux)) continue;
+    for (const { id, ...ecrit } of ecrituresDuGlisse(lignes, pose, ligneId)) {
       await tx
         .update(lignesPrix)
-        .set({ ordre: rang, ...nouveauTaux, updatedAt: new Date() })
-        .where(and(eq(lignesPrix.id, l.id), eq(lignesPrix.chantierId, chantierId)));
+        .set({ ...ecrit, updatedAt: new Date() })
+        .where(and(eq(lignesPrix.id, id), eq(lignesPrix.chantierId, chantierId)));
     }
     return true;
   });

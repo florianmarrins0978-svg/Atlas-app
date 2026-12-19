@@ -8,7 +8,7 @@
  * pas d'état global : le commit git suffit.
  *
  * **Pourquoi un `git worktree` et pas un `git stash`.** Le dossier de travail
- * peut porter trois sessions (`CLAUDE.md` §1.0) : déplacer `HEAD` ou remiser
+ * peut porter trois sessions (`CLAUDE.md` §1) : déplacer `HEAD` ou remiser
  * l'arbre emporterait le travail des autres. Un second dossier de travail ne
  * déplace rien — même dépôt, même `.git`, un répertoire à part.
  *

@@ -1,7 +1,13 @@
 import { notFound } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
+import PieceALEncre from "@/components/atlas/PieceALEncre";
 import { colors, font } from "@/lib/design-tokens";
-import { adresseDeLaMiseEnPage, devisAMettreEnPage, fichierAccepteParLaVisionneuse } from "@/lib/visionneuse-pdf";
+import {
+  adresseDeLaMiseEnPage,
+  devisAMettreEnPage,
+  estLePapierDeLaPiece,
+  fichierAccepteParLaVisionneuse,
+} from "@/lib/visionneuse-pdf";
 import VisionneusePdf from "./VisionneusePdf";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -35,7 +41,7 @@ export default async function VisionneusePdfPage({
   // en page dit si ce devis et ce rôle le permettent.
   const devisId = devisAMettreEnPage(fichier, params.couper);
 
-  return (
+  const ecran = (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <div className="pb-16">
         <EnTeteEcran
@@ -52,4 +58,7 @@ export default async function VisionneusePdfPage({
       </div>
     </div>
   );
+  // L'écran est partagé par tous les documents ; quand il montre le devis,
+  // la facture ou l'avoir, il est la pièce, et s'écrit à l'encre comme elle.
+  return estLePapierDeLaPiece(fichier) ? <PieceALEncre>{ecran}</PieceALEncre> : ecran;
 }

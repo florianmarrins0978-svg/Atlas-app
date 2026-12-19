@@ -14,6 +14,7 @@ import {
   retirerLignesDeFacture,
   lierEnForfaitSurLaFacture,
   delierLeForfaitDeLaFacture,
+  glisserLigneSurLaFacture,
   type LignesDeFactureApresLeForfait,
   majTitreDeFacture,
   majReferencesChorusFacture,
@@ -34,6 +35,7 @@ import {
   FinChantierImpossibleError,
 } from "@/server/repositories/factures";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
+import { tauxTvaValide } from "@/lib/reduction-devis";
 import type { ArretDuPlafond } from "@/lib/franchise-plafond";
 import {
   poserReglementRecu,
@@ -518,6 +520,34 @@ export async function lierEnForfaitFactureAction(
   } catch (err) {
     logger.error("Forfait de facture non lié", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "Le forfait n'a pas pu être enregistré. Réessayez." };
+  }
+}
+
+/**
+ * Glisser une ligne de la facture en brouillon (sa demande du 17 décembre
+ * 2026, le geste du devis). Le taux se relit ici, comme sur le devis
+ * (`glisserLigneAction`) ; la règle se rejoue en base
+ * (`glisserLigneSurLaFacture`). Un refus revient en mots.
+ */
+export async function glisserLigneDeFactureAction(
+  factureId: string,
+  ligneId: string,
+  taux: string,
+  avant: string | null
+): Promise<{ succes: true } | { succes: false; erreur: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "déplacer une ligne de la facture");
+  const propre = tauxTvaValide(taux);
+  if (typeof ligneId !== "string" || propre === null || (avant !== null && typeof avant !== "string")) {
+    return { succes: false, erreur: "La ligne n'a pas pu être déplacée : rechargez la page." };
+  }
+  try {
+    const r = await glisserLigneSurLaFacture(ctx, factureId, ligneId, { taux: propre, avant });
+    declarerLEcriture();
+    return r.ok ? { succes: true } : { succes: false, erreur: r.raison };
+  } catch (err) {
+    logger.error("Ligne de facture non déplacée", { erreur: err instanceof Error ? err.message : String(err) });
+    return { succes: false, erreur: "La ligne n'a pas pu être déplacée. Réessayez." };
   }
 }
 

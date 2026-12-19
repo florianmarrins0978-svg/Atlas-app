@@ -5,6 +5,7 @@ import {
   CHEMIN_VISIONNEUSE,
   adresseDeLaVisionneuse,
   devisAMettreEnPage,
+  estLePapierDeLaPiece,
   fichierAccepteParLaVisionneuse,
   fichierDemandeALaVisionneuse,
 } from "../src/lib/visionneuse-pdf";
@@ -101,6 +102,31 @@ cas("une facture, un téléchargement ou une adresse fabriquée ne se mettent pa
   assert.equal(devisAMettreEnPage("/api/devis/../factures/x/pdf", "1"), null);
   assert.equal(devisAMettreEnPage(`https://ailleurs.example${DEVIS}`, "1"), null);
   assert.equal(devisAMettreEnPage(DEVIS, ["1"]), null, "un paramètre répété passe pour « 1 »");
+});
+
+// ─── LE PAPIER DE LA PIÈCE S'ÉCRIT À L'ENCRE DANS L'APERÇU ─────────────────
+// Sa demande du 17 décembre 2026 (`ARCHITECTURE.md` §728) : l'aperçu d'un
+// devis, d'une facture ou d'un avoir de l'artisan prend la règle de la pièce.
+// Les autres documents (fiche de sécurité, contrat, dossier du comptable) et
+// un devis REÇU d'un fournisseur gardent l'allure de l'écran partagé.
+
+cas("l'aperçu d'un devis, d'une facture ou d'un avoir est la pièce", () => {
+  for (const fichier of [DEVIS, FACTURE, "/api/avoirs/0d8f7610-534d-44da-9363-f6069d9001e4/pdf", "/api/factures/exemple/pdf"]) {
+    assert.equal(estLePapierDeLaPiece(fichier), true, `${fichier} n'est pas reconnu comme la pièce`);
+  }
+});
+
+cas("un autre document, un devis reçu ou une adresse fabriquée ne sont pas la pièce", () => {
+  for (const fichier of [
+    "/api/contrats/0d8f7610-534d-44da-9363-f6069d9001e4/pdf",
+    "/api/chantiers/0d8f7610-534d-44da-9363-f6069d9001e4/feuille/pdf",
+    "/reglages/fournisseurs/devis/0d8f7610-534d-44da-9363-f6069d9001e4/pdf",
+    "/api/devis/../contrats/x/pdf",
+    "/api/devis/x/y/pdf",
+    `https://ailleurs.example${DEVIS}`,
+  ]) {
+    assert.equal(estLePapierDeLaPiece(fichier), false, `${fichier} passe pour la pièce`);
+  }
 });
 
 // ─── CE QUE pdf.js EXIGE DU NAVIGATEUR DU CLIENT ───────────────────────────

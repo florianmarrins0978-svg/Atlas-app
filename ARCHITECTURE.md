@@ -41679,7 +41679,7 @@ s'y branche désormais au lieu d'écrire la sienne :
 | La règle | Son seul fichier | Ce qui l'appelle au lieu de la recopier |
 |---|---|---|
 | le montant d'une ligne | `montantDeLaLigne`, `src/lib/montant-de-ligne.ts` | l'écran du devis complet, la dictée, la reprise des prix |
-| un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` ; tapé dans une case qui dit son refus, `lireUnMontantTape` (même fichier, §728) | les tarifs, les pièces importées ; et, depuis le 17 décembre au soir, par `lireUnMontantTape` : les fournisseurs, les factures hors Cause, la grille, la feuille de main d'œuvre |
+| un montant écrit (tableur, devis reçu, pièce importée, prix tapé) | `montantLu`, `src/lib/import-tarifs.ts` ; tapé dans une case qui dit son refus, `lireUnMontantTape` (même fichier, §730) | les tarifs, les pièces importées ; et, depuis le 17 décembre au soir, par `lireUnMontantTape` : les fournisseurs, les factures hors Cause, la grille, la feuille de main d'œuvre |
 | une adresse coupée en rue, code postal et ville | `adresseEnParties`, `src/lib/adresses.ts` (venue de `facture-x.ts`) | Factur-X, la lettre de relance, l'attestation fiscale, les jours travaillés |
 | l'acompte d'un devis en euros | `echeancierDevis`, `src/lib/acomptes-devis.ts` | la ligne des totaux, les phrases sous les notes, et la phrase du réglage sans échéancier |
 | la phrase d'un acompte (« 30 % à la signature ») | `phrasesAcomptes`, et `phrasesDuReglage` pour le réglage seul, `src/lib/acomptes-devis.ts` | le devis (écran, PDF, aperçu des Réglages) et la facture née sans devis |
@@ -41803,7 +41803,7 @@ d'avant.
 
 **Ce que la correction a supprimé, ou fondu.** Quatre écritures de la même
 normalisation (« 11,57 », un prix jamais posé reste vide) deviennent une
-seule, `commeALEcran` (devenue `ligneEnCases`, §727) : comparées entre elles, deux écritures du même chiffre
+seule, `commeALEcran` (devenue `ligneEnCases`, §729) : comparées entre elles, deux écritures du même chiffre
 se seraient lues comme un changement. Les trois ajouts de ligne de l'écran
 passent par `avecLaLigne` : la ligne n'entre qu'une fois, que le rendu neuf
 l'ait apportée avant la réponse du geste ou non.
@@ -41884,6 +41884,19 @@ l'entreprise quittée avec un espace final est donc dans ce cas ; rien ne s'y
 perd, la case garde ce qu'il a tapé. Les autres écrans qui sèment
 un état depuis le serveur (le planning, par exemple) n'ont pas été touchés :
 le crochet est prêt pour eux, et c'est inscrit dans `TODO.md`.
+
+**Une suite lit l'écran en l'attendant (18 décembre 2026).** Next.js rend le
+résultat d'une action AVANT de poser l'écran neuf que `declarerLEcriture` a
+demandé (`server-action-reducer.js:258`), et le pose dans une transition
+(`sequential-call-server.js:27`, `app-router-instance.js:129`). Lue à
+l'instant de la croix de l'assistant, la case du téléphone était encore vide
+une fois sur six sur `main` (une sonde de six tours) : la suite rougissait sans
+défaut du produit, et ailleurs une pause fixe de 500 ms cachait la même course.
+Toute lecture de l'écran y passe désormais par `surLEcran`, l'attente bornée de
+la base serrée à deux secondes : au-delà, il aurait le temps de toucher la case
+et d'y renvoyer l'ancienne valeur. Une case qui ne suit pas rougit toujours (vu
+sur l'en-tête semé une fois). `docs/lot-devis-facture-a-l-encre.md`, « Les
+suites jouées » ; les autres suites, à trier (`TODO.md`).
 
 ## §721 : Une image entre dans un PDF par une seule porte, qui la lit au bon octet
 
@@ -42049,8 +42062,8 @@ dessus et n'ajoutent que leurs bornes :
 | | ce qu'il ajoute |
 |---|---|
 | `nombreSaisi` | un nombre pour l'écran du devis (quantité, prix de ligne, remise négative) ; ce qui ne se lit pas y vaut encore 0, sans refus visible |
-| `montantLu` (`import-tarifs.ts`) | un prix : positif, deux décimales ; depuis §728, la forme muette de `lireUnMontantTape`, sous le plafond d'une ligne (99 999 999,99 €) |
-| `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux ; depuis §728, un négatif ne s'y lit plus (`refusDuTicket` en dit la phrase) |
+| `montantLu` (`import-tarifs.ts`) | un prix : positif, deux décimales ; depuis §730, la forme muette de `lireUnMontantTape`, sous le plafond d'une ligne (99 999 999,99 €) |
+| `montantSaisi` (`achat-tva.ts`) | un ticket : deux décimales, et le « % » final du champ du taux ; depuis §730, un négatif ne s'y lit plus (`refusDuTicket` en dit la phrase) |
 | `nombreDeLigneLu` (`montant-ecrivable.ts`) | un nombre de ligne de devis venu d'une requête : positif ou nul, sous ce que la colonne tient ; il rend ce qu'il a lu, et le dépôt des lignes écrit ce nombre-là |
 | `ligneOuverteAEcrire` (`ligne-ouverte-devis.ts`) | rien : la ligne ouverte d'un devis vide naît dès qu'un prix ou une quantité se lit |
 
@@ -42069,7 +42082,7 @@ lui-même, le temps d'une règle des taux (`tauxLu`, cas 5 de l'inventaire).
 **Ce qui s'écrit est ce qui a été lu.** Un refus qui lit en décimal et une
 écriture qui relit en nombre à virgule ne parlent pas du même montant. Le
 paiement d'une facture lit une fois par `montantRecuAEcrire` (depuis le 18
-décembre, sur `lireUnMontantTape`, §728), refuse sur cette valeur,
+décembre, sur `lireUnMontantTape`, §730), refuse sur cette valeur,
 et l'écrit telle quelle ; l'écran lit de même pour son bouton, « Tout le
 reste » et le plafond des espèces. Une ligne de devis aussi : son contrôle
 lisait par `Number()` et son montant par `chiffreCanonique`, si bien qu'après
@@ -42107,7 +42120,7 @@ ses `toFixed(2)`, les trois divisions en nombre à virgule de
 **Ce qui reste à part**, et que l'inventaire tient : des lecteurs d'un montant
 (`montantEcrivable`, `capitalEnBase`, `montantDicte`,
 la quantité du devis d'arrosage…, `montantMainDoeuvreValide` et la saisie de
-`RepartirLaMainOeuvre` ramenés le 17 décembre au soir, §728), six d'un taux, quatorze d'une quantité (dont
+`RepartirLaMainOeuvre` ramenés le 17 décembre au soir, §730), six d'un taux, quatorze d'une quantité (dont
 `quantiteTapee`, qui colle encore les chiffres), les trois `nombre` des
 lectures de l'IA (`docs/doublons-et-rustines.md`, cas 5), et la correction
 d'une ligne de facture, qui lit par `chiffreCanonique` sans les bornes d'une
@@ -42277,7 +42290,7 @@ pourquoi elle refuse, `lireLeNombreDeLigne` (illisible, négatif, démesuré), e
 `nombreDeLigneLu` la reprend : `majLigneDeFacture` lit la quantité et le prix
 par elle, et dit le cas avec ses mots (« Un prix ne se tape pas en négatif :
 retirez plutôt la ligne avec sa croix. » ; la phrase vit depuis dans
-`lireLeNombreTape`, commune au devis, §727). Le cas se redéduisait par le signe
+`lireLeNombreTape`, commune au devis, §729). Le cas se redéduisait par le signe
 à côté de la règle : la revue l'a vu. Elle refuse aussi le démesuré, que
 PostgreSQL rendait en erreur 500. Une ligne négative déjà en base
 n'est pas réécrite : elle se retire par sa croix.
@@ -42323,7 +42336,162 @@ navigateur, vu rouge 5 fois sur 6 sur le code d'avant), et en base
 `test-facture-sans-devis-db.ts`, `test-bloc-de-la-ligne.ts`. Le détail du lot :
 `docs/lot-corriger-la-facture.md`.
 
-## §727 : Un nombre de ligne refusé se dit, et l'écran se remet sur la base
+## §727 : Une ligne de la facture se glisse comme une ligne du devis, bloc par bloc
+
+**Sa demande du 17 décembre 2026, mot pour mot :** *« on doit comme pour un
+devis pouvoir écrire en gras souligner ect le même bandeau que pour le devis,
+et pouvoir déplacer les cases en restant appuyer dessus, enfaite il faut faire
+exactement la même chose que pour les devis tout pareil »*.
+
+Le bandeau existait déjà sur « Modifier la facture » (`DescriptionMiseEnForme`
+dans `rangee()`, vu à l'écran) : rien n'y a changé. Le glissé, lui, manquait.
+
+### Une seule règle, appliquée au bloc de la ligne
+
+| | où |
+|---|---|
+| la règle | `poserLaLigneSurLaFacture` et `placeSurLaFacture` (`src/lib/glisser-une-ligne.ts`) : `poserLaLigneGlissee`, la règle du devis, appliquée au seul bloc de la ligne (`ligneDuDevis`) ; l'autre bloc garde ses rangs |
+| la base | `glisserLigneSurLaFacture` (`src/server/repositories/factures.ts`) : relit les lignes, rejoue la même règle, renumérote `ordre` ; garde `factureEncoreEnBrouillon` |
+| l'écran | `TravauxSupplementairesClient.tsx` : `useGlisserLesLignes` une fois par bloc, chacun dans un cadre permanent (le crochet s'attache une fois à son conteneur : un cadre qui disparaît après « tout retirer » le laisserait sourd au retour) |
+| le dessin | `dessinDuGlisse` (`src/components/atlas/useGlisserLesLignes.ts`), sorti de l'écran du devis : les deux écrans l'appellent |
+
+**Pourquoi un geste par bloc.** Le papier sépare « Le devis » de ce qui s'y
+ajoute (`lignesParBloc`, par `supplement`) : une ligne du devis glissée parmi
+les travaux en plus aurait changé de bloc sur la pièce du client. Elle reste
+donc au devis, à son taux. Un travail en plus, ou toute ligne d'une facture
+sans devis, va jusque dans l'autre TVA et en prend le taux, comme sur le devis.
+Sans TVA, la ligne change de place, jamais de taux.
+
+**Le bloc « Le devis » de l'éditeur se range TVA par TVA**, comme le papier et
+l'écran « Facture » : il suivait l'ordre brut des rangs, et une ligne glissée
+se serait posée ailleurs que là où il la voyait.
+
+**Ce qui n'a pas été porté.** Sur le devis, la ligne tenue sans bouger ouvre
+« Déplacer cette ligne » ; sur la facture, rien ne s'ouvre. Le glissé fait déjà
+ce que fait la feuille, et la porter demandait de la sortir de l'écran du devis
+(`TODO.md`, sa décision).
+
+**Le lien du courriel**, troisième point de la même demande : le bouton
+« E-mail » ouvre sa messagerie par `mailto:` (`lienTransmission`,
+`src/lib/message-client.ts`), qui ne porte que du texte ; c'est sa messagerie
+qui décide d'en faire un lien. Le constat et sa racine sont ceux du
+20 septembre 2026 (`docs/A-FAIRE.md` §16) : la pièce part de Cause, par Brevo,
+avec un vrai bouton. Décidé ce jour-là, bloqué par le nom de domaine, débloqué
+le 4 décembre. C'est un lot à part (il change ce que fait le bouton « E-mail »,
+donc une planche d'abord) ; ne pas le lui redemander.
+
+**Ce que la revue a fait sortir** (le détail : le document du lot). La boucle
+d'écriture après un glissé était écrite deux fois (devis, facture) : elle vit
+dans `ecrituresDuGlisse`. L'état du geste (la ligne en main, la ligne sous le
+doigt, six rappels, le recalage) était recopié dans les deux écrans : il vit
+dans `useGlisserLesLignes`, qui le rend ; l'écran ne dit que `actif` et
+`onPoser`. Le numéro lu à voix haute repartait de 1 à chaque TVA du bloc
+« En plus » : les deux blocs comptent par `numeroDansLeBloc`.
+
+**Ce qui le tient.** `scripts/test-glisser-une-ligne.ts` (la règle, rouge
+d'abord), `scripts/test-glisser-ligne-facture-db.ts` (la base sous
+`atlas_app`, vue rouge en remplaçant la règle par celle du devis seul),
+`scripts/test-glisser-ligne-facture-e2e.ts` (souris et doigt, vu rouge 8 fois
+sur 9 sur l'écran d'avant), la fiche `facture-ligne-deplacer` du mode d'emploi.
+Le détail du lot : `docs/lot-facture-comme-le-devis.md`.
+
+## §728 : Le devis et la facture s'écrivent à l'encre, l'écran comme le papier
+
+**Sa demande du 17 décembre 2026 :** *« pour la facture et le devis il faut
+que tout soit écrit en noir minimum rien en gris »*.
+
+**Ce qui a été mesuré, pas supposé.** Le papier l'était déjà : les PDF du devis
+et de la facture ne portent que deux couleurs de texte, l'encre `#1c1c1a` et
+l'or `#b98b47` (§378, `teintesDe`). Les écrans, non : « Qté », « Prix
+unitaire HT », « Total HT », « Règlements reçus », « Devis nº »
+s'écrivaient en `colors.muted` (`#8a8578`) ou `colors.inkSoft` (`#4a4a44`),
+161 lignes dans 38 fichiers des six routes de la pièce, sans compter les
+composants partagés qu'elles montent, et l'exemple d'une case vide prenait le
+gris du navigateur.
+
+**La règle vit une fois, dans `globals.css`** (`.atlas-a-l-encre`) : sur la
+pièce, `--atlas-muted`, `--atlas-inkSoft` et `--muted` valent l'encre de la
+charte posée. C'est le geste des chartes (`variablesCharte`) réduit à deux
+teintes, donc sur Nuit et Sylve le texte suit l'encre claire. Les écrans
+gardent leurs noms de teinte : recopier 164 `colors.ink` aurait laissé la
+règle nulle part, et la case suivante l'aurait oubliée. Le jour où il veut une
+nuance, elle se repose là.
+
+**Où elle est posée : au GABARIT de la route, jamais à la racine d'un écran.**
+`PieceALEncre` (`src/components/atlas/PieceALEncre.tsx`, une boîte
+`display: contents` qui ne pèse rien dans la mise en page) est le `layout.tsx`
+de six routes : `chantiers/[id]/devis-complet`, `chantiers/[id]/prix` (les
+prix du devis), `chantiers/[id]/export` (le devis parti), `chantiers/[id]/facture` (la facture et tous ses écrans :
+paiement, avoir, impayé, non payée, mise en demeure, « Facture » des ajouts),
+`devis/[jeton]` et `factures/[jeton]` (les deux pages du client, retour et
+lien périmé compris). La première version posait la classe à la racine de
+cinq écrans : la revue a trouvé le devis parti, six écrans de la facture et
+l'écran de retour du client restés gris, parce qu'un écran neuf ou un écran
+rendu à côté de la racine échappait à une liste tenue à la main ; la seconde
+revue a trouvé l'écran « Prix ». Le gabarit couvre ce qui naîtra sous la
+route.
+
+Deux choses sortent du gabarit et emportent la règle : le bandeau de mise en
+forme, monté par un portail sur `body` (`DescriptionMiseEnForme.tsx`), et
+l'aperçu du PDF, qui vit sous `/documents/pdf` et ne devient la pièce que
+lorsqu'il montre un devis, une facture ou un avoir de l'artisan
+(`estLePapierDeLaPiece`, `src/lib/visionneuse-pdf.ts`). Un devis REÇU d'un
+fournisseur n'en est pas.
+
+**La miniature des Réglages dit ce que le papier portera** : « Adresse, SIRET,
+téléphone », « n° » et le trait qui tient la place d'un montant y passent de
+`encreDouce` à `encre` (`src/app/reglages/documents/pieces.tsx`), comme sur le
+papier ; l'encre douce reste au filet sous chaque ligne, que le papier trace
+aussi en clair (`traitClair`).
+
+**Un gris s'écrit par sa teinte, jamais par une opacité.** La règle ne
+reprend que `muted` et `inkSoft` ; le calendrier que le client ouvre pour
+proposer une autre date écrivait ses initiales et la phrase des jours barrés
+en `opacity-45` et `opacity-55`, hors d'atteinte. Ils passent à `colors.muted`
+(`Calendrier.tsx`) : à l'encre sur la pièce, le même gris doux ailleurs (les
+dates du mois d'un contrat). Une opacité reste ce qu'elle dit : un état, un
+jour barré, un bouton éteint.
+
+**L'exemple d'une case vide passe à l'encre, en italique**, qu'il soit le
+`::placeholder` d'une case ou le texte posé sur la description vide
+(`data-atlas="exemple-de-la-description"`, `DescriptionMiseEnForme.tsx`) : sa
+règle du 24 novembre 2026, *« ce que tu veux faire ressortir, soit tu modifies la
+police, soit tu mets en gras »*. Le sélecteur pèse (0,1,2), plus que
+`.atlas-case::placeholder` et `.atlas-recherche::placeholder` (0,1,1).
+
+**Ce qui ne bouge pas** : l'or et le vert pin (ses couleurs, pas des gris,
+comme au §378), un bouton éteint (en noir il aurait l'air appuyable), la barre
+du bas (montée par `CadreApplication`, au-dessus des gabarits),
+« Chargement… » de `src/app/chantiers/[id]/loading.tsx` et de
+`src/app/loading.tsx` (celui des pages du client), et l'écran d'erreur de
+`src/app/chantiers/[id]/error.tsx` (au-dessus aussi, et d'une seconde), et les
+jours de fin de semaine et les jours passés de la feuille d'envoi
+(`MoisCharge.tsx`), pâles comme un bouton éteint : un état du jour, dans un
+composant partagé, qui demande une planche s'il le veut autrement.
+
+**Ce que la règle change sans le chercher**, dans les composants partagés que
+la pièce monte : le trait d'un cerne (`FlecheRetour`), une bordure
+(`RepartirLaMainOeuvre`) passent à l'encre ; et dans `ChoixCanal`, l'onglet
+actif ne se distingue plus que par son trait d'or, puisque l'inactif n'est
+plus gris.
+
+**Ce que la correction a supprimé** : la classe posée à la racine de cinq
+écrans et sur `BandeauMiseEnForme` (la première version), remplacée par les
+six gabarits ; les deux opacités du calendrier ; deux commentaires faux de
+`document-commun.ts` (« l'acompte en gris »). Aucune couche ne compensait le
+gris.
+
+**Ce qui le tient.** `scripts/test-devis-facture-a-l-encre-e2e.ts` lit ce que
+le navigateur peint (couleur, opacité, fond) sur dix-sept écrans, dans le
+calendrier du client, dans le bandeau liste des polices ouverte, dans la miniature des Réglages et dans la barre
+d'un aperçu de devis touché, et refuse tout gris par la règle de `estGris`
+(`scripts/_couleurs-du-texte-pdf.ts`) ; il refuse aussi un écran qui renvoie
+ailleurs. Vu rouge avant chaque pose. Côté papier, `test-devis-pdf.ts` et
+`test-facture-pdf.ts` refusent un texte gris, acomptes et remise compris, vus
+rouges en remettant l'ancienne étiquette `#6b6b5c`. Le détail du lot :
+`docs/lot-devis-facture-a-l-encre.md`.
+
+## §729 : Un nombre de ligne refusé se dit, et l'écran se remet sur la base
 
 **Sa demande du 17 décembre 2026 :** *« Un prix négatif doit être refusé et
 pas affiché. »* Sur le devis, « -50 » tapé dans un prix était refusé par la
@@ -42376,7 +42544,7 @@ la ligne, et sa phrase cite ce qui a été tapé.
 **Ce qui n'était pas dans ce lot.** Le même prix négatif passait ailleurs,
 hors des lignes : un achat de TVA s'enregistrait à -50 €, la main d'œuvre
 d'une facture et la grille de prix effaçaient leur montant, Mes tarifs le
-gardait dans sa case. Corrigé le même soir, dans un lot à part : §728.
+gardait dans sa case. Corrigé le même soir, dans un lot à part : §730.
 
 **Ce qui le tient.** `test-devis-a-la-main-e2e`, `test-case-du-prix-e2e`,
 `test-ligne-ouverte-devis-e2e` et `test-ligne-ouverte-facture-e2e` (vus
@@ -42385,7 +42553,7 @@ garde ; une retouche fabriquée arrête les retouches, vue rouge),
 `test-retouches-devis`, `test-case-du-prix`, `test-ligne-ouverte-devis`. Le
 détail : `docs/lot-prix-negatif-devis.md`.
 
-## §728 : Hors d'une ligne aussi, un nombre refusé se dit, et rien ne s'efface
+## §730 : Hors d'une ligne aussi, un nombre refusé se dit, et rien ne s'efface
 
 **Sa demande du 17 décembre 2026 :** *« Huit autres écrans acceptent encore
 un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. »*

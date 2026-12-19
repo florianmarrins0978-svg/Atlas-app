@@ -1324,8 +1324,9 @@ export type OptionsDocument = {
   /** Le titre qu'il a donné, en italique sous DEVIS ou FACTURE. Vide : rien. */
   titreLibre?: string | null;
   /**
-   * Sous le Total TTC. `doux` : l'acompte, en gris ; `grand` : le reste à
-   * régler ou le net à payer, dans la fonte du Total TTC, montant en gras.
+   * Sous le Total TTC. `doux` : l'acompte, à l'encre en plus petit (le gris
+   * est parti le 17 septembre 2026, §378) ; `grand` : le reste à régler ou le
+   * net à payer, dans la fonte du Total TTC, montant en gras.
    */
   apresTotal?: { libelle: string; montant: string; style?: "doux" | "grand" }[];
   /**
@@ -2108,8 +2109,9 @@ async function composerUneFois(
     police: ctx.serifGras,
   });
 
-  // Sous le total : les acomptes en gris, puis le reste à régler ou le net à
-  // payer dans la fonte du Total TTC — sa planche du 14 septembre 2026.
+  // Sous le total : les acomptes en plus petit, à l'encre comme tout le papier
+  // (§378), puis le reste à régler ou le net à payer dans la fonte du Total
+  // TTC — sa planche du 14 septembre 2026.
   if (apresTotal.length) {
     y -= 20;
     for (const ligne of apresTotal) {

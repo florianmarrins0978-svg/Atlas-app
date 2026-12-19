@@ -417,13 +417,17 @@ export function Feuille({
         </div>
       )}
       <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
-      <p className="mt-[3px] text-[13px]" style={{ color: encreDouce }}>
+      {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
+          (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
+          17 septembre 2026, §378) : en encre douce, la miniature annonçait un
+          gris que le devis n'a pas (§728). L'encre douce reste aux filets. */}
+      <p className="mt-[3px] text-[13px]" style={{ color: encre }}>
         Adresse, SIRET, téléphone
       </p>
       <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
       <p className="flex items-baseline justify-between gap-3">
         <span className="text-[15px] tracking-[0.2em]">DEVIS</span>
-        <span className="text-[13px]" style={{ color: encreDouce, fontVariantNumeric: "tabular-nums" }}>
+        <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
           n° {numero}
         </span>
       </p>
@@ -437,8 +441,9 @@ export function Feuille({
           style={{ boxShadow: `inset 0 -1px 0 ${voile(encreDouce, 0.45)}` }}
         >
           <span>{l}</span>
-          {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. */}
-          <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encreDouce }} />
+          {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. Il tient
+              la place d'un montant, que le papier écrit à l'encre. */}
+          <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encre }} />
         </div>
       ))}
       {/* **Le total reste à l'ENCRE, et c'est ce que le PDF fait.** Il a été
