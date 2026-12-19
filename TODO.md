@@ -1,5 +1,18 @@
 # Prochaines tâches
 
+## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : DESSIN CHOISI, À CODER
+
+`docs/lot-acomptes-au-fil-du-chantier.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.
+
+| | |
+|---|---|
+| fait | la planche sur ses vrais écrans : « Les acomptes » dans la feuille du chantier au planning, notés un à un (montant, jour, quatre tuiles), corrigés ou retirés ; la banque qui lit « Chèque déposé » dans son libellé et relie la remise au chèque noté ; la facture qui les reprend cochés. Rien n'est codé |
+| son choix | « Très bien code ça pas de batterie » (19 décembre), devant les captures du chemin |
+| ses réponses du 19 décembre | « aucune limite d'acompte sur un devis ou sur une facture » ; l'erreur de la planche (l'acompte noté absent de sa facture figée) ne se corrige pas, « tant que ça fonctionnera dans l'appli » |
+| à son comptable | au régime des débits, la TVA d'un acompte reçu avant la facture |
+| à coder | **la suite navigateur d'abord, partie de son geste** : noter un acompte au planning, « Créer la facture », l'acompte y est coché et le net baisse ; la limite de trois du devis levée (`ACOMPTES_MAX`, `acomptes-devis.ts:54` ; refus `devis.ts:623`), le nom des moments au-delà du troisième dessiné d'abord ; une table des acomptes notés, rattachée au chantier (deux temps) ; **Ma TVA qui les compte le mois où ils sont reçus** (aujourd'hui elle ne lit que les factures émises, `paiements-facture.ts:162`) ; le moyen de la banque lu dans son libellé à la place de `moyen: "virement"` d'office (`banque.ts:256`, et `:559, :600` sur `lot/acompte-decoche`) ; la remise reliée à l'acompte noté du même montant |
+| à regarder avant de coder | un chantier commencé bascule en « fini » dès le lendemain (`onglet-chantier.ts:56`) : où se trouve un chantier de six mois au troisième mois ? Lu, pas regardé |
+
 ## ⏳ L'ACOMPTE SE COCHE QUAND IL EST REÇU (19 décembre 2026) : CODÉ SUR `lot/acompte-decoche`, ATTEND SON « OUI » À LA BATTERIE
 
 `ARCHITECTURE.md` §729, `docs/lot-acompte-coche.md`, `docs/lot-solde-en-tuiles.md`, la planche `appli/soignee/facture-acompte-a-cocher.html` (feuille A).
