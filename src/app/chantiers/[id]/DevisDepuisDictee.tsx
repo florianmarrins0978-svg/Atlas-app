@@ -10,6 +10,7 @@ import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import { choixDeDepart } from "@/components/atlas/RepartirLaMainOeuvre";
 import MainOeuvreDeLaDictee from "./MainOeuvreDeLaDictee";
+import { useJusquAuGesteSuivant } from "@/components/atlas/useCaseQuiRefuse";
 
 // Le geste unique : de la dictée au devis.
 //
@@ -497,6 +498,10 @@ function QuestionsChiffrage({
     Object.fromEntries(questions.filter((q) => q.mainOeuvre).map((q) => [q.id, choixDeDepart(q.mainOeuvre!)]))
   );
   const [envoi, setEnvoi] = useState(false);
+  // La quantité d'un partenaire quittée sur un refus, en touchant
+  // « Continuer », ne part pas : la case reprend sa valeur d'avant, et ce
+  // geste-là l'aurait envoyée sans qu'il voie la phrase (`useCaseQuiRefuse`).
+  const apresUnRefus = useJusquAuGesteSuivant();
 
   const toutesRepondues = questions.every((q) => (reponses[q.id] ?? "").trim() !== "");
 
@@ -560,6 +565,7 @@ function QuestionsChiffrage({
                 mainOeuvre={q.mainOeuvre}
                 valeur={reponses[q.id] ?? ""}
                 onChange={(v) => setReponses((r) => ({ ...r, [q.id]: v }))}
+                apresUnRefus={apresUnRefus}
               />
             ) : (
               <>
@@ -624,7 +630,7 @@ function QuestionsChiffrage({
       <button
         type="button"
         onClick={valider}
-        disabled={envoi}
+        disabled={envoi || apresUnRefus.actif}
         className="atlas-plein mt-5 w-full rounded-full py-3 text-[15px] font-medium disabled:opacity-40"
         style={{ backgroundColor: colors.plein, color: colors.cream }}
       >

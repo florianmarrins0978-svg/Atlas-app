@@ -7,7 +7,7 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, refusDuTicket, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
@@ -67,7 +67,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   if (refusDesNombres) return { ok: false, raison: refusDesNombres };
 
   const totalTtc = montantSaisi(String(formData.get("totalTtc") ?? ""));
-  const tauxTva = montantSaisi(String(formData.get("tauxTva") ?? ""));
+  const tauxTva = tauxSaisi(String(formData.get("tauxTva") ?? ""));
   // La TVA ÉCRITE SUR LE TICKET. Ce qui en compte se calcule au dépôt, par la
   // règle (`recuperation`) : le navigateur ne dit jamais ce qui se déduit.
   // Vide sous un total : un ticket sans TVA (`tvaDuTicket`).

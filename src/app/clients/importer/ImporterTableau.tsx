@@ -173,7 +173,8 @@ export default function ImporterTableau({
       return;
     }
     if (!r.rangees) {
-      setEnvoi({ quoi: "refus", raison: `Ces ${nombre(r.dejaLa ?? aRanger)} pièces sont déjà dans Cause : rien de nouveau à ranger.` });
+      const deja = r.dejaLa ?? aRanger;
+      setEnvoi({ quoi: "refus", raison: deja > 1 ? `Ces ${nombre(deja)} pièces sont déjà dans Cause : rien de nouveau à ranger.` : "Cette pièce est déjà dans Cause : rien de nouveau à ranger." });
       return;
     }
     // « N documents rangés », et « Annuler », sur Vos clients (`BandeImport`).
@@ -185,6 +186,7 @@ export default function ImporterTableau({
   const sansQuestion = groupes.filter((g) => !g.conflit);
   const montres = sansQuestion.slice(0, MONTRES);
   const autres = sansQuestion.slice(MONTRES);
+  const piecesDesAutres = autres.reduce((t, g) => t + g.lignes.length, 0);
 
   return (
     <section className="mx-[26px] mt-[10px] pb-[110px]" data-atlas="import-tableau">
@@ -192,10 +194,10 @@ export default function ImporterTableau({
         {lot.quoi === "pdf" ? lot.nom : lot.fichier.name}
       </p>
       <p className="mt-[6px] text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-        {/* Ce qu'un rangement a laissé revient ici : parfois un seul document. */}
+        {/* Ce qu'un rangement a laissé revient ici : parfois un seul document, ou un tableau d'une seule ligne (« 1 lignes lues », la revue des oublis du 19 décembre 2026). */}
         {lot.quoi === "pdf"
           ? `${nombre(lot.pieces.length)} document${lot.pieces.length > 1 ? "s" : ""} lu${lot.pieces.length > 1 ? "s" : ""}`
-          : `${nombre(grille.length - 1)} lignes lues`}
+          : `${nombre(grille.length - 1)} ligne${grille.length - 1 > 1 ? "s" : ""} lue${grille.length - 1 > 1 ? "s" : ""}`}
       </p>
 
       {!lecture && (
@@ -366,7 +368,7 @@ export default function ImporterTableau({
           </div>
           {autres.length > 0 && (
             <p className="mt-[14px] text-[14.5px]" style={{ color: colors.inkSoft }}>
-              Et {nombre(autres.length)} autres clients, {nombre(autres.reduce((t, g) => t + g.lignes.length, 0))} pièces.
+              Et {nombre(autres.length)} autre{autres.length > 1 ? "s" : ""} client{autres.length > 1 ? "s" : ""}, {nombre(piecesDesAutres)} pièce{piecesDesAutres > 1 ? "s" : ""}.
             </p>
           )}
           {plan?.ok && plan.aPart > 0 && (

@@ -99,6 +99,17 @@ async function main() {
     assert.equal(await refus({ qui: "partenaire", prixId: journee.id, quantite: 1, margeTapee: "250" }), "Au-delà de 200 %, vérifiez le chiffre.");
   });
 
+  // La règle de la case et du calcul de l'écran (`quantiteAdmise`, la revue
+  // des oublis du 19 décembre 2026) : 0,001 heure passait ici pour une
+  // quantité, et la ligne s'écrivait à zéro heure.
+  await test("une quantité arrondie à zéro, ou au-delà de ce que la case porte : refusée en mots", async () => {
+    for (const quantite of [0, -1, 0.001, 100000, Number.NaN]) {
+      assert.equal(await refus({ qui: "partenaire", prixId: heure.id, quantite, margeTapee: "10" }), "Écrivez une quantité au-dessus de zéro.", `${quantite} accepté`);
+    }
+    const l = await ligne({ qui: "partenaire", prixId: heure.id, quantite: 2.555, margeTapee: "10" });
+    assert.equal(l.quantite, "2.56", "la ligne ne porte pas la quantité que l'écran montre");
+  });
+
   await test("des gars qui ne se lisent pas : refusés, jamais arrondis", async () => {
     for (const hommes of [0, -2, 1.5, 100, Number.NaN]) {
       assert.match(await refus({ qui: "partenaire", prixId: journee.id, quantite: 1, hommes, margeTapee: "20" }), /nombre d'hommes/, `${hommes} accepté`);

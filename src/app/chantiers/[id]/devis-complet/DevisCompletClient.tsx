@@ -949,8 +949,8 @@ export default function DevisCompletClient(props: Props) {
    * ═══════════════════════════════════════════════════════════════════════
    * **LA VALEUR VIENT DU CHAMP, PLUS D'UN RENDU.** Le DOM porte déjà ce qui a
    * été tapé au moment où l'on quitte le champ : c'est la seule source qui ne
-   * puisse pas être en retard. Le reste de la ligne continue de venir de
-   * l'état — seul le champ qu'on quitte a pu changer sans être encore rendu.
+   * puisse pas être en retard. Et seul ce champ part (ci-dessous) : c'est le
+   * seul qui ait pu changer sans être encore rendu.
    *
    * **Ce n'est pas une attente qu'on allonge, c'est une course qu'on retire.**
    * Allonger aurait déplacé le seuil sans le supprimer : le piège que
@@ -961,55 +961,58 @@ export default function DevisCompletClient(props: Props) {
     frais?: Partial<Pick<Ligne, "libelle" | "miseEnForme" | "quantite" | "prixUnitaire" | "unite">>
   ) {
     const ligne = { ...l, ...frais };
-    // **Un chiffre refusé ne fait pas naître la ligne ouverte** : créée, puis
-    // refusée par le dépôt, elle restait vide en base. Tant qu'elle n'y est
-    // pas, la phrase du dépôt se lit ici, et la case reprend ce avec quoi la
-    // ligne est née.
+    // **Les deux questions de la ligne ouverte ne valent que tant qu'elle n'est
+    // pas née.** Née, elle s'écrit comme toute ligne (le défaut relevé le
+    // 19 décembre 2026) : sa description effacée ne partait plus, et le PDF
+    // gardait l'ancienne ; « abc » dans son prix ne disait rien.
     if (estLigneOuverte(ligne.id) && !ecritureDeLaLigneOuverte.current) {
+      // **Un chiffre refusé ne la fait pas naître** : créée, puis refusée par
+      // le dépôt, elle restait vide en base. La phrase du dépôt se lit ici, et
+      // la case reprend ce avec quoi la ligne est née.
       const raison = refusDeLaLigneOuverte(frais ?? {});
       if (raison) {
         direLeRefusDuChiffre(l.id, raison, frais, { ...CASES_DE_LA_LIGNE_OUVERTE, prixAncien: null, prixGrille: null, achatRetenu: null });
         return;
       }
+      // **Elle ne naît qu'une fois qu'elle porte quelque chose.** Sans quoi le
+      // doigt posé sur la description puis retiré laisserait une ligne vide en
+      // base, celle qui fait disparaître une dictée
+      // (`src/lib/ligne-ouverte-devis.ts`).
+      if (!ligneOuverteAEcrire(ligne)) return;
     }
-    // **La ligne ouverte d'avance ne s'écrit qu'une fois qu'elle porte quelque
-    // chose.** Sans quoi le doigt posé sur la description puis retiré laisserait
-    // une ligne vide en base — celle qui fait disparaître une dictée
-    // (`src/lib/ligne-ouverte-devis.ts`).
-    if (estLigneOuverte(ligne.id) && !ligneOuverteAEcrire(ligne)) return;
     // **Un prix retapé fait tomber le fournisseur écrit sous la ligne**, ici
-    // comme en base (`modifierLignePrix`) : en valeur, une description
-    // retouchée renvoie le même prix et la mention reste.
+    // comme en base (`modifierLignePrix`) : en valeur, la case du prix quittée
+    // sans retouche renvoie le même prix écrit autrement, et la mention reste.
     const prixDeLAchat = prixDesAchats.current.get(l.id);
     if (
       prixDeLAchat !== undefined &&
       frais?.prixUnitaire !== undefined &&
-      Number(normaliser(frais.prixUnitaire, "0")) !== Number(normaliser(prixDeLAchat, "0"))
+      nombreSaisi(frais.prixUnitaire) !== nombreSaisi(prixDeLAchat)
     ) {
       prixDesAchats.current.delete(l.id);
       setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, achatRetenu: null } : x)));
     }
-    // **À LA SUITE, jamais en parallèle — et c'est un prix qui se perdait.**
-    // Chaque sortie de champ envoie la ligne ENTIÈRE, bâtie sur le rendu du
-    // moment : deux sorties rapprochées — la description, puis le prix —
-    // arrivent dans l'ordre que le réseau choisit, et celle de la description
-    // repose alors un prix à zéro par-dessus les 850 € qu'il vient de taper.
-    // La file existe déjà pour l'en-tête et les acomptes
-    // (`src/lib/file-d-ecritures.ts`) ; les lignes lui manquaient.
+    // **SEULE LA CASE QU'ON QUITTE PART** (le défaut relevé le 19 décembre
+    // 2026, comme la facture le fait déjà). Chaque sortie envoyait la ligne
+    // ENTIÈRE, bâtie sur le rendu du moment : la description quittée juste
+    // après un prix refusé repartait avec ce prix, et le dépôt refusait les
+    // deux. C'est aussi ce qui reposait un prix à zéro par-dessus les 850 €
+    // qu'il venait de taper (la course du 30 août). Une case qui porte quelque
+    // chose s'écrit à sa propre sortie : rien ne se perd à ne pas la renvoyer.
     //
-    // L'écriture de la ligne ouverte vit DANS la file : sans cela, les deux
-    // sorties attendraient la même création puis repartiraient ensemble.
+    // **À LA SUITE, jamais en parallèle** (`src/lib/file-d-ecritures.ts`) :
+    // l'écriture de la ligne ouverte vit DANS la file, sans quoi deux sorties
+    // attendraient la même création puis repartiraient ensemble.
     const r = await aLaSuite(async () =>
       majLigneAction(await idEnBase(ligne), {
-        libelle: ligne.libelle,
-        quantite: normaliser(ligne.quantite, "1"),
-        prixUnitaire: normaliser(ligne.prixUnitaire, "0"),
+        ...(frais?.libelle !== undefined ? { libelle: frais.libelle } : {}),
+        ...(frais?.quantite !== undefined ? { quantite: normaliser(frais.quantite, "1") } : {}),
+        ...(frais?.prixUnitaire !== undefined ? { prixUnitaire: normaliser(frais.prixUnitaire, "0") } : {}),
         // Ce qui est hors de la rangée, vide compris, le dépôt le rend sans
         // unité (`uniteAdmise`) : la règle ne se redit pas ici.
-        unite: ligne.unite ?? null,
-        // La forme ne part qu'avec la description qu'on quitte : les autres
-        // champs renvoient le libellé seul, et le dépôt garde la forme
-        // (`reecrireLigne`).
+        ...(frais && "unite" in frais ? { unite: frais.unite ?? null } : {}),
+        // La forme part avec la description qu'on quitte ; le dépôt la garde
+        // sinon (`reecrireLigne`).
         ...(frais && "miseEnForme" in frais ? { miseEnForme: frais.miseEnForme } : {}),
       })
     );
@@ -1065,17 +1068,14 @@ export default function DevisCompletClient(props: Props) {
     // continuer d'annoncer « à chiffrer » sur une ligne qu'il vient de chiffrer.
     if (Number(prix) > 0) setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, aChiffrer: false } : x)));
     const prixDeLAchat = prixDesAchats.current.get(l.id);
-    if (prixDeLAchat !== undefined && Number(prix) !== Number(normaliser(prixDeLAchat, "0"))) {
+    if (prixDeLAchat !== undefined && Number(prix) !== nombreSaisi(prixDeLAchat)) {
       prixDesAchats.current.delete(l.id);
       setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, achatRetenu: null } : x)));
     }
-    await aLaSuite(async () =>
-      majLigneAction(await idEnBase(l), {
-        libelle: l.libelle,
-        quantite: normaliser(l.quantite, "1"),
-        prixUnitaire: prix,
-      })
-    );
+    // Le prix seul, comme toute case (`persisterLigne`) : la quantité de
+    // l'écran pouvait porter un chiffre refusé, que l'envoi aurait fait
+    // refuser avec lui.
+    await aLaSuite(async () => majLigneAction(await idEnBase(l), { prixUnitaire: prix }));
   }
 
   /**
@@ -1967,7 +1967,7 @@ export default function DevisCompletClient(props: Props) {
               {props.prixDAchat && !l.mainDoeuvre && (
                 <PrixDAchatDeLaLigne
                   libelle={l.libelle}
-                  sansPrix={!(Number(normaliser(l.prixUnitaire, "0")) > 0)}
+                  sansPrix={!(nombreSaisi(l.prixUnitaire) > 0)}
                   achatRetenu={l.achatRetenu ?? null}
                   candidats={props.prixDAchat.candidats}
                   ouvert={achatOuvert === l.id}

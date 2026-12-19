@@ -380,7 +380,7 @@ async function reecrireLigne(
   // | Écran | Ce qu'il poste | Le drapeau |
   // |---|---|---|
   // | Prix | `{ montant }` | s'éteignait |
-  // | Devis complet | `{ libelle, quantite, prixUnitaire }` | **restait levé** |
+  // | Devis complet | la case quittée, `quantite` ou `prixUnitaire` | **restait levé** |
   //
   // Sur le second, le montant est CALCULÉ quinze lignes plus haut
   // (quantité × prix unitaire) : le total du devis devenait juste, l'étiquette
@@ -405,8 +405,8 @@ async function reecrireLigne(
   // **UN PRIX TAPÉ SORT LA LIGNE DE LA REPRISE** (migration 0106, sa règle
   // du 26 septembre 2026). C'est un prix d'aujourd'hui, le sien : ni le
   // tarif du jour ni la hausse ne doivent le réécrire ensuite. On compare en
-  // valeur, pas en chaîne : l'écran renvoie le prix à chaque champ quitté,
-  // et « 17.5 » n'est pas une retouche de « 17.50 ».
+  // valeur, pas en chaîne : la case du prix quittée sans retouche le renvoie
+  // écrit autrement, et « 17.5 » n'est pas une retouche de « 17.50 ».
   if (
     avant?.prixAncien != null &&
     patch.prixUnitaire !== undefined &&
@@ -422,8 +422,8 @@ async function reecrireLigne(
   // **UN PRIX RETAPÉ À LA MAIN FAIT TOMBER LE FOURNISSEUR ÉCRIT SOUS LA
   // LIGNE** (migration 0188) : « Matériaux Garnier, 8,90 € HT le sac » sous
   // un prix qu'il a changé dirait d'où vient un chiffre qui n'en vient plus.
-  // En valeur, comme la reprise : l'écran renvoie le prix à chaque champ
-  // quitté, et une description retouchée ne change pas le prix.
+  // En valeur, comme la reprise : la case du prix quittée sans retouche le
+  // renvoie écrit autrement, et ce n'est pas un prix changé.
   if (
     duServeur?.achatRetenu === undefined &&
     avant?.achatRetenu != null &&

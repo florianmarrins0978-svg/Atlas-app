@@ -633,7 +633,7 @@ async function main() {
     const montant = doigt.getByLabel("Montant de la ligne, en euros").first();
     await montant.fill("-50");
     await toucher(doigt, doigt.getByRole("button", { name: "Préparer le devis", exact: true }));
-    await phraseVue(doigt, "« -50 » n'est pas un montant.");
+    await phraseVue(doigt, "Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.");
     assert.equal(await montant.inputValue(), "600,00");
     const valide = async () =>
       (await pool.query<{ v: boolean }>(`SELECT prix_valide_at IS NOT NULL AS v FROM chantiers WHERE id = $1`, [chantier.id])).rows[0].v;

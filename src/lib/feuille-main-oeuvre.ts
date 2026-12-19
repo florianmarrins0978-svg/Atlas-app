@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { lireMarge, margeEnMots, margeQuiVaut, prixDepuisAchat, venteAvecMarge, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
+import { lireLeNombreTape } from "@/lib/montant-ecrivable";
 import { enEuros } from "@/lib/euros";
 import { DUREES } from "@/lib/durees-chantier";
 
@@ -262,8 +263,7 @@ export function aLaJournee(unite: string): boolean {
  */
 export function quantiteDuPartenaire(p: PrixDePartenaire, jours: number, tapee: number | null): number | null {
   if (aLaJournee(p.unite)) return Number.isFinite(jours) && jours > 0 ? jours : null;
-  if (tapee === null || !Number.isFinite(tapee) || tapee <= 0 || tapee > 99999) return null;
-  return Math.round(tapee * 100) / 100;
+  return tapee === null ? null : quantiteAdmise(tapee);
 }
 
 const virgule = (n: number | string) => String(n).replace(".", ",");
@@ -358,12 +358,46 @@ export function montantDeLaMainOeuvre(l: LigneDeMainOeuvre): string | null {
   return montantDeLaLigne(l.quantite, l.prixUnitaire);
 }
 
-/** Une quantité tapée : virgule ou point, au-dessus de zéro. `null` sinon. */
+/** Ce qu'une quantité de partenaire peut porter, tapée ou relue au serveur. */
+export const QUANTITE_MAXIMALE = 99999;
+
+/**
+ * Une quantité de partenaire qui peut s'écrire : au centième, PUIS au-dessus
+ * de zéro et sous `QUANTITE_MAXIMALE` ; `null` sinon.
+ *
+ * **Une fois pour la case, le calcul de l'écran et le serveur** (la revue des
+ * oublis du 19 décembre 2026) : trois rédactions, dont deux comparaient avant
+ * d'arrondir, si bien que 0,001 heure passait pour une quantité et que la
+ * ligne s'écrivait à zéro heure ; l'une arrondissait 2,555 à 2,55, une autre à
+ * 2,56. En décimal exact, comme tout centième de Cause.
+ */
+export function quantiteAdmise(n: number): number | null {
+  const auCentieme = new Decimal(n).toDecimalPlaces(2).toNumber();
+  return auCentieme > 0 && auCentieme <= QUANTITE_MAXIMALE ? auCentieme : null;
+}
+
+/**
+ * Une quantité tapée : sa valeur au centième, `null` pour une case vide ou à
+ * zéro (le calcul dit alors « au-dessus de zéro »), ou la phrase du refus.
+ *
+ * **Lue par LA lecture d'un nombre tapé** (`lireLeNombreTape`, le défaut
+ * relevé le 19 décembre 2026). Elle retirait tout ce qui n'était pas chiffre,
+ * signe compris : « -5 » heures valait 5, « 1/2 » valait 12, et la ligne
+ * partait ainsi, sans un mot. « 40 m » perd son unité comme avant ; ce qui
+ * n'est que lettres se juge tel quel.
+ */
+export function lireLaQuantiteTapee(saisie: string): { ok: true; quantite: number | null } | { ok: false; raison: string } {
+  if (saisie.trim() === "") return { ok: true, quantite: null };
+  const nombre = saisie.replace(/[^\d\s,.+-]+$/, "");
+  const lu = lireLeNombreTape(nombre.trim() === "" ? saisie : nombre, "une quantité", "dans une case", QUANTITE_MAXIMALE);
+  if (!lu.ok) return lu;
+  return { ok: true, quantite: quantiteAdmise(Number(lu.valeur)) };
+}
+
+/** La quantité que le calcul compte : `null` tant qu'aucune ne se lit au-dessus de zéro. */
 export function quantiteTapee(saisie: string): number | null {
-  const brut = saisie.replace(/[^\d,.]/g, "").replace(",", ".");
-  if (!/^\d+(\.\d+)?$/.test(brut)) return null;
-  const n = Number(brut);
-  return n > 0 && n <= 99999 ? Math.round(n * 100) / 100 : null;
+  const lu = lireLaQuantiteTapee(saisie);
+  return lu.ok ? lu.quantite : null;
 }
 
 // ── RÉPARTIE SUR LES TRAVAUX — la même feuille, l'autre choix ───────────────

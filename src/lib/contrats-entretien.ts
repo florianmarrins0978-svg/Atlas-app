@@ -2,6 +2,7 @@ import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { MOIS_LONGS } from "./mois";
+import { enEuros } from "./euros";
 import { jourLisible } from "./jour";
 import { enCapitale } from "./chantier-etat";
 import { libelleNettoye } from "./prestations-entretien";
@@ -155,6 +156,41 @@ export function mensualites(total: string, dureeMois: number): { nombre: number;
   const derniere = t.minus(montant.times(dureeMois - 1));
   return { nombre: dureeMois, montant: montant.toFixed(2), derniere: derniere.toFixed(2) };
 }
+
+/**
+ * « 1 facture », « 3 mensualités » : l'accord des comptes du contrat, écrit une
+ * fois pour l'écran et pour le papier (le papier écrivait encore « 1
+ * mensualités », la revue des oublis du 19 décembre 2026).
+ */
+export function compteDuContrat(n: number, mot: "facture" | "mensualité"): string {
+  return `${n} ${mot}${n > 1 ? "s" : ""}`;
+}
+
+/**
+ * Ce que chaque formule de facturation fera, dit sous son choix.
+ *
+ * **« 1 factures de 45,00 € HT » pour un seul passage** (vu sur la photo du
+ * contrat le 19 décembre 2026) : l'écran écrivait le pluriel en dur dans trois
+ * phrases sur quatre. Les quatre passent désormais par `compteDuContrat`.
+ */
+export const facturesDuContrat = {
+  /** Formule A : le total, en autant de mensualités que de mois. */
+  chaqueMois(totalHt: string, mensuel: { nombre: number; montant: string; derniere: string }): string {
+    if (new Decimal(totalHt).isZero()) return "Rien à facturer.";
+    if (mensuel.montant === mensuel.derniere) {
+      return `${compteDuContrat(mensuel.nombre, "facture")} de ${enEuros(mensuel.montant)} HT, le 1er de chaque mois.`;
+    }
+    return `${compteDuContrat(mensuel.nombre - 1, "facture")} de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1er de chaque mois.`;
+  },
+  /** Formule B : une facture par passage, à son prix. */
+  apresChaquePassage(montants: readonly string[]): string {
+    if (montants.length === 0) return "Rien à facturer.";
+    const nombres = montants.map(Number);
+    const [min, max] = [Math.min(...nombres), Math.max(...nombres)];
+    if (min === max) return `${compteDuContrat(montants.length, "facture")} de ${enEuros(montants[0])} HT, le jour du compte rendu.`;
+    return `${compteDuContrat(montants.length, "facture")}, de ${enEuros(String(min))} à ${enEuros(String(max))} HT, le jour du compte rendu.`;
+  },
+};
 
 /**
  * Le jour où les passages d'un mois arrivent dans « Sans date » : le 20 du

@@ -24,6 +24,7 @@ import {
   equipeDeSaLigne,
   equipeDeSesParts,
   ligneDeSonEquipe,
+  lireLaQuantiteTapee,
   montantDeLaMainOeuvre,
   partenaireALEcran,
   quantiteTapee,
@@ -163,6 +164,20 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const tarifLu = tarifTape.ok ? tarifTape.montant : null;
   const [refusDuTarifTape, setRefusDuTarifTape] = useState<string | null>(null);
   const caseTarif = useCaseQuiRefuse({ valeur: tarif, poser: setTarif, lire: lireLeTarif, dire: setRefusDuTarifTape });
+  // **La quantité d'un partenaire, de même** (le défaut relevé le 19 décembre
+  // 2026) : « -5 » restait dans la case une fois quittée.
+  const [refusDeLaQuantite, setRefusDeLaQuantite] = useState<string | null>(null);
+  const caseQuantite = useCaseQuiRefuse({ valeur: quantite, poser: setQuantite, lire: lireLaQuantiteTapee, dire: setRefusDeLaQuantite });
+  // Un autre choix retire sa phrase : dite en dernier, elle cachait le calcul
+  // qui venait de changer (la règle de l'avoir, `ARCHITECTURE.md` §730).
+  const changerSesGars = (hommes: number) => {
+    setRefusDeLaQuantite(null);
+    setHommesDuPartenaire(hommes);
+  };
+  const changerSaMarge = (texte: string) => {
+    setRefusDeLaQuantite(null);
+    setMargeTapee(texte);
+  };
   // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
   // vide laisse la ligne à chiffrer. Le serveur relit la même case.
   const alEcran =
@@ -206,12 +221,14 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     partenaires: [],
   };
 
-  const refusDuTarif = alEcran === null ? refusDuTarifTape : null;
+  // La phrase d'un refus vient à la place du calcul : celle du prix du jour
+  // pour son équipe, celle de la quantité pour un partenaire.
+  const refusDuCalcul = alEcran === null ? refusDuTarifTape : refusDeLaQuantite;
   const calcul =
-    alEcran !== null
-      ? alEcran.calcul
-      : refusDuTarif !== null
-        ? refusDuTarif
+    refusDuCalcul !== null
+      ? refusDuCalcul
+      : alEcran !== null
+        ? alEcran.calcul
         : tarifLu === null
         ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
         : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`;
@@ -220,6 +237,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     setQui(p);
     setVue("calcul");
     setQuantite("1");
+    setRefusDeLaQuantite(null);
     setHommesDuPartenaire(1);
     setMargeTapee(margeEnPourcent(p.marge));
   }
@@ -261,7 +279,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
           )}
 
           {/* Ses gars, au même endroit et du même compteur que les siens. */}
-          {sesGars && <SesGars hommes={hommesDuPartenaire} onChange={setHommesDuPartenaire} />}
+          {sesGars && <SesGars hommes={hommesDuPartenaire} onChange={changerSesGars} />}
 
           {qui === null || alaJournee ? (
             <RangDeFeuille
@@ -278,7 +296,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
               />
             </RangDeFeuille>
           ) : (
-            <SaQuantite prix={qui} saisie={quantite} onChange={setQuantite} />
+            <SaQuantite prix={qui} caseProps={caseQuantite.caseProps} />
           )}
 
           {qui === null ? (
@@ -303,7 +321,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
               />
             </RangDeFeuille>
           ) : (
-            <SaMarge prix={qui} saisie={margeTapee} onChange={setMargeTapee} />
+            <SaMarge prix={qui} saisie={margeTapee} onChange={changerSaMarge} />
           )}
 
           {/* Le fond de la feuille sous le cadré : ce qui défile passe dessous,
@@ -318,8 +336,8 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             <div className="rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
               <p
                 className="text-[14.5px] tabular-nums"
-                role={refusDuTarif !== null ? "alert" : undefined}
-                style={{ color: refusDuTarif !== null ? colors.alert : colors.inkSoft }}
+                role={refusDuCalcul !== null ? "alert" : undefined}
+                style={{ color: refusDuCalcul !== null ? colors.alert : colors.inkSoft }}
                 data-atlas="mo-calcul"
               >
                 {calcul}
@@ -362,7 +380,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             style={{ background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})` }}
           >
             <PrimaryButton
-              disabled={choixDeLaFeuille === null || caseTarif.vientDeRefuser}
+              disabled={choixDeLaFeuille === null || caseTarif.vientDeRefuser || caseQuantite.vientDeRefuser}
               repere="mo-valider"
               pleineLargeur
               onClick={() => {

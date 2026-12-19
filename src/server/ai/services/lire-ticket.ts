@@ -2,6 +2,7 @@ import { getFournisseurLLM } from "../providers/llm/fabrique";
 import { METIER_ATLAS_COURT } from "../../../lib/metier-atlas";
 import { estNatureAchat, tvaDepuisTtc, type NatureAchat } from "@/lib/achat-tva";
 import { jourIso } from "@/lib/jour";
+import { TAUX_TVA_MAXIMAL } from "@/lib/reduction-devis";
 import { lignesImprimees, type LigneImprimee } from "@/lib/ticket-imprime";
 
 /**
@@ -179,9 +180,10 @@ export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLe
 
   const totalTtc = positif(nombre(brut.total_ttc));
   const tauxBrut = positif(nombre(brut.taux_tva));
-  // Un taux de TVA au-delà de 100 % n'existe pas ; à 0 non plus, ce serait
-  // « pas de TVA », ce que le montant dira mieux.
-  const tauxTva = tauxBrut !== null && tauxBrut > 0 && tauxBrut <= 100 ? tauxBrut : null;
+  // Un taux de TVA au-delà de la borne de toute case de taux
+  // (`TAUX_TVA_MAXIMAL`) n'existe pas ; à 0 non plus, ce serait « pas de
+  // TVA », ce que le montant dira mieux.
+  const tauxTva = tauxBrut !== null && tauxBrut > 0 && tauxBrut <= TAUX_TVA_MAXIMAL ? tauxBrut : null;
   let tva = positif(nombre(brut.tva));
 
   const reserves: string[] = [];

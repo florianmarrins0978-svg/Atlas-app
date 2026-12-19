@@ -565,19 +565,23 @@ export default function TravauxSupplementairesClient({
     frais: Parameters<typeof majLigneDeFactureAction>[2]
   ) {
     const ligne = { ...l, ...frais };
-    // **Un chiffre refusé ne fait pas naître la ligne ouverte** : créée, puis
-    // refusée par le dépôt, elle restait vide en base, en face de 0,00 € chez
-    // le client. Tant qu'elle n'y est pas, la phrase du dépôt se lit ici, et
-    // la case reprend ce avec quoi la ligne est née.
+    // **Les deux questions de la ligne ouverte ne valent que tant qu'elle n'est
+    // pas née.** Née, elle s'écrit comme toute ligne (le défaut relevé le
+    // 19 décembre 2026) : sa description effacée ne partait plus, et la
+    // facture gardait l'ancienne ; « abc » dans son prix ne disait rien.
     if (estLigneOuverte(ligne.id) && !ecritureDeLaLigneOuverte.current) {
+      // **Un chiffre refusé ne la fait pas naître** : créée, puis refusée par
+      // le dépôt, elle restait vide en base, en face de 0,00 € chez le client.
+      // La phrase du dépôt se lit ici, et la case reprend ce avec quoi la
+      // ligne est née.
       const raison = refusDeLaLigneOuverte(frais);
       if (raison) {
         porter({ succes: false, erreur: raison });
         remettreSurLaBase(l.id, frais, CASES_DE_LA_LIGNE_OUVERTE);
         return;
       }
+      if (!ligneOuverteAEcrire(ligne)) return;
     }
-    if (estLigneOuverte(ligne.id) && !ligneOuverteAEcrire(ligne)) return;
     enTransition(async () => {
       try {
         // **Dans la file** (`aLaSuite`) : « Lier en un forfait » attend que

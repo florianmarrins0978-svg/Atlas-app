@@ -111,16 +111,18 @@ async function main() {
   // ─── UN MONTANT NÉGATIF EST REFUSÉ, ET NE RESTE PAS DANS LA CASE ─────────
   // Sa demande du 17 décembre 2026 : *« Un prix négatif doit être refusé et
   // pas affiché »*. La case gardait « -50 » sous son refus ; elle reprend ce
-  // que la ligne garde, et la phrase cite ce qu'il a tapé.
+  // que la ligne garde. **Et la phrase est celle du devis et de la facture**
+  // (le défaut relevé le 19 décembre 2026) : elle disait « « -50 » n'est pas
+  // un montant. », comme d'un mot qui ne se lit pas.
   const lisible = (t: string) => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ").trim();
   const caseDuMontant = page.getByLabel("Montant de la ligne, en euros").first();
   await caseDuMontant.fill("-50");
   await caseDuMontant.blur();
-  const refus = page.getByRole("alert").filter({ hasText: "-50" });
+  const refus = page.getByRole("alert").filter({ hasText: "négatif" });
   await refus.first().waitFor({ timeout: 10_000 }).catch(() => {
     throw new Error("aucune phrase ne dit que « -50 » est refusé");
   });
-  assert.equal(lisible(await refus.first().innerText()), "« -50 » n'est pas un montant.");
+  assert.equal(lisible(await refus.first().innerText()), "Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.");
   assert.equal(lisible(await caseDuMontant.inputValue()), "1 400,50", "la case garde le montant refusé");
   const totalApres = await page.locator("p").filter({ hasText: /€/ }).first().innerText();
   assert.match(lisible(totalApres), /1 400,50/, `le total affiche « ${totalApres} » après le refus`);

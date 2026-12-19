@@ -3,6 +3,7 @@
 import { useState } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import RepartirLaMainOeuvre, { choixDeDepart } from "@/components/atlas/RepartirLaMainOeuvre";
+import { useCaseQuiRefuse, type ApresUnRefus } from "@/components/atlas/useCaseQuiRefuse";
 import {
   ListeDesPartenaires,
   PartenairePris,
@@ -16,6 +17,7 @@ import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   aLaJournee,
   partenaireALEcran,
+  lireLaQuantiteTapee,
   quantiteTapee,
   seCompteEnHommes,
   type PartenaireChoisi,
@@ -36,8 +38,9 @@ import { ecrireChoix, lireChoix, questionDeLaMainOeuvre, type QuestionMainOeuvre
  * calcul se lisent sur la réponse enregistrée (`valeur`), avec la règle de
  * la feuille (`partenaireALEcran`), que le serveur rejoue sur les prix relus
  * en base (`relirePartenaire`). Une quantité tapée qui ne se lit pas ne
- * s'enregistre pas : le total reste celui de la dernière qui se lisait, et
- * c'est celui-là qui partirait. La marge, elle, part telle qu'il la tape, comme
+ * s'enregistre pas : pendant la frappe, le total reste celui de la dernière
+ * qui se lisait ; quittée sur un refus, la case reprend ce qu'elle portait
+ * quand le doigt s'y est posé, le dit, et le total la suit. La marge, elle, part telle qu'il la tape, comme
  * dans la feuille : une marge qui ne se lit pas le dit ici, et laisse la main
  * d'œuvre à chiffrer.
  *
@@ -50,12 +53,15 @@ export default function MainOeuvreDeLaDictee({
   mainOeuvre,
   valeur,
   onChange,
+  apresUnRefus,
 }: {
   /** « Main d'œuvre », ou rien quand la question d'avant porte déjà ce libellé. */
   libelle: string | null;
   mainOeuvre: QuestionMainOeuvre;
   valeur: string;
   onChange: (valeur: string) => void;
+  /** Celui de l'écran qui porte « Continuer » : la case l'arme sur un refus, le bouton s'éteint. */
+  apresUnRefus: ApresUnRefus;
 }) {
   const choix = lireChoix(valeur) ?? lireChoix(choixDeDepart(mainOeuvre))!;
   const choisi = choix.partenaire ?? null;
@@ -67,14 +73,27 @@ export default function MainOeuvreDeLaDictee({
       ? partenaireALEcran(pris, { jours: mainOeuvre.jours, quantite: choisi.quantite, hommes: choisi.hommes ?? 1, margeTapee })
       : null;
   const total = alEcran === null ? mainOeuvre.total : alEcran.montant;
-  const detail = alEcran === null ? mainOeuvre.detail : alEcran.calcul;
 
   const [ouverte, setOuverte] = useState(false);
   const [saisie, setSaisie] = useState(alEcran && alEcran.quantite !== null ? String(alEcran.quantite).replace(".", ",") : "1");
+  // La case quittée sur un refus reprend ce qu'elle portait, et la phrase vient
+  // à la place du calcul, comme dans la feuille du devis (`useCaseQuiRefuse`).
+  const [refusDeLaQuantite, setRefusDeLaQuantite] = useState<string | null>(null);
+  const caseQuantite = useCaseQuiRefuse({
+    valeur: saisie,
+    poser: taper,
+    lire: lireLaQuantiteTapee,
+    dire: setRefusDeLaQuantite,
+    apresLeRefus: apresUnRefus,
+  });
+  const detail = refusDeLaQuantite ?? (alEcran === null ? mainOeuvre.detail : alEcran.calcul);
 
   const sansPartenaire = { mode: choix.mode, parts: choix.parts, retires: choix.retires };
   /** Ce qu'il change du partenaire pris : le reste de sa réponse ne bouge pas. */
   function changer(maj: Partial<PartenaireChoisi>) {
+    // Un autre choix retire la phrase de la quantité : dite en dernier, elle
+    // cachait le calcul qui venait de changer (la règle de l'avoir).
+    if (!("quantite" in maj)) setRefusDeLaQuantite(null);
     if (choisi) onChange(ecrireChoix({ ...sansPartenaire, partenaire: { ...choisi, ...maj } }));
   }
   function choisir(p: PrixDePartenaire) {
@@ -90,10 +109,12 @@ export default function MainOeuvreDeLaDictee({
       })
     );
     setSaisie("1");
+    setRefusDeLaQuantite(null);
     setOuverte(false);
   }
   function revenirASonEquipe() {
     onChange(ecrireChoix(sansPartenaire));
+    setRefusDeLaQuantite(null);
     setOuverte(false);
   }
   function taper(texte: string) {
@@ -128,7 +149,7 @@ export default function MainOeuvreDeLaDictee({
                 {seCompteEnHommes(pris.unite) && (
                   <SesGars hommes={choisi?.hommes ?? 1} onChange={(hommes) => changer({ hommes })} />
                 )}
-                {!aLaJournee(pris.unite) && <SaQuantite prix={pris} saisie={saisie} onChange={taper} />}
+                {!aLaJournee(pris.unite) && <SaQuantite prix={pris} caseProps={caseQuantite.caseProps} />}
                 <SaMarge prix={pris} saisie={margeTapee} onChange={(texte) => changer({ margeTapee: texte })} />
               </div>
             )

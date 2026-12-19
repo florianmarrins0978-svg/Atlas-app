@@ -11,6 +11,7 @@ import {
   nomDeFournisseur,
   TAUX_AUTOLIQUIDATION,
   montantSaisi,
+  tauxSaisi,
   NATURES_ACHAT,
   recuperation,
   lireLeChampDuTicket,
@@ -146,13 +147,13 @@ export default function FeuilleAchat({
     // La pièce exigée d'un repas change au seuil de 150 € HT : la coche donnée
     // pour la note ne vaut pas pour une facture, elle se décoche.
     if (
-      factureRepasExigee(montantSaisi(ttc), montantSaisi(taux)) !==
-      factureRepasExigee(montantSaisi(nouveauTtc), montantSaisi(nouveauTaux))
+      factureRepasExigee(montantSaisi(ttc), tauxSaisi(taux)) !==
+      factureRepasExigee(montantSaisi(nouveauTtc), tauxSaisi(nouveauTaux))
     ) {
       setJustificatif(false);
     }
     if (tvaEcrite) return;
-    const calcul = tvaDepuisTtc(montantSaisi(nouveauTtc), montantSaisi(nouveauTaux));
+    const calcul = tvaDepuisTtc(montantSaisi(nouveauTtc), tauxSaisi(nouveauTaux));
     setTva(calcul === null ? "" : calcul.toFixed(2).replace(".", ","));
   }
 
@@ -209,7 +210,7 @@ export default function FeuilleAchat({
           pourquoi,
           justificatif,
           totalTtc: montantSaisi(ttc),
-          tauxTva: montantSaisi(taux),
+          tauxTva: tauxSaisi(taux),
           tvaTicket,
         })
       : null;
@@ -400,7 +401,7 @@ export default function FeuilleAchat({
             pourquoi={pourquoi}
             justificatif={justificatif}
             totalTtc={montantSaisi(ttc)}
-            tauxTva={montantSaisi(taux)}
+            tauxTva={tauxSaisi(taux)}
             onAvecQui={setAvecQui}
             onPourquoi={setPourquoi}
             onJustificatif={setJustificatif}

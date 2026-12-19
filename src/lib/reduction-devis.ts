@@ -94,6 +94,13 @@ export type TotauxDevis = {
 };
 
 /**
+ * Le plus haut taux de TVA qui ait un sens : 100 %. Le document le borne là
+ * (`tauxTvaValide`), le ticket le refuse au-delà (`lireLeChampDuTicket`) ;
+ * la borne, elle, ne s'écrit qu'ici.
+ */
+export const TAUX_TVA_MAXIMAL = 100;
+
+/**
  * Un taux de TVA tel qu'il a pu être saisi au doigt, ramené à une valeur sûre.
  *
  * **Cette règle existait déjà, écrite en dur dans le dépôt du devis** — un
@@ -111,7 +118,7 @@ export function tauxTvaValide(valeur: unknown): string | null {
   const brut = String(valeur).replace(",", ".").trim();
   if (!/^\d+(\.\d+)?$/.test(brut)) return null;
   const n = new Decimal(brut);
-  if (n.greaterThan(100)) return "100.00";
+  if (n.greaterThan(TAUX_TVA_MAXIMAL)) return new Decimal(TAUX_TVA_MAXIMAL).toFixed(2);
   return n.toDecimalPlaces(2).toFixed(2);
 }
 

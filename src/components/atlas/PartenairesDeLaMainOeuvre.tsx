@@ -2,6 +2,7 @@
 
 import IconeTrait from "./IconeTrait";
 import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
+import type { useCaseQuiRefuse } from "./useCaseQuiRefuse";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { prixEnMots, type PrixDePartenaire } from "@/lib/feuille-main-oeuvre";
 import { margeEnMots } from "@/lib/prix-achat";
@@ -45,14 +46,17 @@ export function SesGars({ hommes, onChange }: { hommes: number; onChange: (homme
   );
 }
 
-/** Sa quantité, quand il ne se paie pas à la journée : ses heures, ses mètres, ses forfaits. */
-export function SaQuantite({ prix, saisie, onChange }: { prix: PrixDePartenaire; saisie: string; onChange: (texte: string) => void }) {
+/**
+ * Sa quantité, quand il ne se paie pas à la journée : ses heures, ses mètres,
+ * ses forfaits. La case vient de `useCaseQuiRefuse` (la feuille du devis, la
+ * carte de la dictée) : quittée sur un refus, elle reprend ce qu'elle portait.
+ */
+export function SaQuantite({ prix, caseProps }: { prix: PrixDePartenaire; caseProps: ReturnType<typeof useCaseQuiRefuse>["caseProps"] }) {
   return (
     <RangDeFeuille titre={prix.unite === "heure" || prix.unite === "h" ? "Heures" : `Quantité, en ${prix.unite}`} sous="À taper">
       <input
         inputMode="decimal"
-        value={saisie}
-        onChange={(e) => onChange(e.target.value)}
+        {...caseProps}
         aria-label={`Quantité, en ${prix.unite}`}
         data-atlas="mo-quantite"
         className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"

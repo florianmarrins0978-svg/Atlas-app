@@ -42577,17 +42577,109 @@ phrase.
 | un tarif | `PrixDeTarifRefuseError` (`tarifs.ts`), rendu en valeur par `modifierTarifAction`, en conflit par les gestes de l'assistant |
 | le contrat | `prixDuPassage` (`contrats-entretien.ts`), et l'écran remet le dernier texte LISIBLE tapé : remettre le prix réécrit relançait l'enregistrement automatique, dont le succès effaçait la phrase. « Envoyer » et « Aperçu » prennent `useJusquAuGesteSuivant` (la ligne suivante) : « Envoyer » touché avec « -50 » dans le prix partait chez le client à l'ancien prix (revue des oublis, 19 décembre). L'écran Prix du chantier de même : « Préparer le devis » touché avec « -50 » validait l'ancien montant (`PrixClient.tsx`) |
 | la phrase | se dit quand la case est QUITTÉE, comme sur le devis ; le bouton, lui, suit la frappe. Dite à chaque touche, « 12 500 » passait par « « 12 5 » n'est pas un total. » (revue des oublis) |
-| refusé et PAS AFFICHÉ, sans base | `useCaseQuiRefuse` (`src/components/atlas/`) : une case que rien en base ne tient encore (le total, le taux et la TVA d'un ticket, le montant reçu en attente et celui de la facture, l'avoir, le jour par homme de la feuille, le prix d'achat d'un fournisseur, le total d'une facture hors de Cause) reprend, quittée sur un refus, ce qu'elle portait quand le doigt s'y est posé, et rejoue le geste entier de l'écran (`poser` : la TVA suit le total repris). `garder` rend ce que la frappe avait changé à côté (une TVA tapée puis refusée ne reste pas « écrite », sans quoi le total suivant ne la recalculait plus ; la coche d'un repas). La phrase passe par la place unique de l'écran (`dire`), la dernière dite, et part à la touche suivante : chaque case avec sa phrase, celle d'un total refusé cachait celle de la TVA (revue des oublis du 18 décembre). Les photos du lot l'ont montré : « -50 » restait écrit au-dessus de sa phrase. Une case dont le prix est en base le reprend du serveur (Mes tarifs, la grille, la main d'œuvre de la facture, le devis) ; le contrat remet son dernier texte lisible |
-| le geste qui quitte la case | n'enregistre rien. `useJusquAuGesteSuivant` (même fichier) tient l'état ; `useCaseQuiRefuse` le rend en `vientDeRefuser`, le contrat et l'écran Prix le prennent seul pour leur reprise à eux. Les cases que le serveur reprend (lignes du devis et de la facture, grille, Mes tarifs) n'en ont pas besoin : le geste part avec ce que la base garde, et aucun bouton à côté n'envoie dans le même geste. Les boutons qui enregistrent ce que la case porte le prennent dans leur `disabled` : vrai du refus au geste SUIVANT (un `pointerdown` ou une touche, écoutés sur la fenêtre, la case reprise ou retapée). Une sonde du 18 décembre : Chromium rend un bouton éteint dans la foulée de la sortie de case sourd au clic de ce même geste, au doigt comme à la souris ; sans cela, « Noter » touché avec « -50 » dans la case notait le reste dû repris. Écartés : avaler tout clic (« Annuler » et la navigation avec), attendre que la case soit retouchée (un bouton grisé sans raison), une minuterie. Un bouton qui ne lit pas la case n'a pas à le prendre (« J'ai reçu le paiement » solde le reste dû). Le hook rend `caseProps` (`value`, `onFocus`, `onChange`, `onBlur`) à étaler sur la case |
+| refusé et PAS AFFICHÉ, sans base | `useCaseQuiRefuse` (`src/components/atlas/`) : une case que rien en base ne tient encore (le total, le taux et la TVA d'un ticket, le montant reçu en attente et celui de la facture, l'avoir, le jour par homme de la feuille, le prix d'achat d'un fournisseur, le total d'une facture hors de Cause, la quantité d'un partenaire à l'heure) reprend, quittée sur un refus, ce qu'elle portait quand le doigt s'y est posé, et rejoue le geste entier de l'écran (`poser` : la TVA suit le total repris). `garder` rend ce que la frappe avait changé à côté (une TVA tapée puis refusée ne reste pas « écrite », sans quoi le total suivant ne la recalculait plus ; la coche d'un repas). La phrase passe par la place unique de l'écran (`dire`), la dernière dite, et part à la touche suivante : chaque case avec sa phrase, celle d'un total refusé cachait celle de la TVA (revue des oublis du 18 décembre). Les photos du lot l'ont montré : « -50 » restait écrit au-dessus de sa phrase. Une case dont le prix est en base le reprend du serveur (Mes tarifs, la grille, la main d'œuvre de la facture, le devis) ; le contrat remet son dernier texte lisible |
+| le geste qui quitte la case | n'enregistre rien. `useJusquAuGesteSuivant` (même fichier) tient l'état ; `useCaseQuiRefuse` le rend en `vientDeRefuser`, le contrat et l'écran Prix le prennent seul pour leur reprise à eux ; un écran dont le bouton vit hors du composant de la case (la dictée) passe le sien en `apresLeRefus`. Les cases que le serveur reprend (lignes du devis et de la facture, grille, Mes tarifs) n'en ont pas besoin : le geste part avec ce que la base garde, et aucun bouton à côté n'envoie dans le même geste. Les boutons qui enregistrent ce que la case porte le prennent dans leur `disabled` : vrai du refus au geste SUIVANT (un `pointerdown` ou une touche, écoutés sur la fenêtre, la case reprise ou retapée). Une sonde du 18 décembre : Chromium rend un bouton éteint dans la foulée de la sortie de case sourd au clic de ce même geste, au doigt comme à la souris ; sans cela, « Noter » touché avec « -50 » dans la case notait le reste dû repris. Écartés : avaler tout clic (« Annuler » et la navigation avec), attendre que la case soit retouchée (un bouton grisé sans raison), une minuterie. Un bouton qui ne lit pas la case n'a pas à le prendre (« J'ai reçu le paiement » solde le reste dû). Le hook rend `caseProps` (`value`, `onFocus`, `onChange`, `onBlur`) à étaler sur la case |
 | la feuille de main d'œuvre | le prix du jour refusé ne devient plus « à chiffrer » : la case reprend son prix, la phrase vient à la place du calcul (revue des oublis) |
 
 **Ce que la règle ne décide pas.** Un zéro reste permis là où il l'était :
 un tarif à 0 € s'écrit, une case de grille à 0 s'efface. Seuls le négatif,
 l'illisible et le démesuré se refusent, pareil sur chaque case qui passe par
-ces lectures. Les quantités n'y passent pas encore (`quantiteTapee` garde ses
-seuls chiffres : « -2 » vaut 2, cas 5 de `docs/doublons-et-rustines.md`), ni
-le total d'un achat en base, qui n'a pas de contrainte (`TODO.md`).
+ces lectures. La quantité d'un partenaire et le taux d'un ticket y passent
+depuis le 19 décembre 2026, avec leur borne, et le total d'un achat a sa
+garde en base (§731).
 
 **Ce qui le tient.** `test-prix-negatif-partout-db` (16 cas, vu rouge sur 12, puis sur les 3 du paiement, de l'acompte et de l'avoir),
 `test-prix-negatif-partout-e2e` (22 cas, dont la case qui reprend sa valeur : vue rouge sur 3, puis sur la TVA reprise, le fournisseur et la facture hors de Cause, puis sur 8 du paiement, de l'avoir et du geste au toucher, puis sur 4 de la troisième revue : le contrat et la facture hors de Cause au toucher, la phrase restée après « Tout le reste », « Touchez la ligne » caché ; puis sur l'écran Prix au toucher), `test-agent-gestes` (le tarif
 négatif de l'assistant, vu rouge). Le détail : `docs/lot-prix-negatif-autres-ecrans.md`.
+
+## §731 : Une case n'envoie qu'elle-même, et chaque nombre se lit avec sa borne
+
+Sa demande du 19 décembre 2026 : *« Mets le crayon aussi pour remplir la
+facture. Et fais-moi les petits défauts relevés. […] Pas de rustine, pas de
+doublon. »* Neuf défauts, quatre racines, et ce que la revue des oublis a
+trouvé à côté.
+
+**1. Une case du devis n'envoie qu'elle-même.** `persisterLigne`
+(`DevisCompletClient.tsx`) envoyait la ligne ENTIÈRE, bâtie sur le rendu du
+moment, et `normaliser` relisait chaque chiffre par `nombreSaisi`, qui rend 0
+pour ce qui ne se lit pas. D'où trois défauts : la description quittée juste
+après un prix refusé repartait avec ce prix (le dépôt refusait les deux) ;
+« abc » ou « 12/03 » tapé dans le prix d'une ligne enregistrée l'écrivait à
+0 €, sans un mot ; « Reprendre » un prix rappelé renvoyait la quantité de
+l'écran avec lui. Désormais la sortie d'une case envoie sa seule case, telle
+que tapée (vide : son défaut), et le dépôt la lit et refuse en le disant
+(`nombreDeLigne`). C'était déjà la forme de la facture
+(`majLigneDeFactureAction(factureId, id, frais)`). Ce que la correction
+retire : l'envoi de la ligne entière, et la lecture du chiffre dans
+`normaliser` ; les trois comparaisons d'affichage lisent `nombreSaisi`
+directement.
+
+**2. Les questions de la ligne ouverte ne valent que tant qu'elle n'est pas
+née.** `refusDeLaLigneOuverte` et `ligneOuverteAEcrire` gardaient chaque
+écriture de la ligne ouverte, même déjà en base : sa description effacée ne
+partait plus (le PDF gardait l'ancienne), et « abc » dans son prix ne disait
+rien. Elles se posent désormais sous la seule condition « pas encore née »
+(`!ecritureDeLaLigneOuverte.current`), sur le devis comme sur la facture
+(`TravauxSupplementairesClient.tsx`).
+
+**3. Chaque nombre se lit par LA lecture, avec sa borne.**
+`lireLeNombreDeLigne`, `lireLeNombreTape` et `lireUnMontantAuCentime`
+(`src/lib/montant-ecrivable.ts`) reçoivent un `maximum`, celui d'un montant par
+défaut. Le taux d'un ticket y passe avec `TAUX_TVA_MAXIMAL` (100, écrit une
+fois dans `reduction-devis.ts`, que `tauxTvaValide` et la lecture d'un ticket
+par l'IA, `lire-ticket.ts`, emploient aussi) : « 1000 »
+se refuse au lieu de faire tomber l'écriture sur un `numeric(5, 2)`, et le
+ticket lit son taux par `tauxSaisi`, jamais plus par `montantSaisi`. La
+quantité d'un partenaire (`lireLaQuantiteTapee`) y passe avec
+`QUANTITE_MAXIMALE` : « -5 » ne vaut plus 5, ni « 1/2 » 12 ; quittée sur un
+refus, la case des heures reprend sa valeur et dit pourquoi
+(`useCaseQuiRefuse`), dans la feuille comme dans la carte de la dictée qui la
+partage (`SaQuantite`), et « Continuer » de la dictée, qui vit hors de la
+carte, s'éteint au geste qui la quitte (l'écran passe son
+`useJusquAuGesteSuivant` en `apresLeRefus`). Ce qu'une quantité peut valoir
+s'écrit une fois, `quantiteAdmise` : au centième, puis au-dessus de zéro et
+sous la borne, pour la case, le calcul de l'écran (`quantiteDuPartenaire`) et
+le serveur (`ligneDuChoix`), qui le disaient chacun à sa façon (0,001 heure
+s'écrivait 0 heure). « 40 m » garde sa lecture : l'unité tapée derrière une
+quantité se retire, comme le voulait le cas du 1er novembre 2026. Le texte de l'écran Prix
+(`montantEcrivable`) y passe aussi : « -50 » s'y dit « Un montant ne se tape
+pas en négatif : retirez plutôt la ligne avec sa croix. », comme sur le devis
+et la facture ; la troisième décimale reste refusée avec sa phrase, et ce que
+la lecture commune lit partout ailleurs (« 1.234,56 », « 50 HT ») s'y lit
+aussi. Les décimales s'y comptent telles qu'il les a tapées
+(`decimalesTapees`, `chiffre-saisi.ts`) : relu par la lecture commune,
+« 1.200 » devenait 1,2 et s'écrivait 1,20 € sans un mot. Le montant que
+l'assistant propose passe par la même lecture, avec `ou` à « dans une case » :
+aucune croix n'est sous ses yeux. La lecture d'un `number`
+(`verifierNombre`), que plus aucun appelant n'empruntait depuis que
+l'assistant lit le texte du modèle, est partie avec ses cas.
+
+**4. La base garde le total d'un achat.** Migration 0237 : un déclencheur
+`BEFORE INSERT OR UPDATE OF total_ttc` refuse un total négatif
+(`check_violation`). Un déclencheur plutôt qu'un CHECK, même `NOT VALID` :
+un CHECK se revérifie à chaque mise à jour de la ligne, et compléter les
+preuves d'un ancien repas négatif aurait échoué. Les achats négatifs d'avant
+restent, se complètent et se retirent : c'est sa décision (`TODO.md`).
+
+**Et des retouches d'écran.** « Remplir la facture » porte le crayon,
+comme « Modifier la facture » (`FactureClient.tsx`). Le contrat écrit
+« 1 facture » pour un seul passage : ses quatre phrases de facturation vivent
+dans `facturesDuContrat` (`src/lib/contrats-entretien.ts`), et l'accord
+s'écrit une fois, `compteDuContrat`, que le papier du contrat emploie aussi
+(il imprimait « 1 mensualités »). L'écran d'import d'un tableau accorde ses
+trois comptes : « 1 ligne lue », « Et 1 autre client, 1 pièce. » au-delà des
+trente clients montrés, « Cette pièce est déjà dans Cause » pour une ligne
+rangée deux fois (`ImporterTableau.tsx`, `test-importer-pieces-e2e`). Le même
+défaut reste sur trois autres écrans, à sa décision (`docs/lot-petits-defauts.md`).
+
+**Ce qui le tient.** `test-petits-defauts-e2e` (7 cas, tous vus rouges sur le
+code d'avant), `test-petits-defauts-db` (8 cas, dont la 0237 jouée sur une
+table habitée, vus rouges sauf trois témoins), `test-feuille-main-oeuvre-e2e`
+(« -5 » heures, vu rouge : « 5 heures × 60 € »), `test-mo-dictee-partenaire-e2e`
+(« -5 » dans la carte de la dictée, puis « Continuer » éteint, vus rouges),
+`test-case-du-prix-e2e` (la phrase, vue rouge), `test-main-oeuvre-partenaire-db`
+(0,001 heure refusée, vue rouge), `test-contrat-signe-pdf` (« 1 mensualité »,
+vue rouge), et les cas purs de `test-case-du-prix` (« 1.200 » et la phrase de
+l'assistant, vus rouges), `test-montant-ecrivable`, `test-feuille-main-oeuvre`,
+`test-achat-tva` et `test-contrats-entretien`. Le détail :
+`docs/lot-petits-defauts.md`.

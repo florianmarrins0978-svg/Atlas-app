@@ -31,14 +31,34 @@ import { Decimal } from "decimal.js";
  * s'appuient sur elle.
  */
 export function chiffreCanonique(valeur: string | number | null | undefined): string | null {
+  const ecrit = nombreEcrit(valeur);
+  // `toFixed()` sans argument : jamais « 1e-8 » en sortie, un chiffre lu se
+  // relit tel quel.
+  return ecrit === null ? null : new Decimal(ecrit).toFixed();
+}
+
+/**
+ * Les décimales telles qu'il les a TAPÉES : « 1.200 » en a trois, quand le
+ * nombre relu (« 1.2 ») n'en garde qu'une ; `null` pour ce qui ne se lit pas.
+ *
+ * **Le refus de la troisième décimale d'un euro se pose sur la frappe** (la
+ * revue des oublis du 19 décembre 2026) : posé sur le nombre relu, il laissait
+ * « 1.200 » s'écrire 1,20 € sans un mot.
+ */
+export function decimalesTapees(valeur: string | number | null | undefined): number | null {
+  const ecrit = nombreEcrit(valeur);
+  if (ecrit === null) return null;
+  const virgule = ecrit.indexOf(".");
+  return virgule === -1 ? 0 : ecrit.length - virgule - 1;
+}
+
+/** Le nombre tapé, débarrassé de ce qui l'entoure et de ses milliers, le point pour virgule ; `null` s'il ne se lit pas. */
+function nombreEcrit(valeur: string | number | null | undefined): string | null {
   const nombre = String(valeur ?? "").trim().replace(UNITES_AUTOUR, "$1");
   const sansEspaces = MILLIERS_ESPACES.test(nombre) ? nombre.replace(/\s/g, "") : nombre;
   const sansPoints = MILLIERS_POINTS.test(sansEspaces) ? sansEspaces.replace(/\./g, "") : sansEspaces;
   const propre = sansPoints.replace(",", ".");
-  if (!NOMBRE_ECRIT.test(propre)) return null;
-  // `toFixed()` sans argument : jamais « 1e-8 » en sortie, un chiffre lu se
-  // relit tel quel.
-  return new Decimal(propre).toFixed();
+  return NOMBRE_ECRIT.test(propre) ? propre : null;
 }
 
 /**

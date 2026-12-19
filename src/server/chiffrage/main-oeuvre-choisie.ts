@@ -11,6 +11,7 @@ import {
   mainOeuvreDUnPartenaire,
   montantDeLaMainOeuvre,
   prixDesPartenaires,
+  quantiteAdmise,
   type ChoixDeMainOeuvre,
   type DonneesMainOeuvre,
   type LigneDeMainOeuvre,
@@ -57,8 +58,8 @@ export async function ligneDuChoix(ctx: Ctx, choix: ChoixDeMainOeuvre): Promise<
     // Le reprendre ici d'office contredirait ce qu'elle lui a montré.
     return ligneDeSonEquipe(hommes, jours, choix.tarif);
   }
-  const quantite = Number(choix.quantite);
-  if (!(quantite > 0 && quantite <= 99999)) return { raison: "Écrivez une quantité au-dessus de zéro." };
+  const quantite = quantiteAdmise(Number(choix.quantite));
+  if (quantite === null) return { raison: "Écrivez une quantité au-dessus de zéro." };
   const relu = await relirePartenaire(ctx, choix);
   if ("refus" in relu) {
     if (relu.refus === "marge") return { raison: relu.raison };

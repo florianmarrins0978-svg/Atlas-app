@@ -2,6 +2,7 @@ import { composerDocument, type DonneesDocument, type LogoDocument, type Options
 import type { Allure } from "@/lib/allure-documents";
 import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import {
+  compteDuContrat,
   designationSurLePapier,
   mensualites,
   montantDeLaPrestation,
@@ -70,8 +71,8 @@ function conditionsDuContrat(d: DonneesContratPdf, ttc: string): string {
     const m = mensualites(ttc, d.periode.dureeMois);
     phrases.push(
       m.montant === m.derniere
-        ? `Facturation : ${m.nombre} mensualités de ${eurosEcrits(m.montant)}${taxe}, le 1er de chaque mois.`
-        : `Facturation : ${m.nombre - 1} mensualités de ${eurosEcrits(m.montant)}${taxe} et une de ${eurosEcrits(m.derniere)}, le 1er de chaque mois.`
+        ? `Facturation : ${compteDuContrat(m.nombre, "mensualité")} de ${eurosEcrits(m.montant)}${taxe}, le 1er de chaque mois.`
+        : `Facturation : ${compteDuContrat(m.nombre - 1, "mensualité")} de ${eurosEcrits(m.montant)}${taxe} et une de ${eurosEcrits(m.derniere)}, le 1er de chaque mois.`
     );
   } else {
     phrases.push("Chaque passage est facturé une fois fait. Un passage qui n'a pas lieu n'est pas facturé.");

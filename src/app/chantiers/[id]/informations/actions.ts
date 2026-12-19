@@ -534,7 +534,7 @@ export async function appliquerPropositionsAction(
            * La borne n'invente aucun plafond métier : elle refuse ce qui n'est
            * pas un montant, et ce que la colonne ne peut pas contenir.
            */
-          const verifie = montantEcrivable(montant);
+          const verifie = montantEcrivable(montant, "dans une case");
           if (!verifie.ok) {
             resultats.push({
               ...base,

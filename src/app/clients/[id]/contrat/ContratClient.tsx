@@ -25,6 +25,7 @@ import {
   MAX_DUREE_MOIS,
   MAX_PASSAGES_PAR_MOIS,
   ceQuiManque,
+  facturesDuContrat,
   mensualites,
   montantDeLaPrestation,
   passagesDeLaPrestation,
@@ -203,7 +204,6 @@ function Editeur({
   const montants = prestationsRelues.flatMap((p) =>
     p.prixPassageHt === null ? [] : Array<string>(passagesDeLaPrestation(p, periode)).fill(p.prixPassageHt)
   );
-  const nombres = montants.map(Number);
 
   function changer(cle: number, modif: Partial<Ligne>) {
     setLignes((ls) => ls.map((l) => (l.cle === cle ? { ...l, ...modif } : l)));
@@ -680,26 +680,14 @@ function Editeur({
               setFacturation("mois");
               setAvecCompteRendu(false);
             }}
-            consequence={
-              totaux.totalHt === "0.00"
-                ? "Rien à facturer."
-                : mensuel.montant === mensuel.derniere
-                  ? `${mensuel.nombre} facture${mensuel.nombre > 1 ? "s" : ""} de ${enEuros(mensuel.montant)} HT, le 1er de chaque mois.`
-                  : `${mensuel.nombre - 1} factures de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1er de chaque mois.`
-            }
+            consequence={facturesDuContrat.chaqueMois(totaux.totalHt, mensuel)}
           />
           <ChoixFacturation
             lettre="B"
             titre="Après chaque passage"
             actif={facturation === "passage"}
             choisir={() => setFacturation("passage")}
-            consequence={
-              nombres.length === 0
-                ? "Rien à facturer."
-                : Math.min(...nombres) === Math.max(...nombres)
-                  ? `${nombres.length} factures de ${enEuros(montants[0])} HT, le jour du compte rendu.`
-                  : `${nombres.length} factures, de ${enEuros(String(Math.min(...nombres)))} à ${enEuros(String(Math.max(...nombres)))} HT, le jour du compte rendu.`
-            }
+            consequence={facturesDuContrat.apresChaquePassage(montants)}
           />
         </div>
         {facturation === "passage" && (

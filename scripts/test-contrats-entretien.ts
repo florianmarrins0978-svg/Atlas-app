@@ -16,6 +16,7 @@ import {
   ceQuiManque,
   ligneDuContratEnCours,
   designationSurLePapier,
+  facturesDuContrat,
   type PrestationContrat,
   type PeriodeContrat,
 } from "../src/lib/contrats-entretien";
@@ -224,6 +225,34 @@ cas("le montant prévu d'un passage, TTC : 45 € HT à 20 % font 54 €", () =>
   assert.equal(ttcDuPassage(PLANCHE, "0-2027-04-1", "20.00"), "54.00");
   assert.equal(ttcDuPassage(PLANCHE, "0-2027-04-1", "10.00"), "49.50");
   assert.equal(ttcDuPassage(PLANCHE, "9-2027-04-1", "20.00"), null);
+});
+
+// **« 1 factures » pour un seul passage** (vu sur la photo du contrat le
+// 19 décembre 2026) : l'écran écrivait le pluriel en dur dans trois phrases sur
+// quatre. Une seule écriture du nombre de factures, pour les deux formules.
+cas("les phrases de la facturation s'accordent au nombre de factures", () => {
+  // L'euro s'écrit après une espace insécable (`enEuros`) : on lit la phrase.
+  const lu = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+  const facturesDuContratLues = {
+    chaqueMois: (...a: Parameters<typeof facturesDuContrat.chaqueMois>) => lu(facturesDuContrat.chaqueMois(...a)),
+    apresChaquePassage: (...a: Parameters<typeof facturesDuContrat.apresChaquePassage>) => lu(facturesDuContrat.apresChaquePassage(...a)),
+  };
+  const unMois = { nombre: 1, montant: "45.00", derniere: "45.00" };
+  assert.equal(facturesDuContratLues.chaqueMois("45.00", unMois), "1 facture de 45,00 € HT, le 1er de chaque mois.");
+  assert.equal(facturesDuContratLues.chaqueMois("90.00", { nombre: 2, montant: "45.00", derniere: "45.00" }), "2 factures de 45,00 € HT, le 1er de chaque mois.");
+  assert.equal(
+    facturesDuContratLues.chaqueMois("100.00", { nombre: 2, montant: "33.33", derniere: "66.67" }),
+    "1 facture de 33,33 € HT et une de 66,67 €, le 1er de chaque mois."
+  );
+  assert.equal(
+    facturesDuContratLues.chaqueMois("100.00", { nombre: 3, montant: "33.33", derniere: "33.34" }),
+    "2 factures de 33,33 € HT et une de 33,34 €, le 1er de chaque mois."
+  );
+  assert.equal(facturesDuContratLues.chaqueMois("0.00", unMois), "Rien à facturer.");
+  assert.equal(facturesDuContratLues.apresChaquePassage(["45.00"]), "1 facture de 45,00 € HT, le jour du compte rendu.");
+  assert.equal(facturesDuContratLues.apresChaquePassage(["45.00", "45.00"]), "2 factures de 45,00 € HT, le jour du compte rendu.");
+  assert.equal(facturesDuContratLues.apresChaquePassage(["45.00", "60.00"]), "2 factures, de 45,00 € à 60,00 € HT, le jour du compte rendu.");
+  assert.equal(facturesDuContratLues.apresChaquePassage([]), "Rien à facturer.");
 });
 
 if (echecs > 0) {

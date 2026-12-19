@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les petits défauts relevés, et le crayon sur « Remplir la facture »</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-petits-défauts-relevés-et-le-crayon-sur--remplir-la-facture-">Les petits défauts relevés, et le crayon sur « Remplir la facture »</h1>
+<p>Le 19 décembre 2026. <code>ARCHITECTURE.md</code> §731. Lot parti de <code>a0adb30ee</code>, sur la branche <code>claude/upbeat-allen-64a5tk</code>, qui porte aussi le lot du prix négatif (<code>docs/lot-prix-negatif-autres-ecrans.md</code>) : une seule batterie pour les deux, à sa demande.</p>
+<h2 id="ce-qui-a-été-fait-point-par-point">Ce qui a été fait, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le crayon sur « Remplir la facture »</td>
+<td>fait : la pastille porte le crayon, comme « Modifier la facture »</td>
+<td><code>src/app/chantiers/[id]/facture/FactureClient.tsx:1062</code> ; <code>test-petits-defauts-e2e</code>, cas 1 (le premier trait du crayon, lu dans le SVG)</td>
+</tr>
+<tr>
+<td>1. le contrat dit « 1 factures »</td>
+<td>corrigé : « 1 facture » ; les phrases de facturation vivent dans <code>facturesDuContrat</code>, et l'accord d'un compte du contrat dans <code>compteDuContrat</code>, que le papier du contrat emploie aussi (il imprimait « 1 mensualités », trouvaille 3 de la revue)</td>
+<td><code>src/lib/contrats-entretien.ts:165</code>, <code>:176</code> ; <code>ContratClient.tsx:683</code>, <code>:690</code> ; <code>src/server/pdf/contrat-pdf.ts:74-75</code> ; <code>test-contrats-entretien</code>, <code>test-contrat-signe-pdf</code> cas C, <code>test-petits-defauts-e2e</code> cas 3</td>
+</tr>
+<tr>
+<td>2. l'écran Prix refuse « -50 » par « n'est pas un montant »</td>
+<td>corrigé : « Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix. », la phrase du devis et de la facture</td>
+<td><code>src/lib/montant-ecrivable.ts:69</code> (<code>montantEcrivable(saisi, ou)</code> lit par <code>lireLeNombreTape</code>, et compte les décimales tapées, <code>src/lib/chiffre-saisi.ts:48</code>) ; <code>test-case-du-prix</code>, <code>test-montant-ecrivable</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
+</tr>
+<tr>
+<td>3. la base n'interdit pas un total d'achat négatif</td>
+<td>corrigé : un déclencheur refuse l'écriture d'un total négatif (23514) ; un ancien achat négatif se complète et se retire encore</td>
+<td><code>drizzle/0237_total_d_un_achat_jamais_negatif.sql</code> ; <code>test-petits-defauts-db</code> (la 0237 jouée sur une table habitée, puis rejouée)</td>
+</tr>
+<tr>
+<td>4. un taux de ticket « 1000 » fait tomber l'enregistrement</td>
+<td>corrigé : « « 1000 » est trop grand. », le bouton s'éteint, la case reprend son taux ; l'action refuse aussi</td>
+<td><code>src/lib/achat-tva.ts:94</code> (<code>tauxSaisi</code>), <code>src/lib/reduction-devis.ts:101</code> (<code>TAUX_TVA_MAXIMAL</code>) ; <code>src/app/termines/tva/actions.ts:70</code> ; <code>test-achat-tva</code>, <code>test-petits-defauts-db</code>, <code>test-petits-defauts-e2e</code> cas 4</td>
+</tr>
+<tr>
+<td>5. « -5 » devient 5 dans la feuille de main d'œuvre</td>
+<td>corrigé : pendant la frappe, « Écrivez une quantité au-dessus de zéro. » et le bouton éteint ; la case quittée reprend sa valeur et dit « Une quantité ne se tape pas en négatif. » (<code>useCaseQuiRefuse</code>, comme le jour par homme) ; « 1/2 » ne vaut plus 12. La carte de la dictée, qui partage la case (<code>SaQuantite</code>), fait de même, et son « Continuer » s'éteint au geste qui quitte la case sur un refus. Ce qu'une quantité peut valoir s'écrit une fois (<code>quantiteAdmise</code>), pour la case, le calcul et le serveur</td>
+<td><code>src/lib/feuille-main-oeuvre.ts:374</code> (<code>quantiteAdmise</code>), <code>lireLaQuantiteTapee</code>, <code>quantiteDuPartenaire:266</code> ; <code>src/server/chiffrage/main-oeuvre-choisie.ts:61</code> ; <code>FeuilleMainDoeuvre.tsx</code>, <code>MainOeuvreDeLaDictee.tsx</code>, <code>DevisDepuisDictee.tsx:633</code>, <code>PartenairesDeLaMainOeuvre.tsx</code> ; <code>test-feuille-main-oeuvre</code>, <code>test-main-oeuvre-partenaire-db</code>, <code>test-feuille-main-oeuvre-e2e</code>, <code>test-mo-dictee-partenaire-e2e</code></td>
+</tr>
+<tr>
+<td>6. la description quittée juste après un prix refusé renvoie ce prix</td>
+<td>corrigé : la sortie d'une case n'envoie qu'elle-même</td>
+<td><code>DevisCompletClient.tsx</code>, <code>persisterLigne</code> (l'envoi, et <code>reprendreRappel</code>) ; <code>test-petits-defauts-e2e</code> cas 6 (réseau ralenti d'une seconde et demie)</td>
+</tr>
+<tr>
+<td>7. la ligne vide déjà en base ne dit rien de « abc »</td>
+<td>corrigé, sur le devis ET sur la facture : les deux questions de la ligne ouverte ne valent que tant qu'elle n'est pas née</td>
+<td><code>DevisCompletClient.tsx:968</code>, <code>TravauxSupplementairesClient.tsx:572</code> ; <code>test-petits-defauts-e2e</code> cas 2 et 7</td>
+</tr>
+<tr>
+<td>trouvé en lisant : « abc » ou « 12/03 » dans le prix d'une ligne enregistrée du devis s'écrivait 0 € sans un mot</td>
+<td>corrigé : <code>normaliser</code> rend le texte tapé, le dépôt le lit et refuse en le disant</td>
+<td><code>src/app/chantiers/[id]/devis-complet/ChampsDuDevis.tsx:37</code> ; <code>test-petits-defauts-e2e</code> cas 5, <code>test-chiffre-saisi</code></td>
+</tr>
+<tr>
+<td>trouvé en lisant : sur la ligne ouverte déjà née, effacer la description ne s'écrivait plus (le PDF gardait l'ancienne)</td>
+<td>corrigé, devis et facture, par la même garde que le point 7</td>
+<td><code>test-petits-defauts-e2e</code> cas 2 et 7 (la description effacée relue en base)</td>
+</tr>
+<tr>
+<td>trouvé après la revue, en complétant ce document : l'écran d'import d'un tableau disait aussi « Et 1 autres clients, 1 pièces. » (au-delà des trente clients montrés) et « Ces 1 pièces sont déjà dans Cause » (une ligne rangée deux fois)</td>
+<td>corrigé, comme « 1 ligne lue » sur le même écran</td>
+<td><code>src/app/clients/importer/ImporterTableau.tsx:177</code>, <code>:200</code>, <code>:371</code> ; <code>test-importer-pieces-e2e</code>, deux cas neufs, vus rouges sur le serveur bâti avant (« Ces 1 pièces sont déjà dans Cause », « autres clients »)</td>
+</tr>
+</tbody></table></div>
+<h3 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h3>
+<ul>
+<li>L'envoi de la ligne ENTIÈRE à chaque sortie de case du devis (<code>libelle</code>, <code>quantite</code>, <code>prixUnitaire</code>, <code>unite</code> partaient toujours) ; et dans « Reprendre » un prix rappelé, la description et la quantité renvoyées avec lui.</li>
+<li>La lecture du chiffre dans <code>normaliser</code> (<code>String(nombreSaisi(valeur))</code>), et l'import de <code>nombreSaisi</code> de <code>ChampsDuDevis.tsx</code>.</li>
+<li>La garde <code>if (estLigneOuverte(ligne.id) &amp;&amp; !ligneOuverteAEcrire(ligne)) return;</code>, valable même une fois la ligne née, sur le devis et sur la facture : elle est rentrée sous la condition « pas encore née ».</li>
+<li>La lecture du taux d'un ticket par <code>montantSaisi</code>, et sa borne, celle d'un montant (cinq appels de <code>FeuilleAchat.tsx</code>, un de l'action).</li>
+<li>La lecture stricte du texte de <code>montantEcrivable</code> (<code>chiffreCanonique</code> puis sa propre phrase « n'est pas un montant » pour un négatif).</li>
+<li><code>const nombres</code> et les deux phrases écrites en ligne de <code>ContratClient.tsx</code>.</li>
+<li>La lecture à soi de <code>quantiteTapee</code> (garder les chiffres, coller le reste), et le <code>99999</code> écrit en dur au serveur (<code>main-oeuvre-choisie.ts</code>).</li>
+<li>Après la revue : les trois rédactions de ce qu'une quantité peut valoir (<code>Math.round(tapee * 100) / 100</code> et ses deux bornes dans <code>quantiteDuPartenaire</code>, <code>quantite &gt; 0 &amp;&amp; quantite &lt;= QUANTITE_MAXIMALE</code> dans <code>ligneDuChoix</code>, le <code>toDecimalPlaces(2)</code> et son <code>&gt; 0</code> dans <code>lireLaQuantiteTapee</code>), remplacées par <code>quantiteAdmise</code> ; la lecture d'un <code>number</code> de <code>montantEcrivable</code> et sa fonction <code>verifierNombre</code>, que plus aucun appelant n'empruntait, avec leurs cas de suite (<code>montantEcrivable(-50)</code>, l'objet, le tableau et le booléen) ; la fonction privée <code>factures(n)</code> du contrat, devenue <code>compteDuContrat</code> ; « mensualités » écrit en dur deux fois dans <code>contrat-pdf.ts</code> ; le <code>100</code> écrit en dur de <code>lire-ticket.ts</code>.</li>
+</ul>
+<h3 id="fait-autrement-que-demandé-ou-refusé">Fait autrement que demandé, ou refusé</h3>
+<ul>
+<li><strong>Le point 3 par un déclencheur, pas un CHECK.</strong> Un CHECK, même <code>NOT VALID</code>, se revérifie à chaque <code>UPDATE</code> de la ligne : compléter les preuves d'un ancien repas négatif aurait échoué. Le déclencheur ne regarde que <code>total_ttc</code> à l'écriture. Les anciens achats négatifs restent : rien ne s'efface sans lui (<code>TODO.md</code>, sa décision ouverte).</li>
+<li><strong>Le point 2 change aussi ce que l'écran Prix accepte</strong> : il lit désormais ce que la lecture commune lit partout ailleurs (« 1.234,56 », « +50 », « 50 HT »). La troisième décimale garde son refus et sa phrase, comptée sur ce qui a été tapé : « 1.200 » reste refusé (trouvaille 2). Le chemin de l'assistant, qui passe un texte et non un nombre, dit « Un montant ne se tape pas en négatif. », sans croix (trouvaille 1).</li>
+<li><strong>La case des heures reprend sa valeur, en plus de ne plus lire 5.</strong> Vue sur la photo de la feuille : « -5 » restait dans la case une fois quittée, sous la phrase. Sa règle « refusé et pas affiché » vaut pour toute case que rien en base ne tient (<code>HANDOVER.md</code>) : la case passe par <code>useCaseQuiRefuse</code>, dans la feuille comme dans la carte de la dictée, qui la partage. Pendant la frappe, le total de la carte reste celui de la dernière quantité lisible ; quittée sur un refus, la case reprend ce qu'elle portait quand le doigt s'y est posé, et le total la suit. Son bouton est sur l'écran qui la monte (<code>DevisDepuisDictee.tsx</code>) : l'écran passe son <code>useJusquAuGesteSuivant</code> à la case (<code>apresLeRefus</code>), et « Continuer » s'éteint au geste qui la quitte (trouvaille 4).</li>
+<li><strong>Refusé, hors périmètre</strong> : relire un à un les pluriels écrits en ligne dans <code>src</code> (<code>git grep -nE '\$\{[^}]+\} [a-zà-ü]+s\b' -- src | wc -l</code> : 174 lignes, la plupart accordées par une condition voisine). La revue en a trouvé deux qui écrivaient « 1 … s » dans un cas réel, corrigés : le papier du contrat et l'import d'un tableau d'une ligne. Cette recherche ne voyait pas les pluriels écrits en JSX ; celle-ci les voit, sur un compte de liste (<code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx'</code> : 12 avant la correction, 11 après). Le même écran d'import en portait encore deux, corrigés (le tableau des points). Trois autres écrans écrivent encore « 1 …s » dans un cas réel, <strong>laissés à sa décision</strong>, hors de sa liste : <code>src/app/paysage/arrosage/DepuisUnDevis.tsx:175</code> (un devis d'une ligne : « 1 lignes lues, 1 reconnues »), <code>src/app/termines/comptable/apercu/ApercuDuDossier.tsx:180</code> (un fichier des écritures d'une ligne : « 1 lignes »), <code>src/app/paysage/arrosage/NourriceEclatee.tsx:90</code> (« pour 1 voies » ; qu'une seule voie y arrive : pas vérifié). Les trois <code>src/app/design/</code> sont des maquettes. Le reste des 174 : pas vérifié.</li>
+<li><strong>Écarté, à sa décision</strong> : « du 1 au 5 mars » dans les absences (<code>libelleAbsence</code>, <code>TODO.md</code>, « Petit défaut vu en codant la C »). Il ne figurait pas dans la liste qui lui a été donnée, et sa racine est ailleurs : la date s'y écrit par <code>toLocaleDateString</code>, quand <code>src/lib/jour.ts</code> porte la table des mois et le « 1er ». Proposé dans la réponse.</li>
+<li><strong>Gardé, avec sa raison</strong> : « 40 m » se lit 40 dans la case d'une quantité (trouvaille 8). Le cas est dans la suite depuis le 1er novembre 2026 (<code>1aaab43b8</code>, « une quantité se tape avec une virgule ») : l'unité tapée derrière une quantité se retire, et « 1/2 » ou « -5 » ne s'en servent pas pour passer (le retrait ne touche que la fin, après le dernier chiffre).</li>
+</ul>
+<h3 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h3>
+<ul>
+<li>Les achats négatifs déjà enregistrés : lui, depuis l'écran (<code>TODO.md</code>).</li>
+<li>Pendant la bascule, le code de <code>main</code> d'avant ce lot verrait un total négatif refusé par la base en erreur, au lieu de l'enregistrer : son espace applique la migration au même allumage que le code, la fenêtre est celle d'un redémarrage.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>Mets le crayon aussi pour remplir la facture. Et fais-moi les petits défauts relevés. Tu me les fais maintenant. Tu me corriges tout ça. Pas de rustine, pas de doublon. Tu vérifies bien tout. C'est rien cassé ailleurs. Et une fois que tout ça, ça sera fait, on jouera une seule batterie pour l'ensemble.</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>{ git diff --name-only a0adb30ee; git ls-files --others --exclude-standard; } | sort -u | wc -l</code></td>
+<td>51, ce document et sa page compris</td>
+</tr>
+<tr>
+<td>écrans atteints (toute la branche)</td>
+<td><code>npm run niveau</code></td>
+<td>87 adresses</td>
+</tr>
+<tr>
+<td>appels des lectures et règles touchées dans <code>src</code></td>
+<td><code>git grep -nE "\b(lireLeNombreDeLigne|lireLeNombreTape|lireUnMontantAuCentime|montantEcrivable|decimalesTapees|tauxTvaValide|montantSaisi|tauxSaisi|quantiteTapee|lireLaQuantiteTapee|quantiteAdmise|quantiteDuPartenaire|refusDeLaLigneOuverte|ligneOuverteAEcrire|compteDuContrat|useCaseQuiRefuse)\(" -- src | grep -v "export function" | wc -l</code></td>
+<td>76, plus 2 de <code>facturesDuContrat.</code></td>
+</tr>
+<tr>
+<td>écritures de <code>achats_tva</code></td>
+<td><code>git grep -nE "insert\(achatsTva\)|update\(achatsTva\)" -- src</code></td>
+<td>3 : la création, le retrait (<code>deleted_at</code>), la complétion d'un repas</td>
+</tr>
+<tr>
+<td>écritures d'une ligne du devis depuis l'écran</td>
+<td><code>git grep -n "majLigneAction(" -- "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx"</code></td>
+<td>2 : <code>persisterLigne</code> et <code>reprendreRappel</code></td>
+</tr>
+<tr>
+<td>appelants de <code>persisterLigne</code> sur le devis</td>
+<td><code>grep -c "persisterLigne(" "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx"</code></td>
+<td>6 lignes, dont la définition : 5 appelants, chacun avec sa case (<code>frais</code>), aucun n'envoyait la ligne sans dire quelle case</td>
+</tr>
+<tr>
+<td>suites base et unitaires qui importent un module touché</td>
+<td><code>grep -lE "lib/(montant-ecrivable|reduction-devis|achat-tva|feuille-main-oeuvre|contrats-entretien)|termines/tva/actions|devis-complet/(ChampsDuDevis|actions)|travaux-supplementaires|repositories/(achats-tva|lignes-prix|factures|contrats-entretien)|chiffrage/main-oeuvre-choisie" scripts/<em>.ts | grep -v -- "-e2e\." | wc -l</code> (les modules du lot, et les dépôts qui lisent par eux ; <code>grep</code> et non <code>git grep</code>, qui ne voit pas la suite neuve du lot), puis, après la revue, <code>grep -lE "montant-ecrivable|chiffre-saisi|contrats-entretien|feuille-main-oeuvre|lire-ticket|main-oeuvre-choisie|contrat-pdf|lignes-prix|achat-tva|informations/actions|reduction-devis|ajouter_ligne_prix" scripts/</em>.ts | grep -v -- "-e2e" | wc -l</code></td>
+<td>138, puis 123 ; ensemble 152, dont 5 aides : 147 suites, toutes jouées, plus <code>test-ligne-ouverte-devis</code> et <code>test-ligne-ouverte-facture</code> (elles y passent par <code>ligne-ouverte-devis.ts</code>) : 149</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent un écran touché</td>
+<td><code>grep -lE 'devis-complet|travaux-supplementaires|/contrat|termines/tva|/prix\b|/prix\?|/prix</code>|mo-quantite|mo-partenaires|Remplir la facture|ajouter-travaux-supplementaires' scripts/*-e2e.ts | wc -l`</td>
+<td>132 ; 45 rejouées à part (la liste ci-dessous), toutes dans la batterie</td>
+</tr>
+<tr>
+<td>pluriels écrits en JSX sur un compte de liste</td>
+<td><code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx' | wc -l</code></td>
+<td>11 après la correction (12 avant) : 3 écrans réels laissés à sa décision, 3 maquettes, 5 qui n'écrivent jamais « 1 …s » : un accord déjà écrit (<code>ImportTarifs.tsx:198</code>), un mot qui n'est pas un pluriel (« devis », « sous », un style), deux adresses au moins par construction (<code>ImporterTableau.tsx:599</code>)</td>
+</tr>
+<tr>
+<td>colonnes de taux en <code>numeric(5, 2)</code></td>
+<td><code>git grep -nE "taux_tva.*numeric\(5, ?2\)" -- drizzle</code></td>
+<td>8 ; les taux de ligne passent par <code>tauxTvaValide</code>, borné par la même constante</td>
+</tr>
+</tbody></table></div>
+<p>Les 45 suites navigateur rejouées à part : le devis (<code>devis-a-la-main</code>, <code>devis-complet</code>, <code>ligne-ouverte-devis</code>, <code>devis-ouvert-suit-la-base</code>, <code>prix-du-devis-survit</code>, <code>ligne-perdue-par-chaque-porte</code>, <code>saisie-ne-retire-pas-la-ligne</code>, <code>detail-sous-la-ligne</code>, <code>devis-qui-tarde</code>, <code>lecons-prix</code>, <code>reduction-devis</code>, <code>devis-tva-et-main-d-oeuvre</code>, <code>glisser-une-ligne</code>, <code>devis-facture-a-l-encre</code>, <code>montants-tapes</code>, <code>calcul-prix</code>, <code>lier-en-forfait</code>, <code>devis-refus-a-chiffrer</code>, <code>geste-muet-page-vieillie</code>, <code>dicter-dans-le-devis</code>, <code>tva-multiple</code>) ; la facture (<code>ligne-ouverte-facture</code>, <code>corriger-la-facture</code>, <code>ajouts-de-la-facture</code>, <code>facture-sans-devis</code>, <code>lier-en-forfait-facture</code>, <code>glisser-ligne-facture</code>, <code>case-du-prix-pleine</code>, <code>facture-retour-apres-pdf</code>) ; le contrat (<code>contrat-quitte</code>) ; le ticket (<code>coins-du-ticket</code>, <code>tva-calculette</code>, <code>autoliquidation</code>, <code>tva-non-recuperable</code>, <code>achat-hors-periode</code>, <code>tva-seule-garde-ses-lignes</code>, <code>tva-au-paiement</code>) ; l'écran Prix (<code>prix</code>, <code>case-du-prix</code>) ; la main d'œuvre (<code>feuille-main-oeuvre</code>, <code>mo-dictee-partenaire</code>, <code>main-oeuvre-sur-une-ligne</code>, <code>main-oeuvre-barre</code>) ; le lot (<code>petits-defauts</code>, <code>prix-negatif-partout</code>). Toutes avec le suffixe <code>-e2e</code>.</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>le crayon sur « Remplir la facture » (<code>FactureClient.tsx:1062</code>)</td>
+<td><code>git grep -n 'icone="plus"' -- src/app/chantiers</code> : 2, les « + » des travaux supplémentaires, qui ajoutent bien une ligne</td>
+<td><code>grep -l "Remplir la facture" scripts/*-e2e.ts</code> : 5 suites</td>
+<td><code>test-petits-defauts-e2e</code>, <code>test-ligne-ouverte-facture-e2e</code>, <code>test-ajouts-de-la-facture-e2e</code>, <code>test-facture-sans-devis-e2e</code>, <code>test-facture-retour-apres-pdf-e2e</code></td>
+</tr>
+<tr>
+<td><code>facturesDuContrat</code>, et <code>compteDuContrat</code> pour l'écran et le papier (<code>contrats-entretien.ts:165</code>)</td>
+<td><code>git grep -nE '\$\{[^}]+\} factures' -- src</code> : 2 autres, <code>AlerteAncienIban.tsx:95</code> et <code>virement-en-mots.ts:69</code>, tous deux pour plusieurs factures seulement (le cas « plusieurs »)</td>
+<td><code>git grep -n "compteDuContrat(" -- src | grep -v "export function" | wc -l</code> : 6, les quatre phrases de l'écran et les deux du papier</td>
+<td><code>test-contrats-entretien</code>, <code>test-contrats-entretien-db</code>, <code>test-contrat-signe-pdf</code>, <code>test-papier-franchise</code>, <code>test-contrat-quitte-e2e</code>, <code>test-petits-defauts-e2e</code></td>
+</tr>
+<tr>
+<td><code>montantEcrivable(saisi, ou)</code> lit par <code>lireLeNombreTape</code> et compte les décimales tapées (<code>montant-ecrivable.ts:69</code>) ; sa lecture d'un <code>number</code> retirée</td>
+<td><code>git grep -n "n'est pas un montant" -- src</code> : la phrase ne vit plus que dans des commentaires, dont celui de <code>PrixClient.tsx:185</code>, remis à jour</td>
+<td><code>git grep -n "montantEcrivable(" -- src | grep -v "export function"</code> : 3, l'écran Prix (2, « sur une ligne ») et l'assistant (<code>informations/actions.ts:537</code>, « dans une case »), tous des textes</td>
+<td><code>test-case-du-prix</code>, <code>test-montant-ecrivable</code>, <code>test-remediation</code>, <code>test-ia-05-catalogue</code>, <code>test-ia-06-chiffrage</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-e2e</code>, <code>test-calcul-prix-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
+</tr>
+<tr>
+<td><code>chiffreCanonique</code> bâtie sur <code>nombreEcrit</code>, que <code>decimalesTapees</code> lit aussi (<code>chiffre-saisi.ts:48</code>)</td>
+<td>une seule normalisation, partagée : aucune seconde lecture ; <code>git grep -nE "decimalPlaces\(\)" -- src</code> : 1, <code>main-oeuvre-dictee.ts:247</code>, sur un nombre déjà lu, pas un texte tapé</td>
+<td><code>git grep -n "chiffreCanonique(" -- src | grep -v "export function" | wc -l</code> : 11, sortie inchangée</td>
+<td><code>test-chiffre-saisi</code>, <code>test-montants-tapes-e2e</code>, et les 149 suites base de l'inventaire</td>
+</tr>
+<tr>
+<td>le taux d'un ticket par <code>tauxSaisi</code>, borné à <code>TAUX_TVA_MAXIMAL</code> (<code>achat-tva.ts:94</code>, <code>reduction-devis.ts:101</code>)</td>
+<td><code>git grep -n "montantSaisi(" -- src | grep -v "export function"</code> : 10, tous des montants (total, TVA) ; <code>git grep -nE "taux_tva.*numeric\(5, ?2\)" -- drizzle</code> : 8 colonnes, les taux de ligne bornés par <code>tauxTvaValide</code>, qui prend la même constante</td>
+<td><code>git grep -n "tauxSaisi(" -- src | grep -v "export function"</code> : 6, la feuille d'achat (5) et l'action (1)</td>
+<td><code>test-achat-tva</code>, <code>test-achats-tva-repo</code>, <code>test-petits-defauts-db</code>, <code>test-reduction-devis</code>, <code>test-coins-du-ticket-e2e</code>, <code>test-tva-calculette-e2e</code>, <code>test-autoliquidation-e2e</code>, <code>test-tva-non-recuperable-e2e</code>, <code>test-achat-hors-periode-e2e</code></td>
+</tr>
+<tr>
+<td><code>quantiteTapee</code> et <code>lireLaQuantiteTapee</code> par la lecture commune, bornées ; la case des heures sur <code>useCaseQuiRefuse</code> (<code>SaQuantite</code>) ; <code>quantiteAdmise</code> pour la case, le calcul et le serveur ; « Continuer » de la dictée éteint après un refus (<code>apresLeRefus</code>)</td>
+<td><code>git grep -nE 'replace\(/\[\^(0-9|\\d)' -- src</code> : 11 ; restent des lecteurs à soi, hors de ce lot : <code>devis-du-plan.ts:55</code> (arrosage, cas 5 de <code>docs/doublons-et-rustines.md</code>), <code>vehicules.ts:180</code>, <code>document-vehicule-lu.ts:51</code> et <code>MonAnnee.tsx:632</code> (sa décision : « bénéfice faut pas y toucher ») ; les autres sont des téléphones ou des lectures du modèle</td>
+<td><code>git grep -n "quantiteTapee(|lireLaQuantiteTapee|quantiteAdmise|SaQuantite|QUANTITE_MAXIMALE" -- src</code> : la feuille, la carte de la dictée, et <code>ligneDuChoix</code> au serveur ; <code>git grep -n "useCaseQuiRefuse(" -- src | grep -v "export function" | wc -l</code> : 11 cases, dont une seule passe <code>apresLeRefus</code></td>
+<td><code>test-feuille-main-oeuvre</code>, <code>test-main-oeuvre-partenaire-db</code>, <code>test-feuille-main-oeuvre-e2e</code>, <code>test-mo-dictee-partenaire-e2e</code>, <code>test-main-oeuvre-sur-une-ligne-e2e</code>, <code>test-main-oeuvre-barre-e2e</code>, <code>test-devis-depuis-dictee-e2e</code>, <code>test-questions-chiffrage-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
+</tr>
+<tr>
+<td>une case du devis n'envoie qu'elle-même, telle que tapée (<code>persisterLigne</code>, <code>normaliser</code>)</td>
+<td><code>git grep -n "nombreSaisi(" -- src/app src/components</code> : 6, tous des calculs d'affichage (totaux, comparaison au prix d'achat), aucun n'écrit ; la facture envoyait déjà la seule case (<code>majLigneDeFactureAction(factureId, id, frais)</code>)</td>
+<td><code>grep -n "persisterLigne(" "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx"</code> : 5 appelants, chacun avec sa case</td>
+<td><code>test-chiffre-saisi</code> (adapté à la règle, vu rouge sur l'ancien <code>normaliser</code>), <code>test-devis-repo</code>, <code>test-nombres-de-ligne-db</code>, et les 21 suites navigateur du devis de la liste</td>
+</tr>
+<tr>
+<td>les questions de la ligne ouverte ne valent que tant qu'elle n'est pas née (<code>DevisCompletClient.tsx:968</code>, <code>TravauxSupplementairesClient.tsx:572</code>)</td>
+<td><code>git grep -n "ligneOuverteAEcrire(|refusDeLaLigneOuverte(" -- src/app</code> : les deux écrans, tous deux corrigés</td>
+<td><code>git grep -ln "ligne-ouverte-devis" -- src</code> : le devis, la facture et leur règle</td>
+<td><code>test-ligne-ouverte-devis</code>, <code>test-ligne-ouverte-facture</code>, <code>test-ligne-ouverte-devis-e2e</code>, <code>test-ligne-ouverte-facture-e2e</code>, <code>test-ligne-perdue-par-chaque-porte-e2e</code>, <code>test-petits-defauts-e2e</code></td>
+</tr>
+<tr>
+<td>la migration 0237 : un déclencheur sur <code>total_ttc</code></td>
+<td><code>git grep -nE "total_ttc" -- drizzle/0036_achats_tva.sql</code> : la colonne sans contrainte, quand <code>tva_ticket</code> et <code>tva_deductible</code> en ont une</td>
+<td><code>git grep -nE "insert\(achatsTva\)|update\(achatsTva\)" -- src</code> : 3 écritures ; aucun script n'y écrit un total négatif (<code>grep -rn "total_ttc" scripts | grep -- "-[0-9]"</code>)</td>
+<td><code>test-petits-defauts-db</code> (8 cas, dont la 0237 sur un schéma habité puis rejouée), <code>test-achats-tva-repo</code>, <code>test-achat-retenu-db</code>, <code>test-achats-autoliquides-db</code></td>
+</tr>
+<tr>
+<td>la lecture IA d'un ticket borne le taux par <code>TAUX_TVA_MAXIMAL</code> (<code>lire-ticket.ts:186</code>)</td>
+<td><code>git grep -nE "&lt;= ?100\b" -- src | wc -l</code> : 1, <code>acomptes-devis.ts</code>, un pourcentage d'acompte</td>
+<td><code>git grep -ln "ai/services/lire-ticket" -- src</code> : 1, <code>termines/tva/actions.ts</code>, la lecture d'un ticket photographié</td>
+<td><code>test-lecture-ticket</code>, <code>test-coins-du-ticket-e2e</code></td>
+</tr>
+<tr>
+<td>les trois comptes de l'import d'un tableau accordés (<code>ImporterTableau.tsx:177</code>, <code>:200</code>, <code>:371</code>)</td>
+<td><code>git grep -nE "nombre\([^)]<em>\)\} [a-zà-ü]+s\b|\$\{[^}]</em>\} [a-zà-ü]+s\b" -- src/app/clients/importer/</code> : le reste s'accorde déjà ; ailleurs, <code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx'</code> : trois écrans laissés à sa décision (ci-dessus)</td>
+<td><code>git grep -ln "ImporterTableau" -- src</code> : 4, l'écran qui le monte (<code>ImporterPieces.tsx</code>), lui-même, et deux renvois écrits (<code>fiches-mode-emploi/fonctionnement.ts:294</code>, <code>ligne-du-client.ts:34</code>)</td>
+<td><code>test-importer-pieces-e2e</code> (deux cas neufs, rouges puis verts) ; une ligne : vue à l'écran, ci-dessous</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres-des-contrôles">Les chiffres des contrôles</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Rouge d'abord</strong>, sur le code d'avant (<code>a0adb30ee</code>, un arbre de travail à part) : <code>test-petits-defauts-e2e</code> 7 rouges sur 7 ; <code>test-case-du-prix-e2e</code> rouge (aucune phrase « négatif ») ; <code>test-feuille-main-oeuvre-e2e</code> rouge (« 5 heures × 60 €, plus 35 % » au lieu de la phrase) ; <code>test-petits-defauts-db</code> 5 rouges (le taux 1000 lève une erreur numérique, le -50 passe) ; les quatre suites unitaires, un rouge chacune ; <code>test-chiffre-saisi</code>, adapté, rouge sur l'ancien <code>normaliser</code> (« 12/03 » lu 0).</li>
+<li><strong>Rouge d'abord, pour la revue</strong> : <code>test-case-du-prix</code> 2 rouges (« 1.200 » accepté, la croix proposée à l'assistant) ; <code>test-contrat-signe-pdf</code> 1 rouge (« Facturation : 1 mensualités ») ; <code>test-feuille-main-oeuvre</code> 1 rouge (0,001 heure rendait 0) ; <code>test-main-oeuvre-partenaire-db</code> 1 rouge (la ligne <code>"quantite":"0"</code> acceptée) ; <code>test-mo-dictee-partenaire-e2e</code> 1 rouge, joué sur le serveur bâti avant la correction (« Continuer » allumé après le refus).</li>
+<li><strong>Vert après</strong> : les 4 suites navigateur du lot (<code>4/4 suites réussies</code>) ; <code>test-petits-defauts-db</code> 8 sur 8 ; puis, toutes corrections de la revue faites, les 149 suites base et unitaires de l'inventaire : <code>verts=149 rouges=0</code>.</li>
+<li>Les 45 suites navigateur rejouées à part, avant la revue : <code>45/45 suites réussies</code>. Les 22 rejouées après la revue (la dictée, la feuille, l'écran Prix, le contrat, l'import, le ticket, le devis) : <code>22/22 suites réussies</code>, dont « le geste qui quitte la case sur un refus » de <code>test-mo-dictee-partenaire-e2e</code>, vu rouge avant. Un premier passage était tombé 22 fois sur la connexion : lancé sans <code>AUTH_SECRET</code> (<code>ErreurConfiguration</code> dans le journal du serveur), une faute de lancement, rejoué avec l'environnement chargé.</li>
+<li><strong>Après la revue, l'écran d'import</strong> : <code>test-importer-pieces-e2e</code>, deux cas neufs, joués sur le serveur bâti avant leur correction : 2 rouges (« Ces 1 pièces sont déjà dans Cause », « autres clients ») ; après, rebâti : <code>1/1 suites réussies</code>, ses 16 cas verts. Le second passage vert : la batterie.</li>
+<li>Les gardes, rejouées après la correction de l'écran d'import : <code>npx tsc --noEmit</code> vert, le lint vert (82 fichiers), <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-chartes-lisibles</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code> verts ; aucun tiret ni point médian entre deux mots, ni dans ce document ni dans ce que le lot ajoute à <code>src</code> (<code>re.compile(r"\w\s<em>[—–·]\s</em>\w")</code> sur le document et sur <code>git diff a0adb30ee -- src</code>, en Python : 0). <code>garde-tirets</code> ne le dit pas : c'est un déclencheur qui lit son entrée sur stdin, et il épargne <code>docs/</code> (<code>scripts/garde-tirets.mjs</code>). Le <code>{}</code> cité ici avant ne prouvait rien.</li>
+<li>La batterie entière (<code>npm run verifier:avant-livraison</code>) : à jouer, sur son « oui » de la demande.</li>
+</ul>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ouverts sur le serveur bâti (<code>next start</code>, base <code>atlas_test</code>), au format d'un téléphone (390 × 844), et chaque image regardée.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran et geste</th>
+<th>Ce que l'image montre</th>
+</tr></thead><tbody>
+<tr>
+<td>la facture en brouillon</td>
+<td>« Remplir la facture » porte le crayon</td>
+</tr>
+<tr>
+<td>le contrat, « Après chaque passage »</td>
+<td>« 1 facture de 45,00 € HT, le jour du compte rendu. »</td>
+</tr>
+<tr>
+<td>le ticket, taux « 1000 » quitté</td>
+<td>la case reprend 20, « « 1000 » est trop grand. », « Ajouter aux achats » éteint</td>
+</tr>
+<tr>
+<td>l'écran Prix, « -50 » quitté</td>
+<td>la case reprend 600,00, « Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix. »</td>
+</tr>
+<tr>
+<td>l'écran Prix, « 1.200 » quitté</td>
+<td>la case reprend 600,00, « « 1.200 » a plus de deux décimales : un euro n'en a que deux. »</td>
+</tr>
+<tr>
+<td>le devis, « abc » dans le prix d'une ligne enregistrée</td>
+<td>la case reprend 600, « « abc » n'est pas un prix. » sous la ligne</td>
+</tr>
+<tr>
+<td>la feuille de main d'œuvre, partenaire à l'heure, « -5 » quitté</td>
+<td>la case reprend 8, « Une quantité ne se tape pas en négatif. » à la place du calcul, 648,00 € HT, « Ajouter la main d'œuvre » éteint</td>
+</tr>
+<tr>
+<td>la carte de la dictée, même geste</td>
+<td>la case reprend 10, la même phrase à la place du calcul (là où la marge dit déjà son refus), 810 €, « Continuer sans répondre à tout » éteint</td>
+</tr>
+<tr>
+<td>l'import d'un tableau d'une seule ligne</td>
+<td>« 1 ligne lue », « 1 devis », « 0 facture »</td>
+</tr>
+<tr>
+<td>l'import d'un tableau de trente et un clients, puis d'une ligne rangée deux fois</td>
+<td>pas photographiés : le texte de l'écran lu par <code>test-importer-pieces-e2e</code>, « Et 1 autre client, 1 pièce. » et « Cette pièce est déjà dans Cause : rien de nouveau à ranger. »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, un second agent, en lecture seule, sur le lot avant cette section. Quinze trouvailles, chacune relue dans le code ; treize corrigées (cinq avec un test vu rouge d'abord), deux écartées avec leur raison.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les appelants de <code>montantEcrivable</code> (<code>git grep -n "montantEcrivable(" -- src</code>)</td>
+<td>1. l'assistant passe un TEXTE (<code>informations/actions.ts:493</code>, <code>String(donnees.montant ?? "")</code>) : il recevait « retirez plutôt la ligne avec sa croix » ; la lecture d'un <code>number</code> et <code>verifierNombre</code> n'avaient plus d'appelant, et §731 disait le contraire</td>
+<td>corrigé : <code>montantEcrivable(saisi, ou)</code> (<code>montant-ecrivable.ts:69</code>), l'assistant passe « dans une case » ; la lecture d'un <code>number</code> retirée avec ses cas. Rouge d'abord : <code>test-case-du-prix</code>, « le refus d'un montant hors d'une ligne ne parle pas de croix »</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs, ce que la lecture commune change (<code>git grep -n "chiffreCanonique" -- src/lib/montant-ecrivable.ts</code>)</td>
+<td>2. « 1.200 » et « 12,500 » s'écrivaient 1,20 € et 12,50 € (<code>chiffreCanonique</code> relit « 1.2 ») ; l'ancienne lecture les refusait</td>
+<td>corrigé à la racine de la lecture : <code>decimalesTapees</code> (<code>chiffre-saisi.ts:48</code>), sur la même normalisation que <code>chiffreCanonique</code> (<code>nombreEcrit</code>). Rouge d'abord : <code>test-case-du-prix</code>, « « 1.200 » et « 12,500 » restent refusés »</td>
+</tr>
+<tr>
+<td>l'accord, ailleurs (<code>grep -n "mensualités" src/server/pdf/contrat-pdf.ts</code>)</td>
+<td>3. le papier du contrat imprimait « 1 mensualités » (un mois, ou deux mensualités inégales)</td>
+<td>corrigé : <code>compteDuContrat</code> (<code>contrats-entretien.ts:165</code>), écrit une fois pour l'écran et le papier (<code>contrat-pdf.ts:74-75</code>). Rouge d'abord : <code>test-contrat-signe-pdf</code> cas C</td>
+</tr>
+<tr>
+<td>le bouton de l'écran qui monte la carte de la dictée (<code>git grep -ln "MainOeuvreDeLaDictee" -- src</code>)</td>
+<td>4. « Continuer vers le devis » (<code>DevisDepuisDictee.tsx</code>) ne lisait pas <code>vientDeRefuser</code> : touché avec « -5 » dans la case, il partait avec la quantité reprise</td>
+<td>corrigé : l'écran passe son <code>useJusquAuGesteSuivant</code> à la case (<code>apresLeRefus</code>, <code>useCaseQuiRefuse.ts</code>) et l'éteint (<code>DevisDepuisDictee.tsx:633</code>). Rouge d'abord, joué au navigateur sur le serveur bâti avant : <code>test-mo-dictee-partenaire-e2e</code>, « le geste qui quitte la case sur un refus peut continuer vers le devis »</td>
+</tr>
+<tr>
+<td>les suites des modules touchés (<code>git grep -l "main-oeuvre-choisie" -- scripts</code>)</td>
+<td>5. <code>test-main-oeuvre-partenaire-db</code> absente de l'inventaire</td>
+<td>jouée, et un cas ajouté (trouvaille 7) : 10 réussis sur 10 ; l'inventaire porte désormais <code>chiffrage/main-oeuvre-choisie</code></td>
+</tr>
+<tr>
+<td>les bornes écrites en dur (<code>git grep -nE "&lt;= ?100\b" -- src</code>)</td>
+<td>6. <code>lire-ticket.ts:184</code> bornait le taux par <code>100</code></td>
+<td>corrigé : <code>TAUX_TVA_MAXIMAL</code> (<code>lire-ticket.ts:186</code>) ; la valeur ne change pas, <code>test-lecture-ticket</code> vert</td>
+</tr>
+<tr>
+<td>un doublon, le calcul compris (<code>git grep -n "QUANTITE_MAXIMALE" -- src</code>)</td>
+<td>7. « au-dessus de zéro, sous la borne, au centième » écrit trois fois : la case, le calcul de l'écran, le serveur</td>
+<td>corrigé : <code>quantiteAdmise</code> (<code>feuille-main-oeuvre.ts:374</code>) ; deux des trois comparaient avant d'arrondir. Rouge d'abord : <code>test-feuille-main-oeuvre</code> (0,001 heure rendait 0) et <code>test-main-oeuvre-partenaire-db</code> (la ligne s'écrivait <code>"quantite":"0"</code>)</td>
+</tr>
+<tr>
+<td>un pansement (<code>feuille-main-oeuvre.ts:377</code>)</td>
+<td>8. le retrait de l'unité dans <code>lireLaQuantiteTapee</code>, un cas à côté de la règle</td>
+<td>écarté, avec sa raison : « 40 m » est dans la suite depuis le 1er novembre 2026 (<code>git log --all -S'40 m' -- scripts/test-feuille-main-oeuvre.ts</code> : <code>1aaab43b8</code>) ; le retrait ne touche que la fin, « -5 h » et « 1/2 » restent refusés</td>
+</tr>
+<tr>
+<td>une liste sans sa commande (chaque commande de « Les inventaires » rejouée, dont <code>git diff --name-only a0adb30ee</code>)</td>
+<td>9. 37 fichiers au lieu de 36 (la page n'était pas encore écrite), 5 appelants quand la commande en compte 6 (la définition), 137 suites quand <code>git grep</code> ne voit pas la suite neuve</td>
+<td>corrigé : les commandes et les nombres de « Les inventaires », <code>grep</code> au lieu de <code>git grep</code>, la définition dite</td>
+</tr>
+<tr>
+<td>un écran touché non regardé (<code>git diff --name-only a0adb30ee -- src/app src/components</code>)</td>
+<td>10. « Les écrans regardés » était vide</td>
+<td>corrigé : la section ci-dessus, neuf écrans ouverts sur <code>next start</code> (390 × 844) et chaque image regardée, la case des heures photographiée après son changement</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>git status --porcelain docs/</code>)</td>
+<td>11. <code>docs/doublons-et-rustines.html</code> pas régénérée</td>
+<td>corrigé : <code>node scripts/md-en-page.mjs docs/doublons-et-rustines.md</code></td>
+</tr>
+<tr>
+<td>les commentaires des fichiers touchés (<code>git diff a0adb30ee -- src</code>, relu)</td>
+<td>12. périmés : <code>lignes-prix.ts:383</code>, <code>:408</code>, <code>:425</code> ; <code>DevisCompletClient.tsx:952</code>, <code>:983</code> ; la liste des cases de <code>useCaseQuiRefuse.ts</code> ; l'en-tête de la 0237 (« se retire et se remet » : <code>supprimerAchatTva</code> n'a pas d'inverse, <code>git grep -n "deletedAt: null" -- src/server/repositories/achats-tva.ts</code> : 0)</td>
+<td>corrigé, chacun relu contre le code d'aujourd'hui : <code>lignes-prix.ts</code>, <code>DevisCompletClient.tsx</code>, <code>useCaseQuiRefuse.ts</code>, l'en-tête de <code>0237_total_d_un_achat_jamais_negatif.sql</code></td>
+</tr>
+<tr>
+<td>les renvois à une règle retirée (<code>git grep -n "amais de règle dupliquée" -- src</code>)</td>
+<td>13. <code>achat-tva.ts:144</code>, ouvert par ce lot, que <code>TODO.md</code> demandait de corriger au prochain lot qui l'ouvre</td>
+<td>corrigé, et la ligne de <code>TODO.md</code> le dit ; les cinq autres restent pour les lots qui ouvriront leurs fichiers</td>
+</tr>
+<tr>
+<td>l'accord, ailleurs (<code>ImporterTableau.tsx</code>, lu)</td>
+<td>14. l'import d'un tableau d'une ligne disait « 1 lignes lues » (<code>ImporterTableau.tsx:200</code>)</td>
+<td>corrigé sur le modèle de la branche voisine, qui accordait déjà « document » ; le même écran en portait deux autres, trouvés après la revue et corrigés (le tableau des points) ; aucun outil d'accord commun n'existe dans <code>src/lib</code> (<code>acces-comptable.ts:240</code> en a un privé), en créer un : hors périmètre</td>
+</tr>
+<tr>
+<td>sa demande, phrase par phrase (<code>grep -n "Petit défaut" TODO.md</code>)</td>
+<td>15. un relevé intitulé « Petit défaut » dans <code>TODO.md</code> (« du 1 au 5 mars », <code>libelleAbsence</code>) n'est pas traité</td>
+<td>écarté, à sa décision : il n'était pas dans la liste qui lui a été donnée, et sa racine est la date (<code>jour.ts</code>), un autre sujet. Proposé dans la réponse</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td><code>tsc</code>, les trouvailles 1 et 2 jouées, la trouvaille 4 au navigateur, la 0237 sur une base réelle, la page de ce document</td>
+<td>la session : <code>npx tsc --noEmit</code> vert ; 1 et 2 jouées (<code>test-case-du-prix</code>, rouge puis vert) ; 4 jouée au navigateur (rouge puis vert) ; la 0237 jouée sur une table habitée (<code>test-petits-defauts-db</code>), sa base à lui : à son prochain allumage ; la page, écrite avant le commit</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 15 (13 corrigées, 2 écartées avec leur raison)</li>
+<li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par la session après la revue, en complétant ce document : 5 (les deux de l'écran d'import corrigés, les trois autres écrans laissés à sa décision)</li>
+</ul>
+</main>
+</body>
+</html>

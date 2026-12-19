@@ -7,9 +7,9 @@ import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent } from "
  * **Sa règle du 17 décembre 2026 :** *« Un prix négatif doit être refusé et
  * pas affiché »*. Sur une case que rien en base ne tient encore (le total
  * d'un ticket, un montant reçu en attente ou sur la facture, l'avoir, le jour
- * par homme de la feuille, le prix d'achat d'un fournisseur, le total d'une
- * facture hors de Cause), « -50 »
- * quitté restait écrit au-dessus de la phrase qui le refusait : l'écran
+ * par homme de la feuille, la quantité d'un partenaire à l'heure, dans la
+ * feuille comme dans la dictée, le prix d'achat d'un fournisseur, le total
+ * d'une facture hors de Cause), « -50 » quitté restait écrit au-dessus de la phrase qui le refusait : l'écran
  * montrait ce qu'il venait de refuser. Les photos du lot l'ont montré, aucun
  * test ne le lisait.
  *
@@ -37,7 +37,10 @@ import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent } from "
  * (`ContratClient.tsx`).
  *
  * `vientDeRefuser` éteint les boutons qui enregistrent ce que la case porte
- * (`useJusquAuGesteSuivant`, ci-dessous).
+ * (`useJusquAuGesteSuivant`, ci-dessous). Quand ce bouton vit dans un autre
+ * composant que la case (« Continuer » de la dictée, sous la carte de la main
+ * d'œuvre), l'écran qui le porte passe le sien en `apresLeRefus` : la case
+ * l'arme, le bouton le lit (la revue des oublis du 19 décembre 2026).
  */
 export function useCaseQuiRefuse({
   valeur,
@@ -45,16 +48,19 @@ export function useCaseQuiRefuse({
   lire,
   dire,
   garder,
+  apresLeRefus: celuiDeLEcran,
 }: {
   valeur: string;
   poser: (valeur: string) => void;
   lire: (valeur: string) => { ok: true } | { ok: false; raison: string };
   dire: (raison: string | null) => void;
   garder?: () => () => void;
+  apresLeRefus?: ApresUnRefus;
 }) {
   const avant = useRef(valeur);
   const reprendreACote = useRef<(() => void) | null>(null);
-  const apresLeRefus = useJusquAuGesteSuivant();
+  const leSien = useJusquAuGesteSuivant();
+  const apresLeRefus = celuiDeLEcran ?? leSien;
   return {
     vientDeRefuser: apresLeRefus.actif,
     caseProps: {
@@ -105,6 +111,8 @@ export function useCaseQuiRefuse({
  * Un bouton qui ne lit pas la case (« J'ai reçu le paiement » solde le reste
  * dû) n'a pas à le prendre.
  */
+export type ApresUnRefus = ReturnType<typeof useJusquAuGesteSuivant>;
+
 export function useJusquAuGesteSuivant() {
   const [actif, setActif] = useState(false);
   useEffect(() => {

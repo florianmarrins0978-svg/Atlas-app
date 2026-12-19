@@ -10,6 +10,7 @@ import {
   natureEnMots,
   pourquoiMoinsQueLeTicket,
   recuperation,
+  refusDuTicket,
   saisieDepuisLaLecture,
   tvaDuTicket,
   tvaDepuisTtc,
@@ -327,6 +328,18 @@ cas("les cases de la déclaration : base en A2, taxe sur la ligne de son taux, d
   assert.equal(casesDeLaDeclaration([20], true), null, "en franchise, l'écran ne doit rien affirmer");
   assert.equal(casesDeLaDeclaration([], false), null);
   assert.equal(casesDeLaDeclaration([10], false), null, "10 % n'est pas un taux d'autoliquidation : aucune case inventée");
+});
+
+// **Un taux de « 1000 » se refuse en le disant** (le défaut relevé le
+// 19 décembre 2026) : sa borne était celle d'un montant, le bouton s'allumait,
+// et l'écriture tombait en erreur sur `taux_tva`, un numeric(5, 2).
+cas("un taux au-dessus de 100 % se refuse, sous la case comme au serveur", () => {
+  assert.equal(refusDuTicket({ ttc: "120", taux: "1000", tva: "" }), "« 1000 » est trop grand.");
+  assert.equal(refusDuTicket({ ttc: "120", taux: "100,01", tva: "" }), "« 100,01 » est trop grand.");
+  assert.equal(refusDuTicket({ ttc: "120", taux: "100", tva: "" }), null);
+  assert.equal(refusDuTicket({ ttc: "120", taux: "20 %", tva: "" }), null, "« 20 % » se lit toujours");
+  // Le total garde la borne d'un montant : 1 000 € se paient.
+  assert.equal(refusDuTicket({ ttc: "1000", taux: "20", tva: "" }), null);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} TVA d'un achat — ${echecs} échec(s).`);

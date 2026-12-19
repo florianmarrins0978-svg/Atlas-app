@@ -1,10 +1,22 @@
 # Reprendre le travail
 
+## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
+
+`ARCHITECTURE.md` §731, `docs/lot-petits-defauts.md`. Avant d'y toucher :
+
+- **la sortie d'une case du devis n'envoie que cette case** (`persisterLigne`, `DevisCompletClient.tsx`), telle que tapée : `normaliser` ne lit plus le chiffre, le dépôt le lit et refuse en le disant (`nombreDeLigne`). Renvoyer la ligne entière refait partir un prix refusé avec la description, et écrit « abc » à 0 € ;
+- **`refusDeLaLigneOuverte` et `ligneOuverteAEcrire` ne gardent que la ligne ouverte PAS ENCORE NÉE** (`!ecritureDeLaLigneOuverte.current`), sur le devis et la facture. Née, elle s'écrit comme les autres : sa description effacée part, son « abc » se refuse ;
+- **un nombre qui n'est pas un montant passe sa borne à la lecture commune** (`maximum` de `lireLeNombreDeLigne`, `lireLeNombreTape`, `lireUnMontantAuCentime`) : `TAUX_TVA_MAXIMAL` (`reduction-devis.ts`, écrit une fois, la lecture IA d'un ticket comprise) pour un taux, `QUANTITE_MAXIMALE` pour une quantité. Un taux ne se lit jamais par `montantSaisi` : par `tauxSaisi` ;
+- **ce qu'une quantité de partenaire peut valoir, c'est `quantiteAdmise`** (`feuille-main-oeuvre.ts`) : au centième, PUIS au-dessus de zéro et sous la borne. La case, le calcul de l'écran et le serveur (`ligneDuChoix`) la lisent ; un contrôle à côté, comparé avant d'arrondir, laisse passer 0,001 heure. Sa case (`SaQuantite`) passe par `useCaseQuiRefuse` ; dans la dictée, « Continuer » vit hors de la carte, et l'écran passe son `useJusquAuGesteSuivant` en `apresLeRefus` pour qu'il s'éteigne au geste qui quitte la case ;
+- **`montantEcrivable(saisi, ou)` ne lit que du texte** : l'écran Prix passe `"sur une ligne"`, l'assistant `"dans une case"` (aucune croix sous ses yeux). Ses décimales se comptent telles que tapées (`decimalesTapees`, `chiffre-saisi.ts`) : compter celles du nombre relu laisse « 1.200 » s'écrire 1,20 € ;
+- **le total d'un achat a sa garde en base** : un déclencheur (0237), pas un CHECK, pour que les anciens achats négatifs se complètent encore. Une écriture neuve de `achats_tva` qui reçoit l'erreur 23514 a laissé passer un négatif avant elle ;
+- **les phrases de facturation du contrat vivent dans `facturesDuContrat`** (`contrats-entretien.ts`), et l'accord d'un compte du contrat dans `compteDuContrat`, que le papier emploie aussi (« 1 mensualité »).
+
 ## HORS D'UNE LIGNE AUSSI, UN NOMBRE REFUSÉ SE DIT, ET RIEN NE S'EFFACE (17 décembre 2026)
 
 `ARCHITECTURE.md` §730, `docs/lot-prix-negatif-autres-ecrans.md`. Avant d'y toucher :
 
-- **une case où se tape un montant lit par `lireLeNombreTape(saisi, quoi, ou)`** (`montant-ecrivable.ts`) ; `ou` vaut `"sur une ligne"` (la phrase propose la croix) ou `"dans une case"`. Jamais une lecture à soi, ni `replace(/[^0-9]/g, "")`. Les quantités n'y sont pas encore (`quantiteTapee`, cas 5 de `docs/doublons-et-rustines.md`) ;
+- **une case où se tape un montant lit par `lireLeNombreTape(saisi, quoi, ou)`** (`montant-ecrivable.ts`) ; `ou` vaut `"sur une ligne"` (la phrase propose la croix) ou `"dans une case"`. Jamais une lecture à soi, ni `replace(/[^0-9]/g, "")`. Une case qui n'est pas un montant passe sa borne (`maximum`) : la quantité d'un partenaire (`quantiteTapee`), le taux d'un ticket (`tauxSaisi`) ;
 - **un montant tapé passe par `lireUnMontantTape`** (`import-tarifs.ts`) : `null` pour une case vide ou à zéro, la phrase pour un refus. Le calcul (vide, lecture, centime) vit une fois, dans `lireUnMontantAuCentime` (`montant-ecrivable.ts`). Sans nom de case, elle dit « un montant » : le paiement et l'avoir la prennent telle quelle, jamais par une fonction à eux. `montantLu` en est la forme muette : un tableau importé, ou ce qui a dit son refus avant (la main d'œuvre de la facture). Une case qui la prend et se tait confond « -50 » et une case vide, et c'est ce qui effaçait la grille et la main d'œuvre de la facture ;
 - **un règlement reçu s'écrit par `montantRecuAEcrire`** (`acomptes-facture.ts`) : ses trois portes et ses deux refus (`refusDuReglementRecu`, `refusDuPaiement`). La phrase d'une case vide n'y vit qu'une fois ;
 - **la phrase d'un refus se dit quand la case est quittée**, le bouton suit la frappe : dite à chaque touche, « 12 500 » passe par « « 12 5 » n'est pas un montant. » ;

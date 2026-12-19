@@ -39,7 +39,7 @@
  */
 
 import Decimal from "decimal.js";
-import { chiffreCanonique } from "./chiffre-saisi";
+import { chiffreCanonique, decimalesTapees } from "./chiffre-saisi";
 
 /** Ce que `numeric(10,2)` peut contenir : huit chiffres avant la virgule. */
 export const MONTANT_MAXIMAL = 99_999_999.99;
@@ -49,67 +49,46 @@ export type MontantVerifie =
   | { ok: false; raison: string };
 
 /**
- * Lit un montant rendu par le modèle, et refuse ce qui ne peut pas s'écrire.
+ * Lit un montant tapé ou rendu par le modèle, et refuse ce qui ne peut pas
+ * s'écrire.
  *
  * **Le refus NOMME le montant en cause.** Un « cette modification n'a pas pu
  * être appliquée » envoie chercher une panne là où il s'agit d'une valeur — et
  * une erreur qui accuse à tort coûte plus cher que pas d'erreur du tout
  * (`AGENTS.md`).
  *
+ * **Une chaîne, toujours** : l'écran Prix lit sa case et l'assistant passe ce
+ * que le modèle a rendu par `String()`. Elle lisait aussi un `number`, par une
+ * seconde rédaction de chaque refus, que plus personne n'appelait (la revue des
+ * oublis du 19 décembre 2026). `ou` dit si la case vit sur une ligne qu'une
+ * croix retire (l'écran Prix) ou non (l'assistant, qui n'en montre aucune).
+ *
  * Rend une chaîne, parce que c'est ce que la colonne `numeric` attend : passer
  * par un `number` ferait perdre la précision décimale sur les grands montants.
  */
-export function montantEcrivable(brut: unknown): MontantVerifie {
-  if (typeof brut === "number") {
-    // **`Number.isFinite` d'abord.** `NaN > MAX` est faux et `NaN < 0` aussi :
-    // sans cette ligne, `NaN` traverserait les deux comparaisons suivantes et
-    // arriverait en base — le contrôle serait vert sur le cas qu'il existe pour
-    // attraper.
-    if (!Number.isFinite(brut)) return { ok: false, raison: "Ce montant n'est pas un nombre." };
-    return verifierNombre(brut);
-  }
-
-  if (typeof brut !== "string") return { ok: false, raison: "Ce montant n'est pas lisible." };
-
-  const texte = brut.trim();
+export function montantEcrivable(saisi: string, ou: "sur une ligne" | "dans une case"): MontantVerifie {
+  const texte = saisi.trim();
   if (texte === "") return { ok: false, raison: "Aucun montant n'a été donné." };
 
   /**
-   * **Un format STRICT, et non `Number()`.**
+   * **LA lecture d'un nombre tapé, et non `Number()`** (`lireLeNombreTape`).
    *
-   * `Number()` accepte `"0x1F"`, `"1e9"`, `"  12  "` et `"Infinity"` : autant
-   * de façons d'écrire un montant que personne n'a tapé. On lit donc
-   * exactement ce qu'un montant est — des chiffres, une virgule ou un point,
-   * au plus deux décimales — et l'on refuse le reste en le disant.
-   *
-   * L'espace des milliers et l'euro collé au chiffre sont admis : c'est ainsi
-   * qu'un artisan écrit, et `montantSaisi` les accepte déjà côté écran.
+   * `Number()` accepte `"0x1F"`, `"1e9"` et `"Infinity"` : autant de façons
+   * d'écrire un montant que personne n'a tapé. Ce texte avait sa propre
+   * lecture, stricte, qui disait d'un « -50 » qu'il n'est pas un montant
+   * quand le devis et la facture disent qu'il ne se tape pas en négatif (le
+   * défaut relevé le 19 décembre 2026). Il lit désormais comme toutes les
+   * cases d'une ligne, « 1.234,56 » et « 50 HT » compris, et garde ce que
+   * l'euro lui impose en plus : deux décimales TAPÉES, pas trois
+   * (`decimalesTapees` : « 1.200 » en a trois, même relu 1,2).
    */
-  const propre = texte.replace(/[\s €]/g, "").replace(",", ".");
-  if (!/^\d{1,12}(\.\d{1,2})?$/.test(propre)) {
-    // On distingue les décimales du reste : c'est le cas le plus probable, et
-    // le refus doit dire quoi corriger.
-    if (/^\d+([.,]\d{3,})$/.test(texte.replace(/[\s €]/g, ""))) {
-      return { ok: false, raison: `« ${texte} » a plus de deux décimales : un euro n'en a que deux.` };
-    }
-    return { ok: false, raison: `« ${texte} » n'est pas un montant.` };
+  const lu = lireLeNombreTape(texte, "un montant", ou);
+  if (!lu.ok) return lu;
+  const decimales = decimalesTapees(texte);
+  if (decimales !== null && decimales > 2) {
+    return { ok: false, raison: `« ${texte} » a plus de deux décimales : un euro n'en a que deux.` };
   }
-
-  return verifierNombre(Number(propre));
-}
-
-function verifierNombre(n: number): MontantVerifie {
-  if (n < 0) return { ok: false, raison: "Un montant ne peut pas être négatif." };
-  if (n > MONTANT_MAXIMAL) {
-    return {
-      ok: false,
-      raison: `${n.toLocaleString("fr-FR")} € dépasse ce qu'une ligne peut porter.`,
-    };
-  }
-  // Deux décimales exactement : la colonne les tronquerait sinon en silence.
-  const arrondi = Math.round(n * 100) / 100;
-  if (arrondi !== n) return { ok: false, raison: "Un euro n'a que deux décimales." };
-  return { ok: true, montant: arrondi.toFixed(2) };
+  return { ok: true, montant: new Decimal(lu.valeur).toFixed(2) };
 }
 
 /**
@@ -135,7 +114,14 @@ export function nombreDeLigneLu(brut: string): string | null {
  * (la revue des oublis du 17 décembre 2026) : une seconde rédaction.
  */
 export function lireLeNombreDeLigne(
-  brut: string
+  brut: string,
+  /**
+   * Ce que la case peut porter : un montant par défaut (la colonne), moins pour
+   * ce qui a sa propre borne, un taux de TVA ou une quantité de main d'œuvre
+   * (les défauts relevés le 19 décembre 2026 : « 1000 » au taux d'un ticket
+   * faisait tomber l'écriture). La règle reste une, seule la borne change.
+   */
+  maximum: number = MONTANT_MAXIMAL
 ): { ok: true; valeur: string } | { ok: false; pourquoi: "illisible" | "negatif" | "demesure" } {
   // **Lu par LA lecture d'un nombre tapé** (`chiffreCanonique`), celle qui
   // calcule le montant de la ligne (`montantDeLaLigne`), et rendu tel que lu
@@ -146,7 +132,7 @@ export function lireLeNombreDeLigne(
   const lu = chiffreCanonique(brut);
   if (lu === null) return { ok: false, pourquoi: "illisible" };
   if (Number(lu) < 0) return { ok: false, pourquoi: "negatif" };
-  if (Number(lu) > MONTANT_MAXIMAL) return { ok: false, pourquoi: "demesure" };
+  if (Number(lu) > maximum) return { ok: false, pourquoi: "demesure" };
   return { ok: true, valeur: lu };
 }
 
@@ -170,11 +156,12 @@ export type CaseDeLigne = "un prix" | "une quantité" | "un montant";
 export function lireLeNombreTape(
   saisi: string,
   quoi: string,
-  ou: "sur une ligne" | "dans une case"
+  ou: "sur une ligne" | "dans une case",
+  maximum: number = MONTANT_MAXIMAL
 ): { ok: true; valeur: string } | { ok: false; raison: string } {
   const Quoi = `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)}`;
   if (saisi.trim() === "") return { ok: false, raison: `Tapez ${quoi}.` };
-  const lu = lireLeNombreDeLigne(saisi);
+  const lu = lireLeNombreDeLigne(saisi, maximum);
   if (lu.ok) return lu;
   const surUneLigne = ou === "sur une ligne";
   const raison = {
@@ -201,10 +188,11 @@ export function lireLeNombreTape(
  */
 export function lireUnMontantAuCentime(
   saisi: string,
-  quoi: string
+  quoi: string,
+  maximum: number = MONTANT_MAXIMAL
 ): { ok: true; montant: string | null } | { ok: false; raison: string } {
   if (saisi.trim() === "") return { ok: true, montant: null };
-  const lu = lireLeNombreTape(saisi, quoi, "dans une case");
+  const lu = lireLeNombreTape(saisi, quoi, "dans une case", maximum);
   if (!lu.ok) return lu;
   // **En décimal exact, jamais en virgule flottante** (16 décembre 2026) :
   // `Number("1.005").toFixed(2)` rend « 1.00 », la pièce à 0,125 € devenait

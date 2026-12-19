@@ -95,7 +95,7 @@ export default function PrixClient({
     const frappe = saisies[ligne.id];
     if (frappe === undefined) return ligne.montant;
     if (frappe.trim() === "") return "0.00";
-    const lu = montantEcrivable(frappe);
+    const lu = montantEcrivable(frappe, "sur une ligne");
     return lu.ok ? lu.montant : ligne.montant;
   }
 
@@ -176,14 +176,16 @@ export default function PrixClient({
       return;
     }
 
-    const lu = montantEcrivable(texte);
+    const lu = montantEcrivable(texte, "sur une ligne");
     if (!lu.ok) {
       // **La case reprend ce que la ligne garde, et la phrase cite ce qu'il a
       // tapé** — sa demande du 17 décembre 2026 : *« Un prix négatif doit
       // être refusé et pas affiché »*. La case gardait « -50 » sous son refus
       // (le choix du 4 septembre, pour qu'il sache ce qu'il corrige) : la
-      // phrase le lui dit désormais (« « -50 » n'est pas un montant. »), et le
-      // devis comme la facture font de même.
+      // phrase le lui dit désormais (« Un montant ne se tape pas en négatif :
+      // retirez plutôt la ligne avec sa croix. », la phrase du devis et de la
+      // facture depuis le 19 décembre 2026), et le devis comme la facture font
+      // de même.
       setRefusMontant((cur) => ({ ...cur, [id]: lu.raison }));
       setSaisies((cur) => sans(cur, id));
       apresUnMontantRefuse.armer();

@@ -23,6 +23,7 @@ import {
   prixDesPartenaires,
   prixEnMots,
   quantiteDuPartenaire,
+  lireLaQuantiteTapee,
   quantiteTapee,
   rangDeLaDuree,
   sansLaPartDeSonEquipe,
@@ -136,7 +137,29 @@ cas("une quantité se tape avec une virgule, et zéro n'en est pas une", () => {
   assert.equal(quantiteTapee("40 m"), 40);
   assert.equal(quantiteTapee("0"), null);
   assert.equal(quantiteTapee("abc"), null);
+  // **Le signe ne tombe plus** (le défaut relevé le 19 décembre 2026) : tout ce
+  // qui n'était pas chiffre était retiré, si bien que « -5 » valait 5 et
+  // « 1/2 » 12. La quantité se lit par LA lecture d'un nombre tapé.
+  assert.equal(quantiteTapee("-5"), null, "« -5 » se lit 5");
+  assert.equal(quantiteTapee("1/2"), null, "« 1/2 » se lit 12");
+  assert.equal(quantiteTapee("12/03"), null, "« 12/03 » se lit 1 203");
+  assert.equal(quantiteTapee("1 234,5"), 1234.5);
+  assert.equal(quantiteTapee("99999"), 99999);
+  assert.equal(quantiteTapee("100000"), null);
   assert.equal(quantiteTapee(""), null);
+});
+
+cas("une quantité refusée dit pourquoi, avec la phrase de toute case", () => {
+  // La case quittée sur un refus reprend sa valeur et dit cette phrase
+  // (`useCaseQuiRefuse`) ; vide ou à zéro, le calcul dit « au-dessus de zéro ».
+  assert.deepEqual(lireLaQuantiteTapee("-5"), { ok: false, raison: "Une quantité ne se tape pas en négatif." });
+  assert.deepEqual(lireLaQuantiteTapee("1/2"), { ok: false, raison: "« 1/2 » n'est pas une quantité." });
+  assert.deepEqual(lireLaQuantiteTapee("abc"), { ok: false, raison: "« abc » n'est pas une quantité." });
+  assert.deepEqual(lireLaQuantiteTapee("100000"), { ok: false, raison: "« 100000 » est trop grand." });
+  assert.deepEqual(lireLaQuantiteTapee("40 m"), { ok: true, quantite: 40 });
+  assert.deepEqual(lireLaQuantiteTapee(""), { ok: true, quantite: null });
+  assert.deepEqual(lireLaQuantiteTapee("0"), { ok: true, quantite: null });
+  assert.deepEqual(lireLaQuantiteTapee("0,001"), { ok: true, quantite: null }, "une quantité arrondie à zéro passe pour une quantité");
 });
 
 cas("les unités de la main d'œuvre tiennent en base, au lieu de retomber en « u »", () => {
@@ -234,6 +257,13 @@ cas("à l'heure ou au forfait, la quantité est celle qu'il tape, au-dessus de z
   assert.equal(quantiteDuPartenaire(aLHeure, 2, 0), null);
   assert.equal(quantiteDuPartenaire(aLHeure, 2, null), null);
   assert.equal(quantiteDuPartenaire(aLHeure, 2, 100000), null);
+  // **Au centième d'abord, puis au-dessus de zéro** (la revue des oublis du
+  // 19 décembre 2026) : comparé avant d'être arrondi, 0,001 heure passait le
+  // contrôle et s'écrivait 0. La case, le calcul et le serveur lisent la même
+  // règle (`quantiteAdmise`).
+  assert.equal(quantiteDuPartenaire(aLHeure, 2, 0.001), null, "0,001 heure s'écrit 0 heure");
+  assert.equal(quantiteDuPartenaire(aLHeure, 2, 1.005), 1.01);
+  assert.equal(quantiteDuPartenaire(aLHeure, 2, 99999), 99999);
 });
 
 cas("2 jours × 450 €, plus 35 %, font 1 215 €, sur une ligne qui ne le nomme pas", () => {

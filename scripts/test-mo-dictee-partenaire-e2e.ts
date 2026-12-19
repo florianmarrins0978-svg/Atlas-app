@@ -166,6 +166,33 @@ async function main() {
       assert.equal(await carte.locator('[data-atlas="mo-hommes"]').innerText(), "1", "un autre partenaire repart d'un homme");
     });
 
+    // Le défaut relevé le 19 décembre 2026 : « -5 » valait 5 heures, puis
+    // restait dans la case sur le total de 10. Quittée, elle reprend 10 et dit
+    // pourquoi, comme la feuille du devis (`useCaseQuiRefuse`).
+    await cas("à l'heure, « -5 » ne vaut pas 5 heures : la case reprend 10 et le dit", async () => {
+      const quantite = carte.locator('[data-atlas="mo-quantite"]');
+      // Il a quitté la case sur 10, puis y revient : elle reprend ce qu'elle
+      // portait quand le doigt s'y est posé.
+      await quantite.blur();
+      await quantite.fill("-5");
+      await quantite.blur();
+      assert.equal(await quantite.inputValue(), "10", "la case garde « -5 » une fois quittée");
+      assert.equal(espaces(await detail.innerText()), "Une quantité ne se tape pas en négatif.");
+      assert.equal(espaces(await question.innerText()), "Où mettre les 720 € de main d'œuvre ?", "le total a suivi « -5 »");
+      // Le geste qui a quitté la case sur ce refus n'envoie rien (la revue des
+      // oublis du 19 décembre 2026) : « Continuer » partait avec 10 heures
+      // sans qu'il ait vu la phrase. Le geste suivant le rallume.
+      const continuer = page.locator("button", { hasText: /^Continuer/ }).first();
+      assert.equal(await continuer.isDisabled(), true, "le geste qui quitte la case sur un refus peut continuer vers le devis");
+      await quantite.click();
+      assert.equal(await continuer.isDisabled(), false, "la case reprend 10 et « Continuer » reste éteint");
+      // La frappe suivante retire la phrase.
+      await quantite.fill("12");
+      assert.equal(espaces(await detail.innerText()), "12 heures × 60 €, plus 20 %");
+      await quantite.fill("10");
+      assert.equal(espaces(await detail.innerText()), "10 heures × 60 €, plus 20 %");
+    });
+
     await cas("à l'heure aussi, ses gars et sa marge : 2 hommes × 10 heures × 60 €, plus 25 %", async () => {
       await carte.locator('[data-atlas="mo-hommes-plus"]').click();
       await carte.locator('[data-atlas="mo-marge"]').fill("25");

@@ -90,10 +90,14 @@ cas("un chiffre lu se relit tel quel (aucune notation scientifique en sortie)", 
   assert.equal(chiffreLisible("1234.56"), "1234,56");
 });
 
+// Depuis le 19 décembre 2026, l'écran envoie ce qui est tapé et le dépôt le lit
+// (`nombreDeLigne`, par `nombreDeLigneLu`) : une lecture à l'écran écrivait
+// « 12/03 » à 0 € sans un mot (`docs/lot-petits-defauts.md`).
 cas("« 1 234,56 » tapé dans le prix d'une ligne du devis complet ne devient plus 0", () => {
-  assert.equal(normaliser("1 234,56", "0"), "1234.56");
-  assert.equal(normaliser(`1${INSECABLE}234,56`, "0"), "1234.56");
+  assert.equal(nombreDeLigneLu(normaliser("1 234,56", "0")), "1234.56");
+  assert.equal(nombreDeLigneLu(normaliser(`1${INSECABLE}234,56`, "0")), "1234.56");
   assert.equal(normaliser("", "1"), "1");
+  assert.equal(nombreDeLigneLu(normaliser("12/03", "0")), null, "ce qui ne se lit pas se refuse, au lieu de valoir 0");
 });
 
 cas("un montant se lit par la lecture des chiffres, puis se borne et s'arrondit au centime", () => {
