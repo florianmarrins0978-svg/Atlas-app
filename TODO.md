@@ -11,6 +11,18 @@
 | à lui | ce dessin, et le moyen : demandé à chaque coche, ou virement d'office |
 | à coder après son choix | l'acompte payé avant la facture, noté sur le devis (une colonne neuve, deux temps) ; la banque reliée à l'acompte d'un devis signé (`rapprochement-bancaire.ts`) ; « Règlement reçu » ne propose plus le montant d'un acompte |
 
+## ⏳ L'URSSAF CALCULÉE PAR CAUSE (19 décembre 2026) : RECHERCHE FAITE, TROIS DÉCISIONS À LUI
+
+Sa demande : *« va te renseigner comment elles font, il faut qu'on fasse mieux
+que eux »*. Le détail, les sources et le plan en huit points :
+`docs/lot-urssaf-calcul-automatique.md`. **Rien n'est codé ni dessiné.**
+
+| | |
+|---|---|
+| **à lui** | 1. demander l'accès à l'API Tierce Déclaration (portailapi.urssaf.fr, au nom de son entreprise) ; 2. l'ordre (recommandé : réglages de la situation, calcul par `modele-social`, marque « fourniture » sur la ligne, montant à mettre de côté au paiement reçu, sur une planche d'abord) ; 3. où ça vit à l'écran |
+| **à demander à l'Urssaf** | la fourniture d'un paysagiste se déclare-t-elle en vente sur la déclaration Urssaf (le BOFiP le dit pour l'impôt, § 130) ; un éditeur de logiciel est-il accepté comme tiers déclarant |
+| **à savoir avant de coder** | une ligne de facture ne porte ni la main d'œuvre (seul le total `factures.main_doeuvre_ht`) ni la fourniture ; `HT moins main d'œuvre` n'est pas la fourniture ; le modèle officiel compte la TFC dès la première année, la page de l'Urssaf dit « à compter de la deuxième » |
+
 ## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, POUSSÉ SUR `main` ; DES QUESTIONS À LUI
 
 `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
