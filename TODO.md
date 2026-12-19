@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : LA PLANCHE, À LUI DE CHOISIR
+
+`docs/lot-acomptes-au-fil-du-chantier.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.
+
+| | |
+|---|---|
+| fait | la planche sur ses vrais écrans : « Les acomptes » dans la feuille du chantier au planning, notés un à un (montant, jour, quatre tuiles), corrigés ou retirés ; la banque qui lit « Chèque déposé » dans son libellé et relie la remise au chèque noté ; la facture qui les reprend cochés. Rien n'est codé |
+| à lui | ce dessin ; six échéances imprimées sur le devis, ou trois comme aujourd'hui (`acomptes-devis.ts:51-54`) |
+| à son comptable | au régime des débits, la TVA d'un acompte reçu avant la facture |
+| à coder après son choix | une table des acomptes notés, rattachée au chantier (deux temps) ; **Ma TVA qui les compte le mois où ils sont reçus** (aujourd'hui elle ne lit que les factures émises, `paiements-facture.ts:162`) ; le moyen de la banque lu dans son libellé à la place de `moyen: "virement"` d'office (`banque.ts:256`, et `:559, :600` sur `lot/acompte-decoche`) ; la remise reliée à l'acompte noté du même montant |
+| à regarder avant de coder | un chantier commencé bascule en « fini » dès le lendemain (`onglet-chantier.ts:56`) : où se trouve un chantier de six mois au troisième mois ? Lu, pas regardé |
+
 ## ⏳ L'ACOMPTE SE COCHE QUAND IL EST REÇU (19 décembre 2026) : CODÉ SUR `lot/acompte-decoche`, ATTEND SON « OUI » À LA BATTERIE
 
 `ARCHITECTURE.md` §729, `docs/lot-acompte-coche.md`, `docs/lot-solde-en-tuiles.md`, la planche `appli/soignee/facture-acompte-a-cocher.html` (feuille A).
