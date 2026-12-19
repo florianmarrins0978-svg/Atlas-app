@@ -243,6 +243,23 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "facture-acompte-cocher",
+    ecran: "Facture",
+    ou: OU_FACTURE,
+    intitule: "Cocher l'acompte du devis que le client a payé",
+    motsCles: ["cocher", "coche", "decocher", "acompte", "recu", "verse"],
+    geste:
+      "Les acomptes du devis arrivent décochés, avec leur montant. Touchez le rond devant l'acompte, puis Chèque, Virement, Espèces ou Carte : " +
+      "il est reçu aujourd'hui et le net à payer baisse. Touchez le rond plein pour le décocher.",
+    reserve: "Seulement avant l'envoi de la facture. Un acompte qui ne tient plus dans le reste à payer ne se propose plus.",
+    source: R,
+    preuves: ['data-atlas="rond-acompte"', "aria-label={`${nom} reçu`}", "reçu aujourd’hui", "MOYENS_PROPOSES.map"],
+    ailleurs: [
+      { source: F, preuves: ["<ReglementsRecus"] },
+      { source: "src/lib/acomptes-facture.ts", preuves: ["export function acomptesACocher"] },
+    ],
+  },
+  {
     id: "facture-reglement-recu",
     ecran: "Modifier la facture",
     ou: OU_REMPLIR,
@@ -251,7 +268,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     geste:
       "Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. " +
       "Touchez la date ou le montant pour les corriger. Le net à payer se recalcule.",
-    reserve: "Grisé quand le net à payer est à zéro. Sur l'écran de la facture, les règlements se lisent seulement.",
+    reserve:
+      "Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. " +
+      "Sur l'écran de la facture, les autres règlements se lisent seulement.",
     source: R,
     preuves: ['libelle="Règlement reçu"', 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
     ailleurs: [{ source: S, preuves: ["<ReglementsRecus", "fige={false}"] }],
@@ -286,8 +305,8 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ou: OU_REMPLIR,
     intitule: "Retirer un règlement noté sur la facture",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "annuler", "reglement", "acompte", "erreur"],
-    geste: "Appuyez sur le « − » rond au début de la ligne du règlement.",
-    reserve: "Seulement là où l'on remplit la facture, avant son envoi.",
+    geste: "Appuyez sur le « − » rond au début de la ligne du règlement. Un acompte du devis se décoche par son rond plein.",
+    reserve: "Avant l'envoi de la facture. Le « − » est là où l'on remplit la facture ; le rond plein, sur la facture aussi.",
     source: R,
     preuves: ['aria-label="Retirer ce règlement"'],
   },

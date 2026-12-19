@@ -30503,7 +30503,7 @@ exactement cette planche, du devis à la facture. »* Migration 0092.
 | le taux de TVA SUR la ligne, les bases par taux dessous — plus de tableau coupé « TVA 20 % / TVA 10 % » avec un sous-total chacun | `lignesDuPapier` (`src/lib/lignes-du-papier.ts`) |
 | le numéro à droite du titre (« n° D2026-000014 »), CLIENT et LIEU DES TRAVAUX côte à côte, un titre optionnel en italique dessous | `OptionsDocument.numero`, `titreLibre` ; `devis.titre`, `factures.titre` |
 | Total HT et Total HT après remise en gras, la remise en or, « TVA 20 % » sans parenthèses, Reste à régler / Net à payer dans la fonte du Total TTC | le bloc des totaux ; `apresTotal[].style` (`doux`, `grand`) |
-| chaque montant reçu est un acompte : « Acompte 30 % », « Acompte 50 % » (le rang du devis), puis « Acompte » ; chacun sa ligne sous le TTC, la somme se déduit sans s'écrire | `src/lib/acomptes-facture.ts` — `nomAcompte`, `netAPayer` |
+| chaque montant reçu est un acompte : « Acompte 30 % », « Acompte 50 % » (le rang du devis qu'il porte, `paiements_facture.acompte_rang`, 0237), sinon « Acompte » ; chacun sa ligne sous le TTC, la somme se déduit sans s'écrire | `src/lib/acomptes-facture.ts` — `nomAcompte`, `netAPayer` |
 | « Montants versés : chèque n° 1806028 du 02/09/2026, 522,23 € ; virement du 14/09/2026, 25,00 €. » — sans le mot acompte | `phraseMontantsVerses`, `paiements_facture.numero` (0092) |
 | « Facture acquittée » : un interrupteur sur la facture ; allumé, le solde est compté reçu à la date du jour, tampon « Acquittée le … » | `basculerAcquittee`, `paiements_facture.solde` (0092), `tamponAcquittee` |
 | « Pour information, montant de la main d'œuvre TTC » ; la main d'œuvre recopiée du devis, retouchable en brouillon | `factures.main_doeuvre_ht` (0092), `OptionsDocument.informations` |
@@ -34628,7 +34628,7 @@ l'endroit d'où ils partaient, pas là où ils se voyaient.
 |---|---|---|
 | la phrase d'acompte des notes | la condition du devis, effacée à l'envoi quand aucun acompte n'est posé | `envoyerDevis`, `phrasesAcomptesDuDevis` |
 | l'échéance | le délai du devis (Réglages seulement sans devis), et celui du devis repris | `poserLaFactureBrouillon`, `reprendreLeDevisSurLaFacture` |
-| l'acompte proposé d'office | les acomptes du devis ET son total, ensemble | `PromesseDuDevis`, `getPromesseDuDevis` |
+| les acomptes à cocher (décochés depuis le 17 décembre 2026, §729) | les acomptes du devis ET son total, ensemble | `PromesseDuDevis`, `getPromesseDuDevis`, `acomptesACocher` |
 | la remise | les seules lignes du devis ; non modifiable sur une facture née d'un devis | `recoitLaRemise`, `totauxAvecReduction`, `majReductionDeFacture` |
 | la référence du devis | son numéro ET sa version | `numeroDuDevisSurLePapier` |
 
@@ -35909,7 +35909,7 @@ retirée, et `test-papier-facture-db.ts` avec elle.
 
 **Le numéro passe avant tout.** La facture demande au client d'écrire son numéro dans le libellé depuis le 8 septembre (`consigneDuLibelle`). Il se lit en forme compacte, avec ou sans la lettre de tête, jamais sous huit chiffres ni collé à d'autres chiffres. Les numéros de deux factures dans un même virement ne proposent rien : en désigner une mettrait l'autre en impayée.
 
-**Le « oui » est revalidé au serveur** (`confirmerVirementAction`) avec la même règle que l'écran, puis écrit en une transaction : le virement verrouillé (`FOR UPDATE`), le règlement noté par `noterPaiementDans` (découpé de `noterPaiement` pour cela), la réponse marquée. Jamais plus que le reste dû : le surplus d'un virement trop payé reste à régler avec le client, et l'écran le dit. « Annuler » retire le règlement avec sa trace (`retirerPaiementDans`).
+**Le « oui » est revalidé au serveur** (`confirmerVirementAction`) avec la même règle que l'écran, puis écrit en une transaction : le virement verrouillé (`FOR UPDATE`), le règlement noté par `noterPaiementDans` (découpé de `noterPaiement` pour cela), la réponse marquée. Jamais plus que le reste dû : le surplus d'un virement trop payé reste à régler avec le client, et l'écran le dit. « Annuler » retire le règlement par `retirerPaiementDans` : avec sa trace sur une facture partie, sans trace sur un brouillon (17 décembre 2026).
 
 **La liaison quitte le témoin du navigateur pour la base** (`liaisons_bancaires`, une par entreprise, sous FORCE RLS) : l'accueil et Ma TVA doivent lire la banque sans que Ma banque soit ouvert, et depuis n'importe quel appareil.
 
@@ -42488,3 +42488,41 @@ ailleurs. Vu rouge avant chaque pose. Côté papier, `test-devis-pdf.ts` et
 `test-facture-pdf.ts` refusent un texte gris, acomptes et remise compris, vus
 rouges en remettant l'ancienne étiquette `#6b6b5c`. Le détail du lot :
 `docs/lot-devis-facture-a-l-encre.md`.
+
+## §729 : L'acompte du devis arrive décoché, se coche d'un doigt, et la banque le coche
+
+*Sa demande du 17 décembre 2026 : « il faudrait que l'acompte soit décoché par
+défaut ! mais facilement recochable, si il a été payé ou si un virement a été
+reçu que l'appli capte que c'est sur ce devis une fois que l'utilisateur l'a
+accepté il se remet automatiquement » ; la feuille A de sa planche
+(`appli/soignee/facture-acompte-a-cocher.html`), « Très bien code ça ».*
+
+**Un règlement sait quel acompte il est** (`paiements_facture.acompte_rang`,
+migration 0237, rempli pour l'existant par l'ordre ancien). Le nom imprimé
+vient de ce rang (`nomAcompte`), plus de la place du règlement dans la liste :
+retirer le premier ne renomme plus le second. Il entre dans l'empreinte de
+l'exemplaire acquitté, puisqu'il change le papier.
+
+**Décoché, l'acompte ne retire rien** : il se montre sous son nom et son moment
+(`acomptesACocher`), sur un brouillon seulement. Le rond ouvre la feuille du
+moyen (`BottomSheet`, quatre tuiles) ; la tuile coche par
+`cocherAcompteDans`, la porte unique du rond et de la banque. « Règlement
+reçu » ne propose plus l'acompte (`montantDuReglementRecu`). Un refus reste
+dans la feuille.
+
+**La banque reconnaît l'acompte d'un devis parti** (`acomptesAttendus`,
+`proposerPourLeVirement`) : la facture d'abord, l'acompte ensuite, par la même
+règle que les factures. Parmi les acomptes d'un devis, celui dont le virement a
+le montant, sinon le premier (`unAcompteParDevis`). « Oui » avant la facture :
+le virement porte l'acompte (`virements_recus.acompte_devis_id`), et la facture
+le coche en naissant (`porterLesAcomptesRecus`). Le chantier verrouillé par
+`confirmerAcompte` et la clé étrangère de la facture qui naît font passer l'un
+après l'autre. Un acompte ne se reçoit qu'une fois (index unique), et un
+acompte effacé rend son virement à la question (déclencheur, sans quoi
+l'effacement d'un compte buterait sur la contrainte).
+
+**Un règlement retiré d'un brouillon part sans trace, et son virement redevient
+une question** (`retirerPaiementDans`, `virementRedevientQuestion`) : le rond,
+« Annuler » et « Facture acquittée » éteinte passent par là. Pour le comptable,
+l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
+(`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.

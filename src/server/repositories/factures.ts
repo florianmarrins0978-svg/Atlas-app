@@ -16,7 +16,6 @@ import {
   lignesFacture,
   parametresChiffrage,
   acomptesDevis,
-  paiementsFacture,
   avoirs,
   contratsEntretien,
   creneauxChantier,
@@ -60,7 +59,8 @@ import {
   entreesDuReleve,
   type Exigibilite,
 } from "../../lib/exigibilite-tva";
-import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente } from "./paiements-facture";
+import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente, lireReglements } from "./paiements-facture";
+import { porterLesAcomptesRecus } from "./banque";
 import {
   consigneDuLibelle,
   ibanSansEspace,
@@ -554,7 +554,7 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       .where(eq(lignesDevis.devisId, devisSource.id))
       .orderBy(asc(lignesDevis.ordre));
 
-    return poserLaFactureBrouillon(tx, ctx, {
+    const facture = await poserLaFactureBrouillon(tx, ctx, {
       chantierId,
       // Du devis : le client, les prix et le délai — ce qu'il a accepté.
       instantane: instantaneDuDevis(devisSource),
@@ -562,6 +562,9 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       maintenant,
       delaiDuDevis: devisSource,
     });
+    // Les acomptes que la banque a apportés avant elle s'y cochent en naissant (sa demande du 17 décembre 2026).
+    await porterLesAcomptesRecus(tx, ctx, facture.id, chantierId);
+    return facture;
   });
 }
 
@@ -2246,26 +2249,14 @@ export async function complementsDeLaFacture(
   } else {
     conditionsReglees = await conditionsDesReglages(tx, entrepriseId);
   }
-  const paiements = await tx
-    .select()
-    .from(paiementsFacture)
-    .where(eq(paiementsFacture.factureId, f.id))
-    .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt));
   return {
     numeroDevis: d ? numeroDuDevisSurLePapier(d.numeroCommercial, d.numeroVersion) : null,
     acomptesDuDevis: acomptes,
     conditionsReglees,
-    reglements: paiements.map((p) => ({
-      id: p.id,
-      date: p.datePaiement,
-      montant: p.montant,
-      moyen: p.moyen,
-      numero: p.numero,
-      solde: p.solde,
-      // Le mot qu'il a écrit part sur le PDF : c'est `nomAcompte` qui décide,
-      // ici comme à l'écran (migration 0098).
-      libelle: p.libelle,
-    })),
+    // La lecture de l'écran, la seule (`lireReglements`) : le papier en
+    // recopiait les colonnes une à une, et l'acompte qu'est chaque règlement
+    // (migration 0237) n'y serait arrivé qu'à condition d'y penser deux fois.
+    reglements: await lireReglements(tx, f.id),
   };
 }
 

@@ -1,11 +1,12 @@
 "use server";
 
 import { enEuros } from "@/lib/euros";
-import { enCentimes, facturesProposees, montantANoter, proposerFacture } from "@/lib/rapprochement-bancaire";
+import { enCentimes, facturesProposees, montantANoter, proposerPourLeVirement } from "@/lib/rapprochement-bancaire";
+import { pieceDuVirement } from "@/lib/virement-en-mots";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerFacturation } from "@/server/garde-action";
-import { confirmerVirement, defaireReponse, ecarterVirement, virementsDepuis } from "@/server/repositories/banque";
-import { debutDesQuestions, facturesARapprocher } from "@/server/banque/questions";
+import { confirmerAcompte, confirmerVirement, defaireReponse, ecarterVirement, virementsDepuis } from "@/server/repositories/banque";
+import { ciblesARapprocher, debutDesQuestions } from "@/server/banque/questions";
 
 /**
  * LES TROIS RÉPONSES À UN VIREMENT REÇU — partagées par l'accueil et Ma TVA.
@@ -28,25 +29,42 @@ export type ReponseVirement = { ok: true; fait: string } | { ok: false; raison: 
 // décide quand se relire (`ReponseVirement`, prop `relire`).
 
 /**
- * « Oui » : ce virement paie cette facture.
+ * « Oui » : ce virement paie cette facture, ou cet acompte d'un devis parti.
  *
- * **La proposition est RECALCULÉE ici**, contre les factures du moment, avec
- * la même règle que l'écran (`proposerFacture`, `CLAUDE.md` §3). Entre
- * l'affichage et l'appui, la facture a pu être soldée à la main : on refuse
- * alors plutôt que de noter un second paiement.
+ * **La proposition est RECALCULÉE ici**, contre les factures et les acomptes
+ * du moment, avec la même règle que l'écran (`proposerPourLeVirement`,
+ * `CLAUDE.md` §3). Entre l'affichage et l'appui, la facture a pu être soldée
+ * à la main, l'acompte coché : on refuse alors plutôt que de noter un second
+ * paiement.
  */
-export async function confirmerVirementAction(virementId: string, factureId: string): Promise<ReponseVirement> {
+export async function confirmerVirementAction(virementId: string, choisi: string): Promise<ReponseVirement> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter un paiement reçu par virement");
 
-  const [virements, factures] = await Promise.all([
-    virementsDepuis(ctx, debutDesQuestions(new Date())),
-    facturesARapprocher(ctx),
-  ]);
+  const [virements, cibles] = await Promise.all([virementsDepuis(ctx, debutDesQuestions(new Date())), ciblesARapprocher(ctx)]);
   const v = virements.find((x) => x.id === virementId);
   if (!v) return { ok: false, raison: "Ce virement est introuvable." };
-  const proposition = proposerFacture(v, factures);
-  const facture = facturesProposees(proposition).find((f) => f.id === factureId);
+  const p = proposerPourLeVirement(v, cibles);
+  if (p.cible === "acompte") {
+    const acompte = facturesProposees(p.proposition).find((a) => a.id === choisi);
+    if (!acompte) return { ok: false, raison: "Cet acompte n'est plus proposé pour ce virement. L'écran va se relire." };
+    const r = await confirmerAcompte(ctx, virementId, acompte);
+    if (!r.ok) return r;
+    const piece = pieceDuVirement("acompte", acompte);
+    if (r.rattache) return { ok: true, fait: `Relié à ${piece}, déjà coché sur sa facture.` };
+    const surSaFacture = r.coche ? "Il est coché sur sa facture." : "Il sera coché sur sa facture.";
+    const attendu = enCentimes(acompte.reste);
+    const recu = enCentimes(v.montant);
+    if (attendu === null || recu === null) return { ok: true, fait: surSaFacture };
+    if (recu < attendu) return { ok: true, fait: `${enEuros(recu / 100)} notés sur ${piece}. ${surSaFacture}` };
+    const recuEnEntier = `${piece.charAt(0).toUpperCase()}${piece.slice(1)} est reçu. ${surSaFacture}`;
+    if (recu > attendu) {
+      const client = acompte.clientNom ? ` avec ${acompte.clientNom}` : "";
+      return { ok: true, fait: `${recuEnEntier} Les ${enEuros((recu - attendu) / 100)} en trop restent à régler${client}.` };
+    }
+    return { ok: true, fait: recuEnEntier };
+  }
+  const facture = facturesProposees(p.proposition).find((f) => f.id === choisi);
   if (!facture) return { ok: false, raison: "Cette facture n'est plus proposée pour ce virement. L'écran va se relire." };
 
   const centimes = montantANoter(v, facture);
@@ -54,7 +72,7 @@ export async function confirmerVirementAction(virementId: string, factureId: str
   const recu = enCentimes(v.montant);
   if (centimes === null || reste === null || recu === null) return { ok: false, raison: "Ce montant est illisible." };
 
-  const r = await confirmerVirement(ctx, virementId, factureId, (centimes / 100).toFixed(2));
+  const r = await confirmerVirement(ctx, virementId, facture.id, (centimes / 100).toFixed(2));
   if (!r.ok) return r;
   // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.
   if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };

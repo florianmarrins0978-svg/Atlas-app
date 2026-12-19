@@ -394,14 +394,16 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     motsCles: ["virement", "recu", "reconnu", "regle", "correspond", "quelle"],
     geste:
       "Sur la carte « Virement reçu » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : " +
-      "« Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture.",
+      "« Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture. " +
+      "L'acompte d'un devis parti se reconnaît aussi : « Oui » le coche sur sa facture, même avant qu'elle existe.",
     reserve: "« Annuler » défait la réponse tout de suite après.",
     source: VIREMENT,
     preuves: ['data-atlas="oui-virement"', '"Aucune des deux"', '"Non"', "Annuler"],
     ailleurs: [
       { source: BANQUE, preuves: ["À répondre", "Virement reçu", "Virements reçus"] },
       { source: NOTIFS, preuves: ["Virement reçu"] },
-      { source: "src/lib/virement-en-mots.ts", preuves: ['"Oui, une partie"'] },
+      { source: "src/lib/virement-en-mots.ts", preuves: ['"Oui, une partie"', "du devis n° "] },
+      { source: "src/app/reponses-virements.ts", preuves: ["Il est coché sur sa facture.", "Il sera coché sur sa facture."] },
     ],
   },
   {

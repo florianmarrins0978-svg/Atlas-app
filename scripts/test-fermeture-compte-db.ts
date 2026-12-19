@@ -25,6 +25,7 @@ import {
   retirerLaFermeture,
 } from "../src/server/repositories/fermeture-compte";
 import { noterPaiement } from "../src/server/repositories/paiements-facture";
+import { acomptesAttendus, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
 import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
 import { echeanceConservation } from "../src/lib/conservation";
@@ -102,6 +103,8 @@ async function remplir(ctx: Ctx, depuis = 60) {
   const ch3 = await chantiersRepo.creerChantier(ctx, { nom: "Haie", clientId: jamais.id });
   await lignesPrixRepo.ajouterLignePrix(ctx, ch3.id, "Taille", "300.00");
   const d3 = await devisRepo.getOuCreerDevisBrouillon(ctx, ch3.id);
+  // Un acompte au devis : la banque peut le recevoir avant toute facture (migration 0237).
+  await devisRepo.poserAcompteSuivant(ctx, d3.id);
   await devisRepo.envoyerDevis(ctx, d3.id);
 
   const brouillon = await clientsRepo.creerClient(ctx, { nom: "Mme Brouillon" });
@@ -343,6 +346,15 @@ async function main() {
   const dansGarde = await remplir(garde);
   assert.ok((await noterPaiement(efface, dansEfface.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
   assert.ok((await noterPaiement(garde, dansGarde.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
+  // L'acompte du devis jamais facturé, reçu par la banque avant la facture
+  // (migration 0237). L'effacement passe `acomptes_devis` avant
+  // `virements_recus` : sans son déclencheur, la clé viderait le lien d'un
+  // virement confirmé, la contrainte refuserait, et rien ne partirait.
+  const [acompteDuProspect] = (await acomptesAttendus(efface)).filter((a) => a.devisId === dansEfface.devisJamaisId);
+  assert.ok(acompteDuProspect, "aucun acompte attendu : le cas du virement ne serait pas mesuré");
+  await ajouterVirements(efface, [{ cle: "c1:ACOMPTE", date: jourIso(new Date()), montant: acompteDuProspect.reste, payeur: null, libelle: "VIR M PROSPECT" }]);
+  const [virementDuProspect] = await virementsDepuis(efface, jourIso(new Date()));
+  assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, coche: false, rattache: false });
   await repondre(efface, "effacer");
   await repondre(garde, "garder");
   await fermerIlYA(efface, 31);
@@ -350,7 +362,7 @@ async function main() {
   const avantEffacer = await lignesParTable(efface);
 
   await test("le montage d'« effacer » porte de quoi mesurer : facture, devis, journal des paiements", async () => {
-    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements"]) {
+    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements", "acomptes_devis", "virements_recus"]) {
       assert.ok((avantEffacer[t] ?? 0) > 0, `rien dans ${t} avant la purge : la mesure ne prouverait rien`);
     }
   });

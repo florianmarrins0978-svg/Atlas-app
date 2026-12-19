@@ -1,15 +1,15 @@
 # Prochaines tâches
 
-## ⏳ L'ACOMPTE SE COCHE QUAND IL EST REÇU (sa demande du 17 décembre 2026) : LA PLANCHE, À LUI DE CHOISIR
+## ⏳ L'ACOMPTE SE COCHE QUAND IL EST REÇU (19 décembre 2026) : CODÉ SUR `lot/acompte-decoche`, ATTEND SON « OUI » À LA BATTERIE
 
-`docs/lot-acompte-planche.md`, la planche `appli/soignee/facture-acompte-a-cocher.html`.
+`ARCHITECTURE.md` §729, `docs/lot-acompte-coche.md`, la planche `appli/soignee/facture-acompte-a-cocher.html` (feuille A).
 
 | | |
 |---|---|
-| fait | la planche sur sa vraie facture : l'acompte du devis arrive décoché, un appui le coche avec son moyen, « Oui » sur un virement relié à l'acompte le coche seul. Rien n'est codé |
-| la cause de sa capture | « Règlement reçu » pose l'acompte du devis comme reçu dès l'appui, daté du jour, en chèque (`ReglementsRecus.tsx:129-137`) |
-| à lui | ce dessin ; le choix du moyen, A (la feuille du bas) ou B (la rangée sous la ligne) ; le moyen demandé à chaque coche, ou virement d'office |
-| à coder après son choix | l'acompte payé avant la facture, noté sur le devis (une colonne neuve, deux temps) ; la banque reliée à l'acompte d'un devis signé (`rapprochement-bancaire.ts`) ; « Règlement reçu » ne propose plus le montant d'un acompte |
+| fait | l'acompte du devis arrive décoché ; le rond ouvre la feuille du moyen (quatre tuiles), le rond plein le décoche ; « Règlement reçu » ne propose plus l'acompte ; la banque reconnaît chaque acompte d'un devis parti, et « Oui » le coche, avant la facture comme après ; migration 0237 |
+| pourquoi pas sur `main` | niveau 3 (`npm run niveau`) : la batterie entière est exigée, et il a dit « pas de batterie » |
+| à lui | 1. le « oui » à la batterie (`npm run verifier:avant-livraison`) ; 2. un chèque d'acompte reçu à la signature : le noter dès le devis (une colonne neuve, deux temps), ou à la naissance de la facture comme aujourd'hui ; 3. « Facture acquittée » après l'envoi choisit encore son moyen par pastilles : des tuiles aussi ? ; 4. pour le comptable, un acompte reçu avant sa facture reste « à justifier » jusqu'à la fin du chantier : faut-il une facture d'acompte ? |
+| dette laissée | la règle « le devis qui fait foi » recopiée hors de `devis.ts` (`mon-annee.ts:173`, `fiche-client.ts:365` et `:738`, `dossier-client.ts:48`, `fiche-chantier-pdf.ts:119`) ; « Cette ligne est déjà justifiée. » écrit aussi dans `banque.ts` |
 
 ## ⏳ L'URSSAF CALCULÉE PAR CAUSE (19 décembre 2026) : RECHERCHE FAITE, TROIS DÉCISIONS À LUI
 
