@@ -1,14 +1,23 @@
 # Prochaines tâches
 
+## ⏳ L'EXEMPLE D'UNE CASE VIDE RESTE PÂLE (18 décembre 2026) : CODÉ, SUR SA BRANCHE, LA BATTERIE SUR SON « OUI »
+
+`docs/lot-exemples-pales.md`, `ARCHITECTURE.md` §728.
+
+| | |
+|---|---|
+| fait | sa réponse, *« Oui ils doivent rester pâle »* : l'exemple d'une case vide du devis et de la facture reprend le gris qu'il a ailleurs (`--atlas-exemple`, `--atlas-exempleDoux` de `variablesCharte`, `colors.exemple`), et la règle qui le passait à l'encre en italique est retirée. Suite du lot jouée, rouge sur l'ancien code puis verte |
+| à jouer | la batterie (niveau 3 : `globals.css`, l'argent). Il a dit le même jour *« Ne lance pas de batterie »* : elle attend son « oui », et le lot attend sur sa branche, pas sur `main` |
+
 ## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, POUSSÉ SUR `main` ; DES QUESTIONS À LUI
 
 `ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
 
 | | |
 |---|---|
-| fait | les six routes de la pièce à l'encre, au gabarit (`PieceALEncre`, `.atlas-a-l-encre` de `globals.css`), avec le bandeau de mise en forme, l'aperçu du PDF de la pièce, le calendrier du client et la miniature des Réglages ; l'exemple d'une case vide à l'encre, en italique ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
+| fait | les six routes de la pièce à l'encre, au gabarit (`PieceALEncre`, `.atlas-a-l-encre` de `globals.css`), avec le bandeau de mise en forme, l'aperçu du PDF de la pièce, le calendrier du client et la miniature des Réglages ; l'exemple d'une case vide à l'encre, en italique (revenu au gris le 18 décembre, sur sa réponse : le bloc plus haut) ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
 | joué | la batterie (niveau 3 : l'argent, et `globals.css`) : son « oui » du 18 décembre, jouée sur la vague avec la facture comme le devis, rejouée après le correctif de `test-devis-ouvert-suit-la-base-e2e` : 257/258, le seul rouge déjà rouge sur `main` (le « 1er », ci-dessous) |
-| à lui demander | l'exemple d'une case vide en noir italique peut se lire comme une case remplie (« Titre (optionnel) », la note du chantier) : s'il le préfère pâle, une ligne de `globals.css` le rend |
+| sa réponse du 18 décembre | ~~l'exemple d'une case vide en noir italique~~ : *« Oui ils doivent rester pâle »*. Rendu pâle le même jour, sur sa branche (le bloc « L'EXEMPLE D'UNE CASE VIDE RESTE PÂLE », plus haut) |
 | à lui demander | la barre du bas garde son gris (elle est la même sur tous les écrans) : s'il la veut à l'encre sur la pièce, c'est une planche |
 | à lui demander, planche d'abord | la feuille d'envoi du devis (`MoisCharge.tsx:486, 725`) écrit pâles les initiales du samedi et du dimanche, et les numéros des jours passés et de fin de semaine (un voile) : un état du jour, dans un composant partagé, que la règle ne touche pas |
 | à lui montrer | dans `ChoixCanal`, l'onglet actif ne se distingue plus que par son trait d'or (l'inactif n'est plus gris) |
@@ -25,7 +34,7 @@
 | fait | glisser une ligne sur « Modifier la facture », au doigt et à la souris, bloc par bloc (`poserLaLigneSurLaFacture`, `glisserLigneSurLaFacture`, `glisserLigneDeFactureAction`) ; le dessin, l'état du geste et l'écriture partagés avec le devis (`dessinDuGlisse`, `useGlisserLesLignes`, `ecrituresDuGlisse`) ; la fiche du mode d'emploi `facture-ligne-deplacer`. Suites base et navigateur des écrans touchés vertes (20 sur 20 au navigateur), revue indépendante : 13 trouvailles, toutes traitées |
 | joué | la batterie (niveau 3 : l'argent), sur son « oui » du 18 décembre, avec le lot de l'encre : 257/258, le seul rouge déjà rouge sur `main` |
 | **le lot suivant, déjà décidé** | **le lien du courriel** : `mailto:` ne porte que du texte, et Outlook pour iOS n'en a pas fait un lien. Sa décision du 20 septembre 2026 (`docs/A-FAIRE.md` §16) : la pièce part de Cause, par Brevo, avec un vrai bouton, son nom d'entreprise en expéditeur, les réponses vers son adresse ; le SMS ne bouge pas. Bloquée par le domaine, débloquée le 4 décembre (cause.fr et « Cause <contact@cause.fr> » vérifiés chez Brevo). **Ne pas la lui redemander.** Le geste du bouton « E-mail » change : une planche d'abord. Ce qui part par `mailto:` aujourd'hui : `git grep -ln "lienTransmission(" -- src` (10 fichiers, 9 écrans et la règle), et le dossier au comptable (`MesDossiers.tsx:422`, où le lien suit la phrase sans ligne vide, contre la règle du 10 août). À lire avant d'écrire : l'en-tête de `brevo.ts` (« jamais une donnée client ») et `docs/A-FAIRE.md` §5, que sa décision du 20 septembre remplace pour les pièces |
-| sa décision | **le bandeau sur l'écran « Facture »** (celui d'avant « Modifier la facture ») : s'il le veut là aussi, une planche d'abord (`CLAUDE.md` §3 bis) |
+| sa réponse du 18 décembre | ~~**le bandeau sur l'écran « Facture »**~~ : *« Non le bandeau ni touche pas »*. Il reste sur « Modifier la facture » seulement |
 | sa décision | **« Déplacer cette ligne »** à l'appui long sans glisser, comme sur le devis : la feuille vit dans l'écran du devis, la porter est un lot de plus. Elle ouvre aussi une TVA nouvelle ; sur la facture, « Ajouter une TVA » l'ouvre avec une ligne neuve, puis on y glisse la ligne |
 | sa décision | **une ligne du devis ne change pas de TVA sur la facture** (elle en change sur le devis) : le bloc « Le devis » de la facture ne règle aucune TVA, et c'est le taux d'un prix accepté par le client |
 | hors de ce lot, préexistant | **l'avoir liste les lignes dans l'ordre brut des rangs** (`avoirs.ts:230`, `AvoirClient.tsx:100`), pas dans celui du papier (`lignesParBloc`) : avec deux TVA ajoutées en alternance, l'ordre du choix diffère de celui du papier. Le glissé n'y ajoute rien. Racine : ranger le choix par `lignesParBloc`, rouge d'abord |

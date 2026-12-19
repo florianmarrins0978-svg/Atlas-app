@@ -42450,12 +42450,25 @@ en `opacity-45` et `opacity-55`, hors d'atteinte. Ils passent à `colors.muted`
 dates du mois d'un contrat). Une opacité reste ce qu'elle dit : un état, un
 jour barré, un bouton éteint.
 
-**L'exemple d'une case vide passe à l'encre, en italique**, qu'il soit le
-`::placeholder` d'une case ou le texte posé sur la description vide
-(`data-atlas="exemple-de-la-description"`, `DescriptionMiseEnForme.tsx`) : sa
-règle du 24 novembre 2026, *« ce que tu veux faire ressortir, soit tu modifies la
-police, soit tu mets en gras »*. Le sélecteur pèse (0,1,2), plus que
-`.atlas-case::placeholder` et `.atlas-recherche::placeholder` (0,1,1).
+**L'exemple d'une case vide reste pâle** : sa réponse du 18 décembre 2026,
+*« Oui ils doivent rester pâle »*. La première version le passait à l'encre,
+en italique ; il ne l'a pas voulu. Une variable réécrite par la pièce ne rend
+plus sa valeur d'avant : retirer la règle de l'exemple l'aurait laissé à
+l'encre, puisque `.atlas-case::placeholder` lisait `--atlas-muted`. L'exemple
+lit donc deux variables à lui, posées par `variablesCharte` avec les jetons de
+la charte et que la pièce ne réécrit pas : `--atlas-exemple` (le gris des
+cases, et `colors.exemple` pour la description vide,
+`DescriptionMiseEnForme.tsx`) et `--atlas-exempleDoux` (celui des recherches et
+de la coordonnée saisie à l'envoi). Hors de la pièce, rien ne bouge. La suite
+le tient en comparant chaque exemple à lui-même, la règle de la pièce retirée
+(`exemplesQuiChangent`), et lit chaque couleur en la peignant sur une toile
+d'un pixel : `getComputedStyle` rend un `color-mix` en `oklab(…)`, que la
+lecture par chiffres prenait pour du noir. Une case sans règle d'exemple à
+elle reçoit celui de Tailwind, la moitié de la couleur de sa case
+(`node_modules/tailwindcss/preflight.css:298-300`) : sur la pièce, la moitié de
+l'encre. Le titre du devis et de la facture (en `inkSoft`) a donc sa règle,
+la moitié de `--atlas-exempleDoux` (`[data-atlas="titre-devis"]`,
+`[data-atlas="titre-facture"]`). Le détail : `docs/lot-exemples-pales.md`.
 
 **Ce qui ne bouge pas** : l'or et le vert pin (ses couleurs, pas des gris,
 comme au §378), un bouton éteint (en noir il aurait l'air appuyable), la barre

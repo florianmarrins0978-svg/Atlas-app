@@ -1188,7 +1188,18 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
   transition: box-shadow 0.16s ease;
 }
 .atlas-case::placeholder {
-  color: var(--atlas-muted, #8a8578);
+  color: var(--atlas-exemple, #8a8578);
+}
+/* **Le titre du devis et de la facture garde son exemple pâle.** Une case
+ * sans règle à elle peint son exemple à la moitié de sa couleur (Tailwind,
+ * `::placeholder` de `preflight.css`). Le titre s'écrit en `inkSoft`, que la
+ * pièce passe à l'encre (`.atlas-a-l-encre`, plus bas) : son exemple aurait
+ * pris la moitié de l'encre. Sa réponse du 18 décembre 2026, « ils doivent
+ * rester pâle » : il garde la moitié du gris qu'il avait, lu sous le nom de
+ * l'exemple. */
+[data-atlas="titre-devis"]::placeholder,
+[data-atlas="titre-facture"]::placeholder {
+  color: color-mix(in oklab, var(--atlas-exempleDoux, #4a4a44) 50%, transparent);
 }
 .atlas-case:focus {
   box-shadow: inset 0 0 0 1.5px var(--atlas-or, #B98B47);
@@ -1222,7 +1233,9 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
  * 3,32 de contraste sur le fond crème : sous le seuil de lecture, et c'est la
  * première chose qui disparaît en plein soleil, sur un chantier. `inkSoft` à
  * 85 % en tient 5,0 sur la plage teintée — assez pour se lire, assez clair pour
- * ne pas se confondre avec un nom déjà tapé.
+ * ne pas se confondre avec un nom déjà tapé. Il se lit sous le nom de
+ * l'exemple (`--atlas-exempleDoux`, `variablesCharte`) : le devis et la
+ * facture passent `inkSoft` à l'encre, et l'exemple y reste pâle.
  *
  * Ce réglage est ICI et pas dans l'écran : aucun style en ligne ne peut viser
  * `::placeholder`.
@@ -1238,7 +1251,7 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
  * repère. */
 .atlas-recherche::placeholder,
 [data-atlas="coordonnee-client"]::placeholder {
-  color: var(--atlas-inkSoft, #4a4a44);
+  color: var(--atlas-exempleDoux, #4a4a44);
   opacity: 0.85;
 }
 
@@ -1270,13 +1283,11 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
  * comme au §378), un bouton éteint (en noir, il aurait l'air d'appuyable) et
  * la barre du bas (elle n'est pas la pièce, elle est la même partout).
  *
- * L'exemple d'une case vide passe à l'encre lui aussi, en italique, qu'il
- * soit le `::placeholder` d'une case ou le texte posé sur la description vide
- * (`DescriptionMiseEnForme`) : sa règle du 24 novembre 2026, « ce que tu veux
- * faire ressortir, soit tu modifies la police, soit tu mets en gras », plutôt
- * qu'un gris pour dire qu'une case est vide. Le sélecteur pèse plus que `.atlas-case::placeholder` et
- * `.atlas-recherche::placeholder` (0,1,2 contre 0,1,1) : l'ordre du fichier
- * ne décide de rien.
+ * L'exemple d'une case vide garde son gris : sa réponse du 18 décembre
+ * 2026, *« ils doivent rester pâle »*. Il le lit sous un nom que cette règle
+ * ne réécrit pas (`--atlas-exemple`, `--atlas-exempleDoux`, posés par
+ * `variablesCharte`). La première version le passait à l'encre en italique ;
+ * il ne l'a pas voulu.
  *
  * Tenu par `scripts/test-devis-facture-a-l-encre-e2e.ts`, qui lit ce que le
  * navigateur peint sur chacun de ces écrans. */
@@ -1284,12 +1295,6 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
   --atlas-muted: var(--atlas-ink, #1c1c1a);
   --atlas-inkSoft: var(--atlas-ink, #1c1c1a);
   --muted: var(--atlas-ink, #1c1c1a);
-}
-.atlas-a-l-encre :is(input, textarea)::placeholder,
-.atlas-a-l-encre [data-atlas="exemple-de-la-description"] {
-  color: var(--atlas-ink, #1c1c1a);
-  opacity: 1;
-  font-style: italic;
 }
 
 /* ═══ LA NOTE VOCALE « À LA MESSAGERIE » ══════════════════════════════════

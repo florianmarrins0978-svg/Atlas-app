@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — L'exemple d'une case vide reste pâle</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lexemple-dune-case-vide-reste-pâle">L'exemple d'une case vide reste pâle</h1>
+<p><strong>Le 18 décembre 2026.</strong> Chaque affirmation porte le fichier qui la fonde ou la commande jouée.</p>
+<p>*<em>État : codé sur la branche <code>lot/exemples-pales</code>, suites du lot jouées contre une base montée (navigateur). Niveau 3 (<code>globals.css</code>, et l'argent : <code>npm run niveau</code>). Il a dit le même jour </em>« Ne lance pas de batterie »<em> : la batterie n'est pas jouée, le lot attend son « oui » et ne part pas sur <code>main</code> (le garde-fou la réclame pour ce niveau).</em>*</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Oui ils doivent rester pâle  Non le bandeau ni touche pas Ne lance pas de batterie »</blockquote>
+<p>Ses réponses à deux questions du lot de l'encre et du lot du glissé (<code>docs/lot-devis-facture-a-l-encre.md</code>, <code>docs/lot-facture-comme-le-devis.md</code>) : l'exemple d'une case vide, passé à l'encre en italique, doit rester pâle ; le bandeau de mise en forme ne va pas sur l'écran « Facture ».</p>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>l'exemple d'une case vide, sur le devis et la facture</td>
+<td><strong>corrigé</strong> : il reprend le gris qu'il a hors de la pièce, et l'italique ajouté part</td>
+<td>la suite de l'encre compare chaque exemple à lui-même, règle de la pièce retirée (<code>exemplesQuiChangent</code>) : rouge sur l'ancien code, vert ensuite (« Les suites jouées »)</td>
+</tr>
+<tr>
+<td>« Titre (optionnel) », sur le devis et la facture</td>
+<td><strong>corrigé</strong>, trouvé par la revue : son exemple prenait la moitié de l'encre (<code>#8b8a87</code>) au lieu de la moitié de son gris (<code>#a2a19c</code>)</td>
+<td><code>node_modules/tailwindcss/preflight.css:298-300</code> peint un exemple sans règle à la moitié de la couleur de sa case ; la case du titre est en <code>inkSoft</code> (<code>DevisCompletClient.tsx:1648</code>, <code>FactureClient.tsx:782</code>), que la pièce passe à l'encre</td>
+</tr>
+<tr>
+<td>le bandeau sur l'écran « Facture »</td>
+<td><strong>rien ne change</strong>, sa réponse</td>
+<td>aucun fichier du bandeau dans <code>git diff --name-only origin/main</code></td>
+</tr>
+<tr>
+<td>la batterie</td>
+<td><strong>pas jouée</strong>, sa consigne</td>
+<td>le lot attend sur sa branche</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pourquoi retirer la règle de l'encre ne suffisait pas.</strong> La pièce réécrit <code>--atlas-muted</code> et <code>--atlas-inkSoft</code> à l'encre (<code>globals.css</code>, <code>.atlas-a-l-encre</code>). L'exemple d'une case lisait ces deux noms (<code>.atlas-case::placeholder</code>, <code>.atlas-recherche::placeholder</code>, l'exemple de la description en <code>colors.muted</code>) : la règle retirée, il serait resté à l'encre, droit. Une variable réécrite ne rend plus sa valeur d'avant. L'exemple lit donc deux variables à lui, posées par <code>variablesCharte</code> avec les jetons de la charte, que la pièce ne réécrit pas.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Supprimé</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>la règle <code>.atlas-a-l-encre :is(input, textarea)::placeholder, .atlas-a-l-encre [data-atlas="exemple-de-la-description"]</code> (encre, <code>opacity: 1</code>, italique)</td>
+<td>c'est elle qu'il ne veut pas</td>
+</tr>
+<tr>
+<td>la lecture de <code>--atlas-muted</code> par <code>.atlas-case::placeholder</code>, et de <code>--atlas-inkSoft</code> par la règle des recherches</td>
+<td>remplacées par <code>--atlas-exemple</code> et <code>--atlas-exempleDoux</code>, que la pièce ne réécrit pas</td>
+</tr>
+<tr>
+<td><code>colors.muted</code> sur l'exemple de la description</td>
+<td>remplacé par <code>colors.exemple</code></td>
+</tr>
+<tr>
+<td>le cas « l'exemple d'une case vide est à l'encre, en italique » de la suite</td>
+<td>il réclamait ce qu'il a refusé (<code>CLAUDE.md</code> §5 bis)</td>
+</tr>
+<tr>
+<td>la lecture d'une couleur par ses seuls chiffres, dans la suite</td>
+<td>elle lisait <code>oklab(…)</code> comme du noir : la suite était aveugle à l'exemple du titre</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui a été ajouté, et pourquoi.</strong> Deux variables (<code>chartes.ts:810-811</code>), un jeton (<code>design-tokens.ts:45</code>) et une règle pour les deux titres (<code>globals.css</code>, <code>titre-devis</code>, <code>titre-facture</code>). Rien ne pouvait se retirer à la place : la valeur d'avant n'existe plus sous l'ancien nom, dans la pièce.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main</code></td>
+<td>16 (avec ce document et les trois pages des documents)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>90</td>
+</tr>
+<tr>
+<td>lignes des règles d'exemple de <code>globals.css</code></td>
+<td><code>grep -cE '::placeholder ?[,{]|::placeholder,?$' src/app/globals.css</code></td>
+<td>6 (4 règles)</td>
+</tr>
+<tr>
+<td>cases à exemple dans les routes de la pièce</td>
+<td><code>grep -rnE 'placeholder=' 'src/app/chantiers/[id]/devis-complet' 'src/app/chantiers/[id]/prix' 'src/app/chantiers/[id]/export' 'src/app/chantiers/[id]/facture' 'src/app/devis/[jeton]' 'src/app/factures/[jeton]' src/app/documents/pdf --include=*.tsx | wc -l</code></td>
+<td>37</td>
+</tr>
+<tr>
+<td>exemples posés en texte, hors d'un <code>::placeholder</code></td>
+<td><code>grep -rn "{placeholder}" src --include=*.tsx</code></td>
+<td>15 lignes, une seule en texte (<code>DescriptionMiseEnForme.tsx:249</code>), les autres sont des attributs</td>
+</tr>
+<tr>
+<td>appelants de <code>variablesCharte</code></td>
+<td><code>grep -rn 'variablesCharte(' src | grep -v '^src/lib/chartes.ts' | wc -l</code></td>
+<td>4 (<code>layout.tsx:117</code>, <code>ApparenceClient.tsx:97, 293</code>, <code>PorteDeNuit.tsx:71</code>)</td>
+</tr>
+<tr>
+<td>fichiers qui emploient <code>atlas-case</code></td>
+<td><code>git grep -l 'atlas-case' -- src/app src/components | grep -v globals.css | wc -l</code></td>
+<td>5 (3 hors de la pièce)</td>
+</tr>
+<tr>
+<td>fichiers qui emploient la règle des recherches ou de la coordonnée</td>
+<td><code>git grep -l 'ChampRecherche|atlas-recherche|coordonnee-client' -- src/app src/components | grep -v globals.css | wc -l</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>règles d'exemple hors de la pièce qui lisent un nom que la pièce réécrit</td>
+<td><code>git grep -nE 'placeholder:text-\[color:var\(--atlas-inkSoft|::placeholder \{ color: var\(--muted|placeholder \{ color: \$\{colors\.muted' -- src</code></td>
+<td>4, laissées (ci-dessous)</td>
+</tr>
+<tr>
+<td>exemples qui changeaient avec la règle de la pièce, mesurés à l'écran</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code>, la toile d'un pixel, avant la règle des titres</td>
+<td>2 (« Titre (optionnel) », devis et facture)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les quatre règles laissées</strong> : <code>globals.css:1085</code> (la porte de connexion), <code>CompteClient.tsx:45</code>, <code>SectionDoubleVerification.tsx:140</code>, <code>OutilsDuTexte.tsx:299</code> (les Réglages). Aucun de ces écrans n'est sous la pièce : le nom qu'ils lisent n'y est jamais réécrit, et leur gris est celui d'avant. Les passer à <code>--atlas-exemple</code> serait un changement hors de sa demande.</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--atlas-exemple</code>, <code>--atlas-exempleDoux</code> dans <code>variablesCharte</code> (<code>chartes.ts:810-811</code>)</td>
+<td><code>grep -rn 'variablesCharte(' src</code> : 4 appelants, tous par la fonction, aucun ne recopie les jetons ; <code>toutesLesVariables</code> les reprend (<code>chartes.ts:861</code>)</td>
+<td><code>npm run niveau</code> : 90 écrans (<code>&lt;html&gt;</code> les porte tous)</td>
+<td><code>npx tsx scripts/test-chartes.ts</code> vert (le gabarit et la chaîne CSS posent les mêmes variables) ; <code>npm run test:e2e -- --seulement "chartes-e2e,charte-suit-le-doigt"</code> vert</td>
+</tr>
+<tr>
+<td><code>.atlas-case::placeholder</code> et la règle des recherches lisent les deux variables</td>
+<td><code>git grep -l 'atlas-case' -- src/app src/components</code> : 5 fichiers ; la règle des recherches : 13</td>
+<td>hors de la pièce, la même valeur par construction (<code>chartes.ts:810-811</code> : les jetons <code>muted</code> et <code>inkSoft</code>)</td>
+<td><code>npm run test:e2e -- --seulement "adresse-suggestions,test-nouveau-chantier,fiche-client-e2e,case-du-prix-pleine,envoi-client,feuille-envoi-lisible"</code> vert ; la valeur hors de la pièce relevée par la suite de l'encre, <code>#8a8578</code> (« ailleurs »)</td>
+</tr>
+<tr>
+<td>la règle d'encre de l'exemple retirée (<code>globals.css</code>)</td>
+<td><code>git grep -n 'exemple-de-la-description' -- src scripts</code> : le repère reste, la suite le lit</td>
+<td>les 6 gabarits de <code>PieceALEncre</code>, le bandeau, l'aperçu du PDF</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code> : 17 écrans comparés, plus le devis et la facture à corriger</td>
+</tr>
+<tr>
+<td><code>colors.exemple</code> sur l'exemple de la description (<code>DescriptionMiseEnForme.tsx:247</code>)</td>
+<td><code>grep -rn "{placeholder}" src --include=*.tsx</code> : le seul exemple posé en texte</td>
+<td><code>grep -rn "&lt;DescriptionMiseEnForme" src</code> : le devis et la facture à corriger</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre,devis-papier,devis-tva-et-main-d-oeuvre,papier-facture"</code> vert ; vu rouge en remettant <code>colors.muted</code> (4 cas)</td>
+</tr>
+<tr>
+<td>la règle des deux titres (<code>globals.css</code>, <code>titre-devis</code>, <code>titre-facture</code>)</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code>, la toile d'un pixel sur les 17 écrans : aucun autre exemple ne change</td>
+<td><code>git grep -n 'data-atlas="titre-devis"|data-atlas="titre-facture"' -- src</code> : 2 cases</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre,devis-expire,geste-muet-page-vieillie,papier-facture,test-planning-e2e"</code> 5/5 ; vu rouge avant la règle (3 cas)</td>
+</tr>
+<tr>
+<td>la suite de l'encre : lecture par la toile, exemples comparés, une ligne vide sur la facture</td>
+<td><code>grep -ln 'getComputedStyle' scripts/*-e2e.ts | wc -l</code> : 60 suites lisent un style calculé, chacune à sa façon, non touchées</td>
+<td>aucune suite ne l'importe : <code>grep -rln "test-devis-facture-a-l-encre" scripts src</code> ne sort qu'elle et un commentaire de <code>globals.css</code></td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code>, rouge puis verte à chaque étape (« Les suites jouées »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-suites-jouées">Les suites jouées</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Base montée ici (<code>source scripts/monter-base-locale.sh</code>), suites navigateur sous le rôle <code>postgres</code>, une à la fois.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui a été joué</th>
+<th>Sur quel état</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code></td>
+<td>la suite neuve, le code de <code>main</code></td>
+<td>0/1 : 5 cas rouges, chaque exemple « en #1c1c1a italique sur la pièce, en #8a8578 ailleurs » (ou <code>#7d7d7b</code>)</td>
+</tr>
+<tr>
+<td>la même</td>
+<td>avec la correction</td>
+<td>0/1 : un cas, « Titre (optionnel) » en italique. L'italique est celui de sa case (<code>DevisCompletClient.tsx:1647</code>, <code>italic</code>), dedans comme dehors : l'assertion était fausse, retirée ; la comparaison refuse un italique ajouté</td>
+</tr>
+<tr>
+<td>la même</td>
+<td>la même</td>
+<td>1/1, 23 cas</td>
+</tr>
+<tr>
+<td>les 16 suites des écrans voisins (« Ce que chaque modification peut casser ailleurs »)</td>
+<td>la même</td>
+<td>16/16</td>
+</tr>
+<tr>
+<td>la suite de l'encre, lecture par la toile</td>
+<td>après la revue</td>
+<td>0/1 : « Titre (optionnel) » en <code>#8b8a87</code> sur la pièce, <code>#a2a19c</code> ailleurs, devis et facture (3 cas)</td>
+</tr>
+<tr>
+<td><code>--seulement "devis-facture-a-l-encre,devis-expire,geste-muet-page-vieillie,papier-facture,test-planning-e2e"</code></td>
+<td>avec la règle des titres</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>la suite de l'encre, <code>colors.muted</code> remis à la description</td>
+<td>pour voir le cas neuf de la facture rougir</td>
+<td>0/1 : 4 cas, « Ex : Élagage… » et « Ex : dessouchage de la haie » en <code>#1c1c1a</code> sur la pièce</td>
+</tr>
+<tr>
+<td><code>npm run test:e2e -- --seulement "&lt;18 motifs&gt;"</code> : adresse-suggestions, case-du-prix-pleine, charte-suit-le-doigt, chartes-e2e, creer-son-compte, devis-expire, devis-facture-a-l-encre, devis-papier, devis-tva-et-main-d-oeuvre, entreprises-et-sous-traitance, envoi-client, feuille-envoi-lisible, fiche-client, geste-muet-page-vieillie, nouveau-chantier, papier-facture, planning, retour-fiche-client, rien-de-recouvert</td>
+<td>l'état final</td>
+<td><strong>19/19</strong> (« 19/19 suites réussies. »)</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code>, <code>eslint</code> des fichiers touchés</td>
+<td>l'état final</td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td><code>test-chartes</code>, <code>test-chartes-lisibles</code>, <code>test-aucun-tiret</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code></td>
+<td>l'état final</td>
+<td>7/7 verts</td>
+</tr>
+<tr>
+<td>la batterie</td>
+<td></td>
+<td><strong>pas jouée</strong>, sa consigne du 18 décembre</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que la lecture par la toile a appris du lot de l'encre.</strong> Sa suite lisait une couleur par ses chiffres : une couleur rendue en <code>oklab(…)</code> passait pour du noir. Rejouée avec la toile, elle ne trouve aucun autre texte gris sur les dix-sept écrans : le verdict de l'encre tient, mais il tenait en partie sur une mesure aveugle à cette forme. Écrit aussi dans son document.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, sur le diff avant ce document : sept trouvailles.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -nE "placeholder:|::placeholder" -- src</code>, les <code>placeholder=</code> des routes de la pièce, <code>node_modules/tailwindcss/preflight.css:287-301</code></td>
+<td>1. « Titre (optionnel) » ne retrouve pas son gris : son exemple suit la couleur de sa case, que la pièce passe à l'encre</td>
+<td><strong>vrai, corrigé.</strong> Lu <code>preflight.css:298-300</code> et <code>DevisCompletClient.tsx:1648</code> ; mesuré <code>#8b8a87</code> contre <code>#a2a19c</code> une fois la suite capable de lire <code>oklab</code> ; une règle pour les deux titres, lue sous <code>--atlas-exempleDoux</code> (<code>globals.css</code>, <code>titre-devis</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>node scripts/verifier-memoire.mjs</code></td>
+<td>2. <code>docs/lot-exemples-pales.md</code> absent, six renvois dans le vide</td>
+<td><strong>vrai</strong>, le document n'était pas encore écrit : c'est celui-ci ; <code>node scripts/verifier-memoire.mjs</code> rejoué vert</td>
+</tr>
+<tr>
+<td>les appelants et les écrans : <code>npm run niveau</code>, <code>git grep -n variablesCharte</code></td>
+<td>3. rien n'écrivait ce qui a été joué ailleurs</td>
+<td><strong>vrai, fait</strong> : « Ce que chaque modification peut casser ailleurs » et « Les suites jouées » ; 16 puis 19 suites voisines, lancées par <code>npm run test:e2e -- --seulement "&lt;motifs&gt;"</code></td>
+</tr>
+<tr>
+<td>une liste sans sa commande : les <code>.md</code> du diff</td>
+<td>4. la liste des endroits où un exemple prend son gris, sans commande</td>
+<td><strong>vrai, fait</strong> : « Les inventaires », chaque liste avec sa commande ; lu <code>git diff --name-only origin/main -- '*.md'</code></td>
+</tr>
+<tr>
+<td>le montage de la suite : <code>sed -n '222,250p' scripts/test-devis-facture-a-l-encre-e2e.ts</code></td>
+<td>5. l'exemple de la description n'était jamais mesuré sur la facture</td>
+<td><strong>vrai, corrigé</strong> : une ligne vide sur la facture B, et un cas par écran ; vu rouge en remettant <code>colors.muted</code> (<code>DescriptionMiseEnForme.tsx:247</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -nE "placeholder:|::placeholder" -- src</code></td>
+<td>6. quatre règles hors de la pièce lisent encore un nom que la pièce réécrit</td>
+<td><strong>vrai, laissé avec sa raison</strong> (« Les inventaires ») : <code>globals.css:1085</code>, <code>CompteClient.tsx:45</code>, <code>SectionDoubleVerification.tsx:140</code>, <code>OutilsDuTexte.tsx:299</code>, aucun sous un gabarit de <code>PieceALEncre</code> (<code>grep -rn "PieceALEncre" src/app --include=layout.tsx</code>)</td>
+</tr>
+<tr>
+<td><code>sed -n '18p' TODO.md</code></td>
+<td>7. une ligne de <code>TODO.md</code> disait encore « à l'encre, en italique »</td>
+<td><strong>vrai, corrigé</strong> : <code>grep -n "revenu au gris le 18 décembre" TODO.md</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>pourquoi la suite n'avait pas vu le titre ; ce qu'il voit sur son iPhone ; le rouge puis le vert ; qu'aucune batterie n'a tourné</td>
+<td><strong>le premier, joué</strong> : la suite lisait les chiffres d'<code>oklab(0.27 …)</code> comme du rgb, donc du noir des deux côtés ; corrigé par la toile (<code>scripts/test-devis-facture-a-l-encre-e2e.ts:98</code>), puis rouge (3 cas), puis vert. <strong>Le rouge et le vert</strong> : les journaux de « Les suites jouées ». <strong>La batterie</strong> : <code>node scripts/verrou-batterie.mjs etat</code>. <strong>Son iPhone : pas vérifié</strong> ; Safari 17 et plus applique <code>color-mix</code> comme Chromium, un Safari plus ancien garde son propre gris pour les autres exemples</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie (niveau 3)</td>
+<td>lui, son « oui »</td>
+</tr>
+<tr>
+<td>ce qu'il voit sur son téléphone</td>
+<td>lui, une fois sur <code>main</code></td>
+</tr>
+<tr>
+<td>un exemple neuf sur la pièce, dans une case écrite en <code>inkSoft</code> ou <code>muted</code> sans règle à elle, prendrait la moitié de l'encre : la suite le refuse s'il est sur l'un des dix-sept écrans ouverts, pas dans une feuille fermée</td>
+<td>dit ici, et dans <code>HANDOVER.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 7</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

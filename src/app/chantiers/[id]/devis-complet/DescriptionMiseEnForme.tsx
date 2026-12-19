@@ -237,14 +237,14 @@ export function DescriptionMiseEnForme({
         {FEUILLE_DE_LA_CASE}
       </style>
       {vide && (
-        // Un exemple, pas un `::placeholder` (la case est mise en forme) : son
-        // repère le range sous la règle des exemples de la pièce
-        // (`globals.css`, `.atlas-a-l-encre`), à l'encre et en italique.
+        // Un exemple, pas un `::placeholder` (la case est mise en forme) : il
+        // prend le gris des exemples, que le devis et la facture laissent
+        // pâle (`colors.exemple`). Son repère sert à la suite qui le mesure.
         <span
           aria-hidden="true"
           data-atlas="exemple-de-la-description"
           className="pointer-events-none absolute left-0 top-0"
-          style={{ ...style, color: colors.muted }}
+          style={{ ...style, color: colors.exemple }}
         >
           {placeholder}
         </span>
