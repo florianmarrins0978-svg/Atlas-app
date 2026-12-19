@@ -64,6 +64,8 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Ensuite il faudrais que l'acompte soit décocher par défaut ! mais facilement recochable, si il a été payer ou si un virement a été reçu que lappli capte que c'est sur ce devis une fois que l'utilisateur la accepter il ce remet automatiquement »</blockquote>
 <p>Avec sa capture de l'écran « Facture » : « Règlements reçus », une ligne « Acompte 30 %, 17/12/2026, chèque, 450,00 € », et le net à payer réduit d'autant.</p>
+<p>Puis, devant la première planche, le 19 décembre :</p>
+<blockquote>« Fait qlqc de plus jolie pour choisir le mode de règlement »</blockquote>
 <h2 id="ce-qui-se-passe-aujourdhui-lu-dans-le-code">Ce qui se passe aujourd'hui, lu dans le code</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -89,15 +91,16 @@
 </tbody></table></div>
 <h2 id="ce-que-la-planche-propose">Ce que la planche propose</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Trois états, sur ses vrais écrans figés (<code>appli/scripts/facture-acompte-a-cocher/figer.mjs</code>) :</p>
+<p>Quatre états, sur ses vrais écrans figés (<code>appli/scripts/facture-acompte-a-cocher/figer.mjs</code>) :</p>
 <ol>
-<li><strong>La facture.</strong> Chaque acompte du devis arrive dans « Règlements reçus », <strong>décoché</strong> : un rond vide, « à la signature » sous son nom, rien dans la colonne du moyen, et le net à payer reste entier. Un appui sur le rond montre le choix du moyen, celui de « Facture acquittée » (<code>ReglementsRecus.tsx:410-428</code>) ; un moyen touché le coche, le date du jour, et le net baisse. Un second appui le décoche.</li>
+<li><strong>La facture.</strong> Chaque acompte du devis arrive dans « Règlements reçus », <strong>décoché</strong> : un rond vide, « à la signature » sous son nom, rien dans la colonne du moyen, et le net à payer reste entier. Un appui sur le rond demande le moyen ; un moyen touché se remplit, le coche, le date du jour, et le net baisse. Un second appui le décoche. Le moyen se choisit sur quatre tuiles, chacune avec son dessin (chèque, banque, billet, carte), en deux formes à comparer : - <strong>A, la feuille</strong> : elle monte du bas, la coquille de <code>BottomSheet.tsx:19-28</code> (voile, coins arrondis, poignée « Refermer »), avec « Acompte 30 % » en titre, « 573,12 €, reçu aujourd'hui » dessous, quatre grandes tuiles en carré et « Annuler ». Défaut : elle cache la ligne qu'elle coche. - <strong>B, sous la ligne</strong> : quatre tuiles en rangée s'ouvrent sous l'acompte, à sa place ; un second appui sur le rond la referme. Défaut : des tuiles plus petites.</li>
 <li><strong>Un virement arrive.</strong> La vraie carte « Virement reçu » de l'accueil demande : « C'est l'acompte 30 % du devis n° 2026-000035 ? ». « Oui » la remplace par sa réponse, avec « Annuler ». « Non » range la carte.</li>
 <li><strong>Après « Oui ».</strong> Sur la facture, l'acompte est coché tout seul : virement, le jour du virement, le net à payer baissé.</li>
 </ol>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Rien : c'est une planche, <code>src/</code> n'est pas touché. Ce qu'un lot codé supprimerait, s'il la choisit : l'acompte posé comme reçu par « Règlement reçu » (<code>ReglementsRecus.tsx:132-136</code>).</p>
+<p>Dans <code>src/</code>, rien : c'est une planche. Ce qu'un lot codé supprimerait, s'il la choisit : l'acompte posé comme reçu par « Règlement reçu » (<code>ReglementsRecus.tsx:132-136</code>).</p>
+<p>Dans la planche, pour sa seconde demande : le choix du moyen copié des pastilles de « Facture acquittée » (<code>ReglementsRecus.tsx:410-428</code>), son figeage (l'étape « moyen » de <code>figer.mjs</code>, sur une facture partie) et sa donnée <code>moyen.json</code>. Les tuiles le remplacent.</p>
 <h2 id="fait-autrement-ou-refusé">Fait autrement, ou refusé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -105,8 +108,16 @@
 <th>Pourquoi</th>
 </tr></thead><tbody>
 <tr>
-<td>un seul dessin, pas de A ou B</td>
-<td>son mot est « décoché » et « recochable » : une case à cocher. Le rond reprend celui de « Lier en un forfait » (<code>appli/scripts/devis-lier-en-forfait/composer.mjs</code>)</td>
+<td>un seul dessin pour la case, deux pour le moyen</td>
+<td>son mot est « décoché » et « recochable » : une case à cocher. Le rond reprend celui de « Lier en un forfait » (<code>appli/scripts/devis-lier-en-forfait/composer.mjs</code>). Le moyen, lui, a deux places possibles (par dessus, ou sur place), d'où A et B</td>
+</tr>
+<tr>
+<td>le chèque et le billet dessinés dans la planche</td>
+<td><code>IconeTrait.tsx</code> a <code>banque</code> et <code>carte</code>, ni chèque ni billet. Les deux neufs suivent son trait (24 de côté, 1,75, bouts ronds) ; ils iraient dans <code>IconeTrait.tsx</code> si la planche est choisie</td>
+</tr>
+<tr>
+<td>la tuile choisie se remplit un quart de seconde avant que la ligne se coche</td>
+<td>le temps de voir son choix pris. Dans la planche seulement ; le code le ferait par la transition, sans minuterie (<code>CLAUDE.md</code> §4 quater)</td>
 </tr>
 <tr>
 <td>la carte de l'accueil vient du premier figeage</td>
@@ -128,8 +139,16 @@
 <td>niveau 1, aucun contrôle exigé</td>
 </tr>
 <tr>
-<td><code>node scripts/planche-figee/parcourir.mjs …</code> : 15 gestes (le rond, chaque moyen, décocher, « Facture acquittée », les trois étapes, « Oui », « Annuler », « Non »)</td>
+<td><code>node scripts/planche-figee/parcourir.mjs …</code> : 37 gestes (A : le rond, la poignée, « Annuler », chacune des quatre tuiles puis décocher ; B : le rond qui ouvre et referme, chacune des quatre tuiles puis décocher ; l'accueil : « Oui », « Annuler », « Non » ; après « Oui » : décocher, recocher)</td>
 <td>chaque geste répond, 0 erreur ; 1 bouton sans mot : le voile de l'accueil, invisible et <code>aria-hidden</code></td>
+</tr>
+<tr>
+<td>un script à part (scratchpad, <code>voile.mjs</code>) : un appui sur le voile, un appui dans la feuille hors des tuiles, Échap sur A et sur B</td>
+<td>le voile referme sans cocher ; l'appui dans la feuille la laisse ouverte ; Échap referme A et B</td>
+</tr>
+<tr>
+<td>les images regardées</td>
+<td>la feuille ouverte, la rangée ouverte, la ligne cochée en chèque (net 1 337,28 €) : rien de coupé à 390 px</td>
 </tr>
 <tr>
 <td><code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-nom-cause.ts</code></td>
@@ -148,6 +167,10 @@
 </tr></thead><tbody>
 <tr>
 <td>ce dessin lui va-t-il ?</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>le moyen : A (la feuille) ou B (sous la ligne) ?</td>
 <td>lui</td>
 </tr>
 <tr>

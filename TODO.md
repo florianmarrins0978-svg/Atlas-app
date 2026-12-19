@@ -8,7 +8,7 @@
 |---|---|
 | fait | la planche sur sa vraie facture : l'acompte du devis arrive décoché, un appui le coche avec son moyen, « Oui » sur un virement relié à l'acompte le coche seul. Rien n'est codé |
 | la cause de sa capture | « Règlement reçu » pose l'acompte du devis comme reçu dès l'appui, daté du jour, en chèque (`ReglementsRecus.tsx:129-137`) |
-| à lui | ce dessin, et le moyen : demandé à chaque coche, ou virement d'office |
+| à lui | ce dessin ; le choix du moyen, A (la feuille du bas) ou B (la rangée sous la ligne) ; le moyen demandé à chaque coche, ou virement d'office |
 | à coder après son choix | l'acompte payé avant la facture, noté sur le devis (une colonne neuve, deux temps) ; la banque reliée à l'acompte d'un devis signé (`rapprochement-bancaire.ts`) ; « Règlement reçu » ne propose plus le montant d'un acompte |
 
 ## ⏳ L'URSSAF CALCULÉE PAR CAUSE (19 décembre 2026) : RECHERCHE FAITE, TROIS DÉCISIONS À LUI
