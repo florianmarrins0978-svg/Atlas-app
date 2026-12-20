@@ -4996,14 +4996,6 @@ export const virementsRecus = pgTable("virements_recus", {
    * (migration 0236). Le défaire garde ce règlement.
    */
   rattache: boolean("rattache").notNull().default(false),
-  /**
-   * L'acompte du devis auquel il a dit OUI (migration 0237, sa demande du
-   * 17 décembre 2026). L'acompte d'un devis se paie à la signature, bien
-   * avant que la facture existe : le oui s'écrit ici, et devient un règlement
-   * coché sur la facture quand elle naît (`terminerChantier`). Une fois la
-   * facture là, `paiementId` le porte aussi.
-   */
-  acompteDevisId: uuid("acompte_devis_id"),
   reponduAt: timestamp("repondu_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

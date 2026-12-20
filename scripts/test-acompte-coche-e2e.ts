@@ -244,7 +244,7 @@ async function main() {
       assert.equal(await page.locator('[data-atlas="acompte-a-cocher"]').count(), 1, "l'acompte décoché a disparu");
     });
 
-    await cas("la banque : la carte de l'accueil reconnaît l'acompte, « Oui » le reçoit, la facture naît avec lui coché", async () => {
+    await cas("la banque : la carte de l'accueil reconnaît l'acompte, « Oui » le note sur son chantier, la facture naît avec lui coché", async () => {
       await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
       // La carte se vise par la ligne de la banque, qui reste après la réponse ;
       // la question, elle, cède sa place au message.
@@ -259,28 +259,36 @@ async function main() {
         "687,60 €",
         `VIR SEPA MME ${MOT}.`,
         "Pas de numéro sur le virement, mais le montant et le nom correspondent.",
-        `C'est l'acompte 30 % du devis n° ${parLaBanque.numeroDevis} ?`,
       ]) {
         assert.ok(texte.includes(attendu), `la carte ne dit pas « ${attendu} » : ${texte}`);
       }
+      // Sa planche du 19 décembre 2026 : le devis se nomme par son client.
+      assert.match(texte, new RegExp(`C'est l'acompte 30 % du devis de \\S+ Grospiron ${MOT.charAt(0)}${MOT.slice(1).toLowerCase()} \\?`));
       await carte.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${CAPTURES}/acompte-carte-de-la-banque.png` });
       await carte.locator('[data-atlas="oui-virement"]').tap();
       const fait = carte.locator('[data-atlas="virement-repondu"]');
       await fait.waitFor({ timeout: 15_000 });
-      assert.equal(
+      // « VIR » : la banque dit le virement, le « oui » ne le demande pas.
+      assert.match(
         lisible(await fait.locator("p").first().innerText()),
-        `L'acompte 30 % du devis n° ${parLaBanque.numeroDevis} est reçu. Il sera coché sur sa facture.`
+        new RegExp(`^Noté en virement le \\d+ \\S+, sur le chantier de \\S+ Grospiron ${MOT.charAt(0)}${MOT.slice(1).toLowerCase()}\\.$`)
       );
       await page.screenshot({ path: `${CAPTURES}/acompte-recu-par-la-banque.png` });
-      const { rows: v } = await pool.query<{ etat: string; acompte: string | null }>(
-        "SELECT etat, acompte_devis_id::text AS acompte FROM virements_recus WHERE cle = $1",
-        [`e2e:${MOT}`]
-      );
-      assert.equal(v[0]?.etat, "confirme");
-      assert.ok(v[0]?.acompte, "le « oui » n'a pas relié le virement à l'acompte");
+      const lien = async () =>
+        (
+          await pool.query<{ etat: string; facture: string | null; chantier: string | null; surFacture: string | null; rang: number | null; moyen: string | null }>(
+            `SELECT v.etat, v.facture_id::text AS facture, p.chantier_id::text AS chantier, p.facture_id::text AS "surFacture",
+                    p.acompte_rang AS rang, p.moyen
+               FROM virements_recus v JOIN paiements_facture p ON p.id = v.paiement_id WHERE v.cle = $1`,
+            [`e2e:${MOT}`]
+          )
+        ).rows;
+      // Noté sur son chantier, comme « Noter un acompte » au planning : le virement pointe vers ce règlement.
+      assert.deepEqual(await lien(), [{ etat: "confirme", facture: null, chantier: parLaBanque.chantierId, surFacture: null, rang: 1, moyen: "virement" }]);
 
       const nee = await terminerChantier(parLaBanque.ctx, parLaBanque.chantierId);
+      assert.deepEqual(await lien(), [{ etat: "confirme", facture: nee.id, chantier: parLaBanque.chantierId, surFacture: nee.id, rang: 1, moyen: "virement" }]);
       await page.goto(`${BASE}/chantiers/${parLaBanque.chantierId}/facture`, { waitUntil: "networkidle" });
       await page.waitForSelector('[data-atlas="reglements-recus"]', { timeout: 30_000 });
       assert.equal(await rondDe(page, "Acompte 30 %").getAttribute("aria-checked"), "true", "la facture est née sans l'acompte de la banque");

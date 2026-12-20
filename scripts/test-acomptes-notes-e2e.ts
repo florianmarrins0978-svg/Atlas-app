@@ -13,6 +13,11 @@
  * du chantier, « Les acomptes », « Noter un acompte », une tuile. Puis
  * « Créer la facture », et la facture qui les reprend cochés, le net à payer
  * baissé d'autant. Ce qui est vérifié l'est à l'écran ET en base.
+ *
+ * **Puis la banque, par l'accueil** (même planche) : une remise de chèque
+ * s'appelle « Chèque déposé » et se note en chèque sur son chantier ; une
+ * ligne qui ne dit pas son moyen le demande par les tuiles ; la remise d'un
+ * chèque noté à la main s'y relie, sans le compter deux fois.
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -47,10 +52,10 @@ const lisible = (t: string) => t.replace(/[\u202f\u00a0]/g, " ");
 
 /**
  * Un chantier commencé HIER, son devis parti à deux acomptes : 30 % à la
- * signature et 50 % cumulés à mi-parcours, sur 1 000 € HT à 20 %, soit
- * 1 200 € TTC, 360 € puis 240 €.
+ * signature et 50 % cumulés à mi-parcours, sur `ht` € HT à 20 % (1 000 € :
+ * 1 200 € TTC, 360 € puis 240 €).
  */
-async function chantierCommence(nom: string) {
+async function chantierCommence(nom: string, clientNom = `Client ${nom}`, ht = "1000.00") {
   const [demo] = await db.select().from(users).where(eq(users.email, "demo@atlas.local")).limit(1);
   if (!demo) throw new Error("le compte de démonstration est absent : la base n'est pas amorcée");
   const [m] = await db
@@ -59,9 +64,9 @@ async function chantierCommence(nom: string) {
     .where(eq(membresEntreprise.utilisateurId, demo.id))
     .limit(1);
   const ctx = { utilisateurId: demo.id, entrepriseId: m!.e };
-  const client = await clientsRepo.creerClient(ctx, { nom: `Client ${nom}`, telephone: "06 79 98 45 14" });
+  const client = await clientsRepo.creerClient(ctx, { nom: clientNom, telephone: "06 79 98 45 14" });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom, clientId: client.id, adresseChantier: "10 rue des Lilas, Nantes" });
-  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Reprise de la toiture", "1000.00", { quantite: "1", prixUnitaire: "1000.00", tauxTva: "20.00" });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Reprise de la toiture", ht, { quantite: "1", prixUnitaire: ht, tauxTva: "20.00" });
   const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   for (let i = 0; i < 3 && (await devisRepo.getPromesseDuDevis(ctx, devis.id)).acomptes.length < 2; i++) {
     const pose = await devisRepo.poserAcompteSuivant(ctx, devis.id);
@@ -75,6 +80,9 @@ async function chantierCommence(nom: string) {
   await chantiersRepo.planifierChantier(ctx, chantier.id, jourIso(hier));
   return { ctx, chantierId: chantier.id };
 }
+
+/** Huit lettres au hasard : le nom que seul ce passage porte (le rapprochement ne lit pas les chiffres). */
+const motAuHasard = () => Array.from({ length: 8 }, () => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join("");
 
 async function main() {
   mkdirSync(CAPTURES, { recursive: true });
@@ -90,6 +98,30 @@ async function main() {
     ).rows;
   const aujourdHui = jourIso(new Date());
 
+  // Le chantier de la banque : un montant que nul autre passage ne porte
+  // (1 234 € HT, soit 1 480,80 € TTC : 444,24 € puis 296,16 €), et un nom
+  // que seul ce passage porte, que la banque écrit dans ses libellés.
+  const MOT = motAuHasard();
+  const CLIENT = `Durand ${MOT.charAt(0)}${MOT.slice(1).toLowerCase()}`;
+  const NOM_BANQUE = `Chantier de la banque ${Date.now()}`;
+  const banque = await chantierCommence(NOM_BANQUE, CLIENT, "1234.00");
+  const notesDeLaBanque = async () =>
+    (
+      await pool.query<{ rang: number | null; montant: string; moyen: string | null; virement: string | null }>(
+        `SELECT p.acompte_rang AS rang, p.montant::text AS montant, p.moyen,
+                (SELECT v.etat FROM virements_recus v WHERE v.paiement_id = p.id) AS virement
+           FROM paiements_facture p WHERE p.chantier_id = $1 AND p.facture_id IS NULL ORDER BY p.created_at`,
+        [banque.chantierId]
+      )
+    ).rows;
+  /** Une ligne que la banque apporte : ce que `ajouterVirements` écrirait. */
+  const ligneDeLaBanque = async (libelle: string, montant: string) => {
+    await pool.query(
+      `INSERT INTO virements_recus (entreprise_id, cle, jour, montant, payeur, libelle) VALUES ($1, $2, $3, $4, NULL, $5)`,
+      [banque.ctx.entrepriseId, `e2e:${MOT}:${libelle}`, aujourdHui, montant, libelle]
+    );
+  };
+
   const navigateur = await lancerNavigateur();
   try {
     const telephone = await navigateur.newContext({ ...ECRAN_DU_PATRON });
@@ -103,6 +135,27 @@ async function main() {
     const feuille = (p: Page) => p.locator('[data-atlas="feuille-du-moyen"]');
     const notes = (p: Page) => p.locator('[data-atlas="acompte-note"]');
     const totalDesAcomptes = async (p: Page) => lisible(await p.locator('[data-atlas="porte-acomptes"] [data-atlas="total-des-acomptes"]').innerText());
+    /** La carte de l'accueil qui porte ce libellé ; l'accueil n'en montre qu'une, les autres sous « … à regarder ». */
+    const carteDe = async (p: Page, libelle: string) => {
+      await p.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      const carte = p.locator('[data-atlas="carte-virement"]').filter({ hasText: libelle });
+      if ((await carte.count()) === 0) await p.getByRole("button", { name: /à regarder/ }).first().tap();
+      await carte.waitFor({ timeout: 15_000 });
+      await carte.scrollIntoViewIfNeeded();
+      return carte;
+    };
+    /** Le chantier de la banque au planning, « Les acomptes » dépliés. */
+    const acomptesAuPlanning = async (p: Page) => {
+      await p.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+      const chevron = p.getByRole("button", { name: `Ouvrir le chantier ${NOM_BANQUE}` }).first();
+      if ((await chevron.count()) === 0) await p.getByRole("button", { name: "Sept jours avant" }).tap();
+      await chevron.scrollIntoViewIfNeeded();
+      await chevron.tap();
+      const porte = p.locator('[data-atlas="porte-acomptes"]');
+      await porte.waitFor({ timeout: 15_000 });
+      if ((await porte.getAttribute("aria-expanded")) === "false") await porte.tap();
+      await p.locator('[data-atlas="noter-un-acompte"]').waitFor({ timeout: 5_000 });
+    };
     const noter = async (p: Page, montant: string | null, moyen: string) => {
       await p.locator('[data-atlas="noter-un-acompte"]').tap();
       await p.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
@@ -171,6 +224,19 @@ async function main() {
       await page.screenshot({ path: `${CAPTURES}/acomptes-notes-liste.png` });
     });
 
+    await cas("plus de 1 000 € en espèces : l'avertissement de la facture est là aussi, et part avec elles", async () => {
+      const plafond = page.locator('[data-atlas="acomptes-du-chantier"] [data-atlas="plafond-especes"]');
+      assert.equal(await plafond.count(), 0, "l'avertissement est là sans espèces");
+      await noter(page, "1200", "especes");
+      await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 3, null, { timeout: 15_000 });
+      await plafond.waitFor({ timeout: 5_000 });
+      await notes(page).filter({ hasText: /200,00/ }).tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      await feuille(page).locator('[data-atlas="retirer-l-acompte"]').tap();
+      await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 2, null, { timeout: 15_000 });
+      assert.equal(await plafond.count(), 0, "l'avertissement reste après le retrait des espèces");
+    });
+
     await cas("SA REMARQUE : « Créer la facture » les reprend cochés, chacun à son jour et son moyen, et le net baisse d'autant", async () => {
       await page.locator('[data-atlas="porte-facture"]').tap();
       // L'écran de la facture d'un chantier qui n'en a pas encore : son bouton la fait naître.
@@ -188,6 +254,67 @@ async function main() {
       assert.deepEqual((await enBase()).map((l) => [l.facture, l.rang, l.montant]), [[f.id, 1, "360.00"], [f.id, null, "500.00"]]);
       await page.locator('[data-atlas="net-a-payer"]').scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${CAPTURES}/acomptes-notes-facture.png` });
+    });
+
+    // ─── La banque, par l'accueil ───────────────────────────────────────────
+
+    await cas("une remise de chèque : « Chèque déposé », l'acompte du devis nommé par son client, « Oui » le note en chèque", async () => {
+      const libelle = `REMISE CHEQUE ${MOT}`;
+      await ligneDeLaBanque(libelle, "444.24");
+      const carte = await carteDe(page, libelle);
+      const texte = lisible(await carte.innerText());
+      assert.ok(texte.startsWith("Chèque déposé"), `la carte s'appelle : ${texte.slice(0, 40)}`);
+      assert.ok(texte.includes("Pas de numéro sur la remise, mais le montant et le nom correspondent."), `une remise n'est pas un virement : ${texte}`);
+      assert.match(texte, new RegExp(`C'est l'acompte 30 % du devis de \\S+ ${CLIENT} \\?`));
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-cheque-depose.png` });
+      await carte.locator('[data-atlas="oui-virement"]').tap();
+      const fait = carte.locator('[data-atlas="virement-repondu"]');
+      await fait.waitFor({ timeout: 15_000 });
+      assert.match(lisible(await fait.locator("p").first().innerText()), new RegExp(`^Noté en chèque le \\d+ \\S+, sur le chantier de \\S+ ${CLIENT}\\.$`));
+      assert.deepEqual(await notesDeLaBanque(), [{ rang: 1, montant: "444.24", moyen: "cheque", virement: "confirme" }]);
+    });
+
+    await cas("noté par la banque, il est au planning, dans la liste et le total, comme un acompte noté à la main", async () => {
+      await acomptesAuPlanning(page);
+      assert.equal(await notes(page).count(), 1);
+      assert.match(lisible(await notes(page).first().innerText()), /chèque[\s\S]*444,24 €/);
+      assert.equal(await totalDesAcomptes(page), "444,24 €");
+    });
+
+    await cas("une ligne qui ne dit pas son moyen : « Oui » ouvre les quatre tuiles, et la tuile touchée le note", async () => {
+      const libelle = `${MOT} TRAVAUX`;
+      await ligneDeLaBanque(libelle, "296.16");
+      const carte = await carteDe(page, libelle);
+      assert.ok(lisible(await carte.innerText()).startsWith("Virement reçu"));
+      await carte.locator('[data-atlas="oui-virement"]').tap();
+      const tuiles = carte.locator('[data-atlas="moyen-du-virement"] [data-atlas="tuile-moyen"]');
+      await tuiles.first().waitFor({ timeout: 10_000 });
+      assert.equal(await tuiles.count(), 4);
+      assert.deepEqual(await notesDeLaBanque(), [{ rang: 1, montant: "444.24", moyen: "cheque", virement: "confirme" }], "rien ne se note avant la tuile");
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-banque-tuiles.png` });
+      await carte.locator('[data-atlas="tuile-moyen"][data-moyen="carte"]').tap();
+      await carte.locator('[data-atlas="virement-repondu"]').waitFor({ timeout: 15_000 });
+      assert.match(lisible(await carte.locator('[data-atlas="virement-repondu"] p').first().innerText()), /^Noté en carte le /);
+      assert.deepEqual((await notesDeLaBanque()).map((n) => [n.rang, n.montant, n.moyen]), [[1, "444.24", "cheque"], [2, "296.16", "carte"]]);
+    });
+
+    await cas("SA PLANCHE : le chèque noté à la main, puis sa remise : « C'est le chèque noté… », relié, il ne compte pas deux fois", async () => {
+      await acomptesAuPlanning(page);
+      await noter(page, "500", "cheque");
+      await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 3, null, { timeout: 15_000 });
+      const libelle = `REM CHQ ${MOT}`;
+      await ligneDeLaBanque(libelle, "500.00");
+      const carte = await carteDe(page, libelle);
+      assert.match(lisible(await carte.innerText()), new RegExp(`C'est le chèque noté le \\d+ \\S+ sur son chantier \\?`));
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-remise-reliee.png` });
+      await carte.locator('[data-atlas="oui-virement"]').tap();
+      await carte.locator('[data-atlas="virement-repondu"]').waitFor({ timeout: 15_000 });
+      assert.equal(lisible(await carte.locator('[data-atlas="virement-repondu"] p').first().innerText()), "Relié au chèque noté. Il ne compte pas deux fois.");
+      const lignes = await notesDeLaBanque();
+      assert.equal(lignes.length, 3, "la remise a noté un second chèque");
+      assert.deepEqual(lignes[2], { rang: null, montant: "500.00", moyen: "cheque", virement: "confirme" });
+      await acomptesAuPlanning(page);
+      assert.equal(await totalDesAcomptes(page), "1 240,40 €");
     });
   } finally {
     await navigateur.close();

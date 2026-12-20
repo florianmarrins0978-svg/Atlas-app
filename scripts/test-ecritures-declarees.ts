@@ -128,6 +128,9 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
     sesDossiersAction: LIT,
     sesClientsAction: LIT,
   },
+  "src/app/planning/acomptes-actions.ts": {
+    lireAcomptesDuChantierAction: LIT,
+  },
   "src/app/planning/actions.ts": {
     demandeDAccordAction: "Elle lit la demande d'accord à ouvrir, et n'écrit rien.",
     tachesDuChantierAction: LIT,
@@ -222,7 +225,11 @@ function quiNeDeclarentRien(source: string): string[] {
   for (const morceau of source.split(/^export /m).slice(1)) {
     const nom = /^async function (\w+)/.exec(morceau)?.[1];
     if (!nom) continue;
-    const code = sansCommentaires(morceau);
+    // L'action s'arrête à la déclaration suivante, exportée ou non : le corps
+    // d'une fonction du fichier qui la suit n'est pas le sien (vu le
+    // 20 décembre 2026, une lecture passait pour déclarer par son voisin).
+    const fin = morceau.slice(1).search(/^(?:async function|function|const|let|type|interface|class) /m);
+    const code = sansCommentaires(fin === -1 ? morceau : morceau.slice(0, fin + 1));
     const declare = code.includes(DECLARATION) || relais.some((r) => new RegExp(`\\b${r}\\(`).test(code));
     if (!declare) muettes.push(nom);
   }
@@ -254,8 +261,11 @@ cas("le contrôle sait échouer : une action muette est désignée, une action q
     "export async function relayeeAction(id: string) {\n  return parLeRelais(() => ecrire(id));\n}\n",
     "export async function malRelayeeAction(id: string) {\n  return relaisMuet(() => ecrire(id));\n}\n",
     "export type Forme = { ok: true };\n",
+    // Une lecture suivie d'un relais qui déclare : le corps du relais n'est pas le sien.
+    "export async function lectureAction(id: string) {\n  return lire(id);\n}\n",
+    "async function relaisQuiSuit(fn: () => Promise<void>) {\n  await fn();\n  declarerLEcriture();\n}\n",
   ].join("\n");
-  assert.deepEqual(quiNeDeclarentRien(exemple), ["muetteAction", "malRelayeeAction"]);
+  assert.deepEqual(quiNeDeclarentRien(exemple), ["muetteAction", "malRelayeeAction", "lectureAction"]);
 });
 
 cas("le contrôle trouve bien les fichiers d'action", () => {

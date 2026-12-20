@@ -61,7 +61,6 @@ import {
   type Exigibilite,
 } from "../../lib/exigibilite-tva";
 import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente, lireReglements } from "./paiements-facture";
-import { porterLesAcomptesRecus } from "./banque";
 import {
   consigneDuLibelle,
   ibanSansEspace,
@@ -555,7 +554,7 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       .where(eq(lignesDevis.devisId, devisSource.id))
       .orderBy(asc(lignesDevis.ordre));
 
-    const facture = await poserLaFactureBrouillon(tx, ctx, {
+    return poserLaFactureBrouillon(tx, ctx, {
       chantierId,
       // Du devis : le client, les prix et le délai — ce qu'il a accepté.
       instantane: instantaneDuDevis(devisSource),
@@ -563,9 +562,6 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       maintenant,
       delaiDuDevis: devisSource,
     });
-    // Les acomptes que la banque a apportés avant elle s'y cochent en naissant (sa demande du 17 décembre 2026).
-    await porterLesAcomptesRecus(tx, ctx, facture.id, chantierId);
-    return facture;
   });
 }
 

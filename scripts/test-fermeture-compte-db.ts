@@ -355,15 +355,17 @@ async function main() {
   const dansGarde = await remplir(garde);
   assert.ok((await noterPaiement(efface, dansEfface.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
   assert.ok((await noterPaiement(garde, dansGarde.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
-  // L'acompte du devis jamais facturé, reçu par la banque avant la facture
-  // (migration 0237). L'effacement passe `acomptes_devis` avant
+  // L'acompte du devis jamais facturé, reçu par la banque avant la facture :
+  // il est noté sur son chantier, et le virement pointe vers ce règlement
+  // (migration 0238). L'effacement passe `paiements_facture` avant
   // `virements_recus` : sans son déclencheur, la clé viderait le lien d'un
-  // virement confirmé, la contrainte refuserait, et rien ne partirait.
+  // virement confirmé sans facture, la contrainte refuserait, et rien ne
+  // partirait.
   const [acompteDuProspect] = (await acomptesAttendus(efface)).filter((a) => a.devisId === dansEfface.devisJamaisId);
   assert.ok(acompteDuProspect, "aucun acompte attendu : le cas du virement ne serait pas mesuré");
   await ajouterVirements(efface, [{ cle: "c1:ACOMPTE", date: jourIso(new Date()), montant: acompteDuProspect.reste, payeur: null, libelle: "VIR M PROSPECT" }]);
   const [virementDuProspect] = await virementsDepuis(efface, jourIso(new Date()));
-  assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, coche: false, rattache: false });
+  assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, sur: "chantier", rattache: false, moyen: "virement" });
   await repondre(efface, "effacer");
   await repondre(garde, "garder");
   await fermerIlYA(efface, 31);

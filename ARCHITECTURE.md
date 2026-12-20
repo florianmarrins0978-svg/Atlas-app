@@ -42514,16 +42514,14 @@ dans la feuille.
 `proposerPourLeVirement`) : la facture d'abord, l'acompte ensuite, par la même
 règle que les factures. Parmi les acomptes d'un devis, celui dont le virement a
 le montant, sinon le premier (`unAcompteParDevis`). « Oui » avant la facture :
-le virement porte l'acompte (`virements_recus.acompte_devis_id`), et la facture
-le coche en naissant (`porterLesAcomptesRecus`). Le chantier verrouillé par
-`confirmerAcompte` et la clé étrangère de la facture qui naît font passer l'un
-après l'autre. Un acompte ne se reçoit qu'une fois (index unique), et un
-acompte effacé rend son virement à la question (déclencheur, sans quoi
-l'effacement d'un compte buterait sur la contrainte).
+l'acompte est noté sur son chantier, comme « Noter un acompte » (§730). Le
+chantier verrouillé par `confirmerAcompte` et la clé étrangère de la facture
+qui naît font passer l'un après l'autre.
 
 **Un règlement retiré d'un brouillon part sans trace, et son virement redevient
-une question** (`retirerPaiementDans`, `virementRedevientQuestion`) : le rond,
-« Annuler » et « Facture acquittée » éteinte passent par là. Pour le comptable,
+une question** (`retirerPaiementDans`, puis le déclencheur
+`reglement_parti_rend_son_virement`, §730) : le rond, « Annuler » et
+« Facture acquittée » éteinte passent par là. Pour le comptable,
 l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
 (`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.
 
@@ -42535,3 +42533,47 @@ un montant, l'action) ; l'interrupteur reste allumé le temps du choix. Le
 dessin de chaque moyen n'a qu'une table (`ICONE_DU_MOYEN`, `IconeTrait.tsx`),
 lue aussi par le ruban « Comment » de « Il m'a payé ». Le détail :
 `docs/lot-solde-en-tuiles.md`.
+
+## §730 : Les acomptes se notent au fil du chantier, et la banque les note par la même porte
+
+*Sa demande du 19 décembre 2026 : « Si c'est un chantier qui dure sur 6 mois,
+il faut pouvoir noter tous les acomptes. Il y en aura peut-être 5 ou 6. » ; « il
+faut qu'il soit noté en tant que chèque » ; la planche
+`appli/soignee/acomptes-au-fil-du-chantier.html`, « Très bien code ça pas de
+batterie ».*
+
+**Un acompte noté avant la facture EST un règlement** (`paiements_facture`,
+`chantier_id` posé, `facture_id` vide, migration 0238) : il entre au journal
+inaltérable dès sa note. « Les acomptes », dans la feuille du chantier au
+planning (`AcomptesDuChantier`), les liste, les note sans limite
+(`noterAcompteDuChantier`), les corrige et les retire. La facture, en naissant
+par l'une de ses portes, les prend sur la même ligne (`porterLesAcomptesNotes`),
+reconnus sur SON devis par leur montant (`rangDeLAcompteNote`), et le virement
+qui les avait apportés reçoit cette facture. **Un règlement peut donc n'avoir
+aucune facture** : tout lecteur qui range les règlements par facture (Ma TVA, la
+fiche client, les attestations) les filtre par `surUneFacture`
+(`src/lib/acomptes-du-chantier.ts`), et une requête écrite à la main joint sur
+`facture_id` sans le supposer posé.
+
+**La banque n'a qu'un chemin avant la facture** : « Oui » à l'acompte d'un devis
+le note sur son chantier (`noterAcompteDuDevisDans`, la même écriture que le
+planning, `noterSurLeChantier`), et le virement pointe vers ce règlement
+(`paiement_id`). Un « oui » dit donc une facture OU un règlement (contrainte
+`virements_recus_oui_a_une_facture`). Un règlement noté, à la main ou coché,
+qui attend sa ligne, est une cible : la ligne s'y relie (« C'est le chèque noté
+le 19 décembre sur son chantier ? »), à son montant seulement.
+
+**Le moyen se lit dans le libellé** (`moyenDuLibelle` : « REMISE CHEQUE »,
+« REM CHQ », « VERSEMENT ESPECES », « REMISE CB », « VIR ») ; sinon « Oui »
+ouvre les quatre tuiles (`TuilesDuMoyen`), rien n'est supposé. Un moyen
+touché l'emporte sur le libellé (`moyenDuVirement`) : chaque écran lui montre
+d'abord celui du libellé (« Payé par » de Ma TVA part de lui). La carte d'une
+remise s'appelle « Chèque déposé » (`laLigneDeLaBanque`, une table pour le titre et la
+raison). Apporté par une ligne, un règlement garde le montant de la ligne
+(`refusDuMontantApporte`) : son jour et son moyen se corrigent, son montant non.
+
+**Le règlement qui part sans trace rend son virement à la question, en base**
+(déclencheur `reglement_parti_rend_son_virement`, migration 0238) : sur un
+chantier ou un brouillon, quelle que soit la porte, la fermeture d'un compte
+comprise, qui efface table après table. Sur une facture émise, le virement
+reste celui de la facture. Le détail : `docs/lot-acomptes-notes.md`.

@@ -222,6 +222,9 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["pourquoi mon salarié ne peut pas modifier le planning", "planning-salarie-lecture"],
     ["comment ouvrir la fiche client depuis le planning", "planning-portes"],
     ["comment facturer un chantier fini depuis le planning", "planning-facturer"],
+    // Sa question du 19 décembre 2026, mot pour mot.
+    ["à partir d'où on a accès à la rubrique pour noter les acomptes", "planning-acomptes"],
+    ["le client m'a donné un chèque pendant le chantier, je le note où", "planning-acomptes"],
     ["c'est quoi le bandeau agenda en pause en haut du planning", "planning-agenda-bandeau"],
     ["comment envoyer le retour d'intervention du soir", "planning-retour-du-jour"],
     ["comment reprendre la fiche de sécurité et passer à l'étape suivante", "fiche-securite-etapes"],
@@ -514,6 +517,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["relier mon compte bancaire", "banque-relier"],
     ["est-ce que cause peut payer avec ma banque", "banque-securite"],
     ["un virement reçu, c'est quelle facture", "banque-virement-recu"],
+    ["un chèque déposé à la banque, c'est quel acompte", "banque-virement-recu"],
     ["l'accord de ma banque expire", "banque-renouveler-delier"],
     ["délier ma banque", "banque-renouveler-delier"],
     ["changer le numéro de compte d'une catégorie", "numeros-de-compte"],

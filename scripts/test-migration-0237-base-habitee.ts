@@ -77,16 +77,7 @@ const TABLES_EN_0236 = `
     "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     "entreprise_id" uuid NOT NULL REFERENCES "entreprises"("id")
   );
-  CREATE TABLE "virements_recus" (
-    "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    "entreprise_id" uuid NOT NULL REFERENCES "entreprises"("id"),
-    "etat" text NOT NULL DEFAULT 'nouveau',
-    "facture_id" uuid,
-    "repondu_at" timestamptz,
-    -- Celle de 0140, que 0237 élargit.
-    CONSTRAINT "virements_recus_oui_a_une_facture" CHECK ("etat" <> 'confirme' OR "facture_id" IS NOT NULL)
-  );
-  ${["factures", "acomptes_devis", "paiements_facture", "reglements_retires", "virements_recus"].map(isolation).join("\n")}
+  ${["factures", "acomptes_devis", "paiements_facture", "reglements_retires"].map(isolation).join("\n")}
 `;
 
 type Paiement = { date: string; solde?: boolean; libelle?: string | null; ecritA?: string; attendu: number | null; nom: string };
@@ -153,7 +144,6 @@ async function main() {
 
   /** Pour chaque entreprise : l'id de chaque paiement, avec ce qu'on attend. */
   const poses: { entreprise: string; id: string; attendu: number | null; nom: string }[] = [];
-  const acomptesPoses: Record<string, string> = {};
 
   try {
     await client.query(`CREATE SCHEMA "${SCHEMA}"`);
@@ -170,11 +160,10 @@ async function main() {
           const { rows } = await client.query<{ id: string }>(`SELECT gen_random_uuid() AS id`);
           devisId = rows[0].id;
           for (const rang of f.devis) {
-            const { rows: a } = await client.query<{ id: string }>(
-              `INSERT INTO "acomptes_devis" ("entreprise_id", "devis_id", "rang", "taux_cumule") VALUES ($1, $2, $3, $4) RETURNING "id"`,
+            await client.query(
+              `INSERT INTO "acomptes_devis" ("entreprise_id", "devis_id", "rang", "taux_cumule") VALUES ($1, $2, $3, $4)`,
               [entreprise, devisId, rang, String(rang * 25)]
             );
-            acomptesPoses[`${entreprise}/${f.nom}/${rang}`] = a[0].id;
           }
         }
         const { rows: fr } = await client.query<{ id: string }>(
@@ -191,7 +180,6 @@ async function main() {
         }
       }
       await client.query(`INSERT INTO "reglements_retires" ("entreprise_id") VALUES ($1)`, [entreprise]);
-      await client.query(`INSERT INTO "virements_recus" ("entreprise_id") VALUES ($1)`, [entreprise]);
     }
     // Rendu avant la migration : un script de migration n'en pose aucun.
     await sansContexte();
@@ -241,13 +229,11 @@ async function main() {
       );
     });
 
-    await cas("les règlements retirés et les virements restent sans lien : rien ne les nommait", async () => {
+    await cas("les règlements retirés restent sans rang : rien ne les nommait", async () => {
       for (const entreprise of [ENTREPRISE, AUTRE_ENTREPRISE]) {
         await sousContexte(entreprise);
         const { rows: r } = await client.query(`SELECT "acompte_rang" FROM "reglements_retires"`);
         assert.deepEqual(r.map((x) => x.acompte_rang), [null]);
-        const { rows: v } = await client.query(`SELECT "acompte_devis_id" FROM "virements_recus"`);
-        assert.deepEqual(v.map((x) => x.acompte_devis_id), [null]);
       }
       await sansContexte();
     });
@@ -276,78 +262,21 @@ async function main() {
       );
     });
 
-    await cas("un rang hors du devis (0 ou 4) est refusé", async () => {
+    await cas("un rang 0 est refusé ; le quatrième acompte est admis, sans plafond", async () => {
+      // « Oui aucune limite d'acompte sur un devis ou sur une facture » (sa réponse du 19 décembre 2026).
       await sousContexte(ENTREPRISE);
       const { rows } = await client.query<{ facture_id: string }>(`SELECT "facture_id" FROM "paiements_facture" LIMIT 1`);
-      for (const rang of [0, 4]) {
-        await refuse(
-          `INSERT INTO "paiements_facture" ("entreprise_id", "facture_id", "date_paiement", "acompte_rang") VALUES ($1, $2, '2026-12-01', $3)`,
-          [ENTREPRISE, rows[0].facture_id, rang],
-          /paiements_facture_acompte_rang_connu/
-        );
-      }
-    });
-
-    const unAcompte = (entreprise: string) => acomptesPoses[`${entreprise}/${FACTURES[0].nom}/1`];
-
-    await cas("un virement ne peut pas recevoir l'acompte d'une AUTRE entreprise", async () => {
-      await sousContexte(ENTREPRISE);
       await refuse(
-        `UPDATE "virements_recus" SET "acompte_devis_id" = $1`,
-        [unAcompte(AUTRE_ENTREPRISE)],
-        /virements_recus_acompte_devis_id_meme_entreprise/
+        `INSERT INTO "paiements_facture" ("entreprise_id", "facture_id", "date_paiement", "acompte_rang") VALUES ($1, $2, '2026-12-01', 0)`,
+        [ENTREPRISE, rows[0].facture_id],
+        /paiements_facture_acompte_rang_connu/
       );
-    });
-
-    await cas("l'acompte effacé délie le virement, sans effacer le virement", async () => {
-      await sousContexte(ENTREPRISE);
       await client.query("BEGIN");
       try {
-        await client.query(`UPDATE "virements_recus" SET "acompte_devis_id" = $1`, [unAcompte(ENTREPRISE)]);
-        await client.query(`DELETE FROM "acomptes_devis" WHERE "id" = $1`, [unAcompte(ENTREPRISE)]);
-        const { rows } = await client.query(`SELECT "entreprise_id", "acompte_devis_id" FROM "virements_recus"`);
-        assert.deepEqual(rows, [{ entreprise_id: ENTREPRISE, acompte_devis_id: null }]);
-      } finally {
-        await client.query("ROLLBACK");
-      }
-    });
-
-    await cas("un « oui » à l'acompte d'un devis est admis sans facture ; un « oui » sur rien est refusé", async () => {
-      await sousContexte(ENTREPRISE);
-      await client.query("BEGIN");
-      try {
-        await client.query(`UPDATE "virements_recus" SET "etat" = 'confirme', "acompte_devis_id" = $1`, [unAcompte(ENTREPRISE)]);
-      } finally {
-        await client.query("ROLLBACK");
-      }
-      await refuse(`UPDATE "virements_recus" SET "etat" = 'confirme'`, [], /virements_recus_oui_a_une_facture/);
-    });
-
-    await cas("un acompte ne se reçoit qu'une fois par la banque", async () => {
-      await sousContexte(ENTREPRISE);
-      await client.query("BEGIN");
-      try {
-        await client.query(`UPDATE "virements_recus" SET "etat" = 'confirme', "acompte_devis_id" = $1`, [unAcompte(ENTREPRISE)]);
-        await assert.rejects(
-          client.query(`INSERT INTO "virements_recus" ("entreprise_id", "etat", "acompte_devis_id") VALUES ($1, 'confirme', $2)`, [
-            ENTREPRISE,
-            unAcompte(ENTREPRISE),
-          ]),
-          /virements_recus_acompte_unique/
+        await client.query(
+          `INSERT INTO "paiements_facture" ("entreprise_id", "facture_id", "date_paiement", "acompte_rang") VALUES ($1, $2, '2026-12-01', 4)`,
+          [ENTREPRISE, rows[0].facture_id]
         );
-      } finally {
-        await client.query("ROLLBACK");
-      }
-    });
-
-    await cas("l'acompte effacé rend à la question le virement qui l'avait reçu sans facture", async () => {
-      await sousContexte(ENTREPRISE);
-      await client.query("BEGIN");
-      try {
-        await client.query(`UPDATE "virements_recus" SET "etat" = 'confirme', "acompte_devis_id" = $1, "repondu_at" = now()`, [unAcompte(ENTREPRISE)]);
-        await client.query(`DELETE FROM "acomptes_devis" WHERE "id" = $1`, [unAcompte(ENTREPRISE)]);
-        const { rows } = await client.query(`SELECT "etat", "acompte_devis_id", "repondu_at" FROM "virements_recus"`);
-        assert.deepEqual(rows, [{ etat: "nouveau", acompte_devis_id: null, repondu_at: null }]);
       } finally {
         await client.query("ROLLBACK");
       }
@@ -361,23 +290,15 @@ async function main() {
       assert.ok(notices.includes("Règlements reliés à leur acompte du devis : 0"), JSON.stringify(notices));
       const { rows } = await client.query<{ n: string }>(
         `SELECT count(*)::text AS n FROM pg_constraint WHERE connamespace = $1::regnamespace
-            AND conname IN ('paiements_facture_acompte_rang_connu', 'acomptes_devis_id_entreprise_unique',
-                            'virements_recus_acompte_devis_id_meme_entreprise', 'virements_recus_oui_a_une_facture')`,
+            AND conname = 'paiements_facture_acompte_rang_connu'`,
         [SCHEMA]
       );
-      assert.equal(rows[0].n, "4");
+      assert.equal(rows[0].n, "1");
       const { rows: index } = await client.query<{ n: string }>(
-        `SELECT count(*)::text AS n FROM pg_indexes WHERE schemaname = $1
-            AND indexname IN ('paiements_facture_acompte_unique', 'virements_recus_acompte_unique')`,
+        `SELECT count(*)::text AS n FROM pg_indexes WHERE schemaname = $1 AND indexname = 'paiements_facture_acompte_unique'`,
         [SCHEMA]
       );
-      assert.equal(index[0].n, "2");
-      const { rows: declencheurs } = await client.query<{ n: string }>(
-        `SELECT count(*)::text AS n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
-          WHERE c.relnamespace = $1::regnamespace AND t.tgname = 'acompte_efface_rend_son_virement'`,
-        [SCHEMA]
-      );
-      assert.equal(declencheurs[0].n, "1");
+      assert.equal(index[0].n, "1");
     });
 
     await cas("LA GARDE RLS N'A JAMAIS ÉTÉ LEVÉE", async () => {
@@ -386,7 +307,7 @@ async function main() {
           WHERE relkind = 'r' AND relnamespace = $1::regnamespace AND relname <> 'entreprises'`,
         [SCHEMA]
       );
-      assert.equal(rows.length, 5);
+      assert.equal(rows.length, 4);
       for (const r of rows) {
         assert.equal(r.relrowsecurity, true, `${r.relname} : la RLS a été désactivée`);
         assert.equal(r.relforcerowsecurity, true, `${r.relname} : FORCE a été levé`);

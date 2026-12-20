@@ -7,7 +7,17 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { terminerChantier, getFacturePourChantier } from "../src/server/repositories/factures";
-import { basculerAcquittee, cocherAcompte, reglementsRecus, retirerReglementRecu } from "../src/server/repositories/paiements-facture";
+import {
+  acomptesDuChantier,
+  basculerAcquittee,
+  cocherAcompte,
+  corrigerAcompteDuChantier,
+  majReglementRecu,
+  noterAcompteDuChantier,
+  reglementsRecus,
+  retirerAcompteDuChantier,
+  retirerReglementRecu,
+} from "../src/server/repositories/paiements-facture";
 import {
   acomptesAttendus,
   ajouterMouvements,
@@ -18,12 +28,12 @@ import {
   mouvementsEntre,
   virementsDepuis,
 } from "../src/server/repositories/banque";
-import { ligneRecue, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { ligneAJustifier, ligneRecue, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { effacerClient } from "../src/server/repositories/donnees-client";
 import { ciblesARapprocher, questionsEnAttente } from "../src/server/banque/questions";
 import { facturesProposees, proposerPourLeVirement, type AcompteARapprocher } from "../src/lib/rapprochement-bancaire";
-import { acomptesACocher } from "../src/lib/acomptes-facture";
-import { jourIso } from "../src/lib/jour";
+import { acomptesACocher, type MoyenPropose } from "../src/lib/acomptes-facture";
+import { jourEtMois, jourIso } from "../src/lib/jour";
 import type { Ctx } from "../src/server/repositories/context";
 
 /**
@@ -32,15 +42,22 @@ import type { Ctx } from "../src/server/repositories/context";
  *   « si un virement a été reçu que l'appli capte que c'est sur ce devis, une
  *   fois que l'utilisateur l'a accepté il se remet automatiquement »
  *
+ * Et sa planche du 19 décembre 2026 (`appli/soignee/acomptes-au-fil-du-chantier.html`) :
+ *
+ *   « il faut qu'il soit noté en tant que chèque. Et comment on peut faire
+ *   pour l'ajouter avant la facture ? »
+ *
  * Par le dépôt, sous `atlas_app`, donc sous la RLS. Le virement d'un acompte
- * devient la question de sa planche ; le « oui » le reçoit avant la facture,
- * et la facture le coche en naissant ; avec la facture déjà là, il s'y coche
- * tout de suite ; « Annuler » et le rond décoché le rendent à la question ;
- * coché à la main, la ligne s'y relie sans en noter un second ; le deuxième
+ * devient la question de sa planche ; le « oui » avant la facture le NOTE sur
+ * son chantier, comme « Noter un acompte » (un seul chemin avant la facture),
+ * au moyen que la banque écrit, et la facture le coche en naissant ; avec la
+ * facture déjà là, il s'y coche tout de suite ; « Annuler » et le rond
+ * décoché le rendent à la question ; noté ou coché à la main, la ligne s'y
+ * relie sans en noter un second, et la question le nomme ; le deuxième
  * acompte se reconnaît à son montant, avant la facture comme après ; la
  * facture née pendant le « oui » le reçoit ; un acompte ne se reçoit qu'une
- * fois ; une autre entreprise ne peut rien ; l'acompte effacé avec les
- * données de son client rend son virement à la question.
+ * fois ; une autre entreprise ne peut rien ; les données de son client
+ * effacées, l'acompte reçu reste, et son virement avec.
  */
 
 let echecs = 0;
@@ -85,15 +102,18 @@ async function virement(ctx: Ctx, montant: string, libelle: string) {
  * L'action elle-même lit la session : le parcours au navigateur la traverse
  * (`test-acompte-coche-e2e.ts`).
  */
-async function oui(ctx: Ctx, virementId: string) {
+async function oui(ctx: Ctx, virementId: string, touche: MoyenPropose | null = null) {
   const v = (await virementsDepuis(ctx, AUJOURDHUI)).find((x) => x.id === virementId);
   assert.ok(v);
   const p = proposerPourLeVirement(v, await ciblesARapprocher(ctx));
   assert.equal(p.cible, "acompte", "le virement n'est pas reconnu comme un acompte");
   const [acompte] = facturesProposees(p.proposition) as AcompteARapprocher[];
   assert.ok(acompte, "aucun acompte proposé");
-  return { acompte, r: await confirmerAcompte(ctx, virementId, acompte) };
+  return { acompte, r: await confirmerAcompte(ctx, virementId, acompte, touche) };
 }
+
+/** Ce que le « oui » rend quand il note : sur le chantier ou la facture, au moyen dit. */
+const note = (sur: "chantier" | "facture", moyen: MoyenPropose | null) => ({ ok: true, sur, rattache: false, moyen });
 
 /**
  * Une lecture nue, dans le contexte de l'entreprise : sous FORCE RLS, sans
@@ -112,11 +132,11 @@ async function lire<T extends Record<string, unknown>>(ctx: Ctx, requete: string
   }
 }
 
-/** `acompte_devis_id` et `paiement_id` ne sortent pas du dépôt : lus en base. */
+/** `paiement_id` ne sort pas du dépôt : lu en base. */
 async function liensDuVirement(ctx: Ctx, id: string) {
-  const [l] = await lire<{ etat: string; facture_id: string | null; paiement_id: string | null; acompte_devis_id: string | null }>(
+  const [l] = await lire<{ etat: string; facture_id: string | null; paiement_id: string | null }>(
     ctx,
-    "SELECT etat, facture_id, paiement_id, acompte_devis_id FROM virements_recus WHERE id = $1",
+    "SELECT etat, facture_id, paiement_id FROM virements_recus WHERE id = $1",
     [id]
   );
   assert.ok(l, "le virement est invisible : la lecture ne mesure rien");
@@ -147,8 +167,11 @@ async function main() {
     const q = qs.find((x) => x.virementId === v1.id);
     assert.ok(q, `aucune question : ${JSON.stringify(qs)}`);
     assert.equal(q.cible, "acompte");
-    assert.equal(q.question, `C'est l'acompte 30 % du devis n° ${g.devis.numeroCommercial} ?`);
+    // Sa planche : le client nommé, plutôt qu'un numéro de devis à déchiffrer.
+    assert.equal(q.question, "C'est l'acompte 30 % du devis de Mme Grospiron ?");
     assert.equal(q.raison, "Pas de numéro sur le virement, mais le montant et le nom correspondent.");
+    // « VIR » : la banque dit le moyen, le « oui » ne le demande pas.
+    assert.deepEqual([q.titre, q.moyenLu], ["Virement reçu", "virement"]);
     const attendus = (await acomptesAttendus(ctx)).filter((a) => a.devisId === g.devis.id);
     assert.deepEqual(
       attendus.map((a) => [a.rang, a.reste, a.dejaNote]),
@@ -157,7 +180,7 @@ async function main() {
         [2, "240.00", null],
       ]
     );
-    assert.deepEqual(q.choix.map((c) => c.id), [attendus[0].id]);
+    assert.deepEqual(q.choix.map((c) => [c.id, c.relie]), [[attendus[0].id, false]]);
   });
 
   await essai("une autre entreprise ne peut pas répondre à ce virement", async () => {
@@ -168,12 +191,17 @@ async function main() {
   });
 
   let premierAcompte = "";
-  await essai("« Oui » avant la facture : l'acompte est reçu, la question part, le suivant est attendu", async () => {
+  await essai("« Oui » avant la facture : l'acompte est noté sur son chantier, la question part, le suivant est attendu", async () => {
     const { acompte, r } = await oui(ctx, v1.id);
     premierAcompte = acompte.id;
-    assert.deepEqual(r, { ok: true, coche: false, rattache: false });
+    assert.deepEqual(r, note("chantier", "virement"));
+    // Un seul chemin avant la facture : la liste du planning le montre, comme un acompte noté à la main.
+    const [n] = (await acomptesDuChantier(ctx, g.chantierId)).notes;
+    assert.deepEqual([n?.date, n?.montant, n?.moyen], [AUJOURDHUI, "360.00", "virement"]);
     const liens = await liensDuVirement(ctx, v1.id);
-    assert.deepEqual([liens.etat, liens.facture_id, liens.paiement_id, liens.acompte_devis_id], ["confirme", null, null, acompte.id]);
+    assert.deepEqual([liens.etat, liens.facture_id, liens.paiement_id], ["confirme", null, n?.id]);
+    const [p] = await lire<{ origine: string; acompte_rang: number | null }>(ctx, "SELECT origine, acompte_rang FROM paiements_facture WHERE id = $1", [n?.id]);
+    assert.deepEqual([p?.origine, p?.acompte_rang], ["banque", 1]);
     assert.equal((await questionsEnAttente(ctx, new Date())).filter((q) => q.virementId === v1.id).length, 0);
     const suivants = await acomptesAttendus(ctx);
     assert.deepEqual(suivants.map((a) => [a.rang, a.reste]), [[2, "240.00"]]);
@@ -182,8 +210,9 @@ async function main() {
   await essai("un second virement ne reçoit pas le même acompte", async () => {
     const v = await virement(ctx, "360.00", "VIR SEPA MME GROSPIRON ENCORE");
     const r = await confirmerAcompte(ctx, v.id, { id: premierAcompte, rang: 1, dejaNote: null });
-    assert.deepEqual(r, { ok: false, raison: "Cet acompte est déjà reçu par un autre virement." });
+    assert.deepEqual(r, { ok: false, raison: "Cet acompte est déjà reçu." });
     assert.equal((await liensDuVirement(ctx, v.id)).etat, "nouveau");
+    assert.equal((await acomptesDuChantier(ctx, g.chantierId)).notes.length, 1, "un second acompte a été noté");
   });
 
   console.log("\n=== La facture naît ===\n");
@@ -210,14 +239,14 @@ async function main() {
     const [trace] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM reglements_retires WHERE facture_id = $1", [factureId]);
     assert.equal(trace?.n, 0, "un règlement d'un brouillon a laissé une ligne barrée");
     const liens = await liensDuVirement(ctx, v1.id);
-    assert.deepEqual([liens.etat, liens.facture_id, liens.paiement_id, liens.acompte_devis_id], ["nouveau", null, null, null]);
+    assert.deepEqual([liens.etat, liens.facture_id, liens.paiement_id], ["nouveau", null, null]);
     const q = (await questionsEnAttente(ctx, new Date())).find((x) => x.virementId === v1.id);
     assert.equal(q?.cible, "acompte", "la question n'est pas revenue");
   });
 
   await essai("« Oui » avec la facture déjà là : l'acompte s'y coche tout de suite", async () => {
     const { r } = await oui(ctx, v1.id);
-    assert.deepEqual(r, { ok: true, coche: true, rattache: false });
+    assert.deepEqual(r, note("facture", "virement"));
     const [g1] = await reglementsRecus(ctx, factureId);
     assert.deepEqual([g1?.acompteRang, g1?.montant, g1?.moyen], [1, "360.00", "virement"]);
     assert.equal((await liensDuVirement(ctx, v1.id)).paiement_id, g1?.id);
@@ -228,7 +257,7 @@ async function main() {
     const r = await retirerReglementRecu(ctx, g1.id);
     assert.ok(r.ok, JSON.stringify(r));
     const liens = await liensDuVirement(ctx, v1.id);
-    assert.deepEqual([liens.etat, liens.facture_id, liens.paiement_id, liens.acompte_devis_id], ["nouveau", null, null, null]);
+    assert.deepEqual([liens.etat, liens.facture_id, liens.paiement_id], ["nouveau", null, null]);
     assert.ok((await questionsEnAttente(ctx, new Date())).some((q) => q.virementId === v1.id), "la question n'est pas revenue");
   });
 
@@ -236,8 +265,8 @@ async function main() {
     const coche = await cocherAcompte(ctx, factureId, 1, "virement", AUJOURDHUI);
     assert.ok(coche.ok, JSON.stringify(coche));
     const { acompte, r } = await oui(ctx, v1.id);
-    assert.equal(acompte.dejaNote, coche.reglements[0].id);
-    assert.deepEqual(r, { ok: true, coche: true, rattache: true });
+    assert.equal(acompte.dejaNote?.id, coche.reglements[0].id);
+    assert.deepEqual(r, { ok: true, sur: "facture", rattache: true, moyen: "virement" });
     assert.equal((await reglementsRecus(ctx, factureId)).length, 1, "un second règlement a été noté");
     assert.deepEqual(await defaireReponse(ctx, v1.id), { ok: true });
     assert.equal((await reglementsRecus(ctx, factureId)).length, 1, "« Annuler » a retiré ce qu'il avait coché de sa main");
@@ -261,7 +290,7 @@ async function main() {
     const v = await virement(ctx, "240.00", "VIR SEPA MME GROSPIRON DEUXIEME");
     const { acompte, r } = await oui(ctx, v.id);
     assert.equal(acompte.rang, 2);
-    assert.deepEqual(r, { ok: true, coche: true, rattache: false });
+    assert.deepEqual(r, note("facture", "virement"));
     assert.deepEqual(
       (await reglementsRecus(ctx, factureId)).map((x) => [x.acompteRang, x.montant, x.moyen]),
       [
@@ -279,7 +308,7 @@ async function main() {
     const v = await virement(ctx, "240.00", "VIR M MARTIN");
     const { acompte, r } = await oui(ctx, v.id);
     assert.deepEqual([acompte.devisId, acompte.rang], [m.devis.id, 2]);
-    assert.deepEqual(r, { ok: true, coche: false, rattache: false });
+    assert.deepEqual(r, note("chantier", "virement"));
     assert.deepEqual(
       (await acomptesAttendus(ctx)).filter((a) => a.devisId === m.devis.id).map((a) => [a.rang, a.reste]),
       [[1, "360.00"]]
@@ -294,7 +323,7 @@ async function main() {
     await terminerChantier(ctx, m.chantierId);
     const nee = await getFacturePourChantier(ctx, m.chantierId);
     assert.ok(nee);
-    assert.deepEqual(await confirmerAcompte(ctx, v.id, vuAvant), { ok: true, coche: true, rattache: false });
+    assert.deepEqual(await confirmerAcompte(ctx, v.id, vuAvant), note("facture", "virement"));
     // Dans l'ordre où ils sont arrivés : le deuxième, porté par la facture en naissant, puis le premier.
     assert.deepEqual(
       (await reglementsRecus(ctx, nee.facture.id)).map((x) => [x.acompteRang, x.montant]),
@@ -338,7 +367,7 @@ async function main() {
       const attend = await Promise.race([reponse.then(() => false), new Promise<boolean>((fin) => setTimeout(() => fin(true), 800))]);
       await c.query("COMMIT");
       assert.ok(attend, "le « oui » est passé pendant que le chantier était verrouillé");
-      assert.deepEqual(await reponse, { ok: true, coche: false, rattache: false });
+      assert.deepEqual(await reponse, note("chantier", "virement"));
     } finally {
       c.release();
     }
@@ -364,7 +393,7 @@ async function main() {
     // aucun geste ne doit répondre « paie déjà une facture » : il n'y en a pas.
     const r = await devisParti(ctx, { nom: "Roux", civilite: "mr" });
     const v = await virement(ctx, "360.00", "VIR M ROUX");
-    assert.deepEqual((await oui(ctx, v.id)).r, { ok: true, coche: false, rattache: false });
+    assert.deepEqual((await oui(ctx, v.id)).r, note("chantier", "virement"));
     assert.equal(
       await ajouterMouvements(ctx, [{ cle: v.cle, date: AUJOURDHUI, montant: "360.00", sens: "entree", contrepartie: null, libelle: "VIR M ROUX" }]),
       1
@@ -376,21 +405,145 @@ async function main() {
     assert.equal((await ligneRecue(ctx, ligne.id))?.refus, attend);
     await terminerChantier(ctx, r.chantierId);
     assert.equal((await ligneRecue(ctx, ligne.id))?.refus, "Ce virement paie déjà une facture de Cause.", "la facture née ne justifie pas la ligne");
+    // Née, elle n'est qu'un brouillon : la ligne attend son émission. Sans quoi
+    // le dossier écrirait « émise par Cause » une facture qui ne l'est pas, et
+    // sans ses chiffres (les ventes du dossier ne lisent que les émises).
+    const apres = (await lignesDuReleve(ctx, AUJOURDHUI, AUJOURDHUI)).find((x) => x.id === ligne.id);
+    assert.ok(apres, "la ligne du relevé n'est pas relue : le cas ne mesure rien");
+    assert.equal(apres.factureEmise, null, "un brouillon passe pour une facture émise");
+    assert.equal(ligneAJustifier(apres), true);
+  });
+
+  console.log("\n=== Sa planche du 19 décembre : la remise de chèque, et l'acompte noté avant la facture ===\n");
+
+  const planche = await nouvelle("Planche du 19");
+  const a = await devisParti(planche, { nom: "Aubert", civilite: "mr" });
+  const notesDAubert = async () => (await acomptesDuChantier(planche, a.chantierId)).notes;
+  const questionDe = async (virementId: string) => (await questionsEnAttente(planche, new Date())).find((x) => x.virementId === virementId);
+
+  await essai("« REMISE CHEQUE » : la carte dit « Chèque déposé », et le « oui » le note en chèque sur son chantier", async () => {
+    const v = await virement(planche, "360.00", "REMISE CHEQUE 7654321");
+    const q = await questionDe(v.id);
+    assert.ok(q, "la remise n'est pas questionnée");
+    assert.deepEqual([q.titre, q.moyenLu, q.question], ["Chèque déposé", "cheque", "C'est l'acompte 30 % du devis de Mr. Aubert ?"]);
+    assert.deepEqual((await oui(planche, v.id)).r, note("chantier", "cheque"));
+    assert.deepEqual((await notesDAubert()).map((x) => [x.date, x.montant, x.moyen]), [[AUJOURDHUI, "360.00", "cheque"]]);
+  });
+
+  await essai("un chèque noté au planning, puis sa remise : la question le nomme, le « oui » s'y relie sans en noter un second", async () => {
+    // 500 € : aucun acompte du devis ne fait ce montant. Noté quand même, il
+    // attend sa remise comme les autres (`acomptesQueLaBanqueAttend`).
+    const noteAMain = await noterAcompteDuChantier(planche, a.chantierId, { date: AUJOURDHUI, montant: "500.00", moyen: "cheque" });
+    assert.ok(noteAMain.ok, JSON.stringify(noteAMain));
+    const v = await virement(planche, "500.00", "REMISE CHQ 1234567");
+    const q = await questionDe(v.id);
+    assert.ok(q, "la remise du chèque noté n'est pas questionnée");
+    assert.equal(q.question, `C'est le chèque noté le ${jourEtMois(AUJOURDHUI)} sur son chantier ?`);
+    assert.deepEqual(q.choix.map((c) => c.relie), [true], "le « oui » demanderait un moyen pour un chèque déjà noté");
+    const { acompte, r } = await oui(planche, v.id);
+    assert.deepEqual(r, { ok: true, sur: "chantier", rattache: true, moyen: "cheque" });
+    const notes = await notesDAubert();
+    assert.equal(notes.length, 2, "un second acompte a été noté pour le même chèque");
+    assert.equal((await liensDuVirement(planche, v.id)).paiement_id, acompte.dejaNote?.id);
+    // « Annuler » détache la ligne ; le chèque qu'il a noté de sa main reste.
+    assert.deepEqual(await defaireReponse(planche, v.id), { ok: true });
+    assert.equal((await notesDAubert()).length, 2, "« Annuler » a retiré ce qu'il avait noté de sa main");
+    assert.equal((await liensDuVirement(planche, v.id)).etat, "nouveau");
+    assert.deepEqual((await oui(planche, v.id)).r, { ok: true, sur: "chantier", rattache: true, moyen: "cheque" });
+  });
+
+  await essai("apporté par la banque, un acompte garde le montant de sa ligne : au planning, puis sur la facture ; son jour et son moyen se corrigent", async () => {
+    // Le « oui » refuse de relier une ligne à un règlement d'un autre montant ;
+    // la correction d'après ne doit pas rouvrir ce qu'il refuse.
+    const seule = await nouvelle("Montant relié");
+    const b = await devisParti(seule, { nom: "Benoit", civilite: "mr" });
+    const noteAMain = await noterAcompteDuChantier(seule, b.chantierId, { date: AUJOURDHUI, montant: "600.00", moyen: "cheque" });
+    assert.ok(noteAMain.ok, JSON.stringify(noteAMain));
+    const v = await virement(seule, "600.00", "REMISE CHQ 7777777");
+    assert.deepEqual((await oui(seule, v.id)).r, { ok: true, sur: "chantier", rattache: true, moyen: "cheque" });
+    const [n] = (await acomptesDuChantier(seule, b.chantierId)).notes;
+    const refus = { ok: false, raison: "La banque a apporté cet acompte : son montant est celui de sa ligne." };
+    assert.deepEqual(await corrigerAcompteDuChantier(seule, n.id, { montant: "650" }), refus);
+    assert.equal((await corrigerAcompteDuChantier(seule, n.id, { montant: "600,00", moyen: "especes" })).ok, true, "le même montant, écrit autrement, est refusé");
+    await terminerChantier(seule, b.chantierId);
+    const [r] = await reglementsRecus(seule, (await getFacturePourChantier(seule, b.chantierId))!.facture.id);
+    assert.equal(r.id, n.id, "la facture n'a pas pris l'acompte sur sa ligne");
+    assert.deepEqual(await majReglementRecu(seule, r.id, { montant: "650" }), refus);
+    assert.equal((await liensDuVirement(seule, v.id)).paiement_id, n.id);
+  });
+
+  await essai("une remise plus ancienne que le chèque noté n'est pas lui", async () => {
+    const demain = jourIso(new Date(Date.now() + 24 * 3600 * 1000));
+    const noteDemain = await noterAcompteDuChantier(planche, a.chantierId, { date: demain, montant: "450.00", moyen: "cheque" });
+    assert.ok(noteDemain.ok, JSON.stringify(noteDemain));
+    const v = await virement(planche, "450.00", "REMISE CHEQUE 1111111");
+    assert.equal(await questionDe(v.id), undefined, "une remise d'aujourd'hui a été proposée pour un chèque noté demain");
+    const retire = noteDemain.acomptes.notes.find((x) => x.date === demain);
+    assert.ok(retire);
+    assert.ok((await retirerAcompteDuChantier(planche, retire.id)).ok);
+  });
+
+  await essai("« Annuler » un « oui » avant la facture retire l'acompte que la banque avait noté", async () => {
+    const avant = (await notesDAubert()).length;
+    const v = await virement(planche, "240.00", "VIR M AUBERT");
+    assert.deepEqual((await oui(planche, v.id)).r, note("chantier", "virement"));
+    const ajoute = (await notesDAubert()).find((x) => x.montant === "240.00");
+    assert.ok(ajoute, "le deuxième acompte n'a pas été noté : le cas ne mesure rien");
+    assert.deepEqual(await defaireReponse(planche, v.id), { ok: true });
+    assert.equal((await notesDAubert()).length, avant, "l'acompte noté par la banque est resté après « Annuler »");
+    const gestes = await lire<{ geste: string }>(planche, "SELECT geste FROM journal_des_paiements WHERE paiement_id = $1 ORDER BY rang", [ajoute.id]);
+    assert.deepEqual(gestes.map((x) => x.geste), ["ajoute", "retire"], "le journal n'a pas gardé le retrait");
+    assert.equal((await liensDuVirement(planche, v.id)).etat, "nouveau");
+  });
+
+  await essai("le libellé ne dit pas le moyen : le « oui » note celui qu'il a touché", async () => {
+    const v = await virement(planche, "240.00", "AUBERT ACOMPTE TOITURE");
+    const q = await questionDe(v.id);
+    assert.ok(q, "le virement n'est pas questionné");
+    assert.deepEqual([q.titre, q.moyenLu, q.choix.map((c) => c.relie)], ["Virement reçu", null, [false]]);
+    assert.deepEqual((await oui(planche, v.id, "cheque")).r, note("chantier", "cheque"));
+  });
+
+  await essai("la facture naît : chaque acompte noté y est, à son jour et son moyen, et chaque ligne de la banque la suit", async () => {
+    await terminerChantier(planche, a.chantierId);
+    const nee = await getFacturePourChantier(planche, a.chantierId);
+    assert.ok(nee);
+    const r = await reglementsRecus(planche, nee.facture.id);
+    assert.deepEqual(
+      r.map((x) => [x.acompteRang, x.montant, x.moyen]),
+      [
+        [1, "360.00", "cheque"],
+        [null, "500.00", "cheque"],
+        [2, "240.00", "cheque"],
+      ]
+    );
+    const [{ n }] = await lire<{ n: number }>(
+      planche,
+      "SELECT count(*)::int AS n FROM virements_recus WHERE etat = 'confirme' AND facture_id = $1",
+      [nee.facture.id]
+    );
+    assert.equal(n, 3, "une ligne de la banque n'a pas suivi son acompte sur la facture");
   });
 
   console.log("\n=== Un devis repris, des données effacées ===\n");
 
-  await essai("l'acompte effacé avec les données de son client rend son virement à la question", async () => {
+  await essai("les données de son client effacées, l'acompte reçu par la banque reste, et son virement avec", async () => {
+    // Un acompte reçu se conserve (`cequiDoitRester`) : effacé, il emporterait
+    // la preuve d'un argent entré, et le virement redeviendrait une question
+    // à laquelle un second « oui » répondrait par un second acompte.
     const b = await devisParti(ctx, { nom: "Bernard", civilite: "mr" });
     const v = await virement(ctx, "360.00", "VIR M BERNARD");
     const p = proposerPourLeVirement(v, await ciblesARapprocher(ctx));
     const acompte = (facturesProposees(p.proposition) as AcompteARapprocher[]).find((a) => a.numero === b.devis.numeroCommercial);
     assert.ok(acompte, `l'acompte de Bernard n'est pas proposé : ${JSON.stringify(p)}`);
-    assert.deepEqual(await confirmerAcompte(ctx, v.id, acompte), { ok: true, coche: false, rattache: false });
+    assert.deepEqual(await confirmerAcompte(ctx, v.id, acompte), note("chantier", "virement"));
+    const [n] = (await acomptesDuChantier(ctx, b.chantierId)).notes;
+    assert.ok(n, "l'acompte n'a pas été noté : le cas ne mesure rien");
     const rapport = await effacerClient(ctx, b.clientId);
     assert.ok(rapport, "l'effacement du client a été refusé");
+    assert.deepEqual((await acomptesDuChantier(ctx, b.chantierId)).notes.map((x) => x.id), [n.id], "l'acompte reçu est parti avec le client");
     const liens = await liensDuVirement(ctx, v.id);
-    assert.deepEqual([liens.etat, liens.acompte_devis_id], ["nouveau", null], "le virement est resté confirmé sur un acompte effacé");
+    assert.deepEqual([liens.etat, liens.paiement_id], ["confirme", n.id], "le virement a quitté l'acompte qu'il a apporté");
   });
 
   await pool.end();

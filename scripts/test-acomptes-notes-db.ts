@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { MoyenDePaiement } from "../src/lib/acomptes-facture";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
@@ -167,6 +168,17 @@ async function main() {
     const sansDate = await noterAcompteDuChantier(ctx, a.chantierId, { date: "", montant: "10", moyen: "cheque" });
     assert.equal(sansDate.ok, false);
     assert.equal((await enBase(ctx, a.chantierId)).length, 4);
+  });
+
+  await essai("un moyen qui n'est pas une tuile se refuse en mots, à la note comme à la correction : la base aurait levé, ou écrit un acompte sans moyen", async () => {
+    // Une requête forgée : l'écran n'envoie qu'une tuile, le serveur ne le suppose pas.
+    const refus = { ok: false, raison: "Choisissez comment le client a payé." };
+    const forge = (m: unknown) => m as MoyenDePaiement;
+    assert.deepEqual(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant: "10", moyen: forge("bitcoin") }), refus);
+    assert.deepEqual(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant: "10", moyen: forge(null) }), refus);
+    const [l] = await enBase(ctx, a.chantierId);
+    assert.deepEqual(await corrigerAcompteDuChantier(ctx, l.id, { moyen: forge("bitcoin") }), refus);
+    assert.equal((await enBase(ctx, a.chantierId)).length, 4, "rien ne s'est écrit");
   });
 
   await essai("corrigé, il change de jour, de moyen, de montant, et l'acompte qu'il est suit son nouveau montant", async () => {

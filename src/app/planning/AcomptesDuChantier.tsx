@@ -6,11 +6,13 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
 import IconeTrait, { ICONE_DU_MOYEN } from "@/components/atlas/IconeTrait";
 import TuilesDuMoyen from "@/components/atlas/TuilesDuMoyen";
+import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { jourIso, jourLisible, jourNumerique } from "@/lib/jour";
 import {
   LIBELLES_MOYEN,
+  especesAuDelaDuPlafond,
   estUnMoyenPropose,
   totalRecu,
   type MoyenDePaiement,
@@ -168,6 +170,10 @@ export default function AcomptesDuChantier({
           >
             Noter un acompte
           </button>
+          {/* La règle de la facture, au même endroit sous ses règlements :
+              ces acomptes iront sur elle, et la loi compte les espèces d'une
+              même facture. L'écran prévient, il n'empêche rien. */}
+          {especesAuDelaDuPlafond("especes", 0, notes) && <PlafondDesEspeces marge="mt-3" />}
         </div>
       )}
 

@@ -24,10 +24,13 @@
 --     attend sa facture. L'un des deux est toujours là.
 --
 -- Étendre seulement (`.claude/rules/deployment-safety.md`) : une colonne
--- facultative, une contrainte relâchée. Le code d'avant écrit toujours une
--- facture ; il continue de marcher sur ce schéma.
+-- facultative, des contraintes relâchées, un déclencheur. Le code d'avant
+-- écrit toujours une facture ; il continue de marcher sur ce schéma.
 --
--- Aucune ligne existante ne change : pas de migration de données.
+-- Aucune ligne existante ne change. Les contraintes posées sont plus larges
+-- que celles qu'elles remplacent : aucune ligne déjà là ne peut les violer
+-- (`scripts/test-migration-0238-base-habitee.ts` le joue sur deux
+-- entreprises habitées).
 
 ALTER TABLE "paiements_facture" ADD COLUMN IF NOT EXISTS "chantier_id" uuid;
 
@@ -57,17 +60,53 @@ CREATE INDEX IF NOT EXISTS "paiements_facture_chantier_idx"
   ON "paiements_facture" ("entreprise_id", "chantier_id")
   WHERE "chantier_id" IS NOT NULL;
 
--- « Oui aucune limite d'acompte sur un devis ou sur une facture » (sa réponse
--- du 19 décembre 2026). Le rang d'un acompte du devis n'a plus de plafond.
-ALTER TABLE "paiements_facture" DROP CONSTRAINT IF EXISTS "paiements_facture_acompte_rang_connu";
-ALTER TABLE "paiements_facture" ADD CONSTRAINT "paiements_facture_acompte_rang_connu"
-  CHECK ("acompte_rang" IS NULL OR "acompte_rang" >= 1);
-
 -- Un acompte du devis ne se note qu'une fois sur son chantier, comme il ne se
 -- coche qu'une fois sur sa facture (`paiements_facture_acompte_unique`).
 CREATE UNIQUE INDEX IF NOT EXISTS "paiements_facture_acompte_du_chantier_unique"
   ON "paiements_facture" ("chantier_id", "acompte_rang")
   WHERE "facture_id" IS NULL AND "acompte_rang" IS NOT NULL;
+
+-- LE « OUI » DE LA BANQUE AVANT LA FACTURE. Le virement qu'il accepte pour
+-- l'acompte d'un devis dont la facture n'existe pas encore note cet acompte
+-- sur son chantier, par la même porte que « Noter un acompte »
+-- (`confirmerAcompte`, sa planche du 19 décembre 2026), ou se relie au
+-- chèque déjà noté. Il pointe alors vers ce règlement (`paiement_id`) sans
+-- facture : un « oui » dit ce que le virement paie, une facture ou un
+-- règlement. Plus large que la contrainte de 0140, qu'aucune ligne déjà là ne
+-- viole donc.
+ALTER TABLE "virements_recus" DROP CONSTRAINT IF EXISTS "virements_recus_oui_a_une_facture";
+ALTER TABLE "virements_recus" ADD CONSTRAINT "virements_recus_oui_a_une_facture"
+  CHECK ("etat" <> 'confirme' OR "facture_id" IS NOT NULL OR "paiement_id" IS NOT NULL);
+
+-- LE RÈGLEMENT QUI PART SANS TRACE REND SON VIREMENT À LA QUESTION. Sur un
+-- brouillon, ou noté sur son chantier, rien n'est encore au relevé : le
+-- règlement part sans ligne barrée (`retirerPaiementDans`), et le virement
+-- qui l'apportait ne peut pas rester « confirmé » sur rien. La clé
+-- (`ON DELETE SET NULL`) le laisserait confirmé sans règlement ; noté sur son
+-- chantier, il n'a pas de facture non plus, et la contrainte ci-dessus
+-- refuserait (23514). La fermeture d'un compte efface table après table, dans
+-- un ordre qui ne s'écrit pas (`fermeture-compte.ts`) : la règle vit donc ici,
+-- pour toutes les portes, et pas dans le seul code qui retire un règlement.
+--
+-- Sur une facture émise, le retrait garde sa trace (la ligne barrée de Ma
+-- TVA) : son virement reste celui de cette facture. Une facture qu'on ne voit
+-- plus (effacée dans la même instruction) n'a rien déclaré.
+CREATE OR REPLACE FUNCTION "reglement_parti_rend_son_virement"() RETURNS trigger
+  LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD."facture_id" IS NULL
+     OR NOT EXISTS (SELECT 1 FROM "factures" WHERE "id" = OLD."facture_id" AND "statut" <> 'brouillon') THEN
+    UPDATE "virements_recus"
+       SET "etat" = 'nouveau', "facture_id" = NULL, "paiement_id" = NULL, "rattache" = false, "repondu_at" = NULL
+     WHERE "paiement_id" = OLD."id";
+  END IF;
+  RETURN OLD;
+END;
+$$;
+DROP TRIGGER IF EXISTS "reglement_parti_rend_son_virement" ON "paiements_facture";
+CREATE TRIGGER "reglement_parti_rend_son_virement"
+  BEFORE DELETE ON "paiements_facture"
+  FOR EACH ROW EXECUTE FUNCTION "reglement_parti_rend_son_virement"();
 
 -- LE JOURNAL. Il écrivait la facture de chaque paiement, obligatoire ; un
 -- acompte noté n'en a pas encore. La colonne devient facultative (le journal
