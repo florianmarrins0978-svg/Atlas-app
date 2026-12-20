@@ -8,9 +8,11 @@
 //   · la ligne n'existe que si au moins un rappel sonne sur le téléphone
 //     (rappel allumé ET sa Notification allumée) ; sinon elle s'efface,
 //     comme le délai d'un rappel éteint ;
-//   · de 5 h au plus tôt à 23 h au plus tard, une heure d'écart au moins :
-//     la nuit, aucun rappel ne sonne, donc ni minuit franchi ni « toute la
-//     journée » ;
+//   · aucune limite d'heure : sa décision du 20 décembre 2026, « je veux pas
+//     de limite de temps pour les rappels, les utilisateurs choisiront d'eux
+//     même ». Chaque heure fait le tour du cadran (23 h, puis 0 h) ; une fin
+//     avant le début franchit minuit ; une fin égale au début, c'est toute
+//     la journée ;
 //   · un rappel né hors de ces heures attend l'heure de début.
 //
 // Usage :
@@ -33,7 +35,6 @@ const css = readFileSync(`${D}/css.txt`, "utf8");
 // ne propose pas de changer dit « Comme aujourd'hui. ».
 const PILOTE = `
 (() => {
-  const HEURE_MIN = 5, HEURE_MAX = 23;
   const VERT = "var(--atlas-plein, #7d9a6d)";
   const GRIS = "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
   const ENCRE = "var(--atlas-ink, #1c1c1a)";
@@ -74,17 +75,8 @@ const PILOTE = `
     ligne.querySelector("[data-valeur=debut]").textContent = h(debut);
     ligne.querySelector("[data-valeur=fin]").textContent = h(fin);
     ligne.querySelector("[data-attend]").textContent = h(debut);
-    const limites = {
-      "debut-moins": debut <= HEURE_MIN ? "Pas avant " + h(HEURE_MIN) + " : la nuit, aucun rappel ne sonne." : "",
-      "debut-plus": debut >= fin - 1 ? "Au moins une heure entre les deux." : "",
-      "fin-moins": fin <= debut + 1 ? "Au moins une heure entre les deux." : "",
-      "fin-plus": fin >= HEURE_MAX ? "Pas après " + h(HEURE_MAX) + " : la nuit, aucun rappel ne sonne." : "",
-    };
-    for (const [cle, phrase] of Object.entries(limites)) {
-      const b = ligne.querySelector('[data-heure="' + cle + '"]');
-      b.style.color = phrase ? ETEINT : ENCRE;
-      if (phrase) b.dataset.limite = phrase; else delete b.dataset.limite;
-    }
+    ligne.querySelector("[data-hors]").hidden = debut === fin;
+    ligne.querySelector("[data-toute]").hidden = debut !== fin;
   };
 
   const depuis = (n) => (n <= 1 ? "depuis hier" : "depuis " + n + " jours");
@@ -118,10 +110,9 @@ const PILOTE = `
     const pas = t.closest("[data-heure]");
     if (pas) {
       arreter();
-      if (pas.dataset.limite) { dire(pas.dataset.limite); return; }
       const ligne = pas.closest("[data-heures]");
       const [borne, sens] = pas.dataset.heure.split("-");
-      ligne.dataset[borne] = String(Number(ligne.dataset[borne]) + (sens === "plus" ? 1 : -1));
+      ligne.dataset[borne] = String((Number(ligne.dataset[borne]) + (sens === "plus" ? 1 : 23)) % 24);
       peindreHeures(ligne);
       return;
     }
@@ -242,6 +233,9 @@ function retouches(etat) {
       const [moins, champ, plus] = c.children;
       moins.removeAttribute("disabled");
       plus.removeAttribute("disabled");
+      // Le « moins » copié est celui de « Facture impayée », grisé à un jour :
+      // sans limite d'heure, aucun bouton ne l'est.
+      moins.setAttribute("style", plus.getAttribute("style"));
       moins.setAttribute("aria-label", plusTot);
       plus.setAttribute("aria-label", plusTard);
       moins.dataset.heure = `${borne}-moins`;
@@ -268,7 +262,14 @@ function retouches(etat) {
     const phrase = [...modele.querySelectorAll("p")].find((p) => p.textContent.startsWith("S'arrête dès que")).cloneNode(true);
     const gras = phrase.querySelector("b");
     gras.setAttribute("data-attend", "");
-    phrase.replaceChildren("Hors de ces heures, ils attendent ", gras, ".");
+    const hors = document.createElement("span");
+    hors.setAttribute("data-hors", "");
+    hors.append("Hors de ces heures, ils attendent ", gras, ".");
+    const toute = document.createElement("span");
+    toute.setAttribute("data-toute", "");
+    toute.textContent = "Toute la journée.";
+    toute.hidden = true;
+    phrase.replaceChildren(hors, toute);
     ligne.appendChild(phrase);
 
     carte.appendChild(ligne);
