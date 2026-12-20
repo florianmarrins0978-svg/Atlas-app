@@ -18,7 +18,7 @@ import {
 } from "@/lib/services-a-la-personne";
 import type { CiviliteChoisie } from "@/lib/civilite";
 import { MAX_SALARIES } from "@/lib/equipes";
-import { jourIso } from "@/lib/jour";
+import { moisDuPatron } from "@/lib/jour";
 import { LectureSeuleError, withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { avoirs, entreprises, equipes, factures } from "../db/schema";
@@ -90,8 +90,8 @@ export async function compteDeLActiviteACote(
   ctx: Ctx,
   maintenant: Date = new Date()
 ): Promise<CompteDeLActiviteACote> {
-  // L'année se lit à Paris (`jourIso`), comme pour la franchise.
-  const annee = Number(jourIso(maintenant).slice(0, 4));
+  // L'année se lit à Paris (`moisDuPatron`), comme pour la franchise.
+  const { annee } = moisDuPatron(maintenant);
   const du = `${annee}-01-01`;
   const au = `${annee + 1}-01-01`;
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {

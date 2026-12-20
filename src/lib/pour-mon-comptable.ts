@@ -1,7 +1,7 @@
 import type { NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
-import { jourDeLettre, jourEtMois, jourIso, moisEnTitre } from "./jour";
+import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jour";
 import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
@@ -253,12 +253,6 @@ export type Verdict = { genre: "relie"; ticketId: string } | { genre: "choix"; t
  * marge d'un week-end. Un ticket daté APRÈS la ligne ne la justifie jamais.
  */
 export const JOURS_AVANT_LA_BANQUE = 5;
-
-function joursEntre(avant: string, apres: string): number {
-  const a = Date.UTC(+avant.slice(0, 4), +avant.slice(5, 7) - 1, +avant.slice(8, 10));
-  const b = Date.UTC(+apres.slice(0, 4), +apres.slice(5, 7) - 1, +apres.slice(8, 10));
-  return Math.round((b - a) / 86_400_000);
-}
 
 /**
  * Pour chaque sortie, le ticket qui la justifie.
@@ -735,7 +729,7 @@ export const PREVENIR_JOURS_AVANT = 92;
 
 /** Le dossier arrive-t-il au bout de ses dix ans ? Sa demande du 24 octobre : prévenir avant. */
 export function echeanceProche(garde: string, aujourdhui: string): boolean {
-  const ecart = (Date.UTC(+garde.slice(0, 4), +garde.slice(5, 7) - 1, +garde.slice(8, 10)) - Date.UTC(+aujourdhui.slice(0, 4), +aujourdhui.slice(5, 7) - 1, +aujourdhui.slice(8, 10))) / 86_400_000;
+  const ecart = joursEntre(aujourdhui, garde);
   return ecart >= 0 && ecart <= PREVENIR_JOURS_AVANT;
 }
 

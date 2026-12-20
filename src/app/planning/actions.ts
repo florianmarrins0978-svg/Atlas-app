@@ -20,7 +20,8 @@ import {
 import type { JourIso, Moment } from "@/lib/disponibilites";
 import { resumeDesCreneaux, type MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
-import { estUnDemiValide, estUnJourValide } from "@/lib/planning-jour";
+import { estUnDemiValide } from "@/lib/planning-jour";
+import { estUnJourValide } from "@/lib/jour";
 // (le départ se dit avec le vocabulaire de la base : `Moment`)
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
 import {

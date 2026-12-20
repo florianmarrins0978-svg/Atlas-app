@@ -8,8 +8,8 @@ import { annulerHivernageFait, noterHivernageFait, repondreSurLArrosage } from "
 import { poserLeClientSurLeJour } from "@/server/repositories/pose-d-un-client";
 import { contextePlanning } from "@/server/contexte-planning";
 import { cePlanningPorte, finDeLaSaison, jourChoisissable, TRAVAUX_DE_L_HIVERNAGE } from "@/lib/hivernage";
-import { estUnJourValide, type QuandPoser } from "@/lib/planning-jour";
-import { jourIso } from "@/lib/jour";
+import { type QuandPoser } from "@/lib/planning-jour";
+import { estUnJourValide, jourIso } from "@/lib/jour";
 
 /**
  * ─── L'HIVERNAGE, DEPUIS LA FICHE D'UN CLIENT ───────────────────────────────

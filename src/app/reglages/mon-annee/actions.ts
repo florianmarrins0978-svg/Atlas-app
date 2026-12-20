@@ -5,7 +5,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { ecrireObjectif, ecrireSurTermines } from "@/server/repositories/mon-annee";
 import { objectifValide } from "@/lib/mon-annee";
-import { jourIso } from "@/lib/jour";
+import { moisDuPatron } from "@/lib/jour";
 
 /**
  * Les deux gestes de Mon année : poser l'objectif de l'année, et allumer la
@@ -32,7 +32,7 @@ export async function ecrireObjectifAction(chiffreAffaires: string, benefice: st
   const lu = objectifValide(chiffreAffaires, benefice);
   if (!lu.ok) return lu;
   try {
-    await ecrireObjectif(ctx, Number(jourIso(new Date()).slice(0, 4)), lu.chiffreAffaires, lu.benefice);
+    await ecrireObjectif(ctx, moisDuPatron(new Date()).annee, lu.chiffreAffaires, lu.benefice);
   } catch (erreur) {
     // Journalisé AVANT de rendre : un défaut muet se répare à l'aveugle.
     console.error("[reglages/mon-annee] objectif refusé", erreur);

@@ -4,7 +4,7 @@ import { lignesDeLaPiece, sansTva } from "@/lib/franchise-tva";
 import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
-import { jourIso } from "@/lib/jour";
+import { jourIso, moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
 import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
@@ -53,10 +53,14 @@ const TAUX_TVA_DEFAUT = "20.00";
 // créés à la même seconde le 1ᵉʳ janvier prendraient tous deux le numéro 1 —
 // un doublon, exactement ce que la loi interdit. Le `CASE` tranche à l'intérieur
 // du verrou de ligne.
-export async function attribuerNumeroDevis(tx: DbOrTx, entrepriseId: string): Promise<string> {
-  const maintenant = new Date();
-  const annee = maintenant.getFullYear();
-  const mois = maintenant.getMonth() + 1;
+export async function attribuerNumeroDevis(
+  tx: DbOrTx,
+  entrepriseId: string,
+  maintenant: Date = new Date()
+): Promise<string> {
+  // L'heure réelle, lue chez le patron, jamais la date d'une pièce : la raison
+  // est écrite sur `attribuerNumero` (factures.ts).
+  const { annee, mois } = moisDuPatron(maintenant);
 
   const format = await formatNumeroDe(tx, entrepriseId);
   // Sans année au numéro, le compteur ne repart jamais : le remettre à 1

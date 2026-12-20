@@ -6,7 +6,7 @@ import { colors, font } from "@/lib/design-tokens";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
 import { CocheFaite } from "@/components/atlas/LettreDuClient";
-import { jourDeLaSemaine, jourEnCarre, jourIso } from "@/lib/jour";
+import { anneeSiAutre, jourDeLaSemaine, jourEnCarre, jourIso } from "@/lib/jour";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
@@ -135,7 +135,7 @@ function Carte({ retour, premier }: { retour: RetourEnListe; premier: boolean })
   const semaine = jourDeLaSemaine(jour);
   const carre = jourEnCarre(jour);
   // Le mois du haut dit l'année ; elle ne se répète que si ce n'est plus celle-ci.
-  const annee = jour.slice(0, 4) === jourIso(new Date()).slice(0, 4) ? null : jour.slice(0, 4);
+  const annee = anneeSiAutre(jour);
 
   return (
     <div className={premier ? "" : "border-t"} style={{ borderColor: colors.line }}>

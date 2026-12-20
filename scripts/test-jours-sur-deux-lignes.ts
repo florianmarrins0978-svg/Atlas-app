@@ -7,7 +7,7 @@
    s'écrit une fois, deux mois s'écrivent chacun.
    ======================================================================= */
 import assert from "node:assert/strict";
-import { joursSurDeuxLignes, joursEnToutesLettres } from "../src/lib/jour";
+import { joursSurDeuxLignes, joursEnToutesLettres, jourLisible } from "../src/lib/jour";
 
 const EN_2026 = new Date(Date.UTC(2026, 9, 31));
 let echecs = 0;
@@ -51,6 +51,15 @@ cas("les deux lignes disent les mêmes jours que la phrase entière", () => {
   const phrase = joursEnToutesLettres(jours, EN_2026);
   for (const mot of [...semaine.toLowerCase().split(/,? et |, /), "18", "19", "novembre"]) assert.ok(phrase.includes(mot), `« ${mot} » manque à « ${phrase} »`);
   assert.ok(dates.endsWith("novembre"));
+});
+
+// Le 31 décembre à 23 h 30 en temps universel, c'est le 1er janvier chez lui :
+// une date de l'année qui commence n'a pas à dire son année.
+cas("l'année d'aujourd'hui se lit chez le patron", () => {
+  const minuitEtDemi = new Date("2026-12-31T23:30:00Z");
+  assert.equal(joursSurDeuxLignes(["2027-01-05"], minuitEtDemi).dates, "5 janvier");
+  assert.equal(jourLisible("2027-01-05", minuitEtDemi), "mardi 5 janvier");
+  assert.equal(jourLisible("2026-12-30", minuitEtDemi), "mercredi 30 décembre 2026");
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Les jours sur deux lignes : ${echecs} échec(s).`);

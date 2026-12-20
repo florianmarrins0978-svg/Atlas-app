@@ -1,5 +1,6 @@
 import { enLectureSeule, type FormuleCode, type StatutAbonnement } from "./abonnements";
 import { jourEtMois, jourIso, moisDuPatron } from "./jour";
+import { moisEnCours } from "./periode";
 
 /**
  * LES CRÉDITS IA DU MOIS — combien une entreprise peut dépenser chez les
@@ -75,8 +76,7 @@ export function entreprisesSansPlafond(reglage: string | undefined): Set<string>
  * 1 h ou 2 h du matin, le 1er.
  */
 export function moisDu(instant: Date): string {
-  const { annee, mois } = moisDuPatron(instant);
-  return `${annee}-${String(mois).padStart(2, "0")}-01`;
+  return `${moisEnCours(instant)}-01`;
 }
 
 /** Le premier jour du mois suivant : la date où le compteur repart à zéro. */

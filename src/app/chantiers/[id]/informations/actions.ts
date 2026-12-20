@@ -2,7 +2,7 @@
 
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { chantierDuGeste } from "@/server/ai/tools/chantier-vise";
-import { jourIso } from "@/lib/jour";
+import { estUnJourValide, jourIso } from "@/lib/jour";
 import { estUnCanal } from "@/lib/canal-client";
 import { montantEcrivable } from "@/lib/montant-ecrivable";
 import { exigerDureeEtEquipeModifiables, exigerEcran } from "@/server/garde-action";
@@ -47,7 +47,7 @@ import {
 } from "@/server/repositories/prestations-entretien";
 import { terminerChantier } from "@/server/repositories/factures";
 import { envoyerIdee } from "@/server/repositories/idees";
-import { estUnJourValide, estUnDemiValide } from "@/lib/planning-jour";
+import { estUnDemiValide } from "@/lib/planning-jour";
 import { dureeDite, type Moment } from "@/lib/disponibilites";
 import { ajouterLignePrixDirectAction } from "@/app/chantiers/[id]/prix/actions";
 import { chargerDevisAction } from "@/app/chantiers/[id]/export/actions";

@@ -38,6 +38,7 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { jourIso, jourNumerique } from "../src/lib/jour";
 import { chiffreLisible } from "../src/lib/chiffre-saisi";
+import { lireUnMontantTape } from "../src/lib/import-tarifs";
 import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
@@ -279,6 +280,32 @@ async function main() {
       assert.equal(await feuille(page).count(), 1, "la feuille s'est refermée sans rien noter");
       assert.equal((await enBase()).length, 2, "un acompte sans montant s'est écrit");
       await page.screenshot({ path: `${CAPTURES}/acomptes-notes-sans-montant.png` });
+      await feuille(page).getByRole("button", { name: "Annuler" }).tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
+    });
+
+    // La règle de toute case où se tape un montant (`HANDOVER.md`, « ce qui
+    // est refusé ne reste pas affiché ») : « -50 » tapé puis la tuile touchée,
+    // la case reprend ce qu'elle portait, la phrase dit pourquoi, et rien ne
+    // s'écrit. La revue de la batterie commune du 20 décembre l'a trouvée
+    // seule à ne pas la suivre.
+    await cas("un montant négatif : la case reprend ce qu'elle portait, la phrase dit pourquoi, rien ne s'écrit", async () => {
+      await page.locator('[data-atlas="noter-un-acompte"]').tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      const caseMontant = feuille(page).locator('[data-atlas="acompte-montant"] input');
+      const avant = await caseMontant.inputValue();
+      await caseMontant.tap();
+      await caseMontant.fill("-50");
+      await feuille(page).locator('[data-atlas="tuile-moyen"][data-moyen="cheque"]').tap();
+      const refus = feuille(page).getByRole("alert");
+      await refus.waitFor({ timeout: 15_000 });
+      const attendue = lireUnMontantTape("-50");
+      assert.ok(!attendue.ok);
+      assert.equal(lisible(await refus.innerText()), lisible(attendue.raison));
+      assert.equal(await caseMontant.inputValue(), avant, "« -50 » est resté dans la case");
+      assert.equal(await feuille(page).count(), 1, "la feuille s'est refermée");
+      assert.equal((await enBase()).length, 2, "un acompte négatif s'est écrit");
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-negatif.png` });
       await feuille(page).getByRole("button", { name: "Annuler" }).tap();
       await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
     });

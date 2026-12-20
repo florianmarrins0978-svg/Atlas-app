@@ -32,7 +32,7 @@ import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDepo
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
 import { enregistrerObjet } from "../storage";
-import { jourIso } from "../../lib/jour";
+import { jourIso, moisDuPatron } from "../../lib/jour";
 import { factureDExemple } from "../../lib/facture-d-exemple";
 import { echeanceFacture } from "../../lib/rappels";
 import { datesDeLaFactureQuiPart, validerEcheance } from "../../lib/echeance-facture";
@@ -140,8 +140,12 @@ const TAUX_TVA_PAR_DEFAUT = "20.00";
 // devis et factures rendrait illisible la numérotation continue qu'attend un
 // contrôle. D'où deux colonnes de compteur ET deux colonnes d'année — un devis
 // peut partir en décembre et sa facture en janvier.
-export async function attribuerNumeroFacture(tx: DbOrTx, entrepriseId: string): Promise<string> {
-  return attribuerNumero(tx, entrepriseId, "facture");
+export async function attribuerNumeroFacture(
+  tx: DbOrTx,
+  entrepriseId: string,
+  maintenant: Date = new Date()
+): Promise<string> {
+  return attribuerNumero(tx, entrepriseId, "facture", maintenant);
 }
 
 /**
@@ -161,11 +165,15 @@ const COMPTEUR = {
 export async function attribuerNumero(
   tx: DbOrTx,
   entrepriseId: string,
-  genre: keyof typeof COMPTEUR
+  genre: keyof typeof COMPTEUR,
+  maintenant: Date = new Date()
 ): Promise<string> {
-  const maintenant = new Date();
-  const annee = maintenant.getFullYear();
-  const mois = maintenant.getMonth() + 1;
+  // L'heure réelle, lue chez le patron : lue à l'heure du processus (en UTC
+  // sur son espace), une pièce faite le 1er janvier à 0 h 30 prenait un
+  // numéro de l'année d'avant. Jamais la date de la pièce : le compteur ne
+  // fait qu'avancer, et une pièce datée d'avant (seules les suites en posent)
+  // le ferait repartir sur un numéro déjà pris. Les suites fixent l'heure ici.
+  const { annee, mois } = moisDuPatron(maintenant);
 
   const format = await formatNumeroDe(tx, entrepriseId);
   const remise = repartChaqueAnnee(format);
@@ -2544,8 +2552,7 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
  * remet à 1 (`repartChaqueAnnee`). Seul le SELECT remplace l'UPDATE.
  */
 async function numeroSansLePrendre(tx: DbOrTx, entrepriseId: string, maintenant: Date): Promise<string> {
-  const annee = maintenant.getFullYear();
-  const mois = maintenant.getMonth() + 1;
+  const { annee, mois } = moisDuPatron(maintenant);
   const format = await formatNumeroDe(tx, entrepriseId);
   const result: unknown = await tx.execute(sql`
     SELECT prochain_numero_facture AS prochain, annee_facture AS annee

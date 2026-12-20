@@ -61,34 +61,41 @@ export function useCaseQuiRefuse({
   const reprendreACote = useRef<(() => void) | null>(null);
   const leSien = useJusquAuGesteSuivant();
   const apresLeRefus = celuiDeLEcran ?? leSien;
+  // Revenir dans la case est un geste aussi : un lecteur d'écran y revient
+  // sans poser de doigt.
+  const entrer = () => {
+    apresLeRefus.lever();
+    avant.current = valeur;
+    reprendreACote.current = garder?.() ?? null;
+  };
+  // Une dictée remplit la case sans une touche : la frappe rallume aussi.
+  const taper = (tape: string) => {
+    apresLeRefus.lever();
+    dire(null);
+    poser(tape);
+  };
+  // Ce que la CASE porte, pas l'état : le dernier caractère tapé peut ne pas
+  // être encore rendu quand le doigt la quitte.
+  const sortir = (porte: string) => {
+    const lu = lire(porte);
+    if (lu.ok) return;
+    poser(avant.current);
+    reprendreACote.current?.();
+    apresLeRefus.armer();
+    dire(lu.raison);
+  };
   return {
     vientDeRefuser: apresLeRefus.actif,
     caseProps: {
       value: valeur,
-      // Revenir dans la case est un geste aussi : un lecteur d'écran y
-      // revient sans poser de doigt.
-      onFocus: () => {
-        apresLeRefus.lever();
-        avant.current = valeur;
-        reprendreACote.current = garder?.() ?? null;
-      },
-      // Une dictée remplit la case sans une touche : la frappe rallume aussi.
-      onChange: (e: ChangeEvent<HTMLInputElement>) => {
-        apresLeRefus.lever();
-        dire(null);
-        poser(e.target.value);
-      },
-      // Ce que la CASE porte, pas l'état : le dernier caractère tapé peut ne
-      // pas être encore rendu quand le doigt la quitte.
-      onBlur: (e: FocusEvent<HTMLInputElement>) => {
-        const lu = lire(e.currentTarget.value);
-        if (lu.ok) return;
-        poser(avant.current);
-        reprendreACote.current?.();
-        apresLeRefus.armer();
-        dire(lu.raison);
-      },
+      onFocus: entrer,
+      onChange: (e: ChangeEvent<HTMLInputElement>) => taper(e.target.value),
+      onBlur: (e: FocusEvent<HTMLInputElement>) => sortir(e.currentTarget.value),
     },
+    // Les mêmes gestes pour une case `ChampChiffre`, qui tient elle-même sa
+    // sortie (`onFini`) : un chiffre de la base y passe (CLAUDE.md §3), et la
+    // case de l'acompte noté au planning la porte.
+    champChiffreProps: { valeur, onFocus: entrer, onChange: taper, onFini: sortir },
   };
 }
 

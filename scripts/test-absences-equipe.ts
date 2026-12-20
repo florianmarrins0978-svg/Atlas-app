@@ -214,6 +214,10 @@ cas("une absence à l'envers est refusée, avec sa phrase", () => {
 cas("des dates illisibles sont refusées", () => {
   assert.equal(refusDeLAbsence("", "2026-09-12"), "jour_illisible");
   assert.equal(refusDeLAbsence("12 septembre", "2026-09-12"), "jour_illisible");
+  // La forme d'un jour qui n'existe pas : refusée comme illisible, jamais
+  // comme « trop longue », ni acceptée pour tomber en base.
+  assert.equal(refusDeLAbsence("2026-13-01", "2026-13-02"), "jour_illisible");
+  assert.equal(refusDeLAbsence("2026-02-30", "2026-03-02"), "jour_illisible");
 });
 
 cas("plus d'un an d'absence est une saisie fautive, pas un déplacement", () => {

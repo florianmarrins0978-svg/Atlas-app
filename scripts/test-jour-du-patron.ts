@@ -124,24 +124,22 @@ dire(
     "src/app/reglages/FicheApprenti.tsx": 1,
     "src/lib/absences-equipe.ts": 2,
     "src/lib/accord-avant-le-delai.ts": 1,
-    "src/lib/attestation-lue.ts": 1,
-    "src/lib/calendrier-ecole-lu.ts": 1,
     "src/lib/dates-du-mois.ts": 2,
     "src/lib/disponibilites.ts": 1,
     "src/lib/echeance-facture.ts": 1,
     "src/lib/exercice.ts": 1,
     "src/lib/fec-import.ts": 1,
     "src/lib/import-tableau.ts": 1,
-    "src/lib/jours-d-ecole.ts": 2,
+    // `estUnJourValide` : un jour posé à minuit UTC, relu tel quel.
+    "src/lib/jour.ts": 1,
+    "src/lib/jours-d-ecole.ts": 1,
     "src/lib/jours-feries.ts": 1,
     "src/lib/jours-travailles.ts": 3,
     "src/lib/ma-banque-en-mots.ts": 1,
     "src/lib/mon-annee.ts": 1,
     "src/lib/onglet-chantier.ts": 1,
-    "src/lib/planning-jour.ts": 1,
     "src/lib/pour-mon-comptable.ts": 2,
     "src/lib/urssaf/branchement.ts": 1,
-    "src/lib/vehicules.ts": 1,
     "src/server/ai/tools/rechercher-tickets.ts": 1,
     "src/server/dossier-comptable.ts": 1,
     "src/server/periode-tva.ts": 1,
@@ -184,6 +182,14 @@ dire(
   const ecarts: string[] = [];
   const surInstant: string[] = [];
   const moisEnUtc: string[] = [];
+  // Les lectures à l'heure du serveur qui restent, et pourquoi elles le peuvent :
+  // ajouter des années à un instant (le fuseau n'y change rien), et l'heure
+  // d'un fichier dans une archive zip, que le format veut à l'heure locale.
+  const A_L_HEURE_DU_SERVEUR: Record<string, number> = {
+    "src/server/repositories/dossiers-arrosage.ts": 1,
+    "src/lib/fiche-securite.ts": 1,
+    "src/lib/archive-zip.ts": 2,
+  };
   const lire = (dossier: string) => {
     for (const e of readdirSync(dossier, { withFileTypes: true })) {
       const chemin = join(dossier, e.name);
@@ -194,11 +200,17 @@ dire(
         // échappait au motif d'une seule ligne : trois échéances de
         // conservation passaient ainsi, le 20 décembre 2026.
         const n = (t.match(/toISOString\(\)\s*\.slice\(0, ?10\)/g) ?? []).length;
-        // L'année ou le mois d'un instant, lus en temps universel : la même coupe
-        // sous une autre forme (`moisDuPatron` lit chez le patron).
+        // L'année ou le mois d'un instant, lus en temps universel ou à l'heure du
+        // serveur : la même coupe sous une autre forme (`moisDuPatron` lit chez
+        // le patron). Un instant se reconnaît à son nom ; une lecture à l'heure
+        // du serveur se compte partout, car rien ne règle son fuseau.
         if (chemin.startsWith("src/")) {
-          for (const m of t.matchAll(/\b(?:maintenant|depuis|instant)\.getUTC(?:FullYear|Month)\(\)/g)) {
+          for (const m of t.matchAll(/(?:\b(?:maintenant|aujourdHui|instant|depuis)|new Date\(\))\.getUTC(?:FullYear|Month)\(\)/g)) {
             moisEnUtc.push(`${chemin}:${t.slice(0, m.index).split("\n").length}`);
+          }
+          const locales = (t.match(/\.get(?:FullYear|Month)\(\)/g) ?? []).length;
+          if (locales !== (A_L_HEURE_DU_SERVEUR[chemin] ?? 0)) {
+            moisEnUtc.push(`${chemin} : ${locales} lecture(s) à l'heure du serveur au lieu de ${A_L_HEURE_DU_SERVEUR[chemin] ?? 0}`);
           }
         }
         if (n !== (COUPES_D_UN_JOUR[chemin] ?? 0)) ecarts.push(`${chemin} : ${n} au lieu de ${COUPES_D_UN_JOUR[chemin] ?? 0}`);
@@ -226,8 +238,8 @@ dire(
   dire(
     moisEnUtc.length === 0,
     moisEnUtc.length === 0
-      ? "l'année ou le mois d'un instant se lit chez le patron (moisDuPatron), jamais en temps universel"
-      : `années ou mois d'un instant lus en temps universel : ${moisEnUtc.join(", ")}`
+      ? "l'année ou le mois d'un instant se lit chez le patron (moisDuPatron), jamais en temps universel ni à l'heure du serveur"
+      : `années ou mois d'un instant lus hors de chez le patron : ${moisEnUtc.join(" ; ")}`
   );
 }
 

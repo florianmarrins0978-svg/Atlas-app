@@ -41,6 +41,9 @@ cas("une date qui n'existe pas ne se lit pas", () => {
   assert.equal(lue?.finValidite, null);
   const mal = lireReponseAttestation('{"est_attestation_decennale": true, "fin_validite": "31/12/2026"}');
   assert.equal(mal?.finValidite, null);
+  // Un treizième mois a la forme aussi : la lecture levait au lieu de le taire.
+  const treize = lireReponseAttestation('{"est_attestation_decennale": true, "fin_validite": "2026-13-01"}');
+  assert.equal(treize?.finValidite, null);
 });
 
 console.log("— Ce que l'écran en dit —");

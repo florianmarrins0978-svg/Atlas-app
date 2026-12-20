@@ -1,6 +1,6 @@
 import type { NatureAbsence } from "./nature-absence";
 import { cleCreneau, MOMENTS, type Creneau, type JourIso, type Moment } from "@/lib/disponibilites";
-import { duJourAuJour } from "@/lib/jour";
+import { duJourAuJour, estUnJourValide, joursEntre } from "@/lib/jour";
 import { enCapitale } from "./capitale";
 
 /**
@@ -84,8 +84,6 @@ function borneFin(a: Pick<AbsenceEquipe, "dernierDemi">): Moment {
 /** Deux ans de jours : au-delà, une donnée absurde ferait tourner la boucle. */
 const JOURS_MAX = 750;
 
-const EST_UN_JOUR = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Le lendemain, en UTC — comme partout où l'application manipule des jours. */
 function lendemain(jour: JourIso): JourIso {
   const d = new Date(`${jour}T00:00:00Z`);
@@ -107,7 +105,7 @@ function lendemain(jour: JourIso): JourIso {
  */
 export function creneauxOccupesParAbsence(absence: AbsenceEquipe): Creneau[] {
   const { premierJour, dernierJour } = absence;
-  if (!EST_UN_JOUR.test(premierJour) || !EST_UN_JOUR.test(dernierJour)) return [];
+  if (!estUnJourValide(premierJour) || !estUnJourValide(dernierJour)) return [];
   if (dernierJour < premierJour) return [];
 
   // **Les bornes rognent le PREMIER et le DERNIER jour, jamais ceux du
@@ -189,11 +187,10 @@ export const DUREE_ABSENCE_MAX_JOURS = 366;
  * bouton ; l'action serveur la rejoue, parce qu'un écran n'est pas une garde.
  */
 export function refusDeLAbsence(premierJour: string, dernierJour: string): RefusAbsence | null {
-  if (!EST_UN_JOUR.test(premierJour) || !EST_UN_JOUR.test(dernierJour)) return "jour_illisible";
+  if (!estUnJourValide(premierJour) || !estUnJourValide(dernierJour)) return "jour_illisible";
   if (dernierJour < premierJour) return "a_l_envers";
 
-  const jours =
-    (Date.parse(`${dernierJour}T00:00:00Z`) - Date.parse(`${premierJour}T00:00:00Z`)) / 86_400_000 + 1;
+  const jours = joursEntre(premierJour, dernierJour) + 1;
   if (!Number.isFinite(jours) || jours > DUREE_ABSENCE_MAX_JOURS) return "trop_longue";
   return null;
 }

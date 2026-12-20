@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import IconeTrait, { ICONE_DU_MOYEN } from "@/components/atlas/IconeTrait";
 import TuilesDuMoyen from "@/components/atlas/TuilesDuMoyen";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { jourIso, jourLisible, jourNumerique } from "@/lib/jour";
 import {
   LIBELLES_MOYEN,
@@ -74,6 +76,15 @@ export default function AcomptesDuChantier({
       vivant = false;
     };
   }, [chantierId]);
+
+  // « -50 » quitté ne reste pas dans la case : elle reprend ce qu'elle
+  // portait, et la phrase dit pourquoi, comme le règlement de la facture.
+  const caseMontant = useCaseQuiRefuse({
+    valeur: feuille?.montant ?? "",
+    poser: (montant) => setFeuille((f) => (f ? { ...f, montant } : f)),
+    lire: lireUnMontantTape,
+    dire: setErreur,
+  });
 
   if (!acomptes?.ouverts) return null;
   const { notes } = acomptes;
@@ -205,8 +216,7 @@ export default function AcomptesDuChantier({
                 style={{ borderBottom: `1.5px solid ${colors.line}` }}
               >
                 <ChampChiffre
-                  valeur={feuille.montant}
-                  onChange={(montant) => setFeuille({ ...feuille, montant })}
+                  {...caseMontant.champChiffreProps}
                   aria-label="Montant reçu"
                   placeholder="0,00"
                   largeurMinimum={null}
@@ -244,7 +254,7 @@ export default function AcomptesDuChantier({
               </label>
               <TuilesDuMoyen
                 touche={feuille.moyen}
-                eteintes={enCours}
+                eteintes={enCours || caseMontant.vientDeRefuser}
                 onChoisir={(m) => enregistrer(feuille, m)}
               />
               {erreur && (

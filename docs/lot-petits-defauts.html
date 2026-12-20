@@ -85,7 +85,7 @@
 <tr>
 <td>3. la base n'interdit pas un total d'achat négatif</td>
 <td>corrigé : un déclencheur refuse l'écriture d'un total négatif (23514) ; un ancien achat négatif se complète et se retire encore</td>
-<td><code>drizzle/0237_total_d_un_achat_jamais_negatif.sql</code> ; <code>test-petits-defauts-db</code> (la 0237 jouée sur une table habitée, puis rejouée)</td>
+<td><code>drizzle/0240_total_d_un_achat_jamais_negatif.sql</code> ; <code>test-petits-defauts-db</code> (la 0240 jouée sur une table habitée, puis rejouée)</td>
 </tr>
 <tr>
 <td>4. un taux de ticket « 1000 » fait tomber l'enregistrement</td>
@@ -690,10 +690,10 @@
 <td><code>test-ligne-ouverte-devis</code>, <code>test-ligne-ouverte-facture</code>, <code>test-ligne-ouverte-devis-e2e</code>, <code>test-ligne-ouverte-facture-e2e</code>, <code>test-ligne-perdue-par-chaque-porte-e2e</code>, <code>test-petits-defauts-e2e</code></td>
 </tr>
 <tr>
-<td>la migration 0237 : un déclencheur sur <code>total_ttc</code></td>
+<td>la migration 0240 : un déclencheur sur <code>total_ttc</code></td>
 <td><code>git grep -nE "total_ttc" -- drizzle/0036_achats_tva.sql</code> : la colonne sans contrainte, quand <code>tva_ticket</code> et <code>tva_deductible</code> en ont une</td>
 <td><code>git grep -nE "insert\(achatsTva\)|update\(achatsTva\)" -- src</code> : 3 écritures ; aucun script n'y écrit un total négatif (<code>grep -rn "total_ttc" scripts | grep -- "-[0-9]"</code>)</td>
-<td><code>test-petits-defauts-db</code> (8 cas, dont la 0237 sur un schéma habité puis rejouée), <code>test-achats-tva-repo</code>, <code>test-achat-retenu-db</code>, <code>test-achats-autoliquides-db</code></td>
+<td><code>test-petits-defauts-db</code> (8 cas, dont la 0240 sur un schéma habité puis rejouée), <code>test-achats-tva-repo</code>, <code>test-achat-retenu-db</code>, <code>test-achats-autoliquides-db</code></td>
 </tr>
 <tr>
 <td>la lecture IA d'un ticket borne le taux par <code>TAUX_TVA_MAXIMAL</code> (<code>lire-ticket.ts:187</code>)</td>
@@ -1237,8 +1237,8 @@
 </tr>
 <tr>
 <td>les commentaires des fichiers touchés (<code>git diff a0adb30ee -- src</code>, relu)</td>
-<td>12. périmés : <code>lignes-prix.ts:383</code>, <code>:408</code>, <code>:425</code> ; <code>DevisCompletClient.tsx:952</code>, <code>:983</code> ; la liste des cases de <code>useCaseQuiRefuse.ts</code> ; l'en-tête de la 0237 (« se retire et se remet » : <code>supprimerAchatTva</code> n'a pas d'inverse, <code>git grep -n "deletedAt: null" -- src/server/repositories/achats-tva.ts</code> : 0)</td>
-<td>corrigé, chacun relu contre le code d'aujourd'hui : <code>lignes-prix.ts</code>, <code>DevisCompletClient.tsx</code>, <code>useCaseQuiRefuse.ts</code>, l'en-tête de <code>0237_total_d_un_achat_jamais_negatif.sql</code></td>
+<td>12. périmés : <code>lignes-prix.ts:383</code>, <code>:408</code>, <code>:425</code> ; <code>DevisCompletClient.tsx:952</code>, <code>:983</code> ; la liste des cases de <code>useCaseQuiRefuse.ts</code> ; l'en-tête de la 0240 (« se retire et se remet » : <code>supprimerAchatTva</code> n'a pas d'inverse, <code>git grep -n "deletedAt: null" -- src/server/repositories/achats-tva.ts</code> : 0)</td>
+<td>corrigé, chacun relu contre le code d'aujourd'hui : <code>lignes-prix.ts</code>, <code>DevisCompletClient.tsx</code>, <code>useCaseQuiRefuse.ts</code>, l'en-tête de <code>0240_total_d_un_achat_jamais_negatif.sql</code></td>
 </tr>
 <tr>
 <td>les renvois à une règle retirée (<code>git grep -n "amais de règle dupliquée" -- src</code>)</td>
@@ -1257,8 +1257,8 @@
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
-<td><code>tsc</code>, les trouvailles 1 et 2 jouées, la trouvaille 4 au navigateur, la 0237 sur une base réelle, la page de ce document</td>
-<td>la session : <code>npx tsc --noEmit</code> vert ; 1 et 2 jouées (<code>test-case-du-prix</code>, rouge puis vert) ; 4 jouée au navigateur (rouge puis vert) ; la 0237 jouée sur une table habitée (<code>test-petits-defauts-db</code>), sa base à lui : à son prochain allumage ; la page, écrite avant le commit</td>
+<td><code>tsc</code>, les trouvailles 1 et 2 jouées, la trouvaille 4 au navigateur, la 0240 sur une base réelle, la page de ce document</td>
+<td>la session : <code>npx tsc --noEmit</code> vert ; 1 et 2 jouées (<code>test-case-du-prix</code>, rouge puis vert) ; 4 jouée au navigateur (rouge puis vert) ; la 0240 jouée sur une table habitée (<code>test-petits-defauts-db</code>), sa base à lui : à son prochain allumage ; la page, écrite avant le commit</td>
 </tr>
 </tbody></table></div>
 <h3 id="la-revue-de-la-réouverture">La revue de la réouverture</h3>

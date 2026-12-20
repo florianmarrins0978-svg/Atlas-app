@@ -253,6 +253,9 @@ cas("les jours perdus : 19 du 15 décembre au 3 janvier, rien quand l'échéance
   // Échéance inconnue : le nombre ne se devine pas. Échéance passée : zéro, jamais négatif.
   assert.equal(joursPerdus(versLAnnee, null, le15), null);
   assert.equal(joursPerdus(versLAnnee, new Date("2026-12-10T12:00:00Z"), le15), 0);
+  // Le 15 décembre à 0 h 30 chez lui, encore le 14 en temps universel :
+  // l'écran écrit l'échéance à son jour (`jourEnCarre`), le compte aussi.
+  assert.equal(joursPerdus(versLAnnee, le3, new Date("2026-12-14T23:30:00Z")), 19);
 });
 
 if (echecs > 0) {

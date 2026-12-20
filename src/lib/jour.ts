@@ -63,8 +63,47 @@ function quantieme(j: number): string {
 export function jourLisible(iso: string, aujourdHui: Date = new Date()): string {
   const [a, m, j] = iso.split("-").map(Number);
   if (!a || !m || !j) return iso;
-  const annee = a === aujourdHui.getUTCFullYear() ? "" : ` ${a}`;
-  return `${jourEtMoisEnLettres(a, m, j)}${annee}`;
+  return `${jourEtMoisEnLettres(a, m, j)}${enSuite(anneeSiAutre(iso, aujourdHui))}`;
+}
+
+/**
+ * L'année d'un jour, seulement si ce n'est pas celle d'aujourd'hui chez le
+ * patron : elle se tait quand elle va de soi. Lue en temps universel, le 1er
+ * janvier à 0 h 30, une date de l'année qui commence disait encore son année.
+ */
+export function anneeSiAutre(iso: string, aujourdHui: Date = new Date()): string | null {
+  const annee = iso.slice(0, 4);
+  return Number(annee) === moisDuPatron(aujourdHui).annee ? null : annee;
+}
+
+/** Un mot à la suite d'un autre, précédé de son espace ; rien s'il n'y en a pas. */
+function enSuite(mot: string | null): string {
+  return mot ? ` ${mot}` : "";
+}
+
+/**
+ * Les jours du calendrier de `de` à `a`, deux jours écrits (« 2026-12-15 ») :
+ * négatif si `a` vient avant. Un instant se lit d'abord par `jourIso`, chez le
+ * patron. Une seule écriture : le comptable, les véhicules, les absences et le
+ * changement de formule en gardaient chacun la leur.
+ */
+export function joursEntre(de: string, a: string): number {
+  const jour = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  return Math.round((jour(a) - jour(de)) / 86_400_000);
+}
+
+/**
+ * Un jour écrit « 2026-08-31 », et qui existe. Le 31 février s'écrit
+ * parfaitement sur dix caractères : `Date` le décale au 3 mars, on compare donc
+ * ce qu'elle rend à ce qu'on lui a donné. Un treizième mois ne se lit pas du
+ * tout, et ne lève pas : le planning, les véhicules, l'attestation lue, les
+ * jours d'école et les absences en gardaient chacun leur copie, et deux
+ * levaient sur « 2026-13-01 » au lieu de le refuser.
+ */
+export function estUnJourValide(jour: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return false;
+  const d = new Date(`${jour}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === jour;
 }
 
 /**
@@ -218,7 +257,7 @@ export function joursSurDeuxLignes(
   const semaine = enListe(parties.map(([a, m, d]) => JOURS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()]));
   const memeMois = tries.every((j) => j.slice(0, 7) === tries[0].slice(0, 7));
   const dernier = parties[parties.length - 1];
-  const annee = dernier[0] === aujourdHui.getUTCFullYear() ? "" : ` ${dernier[0]}`;
+  const annee = enSuite(anneeSiAutre(tries[tries.length - 1], aujourdHui));
   const dates = memeMois
     ? `${enListe(parties.map(([, , d]) => quantieme(d)))} ${MOIS_LONGS[dernier[1] - 1]}${annee}`
     : `${enListe(parties.map(([, m, d]) => `${quantieme(d)} ${MOIS_LONGS[m - 1]}`))}${annee}`;

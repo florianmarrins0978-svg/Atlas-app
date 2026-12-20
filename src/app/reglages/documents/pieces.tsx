@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
+import { moisDuPatron } from "@/lib/jour";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
 import {
   autreDuDocument,
@@ -59,8 +60,7 @@ export const stylePapier: React.CSSProperties = {
  * exactement le défaut que le réglage du numéro a corrigé le 26 août 2026.
  */
 export const EXEMPLE_NUMERO = {
-  annee: new Date().getFullYear(),
-  mois: new Date().getMonth() + 1,
+  ...moisDuPatron(new Date()),
   numero: 12,
 };
 

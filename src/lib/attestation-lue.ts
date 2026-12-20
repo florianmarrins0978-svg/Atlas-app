@@ -1,4 +1,4 @@
-import { jourDeLettre } from "./jour";
+import { estUnJourValide, jourDeLettre } from "./jour";
 
 /**
  * CE QUE L'IA A LU SUR L'ATTESTATION DÉPOSÉE — sa demande du 7 octobre 2026,
@@ -49,10 +49,7 @@ export function lireReponseAttestation(texte: string): AttestationLue | null {
   const date = chaine(brut.fin_validite);
   // Une date doit avoir la forme ET exister : « 2026-02-31 » se refuse, sans
   // quoi elle annoncerait une expiration qui n'est écrite nulle part.
-  const dateValide =
-    date !== null && /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date
-      ? date
-      : null;
+  const dateValide = date !== null && estUnJourValide(date) ? date : null;
   return {
     estAttestationDecennale: brut.est_attestation_decennale,
     assureur: chaine(brut.assureur),

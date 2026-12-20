@@ -4,11 +4,8 @@
 // monter une facture. Le calcul se fait en UTC de bout en bout, comme partout
 // où l'application manipule des jours (voir src/lib/jour.ts) : passer par le
 // fuseau local décalerait le 1er janvier au 31 décembre pour tout l'ouest de
-// Greenwich, et rangerait une facture dans le mauvais trimestre. Seul le
-// trimestre COURANT part d'un instant : il se lit chez le patron
-// (`moisDuPatron`), sans quoi le 1er janvier à 0 h 30 restait au quatrième.
+// Greenwich, et rangerait une facture dans le mauvais trimestre.
 
-import { moisDuPatron } from "@/lib/jour";
 import { rangDuTrimestre } from "@/lib/periode";
 
 export type Trimestre = {
@@ -36,11 +33,6 @@ export function trimestre(annee: number, numero: number): Trimestre {
     // d'avoir à connaître les longueurs de mois et les années bissextiles.
     fin: jourIso(annee, premierMois + 3, 0),
   };
-}
-
-export function trimestreCourant(maintenant: Date = new Date()): Trimestre {
-  const { annee, mois } = moisDuPatron(maintenant);
-  return trimestre(annee, Math.floor((mois - 1) / 3) + 1);
 }
 
 export function trimestrePrecedent(t: Trimestre): Trimestre {

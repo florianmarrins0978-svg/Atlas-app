@@ -316,6 +316,8 @@ cas("une case vidée vaut null", () => {
 });
 cas("une date fausse se refuse, une vraie passe", () => {
   assert.equal(valeurDuChamp("controleTechniqueAvant", "2026-02-31").ok, false);
+  // Un treizième mois se refuse avec sa phrase : la case levait, l'écran tombait.
+  assert.deepEqual(valeurDuChamp("controleTechniqueAvant", "2026-13-01"), { ok: false, raison: "Cette date n’existe pas." });
   assert.deepEqual(valeurDuChamp("controleTechniqueAvant", "2026-11-30"), { ok: true, valeur: "2026-11-30" });
 });
 cas("le poids se lit en kilos", () => {

@@ -1,4 +1,4 @@
-import { jourDeLettre, jourIso, moisEnTitre, rangEcrit } from "@/lib/jour";
+import { jourDeLettre, jourIso, moisDuPatron, moisEnTitre, rangEcrit } from "@/lib/jour";
 
 /**
  * UNE PÉRIODE — une année (`2026`), un mois (`2026-09`) ou un jour
@@ -35,8 +35,10 @@ export function dansLaPeriode(instant: Date, periode: string): boolean {
   return jourIso(instant).startsWith(periode);
 }
 
+/** « 2026-12 » : le mois où l'on est chez le patron (`moisDuPatron`). */
 export function moisEnCours(maintenant: Date = new Date()): string {
-  return jourIso(maintenant).slice(0, 7);
+  const { annee, mois } = moisDuPatron(maintenant);
+  return `${annee}-${String(mois).padStart(2, "0")}`;
 }
 
 /** Une période venue d'une adresse, ou `null` si elle n'en est pas une. */

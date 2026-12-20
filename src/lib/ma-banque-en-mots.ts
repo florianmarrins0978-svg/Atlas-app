@@ -1,4 +1,4 @@
-import { heureDite, jourEtMois, jourIso } from "./jour";
+import { anneeSiAutre, heureDite, jourEtMois, jourIso } from "./jour";
 import type { AccordEnMots } from "./accord-bancaire";
 
 /**
@@ -129,8 +129,8 @@ export function situationDeLaBanque(banque: string | null, luLe: Date | null, ma
  * dire »*. L'année s'écrit seulement si ce n'est pas la nôtre.
  */
 export function lignesDAvant(debut: string, maintenant: Date): string {
-  const annee = debut.slice(0, 4);
-  return annee === jourIso(maintenant).slice(0, 4)
+  const annee = anneeSiAutre(debut, maintenant);
+  return annee === null
     ? `Votre banque ne donne pas les lignes d'avant le ${jourEtMois(debut)}.`
     : `Votre banque ne donne pas les lignes d'avant le ${jourEtMois(debut)} ${annee}.`;
 }
