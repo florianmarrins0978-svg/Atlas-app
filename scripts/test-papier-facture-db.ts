@@ -144,7 +144,7 @@ async function main() {
   });
 
   await essai("« Facture acquittée » pose le solde, et l'éteindre le reprend sans toucher aux acomptes", async () => {
-    const on = await basculerAcquittee(ctx, factureId, true, "2026-09-21");
+    const on = await basculerAcquittee(ctx, factureId, true, "2026-09-21", "virement");
     assert.ok(on.ok);
     assert.equal(on.reglements.length, 2);
     const solde = on.reglements.find((g) => g.solde)!;
@@ -239,7 +239,8 @@ async function main() {
   });
 
   await essai("acquittée, le papier porte le tampon ; émise, plus rien ne se pose", async () => {
-    await basculerAcquittee(ctx, factureId, true, "2026-09-21");
+    const tamponne = await basculerAcquittee(ctx, factureId, true, "2026-09-21", "cheque");
+    assert.ok(tamponne.ok, JSON.stringify(tamponne));
     const texte = texteDuPdf(await genererPdfFacturePourApercu(ctx, factureId));
     assert.ok(espace("ACQUITTÉE LE 21/09/2026").test(texte), "le tampon manque");
     await emettreFacture(ctx, factureId, MAINTENANT);
@@ -298,7 +299,7 @@ async function main() {
 
   await essai("« Facture acquittée » pose le solde d'une facture directe, remise comprise", async () => {
     await majReductionDeFacture(ctx, directe.id, "5");
-    const allume = await basculerAcquittee(ctx, directe.id, true, "2026-09-22");
+    const allume = await basculerAcquittee(ctx, directe.id, true, "2026-09-22", "virement");
     assert.ok(allume.ok, `l'interrupteur a été refusé : ${allume.ok ? "" : allume.raison}`);
     const solde = allume.reglements.find((g) => g.solde);
     // 506,00 HT − 5 % = 480,70 ; TVA 20 % sur 237,50 et 10 % sur 243,20 →

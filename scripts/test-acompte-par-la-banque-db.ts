@@ -340,7 +340,7 @@ async function main() {
     // brouillon, un règlement qui part ne laisse aucun virement confirmé sur rien.
     const nee = await getFacturePourChantier(ctx, m.chantierId);
     assert.ok(nee);
-    const allumee = await basculerAcquittee(ctx, nee.facture.id, true, AUJOURDHUI);
+    const allumee = await basculerAcquittee(ctx, nee.facture.id, true, AUJOURDHUI, "virement");
     assert.ok(allumee.ok, JSON.stringify(allumee));
     const solde = allumee.reglements.find((x) => x.solde);
     assert.equal(solde?.montant, "600.00", "le solde n'a pas été posé : le cas ne mesure rien");

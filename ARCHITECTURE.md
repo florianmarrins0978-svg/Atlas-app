@@ -42539,7 +42539,8 @@ l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
 (`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.
 
 **Le solde d'une facture partie passe par la même feuille** (sa réponse du
-19 décembre 2026, « oui même tuile ») : « Facture acquittée » l'ouvre avec
+19 décembre 2026, « oui même tuile » ; celui d'un brouillon aussi depuis le
+20 décembre, §732) : « Facture acquittée » l'ouvre avec
 « Solde » (`nomAcompte`) et le net, et la tuile note par
 `basculerAcquitteeAction`. La feuille prend ce qu'elle note (`ANoter` : un nom,
 un montant, l'action) ; l'interrupteur reste allumé le temps du choix. Le
@@ -42590,3 +42591,16 @@ raison). Apporté par une ligne, un règlement garde le montant de la ligne
 chantier ou un brouillon, quelle que soit la porte, la fermeture d'un compte
 comprise, qui efface table après table. Sur une facture émise, le virement
 reste celui de la facture. Le détail : `docs/lot-acomptes-notes.md`.
+
+## §732 : « Facture acquittée » demande le moyen avant l'envoi aussi
+
+Sa réponse du 20 décembre 2026, *« met les 4 tuiles ici aussi »*. Sur un
+brouillon, l'interrupteur écrivait le solde en virement d'office ; il ouvre
+maintenant la feuille des quatre tuiles, comme sur une facture partie, et le
+dépôt refuse un solde sans moyen dans les deux cas (`basculerAcquittee`, qui lit
+le moyen par `lireLeMoyenTouche`, la seule lecture d'une tuile ; le refus des
+autres portes, `refusDuMoyenTouche`, s'en déduit). **Allumer note ce qui reste,
+solde déjà noté compris**, comme `soldera` après l'envoi : un brouillon soldé
+dont une ligne monte s'éteint, et la tuile touchée pour le rallumer note la
+différence (la garde « pas de second solde » jetait sa réponse sans un mot).
+Éteindre retire tous les soldes. Le détail : `docs/lot-acquittee-brouillon.md`.

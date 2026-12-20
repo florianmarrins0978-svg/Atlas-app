@@ -103,8 +103,9 @@ export default function ReglementsRecus({
   carte?: boolean;
   /**
    * **La facture est partie** : « Facture acquittée » note alors le solde au
-   * relevé de TVA, avec le moyen qu'il touche (sa demande du 23 octobre 2026,
-   * `appli/facture-acquittee.html`).
+   * relevé de TVA (sa demande du 23 octobre 2026,
+   * `appli/facture-acquittee.html`). Partie ou non, avec le moyen qu'il touche
+   * (20 décembre 2026).
    *
    * L'interrupteur était fermé sur une facture arrêtée depuis le 22 septembre ;
    * l'assurance d'un client qui réclame la facture acquittée l'a rouvert, et
@@ -373,9 +374,10 @@ export default function ReglementsRecus({
           *« Fait qlqc de plus jolie pour choisir le mode de règlement »*, puis
           *« Très bien code ça »* devant la planche. Quatre tuiles avec leur
           dessin, dans la coquille de toutes les feuilles (`BottomSheet`).
-          **Le solde d'une facture partie y passe aussi** — sa réponse du
-          19 décembre 2026, *« oui même tuile »* : les pastilles de « Facture
-          acquittée » étaient le seul autre choix du moyen de l'écran. */}
+          **Le solde y passe aussi** : celui d'une facture partie, sa réponse
+          du 19 décembre 2026, *« oui même tuile »* (les pastilles de « Facture
+          acquittée » étaient le seul autre choix du moyen de l'écran) ; celui
+          d'un brouillon, *« met les 4 tuiles ici aussi »*, le 20 décembre. */}
       <BottomSheet open={enChoix !== null} onBackdropClick={() => choisir(null)}>
         {enChoix && (
           <div data-atlas="feuille-du-moyen">
@@ -491,18 +493,19 @@ export default function ReglementsRecus({
           aria-label="Facture acquittée"
           data-atlas="facture-acquittee"
           disabled={enCours}
-          // **Le moyen se touche, il ne se suppose pas.** Le relevé de TVA lit
-          // ce règlement : un « virement » posé d'office sur un chèque serait
-          // une donnée inventée (`CLAUDE.md` §4). Le solde part à la tuile.
+          // **Le moyen se touche, il ne se suppose pas**, partie ou non (sa
+          // réponse du 20 décembre 2026, « met les 4 tuiles ici aussi ») : le
+          // relevé de TVA et le PDF lisent ce règlement, un « virement » posé
+          // d'office sur un chèque serait une donnée inventée (`CLAUDE.md` §4).
           onClick={() => {
-            if (emise && !acquittee) {
+            if (!acquittee) {
               choisir({
                 nom: nomAcompte({ solde: true, libelle: null, acompteRang: null }, promesseDuDevis.acomptes),
                 montant: net,
                 solde: true,
                 noter: (m) => basculerAcquitteeAction(factureId, true, m),
               });
-            } else void appliquer(basculerAcquitteeAction(factureId, !acquittee));
+            } else void appliquer(basculerAcquitteeAction(factureId, false));
           }}
           className="relative h-7 w-[46px] flex-none rounded-full"
           style={{ backgroundColor: allume ? colors.rust : colors.line }}

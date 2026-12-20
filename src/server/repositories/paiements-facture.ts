@@ -12,12 +12,14 @@ import {
   type Paiement,
 } from "../../lib/exigibilite-tva";
 import {
+  lireLeMoyenTouche,
   refusDuMoyenTouche,
   estUnMoyenDePaiement,
   netAPayer,
   refusDeLaSaisie,
   refusDuReglementRecu,
   type MoyenDePaiement,
+  type MoyenPropose,
   type ReglementRecu,
 } from "../../lib/acomptes-facture";
 import { echeancierDevis, type LigneAcompte } from "../../lib/acomptes-devis";
@@ -1081,16 +1083,18 @@ export async function porterLesAcomptesNotes(
 }
 
 /**
- * « Facture acquittée » : allumé, le solde est compté reçu à la date du jour ;
- * éteint, ce solde-là repart. Les acomptes saisis à la main ne bougent pas.
- * Un solde n'est posé que s'il reste quelque chose à recevoir.
+ * « Facture acquittée » : allumé, ce qui reste est compté reçu à la date du
+ * jour, avec le moyen qu'il a TOUCHÉ ; éteint, les soldes repartent. Les
+ * acomptes saisis à la main ne bougent pas. Un solde n'est posé que s'il
+ * reste quelque chose à recevoir.
  *
  * **Sur une facture déjà partie aussi** — sa demande du 23 octobre 2026
  * (`appli/facture-acquittee.html`) : l'assurance du client veut la facture
  * acquittée, et c'est sur la facture qu'il la cherche. Elle est alors au
  * relevé de TVA : le solde passe par `soldera`, la même porte que Terminés,
- * avec le moyen qu'il a TOUCHÉ (rien n'est supposé, le relevé le lit), et
- * l'éteindre retire ce solde en gardant sa trace (`retirerPaiement`).
+ * et l'éteindre retire ce solde en gardant sa trace (`retirerPaiement`).
+ * Avant l'envoi, le moyen se touche aussi (20 décembre 2026) : rien n'est
+ * supposé, le PDF l'imprime.
  */
 export async function basculerAcquittee(
   ctx: Ctx,
@@ -1099,15 +1103,25 @@ export async function basculerAcquittee(
   aujourdHui: string,
   moyen?: MoyenDePaiement
 ): Promise<{ ok: true; reglements: ReglementEnregistre[] } | { ok: false; raison: string }> {
+  // **Allumer note un solde, et son moyen se touche, partie ou non** (sa
+  // réponse du 20 décembre 2026, « met les 4 tuiles ici aussi ») : le PDF
+  // l'imprime dans « Montants versés », le relevé le lit. `touche` est nul
+  // pour éteindre, et seulement pour éteindre.
+  let touche: MoyenPropose | null = null;
+  if (allumee) {
+    const lu = lireLeMoyenTouche(moyen);
+    if (!lu.ok) return lu;
+    touche = lu.moyen;
+  }
   const statut = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [f] = await tx.select({ statut: factures.statut }).from(factures).where(eq(factures.id, factureId)).limit(1);
     return f?.statut ?? null;
   });
-  if (statut === "emise") return basculerAcquitteeEmise(ctx, factureId, allumee, aujourdHui, moyen);
+  if (statut === "emise") return basculerAcquitteeEmise(ctx, factureId, touche, aujourdHui);
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
-    if (!allumee) {
+    if (touche === null) {
       // Par la porte de tout retrait : le virement qui apportait le solde
       // redevient une question, au lieu de rester confirmé sur rien.
       const soldes = await tx
@@ -1117,15 +1131,19 @@ export async function basculerAcquittee(
       for (const solde of soldes) await retirerPaiementDans(tx, ctx, solde.id);
       return { ok: true as const, reglements: await lireReglements(tx, factureId) };
     }
+    // Ce qui reste, solde déjà noté compris, comme `soldera` après l'envoi : un
+    // brouillon soldé dont une ligne a monté s'éteint, et la tuile touchée pour
+    // le rallumer note la différence (revue du 20 décembre 2026 ; la garde
+    // « pas de second solde » jetait sa réponse sans un mot).
     const deja = await lireReglements(tx, factureId);
     const reste = netAPayer(garde.facture.totalTtc, deja);
-    if (Number(reste) > 0 && !deja.some((g) => g.solde)) {
+    if (Number(reste) > 0) {
       await tx.insert(paiementsFacture).values({
         entrepriseId: ctx.entrepriseId,
         factureId,
         datePaiement: aujourdHui,
         montant: reste,
-        moyen: "virement",
+        moyen: touche,
         solde: true,
         origine: "saisi",
       });
@@ -1137,14 +1155,12 @@ export async function basculerAcquittee(
 async function basculerAcquitteeEmise(
   ctx: Ctx,
   factureId: string,
-  allumee: boolean,
-  aujourdHui: string,
-  moyen: MoyenDePaiement | undefined
+  touche: MoyenPropose | null,
+  aujourdHui: string
 ): Promise<{ ok: true; reglements: ReglementEnregistre[] } | { ok: false; raison: string }> {
   const relire = () => withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireReglements(tx, factureId));
-  if (allumee) {
-    if (!moyen || !estUnMoyenDePaiement(moyen)) return { ok: false, raison: "Choisissez comment le client a payé." };
-    const r = await soldera(ctx, factureId, aujourdHui, moyen);
+  if (touche !== null) {
+    const r = await soldera(ctx, factureId, aujourdHui, touche);
     if (!r.ok) return r;
     return { ok: true, reglements: await relire() };
   }
