@@ -225,6 +225,8 @@ Ils existent dès maintenant, indépendamment du logo.
 Ce sont des règles pures, à écrire dans la relecture de la réponse du modèle.
 **Elles touchent au devis : niveau 3, donc une batterie, avec ton « oui ».**
 
+**Les cinq sont corrigés le 17 décembre 2026** (`docs/lot-photo-d-un-devis.md`). Les trois premiers d'abord ; l'accent et le papier crème le soir, sur ta réponse « Photo pas besoin de planche ». Le papier n'est pas blanchi avant la lecture : un fond clair lu sur une photo n'est simplement pas repris, et tu gardes le tien.
+
 ---
 
 ## 6. Ce qui n'a pas pu être éprouvé ici

@@ -343,7 +343,7 @@ const MARQUEURS_PUBLICS = [
  * l'Hôpital SAS » sont des entreprises, et rangées chez les services publics
  * elles auraient reçu les règles de Chorus Pro.
  */
-const FORMES_DE_SOCIETE = ["sarl", "sas", "sasu", "sa", "eurl", "sci", "scp", "snc", "ei", "eirl", "scop", "gaec"];
+export const FORMES_DE_SOCIETE = ["sarl", "sas", "sasu", "sa", "eurl", "sci", "scp", "snc", "ei", "eirl", "scop", "gaec"];
 
 /**
  * LES TROIS LISTES DE SES CLIENTS — sa demande du 22 octobre 2026 : les

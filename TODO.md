@@ -392,7 +392,14 @@ Sa demande : *« Et si le client veut reprendre exactement le modèle de son dev
 | la limite à lui dire | la disposition (où vont client, tableau, totaux) ne se reprend pas : un seul gabarit, celui des mentions obligatoires |
 | avant de coder | la maquette sur le vrai écran « L'allure de mes devis », donc un serveur de démonstration ici : son « oui ». Puis la lecture éprouvée avec des crédits OpenAI ou sur son espace avec Claude. `TYPOGRAPHIES` sert le PDF : niveau 3 (devis), batterie avec son « oui » |
 
-## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : NON CORRIGÉ, NIVEAU 3, ATTEND SON « OUI »
+## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : BAS DE PAGE, IBAN, PAPIER ET ACCENT CORRIGÉS, LA BATTERIE ATTEND SON « OUI »
+
+**Codé le 16 décembre 2026, repris le 17 après la revue indépendante**, sur sa consigne *« s'il y a d'autres problèmes, corrige-les »* : les moyens de paiement lus se rangent dans l'un de ses trois choix (`moyenAccepteLu`), et `normaliserConditions` n'écrit rien d'autre, d'où que ça vienne (la photo, l'assistant, l'écran) : un IBAN ne passe donc jamais. Le bas de page refuse les coordonnées d'une entreprise (numéro de compte, SIREN, téléphone, e-mail, voie, code postal, forme de société en capitales) et la mention de franchise (`citeLaFranchise`), et l'écran le dit ; « Page 1 » tombe sans bruit. Rouge d'abord dans six suites, puis vert ; joué sous `atlas_app` (`scripts/test-allure-photo-db.ts`) et au doigt (`scripts/eprouver-photo-du-devis.mts`). `docs/lot-photo-d-un-devis.md`, `ARCHITECTURE.md` §736. **Le papier et l'accent, corrigés le 17 décembre sur son « Photo pas besoin de planche »** : un fond clair lu sur une photo ne se reprend pas (`fondClair`), et l'accent se fonce jusqu'au plus faible contraste que l'écran propose (`accentLisible`, `CONTRASTE_ACCENT_MINIMAL`) ; l'écran le dit. Rouge d'abord, puis vert, en base et au doigt.
+
+**Reste ouvert, à lui de trancher** :
+
+- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ».
+- **ce que d'anciennes photos ont déjà écrit reste en base** : un IBAN ou une adresse d'un autre dans ses moyens de paiement ou son bas de page. Aucune migration : rien ne distingue son propre IBAN de celui d'un autre. L'écran des conditions montre une ancienne valeur de paiement en pastille de plus (`ConditionsClient.tsx`) ; son bas de page, lui, se relit sur l'écran des conditions. Pas vérifié sur sa base.
 
 Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
 
@@ -402,12 +409,20 @@ Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant T
 | un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
 | « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
 | bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
-| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | foncer l'accent jusqu'au contraste (il sert de couleur de TEXTE, `document-commun.ts`) |
+| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | **fait le 17 décembre** : foncé, ou éclairci sur un fond sombre, jusqu'au plus faible contraste que l'écran propose (2,5, pas 3 : le doré de ses devis est à 2,9), à l'écriture (`accentLisible`, `reprendreAllureLue`) |
 | police nommée | 0 sur 25 : « nom : null » dans les 100 réponses, la consigne exige la certitude | voir l'entrée « La photo reprend la police » |
 
 Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
 
 **Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : son solde se lit sur la page « Billing » de son compte OpenAI, et il est commun à toutes les clés de l'organisation. **`npm run verifier:ia -- --reseau` ne le voit pas** (je l'avais conseillé, à tort) : pour la transcription, il ne demande que `/v1/models`, qui répond 200 sans crédit (vérifié avec la clé de l'agent, compte vide). ~~À corriger dans `scripts/verifier-ia.ts` (un appel qui consomme, le plus petit possible, et `insufficient_quota` dit en clair), niveau 2, lot à part.~~ **Fait le même jour** (`70cc32b23`) : le contrôle demande une réponse au fournisseur de l'appli, qui consomme, et lit son refus comme l'appli.
+
+## ⏳ `test-agent-gestes` EST AU PLAFOND DU LIMITEUR (17 décembre 2026)
+
+Trouvé en y ajoutant un cas : la suite confirme trente propositions par minute sur la même entreprise, et `LIMITES.confirmationProposition` en permet trente. Une de plus et un test VOISIN rougit sur « Trop de tentatives », sans rien dire de la cause. Le cas des moyens de paiement groupe donc ses deux propositions en une confirmation. **À faire** : que la suite tienne son budget sans dépendre de son nombre de cas (une entreprise par domaine de gestes, par exemple), lot à part, niveau 2.
+
+## ✅ L'ÉCRAN DE L'ALLURE NE DIT PLUS « ÉMETTEUR », QUE LE DEVIS N'IMPRIME PLUS (17 décembre 2026) : CORRIGÉ, DANS LE LOT DE LA PHOTO
+
+Vu avec `npm run voir -- /reglages/documents/allure --large`, après le lot de la photo. L'aide de la couleur d'accent disait *« Les intitulés « Émetteur » et « Client », et la remise quand il y en a une. »* (`src/app/reglages/documents/allure/AllureClient.tsx:548`), et l'aperçu écrivait « ÉMETTEUR et CLIENT » (`src/app/reglages/documents/pieces.tsx:431`). Le devis n'imprime plus « ÉMETTEUR » depuis le 25 août 2026 (`document-commun.ts:1704`) ; l'accent y écrit « CLIENT », « LIEU DES TRAVAUX », la remise et le tampon (`titrePartie`). **Corrigé sur son « Fait les corrections »** : l'aide dit « Les intitulés « Client » et « Lieu des travaux », et la remise quand il y en a une. », l'aperçu « CLIENT et LIEU DES TRAVAUX », aux mêmes places. Regardé avec `npm run voir -- /reglages/documents/allure --large` ; les 9 suites navigateur qui ouvrent `/reglages/documents` sont vertes.
 
 ## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
@@ -506,7 +521,7 @@ puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
 indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
 hors du lot qui l'a relevé.
 
-## ⏳ TROIS IMPORTS MORTS DANS `src/server/pdf/document-commun.ts` : LE RETRAIT ATTEND SA BATTERIE (16 décembre 2026)
+## ⏳ TROIS IMPORTS MORTS DANS `src/server/pdf/document-commun.ts` : RETIRÉS DANS LE LOT DE LA PHOTO, LA BATTERIE ATTEND SON « OUI » (16 décembre 2026)
 
 `lignesParBloc`, `tauxLisible` et `totauxAvecReduction` y sont importés de
 `src/lib/reduction-devis.ts` et jamais employés (le lint le dit). Les retirer ne

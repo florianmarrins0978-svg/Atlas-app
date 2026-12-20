@@ -259,12 +259,17 @@ function depuisTSL(t: number, s: number, l: number): string {
  * **Et elle ne descend jamais en dessous de ce qu'on lui demande** : faute de
  * trouver, elle rend la couleur d'origine plutôt qu'une valeur extrême — un
  * signal délavé qui aurait « passé le seuil » ne dit plus rien.
+ *
+ * **La borne ne se lit que du côté où l'on va** (17 décembre 2026) : une
+ * couleur qui part déjà du bout opposé, du blanc qu'on fonce, s'arrêtait au
+ * premier pas et sortait telle quelle, blanche sur du blanc. Un accent lu sur
+ * la photo d'un devis peut être celui-là (`accentLisible`).
  */
 export function detacher(base: string, contre: string[], seuil: number, sens: 1 | -1): string {
   const [t, s, l0] = versTSL(base);
   for (let i = 0; i <= 200; i++) {
     const l = l0 + sens * i * 0.005;
-    if (l < 0.02 || l > 0.98) break;
+    if ((sens < 0 && l < 0.02) || (sens > 0 && l > 0.98)) break;
     const essai = depuisTSL(t, s, l);
     if (Math.min(...contre.map((c) => contraste(essai, c))) >= seuil) return essai;
   }

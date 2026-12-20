@@ -14477,8 +14477,9 @@ Ce n'est pas une précaution : c'est la règle, et `test-allure-pdf.ts` la tient
 Il peut mettre **n'importe quelle** couleur de fond, c'est sa décision. Lui
 offrir un second réglage pour l'encre ne ferait que déplacer le piège d'un
 cran : un fond nuit avec une encre noire donne un devis illisible, et il ne
-s'en apercevrait qu'à l'impression, chez son client. `encreSurFond` tranche
-sur la luminosité perçue, et la même fonction sert l'écran et le PDF.
+s'en apercevrait qu'à l'impression, chez son client. `encreSurFond` prend
+l'encre qui se lit le mieux, mesurée par le contraste des chartes (`fondClair`,
+§736), et la même fonction sert l'écran et le PDF.
 
 ### Les polices sont RÉDUITES dans le dépôt, et embarquées ENTIÈRES
 
@@ -43043,3 +43044,86 @@ facture qui les reprend naît au-delà de son total, et son envoi la refuse
 chantier rangé dans Terminés (`ListeTermines.tsx`) : la même pièce
 (`AcomptesDuChantier`), dépliée d'abord, au-dessus de « Créer la facture ». Le
 détail : `docs/lot-acomptes-quatrieme-et-plafond.md`.
+## §736 : Ce qui s'écrit dans ses réglages depuis un texte lu passe par la règle de la case qu'il remplit
+
+**Le défaut (16 décembre 2026, `docs/essais-photo-reprend-le-logo.md` §5).**
+La photo d'un devis écrivait dans ses réglages ce que le modèle lisait : sur 25
+vrais documents, 8 bas de page portaient le SIRET, l'adresse ou le RCS du
+document photographié, 5 lignes de paiement un IBAN. Ses devis auraient imprimé
+l'identité d'un autre, et ses clients payé sur le compte d'un autre.
+
+**La décision.** Une case qui a une règle la tient là où TOUT s'écrit, pas sur
+l'écran qui la montre. Les moyens de paiement sont trois choix depuis sa
+décision du 18 septembre 2026 ; seules les pastilles le tenaient, et la photo
+comme l'assistant écrivaient du texte libre. `moyenAccepteLu`
+(`src/lib/modalites-paiement.ts`) range un texte dans l'un des trois ou dans
+aucun ; `normaliserConditions` (`src/lib/conditions-documents.ts`), seule porte
+de `mettreAJourEntreprise`, n'écrit pas le reste. L'assistant le DIT
+(`regler_documents`, un conflit qui nomme les trois choix) au lieu d'annoncer
+« appliqué » un réglage qui n'a pas bougé.
+
+**Le bas de page reste un texte libre**, c'est le sien. La photo seule en
+retire ce qui appartient à une entreprise (`lire-allure-devis.ts`) : un numéro
+de compte, un SIREN, un téléphone, un e-mail, une voie, un code postal, une
+forme de société en capitales, et la mention de franchise, qui suit son réglage
+de TVA. Les listes sont reprises, jamais recopiées : les voies de l'import des
+pièces (`VOIES`), les formes de société de la civilité (`FORMES_DE_SOCIETE`),
+le téléphone et l'e-mail de la dictée, la franchise par `citeLaFranchise`
+(`src/lib/franchise-tva.ts`), confrontée à la phrase que Cause imprime.
+
+**Écarté.** `estUneEntreprise` sur le bas de page : faite pour un NOM, sa liste
+porte « sa », « ei », « ville », « entreprise », et « à bientôt pour sa
+réalisation » serait tombé. `communeDeLAdresse` pour le code postal : faite pour
+un champ d'adresse, elle rend le dernier morceau après une virgule. Une
+migration des valeurs déjà écrites par d'anciennes photos : rien ne distingue
+son propre IBAN de celui d'un autre (`TODO.md`). Un nom d'entreprise nu au bas
+de page ne se reconnaît pas : à lui de dire si la photo doit encore reprendre
+le bas de page.
+
+**Trouvé en chemin.** La lecture d'une pièce importée reconnaissait la franchise
+par « 293 B » seul (`import-pieces.ts`) : à partir du 1er janvier 2027, la
+mention cite le CIBS, et le HT d'une pièce en franchise serait resté inconnu.
+Elle passe par `citeLaFranchise`. `docs/lot-photo-d-un-devis.md`.
+
+**Le papier et l'accent, sur son « Photo pas besoin de planche » du 17 décembre
+2026.** Le même banc lisait le papier BLANC crème ou gris sur 5 photos sur 7,
+et 13 à 14 accents sur 25 se perdaient sur leur fond ; or l'accent écrit sur le
+devis « CLIENT », « LIEU DES TRAVAUX », la remise et le tampon
+(`document-commun.ts`, `titrePartie`). Trois règles pures :
+
+- **une seule mesure du « clair »** (`fondClair`, `allure-documents.ts`) :
+  le fond où l'encre sombre se lit mieux que la claire, au contraste des
+  chartes. L'ancienne luminosité pesée à part donnait l'encre claire sur un
+  vert vif (1,2 pour 1) : sur une grille de 5 832 fonds, 1 652 changent d'encre,
+  tous pour une plus lisible, le pire passe de 1,24 à 4,08, et aucune teinte
+  proposée ni fond de charte ne bouge ;
+- **la photo ne pose qu'un fond sombre** (`lire-allure-devis.ts`) : un fond
+  clair n'est pas repris, sans bruit, comme « Page 1 ». Un fond clair teinté
+  exprès non plus, et c'est voulu : une feuille rose pâle et une feuille
+  blanche sous une lampe chaude ont la même couleur sur une photo, une seule
+  des 26 pages essayées en portait un, et se tromper dans l'autre sens
+  repeindrait tous ses devis ;
+- **un accent se lit sur le fond qui s'imprimera** (`accentLisible`) : il se
+  fonce sur un fond clair, s'éclaircit sur un sombre, sa teinte gardée, par
+  `detacher` des chartes. Le seuil n'est pas choisi : c'est le plus faible
+  contraste que l'écran propose lui-même (`CONTRASTE_ACCENT_MINIMAL`, le doré
+  sur le gris clair, vers 2,5 pour 1), donc aucune paire proposée ne bouge. Les
+  3 pour 1 de la norme auraient foncé le doré sur son propre papier (2,9). La
+  mesure se fait à l'écriture (`reprendreAllureLue`), seule à connaître le fond
+  qui s'imprimera ; la lecture rend donc ses réserves en liste, et la phrase de
+  l'écran se compose là.
+
+**`detacher` lisait sa borne des deux côtés** (`chartes.ts`) : une couleur qui
+partait déjà du bout opposé, du blanc qu'on fonce, s'arrêtait au premier pas et
+sortait blanche sur du blanc, sans un mot. La borne ne se lit plus que du côté
+où l'on va. Sur 131 072 appels comparés, 16 changent, tous du noir ou du blanc
+purs, et les huit chartes sont identiques au caractère près ; une couleur du
+planning choisie noire sur une apparence sombre se voit désormais, comme sa
+règle le promettait (`variablesDesEtats`).
+
+**Écarté** : blanchir la photo avant de la lire, comme le banc. Il faut trouver
+la feuille, ce qui échoue sur une table claire (même document, étape 3), et
+cela changerait la lecture de tout le reste. Reconnaître un papier à sa faible
+couleur : le rose pâle et le crème d'une lampe se recouvrent, et un seuil s'y
+inventerait. Appliquer l'accent lisible au nuancier : il voit l'aperçu de ce
+qu'il choisit, c'est sa décision.

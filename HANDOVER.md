@@ -79,6 +79,17 @@
 - **le tiroir « Annuler » garde masqué ce qu'il écrit**, jusqu'à la réponse de chaque écriture (`useRetraits`, `enEcriture`) : un écran qui garde sa liste en état la retire lui-même dans `valider`, avant de rendre la main, sans quoi la ligne reparaît ;
 - **le bouton s'appelle « Modifier la facture »** et l'écran « Facture » (sa réponse du 17 décembre). Pour faire quitter une case, une planche clique le titre de l'écran (`h1`), jamais son mot ;
 - **les règlements reçus se comparent au total à l'envoi**, par une seule règle (`refusDesReglementsAuDelaDuTotal`, `src/lib/acomptes-facture.ts`) que l'envoi (`emettreDansLaBase`) et la facture électronique appellent. Un refus neuf de l'envoi se rend par sa classe d'erreur, ajoutée aux deux `catch` de `src/app/chantiers/[id]/facture/actions.ts` : sans elle, l'écran dit « La facture n'a pas pu être envoyée. » (vu rouge au navigateur).
+## UN TEXTE LU NE S'ÉCRIT DANS SES RÉGLAGES QUE PAR LA RÈGLE DE SA CASE (17 décembre 2026)
+
+`ARCHITECTURE.md` §736, `docs/lot-photo-d-un-devis.md`. Avant d'y toucher :
+
+- **Les moyens de paiement sont trois valeurs, en base comme à l'écran.** `normaliserConditions` n'écrit pas un texte que `moyenAccepteLu` ne range pas : un geste qui écrit autre chose ne fait RIEN, sans erreur. Une porte nouvelle qui écrit les moyens le dit à l'écran, comme l'assistant (`regler_documents`).
+- **Une valeur libre d'avant reste en base** et s'affiche en pastille de plus (`ConditionsClient.tsx`) ; la toucher la range dans l'un des trois choix.
+- **Ce que la photo retire du bas de page vit dans `lire-allure-devis.ts`** ; les listes viennent d'ailleurs (`VOIES`, `FORMES_DE_SOCIETE`, `TELEPHONE`, `EMAIL`, `citeLaFranchise`). Ne pas y recopier une liste.
+- **« Clair » n'a qu'une mesure, le contraste des chartes** (`fondClair`) : l'encre des documents, le sens où l'accent se corrige et le papier que la photo ne reprend pas en dépendent. Ne pas réécrire une luminosité pesée à part : c'est elle qui posait l'encre claire sur un vert vif.
+- **La photo ne reprend pas un fond clair** (le papier), et **l'accent se mesure à l'écriture** (`reprendreAllureLue`), contre le fond qui s'imprimera. La lecture rend donc ses réserves en LISTE (`reserves`) ; la phrase de l'écran se compose à l'écriture. Une réserve neuve s'ajoute à la liste, jamais à une phrase.
+- **Le seuil de l'accent se calcule sur les teintes de l'écran** (`CONTRASTE_ACCENT_MINIMAL`). Une teinte proposée plus pâle que le doré le ferait baisser : c'est voulu, l'écran ne peut pas offrir moins lisible que ce que la photo accepte.
+- **Le geste se rejoue** : `npx tsx scripts/eprouver-photo-du-devis.mts` (serveur de développement, faux modèle ; la version bâtie refuse un modèle détourné).
 
 ## `pdf-lib` EST `@cantoo/pdf-lib`, SOUS LE MÊME NOM (17 décembre 2026)
 
@@ -6065,7 +6076,7 @@ Nouvelle brique, sur l'écran Réglages → Documents. Avant d'y toucher :
 | | |
 |---|---|
 | **La lecture vit dans un service** | `src/server/ai/services/lire-allure-devis.ts`. `lireReponseAllure` est PURE et éprouvée sans clé (`scripts/test-lecture-allure-devis.ts`) ; `lireAllureDevis` appelle le fournisseur de vision — **non vérifié ici**, à jouer sur son espace avec sa clé, comme la dictée |
-| **L'action fusionne, elle n'écrase pas** | `reprendreAllurePhotoAction` (`actions.ts`) : un champ non lu (`null`) laisse la valeur d'avant. On ne pose une police que sur une famille reconnue ; une couleur mal lue vaut `null` ; un acompte hors bornes tombe |
+| **La photo fusionne, elle n'écrase pas** | `reprendreAllureLue` (`lire-allure-devis.ts`, appelée par `reprendreAllurePhotoAction`) : un champ non lu (`null`) laisse la valeur d'avant. On ne pose une police que sur une famille reconnue ; une couleur mal lue vaut `null` ; un acompte hors bornes tombe |
 | **Le logo n'est JAMAIS repris** | un modèle décrit une image, il ne la découpe pas. La réserve le dit toujours — ne pas « améliorer » ça en croyant reprendre le logo |
 | **La photo passe par la porte unique** | `preparerPhotoEntrante`, comme le logo : métadonnées GPS retirées avant tout envoi |
 | **Vu à l'écran** | `npx tsx scripts/capture-documents-photo.mts <dossier>` (serveur bâti + connecté). Le `next dev` de ce conteneur ne découvre pas les routes — servir une version **bâtie** (`next build` + `next start`, `ATLAS_PROFIL=banc AUTH_TRUST_HOST=true`) |

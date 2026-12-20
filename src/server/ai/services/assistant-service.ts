@@ -13,6 +13,7 @@ import { enregistrerPropositions } from "../../repositories/propositions-ia";
 import { logger } from "../../logger";
 import { horsPerimetre, REPONSE_HORS_PERIMETRE } from "../../../lib/perimetre-assistant";
 import { nouveauRegistre, piecesCitees, rangerLesPieces, type PieceJointe } from "../../../lib/pieces-de-l-assistant";
+import { MOYENS_ACCEPTES } from "../../../lib/modalites-paiement";
 
 export type MessageAssistant = { role: "user" | "assistant"; contenu: string };
 
@@ -147,7 +148,8 @@ CE QUE TU SAIS FAIRE DE PLUS, depuis le 27 août 2026 :
   "dernierJour", "motif" facultatif). Une absence retire de la place au planning comme un chantier :
   ne devine JAMAIS une date, demande-la.
 - RÉGLER LES DOCUMENTS ("regler_documents") : "validiteJours", "acomptePourcent",
-  "delaiPaiementJours", "moyensPaiement", "rappelerPenalites", "textePied". LIS D'ABORD
+  "delaiPaiementJours", "moyensPaiement" (${MOYENS_ACCEPTES.map((m) => `"${m.valeur}"`).join(" ou ")}, rien
+  d'autre), "rappelerPenalites", "textePied". LIS D'ABORD
   LireReglagesDocuments : ne mets dans la proposition que ce qui CHANGE : un réglage renvoyé à
   l'identique n'apprend rien, et un réglage oublié s'imprime chez ses clients.
 - COMPOSER LA FICHE D'ENTRETIEN : "ajouter_prestation_entretien" ("famille", "libelle"), et
