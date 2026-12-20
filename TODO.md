@@ -1,5 +1,16 @@
 # Prochaines tâches
 
+## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : À LUI DE TRANCHER, PUIS PLANCHE, PUIS CODE
+
+`docs/dossier-sans-banque.md`. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »*
+
+| | |
+|---|---|
+| mesuré le 20 décembre | sans banque, la vente et son chèque noté entrent au dossier (FEC VT et BQ) ; **le ticket saisi dans Ma TVA n'entre nulle part** (ni FEC, ni onglet Achats, ni PDF) : un achat n'a de chemin que par sa ligne de banque |
+| lu, pas vu à l'écran | « Pour mon comptable » remplace tout le dossier en cours par « Aucune banque reliée » (`DossierEnCours.tsx`) ; chez sa comptable, la rangée Achats ne lit que la banque, et Ventes jette les factures d'avant payées pendant le dossier |
+| à lui | A (« Payé en espèces ? » seul, la dette au fournisseur reste ouverte jusqu'à la banque ou au relevé de sa comptable), recommandée, ou B (« Payé comment ? » à chaque ticket) ; le serveur de développement pour figer son écran et poser la planche |
+| à coder ensuite (niveau 3) | la pièce seule source de l'achat, la banque ne fait que la payer (401 contre 512), comme les ventes depuis §705 ; une ligne reliée à un ticket déjà au FEC d'un dossier arrêté n'écrit jamais la charge une seconde fois (le même critère que le règlement retiré, §740) |
+
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
 
 `ARCHITECTURE.md` §735, `docs/lot-acomptes-notes.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.
