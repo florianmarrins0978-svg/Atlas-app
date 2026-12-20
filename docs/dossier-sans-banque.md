@@ -1,0 +1,78 @@
+# Le dossier comptable se remplit sans banque
+
+Sa règle du 20 décembre 2026 :
+
+> « Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se
+> remplir manuellement. »
+
+Elle prolonge celle du 14 décembre (`ARCHITECTURE.md` §705) : *« on ne peut pas
+avoir des documents qui ne se remplissent pas si on en remplit certains à la
+main, ils doivent tous se suivre »*. Elle touche tous les artisans : sans le
+contrat avec le prestataire bancaire (`docs/A-FAIRE.md` §13), seul le
+propriétaire de l'application peut relier une banque.
+
+## Ce qui se remplit aujourd'hui sans banque, mesuré
+
+Mesure du 20 décembre, sur la base de cette session : une entreprise sans
+banque, une facture de 1 200 € payée par chèque, un ticket Leroy Merlin de
+120 € saisi dans Ma TVA, puis le dossier composé comme à l'arrêt
+(`composerLeDossier`).
+
+| | entre au dossier ? | preuve |
+|---|---|---|
+| la facture | oui : registre, Excel Ventes, FEC (VT, 411, 706, 44574) | la mesure |
+| son chèque noté | oui : FEC (BQ, 5112 contre 411, la TVA passe de 44574 à 44571) | la mesure, §705 |
+| le ticket saisi dans Ma TVA | **non** : ni au FEC, ni à l'onglet Achats (son en-tête seul), ni au PDF | la mesure |
+| son écran « Pour mon comptable » | **non** : sans ligne de banque, le dossier en cours est remplacé par « Aucune banque reliée », et « Voir le dossier » n'existe pas (seul « Arrêter mon dossier ici » mène à l'aperçu) | `DossierEnCours.tsx:127` et `:159`, `ArretDuDossier.tsx` ; vu à l'écran, figé le 20 décembre |
+| chez elle, le dossier en cours | ventes émises pendant le dossier oui (« 3 factures. ») ; **achats non** (« Aucune pièce pour l'instant. » : sa rangée ne lit que les lignes de banque) ; **factures d'avant payées pendant non** | `rangsDuDossierEnCours`, `dossierEnCoursDuClient` (`acces-comptables.ts`) ; vu à l'écran, figé le 20 décembre |
+
+Pourquoi : un achat n'entre au dossier que par la ligne de banque à laquelle
+son ticket est relié (`lignesDuDossier`, puis `pourLeDossier`). Un ticket seul
+n'a pas de chemin. Et un achat de Ma TVA ne sait pas comment il a été payé :
+la table `achats_tva` n'a aucun moyen de paiement.
+
+## Ce que je propose
+
+1. **Un achat saisi dans Ma TVA entre au dossier à sa date**, comme une vente :
+   la charge et sa TVA au journal des achats, la dette au fournisseur (401).
+   C'est sa règle ; il n'y a rien à choisir.
+2. **La pièce est la seule source de l'achat, la banque ne fait que le
+   payer**, comme pour les ventes depuis §705 : une ligne de banque reliée au
+   ticket écrit 401 contre 512, jamais la charge une seconde fois. Sans cela,
+   un ticket rangé en novembre puis payé par une ligne lue en décembre
+   compterait deux fois.
+3. **Son écran montre le dossier en cours même sans banque** : ses ventes, ses
+   achats, et la banque en une ligne, à relier quand il voudra.
+4. **Chez elle, les trois rangées se remplissent de la même façon** : Achats
+   et frais lit les pièces saisies, avec ou sans ligne de banque ; Ventes
+   ajoute les factures d'avant payées pendant le dossier, qui disent quand
+   elles ont été payées.
+
+## Ce qu'il tranche
+
+**Le paiement d'un achat sans banque.**
+
+- **A, recommandée.** Rien de plus à saisir, sauf « Payé en espèces ? » sur le
+  ticket. La dette au fournisseur reste ouverte jusqu'à ce que la banque, ou
+  sa comptable avec son relevé, la solde. Les espèces ne passent jamais par
+  une banque : c'est le seul moyen que rien d'autre ne dira. Rien n'est
+  inventé.
+- **B.** « Payé comment ? » sur chaque ticket (carte, espèces, chèque,
+  virement), et le dossier écrit le paiement tout de suite. Un geste de plus à
+  chaque ticket, et une date de carte qui n'est pas celle du débit.
+
+**L'apparence**, sur la planche posée sur ses vrais écrans figés (`CLAUDE.md`
+§3 bis) :
+<https://florianmarrins0978-svg.github.io/Atlas-app/soignee/dossier-sans-banque.html>.
+« Aujourd'hui » et « Proposé » chez lui, « Chez elle », puis la feuille d'un
+achat en A et en B. Figée par `appli/scripts/dossier-sans-banque/figer.mts`
+(un compte d'essai sans banque, sa comptable entrée par sa porte), composée
+par `composer.mjs` à côté.
+
+## Ce qui reste ouvert
+
+| quoi | qui le tranche |
+|---|---|
+| A ou B | lui |
+| la planche de son écran et de celui de sa comptable | lui, sur la planche |
+| le code, puis la batterie (niveau 3 : argent et FEC) | la session, puis son « oui » pour la batterie |
