@@ -105,7 +105,6 @@ export const DETTE = {
   estMotif: 2,
   familleDe: 2,
   grilleDuMois: 2,
-  jourCourt: 3,
   joursDuChantier: 2,
   lendemain: 3,
   libelleMinutes: 2,
@@ -125,7 +124,9 @@ export const DETTE = {
   nomDe: 2,
   // `nomDuMois: 2` est sorti le 19 décembre 2026 : le titre d'un mois s'écrit
   // par `moisEnTitre` et `moisEtAnnee` (`jour.ts`), les deux copies retirées.
-  normaliser: 3,
+  // `normaliser: 3` est sorti le 20 décembre 2026 : les mots d'une phrase se
+  // comparent par `normaliserEnMots` (`recherche-client.ts`), trois copies
+  // retirées, dont une seule était passée en NFKD.
   normaliserUnite: 2,
   phraseDeCeQuiManque: 2,
   phraseDuCompte: 3,
@@ -174,10 +175,10 @@ export const DETTE_LOCALE = {
   enHexa: 1,
   euros: 8,
   jetonsDe: 1,
-  jourEtMois: 1,
+  // `jourEtMois: 1` est sorti le 20 décembre 2026 : l'accueil composait son
+  // carré sous ce nom, à l'heure du serveur (`jourEnCarre`, `jour.ts`).
   jourEtMoisEnLettres: 1,
   jourIso: 2,
-  jourNumerique: 1,
   lendemain: 1,
   // `libelleDuree: 1` est sorti le 19 décembre 2026 : l'écran d'envoi écrit la
   // durée repliée par `libelleDureeCourt`, la règle de la molette.
@@ -196,7 +197,7 @@ export const DETTE_LOCALE = {
   // ne sont pas tous corrigés pour autant : trois sont la même lecture d'une
   // réponse de l'IA (`lire-ticket`, `lire-allure-devis`, `lire-croquis`),
   // inscrite à l'inventaire (`docs/doublons-et-rustines.md`).
-  normaliser: 6,
+  normaliser: 5,
   noterLecture: 1,
   prixLu: 1,
   quantiteLisible: 1,

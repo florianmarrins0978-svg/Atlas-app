@@ -12,8 +12,7 @@ import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { recuLePaiementAction } from "../actions";
-
-const majuscule = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * LE RUBAN « COMMENT » — sa planche du 2 novembre 2026, où il a répondu
@@ -126,7 +125,7 @@ export default function PaiementClient({
               <span className="transition-colors duration-200 motion-reduce:transition-none" style={{ color: pris ? colors.or : undefined }}>
                 <IconeTrait nom={icone} taille={22} />
               </span>
-              {majuscule(LIBELLES_MOYEN[m])}
+              {enCapitale(LIBELLES_MOYEN[m])}
             </button>
           );
         })}

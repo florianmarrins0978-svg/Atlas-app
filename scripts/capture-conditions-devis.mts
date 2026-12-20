@@ -12,6 +12,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { cheminDuNavigateur } from "./_navigateur.mjs";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
 
 const SORTIE = process.argv[2] ?? "/tmp/captures";
@@ -66,7 +67,7 @@ const CAS: [string, DevisPdfData][] = [
 ];
 
 const nav = await chromium.launch({
-  executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
+  executablePath: cheminDuNavigateur(),
 });
 const page = await nav.newPage({ viewport: { width: 900, height: 1180 } });
 

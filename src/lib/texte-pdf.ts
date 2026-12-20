@@ -1,3 +1,4 @@
+
 // **Aucun caractère ne doit plus jamais empêcher un devis de partir.**
 //
 // ─── Ce qu'il a vu, le 7 septembre 2026 ─────────────────────────────────────
@@ -63,6 +64,17 @@ for (const c of [
 REPERTOIRE.add("\n");
 
 /**
+ * « 1ᵉʳ », « 2ᵉ » : les lettres en exposant de `rangEcrit` (`jour.ts`, sa
+ * décision du 20 décembre 2026). Aucune des cinquante et une polices du papier
+ * (`src/server/pdf/polices/`) ne les a : il écrit « 1er », comme un document
+ * imprimé, au lieu de « 1 » ou d'une case vide.
+ */
+const EXPOSANTS: Readonly<Record<string, string>> = {
+  "\u1d49": "e",
+  "\u02b3": "r",
+};
+
+/**
  * Ce qui se REMPLACE, parce qu'un équivalent dit la même chose.
  *
  * Rien n'est ici par précaution : chaque entrée a été rencontrée, ou sort du
@@ -88,6 +100,7 @@ const REMPLACEMENTS: Readonly<Record<string, string>> = {
   "\u2192": "-",
   "\u2190": "-",
   "\u2022": "-", // • la puce, quand une police embarquée ne l'a pas
+  ...EXPOSANTS,
   "\t": " ",
 };
 
@@ -154,4 +167,13 @@ export function pourLePapier(brut: string): TextePourPapier {
 /** Le texte seul, quand l'appelant n'a rien à faire de ce qui a été retiré. */
 export function texteDuPapier(brut: string): string {
   return pourLePapier(brut).texte;
+}
+
+/**
+ * « 1ᵉʳ » devient « 1er » ; le reste du texte ne bouge pas. Ce que les polices
+ * embarquées écrivent (`policeSansExposants`, `polices-embarquees.ts`), et ce
+ * que relève la trace d'un document qui les emploie.
+ */
+export function exposantsEnLettres(texte: string): string {
+  return texte.replace(/[\u1d49\u02b3]/g, (c) => EXPOSANTS[c]);
 }

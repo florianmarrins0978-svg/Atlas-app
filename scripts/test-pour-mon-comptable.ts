@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import {
   bornesDePeriode,
-  jourEnMots,
   libellePeriode,
   libelleDansLeDossier,
   debutCouvert,
@@ -22,7 +21,6 @@ import {
   type FenetreDuDossier,
   gardeJusquAu,
   echeanceProche,
-  jourComplet,
   tailleLisible,
   tailleEtLignes,
   etatDeVerification,
@@ -49,6 +47,7 @@ import {
 import { CHARTES, contraste } from "../src/lib/chartes";
 import { ecrituresEquilibrees, type EcritureFec } from "../src/lib/fec-import";
 import { enEuros as enEurosAttendu } from "../src/lib/euros";
+import { jourDeLettre, jourEtMois } from "../src/lib/jour";
 
 // POUR MON COMPTABLE, LOT 2 — les règles du dossier, avec les chiffres de la
 // planche `appli/pour-mon-comptable.html`.
@@ -290,8 +289,8 @@ test("les noms des périodes et des jours", () => {
   assert.equal(libellePeriode("2026-T1"), "1ᵉʳ trimestre 2026");
   assert.equal(libellePeriode("2026-T4"), "4ᵉ trimestre 2026");
   assert.equal(libellePeriode("2026"), "2026");
-  assert.equal(jourEnMots("2026-10-14"), "14 octobre");
-  assert.equal(jourEnMots("2026-01-01"), "1ᵉʳ janvier");
+  assert.equal(jourEtMois("2026-10-14"), "14 octobre");
+  assert.equal(jourEtMois("2026-01-01"), "1ᵉʳ janvier");
 });
 
 // ─── Les couleurs, sur les huit chartes ──────────────────────────────────────
@@ -416,7 +415,7 @@ test("la carte prévient dans les trois mois avant l'effacement, ni avant, ni ap
 });
 
 test("le nom d'un dossier et sa taille se lisent", () => {
-  assert.equal(jourComplet("2026-01-01"), "1ᵉʳ janvier 2026");
+  assert.equal(jourDeLettre("2026-01-01"), "1ᵉʳ janvier 2026");
   assert.equal(tailleLisible(42_000), "42 Ko");
   assert.equal(tailleLisible(300), "1 Ko", "un fichier n'a jamais l'air vide");
   assert.equal(tailleLisible(3_450_000), "3,5 Mo");

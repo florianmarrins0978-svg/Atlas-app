@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import { colors, font, surPlein } from "@/lib/design-tokens";
-import { carreDeLEcheance, formule, jourEnLettres, jourEtMoisEnLettres, montantDu, nomDeLAbonnement } from "@/lib/abonnements";
+import { formule, jourEnLettres, jourEtMoisEnLettres, montantDu, nomDeLAbonnement } from "@/lib/abonnements";
+import { jourEnCarre } from "@/lib/jour";
 import { changementDeFormule, joursPerdus, memesModules, prochaineEcheance, ttcEnCentimes, type Choix } from "@/lib/changement-de-formule";
 import { enEuros, enEurosEntiers } from "@/lib/euros";
 import { changerDeFormuleAction } from "./actions";
@@ -61,7 +62,7 @@ export default function ConfirmerLeChangement({
   const aujourdhui = maintenant ? new Date(maintenant) : new Date();
   const echeanceEnCours = echeance ? new Date(echeance) : null;
   const prochaine = prochaineEcheance(changement, voulu, echeanceEnCours, aujourdhui);
-  const carre = prochaine ? carreDeLEcheance(prochaine) : null;
+  const carre = prochaine ? jourEnCarre(prochaine) : null;
   const perdus = joursPerdus(changement, echeanceEnCours, aujourdhui);
   const debitHT = changement.genre === "tout-de-suite" ? changement.debitHT : 0;
   const memeFormule = actuel.formule === voulu.formule;

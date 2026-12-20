@@ -1,7 +1,8 @@
 import type { NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
-import { jourIso, moisEnTitre, MOIS_LONGS } from "./jour";
+import { jourDeLettre, jourEtMois, jourIso, moisEnTitre } from "./jour";
+import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
 
@@ -467,7 +468,7 @@ export function libellePeriode(cle: string): string {
   let m = /^(\d{4})-(\d{2})$/.exec(cle);
   if (m) return moisEnTitre(cle);
   m = /^(\d{4})-T([1-4])$/.exec(cle);
-  if (m) return `${m[2] === "1" ? "1ᵉʳ" : `${m[2]}ᵉ`} trimestre ${m[1]}`;
+  if (m) return `${rangDuTrimestre(Number(m[2]))} ${m[1]}`;
   return cle;
 }
 
@@ -482,7 +483,7 @@ export function libellePeriode(cle: string): string {
 export function libelleDansLeDossier(cle: string, debutDuDossier: string): string {
   const bornes = bornesDePeriode(cle);
   const nom = libellePeriode(cle);
-  return bornes && bornes.du < debutDuDossier ? `${nom}, depuis le ${jourEnMots(debutDuDossier)}` : nom;
+  return bornes && bornes.du < debutDuDossier ? `${nom}, depuis le ${jourEtMois(debutDuDossier)}` : nom;
 }
 
 /**
@@ -504,12 +505,6 @@ export function totauxDuReleve(lignes: readonly { montant: string; sens: Sens }[
     else sorties += c;
   }
   return { entrees, sorties };
-}
-
-/** Le jour en mots courts, comme sur la planche : « 14 octobre ». */
-export function jourEnMots(jour: string): string {
-  const j = Number(jour.slice(8, 10));
-  return `${j === 1 ? "1ᵉʳ" : j} ${MOIS_LONGS[Number(jour.slice(5, 7)) - 1] ?? ""}`;
 }
 
 // ─── Le dossier en cours, son arrêt, sa garde ────────────────────────────────
@@ -679,7 +674,7 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
  */
 export function refusDExercice(a: { du: string; au: string; moisFin: number }): string | null {
   const fin = finDeLExercice(a.du, a.moisFin);
-  return a.au > fin ? `Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au ${jourComplet(fin)}.` : null;
+  return a.au > fin ? `Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au ${jourDeLettre(fin)}.` : null;
 }
 
 /** La date d'arrêt que l'écran propose : aujourd'hui, ou la fin de l'exercice s'il est passé. Le serveur l'accepte toujours. */
@@ -761,11 +756,6 @@ export function tailleLisible(octets: number): string {
 export function tailleEtLignes(octets: number, lignes: number): string {
   const compte = lignes === 0 ? "aucune ligne" : `${lignes} ${lignes > 1 ? "lignes" : "ligne"}`;
   return `${tailleLisible(octets)}, ${compte}`;
-}
-
-/** « 1ᵉʳ janvier 2026 » : le jour avec son année, pour le nom d'un dossier. */
-export function jourComplet(jour: string): string {
-  return `${jourEnMots(jour)} ${jour.slice(0, 4)}`;
 }
 
 // ─── Lot 4 : le comptable vérifie, par un lien privé ─────────────────────────

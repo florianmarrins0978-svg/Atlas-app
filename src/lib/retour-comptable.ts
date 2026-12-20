@@ -1,4 +1,4 @@
-import { jourComplet } from "./pour-mon-comptable";
+import { duJourAuJourEnEntier } from "@/lib/jour";
 
 /**
  * RENVOYER À CORRIGER — sa planche du 27 octobre 2026
@@ -60,7 +60,7 @@ export function courrielDuRetour(d: { du: string; au: string; rejetees: number }
   return {
     objet: "Votre comptable demande une correction",
     texte:
-      `Bonjour,\n\nVotre comptable vous renvoie le dossier justifié du ${jourComplet(d.du)} au ${jourComplet(d.au)} : ${lignesAReprendre(d.rejetees).replace(/\.$/, "")}.\n\n` +
+      `Bonjour,\n\nVotre comptable vous renvoie le dossier justifié ${duJourAuJourEnEntier(d.du, d.au)} : ${lignesAReprendre(d.rejetees).replace(/\.$/, "")}.\n\n` +
       "Les lignes et son mot sont dans Cause : Terminés, Pour mon comptable, Mes dossiers justifiés.\n\nCause",
   };
 }
@@ -74,7 +74,7 @@ export function messageAuComptable(d: { du: string; au: string }): { objet: stri
   return {
     objet: "Dossier justifié corrigé",
     corps:
-      `Bonjour,\n\nJ’ai repris les lignes que vous aviez rejetées dans mon dossier justifié du ${jourComplet(d.du)} au ${jourComplet(d.au)}. ` +
+      `Bonjour,\n\nJ’ai repris les lignes que vous aviez rejetées dans mon dossier justifié ${duJourAuJourEnEntier(d.du, d.au)}. ` +
       "Elles vous attendent sur le même lien.\n\nBonne journée",
   };
 }

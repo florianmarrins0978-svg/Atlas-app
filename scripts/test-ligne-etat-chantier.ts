@@ -138,7 +138,7 @@ cas("INVARIANT — la date affichée est celle qu'on lui a donnée", () => {
   // Aucun décalage de fuseau : « 2026-08-01 » ne doit jamais s'afficher
   // « 31 juillet », ce que produirait un `new Date(iso)` naïf.
   for (const [iso, attendu] of [
-    ["2026-08-01", "Samedi 1er août"],
+    ["2026-08-01", "Samedi 1ᵉʳ août"],
     ["2026-01-31", "Samedi 31 janvier"],
     ["2026-12-25", "Vendredi 25 décembre"],
   ] as const) {

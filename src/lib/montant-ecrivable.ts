@@ -40,6 +40,7 @@
 
 import Decimal from "decimal.js";
 import { chiffreCanonique, decimalesTapees } from "./chiffre-saisi";
+import { enCapitale } from "./capitale";
 
 /** Ce que `numeric(10,2)` peut contenir : huit chiffres avant la virgule. */
 export const MONTANT_MAXIMAL = 99_999_999.99;
@@ -159,7 +160,7 @@ export function lireLeNombreTape(
   ou: "sur une ligne" | "dans une case",
   maximum: number = MONTANT_MAXIMAL
 ): { ok: true; valeur: string } | { ok: false; raison: string } {
-  const Quoi = `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)}`;
+  const Quoi = `${enCapitale(quoi)}`;
   if (saisi.trim() === "") return { ok: false, raison: `Tapez ${quoi}.` };
   const lu = lireLeNombreDeLigne(saisi, maximum);
   if (lu.ok) return lu;

@@ -129,13 +129,13 @@ cas("avancer puis reculer ramène au même endroit", () => {
 cas("les libellés se lisent en français, sans jargon", () => {
   assert.equal(libellePeriode(periodeTva("mensuelle", 2026, 8)), "Août 2026");
   assert.equal(libellePeriode(periodeTva("mensuelle", 2026, 1)), "Janvier 2026");
-  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 1)), "1er trimestre 2026");
-  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 3)), "3e trimestre 2026");
+  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 1)), "1ᵉʳ trimestre 2026");
+  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 3)), "3ᵉ trimestre 2026");
 });
 
 cas("le libellé court sert le calendrier, sans l'année", () => {
   assert.equal(libelleCourt("mensuelle", 9), "Septembre");
-  assert.equal(libelleCourt("trimestrielle", 2), "2e trimestre");
+  assert.equal(libelleCourt("trimestrielle", 2), "2ᵉ trimestre");
 });
 
 // Un mois n'a pas besoin qu'on lui explique de quels mois il est fait ; un

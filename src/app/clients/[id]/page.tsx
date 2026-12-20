@@ -6,10 +6,9 @@ import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { chargerFicheClient } from "@/server/repositories/fiche-client";
 import { retourFicheClient } from "@/lib/retour-fiche-client";
-import { jourCourt } from "@/lib/documents-du-client";
 import { numeroLisible } from "@/lib/numero-lisible";
 import { nomDuDossierClient } from "@/lib/dossier-du-client";
-import { jourIso } from "@/lib/jour";
+import { dateAbregee, jourIso } from "@/lib/jour";
 import RegistresDuDossier from "./RegistresDuDossier";
 import RepartirDeCeClient from "./RepartirDeCeClient";
 import SupprimerCeClient from "./SupprimerCeClient";
@@ -310,7 +309,7 @@ export default async function FicheClientPage({
         <div className="mx-[22px] mt-3 rounded-[6px] px-4 py-3" style={{ backgroundColor: colors.card }}>
           <p className="text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }}>
             <strong style={{ color: colors.ink }}>Dernière prestation</strong>
-            {fiche.derniere.jour ? `, le ${jourCourt(fiche.derniere.jour)}` : null}
+            {fiche.derniere.jour ? `, le ${dateAbregee(fiche.derniere.jour)}` : null}
           </p>
           {fiche.derniere.comprend.length > 0 && (
             <ul className="mt-2 list-none p-0">

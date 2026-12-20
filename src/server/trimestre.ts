@@ -6,6 +6,8 @@
 // fuseau local décalerait le 1er janvier au 31 décembre pour tout l'ouest de
 // Greenwich, et rangerait une facture dans le mauvais trimestre.
 
+import { rangDuTrimestre } from "@/lib/periode";
+
 export type Trimestre = {
   annee: number;
   /** 1 à 4. */
@@ -43,11 +45,6 @@ export function trimestrePrecedent(t: Trimestre): Trimestre {
 
 export function trimestreSuivant(t: Trimestre): Trimestre {
   return t.numero === 4 ? trimestre(t.annee + 1, 1) : trimestre(t.annee, t.numero + 1);
-}
-
-/** « 1er trimestre », « 3e trimestre » : écrit ici seul, la période de TVA le prend aussi. */
-export function rangDuTrimestre(numero: number): string {
-  return `${numero === 1 ? "1er" : `${numero}e`} trimestre`;
 }
 
 export function libelleTrimestre(t: Trimestre): string {

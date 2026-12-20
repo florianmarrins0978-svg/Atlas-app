@@ -2,9 +2,9 @@ import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
 import { enEuros } from "./euros";
-import { jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
+import { duJourAuJourEnEntier, jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
 import { nombreAccorde } from "./accord";
-import { enCapitale } from "./chantier-etat";
+import { enCapitale } from "./capitale";
 import { libelleNettoye } from "./prestations-entretien";
 
 /**
@@ -90,9 +90,9 @@ export function finDeLaPeriode(periode: PeriodeContrat): string {
   return dernierJourDuMois(moisDeLaPeriode(periode).at(-1) ?? moisDeDebut(periode.debut));
 }
 
-/** « Du 1er mars 2027 au 29 février 2028 » : ce que l'écran et le PDF écrivent. */
+/** « Du 1ᵉʳ mars 2027 au 29 février 2028 » : ce que l'écran et le PDF écrivent. */
 export function periodeEnLettres(periode: PeriodeContrat): string {
-  return `Du ${jourDeLettre(periode.debut)} au ${jourDeLettre(finDeLaPeriode(periode))}`;
+  return enCapitale(duJourAuJourEnEntier(periode.debut, finDeLaPeriode(periode)));
 }
 
 /** Combien de passages une prestation fait sur la période. */
@@ -164,9 +164,9 @@ export const facturesDuContrat = {
   chaqueMois(totalHt: string, mensuel: { nombre: number; montant: string; derniere: string }): string {
     if (new Decimal(totalHt).isZero()) return "Rien à facturer.";
     if (mensuel.montant === mensuel.derniere) {
-      return `${nombreAccorde(mensuel.nombre, "facture", "factures")} de ${enEuros(mensuel.montant)} HT, le 1er de chaque mois.`;
+      return `${nombreAccorde(mensuel.nombre, "facture", "factures")} de ${enEuros(mensuel.montant)} HT, le 1ᵉʳ de chaque mois.`;
     }
-    return `${nombreAccorde(mensuel.nombre - 1, "facture", "factures")} de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1er de chaque mois.`;
+    return `${nombreAccorde(mensuel.nombre - 1, "facture", "factures")} de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1ᵉʳ de chaque mois.`;
   },
   /** Formule B : une facture par passage, à son prix. */
   apresChaquePassage(montants: readonly string[]): string {

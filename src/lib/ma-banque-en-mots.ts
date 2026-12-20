@@ -1,4 +1,4 @@
-import { FUSEAU_DU_PATRON, jourEtMois, jourIso } from "./jour";
+import { heureDite, jourEtMois, jourIso } from "./jour";
 import type { AccordEnMots } from "./accord-bancaire";
 
 /**
@@ -20,23 +20,7 @@ export function quandLaBanqueAEteLue(luLe: Date, maintenant: Date): { jour: stri
   const lu = jourIso(luLe);
   const aujourdHui = jourIso(maintenant);
   const jour = lu === aujourdHui ? "aujourd'hui" : lu === veille(aujourdHui) ? "hier" : `le ${jourEtMois(lu)}`;
-  return { jour, heure: heureDeLAtelier(luLe) };
-}
-
-/**
- * « 20 h 24 », « 8 h 05 » : l'écriture de l'heure du dépôt
- * (`pdf/fiche-securite-pdf.ts`), dans le fuseau de l'atelier.
- */
-function heureDeLAtelier(instant: Date): string {
-  const parties = new Intl.DateTimeFormat("fr-FR", {
-    timeZone: FUSEAU_DU_PATRON,
-    hour: "numeric",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(instant);
-  const h = Number(parties.find((p) => p.type === "hour")?.value ?? "0");
-  const m = parties.find((p) => p.type === "minute")?.value ?? "00";
-  return `${h} h ${m}`;
+  return { jour, heure: heureDite(luLe) };
 }
 
 /** La veille d'un jour « AAAA-MM-JJ », comptée sur le calendrier et non en heures. */

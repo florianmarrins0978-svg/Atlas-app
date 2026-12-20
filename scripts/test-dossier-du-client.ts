@@ -80,7 +80,7 @@ async function main() {
 
   await cas("le nom du fichier : le client et le jour, sans caractère que Windows refuse", () => {
     assert.equal(nomDuDossierClient("Dupont / Martin", "2026-10-22"), "Dupont Martin, 22 octobre 2026.zip");
-    assert.equal(nomDuDossierClient("  ", "2026-10-01"), "Client, 1er octobre 2026.zip");
+    assert.equal(nomDuDossierClient("  ", "2026-10-01"), "Client, 1ᵉʳ octobre 2026.zip");
   });
 
   console.log("\nLe compte rendu d'entretien en PDF");

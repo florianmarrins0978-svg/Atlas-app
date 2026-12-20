@@ -163,15 +163,16 @@ async function main() {
     );
     // Sa décision du même jour, planche `appli/lien-valable-45-jours.html`, A :
     // sous le lien, jusqu'à quand il répond, et qu'ensuite il faudra appeler.
-    // **Le premier du mois s'écrit « 1er »** (`jourLisible`, par `jour.ts`) :
-    // sans le « er », la suite tombait chaque fois que le quarante-cinquième
-    // jour était un 1er (« lundi 1er février 2027 », vu le 18 décembre 2026).
+    // **Le premier du mois s'écrit « 1ᵉʳ »** (`jourLisible`, par `jour.ts`) :
+    // sans lui, la suite tombait chaque fois que le quarante-cinquième jour
+    // était un premier (« lundi 1er février 2027 », vu le 18 décembre 2026 ;
+    // « 1ᵉʳ » depuis sa décision du 20 décembre).
     await cas(
       "le SMS dit jusqu'à quand le lien répond, et qu'après il faudra appeler",
       async () => {
         assert.match(
           decoche.sms,
-          /Ce lien est valable 45 jours, jusqu'au \S+ \d+(er)? \S+( \d{4})?\. Passé ce délai, vous ne pourrez plus répondre depuis ce lien : il faudra appeler /,
+          /Ce lien est valable 45 jours, jusqu'au \S+ \d+(ᵉʳ)? \S+( \d{4})?\. Passé ce délai, vous ne pourrez plus répondre depuis ce lien : il faudra appeler /,
           decoche.sms,
         );
       },

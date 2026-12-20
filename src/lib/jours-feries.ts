@@ -15,6 +15,7 @@
 
 import type { JourIso } from "@/lib/disponibilites";
 import { jourEtMois } from "@/lib/jour";
+import { enCapitale } from "./capitale";
 
 /**
  * Le dimanche de Pâques, calendrier grégorien (algorithme de Meeus, Jones et
@@ -130,5 +131,5 @@ export function phraseDesFeries(feries: readonly { jour: JourIso; nom: string }[
   if (feries.length === 1) return `Le ${jourEtMois(feries[0].jour)} est férié (${feries[0].nom}).`;
   const dates = feries.map((f) => `le ${jourEtMois(f.jour)}`);
   const liste = `${dates.slice(0, -1).join(", ")} et ${dates[dates.length - 1]}`;
-  return `${liste.charAt(0).toUpperCase()}${liste.slice(1)} sont fériés.`;
+  return `${enCapitale(liste)} sont fériés.`;
 }

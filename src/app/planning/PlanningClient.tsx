@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useAncrageDuGeste } from "@/components/atlas/useAncrageDuGeste";
 import Link from "next/link";
-import { enCapitale, getPlanificationEtat, trierParDatePlanifiee } from "@/lib/chantier-etat";
+import { enCapitale } from "@/lib/capitale";
+import { getPlanificationEtat, trierParDatePlanifiee } from "@/lib/chantier-etat";
 import { useRouter } from "next/navigation";
 import { lienDeRelecture } from "@/lib/retour-au-planning";
 import { estAuCalendrier } from "@/lib/onglet-chantier";

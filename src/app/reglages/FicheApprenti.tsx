@@ -19,6 +19,7 @@ import {
   type PeriodeSaisie,
 } from "@/lib/jours-d-ecole";
 import { lireCalendrierEcoleAction, validerFicheApprentiAction } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 type Resultat<T> = ({ ok: true } & T) | { ok: false; raison: string };
 
@@ -556,7 +557,7 @@ function ImportCalendrier({
 /** « Du 14 au 18 décembre », « Le 9 janvier ». */
 function phraseDUnePeriode(p: PeriodeDEcole): string {
   const t = duJourAuJour(p.premierJour, p.dernierJour);
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  return enCapitale(t);
 }
 
 /** Une source : une ligne de la plage, 60 px sous le doigt, comme la feuille des véhicules. */

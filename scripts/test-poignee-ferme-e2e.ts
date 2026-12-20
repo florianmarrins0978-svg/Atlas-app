@@ -34,6 +34,7 @@
 
 import { lancerNavigateur } from "./e2e-browser";
 import assert from "node:assert/strict";
+import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
@@ -56,6 +57,38 @@ async function cas(nom: string, fn: () => Promise<void>) {
 async function main() {
   console.log("=== La poignée referme la feuille ===\n");
 
+  // **UN SALARIÉ, POSÉ ICI ET RENDU À LA FIN.**
+  //
+  // Trouvé le 20 décembre 2026 : jouée seule, juste après l'amorçage, cette
+  // suite rougissait. Le jeu de démonstration compte zéro salarié, et depuis le
+  // 15 août 2026 l'écran remplace alors « + Noter une absence » par « Seul, une
+  // absence fermerait l'entreprise » (`AbsencesEquipe.tsx`). Dans la batterie
+  // elle passait quand même, parce que des suites jouées avant elle laissent un
+  // ou deux salariés derrière elles : un vert prêté par l'ordre alphabétique.
+  const { rows } = await pool.query(
+    `SELECT m.entreprise_id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
+  );
+  const entrepriseId = rows[0]?.entreprise_id as string | undefined;
+  assert.ok(entrepriseId, "le compte de démonstration est absent : la base n'est pas amorcée");
+  const salariesAvant = (await pool.query(`SELECT nombre_salaries FROM entreprises WHERE id = $1`, [entrepriseId]))
+    .rows[0].nombre_salaries as number;
+  const pose = await pool.query(`UPDATE entreprises SET nombre_salaries = GREATEST(nombre_salaries, 1) WHERE id = $1`, [
+    entrepriseId,
+  ]);
+  assert.equal(pose.rowCount, 1, "le salarié n'a pas été posé : la feuille ne s'ouvrira pas, et la poignée n'aura rien appris");
+
+  try {
+    await eprouverLaPoignee();
+  } finally {
+    await pool.query(`UPDATE entreprises SET nombre_salaries = $2 WHERE id = $1`, [entrepriseId, salariesAvant]);
+    await pool.end();
+  }
+
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} Poignée — ${echecs} échec(s).`);
+  process.exit(echecs === 0 ? 0 : 1);
+}
+
+async function eprouverLaPoignee() {
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext();
   const page = await contexte.newPage();
@@ -66,10 +99,10 @@ async function main() {
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`);
 
-  // **Aucun décor à fabriquer** : « Noter une absence » est toujours là, sur un
-  // écran de réglages qui ne dépend d'aucune donnée. La version d'avant posait
-  // un chantier en base pour atteindre « Y aller » — deux minutes de montage
-  // pour n'apprendre rien de plus sur la poignée.
+  // **Un seul réglage à poser, aucun chantier** : « Noter une absence » vit sur
+  // un écran de réglages, dès qu'il y a un salarié (posé dans `main`). La
+  // version d'avant posait un chantier en base pour atteindre « Y aller » :
+  // deux minutes de montage pour n'apprendre rien de plus sur la poignée.
   async function ouvrirLaFeuille() {
     await page.goto(`${BASE}/reglages/equipe`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("text=+ Noter une absence", { timeout: 30_000 });
@@ -133,9 +166,6 @@ async function main() {
 
   await contexte.close();
   await navigateur.close();
-
-  console.log(`\n${echecs === 0 ? "✅" : "❌"} Poignée — ${echecs} échec(s).`);
-  process.exit(echecs === 0 ? 0 : 1);
 }
 
 main().catch((e) => {

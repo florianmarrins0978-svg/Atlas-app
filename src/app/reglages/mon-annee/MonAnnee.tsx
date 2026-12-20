@@ -20,6 +20,7 @@ import { enEurosEntiers } from "@/lib/euros";
 import {
   aLaCentaine,
   dernierDuMois,
+  duPremierAu,
   manqueEncore,
   objectifPasseLaFranchise,
   resteSurMilleEuros,
@@ -36,10 +37,10 @@ import { jourDeLettre, jourEtMois, MOIS_LONGS } from "@/lib/jour";
 import { dixPourCentDePlus, presqueToutSigne, type ConseilsDePrix, type PrixDuTarif } from "@/lib/vos-prix";
 import type { Attente } from "@/server/repositories/mon-annee";
 import { ecrireObjectifAction, ecrireSurTerminesAction } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 /** Des centimes en euros entiers : « 214 600 € ». */
 const eur = (centimes: number) => enEurosEntiers(Math.round(centimes / 100));
-const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const CHIFFRES = { fontVariantNumeric: "tabular-nums lining-nums" } as const;
 
 function Rang({ nom, sous, prix, fort = false, filet = false }: { nom: React.ReactNode; sous?: string; prix: string; fort?: boolean; filet?: boolean }) {
@@ -260,7 +261,7 @@ export default function MonAnnee({
       </Paquet>
       )}
 
-      {/* ─── Face à l'an dernier : le jour même, puis du 1er à aujourd'hui ─ */}
+      {/* ─── Face à l'an dernier : le jour même, puis du 1ᵉʳ à aujourd'hui ─ */}
       {face && (
         <Paquet titre={`Face à ${annee - 1}`} dataAtlas="face-an-dernier">
           <div className="py-[18px]">
@@ -274,7 +275,7 @@ export default function MonAnnee({
               <>
                 <hr className="mb-4 mt-5 border-0" style={{ height: 1, backgroundColor: colors.line }} />
                 <p className="mb-0.5 text-[19px] leading-[1.25]" style={{ fontFamily: font.display, color: colors.ink }}>
-                  Du 1er au {jourEtMois(aujourdHui)}
+                  {duPremierAu(aujourdHui)}
                 </p>
                 <Rang nom={String(annee)} prix={eur(face.duPremier.cetteAnnee)} />
                 <Rang nom={String(annee - 1)} prix={eur(face.duPremier.anDernier)} filet />
@@ -292,7 +293,7 @@ export default function MonAnnee({
           <Rang nom="D'ici le 31 décembre" prix={eur(etat.reste)} fort />
           <Rang
             filet
-            nom={reste[0].enCours ? `D'ici le ${jourEtMois(dernierDuMois(annee, reste[0].mois))}` : maj(MOIS_LONGS[reste[0].mois])}
+            nom={reste[0].enCours ? `D'ici le ${jourEtMois(dernierDuMois(annee, reste[0].mois))}` : enCapitale(MOIS_LONGS[reste[0].mois])}
             sous={nombreAccorde(reste[0].joursOuvres, "jour travaillé", "jours travaillés")}
             prix={eur(aLaCentaine(reste[0].centimes))}
           />
@@ -430,7 +431,7 @@ export default function MonAnnee({
             <Rang
               key={m.mois}
               filet={m.mois !== reste[0].mois}
-              nom={maj(MOIS_LONGS[m.mois])}
+              nom={enCapitale(MOIS_LONGS[m.mois])}
               sous={`${nombreAccorde(m.joursOuvres, "jour travaillé", "jours travaillés")}, ${eur(Math.round(m.centimes / m.joursOuvres / 1000) * 1000)} par jour`}
               prix={eur(aLaCentaine(m.centimes))}
             />
@@ -593,7 +594,7 @@ function TousLesMois({ face, annee }: { face: FaceAnDernier; annee: number }) {
           return (
             <tr key={m.mois} data-sens={sens}>
               <td className="rounded-l-[6px] p-3 align-top text-[17px] leading-[1.3]" style={{ ...fond, fontFamily: font.display, color: colors.ink }}>
-                {m.jusquAu ? `Du 1er au ${jourEtMois(m.jusquAu)}` : maj(MOIS_LONGS[m.mois])}
+                {m.jusquAu ? duPremierAu(m.jusquAu) : enCapitale(MOIS_LONGS[m.mois])}
               </td>
               <td className="whitespace-nowrap p-3 text-right align-top text-[16px]" style={{ ...fond, color: colors.ink }}>
                 {eur(m.cetteAnnee)}

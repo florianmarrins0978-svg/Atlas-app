@@ -5,6 +5,7 @@ import { getNoteVocale } from "../repositories/notes-vocales";
 import { listerPhotos } from "../repositories/photos";
 import { getChantier } from "../repositories/chantiers";
 import { decouperTexte } from "./chunking";
+import { jourIso, jourNumerique } from "@/lib/jour";
 
 // Chaque fonction ingère UNE source réelle existante vers la base
 // documentaire. Aucun contenu n'est jamais inventé : si la source est vide ou
@@ -71,7 +72,7 @@ export async function ingererPhotosMetadonnees(ctx: Ctx, chantierId: string) {
 
   const fragments = photos.map((p, i) => ({
     position: i,
-    contenu: `Photo ${p.nomOriginal ?? p.id} ajoutée le ${new Date(p.createdAt).toLocaleDateString("fr-FR")} (${p.mimeType}).`,
+    contenu: `Photo ${p.nomOriginal ?? p.id} ajoutée le ${jourNumerique(jourIso(new Date(p.createdAt)))} (${p.mimeType}).`,
   }));
   await ajouterFragments(ctx, document.id, fragments);
   return document;

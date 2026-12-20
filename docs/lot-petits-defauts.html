@@ -75,12 +75,12 @@
 <tr>
 <td>1. le contrat dit « 1 factures »</td>
 <td>corrigé : « 1 facture » ; les phrases de facturation vivent dans <code>facturesDuContrat</code>, et l'accord d'un compte passe par la règle unique <code>nombreAccorde</code>, que le papier du contrat emploie aussi (il imprimait « 1 mensualités », trouvaille 3 de la revue)</td>
-<td><code>src/lib/contrats-entretien.ts:168</code>, <code>:177</code> ; <code>src/lib/accord.ts</code> ; <code>ContratClient.tsx:683</code>, <code>:690</code> ; <code>src/server/pdf/contrat-pdf.ts:74-75</code> ; <code>test-contrats-entretien</code>, <code>test-contrat-signe-pdf</code> cas C, <code>test-petits-defauts-e2e</code> cas 3, <code>test-accord</code></td>
+<td><code>src/lib/contrats-entretien.ts:168</code>, <code>:177</code> ; <code>src/lib/accord.ts</code> ; <code>ContratClient.tsx:684</code>, <code>:691</code> ; <code>src/server/pdf/contrat-pdf.ts:71-72</code> ; <code>test-contrats-entretien</code>, <code>test-contrat-signe-pdf</code> cas C, <code>test-petits-defauts-e2e</code> cas 3, <code>test-accord</code></td>
 </tr>
 <tr>
 <td>2. l'écran Prix refuse « -50 » par « n'est pas un montant »</td>
 <td>corrigé : « Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix. », la phrase du devis et de la facture</td>
-<td><code>src/lib/montant-ecrivable.ts:69</code> (<code>montantEcrivable(saisi, ou)</code> lit par <code>lireLeNombreTape</code>, et compte les décimales tapées, <code>src/lib/chiffre-saisi.ts:48</code>) ; <code>test-case-du-prix</code>, <code>test-montant-ecrivable</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
+<td><code>src/lib/montant-ecrivable.ts:70</code> (<code>montantEcrivable(saisi, ou)</code> lit par <code>lireLeNombreTape</code>, et compte les décimales tapées, <code>src/lib/chiffre-saisi.ts:48</code>) ; <code>test-case-du-prix</code>, <code>test-montant-ecrivable</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
 </tr>
 <tr>
 <td>3. la base n'interdit pas un total d'achat négatif</td>
@@ -120,7 +120,7 @@
 <tr>
 <td>trouvé après la revue, en complétant ce document : l'écran d'import d'un tableau disait aussi « Et 1 autres clients, 1 pièces. » (au-delà des trente clients montrés) et « Ces 1 pièces sont déjà dans Cause » (une ligne rangée deux fois)</td>
 <td>corrigé, comme « 1 ligne lue » sur le même écran</td>
-<td><code>src/app/clients/importer/ImporterTableau.tsx:177</code>, <code>:200</code>, <code>:371</code> ; <code>test-importer-pieces-e2e</code>, deux cas neufs, vus rouges sur le serveur bâti avant (« Ces 1 pièces sont déjà dans Cause », « autres clients »)</td>
+<td><code>src/app/clients/importer/ImporterTableau.tsx:176</code>, <code>:199</code>, <code>:370</code> ; <code>test-importer-pieces-e2e</code>, deux cas neufs, vus rouges sur le serveur bâti avant (« Ces 1 pièces sont déjà dans Cause », « autres clients »)</td>
 </tr>
 <tr>
 <td>sa consigne « Corrige les défauts avant de lance des batterie » : les trois écrans laissés à sa décision</td>
@@ -130,7 +130,7 @@
 <tr>
 <td>le même défaut ailleurs, cherché dans tout <code>src</code> (les inventaires) : « 1 …s » dans une phrase</td>
 <td>corrigés : « Paiement à 1 jours » (les conditions du devis, et leur résumé), « 1 photos au plus à la fois », « La nourrice 1 voies » et « 1 électrovannes sur le devis, donc 1 réseaux », « 1,50 € dus », « 1,50 € prévus », « 1,50 € notés sur la facture », « Les 1,50 € en trop restent à régler », « 1 hommes pendant 1.5 jours » (la proposition de prix : aussi le point anglais), « porte 1.5 sacs » (la quantité commerciale : aussi le point anglais), « 1.5 sacs » d'un ajout dicté</td>
-<td><code>src/lib/conditions-documents.ts:239</code>, <code>src/lib/resume-devis-et-factures.ts:51</code>, <code>src/lib/photos-plafonds.ts:78-79</code>, <code>src/lib/arrosage/devis-du-plan.ts:121-122</code>, <code>src/lib/ligne-du-client.ts:30</code>, <code>src/lib/termines-par-mois.ts:491</code>, <code>src/lib/rapprochement-bancaire.ts:198</code> (<code>phraseDuPaiementNote</code>, la phrase que la banque et le comptable écrivaient chacun), <code>src/app/reponses-virements.ts:73</code>, <code>src/server/chiffrage/proposition-prix.ts:720</code>, <code>src/lib/quantite-commerciale.ts:136</code>, <code>src/server/chiffrage/ajouts-dictes.ts:118</code> ; <code>test-accord</code> (7 rouges sur le code d'avant, de « Paiement à 1 jours » à « Le 1,50 € en trop »), <code>test-termines-par-mois</code> (« 1,50 € prévus »), <code>test-main-oeuvre-dictee-db</code> (« deux hommes et un apprenti ») ; <code>phraseDuPaiementNote</code> et <code>phraseDuTropPercu</code> (<code>rapprochement-bancaire.ts:198</code>, <code>:210</code>) sont neuves, la banque et le comptable écrivant chacun la leur</td>
+<td><code>src/lib/conditions-documents.ts:239</code>, <code>src/lib/resume-devis-et-factures.ts:52</code>, <code>src/lib/photos-plafonds.ts:78-79</code>, <code>src/lib/arrosage/devis-du-plan.ts:121-122</code>, <code>src/lib/ligne-du-client.ts:30</code>, <code>src/lib/termines-par-mois.ts:489</code>, <code>src/lib/rapprochement-bancaire.ts:198</code> (<code>phraseDuPaiementNote</code>, la phrase que la banque et le comptable écrivaient chacun), <code>src/app/reponses-virements.ts:73</code>, <code>src/server/chiffrage/proposition-prix.ts:720</code>, <code>src/lib/quantite-commerciale.ts:136</code>, <code>src/server/chiffrage/ajouts-dictes.ts:118</code> ; <code>test-accord</code> (7 rouges sur le code d'avant, de « Paiement à 1 jours » à « Le 1,50 € en trop »), <code>test-termines-par-mois</code> (« 1,50 € prévus »), <code>test-main-oeuvre-dictee-db</code> (« deux hommes et un apprenti ») ; <code>phraseDuPaiementNote</code> et <code>phraseDuTropPercu</code> (<code>rapprochement-bancaire.ts:198</code>, <code>:210</code>) sont neuves, la banque et le comptable écrivant chacun la leur</td>
 </tr>
 <tr>
 <td>une seule règle d'accord : le pluriel commence à deux (« 1,5 jour »)</td>
@@ -140,17 +140,17 @@
 <tr>
 <td>« du 1 au 5 mars » dans les absences (trouvaille 15 de la revue), et le même défaut partout</td>
 <td>corrigé à la racine : une date en lettres s'écrit par <code>src/lib/jour.ts</code> seul, qui porte la seule table des mois (<code>MOIS_LONGS</code>) et le « 1er » (<code>quantieme</code>, privée). Dix-neuf écritures par le navigateur (<code>toLocaleDateString</code>, qui ne connaît pas l'ordinal) et cinq recompositions à la main y passent ; dix tables des mois et huit copies du quantième sont retirées ; « du … au … » (<code>duJourAuJour</code> : une absence, la semaine du planning), le titre d'un mois (<code>moisEtAnnee</code>, <code>moisEnTitre</code> : neuf écritures), le nom d'un mois (<code>moisDuJour</code>) et « 1er trimestre » (<code>rangDuTrimestre</code>) s'écrivent une fois</td>
-<td><code>src/lib/jour.ts:15</code>, <code>:31</code>, <code>:191</code>, <code>:202</code>, <code>:209</code>, <code>:253</code> ; <code>src/server/trimestre.ts:49</code> ; <code>test-premier-du-mois</code> (15 rouges sur le code d'avant : 9 portes, 6 gardes de lecture du code ; la septième garde, la lecture de la table par une date, est venue ensuite, rouge sur le code de la réouverture), <code>test-absences-equipe</code> (3), <code>test-jours-feries</code> (« Le 1ᵉʳ mai »), <code>test-abonnements</code> (« 1 janvier 2026 »)</td>
+<td><code>src/lib/jour.ts:17</code>, <code>:46</code>, <code>:264</code>, <code>:275</code>, <code>:282</code>, <code>:326</code> ; <code>src/lib/periode.ts:105</code> ; <code>test-premier-du-mois</code> (15 rouges sur le code d'avant : 9 portes, 6 gardes de lecture du code ; la septième garde, la lecture de la table par une date, est venue ensuite, rouge sur le code de la réouverture), <code>test-absences-equipe</code> (3), <code>test-jours-feries</code> (« Le 1ᵉʳ mai »), <code>test-abonnements</code> (« 1 janvier 2026 »)</td>
 </tr>
 <tr>
 <td>trouvé en écrivant ce document : quatre dates écrivaient encore « 1 » pour le premier du mois</td>
 <td>corrigés : « Aucune fiche signée le 1 septembre 2026 » (<code>titreDeLaPeriode</code>), « 1 août » lu à voix haute dans le calendrier de l'envoi (<code>MoisCharge.tsx</code>), « Facturé le 1 août » et la date d'un chantier « 1 août » dans les terminés (<code>moisSeul</code>, retirée : c'était une copie de <code>moisDuJour</code>, comme deux autres lectures de la table par une date)</td>
-<td><code>src/lib/periode.ts:79</code>, <code>src/components/atlas/MoisCharge.tsx:657</code>, <code>src/lib/termines-par-mois.ts:410</code>, <code>:495</code>, <code>src/lib/dates-du-mois.ts:60</code>, <code>src/app/planning/DatesDuMois.tsx:112</code> ; <code>test-premier-du-mois</code>, <code>test-termines-par-mois</code> (3 rouges avant, dont deux sur le code de la réouverture)</td>
+<td><code>src/lib/periode.ts:79</code>, <code>src/components/atlas/MoisCharge.tsx:657</code>, <code>src/lib/termines-par-mois.ts:410</code>, <code>:493</code>, <code>src/lib/dates-du-mois.ts:60</code>, <code>src/app/planning/DatesDuMois.tsx:112</code> ; <code>test-premier-du-mois</code>, <code>test-termines-par-mois</code> (3 rouges avant, dont deux sur le code de la réouverture)</td>
 </tr>
 <tr>
 <td>trouvé en écrivant ce document : Mon année comptait le mois en cours par son quantième</td>
 <td>corrigé : le mois en cours porte son jour (<code>MoisCompare.jusquAu</code>, un <code>JourIso</code>), écrit par <code>jourEtMois</code></td>
-<td><code>src/lib/mon-annee.ts:144</code>, <code>:173</code> ; <code>test-mon-annee</code> (rouge avant : <code>jusquAu: 8</code>)</td>
+<td><code>src/lib/mon-annee.ts:146</code>, <code>:175</code> ; <code>test-mon-annee</code> (rouge avant : <code>jusquAu: 8</code>)</td>
 </tr>
 <tr>
 <td>les nombres dits en lettres</td>
@@ -215,7 +215,7 @@
 <tr>
 <td>trouvé en cherchant le même défaut : trois tables des mois abrégés (abonnement, documents du client, période de TVA), et un homonyme <code>moisAbrege</code></td>
 <td>corrigé : une seule table, <code>MOIS_ABREGES</code> de <code>jour.ts</code> ; <code>moisAbrege</code> d'<code>abonnements.ts</code> retirée</td>
-<td><code>src/lib/jour.ts:133</code> ; <code>test-premier-du-mois</code> (« une seule table des mois abrégés », rouge avant)</td>
+<td><code>src/lib/jour.ts:147</code> ; <code>test-premier-du-mois</code> (« une seule table des mois abrégés », rouge avant)</td>
 </tr>
 <tr>
 <td>trouvé en durcissant la garde (le même défaut que la trouvaille 12, cherché dans tous les scripts) : dix-sept suites et scripts comptaient encore un jour depuis l'instant, en temps universel, sous des écritures que la garde ne reconnaissait pas</td>
@@ -235,7 +235,42 @@
 <tr>
 <td>trouvé par la batterie : sur l'écran Prix, une case quittée enregistrait l'état du dernier rendu, qui peut avoir une frappe de retard (<code>onBlur={valider}</code>, venu du lot du prix négatif)</td>
 <td>corrigé : <code>valider</code> reçoit la valeur que porte le champ, à la sortie et à Entrée ; la fiche du mode d'emploi suit le code</td>
-<td><code>src/app/reglages/prix/GrillesPrixClient.tsx:585</code> ; <code>test-valeur-du-champ</code> et <code>test-mode-emploi</code>, rouges dans la batterie, verts après</td>
+<td><code>src/app/reglages/prix/GrillesPrixClient.tsx:586</code> ; <code>test-valeur-du-champ</code> et <code>test-mode-emploi</code>, rouges dans la batterie, verts après</td>
+</tr>
+<tr>
+<td>sa décision du 20 décembre 2026 (« 1 le 2eme ») : « 1ᵉʳ » partout</td>
+<td>fait à la racine : le rang s'écrit une fois, <code>rangEcrit</code>, pour le premier du mois (« 1ᵉʳ août »), le trimestre (« 1ᵉʳ trimestre », « 3ᵉ trimestre » : <code>rangDuTrimestre</code>, descendue de <code>src/server/trimestre.ts</code> à <code>src/lib/periode.ts</code>) et le jour d'une proposition au client (« 1ᵉʳ jour », « 2ᵉ jour ») ; les libellés fixes suivent (« le 1ᵉʳ de chaque mois », « en vigueur depuis le 1ᵉʳ mars 2022 », « du 1ᵉʳ janvier au 31 mars »). Le papier écrit « 1er » : aucune des 51 polices embarquées n'a « ᵉ » ni « ʳ » (<code>@cantoo/fontkit</code>, <code>hasGlyphForCodePoint</code>) ; <code>pourLePapier</code> les rend en lettres (<code>EXPOSANTS</code>), et les cinq PDF qui embarquent Inter sans lui (fiche de sécurité, mise en demeure, attestations fiscale et comptable, jours travaillés) passent par <code>policeSansExposants</code>, qui convertit à l'entrée de la police : Inter leur garde « ≤ » et « œ »</td>
+<td><code>src/lib/jour.ts:31</code> ; <code>src/lib/periode.ts:105</code> ; <code>src/lib/texte-pdf.ts:72</code>, <code>src/server/pdf/polices-embarquees.ts:127</code> ; <code>src/app/chantiers/[id]/export/EnvoiAuClient.tsx:101</code> ; <code>test-premier-du-mois</code> (deux gardes neuves, rouges sur le code d'avant : la copie du rang <code>i === 0 ? "er" : "e"</code> de l'envoi au client, et un « 1er » dans un texte du code) ; 27 suites adaptées à sa décision (<code>CLAUDE.md</code> §5 bis : le libellé change, la suite suit)</td>
+</tr>
+<tr>
+<td>trouvé en appliquant sa décision : les jours travaillés écrivaient « Du 20 au 20 décembre » le jour même de l'inscription, et Mon année « Du 1er au 1er décembre » le premier du mois</td>
+<td>corrigé : les deux périodes passent par <code>duJourAuJour</code> (« Le 20 décembre », « Le 1ᵉʳ décembre ») ; Mon année par <code>duPremierAu</code>, neuve, qui retire les deux « Du 1er au » écrits à la main dans l'écran</td>
+<td><code>src/lib/jours-travailles.ts:324</code>, <code>src/lib/mon-annee.ts:188</code>, <code>src/app/reglages/mon-annee/MonAnnee.tsx</code> ; <code>test-jours-travailles</code> (cas neuf, rouge sur le code d'avant), <code>test-mon-annee</code> (cas neuf)</td>
+</tr>
+<tr>
+<td>trouvé en cherchant ce que la décision casse : le nom de secours d'un fichier téléchargé (l'en-tête en ASCII) retirait les exposants comme des accents : « Client, 1 octobre 2026.zip »</td>
+<td>corrigé : la décomposition de compatibilité (NFKD) rend « 1er »</td>
+<td><code>src/lib/remise-de-fichier.ts:105</code> ; <code>test-remise-de-fichier</code> (cas neuf, rouge avant)</td>
+</tr>
+<tr>
+<td>trouvé en vérifiant les chiffres de ce document : la période d'un dossier justifié se recomposait quatorze fois (<code>Du ${jourDeLettre(du)} au ${jourDeLettre(au)}</code>), à côté de <code>periodeDuDossier</code> qui l'écrivait déjà, et un dossier d'un seul jour s'y lisait « du 1ᵉʳ décembre 2026 au 1ᵉʳ décembre 2026 » : rien ne refuse un arrêt le lendemain du précédent (<code>refusDArret</code>)</td>
+<td>corrigé à la racine : <code>duJourAuJourEnEntier</code> (<code>jour.ts</code>) écrit la période une fois, et « du 1ᵉʳ décembre 2026 » pour un seul jour (le « du » garde le sens : « le dossier du 1ᵉʳ décembre » ; « le dossier justifié le 1ᵉʳ décembre » se lirait comme le jour où on l'a justifié). <code>periodeDuDossier</code> et <code>periodeEnLettres</code> (le contrat) passent par elle ; les écrans, les courriels, le PDF du comptable et l'arrêt du dossier passent par elles. Les deux périodes sans année (le PDF du dossier, la ligne de l'année du comptable) passent par <code>duJourAuJour</code> : « du 1ᵉʳ au 30 novembre » (le mois une fois, la règle de l'appli), « le 1ᵉʳ décembre » pour un jour</td>
+<td><code>src/lib/jour.ts:349</code> ; <code>src/lib/acces-comptable.ts:128</code> ; <code>src/lib/contrats-entretien.ts:94</code> ; <code>src/lib/attestation-comptable.ts</code>, <code>src/lib/retour-comptable.ts</code>, <code>src/server/pdf/dossier-comptable-pdf.ts:266</code>, <code>src/app/termines/comptable/ArretDuDossier.tsx:117</code>, <code>src/app/termines/comptable/page.tsx:142</code> ; <code>test-premier-du-mois</code> (cas neuf : « Du 1ᵉʳ décembre 2026 » ; garde neuve, ci-dessous) ; <code>test-pour-mon-comptable-e2e</code>, adaptée : son relevé ne commence qu'aujourd'hui, et la ligne de l'année se lit « 2026, le 20 décembre », là où elle se lisait « du 20 décembre au 20 décembre » (rouge à la passe navigateur : le changement voulu)</td>
+</tr>
+<tr>
+<td>trouvé en cherchant le même défaut : la fiche d'un client écrivait « 1 déc. 2026 » (son <code>jourCourt</code>, avec sa propre écriture du jour, que l'assistant reprenait aussi) ; neuf « 20/12/2026 » se recomposaient dans huit fichiers à côté de <code>jourNumerique</code>, dont une copie du même nom dans le PDF du contrat ; trois « 05/10 », dont un second <code>jourCourt</code> dans l'attestation du comptable ; l'écran des fournisseurs lisait le jour d'un instant par sa propre locale</td>
+<td>corrigé : <code>dateAbregee</code> (« 1ᵉʳ déc. 2026 », <code>jour.ts</code>) remplace le <code>jourCourt</code> des documents du client ; <code>jourEtMoisEnChiffres</code> (« 05/10 ») celui de l'attestation et les deux autres ; <code>jourCourt</code> de <code>jour.ts</code> passe par les deux écritures en chiffres ; les neuf copies passent par <code>jourNumerique</code>, le jour de l'instant par <code>jourIso</code>. <code>jourCourt</code> n'a plus qu'un sens</td>
+<td><code>src/lib/jour.ts:190</code>, <code>:249</code>, <code>:376</code> ; <code>src/lib/documents-du-client.ts</code>, <code>src/server/repositories/fiche-client.ts</code>, <code>src/lib/pieces-de-l-assistant.ts</code>, <code>src/app/clients/[id]/page.tsx</code>, <code>src/app/clients/importer/ImporterTableau.tsx</code> ; <code>test-documents-du-client</code> (« 1ᵉʳ déc. 2026 »), <code>test-premier-du-mois</code> (garde « aucune date ne se recompose hors de jour.ts », rouge sur le code d'avant : cinq copies nommées), <code>test-pas-de-doublon</code> (la dette baissée : <code>jourCourt</code> et <code>jourNumerique</code> retirés de <code>scripts/_doublons.mjs</code>)</td>
+</tr>
+<tr>
+<td>trouvé en regardant l'écran : sur la fiche d'un client, une pièce importée dont le numéro n'a pas été lu portait son jour en titre ET dessous (« Taille de haie », puis « 1ᵉʳ déc. 2026, 1ᵉʳ déc. 2026 »), et la loupe laissait « Devis du » en suspens sous une pièce sans ligne grise</td>
+<td>corrigé à la source : la pièce ne redit plus son jour en précision quand il lui sert de titre ; <code>lignesDeLaPiece</code> dit « du » quand la ligne grise commence par le jour (celui d'une fiche, ou d'une pièce sans numéro), et le mot seul quand il n'y a pas de ligne grise. Défaut d'avant le lot</td>
+<td><code>src/server/repositories/fiche-client.ts:171</code>, <code>src/lib/documents-du-client.ts:340</code> ; <code>test-pieces-importees-db</code> (cas neuf, rouge avant : « le jour se redit sous le titre »), <code>test-documents-du-client</code> (deux cas neufs, rouges avant : « Devis 1ᵉʳ déc. 2026 », « Devis du »)</td>
+</tr>
+<tr>
+<td>trouvé en cherchant ce que la décision casse : dans la loupe d'un client, « 1er octobre » tapé ne trouvait plus la fiche d'entretien du 1ᵉʳ octobre, ni un chantier nommé « Chantier du 1ᵉʳ août » ; le mode d'emploi lisait « 1ᵉʳ janvier » comme « 1 janvier ». Les normalisations retiraient les accents (NFD) sans replier les lettres en exposant</td>
+<td>corrigé à la racine : la normalisation de recherche (et son double caractère par caractère, pour le surlignage) et celle du mode d'emploi passent en NFKD, qui rend « 1er ». Aucune de ces clés n'est gardée en base : chaque comparaison normalise ses deux côtés au moment même</td>
+<td><code>src/lib/recherche-client.ts:38</code>, <code>:88</code>, <code>:62</code> (<code>normaliserEnMots</code>, que le mode d'emploi emploie) ; <code>test-premier-du-mois</code> (cas neuf, rouge avant), <code>test-recherche-client</code>, <code>test-recherche-piece</code>, <code>test-mode-emploi</code></td>
 </tr>
 </tbody></table></div>
 <h3 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h3>
@@ -251,6 +286,11 @@
 <li>À la réouverture (<code>git diff eb2d1159a -- src</code>, les lignes <code>-export</code>, <code>-const</code>, <code>-function</code>) : - l'accord : les cinq copies de <code>pluriel</code> (<code>MonAnnee.tsx</code>, <code>FranchiseDeTva.tsx</code>, <code>acces-comptable.ts</code>, <code>prix-achat.ts</code>, <code>dossier-comptable-pdf.ts</code>) et <code>compteDuContrat</code> ; - les dates : dix tables des mois (<code>mois.ts</code>, <code>NOMS_DES_MOIS</code> de <code>mon-annee.ts</code>, <code>jours-travailles.ts</code>, <code>termines-par-mois.ts</code>, <code>pour-mon-comptable.ts</code>, <code>periode-tva.ts</code>, <code>abonnements.ts</code>, <code>ListeDesFiches.tsx</code>, <code>FormulaireFicheDeSecurite.tsx</code>, <code>fiche-securite-pdf.ts</code>) ; les écritures à part d'un jour : <code>jourEnMots</code> (trois fois), <code>jourEnLettres</code> (deux), <code>dateLongue</code> (quatre), <code>jourDepuisIso</code> (deux), <code>jourEnClair</code>, <code>dateEnClair</code>, <code>dateCitee</code>, <code>enToutesLettres</code>, <code>jourDit</code>, le quantième de <code>MonAnnee.tsx</code> et du planning ; <code>libelleAbsence</code>, <code>nomDuMois</code> (deux), <code>moisSeul</code> ; le <code>?? ""</code> devenu inutile derrière <code>moisDuJour</code> (<code>vehicules/[id]/page.tsx</code>) ; - les nombres : <code>src/server/chiffrage/parse.ts</code> (<code>parseNombreFrancais</code>, sa table arrêtée à dix) et <code>parseNombreFrancaisDecimal</code> ; la table <code>NOMBRE</code> d'<code>analyse-demande.ts</code> ; <code>valeurDesMots</code> et <code>enChiffres</code> de <code>mesures-arbre.ts</code> ; la table de <code>quantiteDictee</code> (« deux », « trois ») ; le repli jamais atteint sur le libellé d'une ligne de travail (<code>proposition-prix.ts</code>) ; - la durée : l'ancienne <code>dureeEnDemiJournees</code>, réécrite sur <code>dureeDictee</code>, et <code>libelleDuree</code> de l'envoi au client.</li>
 <li>Après la revue de la réouverture : - <code>ditLaDuree</code> du planning (trouvaille 8) ; la règle d'unité à soi d'<code>ajouts-dictes.ts</code> et le « s » ajouté à l'aveugle de <code>quantite-commerciale.ts</code> (trouvaille 7) ; - trois tables des mois abrégés (<code>abonnements.ts</code>, <code>MOIS_COURTS</code> de <code>documents-du-client.ts</code>, <code>courts</code> de <code>periode-tva.ts</code>) et <code>moisAbrege(d)</code> d'<code>abonnements.ts</code> ; le <code>jourIso</code> local en UTC de <code>repositories/contrats-entretien.ts</code> ; - les trois <code>.slice(0, 10)</code> de <code>ContratClient.tsx</code> et celui de <code>DatesDuMois.tsx</code> ; l'import de <code>versJourIso</code> d'<code>abonnements.ts</code> ; - dans <code>test-travaux-a-faire-e2e</code>, le <code>EXISTS</code> qui choisissait le chantier et la seconde requête des lignes. - dans les scripts : la détection étroite de la garde (<code>d = new Date()</code> suivi de <code>d.setUTCDate(d.getUTCDate() ± n)</code> à deux lignes près), remplacée par celle qui suit la variable ; les lecteurs à soi <code>jourIso</code> de <code>test-apprentie-ecole-e2e</code> et <code>jour</code> de <code>test-acces-comptable</code> ; le <code>const aujourdHui = new Date()</code> de <code>test-date-lointaine-e2e</code> ; l'import de <code>versJourIso</code> et <code>ajouterJours</code> dans six fichiers qui ne s'en servaient plus.</li>
 <li>À l'écran Prix, la lecture de l'état <code>saisie</code> à la sortie de la case (<code>valider()</code> sans argument).</li>
+<li>Pour sa décision « 1ᵉʳ » (<code>git diff 0fa1a17ab -- src</code>) : le quantième et <code>leJour</code> de <code>jours-travailles.ts</code> ; <code>jourEnMots</code> et <code>jourComplet</code> de <code>pour-mon-comptable.ts</code>, copies de <code>jourEtMois</code> et <code>jourDeLettre</code> (53 appels, dans 15 fichiers, repassés par <code>jour.ts</code>) ; <code>rangDuTrimestre</code> de <code>src/server/trimestre.ts</code>, qui écrivait son rang à part ; les quatre <code>papier()</code> des PDF (jours travaillés, attestations fiscale et comptable, dossier comptable), chacun sa conversion des exposants (`<code>git grep -nE 'function papier\(' 0fa1a17ab -- src/server/pdf</code><code> : 4) ; le rang à soi de l'envoi au client (</code>i === 0 ? "er" : "e"<code>) ; les deux « Du 1er au » de </code>MonAnnee.tsx<code> ; dans </code>test-premier-du-mois<code>, l'exception </code>A_SA_DECISION<code> et celle de </code>trimestre.ts`.</li>
+<li>Pour le même défaut cherché ensuite : les quatorze recompositions de la période d'un dossier ou d'un contrat ; les deux « du ${jourEtMois(…)} au » du PDF du dossier et de l'écran du comptable ; le <code>jourCourt</code> des documents du client (et son « 1 déc. ») et celui de l'attestation du comptable ; <code>jjmm</code> et <code>jjmmaaaa</code> du PDF du dossier ; les neuf copies de <code>jourNumerique</code> (<code>jour</code>, <code>jourFr</code>, deux <code>jourFrancais</code>, la <code>jourNumerique</code> locale du PDF du contrat, deux <code>reverse().join("/")</code>, la composition de la page du comptable) ; <code>jourDe</code> de l'écran des fournisseurs, copie de <code>jourIso</code> ; deux imports de <code>jour.ts</code> que la fusion de <code>jourEnMots</code> avait doublés ; dans <code>scripts/_doublons.mjs</code>, les dettes <code>jourCourt</code> et <code>jourNumerique</code>.</li>
+<li>Pour ce que l'écran a montré ensuite : le jour redit en précision sous le titre d'une pièce sans numéro ; le « du » laissé en suspens par la loupe.</li>
+<li>Pour la loupe : rien n'est retiré, la normalisation change de forme (NFD devient NFKD) dans les trois fonctions qui comparent ce qu'il tape à ce que l'appli écrit ; aucun repli à côté n'existait à retirer.</li>
+<li>Pour la revue de la décision « 1ᵉʳ » (« La revue indépendante ») : <code>enClair</code> de la TVA en attente ; <code>carreDeLEcheance</code> de l'abonnement et les carrés recomposés de six écrans (<code>carreDuJour</code> des terminés passe par <code>jourEnCarre</code>) ; <code>heure()</code> de la fiche de sécurité, <code>heureDeParis</code> de son PDF, <code>heureDeLAtelier</code> de la banque, et trois heures écrites sur place ; la <code>heureDite</code> et le <code>PARIS</code> de <code>mots-des-dossiers.ts</code> (descendus dans <code>jour.ts</code>) ; la <code>jourEtMois</code> locale de l'accueil ; les trois copies de <code>normaliser</code> « en mots » ; les quarante et une copies de la capitale en tête, dont <code>maj</code>, trois <code>majuscule</code>, trois <code>capitale</code> et deux <code>enPhrase</code> ; le <code>papier</code> de l'arrosage ; <code>droite = droite</code> ; <code>propre</code> et <code>montant</code> de l'attestation fiscale ; les deux noms de fichier écrits à côté de <code>enTetesDeRemise</code> ; le jour que la page de la fiche d'entretien envoyait à <code>ouvrirFicheAction</code> ; les treize façons de trouver Chromium écrites dans des scripts (<code>navigateurPreInstalle</code>, <code>pre()</code>, six chemins <code>chromium-1194</code> en dur, cinq <code>/opt/pw-browsers/chromium</code>) ; le commentaire de <code>test-poignee-ferme-e2e</code> qui disait l'écran des absences « ne dépend d'aucune donnée », faux depuis le 15 août 2026 ; dans <code>_doublons.mjs</code>, les dettes <code>normaliser</code> (3) et <code>jourEtMois</code> (1), et la dette locale <code>normaliser</code> de 6 à 5.</li>
 </ul>
 <h3 id="fait-autrement-que-demandé-ou-refusé">Fait autrement que demandé, ou refusé</h3>
 <ul>
@@ -259,17 +299,22 @@
 <li><strong>La case des heures reprend sa valeur, en plus de ne plus lire 5.</strong> Vue sur la photo de la feuille : « -5 » restait dans la case une fois quittée, sous la phrase. Sa règle « refusé et pas affiché » vaut pour toute case que rien en base ne tient (<code>HANDOVER.md</code>) : la case passe par <code>useCaseQuiRefuse</code>, dans la feuille comme dans la carte de la dictée, qui la partage. Pendant la frappe, le total de la carte reste celui de la dernière quantité lisible ; quittée sur un refus, la case reprend ce qu'elle portait quand le doigt s'y est posé, et le total la suit. Son bouton est sur l'écran qui la monte (<code>DevisDepuisDictee.tsx</code>) : l'écran passe son <code>useJusquAuGesteSuivant</code> à la case (<code>apresLeRefus</code>), et « Continuer » s'éteint au geste qui la quitte (trouvaille 4).</li>
 <li><strong>Refusé, hors périmètre, puis corrigé à la réouverture</strong> (les lignes du tableau à partir de « sa consigne ») : relire un à un les pluriels écrits en ligne dans <code>src</code> (<code>git grep -nE '\$\{[^}]+\} [a-zà-ü]+s\b' -- src | wc -l</code> : 174 lignes, la plupart accordées par une condition voisine). La revue en a trouvé deux qui écrivaient « 1 … s » dans un cas réel, corrigés : le papier du contrat et l'import d'un tableau d'une ligne. Cette recherche ne voyait pas les pluriels écrits en JSX ; celle-ci les voit, sur un compte de liste (<code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx'</code> : 12 avant la correction, 11 après). Le même écran d'import en portait encore deux, corrigés (le tableau des points). Trois autres écrans écrivent encore « 1 …s » dans un cas réel, <strong>laissés à sa décision</strong>, hors de sa liste : <code>src/app/paysage/arrosage/DepuisUnDevis.tsx:175</code> (un devis d'une ligne : « 1 lignes lues, 1 reconnues »), <code>src/app/termines/comptable/apercu/ApercuDuDossier.tsx:180</code> (un fichier des écritures d'une ligne : « 1 lignes »), <code>src/app/paysage/arrosage/NourriceEclatee.tsx:90</code> (« pour 1 voies » ; qu'une seule voie y arrive : pas vérifié). Les trois <code>src/app/design/</code> sont des maquettes. Le reste des 174 : pas vérifié.</li>
 <li><strong>Écarté, à sa décision, puis corrigé à la réouverture</strong> : « du 1 au 5 mars » dans les absences (<code>libelleAbsence</code>, <code>TODO.md</code>, « Petit défaut vu en codant la C »). Il ne figurait pas dans la liste qui lui a été donnée, et sa racine est ailleurs : la date s'y écrit par <code>toLocaleDateString</code>, quand <code>src/lib/jour.ts</code> porte la table des mois et le « 1er ». Proposé dans la réponse.</li>
-<li><strong>Gardés, à la réouverture, avec leur raison</strong> : les 118 accords écrits en ligne sur un compte entier (<code>n &gt; 1 ? "s"</code>) sont justes ; les passer par <code>nombreAccorde</code> serait un refactoring qu'il n'a pas demandé. Le prix d'une durée en fourchette suit le bas, le planning réserve le haut, comme avant : le changer est sa décision. <code>pour-mon-comptable.ts</code> et <code>jours-travailles.ts</code> écrivent « 1ᵉʳ » : laquelle des deux écritures garder est sa décision, et <code>test-premier-du-mois</code> le rappelle le jour venu.</li>
+<li><strong>Gardés, à la réouverture, avec leur raison</strong> : les 118 accords écrits en ligne sur un compte entier (<code>n &gt; 1 ? "s"</code>) sont justes ; les passer par <code>nombreAccorde</code> serait un refactoring qu'il n'a pas demandé. Le prix d'une durée en fourchette suit le bas, le planning réserve le haut, comme avant : le changer est sa décision. <code>pour-mon-comptable.ts</code> et <code>jours-travailles.ts</code> écrivaient « 1ᵉʳ » : laquelle des deux écritures garder était sa décision ; il a choisi « 1ᵉʳ » le 20 décembre (ci-dessus).</li>
+<li><strong>Gardé, avec sa raison : le papier écrit « 1er ».</strong> Aucune police embarquée n'a les deux lettres en exposant ; les écrire en petit et surélevées sur le papier demanderait de composer chaque date en deux morceaux, dans chaque document. Les descriptions des outils de l'assistant suivent l'écran (« depuis le 1ᵉʳ janvier »).</li>
+<li><strong>Gardé, avec sa raison : l'export comptable (FEC, en ISO-8859-15) ne reçoit aucune date en lettres</strong> : ses libellés viennent des lignes de banque et des pièces (<code>src/lib/fec-import.ts:211</code>), et <code>dossier-du-comptable.ts</code> n'importe de <code>jour.ts</code> que <code>jourNumerique</code>. Un « 1ᵉʳ » y deviendrait « 1?? ».</li>
+<li><strong>Gardés, avec leur raison, en cherchant les périodes et les dates en chiffres</strong> : « 3 passages du 5 novembre au 26 novembre 2026 » (l'Urssaf, <code>branchement.ts:600</code>), jamais un seul jour (un passage a sa phrase), et que l'Urssaf affiche telle quelle ; son commentaire disait « du 5 au 26 novembre », corrigé sur le code. Le nom des fichiers du dossier en dates ISO (« Dossier justifié du 2026-11-01 au 2026-11-30.pdf ») : un nom qui se range dans l'ordre. « Bilan du 1ᵉʳ janv. 2026 au 31 déc. 2026 » (l'assistant) : un bilan couvre un exercice, jamais un jour. Le carré d'une échéance (<code>carreDeLEcheance</code>) lit <code>MOIS_ABREGES</code> par le mois de son jour : la seule table, le jour écrit seul au-dessus ; <code>moisAbrege</code> rend <code>null</code> sur une date illisible, ce que ce jour (<code>jourIso</code> d'un instant) n'est jamais, et passer par elle demanderait un <code>??</code> qui masque. La fiche d'entretien, gardée ici d'abord au jour du téléphone, prend désormais son jour au serveur, dans le fuseau du patron (<code>ouvrirFicheAction</code>, « La revue de la décision « 1ᵉʳ » »).</li>
 <li><strong>Gardé, après la revue de la réouverture</strong> : le registre de conservation écrit « jusqu'au 2031-12-31 » (<code>src/server/retention.ts:144</code>). Le jour est juste (<code>echeanceConservation</code> le bâtit à minuit en temps universel, <code>src/lib/conservation.ts:20</code>, jamais lu d'un instant) ; seul son format est en chiffres, et c'est un texte stocké en base (<code>conservationMotif</code>) : le changer n'était pas demandé.</li>
 <li><strong>Gardé, avec sa raison</strong> : « 40 m » se lit 40 dans la case d'une quantité (trouvaille 8). Le cas est dans la suite depuis le 1er novembre 2026 (<code>1aaab43b8</code>, « une quantité se tape avec une virgule ») : l'unité tapée derrière une quantité se retire, et « 1/2 » ou « -5 » ne s'en servent pas pour passer (le retrait ne touche que la fin, après le dernier chiffre).</li>
 </ul>
 <h3 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h3>
 <ul>
 <li>Les achats négatifs déjà enregistrés : lui, depuis l'écran (<code>TODO.md</code>).</li>
-<li>Ses trois décisions de la réouverture (<code>TODO.md</code>) : « 1er » ou « 1ᵉʳ » partout (sa réponse fera aussi passer les jours travaillés par <code>duJourAuJour</code>, qui corrige « Du 20 au 20 décembre ») ; une durée dite en fourchette, le prix suit le bas ou le haut ; combien de jours fait « une semaine », et ce que veut dire « quinze jours ».</li>
+<li>Ses deux décisions de la réouverture qui restent (<code>TODO.md</code>) : une durée dite en fourchette (« 2 à 3 jours »), le prix suit le bas ou le haut ; combien de jours de travail fait « une semaine » (5 ou 6), et ce que veut dire « quinze jours » (10 ou 15). La première, « 1ᵉʳ », est tranchée.</li>
+<li>L'affichage de « ᵉʳ » sur son téléphone : les polices de l'appli ne l'ont pas, le téléphone prend la sienne. Vu ici sur Chromium ; sur son iPhone, pas vérifiable ICI. Lui : un regard sur Réglages, Mon année (« Du 1ᵉʳ au … »).</li>
 <li>Les homonymes (<code>moisDuJour</code> quatre fois, <code>enChiffres</code> de <code>MonAnnee.tsx</code> qui écrit des euros, <code>jourIso(annee, mois, jour)</code> de <code>periode-tva.ts</code> et de <code>trimestre.ts</code>, <code>jourCourt</code> trois fois ; <code>moisAbrege</code> n'en est plus un, sa copie d'<code>abonnements.ts</code> est retirée) : dans la dette de <code>scripts/_doublons.mjs</code>, pour le lot des homonymes à renommer (<code>TODO.md</code>) ; ils ne font pas le même calcul, sauf <code>moisDuJour</code> de <code>jours-travailles.ts</code> et de <code>tri-clients.ts</code>, deux découpes de « AAAA-MM » (la seconde refuse ce qui n'est pas une date). Les fondre demande d'abord de les renommer : ce lot vient dans l'ordre que <code>TODO.md</code> lui a fait choisir.</li>
 <li>Pendant la bascule, le code de <code>main</code> d'avant ce lot verrait un total négatif refusé par la base en erreur, au lieu de l'enregistrer : son espace applique la migration au même allumage que le code, la fenêtre est celle d'un redémarrage.</li>
-<li>La seconde batterie entière, après la correction de l'écran Prix : lui, son « oui » (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage au niveau 3).</li>
+<li>Sept suites laissent un ou deux salariés derrière elles (« Les inventaires ») : cinq ne rendent rien, deux rendent le nombre d'équipes à la place. Les corriger change ce que voient les suites jouées après elles dans la batterie, et peut faire rougir celles qui en dépendent sans le dire : un lot à part, avec sa batterie (<code>TODO.md</code>). Lui : maintenant, ou après celle-ci.</li>
+<li>La seconde batterie entière, après la correction de l'écran Prix et sa décision « 1ᵉʳ » : lui, son « oui » (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage au niveau 3).</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -277,6 +322,8 @@
 <p>Puis, avant la batterie :</p>
 <blockquote>Corrige les défauts avant de lance des batterie</blockquote>
 <blockquote>Ça doit être une règles ça ! Rajoute la !</blockquote>
+<p>Puis, à la première de ses trois questions (« 1er » ou « 1ᵉʳ ») :</p>
+<blockquote>1 le 2eme</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -293,6 +340,11 @@
 <td>écrans atteints (toute la branche)</td>
 <td><code>npm run niveau</code></td>
 <td>87 adresses</td>
+</tr>
+<tr>
+<td>suites navigateur qui posent deux salariés, et ce qu'elles rendent</td>
+<td>`<code>grep -l "nombre_salaries = 2" scripts/<em>-e2e.ts</code><code> puis </code><code>grep -n 'nombre_salaries = \$' scripts/</em>-e2e.ts</code>`</td>
+<td>10 ; 3 rendent leur valeur d'avant (<code>apprentie-ecole</code>, <code>jours-dans-equipe</code>, <code>pas-la-ce-jour</code>), 2 rendent le nombre d'équipes (<code>absence-equipe:104</code>, <code>reste-equipes:56</code>), 5 ne rendent rien (<code>equipes-par-jour</code>, <code>ligne-planning</code>, <code>planning</code>, <code>planning-memoire</code>, <code>salarie-planning-lecture-seule</code>) ; <code>test-poignee-ferme-e2e</code> pose et rend désormais le sien</td>
 </tr>
 <tr>
 <td>appels des lectures et règles touchées dans <code>src</code></td>
@@ -327,7 +379,7 @@
 <tr>
 <td>pluriels écrits en JSX sur un compte de liste</td>
 <td><code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx' | wc -l</code></td>
-<td>11 après la correction (12 avant) : 3 écrans réels laissés à sa décision, 3 maquettes, 5 qui n'écrivent jamais « 1 …s » : un accord déjà écrit (<code>ImportTarifs.tsx:198</code>), un mot qui n'est pas un pluriel (« devis », « sous », un style), deux adresses au moins par construction (<code>ImporterTableau.tsx:599</code>)</td>
+<td>11 après la correction (12 avant) : 3 écrans réels laissés à sa décision, 3 maquettes, 5 qui n'écrivent jamais « 1 …s » : un accord déjà écrit (<code>ImportTarifs.tsx:198</code>), un mot qui n'est pas un pluriel (« devis », « sous », un style), deux adresses au moins par construction (<code>ImporterTableau.tsx:598</code>)</td>
 </tr>
 <tr>
 <td>à la réouverture, fichiers touchés</td>
@@ -424,10 +476,102 @@
 <td><code>git grep -nE "taux_tva.*numeric\(5, ?2\)" -- drizzle</code></td>
 <td>8 ; les taux de ligne passent par <code>tauxTvaValide</code>, borné par la même constante</td>
 </tr>
+<tr>
+<td>à sa décision « 1ᵉʳ » : copies du rang</td>
+<td><code>git grep -nP '===\s<em>[01]\s</em>\?\s*"(1er|1ᵉʳ|er|ᵉʳ)"' -- src ':!src/app/design' | wc -l</code></td>
+<td>5 sur <code>0fa1a17ab</code>, 1 après (<code>jour.ts</code>)</td>
+</tr>
+<tr>
+<td>« 1er » dans un texte du code, commentaires exceptés</td>
+<td>la garde « aucun « 1er » dans un texte du code » de <code>npx tsx scripts/test-premier-du-mois.ts</code>, rejouée sur les fichiers de <code>0fa1a17ab</code></td>
+<td>12 dans 9 fichiers sur <code>0fa1a17ab</code>, 0 après</td>
+</tr>
+<tr>
+<td>polices embarquées qui savent écrire « ᵉ » ou « ʳ »</td>
+<td><code>hasGlyphForCodePoint(0x1d49)</code> et <code>(0x2b3)</code> de <code>@cantoo/fontkit</code> sur <code>ls src/server/pdf/polices/*.ttf</code> (51 fichiers)</td>
+<td>0 sur 51</td>
+</tr>
+<tr>
+<td>PDF qui embarquent une police sans passer leur texte par le papier</td>
+<td><code>grep -L "pourLePapier|texteDuPapier|composerDocument|policeSansExposants" $(grep -l "embedFont" src/server/pdf/*.ts)</code></td>
+<td>1, <code>attestation-caisse-pdf.ts</code>, qui n'imprime aucune date (<code>grep -n "jour" src/lib/attestation-caisse.ts</code> : un commentaire) ; cinq passent par <code>policeSansExposants</code> (<code>grep -c "policeSansExposants(" src/server/pdf/*.ts</code>)</td>
+</tr>
+<tr>
+<td>suites qui importent, de proche en proche, un fichier de <code>src</code> touché par sa décision et par le même défaut ailleurs</td>
+<td>le graphe des imports sous ce tableau, sur `<code>git diff --name-only 0fa1a17ab -- src</code>` (52 fichiers)</td>
+<td>526 : 189 sans base, 236 avec base, 101 au navigateur ; toutes jouées (« Les chiffres des contrôles »)</td>
+</tr>
+<tr>
+<td>scripts changés pour sa décision et le même défaut ailleurs</td>
+<td>`<code>git diff --name-only 0fa1a17ab -- scripts | wc -l</code>`</td>
+<td>36 fichiers : 27 attentes adaptées à « 1ᵉʳ » (dont « 1ᵉʳ déc. 2026 » de <code>test-documents-du-client</code>), 4 gardes ou cas neufs (<code>test-premier-du-mois</code>, <code>test-remise-de-fichier</code>, <code>test-jours-travailles</code>, <code>test-mon-annee</code>), 2 pour la fusion de <code>jourEnMots</code> (<code>test-pour-mon-comptable</code>, <code>test-dossiers-comptables-e2e</code>), la dette des doublons (<code>_doublons.mjs</code>), <code>test-pour-mon-comptable-e2e</code> adaptée à l'année d'un seul jour (« 2026, le 20 décembre »), et <code>test-pieces-importees-db</code> (cas neuf : la pièce sans numéro)</td>
+</tr>
+<tr>
+<td>périodes en lettres recomposées, année comprise</td>
+<td>`<code>git grep -nE '\$?\{(jourDeLettre|jourComplet)\([^{}]*\)\}\s+au\s+\$?\{(jourDeLettre|jourComplet)\(' &lt;commit&gt; -- src | wc -l</code>`</td>
+<td>14 sur <code>0fa1a17ab</code> (le comptable, ses écrans, ses courriels, son PDF, l'arrêt du dossier, le contrat), 1 après (<code>jour.ts</code>)</td>
+</tr>
+<tr>
+<td>périodes en lettres recomposées, sans année</td>
+<td>`<code>git grep -nE 'du \$\{(jourEtMois|jourEnMots)\([^{}]*\)\} au ' &lt;commit&gt; -- src | wc -l</code>`</td>
+<td>3 sur <code>0fa1a17ab</code>, 1 après : l'Urssaf, gardée (« Fait autrement »)</td>
+</tr>
+<tr>
+<td>dates en chiffres recomposées</td>
+<td>`<code>git grep -nE 'slice\(8, ?10\)\}/\$\{|split\("-"\)\.reverse\(\)\.join\("/"\)' &lt;commit&gt; -- src | wc -l</code>`</td>
+<td>11 lignes sur <code>0fa1a17ab</code> (huit « 20/12/2026 », trois « 05/10 », et <code>jjmmaaaa</code> bâtie sur <code>jjmm</code>), 0 après</td>
+</tr>
+<tr>
+<td>un quantième composé avec un mois tenu dans une variable</td>
+<td>`<code>git grep -nE '\$\{Number\([^{}]*\)\}\s+\$\{' &lt;commit&gt; -- src | wc -l</code>`</td>
+<td>1 sur <code>0fa1a17ab</code> (« 1 déc. 2026 », <code>documents-du-client.ts:176</code>), 0 après</td>
+</tr>
+<tr>
+<td>suites qui importent un fichier touché par le même défaut ailleurs, de proche en proche</td>
+<td>le même graphe, sur les 24 fichiers de cette passe et les 8 qui appellent <code>jourCourt</code>, plus les suites qui nomment une des fonctions</td>
+<td>380 : 61 sans base, 233 avec base, 86 au navigateur</td>
+</tr>
+<tr>
+<td>à la revue de la décision : rangs écrits à la main</td>
+<td>`<code>git grep -nP '\b1re\b|["\s]2e\s' &lt;commit&gt; -- src ':!src/app/design' | wc -l</code>`</td>
+<td>8 lignes sur <code>0fa1a17ab</code>, 3 après : deux de ses phrases, citées en commentaire (<code>FormulaireNouveauChantier.tsx:1427-1428</code>, <code>CalendrierPeriodes.tsx:19</code>)</td>
+</tr>
+<tr>
+<td>dates et heures écrites par le navigateur ou le serveur</td>
+<td>`<code>git grep -nE 'toLocale(Date|Time)String\(' &lt;commit&gt; -- src ':!src/app/design' | wc -l</code><code> ; la garde « aucune date ni heure ne s'écrit par le navigateur » de </code>test-premier-du-mois<code>, qui lit aussi </code>weekday<code>, </code>DateTimeFormat` et un quantième recollé</td>
+<td>17 sur <code>0fa1a17ab</code>, 0 après ; la garde : 25 endroits, 0 après</td>
+</tr>
+<tr>
+<td>la capitale en tête recopiée</td>
+<td>`<code>git grep -nE '(charAt\(0\)|\[0\])\.(toUpperCase|toLocaleUpperCase)\([^)]<em>\)\s</em>\}?\s*(\+|\$\{)' &lt;commit&gt; -- src ':!src/app/design' ':!src/lib/capitale.ts' | wc -l</code>`</td>
+<td>42 sur <code>0fa1a17ab</code> (41 copies et <code>enCapitale</code> elle-même, alors dans <code>chantier-etat.ts</code>), 0 après</td>
+</tr>
+<tr>
+<td>les fonctions <code>normaliser</code></td>
+<td>`<code>git grep -nE '^(export )?function normaliser\b' &lt;commit&gt; -- src | wc -l</code>`</td>
+<td>8 sur <code>0fa1a17ab</code>, 5 après : les trois copies de « en mots » retirées ; les cinq qui restent sont des homonymes, une autre règle chacun (la dette des homonymes, <code>_doublons.mjs</code>)</td>
+</tr>
+<tr>
+<td>un nom de fichier écrit hors de <code>enTetesDeRemise</code></td>
+<td>`<code>git grep -n 'filename=' &lt;commit&gt; -- src ':!src/lib/remise-de-fichier.ts' | wc -l</code>`</td>
+<td>2 sur <code>0fa1a17ab</code>, 0 après</td>
+</tr>
+<tr>
+<td>un script qui cherche Chromium sans <code>cheminDuNavigateur()</code></td>
+<td>`<code>git grep -lE 'executablePath|pw-browsers' 0fa1a17ab -- 'scripts/<em>.ts' 'scripts/</em>.mts' 'scripts/*.mjs' ':!scripts/_navigateur.mjs' ':!scripts/test-navigateur.ts'</code><code>, puis ceux qui ne nomment pas </code>cheminDuNavigateur<code> ; après, la garde </code>npx tsx scripts/test-navigateur.ts`, qui retire les commentaires</td>
+<td>14 sur <code>0fa1a17ab</code>, dont un commentaire (<code>test-session-perimee-e2e.ts:237</code>, qui passe par <code>lancerNavigateur</code>) : 13 ; 0 après</td>
+</tr>
+<tr>
+<td>suites qui importent, de proche en proche, un fichier touché par la revue</td>
+<td>le graphe des imports sur `<code>{ git diff --name-only HEAD; git ls-files -o --exclude-standard; } | grep -E '^(src|scripts)/'</code><code> (171 fichiers, tout ce qui a changé depuis </code>0fa1a17ab`), plus les suites changées</td>
+<td>561 : 223 sans base (<code>test-navigateur</code> en plus), 227 avec base, 111 au navigateur</td>
+</tr>
 </tbody></table></div>
 <p>Les 45 suites navigateur rejouées à part : le devis (<code>devis-a-la-main</code>, <code>devis-complet</code>, <code>ligne-ouverte-devis</code>, <code>devis-ouvert-suit-la-base</code>, <code>prix-du-devis-survit</code>, <code>ligne-perdue-par-chaque-porte</code>, <code>saisie-ne-retire-pas-la-ligne</code>, <code>detail-sous-la-ligne</code>, <code>devis-qui-tarde</code>, <code>lecons-prix</code>, <code>reduction-devis</code>, <code>devis-tva-et-main-d-oeuvre</code>, <code>glisser-une-ligne</code>, <code>devis-facture-a-l-encre</code>, <code>montants-tapes</code>, <code>calcul-prix</code>, <code>lier-en-forfait</code>, <code>devis-refus-a-chiffrer</code>, <code>geste-muet-page-vieillie</code>, <code>dicter-dans-le-devis</code>, <code>tva-multiple</code>) ; la facture (<code>ligne-ouverte-facture</code>, <code>corriger-la-facture</code>, <code>ajouts-de-la-facture</code>, <code>facture-sans-devis</code>, <code>lier-en-forfait-facture</code>, <code>glisser-ligne-facture</code>, <code>case-du-prix-pleine</code>, <code>facture-retour-apres-pdf</code>) ; le contrat (<code>contrat-quitte</code>) ; le ticket (<code>coins-du-ticket</code>, <code>tva-calculette</code>, <code>autoliquidation</code>, <code>tva-non-recuperable</code>, <code>achat-hors-periode</code>, <code>tva-seule-garde-ses-lignes</code>, <code>tva-au-paiement</code>) ; l'écran Prix (<code>prix</code>, <code>case-du-prix</code>) ; la main d'œuvre (<code>feuille-main-oeuvre</code>, <code>mo-dictee-partenaire</code>, <code>main-oeuvre-sur-une-ligne</code>, <code>main-oeuvre-barre</code>) ; le lot (<code>petits-defauts</code>, <code>prix-negatif-partout</code>). Toutes avec le suffixe <code>-e2e</code>.</p>
 <p>Les 257 suites qui ouvrent un écran touché depuis <code>eb2d1159a</code> :</p>
 <p>``<code>bash git diff --name-only eb2d1159a -- src/app | sed -E 's#^src/app##; s#/[^/]<em>\.(tsx?|ts)$##; s#\[[^]]</em>\]#[^/"</code>]+#g' | sort -u &gt; routes.lst grep -lE "(BASE\}?|localhost[^\"]<em>|\"|\<code>)($(paste -sd'|' routes.lst))([\"\</code>/?]|\$\{)" scripts/test-</em>-e2e.ts | wc -l ```</p>
+<p>Les 526 suites qui importent, de proche en proche, un fichier de <code>src</code> touché par le lot depuis <code>0fa1a17ab</code> (<code>jour.ts</code> y entre presque partout) :</p>
+<p>``<code>bash git diff --name-only 0fa1a17ab -- src &gt; modifies.lst python3 - modifies.lst &lt;&lt;'EOF' import os, re, subprocess, sys fs = [f for f in subprocess.check_output(["git", "ls-files", "src", "scripts"], text=True).split() if re.search(r"\.(ts|tsx|mts|mjs)$", f)] ens = set(fs); inv = {} def res(de, spec): if spec.startswith("@/"): base = "src/" + spec[2:] elif spec.startswith("."): base = os.path.normpath(os.path.join(os.path.dirname(de), spec)) else: return None return next((c for c in [base, base + ".ts", base + ".tsx", base + ".mts", base + ".mjs", base + "/index.ts", base + "/index.tsx"] if c in ens), None) for f in fs: for m in re.finditer(r'''(?:from|import|require)\s<em>\(?\s</em><a href="[^"']+" target="_blank" rel="noopener">"'</a>["']''', open(f, encoding="utf8").read()): r = res(f, m.group(1)) if r: inv.setdefault(r, set()).add(f) vus, pile = set(), [l.strip() for l in open(sys.argv[1]) if l.strip() in ens] while pile: for y in inv.get(pile.pop(), ()): if y not in vus: vus.add(y); pile.append(y) print(len([v for v in vus if v.startswith("scripts/test-")])) EOF </code>``</p>
 <p>Les 48 jouées à part après la revue de la réouverture, une par comportement changé : <code>suivi-devis</code> puis <code>travaux-a-faire</code> (la suite rouge de la passe d'avant, rejouée derrière celle qui lui laisse son devis), <code>travaux-a-la-main</code>, <code>contrat-quitte</code> (le jour du contrat) ; les terminés et la facture (<code>onglets-termines</code>, <code>planning-vers-facture</code>, <code>avoir-et-non-payee</code>, <code>petits-defauts</code>) ; le comptable (<code>verification-comptable</code>, <code>acces-comptable</code>, <code>retour-comptable</code>, <code>attestation-comptable</code>, <code>numeros-du-comptable</code>, <code>dossiers-comptables</code>, <code>pour-mon-comptable</code>) ; les véhicules (<code>vehicule-date-reinitialisee</code>, <code>rappel-vehicule-vu</code>) ; le planning et les dates (<code>planning</code>, <code>planning-memoire</code>, <code>deux-dates-calendrier</code>, <code>ligne-planning</code>, <code>jours-dans-equipe</code>, <code>supprimer-du-planning</code>, <code>mon-annee</code>, <code>poser-une-date</code>, <code>choisir-la-date</code>, <code>pages-publiques-sans-navigation</code>) ; l'abonnement (<code>essai</code>, <code>credits-ia</code>, <code>garde-des-pages</code>) ; la dictée (<code>devis-depuis-dictee</code>, <code>informations</code>, <code>anneau-dictee</code>) ; l'envoi au client (<code>devis-client</code>, <code>date-lointaine</code>, <code>note-du-devis</code>, <code>poser-a-sa-place</code>, <code>envoi-client</code>, <code>client-page-vieillie</code>) ; le reste des écrans de dates (<code>dossiers-arrosage</code>, <code>arrosage</code>, <code>mes-donnees</code>, <code>fiche-client</code>, <code>retour-fiche-client</code>, <code>fiche-chantier</code>, <code>fiche-securite</code>, <code>periodicite-tva</code>, <code>tva-calculette</code>). Toutes avec le suffixe <code>-e2e</code>.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -450,7 +594,7 @@
 <td><code>test-contrats-entretien</code>, <code>test-contrats-entretien-db</code>, <code>test-contrat-signe-pdf</code>, <code>test-papier-franchise</code>, <code>test-contrat-quitte-e2e</code>, <code>test-petits-defauts-e2e</code></td>
 </tr>
 <tr>
-<td><code>montantEcrivable(saisi, ou)</code> lit par <code>lireLeNombreTape</code> et compte les décimales tapées (<code>montant-ecrivable.ts:69</code>) ; sa lecture d'un <code>number</code> retirée</td>
+<td><code>montantEcrivable(saisi, ou)</code> lit par <code>lireLeNombreTape</code> et compte les décimales tapées (<code>montant-ecrivable.ts:70</code>) ; sa lecture d'un <code>number</code> retirée</td>
 <td><code>git grep -n "n'est pas un montant" -- src</code> : la phrase ne vit plus que dans des commentaires, dont celui de <code>PrixClient.tsx:185</code>, remis à jour</td>
 <td><code>git grep -n "montantEcrivable(" -- src | grep -v "export function"</code> : 3, l'écran Prix (2, « sur une ligne ») et l'assistant (<code>informations/actions.ts:537</code>, « dans une case »), tous des textes</td>
 <td><code>test-case-du-prix</code>, <code>test-montant-ecrivable</code>, <code>test-remediation</code>, <code>test-ia-05-catalogue</code>, <code>test-ia-06-chiffrage</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-e2e</code>, <code>test-calcul-prix-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
@@ -469,7 +613,7 @@
 </tr>
 <tr>
 <td><code>quantiteTapee</code> et <code>lireLaQuantiteTapee</code> par la lecture commune, bornées ; la case des heures sur <code>useCaseQuiRefuse</code> (<code>SaQuantite</code>) ; <code>quantiteAdmise</code> pour la case, le calcul et le serveur ; « Continuer » de la dictée éteint après un refus (<code>apresLeRefus</code>)</td>
-<td><code>git grep -nE 'replace\(/\[\^(0-9|\\d)' -- src</code> : 11 ; restent des lecteurs à soi, hors de ce lot : <code>devis-du-plan.ts:55</code> (arrosage, cas 5 de <code>docs/doublons-et-rustines.md</code>), <code>vehicules.ts:180</code>, <code>document-vehicule-lu.ts:51</code> et <code>MonAnnee.tsx:632</code> (sa décision : « bénéfice faut pas y toucher ») ; les autres sont des téléphones ou des lectures du modèle</td>
+<td><code>git grep -nE 'replace\(/\[\^(0-9|\\d)' -- src</code> : 11 ; restent des lecteurs à soi, hors de ce lot : <code>devis-du-plan.ts:55</code> (arrosage, cas 5 de <code>docs/doublons-et-rustines.md</code>), <code>vehicules.ts:180</code>, <code>document-vehicule-lu.ts:51</code> et <code>MonAnnee.tsx:633</code> (sa décision : « bénéfice faut pas y toucher ») ; les autres sont des téléphones ou des lectures du modèle</td>
 <td><code>git grep -n "quantiteTapee(|lireLaQuantiteTapee|quantiteAdmise|SaQuantite|QUANTITE_MAXIMALE" -- src</code> : la feuille, la carte de la dictée, et <code>ligneDuChoix</code> au serveur ; <code>git grep -n "useCaseQuiRefuse(" -- src | grep -v "export function" | wc -l</code> : 11 cases, dont une seule passe <code>apresLeRefus</code></td>
 <td><code>test-feuille-main-oeuvre</code>, <code>test-main-oeuvre-partenaire-db</code>, <code>test-feuille-main-oeuvre-e2e</code>, <code>test-mo-dictee-partenaire-e2e</code>, <code>test-main-oeuvre-sur-une-ligne-e2e</code>, <code>test-main-oeuvre-barre-e2e</code>, <code>test-devis-depuis-dictee-e2e</code>, <code>test-questions-chiffrage-e2e</code>, <code>test-prix-negatif-partout-e2e</code></td>
 </tr>
@@ -492,13 +636,13 @@
 <td><code>test-petits-defauts-db</code> (8 cas, dont la 0237 sur un schéma habité puis rejouée), <code>test-achats-tva-repo</code>, <code>test-achat-retenu-db</code>, <code>test-achats-autoliquides-db</code></td>
 </tr>
 <tr>
-<td>la lecture IA d'un ticket borne le taux par <code>TAUX_TVA_MAXIMAL</code> (<code>lire-ticket.ts:186</code>)</td>
+<td>la lecture IA d'un ticket borne le taux par <code>TAUX_TVA_MAXIMAL</code> (<code>lire-ticket.ts:187</code>)</td>
 <td><code>git grep -nE "&lt;= ?100\b" -- src | wc -l</code> : 1, <code>acomptes-devis.ts</code>, un pourcentage d'acompte</td>
 <td><code>git grep -ln "ai/services/lire-ticket" -- src</code> : 1, <code>termines/tva/actions.ts</code>, la lecture d'un ticket photographié</td>
 <td><code>test-lecture-ticket</code>, <code>test-coins-du-ticket-e2e</code></td>
 </tr>
 <tr>
-<td>les trois comptes de l'import d'un tableau accordés (<code>ImporterTableau.tsx:177</code>, <code>:200</code>, <code>:371</code>)</td>
+<td>les trois comptes de l'import d'un tableau accordés (<code>ImporterTableau.tsx:176</code>, <code>:199</code>, <code>:370</code>)</td>
 <td><code>git grep -nE "nombre\([^)]<em>\)\} [a-zà-ü]+s\b|\$\{[^}]</em>\} [a-zà-ü]+s\b" -- src/app/clients/importer/</code> : le reste s'accorde déjà ; ailleurs, <code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx'</code> : trois écrans laissés à sa décision (ci-dessus)</td>
 <td><code>git grep -ln "ImporterTableau" -- src</code> : 4, l'écran qui le monte (<code>ImporterPieces.tsx</code>), lui-même, et deux renvois écrits (<code>fiches-mode-emploi/fonctionnement.ts:294</code>, <code>ligne-du-client.ts:34</code>)</td>
 <td><code>test-importer-pieces-e2e</code> (deux cas neufs, rouges puis verts) ; une ligne : vue à l'écran, ci-dessous</td>
@@ -511,7 +655,7 @@
 </tr>
 <tr>
 <td>à la réouverture, une date en lettres par <code>jour.ts</code> (<code>moisDuJour</code> rend "" sur un mois illisible, comme <code>moisEtAnnee</code>)</td>
-<td><code>git grep -nE 'day: "numeric"|dateStyle: "(long|full|medium)"' -- src ':!src/app/design' | wc -l</code> : 0 ; <code>git grep -nE 'MOIS_LONGS\[\s*Number\(' -- src</code> : 3, <code>moisDuJour</code> et les deux fichiers à sa décision ; les jours d'un calendrier (<code>CarreDeDate</code>, <code>ValiderLesDates.tsx:82</code>) gardent leur chiffre seul, sous le mois</td>
+<td><code>git grep -nE 'day: "numeric"|dateStyle: "(long|full|medium)"' -- src ':!src/app/design' | wc -l</code> : 0 ; <code>git grep -nE 'MOIS_LONGS\[\s*Number\(' -- src</code> : 3, <code>moisDuJour</code> et les deux fichiers à sa décision ; les jours d'un calendrier (<code>CarreDeDate</code>, <code>ValiderLesDates.tsx:83</code>) gardent leur chiffre seul, sous le mois, depuis la revue de la décision par <code>jourEnCarre</code></td>
 <td><code>git grep -nE "\b(duJourAuJour|moisEtAnnee|moisEnTitre|moisDuJour|jourEtMois|numeroDuJour|jourSansAnnee)\(" -- src | grep -v "^src/lib/jour.ts" | wc -l</code> : 106</td>
 <td><code>test-premier-du-mois</code>, <code>test-termines-par-mois</code>, <code>test-dates-du-mois</code>, <code>test-dates-du-mois-db</code>, <code>test-mon-annee</code>, <code>test-absences-equipe</code>, <code>test-jours-feries</code>, <code>test-abonnements</code>, <code>test-calendrier</code>, <code>test-periode</code>, <code>test-vehicules</code>, et les suites navigateur des écrans de dates (111 rejouées)</td>
 </tr>
@@ -605,6 +749,114 @@
 <td><code>grep -n "valider(" src/app/reglages/prix/GrillesPrixClient.tsx</code> : la sortie, Entrée et « Fermer » (les autres <code>valider</code> du fichier sont ceux des formulaires d'ajout) ; la fiche <code>reglages-prix-case</code> (<code>grep -rn "reglages-prix-case" src</code>)</td>
 <td><code>test-valeur-du-champ</code>, <code>test-mode-emploi</code> (39 sur 39) ; au navigateur <code>test-prix-negatif-partout-e2e</code>, <code>test-cases-reglables-e2e</code>, <code>test-grille-prix-e2e</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-e2e</code>, <code>test-retours-reglages-e2e</code>, <code>test-aucune-barre-de-defilement-e2e</code>, <code>test-rien-de-recouvert-e2e</code> : 8 sur 8</td>
 </tr>
+<tr>
+<td><code>rangEcrit</code>, et « 1ᵉʳ » au premier du mois (<code>jour.ts:31</code>)</td>
+<td><code>npx tsx scripts/test-premier-du-mois.ts</code> : 0 copie du rang, 0 « 1er » dans un texte</td>
+<td><code>grep -rlE "from \"(@/lib/jour|\./jour|\.\./jour|\.\./src/lib/jour)\"" src scripts | wc -l</code> : 268 fichiers, recomptés avant le commit (<code>git grep</code> en voit 267 : la suite neuve <code>test-exposants-du-papier</code> n'est pas encore suivie) ; 526 suites de proche en proche</td>
+<td>toutes, dans les listes jouées : 268 sans base et 247 avec base (le graphe et les gardes qui lisent le texte de <code>src</code>), puis 61 et 233, puis 38 et 156 ; au navigateur, les 101 du graphe parmi 113 suites jouées (« Les chiffres des contrôles »)</td>
+</tr>
+<tr>
+<td>le papier : <code>EXPOSANTS</code> dans <code>pourLePapier</code>, <code>policeSansExposants</code> sur les cinq PDF à Inter (<code>texte-pdf.ts:72</code>, <code>polices-embarquees.ts:127</code>)</td>
+<td>les PDF qui embarquent une police sans le papier : 1, sans date (« Les inventaires ») ; les métadonnées d'un PDF (<code>setTitle</code>) gardent « 1ᵉʳ » : <code>pdf-lib</code> les écrit en UTF-16</td>
+<td><code>git grep -n "pourLePapier(|texteDuPapier(" -- src | grep -v "export function" | wc -l</code> et <code>grep -c "policeSansExposants(" src/server/pdf/*.ts</code></td>
+<td><code>test-fiche-securite</code>, <code>test-attestation-fiscale</code>, <code>test-attestation-comptable</code>, <code>test-jours-travailles</code>, <code>test-dossier-comptable-pdf</code> (« 1er janvier 2026 au 31 octobre 2026 », lu dans le PDF), <code>test-polices-documents</code>, <code>test-mise-en-demeure</code>, <code>test-tous-les-pdf</code></td>
+</tr>
+<tr>
+<td>le nom de secours d'un fichier en NFKD (<code>remise-de-fichier.ts:105</code>), et les trois normalisations qui comparent ce qu'il tape à ce que l'appli écrit (<code>recherche-client.ts:38</code>, <code>:88</code>, et <code>normaliserEnMots</code>, <code>:62</code>, que le mode d'emploi emploie)</td>
+<td>`<code>git grep -n 'normalize("NFD")' 0fa1a17ab -- src | wc -l</code><code> : 54 lignes dans 45 fichiers sur </code>0fa1a17ab<code> (53 de code et un commentaire), relues avec leurs appelants ; 49 dans 42 fichiers après. Un premier relevé, par le voisinage seul, les avait toutes déclarées sans date : faux pour la loupe (</code>recherche-piece.ts:74<code> lui passe </code>jourDeLettre<code>), vu en sondant « 1er octobre ». Les 49 qui restent : des noms (clients, fournisseurs, chantiers comparés à un nom de client), des codes (</code>codeDuTiers<code>), des clés de rapprochement de la banque, le texte qu'il dicte ou que l'IA rend, les réponses de l'Urssaf, le nom d'une sauvegarde (un jour ISO), la police du papier (</code>texte-pdf.ts:164<code>, après </code>EXPOSANTS<code>), l'encodage du FEC (</code>fec-import.ts:414`), qui ne reçoit aucune date en lettres</td>
+<td><code>git grep -n "enTetesDeRemise(" -- src | grep -v "export function" | wc -l</code> : 28 routes ; `<code>git grep -n "normaliserPourRecherche(|normaliserCaractere(" -- src | grep -v "export function" | wc -l</code>` : 26 comparaisons, toutes faites à l'instant, aucune clé gardée en base</td>
+<td><code>test-remise-de-fichier</code>, <code>test-tous-les-pdf</code>, <code>test-dossier-du-client</code>, <code>test-tout-telecharger-client-e2e</code> ; pour la loupe, les 216 suites qui importent, de proche en proche, un des cinq fichiers de ces deux corrections (« Les chiffres des contrôles »)</td>
+</tr>
+<tr>
+<td>les périodes par <code>duJourAuJour</code> : <code>duPremierAu</code> (Mon année), <code>resumeDuMois</code> (jours travaillés)</td>
+<td><code>git grep -n "Du 1er au" -- src | wc -l</code> : 0 ; les « Du ${jourDeLettre(…)} au … » du comptable : la ligne suivante</td>
+<td><code>git grep -n "duPremierAu(|resumeDuMois(" -- src | grep -v "export function"</code> : l'écran Mon année (2), la page des jours travaillés</td>
+<td><code>test-mon-annee</code>, <code>test-mon-annee-db</code>, <code>test-mon-annee-e2e</code>, <code>test-jours-travailles</code>, <code>test-jours-dans-equipe-e2e</code></td>
+</tr>
+<tr>
+<td><code>rangDuTrimestre</code> descendue à <code>src/lib/periode.ts</code></td>
+<td><code>git grep -n "function rangDuTrimestre" -- src</code> : 1</td>
+<td><code>git grep -n "rangDuTrimestre(" -- src | grep -v "export function"</code> : 3, le comptable, la période de TVA, le relevé</td>
+<td><code>test-periode-tva</code>, <code>test-factures</code>, <code>test-pour-mon-comptable</code>, <code>test-couches</code>, <code>test-periodicite-tva-e2e</code></td>
+</tr>
+<tr>
+<td>la période d'un document par <code>duJourAuJourEnEntier</code> (<code>jour.ts:349</code>), <code>periodeDuDossier</code> et <code>periodeEnLettres</code> sur elle ; les deux périodes sans année par <code>duJourAuJour</code> (le PDF du dossier, la ligne de l'année du comptable)</td>
+<td>les deux premiers inventaires des périodes : 1 et 1 (<code>jour.ts</code>, l'Urssaf gardée) ; un dossier d'un jour reste possible (<code>refusDArret</code>)</td>
+<td><code>git grep -n "duJourAuJourEnEntier(|periodeDuDossier(|periodeEnLettres(" -- src | grep -v "export function" | wc -l</code> : 21, le comptable (ses écrans, ses courriels, son PDF, l'arrêt), le contrat (l'écran, la page du client, le papier)</td>
+<td><code>test-premier-du-mois</code>, <code>test-acces-comptable</code>, <code>test-acces-comptables-db</code>, <code>test-attestation-comptable</code>, <code>test-attestation-comptable-db</code>, <code>test-retour-comptable</code>, <code>test-retour-comptable-db</code>, <code>test-dossier-comptable-pdf</code> (« Payées du 1er janvier au 31 octobre », lu dans le PDF), <code>test-dossiers-comptables-db</code>, <code>test-verification-comptable-db</code>, <code>test-pour-mon-comptable</code>, <code>test-contrats-entretien</code>, <code>test-contrats-entretien-db</code>, <code>test-contrat-signe-pdf</code> ; au navigateur les sept suites du comptable et <code>test-contrat-quitte-e2e</code></td>
+</tr>
+<tr>
+<td>les dates en chiffres et au mois abrégé par <code>jour.ts</code> : <code>dateAbregee</code>, <code>jourEtMoisEnChiffres</code>, <code>jourNumerique</code>, <code>jourCourt</code> sur les deux premières (<code>jour.ts:190</code>, <code>:249</code>, <code>:376</code>)</td>
+<td>les trois derniers inventaires des dates : 0, 0 et 0 ; <code>git grep -n "function jourCourt" -- src</code> : 1</td>
+<td><code>git grep -n "dateAbregee(|jourEtMoisEnChiffres(|jourNumerique(|jourCourt(" -- src | grep -v "export function" | wc -l</code> : 65, la fiche d'un client, l'import d'un tableau, l'assistant, le comptable, le PDF du contrat et du dossier, la facture de l'abonnement, les fournisseurs, l'arrosage, la TVA</td>
+<td><code>test-documents-du-client</code>, <code>test-pieces-de-l-assistant</code>, <code>test-fiche-client-db</code>, <code>test-facture-atlas</code>, <code>test-devis-fournisseur-lu</code>, <code>test-fournisseurs-partenaires-rls</code>, <code>test-prix-du-plan</code>, <code>test-attestation-comptable</code>, <code>test-dossier-comptable-pdf</code>, <code>test-contrat-signe-pdf</code>, <code>test-pas-de-doublon</code> ; au navigateur <code>test-fiche-client-e2e</code>, <code>test-fiche-client-un-seul-visage-e2e</code>, <code>test-importer-pieces-e2e</code>, les suites du comptable et de la TVA</td>
+</tr>
+<tr>
+<td><code>jourEnMots</code> et <code>jourComplet</code> fondues dans <code>jourEtMois</code> et <code>jourDeLettre</code></td>
+<td><code>git grep -n "jourEnMots|jourComplet" -- src scripts | wc -l</code> : 0</td>
+<td>`<code>git grep -n "jourEnMots(|jourComplet(" 0fa1a17ab -- src | grep -v "export function" | grep -vc pour-mon-comptable.ts</code>` : 50 appels dans 14 fichiers (le comptable, ses écrans, son PDF, l'outil du relevé), et 3 dans le fichier même</td>
+<td><code>test-pour-mon-comptable</code>, <code>test-acces-comptable</code>, <code>test-dossiers-comptables-db</code>, les six suites navigateur du comptable</td>
+</tr>
+<tr>
+<td>à la revue de la décision : <code>rangEcrit(n, "feminin")</code> et <code>rangDeLaProposition</code> (<code>EnvoiAuClient.tsx</code>)</td>
+<td>l'inventaire des rangs écrits à la main, `<code>git grep -nP '\b1re\b|["\s]2e\s' -- src ':!src/app/design'</code>` : 3 lignes, deux phrases de lui citées en commentaire</td>
+<td>`<code>git grep -n "rangEcrit(|rangDeLaProposition(" -- src | grep -v "export function" | wc -l</code>` : 7</td>
+<td><code>test-premier-du-mois</code>, <code>test-mode-emploi</code> (39 sur 39) ; au navigateur, les suites de l'envoi au client parmi les 111 de la revue</td>
+</tr>
+<tr>
+<td><code>duJourAuJourEnEntier(premier, dernier, ecrireLeJour)</code> : le bilan de l'assistant, la facture de l'abonnement</td>
+<td>la garde « aucune date ne se recompose » (<code>npx tsx scripts/test-premier-du-mois.ts</code>) : 0 hors de l'Urssaf, gardée</td>
+<td>`<code>git grep -n "duJourAuJourEnEntier(" -- src | grep -v "export function" | wc -l</code>` : 11</td>
+<td><code>test-premier-du-mois</code> (<code>pieceDuBilan</code> sur un jour et sur une année), <code>test-pieces-de-l-assistant</code>, <code>test-facture-atlas</code>, et les suites du comptable</td>
+</tr>
+<tr>
+<td><code>jourDeLaSemaine</code>, <code>jourEnCarre</code>, <code>heureDite</code> (<code>jour.ts</code>) et <code>demandeEnregistreeChez</code> (<code>arrosage/postes.ts</code>)</td>
+<td>`<code>git grep -nE 'toLocale(Date|Time)String\(' -- src ':!src/app/design'</code><code> : 0 ; la garde de </code>test-premier-du-mois` : 0</td>
+<td>`<code>git grep -n "jourDeLaSemaine(|jourEnCarre(|heureDite(|demandeEnregistreeChez(" -- src | grep -v "export function" | wc -l</code>` : 27 (l'accueil, la banque, la facture électronique, les retours, les jours travaillés, la validation des dates, l'abonnement, les terminés, la fiche de sécurité et son PDF, la fiche d'un chantier, l'arrosage, la banque en mots, les réglages)</td>
+<td><code>test-premier-du-mois</code>, <code>test-abonnements</code>, <code>test-changement-de-formule</code>, <code>test-fiche-securite</code>, <code>test-fiche-securite-db</code>, <code>test-polices-documents</code>, et les 560 suites du graphe de la revue</td>
+</tr>
+<tr>
+<td><code>enCapitale</code> descendue dans <code>src/lib/capitale.ts</code>, quarante et une copies remplacées</td>
+<td>l'inventaire de la capitale (<code>npx tsx scripts/test-une-seule-capitale.ts</code>) : 0</td>
+<td>`<code>grep -rl "enCapitale(" src | grep -v capitale.ts | wc -l</code>` : 43 fichiers, 54 appels</td>
+<td><code>test-une-seule-capitale</code>, et les 561 suites du graphe de la revue</td>
+</tr>
+<tr>
+<td><code>normaliserEnMots</code> (<code>recherche-client.ts</code>) à la place de trois <code>normaliser</code></td>
+<td>l'inventaire des <code>normaliser</code> : 5 homonymes, chacun sa règle</td>
+<td>`<code>git grep -n "normaliserEnMots(" -- src | grep -v "export function" | wc -l</code>` : 7</td>
+<td><code>test-mode-emploi</code>, <code>test-retouches-devis</code>, <code>test-assistant-perimetre</code>, <code>test-recherche-client</code>, <code>test-premier-du-mois</code></td>
+</tr>
+<tr>
+<td>les devis des fournisseurs et « Mes données » par <code>enTetesDeRemise</code></td>
+<td>`<code>git grep -n 'filename=' -- src ':!src/lib/remise-de-fichier.ts'</code>` : 0</td>
+<td>`<code>git grep -n "enTetesDeRemise(" -- src | grep -v "export function" | wc -l</code>` : 30</td>
+<td><code>test-remise-de-fichier</code> (garde neuve) ; au navigateur <code>test-fournisseurs-devis-e2e</code>, <code>test-mes-donnees-e2e</code></td>
+</tr>
+<tr>
+<td><code>policeSansExposants</code> dans <code>polices-embarquees.ts</code> ; la trace de l'attestation fiscale par <code>exposantsEnLettres</code></td>
+<td>`<code>grep -L "pourLePapier|texteDuPapier|composerDocument|policeSansExposants" $(grep -l "embedFont" src/server/pdf/*.ts)</code><code> : 1, </code>attestation-caisse-pdf.ts`, sans date</td>
+<td>`<code>grep -c "policeSansExposants(" src/server/pdf/*.ts</code>` : cinq PDF, 13 polices</td>
+<td><code>test-exposants-du-papier</code> (neuve), <code>test-attestation-fiscale-pdf</code> (cas neuf), <code>test-attestation-comptable</code>, <code>test-dossier-comptable-pdf</code>, <code>test-fiche-securite</code>, <code>test-tous-les-pdf</code>, <code>test-polices-documents</code></td>
+</tr>
+<tr>
+<td><code>ouvrirFicheAction()</code> prend le jour du patron (<code>jourIso</code>, <code>paysage/fiche/actions.ts</code>) ; la page ne l'envoie plus (<code>OuvrirFiche.tsx</code>)</td>
+<td>`<code>git grep -nE "jourIso\(new Date\(\)\)" -- 'src/app/*<em>/</em>.tsx'</code><code> : 41 lignes, des jours pris par un écran pour afficher ou comparer ; trois partent avec un geste, et aucun n'est le même défaut : la date d'un règlement reçu (</code>ReglementsRecus.tsx:137<code>) est proposée, il la corrige dans sa case (</code>:222<code>) ; « envoyé le » des dates du mois (</code>DatesDuMois.tsx:102<code>) et le jour de la signature (</code>FicheChantierClient.tsx:260`) s'affichent après l'envoi, sans aller à une action</td>
+<td>`<code>git grep -n "ouvrirFicheAction(" -- src | grep -v "export async"</code><code> : 1, </code>OuvrirFiche`</td>
+<td><code>test-fiche-entretien-e2e</code>, <code>test-fiche-chantier-e2e</code> (au navigateur), <code>test-actions-gardees-db</code>, <code>test-acces-roles</code>, <code>test-mode-emploi</code> (ses preuves lisent <code>OuvrirFiche.tsx</code>)</td>
+</tr>
+<tr>
+<td>les treize scripts passent par <code>cheminDuNavigateur()</code> (<code>scripts/_navigateur.mjs</code>)</td>
+<td>la garde neuve de <code>test-navigateur</code> : 0</td>
+<td>les treize eux-mêmes ; deux suites (<code>test-motif-avoir-lisible</code>, <code>test-dessin-glisser-zone-lue</code>), les onze autres sont des captures et des vérifications de planches</td>
+<td><code>test-navigateur</code>, <code>test-motif-avoir-lisible</code>, <code>test-dessin-glisser-zone-lue</code> (par <code>tsx</code>, le lanceur ne les joue pas) ; lint des <code>.mts</code> et <code>.mjs</code> ; les onze captures et planches : pas jouées</td>
+</tr>
+<tr>
+<td><code>test-poignee-ferme-e2e</code> pose un salarié et le rend dans un <code>finally</code></td>
+<td>`<code>grep -l "nombre_salaries = 2" scripts/*-e2e.ts</code>` : 10 suites posent des salariés, 7 ne rendent pas ce qu'elles ont trouvé (« Ce qui reste ouvert »)</td>
+<td>une suite, appelée par personne ; ce qu'elle rend (`<code>psql … -c "select nombre_salaries …"</code>` après elle : 0, la valeur de l'amorçage) protège celles qui la suivent</td>
+<td><code>test-poignee-ferme-e2e</code> seule après l'amorçage : rouge avant (4 échecs), <code>1/1 suites réussies</code> deux fois après</td>
+</tr>
 </tbody></table></div>
 <h2 id="les-chiffres-des-contrôles">Les chiffres des contrôles</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -621,6 +873,15 @@
 <li>La batterie entière (<code>npm run verifier:avant-livraison</code>), jouée sur <code>e4ee40849</code> (le lot, <code>main</code> refusionné) : 260 sur 260 suites navigateur, la connexion derrière un proxy verte ; une étape rouge, les suites base : <code>test-valeur-du-champ</code> et <code>test-mode-emploi</code>, un seul défaut (le point « trouvé par la batterie »).</li>
 <li>Après sa correction, rejoués seuls : les deux verts (<code>test-mode-emploi</code> 39 sur 39) ; les huit suites navigateur de l'écran Prix, 7 sur 8, puis <code>test-rien-de-recouvert-e2e</code> rejouée seule, verte. Son serveur était tombé (<code>ERR_CONNECTION_REFUSED</code>) pendant que je jouais à côté les 127 suites qui lisent le code, dont certaines manient le port 3000 : cause probable, une passe jouée en parallèle. Les 127 : vertes ; <code>npx tsc --noEmit</code> 0, le lint vert.</li>
 <li><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> refuse le rattrapage : le lot est de niveau 3, la batterie entière est exigée. Elle attend son « oui ».</li>
+</ul>
+<ul>
+<li><strong>Sa décision « 1ᵉʳ » et le même défaut ailleurs, rouge d'abord</strong> : <code>test-premier-du-mois</code>, ses gardes vues rouges sur le code d'avant (la copie du rang de l'envoi au client, un « 1er » dans un texte du code, puis cinq dates recomposées hors de <code>jour.ts</code>) ; <code>test-jours-travailles</code> et <code>test-remise-de-fichier</code>, un cas neuf rouge chacun ; les fonctions neuves (<code>duJourAuJourEnEntier</code>, <code>dateAbregee</code>, <code>jourEtMoisEnChiffres</code>) n'existent pas sur <code>0fa1a17ab</code>, leurs cas n'y compilent pas. Après l'écran regardé : <code>test-pieces-importees-db</code> 1 rouge (« le jour se redit sous le titre »), <code>test-documents-du-client</code> 2 rouges, <code>test-premier-du-mois</code> 1 rouge (« 1er octobre » ne trouvait pas la fiche du 1ᵉʳ octobre).</li>
+<li><strong>Vert après</strong> : les 268 suites sans base et les 247 avec base de la décision (<code>ok=268 ko=0</code>, <code>ok=247 ko=0</code>) ; après le même défaut ailleurs, les 61 sans base et les 233 avec base que ces fichiers touchent (<code>ok=61 ko=0</code>, <code>ok=233 ko=0</code>) ; après la fiche et la loupe, les 38 sans base et les 156 avec base de leurs cinq fichiers (<code>ok=38 ko=0</code>, <code>ok=156 ko=0</code>). Les 425 suites sans navigateur du graphe sur tout le lot sont dans ces listes (<code>comm -23</code> du graphe et des listes jouées : 0).</li>
+<li><strong>Au navigateur</strong> : la passe de 96 suites (les 86 du même défaut ailleurs, les 22 de la décision) : <code>94/96 suites réussies</code>. Deux rouges, chacun rejoué seul deux fois : <code>test-pour-mon-comptable-e2e</code>, le changement voulu (son relevé ne commence qu'aujourd'hui, la ligne de l'année se lit « 2026, le 20 décembre »), suite adaptée, puis <code>2/2 suites réussies</code> deux fois avec <code>test-devis-qui-tarde-e2e</code>, vert seul les deux fois (« une carte ne peut pas se reposer à moitié coupée », rouge sous la charge de la passe, sans lien avec une date). Puis les 12 suites navigateur du graphe que la passe n'avait pas (le planning, les travaux, les véhicules, l'apprentie, la facture) : <code>12/12 suites réussies</code>. Puis les 30 de la fiche client et des loupes : <code>30/30 suites réussies</code>. Les 101 suites navigateur du graphe ont toutes tourné.</li>
+<li>Les gardes, rejouées après la dernière correction : <code>npx tsc --noEmit</code> 0 erreur ; le lint des 88 fichiers du lot, 0 erreur (3 avertissements déjà là) ; <code>test-pas-de-doublon</code> (<code>jourCourt</code> et <code>jourNumerique</code> sortis de la dette ; elle compte 47 noms exportés en double et 46 copiés en local), <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-garde-doublons</code>, <code>test-todo-sans-titre-menteur</code> verts.</li>
+</ul>
+<ul>
+<li><strong>Après la revue de la décision « 1ᵉʳ »</strong>, sur les 561 suites de son graphe (« Les inventaires ») : - sans base : les 222 (<code>ok=222 ko=0</code>) ; après la fiche d'entretien et les treize scripts, les suites qui les lisent : <code>test-navigateur</code> (son cas neuf vu rouge sur une copie d'avant), <code>test-motif-avoir-lisible</code> et <code>test-dessin-glisser-zone-lue</code> (par <code>tsx</code>), <code>test-mode-emploi</code> (39/39), <code>test-acces-roles</code>, <code>test-premier-du-mois</code>, <code>test-pas-de-code-mort</code>, toutes vertes ; - avec base : les 227, joués après la dernière correction (<code>ok=227 ko=0</code>) ; - au navigateur, les 64 suites des écrans touchés absentes des 111 : <code>33/33</code> et <code>30/31 suites réussies</code> ; la rouge, <code>test-poignee-ferme-e2e</code> (« waiting for locator('text=+ Noter une absence') »), corrigée puis <code>1/1 suites réussies</code> deux fois, seule après l'amorçage ; - au navigateur : les 111 en trois groupes, <code>35/36</code>, <code>36/36</code> et <code>37/37 suites réussies</code> (le lanceur ne joue pas les deux suites autonomes, jouées par <code>tsx</code> ci-dessus). Le rouge, <code>test-devis-qui-tarde-e2e</code> (« une carte ne peut pas se reposer à moitié coupée »), est celui de la charge, déjà vu à la passe de la décision. Après la fiche : <code>test-fiche-entretien-e2e</code> et <code>test-fiche-chantier-e2e</code>, <code>2/2 suites réussies</code> ; <code>test-devis-qui-tarde-e2e</code> seule, <code>1/1 suites réussies</code> deux fois ; - les gardes, après la dernière correction : <code>npx tsc --noEmit</code> 0 erreur ; le lint des 336 fichiers <code>.ts</code> et <code>.tsx</code> du lot (335, puis la suite de la poignée) et des dix <code>.mts</code> et <code>.mjs</code> touchés, 0 erreur ; <code>test-pas-de-doublon</code> (« Aucun doublon neuf », 46 noms exportés en double, 45 copiés en local), <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> verts.</li>
 </ul>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -708,7 +969,88 @@
 <td>pas photographiés : leur texte est lu par les suites navigateur jouées à part (les 48 de « Les inventaires », et les 11 rejouées après la correction des scripts, dont <code>test-absence-equipe-e2e</code> et <code>test-apprentie-ecole-e2e</code>)</td>
 </tr>
 </tbody></table></div>
-<p><strong>Trouvé en regardant l'écran</strong> : le jour de l'inscription, les jours travaillés disent « Du 20 au 20 décembre ». La phrase s'écrit à part (<code>resumeDuMois</code>, <code>src/lib/jours-travailles.ts:356</code>, là depuis le 11 décembre 2026) quand la règle commune écrit « le 20 décembre » pour un seul jour (<code>duJourAuJour</code>, <code>src/lib/jour.ts:254</code>). Ce fichier garde sa propre écriture parce qu'il écrit « 1ᵉʳ » quand <code>jour.ts</code> écrit « 1er » : le passer par la règle commune, c'est trancher à sa place. Il attend donc sa réponse à la décision 1 (<code>TODO.md</code>), qui le fera passer par <code>duJourAuJour</code>.</p>
+<p><strong>Trouvé en regardant l'écran</strong> : le jour de l'inscription, les jours travaillés disent « Du 20 au 20 décembre ». La phrase s'écrit à part (<code>resumeDuMois</code>, <code>src/lib/jours-travailles.ts:356</code>, là depuis le 11 décembre 2026) quand la règle commune écrit « le 20 décembre » pour un seul jour (<code>duJourAuJour</code>, <code>src/lib/jour.ts:326</code>). Ce fichier garde sa propre écriture parce qu'il écrit « 1ᵉʳ » quand <code>jour.ts</code> écrit « 1er » : le passer par la règle commune, c'est trancher à sa place. Il attendait donc sa réponse à la décision 1 (<code>TODO.md</code>) : « 1ᵉʳ », le 20 décembre ; il passe désormais par <code>duJourAuJour</code> (le tableau des points).</p>
+<p>Après sa décision « 1ᵉʳ » et le même défaut ailleurs, sur le serveur bâti par les passes navigateur (<code>next start</code>, base <code>atlas_test</code>, le compte de démonstration, 390 × 844), le 20 décembre. Les pièces datées du 1ᵉʳ ont été posées dans la base d'essai pour l'occasion, puis retirées :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce que l'image ou le texte de l'écran montre</th>
+</tr></thead><tbody>
+<tr>
+<td>l'équipe, les jours travaillés</td>
+<td>« Le 20 décembre, 0 jour ouvré sur 22, le 25 est férié. » (texte lu) : le défaut ci-dessus, corrigé</td>
+</tr>
+<tr>
+<td>le dossier du comptable</td>
+<td>« Dossier en cours depuis le 1ᵉʳ janvier 2026 » (texte lu)</td>
+</tr>
+<tr>
+<td>Mon année</td>
+<td>« Au 20 décembre 2026 » (photographié) ; le compte de démonstration n'a rien l'an dernier, la ligne « Du 1ᵉʳ au 20 décembre » ne paraît pas : son texte est lu par <code>test-mon-annee-e2e</code>, vert</td>
+</tr>
+<tr>
+<td>les dossiers du comptable</td>
+<td>aucun dossier sur le compte de démonstration : « Du 1ᵉʳ janvier 2024 au 31 décembre 2024 » et « Le dossier ira du 1ᵉʳ décembre 2024 au 31 décembre 2024. » sont lus par <code>test-dossiers-comptables-e2e</code>, vert</td>
+</tr>
+<tr>
+<td>la fiche d'un client, un devis importé du 1ᵉʳ décembre dont le numéro n'a pas été lu</td>
+<td>avant la correction : « Taille de haie », puis <strong>« 1ᵉʳ déc. 2026, 1ᵉʳ déc. 2026 »</strong> (photographié) ; après : « Taille de haie », « 1ᵉʳ déc. 2026 », 1 200,00 € (photographié)</td>
+</tr>
+<tr>
+<td>la loupe de la même fiche, « 1er octobre » tapé, une fiche d'entretien du 1ᵉʳ octobre</td>
+<td>une pièce trouvée : « 1ᵉʳ oct. 2026 », « Fiche 0 prestation » (photographié) ; avant la correction de la recherche, rien (la règle sondée : <code>piecesQuiRepondent</code>, « 1er octobre » rendait une liste vide)</td>
+</tr>
+<tr>
+<td>un PDF au premier du mois</td>
+<td>pas photographié : « Payées du 1er janvier au 31 octobre, facturées avant » est lu dans le PDF par <code>test-dossier-comptable-pdf</code>, vert</td>
+</tr>
+</tbody></table></div>
+<p>Sur son iPhone, l'exposant de « 1ᵉʳ » vient de la police du téléphone : pas vérifiable ICI.</p>
+<p><strong>Après la revue de la décision « 1ᵉʳ »</strong> (sa trouvaille 16), sur le même serveur, rebâti par la passe de la fiche (<code>next start</code>, <code>atlas_test</code>, 390 × 844), le 20 décembre. Les écrans sont les 32 dossiers de <code>src/app</code> que le lot touche (`<code>{ git diff --name-only 0fa1a17ab -- 'src/app/*<em>/</em>.tsx' 'src/app/<em>.tsx'; git ls-files -o --exclude-standard -- src/app; } | sed 's#/[^/]</em>$##' | sort -u</code>`). Vingt-cinq s'ouvrent avec le compte de démonstration, sans panne (aucune erreur de page, aucune réponse 500). Les pièces qui manquaient ont été créées par leurs gestes (la fiche d'entretien, la facture, deux contrats) ou comme les pose leur suite (le dossier du comptable), sur une base que la passe suivante réamorce :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce que l'image ou le texte de l'écran montre</th>
+</tr></thead><tbody>
+<tr>
+<td>l'accueil</td>
+<td>le carré du chantier, « 20 DÉC. » (<code>jourEnCarre</code>, photographié)</td>
+</tr>
+<tr>
+<td>l'envoi au client, « Vous proposez deux dates » allumé</td>
+<td>« 1ʳᵉ PROPOSITION » au-dessus de « mardi 22 décembre », puis « Touchez son premier jour » (photographié)</td>
+</tr>
+<tr>
+<td>la fiche d'entretien, ouverte par « Créer une fiche »</td>
+<td>« Dimanche 20 décembre 2026 » : le jour que l'action prend désormais (photographié)</td>
+</tr>
+<tr>
+<td>la facture en brouillon</td>
+<td>« À régler avant le mardi 19 janvier 2027 », « Travaux réalisés le dimanche 20 décembre », « Règlements reçus », « Modifier la facture » au crayon (photographié) ; son PDF ouvert : « 20/12/2026 », « 19/01/2027 » (rendu en image)</td>
+</tr>
+<tr>
+<td>le contrat d'entretien, puis sa page chez le client</td>
+<td>« Du 1ᵉʳ janvier 2027 au 31 décembre 2027. », « 12 factures de 7,50 € HT, le 1ᵉʳ de chaque mois » (photographié) ; chez le client, « Du 1ᵉʳ janvier 2027 au 31 décembre 2027, reconduit à son terme. »</td>
+</tr>
+<tr>
+<td>les dates du mois chez le client (un contrat de décembre accepté en signant, son passage posé par le planning)</td>
+<td>« Vos passages de décembre », le carré « 29 DÉC. », « mardi 29 décembre » (photographié)</td>
+</tr>
+<tr>
+<td>la page du comptable, par un jeton</td>
+<td>« Envoyé le 20 décembre », « Du 1ᵉʳ décembre 2026 au 31 décembre 2026 » (photographié) ; le dossier d'essai retiré ensuite</td>
+</tr>
+<tr>
+<td>le PDF des jours travaillés</td>
+<td>« Le 20 décembre, 0 jour ouvré sur 22, le 25 est férié », « Préparé le 20 décembre 2026 » (texte lu dans le PDF)</td>
+</tr>
+<tr>
+<td>la fiche de sécurité, l'abonnement, Mon année, Pour mon comptable</td>
+<td>« en vigueur depuis le 1ᵉʳ mars 2022 », « Repart à zéro le 1ᵉʳ janvier. », « Au 20 décembre 2026 », « Dossier en cours depuis le 1ᵉʳ janvier 2026 » (texte lu)</td>
+</tr>
+<tr>
+<td>les clients du comptable connecté</td>
+<td>pas regardé à la main : il faut une session de comptable et un dossier arrêté. <code>test-acces-comptable-e2e</code> s'y connecte et l'ouvre, vert dans la passe des 111</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un second agent, en lecture seule, sur le lot avant cette section. Quinze trouvailles, chacune relue dans le code ; treize corrigées (cinq avec un test vu rouge d'abord), deux écartées avec leur raison.</p>
@@ -871,12 +1213,112 @@
 <td>corrigé ; cas neuf de <code>test-prestation-structuree</code></td>
 </tr>
 </tbody></table></div>
+<h3 id="la-revue-de-la-décision--1ᵉʳ-">La revue de la décision « 1ᵉʳ »</h3>
+<p>Le même skill, un second agent, en lecture seule, sur tout ce que sa décision du 20 décembre a changé, avant que ce document en parle. Seize trouvailles, chacune relue dans le code : quinze corrigées, une regardée (les écrans) ; aucune écartée. Ce que la correction a supprimé est dans chaque ligne.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : les rangs (<code>git grep -nP '\b1re\b|["\s]2e\s' -- src ':!src/app/design'</code>)</td>
+<td>1. la carte des propositions de l'envoi au client écrivait « 1re proposition » et « 2e proposition » sous « 1ᵉʳ jour » ; la fiche du mode d'emploi aussi</td>
+<td>corrigé : <code>rangEcrit(n, "feminin")</code> (« 1ʳᵉ », <code>jour.ts</code>), <code>rangDeLaProposition</code> (<code>EnvoiAuClient.tsx</code>), la fiche <code>devis.ts</code>. La garde de <code>test-premier-du-mois</code> refuse désormais tout rang écrit à la main (« 1re », « 2e », « 3ème ») : sur les fichiers de <code>0fa1a17ab</code>, elle voit les deux</td>
+</tr>
+<tr>
+<td>une période recomposée (<code>git grep -nE '[Dd]u \$\{[A-Za-z]+\([^}]<em>\)\}\s</em>au\s*\$\{' -- src ':!src/lib/jour.ts'</code>)</td>
+<td>2. « Bilan du 1ᵉʳ déc. 2026 au 1ᵉʳ déc. 2026 » pour un dossier d'un jour (<code>pieces-de-l-assistant.ts:210</code>) ; la ligne de la facture de l'abonnement (<code>facture-atlas.ts:130</code>)</td>
+<td>corrigé : <code>duJourAuJourEnEntier(du, au, ecrireLeJour)</code>, qui prend désormais l'écriture du jour (<code>dateAbregee</code>, <code>jourNumerique</code>). La garde « aucune date ne se recompose » lit toute fonction recollée « du X au X » ; <code>pieceDuBilan</code> éprouvé sur un jour et sur une année. Reste une ligne, l'Urssaf (<code>branchement.ts:600</code>) : ses jours sont deux clés distinctes d'une table, jamais le même jour, et son texte est éprouvé tel quel (<code>test-urssaf-branchement</code>)</td>
+</tr>
+<tr>
+<td>une copie de <code>jourDeLettre</code> (<code>git grep -nE 'jourEtMois\([^)]<em>\)\}?\s</em>\$?\{?[^}]*slice\(0, ?4\)' -- src</code>)</td>
+<td>3. <code>enClair</code> (<code>EnAttenteDePaiement.tsx</code>) et deux phrases du relevé (<code>lire-releve.ts</code>) recollaient l'année ; <code>lire-releve.ts</code> importait deux fois <code>jour.ts</code></td>
+<td>corrigé : <code>jourDeLettre</code> ; <code>enClair</code> supprimée ; un seul import. La garde refuse <code>jourEtMois(…)} ${…slice(0, 4)</code></td>
+</tr>
+<tr>
+<td>les dates en chiffres hors de <code>jour.ts</code> (<code>git grep -nE 'toLocaleDateString' -- src</code>)</td>
+<td>4. six endroits écrivaient la date par le navigateur ou le serveur (les fournisseurs, l'arrosage deux fois, Face ID, l'import d'une pièce, le fil de l'accueil)</td>
+<td>corrigé, et cherché dans tout <code>src</code>, heures comprises : vingt-cinq endroits. Le jour de semaine (<code>jourDeLaSemaine</code>), le carré d'un jour (<code>jourEnCarre</code>, qui remplace <code>carreDeLEcheance</code> et les carrés de six écrans ; <code>carreDuJour</code> des terminés passe par elle), l'heure (<code>heureDite</code>, dans le fuseau du patron : <code>heure()</code>, <code>heureDeParis</code>, <code>heureDeLAtelier</code> et trois heures écrites sur place supprimées ; « Dernier essai » des réglages écrivait l'heure UTC), la date d'une demande d'arrosage (<code>demandeEnregistreeChez</code>, écrite une fois pour deux écrans) ; la fiche d'entretien, qui recevait le jour de la page, le prend dans l'action (<code>jourIso</code>, <code>paysage/fiche/actions.ts</code>). Garde neuve de <code>test-premier-du-mois</code>, « aucune date ni heure ne s'écrit par le navigateur » : rouge sur les vingt-cinq, verte après. Laissée : la case d'un calendrier (<code>FicheApprenti</code>), une grille et pas une date écrite</td>
+</tr>
+<tr>
+<td>les appelants de <code>pdfDesJoursTravailles</code> (<code>grep -ln "pdfDesJoursTravailles" scripts/*.ts</code>)</td>
+<td>5. le PDF des jours travaillés changé, aucune suite ne le compose</td>
+<td>corrigé : <code>scripts/test-exposants-du-papier.ts</code> compose le PDF et le relit par <code>pdfjs</code> : « 20 jours ouvrés, 1er et 11 fériés », « 1er » écrit et mesuré comme tel. Rouge sans <code>policeSansExposants</code>, verte avec ; elle sait échouer (une police sans conversion n'écrit pas « 1er »)</td>
+</tr>
+<tr>
+<td>la trace de l'attestation fiscale (<code>sed -n 100,128p src/server/pdf/attestation-fiscale-pdf.ts</code>)</td>
+<td>6. la trace relevait « 1ᵉʳ » quand le papier porte « 1er » ; deux alias sans objet</td>
+<td>corrigé : la trace relève <code>exposantsEnLettres(t)</code>, ce que la police écrit ; <code>propre</code> et <code>montant</code> supprimés. Cas neuf de <code>test-attestation-fiscale-pdf</code> (« 1er avril ») : rouge sans la correction</td>
+</tr>
+<tr>
+<td>le code mort (<code>grep -n "droite = droite" src/server/pdf/*.ts</code>)</td>
+<td>7. <code>droite = droite;</code> (<code>attestation-comptable-pdf.ts:132</code>)</td>
+<td>supprimé ; <code>grep -n "droite = droite" src/server/pdf/*.ts</code> : 0</td>
+</tr>
+<tr>
+<td>une copie de <code>texteDuPapier</code> (<code>git grep -nE 'const papier = ' -- src</code>)</td>
+<td>8. le cinquième <code>papier</code>, alias de <code>pourLePapier(s).texte</code> (<code>plan-arrosage-pdf.ts:98</code>)</td>
+<td>supprimé ; ses seize appels passent par <code>texteDuPapier</code></td>
+</tr>
+<tr>
+<td>les commandes des inventaires, rejouées une à une (« Les inventaires », <code>docs/lot-petits-defauts.md</code>)</td>
+<td>9. « 3 et 1 » des périodes sans année : la commande en donnait 8 et 6 ; « 248 fichiers » ; « les quatre <code>papier()</code> » sans commande</td>
+<td>corrigé : la commande des périodes vise « du X au » (3 et 1, rejouée) ; le nombre des importeurs de <code>jour.ts</code> recompté avant le commit, 268 (<code>grep -rlE … src scripts</code>, la suite neuve comprise) ; la commande des <code>papier()</code> (4)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>git diff --stat 0fa1a17ab -- PROJECT_STATE.md</code>)</td>
+<td>10. <code>PROJECT_STATE.md</code> disait « 1er » et « Trois décisions »</td>
+<td>corrigé : « 1ᵉʳ », deux décisions (<code>PROJECT_STATE.md:5</code>)</td>
+</tr>
+<tr>
+<td>les commentaires (<code>grep -n "1er" src/lib/jour.ts</code>)</td>
+<td>11. les docstrings de <code>jour.ts</code> montraient « 1er » ; <code>ARCHITECTURE.md</code> plaçait <code>rangDuTrimestre</code> dans <code>src/server/trimestre.ts</code></td>
+<td>corrigé ; la note de <code>jourNumerique</code> (« 04/08/2026 »), posée au-dessus d'une autre fonction depuis <code>main</code>, remise sur la sienne. Restent deux « 1er » d'histoire : sa réponse citée, une date de sa planche</td>
+</tr>
+<tr>
+<td>un doublon, par le calcul (<code>git grep -nE '^(export )?function normaliser\b' -- src</code>)</td>
+<td>12. trois <code>normaliser</code>, dont un passé en NFKD et deux restés en NFD</td>
+<td>corrigé : <code>normaliserEnMots</code> (<code>recherche-client.ts</code>) ; les trois copies supprimées, la dette des doublons baissée (<code>_doublons.mjs</code>)</td>
+</tr>
+<tr>
+<td>les noms de fichier hors de la règle (<code>git grep -ln "Content-Disposition" -- src | xargs grep -L enTetesDeRemise</code>)</td>
+<td>13. deux routes écrivaient leur nom à côté de <code>enTetesDeRemise</code>, l'une en NFD</td>
+<td>corrigé : les devis des fournisseurs et « Mes données » passent par <code>enTetesDeRemise</code>. Garde neuve de <code>test-remise-de-fichier</code> : aucun <code>filename=</code> hors de <code>remise-de-fichier.ts</code> ; elle voit les deux routes de <code>0fa1a17ab</code></td>
+</tr>
+<tr>
+<td>un doublon, par le calcul (<code>git grep -nE "const maj = |export function enCapitale" -- src</code>)</td>
+<td>14. <code>maj</code> de Mon année, copie de <code>enCapitale</code></td>
+<td>corrigé, et cherché partout : quarante et une copies de la capitale en tête, dans trente-six fichiers (<code>maj</code>, trois <code>majuscule</code>, trois <code>capitale</code>, deux <code>enPhrase</code>, et des lignes recopiées). <code>enCapitale</code> descend dans <code>src/lib/capitale.ts</code> (<code>chantier-etat.ts</code> importe <code>jour.ts</code>, qui en a besoin). Suite neuve <code>scripts/test-une-seule-capitale.ts</code> : rouge sur les quarante et une, verte après. Garde sa règle à elle : <code>enPhrase</code> du dossier comptable, qui baisse d'abord un texte tout en capitales</td>
+</tr>
+<tr>
+<td>les couches (<code>git grep -n "policeSansExposants(" -- src</code>)</td>
+<td>15. <code>policeSansExposants</code>, mécanique de <code>pdf-lib</code>, posée dans <code>src/lib/texte-pdf.ts</code></td>
+<td>corrigé : elle vit avec les polices (<code>src/server/pdf/polices-embarquees.ts</code>) ; <code>texte-pdf.ts</code> n'importe plus <code>pdf-lib</code></td>
+</tr>
+<tr>
+<td>après la revue, en jouant ses suites (<code>grep -lE "executablePath|pw-browsers" scripts/*</code>)</td>
+<td>treize scripts cherchaient Chromium à leur façon, contre <code>CLAUDE.md</code> §5 : six chemins <code>chromium-1194</code> en dur (qui n'existent plus), cinq <code>/opt/pw-browsers/chromium</code>, deux recherches dans le dossier ; dont deux suites que le lanceur ne joue pas (<code>test-motif-avoir-lisible</code>, <code>test-dessin-glisser-zone-lue</code>)</td>
+<td>corrigé, ce qui clôt la tâche laissée le 5 novembre « au prochain lot qui joue une batterie » (<code>TODO.md</code>) : les treize passent par <code>cheminDuNavigateur()</code> ; <code>navigateurPreInstalle</code> et <code>pre()</code> supprimées. Cas neuf de <code>test-navigateur</code> : « aucun script ne cherche Chromium à sa façon », rouge sur une copie d'avant, vert après</td>
+</tr>
+<tr>
+<td>un écran touché non regardé (`<code>{ git diff --name-only 0fa1a17ab -- 'src/app/*<em>/</em>.tsx' 'src/app/<em>.tsx'; git ls-files -o --exclude-standard -- src/app; } | sed 's#/[^/]</em>$##' | sort -u</code>` : 32 dossiers)</td>
+<td>16. dix écrans et cinq PDF ni regardés ni dits « pas vérifiable ici »</td>
+<td>regardés : les vingt-cinq qui s'ouvrent au compte de démonstration, puis l'envoi au client, la fiche d'entretien, la facture, le contrat, les dates du mois et la page du comptable, leurs pièces créées par leurs gestes (« Les écrans regardés ») ; un seul non regardé à la main, les clients du comptable connecté, que <code>test-acces-comptable-e2e</code> ouvre. Les PDF : la facture et les jours travaillés ouverts ; les huit fichiers PDF touchés (<code>git diff --name-only 0fa1a17ab -- src/server/pdf</code>) sont composés et relus par leurs suites (<code>test-attestation-comptable</code>, <code>test-attestation-fiscale-pdf</code>, <code>test-contrat-signe-pdf</code>, <code>test-dossier-comptable-pdf</code>, <code>test-fiche-securite</code>, <code>test-exposants-du-papier</code>, <code>test-mise-en-demeure</code>, <code>test-pdf-du-plan-arrosage</code>), vertes dans les 222. Et en cherchant le même oubli : 64 suites navigateur ouvrent un écran touché sans être dans la passe des 111, jouées ensuite en deux groupes : <code>33/33</code> et <code>30/31 suites réussies</code>. La rouge, <code>test-poignee-ferme-e2e</code>, rouge préalable : aucune ligne de diff entre 0fa1a17ab et ici pour l'écran, l'amorçage et la suite (`<code>git diff 0fa1a17ab -- src/app/reglages/AbsencesEquipe.tsx src/app/reglages/equipe/page.tsx src/server/db/seed.ts scripts/test-poignee-ferme-e2e.ts | wc -l</code>` : 0). Elle supposait un salarié que la démonstration n'a pas, et que d'autres suites laissent derrière elles ; corrigée : elle le pose et le rend, rouge seule avant, verte seule deux fois après</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les SMS : « ᵉ » et « ʳ » sont hors de l'alphabet GSM-7</td>
+<td>mesuré (<code>composerMessageClient</code> et <code>composerMessageAccord</code>, chaque caractère comparé à l'alphabet GSM 03.38) : un 5 du mois, aucun caractère hors de l'alphabet ; un 1ᵉʳ, « ᵉ » et « ʳ ». Ce jour-là, le SMS part en morceaux de 70 caractères au lieu de 160. Sans effet avec un forfait SMS illimité, ni d'un iPhone à un iPhone (iMessage) ; à lui dire (<code>TODO.md</code>)</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>trouvé par la revue : 28 (la première : 15, dont 13 corrigées et 2 écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de la réouverture : 13, toutes corrigées)</li>
+<li>trouvé par la revue : 44 (la première : 15, dont 13 corrigées et 2 écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de la réouverture : 13, toutes corrigées ; celle de la décision « 1ᵉʳ » : 16, quinze corrigées et les écrans regardés)</li>
 <li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par la session après la revue de la décision « 1ᵉʳ », en relisant ce document et en jouant les suites : 3 (<code>carreDuJour</code> dite retirée quand elle passe par <code>jourEnCarre</code> ; la fiche d'entretien qui recevait son jour de la page ; treize scripts qui cherchaient Chromium à leur façon, une tâche de <code>TODO.md</code> laissée le 5 novembre au prochain lot qui joue une batterie) ; et un compte faux de ce document, corrigé avant le commit (les rangs écrits à la main : « 7 et 2 » pour 8 et 3 lignes) ; puis, en cherchant les écrans non éprouvés : 2 (64 suites navigateur des écrans touchés hors de la passe des 111 ; <code>test-poignee-ferme-e2e</code>, verte dans la batterie par un salarié que d'autres suites laissent, rouge seule)</li>
 <li>trouvé par la session après la revue, en complétant ce document : 5 (les deux de l'écran d'import corrigés, les trois autres écrans laissés à sa décision, puis corrigés à la réouverture) ; après la revue de la réouverture, en cherchant le même défaut : les vingt et une lectures d'instants de <code>src</code>, les tables des mois abrégés, les dix-sept suites et scripts, et la suite mal posée de la passe navigateur</li>
+<li>trouvé par la session après sa décision « 1ᵉʳ », en l'appliquant, en cherchant le même défaut et en regardant l'écran : 9 (« Du 20 au 20 décembre » des jours travaillés, « Du 1er au 1er décembre » de Mon année, le nom de secours d'un fichier, la période d'un dossier recomposée quatorze fois, « 1 déc. 2026 » sur la fiche d'un client, les dates en chiffres recomposées à côté de <code>jour.ts</code>, <code>jourDe</code> copie de <code>jourIso</code>, la pièce sans numéro qui disait son jour deux fois, et « 1er octobre » que la loupe ne trouvait plus) ; et un relevé faux de ce document, corrigé avant le commit (les normalisations NFD déclarées sans date)</li>
 </ul>
 </main>
 </body>

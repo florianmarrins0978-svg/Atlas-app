@@ -1,6 +1,7 @@
 import type { NatureAbsence } from "./nature-absence";
 import { cleCreneau, MOMENTS, type Creneau, type JourIso, type Moment } from "@/lib/disponibilites";
 import { duJourAuJour } from "@/lib/jour";
+import { enCapitale } from "./capitale";
 
 /**
  * Une équipe absente ne compte plus dans les dates proposées.
@@ -324,7 +325,7 @@ export function phraseDeLaPeriode(absences: readonly BornesAbsence[], jour: Jour
   const longue = absences.find((a) => a.premierJour <= jour && jour <= a.dernierJour && a.premierJour < a.dernierJour);
   if (longue) {
     const texte = duJourAuJour(longue.premierJour, longue.dernierJour);
-    return texte.charAt(0).toUpperCase() + texte.slice(1);
+    return enCapitale(texte);
   }
   const avant = veille(jour);
   const apres = lendemain(jour);

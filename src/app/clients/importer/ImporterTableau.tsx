@@ -5,9 +5,8 @@ import { initialesDuClient } from "@/lib/ligne-du-client";
 import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
-import { jourCourt } from "@/lib/documents-du-client";
 import { enEuros } from "@/lib/euros";
-import { jourDeLettre } from "@/lib/jour";
+import { dateAbregee, jourDeLettre } from "@/lib/jour";
 import { nombreAccorde } from "@/lib/accord";
 import {
   CHAMPS_DU_TABLEAU,
@@ -307,7 +306,7 @@ export default function ImporterTableau({
                     {p.nomLu ?? "Nom illisible"}
                   </span>
                   <span className="block text-[13.5px]" style={{ color: colors.inkSoft }}>
-                    {[p.numero ? `n° ${p.numero}` : null, p.jour ? jourCourt(p.jour) : null, p.montantTtc ? enEuros(p.montantTtc) : null].filter(Boolean).join(", ") || "Rien de lu"}
+                    {[p.numero ? `n° ${p.numero}` : null, p.jour ? dateAbregee(p.jour) : null, p.montantTtc ? enEuros(p.montantTtc) : null].filter(Boolean).join(", ") || "Rien de lu"}
                   </span>
                 </span>
                 <span className="flex gap-2" role="radiogroup" aria-label="Devis ou facture">
@@ -652,7 +651,7 @@ function ClientLu({ groupe: g, premier, choisir }: { groupe: Groupe; premier: bo
 
 function PieceLue({ ligne: l, chantier }: { ligne: LigneLue; chantier: string | null }) {
   const ref = `${l.genre === "facture" ? "Facture" : "Devis"}${l.numero ? ` n° ${l.numero}` : ""}`;
-  const quand = l.jour ? jourCourt(l.jour) : "Sans date";
+  const quand = l.jour ? dateAbregee(l.jour) : "Sans date";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-[10px] py-[7px]" data-atlas="piece-lue">
       <span className="text-[16px] leading-[1.3]" style={{ fontFamily: font.display, fontVariantNumeric: "lining-nums" }}>

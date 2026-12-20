@@ -227,6 +227,16 @@ essai("ce qui se lit : la période comptée, ses jours sur ceux du mois", () => 
   assert.equal(resumeDuMois("2026-12", 22, noel, null), "22 jours ouvrés, le 25 est férié.");
 });
 
+essai("le jour même de l'inscription se lit « Le 20 décembre », jamais « Du 20 au 20 décembre »", () => {
+  // Vu en lisant le code le 20 décembre 2026 : la période recomposait « Du »
+  // et « au » à la main, sans regarder si les deux bouts tombaient le même
+  // jour. Elle passe par `duJourAuJour`, comme une absence.
+  const noel = [{ jour: "2026-12-25" }];
+  assert.equal(resumeDuMois("2026-12", 22, noel, { du: "2026-12-20", au: "2026-12-20", ouvres: 0 }), "Le 20 décembre, 0 jour ouvré sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-12", 22, noel, { du: "2026-12-01", au: "2026-12-04", ouvres: 4 }), "Du 1ᵉʳ au 4 décembre, 4 jours ouvrés sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-05", 19, [{ jour: "2026-05-01" }, { jour: "2026-05-08" }], null), "19 jours ouvrés, 1ᵉʳ et 8 fériés.");
+});
+
 console.log("=== Les zones de déplacement ===");
 
 const NANTES = { latitude: 47.2184, longitude: -1.5536 };

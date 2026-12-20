@@ -55,7 +55,7 @@ import { transmettreLePdf } from "@/components/atlas/transmettre-le-pdf";
 import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import Signature, { pngDeLaSignature, type Trace } from "@/components/atlas/Signature";
 import { DessinDuCroquis, EditeurDuCroquis, LegendeDuCroquis, ObligatoiresDuCroquis } from "./Croquis";
-import { jourDeLettre, jourEtMois, jourIso } from "@/lib/jour";
+import { heureDite, jourDeLettre, jourEtMois, jourIso } from "@/lib/jour";
 
 /**
  * LE FORMULAIRE DE LA FICHE DE SÉCURITÉ — six écrans, tout à la suite.
@@ -383,7 +383,7 @@ export default function FormulaireFicheDeSecurite({
   if (ecran === "loi") {
     return (
       <Cadre pied={<Vert onClick={() => { if (!signeeLe) void enregistrer(etapeVue); setEcran(signeeLe ? "signee" : "fiche"); }}>Compris, je remplis</Vert>}>
-        <h2 className="m-0 mb-3.5 text-[28px] font-normal leading-[1.12]" style={{ fontFamily: font.display, letterSpacing: "-0.01em" }}>Décret 2021-1833, en vigueur depuis le 1er mars 2022</h2>
+        <h2 className="m-0 mb-3.5 text-[28px] font-normal leading-[1.12]" style={{ fontFamily: font.display, letterSpacing: "-0.01em" }}>Décret 2021-1833, en vigueur depuis le 1ᵉʳ mars 2022</h2>
         <Loi>Avant un chantier d’élagage ou d’abattage, le chef d’entreprise remplit une fiche d’intervention, la signe, la montre à son équipe, la garde sur le chantier, la transmet à l’entreprise qui l’a fait venir quand il y a un plan de prévention, et la conserve deux ans. Elle doit dire :</Loi>
         <ol className="m-0 mt-2.5 list-none p-0">
           {[
@@ -454,10 +454,10 @@ export default function FormulaireFicheDeSecurite({
           {manquent.length ? "Elle s’enregistre quand tout le monde a signé." : finalisee ? `Enregistrée. Gardée jusqu’au ${jourDeLettre(jourIso(gardeeJusquAu(signeeLe)))}.` : "Tout le monde a signé : enregistrez-la."}
         </p>
         <Bloc id="signatures" titre="Les signatures" etiquette={<Etiquette ton={manquent.length ? "ambre" : "vert"}>{contenu.lectures.length + 1} sur {contenu.lectures.length + 1 + manquent.length}</Etiquette>}>
-          <Personnage nom={contenu.signataire} detail={`Chef d’entreprise. A signé la fiche le ${jourDeLettre(jourIso(signeeLe))} à ${heure(signeeLe)}.`} signe />
+          <Personnage nom={contenu.signataire} detail={`Chef d’entreprise. A signé la fiche le ${jourDeLettre(jourIso(signeeLe))} à ${heureDite(signeeLe)}.`} signe />
           {(presents.length > 0 || contenu.lectures.length > 0) && <Aide haut>Chacun signe qu’il a lu la fiche, avant de commencer.</Aide>}
           {contenu.lectures.map((l) => (
-            <Personnage key={l.nom} nom={l.nom} detail={`A lu la fiche à ${heure(new Date(l.le))}.`} signe image={l.png} />
+            <Personnage key={l.nom} nom={l.nom} detail={`A lu la fiche à ${heureDite(new Date(l.le))}.`} signe image={l.png} />
           ))}
           {manquent.map((nom) => (
             <div key={nom} className="flex min-h-[64px] items-center gap-[13px] border-t py-2" style={{ borderColor: colors.lineSoft }}>
@@ -1205,10 +1205,6 @@ function avecLiens(libelle: string, liens: readonly (readonly [string, string])[
       {libelle.slice(i + mot.length)}
     </>
   );
-}
-
-function heure(d: Date): string {
-  return d.toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
 }
 
 // ─── les briques de l'écran ───

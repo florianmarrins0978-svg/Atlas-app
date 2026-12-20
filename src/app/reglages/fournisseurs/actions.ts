@@ -43,6 +43,7 @@ import {
 // Les mêmes bornes qu'un papier de véhicule : un PDF ou une photo de moins de
 // 8 Mo. Une seconde liste de formats finirait par diverger de la première.
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
+import { jourIso, jourNumerique } from "@/lib/jour";
 
 // La borne de l'import des tarifs : un tableur plus lourd n'est plus une liste de prix.
 const TABLEUR_MAX_OCTETS = 5_000_000;
@@ -171,7 +172,7 @@ export async function reglerContactAction(
   }
 }
 
-const aujourdhui = () => new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+const aujourdhui = () => jourNumerique(jourIso(new Date()));
 
 export async function ajouterPrixAction(
   societeId: string,

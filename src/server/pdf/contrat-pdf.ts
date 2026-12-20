@@ -14,6 +14,7 @@ import {
   type PrestationContrat,
 } from "@/lib/contrats-entretien";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
+import { jourNumerique } from "@/lib/jour";
 
 /**
  * LE CONTRAT D'ENTRETIEN SUR LE PAPIER, par la fabrique des devis.
@@ -41,10 +42,6 @@ export type DonneesContratPdf = Omit<DonneesDocument, "lignes" | "totalHt" | "to
   signature?: { png: Uint8Array; nom: string; jour: string } | null;
 };
 
-function jourNumerique(iso: string): string {
-  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-}
-
 function eurosEcrits(v: string): string {
   const [entiere, decimales] = v.split(".");
   return `${entiere.replace(/\B(?=(\d{3})+(?!\d))/g, " ")},${decimales} €`;
@@ -71,8 +68,8 @@ function conditionsDuContrat(d: DonneesContratPdf, ttc: string): string {
     const m = mensualites(ttc, d.periode.dureeMois);
     phrases.push(
       m.montant === m.derniere
-        ? `Facturation : ${nombreAccorde(m.nombre, "mensualité", "mensualités")} de ${eurosEcrits(m.montant)}${taxe}, le 1er de chaque mois.`
-        : `Facturation : ${nombreAccorde(m.nombre - 1, "mensualité", "mensualités")} de ${eurosEcrits(m.montant)}${taxe} et une de ${eurosEcrits(m.derniere)}, le 1er de chaque mois.`
+        ? `Facturation : ${nombreAccorde(m.nombre, "mensualité", "mensualités")} de ${eurosEcrits(m.montant)}${taxe}, le 1ᵉʳ de chaque mois.`
+        : `Facturation : ${nombreAccorde(m.nombre - 1, "mensualité", "mensualités")} de ${eurosEcrits(m.montant)}${taxe} et une de ${eurosEcrits(m.derniere)}, le 1ᵉʳ de chaque mois.`
     );
   } else {
     phrases.push("Chaque passage est facturé une fois fait. Un passage qui n'a pas lieu n'est pas facturé.");

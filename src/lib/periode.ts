@@ -1,4 +1,4 @@
-import { jourDeLettre, jourIso, moisEnTitre } from "@/lib/jour";
+import { jourDeLettre, jourIso, moisEnTitre, rangEcrit } from "@/lib/jour";
 
 /**
  * UNE PÉRIODE — une année (`2026`), un mois (`2026-09`) ou un jour
@@ -95,4 +95,13 @@ export function jourDeLaRoue(periode: string, maintenant: Date = new Date()): st
   if (aujourdhui.startsWith(periode)) return aujourdhui;
   // Une année n'a pas de mois : il lui en faut un avant d'avoir un jour.
   return periode.length === 7 ? `${periode}-01` : `${periode}-01-01`;
+}
+
+/**
+ * « 1ᵉʳ trimestre », « 3ᵉ trimestre » : le relevé de TVA et le dossier du
+ * comptable le disent pareil. Le serveur l'écrivait « 1er », le dossier
+ * « 1ᵉʳ », chacun à sa façon, jusqu'au 20 décembre 2026.
+ */
+export function rangDuTrimestre(numero: number): string {
+  return `${rangEcrit(numero)} trimestre`;
 }

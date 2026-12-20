@@ -220,8 +220,8 @@ cas("« Commencer le jeudi 10 ? » : le jour et son numéro, sans le mois", () =
   assert.equal(jourDuTitre("2026-12-10"), "jeudi 10");
 });
 
-cas("le premier du mois s'écrit « 1er »", () => {
-  assert.equal(jourDuTitre("2026-12-01"), "mardi 1er");
+cas("le premier du mois s'écrit « 1ᵉʳ »", () => {
+  assert.equal(jourDuTitre("2026-12-01"), "mardi 1ᵉʳ");
 });
 
 console.log(`\n${ok} cas vérifiés.`);

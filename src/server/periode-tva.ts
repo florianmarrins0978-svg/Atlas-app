@@ -28,7 +28,8 @@
 // rangerait une facture dans la mauvaise période.
 
 import { moisEnTitre, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
-import { libelleTrimestre, rangDuTrimestre, trimestre } from "./trimestre";
+import { libelleTrimestre, trimestre } from "./trimestre";
+import { rangDuTrimestre } from "@/lib/periode";
 
 /** Ce que le patron a choisi dans Réglages. Le mois est le défaut légal. */
 export type PeriodiciteTva = "mensuelle" | "trimestrielle";
@@ -89,7 +90,7 @@ export function periodeSuivante(p: PeriodeTva): PeriodeTva {
     : periodeTva(p.periodicite, p.annee, p.numero + 1);
 }
 
-/** « Août 2026 » ou « 3e trimestre 2026 ». */
+/** « Août 2026 » ou « 3ᵉ trimestre 2026 ». */
 export function libellePeriode(p: PeriodeTva): string {
   if (p.periodicite === "mensuelle") {
     return moisEnTitre(p.debut);
@@ -97,7 +98,7 @@ export function libellePeriode(p: PeriodeTva): string {
   return libelleTrimestre(trimestre(p.annee, p.numero));
 }
 
-/** « Août » ou « 3e trimestre » — sans l'année, pour le calendrier. */
+/** « Août » ou « 3ᵉ trimestre » — sans l'année, pour le calendrier. */
 export function libelleCourt(periodicite: PeriodiciteTva, numero: number): string {
   if (periodicite === "mensuelle") {
     const nom = MOIS_LONGS[numero - 1];
@@ -110,7 +111,7 @@ export function libelleCourt(periodicite: PeriodiciteTva, numero: number): strin
  * « juil. – sept. » sous un trimestre, et rien sous un mois.
  *
  * Un mois n'a pas besoin qu'on lui explique de quels mois il est fait ; un
- * trimestre, si — « 3e trimestre » ne dit pas à quelqu'un qui cherche une
+ * trimestre, si — « 3ᵉ trimestre » ne dit pas à quelqu'un qui cherche une
  * facture d'août que c'est là qu'il doit regarder.
  */
 export function moisDuNumero(periodicite: PeriodiciteTva, numero: number): string | null {

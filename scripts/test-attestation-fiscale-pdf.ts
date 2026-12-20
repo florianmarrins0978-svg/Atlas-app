@@ -108,6 +108,15 @@ async function main() {
     }
   });
 
+  await cas("le 1ᵉʳ du mois : la trace relève ce que le papier porte, « 1er avril »", async () => {
+    // La revue du 20 décembre 2026 : la police écrit « 1er », la trace
+    // relevait encore « 1ᵉʳ », et la suite croyait lire le papier.
+    const premier: HeureEnregistree = { chantierId: "ch-1", jour: "2026-04-01", minutes: 60, numero: 1, nom: "Martin Julien" };
+    const { trace } = await composerAttestationFiscale(contenu([...HEURES, premier]), null);
+    assert.ok(trace.textes.includes("1er avril"), papier(trace));
+    assert.doesNotMatch(papier(trace), /[\u1d49\u02b3]/);
+  });
+
   await cas("le montant acquitté, puis le lieu et la date", async () => {
     const { trace } = await composerAttestationFiscale(contenu(), null);
     const t = papier(trace);

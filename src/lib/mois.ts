@@ -17,6 +17,7 @@
 import type { JourIso } from "@/lib/disponibilites";
 import { versJourIso } from "@/lib/disponibilites";
 import { jourSansAnnee } from "@/lib/jour";
+import { enCapitale } from "./capitale";
 
 /** Lundi en tête — la semaine française, pas celle du navigateur. */
 export const JOURS_COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
@@ -88,7 +89,7 @@ export function jourAbrege(jour: JourIso): string {
 /** « Jeudi 20 août » — la date telle que la journée l'écrit. */
 export function jourLisibleCourt(jour: JourIso): string {
   const texte = jourSansAnnee(jour);
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
+  return enCapitale(texte);
 }
 
 /** Un samedi ou un dimanche — jamais proposé (`disponibilites.ts`). */

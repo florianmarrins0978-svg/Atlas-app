@@ -28,6 +28,7 @@ import { diametreLu, futLu } from "./mesures-arbre";
 import { TECHNIQUES_PAR_DEFAUT, techniqueDite, type Technique } from "./grille-prix";
 import { lireCaracteristiques } from "./prestation-structuree";
 import { choixLisible, lireChoix, type QuestionMainOeuvre } from "./main-oeuvre-dictee";
+import { enCapitale } from "./capitale";
 
 /** Une réponse proposée, quand la question se referme sur un choix connu. */
 export type OptionReponse = {
@@ -236,7 +237,7 @@ export function questionsAvantChiffrage(
   const questions: QuestionChiffrage[] = [];
   const optionsTechnique: OptionReponse[] = techniques.map((t) => ({
     valeur: t.cle,
-    libelle: t.libelle[0].toUpperCase() + t.libelle.slice(1),
+    libelle: enCapitale(t.libelle),
   }));
 
   // Le diamètre appartient à l'ARBRE, pas à la ligne de devis. Quand un

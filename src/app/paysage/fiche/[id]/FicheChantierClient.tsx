@@ -6,7 +6,7 @@ import IconeTrait from "@/components/atlas/IconeTrait";
 import RondDore from "@/components/atlas/RondDore";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
 import { colors, font, libelleCaps, smallCaps, surPlein, texteSituation } from "@/lib/design-tokens";
-import { jourDeLettre, jourEnTitre, jourIso, jourLisible } from "@/lib/jour";
+import { heureDite, jourDeLettre, jourEnTitre, jourIso, jourLisible } from "@/lib/jour";
 import Signature, { pngDeLaSignature, SignatureDuClient, type Trace } from "@/components/atlas/Signature";
 import { TitreAvecRoue } from "@/components/atlas/FiltreDeDate";
 import { parFamilles } from "@/lib/prestations-entretien";
@@ -596,7 +596,7 @@ export default function FicheChantierClient({
         {envoyeLe && (
           <p className="mb-[14px] text-center text-[13.5px]" style={{ color: colors.inkSoft }} data-atlas="envoye-le">
             Envoyé le{" "}
-            {jourDeLettre(jourIso(new Date(envoyeLe)))} à {new Date(envoyeLe).toLocaleTimeString("fr-FR", { timeStyle: "short", timeZone: "Europe/Paris" })}.
+            {jourDeLettre(jourIso(new Date(envoyeLe)))} à {heureDite(new Date(envoyeLe))}.
           </p>
         )}
         {parti ? (

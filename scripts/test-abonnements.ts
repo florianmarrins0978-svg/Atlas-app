@@ -22,7 +22,6 @@ import {
   fonctionOuverte,
   formule,
   formuleChoisie,
-  carreDeLEcheance,
   jourEnLettres,
   lignesDeLaFormule,
   modulesChoisis,
@@ -35,6 +34,7 @@ import {
   texteDuRuban,
   type FonctionReservee,
 } from "../src/lib/abonnements";
+import { jourEnCarre } from "../src/lib/jour";
 import { ROLES } from "../src/lib/acces-roles";
 
 // LES TROIS FORMULES — la règle pure, éprouvée sans base ni clé.
@@ -443,7 +443,7 @@ cas("le carré de l'échéance porte le même jour que la phrase, à minuit et d
   );
   assert.equal(arret.titre, "Entreprise, s’arrête le 9 novembre 2026");
   assert.deepEqual(arret.signe, { genre: "echeance", jour: 9, mois: "nov." });
-  assert.deepEqual(carreDeLEcheance(new Date("2026-11-30T23:30:00Z")), { jour: 1, mois: "déc." });
+  assert.deepEqual(jourEnCarre(new Date("2026-11-30T23:30:00Z")), { jour: 1, mois: "déc." });
 });
 
 console.log("\n=== L'essai de quinze jours — ses trois décisions du 10 septembre 2026 ===\n");

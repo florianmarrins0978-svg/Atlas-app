@@ -19,6 +19,7 @@ import {
 } from "../src/server/repositories/pieces-importees";
 import { clientsQuOnPeutReconnaitre } from "../src/server/repositories/clients";
 import { envoiAReprendre, lignesDesPdf } from "../src/lib/import-pieces";
+import { lignesDeLaPiece } from "../src/lib/documents-du-client";
 import { ANNULER_PENDANT_MS, MARGE_RESEAU_ANNULER_MS } from "../src/lib/delai-annuler";
 import { CIVILITES } from "../src/lib/civilite";
 
@@ -285,6 +286,26 @@ async function main() {
     // Sa remarque du 3 novembre 2026 : « objet et titre, c'est la même chose ».
     assert.equal(ficheLenoir?.pieces.devis[0].objet, "Elagage", "l'objet du PDF n'est pas le titre de sa ligne");
     assert.ok(tous.find((c) => c.nom === "SARL Les Tilleuls"), "le nom tapé n'a pas créé sa fiche");
+  });
+
+  await essai("une pièce sans numéro porte son jour une seule fois : en titre, et rien ne le redit dessous", async () => {
+    await nettoyerBase();
+    _reinitialiserFabriqueLLM(iaDeSuite("{}"));
+    const ctx = await monter("Essai sans numéro");
+    const envoi = await ouvert(ctx, "lot.zip", 1);
+    await deposer(ctx, envoi.id, await pdfAvecTexte(DEVIS_LENOIR));
+    await traiterPiecesEnAttente(ctx);
+    await ranger(ctx, envoi.id);
+    // Un numéro que la lecture n'a pas trouvé : la pièce se désigne par son jour.
+    await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.update(piecesImportees).set({ numero: null, jour: "2026-12-01" }).where(eq(piecesImportees.entrepriseId, ctx.entrepriseId))
+    );
+    const lenoir = (await tousLesClients(ctx)).find((c) => c.nom === "Mme Lenoir");
+    const [piece] = (await chargerFicheClient(ctx, lenoir!.id))?.pieces.devis ?? [];
+    assert.equal(piece?.titre, "1ᵉʳ déc. 2026", "la pièce sans numéro ne se désigne pas par son jour");
+    assert.equal(piece?.precision, null, `le jour se redit sous le titre : « ${piece?.precision} »`);
+    const lignes = lignesDeLaPiece(piece!);
+    assert.equal(`${lignes.mot} ${lignes.dessous}`, "Devis du 1ᵉʳ déc. 2026", "la loupe ne dit pas le jour de la pièce une seule fois");
   });
 
   await essai("un PDF importé avant que l'objet se lise le trouve à l'ouverture de la fiche, une seule fois", async () => {

@@ -29,6 +29,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 
 import { LIBELLE_REDUCTION, libelleReduction, pourcentValide } from "./reduction-devis";
+import { normaliserEnMots } from "./recherche-client";
 import { uniteDictee } from "./unites-tarif";
 import { lireLaFormeDictee } from "./forme-dictee";
 import { nombreDeLigneLu } from "./montant-ecrivable";
@@ -103,22 +104,6 @@ export type RetoucheResolue =
   | { etat: "ambigu"; retouche: Retouche; dit: string; candidates: LigneDevis[] };
 
 /**
- * Sans accents, sans casse, sans ponctuation, espaces réduits.
- *
- * **Les accents surtout** : une transcription rend « evacuation » aussi souvent
- * qu'« évacuation », et refuser l'un des deux ferait échouer une désignation
- * parfaitement claire à l'oreille.
- */
-export function normaliser(texte: string): string {
-  return texte
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-/**
  * La distance d'édition, bornée — combien de lettres séparent deux mots.
  *
  * **Elle existe pour « fondage » contre « fendage ».** C'est son exemple à lui,
@@ -154,8 +139,8 @@ function distance(a: string, b: string): number {
  * fois plus long. On regarde donc d'abord l'inclusion, puis la distance.
  */
 export function ressemblance(dit: string, libelle: string): number {
-  const a = normaliser(dit);
-  const b = normaliser(libelle);
+  const a = normaliserEnMots(dit);
+  const b = normaliserEnMots(libelle);
   if (!a || !b) return 0;
   if (a === b) return 1;
   if (b.includes(a) || a.includes(b)) return 0.92;

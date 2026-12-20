@@ -3,6 +3,8 @@ import { auMetreLineaire, lireAdresseMail, lireTelephone, UNITES_ACHAT, type Rub
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
 import { montantLu, type LectureTableau } from "./import-tarifs";
+import { jourNumerique } from "./jour";
+import { enCapitale } from "./capitale";
 
 /**
  * CE QUE L'IA A LU SUR UN DEVIS REÇU d'un fournisseur ou d'un partenaire, en
@@ -240,17 +242,17 @@ export function detailDeLaLigneLue(reference: string | null, r: Rapprochement, r
   const etat =
     r.etat === "nouveau" ? (rubrique === "fournisseur" ? "nouvelle fourniture" : "nouvelle prestation") : r.etat === "inchange" ? "prix inchangé" : r.etat;
   if (reference) return `réf. ${reference}, ${etat}`;
-  return etat.charAt(0).toUpperCase() + etat.slice(1);
+  return enCapitale(etat);
 }
 
 /** « Lu sur le devis « Haie Durand » du 12/10/2026 ». */
 export function sourceDuDevisLu(nomDuDevis: string, recuLe: string): string {
-  return `Lu sur le devis « ${nomDuDevis} » du ${recuLe.split("-").reverse().join("/")}`;
+  return `Lu sur le devis « ${nomDuDevis} » du ${jourNumerique(recuLe)}`;
 }
 
 /** « Lu sur la facture « Point P octobre » du 23/10/2026 ». */
 export function sourceDeLaFactureLue(nomDeLaFacture: string, recuLe: string): string {
-  return `Lu sur la facture « ${nomDeLaFacture} » du ${recuLe.split("-").reverse().join("/")}`;
+  return `Lu sur la facture « ${nomDeLaFacture} » du ${jourNumerique(recuLe)}`;
 }
 
 /**

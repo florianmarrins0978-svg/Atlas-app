@@ -35,6 +35,7 @@
 import { dansLaPeriode } from "./periode";
 import { jourIso } from "./jour";
 import { refusDesPhotosDuRetour } from "./photos-plafonds";
+import { enCapitale } from "./capitale";
 
 /**
  * CE RETOUR PEUT-IL ENCORE SE MODIFIER ?
@@ -269,7 +270,7 @@ export function phraseDeCeQuiManque(
   regles: ReglesDuRetour
 ): string {
   const morceaux = ceQuiManque(pose, regles).join(" et ");
-  return morceaux === "" ? "" : `${morceaux.charAt(0).toUpperCase()}${morceaux.slice(1)}.`;
+  return morceaux === "" ? "" : `${enCapitale(morceaux)}.`;
 }
 
 /**

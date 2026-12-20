@@ -133,7 +133,9 @@ async function main() {
     assert.equal(await caseAnnee.getAttribute("aria-pressed"), "true");
     assert.equal(await page.getByRole("group", { name: "Découpage" }).count(), 0, "le découpage du dossier reste sous la case de l'année");
     const noms = await page.locator('[data-atlas="periode"]').evaluateAll((n) => n.map((e) => (e.textContent ?? "").trim()));
-    assert.match(noms[0] ?? "", new RegExp(`^${aujourdhui.slice(0, 4)}, du `), `la première ligne n'est pas l'année : « ${noms[0]} »`);
+    // Un relevé qui ne commence qu'aujourd'hui donne une année d'un seul jour, qui
+    // se lit « 2026, le 20 décembre » depuis le 20 décembre 2026.
+    assert.match(noms[0] ?? "", new RegExp(`^${aujourdhui.slice(0, 4)}, (du|le) `), `la première ligne n'est pas l'année : « ${noms[0]} »`);
     assert.ok(noms.length >= 2, "l'année n'a aucun mois dessous");
     assert.equal(
       await page.locator('[data-atlas="periodes"] [data-atlas="etat-de-la-periode"]').count(),

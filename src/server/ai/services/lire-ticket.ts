@@ -4,6 +4,7 @@ import { estNatureAchat, tvaDepuisTtc, type NatureAchat } from "@/lib/achat-tva"
 import { jourIso } from "@/lib/jour";
 import { TAUX_TVA_MAXIMAL } from "@/lib/reduction-devis";
 import { lignesImprimees, type LigneImprimee } from "@/lib/ticket-imprime";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * Lire un ticket de caisse photographié.
@@ -234,7 +235,7 @@ export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLe
       nature: estNatureAchat(chaine(brut.nature)) ? (chaine(brut.nature) as NatureAchat) : null,
       lignes,
       autoliquidation,
-      reserve: reserves.length === 0 ? null : `${enPhrase(reserves.join(", "))}. Vérifiez avant d’ajouter.`,
+      reserve: reserves.length === 0 ? null : `${enCapitale(reserves.join(", "))}. Vérifiez avant d’ajouter.`,
     },
   };
 }
@@ -262,7 +263,3 @@ export async function lireTicket(base64: string, mimeType: string): Promise<Resu
   return lireReponseTicket(r.texte, aujourdHui);
 }
 
-/** La réserve s'affiche telle quelle : elle commence comme une phrase. */
-function enPhrase(texte: string): string {
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
-}

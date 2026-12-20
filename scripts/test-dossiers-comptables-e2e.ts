@@ -6,10 +6,10 @@ import { allerALAnnee } from "./_choix-annee";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
-import { jourEnMots } from "../src/lib/pour-mon-comptable";
 import { exerciceDuJour } from "../src/lib/exercice";
 import { jourDuPatron } from "./_jour-e2e";
 import { adresseDeLApercu } from "../src/lib/apercu-du-dossier";
+import { jourEtMois } from "../src/lib/jour";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — arrêter le dossier, et « Mes dossiers justifiés ».
@@ -193,10 +193,10 @@ async function main() {
   // « du 16 décembre au 15 décembre », et l'aperçu refusait.
   await test("arrêté au jour même, rien ne s'arrête avant demain", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
-    assert.match(await page.locator("main, body").first().innerText(), new RegExp(`Prochain dossier à partir du ${jourEnMots(jourDuPatron(-1))}`));
+    assert.match(await page.locator("main, body").first().innerText(), new RegExp(`Prochain dossier à partir du ${jourEtMois(jourDuPatron(-1))}`));
     const bouton = carte.locator('[data-atlas="arreter-mon-dossier"]');
     assert.equal(await bouton.getAttribute("aria-disabled"), "true");
-    assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEnMots(jourDuPatron(-1))}.`);
+    assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEtMois(jourDuPatron(-1))}.`);
     // Forcé : Playwright attend sinon un bouton actif, et c'est justement
     // l'appui du patron sur le bouton grisé qu'il faut éprouver.
     await bouton.click({ force: true });

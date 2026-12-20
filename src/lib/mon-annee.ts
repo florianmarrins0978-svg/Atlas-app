@@ -1,3 +1,5 @@
+import { enCapitale } from "./capitale";
+import { duJourAuJour } from "./jour";
 import { feriesDeLAnnee } from "./jours-feries";
 import { PLAFOND_CENTIMES } from "./franchise-plafond";
 import { MOTIFS_RECUS } from "./pour-mon-comptable";
@@ -176,6 +178,15 @@ export function faceAnDernier(pieces: readonly Piece[], aujourdHui: JourIso): Fa
     });
   }
   return { leJour, duPremier, mois: liste };
+}
+
+/**
+ * « Du 1ᵉʳ au 20 décembre » : le mois en cours jusqu'à ce jour, écrit par
+ * `jour.ts`. L'écran composait « Du 1er au » à la main à deux endroits, et
+ * écrivait « Du 1er au 1er décembre » le premier du mois.
+ */
+export function duPremierAu(jour: JourIso): string {
+  return enCapitale(duJourAuJour(premierDuMois(anneeDe(jour), moisDe(jour)), jour));
 }
 
 /** Le sens d'un écart, au CENTIME : « pareil » ne se dit que de deux montants égaux. */

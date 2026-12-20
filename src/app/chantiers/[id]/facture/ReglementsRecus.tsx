@@ -31,6 +31,7 @@ import {
   retirerReglementRecuAction,
   type ResultatReglements,
 } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * ─── LES RÈGLEMENTS REÇUS, SUR LA FACTURE — sa planche du 14 septembre 2026 ─
@@ -254,7 +255,7 @@ export default function ReglementsRecus({
             >
               {MOYENS_PROPOSES.map((m) => (
                 <option key={m} value={m}>
-                  {LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1)}
+                  {enCapitale(LIBELLES_MOYEN[m])}
                 </option>
               ))}
             </select>
@@ -421,7 +422,7 @@ export default function ReglementsRecus({
               className="rounded-full px-4 py-2 text-[15px]"
               style={{ backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
             >
-              {LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1)}
+              {enCapitale(LIBELLES_MOYEN[m])}
             </button>
           ))}
         </div>

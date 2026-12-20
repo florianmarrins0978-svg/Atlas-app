@@ -99,7 +99,10 @@ export function enTetesDeRemise({
  */
 function nomDansLEnTete(nom: string): string {
   const propre = nom.replace(/[\u0000-\u001f\u007f"\\]/g, "").trim() || "fichier";
-  const ascii = propre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "");
+  // La décomposition de compatibilité (NFKD), pas la seule canonique : elle
+  // rend aussi « ᵉʳ » en « er ». Le jour d'un nom s'écrit « 1ᵉʳ octobre » ;
+  // ses exposants retirés comme des accents, il devenait « 1 octobre ».
+  const ascii = propre.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "");
   return `filename="${ascii || "fichier"}"; filename*=UTF-8''${encodeURIComponent(propre)}`;
 }
 

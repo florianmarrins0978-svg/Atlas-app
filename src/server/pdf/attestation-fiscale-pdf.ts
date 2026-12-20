@@ -8,6 +8,8 @@ import type { ContenuAttestationFiscale } from "@/lib/attestation-fiscale";
 import { logger } from "../logger";
 import type { LogoDocument } from "./document-commun";
 import { protegerContreModification } from "./proteger-pdf";
+import { policeSansExposants } from "./polices-embarquees";
+import { exposantsEnLettres } from "@/lib/texte-pdf";
 
 /**
  * L'ATTESTATION FISCALE D'UN CLIENT, EN PDF : sa planche du 8 novembre 2026
@@ -59,21 +61,16 @@ async function polices(doc: PDFDocument): Promise<Polices> {
     ["inter-400.ttf", "inter-700.ttf", "eb-garamond-400.ttf"].map((f) => readFile(path.join(dossier, f)))
   );
   return {
-    sans: await doc.embedFont(sans, { subset: true }),
-    gras: await doc.embedFont(gras, { subset: true }),
-    serif: await doc.embedFont(serif, { subset: true }),
+    sans: policeSansExposants(await doc.embedFont(sans, { subset: true })),
+    gras: policeSansExposants(await doc.embedFont(gras, { subset: true })),
+    serif: policeSansExposants(await doc.embedFont(serif, { subset: true })),
   };
-}
-
-/** Les exposants de « 1ᵉʳ » n'existent pas dans Inter : « 1er », comme imprimé. */
-function papier(t: string): string {
-  return t.replace(/ᵉʳ/g, "er").replace(/ᵉ/g, "e");
 }
 
 function enLignes(texte: string, police: PDFFont, taille: number, largeur: number): string[] {
   const lignes: string[] = [];
   let courante = "";
-  for (const mot of papier(texte).split(/\s+/).filter(Boolean)) {
+  for (const mot of texte.split(/\s+/).filter(Boolean)) {
     const essai = courante ? `${courante} ${mot}` : mot;
     if (police.widthOfTextAtSize(essai, taille) <= largeur || !courante) courante = essai;
     else {
@@ -115,8 +112,8 @@ export async function composerAttestationFiscale(
   logo: LogoDocument | null
 ): Promise<{ octets: Uint8Array; trace: TraceAttestation }> {
   const doc = await PDFDocument.create();
-  doc.setTitle(papier(`${c.titre}, ${c.entete.nom}`));
-  doc.setAuthor(papier(c.entete.nom));
+  doc.setTitle(`${c.titre}, ${c.entete.nom}`);
+  doc.setAuthor(c.entete.nom);
   doc.setCreator("Cause");
   const p = await polices(doc);
   const image = await imageDuLogo(doc, logo);
@@ -126,9 +123,8 @@ export async function composerAttestationFiscale(
   trace.pages++;
   let y = HAUTEUR - 64;
   const ecrire = (t: string, x: number, police: PDFFont, taille: number, teinte: Teinte = ENCRE) => {
-    const propre = papier(t);
-    page.drawText(propre, { x, y, size: taille, font: police, color: teinte });
-    trace.textes.push(propre);
+    page.drawText(t, { x, y, size: taille, font: police, color: teinte });
+    trace.textes.push(exposantsEnLettres(t));
   };
   const nouvellePage = () => {
     page = doc.addPage([LARGEUR, HAUTEUR]);
@@ -204,9 +200,8 @@ export async function composerAttestationFiscale(
   place(60);
   y -= 24;
   ecrire(c.total.libelle, MARGE, p.sans, 11, DOUX);
-  const montant = papier(c.total.montant);
-  page.drawText(montant, { x: LARGEUR - MARGE - p.serif.widthOfTextAtSize(montant, 17), y, size: 17, font: p.serif, color: ENCRE });
-  trace.textes.push(montant);
+  page.drawText(c.total.montant, { x: LARGEUR - MARGE - p.serif.widthOfTextAtSize(c.total.montant, 17), y, size: 17, font: p.serif, color: ENCRE });
+  trace.textes.push(c.total.montant);
   y -= 34;
   place(20);
   ecrire(c.lieuEtDate, MARGE, p.sans, 10.5);

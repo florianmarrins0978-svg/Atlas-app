@@ -7,12 +7,12 @@ import {
   resoudreCible,
   resoudreRetouches,
   ressemblance,
-  normaliser,
   SEUIL_RECONNAISSANCE,
   type LigneDevis,
   type Retouche,
   type RetoucheResolue,
 } from "../src/lib/retouches-devis";
+import { normaliserEnMots } from "../src/lib/recherche-client";
 import { defautsDeRedaction } from "../src/lib/redaction-lignes";
 
 // Retoucher un devis à la voix : que ce qu'il DIT tombe sur la bonne ligne.
@@ -210,7 +210,7 @@ cas("chaque retouche dite rend exactement une retouche résolue, dans l'ordre", 
 // ── La reconnaissance elle-même ─────────────────────────────────────────────
 
 cas("les accents ne décident de rien — la transcription les met au hasard", () => {
-  assert.equal(normaliser("Évacuation des déchets"), "evacuation des dechets");
+  assert.equal(normaliserEnMots("Évacuation des déchets"), "evacuation des dechets");
   assert.equal(resoudreCible(DEVIS, { libelle: "evacuation des dechets verts" }).etat, "ok");
 });
 

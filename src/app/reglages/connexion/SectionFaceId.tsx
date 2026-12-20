@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { type CleAppareil } from "@/lib/cle-appareil";
+import { jourIso, jourNumerique } from "@/lib/jour";
 import { retirerCleAction } from "./actions";
 import { useActiverFaceId } from "./useActiverFaceId";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
@@ -124,8 +125,8 @@ export default function SectionFaceId({ clesInitiales }: { clesInitiales: CleApp
                     d'enregistrement, elle, les sépare. */}
                 <span className="mt-0.5 block text-[14.5px] leading-[1.4]" style={{ color: colors.inkSoft }}>
                   {cle.dernierUsageLe
-                    ? `Dernière ouverture le ${cle.dernierUsageLe.toLocaleDateString("fr-FR")}`
-                    : `Enregistré le ${cle.creeLe.toLocaleDateString("fr-FR")}, jamais encore servi`}
+                    ? `Dernière ouverture le ${jourNumerique(jourIso(cle.dernierUsageLe))}`
+                    : `Enregistré le ${jourNumerique(jourIso(cle.creeLe))}, jamais encore servi`}
                 </span>
               </span>
               <button

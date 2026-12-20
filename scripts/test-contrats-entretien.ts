@@ -57,7 +57,7 @@ cas("la période de sa planche : mars 2027 à février 2028, année bissextile c
   assert.deepEqual(mois[0], { annee: 2027, mois: 3 });
   assert.deepEqual(mois[11], { annee: 2028, mois: 2 });
   assert.equal(finDeLaPeriode(UN_AN), "2028-02-29");
-  assert.equal(periodeEnLettres(UN_AN), "Du 1er mars 2027 au 29 février 2028");
+  assert.equal(periodeEnLettres(UN_AN), "Du 1ᵉʳ mars 2027 au 29 février 2028");
 });
 
 cas("les totaux de sa planche : 17 passages, 1 050 € HT, 1 260 € TTC", () => {
@@ -238,15 +238,15 @@ cas("les phrases de la facturation s'accordent au nombre de factures", () => {
     apresChaquePassage: (...a: Parameters<typeof facturesDuContrat.apresChaquePassage>) => lu(facturesDuContrat.apresChaquePassage(...a)),
   };
   const unMois = { nombre: 1, montant: "45.00", derniere: "45.00" };
-  assert.equal(facturesDuContratLues.chaqueMois("45.00", unMois), "1 facture de 45,00 € HT, le 1er de chaque mois.");
-  assert.equal(facturesDuContratLues.chaqueMois("90.00", { nombre: 2, montant: "45.00", derniere: "45.00" }), "2 factures de 45,00 € HT, le 1er de chaque mois.");
+  assert.equal(facturesDuContratLues.chaqueMois("45.00", unMois), "1 facture de 45,00 € HT, le 1ᵉʳ de chaque mois.");
+  assert.equal(facturesDuContratLues.chaqueMois("90.00", { nombre: 2, montant: "45.00", derniere: "45.00" }), "2 factures de 45,00 € HT, le 1ᵉʳ de chaque mois.");
   assert.equal(
     facturesDuContratLues.chaqueMois("100.00", { nombre: 2, montant: "33.33", derniere: "66.67" }),
-    "1 facture de 33,33 € HT et une de 66,67 €, le 1er de chaque mois."
+    "1 facture de 33,33 € HT et une de 66,67 €, le 1ᵉʳ de chaque mois."
   );
   assert.equal(
     facturesDuContratLues.chaqueMois("100.00", { nombre: 3, montant: "33.33", derniere: "33.34" }),
-    "2 factures de 33,33 € HT et une de 33,34 €, le 1er de chaque mois."
+    "2 factures de 33,33 € HT et une de 33,34 €, le 1ᵉʳ de chaque mois."
   );
   assert.equal(facturesDuContratLues.chaqueMois("0.00", unMois), "Rien à facturer.");
   assert.equal(facturesDuContratLues.apresChaquePassage(["45.00"]), "1 facture de 45,00 € HT, le jour du compte rendu.");

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { carreDeLEcheance, etatAffiche, type ModuleCode } from "../src/lib/abonnements";
+import { etatAffiche, type ModuleCode } from "../src/lib/abonnements";
+import { jourEnCarre } from "../src/lib/jour";
 import {
   changementAVenir,
   changementDeFormule,
@@ -228,7 +229,7 @@ cas("l'état dit « Jusqu'au 23 décembre 2026, puis Artisan à 39 € HT par mo
   assert.equal(e.detail, "Jusqu’au 23 décembre 2026, puis Artisan à 39 € HT par mois.");
   assert.equal(e.ton, "calme");
   assert.deepEqual(e.signe, { genre: "echeance", jour: 23, mois: "déc." });
-  assert.deepEqual(carreDeLEcheance(LE_23_DEC), { jour: 23, mois: "déc." });
+  assert.deepEqual(jourEnCarre(LE_23_DEC), { jour: 23, mois: "déc." });
 });
 
 cas("sans rien de prévu, l'état ne change pas", () => {

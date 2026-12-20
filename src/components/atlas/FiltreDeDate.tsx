@@ -3,6 +3,7 @@
 import { colors, font } from "@/lib/design-tokens";
 import { jourLisible } from "@/lib/jour";
 import { jourDeLaRoue, moisSuivantOuvert, moisVoisin, titreDeLaPeriode } from "@/lib/periode";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * LE MOIS QU'ON FEUILLETTE — deux chevrons d'or, et le mois au milieu ouvre la
@@ -36,7 +37,7 @@ export default function FiltreDeDate({ periode, choisir }: { periode: string; ch
   const unJour = periode.length === 10;
   // « Vendredi 9 octobre » : l'année n'y est que si ce n'est pas la nôtre
   // (`jourLisible`), sans quoi le titre ne tiendrait pas entre les chevrons.
-  const titre = unJour ? capitale(jourLisible(periode)) : titreDeLaPeriode(periode);
+  const titre = unJour ? enCapitale(jourLisible(periode)) : titreDeLaPeriode(periode);
 
   return (
     <div className="mx-[22px] mt-3" data-atlas="periode-choisie">
@@ -90,10 +91,6 @@ export default function FiltreDeDate({ periode, choisir }: { periode: string; ch
       )}
     </div>
   );
-}
-
-function capitale(texte: string): string {
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
 /**

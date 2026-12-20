@@ -33,6 +33,7 @@ import {
   retirerNatureAction,
   retirerTrancheAction,
 } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 type Case = { nature: string; cle: string; prix: string; origine: "saisi" | "devis" };
 type Ouvert = { quoi: "case" | "ajout"; id: string } | null;
@@ -396,7 +397,7 @@ function Grille(p: PropsGrille) {
 
   const parTechnique = nature.forme === "technique-diametre";
   const lignes = parTechnique
-    ? axes.techniques.map((t) => ({ cle: t.cle, titre: t.libelle[0].toUpperCase() + t.libelle.slice(1), axe: "technique" as const }))
+    ? axes.techniques.map((t) => ({ cle: t.cle, titre: enCapitale(t.libelle), axe: "technique" as const }))
     : axes.hauteurs.map((h) => ({ cle: h.cle, titre: `Fût ${h.libelle}`, axe: "hauteur" as const }));
 
   return (

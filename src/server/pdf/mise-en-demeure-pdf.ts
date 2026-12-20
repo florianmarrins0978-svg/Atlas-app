@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";
 import type { LettreMiseEnDemeure, Segment } from "../../lib/mise-en-demeure";
+import { policeSansExposants } from "./polices-embarquees";
 
 // LA LETTRE DE MISE EN DEMEURE — sa planche du 24 septembre 2026
 // (`appli/mise-en-demeure.html`).
@@ -45,7 +46,10 @@ async function polices(doc: PDFDocument): Promise<Polices> {
     readFile(path.join(dossier, "inter-400.ttf")),
     readFile(path.join(dossier, "inter-700.ttf")),
   ]);
-  return { normale: await doc.embedFont(normale, { subset: true }), grasse: await doc.embedFont(grasse, { subset: true }) };
+  return {
+    normale: policeSansExposants(await doc.embedFont(normale, { subset: true })),
+    grasse: policeSansExposants(await doc.embedFont(grasse, { subset: true })),
+  };
 }
 
 /**

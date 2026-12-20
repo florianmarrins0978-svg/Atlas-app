@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import {
   aUnAnDernier,
   beneficeEstime,
+  duPremierAu,
   etatDeLAnnee,
   etatDeLObjectif,
   faceAnDernier,
@@ -90,6 +91,14 @@ essai("du 1er au 8 : la facture du 20 novembre 2025 n'entre pas dans la comparai
 
 essai("le 1er du mois, le jour même suffit", () => {
   assert.equal(faceAnDernier(pieces, "2026-11-01").duPremier, null);
+});
+
+essai("la période du mois en cours s'écrit par jour.ts : « Du 1ᵉʳ au 8 novembre », « Le 1ᵉʳ novembre »", () => {
+  // L'écran écrivait « Du 1er au » à la main (deux fois), et la liste des mois
+  // disait « Du 1er au 1er décembre » le premier du mois.
+  assert.equal(duPremierAu("2026-11-08"), "Du 1ᵉʳ au 8 novembre");
+  assert.equal(duPremierAu("2026-11-01"), "Le 1ᵉʳ novembre");
+  assert.equal(duPremierAu("2026-12-31"), "Du 1ᵉʳ au 31 décembre");
 });
 
 essai("tous les mois : le plus récent en haut, le mois en cours au même jour, un avoir déduit", () => {

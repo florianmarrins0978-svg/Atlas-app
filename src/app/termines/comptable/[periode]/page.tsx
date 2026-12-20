@@ -3,7 +3,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { bornesDePeriode, categorieDeLaLigne, ecartSignale, jourEnMots, libelleMotif, libellePeriode, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { ligneAJustifier, lignesDuReleve, pieceDeLaLigne, type LigneDuReleve } from "@/server/repositories/pour-mon-comptable";
 import Releve, { type LigneAffichee } from "./Releve";
@@ -14,6 +14,7 @@ import { carteDeLaLigne, facturesAffichees } from "../a-regarder";
 import { numerosDesComptes } from "@/server/repositories/entreprises";
 import { categorieDeLaLigneComptable, categoriesDuSens, familleDe, nomCategorie, numeroDuCompte, type CleCompta } from "@/lib/categories-comptables";
 import type { ChoixDeCategorie } from "./Releve";
+import { jourEtMois } from "@/lib/jour";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
     const piece = pieceDeLaLigne(l);
     return {
       id: l.id,
-      jour: jourEnMots(l.jour),
+      jour: jourEtMois(l.jour),
       libelle: l.libelle || (l.contrepartie ?? ""),
       categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
@@ -125,7 +126,7 @@ function preuveDe(l: LigneDuReleve): LigneAffichee["preuve"] {
   const genre = (base: "ok" | "ticket") => (ecartSignale(l.ecart, l.sens) ? "ecart" : base);
   if (l.factureEmise) return { genre: genre("ok"), texte: `Facture ${l.factureEmise.numero}${suite}` };
   if (l.justification === "ticket" && l.ticket) {
-    return { genre: genre("ticket"), texte: `Ticket du ${jourEnMots(l.ticket.dateAchat)}${suite}${l.reliePar === "atlas" ? ", relié par Cause" : ""}` };
+    return { genre: genre("ticket"), texte: `Ticket du ${jourEtMois(l.ticket.dateAchat)}${suite}${l.reliePar === "atlas" ? ", relié par Cause" : ""}` };
   }
   if (l.justification === "facture" && l.factureRecue) return { genre: genre("ok"), texte: `Facture ${l.factureRecue.societe}${suite}` };
   if (l.justification === "facture_hors_atlas") return { genre: genre("ok"), texte: `${l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause"}${suite}` };

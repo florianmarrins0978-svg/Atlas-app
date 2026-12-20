@@ -212,7 +212,7 @@ cas("à cheval sur deux mois, chaque jour porte le sien", () => {
   const en2026 = new Date("2026-09-18T12:00:00Z");
   assert.equal(
     joursEnToutesLettres(["2026-09-30", "2026-10-01", "2026-10-02"], en2026),
-    "le mercredi 30 septembre, le jeudi 1er octobre et le vendredi 2 octobre"
+    "le mercredi 30 septembre, le jeudi 1ᵉʳ octobre et le vendredi 2 octobre"
   );
 });
 

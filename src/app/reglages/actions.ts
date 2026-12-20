@@ -36,7 +36,7 @@ import { issueApresMiseAJour, lireIssueMigrations } from "@/lib/issue-mise-a-jou
 import { estBancDEssai } from "@/profil-banc";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { relirePeriodesDEcole, type PeriodeDEcole, type PeriodeSaisie } from "@/lib/jours-d-ecole";
-import { jourIso } from "@/lib/jour";
+import { heureDite, jourIso } from "@/lib/jour";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
 import { ATTESTATION_MAX_PAGES } from "@/lib/attestation-decennale";
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
@@ -742,8 +742,7 @@ const FICHIER_ISSUE = "/tmp/atlas-mise-a-jour.txt";
 async function noterIssue(etat: string): Promise<void> {
   try {
     const { writeFile } = await import("node:fs/promises");
-    const heure = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    await writeFile(FICHIER_ISSUE, `${heure}, ${etat}\n`, "utf8");
+    await writeFile(FICHIER_ISSUE, `${heureDite(new Date())}, ${etat}\n`, "utf8");
   } catch {
     // Ne jamais faire échouer une mise à jour parce qu'on n'a pas pu noter son
     // issue : le journal sert le diagnostic, il ne commande rien.

@@ -1,18 +1,11 @@
-import { jourDeLettre, jourIso } from "@/lib/jour";
+import { heureDite, jourDeLettre, jourIso } from "@/lib/jour";
 
 /**
  * Les mots d'un dossier d'arrosage, tels que sa planche du 21 novembre 2026
  * les écrit (`appli/arrosage-dossiers.html`) : « 2 plans, le dernier
  * aujourd'hui », « 1 plan, le 14 novembre 2026 », « Aujourd'hui, 9 h 41 ».
- * À l'heure de Paris, quel que soit le serveur.
+ * À l'heure de Paris, quel que soit le serveur (`heureDite`, `jour.ts`).
  */
-const PARIS = "Europe/Paris";
-
-/** « 9 h 41 » : l'heure se dit, elle ne s'écrit pas « 09:41 ». */
-export function heureDite(d: Date): string {
-  const [h, m] = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: PARIS }).split(":");
-  return `${Number(h)} h ${m}`;
-}
 
 /** Le moment d'un enregistrement : « Aujourd'hui, 9 h 41 », ou « 14 novembre 2026, 17 h 05 ». */
 export function quandEnregistre(d: Date, maintenant: Date): string {

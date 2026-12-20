@@ -412,7 +412,7 @@
 <td>la période de TVA écrite deux fois</td>
 <td><code>pour-mon-comptable.ts:467</code>, <code>periode-tva.ts:105</code></td>
 <td>« 1ᵉʳ trimestre » contre « 1er trimestre »</td>
-<td>relevé</td>
+<td>corrigé le 20 décembre 2026 : <code>rangDuTrimestre</code> (<code>src/lib/periode.ts</code>), que les deux emploient, écrit « 1ᵉʳ trimestre » (sa décision)</td>
 </tr>
 </tbody></table></div>
 <h3 id="sécurité">Sécurité</h3>
@@ -454,6 +454,11 @@
 <td>corrigé le 20 décembre</td>
 </tr>
 <tr>
+<td>~~des dates et des heures écrites par le navigateur ou le serveur, à côté de <code>jour.ts</code>~~</td>
+<td>le jour de semaine, le carré d'un jour (<code>carreDeLEcheance</code> et six écrans ; <code>carreDuJour</code> des terminés passe par la règle), l'heure (<code>heure()</code>, <code>heureDeParis</code>, <code>heureDeLAtelier</code>, trois heures écrites sur place ; « Dernier essai » des réglages écrivait l'heure UTC), cinq dates en chiffres par <code>toLocaleDateString</code></td>
+<td><strong>corrigé le 20 décembre 2026</strong> : <code>jourDeLaSemaine</code>, <code>jourEnCarre</code>, <code>heureDite</code> (<code>jour.ts</code>) ; la garde « aucune date ni heure ne s'écrit par le navigateur » de <code>test-premier-du-mois</code></td>
+</tr>
+<tr>
 <td>~~la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris~~</td>
 <td><code>fiche-securite-pdf.ts</code>, sa fiche à l'écran et la liste des fiches : le jour se lit à Paris (<code>jourIso</code>), comme l'heure</td>
 <td>corrigé le 19 décembre</td>
@@ -471,7 +476,13 @@
 <tr>
 <td>des tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ »)</td>
 <td>Le 19 décembre, « 1 » est parti : dix-neuf <code>toLocaleDateString</code> et cinq dates recomposées écrivaient « 1 août », elles passent par <code>jour.ts</code>. Puis, avant la batterie : la table des mois n'existe plus que dans <code>jour.ts</code> (<code>MOIS_LONGS</code> ; <code>git grep -nE '"janvier", *"février"' -- src ':!src/app/design'</code> : 1, 7 le matin), les copies du quantième « 1er » (<code>MonAnnee.tsx</code>, <code>PlanningClient.tsx</code>, <code>ContratClient.tsx</code>) sont retirées, « du … au … » s'écrit une fois (<code>duJourAuJour</code>), le titre d'un mois aussi (<code>moisEtAnnee</code>, <code>moisEnTitre</code>), « 1er trimestre » aussi (<code>rangDuTrimestre</code>). <code>scripts/test-premier-du-mois.ts</code> refuse le retour de chacune. Reste « 1ᵉʳ » (<code>pour-mon-comptable.ts</code>, <code>jours-travailles.ts</code>, et l'accès du comptable par <code>jourComplet</code>) : laquelle garder est sa décision ; ces deux copies se fondent ensuite</td>
-<td>« 1 », les tables et les copies de « 1er » corrigés ; « 1ᵉʳ » attend son choix</td>
+<td>« 1 », les tables et les copies de « 1er » corrigés ; puis, le 20 décembre 2026, sa décision « 1ᵉʳ » : le rang s'écrit une fois (<code>rangEcrit</code>, <code>src/lib/jour.ts</code>), <code>jourEnMots</code> et <code>jourComplet</code> retirées, le papier écrit « 1er » par <code>pourLePapier</code> et <code>policeSansExposants</code></td>
+</tr>
+<tr>
+<td>~~la période d'un dossier ou d'un contrat recomposée quatorze fois ; « 20/12/2026 » neuf fois, « 05/10 » trois fois ; « 1 déc. 2026 » sur la fiche d'un client~~</td>
+<td><code>acces-comptable.ts</code>, <code>attestation-comptable.ts</code>, <code>retour-comptable.ts</code>, <code>dossier-comptable-pdf.ts</code>, <code>contrats-entretien.ts</code>, les écrans du comptable ; <code>documents-du-client.ts</code> ; huit fichiers pour la date en chiffres</td>
+<td>un dossier d'un jour se lisait « du 1ᵉʳ décembre 2026 au 1ᵉʳ décembre 2026 » ; la fiche écrivait « 1 déc. »</td>
+<td><strong>corrigé le 20 décembre 2026</strong> : <code>duJourAuJourEnEntier</code>, <code>dateAbregee</code>, <code>jourEtMoisEnChiffres</code>, <code>jourNumerique</code> (<code>jour.ts</code>) ; la garde « aucune date ne se recompose hors de jour.ts » de <code>test-premier-du-mois</code></td>
 </tr>
 </tbody></table></div>
 <h3 id="textes-et-imports">Textes et imports</h3>
@@ -484,6 +495,21 @@
 <td>39 fichiers font leur propre <code>normalize("NFD")</code></td>
 <td><code>src/lib/</code></td>
 <td>relevé</td>
+</tr>
+<tr>
+<td>~~trois copies de « en mots » (<code>normaliser</code>), quarante et une de la capitale en tête~~</td>
+<td><code>mode-emploi.ts</code>, <code>perimetre-assistant.ts</code>, <code>retouches-devis.ts</code> ; la capitale dans trente-six fichiers de <code>src/lib</code>, <code>src/server</code> et des écrans (<code>maj</code>, <code>majuscule</code>, <code>capitale</code>, <code>enPhrase</code> et des lignes recopiées)</td>
+<td><strong>corrigé le 20 décembre 2026</strong> : <code>normaliserEnMots</code> (<code>recherche-client.ts</code>), <code>enCapitale</code> (<code>src/lib/capitale.ts</code>, <code>scripts/test-une-seule-capitale.ts</code>)</td>
+</tr>
+<tr>
+<td>~~deux routes écrivaient le nom d'un fichier remis à côté de <code>enTetesDeRemise</code>~~</td>
+<td><code>fournisseurs/devis/[id]/route.ts</code>, <code>api/mes-donnees/route.ts</code></td>
+<td><strong>corrigé le 20 décembre 2026</strong> ; la garde de <code>test-remise-de-fichier</code> refuse un <code>filename=</code> hors de <code>remise-de-fichier.ts</code></td>
+</tr>
+<tr>
+<td>~~treize scripts cherchaient Chromium à leur façon, à côté de <code>cheminDuNavigateur()</code>~~</td>
+<td>six chemins <code>chromium-1194</code> en dur (la version n'existe plus), cinq <code>/opt/pw-browsers/chromium</code>, <code>navigateurPreInstalle</code> (<code>test-motif-avoir-lisible.ts</code>) et <code>pre()</code> (<code>capture-facture-sans-devis.mts</code>)</td>
+<td><strong>corrigé le 20 décembre 2026</strong> ; <code>scripts/test-navigateur.ts</code> refuse <code>executablePath:</code> sans <code>cheminDuNavigateur</code> et tout chemin <code>pw-browsers</code> dans le code</td>
 </tr>
 <tr>
 <td>deux <code>memeAdresse</code> qui ne disent pas la même chose</td>

@@ -369,7 +369,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     motsCles: ["deux", "dates", "choix", "seconde", "deuxieme", "proposition", "alternative"],
     geste: "Allumez « Vous proposez deux dates », puis touchez le premier jour de la deuxième proposition.",
     source: ENVOI,
-    preuves: ["Vous proposez deux dates", "Touchez le premier jour de la 2e proposition"],
+    preuves: ["Vous proposez deux dates", "Touchez le premier jour de la ${rangDeLaProposition(1)}"],
   },
   {
     id: "devis-autre-date-client",

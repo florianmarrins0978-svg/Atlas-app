@@ -10,7 +10,7 @@ import ListeDesManques from "@/components/atlas/ListeDesManques";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import { CANAUX, parTelephone, type CanalClient } from "@/lib/canal-client";
-import { jourIso, jourLisible } from "@/lib/jour";
+import { jourIso, jourLisible, rangEcrit } from "@/lib/jour";
 import MoisCharge from "@/components/atlas/MoisCharge";
 import { useOccupation } from "@/components/atlas/useOccupation";
 import { ditCeQuiResteCeJour, equipesLibresCeJour } from "@/lib/planning-jour";
@@ -97,8 +97,9 @@ const MESSAGES_BLOCAGE: Record<string, string> = {
   mentions_manquantes: "Il manque une mention obligatoire.",
 };
 
-/** Le rang d'un jour dans sa proposition — « 1er jour », « 2e jour ». */
-const rangDuJour = (i: number) => `${i + 1}${i === 0 ? "er" : "e"} jour`;
+/** Le rang d'un jour dans sa proposition — « 1ᵉʳ jour », « 2ᵉ jour ». */
+const rangDuJour = (i: number) => `${rangEcrit(i + 1)} jour`;
+const rangDeLaProposition = (p: number) => `${rangEcrit(p + 1, "feminin")} proposition`;
 
 /** Un état sans rien : ce que porte l'écran avant que la préparation réponde. */
 const AUCUNE_PROPOSITION: EtatDesPropositions = { propositions: [], secondeVoulue: false, active: 0 };
@@ -828,7 +829,7 @@ function Contenu({
               style={{ color: colors.muted, marginBottom: 6 }}
             >
               {attendLaSeconde
-                ? "Touchez le premier jour de la 2e proposition"
+                ? `Touchez le premier jour de la ${rangDeLaProposition(1)}`
                 : joursParProposition === 1
                   ? "Proposez une ou deux dates"
                   : "Touchez le premier jour"}
@@ -930,7 +931,7 @@ function Contenu({
               sans repartir chercher sa case dans le mois.
 
               **Depuis le 18 septembre 2026, ce sont les JOURS DU CHANTIER**, un
-              par ligne et par proposition — « 1er jour », « 2e jour » — et non
+              par ligne et par proposition — « 1ᵉʳ jour », « 2ᵉ jour » — et non
               plus la seule date de départ : sa cliente lira exactement ceux-là.
               La phrase juste au-dessus est la seule de l'écran, et il l'a
               voulue là, sous le calendrier et en noir : sans elle il ne saurait
@@ -949,7 +950,7 @@ function Contenu({
                   <div key={p} className="flex flex-col gap-1.5" data-atlas={`proposition-${p + 1}`}>
                     {(etat.propositions.length > 1 || attendLaSeconde) && (
                       <p className={`${smallCaps} text-center`} style={{ color: seconde ? colors.orTexte : colors.muted, marginTop: p ? 6 : 0 }}>
-                        {seconde ? "2e proposition" : "1re proposition"}
+                        {rangDeLaProposition(p)}
                       </p>
                     )}
                     {[...proposition].sort().map((jour, i) => (

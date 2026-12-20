@@ -30,7 +30,7 @@ cas("deux jours du même mois : le mois une seule fois", () => {
   assert.deepEqual(joursSurDeuxLignes(["2026-11-19", "2026-11-18"], EN_2026), { jours: "Mercredi et jeudi", dates: "18 et 19 novembre" });
 });
 cas("à cheval sur deux mois : chacun son mois, et le 1er en ordinal", () => {
-  assert.deepEqual(joursSurDeuxLignes(["2026-09-29", "2026-10-01"], EN_2026), { jours: "Mardi et jeudi", dates: "29 septembre et 1er octobre" });
+  assert.deepEqual(joursSurDeuxLignes(["2026-09-29", "2026-10-01"], EN_2026), { jours: "Mardi et jeudi", dates: "29 septembre et 1ᵉʳ octobre" });
 });
 cas("quatre jours : des virgules, puis « et »", () => {
   assert.deepEqual(joursSurDeuxLignes(["2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23"], EN_2026), {

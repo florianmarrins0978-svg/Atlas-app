@@ -3,6 +3,7 @@ import { nombreAccorde } from "./accord";
 import { TEINTES_ACCENT, teinteProposee } from "./allure-documents";
 import { formatDe } from "./numero-documents";
 import { GENRES } from "./message-client";
+import { enCapitale } from "./capitale";
 
 /**
  * CE QUE DIT CHAQUE LIGNE DU SOMMAIRE DE « DEVIS & FACTURES ».
@@ -57,7 +58,7 @@ export function resumeConditions(c: Conditions, crochets: number): Resume {
     .filter((m): m is string => m !== null)
     .slice(0, MORCEAUX_AU_PLUS)
     .join(", ");
-  return { texte: morceaux.charAt(0).toUpperCase() + morceaux.slice(1), aFaire: false };
+  return { texte: enCapitale(morceaux), aFaire: false };
 }
 
 /** Le compte en toutes lettres : « 3 messages » se lit comme un code. */

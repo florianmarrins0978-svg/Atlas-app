@@ -26990,8 +26990,9 @@ C'est la cinquième fois dans ce dépôt (`CLAUDE.md` §5).
 goût : ses quatre caractères sont exactement ce qui faisait déborder la ligne, et
 sans eux elle mesure ce que mesurait « · 8 chantiers », qu'elle remplace. Elle
 reparaît dès qu'elle apprend quelque chose — « Devis 12 juin 2025 », c'est le
-client qu'on n'a pas revu. Le tableau des mois reste celui de `jourCourt` : un
-second dirait « sept. » d'un côté et « sep. » de l'autre.
+client qu'on n'a pas revu. Le tableau des mois reste celui de `jour.ts`
+(`dateAbregee`, depuis le 20 décembre 2026) : un second dirait « sept. » d'un
+côté et « sep. » de l'autre.
 
 ### CE QUE LES CONTRÔLES TIENNENT
 
@@ -36956,7 +36957,7 @@ Contrôles : `test-feuille-main-oeuvre` (pur : la quantité à la journée, l'he
 
 **La règle.** `cheminDuNavigateur()` (`scripts/_navigateur.mjs`) : ce qu'on demande (`PLAYWRIGHT_EXECUTABLE_PATH`, `CHROMIUM_PATH`, `CHROME_ATLAS`, les trois noms que le dépôt employait), puis le lien stable `<dossier>/chromium`, puis le `chromium-NNNN` le plus récent sous `chrome-linux64` ou `chrome-linux`, sinon rien : Playwright prend le sien, et c'est le cas d'un runner de CI. Le dossier est `PLAYWRIGHT_BROWSERS_PATH`, sinon `/opt/pw-browsers`. Un `.mjs`, comme `_tirets.mjs`, pour que les scripts en `.mjs` lancés par `node` et ceux en TypeScript le partagent.
 
-**Ce qui part.** 79 des quatre-vingt-douze copies (13 scripts au nom de devis, de facture, de prix, d'avoir ou de remise attendent un lot à batterie, `TODO.md`) (constantes, chemins en ligne, fonctions `navigateurPreInstalle`), et les deux variables que `CLAUDE.md` §5 faisait passer à la main pour jouer une batterie ici. Éprouvé sans elles : `test-navigateur.ts` (quatre postes, dont celui d'aujourd'hui), deux suites qui montent un composant dans Chromium, une suite navigateur de l'appli et la connexion derrière un proxy.
+**Ce qui part.** 79 des quatre-vingt-douze copies (13 scripts au nom de devis, de facture, de prix, d'avoir ou de remise ont attendu un lot à batterie, jusqu'au 20 décembre 2026 : §731, point 7) (constantes, chemins en ligne, fonctions `navigateurPreInstalle`), et les deux variables que `CLAUDE.md` §5 faisait passer à la main pour jouer une batterie ici. Éprouvé sans elles : `test-navigateur.ts` (quatre postes, dont celui d'aujourd'hui), deux suites qui montent un composant dans Chromium, une suite navigateur de l'appli et la connexion derrière un proxy.
 
 ## §555 : La facture électronique : Atlas fabrique la Factur-X, la plateforme de l'artisan la transmet
 
@@ -42711,11 +42712,12 @@ fois à la racine et rouge d'abord :
   fois (`duJourAuJour`, pour une absence et la semaine du planning ;
   `libelleAbsence` retirée), le titre d'un mois neuf fois (`moisEtAnnee`,
   `moisEnTitre` ; deux par le navigateur), et « 1er trimestre » deux fois
-  (`rangDuTrimestre`, `src/server/trimestre.ts`). Le mois en cours de Mon
+  (`rangDuTrimestre`, aujourd'hui dans `src/lib/periode.ts`, point 7). Le mois en cours de Mon
   année porte son jour (`MoisCompare.jusquAu`, un `JourIso`) plutôt que son
-  quantième. Deux fichiers écrivent « 1ᵉʳ » (`pour-mon-comptable.ts`,
-  `jours-travailles.ts`) : laquelle des deux écritures garder est sa décision
-  (`TODO.md`). `scripts/test-premier-du-mois.ts` refuse le retour de chacune.
+  quantième. Deux fichiers écrivaient « 1ᵉʳ » (`pour-mon-comptable.ts`,
+  `jours-travailles.ts`) : laquelle des deux écritures garder était sa
+  décision, tranchée au point 7. `scripts/test-premier-du-mois.ts` refuse le
+  retour de chacune.
 - **Une seule lecture des nombres dits en lettres** :
   `src/lib/nombres-dictes.ts` (`enChiffres`, `SUITE_DE_MOTS_NOMBRES`). Cinq
   tables à part, arrêtées à trois ou à dix, et une sixième qui additionnait
@@ -42755,8 +42757,9 @@ fiche d'un client…) : elles passent par `jourIso`.
   garde le même jour quel que soit le nombre de jours ajoutés, changement
   d'heure compris. `versJourIso` reste réservé à un jour déjà écrit.
 - **Le carré de l'échéance** (le jour et le mois abrégé sous la date) s'écrit
-  une fois, `carreDeLEcheance` (`src/lib/abonnements.ts`), pour la ligne de
-  l'abonnement et l'écran du changement de formule ; la table des mois abrégés
+  une fois, `jourEnCarre` (`src/lib/jour.ts`, depuis la revue du point 7 ;
+  `carreDeLEcheance` d'abord), pour la ligne de l'abonnement et l'écran du
+  changement de formule ; la table des mois abrégés
   n'existe plus que dans `jour.ts` (`MOIS_ABREGES`).
 - **La garde** (`scripts/test-jour-du-patron.ts`) compte une à une, dans `src`
   et dans `scripts`, les coupes en UTC qui restent, toutes relues comme des
@@ -42770,3 +42773,71 @@ fiche d'un client…) : elles passent par `jourIso`.
   planning est retirée pour `libelleDuree` ; au-delà de la molette, seule une
   durée impaire porte sa demi-journée (`libelleDureeCourt`) ; « - 5 » ne se lit
   plus 5 (`quantiteLue`).
+
+**7. « 1ᵉʳ » partout (sa décision du 20 décembre 2026 : « 1 le 2eme »).** Le
+rang s'écrit une fois, `rangEcrit` (`src/lib/jour.ts`) : le premier du mois
+(« 1ᵉʳ août »), le trimestre (`rangDuTrimestre`, descendue de
+`src/server/trimestre.ts` à `src/lib/periode.ts`), le jour d'une proposition
+au client (« 1ᵉʳ jour »). Les copies retirées : le quantième des jours
+travaillés et du comptable, `jourEnMots` et `jourComplet`
+(`pour-mon-comptable.ts`), le rang de l'envoi au client, les quatre
+`papier()` des PDF.
+
+- **Le papier écrit « 1er ».** Aucune des 51 polices embarquées n'a « ᵉ » ni
+  « ʳ ». `pourLePapier` les rend en lettres (`EXPOSANTS`) ; les cinq PDF qui
+  embarquent Inter sans lui (ils y gardent « ≤ » et « œ ») passent par
+  `policeSansExposants`, qui convertit à l'entrée de la police, mesure
+  comprise. Un document neuf n'a rien à faire de plus.
+- **Une période s'écrit par `duJourAuJour`** : les jours travaillés (« Le 20
+  décembre » le jour de l'inscription, là où ils disaient « Du 20 au 20
+  décembre ») et Mon
+  année (`duPremierAu`, « Du 1ᵉʳ au 20 décembre »).
+- **Le nom de secours d'un fichier** (l'en-tête en ASCII, `nomDansLEnTete`) se
+  décompose en NFKD : « 1ᵉʳ octobre » y devient « 1er octobre », là où il
+  devenait « 1 octobre ».
+- **Une période de document s'écrit par `duJourAuJourEnEntier`** (« du 1ᵉʳ
+  novembre 2026 au 30 novembre 2026 », « du 1ᵉʳ décembre 2026 » pour un seul
+  jour) : `periodeDuDossier`, `periodeEnLettres` du contrat, les courriels et
+  le PDF du comptable. Quatorze écritures la recomposaient.
+- **Une date en chiffres s'écrit par `jour.ts`** : `jourNumerique`
+  (« 20/12/2026 »), `jourEtMoisEnChiffres` (« 05/10 », l'année écrite
+  ailleurs), `jourCourt` (l'une ou l'autre selon l'année) ; au mois abrégé,
+  `dateAbregee` (« 1ᵉʳ déc. 2026 », la fiche d'un client, qui écrivait
+  « 1 déc. »).
+- **Ce qu'il tape se compare en NFKD** : la loupe (`normaliserPourRecherche`,
+  `normaliserCaractere`, `src/lib/recherche-client.ts`) et le mode d'emploi
+  replient « ᵉʳ » en « er », qu'un clavier de téléphone ne tape pas : « 1er
+  octobre » trouve la fiche du 1ᵉʳ octobre. Une normalisation neuve qui
+  compare une saisie à un texte de l'appli fait de même.
+- `test-premier-du-mois` refuse une copie du rang (`i === 0 ? "er" : "e"`),
+  tout « 1er » dans un texte du code, commentaires exceptés, et toute
+  recomposition d'une date hors de `jour.ts` (sa période, ses chiffres, son
+  quantième).
+- **Ce que la revue du « 1ᵉʳ » a trouvé à côté, corrigé à la racine.** Le
+  rang au féminin (`rangEcrit(n, "feminin")` : « la 1ʳᵉ proposition ») ;
+  aucune date ni heure ne s'écrit par le navigateur ou par le serveur
+  (`toLocaleDateString`, `toLocaleTimeString`, `getDate()` recollé) : le jour
+  de semaine (`jourDeLaSemaine`), le carré d'un jour (`jourEnCarre`, qui
+  remplace `carreDeLEcheance` et les carrés de six écrans ; `carreDuJour` des
+  terminés passe par elle) et l'heure
+  (`heureDite`, « 9 h 05 » dans le fuseau du patron : `heure()`,
+  `heureDeParis`, `heureDeLAtelier` et trois heures écrites sur place retirées)
+  viennent de `jour.ts` ; une seule capitale en tête (`enCapitale`, descendue
+  dans `src/lib/capitale.ts`, quarante et une copies retirées,
+  `scripts/test-une-seule-capitale.ts`) ; une seule normalisation en mots
+  (`normaliserEnMots`, `src/lib/recherche-client.ts`, trois copies retirées) ;
+  le nom d'un fichier remis ne s'écrit que par `enTetesDeRemise` (deux routes
+  l'écrivaient à côté) ; `policeSansExposants` vit avec les polices
+  (`src/server/pdf/polices-embarquees.ts`), et `texte-pdf.ts` n'importe plus
+  `pdf-lib`. `scripts/test-exposants-du-papier.ts` relit un PDF par `pdfjs` :
+  « 1er » écrit et mesuré comme tel.
+- **Le jour qu'une action écrit, elle le prend elle-même.** La fiche
+  d'entretien s'ouvre au jour du patron pris par l'action (`jourIso`, son
+  fuseau, `src/app/paysage/fiche/actions.ts`) ; la page n'en envoie plus. Un
+  jour qu'un écran envoie reste une valeur qu'il propose et que le patron
+  corrige (la date d'un règlement reçu).
+- **Un script trouve Chromium par `cheminDuNavigateur()` seul**
+  (`scripts/_navigateur.mjs`, `CLAUDE.md` §5). Treize scripts le cherchaient à
+  leur façon, dont six par un chemin de version qui n'existe plus ;
+  `scripts/test-navigateur.ts` refuse désormais `executablePath:` sans elle,
+  et tout chemin `pw-browsers` dans le code.

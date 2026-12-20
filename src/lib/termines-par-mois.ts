@@ -18,7 +18,7 @@
 
 import { detacherCivilite } from "./civilite";
 import { motAccorde } from "./accord";
-import { jourDeLettre, jourEtMois, moisAbrege, moisDuJour } from "./jour";
+import { jourDeLettre, jourEnCarre, jourEtMois, moisDuJour } from "./jour";
 
 /** Ce que l'écran reçoit du dépôt, réduit à ce dont la règle a besoin. */
 export type LigneTerminee = {
@@ -427,12 +427,10 @@ export function carreDuJour(
   anneeCourante: string
 ): { jour: number; mois: string; annee: string | null } | null {
   const date = l.dateDuChantier;
-  if (!date) return null;
-  const jour = Number(date.slice(8, 10));
-  const mois = moisAbrege(date);
-  if (!jour || !mois) return null;
+  const carre = date ? jourEnCarre(date) : null;
+  if (!date || !carre) return null;
   const annee = date.slice(0, 4);
-  return { jour, mois, annee: annee === anneeCourante ? null : annee };
+  return { ...carre, annee: annee === anneeCourante ? null : annee };
 }
 
 /**

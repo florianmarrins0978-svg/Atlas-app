@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { colors, spacing, surPlein, voile } from "@/lib/design-tokens";
 import type { Cellule, Feuille } from "@/lib/xlsx";
+import { jourNumerique } from "@/lib/jour";
 import ChoixEnMots from "@/components/atlas/reglages/ChoixEnMots";
 import VisionneusePdf from "@/app/documents/pdf/VisionneusePdf";
 import { arreterDossierAction } from "../actions";
@@ -13,10 +14,9 @@ import { arreterDossierAction } from "../actions";
 type Vue = "pdf" | "excel" | "fec";
 
 const montant = (v: number) => v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const jour = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 function valeur(c: Cellule): string {
   if (c.t === "nombre" || c.t === "formule") return montant(c.v);
-  if (c.t === "date") return jour(c.v);
+  if (c.t === "date") return jourNumerique(c.v);
   return c.t === "vide" ? "" : c.v;
 }
 const LETTRES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

@@ -8,7 +8,7 @@ import PlageTon, { teintesDuTon, type Ton } from "@/components/atlas/reglages/Pl
 import Link from "next/link";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { jourEtMois, jourIso, moisAbrege } from "@/lib/jour";
+import { jourEnCarre, jourEtMois, jourIso } from "@/lib/jour";
 import { questionsDesVirements, type QuestionDeVirement } from "@/lib/virement-en-mots";
 import { accordEnMots } from "@/lib/accord-bancaire";
 import { compteDuReleve, echeanceDeLAccord, etatDeLaLecture, lignesDAvant, nomDuVirement } from "@/lib/ma-banque-en-mots";
@@ -382,15 +382,16 @@ async function VirementsRecus({ maintenant }: { maintenant: Date }) {
               {virements.map((v, i) => {
                 const { nom, libelleDessous } = nomDuVirement(v.payeur, v.libelle);
                 const etat = etatDuVirement(v, questions.get(v.id));
+                const carre = jourEnCarre(v.date);
                 return (
                   <li key={v.id} className="relative flex items-start gap-[14px] py-4">
                     {i > 0 && <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ backgroundColor: colors.line }} />}
                     <span className="mt-0.5 w-12 flex-none text-center leading-none">
                       <span className="block text-[26px]" style={{ fontFamily: font.display }}>
-                        {Number(v.date.slice(8, 10))}
+                        {carre?.jour}
                       </span>
                       <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: colors.inkSoft }}>
-                        {moisAbrege(v.date)}
+                        {carre?.mois}
                       </span>
                     </span>
                     <span className="min-w-0 flex-1">

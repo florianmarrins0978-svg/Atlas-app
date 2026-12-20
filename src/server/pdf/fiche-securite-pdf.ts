@@ -5,7 +5,7 @@ import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";
-import { jourDeLettre, jourIso } from "@/lib/jour";
+import { heureDite, jourDeLettre, jourIso } from "@/lib/jour";
 import {
   CONSIGNES_DE_SECOURS,
   DECOUVERTE_FORTUITE,
@@ -32,6 +32,7 @@ import {
   rectangleDeLaLimite,
   type Croquis,
 } from "../../lib/croquis-securite";
+import { policeSansExposants } from "./polices-embarquees";
 
 // LE PDF DE LA FICHE DE SÉCURITÉ — la feuille MSA, refaite depuis le contenu.
 //
@@ -428,15 +429,14 @@ async function polices(doc: PDFDocument): Promise<{ normale: PDFFont; grasse: PD
   doc.registerFontkit(fontkit);
   const dossier = path.join(process.cwd(), "src/server/pdf/polices");
   const [normale, grasse] = await Promise.all([readFile(path.join(dossier, "inter-400.ttf")), readFile(path.join(dossier, "inter-700.ttf"))]);
-  return { normale: await doc.embedFont(normale, { subset: true }), grasse: await doc.embedFont(grasse, { subset: true }) };
+  return {
+    normale: policeSansExposants(await doc.embedFont(normale, { subset: true })),
+    grasse: policeSansExposants(await doc.embedFont(grasse, { subset: true })),
+  };
 }
 
 function famille(plume: Plume, contenu: ContenuFiche, nom: Famille, colonnes = 1, retrait = 0) {
   plume.cases(libellesAvecLesSiens(contenu, nom).map((libelle) => ({ libelle, cochee: estCoche(contenu, nom, libelle) })), colonnes, retrait);
-}
-
-function heureDeParis(d: Date): string {
-  return d.toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
 }
 
 /**
@@ -503,7 +503,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
 
   // ─── L'en-tête : le titre, le décret, et si la fiche est signée ───
   const statut = data.signeeLe
-    ? [`le ${jourDeLettre(jourIso(data.signeeLe))} à ${heureDeParis(data.signeeLe)}`, ...(data.signataire ? [`par ${data.signataire}`] : [])]
+    ? [`le ${jourDeLettre(jourIso(data.signeeLe))} à ${heureDite(data.signeeLe)}`, ...(data.signataire ? [`par ${data.signataire}`] : [])]
     : [];
   plume.page.drawText("Fiche de sécurité", { x: MARGE, y: plume.y - 20, size: 21, font: p.grasse, color: encre });
   const droite = LARGEUR - MARGE;
@@ -576,7 +576,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
         const sst = validite(x.sst, ceJour), gsa = validite(x.gsa, ceJour);
         const lecture = aLu.get(x.nom.trim());
         const lu: Cellule = lecture
-          ? { texte: `le ${jourDeLettre(jourIso(new Date(lecture.le)))} à ${heureDeParis(new Date(lecture.le))}` }
+          ? { texte: `le ${jourDeLettre(jourIso(new Date(lecture.le)))} à ${heureDite(new Date(lecture.le))}` }
           : doiventSigner.has(x.nom.trim())
             ? { texte: data.signeeLe ? "pas encore signé" : "après la signature", manque: Boolean(data.signeeLe) }
             : { texte: data.signeeLe ? "signataire de la fiche" : "" };
@@ -799,7 +799,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     if (!signee && !data.signaturePng) plume.page.drawText("Non signée.", { x: cadreX + 8, y: haut - 40, size: 9, font: p.normale, color: encre, opacity: GRIS });
     const champs: [string, string][] = [
       ["Nom et prénom du chef d’entreprise (ou de son représentant)", data.signataire ?? ""],
-      ["Date", data.signeeLe ? `${jourDeLettre(jourIso(data.signeeLe))}, à ${heureDeParis(data.signeeLe)}` : ""],
+      ["Date", data.signeeLe ? `${jourDeLettre(jourIso(data.signeeLe))}, à ${heureDite(data.signeeLe)}` : ""],
       ...(data.signeeLe ? [["Gardée jusqu’au", jourDeLettre(jourIso(gardeeJusquAu(data.signeeLe)))] as [string, string]] : []),
     ];
     let y = haut;
@@ -831,7 +831,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
         console.error("[fiche-securite-pdf] signature de lecture illisible", erreur);
       }
       const le = new Date(l.le);
-      lignes.push([{ texte: l.nom }, { texte: `le ${jourDeLettre(jourIso(le))} à ${heureDeParis(le)}` }, image ? { texte: "", image } : { texte: "Signature illisible.", manque: true }]);
+      lignes.push([{ texte: l.nom }, { texte: `le ${jourDeLettre(jourIso(le))} à ${heureDite(le)}` }, image ? { texte: "", image } : { texte: "Signature illisible.", manque: true }]);
     }
     for (const nom of manquent) lignes.push([{ texte: nom }, { texte: "pas encore signé", manque: true }, { texte: " " }]);
     plume.tableau(["Nom", "A lu la fiche", "Signature"], [1.2, 1.6, 1.2], lignes, alerte);

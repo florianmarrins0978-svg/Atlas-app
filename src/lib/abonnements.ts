@@ -54,7 +54,7 @@
 import { compteFerme, type Fermeture } from "./fermeture-compte";
 import { coupePourImpaye } from "./impaye";
 import type { Role } from "./acces-roles";
-import { jourDeLettre, jourEtMois, jourIso, MOIS_ABREGES } from "./jour";
+import { jourDeLettre, jourEnCarre, jourEtMois, jourIso } from "./jour";
 
 export type FormuleCode = "artisan" | "entreprise" | "illimite";
 
@@ -893,7 +893,7 @@ export function etatAffiche(
           titre: `${nom}, s’arrête le ${jourEnLettres(abonnement.periodeFin)}`,
           detail: "Vous gardez tout jusqu’à cette date.",
           ton: "attention",
-          signe: { genre: "echeance", ...carreDeLEcheance(abonnement.periodeFin) },
+          signe: { genre: "echeance", ...jourEnCarre(abonnement.periodeFin) },
         };
       }
       // **Une descente prévue se lit sur l'état** (planche du 23 novembre
@@ -910,7 +910,7 @@ export function etatAffiche(
             titre: nom,
             detail: `Jusqu’au ${jourEnLettres(abonnement.periodeFin)}, puis ${nomSuivant} à ${prixSuivant} € HT ${rythmeSuivant}.`,
             ton: "calme",
-            signe: { genre: "echeance", ...carreDeLEcheance(abonnement.periodeFin) },
+            signe: { genre: "echeance", ...jourEnCarre(abonnement.periodeFin) },
           };
         }
       }
@@ -929,17 +929,6 @@ export function etatAffiche(
         signe: { genre: "formule" },
       };
   }
-}
-
-/**
- * Le carré d'une échéance, « 9 » sur « nov. » : celui de l'état, et celui de
- * la feuille du changement. Trois lettres tiennent sous le chiffre, « novembre »
- * non. **Le jour du patron** (`jourIso`), comme la phrase d'à côté : lu en
- * temps universel, le carré disait le 8 quand la phrase disait le 9.
- */
-export function carreDeLEcheance(d: Date): { jour: number; mois: string } {
-  const jour = jourIso(d);
-  return { jour: Number(jour.slice(8, 10)), mois: MOIS_ABREGES[Number(jour.slice(5, 7)) - 1] };
 }
 
 /**

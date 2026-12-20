@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
-import { jourCourt, jourEtMois, jourNumerique } from "@/lib/jour";
+import { jourCourt, jourDeLettre, jourNumerique } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
 import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
@@ -18,6 +18,7 @@ import type { FactureAPrevenir } from "@/server/repositories/factures";
 import { confirmerVirementAction } from "@/app/reponses-virements";
 import type { VirementSurLaFacture } from "@/lib/virement-en-mots";
 import type { ReceptionLisible } from "@/lib/reception-facture";
+import { enCapitale } from "@/lib/capitale";
 
 export type FactureAttendue = {
   id: string;
@@ -393,7 +394,7 @@ export default function EnAttenteDePaiement({
                       </span>
                       <button
                         type="button"
-                        aria-label={`Retirer le règlement de ${euros(p.montant)} du ${enClair(p.date)}`}
+                        aria-label={`Retirer le règlement de ${euros(p.montant)} du ${jourDeLettre(p.date)}`}
                         // **Le refus se MONTRE — 17 septembre 2026.** Il partait
                         // dans le vide : la ligne restait, rien n'apparaissait,
                         // et il réappuyait sur une croix qui ne faisait rien.
@@ -434,7 +435,7 @@ export default function EnAttenteDePaiement({
                       <button
                         type="button"
                         data-atlas="remettre-le-reglement"
-                        aria-label={`Remettre le règlement de ${euros(r.montant)} du ${enClair(r.date)}`}
+                        aria-label={`Remettre le règlement de ${euros(r.montant)} du ${jourDeLettre(r.date)}`}
                         onClick={async () => {
                           setErreur(null);
                           try {
@@ -675,17 +676,6 @@ function CeQueLeClientEnAFait({ reception, facture }: { reception: ReceptionLisi
 }
 
 /**
- * « 2026-08-14 » → « 14 août 2026 ». Le patron ne lit pas de dates à l'envers.
- *
- * La table des mois vient de `jour.ts` : elle en portait une seconde copie, et
- * deux tables finissent toujours par diverger (`CLAUDE.md` §3). L'année reste,
- * elle : une facture impayée de l'an dernier doit se dire comme telle.
- */
-function enClair(iso: string): string {
-  return `${jourEtMois(iso)} ${iso.slice(0, 4)}`;
-}
-
-/**
  * Une case à remplir, posée sur la plage de la facture : la couleur de la
  * plage, et un filet qui la dessine, comme le champ de sa planche. Sur le fond
  * crème de la page, sans plage, la case se fondait : « le mot virement n'est
@@ -709,7 +699,7 @@ function euros(montant: string): string {
  * d'autant.
  */
 function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: MoyenDePaiement) => void }) {
-  const libelle = (m: MoyenDePaiement) => LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1);
+  const libelle = (m: MoyenDePaiement) => enCapitale(LIBELLES_MOYEN[m]);
   return (
     <label className="mt-3.5 grid grid-cols-[auto_1fr] items-center gap-3" data-atlas="paye-par">
       <span className="text-[14.5px] font-semibold" style={{ color: colors.inkSoft }}>

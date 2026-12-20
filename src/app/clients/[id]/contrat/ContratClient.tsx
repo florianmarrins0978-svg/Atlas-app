@@ -38,6 +38,7 @@ import {
 } from "@/lib/contrats-entretien";
 import { ajouterPrestationAction } from "@/app/paysage/fiche/composer/actions";
 import { enregistrerContratAction, envoyerContratAction } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * L'ÉCRAN DU CONTRAT, tel que sa planche 129 le montre : chaque prestation
@@ -91,7 +92,7 @@ type Props = {
 
 /** « Janv. », « Févr. »… : sa planche du 31 octobre 2026. Douze initiales
  *  faisaient lire J, M et A deux fois. */
-const MOIS_DES_CASES = MOIS_ABREGES.map((m) => m.charAt(0).toUpperCase() + m.slice(1));
+const MOIS_DES_CASES = MOIS_ABREGES.map((m) => enCapitale(m));
 /** Le taux de la maquette tant que le contrat n'existe pas : le serveur pose celui des réglages. */
 const TAUX_AFFICHE_PAR_DEFAUT = "20.00";
 

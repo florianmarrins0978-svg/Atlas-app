@@ -71,7 +71,7 @@ cas("sans civilité choisie, ou une société : « Madame, Monsieur », jamais u
 
 cas("sans ville lisible, pas de ville inventée ; sans échéance ni adresse, la phrase reste entière", () => {
   const l = lettreDeMiseEnDemeure({ ...FACTURE, entrepriseAdresse: "Chemin du bois", dateEcheance: null, adresseChantier: null }, "2026-10-01");
-  assert.equal(l.lieuEtDate, "Le 1er octobre 2026");
+  assert.equal(l.lieuEtDate, "Le 1ᵉʳ octobre 2026");
   assert.match(texte(l), /les travaux réalisés, d'un montant de 1\s440,00\s€ TTC\.\n/);
 });
 

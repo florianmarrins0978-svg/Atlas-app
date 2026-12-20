@@ -18,7 +18,7 @@ import type { Ctx } from "./context";
 import { composerFicheClient, type FicheClient } from "@/lib/fiche-client";
 import { resteDu } from "@/lib/exigibilite-tva";
 import { jourDeRangement, rangerParNom } from "@/lib/bandes-clients";
-import { jourIso } from "@/lib/jour";
+import { dateAbregee, jourIso } from "@/lib/jour";
 import { aHiverner } from "@/lib/hivernage";
 import { avoirsDesFactures } from "./avoirs";
 import { receptionEnMots, type ReceptionLisible } from "@/lib/reception-facture";
@@ -26,7 +26,6 @@ import { categorieDuClient, type CategorieClient } from "../../lib/civilite";
 import {
   dernierePrestation,
   derniereTraceDuClient,
-  jourCourt,
   rangerDuPlusRecent,
   type DerniereePrestation,
   type PieceDuClient,
@@ -119,7 +118,7 @@ function pieceDeDevis(d: DevisLu): PieceDuClient {
     // n'apprend rien ; la date, elle, tient en entier et c'est par elle
     // qu'il cherche. Le nom du chantier reste sur la fiche de chantier,
     // dont la colonne porte déjà la date en titre.
-    precision: jourCourt(d.jour),
+    precision: dateAbregee(d.jour),
     jour: d.jour,
     // Ceux de la version envoyée, celle que le client a entre les mains.
     objet: d.titre,
@@ -138,7 +137,7 @@ function pieceDeFacture(f: {
   return {
     id: f.id,
     titre: `n° ${f.numeroCommercial}`,
-    precision: jourCourt(f.dateEmission),
+    precision: dateAbregee(f.dateEmission),
     jour: f.dateEmission,
     objet: f.titre,
     montant: f.totalTtc,
@@ -165,9 +164,11 @@ function pieceImportee(p: {
     objet: p.objet,
     chantier: p.adresseChantier,
     id: p.id,
-    // Un numéro qu'on n'a pas lu ne s'invente pas : la pièce porte alors son jour.
-    titre: p.numero ? `n° ${p.numero}` : p.jour ? jourCourt(p.jour) : "Sans numéro",
-    precision: p.jour ? jourCourt(p.jour) : null,
+    // Un numéro qu'on n'a pas lu ne s'invente pas : la pièce porte alors son
+    // jour en titre, et ne le redit pas dessous (jusqu'au 20 décembre 2026, la
+    // fiche écrivait « 1ᵉʳ déc. 2026, 1ᵉʳ déc. 2026 »).
+    titre: p.numero ? `n° ${p.numero}` : p.jour ? dateAbregee(p.jour) : "Sans numéro",
+    precision: p.numero && p.jour ? dateAbregee(p.jour) : null,
     jour: p.jour,
     // Le TTC lu sur le PDF, ou celui de la ligne du tableau.
     montant: p.montantTtc,
@@ -261,7 +262,7 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
         id: f.id,
         // Le jour en titre : à l'inverse des devis et des factures, une fiche
         // n'a pas de numéro — c'est sa date qui la désigne.
-        titre: jourCourt(f.jour),
+        titre: dateAbregee(f.jour),
         jour: f.jour,
         // Ce qu'elle porte, en un chiffre. « 6 prestations » distingue deux
         // passages du même mois mieux que ne le ferait le nom du client, qui
@@ -509,7 +510,7 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
       sesAvoirs.map((a) => ({
         id: a.id,
         titre: `n° ${a.numero}`,
-        precision: jourCourt(a.dateEmission),
+        precision: dateAbregee(a.dateEmission),
         jour: a.dateEmission,
         href: `/api/avoirs/${a.id}/pdf`,
       }))

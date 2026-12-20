@@ -34,7 +34,8 @@
 import type { JourIso } from "@/lib/disponibilites";
 import { nombreAccorde } from "@/lib/accord";
 import { momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
-import { duJourAuJour, MOIS_LONGS } from "@/lib/jour";
+import { duJourAuJour, jourEtMois, numeroDuJour } from "@/lib/jour";
+import { enCapitale } from "@/lib/capitale";
 import { nomDuFerie } from "@/lib/jours-feries";
 import { compteTravaille, type NatureAbsence } from "@/lib/nature-absence";
 
@@ -309,16 +310,9 @@ export function phraseDeLaCorrection(
   return { texte: `${enJours(Math.abs(ecart))} de ${ecart < 0 ? "moins" : "plus"} que le calcul, sans motif`, sansMotif: true };
 }
 
-const quantieme = (j: number) => (j === 1 ? "1ᵉʳ" : String(j));
-
-/** « 3 décembre », « 1ᵉʳ décembre ». */
-function leJour(jour: JourIso): string {
-  return `${quantieme(Number(jour.slice(8, 10)))} ${MOIS_LONGS[Number(jour.slice(5, 7)) - 1]}`;
-}
-
 /** « Cause compte depuis le 3 décembre. » : avant l'inscription, rien n'est compté. */
 export function phraseDeLInscription(du: JourIso): string {
-  return `Cause compte depuis le ${leJour(du)}.`;
+  return `Cause compte depuis le ${jourEtMois(du)}.`;
 }
 
 /**
@@ -336,16 +330,18 @@ export function resumeDuMois(
 ): string {
   const { fin } = bornesDuMois(mois);
   if (compte?.du && compte.du > fin) return phraseDeLInscription(compte.du);
-  const jours = feries.map((f) => Number(f.jour.slice(8, 10)));
+  const jours = feries.map((f) => numeroDuJour(f.jour));
   const ferie =
     jours.length === 0
       ? ""
       : jours.length === 1
-        ? `, le ${quantieme(jours[0])} est férié`
-        : `, ${jours.slice(0, -1).map(quantieme).join(", ")} et ${jours[jours.length - 1]} fériés`;
+        ? `, le ${jours[0]} est férié`
+        : `, ${jours.slice(0, -1).join(", ")} et ${jours[jours.length - 1]} fériés`;
   if (!compte || (!compte.du && !compte.au)) return `${ouvres} jours ouvrés${ferie}.`;
-  const dernier = leJour(compte.au ?? fin);
-  const periode = compte.du ? `Du ${quantieme(Number(compte.du.slice(8, 10)))} au ${dernier}` : `Au ${dernier}`;
+  // « Le 20 décembre » le jour même de l'inscription : « Du 20 au 20 décembre »
+  // se lisait comme une erreur (`duJourAuJour`).
+  const dernier = compte.au ?? fin;
+  const periode = compte.du ? enCapitale(duJourAuJour(compte.du, dernier)) : `Au ${jourEtMois(dernier)}`;
   const comptes = `${nombreDeJours(compte.ouvres)} ${compte.ouvres < 2 ? "jour ouvré" : "jours ouvrés"}`;
   return `${periode}, ${comptes} sur ${ouvres}${ferie}.`;
 }

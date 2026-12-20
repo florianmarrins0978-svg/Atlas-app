@@ -62,6 +62,8 @@
 // avec l'autorité des prix voisins, et le patron n'aurait aucun moyen de voir
 // qu'il n'a jamais été décidé. Il vaut mieux poser la question.
 
+import { enCapitale } from "./capitale";
+
 /** Une tranche de la grille : sa clé stable, et ce que le patron lit. */
 export type Tranche = {
   /** Clé stable, écrite en base. Ne change jamais — la mémoire en dépend. */
@@ -684,7 +686,7 @@ export function cleEssence(espece: string): string {
 function libelleEssence(espece: string): string | null {
   const propre = espece.replace(/\|/g, " ").replace(/\s+/g, " ").trim();
   if (!propre || propre.length > ESSENCE_MAX || !cleEssence(propre)) return null;
-  return propre[0].toLocaleUpperCase("fr") + propre.slice(1);
+  return enCapitale(propre);
 }
 
 /** La case d'une essence de haie, « ml|Photinia ». `null` si le mot ne nomme rien. */

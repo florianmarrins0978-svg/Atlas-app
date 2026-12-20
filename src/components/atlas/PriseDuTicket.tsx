@@ -7,6 +7,7 @@ import { colors, font, voile } from "@/lib/design-tokens";
 import type { Coins, Point } from "@/lib/redresser-ticket";
 import { estUnPdf } from "@/lib/type-de-fichier";
 import { lirePhotoDuTicket, ticketSurSesCoins, type PhotoDuTicket, type PhotoLue } from "./nettoyer-photo";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * LA PRISE D'UN TICKET : ses choix du 29 novembre 2026 sur sa planche
@@ -42,9 +43,6 @@ function coinsParDefaut(l: number, h: number): Coins {
 }
 
 const NOMS = ["haut gauche", "haut droit", "bas droit", "bas gauche"];
-
-/** Le conseil de l'avis, sous son titre : il commence sa phrase. */
-const enPhrase = (t: string) => `${t.charAt(0).toLocaleUpperCase("fr-FR")}${t.slice(1)}`;
 
 /**
  * `prendre(fichier)` rend ce qui part au serveur, ou `null` quand il reprend la
@@ -147,7 +145,7 @@ export function usePriseDuTicket(reprendre: () => void): { prendre: (fichier: Fi
             {etape.avis.startsWith("Photo floue") ? "Photo floue" : "Ticket trop loin"}
           </h2>
           <p className="mt-2 rounded-[14px] px-3.5 py-2.5 text-[15px] leading-[1.4]" style={{ backgroundColor: colors.carteAmbreFond, color: colors.carteAmbreTexte }} role="status">
-            {enPhrase(etape.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, ""))}
+            {enCapitale(etape.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, ""))}
           </p>
           <Apercu toile={etape.lue.toile} />
           <div className="mt-4 grid gap-1">

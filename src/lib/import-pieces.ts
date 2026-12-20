@@ -17,6 +17,7 @@ import { normaliserAdresse, type LigneLue } from "./import-tableau";
 // d'ici exigeait deux décimales et perdait le total d'un devis imprimé
 // « 1 250 € » (16 décembre 2026).
 import { montantLu } from "./import-tarifs";
+import { enCapitale } from "./capitale";
 
 /**
  * **2 000 documents ou 1 Go par envoi.** Ce qui borne vraiment, c'est l'envoi :
@@ -156,7 +157,7 @@ const VOIES = [
  * aussi les minuscules, et la ville avalait toute la phrase qui la suit. Les
  * voies s'écrivent donc sous leurs trois formes (« rue », « Rue », « RUE »).
  */
-const VOIES_ECRITES = VOIES.flatMap((v) => [v, v[0].toUpperCase() + v.slice(1), v.toUpperCase()])
+const VOIES_ECRITES = VOIES.flatMap((v) => [v, enCapitale(v), v.toUpperCase()])
   .map((v) => v.replace(/\./g, "\\."))
   .join("|");
 

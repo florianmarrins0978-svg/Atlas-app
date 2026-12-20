@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { ligneSansTexte } from "./taches-du-devis";
+import { enCapitale } from "./capitale";
 
 /**
  * Ce que l'application sait déjà d'un client — la règle, sans base.
@@ -77,7 +78,7 @@ export function familleDePrestation(libelle: string): string {
   const garde = coupe || libelle.trim();
   // Première lettre en capitale : les libellés sont saisis à la main, et
   // « élagage » et « Élagage » ne doivent pas faire deux familles.
-  return garde.charAt(0).toLocaleUpperCase("fr") + garde.slice(1);
+  return enCapitale(garde);
 }
 
 /** La clé de rapprochement, insensible à la casse et aux accents. */

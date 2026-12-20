@@ -1,9 +1,11 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
-import { fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
+import { duJourAuJourEnEntier, jourDeLettre, jourEtMois } from "@/lib/jour";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * L'ACCÈS PERMANENT DU COMPTABLE — les règles, sans base ni écran.
@@ -91,8 +93,8 @@ export function porteDuComptable(personnes: readonly Pick<PersonneInvitee, "nom"
 /** L'étiquette d'une personne : verte une fois entrée, ambre tant qu'elle ne l'est pas. */
 export function etatDeLaPersonne(p: Pick<PersonneInvitee, "inviteLe" | "premiereConnexion">, jour: (d: Date) => string): { ton: "vert" | "ambre"; texte: string; ouvert: boolean } {
   return p.premiereConnexion
-    ? { ton: "vert", texte: `Accès ouvert le ${jourEnMots(jour(p.premiereConnexion))}`, ouvert: true }
-    : { ton: "ambre", texte: `Invitation envoyée le ${jourEnMots(jour(p.inviteLe))}`, ouvert: false };
+    ? { ton: "vert", texte: `Accès ouvert le ${jourEtMois(jour(p.premiereConnexion))}`, ouvert: true }
+    : { ton: "ambre", texte: `Invitation envoyée le ${jourEtMois(jour(p.inviteLe))}`, ouvert: false };
 }
 
 /**
@@ -122,16 +124,16 @@ export function courrielDuCodeComptable(code: string): { objet: string; texte: s
   };
 }
 
-/** « Du 1ᵉʳ novembre 2026 au 30 novembre 2026 » : le nom d'un dossier, comme dans Mes dossiers justifiés. */
+/** « Du 1ᵉʳ novembre 2026 au 30 novembre 2026 » : le nom d'un dossier, en titre et dans le nom de ses fichiers. */
 export function periodeDuDossier(d: { du: string; au: string }): string {
-  return `Du ${jourComplet(d.du)} au ${jourComplet(d.au)}`;
+  return enCapitale(duJourAuJourEnEntier(d.du, d.au));
 }
 
 /** La ligne sous le nom d'un client, dans la liste du comptable. */
 export function situationDuClient(c: { dossiers: number; dernierAu: string | null }): string {
   if (!c.dossiers || !c.dernierAu) return "Aucun dossier arrêté pour l’instant.";
   const combien = c.dossiers > 1 ? `${c.dossiers} dossiers` : "Un dossier";
-  return `${combien}, le dernier jusqu’au ${jourComplet(c.dernierAu)}.`;
+  return `${combien}, le dernier jusqu’au ${jourDeLettre(c.dernierAu)}.`;
 }
 
 /** À partir de combien de clients la recherche paraît : en dessous, elle n'aide pas à trouver. */
@@ -184,7 +186,7 @@ export type LigneEnCours = PieceDeLaLigne & { id: string; jour: string; montant:
 export type RangDuCabinet = { cle: string; nom: string; situation: string; montant: string; sansPiece: boolean; ouvre: string | null };
 
 const minuscule = (t: string) => t.charAt(0).toLocaleLowerCase("fr-FR") + t.slice(1);
-const leJour = (jour: string) => `Le ${jourEnMots(jour)}`;
+const leJour = (jour: string) => `Le ${jourEtMois(jour)}`;
 const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entree" ? "+" : "\u2212"}${enEuros(l.montant)}`;
 
 /**
@@ -260,7 +262,7 @@ export function situationDeLaRangee(cle: RangeeEnCours, rangs: readonly RangDuCa
  * dit pas vide : il dit quand il commence, comme chez le patron.
  */
 export function situationDuDossierEnCours(p: { du: string; au: string }): string {
-  return rienAArreter({ du: p.du, aujourdhui: p.au }) ? `Prochain dossier à partir du ${jourComplet(p.du)}.` : `Depuis le ${jourComplet(p.du)}.`;
+  return rienAArreter({ du: p.du, aujourdhui: p.au }) ? `Prochain dossier à partir du ${jourDeLettre(p.du)}.` : `Depuis le ${jourDeLettre(p.du)}.`;
 }
 
 // ─── Le rangement par exercice (planche du 8 décembre 2026) ─────────────────

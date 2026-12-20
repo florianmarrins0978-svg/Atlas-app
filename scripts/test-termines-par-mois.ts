@@ -285,7 +285,7 @@ essai("« Facturé le 20 août » vient de la DATE D'ÉMISSION, pas du chantier"
   assert.equal(lueFacturee(libelleFacturee(l)), "Facturé le 30 août, Facture n° 5");
 });
 
-essai("« Facturé le 1er août » : le premier du mois comme partout (il écrivait « le 1 août »)", () => {
+essai("« Facturé le 1ᵉʳ août » : le premier du mois comme partout (il écrivait « le 1 août »)", () => {
   const [l] = preparer([
     ligne({
       id: "a",
@@ -296,7 +296,7 @@ essai("« Facturé le 1er août » : le premier du mois comme partout (il écriv
       factureDateEmission: "2026-08-01",
     }),
   ]);
-  assert.equal(lueFacturee(libelleFacturee(l)), "Facturé le 1er août, Facture n° 5");
+  assert.equal(lueFacturee(libelleFacturee(l)), "Facturé le 1ᵉʳ août, Facture n° 5");
 });
 
 essai("sans date d'émission, on ne l'invente pas", () => {
@@ -330,7 +330,7 @@ essai("la date du chantier s'écrit sans son année quand c'est celle du jour", 
   assert.equal(libelleDateChantier("2026-08-12", "2026"), "12 août");
   assert.equal(libelleDateChantier("2026-01-03", "2026"), "3 janvier");
   // Le premier du mois comme partout (`jour.ts`) : il écrivait « 1 août ».
-  assert.equal(libelleDateChantier("2026-08-01", "2026"), "1er août");
+  assert.equal(libelleDateChantier("2026-08-01", "2026"), "1ᵉʳ août");
 });
 
 essai("l'ANNÉE s'écrit dès que ce n'est plus celle du jour", () => {
@@ -339,7 +339,7 @@ essai("l'ANNÉE s'écrit dès que ce n'est plus celle du jour", () => {
   // comme le mois qui vient — et l'on croirait avoir facturé un chantier vieux
   // d'un an.
   assert.equal(libelleDateChantier("2025-09-14", "2026"), "14 septembre 2025");
-  assert.equal(libelleDateChantier("2025-08-01", "2026"), "1er août 2025");
+  assert.equal(libelleDateChantier("2025-08-01", "2026"), "1ᵉʳ août 2025");
 });
 
 essai("sans date au planning, on n'invente rien", () => {

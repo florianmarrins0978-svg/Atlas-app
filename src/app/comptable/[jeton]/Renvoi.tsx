@@ -2,7 +2,8 @@
 
 import { useId, useState, useTransition } from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { jourCourt, montantSigne } from "@/lib/attestation-comptable";
+import { montantSigne } from "@/lib/attestation-comptable";
+import { jourEtMoisEnChiffres } from "@/lib/jour";
 import { lignesAReprendre } from "@/lib/retour-comptable";
 import { renvoyerAction } from "./actions";
 import Icone from "@/components/atlas/IconeTrait";
@@ -90,7 +91,7 @@ export default function Renvoi({
                   <li key={l.id} className="rounded-[6px] p-3" style={{ backgroundColor: voile(colors.montantSortie, 0.08) }}>
                     <div className="flex items-baseline gap-2">
                       <span className="w-11 flex-none text-[13.5px] tabular-nums" style={{ color: colors.inkSoft }}>
-                        {jourCourt(l.jour)}
+                        {jourEtMoisEnChiffres(l.jour)}
                       </span>
                       <span className="min-w-0 flex-1 text-[14.5px] font-semibold [overflow-wrap:anywhere]">{l.libelle}</span>
                       <span className="flex-none whitespace-nowrap text-[16.5px] tabular-nums" style={{ fontFamily: font.display, color: l.sens === "entree" ? colors.montantEntree : colors.montantSortie }}>

@@ -246,7 +246,7 @@ async function main() {
       `UPDATE contrats_entretien SET statut = 'envoye', repondu_le = NULL, envoye_le = '2026-03-31T22:30:00Z' WHERE id = $1`,
       [contratId]
     );
-    assert.match(await lire(), /Envoyé le 1er avril/);
+    assert.match(await lire(), /Envoyé le 1ᵉʳ avril/);
   });
 
   await pool.end();

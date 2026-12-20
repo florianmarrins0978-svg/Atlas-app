@@ -18,6 +18,7 @@ import {
 } from "@/server/repositories/passages-entretien";
 import { PHRASE_REFUS_PASSAGE, type LignePassage } from "@/lib/passage-entretien";
 import { CANAL_INCONNU, estUnCanal, type CanalClient } from "@/lib/canal-client";
+import { jourIso } from "@/lib/jour";
 
 /** Une ligne telle que l'écran l'affiche — la règle pure, plus son identifiant. */
 type LignePassageAffichee = LignePassage & { id: string };
@@ -48,10 +49,13 @@ export type Resultat = { ok: true } | { ok: false; phrase: string };
  * fiche du jour » lui rendrait celle du jardin précédent — client nommé, cases
  * cochées. Le détail est sur `brouillonVierge`.
  */
-export async function ouvrirFicheAction(jour: string): Promise<Resultat> {
+export async function ouvrirFicheAction(): Promise<Resultat> {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/paysage", "ouvrir une fiche d'entretien");
   await exigerFonction(ctx, "fiche-chantier", "ouvrir une fiche d'entretien");
+  // Le jour du patron (`jourIso`, son fuseau) se prend ici : l'heure du
+  // serveur n'y change rien, et la page n'a plus de jour à envoyer.
+  const jour = jourIso(new Date());
 
   const enCours = await brouillonVierge(ctx, jour);
   if (enCours) redirect(`/paysage/fiche/${enCours}`);
