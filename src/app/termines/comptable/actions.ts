@@ -152,7 +152,7 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
   const ctx = await contexte("noter un paiement reçu par virement");
   const [ligne, factures] = await Promise.all([ligneRecue(ctx, mouvementId), facturesARapprocher(ctx)]);
   if (!ligne) return ADRESSE_INVALIDE;
-  if (ligne.justifiee) return { ok: false, raison: "Cette ligne est déjà justifiée." };
+  if (ligne.refus) return { ok: false, raison: ligne.refus };
   const facture = factures.find((f) => f.id === factureId);
   if (!facture) return { ok: false, raison: "Cette facture n'attend plus de paiement." };
 
@@ -195,7 +195,7 @@ export async function deposerFactureHorsAtlasAction(formData: FormData): Promise
   const ctx = await contexte("joindre une facture faite hors de Cause");
   const ligne = await ligneDeposable(ctx, mouvementId);
   if (!ligne) return ADRESSE_INVALIDE;
-  if (ligne.justifiee) return { ok: false, raison: "Cette ligne est déjà justifiée." };
+  if (ligne.refus) return { ok: false, raison: ligne.refus };
 
   const mime = fichier.type.split(";")[0].trim().toLowerCase();
   const refus = refusDuDocumentVehicule(mime, fichier.size);

@@ -11,7 +11,7 @@ import { estAuCalendrier } from "@/lib/onglet-chantier";
 import { duJourAuJour, jourIso } from "@/lib/jour";
 import { retourDuJourAttendu } from "@/lib/retour-intervention";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
-import { cheminAutorise, peutModifierLePlanning, type Role } from "@/lib/acces-roles";
+import { cheminAutorise, peutFacturer, peutModifierLePlanning, type Role } from "@/lib/acces-roles";
 import { colors, font } from "@/lib/design-tokens";
 import MoisCharge, { Fleche } from "@/components/atlas/MoisCharge";
 import Goutte from "@/components/atlas/Goutte";
@@ -308,6 +308,8 @@ export default function PlanningClient({
      * l'inverse une panne.
      */
     ecriture: role === null || peutModifierLePlanning(role),
+    /** Noter un acompte : la règle même qui refuse au serveur (`exigerFacturation`). */
+    facturation: role === null || peutFacturer(role),
   };
 
   const [chantiers, setChantiers] = useState<ChantierPlanning[]>(initialChantiers);
@@ -2321,6 +2323,7 @@ export default function PlanningClient({
       <PortesDuChantier
         chantier={portes}
         aujourdHui={aujourdHui}
+        acomptes={ouvertes.facturation}
         onFermer={() => montrerLesPortes(null)}
       />
     </div>

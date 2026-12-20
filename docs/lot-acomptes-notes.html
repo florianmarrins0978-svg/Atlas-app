@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les acomptes se notent au fil du chantier, et la banque les note par la même porte</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-acomptes-se-notent-au-fil-du-chantier-et-la-banque-les-note-par-la-même-porte">Les acomptes se notent au fil du chantier, et la banque les note par la même porte</h1>
+<p>Sa planche du 19 décembre 2026 (<code>appli/soignee/acomptes-au-fil-du-chantier.html</code>, <code>docs/lot-acomptes-au-fil-du-chantier.md</code>), codée en deux vagues sur <code>lot/acomptes-notes</code>. Niveau 3 : rien n'est sur <code>main</code>, la batterie attend son « oui ». <strong>Ce lot part avec <code>lot/acompte-decoche</code>, jamais l'un sans l'autre</strong> : il corrige la migration 0237 de ce lot-là dans son propre fichier (elle n'est jamais passée), et le code de l'un suppose le schéma de l'autre.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Sa demande</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>noter tous les acomptes d'un chantier de six mois, au fur et à mesure</td>
+<td><strong>fait</strong> (vague 1) : « Les acomptes » dans la feuille du chantier au planning, la liste et son total, « Noter un acompte » (montant, jour, quatre tuiles), sans limite ; un acompte touché se corrige, « Retirer cet acompte » l'enlève</td>
+<td><code>src/app/planning/AcomptesDuChantier.tsx</code>, <code>noterAcompteDuChantier</code> (<code>paiements-facture.ts:948</code>) ; <code>test-acomptes-notes-e2e</code>, <code>test-acomptes-notes-db</code> (16 cas)</td>
+</tr>
+<tr>
+<td>« à partir d'où on a accès à la rubrique »</td>
+<td><strong>fait, en partie</strong> : la porte est la feuille du chantier, au planning, sur un de ses jours. Un chantier déjà dans « Terminés » s'ouvre sur sa facture (<code>ListeTermines.tsx:823</code>), où « Les acomptes » n'est pas. Une autre place se dessine d'abord</td>
+<td><code>PortesDuChantier.tsx</code> ; ci-dessous, « Ce qui reste ouvert »</td>
+</tr>
+<tr>
+<td>« l'acompte que j'ai noté n'apparaît pas » sur la facture</td>
+<td><strong>fait</strong> (vague 1) : « Créer la facture » les reprend cochés, chacun à son jour et son moyen, le net baisse d'autant</td>
+<td><code>porterLesAcomptesNotes</code> (<code>paiements-facture.ts:1051</code>) ; e2e « SA REMARQUE »</td>
+</tr>
+<tr>
+<td>« il faut qu'il soit noté en tant que chèque » : la remise de chèque</td>
+<td><strong>fait</strong> (vague 3) : le moyen se lit dans le libellé (« REMISE CHEQUE », « REM CHQ », « VERSEMENT ESPECES », « REMISE CB », « VIR ») ; la carte s'appelle « Chèque déposé » ; le <code>moyen: "virement"</code> écrit d'office par la banque est retiré</td>
+<td><code>moyenDuLibelle</code> (<code>rapprochement-bancaire.ts:139</code>), <code>laLigneDeLaBanque</code> (<code>virement-en-mots.ts:90</code>), <code>moyenDuVirement</code> (<code>banque.ts:229</code>)</td>
+</tr>
+<tr>
+<td>la même remise soldée depuis Ma TVA</td>
+<td><strong>fait</strong> (après la revue) : « Payé par » part du moyen lu dans le libellé, et le moyen choisi passe à la confirmation</td>
+<td><code>EnAttenteDePaiement.tsx:122</code>, <code>:142</code>, <code>:604</code> ; <code>test-tva-virement-de-la-banque-e2e</code> (trois cas neufs)</td>
+</tr>
+<tr>
+<td>un libellé qui ne dit pas le moyen</td>
+<td><strong>fait</strong> : « Oui » ouvre les quatre tuiles, rien ne se note avant la tuile</td>
+<td><code>ReponseVirement.tsx:144</code> ; e2e « une ligne qui ne dit pas son moyen »</td>
+</tr>
+<tr>
+<td>« C'est le chèque noté le 19 décembre sur son chantier ? », « Relié au chèque noté. Il ne compte pas deux fois. »</td>
+<td><strong>fait</strong> : tout règlement noté qui attend sa ligne est une cible, à son montant seulement ; « Oui » s'y relie ; relié, son montant ne se change plus</td>
+<td><code>acomptesQueLaBanqueAttend</code>, <code>questionDuDejaNote</code>, <code>confirmerAcompte</code>, <code>refusDuMontantApporte</code> (<code>paiements-facture.ts:791</code>) ; e2e « SA PLANCHE »</td>
+</tr>
+<tr>
+<td>« C'est l'acompte 30 % du devis de M. Aubert ? », « Noté en chèque le 16 juillet, sur le chantier de M. Aubert. »</td>
+<td><strong>fait</strong> : avant la facture, « Oui » note l'acompte sur son chantier par la même écriture que le planning ; il est dans la liste et le total</td>
+<td><code>noterAcompteDuDevisDans</code> puis <code>noterSurLeChantier</code> (<code>paiements-facture.ts:919</code>), <code>faitPourLAcompte</code> ; e2e « noté par la banque, il est au planning »</td>
+</tr>
+<tr>
+<td>« Oui aucune limite d'accompte sur un devis ou sur une facture »</td>
+<td><strong>fait pour les acomptes notés</strong> ; <strong>pour le devis, fait le 20 décembre (vague 4)</strong> après sa planche (« La B ») : <code>ACOMPTES_MAX</code> retiré, le quatrième porte son mot</td>
+<td><code>paiements_facture_acompte_rang_connu</code> : <code>&gt;= 1</code> (0237) ; <code>docs/lot-acomptes-quatrieme-et-plafond.md</code></td>
+</tr>
+<tr>
+<td>Ma TVA compte les acomptes le mois où ils sont reçus</td>
+<td><strong>pas fait, bloqué</strong> : Ma TVA et le dossier du comptable (FEC) lisent la même source ; le traitement au régime des débits se décide avec son comptable</td>
+<td><code>lireFacturesAvecPaiements</code> ; <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le second chemin de la banque avant la facture</strong> : le virement qui attendait à part sur l'acompte du devis (<code>virements_recus.acompte_devis_id</code>), recopié en règlement à la naissance de la facture (<code>porterLesAcomptesRecus</code>). Retirés, avec leur clé, leur index unique, leur déclencheur (<code>acompte_efface_rend_son_virement</code>) et la clé composite d'<code>acomptes_devis</code>. <strong>Dans la migration 0237 elle-même</strong>, qui n'est jamais passée sur <code>main</code> (<code>.claude/rules/migrations.md</code>) : une 0239 qui les défaisait a été écrite, puis repliée dans 0237 et 0238.</li>
+<li><strong>La remise à zéro du virement écrite dans le code</strong> (<code>virementRedevientQuestion</code>) : remplacée par un déclencheur en base (<code>reglement_parti_rend_son_virement</code>), qui vaut pour toutes les portes, la fermeture d'un compte comprise.</li>
+<li><strong>Le moyen « virement » d'office</strong> sur un « oui » de la banque (<code>confirmerDans</code>, <code>confirmerAcompte</code>), et dans Ma TVA la condition <code>moyen === "virement"</code> qui envoyait une remise soldée en chèque par l'autre chemin, sans la banque.</li>
+<li><strong>« Virement reçu » écrit en dur</strong> dans la carte de l'accueil et dans Ma banque : le titre vient de la même table que la raison.</li>
+<li><strong>Le refus de relier une remise à un règlement sans facture</strong> (<code>relierLaRemise</code>).</li>
+<li><strong>Le plafond de trois du rang en base</strong> (0237 posait <code>BETWEEN 1 AND 3</code>, 0238 le levait) : une seule contrainte, <code>&gt;= 1</code>, dans 0237.</li>
+<li><strong>La vérification du moyen recopiée dans <code>cocherAcompte</code></strong> : une seule règle, <code>refusDuMoyenTouche</code> (<code>acomptes-facture.ts:45</code>), pour les trois portes.</li>
+<li><strong>La lecture de l'échéancier recopiée dans <code>cocherAcompteDans</code></strong> (<code>lirePromesseDuDevis</code> puis <code>echeancierDevis</code>) : <code>acomptesDuDevis</code>, la lecture qui existait.</li>
+<li>L'export de <code>pieceDuVirement</code>, qui n'a plus d'appelant hors de son fichier.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Mr. Aubert »</strong> et non « M. Aubert » de la planche : la forme de ses papiers depuis le 13 août (<code>avecCivilite</code>, migration 0037).</li>
+<li><strong>« Noté en carte », « en virement »</strong> : les mots du moyen viennent de <code>LIBELLES_MOYEN</code>, comme partout.</li>
+<li><strong>La raison d'une remise dit « sur la remise »</strong> (« Pas de numéro sur la remise, mais le montant et le nom correspondent. ») : l'écran disait « sur le virement » pour un chèque. La planche ne montrait pas de raison sur cette carte ; la ligne existe à l'écran, son mot est corrigé, sa place gardée.</li>
+<li><strong>Les tuiles s'ouvrent dans la carte</strong>, sous la question : la planche ne dessinait pas cet état ; c'est la pièce du planning et de la facture (<code>TuilesDuMoyen</code>), sans mot de plus.</li>
+<li><strong>Un règlement de brouillon sans rang est aussi une cible</strong> de la remise : une seule règle pour tout ce qui attend sa ligne.</li>
+<li><strong>Le numéro du devis reste quand le devis n'a pas de client</strong> (« du devis n° 2026-000035 »).</li>
+<li><strong>Le moyen touché passe avant celui du libellé</strong> (<code>moyenDuVirement</code>, <code>banque.ts:229</code>) : chaque écran montre d'abord celui du libellé, et ce qu'il touche ensuite est sa correction.</li>
+<li><strong>Au dossier du comptable, une ligne reliée à une facture encore en brouillon attend son émission</strong> (<code>pour-mon-comptable.ts:192</code>) : « émise par Cause » ne se dit que vrai.</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>« Très bien code ça pas de batterie » (19 décembre 2026, devant les captures du chemin), sur la planche dont ses messages du même jour sont la source :</p>
+<blockquote>« Ok, donc ça c'est un problème parce que il faut qu'il soit noté en tant que chèque. Et comment on peut faire pour l'ajouter avant la facture? Si c'est un chantier qui dure sur 6 mois, il faut pouvoir noter tous les acomptes. Il y en aura peut-être 5 ou 6. Il faut les noter au fur et à mesure. »  « lorsque je note un acompte et qu'après je veux créer la facture, l'acompte que j'ai noté n'apparaît pas. Est-ce normal? Et à partir d'où on a accès à la rubrique pour noter les acomptes? »  « Oui aucune limite d'accompte sur un devis ou sur une facture »</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Tirés du lot tel qu'il est commité ; <code>&lt;les 33 modules&gt;</code> est la liste de la deuxième ligne, chemins sans extension.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot contre <code>main</code></td>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>63, dont 13 de <code>lot/acompte-decoche</code> (<code>git diff --name-only lot/acompte-decoche...HEAD | wc -l</code> : 50)</td>
+</tr>
+<tr>
+<td>modules de code touchés</td>
+<td><code>git diff --name-only origin/main...HEAD | grep -E "^src/.*\.tsx?$"</code></td>
+<td>33 : 13 écrans, 2 composants, 8 règles de <code>src/lib/</code>, 10 du serveur</td>
+</tr>
+<tr>
+<td>suites de base qui importent un module touché</td>
+<td><code>grep -lE "\"\.\./(&lt;les 33 modules&gt;)\"" scripts/*.ts | grep -v e2e</code></td>
+<td>161 : 156 suites, 5 outils (<code>_devis-et-facture</code>, <code>_entreprise-en-regle</code>, <code>_simulation-du-dossier</code>, <code>capturer-liste-clients</code>, <code>capturer-tva</code>)</td>
+</tr>
+<tr>
+<td>tests de migration du lot</td>
+<td><code>ls scripts/test-migration-023[78]-base-habitee.ts</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>suites navigateur qui importent un module touché</td>
+<td><code>grep -lE "\"\.\./(&lt;les 33 modules&gt;)\"" scripts/<em>e2e</em>.ts</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent un écran touché</td>
+<td><code>grep -lE "termines/tva|reglages/banque|termines/comptable|carte-virement|porte-acomptes|Ouvrir le chantier" scripts/<em>e2e</em>.ts</code></td>
+<td>27 ; avec la ligne d'avant, 43 suites distinctes</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent le planning ou la facture, hors des 43 (le lot touche <code>PlanningClient</code>, <code>PortesDuChantier</code>, <code>ReglementsRecus</code>)</td>
+<td><code>grep -lE "/facture\b|facture-pdf" scripts/<em>e2e</em>.ts</code> et <code>grep -lE "[\"/]planning" scripts/<em>e2e</em>.ts</code>, moins les 43</td>
+<td>49 suites, et un outil (<code>_facture-neuve-e2e</code>)</td>
+</tr>
+<tr>
+<td>le niveau du lot</td>
+<td><code>npm run niveau</code></td>
+<td>3 : une migration, l'argent</td>
+</tr>
+<tr>
+<td>migrations au-dessus de 0236, sur <code>main</code> et les 15 branches les plus récentes</td>
+<td><code>git ls-tree --name-only &lt;branche&gt; drizzle/ | grep -E "02[3-9][0-9]_"</code></td>
+<td>2 fichiers 0237 sur deux branches : <code>0237_acompte_coche</code> (la nôtre, poussée le 19 décembre à 20 h 39) et <code>0237_total_d_un_achat_jamais_negatif</code> (<code>claude/upbeat-allen-64a5tk</code>, 21 h 59) ; aucun sur <code>main</code></td>
+</tr>
+<tr>
+<td>ce qui écrit un moyen « virement » d'office</td>
+<td><code>grep -rn 'moyen: "virement"' src</code></td>
+<td>1 : « Facture acquittée » sur un brouillon (<code>paiements-facture.ts:1128</code>), laissé (ci-dessous) ; fait le 20 décembre (<code>docs/lot-acquittee-brouillon.md</code>)</td>
+</tr>
+<tr>
+<td>ce qui change un règlement déjà écrit</td>
+<td><code>grep -rn "update(paiementsFacture)" src</code></td>
+<td>3 : <code>:772</code> (<code>majReglementRecu</code>) et <code>:1017</code> (<code>corrigerAcompteDuChantier</code>), gardés par <code>refusDuMontantApporte</code> ; <code>:1068</code> (<code>porterLesAcomptesNotes</code>), qui ne touche pas au montant</td>
+</tr>
+<tr>
+<td>ce qui efface un règlement dans le code</td>
+<td><code>grep -rn "delete(paiementsFacture)" src</code></td>
+<td>1 : <code>retirerPaiementDans</code> ; plus les cascades (facture, entreprise) et la fermeture, tenues par le déclencheur</td>
+</tr>
+<tr>
+<td>les appels du « oui » d'un écran</td>
+<td><code>grep -rn "confirmerVirementAction(" src | grep -v "export async"</code></td>
+<td>4, dans 2 écrans : la carte (accueil et Ma banque, <code>ReponseVirement.tsx:109</code>, <code>:144</code>), Ma TVA (<code>EnAttenteDePaiement.tsx:142</code>, <code>:606</code>)</td>
+</tr>
+<tr>
+<td>les lecteurs des questions de la banque</td>
+<td><code>grep -rn "questionsDesVirements(" src</code></td>
+<td>2 : l'accueil (<code>server/banque/questions.ts:52</code>), Ma banque (<code>reglages/banque/page.tsx:336</code>)</td>
+</tr>
+<tr>
+<td>les portes qui vérifient un moyen touché</td>
+<td><code>grep -rn "refusDuMoyenTouche(" src | grep -v "export function"</code></td>
+<td>3 : <code>cocherAcompte</code>, <code>noterAcompteDuChantier</code>, <code>corrigerAcompteDuChantier</code></td>
+</tr>
+<tr>
+<td>le mode d'emploi qui décrit la carte</td>
+<td><code>grep -rn "banque-virement-recu" src scripts</code></td>
+<td>3 : 1 fiche, 2 questions</td>
+</tr>
+<tr>
+<td>« Virement reçu » écrit dans le code</td>
+<td><code>grep -rn "\"Virement reçu\"" src</code></td>
+<td>4 : le titre de la carte (<code>virement-en-mots.ts:91</code>), la catégorie du relevé du comptable (<code>couleurs-comptable.ts:31</code>), la note interne d'un règlement de la banque (<code>banque.ts:659</code>), une preuve du mode d'emploi</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>0237 sans le lien du virement à l'acompte, rang <code>&gt;= 1</code></td>
+<td><code>grep -rn "acompte_devis_id|acompteDevisId" src scripts</code> : 0</td>
+<td><code>lot/acompte-decoche</code>, dont le code lisait <code>acompte_devis_id</code> : ce lot le remplace (<code>git diff --name-only lot/acompte-decoche...HEAD</code> : 50)</td>
+<td><code>npx tsx scripts/test-migration-0237-base-habitee.ts</code> (8) ; <strong>les deux lots partent ensemble</strong></td>
+</tr>
+<tr>
+<td>0238 : la contrainte du « oui » élargie au règlement, le déclencheur <code>reglement_parti_rend_son_virement</code></td>
+<td><code>grep -rn "delete(paiementsFacture)" src</code> : 1</td>
+<td><code>grep -rn "retirerPaiementDans(" src | grep -v "async function"</code> : 5 ; les cascades d'une facture, d'une entreprise, la fermeture d'un compte</td>
+<td><code>test-migration-0238-base-habitee</code> (11, deux entreprises sous FORCE RLS ; sans le déclencheur la fermeture est refusée, vu rouge), <code>test-fermeture-compte-db</code> (28)</td>
+</tr>
+<tr>
+<td>le « oui » avant la facture note sur le chantier</td>
+<td><code>grep -rn "noterSurLeChantier(" src | grep -v "async function"</code> : 2 (le planning, la banque)</td>
+<td><code>grep -rn "confirmerAcompte(" src | grep -v "async function"</code> : 1</td>
+<td><code>test-acompte-par-la-banque-db</code>, <code>test-acomptes-notes-e2e</code>, <code>test-acompte-coche-e2e</code> (le virement reçoit la facture à sa naissance)</td>
+</tr>
+<tr>
+<td><code>relierLaRemise</code> accepte un règlement sans facture</td>
+<td><code>grep -rn "sansRemise(" src | grep -v "function sansRemise"</code> : 5</td>
+<td><code>grep -rn "relierLaRemise(" src | grep -v "async function"</code> : 1, le check-up du dossier du comptable</td>
+<td><code>test-pour-mon-comptable<em></code>, <code>test-dossier-</em></code> parmi les 156</td>
+</tr>
+<tr>
+<td>le titre et la raison de la carte (<code>laLigneDeLaBanque</code>)</td>
+<td><code>grep -rn "\"Virement reçu\"" src</code> : 4, trois laissés (inventaire)</td>
+<td><code>grep -rn "questionsDesVirements(" src</code> : 2</td>
+<td><code>test-virement-en-mots</code> (27), <code>test-banque-db</code> (14), <code>test-mode-emploi</code> (rouge à la vague 3 : la fiche citait l'ancienne phrase ; corrigée, 39/39)</td>
+</tr>
+<tr>
+<td>le moyen touché passe avant le libellé (<code>moyenDuVirement</code>)</td>
+<td><code>grep -rn "moyenDuLibelle(" src | grep -v "export function"</code> : 2</td>
+<td><code>grep -rn "confirmerVirementAction(" src | grep -v "export async"</code> : 4</td>
+<td><code>test-tva-virement-de-la-banque-e2e</code> (5 cas, dont 3 neufs, vus rouges sur l'ancien code), <code>test-acompte-par-la-banque-db</code></td>
+</tr>
+<tr>
+<td>Ma TVA : « Payé par » part du moyen de la banque, le moyen choisi passe à la confirmation</td>
+<td><code>grep -rn "moyen === \"virement\"" src</code> : 0</td>
+<td><code>grep -rln "EnAttenteDePaiement" src</code> : 4</td>
+<td><code>test-tva-virement-de-la-banque-e2e</code></td>
+</tr>
+<tr>
+<td>l'avertissement des espèces sous « Les acomptes »</td>
+<td><code>grep -rn "especesAuDelaDuPlafond(" src | grep -v "export function"</code> : 5</td>
+<td><code>grep -rn "&lt;PlafondDesEspeces" src</code> : 7</td>
+<td><code>test-acomptes-notes-e2e</code> (le cas neuf, vu rouge avant)</td>
+</tr>
+<tr>
+<td>le moyen touché vérifié (<code>refusDuMoyenTouche</code>)</td>
+<td><code>grep -rn "MOYENS_PROPOSES" src</code> : 17, la liste des tuiles ; aucune autre vérification</td>
+<td><code>grep -rn "refusDuMoyenTouche(" src | grep -v "export function"</code> : 3</td>
+<td><code>test-acomptes-notes-db</code> (16 ; le cas neuf vu rouge, la règle neutralisée)</td>
+</tr>
+<tr>
+<td>le montant d'un règlement apporté par la banque gardé (<code>refusDuMontantApporte</code>)</td>
+<td><code>grep -rn "update(paiementsFacture)" src</code> : 3, les deux qui changent un montant sont gardés</td>
+<td><code>grep -rn "majReglementRecu(|corrigerAcompteDuChantier(" src | grep -v "async function"</code> : 2</td>
+<td><code>test-acompte-par-la-banque-db</code> (cas neuf, vu rouge au chantier et sur la facture séparément)</td>
+</tr>
+<tr>
+<td>le dossier du comptable : « émise par Cause » sur une facture émise seulement</td>
+<td><code>grep -rn "virementsRecus.factureId" src</code> : 2, une seule jointure</td>
+<td><code>grep -rn "lignesDuReleve(" src | grep -v "async function"</code> : 5</td>
+<td><code>test-acompte-par-la-banque-db</code> (vu rouge sans la jointure), les suites <code>pour-mon-comptable</code> parmi les 156</td>
+</tr>
+<tr>
+<td>le contrôle des écritures déclarées, coupé à la déclaration suivante</td>
+<td><code>grep -n "sansCommentaires(" scripts/test-ecritures-declarees.ts</code> : 1 découpage</td>
+<td><code>grep -rn "SANS_DECLARATION" scripts/test-ecritures-declarees.ts</code> : la liste qu'il tient</td>
+<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> (son auto-contrôle vu rouge sur l'ancien découpage ; une seule action trouvée, déclarée)</td>
+</tr>
+<tr>
+<td>« Les acomptes » dans la feuille du chantier (vague 1)</td>
+<td><code>grep -rn "&lt;AcomptesDuChantier" src</code> : 4</td>
+<td><code>grep -rln "PortesDuChantier" src</code></td>
+<td><code>test-acomptes-notes-e2e</code>, <code>test-salarie-planning-lecture-seule-e2e</code> (un salarié ne voit pas la porte)</td>
+</tr>
+<tr>
+<td>la facture qui naît reprend les acomptes notés (vague 1)</td>
+<td><code>grep -rn "porterLesAcomptesNotes(" src | grep -v "async function"</code> : 1</td>
+<td>la naissance d'une facture (<code>factures.ts</code>)</td>
+<td><code>test-acomptes-notes-e2e</code> « SA REMARQUE », <code>test-papier-facture-e2e</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, une fois, sur le lot avant ces corrections : seize trouvailles (quinze, et une de sa liste de ce qu'elle n'a pas pu vérifier).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>l'arrêt du dossier du comptable avec un acompte reçu avant sa facture (<code>pour-mon-comptable.ts:97</code>)</td>
+<td>la ligne de la banque reste « à justifier » jusqu'à l'émission ; un dossier qui en a une ne s'arrête pas</td>
+<td><strong>vrai, laissé</strong> : lu <code>ligneAJustifier</code> (<code>pour-mon-comptable.ts:97</code>), <code>refusDuDossierCompose</code> (<code>src/lib/pour-mon-comptable.ts:702</code>), son appel (<code>src/server/dossier-comptable.ts:357</code>). L'écriture d'un acompte avant sa facture (sa TVA, son compte) est la question posée à son comptable (vague 2) ; elle tranche aussi celle-ci. Pas joué en base</td>
+</tr>
+<tr>
+<td>Ma TVA devant une remise de chèque (<code>EnAttenteDePaiement.tsx</code>)</td>
+<td>« Payé par » partait de « virement », et la remise soldée en chèque passait par l'autre chemin, sans la banque</td>
+<td><strong>corrigé</strong> : <code>EnAttenteDePaiement.tsx:122</code>, <code>:142</code>, <code>:604</code> ; <code>test-tva-virement-de-la-banque-e2e</code>, trois cas vus rouges puis 5/5</td>
+</tr>
+<tr>
+<td>un chantier de six mois au troisième mois (<code>onglet-chantier.ts:56</code>, <code>ListeTermines.tsx:823</code>)</td>
+<td>il passe dans « Terminés », dont la porte ouvre la facture, où « Les acomptes » n'est pas</td>
+<td><strong>vrai en partie, laissé</strong> : lu <code>ListeTermines.tsx:823</code> et <code>:863</code> ; la porte reste le jour du chantier au planning. Une autre place se dessine d'abord (<code>CLAUDE.md</code> §3 bis) : à lui</td>
+</tr>
+<tr>
+<td>la limite de trois acomptes du devis (<code>acomptes-devis.ts:54</code>)</td>
+<td>toujours là</td>
+<td><strong>déjà dit pas fait</strong> : planche d'abord (<code>devis.ts:642</code>)</td>
+</tr>
+<tr>
+<td>les écrans regardés (<code>npm run voir</code>)</td>
+<td>le document ne disait pas lesquels</td>
+<td><strong>corrigé</strong> : les captures des suites navigateur (<code>/tmp/captures-atlas</code>) sont nommées dans « Les tests » ; <code>npm run voir</code> pas joué ici (le serveur de développement n'a pas tourné pendant les suites)</td>
+</tr>
+<tr>
+<td>les inventaires (<code>grep -lE ... scripts/*.ts</code>)</td>
+<td>121 et 123 pour une même liste ; une question du mode d'emploi oubliée ; le motif des suites navigateur incomplet</td>
+<td><strong>corrigé</strong> : chaque liste refaite depuis le diff (ci-dessus) ; <code>grep -rn "banque-virement-recu" src scripts</code> : 3</td>
+</tr>
+<tr>
+<td>« Virement reçu » chez le comptable (<code>couleurs-comptable.ts:31</code>)</td>
+<td>une remise de chèque y est rangée sous « Virement reçu »</td>
+<td><strong>écarté</strong> : lu <code>couleurs-comptable.ts:31</code>, c'est le nom de la catégorie de toute entrée du relevé, pas le moyen d'un règlement ; le renommer change six écrans et le PDF du comptable. À lui (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>les espèces au-delà de 1 000 € (<code>especesAuDelaDuPlafond</code>)</td>
+<td>la facture prévient, « Les acomptes » non</td>
+<td><strong>corrigé</strong> : <code>AcomptesDuChantier.tsx:176</code> ; <code>test-acomptes-notes-e2e</code>, cas vu rouge avant</td>
+</tr>
+<tr>
+<td>le moyen reçu du navigateur (<code>noterAcompteDuChantier</code>)</td>
+<td>un moyen hors des tuiles s'écrivait</td>
+<td><strong>corrigé</strong> : <code>refusDuMoyenTouche</code> (<code>acomptes-facture.ts:45</code>), trois portes ; <code>test-acomptes-notes-db</code>, cas vu rouge</td>
+</tr>
+<tr>
+<td>le montant d'un règlement relié à la banque (<code>corrigerAcompteDuChantier</code>, <code>majReglementRecu</code>)</td>
+<td>il se changeait, la ligne de la banque gardant l'autre</td>
+<td><strong>corrigé</strong> : <code>refusDuMontantApporte</code> (<code>paiements-facture.ts:791</code>) ; <code>test-acompte-par-la-banque-db</code>, vu rouge des deux côtés</td>
+</tr>
+<tr>
+<td>la lecture de l'échéancier (<code>grep -rn "echeancierDevis(" src</code>)</td>
+<td>recopiée dans <code>cocherAcompteDans</code></td>
+<td><strong>corrigé</strong> : <code>acomptesDuDevis</code> ; <code>npx tsx scripts/test-pas-de-doublon.ts</code> vert</td>
+</tr>
+<tr>
+<td>les commentaires (<code>acomptes-facture.ts</code>, <code>virement-en-mots.ts</code>)</td>
+<td>deux commentaires détachés de leur fonction</td>
+<td><strong>corrigé</strong> : <code>acomptes-facture.ts:45</code> et suivantes, <code>virement-en-mots.ts:155</code></td>
+</tr>
+<tr>
+<td>le contrôle des écritures déclarées (<code>test-ecritures-declarees.ts</code>)</td>
+<td><code>lireAcomptesDuChantierAction</code> passait parce que le contrôle lisait la fonction suivante</td>
+<td><strong>corrigé à la racine du contrôle</strong> : le découpage s'arrête à la déclaration suivante, son auto-contrôle vu rouge avant ; l'action déclarée <code>LIT</code></td>
+</tr>
+<tr>
+<td>les renvois de <code>TODO.md</code> (<code>devis.ts:623</code>, <code>paiements-facture.ts:1114</code>)</td>
+<td>des lignes qui ont bougé</td>
+<td><strong>corrigé</strong> : <code>devis.ts:642</code>, <code>paiements-facture.ts:1128</code></td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>ARCHITECTURE.md</code> §730)</td>
+<td><code>surUneFacture</code> et la règle « un règlement peut n'avoir aucune facture » absents</td>
+<td><strong>corrigé</strong> : §730, avec le moyen touché et le montant gardé (<code>grep -n "surUneFacture|refusDuMontantApporte" ARCHITECTURE.md</code> : <code>:42554</code>, <code>:42573</code>)</td>
+</tr>
+<tr>
+<td>la jointure du relevé du comptable (<code>pour-mon-comptable.ts:192</code>)</td>
+<td>une facture en brouillon passait pour « émise par Cause »</td>
+<td><strong>corrigé</strong> : <code>eq(factures.statut, "emise")</code> ; <code>test-acompte-par-la-banque-db</code>, vu rouge sans</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le check-up du comptable devant un acompte sans facture ; l'acompte d'un autre montant quand celui du devis est décoché ; Ma TVA ; les numéros de migration des autres branches</td>
+<td><strong>lus</strong> : le check-up n'apparie que les lignes <code>ligneAJustifier</code> aux <code>reglementsARemettre</code> (<code>remisesDesReglements</code>, <code>src/lib/pour-mon-comptable.ts:330</code> ; son appel, <code>src/server/repositories/pour-mon-comptable.ts:571</code>), rien de faux ; l'acompte d'un autre montant n'a pas de rang par construction (<code>rangDeLAcompteNote</code>, <code>paiements-facture.ts:910</code>) ; Ma TVA : vague 2 ; les numéros : <code>git ls-tree</code> ci-dessus, <strong>0237 pris deux fois</strong> (<code>TODO.md</code>, « avant <code>main</code> »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>les 156 suites de base qui importent un module touché, et les 2 tests de migration</td>
+<td>157 jouées par un seul passage (<code>repository-tests</code> oubliée de la liste, jouée ensuite : 8/8) : les 157 à code 0, aucun « ❌ » dans leurs journaux (<code>grep -l "❌" suites-v4-logs/*.log | wc -l</code> : 0)</td>
+</tr>
+<tr>
+<td>dont <code>test-acompte-par-la-banque-db</code></td>
+<td>0 échec, deux cas neufs</td>
+</tr>
+<tr>
+<td>dont <code>test-acomptes-notes-db</code></td>
+<td>16, un cas neuf</td>
+</tr>
+<tr>
+<td>dont <code>test-virement-en-mots</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td>dont <code>test-migration-0237-base-habitee</code>, <code>test-migration-0238-base-habitee</code></td>
+<td>8, 11</td>
+</tr>
+<tr>
+<td>dont <code>test-ecritures-declarees</code></td>
+<td>tous les cas, auto-contrôle compris</td>
+</tr>
+<tr>
+<td>les gardes (<code>pas-de-doublon</code>, <code>pas-de-pansement</code>, <code>pas-de-code-mort</code>, <code>couches</code>, <code>chartes-lisibles</code>, <code>chiffre-dans-la-case</code>, <code>aucune-fleche</code>, <code>nom-cause</code>, <code>une-seule-recherche</code>, <code>numeros-migrations</code>)</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>les 43 suites navigateur</td>
+<td>42/43 du premier coup. <code>test-anneau-vers-devis-e2e</code> rouge, un cas sur sept (la dictée : l'annonce de préparation restée vide 60 s) ; rejouée seule deux fois, 7/7 et 7/7. Déjà rouge puis verte au rejeu sur un autre lot (<code>docs/lot-planning-tout-ensemble.md:68</code>) ; elle n'emploie du lot que <code>devis.ts</code>, dont le changement (<code>lirePromesseDuDevis</code>, les devis qui font foi) est de <code>lot/acompte-decoche</code></td>
+</tr>
+<tr>
+<td>les 49 suites des écrans planning et facture</td>
+<td>45/49 du premier coup. Rejouées sans la suite qui les précédait : <code>test-fiche-securite-e2e</code>, <code>test-travaux-a-la-main-e2e</code>, <code>test-page-figee-au-retour-e2e</code> vertes deux fois (3/4 puis 3/3). Les deux premières prennent « le chantier le plus récent » de la base, et <code>test-equipes-par-jour-e2e</code>, jouée avant elles, venait d'en créer un (« Huit jours … ») qu'elles ne trouvent pas au planning : un défaut d'ordre entre suites, hors du lot. <code>test-travaux-a-faire-e2e</code> reste rouge, seule aussi : un cas sur treize (« le compte dit « 2 travaux » »). <strong>Rejouée sur le commit de <code>main</code> d'où le lot part (<code>ef6e3852a</code>, copie propre <code>_temoin-de-main.mjs</code>), même base : rouge, même message.</strong> Ce rouge existait avant le lot ; sa cause n'est pas trouvée (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>code 0</td>
+</tr>
+</tbody></table></div>
+<p>Les écrans vus par les suites navigateur, captures dans <code>/tmp/captures-atlas</code> : la carte « Chèque déposé », les tuiles sur « Oui », la remise reliée, la feuille du chantier et sa liste, la facture née avec ses acomptes, Ma TVA.</p>
+<p>La base d'épreuve de la session (<code>atlas_test</code>) a été reconstruite depuis les migrations corrigées : <code>_migrations</code> s'arrête à 0238, la colonne <code>acompte_devis_id</code> n'existe pas, le déclencheur est posé.</p>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Pas jouée : « pas de batterie ».</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 16</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui le tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie (niveau 3), puis <code>main</code>, <strong>avec <code>lot/acompte-decoche</code></strong></td>
+<td>lui : son « oui »</td>
+</tr>
+<tr>
+<td><strong>le numéro 0237 pris deux fois</strong> (la nôtre et <code>claude/upbeat-allen-64a5tk</code>) : celle qui arrive la seconde sur <code>main</code> se renumérote, aucune n'a tourné chez lui ; <code>test-numeros-migrations</code> le refuse dans la batterie</td>
+<td>la session qui livre</td>
+</tr>
+<tr>
+<td>Ma TVA qui compte un acompte le mois où il est reçu, et le FEC avec elle ; et l'arrêt d'un dossier qui attend la facture d'un acompte (un chantier de six mois retient les dossiers de ses mois)</td>
+<td>son comptable, puis nous</td>
+</tr>
+<tr>
+<td>la place de « Les acomptes » pour un chantier déjà dans « Terminés »</td>
+<td>~~lui, sur une planche~~ sa réponse du 20 décembre, « 2. Oui » : sur la facture à créer, fait (<code>docs/lot-acomptes-quatrieme-et-plafond.md</code>)</td>
+</tr>
+<tr>
+<td>le 4e acompte du devis (son nom, son papier), puis <code>ACOMPTES_MAX</code> levé</td>
+<td>~~une planche d'abord, puis lui~~ sa réponse du 20 décembre, « La B » : fait (<code>docs/lot-acomptes-quatrieme-et-plafond.md</code>)</td>
+</tr>
+<tr>
+<td>« Facture acquittée » sur un brouillon écrit encore « virement » d'office (<code>paiements-facture.ts:1128</code>)</td>
+<td>~~lui : les tuiles là aussi ?~~ sa réponse du 20 décembre, « met les 4 tuiles ici aussi » : fait (<code>docs/lot-acquittee-brouillon.md</code>)</td>
+</tr>
+<tr>
+<td>« Virement reçu », catégorie du relevé du comptable, pour une remise de chèque (<code>couleurs-comptable.ts:31</code>)</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>une remise reliée à un règlement d'une <strong>facture</strong> (pas d'un acompte) avec un libellé muet demande le moyen pour rien : la question d'une facture ne sait pas qu'un règlement l'attend</td>
+<td>nous, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la note interne d'un règlement de la banque dit « Virement reçu : » pour une remise (<code>banque.ts:658</code>, déjà sur <code>main</code>) ; aucun écran ne la lit</td>
+<td>nous, <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

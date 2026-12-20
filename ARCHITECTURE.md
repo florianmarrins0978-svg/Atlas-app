@@ -30504,7 +30504,7 @@ exactement cette planche, du devis à la facture. »* Migration 0092.
 | le taux de TVA SUR la ligne, les bases par taux dessous — plus de tableau coupé « TVA 20 % / TVA 10 % » avec un sous-total chacun | `lignesDuPapier` (`src/lib/lignes-du-papier.ts`) |
 | le numéro à droite du titre (« n° D2026-000014 »), CLIENT et LIEU DES TRAVAUX côte à côte, un titre optionnel en italique dessous | `OptionsDocument.numero`, `titreLibre` ; `devis.titre`, `factures.titre` |
 | Total HT et Total HT après remise en gras, la remise en or, « TVA 20 % » sans parenthèses, Reste à régler / Net à payer dans la fonte du Total TTC | le bloc des totaux ; `apresTotal[].style` (`doux`, `grand`) |
-| chaque montant reçu est un acompte : « Acompte 30 % », « Acompte 50 % » (le rang du devis), puis « Acompte » ; chacun sa ligne sous le TTC, la somme se déduit sans s'écrire | `src/lib/acomptes-facture.ts` — `nomAcompte`, `netAPayer` |
+| chaque montant reçu est un acompte : « Acompte 30 % », « Acompte 50 % » (le rang du devis qu'il porte, `paiements_facture.acompte_rang`, 0237), sinon « Acompte » ; chacun sa ligne sous le TTC, la somme se déduit sans s'écrire | `src/lib/acomptes-facture.ts` — `nomAcompte`, `netAPayer` |
 | « Montants versés : chèque n° 1806028 du 02/09/2026, 522,23 € ; virement du 14/09/2026, 25,00 €. » — sans le mot acompte | `phraseMontantsVerses`, `paiements_facture.numero` (0092) |
 | « Facture acquittée » : un interrupteur sur la facture ; allumé, le solde est compté reçu à la date du jour, tampon « Acquittée le … » | `basculerAcquittee`, `paiements_facture.solde` (0092), `tamponAcquittee` |
 | « Pour information, montant de la main d'œuvre TTC » ; la main d'œuvre recopiée du devis, retouchable en brouillon | `factures.main_doeuvre_ht` (0092), `OptionsDocument.informations` |
@@ -34629,7 +34629,7 @@ l'endroit d'où ils partaient, pas là où ils se voyaient.
 |---|---|---|
 | la phrase d'acompte des notes | la condition du devis, effacée à l'envoi quand aucun acompte n'est posé | `envoyerDevis`, `phrasesAcomptesDuDevis` |
 | l'échéance | le délai du devis (Réglages seulement sans devis), et celui du devis repris | `poserLaFactureBrouillon`, `reprendreLeDevisSurLaFacture` |
-| l'acompte proposé d'office | les acomptes du devis ET son total, ensemble | `PromesseDuDevis`, `getPromesseDuDevis` |
+| les acomptes à cocher (décochés depuis le 17 décembre 2026, §734) | les acomptes du devis ET son total, ensemble | `PromesseDuDevis`, `getPromesseDuDevis`, `acomptesACocher` |
 | la remise | les seules lignes du devis ; non modifiable sur une facture née d'un devis | `recoitLaRemise`, `totauxAvecReduction`, `majReductionDeFacture` |
 | la référence du devis | son numéro ET sa version | `numeroDuDevisSurLePapier` |
 
@@ -35910,7 +35910,7 @@ retirée, et `test-papier-facture-db.ts` avec elle.
 
 **Le numéro passe avant tout.** La facture demande au client d'écrire son numéro dans le libellé depuis le 8 septembre (`consigneDuLibelle`). Il se lit en forme compacte, avec ou sans la lettre de tête, jamais sous huit chiffres ni collé à d'autres chiffres. Les numéros de deux factures dans un même virement ne proposent rien : en désigner une mettrait l'autre en impayée.
 
-**Le « oui » est revalidé au serveur** (`confirmerVirementAction`) avec la même règle que l'écran, puis écrit en une transaction : le virement verrouillé (`FOR UPDATE`), le règlement noté par `noterPaiementDans` (découpé de `noterPaiement` pour cela), la réponse marquée. Jamais plus que le reste dû : le surplus d'un virement trop payé reste à régler avec le client, et l'écran le dit. « Annuler » retire le règlement avec sa trace (`retirerPaiementDans`).
+**Le « oui » est revalidé au serveur** (`confirmerVirementAction`) avec la même règle que l'écran, puis écrit en une transaction : le virement verrouillé (`FOR UPDATE`), le règlement noté par `noterPaiementDans` (découpé de `noterPaiement` pour cela), la réponse marquée. Jamais plus que le reste dû : le surplus d'un virement trop payé reste à régler avec le client, et l'écran le dit. « Annuler » retire le règlement par `retirerPaiementDans` : avec sa trace sur une facture partie, sans trace sur un brouillon (17 décembre 2026).
 
 **La liaison quitte le témoin du navigateur pour la base** (`liaisons_bancaires`, une par entreprise, sous FORCE RLS) : l'accueil et Ma TVA doivent lire la banque sans que Ma banque soit ouvert, et depuis n'importe quel appareil.
 
@@ -42453,12 +42453,25 @@ en `opacity-45` et `opacity-55`, hors d'atteinte. Ils passent à `colors.muted`
 dates du mois d'un contrat). Une opacité reste ce qu'elle dit : un état, un
 jour barré, un bouton éteint.
 
-**L'exemple d'une case vide passe à l'encre, en italique**, qu'il soit le
-`::placeholder` d'une case ou le texte posé sur la description vide
-(`data-atlas="exemple-de-la-description"`, `DescriptionMiseEnForme.tsx`) : sa
-règle du 24 novembre 2026, *« ce que tu veux faire ressortir, soit tu modifies la
-police, soit tu mets en gras »*. Le sélecteur pèse (0,1,2), plus que
-`.atlas-case::placeholder` et `.atlas-recherche::placeholder` (0,1,1).
+**L'exemple d'une case vide reste pâle** : sa réponse du 18 décembre 2026,
+*« Oui ils doivent rester pâle »*. La première version le passait à l'encre,
+en italique ; il ne l'a pas voulu. Une variable réécrite par la pièce ne rend
+plus sa valeur d'avant : retirer la règle de l'exemple l'aurait laissé à
+l'encre, puisque `.atlas-case::placeholder` lisait `--atlas-muted`. L'exemple
+lit donc deux variables à lui, posées par `variablesCharte` avec les jetons de
+la charte et que la pièce ne réécrit pas : `--atlas-exemple` (le gris des
+cases, et `colors.exemple` pour la description vide,
+`DescriptionMiseEnForme.tsx`) et `--atlas-exempleDoux` (celui des recherches et
+de la coordonnée saisie à l'envoi). Hors de la pièce, rien ne bouge. La suite
+le tient en comparant chaque exemple à lui-même, la règle de la pièce retirée
+(`exemplesQuiChangent`), et lit chaque couleur en la peignant sur une toile
+d'un pixel : `getComputedStyle` rend un `color-mix` en `oklab(…)`, que la
+lecture par chiffres prenait pour du noir. Une case sans règle d'exemple à
+elle reçoit celui de Tailwind, la moitié de la couleur de sa case
+(`node_modules/tailwindcss/preflight.css:298-300`) : sur la pièce, la moitié de
+l'encre. Le titre du devis et de la facture (en `inkSoft`) a donc sa règle,
+la moitié de `--atlas-exempleDoux` (`[data-atlas="titre-devis"]`,
+`[data-atlas="titre-facture"]`). Le détail : `docs/lot-exemples-pales.md`.
 
 **Ce qui ne bouge pas** : l'or et le vert pin (ses couleurs, pas des gris,
 comme au §378), un bouton éteint (en noir il aurait l'air appuyable), la barre
@@ -42655,7 +42668,7 @@ aucune croix n'est sous ses yeux. La lecture d'un `number`
 (`verifierNombre`), que plus aucun appelant n'empruntait depuis que
 l'assistant lit le texte du modèle, est partie avec ses cas.
 
-**4. La base garde le total d'un achat.** Migration 0237 : un déclencheur
+**4. La base garde le total d'un achat.** Migration 0240 : un déclencheur
 `BEFORE INSERT OR UPDATE OF total_ttc` refuse un total négatif
 (`check_violation`). Un déclencheur plutôt qu'un CHECK, même `NOT VALID` :
 un CHECK se revérifie à chaque mise à jour de la ligne, et compléter les
@@ -42674,7 +42687,7 @@ rangée deux fois (`ImporterTableau.tsx`, `test-importer-pieces-e2e`). Le même
 défaut reste sur trois autres écrans, à sa décision (`docs/lot-petits-defauts.md`).
 
 **Ce qui le tient.** `test-petits-defauts-e2e` (7 cas, tous vus rouges sur le
-code d'avant), `test-petits-defauts-db` (8 cas, dont la 0237 jouée sur une
+code d'avant), `test-petits-defauts-db` (8 cas, dont la 0240 jouée sur une
 table habitée, vus rouges sauf trois témoins), `test-feuille-main-oeuvre-e2e`
 (« -5 » heures, vu rouge : « 5 heures × 60 € »), `test-mo-dictee-partenaire-e2e`
 (« -5 » dans la carte de la dictée, puis « Continuer » éteint, vus rouges),
@@ -42882,3 +42895,151 @@ réponses du 20 décembre 2026).**
   aujourd'hui portait six fiches de sécurité sur la fiche du jour. Un
   chantier neuf, jamais posé, se date d'une requête avec le reste de son
   décor.
+
+## §734 : L'acompte du devis arrive décoché, se coche d'un doigt, et la banque le coche
+
+*Sa demande du 17 décembre 2026 : « il faudrait que l'acompte soit décoché par
+défaut ! mais facilement recochable, si il a été payé ou si un virement a été
+reçu que l'appli capte que c'est sur ce devis une fois que l'utilisateur l'a
+accepté il se remet automatiquement » ; la feuille A de sa planche
+(`appli/soignee/facture-acompte-a-cocher.html`), « Très bien code ça ».*
+
+**Un règlement sait quel acompte il est** (`paiements_facture.acompte_rang`,
+migration 0237, rempli pour l'existant par l'ordre ancien). Le nom imprimé
+vient de ce rang (`nomAcompte`), plus de la place du règlement dans la liste :
+retirer le premier ne renomme plus le second. Il entre dans l'empreinte de
+l'exemplaire acquitté, puisqu'il change le papier.
+
+**Décoché, l'acompte ne retire rien** : il se montre sous son nom et son moment
+(`acomptesACocher`), sur un brouillon seulement. Le rond ouvre la feuille du
+moyen (`BottomSheet`, quatre tuiles) ; la tuile coche par
+`cocherAcompteDans`, la porte unique du rond et de la banque. « Règlement
+reçu » ne propose plus l'acompte (`montantDuReglementRecu`). Un refus reste
+dans la feuille.
+
+**La banque reconnaît l'acompte d'un devis parti** (`acomptesAttendus`,
+`proposerPourLeVirement`) : la facture d'abord, l'acompte ensuite, par la même
+règle que les factures. Parmi les acomptes d'un devis, celui dont le virement a
+le montant, sinon le premier (`unAcompteParDevis`). « Oui » avant la facture :
+l'acompte est noté sur son chantier, comme « Noter un acompte » (§735). Le
+chantier verrouillé par `confirmerAcompte` et la clé étrangère de la facture
+qui naît font passer l'un après l'autre.
+
+**Un règlement retiré d'un brouillon part sans trace, et son virement redevient
+une question** (`retirerPaiementDans`, puis le déclencheur
+`reglement_parti_rend_son_virement`, §735) : le rond, « Annuler » et
+« Facture acquittée » éteinte passent par là. Pour le comptable,
+l'acompte reçu avant sa facture reste à justifier et chaque geste le dit
+(`refusDuVirementConfirme`). Le détail du lot : `docs/lot-acompte-coche.md`.
+
+**Le solde d'une facture partie passe par la même feuille** (sa réponse du
+19 décembre 2026, « oui même tuile » ; celui d'un brouillon aussi depuis le
+20 décembre, §732) : « Facture acquittée » l'ouvre avec
+« Solde » (`nomAcompte`) et le net, et la tuile note par
+`basculerAcquitteeAction`. La feuille prend ce qu'elle note (`ANoter` : un nom,
+un montant, l'action) ; l'interrupteur reste allumé le temps du choix. Le
+dessin de chaque moyen n'a qu'une table (`ICONE_DU_MOYEN`, `IconeTrait.tsx`),
+lue aussi par le ruban « Comment » de « Il m'a payé ». Le détail :
+`docs/lot-solde-en-tuiles.md`.
+
+## §735 : Les acomptes se notent au fil du chantier, et la banque les note par la même porte
+
+*Sa demande du 19 décembre 2026 : « Si c'est un chantier qui dure sur 6 mois,
+il faut pouvoir noter tous les acomptes. Il y en aura peut-être 5 ou 6. » ; « il
+faut qu'il soit noté en tant que chèque » ; la planche
+`appli/soignee/acomptes-au-fil-du-chantier.html`, « Très bien code ça pas de
+batterie ».*
+
+**Un acompte noté avant la facture EST un règlement** (`paiements_facture`,
+`chantier_id` posé, `facture_id` vide, migration 0238) : il entre au journal
+inaltérable dès sa note. « Les acomptes », dans la feuille du chantier au
+planning (`AcomptesDuChantier`), les liste, les note sans limite
+(`noterAcompteDuChantier`), les corrige et les retire. La facture, en naissant
+par l'une de ses portes, les prend sur la même ligne (`porterLesAcomptesNotes`),
+reconnus sur SON devis par leur montant (`rangDeLAcompteNote`), et le virement
+qui les avait apportés reçoit cette facture. **Un règlement peut donc n'avoir
+aucune facture** : tout lecteur qui range les règlements par facture (Ma TVA, la
+fiche client, les attestations) les filtre par `surUneFacture`
+(`src/lib/acomptes-du-chantier.ts`), et une requête écrite à la main joint sur
+`facture_id` sans le supposer posé.
+
+**La banque n'a qu'un chemin avant la facture** : « Oui » à l'acompte d'un devis
+le note sur son chantier (`noterAcompteDuDevisDans`, la même écriture que le
+planning, `noterSurLeChantier`), et le virement pointe vers ce règlement
+(`paiement_id`). Un « oui » dit donc une facture OU un règlement (contrainte
+`virements_recus_oui_a_une_facture`). Un règlement noté, à la main ou coché,
+qui attend sa ligne, est une cible : la ligne s'y relie (« C'est le chèque noté
+le 19 décembre sur son chantier ? »), à son montant seulement.
+
+**Le moyen se lit dans le libellé** (`moyenDuLibelle` : « REMISE CHEQUE »,
+« REM CHQ », « VERSEMENT ESPECES », « REMISE CB », « VIR ») ; sinon « Oui »
+ouvre les quatre tuiles (`TuilesDuMoyen`), rien n'est supposé. Un moyen
+touché l'emporte sur le libellé (`moyenDuVirement`) : chaque écran lui montre
+d'abord celui du libellé (« Payé par » de Ma TVA part de lui). La carte d'une
+remise s'appelle « Chèque déposé » (`laLigneDeLaBanque`, une table pour le titre et la
+raison). Apporté par une ligne, un règlement garde le montant de la ligne
+(`refusDuMontantApporte`) : son jour et son moyen se corrigent, son montant non.
+
+**Le règlement qui part sans trace rend son virement à la question, en base**
+(déclencheur `reglement_parti_rend_son_virement`, migration 0238) : sur un
+chantier ou un brouillon, quelle que soit la porte, la fermeture d'un compte
+comprise, qui efface table après table. Sur une facture émise, le virement
+reste celui de la facture. Le détail : `docs/lot-acomptes-notes.md`.
+
+## §732 : « Facture acquittée » demande le moyen avant l'envoi aussi
+
+Sa réponse du 20 décembre 2026, *« met les 4 tuiles ici aussi »*. Sur un
+brouillon, l'interrupteur écrivait le solde en virement d'office ; il ouvre
+maintenant la feuille des quatre tuiles, comme sur une facture partie, et le
+dépôt refuse un solde sans moyen dans les deux cas (`basculerAcquittee`, qui lit
+le moyen par `lireLeMoyenTouche`, la seule lecture d'une tuile ; le refus des
+autres portes, `refusDuMoyenTouche`, s'en déduit). **Allumer note ce qui reste,
+solde déjà noté compris**, comme `soldera` après l'envoi : un brouillon soldé
+dont une ligne monte s'éteint, et la tuile touchée pour le rallumer note la
+différence (la garde « pas de second solde » jetait sa réponse sans un mot).
+Éteindre retire tous les soldes. Le détail : `docs/lot-acquittee-brouillon.md`.
+
+## §733 : Le quatrième acompte porte son mot, et les acomptes notés ne dépassent pas le devis
+
+Ses réponses du 20 décembre 2026 à la planche
+`appli/soignee/acomptes-termines-et-quatrieme.html` : *« La B »*, *« 2. Oui »*,
+*« 3 les accompte ne doivent pas dépasser le devis ! »*.
+
+**Le nombre d'acomptes d'un devis n'a plus de borne** (`ACOMPTES_MAX` retiré).
+Les trois premiers gardent leur moment (`MOMENTS_ACOMPTE`) ; au-delà, il écrit
+lui-même quand l'acompte est versé (`acompteDemandeSonMot`, `momentEcritLu`,
+60 caractères), et le taux proposé est la moitié du chemin vers 100, arrondie
+au multiple de 5 supérieur (75 donne 90). Le mot vit en base
+(`acomptes_devis.moment`, migration 0239, qui remplace `rang <= 3` par « rang 3
+au plus, ou un mot ») et **n'est lu qu'en un point** : `momentAcompte`, appelé
+par `echeancierDevis`, dont tout lecteur passe. `git grep -n 'echeancierDevis(' -- src`
+en compte 9 appels dans 6 fichiers le 20 décembre 2026 : l'écran du devis et sa
+feuille, les conditions, l'acompte à cocher de la facture (`acomptesACocher`,
+affiché par `ReglementsRecus.tsx`), le PDF du devis que la page du client sert,
+le PDF de la facture, et les acomptes notés comme la banque
+(`promesseDuDevisQuiFaitFoi`). Son mot remonte avec son acompte quand un
+précédent est retiré (`ecrireAcomptes`), et suit la version corrigée
+(`lireAcomptes`). **Sous le total du papier, un libellé se plie dans sa
+colonne** (`document-commun.ts`) : 60 caractères passaient sous le montant, et
+le libellé qu'il écrit à un règlement de facture aussi.
+
+**Un acompte noté avant la facture ne dépasse pas le devis qui fait foi**
+(`refusDeLAcompteNote`, `src/lib/acomptes-facture.ts`) : la règle d'un
+règlement sur une facture (`refusDuReglementRecu`, qui nomme désormais sa
+pièce), sur le total du dernier devis parti. Sans devis parti, rien à quoi
+comparer : la saisie seule. Elle tient à la note, à la correction (la note
+corrigée se compte sans elle-même) et au « oui » de la banque, qui passent tous
+par `noterSurLeChantier` ou `corrigerAcompteDuChantier` et lisent ce qu'ils
+comparent en une fois (`ceQueLaNoteRegarde`). Le montant que « Noter un
+acompte » écrit d'avance suit la même règle (`montantDuProchainAcompte`, par
+`depasseLeReste`) : un acompte du devis qui ne tient plus dans le reste ne se
+propose pas. **Ce qui reste ouvert** : une version du devis envoyée plus basse
+APRÈS des acomptes notés laisse ces notes au-dessus du nouveau total ; la
+facture qui les reprend naît au-delà de son total, et son envoi la refuse
+(`refusDesReglementsAuDelaDuTotal`). La question lui est posée
+(`docs/lot-acomptes-quatrieme-et-plafond.md`).
+
+**« Les acomptes » est aussi sur la facture à créer**, où mène la ligne d'un
+chantier rangé dans Terminés (`ListeTermines.tsx`) : la même pièce
+(`AcomptesDuChantier`), dépliée d'abord, au-dessus de « Créer la facture ». Le
+détail : `docs/lot-acomptes-quatrieme-et-plafond.md`.

@@ -13,9 +13,10 @@ import { adresseDeLaVisionneuse } from "../src/lib/visionneuse-pdf";
  *
  *   · devis : « Titre (optionnel) », « + Main d'œuvre », « + Remise »,
  *     « + Ajouter un acompte », la colonne Unité — tout y est ;
- *   · facture : le titre recopié, « + Main d'œuvre », « + Règlement reçu » qui
- *     pose « Acompte 30 % » avec le montant du devis, le moyen à choisir, le
- *     numéro du chèque, « Facture acquittée » qui met le net à zéro ;
+ *   · facture : le titre recopié, « + Main d'œuvre », « Acompte 30 % » qui
+ *     arrive décoché et se coche par son rond avec le montant du devis (sa
+ *     demande du 17 décembre 2026), le moyen à choisir, le numéro du chèque,
+ *     « Facture acquittée » qui met le net à zéro ;
  *   · le PDF se regarde dans la visionneuse, et il est capturé — c'est la
  *     capture qui se compare à la planche, pas un vert.
  */
@@ -186,6 +187,9 @@ async function main() {
 
     await cas("et il marche depuis la facture : le net tombe à zéro, le tampon paraît", async () => {
       await page.click('[data-atlas="facture-acquittee"]');
+      // Le moyen se touche, avant l'envoi aussi (sa réponse du 20 décembre 2026).
+      await page.locator('[data-atlas="feuille-du-moyen"] [data-atlas="tuile-moyen"][data-moyen="cheque"]').click();
+      await page.locator('[data-atlas="feuille-du-moyen"]').waitFor({ state: "detached", timeout: 15_000 });
       await page.waitForTimeout(900);
       assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), lisible("0,00 €"));
       assert.equal(await page.locator('[data-atlas="acquittee"]').count(), 1, "le tampon doré manque");
@@ -195,18 +199,34 @@ async function main() {
       assert.ok(net.includes("1 910,40"), `l'éteindre ne rend pas le net : ${net}`);
     });
 
-    await cas("« + Règlement reçu » pose « Acompte 30 % » avec ce que le devis prévoyait, chèque en tête", async () => {
+    // ─── L'ACOMPTE ARRIVE DÉCOCHÉ — sa demande du 17 décembre 2026 ─────────
+    // « + Règlement reçu » posait « Acompte 30 % » comme reçu dès l'appui, et
+    // c'était sa capture. L'acompte du devis se coche désormais par son rond,
+    // le moyen touché sur une feuille (la A de sa planche). La règle éprouvée
+    // ici ne change pas : ce que le devis prévoyait, le net qui suit, le moyen
+    // et le numéro qui se corrigent là où il remplit. Le geste complet a sa
+    // suite (`test-acompte-coche-e2e.ts`).
+    await cas("« Acompte 30 % » arrive décoché sur la facture ; son rond le coche avec ce que le devis prévoyait", async () => {
+      const rond = page.locator('[data-atlas="acompte-a-cocher"] [data-atlas="rond-acompte"]');
+      assert.equal(await rond.count(), 1, "l'acompte du devis ne se propose pas décoché");
+      await rond.click();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      await page.click('[data-atlas="tuile-moyen"][data-moyen="cheque"]');
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
+      const net = lisible(await page.locator('[data-atlas="net-a-payer"]').innerText());
+      assert.ok(net.includes("1 337,28"), `le net ne déduit pas l'acompte : ${net}`);
+    });
+
+    await cas("là où il remplit, l'acompte coché se lit et se corrige : chèque en tête, sa case pour le numéro", async () => {
       // La feuille où il remplit : c'est là que les gestes vivent désormais.
       await page.click('[data-atlas="ajouter-travaux-supplementaires"]');
-      await page.waitForSelector('[data-atlas="reglements-recus"]', { timeout: 20_000 });
-      await page.click('[data-atlas="poser-reglement"]');
-      await page.waitForSelector('[data-atlas="reglement-recu"]', { timeout: 10_000 });
+      // La page de la facture montre aussi le règlement coché, en lecture :
+      // seule la feuille a sa date à corriger.
+      await page.waitForSelector('[data-atlas="date-reglement"]', { timeout: 20_000 });
       assert.equal(await page.locator('[data-atlas="nom-acompte"]').first().inputValue(), "Acompte 30 %");
       assert.equal(await page.locator('[data-atlas="moyen-reglement"]').first().inputValue(), "cheque");
       assert.equal(await page.locator('[data-atlas="numero-cheque"]').count(), 1, "un chèque a sa case pour le numéro");
       assert.equal(await page.locator('[data-atlas="montant-reglement"]').first().inputValue(), "573,12");
-      const net = lisible(await page.locator('[data-atlas="net-a-payer"]').innerText());
-      assert.ok(net.includes("1 337,28"), `le net ne déduit pas l'acompte : ${net}`);
     });
 
     // ─── « ACOMPTE 30 % » SE LIT EN ENTIER, SUR LES DEUX PAGES ──────────────
@@ -305,6 +325,12 @@ async function main() {
 
     await cas("« Facture acquittée » met le net à zéro, et l'éteindre le rend", async () => {
       await page.click('[data-atlas="facture-acquittee"]');
+      // Là où il remplit, la feuille s'ouvre aussi : elle se regarde.
+      await page.locator('[data-atlas="feuille-du-moyen"]').waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${CAPTURES}/feuille-du-solde-la-ou-il-remplit.png` });
+      await page.locator('[data-atlas="feuille-du-moyen"] [data-atlas="tuile-moyen"][data-moyen="cheque"]').click();
+      await page.locator('[data-atlas="feuille-du-moyen"]').waitFor({ state: "detached", timeout: 15_000 });
       await page.waitForTimeout(800);
       assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), lisible("0,00 €"));
       assert.equal(await page.locator('[data-atlas="acquittee"]').count(), 1);

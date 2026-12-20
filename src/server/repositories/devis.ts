@@ -16,9 +16,11 @@ import type { DbOrTx } from "../db/client";
 import { devis, lignesDevis, lignesPrix, chantiers, clients, entreprises, acomptesDevis } from "../db/schema";
 import { dureeDuChantier, dureeEnDemiJournees, libelleDuree } from "@/lib/disponibilites";
 import {
-  ACOMPTES_MAX,
+  REFUS_DU_MOMENT,
   acompteDOffice,
+  acompteDemandeSonMot,
   acompteSuivantPropose,
+  momentEcritLu,
   tauxCumuleValide,
   tauxCumulesBornes,
   type AcompteDevis,
@@ -132,12 +134,24 @@ export async function getDevisPourChantier(ctx: Ctx, chantierId: string) {
  * écrans disent enfin la même chose du même chantier.
  */
 export function lireDevisQuiFaitFoi(tx: DbOrTx, chantierId: string) {
+  return devisQuiFontFoi(tx, chantierId);
+}
+
+/**
+ * Le devis qui fait foi de CHAQUE chantier, en une lecture : la banque cherche
+ * l'acompte attendu de tous les devis partis à chaque ouverture de l'accueil
+ * (`acomptesAttendus`). Même règle que `lireDevisQuiFaitFoi`, qui l'appelle.
+ */
+export function lireLesDevisQuiFontFoi(tx: DbOrTx) {
+  return devisQuiFontFoi(tx);
+}
+
+function devisQuiFontFoi(tx: DbOrTx, chantierId?: string) {
   return tx
-    .select()
+    .selectDistinctOn([devis.chantierId])
     .from(devis)
-    .where(and(eq(devis.chantierId, chantierId), eq(devis.statut, "envoye")))
-    .orderBy(desc(devis.numeroVersion))
-    .limit(1);
+    .where(and(eq(devis.statut, "envoye"), chantierId === undefined ? undefined : eq(devis.chantierId, chantierId)))
+    .orderBy(devis.chantierId, desc(devis.numeroVersion));
 }
 
 export async function devisQuiFaitFoi(ctx: Ctx, chantierId: string) {
@@ -531,11 +545,11 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
 
 async function lireAcomptes(tx: DbOrTx, devisId: string): Promise<AcompteDevis[]> {
   const rows = await tx
-    .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule })
+    .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule, moment: acomptesDevis.moment })
     .from(acomptesDevis)
     .where(eq(acomptesDevis.devisId, devisId))
     .orderBy(asc(acomptesDevis.rang));
-  return rows.map((r) => ({ rang: r.rang, tauxCumule: r.tauxCumule }));
+  return rows.map((r) => ({ rang: r.rang, tauxCumule: r.tauxCumule, moment: r.moment }));
 }
 
 /**
@@ -547,6 +561,9 @@ async function lireAcomptes(tx: DbOrTx, devisId: string): Promise<AcompteDevis[]
  * (le 3ᵉ devient « à mi-parcours »), et monter le 2ᵉ à 100 emporte le 3ᵉ. Une
  * écriture par ligne aurait dû rejouer ces deux règles ici — elles vivent dans
  * `tauxCumulesBornes`, et n'ont qu'à y rester.
+ *
+ * **Son mot remonte avec son acompte** (migration 0239) : le mot qu'il a écrit
+ * pour un acompte d'après le troisième le suit à son nouveau rang.
  */
 async function ecrireAcomptes(
   tx: DbOrTx,
@@ -555,11 +572,13 @@ async function ecrireAcomptes(
   acomptes: readonly AcompteDevis[]
 ): Promise<AcompteDevis[]> {
   const bornes = tauxCumulesBornes(acomptes);
-  const propres = bornes.map((tauxCumule, i) => ({ rang: i + 1, tauxCumule }));
+  // L'ordre de `tauxCumulesBornes` : celui des rangs.
+  const tries = [...acomptes].sort((a, b) => a.rang - b.rang);
+  const propres = bornes.map((tauxCumule, i) => ({ rang: i + 1, tauxCumule, moment: tries[i].moment ?? null }));
   await tx.delete(acomptesDevis).where(eq(acomptesDevis.devisId, devisId));
   if (propres.length > 0) {
     await tx.insert(acomptesDevis).values(
-      propres.map((a) => ({ entrepriseId, devisId, rang: a.rang, tauxCumule: a.tauxCumule }))
+      propres.map((a) => ({ entrepriseId, devisId, rang: a.rang, tauxCumule: a.tauxCumule, moment: a.moment }))
     );
   }
   return propres;
@@ -575,11 +594,18 @@ export async function getAcomptesDevis(ctx: Ctx, devisId: string): Promise<Acomp
  */
 export async function getPromesseDuDevis(ctx: Ctx, devisId: string | null): Promise<PromesseDuDevis> {
   if (!devisId) return AUCUNE_PROMESSE;
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx.select({ totalTtc: devis.totalTtc }).from(devis).where(eq(devis.id, devisId)).limit(1);
-    if (!d) return AUCUNE_PROMESSE;
-    return { acomptes: await lireAcomptes(tx, devisId), totalTtc: d.totalTtc };
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lirePromesseDuDevis(tx, devisId));
+}
+
+/**
+ * La même lecture, dans une transaction déjà ouverte : cocher un acompte la
+ * fait sous le verrou de sa facture (`cocherAcompte`).
+ */
+export async function lirePromesseDuDevis(tx: DbOrTx, devisId: string | null): Promise<PromesseDuDevis> {
+  if (!devisId) return AUCUNE_PROMESSE;
+  const [d] = await tx.select({ totalTtc: devis.totalTtc }).from(devis).where(eq(devis.id, devisId)).limit(1);
+  if (!d) return AUCUNE_PROMESSE;
+  return { acomptes: await lireAcomptes(tx, devisId), totalTtc: d.totalTtc };
 }
 
 /**
@@ -588,8 +614,9 @@ export async function getPromesseDuDevis(ctx: Ctx, devisId: string | null): Prom
  *
  * **Un refus se DIT, il ne se tait pas — 17 septembre 2026.** Sa phrase :
  * *« je n'arrive pas à les remettre »*. Ce geste rendait `null` dans trois cas
- * — devis parti, trois acomptes déjà, devis réglé à 100 % — et l'écran ne
- * faisait rien du tout : un appui sans effet et sans un mot se lit comme une
+ * (devis parti, trois acomptes déjà, devis réglé à 100 %) et l'écran ne
+ * faisait rien du tout ; depuis « La B » du 20 décembre 2026, le nombre
+ * d'acomptes n'a plus de borne, il en reste deux : un appui sans effet et sans un mot se lit comme une
  * application cassée, et il rappuie (`AGENTS.md`, « rendre le défaut bavard »).
  * Chaque refus porte donc sa raison, et c'est elle qui s'affiche.
  */
@@ -602,8 +629,11 @@ export type PoseAcompte =
  * 1er novembre 2026, *« je dois pouvoir écrire ce que je veux »*). Absent, la
  * valeur d'office. Illisible, un refus en mots : jamais un acompte d'office
  * posé à la place de celui qu'il a écrit.
+ *
+ * `mot` : le moment qu'il écrit pour un acompte d'après le troisième (« La B »,
+ * 20 décembre 2026). Il n'y en a pas d'office : sans lui, un refus en mots.
  */
-export async function poserAcompteSuivant(ctx: Ctx, devisId: string, taux?: string): Promise<PoseAcompte> {
+export async function poserAcompteSuivant(ctx: Ctx, devisId: string, taux?: string, mot?: string): Promise<PoseAcompte> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [d] = await tx.select().from(devis).where(eq(devis.id, devisId)).limit(1);
     if (!d) return { ok: false, raison: "Ce devis est introuvable. Rechargez l'écran." };
@@ -615,20 +645,14 @@ export async function poserAcompteSuivant(ctx: Ctx, devisId: string, taux?: stri
     }
     const actuels = await lireAcomptes(tx, devisId);
     const suivant = acompteSuivantPropose(actuels, d.acomptePourcent);
-    if (!suivant) {
-      return {
-        ok: false,
-        raison:
-          actuels.length >= ACOMPTES_MAX
-            ? "Trois acomptes au maximum : à la signature, à mi-parcours, à l'avancement."
-            : "Les acomptes posés règlent déjà la totalité du devis.",
-      };
-    }
+    if (!suivant) return { ok: false, raison: "Les acomptes posés règlent déjà la totalité du devis." };
     const tape = taux === undefined ? null : tauxCumuleValide(taux);
     if (taux !== undefined && (tape === null || Number(tape) === 0)) {
       return { ok: false, raison: "Écrivez un pourcentage, par exemple 30." };
     }
-    const pose = tape === null ? suivant : { ...suivant, tauxCumule: tape };
+    const moment = acompteDemandeSonMot(suivant.rang) ? momentEcritLu(mot) : null;
+    if (acompteDemandeSonMot(suivant.rang) && moment === null) return { ok: false, raison: REFUS_DU_MOMENT };
+    const pose = { ...suivant, tauxCumule: tape ?? suivant.tauxCumule, moment };
     return { ok: true, acomptes: await ecrireAcomptes(tx, ctx.entrepriseId, devisId, [...actuels, pose]) };
   });
 }

@@ -16,7 +16,7 @@ import { ajouterAchatAction } from "../src/app/termines/tva/actions";
  *   `numeric(5, 2)`. Il se refuse désormais en le disant.
  * - **Un total négatif n'avait pas de garde en base** (`total_ttc`, sans
  *   contrainte depuis la 0036, quand `tva_ticket` et `tva_deductible` en ont
- *   une). La 0237 l'interdit à l'écriture, et seulement là : un achat négatif
+ *   une). La 0240 l'interdit à l'écriture, et seulement là : un achat négatif
  *   déjà enregistré reste tel quel, se retire et se complète, parce que rien
  *   ne s'efface sans lui (`TODO.md`, sa décision sur les anciens).
  *
@@ -26,8 +26,8 @@ import { ajouterAchatAction } from "../src/app/termines/tva/actions";
  * négatives d'avant lui.
  */
 
-const FICHIER_0237 = path.join(__dirname, "..", "drizzle", "0237_total_d_un_achat_jamais_negatif.sql");
-const SCHEMA = `epreuve_0237_${process.pid}`;
+const FICHIER_0240 = path.join(__dirname, "..", "drizzle", "0240_total_d_un_achat_jamais_negatif.sql");
+const SCHEMA = `epreuve_0240_${process.pid}`;
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void> | void) {
@@ -111,7 +111,7 @@ async function main() {
     await c.query(`CREATE SCHEMA "${SCHEMA}"`);
     await c.query(`SET search_path TO "${SCHEMA}"`);
     // `achats_tva` telle que la 0236 la laisse, réduite aux colonnes que la
-    // 0237 lit, et les lignes qu'une base vivante peut porter : un achat
+    // 0240 lit, et les lignes qu'une base vivante peut porter : un achat
     // négatif d'avant elle, un autre déjà retiré, un ordinaire, un sans total.
     await c.query(`CREATE TABLE achats_tva (
       id serial PRIMARY KEY,
@@ -123,8 +123,8 @@ async function main() {
     await c.query(`INSERT INTO achats_tva (fournisseur, total_ttc, deleted_at) VALUES
       ('ancien négatif', -50, NULL), ('ancien retiré', -12.5, now()), ('ordinaire', 120, NULL), ('sans total', NULL, NULL)`);
 
-    await essai("la 0237 passe sur une table qui porte déjà des totaux négatifs, sans toucher une ligne", async () => {
-      await c.query(readFileSync(FICHIER_0237, "utf8"));
+    await essai("la 0240 passe sur une table qui porte déjà des totaux négatifs, sans toucher une ligne", async () => {
+      await c.query(readFileSync(FICHIER_0240, "utf8"));
       const { rows } = await c.query(`SELECT fournisseur, total_ttc::text AS t FROM achats_tva ORDER BY id`);
       assert.deepEqual(
         rows.map((r) => [r.fournisseur, r.t]),
@@ -133,7 +133,7 @@ async function main() {
     });
 
     await essai("rejouée, elle ne change rien", async () => {
-      await c.query(readFileSync(FICHIER_0237, "utf8"));
+      await c.query(readFileSync(FICHIER_0240, "utf8"));
     });
 
     await essai("un achat négatif d'avant elle se complète et se retire : c'est son geste", async () => {

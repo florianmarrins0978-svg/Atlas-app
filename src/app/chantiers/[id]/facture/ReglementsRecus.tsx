@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
-import { colors, font, smallCaps } from "@/lib/design-tokens";
+import BottomSheet from "@/components/atlas/BottomSheet";
+import IconeTrait from "@/components/atlas/IconeTrait";
+import TuilesDuMoyen from "@/components/atlas/TuilesDuMoyen";
+import { colors, font, smallCaps, surPlein } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { ttcApresAvoirs } from "@/lib/avoir";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
@@ -10,9 +13,11 @@ import { jourIso, jourLisible, jourNumerique } from "@/lib/jour";
 import {
   LIBELLES_MOYEN,
   MOYENS_PROPOSES,
+  acomptesACocher,
+  moyenEnTete,
   especesAuDelaDuPlafond,
   estAcquittee,
-  montantAcompteDuDevis,
+  montantDuReglementRecu,
   netAPayer,
   nomAcompte,
   tamponAcquittee,
@@ -26,27 +31,33 @@ import { ZoneQuiGrandit } from "../devis-complet/ChampsDuDevis";
 import { chiffreLisible } from "@/lib/chiffre-saisi";
 import {
   basculerAcquitteeAction,
+  cocherAcompteAction,
   majReglementRecuAction,
   poserReglementRecuAction,
   retirerReglementRecuAction,
   type ResultatReglements,
 } from "./actions";
-import { enCapitale } from "@/lib/capitale";
 
 /**
  * ─── LES RÈGLEMENTS REÇUS, SUR LA FACTURE — sa planche du 14 septembre 2026 ─
  *
  * Quatre colonnes centrées : l'acompte et sa date, le moyen, le numéro du
  * chèque, le montant. *« Chaque montant perçu avant la fin du chantier est un
- * acompte »* : le rang dit le taux du devis — « Acompte 30 % », « Acompte
- * 50 % » proposé d'office avec ce qui tombe ce jour-là —, puis « Acompte »
- * tout court. « Chèque » est déjà écrit ; on le touche pour choisir virement,
- * espèces, carte ; seul un chèque a sa case pour le numéro.
+ * acompte »* : celui qui EST un acompte du devis porte son taux (« Acompte
+ * 30 % », `nomAcompte`), un autre s'appelle « Acompte » tout court. On touche
+ * le moyen pour le changer ; seul un chèque a sa case pour le numéro.
  *
  * Puis le net à payer — ce que le papier écrit, par les mêmes fonctions
  * (`src/lib/acomptes-facture.ts`) —, et sous lui « Facture acquittée » :
  * allumé, le solde est compté reçu à la date du jour ; il s'allume seul quand
  * les règlements couvrent tout.
+ *
+ * **Les acomptes du devis arrivent DÉCOCHÉS** (sa demande du 17 décembre
+ * 2026, la feuille A de sa planche `appli/soignee/facture-acompte-a-cocher.html`) :
+ * un rond vide, leur moment, et le net à payer entier. Le rond demande le
+ * moyen sur une feuille ; touché, l'acompte est reçu. Un second appui le
+ * décoche. « Règlement reçu » ne les propose plus : il posait l'acompte comme
+ * reçu dès l'appui, et c'était sa capture.
  *
  * **Un chiffre touché est sélectionné en entier** : on tape, l'ancien part.
  */
@@ -92,8 +103,9 @@ export default function ReglementsRecus({
   carte?: boolean;
   /**
    * **La facture est partie** : « Facture acquittée » note alors le solde au
-   * relevé de TVA, avec le moyen qu'il touche (sa demande du 23 octobre 2026,
-   * `appli/facture-acquittee.html`).
+   * relevé de TVA (sa demande du 23 octobre 2026,
+   * `appli/facture-acquittee.html`). Partie ou non, avec le moyen qu'il touche
+   * (20 décembre 2026).
    *
    * L'interrupteur était fermé sur une facture arrêtée depuis le 22 septembre ;
    * l'assurance d'un client qui réclame la facture acquittée l'a rouvert, et
@@ -106,36 +118,55 @@ export default function ReglementsRecus({
   const [reglements, setReglements] = useState(initiaux);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
-  /** Sur une facture partie, l'appui demande d'abord comment le client a payé. */
-  const [choixDuMoyen, setChoixDuMoyen] = useState(false);
 
   const net = netAPayer(ttcApresAvoirs(totalTtc, avoirs), reglements);
   const acquittee = estAcquittee(totalTtc, reglements);
+  // Un acompte se perçoit avant la facture : partie, ce qui arrive se note
+  // depuis Terminés, et ses règlements ne se touchent plus ici.
+  const aCocher = emise ? [] : acomptesACocher(promesseDuDevis, totalTtc, reglements);
+  const aRecevoir = montantDuReglementRecu(totalTtc, reglements, aCocher);
+  /** Ce dont la feuille demande le moyen, et la tuile touchée. */
+  const [enChoix, setEnChoix] = useState<ANoter | null>(null);
+  const [moyenTouche, setMoyenTouche] = useState<MoyenDePaiement | null>(null);
   /** L'interrupteur se montre allumé dès l'appui, pendant qu'il choisit le moyen. */
-  const allume = acquittee || choixDuMoyen;
+  const allume = acquittee || enChoix?.solde === true;
   /** Le mot du papier, mot pour mot : « Acquittée le 21/09/2026 ». */
   const tampon = tamponAcquittee(totalTtc, reglements);
 
-  async function appliquer(promesse: Promise<ResultatReglements>) {
+  /** Rend vrai quand le serveur a fait le geste ; refusé, le refus est sous ses yeux. */
+  async function appliquer(promesse: Promise<ResultatReglements>): Promise<boolean> {
     setEnCours(true);
     setErreur(null);
     const r = await promesse;
     setEnCours(false);
-    if (r.succes) {
-      setReglements(r.reglements);
-      auChangement?.(r.reglements);
-    } else setErreur(r.erreur);
+    if (!r.succes) {
+      setErreur(r.erreur);
+      return false;
+    }
+    setReglements(r.reglements);
+    auChangement?.(r.reglements);
+    return true;
+  }
+
+  /** La feuille s'ouvre sans le refus d'un geste d'avant, et se ferme avec le sien. */
+  function choisir(aNoter: ANoter | null) {
+    setErreur(null);
+    setEnChoix(aNoter);
   }
 
   function ajouter() {
-    // Le rang suivant du devis, avec son montant d'office ; au-delà, rien
-    // n'est proposé — le chiffre est à lui.
-    const dOffice = montantAcompteDuDevis(reglements.length, promesseDuDevis);
-    const reste = netAPayer(totalTtc, reglements);
-    const montant = dOffice && Number(dOffice) <= Number(reste) ? dOffice : reste;
     void appliquer(
-      poserReglementRecuAction(factureId, { date: jourIso(new Date()), montant, moyen: "cheque", numero: null })
+      poserReglementRecuAction(factureId, { date: jourIso(new Date()), montant: aRecevoir, moyen: "cheque", numero: null })
     );
+  }
+
+  // La tuile touchée se remplit le temps que le serveur réponde ; la feuille
+  // se referme sur la réponse, ou garde le refus sous les yeux.
+  async function noter(aNoter: ANoter, moyen: MoyenDePaiement) {
+    setMoyenTouche(moyen);
+    const fait = await appliquer(aNoter.noter(moyen));
+    setMoyenTouche(null);
+    if (fait) setEnChoix(null);
   }
 
   // Seul ce qu'il a changé part : le serveur le pose sur la ligne telle qu'elle
@@ -158,7 +189,7 @@ export default function ReglementsRecus({
         Règlements reçus
       </p>
 
-      {reglements.length > 0 && (
+      {reglements.length + aCocher.length > 0 && (
         <div className="-mx-2 grid items-center gap-x-1 text-center" style={{ gridTemplateColumns: COLONNES }}>
           <span />
           <span />
@@ -168,14 +199,21 @@ export default function ReglementsRecus({
         </div>
       )}
 
-      {reglements.map((g, i) => (
+      {reglements.map((g) => (
         <div
           key={g.id}
           data-atlas="reglement-recu"
           className="-mx-2 grid items-center gap-x-1 py-2 text-center text-[14px]"
           style={{ gridTemplateColumns: COLONNES, borderBottom: `1px solid ${colors.lineSoft}`, color: colors.ink }}
         >
-          {fige ? (
+          {g.acompteRang !== null && !emise ? (
+            <RondDeLAcompte
+              coche
+              nom={nomAcompte(g, promesseDuDevis.acomptes)}
+              eteint={enCours}
+              onClick={() => void appliquer(retirerReglementRecuAction(g.id))}
+            />
+          ) : fige ? (
             <span />
           ) : (
             <button
@@ -203,13 +241,13 @@ export default function ReglementsRecus({
                 acomptes : *« faut que je puisse écrire ce que c'est »*. Vidé,
                 le champ rend la proposition plutôt qu'un blanc. */}
             {fige ? (
-              <span data-atlas="nom-acompte">{nomAcompte(reglements, i, promesseDuDevis.acomptes)}</span>
+              <span data-atlas="nom-acompte">{nomAcompte(g, promesseDuDevis.acomptes)}</span>
             ) : (
               <NomDuReglement
                 // La proposition change aussi (« Solde » à l'acquittement) :
                 // elle fait partie de la clé, sans quoi le champ la garderait.
-                key={`${g.libelle ?? ""}|${nomAcompte(reglements, i, promesseDuDevis.acomptes)}`}
-                propose={nomAcompte(reglements, i, promesseDuDevis.acomptes)}
+                key={`${g.libelle ?? ""}|${nomAcompte(g, promesseDuDevis.acomptes)}`}
+                propose={nomAcompte(g, promesseDuDevis.acomptes)}
                 auFini={(ecrit, propose) => {
                   if (ecrit !== propose) corriger(g, { libelle: ecrit || null });
                 }}
@@ -255,7 +293,7 @@ export default function ReglementsRecus({
             >
               {MOYENS_PROPOSES.map((m) => (
                 <option key={m} value={m}>
-                  {enCapitale(LIBELLES_MOYEN[m])}
+                  {moyenEnTete(m)}
                 </option>
               ))}
             </select>
@@ -305,6 +343,68 @@ export default function ReglementsRecus({
         </div>
       ))}
 
+      {aCocher.map((a) => (
+        <div
+          key={a.rang}
+          data-atlas="acompte-a-cocher"
+          className="-mx-2 grid items-center gap-x-1 py-2 text-center text-[14px]"
+          style={{ gridTemplateColumns: COLONNES, borderBottom: `1px solid ${colors.lineSoft}`, color: colors.ink }}
+        >
+          <RondDeLAcompte
+            coche={false}
+            nom={a.nom}
+            eteint={enCours}
+            onClick={() =>
+              choisir({ nom: a.nom, montant: a.montant, solde: false, noter: (m) => cocherAcompteAction(factureId, a.rang, m) })
+            }
+          />
+          <span className="break-words leading-tight [text-wrap:balance]">
+            <span data-atlas="nom-acompte">{a.nom}</span>
+            <small className="block text-[12px]" style={{ color: colors.muted }}>
+              {a.moment}
+            </small>
+          </span>
+          <span />
+          <span />
+          <span className="whitespace-nowrap text-right">{enEuros(a.montant)}</span>
+        </div>
+      ))}
+
+      {/* ─── LA FEUILLE DU MOYEN, LA A — son choix du 19 décembre 2026 ────────
+          *« Fait qlqc de plus jolie pour choisir le mode de règlement »*, puis
+          *« Très bien code ça »* devant la planche. Quatre tuiles avec leur
+          dessin, dans la coquille de toutes les feuilles (`BottomSheet`).
+          **Le solde y passe aussi** : celui d'une facture partie, sa réponse
+          du 19 décembre 2026, *« oui même tuile »* (les pastilles de « Facture
+          acquittée » étaient le seul autre choix du moyen de l'écran) ; celui
+          d'un brouillon, *« met les 4 tuiles ici aussi »*, le 20 décembre. */}
+      <BottomSheet open={enChoix !== null} onBackdropClick={() => choisir(null)}>
+        {enChoix && (
+          <div data-atlas="feuille-du-moyen">
+            <p className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
+              {enChoix.nom}
+            </p>
+            <p className="mb-5 mt-1.5 text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }}>
+              {enEuros(enChoix.montant)}, reçu aujourd’hui
+            </p>
+            <TuilesDuMoyen touche={moyenTouche} eteintes={enCours} onChoisir={(m) => void noter(enChoix, m)} />
+            {erreur && (
+              <p role="alert" className="mt-3 text-[13px]" style={{ color: colors.alert }}>
+                {erreur}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => choisir(null)}
+              className="mt-3 block min-h-[48px] w-full text-[15px] font-medium"
+              style={{ color: colors.inkSoft }}
+            >
+              Annuler
+            </button>
+          </div>
+        )}
+      </BottomSheet>
+
       {avoirs.map((a) => (
         <a
           key={a.id}
@@ -338,7 +438,7 @@ export default function ReglementsRecus({
             icone="euro"
             libelle="Règlement reçu"
             repere="poser-reglement"
-            eteinte={enCours || Number(net) <= 0}
+            eteinte={enCours || Number(aRecevoir) <= 0}
             onClick={ajouter}
           />
         </div>
@@ -348,7 +448,8 @@ export default function ReglementsRecus({
           espèces déjà notées sur la facture qui dépassent, ou non. */}
       {especesAuDelaDuPlafond("especes", 0, reglements) && <PlafondDesEspeces marge="mt-3" />}
 
-      {erreur && (
+      {/* Feuille ouverte, le refus est dans la feuille : une fois suffit. */}
+      {erreur && enChoix === null && (
         <p role="alert" data-atlas="refus-reglement" className="mt-2 text-[13px]" style={{ color: colors.alert }}>
           {erreur}
         </p>
@@ -392,9 +493,19 @@ export default function ReglementsRecus({
           aria-label="Facture acquittée"
           data-atlas="facture-acquittee"
           disabled={enCours}
+          // **Le moyen se touche, il ne se suppose pas**, partie ou non (sa
+          // réponse du 20 décembre 2026, « met les 4 tuiles ici aussi ») : le
+          // relevé de TVA et le PDF lisent ce règlement, un « virement » posé
+          // d'office sur un chèque serait une donnée inventée (`CLAUDE.md` §4).
           onClick={() => {
-            if (emise && !acquittee) setChoixDuMoyen(!choixDuMoyen);
-            else void appliquer(basculerAcquitteeAction(factureId, !acquittee));
+            if (!acquittee) {
+              choisir({
+                nom: nomAcompte({ solde: true, libelle: null, acompteRang: null }, promesseDuDevis.acomptes),
+                montant: net,
+                solde: true,
+                noter: (m) => basculerAcquitteeAction(factureId, true, m),
+              });
+            } else void appliquer(basculerAcquitteeAction(factureId, false));
           }}
           className="relative h-7 w-[46px] flex-none rounded-full"
           style={{ backgroundColor: allume ? colors.rust : colors.line }}
@@ -405,28 +516,6 @@ export default function ReglementsRecus({
           />
         </button>
       </div>
-      {/* **Le moyen se touche, il ne se suppose pas.** Le relevé de TVA lit ce
-          règlement : un « virement » posé d'office sur un chèque serait une
-          donnée inventée (`CLAUDE.md` §4). Le solde part au premier appui. */}
-      {emise && choixDuMoyen && !acquittee && (
-        <div className="mt-3 flex flex-wrap gap-2" data-atlas="moyen-du-solde">
-          {MOYENS_PROPOSES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              disabled={enCours}
-              onClick={() => {
-                setChoixDuMoyen(false);
-                void appliquer(basculerAcquitteeAction(factureId, true, m));
-              }}
-              className="rounded-full px-4 py-2 text-[15px]"
-              style={{ backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
-            >
-              {enCapitale(LIBELLES_MOYEN[m])}
-            </button>
-          ))}
-        </div>
-      )}
       {/* ─── « ACQUITTÉE LE 21/09/2026 », EN OR ET DANS UN CADRE ─────────────
           **Sa correction du 21 septembre 2026, planche en main :** *« mets
           facture acquittée en doré, comme sur la facture »*, puis, devant le
@@ -480,3 +569,38 @@ function NomDuReglement({ propose, auFini }: { propose: string; auFini: (ecrit: 
 }
 
 const styleEntete = { fontSize: 9.5, letterSpacing: "0.2em", textTransform: "uppercase" as const, fontWeight: 500 };
+
+/**
+ * Ce que la feuille du moyen note : un acompte du devis, ou le solde d'une
+ * facture partie. Son nom et son montant s'y lisent ; `solde` tient
+ * l'interrupteur allumé le temps du choix.
+ */
+type ANoter = {
+  nom: string;
+  montant: string;
+  solde: boolean;
+  noter: (moyen: MoyenDePaiement) => Promise<ResultatReglements>;
+};
+
+/**
+ * LE ROND D'UN ACOMPTE DU DEVIS : vide, il n'est pas reçu ; plein, il l'est.
+ * Le rond fait 22 px, la colonne aussi ; la zone touchable déborde de 11 px
+ * tout autour, pour un doigt (44 px).
+ */
+function RondDeLAcompte({ coche, nom, eteint, onClick }: { coche: boolean; nom: string; eteint: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={coche}
+      aria-label={`${nom} reçu`}
+      data-atlas="rond-acompte"
+      disabled={eteint}
+      onClick={onClick}
+      className="relative flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors duration-150 before:absolute before:-inset-[11px] before:content-['']"
+      style={coche ? { backgroundColor: colors.plein, color: surPlein } : { boxShadow: `inset 0 0 0 1.5px ${colors.ink}` }}
+    >
+      {coche && <IconeTrait nom="coche" taille={14} epaisseur={2.6} />}
+    </button>
+  );
+}

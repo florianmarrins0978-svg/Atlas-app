@@ -25,6 +25,7 @@ import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import TransmettreLaFacture from "./TransmettreLaFacture";
 import ReglementsRecus from "./ReglementsRecus";
+import AcomptesDuChantier from "@/app/planning/AcomptesDuChantier";
 import { majTitreFactureAction } from "./actions";
 import { empreinteDesReglements, estAcquittee, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { ReglementEnregistre } from "@/server/repositories/paiements-facture";
@@ -659,6 +660,14 @@ export default function FactureClient({
   if (!initialFacture) {
     return (
       <div className="mt-5 flex flex-col gap-3 px-[22px]">
+        {/* Les acomptes reçus en cours de chantier se notent encore ici, avant
+            que la facture ne les prenne : un chantier rangé dans Terminés
+            mène à cette page, pas au planning (sa réponse du 20 décembre
+            2026). Un bloc à lui, pour que l'espace de la colonne ne sépare
+            pas la ligne de sa liste. */}
+        <div>
+          <AcomptesDuChantier chantierId={chantierId} deplieDAbord />
+        </div>
         <div className="rounded-[6px] px-5 py-6" style={{ backgroundColor: colors.card }}>
           <p className="text-center text-[15px]" style={{ color: colors.ink }}>
             Le chantier est réalisé ?

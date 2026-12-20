@@ -1956,9 +1956,11 @@ export const acomptesDevis = pgTable(
     devisId: uuid("devis_id")
       .notNull()
       .references(() => devis.id, { onDelete: "cascade" }),
-    /** 1 à la signature, 2 à mi-parcours, 3 à l'avancement. */
+    /** 1 à la signature, 2 à mi-parcours, 3 à l'avancement ; au-delà, son mot (migration 0239). */
     rang: smallint("rang").notNull(),
     tauxCumule: numeric("taux_cumule", { precision: 5, scale: 2 }).notNull(),
+    /** Le moment qu'il a écrit, d'office au-delà du troisième (`momentAcompte`). */
+    moment: text("moment"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("acomptes_devis_unique").on(t.devisId, t.rang)]
@@ -3044,7 +3046,21 @@ export const paiementsFacture = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     entrepriseId: uuid("entreprise_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /**
+     * La facture qu'il règle. `null` : un acompte noté sur son chantier avant
+     * que la facture existe (migration 0238) ; elle s'y pose quand la facture
+     * naît (`porterLesAcomptesNotes`). L'un de `factureId` et `chantierId` est
+     * toujours là.
+     */
+    factureId: uuid("facture_id"),
+    /**
+     * Le chantier où cet acompte a été noté, au fil des travaux (migration
+     * 0238, sa demande du 19 décembre 2026 : « Si c'est un chantier qui dure
+     * sur 6 mois, il faut pouvoir noter tous les acomptes »). Il le garde une
+     * fois la facture née : c'est là qu'il l'a noté. `null` : un règlement
+     * noté sur une facture.
+     */
+    chantierId: uuid("chantier_id"),
     /** Date civile : c'est elle qui décide du mois ou du trimestre déclaré. */
     datePaiement: date("date_paiement").notNull(),
     montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
@@ -3070,6 +3086,17 @@ export const paiementsFacture = pgTable(
      */
     solde: boolean("solde").notNull().default(false),
     origine: text("origine", { enum: ["saisi", "reprise", "banque"] }).notNull().default("saisi"),
+    /**
+     * L'acompte du devis que ce règlement EST (migration 0237) : son rang, 1 à
+     * la signature, 2 à mi-parcours, 3 à l'avancement. Il fait son nom
+     * (« Acompte 30 % », `nomAcompte`) et le coche sur la facture.
+     *
+     * `null` : un règlement qui n'est pas un acompte du devis, le solde, des
+     * arrhes, ce que pose « Règlement reçu ». Le nom se déduisait de la place
+     * dans la liste : décocher le premier de deux acomptes aurait donné au
+     * second le nom du premier.
+     */
+    acompteRang: smallint("acompte_rang"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -3098,6 +3125,8 @@ export const reglementsRetires = pgTable(
     libelle: text("libelle"),
     solde: boolean("solde").notNull().default(false),
     origine: text("origine", { enum: ["saisi", "reprise", "banque"] }).notNull(),
+    /** L'acompte du devis qu'il était (migration 0237) : « Remettre » le rend tel quel. */
+    acompteRang: smallint("acompte_rang"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     retireLe: timestamp("retire_le", { withTimezone: true }).notNull().defaultNow(),
     retirePar: uuid("retire_par"),
@@ -3120,7 +3149,8 @@ export const journalDesPaiements = pgTable(
     rang: bigint("rang", { mode: "number" }).notNull(),
     geste: text("geste", { enum: ["repris", "ajoute", "modifie", "retire"] }).notNull(),
     paiementId: uuid("paiement_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /** `null` : un acompte noté sur son chantier, avant sa facture (migration 0238). */
+    factureId: uuid("facture_id"),
     datePaiement: date("date_paiement").notNull(),
     montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
     moyen: text("moyen"),

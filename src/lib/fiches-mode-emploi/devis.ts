@@ -231,9 +231,9 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     intitule: "Demander un acompte sur le devis",
     motsCles: ["acompte", "avance", "arrhes", "paiement", "echeance", "pourcentage", "commande", "commencer"],
     geste: "Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire.",
-    reserve: "Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Le bouton disparaît quand il n'y a plus d'acompte à poser.",
+    reserve: "Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Après le troisième, vous écrivez quand il est versé, par exemple « à la pose des fenêtres ». Le bouton disparaît quand le devis est réglé en entier.",
     source: DC,
-    preuves: ['libelle="Ajouter un acompte"', "Ajouter l’acompte", "momentAcompte(acompteAProposer.rang)"],
+    preuves: ['libelle="Ajouter un acompte"', "Ajouter l’acompte", "momentAcompte(acompteAProposer.rang)", 'exemple: "à la pose des fenêtres"'],
     ailleurs: [
       { source: "src/app/chantiers/[id]/devis-complet/LigneAcompte.tsx", preuves: ["Retirer l'acompte "] },
       { source: "src/lib/acomptes-devis.ts", preuves: ["Reste à régler après acompte"] },

@@ -5,8 +5,15 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
-import { terminerChantier, emettreFacture } from "../src/server/repositories/factures";
-import { basculerAcquittee } from "../src/server/repositories/paiements-facture";
+import {
+  ajouterLigneDeFacture,
+  emettreFacture,
+  majLigneDeFacture,
+  terminerChantier,
+} from "../src/server/repositories/factures";
+import { estAcquittee } from "../src/lib/acomptes-facture";
+import { basculerAcquittee, factureEnBrouillon as brouillonCalcule } from "../src/server/repositories/paiements-facture";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import {
   creerEnvoiFacture,
   dernierEnvoiFacture,
@@ -59,6 +66,12 @@ async function contexte(suffixe: string): Promise<Ctx> {
 }
 
 async function factureEmise(ctx: Ctx) {
+  const facture = await factureEnBrouillon(ctx);
+  await emettreFacture(ctx, facture.id);
+  return facture;
+}
+
+async function factureEnBrouillon(ctx: Ctx) {
   const client = await clientsRepo.creerClient(ctx, { nom: "M. Lala", telephone: "0612345678" });
   const chantier = await chantiersRepo.creerChantier(ctx, {
     nom: "Chez M. Lala",
@@ -68,9 +81,7 @@ async function factureEmise(ctx: Ctx) {
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de platanes", "100.00");
   const brouillon = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   await devisRepo.envoyerDevis(ctx, brouillon.id);
-  const facture = await terminerChantier(ctx, chantier.id);
-  await emettreFacture(ctx, facture.id);
-  return facture;
+  return terminerChantier(ctx, chantier.id);
 }
 
 const texte = (octets: Uint8Array) => texteDuPdf(octets).replace(/\s+/g, " ");
@@ -160,6 +171,56 @@ async function main() {
     const pdf = await pdfFactureParJeton(r.jeton);
     assert.ok(pdf);
     assert.match(texte(pdf.octets), /virement du \d{2}\/\d{2}\/\d{4}, 120,00/);
+  });
+
+  // **Avant l'envoi aussi, le moyen se touche** — sa réponse du 20 décembre
+  // 2026 : *« 2 oui met les 4 tuiles ici aussi »*. Le brouillon écrivait
+  // « virement » d'office, que le PDF imprime dans « Montants versés ».
+  await test("sur un brouillon, l'interrupteur demande le moyen, refuse ce qui n'est pas une tuile, et note celui touché", async () => {
+    const ctxB = await contexte("brouillon");
+    const brouillon = await factureEnBrouillon(ctxB);
+    const sans = await basculerAcquittee(ctxB, brouillon.id, true, aujourdHui);
+    assert.equal(sans.ok, false, "un solde a été noté sans moyen de paiement, sur un brouillon");
+    const faux = await basculerAcquittee(ctxB, brouillon.id, true, aujourdHui, "bitcoin" as never);
+    assert.equal(faux.ok, false, "un moyen qui n'est pas une tuile a été noté");
+    const r = await basculerAcquittee(ctxB, brouillon.id, true, aujourdHui, "especes");
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+    assert.equal(r.reglements.length, 1);
+    assert.equal(r.reglements[0].moyen, "especes", "le brouillon a noté un autre moyen que celui touché");
+    assert.equal(r.reglements[0].solde, true);
+  });
+
+  // La feuille s'ouvre dès que l'interrupteur est éteint : un brouillon déjà
+  // soldé dont une ligne monte ensuite s'éteint (le net n'est plus nul), et la
+  // tuile touchée doit noter ce qui reste, sinon la feuille demande le moyen
+  // puis le jette sans un mot (revue du 20 décembre 2026).
+  await test("un brouillon soldé dont le total monte : rallumer note le reste, avec le moyen touché", async () => {
+    const ctxM = await contexte("monte");
+    const brouillon = await factureEnBrouillon(ctxM);
+    const premier = await basculerAcquittee(ctxM, brouillon.id, true, aujourdHui, "especes");
+    assert.ok(premier.ok, premier.ok ? "" : premier.raison);
+    const ligne = await ajouterLigneDeFacture(ctxM, brouillon.id);
+    assert.ok(ligne.ok, ligne.ok ? "" : ligne.raison);
+    await majLigneDeFacture(ctxM, brouillon.id, ligne.ligne.id, { libelle: "Évacuation", quantite: "1", prixUnitaire: "50" });
+    // Le total d'un brouillon se calcule depuis ses lignes (`totauxAvecReduction`) :
+    // la colonne n'est qu'un point de départ, le même calcul que le dépôt fait foi.
+    const total = async () => {
+      const g = await withEntreprise(ctxM.utilisateurId, ctxM.entrepriseId, (tx) => brouillonCalcule(tx, brouillon.id));
+      assert.ok(g.ok);
+      return g.facture.totalTtc;
+    };
+    assert.equal(estAcquittee(await total(), premier.reglements), false, "le total n'a pas monté : le cas ne mesure rien");
+    const r = await basculerAcquittee(ctxM, brouillon.id, true, aujourdHui, "cheque");
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+    assert.equal(estAcquittee(await total(), r.reglements), true, "la tuile touchée n'a rien noté : la facture n'est pas acquittée");
+    assert.deepEqual(
+      r.reglements.filter((g) => g.solde).map((g) => g.moyen).sort(),
+      ["cheque", "especes"],
+      "le reste n'a pas le moyen touché"
+    );
+    const eteinte = await basculerAcquittee(ctxM, brouillon.id, false, aujourdHui);
+    assert.ok(eteinte.ok);
+    assert.equal(eteinte.reglements.length, 0, "éteindre a laissé un solde");
   });
 
   await test("le lien d'une entreprise n'ouvre pas l'exemplaire d'une autre", async () => {

@@ -16,7 +16,6 @@ import {
   lignesFacture,
   parametresChiffrage,
   acomptesDevis,
-  paiementsFacture,
   avoirs,
   contratsEntretien,
   creneauxChantier,
@@ -26,6 +25,7 @@ import type { AcompteDevis } from "../../lib/acomptes-devis";
 import { refusDesReglementsAuDelaDuTotal, type ReglementRecu } from "../../lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
+import { porterLesAcomptesNotes } from "./paiements-facture";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
@@ -61,7 +61,7 @@ import {
   entreesDuReleve,
   type Exigibilite,
 } from "../../lib/exigibilite-tva";
-import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente } from "./paiements-facture";
+import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente, lireReglements } from "./paiements-facture";
 import {
   consigneDuLibelle,
   ibanSansEspace,
@@ -781,6 +781,10 @@ async function poserLaFactureBrouillon(
   if (lignes.length > 0) {
     await tx.insert(lignesFacture).values(lignesAPoser(ctx.entrepriseId, facture.id, lignes, sans));
   }
+  // Les acomptes notés au fil du chantier deviennent ses règlements en
+  // naissant (sa demande du 19 décembre 2026) : par devis, contrat ou
+  // facture directe, chaque facture d'un chantier naît ici.
+  await porterLesAcomptesNotes(tx, facture, chantierId);
 
   await tx
     .update(chantiers)
@@ -2236,7 +2240,7 @@ export async function complementsDeLaFacture(
     : [];
   const acomptes = f.devisId
     ? await tx
-        .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule })
+        .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule, moment: acomptesDevis.moment })
         .from(acomptesDevis)
         .where(eq(acomptesDevis.devisId, f.devisId))
         .orderBy(asc(acomptesDevis.rang))
@@ -2254,26 +2258,14 @@ export async function complementsDeLaFacture(
   } else {
     conditionsReglees = await conditionsDesReglages(tx, entrepriseId);
   }
-  const paiements = await tx
-    .select()
-    .from(paiementsFacture)
-    .where(eq(paiementsFacture.factureId, f.id))
-    .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt));
   return {
     numeroDevis: d ? numeroDuDevisSurLePapier(d.numeroCommercial, d.numeroVersion) : null,
     acomptesDuDevis: acomptes,
     conditionsReglees,
-    reglements: paiements.map((p) => ({
-      id: p.id,
-      date: p.datePaiement,
-      montant: p.montant,
-      moyen: p.moyen,
-      numero: p.numero,
-      solde: p.solde,
-      // Le mot qu'il a écrit part sur le PDF : c'est `nomAcompte` qui décide,
-      // ici comme à l'écran (migration 0098).
-      libelle: p.libelle,
-    })),
+    // La lecture de l'écran, la seule (`lireReglements`) : le papier en
+    // recopiait les colonnes une à une, et l'acompte qu'est chaque règlement
+    // (migration 0237) n'y serait arrivé qu'à condition d'y penser deux fois.
+    reglements: await lireReglements(tx, f.id),
   };
 }
 

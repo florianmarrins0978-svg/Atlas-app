@@ -31,6 +31,7 @@ import {
   type PieceDuClient,
   type TraceDuClient,
 } from "@/lib/documents-du-client";
+import { surUneFacture } from "../../lib/acomptes-du-chantier";
 
 /**
  * Tout ce que l'application sait d'un client, en une lecture.
@@ -421,7 +422,7 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
     }
 
     const parFacture = new Map<string, { date: string; montant: string }[]>();
-    for (const p of paiements) {
+    for (const p of paiements.filter(surUneFacture)) {
       const liste = parFacture.get(p.factureId) ?? [];
       liste.push({ date: p.datePaiement, montant: p.montant });
       parFacture.set(p.factureId, liste);
@@ -790,7 +791,7 @@ export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
     for (const f of sesFactures) noter(`facture:${clientDuChantier.get(f.chantierId) ?? ""}`, f.dateEmission);
 
     const parFacture = new Map<string, { date: string; montant: string }[]>();
-    for (const p of paiements) {
+    for (const p of paiements.filter(surUneFacture)) {
       const liste = parFacture.get(p.factureId) ?? [];
       liste.push({ date: p.datePaiement, montant: p.montant });
       parFacture.set(p.factureId, liste);

@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import IconeTrait, { type NomIcone } from "@/components/atlas/IconeTrait";
+import IconeTrait, { ICONE_DU_MOYEN } from "@/components/atlas/IconeTrait";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import RubanGlissant, { CASE_DU_RUBAN } from "@/components/atlas/RubanGlissant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros, enMontant } from "@/lib/euros";
-import { especesAuDelaDuPlafond, LIBELLES_MOYEN, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import { especesAuDelaDuPlafond, moyenEnTete, type MoyenDePaiement, type MoyenPropose } from "@/lib/acomptes-facture";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { recuLePaiementAction } from "../actions";
-import { enCapitale } from "@/lib/capitale";
 
 /**
  * LE RUBAN « COMMENT » — sa planche du 2 novembre 2026, où il a répondu
@@ -25,12 +24,7 @@ import { enCapitale } from "@/lib/capitale";
  * l'accepte, mais c'est le nom d'un règlement sans moyen (« règlement »), et
  * aucun écran ne l'a jamais proposé au doigt.
  */
-const RUBAN: readonly { moyen: MoyenDePaiement; icone: NomIcone }[] = [
-  { moyen: "virement", icone: "banque" },
-  { moyen: "cheque", icone: "crayon" },
-  { moyen: "especes", icone: "euro" },
-  { moyen: "carte", icone: "carte" },
-];
+const RUBAN: readonly MoyenPropose[] = ["virement", "cheque", "especes", "carte"];
 
 /** Les rubriques de la planche : petites capitales, gris doux. */
 const rubrique = "mb-2.5 block text-[13px] font-semibold uppercase";
@@ -80,7 +74,7 @@ export default function PaiementClient({
   // par la phrase d'une case vide. Quitté, il se dit à la place de l'erreur,
   // et la case reprend ce qu'elle portait en y entrant (`useCaseQuiRefuse`).
   const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireUnMontantTape, dire: setErreur });
-  const rang = Math.max(0, RUBAN.findIndex((r) => r.moyen === moyen));
+  const rang = Math.max(0, RUBAN.findIndex((m) => m === moyen));
 
   async function noter() {
     setEnCours(true);
@@ -110,7 +104,7 @@ export default function PaiementClient({
         Comment
       </p>
       <RubanGlissant nombre={RUBAN.length} rang={rang} aria-labelledby="paiement-comment" repere="paiement-moyen">
-        {RUBAN.map(({ moyen: m, icone }) => {
+        {RUBAN.map((m) => {
           const pris = m === moyen;
           return (
             <button
@@ -123,9 +117,9 @@ export default function PaiementClient({
               data-atlas={`paiement-moyen-${m}`}
             >
               <span className="transition-colors duration-200 motion-reduce:transition-none" style={{ color: pris ? colors.or : undefined }}>
-                <IconeTrait nom={icone} taille={22} />
+                <IconeTrait nom={ICONE_DU_MOYEN[m]} taille={22} />
               </span>
-              {enCapitale(LIBELLES_MOYEN[m])}
+              {moyenEnTete(m)}
             </button>
           );
         })}

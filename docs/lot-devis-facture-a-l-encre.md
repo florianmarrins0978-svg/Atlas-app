@@ -12,6 +12,14 @@ posés ensemble sur `main` à jour. Jouée une première fois : un rouge que
 `main` n'avait pas, une course de la suite elle-même, mesurée sur `main` aussi
 et corrigée dans la suite ; puis rejouée (« Les suites jouées »).**
 
+**Revu le 18 décembre, après livraison, sur sa réponse :** l'exemple d'une
+case vide reste pâle (*« Oui ils doivent rester pâle »*). Ce document dit ce
+qui a été livré le 17 ; le retour au gris est un lot à part,
+`docs/lot-exemples-pales.md`. Ce lot-là a appris que la suite de l'encre
+lisait une couleur par ses chiffres et prenait une couleur rendue en
+`oklab(…)` pour du noir : rejouée en peignant chaque couleur sur une toile
+d'un pixel, elle n'a trouvé aucun autre gris que l'exemple du titre.
+
 ## La demande
 
 > « Autre chose, pour la facture et le devis il faut que tout soit écrit en noir minimum rien en gris si c pas le cas il faut corriger avec les même règles obligatoire »
@@ -168,7 +176,7 @@ Aucun code ne compensait le gris : il n'y avait pas de couche à retirer.
 
 | | Qui |
 |---|---|
-| l'exemple d'une case vide en noir italique peut se lire comme une case remplie (« Titre (optionnel) », la note du chantier). S'il le préfère pâle, une ligne de `globals.css` le rend | lui |
+| ~~l'exemple d'une case vide en noir italique peut se lire comme une case remplie~~. Sa réponse du 18 décembre : *« Oui ils doivent rester pâle »*. Rendu pâle dans son propre lot (`docs/lot-exemples-pales.md`) : il a fallu deux variables à lui, la pièce réécrit le gris que l'exemple lisait | tranché |
 | la barre du bas reste grise : elle est la même sur tous les écrans | lui, sur une planche |
 | la feuille d'envoi du devis (`MoisCharge.tsx:486, 725`) écrit pâles les initiales du samedi et du dimanche, et les jours passés et de fin de semaine : un état du jour, dans un composant partagé | lui, sur une planche |
 | dans `ChoixCanal`, l'onglet actif ne se distingue plus que par son trait d'or | lui, à regarder |

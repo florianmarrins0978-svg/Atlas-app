@@ -17,6 +17,7 @@ import {
   prestations,
   propositionsIa,
   messagesAssistant,
+  paiementsFacture,
   piecesImportees,
 } from "../db/schema";
 import { dossiersDuClientDans, oublierDesDossiersDans } from "./dossiers-arrosage";
@@ -24,7 +25,8 @@ import type { Ctx } from "./context";
 import { genererJeton } from "./envois-devis";
 import { CONSERVATION_LEGALE, motifConservation } from "../retention";
 import { echeanceConservation } from "@/lib/conservation";
-import { jourIso, moisDuJour } from "@/lib/jour";
+import { jourIso, jourNumerique, moisDuJour } from "@/lib/jour";
+import { enEuros } from "@/lib/euros";
 import { deOuD } from "@/lib/contrats-entretien";
 
 // Droits des personnes — voir docs/RGPD.md §5.
@@ -124,7 +126,7 @@ export async function exporterClient(
  * L'écran, qui écrivait « n° » devant, aurait affiché « n° Contrat… ».
  */
 export type PieceConservee = {
-  quoi: "facture" | "devis-accepte" | "contrat-accepte";
+  quoi: "facture" | "acompte-recu" | "devis-accepte" | "contrat-accepte";
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 ». */
   designation: string;
   /** Ce qu'on lui dit, dans ses mots. */
@@ -232,6 +234,28 @@ async function cequiDoitRester(
       jusquAu: echeanceConservation(f.emiseLe ?? maintenant, CONSERVATION_LEGALE.facturesAns)
         .toISOString()
         .slice(0, 10),
+    });
+  }
+
+  // ─── Les ACOMPTES REÇUS avant la facture — dix ans, comme elle ───────────
+  //
+  // Noté au planning (`noterAcompteDuChantier`, migration 0238), un chèque
+  // reçu est de l'argent entré : une pièce comptable, qui se garde comme la
+  // facture qui le reprendra. Sa clé vers le chantier n'a pas de cascade :
+  // sans cette lecture, l'effacement tombait sur elle sans dire ce qui le
+  // retenait. Le chantier reste donc, et l'écran le dit avant.
+  const acomptesRecus = await tx
+    .select({ chantierId: paiementsFacture.chantierId, date: paiementsFacture.datePaiement, montant: paiementsFacture.montant })
+    .from(paiementsFacture)
+    .where(and(inArray(paiementsFacture.chantierId, chantierIds), isNull(paiementsFacture.factureId)))
+    .orderBy(paiementsFacture.datePaiement);
+  for (const a of acomptesRecus) {
+    if (a.chantierId) chantiersAConserver.add(a.chantierId);
+    pieces.push({
+      quoi: "acompte-recu",
+      designation: `${enEuros(a.montant)} du ${jourNumerique(a.date)}`,
+      pourquoi: `Un acompte reçu se conserve ${CONSERVATION_LEGALE.facturesAns} ans.`,
+      jusquAu: echeanceConservation(new Date(`${a.date}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns).toISOString().slice(0, 10),
     });
   }
 

@@ -16,14 +16,15 @@
 
 import assert from "node:assert/strict";
 import {
-  ACOMPTES_MAX,
   MOMENTS_ACOMPTE,
   acompteDOffice,
+  acompteDemandeSonMot,
   acompteSuivantPropose,
   echeancierDevis,
   libelleLigneAcompte,
   modeDeReglement,
   phrasesAcomptes,
+  momentEcritLu,
   phrasesAcomptesDuDevis,
   tauxCumuleValide,
   tauxCumulesBornes,
@@ -136,16 +137,68 @@ cas("jamais sous le cumul d'avant : un 1er à 60 fait proposer 60, pas 50", () =
   assert.deepEqual(acompteSuivantPropose([{ rang: 1, tauxCumule: "60" }], "60"), { rang: 2, tauxCumule: "60" });
 });
 
-cas("plus rien à proposer : trois acomptes, ou un devis déjà à 100 %", () => {
-  assert.equal(ACOMPTES_MAX, 3);
-  assert.equal(
-    acompteSuivantPropose(
-      [{ rang: 1, tauxCumule: "30" }, { rang: 2, tauxCumule: "50" }, { rang: 3, tauxCumule: "75" }],
-      "30"
-    ),
-    null
-  );
+// Sa réponse du 20 décembre 2026 sur la planche « Terminés et le quatrième » :
+// *« La B »*, son mot à lui pour l'acompte d'après le troisième, et *« aucune
+// limite d'acompte »* (19 décembre).
+const TROIS = [
+  { rang: 1, tauxCumule: "30" },
+  { rang: 2, tauxCumule: "50" },
+  { rang: 3, tauxCumule: "75" },
+];
+const FENETRES = "à la pose des fenêtres";
+
+cas("après trois, un quatrième se propose : à mi-chemin de 100, au 5 du dessus", () => {
+  assert.deepEqual(acompteSuivantPropose(TROIS, "30"), { rang: 4, tauxCumule: "90" });
+  const quatre = [...TROIS, { rang: 4, tauxCumule: "90", moment: FENETRES }];
+  assert.deepEqual(acompteSuivantPropose(quatre, "30"), { rang: 5, tauxCumule: "95" });
+  assert.deepEqual(acompteSuivantPropose([...quatre, { rang: 5, tauxCumule: "95", moment: "au carrelage" }], "30"), {
+    rang: 6,
+    tauxCumule: "100",
+  });
+});
+
+cas("seul l'acompte d'après le troisième demande son mot", () => {
+  assert.deepEqual([1, 2, 3, 4, 9].map(acompteDemandeSonMot), [false, false, false, true, true]);
+});
+
+cas("plus rien à proposer : un devis déjà à 100 %", () => {
   assert.equal(acompteSuivantPropose([{ rang: 1, tauxCumule: "100" }], "30"), null);
+});
+
+cas("le quatrième porte son mot : sa ligne, le mode de règlement, son montant", () => {
+  const e = echeancierDevis([...TROIS, { rang: 4, tauxCumule: "90", moment: FENETRES }], TTC);
+  assert.equal(e.lignes[3].moment, FENETRES);
+  assert.equal(libelleLigneAcompte(e.lignes[3]), "Acompte à la pose des fenêtres 90 %");
+  const phrases = phrasesAcomptes(e);
+  assert.equal(
+    phrases[0],
+    "Mode de règlement : 30 % à la signature, 50 % à mi-parcours, 75 % à l'avancement, 90 % à la pose des fenêtres, solde à réception de la facture."
+  );
+  assert.ok(phrases.includes(`Montant à régler à la pose des fenêtres : ${enEuros("426.60")}`), phrases.join(" | "));
+});
+
+cas("un acompte d'avant retiré, son mot remonte avec lui ; les trois premiers suivent leur rang", () => {
+  const e = echeancierDevis(
+    [
+      { rang: 1, tauxCumule: "30" },
+      { rang: 2, tauxCumule: "75" },
+      { rang: 3, tauxCumule: "90", moment: FENETRES },
+    ],
+    TTC
+  );
+  assert.deepEqual(
+    e.lignes.map((l) => l.moment),
+    ["à la signature", "à mi-parcours", FENETRES]
+  );
+});
+
+cas("son mot se lit : espaces resserrés, jamais vide, 60 signes au plus", () => {
+  assert.equal(momentEcritLu("  à la pose   des fenêtres "), FENETRES);
+  assert.equal(momentEcritLu("   "), null);
+  assert.equal(momentEcritLu(""), null);
+  assert.equal(momentEcritLu(null), null);
+  assert.equal(momentEcritLu("x".repeat(60)), "x".repeat(60));
+  assert.equal(momentEcritLu("x".repeat(61)), null);
 });
 
 // ── Les mots : sur l'écran, sur le papier, dans les notes ───────────────────

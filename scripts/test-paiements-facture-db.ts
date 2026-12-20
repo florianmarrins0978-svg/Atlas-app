@@ -211,7 +211,7 @@ async function main() {
     // partie » puis « J'ai reçu le paiement » donnaient deux « Acompte ».
     const nomsDe = async (id: string) => {
       const r = await reglementsRecus(ctx, id);
-      return r.map((_, i) => nomAcompte(r, i, []));
+      return r.map((g) => nomAcompte(g, []));
     };
     const ctx = await contexte("solde-nomme");
     const parBouton = await factureEmise(ctx, "1200.00");

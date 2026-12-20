@@ -27,8 +27,10 @@
  * - un bouton éteint (`disabled`) : en noir, il aurait l'air d'appuyable ;
  * - la barre du bas, qui n'est pas la pièce : elle est la même partout.
  *
- * Et l'exemple d'une case vide s'écrit à l'encre lui aussi, en italique,
- * pour ne pas se lire comme une case remplie.
+ * Et l'exemple d'une case vide garde son gris, celui qu'il a partout ailleurs
+ * dans l'appli : sa réponse du 18 décembre 2026, *« ils doivent rester
+ * pâle »*. La suite le mesure en retirant la règle de la pièce : chaque
+ * exemple doit se peindre pareil avec et sans elle (`exemplesQuiChangent`).
  *
  * **Sait échouer** : sur le code d'avant, chaque écran rougit en nommant ses
  * textes gris (« Qté », « Prix unitaire HT », « Total HT »…).
@@ -85,9 +87,22 @@ type Texte = { texte: string; couleur: string; italique: boolean; exemple: boole
 const RELEVE_DANS_LA_PAGE = `(function (portee) {
   var racine = portee ? document.querySelector(portee) : document.body;
   if (!racine) return [];
+  // Une couleur se lit en la peignant sur une toile d'un pixel : le
+  // navigateur rend aussi \`oklab(…)\` et \`color-mix(…)\` (l'exemple d'une
+  // case sans règle à elle, \`preflight.css\` de Tailwind), que la lecture
+  // de ses seuls chiffres prenait pour du noir. Une couleur que la toile
+  // refuse fait tomber la mesure plutôt que de passer pour du noir.
+  var toile = document.createElement("canvas");
+  toile.width = 1; toile.height = 1;
+  var pinceau = toile.getContext("2d", { willReadFrequently: true });
   function rgba(s) {
-    var m = (s.match(/[\\d.]+/g) || ["0", "0", "0", "1"]).map(Number);
-    return { r: m[0], g: m[1], b: m[2], a: m[3] === undefined ? 1 : m[3] };
+    pinceau.clearRect(0, 0, 1, 1);
+    pinceau.fillStyle = "#010203";
+    pinceau.fillStyle = s;
+    if (pinceau.fillStyle === "#010203" && !/^#010203$/i.test(s)) throw new Error("couleur illisible : " + s);
+    pinceau.fillRect(0, 0, 1, 1);
+    var d = pinceau.getImageData(0, 0, 1, 1).data;
+    return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
   }
   function lum(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
   function L(c) { return 0.2126 * lum(c.r) + 0.7152 * lum(c.g) + 0.0722 * lum(c.b); }
@@ -142,11 +157,44 @@ async function textesPeints(page: Page, portee: string | null = null): Promise<T
   return (await page.evaluate(`${RELEVE_DANS_LA_PAGE}(${JSON.stringify(portee)})`)) as Texte[];
 }
 
-/** Les textes gris d'un relevé, en une ligne chacun ; vide quand tout est à l'encre. */
+/**
+ * Les textes gris d'un relevé, en une ligne chacun ; vide quand tout est à
+ * l'encre. L'exemple d'une case vide n'en est pas : il garde son gris, et
+ * c'est `exemplesQuiChangent` qui le tient.
+ */
 function gris(releve: Texte[]): string[] {
   return releve
-    .filter((t) => estGris(t.couleur) && !ACCENTS.includes(t.couleur))
-    .map((t) => `« ${t.texte} » en ${t.couleur}${t.exemple ? " (exemple d'une case vide)" : ""}`);
+    .filter((t) => !t.exemple && estGris(t.couleur) && !ACCENTS.includes(t.couleur))
+    .map((t) => `« ${t.texte} » en ${t.couleur}`);
+}
+
+/**
+ * Les exemples des cases vides qui ne se peignent pas, sur la pièce, comme
+ * hors d'elle. La mesure relève les exemples, retire la règle de la pièce
+ * (`.atlas-a-l-encre`, posée par `PieceALEncre`), les relève de nouveau, puis
+ * la remet. Hors de la pièce, l'exemple a le gris de sa case, celui qu'il
+ * avait avant la règle : c'est ce gris qu'il demande, et deux couleurs écrites
+ * ici à la main auraient vieilli avec la charte.
+ */
+async function exemplesQuiChangent(page: Page, portee: string | null = null): Promise<{ lus: number; ecarts: string[] }> {
+  const dedans = (await textesPeints(page, portee)).filter((t) => t.exemple);
+  await page.evaluate(
+    `document.querySelectorAll(".atlas-a-l-encre").forEach(function (e) { e.classList.remove("atlas-a-l-encre"); e.setAttribute("data-piece-retiree", ""); })`
+  );
+  const dehors = (await textesPeints(page, portee)).filter((t) => t.exemple);
+  await page.evaluate(
+    `document.querySelectorAll("[data-piece-retiree]").forEach(function (e) { e.classList.add("atlas-a-l-encre"); e.removeAttribute("data-piece-retiree"); })`
+  );
+  assert.deepEqual(
+    dedans.map((t) => t.texte),
+    dehors.map((t) => t.texte),
+    "les exemples relevés avec et sans la règle de la pièce ne sont pas les mêmes : la mesure ne compare rien"
+  );
+  const ecarts = dedans
+    .map((t, i) => [t, dehors[i]] as const)
+    .filter(([d, h]) => d.couleur !== h.couleur || d.italique !== h.italique)
+    .map(([d, h]) => `« ${d.texte} » en ${d.couleur}${d.italique ? " italique" : ""} sur la pièce, en ${h.couleur}${h.italique ? " italique" : ""} ailleurs`);
+  return { lus: dedans.length, ecarts };
 }
 
 /** Un relevé vide ne prouve rien : il faut du texte, et de l'encre parmi lui. */
@@ -213,6 +261,10 @@ async function main() {
   const enPlus = await ajouterLigneDeFacture(ctx, factureB.id, null);
   if (!enPlus.ok) throw new Error(`Montage : le travail en plus est refusé (${enPlus.raison}).`);
   await majLigneDeFacture(ctx, factureB.id, enPlus.ligne.id, { libelle: "Dessouchage", quantite: "1", prixUnitaire: "120" });
+  // Un travail en plus encore vide : la facture à corriger montre l'exemple
+  // de sa description, que le montage ne faisait voir que sur le devis.
+  const enPlusVide = await ajouterLigneDeFacture(ctx, factureB.id, null);
+  if (!enPlusVide.ok) throw new Error(`Montage : le travail en plus vide est refusé (${enPlusVide.raison}).`);
 
   // Une facture émise, et le lien que son client ouvre.
   const clientC = await clientsRepo.creerClient(ctx, { nom: `Encre émise ${suffixe}`, telephone: "06 79 98 45 14" });
@@ -285,7 +337,7 @@ async function main() {
       ["l'aperçu de la facture", visionneuseDeLaFacture({ id: factureC.id, numeroCommercial: "Émise" }), 2],
     ];
     for (const [nom, chemin, minimum] of ecrans) {
-      await cas(`${nom} : rien n'est écrit en gris`, async () => {
+      await cas(`${nom} : rien n'est écrit en gris, sauf l'exemple d'une case vide`, async () => {
         await ouvrir(page, chemin);
         // Un écran qui renvoie ailleurs (la facture, quand l'état ne lui va
         // pas) ferait relever les textes d'un autre : la mesure ne dirait
@@ -295,6 +347,8 @@ async function main() {
         relevePlein(releve, minimum);
         const enGris = gris(releve);
         assert.equal(enGris.length, 0, `${enGris.length} textes en gris sur ${chemin} : ${enGris.join(", ")}`);
+        const { ecarts } = await exemplesQuiChangent(page);
+        assert.equal(ecarts.length, 0, `des exemples de cases vides ne gardent pas leur gris sur ${chemin} : ${ecarts.join(", ")}`);
       });
     }
 
@@ -332,17 +386,31 @@ async function main() {
       assert.equal(enGris.length, 0, `la barre de la mise en page écrit en gris : ${enGris.join(", ")}`);
     });
 
-    await cas("l'exemple d'une case vide est à l'encre, en italique, pour ne pas se lire rempli", async () => {
-      await ouvrir(page, `/chantiers/${chantierA.id}/devis-complet`);
-      const exemples = (await textesPeints(page)).filter((t) => t.exemple);
-      assert.ok(exemples.length >= 3, `seulement ${exemples.length} cases vides relevées sur le devis`);
-      assert.ok(
-        exemples.some((t) => t.texte.startsWith("Ex : Élagage")),
-        "l'exemple de la description vide n'est pas relevé : la mesure ne lit pas la case mise en forme"
-      );
-      const droits = exemples.filter((t) => !t.italique).map((t) => `« ${t.texte} »`);
-      assert.equal(droits.length, 0, `des exemples de cases vides ne sont pas en italique : ${droits.join(", ")}`);
-    });
+    // Sa réponse du 18 décembre 2026 : « ils doivent rester pâle ». Le
+    // relevé des écrans compare chaque exemple à lui-même hors de la pièce ;
+    // ici, l'écran où il en voit le plus, et ce qu'il voit : du gris. Droit ou
+    // penché, c'est sa case qui le dit : le titre du devis est en italique,
+    // dedans comme dehors (`DevisCompletClient.tsx`, `titre-devis`), et la
+    // comparaison refuse un italique que la pièce ajouterait.
+    for (const [nom, chemin, description, minimum] of [
+      ["le devis", `/chantiers/${chantierA.id}/devis-complet`, "Ex : Élagage", 3],
+      ["la facture à corriger", `/chantiers/${chantierB.id}/facture/travaux-supplementaires`, "Ex : dessouchage", 1],
+    ] as const) {
+      await cas(`l'exemple d'une case vide reste pâle sur ${nom}, comme ailleurs dans l'appli`, async () => {
+        await ouvrir(page, chemin);
+        const exemples = (await textesPeints(page)).filter((t) => t.exemple);
+        assert.ok(exemples.length >= minimum, `seulement ${exemples.length} cases vides relevées sur ${nom}`);
+        assert.ok(
+          exemples.some((t) => t.texte.startsWith(description)),
+          `l'exemple de la description vide n'est pas relevé sur ${nom} : la mesure ne lit pas la case mise en forme`
+        );
+        const fonces = exemples.filter((t) => !estGris(t.couleur)).map((t) => `« ${t.texte} » en ${t.couleur}`);
+        assert.equal(fonces.length, 0, `des exemples de cases vides sont à l'encre : ${fonces.join(", ")}`);
+        const { lus, ecarts } = await exemplesQuiChangent(page);
+        assert.ok(lus >= minimum, `seulement ${lus} exemples comparés hors de la pièce`);
+        assert.equal(ecarts.length, 0, `des exemples ne gardent pas leur gris : ${ecarts.join(", ")}`);
+      });
+    }
 
     // Le calendrier que le client ouvre pour proposer une autre date : ses
     // initiales et la phrase des jours barrés s'écrivaient en gris par
