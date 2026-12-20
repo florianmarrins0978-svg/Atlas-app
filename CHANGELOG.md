@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-20
+
+- **La planche des acomptes d'un chantier dans Terminés, et du quatrième acompte du devis** (ses réponses du 20 décembre : *« 3 oui dessine »* et *« Le 4eme accompte pq il est pas fait ? »*, `docs/lot-acomptes-termines-et-quatrieme.md`), sur ses vrais écrans figés : `appli/soignee/acomptes-termines-et-quatrieme.html`. Un chantier rangé dans Terminés s'ouvre sur sa facture, où « Les acomptes » n'était pas : la planche y pose la pièce du planning tant que la facture n'est pas créée. Le devis s'arrête à trois acomptes parce que chacun porte le nom de son moment (`MOMENTS_ACOMPTE`) : trois façons de nommer le quatrième, A le même mot, B son mot, C une date, avec la phrase imprimée de chacune. Vu en figeant : des acomptes notés au chantier peuvent dépasser le devis, la facture née s'affiche alors acquittée et seul l'envoi refuse ; la question lui est posée. Rien n'est codé.
+
 ## 2026-12-19
 
 - **La planche des acomptes notés au fil du chantier** (sa demande du 19 décembre : *« il faut qu'il soit noté en tant que chèque. Et comment on peut faire pour l'ajouter avant la facture ? … il faut pouvoir noter tous les acomptes »*), sur ses vrais écrans : `appli/soignee/acomptes-au-fil-du-chantier.html`. Lu dans le code : un acompte ne se note que sur une facture, qui ne naît qu'à « Créer la facture » ; le devis en promet trois au plus ; la banque écrit « virement » sur une remise de chèque (`banque.ts:256`) ; Ma TVA ne lit que les factures émises (`paiements-facture.ts:162`), si bien qu'un acompte de juillet entre au relevé de juillet après coup. Proposé : « Les acomptes » dans la feuille du chantier au planning, sans limite, notés avec la feuille des quatre tuiles et un montant ; la banque lit le moyen dans son libellé et relie la remise au chèque déjà noté ; à la facture, ils arrivent cochés. Rien n'est codé. `docs/lot-acomptes-au-fil-du-chantier.md`.

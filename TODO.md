@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ LES ACOMPTES : TERMINÉS ET LE QUATRIÈME (20 décembre 2026) : LA PLANCHE, À LUI DE CHOISIR
+
+`docs/lot-acomptes-termines-et-quatrieme.md`, la planche `appli/soignee/acomptes-termines-et-quatrieme.html`.
+
+| | |
+|---|---|
+| fait | la planche sur ses vrais écrans : « Les acomptes » sur la facture à créer d'un chantier de Terminés ; le quatrième acompte du devis, nommé de trois façons. Rien n'est codé |
+| à lui | A (le même mot, le taux distingue), B (son mot) ou C (une date) ; « Les acomptes » sur la facture à créer, oui ou non ; des acomptes notés au delà du devis accepté : refuser, ou prévenir sans refuser |
+| à coder après son choix | lever `ACOMPTES_MAX` (`src/lib/acomptes-devis.ts:54`) et le `CHECK` de rang (`drizzle/0088_acomptes_devis.sql:48`) par une migration neuve ; B ou C : une colonne nullable sur `acomptes_devis`, en deux temps ; `phrasesAcomptes` (`acomptes-devis.ts:193`) nomme le quatrième ; Terminés : `AcomptesDuChantier` monté sur la facture à créer |
+
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : DESSIN CHOISI, À CODER
 
 `docs/lot-acomptes-au-fil-du-chantier.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.
