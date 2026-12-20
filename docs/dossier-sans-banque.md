@@ -23,8 +23,8 @@ banque, une facture de 1 200 € payée par chèque, un ticket Leroy Merlin de
 | la facture | oui : registre, Excel Ventes, FEC (VT, 411, 706, 44574) | la mesure |
 | son chèque noté | oui : FEC (BQ, 5112 contre 411, la TVA passe de 44574 à 44571) | la mesure, §705 |
 | le ticket saisi dans Ma TVA | **non** : ni au FEC, ni à l'onglet Achats (son en-tête seul), ni au PDF | la mesure |
-| son écran « Pour mon comptable » | **non** : sans ligne de banque, le dossier en cours est remplacé par « Aucune banque reliée » | `DossierEnCours.tsx:127` et `:159`, lu, pas vu à l'écran |
-| chez elle, le dossier en cours | ventes émises pendant le dossier oui ; **achats non** (sa rangée Achats ne lit que les lignes de banque) ; **factures d'avant payées pendant non** | `rangsDuDossierEnCours`, `lireLeDossier` (`acces-comptables.ts`) |
+| son écran « Pour mon comptable » | **non** : sans ligne de banque, le dossier en cours est remplacé par « Aucune banque reliée », et « Voir le dossier » n'existe pas (seul « Arrêter mon dossier ici » mène à l'aperçu) | `DossierEnCours.tsx:127` et `:159`, `ArretDuDossier.tsx` ; vu à l'écran, figé le 20 décembre |
+| chez elle, le dossier en cours | ventes émises pendant le dossier oui (« 3 factures. ») ; **achats non** (« Aucune pièce pour l'instant. » : sa rangée ne lit que les lignes de banque) ; **factures d'avant payées pendant non** | `rangsDuDossierEnCours`, `lireLeDossier` (`acces-comptables.ts`) ; vu à l'écran, figé le 20 décembre |
 
 Pourquoi : un achat n'entre au dossier que par la ligne de banque à laquelle
 son ticket est relié (`lignesDuDossier`, puis `pourLeDossier`). Un ticket seul
@@ -61,9 +61,13 @@ la table `achats_tva` n'a aucun moyen de paiement.
   virement), et le dossier écrit le paiement tout de suite. Un geste de plus à
   chaque ticket, et une date de carte qui n'est pas celle du débit.
 
-**L'apparence**, sur une planche posée sur son vrai écran figé (`CLAUDE.md`
-§3 bis). Elle demande un serveur de développement dans le conteneur de la
-session ; ce lancement attend son accord.
+**L'apparence**, sur la planche posée sur ses vrais écrans figés (`CLAUDE.md`
+§3 bis) :
+<https://florianmarrins0978-svg.github.io/Atlas-app/soignee/dossier-sans-banque.html>.
+« Aujourd'hui » et « Proposé » chez lui, « Chez elle », puis la feuille d'un
+achat en A et en B. Figée par `appli/scripts/dossier-sans-banque/figer.mts`
+(un compte d'essai sans banque, sa comptable entrée par sa porte), composée
+par `composer.mjs` à côté.
 
 ## Ce qui reste ouvert
 
@@ -71,5 +75,4 @@ session ; ce lancement attend son accord.
 |---|---|
 | A ou B | lui |
 | la planche de son écran et de celui de sa comptable | lui, sur la planche |
-| le serveur de développement pour figer l'écran | lui |
 | le code, puis la batterie (niveau 3 : argent et FEC) | la session, puis son « oui » pour la batterie |

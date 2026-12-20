@@ -68,6 +68,16 @@ const SCRIPT = `
     if (mot) dire("Dans l'appli : ouvre « " + mot + " ».");
   });
   montrer(etats[0].dataset.planche);
+  // Une feuille figée ouverte s'ouvre sous la tête de la planche, pas
+  // par-dessus : les étapes restent à portée du doigt.
+  const tete = document.querySelector(".planche-tete");
+  const caler = () => document.querySelectorAll("[data-planche] .fixed.inset-0.z-40").forEach((o) => {
+    o.style.top = tete.offsetHeight + "px";
+    const f = o.querySelector(".atlas-feuille");
+    if (f) f.style.maxHeight = "100%";
+  });
+  caler();
+  addEventListener("resize", caler);
 })();
 `;
 
