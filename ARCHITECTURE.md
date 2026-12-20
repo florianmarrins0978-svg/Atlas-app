@@ -42876,5 +42876,9 @@ réponses du 20 décembre 2026).**
   (`creneaux_chantier`) passent devant `date_planifiee` (`creneauxPoses`),
   donc l'aide les efface avec la date, comme le retrait du planning
   (`deplanifierDansLaTransaction`), et il occupe son bloc à partir de ce
-  jour. Ses équipes datées restent où elles sont. Un chantier neuf, jamais
-  posé, se date d'une requête avec le reste de son décor.
+  jour. Ses équipes datées restent où elles sont. Une suite qui attend un
+  bloc d'une forme donnée l'écrit avec (`pose` : départ et durée) : un
+  chantier pris à une autre garde sa durée, et « Huit jours » posé
+  aujourd'hui portait six fiches de sécurité sur la fiche du jour. Un
+  chantier neuf, jamais posé, se date d'une requête avec le reste de son
+  décor.

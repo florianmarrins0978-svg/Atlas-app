@@ -1232,11 +1232,7 @@ async function main() {
       assert.ok(idVoisin, "le second chantier n'a pas été créé : rien à mesurer");
       // Les deux tiennent la journée entière : la journée n'a alors AUCUNE
       // moitié libre, et c'est le cas de sa capture.
-      for (const id of [chantierId, idVoisin]) await daterLeChantier(pool, id, JOUR);
-      await pool.query(
-        `UPDATE chantiers SET creneau_debut = 'matin', duree_demi_journees = 2 WHERE id = ANY($1::uuid[])`,
-        [[chantierId, idVoisin]]
-      );
+      for (const id of [chantierId, idVoisin]) await daterLeChantier(pool, id, JOUR, { moment: "matin", demiJournees: 2 });
 
       await allerAuPlanning();
       await toucherLeJour(JOUR);

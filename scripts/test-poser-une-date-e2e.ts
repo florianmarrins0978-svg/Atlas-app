@@ -365,8 +365,7 @@ async function main() {
     // créneaux disent où le chantier est : écrire `date_planifiee` seule le
     // laisserait à son ancien jour, et l'écran aurait raison contre le décor.
     // Les effacer le rend à son bloc calculé — l'état d'un chantier d'avant.
-    await daterLeChantier(pool, chantierId, jour);
-    await pool.query(`UPDATE chantiers SET creneau_debut = 'matin', duree_demi_journees = 4 WHERE id = $1`, [chantierId]);
+    await daterLeChantier(pool, chantierId, jour, { moment: "matin", demiJournees: 4 });
     await ouvrirLePlanning(feuillets);
     await page.click(`[data-atlas="grille-mois"] [data-jour="${jour}"]`);
     await page.waitForTimeout(800);

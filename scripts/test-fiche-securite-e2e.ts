@@ -55,7 +55,7 @@ async function main() {
   assert.ok(rows.length === 1, "aucun chantier en cours dans le jeu de démonstration");
   const chantierId = rows[0].id;
   const chantierNom = rows[0].nom;
-  await daterLeChantier(pool, chantierId, jourDuPatron());
+  await daterLeChantier(pool, chantierId, jourDuPatron(), { moment: "matin", demiJournees: 2 });
   await pool.query(`DELETE FROM fiches_securite WHERE chantier_id = $1`, [chantierId]);
   await pool.query(`DELETE FROM fiches_securite_memoire WHERE entreprise_id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`, [chantierId]);
 

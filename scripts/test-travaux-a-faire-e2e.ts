@@ -90,7 +90,7 @@ async function main() {
   const nombreDeLignes = tachesDuDevis(choisi.lignes).length;
   // **LE JOUR DU PATRON, PAS CELUI DE POSTGRESQL** (`_jour-e2e.ts`) : entre
   // minuit et deux heures chez lui, `CURRENT_DATE` est encore la veille.
-  await daterLeChantier(pool, chantierId, jourDuPatron());
+  await daterLeChantier(pool, chantierId, jourDuPatron(), { moment: "matin", demiJournees: 2 });
   await pool.query(`DELETE FROM retours_intervention WHERE chantier_id = $1`, [chantierId]);
   // **Ce qu'il a photographié en créant la fiche** : vu AVANT le travail.
   await pool.query(`DELETE FROM photos WHERE storage_key LIKE $1`, [`chantiers/${chantierId}/photos/e2e-fiche%`]);
