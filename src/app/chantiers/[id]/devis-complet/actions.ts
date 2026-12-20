@@ -674,7 +674,7 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
 // règle commune (`tauxCumulesBornes`), et rend ce qu'il a écrit — c'est ce que
 // l'écran affiche, jamais ce qu'il a supposé.
 
-export async function ajouterAcompteAction(devisId: string, taux?: string) {
+export async function ajouterAcompteAction(devisId: string, taux?: string, mot?: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter un acompte au devis");
   // **Un client inscrit à l'avance immédiate n'a pas d'acompte** (lot 3), par
@@ -683,7 +683,7 @@ export async function ajouterAcompteAction(devisId: string, taux?: string) {
   if (await devisSansAcompte(ctx, devisId)) {
     return { ok: false as const, raison: "Pas d'acompte : il est inscrit à l'avance immédiate." };
   }
-  const pose = await poserAcompteSuivant(ctx, devisId, taux);
+  const pose = await poserAcompteSuivant(ctx, devisId, taux, mot);
   declarerLEcriture();
   return pose;
 }

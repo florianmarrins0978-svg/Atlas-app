@@ -46,14 +46,21 @@ import {
  * **Tant que la facture n'existe pas.** Née, elle reprend ces acomptes cochés
  * (`porterLesAcomptesNotes`), et c'est sur elle qu'ils se tiennent : la ligne
  * s'efface d'ici plutôt que d'offrir un second endroit où les corriger.
+ *
+ * **Aussi sur la facture à créer**, où mène un chantier rangé dans Terminés :
+ * sa réponse « 2. Oui » du 20 décembre 2026 à la planche
+ * `appli/soignee/acomptes-termines-et-quatrieme.html`. Là, au-dessus de
+ * « Créer la facture », la pièce s'ouvre dépliée : on y vient pour elle.
  */
 export default function AcomptesDuChantier({
   chantierId,
+  deplieDAbord = false,
 }: {
   chantierId: string;
+  deplieDAbord?: boolean;
 }) {
   const [acomptes, setAcomptes] = useState<Acomptes | null>(null);
-  const [deplie, setDeplie] = useState(false);
+  const [deplie, setDeplie] = useState(deplieDAbord);
   const [feuille, setFeuille] = useState<EnFeuille | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);

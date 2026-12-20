@@ -232,6 +232,19 @@ async function main() {
     assert.deepEqual(grises, [], `des textes de la facture sont en gris : ${grises.join(", ")}`);
   });
 
+  // « La B » du 20 décembre 2026 : au-delà du troisième, l'acompte porte le
+  // mot qu'il a écrit sur le devis, et la facture le reprend tel quel.
+  await cas("un quatrième acompte : la facture reprend son mot dans le mode de règlement", async () => {
+    const acomptesDuDevis = [
+      { rang: 1, tauxCumule: "30" },
+      { rang: 2, tauxCumule: "50" },
+      { rang: 3, tauxCumule: "75" },
+      { rang: 4, tauxCumule: "90", moment: "à la pose des fenêtres" },
+    ];
+    const notes = contenus((await composerFacturePdf({ ...FACTURE, acomptesDuDevis })).trace).join(" ").replace(/\s+/g, " ");
+    assert.match(notes, /75 % à l'avancement, 90 % à la pose des fenêtres, solde/, `le mode de règlement de la facture perd son mot : ${notes}`);
+  });
+
   await cas("le PDF produit est un vrai PDF, non vide", async () => {
     const { pdf } = await composerFacturePdf(FACTURE);
     assert.ok(pdf.length > 2000, `PDF suspicieusement court : ${pdf.length} octets.`);

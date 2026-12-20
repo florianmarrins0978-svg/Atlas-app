@@ -14,6 +14,8 @@ import { ADRESSE } from "./_adresse";
  *     d'office »* — quand ses Réglages en portent un ;
  *   · « + Ajouter un acompte » pose 50 puis 75, cumulés, et l'écran montre ce
  *     qui tombe à chaque fois ;
+ *   · le quatrième demande quand il est versé, et c'est son mot qui s'imprime
+ *     (« La B », sa réponse du 20 décembre 2026) ;
  *   · la croix retire la ligne des totaux et la base la perd, et la phrase
  *     du réglage part des notes avec elle (sa décision du 7 octobre 2026) ;
  *   · la colonne Unité, après Qté, s'enregistre.
@@ -159,7 +161,40 @@ async function main() {
       assert.ok(texte.includes(attendu), `« ${attendu} » manque à l'écran :\n${texte}`);
     }
     assert.deepEqual(await quandLaBasePorte(["30.00", "50.00", "75.00"]), ["30.00", "50.00", "75.00"]);
-    assert.equal(await bouton.count(), 0, "un quatrième acompte est proposé : il n'y a pas de mot pour lui");
+  });
+
+  // « La B », sa réponse du 20 décembre 2026 : après le troisième, il écrit
+  // lui-même quand l'acompte est versé, et c'est ce mot qui s'imprime.
+  await cas("le quatrième : sa feuille demande quand il est versé, refuse sans le mot, et le pose à 90 % avec lui", async () => {
+    const bouton = page.getByRole("button", { name: /Ajouter un acompte/ });
+    assert.equal(await bouton.count(), 1, "le quatrième n'est pas proposé");
+    await bouton.click();
+    const mot = page.locator('[data-atlas="feuille-acompte-mot"]');
+    await mot.waitFor({ timeout: 10_000 });
+    await page.locator('[data-atlas="feuille-acompte-valider"]').click();
+    const refus = page.locator('[data-atlas="feuille-acompte-mot-refus"]');
+    await refus.waitFor({ timeout: 5_000 });
+    assert.equal(await refus.getAttribute("role"), "alert");
+    assert.match(lisible(await refus.innerText()), /Écrivez quand il est versé/);
+    assert.deepEqual(await quandLaBasePorte(["30.00", "50.00", "75.00"]), ["30.00", "50.00", "75.00"], "posé sans son mot");
+    await mot.fill("à la pose des fenêtres");
+    await page.locator('[data-atlas="feuille-acompte-valider"]').click();
+    assert.deepEqual(await quandLaBasePorte(["30.00", "50.00", "75.00", "90.00"]), ["30.00", "50.00", "75.00", "90.00"]);
+    const { rows } = await pool.query(
+      `SELECT a.moment FROM acomptes_devis a JOIN devis d ON d.id = a.devis_id
+        WHERE d.chantier_id = $1 ORDER BY d.numero_version DESC, a.rang ASC`,
+      [chantierId]
+    );
+    assert.deepEqual(rows.map((r) => r.moment), [null, null, null, "à la pose des fenêtres"]);
+    await page.waitForTimeout(900);
+    // 15 % de 2 844,00 € : 426,60 €.
+    const texte = lisible(await totaux().innerText());
+    for (const attendu of ["à la pose des fenêtres", "426,60"]) {
+      assert.ok(texte.includes(attendu), `« ${attendu} » manque à l'écran :\n${texte}`);
+    }
+    const notes = lisible((await page.locator('[data-atlas="conditions-imprimees"]').allInnerTexts()).join("\n"));
+    assert.ok(notes.includes("90 % à la pose des fenêtres"), `le mode de règlement ne dit pas son mot :\n${notes}`);
+    assert.ok(notes.includes("Montant à régler à la pose des fenêtres : 426,60"), `le montant du quatrième manque :\n${notes}`);
   });
 
   await cas("un taux tapé sous le précédent remonte ; le reste n'est jamais négatif", async () => {
@@ -170,12 +205,12 @@ async function main() {
     const texte = lisible(await totaux().innerText());
     // Un signe devant un chiffre — pas le trait d'union de « mi-parcours ».
     assert.ok(!/[-−]\s?\d/.test(texte), `un montant négatif à l'écran :\n${texte}`);
-    assert.deepEqual(await quandLaBasePorte(["30.00", "50.00", "50.00"]), ["30.00", "50.00", "50.00"]);
+    assert.deepEqual(await quandLaBasePorte(["30.00", "50.00", "50.00", "90.00"]), ["30.00", "50.00", "50.00", "90.00"]);
   });
 
   await cas("la croix retire la ligne, et la phrase des Réglages part des notes", async () => {
-    // Trois croix ; on retire tout, du dernier au premier.
-    for (let i = 0; i < 3; i++) {
+    // Quatre croix ; on retire tout, du dernier au premier.
+    for (let i = 0; i < 4; i++) {
       await page.locator('button[data-atlas="retirer-acompte"]').last().click();
       await page.waitForTimeout(700);
     }

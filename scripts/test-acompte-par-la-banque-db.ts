@@ -474,9 +474,10 @@ async function main() {
 
   await essai("une remise plus ancienne que le chèque noté n'est pas lui", async () => {
     const demain = jourIso(new Date(Date.now() + 24 * 3600 * 1000));
-    const noteDemain = await noterAcompteDuChantier(planche, a.chantierId, { date: demain, montant: "450.00", moyen: "cheque" });
+    // Sous le reste du devis (340 €) : au-delà, la note se refuse (20 décembre 2026).
+    const noteDemain = await noterAcompteDuChantier(planche, a.chantierId, { date: demain, montant: "300.00", moyen: "cheque" });
     assert.ok(noteDemain.ok, JSON.stringify(noteDemain));
-    const v = await virement(planche, "450.00", "REMISE CHEQUE 1111111");
+    const v = await virement(planche, "300.00", "REMISE CHEQUE 1111111");
     assert.equal(await questionDe(v.id), undefined, "une remise d'aujourd'hui a été proposée pour un chèque noté demain");
     const retire = noteDemain.acomptes.notes.find((x) => x.date === demain);
     assert.ok(retire);

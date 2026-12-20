@@ -16,7 +16,7 @@ import {
   refusDuMoyenTouche,
   estUnMoyenDePaiement,
   netAPayer,
-  refusDeLaSaisie,
+  refusDeLAcompteNote,
   refusDuReglementRecu,
   type MoyenDePaiement,
   type MoyenPropose,
@@ -864,10 +864,30 @@ async function acomptesDuDevis(tx: DbOrTx, devisId: string | null): Promise<Lign
   return echeancierDevis(promesse.acomptes, promesse.totalTtc).lignes;
 }
 
-/** Avant la facture, l'acompte se reconnaît sur le devis qui fait foi. */
-async function acomptesDuDevisQuiFaitFoi(tx: DbOrTx, chantierId: string): Promise<LigneAcompte[]> {
+/**
+ * Avant la facture, l'acompte se reconnaît sur le devis qui fait foi, et ne
+ * dépasse pas son total. Sans devis parti, ni acompte ni total.
+ */
+async function promesseDuDevisQuiFaitFoi(tx: DbOrTx, chantierId: string): Promise<{ lignes: LigneAcompte[]; totalDuDevis: string | null }> {
   const [d] = await lireDevisQuiFaitFoi(tx, chantierId);
-  return acomptesDuDevis(tx, d?.id ?? null);
+  const promesse = await lirePromesseDuDevis(tx, d?.id ?? null);
+  return { lignes: echeancierDevis(promesse.acomptes, promesse.totalTtc).lignes, totalDuDevis: d ? promesse.totalTtc : null };
+}
+
+/**
+ * Ce qu'une note du chantier regarde, lu une fois : les autres notes (`sauf`
+ * celle qu'on corrige), les acomptes qu'elles ont déjà pris, et le devis qui
+ * fait foi : ses acomptes, et son total, qu'elles ne dépassent pas (sa réponse
+ * du 20 décembre 2026, *« les accompte ne doivent pas dépasser le devis ! »*).
+ * Sans devis parti, ni acompte ni total : rien à quoi comparer.
+ */
+async function ceQueLaNoteRegarde(tx: DbOrTx, chantierId: string, sauf: string | null) {
+  const autres = (await notesDuChantier(tx, chantierId)).filter((n) => n.id !== sauf);
+  return {
+    autres,
+    pris: new Set(autres.flatMap((n) => (n.acompteRang === null ? [] : [n.acompteRang]))),
+    ...(await promesseDuDevisQuiFaitFoi(tx, chantierId)),
+  };
 }
 
 function notesDuChantier(tx: DbOrTx, chantierId: string) {
@@ -880,11 +900,10 @@ function notesDuChantier(tx: DbOrTx, chantierId: string) {
 
 async function lireAcomptesDuChantier(tx: DbOrTx, chantierId: string): Promise<AcomptesDuChantier> {
   const [facture] = await tx.select({ id: factures.id }).from(factures).where(eq(factures.chantierId, chantierId)).limit(1);
-  const notes = await notesDuChantier(tx, chantierId);
-  const rangs = new Set(notes.flatMap((n) => (n.acompteRang === null ? [] : [n.acompteRang])));
+  const regard = await ceQueLaNoteRegarde(tx, chantierId, null);
   return {
-    notes: notes.map((n) => ({ id: n.id, date: n.datePaiement, montant: n.montant, moyen: n.moyen })),
-    prochain: facture ? null : montantDuProchainAcompte(await acomptesDuDevisQuiFaitFoi(tx, chantierId), rangs),
+    notes: regard.autres.map((n) => ({ id: n.id, date: n.datePaiement, montant: n.montant, moyen: n.moyen })),
+    prochain: facture ? null : montantDuProchainAcompte(regard.lignes, regard.pris, regard.totalDuDevis, regard.autres),
     ouverts: !facture,
   };
 }
@@ -905,18 +924,13 @@ async function chantierSansFacture(tx: DbOrTx, chantierId: string): Promise<{ ok
   return { ok: true as const };
 }
 
-/** L'acompte du devis que ce montant EST, les autres notes du chantier mises à part. */
-async function rangPourLeMontant(tx: DbOrTx, chantierId: string, montant: string, sauf: string | null): Promise<number | null> {
-  const autres = (await notesDuChantier(tx, chantierId)).filter((n) => n.id !== sauf);
-  const pris = new Set(autres.flatMap((n) => (n.acompteRang === null ? [] : [n.acompteRang])));
-  return rangDeLAcompteNote(montant, await acomptesDuDevisQuiFaitFoi(tx, chantierId), pris);
-}
-
 /**
  * LA note d'un acompte sur un chantier encore sans facture : « Noter un
  * acompte » et le « oui » de la banque passent tous deux par elle (un seul
  * chemin avant la facture). L'acompte du devis qu'il est se lit sur son
- * montant (`rangPourLeMontant`), quelle que soit la porte.
+ * montant (`rangDeLAcompteNote`), quelle que soit la porte, et il ne dépasse
+ * pas le devis (`refusDeLAcompteNote`), sur une seule lecture
+ * (`ceQueLaNoteRegarde`).
  */
 async function noterSurLeChantier(
   tx: DbOrTx,
@@ -927,7 +941,8 @@ async function noterSurLeChantier(
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
   const garde = await chantierSansFacture(tx, chantierId);
   if (!garde.ok) return garde;
-  const refus = refusDeLaSaisie(saisie);
+  const regard = await ceQueLaNoteRegarde(tx, chantierId, null);
+  const refus = refusDeLAcompteNote(regard.totalDuDevis, regard.autres, saisie);
   if (refus) return { ok: false as const, raison: refus };
   const montant = montantLu(saisie.montant) ?? "";
   const [note] = await tx
@@ -940,7 +955,7 @@ async function noterSurLeChantier(
       moyen: saisie.moyen,
       origine: lien.origine,
       note: lien.note ?? null,
-      acompteRang: await rangPourLeMontant(tx, chantierId, montant, null),
+      acompteRang: rangDeLAcompteNote(montant, regard.lignes, regard.pris),
     })
     .returning({ id: paiementsFacture.id });
   return { ok: true as const, id: note.id };
@@ -976,7 +991,7 @@ export async function noterAcompteDuDevisDans(
   rang: number,
   recu: { date: string; moyen: MoyenDePaiement | null; montant: string; note: string }
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
-  const ligne = (await acomptesDuDevisQuiFaitFoi(tx, chantierId)).find((l) => l.rang === rang);
+  const ligne = (await promesseDuDevisQuiFaitFoi(tx, chantierId)).lignes.find((l) => l.rang === rang);
   if (!ligne) return { ok: false as const, raison: "Le devis de ce chantier ne prévoit pas cet acompte." };
   if ((await notesDuChantier(tx, chantierId)).some((n) => n.acompteRang === rang)) {
     return { ok: false as const, raison: "Cet acompte est déjà reçu." };
@@ -1013,7 +1028,11 @@ export async function corrigerAcompteDuChantier(
     if (!lu.ok) return lu;
     const saisie = saisieCorrigee(lu.p, correction);
     const montant = montantLu(String(saisie.montant ?? "")) ?? "";
-    const refus = refusDuMoyenTouche(saisie.moyen) ?? refusDeLaSaisie({ date: saisie.date, montant }) ?? (await refusDuMontantApporte(tx, lu.p, montant));
+    const regard = await ceQueLaNoteRegarde(tx, lu.chantierId, paiementId);
+    const refus =
+      refusDuMoyenTouche(saisie.moyen) ??
+      refusDeLAcompteNote(regard.totalDuDevis, regard.autres, { date: saisie.date, montant }) ??
+      (await refusDuMontantApporte(tx, lu.p, montant));
     if (refus) return { ok: false as const, raison: refus };
     await tx
       .update(paiementsFacture)
@@ -1021,7 +1040,7 @@ export async function corrigerAcompteDuChantier(
         datePaiement: saisie.date,
         montant,
         moyen: saisie.moyen,
-        acompteRang: await rangPourLeMontant(tx, lu.chantierId, montant, paiementId),
+        acompteRang: rangDeLAcompteNote(montant, regard.lignes, regard.pris),
       })
       .where(eq(paiementsFacture.id, paiementId));
     return { ok: true as const, acomptes: await lireAcomptesDuChantier(tx, lu.chantierId) };

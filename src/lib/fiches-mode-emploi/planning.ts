@@ -460,17 +460,24 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
   {
     id: "planning-acomptes",
     ecran: "Planning",
-    ou: "la liste sous le calendrier du Planning, le chevron du chantier",
+    ou: "le chevron du chantier au Planning, ou sa facture à créer depuis Terminés",
     intitule: "Noter un acompte reçu pendant le chantier, avant la facture",
-    motsCles: ["acomptes", "cheque", "pendant", "rubrique", "chantier", "planning"],
+    motsCles: ["acomptes", "cheque", "pendant", "rubrique", "chantier", "planning", "termines"],
     geste:
       "Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. " +
+      "Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. " +
       "« Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. " +
       "Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ».",
-    reserve: "Autant d'acomptes qu'il en faut. « Créer la facture » les reprend cochés, chacun à son jour et son moyen.",
+    reserve:
+      "Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. " +
+      "« Créer la facture » les reprend cochés, chacun à son jour et son moyen.",
     source: "src/app/planning/AcomptesDuChantier.tsx",
     preuves: ['data-atlas="porte-acomptes"', "Les acomptes", "Noter un acompte", "Retirer cet acompte", "<TuilesDuMoyen"],
-    ailleurs: [{ source: ELEMENTS, preuves: ["Ouvrir le chantier"] }],
+    ailleurs: [
+      { source: ELEMENTS, preuves: ["Ouvrir le chantier"] },
+      { source: "src/app/chantiers/[id]/facture/FactureClient.tsx", preuves: ["<AcomptesDuChantier", "deplieDAbord"] },
+      { source: "src/server/repositories/paiements-facture.ts", preuves: ["refusDeLAcompteNote(regard.totalDuDevis"] },
+    ],
   },
   {
     id: "planning-facturer",
