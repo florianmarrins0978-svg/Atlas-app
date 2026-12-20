@@ -157,4 +157,5 @@ caméra sur le ticket NET : aucun déclic seul, « Plus de lumière », et à la
 | Après le déclic : l'aperçu du ticket pris, ou la feuille de l'achat tout de suite | lui |
 | Confirmer que « scan automatique » voulait dire ce viseur | lui |
 | Scanner un vrai ticket sur `app.cause.fr` et dire ce qui s'affiche | lui |
+| La vérification en ligne de `pages.yml`, rouge depuis le 19 décembre au soir : une page au hasard répond 503, sans reprise, et la batterie contre le site en ligne est sautée depuis. La planche, elle, est publiée et répond 200 (déploiement réussi). Correction proposée dans `TODO.md` | lui : « oui » ou « non » à la correction |
 | Le codage, une fois la planche choisie : le suivi en règle pure de `src/lib/` éprouvée seule, le viseur qui remet sa photo à `usePriseDuTicket` (Ma TVA et la carte du Check up), la prise d'aujourd'hui si la caméra est refusée, une suite navigateur avec la fausse caméra de Chromium | une session, après son choix |
