@@ -232,12 +232,12 @@
 <tr>
 <td>fichiers de la poussée (les deux lots, fusionnés avec <code>main</code>)</td>
 <td><code>git diff --name-only origin/main...HEAD</code></td>
-<td>NB_FICHIERS, dont NB_SRC dans <code>src/</code></td>
+<td>37, dont 15 dans <code>src/</code></td>
 </tr>
 <tr>
 <td>écrans atteints</td>
 <td><code>npm run niveau</code></td>
-<td>NB_ECRANS ; niveau NB_NIVEAU, rayon de NB_RAYON points d'entrée</td>
+<td>59 ; niveau 3, rayon de 119 points d'entrée</td>
 </tr>
 <tr>
 <td>fichiers qui embarquent une image dans un PDF, hors de la porte</td>
@@ -296,7 +296,7 @@
 <tr>
 <td>une seule porte d'image vers le PDF, qui lit l'étiquette (<code>image-du-pdf.ts</code>)</td>
 <td><code>git grep -n -e '.embedJpg(' -e '.embedPng(' -- src ':!src/server/pdf/image-du-pdf.ts'</code> : 0</td>
-<td><code>git grep -l 'embarquerImage(' -- src</code> : 8 fichiers hors de la porte ; <code>npm run niveau</code> : NB_ECRANS écrans</td>
+<td><code>git grep -l 'embarquerImage(' -- src</code> : 8 fichiers hors de la porte ; <code>npm run niveau</code> : 59 écrans</td>
 <td><code>npx tsx scripts/test-image-du-pdf.ts</code>, <code>test-photos-debout-pdf.ts</code> (11 cas), 33 suites des PDF, toutes vertes ; les écrans : les suites navigateur du logo, le reste à la batterie</td>
 </tr>
 <tr>
@@ -338,7 +338,7 @@
 <tr>
 <td>la nouvelle bibliothèque de <code>main</code> sous la porte (<code>@cantoo/pdf-lib</code>)</td>
 <td><code>grep -rn 'orientation' node_modules/pdf-lib/cjs/core/embedders/JpegEmbedder.js</code> : 0, elle ne tourne rien elle-même</td>
-<td><code>npm run niveau</code> : NB_ECRANS écrans</td>
+<td><code>npm run niveau</code> : 59 écrans</td>
 <td>les huit sens rejoués sur elle (<code>test-photos-debout-pdf.ts</code>) ; un devis rendu et regardé : logo et attestation debout</td>
 </tr>
 </tbody></table></div>
@@ -374,7 +374,7 @@
 <tr>
 <td>les marques laissées dans ce document, <code>grep -n 'RÉSULTAT_E2E' docs/lot-photos-debout-sur-le-papier.md</code></td>
 <td>une marque à remplir et une liste de motifs coupée</td>
-<td><strong>corrigé</strong> : le résultat joué, et la liste entière</td>
+<td><strong>corrigé</strong> : le résultat joué (<code>npm run test:e2e -- --seulement "placer-mon-logo,allure-de-mes-devis,micro-fiche-client-degage,fiche-client-d-aplomb,fiche-securite-e2e"</code> : 5 sur 5), et la liste entière</td>
 </tr>
 <tr>
 <td>les nombres des inventaires, rejoués par <code>grep -l</code> sur <code>scripts/test-*.ts</code></td>

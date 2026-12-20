@@ -177,7 +177,7 @@
 <tr>
 <td>fichiers d'outillage de ce lot</td>
 <td><code>git diff --name-only origin/main...HEAD -- scripts/_niveau-de-risque.mjs scripts/_rayon-impact.mjs scripts/_suites-ciblees.mjs scripts/test-garde-fusion-main.ts scripts/test-fiche-client-d-aplomb-e2e.ts scripts/test-fiche-securite-e2e.ts scripts/test-micro-fiche-client-degage-e2e.ts</code></td>
-<td>NB_OUTILLAGE</td>
+<td>7</td>
 </tr>
 <tr>
 <td>fichiers hors de <code>src/</code> que <code>src/</code> charge, de proche en proche ou par leur nom</td>
@@ -190,14 +190,9 @@
 <td>94, dont 70 ; 54 avec <code>_suites-ciblees.mjs</code> de <code>main</code> (la même commande sur <code>git show origin/main:scripts/_suites-ciblees.mjs</code>)</td>
 </tr>
 <tr>
-<td>écrans qui avaient une suite avec le calcul de <code>main</code> et n'en ont plus</td>
-<td>la même commande, les deux calculs comparés écran par écran</td>
-<td>0</td>
-</tr>
-<tr>
-<td>correspondances retirées</td>
-<td>la même comparaison, suite par suite</td>
-<td>19 : 5 de <code>/devis</code> (elles ouvrent <code>/devis-complet</code>), 13 de l'accueil (aucune n'écrit son adresse : l'ancien calcul prenait n'importe quel <code>"/…</code>), 1 de <code>/paysage/fiche</code> (elle ouvre <code>/paysage/fiches-securite</code>)</td>
+<td>écrans qui avaient une suite avec le calcul de <code>main</code> et n'en ont plus, puis correspondances retirées</td>
+<td><code>git show origin/main:scripts/_suites-ciblees.mjs &gt; scripts/.suites-de-main.mjs</code>, puis <code>node --input-type=module -e 'import{suitesDesRoutes as m}from"./scripts/.suites-de-main.mjs";import{suitesDesRoutes as s}from"./scripts/_suites-ciblees.mjs";import{routeDeLEcran as r}from"./scripts/_rayon-impact.mjs";import{execSync as x}from"node:child_process";const e=[...new Set(x("git ls-files src/app",{encoding:"utf8"}).split("\n").filter(f=&gt;f.endsWith("/page.tsx")).map(r).filter(Boolean))];console.log(e.filter(a=&gt;m(".",[a]).length&amp;&amp;!s(".",[a]).length).length,e.flatMap(a=&gt;m(".",[a]).filter(t=&gt;!s(".",[a]).includes(t))).length)'</code> (le fichier copié s'efface ensuite)</td>
+<td>0 écran ; 19 correspondances retirées : 5 de <code>/devis</code> (elles ouvrent <code>/devis-complet</code>), 13 de l'accueil (aucune n'écrit son adresse : l'ancien calcul prenait n'importe quel <code>"/…</code>), 1 de <code>/paysage/fiche</code> (elle ouvre <code>/paysage/fiches-securite</code>)</td>
 </tr>
 <tr>
 <td>scripts qui emploient le calcul du niveau</td>
@@ -295,19 +290,19 @@
 <td><strong>écarté, la ligne dit vrai</strong> : <code>test-mon-annee-e2e.ts:69</code> ouvre l'écran par <code>${BASE}${ECRAN}</code>, que le calcul ne lit pas ; la constante est la seule chaîne qu'il voit. Et en le relisant, l'erreur inverse de ce lot : il avait retiré cette ligne de trois suites, remise</td>
 </tr>
 <tr>
-<td>la commande du nombre d'écrans couverts, le document</td>
+<td>le nombre d'écrans couverts, <code>grep -n '94, dont 70' docs/lot-niveau-des-fichiers-d-appli.md</code></td>
 <td>« 94, dont 70 » sans commande</td>
 <td><strong>corrigé</strong> : la commande, rejouée (94, 70 ; 54 avec le calcul de <code>main</code>)</td>
 </tr>
 <tr>
 <td>les points ouverts d'un document voisin, <code>docs/lot-fond-sur-quelles-pages.md:96</code></td>
 <td>le troisième point, codé, n'était pas barré</td>
-<td><strong>barré</strong>, avec son renvoi</td>
+<td><strong>barré</strong>, avec son renvoi : relu à <code>docs/lot-fond-sur-quelles-pages.md:96</code>, il est codé (<code>scripts/_niveau-de-risque.mjs</code>, la règle des fichiers compilés)</td>
 </tr>
 <tr>
 <td>un commentaire qui dit quoi, <code>scripts/test-micro-fiche-client-degage-e2e.ts:37</code></td>
 <td>« Les deux visages. »</td>
-<td><strong>réécrit</strong> : la ligne des huit suites, qui dit pourquoi la constante reste</td>
+<td><strong>réécrit</strong> : la ligne des huit suites, qui dit pourquoi la constante reste ; relu, la suite attend l'accueil par <code>${BASE}${ACCUEIL}</code> (<code>scripts/test-micro-fiche-client-degage-e2e.ts:63</code>) et ouvre la page entière par <code>${BASE}${PAGE_ENTIERE}</code> (<code>:132</code>)</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
