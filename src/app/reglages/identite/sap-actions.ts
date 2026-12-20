@@ -4,12 +4,13 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { poserLogoServicesALaPersonne, reglerServicesALaPersonne } from "@/server/repositories/services-a-la-personne";
 import { saisieServicesALaPersonneLue, type SaisieServicesALaPersonne } from "@/lib/services-a-la-personne";
-import { refusDuLogo } from "@/lib/allure-documents";
+import { logoCouche, REFUS_LOGO_COUCHE, refusDuLogo } from "@/lib/allure-documents";
 import { jourIso } from "@/lib/jour";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * LES SERVICES À LA PERSONNE, depuis Mon entreprise (migration 0178).
@@ -35,6 +36,7 @@ export async function majServicesALaPersonneAction(
   if (!lue.ok) return lue;
   try {
     await reglerServicesALaPersonne(ctx, lue.valeurs);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Services à la personne non enregistrés", {
@@ -72,6 +74,8 @@ export async function deposerLogoServicesALaPersonneAction(
 
     const prete = await preparerPhotoEntrante(fichier, "logo des services à la personne");
     if (!prete.ok) return { ok: false, raison: prete.raison };
+    // Couchée, elle partirait de côté sur chaque attestation (`logoCouche`).
+    if (logoCouche(prete.photo.octets, prete.photo.mimeType)) return { ok: false, raison: REFUS_LOGO_COUCHE };
 
     const objet = await enregistrerObjet(
       `entreprises/${ctx.entrepriseId}/logo-services-a-la-personne`,
@@ -81,6 +85,7 @@ export async function deposerLogoServicesALaPersonneAction(
     );
     const { avant } = await poserLogoServicesALaPersonne(ctx, { cle: objet.storageKey, mime: prete.photo.mimeType });
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Logo des services à la personne non enregistré", {
@@ -101,6 +106,7 @@ export async function retirerLogoServicesALaPersonneAction(): Promise<{ ok: true
   try {
     const { avant } = await poserLogoServicesALaPersonne(ctx, null);
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Logo des services à la personne non retiré", {

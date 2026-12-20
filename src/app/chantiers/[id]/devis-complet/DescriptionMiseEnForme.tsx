@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import PieceALEncre from "@/components/atlas/PieceALEncre";
 import { PolicesMiseEnForme } from "@/components/atlas/TexteMisEnForme";
 import { colors } from "@/lib/design-tokens";
 import { apresEffacement } from "@/lib/detail-de-la-ligne";
@@ -236,10 +237,14 @@ export function DescriptionMiseEnForme({
         {FEUILLE_DE_LA_CASE}
       </style>
       {vide && (
+        // Un exemple, pas un `::placeholder` (la case est mise en forme) : il
+        // prend le gris des exemples, que le devis et la facture laissent
+        // pâle (`colors.exemple`). Son repère sert à la suite qui le mesure.
         <span
           aria-hidden="true"
+          data-atlas="exemple-de-la-description"
           className="pointer-events-none absolute left-0 top-0"
-          style={{ ...style, color: colors.muted }}
+          style={{ ...style, color: colors.exemple }}
         >
           {placeholder}
         </span>
@@ -299,17 +304,21 @@ export function DescriptionMiseEnForme({
       {actif &&
         !fige &&
         zone &&
+        // Le portail sort le bandeau de l'écran, donc du gabarit de la pièce :
+        // il emporte la règle avec lui (`PieceALEncre`).
         createPortal(
-          <BandeauMiseEnForme
-            zone={zone}
-            peutAnnuler={pile.annuler}
-            peutRetablir={pile.retablir}
-            retenir={retenir}
-            oublier={oublier}
-            revenir={revenir}
-            apresGeste={signaler}
-            pendantLeGeste={pendantLeGeste}
-          />,
+          <PieceALEncre>
+            <BandeauMiseEnForme
+              zone={zone}
+              peutAnnuler={pile.annuler}
+              peutRetablir={pile.retablir}
+              retenir={retenir}
+              oublier={oublier}
+              revenir={revenir}
+              apresGeste={signaler}
+              pendantLeGeste={pendantLeGeste}
+            />
+          </PieceALEncre>,
           document.body
         )}
     </div>

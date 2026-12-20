@@ -28,6 +28,7 @@ import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { jourIso } from "../src/lib/jour";
 import { MOIS_A_L_ECRAN, retenirAuCalendrier } from "./_calendrier-e2e";
 import { ADRESSE } from "./_adresse";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 
 const BASE = ADRESSE;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -49,11 +50,12 @@ const cas = async (nom: string, verifier: () => Promise<void>) => {
  * n'a pas posé et accuse son propre écran (le piège de
  * `test-absence-equipe-e2e.ts`).
  */
-let equipesAvant: number | null = null;
+let rendreEffectif: (() => Promise<void>) | null = null;
 async function nettoyer() {
   await pool.query(`DELETE FROM chantiers WHERE nom LIKE $1`, [`${MARQUE}%`]);
-  if (equipesAvant !== null) {
-    await pool.query(`UPDATE entreprises SET nombre_equipes = $1, nombre_salaries = $1`, [equipesAvant]);
+  if (rendreEffectif) {
+    await rendreEffectif();
+    rendreEffectif = null;
   }
 }
 
@@ -213,19 +215,14 @@ async function main() {
   // exécution précédente ferait écarter un jour parfaitement libre.
   const candidats = await joursLibresDEssai();
   const jour = candidats[0];
-  equipesAvant =
-    (await pool.query(`SELECT nombre_equipes FROM entreprises LIMIT 1`)).rows[0]?.nombre_equipes ?? 1;
-
   // **Deux équipes, sinon la mention ne s'écrit JAMAIS** — et c'est voulu :
   // « Reste 0 équipe sur 1 » n'apprend rien à qui n'a personne d'autre à
   // envoyer. Posé ici plutôt que supposé.
   // **Les deux compteurs, depuis le 26 août 2026** : les équipes disent la
   // capacité du planning, les salariés décident des noms cochables sur une
   // demi-journée. Ne poser que le premier laisserait l'écran sans case.
-  await pool.query(`UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2`);
-
-  const { rows: ent } = await pool.query<{ id: string }>(`SELECT id FROM entreprises LIMIT 1`);
-  const entrepriseId = ent[0].id;
+  const entrepriseId = await entrepriseDeDemonstration(pool);
+  rendreEffectif = await poserEffectif(pool, entrepriseId, { equipes: 2, salaries: 2 });
 
   // Un chantier D'UNE SEULE équipe posé ce jour-là : il en reste donc une.
   await pool.query(

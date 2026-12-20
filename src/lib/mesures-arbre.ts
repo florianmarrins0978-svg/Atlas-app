@@ -12,6 +12,8 @@
 // mesure. Un arbre « assez gros » n'a pas de diamètre, et lui en attribuer un
 // mettrait un prix dans une case que le patron n'a jamais choisie.
 
+import { enChiffres } from "./nombres-dictes";
+
 /**
  * Le diamètre, en centimètres.
  *
@@ -21,10 +23,15 @@
  */
 const DIAMETRE = [
   /(?:⌀|Ø)\s*(\d{1,3})/i,
-  /diam[èe]tre\s*(?:de\s*)?(\d{1,3})/i,
   // « centimètres » en toutes lettres autant que « cm » : une dictée dit
   // « quatre-vingt-dix centimètres de diamètre », pas « 90 cm ».
+  //
+  // **Avant « diamètre 70 »** : le nombre qui PRÉCÈDE « de diamètre » lui
+  // appartient, celui qui suit appartient à autre chose. Le texte d'une ligne
+  // dictée colle sa description à sa quantité, « 65 cm de diamètre 1 arbre »,
+  // et l'ordre inverse y lisait un tronc de 1 cm (15 décembre 2026).
   /(\d{1,3})\s*(?:cm|centim[èe]tres?)\s*de\s*diam[èe]tre/i,
+  /diam[èe]tre\s*(?:de\s*)?(\d{1,3})/i,
 
   // ─── DEUX TOURNURES DE MÉTIER, et deux seulement ────────────────────────
   //
@@ -93,82 +100,11 @@ const HAUTEUR = [
 //
 // La transcription rend parfois des chiffres (« 20 m »), parfois des lettres,
 // selon le service et la phrase. Les deux doivent marcher.
-
-const UNITES: Record<string, number> = {
-  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
-  dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
-};
-
-// « soixante-dix » et « quatre-vingt-dix » ne figurent pas ici : ils se
-// composent tout seuls (60 + 10, 80 + 10), comme « quatre-vingt-douze » (92).
-const DIZAINES: Record<string, number> = {
-  vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60,
-};
-
-const MOTS_NOMBRES = [...Object.keys(UNITES), ...Object.keys(DIZAINES), "cent", "cents"];
-
-/**
- * Somme d'une suite de mots-nombres.
- *
- * « soixante-dix » → 70 et « quatre-vingt-douze » → 92 se composent d'eux-mêmes.
- * **Sauf « quatre-vingt », qui MULTIPLIE** : additionner donnerait 24 au lieu de
- * 80, et un tronc de 24 cm rangé dans la case des 80 cm est un prix faux
- * présenté comme une décision.
- */
-function valeurDesMots(mots: readonly string[]): number | null {
-  let valeur = 0;
-  let vu = false;
-  for (let i = 0; i < mots.length; i++) {
-    const mot = mots[i];
-    if (mot === "et") continue;
-
-    if (mot === "quatre" && (mots[i + 1] === "vingt" || mots[i + 1] === "vingts")) {
-      valeur += 80;
-      vu = true;
-      i++;
-      continue;
-    }
-    if (mot === "cent" || mot === "cents") {
-      valeur = (valeur || 1) * 100;
-      vu = true;
-      continue;
-    }
-    const n = UNITES[mot] ?? DIZAINES[mot];
-    if (n === undefined) return null;
-    valeur += n;
-    vu = true;
-  }
-  return vu && valeur > 0 ? valeur : null;
-}
-
-/**
- * Récrit en chiffres les seules suites de mots-nombres, et rien d'autre.
- *
- * **Le motif énumère les mots-nombres au lieu de prendre « des lettres ».** Une
- * première version attrapait toute suite de mots, constatait que « un chêne
- * mort à abattre » n'était pas un nombre, et renonçait — y compris sur le
- * « vingt » qui suivait. Résultat : la hauteur dictée restait invisible, et la
- * question était reposée à chaque fois.
- */
-const SUITE_DE_NOMBRES = new RegExp(
-  `\\b(?:${MOTS_NOMBRES.join("|")})(?:[\\s-]+(?:et[\\s-]+)?(?:${MOTS_NOMBRES.join("|")}))*\\b`,
-  "gi"
-);
-
-/**
- * Les nombres écrits en toutes lettres, remplacés par leurs chiffres.
- *
- * **Exportée pour `libelle-client.ts`**, qui doit reconnaître « deux souches »
- * comme la quantité 2 déjà rangée en colonne. Recopier là-bas le vocabulaire
- * des mots-nombres en ferait une seconde source, que le §3 de `CLAUDE.md`
- * interdit : deux listes finissent toujours par diverger.
- */
-export function enChiffres(texte: string): string {
-  return texte.replace(SUITE_DE_NOMBRES, (groupe) => {
-    const valeur = valeurDesMots(groupe.toLowerCase().split(/[\s-]+/));
-    return valeur === null ? groupe : String(valeur);
-  });
-}
+//
+// Les mots se lisent par la lecture commune des nombres prononcés
+// (`enChiffres`, `src/lib/nombres-dictes.ts`) : ses propres tables, ici,
+// additionnaient deux nombres dits l'un après l'autre (« quinze-vingt mètres »
+// faisait 35 m).
 
 function premiereMesure(texte: string, motifs: readonly RegExp[]): number | null {
   // Les chiffres d'abord, sur le texte tel quel : si la transcription les a

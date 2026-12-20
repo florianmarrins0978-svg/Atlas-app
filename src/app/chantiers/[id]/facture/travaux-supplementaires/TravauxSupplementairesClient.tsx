@@ -6,14 +6,28 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
+import CroixDeLaLigne from "@/components/atlas/CroixDeLaLigne";
+import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
+import { useRetraits } from "@/components/atlas/useRetraits";
+import { dessinDuGlisse, useGlisserLesLignes } from "@/components/atlas/useGlisserLesLignes";
+import { arrivee, useArrivee } from "@/components/atlas/useArrivee";
+import {
+  categoriesPendantLeGlisse,
+  placeSurLaFacture,
+  poserLaLigneSurLaFacture,
+  type PlaceDansLeDevis,
+} from "@/lib/glisser-une-ligne";
 import { colors, font, smallCaps, voile } from "@/lib/design-tokens";
 import { avecCivilite, type CiviliteClient } from "@/lib/civilite";
-import { ligneAttendSonPrix, prixAEcrire } from "@/lib/preparation-devis";
+import { ligneAttendSonPrix } from "@/lib/preparation-devis";
+import { casesRemisesSurLaBase, ligneEnCases } from "@/lib/cases-de-ligne";
 import {
+  CASES_DE_LA_LIGNE_OUVERTE,
   LIGNE_OUVERTE,
   estLigneOuverte,
   ligneOuverteAEcrire,
   ligneOuverteAPoserSurLaFacture,
+  refusDeLaLigneOuverte,
 } from "@/lib/ligne-ouverte-devis";
 import {
   lignesParCategorie,
@@ -37,6 +51,7 @@ import {
   retirerLignesDeFactureAction,
   lierEnForfaitFactureAction,
   delierLeForfaitFactureAction,
+  glisserLigneDeFactureAction,
 } from "../actions";
 import { BarreDuForfait, RondDuForfait } from "@/components/atlas/ChoixDuForfait";
 import { seDelieSurLaFacture } from "@/lib/lier-en-forfait";
@@ -44,17 +59,15 @@ import type { LignesDeFactureApresLeForfait } from "@/server/repositories/factur
 import { FeuilleDeLaRemise, LigneRemise } from "@/components/atlas/Remise";
 import FeuilleDeLaTva from "@/components/atlas/FeuilleDeLaTva";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
-import { TexteMisEnForme } from "@/components/atlas/TexteMisEnForme";
 import FeuilleMainDoeuvre from "@/components/atlas/FeuilleMainDoeuvre";
 import type { ChoixDeMainOeuvre, DonneesMainOeuvre } from "@/lib/feuille-main-oeuvre";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
-import { detailDeLaLigne } from "@/lib/detail-de-ligne";
 // Le formateur du dépôt, au lieu de la copie qui vivait ici : deux façons
 // d'écrire un euro finissent par s'écrire différemment (`CLAUDE.md` §3).
 import { enEuros } from "@/lib/euros";
 import { chiffreLisible } from "@/lib/chiffre-saisi";
-import { ligneSeCorrige } from "@/lib/lignes-corrigeables";
+import { ligneDuDevis } from "@/lib/bloc-de-la-ligne";
 import LigneMainDoeuvre from "../../devis-complet/LigneMainDoeuvre";
 import ReglementsRecus from "../ReglementsRecus";
 import { ajouterMainDoeuvreDeFactureAction, majMainDoeuvreFactureAction } from "../actions";
@@ -64,9 +77,19 @@ import type { ReglementEnregistre } from "@/server/repositories/paiements-factur
 /**
  * ─── LA FEUILLE OÙ IL SAISIT SES LIGNES ────────────────────────────────────
  *
- * Sa demande du 9 septembre 2026, et sa règle dans la foulée : *« le devis ne
- * se réécrit pas, seulement la case travaux supplémentaires ; le reste,
- * impossible de les modifier »*.
+ * Sa demande du 9 septembre 2026 : les travaux en plus, sous le devis, sur une
+ * seule facture.
+ *
+ * ─── TOUTE LIGNE SE CORRIGE AVANT L'ENVOI — 17 décembre 2026 ──────────────
+ *
+ * *« Ce que je veux, c'est que avant d'envoyer la facture, je puisse supprimer
+ * des lignes si je le souhaite et je puisse modifier le prix des lignes si je
+ * le souhaite. Et qu'en fonction de si je supprime une ligne ou si je modifie
+ * le prix, que le total bouge en conséquence. »* Elle remplace sa règle du
+ * 9 septembre (*« le reste, impossible de les modifier »*) : les lignes du
+ * devis étaient du texte, ce sont les mêmes cases que les travaux en plus, et
+ * chaque ligne a la croix du devis, avec son tiroir et son « Annuler ». Elles
+ * restent dans leur bloc, « Le devis », à leur place.
  *
  * ─── LE MÊME ÉCRAN SERT LES FACTURES SANS DEVIS — 10 septembre 2026 ────────
  *
@@ -77,15 +100,9 @@ import type { ReglementEnregistre } from "@/server/repositories/paiements-factur
  * de la TVA — et le premier ajustement ne serait allé que sur l'un des deux.
  *
  * **Ce qui change quand il n'y a pas de devis, et rien d'autre :** il n'y a
- * aucune ligne à protéger (donc aucun bloc de texte figé), la catégorie ne
- * s'appelle plus « travaux supplémentaires » (supplémentaires à quoi ?), et le
- * titre dit « Facture ». Les gestes, eux, sont exactement les mêmes.
- *
- * **Les lignes du devis sont donc du TEXTE, pas des champs.** Ce n'est pas un
- * champ « en lecture seule » qu'on pourrait rouvrir d'un attribut : ce sont des
- * `<span>`. Le refus vit aussi dans l'écriture — `majLigneDeFacture` ne touche
- * que les lignes que `ligneSeCorrige` désigne —, et les deux gardes valent mieux
- * qu'une : la première évite le geste, la seconde le rend impossible.
+ * pas de bloc « Le devis », la catégorie ne s'appelle plus « travaux
+ * supplémentaires » (supplémentaires à quoi ?), et le titre dit « Facture ».
+ * Les gestes, eux, sont exactement les mêmes.
  *
  * **Les champs de la catégorie sont CEUX DU DEVIS**, importés et non recopiés
  * (`ChampsDuDevis`) : deux façons de saisir un prix auraient divergé au premier
@@ -118,6 +135,15 @@ type LigneEcran = {
  */
 const montantDe = (l: { quantite: string; prixUnitaire: string }) =>
   montantDeLaLigne(l.quantite, l.prixUnitaire);
+
+/**
+ * Le rang d'une ligne dans son bloc, d'une TVA à l'autre : le numéro lu à voix
+ * haute (« Description du travail supplémentaire 3 ») suit l'ordre de
+ * l'écran, comme sur le devis. Compté TVA par TVA, il repartait de 1 à chaque
+ * taux, et deux lignes portaient le même nom (revue du 17 décembre 2026).
+ */
+const numeroDansLeBloc = <T,>(categories: readonly { lignes: readonly T[] }[], ligne: T) =>
+  categories.flatMap((c) => c.lignes).indexOf(ligne);
 
 export default function TravauxSupplementairesClient({
   chantierId,
@@ -202,24 +228,15 @@ export default function TravauxSupplementairesClient({
    * frappe** : dérivé au rendu, le champ se viderait au premier « 0 » tapé, et
    * « 0,50 » deviendrait impossible à écrire.
    *
-   * **Les cases, et elles seules — 2 novembre 2026.** La conversion touchait
-   * TOUTES les lignes, celles du devis comprises, qui ne sont pas des cases
-   * mais du texte : leur « 6.50 » devenait « 6,5 », que le formateur des
-   * montants ne relisait plus, et le gazon s'affichait à « 0,00 € » (sa
-   * planche, `appli/soignee/facture.html`). Une ligne du devis garde la valeur
-   * de la base ; `ligneSeCorrige` dit laquelle est une case, la même règle que
-   * l'écriture (`scripts/test-detail-de-ligne.ts`).
+   * **Toutes les lignes sont des cases depuis le 17 décembre 2026**, celles du
+   * devis comprises : il corrige leur prix avant l'envoi. Le montant, lui,
+   * garde la valeur de la base jusqu'à la première frappe.
+   *
+   * **La même écriture que le devis** (`ligneEnCases`), depuis le refus du
+   * prix négatif sur le devis (17 décembre 2026) : chacun avait la sienne.
    */
-  const enCases = (l: LigneEcran): LigneEcran =>
-    ligneSeCorrige({ devisId }, l)
-      ? {
-          ...l,
-          quantite: chiffreLisible(l.quantite),
-          prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-        }
-      : l;
   const [lignes, setLignes] = useState<LigneEcran[]>(() => {
-    const ecrites = lignesInitiales.map(enCases);
+    const ecrites = lignesInitiales.map(ligneEnCases);
     // **LA FEUILLE S'OUVRE AVEC SA PREMIÈRE LIGNE — sa demande du 22 septembre
     // 2026 :** *« quand je crée une facture il devrait déjà avoir une ligne
     // d'ouverte ; je ne dois pas avoir besoin d'ajouter une ligne au début »*.
@@ -237,9 +254,8 @@ export default function TravauxSupplementairesClient({
           {
             id: LIGNE_OUVERTE,
             libelle: "",
-            quantite: "1",
+            ...CASES_DE_LA_LIGNE_OUVERTE,
             unite: null,
-            prixUnitaire: "",
             montant: "0",
             tauxTva: null,
             // Sans devis, une ligne neuve est ORDINAIRE — c'est ce que le
@@ -301,19 +317,62 @@ export default function TravauxSupplementairesClient({
   const [, enTransition] = useTransition();
 
   /**
-   * QUI EST DU TEXTE, ET QUI EST UN CHAMP.
-   *
-   * **La règle n'est pas écrite ici** : c'est `ligneSeCorrige`, celle-là même
-   * que le dépôt applique dans le WHERE de ses écritures (`CLAUDE.md` §3). Deux
-   * rédactions auraient divergé, et c'est celle de l'écriture qu'on aurait
-   * oublié de corriger — celle qui, seule, empêche vraiment de réécrire un prix
-   * que le client a accepté.
-   *
-   * Sur une facture SANS devis, `duDevis` est vide : tout est saisissable, et
-   * le bloc de texte figé ne se dessine simplement pas.
+   * « dont main d'œuvre HT » tel que la BASE l'a tenu sous le nouveau total,
+   * après un prix changé ou une ligne retirée (`mainDoeuvreTenueSousLeTotal`) :
+   * l'écran montre ce qui s'imprimera. `null` : la facture n'en porte pas, et
+   * la ligne reste comme elle est.
    */
-  const saisies = lignes.filter((l) => ligneSeCorrige({ devisId }, l));
-  const duDevis = lignes.filter((l) => !ligneSeCorrige({ devisId }, l));
+  function tenirLaMainDoeuvre(montant: string | null) {
+    if (montant !== null) setMainDoeuvre(chiffreLisible(montant));
+  }
+
+  /**
+   * ─── LA CROIX ET SON TIROIR, CEUX DU DEVIS — 17 décembre 2026 ────────────
+   *
+   * Sa demande : *« je puisse supprimer des lignes si je le souhaite »*. Le
+   * retrait réversible de tout le dépôt (`useRetraits`) : la ligne quitte
+   * l'écran et le total tout de suite, et ne quitte la base qu'à la fermeture
+   * du tiroir. « Annuler » la rend sans rien avoir écrit. Un refus du serveur
+   * la ramène, avec ses mots.
+   */
+  const retraits = useRetraits({
+    valider: async (id) => {
+      const ligne = lignes.find((l) => l.id === id);
+      // La ligne ouverte jamais écrite n'a rien à retirer ; écrite, on attend
+      // son identifiant, et la référence se rend, sans quoi une écriture
+      // suivante viserait une ligne effacée.
+      const enBase = ligne ? await idDejaEcrit(ligne) : id;
+      if (estLigneOuverte(id)) ecritureDeLaLigneOuverte.current = null;
+      if (enBase !== null) {
+        const r = await retirerLignesDeFactureAction(factureId, enBase);
+        if (!porter(r) || !r.succes) return r;
+        tenirLaMainDoeuvre(r.mainDoeuvreHt);
+      }
+      setLignes((cur) => cur.filter((l) => l.id !== id));
+    },
+  });
+
+  /**
+   * DANS QUEL BLOC TOMBE CHAQUE LIGNE, et seulement celles qui restent.
+   *
+   * **La règle n'est pas écrite ici** : c'est `ligneDuDevis`. Le papier imprime
+   * les mêmes deux blocs par `lignesParBloc`, qui lit la même colonne
+   * `supplement` ; il ne dessine pas de bloc « Le devis » sur une facture sans
+   * devis, et cet écran non plus. Une ligne retirée quitte son bloc et
+   * les totaux dès l'appui : un total qui ne bouge pas après un retrait fait
+   * douter que le retrait ait eu lieu (le parti du devis).
+   *
+   * Sur une facture SANS devis, `duDevis` est vide : le bloc « Le devis » ne se
+   * dessine simplement pas.
+   */
+  // **Mémorisée, parce que deux calculs mémorisés en dépendent** (les
+  // catégories, les totaux) : un tableau refait à chaque rendu, filtré ensuite
+  // une seconde fois, empêche le compilateur React de garder leur mémoire, et
+  // il renonce alors à optimiser tout l'écran (`react-hooks/preserve-manual-memoization`).
+  const { estRetire } = retraits;
+  const visibles = useMemo(() => lignes.filter((l) => !estRetire(l.id)), [lignes, estRetire]);
+  const duDevis = visibles.filter((l) => ligneDuDevis({ devisId }, l));
+  const dansLesCategories = visibles.filter((l) => !ligneDuDevis({ devisId }, l));
   /** Faite sans devis : les mots de l'écran changent, les gestes non. */
   const sansDevis = devisId === null;
 
@@ -336,8 +395,21 @@ export default function TravauxSupplementairesClient({
    * l'avait bloqué.
    */
   const categories = useMemo(
-    () => lignesParCategorie(lignesDeLaPiece(saisies, franchise !== null), tauxTvaFacture),
-    [saisies, tauxTvaFacture, franchise]
+    () => lignesParCategorie(lignesDeLaPiece(dansLesCategories, franchise !== null), tauxTvaFacture),
+    [dansLesCategories, tauxTvaFacture, franchise]
+  );
+  /**
+   * **Le bloc « Le devis » se range TVA par TVA, comme sur le papier**
+   * (`lignesParBloc`, l'écran de la facture, le PDF). Il suivait l'ordre brut
+   * des rangs : sur un devis à deux taux, une ligne à 10 % entre deux lignes
+   * à 20 % s'y lisait à une autre place que sur la facture du client, et la
+   * ligne glissée (`poserLaLigneSurLaFacture`) se serait posée ailleurs que là
+   * où il la voyait. Ses taux ne se nomment pas ici : ils sont ceux du devis
+   * accepté, et rien ne s'y règle.
+   */
+  const categoriesDuDevis = useMemo(
+    () => lignesParCategorie(lignesDeLaPiece(duDevis, franchise !== null), tauxTvaFacture),
+    [duDevis, tauxTvaFacture, franchise]
   );
 
   /**
@@ -376,8 +448,13 @@ export default function TravauxSupplementairesClient({
       const r = await majMainDoeuvreFactureAction(factureId, valeurBrute.trim() || null);
       if (!r.succes) {
         setErreur(r.erreur);
+        // Un montant refusé (« -50 ») : la case reprend ce que la facture
+        // garde, comme une ligne du devis (sa demande du 17 décembre 2026,
+        // *« refusé et pas affiché »*).
+        if (r.mainDoeuvreHt !== undefined) setMainDoeuvre(chiffreLisible(r.mainDoeuvreHt ?? ""));
         return;
       }
+      setErreur(null);
       // Ce que la BASE a retenu, jamais ce qu'il a tapé : le serveur borne le
       // montant au total HT, et l'écran doit montrer la valeur bornée.
       const montant = r.mainDoeuvreHt ?? null;
@@ -404,8 +481,8 @@ export default function TravauxSupplementairesClient({
   const aLaSuite = useEcrituresALaSuite();
 
   const totaux = useMemo(
-    () => totauxAvecReduction(lignes, tauxTvaFacture, remiseOuverte ? reduction : null),
-    [lignes, tauxTvaFacture, remiseOuverte, reduction]
+    () => totauxAvecReduction(visibles, tauxTvaFacture, remiseOuverte ? reduction : null),
+    [visibles, tauxTvaFacture, remiseOuverte, reduction]
   );
 
   /** Ce que le serveur a refusé s'affiche ; le reste se tait. */
@@ -488,17 +565,52 @@ export default function TravauxSupplementairesClient({
     frais: Parameters<typeof majLigneDeFactureAction>[2]
   ) {
     const ligne = { ...l, ...frais };
-    if (estLigneOuverte(ligne.id) && !ligneOuverteAEcrire(ligne)) return;
+    // **Les deux questions de la ligne ouverte ne valent que tant qu'elle n'est
+    // pas née.** Née, elle s'écrit comme toute ligne (le défaut relevé le
+    // 19 décembre 2026) : sa description effacée ne partait plus, et la
+    // facture gardait l'ancienne ; « abc » dans son prix ne disait rien.
+    if (estLigneOuverte(ligne.id) && !ecritureDeLaLigneOuverte.current) {
+      // **Un chiffre refusé ne la fait pas naître** : créée, puis refusée par
+      // le dépôt, elle restait vide en base, en face de 0,00 € chez le client.
+      // La phrase du dépôt se lit ici, et la case reprend ce avec quoi la
+      // ligne est née.
+      const raison = refusDeLaLigneOuverte(frais);
+      if (raison) {
+        porter({ succes: false, erreur: raison });
+        remettreSurLaBase(l.id, frais, CASES_DE_LA_LIGNE_OUVERTE);
+        return;
+      }
+      if (!ligneOuverteAEcrire(ligne)) return;
+    }
     enTransition(async () => {
       try {
         // **Dans la file** (`aLaSuite`) : « Lier en un forfait » attend que
         // le prix qu'il vient de quitter soit en base, sans quoi le forfait
         // additionnerait l'ancien.
-        porter(await aLaSuite(async () => majLigneDeFactureAction(factureId, await idEnBase(ligne), frais)));
+        const r = await aLaSuite(async () => majLigneDeFactureAction(factureId, await idEnBase(ligne), frais));
+        if (porter(r) && r.succes) tenirLaMainDoeuvre(r.mainDoeuvreHt);
+        // **Un chiffre refusé ne reste pas dans le total.** L'écran compte ce
+        // qu'il tape (`majLocale`) : sans ce retour, le « -50 » refusé restait
+        // dans la case et le total annonçait 600 € quand la base en gardait
+        // 1 140 €, jusqu'au rechargement. La ligne reprend ce que la base garde,
+        // et seulement dans la case envoyée : une autre case de la ligne peut
+        // être en train de s'écrire.
+        if (!r.succes && r.enBase) remettreSurLaBase(l.id, frais, r.enBase);
       } catch {
         porter({ succes: false, erreur: "La ligne n'a pas pu être enregistrée. Réessayez." });
       }
     });
+  }
+
+  /** La ligne reprend ce que la base garde, dans les seules cases envoyées. */
+  function remettreSurLaBase(id: string, frais: Parameters<typeof casesRemisesSurLaBase>[1], enBase: Parameters<typeof casesRemisesSurLaBase>[2]) {
+    setLignes((liste) =>
+      liste.map((x) => {
+        if (x.id !== id) return x;
+        const remise = casesRemisesSurLaBase(x, frais, enBase);
+        return { ...remise, montant: montantDe(remise) };
+      })
+    );
   }
 
   /**
@@ -516,18 +628,18 @@ export default function TravauxSupplementairesClient({
       const posee = r.ligne;
       setLignes((liste) => [
         ...liste,
-        {
+        // Les cases de la ligne, comme au chargement : pas de zéro dans le
+        // prix d'une main d'œuvre arrivée à chiffrer.
+        ligneEnCases({
           id: posee.id,
           libelle: posee.libelle,
-          // Les cases de la ligne, comme au chargement : pas de zéro dans le
-          // prix d'une main d'œuvre arrivée à chiffrer.
-          quantite: chiffreLisible(posee.quantite),
+          quantite: posee.quantite,
           unite: posee.unite,
-          prixUnitaire: prixAEcrire(chiffreLisible(posee.prixUnitaire)),
+          prixUnitaire: posee.prixUnitaire,
           montant: posee.montant,
           tauxTva: posee.tauxTva,
           supplement: posee.supplement,
-        },
+        }),
       ]);
       if (r.mainDoeuvreHt !== null) {
         setMainDoeuvre(chiffreLisible(r.mainDoeuvreHt));
@@ -561,7 +673,7 @@ export default function TravauxSupplementairesClient({
 
   /** Les lignes d'une catégorie — celles que ce taux-là commande. */
   function lignesDe(taux: string): LigneEcran[] {
-    return saisies.filter((l) => tauxDeLaLigne(l, tauxTvaFacture) === taux);
+    return dansLesCategories.filter((l) => tauxDeLaLigne(l, tauxTvaFacture) === taux);
   }
 
   /** Le taux d'UNE catégorie change : ses lignes suivent, les autres non. */
@@ -600,7 +712,8 @@ export default function TravauxSupplementairesClient({
         const id = await idDejaEcrit(l);
         if (estLigneOuverte(l.id)) ecritureDeLaLigneOuverte.current = null;
         if (id === null) continue;
-        porter(await retirerLignesDeFactureAction(factureId, id));
+        const r = await retirerLignesDeFactureAction(factureId, id);
+        if (porter(r) && r.succes) tenirLaMainDoeuvre(r.mainDoeuvreHt);
       }
     });
   }
@@ -611,13 +724,89 @@ export default function TravauxSupplementairesClient({
    * `appli/soignee/facture-lier-en-forfait.html`, et son « oui ça me va » : le
    * geste du devis, avec ses pièces (`ChoixDuForfait`). « Forfait » ouvre le
    * choix, il touche les lignes, « Lier N lignes » les fond en une seule au
-   * prix de leur somme ; « Délier » les rend. Seules les lignes qu'il saisit
-   * ici se lient : ce que le client a accepté sur le devis reste du texte.
-   * `null` : il ne choisit pas.
+   * prix de leur somme ; « Délier » les rend. Le choix vit dans les catégories,
+   * comme sur sa planche : les lignes du bloc « Le devis » ne s'y offrent pas
+   * (le serveur refuse d'en mêler une à un travail en plus,
+   * `lierEnForfaitSurLaFacture`). `null` : il ne choisit pas.
    */
   const [choixDuForfait, setChoixDuForfait] = useState<string[] | null>(null);
   const [refusDuForfait, setRefusDuForfait] = useState<string | null>(null);
   const [refusDuDelier, setRefusDuDelier] = useState<{ id: string; raison: string } | null>(null);
+
+  /**
+   * ─── GLISSER UNE LIGNE, COMME SUR LE DEVIS — 17 décembre 2026 ────────────
+   *
+   * Sa demande : *« pouvoir déplacer les cases en restant appuyé dessus, en
+   * fait il faut faire exactement la même chose que pour les devis, tout
+   * pareil »*. Le geste du devis (`useGlisserLesLignes`), son dessin
+   * (`dessinDuGlisse`) et sa règle (`poserLaLigneGlissee`, posée bloc par bloc
+   * par `poserLaLigneSurLaFacture`) : rester appuyé soulève la ligne, glisser
+   * la place, jusque dans l'autre TVA pour un travail en plus.
+   *
+   * **Un geste par bloc, et non un seul pour l'écran** : une ligne du devis ne
+   * devient pas un travail en plus en glissant (`ligneDuDevis`). Chaque bloc
+   * borne sa ligne en l'air à lui-même, comme le devis la borne à son tableau.
+   *
+   * Lâchée sans avoir bougé, rien ne s'ouvre : la feuille « Déplacer cette
+   * ligne » du devis n'a pas d'équivalent ici. Le glissé mène aux TVA déjà
+   * ouvertes ; une TVA nouvelle s'ouvre par « Ajouter une TVA », la feuille du
+   * devis l'ouvrait aussi d'ici (`TODO.md`, sa décision).
+   */
+  const blocDuDevis = useRef<HTMLDivElement>(null);
+  const blocEnPlus = useRef<HTMLDivElement>(null);
+  const sansTvaALEcran = franchise !== null;
+  const eclairerSurPlace = useArrivee({ amener: false });
+  const reglageDuGlisse = {
+    // Pendant qu'il choisit les lignes d'un forfait, un appui les coche : il
+    // ne doit pas, en plus, les soulever. La page ne s'ouvre pas sur une
+    // facture arrêtée.
+    actif: choixDuForfait === null,
+    onPoser: (id: string, place: PlaceDansLeDevis, bouge: boolean) => void poserLaLigne(id, place, bouge),
+  };
+  const auDevis = useGlisserLesLignes(blocDuDevis, reglageDuGlisse);
+  const auxAjouts = useGlisserLesLignes(blocEnPlus, reglageDuGlisse);
+  // Un seul bloc a la main à la fois : le doigt n'est que dans l'un des deux.
+  const glisse = auDevis.glisse ?? auxAjouts.glisse;
+  const ligneSaisie = auDevis.ligneSaisie ?? auxAjouts.ligneSaisie;
+  const placeVisee = glisse
+    ? placeSurLaFacture(lignes, { devisId }, glisse.id, glisse.place, tauxTvaFacture, sansTvaALEcran)
+    : null;
+  const devisAffiche = placeVisee ? categoriesPendantLeGlisse(categoriesDuDevis, glisse!.id, placeVisee) : categoriesDuDevis;
+  const categoriesAffichees = placeVisee ? categoriesPendantLeGlisse(categories, glisse!.id, placeVisee) : categories;
+
+  /**
+   * La ligne lâchée reste où il l'a posée. Le serveur ne reçoit que la ligne,
+   * la TVA et sa voisine du dessous : il relit ses lignes et rejoue la même
+   * règle (`glisserLigneSurLaFacture`). **À la suite des écritures en cours** :
+   * le prix qu'il vient de quitter part d'abord, comme pour le forfait.
+   */
+  async function poserLaLigne(id: string, place: PlaceDansLeDevis, bouge: boolean) {
+    const ligne = lignes.find((l) => l.id === id);
+    if (!ligne || !bouge) return;
+    const pose = poserLaLigneSurLaFacture(lignes, { devisId }, id, place, tauxTvaFacture, sansTvaALEcran);
+    if (!pose.change) return;
+    setLignes(pose.lignes);
+    // Passée dans l'autre TVA, elle s'éclaire un instant, comme sur le devis :
+    // son prix a changé de taux, et rien d'autre ne le dit là où il regarde.
+    if (pose.tauxChange) eclairerSurPlace(`ligne:${id}`);
+    const voisine = place.avant === null ? undefined : lignes.find((l) => l.id === place.avant);
+    try {
+      porter(
+        await aLaSuite(async () =>
+          glisserLigneDeFactureAction(
+            factureId,
+            await idEnBase(ligne),
+            place.taux,
+            voisine ? await idEnBase(voisine) : null
+          )
+        )
+      );
+    } catch {
+      // La ligne ouverte d'avance est seule sur sa facture : elle ne glisse
+      // jamais. Ce qui tombe ici, c'est l'action elle-même (le réseau).
+      porter({ succes: false, erreur: "La ligne n'a pas pu être déplacée. Réessayez." });
+    }
+  }
 
   /** La ligne ouverte d'avance, vide, n'existe pas encore : elle ne se lie pas. */
   const seLie = (l: LigneEcran) => !estLigneOuverte(l.id) || ligneOuverteAEcrire(l);
@@ -633,7 +822,7 @@ export default function TravauxSupplementairesClient({
    */
   function poserLesLignesDuServeur(fait: Extract<LignesDeFactureApresLeForfait, { ok: true }>) {
     const duServeur = fait.lignes.map((l) =>
-      enCases({
+      ligneEnCases({
         id: l.id,
         libelle: l.libelle,
         miseEnForme: l.miseEnForme,
@@ -694,12 +883,185 @@ export default function TravauxSupplementairesClient({
     .filter((morceau) => Boolean(morceau))
     .join(", ");
 
+  /**
+   * UNE RANGÉE DE LA FACTURE, pour les deux blocs : « Le devis » et les
+   * catégories. Les mêmes cases, la même croix, le même montant : depuis le
+   * 17 décembre 2026, une ligne du devis se corrige comme un travail en plus,
+   * et deux dessins de la même rangée auraient divergé au premier réglage
+   * (`CLAUDE.md` §3). Ce qui change d'un bloc à l'autre se passe en paramètre :
+   * le repère, le mot des libellés lus à voix haute, et le choix du forfait.
+   */
+  /**
+   * Les titres des colonnes, sur grand écran, au-dessus de chaque bloc de
+   * rangées : le bloc « Le devis » porte des cases depuis le 17 décembre 2026,
+   * et un tableau sans titres ne dit pas laquelle est le prix.
+   */
+  const enTeteDesColonnes = (
+    <div
+      className="hidden pb-2 sm:grid sm:grid-cols-[1fr_70px_84px_130px_130px] sm:gap-3"
+      style={{ borderBottom: `1px solid ${colors.line}` }}
+    >
+      <Colonne>Description</Colonne>
+      <Colonne droite>Qté</Colonne>
+      {/* **Après Qté, comme sur le devis** — sa capture du 15 septembre
+          2026 : *« unité n'apparaît pas lorsque je crée une facture »*.
+          La colonne suivait le devis jusqu'au papier (0092), mais cet
+          écran ne la montrait ni ne la saisissait. */}
+      <Colonne droite>Unité</Colonne>
+      <Colonne droite>Prix unitaire HT</Colonne>
+      <Colonne droite>Montant HT</Colonne>
+    </div>
+  );
+
+  function rangee(
+    l: LigneEcran,
+    i: number,
+    {
+      repere,
+      nature,
+      enChoix,
+      choisie,
+    }: { repere: string; nature: string; enChoix: boolean; choisie: boolean }
+  ) {
+    const nom = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
+    const enMain = glisse?.id === l.id;
+    // Saisie pour glisser, ou cochée pour un forfait : le retour du devis, sous le doigt.
+    const dessin = dessinDuGlisse({
+      enMain,
+      tenue: enMain || ligneSaisie === l.id,
+      enLAir: glisse?.enLAir ?? false,
+      marquee: ligneSaisie === l.id || choisie,
+    });
+    return (
+      // **La place et la carte, celles du devis** (`useGlisserLesLignes`) : la
+      // place reste dans le bloc, teintée, la carte se soulève et suit le doigt.
+      <div key={l.id} data-glisser-ligne={l.id} style={dessin.place}>
+      <div className="relative" data-glisser-carte style={dessin.carte}>
+      <div
+        data-atlas={repere}
+        className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
+        style={{ borderBottom: `1px solid ${colors.lineSoft}`, ...dessin.ligne }}
+        {...arrivee(`ligne:${l.id}`)}
+      >
+        {/* **Pendant le choix, toute la ligne se touche** : un voile
+            transparent la couvre, et le doigt coche au lieu d'ouvrir
+            un champ (la planche du devis, reprise telle quelle). */}
+        {enChoix && (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={choisie}
+            aria-label={`Lier ${nom}`}
+            data-atlas="choisir-pour-le-forfait"
+            onClick={() => toucherPourLeForfait(l.id)}
+            className="absolute inset-0 z-10"
+          />
+        )}
+        {/* Le rond au bout de la description, comme sur le devis : au
+            bout de la rangée, sur grand écran, il couvrait le montant. */}
+        <div className={`relative min-w-0 ${enChoix ? "pr-[34px]" : "pr-[42px]"}`}>
+        {enChoix && (
+          <RondDuForfait
+            choisie={choisie}
+            className="pointer-events-none absolute -right-1 top-[-3px] z-20 flex"
+          />
+        )}
+        {/* **LE BANDEAU DU DEVIS, ICI AUSSI — 9 décembre 2026.** Sa
+            demande : *« quand j'ajoute des travaux en plus sur la
+            facture, il faut que j'aie la même possibilité »*. La même
+            case que le devis, et la forme part avec le texte. */}
+        <DescriptionMiseEnForme
+          libelle={l.libelle}
+          miseEnForme={l.miseEnForme}
+          aria={`Description ${nature} ${i + 1}`}
+          fige={false}
+          placeholder="Ex : dessouchage de la haie"
+          onChange={(libelle, miseEnForme) =>
+            setLignes((liste) => liste.map((x) => (x.id === l.id ? { ...x, libelle, miseEnForme } : x)))
+          }
+          onFini={(libelle, miseEnForme) => persisterLigne(l, { libelle, miseEnForme })}
+          className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
+          style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
+        />
+        {/* « Délier » sous la description du forfait : les lignes
+            reviennent telles qu'elles étaient. */}
+        {l.forfait && choixDuForfait === null && (
+          <button
+            type="button"
+            data-atlas="delier-le-forfait"
+            onClick={() => void delierLeForfait(l.id)}
+            className="mt-1.5 min-h-[32px] text-[13px] font-semibold underline"
+            style={{ color: colors.rust }}
+          >
+            Délier
+          </button>
+        )}
+        {refusDuDelier?.id === l.id && (
+          <p role="alert" className="mt-1 text-[13px] leading-[1.45]" style={{ color: colors.alert }}>
+            {refusDuDelier.raison}
+          </p>
+        )}
+        {/* La croix du devis, à sa place du devis (`CroixDeLaLigne`) :
+            hors du choix d'un forfait, où le doigt coche. */}
+        {choixDuForfait === null && <CroixDeLaLigne nom={nom} onRetirer={() => retraits.retirer(l.id, nom)} />}
+        </div>
+        <Cellule libelle="Qté">
+          <ChiffreSaisi
+            valeur={l.quantite}
+            aria={`Quantité ${nature} ${i + 1}`}
+            fige={false}
+            placeholder="1"
+            onChange={(v) => majLocale(l.id, "quantite", v)}
+            onFini={(fraiche) => persisterLigne(l, { quantite: fraiche })}
+          />
+        </Cellule>
+        <Cellule libelle="Unité">
+          <ChampUnite
+            valeur={l.unite ?? ""}
+            fige={false}
+            aria={`Unité ${nature} ${i + 1}`}
+            onChange={(v) => majLocale(l.id, "unite", v)}
+            onFini={(fraiche) => persisterLigne(l, { unite: fraiche })}
+          />
+        </Cellule>
+        <Cellule libelle="Prix unitaire HT">
+          <ChiffreSaisi
+            valeur={l.prixUnitaire}
+            aria={`Prix unitaire ${nature} ${i + 1}`}
+            prix
+            fige={false}
+            placeholder="0,00"
+            onChange={(v) => majLocale(l.id, "prixUnitaire", v)}
+            onFini={(fraiche) => persisterLigne(l, { prixUnitaire: fraiche })}
+          />
+        </Cellule>
+        <Cellule libelle="Montant HT">
+          {/* **« à chiffrer » n'est pas « 0,00 € »** — sa correction du
+              26 août 2026 : un zéro se lit « gratuit », et la pièce
+              pouvait partir ainsi. */}
+          {ligneAttendSonPrix({ libelle: l.libelle, montant: l.montant, aChiffrer: false }) ? (
+            <span className="text-[16px]" style={{ color: colors.or }}>
+              à chiffrer
+            </span>
+          ) : (
+            <span className="text-[16px]">{enEuros(l.montant)}</span>
+          )}
+        </Cellule>
+      </div>
+      </div>
+      </div>
+    );
+  }
+
   return (
     <main className="min-h-screen pb-24" style={{ backgroundColor: colors.cream }}>
-      {/* **« Facture » quand il n'y a pas de devis** — le point 2 des trois
+      {/* **« Facture », avec ou sans devis.** Sans devis, le point 2 des trois
           qu'il a acceptés sur la planche : *« ça ouvre une page de FACTURE, du
           même dessin »*. Un écran qui dit « travaux en plus » sur la seule
-          chose qu'on facture se photographie et s'envoie au client.
+          chose qu'on facture se photographie et s'envoie au client. Avec un
+          devis, depuis sa réponse du 17 décembre 2026 (*« Change par modifier
+          la facture »*) : l'écran corrige aussi les lignes du devis, et ses
+          deux blocs gardent leurs mots, « Le devis » et « En plus ».
 
           **L'en-tête des écrans soignés** (sa planche du 2 novembre 2026) : le
           retour cerné et l'assistant sur une ligne, le titre seul, la
@@ -707,17 +1069,21 @@ export default function TravauxSupplementairesClient({
           la facture, d'où l'on vient et où l'on revient. */}
       <EnTeteEcran
         allure="soignee"
-        titre={sansDevis ? "Facture" : "Travaux en plus"}
+        titre="Facture"
         precision={situation}
         retour={{ href: `/chantiers/${chantierId}/facture`, libelle: "Retour à la facture" }}
       />
 
-      {/* ─── CE QUE LE CLIENT A ACCEPTÉ — du texte, jamais des champs ─────────
-          Compact, sa planche du 2 novembre 2026 : le nom, « 120 m² à 6,50 € »
-          dessous, le montant à droite. Les quatre cellules d'avant tenaient
-          quatre lignes par prestation pour ce qui ne se touche pas.
-          `detailDeLaLigne` lit la valeur de la BASE : c'est là que le gazon
-          s'écrivait « 0,00 € ». */}
+      {/* ─── CE QUE LE CLIENT A ACCEPTÉ ───────────────────────────────────────
+          Le bloc garde sa place et son titre (sa planche du 2 novembre 2026).
+          Ses lignes étaient du texte ; depuis le 17 décembre 2026, ce sont les
+          rangées des travaux en plus (`rangee`) : le prix se tape, la croix
+          retire, et le total suit. Le choix d'un forfait ne s'y offre pas. */}
+      {/* **Le cadre du geste ne disparaît jamais** (`useGlisserLesLignes` s'y
+          accroche une fois) : toutes les lignes du devis retirées puis rendues
+          par « Annuler », le bloc renaît, et un cadre né avec lui aurait laissé
+          le geste sur l'ancien. Sans style, il ne change rien au dessin. */}
+      <div ref={blocDuDevis}>
       {duDevis.length > 0 && (
         <section className="mx-[22px] mt-5 rounded-[6px] p-[18px]" style={{ backgroundColor: colors.card }}>
           <p className="mb-1 text-[13px] font-semibold uppercase tracking-[0.12em]" style={{ color: colors.inkSoft }}>
@@ -729,42 +1095,25 @@ export default function TravauxSupplementairesClient({
               </>
             )}
           </p>
-          {duDevis.map((l, i) => (
-            <div
-              key={l.id}
-              data-atlas="ligne-du-devis"
-              className="flex items-baseline justify-between gap-[14px] py-2.5"
-              style={i > 0 ? { boxShadow: `inset 0 1px 0 ${colors.lineSoft}` } : undefined}
-            >
-              <span className="min-w-0 flex-1 text-[16px] leading-[1.4]" style={{ color: colors.ink }}>
-                <TexteMisEnForme libelle={l.libelle} miseEnForme={l.miseEnForme} />
-                <small className="mt-0.5 block text-[14px] tabular-nums" style={{ color: colors.inkSoft }}>
-                  {detailDeLaLigne(l, { prixToujours: true })}
-                </small>
-              </span>
-              <span className="flex-none whitespace-nowrap text-[16px] tabular-nums" style={{ color: colors.ink }}>
-                {enEuros(l.montant)}
-              </span>
+          {enTeteDesColonnes}
+          {devisAffiche.map((categorie) => (
+            <div key={categorie.taux} data-glisser-tva={categorie.taux}>
+              {categorie.lignes.map((l) =>
+                rangee(l, numeroDansLeBloc(devisAffiche, l), {
+                  repere: "ligne-du-devis",
+                  nature: "de la ligne",
+                  enChoix: false,
+                  choisie: false,
+                })
+              )}
             </div>
           ))}
         </section>
       )}
+      </div>
 
       <section className="mx-[22px] mt-3 rounded-[6px] p-[18px]" style={{ backgroundColor: colors.card }}>
-        <div
-          className="hidden pb-2 sm:grid sm:grid-cols-[1fr_70px_84px_130px_130px] sm:gap-3"
-          style={{ borderBottom: `1px solid ${colors.line}` }}
-        >
-          <Colonne>Description</Colonne>
-          <Colonne droite>Qté</Colonne>
-          {/* **Après Qté, comme sur le devis** — sa capture du 15 septembre
-              2026 : *« unité n'apparaît pas lorsque je crée une facture »*.
-              La colonne suivait le devis jusqu'au papier (0092), mais cet
-              écran ne la montrait ni ne la saisissait. */}
-          <Colonne droite>Unité</Colonne>
-          <Colonne droite>Prix unitaire HT</Colonne>
-          <Colonne droite>Montant HT</Colonne>
-        </div>
+        {enTeteDesColonnes}
 
         {/* ─── UNE CATÉGORIE PAR TAUX ──────────────────────────────────────
             Sa demande : *« une catégorie comme pour l'ajout d'une TVA se crée
@@ -781,7 +1130,8 @@ export default function TravauxSupplementairesClient({
             **Le taux ne s'écrit que si la ligne en porte un.** Un titre
             « TVA 20 % » au-dessus d'un tableau qui n'a qu'un taux serait du
             bruit sur toutes ses factures — la règle du devis, mot pour mot. */}
-        {categories.map((categorie, rang) => {
+        <div ref={blocEnPlus}>
+        {categoriesAffichees.map((categorie, rang) => {
           const explicite = categorie.lignes.some((l) => l.tauxTva !== null);
           // **Dès qu'il y a deux taux, CHACUN se nomme — la première catégorie
           // comprise.** Sans cela, les lignes restées au taux de la facture
@@ -790,9 +1140,10 @@ export default function TravauxSupplementairesClient({
           // C'est la règle du devis, mot pour mot (`tauxANommer`).
           const nomme = explicite || categories.length > 1;
           return (
-            <div key={categorie.taux} className={rang > 0 ? "mt-5" : ""}>
+            <div key={categorie.taux} data-glisser-tva={categorie.taux} className={rang > 0 ? "mt-5" : ""}>
               {(nomme || !sansDevis) && (
                 <div
+                  data-glisser-tete
                   data-atlas={sansDevis ? "categorie-lignes" : "categorie-supplement"}
                   className="flex min-h-[26px] items-center justify-between gap-3"
                 >
@@ -836,126 +1187,14 @@ export default function TravauxSupplementairesClient({
                 </div>
               )}
 
-              {categorie.lignes.map((l, i) => {
+              {categorie.lignes.map((l) => {
                 const enChoix = choixDuForfait !== null && seLie(l);
-                const choisie = enChoix && choixDuForfait.includes(l.id);
-                return (
-                <div
-                  key={l.id}
-                  data-atlas="ligne-supplement"
-                  className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
-                  style={{
-                    borderBottom: `1px solid ${colors.lineSoft}`,
-                    // Cochée pour un forfait : le retour du devis, sous le doigt.
-                    backgroundColor: choisie ? colors.rustTint : undefined,
-                    transform: choisie ? "scale(0.99)" : undefined,
-                    borderRadius: choisie ? 6 : undefined,
-                    transition: "background-color .18s, transform .18s",
-                  }}
-                >
-                  {/* **Pendant le choix, toute la ligne se touche** : un voile
-                      transparent la couvre, et le doigt coche au lieu d'ouvrir
-                      un champ (la planche du devis, reprise telle quelle). */}
-                  {enChoix && (
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={choisie}
-                      aria-label={`Lier ${l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`}`}
-                      data-atlas="choisir-pour-le-forfait"
-                      onClick={() => toucherPourLeForfait(l.id)}
-                      className="absolute inset-0 z-10"
-                    />
-                  )}
-                  {/* Le rond au bout de la description, comme sur le devis : au
-                      bout de la rangée, sur grand écran, il couvrait le montant. */}
-                  <div className={enChoix ? "relative min-w-0 pr-[34px]" : "min-w-0"}>
-                  {enChoix && (
-                    <RondDuForfait
-                      choisie={choisie}
-                      className="pointer-events-none absolute -right-1 top-[-3px] z-20 flex"
-                    />
-                  )}
-                  {/* **LE BANDEAU DU DEVIS, ICI AUSSI — 9 décembre 2026.** Sa
-                      demande : *« quand j'ajoute des travaux en plus sur la
-                      facture, il faut que j'aie la même possibilité »*. La même
-                      case que le devis, et la forme part avec le texte. */}
-                  <DescriptionMiseEnForme
-                    libelle={l.libelle}
-                    miseEnForme={l.miseEnForme}
-                    aria={`${sansDevis ? "Description de la ligne" : "Description du travail supplémentaire"} ${i + 1}`}
-                    fige={false}
-                    placeholder="Ex : dessouchage de la haie"
-                    onChange={(libelle, miseEnForme) =>
-                      setLignes((liste) => liste.map((x) => (x.id === l.id ? { ...x, libelle, miseEnForme } : x)))
-                    }
-                    onFini={(libelle, miseEnForme) => persisterLigne(l, { libelle, miseEnForme })}
-                    className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
-                    style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
-                  />
-                  {/* « Délier » sous la description du forfait : les lignes
-                      reviennent telles qu'elles étaient. */}
-                  {l.forfait && choixDuForfait === null && (
-                    <button
-                      type="button"
-                      data-atlas="delier-le-forfait"
-                      onClick={() => void delierLeForfait(l.id)}
-                      className="mt-1.5 min-h-[32px] text-[13px] font-semibold underline"
-                      style={{ color: colors.rust }}
-                    >
-                      Délier
-                    </button>
-                  )}
-                  {refusDuDelier?.id === l.id && (
-                    <p role="alert" className="mt-1 text-[13px] leading-[1.45]" style={{ color: colors.alert }}>
-                      {refusDuDelier.raison}
-                    </p>
-                  )}
-                  </div>
-                  <Cellule libelle="Qté">
-                    <ChiffreSaisi
-                      valeur={l.quantite}
-                      aria={`${sansDevis ? "Quantité de la ligne" : "Quantité du travail supplémentaire"} ${i + 1}`}
-                      fige={false}
-                      placeholder="1"
-                      onChange={(v) => majLocale(l.id, "quantite", v)}
-                      onFini={(fraiche) => persisterLigne(l, { quantite: fraiche })}
-                    />
-                  </Cellule>
-                  <Cellule libelle="Unité">
-                    <ChampUnite
-                      valeur={l.unite ?? ""}
-                      fige={false}
-                      aria={`${sansDevis ? "Unité de la ligne" : "Unité du travail supplémentaire"} ${i + 1}`}
-                      onChange={(v) => majLocale(l.id, "unite", v)}
-                      onFini={(fraiche) => persisterLigne(l, { unite: fraiche })}
-                    />
-                  </Cellule>
-                  <Cellule libelle="Prix unitaire HT">
-                    <ChiffreSaisi
-                      valeur={l.prixUnitaire}
-                      aria={`${sansDevis ? "Prix unitaire de la ligne" : "Prix unitaire du travail supplémentaire"} ${i + 1}`}
-                      prix
-                      fige={false}
-                      placeholder="0,00"
-                      onChange={(v) => majLocale(l.id, "prixUnitaire", v)}
-                      onFini={(fraiche) => persisterLigne(l, { prixUnitaire: fraiche })}
-                    />
-                  </Cellule>
-                  <Cellule libelle="Montant HT">
-                    {/* **« à chiffrer » n'est pas « 0,00 € »** — sa correction du
-                        26 août 2026 : un zéro se lit « gratuit », et la pièce
-                        pouvait partir ainsi. */}
-                    {ligneAttendSonPrix({ libelle: l.libelle, montant: l.montant, aChiffrer: false }) ? (
-                      <span className="text-[16px]" style={{ color: colors.or }}>
-                        à chiffrer
-                      </span>
-                    ) : (
-                      <span className="text-[16px]">{enEuros(l.montant)}</span>
-                    )}
-                  </Cellule>
-                </div>
-                );
+                return rangee(l, numeroDansLeBloc(categoriesAffichees, l), {
+                  repere: "ligne-supplement",
+                  nature: sansDevis ? "de la ligne" : "du travail supplémentaire",
+                  enChoix,
+                  choisie: enChoix && choixDuForfait.includes(l.id),
+                });
               })}
 
               {/* **Le geste dit CE QU'IL AJOUTE, pas « une ligne »** (sa
@@ -978,7 +1217,7 @@ export default function TravauxSupplementairesClient({
                   catégorie : à un seul taux, c'est la rangée de sa planche ; à
                   deux, il reste sous tout, là où il était (et il ne disparaît
                   plus, sa capture du 11 septembre 2026). */}
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div data-glisser-pied className="mt-4 flex flex-wrap gap-2">
                 <PastilleAjout
                   libelle={sansDevis ? "Ajouter une ligne" : "Ajouter un travail"}
                   icone="plus"
@@ -1008,7 +1247,7 @@ export default function TravauxSupplementairesClient({
                   }}
                   repere="choisir-un-forfait"
                 />
-                {rang === categories.length - 1 && franchise === null && (
+                {rang === categoriesAffichees.length - 1 && franchise === null && (
                   <PastilleAjout
                     libelle="Ajouter une TVA"
                     icone="plus"
@@ -1021,12 +1260,20 @@ export default function TravauxSupplementairesClient({
             </div>
           );
         })}
+        </div>
 
         {erreur && (
           <p className="mt-4 text-[13px]" style={{ color: colors.alert }}>
             {erreur}
           </p>
         )}
+
+        <TiroirDesRetires
+          dernier={retraits.dernier}
+          nombre={retraits.nombre}
+          onAnnuler={retraits.annuler}
+          className="mt-4 !mx-0"
+        />
       </section>
 
       {/* ─── LES TOTAUX — une ligne par taux, comme sur le devis ──────────── */}
@@ -1209,7 +1456,7 @@ export default function TravauxSupplementairesClient({
       {sansDevis && (
         <FeuilleDeLaRemise
           ouverte={feuille === "remise"}
-          lignes={lignes}
+          lignes={visibles}
           tauxDuDocument={tauxTvaFacture}
           onAppliquer={(taux) => {
             setFeuille(null);

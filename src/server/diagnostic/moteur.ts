@@ -31,6 +31,7 @@ import {
   type Observation,
   type ResultatFige,
 } from "@/lib/diagnostic-vegetal";
+import { moisDuPatron } from "@/lib/jour";
 import { logger } from "../logger";
 import {
   lireBasePourMoteur,
@@ -114,7 +115,7 @@ export async function analyser(
 
   // ── 3. Rapprochement, puis 4. Classement ─────────────────────────────────
   const base = await lireBasePourMoteur();
-  const deterministes = rapprocher(observation, base.fiches, maintenant.getMonth() + 1);
+  const deterministes = rapprocher(observation, base.fiches, moisDuPatron(maintenant).mois);
 
   const classes = await CLASSEUR.classer(observation, deterministes);
   const { candidats, intrus } = appliquerClassement(deterministes, classes);

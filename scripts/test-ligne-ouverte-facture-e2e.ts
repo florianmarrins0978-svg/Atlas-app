@@ -123,6 +123,25 @@ async function main() {
     );
   });
 
+  await test("un prix négatif sur la ligne ouverte se refuse, et n'écrit aucune ligne vide", async () => {
+    // **Revue des oublis du 17 décembre 2026.** « -50 » tapé en premier comptait
+    // comme quelque chose à écrire : la ligne vide naissait en base, puis le
+    // dépôt refusait le prix, et elle restait, en face de 0,00 € chez le client.
+    const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();
+    await prix.fill("-50");
+    await prix.blur();
+    await page
+      .getByText("Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.")
+      .waitFor({ timeout: 10000 })
+      .catch(() => {
+        throw new Error("aucune phrase ne dit que le prix négatif de la ligne ouverte est refusé");
+      });
+    assert.strictEqual(await prix.inputValue(), "", "la case de la ligne ouverte garde le prix refusé");
+    await page.waitForTimeout(1500);
+    const apres = await lignesEnBase();
+    assert.strictEqual(apres.rowCount, 0, `un prix refusé a fait naître ${apres.rowCount} ligne(s) vide(s) en base`);
+  });
+
   await test("son premier mot fait naître la ligne, une seule fois", async () => {
     const description = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]').first();
     const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();
@@ -158,6 +177,40 @@ async function main() {
       "une case vide s'ajoute sous son travail : la ligne ouverte revient sur une facture déjà remplie"
     );
     assert.match(await cases.first().innerText(), /électrovanne/i, "la ligne écrite ne se retrouve pas au rechargement");
+  });
+
+  // **LA CROIX, sur une facture SANS devis — 17 décembre 2026.** Chaque ligne
+  // porte une croix depuis sa demande (« supprimer des lignes avant
+  // d'envoyer ») : avant, seule la catégorie entière se retirait. La ligne
+  // écrite quitte la base à la fermeture du tiroir ; la ligne ouverte, jamais
+  // écrite, part sans un appel au serveur (`idDejaEcrit` rend `null`).
+  const attendreLaBase = async (voulu: number) => {
+    const fin = Date.now() + 20_000;
+    let lues = await lignesEnBase();
+    while (lues.rowCount !== voulu && Date.now() < fin) {
+      await page.waitForTimeout(400);
+      lues = await lignesEnBase();
+    }
+    return lues.rowCount;
+  };
+
+  await test("sans devis, la croix retire sa ligne, et la base la perd à la fermeture du tiroir", async () => {
+    await page.locator('[data-atlas="ligne-supplement"] [data-atlas="croix-ligne"]').first().click();
+    assert.strictEqual(await page.locator('[data-atlas="ligne-supplement"]').count(), 0, "la ligne retirée est encore à l'écran");
+    assert.strictEqual(await attendreLaBase(0), 0, "la ligne retirée est encore en base");
+  });
+
+  await test("la ligne ouverte se retire aussi par sa croix, sans rien écrire en base", async () => {
+    await page.reload({ waitUntil: "networkidle" });
+    const lignes = page.locator('[data-atlas="ligne-supplement"]');
+    assert.strictEqual(await lignes.count(), 1, "la feuille vide ne rouvre pas sa ligne");
+    await lignes.first().locator('[data-atlas="croix-ligne"]').click();
+    assert.strictEqual(await lignes.count(), 0, "la ligne ouverte retirée est encore à l'écran");
+    // Le tiroir se ferme à six secondes : on attend au-delà, et la base doit
+    // être restée vide, sans phrase de refus à l'écran.
+    await page.waitForTimeout(8_000);
+    assert.strictEqual((await lignesEnBase()).rowCount, 0, "retirer la ligne ouverte a écrit une ligne en base");
+    assert.strictEqual(await page.getByText("n'a pas pu", { exact: false }).count(), 0, "un refus s'affiche après le retrait de la ligne ouverte");
   });
 
   // **CE QUE CETTE SUITE NE MESURE PAS ICI, et il faut le dire.** Qu'une

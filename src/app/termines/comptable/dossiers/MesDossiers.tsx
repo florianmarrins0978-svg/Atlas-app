@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import { ACCEPT_PHOTOS } from "@/lib/exif";
 import { adressePourLeClient } from "@/lib/adresse-du-client";
@@ -175,7 +174,6 @@ export default function MesDossiers({ dossiers, factures }: { dossiers: DossierA
 }
 
 function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Facture[]; premier: boolean }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [ajout, setAjout] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -213,10 +211,7 @@ function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Factur
       fd.set("fichier", fichier);
       const r = await ajouterBilanAction(fd);
       if (!r.ok) setRefus(r.raison);
-      else {
-        setAjout(false);
-        router.refresh();
-      }
+      else setAjout(false);
     });
   }
 
@@ -225,7 +220,6 @@ function Dossier({ d, factures, premier }: { d: DossierAffiche; factures: Factur
     demarrer(async () => {
       const r = await retirerBilanAction(id);
       if (!r.ok) setRefus(r.raison);
-      else router.refresh();
     });
   }
 

@@ -18,6 +18,8 @@
 // la main. Un tableau à moitié rempli qui dit lesquelles de ses cases sont
 // vides vaut mieux qu'un tableau plein dont on ne sait pas ce qui est mesuré.
 
+import { jourIso } from "../src/lib/jour.ts";
+
 const OPTIONS = {
   // Volume mensuel, du patron lui-même (docs/TRANSCRIPTION.md) : dix chantiers
   // par semaine, deux minutes de dictée chacun.
@@ -103,7 +105,7 @@ async function lire(source) {
 console.log("═".repeat(78));
 console.log("  TARIFS DES FOURNISSEURS D'IA, LUS À LA SOURCE");
 console.log("═".repeat(78));
-console.log(`\n  Relevé du ${new Date().toISOString().slice(0, 10)}.`);
+console.log(`\n  Relevé du ${jourIso(new Date())}.`);
 console.log("  Les tarifs de ce métier changent plusieurs fois par an : un relevé");
 console.log("  d'il y a six mois ne vaut rien. Relancer avant toute décision.\n");
 

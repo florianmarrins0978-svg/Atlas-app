@@ -44,6 +44,18 @@ export const LigneExtraiteSchema = z.object({
    */
   prix: z.string().nullable().optional(),
   /**
+   * Le prix qu'il a prononcé À L'UNITÉ : « 50 € le mètre carré ». Le total se
+   * calcule ici, avec sa quantité (`structureDeLaPrestation`), jamais par le
+   * modèle.
+   *
+   * La case n'existait pas avant le 15 décembre 2026 : « 30 m² à 50 € le m² »
+   * n'avait que `prix`, le montant de la ligne entière, et rien ne disait si le
+   * modèle y mettrait 50 ou 1 500. Un 50 posé en total vendait l'allée 50 €.
+   *
+   * `.optional()` pour les brouillons enregistrés avant cette date.
+   */
+  prixUnitaire: z.string().nullable().optional(),
+  /**
    * Ce qu'il dit de la FAÇON de faire ce travail, en une phrase propre :
    * « Suppression du bois mort, allègement, rétention des grosses charpentières
    * qui partent vers le voisin. » Elle s'écrit sous le nom de la ligne du devis

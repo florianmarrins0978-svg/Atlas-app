@@ -54,6 +54,18 @@ export function devisAMettreEnPage(fichier: string, couper: unknown): string | n
   return APERCU_DU_DEVIS.exec(fichier)?.[1] ?? null;
 }
 
+const PAPIER_DE_LA_PIECE = /^\/api\/(devis|factures|avoirs)\/[^/]+\/pdf$/;
+
+/**
+ * Le fichier est-il le papier d'un devis, d'une facture ou d'un avoir de
+ * l'artisan ? L'aperçu prend alors la règle de la pièce et s'écrit à l'encre
+ * (`PieceALEncre`, `ARCHITECTURE.md` §728). Un devis REÇU d'un fournisseur
+ * vit à une autre adresse (`visionneuseDuDocumentRecu`) et n'en est pas.
+ */
+export function estLePapierDeLaPiece(fichier: string): boolean {
+  return PAPIER_DE_LA_PIECE.test(fichier.split("?")[0]);
+}
+
 /** Où l'aperçu lit la place de chaque ligne du devis. */
 export function adresseDeLaMiseEnPage(devisId: string): string {
   return `/api/devis/${devisId}/mise-en-page`;
@@ -75,9 +87,34 @@ export function visionneuseDeLaFacture(facture: { id: string; numeroCommercial: 
 }
 
 /**
+ * Un devis ou une facture REÇUS d'un fournisseur, dans la visionneuse : son
+ * PDF comme sa photo.
+ *
+ * **Sa capture du 16 décembre 2026** : la photo d'un devis s'ouvrait sous la
+ * liste, dans un cadre de 340 px qu'on ne pouvait pas agrandir, et le PDF
+ * partait dans un onglet du navigateur. La visionneuse est l'écran des
+ * documents de l'application : on y agrandit à deux doigts, et la flèche
+ * ramène sur la fiche du fournisseur.
+ *
+ * Une seule adresse pour l'écran des fournisseurs et l'assistant, qui joint
+ * ces mêmes pièces : deux copies de la chaîne finiraient par viser deux routes.
+ */
+export function visionneuseDuDocumentRecu(recu: {
+  id: string;
+  genre: "devis" | "facture";
+  nom: string;
+  societe: string;
+}): string {
+  const nom = recu.genre === "facture" ? `Facture de ${recu.societe}` : `Devis de ${recu.societe}`;
+  return adresseDeLaVisionneuse(`/reglages/fournisseurs/devis/${recu.id}/pdf`, { surtitre: nom, titre: recu.nom || nom });
+}
+
+/**
  * Ce que la visionneuse accepte de peindre, ou `null`.
  *
- * **Uniquement une adresse de CE site, qui sert un PDF.** Le paramètre arrive
+ * **Uniquement une adresse de CE site, qui sert un PDF** (ou la photo d'un
+ * document reçu, que la route du devis fournisseur sert au même chemin `/pdf`
+ * et que la visionneuse peint seule, `VisionneusePdf.tsx`). Le paramètre arrive
  * de l'adresse, donc de n'importe qui : une adresse absolue (`https://…`) ou
  * protocolaire (`//…`) ferait charger un document étranger dans un écran qui
  * porte le nom de l'application ; une page HTML ferait rougir pdf.js sans

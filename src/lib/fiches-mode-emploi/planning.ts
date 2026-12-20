@@ -119,6 +119,98 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     ],
     lieu: true,
   },
+  {
+    id: "planning-couleurs-changer",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas, à côté de la légende du calendrier",
+    intitule: "Changer les couleurs du planning, des jours fériés et de l'école",
+    motsCles: ["changer", "couleur", "couleurs", "teinte", "personnaliser", "ferie", "ecole", "apprenti", "regler"],
+    geste:
+      "Touchez « Couleurs », à côté de la légende : choisissez une couleur pour chaque état, pour le férié, " +
+      "et pour l'école de chaque apprenti. Chaque choix s'enregistre aussitôt.",
+    reserve: "Réservé au patron : vos salariés voient vos couleurs.",
+    source: "src/app/planning/CouleursDuPlanning.tsx",
+    preuves: ['data-atlas="ouvrir-couleurs"', "Couleurs", 'aria-label="Couleurs du planning"', "école de ${a.nom}", "Enregistré au fur et à mesure."],
+    ailleurs: [{ source: PC, preuves: ['role === "proprietaire" ? (', "<CouleursDuPlanning"] }],
+  },
+  {
+    id: "planning-feries",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas",
+    intitule: "Voir les jours fériés, et poser un chantier un jour férié",
+    motsCles: ["ferie", "feries", "jour", "noel", "paques", "pentecote", "chome", "conge", "travailler"],
+    geste:
+      "Un jour férié porte « Férié » et son nom sur le jour touché, et sa couleur dans le calendrier. " +
+      "Il se travaille : un chantier s'y pose comme un autre jour, et Cause le dit en le posant.",
+    reserve:
+      "Sa couleur se change dans « Couleurs ». Quand l'adresse de votre entreprise est en Alsace ou en Moselle, " +
+      "ses deux jours fériés en plus sont comptés.",
+    source: "src/components/atlas/PastilleFerie.tsx",
+    preuves: ['data-atlas="pastille-ferie"', "Férié, {nom}"],
+    ailleurs: [
+      { source: PC, preuves: ["<PastilleFerie", "Le chantier y est bien posé."] },
+      { source: "src/lib/jours-feries.ts", preuves: ["est férié", "sont fériés"] },
+    ],
+  },
+  {
+    id: "planning-ecole-apprenti",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas",
+    intitule: "Voir les jours d'école d'un apprenti au planning",
+    motsCles: ["ecole", "apprenti", "apprentissage", "alternance", "cfa", "cours", "absent", "salarie"],
+    geste:
+      "Un jour d'école, la case du calendrier prend la couleur de l'apprenti, et le jour touché porte son nom suivi de « à l'école ». " +
+      "Au moment de cocher les salariés d'un chantier, son nom porte aussi « à l'école ».",
+    reserve:
+      "Ses jours d'école se règlent dans Réglages, Équipe, sur la ligne marquée « En apprentissage ». " +
+      "Sa couleur se change dans « Couleurs ».",
+    source: "src/components/atlas/PastilleEcole.tsx",
+    preuves: ["{nom} à l&apos;école"],
+    ailleurs: [
+      { source: CARTE, preuves: ["<PastilleEcole", 'data-a-l-ecole="1"'] },
+      { source: "src/app/reglages/VosSalaries.tsx", preuves: ["En apprentissage"] },
+    ],
+  },
+  {
+    id: "planning-goutte-hivernage",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas, le calendrier du mois",
+    intitule: "Que veut dire la goutte sur un jour du planning",
+    motsCles: ["goutte", "eau", "hivernage", "hiverner", "arrosage", "symbole", "pictogramme", "logo"],
+    geste: "La goutte marque un jour où un hivernage d'arrosage est posé : touchez le jour pour le voir.",
+    reserve: "L'hivernage se prévoit depuis la fiche du client, avec « Le prévoir ».",
+    source: PC,
+    preuves: ['libelle="Un hivernage ce jour-là"'],
+    ailleurs: [{ source: "src/app/clients/[id]/ArrosageDuClient.tsx", preuves: ["Le prévoir"] }],
+  },
+  {
+    id: "planning-dates-du-mois",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas, la barre dorée en bas de l'écran, sous « À envoyer »",
+    intitule: "Envoyer au client les dates des passages de son contrat d'entretien",
+    motsCles: ["contrat", "entretien", "passages", "passage", "dates", "mois", "envoyer", "prevenir", "client"],
+    // Sa demande du 27 septembre 2026 : « tous les 20 du mois, j'envoie pour
+    // le mois suivant ». Un contrat et un mois font un seul envoi.
+    geste:
+      "Le 20 du mois, les passages du mois suivant arrivent sans date dans la barre du bas : posez-les. " +
+      "Dès que le dernier est posé, « À envoyer » montre ses dates : choisissez « Par SMS » ou « Par e-mail », " +
+      "puis « Envoyer les dates » du mois.",
+    reserve:
+      "L'interrupteur « Votre client peut proposer une autre date » lui laisse changer un jour sur son lien. " +
+      "Sans téléphone ni e-mail sur sa fiche, rien ne part. Envoyées, la ligne dit « Dates … envoyées le … ».",
+    source: "src/app/planning/DatesDuMois.tsx",
+    preuves: [
+      'data-atlas="dates-a-envoyer"',
+      'aria-label="Votre client peut proposer une autre date"',
+      "Envoyer les dates ${mot}",
+      "Ajoutez son téléphone ou son e-mail sur sa fiche.",
+      "Dates {duMois(groupe.mois)} envoyées le {le}",
+    ],
+    ailleurs: [
+      { source: TIROIR, preuves: ["<DatesAEnvoyer", "À envoyer"] },
+      { source: "src/app/contrat/dates/[jeton]/ValiderLesDates.tsx", preuves: ["Une autre date&nbsp;?"] },
+    ],
+  },
   // --- Ajouter --------------------------------------------------------------
   {
     id: "planning-ajouter-un-client",
@@ -145,12 +237,45 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     ou: "« Planning » dans la barre du bas, puis le jour",
     intitule: "Bloquer du temps pour autre chose qu'un chantier : banque, livraison, formation",
     motsCles: ["bloquer", "temps", "banque", "livraison", "formation", "rendez", "perso", "indisponible", "occupe", "autre"],
+    // **L'adresse, le téléphone et les travaux sont arrivés sur cet onglet**
+    // (décembre 2026) : la fiche ne disait que « ce que c'est ». Ils restent
+    // facultatifs, seuls ce que c'est et la durée sont exigés.
     geste:
       "Ouvrez le jour, appuyez sur « Ajouter » puis sur l'onglet « Autre chose ». Écrivez ce que c'est, " +
-      "cochez le matin, l'après-midi, ou les deux, puis « Poser ».",
+      "sous « Durée du chantier » cochez « Matin », « Après-midi », ou les deux, puis « Poser ». " +
+      "L'adresse, le téléphone et les « Travaux à faire » sont facultatifs.",
+    reserve: "Sans ce que c'est ni la durée, rien ne se pose. Rien de ce qui est noté ici ne donne de devis ni de facture.",
     source: AJOUT,
     preuves: ['data-atlas="voie-temps"', "Autre chose"],
-    ailleurs: [{ source: AJOUT_CLIENT, preuves: ['placeholder="Un nom, un rendez-vous, une livraison"', 'repere="poser-le-temps"'] }],
+    ailleurs: [
+      {
+        source: AJOUT_CLIENT,
+        preuves: ['placeholder="Un nom, un rendez-vous, une livraison"', 'repere="poser-le-temps"', "Il manque ce que c’est.", 'titre="Durée du chantier"'],
+      },
+    ],
+  },
+  {
+    id: "planning-client-facture-ailleurs",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas, puis le jour",
+    intitule: "Mettre au planning un client que vous facturez avec un autre logiciel",
+    motsCles: ["ailleurs", "autre", "logiciel", "externe", "noter", "client", "hors"],
+    // Sa demande de décembre 2026 : un client facturé ailleurs (Unipros) se
+    // note en entier sur « Autre chose », sans fiche client dans Cause.
+    geste:
+      "Ouvrez le jour, appuyez sur « Ajouter » puis sur l'onglet « Autre chose ». Écrivez son nom, son adresse et son téléphone, " +
+      "ajoutez ses travaux sous « Travaux à faire » avec « Ajouter un travail » puis le « + », cochez la durée, puis « Poser ».",
+    reserve: "Sans fiche client : pas de devis ni de facture dans Cause pour lui.",
+    source: AJOUT_CLIENT,
+    preuves: [
+      'placeholder="Adresse"',
+      'placeholder="Téléphone"',
+      "Travaux à faire",
+      'placeholder="Ajouter un travail"',
+      'data-atlas="temps-ajouter-travail"',
+      "Sans fiche client : pas de devis ni de facture dans Cause.",
+    ],
+    ailleurs: [{ source: AJOUT, preuves: ['data-atlas="voie-temps"', "Autre chose"] }],
   },
   {
     id: "planning-poser-depuis-le-bas",
@@ -259,11 +384,17 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     geste:
       "Ouvrez le jour, touchez « + Salarié » ou les noms en face du matin ou de l'après-midi, " +
       "touchez les noms à cocher ou décocher, puis « Valider ».",
+    // **La case patron** (sa planche du 7 décembre 2026) : allumée dans
+    // Équipe, « Vous », ou le nom qu'il s'y est donné, se coche avec eux.
     reserve:
-      "Il faut des salariés déclarés dans Réglages, Équipe. Un salarié absent ce jour-là est grisé.",
+      "Il faut des salariés déclarés dans Réglages, Équipe. Pour vous cocher vous-même, allumez l'interrupteur " +
+      "de votre ligne, « Sur les chantiers », en tête d'Équipe. Un salarié absent ce jour-là est grisé.",
     source: ELEMENTS,
     preuves: ['data-atlas="equipe"', "Salarié"],
-    ailleurs: [{ source: CARTE, preuves: ["Valider", "basculerEquipe(c.id, jour, demi, e.rang)"] }],
+    ailleurs: [
+      { source: CARTE, preuves: ["Valider", "basculerEquipe(c.id, jour, demi, e.rang)"] },
+      { source: "src/app/reglages/VosSalaries.tsx", preuves: ['libelle="Vous allez sur les chantiers"', "Sur les chantiers"] },
+    ],
   },
   {
     id: "planning-absence",
@@ -324,6 +455,28 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
         source: "src/lib/portes-du-planning.ts",
         preuves: ['libelle: "Le devis"', 'libelle: "La fiche client"', 'libelle: "Créer la facture"', 'libelle: "La facture"', "correction demandée"],
       },
+    ],
+  },
+  {
+    id: "planning-acomptes",
+    ecran: "Planning",
+    ou: "le chevron du chantier au Planning, ou sa facture à créer depuis Terminés",
+    intitule: "Noter un acompte reçu pendant le chantier, avant la facture",
+    motsCles: ["acomptes", "cheque", "pendant", "rubrique", "chantier", "planning", "termines"],
+    geste:
+      "Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. " +
+      "Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. " +
+      "« Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. " +
+      "Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ».",
+    reserve:
+      "Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. " +
+      "« Créer la facture » les reprend cochés, chacun à son jour et son moyen.",
+    source: "src/app/planning/AcomptesDuChantier.tsx",
+    preuves: ['data-atlas="porte-acomptes"', "Les acomptes", "Noter un acompte", "Retirer cet acompte", "<TuilesDuMoyen"],
+    ailleurs: [
+      { source: ELEMENTS, preuves: ["Ouvrir le chantier"] },
+      { source: "src/app/chantiers/[id]/facture/FactureClient.tsx", preuves: ["<AcomptesDuChantier", "deplieDAbord"] },
+      { source: "src/server/repositories/paiements-facture.ts", preuves: ["refusDeLAcompteNote(regard.totalDuDevis"] },
     ],
   },
   {

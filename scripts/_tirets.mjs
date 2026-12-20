@@ -25,6 +25,8 @@
  * où sont vraiment les chaînes.
  * ───────────────────────────────────────────────────────────────────────────
  */
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import ts from "typescript";
 
 /**
@@ -221,3 +223,35 @@ export const CE_QUI_REMPLACE = [
   "  · un POINT quand c'est une phrase entière ;",
   "  · deux PARENTHÈSES pour une incise que deux tirets encadraient.",
 ].join("\n");
+
+/**
+ * Les tirets qu'un lot emmènerait sur « main », quel que soit son niveau.
+ *
+ * **Sa question du 23 septembre 2026 :** *« mais si dans la maquette il met
+ * des tirets n'importe où, quand il va pousser sur main il va pousser avec
+ * les tirets ? Donc c'est pas bon. »* Il avait raison, et c'était un trou
+ * entier : une maquette est INERTE (`_niveau-de-risque.mjs`), donc un lot qui
+ * n'en touche que est de niveau 1 et ne joue RIEN. Le contrôle de la batterie
+ * ne le voyait donc jamais.
+ *
+ * Il lit les fichiers du lot, et eux seuls : moins d'une seconde, et il refuse
+ * avant que la phrase parte chez lui (`ARCHITECTURE.md` §410).
+ *
+ * **Il vit ici, et non dans `garde-fusion-main.mjs`, depuis le 17 décembre
+ * 2026** : ce fichier charge TypeScript, et le garde-fou qui l'importait en se
+ * chargeant plantait dans un dossier sans dépendances, laissant partir la
+ * poussée. Le garde-fou le charge désormais au moment de juger, et ferme la
+ * porte s'il ne peut pas.
+ */
+export function tiretsDuLot(racine, fichiers) {
+  const trouves = [];
+  for (const chemin of fichiers) {
+    if (!fichierQuiSAffiche(chemin)) continue;
+    const entier = path.join(racine, chemin);
+    if (!existsSync(entier)) continue; // un fichier supprimé n'affiche plus rien.
+    for (const f of fautesDuFichier(chemin, readFileSync(entier, "utf8"))) {
+      trouves.push(`${chemin}:${f.ligne}  ${f.texte.slice(0, 90)}`);
+    }
+  }
+  return trouves;
+}

@@ -27,13 +27,15 @@
  *     porte « Moréau ». Un artisan entre deux chantiers ne va pas maintenir la
  *     touche « e » pour trouver son client.
  *
- * `normalize("NFD")` sépare la lettre de son accent, et l'on retire ensuite les
+ * `normalize("NFKD")` sépare la lettre de son accent, et l'on retire ensuite les
  * accents seuls. C'est la seule façon qui traite « é », « è », « ê » et « ë »
- * du même geste, sans table à tenir à jour.
+ * du même geste, sans table à tenir à jour. Le « K » replie aussi les lettres
+ * en exposant : l'appli écrit « 1ᵉʳ octobre », il tape « 1er octobre », et
+ * avant le 20 décembre 2026 la fiche du 1ᵉʳ ne se trouvait plus.
  */
 export function normaliserPourRecherche(texte: string): string {
   return texte
-    .normalize("NFD")
+    .normalize("NFKD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     // Un point, une apostrophe ou un tiret ne doivent pas séparer deux
@@ -41,6 +43,26 @@ export function normaliserPourRecherche(texte: string): string {
     // se cherchent tous les trois en tapant « dupont ».
     .replace(/[.'’\-_]/g, " ")
     .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * « evacuation des dechets » : une phrase réduite à ses mots, sans accents,
+ * sans casse ni ponctuation. Ce qu'il dit ou tape se compare ainsi au texte de
+ * l'appli, mot pour mot : le mode d'emploi, le périmètre de l'assistant, une
+ * retouche dictée sur un devis. Toute ponctuation y sépare deux mots, là où
+ * `normaliserPourRecherche` garde celle d'un nom propre.
+ *
+ * Trois copies l'écrivaient jusqu'au 20 décembre 2026, et le lot du
+ * « 1ᵉʳ » n'en avait passé qu'une en NFKD : « 1ᵉʳ janvier » répondait à
+ * « 1er janvier » dans le mode d'emploi, pas ailleurs.
+ */
+export function normaliserEnMots(texte: string): string {
+  return texte
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
@@ -63,7 +85,7 @@ export function normaliserPourRecherche(texte: string): string {
  */
 export function normaliserCaractere(caractere: string): string {
   const nu = caractere
-    .normalize("NFD")
+    .normalize("NFKD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
   // Un accent seul ne laisse rien : il ne se compare pas, et il ne se surligne

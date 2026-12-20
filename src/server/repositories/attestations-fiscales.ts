@@ -52,6 +52,7 @@ import {
 } from "@/lib/attestation-fiscale";
 import { caseRetenue, NUMERO_DU_PATRON } from "@/lib/services-a-la-personne";
 import { jourIso } from "@/lib/jour";
+import { surUneFacture } from "../../lib/acomptes-du-chantier";
 
 /** Une attestation, prête pour la liste, la feuille et le papier. */
 export type AttestationDuClient = {
@@ -198,7 +199,7 @@ async function lireLAnnee(tx: DbOrTx, entrepriseId: string, annee: number): Prom
   if (organisme.signataire) nomsActuels.set(NUMERO_DU_PATRON, organisme.signataire.nom);
 
   const parFacture = new Map<string, FactureAttestable["reglements"][number][]>();
-  for (const r of reglements) parFacture.set(r.factureId, [...(parFacture.get(r.factureId) ?? []), r]);
+  for (const r of reglements.filter(surUneFacture)) parFacture.set(r.factureId, [...(parFacture.get(r.factureId) ?? []), r]);
   const fiches = new Map(sesClients.map((c) => [c.id, c]));
   // Le plus récent d'abord : le premier vu par client est son dernier envoi.
   const dernierEnvoi = new Map<string, { empreinte: string; envoyeeLe: Date }>();

@@ -26,7 +26,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { PDFDocument } from "pdf-lib";
 import { donneesDuPdf } from "../src/app/paysage/dossiers-arrosage/donnees-du-pdf";
 import { figerLePlan, type SaisieDuPlan } from "../src/lib/arrosage/plan-enregistre";
@@ -37,6 +37,7 @@ import { FICHIER_DES_PLACES, photoDeLaNourrice } from "../src/lib/arrosage/nourr
 import { composerLesNourrices, composerNourrice, ordreDesNourrices } from "../src/lib/arrosage/nourrice-eclatee";
 import { voiesEnGoutte } from "../src/lib/arrosage/postes";
 import { empreinteDeLaNourrice3D, FICHIER_D_EMPREINTE } from "./_nourrice-3d";
+import { ouvrirUnePolice } from "./_police-seule";
 import { tracerSvg, type NoeudSvg } from "../src/server/pdf/svg-vers-pdf";
 import { pourLePapier } from "../src/lib/texte-pdf";
 
@@ -140,7 +141,7 @@ async function main() {
       ...donnees.groupes.flatMap((g) => [g.titre, ...g.lignes.flatMap((l) => [l.quantite, l.nom])]),
     ];
     for (const f of ["inter-400.ttf", "inter-700.ttf", "atlas-archive-serif-400.ttf"]) {
-      const police = fontkit.create(readFileSync(path.join("src/server/pdf/polices", f)));
+      const police = ouvrirUnePolice(path.join("src/server/pdf/polices", f));
       const manque = new Set<string>();
       for (const t of textes) for (const c of pourLePapier(t).texte) if (c.trim() && !police.hasGlyphForCodePoint(c.codePointAt(0) as number)) manque.add(c);
       assert.deepEqual([...manque], [], `${f} n'a pas : ${[...manque].join(" ")}`);

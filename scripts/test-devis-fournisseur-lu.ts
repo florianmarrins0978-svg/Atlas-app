@@ -175,5 +175,80 @@ test("un fournisseur déjà là se reconnaît à son nom sans sa forme juridique
   assert.equal(societeReconnue(null, siennes), null);
 });
 
+// ── Les prix d'un devis lu, au centime près (16 décembre 2026) ─────────────
+//
+// Sa demande : *« simule plusieurs devis, voir si les prix s'ajoutent
+// correctement »*. Trois défauts sont sortis de ces cas, tous dans la relecture
+// d'une ligne : la remise calculée en virgule flottante, le prix à zéro accepté,
+// et « € HT » qui faisait écarter un prix lisible.
+
+test("une remise se déduit au centime le plus proche : 7 % sur 50,50 € font 46,97 €", () => {
+  // 50,50 × 0,93 = 46,965. Calculée avec `1 - 7 / 100`, la remise valait
+  // 0,92999…, et le prix tombait à 46,96 : un centime de moins que le devis.
+  const lu = lireReponseDevisFournisseur(
+    '{"lignes":[{"designation":"Dalle 50x50","prix_unitaire_ht":"50,50","remise_pourcent":"7"},' +
+      '{"designation":"Sable 0/4","prix_unitaire_ht":"10,05","remise_pourcent":"10"},' +
+      '{"designation":"Bâche","prix_unitaire_ht":"80","remise_pourcent":"12,5 %"}]}',
+    "fournisseur"
+  );
+  assert.deepEqual(
+    lu?.lignes.map((l) => [l.designation, l.prixHt]),
+    [
+      ["Dalle 50x50", "46.97"],
+      ["Sable 0/4", "9.05"],
+      ["Bâche", "70.00"],
+    ]
+  );
+});
+
+test("un prix lu à zéro n'entre pas dans ses prix : la ligne est écartée, et dite", () => {
+  // Son devis du 16 décembre portait « Montant 0,00 » sur chaque ligne. Un
+  // modèle qui recopierait ce montant à la place du prix ferait entrer un
+  // Albizia à 0 € dans ses prix, et son devis dicté le vendrait à 0 €.
+  const lu = lireReponseDevisFournisseur(
+    '{"lignes":[{"designation":"Albizia julibrissin 14/16","prix_unitaire_ht":"0,00"},{"designation":"Livraison offerte","prix_unitaire_ht":"0"},' +
+      '{"designation":"Albizia julibrissin 16/18","prix_unitaire_ht":"420,00"}]}',
+    "fournisseur"
+  );
+  assert.deepEqual(
+    lu?.lignes.map((l) => [l.designation, l.prixHt]),
+    [["Albizia julibrissin 16/18", "420.00"]]
+  );
+  assert.equal(lu?.ecartees, 2);
+});
+
+test("un prix lu « 235,00 € HT » ou « 1 235,00 » se lit comme sur un tableur", () => {
+  const lu = lireReponseDevisFournisseur(
+    '{"lignes":[{"designation":"Albizia","prix_unitaire_ht":"235,00 € HT"},{"designation":"Chêne","prix_unitaire_ht":"1 235,00"},' +
+      '{"designation":"Pin","prix_unitaire_ht":"12,345"}]}',
+    "fournisseur"
+  );
+  assert.deepEqual(
+    lu?.lignes.map((l) => l.prixHt),
+    ["235.00", "1235.00", "12.35"]
+  );
+});
+
+test("un devis en photo et le même en Excel donnent les mêmes prix", () => {
+  // Deux lecteurs pour la même ligne de devis finissaient par diverger
+  // (`CLAUDE.md` §3) : le tableur refusait 0 et lisait « € HT », l'IA non.
+  const cellules = [
+    ["Désignation", "Prix"],
+    ["Albizia", "235,00 € HT"],
+    ["Offert", "0"],
+    ["Pin", "12,345"],
+  ];
+  const parTableur = lignesDuTableau(lireTableau(cellules), "fournisseur");
+  const parIa = lireReponseDevisFournisseur(
+    JSON.stringify({ lignes: cellules.slice(1).map(([designation, prix]) => ({ designation, prix_unitaire_ht: prix })) }),
+    "fournisseur"
+  );
+  assert.deepEqual(
+    parIa?.lignes.map((l) => [l.designation, l.prixHt]),
+    parTableur.lignes.map((l) => [l.designation, l.prixHt])
+  );
+  assert.equal(parIa?.ecartees, parTableur.ecartees);
+});
+
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
 if (failed > 0) process.exit(1);

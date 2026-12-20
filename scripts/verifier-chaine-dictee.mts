@@ -7,6 +7,7 @@ import { lignesVendables } from "../src/lib/lignes-vendables";
 import { quantiteCommerciale } from "../src/lib/quantite-commerciale";
 import { nature } from "../src/lib/natures-prestation";
 import { signatureV2 } from "../src/lib/comparabilite-prix";
+import { techniqueDeLAbattage } from "../src/lib/grille-prix";
 import type { PropositionExtraction } from "../src/server/ai/schemas/extraction";
 
 /**
@@ -187,6 +188,72 @@ export const ATTENDU_DU_6_DECEMBRE: { quoi: string; verifier: (r: Lu) => string 
   },
 ];
 
+/**
+ * **Sa dictée avec des prix, du 15 décembre 2026**, reconstituée de sa
+ * demande : *« différentes lignes, différents prix, mètres linéaires, mètres
+ * carrés, mètres cubes »*, et le cyprès en démontage à son prix. Un prix dit
+ * au mètre doit rester un prix au mètre : c'est la case « prixUnitaire », et
+ * c'est le code qui multiplie, jamais le modèle.
+ */
+const SA_DICTEE_DES_PRIX =
+  "Pose de pavés sur 30 mètres carrés, à 50 euros le mètre carré. Pose de bordures, 12 mètres " +
+  "linéaires, 300 euros. Apport de terre végétale, 8 mètres cubes à 45 euros le mètre cube. " +
+  "Démontage d'un cyprès de 45 centimètres de diamètre, 1 200 euros. Et la tonte de la pelouse, " +
+  "200 mètres carrés.";
+
+/** Le travail dont le libellé répond au motif, ou le motif d'échec. */
+function leTravail(r: Lu, motif: RegExp): Lu["prestations"][number] | string {
+  const trouves = r.prestations.filter((p) => motif.test(p.libelle));
+  return trouves.length === 1 ? trouves[0] : `${trouves.length} travail(aux) pour ${motif}`;
+}
+
+/** Sa quantité, son unité et son prix, ou ce qui ne va pas. */
+function mesureEtPrix(r: Lu, motif: RegExp, quantite: number, unite: RegExp, prix: number): string | null {
+  const t = leTravail(r, motif);
+  if (typeof t === "string") return t;
+  if (Number(t.quantite) !== quantite) return `quantité : ${t.quantite ?? "aucune"}`;
+  if (!t.unite || !unite.test(t.unite)) return `unité : ${t.unite ?? "aucune"}`;
+  if (Number(t.prixDicte) !== prix) return `prix : ${t.prixDicte ?? "aucun"}, attendu ${prix}`;
+  return null;
+}
+
+export const ATTENDU_DES_PRIX: { quoi: string; verifier: (r: Lu) => string | null }[] = [
+  {
+    quoi: "le pavé : 30 m² à 50 € le m², soit 1 500 €",
+    verifier: (r) => mesureEtPrix(r, /pav[ée]/i, 30, /^(m²|m2|m[èe]tres? carr[ée]s?)$/i, 1500),
+  },
+  {
+    quoi: "les bordures : 12 ml pour 300 €",
+    verifier: (r) => mesureEtPrix(r, /bordure/i, 12, /^(ml|m|m[èe]tres? lin[ée]aires?)$/i, 300),
+  },
+  {
+    quoi: "la terre : 8 m³ à 45 € le m³, soit 360 €",
+    verifier: (r) => mesureEtPrix(r, /terre/i, 8, /^(m³|m3|m[èe]tres? cubes?)$/i, 360),
+  },
+  {
+    quoi: "le cyprès : un démontage, 45 cm, 1 200 €",
+    verifier: (r) => {
+      const t = leTravail(r, /cypr[èe]s/i);
+      if (typeof t === "string") return t;
+      if (t.nature !== "abattage") return `nature : ${t.nature ?? "aucune"}`;
+      if (Number(t.prixDicte) !== 1200) return `prix : ${t.prixDicte ?? "aucun"}`;
+      const brute = r.brutes.find((b) => /cypr[èe]s/i.test(b.libelle));
+      // La technique se lit dans SES mots : sans elle, sa case ne s'inscrit pas.
+      const technique = techniqueDeLAbattage(null, [{ libelle: t.libelle, detail: brute?.detail ?? null }]);
+      if (technique !== "demontage") return `technique lue : ${technique ?? "aucune"}`;
+      return null;
+    },
+  },
+  {
+    quoi: "la tonte : 200 m², et aucun prix inventé",
+    verifier: (r) => {
+      const t = leTravail(r, /tonte/i);
+      if (typeof t === "string") return t;
+      return t.prixDicte === null ? null : `un prix de ${t.prixDicte} € est apparu`;
+    },
+  },
+];
+
 export type Lu = {
   brutes: { libelle: string; nature?: string | null; espece?: string | null; detail?: string | null }[];
   prestations: {
@@ -195,6 +262,7 @@ export type Lu = {
     espece: string | null;
     quantite: string | null;
     unite: string | null;
+    prixDicte: string | null;
   }[];
   lignes: { cle: string; libelle: string; principal: boolean }[];
   dureePrevue: string | null;
@@ -248,6 +316,7 @@ async function main() {
   for (const { titre, dictee, attendu } of [
     { titre: "Sa dictée de référence, du 27 août 2026", dictee: SA_DICTEE, attendu: ATTENDU },
     { titre: "Sa dictée du 6 décembre 2026, sur un compte neuf", dictee: SA_DICTEE_DU_6_DECEMBRE, attendu: ATTENDU_DU_6_DECEMBRE },
+    { titre: "Sa dictée avec des prix, du 15 décembre 2026", dictee: SA_DICTEE_DES_PRIX, attendu: ATTENDU_DES_PRIX },
   ]) {
     console.log(`\n=== ${titre} ===`);
     echecs += await jouer(dictee, attendu);
@@ -286,7 +355,8 @@ async function jouer(dictee: string, attendu: typeof ATTENDU): Promise<number> {
   for (const p of prestations) {
     console.log(
       `  ${p.libelle}\n     nature ${p.nature ?? "—"} · espèce ${p.espece ?? "—"} · ` +
-        `${p.quantite ?? "—"} ${p.unite ?? ""}`.trimEnd()
+        `${p.quantite ?? "—"} ${p.unite ?? ""}`.trimEnd() +
+        (p.prixDicte ? `\n     prix dicté ${p.prixDicte} €` : "")
     );
   }
 

@@ -33,6 +33,10 @@ const TITRES: Record<string, string> = {
   planning: "Le planning et les équipes",
   paysage: "Outils, clients, diagnostic, arrosage",
   reglages: "Les réglages et l'assistant",
+  comptable: "Le comptable, la banque et la TVA",
+  entreprise: "L'entreprise dans les réglages",
+  redaction: "Le devis et la facture, depuis novembre",
+  terrain: "Le terrain : planning, arrosage, crédit d'impôt",
   anciennes: "Divers",
 };
 const ORDRE = Object.keys(TITRES);

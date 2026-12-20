@@ -10,6 +10,7 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { horsProductionReelle, sourceDuVisiteur } from "@/server/source-visiteur";
 import { SOURCE_NON_ETABLIE } from "@/lib/source-visiteur";
 import { refusDuVerdict, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * LE VERDICT DU COMPTABLE — la seule écriture de sa page, ouverte SANS
@@ -35,7 +36,9 @@ export async function poserVerdictAction(
   }
 
   try {
-    return await poserVerdictParJeton(jeton, mouvementId, verdict, typeof note === "string" ? note : null);
+    const r = await poserVerdictParJeton(jeton, mouvementId, verdict, typeof note === "string" ? note : null);
+    if (r.ok) declarerLEcriture();
+    return r;
   } catch (err) {
     // Une panne imprévue se journalise avant de répondre : le message d'une
     // exception n'arriverait jamais jusqu'au comptable (`HANDOVER.md`).
@@ -92,6 +95,7 @@ export async function renvoyerAction(jeton: string, saisie: { message: unknown; 
   try {
     const r = await renvoyerParJeton(jeton, lu.valeur, new Date());
     if (!r.ok) return r;
+    declarerLEcriture();
     if (r.courriel) {
       const envoi = await envoyerCourriel(r.courriel);
       if (!envoi.ok) logger.warn("L'avis du renvoi à corriger n'est pas parti chez le patron", { raison: envoi.raison });

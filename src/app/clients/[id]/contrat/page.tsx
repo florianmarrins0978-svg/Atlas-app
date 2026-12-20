@@ -70,8 +70,10 @@ export default async function ContratPage({ params }: { params: Promise<{ id: st
             contrat
               ? {
                   ...contrat,
-                  envoyeLe: contrat.envoyeLe?.toISOString() ?? null,
-                  reponduLe: contrat.reponduLe?.toISOString() ?? null,
+                  // Le JOUR chez lui (`jourIso`) : couper l'horodatage UTC
+                  // donnait la veille entre minuit et deux heures.
+                  envoyeLe: contrat.envoyeLe ? jourIso(contrat.envoyeLe) : null,
+                  reponduLe: contrat.reponduLe ? jourIso(contrat.reponduLe) : null,
                 }
               : null
           }

@@ -103,6 +103,20 @@ async function main() {
   assert.equal(dureeRelue, "6");
   assert.equal(equipeRelue, "2 hommes");
 
+  // **La demi-journée derrière les jours** (19 décembre 2026) : la bande écrit
+  // « 2 jours et demi » (`libelleDuree`), et la lecture le relisait « 2 jours ».
+  // Choisie, la durée revenait d'elle-même sur la ligne d'au-dessus, et le
+  // planning réservait une demi-journée de moins.
+  await page.getByLabel("Durée du chantier").selectOption({ label: "2 jours ½" });
+  let demiRelue = "";
+  for (const essai of [1, 2, 3]) {
+    await page.waitForTimeout(essai * 500);
+    await page.reload({ waitUntil: "networkidle" });
+    demiRelue = await page.getByLabel("Durée du chantier").inputValue();
+    if (demiRelue === "5") break;
+  }
+  assert.equal(demiRelue, "5", "« 2 jours ½ » se relit tel qu'il a été choisi");
+
   // --- Modification d'une prestation ---
   const prestationAModifier = section(page, "Prestations").locator("input").first();
   await prestationAModifier.fill("Dépose carrelage (terminé)");

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import {
@@ -35,8 +35,7 @@ function phrase(refus: RefusOrganigramme): string {
 
 async function apres(r: { ok: true } | { ok: false; refus: RefusOrganigramme }): Promise<ResultatAction> {
   if (!r.ok) return { ok: false, message: phrase(r.refus) };
-  revalidatePath("/reglages/organigramme");
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   return { ok: true };
 }
 

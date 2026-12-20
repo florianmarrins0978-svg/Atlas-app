@@ -25,8 +25,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { PDFDocument } from "pdf-lib";
 import { GPS_TEMOIN, contient, jpegAvecExif } from "./_images-temoins";
+import { pdfBlanc } from "./_pdf-blanc";
 import { PAGES_MAX_A_LIRE, preparerDocumentALire } from "../src/server/document-a-lire";
 import { ACCEPT_PHOTOS_OU_PDF } from "../src/lib/exif";
 
@@ -42,12 +42,6 @@ async function essai(nom: string, fn: () => Promise<void> | void) {
   }
 }
 
-async function pdfDe(pages: number): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  for (let i = 0; i < pages; i++) doc.addPage();
-  return doc.save();
-}
-
 function fichierDe(octets: Uint8Array, type: string, nom: string): File {
   return new File([new Uint8Array(octets)], nom, { type });
 }
@@ -59,7 +53,7 @@ async function main() {
   console.log("=== Un document à lire : photo ou PDF ===\n");
 
   await essai("un PDF de devis passe, tel quel, et part comme un PDF", async () => {
-    const octets = await pdfDe(2);
+    const octets = await pdfBlanc(2);
     const r = await preparerDocumentALire(fichierDe(octets, "application/pdf", "devis.pdf"), "essai");
     assert.ok(r.ok, `refusé : ${r.ok ? "" : r.raison}`);
     if (!r.ok) return;
@@ -68,7 +62,7 @@ async function main() {
   });
 
   await essai("un PDF se range en « .pdf », une photo dans son format : la clé dira ensuite ce qu'il est", async () => {
-    const pdf = await preparerDocumentALire(fichierDe(await pdfDe(1), "application/pdf", "facture.pdf"), "essai");
+    const pdf = await preparerDocumentALire(fichierDe(await pdfBlanc(1), "application/pdf", "facture.pdf"), "essai");
     assert.ok(pdf.ok && pdf.document.extension === ".pdf" && pdf.document.nature === "pdf", "le PDF ne se range pas en .pdf");
     const photo = await preparerDocumentALire(fichierDe(jpegAvecExif(), "image/jpeg", "ticket.jpg"), "essai");
     assert.ok(photo.ok && photo.document.extension === ".jpg" && photo.document.nature === "photo", "la photo ne se range pas en .jpg");
@@ -78,7 +72,7 @@ async function main() {
     // Un fichier tiré de « Fichiers » ou d'un nuage arrive parfois en
     // « application/octet-stream », ou sans type du tout.
     for (const type of ["", "application/octet-stream"]) {
-      const r = await preparerDocumentALire(fichierDe(await pdfDe(1), type, "devis.pdf"), "essai");
+      const r = await preparerDocumentALire(fichierDe(await pdfBlanc(1), type, "devis.pdf"), "essai");
       assert.ok(r.ok, `refusé avec le type « ${type} » : ${r.ok ? "" : r.raison}`);
       if (r.ok) assert.equal(r.document.mimeType, "application/pdf");
     }
@@ -106,13 +100,13 @@ async function main() {
     // Chaque page se paie à la lecture : un catalogue de quarante pages n'est
     // pas un devis, et le fournisseur en refuserait d'ailleurs au-delà de cent.
     const r = await preparerDocumentALire(
-      fichierDe(await pdfDe(PAGES_MAX_A_LIRE + 2), "application/pdf", "catalogue.pdf"),
+      fichierDe(await pdfBlanc(PAGES_MAX_A_LIRE + 2), "application/pdf", "catalogue.pdf"),
       "essai"
     );
     assert.equal(r.ok, false, "un PDF trop long est passé");
     if (!r.ok) assert.match(r.raison, new RegExp(String(PAGES_MAX_A_LIRE + 2)));
     const juste = await preparerDocumentALire(
-      fichierDe(await pdfDe(PAGES_MAX_A_LIRE), "application/pdf", "devis.pdf"),
+      fichierDe(await pdfBlanc(PAGES_MAX_A_LIRE), "application/pdf", "devis.pdf"),
       "essai"
     );
     assert.ok(juste.ok, "un PDF à la limite exacte a été refusé");
@@ -128,7 +122,7 @@ async function main() {
 
   await essai("la borne plus serrée vaut pour le PDF comme pour la photo", async () => {
     const borne = { octets: 100, message: "Trop lourd pour l'essai." };
-    const pdf = await preparerDocumentALire(fichierDe(await pdfDe(3), "application/pdf", "d.pdf"), "essai", borne);
+    const pdf = await preparerDocumentALire(fichierDe(await pdfBlanc(3), "application/pdf", "d.pdf"), "essai", borne);
     assert.equal(pdf.ok, false);
     if (!pdf.ok) assert.equal(pdf.raison, borne.message);
   });

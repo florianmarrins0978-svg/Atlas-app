@@ -1,7 +1,8 @@
 import type { NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
-import { jourIso } from "./jour";
+import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jour";
+import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
 
@@ -253,12 +254,6 @@ export type Verdict = { genre: "relie"; ticketId: string } | { genre: "choix"; t
  */
 export const JOURS_AVANT_LA_BANQUE = 5;
 
-function joursEntre(avant: string, apres: string): number {
-  const a = Date.UTC(+avant.slice(0, 4), +avant.slice(5, 7) - 1, +avant.slice(8, 10));
-  const b = Date.UTC(+apres.slice(0, 4), +apres.slice(5, 7) - 1, +apres.slice(8, 10));
-  return Math.round((b - a) / 86_400_000);
-}
-
 /**
  * Pour chaque sortie, le ticket qui la justifie.
  *
@@ -295,6 +290,64 @@ export function checkUp(sorties: readonly SortieAJustifier[], tickets: readonly 
     else verdicts.set(s.id, { genre: "aucun" });
   }
   return verdicts;
+}
+
+// ─── La remise d'un règlement déjà noté ─────────────────────────────────────
+
+/** Une entrée de la banque qu'aucune facture n'explique encore. */
+export type EntreeAJustifier = { id: string; jour: string; montant: string };
+
+/** Un règlement noté sur une facture, qu'aucune ligne de la banque n'apporte encore. */
+export type ReglementARemettre = { id: string; date: string; montant: string };
+
+/**
+ * Combien de jours un règlement noté peut précéder la ligne qui le remet : un
+ * chèque gardé le temps de finir un chantier, une carte versée deux jours
+ * après. Au-delà, deux montants égaux se ressemblent par hasard, et c'est le
+ * patron qui dit.
+ */
+export const JOURS_AVANT_LA_REMISE = 60;
+
+/**
+ * LA REMISE D'UN CHÈQUE OU D'UNE CARTE DÉJÀ NOTÉS (sa planche « Un paiement
+ * noté va partout », 15 décembre 2026) : la ligne de la banque n'est pas un
+ * nouveau paiement, c'est l'argent du règlement noté qui arrive. Pour chaque
+ * entrée, le règlement qu'elle remet.
+ *
+ * **La même règle que les tickets** (`checkUp`) : le montant au centime, noté
+ * le jour même ou avant, et un seul de chaque côté. Deux règlements de 600 €,
+ * ou deux remises de 600 €, et rien ne se relie seul.
+ *
+ * **Une entrée qu'une facture en attente explique aussi n'est reliée à rien
+ * seule** : un client peut payer par virement le reste exact d'une autre
+ * facture le jour où un chèque du même montant attend sa remise.
+ */
+export function remisesDesReglements(
+  entrees: readonly EntreeAJustifier[],
+  reglements: readonly ReglementARemettre[],
+  restesEnAttente: readonly string[]
+): Map<string, string> {
+  const restes = new Set(restesEnAttente.map((r) => enCentimes(r)));
+  const candidats = new Map<string, string[]>();
+  const pretendants = new Map<string, number>();
+  for (const e of entrees) {
+    const c = enCentimes(e.montant);
+    const ids = reglements
+      .filter((r) => {
+        if (c === null || enCentimes(r.montant) !== c) return false;
+        const ecart = joursEntre(r.date, e.jour);
+        return ecart >= 0 && ecart <= JOURS_AVANT_LA_REMISE;
+      })
+      .map((r) => r.id);
+    candidats.set(e.id, ids);
+    for (const id of ids) pretendants.set(id, (pretendants.get(id) ?? 0) + 1);
+  }
+  const remises = new Map<string, string>();
+  for (const e of entrees) {
+    const ids = candidats.get(e.id) ?? [];
+    if (ids.length === 1 && pretendants.get(ids[0]!) === 1 && !restes.has(enCentimes(e.montant))) remises.set(e.id, ids[0]!);
+  }
+  return remises;
 }
 
 // ─── Les périodes ────────────────────────────────────────────────────────────
@@ -377,7 +430,6 @@ export function ticketsPerdusEnMots(n: number): string | null {
   return n === 1 ? "1 ticket perdu" : `${n} tickets perdus`;
 }
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const DERNIER_JOUR = (annee: number, mois: number) => new Date(Date.UTC(annee, mois, 0)).getUTCDate();
 const deux = (n: number) => String(n).padStart(2, "0");
 
@@ -408,12 +460,9 @@ export function bornesDePeriode(cle: string): { du: string; au: string } | null 
 /** « Octobre 2026 », « 4ᵉ trimestre 2026 », « 2026 ». */
 export function libellePeriode(cle: string): string {
   let m = /^(\d{4})-(\d{2})$/.exec(cle);
-  if (m) {
-    const nom = MOIS[Number(m[2]) - 1] ?? "";
-    return `${nom.charAt(0).toUpperCase()}${nom.slice(1)} ${m[1]}`;
-  }
+  if (m) return moisEnTitre(cle);
   m = /^(\d{4})-T([1-4])$/.exec(cle);
-  if (m) return `${m[2] === "1" ? "1ᵉʳ" : `${m[2]}ᵉ`} trimestre ${m[1]}`;
+  if (m) return `${rangDuTrimestre(Number(m[2]))} ${m[1]}`;
   return cle;
 }
 
@@ -428,7 +477,7 @@ export function libellePeriode(cle: string): string {
 export function libelleDansLeDossier(cle: string, debutDuDossier: string): string {
   const bornes = bornesDePeriode(cle);
   const nom = libellePeriode(cle);
-  return bornes && bornes.du < debutDuDossier ? `${nom}, depuis le ${jourEnMots(debutDuDossier)}` : nom;
+  return bornes && bornes.du < debutDuDossier ? `${nom}, depuis le ${jourEtMois(debutDuDossier)}` : nom;
 }
 
 /**
@@ -450,12 +499,6 @@ export function totauxDuReleve(lignes: readonly { montant: string; sens: Sens }[
     else sorties += c;
   }
   return { entrees, sorties };
-}
-
-/** Le jour en mots courts, comme sur la planche : « 14 octobre ». */
-export function jourEnMots(jour: string): string {
-  const j = Number(jour.slice(8, 10));
-  return `${j === 1 ? "1ᵉʳ" : j} ${MOIS[Number(jour.slice(5, 7)) - 1] ?? ""}`;
 }
 
 // ─── Le dossier en cours, son arrêt, sa garde ────────────────────────────────
@@ -625,7 +668,7 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
  */
 export function refusDExercice(a: { du: string; au: string; moisFin: number }): string | null {
   const fin = finDeLExercice(a.du, a.moisFin);
-  return a.au > fin ? `Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au ${jourComplet(fin)}.` : null;
+  return a.au > fin ? `Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au ${jourDeLettre(fin)}.` : null;
 }
 
 /** La date d'arrêt que l'écran propose : aujourd'hui, ou la fin de l'exercice s'il est passé. Le serveur l'accepte toujours. */
@@ -686,7 +729,7 @@ export const PREVENIR_JOURS_AVANT = 92;
 
 /** Le dossier arrive-t-il au bout de ses dix ans ? Sa demande du 24 octobre : prévenir avant. */
 export function echeanceProche(garde: string, aujourdhui: string): boolean {
-  const ecart = (Date.UTC(+garde.slice(0, 4), +garde.slice(5, 7) - 1, +garde.slice(8, 10)) - Date.UTC(+aujourdhui.slice(0, 4), +aujourdhui.slice(5, 7) - 1, +aujourdhui.slice(8, 10))) / 86_400_000;
+  const ecart = joursEntre(aujourdhui, garde);
   return ecart >= 0 && ecart <= PREVENIR_JOURS_AVANT;
 }
 
@@ -707,11 +750,6 @@ export function tailleLisible(octets: number): string {
 export function tailleEtLignes(octets: number, lignes: number): string {
   const compte = lignes === 0 ? "aucune ligne" : `${lignes} ${lignes > 1 ? "lignes" : "ligne"}`;
   return `${tailleLisible(octets)}, ${compte}`;
-}
-
-/** « 1ᵉʳ janvier 2026 » : le jour avec son année, pour le nom d'un dossier. */
-export function jourComplet(jour: string): string {
-  return `${jourEnMots(jour)} ${jour.slice(0, 4)}`;
 }
 
 // ─── Lot 4 : le comptable vérifie, par un lien privé ─────────────────────────

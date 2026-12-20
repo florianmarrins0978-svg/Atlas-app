@@ -96,6 +96,7 @@ export default function TransmettreLaFacture({
   acquittee = false,
   jetonAcquitteInitial = null,
   secondaire = false,
+  partieEnPdf = false,
 }: {
   factureId: string;
   clientId: string | null;
@@ -115,6 +116,12 @@ export default function TransmettreLaFacture({
   canal: CanalClient;
   /** Le lien déjà préparé par l'envoi, s'il existe : évite un second appui. */
   jetonInitial?: string | null;
+  /**
+   * Partie par « Envoyer en PDF » (sa planche du 15 décembre 2026) : son
+   * client l'a, sans qu'aucun lien n'ait été préparé. « Votre client ne l'a
+   * pas encore reçue » serait faux ; le bouton, lui, reste : c'est le renvoi.
+   */
+  partieEnPdf?: boolean;
   telephone: string;
   email: string;
   /** Adresse complète du site, bâtie côté serveur : un chemin seul ne s'ouvre nulle part. */
@@ -342,7 +349,7 @@ export default function TransmettreLaFacture({
         </p>
       ) : (
         <>
-          {!avoir && !acquittee && (
+          {!avoir && !acquittee && !partieEnPdf && (
             <p className="mb-3 text-center text-[13px]" style={{ color: colors.muted }}>
               Votre client ne l&apos;a pas encore reçue.
             </p>

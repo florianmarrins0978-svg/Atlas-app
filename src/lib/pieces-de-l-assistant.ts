@@ -1,5 +1,6 @@
-import { adresseDeLaVisionneuse } from "./visionneuse-pdf";
-import { adresseOuvrirLaPiece, jourCourt, type PieceDuClient } from "./documents-du-client";
+import { adresseDeLaVisionneuse, visionneuseDuDocumentRecu } from "./visionneuse-pdf";
+import { adresseOuvrirLaPiece, type PieceDuClient } from "./documents-du-client";
+import { dateAbregee, duJourAuJourEnEntier } from "./jour";
 import { NOM_DOCUMENT_VEHICULE, type NatureDocumentVehicule } from "./vehicules";
 
 /**
@@ -77,7 +78,7 @@ function estUnePiece(valeur: unknown): valeur is PieceJointe {
 
 /** Le jour lisible d'un document, ou rien s'il n'en a pas. */
 function avecLeJour(nom: string, jour: string | null | undefined): string {
-  return jour ? `${nom}, ${jourCourt(jour.slice(0, 10))}` : nom;
+  return jour ? `${nom}, ${dateAbregee(jour.slice(0, 10))}` : nom;
 }
 
 /**
@@ -206,7 +207,7 @@ export function pieceDuBilan(bilan: {
   au: string;
 }): PieceJointe {
   const fichier = `/termines/comptable/bilans/${bilan.bilanId}/${bilan.nature}`;
-  const periode = `Bilan du ${jourCourt(bilan.du)} au ${jourCourt(bilan.au)}`;
+  const periode = `Bilan ${duJourAuJourEnEntier(bilan.du, bilan.au, dateAbregee)}`;
   return creerPiece({
     genre: "bilan",
     adresse: bilan.nature === "pdf" ? adresseDeLaVisionneuse(fichier, { surtitre: "Bilan", titre: bilan.nom }) : fichier,
@@ -316,7 +317,7 @@ export function pieceDuFournisseur(recu: {
   return creerPiece({
     genre: "piece_fournisseur",
     adresse:
-      recu.nature === "pdf" ? adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: nom, titre: recu.nom }) : fichier,
+      recu.nature === "pdf" ? visionneuseDuDocumentRecu({ id: recu.recuId, genre: recu.genre, nom: recu.nom, societe: recu.societe }) : fichier,
     titre: recu.nom || nom,
     montant: recu.montant,
     detail: avecLeJour(nom, recu.date),

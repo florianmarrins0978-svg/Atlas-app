@@ -1,7 +1,7 @@
 import { enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
-import { jourIso } from "@/lib/jour";
-import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import { jourDeLettre, jourEtMois, jourEtMoisEnChiffres, jourIso } from "@/lib/jour";
+import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
 import type { AttestationDuDossier } from "@/server/repositories/verification-comptable";
 import type { LignePourLeComptable } from "@/server/repositories/lignes-verifiees";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
@@ -27,7 +27,7 @@ function piece(l: LignePourLeComptable): PieceAffichee {
     return {
       genre: "ticket",
       nom: l.ticket.fournisseur,
-      date: jourComplet(l.ticket.dateAchat),
+      date: jourDeLettre(l.ticket.dateAchat),
       total: l.ticket.totalTtc ? enEuros(l.ticket.totalTtc) : null,
       tva: enEuros(l.ticket.tvaDeductible),
       // Une photo, ou une facture reçue en PDF : la règle de la route qui la sert.
@@ -84,8 +84,8 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
     return {
       id: l.id,
       jour: l.jour,
-      jourCourt: `${l.jour.slice(8, 10)}/${l.jour.slice(5, 7)}`,
-      jourLong: jourComplet(l.jour),
+      jourCourt: jourEtMoisEnChiffres(l.jour),
+      jourLong: jourDeLettre(l.jour),
       libelle: l.libelle || (l.contrepartie ?? ""),
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       montantBrut: l.montant,
@@ -101,5 +101,5 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
 
 /** L'attestation signée, telle que la barre du bas la dit, ou rien. */
 export function attestationAffichee(a: AttestationDuDossier | null) {
-  return a ? { conclusion: a.conclusion, signee: `Signée le ${jourEnMots(jourIso(a.signeLe))}`, aJour: a.aJour } : null;
+  return a ? { conclusion: a.conclusion, signee: `Signée le ${jourEtMois(jourIso(a.signeLe))}`, aJour: a.aJour } : null;
 }

@@ -1,6 +1,6 @@
 import { exerciceDuJour } from "@/lib/exercice";
-import { jourComplet, type EtatDeVerification } from "@/lib/pour-mon-comptable";
-import { jourIso } from "@/lib/jour";
+import type { EtatDeVerification } from "@/lib/pour-mon-comptable";
+import { jourDeLettre, jourIso } from "@/lib/jour";
 
 /**
  * « NOUVEAU DEPUIS VOTRE PASSAGE », chez la comptable — les règles, sans base
@@ -102,7 +102,7 @@ const compte = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plu
 
 /** La ligne sous une nouveauté : « 6 pièces ajoutées, 3 lignes sans pièce. », « Arrêté le 15 décembre 2026. », « 1 ligne corrigée depuis votre rejet. » */
 export function situationDeLaNouveaute(n: Nouveaute): string {
-  if (n.genre === "arrete") return `Arrêté le ${jourComplet(jourIso(n.arreteLe))}.`;
+  if (n.genre === "arrete") return `Arrêté le ${jourDeLettre(jourIso(n.arreteLe))}.`;
   if (n.genre === "corrigees") return `${compte(n.lignes, "ligne corrigée", "lignes corrigées")} depuis votre rejet.`;
   const ajoutees = compte(n.ajoutees, "pièce ajoutée", "pièces ajoutées");
   return n.sansPiece ? `${ajoutees}, ${compte(n.sansPiece, "ligne sans pièce", "lignes sans pièce")}.` : `${ajoutees}.`;

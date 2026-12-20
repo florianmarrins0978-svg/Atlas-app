@@ -1,7 +1,7 @@
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
-import { checkUp, echeanceProche, jourComplet, jourEnMots, tailleEtLignes } from "@/lib/pour-mon-comptable";
+import { checkUp, echeanceProche, tailleEtLignes } from "@/lib/pour-mon-comptable";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { listerDossiers } from "@/server/repositories/dossiers-comptables";
 import { getEntreprise } from "@/server/repositories/entreprises";
@@ -13,7 +13,8 @@ import { facturesARapprocher } from "@/server/banque/questions";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
 import { carteDeLaLigne, facturesAffichees, type ARegarder } from "../a-regarder";
 import MesDossiers, { type DossierAffiche } from "./MesDossiers";
-import { jourIso } from "@/lib/jour";
+import { jourDeLettre, jourEtMois, jourIso } from "@/lib/jour";
+import { periodeDuDossier } from "@/lib/acces-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import VeilleDesNouvelles from "@/components/atlas/VeilleDesNouvelles";
 import { MOT_DE_LA_CONCLUSION, TON_DE_LA_CONCLUSION } from "@/lib/attestation-comptable";
@@ -41,9 +42,9 @@ export default async function PageMesDossiers() {
 
   const affiches: DossierAffiche[] = dossiers.map((d) => ({
     id: d.id,
-    nom: `Du ${jourComplet(d.du)} au ${jourComplet(d.au)}`,
+    nom: periodeDuDossier(d),
     annee: Number(d.au.slice(0, 4)),
-    detail: `Rangé le ${jourComplet(jourIso(d.arreteLe))}, gardé jusqu’au ${jourComplet(d.gardeJusquAu)}`,
+    detail: `Rangé le ${jourDeLettre(jourIso(d.arreteLe))}, gardé jusqu’au ${jourDeLettre(d.gardeJusquAu)}`,
     fichier: tailleEtLignes(d.tailleOctets, d.lignes),
     // Ses deux autres fichiers, rangés avec lui depuis le 24 novembre 2026 ;
     // un dossier d'avant n'a que son PDF, et rien ne se réécrit.
@@ -51,11 +52,11 @@ export default async function PageMesDossiers() {
       ...(d.excel ? [{ forme: "excel" as const, nom: nomDeLExcel(nomDuFec(entreprise?.siret ?? null, d.du, d.au)), quoi: "Pour son tableur" }] : []),
       ...(d.fec ? [{ forme: "fec" as const, nom: nomDuFec(entreprise?.siret ?? null, d.du, d.au), quoi: "Pour son logiciel comptable" }] : []),
     ],
-    echeance: echeanceProche(d.gardeJusquAu, aujourdhui) ? jourComplet(d.gardeJusquAu) : null,
+    echeance: echeanceProche(d.gardeJusquAu, aujourdhui) ? jourDeLettre(d.gardeJusquAu) : null,
     verification: verificationAffichee(verificationDe.get(d.id), tickets, enAttente),
     attestation: attestationAffichee(verificationDe.get(d.id)),
     retour: retourAffiche(verificationDe.get(d.id), d),
-    bilans: d.bilans.map((b) => ({ id: b.id, nature: b.nature, nom: b.fichierNom ?? (b.nature === "pdf" ? "Bilan, PDF" : "Bilan, photo"), ajoute: jourComplet(jourIso(b.ajouteLe)) })),
+    bilans: d.bilans.map((b) => ({ id: b.id, nature: b.nature, nom: b.fichierNom ?? (b.nature === "pdf" ? "Bilan, PDF" : "Bilan, photo"), ajoute: jourDeLettre(jourIso(b.ajouteLe)) })),
   }));
 
   return (
@@ -108,7 +109,7 @@ function attestationAffichee(v: VerificationDuDossier | undefined): DossierAffic
   return {
     id: a.id,
     ton: TON_DE_LA_CONCLUSION[a.conclusion],
-    detail: `${MOT_DE_LA_CONCLUSION[a.conclusion]}, signée le ${jourEnMots(jourIso(a.signeLe))}`,
+    detail: `${MOT_DE_LA_CONCLUSION[a.conclusion]}, signée le ${jourEtMois(jourIso(a.signeLe))}`,
     perimee: !a.aJour,
   };
 }
@@ -124,7 +125,7 @@ function retourAffiche(v: VerificationDuDossier | undefined, d: { du: string; au
   if (!v || !r) return null;
   const etat = etatDuRetour({ renvoyeLe: r.renvoyeLe, attestationSigneeLe: v.attestation?.signeLe ?? null, rejets: v.rejets.length, corrigees: v.corrigees });
   if (etat === "demande") {
-    return { etat, titre: `Correction demandée le ${jourEnMots(jourIso(r.renvoyeLe))}`, message: r.message, texte: lignesAReprendre(v.rejets.length) };
+    return { etat, titre: `Correction demandée le ${jourEtMois(jourIso(r.renvoyeLe))}`, message: r.message, texte: lignesAReprendre(v.rejets.length) };
   }
   if (etat === "corrige") {
     const m = messageAuComptable(d);

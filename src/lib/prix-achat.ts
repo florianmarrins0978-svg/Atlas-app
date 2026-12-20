@@ -1,9 +1,11 @@
 import Decimal from "decimal.js";
+import { nombreAccorde } from "./accord";
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
 import { rangerParNom } from "./bandes-clients";
 import { tarifsCorrespondants, tarifsLesPlusPrecis } from "./tarifs-correspondants";
 import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
 import { enEuros } from "./euros";
+import { nombreDicte } from "./prestation-structuree";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -42,13 +44,6 @@ export const UNITES_ACHAT: Record<RubriqueAchat, readonly string[]> = {
 
 const virgule = (n: number | string) => String(n).replace(".", ",");
 
-
-/** Un nombre écrit à la française, ou `null`. */
-function nombreLu(brut: string): number | null {
-  const t = brut.replace(/\s/g, "").replace(",", ".");
-  if (t === "" || !/^\d+(\.\d+)?$/.test(t)) return null;
-  return Number(t);
-}
 
 /**
  * Une marge tapée, EN POUR CENT, rendue en coefficient pour la base : « 30 »
@@ -112,12 +107,6 @@ export function lireMorceauDeMessage(brut: string): string | null {
   return t === "" ? null : t;
 }
 
-/** Un prix hors taxes tapé, ou `null` s'il ne se lit pas. */
-export function lirePrixHt(brut: string): string | null {
-  const n = nombreLu(brut);
-  return n === null ? null : new Decimal(n).toFixed(2);
-}
-
 const ARTICLE_DE_L_UNITE: Record<string, string> = {
   pièce: "la pièce",
   palette: "la palette",
@@ -178,14 +167,12 @@ export function initialesDeLaSociete(nom: string): string {
   return retenus.map((m) => Array.from(m)[0]).join("").toUpperCase() || "?";
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-
 /** « 2 prix, 1 devis reçu, 0 demande ». */
 export function resumeDeLaSociete(n: { prix: number; devis: number; demandes: number }): string {
   return [
-    pluriel(n.prix, "prix", "prix"),
-    pluriel(n.devis, "devis reçu", "devis reçus"),
-    pluriel(n.demandes, "demande", "demandes"),
+    nombreAccorde(n.prix, "prix", "prix"),
+    nombreAccorde(n.devis, "devis reçu", "devis reçus"),
+    nombreAccorde(n.demandes, "demande", "demandes"),
   ].join(", ");
 }
 
@@ -264,14 +251,9 @@ const motsDe = (texte: string) =>
     .filter((m) => m.length > 2 && !/^\d/.test(m) && !MOTS_VIDES.has(m))
     .map(racine);
 
-/** « 3 sacs de ciment » : 3. Un nombre écrit, sinon « deux », « trois », sinon 1. */
+/** « 3 sacs de ciment », « quatre sacs » : le nombre dit (`nombreDicte`), sinon 1. */
 export function quantiteDictee(texte: string): number {
-  const chiffre = texte.match(/\d+(?:[.,]\d+)?/);
-  if (chiffre) return Number(chiffre[0].replace(",", "."));
-  const t = normaliserPourRecherche(texte);
-  if (/\bdeux\b/.test(t)) return 2;
-  if (/\btrois\b/.test(t)) return 3;
-  return 1;
+  return nombreDicte(texte) ?? 1;
 }
 
 export type PrixAchatCandidat = {
@@ -345,6 +327,16 @@ export type PrixDepuisAchat = {
  * Prix d'achat × quantité × marge, et la phrase qui dit d'où il vient. Sans
  * marge, aucun prix : rien n'est ajouté d'office.
  */
+/**
+ * Un prix d'achat multiplié par sa marge (un coefficient, 1.20 pour 20 %), au
+ * centime. La ligne dictée et la feuille « Main d'œuvre », quand il y tape sa
+ * marge, lisent ce calcul-ci : deux arrondis écrits à part finiraient par
+ * différer d'un centime sur le devis.
+ */
+export function venteAvecMarge(achat: Decimal.Value, marge: string): string {
+  return new Decimal(achat).times(marge).toDecimalPlaces(2).toFixed(2);
+}
+
 export function prixDepuisAchat(
   c: PrixAchatCandidat,
   quantite: number,
@@ -353,7 +345,7 @@ export function prixDepuisAchat(
   const generale = c.rubrique === "partenaire" ? marges.mainOeuvre : marges.materiel;
   const marge = margeQuiVaut(c.margePropre, generale);
   const achat = new Decimal(c.prixHt).times(quantite);
-  const vente = marge === null ? null : achat.times(marge).toDecimalPlaces(2).toFixed(2);
+  const vente = marge === null ? null : venteAvecMarge(achat, marge);
   const euros = (d: Decimal) => `${virgule(d.toFixed(2))} €`;
   const debut =
     c.rubrique === "partenaire"

@@ -17,7 +17,7 @@
  * n'arriverait jamais jusqu'à lui (`AGENTS.md`).
  */
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { exigerPreuveRecente, PreuveRecenteExigeeError } from "@/server/preuve-recente";
@@ -80,8 +80,7 @@ export async function fermerLeCompteAction(choix: unknown): Promise<ReponseFerme
     maintenant
   );
   logger.info("Fermeture du compte demandée", { entrepriseId: ctx.entrepriseId, effectiveLe: effectiveLe.toISOString(), factures: choix });
-  revalidatePath("/reglages/donnees/fermer");
-  revalidatePath("/");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -111,7 +110,6 @@ export async function rouvrirLeCompteAction(): Promise<ReponseFermeture> {
 
   await retirerLaFermeture(ctx);
   logger.info("Fermeture du compte retirée", { entrepriseId: ctx.entrepriseId, comment });
-  revalidatePath("/reglages/donnees/fermer");
-  revalidatePath("/");
+  declarerLEcriture();
   return { ok: true };
 }

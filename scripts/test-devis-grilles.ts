@@ -365,12 +365,24 @@ async function main() {
       const grille = await prixConnusDe(B, "fendage");
       assert.equal(grille.get("h0|d0"), attendu, `« ${saisi} » n'a pas été compris`);
     }
-    // Et ce qui n'est pas un prix efface bien la case.
-    for (const saisi of ["", "   ", "gratuit", "-50"]) {
+    // Une case vidée efface bien le prix : c'est ainsi qu'on revient sur un
+    // prix faux.
+    for (const saisi of ["", "   "]) {
       await poserPrixGrille(B, "fendage", "h0|d0", "300", "saisi");
       await poserPrixGrille(B, "fendage", "h0|d0", saisi, "saisi");
       const grille = await prixConnusDe(B, "fendage");
       assert.equal(grille.get("h0|d0"), undefined, `« ${saisi} » aurait dû rendre la case à la question`);
+    }
+    // **Ce qui n'est pas un prix ne l'efface plus** (sa demande du 17 décembre
+    // 2026 : *« Huit autres écrans acceptent encore un prix négatif »*). Cette
+    // suite exigeait que « -50 » vide la case sans un mot ; le refus se dit, et
+    // la case garde son prix.
+    for (const saisi of ["gratuit", "-50"]) {
+      await poserPrixGrille(B, "fendage", "h0|d0", "300", "saisi");
+      const r = await poserPrixGrille(B, "fendage", "h0|d0", saisi, "saisi");
+      assert.equal(r.ok, false, `« ${saisi} » n'a pas été refusé`);
+      const grille = await prixConnusDe(B, "fendage");
+      assert.equal(grille.get("h0|d0"), "300.00", `« ${saisi} » a effacé le prix posé`);
     }
   });
 

@@ -367,6 +367,49 @@ async function main() {
     await page.waitForURL(`${BASE}/clients`, { timeout: 30_000 });
   });
 
+  // ── Les comptes de l'écran, au singulier : la revue des oublis du 19 décembre 2026 ──
+  // L'écran d'un tableau écrivait ses comptes au pluriel quel que soit le
+  // nombre : « 1 lignes lues » pour un tableau d'une ligne, « Et 1 autres
+  // clients, 1 pièces. » pour le client au-delà des trente montrés, « Ces 1
+  // pièces sont déjà dans Cause » pour une ligne rangée deux fois.
+  const UNE_PIECE = `${CIVILITES.mr} Seul${marque}`;
+  const tete = "Type;N°;Objet;Date;Client;Adresse;CP;Ville;Total TTC";
+  const nomDuRang = (i: number) => `${CIVILITES.mr} Compte${marque} ${String.fromCharCode(65 + Math.floor(i / 26))}${String.fromCharCode(97 + (i % 26))}`;
+  const uneLigne = [tete, `Devis;D-${marque}-U;Tonte;20/05/2025;${UNE_PIECE};1 rue des Lilas;44000;Nantes;100,00`].join("\n");
+  const trenteEtUn = [tete, ...Array.from({ length: 31 }, (_, i) => `Devis;D-${marque}-C${i};Tonte;20/05/2025;${nomDuRang(i)};${i + 1} rue des Lilas;44000;Nantes;100,00`)].join("\n");
+  async function lireLeTableau(nom: string, contenu: string): Promise<string> {
+    await page.goto(`${BASE}/clients/importer`, { waitUntil: "networkidle" });
+    await page.setInputFiles('[data-atlas="choisir-pieces"]', { name: nom, mimeType: "text/csv", buffer: Buffer.from(contenu, "utf8") });
+    const ecran = page.locator('[data-atlas="import-tableau"]');
+    await ecran.waitFor({ state: "visible", timeout: 60_000 });
+    return (await ecran.innerText()).replace(/\s+/g, " ");
+  }
+
+  await cas("un tableau d'une ligne dit « 1 ligne lue », et le client au-delà des trente montrés « 1 autre client, 1 pièce »", async () => {
+    assert.match(await lireLeTableau("une-ligne.csv", uneLigne), /\b1 ligne lue\b/, "un tableau d'une ligne dit « 1 lignes lues »");
+    assert.match(await lireLeTableau("trente-et-un.csv", trenteEtUn), /Et 1 autre client, 1 pièce\./, "le client au-delà des trente montrés se dit au pluriel");
+  });
+
+  await cas("une ligne déjà rangée se dit au singulier : « Cette pièce est déjà dans Cause »", async () => {
+    await lireLeTableau("une-ligne.csv", uneLigne);
+    await page.locator('[data-atlas="ranger-tableau"]').click();
+    await page.waitForURL(`${BASE}/clients`, { timeout: 60_000 });
+    // Le bandeau part seul : la ligne est alors rangée pour de bon.
+    await page.locator('[data-atlas="bandeau-rangement"]').waitFor({ state: "hidden", timeout: 30_000 });
+    await lireLeTableau("une-ligne.csv", uneLigne);
+    await page.locator('[data-atlas="ranger-tableau"]').click();
+    const refus = page.locator('[data-atlas="refus-tableau"]');
+    await refus.waitFor({ state: "visible", timeout: 30_000 });
+    assert.equal((await refus.textContent())?.trim(), "Cette pièce est déjà dans Cause : rien de nouveau à ranger.");
+
+    await page.goto(`${BASE}/clients`, { waitUntil: "networkidle" });
+    await page.getByText(UNE_PIECE, { exact: true }).first().click();
+    await page.click('[data-atlas="supprimer-client"]');
+    await page.locator('[data-atlas="sauvegarde-ailleurs"]').click();
+    await page.click('[data-atlas="confirmer-suppression"]');
+    await page.waitForURL(`${BASE}/clients`, { timeout: 30_000 });
+  });
+
   await navigateur.close();
   await pool.end();
   if (echecs > 0) {

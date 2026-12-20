@@ -19,6 +19,7 @@ import {
   MOYENS_ACCEPTES,
   MOYENS_PROPOSES,
   estUnMoyenAccepte,
+  moyenAccepteLu,
   messageNouvelIban,
   porteUnAutreIban,
   LIBELLE_AVANT,
@@ -276,6 +277,30 @@ essai("les moyens de paiement sont trois choix fermés, et le premier est propos
   assert.equal(estUnMoyenAccepte("virement"), true);
   assert.equal(estUnMoyenAccepte("Virement, chèque"), false, "la valeur se compare telle quelle : l'écran n'envoie que la liste");
   assert.equal(estUnMoyenAccepte(""), false);
+});
+
+// SA DÉCISION DU 18 SEPTEMBRE 2026 TENUE À L'ÉCRITURE, pas seulement à l'écran :
+// un texte écrit ailleurs (la photo d'un devis, l'assistant) se range dans l'un
+// des trois choix, ou ne s'écrit pas. Un numéro de compte ne passe donc jamais.
+essai("UN TEXTE LIBRE SE RANGE DANS L'UN DES TROIS CHOIX, ou dans aucun", () => {
+  const attendus: [string, string | null][] = [
+    ["Virement, chèque", "virement, chèque"],
+    ["Chèque ou virement", "virement, chèque"],
+    ["Paiement par virement bancaire et par cheque", "virement, chèque"],
+    ["Virement bancaire", "virement"],
+    ["VIREMENT", "virement"],
+    ["Virement, chèque, espèces", "virement, chèque, espèces"],
+    ["Espèces, chèques ou virement", "virement, chèque, espèces"],
+    ["Virement IBAN FR76 3000 6000 0112 3456 7890 189, BIC AGRIFRPP882", "virement"],
+    ["Carte bancaire, virement à 30 jours", null],
+    ["Chèque à l'ordre de Les Jardins du Val", null],
+    ["Espèces", null],
+    ["Virement ou prélèvement", null],
+    ["IBAN FR76 3000 6000 0112 3456 7890 189", null],
+    ["", null],
+  ];
+  for (const [texte, attendu] of attendus) assert.equal(moyenAccepteLu(texte), attendu, `« ${texte} »`);
+  for (const m of MOYENS_ACCEPTES) assert.equal(moyenAccepteLu(m.valeur), m.valeur, "une valeur de la liste se relit telle quelle");
 });
 
 console.log("");

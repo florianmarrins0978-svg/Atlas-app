@@ -27,6 +27,7 @@ import {
   type LigneEnCours,
 } from "../src/lib/acces-comptable";
 import { motDeLaPiece } from "../src/lib/pour-mon-comptable";
+import { jourIso } from "../src/lib/jour";
 import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
 // L'accès permanent du comptable : les règles, sans base (`src/lib/acces-comptable.ts`).
@@ -44,8 +45,6 @@ function test(nom: string, fn: () => void) {
     failed++;
   }
 }
-
-const jour = (d: Date) => d.toISOString().slice(0, 10);
 
 test("l'adresse de connexion se lit en minuscules, une saisie qui n'en est pas une ne rend rien", () => {
   assert.equal(adresseDeConnexion("  C.Martin@Cabinet.FR "), "c.martin@cabinet.fr");
@@ -90,8 +89,8 @@ test("la ligne de la porte dit qui a accès", () => {
 
 test("l'étiquette d'une personne : ambre en attente, verte une fois entrée", () => {
   const inviteLe = new Date("2026-12-08T10:00:00Z");
-  assert.deepEqual(etatDeLaPersonne({ inviteLe, premiereConnexion: null }, jour), { ton: "ambre", texte: "Invitation envoyée le 8 décembre", ouvert: false });
-  assert.deepEqual(etatDeLaPersonne({ inviteLe, premiereConnexion: new Date("2026-12-01T10:00:00Z") }, jour), { ton: "vert", texte: "Accès ouvert le 1ᵉʳ décembre", ouvert: true });
+  assert.deepEqual(etatDeLaPersonne({ inviteLe, premiereConnexion: null }, jourIso), { ton: "ambre", texte: "Invitation envoyée le 8 décembre", ouvert: false });
+  assert.deepEqual(etatDeLaPersonne({ inviteLe, premiereConnexion: new Date("2026-12-01T10:00:00Z") }, jourIso), { ton: "vert", texte: "Accès ouvert le 1ᵉʳ décembre", ouvert: true });
 });
 
 test("l'invitation ne porte aucun lien qui ouvre : la porte, et le code", () => {

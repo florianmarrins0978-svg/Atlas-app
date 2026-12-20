@@ -15,6 +15,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { Pool } from "pg";
+import sharp from "sharp";
 import type { Page, Request } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
@@ -139,6 +140,12 @@ async function main() {
   // Un téléphone : c'est là qu'il le place, du doigt.
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
   const page = await contexte.newPage();
+  // Ce que l'écran a répondu sous « Changer » : une image qui ne se range pas
+  // doit dire pourquoi, pas seulement qu'elle manque en base.
+  const ceQueDitLeFond = async () => {
+    const refus = page.locator('[data-atlas="placer-fond-refus"]');
+    return (await refus.count()) ? `l'écran répond « ${await refus.innerText()} »` : "aucun refus à l'écran";
+  };
 
   console.log("=== Placer mon logo, de bout en bout ===\n");
 
@@ -333,6 +340,23 @@ async function main() {
     assert.equal(await page.getAttribute('[data-atlas="placer-texte-gras"]', "aria-pressed"), "true");
   });
 
+  // **Un texte posé ne fait plus tomber le rendu du serveur** (17 décembre
+  // 2026). La chasse d'une lettre se lit sur la toile du navigateur ; composée
+  // au serveur, elle levait « document is not defined » à chaque ouverture, et
+  // le téléphone refaisait l'écran seul. Le navigateur recolle les morceaux :
+  // seule la page que le serveur rend le montre.
+  await cas("un texte posé, L'allure et « Placer sur la page » se rendent au serveur", async () => {
+    for (const [chemin, repere] of [
+      ["/reglages/documents/allure", "logo-placer"],
+      ["/reglages/documents/allure/placer", "placer-page"],
+    ]) {
+      const reponse = await page.request.get(`${BASE}${chemin}`);
+      const html = await reponse.text();
+      const tombe = html.includes("__next_error__") ? "une page d'erreur" : `sans « ${repere} »`;
+      assert.ok(reponse.ok() && html.includes(`data-atlas="${repere}"`), `${chemin} : le serveur rend ${reponse.status()}, ${tombe}`);
+    }
+  });
+
   await cas("« Arquer » : le doigt qui monte bombe le texte, sans le déplacer", async () => {
     const avant = (await placesEnBase())?.texte;
     assert.ok(avant, "pas de texte en base à arquer");
@@ -470,7 +494,7 @@ async function main() {
     await page.setInputFiles('[data-atlas="placer-fond-fichier"]', { name: "fond.png", mimeType: "image/png", buffer: pngEnLargeur() });
     await page.locator('[data-atlas="placer-fond-refus"]').waitFor({ state: "detached", timeout: 10_000 });
     const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === true);
-    assert.equal(lu?.fond?.autre, true, "le fond ne dit pas qu'il porte une autre image");
+    assert.equal(lu?.fond?.autre, true, `le fond ne dit pas qu'il porte une autre image (${await ceQueDitLeFond()})`);
     const cle = await fondEnBase();
     assert.ok(cle, "l'image du fond n'est pas rangée");
     assert.notEqual(cle, await sienEnBase(), "l'image du fond a remplacé son logo");
@@ -479,6 +503,65 @@ async function main() {
     assert.equal(apres?.fond?.autre, false, "« Mon logo » n'a pas rendu son logo au fond");
     assert.equal(await fondEnBase(), null, "l'image du fond est restée rangée alors que rien ne la lit plus");
     await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  // Trouvé par la batterie de types de logo du 16 décembre 2026 : une photo de
+  // téléphone, pixels couchés et EXIF qui dit de la redresser, était debout à
+  // l'écran et couchée sur le devis. Le téléphone la repeint debout (`logoPret`).
+  await cas("une photo couchée par son téléphone se range debout, et l'écran la pose debout", async () => {
+    const couchee = await sharp({ create: { width: 300, height: 400, channels: 3, background: { r: 40, g: 110, b: 60 } } })
+      .rotate(-90)
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+    await page.setInputFiles('[data-atlas="placer-fond-fichier"]', { name: "photo.jpg", mimeType: "image/jpeg", buffer: couchee });
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === true);
+    assert.equal(lu?.fond?.autre, true, `la photo n'a pas été rangée pour le fond (${await ceQueDitLeFond()})`);
+    const cle = await fondEnBase();
+    assert.ok(cle, "la photo n'est pas rangée");
+    const rangee = await sharp(`${process.cwd()}/.storage/${cle}`).metadata();
+    assert.deepEqual([rangee.width, rangee.height, rangee.orientation ?? 1], [300, 400, 1], "la photo est rangée couchée");
+    const fond = await page.locator('[data-atlas="placer-fond"]').boundingBox();
+    assert.ok(fond && fond.width < fond.height, `à l'écran, le fond n'est pas debout (${fond?.width} × ${fond?.height})`);
+    await page.click('[data-atlas="placer-fond-mon-logo"]');
+    await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === false);
+    await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  // Sa planche du 16 décembre 2026 : *« un bouton on off pour sélectionner si
+  // on a envie qu'il s'affiche seulement sur les pages du devis ou notes et
+  // conditions »*. L'écran garde le fond à placer, quels que soient ses choix.
+  await cas("ses trois pages s'allument et s'éteignent, partent en base, et l'écran garde le fond", async () => {
+    const bascule = (genre: string) => page.locator(`[data-atlas="bascule-placer-fond-${genre}"]`);
+    for (const genre of ["document", "conditions", "retractation"]) {
+      assert.equal(await bascule(genre).getAttribute("aria-checked"), "true", `« ${genre} » n'est pas allumé d'office`);
+    }
+    await bascule("conditions").click();
+    const sansConditions = await attendreEnBase(placesEnBase, (p) => p?.fond?.pages?.conditions === false);
+    assert.deepEqual(sansConditions?.fond?.pages, { document: true, conditions: false, retractation: true });
+    await bascule("document").click();
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.pages?.document === false);
+    assert.deepEqual(lu?.fond?.pages, { document: false, conditions: false, retractation: true });
+    assert.equal(lu?.fond?.visible, true, "éteindre une page a éteint le fond");
+    assert.equal(await bascule("document").getAttribute("aria-checked"), "false");
+    await page.locator('[data-atlas="placer-fond"] img').waitFor({ timeout: 10_000 });
+    await bascule("retractation").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${CAPTURES}/placer-fond-pages.png` });
+
+    // L'aperçu de L'allure est la page du devis : il suit « Sur le devis et la facture ».
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
+    await page.locator('[data-atlas="allure-feuille-texte"]').waitFor({ timeout: 30_000 });
+    assert.equal(await page.locator('[data-atlas="allure-feuille-fond"]').count(), 0, "l'aperçu montre le fond retiré du devis");
+    assert.equal(await page.getAttribute('[data-atlas="bascule-fond-de-page"]', "aria-checked"), "true");
+
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
+    await bascule("document").click();
+    await bascule("conditions").click();
+    const rallume = await attendreEnBase(placesEnBase, (p) => p?.fond?.pages?.document === true && p?.fond?.pages?.conditions === true);
+    assert.deepEqual(rallume?.fond?.pages, { document: true, conditions: true, retractation: true });
   });
 
   await cas("l'aperçu de L'allure porte le texte et le fond ; son interrupteur éteint le fond", async () => {

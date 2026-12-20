@@ -113,7 +113,7 @@ async function main() {
   assert.ok(entreprises[0]?.id, "le compte de démonstration n'appartient à aucune entreprise");
   const entrepriseId = entreprises[0].id as string;
   await pool.query(
-    `INSERT INTO clients (entreprise_id, nom, telephone) VALUES ($1, $2, '0612345678')`,
+    `INSERT INTO clients (entreprise_id, nom, telephone, civilite) VALUES ($1, $2, '0612345678', 'mme')`,
     [entrepriseId, CLIENT]
   );
 
@@ -376,6 +376,14 @@ async function main() {
       decodeURIComponent(adresse).includes("/entretien/"),
       "le message ouvert ne porte pas le lien du rapport"
     );
+    // **Sa civilité arrive avec lui, comme son téléphone** (16 décembre 2026).
+    // La fiche s'ouvre sans client ; nommée ensuite, elle gardait la civilité
+    // vide du passage, et le message disait « Mr. » à une cliente, par la
+    // civilité par défaut.
+    assert.ok(
+      decodeURIComponent(adresse).includes(`Mme ${CLIENT}`),
+      `le message ne nomme pas la cliente par sa civilité : ${decodeURIComponent(adresse).slice(0, 160)}`
+    );
 
     const { rows } = await pool.query(
       `SELECT p.envoye_le, p.empreinte, p.jeton, p.client_nom
@@ -438,7 +446,7 @@ async function main() {
     // rapport l'année suivante, et « jeudi 17 septembre » n'y désigne plus rien.
     assert.match(
       texte,
-      /(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|\d{1,2}) [a-zéû]+ 20\d\d/i,
+      /(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1ᵉʳ|\d{1,2}) [a-zéû]+ 20\d\d/i,
       "le jour du passage est écrit sans son année"
     );
 

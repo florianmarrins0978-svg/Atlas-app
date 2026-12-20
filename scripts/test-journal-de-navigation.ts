@@ -373,5 +373,34 @@ cas("l'interrogation ne fait pas un écran différent", () => {
   assert.deepEqual(journalJusquACetEcran(j, "/termines/tva"), ["/", "/termines/tva?t=2"]);
 });
 
+// **Sa capture du 16 décembre 2026, la fiche d'un fournisseur.** La fiche
+// s'ouvre dans l'adresse (`?fiche=…`), puis sa partie (`&partie=devis`) : deux
+// retouches du MÊME écran, qui laissaient deux traces. Revenu d'un premier
+// devis par la flèche, l'atterrissage coupait à la plus ancienne (la fiche sans
+// sa partie), et la flèche du devis suivant ramenait la fiche sur « Prix ».
+// Vu sur la version bâtie par `test-fournisseurs-devis-e2e.ts`. Les deux ordres
+// d'arrivée (la visite avant ou après l'événement) doivent tenir.
+cas("une fiche retouchée reste UNE trace : le retour la rend telle qu'on l'a laissée", () => {
+  const LISTE = "/reglages/fournisseurs";
+  const FICHE = `${LISTE}?fiche=abc`;
+  const SUR_DEVIS = `${LISTE}?fiche=abc&partie=devis`;
+  const PREMIER = "/documents/pdf?fichier=%2Freglages%2Ffournisseurs%2Fdevis%2Fun%2Fpdf";
+  const SECOND = "/documents/pdf?fichier=%2Freglages%2Ffournisseurs%2Fdevis%2Fdeux%2Fpdf";
+  for (const visiteAvant of [true, false]) {
+    let j = ["/", "/reglages"];
+    for (const ici of [LISTE, FICHE, SUR_DEVIS, PREMIER]) j = journalApresVisite(j, ici);
+    assert.equal(pagePrecedente(j, PREMIER), SUR_DEVIS);
+    j = journalSansCetEcran(j, PREMIER);
+    if (visiteAvant) j = journalJusquACetEcran(journalApresVisite(j, SUR_DEVIS), SUR_DEVIS);
+    else j = journalApresVisite(journalJusquACetEcran(j, SUR_DEVIS), SUR_DEVIS);
+    j = journalApresVisite(j, SECOND);
+    assert.equal(
+      pagePrecedente(j, SECOND),
+      SUR_DEVIS,
+      `visite ${visiteAvant ? "avant" : "après"} l'événement : ${JSON.stringify(j)}`
+    );
+  }
+});
+
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Le journal de navigation — ${echecs} échec(s).`);
 process.exit(echecs === 0 ? 0 : 1);

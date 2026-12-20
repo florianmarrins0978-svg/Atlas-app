@@ -5,8 +5,8 @@ import { peutOuvrir } from "@/server/autorisation";
 import { moisDesSalaries } from "@/server/repositories/jours-travailles";
 import { pdfDesJoursTravailles } from "@/server/pdf/jours-travailles-pdf";
 import { enTetesDeRemise, veutTelecharger } from "@/lib/remise-de-fichier";
-import { jourIso } from "@/lib/jour";
-import { moisDuJour, moisValide, nomDuMois } from "@/lib/jours-travailles";
+import { jourDeLettre, jourIso, moisEnTitre } from "@/lib/jour";
+import { moisDuJour, moisValide } from "@/lib/jours-travailles";
 
 /**
  * LE PDF DES JOURS TRAVAILLÉS D'UN MOIS — « Envoyer à mon comptable ». Il lit le
@@ -26,14 +26,13 @@ export async function GET(req: Request) {
   if (!moisValide(demande) || demande > ceMois) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const lu = await moisDesSalaries(ctx, demande, jourIso(maintenant));
-  const prepareLe = maintenant.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+  const prepareLe = jourDeLettre(jourIso(maintenant));
   const octets = await pdfDesJoursTravailles(lu, prepareLe);
-  const nom = nomDuMois(demande);
   return new NextResponse(new Uint8Array(octets), {
     headers: {
       ...enTetesDeRemise({
         telecharger: veutTelecharger(req.url),
-        nom: `Jours travaillés, ${nom.charAt(0).toUpperCase() + nom.slice(1)}.pdf`,
+        nom: `Jours travaillés, ${moisEnTitre(demande)}.pdf`,
         type: "application/pdf",
       }),
       "Cache-Control": "private, no-store",

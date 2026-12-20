@@ -1,5 +1,6 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { codeDuTiers, tauxEnMots, type EncaissementEnEspeces, type LigneComptable, type RangDuRegistre, type ReglementDeFacture } from "./dossier-du-comptable";
+import { cleDuMoyen, codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
+import type { MoyenDePaiement } from "./acomptes-facture";
 
 /**
  * LE FEC D'IMPORT DU DOSSIER : les écritures en partie double, au format du
@@ -17,13 +18,23 @@ import { codeDuTiers, tauxEnMots, type EncaissementEnEspeces, type LigneComptabl
  * banque, CA la caisse. Un ticket ou un prélèvement payé sur le moment va
  * droit de la banque à son compte : il n'a jamais été une dette.
  *
+ * **Un paiement noté entre par le compte de son moyen** (`cleDuMoyen`, sa
+ * planche « Un paiement noté va partout », 15 décembre 2026) : la banque pour
+ * un virement, les chèques ou les cartes à encaisser jusqu'à leur remise, la
+ * caisse pour des espèces, le compte d'attente quand le moyen n'est pas dit.
+ * La ligne de la banque qui l'apporte ensuite le fait passer de ce compte au
+ * 512 ; un virement y est déjà, elle n'écrit rien de plus.
+ *
  * **Les espèces passent par la caisse** (sa planche « Le FEC, deux cas »,
- * validée le 29 novembre 2026) : un paiement noté « espèces » entre au 530
- * au jour où il est reçu, et la TVA qu'il rend due passe comme pour un
- * virement ; déposé à la banque, il sort de la caisse et arrive au 512 par le
- * compte des virements internes (58), qui revient à zéro (plan comptable
- * 2026, art. 1215-58). Le 531 « Caisse siège social » n'existe plus dans le
- * plan comptable de 2026 : le 530 est la subdivision du 53.
+ * validée le 29 novembre 2026) : déposées à la banque, elles sortent de la
+ * caisse et arrivent au 512 par le compte des virements internes (58), qui
+ * revient à zéro (plan comptable 2026, art. 1215-58). Le 531 « Caisse siège
+ * social » n'existe plus dans le plan comptable de 2026 : le 530 est la
+ * subdivision du 53.
+ *
+ * **Un compte garde un seul intitulé** : le taux d'une ligne de TVA se lit
+ * dans son libellé, jamais dans celui du compte, que le logiciel du
+ * comptable reprend tel quel.
  *
  * **La TVA d'une vente suit son régime.** Aux encaissements (les travaux, le
  * cas courant), elle attend au 44574 que le client paie, puis passe au 44571
@@ -40,7 +51,10 @@ export type Journal = "VT" | "HA" | "BQ" | "CA" | "OD";
 const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "Banque", CA: "Caisse", OD: "Opérations diverses" };
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
-export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "caisse" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee", string>;
+export type ComptesDuDossier = Record<
+  "clients" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
+  string
+>;
 
 export type EcritureFec = {
   journal: Journal;
@@ -69,8 +83,8 @@ export type EntreeDuFec = {
   /** Les ventes de la période, avoirs compris (`registreDesVentes`). */
   ventes: readonly RangDuRegistre[];
   lignes: readonly LigneComptable[];
-  /** Les paiements reçus en espèces de la période (`encaissementsEnEspeces`). */
-  especes: readonly EncaissementEnEspeces[];
+  /** Les règlements notés de la période, tous moyens confondus (`reglementsDuDossier`). */
+  reglements: readonly ReglementDuDossier[];
 };
 
 export const COLONNES_FEC = [
@@ -94,7 +108,8 @@ export const COLONNES_FEC = [
   "Idevise",
 ] as const;
 
-type Mouvement = { compte: string; lib?: string; aux?: string; auxLib?: string; debit?: number; credit?: number; lettre?: string; dateLettre?: string };
+/** `libEcriture` : le libellé de CETTE ligne, quand il précise celui de l'écriture (le taux d'une TVA). */
+type Mouvement = { compte: string; lib?: string; libEcriture?: string; aux?: string; auxLib?: string; debit?: number; credit?: number; lettre?: string; dateLettre?: string };
 
 /** Le code de lettrage : AA, AB, … AZ, BA. Deux lettres suffisent à 676 rapprochements par dossier. */
 function lettreDe(n: number): string {
@@ -118,7 +133,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
         auxLib: m.auxLib ?? "",
         piece,
         pieceDate,
-        lib,
+        lib: m.libEcriture ?? lib,
         debit: m.debit ?? 0,
         credit: m.credit ?? 0,
         lettre: m.lettre ?? "",
@@ -131,11 +146,12 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   const tvaDeVente = e.exigibilite === "encaissements" ? C.tvaEnAttente : C.tvaCollectee;
   let lettres = 0;
 
-  // ─── Ce qui solde une vente ICI : ses avoirs de la période, ses virements et ses espèces du dossier.
+  // ─── Ce qui solde une vente ICI : ses avoirs de la période, ses règlements
+  // du dossier, et ce qu'une ligne de la banque apporte au-delà d'eux.
   const recusDe = new Map<string, { jour: string; montant: number }[]>();
   const recu = (numero: string, jour: string, montant: number) => recusDe.set(numero, [...(recusDe.get(numero) ?? []), { jour, montant }]);
-  for (const l of e.lignes) if (l.facture) recu(l.facture.numero, l.jour, l.ttc);
-  for (const x of e.especes) recu(x.facture.numero, x.jour, x.montant);
+  for (const r of e.reglements) recu(r.facture.numero, r.jour, r.montant);
+  for (const l of e.lignes) if (l.facture && surplusDeLaLigne(l) !== 0) recu(l.facture.numero, l.jour, surplusDeLaLigne(l));
   const lettreDeLaFacture = new Map<string, { lettre: string; date: string }>();
   for (const v of e.ventes.filter((r) => r.genre === "facture")) {
     const avoirs = e.ventes.filter((r) => r.genre === "avoir" && r.facture === v.numero);
@@ -159,7 +175,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       ecrire("VT", v.date, v.numero, v.date, `Facture ${v.numero}, ${v.client}`, [
         { ...client, debit: v.ttc },
         { compte: C.ventes, credit: ht },
-        ...tva.map((t) => ({ compte: tvaDeVente, lib: libelleTva(tvaDeVente, t.taux, intitule), credit: t.tva })),
+        ...tva.map((t) => ({ compte: tvaDeVente, libEcriture: `Facture ${v.numero}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, credit: t.tva })),
       ]);
     } else {
       // Un avoir retire : ses montants sont négatifs dans le registre, ses
@@ -167,23 +183,24 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       ecrire("VT", v.date, v.numero, v.date, `Avoir ${v.numero} sur ${v.facture}, ${v.client}`, [
         { ...client, credit: -v.ttc },
         { compte: C.ventes, debit: -ht },
-        ...tva.map((t) => ({ compte: tvaDeVente, lib: libelleTva(tvaDeVente, t.taux, intitule), debit: -t.tva })),
+        ...tva.map((t) => ({ compte: tvaDeVente, libEcriture: `Avoir ${v.numero} sur ${v.facture}, ${v.client}, TVA ${tauxDuFec(t.taux)}`, debit: -t.tva })),
       ]);
     }
   }
 
   // Aux encaissements, la TVA de ce que le client paie devient due : celle que
-  // l'écran TVA compte pour ce règlement (`reglementDe`), un virement ou des
-  // espèces, la même règle.
+  // l'écran TVA compte pour ce règlement (`reglementDe`), quel que soit son
+  // moyen, la même règle.
   const partDue = (f: ReglementDeFacture) => (!e.franchise && e.exigibilite === "encaissements" ? f.tvaDue : 0);
 
-  // ─── CA : les paiements reçus en espèces, au journal de caisse.
-  for (const x of e.especes) {
-    const lettre = lettreDuClient(x.facture.numero);
-    const part = partDue(x.facture);
-    ecrire("CA", x.jour, x.facture.numero, x.jour, `Règlement en espèces, ${x.facture.client}`, [
-      { compte: C.caisse, debit: x.montant },
-      { compte: C.clients, aux: codeDuTiers(x.facture.client), auxLib: x.facture.client, credit: x.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
+  // ─── Les règlements notés, chacun au compte de son moyen, au jour où il est reçu.
+  for (const r of e.reglements) {
+    const cle = cleDuMoyen(r.moyen);
+    const lettre = lettreDuClient(r.facture.numero);
+    const part = partDue(r.facture);
+    ecrire(JOURNAL_DU_COMPTE[cle], r.jour, r.facture.numero, r.jour, `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`, [
+      { compte: C[cle], debit: r.montant },
+      { compte: C.clients, aux: codeDuTiers(r.facture.client), auxLib: r.facture.client, credit: r.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
       { compte: C.tvaEnAttente, debit: part },
       { compte: C.tvaCollectee, credit: part },
     ]);
@@ -194,14 +211,17 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     const lib = l.libelle || nomCategorie(l.cle);
     if (l.sens === "entree") {
       if (l.cle === "clients") {
+        // La ligne remet le règlement noté : l'argent passe du compte de son
+        // moyen à la banque, et un virement, déjà en banque, ne bouge pas. Ce
+        // qu'elle apporte au-delà reste au crédit du client.
         const client = l.facture?.client ?? l.tiers;
         const lettre = l.facture ? lettreDuClient(l.facture.numero) : undefined;
-        const part = l.facture ? partDue(l.facture) : 0;
+        const remis = montantRemis(l);
+        const surplus = surplusDeLaLigne(l);
         ecrire("BQ", l.jour, l.ref, l.jour, lib, [
-          { compte: C.banque, debit: l.ttc },
-          { compte: C.clients, aux: codeDuTiers(client), auxLib: client ?? "Divers", credit: l.ttc, lettre: lettre?.lettre, dateLettre: lettre?.date },
-          { compte: C.tvaEnAttente, debit: part },
-          { compte: C.tvaCollectee, credit: part },
+          { compte: C.banque, debit: remis + surplus },
+          { compte: compteQueLaLigneCredite(l, C), credit: remis },
+          { compte: C.clients, aux: codeDuTiers(client), auxLib: client ?? "Divers", credit: surplus, lettre: lettre?.lettre, dateLettre: lettre?.date },
         ]);
       } else {
         ecrire("BQ", l.jour, l.ref, l.jour, lib, [
@@ -268,8 +288,48 @@ export function libelleDuCompte(compte: string, cle?: CleCompta): string {
   return intituleDuCompte(compte) ?? (cle ? nomCategorie(cle) : `Compte ${compte}`);
 }
 
-function libelleTva(compte: string, taux: string, intitule: (c: string) => string): string {
-  return `${intitule(compte)}, ${tauxEnMots(taux).replace(" ", " ")}`;
+/**
+ * Le règlement qu'une ligne de la banque payée par un client fait passer à la
+ * banque, en centimes : un chèque, une carte, des espèces, un moyen non dit.
+ * Zéro pour un virement, qui y est déjà.
+ */
+function montantRemis(l: Pick<LigneComptable, "facture">): number {
+  const p = l.facture?.paiement;
+  return p && cleDuMoyen(p.moyen) !== "banque" ? p.montant : 0;
+}
+
+/**
+ * Le compte que crédite une ligne de la banque payée par un client : celui
+ * où attendait le règlement qu'elle remet (5112 pour un chèque, 5115 pour une
+ * carte), sinon le client lui-même. Le FEC l'écrit, l'onglet Banque le montre.
+ */
+export function compteQueLaLigneCredite(l: Pick<LigneComptable, "facture">, C: ComptesDuDossier): string {
+  return montantRemis(l) > 0 ? C[cleDuMoyen(l.facture!.paiement!.moyen)] : C.clients;
+}
+
+/** « 20 % », l'espace ordinaire : le jeu de caractères du fichier n'en connaît qu'un. */
+const tauxDuFec = (taux: string) => tauxEnMots(taux).replace(/\u00a0/g, " ");
+
+/** Le journal d'un règlement : celui du compte où il entre. */
+const JOURNAL_DU_COMPTE: Record<CleDuMoyen, Journal> = { banque: "BQ", chequesAEncaisser: "BQ", cartesAEncaisser: "BQ", caisse: "CA", aClasser: "OD" };
+
+/** « Règlement par chèque n° 1234567 » : ce que le comptable lit sur la ligne du règlement. */
+function reglementEnMots(moyen: MoyenDePaiement | null, numero: string | null): string {
+  switch (moyen) {
+    case "virement":
+      return "Règlement par virement";
+    case "cheque":
+      return numero ? `Règlement par chèque n° ${numero}` : "Règlement par chèque";
+    case "carte":
+      return "Règlement par carte";
+    case "especes":
+      return "Règlement en espèces";
+    case "avance_immediate":
+      return "Règlement par l'avance immédiate";
+    case "autre":
+    case null:
+      return "Règlement, moyen non dit";
+  }
 }
 
 /** Ce que les écritures doivent : autant au débit qu'au crédit, écriture par écriture. */

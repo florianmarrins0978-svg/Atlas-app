@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Outil } from "./types";
 import { lignesDuReleve, premierJourDuReleve } from "../../repositories/pour-mon-comptable";
-import { debutCouvert, jourEnMots, libellePeriode, totalSigne, totauxDuReleve } from "@/lib/pour-mon-comptable";
-import { jourIso } from "@/lib/jour";
+import { debutCouvert, libellePeriode, totalSigne, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { jourDeLettre, jourIso } from "@/lib/jour";
 
 const JOUR = z
   .string()
@@ -33,7 +33,7 @@ export const lireReleve: Outil = {
   nom: "LireReleve",
   description:
     "Lit le relevé de la banque reliée : ce qui est entré, ce qui est sorti et ce qui reste, sur une période (du, au, compris), " +
-    "puis le détail mois par mois. Sans dates : depuis le 1er janvier de l'année en cours jusqu'à aujourd'hui. " +
+    "puis le détail mois par mois. Sans dates : depuis le 1ᵉʳ janvier de l'année en cours jusqu'à aujourd'hui. " +
     "À utiliser pour « mes entrées et sorties de l'année », « combien j'ai dépensé en octobre », « ce qui est rentré depuis septembre ». " +
     "Si « partielle » est rempli, le dire : la banque n'a pas donné ses lignes plus tôt.",
   schema: z.object({ du: JOUR.optional(), au: JOUR.optional() }),
@@ -48,7 +48,7 @@ export const lireReleve: Outil = {
     }
     const debut = debutCouvert(demande, premier);
     if (debut > fin) {
-      return { trouve: false, raison: `La banque n'a donné ses lignes qu'à partir du ${jourEnMots(premier)} ${premier.slice(0, 4)}.` };
+      return { trouve: false, raison: `La banque n'a donné ses lignes qu'à partir du ${jourDeLettre(premier)}.` };
     }
 
     const lignes = await lignesDuReleve(ctx, debut, fin);
@@ -61,7 +61,7 @@ export const lireReleve: Outil = {
       au: fin,
       partielle:
         debut > demande
-          ? `La banque n'a donné ses lignes qu'à partir du ${jourEnMots(debut)} ${debut.slice(0, 4)} : avant, rien n'est connu.`
+          ? `La banque n'a donné ses lignes qu'à partir du ${jourDeLettre(debut)} : avant, rien n'est connu.`
           : null,
       entrees: totalSigne(total.entrees, "entree"),
       sorties: totalSigne(total.sorties, "sortie"),

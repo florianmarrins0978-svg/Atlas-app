@@ -41,6 +41,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { jourIso } from "../src/lib/jour.ts";
 
 const RACINE = "donnees/phyto";
 const DESTINATION = path.join(RACINE, "sources");
@@ -128,7 +129,7 @@ for (const source of sources) {
       `# url         : ${source.url}`,
       `# nature      : ${source.nature}`,
       `# licence     : ${source.licence}`,
-      `# consulté le : ${new Date().toISOString().slice(0, 10)}`,
+      `# consulté le : ${jourIso(new Date())}`,
       "#",
       "# Le texte ci-dessous est celui du document d'origine. Les fiches se",
       "# saisissent À PARTIR de lui, jamais de mémoire — et chaque champ qui",

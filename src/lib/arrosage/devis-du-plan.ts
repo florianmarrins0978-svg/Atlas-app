@@ -1,4 +1,5 @@
 import { CATALOGUE } from "./catalogue.js";
+import { nombreAccorde } from "../accord";
 import { toutesLesPieces } from "./choix-de-pieces";
 import { composerLesNourrices, resteDesNourrices, type NourriceComposee } from "./nourrice-eclatee";
 import { normaliserPourRecherche } from "../recherche-client";
@@ -117,8 +118,8 @@ export function montageDuDevis(connues: readonly PieceDuDevis[], completee: bool
   const base = {
     voies,
     goutte: ff,
-    titre: parts && parts.length > 1 && fiche ? fiche.nom : `La nourrice ${voies} voies`,
-    phrase: `${voies} électrovannes sur le devis, donc ${voies} réseaux${ff ? `, dont ${ff} en goutte-à-goutte.` : "."}`,
+    titre: parts && parts.length > 1 && fiche ? fiche.nom : `La nourrice ${nombreAccorde(voies, "voie", "voies")}`,
+    phrase: `${nombreAccorde(voies, "électrovanne", "électrovannes")} sur le devis, donc ${nombreAccorde(voies, "réseau", "réseaux")}${ff ? `, dont ${ff} en goutte-à-goutte.` : "."}`,
   };
   if (!parts || !fiche) return { ...base, nourrices: [], bac: [], manque: [] };
   // Les pièces du devis se posent sur la première nourrice, puis sur la seconde : ce qui manque se grise

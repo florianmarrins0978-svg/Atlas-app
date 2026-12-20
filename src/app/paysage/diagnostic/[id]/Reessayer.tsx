@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors, font } from "@/lib/design-tokens";
@@ -23,7 +22,6 @@ import { reprendreAnalyseAction } from "../actions";
 export default function Reessayer({ diagnosticId }: { diagnosticId: string }) {
   const [phrase, setPhrase] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
-  const router = useRouter();
 
   return (
     <div className="flex flex-col items-center gap-[14px]" data-atlas="diagnostic-reessayer">
@@ -34,11 +32,7 @@ export default function Reessayer({ diagnosticId }: { diagnosticId: string }) {
           demarrer(async () => {
             setPhrase(null);
             const r = await reprendreAnalyseAction(diagnosticId);
-            if (!r.ok) {
-              setPhrase(r.phrase);
-              return;
-            }
-            router.refresh();
+            if (!r.ok) setPhrase(r.phrase);
           })
         }
       >

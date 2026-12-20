@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { decrireEtatIA, aFaireIA, type EtatFournisseur } from "../src/lib/etat-ia";
 import { getConfigIA } from "../src/server/ai/config";
 import { getFournisseurLLM } from "../src/server/ai/providers/llm/fabrique";
+import { fournisseurLLMOpenAI } from "../src/server/ai/providers/llm/openai";
 
 /**
  * **« Est-ce que l'IA est branchée ? »** — la commande qui répond.
@@ -89,22 +90,20 @@ async function appelReel(etats: EtatFournisseur[]): Promise<boolean> {
   }
 
   // La transcription ne s'éprouve pas sans un fichier audio, et un faux audio
-  // ne prouverait rien. On vérifie donc ce qui compte et se vérifie vraiment :
-  // que la clé est acceptée par le fournisseur.
+  // ne prouverait rien. Ce qui la fait tomber en vrai, c'est la clé ou le
+  // compte d'OpenAI : on les éprouve par l'appel le moins cher du même compte.
+  //
+  // **`/v1/models` ne suffisait pas** (16 décembre 2026) : il répond 200 sur un
+  // compte sans crédit, et ce contrôle disait « oui » pendant que chaque
+  // dictée tombait. L'appel passe par le fournisseur de l'application, donc
+  // par la même lecture du refus (`appel-fournisseur.ts`).
   if (transcription.nature === "reel" && config.transcriptionProvider.toLowerCase() === "openai") {
-    process.stdout.write(`  … clé acceptée par ${transcription.libelle} `);
-    try {
-      const reponse = await fetch(`${config.openaiBaseUrl}/v1/models`, {
-        headers: { Authorization: `Bearer ${config.openaiApiKey}` },
-      });
-      if (reponse.ok) {
-        console.log("→ oui");
-      } else {
-        console.log(`→ NON : HTTP ${reponse.status}${reponse.status === 401 ? " (clé refusée)" : ""}`);
-        toutVaBien = false;
-      }
-    } catch (err) {
-      console.log(`→ injoignable : ${err instanceof Error ? err.message : String(err)}`);
+    process.stdout.write(`  … compte OpenAI de ${transcription.libelle} (clé et crédit) `);
+    const resultat = await fournisseurLLMOpenAI.genererTexte("Réponds exactement le mot OK, sans rien d'autre.", "Dis OK.");
+    if (resultat.succes) {
+      console.log("→ oui");
+    } else {
+      console.log(`→ NON : ${resultat.erreur.message}`);
       toutVaBien = false;
     }
   }

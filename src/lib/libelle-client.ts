@@ -59,9 +59,10 @@
 // et le client ne saurait plus ce qu'on lui facture.
 
 import { TECHNIQUES_PAR_DEFAUT } from "./grille-prix";
-import { enChiffres } from "./mesures-arbre";
+import { enChiffres } from "./nombres-dictes";
 import { nature, natureDuLibelle } from "./natures-prestation";
 import { lireCaracteristiques } from "./prestation-structuree";
+import { enCapitale } from "./capitale";
 
 export type PrestationLisible = {
   libelle: string;
@@ -126,7 +127,11 @@ function motsDe(texte: string): string[] {
     // retirerait une mesure qu'on n'a pas reconnue.
     .replace(/²/g, "2")
     .replace(/³/g, "3")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    // « 12,5 » est UN nombre, écrit comme une colonne l'écrit (« 12.5 ») : le
+    // filtre suivant en faisait deux, 12 et 5, qu'aucune colonne ne porte, et
+    // la mesure restait sur la désignation (15 décembre 2026).
+    .replace(/(\d)[.,](?=\d)/g, "$1.")
+    .replace(/(?<!\d)\.|\.(?!\d)|[^\p{L}\p{N}.]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
@@ -414,11 +419,6 @@ function techniqueEcrite(cle: string | null | undefined): string | null {
   return techniqueDuCatalogue(cle);
 }
 
-/** La première lettre en capitale, le reste intact. */
-function capitale(texte: string): string {
-  return texte.length === 0 ? texte : texte[0].toLocaleUpperCase("fr") + texte.slice(1);
-}
-
 /**
  * Le libellé tel que le client doit le lire.
  *
@@ -496,7 +496,7 @@ export function libelleClient(p: PrestationLisible): string {
       reste = `${tete} de ${complement.toLocaleLowerCase("fr")}`;
     } else if (estUnGeste(complement)) {
       // « démontage en rétention » + « Érable »
-      reste = `${capitale(complement)} ${complementDe(tete)}`;
+      reste = `${enCapitale(complement)} ${complementDe(tete)}`;
     }
     // Sinon : ni l'un ni l'autre n'est un geste connu — on ne rédige pas à
     // l'aveugle, et le texte reste ce qu'il était.
@@ -514,14 +514,14 @@ export function libelleClient(p: PrestationLisible): string {
   // démontage, de rétention ou d'abattage au pied n'est pas complété.
   const technique = techniqueEcrite(p.methode);
   if (technique && !estUnGeste(reste) && !/d[ée]mont|r[ée]tention|au\s+pied/i.test(reste)) {
-    reste = `${capitale(technique)} ${complementDe(reste)}`;
+    reste = `${enCapitale(technique)} ${complementDe(reste)}`;
   }
 
   // **Jamais un libellé vide.** Si tout ce que la prestation dit tenait dans
   // ses mesures — « 800 ml » et rien d'autre —, le client doit quand même lire
   // quelque chose : on rend alors le texte d'origine.
   const nettoye = reste.replace(/[\s,;:·]+$/u, "").trim();
-  return nettoye.length > 0 ? capitale(sansParentheses(nettoye)) : sansParentheses(base);
+  return nettoye.length > 0 ? enCapitale(sansParentheses(nettoye)) : sansParentheses(base);
 }
 
 /**

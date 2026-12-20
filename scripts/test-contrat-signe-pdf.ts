@@ -75,6 +75,18 @@ async function main() {
     assert.ok(texte(trace).includes("ou daté et signé ci-contre"), "La mention d'avant a changé.");
   });
 
+  // **« 1 mensualités » sur le papier du client** (la revue des oublis du
+  // 19 décembre 2026) : l'écran du contrat accordait désormais « 1 facture »,
+  // le papier écrivait encore le pluriel en dur. Un contrat d'un mois, ou de
+  // deux dont la dernière mensualité diffère, le montrait.
+  await essai("C. une seule mensualité s'écrit au singulier, sur le papier comme à l'écran", async () => {
+    const unMois = texte((await composerContratPdf({ ...BASE, facturation: "mois", periode: { debut: "2027-04-01", dureeMois: 1 }, prestations: [{ ...BASE.prestations[0], mois: [4], foisParMois: 1 }] })).trace);
+    assert.match(unMois, /Facturation : 1 mensualité de /, unMois);
+    const deuxMois = texte((await composerContratPdf({ ...BASE, facturation: "mois", periode: { debut: "2027-04-01", dureeMois: 2 }, prestations: [{ ...BASE.prestations[0], mois: [4, 5], foisParMois: 1, prixPassageHt: "45.02" }] })).trace);
+    assert.match(deuxMois, /Facturation : 1 mensualité de .* et une de /, deuxMois);
+    assert.doesNotMatch(`${unMois} ${deuxMois}`, /1 mensualités/);
+  });
+
   console.log(echecs ? `\n❌ ${echecs} échec(s)` : "\n✅ Le contrat signé se lit sur le papier.");
   process.exit(echecs ? 1 : 0);
 }

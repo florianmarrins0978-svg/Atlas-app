@@ -16,30 +16,31 @@ import {
   lignesFacture,
   parametresChiffrage,
   acomptesDevis,
-  paiementsFacture,
   avoirs,
   contratsEntretien,
   creneauxChantier,
 } from "../db/schema";
 import { conditionsDepuisEntreprise, type ConditionsLues } from "../../lib/conditions-documents";
 import type { AcompteDevis } from "../../lib/acomptes-devis";
-import type { ReglementRecu } from "../../lib/acomptes-facture";
+import { refusDesReglementsAuDelaDuTotal, type ReglementRecu } from "../../lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
+import { porterLesAcomptesNotes } from "./paiements-facture";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
 import { enregistrerObjet } from "../storage";
-import { jourIso } from "../../lib/jour";
+import { jourIso, moisDuPatron } from "../../lib/jour";
 import { factureDExemple } from "../../lib/facture-d-exemple";
 import { echeanceFacture } from "../../lib/rappels";
 import { datesDeLaFactureQuiPart, validerEcheance } from "../../lib/echeance-facture";
 import { ALLURE_PAR_DEFAUT, allureDepuisColonnes } from "../../lib/allure-documents";
 import { lirePlaces } from "../../lib/places-du-papier";
 import { repriseDuDevis } from "../../lib/facture-face-au-devis";
-import { factureNeeSansDevis } from "../../lib/lignes-corrigeables";
+import { factureNeeSansDevis } from "../../lib/bloc-de-la-ligne";
+import { ecrituresDuGlisse, poserLaLigneSurLaFacture, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { pourcentValide, tauxTvaValide, totauxAvecReduction, type LigneRemisable } from "../../lib/reduction-devis";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
 import {
@@ -47,7 +48,8 @@ import {
   lireLesLignesDeFactureDuForfait,
   type LigneDeFactureDuForfait,
 } from "../../lib/lier-en-forfait";
-import { chiffreCanonique } from "../../lib/chiffre-saisi";
+import { lireLeNombreTape, type CaseDeLigne } from "../../lib/montant-ecrivable";
+import { lireUnMontantTape } from "../../lib/import-tarifs";
 import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/main-doeuvre-devis";
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
 import { ongletDepuisJalons } from "../../lib/onglet-chantier";
@@ -59,7 +61,7 @@ import {
   entreesDuReleve,
   type Exigibilite,
 } from "../../lib/exigibilite-tva";
-import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente } from "./paiements-facture";
+import { exigibiliteDe, facturesAvecPaiements, facturesEnAttente, lireReglements } from "./paiements-facture";
 import {
   consigneDuLibelle,
   ibanSansEspace,
@@ -138,8 +140,12 @@ const TAUX_TVA_PAR_DEFAUT = "20.00";
 // devis et factures rendrait illisible la numérotation continue qu'attend un
 // contrôle. D'où deux colonnes de compteur ET deux colonnes d'année — un devis
 // peut partir en décembre et sa facture en janvier.
-export async function attribuerNumeroFacture(tx: DbOrTx, entrepriseId: string): Promise<string> {
-  return attribuerNumero(tx, entrepriseId, "facture");
+export async function attribuerNumeroFacture(
+  tx: DbOrTx,
+  entrepriseId: string,
+  maintenant: Date = new Date()
+): Promise<string> {
+  return attribuerNumero(tx, entrepriseId, "facture", maintenant);
 }
 
 /**
@@ -159,11 +165,15 @@ const COMPTEUR = {
 export async function attribuerNumero(
   tx: DbOrTx,
   entrepriseId: string,
-  genre: keyof typeof COMPTEUR
+  genre: keyof typeof COMPTEUR,
+  maintenant: Date = new Date()
 ): Promise<string> {
-  const maintenant = new Date();
-  const annee = maintenant.getFullYear();
-  const mois = maintenant.getMonth() + 1;
+  // L'heure réelle, lue chez le patron : lue à l'heure du processus (en UTC
+  // sur son espace), une pièce faite le 1er janvier à 0 h 30 prenait un
+  // numéro de l'année d'avant. Jamais la date de la pièce : le compteur ne
+  // fait qu'avancer, et une pièce datée d'avant (seules les suites en posent)
+  // le ferait repartir sur un numéro déjà pris. Les suites fixent l'heure ici.
+  const { annee, mois } = moisDuPatron(maintenant);
 
   const format = await formatNumeroDe(tx, entrepriseId);
   const remise = repartChaqueAnnee(format);
@@ -779,6 +789,10 @@ async function poserLaFactureBrouillon(
   if (lignes.length > 0) {
     await tx.insert(lignesFacture).values(lignesAPoser(ctx.entrepriseId, facture.id, lignes, sans));
   }
+  // Les acomptes notés au fil du chantier deviennent ses règlements en
+  // naissant (sa demande du 19 décembre 2026) : par devis, contrat ou
+  // facture directe, chaque facture d'un chantier naît ici.
+  await porterLesAcomptesNotes(tx, facture, chantierId);
 
   await tx
     .update(chantiers)
@@ -1093,7 +1107,8 @@ export async function reprendreLeDevisSurLaFacture(
  * est retombée, et l'écran doit afficher ce qui s'imprimera.
  */
 // ═══════════════════════════════════════════════════════════════════════════
-// LES LIGNES QU'IL SAISIT LUI-MÊME — 31 août, tranchées le 9, élargies le 10
+// LES LIGNES QU'IL SAISIT LUI-MÊME — 31 août, tranchées le 9, élargies le 10,
+// et toutes corrigeables avant l'envoi depuis le 17 décembre 2026
 // ═══════════════════════════════════════════════════════════════════════════
 //
 // **Elles s'appelaient « travaux supplémentaires », et ce nom est devenu faux
@@ -1104,10 +1119,10 @@ export async function reprendreLeDevisSurLaFacture(
 // chose que ce qu'elle fait est exactement ce qui coûte une heure de lecture au
 // développeur qu'il appellera un jour (`CLAUDE.md` §4 sexies).
 //
-// Le geste, lui, n'a pas changé : ajouter, corriger, retirer une ligne que le
-// client n'a pas déjà acceptée. C'est `ligneSeCorrige` qui dit lesquelles, et
-// l'écran des travaux en plus continue d'écrire « travaux supplémentaires » là
-// où c'en sont — le mot vit à l'écran, plus dans le nom du dépôt.
+// Le geste, lui, n'a pas changé : ajouter, corriger, retirer une ligne. Le
+// bloc où elle tombe se lit sur sa provenance (`src/lib/bloc-de-la-ligne.ts`),
+// et l'écran des travaux en plus continue d'écrire « travaux supplémentaires »
+// là où c'en sont : le mot vit à l'écran, plus dans le nom du dépôt.
 //
 // *« Si on effectue des travaux en plus chez un client, on n'a aucun moyen de
 // rajouter les TS sur la facture. »* Puis, le 9 septembre : *« à la place de la
@@ -1122,21 +1137,26 @@ export async function reprendreLeDevisSurLaFacture(
 // sait grouper par taux depuis le devis à plusieurs TVA. **Une ligne de
 // supplément est une ligne de facture** ; seule sa PROVENANCE est nouvelle.
 //
-// ─── LES DEUX REFUS, ET ILS NE SE NÉGOCIENT PAS ────────────────────────────
+// ─── LE REFUS, ET IL NE SE NÉGOCIE PAS ─────────────────────────────────────
 //
-//   1. **une facture ARRÊTÉE ne bouge plus** — elle est partie chez le client et
-//      inscrite au relevé de TVA. Le trigger PostgreSQL le refuserait de toute
-//      façon ; on le dit ici en clair, pour que le refus arrive à l'écran plutôt
-//      que sous la forme d'une panne ;
-//   2. **le devis ne se réécrit jamais** — sa règle du 9 septembre :
-//      *« seulement la case travaux supplémentaires, le reste impossible de les
-//      modifier »*. Ces fonctions ne touchent que les lignes que
-//      `ligneSeCorrige` désigne, et c'est vérifié à chaque écriture, pas
-//      seulement à l'affichage. Sur une facture SANS devis, elles les désignent
-//      toutes — non par relâchement, mais parce qu'il n'y a alors aucun prix
-//      accepté à protéger.
+// **Une facture ARRÊTÉE ne bouge plus** : elle est partie chez le client et
+// inscrite au relevé de TVA. Le trigger PostgreSQL le refuserait de toute
+// façon (migration 0018) ; on le dit ici en clair, pour que le refus arrive à
+// l'écran plutôt que sous la forme d'une panne.
+//
+// ─── CE QUI A ÉTÉ RETIRÉ LE 17 DÉCEMBRE 2026, ET POURQUOI ──────────────────
+//
+// Un second refus tenait les lignes du devis hors de ces gestes, dans le WHERE
+// de chaque écriture (`seulesLesLignesCorrigeables`) : sa règle du
+// 9 septembre, *« le reste, impossible de les modifier »*. Sa demande du
+// 17 décembre la remplace : *« avant d'envoyer la facture, je puisse supprimer
+// des lignes si je le souhaite et je puisse modifier le prix des lignes si je
+// le souhaite »*. Une ligne du devis qui n'a pas été faite se retire, un prix
+// qui a changé se corrige, et le total suit (`emettreFacture` recalcule tout
+// depuis les lignes). Le WHERE garde la facture : une ligne d'une autre
+// facture ne vise rien.
 
-/** Une ligne que le patron saisit lui-même, telle que l'écran la manipule. */
+/** Une ligne de la facture, telle que l'écran la manipule. */
 export type LigneSupplementaire = {
   id: string;
   libelle: string;
@@ -1169,9 +1189,9 @@ type Refus = { ok: false; raison: string };
  * aurait oublié de corriger qui laisserait retoucher une facture partie.
  *
  * **Le `devisId` sort d'ici, et il n'est pas décoratif** (migration 0086) : il
- * décide, par `ligneSeCorrige`, quelles lignes les trois gestes ont le droit de
- * toucher. Le lire dans la même requête que le statut évite un second aller à
- * la base, et surtout évite qu'il soit lu ailleurs, autrement.
+ * décide du bloc d'une ligne neuve (`factureNeeSansDevis`). Le lire dans la
+ * même requête que le statut évite un second aller à la base, et surtout
+ * évite qu'il soit lu ailleurs, autrement.
  */
 async function factureEncoreEnBrouillon(
   tx: DbOrTx,
@@ -1198,20 +1218,6 @@ async function factureEncoreEnBrouillon(
     return { ok: false, raison: "La facture est déjà arrêtée : elle ne se réécrit plus." };
   }
   return { ok: true, devisId: f.devisId, sansTva: sansTva(f) };
-}
-
-/**
- * LES LIGNES QUE CES GESTES ONT LE DROIT DE TOUCHER, en condition SQL.
- *
- * Sur une facture née d'un devis : les suppléments seuls. Sur une facture
- * directe : toutes, puisqu'aucune n'a été acceptée d'avance.
- *
- * **La décision n'est pas prise ici** — elle vient de `factureNeeSansDevis`,
- * la même fonction que l'écran appelle pour savoir s'il dessine un champ ou du
- * texte. Ce qui est écrit ici n'est que sa traduction en `WHERE`.
- */
-function seulesLesLignesCorrigeables(facture: { devisId: string | null }) {
-  return factureNeeSansDevis(facture) ? [] : [eq(lignesFacture.supplement, true)];
 }
 
 /** Ce qu'une ligne neuve porte en naissant. */
@@ -1351,12 +1357,13 @@ export async function ajouterMainDoeuvreDeFacture(
 }
 
 /**
- * Corrige une ligne — libellé, quantité, prix, ou son taux.
+ * Corrige une ligne — libellé, quantité, prix, ou son taux. Une ligne du devis
+ * comme un travail en plus (sa demande du 17 décembre 2026) : elle garde son
+ * bloc, son prix change, et le total suit.
  *
- * **La règle est dans le WHERE, pas dans une vérification.** Une garde qui
- * lirait la ligne puis écrirait laisserait passer ce qui se glisse entre les
- * deux ; ici, une ligne que la règle refuse ne correspond simplement à aucune
- * ligne à écrire, et l'écriture ne touche rien.
+ * **« dont main d'œuvre HT » reste une part du total** : un prix qui baisse le
+ * ramène sous le nouveau total (`mainDoeuvreTenueSousLeTotal`), et l'écran
+ * reçoit ce que la base a retenu.
  */
 export async function majLigneDeFacture(
   ctx: Ctx,
@@ -1372,28 +1379,20 @@ export async function majLigneDeFacture(
     /** La forme de la description, posée au bandeau comme sur le devis (migration 0220). */
     miseEnForme?: unknown;
   }
-): Promise<{ ok: true; montant: string } | Refus> {
+): Promise<
+  | { ok: true; montant: string; mainDoeuvreHt: string | null }
+  | (Refus & { enBase: { quantite: string; prixUnitaire: string } | null })
+> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
-    if (!garde.ok) return garde;
+    if (!garde.ok) return { ...garde, enBase: null };
 
     const [avant] = await tx
       .select()
       .from(lignesFacture)
-      .where(
-        and(
-          eq(lignesFacture.id, ligneId),
-          eq(lignesFacture.factureId, factureId),
-          ...seulesLesLignesCorrigeables(garde)
-        )
-      )
+      .where(and(eq(lignesFacture.id, ligneId), eq(lignesFacture.factureId, factureId)))
       .limit(1);
-    if (!avant) {
-      return {
-        ok: false,
-        raison: "Cette ligne ne fait pas partie des travaux supplémentaires : elle vient du devis.",
-      };
-    }
+    if (!avant) return { ok: false, raison: "Cette ligne n'est plus sur la facture : rechargez la page.", enBase: null };
 
     // **Ce que le champ porte se LIT ici, pas à l'écran** — sa capture du
     // 15 septembre 2026 : « 2,50 » tapé au clavier français, PostgreSQL refuse
@@ -1402,18 +1401,29 @@ export async function majLigneDeFacture(
     // prochain écran aurait refait le même défaut (`CLAUDE.md` §4 quater). Une
     // case vidée vaut « 1 » et « 0 », comme sur le devis ; ce qui n'est pas un
     // nombre se refuse avec ses mots, jamais par « Réessayez ».
-    const lire = (saisi: string | undefined, enBase: string, defaut: string, quoi: string) => {
+    //
+    // **Le nombre d'une ligne se lit par la règle du devis** (`lireLeNombreDeLigne`),
+    // sa réponse du 17 décembre 2026 : refuser le prix négatif. Le devis le
+    // refusait depuis l'audit du 26 octobre ; la facture lisait par
+    // `chiffreCanonique` seul, et « -50 » retirait 50 € sans le dire, alors que
+    // le retrait d'une ligne enlève désormais ce qui n'a pas été fait. La même
+    // règle refuse aussi le démesuré, que PostgreSQL rendait en erreur 500.
+    // La règle dit elle-même pourquoi elle refuse, avec les mots du devis
+    // (`lireLeNombreTape`) : la phrase ne s'écrit plus ici.
+    const lire = (saisi: string | undefined, enBase: string, defaut: string, quoi: CaseDeLigne) => {
       if (saisi === undefined) return { ok: true as const, valeur: enBase };
       if (saisi.trim() === "") return { ok: true as const, valeur: defaut };
-      const canon = chiffreCanonique(saisi);
-      return canon === null
-        ? { ok: false as const, raison: `« ${saisi.trim()} » n'est pas ${quoi}.` }
-        : { ok: true as const, valeur: canon };
+      return lireLeNombreTape(saisi, quoi, "sur une ligne");
     };
+    // **Un refus rend ce que la ligne garde en base**, et l'écran s'y remet
+    // (`persisterLigne`) : il calcule le total sur ce qu'il tape, et sans cela
+    // il annonçait 600 € sur le « -50 » refusé pendant que la base gardait
+    // 1 140 €, jusqu'au rechargement (suite navigateur, 17 décembre 2026).
+    const enBase = { quantite: avant.quantite, prixUnitaire: avant.prixUnitaire };
     const quantite = lire(champs.quantite, avant.quantite, "1", "une quantité");
-    if (!quantite.ok) return quantite;
+    if (!quantite.ok) return { ...quantite, enBase };
     const prixUnitaire = lire(champs.prixUnitaire, avant.prixUnitaire, "0", "un prix");
-    if (!prixUnitaire.ok) return prixUnitaire;
+    if (!prixUnitaire.ok) return { ...prixUnitaire, enBase };
     const montant = montantDeLaLigne(quantite.valeur, prixUnitaire.valeur);
 
     await tx
@@ -1439,40 +1449,36 @@ export async function majLigneDeFacture(
       })
       .where(eq(lignesFacture.id, ligneId));
 
-    return { ok: true, montant };
+    return { ok: true, montant, mainDoeuvreHt: await mainDoeuvreTenueSousLeTotal(tx, factureId) };
   });
 }
 
 /**
- * Retire une ligne — ou toutes celles qu'il a le droit de retirer, quand il
- * referme la catégorie.
+ * Retire UNE ligne : une ligne du devis qui n'a pas été faite, ou un travail
+ * en plus (sa demande du 17 décembre 2026). Le total suit, et « dont main
+ * d'œuvre HT » reste une part du total (`mainDoeuvreTenueSousLeTotal`).
  *
- * **Rien de ce qui vient du devis ne peut partir par ici**, et c'est le WHERE
- * qui le garantit : sa règle du 9 septembre — *« le reste, impossible de les
- * modifier »* — ne dépend d'aucune vigilance à l'appel. Sur une facture directe
- * il n'y a aucun devis, donc aucune ligne à protéger : le WHERE s'ouvre.
+ * **L'identifiant est obligatoire.** Sans lui, l'appel retirait toutes les
+ * lignes qu'il avait le droit de toucher : tant que c'étaient les seuls
+ * suppléments, c'était « refermer la catégorie ». Les lignes du devis étant
+ * désormais permises, il aurait vidé la facture entière d'un appel. L'écran
+ * retire une catégorie ligne à ligne (`retirerLaCategorie`).
  */
 export async function retirerLignesDeFacture(
   ctx: Ctx,
   factureId: string,
-  ligneId?: string
-): Promise<{ ok: true; retirees: number } | Refus> {
+  ligneId: string
+): Promise<{ ok: true; retirees: number; mainDoeuvreHt: string | null } | Refus> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
 
     const retirees = await tx
       .delete(lignesFacture)
-      .where(
-        and(
-          eq(lignesFacture.factureId, factureId),
-          ...seulesLesLignesCorrigeables(garde),
-          ...(ligneId ? [eq(lignesFacture.id, ligneId)] : [])
-        )
-      )
+      .where(and(eq(lignesFacture.factureId, factureId), eq(lignesFacture.id, ligneId)))
       .returning({ id: lignesFacture.id });
 
-    return { ok: true, retirees: retirees.length };
+    return { ok: true, retirees: retirees.length, mainDoeuvreHt: await mainDoeuvreTenueSousLeTotal(tx, factureId) };
   });
 }
 
@@ -1485,7 +1491,7 @@ export async function retirerLignesDeFacture(
  *
  * | | |
  * |---|---|
- * | ce qui se lie | les lignes que `seulesLesLignesCorrigeables` désigne, et elles seules : ce que le client a accepté sur le devis ne se fond dans rien |
+ * | ce qui se lie | des lignes d'un MÊME bloc : le devis avec le devis, les travaux en plus entre eux. Le forfait garde leur provenance (17 décembre 2026) |
  * | la règle | `forfaitDesLignes`, rejouée sur les lignes lues ICI : l'écran n'envoie que des identifiants |
  * | un seul geste | le forfait, ses lignes gardées et le retrait des lignes liées dans la même transaction |
  * | « dont main d'œuvre » | inchangé : le total ne bouge pas d'un centime, et c'est un montant de la facture, pas des lignes |
@@ -1511,16 +1517,18 @@ export async function lierEnForfaitSurLaFacture(
     const choisies = await tx
       .select()
       .from(lignesFacture)
-      .where(
-        and(
-          eq(lignesFacture.factureId, factureId),
-          inArray(lignesFacture.id, voulues),
-          ...seulesLesLignesCorrigeables(garde)
-        )
-      )
+      .where(and(eq(lignesFacture.factureId, factureId), inArray(lignesFacture.id, voulues)))
       .orderBy(asc(lignesFacture.ordre), asc(lignesFacture.id));
     if (choisies.length !== voulues.length) {
-      return { ok: false, raison: "Une de ces lignes n'est plus dans les travaux en plus : rechargez la page." };
+      return { ok: false, raison: "Une de ces lignes n'est plus sur la facture : rechargez la page." };
+    }
+    // **Un forfait ne mêle pas les deux blocs.** Le papier imprime le devis
+    // puis « Travaux supplémentaires » (`document-commun.ts`) : un forfait fait
+    // d'une ligne de chaque n'aurait pas de bloc où s'imprimer sans mentir sur
+    // l'une des deux. Il prend la provenance de ses lignes.
+    const enPlus = choisies[0]?.supplement === true;
+    if (choisies.some((l) => (l.supplement === true) !== enPlus)) {
+      return { ok: false, raison: "Une ligne du devis et un travail en plus ne se lient pas ensemble." };
     }
     const [f] = await tx.select({ tauxTva: factures.tauxTva }).from(factures).where(eq(factures.id, factureId)).limit(1);
     // Une ligne de facture n'a pas de drapeau « à chiffrer » : son prix est
@@ -1551,7 +1559,7 @@ export async function lierEnForfaitSurLaFacture(
         unite: forfait.unite,
         tauxTva: garde.sansTva ? TAUX_SANS_TVA : forfait.tauxTva,
         ordre: choisies[0].ordre,
-        supplement: !factureNeeSansDevis(garde),
+        supplement: enPlus,
         lignesDuForfait: gardees,
       })
       .returning({ id: lignesFacture.id });
@@ -1571,9 +1579,7 @@ export async function delierLeForfaitDeLaFacture(
     const [forfait] = await tx
       .select()
       .from(lignesFacture)
-      .where(
-        and(eq(lignesFacture.factureId, factureId), eq(lignesFacture.id, forfaitId), ...seulesLesLignesCorrigeables(garde))
-      )
+      .where(and(eq(lignesFacture.factureId, factureId), eq(lignesFacture.id, forfaitId)))
       .limit(1);
     if (!forfait) return { ok: false, raison: "Ce forfait n'est plus sur la facture : rechargez la page." };
     const gardees = lireLesLignesDeFactureDuForfait(forfait.lignesDuForfait);
@@ -1606,6 +1612,48 @@ export async function delierLeForfaitDeLaFacture(
       .returning({ id: lignesFacture.id });
     await tx.delete(lignesFacture).where(and(eq(lignesFacture.id, forfaitId), eq(lignesFacture.factureId, factureId)));
     return { ok: true, lignes: await lignesDeLaFacture(tx, factureId), ecrites: rendues.map((r) => r.id) };
+  });
+}
+
+/**
+ * GLISSER UNE LIGNE DE LA FACTURE — sa demande du 17 décembre 2026 : *« il
+ * faut faire exactement la même chose que pour les devis »*. Le geste du devis
+ * (`glisserLigneDuDevis`), sur la facture encore en brouillon.
+ *
+ * L'écran n'envoie que la ligne, la TVA et sa voisine du dessous : la base
+ * relit ses lignes et rejoue la règle de l'écran (`poserLaLigneSurLaFacture`),
+ * qui garde chaque ligne dans son bloc. Un onglet resté ouvert ne réécrit donc
+ * pas un ordre que la base n'a plus. **Les rangs se renumérotent dans l'ordre
+ * relu**, ceux de l'autre bloc compris quand ils glissent d'un cran : deux
+ * lignes au même rang se rendraient dans un ordre que la base choisit.
+ */
+export async function glisserLigneSurLaFacture(
+  ctx: Ctx,
+  factureId: string,
+  ligneId: string,
+  place: PlaceDansLeDevis
+): Promise<{ ok: true; change: boolean } | Refus> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const garde = await factureEncoreEnBrouillon(tx, factureId);
+    if (!garde.ok) return garde;
+    const lignes = await tx
+      .select({ id: lignesFacture.id, tauxTva: lignesFacture.tauxTva, supplement: lignesFacture.supplement, ordre: lignesFacture.ordre })
+      .from(lignesFacture)
+      .where(eq(lignesFacture.factureId, factureId))
+      .orderBy(asc(lignesFacture.ordre), asc(lignesFacture.id));
+    if (!lignes.some((l) => l.id === ligneId)) {
+      return { ok: false, raison: "Cette ligne n'est plus sur la facture : rechargez la page." };
+    }
+    const [f] = await tx.select({ tauxTva: factures.tauxTva }).from(factures).where(eq(factures.id, factureId)).limit(1);
+    const pose = poserLaLigneSurLaFacture(lignes, garde, ligneId, place, f!.tauxTva, garde.sansTva);
+    if (!pose.change) return { ok: true, change: false };
+    for (const { id, ...ecrit } of ecrituresDuGlisse(lignes, pose, ligneId)) {
+      await tx
+        .update(lignesFacture)
+        .set({ ...ecrit })
+        .where(and(eq(lignesFacture.id, id), eq(lignesFacture.factureId, factureId)));
+    }
+    return { ok: true, change: true };
   });
 }
 
@@ -1722,26 +1770,69 @@ export async function majReductionDeFacture(
 /**
  * « dont main d'œuvre HT » sur la facture, tant qu'elle est en brouillon —
  * la même borne que le devis (`montantMainDoeuvreValide`) : une part ne
- * dépasse pas le tout. `null` retire la ligne.
+ * dépasse pas le tout. `null` ou une case vide retirent la ligne.
+ *
+ * **Un montant refusé ne la retire pas** (sa demande du 17 décembre 2026 :
+ * *« Huit autres écrans acceptent encore un prix négatif »*). « -50 » valait
+ * « aucune » et effaçait la main d'œuvre sans un mot. Le refus se rend avec
+ * ce que la facture garde, et la case s'y remet.
  */
 export async function majMainDoeuvreDeFacture(
   ctx: Ctx,
   factureId: string,
   valeur: string | null
-): Promise<{ ok: true; mainDoeuvreHt: string | null } | Refus> {
+): Promise<{ ok: true; mainDoeuvreHt: string | null } | (Refus & { mainDoeuvreHt?: string | null })> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const garde = await factureEncoreEnBrouillon(tx, factureId);
     if (!garde.ok) return garde;
-    const mainDoeuvreHt = montantMainDoeuvreValide(valeur, await brutHtDeLaFacture(tx, factureId));
+    const lu = lireUnMontantTape(valeur ?? "");
+    if (!lu.ok) {
+      const [f] = await tx
+        .select({ mainDoeuvreHt: factures.mainDoeuvreHt })
+        .from(factures)
+        .where(eq(factures.id, factureId))
+        .limit(1);
+      return { ok: false, raison: lu.raison, mainDoeuvreHt: f?.mainDoeuvreHt ?? null };
+    }
+    const mainDoeuvreHt = montantMainDoeuvreValide(lu.montant, await brutHtDeLaFacture(tx, factureId));
     await tx.update(factures).set({ mainDoeuvreHt }).where(eq(factures.id, factureId));
     return { ok: true, mainDoeuvreHt };
   });
 }
 
 /**
+ * « dont main d'œuvre HT » TENU SOUS LE TOTAL, après un geste qui change ce que
+ * valent les lignes — sa demande du 17 décembre 2026.
+ *
+ * La borne (`montantMainDoeuvreValide`) n'était posée qu'à la saisie de la main
+ * d'œuvre : le total ne pouvait que monter, les lignes du devis ne bougeant
+ * pas. Depuis qu'une ligne du devis se retire ou baisse, une part pouvait
+ * dépasser le tout, et le papier aurait imprimé « dont main d'œuvre 900 € »
+ * sous un total de 300 €. La borne suit donc chaque écriture qui change le
+ * total, dans la même transaction, par la même règle.
+ *
+ * **Elle ne fait que TENIR, jamais grossir** : un prix qui monte laisse « dont »
+ * où il l'a mis. La facture ne sait pas reconnaître ses lignes de main d'œuvre
+ * (§459, `lignes_facture` n'a pas leur drapeau) : retirer une ligne de main
+ * d'œuvre ne retire donc rien de « dont » tant qu'il reste sous le total.
+ */
+async function mainDoeuvreTenueSousLeTotal(tx: DbOrTx, factureId: string): Promise<string | null> {
+  const [f] = await tx
+    .select({ mainDoeuvreHt: factures.mainDoeuvreHt })
+    .from(factures)
+    .where(eq(factures.id, factureId))
+    .limit(1);
+  const avant = f?.mainDoeuvreHt ?? null;
+  if (avant === null) return null;
+  const tenue = montantMainDoeuvreValide(avant, await brutHtDeLaFacture(tx, factureId));
+  if (tenue !== avant) await tx.update(factures).set({ mainDoeuvreHt: tenue }).where(eq(factures.id, factureId));
+  return tenue;
+}
+
+/**
  * Le plafond de « dont main d'œuvre HT » : ce que valent les lignes, avant
- * remise, par la règle des totaux. **Une seule lecture** pour la saisie et
- * pour la feuille, qui bornent au même chiffre.
+ * remise, par la règle des totaux. **Une seule lecture** pour la saisie, la
+ * feuille et les gestes sur les lignes, qui bornent au même chiffre.
  */
 async function brutHtDeLaFacture(tx: DbOrTx, factureId: string): Promise<string> {
   const [f] = await tx.select({ tauxTva: factures.tauxTva }).from(factures).where(eq(factures.id, factureId)).limit(1);
@@ -2023,6 +2114,14 @@ export class FactureEnRetardSurLeDevisError extends Error {
   }
 }
 
+/** Les règlements reçus dépassent le total : la phrase est celle de la règle. */
+export class FactureReglementsAuDelaDuTotalError extends Error {
+  constructor(phrase: string) {
+    super(phrase);
+    this.name = "FactureReglementsAuDelaDuTotalError";
+  }
+}
+
 export class FactureDejaEmiseError extends Error {
   constructor() {
     super("Cette facture a déjà été émise.");
@@ -2149,7 +2248,7 @@ export async function complementsDeLaFacture(
     : [];
   const acomptes = f.devisId
     ? await tx
-        .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule })
+        .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule, moment: acomptesDevis.moment })
         .from(acomptesDevis)
         .where(eq(acomptesDevis.devisId, f.devisId))
         .orderBy(asc(acomptesDevis.rang))
@@ -2167,26 +2266,14 @@ export async function complementsDeLaFacture(
   } else {
     conditionsReglees = await conditionsDesReglages(tx, entrepriseId);
   }
-  const paiements = await tx
-    .select()
-    .from(paiementsFacture)
-    .where(eq(paiementsFacture.factureId, f.id))
-    .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt));
   return {
     numeroDevis: d ? numeroDuDevisSurLePapier(d.numeroCommercial, d.numeroVersion) : null,
     acomptesDuDevis: acomptes,
     conditionsReglees,
-    reglements: paiements.map((p) => ({
-      id: p.id,
-      date: p.datePaiement,
-      montant: p.montant,
-      moyen: p.moyen,
-      numero: p.numero,
-      solde: p.solde,
-      // Le mot qu'il a écrit part sur le PDF : c'est `nomAcompte` qui décide,
-      // ici comme à l'écran (migration 0098).
-      libelle: p.libelle,
-    })),
+    // La lecture de l'écran, la seule (`lireReglements`) : le papier en
+    // recopiait les colonnes une à une, et l'acompte qu'est chaque règlement
+    // (migration 0237) n'y serait arrivé qu'à condition d'y penser deux fois.
+    reglements: await lireReglements(tx, f.id),
   };
 }
 
@@ -2465,8 +2552,7 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
  * remet à 1 (`repartChaqueAnnee`). Seul le SELECT remplace l'UPDATE.
  */
 async function numeroSansLePrendre(tx: DbOrTx, entrepriseId: string, maintenant: Date): Promise<string> {
-  const annee = maintenant.getFullYear();
-  const mois = maintenant.getMonth() + 1;
+  const { annee, mois } = moisDuPatron(maintenant);
   const format = await formatNumeroDe(tx, entrepriseId);
   const result: unknown = await tx.execute(sql`
     SELECT prochain_numero_facture AS prochain, annee_facture AS annee
@@ -2512,15 +2598,22 @@ export async function emettreFacture(
   {
     malgreLePlafond = false,
     versLUrssaf = false,
+    enPdf = false,
   }: {
     /** Son « L'envoyer sans TVA », après l'arrêt du plafond : rien d'autre ne le pose. */
     malgreLePlafond?: boolean;
     /** « Envoyer à l'Urssaf » : la demande de paiement part dans la même transaction (lot 3). */
     versLUrssaf?: boolean;
+    /**
+     * « Envoyer en PDF » (sa planche du 15 décembre 2026) : le jour du départ
+     * s'écrit DANS l'arrêt, la seule écriture qu'une facture émise laisse
+     * passer (migration 0235).
+     */
+    enPdf?: boolean;
   } = {}
 ) {
   try {
-    return await emettreDansLaBase(ctx, factureId, maintenant, malgreLePlafond, versLUrssaf);
+    return await emettreDansLaBase(ctx, factureId, maintenant, { malgreLePlafond, versLUrssaf, enPdf });
   } catch (err) {
     // **Après le retour en arrière**, sinon la marque partirait avec lui : la
     // liaison dit « coupée » jusqu'à ce qu'il remplace ses identifiants.
@@ -2536,7 +2629,12 @@ export async function emettreFacture(
   }
 }
 
-async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, malgreLePlafond: boolean, versLUrssaf: boolean) {
+async function emettreDansLaBase(
+  ctx: Ctx,
+  factureId: string,
+  maintenant: Date,
+  { malgreLePlafond, versLUrssaf, enPdf }: { malgreLePlafond: boolean; versLUrssaf: boolean; enPdf: boolean }
+) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [avant] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
     if (!avant) throw new Error("Facture introuvable");
@@ -2612,6 +2710,12 @@ async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, 
     // une facture émise est immuable (trigger PostgreSQL), et un PDF reconstruit
     // depuis les données du jour ne serait plus celui que le client a reçu.
     const complements = await complementsDeLaFacture(tx, ctx.entrepriseId, avant);
+    // **Le total que la pièce porte, face à ce qui est déjà reçu.** Une ligne
+    // retirée ou un prix baissé après l'acompte le font passer dessous ; la
+    // pièce partait alors avec « Net à payer 0,00 € » sous un acompte plus
+    // grand qu'elle. Ici passe toute facture qui part.
+    const tropRecu = refusDesReglementsAuDelaDuTotal(totalTtc.toFixed(2), complements.reglements);
+    if (tropRecu) throw new FactureReglementsAuDelaDuTotalError(tropRecu);
 
     // La case et le client viennent de la facture, l'attestation de l'émetteur du jour.
     const habillage2 = await habillageDeLaFacture(tx, ctx.entrepriseId, { ...avant, ...emetteur });
@@ -2670,6 +2774,7 @@ async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, 
       .set({
         statut: "emise",
         emiseLe: maintenant,
+        envoyeeEnPdfLe: enPdf ? maintenant : null,
         ...emetteur,
         ...adresses,
         ...dates,

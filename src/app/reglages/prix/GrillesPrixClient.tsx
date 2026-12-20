@@ -11,6 +11,7 @@ import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import {
   casesDUneForme,
   casesParTranche,
@@ -32,6 +33,7 @@ import {
   retirerNatureAction,
   retirerTrancheAction,
 } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 type Case = { nature: string; cle: string; prix: string; origine: "saisi" | "devis" };
 type Ouvert = { quoi: "case" | "ajout"; id: string } | null;
@@ -89,42 +91,55 @@ export default function GrillesPrixClient({ initiales, grilles }: { initiales: C
   };
   const grillesVues: Grilles = { axes, natures: grilles.natures.filter((n) => !partis.has(`travail:${n.cle}`)) };
 
-  async function poser(nature: string, cle: string, saisi: string) {
+  /**
+   * Pose ce qui est tapé, et rend la phrase du refus quand il ne s'écrit pas :
+   * la case la montre sous son champ, et reprend son prix.
+   */
+  function poser(nature: string, cle: string, saisi: string): string | null {
     const identifiant = `${nature}|${cle}`;
     const avant = cases.get(identifiant) ?? null;
-    // Les mêmes tolérances que le serveur (`lireMontant`) : « 1 200 », « 250 € »,
-    // « 250,50 ». Sans elles, l'écran effacerait une case que le serveur, lui,
-    // aurait remplie, et le patron verrait son prix disparaître en le posant.
-    const valeur = saisi.replace(/[\s  ]/g, "").replace("€", "").replace(",", ".");
-    const montant = Number(valeur);
-    const efface = valeur === "" || !Number.isFinite(montant) || montant <= 0;
+    // **La lecture même du serveur** (`lireUnMontantTape`, vague 2 des
+    // doublons, 17 décembre 2026) : « 1 200 », « 250 € », « 250,50 ». L'écran
+    // en avait une copie, en virgule flottante : il affichait 1,00 € une case
+    // que le serveur écrivait 1,01 €, et allumait « 1e3 » à 1 000 €.
+    //
+    // **Un prix refusé n'efface plus la case** (sa demande du 17 décembre
+    // 2026 : *« Huit autres écrans acceptent encore un prix négatif »*) :
+    // « -50 » la vidait sans un mot, à l'écran comme en base.
+    const lu = lireUnMontantTape(saisi, "un prix");
+    if (!lu.ok) return lu.raison;
+    const montant = lu.montant;
 
     // Rien n'a changé : ne pas écrire, pour ne pas transformer une case posée à
     // la main en observation, ni réveiller une révision pour rien.
-    if ((avant?.prix ?? "") === (efface ? "" : montant.toFixed(2))) return;
+    if ((avant?.prix ?? "") === (montant ?? "")) return null;
 
-    setCases((m) => {
-      const suivant = new Map(m);
-      if (efface) suivant.delete(identifiant);
-      else suivant.set(identifiant, { nature, cle, prix: montant.toFixed(2), origine: "saisi" });
-      return suivant;
-    });
-    setErreur(null);
-
-    try {
-      await poserPrixGrilleAction(nature, cle, efface ? "" : String(montant));
-    } catch {
-      // On remet ce qui était là : un prix affiché mais pas enregistré est pire
-      // qu'un prix absent. Il se retrouverait sur un devis à la prochaine
-      // dictée, et pas dans la grille.
+    const remettre = (prix: string | null) =>
       setCases((m) => {
         const suivant = new Map(m);
-        if (avant) suivant.set(identifiant, avant);
-        else suivant.delete(identifiant);
+        if (prix === null) suivant.delete(identifiant);
+        else suivant.set(identifiant, { nature, cle, prix, origine: avant?.prix === prix ? avant.origine : "saisi" });
         return suivant;
       });
-      setErreur("Ce prix n'a pas pu être enregistré. Réessayez.");
-    }
+    remettre(montant);
+    setErreur(null);
+
+    void (async () => {
+      try {
+        const r = await poserPrixGrilleAction(nature, cle, montant ?? "");
+        if (r.ok) return;
+        // Le serveur a refusé : la case montre ce qu'il garde, et dit pourquoi.
+        remettre(r.prix);
+        setErreur(r.raison);
+      } catch {
+        // On remet ce qui était là : un prix affiché mais pas enregistré est pire
+        // qu'un prix absent. Il se retrouverait sur un devis à la prochaine
+        // dictée, et pas dans la grille.
+        remettre(avant?.prix ?? null);
+        setErreur("Ce prix n'a pas pu être enregistré. Réessayez.");
+      }
+    })();
+    return null;
   }
 
   /** Combien de prix posés partent avec ce qu'on retire : ils reviennent s'il annule. */
@@ -299,7 +314,7 @@ type PropsGrille = {
   setOuvert: (o: Ouvert) => void;
   rangees: Set<string>;
   basculer: (id: string) => void;
-  onPoser: (nature: string, cle: string, saisi: string) => void;
+  onPoser: (nature: string, cle: string, saisi: string) => string | null;
   onRetirerTranche: (axe: NomAxe, cle: string, nom: string, ancre?: string) => void;
   tiroirA: (ancre: string) => React.ReactNode;
 };
@@ -382,7 +397,7 @@ function Grille(p: PropsGrille) {
 
   const parTechnique = nature.forme === "technique-diametre";
   const lignes = parTechnique
-    ? axes.techniques.map((t) => ({ cle: t.cle, titre: t.libelle[0].toUpperCase() + t.libelle.slice(1), axe: "technique" as const }))
+    ? axes.techniques.map((t) => ({ cle: t.cle, titre: enCapitale(t.libelle), axe: "technique" as const }))
     : axes.hauteurs.map((h) => ({ cle: h.cle, titre: `Fût ${h.libelle}`, axe: "hauteur" as const }));
 
   return (
@@ -499,7 +514,7 @@ function LigneCase({
   ouverte: boolean;
   onOuvrir: () => void;
   onFermer: () => void;
-  onPoser: (saisi: string) => void;
+  onPoser: (saisi: string) => string | null;
   /** Présent, la case ouverte porte « Retirer la tranche » : SA TRANCHE, pas la case seule. */
   onRetirer?: () => void;
 }) {
@@ -557,10 +572,23 @@ function FormulaireCase({
   posee: Case | undefined;
   unite?: string;
   onFermer: () => void;
-  onPoser: (saisi: string) => void;
+  onPoser: (saisi: string) => string | null;
   onRetirer?: () => void;
 }) {
-  const [saisie, setSaisie] = useState(posee ? String(Number(posee.prix)).replace(".", ",") : "");
+  const telleQuePosee = posee ? String(Number(posee.prix)).replace(".", ",") : "";
+  const [saisie, setSaisie] = useState(telleQuePosee);
+  const [refus, setRefus] = useState<string | null>(null);
+  /**
+   * Pose ce que le champ porte ; refusé, le champ reprend le prix de la case et
+   * la phrase le dit. La valeur vient de l'appelant : à la sortie du champ,
+   * l'état du dernier rendu peut avoir une frappe de retard (`test-valeur-du-champ`).
+   */
+  function valider(valeur: string): boolean {
+    const raison = onPoser(valeur);
+    setRefus(raison);
+    if (raison !== null) setSaisie(telleQuePosee);
+    return raison === null;
+  }
   const cadre = useRef<HTMLDivElement>(null);
   // Sans cela, toucher une case du bas ne montre rien : elle s'ouvre sous le
   // bord de l'écran (même remède que `LigneOuverte` de « Mes tarifs »).
@@ -584,12 +612,9 @@ function FormulaireCase({
             value={saisie}
             aria-label={`${contexte}, ${libelle}`}
             onChange={(e) => setSaisie(e.target.value)}
-            onBlur={(e) => onPoser(e.target.value)}
+            onBlur={(e) => valider(e.currentTarget.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                onPoser(saisie);
-                onFermer();
-              }
+              if (e.key === "Enter" && valider(e.currentTarget.value)) onFermer();
             }}
             className={`${champ} pr-[34px] text-right tabular-nums`}
             style={styleChamp}
@@ -603,6 +628,11 @@ function FormulaireCase({
           </span>
         </span>
       </label>
+      {refus && (
+        <p role="alert" className="-mt-2 mb-3 text-[13px]" style={{ color: colors.alert }}>
+          {refus}
+        </p>
+      )}
       <div className="relative mt-1 flex items-center justify-between">
         <Filet />
         {onRetirer ? (
@@ -621,13 +651,12 @@ function FormulaireCase({
         ) : (
           <span />
         )}
-        {/* Fermer enregistre ce qui est tapé, puis replie. */}
+        {/* Fermer enregistre ce qui est tapé, puis replie ; un prix refusé reste ouvert, avec sa phrase. */}
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            onPoser(saisie);
-            onFermer();
+            if (valider(saisie)) onFermer();
           }}
           className="min-h-[52px] text-[16px] font-semibold"
           style={{ color: colors.rust }}

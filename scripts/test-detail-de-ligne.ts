@@ -34,24 +34,19 @@ const lisible = (texte: string) => texte.replace(/[  ]/g, " ");
 console.log("=== Ce qu'une ligne lue porte sous son nom ===\n");
 
 cas("le gazon, 6,50 € en base, se lit « 120 m² à 6,50 € », jamais à 0,00 €", () => {
-  const dit = lisible(detailDeLaLigne({ quantite: "120.00", unite: "m²", prixUnitaire: "6.50" }, { prixToujours: true }));
+  const dit = lisible(detailDeLaLigne({ quantite: "120.00", unite: "m²", prixUnitaire: "6.50" }));
   assert.equal(dit, "120 m² à 6,50 €");
 });
 
 cas("la même ligne, passée au format de la case (« 6,5 »), se lit pareil", () => {
   // C'est le chiffre que l'écran tenait : la lecture unique du dépôt le lit.
-  const dit = lisible(detailDeLaLigne({ quantite: "120", unite: "m²", prixUnitaire: "6,5" }, { prixToujours: true }));
+  const dit = lisible(detailDeLaLigne({ quantite: "120", unite: "m²", prixUnitaire: "6,5" }));
   assert.equal(dit, "120 m² à 6,50 €");
 });
 
 cas("sur la facture, une quantité de 1 tait son prix : il est le montant écrit à droite", () => {
   assert.equal(detailDeLaLigne({ quantite: "1.00", unite: "forfait", prixUnitaire: "380.00" }), "1 forfait");
   assert.equal(lisible(detailDeLaLigne({ quantite: "24.00", unite: "ml", prixUnitaire: "18.00" })), "24 ml à 18,00 €");
-});
-
-cas("sur les travaux en plus, le prix s'écrit toujours, même pour 1", () => {
-  const dit = lisible(detailDeLaLigne({ quantite: "1.00", unite: "forfait", prixUnitaire: "380.00" }, { prixToujours: true }));
-  assert.equal(dit, "1 forfait à 380,00 €");
 });
 
 cas("sans unité, la ligne se compte en « u », comme sur le papier", () => {

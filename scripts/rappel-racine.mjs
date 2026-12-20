@@ -53,17 +53,39 @@ const TOURNURES = [
   "repare moi",
   "regle le probleme",
   "regle moi ca",
-  "il y a un bug",
-  "y a un bug",
-  "c'est casse",
   "resous",
-  "debug",
   "ca deconne",
   "refais le fonctionner",
+  // **Le 16 décembre 2026 :** *« même si je n'écris pas de corriger à la
+  // racine, que ça soit une règle stricte »*. Il signale un défaut bien plus
+  // souvent qu'il n'écrit « corrige » : ces tournures sont les siennes,
+  // relevées dans CHANGELOG.md, HANDOVER.md et docs/ (`test-rappel-racine.ts`
+  // les cite une à une). « bug » couvre « il y a un bug », « gros bug »,
+  // « a buggé » et « debug » ; « est casse », « c'est cassé ».
+  "bug",
+  "est casse",
+  "fonctionne pas",
+  "fonctionne plus",
+  "fonctionne toujours pas",
+  "marche pas",
+  "marche toujours pas",
+  "rien ne se passe",
+  "rien qui se passe",
+  "rien ne s'ouvre",
+  "ne s'ouvre",
+  "n'apparait pas",
+  "n'apparait plus",
+  "ne demarre pas",
+  "page blanche",
+  "est en erreur",
+  "404",
+  "peux toujours pas",
+  "ca recommence",
 ];
 
 export function demandeUneCorrection(prompt) {
-  const plat = aplatir(prompt);
+  // « ça marche pas mal » dit que ça marche : ce n'est pas une négation.
+  const plat = aplatir(prompt).replace(/pas mal\b/g, "");
   return TOURNURES.some((t) => plat.includes(t));
 }
 
@@ -79,7 +101,15 @@ export const RAPPEL = [
   "   masquera la correction suivante.",
   "",
   "Le signe qui doit alerter : **une correction qui n'enlève rien**. Un défaut",
-  "réparé à sa racine remplace du code ; un défaut recouvert en ajoute.",
+  "réparé à sa racine remplace du code ; un défaut recouvert en ajoute. Une",
+  "correction qui ne supprime rien dit POURQUOI, dans le commit et au patron.",
+  "",
+  "**Et sans doublon (`CLAUDE.md`, la première règle), même s'il n'a pas écrit",
+  "« à la racine ».** Avant d'écrire une règle, chercher si elle existe déjà :",
+  "le nom ET le CONCEPT, donc un grep du calcul, pas seulement du mot. Une",
+  "seconde version d'une règle est une rustine : on branche l'appelant sur la",
+  "première, et l'on supprime l'autre. `scripts/test-pas-de-doublon.ts` refuse",
+  "un nom de fonction exportée qui existe déjà ailleurs dans `src/`.",
   "",
   "**Et ce que la correction laisse derrière compte autant** : ce qui ne sert",
   "plus se SUPPRIME (§4 quinquies, `test-pas-de-code-mort.ts`), et le lien",
@@ -90,6 +120,21 @@ export const RAPPEL = [
   "`catch` vide, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `as any`,",
   "`!important`. Racine hors d'atteinte de ce lot : l'écrire",
   "« pansement assumé : <la raison> » ET dans `TODO.md`.",
+  "",
+  "**Et rien d'oublié** : après chaque modification, ce qu'elle peut casser",
+  "AILLEURS (`npm run niveau`, ses appelants, leurs suites). **De vrais tests,",
+  "contre une base montée**, sans lui demander (sa règle du 17 décembre) : si",
+  "`pg_isready` ne répond pas, `source scripts/monter-base-locale.sh`, puis les",
+  "suites base et les suites navigateur des écrans touchés",
+  "(`npm run test:e2e -- --seulement \"<motifs>\"`). La batterie entière garde",
+  "son « oui ». Et tout se vérifie en LISANT le code, jamais en déduisant (sa",
+  "règle du 17 décembre) : ce qui s'affirme cite `fichier:ligne` ou la commande",
+  "jouée, et ce qui n'a pas été lu se dit « pas vérifié ». À la fin du lot,",
+  "le document de retour `docs/lot-<nom>.md` (la demande, les inventaires, ce",
+  "qui peut casser ailleurs), PUIS le skill `revue-des-oublis`, qui le lit ; la",
+  "poussée sur `main` en contrôle la forme. Si ce qu'il signale est un oubli",
+  "d'un lot déjà livré : « trouvé par le patron après livraison » monte de un,",
+  "dans le document de CE lot.",
   "",
   "(Rappel automatique : ne pas y répondre, agir.)",
 ].join("\n");

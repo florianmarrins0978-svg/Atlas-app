@@ -101,6 +101,21 @@ async function main() {
     assert.equal((lu.match(/Mode de règlement/g) ?? []).length, 1, "le réglage s'imprime en plus des acomptes posés");
   });
 
+  // « La B », sa réponse du 20 décembre 2026 : le mot qu'il écrit pour un
+  // quatrième acompte est celui que son client lit.
+  await essai("un quatrième acompte : son mot sous le total et dans les notes, 90 % pour 426,60 €", async () => {
+    const lu = await papier({ ...BASE, acomptes: [...TROIS, { rang: 4, tauxCumule: "90", moment: "à la pose des fenêtres" }] });
+    for (const attendu of [
+      "Acompte à la pose des fenêtres 90 %",
+      "426,60",
+      "Mode de règlement : 30 % à la signature, 50 % à mi-parcours, 75 % à l'avancement, 90 % à la pose des fenêtres, solde à réception de la facture.",
+      "Montant à régler à la pose des fenêtres : 426,60",
+      "Solde restant à régler : 284,40",
+    ]) {
+      assert.ok(lu.includes(attendu), `« ${attendu} » n'est pas sur le devis. Lu : ${lu.slice(-900)}`);
+    }
+  });
+
   await essai("brouillon, acompte retiré : ni sous le total, ni dans les notes (7 octobre 2026)", async () => {
     const lu = await papier({ ...BASE, statut: "brouillon", acomptes: [] });
     assert.ok(!lu.includes("Reste à régler"), "un reste à régler sans acompte");
@@ -111,8 +126,8 @@ async function main() {
   await essai("devis parti sans acompte posé : la phrase qu'il a reçue reste", async () => {
     const lu = await papier({ ...BASE, acomptes: [] });
     assert.ok(!lu.includes("Reste à régler"), "un reste à régler sans acompte");
-    assert.ok(lu.includes("Mode de règlement : 30 % à la commande"), "un devis envoyé a perdu sa phrase");
-    assert.ok(lu.includes("Montant à régler à la commande : 853,20"), "un devis envoyé a perdu son montant");
+    assert.ok(lu.includes("Mode de règlement : 30 % à la signature"), "un devis envoyé a perdu sa phrase");
+    assert.ok(lu.includes("Montant à régler à la signature : 853,20"), "un devis envoyé a perdu son montant");
   });
 
   await essai("un devis d'avant (sans la colonne) sort identique à lui-même", async () => {

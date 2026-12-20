@@ -6,6 +6,7 @@ import { ajouterPhoto, supprimerPhoto } from "@/server/repositories/photos";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * **LA SECONDE PORTE D'ÉCRITURE, TROUVÉE LE 30 AOÛT 2026.**
@@ -69,12 +70,14 @@ export async function ajouterPhotoAction(
     checksum: objet.checksum,
   });
   if (!ajout.ok) return ajout;
-
+  declarerLEcriture();
   return { ok: true, id: ajout.photo.id, storageKey: ajout.photo.storageKey };
 }
 
 export async function supprimerPhotoAction(photoId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/chantiers", "supprimer une photo de chantier");
-  return supprimerPhoto(ctx, photoId);
+  const retiree = await supprimerPhoto(ctx, photoId);
+  if (retiree.ok) declarerLEcriture();
+  return retiree;
 }

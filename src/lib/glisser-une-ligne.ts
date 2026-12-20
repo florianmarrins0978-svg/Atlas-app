@@ -1,6 +1,7 @@
 import Decimal from "decimal.js";
 import { lignesDeLaPiece } from "./franchise-tva";
-import { lignesParCategorie, tauxDeLaLigne } from "./reduction-devis";
+import { lignesParCategorie, tauxDeLaLigne, tauxEnBase } from "./reduction-devis";
+import { ligneDuDevis, type FacturePourLeBloc, type LignePourLeBloc } from "./bloc-de-la-ligne";
 
 /**
  * GLISSER UNE LIGNE DU DEVIS — sa demande du 7 décembre 2026.
@@ -85,8 +86,94 @@ export function poserLaLigneGlissee<T extends { id: string; tauxTva?: string | n
     .map(({ id: autre }) => {
       const ligne = parId.get(autre)!;
       if (autre !== id || !tauxChange) return ligne;
-      return { ...ligne, tauxTva: vise === new Decimal(tauxDuDocument).toFixed(2) ? null : vise };
+      return { ...ligne, tauxTva: tauxEnBase(vise, tauxDuDocument) };
     });
   const change = tauxChange || apres.some((l, i) => l.id !== lignes[i]!.id);
   return change ? { lignes: apres, change, tauxChange } : inchange;
+}
+
+/**
+ * Ce que la base écrit après un glissé : le rang de chaque ligne qui en
+ * change, et le taux de la ligne posée quand elle a changé de TVA.
+ *
+ * **Une seule règle pour le devis et la facture** (revue du 17 décembre
+ * 2026) : les deux dépôts recopiaient la même boucle, et la première retouche
+ * de l'une aurait laissé l'autre à l'ancienne. Toutes les lignes sont
+ * comparées, pas seulement celle qui bouge : deux lignes au même rang en base
+ * (un ajout en rafale) en reçoivent chacune un. Revenue au taux du document,
+ * la ligne écrit un taux vide (`null`) : c'est ce que la base appelle « le
+ * taux du document ».
+ */
+export function ecrituresDuGlisse<T extends { id: string; tauxTva?: string | null }>(
+  avant: readonly { id: string; ordre: number }[],
+  pose: { lignes: readonly T[]; tauxChange: boolean },
+  id: string
+): { id: string; ordre: number; tauxTva?: string | null }[] {
+  const rangAvant = new Map(avant.map((l) => [l.id, l.ordre]));
+  return pose.lignes.flatMap((l, rang) => {
+    const taux = l.id === id && pose.tauxChange ? { tauxTva: l.tauxTva ?? null } : {};
+    if (rangAvant.get(l.id) === rang && !("tauxTva" in taux)) return [];
+    return [{ id: l.id, ordre: rang, ...taux }];
+  });
+}
+
+/**
+ * GLISSER UNE LIGNE DE LA FACTURE — sa demande du 17 décembre 2026.
+ *
+ * *« Pouvoir déplacer les cases en restant appuyé dessus, en fait il faut
+ * faire exactement la même chose que pour les devis, tout pareil. »* C'est la
+ * règle du devis (`poserLaLigneGlissee`), posée **bloc par bloc** : la facture
+ * d'un devis se lit en deux blocs, à l'écran comme sur le papier
+ * (`lignesParBloc`), et la provenance d'une ligne ne change pas en glissant
+ * (`ligneDuDevis`).
+ *
+ * | la ligne | où elle va |
+ * |---|---|
+ * | du devis | parmi les lignes du devis, **à son taux** : le client l'a acceptée à ce taux, et l'écran n'en montre pas d'autre dans ce bloc |
+ * | un travail en plus, ou une ligne d'une facture sans devis | comme sur le devis, jusque dans l'autre TVA, dont elle prend le taux |
+ * | sans TVA (franchise, sous-traitance) | change de place, jamais de taux |
+ *
+ * Un repère pris dans l'autre bloc vaut « au bout », comme un repère hors de
+ * la TVA visée (`categoriesPendantLeGlisse`). **L'écran et la base appellent
+ * cette correction** : l'un dessine la ligne où l'autre l'écrira.
+ */
+export function placeSurLaFacture<T extends { id: string; tauxTva?: string | null } & LignePourLeBloc>(
+  lignes: readonly T[],
+  facture: FacturePourLeBloc,
+  id: string,
+  place: PlaceDansLeDevis,
+  tauxDuDocument: string,
+  sansTva = false
+): PlaceDansLeDevis {
+  const ligne = lignes.find((l) => l.id === id);
+  if (!ligne) return place;
+  const duMemeBloc = (l: T) => ligneDuDevis(facture, l) === ligneDuDevis(facture, ligne);
+  const avant = place.avant !== null && lignes.some((l) => l.id === place.avant && duMemeBloc(l)) ? place.avant : null;
+  if (!ligneDuDevis(facture, ligne) && !sansTva) return { taux: place.taux, avant };
+  const [vue] = lignesDeLaPiece([ligne], sansTva);
+  return { taux: tauxDeLaLigne(vue!, tauxDuDocument), avant };
+}
+
+/**
+ * Ce qui s'écrit quand il relâche : l'ordre ENTIER de la facture, et le taux
+ * de la ligne. **Les places de l'autre bloc ne bougent pas** : en base, une
+ * reprise du devis réécrit ses lignes à ses propres rangs, et les deux blocs
+ * peuvent s'y entrelacer. Seules les places du bloc touché tournent.
+ */
+export function poserLaLigneSurLaFacture<T extends { id: string; tauxTva?: string | null } & LignePourLeBloc>(
+  lignes: readonly T[],
+  facture: FacturePourLeBloc,
+  id: string,
+  place: PlaceDansLeDevis,
+  tauxDuDocument: string,
+  sansTva = false
+): { lignes: T[]; change: boolean; tauxChange: boolean } {
+  const ligne = lignes.find((l) => l.id === id);
+  if (!ligne) return { lignes: [...lignes], change: false, tauxChange: false };
+  const duBloc = (l: T) => ligneDuDevis(facture, l) === ligneDuDevis(facture, ligne);
+  const bloc = lignes.filter(duBloc);
+  const pose = poserLaLigneGlissee(bloc, id, placeSurLaFacture(lignes, facture, id, place, tauxDuDocument, sansTva), tauxDuDocument, sansTva);
+  if (!pose.change) return { lignes: [...lignes], change: false, tauxChange: false };
+  let rang = 0;
+  return { lignes: lignes.map((l) => (duBloc(l) ? pose.lignes[rang++]! : l)), change: true, tauxChange: pose.tauxChange };
 }

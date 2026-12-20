@@ -4,7 +4,7 @@ import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosCh
 import {
   cleDeLaTva,
   enCentimes,
-  encaissementsEnEspeces,
+  encaisseDuDossier,
   jourOuLaCaisseManque,
   refusDeLaCaisse,
   montantsDeLaLigne,
@@ -12,6 +12,7 @@ import {
   prendUnNumeroA,
   registreDesVentes,
   reglementDe,
+  reglementsDuDossier,
   type ChiffresDeLaPiece,
   type FactureDuDossier,
   type Justificatif,
@@ -293,13 +294,16 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   for (const [i, l] of lignes.entries()) pourLePdf.push(await pourLeDossier(l, refs[i]!, x));
   const ventes = registreDesVentes(factures, fenetre);
 
+  // Chaque règlement noté du dossier, quel que soit son moyen : c'est lui qui
+  // dit qu'un client a payé, dans les trois fichiers (`reglementsDuDossier`).
+  const reglements = reglementsDuDossier(factures, fenetre);
+
   // La caisse ne passe jamais sous zéro (sa planche « Le FEC, deux cas ») :
   // un dépôt d'espèces qu'aucun paiement noté n'explique se dit AVANT de
   // ranger quoi que ce soit.
-  const especes = encaissementsEnEspeces(factures, fenetre);
   const refusCaisse = refusDeLaCaisse(
     jourOuLaCaisseManque(await caisseAvant(ctx, fenetre), [
-      ...especes.map((e) => ({ jour: e.jour, montant: e.montant })),
+      ...reglements.filter((r) => r.moyen === "especes").map((r) => ({ jour: r.jour, montant: r.montant })),
       ...pourLePdf.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: -l.ttc })),
     ])
   );
@@ -310,6 +314,9 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     fournisseurs: compte("fournisseurs"),
     banque: compte("banque"),
     caisse: compte("caisse"),
+    chequesAEncaisser: compte("chequesAEncaisser"),
+    cartesAEncaisser: compte("cartesAEncaisser"),
+    aClasser: compte("aClasser"),
     ventes: compte("ventes"),
     tvaCollectee: compte("tvaCollectee"),
     tvaEnAttente: compte("tvaEnAttente"),
@@ -328,12 +335,13 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     gardeJusquAu: garde,
     lignes: pourLePdf,
     ventes,
+    encaisse: encaisseDuDossier(reglements, pourLePdf),
     comptes,
     exigibilite,
     franchise: x.franchise,
     enAttente,
   });
-  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, especes });
+  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, reglements });
   const fec = texteDuFec(ecritures);
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);

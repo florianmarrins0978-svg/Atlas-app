@@ -17,7 +17,8 @@
 // l'action les relit avec la même avant d'écrire.
 
 import type { JourIso } from "./disponibilites";
-import { libelleAbsence, momentDuJour, type AbsenceEquipe } from "./absences-equipe";
+import { momentDuJour, type AbsenceEquipe } from "./absences-equipe";
+import { duJourAuJour, estUnJourValide } from "./jour";
 import { couleurNettoyee } from "./allure-documents";
 import { contraste, detacher, estSombre, type Charte } from "./chartes";
 import { nomDuFerie } from "./jours-feries";
@@ -34,14 +35,6 @@ export type PeriodeSaisie = { premierJour: string; dernierJour: string };
  */
 export const MAX_PERIODES_ECOLE = 60;
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-function dateVraie(j: string): boolean {
-  if (!DATE.test(j)) return false;
-  const d = new Date(`${j}T12:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === j;
-}
-
 /**
  * Les périodes de la fiche, relues avant d'entrer.
  *
@@ -57,7 +50,7 @@ export function relirePeriodesDEcole(
   const gardees = brutes.filter((p) => (p.premierJour ?? "").trim() || (p.dernierJour ?? "").trim());
   if (gardees.length > MAX_PERIODES_ECOLE) return { ok: false, raison: "Trop de périodes d'un coup." };
   for (const p of gardees) {
-    if (!dateVraie(p.premierJour ?? "") || !dateVraie(p.dernierJour ?? "")) {
+    if (!estUnJourValide(p.premierJour ?? "") || !estUnJourValide(p.dernierJour ?? "")) {
       return { ok: false, raison: "Une période n'a pas ses deux dates." };
     }
     if (p.dernierJour < p.premierJour) return { ok: false, raison: "Une période finit avant de commencer." };
@@ -91,7 +84,7 @@ export function jourOuvre(j: JourIso, alsaceMoselle = false): boolean {
 export function joursDesPeriodes(periodes: readonly PeriodeSaisie[], alsaceMoselle = false): Set<JourIso> {
   const jours = new Set<JourIso>();
   for (const p of periodes) {
-    if (!dateVraie(p.premierJour) || !dateVraie(p.dernierJour) || p.dernierJour < p.premierJour) continue;
+    if (!estUnJourValide(p.premierJour) || !estUnJourValide(p.dernierJour) || p.dernierJour < p.premierJour) continue;
     for (let j = p.premierJour; j <= p.dernierJour; j = lendemain(j)) if (jourOuvre(j, alsaceMoselle)) jours.add(j);
   }
   return jours;
@@ -105,7 +98,7 @@ export function joursDesPeriodes(periodes: readonly PeriodeSaisie[], alsaceMosel
  * cela, une semaine de CFA à cheval sur un week-end deviendrait deux lignes.
  */
 export function periodesDesJours(jours: Iterable<JourIso>, alsaceMoselle = false): PeriodeDEcole[] {
-  const tries = [...new Set(jours)].filter(dateVraie).sort();
+  const tries = [...new Set(jours)].filter(estUnJourValide).sort();
   const sortie: PeriodeDEcole[] = [];
   for (const j of tries) {
     const derniere = sortie[sortie.length - 1];
@@ -132,7 +125,7 @@ export function basculerUnJour(
   jour: JourIso,
   alsaceMoselle = false
 ): PeriodeSaisie[] {
-  const completes = periodes.filter((p) => dateVraie(p.premierJour) && dateVraie(p.dernierJour) && p.dernierJour >= p.premierJour);
+  const completes = periodes.filter((p) => estUnJourValide(p.premierJour) && estUnJourValide(p.dernierJour) && p.dernierJour >= p.premierJour);
   const enCours = periodes.filter((p) => !completes.includes(p));
   const jours = joursDesPeriodes(completes, alsaceMoselle);
   if (jours.has(jour)) jours.delete(jour);
@@ -148,7 +141,7 @@ export function phraseDesJoursDEcole(periodes: readonly PeriodeDEcole[], aujourd
   const prochaine = [...periodes]
     .filter((p) => p.dernierJour >= aujourdHui)
     .sort((a, b) => (a.premierJour < b.premierJour ? -1 : 1))[0];
-  return prochaine ? `À l'école ${libelleAbsence(prochaine.premierJour, prochaine.dernierJour)}` : null;
+  return prochaine ? `À l'école ${duJourAuJour(prochaine.premierJour, prochaine.dernierJour)}` : null;
 }
 
 // ─── LA COULEUR DE CHAQUE APPRENTI ──────────────────────────────────────────

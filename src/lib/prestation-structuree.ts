@@ -15,8 +15,11 @@
 
 import type { LigneExtraite } from "../server/ai/schemas/extraction";
 import { diametreLu, futLu, hauteurLue } from "./mesures-arbre";
+import { enChiffres } from "./nombres-dictes";
 import { nature } from "./natures-prestation";
 import { montantDicte } from "./retouches-devis";
+import { montantDeLaLigne } from "./montant-de-ligne";
+import { montantLu } from "./import-tarifs";
 
 export type PrestationStructuree = {
   /**
@@ -69,11 +72,44 @@ export type PrestationStructuree = {
  * dicté dans la note et un prix dicté dans le devis ne doivent pas se lire de
  * deux façons. Zéro et les négatifs en plus : ce ne sont pas des prix qu'on
  * prononce pour un travail, et un zéro se lirait « gratuit » sur le devis.
+ *
+ * **Arrondi par `montantLu`, en décimal exact** (vague 2 des doublons,
+ * 17 décembre 2026) : `Number("1.005").toFixed(2)` rend « 1.00 », et le prix
+ * dicté perdait son centime. `montantLu` refuse aussi zéro et les négatifs.
  */
 export function prixLu(brut: string | null | undefined): string | null {
   const montant = montantDicte(brut);
-  if (montant === null || Number(montant) <= 0) return null;
-  return Number(montant).toFixed(2);
+  return montant === null ? null : montantLu(montant);
+}
+
+/**
+ * Le total d'un prix dit à l'unité : « 30 m² à 50 € le m² », 1 500 €.
+ *
+ * **La multiplication se fait ici, jamais par le modèle** (15 décembre 2026) :
+ * un modèle qui recopiait 50 en guise de total vendait l'allée 50 €. Le même
+ * calcul qu'une ligne tapée sur le devis (`montantDeLaLigne`), arrondi au
+ * centime comme elle. Sans quantité, il n'y a pas de total : rien.
+ */
+function totalAuPrixUnitaire(quantite: string, prixUnitaire: string | null): string | null {
+  return prixUnitaire === null ? null : prixLu(montantDeLaLigne(quantite, prixUnitaire));
+}
+
+/**
+ * Les prix dits à l'unité sans la quantité qui en ferait un total : « la pose
+ * de pavé, 50 € le m² », sans la surface.
+ *
+ * **Ils ne deviennent pas un montant** : une ligne « 1 m² × 50 € » serait une
+ * surface inventée, et elle partirait chez le client. Ils ne se taisent pas non
+ * plus : le rapport de la dictée le dit, et la ligne attend sa quantité.
+ */
+export function prixSansQuantite(lignes: readonly LigneExtraite[]): string[] {
+  return lignes.flatMap((ligne) => {
+    const unitaire = prixLu(ligne.prixUnitaire);
+    if (unitaire === null || prixLu(ligne.prix) !== null) return [];
+    if (quantiteLue(ligne.quantite) !== null && ligne.unite?.trim()) return [];
+    const par = ligne.unite?.trim() || "unité";
+    return [`${ligne.libelle.trim()} : ${Number(unitaire).toLocaleString("fr-FR")} € par ${par} dit sans la quantité, à donner sur le devis.`];
+  });
 }
 
 /**
@@ -85,17 +121,36 @@ export function prixLu(brut: string | null | undefined): string | null {
  * **Ce qui ne se lit pas ne se devine pas.** « environ vingt », « à mesurer »,
  * « beaucoup » rendent `null` plutôt qu'une valeur plausible : une quantité
  * fausse se multiplie par un prix, et le produit du calcul part chez un client.
+ *
+ * **Seul le blanc des milliers se retire** (« 1 200 ») : « 2 3 hommes », deux
+ * nombres dits l'un après l'autre, faisait 23 hommes.
  */
 export function quantiteLue(brut: string | null): string | null {
   if (!brut) return null;
-  const trouve = brut.replace(/\s/g, "").match(/-?\d+(?:[.,]\d+)?/);
+  // Le moins garde son nombre, même séparé d'un blanc : « - 5 » est -5.
+  const trouve = brut.replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1").match(/(?:-\s*)?\d+(?:[.,]\d+)?/);
   if (!trouve) return null;
-  const valeur = Number(trouve[0].replace(",", "."));
+  const valeur = Number(trouve[0].replace(/\s/g, "").replace(",", "."));
   // Zéro et les négatifs ne sont pas des quantités : la base les refuse
   // (`prestations_quantite_positive`), et mieux vaut ne rien écrire que de
   // faire échouer l'enregistrement d'une dictée pour une mesure aberrante.
   if (!Number.isFinite(valeur) || valeur <= 0) return null;
   return valeur.toFixed(2);
+}
+
+/**
+ * Le premier nombre d'une phrase dictée, en chiffres ou en lettres : « deux
+ * hommes et un apprenti » vaut 2, « 2,5 m³ » vaut 2,5. `null` sans nombre.
+ *
+ * **Une seule lecture pour le chiffrage, la quantité d'un achat et la durée.**
+ * Chacun avait sa table de mots, arrêtée à dix ou à trois, et le chiffrage
+ * prenait le plus petit mot trouvé plutôt que le premier dit : « deux hommes et
+ * un apprenti » y faisait un homme (19 décembre 2026).
+ */
+export function nombreDicte(texte: string | null | undefined): number | null {
+  if (!texte) return null;
+  const chiffre = quantiteLue(enChiffres(texte));
+  return chiffre === null ? null : Number(chiffre);
 }
 
 /**
@@ -134,7 +189,7 @@ export function structureDeLaPrestation(ligne: LigneExtraite): PrestationStructu
     espece: ligne.espece?.trim() || null,
     caracteristiques: mesuresDeLaDictee(ligne),
     aConfirmer: ligne.aConfirmer,
-    prixDicte: prixLu(ligne.prix),
+    prixDicte: prixLu(ligne.prix) ?? (ensemble ? totalAuPrixUnitaire(quantite, prixLu(ligne.prixUnitaire)) : null),
     detail: detailLu(ligne.detail),
   };
 }

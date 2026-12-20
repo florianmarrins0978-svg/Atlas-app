@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import type { FacturePdfData } from "@/server/pdf/facture-pdf";
+import { duJourAuJourEnEntier, jourNumerique } from "./jour";
 
 /**
  * LA FACTURE QU'ATLAS ADRESSE À L'ARTISAN POUR SON ABONNEMENT — ses réponses
@@ -57,8 +58,6 @@ export function numeroFactureAtlas(rang: number, annee: number): string {
 }
 
 export type ResultatFactureAtlas = { ok: true; donnees: FacturePdfData } | { ok: false; raison: string };
-
-const jourFr = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 export function donneesFactureAtlas(p: {
   vendeur: VendeurAtlas;
@@ -128,7 +127,7 @@ export function donneesFactureAtlas(p: {
       totalTtc: ttc.toFixed(2),
       lignes: [
         {
-          libelle: `Abonnement Cause ${e.formuleNom}, du ${jourFr(e.periodeDebut)} au ${jourFr(e.periodeFin)}`,
+          libelle: `Abonnement Cause ${e.formuleNom}, ${duJourAuJourEnEntier(e.periodeDebut, e.periodeFin, jourNumerique)}`,
           quantite: "1",
           prixUnitaire: montant,
           montant,

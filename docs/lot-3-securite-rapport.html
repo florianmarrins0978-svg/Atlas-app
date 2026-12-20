@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas — Atlas — Lot 3 : rapport d'étape</title>
+<title>Atlas — Atlas — Lot 3 : rapport d'étape n° 2</title>
 <style>
   :root{
     --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
@@ -57,380 +57,290 @@
 </head>
 <body>
 <main>
-<h1 id="atlas--lot-3--rapport-détape">Atlas — Lot 3 : rapport d'étape</h1>
+<h1 id="atlas--lot-3--rapport-détape-n-2">Atlas — Lot 3 : rapport d'étape n° 2</h1>
 <p><strong>Document destiné à ChatGPT.</strong> 25 août 2026.</p>
-<blockquote><strong>CE N'EST PAS LE RAPPORT FINAL.</strong> Le brief demande un rapport complet A→K avec un verdict. <strong>Un seul point sur sept est terminé</strong> — M12. Le déclarer validé maintenant reviendrait à transformer un « à faire » en « fait », ce que le brief interdit lui-même au point 7.</blockquote>
+<blockquote><strong>CE N'EST PAS LE RAPPORT FINAL.</strong> M12, M10 et M9 sont clos et éprouvés. M11 est <strong>à moitié fait</strong> : la partie la plus dure — l'identité de session — est posée et prouvée, la preuve récente ne l'est pas encore. F1–F13, l'audio et les sauvegardes ne sont pas commencés.</blockquote>
 <h2 id="où-en-est-le-lot">Où en est le lot</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>État</th>
-<th>Preuve</th>
 </tr></thead><tbody>
 <tr>
 <td><strong>M12</strong> — mise à jour du banc</td>
-<td><strong>FAIT ET ÉPROUVÉ</strong></td>
-<td>suite rouge sur l'ancien code, verte sur le neuf</td>
+<td><strong>CLOS</strong>, batterie verte</td>
 </tr>
 <tr>
 <td><strong>M10</strong> — dépendances</td>
-<td>pas commencé</td>
-<td><code>npm audit</code> relevé, non corrigé</td>
+<td><strong>CLOS</strong>, batterie verte</td>
 </tr>
 <tr>
 <td><strong>M9</strong> — <code>password_hash</code></td>
-<td><strong>cartographié</strong>, pas codé</td>
-<td>11 accès recensés, terrain vérifié</td>
+<td><strong>CLOS</strong>, batterie verte</td>
+</tr>
+<tr>
+<td><strong>VULNÉRABILITÉ HORS LOT</strong> — coupure contournable</td>
+<td><strong>TROUVÉE, REPRODUITE, FERMÉE</strong></td>
 </tr>
 <tr>
 <td><strong>M11</strong> — ré-authentification</td>
-<td>analyse de menace à faire d'abord</td>
-<td>—</td>
+<td><strong>A et B faits</strong> ; C partiellement ; D→G à faire</td>
 </tr>
 <tr>
-<td><strong>F1 → F13</strong></td>
-<td>pas commencé</td>
-<td>quatre points déjà instruits (voir plus bas)</td>
+<td>F1 → F13</td>
+<td>4 instruits sur 13</td>
 </tr>
 <tr>
-<td><strong>Audio</strong></td>
-<td>pas commencé</td>
-<td>état constaté</td>
+<td>Audio</td>
+<td>constaté, rien changé</td>
 </tr>
 <tr>
-<td><strong>Sauvegardes</strong></td>
-<td>rien à coder</td>
+<td>Sauvegardes</td>
 <td><strong>BLOQUANT PRODUCTION</strong></td>
 </tr>
 </tbody></table></div>
 <hr>
 <h2 id="a--m12--la-mise-à-jour-du-banc">A — M12 : la mise à jour du banc</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<h3 id="état-constaté-avant">État constaté (avant)</h3>
+<h3 id="avant">Avant</h3>
 <p>``<code>ts export async function mettreAJourApplicationAction(): Promise&lt;ResultatMiseAJour&gt; { await getCurrentCtx();                            // ← une session, rien de plus if (process.env.ATLAS_BANC_ESSAI !== "1") { … }   // ← et le profil ignoré </code>``</p>
-<p><strong>L'audit disait vrai, et le défaut était double.</strong></p>
-<ol>
-<li><strong>N'importe quel compte connecté</strong> — un membre, c'est-à-dire un salarié à qui le patron a ouvert un accès — pouvait déclencher un <code>git pull</code> et des migrations sur le banc. Ce geste change ce que l'application sert.</li>
-<li><strong><code>ATLAS_PROFIL=banc</code> était ignoré.</strong> Or <code>src/profil-banc.ts</code> est la seule fonction qui décide de ce qu'est un banc, et <code>.devcontainer/demarrer.sh</code> ne pose <strong>que</strong> cette variable-là.</li>
-</ol>
-<h3 id="ce-que-la-recherche-a-trouvé-en-plus-du-brief">Ce que la recherche a trouvé en plus du brief</h3>
-<p>Le second défaut ne touchait pas un endroit mais <strong>trois</strong> :</p>
-<div class="tablewrap"><table><thead><tr>
-<th>Fichier</th>
-<th>Ce que ça donnait sur un banc démarré par <code>demarrer.sh</code></th>
-</tr></thead><tbody>
-<tr>
-<td><code>src/app/reglages/actions.ts</code></td>
-<td>le bouton refusait sans raison</td>
-</tr>
-<tr>
-<td><code>src/app/reglages/page.tsx</code></td>
-<td>la phrase sur la branche suivie ne s'affichait pas</td>
-</tr>
-<tr>
-<td><code>src/server/version-executee.ts</code></td>
-<td>« version inconnue »</td>
-</tr>
-</tbody></table></div>
-<p>Le troisième est le plus coûteux : c'est l'écran que le patron photographie pour répondre à <em>« est-ce que mes correctifs sont arrivés ? »</em>.</p>
-<h3 id="correction">Correction</h3>
-<p>```ts export async function mettreAJourApplicationAction(): Promise&lt;ResultatMiseAJour&gt; { const ctx = await getCurrentCtx(); await exigerProprietaire(ctx, "mettre à jour l'application");</p>
-<p>if (!estBancDEssai()) { … } ```</p>
-<p><strong>L'ordre des deux gardes est délibéré</strong> : le rôle avant le banc, le banc avant le script. C'est ce qui permet à une suite d'éprouver le refus de rôle <strong>sans qu'un <code>git pull</code> puisse partir pendant la batterie</strong>.</p>
-<p>Le bouton est aussi masqué pour un membre (<code>page.tsx</code>). <strong>Ce masquage ne protège rien</strong> — la garde qui compte est dans l'action, et elle refuse même appelée directement. Il évite seulement de proposer un geste qu'on refusera.</p>
-<h3 id="tests--et-la-question-du-brief---rouge-sur-lancien-code--">Tests — et la question du brief : « rouge sur l'ancien code ? »</h3>
-<p><code>scripts/test-mise-a-jour-role-db.ts</code>, cinq vérifications.</p>
-<p><strong>Oui, démontré.</strong> Sur la source d'avant, restaurée pour l'occasion :</p>
-<p>``<code> ✗ UN MEMBRE EST REFUSÉ — et c'est bien le RÔLE qui le refuse ✗ LES DEUX MARQUES DU BANC sont reconnues — plus une seule ✗ PLUS AUCUN ÉCRAN ne lit la marque du banc en direct Ces fichiers décident seuls de ce qu'est un banc, et ignorent donc ATLAS_PROFIL : src/app/reglages/actions.ts, src/app/reglages/page.tsx, src/server/version-executee.ts Mise à jour du banc — 3 échec(s). </code>``</p>
-<p>Sur le code corrigé : <strong>5/5</strong>.</p>
-<p><strong>Le piège que ce contrôle devait éviter, et qui mérite d'être dit.</strong> Le banc est laissé <em>éteint</em> dans le cas du membre. L'ancien code refusait alors lui aussi — mais pour le mauvais motif (« n'existe que sur le banc d'essai »). Un contrôle qui se serait contenté de constater <em>un</em> refus aurait été <strong>vert sur le code défectueux</strong>. Ce qui est exigé est le refus <strong>de rôle</strong>, qui n'existait pas.</p>
-<p><strong>Un garde-fou en plus :</strong> un contrôle structurel interdit désormais à tout fichier de <code>src/</code> de lire <code>process.env.ATLAS_BANC_ESSAI</code> en direct, sauf <code>profil-banc.ts</code> (qui décide) et <code>env.ts</code> (qui refuse une configuration contradictoire, et doit donc voir les deux variables séparément). Sans lui, le prochain écran recopierait la même faute.</p>
-<h3 id="risque-résiduel">Risque résiduel</h3>
-<p><code>exigerProprietaire</code> <strong>lève</strong> au lieu de rendre une valeur de retour. C'est la convention du dépôt (<code>creerTarifAction</code> fait de même), mais le message d'une exception levée par une action serveur n'atteint jamais l'écran en production (<code>AGENTS.md</code>). Un membre qui appellerait l'action directement verrait donc une erreur opaque. <strong>C'est acceptable ici</strong> : l'écran ne lui propose pas le bouton, et la propriété de sécurité — l'action ne s'exécute pas — est tenue.</p>
+<p><strong>Deux défauts, pas un.</strong> N'importe quel compte connecté — un salarié — pouvait tirer du code et jouer des migrations sur le banc du patron. Et <code>ATLAS_PROFIL=banc</code> était ignoré, alors que <code>.devcontainer/demarrer.sh</code> ne pose <strong>que</strong> celui-là.</p>
+<h3 id="ce-que-la-recherche-a-ajouté-au-brief">Ce que la recherche a ajouté au brief</h3>
+<p>Le second défaut touchait <strong>trois</strong> fichiers, pas un — dont <code>src/server/version-executee.ts</code>, c'est-à-dire l'écran que le patron photographie pour répondre à <em>« mes correctifs sont-ils arrivés ? »</em>.</p>
+<h3 id="correction-et-preuve">Correction et preuve</h3>
+<p><code>exigerProprietaire()</code> <strong>avant</strong> <code>estBancDEssai()</code> — cet ordre permet d'éprouver le refus de rôle sans qu'un <code>git pull</code> puisse partir. Le bouton est masqué en plus, jamais à la place.</p>
+<p><code>scripts/test-mise-a-jour-role-db.ts</code> — <strong>5/5</strong>. Sur la source d'avant, restaurée : <strong>3 échecs</strong>, nommant les trois fichiers coupables.</p>
+<p>Un contrôle structurel interdit désormais toute lecture directe de <code>process.env.ATLAS_BANC_ESSAI</code> hors des deux fichiers qui en ont le droit.</p>
 <hr>
-<h2 id="b--m10--dépendances-relevé-pas-corrigé">B — M10 : dépendances (RELEVÉ, PAS CORRIGÉ)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<h3 id="npm-audit--avant-résultat-exact"><code>npm audit</code> — AVANT, résultat exact</h3>
-<p>``<code> 11 vulnerabilities (4 moderate, 7 high) </code>``</p>
-<div class="tablewrap"><table><thead><tr>
-<th>Paquet</th>
-<th>Nature</th>
-<th>Direct ?</th>
-<th>Correctif annoncé</th>
-</tr></thead><tbody>
-<tr>
-<td><code>postcss</code></td>
-<td>lecture de fichier arbitraire via <code>sourceMappingURL</code> (3 avis)</td>
-<td><strong>non</strong> — <code>node_modules/next/node_modules/postcss</code></td>
-<td><code>next@16.3.2</code></td>
-</tr>
-<tr>
-<td><code>sharp</code> / libvips</td>
-<td>CVE-2026-33327, 33328, 35590, 35591</td>
-<td><strong>non</strong> — tiré par Next</td>
-<td><code>next@16.3.2</code></td>
-</tr>
-</tbody></table></div>
-<p><strong>Ni <code>sharp</code> ni <code>postcss</code> ne sont déclarés dans <code>package.json</code>.</strong> Les onze alertes viennent toutes de <code>next: "16.2.12"</code>.</p>
-<h3 id="ce-qui-sera-fait-et-ce-qui-ne-le-sera-pas">Ce qui sera fait, et ce qui ne le sera pas</h3>
-<ul>
-<li>montée <strong>manuelle</strong> de Next vers 16.3.2 — une <strong>mineure</strong>, pas une majeure. L'avertissement <em>« outside the stated dependency range »</em> ne dit que ceci : la version est épinglée au patch dans <code>package.json</code> ;</li>
-<li><strong>aucun <code>npm audit fix --force</code></strong> ;</li>
-<li><strong>aucune migration de <code>next-auth</code></strong> : la 5.0.0-beta est celle qu'Atlas éprouve depuis le début, Face ID compris. Le brief autorise à documenter plutôt qu'à refondre.</li>
-</ul>
-<h3 id="après">APRÈS</h3>
-<p><em>Non disponible : la montée n'est pas faite.</em></p>
-<hr>
-<h2 id="c--m11--le-modèle-de-session-réel-constaté-rien-codé">C — M11 : le modèle de session RÉEL (constaté, rien codé)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>``<code>ts // src/auth.ts:35 session: { strategy: "jwt" }, </code>``</p>
-<p><strong>Aucun <code>maxAge</code> n'est posé</strong> → la valeur par défaut d'Auth.js s'applique : <strong>trente jours, glissants</strong>. Le constat de l'audit tient.</p>
-<h3 id="face-id-nest-pas-une-2fa--larchitecture-pas-laffirmation">Face ID n'est PAS une 2FA — l'architecture, pas l'affirmation</h3>
-<div class="tablewrap"><table><thead><tr>
-<th></th>
-<th>Ce qu'Atlas fait réellement</th>
-</tr></thead><tbody>
-<tr>
-<td><strong>Ce que c'est</strong></td>
-<td>un <strong>second fournisseur <code>Credentials</code></strong> dans <code>src/auth.ts</code>, à côté du mot de passe</td>
-</tr>
-<tr>
-<td><strong>Donc</strong></td>
-<td>un <strong>premier facteur alternatif</strong> : on entre <em>soit</em> par mot de passe, <em>soit</em> par la clé de l'appareil</td>
-</tr>
-<tr>
-<td><strong>Ce que ce n'est pas</strong></td>
-<td>un second facteur — rien n'exige jamais les deux</td>
-</tr>
-<tr>
-<td><strong>Ce qui est vérifié</strong></td>
-<td>une signature WebAuthn, contre un défi posé dans un cookie <code>httpOnly</code>/<code>sameSite=strict</code>, consommé à la lecture</td>
-</tr>
-<tr>
-<td><strong>Ce qui n'entre jamais dans Atlas</strong></td>
-<td>Face ID au sens d'Apple : il déverrouille la clé sur l'appareil ; c'est la <strong>clé</strong> qui signe</td>
-</tr>
-</tbody></table></div>
-<h3 id="le-point-que-le-brief-soulève-et-qui-est-juste">Le point que le brief soulève, et qui est juste</h3>
-<p>Une date globale <code>derniere_preuve_at</code> par utilisateur <strong>profiterait à une session volée</strong> : le patron se ré-authentifie sur son iPhone, et l'ordinateur volé en bénéficie dans la seconde. <strong>Rien ne sera codé avant d'avoir résolu ce point</strong> — la preuve devra être liée à la session qui l'a obtenue, pas à l'utilisateur.</p>
-<p><code>session.maxAge</code> <strong>ne sera pas modifié</strong> dans ce lot : un artisan déconnecté sur un chantier coûte plus cher que le risque traité.</p>
-<hr>
-<h2 id="d--m9--cartographie-rien-codé">D — M9 : cartographie (rien codé)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Le brief demandait de tout recenser avant de toucher. Fait — et le terrain est plus favorable que l'audit ne le laissait croire.</p>
-<h3 id="les-onze-accès-à-users">Les onze accès à <code>users</code></h3>
-<div class="tablewrap"><table><thead><tr>
-<th>Où</th>
-<th>Colonnes</th>
-<th>Après un retrait du droit sur <code>password_hash</code></th>
-</tr></thead><tbody>
-<tr>
-<td><code>src/auth.ts:47</code></td>
-<td><strong><code>select()</code> nu</strong></td>
-<td><strong>à router</strong> — la connexion</td>
-</tr>
-<tr>
-<td><code>src/server/repositories/compte.ts:80</code></td>
-<td><code>{passwordHash}</code></td>
-<td><strong>à router</strong> — vérifier l'ancien mot de passe</td>
-</tr>
-<tr>
-<td><code>src/server/repositories/compte.ts:101</code></td>
-<td><code>UPDATE set passwordHash</code></td>
-<td><strong>à router</strong> — écrire le nouveau</td>
-</tr>
-<tr>
-<td><code>src/server/repositories/entreprises.ts:27</code></td>
-<td><code>INSERT … returning()</code> <strong>nu</strong></td>
-<td><strong>à borner</strong> — <code>RETURNING</code> exige le droit de lecture</td>
-</tr>
-<tr>
-<td><code>compte.ts:32</code></td>
-<td><code>{nom, email}</code></td>
-<td>intact</td>
-</tr>
-<tr>
-<td><code>compte.ts:136</code></td>
-<td><code>{jetonsValidesDepuis}</code></td>
-<td>intact — <strong>coupure des sessions</strong></td>
-</tr>
-<tr>
-<td><code>charte-personne.ts:27</code></td>
-<td><code>{charte}</code></td>
-<td>intact</td>
-</tr>
-<tr>
-<td><code>editeur.ts:37</code></td>
-<td><code>{email}</code></td>
-<td>intact</td>
-</tr>
-<tr>
-<td><code>documents-legaux.ts:169</code></td>
-<td><code>{id}</code></td>
-<td>intact</td>
-</tr>
-<tr>
-<td><code>session-ctx.ts:114</code></td>
-<td><code>{id}</code></td>
-<td>intact</td>
-</tr>
-<tr>
-<td><code>cles-appareil.ts:106</code></td>
-<td><code>{id}</code></td>
-<td>intact</td>
-</tr>
-</tbody></table></div>
-<p>*<em>Un seul <code>SELECT </em></code> dans tout le dépôt**, et c'est la connexion.</p>
-<p><strong>Face ID ne lit jamais <code>password_hash</code></strong> — <code>cles-appareil.ts</code> ne touche que la table des clés. C'est important : le durcissement ne peut pas le casser par ce biais.</p>
-<h3 id="le-terrain-vérifié-en-base">Le terrain, vérifié en base</h3>
-<div class="tablewrap"><table><thead><tr>
-<th>Question</th>
-<th>Réponse constatée</th>
-</tr></thead><tbody>
-<tr>
-<td><code>pgcrypto</code> disponible ?</td>
-<td><strong>oui</strong>, 1.3, pas encore installée</td>
-</tr>
-<tr>
-<td><code>atlas_app</code> peut-il créer dans <code>public</code> ?</td>
-<td><strong>non</strong> (<code>has_schema_privilege</code> = <code>f</code>)</td>
-</tr>
-</tbody></table></div>
-<p>La seconde réponse répond directement à l'exigence du brief — <em>« l'impossibilité pour <code>atlas_app</code> de modifier/remplacer les objets auxquels la fonction fait confiance »</em> : il n'a aucun droit de DDL, cette propriété est <strong>déjà</strong> tenue.</p>
-<h3 id="la-forme-envisagée-à-éprouver-rien-nest-décidé">La forme envisagée (à éprouver, rien n'est décidé)</h3>
-<ul>
-<li><code>REVOKE SELECT (password_hash), UPDATE (password_hash) ON users FROM atlas_app</code> ;</li>
-<li>une fonction <code>SECURITY DEFINER</code> appartenant à <code>atlas_owner</code>, <code>search_path</code> épinglé, références qualifiées, <code>REVOKE ALL … FROM PUBLIC</code> puis <code>GRANT EXECUTE</code> au seul <code>atlas_app</code>, qui <strong>rend un identifiant, jamais un condensat</strong> ;</li>
-<li>le retrait du droit d'<strong>écriture</strong> compte autant que celui de lecture : sans lui, une injection pourrait poser un condensat connu et entrer.</li>
-</ul>
-<p><strong><code>PUBLIC</code> reçoit <code>EXECUTE</code> par défaut sur toute fonction</strong> — le brief a raison de le pointer, et le <code>REVOKE</code> sera explicite.</p>
-<hr>
-<h2 id="e--f1--f13--quatre-points-déjà-instruits">E — F1 → F13 : quatre points déjà instruits</h2>
+<h2 id="b--m10--dépendances">B — M10 : dépendances</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
-<th>État constaté</th>
+<th>AVANT</th>
+<th>APRÈS</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npm audit</code></td>
+<td><strong>11</strong> (4 modérées, 7 hautes)</td>
+<td><strong>4</strong> (4 modérées)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fermé :</strong> <code>postcss</code> (3 avis, lecture de fichier arbitraire par <code>sourceMappingURL</code>) et <code>sharp</code>/libvips (4 CVE). <strong>Ce sont les seules qui traitaient une entrée d'utilisateur</strong> — une image téléversée, une feuille de style construite.</p>
+<p><strong>Comment :</strong> montée <strong>manuelle</strong> <code>next</code> 16.2.12 → <strong>16.3.2</strong>, plus <code>eslint-config-next</code>. Une <strong>mineure</strong>. L'avertissement d'npm — <em>« outside the stated dependency range »</em> — ne disait qu'une chose : la version était épinglée au patch. <strong>Aucun <code>npm audit fix --force</code>.</strong> <code>package.json</code> n'a bougé que de deux lignes.</p>
+<p><strong>Ce qui reste, et pourquoi je refuse de le fermer :</strong> <code>esbuild</code> via <code>drizzle-kit</code>, <strong>développement seul</strong>. Le correctif imposerait un retour 0.31 → <strong>0.18</strong> sur l'outil qui écrit les migrations. Le remède serait pire que le mal.</p>
+<p><strong><code>next-auth</code> n'a pas bougé, et pas seulement parce qu'il est en bêta :</strong> il n'existe <strong>aucune version stable de la v5</strong> — la marque <code>latest</code> pointe encore sur <code>4.24.15</code>, la ligne incompatible. Question tranchée par le registre, pas par une opinion.</p>
+<hr>
+<h2 id="c--m9--le-condensat-hors-de-portée">C — M9 : le condensat hors de portée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="la-propriété-tenue">La propriété tenue</h3>
+<blockquote><code>atlas_app</code> ne peut plus lire <code>users.password_hash</code> — même en SQL direct — mais peut demander à la base de vérifier <strong>un</strong> mot de passe sans jamais en recevoir le condensat.</blockquote>
+<p><code>drizzle/0064_secret_authentification.sql</code> : trois fonctions <code>SECURITY DEFINER</code> appartenant à <code>atlas_owner</code>, <code>search_path</code> épinglé, tout qualifié, <code>EXECUTE</code> retiré à <code>PUBLIC</code> puis accordé au seul <code>atlas_app</code>. <strong>Aucune signature ne peut rendre un condensat</strong> — elles rendent un <code>uuid</code> ou un <code>boolean</code>, et la suite le vérifie sur <code>pg_proc</code>, pas sur leur commentaire.</p>
+<p><strong>Pas de RLS par entreprise sur <code>users</code></strong>, et ce n'est pas un renoncement : un utilisateur n'est rattaché à une entreprise qu'<strong>après</strong> s'être identifié.</p>
+<h3 id="le-piège-qui-a-failli-tout-fermer--mesuré-pas-supposé">Le piège qui a failli tout fermer — mesuré, pas supposé</h3>
+<p><code>pgcrypto</code> ne relit que les condensats préfixés <code>$2a$</code> ; <code>bcryptjs</code> écrit <code>$2b$</code>. <strong>La première version rendait faux sur le BON mot de passe</strong> : la porte fermée pour tout le monde.</p>
+<p>Les deux moteurs ont été comparés sur six cas, <strong>au positif et au négatif</strong> :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>pgcrypto</th>
+<th>bcryptjs</th>
+</tr></thead><tbody>
+<tr>
+<td>court, accents, emoji</td>
+<td>accepte le bon, refuse le mauvais</td>
+<td>identique</td>
+</tr>
+<tr>
+<td>255, 256, 300 octets</td>
+<td>accepte le bon, <strong>accepte aussi un mauvais</strong></td>
+<td><strong>identique</strong></td>
+</tr>
+</tbody></table></div>
+<p>La seconde ligne n'est pas une faiblesse de <code>pgcrypto</code> : <strong>bcrypt tronque à 72 octets</strong>, et <code>bcryptjs</code> fait exactement pareil aujourd'hui. Rien de ce qui était accepté ne change. <em>(Cette troncature est une faiblesse ancienne d'Atlas, notée dans <code>TODO.md</code> — la corriger invaliderait tous les mots de passe.)</em></p>
+<h3 id="tests--1717-sous-atlas_app-7-rouges-sur-les-anciens-droits">Tests — 17/17 sous <code>atlas_app</code>, 7 rouges sur les anciens droits</h3>
+<p>Refusés : <code>SELECT</code> global, condensat ciblé, sous-requête, agrégat, <code>ORDER BY</code>, <code>SELECT *</code>, <code>COPY</code>, et l'<strong>écriture</strong>. Intacts : connexion, mauvais mot de passe, adresse inconnue, changement de mot de passe, ancien devenu inopérant, Face ID, coupure des sessions.</p>
+<h3 id="deux-régressions-rencontrées-et-ce-quelles-apprennent">Deux régressions rencontrées, et ce qu'elles apprennent</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>borner <code>INSERT</code> par colonne</td>
+<td>Drizzle <strong>nomme</strong> <code>password_hash</code> dans chaque insertion, même avec <code>default</code>, et PostgreSQL exige le droit sur toute colonne <strong>citée</strong>. <strong>48 suites rouges</strong> d'un coup</td>
+</tr>
+<tr>
+<td><code>returning()</code> nu</td>
+<td><code>RETURNING</code> exige de lire les colonnes rendues</td>
+</tr>
+</tbody></table></div>
+<p><strong>Risque résiduel assumé :</strong> <code>INSERT</code> reste au niveau table. Une injection pourrait donc <strong>créer</strong> un compte avec un condensat connu — mais ce compte n'appartient à aucune entreprise, et <code>getCurrentCtx</code> refuse un utilisateur sans adhésion. Le danger réel était de <strong>changer</strong> le condensat d'un compte existant : c'est <code>UPDATE</code>, et il est retiré.</p>
+<hr>
+<h2 id="d--la-vulnérabilité-trouvée-pendant-m11-ce-nest-pas-m11">D — LA VULNÉRABILITÉ TROUVÉE PENDANT M11 (ce n'est PAS M11)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="constat">Constat</h3>
+<blockquote><strong>« Me déconnecter partout » se contournait.</strong></blockquote>
+<p><code>GET /api/auth/session</code> est une route publique d'Auth.js. Elle décode le cookie, rejoue les rappels et <strong>repose un cookie neuf</strong> — sans jamais consulter la coupure. Or <code>@auth/core</code> fait, à chaque réémission :</p>
+<p>``<code>js .setIssuedAt()                    // ← iat remis à maintenant .setJti(crypto.randomUUID())      // ← jti neuf </code>``</p>
+<p>…et c'est <code>iat</code> que la coupure comparait. Un cookie volé, pourtant coupé, se redonnait donc un <code>iat</code> postérieur à la coupure et <strong>rentrait</strong>.</p>
+<h3 id="reproduit-dans-un-vrai-navigateur">Reproduit dans un vrai navigateur</h3>
+<p>``<code> ✓ connecté → /api/auth/session a répondu 200 (sans avoir visité d'écran) ✗✗ LA COUPURE SE CONTOURNE : la session refusée est revenue. </code>``</p>
+<h3 id="la-faute-de-méthode-à-écrire-noir-sur-blanc">La faute de méthode, à écrire noir sur blanc</h3>
+<p><strong>Ma première sonde a annoncé « la coupure tient ».</strong> Elle visitait un écran protégé avant d'essayer le contournement — or cet écran renvoie vers la route qui <strong>efface le cookie</strong>. Elle mesurait un navigateur déjà vidé, <strong>sans avoir joué l'attaque</strong>. Un attaquant ne visite aucun écran.</p>
+<p><em>C'est le contrôle qui mesure zéro (<code>CLAUDE.md</code> §5), dans une robe neuve : le premier verdict était vert et ne prouvait rien.</em></p>
+<h3 id="correction--centrale-pas-propre-à-une-route">Correction — centrale, pas propre à une route</h3>
+<p>Le brief demandait de ne pas rustiner <code>/api/auth/session</code> seule. *<em>Je n'ai touché ni la route ni le </em>middleware*** : aucun des deux ne peut lire la base, et c'est délibéré.</p>
+<p>À la place, le jeton porte deux marques posées par Atlas :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>sessionId</code></td>
+<td>l'identité — la preuve de M11 s'y accroche</td>
+</tr>
+<tr>
+<td><code>authentifieLe</code></td>
+<td>l'ancienneté — <strong>c'est elle que la coupure compare</strong></td>
+</tr>
+</tbody></table></div>
+<p>Les deux sont posées <strong>une seule fois</strong>, à une vraie authentification, et recopiées à l'identique aux réémissions. <strong>Réémettre ne rajeunit plus rien</strong>, quel que soit le chemin Auth.js emprunté.</p>
+<p><strong>Où la propriété vit :</strong> <code>getCurrentCtx</code>. Les 20 routes de <code>src/app/api</code> ont été auditées — <strong>tout chemin qui sert ou écrit une donnée métier y passe</strong>. Les seules qui ne l'appellent pas sont Auth.js lui-même, le cron (secret dédié), les routes de santé, les polices, et la route qui efface les cookies.</p>
+<p><strong>Pas de boucle</strong> : <code>getCurrentCtx</code> lit la session, puis la base, puis compare.</p>
+<h3 id="preuves">Preuves</h3>
+<ul>
+<li><code>scripts/test-coupure-sessions-e2e.ts</code> — le parcours de l'attaquant, <strong>vu rouge sur le code d'avant</strong>, vert maintenant ;</li>
+<li><code>scripts/test-identite-session.ts</code> — <strong>13/13</strong>, sans base ni navigateur : deux connexions donnent deux identités, dix réémissions n'usent rien, et une session volée reste coupée après dix réémissions.</li>
+</ul>
+<h3 id="le-repli-et-pourquoi-il-est-délibéré">Le repli, et pourquoi il est délibéré</h3>
+<p>Un jeton signé avant cette version ne porte pas <code>authentifieLe</code> : il retombe sur son <code>iat</code>. <strong>Le refuser d'office déconnecterait tout le monde au déploiement</strong> — un geste que personne n'a demandé. Le repli s'éteint seul quand les anciens jetons expirent.</p>
+<hr>
+<h2 id="e--m11--ce-qui-est-fait-ce-qui-ne-lest-pas">E — M11 : ce qui est fait, ce qui ne l'est pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="fait-et-prouvé">Fait, et prouvé</h3>
+<p>L'identité stable de session (ci-dessus). C'était le verrou : sans elle, une preuve récente n'aurait pas su à quelle session appartenir.</p>
+<h3 id="constaté-et-qui-contredit-trois-hypothèses-du-brief">Constaté, et qui contredit trois hypothèses du brief</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Hypothèse</th>
+<th>Ce que dit le code</th>
+</tr></thead><tbody>
+<tr>
+<td>« changement de rôle »</td>
+<td><strong>n'existe pas</strong> dans Atlas</td>
+</tr>
+<tr>
+<td>« changement de mot de passe à protéger »</td>
+<td><strong>déjà une preuve récente</strong> — il exige le mot de passe actuel, vérifié en base depuis M9</td>
+</tr>
+<tr>
+<td>« <code>exporterClient</code> / <code>effacerClient</code> »</td>
+<td><strong>aucun écran ne les appelle</strong> (confirme F7)</td>
+</tr>
+</tbody></table></div>
+<h3 id="ce-que--me-déconnecter-partout--révoque-exactement">Ce que « me déconnecter partout » révoque, exactement</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Révoque</td>
+<td><strong>les sessions</strong> — toutes celles authentifiées avant la coupure</td>
+</tr>
+<tr>
+<td>Ne révoque PAS</td>
+<td><strong>les clés Face ID.</strong> Elles peuvent produire une NOUVELLE session après la coupure, et c'est voulu</td>
+</tr>
+</tbody></table></div>
+<p><strong>Une correction à faire, et elle n'était dans aucun brief :</strong> l'écran laisse aujourd'hui croire que ce bouton sécurise un compte compromis. Il ne le fait pas. Un libellé qui promet plus qu'il ne tient est un mensonge, pas une nuance — je le rectifierai avec M11.</p>
+<h3 id="reste-à-faire">Reste à faire</h3>
+<p>Preuve récente de <strong>10 minutes</strong>, liée au <code>sessionId</code>, pour quatre gestes : IBAN, ajout d'une clé, suppression d'une clé, export complet. Plus l'isolation entre deux sessions du même utilisateur.</p>
+<hr>
+<h2 id="f--f1--f13--4-instruits-sur-13">F — F1 → F13 : 4 instruits sur 13</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Constat</th>
 <th>Décision</th>
 </tr></thead><tbody>
 <tr>
 <td><strong>F3</strong> <code>/api/health/diagnostic</code></td>
-<td>la route <strong>borne déjà</strong> son calcul d'origines en production (<code>NODE_ENV === "production"</code> → <code>[]</code>). Reste à constater ce que le <strong>corps</strong> de la réponse rend</td>
-<td>à vérifier par un contrôle, pas à supposer</td>
+<td>borne déjà son calcul d'origines en production</td>
+<td>vérifier le <strong>corps</strong> de la réponse par un contrôle</td>
 </tr>
 <tr>
 <td><strong>F6</strong> migrations en double</td>
-<td><strong>FAUX PROBLÈME.</strong> <code>scripts/run-migrations.ts</code> suit les migrations par <strong>nom de fichier</strong> dans <code>_migrations</code>. Deux noms distincts sont deux migrations distinctes</td>
-<td><strong>ne rien faire</strong> — renommer serait la seule façon de casser quelque chose</td>
+<td><strong>FAUX PROBLÈME</strong> — le lanceur les suit par nom de fichier</td>
+<td><strong>ne rien faire</strong> ; renommer serait la seule façon de casser</td>
+</tr>
+<tr>
+<td><strong>F7</strong> <code>exporterClient</code> / <code>effacerClient</code></td>
+<td><strong>confirmé</strong> : aucun appelant</td>
+<td>décision produit, pas de sécurité</td>
 </tr>
 <tr>
 <td><strong>F10</strong> CSP <code>unsafe-inline</code></td>
-<td>présent (<code>next.config.ts:21-22</code>)</td>
-<td><strong>hors de ce lot</strong> : une CSP à nonce se joue dans le <code>middleware</code>, et mal posée elle rend l'application blanche</td>
+<td>présent</td>
+<td><strong>hors lot</strong> — une CSP à nonce mal posée rend l'application blanche</td>
 </tr>
 <tr>
 <td><strong>F13</strong> <code>robots.txt</code></td>
-<td><strong>absent</strong>, vérifié</td>
-<td>à ajouter — trivial et sans risque</td>
+<td><strong>absent</strong></td>
+<td>à ajouter, trivial</td>
 </tr>
 </tbody></table></div>
-<p>Les neuf autres n'ont pas encore été instruits.</p>
 <hr>
-<h2 id="f--audio--état-constaté-rien-changé">F — Audio : état constaté, rien changé</h2>
+<h2 id="g--audio">G — Audio</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>``<code>ts // src/server/upload-limits.ts:46 export function verifierTypeAudio(mimeType: string) { const base = mimeType.split(";")[0].trim().toLowerCase(); if (!TYPES_AUDIO_AUTORISES.includes(base)) … </code>``</p>
-<p><strong>Le type déclaré par le navigateur, et rien d'autre.</strong> Nous l'avions déjà écrit au Lot 2B — ce n'est pas une découverte du brief.</p>
-<p><strong>Ce qui borne le risque, et que le brief ne dit pas :</strong> depuis M1, le type <strong>servi</strong> n'est plus le type déclaré — il est dérivé de l'extension de la clé, choisie par le serveur. Ce qui reste possible est de <strong>ranger</strong> un fichier inerte sous une extension audio, pas de le faire exécuter.</p>
-<p>Le piège d'une vérification par signature est identifié : un iPhone envoie du MP4/AAC, un navigateur Android du WebM/Opus. Une liste trop étroite ferait refuser des dictées réelles sur un chantier.</p>
+<p><code>verifierTypeAudio</code> ne regarde que <strong>le type déclaré</strong> — inchangé.</p>
+<p><strong>Ce qui borne le risque, et que le brief ne dit pas :</strong> depuis M1, le type <strong>servi</strong> est dérivé de l'extension de la clé, choisie par le serveur. Ce qui reste possible est de <strong>ranger</strong> un fichier inerte sous une extension audio, pas de le faire exécuter.</p>
 <hr>
-<h2 id="g--sauvegardes">G — Sauvegardes</h2>
+<h2 id="h--sauvegardes">H — Sauvegardes</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>BLOQUANT PRODUCTION — SAUVEGARDE/RESTAURATION NON ÉPROUVÉE.</strong></p>
-<p>Aucun fournisseur d'hébergement PostgreSQL ni de stockage objet n'est déclaré dans le dépôt. Rien ne sera écrit qui ressemble à une sauvegarde de production.</p>
-<hr>
-<h2 id="h--tests-réellement-exécutés">H — Tests réellement exécutés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<div class="tablewrap"><table><thead><tr>
-<th>Commande</th>
-<th>Résultat exact</th>
-</tr></thead><tbody>
-<tr>
-<td><code>npx tsc --noEmit</code></td>
-<td>0 erreur</td>
-</tr>
-<tr>
-<td><code>npm run lint</code></td>
-<td>0 erreur</td>
-</tr>
-<tr>
-<td><code>npm run verifier:memoire</code></td>
-<td>cohérente (8 fichiers)</td>
-</tr>
-<tr>
-<td><code>npx tsx scripts/test-mise-a-jour-role-db.ts</code></td>
-<td><strong>5/5</strong> — et <strong>3 échecs</strong> sur la source d'avant</td>
-</tr>
-<tr>
-<td>suites base (<code>npm test</code>)</td>
-<td><strong>224/224</strong></td>
-</tr>
-<tr>
-<td>suites navigateur</td>
-<td><em>batterie en cours au moment d'écrire</em></td>
-</tr>
-<tr>
-<td><code>npm audit</code></td>
-<td>11 alertes (relevé, non corrigé)</td>
-</tr>
-</tbody></table></div>
+<p>Aucun fournisseur n'est déclaré dans le dépôt. <strong>NON VÉRIFIABLE DEPUIS LE DÉPÔT.</strong></p>
 <hr>
 <h2 id="i--régressions-rencontrées-pendant-ce-lot">I — Régressions rencontrées pendant ce lot</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Aucune du fait de M12.</strong> Pour mémoire, celles rencontrées en fermant le Lot 2B juste avant, toutes dans les SUITES et jamais dans le produit : sept contrôles qui attendaient un délai plutôt qu'un signal, ou une formulation plutôt qu'une règle. Détail dans <code>CHANGELOG.md</code> du 25 août.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Rattrapée par</th>
+</tr></thead><tbody>
+<tr>
+<td><code>INSERT</code> borné par colonne → 48 suites rouges</td>
+<td>la batterie</td>
+</tr>
+<tr>
+<td><code>returning()</code> nu → 3 suites rouges</td>
+<td>la batterie</td>
+</tr>
+<tr>
+<td>une sonde qui annonçait « la coupure tient » sans jouer l'attaque</td>
+<td>la relecture de son propre ordre de gestes</td>
+</tr>
+<tr>
+<td><code>require()</code> dans une suite, devenu erreur avec le lint de Next 16.3</td>
+<td>le lint</td>
+</tr>
+</tbody></table></div>
 <hr>
 <h2 id="j--fichiers-et-migrations">J — Fichiers et migrations</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<div class="tablewrap"><table><thead><tr>
-<th>Fichier</th>
-<th>Nature</th>
-</tr></thead><tbody>
-<tr>
-<td><code>scripts/test-mise-a-jour-role-db.ts</code></td>
-<td><strong>créé</strong> — 5 vérifications</td>
-</tr>
-<tr>
-<td><code>src/app/reglages/actions.ts</code></td>
-<td>rôle propriétaire + <code>estBancDEssai()</code></td>
-</tr>
-<tr>
-<td><code>src/app/reglages/page.tsx</code></td>
-<td>bouton masqué pour un membre, <code>estBancDEssai()</code></td>
-</tr>
-<tr>
-<td><code>src/server/version-executee.ts</code></td>
-<td><code>estBancDEssai()</code></td>
-</tr>
-<tr>
-<td><code>CHANGELOG.md</code>, <code>docs/lot-3-securite-lecture.md</code></td>
-<td>mémoire du dépôt</td>
-</tr>
-</tbody></table></div>
-<p><strong>Aucune migration.</strong></p>
+<p><strong>Migration :</strong> <code>drizzle/0064_secret_authentification.sql</code> (la seule).</p>
+<p><strong>Créés :</strong> <code>src/server/secret-authentification.ts</code>, <code>src/lib/identite-session.ts</code>, <code>scripts/test-mise-a-jour-role-db.ts</code>, <code>scripts/test-secret-authentification-db.ts</code>, <code>scripts/test-identite-session.ts</code>, <code>scripts/test-coupure-sessions-e2e.ts</code>, <code>scripts/sonde-jeton-session.mts</code>.</p>
+<p><strong>Modifiés :</strong> <code>src/auth.ts</code>, <code>src/auth.config.ts</code>, <code>src/server/session-ctx.ts</code>, <code>src/types/next-auth.d.ts</code>, <code>src/app/reglages/actions.ts</code>, <code>src/app/reglages/page.tsx</code>, <code>src/server/version-executee.ts</code>, <code>src/server/repositories/compte.ts</code>, <code>src/server/repositories/entreprises.ts</code>, <code>package.json</code>, plus trois suites adaptées.</p>
 <hr>
 <h2 id="k--reste-à-faire">K — Reste à faire</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
-<li><strong>M10</strong> — monter Next manuellement, batterie complète, <code>npm audit</code> après ;</li>
-<li><strong>M9</strong> — le vrai sujet : <code>REVOKE</code> de colonne + fonction verrouillée, avec les neuf tests négatifs demandés, <strong>joués sous <code>atlas_app</code></strong> ;</li>
-<li><strong>M11</strong> — résoudre d'abord la liaison preuve ↔ session, puis la liste exacte des opérations sensibles, puis coder ;</li>
-<li><strong>F1, F2, F4, F5, F7, F8, F9, F11, F12</strong> — à instruire ; <strong>F13</strong> à ajouter ;</li>
-<li><strong>Audio</strong> — étudier la signature, ou laisser ouvert et le dire ;</li>
-<li><strong>Sauvegardes</strong> — rien à coder.</li>
+<li><strong>M11</strong> — la preuve récente de 10 minutes et les quatre gestes ;</li>
+<li>le <strong>libellé</strong> de « me déconnecter partout », qui promet trop ;</li>
+<li><strong>F1, F2, F4, F5, F8, F9, F11, F12</strong> à instruire ; <strong>F13</strong> à ajouter ;</li>
+<li><strong>Audio</strong> — signature légère, ou point laissé ouvert et dit comme tel ;</li>
+<li><strong>Sauvegardes</strong> — rien à coder tant que l'hébergement n'est pas choisi.</li>
 </ol>
 <hr>
 <h2 id="verdict">Verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>LOT 3 NON VALIDÉ — parce qu'il n'est pas terminé.</strong></p>
-<p>Ce n'est pas un échec : c'est l'état réel après le premier des sept points. M12 est fait, prouvé rouge sur l'ancien code, et vert sur le neuf. Le reste n'est pas commencé, et l'annoncer autrement serait exactement ce que le brief interdit.</p>
+<p><strong>LOT 3 PARTIELLEMENT VALIDÉ.</strong></p>
+<p>Trois points sur sept sont clos et éprouvés, plus une vulnérabilité hors périmètre trouvée, reproduite et fermée. M11 a franchi son verrou. Le reste n'est pas commencé, et l'annoncer autrement serait transformer un « à faire » en « fait ».</p>
 </main>
 </body>
 </html>

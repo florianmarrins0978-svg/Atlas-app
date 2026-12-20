@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
-import { jourIso } from "@/lib/jour";
-import { jourComplet, jourEnMots } from "@/lib/pour-mon-comptable";
+import { jourEtMois, jourIso } from "@/lib/jour";
+import { periodeDuDossier } from "@/lib/acces-comptable";
 import { comptableDeLaSession } from "@/server/repositories/acces-comptables";
 import { dossierAVerifierAuCabinet } from "@/server/repositories/verification-comptable";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
@@ -41,13 +41,13 @@ export default async function VerifierAuCabinet({ params }: { params: Promise<{ 
     <Verification
       porte={{ par: "cabinet", acces, dossier: dossierId, email: dossier.email }}
       titre={`Dossier justifié, ${dossier.entreprise}`}
-      periode={`Du ${jourComplet(dossier.du)} au ${jourComplet(dossier.au)}`}
-      quand={`Arrêté le ${jourEnMots(jourIso(dossier.arreteLe))}`}
+      periode={periodeDuDossier(dossier)}
+      quand={`Arrêté le ${jourEtMois(jourIso(dossier.arreteLe))}`}
       entreprise={dossier.entreprise}
       lignes={lignesAVerifier(dossier.lignes)}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
       attestation={attestationAffichee(dossier.attestation)}
-      renvoye={dossier.retour ? `Renvoyé le ${jourEnMots(jourIso(dossier.retour.renvoyeLe))}.` : null}
+      renvoye={dossier.retour ? `Renvoyé le ${jourEtMois(jourIso(dossier.retour.renvoyeLe))}.` : null}
       fermer={`/comptable/clients/${acces}#dossier-${dossierId}`}
     />
   );

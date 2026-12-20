@@ -1,17 +1,23 @@
 import assert from "node:assert/strict";
 import {
+  accentLisible,
   ALLURE_PAR_DEFAUT,
+  CONTRASTE_ACCENT_MINIMAL,
   couleurNettoyee,
   encreSurFond,
+  fondClair,
   estLAllureParDefaut,
   LOGO_HAUTEUR,
   LOGO_LARGEUR_MAX,
   normaliserAllure,
   refusDuLogo,
   taillePourLogo,
+  TEINTES_ACCENT,
+  TEINTES_FOND,
   TYPOGRAPHIES,
   typographieDe,
 } from "../src/lib/allure-documents";
+import { contraste, lumiere } from "../src/lib/chartes";
 import { couleursDocument } from "../src/lib/design-tokens";
 
 /**
@@ -134,6 +140,75 @@ cas("l'encre suit le fond — clair sur sombre, sombre sur clair", () => {
     assert.ok(lisible(fond, encre), `encre illisible sur ${fond}`);
     assert.ok(lisible(fond, encreDouce), `encre douce illisible sur ${fond}`);
   }
+});
+
+cas("l'encre choisie est toujours la plus lisible des deux, mesurée comme tout contraste de Cause", () => {
+  // **Une seule mesure du « clair »** : le contraste des chartes (`contraste`).
+  // L'ancienne règle pesait les couleurs à sa façon, et donnait l'encre claire
+  // sur un vert vif (#00ee00, contraste 1,2) ou sur un gris moyen : un devis
+  // dont il ne lirait que la moitié. Le papier d'une photo s'en sert aussi
+  // (`lire-allure-devis.ts`), comme le sens où l'accent se corrige.
+  const encres = [encreSurFond("#ffffff").encre, encreSurFond("#000000").encre];
+  for (const fond of ["#ffffff", "#faf9f5", "#ece9e1", "#e8e8e6", "#f2ece0", "#1c2b1c", "#000000",
+    "#6e2433", "#00ee00", "#20e020", "#808080", "#ff0000", "#ffcc00", "#4a90d9", "#767676"]) {
+    const { encre } = encreSurFond(fond);
+    const autre = encres.find((e) => e !== encre)!;
+    assert.ok(contraste(encre, fond) >= contraste(autre, fond),
+      `sur ${fond}, l'encre ${encre} (${contraste(encre, fond).toFixed(2)}) se lit moins que ${autre} (${contraste(autre, fond).toFixed(2)})`);
+    assert.equal(fondClair(fond), encre === encreSurFond("#ffffff").encre, `${fond} : « clair » et l'encre ne s'accordent pas`);
+  }
+  for (const fond of ["#ffffff", "#faf9f5", "#ece9e1", "#e8e8e6", "#f2ece0"]) assert.equal(fondClair(fond), true, `${fond} devrait être clair`);
+  for (const fond of ["#1c2b1c", "#000000", "#6e2433"]) assert.equal(fondClair(fond), false, `${fond} devrait être sombre`);
+});
+
+cas("les paires que Cause propose ne bougent jamais, et une paire plus pâle se corrige", () => {
+  // **Le seuil ne se choisit pas** : c'est le plus faible contraste des paires
+  // que l'écran offre (le doré sur le gris clair, 2,5). Un seuil plus haut
+  // foncerait le doré qu'il a gardé ; plus bas, il laisserait passer pire que
+  // tout ce qu'il voit.
+  for (const f of TEINTES_FOND) {
+    for (const a of TEINTES_ACCENT) {
+      assert.equal(accentLisible(a.teinte, f.teinte), a.teinte, `${a.nom} sur ${f.nom} a bougé`);
+    }
+  }
+  const dore = TEINTES_ACCENT[0]!.teinte;
+  assert.ok(contraste(dore, ALLURE_PAR_DEFAUT.fond) < 3, "le doré de tous ses devis passerait sous un seuil de 3");
+  const plusPale = "#d4b27a";
+  assert.ok(contraste(plusPale, "#e8e8e6") < CONTRASTE_ACCENT_MINIMAL, "l'essai doit partir d'une paire plus pâle que les proposées");
+  assert.notEqual(accentLisible(plusPale, "#e8e8e6"), plusPale, "une paire plus pâle que toutes les proposées n'est pas corrigée");
+});
+
+cas("tout accent se lit sur tout fond, même du blanc sur du blanc", () => {
+  // **La règle qui décale les signaux s'arrêtait au premier pas** quand la
+  // couleur de départ était déjà au bout (blanc, noir) : un accent blanc lu sur
+  // une photo restait blanc sur sa page, sans un mot (`detacher`, `chartes.ts`).
+  const fonds = ["#ffffff", "#faf9f5", "#ece9e1", "#1c2b1c", "#000000", "#00ee00", "#20e020", "#808080", "#ff0000", "#ffcc00", "#4a90d9"];
+  const accents = ["#ffffff", "#000000", "#fefefe", "#010101", "#c9a45c", "#f2dc9a", "#b98b47", "#2f3b2f", "#6e2433", "#1c1c1a", "#00ee00", "#ff0000"];
+  for (const f of fonds) {
+    for (const a of accents) {
+      const lu = accentLisible(a, f);
+      assert.ok(contraste(lu, f) >= CONTRASTE_ACCENT_MINIMAL,
+        `${a} sur ${f} rend ${lu}, contraste ${contraste(lu, f).toFixed(2)}`);
+    }
+  }
+});
+
+cas("un accent illisible se fonce sur un fond clair, s'éclaircit sur un sombre, et garde sa teinte", () => {
+  // 13 à 14 accents sur 25 documents lus se perdaient sur leur fond
+  // (`docs/essais-photo-reprend-le-logo.md` §5) : l'accent écrit « CLIENT »
+  // et « LIEU DES TRAVAUX » (`document-commun.ts`), qui disparaissaient du devis.
+  const pale = "#f2dc9a";
+  const fonce = accentLisible(pale, "#ffffff");
+  assert.notEqual(fonce, pale);
+  assert.ok(contraste(fonce, "#ffffff") >= CONTRASTE_ACCENT_MINIMAL, `${fonce} reste illisible`);
+  assert.ok(lumiere(fonce) < lumiere(pale), `${fonce} n'est pas plus foncé que ${pale}`);
+  const [r, v, b] = [1, 3, 5].map((i) => parseInt(fonce.slice(i, i + 2), 16));
+  assert.ok(r > v && v > b, `${fonce} a perdu sa teinte dorée`);
+
+  const sombre = "#2f3b2f";
+  const eclairci = accentLisible(sombre, "#1c2b1c");
+  assert.ok(contraste(eclairci, "#1c2b1c") >= CONTRASTE_ACCENT_MINIMAL, `${eclairci} reste illisible`);
+  assert.ok(lumiere(eclairci) > lumiere(sombre), `${eclairci} n'est pas plus clair que ${sombre}`);
 });
 
 cas("un logo dans un format que le PDF ne sait pas embarquer est refusé", () => {

@@ -1,4 +1,4 @@
-import { jourIso } from "./jour";
+import { jourIso, moisEtAnnee } from "./jour";
 
 /**
  * Une date au format `AAAA-MM-JJ`.
@@ -92,13 +92,12 @@ export function moisPrecedent(m: MoisAffiche): MoisAffiche {
   return m.mois === 1 ? { annee: m.annee - 1, mois: 12 } : { annee: m.annee, mois: m.mois - 1 };
 }
 
-/** « août 2026 ». L'année est toujours écrite : on navigue à dix-huit mois. */
+/**
+ * « août 2026 ». L'année est toujours écrite : on navigue à dix-huit mois. Le
+ * mois de ce calendrier va de 1 à 12, celui d'une grille de 0 à 11.
+ */
 export function libelleMois(m: MoisAffiche): string {
-  return new Date(Date.UTC(m.annee, m.mois - 1, 1)).toLocaleDateString("fr-FR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return moisEtAnnee({ annee: m.annee, mois: m.mois - 1 });
 }
 
 /** Le mois est-il compris entre celui de `debut` et celui de `fin` ? */

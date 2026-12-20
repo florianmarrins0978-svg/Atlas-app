@@ -10,6 +10,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { devices } from "playwright";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { jourDuPatron } from "./_jour-e2e";
 import { Pool } from "pg";
 import { mkdirSync } from "node:fs";
 
@@ -40,7 +41,7 @@ async function main() {
 
   // Un chantier d'une DEMI-JOURNÉE, posé l'APRÈS-MIDI : c'est le cas où une
   // inversion se verrait — le mot lu et la pastille allumée doivent s'accorder.
-  const jour = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const jour = jourDuPatron(-3);
   await pool.query(
     `UPDATE chantiers SET date_planifiee = $2, creneau_debut = 'apres_midi',
         duree_demi_journees = 1, devis_envoye_at = now()
@@ -69,7 +70,7 @@ async function main() {
   console.log("EN BASE  :", rows[0]);
 
   // Puis on touche un jour d'accueil, et l'on regarde les mots offerts.
-  const accueil = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  const accueil = jourDuPatron(-10);
   await page.click(`[data-atlas="grille-mois"] [data-jour="${accueil}"]`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OU}/3-le-jour-touche.png`, fullPage: true });

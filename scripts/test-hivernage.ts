@@ -155,7 +155,7 @@ essai("fait cette saison : « Hiverné le 12 novembre »", () => {
     le: "2026-11-12",
   });
   assert.equal(phraseDuFait("2026-11-12"), "Hiverné le 12 novembre");
-  assert.equal(phraseDuFait("2026-12-01"), "Hiverné le 1er décembre");
+  assert.equal(phraseDuFait("2026-12-01"), "Hiverné le 1ᵉʳ décembre");
 });
 
 console.log("Le prévu");

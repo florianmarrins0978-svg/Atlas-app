@@ -213,6 +213,38 @@ async function main() {
       );
     });
 
+    // **« -5 » heures ne devient plus 5** (le défaut relevé le 19 décembre
+    // 2026, sa demande « fais-moi les petits défauts relevés ») : la lecture de
+    // la quantité retirait tout ce qui n'est pas chiffre, signe compris, et la
+    // ligne partait à 5 heures sans un mot.
+    await cas("un partenaire à l'heure : « -5 » ne se lit pas 5, le bouton s'éteint et rien ne part", async () => {
+      const avant = (await lignesMO()).length;
+      await ouvrir();
+      await page.click('[data-atlas="mo-partenaires"]');
+      await page.click(`[data-atlas="mo-prix-${prixElagage}"]`);
+      await page.fill('[data-atlas="mo-quantite"]', "-5");
+      assert.equal(await texte('[data-atlas="mo-calcul"]'), "Écrivez une quantité au-dessus de zéro.");
+      assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "le bouton ajoute « -5 » heures");
+      // Quittée, la case refusée ne garde pas « -5 » : elle reprend ce qu'elle
+      // portait et la phrase vient à la place du calcul, comme le jour par
+      // homme (`useCaseQuiRefuse`, sa demande « refusé et pas affiché »).
+      await page.locator('[data-atlas="mo-quantite"]').blur();
+      assert.equal(await page.locator('[data-atlas="mo-quantite"]').inputValue(), "1", "la case garde « -5 » une fois quittée");
+      assert.equal(await texte('[data-atlas="mo-calcul"]'), "Une quantité ne se tape pas en négatif.");
+      assert.equal(await page.locator('[data-atlas="mo-valider"]').isDisabled(), true, "le bouton enregistre la quantité reprise, au doigt qui quitte la case");
+      await page.fill('[data-atlas="mo-quantite"]', "1/2");
+      assert.equal(await texte('[data-atlas="mo-calcul"]'), "Écrivez une quantité au-dessus de zéro.", "« 1/2 » se lit 12");
+      await page.locator('[data-atlas="mo-quantite"]').blur();
+      assert.equal(await texte('[data-atlas="mo-calcul"]'), "« 1/2 » n'est pas une quantité.");
+      assert.equal(await page.locator('[data-atlas="mo-quantite"]').inputValue(), "1");
+      // Un autre choix retire la phrase : le calcul qui change se montre.
+      await page.fill('[data-atlas="mo-marge"]', "36");
+      assert.match(await texte('[data-atlas="mo-calcul"]'), /^1 heure × 60 €/, "la phrase cache le calcul après un autre choix");
+      await page.locator('[data-atlas="feuille-mo"]').getByRole("button", { name: "Annuler", exact: true }).click();
+      await page.locator('[data-atlas="feuille-mo"]').waitFor({ state: "hidden" });
+      assert.equal((await lignesMO()).length, avant, "une ligne est partie");
+    });
+
     await cas("la croix ramène à son équipe, et un tarif effacé met SA ligne À CHIFFRER, jamais à zéro", async () => {
       await ouvrir();
       await page.click('[data-atlas="mo-partenaires"]');

@@ -3,15 +3,18 @@ import Decimal from "decimal.js";
 import { lignesDuPapier, quantiteLisible, tauxCourt } from "../src/lib/lignes-du-papier";
 import { uniteDeLaLigne } from "../src/lib/unite-de-ligne";
 import {
+  empreinteDesReglements,
   estAcquittee,
   libelleReglement,
-  montantAcompteDuDevis,
+  acomptesACocher,
+  montantDuReglementRecu,
   netAPayer,
   nomAcompte,
   phraseMontantsVerses,
   refusDuReglementRecu,
   tamponAcquittee,
   type ReglementRecu,
+  refusDeLAcompteNote,
 } from "../src/lib/acomptes-facture";
 import { lignesConditionsFacture, lireConditions } from "../src/lib/conditions-documents";
 import { echeancierDevis, modeDeReglement } from "../src/lib/acomptes-devis";
@@ -118,36 +121,73 @@ async function main() {
   console.log("\n=== Les acomptes reçus sur la facture ===\n");
 
   const DEVIS_ACOMPTES = [{ rang: 1, tauxCumule: "30" }, { rang: 2, tauxCumule: "50" }];
-  const cheque: ReglementRecu = { date: "2026-09-02", montant: "522.23", moyen: "cheque", numero: "1806028", solde: false, libelle: null };
-  const virement: ReglementRecu = { date: "2026-09-14", montant: "25.00", moyen: "virement", numero: null, solde: false, libelle: null };
+  const cheque: ReglementRecu = { date: "2026-09-02", montant: "522.23", moyen: "cheque", numero: "1806028", solde: false, libelle: null, acompteRang: 1 };
+  const virement: ReglementRecu = { date: "2026-09-14", montant: "25.00", moyen: "virement", numero: null, solde: false, libelle: null, acompteRang: null };
 
-  await cas("le rang dit le taux du devis : « Acompte 30 % », « Acompte 50 % », puis « Acompte »", () => {
-    const trois = [cheque, virement, virement];
-    assert.equal(nomAcompte(trois, 0, DEVIS_ACOMPTES), "Acompte 30 %");
-    assert.equal(nomAcompte(trois, 1, DEVIS_ACOMPTES), "Acompte 50 %");
-    assert.equal(nomAcompte(trois, 2, DEVIS_ACOMPTES), "Acompte");
+  await cas("l'acompte qu'il EST dit son nom : « Acompte 30 % », « Acompte 50 % », puis « Acompte »", () => {
+    assert.equal(nomAcompte(cheque, DEVIS_ACOMPTES), "Acompte 30 %");
+    assert.equal(nomAcompte({ ...virement, acompteRang: 2 }, DEVIS_ACOMPTES), "Acompte 50 %");
+    assert.equal(nomAcompte(virement, DEVIS_ACOMPTES), "Acompte");
     // **Le solde posé par l'interrupteur s'écrit « Solde »** — sa correction du
     // 9 octobre 2026 : *« corrige l'acompte alors que c'est le solde »*.
-    assert.equal(nomAcompte([cheque, { ...virement, solde: true }], 1, DEVIS_ACOMPTES), "Solde");
+    assert.equal(nomAcompte({ ...virement, solde: true }, DEVIS_ACOMPTES), "Solde");
     // **Et les acomptes déjà versés GARDENT leur nom** — sa précision du même
     // soir : *« lorsque le client paye les acomptes ça doit rester affiché
     // acompte ; quand on clique sur acquitté et qu'il a déjà versé deux
     // acomptes, le dernier versement c'est un solde, mais faut pouvoir
     // différencier »*.
-    const deuxAcomptesPuisSolde = [cheque, virement, { ...virement, solde: true }];
+    const deuxAcomptesPuisSolde = [cheque, { ...virement, acompteRang: 2 }, { ...virement, solde: true }];
     assert.deepEqual(
-      deuxAcomptesPuisSolde.map((_, i) => nomAcompte(deuxAcomptesPuisSolde, i, DEVIS_ACOMPTES)),
+      deuxAcomptesPuisSolde.map((g) => nomAcompte(g, DEVIS_ACOMPTES)),
       ["Acompte 30 %", "Acompte 50 %", "Solde"]
     );
     // Sans acompte sur le devis : « Acompte » tout court.
-    assert.equal(nomAcompte([cheque], 0, []), "Acompte");
+    assert.equal(nomAcompte(cheque, []), "Acompte");
   });
 
-  await cas("le deuxième acompte se propose d'office : ce que le devis prévoyait à ce rang", () => {
+  // **La racine de ce lot** (sa demande du 17 décembre 2026) : le nom se lisait
+  // sur la PLACE dans la liste. Le premier acompte décoché, le second prenait
+  // son nom et son taux : « Acompte 30 % » sur 348,16 € d'un acompte de 50 %.
+  await cas("le premier acompte décoché, le second garde SON nom", () => {
+    const seulLeSecond = [{ ...cheque, montant: "348.16", acompteRang: 2 }];
+    assert.equal(nomAcompte(seulLeSecond[0], DEVIS_ACOMPTES), "Acompte 50 %");
+  });
+
+  await cas("les acomptes du devis arrivent décochés, chacun à ce que le devis prévoyait", () => {
     const promesse = { acomptes: DEVIS_ACOMPTES, totalTtc: "1740.78" };
-    assert.equal(montantAcompteDuDevis(0, promesse), "522.23");
-    assert.equal(montantAcompteDuDevis(1, promesse), "348.16");
-    assert.equal(montantAcompteDuDevis(2, promesse), null);
+    assert.deepEqual(acomptesACocher(promesse, "1740.78", []), [
+      { rang: 1, nom: "Acompte 30 %", moment: "à la signature", montant: "522.23" },
+      { rang: 2, nom: "Acompte 50 %", moment: "à mi-parcours", montant: "348.16" },
+    ]);
+    // Coché, il quitte la liste ; l'autre reste.
+    assert.deepEqual(acomptesACocher(promesse, "1740.78", [cheque]).map((a) => a.rang), [2]);
+    // Décochés, ils ne retirent rien au net à payer.
+    assert.equal(netAPayer("1740.78", []), "1740.78");
+    // Ce qui ne tient plus dans le reste ne se propose plus : la facture
+    // acquittée autrement, plus rien n'est attendu.
+    const toutRecu = [{ ...virement, montant: "1740.78", solde: true }];
+    assert.deepEqual(acomptesACocher(promesse, "1740.78", toutRecu), []);
+    // Reste 440,78 € : l'acompte de 522,23 € n'y tient plus, celui de 348,16 € oui.
+    assert.deepEqual(acomptesACocher(promesse, "1740.78", [{ ...virement, montant: "1300.00" }]).map((a) => a.rang), [2]);
+  });
+
+  // « La B » du 20 décembre 2026 : l'acompte à cocher d'un quatrième porte
+  // le mot écrit sur le devis, pas un moment des trois premiers.
+  await cas("le quatrième acompte arrive à cocher avec son mot", () => {
+    const acomptes = [...DEVIS_ACOMPTES, { rang: 3, tauxCumule: "75" }, { rang: 4, tauxCumule: "90", moment: "à la pose des fenêtres" }];
+    const quatrieme = acomptesACocher({ acomptes, totalTtc: "1740.78" }, "1740.78", []).find((a) => a.rang === 4);
+    assert.deepEqual(quatrieme, { rang: 4, nom: "Acompte 90 %", moment: "à la pose des fenêtres", montant: "261.11" });
+  });
+
+  await cas("« Règlement reçu » propose ce qui reste, les acomptes décochés mis à part", () => {
+    const promesse = { acomptes: DEVIS_ACOMPTES, totalTtc: "1740.78" };
+    assert.equal(montantDuReglementRecu("1740.78", [], acomptesACocher(promesse, "1740.78", [])), "870.39");
+    assert.equal(montantDuReglementRecu("1740.78", [cheque], acomptesACocher(promesse, "1740.78", [cheque])), "870.39");
+    // Sans acompte au devis, tout le reste.
+    assert.equal(montantDuReglementRecu("1740.78", [], []), "1740.78");
+    // Rien d'autre n'est attendu que les acomptes : zéro, l'appui s'éteint.
+    const toutEnAcomptes = { acomptes: [{ rang: 1, tauxCumule: "100" }], totalTtc: "500.00" };
+    assert.equal(montantDuReglementRecu("500.00", [], acomptesACocher(toutEnAcomptes, "500.00", [])), "0.00");
   });
 
   await cas("« Montants versés » : le moyen, le numéro du chèque, la date, le montant — sans le mot acompte", () => {
@@ -165,7 +205,7 @@ async function main() {
     assert.equal(netAPayer("1740.78", [cheque, virement]), "1193.55");
     assert.equal(estAcquittee("1740.78", [cheque]), false);
     assert.equal(tamponAcquittee("1740.78", [cheque]), null);
-    const solde: ReglementRecu = { date: "2026-09-21", montant: "1218.55", moyen: "virement", numero: null, solde: true, libelle: null };
+    const solde: ReglementRecu = { date: "2026-09-21", montant: "1218.55", moyen: "virement", numero: null, solde: true, libelle: null, acompteRang: null };
     assert.equal(netAPayer("1740.78", [cheque, solde]), "0.00");
     assert.equal(tamponAcquittee("1740.78", [cheque, solde]), "Acquittée le 21/09/2026");
     // Une facture sans aucun règlement n'est pas acquittée, même à zéro.
@@ -176,8 +216,31 @@ async function main() {
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "0" }), "Le montant reçu doit être un nombre positif.");
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "", montant: "10" }), "La date du règlement manque, ou n'est pas une date.");
     assert.match(refusDuReglementRecu("1740.78", [cheque], { date: "2026-09-14", montant: "2000" }) ?? "", /Il ne reste que 1 218,55/);
+    // Lu par la règle des montants (vague 2 des doublons, 17 décembre 2026) :
+    // le dépôt écrit ce que le refus a lu, au centime.
+    for (const montant of ["1e3", "0x10", "12/03"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), `« ${montant} » n'est pas un montant.`);
+    }
+    // Arrondi au centime, il vaut zéro : la phrase du montant nul.
+    assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "0,004" }), "Le montant reçu doit être un nombre positif.");
+    // Sa réponse du 18 décembre 2026 : « un nombre négatif ne doit pas passer ».
+    // Il passait déjà pas ; il se disait « nombre positif », comme un montant vide.
+    assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "-50" }), "Un montant ne se tape pas en négatif.");
+    for (const montant of ["1 234,56", "8 €", "1.234,56"]) {
+      assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant }), null, `« ${montant} »`);
+    }
     // Et un acompte daté d'AVANT la facture est normal : c'est celui de la signature.
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "522,23" }), null);
+  });
+
+  // Sa réponse du 20 décembre 2026 : « les accompte ne doivent pas dépasser le devis ! ».
+  await cas("un acompte noté avant la facture ne dépasse pas le devis ; sans devis parti, seule sa saisie compte", () => {
+    const deja = [{ montant: "1218.55" }];
+    assert.equal(refusDeLAcompteNote("1740.78", deja, { date: "2026-09-14", montant: "522,23" }), null, "le reste exact passe");
+    assert.match(refusDeLAcompteNote("1740.78", deja, { date: "2026-09-14", montant: "522,24" }) ?? "", /^Il ne reste que 522,23\s€ à recevoir sur le devis\.$/);
+    assert.equal(refusDeLAcompteNote("1740.78", [], { date: "2026-09-14", montant: "0" }), "Le montant reçu doit être un nombre positif.");
+    assert.equal(refusDeLAcompteNote(null, deja, { date: "2026-09-14", montant: "99999" }), null);
+    assert.equal(refusDeLAcompteNote(null, [], { date: "", montant: "10" }), "La date du règlement manque, ou n'est pas une date.");
   });
 
   await cas("les conditions de la facture : le mode de règlement, les montants versés, les moyens — pas les pénalités, scellées au pied", () => {
@@ -190,7 +253,7 @@ async function main() {
       "Moyens de paiement acceptés : virement, chèque.",
     ]);
     // Sans devis : la phrase du réglage.
-    assert.equal(lignesConditionsFacture(c, null, null)[0], "Mode de règlement : 30 % à la commande, solde à réception de la facture.");
+    assert.equal(lignesConditionsFacture(c, null, null)[0], "Mode de règlement : 30 % à la signature, solde à réception de la facture.");
   });
 
   console.log("\n=== Le papier, sur les deux pièces ===\n");
@@ -202,7 +265,8 @@ async function main() {
     dateEcheance: "2026-09-14",
     numeroDevis: "D2026-000014",
     acomptesDuDevis: DEVIS_ACOMPTES,
-    reglements: [cheque, virement],
+    // Le virement EST le deuxième acompte du devis : son nom vient de son rang.
+    reglements: [cheque, { ...virement, acompteRang: 2 }],
     titre: "Aménagement du jardin",
   };
 
@@ -297,14 +361,32 @@ async function main() {
     assert.ok(tout.includes("main d’œuvre TTC : 495,00"), `la main d'œuvre TTC n'est pas au taux de ses lignes : ${tout.slice(-400)}`);
   });
 
+  await cas("la main d'œuvre TTC suit la règle des totaux : HT remisé arrondi, puis la TVA (vague 2 des doublons)", async () => {
+    // 99,99 € remisés de 7 % : 92,99 € HT, 5,11 € de TVA à 5,5 %, 98,10 €.
+    // Calculée d'un trait à pleine précision, elle disait 98,11 € : un centime
+    // de plus que la règle qui fait les totaux du même papier.
+    const aCinq = FACTURE.lignes.map((l) => ({ ...l, tauxTva: "5.50" }));
+    const { trace } = await composerFacturePdf({ ...FACTURE, lignes: aCinq, mainDoeuvreHt: "99.99", reductionPourcent: "7", reductionMontant: null });
+    const tout = trace.textes.map((t) => t.contenu).join(" ");
+    assert.ok(tout.includes("main d’œuvre TTC : 98,10"), `la main d'œuvre TTC ne suit pas la règle des totaux : ${tout.slice(-300)}`);
+  });
+
   await cas("acquittée : le tampon, et le net à zéro", async () => {
-    const solde: ReglementRecu = { date: "2026-09-21", montant: "1193.55", moyen: "virement", numero: null, solde: true, libelle: null };
+    const solde: ReglementRecu = { date: "2026-09-21", montant: "1193.55", moyen: "virement", numero: null, solde: true, libelle: null, acompteRang: null };
     const { trace } = await composerFacturePdf({ ...FACTURE, reglements: [cheque, virement, solde] });
     const textes = trace.textes.map((t) => t.contenu);
     assert.ok(textes.includes("ACQUITTÉE LE 21/09/2026"), `le tampon manque : ${textes.filter((t) => t.includes("ACQUITT")).join("|")}`);
     assert.equal(textes.filter((t) => t === "Solde").length, 1, "le solde ne s'écrit pas « Solde » sur le papier");
     const net = trace.textes.findIndex((t) => t.contenu === "Net à payer");
     assert.equal(trace.textes[net + 1]?.contenu, "0,00 €");
+  });
+
+  // Le nom imprimé vient du rang de l'acompte (`nomAcompte`) : le même jour,
+  // le même montant et le même moyen, sans rang, s'impriment « Acompte ». Un
+  // exemplaire acquitté archivé avec « Acompte 30 % » ne resert pas.
+  await cas("l'empreinte de l'exemplaire acquitté change avec le rang, qui change le nom imprimé", async () => {
+    assert.notEqual(empreinteDesReglements([cheque]), empreinteDesReglements([{ ...cheque, acompteRang: null }]));
+    assert.equal(empreinteDesReglements([cheque, virement]), empreinteDesReglements([virement, cheque]), "l'ordre de lecture change l'empreinte");
   });
 
   await cas("les deux pièces partagent la feuille : mêmes colonnes, aux mêmes abscisses", async () => {

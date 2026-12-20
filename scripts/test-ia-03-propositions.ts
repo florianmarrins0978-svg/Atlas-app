@@ -5,12 +5,19 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as prestationsRepo from "../src/server/repositories/prestations";
 import * as materielRepo from "../src/server/repositories/materiel";
 import { poserQuestion } from "../src/server/ai/services/assistant-service";
-import { appliquerPropositionsAction } from "../src/app/chantiers/[id]/informations/actions";
+import {
+  appliquerPropositionsAction,
+  enregistrerBrouillonAction,
+  confirmerBrouillonAction,
+} from "../src/app/chantiers/[id]/informations/actions";
+import { enregistrerGeneration } from "../src/server/repositories/brouillons-informations";
+import { brouillonVide } from "../src/server/ai/schemas/extraction";
 import { enregistrerPropositions } from "../src/server/repositories/propositions-ia";
 import type { ActionProposee } from "../src/server/ai/propositions";
 import type { Ctx } from "../src/server/repositories/context";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
+import { joursDictes } from "../src/lib/disponibilites";
 
 // Remédiation bugs 2/3 : la confirmation ne prend plus des objets de
 // proposition en clair, mais des identifiants de propositions déjà
@@ -101,6 +108,40 @@ async function main() {
     assert.equal(resultats[0].statut, "appliquee");
     const liste = await prestationsRepo.listerPrestations(A, chantier.id);
     assert.ok(liste.some((p) => p.libelle === "Élagage chêne"));
+  });
+
+  // Sa décision du 20 décembre 2026 : « 15 jours (2 semaines) c'est 10 jours ».
+  // L'assistant recopie ses mots ; la durée enregistrée se lit dix jours.
+  await test("Durée confirmée « quinze jours » : dix jours de travail, pas quinze", async () => {
+    const proposition: ActionProposee = {
+      type: "modifier_duree",
+      description: "Modifier la durée : quinze jours",
+      donnees: { nouvelleDuree: "quinze jours" },
+    };
+    const { resultats } = await appliquerViaPropositions(A, chantier.id, [proposition]);
+    assert.equal(resultats[0].statut, "appliquee");
+    const apres = await chantiersRepo.getChantier(A, chantier.id);
+    assert.equal(joursDictes(apres?.dureePrevue), 10, `durée enregistrée : ${apres?.dureePrevue}`);
+  });
+
+  // **La case « Durée » du brouillon est une entrée de ses mots**, comme la
+  // dictée : « 15 jours » tapé là vaut deux semaines (sa décision du 20 décembre
+  // 2026), « 15 jours de travail » quinze.
+  await test("Durée tapée dans le brouillon : « 15 jours » compte dix jours à la confirmation", async () => {
+    const tapes = [
+      ["15 jours", 10],
+      ["15 jours de travail", 15],
+    ] as const;
+    for (const [tape, jours] of tapes) {
+      const autre = await chantiersRepo.creerChantier(A, { nom: `Brouillon tapé ${tape}` });
+      await enregistrerGeneration(A, autre.id, { ...brouillonVide(), dureePrevue: "2 jours" }, "Deux jours.", "litterale");
+      const corrige = await enregistrerBrouillonAction(autre.id, { ...brouillonVide(), dureePrevue: tape });
+      assert.ok(corrige.succes, "la correction du brouillon a été refusée");
+      const confirme = await confirmerBrouillonAction(autre.id);
+      assert.ok(confirme.succes, `la confirmation a été refusée : ${JSON.stringify(confirme)}`);
+      const apres = await chantiersRepo.getChantier(A, autre.id);
+      assert.equal(joursDictes(apres?.dureePrevue), jours, `« ${tape} » enregistré : ${apres?.dureePrevue}`);
+    }
   });
 
   // --- Filtrage des éléments décochés / application partielle ---

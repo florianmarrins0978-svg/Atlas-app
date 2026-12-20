@@ -8,6 +8,7 @@ import { exporterEntreprise, type ExportEntreprise } from "@/server/repositories
 import { ecrireArchiveZip, type EntreeArchive } from "@/lib/archive-zip";
 import { lireObjet } from "@/server/storage";
 import { nomFichierSauvegarde } from "@/lib/nom-sauvegarde";
+import { enTetesDeRemise } from "@/lib/remise-de-fichier";
 
 // « Télécharger mes données » — voir TODO.md §0.
 //
@@ -169,8 +170,7 @@ export async function GET() {
 
   return new NextResponse(flux, {
     headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="${nomFichier}"`,
+      ...enTetesDeRemise({ telecharger: true, nom: nomFichier, type: "application/zip" }),
       "Cache-Control": "no-store",
     },
   });

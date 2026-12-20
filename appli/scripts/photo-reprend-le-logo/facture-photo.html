@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- La facture que la planche fait « photographier » : INVENTÉE, au nom
+     d'Atelier Démo, dans la forme de celle qu'il a photographiée le
+     16 décembre 2026 (logo dessiné en grand au milieu, le même en pâle derrière
+     le tableau, noir sur blanc, police de Word). Aucun nom, adresse ni IBAN
+     réels : le dépôt est public. -->
+<html lang="fr"><head><meta charset="utf-8"><style>
+@font-face { font-family: Carlito; src: url("file:///usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf"); }
+@font-face { font-family: Carlito; font-weight: 700; src: url("file:///usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf"); }
+html, body { margin: 0; background: #2c2c30; }
+.ecran { width: 1290px; height: 2796px; display: flex; align-items: center; justify-content: center; }
+.page { position: relative; width: 1290px; height: 1825px; background: #fff; font-family: Carlito, sans-serif; color: #111; font-size: 27px; overflow: hidden; }
+.fond { position: absolute; left: 150px; top: 760px; width: 990px; opacity: 0.13; }
+.date { position: absolute; right: 150px; top: 54px; }
+.logo { position: absolute; left: 395px; top: 120px; width: 500px; }
+.client { position: absolute; left: 735px; top: 450px; line-height: 1.3; font-size: 31px; }
+.numero { position: absolute; left: 62px; top: 628px; font-size: 29px; }
+table { position: absolute; border-collapse: collapse; }
+.lignes { left: 62px; top: 672px; width: 1128px; }
+.lignes th { font-weight: 400; font-size: 31px; height: 56px; }
+.lignes td { height: 94px; font-size: 25px; }
+.lignes th, .lignes td { border: 3px solid #111; text-align: center; }
+.lignes td:first-child { text-align: left; padding-left: 6px; }
+.lignes td:last-child { text-align: right; padding-right: 10px; }
+.totaux { left: 754px; top: 830px; width: 436px; font-size: 27px; }
+.totaux td { border: 3px solid #111; padding: 0 6px; height: 32px; }
+.totaux td:last-child { text-align: right; }
+.reglement { position: absolute; left: 62px; top: 1110px; text-decoration: underline; font-size: 29px; }
+.banque { position: absolute; left: 62px; top: 1228px; line-height: 1.35; }
+.banque b { text-decoration: underline; }
+.pied { position: absolute; left: 0; right: 0; top: 1555px; text-align: center; line-height: 1.3; font-size: 24px; }
+</style></head><body><div class="ecran"><div class="page">
+<img class="fond" src="logo-photo.svg" alt="">
+<div class="date">Nantes, le 2 décembre 2026</div>
+<img class="logo" src="logo-photo.svg" alt="">
+<div class="client">Mme Exemple<br>8 allée de l'Essai<br>44000 Nantes</div>
+<div class="numero">Facture n° 2026-0047</div>
+<table class="lignes"><tr><th style="width:44%">Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Prix HT</th></tr>
+<tr><td>Taille de haie et évacuation des déchets</td><td>1</td><td>Forfait</td><td>640,00 €</td></tr></table>
+<table class="totaux"><tr><td>Total HT</td><td>640,00 €</td></tr><tr><td>TVA 10%</td><td>64,00 €</td></tr><tr><td>Total TTC</td><td>704,00 €</td></tr></table>
+<div class="reglement">Règlement à réception de la facture</div>
+<div class="banque"><b>Coordonnées bancaires :</b><br>IBAN : FR76 0000 0000 0000 0000 0000 000<br>BIC : DEMOFRPPXXX</div>
+<div class="pied">Atelier Démo<br>10 rue des Artisans, Nantes<br>E-mail : contact@atelier-demo.fr<br>Tél : 02 40 00 00 00<br>SIRET 123 456 789 00012</div>
+</div></div></body></html>

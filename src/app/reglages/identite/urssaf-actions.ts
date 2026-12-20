@@ -6,6 +6,7 @@ import { delierLUrssaf, relierLUrssaf } from "@/server/repositories/avance-immed
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { logger } from "@/server/logger";
 import { jourIso } from "@/lib/jour";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * L'AVANCE IMMÉDIATE, depuis Mon entreprise (lot 3, migration 0180).
@@ -35,7 +36,9 @@ export async function relierLUrssafAction(saisie: {
   if (!limite.autorise) return { ok: false, raison: limite.message };
   try {
     const r = await relierLUrssaf(ctx, saisie);
-    return r.ok ? { ok: true, relieeLe: jourIso(new Date()) } : r;
+    if (!r.ok) return r;
+    declarerLEcriture();
+    return { ok: true, relieeLe: jourIso(new Date()) };
   } catch (erreur) {
     logger.error("Liaison avec l'Urssaf non enregistrée", { erreur: erreur instanceof Error ? erreur.name : "inconnue" });
     return { ok: false, raison: "La liaison n'a pas abouti. Réessayez." };
@@ -52,6 +55,7 @@ export async function delierLUrssafAction(): Promise<{ ok: true } | { ok: false;
   }
   try {
     await delierLUrssaf(ctx);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Liaison avec l'Urssaf non effacée", { erreur: erreur instanceof Error ? erreur.message : String(erreur) });

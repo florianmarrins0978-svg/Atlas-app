@@ -173,7 +173,7 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
     geste: "Touchez « J'ai vu » sous la carte.",
     reserve:
       "Un rappel revient après son délai si rien n'a bougé. " +
-      "Un contrôle de véhicule revient le lendemain de sa date limite s'il n'est pas passé, en rouge et sans « J'ai vu ».",
+      "Un contrôle de véhicule revient le jour de sa date limite s'il n'est pas passé, sans « J'ai vu », et rouge dès le lendemain.",
     source: NOTIFS,
     preuves: ["J&apos;ai vu", 'data-atlas="j-ai-vu"'],
     ailleurs: [{ source: "src/app/RappelsVehicules.tsx", preuves: ["J’ai vu", 'data-atlas="j-ai-vu-vehicule"', "r.vuPossible &&"] }],
@@ -399,6 +399,24 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
       { source: "src/server/services/devis-depuis-dictee.ts", preuves: ["La transcription n'a pas abouti."] },
     ],
   },
+  {
+    id: "chantier-dictee-sans-reseau",
+    ecran: "Fiche client",
+    ou: OU_FICHE_CLIENT,
+    intitule: "Dicter sans réseau : la note est gardée, puis envoyée",
+    motsCles: ["reseau", "capte", "gardee", "garder", "attente", "sablier", "campagne", "connexion", "perdue", "dictee"],
+    // Sa planche B du 6 novembre 2026 (`appli/soignee/note-sans-reseau.html`) :
+    // une note dictée sans réseau était perdue. Elle reste sur le téléphone.
+    geste:
+      "Dictez comme d'habitude. Sans réseau, la note reste sur le téléphone, marquée « Gardée » avec un sablier. " +
+      "Quand le réseau revient, le bouton « Envoyer » reparaît : touchez-le, Cause prépare le devis.",
+    reserve: "« Jeter » l'efface sans l'envoyer. Restez sur cette page jusqu'à l'envoi quand Cause vous le demande.",
+    source: ANNEAU,
+    preuves: ['data-atlas="note-gardee"', "Gardée", 'data-atlas="note-gardee-envoyer"', 'data-atlas="note-gardee-jeter"'],
+    ailleurs: [
+      { source: "src/lib/note-gardee.ts", preuves: ["Le réseau est revenu.", "Envoyez-la quand le réseau revient."] },
+    ],
+  },
   // --- La note vocale, depuis que son écran est retiré (3 novembre 2026) -----
   //
   // L'écran Note vocale portait l'enregistrement, la lecture, le retrait, la
@@ -442,7 +460,7 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
     reserve: "Le bouton n'apparaît pas quand l'enregistrement a été effacé après une transcription réussie.",
     source: TRANSCRIPTION,
     preuves: ['libelle="Lancer la transcription"', 'libelle="Relancer la transcription"', "note?.storageKey &&"],
-    ailleurs: [{ source: RELANCER, preuves: ["lancerTranscriptionAction(chantierId)", "router.refresh()"] }],
+    ailleurs: [{ source: RELANCER, preuves: ["lancerTranscriptionAction(chantierId)"] }],
   },
   // --- Écran Transcription --------------------------------------------------
   {

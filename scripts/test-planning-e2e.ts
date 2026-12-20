@@ -26,6 +26,12 @@ import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { jourIso } from "../src/lib/jour";
+import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
+import { poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 const BASE = ADRESSE;
 // DATABASE_URL, jamais une base codée en dur : la suite doit viser la même base
@@ -47,7 +53,7 @@ async function essai(nom: string, fn: () => Promise<void>) {
 
 /** Un lundi loin devant, hors du mois courant : le planning refuse le passé. */
 function lundiDansDeuxMois(): string {
-  const d = new Date();
+  const d = new Date(`${jourDuPatron()}T12:00:00Z`);
   d.setUTCDate(1);
   d.setUTCMonth(d.getUTCMonth() + 2);
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
@@ -95,16 +101,17 @@ async function main() {
         "probablement plus RLS (voir CLAUDE.md §5)."
     );
   }
-  await pool.query(
-    // **Les DEUX compteurs, depuis sa demande du 26 août 2026** : celui des
-    // équipes dit combien de chantiers tiennent dans une journée, celui des
-    // salariés décide des noms cochables sur une demi-journée. Ne poser que le
-    // premier laisserait l'écran sans une seule case à cocher — et la suite
-    // accuserait le produit d'avoir perdu les équipes.
-    `UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2
-      WHERE id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`,
+  const { rows: duChantier } = await pool.query<{ entreprise_id: string }>(
+    `SELECT entreprise_id FROM chantiers WHERE id = $1`,
     [chantierId]
   );
+  // **Les DEUX compteurs, depuis sa demande du 26 août 2026** : celui des
+  // équipes dit combien de chantiers tiennent dans une journée, celui des
+  // salariés décide des noms cochables sur une demi-journée. Ne poser que le
+  // premier laisserait l'écran sans une seule case à cocher — et la suite
+  // accuserait le produit d'avoir perdu les équipes. Rendus à la fin, noms
+  // compris.
+  rendreEffectif = await poserEffectif(pool, duChantier[0].entreprise_id, { equipes: 2, salaries: 2 });
   // **Deux équipes NOMMÉES, comme sur la planche et comme chez lui.**
   //
   // Sans nom, l'écran écrit son étiquette de repli — « Salarié 1 » depuis le
@@ -1027,15 +1034,14 @@ async function main() {
   // **Et il revient dès qu'il y a de quoi poser** — sans quoi la mesure
   // d'au-dessus serait satisfaite par un bouton retiré pour de bon.
   await essai("un chantier en attente le fait revenir", async () => {
-    await pool.query(`UPDATE chantiers SET date_planifiee = NULL WHERE id = $1`, [chantierId]);
+    await daterLeChantier(pool, chantierId, null);
     await allerAuPlanning();
     await toucherLeJour(JOUR);
     await page.waitForSelector('[data-atlas="carte-jour"]', { timeout: 15_000 });
     const boutons = await page.locator('[data-atlas="ajouter"]').count();
     assert.ok(boutons >= 1, "le geste d'ajout n'est pas revenu alors qu'un chantier attend un jour");
     // On rend le chantier à sa journée pour la suite du parcours.
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
-    await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, JOUR]);
+    await daterLeChantier(pool, chantierId, JOUR);
   });
 
   // ─── LA SEMAINE — elle ne gouverne QUE les planifiés ────────────────────
@@ -1226,12 +1232,7 @@ async function main() {
       assert.ok(idVoisin, "le second chantier n'a pas été créé : rien à mesurer");
       // Les deux tiennent la journée entière : la journée n'a alors AUCUNE
       // moitié libre, et c'est le cas de sa capture.
-      await pool.query(
-        `UPDATE chantiers SET date_planifiee = $2, creneau_debut = 'matin',
-                              duree_demi_journees = 2
-          WHERE id = ANY($1::uuid[])`,
-        [[chantierId, idVoisin], JOUR]
-      );
+      for (const id of [chantierId, idVoisin]) await daterLeChantier(pool, id, JOUR, { moment: "matin", demiJournees: 2 });
 
       await allerAuPlanning();
       await toucherLeJour(JOUR);
@@ -1428,12 +1429,7 @@ async function main() {
     // plus : ses créneaux le tiennent encore à son ancien jour, et l'écran les
     // croit — à raison. On efface donc les créneaux, ce qui rend le chantier à
     // son bloc calculé, exactement comme un chantier d'avant la migration.
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
-    const r = await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [
-      chantierId,
-      samedi,
-    ]);
-    assert.equal(r.rowCount, 1, "le décor n'a pas pu poser la date du samedi");
+    await daterLeChantier(pool, chantierId, samedi);
 
     // Visé par le NOM plutôt que par un lien : le chevron de la ligne pivote
     // désormais au lieu de mener au chantier (planche 86), et un contrôle qui
@@ -1455,7 +1451,7 @@ async function main() {
       `la fiche du samedi ne montre pas le chantier qui y est posé : « ${dit} »`
     );
 
-    await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, JOUR]);
+    await daterLeChantier(pool, chantierId, JOUR);
   });
 
   // **Ce contrôle a été RETOURNÉ le 23 août 2026.** Il exigeait qu'un samedi
@@ -1636,13 +1632,15 @@ async function main() {
   // cinq — et de ne rien ranger. Le seed vide l'entreprise de démonstration au
   // début de chaque batterie ; c'est LUI le ménage, et il ne se bat contre
   // aucune règle métier.
+  await rendreEffectif();
   await pool.end();
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Le planning refait — ${reussis} réussis, ${echecs} échec(s).`);
   process.exit(echecs === 0 ? 0 : 1);
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  await rendreEffectif();
   process.exit(1);
 });

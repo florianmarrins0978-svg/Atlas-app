@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { dansDelaiRetractation, jourIso } from "@/lib/jour";
+import { dansDelaiRetractation, jourEtMois, jourIso } from "@/lib/jour";
 import { colors } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
-import { jourEnLettres } from "./outils-du-planning";
 import { Choisir, Petit } from "./ElementsDuPlanning";
 
 /**
@@ -71,7 +70,7 @@ export function RelanceDuDevisExpire({
   return (
     <div className="mt-3.5 pt-3" data-atlas="relance-du-devis">
       <p className="text-[14px]" style={{ color: colors.inkSoft }}>
-        Le lien de son devis a expiré{c.envoiExpireAt ? ` le ${jourEnLettres(c.envoiExpireAt)}` : ""}.
+        Le lien de son devis a expiré{c.envoiExpireAt ? ` le ${jourEtMois(jourIso(new Date(c.envoiExpireAt)))}` : ""}.
       </p>
       <Choisir>
         <Petit

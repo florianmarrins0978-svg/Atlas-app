@@ -1,4 +1,5 @@
 import { PDFDocument } from "pdf-lib";
+import { embarquerImage } from "../pdf/image-du-pdf";
 import { getFournisseurLLM, getFournisseurVision } from "../ai/providers/llm/fabrique";
 import { logger } from "../logger";
 import {
@@ -155,7 +156,7 @@ export async function lireLeHt(octets: Uint8Array): Promise<string | null> {
  */
 export async function photoEnPdf(octets: Uint8Array, mimeType: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  const image = mimeType === "image/png" ? await doc.embedPng(octets) : await doc.embedJpg(octets);
+  const image = await embarquerImage(doc, octets, mimeType);
   const page = doc.addPage([image.width, image.height]);
   page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
   return doc.save();

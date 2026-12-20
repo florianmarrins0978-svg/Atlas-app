@@ -57,8 +57,10 @@ export default function AvantDePartir({
     setMessage(null);
     demarrer(async () => {
       const r = await geste();
+      // La résiliation a déclaré son écriture : l'écran derrière la feuille
+      // est déjà relu quand elle se referme.
       if (!r.ok) setMessage(r.message);
-      else window.location.reload();
+      else fermer();
     });
   }
 

@@ -77,6 +77,15 @@ async function main() {
     assert.match(direRetouche(r).detail, /Évacuation/, "l'écran dit d'où vient le prix");
   });
 
+  await test("« Évacuation du gros bois, 1,5 tonne » : la mesure s'écrit à la française et au singulier", async () => {
+    // Le libellé recopiait la quantité telle quelle et l'accordait dès un :
+    // « Évacuation du gros bois, 1.5 tonnes ».
+    const { A, c } = await sonEntreprise("evac-demi");
+    const [r] = await chiffrerLesAjouts(A, c.id, resoudreRetouches([], [ajout("Évacuation du gros bois", "1.5", "tonne")]));
+    assert.ok(r.retouche.type === "ajouter");
+    assert.equal(r.retouche.libelle, "Évacuation du gros bois, 1,5 tonne");
+  });
+
   await test("la fente d'un fût de 10 m et 80 cm prend la case de SA grille de fendage", async () => {
     const { A, c } = await sonEntreprise("fente");
     const { axes } = await lireGrilles(A);

@@ -7,6 +7,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { nomFichierSauvegarde } from "@/lib/nom-sauvegarde";
+import { moisDuPatron } from "@/lib/jour";
 import RubriqueReservee from "../RubriqueReservee";
 import BoutonTelecharger from "./BoutonTelecharger";
 import Picto from "@/components/atlas/reglages/Picto";
@@ -56,7 +57,7 @@ export default async function DonneesPage() {
   // une seconde écriture qui finirait par diverger.
   const nomFichier = nomFichierSauvegarde(entreprise?.nom ?? "Entreprise", new Date());
   const paiements = await etatDesPaiements(ctx);
-  const annee = new Date().getFullYear();
+  const { annee } = moisDuPatron(new Date());
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>

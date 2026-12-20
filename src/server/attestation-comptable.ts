@@ -1,4 +1,5 @@
 import { PDFDocument } from "pdf-lib";
+import { embarquerImage } from "./pdf/image-du-pdf";
 import {
   contenuDeLAttestation,
   courrielDeLAttestation,
@@ -65,7 +66,7 @@ async function signatureLisible(png: Uint8Array): Promise<boolean> {
   if (png.length < 8 || png.length > SIGNATURE_MAX_OCTETS) return false;
   if (png[0] !== 0x89 || png[1] !== 0x50 || png[2] !== 0x4e || png[3] !== 0x47) return false;
   try {
-    await (await PDFDocument.create()).embedPng(png);
+    await embarquerImage(await PDFDocument.create(), png, "image/png");
     return true;
   } catch (err) {
     logger.warn("Une signature de comptable illisible a été refusée", { erreur: err instanceof Error ? err.message : String(err) });

@@ -1,4 +1,6 @@
 import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
+import { nombreAccorde } from "@/lib/accord";
+import { embarquerImage } from "./image-du-pdf";
 import { charte } from "@/lib/chartes";
 import { couleursDocument } from "@/lib/design-tokens";
 import { logger } from "../logger";
@@ -8,7 +10,10 @@ import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
 import { ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
-import { libelleMotif, jourComplet, jourEnMots, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
+import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
+import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
+import { periodeDuDossier } from "@/lib/acces-comptable";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * LE DOSSIER DU COMPTABLE, EN PDF : rangé par catégorie, avec son registre des
@@ -83,6 +88,8 @@ export type DonneesDossier = {
   lignes: LignePourLeDossier[];
   /** Le registre (`registreDesVentes`) : les ventes de la période, et celles d'avant payées pendant. */
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
+  /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus (`encaisseDuDossier`). */
+  encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
   comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee", string>;
   exigibilite: "encaissements" | "debits";
@@ -167,18 +174,9 @@ const COULEUR_CAT: Record<Categorie, Teinte> = {
 
 type Polices = { sans: PDFFont; gras: PDFFont; oblique: PDFFont; serif: PDFFont };
 
-/**
- * Le texte pour les polices du PDF. Les lettres en exposant de « 1ᵉʳ » n'y
- * existent pas, et `texteDuPapier` les retirerait : « 1 janvier ». Elles
- * s'écrivent donc « 1er », comme sur un document imprimé.
- */
-function papier(texte: string): string {
-  return texteDuPapier(texte.replace(/ᵉʳ/g, "er").replace(/ᵉ/g, "e"));
-}
-
 /** Le texte, ramené à ce que les polices du PDF savent écrire, et coupé à la largeur. */
 function ajuste(texte: string, police: PDFFont, taille: number, largeur: number): string {
-  let t = papier(texte);
+  let t = texteDuPapier(texte);
   if (police.widthOfTextAtSize(t, taille) <= largeur) return t;
   while (t.length > 1 && police.widthOfTextAtSize(`${t}...`, taille) > largeur) t = t.slice(0, -1);
   return `${t.trimEnd()}...`;
@@ -189,13 +187,13 @@ function ecrire(page: PDFPage, texte: string, x: number, y: number, police: PDFF
 }
 
 function ecrireADroite(page: PDFPage, texte: string, xDroit: number, y: number, police: PDFFont, taille: number, teinte = ENCRE) {
-  const t = papier(texte);
+  const t = texteDuPapier(texte);
   page.drawText(t, { x: xDroit - police.widthOfTextAtSize(t, taille), y, size: taille, font: police, color: teinte });
 }
 
 /** Le plus grand corps, entre deux bornes, auquel un texte tient dans sa largeur. */
 function corpsQuiTient(texte: string, police: PDFFont, plusGrand: number, plusPetit: number, largeur: number): number {
-  const t = papier(texte);
+  const t = texteDuPapier(texte);
   for (let c = plusGrand; c > plusPetit; c -= 0.5) if (police.widthOfTextAtSize(t, c) <= largeur) return c;
   return plusPetit;
 }
@@ -213,7 +211,7 @@ function enLignes(bouts: Bout[], taille: number, largeur: number): Bout[][] {
   let courante: Bout[] = [];
   let place = largeur;
   for (const b of bouts) {
-    for (const mot of papier(b.t).split(/(?<= )/)) {
+    for (const mot of texteDuPapier(b.t).split(/(?<= )/)) {
       const plein = b.police.widthOfTextAtSize(mot.trimEnd(), taille);
       if (plein > place && courante.length > 0) {
         lignes.push(courante);
@@ -244,29 +242,30 @@ function poserLignes(page: PDFPage, lignes: Bout[][], x: number, y: number, tail
 
 /** Des bouts posés sur une ligne, finissant au bord droit. Rend leur largeur. */
 function poserADroite(page: PDFPage, bouts: Bout[], xDroit: number, y: number, taille: number): number {
-  const propres = bouts.map((b) => ({ ...b, t: papier(b.t) }));
+  const propres = bouts.map((b) => ({ ...b, t: texteDuPapier(b.t) }));
   const largeur = largeurDe(propres, taille);
   poserLignes(page, [propres], xDroit - largeur, y, taille, 0);
   return largeur;
 }
-const largeurDe = (bouts: Bout[], taille: number) => bouts.reduce((s, b) => s + b.police.widthOfTextAtSize(papier(b.t), taille), 0);
+const largeurDe = (bouts: Bout[], taille: number) => bouts.reduce((s, b) => s + b.police.widthOfTextAtSize(texteDuPapier(b.t), taille), 0);
 
 const euros = (centimes: number) => enEuros(centimes / 100);
 const signe = (l: LignePourLeDossier) => `${l.sens === "entree" ? "+" : "-"}${euros(l.ttc)}`;
 const somme = <X>(xs: readonly X[], f: (x: X) => number) => xs.reduce((s, x) => s + f(x), 0);
 /** Un total avec son signe, la règle des écrans (`totalSigne`), le trait d'union en plus. */
 const signeDuTotal = (c: number, sens: LignePourLeDossier["sens"]) => totalSigne(c, sens, "-");
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 /** « impôts, cotisations » : le mot d'un motif au milieu d'une phrase. */
 const enMinuscule = (t: string) => `${t.charAt(0).toLocaleLowerCase("fr-FR")}${t.slice(1)}`;
-/** « 22/10 » : la date d'une rangée ; l'année est celle du dossier, écrite en tête. */
-const jjmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const jjmmaaaa = (iso: string) => `${jjmm(iso)}/${iso.slice(0, 4)}`;
 
-/** « du 1er janvier au 25 octobre » dans une même année ; l'année de chaque bout sinon. */
+/**
+ * « du 1ᵉʳ janvier au 25 octobre » dans une même année, « le 1ᵉʳ décembre »
+ * pour un dossier d'un jour ; l'année de chaque bout quand elles diffèrent.
+ * La règle de l'appli (`duJourAuJour`) : jusqu'au 20 décembre 2026, ce PDF
+ * écrivait « du 1er décembre au 1er décembre ».
+ */
 function entreLesDeux(du: string, au: string, anneeALaFin: boolean): string {
-  if (du.slice(0, 4) !== au.slice(0, 4)) return `du ${jourComplet(du)} au ${jourComplet(au)}`;
-  return `du ${jourEnMots(du)} au ${anneeALaFin ? jourComplet(au) : jourEnMots(au)}`;
+  if (du.slice(0, 4) !== au.slice(0, 4)) return duJourAuJourEnEntier(du, au);
+  return `${duJourAuJour(du, au)}${anneeALaFin ? ` ${au.slice(0, 4)}` : ""}`;
 }
 
 /** Un lien qui mène à une page, posé sur un rectangle d'une autre. */
@@ -317,7 +316,7 @@ function enTete(page: PDFPage, p: Polices, titre: string, droite: Bout[], option
   const yHaut = options.yHaut ?? HAUT;
   const yb = yHaut - 18;
   const aDroite = droite.length > 0 ? largeurDe(droite, 10) + 16 : 0;
-  const compte = options.compte ? papier(options.compte) : "";
+  const compte = options.compte ? texteDuPapier(options.compte) : "";
   const lCompte = compte ? p.gras.widthOfTextAtSize(compte, 12) + 8 : 0;
   let x = MARGE;
   if (options.pastille) {
@@ -373,7 +372,7 @@ function embarquer(c: Composition, f: Fichier): Promise<Embarque | null> {
         return { genre: "page", objet };
       }
       const png = f.octets[0] === 0x89 && f.octets[1] === 0x50;
-      return { genre: "image", objet: png ? await c.doc.embedPng(f.octets) : await c.doc.embedJpg(f.octets) };
+      return { genre: "image", objet: await embarquerImage(c.doc, f.octets, png ? "image/png" : "image/jpeg") };
     } catch (err) {
       // Un fichier que pdf-lib ne sait pas lire n'empêche pas le dossier de
       // sortir : sa place le dit sur le PDF, et le journal dit pourquoi.
@@ -425,7 +424,7 @@ type Rang =
 /** « REAL THAI LAIT COCO » se lit « Real thai lait coco » : les capitales d'un ticket se lisent mal (planche B). */
 function enPhrase(t: string): string {
   const bas = t.toLocaleLowerCase("fr-FR");
-  return t === t.toLocaleUpperCase("fr-FR") ? `${bas.charAt(0).toLocaleUpperCase("fr-FR")}${bas.slice(1)}` : t;
+  return t === t.toLocaleUpperCase("fr-FR") ? `${enCapitale(bas)}` : t;
 }
 
 /**
@@ -457,7 +456,7 @@ function rangsDeLaPiece(piece: PieceDeLaLigne, p: Polices): Rang[] | null {
         surligne ? { genre: "deux", g, d, police: p.gras, taille: 9.8, h: 15, surligne, retrait: 3 } : { genre: "deux", g, d, police: p.sans, taille: 8.8, h: 12.4, surligne, retrait: 2 };
       const tete: Rang[] = [
         { genre: "titre", t: piece.fournisseur, police: p.gras, taille: 10.5, h: 13.5 },
-        { genre: "titre", t: jourComplet(piece.date), police: p.sans, taille: 8.8, h: 12.4 },
+        { genre: "titre", t: jourDeLettre(piece.date), police: p.sans, taille: 8.8, h: 12.4 },
         { genre: "blanc", h: 3 },
       ];
       const auto = piece.autoliquidee ? [rang("Autoliquidation", enEuros(piece.autoliquidee), false)] : [];
@@ -490,7 +489,7 @@ function dessinerCase(page: PDFPage, rangs: readonly Rang[], yHaut: number): num
         ecrire(page, r.t, gauche, base, r.police, r.taille, ENCRE, droite - gauche);
       } else {
         if (r.surligne) page.drawRectangle({ x: gauche, y: y - r.h, width: droite - gauche, height: r.h, color: SURLIGNE });
-        const d = r.d ? papier(r.d) : "";
+        const d = r.d ? texteDuPapier(r.d) : "";
         const place = droite - gauche - 2 * r.retrait - (d ? r.police.widthOfTextAtSize(d, r.taille) + 6 : 0);
         if (r.g) ecrire(page, r.g, gauche + r.retrait, base, r.police, r.taille, ENCRE, place);
         if (d) ecrireADroite(page, d, droite - r.retrait, base, r.police, r.taille);
@@ -642,7 +641,7 @@ function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: bo
 
 /** La page d'une catégorie se ferme : une page de suite dit combien de lignes elle porte. */
 function fermer(c: Composition, pg: PageDuReleve) {
-  if (pg.suite) poserADroite(pg.page, [{ t: pluriel(pg.lignes, "ligne", "lignes"), police: c.p.sans, teinte: ENCRE }], LARGEUR - MARGE, HAUT - 18, 10);
+  if (pg.suite) poserADroite(pg.page, [{ t: nombreAccorde(pg.lignes, "ligne", "lignes"), police: c.p.sans, teinte: ENCRE }], LARGEUR - MARGE, HAUT - 18, 10);
 }
 
 /**
@@ -703,7 +702,7 @@ function poserLaLigne(c: Composition, plan: Plan, courante: () => PageDuReleve, 
   const yL = haut - 16;
   const corpsRef = corpsQuiTient(l.ref, p.gras, 8.5, 6, L_REF);
   ecrire(pg.page, l.ref, MARGE, yL, p.gras, corpsRef, ENCRE, L_REF);
-  ecrire(pg.page, jjmm(l.jour), X_DATE, yL, p.sans, 8.5, ENCRE, 30);
+  ecrire(pg.page, jourEtMoisEnChiffres(l.jour), X_DATE, yL, p.sans, 8.5, ENCRE, 30);
   poserLignes(pg.page, plan.libelle, X_LIBELLE, yL, 9.5, 12);
   if (plan.sous) ecrire(pg.page, plan.sous, X_LIBELLE, yL - 12 * plan.libelle.length - 1, l.tvaNonLue ? p.oblique : p.sans, 8.5, l.tvaNonLue ? ECART : ENCRE, L_LIBELLE);
   ecrireADroite(pg.page, signe(l), X_MONTANT, yL, p.serif, 11.5, l.sens === "entree" ? ENTREE : SORTIE);
@@ -733,7 +732,7 @@ function poserLaLigne(c: Composition, plan: Plan, courante: () => PageDuReleve, 
       haut = pg.y;
       ecrire(pg.page, l.ref, MARGE, haut - 16, p.gras, corpsRef, ENCRE, L_REF);
       ecrire(pg.page, l.libelle, X_LIBELLE, haut - 16, p.gras, 9.5, ENCRE, L_LIBELLE);
-      ecrire(pg.page, `Suite du ticket du ${jourComplet(l.jour)}`, X_LIBELLE, haut - 30, p.sans, 8.5, ENCRE, L_LIBELLE);
+      ecrire(pg.page, `Suite du ticket du ${jourDeLettre(l.jour)}`, X_LIBELLE, haut - 30, p.sans, 8.5, ENCRE, L_LIBELLE);
       pg.lignes += 1;
       bas = haut - 34;
       yCase = haut - 8;
@@ -818,8 +817,8 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const { p } = c;
   const page = nouvellePage(c);
   ecrire(page, "POUR MON COMPTABLE", MARGE, HAUTEUR - 52, p.gras, 7.5, ENCRE);
-  page.drawText(papier(titreDuDossier(d)), { x: MARGE, y: HAUTEUR - 99, size: 30, font: p.serif, color: ENCRE });
-  ecrire(page, `Du ${jourComplet(d.du)} au ${jourComplet(d.au)}`, MARGE, HAUTEUR - 124, p.serif, 15, ENCRE);
+  page.drawText(texteDuPapier(titreDuDossier(d)), { x: MARGE, y: HAUTEUR - 99, size: 30, font: p.serif, color: ENCRE });
+  ecrire(page, periodeDuDossier(d), MARGE, HAUTEUR - 124, p.serif, 15, ENCRE);
   page.drawLine({ start: { x: MARGE, y: HAUTEUR - 143 }, end: { x: LARGEUR - MARGE, y: HAUTEUR - 143 }, thickness: 0.6, color: FILET });
 
   // Qui, quel relevé, quand : trois colonnes, celle de l'entreprise plus large.
@@ -842,7 +841,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
     ],
     [
       "Rangé",
-      [`le ${jourComplet(d.rangeLe)},`, `gardé jusqu'au ${jourComplet(d.gardeJusquAu)},`, "avec son Excel et son FEC"].flatMap((t) => enLignes([{ t, police: p.sans, teinte: ENCRE }], 9.5, l2)),
+      [`le ${jourDeLettre(d.rangeLe)},`, `gardé jusqu'au ${jourDeLettre(d.gardeJusquAu)},`, "avec son Excel et son FEC"].flatMap((t) => enLignes([{ t, police: p.sans, teinte: ENCRE }], 9.5, l2)),
       MARGE + l1 + l2 + 28,
     ],
   ];
@@ -880,7 +879,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const ventes = d.ventes.periode;
   const quatre: [string, string, Teinte][] = [
     ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
-    ["Encaissé", signeDuTotal(somme(d.lignes.filter((l) => l.cle === "clients"), (l) => l.ttc), "entree"), ENTREE],
+    ["Encaissé", signeDuTotal(d.encaisse, "entree"), ENTREE],
     ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
     ["Dépenses", signeDuTotal(somme(d.lignes.filter((l) => l.sens === "sortie"), (l) => l.ttc), "sortie"), SORTIE],
   ];
@@ -944,7 +943,7 @@ function registre(c: Composition, d: DonneesDossier): PDFPage {
   const factures = periode.filter((r) => r.genre === "facture");
   const page = nouvellePage(c);
   const bilan: Bout[] = [
-    { t: `${pluriel(factures.length, "facture", "factures")}, HT `, police: p.sans, teinte: ENCRE },
+    { t: `${nombreAccorde(factures.length, "facture", "factures")}, HT `, police: p.sans, teinte: ENCRE },
     { t: euros(somme(periode, (r) => r.ht)), police: p.gras, teinte: ENCRE },
   ];
   let y = enTete(page, p, "Registre des ventes", bilan, { compte: d.comptes.ventes });
@@ -1001,14 +1000,14 @@ function registre(c: Composition, d: DonneesDossier): PDFPage {
         return;
       }
       ecrire(pg, r.numero, MARGE, yb, p.gras, corpsQuiTient(r.numero, p.gras, 8.5, 6, 64), ENCRE, 64);
-      ecrire(pg, jjmm(r.date), xDate, yb, p.sans, 8.5, ENCRE, 32);
+      ecrire(pg, jourEtMoisEnChiffres(r.date), xDate, yb, p.sans, 8.5, ENCRE, 32);
       ecrire(pg, r.client, xClient, yb, p.gras, 8.5, ENCRE, lClient);
       ecrire(pg, un(r), xClient, yb - 11, p.sans, 8, ENCRE, lClient);
       ecrireADroite(pg, euros(r.ht), xHt, yb, p.sans, 8.5);
       taux.forEach((t, i) => ecrireADroite(pg, euros(tvaAuTaux(r, t)), xTaux[i]!, yb, p.sans, 8.5));
       ecrireADroite(pg, euros(r.ttc), xTtc, yb, p.sans, 8.5);
       if (r.genre === "facture") {
-        ecrireADroite(pg, r.payeeLe ? jjmm(r.payeeLe) : "pas encore", xPayee, yb, p.sans, 8.5);
+        ecrireADroite(pg, r.payeeLe ? jourEtMoisEnChiffres(r.payeeLe) : "pas encore", xPayee, yb, p.sans, 8.5);
         if (r.enPartie) ecrireADroite(pg, "en partie", xPayee, yb - 11, p.sans, 8);
         ecrireADroite(pg, euros(r.reste), xReste, yb, r.reste > 0 ? p.gras : p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
       }
@@ -1034,10 +1033,10 @@ function registre(c: Composition, d: DonneesDossier): PDFPage {
     () => 22,
     (r, pg, yb) => {
       ecrire(pg, r.numero, MARGE, yb, p.gras, corpsQuiTient(r.numero, p.gras, 8.5, 6, 64), ENCRE, 64);
-      ecrire(pg, jjmmaaaa(r.date), xDate, yb, p.sans, 8.5, ENCRE, 54);
+      ecrire(pg, jourNumerique(r.date), xDate, yb, p.sans, 8.5, ENCRE, 54);
       ecrire(pg, [r.client, r.chantier].filter(Boolean).join(", "), xClient + 34, yb, p.sans, 8.5, ENCRE, xAvantTtc - 64 - xClient - 34);
       ecrireADroite(pg, euros(r.ttc), xAvantTtc, yb, p.sans, 8.5);
-      ecrireADroite(pg, r.payeeLe ? jjmm(r.payeeLe) : "", xPayee, yb, p.sans, 8.5);
+      ecrireADroite(pg, r.payeeLe ? jourEtMoisEnChiffres(r.payeeLe) : "", xPayee, yb, p.sans, 8.5);
       ecrireADroite(pg, euros(r.reste), xReste, yb, p.sans, 8.5, r.reste > 0 ? SORTIE : ENCRE);
     }
   );
@@ -1063,7 +1062,7 @@ function ticketsPerdus(c: Composition, perdus: LignePourLeDossier[], apres: Page
   const hauteur = 26 + 32 + 10 + (perdus.length + 1) * RANG + 18 + 13 * phrase.length;
   const flux: Flux = apres && apres.y - hauteur >= BAS ? { page: apres.page, y: apres.y - 26 } : { page: nouvellePage(c), y: HAUT };
   const premiere = flux.page;
-  flux.y = enTete(flux.page, p, "Les tickets perdus", [{ t: pluriel(perdus.length, "ligne", "lignes"), police: p.sans, teinte: ENCRE }], { yHaut: flux.y }) - 10;
+  flux.y = enTete(flux.page, p, "Les tickets perdus", [{ t: nombreAccorde(perdus.length, "ligne", "lignes"), police: p.sans, teinte: ENCRE }], { yHaut: flux.y }) - 10;
   const rang = (ref: string, jour: string, milieu: string, montant: string, police: PDFFont) => {
     if (flux.y - RANG < BAS) {
       flux.page = nouvellePage(c);
@@ -1077,7 +1076,7 @@ function ticketsPerdus(c: Composition, perdus: LignePourLeDossier[], apres: Page
     flux.page.drawLine({ start: { x: MARGE, y: flux.y - RANG }, end: { x: LARGEUR - MARGE, y: flux.y - RANG }, thickness: 0.6, color: SEPARATION });
     flux.y -= RANG;
   };
-  for (const l of perdus) rang(l.ref, jourComplet(l.jour), l.libelle, signe(l), p.sans);
+  for (const l of perdus) rang(l.ref, jourDeLettre(l.jour), l.libelle, signe(l), p.sans);
   rang("", "", "Total", signeDuTotal(somme(perdus, (l) => l.ttc), "sortie"), p.gras);
   if (flux.y - 18 - 13 * phrase.length < BAS) {
     flux.page = nouvellePage(c);
@@ -1093,7 +1092,7 @@ function ticketsPerdus(c: Composition, perdus: LignePourLeDossier[], apres: Page
 async function poserLaPhoto(c: Composition, page: PDFPage, l: LignePourLeDossier, f: Fichier, x: number, yHaut: number, lw: number, lh: number, fond: Teinte, liaisons: Liaisons) {
   const { p } = c;
   ecrire(page, `${l.ref} ${l.libelle}`, x, yHaut - 9, p.gras, 8.5, ENCRE, lw);
-  poserLignes(page, [[{ t: papier(`${jourComplet(l.jour)}, `), police: p.sans, teinte: ENCRE }, { t: papier(signe(l)), police: p.sans, teinte: l.sens === "entree" ? ENTREE : SORTIE }]], x, yHaut - 21, 8.5, 0);
+  poserLignes(page, [[{ t: texteDuPapier(`${jourDeLettre(l.jour)}, `), police: p.sans, teinte: ENCRE }, { t: texteDuPapier(signe(l)), police: p.sans, teinte: l.sens === "entree" ? ENTREE : SORTIE }]], x, yHaut - 21, 8.5, 0);
   const cadre = { x, y: yHaut - lh + 19, w: lw, h: lh - 45 };
   page.drawRectangle({ x: cadre.x, y: cadre.y, width: cadre.w, height: cadre.h, color: fond });
   const pose = await embarquer(c, f);
@@ -1135,7 +1134,7 @@ async function photos(c: Composition, lignesDansLOrdre: LignePourLeDossier[], li
     const lot = tickets.slice(k, k + 6);
     const page = nouvellePage(c);
     premiere ??= page;
-    const haut = enTete(page, p, titre, [{ t: pluriel(lot.length, "ticket", "tickets"), police: p.sans, teinte: ENCRE }]) - 14;
+    const haut = enTete(page, p, titre, [{ t: nombreAccorde(lot.length, "ticket", "tickets"), police: p.sans, teinte: ENCRE }]) - 14;
     const lw = (UTILE - 24) / 3;
     const lh = (haut - BAS - 16) / 2;
     for (const [i, x] of lot.entries()) {
@@ -1153,7 +1152,7 @@ async function photos(c: Composition, lignesDansLOrdre: LignePourLeDossier[], li
 
 export async function composerDossierComptable(d: DonneesDossier): Promise<DossierCompose> {
   const doc = await PDFDocument.create();
-  doc.setTitle(texteDuPapier(`${titreDuDossier(d)} du ${jourComplet(d.du)} au ${jourComplet(d.au)}`));
+  doc.setTitle(texteDuPapier(`${titreDuDossier(d)} ${duJourAuJourEnEntier(d.du, d.au)}`));
   doc.setAuthor(texteDuPapier(d.entreprise.nom));
   doc.setCreator("Cause");
   const c: Composition = {
@@ -1182,7 +1181,7 @@ export async function composerDossierComptable(d: DonneesDossier): Promise<Dossi
   const aUnRegistre = d.ventes.periode.length + d.ventes.avant.length > 0;
   const sections: Section[] = [
     ...(aUnRegistre
-      ? [{ cle: "ventes" as const, compte: d.comptes.ventes, nom: "Registre des ventes", pastille: null, pieces: pluriel(d.ventes.periode.filter((r) => r.genre === "facture").length, "facture", "factures"), total: signeDuTotal(somme(d.ventes.periode, (r) => r.ttc), "entree"), teinte: ENTREE }]
+      ? [{ cle: "ventes" as const, compte: d.comptes.ventes, nom: "Registre des ventes", pastille: null, pieces: nombreAccorde(d.ventes.periode.filter((r) => r.genre === "facture").length, "facture", "factures"), total: signeDuTotal(somme(d.ventes.periode, (r) => r.ttc), "entree"), teinte: ENTREE }]
       : []),
     ...cles.map((k): Section => {
       const L = lignesDe(k);

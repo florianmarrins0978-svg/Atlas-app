@@ -231,9 +231,9 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     intitule: "Demander un acompte sur le devis",
     motsCles: ["acompte", "avance", "arrhes", "paiement", "echeance", "pourcentage", "commande", "commencer"],
     geste: "Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire.",
-    reserve: "Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Le bouton disparaît quand il n'y a plus d'acompte à poser.",
+    reserve: "Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Après le troisième, vous écrivez quand il est versé, par exemple « à la pose des fenêtres ». Le bouton disparaît quand le devis est réglé en entier.",
     source: DC,
-    preuves: ['libelle="Ajouter un acompte"', "Ajouter l’acompte", "momentAcompte(acompteAProposer.rang)"],
+    preuves: ['libelle="Ajouter un acompte"', "Ajouter l’acompte", "momentAcompte(acompteAProposer.rang)", 'exemple: "à la pose des fenêtres"'],
     ailleurs: [
       { source: "src/app/chantiers/[id]/devis-complet/LigneAcompte.tsx", preuves: ["Retirer l'acompte "] },
       { source: "src/lib/acomptes-devis.ts", preuves: ["Reste à régler après acompte"] },
@@ -313,8 +313,10 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     intitule: "Ajouter une note ou des conditions sur le devis",
     motsCles: ["note", "notes", "conditions", "remarque", "acces", "mention", "commentaire"],
     geste: "Touchez la zone sous « Notes / conditions » et écrivez.",
+    reserve: "Votre client la lit sur la page de son devis, juste avant « J'accepte ce devis ».",
     source: DC,
     preuves: ["Notes / conditions"],
+    ailleurs: [{ source: PUBLIC, preuves: ["<NoteDuDevis note={envoi.devis.note} />"] }],
   },
   // --- Dicter dans le devis, préparation ------------------------------------
   {
@@ -367,7 +369,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     motsCles: ["deux", "dates", "choix", "seconde", "deuxieme", "proposition", "alternative"],
     geste: "Allumez « Vous proposez deux dates », puis touchez le premier jour de la deuxième proposition.",
     source: ENVOI,
-    preuves: ["Vous proposez deux dates", "Touchez le premier jour de la 2e proposition"],
+    preuves: ["Vous proposez deux dates", "Touchez le premier jour de la ${rangDeLaProposition(1)}"],
   },
   {
     id: "devis-autre-date-client",
@@ -524,12 +526,22 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     ecran: "Page du devis chez le client",
     ou: "le lien reçu par le client",
     intitule: "Comment le client accepte le devis",
-    motsCles: ["accepter", "accepte", "signer", "signature", "valider", "accord", "client"],
-    geste: "Le client coche la date qui lui va, puis appuie sur « J'accepte ce devis ».",
-    reserve: "Son accord est horodaté et gardé avec le devis. La date est alors retenue dans votre planning.",
+    motsCles: ["accepter", "accepte", "signer", "signature", "valider", "accord", "client", "doigt"],
+    // **Corrigée le 15 décembre 2026** : depuis le 18 novembre, l'accord part
+    // signé. La fiche s'arrêtait au premier « J'accepte ce devis », qui ne fait
+    // plus qu'ouvrir la feuille de la signature.
+    geste:
+      "Le client coche la date qui lui va et appuie sur « J'accepte ce devis » : la feuille « Votre signature » s'ouvre. " +
+      "Il signe au doigt dans le cadre, puis appuie de nouveau sur « J'accepte ce devis ».",
+    reserve:
+      "Sans signature, rien ne part ; « Effacer » recommence le trait. Son accord est horodaté et gardé avec le devis, et la date est retenue dans votre planning.",
     source: PUBLIC,
-    preuves: ["J'accepte ce devis", 'name="choixDate"'],
-    ailleurs: [{ source: PUBLIC_PAGE, preuves: ["Votre accord est horodaté et conservé avec le devis."] }],
+    preuves: ["J'accepte ce devis", 'name="choixDate"', "setSignatureOuverte(true)", 'data-atlas="signature-devis"', "Votre signature", "<Signature"],
+    ailleurs: [
+      { source: PUBLIC_PAGE, preuves: ["Votre accord est horodaté et conservé avec le devis."] },
+      { source: "src/components/atlas/Signature.tsx", preuves: ["Effacer"] },
+      { source: "src/lib/signature-au-doigt.ts", preuves: ["Signez dans le cadre, au doigt, avant d'accepter le devis."] },
+    ],
   },
   {
     id: "devis-client-autre-date",
@@ -620,7 +632,10 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
       "La ligne tombe et « Annuler » reste six secondes en bas de l'écran.",
     reserve: "Un devis déjà parti chez le client ne se modifie plus : il faut le reprendre (voir « Corriger un devis envoyé »).",
     source: "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx",
-    preuves: ['data-atlas="croix-ligne"', "useRetraits"],
+    // La croix vit dans `CroixDeLaLigne` depuis le 17 décembre 2026 : la
+    // facture monte la même.
+    preuves: ["<CroixDeLaLigne", "useRetraits"],
+    ailleurs: [{ source: "src/components/atlas/CroixDeLaLigne.tsx", preuves: ['data-atlas="croix-ligne"'] }],
   },
   {
     id: "devis-remise",
@@ -665,5 +680,257 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     geste: "Appuyez sur « Aperçu du PDF ».",
     source: "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx",
     preuves: ["Aperçu du PDF"],
+  },
+  // --- Ce qui est arrivé en novembre et décembre 2026 -------------------------
+  {
+    id: "devis-lier-forfait",
+    ecran: "Devis",
+    ou: "un chantier, écran Devis, pastille « Forfait » à côté de « Main d’œuvre »",
+    intitule: "Lier plusieurs lignes en un seul forfait",
+    motsCles: ["lier", "forfait", "regrouper", "grouper", "fusionner", "reunir", "rassembler", "plusieurs", "lignes", "seule"],
+    geste:
+      "Appuyez sur « Forfait », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas (le nombre suit vos lignes). " +
+      "Elles deviennent une seule ligne au forfait, au prix de leur somme, chaque travail écrit dans sa description.",
+    reserve: "Chaque ligne doit avoir son prix, et toutes la même TVA. « Annuler » sort du choix sans rien lier. Pas sur un devis parti.",
+    source: DC,
+    preuves: ['libelle="Forfait"', 'repere="choisir-un-forfait"', 'data-atlas="choisir-pour-le-forfait"', "<BarreDuForfait", "lierEnForfaitAction"],
+    ailleurs: [
+      { source: "src/components/atlas/ChoixDuForfait.tsx", preuves: ["Touchez les lignes à lier", "lignes en un forfait", "Annuler"] },
+      {
+        source: "src/lib/lier-en-forfait.ts",
+        preuves: ["attend son prix : chiffrez-la avant de la lier.", "Ces lignes ne sont pas à la même TVA : un forfait n'a qu'un taux."],
+      },
+    ],
+  },
+  {
+    id: "devis-delier-forfait",
+    ecran: "Devis",
+    ou: "un chantier, écran Devis, sous la description du forfait",
+    intitule: "Délier un forfait pour retrouver ses lignes",
+    motsCles: ["delier", "forfait", "separer", "defaire", "detacher", "retrouver", "lignes"],
+    geste: "Appuyez sur « Délier », sous la description du forfait : les lignes reviennent comme avant, chacune avec son prix.",
+    reserve: "Pas sur un devis parti.",
+    source: DC,
+    preuves: ['data-atlas="delier-le-forfait"', "Délier", "delierLeForfaitAction"],
+  },
+  {
+    id: "devis-mise-en-forme",
+    ecran: "Devis",
+    ou: "un chantier, écran Devis, en écrivant la description d'une ligne",
+    intitule: "Mettre en gras, en couleur, surligner ou faire une liste dans la description",
+    motsCles: ["gras", "italique", "souligner", "barrer", "couleur", "surligner", "stylo", "puces", "liste", "numerotee", "police", "taille", "mise en forme", "texte"],
+    geste:
+      "Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), " +
+      "A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme.",
+    reserve:
+      "Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. " +
+      "Le même bandeau sert sur la facture, dans « Modifier la facture » et « Remplir la facture ». Pas sur un devis parti.",
+    source: "src/app/chantiers/[id]/devis-complet/BandeauMiseEnForme.tsx",
+    preuves: [
+      'aria-label="Mise en forme"',
+      'nom="Gras"',
+      'nom="Italique"',
+      'nom="Souligné"',
+      'nom="Barré"',
+      'nom="Couleur du texte"',
+      'nom="Surligner"',
+      'nom="Liste à puces"',
+      'nom="Liste numérotée"',
+      'nom="Police"',
+      'nom="Taille"',
+      'nom="Annuler"',
+      'nom="Rétablir"',
+      'nom="Effacer la mise en forme"',
+    ],
+    ailleurs: [
+      { source: DC, preuves: ["<DescriptionMiseEnForme"] },
+      { source: "src/app/chantiers/[id]/devis-complet/DescriptionMiseEnForme.tsx", preuves: ["onPaste=", 'getData("text/plain")', "!fige &&"] },
+      { source: "src/app/chantiers/[id]/facture/travaux-supplementaires/TravauxSupplementairesClient.tsx", preuves: ["<DescriptionMiseEnForme"] },
+    ],
+  },
+  {
+    id: "devis-dicter-mise-en-forme",
+    ecran: "Devis",
+    ou: "en dictant un chantier, ou une correction au micro du devis",
+    intitule: "Dicter la ponctuation et la mise en forme : deux points, à la ligne, en gras",
+    motsCles: ["dicter", "dictee", "deux points", "retour", "saute", "tiret", "puce", "gras", "souligne", "surligne", "ponctuation", "virgule", "majuscules"],
+    geste:
+      "Dites-les comme à une secrétaire. « deux points » pose « : », et ce que vous dites ensuite va sous ce titre, dans la même ligne du devis. " +
+      "« à la ligne » passe à la ligne, « saute une ligne » laisse une ligne vide, « tiret » ou « puce » commence une liste. " +
+      "« en gras », « en italique », « souligné », « barré », « surligné », « taille 20 », « en doré », « en bordeaux » ou « en vert pin » s'appliquent aux mots que vous venez de dire.",
+    reserve: "Sans ces mots, chaque travail dicté garde sa propre ligne. Les autres couleurs ne se dictent pas.",
+    source: "src/lib/forme-dictee.ts",
+    preuves: [
+      "« deux points » : le signe « : »",
+      "« saute une ligne », « nouveau paragraphe »",
+      "« tiret »",
+      "« en gras » [gras]",
+      "« en doré », « en bordeaux », « en vert pin »",
+      "SANS ces mots, rien ne change",
+    ],
+    ailleurs: [{ source: "src/lib/rediger-un-libelle.ts", preuves: ["${DICTER_LA_FORME}"] }],
+  },
+  {
+    id: "devis-signature-client",
+    ecran: "Devis",
+    ou: "« Chantiers » dans la barre du bas, « Vos clients », le nom du client, onglet « Devis »",
+    intitule: "Retrouver la signature du client sur un devis accepté",
+    motsCles: ["signature", "signe", "signee", "bon", "accord", "preuve", "trait"],
+    geste:
+      "Ouvrez le devis accepté : sa signature est dans le cadre « Bon pour accord, signature du client », avec la ligne « Signé en ligne par », son nom et le jour.",
+    reserve: "Le devis du chantier, ouvert en entier, la montre aussi tout en bas.",
+    source: "src/app/chantiers/[id]/devis-complet/PiedDuDevis.tsx",
+    preuves: ["Bon pour accord, signature du client", 'alt="Signature du client"', "phraseDeLaSignatureEnLigne(signature.nom, signature.jour)"],
+    ailleurs: [
+      { source: DC, preuves: ["<PiedDuDevis"] },
+      { source: "src/lib/devis-signe-en-ligne.ts", preuves: ["Signé en ligne par ${nom}"] },
+      { source: "src/server/pdf/devis-pdf.ts", preuves: ["phraseDeLaSignatureEnLigne(signature.nom, signature.jour)"] },
+      { source: "src/app/clients/[id]/page.tsx", preuves: ['libelle: "Devis"'] },
+    ],
+  },
+  {
+    id: "devis-accord-avant-delai",
+    ecran: "Planning",
+    ou: "« Planning » dans la barre du bas, en posant un chantier dans les 14 jours de son client",
+    intitule: "Commencer avant la fin du délai de rétractation de 14 jours",
+    motsCles: ["retractation", "14", "quatorze", "delai", "commencer", "avant", "accord", "attend", "legal"],
+    geste:
+      "Posez le chantier : si le jour tombe dans le délai du client, Cause demande « Commencer le … ? ». " +
+      "« Lui demander son accord » pose le chantier et ouvre votre messagerie avec le lien du devis ; « Ajouter sans son accord » le pose quand même ; « Choisir un autre jour » ne pose rien.",
+    // Ce que la loi en dit, sur son « oui » du 15 décembre 2026 : relu sur
+    // service-public.gouv.fr (F10485, vérifié le 1er janvier 2026), qui renvoie
+    // à L221-25. Légifrance refuse les lectures automatiques.
+    reserve:
+      "Tant qu'il n'a pas répondu, le chantier porte « Attend l'accord de » en rouge : touchez-le pour « Continuer sans son accord » ou « Renvoyer le message ». " +
+      "Un particulier qui se rétracte dans ses 14 jours ne vous doit rien pour le travail fait sans son accord ; avec son accord, il paie ce qui est fait. " +
+      "C'est l'article L221-25 du Code de la consommation.",
+    source: "src/app/planning/FeuillesDeLAccord.tsx",
+    preuves: ["Commencer le {jourDuTitre(accord.jour)} ?", "Lui demander son accord", "Ajouter sans son accord", "Choisir un autre jour", "Continuer sans son accord", "Renvoyer le message"],
+    ailleurs: [
+      { source: "src/app/planning/PlanningClient.tsx", preuves: ["<FeuilleDuDelai", "<FeuilleDeLAttente", "composerMessageAccord("] },
+      { source: "src/app/planning/CarteDuJour.tsx", preuves: ['data-atlas="attend-accord"', "Attend l'accord de ${c.accord.qui}"] },
+    ],
+  },
+  {
+    id: "devis-client-accord-delai",
+    ecran: "Page du devis chez le client",
+    ou: "le lien du devis reçu par le client, cadre « Votre intervention »",
+    intitule: "Comment le client accepte que les travaux commencent avant la fin de son délai",
+    motsCles: ["client", "accord", "retractation", "delai", "commencer", "avant", "confirmer", "attendre", "intervention"],
+    geste:
+      "Sur son lien, sous « Votre intervention », il lit « Votre artisan peut commencer le … », coche la case, puis « Je confirme cette date ». " +
+      "« Je préfère attendre » vous laisse lui proposer un jour après la fin de son délai.",
+    reserve: "Sans la case cochée, la date n'est pas confirmée. Sa réponse reste ensuite écrite dans le même cadre.",
+    source: "src/app/devis/[jeton]/QuestionDeLAccord.tsx",
+    preuves: ["Votre artisan peut commencer le", "<CaseDemarrageAnticipe />", "Je confirme cette date", "Je préfère attendre", "Cochez la case pour confirmer."],
+    ailleurs: [
+      {
+        source: "src/app/devis/[jeton]/VotreIntervention.tsx",
+        preuves: ["Votre intervention", "Vous avez demandé que les travaux commencent avant la fin de votre délai.", "Votre artisan vous proposera un jour après le"],
+      },
+      { source: PUBLIC_PAGE, preuves: ["<VotreIntervention"] },
+    ],
+  },
+  {
+    id: "devis-mise-en-page",
+    ecran: "Devis",
+    ou: "un chantier, écran Devis, « Aperçu du PDF » en bas",
+    intitule: "Commencer une nouvelle page ou ajouter un espace dans le PDF du devis",
+    motsCles: ["saut", "nouvelle", "espace", "espacer", "aerer", "mise en page", "couper", "apercu", "pdf", "blanc"],
+    geste:
+      "Ouvrez « Aperçu du PDF » et touchez la ligne voulue. « Nouvelle page » la fait commencer en haut de la page suivante ; " +
+      "« Un espace ici » laisse un blanc à cet endroit, et « Encore un espace » l'agrandit. « Tout remettre » efface vos sauts et vos espaces.",
+    reserve:
+      "Seulement tant que le devis n'est pas parti. Un saut ou un espace se retire par sa croix ; sur l'écran du devis, le saut se lit « Saut de page ».",
+    source: "src/app/documents/pdf/VisionneusePdf.tsx",
+    preuves: ['data-atlas="action-saut-de-page"', "Nouvelle page", '"Encore un espace" : "Un espace ici"', "Tout remettre", 'aria-label="Retirer le saut de page"'],
+    ailleurs: [
+      { source: "src/app/chantiers/[id]/devis-complet/SautDuDevis.tsx", preuves: ["Saut de page", 'aria-label="Retirer le saut de page"'] },
+      { source: "src/server/repositories/devis.ts", preuves: ['const modifiable = d.statut === "brouillon";'] },
+    ],
+  },
+  {
+    id: "devis-pdf-zoom",
+    ecran: "Aperçu du PDF",
+    ou: "un PDF ouvert dans Cause : devis, facture, attestation",
+    intitule: "Agrandir un PDF pour le lire",
+    motsCles: ["zoom", "zoomer", "agrandir", "grossir", "loupe", "doigts", "petit", "lire", "pincer"],
+    geste: "Écartez deux doigts sur le document pour l'agrandir. « Page entière » le remet à sa taille.",
+    reserve: "Deux touches rapides l'agrandissent aussi, sauf dans l'aperçu d'un devis pas encore parti, où toucher une ligne sert aux sauts de page.",
+    source: "src/components/atlas/ZoomDuDocument.tsx",
+    preuves: ["e.touches.length !== 2", "Page entière", "doubleToucher"],
+    ailleurs: [{ source: "src/app/documents/pdf/VisionneusePdf.tsx", preuves: ["<ZoomDuDocument", "doubleToucher={!modifiable}"] }],
+  },
+  {
+    id: "devis-prix-achat",
+    ecran: "Devis",
+    ou: "un chantier, écran Devis, sous la description d'une ligne sans prix",
+    intitule: "Prendre le prix d'achat d'un fournisseur pour une ligne",
+    motsCles: ["fournisseur", "fournisseurs", "achat", "acheter", "materiel", "marge", "piece", "terreau", "magasin"],
+    geste:
+      "Écrivez la pièce dans la description d'une ligne sans prix : vos prix d'achat chez vos fournisseurs s'affichent dessous, le moins cher d'abord. " +
+      "Touchez-en un : le prix avec votre marge se pose sur la ligne, et le fournisseur reste écrit dessous. Touchez ce nom pour en changer.",
+    reserve:
+      "Pour vous seul : le fournisseur n'apparaît jamais sur le devis du client. Une ligne dictée chiffrée par un prix d'achat porte aussi son nom. " +
+      "Les prix et la marge se règlent dans Réglages, « Fournisseurs et partenaires ».",
+    source: "src/app/chantiers/[id]/devis-complet/PrixDAchatDeLaLigne.tsx",
+    preuves: ['data-atlas="prix-d-achat-propose"', 'data-atlas="achat-retenu"', "PROPOSES_AU_PLUS = 4"],
+    ailleurs: [
+      { source: DC, preuves: ["<PrixDAchatDeLaLigne", "Votre marge sur le matériel est à donner, dans Ce que je paie."] },
+      { source: "src/lib/prix-achat.ts", preuves: ["new Decimal(a.c.prixHt).comparedTo(b.c.prixHt)"] },
+      { source: "src/server/chiffrage/proposition-prix.ts", preuves: ["achatRetenu: p.achatRetenu"] },
+      { source: "src/lib/rubriques-reglages.ts", preuves: ['nom: "Fournisseurs et partenaires"'] },
+    ],
+  },
+  {
+    id: "devis-reprise-augmenter",
+    ecran: "Devis",
+    ou: "un devis repris avec « Dernier devis », en haut",
+    intitule: "Augmenter les prix d'un devis repris, ou prendre ceux de ma grille",
+    motsCles: ["augmenter", "hausse", "augmentation", "pourcentage", "repris", "reprise", "dernier", "ancien", "grille", "actualiser", "indexer"],
+    geste:
+      "En haut du devis repris, sous « Augmenter les prix », touchez « + 5 % », « + 10 % » ou « + 30 % », ou tapez le pourcentage. " +
+      "Si vos tarifs ont changé depuis, « Votre grille a changé » le demande d'abord : « Mettre à jour » prend vos prix du jour, « Garder les anciens » les laisse.",
+    reserve:
+      "La hausse ne touche que les lignes reprises que vous n'avez pas retouchées. Les taux ne s'ajoutent pas : 10 % après 5 % donne 10 %. « Changer » revient sur votre réponse.",
+    source: "src/app/chantiers/[id]/devis-complet/RepriseDuDevis.tsx",
+    preuves: ["Augmenter les prix", "const PASTILLES = [5, 10, 30]", "`+ ${t} %`", 'aria-label="Autre pourcentage"', "Votre grille a changé", "Mettre à jour", "Garder les anciens", "Changer"],
+    ailleurs: [{ source: DC, preuves: ["<RepriseDuDevis"] }],
+  },
+  {
+    id: "devis-sous-traitance",
+    ecran: "Devis",
+    ou: "un chantier dont le client est une entreprise, écran Devis, sous les lignes",
+    intitule: "Faire un devis de sous-traitance, en autoliquidation",
+    motsCles: ["sous", "traitance", "soustraitance", "traitant", "autoliquidation", "autoliquider", "entreprise", "btp"],
+    geste: "Allumez l'interrupteur « Sous-traitance, sans TVA » : les lignes passent sans TVA, et le total porte « TVA, autoliquidation » à 0 €.",
+    reserve:
+      "Seulement si vous êtes sous-traitant d'une autre entreprise. L'interrupteur n'apparaît que pour un client entreprise, hors franchise, et pas sur un devis parti.",
+    source: DC,
+    preuves: ['data-atlas="carte-sous-traitance-devis"', 'aria-label="Sous-traitance, sans TVA"', "Seulement si vous êtes sous-traitant d’une autre entreprise.", "TVA, autoliquidation"],
+    ailleurs: [{ source: "src/app/chantiers/[id]/devis-complet/page.tsx", preuves: ['entreprise?.regimeTva !== "franchise" && estUneEntreprise('] }],
+  },
+  {
+    id: "devis-franchise",
+    ecran: "Devis",
+    ou: "un chantier, écran Devis ou Modifier la facture, sous le Total HT",
+    intitule: "Pourquoi mon devis ou ma facture n'a pas de TVA",
+    motsCles: ["tva", "non", "applicable", "293", "cgi", "cibs", "franchise", "disparu", "absente", "total"],
+    geste:
+      "Votre entreprise est en franchise de TVA : à la place de la TVA, une ligne cite l'article 293 B du CGI, et le total s'appelle « Total à payer ». " +
+      "Si vous n'êtes plus en franchise, touchez « Assujettie » dans Réglages, Mon entreprise, « Votre TVA ».",
+    reserve:
+      "Un devis garde le régime qu'il avait en partant : parti avec de la TVA, il la garde. Daté de 2027 ou après, la ligne cite l'article L. 233-3 du CIBS. " +
+      "En sous-traitance, elle devient « TVA, autoliquidation ».",
+    source: DC,
+    preuves: ['data-atlas="tva-franchise"', '"Total à payer"'],
+    ailleurs: [
+      // La phrase entière ne vit que dans franchise-tva.ts (test-mention-franchise) : recopiée ici,
+      // elle resterait l'ancienne le 1er janvier 2027. La fiche la prouve par l'article qu'elle cite.
+      { source: "src/lib/franchise-tva.ts", preuves: ["art. 293 B du CGI", "L. 233-3", 'PASSAGE_AU_CIBS = "2027-01-01"'] },
+      { source: "src/app/chantiers/[id]/devis-complet/page.tsx", preuves: ["sousFranchise(devisRow.entrepriseRegimeTva, devisRow.tauxTva)"] },
+      { source: "src/app/chantiers/[id]/facture/travaux-supplementaires/TravauxSupplementairesClient.tsx", preuves: ['data-atlas="tva-franchise"'] },
+      { source: "src/app/reglages/identite/IdentiteClient.tsx", preuves: ["Votre TVA", "Assujettie"] },
+    ],
   },
 ];

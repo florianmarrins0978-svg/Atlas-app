@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getRole } from "@/server/autorisation";
 import { exigerEcran, exigerChantierDansSaPortee } from "@/server/garde-action";
@@ -64,12 +64,6 @@ const FICHE_SIGNEE = "La fiche est signée : touchez « Modifier » pour la chan
 async function raisonDuRefusDEcriture(ctx: Ctx, chantierId: string): Promise<string> {
   const fiche = await ficheDuChantier(ctx, chantierId);
   return fiche?.signeeLe ? FICHE_SIGNEE : "La fiche n’existe pas encore : ouvrez-la d’abord.";
-}
-
-function rafraichir(chantierId: string) {
-  revalidatePath("/planning");
-  revalidatePath(`/planning/fiche-de-securite/${chantierId}`);
-  revalidatePath("/paysage/fiches-securite");
 }
 
 /**
@@ -147,7 +141,7 @@ export async function ajouterPhotoDeLaFicheAction(
   if (!(await attacherPhotoALaFiche(ctx, chantierId, ajout.photo.id))) {
     return { ok: false, raison: "La fiche n’est pas encore ouverte : la photo n’a pas pu y être rangée." };
   }
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true, id: ajout.photo.id, storageKey: ajout.photo.storageKey };
 }
 
@@ -164,34 +158,33 @@ export async function retirerPhotoDeLaFicheAction(
   // existe, il la croirait gardée par la fiche et laisserait le fichier.
   const effacee = await supprimerPhoto(ctx, photoId);
   if (!effacee.ok) return effacee;
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }
 
 /**
- * **`rafraichirLesEcrans` : pourquoi un enregistrement peut se taire.**
- *
- * L’écran enregistre désormais pendant qu’il écrit, pas seulement au
- * « Suivant » — sinon sortir vers le décret ou le formulaire MSA en plein
- * remplissage rend l’étape en cours au vide (22 septembre 2026). Mais
- * `revalidatePath` fait refaire au routeur les trois écrans qui montrent la
- * fiche, et le faire toutes les deux secondes pendant qu’il tape, c’est
- * recharger sous ses doigts pour rien : seul son écran a changé, et il l’a
- * déjà devant lui. Le bandeau du planning, lui, se rafraîchit au « Suivant »
- * et au « Retour », quand il quitte pour de bon.
+ * **L'enregistrement pendant qu'il écrit se déclare, lui aussi** (16 décembre
+ * 2026). L'écran enregistre toutes les deux secondes de silence, pas seulement
+ * au « Suivant » : sortir vers le décret ou le formulaire MSA en plein
+ * remplissage rendait l'étape en cours au vide (22 septembre 2026). Ces
+ * enregistrements-là se taisaient, pour ne pas relire l'écran sous ses doigts ;
+ * mais une fiche quittée par la barre du bas revenait alors d'avant, et la
+ * frappe suivante réécrivait l'ancienne fiche par-dessus la sienne. Relire
+ * l'écran ne touche pas ce qu'il tape : le formulaire garde ce qu'il a lu une
+ * fois.
  *
  * Une seule fonction écrit la fiche : deux en divergeraient (`CLAUDE.md` §3).
  */
 export async function enregistrerLaFicheAction(
   chantierId: string,
-  quoi: { contenu: ContenuFiche; etapeVue: number; loiLue: boolean; rafraichirLesEcrans?: boolean }
+  quoi: { contenu: ContenuFiche; etapeVue: number; loiLue: boolean }
 ): Promise<{ ok: true } | Refus> {
   const ctx = await garder(chantierId, "enregistrer la fiche de sécurité");
   const recue = ecritureRecue(quoi);
   if (!recue.ok) return recue;
   const fiche = await enregistrerLaFiche(ctx, chantierId, recue.ecriture);
   if (!fiche) return { ok: false, raison: await raisonDuRefusDEcriture(ctx, chantierId) };
-  if (quoi.rafraichirLesEcrans !== false) rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -215,7 +208,7 @@ export async function signerLaFicheAction(
   if (!enregistree) return { ok: false, raison: await raisonDuRefusDEcriture(ctx, chantierId) };
   const signee = await signerLaFiche(ctx, chantierId, { signaturePng: quoi.signaturePng, signataire: recu.contenu.signataire });
   if (!signee?.signeeLe) return { ok: false, raison: "La signature n’a pas pu être enregistrée." };
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true, signeeLe: signee.signeeLe.toISOString() };
 }
 
@@ -232,7 +225,7 @@ export async function rouvrirLaFicheAction(chantierId: string): Promise<{ ok: tr
     }
     return { ok: false, raison: "Aucune fiche à modifier." };
   }
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -242,7 +235,7 @@ export async function marquerTransmiseAction(chantierId: string): Promise<{ ok: 
   const fiche = await ficheDuChantier(ctx, chantierId);
   if (!fiche?.signeeLe) return { ok: false, raison: "Signez la fiche avant de la transmettre." };
   await marquerTransmise(ctx, chantierId);
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -268,7 +261,7 @@ export async function signerUneLectureAction(
     return { ...c, lectures: [...c.lectures, { nom: attendu, png: quoi.signaturePng, le }] };
   });
   if (!fiche) return { ok: false, raison: "Cette personne ne peut pas signer : elle a déjà signé, n’est pas de l’équipe, ou la fiche est enregistrée." };
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true, le };
 }
 
@@ -278,6 +271,7 @@ export async function noterLaPreventionAction(chantierId: string, reponse: "oui"
   if (reponse !== "oui" && reponse !== "non") return { ok: false, raison: "Réponse inconnue." };
   const fiche = await completerLaFicheSignee(ctx, chantierId, (c) => ({ ...c, prevention: reponse }));
   if (!fiche) return { ok: false, raison: "Signez la fiche d’abord." };
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -292,7 +286,7 @@ export async function noterUnEnvoiAction(chantierId: string, a: string): Promise
   const fiche = await completerLaFicheSignee(ctx, chantierId, (c) => (c.envois.includes(a) ? c : { ...c, envois: [...c.envois, a] }));
   if (!fiche) return { ok: false, raison: "Signez la fiche d’abord." };
   if (a === "client") await marquerTransmise(ctx, chantierId);
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -312,7 +306,7 @@ export async function finaliserLaFicheAction(chantierId: string): Promise<{ ok: 
     return refus ? null : { ...c, finaliseeLe: new Date().toISOString() };
   });
   if (!fiche) return { ok: false, raison: refus ?? "Signez la fiche d’abord." };
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -329,6 +323,6 @@ export async function marquerAbsentAction(chantierId: string, nom: string): Prom
     return { ...c, equipe: c.equipe.map((p) => (p.nom.trim() === nom ? { ...p, present: false } : p)) };
   });
   if (!fiche) return { ok: false, raison: "Cette personne a déjà signé, ou n’est pas de l’équipe." };
-  rafraichir(chantierId);
+  declarerLEcriture();
   return { ok: true };
 }

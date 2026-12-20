@@ -13,6 +13,7 @@ import { transmettreLePdf } from "@/components/atlas/transmettre-le-pdf";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import FiltreDeDate from "@/components/atlas/FiltreDeDate";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
+import { jourDeLettre, jourIso } from "@/lib/jour";
 
 /**
  * LES FICHES DE SÉCURITÉ, DANS PAYSAGE — sa décision du 21 septembre 2026 :
@@ -42,8 +43,6 @@ import { ChampRecherche } from "@/components/atlas/ChampRecherche";
  * lui-même, et c'est ce que le composant fait depuis le 12 septembre — écrit une
  * fois, pour les six autres documents (`CLAUDE.md` §3).
  */
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-const dateLongue = (d: Date) => `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
 
 export default function ListeDesFiches({ fiches, periode }: { fiches: FicheEnListe[]; periode: string }) {
   const router = useRouter();
@@ -116,9 +115,9 @@ export default function ListeDesFiches({ fiches, periode }: { fiches: FicheEnLis
                       <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2.5 4 5v5c0 3.6 2.6 6.4 6 7.5 3.4-1.1 6-3.9 6-7.5V5z" /><path d="m7.3 10 1.9 1.9L12.8 8" /></svg>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-semibold leading-[1.3]">{f.chantierNom}, {dateLongue(f.signeeLe)}</span>
+                      <span className="block text-[14px] font-semibold leading-[1.3]">{f.chantierNom}, {jourDeLettre(jourIso(f.signeeLe))}</span>
                       <span className="mt-[3px] block text-[12.5px] leading-[1.45]" style={{ color: colors.muted }}>
-                        {[f.signataire ? `Signée par ${f.signataire}` : "Signée", `gardée jusqu’au ${dateLongue(gardeeJusquAu(f.signeeLe))}`, transmise ? "transmise" : null].filter(Boolean).join(", ")}
+                        {[f.signataire ? `Signée par ${f.signataire}` : "Signée", `gardée jusqu’au ${jourDeLettre(jourIso(gardeeJusquAu(f.signeeLe)))}`, transmise ? "transmise" : null].filter(Boolean).join(", ")}
                       </span>
                     </span>
                     <span aria-hidden="true" className="mt-1.5 flex-none" style={{ color: colors.muted, transform: estOuverte ? "rotate(90deg)" : "none", transition: "transform .18s cubic-bezier(.22,.9,.3,1)" }}>

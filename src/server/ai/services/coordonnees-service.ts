@@ -4,6 +4,7 @@ import { getFournisseurTranscription } from "../providers/transcription/fabrique
 import { lireObjetJson } from "../../../lib/json-du-modele";
 import { assemblerCoordonnees, type CoordonneesDictees } from "../../../lib/coordonnees-dictees";
 import { logger } from "../../logger";
+import { seDitTelQuel } from "../errors";
 
 /**
  * De la voix du patron à la fiche de son client.
@@ -43,14 +44,15 @@ Règles absolues :
 export type ResultatDictee =
   | { ok: true; transcription: string; coordonnees: CoordonneesDictees }
   | { ok: false; raison: "transcription" | "vide" }
-  // Le plafond du mois : la phrase dit quand l'IA reprend (`compteur.ts`).
+  // Le plafond du mois ou le compte de Cause vide : la phrase dit quoi
+  // attendre (`seDitTelQuel`).
   | { ok: false; raison: "credits"; message: string };
 
 export async function lireCoordonneesDictees(octets: Buffer, mimeType: string): Promise<ResultatDictee> {
   const transcripteur = getFournisseurTranscription();
   const transcrit = await transcripteur.transcrire(octets, mimeType);
   if (!transcrit.succes) {
-    return transcrit.erreur.type === "credits_epuises"
+    return seDitTelQuel(transcrit.erreur)
       ? { ok: false, raison: "credits", message: transcrit.erreur.message }
       : { ok: false, raison: "transcription" };
   }

@@ -94,6 +94,13 @@ export type TotauxDevis = {
 };
 
 /**
+ * Le plus haut taux de TVA qui ait un sens : 100 %. Le document le borne là
+ * (`tauxTvaValide`), le ticket le refuse au-delà (`lireLeChampDuTicket`) ;
+ * la borne, elle, ne s'écrit qu'ici.
+ */
+export const TAUX_TVA_MAXIMAL = 100;
+
+/**
  * Un taux de TVA tel qu'il a pu être saisi au doigt, ramené à une valeur sûre.
  *
  * **Cette règle existait déjà, écrite en dur dans le dépôt du devis** — un
@@ -111,7 +118,7 @@ export function tauxTvaValide(valeur: unknown): string | null {
   const brut = String(valeur).replace(",", ".").trim();
   if (!/^\d+(\.\d+)?$/.test(brut)) return null;
   const n = new Decimal(brut);
-  if (n.greaterThan(100)) return "100.00";
+  if (n.greaterThan(TAUX_TVA_MAXIMAL)) return new Decimal(TAUX_TVA_MAXIMAL).toFixed(2);
   return n.toDecimalPlaces(2).toFixed(2);
 }
 
@@ -136,6 +143,24 @@ export function tauxDeLaLigne(
     return new Decimal(tauxDuDocument).toFixed(2);
   }
   return new Decimal(String(brut).replace(",", ".")).toFixed(2);
+}
+
+/**
+ * Le taux qu'une ligne GARDE en base quand elle passe dans une catégorie.
+ *
+ * **Au taux du document, elle n'en garde aucun (`null`) : elle le suit.** C'est
+ * ce que portent les lignes de la catégorie d'accueil, et ce que le retrait
+ * d'une catégorie y remet. Écrire « 20.00 » à la place confond deux lignes à
+ * l'écran, puis les sépare au premier changement du taux du devis : une TVA
+ * à 20 % réapparaît sous ses yeux (16 décembre 2026, le changement de taux
+ * d'une catégorie l'avait recopiée sans ce cas, `test-tva-multiple-db.ts`).
+ *
+ * Déplacer, glisser et changer le taux d'une catégorie lisent cette règle-ci,
+ * et aucune autre : trois copies existaient, la quatrième l'avait oubliée.
+ */
+export function tauxEnBase(taux: string, tauxDuDocument: string): string | null {
+  const vise = new Decimal(taux).toFixed(2);
+  return vise === new Decimal(tauxDuDocument).toFixed(2) ? null : vise;
 }
 
 /**

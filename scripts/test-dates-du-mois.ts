@@ -76,21 +76,21 @@ cas("la DERNIÈRE date posée ouvre l'envoi, sans autre geste", () => {
 });
 
 cas("envoyé sans réponse : en attente du client, plus à envoyer", () => {
-  const envoi: EnvoiDesDates = { contratEntretienId: C, mois: "2026-10-01", envoyeLe: "2026-09-21T08:00:00Z", reponduLe: null };
+  const envoi: EnvoiDesDates = { contratEntretienId: C, mois: "2026-10-01", envoyeLe: "2026-09-21", reponduLe: null };
   const r = datesDuMois(posé(OCTOBRE, "h1", "2026-10-14"), [envoi], "2026-09-22");
   assert.equal(r.aEnvoyer.length, 0);
   assert.equal(r.enAttente.length, 1);
-  assert.equal(r.enAttente[0].envoyeLe, "2026-09-21T08:00:00Z");
+  assert.equal(r.enAttente[0].envoyeLe, "2026-09-21");
 });
 
 cas("validé : ni à envoyer, ni en attente", () => {
-  const envoi: EnvoiDesDates = { contratEntretienId: C, mois: "2026-10-01", envoyeLe: "2026-09-21T08:00:00Z", reponduLe: "2026-09-22T10:00:00Z" };
+  const envoi: EnvoiDesDates = { contratEntretienId: C, mois: "2026-10-01", envoyeLe: "2026-09-21", reponduLe: "2026-09-22T10:00:00Z" };
   const r = datesDuMois(posé(OCTOBRE, "h1", "2026-10-14"), [envoi], "2026-09-22");
   assert.equal(r.aEnvoyer.length + r.enAttente.length, 0);
 });
 
 cas("sans réponse, la date tient : l'attente cesse au dernier jour passé, sans bascule", () => {
-  const envoi: EnvoiDesDates = { contratEntretienId: C, mois: "2026-10-01", envoyeLe: "2026-09-21T08:00:00Z", reponduLe: null };
+  const envoi: EnvoiDesDates = { contratEntretienId: C, mois: "2026-10-01", envoyeLe: "2026-09-21", reponduLe: null };
   const tous = posé(OCTOBRE, "h1", "2026-10-14");
   assert.equal(datesDuMois(tous, [envoi], "2026-10-20").enAttente.length, 1);
   assert.equal(datesDuMois(tous, [envoi], "2026-10-21").enAttente.length, 0);

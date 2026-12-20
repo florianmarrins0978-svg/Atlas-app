@@ -17,7 +17,8 @@
 // chercher. D'où `aFacturerPartout`, qui ignore délibérément le mois affiché.
 
 import { detacherCivilite } from "./civilite";
-import { moisAbrege } from "./jour";
+import { motAccorde } from "./accord";
+import { jourDeLettre, jourEnCarre, jourEtMois, moisDuJour } from "./jour";
 
 /** Ce que l'écran reçoit du dépôt, réduit à ce dont la règle a besoin. */
 export type LigneTerminee = {
@@ -99,11 +100,6 @@ export type ResumeMois = {
   totalFacture: number;
   totalPrevu: number;
 };
-
-const MOIS = [
-  "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
-];
 
 /**
  * Le montant en euros, ou `null` quand rien n'est connu.
@@ -330,18 +326,6 @@ export function decalerMois(cle: string, n: number): string {
   return `${annee}-${String(mois).padStart(2, "0")}`;
 }
 
-/** « Août 2026 ». */
-export function nomDuMois(cle: string): string {
-  const nom = MOIS[Number(cle.slice(5, 7)) - 1];
-  if (!nom) return "";
-  return `${nom.charAt(0).toUpperCase()}${nom.slice(1)} ${cle.slice(0, 4)}`;
-}
-
-/** « août » — le mois seul, en minuscules, pour une phrase. */
-export function moisSeul(cle: string): string {
-  return MOIS[Number(cle.slice(5, 7)) - 1] ?? "";
-}
-
 /** Ce que porte un mois donné. */
 export function resumeDuMois(lignes: readonly LigneAffichee[], cle: string): ResumeMois {
   const duMois = lignes.filter((l) => l.cleMois === cle);
@@ -424,12 +408,8 @@ export function numeroCourt(numero: string): string {
  *   passage de minuit : React refuse alors l'hydratation, et l'écran fige.
  */
 export function libelleDateChantier(jour: string | null, anneeCourante: string): string {
-  if (!jour) return "";
-  const numero = Number(jour.slice(8, 10));
-  const mois = moisSeul(jour.slice(0, 7));
-  if (!numero || !mois) return "";
-  const annee = jour.slice(0, 4);
-  return annee === anneeCourante ? `${numero} ${mois}` : `${numero} ${mois} ${annee}`;
+  if (!jour || !Number(jour.slice(8, 10)) || !moisDuJour(jour)) return "";
+  return jour.slice(0, 4) === anneeCourante ? jourEtMois(jour) : jourDeLettre(jour);
 }
 
 /**
@@ -447,12 +427,10 @@ export function carreDuJour(
   anneeCourante: string
 ): { jour: number; mois: string; annee: string | null } | null {
   const date = l.dateDuChantier;
-  if (!date) return null;
-  const jour = Number(date.slice(8, 10));
-  const mois = moisAbrege(date);
-  if (!jour || !mois) return null;
+  const carre = date ? jourEnCarre(date) : null;
+  if (!date || !carre) return null;
   const annee = date.slice(0, 4);
-  return { jour, mois, annee: annee === anneeCourante ? null : annee };
+  return { ...carre, annee: annee === anneeCourante ? null : annee };
 }
 
 /**
@@ -487,7 +465,7 @@ export function libelleEtatLigne(l: LigneAffichee, anneeCourante: string, cle: C
   const date = duDevis ? `Devis du ${duDevis}` : "";
   if (l.aFacturer) {
     const bouts = date ? [date] : [];
-    if (l.montant !== null) bouts.push(`${formatEuros(l.montant)} prévus`);
+    if (l.montant !== null) bouts.push(`${formatEuros(l.montant)} ${motAccorde(Number(l.montant), "prévu", "prévus")}`);
     return { avant: bouts.join(", "), mot: "", apres: "" };
   }
   // « Facturé le 20 août » reste, lui : aucun bouton ne le dit à sa place.
@@ -512,7 +490,7 @@ export function libelleFacturee(l: LigneAffichee): { mot: string; suite: string 
       ? { mot: "", suite: numeroCourt(l.factureNumero) }
       : { mot: "Facturée", suite: "" };
   }
-  const quand = ` le ${Number(jour.slice(8, 10))} ${moisSeul(jour.slice(0, 7))}`;
+  const quand = ` le ${jourEtMois(jour)}`;
   return {
     mot: "Facturé",
     suite: l.factureNumero ? `${quand}, ${numeroCourt(l.factureNumero)}` : quand,

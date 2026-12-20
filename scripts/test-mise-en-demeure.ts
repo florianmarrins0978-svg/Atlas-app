@@ -10,7 +10,6 @@ import {
   lettreDeMiseEnDemeure,
   phraseDeLAttente,
   quandLaMiseEnDemeure,
-  villeDeLAdresse,
   type FacturePourMiseEnDemeure,
 } from "../src/lib/mise-en-demeure";
 
@@ -72,9 +71,19 @@ cas("sans civilité choisie, ou une société : « Madame, Monsieur », jamais u
 
 cas("sans ville lisible, pas de ville inventée ; sans échéance ni adresse, la phrase reste entière", () => {
   const l = lettreDeMiseEnDemeure({ ...FACTURE, entrepriseAdresse: "Chemin du bois", dateEcheance: null, adresseChantier: null }, "2026-10-01");
-  assert.equal(l.lieuEtDate, "Le 1er octobre 2026");
+  assert.equal(l.lieuEtDate, "Le 1ᵉʳ octobre 2026");
   assert.match(texte(l), /les travaux réalisés, d'un montant de 1\s440,00\s€ TTC\.\n/);
-  assert.equal(villeDeLAdresse("12 av. Foch\n44400 Rezé"), "Rezé");
+});
+
+// **La ville se lit comme partout ailleurs** (16 décembre 2026) : la lettre
+// avait sa propre lecture, qui perdait la ville d'une adresse finie par
+// « , France », et écrivait « Le 27 octobre » sous une adresse à Nantes.
+cas("la ville de la lettre, que l'adresse finisse par la France, une virgule ou un retour à la ligne", () => {
+  const lieu = (entrepriseAdresse: string) => lettreDeMiseEnDemeure({ ...FACTURE, entrepriseAdresse }, "2026-10-27").lieuEtDate;
+  assert.equal(lieu("14 rue Crébillon, 44000 Nantes, France"), "Nantes, le 27 octobre 2026");
+  assert.equal(lieu("12 av. Foch\n44400 Rezé"), "Rezé, le 27 octobre 2026");
+  assert.equal(lieu("10 rue Denfert Rochereau\n78200 Mantes-la-Jolie\nFrance"), "Mantes-la-Jolie, le 27 octobre 2026");
+  assert.equal(lieu("3 rue de Paris, 95700 Roissy-en-France"), "Roissy-en-France, le 27 octobre 2026");
 });
 
 cas("LE PAPIER GARDE L'ESPACE AVANT UN MOT EN GRAS, et colle la virgule qui le suit", () => {

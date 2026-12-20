@@ -25,6 +25,7 @@ import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import TransmettreLaFacture from "./TransmettreLaFacture";
 import ReglementsRecus from "./ReglementsRecus";
+import AcomptesDuChantier from "@/app/planning/AcomptesDuChantier";
 import { majTitreFactureAction } from "./actions";
 import { empreinteDesReglements, estAcquittee, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { ReglementEnregistre } from "@/server/repositories/paiements-facture";
@@ -67,6 +68,9 @@ import { coordonneeDeCetEnvoi, peutTaperSaCoordonnee, type SituationDeLEnvoi } f
 // 1772,00 € » : la copie d'`Intl` qui vivait ici gardait l'espace fine des
 // milliers, que la police de l'écran ne dessine pas. Une seule façon d'écrire
 // un euro (`src/lib/euros.ts`).
+
+/** Ce qu'un appui sur un PDF arrête d'abord : le dépôt sur Chorus Pro, ou l'envoi en PDF. */
+type PdfApresLArret = "chorus" | "pdf";
 
 export type FacturePourEcran = {
   id: string;
@@ -190,9 +194,10 @@ export default function FactureClient({
    */
   avanceImmediate?: SituationUrssafDeLaFacture | null;
   /**
-   * Le jour où le lien du client a été préparé, donc où la messagerie s'est
-   * ouverte avec lui (`dernierEnvoiFacture`) : la pastille « Envoyée le » de
-   * sa planche du 2 novembre 2026. `null` : arrêtée sans être partie.
+   * Le jour où elle est partie : le lien du client préparé, donc la messagerie
+   * ouverte avec lui (`dernierEnvoiFacture`), ou son PDF remis à la feuille de
+   * partage par « Envoyer en PDF » (migration 0235). La pastille « Envoyée
+   * le » de sa planche du 2 novembre 2026. `null` : arrêtée sans être partie.
    */
   envoyeeLe: string | null;
   /**
@@ -267,6 +272,11 @@ export default function FactureClient({
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [emise, setEmise] = useState(initialFacture?.statut === "emise");
+  // Partie en PDF à l'instant (« Envoyer en PDF ») : le serveur le redira au
+  // rafraîchissement, mais l'écran ne doit pas dire « Pas encore envoyée »
+  // pendant que la feuille de partage est ouverte par-dessus.
+  const [envoyeeIci, setEnvoyeeIci] = useState<string | null>(null);
+  const envoyee = envoyeeLe ?? envoyeeIci;
   // **Les règlements vivent ICI, pas seulement dans leur bloc** : l'envoi en
   // dépend. Une facture soldée part en exemplaire acquitté (23 octobre 2026),
   // et le lien préparé pour d'autres règlements ne vaut plus dès qu'ils
@@ -316,18 +326,21 @@ export default function FactureClient({
   const [manques, setManques] = useState<Manque[]>([]);
   // L'arrêt du plafond de la franchise (sa planche du 5 novembre 2026) : le
   // compte de l'année avec cette facture, et le geste à reprendre s'il
-  // l'envoie sans TVA, l'envoi ou le dépôt sur Chorus Pro.
-  const [arretPlafond, setArretPlafond] = useState<{ arret: Arret; reprendre: "envoi" | "chorus" } | null>(null);
+  // l'envoie sans TVA : l'envoi, le dépôt sur Chorus Pro ou l'envoi en PDF.
+  const [arretPlafond, setArretPlafond] = useState<{ arret: Arret; reprendre: "envoi" | PdfApresLArret } | null>(
+    null
+  );
 
   // La case « Services à la personne » : posée tout de suite, remise où elle
   // était si le serveur refuse (la facture est partie entre-temps, la
   // déclaration s'est éteinte).
   //
   // **Elle suit la valeur du serveur quand celle-ci change** : reprendre le
-  // devis la réécrit (`instantaneDuDevis`), et l'écran se relit par
-  // `router.refresh()`, qui garde les états. Sans ce rattrapage, l'écran
-  // montrerait la case d'avant la reprise. D'où le `refresh` après chaque
-  // bascule aussi : la valeur lue reste celle de la base.
+  // devis la réécrit (`instantaneDuDevis`), et l'écran se relit par la
+  // réponse de l'écriture, qui déclare le chantier changé (`leChantierAChange`)
+  // et garde les états. Sans ce rattrapage, l'écran montrerait la case d'avant
+  // la reprise. La bascule se relit de même : la valeur lue reste celle de la
+  // base.
   const sapDuServeur = initialFacture?.servicesALaPersonne ?? false;
   const [sapLu, setSapLu] = useState(sapDuServeur);
   const [sap, setSap] = useState(sapDuServeur);
@@ -351,9 +364,7 @@ export default function FactureClient({
       if (!r.succes) {
         setSap(avant);
         setRefusSap(r.erreur);
-        return;
       }
-      router.refresh();
     } finally {
       setSapEnCours(false);
     }
@@ -371,7 +382,6 @@ export default function FactureClient({
       }
       setSousTraitance(r.autoliquidation);
       setTvaClient(r.clientNumeroTva ?? "");
-      router.refresh();
     } finally {
       setSousTraitanceEnCours(false);
     }
@@ -466,13 +476,9 @@ export default function FactureClient({
     setErreur(null);
     try {
       const r = await reprendreLeDevisAction(initialFacture.id);
-      if (!r.succes) {
-        setErreur(r.erreur);
-        return;
-      }
-      // Les lignes et les montants viennent d'être réécrits côté serveur : on
-      // relit l'écran plutôt que d'en reconstruire une copie ici.
-      router.refresh();
+      // Les lignes et les montants viennent d'être réécrits côté serveur : la
+      // réponse de l'écriture porte l'écran relu, sans copie ici.
+      if (!r.succes) setErreur(r.erreur);
     } catch {
       setErreur("Le devis n'a pas pu être repris.");
     } finally {
@@ -485,13 +491,9 @@ export default function FactureClient({
     setErreur(null);
     try {
       const r = await terminerChantierAction(chantierId);
-      if (!r.succes) {
-        setErreur(r.erreur);
-        return;
-      }
-      // La facture vient d'être bâtie côté serveur : on relit l'écran plutôt
-      // que d'en reconstruire une copie ici, qui pourrait s'en écarter.
-      router.refresh();
+      // La facture vient d'être bâtie côté serveur : la réponse de l'écriture
+      // porte l'écran relu, sans copie ici qui pourrait s'en écarter.
+      if (!r.succes) setErreur(r.erreur);
     } catch {
       setErreur("La facture n'a pas pu être préparée.");
     } finally {
@@ -525,22 +527,30 @@ export default function FactureClient({
    * deux lignes sous le bouton, qui le disent.
    */
   /**
-   * Arrête la facture d'une mairie avant d'en remettre le PDF : celui qu'on
-   * dépose sur Chorus Pro doit porter son numéro définitif, jamais
-   * « brouillon ». Les refus sont ceux de l'envoi, dits aux mêmes endroits.
+   * Arrête la facture avant d'en remettre le PDF, dans le même appui :
+   *
+   *   · « Télécharger pour Chorus Pro », pour une mairie : celui qu'on dépose
+   *     doit porter son numéro définitif (22 octobre 2026) ;
+   *   · « Envoyer en PDF », pour tout autre client (sa planche du 15 décembre
+   *     2026) : le PDF part par la feuille de partage, et la facture qui sort
+   *     du téléphone est une facture ENVOYÉE, rangée chez son client.
+   *
+   * Une seule fonction pour les deux, parce que c'est la même règle : on ne
+   * remet jamais le PDF d'une facture que l'appli ne tient pas pour partie.
+   * Les refus sont ceux de l'envoi, dits aux mêmes endroits.
    */
-  async function arreterPourChorus(malgreLePlafond = false): Promise<boolean> {
+  async function arreterAvantLePdf(geste: PdfApresLArret, malgreLePlafond = false): Promise<boolean> {
     if (!initialFacture) return false;
     setEnCours(true);
     setErreur(null);
     setManques([]);
     try {
       // Ce qu'il vient de taper part avec elle, même s'il n'a pas quitté la case.
-      await enregistrerChorus();
-      const emission = await emettreFactureAction(initialFacture.id, null, malgreLePlafond);
+      if (geste === "chorus") await enregistrerChorus();
+      const emission = await emettreFactureAction(initialFacture.id, null, malgreLePlafond, geste === "pdf");
       if (!emission.succes) {
         if (emission.plafond) {
-          setArretPlafond({ arret: emission.plafond, reprendre: "chorus" });
+          setArretPlafond({ arret: emission.plafond, reprendre: geste });
         } else if (emission.manques?.length) {
           setManques(emission.manques);
           setErreur("Il manque une mention obligatoire.");
@@ -550,6 +560,7 @@ export default function FactureClient({
         return false;
       }
       setEmise(true);
+      if (emission.envoyeeEnPdfLe) setEnvoyeeIci(emission.envoyeeEnPdfLe);
       return true;
     } catch {
       setErreur("La facture n'a pas pu être arrêtée.");
@@ -598,7 +609,6 @@ export default function FactureClient({
           `Facture arrêtée, mais le lien n'a pas pu être préparé. ${lien.erreur} ` +
             `Le message tout prêt vous attend ci-dessous.`
         );
-        router.refresh();
         return;
       }
 
@@ -616,7 +626,6 @@ export default function FactureClient({
       const adresse = adressePourLeClient(origine);
       if (!ouvrableParLeClient(adresse)) {
         setErreur(phraseAdresseLocale("votre facture"));
-        router.refresh();
         return;
       }
 
@@ -637,10 +646,9 @@ export default function FactureClient({
         }),
         canalEnvoi
       );
-
-      // Après l'ouverture, jamais avant : l'écran repasse alors sur sa face
-      // « arrêtée », qui porte le message tout prêt si la messagerie a refusé.
-      router.refresh();
+      // L'écran est déjà sur sa face « arrêtée », qui porte le message tout
+      // prêt si la messagerie a refusé : l'arrêt et le lien l'ont déclaré
+      // changé, et leurs réponses l'ont relu.
     } catch {
       setErreur("La facture n'a pas pu être envoyée.");
     } finally {
@@ -652,6 +660,14 @@ export default function FactureClient({
   if (!initialFacture) {
     return (
       <div className="mt-5 flex flex-col gap-3 px-[22px]">
+        {/* Les acomptes reçus en cours de chantier se notent encore ici, avant
+            que la facture ne les prenne : un chantier rangé dans Terminés
+            mène à cette page, pas au planning (sa réponse du 20 décembre
+            2026). Un bloc à lui, pour que l'espace de la colonne ne sépare
+            pas la ligne de sa liste. */}
+        <div>
+          <AcomptesDuChantier chantierId={chantierId} deplieDAbord />
+        </div>
         <div className="rounded-[6px] px-5 py-6" style={{ backgroundColor: colors.card }}>
           <p className="text-center text-[15px]" style={{ color: colors.ink }}>
             Le chantier est réalisé ?
@@ -731,9 +747,22 @@ export default function FactureClient({
    * Le reste du temps, « Il m'a payé » est le geste, et le renvoi passe dessous.
    * Refusée à l'Urssaf, elle attend son « L'envoyer par SMS » : jamais partie
    * chez lui, elle ne se déplie pas d'office.
+   *
+   * **Partie en PDF, elle est partie** (sa planche du 15 décembre 2026) : sans
+   * lien préparé, elle se dépliait en disant « Votre client ne l'a pas encore
+   * reçue » sous le PDF qu'il venait de lui envoyer.
    */
   const premierEnvoiApresRefus = apresUnRefus && !jetonDejaPrepare;
-  const renvoiVisible = premierEnvoiApresRefus ? renvoiOuvert : renvoiOuvert || !jetonDejaPrepare || acquittee;
+  const renvoiVisible = premierEnvoiApresRefus ? renvoiOuvert : renvoiOuvert || !envoyee || acquittee;
+  /**
+   * « Envoyer en PDF » à la place de « Télécharger » (sa planche du
+   * 15 décembre 2026, son choix « Télécharger l'envoie d'abord ») : tant
+   * qu'elle n'est pas partie, la pastille l'arrête avant de remettre son PDF.
+   * Une mairie garde « Télécharger » : sa facture se dépose sur Chorus Pro, par
+   * son propre bouton. Le client inscrit à l'avance immédiate aussi : la
+   * sienne part à l'Urssaf.
+   */
+  const enPdf = !emise && !clientPublic && !voieUrssaf;
   const pastilleUrssaf = demandeUrssaf ? pastilleDeLaDemande(demandeUrssaf, initialFacture.clientNom, initialFacture.clientCivilite) : null;
 
   return (
@@ -804,13 +833,13 @@ export default function FactureClient({
               renvoi, plus bas, qui le rattrape. */}
           {emise ? (
             // Partie par l'Urssaf (lot 3) : son état à elle, comme la planche.
-            pastilleUrssaf && !(apresUnRefus && envoyeeLe) ? (
+            pastilleUrssaf && !(apresUnRefus && envoyee) ? (
               <EtatEcrit ton={pastilleUrssaf.ton} dataAtlas="etat-facture">
                 {pastilleUrssaf.texte}
               </EtatEcrit>
-            ) : envoyeeLe ? (
+            ) : envoyee ? (
               <EtatEcrit ton="vert" dataAtlas="etat-facture">
-                Envoyée le {jourEtMois(envoyeeLe)}
+                Envoyée le {jourEtMois(envoyee)}
               </EtatEcrit>
             ) : (
               <EtatEcrit dataAtlas="etat-facture">Pas encore envoyée</EtatEcrit>
@@ -954,7 +983,8 @@ export default function FactureClient({
           (`lignesParBloc`, le même tri qu'ici).
 
           **Chaque ligne dit sa quantité et son prix en petit dessous**
-          (`detailDeLaLigne`, la même règle que sur les travaux en plus).
+          (`detailDeLaLigne`). Les travaux en plus l'écrivaient aussi jusqu'au
+          17 décembre 2026 : ils y sont devenus des cases.
 
           **Le devis se NOMME, version comprise.** Le papier écrit « Établie à
           partir du devis n° … » depuis toujours ; et les deux versions d'un devis
@@ -1024,15 +1054,21 @@ export default function FactureClient({
               Il se tait aussi quand un devis plus récent est parti : le bandeau
               du dessus dit déjà quoi faire (capture du 4 septembre).
 
-              **Le mot change avec la pièce.** Sur une facture née d'un devis, ce
-              qu'on ajoute EST un travail en plus. Sur une facture directe, il n'y
-              a pas de supplément : il y a les lignes, et c'est le seul endroit où
-              on les saisit (planche du 10 septembre 2026, point 1). */}
+              **Le mot change avec la pièce.** Sur une facture directe, il n'y a
+              pas de supplément : il y a les lignes, et c'est le seul endroit où
+              on les saisit (planche du 10 septembre 2026, point 1). Sur une
+              facture née d'un devis, on y ajoute un travail, on y retire une
+              ligne du devis ou l'on change son prix : « Modifier la facture »,
+              sa réponse du 17 décembre 2026 (« Travaux en plus » ne disait que
+              l'ajout). */}
           {!emise && reprise.aJour && (
             <div className={lignesAffichees.length > 0 ? "mt-4" : ""}>
               <PastilleAjout
-                libelle={sansDevis ? "Remplir la facture" : "Travaux en plus"}
-                icone="plus"
+                libelle={sansDevis ? "Remplir la facture" : "Modifier la facture"}
+                // Le crayon, pour remplir comme pour modifier : sa réponse du
+                // 17 décembre 2026 (« Le stylo me va pour modifier »), puis sa
+                // demande du 19 (« Mets le crayon aussi pour remplir la facture »).
+                icone="crayon"
                 or
                 onClick={() => router.push(`/chantiers/${chantierId}/facture/travaux-supplementaires`)}
                 repere="ajouter-travaux-supplementaires"
@@ -1193,7 +1229,13 @@ export default function FactureClient({
             (`nomDuFichier`) ; la pastille, elle, ne dit plus que « Télécharger »,
             comme sa planche. Elle emprunte le dessin de `PastilleAjout` : c'est
             son propre bouton qui va chercher le fichier, elle ne peut pas en
-            être une. */}
+            être une.
+
+            **Pas encore partie, elle dit « Envoyer en PDF »** (sa planche du
+            15 décembre 2026), à la même place et au même dessin : le PDF qui
+            sort du téléphone est envoyé, donc la facture s'arrête d'abord et
+            se range chez son client (`arreterAvantLePdf`). Éteinte, comme
+            « Envoyer la facture », tant qu'elle ne peut pas partir. */}
         <div className="mt-4 flex flex-wrap items-start justify-center gap-2">
           <PastilleAjout
             libelle="Voir le PDF"
@@ -1204,13 +1246,15 @@ export default function FactureClient({
           <div className="flex flex-col items-center">
             <BoutonTelechargerDocument
               fichier={`/api/factures/${initialFacture.id}/pdf`}
-              nom={nomDuFichier(initialFacture, emise)}
+              nom={nomDuFichier(initialFacture, emise || enPdf)}
               dataAtlas="telecharger-facture"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full pl-3 pr-4 text-[14.5px] font-semibold active:scale-[0.98]"
+              disabled={enPdf && (enCours || !verdictEnvoi.possible)}
+              avant={enPdf ? () => arreterAvantLePdf("pdf") : undefined}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full pl-3 pr-4 text-[14.5px] font-semibold active:scale-[0.98] disabled:opacity-50"
               style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
             >
               <IconeTrait nom="telecharger" taille={17} />
-              Télécharger
+              {enPdf ? "Envoyer en PDF" : "Télécharger"}
             </BoutonTelechargerDocument>
           </div>
         </div>
@@ -1369,6 +1413,7 @@ export default function FactureClient({
                 echeanceLisible={dateEcheance ? jourLisible(dateEcheance) : null}
                 canal={canalEnvoi}
                 jetonInitial={jetonDejaPrepare}
+                partieEnPdf={envoyee !== null && !jetonDejaPrepare}
                 telephone={clientTelephone ?? ""}
                 email={clientEmail ?? ""}
                 origine={origine}
@@ -1553,8 +1598,7 @@ export default function FactureClient({
                 nom={nomDuFichier(initialFacture, true)}
                 dataAtlas="telecharger-pour-chorus"
                 disabled={enCours || !verdictEnvoi.possible}
-                avant={arreterPourChorus}
-                onFini={() => router.refresh()}
+                avant={() => arreterAvantLePdf("chorus")}
                 className="atlas-plein inline-flex items-center justify-center gap-2 px-9 py-[13px] text-[17px] disabled:opacity-50"
                 style={{ borderRadius: 9999, fontFamily: font.display, backgroundColor: colors.plein, color: colors.card }}
               >
@@ -1591,7 +1635,9 @@ export default function FactureClient({
                 const reprendre = arretPlafond.reprendre;
                 setArretPlafond(null);
                 if (reprendre === "envoi") await envoyerLaFacture(true);
-                else if (await arreterPourChorus(true)) router.refresh();
+                // Le PDF attend l'appui suivant : la pastille dit alors
+                // « Télécharger », et la feuille de partage veut un geste frais.
+                else await arreterAvantLePdf(reprendre, true);
               }}
             />
           )}

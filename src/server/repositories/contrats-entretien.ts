@@ -2,7 +2,7 @@ import type { CanalClient } from "@/lib/canal-client";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import { avecCivilite, type CiviliteClient } from "../../lib/civilite";
 import { signatureAuDoigtValable } from "../../lib/signature-au-doigt";
-import { jourIso as jourDuPatron } from "../../lib/jour";
+import { jourIso } from "../../lib/jour";
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
@@ -366,10 +366,6 @@ export async function repondreAuContrat(
   });
 }
 
-function jourIso(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
 /**
  * Pose dans « Sans date » les passages ARRIVÉS des contrats acceptés : un
  * chantier par passage, rattaché à son contrat par sa clé.
@@ -475,7 +471,7 @@ async function pdfDuContrat(
           ? {
               png: new Uint8Array(Buffer.from(l.signaturePng.slice(l.signaturePng.indexOf(",") + 1), "base64")),
               nom: avecCivilite(client?.nom, (client?.civilite ?? null) as CiviliteClient | null),
-              jour: jourDuPatron(l.reponduLe),
+              jour: jourIso(l.reponduLe),
             }
           : null,
     },

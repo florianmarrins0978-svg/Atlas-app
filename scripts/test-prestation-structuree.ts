@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { quantiteLue, structureDeLaPrestation, structureDepuisPrecisions } from "../src/lib/prestation-structuree";
+import { prixSansQuantite, quantiteLue, structureDeLaPrestation, structureDepuisPrecisions } from "../src/lib/prestation-structuree";
 import { membresDuLibelle } from "../src/lib/lignes-vendables";
 
 // **Du JSON du modèle vers les colonnes — sans rien inventer en chemin.**
@@ -36,6 +36,19 @@ cas("un entier", () => assert.equal(quantiteLue("800"), "800.00"));
 cas("une virgule — un artisan écrit 12,5", () => assert.equal(quantiteLue("12,5"), "12.50"));
 cas("un point — un clavier de téléphone le propose d'abord", () => assert.equal(quantiteLue("12.5"), "12.50"));
 cas("des espaces", () => assert.equal(quantiteLue(" 1 200 "), "1200.00"));
+// « deux trois hommes » s'écrit « 2 3 hommes » : seul le blanc des milliers se
+// retire, sans quoi il faisait 23 hommes (19 décembre 2026).
+cas("deux nombres séparés d'un blanc ne se collent pas", () => {
+  assert.equal(quantiteLue("2 3 hommes"), "2.00");
+  assert.equal(quantiteLue("1 234 567,5"), "1234567.50");
+});
+
+cas("un moins séparé de son nombre reste un négatif, refusé", () => {
+  // Coller tous les blancs le gardait ; n'ôter que celui des milliers le
+  // perdait : « - 5 » se lisait 5 (la revue de la réouverture).
+  assert.equal(quantiteLue("- 5"), null);
+  assert.equal(quantiteLue("-  12,5 m"), null);
+});
 
 cas("ce qui ne se lit pas ne se devine pas", () => {
   // Une quantité fausse se multiplie par un prix, et le produit part chez un
@@ -143,6 +156,67 @@ cas("une mesure illisible est ignorée, pas convertie en zéro", () => {
     { sujet: "fendage.hauteur#0", valeur: "0" },
   ]);
   assert.equal(s.caracteristiques, null);
+});
+
+console.log("\n=== Un prix dit à l'unité : le total se calcule ici, jamais par le modèle ===\n");
+
+// Sa demande du 15 décembre 2026 : « pose de pavé, 30 m², 50 € le m² ». Un
+// modèle qui recopiait 50 en guise de total vendait l'allée 50 €.
+const dite = (l: Partial<Parameters<typeof structureDeLaPrestation>[0]>) => ({
+  libelle: "Pose de pavé",
+  description: null,
+  quantite: "30",
+  unite: "m²",
+  nature: null,
+  espece: null,
+  aConfirmer: false,
+  ...l,
+});
+
+cas("30 m² à 50 € le m² : 1 500 € dictés", () => {
+  assert.equal(structureDeLaPrestation(dite({ prixUnitaire: "50" })).prixDicte, "1500.00");
+});
+
+cas("12,5 m² à 8,40 € : 105 €, la virgule des deux côtés", () => {
+  assert.equal(structureDeLaPrestation(dite({ quantite: "12,5", prixUnitaire: "8,40" })).prixDicte, "105.00");
+});
+
+cas("3,33 m² à 7,77 € : arrondi au centime, comme une ligne tapée", () => {
+  assert.equal(structureDeLaPrestation(dite({ quantite: "3,33", prixUnitaire: "7,77" })).prixDicte, "25.87");
+});
+
+cas("un total ET un prix à l'unité : son total l'emporte", () => {
+  assert.equal(structureDeLaPrestation(dite({ prix: "1400", prixUnitaire: "50" })).prixDicte, "1400.00");
+});
+
+cas("un prix à l'unité sans quantité : aucun total inventé", () => {
+  assert.equal(structureDeLaPrestation(dite({ quantite: null, prixUnitaire: "50" })).prixDicte, null);
+});
+
+cas("« environ 50 » n'est pas un prix", () => {
+  assert.equal(structureDeLaPrestation(dite({ prixUnitaire: "environ 50" })).prixDicte, null);
+});
+
+// Vague 2 des doublons (17 décembre 2026) : arrondi en virgule flottante,
+// « 1,005 » perdait son centime (`Number("1.005").toFixed(2)` rend « 1.00 »).
+cas("un prix dicté s'arrondit au centime le plus proche, en décimal exact", () => {
+  assert.equal(structureDeLaPrestation(dite({ prix: "1,005" })).prixDicte, "1.01");
+  assert.equal(structureDeLaPrestation(dite({ quantite: "1", prixUnitaire: "1,005" })).prixDicte, "1.01");
+});
+
+cas("un prix à l'unité sans quantité se dit dans le rapport, et lui seul", () => {
+  assert.deepEqual(
+    prixSansQuantite([
+      dite({ quantite: null, prixUnitaire: "50" }),
+      dite({ libelle: "Pose de bordures", unite: "ml", prixUnitaire: "25" }),
+      dite({ libelle: "Nettoyage", quantite: null, unite: null, prix: "150" }),
+      dite({ libelle: "Plantation", quantite: null, unite: null, prixUnitaire: "40" }),
+    ]),
+    [
+      "Pose de pavé : 50 € par m² dit sans la quantité, à donner sur le devis.",
+      "Plantation : 40 € par unité dit sans la quantité, à donner sur le devis.",
+    ]
+  );
 });
 
 console.log("\n=== Les travaux réunis dans une ligne se relisent d'un seul endroit ===\n");

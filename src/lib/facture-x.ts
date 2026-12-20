@@ -4,6 +4,8 @@ import { totauxAvecReduction, tauxDeLaLigne } from "./reduction-devis";
 import { mentionFranchise, sousFranchise } from "./franchise-tva";
 import { MENTION_AUTOLIQUIDATION } from "./autoliquidation";
 import { uniteAdmise } from "./unite-de-ligne";
+import { adresseEnParties } from "./adresses";
+import { refusDesReglementsAuDelaDuTotal, totalRecu } from "./acomptes-facture";
 
 /**
  * LE FICHIER XML D'UNE FACTURE-X, écrit depuis la facture d'Atlas.
@@ -107,27 +109,6 @@ export function codeUnite(unite: string | null | undefined): string {
   return CODES_UNITE[uniteAdmise(unite) ?? "u"] ?? "C62";
 }
 
-/**
- * Une adresse écrite d'un trait, rendue en parties : ce qui précède le code
- * postal, le code, la ville.
- *
- * **Les adresses d'Atlas sont du texte libre**, souvent sorties de la Base
- * Adresse Nationale (« 12 rue des Lilas 33000 Bordeaux »). Le format européen
- * veut la ville et le code à part. Sans code postal à cinq chiffres, la règle
- * rend `null` : couper au hasard enverrait une ville fausse.
- */
-export function adresseEnParties(
-  texte: string | null | undefined
-): { ligne: string; codePostal: string; ville: string } | null {
-  const propre = (texte ?? "").replace(/\s+/g, " ").trim();
-  const m = propre.match(/^(.*?)[,\s]*\b(\d{5})\s+([^,\d][^,]*?)\s*(?:,\s*france)?$/i);
-  if (!m) return null;
-  const ligne = m[1].replace(/[,\s]+$/, "").trim();
-  const ville = m[3].trim();
-  if (!ville) return null;
-  return { ligne, codePostal: m[2], ville };
-}
-
 /** Le SIREN, les neuf premiers chiffres du SIRET. */
 export function sirenDe(siret: string | null | undefined): string | null {
   const chiffres = (siret ?? "").replace(/\D/g, "");
@@ -211,10 +192,12 @@ export function xmlFactureX(f: FacturePourFactureX, mentionLegale: string): Resu
     return refus("En sous-traitance, il faut le numéro de TVA ou le SIRET du client.");
   }
 
-  const prepaye = (f.reglements ?? []).reduce((s, r) => s.plus(new Decimal(r.montant)), new Decimal(0));
-  const ttc = new Decimal(totaux.totalTtc);
-  const du = ttc.minus(prepaye);
-  if (du.isNegative()) return refus("Les règlements reçus dépassent le total de la facture.");
+  // La règle de l'envoi de toute facture, appelée et non recopiée : elle
+  // refuse avant d'arriver ici, et le format la tient aussi pour lui seul.
+  const tropRecu = refusDesReglementsAuDelaDuTotal(totaux.totalTtc, f.reglements ?? []);
+  if (tropRecu) return refus(tropRecu);
+  const prepaye = new Decimal(totalRecu(f.reglements ?? []));
+  const du = new Decimal(totaux.totalTtc).minus(prepaye);
   const echeance = f.dateEcheance ? jour102(f.dateEcheance) : null;
   const conditions = (f.conditionsPaiement ?? "").trim();
   // BR-CO-25 : un montant dû demande une échéance ou des conditions écrites.

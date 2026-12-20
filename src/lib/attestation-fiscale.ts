@@ -33,7 +33,7 @@ import { enEuros } from "./euros";
 import { apresAvoirs, type FacturePourTva } from "./exigibilite-tva";
 import { dureeLisible } from "./heures-d-intervention";
 import { jourDeLettre, jourEtMois } from "./jour";
-import { villeDeLAdresse } from "./mise-en-demeure";
+import { adresseEnParties } from "./adresses";
 import { libelleNumeroIntervenant, NUMERO_DU_PATRON, numeroSapValide, referenceDeLaDeclaration } from "./services-a-la-personne";
 
 /**
@@ -354,7 +354,7 @@ export function contenuDeLAttestationFiscale(
 ): ContenuAttestationFiscale {
   // La même référence que la mention du devis et de la facture (lot 1).
   const declaration = numeroSapValide(o.numero) ? referenceDeLaDeclaration(o.numero, o.declareeLe) : null;
-  const ville = villeDeLAdresse(o.adresse);
+  const ville = adresseEnParties(o.adresse)?.ville ?? null;
   const jour = jourDeLettre(aujourdHui);
   const moyens = a.moyens && a.moyens.length > 0 ? `, ${enListe(a.moyens.map((m) => PAR_MOYEN[m]))}` : "";
   return {

@@ -17,7 +17,6 @@ import {
   moisLePlusRecent,
   bornesDuFeuilletage,
   decalerMois,
-  nomDuMois,
   aFacturerPartout,
   factureesPartout,
   somme,
@@ -34,6 +33,7 @@ import {
   TRI_PAR_DEFAUT,
   type LigneTerminee,
 } from "../src/lib/termines-par-mois";
+import { moisEnTitre } from "../src/lib/jour";
 
 let echecs = 0;
 
@@ -249,9 +249,9 @@ essai("sans rien du tout, on s'ouvre sur le mois courant", () => {
   assert.deepEqual(bornesDuFeuilletage([], "2026-08"), { entree: "2026-08", borne: "2026-08" });
 });
 
-essai("« Août 2026 » s'écrit en toutes lettres, capitale en tête", () => {
-  assert.equal(nomDuMois("2026-08"), "Août 2026");
-  assert.equal(nomDuMois("2025-12"), "Décembre 2025");
+essai("« Août 2026 » s'écrit en toutes lettres, capitale en tête (le titre d'un mois de jour.ts)", () => {
+  assert.equal(moisEnTitre("2026-08"), "Août 2026");
+  assert.equal(moisEnTitre("2025-12"), "Décembre 2025");
 });
 
 console.log("\n=== Ce que l'écran ÉCRIT, au lieu de le coder ===");
@@ -285,6 +285,20 @@ essai("« Facturé le 20 août » vient de la DATE D'ÉMISSION, pas du chantier"
   assert.equal(lueFacturee(libelleFacturee(l)), "Facturé le 30 août, Facture n° 5");
 });
 
+essai("« Facturé le 1ᵉʳ août » : le premier du mois comme partout (il écrivait « le 1 août »)", () => {
+  const [l] = preparer([
+    ligne({
+      id: "a",
+      datePlanifiee: "2026-07-28",
+      factureStatut: "emise",
+      totalTtc: "10.00",
+      factureNumero: "F2026-0005",
+      factureDateEmission: "2026-08-01",
+    }),
+  ]);
+  assert.equal(lueFacturee(libelleFacturee(l)), "Facturé le 1ᵉʳ août, Facture n° 5");
+});
+
 essai("sans date d'émission, on ne l'invente pas", () => {
   const [l] = preparer([
     ligne({ id: "a", datePlanifiee: "2026-08-20", factureStatut: "emise", totalTtc: "10.00", factureNumero: "F2026-0005" }),
@@ -315,6 +329,8 @@ essai("« émise » est le seul état qui vaut facturé", () => {
 essai("la date du chantier s'écrit sans son année quand c'est celle du jour", () => {
   assert.equal(libelleDateChantier("2026-08-12", "2026"), "12 août");
   assert.equal(libelleDateChantier("2026-01-03", "2026"), "3 janvier");
+  // Le premier du mois comme partout (`jour.ts`) : il écrivait « 1 août ».
+  assert.equal(libelleDateChantier("2026-08-01", "2026"), "1ᵉʳ août");
 });
 
 essai("l'ANNÉE s'écrit dès que ce n'est plus celle du jour", () => {
@@ -323,6 +339,7 @@ essai("l'ANNÉE s'écrit dès que ce n'est plus celle du jour", () => {
   // comme le mois qui vient — et l'on croirait avoir facturé un chantier vieux
   // d'un an.
   assert.equal(libelleDateChantier("2025-09-14", "2026"), "14 septembre 2025");
+  assert.equal(libelleDateChantier("2025-08-01", "2026"), "1ᵉʳ août 2025");
 });
 
 essai("sans date au planning, on n'invente rien", () => {
@@ -364,6 +381,11 @@ essai("la ligne d'état ne porte plus que le montant prévu", () => {
   // main : l'espace qui précède le « € » est une espace fine insécable, et deux
   // caractères invisibles qui diffèrent font rougir un contrôle juste.
   assert.equal(lue(libelleEtatLigne(l, "2026")), `${formatEuros(360)} prévus`);
+});
+
+essai("un montant prévu de moins de deux euros s'accorde au singulier : « 1,50 € prévu »", () => {
+  const [l] = preparer([ligne({ id: "a", datePlanifiee: "2026-08-12", totalPrevuTtc: "1.50" })]);
+  assert.equal(lue(libelleEtatLigne(l, "2026")), `${formatEuros(1.5)} prévu`);
 });
 
 essai("« Pas encore facturé » n'est plus écrit nulle part", () => {

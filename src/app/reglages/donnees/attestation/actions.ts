@@ -6,7 +6,7 @@
  * patron : il signe pour son entreprise. Le refus se rend en valeur, son
  * message n'arriverait jamais jusqu'à lui autrement (`AGENTS.md`).
  */
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { signerAttestation } from "@/server/repositories/attestation-caisse";
@@ -16,6 +16,6 @@ export async function signerAttestationAction(): Promise<{ ok: true } | { ok: fa
   await exigerProprietaire(ctx, "signer l'attestation de caisse");
   const r = await signerAttestation(ctx);
   if (!r.ok) return { ok: false, message: r.raison };
-  revalidatePath("/reglages/donnees/attestation");
+  declarerLEcriture();
   return { ok: true };
 }

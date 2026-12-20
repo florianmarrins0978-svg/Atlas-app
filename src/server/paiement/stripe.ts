@@ -51,6 +51,7 @@ import {
 } from "@/lib/abonnements";
 import { remboursementAuProrata, type RaisonDepart } from "@/lib/resiliation";
 import { plusUnePeriode } from "@/lib/changement-de-formule";
+import { jourIso } from "@/lib/jour";
 import type { EtatVenuDuPrestataire } from "../repositories/abonnements";
 
 /**
@@ -519,7 +520,8 @@ export type FacturePayeeLue = {
   periodeFin: string;
 };
 
-const jourIsoDeSecondes = (s: number) => new Date(s * 1000).toISOString().slice(0, 10);
+// Le jour chez lui (`jourIso`) : un paiement de 0 h 30 n'est pas de la veille.
+const jourIsoDeSecondes = (s: number) => jourIso(new Date(s * 1000));
 
 /**
  * LIRE UNE FACTURE PAYÉE (`invoice.paid`), pour la facture d'abonnement

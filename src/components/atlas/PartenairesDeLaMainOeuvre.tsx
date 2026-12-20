@@ -1,6 +1,8 @@
 "use client";
 
 import IconeTrait from "./IconeTrait";
+import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
+import type { useCaseQuiRefuse } from "./useCaseQuiRefuse";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { prixEnMots, type PrixDePartenaire } from "@/lib/feuille-main-oeuvre";
 import { margeEnMots } from "@/lib/prix-achat";
@@ -14,9 +16,80 @@ import { margeEnMots } from "@/lib/prix-achat";
  * écrans montrent la MÊME liste : une seconde copie aurait dit un prix
  * autrement au premier remaniement (`CLAUDE.md` §3).
  *
- * Les repères (`mo-partenaires`, `mo-prix-<id>`, `mo-revenir`) restent ceux
- * de la feuille : les suites qui la parcourent les lisent.
+ * **Ses gars, sa quantité et sa marge aussi** (16 décembre 2026) : la carte
+ * de la dictée n'avait ni le compteur ni la case de marge de la feuille, et
+ * chiffrait autrement. Les deux écrans montent ici les mêmes rangs, et
+ * calculent par la même règle (`partenaireALEcran`).
+ *
+ * Les repères (`mo-partenaires`, `mo-prix-<id>`, `mo-revenir`, `mo-hommes`,
+ * `mo-quantite`, `mo-marge`) restent ceux de la feuille : les suites qui la
+ * parcourent les lisent.
  */
+
+// La classe reste écrite sur chaque case : `test-chiffre-dans-la-case` y lit
+// sa largeur, et une constante la lui cacherait.
+const caseStyle = { backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink };
+
+/** Ses gars, quand il se paie au temps (`seCompteEnHommes`) : le compteur de son équipe. */
+export function SesGars({ hommes, onChange }: { hommes: number; onChange: (hommes: number) => void }) {
+  return (
+    <RangDeFeuille titre="Hommes" sous="À poser">
+      <CompteurDeFeuille
+        nom="Hommes"
+        repere="mo-hommes"
+        valeur={String(hommes)}
+        peutMoins={hommes > 1}
+        moins={() => onChange(Math.max(1, hommes - 1))}
+        plus={() => onChange(Math.min(20, hommes + 1))}
+      />
+    </RangDeFeuille>
+  );
+}
+
+/**
+ * Sa quantité, quand il ne se paie pas à la journée : ses heures, ses mètres,
+ * ses forfaits. La case vient de `useCaseQuiRefuse` (la feuille du devis, la
+ * carte de la dictée) : quittée sur un refus, elle reprend ce qu'elle portait.
+ */
+export function SaQuantite({ prix, caseProps }: { prix: PrixDePartenaire; caseProps: ReturnType<typeof useCaseQuiRefuse>["caseProps"] }) {
+  return (
+    <RangDeFeuille titre={prix.unite === "heure" || prix.unite === "h" ? "Heures" : `Quantité, en ${prix.unite}`} sous="À taper">
+      <input
+        inputMode="decimal"
+        {...caseProps}
+        aria-label={`Quantité, en ${prix.unite}`}
+        data-atlas="mo-quantite"
+        className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
+        style={caseStyle}
+      />
+    </RangDeFeuille>
+  );
+}
+
+/**
+ * Sa marge sur ce partenaire, telle qu'il la tape. Une case, comme le jour par
+ * homme de son équipe : « à donner » sans case où la donner laissait la ligne
+ * à chiffrer.
+ */
+export function SaMarge({ prix, saisie, onChange }: { prix: PrixDePartenaire; saisie: string; onChange: (texte: string) => void }) {
+  return (
+    <RangDeFeuille titre="Votre marge" sous={prix.margePropre ? "La sienne, sur sa fiche" : "Main d’œuvre, sur leur prix"}>
+      <span className="flex items-center gap-1.5 text-[17px]" style={{ color: colors.ink }}>
+        <input
+          inputMode="numeric"
+          value={saisie}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="à donner"
+          aria-label="Votre marge sur ce partenaire, en pour cent"
+          data-atlas="mo-marge"
+          className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
+          style={caseStyle}
+        />
+        %
+      </span>
+    </RangDeFeuille>
+  );
+}
 
 function initiales(nom: string): string {
   return nom

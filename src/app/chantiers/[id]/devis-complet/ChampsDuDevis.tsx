@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { colors, font } from "@/lib/design-tokens";
-import { nombreSaisi } from "@/lib/chiffre-saisi";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
 
 // **Les pièces de la feuille, sorties de l'écran qui les assemble.**
@@ -26,26 +25,17 @@ import ChampChiffre from "@/components/atlas/ChampChiffre";
 // au champ au repos. Il se lit désormais dans `--voile-champ`, que la feuille
 // pose avec `voile(colors.ink, …)` (`design-tokens.ts`) : clair sur une charte
 // sombre, sombre sur une charte claire.
-/** Le montant d'une ligne — quantité × prix unitaire, comme sur le modèle. */
-export function montantDeLaLigne(l: { quantite: string; prixUnitaire: string }): number {
-  return nombre(l.quantite) * nombre(l.prixUnitaire);
-}
-
 /**
- * Lit un nombre saisi à la française (« 1,5 ») comme à l'anglaise (« 1.5 »).
+ * Ce qu'une case du devis envoie : son défaut quand elle est vide, sinon ce
+ * qu'il a tapé, que le dépôt lit et refuse en le disant (`nombreDeLigne`).
  *
- * **La même lecture que le dépôt** (`chiffre-saisi.ts`, 15 septembre 2026) :
- * une seconde écriture ici finirait par diverger de ce que la base accepte —
- * c'est ce qui bloquait « 2,50 » sur la facture.
+ * **Elle ne lit plus le chiffre ici** (le défaut trouvé le 19 décembre 2026) :
+ * relu par `nombreSaisi`, ce qui ne se lit pas valait 0, et « abc » ou
+ * « 12/03 » tapé dans le prix d'une ligne enregistrée l'écrivait à 0 €, sans
+ * un mot. Pour comparer ou afficher, c'est `nombreSaisi` qu'on appelle.
  */
-export function nombre(valeur: string): number {
-  return nombreSaisi(valeur);
-}
-
-/** Une valeur vide vaut le défaut, jamais `NaN` en base. */
 export function normaliser(valeur: string, defaut: string): string {
-  const n = nombre(valeur);
-  return valeur.trim() === "" ? defaut : String(n);
+  return valeur.trim() === "" ? defaut : valeur;
 }
 
 /**

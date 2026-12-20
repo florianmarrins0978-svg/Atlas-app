@@ -22,6 +22,9 @@
 // tranche donc pas : l'alcool d'un repas, le repas pris seul, le gazole non
 // routier des machines. Son comptable (`TODO.md`).
 
+import { MONTANT_MAXIMAL, lireUnMontantAuCentime } from "./montant-ecrivable";
+import { TAUX_TVA_MAXIMAL } from "./reduction-devis";
+
 /** Deux façons pour un achat d'entrer : l'objectif, ou le clavier. */
 export type SaisieAchat = "scan" | "main";
 
@@ -66,19 +69,86 @@ export function tvaDue(collectee: number, deductible: number): number {
  * champ qui refuse sa façon d'écrire est un champ qu'il abandonne.
  *
  * Rend `null` sur ce qui n'est pas un nombre — jamais zéro, qui serait un
- * montant, donc un mensonge.
+ * montant, donc un mensonge — et sur un nombre négatif (`lireUnChampDuTicket`).
+ *
+ * **Lu par LA lecture d'un nombre tapé** (`chiffreCanonique`, vague 2 des
+ * doublons, 17 décembre 2026), puis arrondi au centime en décimal. Ce champ
+ * avait la sienne : tout ce qui n'était pas chiffre était retiré, puis les
+ * chiffres collés, si bien que « 12/03 » valait 1 203 € et « 1e3 » 13 €, et
+ * l'arrondi en nombre à virgule rendait « 1,005 » à 1 €.
+ *
+ * Le taux du ticket ne passe plus par ici (`tauxSaisi`) : lu comme un
+ * montant, « 1000 » s'y lisait et faisait tomber l'écriture (le défaut relevé
+ * le 19 décembre 2026).
  */
 export function montantSaisi(texte: string | null | undefined): number | null {
-  if (texte === null || texte === undefined) return null;
-  const propre = texte
-    .replace(/ /g, " ")
-    .replace(/[^\d,.\-]/g, "")
-    .replace(/\s/g, "")
-    .replace(",", ".");
-  if (propre === "" || propre === "-" || propre === ".") return null;
-  const n = Number(propre);
-  if (!Number.isFinite(n)) return null;
-  return Math.round(n * 100) / 100;
+  const lu = lireUnChampDuTicket(texte, "un montant", MONTANT_MAXIMAL);
+  return lu.ok ? lu.montant : null;
+}
+
+/**
+ * Le taux d'un ticket, lu comme la case le lit (`lireLeChampDuTicket`) :
+ * `null` pour ce qui ne se lit pas, et pour ce qui dépasse 100 %. La TVA
+ * calculée, le repas et le serveur lisent celui-ci, jamais un montant.
+ */
+export function tauxSaisi(texte: string | null | undefined): number | null {
+  const lu = lireLeChampDuTicket("taux", String(texte ?? ""));
+  return lu.ok ? lu.montant : null;
+}
+
+/**
+ * Le même champ, qui dit POURQUOI il refuse : `null` pour un champ vide, la
+ * phrase du refus pour ce qui ne s'écrit pas sur un ticket.
+ *
+ * **Sa demande du 17 décembre 2026 :** *« Le pire : un achat de TVA
+ * s'enregistre à -50 € »*. Ce champ gardait le signe : un total de -50 €
+ * entrait au relevé, et une TVA négative fausse la TVA à payer de tout le
+ * mois. Un avoir de fournisseur n'est pas un ticket : il n'a pas d'écran ici.
+ * Le refus se lit par la règle de toute case (`lireUnMontantAuCentime`), avec
+ * la borne du champ : un montant pour le total et la TVA, 100 % pour le taux.
+ */
+function lireUnChampDuTicket(
+  texte: string | null | undefined,
+  quoi: string,
+  maximum: number
+): { ok: true; montant: number | null } | { ok: false; raison: string } {
+  // pansement assumé : le champ du taux lit « 20 % » par cette lecture d'un montant ; refusé, la TVA calculée s'effacerait et le ticket se noterait sans TVA. Le prix en est que le total payé prend « 45 % » pour 45 €. La lecture d'un taux existe (`tauxTvaValide`, `reduction-devis.ts`) mais refuse « 20 % » : à retirer quand la règle des taux (cas 5 de l'inventaire) lira le « % ».
+  const lu = lireUnMontantAuCentime(String(texte ?? "").replace(/\s*%\s*$/, ""), quoi, maximum);
+  if (!lu.ok) return lu;
+  return { ok: true, montant: lu.montant === null ? null : Number(lu.montant) };
+}
+
+/** Le nom de chaque nombre d'un ticket, dans la phrase qui le refuse. */
+const QUOI_DU_TICKET = { ttc: "un total", taux: "un taux", tva: "une TVA" } as const;
+type ChampDuTicket = keyof typeof QUOI_DU_TICKET;
+/** Ce que chaque nombre d'un ticket peut porter : `taux_tva` est un numeric(5, 2), et un taux ne dépasse pas 100 %. */
+const BORNE_DU_TICKET: Record<ChampDuTicket, number> = { ttc: MONTANT_MAXIMAL, taux: TAUX_TVA_MAXIMAL, tva: MONTANT_MAXIMAL };
+
+/**
+ * Un des trois nombres d'un ticket, lu avec SA phrase de refus.
+ *
+ * **Lu case par case par la feuille** : la case quittée sur un refus reprend
+ * ce qu'elle portait (`useCaseQuiRefuse`), et la phrase est celle que
+ * `refusDuTicket` rend au serveur, parce que c'est la même lecture.
+ */
+export function lireLeChampDuTicket(champ: ChampDuTicket, texte: string) {
+  return lireUnChampDuTicket(texte, QUOI_DU_TICKET[champ], BORNE_DU_TICKET[champ]);
+}
+
+/**
+ * La première phrase de refus des trois nombres d'un ticket, ou `null` s'ils
+ * se lisent tous (vides compris : un ticket sans taux reste un ticket).
+ *
+ * **La même phrase sous la case et au retour du serveur** : la feuille éteint
+ * son bouton et le dit, l'action refuse avec les mêmes mots ce qu'une requête
+ * forgée enverrait (`CLAUDE.md`, la première règle : pas de doublon).
+ */
+export function refusDuTicket(champs: Record<ChampDuTicket, string>): string | null {
+  for (const champ of Object.keys(QUOI_DU_TICKET) as ChampDuTicket[]) {
+    const lu = lireLeChampDuTicket(champ, champs[champ]);
+    if (!lu.ok) return lu.raison;
+  }
+  return null;
 }
 
 /** Un montant tel qu'il s'écrit dans un champ : « 18,90 », jamais « 18,9 ». */

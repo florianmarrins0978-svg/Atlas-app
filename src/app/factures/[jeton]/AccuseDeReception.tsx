@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import IconeTrait from "@/components/atlas/IconeTrait";
+import { jourEtMois, jourIso } from "@/lib/jour";
 import { accuserReceptionAction, noterOuvertureAction } from "./actions";
 
 /**
@@ -142,5 +143,5 @@ export default function AccuseDeReception({
 function enClair(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  return jourEtMois(jourIso(d, Intl.DateTimeFormat().resolvedOptions().timeZone));
 }

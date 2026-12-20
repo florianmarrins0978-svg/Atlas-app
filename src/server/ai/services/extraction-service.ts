@@ -9,6 +9,7 @@ import { lireLitteralement } from "../lecture-litterale";
 import { logger } from "../../logger";
 import { NATURES } from "../../../lib/natures-prestation";
 import { lireLaFormeDictee } from "../../../lib/forme-dictee";
+import { dureeDite } from "../../../lib/disponibilites";
 import type { LigneExtraite, PropositionExtraction } from "../schemas/extraction";
 
 /**
@@ -29,7 +30,7 @@ export const SYSTEME = `${METIER_ATLAS}
 Tu extrais des informations de chantier depuis un texte qu'il a dicté.
 Réponds UNIQUEMENT avec un objet JSON valide, sans aucun texte avant ou après, au format exact suivant :
 {
-  "prestations": { "libelle": string, "description": string | null, "quantite": string | null, "unite": string | null, "nature": string | null, "espece": string | null, "prix": string | null, "detail": string | null, "accompagne": string | null, "aConfirmer": boolean }[],
+  "prestations": { "libelle": string, "description": string | null, "quantite": string | null, "unite": string | null, "nature": string | null, "espece": string | null, "prix": string | null, "prixUnitaire": string | null, "detail": string | null, "accompagne": string | null, "aConfirmer": boolean }[],
   "materiel": { "libelle": string, "description": string | null, "quantite": string | null, "unite": string | null, "aConfirmer": boolean }[],
   "dureePrevue": string | null,
   "tailleEquipe": string | null,
@@ -65,6 +66,8 @@ Règles absolues :
   d'un contexte : sinon null.
 - La DURÉE du chantier et la TAILLE de l'équipe ne sont pas des prestations. « quatre journées » et
   « deux hommes » vont dans "dureePrevue" et "tailleEquipe", jamais dans la quantité d'une prestation.
+- "dureePrevue" recopie la durée avec SES mots : « quinze jours », « 3 semaines », « 10 jours de
+  travail ». Ne convertis rien, et garde « de travail » quand il le dit.
 - Toute information absente vaut null (ou un tableau vide) et doit être citée dans "informationsManquantes".
 - Une information présente mais incertaine garde "aConfirmer": true, ce drapeau ne sert jamais à combler
   un vide par une supposition.
@@ -75,8 +78,12 @@ Règles absolues :
   ligne entière, en chiffres, sans symbole ni espace.
     « taille d'une haie de laurier, j'estime le prix à 500 € »  -> "prix": "500"
     « l'abattage je le fais à mille deux cents »                 -> "prix": "1200"
+  Un prix dit À L'UNITÉ (« le mètre carré », « du mètre », « le mètre cube », « pièce ») va dans
+  "prixUnitaire", et "prix" reste null : ne fais jamais la multiplication, elle se fait après toi.
+    « pose de pavé, 30 m², à 50 € le mètre carré »  -> "quantite": "30", "unite": "m²", "prixUnitaire": "50", "prix": null
+    « haie de photinia, 40 mètres, 15 € du mètre »  -> "quantite": "40", "unite": "ml", "prixUnitaire": "15", "prix": null
   Un prix approximatif ou hésitant (« environ », « entre 400 et 500 », « à voir ») n'est pas un prix :
-  "prix" reste null. Sans montant prononcé pour ce travail, "prix" vaut null.
+  "prix" et "prixUnitaire" restent null. Sans montant prononcé pour ce travail, les deux valent null.
 - **Les DIMENSIONS d'un arbre, d'une souche ou d'une haie ne se perdent jamais.** Diamètre, diamètre au
   pied, hauteur, hauteur de fût, longueur : recopie-les dans "description", avec leur nombre et le mot
   de l'artisan (« 10 m de fût » reste « 10 m de fût », jamais une hauteur d'arbre).
@@ -302,7 +309,14 @@ export async function extraire(
     return replier(`Réponse hors schéma : ${analyse.error.message.slice(0, 200)}`, resultat.texte);
   }
 
-  return { succes: true, proposition: sansBalises(analyse.data), lecture: "modele" };
+  const proposition = sansBalises(analyse.data);
+  return {
+    succes: true,
+    // La durée qu'il a dite, en jours de travail : « quinze jours » en vaut dix
+    // (`dureeDite`), où que le modèle l'ait recopiée.
+    proposition: { ...proposition, dureePrevue: dureeDite(proposition.dureePrevue) },
+    lecture: "modele",
+  };
 }
 
 /**

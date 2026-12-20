@@ -1956,9 +1956,11 @@ export const acomptesDevis = pgTable(
     devisId: uuid("devis_id")
       .notNull()
       .references(() => devis.id, { onDelete: "cascade" }),
-    /** 1 à la signature, 2 à mi-parcours, 3 à l'avancement. */
+    /** 1 à la signature, 2 à mi-parcours, 3 à l'avancement ; au-delà, son mot (migration 0239). */
     rang: smallint("rang").notNull(),
     tauxCumule: numeric("taux_cumule", { precision: 5, scale: 2 }).notNull(),
+    /** Le moment qu'il a écrit, d'office au-delà du troisième (`momentAcompte`). */
+    moment: text("moment"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("acomptes_devis_unique").on(t.devisId, t.rang)]
@@ -2723,8 +2725,8 @@ export const factures = pgTable(
      *
      * **NUL = facture directe (migration 0086)**, faite sans devis — sa demande
      * du 10 septembre 2026 : un dépannage réglé sur place n'en a pas, et n'en
-     * aura jamais. Il n'y a alors rien à reprendre, et toutes les lignes se
-     * saisissent à la main (`src/lib/lignes-corrigeables.ts`).
+     * aura jamais. Il n'y a alors rien à reprendre, ni bloc « Le devis » :
+     * toutes les lignes se saisissent à la main (`src/lib/bloc-de-la-ligne.ts`).
      *
      * Le nul n'est pas un trou dans les données : c'est le fait qu'il n'y a pas
      * eu de devis. L'alternative — un devis fantôme derrière chaque facture
@@ -2931,6 +2933,11 @@ export const factures = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by").references(() => users.id),
     emiseLe: timestamp("emise_le", { withTimezone: true }),
+    /**
+     * Partie par « Envoyer en PDF » (migration 0235) : le jour, écrit dans
+     * l'arrêt. `null` : partie par le lien du client, ou pas encore partie.
+     */
+    envoyeeEnPdfLe: timestamp("envoyee_en_pdf_le", { withTimezone: true }),
   },
   (t) => [
     unique("factures_chantier_uk").on(t.chantierId),
@@ -3039,7 +3046,21 @@ export const paiementsFacture = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     entrepriseId: uuid("entreprise_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /**
+     * La facture qu'il règle. `null` : un acompte noté sur son chantier avant
+     * que la facture existe (migration 0238) ; elle s'y pose quand la facture
+     * naît (`porterLesAcomptesNotes`). L'un de `factureId` et `chantierId` est
+     * toujours là.
+     */
+    factureId: uuid("facture_id"),
+    /**
+     * Le chantier où cet acompte a été noté, au fil des travaux (migration
+     * 0238, sa demande du 19 décembre 2026 : « Si c'est un chantier qui dure
+     * sur 6 mois, il faut pouvoir noter tous les acomptes »). Il le garde une
+     * fois la facture née : c'est là qu'il l'a noté. `null` : un règlement
+     * noté sur une facture.
+     */
+    chantierId: uuid("chantier_id"),
     /** Date civile : c'est elle qui décide du mois ou du trimestre déclaré. */
     datePaiement: date("date_paiement").notNull(),
     montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
@@ -3065,6 +3086,17 @@ export const paiementsFacture = pgTable(
      */
     solde: boolean("solde").notNull().default(false),
     origine: text("origine", { enum: ["saisi", "reprise", "banque"] }).notNull().default("saisi"),
+    /**
+     * L'acompte du devis que ce règlement EST (migration 0237) : son rang, 1 à
+     * la signature, 2 à mi-parcours, 3 à l'avancement. Il fait son nom
+     * (« Acompte 30 % », `nomAcompte`) et le coche sur la facture.
+     *
+     * `null` : un règlement qui n'est pas un acompte du devis, le solde, des
+     * arrhes, ce que pose « Règlement reçu ». Le nom se déduisait de la place
+     * dans la liste : décocher le premier de deux acomptes aurait donné au
+     * second le nom du premier.
+     */
+    acompteRang: smallint("acompte_rang"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -3093,6 +3125,8 @@ export const reglementsRetires = pgTable(
     libelle: text("libelle"),
     solde: boolean("solde").notNull().default(false),
     origine: text("origine", { enum: ["saisi", "reprise", "banque"] }).notNull(),
+    /** L'acompte du devis qu'il était (migration 0237) : « Remettre » le rend tel quel. */
+    acompteRang: smallint("acompte_rang"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     retireLe: timestamp("retire_le", { withTimezone: true }).notNull().defaultNow(),
     retirePar: uuid("retire_par"),
@@ -3115,7 +3149,8 @@ export const journalDesPaiements = pgTable(
     rang: bigint("rang", { mode: "number" }).notNull(),
     geste: text("geste", { enum: ["repris", "ajoute", "modifie", "retire"] }).notNull(),
     paiementId: uuid("paiement_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /** `null` : un acompte noté sur son chantier, avant sa facture (migration 0238). */
+    factureId: uuid("facture_id"),
     datePaiement: date("date_paiement").notNull(),
     montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
     moyen: text("moyen"),
@@ -4957,6 +4992,12 @@ export const virementsRecus = pgTable("virements_recus", {
   etat: text("etat", { enum: ["nouveau", "confirme", "ecarte"] }).notNull().default("nouveau"),
   factureId: uuid("facture_id"),
   paiementId: uuid("paiement_id").references(() => paiementsFacture.id, { onDelete: "set null" }),
+  /**
+   * Vrai : le « oui » a relié la ligne à un règlement que le patron avait déjà
+   * noté (un chèque remis, une carte versée), sans en noter un nouveau
+   * (migration 0236). Le défaire garde ce règlement.
+   */
+  rattache: boolean("rattache").notNull().default(false),
   reponduAt: timestamp("repondu_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -5418,7 +5459,7 @@ export const accesComptables = pgTable(
     inviteLe: timestamp("invite_le", { withTimezone: true }).notNull().defaultNow(),
     retireLe: timestamp("retire_le", { withTimezone: true }),
     retirePar: uuid("retire_par").references(() => users.id, { onDelete: "set null" }),
-    /** Son dernier passage chez ce client, et la fin de la séance d'avant (migration 0236, `passage-du-comptable.ts`). */
+    /** Son dernier passage chez ce client, et la fin de la séance d'avant (migration 0242, `passage-du-comptable.ts`). */
     dernierPassage: timestamp("dernier_passage", { withTimezone: true }),
     passagePrecedent: timestamp("passage_precedent", { withTimezone: true }),
   },

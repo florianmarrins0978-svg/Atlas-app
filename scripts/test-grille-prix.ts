@@ -10,6 +10,8 @@ import {
   celluleFendage,
   cellulesDe,
   prixDuFendage,
+  techniqueDeLAbattage,
+  techniqueDite,
   toutesLesCellules,
   trancheDe,
   type NatureGrille,
@@ -146,6 +148,37 @@ cas("sans case, pas de prix", () => {
   assert.equal(prixDuFendage(null, new Map([["h10|d40", "250.00"]])), null);
 });
 
+console.log("\n=== La façon d'abattre qu'il a DITE ===");
+
+cas("ses mots désignent la rangée de sa grille", () => {
+  assert.equal(techniqueDite("Démontage d'un cyprès"), "demontage");
+  assert.equal(techniqueDite("Demontage d'un pin"), "demontage");
+  assert.equal(techniqueDite("Démontage avec rétention d'un chêne"), "demontage_retention");
+  assert.equal(techniqueDite("Démontage d'un chêne en rétention"), "demontage_retention");
+  assert.equal(techniqueDite("Abattage au pied d'un bouleau"), "au_pied");
+});
+
+cas("« abattage » seul ne dit pas comment, « 45 cm au pied » est un diamètre", () => {
+  assert.equal(techniqueDite("Abattage d'un chêne"), null);
+  assert.equal(techniqueDite("Abattage d'un érable de 45 cm au pied"), null);
+  assert.equal(techniqueDite("Abattage d'un érable de 45 centimètres au pied"), null);
+  assert.equal(techniqueDite("un érable de 45 au pied"), null);
+  assert.equal(techniqueDite("érable de 45 cm au pied, abattage au pied"), "au_pied");
+});
+
+cas("sa réponse d'abord, la colonne ensuite, ses mots enfin", () => {
+  const cypres = [{ libelle: "Démontage d'un cyprès", methode: null, detail: null }];
+  assert.equal(techniqueDeLAbattage("au_pied", cypres), "au_pied", "sa réponse corrige la transcription");
+  assert.equal(techniqueDeLAbattage(null, [{ ...cypres[0], methode: "demontage_retention" }]), "demontage_retention");
+  assert.equal(techniqueDeLAbattage(null, cypres), "demontage");
+  assert.equal(
+    techniqueDeLAbattage(null, [{ libelle: "Démontage d'un chêne", methode: null, detail: "En rétention au-dessus du toit." }]),
+    "demontage_retention",
+    "ce qu'il a dit de la façon de faire compte"
+  );
+  assert.equal(techniqueDeLAbattage(null, [{ libelle: "Abattage d'un chêne", methode: null, detail: null }]), null);
+});
+
 console.log("\n=== Lire la hauteur et le diamètre dans ce qui a été dit ===");
 
 cas("les formes que produit une vraie dictée", () => {
@@ -155,6 +188,16 @@ cas("les formes que produit une vraie dictée", () => {
   assert.equal(hauteurLue("Abattage d'un chêne mort, 20 mètres de haut"), 20);
   assert.equal(hauteurLue("12 m de haut"), 12);
   assert.equal(hauteurLue("hauteur 12,5"), 12.5);
+});
+
+cas("« 65 cm de diamètre » suivi du nombre d'arbres reste 65 cm", () => {
+  // Le texte d'une ligne dictée colle sa description et sa quantité :
+  // « 65 cm de diamètre » puis « 1 arbre ». Lu « diamètre 1 », le chêne de
+  // 65 cm passait pour un tronc de 1 cm, contredisait sa colonne, et sa grille
+  // n'apprenait rien (15 décembre 2026).
+  assert.equal(diametreLu("Démontage avec rétention d'un chêne 65 cm de diamètre 1 arbre"), 65);
+  assert.equal(diametreLu("Abattage d'un bouleau 35 centimètres de diamètre 2 arbres"), 35);
+  assert.equal(diametreLu("Abattage, diamètre 45, 1 arbre"), 45);
 });
 
 cas("« 50 cm de haut » n'est pas une hauteur d'arbre en mètres", () => {
@@ -179,6 +222,14 @@ cas("les nombres DICTÉS, en toutes lettres", () => {
   assert.equal(diametreLu("diamètre soixante-dix"), 70);
   assert.equal(diametreLu("quatre-vingt-dix centimètres de diamètre"), 90);
   assert.equal(diametreLu("cent vingt cm de diamètre"), 120);
+  assert.equal(diametreLu("quatre vingt dix centimètres de diamètre"), 90);
+});
+
+// « quinze-vingt mètres » se lisait 35 m, « soixante quatre-vingts » 140 cm :
+// deux nombres dits l'un après l'autre étaient additionnés (19 décembre 2026).
+cas("deux nombres dits en lettres se lisent comme en chiffres, jamais en somme", () => {
+  assert.equal(hauteurLue("un chêne de quinze-vingt mètres de haut"), hauteurLue("un chêne de 15-20 mètres de haut"));
+  assert.equal(diametreLu("soixante quatre-vingts centimètres de diamètre"), diametreLu("60 80 centimètres de diamètre"));
 });
 
 cas("ce qui n'est pas un nombre le reste", () => {

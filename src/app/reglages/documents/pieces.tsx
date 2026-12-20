@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
+import { moisDuPatron } from "@/lib/jour";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
 import {
   autreDuDocument,
+  fondSurLaPage,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   teteDuDocument,
@@ -16,7 +18,7 @@ import {
 } from "@/lib/places-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
-import { composerALEcran, fichierDuTexte, TexteDessine, useFichierPret } from "./texte-encadre";
+import { TexteDessine, useTexteALEcran } from "./texte-encadre";
 
 /**
  * LES PIÈCES COMMUNES AUX QUATRE ÉCRANS DE « DEVIS & FACTURES ».
@@ -58,8 +60,7 @@ export const stylePapier: React.CSSProperties = {
  * exactement le défaut que le réglage du numéro a corrigé le 26 août 2026.
  */
 export const EXEMPLE_NUMERO = {
-  annee: new Date().getFullYear(),
-  mois: new Date().getMonth() + 1,
+  ...moisDuPatron(new Date()),
   numero: 12,
 };
 
@@ -323,12 +324,13 @@ export function Feuille({
     return { ...l, pose: r && tete && apercu ? apercuDUnAutre(r, tete, apercu, sienVisible) : null };
   });
   // Le texte, mesuré dans la police même du PDF ; vide, le papier ne le pose pas.
-  useFichierPret(places?.texte ? fichierDuTexte(places.texte, typo.fichiers) : null);
-  const ecrit = places?.texte ? composerALEcran(places.texte, typo.fichiers) : null;
+  const ecrit = useTexteALEcran(places?.texte, typo.fichiers);
   const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
   const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
-  // Le fond porte l'image qu'il lui a donnée, sinon son logo.
-  const fond = places?.fond?.visible ? places.fond : null;
+  // Le fond porte l'image qu'il lui a donnée, sinon son logo. La feuille est
+  // la première page du devis : il y est si « Sur le devis et la facture »
+  // est allumé, la même règle que le papier.
+  const fond = places?.fond && fondSurLaPage(places.fond, "document") ? places.fond : null;
   const sien = logos.find((l) => l.id === null);
   const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
   // Le nom passe sous le plus bas de tous.
@@ -415,18 +417,22 @@ export function Feuille({
         </div>
       )}
       <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
-      <p className="mt-[3px] text-[13px]" style={{ color: encreDouce }}>
+      {/* Les coordonnées et le numéro s'écrivent à l'encre, comme sur le papier
+          (`teintesDe` : `coordonnees` et `etiquette` valent l'encre depuis le
+          17 septembre 2026, §378) : en encre douce, la miniature annonçait un
+          gris que le devis n'a pas (§728). L'encre douce reste aux filets. */}
+      <p className="mt-[3px] text-[13px]" style={{ color: encre }}>
         Adresse, SIRET, téléphone
       </p>
       <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
       <p className="flex items-baseline justify-between gap-3">
         <span className="text-[15px] tracking-[0.2em]">DEVIS</span>
-        <span className="text-[13px]" style={{ color: encreDouce, fontVariantNumeric: "tabular-nums" }}>
+        <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
           n° {numero}
         </span>
       </p>
       <p className="mb-1 mt-[9px] text-[13px] font-bold tracking-[0.1em]" style={{ color: allure.accent }}>
-        ÉMETTEUR et CLIENT
+        CLIENT et LIEU DES TRAVAUX
       </p>
       {["Taille de haie", "Évacuation des déchets"].map((l) => (
         <div
@@ -435,8 +441,9 @@ export function Feuille({
           style={{ boxShadow: `inset 0 -1px 0 ${voile(encreDouce, 0.45)}` }}
         >
           <span>{l}</span>
-          {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. */}
-          <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encreDouce }} />
+          {/* Un trait, pas un montant : l'aperçu ne porte aucun prix. Il tient
+              la place d'un montant, que le papier écrit à l'encre. */}
+          <span aria-hidden className="block h-[2px] w-[14px]" style={{ backgroundColor: encre }} />
         </div>
       ))}
       {/* **Le total reste à l'ENCRE, et c'est ce que le PDF fait.** Il a été

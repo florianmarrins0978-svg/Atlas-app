@@ -12,7 +12,8 @@ import type { ActionProposee } from "../src/server/ai/propositions";
 import { TYPES_ACTION_PROPOSEE } from "../src/server/ai/propositions";
 import { readFileSync } from "node:fs";
 import type { Ctx } from "../src/server/repositories/context";
-import { fermerLimiteur } from "../src/server/rate-limit";
+import { fermerLimiteur, _forcerMagasinPourTests, _reinitialiserMagasinPourTests } from "../src/server/rate-limit";
+import { MagasinLimiteMemoire } from "../src/server/rate-limit/memoire";
 import { nettoyerBase } from "./_test-db";
 import { ongletDuChantier } from "../src/lib/onglet-chantier";
 import { getStatutAffiche } from "../src/lib/chantier-etat";
@@ -33,6 +34,14 @@ import { getStatutAffiche } from "../src/lib/chantier-etat";
 let passed = 0;
 let failed = 0;
 async function test(nom: string, fn: () => Promise<void>) {
+  // **Un limiteur neuf par cas.** La suite éprouve les gestes, pas le seuil de
+  // trente confirmations par minute (`LIMITES.confirmationProposition`) :
+  // comptées sur toute la suite, deux lots qui ajoutaient chacun un cas l'ont
+  // passé ensemble, et un cas voisin rougissait sur « Trop de tentatives »
+  // (la batterie commune du 20 décembre 2026). Le seuil a ses propres suites
+  // (`test-limite-postgres-db`, `test-limite-magasin-en-panne`).
+  _reinitialiserMagasinPourTests();
+  _forcerMagasinPourTests(new MagasinLimiteMemoire());
   try {
     await fn();
     console.log(`✅ ${nom}`);
@@ -250,6 +259,26 @@ async function main() {
     ]);
     assert.equal(resultats[0].statut, "appliquee", resultats[0].message);
     assert.equal((await tarifsRepo.getTarif(A, tarif.id))!.prix, "95.00");
+  });
+
+  // Sa demande du 17 décembre 2026 : *« Huit autres écrans acceptent encore un
+  // prix négatif »*. « -50 » tombait sur la contrainte de la base, et le geste
+  // partait en erreur sans dire pourquoi.
+  await test("Un tarif négatif se refuse, avec la phrase de l'écran Mes tarifs", async () => {
+    const tarif = await tarifsRepo.creerTarif(A, { intitule: "Ramassage", prix: "60.00" });
+    const { resultats } = await confirmer(A, null, [
+      { type: "creer_tarif", description: "Négatif", donnees: { intitule: "Désherbage", prix: "-50" } },
+      { type: "modifier_tarif", description: "Ramassage à -50", donnees: { tarifId: tarif.id, prix: "-50" } },
+    ]);
+    assert.deepEqual(
+      resultats.map((r) => [r.statut, r.message]),
+      [
+        ["conflit", "Un prix ne se tape pas en négatif."],
+        ["conflit", "Un prix ne se tape pas en négatif."],
+      ]
+    );
+    assert.equal((await tarifsRepo.getTarif(A, tarif.id))!.prix, "60.00");
+    assert.ok(!(await tarifsRepo.listerTarifs(A)).some((t) => t.intitule === "Désherbage"));
   });
 
   // --- Ce qui doit REFUSER ------------------------------------------------
@@ -561,6 +590,22 @@ async function main() {
     const apres = await entreprisesRepo.getEntreprise(A);
     assert.equal(apres?.validiteDevisJours, 45, "la validité a été perdue en réglant l'acompte");
     assert.equal(String(apres?.acomptePourcent ?? ""), "30.00");
+  });
+
+  await test("RÉGLER LES MOYENS DE PAIEMENT : l'un des trois choix, ou un refus qui le dit", async () => {
+    /**
+     * Sa décision du 18 septembre 2026 : trois choix, jamais un champ libre.
+     * Le dépôt n'écrit rien d'autre ; l'assistant doit donc le DIRE, au lieu
+     * d'annoncer appliqué un réglage qui n'a pas bougé.
+     */
+    const { resultats } = await confirmer(A, null, [
+      { type: "regler_documents", description: "Moyens de paiement", donnees: { moyensPaiement: "Virement et chèque" } },
+      { type: "regler_documents", description: "Moyens de paiement", donnees: { moyensPaiement: "Carte bancaire" } },
+    ]);
+    assert.equal(resultats[0].statut, "appliquee", resultats[0].message);
+    assert.equal(resultats[1].statut, "conflit", "un moyen hors des trois choix se dit appliqué");
+    assert.match(resultats[1].message ?? "", /Virement seulement/);
+    assert.equal((await entreprisesRepo.getEntreprise(A))?.moyensPaiement, "virement, chèque", "le refus a touché la base, ou le choix ne s'est pas rangé");
   });
 
   await test("Une proposition de réglage VIDE se refuse au lieu de ne rien faire", async () => {

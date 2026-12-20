@@ -1,3 +1,4 @@
+import type { MoyenDePaiement } from "./acomptes-facture";
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
 import { partsDesReglements } from "./exigibilite-tva";
@@ -170,7 +171,7 @@ export type FactureDuDossier = {
   emiseLe: Date | null;
   avoirs: { numero: string; date: string; saisiLe: Date | null; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number }[];
   /** Tous ses règlements, banque ou non : un chèque déposé, des espèces. */
-  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; especes: boolean }[];
+  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; moyen: MoyenDePaiement | null; numero: string | null }[];
 };
 
 /**
@@ -178,8 +179,11 @@ export type FactureDuDossier = {
  * due aux encaissements, en centimes. Elle vient de la règle de l'écran TVA
  * (`partsDesReglements`) : la comptable reçoit au centime la TVA que le patron
  * déclare, reliquat du dernier acompte compris.
+ *
+ * `paiement` : le règlement noté lui-même, son moyen et son montant. `null` :
+ * il a été retiré de la facture, et la ligne de la banque paie seule.
  */
-export type ReglementDeFacture = { numero: string; client: string; tvaDue: number };
+export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number } | null };
 
 const enTexte = (centimes: number) => (centimes / 100).toFixed(2);
 
@@ -211,22 +215,88 @@ function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
  * le FEC non plus.
  */
 export function reglementDe(f: FactureDuDossier, paiementId: string | null): ReglementDeFacture {
-  const tvaDue = paiementId === null ? 0 : (tvaDueParReglement(f).get(paiementId) ?? 0);
-  return { numero: f.numero, client: f.client, tvaDue };
+  const p = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
+  const tvaDue = p ? (tvaDueParReglement(f).get(p.id) ?? 0) : 0;
+  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant } : null };
 }
 
-/** Un paiement reçu en espèces : il entre en caisse, jamais par la banque. */
-export type EncaissementEnEspeces = { jour: string; montant: number; facture: ReglementDeFacture };
+// ─── Les paiements notés ─────────────────────────────────────────────────────
 
 /**
- * LES ESPÈCES DE LA PÉRIODE : les paiements notés « espèces » sur les
- * factures, par jour (sa planche « Le FEC, deux cas », validée le 29 novembre
- * 2026). Un paiement que la banque voit n'en est jamais un.
+ * UN PAIEMENT NOTÉ ENTRE PARTOUT, et une seule fois. Sa règle du 15 décembre
+ * 2026 : *« on ne peut pas avoir des documents qui ne se remplissent pas si on
+ * en remplit certains à la main, ils doivent tous se suivre »* (planche
+ * `appli/soignee/un-paiement-note-va-partout.html`).
+ *
+ * Le règlement noté sur la facture est LA preuve qu'un client a payé, qu'il
+ * vienne de sa main ou du « oui » d'une ligne de la banque. Il entre au compte
+ * de son moyen, au jour où il est reçu, et la TVA qu'il rend due passe avec
+ * lui. La ligne de la banque qui l'apporte plus tard ne le recompte pas : elle
+ * fait seulement passer l'argent de ce compte à la banque.
+ *
+ * | Le moyen | Le compte où il entre |
+ * |---|---|
+ * | virement, avance immédiate | la banque (512) : il y est déjà |
+ * | chèque | chèques à encaisser (5112), jusqu'à sa remise ; le PCG le prévoit |
+ * | carte | cartes à encaisser (5115), jusqu'au versement ; d'usage, hors du PCG |
+ * | espèces | la caisse (530), jusqu'au dépôt |
+ * | autre, ou non dit | à classer (471) : rien ne se devine (`docs/AGENT.md` §3) |
+ *
+ * La TVA d'un chèque est due le jour où il est remis au patron, pas le jour de
+ * son encaissement (BOI-TVA-BASE-20-20 § 40) : c'est la date du règlement noté.
  */
-export function encaissementsEnEspeces(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): EncaissementEnEspeces[] {
+export type CleDuMoyen = "banque" | "chequesAEncaisser" | "cartesAEncaisser" | "caisse" | "aClasser";
+export function cleDuMoyen(moyen: MoyenDePaiement | null): CleDuMoyen {
+  switch (moyen) {
+    case "virement":
+    case "avance_immediate":
+      return "banque";
+    case "cheque":
+      return "chequesAEncaisser";
+    case "carte":
+      return "cartesAEncaisser";
+    case "especes":
+      return "caisse";
+    case "autre":
+    case null:
+      return "aClasser";
+  }
+}
+
+/** Un règlement noté pendant le dossier : son jour, son montant, son moyen, et ce qu'il paie. */
+export type ReglementDuDossier = { id: string; jour: string; montant: number; moyen: MoyenDePaiement | null; numero: string | null; facture: ReglementDeFacture };
+
+/** Les règlements du dossier, toutes factures et tous moyens confondus, par jour. */
+export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): ReglementDuDossier[] {
   return factures
-    .flatMap((f) => f.paiements.filter((p) => p.especes && dansLeDossier(fenetre, p.date, p.saisiLe)).map((p) => ({ jour: p.date, montant: p.montant, facture: reglementDe(f, p.id) })))
-    .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero));
+    .flatMap((f) =>
+      f.paiements
+        .filter((p) => dansLeDossier(fenetre, p.date, p.saisiLe))
+        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, facture: reglementDe(f, p.id) }))
+    )
+    .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Ce qu'une ligne de la banque payée par un client apporte AU-DELÀ du
+ * règlement qu'elle remet, en centimes : tout, quand aucun règlement n'est
+ * noté (il a été retiré de la facture) ; le trop versé sinon (un client qui
+ * vire 1 000 € sur 900 € dus). C'est ce qui reste au crédit du client.
+ */
+export function surplusDeLaLigne(l: Pick<LigneComptable, "cle" | "ttc" | "facture">): number {
+  if (l.cle !== "clients") return 0;
+  const p = l.facture?.paiement;
+  return p ? l.ttc - p.montant : l.ttc;
+}
+
+/**
+ * L'ENCAISSÉ DU DOSSIER, en centimes : ce que ses clients ont payé pendant
+ * lui. Chaque règlement noté, par la banque, en caisse, par chèque ou par
+ * carte, plus ce qu'une ligne de la banque apporte au-delà. C'est exactement
+ * ce que le FEC porte au crédit des clients, hors avoirs.
+ */
+export function encaisseDuDossier(reglements: readonly ReglementDuDossier[], lignes: readonly Pick<LigneComptable, "cle" | "ttc" | "facture">[]): number {
+  return reglements.reduce((s, r) => s + r.montant, 0) + lignes.reduce((s, l) => s + surplusDeLaLigne(l), 0);
 }
 
 /**

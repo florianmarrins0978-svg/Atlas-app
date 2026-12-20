@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { empreinteDesSources, fichiersRemues } from "./_empreinte-des-sources.mjs";
@@ -209,6 +209,31 @@ test("le verdict caduc NOMME les fichiers, et compte le reste", () => {
   assert.match(phrase, /NE PORTE SUR RIEN/);
   assert.match(phrase, /a\.ts/);
   assert.match(phrase, /2 autre\(s\)/);
+});
+
+// **Trouvé le 17 décembre 2026** : le contrôle de niveau 2 relevait l'empreinte
+// APRÈS ses étapes. Un fichier réécrit pendant qu'il tournait était donc tamponné
+// « mesuré », et le garde-fou ouvrait `main` sur du code que rien n'avait joué.
+// La batterie, elle, prenait déjà l'empreinte avant. Chaque script qui dépose un
+// verdict doit faire de même : on les trouve par l'appel, jamais par une liste.
+test("tout contrôle qui dépose un verdict tamponne l'arbre d'AVANT la mesure, et refuse un arbre qui a bougé", () => {
+  const racineDuDepot = path.resolve(__dirname, "..");
+  const scripts = readdirSync(path.join(racineDuDepot, "scripts")).filter(
+    (f) => /^verifier-.*\.ts$/.test(f),
+  );
+  const deposants = scripts.filter((f) =>
+    readFileSync(path.join(racineDuDepot, "scripts", f), "utf8").includes("ecrireDernierVerdict("),
+  );
+  assert.ok(deposants.length >= 3, `trop peu de contrôles trouvés : ${deposants.join(", ")}`);
+  for (const f of deposants) {
+    const source = readFileSync(path.join(racineDuDepot, "scripts", f), "utf8");
+    const avant = source.indexOf("empreinteAvant = empreinteDesSources(");
+    const comparaison = source.indexOf("fichiersRemues(empreinteAvant, empreinteDesSources(");
+    const depot = source.indexOf("ecrireDernierVerdict(");
+    assert.ok(avant >= 0, `${f} ne relève pas l'empreinte avant de mesurer`);
+    assert.ok(comparaison > avant && comparaison < depot, `${f} ne compare pas l'arbre avant de déposer son verdict`);
+    assert.ok(!/empreinte:\s*empreinteDesSources\(/.test(source), `${f} tamponne l'arbre d'APRÈS la mesure`);
+  }
 });
 
 console.log(`\n${passed} réussis, ${failed} échoués`);

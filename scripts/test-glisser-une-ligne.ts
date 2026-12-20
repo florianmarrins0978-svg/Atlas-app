@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { categoriesPendantLeGlisse, poserLaLigneGlissee } from "../src/lib/glisser-une-ligne";
+import {
+  categoriesPendantLeGlisse,
+  ecrituresDuGlisse,
+  placeSurLaFacture,
+  poserLaLigneGlissee,
+  poserLaLigneSurLaFacture,
+} from "../src/lib/glisser-une-ligne";
 import { lignesParCategorie } from "../src/lib/reduction-devis";
 
 // GLISSER UNE LIGNE DU DEVIS : OÙ ELLE SE POSE, ET À QUEL TAUX.
@@ -113,6 +119,120 @@ cas("PENDANT le glissé, une TVA vidée garde sa place à l'écran", () => {
   assert.deepEqual(pendant.map((c) => c.taux), ["20.00", "10.00"]);
   assert.equal(ids(pendant[0]!.lignes), "charmilles taille debrous evac");
   assert.equal(pendant[1]!.lignes.length, 0);
+});
+
+// ─── LA FACTURE — sa demande du 17 décembre 2026 ──────────────────────────
+//
+// *« pouvoir déplacer les cases en restant appuyé dessus, en fait il faut
+// faire exactement la même chose que pour les devis »*. La même règle, posée
+// bloc par bloc : une ligne du devis reste dans « Le devis » et garde son
+// taux (le client l'a accepté à ce taux) ; un travail en plus se glisse comme
+// une ligne du devis, jusque dans l'autre TVA. Les lignes de l'autre bloc
+// gardent leurs places.
+
+type LF = { id: string; tauxTva: string | null; supplement: boolean };
+const lf = (id: string, supplement: boolean, tauxTva: string | null = null): LF => ({ id, tauxTva, supplement });
+const facture = [
+  lf("tonte", false),
+  lf("haie", false),
+  lf("evac", false),
+  lf("souche", true),
+  lf("massif", true),
+  lf("terre", true, "10.00"),
+];
+const DUN_DEVIS = { devisId: "devis-1" };
+const idsF = (lignes: readonly LF[]) => lignes.map((x) => x.id).join(" ");
+
+cas("FACTURE : une ligne du devis monte en tête du devis, les travaux en plus ne bougent pas", () => {
+  const r = poserLaLigneSurLaFacture(facture, DUN_DEVIS, "evac", { taux: "20.00", avant: "tonte" }, DEVIS);
+  assert.equal(idsF(r.lignes), "evac tonte haie souche massif terre");
+  assert.equal(r.change, true);
+  assert.equal(r.tauxChange, false);
+});
+
+cas("FACTURE : une ligne du devis ne prend jamais une autre TVA, même lâchée dessus", () => {
+  const r = poserLaLigneSurLaFacture(facture, DUN_DEVIS, "tonte", { taux: "10.00", avant: null }, DEVIS);
+  assert.equal(r.tauxChange, false);
+  assert.equal(r.lignes.find((x) => x.id === "tonte")!.tauxTva, null);
+  assert.equal(idsF(r.lignes), "haie evac tonte souche massif terre");
+});
+
+cas("FACTURE : une ligne du devis ne passe pas dans « En plus » : un repère d'en face vaut « au bout »", () => {
+  const r = poserLaLigneSurLaFacture(facture, DUN_DEVIS, "haie", { taux: "20.00", avant: "massif" }, DEVIS);
+  assert.equal(idsF(r.lignes), "tonte evac haie souche massif terre");
+  assert.equal(r.lignes.find((x) => x.id === "haie")!.supplement, false, "une ligne du devis est passée « en plus »");
+});
+
+cas("FACTURE : un travail en plus ne remonte pas dans « Le devis »", () => {
+  const r = poserLaLigneSurLaFacture(facture, DUN_DEVIS, "souche", { taux: "20.00", avant: "tonte" }, DEVIS);
+  assert.equal(idsF(r.lignes), "tonte haie evac massif souche terre");
+  assert.equal(r.lignes.find((x) => x.id === "souche")!.supplement, true);
+});
+
+cas("FACTURE : un travail en plus passe dans l'autre TVA, et prend son taux", () => {
+  const r = poserLaLigneSurLaFacture(facture, DUN_DEVIS, "souche", { taux: "10.00", avant: null }, DEVIS);
+  assert.equal(idsF(r.lignes), "tonte haie evac massif terre souche");
+  assert.equal(r.tauxChange, true);
+  assert.equal(r.lignes.find((x) => x.id === "souche")!.tauxTva, "10.00");
+  assert.equal(r.lignes.find((x) => x.id === "souche")!.supplement, true, "le travail a quitté « En plus »");
+});
+
+cas("FACTURE : les places de l'autre bloc restent, même mêlées dans la liste", () => {
+  // En base, une reprise du devis réécrit ses lignes à ses rangs à lui : les
+  // deux blocs peuvent s'entrelacer. Seules les places du bloc touché tournent.
+  const melee = [lf("a", false), lf("x", true), lf("b", false), lf("y", true)];
+  const r = poserLaLigneSurLaFacture(melee, DUN_DEVIS, "b", { taux: "20.00", avant: "a" }, DEVIS);
+  assert.equal(idsF(r.lignes), "b x a y");
+});
+
+cas("FACTURE SANS DEVIS : toutes ses lignes forment un bloc, et glissent comme sur le devis", () => {
+  const directe = [lf("a", false), lf("b", false), lf("c", false, "10.00")];
+  const r = poserLaLigneSurLaFacture(directe, { devisId: null }, "b", { taux: "10.00", avant: "c" }, DEVIS);
+  assert.equal(idsF(r.lignes), "a b c");
+  assert.equal(r.lignes.find((x) => x.id === "b")!.tauxTva, "10.00");
+});
+
+cas("FACTURE SANS TVA : la ligne change de place, jamais de taux, quelle que soit la bande visée", () => {
+  const sous = [lf("a", true, "0.00"), lf("b", true, "0.00")];
+  const r = poserLaLigneSurLaFacture(sous, DUN_DEVIS, "b", { taux: "0.00", avant: "a" }, DEVIS, true);
+  assert.equal(idsF(r.lignes), "b a");
+  assert.equal(r.tauxChange, false);
+  assert.equal(r.lignes[0]!.tauxTva, "0.00");
+});
+
+cas("FACTURE : l'écran dessine la ligne du devis à la place que la base écrira", () => {
+  // La même correction de la place pour l'écran et pour le serveur : lâchée
+  // sur la bande d'une autre TVA, elle se dessine au bout de la sienne.
+  const place = placeSurLaFacture(facture, DUN_DEVIS, "tonte", { taux: "10.00", avant: "terre" }, DEVIS);
+  assert.deepEqual(place, { taux: "20.00", avant: null });
+});
+
+// ─── CE QUE LA BASE ÉCRIT APRÈS LE GLISSÉ — revue du 17 décembre 2026 ──────
+// Le devis et la facture recopiaient la même boucle d'écriture : une seule
+// règle dit désormais quelle ligne change de rang, et laquelle de taux.
+
+cas("ÉCRITURES : seules les lignes dont le rang change s'écrivent, à leur nouveau rang", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 1 }, { id: "c", ordre: 2 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("a"), l("c"), l("b")], tauxChange: false }, "c");
+  assert.deepEqual(ecrit, [{ id: "c", ordre: 1 }, { id: "b", ordre: 2 }]);
+});
+
+cas("ÉCRITURES : la ligne posée dans l'autre TVA écrit son taux, même restée à son rang", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 1 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("a"), l("b", "10.00")], tauxChange: true }, "b");
+  assert.deepEqual(ecrit, [{ id: "b", ordre: 1, tauxTva: "10.00" }]);
+});
+
+cas("ÉCRITURES : revenue au taux du document, le taux s'écrit vide, jamais oublié", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 1 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("b"), l("a")], tauxChange: true }, "b");
+  assert.deepEqual(ecrit, [{ id: "b", ordre: 0, tauxTva: null }, { id: "a", ordre: 1 }]);
+});
+
+cas("ÉCRITURES : deux lignes au même rang en base reçoivent chacune le leur", () => {
+  const avant = [{ id: "a", ordre: 0 }, { id: "b", ordre: 0 }];
+  const ecrit = ecrituresDuGlisse(avant, { lignes: [l("a"), l("b")], tauxChange: false }, "a");
+  assert.deepEqual(ecrit, [{ id: "b", ordre: 1 }]);
 });
 
 if (echecs > 0) {

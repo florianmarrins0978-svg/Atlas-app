@@ -91,7 +91,7 @@ async function main() {
     );
 
     const nomSurLeLien = await bouton.getAttribute("download");
-    assert.match(nomSurLeLien ?? "", /^M\. Dossier \d+, \d+(er)? \S+ \d{4}\.zip$/, `le lien annonce « ${nomSurLeLien} »`);
+    assert.match(nomSurLeLien ?? "", /^M\. Dossier \d+, \d+(ᵉʳ)? \S+ \d{4}\.zip$/, `le lien annonce « ${nomSurLeLien} »`);
 
     const attente = page.waitForEvent("download", { timeout: 60_000 });
     await bouton.click();

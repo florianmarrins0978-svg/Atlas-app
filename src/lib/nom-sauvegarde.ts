@@ -1,3 +1,5 @@
+import { jourIso } from "./jour";
+
 /**
  * Le nom sous lequel la sauvegarde arrive sur le téléphone du patron.
  *
@@ -15,7 +17,8 @@
  * s'ouvre pas ne sauvegarde rien.
  */
 export function nomFichierSauvegarde(nomEntreprise: string, quand: Date): string {
-  const jour = quand.toISOString().slice(0, 10);
+  // Le jour chez lui : à minuit et demie, Greenwich dit encore la veille.
+  const jour = jourIso(quand);
   // **La marque une fois** (sa capture du 7 décembre 2026 : « atlas-cause-… »,
   // *« c'est Cause, la marque »*). Une entreprise qui porte déjà le nom de
   // l'appli, la sienne d'abord, recevrait sinon « cause-cause-… ».

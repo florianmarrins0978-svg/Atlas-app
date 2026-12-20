@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import IconeTrait, { type NomIcone } from "@/components/atlas/IconeTrait";
+import IconeTrait, { ICONE_DU_MOYEN } from "@/components/atlas/IconeTrait";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import RubanGlissant, { CASE_DU_RUBAN } from "@/components/atlas/RubanGlissant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros, enMontant } from "@/lib/euros";
-import { especesAuDelaDuPlafond, LIBELLES_MOYEN, type MoyenDePaiement } from "@/lib/acomptes-facture";
-import { montantSaisi as nombreTape } from "@/lib/achat-tva";
+import { especesAuDelaDuPlafond, moyenEnTete, type MoyenDePaiement, type MoyenPropose } from "@/lib/acomptes-facture";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { recuLePaiementAction } from "../actions";
-
-const majuscule = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
 
 /**
  * LE RUBAN « COMMENT » — sa planche du 2 novembre 2026, où il a répondu
@@ -25,12 +24,7 @@ const majuscule = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
  * l'accepte, mais c'est le nom d'un règlement sans moyen (« règlement »), et
  * aucun écran ne l'a jamais proposé au doigt.
  */
-const RUBAN: readonly { moyen: MoyenDePaiement; icone: NomIcone }[] = [
-  { moyen: "virement", icone: "banque" },
-  { moyen: "cheque", icone: "crayon" },
-  { moyen: "especes", icone: "euro" },
-  { moyen: "carte", icone: "carte" },
-];
+const RUBAN: readonly MoyenPropose[] = ["virement", "cheque", "especes", "carte"];
 
 /** Les rubriques de la planche : petites capitales, gris doux. */
 const rubrique = "mb-2.5 block text-[13px] font-semibold uppercase";
@@ -69,11 +63,18 @@ export default function PaiementClient({
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
-  // Ce qui part au serveur, et ce que « Tout le reste » compare : le même
-  // montant, sans ses espaces ni sa virgule.
-  const montantSaisi = montant.replace(/\s/g, "").replace(",", ".");
-  const toutLeReste = montantSaisi !== "" && Number(montantSaisi) === Number(reste);
-  const rang = Math.max(0, RUBAN.findIndex((r) => r.moyen === moyen));
+  // « Tout le reste » et le plafond des espèces lisent le montant par la règle
+  // du serveur (`lireUnMontantTape`) ; le texte tapé part tel quel, et le
+  // serveur le lit pareil.
+  const lecture = lireUnMontantTape(montant);
+  const lu = lecture.ok ? lecture.montant : null;
+  const toutLeReste = lu !== null && Number(lu) === Number(reste);
+  // **Sa réponse du 18 décembre 2026 :** *« Oui un nombre négatif ne doit pas
+  // passer »*. « -50 » quitté restait écrit, et ne se refusait qu'à l'appui,
+  // par la phrase d'une case vide. Quitté, il se dit à la place de l'erreur,
+  // et la case reprend ce qu'elle portait en y entrant (`useCaseQuiRefuse`).
+  const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireUnMontantTape, dire: setErreur });
+  const rang = Math.max(0, RUBAN.findIndex((m) => m === moyen));
 
   async function noter() {
     setEnCours(true);
@@ -82,7 +83,7 @@ export default function PaiementClient({
     // du serveur, `refusDuPaiement` : l'écran ne la recopie pas.
     const r = await recuLePaiementAction(factureId, {
       date,
-      montant: montantSaisi,
+      montant,
       moyen,
       numero: moyen === "cheque" ? numero : null,
     });
@@ -103,7 +104,7 @@ export default function PaiementClient({
         Comment
       </p>
       <RubanGlissant nombre={RUBAN.length} rang={rang} aria-labelledby="paiement-comment" repere="paiement-moyen">
-        {RUBAN.map(({ moyen: m, icone }) => {
+        {RUBAN.map((m) => {
           const pris = m === moyen;
           return (
             <button
@@ -116,9 +117,9 @@ export default function PaiementClient({
               data-atlas={`paiement-moyen-${m}`}
             >
               <span className="transition-colors duration-200 motion-reduce:transition-none" style={{ color: pris ? colors.or : undefined }}>
-                <IconeTrait nom={icone} taille={22} />
+                <IconeTrait nom={ICONE_DU_MOYEN[m]} taille={22} />
               </span>
-              {majuscule(LIBELLES_MOYEN[m])}
+              {moyenEnTete(m)}
             </button>
           );
         })}
@@ -171,8 +172,7 @@ export default function PaiementClient({
             id="montant-paiement"
             inputMode="decimal"
             autoComplete="off"
-            value={montant}
-            onChange={(e) => setMontant(e.target.value)}
+            {...caseMontant.caseProps}
             className="h-full min-w-0 flex-1 border-0 bg-transparent text-right outline-none"
             style={{ fontFamily: font.display, fontSize: 40, lineHeight: "68px", color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
             data-atlas="paiement-montant"
@@ -184,7 +184,12 @@ export default function PaiementClient({
         <button
           type="button"
           aria-pressed={toutLeReste}
-          onClick={() => setMontant(enMontant(reste))}
+          onClick={() => {
+            // Le reste dû remplace ce qui avait été refusé : la phrase du
+            // refus ne parle plus de ce que la case montre.
+            setErreur(null);
+            setMontant(enMontant(reste));
+          }}
           className="mt-2 inline-flex min-h-[44px] items-center rounded-full px-4 text-[14.5px] font-semibold active:scale-[0.98]"
           style={{ color: colors.ink, boxShadow: toutLeReste ? `inset 0 0 0 2px ${colors.ink}` : `inset 0 0 0 1.5px ${colors.line}` }}
           data-atlas="paiement-tout-le-reste"
@@ -193,7 +198,7 @@ export default function PaiementClient({
         </button>
       </div>
 
-      {especesAuDelaDuPlafond(moyen, nombreTape(montant), dejaRecus) && <PlafondDesEspeces />}
+      {especesAuDelaDuPlafond(moyen, lu === null ? null : Number(lu), dejaRecus) && <PlafondDesEspeces />}
 
       {erreur && (
         <p className="mt-4 text-center text-[13.5px]" style={{ color: colors.alert }} role="alert">
@@ -201,7 +206,7 @@ export default function PaiementClient({
         </p>
       )}
       <div className="mt-7">
-        <PrimaryButton pleineLargeur onClick={noter} disabled={enCours} repere="paiement-noter">
+        <PrimaryButton pleineLargeur onClick={noter} disabled={enCours || caseMontant.vientDeRefuser} repere="paiement-noter">
           C&apos;est noté
         </PrimaryButton>
       </div>

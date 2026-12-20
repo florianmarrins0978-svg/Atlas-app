@@ -1,4 +1,6 @@
 import Decimal from "decimal.js";
+import { nombreAccorde } from "../../lib/accord";
+import { enJours } from "../../lib/jours-travailles";
 import type { Ctx } from "../repositories/context";
 import { getChantier } from "../repositories/chantiers";
 import { listerPrestationsDuDevis } from "../repositories/prestations";
@@ -6,7 +8,8 @@ import { listerMateriel } from "../repositories/materiel";
 import { sansLeCamion } from "../../lib/camion-hors-du-devis";
 import { listerTarifs } from "../repositories/tarifs";
 import { getBrouillon } from "../repositories/brouillons-informations";
-import { parseNombreFrancais } from "./parse";
+import { nombreDicte } from "../../lib/prestation-structuree";
+import { joursDictes } from "../../lib/disponibilites";
 import type { SourcePrix } from "../orchestrateur/proposition-builder";
 import type { LigneExplication } from "./types";
 import { arrondirALaDizaine } from "../../lib/arrondi-prix";
@@ -24,7 +27,14 @@ import {
   sortisParLaCroix,
   tarifAvecSonHomme,
 } from "../../lib/main-oeuvre-dictee";
-import { mainOeuvreDUnPartenaire, prixDesPartenaires, quantiteDuPartenaire } from "../../lib/feuille-main-oeuvre";
+import {
+  mainOeuvreDUnPartenaire,
+  prixDesPartenaires,
+  quantiteDuPartenaire,
+  type PartenaireChoisi,
+  type PrixDePartenaire,
+} from "../../lib/feuille-main-oeuvre";
+import { relirePartenaire } from "./main-oeuvre-choisie";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "../../lib/main-doeuvre-devis";
 import {
   lignesVendables,
@@ -34,7 +44,7 @@ import {
   type LigneVendable,
   type PrestationAGrouper,
 } from "../../lib/lignes-vendables";
-import { quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
+import { auTauxSiJuste, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
 import {
   CELLULE_GRUMES,
   celluleAbattage,
@@ -44,6 +54,7 @@ import {
   essenceDesPrestations,
   prixDeHaie,
   prixDuFendage,
+  techniqueDeLAbattage,
   type Cellule,
   type NatureGrille,
 } from "../../lib/grille-prix";
@@ -126,6 +137,12 @@ export type LigneProposee = {
    * Absents pour un partenaire.
    */
   hommesMainDoeuvre?: number;
+  /**
+   * Le montant est celui qu'il a DICTÉ pour ce travail : une décision, comme un
+   * prix écrit sur le devis. La ligne enseigne donc ses tarifs et sa grille
+   * (`apprendre-de-la-ligne.ts`) ; un prix calculé ici, jamais.
+   */
+  dicte?: true;
 };
 
 export type PropositionPrix = {
@@ -421,8 +438,8 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
   // connues. C'est exactement ce que le patron dicte à chaque fois.
   const mainOeuvre = chiffrerMainOeuvre(
     tarifs.map((t) => ({ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite })),
-    parseNombreFrancais(chantier.dureePrevue),
-    parseNombreFrancais(chantier.tailleEquipe)
+    joursDictes(chantier.dureePrevue),
+    nombreDicte(chantier.tailleEquipe)
   );
 
   if (mainOeuvre) {
@@ -546,8 +563,8 @@ function mainOeuvreDictee(
     unite: string | null;
   }[],
 ): MainOeuvreDictee | null {
-  const jours = parseNombreFrancais(chantier.dureePrevue);
-  const hommes = parseNombreFrancais(chantier.tailleEquipe);
+  const jours = joursDictes(chantier.dureePrevue);
+  const hommes = nombreDicte(chantier.tailleEquipe);
   const tarif = tarifJourHomme(
     tarifs.map((t) => ({ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite })),
   );
@@ -561,6 +578,8 @@ type TravauxDeLaMainOeuvre = {
     rang: number;
     vendable: LigneVendable;
     montant: string;
+    /** Son prix dicté, et non un tarif nommé : la ligne enseigne. */
+    dicte: boolean;
     calcul: LigneExplication;
   }[];
   /** Ce que la main d'œuvre peut couvrir, avec le prix que sa grille en donnerait. */
@@ -601,6 +620,7 @@ async function travauxDeLaMainOeuvre(
         rang,
         vendable: l,
         montant: dicte,
+        dicte: true,
         calcul: {
           libelle: "Prix dicté",
           detail: `${membresDuLibelle(l.libelle)[0]} : ${dicte} €, le prix que vous avez dicté.`,
@@ -614,6 +634,7 @@ async function travauxDeLaMainOeuvre(
         rang,
         vendable: l,
         montant: nomme.montant,
+        dicte: false,
         calcul: { libelle: "Tarif appliqué", detail: nomme.detail },
       });
       continue;
@@ -697,7 +718,7 @@ export async function questionMainOeuvre(
       mainOeuvre: {
         total,
         detail:
-          `${hommesFactures} homme${hommesFactures > 1 ? "s" : ""} pendant ${mo.jours} jour${mo.jours > 1 ? "s" : ""}, ` +
+          `${nombreAccorde(hommesFactures, "homme", "hommes")} pendant ${enJours(mo.jours)}, ` +
           `${new Decimal(tarifMO.prix).toNumber().toLocaleString("fr-FR")} € le jour par homme` +
           (engins.length > 0 ? `, et ${engins.map((e) => e.libelle).join(", ")}` : ""),
         prixJourHomme: new Decimal(tarifMO.prix).toFixed(2),
@@ -719,25 +740,33 @@ export async function questionMainOeuvre(
 }
 
 /**
- * Le partenaire de sa réponse, relu en base sous son entreprise : son prix,
- * la quantité que la règle accepte (les jours dictés à la journée), la ligne
- * et son calcul. `introuvable` quand le prix n'est pas (ou plus) le sien, ou
- * qu'aucune quantité ne se lit.
+ * Le partenaire de sa réponse, relu comme celui de la feuille du devis
+ * (`relirePartenaire`) : son prix en base, ses gars, sa marge tapée. La
+ * quantité est celle que la règle accepte, les jours dictés à la journée.
+ * `aChiffrer` porte la phrase qui dit pourquoi la main d'œuvre ne se chiffre
+ * pas : rien de plausible ne la remplace.
  */
 async function partenaireDuChoix(
   ctx: Ctx,
-  choisi: { prixId: string; quantite: number },
+  choisi: PartenaireChoisi,
   jours: number,
 ): Promise<
-  | ({ prix: ReturnType<typeof prixDesPartenaires>[number] } & ReturnType<typeof mainOeuvreDUnPartenaire>)
-  | { introuvable: true }
+  | ({ prix: PrixDePartenaire } & ReturnType<typeof mainOeuvreDUnPartenaire>)
+  | { aChiffrer: string }
 > {
-  const [candidats, marges] = await Promise.all([prixAchatCandidats(ctx), lireMarges(ctx)]);
-  const prix = prixDesPartenaires(candidats, marges).find((p) => p.id === choisi.prixId);
-  if (!prix) return { introuvable: true };
-  const quantite = quantiteDuPartenaire(prix, jours, choisi.quantite);
-  if (quantite === null) return { introuvable: true };
-  return { prix, ...mainOeuvreDUnPartenaire(prix, quantite) };
+  const relu = await relirePartenaire(ctx, choisi);
+  if ("refus" in relu) {
+    const pourquoi =
+      relu.refus === "introuvable"
+        ? "Le prix de partenaire choisi n'existe plus"
+        : relu.refus === "hommes"
+          ? "Le nombre d'hommes de votre partenaire ne se lit pas"
+          : relu.raison.replace(/\.$/, "");
+    return { aChiffrer: `${pourquoi} : la main d'œuvre est à chiffrer.` };
+  }
+  const quantite = quantiteDuPartenaire(relu.prix, jours, choisi.quantite);
+  if (quantite === null) return { aChiffrer: "La quantité de votre partenaire ne se lit pas : la main d'œuvre est à chiffrer." };
+  return { prix: relu.prix, ...mainOeuvreDUnPartenaire(relu.prix, quantite, relu.hommes) };
 }
 
 /**
@@ -827,8 +856,8 @@ async function propositionAvecMainOeuvre(
           ` × ${mo.tarif.prix} € = ${totalMO.toFixed(2)} € (votre tarif « ${mo.tarif.intitule} »).`,
       });
     }
-  } else if ("introuvable" in partenaire) {
-    donneesManquantes.push("Le prix de partenaire choisi n'existe plus : la main d'œuvre est à chiffrer.");
+  } else if ("aChiffrer" in partenaire) {
+    donneesManquantes.push(partenaire.aChiffrer);
   } else {
     calcul.push({
       libelle: "Main d'œuvre",
@@ -861,20 +890,17 @@ async function propositionAvecMainOeuvre(
     // dicté. Sinon, un forfait juste vaut mieux qu'un prix unitaire arrondi
     // dont le total ne tomberait plus sur sa main d'œuvre.
     const q = mesure?.quantite !== undefined ? { quantite: mesure.quantite, unite: mesure.unite ?? null } : quantiteCommerciale(l.prestations);
-    const nombre = Number(q.quantite);
-    if (nombre > 1) {
-      const pu = new Decimal(montant).div(nombre);
-      if (pu.toDecimalPlaces(2).times(nombre).equals(new Decimal(montant))) {
-        return { libelle: l.libelle, montant, quantite: q.quantite, unite: q.unite, prixUnitaire: pu.toFixed(2), prestationIds: ids(l) };
-      }
-    }
-    return { libelle: l.libelle, montant, quantite: "1", unite: null, prixUnitaire: montant, prestationIds: ids(l) };
+    const auTaux = auTauxSiJuste(montant, q);
+    return auTaux
+      ? { libelle: l.libelle, montant, ...auTaux, prestationIds: ids(l) }
+      : { libelle: l.libelle, montant, quantite: "1", unite: null, prixUnitaire: montant, prestationIds: ids(l) };
   };
 
   const placees: { rang: number; ligne: LigneProposee }[] = [];
   for (const h of t.horsMO) {
     calcul.push(h.calcul);
-    placees.push({ rang: h.rang, ligne: auForfait(h.vendable, h.montant) });
+    const ligne = auForfait(h.vendable, h.montant);
+    placees.push({ rang: h.rang, ligne: h.dicte ? { ...ligne, dicte: true } : ligne });
   }
   // Un travail à SON prix, hors de la main d'œuvre : sa grille, sinon à
   // chiffrer, et la phrase le dit.
@@ -919,7 +945,7 @@ async function propositionAvecMainOeuvre(
       ? journees > 0 && totalMO !== null
         ? totalMO.toFixed(2)
         : null
-      : "introuvable" in partenaire
+      : "aChiffrer" in partenaire
         ? null
         : partenaire.montant;
   if (choix.mode === "ligne" || dedans.length === 0) {
@@ -930,8 +956,8 @@ async function propositionAvecMainOeuvre(
     // vend aucun : elle les avalait, et le détail de chacun se collait sous
     // elle sans dire lequel était à qui. Elle porte le nom de la ligne posée
     // par « + Main d'œuvre », la même main d'œuvre se lit pareil.
-    // La ligne d'un partenaire dit son nom, comme celle de la feuille du devis.
-    const sienne = partenaire !== null && !("introuvable" in partenaire) ? partenaire.ligne : null;
+    // La ligne d'un partenaire est celle de la feuille du devis (`ligneDeSonPartenaire`).
+    const sienne = partenaire !== null && !("aChiffrer" in partenaire) ? partenaire.ligne : null;
     placees.push({
       // Sa place d'avant : devant le premier travail qu'elle couvrait.
       rang: dedans.length > 0 ? dedans[0].rang - 0.5 : Number.MAX_SAFE_INTEGER,
@@ -1016,8 +1042,8 @@ async function propositionAvecMainOeuvre(
           ? mo.tarif === null
             ? "La main d'œuvre est à chiffrer : votre prix du jour par homme n'est pas réglé."
             : "La main d'œuvre vient de VOTRE tarif, appliqué aux jours et aux hommes que vous avez dictés."
-          : "introuvable" in partenaire
-            ? "La main d'œuvre est à chiffrer : le prix de partenaire choisi n'existe plus."
+          : "aChiffrer" in partenaire
+            ? partenaire.aChiffrer
             : "La main d'œuvre vient du prix de votre partenaire, avec votre marge.",
       elementsPrisEnCompte: d.explication.elementsPrisEnCompte,
       calcul,
@@ -1049,6 +1075,8 @@ export type PrixLigne = {
   quantite?: string;
   unite?: string | null;
   prixUnitaire?: string;
+  /** Le prix est celui qu'il a dicté (`LigneProposee.dicte`). */
+  dicte?: true;
   calcul: LigneExplication[];
   donneesManquantes: string[];
 };
@@ -1146,6 +1174,8 @@ async function decouperEnLignes(
       unite: auTaux ? (c.unite ?? null) : null,
       prixUnitaire: auTaux ? c.prixUnitaire! : montant,
       prestationIds,
+      // Un montant imposé par une répartition n'est plus celui qu'il a dit.
+      ...(c.dicte && montantImpose === undefined ? { dicte: true as const } : {}),
     };
   };
 
@@ -1265,10 +1295,17 @@ export async function prixDeLaLigne(
   // **Le prix qu'il a dicté pour ce travail passe avant sa grille.** Une case
   // de grille est son prix d'habitude ; celui-là est sa décision pour ce
   // chantier (21 octobre 2026).
+  //
+  // **Et sa mesure reste sur la ligne** (15 décembre 2026) : « 30 m² × 50 € »,
+  // jamais « 1 × 1 500 € ». Le client lisait un forfait là où il avait dit une
+  // surface, et le tarif qu'on en tirait vendait 1 500 € n'importe quelle allée.
   const dicte = prixDicteDeLaLigne(ligne.prestations);
   if (dicte !== null) {
+    const auTaux = auTauxSiJuste(dicte, quantiteCommerciale(ligne.prestations));
     return {
       prix: dicte,
+      ...(auTaux ?? {}),
+      dicte: true,
       calcul: [{ libelle: "Prix dicté", detail: `${membresDuLibelle(ligne.libelle)[0]} : ${dicte} €, le prix que vous avez dicté.` }],
       donneesManquantes: [],
     };
@@ -1285,7 +1322,8 @@ export async function prixDeLaLigne(
   const saMesure = quantiteCommerciale(ligne.prestations);
   const nomme = prixDUneLigneDictee(
     membresDuLibelle(ligne.libelle)[0] ?? ligne.libelle,
-    parseNombreFrancaisDecimal(saMesure.quantite),
+    // `quantiteCommerciale` rend un nombre positif écrit en chiffres, ou « 1 ».
+    Number(saMesure.quantite),
     {
       tarifs: (await listerTarifs(ctx))
         .filter((t) => !tarifJourHomme([{ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite }]))
@@ -1315,12 +1353,6 @@ export async function prixDeLaLigne(
     };
   }
   return grille;
-}
-
-/** « 800 », « 12.5 » : la quantité commerciale en nombre, 1 quand elle ne se lit pas. */
-function parseNombreFrancaisDecimal(q: string): number {
-  const n = Number(q.replace(",", "."));
-  return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
 /** Le prix d'une ligne pris dans la grille de SA nature, ou son absence, expliquée. */
@@ -1406,8 +1438,12 @@ async function prixDeSaGrille(
   }
 
   // La ligne d'abattage : un prix de grille quand la technique ET le diamètre
-  // sont connus.
-  const technique = precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null;
+  // sont connus. **La technique DITE compte** : l'arrêt ne la redemande pas,
+  // et ne lire que ses réponses laissait « démontage d'un cyprès » sans prix.
+  const technique = techniqueDeLAbattage(
+    precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null,
+    ligne.prestations
+  );
   return avecReserves(
     await prixDepuisCase(ctx, "abattage", celluleAbattage(technique, diametreCm, axes), ligne, {
       manquant: [
@@ -1646,7 +1682,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
   ]);
   // Des hommes dictés font partir l'engin avec son conducteur (« Mains d'œuvre
   // plus mini pelle ») ; sans hommes, il part seul (« Mini pelle »).
-  const hommesDictes = (parseNombreFrancais(chantier?.tailleEquipe) ?? 0) > 0;
+  const hommesDictes = (nombreDicte(chantier?.tailleEquipe) ?? 0) > 0;
   const sources = { achats, marges };
   const deVente = tarifs.map((t) => ({ tarifId: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite }));
   const calcul: LigneExplication[] = [];
@@ -1671,7 +1707,9 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
 
   const lignes = base.map((l) => {
     if (l.montant !== null) return l;
-    const q = parseNombreFrancais(l.quantite) ?? quantiteDictee(l.libelle);
+    // Toute ligne proposée porte sa quantité en chiffres (« 1 » au forfait) :
+    // seul le matériel, qui n'en a pas, se compte dans son libellé (plus bas).
+    const q = Number(l.quantite);
     // Son unité part avec sa quantité : 10 tonnes ne multiplient pas un forfait.
     const p = prixDUneLigneDictee(membresDuLibelle(l.libelle)[0] ?? l.libelle, q, { ...sources, tarifs: deVente }, l.unite, hommesDictes);
     if (p.montant === null) return l;
@@ -1686,7 +1724,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
     const brut = prixDUneLigneDictee(libelle, quantiteDictee(libelle), { ...sources, tarifs: deVente }, null, hommesDictes);
     // **Un engin avec son homme se paie à la journée** (sa règle du 21 octobre
     // 2026, « 400 plus 500 par jour ») : autant de fois que de jours dictés.
-    const jours = parseNombreFrancais(chantier?.dureePrevue) ?? 0;
+    const jours = joursDictes(chantier?.dureePrevue) ?? 0;
     const p =
       hommesDictes && jours > 1 && brut.tarif && brut.montant !== null && tarifAvecSonHomme(brut.tarif.intitule)
         ? {

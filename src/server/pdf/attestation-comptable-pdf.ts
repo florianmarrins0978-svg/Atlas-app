@@ -1,10 +1,12 @@
 import { PDFDocument, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import { embarquerImage } from "./image-du-pdf";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { charte } from "@/lib/chartes";
 import { TON_DE_LA_CONCLUSION, type ContenuAttestation, type TexteDuTampon } from "@/lib/attestation-comptable";
 import { protegerContreModification } from "./proteger-pdf";
+import { policeSansExposants } from "./polices-embarquees";
 
 /**
  * L'ATTESTATION DU COMPTABLE, EN PDF — sa planche du 27 octobre 2026
@@ -64,26 +66,17 @@ async function polices(doc: PDFDocument): Promise<Polices> {
     ["inter-400.ttf", "inter-700.ttf", "eb-garamond-400.ttf"].map((f) => readFile(path.join(dossier, f)))
   );
   return {
-    sans: await doc.embedFont(sans, { subset: true }),
-    gras: await doc.embedFont(gras, { subset: true }),
-    serif: await doc.embedFont(serif, { subset: true }),
+    sans: policeSansExposants(await doc.embedFont(sans, { subset: true })),
+    gras: policeSansExposants(await doc.embedFont(gras, { subset: true })),
+    serif: policeSansExposants(await doc.embedFont(serif, { subset: true })),
   };
-}
-
-/**
- * Le texte pour le papier. Les lettres en exposant de « 1ᵉʳ » n'existent pas
- * dans Inter : il s'écrit « 1er », comme sur un document imprimé (la même
- * règle que le dossier, `dossier-comptable-pdf.ts`).
- */
-function papier(texte: string): string {
-  return texte.replace(/ᵉʳ/g, "er").replace(/ᵉ/g, "e");
 }
 
 /** Un texte coupé en lignes au mot près, à la largeur donnée. */
 function enLignes(texte: string, police: PDFFont, taille: number, largeur: number): string[] {
   const lignes: string[] = [];
   let courante = "";
-  for (const mot of papier(texte).split(/\s+/).filter(Boolean)) {
+  for (const mot of texte.split(/\s+/).filter(Boolean)) {
     const essai = courante ? `${courante} ${mot}` : mot;
     if (police.widthOfTextAtSize(essai, taille) <= largeur || !courante) courante = essai;
     else {
@@ -136,7 +129,6 @@ function rangee(plume: Plume, gauche: string, droite: string, policeDroite: PDFF
   const pas = Math.max(17, tailleDroite * 1.35);
   plume.place(pas);
   plume.y -= pas;
-  droite = papier(droite);
   plume.page.drawText(gauche, { x: MARGE, y: plume.y, size: 10.5, font: plume.polices.sans, color: ENCRE });
   plume.page.drawText(droite, { x: LARGEUR - MARGE - policeDroite.widthOfTextAtSize(droite, tailleDroite), y: plume.y, size: tailleDroite, font: policeDroite, color: teinteDroite });
 }
@@ -202,10 +194,10 @@ export async function composerAttestation(c: ContenuAttestation, signaturePng: U
   const doc = await PDFDocument.create();
   doc.setTitle(`${c.titre}, ${c.dossier}`);
   doc.setAuthor(auteur);
-  doc.setSubject(papier(c.periode));
+  doc.setSubject(c.periode);
   doc.setCreator("Cause");
   const p = await polices(doc);
-  const signature: PDFImage = await doc.embedPng(signaturePng);
+  const signature: PDFImage = await embarquerImage(doc, signaturePng, "image/png");
   const verdict = TEINTE_DU_TON[TON_DE_LA_CONCLUSION[c.conclusion]];
   const plume = new Plume(doc, p);
 
@@ -261,7 +253,7 @@ export async function composerAttestation(c: ContenuAttestation, signaturePng: U
   const zone = 112;
   plume.place(zone + 30);
   plume.y -= 22;
-  plume.page.drawText(papier(c.fait), { x: MARGE, y: plume.y, size: 10, font: p.sans, color: ENCRE });
+  plume.page.drawText(c.fait, { x: MARGE, y: plume.y, size: 10, font: p.sans, color: ENCRE });
   const haut = plume.y - 8;
   const base = haut - zone;
   const echelle = Math.min(260 / signature.width, (zone - 16) / signature.height, 1);

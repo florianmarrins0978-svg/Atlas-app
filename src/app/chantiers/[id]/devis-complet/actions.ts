@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { exigerGestionDevis } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { devisSansAcompte } from "@/server/repositories/avance-immediate";
@@ -11,6 +10,10 @@ import { exigerProprietaire } from "@/server/autorisation";
 import { lireMarges, prixAchatCandidats } from "@/server/repositories/fournisseurs-partenaires";
 import { achatRetenuEnMots, prixDepuisAchat } from "@/lib/prix-achat";
 import { seulement } from "@/lib/champs-permis";
+// La ligne ajoutée à la dictée se compte par la règle de toutes les lignes : sa
+// copie d'ici multipliait en nombres à virgule, et ENREGISTRAIT 216,62 € pour
+// 12,50 × 17,33 € quand la même ligne tapée en valait 216,63.
+import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { mettreAJourClient } from "@/server/repositories/clients";
 import {
   modifierLignePrix,
@@ -26,13 +29,13 @@ import {
   lierEnForfait,
   delierLeForfait,
   type LignesApresLeForfait,
+  NombreDeLigneRefuseError,
 } from "@/server/repositories/lignes-prix";
 import { seDelie } from "@/lib/lier-en-forfait";
 import { reponsesSousLesLignes } from "@/lib/reponses-sous-le-travail";
 import { listerPrestationsDuDevis } from "@/server/repositories/prestations";
 import { noterRetenu } from "@/server/repositories/termes-metier";
-import { apprendrePrixGrille } from "@/server/services/apprendre-grille";
-import { apprendreTarif } from "@/server/services/apprendre-tarif";
+import { apprendreDeLaLigne } from "@/server/services/apprendre-de-la-ligne";
 import { mettreAJourAdresseChantier } from "@/server/repositories/chantiers";
 import {
   mettreAJourEnTeteDevis,
@@ -57,6 +60,7 @@ import type { CiviliteClient } from "@/lib/civilite";
 import { tauxTvaValide } from "@/lib/reduction-devis";
 import { lireTauxDeHausse, type ReponseGrille } from "@/lib/hausse-du-devis";
 import { appliquerLaReprise } from "@/server/repositories/reprise-du-devis";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 // Le devis écrit à la main : chaque champ du document part vers SA source.
 //
@@ -92,6 +96,7 @@ export async function majEmetteurAction(data: {
     // Un SIRET neuf se demande au registre tout de suite : connu, il ne
     // retiendra aucun devis (migration 0196).
     if (data.siret !== undefined) await reconfirmerLeSiret(ctx);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     if (erreur instanceof PreuveRecenteExigeeError) return { ok: false, raison: erreur.message, preuveExigee: true };
@@ -107,12 +112,14 @@ export async function majClientDuDevisAction(
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "modifier le client du devis");
   await mettreAJourClient(ctx, clientId, data);
+  declarerLEcriture();
 }
 
 export async function majAdresseChantierAction(chantierId: string, adresse: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "modifier l'adresse du chantier");
   await mettreAJourAdresseChantier(ctx, chantierId, adresse);
+  declarerLEcriture();
 }
 
 export async function majLigneAction(
@@ -130,7 +137,20 @@ export async function majLigneAction(
 ) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "modifier une ligne du devis");
-  const ligne = await modifierLignePrix(ctx, id, data);
+  // **Un nombre refusé se rend en valeur**, avec ce que la ligne garde :
+  // levé, son message n'arrive jamais à l'écran (Next le remplace par un
+  // identifiant), et l'écran gardait le « -50 » dans sa case et son total
+  // (sa demande du 17 décembre 2026 : *« Un prix négatif doit être refusé et
+  // pas affiché »*).
+  let ligne: Awaited<ReturnType<typeof modifierLignePrix>>;
+  try {
+    ligne = await modifierLignePrix(ctx, id, data);
+  } catch (erreur) {
+    if (erreur instanceof NombreDeLigneRefuseError) {
+      return { ok: false as const, raison: erreur.raison, enBase: erreur.enBase };
+    }
+    throw erreur;
+  }
 
   // **C'est ici que l'agent apprend.** Ce que le patron écrit sur son devis est
   // sa décision — pas notre proposition, pas une moyenne, pas un calcul. Rien
@@ -140,18 +160,25 @@ export async function majLigneAction(
   // Volontairement APRÈS l'enregistrement, et sans jamais le faire échouer :
   // ne pas savoir tirer une leçon d'une ligne ne doit pas empêcher d'écrire
   // cette ligne. L'apprentissage ne gêne pas le travail.
-  await retenirLecon(ctx, id);
-
-  // **Et c'est ici qu'il apprend à LIRE une dictée.**
   //
-  // La leçon ci-dessus retient un prix ; celle-ci retient une façon de
-  // découper. Le patron, le 7 août 2026, expliquant pourquoi il a écrit
-  // 850 + 250 plutôt que 1 000 + 100 : « si le client ne veut pas la fente, il
-  // va trouver le reste cher ; et s'il nous prend juste pour la fente, 100 €
-  // ce n'est pas assez ». Cet écart-là ne se devine pas — il s'observe.
-  //
-  // Silencieux et non bloquant, pour la même raison que ci-dessus.
+  // Sa mémoire des prix, sa grille, et la tâche qu'elle ne connaît pas qui
+  // devient un tarif (sa demande du 15 décembre 2026 : *« je mets 50 € du mètre
+  // carré ; à chaque fois qu'il y a une tâche qu'elle ne connaît pas, elle crée
+  // une catégorie avec un prix »*). La même leçon que son prix dicté
+  // (`apprendre-de-la-ligne.ts`), sur la ligne que la base vient de rendre et
+  // non sur ce que l'écran a envoyé.
   if (ligne) {
+    await apprendreDeLaLigne(ctx, ligne);
+
+    // **Et c'est ici qu'il apprend à LIRE une dictée.**
+    //
+    // La leçon ci-dessus retient un prix ; celle-ci retient une façon de
+    // découper. Le patron, le 7 août 2026, expliquant pourquoi il a écrit
+    // 850 + 250 plutôt que 1 000 + 100 : « si le client ne veut pas la fente, il
+    // va trouver le reste cher ; et s'il nous prend juste pour la fente, 100 €
+    // ce n'est pas assez ». Cet écart-là ne se devine pas — il s'observe.
+    //
+    // Silencieux et non bloquant, pour la même raison que ci-dessus.
     try {
       const lignes = await listerLignesPrix(ctx, ligne.chantierId);
       await noterRetenu(
@@ -162,43 +189,10 @@ export async function majLigneAction(
     } catch {
       // Ne jamais faire échouer une saisie parce qu'on n'a pas su l'observer.
     }
-
-    // **Et c'est ici que sa grille de fendage se remplit.**
-    //
-    // *« Le mieux, c'est que je fasse plein de devis et que tu enregistres
-    // toutes mes modifications, et dans un mois tu sauras les remplir tout
-    // seul. »* — le 7 août 2026. Une grille de 48 cases qu'il devrait remplir
-    // à l'avance ne serait jamais remplie ; celle-ci se remplit en travaillant.
-    try {
-      await apprendrePrixGrille(ctx, ligne.chantierId, {
-        // Son identifiant : c'est ce qui permet de savoir quelles prestations
-        // cette ligne vend, donc de lire leurs natures et leurs mesures en
-        // colonnes plutôt que de relire son texte (migration 0069).
-        id: ligne.id,
-        libelle: ligne.libelle,
-        montant: ligne.montant,
-      });
-    } catch {
-      // Même règle : l'apprentissage ne gêne pas le travail.
-    }
-
-    // **Et une tâche qu'elle ne connaît pas devient un tarif** (sa demande du
-    // 15 décembre 2026 : *« je mets 50 € du mètre carré ; à chaque fois qu'il y
-    // a une tâche qu'elle ne connaît pas, elle crée une catégorie avec un
-    // prix »*). La ligne que la base vient de rendre, pas ce que l'écran a
-    // envoyé : quantité, unité et prix y sont ceux qui sont enregistrés.
-    try {
-      await apprendreTarif(ctx, ligne);
-    } catch (err) {
-      // Même règle, mais dite : un tarif qui ne naît pas sans un mot ne se
-      // diagnostique pas (`AGENTS.md`).
-      logger.warn("Tarif non appris depuis la ligne du devis", {
-        erreur: err instanceof Error ? err.message : String(err),
-      });
-    }
   }
 
-  return ligne;
+  declarerLEcriture();
+  return { ok: true as const };
 }
 
 /**
@@ -241,6 +235,7 @@ export async function choisirUnPrixDAchatAction(
   if (!ligne) return { ok: false, raison: "Cette ligne n’est plus sur le devis. Rechargez l’écran." };
   // Le prix choisi est le sien, comme un prix tapé : l'agent l'apprend pareil.
   await retenirLecon(ctx, id);
+  declarerLEcriture();
   return {
     ok: true,
     ligne: {
@@ -258,7 +253,9 @@ export async function ajouterLigneAction(chantierId: string, tauxTva?: string | 
   await exigerGestionDevis(ctx, "ajouter une ligne au devis");
   // Le taux vient de la catégorie sous laquelle il a appuyé : la ligne naît au
   // bon endroit plutôt que de tomber dans la première puis d'être déplacée.
-  return ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: tauxTva ?? null });
+  const ligne = await ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: tauxTva ?? null });
+  declarerLEcriture();
+  return ligne;
 }
 
 /**
@@ -284,7 +281,7 @@ export async function ajouterMainDoeuvreChoisieAction(
 ): ReturnType<typeof poserLaMainDoeuvreDeLaFeuille> {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter une main d'œuvre au devis");
-  return poserLaMainDoeuvreDeLaFeuille(
+  const posee = await poserLaMainDoeuvreDeLaFeuille(
     ctx,
     chantierId,
     tauxTva,
@@ -292,6 +289,8 @@ export async function ajouterMainDoeuvreChoisieAction(
     typeof saLigne === "string" ? saLigne : null,
     desIdentifiants(sesTravaux)
   );
+  declarerLEcriture();
+  return posee;
 }
 
 /** Ce que l'écran envoie comme liste de lignes : des chaînes, rien d'autre (le dépôt relit chacune). */
@@ -332,7 +331,7 @@ export async function repartirMainDoeuvreAction(
   // Sa propre part sort des travaux avant que la nouvelle entre ; celle d'un
   // partenaire s'ajoute à ce qui y est, elle ne remplace rien.
   const sesParts = choix.qui === "equipe" ? desIdentifiants(sesTravaux) : [];
-  return poserLesPartsDeMainDoeuvre(
+  const posees = await poserLesPartsDeMainDoeuvre(
     ctx,
     chantierId,
     repartirMainOeuvre(total, ids, parts),
@@ -340,6 +339,8 @@ export async function repartirMainDoeuvreAction(
     remplace,
     sesParts
   );
+  declarerLEcriture();
+  return posees;
 }
 
 /**
@@ -357,7 +358,9 @@ export async function ajouterCategorieTvaAction(chantierId: string, taux: string
   await exigerGestionDevis(ctx, "ajouter une TVA au devis");
   const propre = tauxTvaValide(taux);
   if (propre === null) return null;
-  return ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: propre });
+  const ligne = await ajouterLignePrix(ctx, chantierId, "", "0.00", { tauxTva: propre });
+  declarerLEcriture();
+  return ligne;
 }
 
 /** Le taux d'une catégorie change : toutes ses lignes suivent. */
@@ -372,6 +375,7 @@ export async function changerTauxCategorieAction(
   const propre = tauxTvaValide(nouveau);
   if (propre === null) return;
   await changerTauxCategorie(ctx, chantierId, ancien, propre, tauxDuDevis);
+  declarerLEcriture();
 }
 
 /**
@@ -390,6 +394,7 @@ export async function deplacerLigneVersTvaAction(
   const propre = tauxTvaValide(taux);
   if (propre === null) return null;
   const ligne = await deplacerLigneVersCategorie(ctx, ligneId, propre, tauxDuDevis);
+  declarerLEcriture();
   return ligne;
 }
 
@@ -413,7 +418,9 @@ export async function glisserLigneAction(
   const propre = tauxTvaValide(taux);
   const duDevis = tauxTvaValide(tauxDuDevis);
   if (propre === null || duDevis === null) return false;
-  return glisserLigneDuDevis(ctx, chantierId, ligneId, { taux: propre, avant }, duDevis);
+  const posee = await glisserLigneDuDevis(ctx, chantierId, ligneId, { taux: propre, avant }, duDevis);
+  declarerLEcriture();
+  return posee;
 }
 
 /** La catégorie disparaît, ses lignes reviennent au taux du devis. */
@@ -425,6 +432,7 @@ export async function retirerCategorieTvaAction(
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer une TVA du devis");
   await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
+  declarerLEcriture();
 }
 
 /**
@@ -489,6 +497,7 @@ export async function lierEnForfaitAction(
   if (duDevis === null) return { ok: false, raison: "Le taux du devis est illisible : rechargez la page." };
   const fait = await lierEnForfait(ctx, chantierId, desIdentifiants(ids), duDevis);
   if (fait.ok) for (const id of fait.ecrites) await retenirLecon(ctx, id);
+  declarerLEcriture();
   return versLEcran(ctx, chantierId, fait);
 }
 
@@ -498,13 +507,16 @@ export async function delierLeForfaitAction(chantierId: string, forfaitId: strin
   if (typeof forfaitId !== "string") return { ok: false, raison: "Ce forfait n'est plus sur le devis : rechargez la page." };
   const fait = await delierLeForfait(ctx, chantierId, forfaitId);
   if (fait.ok) for (const id of fait.ecrites) await retenirLecon(ctx, id);
+  declarerLEcriture();
   return versLEcran(ctx, chantierId, fait);
 }
 
 export async function retirerLigneAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer une ligne du devis");
-  return supprimerLignePrix(ctx, id);
+  const retiree = await supprimerLignePrix(ctx, id);
+  declarerLEcriture();
+  return retiree;
 }
 
 /**
@@ -588,11 +600,15 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
         break;
       }
       case "prix":
-        await majLigneAction(c.ligneId, { prixUnitaire: c.prixUnitaire });
+      case "quantite": {
+        const fait = await majLigneAction(c.ligneId, c.type === "prix" ? { prixUnitaire: c.prixUnitaire } : { quantite: c.quantite });
+        // **Un nombre refusé arrête les retouches, comme l'ajout** dont
+        // `insererLigne` lève le même refus. La dictée n'en rend jamais
+        // (`montantDicte`) : il vient d'un appel fabriqué, et passer en silence
+        // à la retouche suivante appliquerait la moitié de ce qui a été coché.
+        if (!fait.ok) throw new NombreDeLigneRefuseError(fait.raison, fait.enBase);
         break;
-      case "quantite":
-        await majLigneAction(c.ligneId, { quantite: c.quantite });
-        break;
+      }
       case "libelle":
         // Sa forme part avec son texte, et `null` efface l'ancienne : un
         // libellé redicté ne garde pas l'habit de celui qu'il remplace.
@@ -607,7 +623,7 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
         // part chez un client — le refus le plus ancien du produit.
         const prix = c.prixUnitaire ?? "0";
         const quantite = c.quantite ?? "1";
-        await ajouterLignePrix(ctx, chantierId, c.libelle, montantDeLaLigne(quantite, prix), {
+        const ajoutee = await ajouterLignePrix(ctx, chantierId, c.libelle, montantDeLaLigne(quantite, prix), {
           quantite,
           prixUnitaire: prix,
           // **L'unité dictée suit la quantité jusqu'au document.** « vingt
@@ -621,6 +637,10 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
           // jamais pris de l'écran (`achatQuiChiffreLAjout`).
           achatRetenu: c.prixUnitaire === null ? null : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix }),
         });
+        // **Une ligne ajoutée au micro enseigne comme une ligne tapée** : il a
+        // dit ce travail et vu son prix avant de cocher. « Rajoute la pose de
+        // pavé, 30 m² à 50 € le m² » crée sa catégorie comme s'il l'avait écrite.
+        await apprendreDeLaLigne(ctx, ajoutee);
         break;
       }
     }
@@ -635,6 +655,7 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
   // annoncé, accepté, enregistré… puis défait. Signalé par le patron le
   // 17 août 2026.
   const devis = await getDevisPourChantier(ctx, chantierId);
+  declarerLEcriture();
   return {
     lignes: lignes.map((l) => ({
       id: l.id,
@@ -663,11 +684,6 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
   };
 }
 
-function montantDeLaLigne(quantite: string, prixUnitaire: string): string {
-  const total = Number(quantite) * Number(prixUnitaire);
-  return Number.isFinite(total) ? total.toFixed(2) : "0.00";
-}
-
 // Le taux de TVA et les conditions vivent sur le devis lui-même : ce ne sont
 // pas des caractéristiques de l'entreprise ni du chantier, mais de CE document.
 // ─── Les acomptes du devis (migration 0088) ────────────────────────────────
@@ -676,7 +692,7 @@ function montantDeLaLigne(quantite: string, prixUnitaire: string): string {
 // règle commune (`tauxCumulesBornes`), et rend ce qu'il a écrit — c'est ce que
 // l'écran affiche, jamais ce qu'il a supposé.
 
-export async function ajouterAcompteAction(devisId: string, taux?: string) {
+export async function ajouterAcompteAction(devisId: string, taux?: string, mot?: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter un acompte au devis");
   // **Un client inscrit à l'avance immédiate n'a pas d'acompte** (lot 3), par
@@ -685,19 +701,25 @@ export async function ajouterAcompteAction(devisId: string, taux?: string) {
   if (await devisSansAcompte(ctx, devisId)) {
     return { ok: false as const, raison: "Pas d'acompte : il est inscrit à l'avance immédiate." };
   }
-  return poserAcompteSuivant(ctx, devisId, taux);
+  const pose = await poserAcompteSuivant(ctx, devisId, taux, mot);
+  declarerLEcriture();
+  return pose;
 }
 
 export async function changerTauxAcompteAction(devisId: string, rang: number, taux: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "changer un acompte du devis");
-  return changerTauxAcompte(ctx, devisId, rang, taux);
+  const change = await changerTauxAcompte(ctx, devisId, rang, taux);
+  declarerLEcriture();
+  return change;
 }
 
 export async function retirerAcompteAction(devisId: string, rang: number) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer un acompte du devis");
-  return retirerAcompte(ctx, devisId, rang);
+  const retire = await retirerAcompte(ctx, devisId, rang);
+  declarerLEcriture();
+  return retire;
 }
 
 /**
@@ -708,6 +730,7 @@ export async function retirerAcompteAction(devisId: string, rang: number) {
 export async function aideNoteDevisVueAction(): Promise<void> {
   const ctx = await getCurrentCtx();
   await marquerAideNoteDevisVue(ctx.utilisateurId);
+  declarerLEcriture();
 }
 
 export async function majEnTeteDevisAction(
@@ -717,7 +740,7 @@ export async function majEnTeteDevisAction(
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "modifier l'en-tête du devis");
   const devisModifie = await mettreAJourEnTeteDevis(ctx, devisId, data);
-  if (devisModifie?.chantierId) revalidatePath(`/chantiers/${devisModifie.chantierId}/export`);
+  declarerLEcriture();
   return devisModifie;
 }
 
@@ -760,7 +783,7 @@ export async function repriseDuDevisAction(
   }
 
   const r = await appliquerLaReprise(ctx, chantierId, { reponse: choix.reponse, hausse });
-  revalidatePath(`/chantiers/${chantierId}/devis-complet`);
+  declarerLEcriture();
   return { ok: true, ...r };
 }
 
@@ -776,7 +799,7 @@ export async function majAutoliquidationDevisAction(
   await exigerGestionDevis(ctx, "facturer en sous-traitance");
   try {
     const r = await majAutoliquidationDevis(ctx, chantierId, active);
-    if (r.ok) revalidatePath(`/chantiers/${chantierId}/devis-complet`);
+    if (r.ok) declarerLEcriture();
     return r;
   } catch (err) {
     logger.error("Sous-traitance du devis non enregistrée", { erreur: err instanceof Error ? err.message : String(err) });
@@ -796,7 +819,7 @@ export async function majServicesALaPersonneDevisAction(
   await exigerGestionDevis(ctx, "cocher les services à la personne");
   try {
     const r = await majServicesALaPersonneDevis(ctx, chantierId, coche === true);
-    if (r.ok) revalidatePath(`/chantiers/${chantierId}/devis-complet`);
+    if (r.ok) declarerLEcriture();
     return r;
   } catch (err) {
     logger.error("Case services à la personne du devis non enregistrée", {

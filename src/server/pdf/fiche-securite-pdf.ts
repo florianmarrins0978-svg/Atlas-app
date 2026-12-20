@@ -1,9 +1,11 @@
 import { LineCapStyle, PDFDocument, PDFFont, PDFImage, PDFPage, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb, type RGB } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import type { CarteImprimee } from "../carte/geoplateforme-tuiles";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";
+import { heureDite, jourDeLettre, jourIso } from "@/lib/jour";
 import {
   CONSIGNES_DE_SECOURS,
   DECOUVERTE_FORTUITE,
@@ -30,6 +32,7 @@ import {
   rectangleDeLaLimite,
   type Croquis,
 } from "../../lib/croquis-securite";
+import { policeSansExposants } from "./polices-embarquees";
 
 // LE PDF DE LA FICHE DE SÉCURITÉ — la feuille MSA, refaite depuis le contenu.
 //
@@ -77,14 +80,6 @@ function teinte(hexa: string): RGB {
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-export function dateLongue(d: Date): string {
-  return `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
-}
-function jourDepuisIso(iso: string): string {
-  const [a, m, j] = iso.split("-").map(Number);
-  return dateLongue(new Date(a, m - 1, j));
-}
 
 /** Une case d'un tableau de champs : son nom au-dessus, sa valeur dessous. `plein` prend toute la ligne. */
 type Champ = { nom: string; valeur: string; plein?: boolean };
@@ -333,7 +328,7 @@ async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croqui
   page.drawRectangle({ x: MARGE, y: haut - hauteur, width: largeur, height: hauteur, color: t(croquis.fond === "blanc" ? TEINTES_DU_CROQUIS.papier : TEINTES_DU_CROQUIS.fond), borderColor: t(TEINTES_DU_CROQUIS.pin), borderWidth: 0.4, borderOpacity: 0.3 });
   if (fond) {
     try {
-      const img = fond.mime === "image/png" ? await doc.embedPng(fond.octets) : await doc.embedJpg(fond.octets);
+      const img = await embarquerImage(doc, fond.octets, fond.mime);
       // Entière, centrée : la même règle qu'à l'écran (`meet`), sinon les repères tomberaient à côté.
       const e = Math.min(largeur / img.width, hauteur / img.height);
       const w = img.width * e, h = img.height * e;
@@ -409,7 +404,7 @@ async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImpri
   page.pushOperators(pushGraphicsState(), rectangle(MARGE, haut - hauteur, largeur, hauteur), clip(), endPath());
   for (const t of carte.tuiles) {
     try {
-      const img = t.mime === "image/png" ? await doc.embedPng(t.octets) : await doc.embedJpg(t.octets);
+      const img = await embarquerImage(doc, t.octets, t.mime);
       page.drawImage(img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, width: 256 * k, height: 256 * k });
     } catch (erreur) {
       console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
@@ -434,15 +429,14 @@ async function polices(doc: PDFDocument): Promise<{ normale: PDFFont; grasse: PD
   doc.registerFontkit(fontkit);
   const dossier = path.join(process.cwd(), "src/server/pdf/polices");
   const [normale, grasse] = await Promise.all([readFile(path.join(dossier, "inter-400.ttf")), readFile(path.join(dossier, "inter-700.ttf"))]);
-  return { normale: await doc.embedFont(normale, { subset: true }), grasse: await doc.embedFont(grasse, { subset: true }) };
+  return {
+    normale: policeSansExposants(await doc.embedFont(normale, { subset: true })),
+    grasse: policeSansExposants(await doc.embedFont(grasse, { subset: true })),
+  };
 }
 
 function famille(plume: Plume, contenu: ContenuFiche, nom: Famille, colonnes = 1, retrait = 0) {
   plume.cases(libellesAvecLesSiens(contenu, nom).map((libelle) => ({ libelle, cochee: estCoche(contenu, nom, libelle) })), colonnes, retrait);
-}
-
-function heureDeParis(d: Date): string {
-  return d.toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
 }
 
 /**
@@ -505,11 +499,11 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
   const ceJour = data.signeeLe ?? new Date();
   const presents = c.equipe.filter((x) => x.present && x.nom.trim());
   const responsable = `${c.responsablePrenom} ${c.responsableNom}`.trim() + (c.responsableTel.trim() ? `, ${c.responsableTel.trim()}` : "");
-  const jours = (heure: string) => [data.jour ? jourDepuisIso(data.jour) : "", heure].filter(Boolean).join(", ");
+  const jours = (heure: string) => [data.jour ? jourDeLettre(data.jour) : "", heure].filter(Boolean).join(", ");
 
   // ─── L'en-tête : le titre, le décret, et si la fiche est signée ───
   const statut = data.signeeLe
-    ? [`le ${dateLongue(data.signeeLe)} à ${heureDeParis(data.signeeLe)}`, ...(data.signataire ? [`par ${data.signataire}`] : [])]
+    ? [`le ${jourDeLettre(jourIso(data.signeeLe))} à ${heureDite(data.signeeLe)}`, ...(data.signataire ? [`par ${data.signataire}`] : [])]
     : [];
   plume.page.drawText("Fiche de sécurité", { x: MARGE, y: plume.y - 20, size: 21, font: p.grasse, color: encre });
   const droite = LARGEUR - MARGE;
@@ -582,15 +576,15 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
         const sst = validite(x.sst, ceJour), gsa = validite(x.gsa, ceJour);
         const lecture = aLu.get(x.nom.trim());
         const lu: Cellule = lecture
-          ? { texte: `le ${dateLongue(new Date(lecture.le))} à ${heureDeParis(new Date(lecture.le))}` }
+          ? { texte: `le ${jourDeLettre(jourIso(new Date(lecture.le)))} à ${heureDite(new Date(lecture.le))}` }
           : doiventSigner.has(x.nom.trim())
             ? { texte: data.signeeLe ? "pas encore signé" : "après la signature", manque: Boolean(data.signeeLe) }
             : { texte: data.signeeLe ? "signataire de la fiche" : "" };
         return [
           { texte: x.nom.trim() },
           { texte: x.formations.join(", ") || "aucune" },
-          sst.ok && sst.fin ? { texte: `jusqu’au ${dateLongue(sst.fin)}` } : { texte: "non à jour", manque: true },
-          gsa.ok && gsa.fin ? { texte: `jusqu’au ${dateLongue(gsa.fin)}` } : { texte: "non", manque: true },
+          sst.ok && sst.fin ? { texte: `jusqu’au ${jourDeLettre(jourIso(sst.fin))}` } : { texte: "non à jour", manque: true },
+          gsa.ok && gsa.fin ? { texte: `jusqu’au ${jourDeLettre(jourIso(gsa.fin))}` } : { texte: "non", manque: true },
           lu,
         ];
       }),
@@ -691,7 +685,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
   if (autresPhotos.length) plume.sousTitre("Photos du balisage et des zones sensibles");
   for (const photo of autresPhotos) {
     try {
-      const img = photo.mime === "image/png" ? await doc.embedPng(photo.octets) : await doc.embedJpg(photo.octets);
+      const img = await embarquerImage(doc, photo.octets, photo.mime);
       plume.image(img, LARGE, 300);
     } catch (erreur) {
       console.error("[fiche-securite-pdf] photo jointe illisible", erreur);
@@ -793,7 +787,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     let signee = false;
     if (data.signaturePng?.startsWith("data:image/png;base64,")) {
       try {
-        const img = await doc.embedPng(Buffer.from(data.signaturePng.slice("data:image/png;base64,".length), "base64"));
+        const img = await embarquerImage(doc, Buffer.from(data.signaturePng.slice("data:image/png;base64,".length), "base64"), "image/png");
         const e = Math.min((largeurCadre - 20) / img.width, 64 / img.height);
         plume.page.drawImage(img, { x: cadreX + (largeurCadre - img.width * e) / 2, y: haut - 8 - img.height * e, width: img.width * e, height: img.height * e });
         signee = true;
@@ -805,8 +799,8 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     if (!signee && !data.signaturePng) plume.page.drawText("Non signée.", { x: cadreX + 8, y: haut - 40, size: 9, font: p.normale, color: encre, opacity: GRIS });
     const champs: [string, string][] = [
       ["Nom et prénom du chef d’entreprise (ou de son représentant)", data.signataire ?? ""],
-      ["Date", data.signeeLe ? `${dateLongue(data.signeeLe)}, à ${heureDeParis(data.signeeLe)}` : ""],
-      ...(data.signeeLe ? [["Gardée jusqu’au", dateLongue(gardeeJusquAu(data.signeeLe))] as [string, string]] : []),
+      ["Date", data.signeeLe ? `${jourDeLettre(jourIso(data.signeeLe))}, à ${heureDite(data.signeeLe)}` : ""],
+      ...(data.signeeLe ? [["Gardée jusqu’au", jourDeLettre(jourIso(gardeeJusquAu(data.signeeLe)))] as [string, string]] : []),
     ];
     let y = haut;
     const largeurChamps = LARGE - largeurCadre - 18;
@@ -832,12 +826,12 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     for (const l of c.lectures) {
       let image: PDFImage | undefined;
       try {
-        image = await doc.embedPng(Buffer.from(l.png.slice("data:image/png;base64,".length), "base64"));
+        image = await embarquerImage(doc, Buffer.from(l.png.slice("data:image/png;base64,".length), "base64"), "image/png");
       } catch (erreur) {
         console.error("[fiche-securite-pdf] signature de lecture illisible", erreur);
       }
       const le = new Date(l.le);
-      lignes.push([{ texte: l.nom }, { texte: `le ${dateLongue(le)} à ${heureDeParis(le)}` }, image ? { texte: "", image } : { texte: "Signature illisible.", manque: true }]);
+      lignes.push([{ texte: l.nom }, { texte: `le ${jourDeLettre(jourIso(le))} à ${heureDite(le)}` }, image ? { texte: "", image } : { texte: "Signature illisible.", manque: true }]);
     }
     for (const nom of manquent) lignes.push([{ texte: nom }, { texte: "pas encore signé", manque: true }, { texte: " " }]);
     plume.tableau(["Nom", "A lu la fiche", "Signature"], [1.2, 1.6, 1.2], lignes, alerte);
@@ -849,8 +843,8 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
   for (const ligne of NOTE_DE_LA_FEUILLE.lignes) plume.texte(`• ${ligne}`, { taille: 8.5, retrait: 4 });
 
   plume.entourerLesPages(
-    { gauche: `Fiche de sécurité, ${data.chantierNom}${data.jour ? `, ${jourDepuisIso(data.jour)}` : ""}`, droite: data.entrepriseNom },
-    data.signeeLe ? `Signée le ${dateLongue(data.signeeLe)}, gardée jusqu’au ${dateLongue(gardeeJusquAu(data.signeeLe))}` : "Non signée"
+    { gauche: `Fiche de sécurité, ${data.chantierNom}${data.jour ? `, ${jourDeLettre(data.jour)}` : ""}`, droite: data.entrepriseNom },
+    data.signeeLe ? `Signée le ${jourDeLettre(jourIso(data.signeeLe))}, gardée jusqu’au ${jourDeLettre(jourIso(gardeeJusquAu(data.signeeLe)))}` : "Non signée"
   );
   return doc.save();
 }

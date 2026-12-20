@@ -6,8 +6,8 @@ import { charteDeLaPersonne } from "@/server/repositories/charte-personne";
 import { lireReglageZones, moisDesSalaries } from "@/server/repositories/jours-travailles";
 import { situerQuelquesChantiers } from "@/server/planning/appariement";
 import { charte, estSombre } from "@/lib/chartes";
-import { jourIso } from "@/lib/jour";
-import { moisDuJour, moisValide, moisVoisin, nomDuMois, resumeDuMois } from "@/lib/jours-travailles";
+import { jourIso, moisEnTitre, moisEtAnnee } from "@/lib/jour";
+import { moisDuJour, moisValide, moisVoisin, resumeDuMois } from "@/lib/jours-travailles";
 import { resumeDesZones } from "@/lib/zones-deplacement";
 import type JoursTravailles from "./JoursTravailles";
 import { vueDuMois } from "./vue";
@@ -41,12 +41,12 @@ export async function chargerJoursTravailles(
     charteDeLaPersonne(ctx.utilisateurId),
   ]);
 
-  const nom = nomDuMois(mois);
+  const nom = moisEtAnnee(mois);
   const avecZones = lu.reglage !== null && lu.reglage.convention !== "aucune";
 
   return {
     mois,
-    nomDuMois: nom.charAt(0).toUpperCase() + nom.slice(1),
+    nomDuMois: moisEnTitre(mois),
     court: nom.split(" ")[0],
     precedent: moisVoisin(mois, -1),
     suivant: mois < ceMois ? moisVoisin(mois, 1) : null,

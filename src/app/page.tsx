@@ -7,7 +7,7 @@ import {
   seRetireSansEffacer,
 } from "@/lib/chantier-etat";
 import { ongletDuChantier } from "@/lib/onglet-chantier";
-import { jourIso } from "@/lib/jour";
+import { jourEnCarre, jourIso } from "@/lib/jour";
 import { dansLOrdreDuFil } from "@/lib/ordre-du-fil";
 import { lieuDuChantier, lieuEstManquant } from "@/lib/nom-chantier";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -63,12 +63,14 @@ export const dynamic = "force-dynamic";
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Les états qui ATTENDENT un geste du patron : eux seuls portent l'or. */
-/** « 26 » et « juil. » — le quantième et le mois, comme sur le fil. */
-function jourEtMois(date: Date): { jour: string; mois: string } {
-  return {
-    jour: String(date.getDate()).padStart(2, "0"),
-    mois: date.toLocaleDateString("fr-FR", { month: "short" }),
-  };
+/**
+ * « 26 » et « juil. » : le carré du fil, son quantième sur deux chiffres. Le
+ * jour est celui du patron (`jourEnCarre`) : lu à l'heure du serveur jusqu'au
+ * 20 décembre 2026, il disait la veille entre minuit et deux heures.
+ */
+function carreDuFil(majAt: Date): { jour: string; mois: string } {
+  const { jour, mois } = jourEnCarre(majAt);
+  return { jour: String(jour).padStart(2, "0"), mois };
 }
 
 export default async function ChantiersPage() {
@@ -175,7 +177,7 @@ export default async function ChantiersPage() {
       maintenant
     );
     if (!ligne) return [];
-    const { jour, mois } = jourEtMois(c.majAt);
+    const { jour, mois } = carreDuFil(c.majAt);
     const client = avecCivilite(c.clientNom, c.clientCivilite ?? undefined);
     return [
       {
@@ -199,7 +201,7 @@ export default async function ChantiersPage() {
   });
 
   const brinsDeChantier: { majAt: Date; brin: BrinChantier }[] = avecStatut.map((c) => {
-    const { jour, mois } = jourEtMois(c.majAt);
+    const { jour, mois } = carreDuFil(c.majAt);
     // **La date d'ENVOI, pas celle de la dernière modification.** Celle de
     // gauche est `majAt` — le chantier a pu bouger depuis pour une photo. Ce
     // qu'il compte, lui, ce sont les jours depuis que le devis est parti.

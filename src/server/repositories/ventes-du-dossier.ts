@@ -74,8 +74,8 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
       tva: enCentimes(f.totalTva),
       ttc: enCentimes(f.totalTtc),
       avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
-      // Les espèces entrent en caisse ; tout le reste passe par la banque, qui les voit.
-      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), especes: p.moyen === "especes" })),
+      // Le moyen dit par quel compte le paiement entre (`cleDuMoyen`).
+      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), moyen: p.moyen, numero: p.numero })),
     };
   });
 }

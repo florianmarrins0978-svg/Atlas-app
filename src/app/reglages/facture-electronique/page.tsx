@@ -7,7 +7,7 @@ import Picto from "@/components/atlas/reglages/Picto";
 import PlageTon, { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { jourEtMois, jourIso, moisAbrege } from "@/lib/jour";
+import { jourEnCarre, jourEtMois, jourIso } from "@/lib/jour";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { garderLaPage } from "@/server/garde-page";
@@ -296,17 +296,17 @@ function FacturesEnvoyees({ transmissions }: { transmissions: TransmissionLue[] 
         ) : (
           <ul data-atlas="factures-transmises" className="flex flex-col">
             {transmissions.map((t, i) => {
-              const jour = jourIso(t.deposeeLe);
+              const carre = jourEnCarre(t.deposeeLe);
               const etat = ETATS[t.etat];
               return (
                 <li key={t.factureId} className="relative flex items-start gap-[14px] py-4">
                   {i > 0 && <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ backgroundColor: colors.line }} />}
                   <span className="mt-0.5 w-12 flex-none text-center leading-none">
                     <span className="block text-[26px]" style={{ fontFamily: font.display }}>
-                      {Number(jour.slice(8, 10))}
+                      {carre.jour}
                     </span>
                     <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: colors.inkSoft }}>
-                      {moisAbrege(jour)}
+                      {carre.mois}
                     </span>
                   </span>
                   <span className="min-w-0 flex-1">

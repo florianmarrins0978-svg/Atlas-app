@@ -1,9 +1,9 @@
 import { colors, font } from "@/lib/design-tokens";
-import { jourComplet, jourEnMots } from "@/lib/pour-mon-comptable";
 import { attestationParJeton, dernierRetourParJeton, dossierParJeton } from "@/server/repositories/verification-comptable";
 import Verification from "./Verification";
 import { attestationAffichee, lignesAVerifier } from "./lignes-a-verifier";
-import { jourIso } from "@/lib/jour";
+import { jourEtMois, jourIso } from "@/lib/jour";
+import { periodeDuDossier } from "@/lib/acces-comptable";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -54,13 +54,13 @@ export default async function PageDuComptable({
     <Verification
       porte={{ par: "lien", jeton }}
       titre={`Dossier justifié, ${dossier.entreprise}`}
-      periode={`Du ${jourComplet(dossier.du)} au ${jourComplet(dossier.au)}`}
-      quand={`Envoyé le ${jourEnMots(jourIso(dossier.envoyeLe))}`}
+      periode={periodeDuDossier(dossier)}
+      quand={`Envoyé le ${jourEtMois(jourIso(dossier.envoyeLe))}`}
       entreprise={dossier.entreprise}
       lignes={lignesAVerifier(dossier.lignes)}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
       attestation={attestationAffichee(attestation)}
-      renvoye={retour ? `Renvoyé le ${jourEnMots(jourIso(retour.renvoyeLe))}.` : null}
+      renvoye={retour ? `Renvoyé le ${jourEtMois(jourIso(retour.renvoyeLe))}.` : null}
       fermer={apercu ? "/termines/comptable/dossiers" : null}
     />
   );

@@ -5,6 +5,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { fermerLeTiroirDuPlanning } from "./_tiroir-planning-e2e";
 import { pool } from "../src/server/db/client";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -500,29 +501,18 @@ async function main() {
     assert.ok(liens.some((h) => h.startsWith("https://waze.com/")), "Waze ne mène pas à son adresse");
   });
 
-  for (const nom of [BANQUE, JOURNEE, FACTURE_AILLEURS]) {
-    await pool.query(
-      `DELETE FROM creneaux_chantier WHERE chantier_id IN (SELECT id FROM chantiers WHERE nom = $1)`,
-      [nom]
-    );
-    await pool.query(
-      `UPDATE chantiers SET date_planifiee = NULL, creneau_debut = NULL, deleted_at = now()
-        WHERE nom = $1`,
-      [nom]
-    );
+  // **On rend la base comme on l'a trouvée** : ces chantiers occupent des
+  // jours que les autres suites cherchent libres (`CLAUDE.md` §5).
+  const { rows: aRendre } = await pool.query<{ id: string }>(
+    `SELECT c.id FROM chantiers c
+      WHERE c.nom = ANY($1::text[])
+         OR c.client_id IN (SELECT id FROM clients WHERE nom = $2)`,
+    [[BANQUE, JOURNEE, FACTURE_AILLEURS], INCONNUE]
+  );
+  for (const { id } of aRendre) {
+    await daterLeChantier(pool, id, null);
+    await pool.query(`UPDATE chantiers SET creneau_debut = NULL, deleted_at = now() WHERE id = $1`, [id]);
   }
-  // **On rend la base comme on l'a trouvée** : ces deux chantiers occupent un
-  // jour que les autres suites cherchent libre (`CLAUDE.md` §5).
-  await pool.query(
-    `DELETE FROM creneaux_chantier WHERE chantier_id IN
-       (SELECT c.id FROM chantiers c JOIN clients cl ON cl.id = c.client_id WHERE cl.nom = $1)`,
-    [INCONNUE]
-  );
-  await pool.query(
-    `UPDATE chantiers SET date_planifiee = NULL, creneau_debut = NULL, deleted_at = now()
-      WHERE client_id IN (SELECT id FROM clients WHERE nom = $1)`,
-    [INCONNUE]
-  );
 
   await navigateur.close();
   await pool.end();

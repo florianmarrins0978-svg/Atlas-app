@@ -10,6 +10,7 @@ import {
   natureEnMots,
   pourquoiMoinsQueLeTicket,
   recuperation,
+  refusDuTicket,
   saisieDepuisLaLecture,
   tvaDuTicket,
   tvaDepuisTtc,
@@ -85,6 +86,24 @@ cas("un montant se tape comme le patron l'écrit", () => {
   assert.equal(montantSaisi("1 234,50 €"), 1234.5);
   assert.equal(montantSaisi("1 234,50"), 1234.5);
   assert.equal(montantSaisi("  7,08  "), 7.08);
+});
+
+cas("UN MONTANT TAPÉ SE LIT PAR LA LECTURE DES CHIFFRES, sans coller ce qui l'entoure (vague 2 des doublons)", () => {
+  // Tout ce qui n'était pas chiffre était retiré, puis les chiffres collés :
+  // « 12/03 » valait 1 203 €, « 1e3 » 13 €, « 45,90 (2 articles) » 45,9 €.
+  // Et l'arrondi en nombre à virgule rendait « 1,005 » à 1 €.
+  for (const texte of ["12/03", "1e3", "0x10", "45,90 (2 articles)", "12 50", "12€50"]) {
+    assert.equal(montantSaisi(texte), null, `« ${texte} »`);
+  }
+  assert.equal(montantSaisi("1,005"), 1.01);
+  assert.equal(montantSaisi("1.234,56"), 1234.56);
+  assert.equal(montantSaisi("1 234,56"), 1234.56);
+  assert.equal(montantSaisi("0"), 0, "une TVA de zéro est un montant");
+  assert.equal(montantSaisi("5,5"), 5.5);
+  // Le taux du ticket se tape dans ce champ aussi : « 20 % » reste 20, en
+  // attendant la lecture des taux (cas 5 de l'inventaire).
+  assert.equal(montantSaisi("20 %"), 20);
+  assert.equal(tvaDuTicket("12/03", 50), null, "une TVA illisible n'est pas un ticket sans TVA");
 });
 
 cas("ce qui n'est pas un nombre ne devient pas zéro", () => {
@@ -309,6 +328,18 @@ cas("les cases de la déclaration : base en A2, taxe sur la ligne de son taux, d
   assert.equal(casesDeLaDeclaration([20], true), null, "en franchise, l'écran ne doit rien affirmer");
   assert.equal(casesDeLaDeclaration([], false), null);
   assert.equal(casesDeLaDeclaration([10], false), null, "10 % n'est pas un taux d'autoliquidation : aucune case inventée");
+});
+
+// **Un taux de « 1000 » se refuse en le disant** (le défaut relevé le
+// 19 décembre 2026) : sa borne était celle d'un montant, le bouton s'allumait,
+// et l'écriture tombait en erreur sur `taux_tva`, un numeric(5, 2).
+cas("un taux au-dessus de 100 % se refuse, sous la case comme au serveur", () => {
+  assert.equal(refusDuTicket({ ttc: "120", taux: "1000", tva: "" }), "« 1000 » est trop grand.");
+  assert.equal(refusDuTicket({ ttc: "120", taux: "100,01", tva: "" }), "« 100,01 » est trop grand.");
+  assert.equal(refusDuTicket({ ttc: "120", taux: "100", tva: "" }), null);
+  assert.equal(refusDuTicket({ ttc: "120", taux: "20 %", tva: "" }), null, "« 20 % » se lit toujours");
+  // Le total garde la borne d'un montant : 1 000 € se paient.
+  assert.equal(refusDuTicket({ ttc: "1000", taux: "20", tva: "" }), null);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} TVA d'un achat — ${echecs} échec(s).`);

@@ -1,5 +1,4 @@
-import { jourIso } from "@/lib/jour";
-import { MOIS_LONGS } from "@/lib/mois";
+import { jourDeLettre, jourIso, moisDuPatron, moisEnTitre, rangEcrit } from "@/lib/jour";
 
 /**
  * UNE PÉRIODE — une année (`2026`), un mois (`2026-09`) ou un jour
@@ -36,8 +35,10 @@ export function dansLaPeriode(instant: Date, periode: string): boolean {
   return jourIso(instant).startsWith(periode);
 }
 
+/** « 2026-12 » : le mois où l'on est chez le patron (`moisDuPatron`). */
 export function moisEnCours(maintenant: Date = new Date()): string {
-  return jourIso(maintenant).slice(0, 7);
+  const { annee, mois } = moisDuPatron(maintenant);
+  return `${annee}-${String(mois).padStart(2, "0")}`;
 }
 
 /** Une période venue d'une adresse, ou `null` si elle n'en est pas une. */
@@ -80,8 +81,9 @@ export function moisSuivantOuvert(periode: string, maintenant: Date = new Date()
 export function titreDeLaPeriode(periode: string): string {
   const [annee, mois, jour] = periode.split("-").map(Number);
   if (!mois) return String(annee);
-  const nom = `${MOIS_LONGS[mois - 1]} ${annee}`;
-  return jour ? `${jour} ${nom}` : nom.charAt(0).toUpperCase() + nom.slice(1);
+  // Un jour s'écrit par `jourDeLettre` : il composait « 1 septembre 2026 »
+  // avec sa propre table, jusqu'au 19 décembre 2026.
+  return jour ? jourDeLettre(periode) : moisEnTitre(periode);
 }
 
 /**
@@ -95,4 +97,13 @@ export function jourDeLaRoue(periode: string, maintenant: Date = new Date()): st
   if (aujourdhui.startsWith(periode)) return aujourdhui;
   // Une année n'a pas de mois : il lui en faut un avant d'avoir un jour.
   return periode.length === 7 ? `${periode}-01` : `${periode}-01-01`;
+}
+
+/**
+ * « 1ᵉʳ trimestre », « 3ᵉ trimestre » : le relevé de TVA et le dossier du
+ * comptable le disent pareil. Le serveur l'écrivait « 1er », le dossier
+ * « 1ᵉʳ », chacun à sa façon, jusqu'au 20 décembre 2026.
+ */
+export function rangDuTrimestre(numero: number): string {
+  return `${rangEcrit(numero)} trimestre`;
 }

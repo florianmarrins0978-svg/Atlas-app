@@ -42,6 +42,7 @@ import {
   type Periodicite,
 } from "./abonnements";
 import type { Role } from "./acces-roles";
+import { jourIso, joursEntre } from "./jour";
 
 export type Choix = { formule: FormuleCode; periodicite: Periodicite; modules: readonly ModuleCode[] };
 
@@ -153,15 +154,15 @@ export function prochaineEcheance(
  * période payée. Sa demande du 24 novembre 2026 : *« l'application doit
  * prévenir qu'il reste 15 jours et que ces 15 jours-là seront perdus »*.
  *
- * Comptés en jours du calendrier, au jour près, comme `jourEnLettres` les
- * écrit (UTC) : un mois payé jusqu'au 3 janvier, changé le 15 décembre,
- * en perd 19. `null` quand rien ne se perd par ce changement, ou quand
- * l'échéance n'est pas connue : un nombre ne se devine pas.
+ * Comptés en jours du calendrier, au jour près, chez le patron, comme
+ * l'écran écrit l'échéance (`jourEnCarre`) : un mois payé jusqu'au 3 janvier,
+ * changé le 15 décembre, en perd 19, à minuit et demi aussi. `null` quand rien
+ * ne se perd par ce changement, ou quand l'échéance n'est pas connue : un
+ * nombre ne se devine pas.
  */
 export function joursPerdus(changement: Changement, echeanceEnCours: Date | null, maintenant: Date): number | null {
   if (changement.genre !== "tout-de-suite" || !changement.echeanceRemise || !echeanceEnCours) return null;
-  const jour = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-  return Math.max(0, Math.round((jour(echeanceEnCours) - jour(maintenant)) / 86_400_000));
+  return Math.max(0, joursEntre(jourIso(maintenant), jourIso(echeanceEnCours)));
 }
 
 /**

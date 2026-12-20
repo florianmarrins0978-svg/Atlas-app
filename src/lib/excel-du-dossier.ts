@@ -1,6 +1,6 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
 import { ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
-import type { ComptesDuDossier, EcritureFec } from "./fec-import";
+import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
 import { colonne, type Cellule, type Feuille } from "./xlsx";
 
 /**
@@ -131,7 +131,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         l.sens === "entree" ? N(l.ttc) : ({ t: "vide" } as Cellule),
         T(l.ref),
         T(l.cle === "clients" ? "Paiement de client" : nomCategorie(l.cle)),
-        T(l.compte),
+        T(l.cle === "clients" ? compteQueLaLigneCredite(l, e.comptes) : l.compte),
       ]),
       [
         T("Total", true),
@@ -157,6 +157,9 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.fournisseurs, "Fournisseurs"],
     [e.comptes.banque, "Banque"],
     [e.comptes.caisse, nomCategorie("caisse")],
+    [e.comptes.chequesAEncaisser, nomCategorie("chequesAEncaisser")],
+    [e.comptes.cartesAEncaisser, nomCategorie("cartesAEncaisser")],
+    [e.comptes.aClasser, nomCategorie("aClasser")],
     [e.compteDesVentes, nomCategorie("ventes")],
     [e.comptes.tvaCollectee, nomCategorie("tvaCollectee")],
     [e.comptes.tvaEnAttente, nomCategorie("tvaEnAttente")],

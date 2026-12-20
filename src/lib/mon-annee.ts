@@ -1,3 +1,5 @@
+import { enCapitale } from "./capitale";
+import { duJourAuJour } from "./jour";
 import { feriesDeLAnnee } from "./jours-feries";
 import { PLAFOND_CENTIMES } from "./franchise-plafond";
 import { MOTIFS_RECUS } from "./pour-mon-comptable";
@@ -34,21 +36,6 @@ export type JourIso = string;
 
 /** Une pièce qui fait le chiffre d'affaires : une facture (+), un avoir (−). En HT. */
 export type Piece = { jour: JourIso; centimes: number };
-
-export const NOMS_DES_MOIS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-] as const;
 
 // ─── Le calendrier ──────────────────────────────────────────────────────────
 
@@ -152,8 +139,11 @@ export type Comparaison = { cetteAnnee: number; anDernier: number };
 
 export type MoisCompare = Comparaison & {
   mois: number;
-  /** Le mois en cours : comparé du 1er au même jour, et non au mois entier. */
-  jusquAu: number | null;
+  /**
+   * Le mois en cours : comparé du 1er à ce jour-là, et non au mois entier. Un
+   * jour et non son quantième : l'écran l'écrit par `jour.ts`.
+   */
+  jusquAu: JourIso | null;
 };
 
 export type FaceAnDernier = {
@@ -182,12 +172,21 @@ export function faceAnDernier(pieces: readonly Piece[], aujourdHui: JourIso): Fa
     const enCours = m === mois && aujourdHui !== dernierDuMois(annee, mois);
     liste.push({
       mois: m,
-      jusquAu: enCours ? jour : null,
+      jusquAu: enCours ? aujourdHui : null,
       cetteAnnee: totalEntre(pieces, premierDuMois(annee, m), enCours ? aujourdHui : dernierDuMois(annee, m)),
       anDernier: totalEntre(pieces, premierDuMois(annee - 1, m), enCours ? avant : dernierDuMois(annee - 1, m)),
     });
   }
   return { leJour, duPremier, mois: liste };
+}
+
+/**
+ * « Du 1ᵉʳ au 20 décembre » : le mois en cours jusqu'à ce jour, écrit par
+ * `jour.ts`. L'écran composait « Du 1er au » à la main à deux endroits, et
+ * écrivait « Du 1er au 1er décembre » le premier du mois.
+ */
+export function duPremierAu(jour: JourIso): string {
+  return enCapitale(duJourAuJour(premierDuMois(anneeDe(jour), moisDe(jour)), jour));
 }
 
 /** Le sens d'un écart, au CENTIME : « pareil » ne se dit que de deux montants égaux. */

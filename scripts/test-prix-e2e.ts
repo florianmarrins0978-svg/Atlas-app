@@ -16,8 +16,8 @@ import { montantEcrivable } from "../src/lib/montant-ecrivable";
  * (`CLAUDE.md` §3).
  */
 function memeMontant(lu: string, attendu: string): boolean {
-  const a = montantEcrivable(lu);
-  const b = montantEcrivable(attendu);
+  const a = montantEcrivable(lu, "sur une ligne");
+  const b = montantEcrivable(attendu, "sur une ligne");
   return a.ok && b.ok && a.montant === b.montant;
 }
 

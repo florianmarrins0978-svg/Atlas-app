@@ -1,8 +1,10 @@
 import Decimal from "decimal.js";
-import { auMetreLineaire, lireAdresseMail, lirePrixHt, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
+import { auMetreLineaire, lireAdresseMail, lireTelephone, UNITES_ACHAT, type RubriqueAchat } from "./prix-achat";
 import { normaliserPourRecherche } from "./recherche-client";
 import { typeDuDocument } from "./vehicules";
-import type { LectureTableau } from "./import-tarifs";
+import { montantLu, type LectureTableau } from "./import-tarifs";
+import { jourNumerique } from "./jour";
+import { enCapitale } from "./capitale";
 
 /**
  * CE QUE L'IA A LU SUR UN DEVIS REÇU d'un fournisseur ou d'un partenaire, en
@@ -63,6 +65,22 @@ function uniteDeLaRubrique(brut: string | null, rubrique: RubriqueAchat): string
   return siennes[0];
 }
 
+/**
+ * Le prix net d'une remise imprimée sur la ligne, au centime le plus proche.
+ *
+ * **En décimal du début à la fin** (16 décembre 2026) : `1 - 7 / 100` vaut
+ * 0,92999… en virgule flottante, et 7 % sur 50,50 € donnaient 46,96 € au lieu
+ * de 46,97 €. Une remise illisible, nulle ou totale ne s'applique pas : le prix
+ * imprimé reste, et rien ne se devine.
+ */
+function apresRemise(prixHt: string, remise: string | null): string {
+  const r = remise === null ? "" : remise.replace(/[\s%]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(r)) return prixHt;
+  const taux = new Decimal(r);
+  if (taux.lessThanOrEqualTo(0) || taux.greaterThanOrEqualTo(100)) return prixHt;
+  return new Decimal(prixHt).times(new Decimal(100).minus(taux)).dividedBy(100).toFixed(2);
+}
+
 /** Le texte du modèle, transformé en lignes, ou `null` s'il n'en rend aucune. */
 export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAchat): DevisLu | null {
   const debut = texte.indexOf("{");
@@ -87,19 +105,26 @@ export function lireReponseDevisFournisseur(texte: string, rubrique: RubriqueAch
   for (const l of brut.lignes as Record<string, unknown>[]) {
     const designation = chaine(l?.designation);
     const prix = chaine(l?.prix_unitaire_ht);
-    const prixHt = prix === null ? null : lirePrixHt(prix.replace(/€/g, ""));
+    // **Le prix d'une ligne se lit comme sur un tableur** (`montantLu`) : une
+    // seule règle pour la même ligne de devis, qu'elle vienne d'une photo ou
+    // d'un fichier Excel. Elle refuse zéro, qu'un modèle recopierait d'une
+    // colonne « Montant » vide, et lit « 235,00 € HT ».
+    const prixHt = prix === null ? null : montantLu(prix);
     if (!designation || prixHt === null) {
       ecartees++;
       continue;
     }
-    const remise = chaine(l?.remise_pourcent);
-    const r = remise === null ? null : Number(remise.replace(",", ".").replace("%", ""));
-    const net = r !== null && Number.isFinite(r) && r > 0 && r < 100 ? new Decimal(prixHt).times(1 - r / 100).toDecimalPlaces(2).toFixed(2) : prixHt;
-    lignes.push({ designation, reference: chaine(l?.reference), quantite: chaine(l?.quantite), unite: uniteDeLaRubrique(chaine(l?.unite), rubrique), prixHt: net });
+    lignes.push({
+      designation,
+      reference: chaine(l?.reference),
+      quantite: chaine(l?.quantite),
+      unite: uniteDeLaRubrique(chaine(l?.unite), rubrique),
+      prixHt: apresRemise(prixHt, chaine(l?.remise_pourcent)),
+    });
   }
   const total = (v: unknown) => {
     const t = chaine(v);
-    return t === null ? null : lirePrixHt(t.replace(/€/g, ""));
+    return t === null ? null : montantLu(t);
   };
   return { emetteur: emetteurLu(brut.fournisseur, chaine), lignes, ecartees, totalHt: total(brut.total_ht), totalTtc: total(brut.total_ttc) };
 }
@@ -168,17 +193,18 @@ export function lignesDuTableau(lecture: LectureTableau, rubrique: RubriqueAchat
   let ecartees = lecture.ecartees.length;
   for (const l of lecture.retenues) {
     const designation = l.intitule.replace(/\s+/g, " ").trim().slice(0, 160);
-    const prixHt = lirePrixHt(l.prix);
-    if (!designation || prixHt === null) {
+    // Le prix est déjà lu par la règle des tarifs (`montantLu`) : le relire
+    // ici ne ferait qu'ajouter une seconde règle sur la même cellule.
+    if (!designation) {
       ecartees++;
       continue;
     }
-    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt });
+    lignes.push({ designation, reference: null, quantite: null, unite: uniteDeLaRubrique(l.unite, rubrique), prixHt: l.prix });
   }
   return { emetteur: null, lignes, ecartees, totalHt: null, totalTtc: null };
 }
 
-// ── Une facture confrontée à ses prix ──────────────────────────────────────
+// ── Un devis ou une facture confrontés à ses prix ──────────────────────────
 
 export type PrixConnu = { id: string; nom: string; reference: string | null; unite: string; prixHt: string };
 
@@ -187,7 +213,9 @@ export type Rapprochement =
   | { etat: "inchange" | "plus cher" | "moins cher"; ancien: PrixConnu };
 
 /**
- * Ce que la ligne d'une facture ferait à « Mes prix ». **La référence d'abord**,
+ * Ce que la ligne d'un devis ou d'une facture ferait à ses prix (la partie
+ * « Prix » de la fiche) : le dernier document reçu remplace (16 décembre
+ * 2026, il ne valait que pour la facture). **La référence d'abord**,
  * quand les deux la portent : c'est elle qui désigne la pièce chez le
  * fournisseur. Sinon le même nom, sans accents ni casse, **dans la même unité** :
  * un sac et une palette du même sable sont deux prix.
@@ -214,17 +242,17 @@ export function detailDeLaLigneLue(reference: string | null, r: Rapprochement, r
   const etat =
     r.etat === "nouveau" ? (rubrique === "fournisseur" ? "nouvelle fourniture" : "nouvelle prestation") : r.etat === "inchange" ? "prix inchangé" : r.etat;
   if (reference) return `réf. ${reference}, ${etat}`;
-  return etat.charAt(0).toUpperCase() + etat.slice(1);
+  return enCapitale(etat);
 }
 
 /** « Lu sur le devis « Haie Durand » du 12/10/2026 ». */
 export function sourceDuDevisLu(nomDuDevis: string, recuLe: string): string {
-  return `Lu sur le devis « ${nomDuDevis} » du ${recuLe.split("-").reverse().join("/")}`;
+  return `Lu sur le devis « ${nomDuDevis} » du ${jourNumerique(recuLe)}`;
 }
 
 /** « Lu sur la facture « Point P octobre » du 23/10/2026 ». */
 export function sourceDeLaFactureLue(nomDeLaFacture: string, recuLe: string): string {
-  return `Lu sur la facture « ${nomDeLaFacture} » du ${recuLe.split("-").reverse().join("/")}`;
+  return `Lu sur la facture « ${nomDeLaFacture} » du ${jourNumerique(recuLe)}`;
 }
 
 /**

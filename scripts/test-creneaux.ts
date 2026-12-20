@@ -6,12 +6,15 @@ import {
   jourRetenable,
   dureeDuChantier,
   dureeEnDemiJournees,
+  dureeDite,
+  joursDictes,
   libelleDuree,
   phraseJourComplet,
   cleCreneau,
   fenetreProposition,
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
 } from "../src/lib/disponibilites";
+import { DUREES } from "../src/lib/durees-chantier";
 
 // Les demi-journées et les équipes.
 //
@@ -184,6 +187,95 @@ cas("une durée illisible ne produit jamais un chiffre inventé", () => {
 cas("sur une fourchette, c'est le majorant qui compte", () => {
   // Sous-réserver ferait accepter une date où le patron n'a pas la place.
   assert.equal(dureeEnDemiJournees("2 à 4 jours"), 8);
+});
+
+// **Trouvé le 19 décembre 2026, en cherchant un cas de test** : la molette de
+// la fiche écrit « une journée et demie » et « 2 jours et demi »
+// (`libelleDuree`), et cette lecture les relisait « une journée » et
+// « 2 jours ». Le chantier d'une journée et demie réservait une journée, et la
+// molette revenait d'elle-même sur « 1 journée ».
+cas("chaque durée que la molette écrit se relit telle quelle", () => {
+  for (let n = 1; n <= 400; n++) assert.equal(dureeEnDemiJournees(libelleDuree(n)), n, libelleDuree(n));
+  for (const d of DUREES) assert.equal(dureeEnDemiJournees(d.libelle), d.demiJournees, d.libelle);
+});
+
+cas("la demi-journée derrière un nombre de jours : « et demi », « ½ »", () => {
+  assert.equal(dureeEnDemiJournees("une journée et demie"), 3);
+  assert.equal(dureeEnDemiJournees("1 jour et demi"), 3);
+  assert.equal(dureeEnDemiJournees("deux jours et demi"), 5);
+  assert.equal(dureeEnDemiJournees("2 jours ½"), 5);
+  assert.equal(dureeEnDemiJournees("2 à 3 jours et demi"), 7);
+});
+
+// « douze jours » réservait UNE journée, et le chiffrage n'en comptait aucune :
+// la durée ne connaissait que les mots de un à dix (19 décembre 2026).
+cas("un nombre de jours dit en lettres au-delà de dix", () => {
+  assert.equal(dureeEnDemiJournees("douze jours"), 24);
+  assert.equal(dureeEnDemiJournees("vingt et un jours"), 42);
+  assert.equal(joursDictes("douze jours"), 12);
+  assert.equal(dureeEnDemiJournees("deux-trois jours"), dureeEnDemiJournees("2-3 jours"));
+  assert.equal(joursDictes("deux-trois jours"), joursDictes("2-3 jours"));
+});
+
+// **Sa décision du 20 décembre 2026** : « une semaine c'est 5 jours ». Le
+// calendrier de l'appli travaille du lundi au vendredi (`jourOuvre`) : une
+// semaine dite y occupe exactement une semaine. « 3 semaines » ne comptait
+// rien, ni au planning ni au prix.
+cas("une semaine dite vaut cinq jours de travail, au planning comme au prix", () => {
+  assert.equal(joursDictes("une semaine"), 5);
+  assert.equal(joursDictes("trois semaines"), 15);
+  assert.equal(dureeEnDemiJournees("3 semaines"), 30);
+  assert.equal(joursDictes("une semaine et demie"), 7.5);
+  assert.equal(dureeEnDemiJournees("2 à 3 semaines"), 30);
+  assert.equal(joursDictes("2 à 3 semaines"), 10);
+  // « la semaine prochaine » ne dit aucune durée : rien ne s'invente.
+  assert.equal(dureeEnDemiJournees("la semaine prochaine"), null);
+});
+
+// **Sa décision du 20 décembre 2026 sur une fourchette** : « compte deux
+// jours ». Le prix suit le bas, le planning réserve le haut.
+cas("« 2 à 3 jours » : le prix compte 2 jours, le planning en réserve 3", () => {
+  assert.equal(joursDictes("2 à 3 jours"), 2);
+  assert.equal(dureeEnDemiJournees("2 à 3 jours"), 6);
+});
+
+// **Une fourchette se dit de plusieurs façons, et sa décision les vaut
+// toutes.** « deux ou trois jours » se lisait « 3 jours » : le prix en
+// comptait trois ; « entre 10 et 15 jours », quinze.
+cas("« deux ou trois jours », « entre 10 et 15 jours » : des fourchettes, le bas au prix", () => {
+  assert.equal(joursDictes("deux ou trois jours"), 2);
+  assert.equal(dureeEnDemiJournees("deux ou trois jours"), 6);
+  assert.equal(joursDictes("entre 10 et 15 jours"), 10);
+  assert.equal(dureeEnDemiJournees("entre 10 et 15 jours"), 30);
+  assert.equal(joursDictes("une ou deux semaines"), 5);
+});
+
+// **« Une quinzaine », comme « quinze jours », vaut deux semaines** (sa décision
+// du 20 décembre 2026). Elle ne se lisait pas du tout : ni prix, ni planning.
+// Rien ne l'écrit à la molette : elle se lit donc à la relecture.
+cas("« une quinzaine de jours » vaut dix jours de travail", () => {
+  assert.equal(joursDictes("une quinzaine de jours"), 10);
+  assert.equal(dureeEnDemiJournees("une quinzaine"), 20);
+  assert.equal(joursDictes("deux quinzaines"), 20);
+});
+
+// « Quinze jours » se résout à l'entrée, sauf quand il borne une fourchette.
+cas("dans une fourchette, « 15 jours » borne des jours, quel que soit le lien", () => {
+  assert.equal(dureeDite("10 à 15 jours"), "10 à 15 jours");
+  assert.equal(dureeDite("10 ou 15 jours"), "10 ou 15 jours");
+  assert.equal(dureeDite("entre dix et quinze jours"), "entre dix et quinze jours");
+  assert.equal(dureeDite("quinze jours"), "2 semaines");
+  assert.equal(dureeDite(null), null);
+});
+
+// **Des jours dits sont des jours de travail** (sa décision du 20 décembre
+// 2026 : « Quand il parle de jour c'est des jours travaillés donc 8 jours ») :
+// « huit jours », qui se dit parfois pour une semaine, reste huit.
+cas("« huit jours » vaut huit jours de travail, pas une semaine", () => {
+  assert.equal(dureeDite("huit jours"), "huit jours");
+  assert.equal(dureeDite("8 jours"), "8 jours");
+  assert.equal(joursDictes(dureeDite("huit jours")), 8);
+  assert.equal(dureeEnDemiJournees(dureeDite("8 jours")), 16);
 });
 
 // ─── LA DURÉE D'UN CHANTIER SE LIT D'UN SEUL ENDROIT ───────────────────────

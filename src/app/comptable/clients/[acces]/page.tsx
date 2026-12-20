@@ -4,8 +4,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import Icone from "@/components/atlas/IconeTrait";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { jourIso } from "@/lib/jour";
-import { jourComplet } from "@/lib/pour-mon-comptable";
+import { jourDeLettre, jourIso } from "@/lib/jour";
 import {
   dossiersDeLExercice,
   enCoursDansLExercice,
@@ -124,7 +123,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
                       {periodeDuDossier(d)}
                     </p>
                     <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
-                      Arrêté le {jourComplet(jourIso(d.arreteLe))}
+                      Arrêté le {jourDeLettre(jourIso(d.arreteLe))}
                     </p>
                     <div className="mt-3.5 grid grid-cols-3 gap-2">
                       {formes.map((f) => (

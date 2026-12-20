@@ -23,7 +23,7 @@ import type { LigneAvoirStockee } from "@/lib/avoir";
  *     et le total HT et la TVA dus APRÈS la réduction (« Nouveau montant »).
  *
  * **Les montants s'impriment en négatif**, avec le trait d'union : WinAnsi ne
- * connaît pas le « moins » typographique, et le document ne se générerait plus
+ * connaît pas le « moins » typographique, et chaque montant sortirait « ? »
  * (même raison que `lignesApresTotal` de la facture).
  */
 export type AvoirPdfData = {

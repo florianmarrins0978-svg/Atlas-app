@@ -6,6 +6,7 @@ import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { empreinteDuJeton } from "@/server/empreinte-du-code";
 import { envoyerCourriel } from "@/server/courriel";
 import { logger } from "@/server/logger";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { lireLeRenvoi } from "@/lib/retour-comptable";
 import { refusDuVerdict, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
@@ -34,7 +35,9 @@ export async function poserVerdictAuCabinetAction(
     return { ok: false, raison: "Trop d'appuis d'un coup. Réessayez dans une minute." };
   }
   try {
-    return await poserVerdictAuCabinet(jeton, acces, dossier, mouvementId, verdict, typeof note === "string" ? note : null);
+    const r = await poserVerdictAuCabinet(jeton, acces, dossier, mouvementId, verdict, typeof note === "string" ? note : null);
+    if (r.ok) declarerLEcriture();
+    return r;
   } catch (err) {
     // Le message d'une exception n'arriverait jamais jusqu'à elle (`HANDOVER.md`).
     logger.error("Le verdict de la comptable invitée n'a pas pu s'enregistrer", { erreur: err instanceof Error ? err.message : String(err) });
@@ -61,6 +64,7 @@ export async function renvoyerAuCabinetAction(
   try {
     const r = await renvoyerAuCabinet(jeton, acces, dossier, { message: lu.valeur.message }, new Date());
     if (!r.ok) return r;
+    declarerLEcriture();
     if (r.courriel) {
       const envoi = await envoyerCourriel(r.courriel);
       if (!envoi.ok) logger.warn("L'avis du renvoi à corriger n'est pas parti chez le patron", { raison: envoi.raison });

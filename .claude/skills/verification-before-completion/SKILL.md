@@ -5,8 +5,8 @@ description: Use when about to claim work is complete, fixed, or passing, before
 
 > **Ce qu'il fait : Ne jamais annoncer qu'une chose marche sans en avoir la preuve fraîche.**
 >
-> Il dit en anglais ce que `AGENTS.md` dit en français : *rien n'est acté valide
-> sans avoir été éprouvé*. Sa table des « preuves suffisantes » est plus précise que
+> Il dit en anglais ce que `CLAUDE.md` dit en français (invariant 1) : *compiler
+> n'est pas fonctionner*. Sa table des « preuves suffisantes » est plus précise que
 > la nôtre. Repris tel quel de `obra/superpowers` le 8 septembre 2026.
 >
 > **CE QUI PRIME EN CAS DE DÉSACCORD : `CLAUDE.md`.** Ce skill vient de

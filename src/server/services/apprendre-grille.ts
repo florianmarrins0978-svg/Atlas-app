@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import type { Ctx } from "../repositories/context";
 import { listerPrecisions } from "../repositories/precisions-chantier";
 import { listerPrestations } from "../repositories/prestations";
@@ -11,6 +12,7 @@ import {
   essenceDesPrestations,
   celluleDessouchage,
   celluleFendage,
+  techniqueDeLAbattage,
 } from "../../lib/grille-prix";
 import { mesuresResolues } from "../../lib/mesures-prestation";
 import { prixAttribuable, prixAttribuableDes } from "../../lib/prix-attribuable";
@@ -32,6 +34,17 @@ type NatureDeGrille = (typeof NATURES_DE_GRILLE)[number];
 
 function natureDeGrille(cle: string | null): NatureDeGrille | null {
   return (NATURES_DE_GRILLE as readonly string[]).includes(cle ?? "") ? (cle as NatureDeGrille) : null;
+}
+
+/**
+ * Le prix d'une unité (le mètre, la tonne) tiré du montant de la ligne.
+ *
+ * **En décimal exact** (vague 2 des doublons, 17 décembre 2026) : divisé en
+ * virgule flottante, 1,13 € pour 2 m s'apprenait 0,56 € au lieu de 0,57 €.
+ * L'arrondi au centime, lui, est celui de la case (`poserPrixGrille`).
+ */
+function parUnite(montant: string, quantite: number): string {
+  return new Decimal(montant).dividedBy(quantite).toString();
 }
 
 /**
@@ -171,7 +184,7 @@ export async function apprendrePrixGrille(
     const espece = essenceDesPrestations(vendues);
     const rangees = espece ? (await prixConnusDe(ctx, "haie")).keys() : [];
     for (const cle of casesDeHaieAApprendre(espece, rangees)) {
-      await poserPrixGrille(ctx, "haie", cle, (montant / longueur).toFixed(2), "devis");
+      await poserPrixGrille(ctx, "haie", cle, parUnite(ligne.montant, longueur), "devis");
     }
     return;
   }
@@ -185,7 +198,7 @@ export async function apprendrePrixGrille(
   if (nature === "grumes") {
     const tonnage = mesures.tonnageT.valeur;
     if (!tonnage || tonnage <= 0) return;
-    await poserPrixGrille(ctx, "grumes", CELLULE_GRUMES, (montant / tonnage).toFixed(2), "devis");
+    await poserPrixGrille(ctx, "grumes", CELLULE_GRUMES, parUnite(ligne.montant, tonnage), "devis");
     return;
   }
 
@@ -197,7 +210,11 @@ export async function apprendrePrixGrille(
       ? celluleDessouchage(mesures.diametreCm.valeur, axes)
       : nature === "abattage"
         ? celluleAbattage(
-            precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null,
+            // La même lecture que le prix : sa réponse, la colonne, ses mots.
+            techniqueDeLAbattage(
+              precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null,
+              prestations
+            ),
             mesures.diametreCm.valeur,
             axes
           )
@@ -208,5 +225,5 @@ export async function apprendrePrixGrille(
   // tard avec l'autorité de l'expérience.
   if (!cellule) return;
 
-  await poserPrixGrille(ctx, nature, cellule.cle, montant.toFixed(2), "devis");
+  await poserPrixGrille(ctx, nature, cellule.cle, ligne.montant, "devis");
 }

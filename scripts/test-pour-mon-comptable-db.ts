@@ -123,7 +123,14 @@ async function main() {
 
   await test("le Check up relie seul le ticket qui tombe juste, et dit que c'est lui", async () => {
     const b = await appliquerCheckUp(ctx, OCTOBRE);
-    assert.equal(b.vues, 3);
+    // Trois sorties, et le virement reçu de LALA : depuis le 16 décembre 2026,
+    // une entrée qui attend sa facture est passée en revue elle aussi. Aucun
+    // règlement noté ne l'explique, donc elle attend sa réponse, et le bilan
+    // ne dit plus « Tout est justifié » au-dessus d'elle.
+    assert.equal(b.vues, 4);
+    const lala = (await lignesDuReleve(ctx, "2026-10-21", "2026-10-21")).find((x) => x.libelle === "VIR LALA")!;
+    assert.ok(b.aucun.includes(lala.id), "le virement que rien n'explique ne figure pas parmi ce qui attend");
+    assert.equal(b.relies.includes(lala.id), false);
     const k = await ligne(ctx, "KILOU");
     assert.equal(b.relies.includes(k.id), true);
     assert.equal(k.justification, "ticket");
@@ -147,7 +154,7 @@ async function main() {
 
   await test("une ligne déjà justifiée n'est plus passée en revue", async () => {
     const b = await appliquerCheckUp(ctx, OCTOBRE);
-    assert.equal(b.vues, 2);
+    assert.equal(b.vues, 3, "deux sorties et le virement de LALA attendent encore");
   });
 
   await test("le patron choisit, et le ticket choisi n'est plus libre", async () => {

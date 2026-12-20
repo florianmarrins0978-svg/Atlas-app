@@ -14,6 +14,7 @@ import {
   rgb,
   RGB,
 } from "pdf-lib";
+import { embarquerImage } from "./image-du-pdf";
 import Decimal from "decimal.js";
 import { couleursDocument } from "@/lib/design-tokens";
 import {
@@ -24,7 +25,7 @@ import {
   typographieDe,
   type Allure,
 } from "@/lib/allure-documents";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { logger } from "@/server/logger";
@@ -33,9 +34,6 @@ import { lignesChorus } from "@/lib/facture-publique";
 import {
   libelleReduction,
   recoitLaRemise,
-  lignesParBloc,
-  tauxLisible,
-  totauxAvecReduction,
   TITRE_TRAVAUX_SUPPLEMENTAIRES,
 } from "@/lib/reduction-devis";
 import type { PositionMentionsLegales } from "@/lib/mentions-legales";
@@ -53,6 +51,7 @@ import {
   autreDuDocument,
   boite,
   fondDuDocument,
+  fondSurLaPage,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
@@ -61,6 +60,8 @@ import {
   teteDuDocument,
   texteDuDocument,
   type Bloc,
+  type GenreDePage,
+  type PlaceDuFond,
   type PlaceDuTexte,
   type PlacesDuPapier,
   type TailleImage,
@@ -98,7 +99,7 @@ function couleurHexa(hexa: string): RGB {
 // et là seulement.
 const PALETTE = {
   encre: couleursDocument.encre,
-  titrePartie: couleursDocument.accent, // « ÉMETTEUR » / « CLIENT »
+  titrePartie: couleursDocument.accent, // « CLIENT », « LIEU DES TRAVAUX »
   traitClair: "#e2ded3", // --paper-warm — un filet, pas une écriture
   papier: couleursDocument.papier, // le devis n'est pas sur du blanc
 } as const;
@@ -239,21 +240,26 @@ function formatMontant(v: string, devise: string): string {
   const chiffres = signe ? entiere.slice(1) : entiere;
   // Espace insécable (U+00A0) et non fine (U+202F) comme séparateur : la fine
   // n'existe pas dans l'encodage WinAnsi des polices standard d'un PDF, et
-  // pdf-lib refuse alors d'écrire la ligne entière.
+  // pdf-lib l'écrirait « ? » au milieu du montant (il refusait la ligne entière
+  // avant sa reprise, `ARCHITECTURE.md` §725).
   const groupe = chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   return `${signe}${groupe},${decimales}\u00a0${SYMBOLES[devise] ?? devise}`;
 }
 
 /**
- * **Le seul texte qui touche le papier.** Rien n'est écrit ni mesuré sans
- * être passé par là — c'est ce qui empêche un caractère de bloquer un envoi.
+ * **Le seul texte qui touche le papier.** Rien n'est écrit sans être passé
+ * par là : c'est ce qui empêchait un caractère de bloquer un envoi, et ce qui
+ * l'empêche, depuis la reprise de pdf-lib (`ARCHITECTURE.md` §725), de sortir
+ * « ? » à la place de sa lettre. Deux mesures y échappent encore, celle
+ * d'`ecrireCentre` et celle de la phrase de la signature (`TODO.md`).
  *
  * Le 7 septembre 2026, un devis juste refusait de partir sur
  * « WinAnsi cannot encode … » — le signe de diamètre —, et c'était la
  * TROISIÈME fois qu'un caractère arrêtait tout. `src/lib/texte-pdf.ts` dit
  * pourquoi la réparation vit là, et pas une rustine de plus au cas par cas.
  *
- * **Mesurer échoue autant qu'écrire** : `widthOfTextAtSize` encode lui aussi.
+ * **Mesurer se trompe autant qu'écrire** : `widthOfTextAtSize` encode lui
+ * aussi, et mesure le « ? » au lieu de la lettre.
  * D'où l'assainissement AVANT toute mesure — `ecrireADroite` et
  * `ecrireEspaceADroite` calculent leur retrait sur le texte, et poser le
  * garde seulement au moment d'écrire n'aurait rien empêché.
@@ -411,8 +417,14 @@ type Contexte = {
   trace: TraceDocument;
   /** La page sans son fond peint : voir `OptionsDocument.sansPapier`. */
   sansPapier: boolean;
-  /** Le fond de page, posé sur chaque page neuve sous tout le reste ; `null` sans fond. */
-  fond: (PlaceSurLaPage & { image: PDFImage }) | null;
+  /** Le fond de page, posé sous tout le reste des pages où il va ; `null` sans fond. */
+  fond: (PlaceDuFond & { h: number; image: PDFImage }) | null;
+  /**
+   * Le genre de la page en cours : `document` jusqu'à la première annexe. Il
+   * vit ici, et non en paramètre de `pageSuivante`, parce qu'une annexe de
+   * deux pages ouvre sa seconde par `place`, qui ignore tout de l'annexe.
+   */
+  genre: GenreDePage;
 };
 
 /** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
@@ -845,7 +857,7 @@ export async function tailleDuLogo(logo: LogoDocument): Promise<TailleImage | nu
 
 /** Le logo dans le PDF, au lecteur de son format : le même pour le poser et pour le mesurer. */
 function embarquer(pdfDoc: PDFDocument, logo: LogoDocument): Promise<PDFImage> {
-  return logo.mime === "image/png" ? pdfDoc.embedPng(logo.octets) : pdfDoc.embedJpg(logo.octets);
+  return embarquerImage(pdfDoc, logo.octets, logo.mime);
 }
 
 /**
@@ -868,11 +880,13 @@ function poserLogo(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage) {
 
 /**
  * LE FOND DE PAGE (sa planche du 8 décembre 2026, lot 2) : la même image, à la
- * même place, sur chaque page, juste après le papier et sous tout le reste.
- * Il ne pousse jamais l'en-tête : il est derrière.
+ * même place, sur chaque page où il va (sa planche du 16 décembre : le
+ * document, ses conditions générales, son formulaire de rétractation), juste
+ * après le papier et sous tout le reste. Il ne pousse jamais l'en-tête : il
+ * est derrière.
  */
 function poserLeFond(ctx: Contexte) {
-  if (!ctx.fond) return;
+  if (!ctx.fond || !fondSurLaPage(ctx.fond, ctx.genre)) return;
   ctx.trace.imagesDeFond.push({ ...poserImage(ctx, ctx.fond.image, ctx.fond), page: ctx.numeroPage });
 }
 
@@ -953,7 +967,7 @@ async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: Po
   if (deja) return place.gras ? deja.gras : deja.normal;
   try {
     const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${place.gras ? 700 : 400}.ttf`));
-    // `subset: false` : le découpeur de `pdf-lib` perd des caractères en silence (`policesDu`).
+    // `subset: false` : le découpeur du fontkit perd des caractères en silence (`policesDu`).
     return await ctx.pdfDoc.embedFont(octets, { subset: false });
   } catch (err) {
     logger.error("Police du texte de l'en-tête introuvable, écrit dans celle du document", {
@@ -1045,11 +1059,13 @@ function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
  * ferait un document à deux mains, ce qui est pire que pas de choix du tout.
  *
  * **LES FICHIERS SONT DÉJÀ RÉDUITS, ET LE PDF LES EMBARQUE ENTIERS.** C'est
- * l'inverse de ce qu'on écrit d'ordinaire, et ça a été payé : `pdf-lib`
- * découpe lui-même la police quand on lui passe `subset: true`, et **son
- * découpeur ment**. Sur EB Garamond, un devis complet ne sortait plus que
+ * l'inverse de ce qu'on écrit d'ordinaire, et ça a été payé : le fontkit que
+ * `pdf-lib` emploie découpe la police quand on lui passe `subset: true`, et
+ * **son découpeur ment**. Sur EB Garamond, un devis complet ne sortait plus que
  * « e e e Roc e e » — pas d'erreur, pas de journal : les caractères ne
  * s'imprimaient simplement pas. Un devis muet part quand même chez le client.
+ * Celui de la reprise (`@cantoo/fontkit`, `ARCHITECTURE.md` §725) ment encore :
+ * sur Arvo, la phrase s'arrête au milieu.
  *
  * Les fichiers de `polices/` ont donc été réduits une fois pour toutes au
  * latin dont ses documents ont besoin (`polices/LISEZ-MOI.md` donne la
@@ -1086,7 +1102,7 @@ async function policesDu(
       readFile(path.join(dossier, choisie.fichiers.gras)),
     ]);
     const [police, policeGrasse] = await Promise.all([
-      // `subset: false` : voir plus haut — le découpeur de `pdf-lib` perd des
+      // `subset: false` : voir plus haut — le découpeur du fontkit perd des
       // caractères en silence, et Archivo Narrow le fait carrément tomber.
       pdfDoc.embedFont(normal, { subset: false }),
       pdfDoc.embedFont(gras, { subset: false }),
@@ -1144,6 +1160,18 @@ async function policesArchivables(
  * (`refusDuLogo`), pour qu'il puisse encore en prendre une autre.
  */
 export type LogoDocument = { octets: Uint8Array; mime: string };
+
+/**
+ * Une annexe du devis, après le bon pour accord. Son `genre` dit lequel des
+ * interrupteurs du fond la commande (sa planche du 16 décembre 2026) : une
+ * annexe sans genre ne se compilerait pas, et c'est voulu, une annexe neuve
+ * doit dire si le fond y va.
+ */
+export type AnnexeDocument = {
+  genre: Exclude<GenreDePage, "document">;
+  titre: string;
+  paragraphes: string[];
+};
 
 /**
  * L'attestation d'assurance décennale, déjà lue : un PDF dont on recopie les
@@ -1293,8 +1321,9 @@ export type OptionsDocument = {
   /** Le titre qu'il a donné, en italique sous DEVIS ou FACTURE. Vide : rien. */
   titreLibre?: string | null;
   /**
-   * Sous le Total TTC. `doux` : l'acompte, en gris ; `grand` : le reste à
-   * régler ou le net à payer, dans la fonte du Total TTC, montant en gras.
+   * Sous le Total TTC. `doux` : l'acompte, à l'encre en plus petit (le gris
+   * est parti le 17 septembre 2026, §378) ; `grand` : le reste à régler ou le
+   * net à payer, dans la fonte du Total TTC, montant en gras.
    */
   apresTotal?: { libelle: string; montant: string; style?: "doux" | "grand" }[];
   /**
@@ -1341,7 +1370,7 @@ export type OptionsDocument = {
    * signe sur ses pages, le reste se lit derrière, comme au dos d'un devis
    * papier, et le formulaire se détache seul. Vide : rien.
    */
-  annexes?: readonly { titre: string; paragraphes: string[] }[];
+  annexes?: readonly AnnexeDocument[];
   /**
    * Le document ne porte AUCUN chiffre : ni colonnes de prix, ni totaux, ni TVA.
    *
@@ -1475,6 +1504,7 @@ async function composerUneFois(
     trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], imagesDeFond: [], enTete: null, signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
     sansPapier: options.sansPapier === true,
     fond: null,
+    genre: "document",
   };
   poserPapier(ctx);
 
@@ -1566,13 +1596,16 @@ async function composerUneFois(
     t1: references.reduce((t, [libelle, valeur]) => t + (referenceSurDeuxLignes(libelle, valeur) ? 12 : 0) + 17, MARGE + 22),
   };
 
-  // ─── Le fond de page : sous tout, sur chaque page ───────────────────────
-  // **Rien ne s'embarque sans fond allumé** : le document de celui qui n'en a
-  // pas sort exactement comme avant, octet pour octet. Quand le fond porte
-  // son logo, l'image s'embarque une fois et sert aux deux.
+  // ─── Le fond de page : sous tout, sur les pages où il va ────────────────
+  // **Rien ne s'embarque sans une page qui le porte** : le document de celui
+  // qui n'en a pas, ou qui l'a retiré de toutes les pages de CE document (une
+  // facture, quand il ne le veut que sur ses conditions), sort exactement
+  // comme sans fond, octet pour octet. Quand le fond porte son logo, l'image
+  // s'embarque une fois et sert aux deux.
   const placeDuFond = options.places?.fond;
+  const genresDuDocument: GenreDePage[] = ["document", ...(options.annexes ?? []).map((a) => a.genre)];
   let imageSienne: PDFImage | null | undefined;
-  if (placeDuFond?.visible) {
+  if (placeDuFond && genresDuDocument.some((g) => fondSurLaPage(placeDuFond, g))) {
     const image = placeDuFond.autre
       ? await imageDuLogo(pdfDoc, options.imageDuFond)
       : (imageSienne = await imageDuLogo(pdfDoc, options.logo));
@@ -2004,20 +2037,29 @@ async function composerUneFois(
   // centime résiduel (`CLAUDE.md` §3).
   const parTaux = options.sansTva ? [] : papier.parTaux;
 
-  const apresTotal = options.apresTotal ?? [];
+  const gaucheTotaux = DROITE - 220;
+  // Sous le total, un libellé se plie entre la gauche des totaux et son
+  // montant, comme une description dans sa colonne (8 décembre 2026) : le mot
+  // d'un quatrième acompte, jusqu'à 60 caractères (20 décembre 2026), ou ce
+  // qu'il écrit à un règlement passaient sous le montant, puis hors de la page.
+  const styleDoux: Style = { taille: 9, couleur: ctx.teintes.etiquette };
+  const apresTotal = (options.apresTotal ?? []).map((ligne) => {
+    if (ligne.style === "grand") return { ...ligne, plie: [ligne.libelle] };
+    const largeurDuMontant = ctx.sans.widthOfTextAtSize(surLePapier(formatMontant(ligne.montant, data.devise)), 9);
+    return { ...ligne, plie: enLignes(ligne.libelle, ctx.sans, 9, DROITE - largeurDuMontant - 12 - gaucheTotaux) };
+  });
   const sousLeTotalHt = options.sousLeTotalHt ?? [];
   const hauteurBloc =
     (avecRemise ? 74 + 32 : 74) +
     (parTaux.length - 1) * 16 +
     sousLeTotalHt.length * 16 +
-    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16), 0) +
+    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16 + (l.plie.length - 1) * 11), 0) +
     (options.tampon ? 26 : 0);
   sauterSiDemande("totaux");
   espacerSiDemande("totaux", hauteurBloc);
   place(hauteurBloc);
   const yDebutTotaux = y;
   y -= 6;
-  const gaucheTotaux = DROITE - 220;
   const yHautTotaux = y;
 
   // La ligne « Total HT », brute ou nette : c'est le premier total écrit, en
@@ -2041,7 +2083,8 @@ async function composerUneFois(
     // La remise en or : ce qui est consenti se LIT.
     ecrire(ctx, libelleRemise!, gaucheTotaux, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
     // **Le trait d'union, jamais le « moins » typographique (U+2212)** : WinAnsi
-    // ne le connaît pas, et c'est TOUT le devis qui ne se générerait plus.
+    // ne le connaît pas, et la remise sortirait « ? » (avant la reprise de
+    // pdf-lib, `ARCHITECTURE.md` §725, c'était TOUT le devis qui ne se générait plus).
     ecrireADroite(ctx, `- ${formatMontant(data.reductionMontant!, data.devise)}`, DROITE, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
     y -= 16;
 
@@ -2072,8 +2115,9 @@ async function composerUneFois(
     police: ctx.serifGras,
   });
 
-  // Sous le total : les acomptes en gris, puis le reste à régler ou le net à
-  // payer dans la fonte du Total TTC — sa planche du 14 septembre 2026.
+  // Sous le total : les acomptes en plus petit, à l'encre comme tout le papier
+  // (§378), puis le reste à régler ou le net à payer dans la fonte du Total
+  // TTC — sa planche du 14 septembre 2026.
   if (apresTotal.length) {
     y -= 20;
     for (const ligne of apresTotal) {
@@ -2083,10 +2127,11 @@ async function composerUneFois(
         ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, { taille: 13, police: ctx.serifGras });
         y -= 18;
       } else {
-        const style: Style = { taille: 9, couleur: ctx.teintes.etiquette };
-        ecrire(ctx, ligne.libelle, gaucheTotaux, y, style);
-        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, style);
-        y -= 16;
+        const [premier, ...suite] = ligne.plie;
+        ecrire(ctx, premier, gaucheTotaux, y, styleDoux);
+        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, styleDoux);
+        suite.forEach((morceau, i) => ecrire(ctx, morceau, gaucheTotaux, y - (i + 1) * 11, styleDoux));
+        y -= 16 + suite.length * 11;
       }
     }
     y -= 6;
@@ -2337,7 +2382,7 @@ async function composerUneFois(
     if (signature) {
       // Le trait garde ses proportions et tient dans le cadre, à quatre points
       // du bord : déformé, ce ne serait plus sa signature.
-      const image = await ctx.pdfDoc.embedPng(signature.png);
+      const image = await embarquerImage(ctx.pdfDoc, signature.png, "image/png");
       const echelle = Math.min((largeurSignature - 8) / image.width, (50 - 8) / image.height);
       const largeur = image.width * echelle;
       const hauteur = image.height * echelle;
@@ -2354,6 +2399,7 @@ async function composerUneFois(
   // devis papier. En petit, comme ce genre de texte, et replié par `place` :
   // onze articles font une page, parfois deux.
   for (const annexe of options.annexes ?? []) {
+    ctx.genre = annexe.genre;
     y = pageSuivante(ctx);
     ecrireEspace(ctx, annexe.titre, MARGE, y, APPROCHE_ETIQUETTE, etiquetteBloc);
     y -= 18;
@@ -2467,8 +2513,7 @@ async function joindreLAttestation(pdfDoc: PDFDocument, attestation: Attestation
     });
     return;
   }
-  const image =
-    attestation.mime === "image/png" ? await pdfDoc.embedPng(attestation.octets) : await pdfDoc.embedJpg(attestation.octets);
+  const image = await embarquerImage(pdfDoc, attestation.octets, attestation.mime);
   const page = pdfDoc.addPage([LARGEUR, HAUTEUR]);
   const echelle = Math.min((LARGEUR - 2 * MARGE) / image.width, (HAUTEUR - 2 * MARGE) / image.height, 1);
   const largeur = image.width * echelle;

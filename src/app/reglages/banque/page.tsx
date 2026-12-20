@@ -8,7 +8,7 @@ import PlageTon, { teintesDuTon, type Ton } from "@/components/atlas/reglages/Pl
 import Link from "next/link";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { jourEtMois, jourIso, moisAbrege } from "@/lib/jour";
+import { jourEnCarre, jourEtMois, jourIso } from "@/lib/jour";
 import { questionsDesVirements, type QuestionDeVirement } from "@/lib/virement-en-mots";
 import { accordEnMots } from "@/lib/accord-bancaire";
 import { compteDuReleve, echeanceDeLAccord, etatDeLaLecture, lignesDAvant, nomDuVirement } from "@/lib/ma-banque-en-mots";
@@ -18,7 +18,7 @@ import { banquesFrancaises, cleDeposee } from "@/server/banque/enable-banking";
 import { lireLaBanque, type ResultatLecture } from "@/server/banque/lecture";
 import { debutDuReleve, NIVEAUX_D_HISTORIQUE_JOURS } from "@/lib/releve-bancaire";
 import { debutDuDossierEnMots } from "@/lib/pour-mon-comptable";
-import { facturesARapprocher } from "@/server/banque/questions";
+import { ciblesARapprocher } from "@/server/banque/questions";
 import {
   liaisonDeLEntreprise,
   virementsDepuis,
@@ -321,7 +321,8 @@ async function LeReleve({ maintenant }: { maintenant: Date }) {
 /** Le mot de l'état d'un virement déjà répondu, sur sa pastille. */
 function etatDuVirement(v: VirementLuEnBase, question: QuestionDeVirement | undefined): { ton?: Ton; mot: string } | null {
   if (question) return { ton: "ambre", mot: "À répondre" };
-  if (v.etat === "confirme") return { ton: "vert", mot: "Noté sur une facture" };
+  // Un acompte reçu avant sa facture n'est encore sur aucune : il s'y cochera en naissant.
+  if (v.etat === "confirme") return { ton: "vert", mot: v.factureId ? "Noté sur une facture" : "Acompte reçu" };
   if (v.etat === "ecarte") return { mot: "Noté comme sans facture" };
   return null;
 }
@@ -329,10 +330,10 @@ function etatDuVirement(v: VirementLuEnBase, question: QuestionDeVirement | unde
 async function VirementsRecus({ maintenant }: { maintenant: Date }) {
   const ctx = await getCurrentCtx();
   const depuis = jourIso(new Date(maintenant.getTime() - FENETRE_JOURS * 24 * 3600 * 1000));
-  const [virements, factures] = await Promise.all([virementsDepuis(ctx, depuis), facturesARapprocher(ctx)]);
+  const [virements, cibles] = await Promise.all([virementsDepuis(ctx, depuis), ciblesARapprocher(ctx)]);
   // **La même mise en mots que l'accueil et Ma TVA** : une question écrite ici
   // autrement finirait par dire autre chose du même virement.
-  const listeQuestions = questionsDesVirements(virements, factures);
+  const listeQuestions = questionsDesVirements(virements, cibles);
   const questions = new Map(listeQuestions.map((q) => [q.virementId, q]));
 
   return (
@@ -346,7 +347,7 @@ async function VirementsRecus({ maintenant }: { maintenant: Date }) {
               <div key={q.virementId} className="rounded-[6px] px-[18px] py-4" style={{ backgroundColor: colors.carteVertFond }}>
                 <p className="flex items-center gap-2 text-[15px] font-bold" style={{ color: colors.carteVertTexte }}>
                   <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: "currentColor" }} />
-                  Virement reçu
+                  {q.titre}
                 </p>
                 <p className="mt-1.5 text-[19px] leading-[1.3]" style={{ fontFamily: font.display }}>
                   {q.qui}, <span style={{ color: colors.montantEntree }}>{q.montant}</span>
@@ -354,7 +355,15 @@ async function VirementsRecus({ maintenant }: { maintenant: Date }) {
                 <p className="mt-2 text-[14.5px] leading-[1.45]" style={{ color: colors.carteVertTexte }}>
                   {q.raison}
                 </p>
-                <ReponseVirement virementId={q.virementId} question={q.question} oui={q.oui} choix={q.choix} relire />
+                <ReponseVirement
+                  virementId={q.virementId}
+                  question={q.question}
+                  oui={q.oui}
+                  cible={q.cible}
+                  choix={q.choix}
+                  moyenLu={q.moyenLu}
+                  relire
+                />
               </div>
             ))}
           </div>
@@ -382,15 +391,16 @@ async function VirementsRecus({ maintenant }: { maintenant: Date }) {
               {virements.map((v, i) => {
                 const { nom, libelleDessous } = nomDuVirement(v.payeur, v.libelle);
                 const etat = etatDuVirement(v, questions.get(v.id));
+                const carre = jourEnCarre(v.date);
                 return (
                   <li key={v.id} className="relative flex items-start gap-[14px] py-4">
                     {i > 0 && <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ backgroundColor: colors.line }} />}
                     <span className="mt-0.5 w-12 flex-none text-center leading-none">
                       <span className="block text-[26px]" style={{ fontFamily: font.display }}>
-                        {Number(v.date.slice(8, 10))}
+                        {carre?.jour}
                       </span>
                       <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: colors.inkSoft }}>
-                        {moisAbrege(v.date)}
+                        {carre?.mois}
                       </span>
                     </span>
                     <span className="min-w-0 flex-1">

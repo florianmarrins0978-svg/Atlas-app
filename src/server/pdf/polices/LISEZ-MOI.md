@@ -66,6 +66,11 @@ une erreur ni une ligne de journal. Un devis illisible part quand même chez le
 client. Dans l'autre sens, Archivo Narrow faisait **tomber** `pdf-lib` dès
 qu'on lui demandait la police entière.
 
+Remesuré le 17 décembre 2026 avec le fontkit de la reprise de `pdf-lib`
+(`@cantoo/fontkit`, `ARCHITECTURE.md` §725), sur les 51 fichiers d'ici : plus
+rien ne tombe, mais Arvo découpé perd encore la fin de sa phrase. Le découpeur
+ment toujours.
+
 Les fichiers ici ont donc été réduits **une fois pour toutes**, hors ligne, au
 latin dont ses documents ont besoin — et le PDF les embarque **entiers**, sans
 rien retoucher à l'exécution.

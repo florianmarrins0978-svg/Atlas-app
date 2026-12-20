@@ -6,7 +6,7 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { terminerChantier, emettreFacture } from "../src/server/repositories/factures";
-import { facturesAvecPaiements, facturesEnAttente } from "../src/server/repositories/paiements-facture";
+import { facturesAvecPaiements, facturesEnAttente, noterPaiement } from "../src/server/repositories/paiements-facture";
 import {
   ajouterVirements,
   confirmerVirement,
@@ -38,7 +38,9 @@ import { nettoyerBase } from "./_test-db";
 //   · « Annuler » retire le paiement, et la facture revient en attente ;
 //   · lire deux fois la banque ne double aucun virement ;
 //   · une autre entreprise ne voit ni la banque, ni les virements, et ne peut
-//     répondre à aucun.
+//     répondre à aucun ;
+//   · la remise d'un règlement déjà noté se relie à lui, sans en noter un
+//     second, et « Annuler » ne retire pas ce qu'il a noté de sa main.
 
 let passed = 0;
 let failed = 0;
@@ -107,7 +109,7 @@ async function main() {
   await test("le virement devient une question, avec la facture désignée par son numéro", async () => {
     const [q] = await questionsEnAttente(ctx, new Date());
     assert.ok(q, "aucune question : le numéro du libellé n'a pas été lu");
-    assert.equal(q.choix[0]?.factureId, facture.id);
+    assert.equal(q.choix[0]?.id, facture.id);
     assert.equal(q.raison, "Le numéro de la facture est écrit sur le virement.");
   });
 
@@ -174,6 +176,46 @@ async function main() {
     assert.equal((await confirmerVirement(ctx, v.id, grande.id, "400.00")).ok, false, "le second oui a été accepté");
     const apres = (await facturesAvecPaiements(ctx)).find((f) => f.id === grande.id);
     assert.equal(apres?.paiements.length, 1, "deux règlements notés pour un seul virement d'acompte");
+  });
+
+  // Trouvé le 16 décembre 2026 avec la simulation du dossier : un acompte payé
+  // par chèque, noté sur la facture, puis remis à la banque. Son « oui » à la
+  // ligne notait un second paiement de 300 € ; la facture se croyait payée de
+  // 600 €, et le FEC les comptait deux fois. Une entreprise à part : ses
+  // virements ne se mêlent pas aux comptes des autres tests.
+  await test("la remise d'un acompte déjà noté se relie à lui, et « Annuler » le garde", async () => {
+    const remise = await contexte("remise");
+    const f = await factureEmise(remise, "Mme Remise", "1500.00");
+    const pose = await noterPaiement(remise, f.id, { date: aujourdhui, montant: "300.00", moyen: "cheque", numero: "1234567" });
+    assert.equal(pose.ok, true, JSON.stringify(pose));
+    await ajouterVirements(remise, [{ cle: "c1:REMISE-1", date: aujourdhui, montant: "300.00", payeur: null, libelle: `REMISE CHQ ${f.numeroCommercial}` }]);
+    const [v] = await virementsDepuis(remise, aujourdhui);
+    assert.ok(v, "la remise n'a pas été rangée");
+
+    const r = await confirmerVirement(remise, v.id, f.id, "300.00");
+    assert.equal(r.ok, true, r.ok ? "" : r.raison);
+    assert.equal(r.ok && r.rattache, true, "le « oui » n'a pas dit qu'il reliait le chèque noté");
+    const paye = (await facturesAvecPaiements(remise)).find((x) => x.id === f.id);
+    assert.equal(paye?.paiements.length, 1, "la remise a noté un second paiement");
+    assert.equal(paye?.paiements[0]?.moyen, "cheque", "le chèque noté a été remplacé");
+    assert.equal(paye?.paiements[0]?.numero, "1234567");
+
+    assert.equal((await defaireReponse(remise, v.id)).ok, true);
+    const apres = (await facturesAvecPaiements(remise)).find((x) => x.id === f.id);
+    assert.equal(apres?.paiements.length, 1, "« Annuler » a retiré le chèque noté de sa main");
+    const [rendu] = await virementsDepuis(remise, aujourdhui);
+    assert.equal(rendu.etat, "nouveau", "la remise n'est pas revenue à sa question");
+
+    // Le chèque relié se relie à nouveau, et une seconde remise du même montant
+    // ne le prend pas deux fois : elle note, elle, ce qu'elle apporte.
+    assert.equal((await confirmerVirement(remise, v.id, f.id, "300.00")).ok, true);
+    await ajouterVirements(remise, [{ cle: "c1:REMISE-2", date: aujourdhui, montant: "300.00", payeur: null, libelle: `VIR ${f.numeroCommercial}` }]);
+    const second = (await virementsDepuis(remise, aujourdhui)).find((x) => x.id !== v.id)!;
+    const r2 = await confirmerVirement(remise, second.id, f.id, "300.00");
+    assert.equal(r2.ok, true, r2.ok ? "" : r2.raison);
+    assert.equal(r2.ok && r2.rattache, undefined, "le second virement s'est relié à un chèque déjà remis");
+    const fin = (await facturesAvecPaiements(remise)).find((x) => x.id === f.id);
+    assert.deepEqual(fin?.paiements.map((p) => p.moyen).sort(), ["cheque", "virement"]);
   });
 
   await test("une facture d'une autre entreprise ne peut pas être payée par ce virement", async () => {

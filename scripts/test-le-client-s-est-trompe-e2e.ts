@@ -4,6 +4,8 @@ import type { Browser, Page } from "playwright";
 import { lancerNavigateur, ECRAN_DU_PATRON } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { accepterEnSignant } from "./_signer-au-doigt";
+import { joursEnToutesLettres } from "../src/lib/jour";
+import { jourDuPatron } from "./_jour-e2e";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // **« LE CLIENT S'EST TROMPÉ » — son choix 3 du 7 octobre 2026**
@@ -38,7 +40,7 @@ async function cas(nom: string, fn: () => Promise<void>) {
 
 /** Un jour de semaine dans quarante-cinq jours : loin de ce que posent les autres suites. */
 function jourAPart(): string {
-  const d = new Date(Date.now() + 45 * 86400_000);
+  const d = new Date(`${jourDuPatron(-45)}T12:00:00Z`);
   while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
@@ -53,21 +55,26 @@ async function leClientAccepte(navigateur: Browser) {
   // batterie, elle tombait selon le jour du mois. Le cas mesure l'erreur du
   // client, pas l'occupation du planning : il prend un jour de semaine dans
   // quarante-cinq jours, dans la fenêtre que le serveur revérifie (90 jours).
+  const jour = jourAPart();
   await pool.query(
     `update envois_devis set reponse = null, repondu_at = null, precision_client = null, jours_souhaites = null,
             expire_at = now() + interval '14 days', dates_proposees = ARRAY[$2::date], jours_proposes = null,
             dates_forcees = '{}'
       where jeton = $1`,
-    [JETON, jourAPart()]
+    [JETON, jour]
   );
   const contexte = await navigateur.newContext({ ...ECRAN_DU_PATRON });
   const page = await contexte.newPage();
   await page.goto(`${BASE}/devis/${JETON}`, { waitUntil: "networkidle" });
   await page.locator("text=Quelle date vous arrange").waitFor({ timeout: 30_000 });
-  // Le premier jour que sa page lui propose, par son nom (« le samedi 10 octobre ») :
-  // depuis la planche du 31 octobre 2026, la case l'écrit sur deux lignes
-  // (« Samedi », « 10 octobre »), et le bouton garde la phrase entière.
-  await page.getByRole("radio", { name: /^le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+ / }).first().check();
+  // Le jour posé, par le nom que sa page lui donne : depuis la planche du
+  // 31 octobre 2026, la case l'écrit sur deux lignes (« Samedi »,
+  // « 10 octobre »), et le bouton garde la phrase entière. **Ce nom se demande
+  // à la fonction de l'écran, il ne se devine pas** (16 décembre 2026) : un
+  // motif écrit ici attendait « un nombre puis une espace », et la suite
+  // tombait chaque fois que le jour visé était un premier du mois (« 1er »,
+  // la batterie du 16 décembre 2026 sur « le lundi 1er février 2027 »).
+  await page.getByRole("radio", { name: joursEnToutesLettres([jour]), exact: true }).check();
   // Un jour dans ses 14 jours demande sa demande écrite : il la coche, comme lui.
   const demande = page.getByText(/Je demande expressément/);
   if (await demande.count()) await demande.click();

@@ -17,6 +17,7 @@ import { exigerProprietaire } from "@/server/autorisation";
 import { abonnementDeLEntreprise, carteAPoser, enregistrerLAbonnement } from "@/server/repositories/abonnements";
 import { resilierEtRembourser } from "@/server/paiement/stripe";
 import { estRaisonDepart, texteDeDepart } from "@/lib/resiliation";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 // `relire` : la liste a changé sous ses yeux ; l'écran se recharge pour la montrer.
 export type EtatAcceptation = { erreur: string; relire?: boolean } | undefined;
@@ -73,6 +74,7 @@ export async function accepterDocumentsAction(
     versions: attendus.map((d) => `${d.type}@${d.version}`),
   });
 
+  declarerLEcriture();
   redirect(premiere ? await apresLaPremiereAcceptation() : "/");
 }
 
@@ -132,6 +134,7 @@ export async function refuserEtResilierAction(raison: string | null, texte: stri
 
   // Résilié : la lecture seule prend le relais (`etatDeLAcces`).
   await enregistrerLAbonnement(ctx, r.etat);
+  declarerLEcriture();
   logger.info("Nouvelles conditions refusées, abonnement résilié", {
     entrepriseId: ctx.entrepriseId,
     rembourseCentimes: r.rembourseCentimes,

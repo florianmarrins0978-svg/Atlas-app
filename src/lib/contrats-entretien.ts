@@ -1,8 +1,10 @@
 import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
-import { MOIS_LONGS } from "./mois";
-import { jourLisible } from "./jour";
-import { enCapitale } from "./chantier-etat";
+import { lireUnMontantAuCentime } from "./montant-ecrivable";
+import { enEuros } from "./euros";
+import { duJourAuJourEnEntier, jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
+import { nombreAccorde } from "./accord";
+import { enCapitale } from "./capitale";
 import { libelleNettoye } from "./prestations-entretien";
 
 /**
@@ -88,14 +90,9 @@ export function finDeLaPeriode(periode: PeriodeContrat): string {
   return dernierJourDuMois(moisDeLaPeriode(periode).at(-1) ?? moisDeDebut(periode.debut));
 }
 
-function jourEnLettres(iso: string): string {
-  const jour = Number(iso.slice(8, 10));
-  return `${jour === 1 ? "1er" : jour} ${MOIS_LONGS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
-}
-
-/** « Du 1er mars 2027 au 29 février 2028 » : ce que l'écran et le PDF écrivent. */
+/** « Du 1ᵉʳ mars 2027 au 29 février 2028 » : ce que l'écran et le PDF écrivent. */
 export function periodeEnLettres(periode: PeriodeContrat): string {
-  return `Du ${jourEnLettres(periode.debut)} au ${jourEnLettres(finDeLaPeriode(periode))}`;
+  return enCapitale(duJourAuJourEnEntier(periode.debut, finDeLaPeriode(periode)));
 }
 
 /** Combien de passages une prestation fait sur la période. */
@@ -156,6 +153,32 @@ export function mensualites(total: string, dureeMois: number): { nombre: number;
 }
 
 /**
+ * Ce que chaque formule de facturation fera, dit sous son choix.
+ *
+ * **« 1 factures de 45,00 € HT » pour un seul passage** (vu sur la photo du
+ * contrat le 19 décembre 2026) : l'écran écrivait le pluriel en dur dans trois
+ * phrases sur quatre. Les quatre passent désormais par l'accord de `accord.ts`.
+ */
+export const facturesDuContrat = {
+  /** Formule A : le total, en autant de mensualités que de mois. */
+  chaqueMois(totalHt: string, mensuel: { nombre: number; montant: string; derniere: string }): string {
+    if (new Decimal(totalHt).isZero()) return "Rien à facturer.";
+    if (mensuel.montant === mensuel.derniere) {
+      return `${nombreAccorde(mensuel.nombre, "facture", "factures")} de ${enEuros(mensuel.montant)} HT, le 1ᵉʳ de chaque mois.`;
+    }
+    return `${nombreAccorde(mensuel.nombre - 1, "facture", "factures")} de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1ᵉʳ de chaque mois.`;
+  },
+  /** Formule B : une facture par passage, à son prix. */
+  apresChaquePassage(montants: readonly string[]): string {
+    if (montants.length === 0) return "Rien à facturer.";
+    const nombres = montants.map(Number);
+    const [min, max] = [Math.min(...nombres), Math.max(...nombres)];
+    if (min === max) return `${nombreAccorde(montants.length, "facture", "factures")} de ${enEuros(montants[0])} HT, le jour du compte rendu.`;
+    return `${nombreAccorde(montants.length, "facture", "factures")}, de ${enEuros(String(min))} à ${enEuros(String(max))} HT, le jour du compte rendu.`;
+  },
+};
+
+/**
  * Le jour où les passages d'un mois arrivent dans « Sans date » : le 20 du
  * mois d'AVANT. Sa réponse du 26 septembre 2026 : le 1er, ceux de la
  * première semaine arrivaient le jour même, sans qu'il ait pu l'organiser.
@@ -201,7 +224,7 @@ export function ligneDuPassage(
   const p = lu ? prestations[lu.prestation] : undefined;
   if (!lu || !p || p.prixPassageHt === null) return null;
   const quand = jour
-    ? `passage du ${jourEnLettres(jour)}`
+    ? `passage du ${jourDeLettre(jour)}`
     : `passage ${deOuD(MOIS_LONGS[lu.mois - 1])} ${lu.annee}`;
   return { libelle: `${p.libelle}, ${quand}`, prixUnitaireHt: p.prixPassageHt };
 }
@@ -276,6 +299,23 @@ export type ContratRelu = {
 };
 
 /**
+ * Le prix d'un passage tapé, à deux décimales, `null` s'il reste à chiffrer,
+ * ou la phrase qui dit pourquoi il ne s'écrit pas.
+ *
+ * **Par la règle de toute case** (`lireUnMontantAuCentime`), sa demande du
+ * 17 décembre 2026 : *« Huit autres écrans acceptent encore un prix
+ * négatif »*. « -50 » se disait « ne se lit pas » et restait dans la case ;
+ * l'écran s'en sert pour remettre le dernier prix lisible (`ContratClient`).
+ */
+export function prixDuPassage(
+  brut: string | null,
+  libelle: string
+): { ok: true; prix: string | null } | { ok: false; refus: string } {
+  const lu = lireUnMontantAuCentime(brut ?? "", `le prix de « ${libelle} »`);
+  return lu.ok ? { ok: true, prix: lu.montant } : { ok: false, refus: lu.raison };
+}
+
+/**
  * Relit ce que l'écran envoie, et le REFUSE en le disant plutôt que de le
  * corriger en silence. Un brouillon peut porter des prix à chiffrer ; un
  * contrat qu'on envoie, non (`pretAPartir`).
@@ -304,20 +344,14 @@ export function relireContrat(saisi: ContratSaisi): { ok: true; contrat: Contrat
     if (!Number.isInteger(brute.foisParMois) || brute.foisParMois < 1 || brute.foisParMois > MAX_PASSAGES_PAR_MOIS) {
       return { ok: false, refus: `« ${libelle} » : de 1 à ${MAX_PASSAGES_PAR_MOIS} passages par mois.` };
     }
-    let prix: string | null = null;
-    if (brute.prixPassageHt !== null && String(brute.prixPassageHt).trim() !== "") {
-      const lu = chiffreCanonique(brute.prixPassageHt);
-      if (lu === null || new Decimal(lu).isNegative()) {
-        return { ok: false, refus: `Le prix de « ${libelle} » ne se lit pas.` };
-      }
-      prix = new Decimal(lu).toFixed(2);
-    }
+    const prix = prixDuPassage(brute.prixPassageHt, libelle);
+    if (!prix.ok) return prix;
     prestations.push({
       libelle,
       famille: libelleNettoye(brute.famille ?? null),
       mois,
       foisParMois: brute.foisParMois,
-      prixPassageHt: prix,
+      prixPassageHt: prix.prix,
     });
   }
   return {

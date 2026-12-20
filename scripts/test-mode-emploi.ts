@@ -115,6 +115,58 @@ function codeDeSrc(): [string, string][] {
   return cacheSrc;
 }
 
+// --- Chaque écran a sa fiche ------------------------------------------------
+//
+// **Sa demande du 15 décembre 2026 :** *« je pense que l'assistant n'est pas
+// au fait de toutes les nouvelles tâches qu'un utilisateur peut faire […] si
+// un utilisateur a la moindre question, il doit pouvoir se retourner sur
+// lui »*. Vingt écrans arrivés en un mois (le comptable, la banque, les
+// véhicules, le crédit d'impôt) n'avaient aucune fiche : rien ne liait un écran
+// neuf à ce que l'assistant récite, et chaque session l'oubliait de bonne foi.
+//
+// Un écran est COUVERT quand une fiche cite, en `source` ou dans `ailleurs`,
+// un fichier de son dossier, sa page, ou un fichier que sa page importe
+// directement. Le dernier cas compte les composants de `src/components/` que
+// la page monte : c'est là que vivent bien des gestes.
+
+/** Ce que ces écrans sont, et pourquoi l'assistant n'a rien à en dire. */
+const ECRANS_SANS_FICHE: { prefixe: string; raison: string }[] = [
+  { prefixe: "src/app/design", raison: "les maquettes du dépôt, qu'aucun artisan n'ouvre" },
+  { prefixe: "src/app/reglages/idees-recues", raison: "la page de l'éditeur de Cause, introuvable pour tout autre compte" },
+  { prefixe: "src/app/chantiers/[id]/note-vocale", raison: "une ancienne adresse qui renvoie à la fiche du client, où l'on dicte" },
+];
+
+function resoudreImport(depuis: string, specification: string): string | null {
+  let base: string;
+  if (specification.startsWith("@/")) base = path.join("src", specification.slice(2));
+  else if (specification.startsWith(".")) base = path.join(path.dirname(depuis), specification);
+  else return null;
+  for (const candidat of [base, `${base}.tsx`, `${base}.ts`, path.join(base, "index.tsx"), path.join(base, "index.ts")]) {
+    if (/\.tsx?$/.test(candidat) && existsSync(path.join(RACINE, candidat))) return candidat;
+  }
+  return null;
+}
+
+/** Les dossiers d'écran qu'aucune fiche ne cite, hors des exceptions déclarées. */
+function ecransSansFiche(fiches: FicheModeEmploi[]): string[] {
+  const sources = new Set(fiches.flatMap((f) => [f.source, ...(f.ailleurs ?? []).map((a) => a.source)]));
+  const dossiersCites = new Set([...sources].map((s) => path.dirname(s)));
+  const pages = (readdirSync(path.join(RACINE, "src", "app"), { recursive: true }) as string[])
+    .filter((f) => path.basename(f) === "page.tsx")
+    .map((f) => path.join("src", "app", f));
+  return pages
+    .filter((page) => {
+      const dossier = path.dirname(page);
+      if (ECRANS_SANS_FICHE.some((e) => dossier === e.prefixe || dossier.startsWith(`${e.prefixe}${path.sep}`))) return false;
+      if (dossiersCites.has(dossier)) return false;
+      const code = readFileSync(path.join(RACINE, page), "utf8");
+      const importes = [...code.matchAll(/from\s+"([^"]+)"/g)].map((m) => resoudreImport(page, m[1]));
+      return !importes.some((i) => i !== null && sources.has(i));
+    })
+    .map((page) => path.dirname(page))
+    .sort();
+}
+
 async function main() {
   await test("Chaque fiche prouve son geste contre son fichier source", () => {
     const defauts = FICHES_MODE_EMPLOI.flatMap((f) => defautsDeLaFiche(f).map((d) => `${f.id} : ${d}`));
@@ -146,6 +198,31 @@ async function main() {
       source: "src/app/EcranQuiNExistePas.tsx",
     };
     assert.equal(defautsDeLaFiche(orpheline).length, 1);
+  });
+
+  await test("Chaque écran de l'application a au moins une fiche (sa demande du 15 décembre 2026)", () => {
+    const orphelins = ecransSansFiche(FICHES_MODE_EMPLOI);
+    assert.deepEqual(
+      orphelins,
+      [],
+      `L'assistant ne sait rien de ces écrans. Écrivez leur fiche dans src/lib/fiches-mode-emploi/, ou, si aucun artisan ` +
+        `n'y va, déclarez-les dans ECRANS_SANS_FICHE avec leur raison :\n${orphelins.join("\n")}`
+    );
+  });
+
+  await test("Le contrôle sait échouer : sans fiches, les écrans sont signalés, et les exceptions non", () => {
+    const orphelins = ecransSansFiche([]);
+    for (const ecran of ["reglages/banque", "termines/comptable", "planning"]) {
+      assert.ok(orphelins.includes(path.join("src", "app", ...ecran.split("/"))), `${ecran} sans fiche doit être signalé`);
+    }
+    assert.ok(!orphelins.some((o) => o.startsWith(path.join("src", "app", "design"))), "une exception déclarée ne se signale pas");
+  });
+
+  await test("Chaque exception d'écran sans fiche désigne un écran qui existe, avec sa raison", () => {
+    for (const e of ECRANS_SANS_FICHE) {
+      assert.ok(existsSync(path.join(RACINE, e.prefixe)), `${e.prefixe} n'existe plus : retirez l'exception`);
+      assert.ok(e.raison.trim().length > 15, `${e.prefixe} : une exception sans raison est une dette`);
+    }
   });
 
   await test("Aucun identifiant en double", () => {

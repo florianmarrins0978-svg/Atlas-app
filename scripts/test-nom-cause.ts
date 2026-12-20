@@ -121,4 +121,6 @@ const JOUR_ESSAI = new Date("2026-12-06T12:00:00Z");
 assert.equal(nomFichierSauvegarde("Cause", JOUR_ESSAI), "cause-2026-12-06.zip", "sa sauvegarde ne dit pas Cause une fois");
 assert.equal(nomFichierSauvegarde("Eden Nature", JOUR_ESSAI), "cause-eden-nature-2026-12-06.zip", "la sauvegarde d'un autre artisan ne dit pas Cause");
 assert.equal(nomFichierSauvegarde("Cause Paysage", JOUR_ESSAI), "cause-paysage-2026-12-06.zip", "le nom de l'appli se répète");
+// Le jour du patron : à 0 h 30 le 1er janvier chez lui, Greenwich dit encore le 31.
+assert.equal(nomFichierSauvegarde("Cause", new Date("2026-12-31T23:30:00Z")), "cause-2027-01-01.zip", "la sauvegarde porte le jour de Greenwich");
 console.log("✅ La sauvegarde s'appelle « cause-… », et la marque ne se répète pas");
