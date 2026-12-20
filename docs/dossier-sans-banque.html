@@ -92,7 +92,7 @@
 <tr>
 <td>chez elle, le dossier en cours</td>
 <td>ventes émises pendant le dossier oui (« 3 factures. ») ; <strong>achats non</strong> (« Aucune pièce pour l'instant. » : sa rangée ne lit que les lignes de banque) ; <strong>factures d'avant payées pendant non</strong></td>
-<td><code>rangsDuDossierEnCours</code>, <code>lireLeDossier</code> (<code>acces-comptables.ts</code>) ; vu à l'écran, figé le 20 décembre</td>
+<td><code>rangsDuDossierEnCours</code>, <code>dossierEnCoursDuClient</code> (<code>acces-comptables.ts</code>) ; vu à l'écran, figé le 20 décembre</td>
 </tr>
 </tbody></table></div>
 <p>Pourquoi : un achat n'entre au dossier que par la ligne de banque à laquelle son ticket est relié (<code>lignesDuDossier</code>, puis <code>pourLeDossier</code>). Un ticket seul n'a pas de chemin. Et un achat de Ma TVA ne sait pas comment il a été payé : la table <code>achats_tva</code> n'a aucun moyen de paiement.</p>

@@ -44,6 +44,18 @@ const GESTES = `
       bascule.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
     }
   }, true);
+  // La feuille d'un achat s'ouvre sous la tête de la planche, pas par-dessus :
+  // les étapes restent à portée du doigt. pansement assumé : le même calage vit
+  // dans trois autres planches ; il remonte dans le composeur commun
+  // (scripts/planche-figee/composer.mjs) au prochain lot de niveau 2, TODO.md.
+  const tete = document.querySelector(".planche-tete");
+  const caler = () => document.querySelectorAll("[data-planche] .fixed.inset-0.z-40").forEach((o) => {
+    o.style.top = tete.offsetHeight + "px";
+    const f = o.querySelector(".atlas-feuille");
+    if (f) f.style.maxHeight = "100%";
+  });
+  caler();
+  addEventListener("resize", caler);
 })();
 `;
 

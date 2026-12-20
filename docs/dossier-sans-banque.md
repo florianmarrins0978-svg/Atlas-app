@@ -24,7 +24,7 @@ banque, une facture de 1 200 € payée par chèque, un ticket Leroy Merlin de
 | son chèque noté | oui : FEC (BQ, 5112 contre 411, la TVA passe de 44574 à 44571) | la mesure, §705 |
 | le ticket saisi dans Ma TVA | **non** : ni au FEC, ni à l'onglet Achats (son en-tête seul), ni au PDF | la mesure |
 | son écran « Pour mon comptable » | **non** : sans ligne de banque, le dossier en cours est remplacé par « Aucune banque reliée », et « Voir le dossier » n'existe pas (seul « Arrêter mon dossier ici » mène à l'aperçu) | `DossierEnCours.tsx:127` et `:159`, `ArretDuDossier.tsx` ; vu à l'écran, figé le 20 décembre |
-| chez elle, le dossier en cours | ventes émises pendant le dossier oui (« 3 factures. ») ; **achats non** (« Aucune pièce pour l'instant. » : sa rangée ne lit que les lignes de banque) ; **factures d'avant payées pendant non** | `rangsDuDossierEnCours`, `lireLeDossier` (`acces-comptables.ts`) ; vu à l'écran, figé le 20 décembre |
+| chez elle, le dossier en cours | ventes émises pendant le dossier oui (« 3 factures. ») ; **achats non** (« Aucune pièce pour l'instant. » : sa rangée ne lit que les lignes de banque) ; **factures d'avant payées pendant non** | `rangsDuDossierEnCours`, `dossierEnCoursDuClient` (`acces-comptables.ts`) ; vu à l'écran, figé le 20 décembre |
 
 Pourquoi : un achat n'entre au dossier que par la ligne de banque à laquelle
 son ticket est relié (`lignesDuDossier`, puis `pourLeDossier`). Un ticket seul

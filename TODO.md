@@ -1,15 +1,16 @@
 # Prochaines tâches
 
-## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : À LUI DE TRANCHER, PUIS PLANCHE, PUIS CODE
+## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
-`docs/dossier-sans-banque.md`. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »*
+`docs/dossier-sans-banque.md`. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »* La planche : `appli/soignee/dossier-sans-banque.html`.
 
 | | |
 |---|---|
 | mesuré le 20 décembre | sans banque, la vente et son chèque noté entrent au dossier (FEC VT et BQ) ; **le ticket saisi dans Ma TVA n'entre nulle part** (ni FEC, ni onglet Achats, ni PDF) : un achat n'a de chemin que par sa ligne de banque |
-| lu, pas vu à l'écran | « Pour mon comptable » remplace tout le dossier en cours par « Aucune banque reliée » (`DossierEnCours.tsx`) ; chez sa comptable, la rangée Achats ne lit que la banque, et Ventes jette les factures d'avant payées pendant le dossier |
-| à lui | A (« Payé en espèces ? » seul, la dette au fournisseur reste ouverte jusqu'à la banque ou au relevé de sa comptable), recommandée, ou B (« Payé comment ? » à chaque ticket) ; le serveur de développement pour figer son écran et poser la planche |
+| vu à l'écran, figé le 20 décembre | « Pour mon comptable » remplace tout le dossier en cours par « Aucune banque reliée », sans « Voir le dossier » (`DossierEnCours.tsx`, `ArretDuDossier.tsx`) ; chez sa comptable, « Achats et frais » dit « Aucune pièce pour l'instant. » et Ventes compte ses factures ; Ventes jette les factures d'avant payées pendant le dossier (lu, pas vu : le compte d'essai n'en a pas) |
+| à lui, sur la planche | A (« Payé en espèces » seul, la dette au fournisseur reste ouverte jusqu'à la banque ou au relevé de sa comptable), recommandée, ou B (« Payé par » à chaque ticket) ; l'écran proposé, chez lui et chez elle |
 | à coder ensuite (niveau 3) | la pièce seule source de l'achat, la banque ne fait que la payer (401 contre 512), comme les ventes depuis §705 ; une ligne reliée à un ticket déjà au FEC d'un dossier arrêté n'écrit jamais la charge une seconde fois (le même critère que le règlement retiré, §740) |
+| pansement assumé, à remonter au prochain lot de niveau 2 | la feuille figée s'ouvre sous la tête de la planche : le même calage vit dans `appli/scripts/dossier-sans-banque/composer.mjs`, `autoliquidation`, `duree-sans-noir` et `notifications-telephone` ; il remonte dans `scripts/planche-figee/composer.mjs`, et les copies partent (le niveau 2 joue toutes les suites base : pas tant qu'il a dit « pas de batterie ») |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
 

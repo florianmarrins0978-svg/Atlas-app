@@ -54,6 +54,16 @@ const GESTES = `
     peindre();
   }, true);
   peindre();
+  // La feuille s'ouvre sous l'en-tête de la planche, pas par-dessus : ses deux
+  // étapes restent à portée du doigt.
+  const tete = document.querySelector(".planche-tete");
+  const caler = () => document.querySelectorAll("[data-planche] .fixed.inset-0.z-40").forEach((o) => {
+    o.style.top = tete.offsetHeight + "px";
+    const f = o.querySelector(".atlas-feuille");
+    if (f) f.style.maxHeight = "100%";
+  });
+  caler();
+  addEventListener("resize", caler);
 })();
 `;
 
