@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La batterie commune des trois lots : les acomptes, la photo d'un devis, les petits défauts</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-batterie-commune-des-trois-lots--les-acomptes-la-photo-dun-devis-les-petits-défauts">La batterie commune des trois lots : les acomptes, la photo d'un devis, les petits défauts</h1>
+<p>Le 20 décembre 2026, sur la branche <code>claude/upbeat-allen-64a5tk</code>. Trois lots réunis pour une seule batterie, à ta demande : celui de « Correction facture » (les acomptes : <code>docs/lot-acompte-coche.md</code>, <code>docs/lot-solde-en-tuiles.md</code>, <code>docs/lot-acomptes-notes.md</code>, <code>docs/lot-acquittee-brouillon.md</code>, <code>docs/lot-acomptes-quatrieme-et-plafond.md</code>), celui de « <em>5</em> » (la photo d'un devis : <code>docs/lot-photo-d-un-devis.md</code>) et le mien (les petits défauts et le prix négatif : <code>docs/lot-petits-defauts.md</code>, <code>docs/lot-prix-negatif-autres-ecrans.md</code>, <code>docs/lot-prix-negatif-devis.md</code>, <code>docs/lot-exemples-pales.md</code>). Ce document dit ce que la rencontre a demandé, ce que la revue a trouvé, ce qui a été trouvé en cherchant, et la batterie.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>prendre « Correction facture »</td>
+<td>fait : <code>c2e2abede</code>, sa dernière poussée, est dans la branche ; la session a dit que rien d'autre n'était à prendre</td>
+<td><code>git log HEAD..origin/claude/tender-goodall-sskicv --oneline</code> : 0 commit</td>
+</tr>
+<tr>
+<td>prendre « <em>5</em> »</td>
+<td>fait : <code>3e8da6d7e</code> est dans la branche ; rien d'autre à prendre</td>
+<td><code>git log HEAD..origin/claude/awesome-keller-rn6vzc --oneline</code> : 0 commit</td>
+</tr>
+<tr>
+<td>la migration 0237 prise deux fois</td>
+<td>celle du total d'un achat devient 0240 ; celle des acomptes garde 0237 (jamais passée sur sa base)</td>
+<td><code>drizzle/0240_total_d_un_achat_jamais_negatif.sql</code> ; <code>scripts/test-numeros-migrations.ts</code></td>
+</tr>
+<tr>
+<td>les § pris deux fois</td>
+<td>§729 et §730 des acomptes deviennent §734 et §735 ; §727 de la photo devient §736 ; remis dans l'ordre des numéros</td>
+<td><code>grep -n '^## §73' ARCHITECTURE.md</code></td>
+</tr>
+<tr>
+<td>l'acompte noté lisait son montant par <code>montantLu</code>, qui taisait le signe</td>
+<td>il passe par <code>montantRecuAEcrire</code>, la règle de ses cinq autres portes</td>
+<td><code>src/server/repositories/paiements-facture.ts:951</code> ; <code>test-acomptes-notes-db</code></td>
+</tr>
+<tr>
+<td>« 1,50 € notés » et « Les 1,50 € en trop restent » s'écrivaient chacun à part</td>
+<td>une seule écriture accordée (<code>sommeNotee</code>, <code>enTropARegler</code>)</td>
+<td><code>src/lib/rapprochement-bancaire.ts</code> ; <code>src/lib/virement-en-mots.ts</code> ; <code>test-virement-en-mots</code>, <code>test-rapprochement-bancaire</code></td>
+</tr>
+<tr>
+<td>l'année ou le mois d'un instant lu en temps universel</td>
+<td>se lit chez toi (<code>moisDuPatron</code>), en base aussi (0241) : l'échéance de conservation d'une pièce du 1er janvier à 0 h 30 reculait d'un an</td>
+<td><code>src/lib/jour.ts</code> ; <code>drizzle/0241_echeance_au_jour_du_patron.sql</code> ; <code>test-conservation</code>, <code>test-fermeture-compte-db</code></td>
+</tr>
+<tr>
+<td>la revue indépendante : 10 trouvailles</td>
+<td>10 vraies, 10 corrigées</td>
+<td>la section « La revue indépendante »</td>
+</tr>
+<tr>
+<td>trouvé en cherchant le même défaut : 4</td>
+<td>4 corrigés, chacun vu rouge puis vert</td>
+<td>la section « Trouvé en corrigeant »</td>
+</tr>
+<tr>
+<td>la batterie</td>
+<td>voir « La batterie »</td>
+<td><code>npm run verifier:avant-livraison</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><code>trimestreCourant</code> (<code>src/server/trimestre.ts</code>), sans appelant dans <code>src</code>, et son cas dans <code>scripts/test-factures.ts</code> : il était corrigé et testé au lieu d'être retiré.</li>
+<li>Trois copies de « l'année se tait si c'est celle d'aujourd'hui » (<code>src/lib/idees.ts</code>, <code>src/lib/ma-banque-en-mots.ts</code>, <code>src/app/termines/retours/ListeDesRetours.tsx</code>), remplacées par <code>anneeSiAutre</code>.</li>
+<li>Cinq lectures de l'année ou du mois par <code>jourIso(…).slice(0, 4)</code> ou <code>.slice(0, 7)</code>, remplacées par <code>moisDuPatron</code> ou <code>moisEnCours</code>.</li>
+<li>Deux copies de <code>joursEntre</code> (<code>pour-mon-comptable.ts</code>, <code>vehicules.ts</code>) et deux écarts écrits à la main (<code>echeanceProche</code>, <code>refusDeLAbsence</code>).</li>
+<li><code>estJourReel</code> (<code>vehicules.ts</code>), <code>dateVraie</code> (<code>jours-d-ecole.ts</code>), le contrôle à la main de <code>attestation-lue.ts</code>, celui de <code>calendrier-ecole-lu.ts</code>, et <code>EST_UN_JOUR</code> (<code>absences-equipe.ts</code>) : une seule règle, <code>estUnJourValide</code>, déplacée du planning vers <code>src/lib/jour.ts</code>.</li>
+<li>Dans <code>test-agent-gestes</code>, le commentaire qui obligeait le cas des moyens de paiement à grouper ses deux propositions pour rester sous le plafond.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le compteur des numéros lit l'heure réelle, pas la date de la pièce.</strong> J'avais d'abord fait suivre au numéro la date de la pièce. La passe des suites de la revue l'a fait tomber : une pièce datée de l'an dernier (seules les suites en posent) faisait repartir le compteur, et la suivante reprenait un numéro déjà pris (<code>test-franchise-plafond-db</code>, <code>test-mon-annee-db</code>, rouges sur « factures_entreprise_numero_uk »). Le compteur ne fait qu'avancer : il lit l'heure réelle, chez toi (<code>src/server/repositories/factures.ts</code>, <code>attribuerNumero</code>). Les suites fixent l'heure par le dernier paramètre.</li>
+<li><strong>Le limiteur de <code>test-agent-gestes</code></strong> : <code>TODO.md</code> proposait une entreprise par domaine de gestes. Un limiteur neuf par cas tient le même but (le budget ne dépend plus du nombre de cas) sans réécrire les trente-sept cas, par la porte que le limiteur réserve aux suites (<code>_forcerMagasinPourTests</code>).</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>Prend correction facture le <em>5 </em> avec toi et joue une batterie pour vous 3 n'oubliez rien ! Je veux une batterie</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot (les trois lots et la rencontre)</td>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>506</td>
+</tr>
+<tr>
+<td>migrations du lot</td>
+<td><code>git diff --name-only origin/main...HEAD -- drizzle | grep -c '\.sql$'</code></td>
+<td>5 (0237, 0238 et 0239 des acomptes, 0240 du total d'un achat, 0241 de l'échéance de conservation)</td>
+</tr>
+<tr>
+<td>documents de lot touchés</td>
+<td><code>git diff --name-only origin/main...HEAD | grep -cE '^docs/lot-[^/]+\.md$'</code></td>
+<td>13 (ce document compris)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>94</td>
+</tr>
+<tr>
+<td>lectures UTC de l'année ou du mois dans <code>src</code>, relues une à une</td>
+<td><code>git grep -nE '\.getUTC(FullYear|Month)\(\)' -- src | wc -l</code></td>
+<td>21 (aucune sur un instant : des jours posés à minuit ou à midi UTC, une période Stripe, un écart entre deux instants)</td>
+</tr>
+<tr>
+<td>lectures de l'année ou du mois d'un instant hors de chez toi</td>
+<td><code>git grep -nE '(\b(maintenant|aujourdHui|instant|depuis)|new Date\(\))\.getUTC(FullYear|Month)\(\)' -- src | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>lectures à l'heure du serveur qui restent, chacune avec sa raison</td>
+<td><code>git grep -nE '\.get(FullYear|Month)\(\)' -- src | wc -l</code></td>
+<td>4 (trois fichiers : <code>archive-zip.ts</code>, l'heure locale que le format ZIP demande ; <code>fiche-securite.ts</code> et <code>dossiers-arrosage.ts</code>, N ans ajoutés à un instant)</td>
+</tr>
+<tr>
+<td>appels de <code>moisDuPatron</code></td>
+<td><code>git grep -n 'moisDuPatron(' -- src | grep -v '^src/lib/jour.ts' | wc -l</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>appels de <code>anneeSiAutre</code></td>
+<td><code>git grep -n 'anneeSiAutre(' -- src | grep -v '^src/lib/jour.ts' | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>écritures de <code>jourLisible</code> (dont l'année se lit maintenant chez toi)</td>
+<td><code>git grep -n 'jourLisible(' -- src | wc -l</code></td>
+<td>43</td>
+</tr>
+<tr>
+<td>portes de <code>montantRecuAEcrire</code></td>
+<td><code>git grep -n 'montantRecuAEcrire(' -- src/server | wc -l</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>appels de <code>joursEntre</code></td>
+<td><code>git grep -n 'joursEntre(' -- src | grep -v '^src/lib/jour.ts' | wc -l</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>appels de <code>estUnJourValide</code></td>
+<td><code>git grep -n 'estUnJourValide(' -- src | grep -v '^src/lib/jour.ts' | wc -l</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>contrôles « un jour qui existe » écrits à la main qui restent</td>
+<td><code>git grep -nE 'toISOString\(\)\.slice\(0, ?10\) === ' -- src | wc -l</code></td>
+<td>1 (<code>estUnJourValide</code> elle-même)</td>
+</tr>
+<tr>
+<td>confirmations de <code>test-agent-gestes</code></td>
+<td><code>grep -c 'await confirmer(' scripts/test-agent-gestes.ts</code></td>
+<td>31 (au-dessus des 30 par minute du limiteur)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>l'année ou le mois d'un instant par <code>moisDuPatron</code> (conservation, période de TVA, crédits d'IA, franchise, services à la personne, Mon année, diagnostic, Mes données, l'exemple du numéro, Terminés)</td>
+<td><code>git grep -nE '\.getUTC(FullYear|Month)\(\)' -- src</code> : 21, relues ; <code>git grep -nE 'jourIso\([^)]*\)\)?\.slice\(0, ?[47]\)' -- src</code> : 0</td>
+<td><code>git grep -n 'moisDuPatron(' -- src</code> : 13 appels</td>
+<td><code>npx tsx scripts/test-jour-du-patron.ts</code>, <code>test-conservation</code>, <code>test-periode-tva</code>, <code>test-credits-ia</code>, <code>test-fermeture-compte-db</code> (rouges avant, verts après) ; la passe des 108 suites base qui importent les fichiers touchés (<code>passe-revue.sh</code>) : 106 vertes, les 2 rouges corrigés (la ligne suivante)</td>
+</tr>
+<tr>
+<td>le numéro des factures, avoirs et devis lu chez toi, sur l'heure réelle</td>
+<td><code>git grep -nE '\.get(FullYear|Month)\(\)' -- src</code> : 4, à l'heure du serveur avec leur raison</td>
+<td><code>git grep -nE 'attribuerNumero(Facture|Devis)?\(' -- src</code> : 8 lignes, 3 définitions et 5 appels</td>
+<td><code>npx tsx scripts/test-numero-documents-db.ts</code> (le 1er janvier à 0 h 30 : rouge, puis vert) ; <code>test-franchise-plafond-db</code>, <code>test-mon-annee-db</code> (rouges sur la date de la pièce, verts sur l'heure réelle, rejoués deux fois) ; <code>test-avoirs-db</code></td>
+</tr>
+<tr>
+<td>la migration 0241 (<code>echeance_de_conservation</code> au fuseau de Paris)</td>
+<td><code>grep -n -i 'extract(year' drizzle/*.sql</code> : la seule en temps universel était celle de 0210, que 0241 remplace</td>
+<td><code>grep -rn 'echeance_de_conservation' drizzle/ src/</code> : 5</td>
+<td><code>npx tsx scripts/test-fermeture-compte-db.ts</code> (la base dit 2038-12-31 pour le 31 décembre 23 h 30 UTC) ; pas vérifié : le fuseau des sessions de ta base (la ligne « ce qu'elle n'a pas pu vérifier »)</td>
+</tr>
+<tr>
+<td><code>anneeSiAutre</code> (l'année qui se tait)</td>
+<td><code>git grep -n 'getUTCFullYear' -- src/lib/jour.ts src/lib/idees.ts src/lib/ma-banque-en-mots.ts src/app/termines/retours</code> : 0</td>
+<td><code>git grep -n 'jourLisible(' -- src</code> : 43 ; <code>anneeSiAutre(</code> : 3</td>
+<td><code>npx tsx scripts/test-jours-sur-deux-lignes.ts</code> (rouge « 5 janvier 2027 », puis vert) ; <code>test-idees</code>, <code>test-ma-banque-en-mots</code></td>
+</tr>
+<tr>
+<td>la case « Noter un acompte » refuse « -50 » et reprend sa valeur (<code>useCaseQuiRefuse</code>, <code>champChiffreProps</code>)</td>
+<td><code>git grep -n 'onChange={(montant) =&gt; set' -- src/app</code> : 0 (la forme de la case d'avant)</td>
+<td><code>git grep -n 'useCaseQuiRefuse(' -- src</code></td>
+<td><code>npm run test:e2e -- --seulement "test-acomptes-notes-e2e"</code> (rouge « '-50' !== '480' », puis vert) ; <code>npx tsx scripts/test-chiffre-dans-la-case.ts</code></td>
+</tr>
+<tr>
+<td>les jours perdus d'un changement de formule, au jour de chez toi (<code>joursEntre</code>)</td>
+<td><code>git grep -nE '86_?400_?000' -- src/lib</code> : relues ; quatre copies de l'écart fondues</td>
+<td><code>git grep -n 'joursEntre(' -- src</code> : 6</td>
+<td><code>npx tsx scripts/test-changement-de-formule.ts</code> (rouge « 20 !== 19 », puis vert) ; <code>test-pour-mon-comptable</code>, <code>test-vehicules</code>, <code>test-absences-equipe</code></td>
+</tr>
+<tr>
+<td><code>estUnJourValide</code> dans <code>jour.ts</code>, cinq copies retirées</td>
+<td><code>git grep -nE 'toISOString\(\)\.slice\(0, ?10\) === ' -- src</code> : 1 (elle-même)</td>
+<td><code>git grep -n 'estUnJourValide(' -- src</code> : 20 appels</td>
+<td><code>npx tsx scripts/test-vehicules.ts</code>, <code>test-attestation-lue</code>, <code>test-absences-equipe</code> (rouges sur « 2026-13-01 » : deux levaient, une absence passait pour trop longue ; verts après) ; <code>test-jours-d-ecole</code>, <code>test-calendrier-ecole-lu</code>, <code>test-planning-jour</code> ; la passe des suites qui importent ces fichiers (<code>passe-jours.sh</code>)</td>
+</tr>
+<tr>
+<td>un limiteur neuf par cas dans <code>test-agent-gestes</code></td>
+<td><code>git grep -n "_forcerMagasinPourTests" -- scripts</code> : les suites du seuil seules</td>
+<td><code>grep -c 'await confirmer(' scripts/test-agent-gestes.ts</code> : 31</td>
+<td><code>npx tsx scripts/test-agent-gestes.ts</code> (rouge « Trop de tentatives » dans la passe, vert après)</td>
+</tr>
+<tr>
+<td><code>montantLu</code> remplacé par <code>montantRecuAEcrire</code> pour l'acompte noté</td>
+<td><code>git grep -n 'montantLu\b' -- src</code> : 0</td>
+<td><code>git grep -n 'montantRecuAEcrire(' -- src/server</code> : 5</td>
+<td><code>npx tsx scripts/test-acomptes-notes-db.ts</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-banque-db</code></td>
+</tr>
+<tr>
+<td><code>sommeNotee</code> et <code>enTropARegler</code></td>
+<td><code>git grep -nE 'en trop restent|\} notés' -- src</code> : relu, aucune écriture à la main</td>
+<td><code>git grep -nE 'sommeNotee\(|enTropARegler\(' -- src</code> : 6</td>
+<td><code>npx tsx scripts/test-virement-en-mots.ts</code> (28 sur 28), <code>test-rapprochement-bancaire</code> (18 sur 18), <code>test-accord</code></td>
+</tr>
+<tr>
+<td><code>trimestreCourant</code> retiré</td>
+<td><code>git grep -n -w trimestreCourant</code> : 0</td>
+<td>aucun appelant dans <code>src</code> (<code>git grep -n -w trimestreCourant origin/main -- src</code>)</td>
+<td><code>npx tsx scripts/test-factures.ts</code> ; <code>npx tsx scripts/test-pas-de-code-mort.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Faite par le skill <code>revue-des-oublis</code> sur les quatre commits de la rencontre (<code>155d4bce5</code>, <code>e59270b5d</code>, <code>d602ef593</code>, <code>5aed41eeb</code>), avant les corrections ci-dessous.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut que <code>moisDuPatron</code> : <code>git grep -nE '\b(maintenant|aujourdHui|instant|depuis)\.get(UTC)?(FullYear|Month)\(\)' -- src</code></td>
+<td>1. le numéro des factures, avoirs et devis lit l'année et le mois à l'heure du processus (<code>factures.ts:167</code>, <code>:2547</code>, <code>devis.ts:58</code>)</td>
+<td>corrigé : <code>moisDuPatron</code> dans <code>attribuerNumero</code>, <code>numeroSansLePrendre</code>, <code>attribuerNumeroDevis</code>, sur l'heure réelle (« Ce qui a été fait autrement ») ; <code>npx tsx scripts/test-numero-documents-db.ts</code>, rouge puis vert</td>
+</tr>
+<tr>
+<td>la case de l'acompte noté : <code>grep -n 'useCaseQuiRefuse|lireUnMontantTape' src/app/planning/AcomptesDuChantier.tsx</code></td>
+<td>2. « -50 » reste affiché dans « Noter un acompte » et n'est refusé qu'au toucher d'une tuile</td>
+<td>corrigé : <code>AcomptesDuChantier.tsx</code> emploie <code>useCaseQuiRefuse</code> (<code>champChiffreProps</code>) et éteint les tuiles ; <code>test-acomptes-notes-e2e</code>, cas « un montant négatif », rouge puis vert</td>
+</tr>
+<tr>
+<td>le document du lot : <code>ls docs/batterie-commune-20-decembre.md</code>, <code>node scripts/verifier-memoire.mjs</code></td>
+<td>3. le renvoi de <code>CHANGELOG.md:11</code> et <code>ARCHITECTURE.md</code> pointe dans le vide ; le nom ne répond pas à <code>MOTIF_DOCUMENT</code></td>
+<td>corrigé : ce document, <code>docs/lot-batterie-commune-20-decembre.md</code> ; les deux renvois changés (<code>grep -n 'batterie-commune-20' CHANGELOG.md ARCHITECTURE.md</code>)</td>
+</tr>
+<tr>
+<td><code>src/lib/jour.ts:66</code>, <code>:221</code> lus</td>
+<td>4. <code>jourLisible</code> et <code>joursSurDeuxLignes</code> lisent l'année d'aujourd'hui en temps universel</td>
+<td>corrigé : <code>anneeSiAutre</code>, lue par <code>moisDuPatron</code> ; <code>test-jours-sur-deux-lignes</code>, rouge « 5 janvier 2027 » puis vert</td>
+</tr>
+<tr>
+<td>la garde : <code>scripts/test-jour-du-patron.ts:200</code> lu</td>
+<td>5. la garde visait trois noms et les seules lectures UTC : elle comptait 0 quand 12 lignes lisaient hors de chez toi</td>
+<td>corrigé : elle refuse <code>getUTCFullYear</code> ou <code>getUTCMonth</code> sur un instant et compte les lectures locales par fichier (<code>A_L_HEURE_DU_SERVEUR</code>) ; vue rouge sur l'état dégradé (<code>jour.ts:76</code>, <code>moteur.ts</code>), puis verte</td>
+</tr>
+<tr>
+<td>les doublons : <code>git grep -nE 'jourIso\([^)]*\)\)?\.slice\(0, ?[47]\)' -- src</code></td>
+<td>6. <code>moisEnCours</code> faisait déjà le calcul de <code>moisDuPatron</code>, et quatre copies à la main restaient</td>
+<td>corrigé : <code>moisEnCours</code> passe par <code>moisDuPatron</code> ; la commande rend 0</td>
+</tr>
+<tr>
+<td>le code mort : <code>git grep -n -w trimestreCourant</code></td>
+<td>7. <code>trimestreCourant</code>, sans appelant, corrigé et testé au lieu d'être retiré</td>
+<td>corrigé : retiré avec son cas (<code>src/server/trimestre.ts</code>, <code>scripts/test-factures.ts</code>)</td>
+</tr>
+<tr>
+<td>les pages : <code>grep -c 0237 docs/lot-petits-defauts.html</code></td>
+<td>8. la page du lot des petits défauts disait encore 0237</td>
+<td>corrigé : page refaite (<code>node scripts/md-en-page.mjs docs/lot-petits-defauts.md</code>), la commande rend 0</td>
+</tr>
+<tr>
+<td>la mémoire : <code>grep -n -i acompte PROJECT_STATE.md</code>, <code>git grep -n 'montantRecuAEcrire(' -- src/server</code></td>
+<td>9. <code>PROJECT_STATE.md</code> disait « sur sa branche » pour des lots réunis ici, sans entrée pour la rencontre ni pour les acomptes ; <code>HANDOVER.md</code> disait trois portes</td>
+<td>corrigé : l'entrée de la batterie commune en tête de <code>PROJECT_STATE.md</code>, les cinq portes nommées dans <code>HANDOVER.md:26</code></td>
+</tr>
+<tr>
+<td>l'ordre : <code>grep -n '^## §73' ARCHITECTURE.md</code></td>
+<td>10. §734 et §735 placés avant §732 et §733</td>
+<td>corrigé : remis après §733 ; <code>grep -n '^## §73' ARCHITECTURE.md</code> rend §730 à §736 dans l'ordre</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le fuseau du processus et celui des sessions de ta base ; l'état des branches distantes ; tsc, le lint et les suites ; l'écran du planning</td>
+<td>tsc : <code>npx tsc --noEmit</code>, 0 erreur ; les suites : les passes et la batterie ci-dessous ; les branches : <code>git log HEAD..origin/claude/tender-goodall-sskicv</code> et <code>…awesome-keller-rn6vzc</code>, 0 commit ; l'écran : <code>test-acomptes-notes-e2e</code> et sa capture <code>acomptes-notes-negatif.png</code>, regardée. Le fuseau de ton espace et de ta base : pas vérifiable ICI (la ligne de « Ce qui reste ouvert »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="trouvé-en-corrigeant">Trouvé en corrigeant</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>En cherchant le même défaut que la revue, quatre de plus, chacun vu rouge puis vert :</p>
+<ol>
+<li><strong>Le compteur des numéros sur la date de la pièce</strong> (ma première correction de la trouvaille 1) : <code>test-franchise-plafond-db</code> et <code>test-mon-annee-db</code> rouges dans la passe ; corrigé, rejoué deux fois.</li>
+<li><strong>Les jours perdus d'un changement de formule</strong> comptés en temps universel : changé le 15 décembre à 0 h 30, 20 jours au lieu de 19 (<code>src/lib/changement-de-formule.ts</code>, <code>joursPerdus</code>).</li>
+<li><strong>Un treizième mois faisait lever deux lectures</strong> d'une date (une date de véhicule tapée, une attestation lue), et une absence du treizième mois passait pour « trop longue » : une seule règle, <code>estUnJourValide</code>.</li>
+<li><strong><code>test-agent-gestes</code> au-dessus du limiteur</strong> : un cas de mon lot et un cas de la photo, trente et une confirmations par minute pour trente permises.</li>
+</ol>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>En cours.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le fuseau de ton espace et de ta base</strong> : pas vérifiable ICI. 0241 est juste si les sessions de ta base sont en temps universel ou à l'ouest de Paris (la fiche de ton espace le dira : <code>SHOW TimeZone</code>). Le code ne dépend plus du fuseau du processus.</li>
+<li><strong>Ce que les deux autres lots laissent ouvert</strong>, inchangé : la vague 2 des acomptes (TVA de l'acompte, facture d'acompte) et leurs questions (<code>docs/lot-acomptes-quatrieme-et-plafond.md</code>) ; d'anciens IBAN déjà en base et la lecture d'une vraie photo (<code>docs/lot-photo-d-un-devis.md</code>).</li>
+</ul>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 10 (10 vrais, 10 corrigés)</li>
+<li>trouvé en corrigeant : 4 (4 corrigés)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>
