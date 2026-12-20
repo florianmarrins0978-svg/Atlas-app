@@ -154,8 +154,8 @@
 </tr>
 <tr>
 <td>« rien n'a cassé ailleurs »</td>
-<td><strong>pas encore prouvé</strong> : la batterie n'a pas tourné</td>
-<td>52 suites pures vertes, types et lint propres. La batterie seule le dira</td>
+<td><strong>pas encore prouvé en entier</strong> : la batterie n'a pas tourné</td>
+<td>les suites des PDF, des garde-fous et de la base, les suites navigateur des écrans du logo, types et lint : verts (« Les preuves »). La batterie seule dira le reste</td>
 </tr>
 </tbody></table></div>
 <p><strong>Ce que j'avais écrit et qui était faux</strong> : « le contrôle refuse tout autre chemin pour une photo JPEG ». Il ne voyait pas les PNG, et il doublait celui de <code>main</code>. Il est retiré.</p>
@@ -186,9 +186,9 @@
 <th>Vu rouge</th>
 </tr></thead><tbody>
 <tr>
-<td><code>test-photos-debout-pdf.ts</code> (neuf)</td>
-<td>les huit sens d'une photo, contre la table de la norme écrite à part : le logo d'une facture, le fond tourné de 20°, l'attestation d'assurance, une facture importée, la règle sous quatre angles</td>
-<td>oui : la taille, le logo et la page importée, avant la correction</td>
+<td><code>test-photos-debout-pdf.ts</code> (neuf, 11 cas)</td>
+<td>les huit sens d'une photo, contre la table de la norme écrite à part : le logo d'une facture, le fond tourné de 20°, l'attestation d'assurance, une facture importée, la règle sous quatre angles ; depuis la revue, le ticket du dossier du comptable, la photo jointe et le fond du croquis de la fiche de sécurité, le logo de l'attestation fiscale, sans connaître leur boîte</td>
+<td>oui : la taille, le logo et la page importée, avant la correction ; les huit cas des PDF, tous rouges sur une porte qui ignore l'étiquette (essayé le 20 décembre, puis la porte rendue)</td>
 </tr>
 <tr>
 <td><code>test-image-du-pdf.ts</code> (de <code>main</code>)</td>
@@ -203,11 +203,11 @@
 <tr>
 <td><code>test-placer-mon-logo-e2e.ts</code></td>
 <td>la photo se range avec son étiquette, l'écran la pose debout</td>
-<td>adapté, <strong>pas encore joué</strong> : il demande la batterie</td>
+<td>adapté ; joué seul le 20 décembre : vert, dans le passage seul du 20 décembre (5 suites sur 5)</td>
 </tr>
 <tr>
-<td>52 suites pures, rejouées après la fusion du 20 décembre</td>
-<td>33 suites des PDF (devis, facture, acomptes, attestations fiscale et du comptable, dossier du comptable, fiches de sécurité, plan d'arrosage, import), 19 garde-fous (doublons, pansement, code mort, couches, tirets, niveau)</td>
+<td>les suites des PDF et des garde-fous, rejouées après chaque fusion du 20 décembre</td>
+<td>33 suites des PDF (devis, facture, acomptes, attestations fiscale et du comptable, dossier du comptable, fiches de sécurité, plan d'arrosage, import), 19 garde-fous (doublons, pansement, code mort, couches, tirets, niveau), 8 suites pures du document</td>
 <td>toutes vertes</td>
 </tr>
 <tr>
@@ -217,6 +217,198 @@
 </tr>
 </tbody></table></div>
 <p><strong>Batterie : pas encore jouée.</strong> Le lot touche le devis et la facture : niveau 3. Une seule pour les deux lots, sur la branche fusionnée avec <code>main</code>.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« Ensuite code »</em>, sa réponse aux points restés ouverts du lot du fond (les logos déjà rangés couchés, les autres photos posées dans un PDF).</p>
+<p>Puis : <em>« on va jouer une seule batterie pour les 2 lots. Donc tu peux coder ce qu'il y a à coder, corriger ce qu'il y a à corriger, et une fois que tout est prêt, tu attends mon feu vert pour lancer une seule batterie. »</em></p>
+<p>Puis, le 20 décembre : <em>« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'ai casser ailleurs ? »</em></p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de la poussée (les deux lots, fusionnés avec <code>main</code>)</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>NB_FICHIERS, dont NB_SRC dans <code>src/</code></td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>NB_ECRANS ; niveau NB_NIVEAU, rayon de NB_RAYON points d'entrée</td>
+</tr>
+<tr>
+<td>fichiers qui embarquent une image dans un PDF, hors de la porte</td>
+<td><code>git grep -l 'embarquerImage(' -- src ':!src/server/pdf/image-du-pdf.ts'</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td>appels qui embarquent une image, et appels qui la posent, hors de la porte</td>
+<td><code>git grep -n 'embarquerImage(' -- src ':!src/server/pdf/image-du-pdf.ts'</code> et la même avec <code>dessinerImage(</code></td>
+<td>15 et 15</td>
+</tr>
+<tr>
+<td>lecteurs de pdf-lib appelés hors de la porte</td>
+<td><code>git grep -n -e '.embedJpg(' -e '.embedPng(' -- src ':!src/server/pdf/image-du-pdf.ts'</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>images de pdf-lib posées ou nommées hors de la porte</td>
+<td><code>git grep -n 'drawImage(' -- src/server ':!src/server/pdf/image-du-pdf.ts'</code> et <code>git grep -n 'PDFImage' -- src ':!src/server/pdf/image-du-pdf.ts'</code></td>
+<td>0 et 0 (les <code>drawImage</code> de <code>src/components</code> et <code>src/app</code> sont ceux des toiles du navigateur)</td>
+</tr>
+<tr>
+<td>tailles RANGÉES lues dans le serveur</td>
+<td><code>git grep -n -e 'image.width' -e 'image.height' -e 'img.width' -e 'img.height' -e 'logo.width' -e 'logo.height' -- src/server</code></td>
+<td>1, dans la porte : c'est d'elle que la taille vue se calcule</td>
+</tr>
+<tr>
+<td>renvois à la règle d'entrée retirée</td>
+<td><code>git grep -n -e logoCouche -e REFUS_LOGO_COUCHE -- src scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>suites qui importent un fichier du lot</td>
+<td><code>grep -l -e lib/allure-documents -e lib/exif -e lib/orientation-image -e lib/places-du-papier -e import/lire-piece -e pdf/document-commun -e pdf/image-du-pdf -e pdf/attestation-comptable-pdf -e pdf/attestation-fiscale-pdf -e pdf/dossier-comptable-pdf -e pdf/fiche-securite-pdf -e pdf/plan-arrosage-pdf -e atlas/logo-pret -e reglages/documents/actions -e identite/sap-actions scripts/test-*.ts</code></td>
+<td>37, dont 4 suites base (<code>-db</code>) et 2 suites navigateur (<code>-e2e</code>)</td>
+</tr>
+<tr>
+<td>JPEG de <code>public/</code> qui portent une étiquette qui tourne</td>
+<td><code>orientationDuJpeg</code> sur chacun des <code>git ls-files public</code> en <code>.jpg</code> (script jetable, rejoué le 20 décembre)</td>
+<td>0 sur 249</td>
+</tr>
+<tr>
+<td>écrans de l'appli qui importent <code>lib/exif</code></td>
+<td><code>git grep -l 'lib/exif"' -- src</code></td>
+<td>10 (le chemin qui tire désormais <code>places-du-papier.ts</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>une seule porte d'image vers le PDF, qui lit l'étiquette (<code>image-du-pdf.ts</code>)</td>
+<td><code>git grep -n -e '.embedJpg(' -e '.embedPng(' -- src ':!src/server/pdf/image-du-pdf.ts'</code> : 0</td>
+<td><code>git grep -l 'embarquerImage(' -- src</code> : 8 fichiers hors de la porte ; <code>npm run niveau</code> : NB_ECRANS écrans</td>
+<td><code>npx tsx scripts/test-image-du-pdf.ts</code>, <code>test-photos-debout-pdf.ts</code> (11 cas), 33 suites des PDF, toutes vertes ; les écrans : les suites navigateur du logo, le reste à la batterie</td>
+</tr>
+<tr>
+<td>les signatures passent par <code>dessinerImage</code> (devis signé, fiche de sécurité, attestation du comptable)</td>
+<td><code>git grep -n 'PDFImage' -- src ':!src/server/pdf/image-du-pdf.ts'</code> : 0</td>
+<td><code>git grep -n 'embarquerImage(' -- src/server/pdf</code> : 3 signatures en PNG, et <code>src/server/attestation-comptable.ts</code> qui la lit sans la poser</td>
+<td><code>test-devis-signe-db.ts</code>, <code>test-fiche-securite-db.ts</code>, <code>test-attestation-comptable-db.ts</code> contre une base montée, <code>test-devis-signe-pdf.ts</code>, <code>test-fiche-signee-pdf.ts</code> : verts</td>
+</tr>
+<tr>
+<td>chaque PDF calcule la boîte d'une photo sur sa taille vue</td>
+<td><code>git grep -n -e 'image.width' -e 'img.width' -- src/server</code> : 1, dans la porte</td>
+<td><code>git grep -n 'dessinerImage(' -- src</code> : 15 appels</td>
+<td><code>test-photos-debout-pdf.ts</code> relit la boîte autour de l'image peinte pour le dossier du comptable, la fiche de sécurité et l'attestation fiscale ; le plan d'arrosage : ses 249 photos n'ont aucune étiquette, pas d'essai tourné</td>
+</tr>
+<tr>
+<td>la règle d'entrée retirée (<code>logoCouche</code>, la repeinte de <code>logoPret</code>, deux refus)</td>
+<td><code>git grep -n -e logoCouche -e REFUS_LOGO_COUCHE -- src scripts</code> : 0</td>
+<td><code>git grep -l 'logoPret' -- src</code> : 4 fichiers, les écrans <code>/reglages/documents/allure</code>, <code>/reglages/documents/allure/placer</code>, <code>/reglages/identite</code></td>
+<td><code>test-allure-documents-db.ts</code>, <code>test-allure-photo-db.ts</code>, <code>test-identite-entreprise.ts</code> contre une base montée : verts ; <code>npm run test:e2e -- --seulement "placer-mon-logo,allure-de-mes-devis"</code> : 5 suites sur 5 vertes le 20 décembre (<code>placer-mon-logo</code>, <code>allure-de-mes-devis</code>, <code>micro-fiche-client-degage</code>, <code>fiche-client-d-aplomb</code>, <code>fiche-securite-e2e</code>), dont « une photo couchée par son téléphone se range avec son étiquette, et l'écran la pose debout » ; les trois écrans ouverts par <code>npm run voir</code> : ils s'affichent, sans logo sur le compte de démonstration ; le logo des services à la personne déposé à l'écran : pas vérifié, aucune suite navigateur ne le dépose</td>
+</tr>
+<tr>
+<td><code>tailleDuLogo</code> rend la taille vue</td>
+<td><code>git grep -n -e 'logo.width' -e 'logo.height' -- src/server</code> : 0</td>
+<td><code>git grep -l 'tailleDuLogo' -- src</code> : 5 fichiers</td>
+<td><code>test-logo-a-sa-place-pdf.ts</code>, <code>test-places-du-papier.ts</code>, <code>test-places-du-papier-db.ts</code>, <code>test-facture-reprend-le-devis-db.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>photoEnPdf</code> prend la forme de la photo vue</td>
+<td><code>git grep -n 'addPage(\[image' -- src</code> : 1, celui-ci</td>
+<td><code>git grep -l 'photoEnPdf' -- src</code> : la route <code>/api/pieces-importees</code></td>
+<td><code>test-import-pieces.ts</code>, <code>test-photos-debout-pdf.ts</code> : verts ; la route, au navigateur : pas vérifié ; les pièces déjà importées : restent de côté (« Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td><code>poseRangee</code> réemploie <code>tourner</code> de <code>places-du-papier.ts</code></td>
+<td><code>git grep -n 'Math.sin(' -- src/lib/orientation-image.ts</code> : 0, plus de formule recopiée</td>
+<td><code>git grep -l 'lib/exif"' -- src</code> : 10 écrans tirent désormais <code>places-du-papier.ts</code> ; son rayon passe de 112 à 117 points d'entrée (<code>construireLeGraphe(".").rayon</code>)</td>
+<td><code>test-places-du-papier.ts</code> (84 cas), <code>test-photos-debout-pdf.ts</code> (l'orientation 1 rendue valeur pour valeur sous six angles), <code>test-exif-diagnostic.ts</code> : verts</td>
+</tr>
+<tr>
+<td>la nouvelle bibliothèque de <code>main</code> sous la porte (<code>@cantoo/pdf-lib</code>)</td>
+<td><code>grep -rn 'orientation' node_modules/pdf-lib/cjs/core/embedders/JpegEmbedder.js</code> : 0, elle ne tourne rien elle-même</td>
+<td><code>npm run niveau</code> : NB_ECRANS écrans</td>
+<td>les huit sens rejoués sur elle (<code>test-photos-debout-pdf.ts</code>) ; un devis rendu et regardé : logo et attestation debout</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint sans rien sur les fichiers touchés, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code> verts.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Une revue pour les deux lots (le skill <code>revue-des-oublis</code>), quinze trouvailles ; celles de ce lot :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>ce que les fichiers rangés deviennent, <code>src/app/api/pieces-importees/route.ts</code></td>
+<td>une pièce importée en photo est rangée en PDF le jour même : « rien n'est réécrit » est faux pour elle, elle reste de côté</td>
+<td><strong>vrai, écrit</strong> : <code>route.ts:70</code> (<code>photoEnPdf</code>) puis <code>:75</code> (l'objet rangé est le PDF) ; la réimporter est refusé (<code>empreintesConnues</code>, <code>route.ts:59</code>). §737, <code>TODO.md</code> (ouvert, son choix), <code>CHANGELOG.md</code>, <code>PROJECT_STATE.md</code>, <code>HANDOVER.md</code></td>
+</tr>
+<tr>
+<td>une rotation déjà écrite, <code>git grep -n 'Math.sin' -- src/lib</code></td>
+<td><code>orientation-image.ts</code> recopiait la formule de <code>tourner</code> (<code>places-du-papier.ts:747</code>)</td>
+<td><strong>corrigé</strong> : <code>poseRangee</code> appelle <code>tourner</code> ; même sens et mêmes degrés, lus à <code>places-du-papier.ts:747</code> ; le commentaire de <code>tourner</code> dit les deux repères. Coût mesuré : 5 points d'entrée de plus pour <code>places-du-papier.ts</code></td>
+</tr>
+<tr>
+<td>un cas particulier, <code>src/lib/orientation-image.ts:73</code></td>
+<td><code>if (orientation === 1) return vue</code> rend ce que le calcul rend</td>
+<td><strong>retiré</strong> ; le cas qui le tenait comparait l'objet (<code>assert.equal</code>) : il compare désormais les valeurs, strictement (un -0 se verrait), sous six angles</td>
+</tr>
+<tr>
+<td>les PDF que <code>test-photos-debout-pdf.ts</code> n'éprouvait pas, <code>git grep -n 'embarquerImage(' -- src</code></td>
+<td>dossier du comptable, fiche de sécurité (croquis, photo), attestation fiscale, plan d'arrosage : boîte jamais éprouvée avec une photo tournée</td>
+<td><strong>corrigé</strong> : trois cas, qui relisent la boîte autour de l'image peinte (<code>verifierDebout</code>), rouges sur une porte dégradée ; le plan d'arrosage écarté : 0 JPEG sur 249 porte une étiquette (compté par <code>orientationDuJpeg</code>)</td>
+</tr>
+<tr>
+<td>les marques laissées dans ce document, <code>grep -n 'RÉSULTAT_E2E' docs/lot-photos-debout-sur-le-papier.md</code></td>
+<td>une marque à remplir et une liste de motifs coupée</td>
+<td><strong>corrigé</strong> : le résultat joué, et la liste entière</td>
+</tr>
+<tr>
+<td>les nombres des inventaires, rejoués par <code>grep -l</code> sur <code>scripts/test-*.ts</code></td>
+<td>« 36, dont 4 suites base et 1 navigateur » ne se retrouvait pas</td>
+<td><strong>corrigé</strong> : rejoué, 37 dont 4 <code>-db</code> et 2 <code>-e2e</code> (la liste compte désormais <code>places-du-papier</code>), avec la commande sans barre</td>
+</tr>
+<tr>
+<td>les écrans touchés regardés, <code>npm run voir</code></td>
+<td><code>/reglages/documents/allure</code>, <code>/reglages/documents/allure/placer</code>, <code>/reglages/identite</code> jamais ouverts</td>
+<td><strong>regardés</strong> le 20 décembre par <code>npm run voir</code> : ils s'affichent ; le compte de démonstration n'a pas de logo, la photo couchée à l'écran reste tenue par <code>test-placer-mon-logo-e2e.ts</code></td>
+</tr>
+<tr>
+<td>les renvois, <code>grep -n '§708' ARCHITECTURE.md</code></td>
+<td>« C'est ce que fait le §708 » visait l'ancien numéro, devenu celui de <code>main</code></td>
+<td><strong>corrigé</strong> en §737 ; les autres §708 et §709 relus : ce sont ceux de <code>main</code></td>
+</tr>
+<tr>
+<td>les pages des documents, <code>ls -la docs/lot-photos-debout-sur-le-papier.*</code></td>
+<td>la page <code>.html</code> plus vieille que le <code>.md</code></td>
+<td><strong>régénérée</strong> par <code>node scripts/md-en-page.mjs</code> (et celle du lot du niveau)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>la largeur négative sur <code>@cantoo/pdf-lib</code> ; ce que gardent les places déjà enregistrées ; les 249 JPEG de <code>public/</code> ; la liste des 33 suites des PDF</td>
+<td>la largeur négative : <code>test-photos-debout-pdf.ts</code> vert sur <code>@cantoo</code>, orientations 2, 4, 5, 7 comprises ; les places : <code>src/lib/places-du-papier.ts:141</code>, <code>x, t, w, a, intensite</code>, aucune hauteur ; les JPEG : 0 sur 249 ; les 33 suites : rejouées une à une après la fusion, codes de sortie à 0</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 9 (sur 15 pour les deux lots ; les 6 autres sont dans <code>docs/lot-niveau-des-fichiers-d-appli.md</code>)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<p><strong>Et une faute de la session, à dire</strong> : pendant que les suites navigateur tournaient, une suite base (<code>test-places-du-papier-db.ts</code>, qui vide la base) a été jouée à côté. Le compte de démonstration a disparu sous elles, et les trois suites ont rougi à la connexion. Relu dans la base (aucune ligne <code>demo@atlas.local</code>), puis rejoué seul. C'est exactement ce que <code>CLAUDE.md</code> §5 interdit.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -226,6 +418,10 @@
 <tr>
 <td>La batterie des deux lots</td>
 <td>lui, son feu vert</td>
+</tr>
+<tr>
+<td><strong>Les pièces importées en photo depuis le 7 décembre restent de côté</strong> : rangées en PDF le jour de l'import, la photo de côté dans ce PDF ; la réimporter est refusé</td>
+<td>lui : les redresser veut dire réécrire ces PDF chez lui (<code>TODO.md</code>)</td>
 </tr>
 <tr>
 <td>Une photo PNG avec une étiquette d'orientation</td>
