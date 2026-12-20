@@ -90,6 +90,37 @@ function horsDeSrc(racine, depuis, spec) {
 }
 
 /**
+ * Un fichier que `src/` lit par son nom écrit en toutes lettres, sans
+ * l'importer — 20 décembre 2026. Deux écritures, trouvées par la revue :
+ *   · `path.join(process.cwd(), "appli", "visite-guidee.html")`, quand tous
+ *     les morceaux sont écrits (`src/app/visite-guidee/route.ts`) ;
+ *   · un nom servi depuis `public/`, la racine du site : `"/sw.js"`,
+ *     `"/manifest.json"`, `"/arrosage-photos/nourrice-3d/places.json"`.
+ * Un nom fabriqué à l'exécution (les photos de l'arrosage) ne se lit pas :
+ * c'est la limite, écrite dans `TODO.md`.
+ */
+const PAR_LA_RACINE = /path\.(?:join|resolve)\(\s*process\.cwd\(\)\s*((?:,\s*["'][^"'\n]+["']\s*)+)\)/g;
+const SERVI = /["'](\/?[\w@-][\w@.\/-]*\.\w+)["']/g;
+
+function nommésHorsDeSrc(racine, source) {
+  const trouvés = new Set();
+  const fichier = (relatif) => {
+    const complet = path.join(racine, relatif);
+    return !relatif.startsWith("..") && !relatif.startsWith("src/") && existsSync(complet) && statSync(complet).isFile();
+  };
+  for (const m of source.matchAll(PAR_LA_RACINE)) {
+    const morceaux = [...m[1].matchAll(/["']([^"']+)["']/g)].map((x) => x[1]);
+    const relatif = path.posix.normalize(path.posix.join(...morceaux));
+    if (fichier(relatif)) trouvés.add(relatif);
+  }
+  for (const m of source.matchAll(SERVI)) {
+    const relatif = path.posix.normalize(path.posix.join("public", m[1]));
+    if (relatif.startsWith("public/") && fichier(relatif)) trouvés.add(relatif);
+  }
+  return trouvés;
+}
+
+/**
  * CE QUE LE PRODUIT CHARGE HORS DE `src/` — 16 décembre 2026.
  *
  * L'écran de l'arrosage charge ses vues 3D depuis `appli/nourrice-3d/` et
@@ -115,15 +146,18 @@ function chargesHorsDeSrc(racine, sources) {
       const cible = horsDeSrc(racine, f, m[1]);
       if (cible) ajouter(cible, [f]);
     }
+    for (const cible of nommésHorsDeSrc(racine, source)) ajouter(cible, [f]);
   }
   // Une image ou une police chargée n'importe rien : seul le code se lit.
   while (pile.length) {
     const f = pile.pop();
     if (!/\.(js|mjs|jsx|ts|mts|tsx)$/.test(f)) continue;
-    for (const m of readFileSync(path.join(racine, f), "utf8").matchAll(DÉSIGNÉ)) {
+    const texte = readFileSync(path.join(racine, f), "utf8");
+    for (const m of texte.matchAll(DÉSIGNÉ)) {
       const cible = horsDeSrc(racine, f, m[1]);
       if (cible) ajouter(cible, chargésPar.get(f));
     }
+    for (const cible of nommésHorsDeSrc(racine, texte)) ajouter(cible, chargésPar.get(f));
   }
   return chargésPar;
 }

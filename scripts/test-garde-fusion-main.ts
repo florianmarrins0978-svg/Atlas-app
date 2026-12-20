@@ -355,6 +355,14 @@ cas("un script de planche que tsc compile est de l'outillage, pas une maquette �
   }
   // Le reste d'appli/ que rien ne charge reste une maquette.
   assert.equal(evaluer(["appli/scripts/une-planche/figer.mjs", "appli/une-planche.html"]).niveau, 1);
+  // Trouvé par la revue du 20 décembre 2026 : le même trou hors d'appli/.
+  // `instrumentation.ts` et `sentry.server.config.ts`, à la racine, sont
+  // compilés aussi, et passaient au niveau 1.
+  for (const racine of ["instrumentation.ts", "sentry.server.config.ts", "un-dossier-neuf/outil.mts"]) {
+    const lot = evaluer([racine]);
+    assert.equal(lot.niveau, 2, `${racine} : attendu 2, obtenu ${lot.niveau} (${lot.raison})`);
+  }
+  assert.equal(evaluer(["Dockerfile.notes.md", "public/une-image-que-rien-ne-nomme.png"]).niveau, 1);
 });
 
 cas("et chaque niveau nomme SA commande", () => {
@@ -385,6 +393,23 @@ cas("ce que l'écran de l'arrosage charge depuis appli/ est vu, de proche en pro
   assert.ok(vrai.chargeurs("appli/vendor/hdri/studio.exr").includes(robinet), "l'image d'ambiance, chargée par « new URL », n'est pas vue");
   assert.deepEqual(vrai.chargeurs("appli/essais.html"), [], "une planche passe pour chargée par le produit");
   assert.ok(evaluerLeLot(["appli/nourrice-3d/scene.js"], { racine: RACINE, graphe: vrai }).niveau >= 2);
+});
+
+cas("un fichier hors de src/ que le produit lit par son nom écrit en toutes lettres est vu — 20 décembre 2026", () => {
+  // La revue du 20 décembre : `src/app/visite-guidee/route.ts` sert
+  // `appli/visite-guidee.html` par `path.join(process.cwd(), "appli", …)`,
+  // et le service worker se nomme « /sw.js » dans l'écran des notifications.
+  // Ni `import` ni `new URL` : le graphe ne les voyait pas, et les deux
+  // passaient au niveau 1.
+  assert.ok(vrai.chargeurs("appli/visite-guidee.html").includes("src/app/visite-guidee/route.ts"), "la visite guidée n'est chargée par personne");
+  assert.ok(vrai.chargeurs("public/sw.js").includes("src/app/reglages/notifications/SurCeTelephone.tsx"), "le service worker n'est chargé par personne");
+  assert.ok(vrai.chargeurs("public/manifest.json").includes("src/app/layout.tsx"), "le manifeste n'est chargé par personne");
+  for (const f of ["appli/visite-guidee.html", "public/sw.js"]) {
+    assert.ok(evaluerLeLot([f], { racine: RACINE, graphe: vrai }).niveau >= 2, `${f} passe encore pour une maquette`);
+  }
+  // Un nom qui ne désigne aucun fichier, ou un dossier de src/, ne charge rien.
+  assert.deepEqual(vrai.chargeurs("public/une-image-que-rien-ne-nomme.png"), []);
+  assert.deepEqual(vrai.chargeurs("src/server/pdf/polices"), []);
 });
 
 cas("un écran de bout de chaîne reste local", () => {

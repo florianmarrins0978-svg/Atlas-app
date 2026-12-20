@@ -12,6 +12,8 @@
  * tour. Le papier la suit donc, au lieu de la perdre.
  */
 
+import { tourner } from "./places-du-papier";
+
 /** Une orientation lue, ou rien : 1 et l'absence d'étiquette se valent. */
 export type Orientation = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
@@ -60,9 +62,9 @@ const TOURS: Record<Orientation, { quart: 0 | 90 | 180 | -90; miroir: boolean; c
 
 /**
  * Ce qu'il faut donner à `drawImage` pour que l'image rangée apparaisse dans
- * le sens de son étiquette, à la place `vue`. Droite (1), la pose est rendue
- * telle quelle : le papier de celui dont la photo n'a pas d'étiquette ne
- * change pas d'un octet.
+ * le sens de son étiquette, à la place `vue`. Droite (1), le calcul rend la
+ * pose telle quelle (aucun tour, aucun miroir, le coin à l'origine) : le papier
+ * de celui dont la photo n'a pas d'étiquette ne change pas d'un octet.
  *
  * Le miroir passe par une largeur négative : `drawImage` la donne telle
  * quelle à l'opérateur `cm`, qui retourne l'image. Le quart de tour échange
@@ -70,19 +72,10 @@ const TOURS: Record<Orientation, { quart: 0 | 90 | 180 | -90; miroir: boolean; c
  * reste dans sa boîte, tournée avec elle de `vue.angle`.
  */
 export function poseRangee(orientation: Orientation, vue: PoseDImage): PoseDImage {
-  if (orientation === 1) return vue;
   const { quart, miroir, coin } = TOURS[orientation];
   const couchee = quart === 90 || quart === -90;
   const largeur = (couchee ? vue.hauteur : vue.largeur) * (miroir ? -1 : 1);
   const hauteur = couchee ? vue.largeur : vue.hauteur;
-  const theta = (vue.angle * Math.PI) / 180;
-  const dx = coin[0] * vue.largeur;
-  const dy = coin[1] * vue.hauteur;
-  return {
-    x: vue.x + dx * Math.cos(theta) - dy * Math.sin(theta),
-    y: vue.y + dx * Math.sin(theta) + dy * Math.cos(theta),
-    largeur,
-    hauteur,
-    angle: vue.angle + quart,
-  };
+  const decalage = tourner(coin[0] * vue.largeur, coin[1] * vue.hauteur, vue.angle);
+  return { x: vue.x + decalage.x, y: vue.y + decalage.y, largeur, hauteur, angle: vue.angle + quart };
 }

@@ -93,4 +93,4 @@ lot (`TODO.md`). Rejoué sur la base de `main` de ce lot (`59d5bd88`, `verifier-
 |---|---|
 | ~~Les logos déjà rangés couchés~~ | codé le 16 décembre, sans réécrire aucun fichier (`docs/lot-photos-debout-sur-le-papier.md`) |
 | ~~Les autres photos posées dans un PDF~~ | codé le 16 décembre, même document |
-| **Le calcul du niveau de risque** tient les scripts des planches pour inertes alors qu'ils se compilent : c'est ce qui a laissé passer l'import qui a fait rougir les types de `main` le 16 décembre | à coder (outillage) |
+| ~~Le calcul du niveau de risque tient les scripts des planches pour inertes alors qu'ils se compilent~~ | codé le 16 décembre, étendu le 20 à tout fichier compilé et à ce que le produit lit par son nom (`docs/lot-niveau-des-fichiers-d-appli.md`) |

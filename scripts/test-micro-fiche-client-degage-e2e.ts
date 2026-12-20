@@ -34,7 +34,7 @@ import { ADRESSE } from "./_adresse";
  */
 const BASE = ADRESSE;
 
-/** Les deux visages. */
+/** Les deux visages : la suite les ouvre par `${BASE}${…}`, et c'est cette chaîne que `_suites-ciblees.mjs` lit pour savoir quels écrans elle ouvre. */
 const ACCUEIL = "/";
 const PAGE_ENTIERE = "/chantiers/nouveau";
 

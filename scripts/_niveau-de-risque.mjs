@@ -233,12 +233,15 @@ const ARGENT = [
 const INERTE = [/^docs\//, /^appli\//, /\.md$/i];
 
 /**
- * Ce que `tsconfig.json` compile : tout `.ts`, `.tsx` et `.mts`, `appli/` compris.
- * Un script de planche ne s'exécute pas dans le produit, mais une faute de
- * type y fait rougir les Types de tout le monde : le 16 décembre 2026,
- * `appli/scripts/fond-sur-quelles-pages/rendre.mts` l'a fait sur `main`.
+ * Ce que `tsconfig.json` compile : son `include` prend tout `.ts`, `.tsx` et
+ * `.mts`, où qu'il soit. Un fichier qui ne s'exécute pas dans le produit
+ * fait quand même rougir les Types de tout le monde par une faute de type :
+ * le 16 décembre 2026, `appli/scripts/fond-sur-quelles-pages/rendre.mts` l'a
+ * fait sur `main`. La revue du 20 décembre a trouvé le même trou à la racine
+ * (`instrumentation.ts`, `sentry.server.config.ts`) : la règle vaut donc pour
+ * tout fichier compilé, et non plus pour `appli/` seul.
  */
-const COMPILÉ = /\.(ts|tsx|mts|cts)$/;
+const COMPILÉ = /\.(ts|tsx|mts)$/;
 
 /**
  * Ce chemin s'exécute-t-il dans le produit ? La gravité ne se lit que là.
@@ -357,8 +360,8 @@ export function evaluerLeLot(chemins, { racine, graphe } = {}) {
       monter(rayon.points.length >= RAYON_MAXIMAL_DU_NIVEAU_2 ? 3 : 2, `${rayon.par}rayon de ${rayon.points.length} point(s) d'entrée`);
     } else if (/^(scripts|\.claude|\.devcontainer|\.github|maquettes)\//.test(chemin)) {
       monter(2, "l'outillage : ce qui fait tourner le produit sans en faire partie");
-    } else if (/^appli\//.test(chemin) && COMPILÉ.test(chemin)) {
-      monter(2, "un script de planche que tsc compile : une faute de type y fait rougir les Types de tous");
+    } else if (COMPILÉ.test(chemin)) {
+      monter(2, "un fichier que tsc compile : une faute de type y fait rougir les Types de tous");
     }
   }
 

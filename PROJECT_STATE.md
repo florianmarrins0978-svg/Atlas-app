@@ -2,11 +2,11 @@
 
 ## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026) : SUR SA BRANCHE, UNE SEULE BATTERIE AVEC LES PHOTOS, À SON FEU VERT
 
-Le calcul du niveau voit ce que le produit charge hors de `src/` (les vues 3D de l'arrosage), compte un script de planche compilé comme de l'outillage, et reconnaît une adresse écrite dans un gabarit (70 écrans sur 94 ont leur suite, 52 avant). Sa décision du 16 décembre : une seule batterie pour ce lot et celui des photos. `ARCHITECTURE.md` §738, `docs/lot-niveau-des-fichiers-d-appli.md`.
+Le calcul du niveau voit ce que le produit charge hors de `src/` (les vues 3D de l'arrosage, et depuis la revue du 20 décembre ce qu'il nomme en toutes lettres : la visite guidée, le service worker, le manifeste), compte tout fichier compilé comme de l'outillage, et reconnaît une adresse écrite dans un gabarit (70 écrans sur 94 ont leur suite, 52 avant). Sa décision du 16 décembre : une seule batterie pour ce lot et celui des photos. `ARCHITECTURE.md` §738, `docs/lot-niveau-des-fichiers-d-appli.md`.
 
 ## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026) : SUR SA BRANCHE, UNE SEULE BATTERIE AVEC LE NIVEAU, À SON FEU VERT
 
-Sur son « Ensuite code » aux points ouverts du lot du fond. Une photo de téléphone suit désormais son étiquette sur chaque PDF : logo, fond, logo des services à la personne, attestation d'assurance, dossier du comptable, fiches de sécurité, facture importée en photo, plan d'arrosage. Une seule porte (`image-du-pdf.ts`), réunie le 20 décembre avec celle que `main` avait ouverte pour le lecteur JPEG (§721), les logos déjà rangés couchés sortent debout sans rien réécrire, la règle d'entrée du matin retirée. `ARCHITECTURE.md` §737, `docs/lot-photos-debout-sur-le-papier.md`.
+Sur son « Ensuite code » aux points ouverts du lot du fond. Une photo de téléphone suit désormais son étiquette sur chaque PDF : logo, fond, logo des services à la personne, attestation d'assurance, dossier du comptable, fiches de sécurité, facture importée en photo, plan d'arrosage. Une seule porte (`image-du-pdf.ts`), réunie le 20 décembre avec celle que `main` avait ouverte pour le lecteur JPEG (§721), les logos déjà rangés couchés sortent debout sans rien réécrire, la règle d'entrée du matin retirée. Reste couchée une pièce importée en photo depuis le 7 décembre, rangée en PDF : à lui de dire s'il faut réécrire ces PDF (`TODO.md`). `ARCHITECTURE.md` §737, `docs/lot-photos-debout-sur-le-papier.md`.
 
 ## LA BATTERIE COMMUNE DES TROIS LOTS : LES ACOMPTES, LA PHOTO D'UN DEVIS, LES PETITS DÉFAUTS (20 décembre 2026) : BATTERIE VERTE, SUR `main`
 

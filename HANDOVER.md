@@ -2,7 +2,7 @@
 
 ## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026)
 
-`ARCHITECTURE.md` §738. Un fichier d'`appli/` que `src/` charge (`import()`, `new URL()`, de proche en proche) prend le rayon de qui le charge : les vues 3D de l'arrosage valent le niveau 2, avec les suites de leurs deux écrans. Un `.ts` ou `.mts` d'`appli/` vaut 2. `neSExecutePas` et `porteUneGravite` prennent le graphe. Une suite peut écrire son adresse dans un gabarit (`` `${BASE}/…` ``) : `_suites-ciblees.mjs` la reconnaît, inutile de la recopier entre guillemets.
+`ARCHITECTURE.md` §738. Un fichier hors de `src/` que `src/` charge (`import()`, `new URL()`, de proche en proche, ou son nom écrit en toutes lettres : `path.join(process.cwd(), "appli", …)`, `"/sw.js"` servi depuis `public/`) prend le rayon de qui le charge : les vues 3D de l'arrosage valent le niveau 2, avec les suites de leurs deux écrans. Un `.ts`, `.tsx` ou `.mts` que rien ne charge vaut 2, où qu'il soit (`instrumentation.ts` compris). Un nom fabriqué à l'exécution ne se voit pas (`TODO.md`). `neSExecutePas` et `porteUneGravite` prennent le graphe. Une suite peut écrire son adresse dans un gabarit (`` `${BASE}/…` ``) : `_suites-ciblees.mjs` la reconnaît, inutile de la recopier entre guillemets.
 
 ## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026)
 
@@ -10,7 +10,8 @@
 
 - **une image qui part dans un PDF entre par `embarquerImage` et se pose par `dessinerImage`** (`src/server/pdf/image-du-pdf.ts`, signatures comprises) : l'image de pdf-lib ne sort pas de la porte. Un `embedJpg` ou un `embedPng` ailleurs fait rougir `test-image-du-pdf.ts` ;
 - **`largeur` et `hauteur` d'une `ImageDuPdf` sont celles que l'œil voit**, étiquette appliquée : une boîte se calcule dessus, jamais sur les pixels rangés ;
-- **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur.
+- **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur. Sauf une pièce importée en photo depuis le 7 décembre : rangée en PDF, elle est de côté dans le PDF même (`TODO.md`, à lui de trancher) ;
+- **un PDF neuf qui pose une photo s'ajoute à `test-photos-debout-pdf.ts`** : `verifierDebout` relit la boîte autour de l'image peinte, sans avoir à la connaître.
 
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
 

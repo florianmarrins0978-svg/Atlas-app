@@ -41113,7 +41113,7 @@ serveur refusait d'en ranger un (`logoCouche`). Elle laissait de côté les logo
 déjà rangés et toutes les autres photos posées dans un PDF. J'avais écarté
 « tourner l'image dans chaque PDF » parce qu'il y en a plusieurs et que le
 suivant referait le défaut : c'était vrai d'un geste recopié dans chaque PDF,
-faux d'un passage unique qu'un contrôle impose. C'est ce que fait le §708, et
+faux d'un passage unique qu'un contrôle impose. C'est ce que fait le §737, et
 la règle d'entrée a été retirée avec ses refus. Retirer l'orientation au
 nettoyage reste écarté : l'écran la montrerait couchée à son tour.
 
@@ -43198,6 +43198,13 @@ migration. Leur place n'est pas fausse non plus : elle ne garde que la largeur
 (`doc_places`), la hauteur se déduit du rapport que `tailleDuLogo` rend, et il
 rend désormais celui que l'œil voit, comme l'écran « Placer » (`naturalWidth`).
 
+**Sauf une pièce importée en photo, trouvé par la revue du 20 décembre.**
+`src/app/api/pieces-importees/route.ts` range la photo en PDF le jour de l'import
+(`photoEnPdf`, depuis le 7 décembre 2026) : la photo est posée de côté DANS ce
+PDF, et le lire autrement n'y change rien. La réimporter ne la redresse pas
+non plus : le même fichier est reconnu et refusé (`empreintesConnues`). Les
+redresser demande de réécrire ces PDF chez lui : son choix, dans `TODO.md`.
+
 **La règle d'entrée retirée** (`logoCouche`, `REFUS_LOGO_COUCHE`, la repeinte
 de `logoPret`, les refus de `imageRecue` et de `sap-actions.ts`) : deux règles
 pour une seule question, et l'une ne couvrait que le logo (`CLAUDE.md` §3).
@@ -43218,8 +43225,14 @@ pour les huit étiquettes : le logo en tête d'une facture, le fond tourné de
 20°, l'attestation d'assurance, une facture importée en photo, et la règle
 pure sous quatre angles. Vu rouge avant la correction : la taille
 (300 × 200 au lieu de 200 × 300), le logo (son coin à 31 points au lieu de 82),
-la page importée. Les 249 JPEG de `public/` n'ont aucune étiquette qui tourne :
-le plan d'arrosage sort identique.
+la page importée. Les 249 JPEG de `public/` n'ont aucune étiquette qui tourne
+(compté le 20 décembre par `orientationDuJpeg` sur chacun : 0) : le plan
+d'arrosage sort identique. La revue du 20 décembre y a ajouté les PDF dont la
+boîte n'était pas éprouvée (le ticket du dossier du comptable, la photo jointe
+et le fond du croquis de la fiche de sécurité, le logo de l'attestation
+fiscale) : sans connaître leur boîte, la suite la relit autour de l'image
+peinte, qui doit avoir la forme de la photo vue et le sens de la norme. Tous
+rouges sur la porte qui ignore l'étiquette, tous verts sur la vraie.
 
 ## §738 : Un fichier d'`appli/` n'est une maquette que si rien ne le charge ni ne le compile
 
@@ -43265,6 +43278,22 @@ deux écrans, comme `Nourrice3D.tsx`. Ce qui reste large, et sans danger : la
 suite d'un écran enfant compte aussi pour son parent (`/reglages/documents`
 pour `/reglages`) ; chaque parent a aujourd'hui ses propres suites, et une
 suite de trop se joue, elle ne manque pas.
+
+**Le même trou ailleurs, trouvé par la revue du 20 décembre.** Deux chemins
+passaient encore au niveau 1. `src/app/visite-guidee/route.ts` sert
+`appli/visite-guidee.html` par `path.join(process.cwd(), "appli", …)`, et
+l'écran des notifications enregistre `"/sw.js"`, servi depuis `public/` : ni
+`import` ni `new URL`, donc aucun chargeur. Le graphe lit désormais aussi un
+nom écrit en toutes lettres : un `path.join` ou `path.resolve` de
+`process.cwd()` dont chaque morceau est écrit, et une chaîne qui désigne un
+fichier existant de `public/` (`nommésHorsDeSrc`, `_rayon-impact.mjs`).
+Treize fichiers y gagnent un chargeur (la visite guidée et douze de
+`public/`). Un nom fabriqué à l'exécution ne se lit pas : les photos de
+l'arrosage restent au niveau 1, limite écrite dans `TODO.md`. Et
+`instrumentation.ts`, `sentry.server.config.ts`, à la racine, sont compilés
+comme les scripts des planches : la règle vaut désormais pour tout fichier
+compilé que rien ne classe autrement, où qu'il soit. Deux cas de
+`test-garde-fusion-main.ts`, rouges d'abord.
 
 **Écarté.** Une liste des dossiers d'`appli/` que le produit charge : elle
 aurait oublié le suivant, et une liste qui abaisse le niveau se trompe sans
