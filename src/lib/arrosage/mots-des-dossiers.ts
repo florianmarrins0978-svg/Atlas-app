@@ -1,38 +1,27 @@
+import { heureDite, jourDeLettre, jourIso } from "@/lib/jour";
+
 /**
  * Les mots d'un dossier d'arrosage, tels que sa planche du 21 novembre 2026
  * les écrit (`appli/arrosage-dossiers.html`) : « 2 plans, le dernier
  * aujourd'hui », « 1 plan, le 14 novembre 2026 », « Aujourd'hui, 9 h 41 ».
- * À l'heure de Paris, quel que soit le serveur.
+ * À l'heure de Paris, quel que soit le serveur (`heureDite`, `jour.ts`).
  */
-const PARIS = "Europe/Paris";
-
-const jourDe = (d: Date) => d.toLocaleDateString("fr-CA", { timeZone: PARIS });
-
-export function dateLongue(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: PARIS });
-}
-
-/** « 9 h 41 » : l'heure se dit, elle ne s'écrit pas « 09:41 ». */
-export function heureDite(d: Date): string {
-  const [h, m] = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: PARIS }).split(":");
-  return `${Number(h)} h ${m}`;
-}
 
 /** Le moment d'un enregistrement : « Aujourd'hui, 9 h 41 », ou « 14 novembre 2026, 17 h 05 ». */
 export function quandEnregistre(d: Date, maintenant: Date): string {
-  return `${jourDe(d) === jourDe(maintenant) ? "Aujourd’hui" : dateLongue(d)}, ${heureDite(d)}`;
+  return `${jourIso(d) === jourIso(maintenant) ? "Aujourd’hui" : jourDeLettre(jourIso(d))}, ${heureDite(d)}`;
 }
 
 /** Sous le nom d'un dossier : combien de plans, et de quand date le dernier. */
 export function resumeDuDossier(plans: number, dernier: Date | null, maintenant: Date): string {
   if (plans === 0 || !dernier) return "Aucun plan encore";
-  const quand = jourDe(dernier) === jourDe(maintenant) ? "aujourd’hui" : `le ${dateLongue(dernier)}`;
+  const quand = jourIso(dernier) === jourIso(maintenant) ? "aujourd’hui" : `le ${jourDeLettre(jourIso(dernier))}`;
   return plans === 1 ? `1 plan, ${quand}` : `${plans} plans, le dernier ${quand}`;
 }
 
 /** Le bandeau d'un plan revu : « Enregistré aujourd'hui à 9 h 41 », ou « Enregistré le 14 novembre 2026 à 17 h 05 ». */
 export function enregistreLe(d: Date, maintenant: Date): string {
-  return `Enregistré ${jourDe(d) === jourDe(maintenant) ? "aujourd’hui" : `le ${dateLongue(d)}`} à ${heureDite(d)}`;
+  return `Enregistré ${jourIso(d) === jourIso(maintenant) ? "aujourd’hui" : `le ${jourDeLettre(jourIso(d))}`} à ${heureDite(d)}`;
 }
 
 /**

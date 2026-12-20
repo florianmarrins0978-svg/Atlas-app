@@ -20,7 +20,6 @@ import {
 } from "../src/server/repositories/factures";
 import {
   trimestre,
-  trimestreCourant,
   trimestrePrecedent,
   trimestreSuivant,
   libelleTrimestre,
@@ -103,14 +102,8 @@ async function main() {
   await test("passer d'un trimestre au suivant franchit l'année", async () => {
     assert.deepStrictEqual(trimestreSuivant(trimestre(2026, 4)), trimestre(2027, 1));
     assert.deepStrictEqual(trimestrePrecedent(trimestre(2026, 1)), trimestre(2025, 4));
-    assert.strictEqual(libelleTrimestre(trimestre(2026, 1)), "1er trimestre 2026");
-    assert.strictEqual(libelleTrimestre(trimestre(2026, 3)), "3e trimestre 2026");
-  });
-
-  await test("le trimestre courant se déduit du mois", async () => {
-    assert.strictEqual(trimestreCourant(new Date("2026-05-20T09:00:00Z")).numero, 2);
-    assert.strictEqual(trimestreCourant(new Date("2026-01-01T00:00:00Z")).numero, 1);
-    assert.strictEqual(trimestreCourant(new Date("2026-12-31T23:00:00Z")).numero, 4);
+    assert.strictEqual(libelleTrimestre(trimestre(2026, 1)), "1ᵉʳ trimestre 2026");
+    assert.strictEqual(libelleTrimestre(trimestre(2026, 3)), "3ᵉ trimestre 2026");
   });
 
   // ---- Fin de chantier

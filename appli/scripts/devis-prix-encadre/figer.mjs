@@ -90,7 +90,7 @@ if (!(await description.count())) {
   await page.getByRole("button", { name: "Ajouter un travail" }).first().click();
   await description.waitFor({ timeout: 60000 });
   await description.fill("Remplacement de trois tuiles cassées");
-  await page.getByText("Travaux en plus").first().click();
+  await page.locator("h1").first().click(); // le titre de l'écran, quel que soit son mot (« Facture » depuis le 17 décembre 2026)
   await page.waitForTimeout(4000);
   await page.reload({ waitUntil: "domcontentloaded" });
   await description.waitFor({ timeout: 60000 });

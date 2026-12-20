@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { colors, font, libelleCaps, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import {
   achatAutoliquide,
   factureRepasExigee,
@@ -10,8 +11,11 @@ import {
   nomDeFournisseur,
   TAUX_AUTOLIQUIDATION,
   montantSaisi,
+  tauxSaisi,
   NATURES_ACHAT,
   recuperation,
+  lireLeChampDuTicket,
+  refusDuTicket,
   saisieDepuisLaLecture,
   tvaDepuisTtc,
   tvaDuTicket,
@@ -103,6 +107,9 @@ export default function FeuilleAchat({
   // Une TVA venue de la lecture, ou écrite par lui, ne s'écrase plus par le
   // calcul : son ticket fait foi.
   const [tvaEcrite, setTvaEcrite] = useState(saisie.tvaEcrite);
+  // La phrase du dernier nombre refusé (`useCaseQuiRefuse`). Ce que la photo a
+  // lu se juge dès l'ouverture : rien ne quittera sa case pour le relire.
+  const [refusDUneCase, setRefusDUneCase] = useState(() => refusDuTicket(saisie));
 
   // **Ce qu'est l'achat — sa demande du 13 octobre 2026.** Tout se note ; seul
   // ce qui se récupère compte (`recuperation`, `src/lib/achat-tva.ts`).
@@ -140,13 +147,13 @@ export default function FeuilleAchat({
     // La pièce exigée d'un repas change au seuil de 150 € HT : la coche donnée
     // pour la note ne vaut pas pour une facture, elle se décoche.
     if (
-      factureRepasExigee(montantSaisi(ttc), montantSaisi(taux)) !==
-      factureRepasExigee(montantSaisi(nouveauTtc), montantSaisi(nouveauTaux))
+      factureRepasExigee(montantSaisi(ttc), tauxSaisi(taux)) !==
+      factureRepasExigee(montantSaisi(nouveauTtc), tauxSaisi(nouveauTaux))
     ) {
       setJustificatif(false);
     }
     if (tvaEcrite) return;
-    const calcul = tvaDepuisTtc(montantSaisi(nouveauTtc), montantSaisi(nouveauTaux));
+    const calcul = tvaDepuisTtc(montantSaisi(nouveauTtc), tauxSaisi(nouveauTaux));
     setTva(calcul === null ? "" : calcul.toFixed(2).replace(".", ","));
   }
 
@@ -203,7 +210,7 @@ export default function FeuilleAchat({
           pourquoi,
           justificatif,
           totalTtc: montantSaisi(ttc),
-          tauxTva: montantSaisi(taux),
+          tauxTva: tauxSaisi(taux),
           tvaTicket,
         })
       : null;
@@ -211,7 +218,65 @@ export default function FeuilleAchat({
   // Autoliquidée : la même règle que le dépôt dit ce qui est dû et ce qui se déduit.
   const dueAuto = auto ? achatAutoliquide({ baseHt: montantSaisi(ttc), taux: tauxAuto, franchise: Boolean(contexte?.franchise) }) : null;
 
-  const armé = fournisseur.trim() !== "" && (auto ? dueAuto !== null : tvaTicket !== null) && nature !== null && !enCours;
+  // **Un nombre négatif ne se note pas** (sa demande du 17 décembre 2026 :
+  // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La règle est celle
+  // que l'action rejoue (`refusDuTicket`) ; autoliquidée, la feuille n'envoie
+  // ni taux ni TVA. Le bouton suit la frappe ; la case quittée sur un refus
+  // reprend ce qu'elle portait, et la phrase le dit (`useCaseQuiRefuse`).
+  const refusDesNombres = refusDuTicket({ ttc, taux: auto ? "" : taux, tva: auto ? "" : tva });
+  // Une case reprise rend aussi ce que sa frappe avait changé à côté : une TVA
+  // tapée puis refusée ne reste pas « écrite » (le total suivant ne la
+  // recalculerait plus), et la coche d'un repas ne tombe pas sur un total refusé.
+  const garderACote = () => {
+    const ecrite = tvaEcrite;
+    const coche = justificatif;
+    return () => {
+      setTvaEcrite(ecrite);
+      setJustificatif(coche);
+    };
+  };
+  const caseTtc = useCaseQuiRefuse({
+    valeur: ttc,
+    poser: (v) => {
+      setTtc(v);
+      setEcart(null);
+      recalculer(v, taux);
+    },
+    lire: (v) => lireLeChampDuTicket("ttc", v),
+    dire: setRefusDUneCase,
+    garder: garderACote,
+  });
+  const caseTaux = useCaseQuiRefuse({
+    valeur: taux,
+    poser: (v) => {
+      setTaux(v);
+      recalculer(ttc, v);
+    },
+    lire: (v) => lireLeChampDuTicket("taux", v),
+    dire: setRefusDUneCase,
+    garder: garderACote,
+  });
+  const caseTva = useCaseQuiRefuse({
+    valeur: tva,
+    poser: (v) => {
+      setTva(v);
+      setTvaEcrite(true);
+    },
+    lire: (v) => lireLeChampDuTicket("tva", v),
+    dire: setRefusDUneCase,
+    garder: garderACote,
+  });
+
+  // Le geste qui vient de quitter une case sur un refus n'enregistre rien
+  // (`useCaseQuiRefuse`) : ni l'ajout, ni les deux boutons de l'écart.
+  const caseRefusee = caseTtc.vientDeRefuser || caseTaux.vientDeRefuser || caseTva.vientDeRefuser;
+  const armé =
+    !caseRefusee &&
+    fournisseur.trim() !== "" &&
+    refusDesNombres === null &&
+    (auto ? dueAuto !== null : tvaTicket !== null) &&
+    nature !== null &&
+    !enCours;
 
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
@@ -336,7 +401,7 @@ export default function FeuilleAchat({
             pourquoi={pourquoi}
             justificatif={justificatif}
             totalTtc={montantSaisi(ttc)}
-            tauxTva={montantSaisi(taux)}
+            tauxTva={tauxSaisi(taux)}
             onAvecQui={setAvecQui}
             onPourquoi={setPourquoi}
             onJustificatif={setJustificatif}
@@ -347,12 +412,7 @@ export default function FeuilleAchat({
         <Ligne libelle={auto ? "Total hors taxe" : "Total payé"}>
           <input
             inputMode="decimal"
-            value={ttc}
-            onChange={(e) => {
-              setTtc(e.target.value);
-              setEcart(null);
-              recalculer(e.target.value, taux);
-            }}
+            {...caseTtc.caseProps}
             placeholder="0,00 €"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -362,11 +422,7 @@ export default function FeuilleAchat({
         <Ligne libelle="Taux">
           <input
             inputMode="decimal"
-            value={taux}
-            onChange={(e) => {
-              setTaux(e.target.value);
-              recalculer(ttc, e.target.value);
-            }}
+            {...caseTaux.caseProps}
             placeholder="aucun"
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -374,11 +430,7 @@ export default function FeuilleAchat({
         <Ligne libelle="TVA du ticket">
           <input
             inputMode="decimal"
-            value={tva}
-            onChange={(e) => {
-              setTva(e.target.value);
-              setTvaEcrite(true);
-            }}
+            {...caseTva.caseProps}
             placeholder={montantSaisi(ttc) === null ? "calculée" : "aucune"}
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
@@ -440,9 +492,9 @@ export default function FeuilleAchat({
 
       {avantLeBouton?.(date)}
 
-      {refus && (
+      {(refus ?? refusDUneCase) && (
         <p role="alert" className="mt-2.5 text-center text-[13px]" style={{ color: colors.alert }}>
-          {refus}
+          {refus ?? refusDUneCase}
         </p>
       )}
 
@@ -460,10 +512,10 @@ export default function FeuilleAchat({
             <span className="tabular-nums">{enEuros(ecart.piece / 100)}</span>
           </p>
           <p className="mt-1.5 text-[14px] leading-[1.45]">{ecartEnMots(ecart, "sortie")} Corrigez le total s’il est mal lu.</p>
-          <button type="button" disabled={enCours} onClick={() => enregistrer("malgreEcart")} className="mt-2.5 min-h-[46px] w-full rounded-full text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="joindre-ticket-malgre-ecart">
+          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer("malgreEcart")} className="mt-2.5 min-h-[46px] w-full rounded-full text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="joindre-ticket-malgre-ecart">
             Le joindre quand même
           </button>
-          <button type="button" disabled={enCours} onClick={() => enregistrer("sansLaLigne")} className="min-h-[44px] w-full text-[15px] font-medium" style={{ color: colors.inkSoft }} data-atlas="ranger-sans-joindre">
+          <button type="button" disabled={enCours || caseRefusee} onClick={() => enregistrer("sansLaLigne")} className="min-h-[44px] w-full text-[15px] font-medium" style={{ color: colors.inkSoft }} data-atlas="ranger-sans-joindre">
             Le ranger sans le joindre
           </button>
         </div>

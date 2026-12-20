@@ -1,11 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { ecartDeMontant, estMotif } from "@/lib/pour-mon-comptable";
 import { estCleCompta } from "@/lib/categories-comptables";
-import { enEuros } from "@/lib/euros";
-import { montantSaisi } from "@/lib/achat-tva";
-import { enCentimes, montantANoter } from "@/lib/rapprochement-bancaire";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
+import { enCentimes, montantANoter, phraseDuPaiementNote } from "@/lib/rapprochement-bancaire";
 import { ajouterBilan, dossierEnCours, retirerBilan } from "@/server/repositories/dossiers-comptables";
 import { arreterLeDossier } from "@/server/dossier-comptable";
 import { creerLienComptable } from "@/server/repositories/verification-comptable";
@@ -65,7 +64,7 @@ async function contexte(action: string) {
 async function apres(r: Fait): Promise<Fait> {
   if (!r.ok) return r;
   if (r.pieceRetiree) await supprimerObjet(r.pieceRetiree).catch((err) => logger.warn("Une facture hors de Cause remplacée n'a pas pu être effacée", { erreur: err instanceof Error ? err.message : String(err) }));
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -82,7 +81,7 @@ export async function checkUpAction(): Promise<BilanDuCheckUp> {
   const lecture = await lireLaBanque(ctx, { maintenant });
   if (!lecture.ok) return lecture;
   const b = await appliquerCheckUp(ctx, await dossierEnCours(ctx, maintenant));
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true, vues: b.vues, relies: b.relies.length, restent: b.choix.size + b.aucun.length };
 }
 
@@ -153,7 +152,7 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
   const ctx = await contexte("noter un paiement reçu par virement");
   const [ligne, factures] = await Promise.all([ligneRecue(ctx, mouvementId), facturesARapprocher(ctx)]);
   if (!ligne) return ADRESSE_INVALIDE;
-  if (ligne.justifiee) return { ok: false, raison: "Cette ligne est déjà justifiée." };
+  if (ligne.refus) return { ok: false, raison: ligne.refus };
   const facture = factures.find((f) => f.id === factureId);
   if (!facture) return { ok: false, raison: "Cette facture n'attend plus de paiement." };
 
@@ -165,15 +164,12 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
 
   const r = await confirmerLaLigneRecue(ctx, mouvementId, factureId, (centimes / 100).toFixed(2));
   if (!r.ok) return r;
-  revalidatePath("/", "layout");
+  declarerLEcriture();
   // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.
   if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };
   return {
     ok: true,
-    fait:
-      centimes < reste
-        ? `${enEuros(centimes / 100)} notés sur la facture ${facture.numero}. Il reste ${enEuros((reste - centimes) / 100)} à recevoir.`
-        : `${enEuros(centimes / 100)} notés sur la facture ${facture.numero}, elle est payée.`,
+    fait: phraseDuPaiementNote(centimes, reste, facture.numero),
   };
 }
 
@@ -199,7 +195,7 @@ export async function deposerFactureHorsAtlasAction(formData: FormData): Promise
   const ctx = await contexte("joindre une facture faite hors de Cause");
   const ligne = await ligneDeposable(ctx, mouvementId);
   if (!ligne) return ADRESSE_INVALIDE;
-  if (ligne.justifiee) return { ok: false, raison: "Cette ligne est déjà justifiée." };
+  if (ligne.refus) return { ok: false, raison: ligne.refus };
 
   const mime = fichier.type.split(";")[0].trim().toLowerCase();
   const refus = refusDuDocumentVehicule(mime, fichier.size);
@@ -261,9 +257,14 @@ export async function joindreFactureHorsAtlasAction(
     return { ok: false, raison: "Cette facture n'est pas reconnue." };
   }
   if (piece.nature !== "photo" && piece.nature !== "pdf") return { ok: false, raison: "Cette facture n'est pas reconnue." };
-  const total = piece.total === null ? null : montantSaisi(String(piece.total));
-  if (total === null || total <= 0) return { ok: false, raison: "Tapez le total de la facture.", piece };
-  const propre: PieceDeposee = { cle: piece.cle, nature: piece.nature, total: total.toFixed(2) };
+  // **Lu comme tout total tapé** (`lireUnMontantTape`), sa demande du
+  // 17 décembre 2026 : « -50 » s'entendait répondre « Tapez le total » par qui
+  // venait de le taper. Le champ d'un ticket (`montantSaisi`) lisait aussi
+  // « 45 % » pour 45 €.
+  const lu = lireUnMontantTape(piece.total === null ? "" : String(piece.total), "un total");
+  if (!lu.ok) return { ok: false, raison: lu.raison, piece };
+  if (lu.montant === null) return { ok: false, raison: "Tapez le total de la facture.", piece };
+  const propre: PieceDeposee = { cle: piece.cle, nature: piece.nature, total: lu.montant };
   const r = await joindreFactureHorsAtlas(ctx, mouvementId, propre, malgreEcart === true);
   if (!r.ok) return { ...r, piece: propre };
   await apres(r);
@@ -292,7 +293,7 @@ export async function arreterDossierAction(du: string | null, au: string): Promi
   if (!JOUR.test(au) || (du !== null && !JOUR.test(du))) return { ok: false, raison: "La date n'est pas lisible." };
   const ctx = await contexte("arrêter le dossier du comptable");
   const r = await arreterLeDossier(ctx, { du, au, maintenant: new Date() });
-  if (r.ok) revalidatePath("/termines", "layout");
+  if (r.ok) declarerLEcriture();
   return r.ok ? { ok: true } : r;
 }
 
@@ -344,7 +345,7 @@ export async function ajouterBilanAction(formData: FormData): Promise<Fait> {
     await supprimerObjet(objet.storageKey);
     return r;
   }
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -354,7 +355,7 @@ export async function retirerBilanAction(id: string): Promise<Fait> {
   const cle = await retirerBilan(ctx, id);
   if (!cle) return { ok: false, raison: "Ce bilan n'existe plus." };
   await supprimerObjet(cle);
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -368,6 +369,6 @@ export async function envoyerAuComptableAction(dossierId: string): Promise<{ ok:
   const ctx = await contexte("envoyer un dossier au comptable");
   const r = await creerLienComptable(ctx, dossierId, new Date());
   if (!r.ok) return r;
-  revalidatePath("/termines/comptable/dossiers");
+  declarerLEcriture();
   return { ok: true, chemin: `/comptable/${r.jeton}` };
 }

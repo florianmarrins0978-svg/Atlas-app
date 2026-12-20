@@ -24,6 +24,7 @@
    ======================================================================= */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { jourIso } from "../src/lib/jour.ts";
 
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
@@ -63,7 +64,7 @@ for (let i = 1; i < horodatages.length; i++) {
 secondes += horodatages.at(-1) - debut + AMORCE_MIN * 60;
 
 const heuresVues = secondes / 3600;
-const jour = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+const jour = (t) => jourIso(new Date(t * 1000));
 const premierJourVu = jour(horodatages[0]);
 const dernierJour = jour(horodatages.at(-1));
 

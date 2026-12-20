@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type React from "react";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import Goutte from "@/components/atlas/Goutte";
@@ -18,7 +17,8 @@ import {
   phraseDuPrevu,
   type CeQueLaFicheDit,
 } from "@/lib/hivernage";
-import { grilleDuMois, jourLisibleCourt, MOIS_LONGS } from "@/lib/mois";
+import { grilleDuMois, jourLisibleCourt } from "@/lib/mois";
+import { moisEnTitre } from "@/lib/jour";
 import type { QuandPoser } from "@/lib/planning-jour";
 import {
   annulerHivernageFaitAction,
@@ -62,7 +62,6 @@ export default function ArrosageDuClient({
   /** Poser au planning, c'est écrire le planning : le patron et le commercial. */
   peutPoser: boolean;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
   const [tiroir, setTiroir] = useState<{ message: string; annuler: () => Promise<unknown> } | null>(null);
@@ -73,7 +72,6 @@ export default function ArrosageDuClient({
     demarrer(async () => {
       const r = await repondreSurLArrosageAction(clientId, question, oui);
       if (!r.ok) setRefus(r.raison);
-      else router.refresh();
     });
   }
 
@@ -85,13 +83,9 @@ export default function ArrosageDuClient({
         setRefus(r.raison);
         return;
       }
-      router.refresh();
       setTiroir({
         message: "Hiverné. La goutte part.",
-        annuler: async () => {
-          await annulerHivernageFaitAction(clientId, r.precedent);
-          router.refresh();
-        },
+        annuler: () => annulerHivernageFaitAction(clientId, r.precedent),
       });
     });
   }
@@ -190,13 +184,9 @@ export default function ArrosageDuClient({
           fermer={() => setFeuilleOuverte(false)}
           pose={(chantierId) => {
             setFeuilleOuverte(false);
-            router.refresh();
             setTiroir({
               message: "Posé au planning.",
-              annuler: async () => {
-                await supprimerChantierAction(chantierId);
-                router.refresh();
-              },
+              annuler: () => supprimerChantierAction(chantierId),
             });
           }}
         />
@@ -300,7 +290,7 @@ function FeuilleDuPrevoir({
         <div className="mb-1.5 flex items-center justify-between">
           <BoutonMois sens="avant" disabled={rang === 0} onClick={() => setRang(rang - 1)} />
           <span className="text-[21px] leading-[1.2]" style={{ fontFamily: font.display, color: colors.ink }}>
-            {MOIS_LONGS[vu.mois].charAt(0).toUpperCase() + MOIS_LONGS[vu.mois].slice(1)} {vu.annee}
+            {moisEnTitre(vu)}
           </span>
           <BoutonMois sens="apres" disabled={rang === mois.length - 1} onClick={() => setRang(rang + 1)} />
         </div>

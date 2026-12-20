@@ -70,7 +70,6 @@ export default function RythmeTva({
       // d'un rythme à l'autre — le 8e mois n'est pas le 8e trimestre — et
       // l'écran retombe alors sur la période d'aujourd'hui, qui est la bonne.
       router.push("/termines/tva");
-      router.refresh();
     } catch {
       setChoix(avant);
     } finally {

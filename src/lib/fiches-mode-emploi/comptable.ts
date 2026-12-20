@@ -390,18 +390,25 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     id: "banque-virement-recu",
     ecran: "Ma banque",
     ou: OU_BANQUE,
-    intitule: "Un virement reçu : dire à Cause de quelle facture il s'agit",
-    motsCles: ["virement", "recu", "reconnu", "regle", "correspond", "quelle"],
+    intitule: "Un virement reçu ou un chèque déposé : dire à Cause ce qu'il paie",
+    motsCles: ["virement", "recu", "reconnu", "regle", "correspond", "quelle", "depose"],
     geste:
-      "Sur la carte « Virement reçu » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : " +
-      "« Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture.",
+      "Sur la carte « Virement reçu » ou « Chèque déposé » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : " +
+      "« Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture. " +
+      "Quand la banque n'écrit pas comment il a payé, « Oui » ouvre les quatre tuiles : touchez Chèque, Virement, Espèces ou Carte. " +
+      "L'acompte d'un devis parti se reconnaît aussi : avant la facture, « Oui » le note sur son chantier, avec les acomptes du planning. " +
+      "La remise d'un chèque déjà noté s'y relie, sans le compter deux fois.",
     reserve: "« Annuler » défait la réponse tout de suite après.",
     source: VIREMENT,
-    preuves: ['data-atlas="oui-virement"', '"Aucune des deux"', '"Non"', "Annuler"],
+    preuves: ['data-atlas="oui-virement"', '"Aucune des deux"', '"Non"', "Annuler", "<TuilesDuMoyen"],
     ailleurs: [
-      { source: BANQUE, preuves: ["À répondre", "Virement reçu", "Virements reçus"] },
-      { source: NOTIFS, preuves: ["Virement reçu"] },
-      { source: "src/lib/virement-en-mots.ts", preuves: ['"Oui, une partie"'] },
+      { source: BANQUE, preuves: ["À répondre", "{q.titre}", "Virements reçus"] },
+      { source: NOTIFS, preuves: ["{question.titre}"] },
+      {
+        source: "src/lib/virement-en-mots.ts",
+        preuves: ['"Oui, une partie"', '"Chèque déposé"', '"Virement reçu"', "Il ne compte pas deux fois.", "le chantier "],
+      },
+      { source: "src/lib/rapprochement-bancaire.ts", preuves: ["cheques?|chq|chqs", "vir|virement"] },
     ],
   },
   {

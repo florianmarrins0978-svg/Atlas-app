@@ -23,6 +23,7 @@ import { creerChantier } from "../src/server/repositories/chantiers";
 import { getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
 import { creerEnvoi } from "../src/server/repositories/envois-devis";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
+import { jourDuPatron } from "./_jour-e2e";
 
 const dossier = process.argv[2];
 if (!dossier) {
@@ -107,7 +108,7 @@ if (manque.rows[0].n < 2) {
   const ctx = { utilisateurId: rows[0].utilisateur as string, entrepriseId: rows[0].entreprise as string };
   const chantier = await creerChantier(ctx, { nom: "Reprise de toiture" });
   const devis = await getOuCreerDevisBrouillon(ctx, chantier.id);
-  const dansTroisMois = new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const dansTroisMois = jourDuPatron(-90);
   const envoi = await creerEnvoi(ctx, {
     chantierId: chantier.id,
     devisId: devis.id,

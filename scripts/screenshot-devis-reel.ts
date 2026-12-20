@@ -1,4 +1,5 @@
 import { chromium, devices } from "playwright";
+import { cheminDuNavigateur } from "./_navigateur.mjs";
 import { mkdirSync, writeFileSync } from "fs";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
@@ -8,7 +9,7 @@ mkdirSync(OUT, { recursive: true });
 
 async function main() {
   const browser = await chromium.launch({
-    executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
+    executablePath: cheminDuNavigateur(),
   });
   const context = await browser.newContext({ ...devices["iPhone 13"], });
   const page = await context.newPage();

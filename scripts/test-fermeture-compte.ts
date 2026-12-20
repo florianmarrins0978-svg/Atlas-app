@@ -6,7 +6,6 @@ import {
   dateDEffacement,
   dateDeFermeture,
   etatDeLaFermeture,
-  jourEnMots,
   abonnementRouvreLeCompte,
   abonnementFermeLeCompte,
   archiveAEffacer,
@@ -297,7 +296,9 @@ cas("« effacer » n'a pas d'archive : tout est déjà parti au bout des trente 
 console.log("\n=== Le jour dit à l'écran ===\n");
 
 cas("minuit en temps universel se lit le bon jour à Paris", () => {
-  assert.equal(jourEnMots(new Date("2026-12-04T23:30:00Z")), "5 décembre 2026");
+  // La date passe par la règle de `jour.ts` (`scripts/test-premier-du-mois.ts`) ;
+  // ce qu'on tient ici, c'est la ligne que l'écran affiche.
+  assert.equal(ligneDuChoix("effacer", new Date("2026-12-04T23:30:00Z")), "Effacées le 5 décembre 2026. Téléchargez-les avant.");
 });
 
 console.log(`\n${echecs === 0 ? "✅ 0 échec" : `❌ ${echecs} échec(s)`}`);

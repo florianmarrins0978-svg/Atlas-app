@@ -1,6 +1,280 @@
 # Prochaines tâches
 
-## ⏳ `test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE
+## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
+
+`ARCHITECTURE.md` §735, `docs/lot-acomptes-notes.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.
+
+| | |
+|---|---|
+| fait | « Les acomptes » dans la feuille du chantier au planning (liste, total, « Noter un acompte » sans limite, corriger, retirer) ; « Créer la facture » les reprend cochés ; la banque lit le moyen dans son libellé (« Chèque déposé »), ouvre les quatre tuiles sur un libellé muet, note l'acompte sur son chantier avant la facture et relie la remise au chèque déjà noté ; migrations 0237 (corrigée dans son fichier) et 0238 |
+| ~~pourquoi pas sur `main`~~ sur `main` le 20 décembre 2026, par la batterie commune des trois lots, verte (`docs/lot-batterie-commune-20-decembre.md`) | ~~niveau 3 : la batterie entière est exigée, et il a dit « pas de batterie ». **Les deux lots partent ensemble** : celui-ci corrige la 0237 de `lot/acompte-decoche`, et le code de l'un suppose le schéma de l'autre~~ |
+| à lui | 1. ~~le « oui » à la batterie, pour les deux lots ensemble~~ donné le 20 décembre, batterie verte ; 2. ~~avant l'envoi, « Facture acquittée » écrivait « virement » d'office~~ fait le 20 décembre, sa réponse « met les 4 tuiles ici aussi » : la même feuille avant et après l'envoi (`docs/lot-acquittee-brouillon.md`) ; ~~3. un chantier déjà dans « Terminés » s'ouvre sur sa facture, où « Les acomptes » n'est pas~~ : **codé le 20 décembre**, sa réponse « 2. Oui » à la planche : « Les acomptes » sur la facture à créer (`docs/lot-acomptes-quatrieme-et-plafond.md`) 4. le relevé du comptable range toute entrée sous « Virement reçu » (`couleurs-comptable.ts:31`), remise de chèque comprise : c'est le nom de la catégorie, sur six écrans et le PDF ; le changer est son choix 5. « + Règlement reçu » pose « chèque » d'office, corrigeable sur sa ligne (`ReglementsRecus.tsx:159`) : les tuiles là aussi ? (vu par la revue du 20 décembre, hors de sa demande) |
+| sa décision, à coder (vague 2) | le 20 décembre : *« Elle doit rentrer au relevé de tva et son justificatif c'est l'acompte »*. La TVA d'un acompte noté entre au relevé du mois où il est reçu, au taux du devis (CGI 269-2-c : exigible à l'encaissement, même au régime des débits), et la ligne de la banque se justifie par « l'acompte du devis n° X ». Sa réponse « 4. Oui » du 20 décembre : il a des clients professionnels ; à eux, la loi veut une facture d'acompte (CGI 289), à coder avec cette vague. **Lu pour la coder, pas joué** : un acompte noté puis repris par une facture en brouillon reste hors du relevé jusqu'à l'émission (`lireFacturesAvecPaiements` ne lit que les factures émises, `paiements-facture.ts:176`), puis y entre à sa date, dans un mois peut-être déjà déclaré ; sa part de TVA se calcule sur le devis qui fait foi et ne doit plus bouger à l'émission (`partsDesReglements` la recalculerait sur la facture) ; aux débits, l'entrée de l'émission retire ce que les acomptes ont déjà déclaré. Ce qui bloquait, au régime des débits, la TVA d'un acompte reçu avant la facture : Ma TVA et le FEC lisent la même source (`lireFacturesAvecPaiements`), ils changent ensemble. **Et l'arrêt du dossier** : la ligne de la banque d'un acompte reçu avant sa facture reste « à justifier » jusqu'à l'émission (`ligneAJustifier`, `pour-mon-comptable.ts:97`), et un dossier qui en a une ne s'arrête pas (`refusDuDossierCompose`, `src/lib/pour-mon-comptable.ts:702`) : sur un chantier de six mois, les dossiers des mois de l'acompte attendent la facture. Lu, pas joué en base |
+| fait le 20 décembre (vague 4) | ses réponses à `appli/soignee/acomptes-termines-et-quatrieme.html` (« La B », « 2. Oui », « 3 les accompte ne doivent pas dépasser le devis ! ») : le quatrième acompte et les suivants portent son mot (`ACOMPTES_MAX` retiré, migration 0239) ; un acompte noté au-delà du devis parti se refuse ; « Les acomptes » sur la facture à créer. `docs/lot-acomptes-quatrieme-et-plafond.md`, `ARCHITECTURE.md` §733 |
+| à lui (vague 4) | 1. ~~un mot long (« à la pose des fenêtres ») passe à la ligne sous la croix de sa ligne, sur le devis à 390 px : la changer se dessine d'abord ?~~ sa réponse du 20 décembre, après la photo de l'écran, « Non » : pas de planche, la ligne reste comme les autres acomptes (`LigneAcompte.tsx`) ; 2. ~~sans devis parti, un acompte noté n'a pas de plafond : le garder ainsi ?~~ 3. ~~une version du devis envoyée plus basse APRÈS des acomptes notés : refuser son envoi, ou laisser la facture le dire ?~~ sa réponse du 20 décembre, « 1 et 2 touche à rien » : pas de plafond sans devis envoyé, et c'est l'envoi de la facture qui refuse (`refusDesReglementsAuDelaDuTotal`) |
+| à corriger, nous | une remise reliée à un règlement d'une **facture** avec un libellé muet ouvre les tuiles pour rien : la question d'une facture ne sait pas qu'un règlement l'attend |
+| à regarder | un chantier commencé bascule en « fini » dès le lendemain (`onglet-chantier.ts:56`) : un chantier de six mois au troisième mois ne s'ouvre au planning qu'en remontant à son jour. Lu, pas regardé |
+| ~~avant `main`~~ réglé le 20 décembre 2026, à la batterie commune des trois lots : `claude/upbeat-allen-64a5tk` devient `0240_total_d_un_achat_jamais_negatif.sql`, ses renvois relus un par un | ~~**le numéro 0237 est pris deux fois** : `claude/upbeat-allen-64a5tk` a posé `0237_total_d_un_achat_jamais_negatif.sql` le 19 décembre à 21 h 59, après notre `0237_acompte_coche.sql` (20 h 39). Ni l'une ni l'autre n'est sur `main`. Celle qui arrive la seconde se renumérote au-dessus de `main` (aucune n'a tourné chez lui) ; `test-numeros-migrations`, joué par `npm test` dans la batterie, refuse le doublon~~ |
+| hors lot, trouvé en jouant les suites (20 décembre 2026) | `test-travaux-a-faire-e2e` est rouge sur `main` (`ef6e3852a`), seule : « FERMÉ, le bandeau dit COMBIEN » lit « 2 travaux » et attend un autre nombre, quand la règle (`tachesDuDevis`) donne 2 sur le chantier qu'elle a pris, relue après coup. Cause non trouvée. Et `test-fiche-securite-e2e`, `test-travaux-a-la-main-e2e` prennent « le chantier le plus récent » : jouées après `test-equipes-par-jour-e2e`, elles prennent le sien (« Huit jours … ») et ne le trouvent pas au planning. À corriger dans leur propre lot |
+| à regarder | la note interne d'un règlement noté par la banque commence par « Virement reçu : » même pour une remise de chèque (`noteDuVirement`, `banque.ts:658`, déjà ainsi sur `main`). Aucun écran ni PDF ne la lit (`grep -rnE "(p\|r\|reglement\|paiement)\.note\b" src`) |
+
+## ⏳ L'ACOMPTE SE COCHE QUAND IL EST REÇU (19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026)
+
+`ARCHITECTURE.md` §734, `docs/lot-acompte-coche.md`, `docs/lot-solde-en-tuiles.md`, la planche `appli/soignee/facture-acompte-a-cocher.html` (feuille A).
+
+| | |
+|---|---|
+| fait | l'acompte du devis arrive décoché ; le rond ouvre la feuille du moyen (quatre tuiles), le rond plein le décoche ; « Règlement reçu » ne propose plus l'acompte ; la banque reconnaît chaque acompte d'un devis parti, et « Oui » le coche, avant la facture comme après ; migration 0237 ; « Facture acquittée » après l'envoi passe par la même feuille (sa réponse du 19 décembre, « oui même tuile ») ; le chèque et les espèces ont le même dessin sur « Il m'a payé » |
+| ses réponses du 19 décembre | batterie : « non » pour l'instant ; facture d'acompte pour le comptable : « non » ; les tuiles du solde : « oui », fait |
+| ~~pourquoi pas sur `main`~~ sur `main` le 20 décembre 2026 | ~~niveau 3 (`npm run niveau`) : la batterie entière est exigée, et il a dit « pas de batterie »~~ ; la batterie commune des trois lots, verte |
+| à lui | 1. ~~le « oui » à la batterie (`npm run verifier:avant-livraison`), **avec `lot/acomptes-notes`**~~ donné le 20 décembre, batterie verte ; ~~2. un chèque reçu pendant les travaux ne se note nulle part avant la facture~~ : **codé le 20 décembre** (« Les acomptes » au planning, ci-dessus) ; ~~3. avant l'envoi, « Facture acquittée » écrit « virement » d'office~~ : **fait le 20 décembre**, sa réponse « met les 4 tuiles ici aussi » (`docs/lot-acquittee-brouillon.md`) |
+| défauts lus dans le code, ni joués ni corrigés (déjà sur `main`) | ~~une remise de chèque reconnue par la banque est notée « virement »~~ : **corrigé le 20 décembre** sur `lot/acomptes-notes` (le moyen lu dans le libellé) ; avec un avoir, le solde noté laisse l'interrupteur éteint et sans tampon (`ReglementsRecus.tsx`, `estAcquittee(totalTtc, …)` sans les avoirs) |
+| dette laissée | la règle « le devis qui fait foi » recopiée hors de `devis.ts` (`mon-annee.ts:173`, `fiche-client.ts:365` et `:738`, `dossier-client.ts:48`, `fiche-chantier-pdf.ts:119`) ; « Cette ligne est déjà justifiée. » écrit aussi dans `banque.ts` |
+
+## ⏳ LE CRAYON DE LA FACTURE ET LES PETITS DÉFAUTS (19 décembre 2026) : CODÉ, SES DÉCISIONS APPLIQUÉES, BATTERIE VERTE, SUR `main` (20 décembre 2026)
+
+`docs/lot-petits-defauts.md`. Sa règle du même jour, posée dans `CLAUDE.md` §5 :
+aucune batterie tant qu'un défaut trouvé reste ouvert.
+
+| | |
+|---|---|
+| ~~à lui, 1~~ tranché le 20 décembre 2026 : « 1ᵉʳ » | ~~le premier du mois s'écrit « 1er août » (`src/lib/jour.ts`) ; trois écrans écrivent « 1ᵉʳ » (`pour-mon-comptable.ts`, `jours-travailles.ts`, l'accès du comptable). Une seule écriture : laquelle ? Sa réponse fera passer `jours-travailles.ts` par `duJourAuJour`, qui corrige aussi « Du 20 au 20 décembre » (les jours travaillés, le jour de l'inscription, vu à l'écran le 20 décembre).~~ **Sa réponse : « 1 le 2eme ».** Le rang s'écrit une fois (`rangEcrit`, `src/lib/jour.ts`), le papier écrit « 1er » (`EXPOSANTS`, `policeSansExposants`), les jours travaillés passent par `duJourAuJour` (`docs/lot-petits-defauts.md`). |
+| ~~à lui, 2~~ tranché le 20 décembre 2026 : le bas | ~~une fourchette dictée, « 2 à 3 jours » : le planning réserve le haut (3 jours), le prix compte le bas (2 jours), comme avant (`joursDictes`, `dureeEnDemiJournees`, `src/lib/disponibilites.ts`). Le prix doit-il suivre le haut ?~~ **Sa réponse : « Compte deux jours ».** Le calcul ne change pas ; le commentaire de `joursDictes` cite sa décision, `test-creneaux` la tient. |
+| ~~à lui, 3~~ tranché le 20 décembre 2026 : cinq jours, et dix pour « quinze jours » | ~~une semaine dictée : « 3 semaines » ne compte plus de main d'œuvre (l'ancien lecteur lisait 3 jours) et le planning ne réserve rien ; « quinze jours » se lit 15 jours de travail. Combien de jours fait une semaine, et « quinze jours » veut-il dire deux semaines ?~~ **Sa réponse : « Une semaine c 5 jours et 15 jour ( 2 semaines ) c'est 10 jours. Mais si il dit 10 jours de travail c'est 10 jours ».** La semaine vaut cinq jours dans la lecture unique d'une durée ; « quinze jours » devient « 2 semaines » là où la parole entre (`dureeDite`, `src/lib/disponibilites.ts`) ; « N jours de travail » reste N. Reste à jouer chez lui : une dictée « quinze jours » avec le vrai modèle (`npm run verifier:ia`). |
+| à lui dire | **le SMS du 1ᵉʳ du mois** : « ᵉ » et « ʳ » sont hors de l'alphabet des SMS (GSM-7), mesuré sur `composerMessageClient` et `composerMessageAccord` (`docs/lot-petits-defauts.md`, la revue de la décision « 1ᵉʳ »). Ce jour-là seulement, le message part en morceaux de 70 caractères au lieu de 160 : sans effet avec un forfait SMS illimité, ni d'un iPhone à un iPhone. S'il le veut, le SMS peut écrire « 1er » comme le papier |
+| ~~à lui, 5~~ tranché le 20 décembre 2026 : huit jours | ~~**« huit jours »** se dit souvent pour une semaine, comme « quinze jours » pour deux. Aujourd'hui il se lit huit jours de travail. Une semaine (cinq jours), ou huit ? Sa réponse se pose dans `dureeDite` (`src/lib/disponibilites.ts`), à côté de la quinzaine.~~ **Sa réponse : « Quand il parle de jour c'est des jours travaillés donc 8 jours ».** Le calcul ne change pas ; le commentaire de `dureeDite` cite sa décision, `test-creneaux` la tient (vu rouge sur une lecture qui en ferait une semaine). |
+| ~~avant la prochaine batterie~~ corrigé le 20 décembre 2026 | ~~**seize suites navigateur déplacent un chantier par sa seule date** (``grep -ln "UPDATE chantiers SET date_planifiee" scripts/*-e2e.ts``), quand ses créneaux posés priment (`creneauxPoses`) ; trois prennent le dernier chantier créé (``grep -lE "ORDER BY (c\.)?created_at DESC"`` sur ces seize). `test-fiche-securite-e2e` a rougi ainsi le 20 décembre 2026, jouée derrière `test-equipes-par-jour-e2e` qui lui laissait « Huit jours » et ses créneaux (`docs/lot-petits-defauts.md`). Verte dans l'ordre de la batterie, par les suites jouées entre les deux. À corriger avant la prochaine batterie (`CLAUDE.md` §5) : un déplacement entier, date et créneaux, écrit une fois.~~ **Corrigé :** un chantier se date dans les suites par une seule aide, `daterLeChantier` (`scripts/_dater-chantier-e2e.ts`), qui efface ses créneaux avec la date et écrit la forme du bloc quand la suite en dépend. Les trois suites qui prennent le chantier d'une autre et neuf effacements écrits à la main y passent ; les suites qui datent un chantier neuf, jamais posé, gardent leur requête. La paire rouge est verte deux fois (`docs/lot-petits-defauts.md`). |
+| ~~à lui, 4~~ tranché le 20 décembre 2026 : maintenant | ~~**sept suites navigateur laissent des salariés derrière elles** (``grep -l "nombre_salaries = 2" scripts/*-e2e.ts`` puis ``grep -n 'nombre_salaries = \$' scripts/*-e2e.ts``) : cinq ne rendent rien (`equipes-par-jour`, `ligne-planning`, `planning`, `planning-memoire`, `salarie-planning-lecture-seule`), deux rendent le nombre d'équipes à la place (`absence-equipe:104`, `reste-equipes:56`). Dans la batterie, presque toutes les suites tournent donc avec un ou deux salariés, la démonstration en a zéro : `test-poignee-ferme-e2e` n'était verte que par là (corrigée le 20 décembre 2026, elle pose et rend le sien). Les corriger change ce que voient les suites jouées après elles, et peut en faire rougir d'autres qui en dépendent sans le dire : un lot à part, avec sa batterie. Maintenant, ou après la batterie de ce lot ?~~ **Sa réponse : « 4 corrigé maintenant ».** Une seule façon de poser l'effectif d'une suite, `poserEffectif` (`scripts/_effectif-e2e.ts`), qui rend les compteurs et les salariés nommés ; onze suites y passent. |
+| reste, hors de ce lot | 117 accords écrits en ligne sur un compte entier (`> 1 ? "s"`), justes mais hors de la règle commune (`git grep -nE '> ?1 \? "[a-z]*"' -- src ':!src/app/design'`, 126 avant le lot) ; deux homonymes : `MonAnnee.tsx:146` nomme `enChiffres` une écriture d'euros (la lecture des nombres dictés porte ce nom), et `moisDuJour` rend « 2026-08 » dans `jours-travailles.ts`, « août » dans `jour.ts` ; `jourIso(annee, mois, jour)`, privée et recopiée dans `periode-tva.ts` et `trimestre.ts`, porte le nom de la lecture d'un instant (`jour.ts`) : tous dans la dette de `scripts/_doublons.mjs`, pour le lot des homonymes ; ~~`jourCourt` en a trois (`jour.ts`, `documents-du-client.ts`, `attestation-comptable.ts`)~~ ramené à un le 20 décembre 2026 (`dateAbregee`, `jourEtMoisEnChiffres`, `jour.ts`) |
+
+## ⏳ L'URSSAF CALCULÉE PAR CAUSE (19 décembre 2026) : RECHERCHE FAITE, TROIS DÉCISIONS À LUI
+
+Sa demande : *« va te renseigner comment elles font, il faut qu'on fasse mieux
+que eux »*. Le détail, les sources et le plan en huit points :
+`docs/lot-urssaf-calcul-automatique.md`. **Rien n'est codé ni dessiné.**
+
+| | |
+|---|---|
+| **à lui** | 1. demander l'accès à l'API Tierce Déclaration (portailapi.urssaf.fr, au nom de son entreprise) ; 2. l'ordre (recommandé : réglages de la situation, calcul par `modele-social`, marque « fourniture » sur la ligne, montant à mettre de côté au paiement reçu, sur une planche d'abord) ; 3. où ça vit à l'écran |
+| **à demander à l'Urssaf** | la fourniture d'un paysagiste se déclare-t-elle en vente sur la déclaration Urssaf (le BOFiP le dit pour l'impôt, § 130) ; un éditeur de logiciel est-il accepté comme tiers déclarant |
+| **à savoir avant de coder** | une ligne de facture ne porte ni la main d'œuvre (seul le total `factures.main_doeuvre_ht`) ni la fourniture ; `HT moins main d'œuvre` n'est pas la fourniture ; le modèle officiel compte la TFC dès la première année, la page de l'Urssaf dit « à compter de la deuxième » |
+
+## ⏳ L'EXEMPLE D'UNE CASE VIDE RESTE PÂLE (18 décembre 2026) : CODÉ, BATTERIE VERTE, SUR `main` (20 décembre 2026)
+
+`docs/lot-exemples-pales.md`, `ARCHITECTURE.md` §728.
+
+| | |
+|---|---|
+| fait | sa réponse, *« Oui ils doivent rester pâle »* : l'exemple d'une case vide du devis et de la facture reprend le gris qu'il a ailleurs (`--atlas-exemple`, `--atlas-exempleDoux` de `variablesCharte`, `colors.exemple`), et la règle qui le passait à l'encre en italique est retirée. Suite du lot jouée, rouge sur l'ancien code puis verte |
+| joué | la batterie commune du 20 décembre, sur son « Je veux une batterie » : verte, 742 suites base, 262 suites navigateur ; le lot est sur `main` |
+
+## ⏳ LE DEVIS ET LA FACTURE S'ÉCRIVENT À L'ENCRE (17 décembre 2026) : BATTERIE JOUÉE, POUSSÉ SUR `main` ; DES QUESTIONS À LUI
+
+`ARCHITECTURE.md` §728, `docs/lot-devis-facture-a-l-encre.md`.
+
+| | |
+|---|---|
+| fait | les six routes de la pièce à l'encre, au gabarit (`PieceALEncre`, `.atlas-a-l-encre` de `globals.css`), avec le bandeau de mise en forme, l'aperçu du PDF de la pièce, le calendrier du client et la miniature des Réglages ; l'exemple d'une case vide à l'encre, en italique (revenu au gris le 18 décembre, sur sa réponse : le bloc plus haut) ; le papier garde son encre (§378), et ses deux suites refusent désormais un texte gris, acomptes et remise compris |
+| joué | la batterie (niveau 3 : l'argent, et `globals.css`) : son « oui » du 18 décembre, jouée sur la vague avec la facture comme le devis, rejouée après le correctif de `test-devis-ouvert-suit-la-base-e2e` : 257/258, le seul rouge déjà rouge sur `main` (le « 1er », ci-dessous) |
+| sa réponse du 18 décembre | ~~l'exemple d'une case vide en noir italique~~ : *« Oui ils doivent rester pâle »*. Rendu pâle le même jour, sur sa branche (le bloc « L'EXEMPLE D'UNE CASE VIDE RESTE PÂLE », plus haut) |
+| à lui demander | la barre du bas garde son gris (elle est la même sur tous les écrans) : s'il la veut à l'encre sur la pièce, c'est une planche |
+| à lui demander, planche d'abord | la feuille d'envoi du devis (`MoisCharge.tsx:486, 725`) écrit pâles les initiales du samedi et du dimanche, et les numéros des jours passés et de fin de semaine (un voile) : un état du jour, dans un composant partagé, que la règle ne touche pas |
+| à lui montrer | dans `ChoixCanal`, l'onglet actif ne se distingue plus que par son trait d'or (l'inactif n'est plus gris) |
+| laissé, dit | « Chargement… » de `src/app/chantiers/[id]/loading.tsx` et de `src/app/loading.tsx` (celui des pages du client), l'écran d'erreur de `src/app/chantiers/[id]/error.tsx` : au-dessus des gabarits, une seconde |
+| ~~hors lot, trouvé en jouant les suites~~ | ~~`test-message-sans-autre-date-e2e` rougit les jours où la date du lien tombe un 1er : son motif `jusqu'au \S+ \d+ \S+` ne lit pas « 1er ». Défaut du test, pas du message ; à corriger dans son propre lot~~ **corrigé le 20 décembre 2026** (`docs/lot-petits-defauts.md`) ; le motif lit « 1ᵉʳ » depuis sa décision du même jour |
+| hors lot, trouvé par la relecture du correctif de `test-devis-ouvert-suit-la-base-e2e` (18 décembre 2026) | une suite qui lit l'écran juste après un geste peut le lire avant que Next.js y pose le rendu neuf (`server-action-reducer.js:258`). 63 lectures de ce genre dans les suites navigateur (`grep -n -B1 -E "\.(inputValue\|textContent\|innerText\|isVisible)\(" scripts/*-e2e.ts \| grep -E "^\S+-[0-9]+-.*\.(click\|press\|fill\|type\|check\|uncheck\|selectOption)\(" \| wc -l`), quatre regardées (des états de l'écran, sans risque) ; et 53 `waitForLoadState("networkidle")` dans 37 suites, qui ne font rien sur une page déjà chargée (Playwright `types.d.ts:5437`). Dans `test-devis-ouvert-suit-la-base-e2e` même : le cas 4 attend 500 ms fixes que le rendu arrive, et les contrôles « garde » lisent la base après 800 ms fixes. À trier, dans son propre lot |
+
+## ⏳ LA FACTURE COMME LE DEVIS (17 décembre 2026) : LE GLISSÉ POUSSÉ SUR `main` ; LE LIEN DU COURRIEL ENSUITE, DES QUESTIONS À LUI
+
+`ARCHITECTURE.md` §727, `docs/lot-facture-comme-le-devis.md`.
+
+| | |
+|---|---|
+| fait | glisser une ligne sur « Modifier la facture », au doigt et à la souris, bloc par bloc (`poserLaLigneSurLaFacture`, `glisserLigneSurLaFacture`, `glisserLigneDeFactureAction`) ; le dessin, l'état du geste et l'écriture partagés avec le devis (`dessinDuGlisse`, `useGlisserLesLignes`, `ecrituresDuGlisse`) ; la fiche du mode d'emploi `facture-ligne-deplacer`. Suites base et navigateur des écrans touchés vertes (20 sur 20 au navigateur), revue indépendante : 13 trouvailles, toutes traitées |
+| joué | la batterie (niveau 3 : l'argent), sur son « oui » du 18 décembre, avec le lot de l'encre : 257/258, le seul rouge déjà rouge sur `main` |
+| **le lot suivant, déjà décidé** | **le lien du courriel** : `mailto:` ne porte que du texte, et Outlook pour iOS n'en a pas fait un lien. Sa décision du 20 septembre 2026 (`docs/A-FAIRE.md` §16) : la pièce part de Cause, par Brevo, avec un vrai bouton, son nom d'entreprise en expéditeur, les réponses vers son adresse ; le SMS ne bouge pas. Bloquée par le domaine, débloquée le 4 décembre (cause.fr et « Cause <contact@cause.fr> » vérifiés chez Brevo). **Ne pas la lui redemander.** Le geste du bouton « E-mail » change : une planche d'abord. Ce qui part par `mailto:` aujourd'hui : `git grep -ln "lienTransmission(" -- src` (10 fichiers, 9 écrans et la règle), et le dossier au comptable (`MesDossiers.tsx:422`, où le lien suit la phrase sans ligne vide, contre la règle du 10 août). À lire avant d'écrire : l'en-tête de `brevo.ts` (« jamais une donnée client ») et `docs/A-FAIRE.md` §5, que sa décision du 20 septembre remplace pour les pièces |
+| sa réponse du 18 décembre | ~~**le bandeau sur l'écran « Facture »**~~ : *« Non le bandeau ni touche pas »*. Il reste sur « Modifier la facture » seulement |
+| sa décision | **« Déplacer cette ligne »** à l'appui long sans glisser, comme sur le devis : la feuille vit dans l'écran du devis, la porter est un lot de plus. Elle ouvre aussi une TVA nouvelle ; sur la facture, « Ajouter une TVA » l'ouvre avec une ligne neuve, puis on y glisse la ligne |
+| sa décision | **une ligne du devis ne change pas de TVA sur la facture** (elle en change sur le devis) : le bloc « Le devis » de la facture ne règle aucune TVA, et c'est le taux d'un prix accepté par le client |
+| hors de ce lot, préexistant | **l'avoir liste les lignes dans l'ordre brut des rangs** (`avoirs.ts:230`, `AvoirClient.tsx:100`), pas dans celui du papier (`lignesParBloc`) : avec deux TVA ajoutées en alternance, l'ordre du choix diffère de celui du papier. Le glissé n'y ajoute rien. Racine : ranger le choix par `lignesParBloc`, rouge d'abord |
+
+## LES RÈGLES DU DÉPÔT ALLÉGÉES (17 décembre 2026)
+
+`docs/lot-regles-allegees.md`.
+
+| | |
+|---|---|
+| fait | 2 545 lignes de règles lues à chaque session, 397 maintenant (145 072 octets, 20 712) ; ses quinze suppressions, puis celles qu'il a déléguées |
+| ouvert, retiré des règles sur sa décision | **le démarrage de son espace sert le code neuf même si une migration a échoué** : il construit et bascule sans lire leur verdict ; seule la fiche le dit. Le mécanisme sûr (migrations vertes, puis construction, puis bascule ; sinon l'ancienne version continue de servir) attend sa décision |
+| ouvert, retiré des règles sur sa décision | **le verrou de la batterie est un seul fichier à la racine** (`.atlas-batterie-en-cours.json`) : deux ateliers ne peuvent pas mesurer en même temps. Ne jamais forcer le verrou d'une autre session (`rendre --force` efface sa mesure) |
+| ouvert, né de ce lot | six commentaires de `src/` citent une règle que ce lot a retirée : « jamais de règle dupliquée » (l'ancien §3, devenu « pas de doublon », la première règle) dans cinq fichiers (`git grep -n "amais de règle dupliquée" -- src`) ; un sixième, écrit après dans `src/lib/achat-tva.ts` (le lot du prix négatif hors d'une ligne), est corrigé le 19 décembre 2026 par le lot des petits défauts, et l'ancien §2 bis (les textes venus de ChatGPT) dans `src/lib/reprise-des-prix.ts`. Les corriger touche l'argent (`factures.ts`, `reprise-des-prix.ts`), donc le niveau 3 : au prochain lot qui ouvre ces fichiers. Ceux de `scripts/` et `.claude/` sont corrigés, sauf deux que le calcul du niveau classe « sessions » (niveau 3) : `scripts/ouvrir-session.mjs:20` (§1.0, à lire §1) et `scripts/test-preparer-sessions.ts:149` (« jamais de règle dupliquée ») |
+| ouvert, préexistant | quatre renvois visaient déjà une section absente sur `origin/main` : `CLAUDE.md` §10 (deux fois), §217, §3 quinquies |
+
+## DEUX RESTES DU LOT OUTILLAGE DU 17 DÉCEMBRE 2026 (`docs/lot-outillage-voir-et-pages.md`)
+
+| | |
+|---|---|
+| tableaux sans en-tête | 15, dans 5 documents (`ARCHITECTURE.md`, `HANDOVER.md`, `TODO.md`, `docs/lot-3-f1-f13-lecture.md`, `docs/lot-3-m11-rapport.md`) : une ligne en barres sans séparation sous elle, rendue en texte par la page comme par GitHub. Les relever avec `debutDeTableau` (`scripts/_tableau-markdown.mjs`), et leur donner un en-tête quand on touche ces documents ; deux ne sont pas des tableaux (une case coupée sur deux lignes) |
+| `scripts/capture-documents-legaux.mts:58` | finit en succès quand il ne photographie rien : la même faute que `voir` avant ce lot. Un lot d'outillage à part |
+
+## LA LECTURE DU JPEG CORRIGÉE DANS LA BIBLIOTHÈQUE : `pdf-lib` EST SA REPRISE MAINTENUE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §721 et §725, `docs/lot-lecture-jpeg.md`.
+
+| | |
+|---|---|
+| joué | la batterie (niveau 3 : `package.json` est un plancher, la porte des attestations atteint 114 points d'entrée) : lancée le 17 décembre puis arrêtée à sa demande (« Ne lance pas de batterie »), relancée sur son second « oui » une fois la racine, les rustines et le rejeu dans la base vérifiés (75 suites vertes dans `atlas_test_a9`, sous `atlas_app`) : **verte**, 729 suites base, 254 suites navigateur, la connexion derrière un proxy |
+| fait | `pdf-lib` = `@cantoo/pdf-lib` 2.11.1, `@cantoo/fontkit` 2.0.12 ; la copie du JPEG est partie, rouge d'abord sur 1.17.1 (`test-image-du-pdf`) ; chaque porte d'octets (image, ouverture, page reprise, police) a son cas au milieu d'un bloc ; un PDF coupé en route se refuse (`test-attestation-deposee`) ; « ? » à la place d'un caractère hors WinAnsi (`test-texte-pdf`) ; 2 416 PDF des suites base peints avant et après : même rendu, sauf des pointillés décalés le long du trait. La revue des oublis : 8 trouvailles, toutes vraies ; corrigés, huit commentaires qui disaient « la bibliothèque refuse », deux lignes de `HANDOVER.md`, le découpeur remesuré sur 51 polices (Arvo perd encore sa fin, `subset: false` reste), §725 à sept fabricants, et une seule fabrique de PDF blanc pour les suites (`scripts/_pdf-blanc.ts`) |
+| ouvert, révélé par la reprise | le poids : chaque `drawText` qui reçoit sa police ajoute à sa page un renvoi de plus vers elle (`setFont`), des centaines par page. Compressé, il pesait peu ; la reprise écrit les pages en clair, d'où 19 % de plus en moyenne. Racine : poser la police une fois par page dans nos fabricants. Rien ne le demande aujourd'hui (aucune limite de poids dans notre code sur un PDF qui part ; celles de Brevo et de la plateforme, pas vérifié) |
+| ouvert, préexistant | la phrase sous la signature (« Signé en ligne par … ») et `ecrireCentre` se mesurent AVANT `surLePapier` (`document-commun.ts`) : avec 1.17.1, un nom de signataire hors WinAnsi (« Wąs ») faisait tomber le PDF du devis signé ; avec la reprise, il sort, centré à la largeur d'un « ? » près. Racine : mesurer le texte assaini. Hors de ce lot |
+| ouvert, préexistant | `refusDuPdfDepose` compte les pages hors de son `try` : un PDF qui s'ouvre sans arbre de pages lève au lieu d'être refusé, avec l'ancienne bibliothèque comme avec la nouvelle. Hors de ce lot |
+
+## UN PRIX NÉGATIF EST REFUSÉ, ET NE RESTE PAS À L'ÉCRAN : DEVIS, DICTÉE, ÉCRAN PRIX (17 décembre 2026) : CODÉ, BATTERIE VERTE, SUR `main` (20 décembre 2026)
+
+`ARCHITECTURE.md` §729, `docs/lot-prix-negatif-devis.md`.
+
+| | |
+|---|---|
+| fait | le dépôt du devis refuse un nombre de ligne par `NombreDeLigneRefuseError` (la phrase, et ce que la ligne garde) au lieu d'un refus de droit sans phrase ; `majLigneAction` le rend en valeur ; l'écran du devis dit le refus sous la ligne et remet la case, l'ancien prix barré et le fournisseur sur la base ; une seule phrase pour le devis et la facture (`lireLeNombreTape`), une seule écriture des cases (`src/lib/cases-de-ligne.ts`, qui remplace `commeALEcran`, `enCases` et quatre copies) ; une retouche dictée négative ou démesurée n'est plus proposée (`montantDicte`) ; l'écran Prix ne garde plus le montant refusé dans sa case |
+| fait, sur la revue des oublis | un chiffre refusé ne fait plus naître la ligne ouverte d'un devis ou d'une facture vide (`refusDeLaLigneOuverte`) : « -50 » tapé en premier y laissait une ligne vide en base, celle qui fait perdre une dictée et part chez le client à 0,00 € ; une retouche dictée fabriquée à prix négatif arrête les retouches au lieu de passer en silence à la suivante ; la dernière copie de `ligneEnCases` (la main d'œuvre posée sur la facture) |
+| joué | rouge d'abord au navigateur (`test-devis-a-la-main-e2e`, `test-case-du-prix-e2e`), puis vert ; 75 suites base qui emploient le code touché, vertes ; les suites navigateur du devis, de la facture et de l'écran Prix (le document, §4) |
+| joué | la batterie entière (niveau 3, l'argent), sur son « oui » du 20 décembre : verte, avec les acomptes et la photo d'un devis (`docs/lot-batterie-commune-20-decembre.md`) |
+| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : l'écran Prix lit par `lireLeNombreTape` et dit « ne se tape pas en négatif » ; la troisième décimale garde son refus et sa phrase | ~~l'écran Prix dit d'un négatif « « -50 » n'est pas un montant. » (`montantEcrivable`), le devis et la facture « ne se tape pas en négatif » : unir les deux lectures changerait aussi le refus de la troisième décimale, qu'il n'a pas demandé. La case, elle, reprend la ligne pour tout refus sur les trois écrans, troisième décimale comprise : la phrase cite ce qu'il a tapé~~ |
+| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : la sortie d'une case n'envoie qu'elle-même, et « abc » dans le prix d'une ligne enregistrée ne s'écrit plus 0 € en silence | ~~une description quittée avant la réponse à un prix refusé repart avec ce prix : chaque sortie de case envoie la ligne entière, bâtie sur l'état du moment (`DevisCompletClient.tsx`, `persisterLigne`). Toute la ligne est refusée, et la description reste à l'écran sans être en base jusqu'à l'écriture suivante. Lu dans le code, pas joué. La racine : n'envoyer que la case quittée~~ |
+| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : les questions de la ligne ouverte ne valent que tant qu'elle n'est pas née, sur le devis et sur la facture ; sa description effacée s'écrit aussi | ~~la ligne ouverte déjà en base, sans description ni prix lisible : « abc » tapé dans son prix n'écrit rien et ne dit rien (`ligneOuverteAEcrire`), comme avant ce lot. Un négatif y est bien refusé par le dépôt~~ |
+| corrigé le 19 décembre 2026, sur sa demande « corrige les défauts avant de lancer des batteries » (`docs/lot-petits-defauts.md`) : « 1 ligne lue, 1 reconnue », « 1 ligne », « pour 1 voie », par la règle d'accord unique (`src/lib/accord.ts`) | ~~trois écrans écrivent encore « 1 …s » dans un cas réel : l'arrosage depuis un devis d'une ligne (« 1 lignes lues, 1 reconnues », `src/app/paysage/arrosage/DepuisUnDevis.tsx:175`), l'aperçu du fichier des écritures d'une ligne (« 1 lignes », `src/app/termines/comptable/apercu/ApercuDuDossier.tsx:180`), une nourrice d'une voie (« pour 1 voies », `src/app/paysage/arrosage/NourriceEclatee.tsx:90`, cas réel pas vérifié). Trouvés par `git grep -nE '[^$]\{[^{}]*\.length[^{}]*\} [a-zà-ü]+s\b' -- 'src/*.tsx'`~~ |
+
+## ✅ LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) : CORRIGÉ LE SOIR MÊME, BATTERIE VERTE, SUR `main` (20 décembre 2026)
+
+`ARCHITECTURE.md` §730, `docs/lot-prix-negatif-autres-ecrans.md`. Sa demande : *« Corrige ça : Huit autres écrans acceptent encore un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. »* Les huit écrans ci-dessous refusent « -50 » par une seule lecture (`lireLeNombreTape`, `lireUnMontantTape`), disent pourquoi, et n'effacent plus rien. La batterie entière (niveau 3, l'argent) : jouée le 20 décembre avec le lot du devis et le crayon, verte.
+
+
+Trouvé par la revue des oublis du lot du devis (`docs/lot-prix-negatif-devis.md`), puis par le relevé de chaque case de prix (`git grep -n 'inputMode="decimal"\|type="number"' -- src`, 41 cases, et les 9 écrans qui emploient `ChampChiffre`). Chaque ligne ci-dessous a été relue dans le code.
+
+| l'écran | ce que « -50 » y fait | lu |
+|---|---|---|
+| **Achats de TVA, « Total payé »** | **l'achat s'enregistre à -50,00 €** : `montantSaisi` garde le signe, `tvaDuTicket("", -50)` rend 0, `achatComplet` l'accepte, aucune contrainte sur `total_ttc` | `src/lib/achat-tva.ts:86`, `:128`, `:140` ; `src/app/termines/tva/actions.ts:59`, `:76`, `:154` ; `drizzle/0036_achats_tva.sql:79` |
+| main d'œuvre de la facture (« dont main d'œuvre ») | **efface le montant enregistré**, sans un mot : un négatif vaut « aucune » | `src/lib/main-doeuvre-devis.ts:91` ; `src/server/repositories/factures.ts:1727` |
+| grille de prix (Réglages, Prix) | **efface le prix posé**, à l'écran et en base, sans un mot | `src/server/repositories/grille-prix.ts:100-104` ; `src/lib/import-tarifs.ts:88` |
+| répartir la main d'œuvre | le signe tombe : « -50 » devient 50 € | `src/components/atlas/RepartirLaMainOeuvre.tsx:185` |
+| Mes tarifs | la case et la ligne repliée gardent « -50 », la base refuse sans phrase (`CHECK (prix >= 0)`) | `src/app/reglages/ReglagesClient.tsx:59` ; `src/server/repositories/tarifs.ts:15-18` ; `drizzle/0001_securite_integrite.sql:10` |
+| contrat d'entretien, prix d'un passage | refusé avec une phrase, mais tant que « -50 » reste, rien d'autre ne s'enregistre | `src/app/clients/[id]/contrat/ContratClient.tsx:291` |
+| paiement partiel (TVA, en attente de paiement) | bouton grisé, aucune phrase | `src/app/termines/tva/EnAttenteDePaiement.tsx:517-518`, `:594` |
+| prix d'achat d'un fournisseur ; facture hors de Cause | refusés à l'appui, par une phrase qui ne dit pas « négatif » (« Tapez son prix hors taxes. », « Tapez le total de la facture. ») | `src/app/reglages/fournisseurs/actions.ts:189` ; `src/app/termines/comptable/actions.ts:264-265` |
+
+| | |
+|---|---|
+| ~~sa décision~~ | ~~les corriger, dans un lot à part~~ : **fait le 17 décembre 2026**. Chaque écran dit le refus avec ses mots, par la même lecture |
+| ~~le premier~~ | ~~l'achat négatif~~ : **refusé**, total, taux et TVA du ticket (`refusDuTicket`) |
+| ouvert, sa décision | **un achat négatif déjà enregistré reste au relevé** : le lot empêche les nouveaux, il ne touche pas aux anciens (rien ne s'efface sans lui). Depuis la migration 0240 (19 décembre 2026), la base refuse d'en écrire un nouveau ; un ancien se complète encore et se retire. Les voir, en lecture seule : `SELECT date_achat, fournisseur, total_ttc FROM achats_tva WHERE total_ttc < 0 AND deleted_at IS NULL;` (sous `withEntreprise`, ou en `postgres`). Les retirer, c'est son geste, depuis l'écran |
+| corrigé le 19 décembre 2026 (migration 0240) : un déclencheur refuse un total négatif à l'écriture ; les anciens restent, se complètent et se retirent | ~~`total_ttc` n'a pas de contrainte en base (`drizzle/0036_achats_tva.sql:79`), quand `tva_ticket` et `tva_deductible` en ont une (`>= 0`). Tous les chemins passent par `montantSaisi`, qui ne lit plus un négatif ; la contrainte serait la garde de la base. C'est une migration sur une base habitée, qui peut déjà porter un négatif (la ligne du dessus) : expand/contract, après sa décision sur les anciens~~ |
+| corrigé le 19 décembre 2026 (`docs/lot-petits-defauts.md`) : le taux se lit par `tauxSaisi`, borné à 100 (`TAUX_TVA_MAXIMAL`), et « 1000 » se refuse avec sa phrase | ~~un taux de ticket « 1000 » passe la lecture (sa borne est celle d'un montant) et fait tomber l'enregistrement : `taux_tva` est un `numeric(5, 2)` (`0036_achats_tva.sql:80`), et `creerAchatTva` n'a pas de refus pour lui. La règle des taux (cas 5 de `docs/doublons-et-rustines.md`) le tranchera~~ |
+| corrigé le 18 décembre 2026, sur sa réponse | Sa réponse : *« Oui un nombre négatif ne doit pas passer »*. Le paiement de la facture et l'avoir lisent par `lireUnMontantTape`, et leur case reprend sa valeur (`useCaseQuiRefuse`) ; le geste qui quitte une case refusée n'enregistre plus rien (`vientDeRefuser`). `ARCHITECTURE.md` §730. ~~**« -50 » refusé mais encore affiché, sur deux cases hors du lot** (trouvé le 18 décembre 2026 en regardant les écrans du lot, puis par la revue des oublis). Le total, le taux et la TVA d'un ticket, le paiement en attente, la feuille de main d'œuvre, le prix d'achat d'un fournisseur et le total d'une facture hors de Cause reprennent désormais leur valeur (`useCaseQuiRefuse`, `src/components/atlas/`). Restent, refusés avec leur phrase mais « -50 » laissé dans la case : le paiement de la facture (`facture/paiement/PaiementClient.tsx:75`, `montantLu` et sa phrase à lui, « Le montant reçu doit être un nombre positif. ») et l'avoir (`facture/avoir/AvoirClient.tsx:65`, un refus calculé en direct qui mêle le montant et le choix de la ligne : « Touchez la ligne… » ne doit pas faire reprendre le montant ; et sa phrase pour « -50 » est « Ce montant ne se lit pas. Exemple : 300 ou 250,50. », `src/lib/avoir.ts:193`, qui ne dit pas « négatif »). Photographiés le 18 décembre 2026, « -50 » dans la case sous la phrase. Ni l'un ni l'autre n'était dans les huit écrans : ils refusaient déjà « -50 ». Le remède : `useCaseQuiRefuse` sur chaque case, le paiement lu par `lireUnMontantTape` comme le paiement en attente, et pour l'avoir séparer d'abord le refus du montant de celui de la ligne. Un cas rouge par écran d'abord. Commande du relevé : `git grep -n 'inputMode="decimal"\|type="number"' -- src`~~ |
+| corrigé le 19 décembre 2026, sur la troisième revue | « Envoyer » et « Aperçu » du contrat, « Préparer le devis » de l'écran Prix partaient avec « -50 » encore dans la case, à l'ancien prix : ils s'éteignent jusqu'au geste suivant (`useJusquAuGesteSuivant`, `src/components/atlas/useCaseQuiRefuse.ts`). « Tout le reste » du paiement et « Une ligne » de l'avoir retirent la phrase du montant, qui cachait leur propre refus. `ARCHITECTURE.md` §730, `docs/lot-prix-negatif-autres-ecrans.md` |
+| corrigé le 19 décembre 2026, à sa demande (`docs/lot-petits-defauts.md`) : « 1 facture » (`facturesDuContrat`) | ~~le contrat écrit « 1 factures de 45,00 € HT, le jour du compte rendu. » pour un seul passage (`src/app/clients/[id]/contrat/ContratClient.tsx`, la phrase de la formule B, depuis le 11 décembre). Vu sur la photo du contrat de ce lot, hors de sa demande : pas touché~~ |
+| tranché le 18 décembre 2026 : on n'y touche pas | Sa réponse : *« bénéfice faut pas y toucher »*. La case reste telle quelle ; ce qui suit garde le constat. ~~**« Bénéfice » de Mon année fait tomber le signe** : `src/app/reglages/mon-annee/MonAnnee.tsx:633`, `e.target.value.replace(/[^\d]/g, "")`, si bien que « -50 000 » devient 50 000 sans un mot. Un bénéfice peut être négatif (une perte) : il ne s'agit pas de le refuser mais de le lire avec son signe. Trouvé par la revue des oublis du 18 décembre 2026 ; la recherche du lot (`replace(/[^0-9]/g`) ne voyait pas l'écriture `[^\d]`. À trancher avec lui : une perte se tape-t-elle ici ?~~ |
+
+## ✅ AVANT L'ENVOI, TOUTE LIGNE DE LA FACTURE SE RETIRE ET SON PRIX SE CHANGE (17 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §726, `docs/lot-corriger-la-facture.md`.
+
+| | |
+|---|---|
+| fait | la garde des lignes du devis retirée de l'écriture (`seulesLesLignesCorrigeables`) ; cases et croix sur les deux blocs de l'écran ; le total suit ; « dont main d'œuvre » tenu sous le total (`mainDoeuvreTenueSousLeTotal`) ; un forfait garde la provenance de ses lignes ; un acompte reçu plus grand que le total corrigé arrête l'envoi (`refusDesReglementsAuDelaDuTotal`, la même règle que Factur-X) |
+| fait, sur ses réponses du 17 décembre | le bouton dit **« Modifier la facture »**, et l'écran qu'il ouvre « Facture » ; **le prix et la quantité négatifs se refusent** sur une ligne de facture, par la règle du devis (`lireLeNombreDeLigne`, que `nombreDeLigneLu` reprend) ; le refus rend ce que la base garde, et l'écran s'y remet : son total ne compte plus le chiffre refusé (rouge d'abord, 600 € au lieu de 1 140 €) |
+| ~~le même défaut sur le devis, hors du lot~~ | **corrigé le 17 décembre 2026** sur sa demande (*« Un prix négatif doit être refusé et pas affiché »*) : voir l'entrée du dessus, `docs/lot-prix-negatif-devis.md` |
+| la batterie | niveau 3 (l'argent), sur son « oui » du 17 décembre : **verte**, 729 suites base sur 729, 255 navigateur sur 255, la connexion derrière un proxy |
+| ~~sa décision~~ | ~~le prix négatif~~ : **oui, le refuser** (17 décembre 2026). Fait |
+| ~~sa décision~~ | ~~« Annuler » hors de l'écran sur le téléphone~~ : **non** (17 décembre 2026). La pile des retirés reste sous les lignes, sur les dix-sept écrans (`git grep -l "useRetraits(" -- src \| grep -v useRetraits.ts \| wc -l` rend 17) ; ne pas le rouvrir sans lui |
+| ~~sa décision~~ | ~~figer la description, la quantité et l'unité des lignes du devis~~ : **non** (17 décembre 2026, *« Non laisse tout modifiable »*). Toute la ligne du devis reste modifiable sur la facture en brouillon ; ne pas le rouvrir sans lui |
+| ~~sa décision~~ | ~~une facture en brouillon payée au-delà de son total corrigé~~ : **non** (17 décembre 2026). L'écran garde « Net à payer 0,00 € » ; l'envoi refuse et dit pourquoi |
+| sa décision | **« dont main d'œuvre » ne suit pas exactement une ligne de main d'œuvre retirée** : il ne fait que rester sous le total. La racine : le drapeau de la main d'œuvre sur `lignes_facture` (une migration), puis « dont » calculé comme sur le devis (§459) |
+| à lui dire | « Reprendre le devis » efface ses corrections des lignes du devis (c'est son rôle : remettre les prix du devis) |
+| à refaire | **la visite guidée** (`appli/visite-guidee.html`, servie par l'appli) fige encore la facture d'avant : le bouton « Travaux en plus », les lignes du devis en texte. La refaire demande une base de démonstration amorcée (`appli/scripts/visite-guidee/LISEZ-MOI.md`), donc son « oui » |
+
+## L'APOSTROPHE DE SON TÉLÉPHONE DANS LES RAPPELS (17 décembre 2026) : À FAIRE
+
+Vu pendant le lot « aucun oubli » (`docs/lot-aucun-oubli.md`, ce qui reste ouvert), hors de son périmètre.
+
+| | |
+|---|---|
+| le défaut | son téléphone écrit l'apostrophe typographique ’. `rappel-panne.mjs` ne reconnaît pas « je n’arrive pas » (vérifié : faux avec ’, vrai avec '), `rappel-racine.mjs` pas « n’apparait pas » ni « ne s’ouvre » |
+| le doublon | `aplatir` vit en trois copies (`grep -ln "function aplatir" scripts/*.mjs` : rappel-arrosage, rappel-panne, rappel-racine), et `test-pas-de-doublon.ts` ne lit que `src/` |
+| à faire | une seule `aplatir` qui ramène ’ à ', employée par les trois rappels ; un cas ’ dans chacune de leurs suites, rouge d'abord |
+
+## QU'AUCUNE CORRECTION NE REPARTE AVEC UN OUBLI (17 décembre 2026) : FAIT
+
+`docs/lot-aucun-oubli.md`, `ARCHITECTURE.md` §723.
+
+| | |
+|---|---|
+| fait | la revue indépendante (`.claude/skills/revue-des-oublis/SKILL.md`) ; le document de retour contrôlé à la poussée sur `main` (`scripts/_document-de-retour.mjs`) ; `rappel-dossier-chatgpt.mjs` retiré (muet) ; `rappel-racine.mjs` renvoyé à la première règle ; le garde de `main` qui plantait sans dépendances ferme désormais la porte |
+| à suivre | la mesure, sur trois lots : `grep -H "trouvé par le patron après livraison" docs/lot-*.md`. Si elle ne tombe pas à zéro, le lui dire |
+| limite | le garde lit l'arbre, pas le commit : un document écrit et non commité compte, et ne partirait pas avec la poussée. La même limite vaut pour le code, dont le niveau se mesure aussi dans l'arbre. À trancher si elle mord : refuser une poussée dont l'arbre n'est pas propre |
+
+## LA PAGE DU LOGO : UNE IMAGE LUE AU BON OCTET, UN TEXTE QUI NE FAIT PLUS TOMBER LE SERVEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §721 et §722, `docs/lot-page-du-logo.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026** (niveau 3 : la porte des images atteint 112 points d'entrée) : 726 sur 726 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
+| fait | les refus d'une image du logo se journalisent ; une seule porte vers le PDF (`embarquerImage`), rouge d'abord (`test-image-du-pdf`) ; le texte ne se compose plus au serveur (`useTexteALEcran`, `useSurLeClient`), rouge d'abord dans `test-placer-mon-logo-e2e` |
+
+## LE DEVIS OUVERT SUIT CE QUI S'ÉCRIT AILLEURS : LE CLIENT, L'ADRESSE DU CHANTIER, L'ÉMETTEUR (17 décembre 2026) : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §720, `docs/lot-devis-ouvert-suit-la-base.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026**, après celle de la session 7 (sa consigne) : 725 sur 725 suites base, 253 sur 253 navigateur, connexion derrière un proxy, aucun rouge |
+| fait | `useSuitLeServeur` et `recalerSurLaBase` : les lignes, le client, l'adresse du chantier et l'émetteur suivent chaque rendu du serveur ; rouge d'abord (`test-devis-ouvert-suit-la-base-e2e`), et la perte prouvée : sa case touchée réécrivait l'ancienne valeur en base |
+| les autres écrans | le planning (`absencesRendues`) et les écrans qui sèment un état depuis le serveur ne sont pas passés au crochet : chacun avec un test rouge d'abord, s'il s'y trouve une écriture faite ailleurs pendant qu'il est ouvert |
+
+## ⏳ SES QUATRE POINTS DU 16 DÉCEMBRE 2026 : BATTERIE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §717 à §719, `docs/lot-quatre-points.md`.
+
+| | |
+|---|---|
+| ~~à jouer~~ | **jouée le 17 décembre 2026**, une seule pour les quatre points : 725 sur 725 suites base, 251 sur 252 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`), même sort des deux côtés |
+| point 1 | toute écriture se déclare (`declarerLEcriture`), contrôle sur tous les fichiers d'action (§717) |
+| point 2 | la marge et les gars du partenaire après la dictée, mêmes pièces que la feuille (§719) |
+| point 3 | la ligne reprise par l'assistant entre à l'écran du devis ouvert (`recalerLesLignes`, §718) |
+| ~~même défaut, reste de l'écran du devis~~ | **codé le 17 décembre 2026** (§720, l'entrée ci-dessus) |
+| point 4, non reproduit | `test-telecharger-document-e2e` rejoué 70 fois le 17 décembre (20 au calme, 20 sous charge, 30 trois à la fois) : 0 rouge. Rien n'est corrigé. Hypothèse (confiance moyenne) : le test lit « Un instant… » une seule fois, à l'instant du fichier parti, sans attendre. S'il retombe : garder son journal entier, le rejouer seul, puis rouge d'abord |
+
+## ⏳ LE DEVIS REVIENT DE L'APERÇU TEL QU'IL L'A LAISSÉ (16 décembre 2026) : CODÉ, DEUX BATTERIES JOUÉES, SUR `main` ; RESTE LE MÊME DÉFAUT AILLEURS
+
+`ARCHITECTURE.md` §712 et §713, `docs/lot-devis-retour-apres-apercu.md`, `docs/lot-facture-et-ligne-perdue.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), une fois pour ce lot, le lot TVA ci-dessous et celui de la facture, puis `main` |
+| ~~même défaut, autre écran~~ | ~~la facture~~ : **corrigé le 16 décembre** (§713), six rouges sur six sur le code d'avant, dont trois pertes en base |
+| ~~même défaut, autre porte~~ | ~~l'envoi du devis~~ : **corrigé le 16 décembre** (§713) |
+| ~~même défaut, ailleurs~~ | **corrigé le 17 décembre** (§717, son point 1). ~~397 actions serveur dans l'appli ; 151 vivent dans des fichiers qui ne déclarent rien (planning, réglages, catalogue…), et l'assistant applique ses propositions sans déclarer (`appliquerPropositionsAction`, son `router.refresh()` ne relit que l'écran courant). Un retour vers une page déjà vue peut la montrer d'avant. À traiter fichier par fichier, avec une suite au doigt par écran qui lit son état une fois~~ |
+| à mesurer chez lui | sur un iPhone, « Enregistrer et ouvrir » de la facture attend désormais le rendu de la page avant d'ouvrir la messagerie (`preparerLienFactureAction` déclare) ; si iOS refuse, l'écran de secours reste |
+| ~~cause trouvée, à corriger à part~~ | ~~`test-le-client-s-est-trompe-e2e` rouge sur `main` du 15 au 18 décembre~~ : **corrigé sur `main` le 16 décembre** (`78c9123ec`, le motif lit « 1er ») |
+| batterie des trois lots, 1ʳᵉ | le 16 décembre : 719 sur 720 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Rouge du lot 1 : `test-montant-de-ligne` (le compteur de gars d'un partenaire refaisait la multiplication des hommes par le temps), **corrigé** (`tempsDesHommes`, une seule écriture). L'autre rouge, `test-le-client-s-est-trompe-e2e`, venait de `main`, corrigé là-bas. La correction touche le devis (niveau 3) : `verifier-ce-qui-a-bouge.ts` renvoie à la batterie |
+| ~~à jouer, sur son « oui »~~ | ~~une 2ᵉ batterie~~ : **jouée le 16 décembre au soir** : 721 sur 721 suites base, 248 sur 249 navigateur, connexion derrière un proxy. Le rouge, `test-placer-mon-logo-e2e`, est celui de l'entrée ci-dessous : vert rejoué sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) |
+| non reproduit | `test-telecharger-document-e2e` rouge une fois sur sept le 16 décembre ; rejoué 70 fois le 17 décembre sans tomber : voir l'entrée de ses quatre points, en tête |
+
+## ⏳ LE DEVIS : TVA ET MAIN D'ŒUVRE DES PARTENAIRES (16 décembre 2026) : CODÉ, DANS LA BATTERIE DES TROIS LOTS
+
+`ARCHITECTURE.md` §711, `docs/lot-devis-tva-et-main-d-oeuvre.md`.
+
+| | |
+|---|---|
+| à jouer | `npm run verifier:avant-livraison` (niveau 3, devis et argent), la batterie des trois lots, puis `main` |
+| ~~non reproduit~~ | ~~sa ligne supprimée après « Ajouter une TVA » à 10 %~~ : **reproduite le 16 décembre** (§713) : une ligne écrite, l'aperçu, retour, puis la TVA, et la ligne disparaissait de l'écran (la base la gardait). Tenu par `test-devis-retour-apres-apercu-e2e.ts`. À lui confirmer : était-il passé par l'aperçu entre la ligne et la TVA ? |
+| à lui demander | la marge tapée dans la feuille doit-elle devenir sa marge de main d'œuvre quand il n'en a aucune ? (aujourd'hui, elle ne vaut que pour la ligne) |
+| ~~à lui montrer~~ | ~~sur un iPhone, le total d'un partenaire au temps passe sous le bouton~~ : **corrigé le 16 décembre au soir**, sur sa demande (*« ça doit s'afficher »*) : le cadré du calcul colle au-dessus du pied quand la feuille défile (§711) |
+| ~~même défaut, autre porte~~ | **corrigé le 17 décembre** (§719, son point 2) : ~~la main d'œuvre d'un partenaire proposée après la dictée (`MainOeuvreDeLaDictee.tsx`) n'a ni la case de marge ni le compteur~~ |
+
+## ~~`test-placer-mon-logo-e2e` ROUGIT QUAND LES SUITES BASE ONT TOURNÉ JUSTE AVANT (16 décembre 2026) : CAUSE NON TROUVÉE~~ CAUSE TROUVÉE ET CORRIGÉE LE 17 DÉCEMBRE 2026 (`ARCHITECTURE.md` §721)
+
+**La cause**, donnée par les refus rendus bavards au premier rouge suivant : « illisible par le lecteur du PDF ». pdf-lib lit un JPEG depuis le début de son bloc de mémoire ; une petite photo, rangée par Node dans sa réserve commune, y commence n'importe où. Le hasard venait de là, pas des suites base. Corrigé par une seule porte, `embarquerImage`, tenue par `scripts/test-image-du-pdf.ts`. L'historique ci-dessous reste, pour la méthode.
 
 Le cas « une photo couchée par son téléphone se range debout » tombe sur « la photo n'a pas été rangée pour le fond » : `changerFondAction` n'a rien écrit. Mesuré sur le lot des corrections à la racine, qui ne touche rien de cet écran :
 
@@ -11,8 +285,18 @@ Le cas « une photo couchée par son téléphone se range debout » tombe sur «
 | rien (`npm run test:e2e -- --seulement placer-mon-logo`) | verte |
 | rien, sur `main` puis sur le lot (`verifier-rouge-prealable.ts`) | verte des deux côtés |
 | rien (rattrapage sans suites base) | verte |
+| suites base, puis les 249 suites navigateur (batterie du lot devis, 16 décembre au soir) | rouge, même message |
+| suites base, puis les 252 suites navigateur (batterie des quatre points, 17 décembre, vers 2 h UTC) | rouge, même message ; seule sur `main` puis sur le lot : verte des deux côtés |
+
+**Ce que le journal du serveur a dit le 17 décembre**, lu après la batterie des quatre points : aucune ligne « Enregistrement de l'image du fond impossible », donc l'action n'a pas levé. Une photo de « logo d'entreprise » a été nettoyée à 02:17:23 UTC, seul bloc retiré `APP2` ; la photo couchée est le seul JPEG que cette suite envoie. Si c'était elle (probable, pas prouvé : le journal de la suite n'a pas d'heure), elle est arrivée sans `APP1`, donc déjà repeinte debout par l'écran (`logoPret`). Si l'action a refusé, c'est par un des retours muets d'`imageRecue` (la limite de téléversement, la photo couchée, l'image illisible), qui ne journalisent rien. **Prochain geste, avant toute hypothèse** : rendre ces trois refus bavards (`AGENTS.md`), puis rejouer `npm test` et cette suite seule.
 
 Les entreprises de démonstration changent d'identifiant à chaque amorçage, et la limite de téléversement compte par minute : ce n'est donc pas elle. Le refus de l'action se journalise (`logger.error`, « Enregistrement de l'image du fond impossible ») dans `/tmp/atlas-serveur-e2e.log`, réécrit à chaque serveur : **pour le trouver, rejouer `npm test` puis cette suite seule, et lire ce journal avant tout autre serveur.** Une batterie entière joue les suites base avant les suites navigateur : elle la verra rougir.
+
+## ~~⏳ `test-dossiers-comptables-e2e` ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 16 décembre 2026 à 23 h 27 UTC)~~ CORRIGÉ LES 19 ET 20 DÉCEMBRE 2026
+
+**Corrigé** (`docs/lot-petits-defauts.md`) : la suite compte ses jours par `jourDuPatron` (`scripts/_jour-e2e.ts`), avec dix autres le 19 décembre ; le 20, les « vingt-deux autres » ont été relues : dix-sept suites et scripts comptaient encore un jour depuis l'instant, en temps universel, et passent par le jour du patron. `scripts/test-jour-du-patron.ts` compte désormais une à une les coupes en UTC des scripts comme celles de `src`.
+
+Le cas « arrêté au jour même, rien ne s'arrête avant demain » attend « Prochain dossier à partir du 17 décembre » et l'écran dit « Dossier en cours depuis le 17 décembre 2026 ». La suite compte ses jours en UTC (`jour()`, `setUTCDate`, ligne 62) ; le produit compte au jour de Paris. Entre minuit et une heure à Paris (deux l'été), « aujourd'hui » n'est pas le même jour des deux côtés. Le produit a raison ; c'est la suite qui se trompe de jour, comme `test-fermeture-compte-db` corrigée le 16 décembre. Hors du lot qui l'a vue (vague 1 argent), donc pas touchée. **À corriger dans la suite seule** : dater ses jours par `jourIso` (`src/lib/jour.ts`). Test rouge d'abord, sous une horloge posée à 23 h 55 UTC. Vingt-deux autres suites navigateur emploient `setUTCDate` : les relire du même œil. **Revu le 17 décembre 2026 à 23 h 05 UTC**, même cas, même message (« … à partir du 18 décembre »), pendant les suites du lot du prix négatif, qui ne touche pas aux dossiers.
 
 ## ⏳ BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : CE QUI ATTEND SA DÉCISION OU SON GESTE
 
@@ -34,6 +318,35 @@ Sa demande : *« fais un check-up complet de l'application »*, après le ticket
 ## ✅ LA PRODUCTION NE RECEVAIT PLUS RIEN DEPUIS LE 15 DÉCEMBRE, 17 h 47 (relevé le 16 décembre 2026) : CORRIGÉ, DÉPLOYÉ, CONSTATÉ
 
 Chaque déploiement Scaleway depuis `adf5f38` (le correctif des types périmés, `ARCHITECTURE.md` §701) tombe à la bascule : le conteneur s'arrête au démarrage sur `Cannot find module './scripts/_types-perimes'`. `next.config.ts` l'importe, et l'image finale du `Dockerfile` ne copie pas `scripts/`. La remise de l'image d'avant marche : `app.cause.fr` sert donc encore `695406f` (15 décembre, 17 h 43), et rien de ce qui est sur `main` depuis ne lui arrive. **Corrigé le 16 décembre**, sur son « oui » : le `Dockerfile` recopie le fichier, et `scripts/test-image-complete.ts` réclame tout ce que le démarrage d'une image lit en source (rouge sur le `Dockerfile` d'avant, `ARCHITECTURE.md` §706). Batterie complète le 16 décembre, sur son « oui » ; ses trois rouges (Types, Construction, donc navigateur) venaient d'une planche de `main` (`rendre.mts` importait `devis.ts` avec son extension), corrigée à part sur `main`. Rejoués ensuite : Types, Lint, Construction, 717 sur 717 suites base, 245 sur 246 navigateur ; le seul rouge, `test-le-client-s-est-trompe-e2e`, rougit de même sur `main` seul (entrée plus bas). **Constaté** : le déploiement de `b29caf1` vert de bout en bout, et `app.cause.fr/api/health/banc` dit « Version exécutée 16/12/2026 13:59, b29caf1bd918, main ».
+
+## ⏳ DOUBLONS ET RUSTINES DANS TOUTE L'APPLI (16 décembre 2026) : CONTRÔLE POSÉ, VAGUES 1 ET 2 (ARGENT) SUR `main`, LA SUITE : LE CAS 5
+
+Sa demande : chercher partout les doublons et les rustines, les corriger, prouver que rien d'autre n'a cassé, et faire de « pas de doublon, pas de rustine » une règle stricte de chaque correction. Le prompt de chaque vague suivante : `docs/prompt-vague-suivante-doublons.md` (celui du 16 décembre, `docs/prompt-doublons-et-rustines.md`, a servi à la vague 1). L'inventaire, cas par cas : `docs/doublons-et-rustines.md`.
+
+| | |
+|---|---|
+| ~~le robinet~~ | **fermé le 16 décembre** : `test-pas-de-doublon.ts` (exports en double ET copies locales, dette qui ne fait que baisser), `garde-doublons.mjs` à l'écriture, `rappel-racine.mjs` sans le mot « corrige », `CLAUDE.md` invariant 11, devenu la première règle le 17 décembre (`ARCHITECTURE.md` §715) |
+| ~~le montant d'une ligne~~ | **fondu le 16 décembre** : trois copies supprimées (écran du devis complet, dictée, reprise), un centime faux mesuré |
+| ~~la vague 1, argent~~ | **close le 16 décembre à cinq fusions** : le montant d'une ligne, la lecture d'un montant écrit (`montantLu`), la ville d'une adresse (`adresseEnParties`, `src/lib/adresses.ts`), l'acompte du réglage (`echeancierDevis`), sa phrase (`phrasesDuReglage`, « à la signature », sa décision). `docs/vague-1-argent.md` |
+| ~~sa décision~~ | ~~les lignes déjà enregistrées un centime en dessous (dictée, reprise des prix) : recalculer celles des devis non envoyés ?~~ **Sa réponse du 16 décembre : non.** *« L'application est en phase de test, les utilisateurs sont fictifs. On corrige tous les problèmes, on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. »* Aucune migration de données pour ces fusions : seule la cause se corrige |
+| ~~la vague 2, argent~~ | **sur `main` le 17 décembre, batterie verte** (niveau 3) : le chiffrage compte sa TVA comme le devis (`totauxAvecReduction`), le paiement reçu s'écrit tel que son refus l'a lu (`montantLu`), un nombre tapé se lit d'une seule façon (`chiffreCanonique` : « 1 234,56 » ne devient plus 0), le ticket ne colle plus les chiffres (« 12/03 »), et Ma TVA lit le paiement comme le serveur. La relecture indépendante y a ajouté le contrôle d'une ligne de devis et la ligne ouverte (§3 bis du document) ; la revue des oublis, le prix du jour de la main d'œuvre, la grille de prix, le prix dicté et la main d'œuvre TTC de la facture (§3 ter). `docs/lot-vague-2-argent.md`. Fait le 17 décembre : `test-paiements-facture-db.ts` rouge sur c1a02de, vert sur la branche ; `test-montants-tapes-e2e` rouge sur l'ancien code, vert sur la branche. Batterie entière verte (729 base, 254 navigateur) ; le devis complet, la facture, le paiement, Ma TVA et Mes prix regardés |
+| un pansement avoué de la vague 2 | `montantSaisi` (`src/lib/achat-tva.ts`) retire le « % » final parce que le champ du taux d'un ticket passe par cette lecture d'un montant. Il vaut pour tous ses champs : le total payé d'un ticket et le total hors facture prennent « 45 % » pour 45 € (relecture du 17 décembre). La lecture d'un taux existe (`tauxTvaValide`) mais refuse « 20 % » (revue des oublis du 17 décembre). À retirer quand la règle des taux (cas 5) lira le « % » : le champ du taux la prendra, et `montantSaisi` ne lira plus que des montants |
+| la suite | le cas 5 (onze lecteurs d'un montant, six d'un taux, les trois `nombre` de l'IA, la grille de prix), puis sécurité (compteur des connexions ratées muet, droit de facturer par défaut, facture figée sans émetteur), puis dates, textes et imports, puis les 32 homonymes à renommer |
+| ~~la batterie~~ | **verte le 16 décembre, poussé sur `main`**, avec le lot des devis reçus : suites base 722/722, navigateur 246/247 (le seul rouge, le logo ci-dessous, vert rejoué sur `main` et sur le lot), connexion derrière un proxy verte (`docs/vague-1-argent.md` §6) |
+| ~~le logo, une fois rouge~~ | rouge une fois dans la batterie du 16 décembre. Suivi à UN seul endroit : l'entrée « `test-placer-mon-logo-e2e` ROUGIT… », plus haut. **Cause trouvée et corrigée le 17 décembre 2026** : la bibliothèque des PDF lisait mal une petite photo JPEG (`ARCHITECTURE.md` §721, `embarquerImage`) |
+
+## ⏳ LES DEVIS REÇUS D'UN FOURNISSEUR (16 décembre 2026) : SUR `main`, TROIS RESTES
+
+Le lot (`ARCHITECTURE.md` §714, `docs/lot-fournisseurs-devis-recus.md`) est sur `main` depuis le 16 décembre, avec la vague 1 des doublons : sa suite navigateur verte seule (15 contrôles), puis la batterie entière sur son « oui » (`docs/vague-1-argent.md` §6). Sa réponse du soir est codée (*« un devis avec de nouveaux prix remplace l'ancien »*), et les deux corrections qui n'étaient pas à la racine ont été reprises (une seule règle d'un prix, plus de plafond de pages d'office). Ce qui reste :
+
+| | |
+|---|---|
+| ~~sa décision~~ | ~~deux devis du même fournisseur, deux prix~~ **sa réponse du 16 décembre au soir : un devis plus récent remplace l'ancien.** Codé (`prendreLesLignes`, l'ancien barré à l'écran) |
+| ~~le prix tapé~~ | ~~0,00 € passe, « 8 € » refusé~~ **corrigé le 16 décembre** : `lirePrixHt` supprimée, `montantLu` partout |
+| ~~l'arrosage~~ | ~~devis fournisseur au plafond d'une attestation~~ **corrigé le 16 décembre** : `refusDuPdfDepose(brut, null)`, plus de valeur d'office |
+| l'assistant | `pieceDuFournisseur` ouvre encore la PHOTO d'un devis reçu dans `VisionneusePhoto`, sans zoom ni découpe des bandes ; le PDF passe déjà par la visionneuse. La racine est `VisionneusePhoto` elle-même (aucun zoom, six écrans : chantier, retours, fiche de sécurité…) : un geste neuf sur six écrans, donc sa planche d'abord |
+| le calendrier, les véhicules | `src/app/reglages/actions.ts` (calendrier de l'école) et `src/app/reglages/vehicules/actions.ts` gardent le plafond de l'attestation (4 pages) et son message « une attestation en tient une ou deux », écrits chez eux depuis le 16 décembre. Leur plafond est à trancher avec lui |
+| le journal | un écran revisité PLUS LOIN (accueil, fiche, devis, fiche, document) : revenu du document par la flèche, l'atterrissage coupe à la première visite de la fiche, et la flèche suivante saute le devis. Défaut d'avant ce lot (`journalJusquACetEcran` prend la première jumelle) ; ce lot n'a réglé que les traces consécutives |
 
 ## ⏳ PHOTOGRAPHIER UN DOCUMENT NE REPREND NI LE LOGO, NI SA PLACE, NI LE FOND (16 décembre 2026) : PLANCHE EN ATTENTE DE SON REGARD, RIEN N'EST CODÉ
 
@@ -79,7 +392,14 @@ Sa demande : *« Et si le client veut reprendre exactement le modèle de son dev
 | la limite à lui dire | la disposition (où vont client, tableau, totaux) ne se reprend pas : un seul gabarit, celui des mentions obligatoires |
 | avant de coder | la maquette sur le vrai écran « L'allure de mes devis », donc un serveur de démonstration ici : son « oui ». Puis la lecture éprouvée avec des crédits OpenAI ou sur son espace avec Claude. `TYPOGRAPHIES` sert le PDF : niveau 3 (devis), batterie avec son « oui » |
 
-## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : NON CORRIGÉ, NIVEAU 3, ATTEND SON « OUI »
+## ⏳ LA PHOTO D'UN DEVIS PEUT POSER L'IDENTITÉ D'UNE AUTRE ENTREPRISE SUR LES SIENS (16 décembre 2026) : BAS DE PAGE, IBAN, PAPIER ET ACCENT CORRIGÉS, BATTERIE VERTE, SUR `main` (20 décembre 2026)
+
+**Codé le 16 décembre 2026, repris le 17 après la revue indépendante**, sur sa consigne *« s'il y a d'autres problèmes, corrige-les »* : les moyens de paiement lus se rangent dans l'un de ses trois choix (`moyenAccepteLu`), et `normaliserConditions` n'écrit rien d'autre, d'où que ça vienne (la photo, l'assistant, l'écran) : un IBAN ne passe donc jamais. Le bas de page refuse les coordonnées d'une entreprise (numéro de compte, SIREN, téléphone, e-mail, voie, code postal, forme de société en capitales) et la mention de franchise (`citeLaFranchise`), et l'écran le dit ; « Page 1 » tombe sans bruit. Rouge d'abord dans six suites, puis vert ; joué sous `atlas_app` (`scripts/test-allure-photo-db.ts`) et au doigt (`scripts/eprouver-photo-du-devis.mts`). `docs/lot-photo-d-un-devis.md`, `ARCHITECTURE.md` §736. **Le papier et l'accent, corrigés le 17 décembre sur son « Photo pas besoin de planche »** : un fond clair lu sur une photo ne se reprend pas (`fondClair`), et l'accent se fonce jusqu'au plus faible contraste que l'écran propose (`accentLisible`, `CONTRASTE_ACCENT_MINIMAL`) ; l'écran le dit. Rouge d'abord, puis vert, en base et au doigt.
+
+**Reste ouvert, à lui de trancher** :
+
+- ~~**un nom d'entreprise NU au bas de page passe encore**~~ **tranché le 18 décembre 2026** (*« La 1 avec la possibilité de tout modifier ou supprimer »*) : la photo reprend le bas de page, il le modifie ou l'éteint sur « Ce qui s'imprime ».
+- **ce que d'anciennes photos ont déjà écrit reste en base** : un IBAN ou une adresse d'un autre dans ses moyens de paiement ou son bas de page. Aucune migration : rien ne distingue son propre IBAN de celui d'un autre. L'écran des conditions montre une ancienne valeur de paiement en pastille de plus (`ConditionsClient.tsx`) ; son bas de page, lui, se relit sur l'écran des conditions. Pas vérifié sur sa base.
 
 Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant TELLE QUELLE la lecture de production (`lire-allure-devis.ts`) sur 25 documents, gpt-4o et gpt-5.5. Défauts déjà dans l'appli, indépendants du logo :
 
@@ -89,12 +409,20 @@ Trouvé par le banc (`docs/essais-photo-reprend-le-logo.md`, §5), en rejouant T
 | un IBAN dans `moyensPaiement` | 5 sur 25 avec gpt-5.5, dont un IBAN complet avec son BIC | refuser IBAN, BIC et tout numéro de compte |
 | « TVA non applicable, art. 293 B » pris comme bas de page | 2 | refuser : la mention vient de son réglage de TVA (`franchise-tva.ts`) |
 | bas de page sans sens (« Page 1 », « Signature ») | 3 à 6 | refuser |
-| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | foncer l'accent jusqu'au contraste (il sert de couleur de TEXTE, `document-commun.ts`) |
+| accent illisible sur le fond (contraste sous 3 pour 1) | 13 à 14 | **fait le 17 décembre** : foncé, ou éclairci sur un fond sombre, jusqu'au plus faible contraste que l'écran propose (2,5, pas 3 : le doré de ses devis est à 2,9), à l'écriture (`accentLisible`, `reprendreAllureLue`) |
 | police nommée | 0 sur 25 : « nom : null » dans les 100 réponses, la consigne exige la certitude | voir l'entrée « La photo reprend la police » |
 
 Règles pures dans la relecture (`lireReponseAllure`), plus la consigne. **Niveau 3** (devis : argent), donc batterie avec son « oui ». Non éprouvé avec Claude, que son appli emploie sans doute : à rejouer sur son espace.
 
 **Les crédits OpenAI de l'agent sont épuisés** (« You have no credits remaining », 473 lectures du banc, revérifié en fin de journée). Si sa clé d'appli est du même compte, sa dictée est refusée jusqu'à la recharge (transcription par OpenAI dès qu'une clé OpenAI existe, `src/server/env.ts`). Non vérifié : son solde se lit sur la page « Billing » de son compte OpenAI, et il est commun à toutes les clés de l'organisation. **`npm run verifier:ia -- --reseau` ne le voit pas** (je l'avais conseillé, à tort) : pour la transcription, il ne demande que `/v1/models`, qui répond 200 sans crédit (vérifié avec la clé de l'agent, compte vide). ~~À corriger dans `scripts/verifier-ia.ts` (un appel qui consomme, le plus petit possible, et `insufficient_quota` dit en clair), niveau 2, lot à part.~~ **Fait le même jour** (`70cc32b23`) : le contrôle demande une réponse au fournisseur de l'appli, qui consomme, et lit son refus comme l'appli.
+
+## ✅ `test-agent-gestes` EST AU PLAFOND DU LIMITEUR (17 décembre 2026) : CORRIGÉ PAR LA BATTERIE COMMUNE DU 20 DÉCEMBRE
+
+Trouvé en y ajoutant un cas : la suite confirme trente propositions par minute sur la même entreprise, et `LIMITES.confirmationProposition` en permet trente. Une de plus et un test VOISIN rougit sur « Trop de tentatives », sans rien dire de la cause. **Arrivé le 20 décembre** : le lot du prix négatif (le tarif négatif) et celui de la photo (les moyens de paiement) y ajoutaient chacun un cas, et ensemble ils faisaient trente et une ; « Composer la fiche d'entretien » rougissait. **Corrigé** : chaque cas prend un limiteur neuf (`_forcerMagasinPourTests`, dans `test()` de la suite), le budget se compte par cas ; le seuil garde ses propres suites. `docs/lot-batterie-commune-20-decembre.md`.
+
+## ✅ L'ÉCRAN DE L'ALLURE NE DIT PLUS « ÉMETTEUR », QUE LE DEVIS N'IMPRIME PLUS (17 décembre 2026) : CORRIGÉ, DANS LE LOT DE LA PHOTO
+
+Vu avec `npm run voir -- /reglages/documents/allure --large`, après le lot de la photo. L'aide de la couleur d'accent disait *« Les intitulés « Émetteur » et « Client », et la remise quand il y en a une. »* (`src/app/reglages/documents/allure/AllureClient.tsx:548`), et l'aperçu écrivait « ÉMETTEUR et CLIENT » (`src/app/reglages/documents/pieces.tsx:431`). Le devis n'imprime plus « ÉMETTEUR » depuis le 25 août 2026 (`document-commun.ts:1704`) ; l'accent y écrit « CLIENT », « LIEU DES TRAVAUX », la remise et le tampon (`titrePartie`). **Corrigé sur son « Fait les corrections »** : l'aide dit « Les intitulés « Client » et « Lieu des travaux », et la remise quand il y en a une. », l'aperçu « CLIENT et LIEU DES TRAVAUX », aux mêmes places. Regardé avec `npm run voir -- /reglages/documents/allure --large` ; les 9 suites navigateur qui ouvrent `/reglages/documents` sont vertes.
 
 ## ✅ LE FOND, SUR QUELLES PAGES (16 décembre 2026) : SUR `main`, BATTERIE VERTE SAUF UN ROUGE DE `main`
 
@@ -193,7 +521,7 @@ puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
 indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
 hors du lot qui l'a relevé.
 
-## ⏳ TROIS IMPORTS MORTS DANS `src/server/pdf/document-commun.ts` : LE RETRAIT ATTEND SA BATTERIE (16 décembre 2026)
+## ⏳ TROIS IMPORTS MORTS DANS `src/server/pdf/document-commun.ts` : RETIRÉS DANS LE LOT DE LA PHOTO, BATTERIE VERTE, SUR `main` (20 décembre 2026)
 
 `lignesParBloc`, `tauxLisible` et `totauxAvecReduction` y sont importés de
 `src/lib/reduction-devis.ts` et jamais employés (le lint le dit). Les retirer ne
@@ -2759,6 +3087,15 @@ Le produit est juste ; ce sont les deux motifs à corriger, dans un lot à part
 (accepter `\d+(er)? `). D'ici là, ces deux rouges ne bloquent personne : le
 garde-fou les reconnaît comme préexistants.
 
+**Revu le 18 décembre 2026 à 0 h UTC** : `test-le-client-s-est-trompe-e2e` est
+corrigé (`78c9123ec`) ; `test-message-sans-autre-date-e2e` ne l'est pas, et il
+est retombé (18 décembre + 45 jours = lundi 1er février 2027). Son motif, ligne
+171, refuse « 1er » : `node -e` sur « lundi 1er février 2027 » rend `false`,
+sur « mardi 2 février 2027 » `true`. Ni la suite ni `src/lib/message-client.ts`
+ne sont touchés par le lot du prix négatif (`docs/lot-prix-negatif-autres-ecrans.md`).
+
+**Corrigé le 20 décembre 2026** (`docs/lot-petits-defauts.md`) : le motif de la ligne 171 accepte « 1er », comme celui de `test-le-client-s-est-trompe-e2e` ; vu sur `node -e` : l'ancien motif refuse « lundi 1er février 2027 », le nouveau l'accepte, et les deux acceptent « mardi 2 février 2027 ».
+
 ## ~~⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, EN DESSIN (17 novembre 2026)~~ TRANCHÉ LE 18 NOVEMBRE : LE C DE LA PREMIÈRE PLANCHE (« JE PRENDS LA C DE LA PREMIÈRE PLANCHE »), INSTALLÉ LE 18 NOVEMBRE
 
 **Installé** (`ARCHITECTURE.md` §586) : `public/icone-source.svg` porte le C, `npm run icones` a refait les icônes et le favicon. Les deux défauts notés plus bas pour l'installation (le crème écrit en dur pour Android, le motif réduit à 60 %) ont disparu avec la marge : la source garde elle-même son dessin dans le cercle d'Android. Les dessins (H, I, J) et les lettres D à G sont écartés ; les planches restent, elles racontent le chemin. **Pas vu sur un vrai téléphone** : à regarder une fois l'appli réinstallée sur son écran d'accueil.
@@ -5192,7 +5529,7 @@ Sa question, devant son devis du frêne : la rétention, le bois mort, l'allège
 
 - **Validé, et pas entièrement codé : le relevé du 29 octobre** (trois relectures du code, planche par planche, depuis le vendredi 23 au soir). ~~*Abonnement* et *Crédits IA* : « Attention au mot » garde son encadré bleu. *Crédits IA* : la barre sans sa plage ni sa pastille. *Mon compte* : la feuille de la photo sans « Annuler ».~~ **Codés le 29 octobre** sur ses réponses du jour (« oui », « en rouge », « oui »), **sur `main` le 31 octobre (`ec0a53bc`, batterie verte sauf `test-poser-une-date-e2e`, rouge aussi sur `main`)**, avec *Voir le dossier, A*. *Fondations* : ses réponses du 28 octobre (libellés en or à 13 px, `texteSituation` à 14,5 px) ne sont pas codées. ~~*Voir le dossier, A* : « 60 lignes » ne s'affiche pas.~~ Codé le 29 octobre, même branche. ~~*Attestation* : le PDF joint au courriel et la copie au comptable attendent sa décision.~~ Sa réponse « oui et oui » du 29 octobre : codés, sur `main` le 31 octobre. ~~*Vos clients soignée* (les cartes « Vos partenaires ») : sa condition était le CSV, livré le 29.~~ Codée le 29 octobre sur son « oui ».
 - **~~Payé par (bouts ronds)~~ : non repris le 29 octobre** : sa remarque visait le bouton, déjà en bouts ronds ; le champ suit sa planche (case à filet), `ARCHITECTURE.md` §531. **Le rond « Tout » au-dessus du A de Vos clients : sur `main` le 29 octobre (`bdea976e`).** Il portait : Ils vivent sur deux branches LOCALES de la session « Dernière correction » : `claude/paye-par-bouts-ronds` (2ceda082) et `claude/tout-cocher-au-dessus-de-a` (9ebeb010). Elle refuse de les pousser sans son accord : il doit lui écrire « oui, pousse les deux branches ». Ensuite, leur lot depuis `main` et sa batterie (Payé par touche l'argent : niveau 3).
-- ~~**Le chemin de Chromium est écrit en dur, et il est faux sur les postes du nuage.**~~ **Corrigé le 5 novembre 2026** : une seule fonction, `scripts/_navigateur.mjs`, remplace 79 des quatre-vingt-douze copies ; plus de variable à passer (`ARCHITECTURE.md` §554, `test-navigateur.ts`). **Restent 13 scripts de capture et de maquette**, sortis du lot parce que « devis », « facture », « prix », « avoir » ou « remise » dans leur nom le classe argent, donc batterie entière : `screenshot-devis-reel.ts`, `screenshot-prix-reel.ts`, `test-motif-avoir-lisible.ts`, `capture-allure-devis.mts`, `capture-conditions-devis.mts`, `capture-devis-tva-multiple.mts`, `capture-facture-sans-devis.mts`, `capture-fiche-qui-facture.mts`, `screenshot-prix.mjs`, `verifier-maquette-avoir.mjs`, `verifier-maquette-bouton-facture.mjs`, `verifier-maquette-conditions-devis.mjs`, `verifier-maquette-retirer-remise.mjs`.mts`, `capture-conditions-devis.mts`, `capture-devis-tva-multiple.mts`, `capture-facture-sans-devis.mts`, `capture-fiche-qui-facture.mts`, `screenshot-devis-reel.ts`. Ils devinent encore le chemin, certains visent `chromium-1194` : à passer à `cheminDuNavigateur()` dans le prochain lot qui joue une batterie.
+- ~~**Le chemin de Chromium est écrit en dur, et il est faux sur les postes du nuage.**~~ **Corrigé le 5 novembre 2026** : une seule fonction, `scripts/_navigateur.mjs`, remplace 79 des quatre-vingt-douze copies ; plus de variable à passer (`ARCHITECTURE.md` §554, `test-navigateur.ts`). ~~**Restent 13 scripts de capture et de maquette**, sortis du lot parce que « devis », « facture », « prix », « avoir » ou « remise » dans leur nom le classe argent, donc batterie entière : `screenshot-devis-reel.ts`, `screenshot-prix-reel.ts`, `test-motif-avoir-lisible.ts`, `capture-allure-devis.mts`, `capture-conditions-devis.mts`, `capture-devis-tva-multiple.mts`, `capture-facture-sans-devis.mts`, `capture-fiche-qui-facture.mts`, `screenshot-prix.mjs`, `verifier-maquette-avoir.mjs`, `verifier-maquette-bouton-facture.mjs`, `verifier-maquette-conditions-devis.mjs`, `verifier-maquette-retirer-remise.mjs`.mts`, `capture-conditions-devis.mts`, `capture-devis-tva-multiple.mts`, `capture-facture-sans-devis.mts`, `capture-fiche-qui-facture.mts`, `screenshot-devis-reel.ts`. Ils devinent encore le chemin, certains visent `chromium-1194` : à passer à `cheminDuNavigateur()` dans le prochain lot qui joue une batterie~~ **Faits le 20 décembre 2026**, dans le lot qui joue la batterie (`docs/lot-petits-defauts.md`) : les treize passent par `cheminDuNavigateur()`, et `test-navigateur.ts` refuse désormais toute autre façon.
 - ~~**Deux suites navigateur rouges sur `main` aussi, en fin de mois.**~~ **Réglées toutes les deux** : la première le 30 novembre 2026 (elle feuillette jusqu'au mois qui porte le chantier et l'accueil, `ac25ef298`) ; la seconde le 6 novembre 2026 (elle se pose sur son propre jour, que nulle autre suite ne remplit), puis le 16 décembre pour un autre défaut (le jour du « 1er »). Le constat d'alors : `test-poser-une-date-e2e` cherche un jour d'accueil après un chantier de quatre demi-journées dans la grille du mois en cours : posé le jeudi 29, il occupe le vendredi 30, et le samedi 31 n'est pas ouvrable. `test-le-client-s-est-trompe-e2e` ne trouve aucun jour proposé sur la page du client, rouge à l'identique sur `main` le 29 à 2 h 30, alors qu'elle était verte à la batterie de minuit, sur le même code. Décor à corriger (avancer d'un mois comme `test-pas-la-ce-jour-e2e`), lot à part ; la seconde reste à diagnostiquer.
 
 ## L'ATTESTATION DU COMPTABLE : SUR `main` LE 28 OCTOBRE, CE QUI RESTE À TRANCHER
@@ -5239,7 +5576,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **Suite au décor capricieux, vue le 27 octobre 2026 :** `test-planning-e2e.ts` (l. 141) cherche le devis du chantier qu'il vient de créer par l'écran, ne le trouve pas toujours encore, en insère un second, et `devis_chantier_version_uk` refuse. Rouge deux fois sur quatre sur `lot/salarie-absent-c`, vert sur `main` et vert deux fois ensuite : c'est l'ordre d'écriture, pas le produit. ~~À corriger dans le décor (attendre le devis que la création pose), lot à part, niveau 2.~~ **Corrigé le 29 novembre 2026** : l'écran du chantier a son `loading.tsx`, l'adresse change avant que le rendu crée le devis ; le décor attend le titre du devis peint, et ne crée plus de devis lui-même.
 
-**Petit défaut vu en codant la C, hors lot :** `libelleAbsence` (`src/lib/absences-equipe.ts`) écrit « du 1 au 5 mars » au lieu de « du 1er au 5 mars ». Il s'affiche déjà dans Réglages, Équipe et, depuis la C, sous le nom dans la feuille. Lot à part, niveau 2, test rouge d'abord.
+**Corrigé le 19 décembre 2026** (`docs/lot-petits-defauts.md`, `test-premier-du-mois`) : ~~Petit défaut vu en codant la C, hors lot : `libelleAbsence` (`src/lib/absences-equipe.ts`) écrit « du 1 au 5 mars » au lieu de « du 1er au 5 mars ». Il s'affiche déjà dans Réglages, Équipe et, depuis la C, sous le nom dans la feuille. Lot à part, niveau 2, test rouge d'abord.~~
 
 **CRÉER UN DEVIS, LA FICHE CLIENT (27 octobre 2026), CODÉ LE 28 OCTOBRE 2026 sur `lot/creation-public-et-adresse` :** planche `appli/soignee/creer-un-devis.html`. **Sa réponse** : *« on conserve celle d'aujourd'hui, je la préfère ; change juste chantier par adresse »*, et *« regarde si dans entreprise ou public tout est bon »*. Codé : l'intitulé « Chantier » devient « Adresse » ; Public ouvre le SIRET et le code service à la création, et l'enregistrement les range sur sa fiche (`casesDuClient` dans `FormulaireNouveauChantier.tsx` et `src/app/chantiers/nouveau/actions.ts`, `completerLaFiche` accepte le code service). Entreprise était juste (SIRET, n° TVA) ; le numéro d'engagement de Chorus Pro se donne sur chaque facture, pas sur la fiche. **Livré** sur `main` le 28 octobre, batterie commune verte. **Trouvé en passant, pas corrigé ici** : si un chantier naît sur cet écran par une photo ou la dictée AVANT que le SIRET soit tapé, « Je rédige à la main » enregistre par `reprendreChantierAction`, qui ne connaît ni le SIRET, ni le n° TVA, ni le code service ; ils se perdent sans rien dire, pour une entreprise comme pour une mairie (déjà vrai avant ce lot).
 
@@ -5313,7 +5650,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **Le jeu de démo pose `lignes_prix` sans `prix_unitaire`** (`src/server/db/seed.ts`, Reprise de toiture) : Devis complet recalcule quantité × 0 et affiche 0,00 € partout, alors que le devis envoyé vaut 1 990,80 €. Artefact du jeu de démo, pas du produit ; il trompe quiconque regarde cet écran sur le poste. Et ouvrir Devis complet sur Rénovation salle de bain prépare le devis avec le faux fournisseur d'IA du poste (`LLM_PROVIDER=dev`), qui découpe la dictée en prestations absurdes (« Alors pour la salle de bain de monsieur Bernard ») : regarder Informations ou Prix APRÈS cet écran montre ces lignes-là.
 
-**`npm run voir` a fini sur `/bienvenue` au premier essai, serveur froid** (31 octobre) : la connexion attend 800 ms après l'envoi, la première compilation en prend davantage, et l'écran demandé part sans session. Non reproduit à chaud ; un `waitForURL` hors de `/login` après l'envoi l'éviterait.
+~~**`npm run voir` a fini sur `/bienvenue` au premier essai, serveur froid** (31 octobre) : la connexion attend 800 ms après l'envoi, la première compilation en prend davantage, et l'écran demandé part sans session. Non reproduit à chaud ; un `waitForURL` hors de `/login` après l'envoi l'éviterait.~~ **CORRIGÉ le 17 décembre 2026** (`docs/lot-outillage-voir-et-pages.md`) : reproduit sur un serveur froid (connexion de 2,8 s, code 0 sur la porte), la commande attend que l'adresse quitte `/login` ou que l'écran écrive son refus, et échoue quand l'écran atteint est un mur qu'on n'a pas demandé (`scripts/voir-un-ecran.mts`, `scripts/test-voir-un-ecran-e2e.ts`, rouge avant).
 
 **Deux suites rouges sur `main`, vues le 1er novembre 2026, non creusées :** `test-maquettes-hors-production.ts` (« mod.default is not a function ») et `test-stockage-banc.ts` (« m.lireObjet is not a function »), toutes deux au chargement d'un module. Rejouées sur la base `f85a7d95` par `verifier-rouge-prealable.ts` : rouges aussi, donc d'avant le lot de la barre de recherche, qui ne les touche pas. Elles ne bloquent personne (le garde-fou les reconnaît), mais `test-stockage-banc` garde « le stockage local refusé en production » : tant qu'elle est rouge, ce garde-fou-là ne garde rien. À regarder en premier.
 
@@ -10335,7 +10672,8 @@ son ordre, quelle que soit l'heure du chantier. Cela revient sur sa règle du
 21 août — *« le nom toujours en premier ! »* — et le pourquoi est écrit dans
 `ARCHITECTURE.md` §313, pour qu'on ne la défasse pas une troisième fois.
 
----|---|
+| | |
+|---|---|
 | la logique | **juste** — chantier posé l'après-midi, « Après-midi » est la pastille allumée ; un appui sur « Matin » écrit bien `creneau_debut = matin` |
 | ce que l'œil lit | **les deux moitiés de la journée changent de place** : chantier l'après-midi → la fiche se lit `APRÈS-MIDI` puis `MATIN` ; chantier le matin → `MATIN` puis `APRÈS-MIDI` |
 
@@ -11009,7 +11347,7 @@ devis »**.
 
 | | |
 |---|---|
-| l'écran | `src/app/clients/[id]/RepartirDeCeClient.tsx`, monté dans `src/app/clients/[id]/page.tsx:176` |
+| l'écran | `src/app/clients/[id]/RepartirDeCeClient.tsx`, monté dans `src/app/clients/[id]/page.tsx:300` |
 | les deux gestes | « Dernier devis » (aplat) et « Autre chantier » (creux) |
 | la suite | `scripts/test-repartir-du-client-e2e.ts` |
 
@@ -12836,6 +13174,11 @@ travaux supplémentaires ; le reste, impossible de les modifier »*.
 | les lignes d'origine | **en lecture seule**, jamais modifiables |
 | la catégorie « Travaux supplémentaires » | **créée d'office**, seule zone qui s'écrit |
 | une TVA différente sur ces lignes | oui — le geste `+ Ajouter une TVA` de l'écran du devis |
+
+**Révisé par lui le 17 décembre 2026** (`ARCHITECTURE.md` §726) : la ligne
+« les lignes d'origine, en lecture seule » ne vaut plus pour une facture en
+brouillon. Toute ligne s'y retire et son prix s'y change, avant l'envoi ; une
+facture partie ne bouge plus.
 
 La planche essayable qui porte tout cela :
 `appli/travaux-supplementaires-sur-le-devis.html`.

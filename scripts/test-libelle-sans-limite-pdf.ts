@@ -168,6 +168,34 @@ async function main() {
     }
   });
 
+  // Sous le total, le même défaut : le mot d'un quatrième acompte (jusqu'à
+  // 60 caractères, « La B » du 20 décembre 2026) ou le libellé qu'il écrit à
+  // un règlement passaient sous le montant, puis hors de la page.
+  await cas("sous le total, un libellé long se plie dans sa colonne au lieu de couvrir le montant", async () => {
+    const helvetica: PDFFont = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+    const mot = "à la pose des fenêtres et des volets roulants du premier étage";
+    const acomptes = [{ rang: 1, tauxCumule: "30" }, { rang: 2, tauxCumule: "50" }, { rang: 3, tauxCumule: "75" }, { rang: 4, tauxCumule: "90", moment: mot }];
+    const libelle = "Acompte versé par chèque de la grand-mère du client pour la cuisine";
+    const reglements = [{ date: "2026-11-02", montant: "300.00", moyen: "cheque" as const, numero: null, solde: false, libelle, acompteRang: null }];
+    const cas: [string, Promise<{ trace: TraceDocument }>, string, string][] = [
+      ["le devis", composerDevisPdf({ ...devis([longue("l", "Pose")]), statut: "envoye", acomptes }), `Acompte ${mot} 90 %`, "225,00"],
+      ["la facture", composerFacturePdf({ ...facture([longue("l", "Pose")]), reglements }), libelle, "300,00"],
+    ];
+    for (const [piece, compose, attendu, montant] of cas) {
+      const { trace } = await compose;
+      const somme = trace.textes.find((x) => x.taille === 9 && x.x > 450 && x.contenu.replace(/\s/g, "").includes(`${montant}€`));
+      assert.ok(somme, `${piece} : le montant ${montant} n'est pas sous le total`);
+      const siens = trace.textes.filter((x) => x.taille === 9 && x.page === somme.page && Math.abs(x.x - (somme.x - 200)) < 60 && x.y <= somme.y && x.y > somme.y - 60 && x !== somme);
+      const lu = siens.map((x) => x.contenu).join(" ");
+      assert.ok(lu.replace(/\s/g, "").startsWith(attendu.replace(/\s/g, "")), `${piece} : le libellé ne se relit pas entier : « ${lu} »`);
+      for (const x of siens.filter((x) => Math.abs(x.y - somme.y) < 1)) {
+        const droite = x.x + helvetica.widthOfTextAtSize(x.contenu, 9);
+        assert.ok(droite < somme.x - 6, `${piece} : « ${x.contenu.slice(0, 30)}… » finit à ${droite.toFixed(0)}, sur le montant qui commence à ${somme.x.toFixed(0)}`);
+      }
+      for (const x of siens) assert.ok(x.x + helvetica.widthOfTextAtSize(x.contenu, 9) <= somme.x + helvetica.widthOfTextAtSize(somme.contenu, 9) + 0.5, `${piece} : « ${x.contenu.slice(0, 30)}… » sort de la colonne des totaux`);
+    }
+  });
+
   console.log(`\nUne description sans limite : ${echecs} échec(s).`);
   process.exit(echecs > 0 ? 1 : 0);
 }

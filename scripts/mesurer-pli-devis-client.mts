@@ -20,7 +20,7 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { creerEnvoi } from "../src/server/repositories/envois-devis";
-import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { pool } from "../src/server/db/client";
 
 const { entreprise, utilisateurId } = await entreprisesRepo.creerEntreprise(
@@ -44,7 +44,7 @@ const envoi = await creerEnvoi(
     chantierId: chantier.id,
     devisId: d.id,
     canal: "sms",
-    datesProposees: [3, 10].map((n) => versJourIso(ajouterJours(maintenant, n))),
+    datesProposees: [3, 10].map((n) => jourDuPatron(-n)),
     contenuDevis: "pli",
   },
   maintenant
@@ -77,7 +77,7 @@ await mesurer("CALENDRIER OUVERT (ce qu'elle annonce)");
 await page.screenshot({ path: "/tmp/captures/pli-2-calendrier.png", fullPage: true });
 
 // Un jour proche : la case de rétractation s'ajoute par-dessus.
-const proche = versJourIso(ajouterJours(maintenant, 4));
+const proche = jourDuPatron(-4);
 const case_ = page.locator(`[data-jour="${proche}"]`);
 if (await case_.count()) {
   await case_.click();

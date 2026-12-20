@@ -1147,7 +1147,14 @@ async function main() {
 
     await cas("le dernier jour payé est la veille du début de la période suivante", async () => {
       const f = stripe.lireUneFacturePayee(payee);
-      assert.equal(f?.periodeFin, new Date((1795592000 - 1) * 1000).toISOString().slice(0, 10));
+      // 1795592000 : le 25 novembre 2026 à 7 h 33 UTC, la période suivante.
+      assert.equal(f?.periodeFin, "2026-11-25");
+    });
+
+    await cas("payée à 0 h 30 chez lui, la facture est du jour du patron, pas de la veille", async () => {
+      // 1791498600 : le 8 octobre 2026 à 22 h 30 UTC, le 9 à 0 h 30 à Paris.
+      const f = stripe.lireUneFacturePayee({ ...payee, status_transitions: { paid_at: 1791498600 } });
+      assert.equal(f?.payeeLe, "2026-10-09");
     });
 
     await cas("non payée, à zéro, ou sans abonnement : rien ne s'émet", async () => {

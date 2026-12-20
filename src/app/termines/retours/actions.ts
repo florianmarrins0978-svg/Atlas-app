@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerEcran, exigerFonction } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { marquerLeRetourVu } from "@/server/repositories/retours-intervention";
@@ -54,6 +54,5 @@ export async function marquerLeRetourVuAction(retourId: string): Promise<void> {
   // Rien à périmer si le retour n'était pas le sien : la RLS l'a refusé, et
   // aucun des deux écrans n'a changé d'un pixel.
   if (!marque) return;
-  revalidatePath("/termines");
-  revalidatePath("/termines/retours");
+  declarerLEcriture();
 }

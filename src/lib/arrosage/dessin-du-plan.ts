@@ -33,6 +33,7 @@ import {
 } from "@/lib/arrosage/formes-du-dessin";
 
 import { ECARTS_GOUTTE, lignesPourEcart, sensDesLignes } from "@/lib/arrosage/calcul.js";
+import { enCapitale } from "../capitale";
 
 export type { PointMetres } from "@/lib/arrosage/formes-du-dessin";
 
@@ -325,7 +326,7 @@ export function phrasesDuDessin(d: DessinDuPlan): string[] {
     const { parts, coupeurs } = morceauxDe(z, d);
     if (coupeurs.length === 0) continue;
     const qui = coupeurs.join(" et ");
-    const sujet = qui.charAt(0).toUpperCase() + qui.slice(1);
+    const sujet = enCapitale(qui);
     const pluriel = coupeurs.length > 1 || qui === "les dalles";
     if (parts.length === 0) phrases.push(`${sujet} ${pluriel ? "couvrent" : "couvre"} ${nomDe(z)} entièrement, cette zone n’entre pas dans le plan.`);
     else if (parts.length > 1) phrases.push(`${sujet} ${pluriel ? "coupent" : "coupe"} ${nomDe(z)} en ${parts.length} parts.`);

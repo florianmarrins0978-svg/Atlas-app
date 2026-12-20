@@ -5,6 +5,10 @@ import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 /**
  * La ligne du planning, MESURÉE sur l'écran du patron — 390 px.
@@ -573,13 +577,21 @@ async function main() {
   });
 
   await test("À plusieurs équipes, le nom de l'équipe n'est écrit QU'UNE fois", async () => {
-    await pool.query(
-      // **Les deux compteurs, depuis le 26 août 2026** : les équipes disent la
-      // capacité du planning, les salariés décident des noms cochables sur une
-      // demi-journée. Ne poser que le premier laisserait l'écran sans case.
-      `UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2
-        WHERE id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`,
+    // **Les deux compteurs, depuis le 26 août 2026** : les équipes disent la
+    // capacité du planning, les salariés décident des noms cochables sur une
+    // demi-journée. Ne poser que le premier laisserait l'écran sans case.
+    const { rows: duChantier } = await pool.query<{ entreprise_id: string }>(
+      `SELECT entreprise_id FROM chantiers WHERE id = $1`,
       [journee.id]
+    );
+    rendreEffectif = await poserEffectif(pool, duChantier[0].entreprise_id, { equipes: 2, salaries: 2 });
+    // **Le salarié de rang 1 se pose ICI.** Trouvé le 20 décembre 2026 : la
+    // jointure plus bas le supposait, et il n'existait que si une suite jouée
+    // avant celle-ci l'avait laissé. Jouée seule, la ligne restait sans
+    // pastille.
+    await pool.query(
+      `INSERT INTO equipes (entreprise_id, rang) VALUES ($1, 1) ON CONFLICT (entreprise_id, rang) DO NOTHING`,
+      [duChantier[0].entreprise_id]
     );
     // **L'équipe se coche dans `equipes_du_chantier` depuis la migration 0058**,
     // demi-journée par demi-journée. On la pose sur les deux moitiés : c'est ce
@@ -629,12 +641,14 @@ async function main() {
     `\n${failed === 0 ? "✅" : "❌"} La ligne du planning — ${passed} réussi(s), ${failed} échec(s).`
   );
   await browser.close();
+  await rendreEffectif();
   await pool.end();
   process.exit(failed === 0 ? 0 : 1);
 }
 
 main().catch(async (e) => {
   console.error(e);
+  await rendreEffectif();
   await pool.end();
   process.exit(1);
 });

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Lot : « Facture acquittée » après l'envoi, sur la même feuille à tuiles</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lot---facture-acquittée--après-lenvoi-sur-la-même-feuille-à-tuiles">Lot : « Facture acquittée » après l'envoi, sur la même feuille à tuiles</h1>
+<p><strong>20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur <code>main</code></strong> : <code>docs/lot-batterie-commune-20-decembre.md</code>.</p>
+<p>19 décembre 2026, branche <code>lot/acompte-decoche</code> (sur le lot de l'acompte, <code>docs/lot-acompte-coche.md</code>). Niveau 3 : il attend ton « oui » à la batterie avec lui, rien n'est sur <code>main</code>.</p>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce que tu as dit</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« 1 non » (la batterie)</td>
+<td><strong>pas lancée</strong> ; le lot reste sur sa branche</td>
+<td><code>TODO.md</code></td>
+</tr>
+<tr>
+<td>« 3 oui même tuile »</td>
+<td><strong>fait</strong> : « Facture acquittée » sur une facture partie ouvre la feuille de l'acompte, « Solde » et le net, quatre tuiles ; les pastilles sont retirées</td>
+<td><code>ReglementsRecus.tsx</code></td>
+</tr>
+<tr>
+<td>« 4 non » (une facture d'acompte pour le comptable)</td>
+<td><strong>noté</strong>, rien à faire</td>
+<td><code>TODO.md</code></td>
+</tr>
+<tr>
+<td>« un chèque reçu au premier jour des travaux, comment l'utilisateur le note ? »</td>
+<td><strong>répondu</strong> ci-dessous, lu dans le code et regardé à l'écran</td>
+<td>« Ta question »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Mot pour mot, ta réponse du 19 décembre 2026 :</p>
+<blockquote>1 non 3 oui même tuile 4 non D'ailleurs un chèque reçu au premier jour des travaux comment l'utilisateur le note dans lappli ?</blockquote>
+<p>La question 3 était : « « Facture acquittée » après l'envoi demande encore le moyen avec des petits boutons : on met les mêmes tuiles ? »</p>
+<h2 id="ta-question--le-chèque-reçu-au-premier-jour-des-travaux">Ta question : le chèque reçu au premier jour des travaux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Aujourd'hui, pendant les travaux, il ne se note nulle part.</strong> Regardé à l'écran sur un chantier au devis parti, sans facture :</p>
+<ul>
+<li>la facture n'existe pas encore : l'écran « Facture » demande « Le chantier est réalisé ? » et « Créer la facture » ;</li>
+<li>« Créer la facture » termine le chantier (<code>factures.ts:788</code>, <code>termineAt</code>) : à ne pas faire le premier jour ;</li>
+<li>le devis parti n'a aucun geste « reçu » : regardé, et <code>git grep -n -i "reçu\|encaiss" -- "src/app/chantiers/[id]/devis-complet"</code> ne rend que des commentaires ;</li>
+<li>Ma TVA, « En attente de paiement », ne liste que les factures parties (<code>EnAttenteDePaiement.tsx</code>).</li>
+</ul>
+<p>Deux chemins le rattrapent :</p>
+<ol>
+<li><strong>Banque reliée</strong> : la remise du chèque arrive comme toute entrée (<code>virementsDesMouvements</code>, <code>releve-bancaire.ts:111</code>). Si son montant est celui de l'acompte, la carte demande « C'est l'acompte 30 % du devis n° … ? », et « Oui » le garde jusqu'à la facture, qui naît avec l'acompte coché. <strong>Défaut lu</strong> : il est écrit « virement » (<code>banque.ts:559</code>, <code>:600</code>), même pour un chèque. Lu, pas joué avec un libellé de remise.</li>
+<li><strong>Sans banque</strong> : à la fin du chantier, la facture arrive avec l'acompte décoché ; le rond, puis « Chèque ».</li>
+</ol>
+<p>Entre les deux, Cause ne garde pas trace du chèque. D'où la question 2, toujours ouverte.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>les quatre pastilles sous l'interrupteur (<code>data-atlas="moyen-du-solde"</code>) et l'état <code>choixDuMoyen</code> qui les montrait ;</li>
+<li>la table locale du dessin de chaque moyen dans <code>ReglementsRecus.tsx</code>, et celle du ruban « Comment » de « Il m'a payé » (<code>PaiementClient.tsx</code>, le crayon pour le chèque, l'euro pour les espèces) : une seule reste, <code>ICONE_DU_MOYEN</code> (<code>IconeTrait.tsx</code>) ;</li>
+<li>les repères <code>feuille-moyen-acompte</code> et <code>moyen-acompte</code>, faux depuis que la feuille note aussi le solde : <code>feuille-du-moyen</code> et <code>tuile-moyen</code>.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La feuille prend ce qu'elle note</strong> (<code>ANoter</code> : un nom, un montant, l'action), plutôt qu'une seconde feuille pour le solde : une seule coquille, un seul refus dans la feuille, une seule tuile touchée qui se remplit.</li>
+<li><strong>« Solde » vient de <code>nomAcompte</code></strong>, la fonction qui écrit déjà « Solde » sur la ligne et le papier : pas de mot recopié.</li>
+<li><strong>Avant l'envoi, l'interrupteur n'a pas changé</strong> : il pose le solde en « virement » sans demander (<code>paiements-facture.ts:857</code>), et le PDF l'imprime dans « Montants versés ». Ta question visait « après l'envoi » : je te la pose plutôt que de changer un geste que tu fais avant chaque envoi.</li>
+<li><strong>Le dessin du chèque et des espèces change sur « Il m'a payé »</strong> (le chèque et le billet de ta planche du 19 décembre, au lieu du crayon et de l'euro) : c'était deux dessins pour le même moyen. L'ordre du ruban, celui de ta planche du 2 novembre, ne bouge pas.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only HEAD~1 HEAD</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>restes des pastilles</td>
+<td><code>git grep -n "moyen-du-solde|choixDuMoyen" -- src scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>anciens repères de la feuille</td>
+<td><code>git grep -n 'feuille-moyen-acompte|"moyen-acompte"' -- src scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>écrans qui montent le bloc</td>
+<td><code>git grep -n "&lt;ReglementsRecus" -- src</code></td>
+<td>2 écrans (la facture, « Modifier la facture ») et 2 preuves de fiche</td>
+</tr>
+<tr>
+<td>appels de l'action du solde</td>
+<td><code>git grep -n "basculerAcquitteeAction(" -- src</code></td>
+<td>2 appels, tous deux dans l'interrupteur</td>
+</tr>
+<tr>
+<td>lecteurs de la table des dessins</td>
+<td><code>git grep -n "ICONE_DU_MOYEN" -- src</code></td>
+<td>2 écrans (la feuille, « Il m'a payé »)</td>
+</tr>
+<tr>
+<td>tables du dessin d'un moyen</td>
+<td><code>git grep -n 'icone: "crayon"|cheque: "cheque"' -- src</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>suites qui ouvrent la facture</td>
+<td><code>git grep -ln "/facture\</code>|/facture\"|/facture/travaux-supplementaires|terminerChantier|creerFactureSansDevis" -- 'scripts/test-*-e2e.ts'`</td>
+<td>21, dont 11 absentes des 28 du lot de l'acompte</td>
+</tr>
+<tr>
+<td>suites jouées</td>
+<td><code>sort -u motifs-28.txt motifs-facture.txt</code> : les 28 du lot de l'acompte (<code>docs/lot-acompte-coche.md</code>, leur commande) et les 21 de la ligne d'au-dessus, sans doublon</td>
+<td>39</td>
+</tr>
+<tr>
+<td>suites de « Il m'a payé »</td>
+<td><code>git grep -ln "facture/paiement|Il m'a payé|Il m’a payé" -- 'scripts/test-*-e2e.ts'</code></td>
+<td>6</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>l'interrupteur ouvre la feuille sur une facture partie</td>
+<td><code>git grep -n "MOYENS_PROPOSES.map" -- src</code> : la feuille, le déroulant d'une ligne, Ma TVA ; plus aucune rangée de pastilles</td>
+<td><code>git grep -n "basculerAcquitteeAction(" -- src</code> : 2 appels, l'interrupteur</td>
+<td><code>test-acompte-coche-e2e</code>, cas neuf : la feuille, « Solde, 1 200,00 €, reçu aujourd'hui », l'interrupteur allumé pendant le choix, « Annuler » ne note rien, « Chèque » note 1 200 € en chèque, le net à zéro, le tampon, « Envoyer la facture acquittée », puis éteint : le solde part ; rouge si l'interrupteur n'ouvre pas la feuille</td>
+</tr>
+<tr>
+<td>la feuille prend ce qu'elle note (<code>ANoter</code>)</td>
+<td><code>git grep -n "BottomSheet" -- "src/app/chantiers/[id]/facture"</code> : une seule feuille du moyen</td>
+<td><code>git grep -n "choisir(" -- "src/app/chantiers/[id]/facture/ReglementsRecus.tsx"</code> : le rond des acomptes, l'interrupteur, « Annuler », le fond</td>
+<td><code>test-acompte-coche-e2e</code> (8 cas), <code>test-papier-facture-e2e</code>, les 39 suites</td>
+</tr>
+<tr>
+<td>« Modifier la facture » (brouillon, pas d'<code>emise</code>)</td>
+<td><code>git grep -n "emise=" -- src</code> : la facture seule le passe</td>
+<td><code>git grep -n "&lt;ReglementsRecus" -- src</code> : <code>TravauxSupplementairesClient.tsx:1361</code></td>
+<td><code>test-acompte-coche-e2e</code> (« Règlement reçu » là où il remplit), les 39 suites</td>
+</tr>
+<tr>
+<td>une seule table des dessins (<code>ICONE_DU_MOYEN</code>)</td>
+<td><code>git grep -n 'icone: "crayon"|cheque: "cheque"' -- src</code> : 1</td>
+<td><code>git grep -n "ICONE_DU_MOYEN" -- src</code> : la feuille, « Il m'a payé »</td>
+<td>les 6 suites de « Il m'a payé » et celles de l'acompte : 8/8 ; l'écran regardé (<code>npm run voir -- /chantiers/&lt;id&gt;/facture/paiement</code>)</td>
+</tr>
+<tr>
+<td>la fiche d'aide « Facture acquittée »</td>
+<td><code>git grep -n "moyen-du-solde" -- src scripts</code> : 0</td>
+<td><code>git grep -n "basculerAcquitteeAction(factureId, true, m)" -- src</code> : la preuve de la fiche et le code</td>
+<td><code>test-mode-emploi</code> : 39 réussis</td>
+</tr>
+<tr>
+<td>les repères renommés</td>
+<td><code>git grep -n 'feuille-moyen-acompte|"moyen-acompte"' -- src scripts</code> : 0</td>
+<td><code>git grep -ln "feuille-du-moyen|tuile-moyen" -- scripts</code> : <code>test-acompte-coche-e2e</code>, <code>test-papier-facture-e2e</code></td>
+<td><code>test-acompte-coche-e2e</code> et <code>test-papier-facture-e2e</code> : verts, 8/8</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0 ; ESLint à 0 sur les fichiers du lot ; <code>test-pas-de-doublon</code> (« Aucun doublon neuf »), <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code> (17), <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code> (6), <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>, <code>garde-doublons</code> : verts. Aucune fonction du serveur n'a changé : les suites base n'ont pas été rejouées pour ce lot.</p>
+<h2 id="les-chiffres">Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>les 39 suites navigateur qui ouvrent la facture : <strong>39/39</strong> (<code>npm run test:e2e -- --seulement …</code>, code 0), sur le code d'avant la table unique des dessins ;</li>
+<li>après elle et la vérification de l'envoi acquitté, les 8 suites touchées (« Il m'a payé », l'acompte, le papier de la facture) : <strong>8/8</strong> ;</li>
+<li>avant la revue, le cas neuf et le papier de la facture (<code>test-acompte-coche-e2e</code>, <code>test-papier-facture-e2e</code>) : 2/2 ;</li>
+<li>le cas neuf sait échouer : l'interrupteur qui n'ouvre plus la feuille le rend rouge, lui seul (7 verts, 1 rouge) ;</li>
+<li>regardé : la feuille du solde, la facture acquittée au chèque, « Il m'a payé », l'écran « Facture » d'un chantier en cours, le devis parti.</li>
+</ul>
+<p>La base de l'atelier s'est arrêtée une fois (le conteneur a redémarré) : la première mutation n'a rien mesuré, la base a été remontée (<code>scripts/monter-base-locale.sh</code>) et la mutation rejouée.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée une fois sur le diff (<code>.claude/skills/revue-des-oublis</code>), avant ce document. Sept trouvailles, relues dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>sed -n 11p TODO.md</code></td>
+<td><code>TODO.md</code> posait encore les questions 1, 3 et 4</td>
+<td>vrai, relu à <code>TODO.md:11</code> : <strong>corrigé</strong>, ses réponses notées (<code>TODO.md:10</code>), la question 2 reformulée, celle du brouillon ajoutée</td>
+</tr>
+<tr>
+<td><code>git diff HEAD --stat -- '*.md'</code> et <code>grep -c 'await cas(' scripts/test-acompte-coche-e2e.ts</code></td>
+<td>pas de document de retour ; « 7 cas » dans celui de l'acompte, la suite en a 8</td>
+<td>vrai, <code>git diff HEAD --stat -- '*.md'</code> rendait vide et <code>grep -c 'await cas(' scripts/test-acompte-coche-e2e.ts</code> rend 8 : <strong>corrigé</strong>, ce document ; les 7 cas sont ceux du lot de l'acompte à son commit, et la ligne de ses suites oubliées y est ajoutée</td>
+</tr>
+<tr>
+<td><code>git diff HEAD --stat -- CHANGELOG.md ARCHITECTURE.md</code></td>
+<td>le journal et l'architecture muets sur le solde</td>
+<td>vrai, <code>git diff HEAD --stat -- CHANGELOG.md ARCHITECTURE.md</code> rendait vide : <strong>corrigé</strong>, une entrée du jour et la fin du §734</td>
+</tr>
+<tr>
+<td><code>git grep -n 'moyen: "virement"' -- src/server/repositories/paiements-facture.ts</code></td>
+<td>avant l'envoi, le solde part en « virement » d'office</td>
+<td>vrai, lu à <code>paiements-facture.ts:857</code>, et « Montants versés » imprimé par <code>acomptes-facture.ts:312</code> ; déjà sur <code>main</code> : <strong>posé à toi</strong> (ouvert, 3)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'ICONE_DU_MOYEN|icone: "crayon"' -- src</code></td>
+<td>deux tables du dessin d'un moyen, qui divergent</td>
+<td>vrai, lu dans <code>PaiementClient.tsx:28-33</code> (crayon, euro) et <code>ReglementsRecus.tsx</code> (chèque, billet) : <strong>corrigé</strong>, une seule table, « Il m'a payé » regardé</td>
+</tr>
+<tr>
+<td><code>git grep -n 'Envoyer la facture acquittée' -- scripts</code></td>
+<td>« Envoyer la facture acquittée » éprouvé par aucune suite</td>
+<td>vrai, <code>git grep -n 'Envoyer la facture acquittée' -- scripts</code> rendait 0 : <strong>corrigé</strong>, le cas neuf attend le bouton et son départ une fois éteint ; 8/8</td>
+</tr>
+<tr>
+<td><code>sed -n 120,121p 'src/app/chantiers/[id]/facture/ReglementsRecus.tsx'</code> et <code>exigibilite-tva.ts:134-136</code></td>
+<td>avec un avoir, le solde noté laisse l'interrupteur éteint et sans tampon</td>
+<td>vrai à la lecture : <code>estAcquittee(totalTtc, reglements)</code> sans les avoirs, identique sur <code>main</code> (<code>git show origin/main:…ReglementsRecus.tsx</code>, lignes 111 et 112) ; non joué : <strong>noté</strong> dans <code>TODO.md:13</code>, hors du lot</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites, <code>tsc</code>, ESLint, <code>test-mode-emploi</code>, les captures du cas neuf, le cas de l'avoir</td>
+<td>joués par la session : 39/39 puis 8/8, <code>tsc</code> et ESLint à 0, <code>test-mode-emploi</code> 39 ; les captures regardées (la feuille du solde, la facture acquittée au chèque, « Il m'a payé ») ; le cas de l'avoir : <strong>pas vérifié</strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 7 (7 vraies : 5 corrigées, 1 posée à toi, 1 notée hors du lot)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>1. la batterie, puis <code>main</code>, pour les deux lots de la branche</td>
+<td><strong>toi</strong> : ton « oui »</td>
+</tr>
+<tr>
+<td>2. noter un chèque reçu pendant les travaux : un geste « reçu » sur le devis signé, avec les mêmes tuiles ?</td>
+<td><strong>toi</strong></td>
+</tr>
+<tr>
+<td>3. avant l'envoi, « Facture acquittée » écrit « virement » sans demander, et le PDF l'imprime : les tuiles là aussi ?</td>
+<td><strong>toi</strong></td>
+</tr>
+<tr>
+<td>4. une remise de chèque reconnue par la banque est notée « virement »</td>
+<td>une session, sur ta demande (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>5. avec un avoir, le solde noté laisse l'interrupteur éteint et sans tampon</td>
+<td>une session, sur ta demande (<code>TODO.md</code>)</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

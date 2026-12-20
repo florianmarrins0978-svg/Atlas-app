@@ -11,6 +11,7 @@ import { logger } from "@/server/logger";
 import { siretBienForme } from "@/lib/siren";
 import { adresseEcriteCommeLaBan } from "@/lib/registre-entreprises";
 import { chercherAdresses } from "@/server/adresses/base-adresse-nationale";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * L'identité de l'entreprise, écrite depuis les réglages.
@@ -94,6 +95,7 @@ export async function majIdentiteAction(data: {
     // Un SIRET neuf se demande au registre tout de suite : connu, il ne
     // retiendra aucun devis (migration 0196).
     if (data.siret !== undefined) await reconfirmerLeSiret(ctx);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     if (erreur instanceof SiretMalFormeError) return { ok: false, raison: erreur.message };

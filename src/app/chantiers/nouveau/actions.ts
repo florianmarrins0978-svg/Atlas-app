@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerEcran, exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { logger } from "@/server/logger";
@@ -203,15 +203,10 @@ export async function creerChantierAction(data: CreerChantierInput): Promise<{ i
   // même retour, même page rejouée, et un défaut qu'il aurait signalé au lot
   // suivant.
   //
-  // **Et les trois se nomment, même si une seule suffit AUJOURD'HUI.** La
-  // documentation du cadre le dit elle-même (`revalidatePath.md`) : un appel
-  // rafraîchit pour l'instant *toutes* les pages déjà visitées, et *« this
-  // behavior is temporary and will be updated in the future to apply only to
-  // the specific path »*. S'appuyer sur cet effet de bord, c'est laisser deux
-  // écrans se figer le jour d'une mise à jour, sans que rien ne le dise.
-  revalidatePath("/");
-  revalidatePath("/clients");
-  if (clientId) revalidatePath(`/clients/${clientId}`);
+  // **Une seule déclaration les couvre tous** (16 décembre 2026) : elle vide
+  // les pages gardées pour le retour, quelles qu'elles soient, au lieu de
+  // nommer des chemins qu'une écriture voisine oubliait (`declarerLEcriture`).
+  declarerLEcriture();
 
   return { id: chantier.id };
 }
@@ -284,6 +279,7 @@ export async function reprendreLesPhotosAction(
   if (!chantier) return { ok: false, raison: "Ce chantier n'existe plus." };
 
   const creees = await recopierPhotos(ctx, photoIds, chantierId);
+  declarerLEcriture();
   return { ok: true, reprises: creees.length };
 }
 
@@ -388,6 +384,7 @@ export async function creerFactureSansDevisAction(
   await exigerFacturation(ctx, "créer une facture sans devis");
   try {
     const facture = await creerFactureSansDevis(ctx, chantierId);
+    declarerLEcriture();
     return { succes: true, factureId: facture.id };
   } catch (err) {
     if (err instanceof FactureDirecteImpossibleError) {

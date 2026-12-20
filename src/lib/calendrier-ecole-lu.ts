@@ -17,15 +17,12 @@
  */
 
 import { relirePeriodesDEcole, type PeriodeDEcole } from "./jours-d-ecole";
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+import { estUnJourValide } from "./jour";
 
 function jourReel(v: unknown): string | null {
   if (typeof v !== "string") return null;
   const j = v.trim();
-  if (!DATE.test(j)) return null;
-  const d = new Date(`${j}T12:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === j ? j : null;
+  return estUnJourValide(j) ? j : null;
 }
 
 export const AUCUNE_PERIODE_LUE = "Cause n'a lu aucune période sur ce document.";

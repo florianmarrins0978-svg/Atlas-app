@@ -2,6 +2,7 @@ import type { SaisieDuPlan } from "./plan-enregistre";
 import { cotesEcrites } from "./lignes-du-reseau";
 import { noteDesCorrections } from "./lu-sur-la-photo";
 import { nomDeLaZone } from "./zones-du-plan";
+import { enCapitale } from "../capitale";
 
 /**
  * « CE QUE VOUS AVEZ SAISI », sur un plan revu — sa planche du 21 novembre
@@ -47,10 +48,9 @@ export function saisieEcrite(saisie: SaisieDuPlan): RangeeDeLaSaisie[] {
     ["grillage", r.grillage],
     ["téflon", r.teflon],
   ] as const;
-  const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const oui = options.filter(([, v]) => v).map(([n]) => n);
   const non = options.filter(([, v]) => !v).map(([n]) => n);
-  const phrase = [oui.length ? `${majuscule(enUneListe(oui))} : oui.` : null, non.length ? `${majuscule(enUneListe(non))} : non.` : null].filter(Boolean).join(" ");
+  const phrase = [oui.length ? `${enCapitale(enUneListe(oui))} : oui.` : null, non.length ? `${enCapitale(enUneListe(non))} : non.` : null].filter(Boolean).join(" ");
 
   return [
     { cle: "Le piquage", valeurs: [seule(mesures.length ? `${lieu}, ${enUneListe(mesures)}` : lieu)] },

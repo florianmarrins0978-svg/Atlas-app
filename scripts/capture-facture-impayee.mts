@@ -16,6 +16,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { noterPaiement } from "../src/server/repositories/paiements-facture";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
+import { jourDuPatron } from "./_jour-e2e";
 
 const dossier = process.argv[2];
 if (!dossier) {
@@ -116,7 +117,7 @@ if (relu[0]?.d !== 30) {
 
 const { rows: fp } = await pool.query("SELECT id FROM factures WHERE chantier_id = $1", [partielle]);
 await noterPaiement(ctx, fp[0].id, {
-  date: new Date().toISOString().slice(0, 10),
+  date: jourDuPatron(),
   montant: "1000.00",
   moyen: "virement",
 });

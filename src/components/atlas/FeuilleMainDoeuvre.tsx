@@ -1,25 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import BottomSheet from "./BottomSheet";
-import IconeTrait from "./IconeTrait";
 import PrimaryButton from "./PrimaryButton";
 import RepartirLaMainOeuvre from "./RepartirLaMainOeuvre";
-import { ListeDesPartenaires, PartenairePris, PastilleMesPartenaires } from "./PartenairesDeLaMainOeuvre";
+import {
+  ListeDesPartenaires,
+  PartenairePris,
+  PastilleMesPartenaires,
+  SaMarge,
+  SaQuantite,
+  SesGars,
+} from "./PartenairesDeLaMainOeuvre";
+import { CompteurDeFeuille, RangDeFeuille } from "./RangDeLaFeuille";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { margeEnMots } from "@/lib/prix-achat";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
+import { useCaseQuiRefuse } from "./useCaseQuiRefuse";
+import { margeEnPourcent } from "@/lib/prix-achat";
 import {
   DUREES_MAIN_OEUVRE,
   aLaJournee,
   equipeDeSaLigne,
   equipeDeSesParts,
   ligneDeSonEquipe,
-  mainOeuvreDUnPartenaire,
+  lireLaQuantiteTapee,
   montantDeLaMainOeuvre,
+  partenaireALEcran,
   quantiteTapee,
-  quantiteDuPartenaire,
   rangDeLaDuree,
+  seCompteEnHommes,
   type ChoixDeMainOeuvre,
   type DonneesMainOeuvre,
   type PrixDePartenaire,
@@ -87,68 +97,6 @@ export default function FeuilleMainDoeuvre(props: Props) {
 
 const virgule = (n: number | string) => String(n).replace(".", ",");
 
-function Compteur({
-  valeur,
-  moins,
-  plus,
-  peutMoins,
-  repere,
-  nom,
-}: {
-  valeur: string;
-  moins: () => void;
-  plus: () => void;
-  peutMoins: boolean;
-  repere: string;
-  nom: string;
-}) {
-  const rond = "grid h-11 w-11 place-items-center rounded-full disabled:opacity-40";
-  return (
-    <div className="flex items-center gap-3">
-      <button
-        type="button"
-        onClick={moins}
-        disabled={!peutMoins}
-        aria-label={`${nom}, moins`}
-        data-atlas={`${repere}-moins`}
-        className={rond}
-        style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-      >
-        <IconeTrait nom="moins" taille={20} />
-      </button>
-      <output className="min-w-[68px] text-center text-[19px]" style={{ fontFamily: font.display, color: colors.ink }} data-atlas={repere}>
-        {valeur}
-      </output>
-      <button
-        type="button"
-        onClick={plus}
-        aria-label={`${nom}, plus`}
-        data-atlas={`${repere}-plus`}
-        className={rond}
-        style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-      >
-        <IconeTrait nom="plus" taille={20} />
-      </button>
-    </div>
-  );
-}
-
-function Rang({ titre, sous, children }: { titre: string; sous: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-3" style={{ boxShadow: `inset 0 -1px 0 ${colors.line}` }}>
-      <div className="min-w-0">
-        <p className="text-[17px]" style={{ fontFamily: font.display, color: colors.ink }}>
-          {titre}
-        </p>
-        <p className="text-[14px]" style={{ color: colors.inkSoft }}>
-          {sous}
-        </p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer }: Props) {
   const travaux = repartition?.travaux ?? [];
   // Sa ligne d'abord : ce qu'il a déjà posé sur la pièce, puis la dictée.
@@ -166,6 +114,10 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const [rang, setRang] = useState(rangDeLaDuree(depart?.jours ?? donnees.jours));
   const [tarif, setTarif] = useState(tarifDeDepart ? virgule(Number(tarifDeDepart)) : "");
   const [quantite, setQuantite] = useState("1");
+  // Les gars du partenaire et la marge qu'il y met : à part de son équipe, pour
+  // que revenir à son équipe retrouve ses hommes à lui.
+  const [hommesDuPartenaire, setHommesDuPartenaire] = useState(1);
+  const [margeTapee, setMargeTapee] = useState("");
   // « Où la mettre » : la barre de l'appli, celle d'« Avant de chiffrer »
   // (`RepartirLaMainOeuvre`), et non une seconde barre. Sur une ligne d'abord,
   // comme la planche : répartir est un choix, pas l'habitude.
@@ -178,19 +130,80 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     )
   );
 
+  // **Le calcul reste à l'écran, juste au-dessus du bouton** : sa demande du
+  // 16 décembre 2026, *« quand je fais 2 jours, 2 hommes avec le prix de mes
+  // partenaires, ça doit s'afficher »*. La feuille d'un partenaire au temps (sa
+  // carte, ses gars, la durée, la marge) dépasse un téléphone, et le pied collé
+  // au bas recouvrait le calcul : il ajoutait un montant qu'il ne voyait pas.
+  // Le cadré colle donc au-dessus du pied quand la feuille défile, et reste à
+  // sa place quand tout tient. La hauteur du pied se MESURE (elle suit ce
+  // qu'il porte) : une hauteur recopiée ici divergerait au premier changement.
+  const [pied, setPied] = useState<HTMLDivElement | null>(null);
+  const [auDessusDuPied, setAuDessusDuPied] = useState(0);
+  useLayoutEffect(() => {
+    if (!pied) return;
+    const mesurer = () => setAuDessusDuPied(pied.offsetHeight + parseFloat(getComputedStyle(pied).bottom));
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(pied);
+    return () => observateur.disconnect();
+  }, [pied]);
+
   const alaJournee = qui !== null && aLaJournee(qui.unite);
-  const tarifLu = quantiteTapee(tarif);
-  const quantitePartenaire = qui === null ? null : quantiteDuPartenaire(qui, DUREES_MAIN_OEUVRE[rang].jours, quantiteTapee(quantite));
-  const duPartenaire = qui !== null && quantitePartenaire !== null ? mainOeuvreDUnPartenaire(qui, quantitePartenaire) : null;
-  const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu === null ? null : String(tarifLu));
-  const ligne = qui === null ? sonEquipe : (duPartenaire?.ligne ?? null);
-  const montant = qui === null ? montantDeLaMainOeuvre(sonEquipe) : (duPartenaire?.montant ?? null);
-  const choixDeLaFeuille: ChoixDeMainOeuvre | null =
-    ligne === null
+  const sesGars = qui !== null && seCompteEnHommes(qui.unite);
+  // **Le prix du jour se lit comme tout montant tapé** (`lireUnMontantTape`,
+  // vague 2 des doublons, 17 décembre 2026). Lu comme une quantité, qui retire
+  // tout ce qui n'est pas chiffre, « 12/03 » valait 1 203 € le jour et « 1e3 »
+  // 13 €. **Et un prix refusé ne devient pas « à chiffrer »** (revue des oublis
+  // du lot du prix négatif) : « -50 » se lisait comme une case vide, la ligne
+  // partait sans prix, sans un mot. Le bouton s'éteint pendant la frappe ; la
+  // case quittée sur un refus reprend ce qu'elle portait, et la phrase vient à
+  // la place du calcul (`useCaseQuiRefuse`).
+  const lireLeTarif = (v: string) => lireUnMontantTape(v, "un prix");
+  const tarifTape = lireLeTarif(tarif);
+  const tarifLu = tarifTape.ok ? tarifTape.montant : null;
+  const [refusDuTarifTape, setRefusDuTarifTape] = useState<string | null>(null);
+  const caseTarif = useCaseQuiRefuse({ valeur: tarif, poser: setTarif, lire: lireLeTarif, dire: setRefusDuTarifTape });
+  // **La quantité d'un partenaire, de même** (le défaut relevé le 19 décembre
+  // 2026) : « -5 » restait dans la case une fois quittée.
+  const [refusDeLaQuantite, setRefusDeLaQuantite] = useState<string | null>(null);
+  const caseQuantite = useCaseQuiRefuse({ valeur: quantite, poser: setQuantite, lire: lireLaQuantiteTapee, dire: setRefusDeLaQuantite });
+  // Un autre choix retire sa phrase : dite en dernier, elle cachait le calcul
+  // qui venait de changer (la règle de l'avoir, `ARCHITECTURE.md` §730).
+  const changerSesGars = (hommes: number) => {
+    setRefusDeLaQuantite(null);
+    setHommesDuPartenaire(hommes);
+  };
+  const changerSaMarge = (texte: string) => {
+    setRefusDeLaQuantite(null);
+    setMargeTapee(texte);
+  };
+  // La marge de la case, relue par la règle de Réglages : « 20 » fait 20 %,
+  // vide laisse la ligne à chiffrer. Le serveur relit la même case.
+  const alEcran =
+    qui === null
       ? null
-      : qui === null
-        ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu === null ? null : String(tarifLu) }
-        : { qui: "partenaire", prixId: qui.id, quantite: quantitePartenaire ?? 0 };
+      : partenaireALEcran(qui, {
+          jours: DUREES_MAIN_OEUVRE[rang].jours,
+          quantite: quantiteTapee(quantite),
+          hommes: hommesDuPartenaire,
+          margeTapee,
+        });
+  const sonEquipe = ligneDeSonEquipe(hommes, DUREES_MAIN_OEUVRE[rang].jours, tarifLu);
+  const ligne = alEcran === null ? sonEquipe : alEcran.ligne;
+  const montant = alEcran === null ? montantDeLaMainOeuvre(sonEquipe) : alEcran.montant;
+  const choixDeLaFeuille: ChoixDeMainOeuvre | null =
+    ligne === null || (alEcran === null && !tarifTape.ok)
+      ? null
+      : qui === null || alEcran === null
+        ? { qui: "equipe", hommes, jours: DUREES_MAIN_OEUVRE[rang].jours, tarif: tarifLu }
+        : {
+            qui: "partenaire",
+            prixId: qui.id,
+            quantite: alEcran.quantite ?? 0,
+            hommes: alEcran.hommes,
+            margeTapee,
+          };
   // Répartir demande un montant : une main d'œuvre « à chiffrer » n'a rien à partager.
   const peutRepartir = repartition !== undefined && travaux.length > 0 && montant !== null && Number(montant) > 0;
   const lu = lireChoix(ou);
@@ -199,7 +212,7 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
   const question: QuestionMainOeuvre = {
     total: montant ?? "0",
     detail: "",
-    prixJourHomme: tarifLu === null ? "" : String(tarifLu),
+    prixJourHomme: tarifLu ?? "",
     travaux: travaux.map((t) => ({ cle: t.id, libelle: t.libelle, part: 0, grille: null, prixSurUneLigne: t.montant })),
     engins: [],
     hommes,
@@ -208,21 +221,25 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
     partenaires: [],
   };
 
+  // La phrase d'un refus vient à la place du calcul : celle du prix du jour
+  // pour son équipe, celle de la quantité pour un partenaire.
+  const refusDuCalcul = alEcran === null ? refusDuTarifTape : refusDeLaQuantite;
   const calcul =
-    qui === null
-      ? tarifLu === null
+    refusDuCalcul !== null
+      ? refusDuCalcul
+      : alEcran !== null
+        ? alEcran.calcul
+        : tarifLu === null
         ? "Sans prix du jour par homme, la ligne arrivera à chiffrer."
-        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(tarifLu)} €`
-      : qui.marge === null
-        ? "Sans marge sur la main d’œuvre, la ligne arrivera à chiffrer."
-        : duPartenaire === null
-          ? "Écrivez une quantité au-dessus de zéro."
-          : duPartenaire.calcul;
+        : `${hommes} ${hommes > 1 ? "hommes" : "homme"} × ${DUREES_MAIN_OEUVRE[rang].libelle} × ${virgule(Number(tarifLu))} €`;
 
   function choisir(p: PrixDePartenaire) {
     setQui(p);
     setVue("calcul");
     setQuantite("1");
+    setRefusDeLaQuantite(null);
+    setHommesDuPartenaire(1);
+    setMargeTapee(margeEnPourcent(p.marge));
   }
   function revenirASonEquipe() {
     setQui(null);
@@ -249,8 +266,8 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
           )}
 
           {qui === null && (
-            <Rang titre="Hommes" sous={depart ? repris : donnees.hommes ? "Repris de votre dictée" : "Votre équipe"}>
-              <Compteur
+            <RangDeFeuille titre="Hommes" sous={depart ? repris : donnees.hommes ? "Repris de votre dictée" : "Votre équipe"}>
+              <CompteurDeFeuille
                 nom="Hommes"
                 repere="mo-hommes"
                 valeur={String(hommes)}
@@ -258,15 +275,18 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 moins={() => setHommes((h) => Math.max(1, h - 1))}
                 plus={() => setHommes((h) => Math.min(20, h + 1))}
               />
-            </Rang>
+            </RangDeFeuille>
           )}
 
+          {/* Ses gars, au même endroit et du même compteur que les siens. */}
+          {sesGars && <SesGars hommes={hommesDuPartenaire} onChange={changerSesGars} />}
+
           {qui === null || alaJournee ? (
-            <Rang
+            <RangDeFeuille
               titre="Durée"
               sous={qui === null && depart ? repris : qui === null && donnees.jours ? "Repris de votre dictée" : "À poser"}
             >
-              <Compteur
+              <CompteurDeFeuille
                 nom="Durée"
                 repere="mo-duree"
                 valeur={DUREES_MAIN_OEUVRE[rang].libelle}
@@ -274,23 +294,13 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 moins={() => setRang((r) => Math.max(0, r - 1))}
                 plus={() => setRang((r) => Math.min(DUREES_MAIN_OEUVRE.length - 1, r + 1))}
               />
-            </Rang>
+            </RangDeFeuille>
           ) : (
-            <Rang titre={qui.unite === "heure" || qui.unite === "h" ? "Heures" : `Quantité, en ${qui.unite}`} sous="À taper">
-              <input
-                inputMode="decimal"
-                value={quantite}
-                onChange={(e) => setQuantite(e.target.value)}
-                aria-label={`Quantité, en ${qui.unite}`}
-                data-atlas="mo-quantite"
-                className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
-                style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
-              />
-            </Rang>
+            <SaQuantite prix={qui} caseProps={caseQuantite.caseProps} />
           )}
 
           {qui === null ? (
-            <Rang
+            <RangDeFeuille
               titre="Le jour par homme"
               sous={
                 depart?.tarif && Number(depart.tarif) !== Number(donnees.tarifJour)
@@ -302,39 +312,49 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             >
               <input
                 inputMode="decimal"
-                value={tarif}
-                onChange={(e) => setTarif(e.target.value)}
+                {...caseTarif.caseProps}
                 placeholder="à chiffrer"
                 aria-label="Prix du jour par homme, en euros"
                 data-atlas="mo-tarif"
                 className="h-11 w-[104px] rounded-[10px] border-0 px-3 text-right text-[17px] outline-none"
                 style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
               />
-            </Rang>
+            </RangDeFeuille>
           ) : (
-            <Rang titre="Votre marge" sous={qui.margePropre ? "La sienne, sur sa fiche" : "Main d’œuvre, sur leur prix"}>
-              <span className="text-[19px]" style={{ fontFamily: font.display, color: colors.ink }}>
-                {qui.marge === null ? "à donner" : margeEnMots(qui.marge)}
-              </span>
-            </Rang>
+            <SaMarge prix={qui} saisie={margeTapee} onChange={changerSaMarge} />
           )}
 
-          <div className="mt-4 rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
-            <p className="text-[14.5px] tabular-nums" style={{ color: colors.inkSoft }} data-atlas="mo-calcul">
-              {calcul}
-            </p>
-            <p
-              className="mt-1 text-[28px] leading-tight"
-              style={{ fontFamily: font.display, color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
-              data-atlas="mo-total"
-            >
-              {montant === null ? "à chiffrer" : enEuros(montant)}
-              {montant !== null && (
-                <small className="ml-1.5 text-[13px] font-semibold tracking-wide" style={{ fontFamily: font.body, color: colors.inkSoft }}>
-                  HT
-                </small>
-              )}
-            </p>
+          {/* Le fond de la feuille sous le cadré : ce qui défile passe dessous,
+              comme sous le pied, au lieu de transparaître dans son voile doré. */}
+          <div
+            className="sticky z-10 -mx-6 px-6 pt-4"
+            style={{
+              bottom: auDessusDuPied,
+              background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})`,
+            }}
+          >
+            <div className="rounded-[10px] px-4 py-3.5" style={{ backgroundColor: voile(colors.or, 0.13) }}>
+              <p
+                className="text-[14.5px] tabular-nums"
+                role={refusDuCalcul !== null ? "alert" : undefined}
+                style={{ color: refusDuCalcul !== null ? colors.alert : colors.inkSoft }}
+                data-atlas="mo-calcul"
+              >
+                {calcul}
+              </p>
+              <p
+                className="mt-1 text-[28px] leading-tight"
+                style={{ fontFamily: font.display, color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
+                data-atlas="mo-total"
+              >
+                {montant === null ? "à chiffrer" : enEuros(montant)}
+                {montant !== null && (
+                  <small className="ml-1.5 text-[13px] font-semibold tracking-wide" style={{ fontFamily: font.body, color: colors.inkSoft }}>
+                    HT
+                  </small>
+                )}
+              </p>
+            </div>
           </div>
 
           {peutRepartir && (
@@ -355,11 +375,12 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
               contenu passerait visible sous lui ; le dégradé est le fond de la
               feuille, comme le pied du devis. */}
           <div
+            ref={setPied}
             className="sticky -bottom-9 z-10 -mx-6 -mb-9 mt-5 px-6 pb-9 pt-4"
             style={{ background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})` }}
           >
             <PrimaryButton
-              disabled={choixDeLaFeuille === null}
+              disabled={choixDeLaFeuille === null || caseTarif.vientDeRefuser || caseQuantite.vientDeRefuser}
               repere="mo-valider"
               pleineLargeur
               onClick={() => {

@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { exigerPreuveRecente, PreuveRecenteExigeeError } from "@/server/preuve-recente";
@@ -61,7 +61,7 @@ export async function inviterUnComptableAction(saisie: { email: string; nom: str
   if (trop) return trop;
   const r = await inviterUnComptable(ctx, saisie, await laPorte());
   if (!r.ok) return { ok: false, message: r.raison };
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true, message: phraseDeLEnvoi(r.envoye, String(saisie.email).trim().toLowerCase()) };
 }
 
@@ -73,6 +73,7 @@ export async function renvoyerLInvitationAction(accesId: string): Promise<Result
   if (trop) return trop;
   const r = await renvoyerLInvitation(ctx, accesId, await laPorte());
   if (!r.ok) return { ok: false, message: r.raison };
+  declarerLEcriture();
   return { ok: true, message: r.envoye ? "Invitation renvoyée." : "L’e-mail n’est pas parti. Réessayez dans un instant." };
 }
 
@@ -82,7 +83,7 @@ export async function retirerUnComptableAction(accesId: string): Promise<Resulta
   if (!UUID.test(accesId)) return { ok: false, message: "Cet accès n’existe plus." };
   const r = await retirerUnComptable(ctx, accesId, new Date());
   if (!r.ok) return { ok: false, message: r.raison };
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true, message: "Accès retiré. Plus rien ne s’ouvre pour cette personne." };
 }
 
@@ -96,6 +97,6 @@ export async function reglerCeQueLeComptableVoitAction(voitEnCours: boolean): Pr
   if (!ctx) return REFUS_ROLE;
   if (typeof voitEnCours !== "boolean") return { ok: false, message: "Ce choix n’existe pas." };
   await reglerCeQueLeComptableVoit(ctx, voitEnCours);
-  revalidatePath("/termines/comptable", "layout");
+  declarerLEcriture();
   return { ok: true, message: voitEnCours ? "Votre comptable voit aussi le dossier en cours." : "Votre comptable ne voit plus que vos dossiers arrêtés." };
 }

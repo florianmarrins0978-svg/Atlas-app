@@ -5,7 +5,6 @@ import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocum
 import Icone from "@/components/atlas/IconeTrait";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { jourIso } from "@/lib/jour";
-import { jourComplet } from "@/lib/pour-mon-comptable";
 import {
   dossiersDeLExercice,
   exerciceChoisi,
@@ -21,6 +20,7 @@ import { clientDuComptable, comptableDeLaSession } from "@/server/repositories/a
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import SeDeconnecter from "../SeDeconnecter";
+import { jourDeLettre } from "@/lib/jour";
 
 export const dynamic = "force-dynamic";
 
@@ -112,7 +112,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
                     {periodeDuDossier(d)}
                   </p>
                   <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
-                    Arrêté le {jourComplet(jourIso(d.arreteLe))}
+                    Arrêté le {jourDeLettre(jourIso(d.arreteLe))}
                   </p>
                   <div className="mt-3.5 grid grid-cols-3 gap-2">
                     {formes.map((f) => (

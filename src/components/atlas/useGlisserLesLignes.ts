@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
+import { colors, voile } from "@/lib/design-tokens";
 
 /**
- * RESTER APPUYÉ, GLISSER, POSER — les lignes du devis.
+ * RESTER APPUYÉ, GLISSER, POSER — les lignes du devis, et celles de la facture
+ * depuis le 17 décembre 2026 (*« exactement la même chose que pour les
+ * devis »*, `ARCHITECTURE.md` §727).
  *
  * **Sa demande du 7 décembre 2026 :** *« si on reste appuyé sur les lignes du
  * devis, qu'on puisse les déplacer… je reste appuyé sur la ligne du milieu et
@@ -49,6 +52,57 @@ import type { PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
  * dernière ; la place, elle, suit le doigt jusqu'au bout (trouvé en jouant la
  * planche : bornée elle aussi, la ligne ne pouvait plus passer la première).
  */
+/**
+ * CE QUE L'ÉCRAN DESSINE AUTOUR DU GESTE, pour le devis et la facture.
+ *
+ * Sa demande du 17 décembre 2026 sur la facture : *« il faut faire exactement
+ * la même chose que pour les devis, tout pareil »*. Le dessin vivait dans
+ * l'écran du devis ; recopié sur la facture, la première retouche de l'un
+ * aurait laissé l'autre à l'ancienne (`CLAUDE.md`, la première règle).
+ *
+ * | | |
+ * |---|---|
+ * | `place` | la place reste dans le tableau, teintée : on voit où la ligne se posera |
+ * | `carte` | la ligne en l'air, son ombre ; tenue sous le doigt, rien ne se sélectionne (le téléphone ouvrirait sa loupe au lieu de laisser glisser) |
+ * | `ligne` | le retour de l'appui, AVANT qu'elle se soulève : sans lui on ne sait pas que l'appui a été compris, et on relâche trop tôt. Le même retour quand il la coche pour un forfait |
+ *
+ * `margeDroite` : ce que la carte rend déjà au bord de la feuille (le devis,
+ * `-mr-5 pr-5`). En l'air, elle déborde encore de 12 px de chaque côté : le
+ * texte reste à sa place, la ligne ne colle pas au bord de son ombre.
+ */
+export function dessinDuGlisse(
+  { enMain, tenue, enLAir, marquee }: { enMain: boolean; tenue: boolean; enLAir: boolean; marquee: boolean },
+  margeDroite = 0
+): { place: CSSProperties | undefined; carte: CSSProperties; ligne: CSSProperties } {
+  return {
+    place: enMain ? { backgroundColor: colors.rustTint, borderRadius: 14 } : undefined,
+    carte: {
+      ...(tenue ? { WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } : {}),
+      ...(enMain
+        ? {
+            overflow: "visible",
+            zIndex: 30,
+            marginLeft: -12,
+            paddingLeft: 12,
+            marginRight: -(12 + margeDroite),
+            paddingRight: 12 + margeDroite,
+            borderRadius: 14,
+            backgroundColor: colors.card,
+            boxShadow: enLAir
+              ? `0 22px 44px -14px ${voile(colors.ink, 0.38)}, 0 2px 8px ${voile(colors.ink, 0.08)}`
+              : "none",
+          }
+        : {}),
+    },
+    ligne: {
+      backgroundColor: marquee ? colors.rustTint : undefined,
+      transform: marquee ? "scale(0.99)" : undefined,
+      borderRadius: marquee ? 6 : undefined,
+      transition: "background-color .18s, transform .18s",
+    },
+  };
+}
+
 export const DELAI_APPUI_LONG_MS = 500;
 const TOLERANCE_PX = 10;
 /** Près du bord, la page défile d'elle-même : un devis de dix lignes ne tient pas dans l'écran. */
@@ -56,7 +110,7 @@ const BORD_PX = 90;
 const COURBE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
 
 type Rappels = {
-  /** Faux : rien ne s'arme (devis parti). */
+  /** Faux : rien ne s'arme (devis parti, choix d'un forfait en cours). */
   actif: boolean;
   /** Le doigt est posé sur cette ligne, ou ne l'est plus : le retour de l'appui. */
   onSaisie: (id: string | null) => void;
@@ -89,16 +143,43 @@ type Leve = {
 
 const memePlace = (a: PlaceDansLeDevis, b: PlaceDansLeDevis) => a.taux === b.taux && a.avant === b.avant;
 
+/** La ligne qu'il glisse, où elle va se poser, et si elle est encore en l'air. */
+export type LigneGlissee = { id: string; place: PlaceDansLeDevis; enLAir: boolean };
+
 /**
- * Rend `recaler`, que l'écran appelle après chaque rendu qui a déplacé la place
- * (`useLayoutEffect`) : la carte reste sous le doigt, les voisines glissent.
+ * Rend l'état du geste, que l'écran dessine : la ligne en main (`glisse`) et
+ * celle sous le doigt avant qu'elle se soulève (`ligneSaisie`).
+ *
+ * **L'état vit ici, pas dans l'écran** (revue du 17 décembre 2026) : le devis
+ * et la facture recopiaient les mêmes six rappels et le même recalage, et la
+ * première retouche de l'un aurait laissé l'autre à l'ancienne. L'écran ne
+ * dit que deux choses : si le geste s'arme (`actif`), et quoi faire de la
+ * ligne posée (`onPoser`, appelé une fois la ligne redescendue, l'état déjà
+ * rendu).
  */
-export function useGlisserLesLignes(conteneur: RefObject<HTMLElement | null>, options: Rappels): () => void {
+export function useGlisserLesLignes(
+  conteneur: RefObject<HTMLElement | null>,
+  options: Pick<Rappels, "actif" | "onPoser">
+): { glisse: LigneGlissee | null; ligneSaisie: string | null } {
+  const [glisse, setGlisse] = useState<LigneGlissee | null>(null);
+  const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
   // Les rappels du dernier rendu : ils lisent les lignes de l'écran telles
   // qu'elles sont au moment du geste, pas au moment où il a commencé.
-  const rappels = useRef(options);
+  const courants: Rappels = {
+    actif: options.actif,
+    onSaisie: setLigneSaisie,
+    onSoulever: (id, place) => setGlisse({ id, place, enLAir: true }),
+    onPlacer: (place) => setGlisse((g) => (g ? { ...g, place } : g)),
+    onRelacher: () => setGlisse((g) => (g ? { ...g, enLAir: false } : g)),
+    onPoser: (id, place, bouge) => {
+      setGlisse(null);
+      options.onPoser(id, place, bouge);
+    },
+    onAnnuler: () => setGlisse(null),
+  };
+  const rappels = useRef(courants);
   useLayoutEffect(() => {
-    rappels.current = options;
+    rappels.current = courants;
   });
   const etat = useRef<{ leve: Leve | null; recaler: () => void }>({ leve: null, recaler: () => {} });
 
@@ -360,5 +441,11 @@ export function useGlisserLesLignes(conteneur: RefObject<HTMLElement | null>, op
     };
   }, [conteneur]);
 
-  return useCallback(() => etat.current.recaler(), []);
+  // Après chaque rendu qui a déplacé la place : la carte reste sous le doigt,
+  // les voisines glissent.
+  useLayoutEffect(() => {
+    etat.current.recaler();
+  }, [glisse]);
+
+  return { glisse, ligneSaisie };
 }

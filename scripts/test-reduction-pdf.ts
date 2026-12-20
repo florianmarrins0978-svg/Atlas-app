@@ -120,8 +120,9 @@ async function main() {
 
   await essai("aucun caractère que la police du PDF ne sait écrire", async () => {
     // **Le défaut qui a motivé cette suite.** Le « moins » typographique
-    // (U+2212) fait lever `pdf-lib` : plus aucun devis ne se génère. Un simple
-    // trait d'union s'imprime partout.
+    // (U+2212) faisait lever `pdf-lib` : plus aucun devis ne se générait. Sa
+    // reprise l'écrit « ? » (`ARCHITECTURE.md` §725). Un simple trait d'union
+    // s'imprime partout.
     const { tout } = await composer({
       totalHt: "739.50",
       totalTva: "147.90",
@@ -135,7 +136,7 @@ async function main() {
     // qui accuse à tort coûte plus cher que pas de contrôle du tout.
     assert.ok(
       !tout.includes("\u2212"),
-      "le « moins » typographique (U+2212) est revenu : pdf-lib lèvera « WinAnsi cannot encode », et plus AUCUN devis ne se générera"
+      "le « moins » typographique (U+2212) est revenu : pdf-lib l'écrira « ? » sur la remise de chaque devis"
     );
     // Et la preuve par le fait : ce document-ci s'est composé sans lever.
     assert.ok(tout.length > 0, "le document est vide : la composition a échoué en silence");

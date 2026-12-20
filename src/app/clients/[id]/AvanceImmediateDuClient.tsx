@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import { jourEtMois } from "@/lib/jour";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
@@ -52,7 +51,6 @@ export default function AvanceImmediateDuClient({
   /** Les droits de la facturation : un compte sans eux lit l'état, sans le geste. */
   peutInscrire: boolean;
 }) {
-  const router = useRouter();
   const [ouverte, setOuverte] = useState(false);
   const [s, setS] = useState<SaisieInscription>(preremplie);
   const [refus, setRefus] = useState<string | null>(null);
@@ -73,7 +71,6 @@ export default function AvanceImmediateDuClient({
       setOuverte(false);
       // L'IBAN tapé ne reste pas dans l'écran : il est parti à l'Urssaf.
       setS(preremplie);
-      router.refresh();
     });
   }
 

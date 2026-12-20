@@ -77,7 +77,7 @@ essai("un texte vide ne part pas, un texte trop long non plus, le reste part rog
 essai("la date seule, jamais l'heure : sa règle du 5 novembre", () => {
   const maintenant = new Date("2026-11-05T20:00:00Z");
   assert.equal(dateDeLIdee(new Date("2026-11-05T13:32:00Z"), maintenant), "Le 5 novembre");
-  assert.equal(dateDeLIdee(new Date("2026-11-01T09:00:00Z"), maintenant), "Le 1er novembre");
+  assert.equal(dateDeLIdee(new Date("2026-11-01T09:00:00Z"), maintenant), "Le 1ᵉʳ novembre");
   // Un autre an se dit, sinon « le 3 mars » se lirait comme cette année.
   assert.equal(dateDeLIdee(new Date("2025-03-03T09:00:00Z"), maintenant), "Le 3 mars 2025");
   assert.doesNotMatch(dateDeLIdee(new Date("2026-11-05T13:32:00Z"), maintenant), /\d+\s*h/);

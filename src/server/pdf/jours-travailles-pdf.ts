@@ -1,5 +1,5 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { charte } from "@/lib/chartes";
@@ -7,7 +7,6 @@ import {
   bornesDuMois,
   enJours,
   nombreDeJours,
-  nomDuMois,
   phraseDeLAbsence,
   phraseDeLaCorrection,
   phraseDeLInscription,
@@ -16,8 +15,11 @@ import {
   valeurDuMois,
 } from "@/lib/jours-travailles";
 import { MODELES, couleurDeLaCase, manqueAuxZones } from "@/lib/zones-deplacement";
+import { moisEnTitre } from "@/lib/jour";
 import type { MoisDesSalaries } from "@/server/repositories/jours-travailles";
 import { protegerContreModification } from "./proteger-pdf";
+import { policeSansExposants } from "./polices-embarquees";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * LES JOURS TRAVAILLÉS DU MOIS, EN PDF : ce que reçoit le comptable (ses
@@ -68,21 +70,16 @@ async function polices(doc: PDFDocument): Promise<Polices> {
     ["inter-400.ttf", "inter-700.ttf", "eb-garamond-400.ttf"].map((f) => readFile(path.join(dossier, f)))
   );
   return {
-    sans: await doc.embedFont(sans, { subset: true }),
-    gras: await doc.embedFont(gras, { subset: true }),
-    serif: await doc.embedFont(serif, { subset: true }),
+    sans: policeSansExposants(await doc.embedFont(sans, { subset: true })),
+    gras: policeSansExposants(await doc.embedFont(gras, { subset: true })),
+    serif: policeSansExposants(await doc.embedFont(serif, { subset: true })),
   };
-}
-
-/** Les exposants de « 1ᵉʳ » n'existent pas dans Inter : « 1er », comme imprimé. */
-function papier(t: string): string {
-  return t.replace(/ᵉʳ/g, "er").replace(/ᵉ/g, "e");
 }
 
 function enLignes(texte: string, police: PDFFont, taille: number, largeur: number): string[] {
   const lignes: string[] = [];
   let courante = "";
-  for (const mot of papier(texte).split(/\s+/).filter(Boolean)) {
+  for (const mot of texte.split(/\s+/).filter(Boolean)) {
     const essai = courante ? `${courante} ${mot}` : mot;
     if (police.widthOfTextAtSize(essai, taille) <= largeur || !courante) courante = essai;
     else {
@@ -92,10 +89,6 @@ function enLignes(texte: string, police: PDFFont, taille: number, largeur: numbe
   }
   if (courante) lignes.push(courante);
   return lignes;
-}
-
-function capitale(t: string): string {
-  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: string): Promise<Uint8Array> {
@@ -114,9 +107,9 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
     if (y - h < BAS) nouvellePage();
   };
   const ecrire = (t: string, x: number, police: PDFFont, taille: number, teinte = ENCRE) =>
-    page.drawText(papier(t), { x, y, size: taille, font: police, color: teinte });
+    page.drawText(t, { x, y, size: taille, font: police, color: teinte });
 
-  const nomMois = capitale(nomDuMois(lu.mois));
+  const nomMois = moisEnTitre(lu.mois);
   const reglage = lu.reglage;
   const avecZones = reglage !== null && reglage.convention !== "aucune";
 
@@ -134,7 +127,7 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
     page.drawText(libelle.toUpperCase(), { x, y: yy, size: 7.5, font: p.gras, color: DISCRET });
     for (const l of lignes) {
       yy -= 14;
-      page.drawText(papier(l), { x, y: yy, size: 10.5, font: p.sans, color: ENCRE });
+      page.drawText(l, { x, y: yy, size: 10.5, font: p.sans, color: ENCRE });
     }
     return yy;
   };
@@ -193,8 +186,8 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
       const centre = xZone(i) + largeurZone / 2;
       const mark = couleur(couleurDeLaCase(c.k, n, reglage?.teinte ?? "turquoise").papier);
       page.drawRectangle({ x: centre - 7, y: base + 22, width: 14, height: 5, color: mark });
-      if (haut) page.drawText(papier(haut), { x: centre - p.gras.widthOfTextAtSize(papier(haut), 7) / 2, y: base + 9, size: 7, font: p.gras, color: DISCRET });
-      page.drawText(papier(bas), { x: centre - p.gras.widthOfTextAtSize(papier(bas), 7) / 2, y: base, size: 7, font: p.gras, color: DISCRET });
+      if (haut) page.drawText(haut, { x: centre - p.gras.widthOfTextAtSize(haut, 7) / 2, y: base + 9, size: 7, font: p.gras, color: DISCRET });
+      page.drawText(bas, { x: centre - p.gras.widthOfTextAtSize(bas, 7) / 2, y: base, size: 7, font: p.gras, color: DISCRET });
     });
     y -= hauteur;
     page.drawLine({ start: { x: MARGE, y }, end: { x: LARGEUR - MARGE, y }, thickness: 0.7, color: FILET_TETE });
@@ -206,7 +199,7 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
     const lignes: { t: string; rouge: boolean }[] = avecZones
       ? []
       : [
-          ...s.compte.absences.map((a) => ({ t: capitale(phraseDeLAbsence(a)), rouge: false })),
+          ...s.compte.absences.map((a) => ({ t: enCapitale(phraseDeLAbsence(a)), rouge: false })),
           ...s.compte.feriesTravailles.map((f) => ({ t: phraseDuFerieTravaille(f), rouge: false })),
           ...[phraseDeLaCorrection(s.compte, s.saisi, s.motif)].filter((x) => x !== null).map((c) => ({ t: c.texte, rouge: c.sansMotif })),
         ];
@@ -219,7 +212,7 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
     }
     // Le nom, le chiffre et la première absence posés sur la même ligne d'écriture.
     const base = y - 20;
-    page.drawText(papier(s.nom), { x: MARGE, y: base, size: 10.5, font: p.sans, color: ENCRE });
+    page.drawText(s.nom, { x: MARGE, y: base, size: 10.5, font: p.sans, color: ENCRE });
     const chiffre = nombreDeJours(v);
     const largeurChiffre = p.serif.widthOfTextAtSize(chiffre, 15);
     page.drawText(chiffre, {
@@ -305,7 +298,7 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
 
   // ─── Le pied de chaque page ─────────────────────────────────────────────
   pages.forEach((pg, i) => {
-    pg.drawText(papier(`Jours travaillés, ${lu.entreprise.nom}`), { x: MARGE, y: 40, size: 8, font: p.sans, color: DISCRET });
+    pg.drawText(`Jours travaillés, ${lu.entreprise.nom}`, { x: MARGE, y: 40, size: 8, font: p.sans, color: DISCRET });
     const t = `Page ${i + 1} sur ${pages.length}`;
     pg.drawText(t, { x: LARGEUR - MARGE - p.sans.widthOfTextAtSize(t, 8), y: 40, size: 8, font: p.sans, color: DISCRET });
   });

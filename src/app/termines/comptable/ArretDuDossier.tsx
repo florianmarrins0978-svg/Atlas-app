@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { colors } from "@/lib/design-tokens";
-import { jourComplet, jourEnMots, rienAArreter } from "@/lib/pour-mon-comptable";
+import { rienAArreter } from "@/lib/pour-mon-comptable";
 import { adresseDeLApercu } from "@/lib/apercu-du-dossier";
 import Icone from "@/components/atlas/IconeTrait";
+import { duJourAuJourEnEntier, jourEtMois } from "@/lib/jour";
 
 /**
  * « ARRÊTER MON DOSSIER ICI » — sa règle du 24 octobre 2026 : *« l'utilisateur
@@ -67,7 +68,7 @@ export default function ArretDuDossier({
           <button
             type="button"
             aria-disabled={grise}
-            onClick={() => (pasEncore ? onPasse(`Possible à partir du ${jourEnMots(du)}.`) : attend ? onPasse("Justifiez d’abord les lignes du dessus.") : onOuvert(true))}
+            onClick={() => (pasEncore ? onPasse(`Possible à partir du ${jourEtMois(du)}.`) : attend ? onPasse("Justifiez d’abord les lignes du dessus.") : onOuvert(true))}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
             style={grise ? { backgroundColor: colors.lineSoft, color: colors.inkSoft } : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
             data-atlas="arreter-mon-dossier"
@@ -77,7 +78,7 @@ export default function ArretDuDossier({
           </button>
           {pasEncore && (
             <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-pas-encore">
-              Possible à partir du {jourEnMots(du)}.
+              Possible à partir du {jourEtMois(du)}.
             </p>
           )}
           {attend && (
@@ -113,7 +114,7 @@ export default function ArretDuDossier({
             <input type="date" value={fin} max={aujourdhui} onChange={(e) => setFin(e.target.value)} className="mt-2 block min-h-[52px] w-full rounded-[12px] px-3.5 text-[16px]" style={champ} data-atlas="date-arret" />
           </label>
           <p className="mt-3 text-[15px] leading-[1.45]" style={{ color: colors.ink }}>
-            Le dossier ira du {jourComplet(premier ? debut : du)} au {jourComplet(fin)}.
+            Le dossier ira {duJourAuJourEnEntier(premier ? debut : du, fin)}.
           </p>
           <div className="mt-3.5 flex items-center gap-2">
             <Link href={adresseDeLApercu({ du: premier ? debut : null, au: fin })} className="atlas-plein inline-flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium" style={{ backgroundColor: colors.plein, color: colors.card }} data-atlas="voir-le-dossier">

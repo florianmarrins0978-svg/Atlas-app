@@ -6,8 +6,7 @@
 // tous deux `verifierNouveauMotDePasse`. Le jour où l'un des deux se met à
 // juger autrement, l'artisan voit un bouton allumé sur une saisie que le
 // serveur refuse — ou pire, se croit protégé par un mot de passe qui n'a jamais
-// été enregistré. `CLAUDE.md` §3 : jamais de règle dupliquée entre l'affichage
-// et la vérification.
+// été enregistré. `CLAUDE.md`, la première règle : pas de doublon.
 //
 // Éprouvée SANS base et SANS navigateur : ce sont des règles pures.
 

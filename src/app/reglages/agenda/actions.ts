@@ -22,6 +22,7 @@ import {
   resynchroniserAgendaApple,
 } from "@/server/repositories/agenda-apple";
 import { TEMOIN_ETAT_AGENDA } from "./temoin";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 
 /**
@@ -61,6 +62,7 @@ export async function basculerAgendaAction(actif: boolean): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "activer ou couper l'agenda");
   await basculerAgenda(ctx, actif);
+  declarerLEcriture();
 }
 
 /** Efface le raccordement et les jetons. */
@@ -68,6 +70,7 @@ export async function debrancherAgendaAction(): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "débrancher l'agenda");
   await debrancherAgenda(ctx);
+  declarerLEcriture();
 }
 
 /**
@@ -110,6 +113,7 @@ export async function enregistrerIdentifiantsAction(saisie: {
   }
 
   await enregistrerIdentifiants(ctx, { clientId, clientSecret: clientSecret || null, redirection });
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -123,6 +127,7 @@ export async function masquerRappelAgendaAction(): Promise<{ ok: true } | { ok: 
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) return { ok: false, motif: "Réservé au patron." };
   await masquerRappelAgenda(ctx);
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -158,6 +163,7 @@ export async function relierAppleAction(saisie: {
   await exigerProprietaire(ctx, "relier un agenda iCloud");
   try {
     const agendas = await relierAgendaApple(ctx, saisie);
+    declarerLEcriture();
     return { ok: true, agendas: agendas.map(pourLEcran) };
   } catch (e) {
     return { ok: false, motif: motifLisible(e) };
@@ -189,6 +195,7 @@ export async function reglerEcritureAppleAction(reglage: {
   await exigerProprietaire(ctx, "régler l'écriture dans l'agenda");
   try {
     await reglerEcritureApple(ctx, reglage);
+    declarerLEcriture();
     return { ok: true };
   } catch (e) {
     return { ok: false, motif: motifLisible(e) };
@@ -202,6 +209,7 @@ export async function resynchroniserAppleAction(): Promise<
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "renvoyer les chantiers dans l'agenda");
   const r = await resynchroniserAgendaApple(ctx);
+  declarerLEcriture();
   // `resynchroniser` ne jette pas : il rend ce qu'il a réussi à poser AVANT
   // l'échec. « 7 sur 12, puis Apple a refusé » se corrige ; « ça n'a pas
   // marché » n'apprend rien.
@@ -214,6 +222,7 @@ export async function basculerAppleAction(actif: boolean): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "activer ou couper l'agenda iCloud");
   await basculerAgendaApple(ctx, actif);
+  declarerLEcriture();
 }
 
 /**
@@ -226,7 +235,9 @@ export async function basculerAppleAction(actif: boolean): Promise<void> {
 export async function debrancherAppleAction(): Promise<{ restes: string | null }> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "débrancher l'agenda iCloud");
-  return debrancherAgendaApple(ctx);
+  const debranche = await debrancherAgendaApple(ctx);
+  declarerLEcriture();
+  return debranche;
 }
 
 function pourLEcran(a: { href: string; nom: string; inscriptible: boolean }): AgendaProposé {

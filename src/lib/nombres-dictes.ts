@@ -156,7 +156,7 @@ function vuComplet(vu: boolean, total: number): boolean {
  * « 06 » ou « 0 6 » selon l'implémentation, et le numéro serait faux d'un
  * chiffre — c'est-à-dire faux.
  */
-function enChiffres(valeur: number): string {
+function commeDansUnNumero(valeur: number): string {
   return valeur < 10 ? String(valeur) : String(valeur).padStart(2, "0");
 }
 
@@ -274,7 +274,7 @@ function lireSuite(
         continue;
       }
       const v = valeurDuMot(mot);
-      if (v !== null) valeurs.push(enChiffres(v));
+      if (v !== null) valeurs.push(commeDansUnNumero(v));
     }
   } else {
     // Aucun tiret : c'est à nous de recoller, en prenant le plus long nombre
@@ -283,7 +283,7 @@ function lireSuite(
     const vider = () => {
       if (enCours.length === 0) return;
       const v = valeurDesMots(enCours);
-      if (v !== null) valeurs.push(enChiffres(v));
+      if (v !== null) valeurs.push(commeDansUnNumero(v));
       enCours = [];
     };
     for (const mot of mots) {
@@ -305,4 +305,90 @@ function lireSuite(
 
   if (valeurs.length === 0) return null;
   return { chiffres: valeurs.join(""), suivant: dernierUtile };
+}
+
+// ─── LES NOMBRES D'UNE QUANTITÉ, D'UNE MESURE, D'UNE DURÉE ──────────────────
+//
+// **Une seule lecture, depuis le 19 décembre 2026.** Cinq tables disaient les
+// mêmes mots ailleurs (le chiffrage, la durée, la quantité d'un achat, les
+// mesures d'un arbre, l'analyse d'une dictée), et chacune s'arrêtait où elle
+// voulait : « quatre sacs » comptait un sac, « douze jours » réservait une
+// journée, « deux hommes et un apprenti » faisait un homme, « quinze-vingt
+// mètres » faisait 35 m. Elles lisent toutes ici, sur la grammaire des numéros.
+
+/** « cent » n'a pas de sens dans un numéro (voir `UNITES`) ; il en a dans une mesure. */
+const CENTAINES = new Set(["cent", "cents"]);
+
+/** Un nombre de zéro à neuf cent quatre-vingt-dix-neuf, en mots sans tiret, ou `null`. */
+function valeurJusquaMille(mots: string[]): number | null {
+  const ou = mots.findIndex((m) => CENTAINES.has(m));
+  if (ou < 0) return valeurDesMots(mots);
+  const avant = mots.slice(0, ou);
+  const apres = mots.slice(ou + 1);
+  const facteur = avant.length === 0 ? 1 : valeurDesMots(avant);
+  const reste = apres.length === 0 ? 0 : valeurDesMots(apres);
+  if (facteur === null || facteur < 1 || facteur > 9 || reste === null) return null;
+  return facteur * 100 + reste;
+}
+
+/** Les mots d'un nombre qui compte quelque chose : « zéro » ne sert qu'aux numéros. */
+const MOTS_D_UN_NOMBRE = [...Object.keys(UNITES).filter((m) => UNITES[m] > 0), ...CENTAINES].sort(
+  (a, b) => b.length - a.length
+);
+
+/**
+ * Une suite de mots-nombres liés par un espace, un trait d'union ou « et » :
+ * « vingt et un », « quatre-vingt-dix », « deux-trois ». **Le motif énumère les
+ * mots** au lieu de prendre « des lettres » : « un chêne mort » n'est pas un
+ * nombre, et le « vingt » qui suit doit quand même se lire.
+ */
+export const SUITE_DE_MOTS_NOMBRES = `\\b(?:${MOTS_D_UN_NOMBRE.join("|")})(?:[\\s-]+(?:et[\\s-]+)?(?:${MOTS_D_UN_NOMBRE.join("|")}))*\\b`;
+
+const SUITE = new RegExp(SUITE_DE_MOTS_NOMBRES, "gi");
+
+/**
+ * Les nombres écrits en toutes lettres, remplacés par leurs chiffres :
+ * « vingt et un jours » donne « 21 jours », « quatre-vingt-dix cm » « 90 cm ».
+ * Le reste du texte n'est pas touché.
+ *
+ * **Deux nombres dits l'un après l'autre restent deux nombres** : « quinze-vingt
+ * mètres » s'écrit « 15-20 mètres », comme il l'aurait tapé. Un mot à traits
+ * d'union qui forme un nombre reste entier (« quatre-vingts ») ; ailleurs, on
+ * prend à chaque pas le plus long nombre possible, comme pour un numéro.
+ */
+export function enChiffres(texte: string): string {
+  return texte.replace(SUITE, (groupe) => {
+    // Les morceaux séparés par un blanc (un tiret entouré de blancs, « et »),
+    // puis, dans un morceau à traits d'union qui ne forme pas UN nombre, ses mots.
+    const atomes: { mots: string[]; avant: string }[] = [];
+    const morceaux = groupe.toLowerCase().split(/([\s-]*\s[\s-]*(?:et[\s-]+)?)/);
+    for (let i = 0; i < morceaux.length; i += 2) {
+      const avant = i === 0 ? "" : morceaux[i - 1];
+      const mots = morceaux[i].split("-").filter((m) => m && m !== "et");
+      if (mots.length === 0) continue;
+      if (valeurJusquaMille(mots) !== null) {
+        atomes.push({ mots, avant });
+        continue;
+      }
+      const parts = morceaux[i].split(/(-(?:et-)?)/);
+      for (let j = 0; j < parts.length; j += 2) {
+        if (parts[j]) atomes.push({ mots: [parts[j]], avant: j === 0 ? avant : parts[j - 1] });
+      }
+    }
+
+    const sortie: string[] = [];
+    let enCours: string[] = [];
+    for (const atome of atomes) {
+      const tentative = [...enCours, ...atome.mots];
+      if (enCours.length > 0 && valeurJusquaMille(tentative) !== null) {
+        enCours = tentative;
+        continue;
+      }
+      if (enCours.length > 0) sortie.push(String(valeurJusquaMille(enCours)));
+      sortie.push(atome.avant);
+      enCours = atome.mots;
+    }
+    sortie.push(String(valeurJusquaMille(enCours)));
+    return sortie.join("");
+  });
 }

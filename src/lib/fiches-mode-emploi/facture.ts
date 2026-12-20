@@ -21,7 +21,7 @@ const PUB = "src/app/factures/[jeton]/page.tsx";
 
 const OU_FACTURE = "« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture";
 const OU_REMPLIR =
-  "« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus »";
+  "« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture »";
 const OU_TVA = "« Terminés » dans la barre du bas, puis « Ma TVA à déclarer »";
 
 export const FICHES_FACTURE: FicheModeEmploi[] = [
@@ -62,17 +62,17 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-travaux-supplementaires",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_FACTURE,
     intitule: "Ajouter des travaux supplémentaires sur la facture",
     motsCles: ["supplementaire", "supplementaires", "supplement", "rajouter", "ajouter", "travaux", "plus", "extra", "ligne"],
     geste:
-      "Sous les lignes de la facture, appuyez sur « Travaux en plus », puis « Ajouter un travail » : " +
+      "Sous les lignes de la facture, appuyez sur « Modifier la facture », puis « Ajouter un travail » : " +
       "écrivez la description, la quantité, l'unité et le prix. Finissez par « Revenir à la facture ».",
     reserve:
       "Seulement tant que la facture n'est pas envoyée. Le devis d'origine ne bouge pas : les lignes s'ajoutent sous « En plus », et la facture les marque « En plus ».",
     source: F,
-    preuves: ['"Travaux en plus"', "reprise.aJour &&", "En plus"],
+    preuves: ['"Modifier la facture"', "reprise.aJour &&", "En plus"],
     ailleurs: [{ source: S, preuves: ['"Ajouter un travail"', "Revenir à la facture", '"En plus"'] }],
   },
   {
@@ -91,7 +91,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-lignes-tva",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Mettre un autre taux de TVA sur des lignes de la facture",
     motsCles: ["tva", "taux", "10", "20", "5", "categorie", "plusieurs", "changer"],
@@ -107,8 +107,49 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ],
   },
   {
+    // **Sa demande du 17 décembre 2026** (`ARCHITECTURE.md` §726) : *« avant
+    // d'envoyer la facture, je puisse supprimer des lignes si je le souhaite et
+    // je puisse modifier le prix des lignes »*. Les lignes du devis comprises.
+    id: "facture-ligne-corriger",
+    ecran: "Modifier la facture",
+    ou: OU_REMPLIR,
+    intitule: "Retirer une ligne de la facture, ou changer son prix",
+    motsCles: ["ligne", "prix", "retirer", "supprimer", "enlever", "changer", "corriger", "baisser", "pas faite", "facture"],
+    geste:
+      "Touchez le prix de la ligne pour le changer. La croix, en haut à droite de la ligne, la retire, et « Annuler » reste six secondes sous les lignes. " +
+      "Les lignes du devis se corrigent comme les autres, et le total suit.",
+    // « Reprendre ce devis » ne se montre que si le devis a été renvoyé
+    // depuis (`repriseDuDevis`) : ce n'est pas un retour en arrière.
+    reserve:
+      "Seulement avant l'envoi de la facture. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes et ses prix à la place de ces corrections.",
+    source: S,
+    preuves: ["<CroixDeLaLigne", "<TiroirDesRetires", 'repere: "ligne-du-devis"', "Prix unitaire ${nature}"],
+    ailleurs: [{ source: "src/components/atlas/CroixDeLaLigne.tsx", preuves: ['data-atlas="croix-ligne"'] }],
+  },
+  {
+    // **Sa demande du 17 décembre 2026** : *« pouvoir déplacer les cases en
+    // restant appuyé dessus, il faut faire exactement la même chose que pour
+    // les devis »*. Le geste du devis (`useGlisserLesLignes`), bloc par bloc.
+    id: "facture-ligne-deplacer",
+    ecran: "Modifier la facture",
+    ou: OU_REMPLIR,
+    intitule: "Déplacer une ligne de la facture, ou passer un travail en plus dans une autre TVA",
+    motsCles: ["deplacer", "ligne", "ordre", "glisser", "monter", "descendre", "bouger", "tva", "facture", "passer"],
+    geste:
+      "Gardez le doigt appuyé sur la ligne : elle se soulève. Glissez-la plus haut ou plus bas, puis lâchez. " +
+      "Un travail en plus passe aussi dans une autre TVA, dont il prend le taux.",
+    reserve:
+      "Seulement avant l'envoi de la facture. Une ligne du devis reste dans le bloc du devis, à son taux. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes dans son ordre.",
+    source: S,
+    preuves: ["useGlisserLesLignes(blocDuDevis", "useGlisserLesLignes(blocEnPlus", "glisserLigneDeFactureAction", "data-glisser-tva={categorie.taux}"],
+    ailleurs: [
+      { source: "src/lib/glisser-une-ligne.ts", preuves: ["export function poserLaLigneSurLaFacture"] },
+      { source: "src/server/repositories/factures.ts", preuves: ["export async function glisserLigneSurLaFacture"] },
+    ],
+  },
+  {
     id: "facture-supplement-retirer",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Retirer des travaux supplémentaires de la facture",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "virer", "supplementaires", "travaux", "lignes"],
@@ -119,7 +160,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-main-doeuvre",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Ajouter de la main d'œuvre sur la facture",
     motsCles: ["main", "oeuvre", "doeuvre", "mo", "heures", "dont", "facture", "indiquer", "partenaire", "equipe"],
@@ -139,18 +180,24 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-forfait",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Lier des travaux en un forfait sur la facture, ou les délier",
     motsCles: ["lier", "forfait", "regrouper", "grouper", "fusionner", "reunir", "delier", "facture", "travaux"],
     geste:
       "Appuyez sur « Forfait », à côté de « Main d’œuvre », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas : elles deviennent une seule ligne au prix de leur somme. " +
       "« Délier », sous la description du forfait, les rend.",
+    // **Révisé le 17 décembre 2026** (`ARCHITECTURE.md` §726) : les lignes du
+    // devis se corrigent, mais l'écran ne les propose toujours pas au forfait
+    // (`enChoix: false`) ; le dépôt refuse en plus le mélange des deux blocs.
     reserve:
-      "Seules les lignes écrites ici se lient : celles du devis accepté restent comme elles sont. Chaque ligne doit avoir son prix, et toutes la même TVA.",
+      "Seules les lignes écrites ici se lient, jamais celles du devis. Chaque ligne doit avoir son prix, et toutes la même TVA.",
     source: S,
     preuves: ['libelle="Forfait"', "<BarreDuForfait", 'data-atlas="choisir-pour-le-forfait"', 'data-atlas="delier-le-forfait"', "Délier", "lierEnForfaitFactureAction"],
-    ailleurs: [{ source: "src/components/atlas/ChoixDuForfait.tsx", preuves: ["lignes en un forfait"] }],
+    ailleurs: [
+      { source: "src/components/atlas/ChoixDuForfait.tsx", preuves: ["lignes en un forfait"] },
+      { source: "src/server/repositories/factures.ts", preuves: ["Une ligne du devis et un travail en plus ne se lient pas ensemble."] },
+    ],
   },
   {
     id: "facture-sous-traitance",
@@ -177,7 +224,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-remise",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Faire une remise sur la facture",
     motsCles: ["remise", "reduction", "rabais", "ristourne", "geste", "commercial", "pourcentage", "facture"],
@@ -196,22 +243,41 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "facture-acompte-cocher",
+    ecran: "Facture",
+    ou: OU_FACTURE,
+    intitule: "Cocher l'acompte du devis que le client a payé",
+    motsCles: ["cocher", "coche", "decocher", "acompte", "recu", "verse"],
+    geste:
+      "Les acomptes du devis arrivent décochés, avec leur montant. Touchez le rond devant l'acompte, puis Chèque, Virement, Espèces ou Carte : " +
+      "il est reçu aujourd'hui et le net à payer baisse. Touchez le rond plein pour le décocher.",
+    reserve: "Seulement avant l'envoi de la facture. Un acompte qui ne tient plus dans le reste à payer ne se propose plus.",
+    source: R,
+    preuves: ['data-atlas="rond-acompte"', "aria-label={`${nom} reçu`}", "reçu aujourd’hui", "MOYENS_PROPOSES.map"],
+    ailleurs: [
+      { source: F, preuves: ["<ReglementsRecus"] },
+      { source: "src/lib/acomptes-facture.ts", preuves: ["export function acomptesACocher"] },
+    ],
+  },
+  {
     id: "facture-reglement-recu",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Noter sur la facture un acompte ou un règlement déjà reçu",
     motsCles: ["acompte", "acomptes", "reglement", "recu", "arrhes", "avance", "deduire", "verse", "paye"],
     geste:
       "Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. " +
       "Touchez la date ou le montant pour les corriger. Le net à payer se recalcule.",
-    reserve: "Grisé quand le net à payer est à zéro. Sur l'écran de la facture, les règlements se lisent seulement.",
+    reserve:
+      "Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. " +
+      "Sur l'écran de la facture, les autres règlements se lisent seulement.",
     source: R,
     preuves: ['libelle="Règlement reçu"', 'aria-label="Date du règlement"', 'aria-label="Montant reçu"', "Net à payer"],
     ailleurs: [{ source: S, preuves: ["<ReglementsRecus", "fige={false}"] }],
   },
   {
     id: "facture-moyen-paiement",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Choisir chèque, virement, espèces ou carte, et noter le numéro du chèque",
     motsCles: ["cheque", "virement", "especes", "carte", "moyen", "paiement", "numero", "cb", "liquide"],
@@ -224,7 +290,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-reglement-nommer",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Renommer un règlement : arrhes, acompte, avance",
     motsCles: ["renommer", "nom", "arrhes", "acompte", "intitule", "libelle", "appeler", "reglement"],
@@ -235,12 +301,12 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   },
   {
     id: "facture-reglement-retirer",
-    ecran: "Travaux en plus",
+    ecran: "Modifier la facture",
     ou: OU_REMPLIR,
     intitule: "Retirer un règlement noté sur la facture",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "annuler", "reglement", "acompte", "erreur"],
-    geste: "Appuyez sur le « − » rond au début de la ligne du règlement.",
-    reserve: "Seulement là où l'on remplit la facture, avant son envoi.",
+    geste: "Appuyez sur le « − » rond au début de la ligne du règlement. Un acompte du devis se décoche par son rond plein.",
+    reserve: "Avant l'envoi de la facture. Le « − » est là où l'on remplit la facture ; le rond plein, sur la facture aussi.",
     source: R,
     preuves: ['aria-label="Retirer ce règlement"'],
   },
@@ -251,11 +317,11 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Marquer la facture acquittée, tout est déjà payé",
     motsCles: ["acquittee", "acquitte", "acquitter", "solde", "paye", "regle", "tout", "interrupteur", "assurance", "renvoyer"],
     geste:
-      "Sous « Net à payer », allumez « Facture acquittée » : le reste est compté reçu à la date du jour, et la facture porte « Acquittée le » avec la date.",
+      "Sous « Net à payer », allumez « Facture acquittée », puis touchez comment le client a payé : le reste est compté reçu à la date du jour, et la facture porte « Acquittée le » avec la date.",
     reserve:
-      "Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : il demande alors comment le client a payé, puis « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.",
+      "Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.",
     source: R,
-    preuves: ['aria-label="Facture acquittée"', "Net à payer", "basculerAcquitteeAction", 'data-atlas="moyen-du-solde"'],
+    preuves: ['aria-label="Facture acquittée"', "Net à payer", "noter: (m) => basculerAcquitteeAction(factureId, true, m)"],
     ailleurs: [
       { source: F, preuves: ["emise={emise}"] },
       { source: "src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx", preuves: ["Envoyer la facture acquittée"] },
@@ -366,11 +432,11 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Modifier ou corriger une facture",
     motsCles: ["modifier", "corriger", "changer", "erreur", "rectifier", "facture", "montant"],
     geste:
-      "Avant l'envoi, appuyez sur « Travaux en plus » ou « Remplir la facture », sous les lignes. " +
+      "Avant l'envoi, appuyez sur « Modifier la facture » ou « Remplir la facture », sous les lignes. " +
       "Une fois envoyée, elle ne se modifie plus.",
     reserve: "Une correction après l'envoi passerait par un avoir.",
     source: F,
-    preuves: ['"Remplir la facture"', '"Travaux en plus"', "Une correction passerait par un avoir."],
+    preuves: ['"Remplir la facture"', '"Modifier la facture"', "Une correction passerait par un avoir."],
   },
   // --- Page de la facture côté client -----------------------------------------
   {

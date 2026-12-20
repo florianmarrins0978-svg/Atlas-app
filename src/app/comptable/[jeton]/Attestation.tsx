@@ -10,14 +10,13 @@ import {
   TON_DE_LA_CONCLUSION,
   conclusionProposee,
   contenuDeLAttestation,
-  jourCourt,
   lireLaSaisie,
   lignesDuSignataire,
   montantSigne,
   type Conclusion,
   type LigneAttestee,
 } from "@/lib/attestation-comptable";
-import { jourIso } from "@/lib/jour";
+import { jourEtMoisEnChiffres, jourIso } from "@/lib/jour";
 import { signerAttestationAction } from "./actions";
 import Icone from "@/components/atlas/IconeTrait";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
@@ -192,7 +191,7 @@ export default function Attestation({
                     <li key={l.id} className="rounded-[6px] p-3" style={{ backgroundColor: voile(colors.montantSortie, 0.08) }}>
                       <div className="flex items-baseline gap-2">
                         <span className="w-11 flex-none text-[13.5px] tabular-nums" style={{ color: colors.inkSoft }}>
-                          {jourCourt(l.jour)}
+                          {jourEtMoisEnChiffres(l.jour)}
                         </span>
                         <span className="min-w-0 flex-1 text-[14.5px] font-semibold [overflow-wrap:anywhere]">{l.libelle}</span>
                         <span className="flex-none whitespace-nowrap text-[16.5px] tabular-nums" style={{ fontFamily: font.display, color: l.sens === "entree" ? colors.montantEntree : colors.montantSortie }}>

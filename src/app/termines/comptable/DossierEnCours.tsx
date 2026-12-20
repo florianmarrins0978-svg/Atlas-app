@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
-import { debutDuDossierEnMots, jourComplet, jourEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
+import { debutDuDossierEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
 import { checkUpAction } from "./actions";
 import ArretDuDossier from "./ArretDuDossier";
 import CarteARegarder from "./CarteARegarder";
 import type { ARegarder, Facture } from "./a-regarder";
 import Icone from "@/components/atlas/IconeTrait";
+import { jourDeLettre, jourEtMois } from "@/lib/jour";
 
 /**
  * L'ÉCRAN DU DOSSIER EN COURS — la planche choisie le 25 octobre 2026
@@ -74,7 +74,6 @@ export default function DossierEnCours({
   /** « Aucun accès », « Claire Martin a accès » ; `null` hors du patron : la ligne ne paraît pas. */
   votreComptable: string | null;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [decoupage, setDecoupage] = useState<Decoupage>("mois");
   // **Deux cases côte à côte** (sa planche du 8 novembre 2026) : le dossier en
@@ -108,7 +107,6 @@ export default function DossierEnCours({
               r.restent > 0 ? `${r.restent} ${r.restent > 1 ? "attendent" : "attend"} votre réponse.` : "Tout est justifié."
             }`
       );
-      router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
@@ -123,7 +121,7 @@ export default function DossierEnCours({
     <div className={avecCheckUp ? "pb-28" : ""}>
       <p className="mx-6 mt-2 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
         {/* Arrêté au jour même, « depuis le 16 décembre » se lisait le 15. */}
-        {enMots.titre} {enMots.depuis} {jourComplet(dossier.du)}
+        {enMots.titre} {enMots.depuis} {jourDeLettre(dossier.du)}
       </p>
 
       {banque || aDesLignes ? (
@@ -139,7 +137,7 @@ export default function DossierEnCours({
           </p>
           {(bilan || (n === 0 && perdus)) && (
             <p className="mt-1.5 text-[15px] leading-[1.45]" style={{ color: colors.ink }} data-atlas="bilan-check-up">
-              {bilan ?? `${perdus} depuis le ${jourEnMots(dossier.du)}.`}
+              {bilan ?? `${perdus} depuis le ${jourEtMois(dossier.du)}.`}
             </p>
           )}
           {refus && (
@@ -182,7 +180,7 @@ export default function DossierEnCours({
           <div className="mx-6 mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Ce qui est compté">
             {(
               [
-                ["dossier", enMots.titre, `${enMots.depuis} ${jourEnMots(dossier.du)}`, totalDossier],
+                ["dossier", enMots.titre, `${enMots.depuis} ${jourEtMois(dossier.du)}`, totalDossier],
                 ["annee", annee.titre, annee.sous, annee],
               ] as const
             ).map(([cle, titre, sous, total]) => (

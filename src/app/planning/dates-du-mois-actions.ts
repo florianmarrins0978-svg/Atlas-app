@@ -5,6 +5,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { envoyerDatesDuMois } from "@/server/repositories/dates-du-mois";
 import { jourIso } from "@/lib/jour";
 import { CANAL_INCONNU, estUnCanal, type CanalClient } from "@/lib/canal-client";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * L'ENVOI DES DATES DU MOIS au client d'un contrat (planche 130).
@@ -24,7 +25,9 @@ export async function envoyerDatesDuMoisAction(demande: {
   await exigerEcritureSurLePlanning(ctx, "envoyer les dates du mois");
   if (!estUnCanal(demande.canal)) return { ok: false, refus: CANAL_INCONNU };
   try {
-    return await envoyerDatesDuMois(ctx, demande, jourIso(new Date()));
+    const envoi = await envoyerDatesDuMois(ctx, demande, jourIso(new Date()));
+    if (envoi.ok) declarerLEcriture();
+    return envoi;
   } catch (err) {
     console.error("[envoyerDatesDuMoisAction] échec", { demande, err });
     return { ok: false, refus: "Les dates n'ont pas pu partir. Rien n'a été envoyé. Réessayez." };

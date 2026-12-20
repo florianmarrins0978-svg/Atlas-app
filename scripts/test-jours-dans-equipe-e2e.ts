@@ -2,6 +2,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import assert from "node:assert";
 import { Pool } from "pg";
 import { ADRESSE } from "./_adresse";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 
 /**
  * JOURS TRAVAILLÉS, PAR SES DEUX PORTES — sa demande du 8 novembre 2026 :
@@ -42,28 +43,21 @@ async function cas(nom: string, fn: () => Promise<void>) {
 }
 
 async function main() {
-  const { rows } = await pool.query(
-    `SELECT m.entreprise_id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
-  );
-  const entrepriseId = rows[0]?.entreprise_id as string | undefined;
-  assert.ok(entrepriseId, "le compte de démonstration est absent : la base n'est pas amorcée");
-
-  const avant = await pool.query(`SELECT nombre_salaries FROM entreprises WHERE id = $1`, [entrepriseId]);
-  const nomsAvant = await pool.query(`SELECT rang, nom FROM equipes WHERE entreprise_id = $1 AND rang IN (1, 2)`, [entrepriseId]);
-  await pool.query(`UPDATE entreprises SET nombre_salaries = 2 WHERE id = $1`, [entrepriseId]);
-  for (const [rang, nom] of [
-    [1, "Antoine"],
-    [2, "Julien"],
-  ] as const) {
-    await pool.query(
-      `INSERT INTO equipes (entreprise_id, rang, nom) VALUES ($1, $2, $3)
-       ON CONFLICT (entreprise_id, rang) DO UPDATE SET nom = EXCLUDED.nom`,
-      [entrepriseId, rang, nom]
-    );
-  }
-
+  const entrepriseId = await entrepriseDeDemonstration(pool);
   const browser = await lancerNavigateur();
+  const rendreEffectif = await poserEffectif(pool, entrepriseId, { salaries: 2 });
   try {
+    for (const [rang, nom] of [
+      [1, "Antoine"],
+      [2, "Julien"],
+    ] as const) {
+      await pool.query(
+        `INSERT INTO equipes (entreprise_id, rang, nom) VALUES ($1, $2, $3)
+         ON CONFLICT (entreprise_id, rang) DO UPDATE SET nom = EXCLUDED.nom`,
+        [entrepriseId, rang, nom]
+      );
+    }
+
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
     await page.fill('input[name="email"]', "demo@atlas.local");
@@ -122,14 +116,7 @@ async function main() {
     });
   } finally {
     await browser.close();
-    await pool.query(`UPDATE entreprises SET nombre_salaries = $2 WHERE id = $1`, [entrepriseId, avant.rows[0].nombre_salaries]);
-    await pool.query(`DELETE FROM equipes WHERE entreprise_id = $1 AND rang IN (1, 2) AND NOT (rang = ANY($2::int[]))`, [
-      entrepriseId,
-      nomsAvant.rows.map((r) => r.rang),
-    ]);
-    for (const r of nomsAvant.rows) {
-      await pool.query(`UPDATE equipes SET nom = $3 WHERE entreprise_id = $1 AND rang = $2`, [entrepriseId, r.rang, r.nom]);
-    }
+    await rendreEffectif();
     await pool.end();
   }
 

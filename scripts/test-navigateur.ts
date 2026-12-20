@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cheminDuNavigateur } from "./_navigateur.mjs";
@@ -57,6 +57,29 @@ cas("ce qu'on demande passe avant tout, sous les trois noms que le dépôt emplo
 cas("un runner de CI sans dossier : rien n'est imposé, Playwright prend le sien", () => {
   assert.equal(cheminDuNavigateur({ PLAYWRIGHT_BROWSERS_PATH: join(tmpdir(), "nulle-part-" + Date.now()) }), undefined);
   assert.equal(cheminDuNavigateur({ PLAYWRIGHT_BROWSERS_PATH: poste([]) }), undefined);
+});
+
+/**
+ * La règle ne tient que si personne ne la recopie : le 20 décembre 2026, treize
+ * scripts cherchaient encore Chromium à leur façon (six `chromium-1194` écrits
+ * en dur, introuvables sur le poste du nuage, cinq `/opt/pw-browsers/chromium`
+ * et deux recherches dans le dossier). Ce cas lit le texte des scripts : un
+ * `executablePath` vient de `cheminDuNavigateur`, et le dossier des navigateurs
+ * ne s'écrit nulle part ailleurs que dans `_navigateur.mjs`.
+ */
+cas("aucun script ne cherche Chromium à sa façon", () => {
+  const racine = join(__dirname);
+  const fautifs: string[] = [];
+  for (const nom of readdirSync(racine)) {
+    if (!/\.(ts|mts|mjs)$/.test(nom) || nom === "_navigateur.mjs" || nom === "test-navigateur.ts") continue;
+    const code = readFileSync(join(racine, nom), "utf8")
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+      .join("\n");
+    const cheminASoi = /executablePath\s*:/.test(code) && !code.includes("cheminDuNavigateur");
+    if (cheminASoi || code.includes("pw-browsers")) fautifs.push(nom);
+  }
+  assert.deepEqual(fautifs, []);
 });
 
 if (echecs > 0) {

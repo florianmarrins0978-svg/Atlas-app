@@ -10,6 +10,7 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
 import { ADRESSE } from "./_adresse";
+import { jourDuPatron } from "./_jour-e2e";
 
 // **L'AVOIR ET « IL NE ME PAIERA PAS », PAR LE GESTE DU PATRON** — ses planches
 // du 24 septembre 2026 (`appli/avoir.html`, `appli/il-ne-paiera-pas.html`).
@@ -225,9 +226,9 @@ async function main() {
 
     // Le chantier est rangé deux mois plus tôt : c'est ce qui prouve que le
     // retour ouvre SON mois, et pas celui du jour.
-    const ilYADeuxMois = new Date();
-    ilYADeuxMois.setDate(15);
-    ilYADeuxMois.setMonth(ilYADeuxMois.getMonth() - 2);
+    const ilYADeuxMois = new Date(`${jourDuPatron()}T12:00:00Z`);
+    ilYADeuxMois.setUTCDate(15);
+    ilYADeuxMois.setUTCMonth(ilYADeuxMois.getUTCMonth() - 2);
     await pool.query("UPDATE chantiers SET date_planifiee = $1 WHERE id = $2", [ilYADeuxMois.toISOString().slice(0, 10), chantierImpaye]);
 
     await page.click('[data-atlas="recu-le-paiement"]');

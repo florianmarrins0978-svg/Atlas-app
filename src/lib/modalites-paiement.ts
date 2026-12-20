@@ -37,6 +37,8 @@
  * différentes au même client, sur deux pièces du même envoi (`CLAUDE.md` §3).
  */
 
+import { normaliserPourRecherche } from "./recherche-client";
+
 /**
  * LES MOYENS DE PAIEMENT QU'IL ACCEPTE — trois choix, jamais un champ libre.
  *
@@ -76,6 +78,37 @@ export const MOYENS_PROPOSES: MoyenAccepte = "virement, chèque";
  */
 export function estUnMoyenAccepte(valeur: string): valeur is MoyenAccepte {
   return MOYENS_ACCEPTES.some((m) => m.valeur === valeur);
+}
+
+/**
+ * UN TEXTE ÉCRIT AILLEURS QUE SUR LES PASTILLES SE RANGE DANS L'UN DES TROIS
+ * CHOIX, OU DANS AUCUN.
+ *
+ * **La photo d'un devis et l'assistant écrivaient du texte libre**, contre sa
+ * décision du 18 septembre : mesuré le 16 décembre 2026 sur 25 vrais
+ * documents, cinq lectures rendaient un IBAN dans les moyens de paiement, et
+ * ses devis l'auraient imprimé (`docs/lot-photo-d-un-devis.md`). Ne lire que
+ * les trois mots ferme cette porte : un numéro de compte n'est aucun d'eux.
+ *
+ * **Un moyen hors des trois ne se range pas**, même à côté d'un virement :
+ * « carte, virement » écrit « virement » sur ses devis, et la carte qu'il
+ * accepte disparaît sans qu'il l'ait choisi. Mieux vaut rien, qui se dit.
+ */
+const AUTRE_MOYEN =
+  /\b(?:carte|cb|prelevements?|paypal|lydia|traites?|mandats?|lcr|cesu|titres?|tickets?|bons?|crypto\w*|bitcoins?)\b/;
+
+export function moyenAccepteLu(texte: string): MoyenAccepte | null {
+  // Sans accents ni casse, par la règle de la recherche : une seule façon de
+  // retirer les accents (`docs/doublons-et-rustines.md`, « Textes et imports »).
+  const t = normaliserPourRecherche(texte);
+  if (AUTRE_MOYEN.test(t)) return null;
+  const lus = [
+    /\bvirements?\b/.test(t) ? "virement" : null,
+    /\bcheques?\b/.test(t) ? "chèque" : null,
+    /\bespeces\b|\bliquide\b/.test(t) ? "espèces" : null,
+  ].filter((m) => m !== null);
+  const valeur = lus.join(", ");
+  return estUnMoyenAccepte(valeur) ? valeur : null;
 }
 
 export type IdentiteDePaiement = {

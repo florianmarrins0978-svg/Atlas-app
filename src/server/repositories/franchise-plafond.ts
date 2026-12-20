@@ -18,7 +18,7 @@
  */
 import { and, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
 import { compterLaFranchise, type ChiffresDeLAnnee, type CompteDeLaFranchise } from "@/lib/franchise-plafond";
-import { jourIso } from "@/lib/jour";
+import { moisDuPatron } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { avoirs, entreprises, factures, piecesImportees } from "../db/schema";
@@ -93,9 +93,9 @@ export async function compteDeLaFranchise(
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
-    // L'année se lit à Paris (`jourIso`) : le 31 décembre à 23 h 30, l'UTC dit
+    // L'année se lit à Paris (`moisDuPatron`) : le 31 décembre à 23 h 30, l'UTC dit
     // encore la veille, et le 1er janvier à 0 h 30 il dit déjà l'année d'après.
-    const annee = Number(jourIso(maintenant).slice(0, 4));
+    const { annee } = moisDuPatron(maintenant);
     const compte = compterLaFranchise(await chiffresDeLAnnee(tx, ctx.entrepriseId, annee));
     return { regime: e?.regimeTva ?? "assujettie", compte };
   });

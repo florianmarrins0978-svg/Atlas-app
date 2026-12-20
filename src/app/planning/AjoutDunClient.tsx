@@ -25,6 +25,7 @@ import type { ChantierPlanning } from "./types-du-planning";
 import { Rubrique } from "./ElementsDuPlanning";
 import { CasesDuMoment } from "./CasesDuMoment";
 import { refusDuTravail } from "@/lib/taches-du-devis";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * LE DESSIN DES CHAMPS DE CET ÉCRAN, écrit une fois pour les trois voies.
@@ -601,7 +602,7 @@ export function sousDe(c: ChantierPlanning, attend: string | null): string | nul
   const morceaux = [c.clientNom ? c.nom : null, attend].filter((m): m is string => Boolean(m));
   if (morceaux.length === 0) return null;
   const phrase = morceaux.join(", ");
-  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+  return enCapitale(phrase);
 }
 
 /**

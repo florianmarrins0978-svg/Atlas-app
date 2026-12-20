@@ -5,7 +5,8 @@ import { estProprietaire } from "@/server/autorisation";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { abonnementDeLEntreprise } from "@/server/repositories/abonnements";
 import { lireLaFermeture } from "@/server/repositories/fermeture-compte";
-import { commentRouvrir, dateDEffacement, dateDeFermeture, jourEnMots } from "@/lib/fermeture-compte";
+import { commentRouvrir, dateDEffacement, dateDeFermeture } from "@/lib/fermeture-compte";
+import { jourDeLettre, jourIso } from "@/lib/jour";
 import { nomFichierSauvegarde } from "@/lib/nom-sauvegarde";
 import { garderLaPage } from "@/server/garde-page";
 import RubriqueReservee from "../../RubriqueReservee";
@@ -49,9 +50,9 @@ export default async function FermerPage() {
         <FermerClient
           statut={etat.statut}
           commentRouvrir={commentRouvrir(etat, aUneLigneDAbonnement)}
-          effetEnMots={jourEnMots(effet)}
+          effetEnMots={jourDeLettre(jourIso(effet))}
           resteOuvert={effet.getTime() > maintenant.getTime()}
-          effacementEnMots={effacement ? jourEnMots(effacement) : null}
+          effacementEnMots={effacement ? jourDeLettre(jourIso(effacement)) : null}
           effacementLe={effacement ? effacement.toISOString() : null}
           choixFactures={choixFactures}
           nomFichier={nomFichierSauvegarde(entreprise?.nom ?? "Entreprise", maintenant)}

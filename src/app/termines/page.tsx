@@ -7,7 +7,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { listerChantiersTermines } from "@/server/repositories/factures";
 import { preparer } from "@/lib/termines-par-mois";
-import { jourIso } from "@/lib/jour";
+import { moisEnCours } from "@/lib/periode";
 import ListeTermines from "./ListeTermines";
 import { listerFacturesNonPayees } from "@/server/repositories/factures-non-payees";
 import { facturesAvecPaiements } from "@/server/repositories/paiements-facture";
@@ -89,9 +89,9 @@ async function lireLesTermines(ctx: Ctx, chantierDemande: string | undefined) {
   // navigateur, il pourrait différer de celui du rendu serveur pour qui n'est
   // pas au même fuseau : React refuse alors l'hydratation, et l'écran fige.
   // Et il se compte à l'heure de son atelier, comme tout jour du dépôt
-  // (`jourIso`) : en UTC, le 1ᵉʳ du mois entre minuit et deux heures ouvrait
+  // (`moisEnCours`) : en UTC, le 1ᵉʳ du mois entre minuit et deux heures ouvrait
   // encore sur le mois d'avant.
-  const moisCourant = jourIso(new Date()).slice(0, 7);
+  const moisCourant = moisEnCours();
 
   // **Ce qu'il reste à payer de TVA, pour la carte en tête — sa demande du
   // 23 août 2026.** Composé une seule fois, dans `src/server/tva-courante.ts` :

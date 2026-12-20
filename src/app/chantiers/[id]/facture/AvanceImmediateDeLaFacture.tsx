@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { avecCivilite, type CiviliteChoisie } from "@/lib/civilite";
@@ -78,7 +77,6 @@ export function EnvoyerALUrssaf({
   verdictPossible: boolean;
   onAutrement: () => void;
 }) {
-  const router = useRouter();
   const [ouverte, setOuverte] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -93,7 +91,6 @@ export function EnvoyerALUrssaf({
         return;
       }
       setOuverte(false);
-      router.refresh();
     });
   }
 

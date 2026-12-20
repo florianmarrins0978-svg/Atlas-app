@@ -1,6 +1,7 @@
 import Decimal from "decimal.js";
 import { tauxDeLaLigne, pourcentValide } from "./reduction-devis";
 import { formatEuros } from "./termines-par-mois";
+import { lireUnMontantTape } from "./import-tarifs";
 
 /**
  * L'avoir : ce qu'il retire d'une facture, et ce que la loi exige qu'il dise.
@@ -95,13 +96,6 @@ export function ttcApresAvoirs(totalTtc: string, avoirs: readonly { totalTtc: st
   return avoirs.reduce((acc, a) => acc.minus(new Decimal(a.totalTtc)), new Decimal(totalTtc)).toFixed(2);
 }
 
-/** Un montant écrit par lui, en centimes exacts ; `null` s'il ne se lit pas. */
-export function lireMontant(texte: string): Decimal | null {
-  const t = String(texte ?? "").replace(/\s/g, "").replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
-  return new Decimal(t);
-}
-
 /**
  * Le TTC d'une ligne, remise du document comprise.
  *
@@ -189,9 +183,15 @@ export function calculerAvoir(
   if (motif === "") return { ok: false, refus: "Écrivez le motif : la loi le demande sur l'avoir." };
 
   if (String(demande.montantTtc ?? "").trim() === "") return { ok: false, refus: "Écrivez le montant de l'avoir." };
-  const ttc = lireMontant(demande.montantTtc);
-  if (ttc === null) return { ok: false, refus: "Ce montant ne se lit pas. Exemple : 300 ou 250,50." };
-  if (ttc.lessThanOrEqualTo(0)) return { ok: false, refus: "Un avoir de 0 € ne change rien." };
+  // **Sa réponse du 18 décembre 2026 :** *« Oui un nombre négatif ne doit pas
+  // passer »*. L'avoir avait sa lecture à lui (`lireMontant`, retirée), qui
+  // refusait « -50 » en disant « Ce montant ne se lit pas. », et collait
+  // « 1 5 » en 15 € pendant que toute autre case le refusait. Sa case lit
+  // par la même fonction.
+  const lu = lireUnMontantTape(String(demande.montantTtc));
+  if (!lu.ok) return { ok: false, refus: lu.raison };
+  if (lu.montant === null) return { ok: false, refus: "Un avoir de 0 € ne change rien." };
+  const ttc = new Decimal(lu.montant);
 
   // Le même total que l'écran annonce sur « Toute la facture » : ce qu'il lit
   // est ce au-delà de quoi le refus tombe.

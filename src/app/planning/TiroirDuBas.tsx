@@ -6,7 +6,7 @@ import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import { ditCeQuiResteAPoser } from "@/lib/creneaux-chantier";
 import { jourLisibleCourt } from "@/lib/mois";
-import { jourEtMois } from "@/lib/jour";
+import { jourEtMois, jourIso } from "@/lib/jour";
 import { avecCivilite } from "@/lib/civilite";
 import { DatesAEnvoyer, DatesEnAttente, type DonneesDatesDuMois } from "./DatesDuMois";
 import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/dates-du-mois";
@@ -14,7 +14,7 @@ import LigneRetirable from "@/components/atlas/LigneRetirable";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import type { ChantierPlanning, IssueDeLaPose } from "./types-du-planning";
-import { ditCeQuIlOccupe, jourEnLettres } from "./outils-du-planning";
+import { ditCeQuIlOccupe } from "./outils-du-planning";
 import { ChevronDesPortes, MotEnOr } from "./ElementsDuPlanning";
 
 /**
@@ -874,7 +874,7 @@ export function TiroirDuBas({
                     </span>
                     {c.envoiExpireAt && (
                       <span className="flex-none text-[12.5px]" style={{ color: colors.muted }}>
-                        Expiré le {jourEnLettres(c.envoiExpireAt)}
+                        Expiré le {jourEtMois(jourIso(new Date(c.envoiExpireAt)))}
                       </span>
                     )}
                   </div>

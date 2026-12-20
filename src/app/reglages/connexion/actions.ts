@@ -10,6 +10,7 @@ import { enregistrerCle, optionsEnregistrement } from "@/server/cle-appareil";
 import { listerCles, retirerCle } from "@/server/repositories/cles-appareil";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import type { PublicKeyCredentialCreationOptionsJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Le mot de passe, et la déconnexion générale.
@@ -34,7 +35,9 @@ export async function changerMotDePasseAction(
   const ctx = await getCurrentCtx();
   try {
     const r = await changerMotDePasse(ctx, actuel, nouveau, confirmation);
-    return r.ok ? { ok: true } : { ok: false, raison: messageRefus(r.refus) };
+    if (!r.ok) return { ok: false, raison: messageRefus(r.refus) };
+    declarerLEcriture();
+    return { ok: true };
   } catch (erreur) {
     // Journalisé AVANT de rendre : un défaut muet se répare à l'aveugle, et
     // c'est ce que `AGENTS.md` interdit.
@@ -173,6 +176,7 @@ export async function enregistrerCleAction(reponse: string): Promise<ResultatCle
   try {
     const r = await enregistrerCle(ctx.utilisateurId, lue);
     if (!r.ok) return { ok: false, raison: messageRefusCle(r.refus) ?? "Face ID n’a pas pu aboutir." };
+    declarerLEcriture();
     return { ok: true, cles: await listerCles(ctx.utilisateurId) };
   } catch (erreur) {
     console.error("[reglages/connexion] enregistrement d'une clé interrompu", erreur);
@@ -214,6 +218,7 @@ export async function retirerCleAction(id: string): Promise<ResultatCle> {
     if (!retire) {
       return { ok: false, raison: "Cet appareil n’était plus dans votre liste. Rien n’a été changé." };
     }
+    declarerLEcriture();
     return { ok: true, cles: await listerCles(ctx.utilisateurId) };
   } catch (erreur) {
     console.error("[reglages/connexion] retrait d'une clé interrompu", erreur);

@@ -5,7 +5,6 @@ import {
   formatDuFichier,
   fusionnerLectures,
   lireChampsDuTexte,
-  montantLu,
   refusDeLEnvoi,
   relireReponseIA,
   RIEN_LU,
@@ -15,6 +14,8 @@ import {
   statutApresLecture,
 } from "../src/lib/import-pieces";
 import { planDeRangement } from "../src/lib/import-tableau";
+import { montantLu } from "../src/lib/import-tarifs";
+import { mentionFranchise } from "../src/lib/franchise-tva";
 import { CIVILITES, categorieDuClient } from "../src/lib/civilite";
 import { entreesDuZip, lireEntree, ZipIllisible } from "../src/lib/lire-zip";
 import { ecrireArchiveZip } from "../src/lib/archive-zip";
@@ -149,7 +150,16 @@ async function main() {
   await cas("les montants à la française", () => {
     assert.equal(montantLu("1 250,00"), "1250.00");
     assert.equal(montantLu("1.250,00"), "1250.00");
-    assert.equal(montantLu("12,5"), null);
+  });
+
+  // **Une seule lecture d'un montant, celle des tarifs** (16 décembre 2026).
+  // Les pièces importées avaient leur copie, qui exigeait deux décimales : un
+  // devis imprimé « 1 250 € » ou lu « 12,5 » par l'IA arrivait sans montant,
+  // alors que la même cellule passait dans les tarifs.
+  await cas("le total lu par l'IA se lit comme un prix de tarif, centimes écrits ou non", () => {
+    const r = relireReponseIA('{"genre":"devis","montant_ttc":"1 250 €","montant_ht":"12,5"}');
+    assert.equal(r?.montantTtc, "1250.00");
+    assert.equal(r?.montantHt, "12.50");
   });
 
   console.log("\nLe nom du client, quelle que soit son écriture (3 novembre 2026)");
@@ -382,6 +392,14 @@ async function main() {
 
   await cas("en franchise, « 293 B » imprimé : le HT est le total à payer", () => {
     const t = "FACTURE n° 7 12/05/2025 Mme Lenoir Net à payer 500,00 € TVA non applicable, art. 293 B du CGI";
+    assert.equal(lireChampsDuTexte(t).montantHt, "500.00");
+  });
+
+  // À partir du 1er janvier 2027, la franchise cite le CIBS, plus le CGI
+  // (`franchise-tva.ts`) : chercher « 293 B » seul aurait laissé le HT inconnu
+  // sur toute pièce en franchise de 2027.
+  await cas("en franchise, la phrase du CIBS imprimée : le HT est le total à payer", () => {
+    const t = `FACTURE n° 8 05/01/2027 Mme Lenoir Net à payer 500,00 € ${mentionFranchise("2027-01-05")}`;
     assert.equal(lireChampsDuTexte(t).montantHt, "500.00");
   });
 

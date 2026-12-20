@@ -1,5 +1,6 @@
 import type { StatutAbonnement } from "./abonnements";
 import { archiveEchue } from "./conservation";
+import { jourDeLettre, jourIso } from "./jour";
 
 /**
  * FERMER SON COMPTE — ses décisions du 5 novembre 2026 (`docs/QUESTIONS.md`,
@@ -87,7 +88,7 @@ export const REPONSE_OUBLIEE = {
 /** La ligne sous les deux pastilles, une fois l'une touchée. */
 export function ligneDuChoix(choix: ChoixFactures, effacementLe: Date): string {
   return choix === "effacer"
-    ? `Effacées le ${jourEnMots(effacementLe)}. Téléchargez-les avant.`
+    ? `Effacées le ${jourDeLettre(jourIso(effacementLe))}. Téléchargez-les avant.`
     : "Vous les lisez et les téléchargez avec votre mot de passe.";
 }
 
@@ -232,14 +233,6 @@ export function archiveAEffacer(
 }
 
 /**
- * « 5 décembre 2026 », à l'heure de Paris : l'écran dit un jour, et une date
- * posée à minuit en temps universel ne doit pas s'y lire la veille.
- */
-export function jourEnMots(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-}
-
-/**
  * L'E-MAIL D'AVANT L'EFFACEMENT — sept jours avant (6 novembre 2026, et
  * `docs/A-FAIRE.md` le disait le 18 octobre : « prévenu par e-mail avant »).
  *
@@ -260,7 +253,7 @@ export function courrielAvantEffacement(
   effacementLe: Date,
   choix: ChoixFactures | null
 ): { objet: string; texte: string } {
-  const jour = jourEnMots(effacementLe);
+  const jour = jourDeLettre(jourIso(effacementLe));
   // Il a demandé que tout parte : l'e-mail ne doit pas lui promettre dix ans
   // qu'il a refusés, c'est le dernier moment où il peut encore télécharger.
   if (effacerAussiLesPieces(choix)) {

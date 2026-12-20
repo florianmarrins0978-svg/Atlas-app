@@ -6,7 +6,7 @@ import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as clientsRepo from "../src/server/repositories/clients";
 import { creerEnvoi, lireParJeton } from "../src/server/repositories/envois-devis";
-import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { ADRESSE } from "./_adresse";
 import { accepterEnSignant } from "./_signer-au-doigt";
 
@@ -49,14 +49,14 @@ async function main() {
   });
   const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   const maintenant = new Date();
-  const dateVoulue = versJourIso(ajouterJours(maintenant, 24));
+  const dateVoulue = jourDuPatron(-24);
   const envoi = await creerEnvoi(
     ctx,
     {
       chantierId: chantier.id,
       devisId: d.id,
       canal: "sms",
-      datesProposees: [versJourIso(ajouterJours(maintenant, 20)), dateVoulue],
+      datesProposees: [jourDuPatron(-20), dateVoulue],
       contenuDevis: "devis-page-vieillie",
     },
     maintenant

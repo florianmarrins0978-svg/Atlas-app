@@ -69,6 +69,24 @@ async function main() {
     );
   });
 
+  // « La B », 20 décembre 2026 : le mot qu'il écrit pour un quatrième est ce
+  // qu'il a promis à ce client ; corriger une virgule ne le lui retire pas.
+  await test("le mot d'un quatrième acompte SUIT la correction", async () => {
+    const { ctx, chantierId } = await creerEntreprise("Pellerin", "30");
+    const v1 = await getOuCreerDevisBrouillon(ctx, chantierId);
+    await poserAcompteSuivant(ctx, v1.id);
+    await poserAcompteSuivant(ctx, v1.id);
+    assert.ok((await poserAcompteSuivant(ctx, v1.id, undefined, "à la pose des fenêtres")).ok);
+    await marquerEnvoye(ctx.entrepriseId, v1.id);
+    const v2 = await getOuCreerDevisBrouillon(ctx, chantierId);
+    assert.notEqual(v2.id, v1.id, "aucune nouvelle version n'a été créée : le cas n'est pas éprouvé");
+    assert.deepEqual(
+      (await getAcomptesDevis(ctx, v2.id)).map((a) => [a.tauxCumule, a.moment]),
+      [["30.00", null], ["50.00", null], ["75.00", null], ["90.00", "à la pose des fenêtres"]],
+      "la version corrigée a perdu son mot"
+    );
+  });
+
   await test("un devis dont il a tout retiré n'en reprend AUCUN", async () => {
     const { ctx, chantierId } = await creerEntreprise("Linotte", "30");
     const v1 = await getOuCreerDevisBrouillon(ctx, chantierId);
@@ -101,7 +119,7 @@ async function main() {
     const texte = await papierDeLaFacture(ctx, facture);
     assert.ok(texte.includes("Terrasse bois"), "le papier de la facture n'a pas été lu");
     assert.ok(!texte.includes("Mode de règlement"), "la facture réclame l'acompte retiré du devis");
-    assert.ok(!texte.includes("à la commande"), "la facture réclame l'acompte retiré du devis");
+    assert.ok(!texte.includes("à la signature"), "la facture réclame l'acompte retiré du devis");
   });
 
   await test("acompte gardé : le devis parti et sa facture le disent", async () => {
@@ -146,9 +164,19 @@ async function main() {
     const v1 = await getOuCreerDevisBrouillon(ctx, chantierId);
     await poserAcompteSuivant(ctx, v1.id);
     await poserAcompteSuivant(ctx, v1.id);
-    const quatrieme = await poserAcompteSuivant(ctx, v1.id);
-    assert.equal(quatrieme.ok, false, "un quatrième acompte a été posé : il n'y a pas de mot pour lui");
-    assert.match(quatrieme.ok ? "" : quatrieme.raison, /Trois acomptes au maximum/);
+    // « La B », 20 décembre 2026 : plus de borne au nombre, mais le quatrième
+    // demande son mot. Sans lui, le refus le dit ; avec lui, il se pose.
+    const sansMot = await poserAcompteSuivant(ctx, v1.id);
+    assert.equal(sansMot.ok, false, "un quatrième acompte a été posé sans son mot");
+    assert.match(sansMot.ok ? "" : sansMot.raison, /Écrivez quand il est versé/);
+    for (const mot of ["à la pose des fenêtres", "à la livraison", "au nettoyage"]) {
+      const pose = await poserAcompteSuivant(ctx, v1.id, undefined, mot);
+      assert.ok(pose.ok, `« ${mot} » refusé : ${JSON.stringify(pose)}`);
+    }
+    assert.deepEqual(taux(await getAcomptesDevis(ctx, v1.id)), ["30.00", "50.00", "75.00", "90.00", "95.00", "100.00"]);
+    const auComplet = await poserAcompteSuivant(ctx, v1.id, undefined, "après");
+    assert.equal(auComplet.ok, false, "un acompte au-delà de 100 % a été posé");
+    assert.match(auComplet.ok ? "" : auComplet.raison, /totalité du devis/);
 
     await marquerEnvoye(ctx.entrepriseId, v1.id);
     const surUnDevisParti = await poserAcompteSuivant(ctx, v1.id);

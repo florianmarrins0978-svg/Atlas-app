@@ -15,6 +15,8 @@
 // Fonction pure, sans base ni réseau : l'écran affiche ce qu'elle renvoie, et
 // rien n'est décidé deux fois.
 
+import { enCapitale } from "./capitale";
+
 export type NatureFournisseur =
   /** Aucun appel réseau : l'application fabrique ses réponses. */
   | "simule"
@@ -150,7 +152,7 @@ function decrire(
     role,
     nature: "reel",
     libelle: fiche.libelle,
-    explication: `${CE_QUI_PART[role].charAt(0).toUpperCase()}${CE_QUI_PART[role].slice(1)} part chez ce prestataire. Il devient un sous-traitant à faire figurer dans vos documents (voir docs/RGPD.md §3).`,
+    explication: `${enCapitale(CE_QUI_PART[role])} part chez ce prestataire. Il devient un sous-traitant à faire figurer dans vos documents (voir docs/RGPD.md §3).`,
   };
 }
 

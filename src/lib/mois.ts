@@ -16,14 +16,11 @@
 
 import type { JourIso } from "@/lib/disponibilites";
 import { versJourIso } from "@/lib/disponibilites";
+import { jourSansAnnee } from "@/lib/jour";
+import { enCapitale } from "./capitale";
 
 /** Lundi en tête — la semaine française, pas celle du navigateur. */
 export const JOURS_COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
-
-export const MOIS_LONGS = [
-  "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
-];
 
 /** Une case de la grille. `horsMois` porte les jours d'avant et d'après. */
 export type CaseMois = {
@@ -91,25 +88,8 @@ export function jourAbrege(jour: JourIso): string {
 
 /** « Jeudi 20 août » — la date telle que la journée l'écrit. */
 export function jourLisibleCourt(jour: JourIso): string {
-  const d = new Date(`${jour}T12:00:00Z`);
-  const texte = d.toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
-}
-
-/**
- * « 20 août 2026 » — une date qui se cite, avec son année.
- *
- * Pour ce qui se montre à un client : la date de consultation d'une source
- * phytosanitaire, par exemple. « 2026-08-20 » se lit comme un code.
- */
-export function dateCitee(jour: JourIso): string {
-  const d = new Date(`${jour}T12:00:00Z`);
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const texte = jourSansAnnee(jour);
+  return enCapitale(texte);
 }
 
 /** Un samedi ou un dimanche — jamais proposé (`disponibilites.ts`). */

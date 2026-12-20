@@ -69,7 +69,6 @@ export default function SupprimerCeClient({
       oublierCetEcran(window.location.pathname);
       // La fiche n'existe plus : y rester montrerait un écran vide.
       router.replace("/clients");
-      router.refresh();
     });
   }
 

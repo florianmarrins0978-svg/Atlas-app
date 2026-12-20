@@ -16,7 +16,6 @@ import {
   libelleEtatLigne,
   carreDuJour,
   moisDuChantier,
-  nomDuMois,
   resumeDuMois,
   type LigneAffichee,
   CLES_DE_TRI,
@@ -26,6 +25,7 @@ import {
   type CleDeTri,
   type Tri,
 } from "@/lib/termines-par-mois";
+import { moisEnTitre } from "@/lib/jour";
 
 /**
  * « Terminés » — un mois à la fois, et l'état écrit en toutes lettres.
@@ -444,7 +444,7 @@ export default function ListeTermines({
           />
           {!montrerCeQuiAttend && mois.lignes.length === 0 ? (
             <p className="mt-4 text-[13.5px] leading-[1.65]" style={{ color: colors.muted }}>
-              Rien en {nomDuMois(cle).toLowerCase()}.
+              Rien en {moisEnTitre(cle).toLowerCase()}.
             </p>
           ) : (
             montrees.map((l) => (
@@ -515,7 +515,7 @@ function NavigationMois({
           color: enVeille ? colors.muted : colors.ink,
         }}
       >
-        {nomDuMois(cle)}
+        {moisEnTitre(cle)}
       </span>
       <Fleche
         sens="futur"

@@ -1,6 +1,7 @@
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
 import { moisEnCours } from "@/lib/periode";
+import { jourIso, jourNumerique } from "@/lib/jour";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { lireMarges, listerSocietes, type SocieteComplete } from "@/server/repositories/fournisseurs-partenaires";
@@ -10,14 +11,12 @@ import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
 
-const jourFrancais = (iso: string) => iso.split("-").reverse().join("/");
-const jourDe = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 
 const recu = (d: SocieteComplete["devis"][number]): SocieteVue["devis"][number] => ({
   id: d.id,
   nom: d.nom,
   jour: d.recuLe,
-  recuLe: jourFrancais(d.recuLe),
+  recuLe: jourNumerique(d.recuLe),
   nature: d.nature,
   fichierNom: d.fichierNom,
   totalTtc: d.totalTtc,
@@ -36,8 +35,8 @@ function vue(s: SocieteComplete): SocieteVue {
     demandes: s.demandes.map((d) => ({
       id: d.id,
       nom: d.titre,
-      jour: jourDe(d.envoyeeLe),
-      envoyeeLe: jourFrancais(jourDe(d.envoyeeLe)),
+      jour: jourIso(d.envoyeeLe),
+      envoyeeLe: jourNumerique(jourIso(d.envoyeeLe)),
       lignes: d.lignes.length,
     })),
   };
@@ -55,8 +54,18 @@ function vue(s: SocieteComplete): SocieteVue {
  * **La rubrique refuse un non-propriétaire avant de lire quoi que ce soit**,
  * comme « Mes tarifs » : ce sont ses prix d'achat et ses marges.
  */
-export default async function FournisseursPage() {
+export default async function FournisseursPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await garderLaPage();
+  // La fiche que l'adresse demande (`?fiche=…&partie=devis`) : l'écran la relit
+  // lui-même, qui seul connaît les sociétés et les parties.
+  const params = await searchParams;
+  const question = new URLSearchParams(
+    Object.entries(params).flatMap(([cle, v]) => (typeof v === "string" ? [[cle, v]] : []))
+  ).toString();
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) {
     return (
@@ -89,6 +98,7 @@ export default async function FournisseursPage() {
           partenaires={partenaires.map(vue)}
           marges={marges}
           mois={moisEnCours()}
+          question={question}
         />
       </div>
     </div>

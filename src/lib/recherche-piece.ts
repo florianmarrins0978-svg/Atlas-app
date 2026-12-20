@@ -1,6 +1,6 @@
 import { normaliserPourRecherche } from "./recherche-client";
 import { natureDeLaPiece, type PieceDuClient } from "./documents-du-client";
-import { dateCitee } from "./mois";
+import { jourDeLettre } from "./jour";
 
 /**
  * LA LOUPE DES PIÈCES D'UN CLIENT : un nom, un titre, un montant.
@@ -71,7 +71,7 @@ export function piecesQuiRepondent<T extends PieceCherchable>(pieces: readonly T
   if (estUnMontant(saisie)) return pieces.filter((p) => montantRepond(p.montant, saisie));
   const mots = normaliserPourRecherche(saisie).split(" ").filter(Boolean);
   return pieces.filter((p) => {
-    const jourEnEntier = p.format === "page" && p.jour ? dateCitee(p.jour) : "";
+    const jourEnEntier = p.format === "page" && p.jour ? jourDeLettre(p.jour) : "";
     const texte = normaliserPourRecherche([p.objet ?? "", p.titre, nomClient, jourEnEntier].join(" "));
     return mots.every((mot) => texte.includes(mot));
   });

@@ -3,6 +3,7 @@ import {
   enCentimes,
   facturesProposees,
   montantANoter,
+  moyenDuLibelle,
   nomConcorde,
   numeroLu,
   proposerFacture,
@@ -143,6 +144,26 @@ test("le salaire et la MSA de son essai du 23 octobre : rien n'est proposé", ()
 
 test("aucune facture en attente : rien", () => {
   assert.equal(proposerFacture(v("VIR", "120.00"), []).genre, "aucune");
+});
+
+// Le moyen que la banque écrit dans son libellé — sa planche du 19 décembre
+// 2026 : « il faut qu'il soit noté en tant que chèque ». Quand le libellé ne
+// le dit pas, rien n'est supposé : la feuille des quatre tuiles le demande.
+test("le moyen se lit dans le libellé de la banque, et rien n'est supposé quand il ne le dit pas", () => {
+  assert.equal(moyenDuLibelle("REMISE CHEQUE 0001234"), "cheque");
+  assert.equal(moyenDuLibelle("REM CHQ N 4567890"), "cheque");
+  assert.equal(moyenDuLibelle("Remise de chèques"), "cheque");
+  assert.equal(moyenDuLibelle("VERSEMENT ESPECES AGENCE"), "especes");
+  assert.equal(moyenDuLibelle("VERS ESP 12/12"), "especes");
+  assert.equal(moyenDuLibelle("REMISE CB 1812 TPE 0042"), "carte");
+  assert.equal(moyenDuLibelle("REMISE CARTE BANCAIRE"), "carte");
+  assert.equal(moyenDuLibelle("VIR SEPA MME LALA F2026-000028"), "virement");
+  assert.equal(moyenDuLibelle("VIREMENT DE M AUBERT"), "virement");
+  assert.equal(moyenDuLibelle("VIR INST M AUBERT"), "virement");
+  assert.equal(moyenDuLibelle("M AUBERT ACOMPTE TOITURE"), null);
+  assert.equal(moyenDuLibelle(""), null);
+  // Un mot qui CONTIENT les lettres ne compte pas : « CHQUIER », « VIRGINIE ».
+  assert.equal(moyenDuLibelle("MME VIRGINIE ESPOSITO"), null);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

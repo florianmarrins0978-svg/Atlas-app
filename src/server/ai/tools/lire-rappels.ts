@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Outil } from "./types";
 import { rappelsEnCours } from "../../repositories/rappels";
+import { jourIso } from "@/lib/jour";
 
 /**
  * Ce qui attend un geste : chantier sans devis, devis sans réponse, chantier
@@ -29,7 +30,7 @@ export const lireRappels: Outil = {
         genre: r.genre,
         chantierId: r.chantierId,
         chantier: r.chantierNom,
-        depuis: r.depuis.toISOString().slice(0, 10),
+        depuis: jourIso(r.depuis),
         facture: r.facture
           ? { numero: r.facture.numero, resteDuCentimes: r.facture.resteDuCts, totalCentimes: r.facture.totalCts }
           : null,

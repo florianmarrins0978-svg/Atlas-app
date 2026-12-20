@@ -16,13 +16,15 @@
 
 import assert from "node:assert/strict";
 import {
-  ACOMPTES_MAX,
   MOMENTS_ACOMPTE,
   acompteDOffice,
+  acompteDemandeSonMot,
   acompteSuivantPropose,
   echeancierDevis,
   libelleLigneAcompte,
+  modeDeReglement,
   phrasesAcomptes,
+  momentEcritLu,
   phrasesAcomptesDuDevis,
   tauxCumuleValide,
   tauxCumulesBornes,
@@ -135,16 +137,68 @@ cas("jamais sous le cumul d'avant : un 1er à 60 fait proposer 60, pas 50", () =
   assert.deepEqual(acompteSuivantPropose([{ rang: 1, tauxCumule: "60" }], "60"), { rang: 2, tauxCumule: "60" });
 });
 
-cas("plus rien à proposer : trois acomptes, ou un devis déjà à 100 %", () => {
-  assert.equal(ACOMPTES_MAX, 3);
-  assert.equal(
-    acompteSuivantPropose(
-      [{ rang: 1, tauxCumule: "30" }, { rang: 2, tauxCumule: "50" }, { rang: 3, tauxCumule: "75" }],
-      "30"
-    ),
-    null
-  );
+// Sa réponse du 20 décembre 2026 sur la planche « Terminés et le quatrième » :
+// *« La B »*, son mot à lui pour l'acompte d'après le troisième, et *« aucune
+// limite d'acompte »* (19 décembre).
+const TROIS = [
+  { rang: 1, tauxCumule: "30" },
+  { rang: 2, tauxCumule: "50" },
+  { rang: 3, tauxCumule: "75" },
+];
+const FENETRES = "à la pose des fenêtres";
+
+cas("après trois, un quatrième se propose : à mi-chemin de 100, au 5 du dessus", () => {
+  assert.deepEqual(acompteSuivantPropose(TROIS, "30"), { rang: 4, tauxCumule: "90" });
+  const quatre = [...TROIS, { rang: 4, tauxCumule: "90", moment: FENETRES }];
+  assert.deepEqual(acompteSuivantPropose(quatre, "30"), { rang: 5, tauxCumule: "95" });
+  assert.deepEqual(acompteSuivantPropose([...quatre, { rang: 5, tauxCumule: "95", moment: "au carrelage" }], "30"), {
+    rang: 6,
+    tauxCumule: "100",
+  });
+});
+
+cas("seul l'acompte d'après le troisième demande son mot", () => {
+  assert.deepEqual([1, 2, 3, 4, 9].map(acompteDemandeSonMot), [false, false, false, true, true]);
+});
+
+cas("plus rien à proposer : un devis déjà à 100 %", () => {
   assert.equal(acompteSuivantPropose([{ rang: 1, tauxCumule: "100" }], "30"), null);
+});
+
+cas("le quatrième porte son mot : sa ligne, le mode de règlement, son montant", () => {
+  const e = echeancierDevis([...TROIS, { rang: 4, tauxCumule: "90", moment: FENETRES }], TTC);
+  assert.equal(e.lignes[3].moment, FENETRES);
+  assert.equal(libelleLigneAcompte(e.lignes[3]), "Acompte à la pose des fenêtres 90 %");
+  const phrases = phrasesAcomptes(e);
+  assert.equal(
+    phrases[0],
+    "Mode de règlement : 30 % à la signature, 50 % à mi-parcours, 75 % à l'avancement, 90 % à la pose des fenêtres, solde à réception de la facture."
+  );
+  assert.ok(phrases.includes(`Montant à régler à la pose des fenêtres : ${enEuros("426.60")}`), phrases.join(" | "));
+});
+
+cas("un acompte d'avant retiré, son mot remonte avec lui ; les trois premiers suivent leur rang", () => {
+  const e = echeancierDevis(
+    [
+      { rang: 1, tauxCumule: "30" },
+      { rang: 2, tauxCumule: "75" },
+      { rang: 3, tauxCumule: "90", moment: FENETRES },
+    ],
+    TTC
+  );
+  assert.deepEqual(
+    e.lignes.map((l) => l.moment),
+    ["à la signature", "à mi-parcours", FENETRES]
+  );
+});
+
+cas("son mot se lit : espaces resserrés, jamais vide, 60 signes au plus", () => {
+  assert.equal(momentEcritLu("  à la pose   des fenêtres "), FENETRES);
+  assert.equal(momentEcritLu("   "), null);
+  assert.equal(momentEcritLu(""), null);
+  assert.equal(momentEcritLu(null), null);
+  assert.equal(momentEcritLu("x".repeat(60)), "x".repeat(60));
+  assert.equal(momentEcritLu("x".repeat(61)), null);
 });
 
 // ── Les mots : sur l'écran, sur le papier, dans les notes ───────────────────
@@ -184,7 +238,7 @@ cas("réglé à 100 % : ni « solde à réception », ni ligne de solde", () => 
 
 cas("les acomptes posés remplacent la phrase du réglage dans les notes", () => {
   const c = lireConditions({ acomptePourcent: "30" });
-  const lignes = lignesConditionsDevis(c, 2844, ["Mode de règlement : 40 % à la signature, solde à réception de la facture."]);
+  const lignes = lignesConditionsDevis(c, "2844.00", ["Mode de règlement : 40 % à la signature, solde à réception de la facture."]);
   assert.equal(lignes.filter((l) => l.startsWith("Mode de règlement")).length, 1);
   assert.ok(lignes[0].includes("40 %"), "c'est l'acompte POSÉ qui s'imprime, pas le réglage");
 });
@@ -194,16 +248,58 @@ cas("ligne retirée : la phrase du réglage part aussi — sa décision du 7 oct
   // conditions »* : aucun acompte n'est une mention obligatoire. Garder la
   // phrase faisait signer au client un acompte que l'écran disait retiré.
   const c = lireConditions({ acomptePourcent: "30" });
-  const lignes = lignesConditionsDevis(c, 2844, []);
-  assert.ok(!lignes.some((l) => /Mode de règlement|à la commande|Solde restant/.test(l)), `un acompte retiré s'imprime encore : ${lignes.join(" | ")}`);
+  const lignes = lignesConditionsDevis(c, "2844.00", []);
+  assert.ok(!lignes.some((l) => /Mode de règlement|à la signature|Solde restant/.test(l)), `un acompte retiré s'imprime encore : ${lignes.join(" | ")}`);
 });
 
 cas("sans échéancier (aperçu des Réglages, devis parti d'avant), la phrase du réglage reste", () => {
   const c = lireConditions({ acomptePourcent: "30" });
-  const lignes = lignesConditionsDevis(c, 2844);
-  assert.equal(lignes[0], "Mode de règlement : 30 % à la commande, solde à réception de la facture.");
-  assert.equal(lignes[1], `Montant à régler à la commande : ${enEuros("853.20")}`);
+  const lignes = lignesConditionsDevis(c, "2844.00");
+  assert.equal(lignes[0], "Mode de règlement : 30 % à la signature, solde à réception de la facture.");
+  assert.equal(lignes[1], `Montant à régler à la signature : ${enEuros("853.20")}`);
   assert.equal(lignes[2], `Solde restant à régler : ${enEuros("1990.80")}`);
+});
+
+// **Un acompte, un seul calcul** (16 décembre 2026). La phrase du réglage
+// recalculait l'acompte en nombres à virgule : sur 1 024,35 € à 30 %, le PDF
+// imprimait 307,30 € quand l'échéancier et la ligne des totaux disaient
+// 307,31 €. Mesuré : 6 040 écarts sur 705 534 couples total et taux.
+cas("la phrase du réglage dit le même acompte que l'échéancier, au centime", () => {
+  for (const [ttc, taux] of [["1024.35", "30"], ["1024.09", "50"], ["2844.00", "30"], ["0.07", "50"], ["99999.99", "33.33"]] as const) {
+    const lignes = lignesConditionsDevis(lireConditions({ acomptePourcent: taux }), ttc);
+    const e = echeancierDevis([{ rang: 1, tauxCumule: taux }], ttc);
+    assert.equal(lignes[1], `Montant à régler à la signature : ${enEuros(e.lignes[0].montant)}`, `${taux} % de ${ttc}`);
+    assert.equal(lignes[2], `Solde restant à régler : ${enEuros(e.reste)}`, `${taux} % de ${ttc}`);
+  }
+});
+
+// **Une seule rédaction de l'acompte** (16 décembre 2026, sa décision : « on
+// garde à la signature »). La phrase du réglage avait la sienne : « à la
+// commande » quand l'échéancier disait « à la signature », « 33.33 % » quand il
+// disait « 33,33 % », et un solde à 0,00 € réclamé sur un devis réglé à 100 %.
+cas("la phrase du réglage est celle de l'échéancier, mot pour mot", () => {
+  for (const [ttc, taux] of [["2844.00", "30"], ["99999.99", "33.33"], ["2844.00", "100"], ["0.00", "30"]] as const) {
+    const lignes = lignesConditionsDevis(lireConditions({ acomptePourcent: taux }), ttc);
+    const attendu = phrasesAcomptes(echeancierDevis([{ rang: 1, tauxCumule: taux }], ttc));
+    assert.deepEqual(lignes.slice(0, attendu.length), attendu, `${taux} % de ${ttc}`);
+  }
+  const cent = lignesConditionsDevis(lireConditions({ acomptePourcent: "100" }), "2844.00");
+  assert.ok(!cent.some((l) => /solde/i.test(l)), `un solde réclamé sur un devis réglé à 100 % : ${cent.join(" | ")}`);
+});
+
+// L'aperçu des Réglages ne connaît pas le total : le mode seul, sans montant,
+// et le solde se lit sur le TAUX. Lu sur un reste de 0,00 €, il disparaissait.
+cas("sans total, le mode seul, et le solde dit tant que l'acompte n'est pas à 100 %", () => {
+  assert.deepEqual(lignesConditionsDevis(lireConditions({ acomptePourcent: "30" })), [
+    "Mode de règlement : 30 % à la signature, solde à réception de la facture.",
+  ]);
+  assert.deepEqual(lignesConditionsDevis(lireConditions({ acomptePourcent: "100" })), [
+    "Mode de règlement : 100 % à la signature.",
+  ]);
+  assert.equal(
+    modeDeReglement(echeancierDevis([{ rang: 1, tauxCumule: "30" }], "0")),
+    "Mode de règlement : 30 % à la signature, solde à réception de la facture."
+  );
 });
 
 cas("un devis parti sans acompte posé garde ce que le client a reçu", () => {

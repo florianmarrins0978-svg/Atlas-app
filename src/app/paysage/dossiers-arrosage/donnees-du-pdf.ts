@@ -24,6 +24,7 @@ import type { Groupe } from "@/lib/arrosage/postes";
 import { nomDeLaZone } from "@/lib/arrosage/zones-du-plan";
 import type { DonneesPdfDuPlan, LigneNumerotee, SegmentDeTexte } from "@/server/pdf/plan-arrosage-pdf";
 import type { NoeudSvg } from "@/server/pdf/svg-vers-pdf";
+import { jourDeLettre, jourIso } from "@/lib/jour";
 
 /** Les éléments que rend un composant sans état, à plat : les fonctions appelées, les fragments ouverts. */
 export function enNoeuds(n: ReactNode): (NoeudSvg | string)[] {
@@ -123,7 +124,7 @@ export function donneesDuPdf(d: { entreprise: string; dossier: string; enregistr
   return {
     entreprise: d.entreprise,
     dossier: d.dossier,
-    date: d.enregistreLe.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }),
+    date: jourDeLettre(jourIso(d.enregistreLe)),
     resume: `${resumeDuPlan(d.fige)}.`,
     legende: legende(nez),
     nourrice: laNourrice(d.fige, d.saisie.retouches, nez),

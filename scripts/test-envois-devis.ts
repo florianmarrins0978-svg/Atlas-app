@@ -68,10 +68,10 @@ async function main() {
     assert.strictEqual(jourLisible("2026-03-23", MAINTENANT), "lundi 23 mars");
     assert.strictEqual(jourLisible("2026-12-31", MAINTENANT), "jeudi 31 décembre");
     // Le premier du mois est le seul ordinal du français.
-    assert.strictEqual(jourLisible("2026-08-01", MAINTENANT), "samedi 1er août");
+    assert.strictEqual(jourLisible("2026-08-01", MAINTENANT), "samedi 1ᵉʳ août");
     // Un jour est un jour, pas un instant : minuit ne doit jamais reculer
     // d'une case selon le fuseau du lecteur.
-    assert.strictEqual(jourLisible("2026-01-01", MAINTENANT), "jeudi 1er janvier");
+    assert.strictEqual(jourLisible("2026-01-01", MAINTENANT), "jeudi 1ᵉʳ janvier");
   });
 
   await test("une date d'une AUTRE année porte son millésime", async () => {
@@ -80,7 +80,7 @@ async function main() {
     // prochain, ou celui d'après ? Il enverrait une date à un an d'écart de ce
     // qu'il croit, et son client la lirait de même.
     assert.strictEqual(jourLisible("2027-02-08", MAINTENANT), "lundi 8 février 2027");
-    assert.strictEqual(jourLisible("2027-08-01", MAINTENANT), "dimanche 1er août 2027");
+    assert.strictEqual(jourLisible("2027-08-01", MAINTENANT), "dimanche 1ᵉʳ août 2027");
     // Et l'année en cours reste sobre : quatre-vingt-dix-neuf devis sur cent
     // n'ont que faire de leur millésime.
     assert.doesNotMatch(jourLisible("2026-03-23", MAINTENANT), /2026/);

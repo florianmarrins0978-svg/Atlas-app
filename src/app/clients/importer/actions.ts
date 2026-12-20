@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { patronQuiImporte } from "@/server/import/garde";
 import { annulerRangement, getEnvoi, piecesLuesDeLEnvoi, rangerEnvoiSelonLePlan } from "@/server/repositories/pieces-importees";
 import { clientsQuOnPeutReconnaitre } from "@/server/repositories/clients";
@@ -98,8 +98,7 @@ export async function rangerLesPdfAction(
       return { ok: false, raison: "Ce client ne se retrouve pas. Importez depuis Vos clients." };
     }
     const { rangees } = await rangerEnvoiSelonLePlan(ctx, envoiId, plan.clients, idDuRang);
-    revalidatePath("/clients");
-    if (client) revalidatePath(`/clients/${client.id}`);
+    declarerLEcriture();
     return { ok: true, rangees };
   } catch (err) {
     logger.error("Rangement des pièces importées impossible", { erreur: err instanceof Error ? err.message : String(err) });
@@ -111,11 +110,9 @@ export async function annulerRangementAction(envoiId: string): Promise<{ ok: tru
   const ctx = await patronQuiImporte();
   if (!ctx) return INTROUVABLE;
   try {
-    const envoi = await getEnvoi(ctx, envoiId);
     const r = await annulerRangement(ctx, envoiId);
     if (!r.ok) return r.pourquoi === "introuvable" ? INTROUVABLE : PLUS_ANNULABLE;
-    revalidatePath("/clients");
-    if (envoi?.clientId) revalidatePath(`/clients/${envoi.clientId}`);
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Annulation d'un rangement impossible", { erreur: err instanceof Error ? err.message : String(err) });

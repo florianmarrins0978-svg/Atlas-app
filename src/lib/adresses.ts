@@ -65,3 +65,33 @@ export function adressesDuDocument(a: {
   if (!chantier || memeAdresse(client, chantier)) return { adresseClient: client, chantierSepare: null };
   return { adresseClient: client, chantierSepare: chantier };
 }
+
+/**
+ * Une adresse écrite d'un trait, rendue en parties : ce qui précède le code
+ * postal, le code, la ville.
+ *
+ * **Les adresses d'Atlas sont du texte libre**, souvent sorties de la Base
+ * Adresse Nationale (« 12 rue des Lilas 33000 Bordeaux »). Le format européen
+ * veut la ville et le code à part. Sans code postal à cinq chiffres, la règle
+ * rend `null` : couper au hasard enverrait une ville fausse.
+ *
+ * **La seule lecture d'une ville dans une adresse** (16 décembre 2026). La
+ * lettre de relance et l'attestation fiscale avaient la leur, qui perdait la
+ * ville d'une adresse finie par « , France » ; les jours travaillés une
+ * troisième. Elle vit ici, avec les autres règles d'une adresse, et non plus
+ * dans Factur-X, qui fut seulement la première à en avoir besoin.
+ */
+export function adresseEnParties(
+  texte: string | null | undefined
+): { ligne: string; codePostal: string; ville: string } | null {
+  const propre = (texte ?? "").replace(/\s+/g, " ").trim();
+  // Le pays se retire qu'il suive une virgule ou un retour à la ligne, devenu
+  // une espace ; collé par un trait d'union, il appartient à la commune
+  // (« Roissy-en-France »).
+  const m = propre.match(/^(.*?)[,\s]*\b(\d{5})\s+([^,\d][^,]*?)\s*(?:[,\s]\s*france)?$/i);
+  if (!m) return null;
+  const ligne = m[1].replace(/[,\s]+$/, "").trim();
+  const ville = m[3].trim();
+  if (!ville) return null;
+  return { ligne, codePostal: m[2], ville };
+}

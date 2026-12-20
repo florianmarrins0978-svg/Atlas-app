@@ -1,7 +1,8 @@
 import { enEuros } from "@/lib/euros";
-import { categorieDeLaLigne, jourEnMots, ressembleAUnVirement, type Categorie } from "@/lib/pour-mon-comptable";
+import { categorieDeLaLigne, ressembleAUnVirement, type Categorie } from "@/lib/pour-mon-comptable";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
 import type { LigneDuReleve, TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
+import { jourEtMois } from "@/lib/jour";
 
 /**
  * UNE LIGNE QUI ATTEND SA RÉPONSE, prête pour sa carte. Une seule fabrique pour
@@ -58,11 +59,11 @@ export function carteDeLaLigne(
     id: l.id,
     genre,
     qui: l.contrepartie ?? l.libelle,
-    jour: jourEnMots(l.jour),
+    jour: jourEtMois(l.jour),
     montant: enEuros(l.montant),
     montantBrut: l.montant,
     categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
-    tickets: l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `Ticket du ${jourEnMots(t.dateAchat)}` })) : [],
+    tickets: l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `Ticket du ${jourEtMois(t.dateAchat)}` })) : [],
     factures:
       l.sens === "entree"
         ? enAttente

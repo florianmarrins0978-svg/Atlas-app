@@ -1,5 +1,6 @@
 import { inflateSync } from "node:zlib";
-import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, type PDFContext } from "pdf-lib";
+import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, type PDFContext, type PDFFont } from "pdf-lib";
+import { exposantsEnLettres } from "@/lib/texte-pdf";
 
 /**
  * UNE POLICE EMBARQUÉE DOIT ANNONCER LA LONGUEUR DE SON PROGRAMME.
@@ -109,3 +110,24 @@ export const POLICES_ARCHIVABLES = {
   serifGras: "atlas-archive-serif-700.ttf",
   serifItalique: "atlas-archive-serif-400-italique.ttf",
 } as const;
+
+/**
+ * Une police embarquée qui écrit « 1er » quand on lui donne « 1ᵉʳ » : ce
+ * qu'elle mesure et ce qu'elle encode y passe, à l'entrée même du papier.
+ *
+ * **Pour les documents qui embarquent Inter sans `pourLePapier`** : la fiche de
+ * sécurité, la mise en demeure, les attestations, les jours travaillés. Inter
+ * leur écrit « ≤ » et « œ », que le répertoire des polices standard ramènerait
+ * à « <= » et « oe » ; seuls les exposants lui manquent. Ces documents posent
+ * leur texte à une trentaine d'endroits chacun : une conversion à chaque appel
+ * en oubliait un, la police n'en oublie aucun. Elle vivait dans
+ * `src/lib/texte-pdf.ts` jusqu'à la revue du 20 décembre 2026 : une règle pure
+ * n'y modifie pas un objet de `pdf-lib`.
+ */
+export function policeSansExposants(police: PDFFont): PDFFont {
+  const encoder = police.encodeText.bind(police);
+  const mesurer = police.widthOfTextAtSize.bind(police);
+  police.encodeText = (texte: string) => encoder(exposantsEnLettres(texte));
+  police.widthOfTextAtSize = (texte: string, taille: number) => mesurer(exposantsEnLettres(texte), taille);
+  return police;
+}

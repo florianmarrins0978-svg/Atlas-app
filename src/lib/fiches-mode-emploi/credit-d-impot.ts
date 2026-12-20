@@ -87,7 +87,7 @@ export const FICHES_CREDIT_IMPOT: FicheModeEmploi[] = [
   {
     id: "credit-impot-attestations",
     ecran: "Terminés",
-    ou: "« Terminés » dans la barre du bas, du 1er janvier au 31 mars",
+    ou: "« Terminés » dans la barre du bas, du 1ᵉʳ janvier au 31 mars",
     intitule: "Envoyer à ses clients leur attestation fiscale de l'année",
     motsCles: ["attestation", "attestations", "fiscale", "fiscales", "impots", "janvier", "annuelle", "credit", "mars", "envoyer"],
     geste:

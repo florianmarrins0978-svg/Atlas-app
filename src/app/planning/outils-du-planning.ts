@@ -1,5 +1,4 @@
-import { creneauxPoses, dureeConnue, type Creneau } from "@/lib/disponibilites";
-import { ditLaDuree } from "@/lib/planning-jour";
+import { creneauxPoses, dureeConnue, libelleDuree, type Creneau } from "@/lib/disponibilites";
 import type { ChantierPlanning } from "./types-du-planning";
 
 /**
@@ -28,15 +27,14 @@ export function creneauxDe(c: ChantierPlanning) {
 
 export function ditCeQuIlOccupe(c: ChantierPlanning): string {
   const poses = creneauxDe(c).length;
-  if (poses > 0) return ditLaDuree(poses);
+  // **La durée du chantier, jamais ce qui se voit ce jour-là** (sa demande du
+  // 22 août 2026, planche 86) : compter les demi-journées visibles ferait
+  // annoncer « une journée » à un chantier de trois jours.
+  if (poses > 0) return libelleDuree(poses);
   // **Une durée inconnue se dit** (8 décembre 2026) : le tiroir écrivait la
   // journée par défaut, puis toucher le nom ouvrait des cases vides. La liste
   // de la carte dit déjà « Sans durée » (`ditLaDureeDeLaLigne`).
   const connue = dureeConnue(c);
-  return connue === null ? "sans durée" : ditLaDuree(connue);
+  return connue === null ? "sans durée" : libelleDuree(connue);
 }
 
-/** « 21 septembre » : le jour où le lien est mort, comme il le dirait. */
-export function jourEnLettres(d: Date | string): string {
-  return new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
-}

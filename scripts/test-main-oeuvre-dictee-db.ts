@@ -495,6 +495,52 @@ async function main() {
     assert.ok(p.explication.donneesManquantes.some((m) => /partenaire/.test(m)), JSON.stringify(p.explication.donneesManquantes));
   });
 
+  // **Son cas, par la dictée — 16 décembre 2026.** La feuille du devis comptait
+  // déjà ses gars et sa marge ; la carte « Avant de chiffrer » ne les avait
+  // pas, et sa réponse les perdait en route : un partenaire sans marge
+  // enregistrée arrivait à chiffrer, et deux hommes en valaient un.
+  await test("son cas par la dictée : 350 € la journée, 2 jours, 2 hommes, 20 % tapés font 4 jours à 420 €", async () => {
+    const A = await sonEntreprise("partenaire-gars-marge");
+    const societe = await creerSociete(A, "partenaire", "Paysages Leroy");
+    const journee = await ajouterPrixAchat(A, societe.id, { nom: "Ouvrier paysagiste", unite: "journée", prixHt: "350", source: "essai" });
+    const c = await chantierDicte(A, {
+      prestations: [{ ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" }],
+      dureePrevue: "2 jours",
+      tailleEquipe: "2 hommes",
+    });
+    await repondre(A, c.id, {
+      mode: "ligne",
+      parts: {},
+      retires: [],
+      partenaire: { prixId: journee.id, quantite: 2, hommes: 2, margeTapee: "20" },
+    });
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    const mo = p.lignes.find((l) => l.mainDoeuvre);
+    assert.deepEqual(
+      mo && [Number(mo.montant), mo.quantite, mo.unite],
+      [1680, "4", "journée"],
+      `2 hommes × 2 jours × 350 € × 1,20 : ${JSON.stringify(p.lignes)}`
+    );
+    assert.ok(
+      p.explication.calcul.some((x) => /Paysages Leroy/.test(x.detail) && /2 hommes × 2 jours × 350\s€, plus 20\s%/.test(x.detail)),
+      JSON.stringify(p.explication.calcul)
+    );
+  });
+
+  await test("une marge tapée qui ne se lit pas ne chiffre rien : la main d'œuvre arrive à chiffrer, et la phrase le dit", async () => {
+    const A = await sonEntreprise("partenaire-marge-illisible");
+    const { journee } = await sesPartenaires(A);
+    const c = await chantierDicte(A, {
+      prestations: [{ ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" }],
+      dureePrevue: "2 jours",
+      tailleEquipe: "2 hommes",
+    });
+    await repondre(A, c.id, { mode: "ligne", parts: {}, retires: [], partenaire: { prixId: journee.id, quantite: 2, margeTapee: "beaucoup" } });
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    assert.deepEqual(p.lignes.map((l) => l.montant), [null, "300.00"], JSON.stringify(p.lignes));
+    assert.ok(p.explication.donneesManquantes.some((m) => /marge/i.test(m)), JSON.stringify(p.explication.donneesManquantes));
+  });
+
   // **« dont main d'œuvre HT » voit la main d'œuvre DICTÉE** (2 novembre 2026).
   // La préparation du devis écrivait la ligne « Main d'œuvre : … » sans son
   // drapeau, et les parts réparties fondues dans le prix de chaque travail :
@@ -643,6 +689,103 @@ async function main() {
     const second = await appliquerPropositionPrix(A, c.id);
     assert.equal(second.succes, false, "rien n'est écrit deux fois");
     assert.ok(!second.succes && second.dejaAuDetail, "le second appui se sait déjà au devis");
+  });
+
+  // **Trouvé le 19 décembre 2026, en cherchant un cas de test** : la durée se
+  // lisait au chiffrage par un lecteur à lui, qui ne gardait que l'entier.
+  // « une demi-journée » comptait une journée entière de main d'œuvre, « une
+  // journée et demie » (ce que la molette de la fiche écrit) une seule.
+  await test("« une journée et demie » à un homme : 1,5 jour de main d'œuvre, pas 1", async () => {
+    const A = await sonEntreprise("jour-et-demi");
+    const c = await chantierDicte(A, {
+      prestations: [
+        { ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" },
+        { ...base, libelle: "Taille de cohabitation avec la maison" },
+      ],
+      dureePrevue: "une journée et demie",
+      tailleEquipe: "1 homme",
+    });
+    const { question } = await questionMainOeuvre(A, c.id);
+    assert.equal(Number(question!.mainOeuvre!.total), 600, "1,5 jour × 400 €");
+    assert.match(question!.mainOeuvre!.detail, /^1 homme pendant 1,5 jour, /);
+  });
+
+  await test("« une demi-journée » à deux hommes : une journée de main d'œuvre, pas deux", async () => {
+    const A = await sonEntreprise("demi-journee");
+    const c = await chantierDicte(A, {
+      prestations: [
+        { ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" },
+        { ...base, libelle: "Taille de cohabitation avec la maison" },
+      ],
+      dureePrevue: "une demi-journée",
+      tailleEquipe: "2 hommes",
+    });
+    const { question } = await questionMainOeuvre(A, c.id);
+    assert.equal(Number(question!.mainOeuvre!.total), 400, "0,5 jour × 2 hommes × 400 €");
+  });
+
+  // La quantité d'une ligne chiffrée par ses prix d'achat passait par le même
+  // lecteur (`completerParSesAchats`) : « 2,5 m³ » devenait 2.
+  await test("2,5 m³ de terre achetés 30 € le m³, plus 20 % : 90 €, et la quantité dictée reste 2,5", async () => {
+    const A = await sonEntreprise("quantite");
+    await reglerMarge(A, "materiel", "1.20");
+    const fournisseur = await creerSociete(A, "fournisseur", "Terres du Val");
+    await ajouterPrixAchat(A, fournisseur.id, { nom: "Terre végétale", unite: "m3", prixHt: "30", source: "essai" });
+    const c = await chantierDicte(A, {
+      prestations: [{ ...base, libelle: "Terre végétale", quantite: "2,5", unite: "m3" }],
+    });
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    const terre = p.lignes.find((l) => /Terre végétale/.test(l.libelle));
+    assert.ok(terre, JSON.stringify(p.lignes));
+    assert.equal(Number(terre!.montant), 90, JSON.stringify(terre));
+    assert.equal(Number(terre!.quantite), 2.5, JSON.stringify(terre));
+  });
+
+  // Les nombres dits en lettres : chaque lecteur avait sa table, arrêtée à
+  // trois ou à dix, et le chiffrage prenait le plus petit mot trouvé plutôt
+  // que le premier dit (19 décembre 2026).
+  await test("« deux hommes et un apprenti » pendant un jour : deux hommes, pas un", async () => {
+    const A = await sonEntreprise("equipe-en-mots");
+    const c = await chantierDicte(A, {
+      prestations: [
+        { ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" },
+        { ...base, libelle: "Taille de cohabitation avec la maison" },
+      ],
+      dureePrevue: "1 jour",
+      tailleEquipe: "deux hommes et un apprenti",
+    });
+    const { question } = await questionMainOeuvre(A, c.id);
+    assert.equal(Number(question!.mainOeuvre!.total), 800, "1 jour × 2 hommes × 400 €");
+    assert.match(question!.mainOeuvre!.detail, /^2 hommes pendant 1 jour, /);
+  });
+
+  await test("« douze jours » à un homme : douze jours de main d'œuvre", async () => {
+    const A = await sonEntreprise("douze-jours");
+    const c = await chantierDicte(A, {
+      prestations: [
+        { ...base, libelle: "Taille de haie de laurier", nature: "haie", quantite: "20", unite: "ml" },
+        { ...base, libelle: "Taille de cohabitation avec la maison" },
+      ],
+      dureePrevue: "douze jours",
+      tailleEquipe: "1 homme",
+    });
+    const { question } = await questionMainOeuvre(A, c.id);
+    assert.equal(Number(question!.mainOeuvre!.total), 4800, "12 jours × 400 €");
+  });
+
+  await test("« Quatre sacs de ciment » achetés 8 € le sac, plus 25 % : 40 €, quatre sacs", async () => {
+    const A = await sonEntreprise("quatre-sacs");
+    await reglerMarge(A, "materiel", "1.25");
+    const fournisseur = await creerSociete(A, "fournisseur", "Négoce du Val");
+    await ajouterPrixAchat(A, fournisseur.id, { nom: "Sac de ciment", unite: "u", prixHt: "8", source: "essai" });
+    // Dans le matériel, là où la dictée le range : son libellé est sa seule
+    // quantité (`completerParSesAchats`). Une ligne de travail porte la sienne.
+    const c = await chantierDicte(A, { materiel: [{ ...base, libelle: "Quatre sacs de ciment" }] });
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    const ciment = p.lignes.find((l) => /ciment/i.test(l.libelle));
+    assert.ok(ciment, JSON.stringify(p.lignes));
+    assert.equal(Number(ciment!.montant), 40, JSON.stringify(ciment));
+    assert.equal(Number(ciment!.quantite), 4, JSON.stringify(ciment));
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

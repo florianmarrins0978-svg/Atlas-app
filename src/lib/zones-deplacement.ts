@@ -22,6 +22,8 @@ import type { JourIso, Moment } from "@/lib/disponibilites";
 import { distanceOiseauKm } from "@/lib/appariement-demi-journees";
 import { momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
 import { compteTravaille } from "@/lib/nature-absence";
+import { adresseEnParties } from "@/lib/adresses";
+import { jourLisibleCourt } from "@/lib/mois";
 
 export const CONVENTIONS = ["aucune", "paysage", "batiment"] as const;
 export type Convention = (typeof CONVENTIONS)[number];
@@ -412,17 +414,13 @@ export function oklchEnRgb(L: number, C: number, h: number): string {
  */
 export function villeDeLAdresse(adresse: string | null): { ville: string; rue: string | null } {
   if (!adresse) return { ville: "Adresse non écrite", rue: null };
-  const m = adresse.match(/^(.*?)[,\s]*\b(\d{5})\s+([^,]+?)\s*(?:,\s*France)?\s*$/i);
-  if (!m) return { ville: adresse.trim(), rue: null };
-  const rue = m[1].replace(/[,\s]+$/, "").trim();
-  return { ville: `${m[2]} ${m[3]}`, rue: rue || null };
+  // La coupe est celle de toute adresse (`adresseEnParties`) : la copie d'ici
+  // gardait « France » dans la ville quand il suivait un retour à la ligne.
+  const parties = adresseEnParties(adresse);
+  if (!parties) return { ville: adresse.trim(), rue: null };
+  return { ville: `${parties.codePostal} ${parties.ville}`, rue: parties.ligne || null };
 }
 
-/** « Mercredi 4 novembre » : la date telle qu'il la cherche dans sa tête. */
-export function jourEnClair(jour: JourIso): string {
-  const t = new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
 
 /**
  * « Mercredi 4 novembre, Les Landes, adresse non située » : ce qui lui dit
@@ -430,5 +428,5 @@ export function jourEnClair(jour: JourIso): string {
  */
 export function phraseDuJourSansZone(p: JourPlace): string {
   const lieu = p.chantier ? (p.chantier.adresse ?? p.chantier.nom) : null;
-  return [jourEnClair(p.jour), lieu, p.raison].filter(Boolean).join(", ");
+  return [jourLisibleCourt(p.jour), lieu, p.raison].filter(Boolean).join(", ");
 }

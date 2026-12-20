@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
 import type { Categorie } from "@/lib/pour-mon-comptable";
@@ -64,7 +63,6 @@ export default function Releve({
   factures: Facture[];
   choix: Record<"sortie" | "entree", ChoixDeCategorie[]>;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [filtre, setFiltre] = useState<Filtre>("tout");
   const [ouverte, setOuverte] = useState<LigneAffichee | null>(null);
@@ -85,7 +83,6 @@ export default function Releve({
         return;
       }
       setRangee(null);
-      router.refresh();
     });
   }
   function defaire(l: LigneAffichee) {
@@ -97,7 +94,6 @@ export default function Releve({
         return;
       }
       setOuverte(null);
-      router.refresh();
     });
   }
 

@@ -3,6 +3,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { demandesEnvoyees, devisRecus, margesAchat, prixAchat, societesAchat, type LigneDemandeEnvoyee } from "../db/schema";
 import type { Ctx } from "./context";
 import type { PrixAchatCandidat, RubriqueAchat } from "@/lib/prix-achat";
+import { jourNumerique } from "@/lib/jour";
 
 /**
  * Ses fournisseurs et ses partenaires (migration 0132). Les règles — la marge
@@ -194,9 +195,10 @@ export async function prixDeLaSociete(ctx: Ctx, societeId: string): Promise<Prix
 }
 
 /**
- * Un prix qu'une facture remplace : l'ancien se retire et le nouveau garde sa
- * trace (`prixAvant`), **dans la même transaction**. Les deux à part laisseraient,
- * sur une coupure, deux prix pour la même pièce, ou plus aucun.
+ * Un prix qu'un devis ou une facture remplace : l'ancien se retire et le
+ * nouveau garde sa trace (`prixAvant`), **dans la même transaction**. Les deux
+ * à part laisseraient, sur une coupure, deux prix pour la même pièce, ou plus
+ * aucun.
  */
 export async function remplacerPrixAchat(
   ctx: Ctx,
@@ -239,8 +241,6 @@ export async function enregistrerDemande(
   });
 }
 
-const jourFrancais = (iso: string) => iso.split("-").reverse().join("/");
-
 /** Tous ses prix d'achat, prêts à être rapprochés d'une ligne dictée. */
 export async function prixAchatCandidats(ctx: Ctx): Promise<PrixAchatCandidat[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -254,7 +254,7 @@ export async function prixAchatCandidats(ctx: Ctx): Promise<PrixAchatCandidat[]>
       nom: p.nom,
       unite: p.unite,
       prixHt: p.prixHt,
-      releveLe: jourFrancais(p.releveLe),
+      releveLe: jourNumerique(p.releveLe),
       societeNom: s.nom,
       rubrique: s.rubrique,
       margePropre: s.marge,

@@ -5,6 +5,7 @@ import { estProprietaire } from "@/server/autorisation";
 import { getDevisRecu } from "@/server/repositories/fournisseurs-partenaires";
 import { lireObjet } from "@/server/storage";
 import { typeDuFichierRecu } from "@/lib/devis-fournisseur-lu";
+import { enTetesDeRemise } from "@/lib/remise-de-fichier";
 
 /**
  * Ouvrir un devis ou une facture reçus — sa photo, son PDF ou son tableur,
@@ -27,13 +28,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!devis || !type) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const contenu = await lireObjet(devis.fichierCle);
-  // Un en-tête HTTP ne porte que de l'ASCII : « Facture d'octobre » y perd ses
-  // accents plutôt que de faire tomber la réponse.
-  const nomJoint = `${devis.nom.normalize("NFD").replace(/[^A-Za-z0-9 ._-]/g, "").trim() || "document"}${devis.fichierCle.slice(devis.fichierCle.lastIndexOf("."))}`;
+  // Le nom passe par la règle de toutes les remises (`enTetesDeRemise`) : elle
+  // seule le rend en ASCII sans faire tomber la réponse. Jusqu'au 20 décembre
+  // 2026, cette route le dégradait à sa façon et perdait ses accents.
+  const nom = `${devis.nom.trim() || "document"}${devis.fichierCle.slice(devis.fichierCle.lastIndexOf("."))}`;
   return new NextResponse(new Uint8Array(contenu), {
     headers: {
-      "Content-Type": type.type,
-      "Content-Disposition": type.joint ? `attachment; filename="${nomJoint}"` : "inline",
+      ...enTetesDeRemise({ telecharger: type.joint, nom, type: type.type }),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

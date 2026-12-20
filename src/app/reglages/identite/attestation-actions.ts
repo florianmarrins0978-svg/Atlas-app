@@ -3,7 +3,7 @@
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
-import { refusDeLAttestation } from "@/lib/attestation-decennale";
+import { ATTESTATION_MAX_PAGES, refusDeLAttestation } from "@/lib/attestation-decennale";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -13,6 +13,7 @@ import { lireAttestation } from "@/server/ai/services/lire-attestation";
 import { remarquesSurLAttestation, type AttestationLue } from "@/lib/attestation-lue";
 import { jourIso } from "@/lib/jour";
 import { getEntreprise } from "@/server/repositories/entreprises";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * DÉPOSER L'ATTESTATION DÉCENNALE — son choix A du 5 octobre 2026
@@ -50,7 +51,7 @@ export async function deposerAttestationAction(
     let lus: Buffer;
     if (mime === "application/pdf") {
       const octets = new Uint8Array(await fichier.arrayBuffer());
-      const refusPdf = await refusDuPdfDepose(octets);
+      const refusPdf = await refusDuPdfDepose(octets, ATTESTATION_MAX_PAGES);
       if (refusPdf) return { ok: false, raison: refusPdf };
       lus = Buffer.from(octets);
       const objet = await enregistrerObjet(dossier, lus, ".pdf", mime);
@@ -77,6 +78,7 @@ export async function deposerAttestationAction(
       });
     }
     await mettreAJourEntreprise(ctx, { attestationDecennale: { ...rangee, lue } });
+    declarerLEcriture();
     const entreprise = await getEntreprise(ctx);
     const remarques = remarquesSurLAttestation(lue, entreprise?.assureurDecennale, jourIso(new Date()));
     return { ok: true, remarques: remarques.map((r) => r.libelle) };
@@ -98,6 +100,7 @@ export async function retirerAttestationAction(): Promise<{ ok: true } | { ok: f
   }
   try {
     await mettreAJourEntreprise(ctx, { attestationDecennale: null });
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     logger.error("Retrait de l'attestation décennale impossible", {

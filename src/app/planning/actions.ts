@@ -20,7 +20,8 @@ import {
 import type { JourIso, Moment } from "@/lib/disponibilites";
 import { resumeDesCreneaux, type MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
-import { estUnDemiValide, estUnJourValide } from "@/lib/planning-jour";
+import { estUnDemiValide } from "@/lib/planning-jour";
+import { estUnJourValide } from "@/lib/jour";
 // (le départ se dit avec le vocabulaire de la base : `Moment`)
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
 import {
@@ -53,6 +54,7 @@ import {
 import type { AccordAuPlanning, DecisionDAccord } from "@/lib/accord-avant-le-delai";
 import { originePublique } from "@/server/origine-publique";
 import { headers } from "next/headers";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * LES ACTIONS DU PLANNING.
@@ -217,6 +219,7 @@ export async function poserALaPlaceAction(
     };
   }
   await porterChantierDansAgenda(ctx, chantierId);
+  declarerLEcriture();
   return {
     succes: true,
     etat: { ...r.pose, creneaux: await creneauxApres(ctx, chantierId) },
@@ -263,6 +266,7 @@ export async function relireLeDevisExpireAction(
   if (!(await envoiExpire(ctx, chantierId))) return { succes: false, erreur: PLUS_EXPIRE };
   await getOuCreerDevisBrouillon(ctx, chantierId);
   await proposerLaGrilleDuJour(ctx, chantierId);
+  declarerLEcriture();
   return { succes: true };
 }
 
@@ -290,6 +294,7 @@ export async function relancerLeDevisExpireAction(
     const client = await getClient(ctx, chantier.clientId);
     if (client && !client.canalCommunication) {
       await mettreAJourClient(ctx, chantier.clientId, { canalCommunication: expire.canal });
+      declarerLEcriture();
     }
   }
 
@@ -333,7 +338,10 @@ export async function basculerEquipeAction(
   const etat = await basculerEquipeDuChantier(ctx, chantierId, demi, rangEquipe, jour as JourIso | undefined);
   // L'agenda extérieur porte le nom de l'équipe dans l'intitulé : sans ce
   // report, son téléphone garderait l'ancienne.
-  if (etat) await porterChantierDansAgenda(ctx, chantierId);
+  if (etat) {
+    await porterChantierDansAgenda(ctx, chantierId);
+    declarerLEcriture();
+  }
   return etat;
 }
 
@@ -384,6 +392,7 @@ export async function poserLesMoitiesAction(
   if ("succes" in r) return r;
   if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
+  declarerLEcriture();
   const debut = resumeDesCreneaux(r.creneaux);
   const creneaux = r.creneaux.map((c) => ({ jour: c.jour, moment: c.moment }));
   return {
@@ -445,6 +454,7 @@ export async function deplacerCeQueLeJourPorteAction(
   // envoie chercher au mauvais endroit (`AGENTS.md`).
   if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
+  declarerLEcriture();
   const creneaux = await creneauxApres(ctx, chantierId);
   return {
     succes: true,
@@ -476,9 +486,11 @@ export async function continuerSansAccordAction(
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "poser ce chantier sans l'accord du client");
   await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier sans l'accord du client");
-  return (await continuerSansAccord(ctx, chantierId))
-    ? { succes: true }
-    : { succes: false, erreur: "Votre client a déjà répondu. Rechargez la page." };
+  if (!(await continuerSansAccord(ctx, chantierId))) {
+    return { succes: false, erreur: "Votre client a déjà répondu. Rechargez la page." };
+  }
+  declarerLEcriture();
+  return { succes: true };
 }
 
 /**
@@ -497,6 +509,7 @@ export async function ecrireNoteChantierAction(
   await exigerChantierDansSaPortee(ctx, chantierId, "écrire le pense-bête de ce chantier");
   const row = await ecrireNoteChantier(ctx, chantierId, note);
   if (!row) return { succes: false, erreur: "Ce chantier n'existe plus." };
+  declarerLEcriture();
   return { succes: true, note: row.note };
 }
 
@@ -509,7 +522,9 @@ export async function ajouterTravailAction(chantierId: string, libelle: string):
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "écrire les travaux de ce chantier");
   await exigerChantierDansSaPortee(ctx, chantierId, "écrire les travaux de ce chantier");
-  return ajouterTravailALaMain(ctx, chantierId, libelle);
+  const r = await ajouterTravailALaMain(ctx, chantierId, libelle);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 export async function enleverTravailAction(
@@ -521,7 +536,9 @@ export async function enleverTravailAction(
   await exigerEcritureSurLePlanning(ctx, "écrire les travaux de ce chantier");
   await exigerChantierDansSaPortee(ctx, chantierId, "écrire les travaux de ce chantier");
   if (!Number.isInteger(rang) || rang < 0) return { ok: false, raison: "Ce travail n'existe plus." };
-  return enleverTravailALaMain(ctx, chantierId, rang, libelle);
+  const r = await enleverTravailALaMain(ctx, chantierId, rang, libelle);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 /**
@@ -558,6 +575,7 @@ export async function deplanifierChantierAction(
   // déplanifié resterait dans son téléphone pour toujours — et il se fierait à
   // un agenda qui ment.
   await porterChantierDansAgenda(ctx, chantierId);
+  declarerLEcriture();
   return { succes: true };
 }
 
@@ -579,6 +597,7 @@ export async function supprimerChantierAction(chantierId: string): Promise<Resul
     // Supprimé ici, donc supprimé là-bas. `porterChantierDansAgenda` ne trouve
     // plus le chantier et retire ce qu'Atlas avait posé.
     await porterChantierDansAgenda(ctx, chantierId);
+    declarerLEcriture();
     return { succes: true };
   } catch (e) {
     if (e instanceof SuppressionChantierRefusee) {
@@ -730,6 +749,7 @@ export async function poserUnClientAction(
   // **Le geste de poser vit une seule fois** (`poserLeClientSurLeJour`) : la
   // fiche d'un client le reprend pour l'hivernage (« Le prévoir »).
   const chantier = await poserLeClientSurLeJour(ctx, client, jour, quand);
+  declarerLEcriture();
 
   // **On relit par la requête du planning**, plutôt que de fabriquer la ligne :
   // elle porte une quinzaine de champs — l'adresse, le dernier envoi, les
@@ -806,6 +826,7 @@ export async function poserDuTempsAction(
     demi: quand === "apres_midi" ? "apres_midi" : "matin",
   });
   await porterChantierDansAgenda(ctx, chantier.id);
+  declarerLEcriture();
 
   const ligne = (await listerChantiersPourPlanning(ctx)).find((c) => c.id === chantier.id);
   if (!ligne) {

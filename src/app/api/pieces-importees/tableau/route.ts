@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { CorpsTropGros, formDataBornee } from "@/server/corps-borne";
 import { patronQuiImporte } from "@/server/import/garde";
 import { grilleDuFichier } from "@/server/import/lire-tableau";
@@ -83,7 +82,6 @@ export async function POST(requete: Request) {
 
   try {
     const bilan = await rangerTableau(ctx, fichier.name, plan.clients);
-    revalidatePath("/clients");
     return NextResponse.json({ ok: true, ...bilan, sansNom: plan.sansNom, aPart: plan.aPart });
   } catch (err) {
     logger.error("Rangement d'un tableau impossible", { erreur: err instanceof Error ? err.message : String(err) });

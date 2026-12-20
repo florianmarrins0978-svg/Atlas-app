@@ -1,4 +1,5 @@
-// Fige le VRAI écran « Travaux en plus » de la facture pour la planche « Lier
+// Fige le VRAI écran des lignes de la facture (« Travaux en plus » jusqu'au
+// 17 décembre 2026, « Facture » depuis, sa réponse) pour la planche « Lier
 // en un forfait, sur la facture ». Sa demande du 11 décembre 2026 : *« on a
 // fait une planche pour ajouter un bouton forfait pour le devis. Et il faudrait
 // aussi qu'il soit pour les factures »*, puis son « oui » pour lancer l'appli
@@ -77,7 +78,7 @@ if ((await lignes.count()) < TRAVAUX.length) {
     const pu = ligne.locator('input[aria-label^="Prix unitaire"]');
     await pu.click();
     await page.keyboard.type(prix);
-    await page.getByText("Travaux en plus").first().click();
+    await page.locator("h1").first().click(); // le titre de l'écran, quel que soit son mot (« Facture » depuis le 17 décembre 2026)
     await page.waitForTimeout(3000);
   }
   await ouvrirLesTravaux();

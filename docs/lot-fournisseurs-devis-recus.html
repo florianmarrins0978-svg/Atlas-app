@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La partie fournisseurs : devis reçus, prix ajoutés (16 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-partie-fournisseurs--devis-reçus-prix-ajoutés-16-décembre-2026">La partie fournisseurs : devis reçus, prix ajoutés (16 décembre 2026)</h1>
+<p>Sa demande, avec la capture d'un devis reçu affiché entre deux bandes noires : <em>« Corrige-moi la partie fournisseur, le devis s'affiche en noir et je ne peux pas zoomer dessus. Fais-moi une batterie de tests pour la partie fournisseur, simule plusieurs devis, vois si les prix s'ajoutent correctement, vérifie et corrige chaque étape. »</em></p>
+<h2 id="le-soir--ta-réponse-et-ta-question--à-la-racine--">Le soir : ta réponse, et ta question « à la racine ? »</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Tes mots : <em>« Oui un devis avec de nouveaux prix remplace l'ancien. Ne lance pas de batterie. As-tu bien corrigé tous les problèmes à la racine ? »</em></p>
+<h3 id="le-devis-qui-remplace--codé">Le devis qui remplace : codé</h3>
+<p>Un devis plus récent remplace le prix de l'article qu'il change, comme une facture. Avant d'appuyer, tu vois l'ancien prix barré sous le nouveau, et tu peux décocher la ligne d'un vieux devis. Ça vaut sur la fiche du fournisseur, et quand tu déposes un devis depuis la liste puis le ranges chez un fournisseur que tu as déjà. Deux prix du même article ne cohabitent plus, et le chiffrage ne prend plus le vieux parce qu'il est le moins cher. Fichiers : <code>src/app/reglages/fournisseurs/actions.ts</code> (<code>prendreLesLignes</code>), <code>FournisseursPartenaires.tsx</code>.</p>
+<h3 id="à-la-racine--non-pas-tout--deux-corrections-ne-létaient-pas">À la racine ? Non, pas tout : deux corrections ne l'étaient pas</h3>
+<p>Chaque correction relue, avec la question : est-ce que je l'ai réparée là où elle naît, ou là où elle se voyait ?</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Correction</th>
+<th>À la racine ?</th>
+<th>Ce qui a été fait le soir</th>
+</tr></thead><tbody>
+<tr>
+<td>Les bandes noires</td>
+<td><strong>oui</strong>. Elles sont dans ton fichier ; la seule visionneuse des documents reçus les retire à l'écran. Le fichier gardé ne change pas : c'est la preuve de ce que le fournisseur a envoyé</td>
+<td>rien</td>
+</tr>
+<tr>
+<td>Le zoom, la flèche de retour</td>
+<td><strong>oui</strong>. Une seule adresse pour ouvrir un document reçu, celle des factures</td>
+<td>rien</td>
+</tr>
+<tr>
+<td>Le journal de la flèche</td>
+<td><strong>oui</strong>. Corrigé là où il range ses traces</td>
+<td>rien</td>
+</tr>
+<tr>
+<td>La remise, 0,125 €, « € HT », la ligne à 0,00 € lue</td>
+<td><strong>oui</strong>. Corrigé dans la règle qui lit un prix</td>
+<td>rien</td>
+</tr>
+<tr>
+<td><strong>Le prix tapé à la main</strong></td>
+<td><strong>non</strong>. Il passait par une SECONDE règle, qui prenait 0,00 € (le chiffrage l'aurait proposé partout, comme le moins cher) et refusait « 8 € ». Je l'avais laissée en te demandant ton avis : c'était une règle en double, donc une faute, pas un choix</td>
+<td><strong>la seconde règle est supprimée</strong> : un prix tapé, lu, ou le total d'une facture passent tous par la même. Test rouge d'abord (<code>test-prix-achat.ts</code>)</td>
+</tr>
+<tr>
+<td><strong>Le devis PDF de cinq pages</strong></td>
+<td><strong>non</strong>. Le contrôle de tous les PDF avait le plafond d'une attestation (4 pages) comme valeur d'office ; j'avais seulement dit à la fiche du fournisseur de l'ignorer. Tout dépôt neuf aurait repris le piège, et le devis lu pour le plan d'arrosage l'avait déjà</td>
+<td><strong>la valeur d'office est retirée</strong> : chaque dépôt dit son plafond, sinon le code ne compile pas. Le devis de l'arrosage est réparé du même coup. Test rouge d'abord (<code>test-attestation-deposee.ts</code>)</td>
+</tr>
+<tr>
+<td>« Donnez son nom. » sous les devis</td>
+<td><strong>oui</strong>. Le refus est la réponse au dernier geste ; changer de partie efface ce qui appartient à la partie quittée, comme le faisait déjà la lecture d'un devis</td>
+<td>rien</td>
+</tr>
+</tbody></table></div>
+<h3 id="ce-qui-avait-été-dit-et-qui-était-faux">Ce qui avait été dit et qui était faux</h3>
+<ul>
+<li>La première version de ce document disait du PDF de cinq pages « <strong>corrigé</strong> ». Le défaut ne se voyait plus, mais sa cause restait en place.</li>
+<li>Elle disait « le serveur relit chaque prix avec la même règle ». C'était vrai pour un prix lu, <strong>faux pour un prix tapé</strong>.</li>
+</ul>
+<h3 id="ce-qui-na-pas-été-joué-sur-ta-consigne">Ce qui n'a PAS été joué, sur ta consigne</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>joué ici</td>
+<td>types, lint, mémoire du dépôt, et les suites sans base : <code>test-prix-achat.ts</code> 23 sur 23, <code>test-attestation-deposee.ts</code> 8 sur 8, <code>test-devis-fournisseur-lu.ts</code> 19 sur 19, <code>test-facture-hors-atlas-lue.ts</code> 4 sur 4, <code>test-import-tarifs.ts</code>, <code>test-pieces-de-l-assistant.ts</code>, <code>test-journal-de-navigation.ts</code>, <code>test-bandes-d-une-capture.ts</code>, et les gardes (pansement, couches, code mort, tirets, flèches, nom Cause)</td>
+</tr>
+<tr>
+<td><strong>pas joué</strong></td>
+<td>la suite navigateur, dont les étapes du soir sont écrites (le devis qui remplace, le prix tapé à zéro, le dépôt depuis la liste chez un fournisseur que tu as) ; les suites avec base ; la batterie complète</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-est-corrigé-laprès-midi">Ce qui est corrigé (l'après-midi)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le devis s'affiche en noir</td>
+<td><strong>corrigé</strong>. Les bandes sont DANS le fichier : c'est la capture d'écran d'un PDF ouvert dans la visionneuse sombre du téléphone. Cause la montrait telle quelle, dans un cadre de 340 px sous la liste</td>
+<td><code>src/lib/bandes-d-une-capture.ts</code></td>
+</tr>
+<tr>
+<td>On ne peut pas zoomer</td>
+<td><strong>corrigé</strong>. « Voir » ouvre maintenant le devis dans la visionneuse de Cause, comme une facture : deux doigts ou deux touches agrandissent, « Page entière » le rend entier, la flèche ramène à la fiche, sur ses devis</td>
+<td><code>FournisseursPartenaires.tsx</code>, <code>VisionneusePdf.tsx</code></td>
+</tr>
+<tr>
+<td>Le PDF d'un devis</td>
+<td><strong>corrigé</strong>. Il s'ouvrait dans un nouvel onglet ; il s'ouvre dans la même visionneuse</td>
+<td><code>src/lib/visionneuse-pdf.ts</code></td>
+</tr>
+<tr>
+<td>« Donnez son nom. » en rouge sous les devis</td>
+<td><strong>corrigé</strong>. C'était le refus de la partie Prix (« Ajouter ce prix » sans nom), resté affiché en changeant de partie</td>
+<td><code>FournisseursPartenaires.tsx</code></td>
+</tr>
+<tr>
+<td>Revenu d'un second devis, la fiche se rouvrait sur « Prix »</td>
+<td><strong>corrigé, trouvé par les tests</strong>, sur la version construite seulement. Le journal de la flèche gardait deux traces de la même fiche (ouverte, puis passée sur Devis) et revenait à la plus ancienne. Il n'en garde plus qu'une, la dernière ; le planning avait la même pente</td>
+<td><code>src/lib/journal-de-navigation.ts</code></td>
+</tr>
+<tr>
+<td>Un devis PDF de plus de 4 pages</td>
+<td><strong>trouvé par les tests</strong>. Il était refusé avec le message des attestations : « une attestation en tient une ou deux ». Corrigé l'après-midi chez l'appelant seulement, <strong>à la racine le soir</strong> (plus haut)</td>
+<td><code>src/server/pdf/attestation-deposee.ts</code></td>
+</tr>
+<tr>
+<td>Les prix lus sur un devis</td>
+<td><strong>4 défauts corrigés, trouvés par les tests</strong> (ci-dessous)</td>
+<td><code>src/lib/devis-fournisseur-lu.ts</code>, <code>src/lib/import-tarifs.ts</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="les-quatre-défauts-de-prix">Les quatre défauts de prix</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui était lu</th>
+<th>Ce qui s'ajoutait</th>
+<th>Ce qui s'ajoute</th>
+</tr></thead><tbody>
+<tr>
+<td>50,50 € avec 7 % de remise</td>
+<td>46,96 €</td>
+<td><strong>46,97 €</strong> (le calcul passait par des nombres à virgule flottante)</td>
+</tr>
+<tr>
+<td>0,125 € (prix à trois décimales)</td>
+<td>0,12 €</td>
+<td><strong>0,13 €</strong></td>
+</tr>
+<tr>
+<td>une ligne à 0,00 € sur une photo</td>
+<td>un prix à 0,00 €</td>
+<td><strong>écartée</strong>, comptée « à taper »</td>
+</tr>
+<tr>
+<td>« 235,00 € HT » sur une photo</td>
+<td>ligne écartée</td>
+<td><strong>235,00 €</strong></td>
+</tr>
+</tbody></table></div>
+<p>Le serveur relit chaque prix avec la même règle avant de l'écrire : un prix à zéro envoyé par le navigateur est refusé comme il l'aurait été sur le devis. Le prix tapé à la main y passe aussi depuis le soir (plus haut).</p>
+<h3 id="ce-que-fait-la-découpe-et-ce-quelle-ne-fait-pas">Ce que fait la découpe, et ce qu'elle ne fait pas</h3>
+<ul>
+<li>elle ne retire qu'une bande <strong>uniforme et plus sombre que le papier</strong>, d'au moins 2 % du côté : une marge blanche, une photo sur une table, un trait fin restent ;</li>
+<li>si la bande mangerait plus d'un quart de l'image, rien n'est coupé ;</li>
+<li><strong>le fichier gardé n'est jamais modifié</strong> : la découpe ne se fait qu'à l'écran. L'original reste la preuve.</li>
+</ul>
+<h2 id="la-batterie-fournisseurs">La batterie fournisseurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="une-suite-navigateur-neuve--scriptstest-fournisseurs-devis-e2ets">Une suite navigateur neuve : <code>scripts/test-fournisseurs-devis-e2e.ts</code></h3>
+<p>Treize étapes l'après-midi, par tes gestes, sur un écran d'iPhone, puis la base au centime. Les ajouts du soir sont en gras : <strong>écrits, pas encore joués</strong>.</p>
+<ol>
+<li>le fournisseur se crée, sa fiche s'ouvre à son adresse ;</li>
+<li>un devis CSV de six lignes : quatre lues au centime (dont 1 234,56 € écrit « 1 234,56 € HT » et 0,125 € arrondi à 0,13 €), deux annoncées « à taper » (0,00 € et « sur demande ») ; <strong>rien n'est écrit avant son appui</strong> ;</li>
+<li>une ligne décochée : seuls les trois prix cochés arrivent, rattachés à leur devis ;</li>
+<li>la partie Prix les montre ;</li>
+<li>un second devis, <strong>en Excel</strong> : il ajoute ses deux prix sans toucher aux premiers ; <strong>5 bis. un devis révisé : l'engrais passe de 18,90 € à 19,90 €, l'ancien se lit barré, puis il est remplacé en base, pas ajouté à côté ;</strong></li>
+<li>une facture : le prix de l'Albizia passe de 235 € à 249 €, l'ancien se lit barré ; le terreau au même prix ne se barre pas ; rien ne double ;</li>
+<li><strong>sa capture refaite</strong> (même taille, même teinte de bandes) : « Voir » ouvre la visionneuse, le cadre a la forme d'une page A4, les bandes sont parties ;</li>
+<li>deux touches agrandissent, « Page entière » rend la page ;</li>
+<li>la flèche ramène à la fiche, sur Devis ;</li>
+<li>un PDF de cinq pages se garde, et ses cinq pages s'ouvrent ;</li>
+<li>« Donnez son nom. » ne suit plus d'une partie à l'autre ;</li>
+<li>un prix tapé à la main s'ajoute au centime ; <strong>tapé à 0,00 €, il est refusé ; tapé « 8,90 € », il s'ajoute ;</strong></li>
+<li>un devis déposé depuis la liste, sans fournisseur choisi : il crée le fournisseur et ses deux prix ; <strong>un second devis du même négoce, rangé chez lui depuis la liste, montre l'ancien prix barré et le remplace.</strong></li>
+</ol>
+<p><strong>Elle sait échouer</strong> : rouge sur l'ancien code (étape 1), et rouge à l'étape 7 si la découpe saute, à l'étape 11 si le refus n'est plus effacé, à l'étape 10 sur l'ancien plafond de pages.</p>
+<h3 id="les-suites-sans-navigateur">Les suites sans navigateur</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-devis-fournisseur-lu.ts</code></td>
+<td>19 sur 19 (4 cas neufs, rouges avant la correction)</td>
+</tr>
+<tr>
+<td><code>test-import-tarifs.ts</code></td>
+<td>vert (1 cas neuf, rouge avant)</td>
+</tr>
+<tr>
+<td><code>test-bandes-d-une-capture.ts</code> (neuve)</td>
+<td>9 sur 9, vue rouge</td>
+</tr>
+<tr>
+<td><code>test-prix-achat.ts</code></td>
+<td>22 sur 22</td>
+</tr>
+<tr>
+<td><code>test-pieces-de-l-assistant.ts</code></td>
+<td>9 sur 9</td>
+</tr>
+<tr>
+<td><code>test-journal-de-navigation.ts</code></td>
+<td>vert (1 cas neuf, rouge avant : la fiche retouchée)</td>
+</tr>
+<tr>
+<td><code>test-visionneuse-pdf.ts</code></td>
+<td>vert</td>
+</tr>
+<tr>
+<td>types, lint, tirets, flèches, nom Cause, code mort, couches, pansement</td>
+<td>verts</td>
+</tr>
+</tbody></table></div>
+<h3 id="dans-le-lanceur-des-suites-version-construite-comme-la-batterie">Dans le lanceur des suites (version construite, comme la batterie)</h3>
+<p><strong>9 suites sur 9 au vert</strong>, jouées par <code>npm run test:e2e -- --seulement</code> sur la version construite : la suite neuve, les deux suites de tarifs voisines, et les six qui éprouvent la flèche de retour (le journal a changé) : <code>test-retour-page-davant</code>, <code>test-planning-vers-facture</code>, <code>test-fiche-client-un-seul-visage</code>, <code>test-devis-sans-client</code>, <code>test-dicter-dans-le-devis</code>, <code>test-reprise-chantier</code>. Ce n'est pas la batterie.</p>
+<h2 id="ce-qui-na-pas-été-fait-et-pourquoi">Ce qui n'a pas été fait, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie complète</td>
+<td><strong>pas lancée</strong> : le lot touche aux prix, donc niveau 3, et elle attend ton « oui ». Le soir, tu as dit de ne rien lancer : la suite navigateur non plus</td>
+</tr>
+<tr>
+<td>la lecture d'une photo ou d'un PDF par l'IA</td>
+<td><strong>pas vérifiable ici</strong> : ce poste n'a pas de clé. Sur ton espace, la lecture marche comme avant ; seul ce qu'elle rend est mieux relu</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>~~Deux devis du même fournisseur, deux prix~~</td>
+<td><strong>tranché par toi le soir, codé</strong> : le plus récent remplace</td>
+</tr>
+<tr>
+<td>~~« Ajouter ce prix » accepte 0,00 € et refuse « 8 € »~~</td>
+<td><strong>corrigé le soir</strong>, à la racine</td>
+</tr>
+<tr>
+<td>~~Arrosage : devis fournisseur au plafond de 4 pages~~</td>
+<td><strong>corrigé le soir</strong>, avec la racine</td>
+</tr>
+<tr>
+<td><strong>Tes « oui »</strong> : la suite navigateur fournisseurs, puis la batterie complète, puis <code>main</code></td>
+<td><strong>toi</strong></td>
+</tr>
+<tr>
+<td>Dans l'assistant, la photo d'un devis reçu s'ouvre dans la visionneuse des photos, qui ne sait pas zoomer. Elle sert à six écrans (chantier, retours, fiche de sécurité…) : y ajouter le zoom change un geste partout, donc une planche d'abord</td>
+<td>toi, sur planche</td>
+</tr>
+<tr>
+<td>Calendrier de l'école et papiers d'un véhicule : un PDF de plus de 4 pages est refusé avec le message des attestations. Leur plafond est maintenant écrit chez eux, tel qu'il était</td>
+<td>toi : quel plafond pour eux ?</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

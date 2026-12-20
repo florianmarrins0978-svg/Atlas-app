@@ -1,6 +1,7 @@
 import { normaliserPourRecherche } from "../recherche-client";
 import { auMetreLineaire } from "../prix-achat";
 import type { TableDePrix } from "./prix-de-la-liste";
+import { jourNumerique } from "../jour";
 
 /**
  * LES PRIX DES FOURNISSEURS SUR LE PLAN — sa planche du 18 octobre 2026
@@ -87,13 +88,12 @@ export function lesPrixDe(f: FournisseurDuPlan): TableDePrix {
   return table;
 }
 
-const jour = (iso: string) => iso.split("-").reverse().join("/");
 const unitaire = (prixHt: string) =>
   `${Number(prixHt).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 /** « Aqua Plus, 12,40 € pièce, devis du 12/10/2026 » : sous le prix d'une ligne. */
 export function sousLePrix(fournisseur: string, prixHt: string, u: string, releveLe: string): string {
-  return `${fournisseur}, ${unitaire(prixHt)} ${u === "ml" ? "le m" : "pièce"}, devis du ${jour(releveLe)}`;
+  return `${fournisseur}, ${unitaire(prixHt)} ${u === "ml" ? "le m" : "pièce"}, devis du ${jourNumerique(releveLe)}`;
 }
 
 /**
@@ -102,5 +102,5 @@ export function sousLePrix(fournisseur: string, prixHt: string, u: string, relev
  */
 export function datesDesPrix(f: FournisseurDuPlan): string {
   const dates = Object.values(f.prix).map((x) => x.releveLe).sort();
-  return dates.length ? `Prix ${f.nom} du ${jour(dates[0])}. Ils ont pu changer.` : "Aucun prix encore.";
+  return dates.length ? `Prix ${f.nom} du ${jourNumerique(dates[0])}. Ils ont pu changer.` : "Aucun prix encore.";
 }

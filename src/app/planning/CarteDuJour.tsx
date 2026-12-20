@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import { jourIso } from "@/lib/jour";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { enCapitale } from "@/lib/chantier-etat";
+import { enCapitale } from "@/lib/capitale";
 import type { Creneau, JourIso } from "@/lib/disponibilites";
 import type { ChantierPourAbsence } from "@/lib/equipe-absente";
 import { momentDuJour, type MomentDuJour } from "@/lib/absences-equipe";

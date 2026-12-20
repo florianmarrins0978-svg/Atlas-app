@@ -15,6 +15,7 @@ import { lancerNavigateur, ECRAN_DU_PATRON } from "./e2e-browser";
 import { Pool } from "pg";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { jourDuPatron } from "./_jour-e2e";
 import type { Page, BrowserContext } from "playwright";
 
 const DOSSIER = process.argv[2];
@@ -34,11 +35,9 @@ const pool = new Pool({
     process.env.DATABASE_DECOR_URL ?? process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL,
 });
 
-const dans = (n: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
-};
+// Le jour du patron décalé de n jours (`_jour-e2e.ts`) : l'horloge locale
+// puis la coupe en UTC donnaient la veille entre minuit et deux heures.
+const dans = (n: number) => jourDuPatron(-n);
 
 async function poserLeDecor() {
   await pool.query(`DELETE FROM chantiers WHERE nom LIKE $1`, [`${MARQUE}%`]);

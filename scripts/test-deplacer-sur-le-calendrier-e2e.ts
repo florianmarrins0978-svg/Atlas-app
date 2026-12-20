@@ -5,6 +5,7 @@ import { pool } from "../src/server/db/client";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { fermerLeTiroirDuPlanning, ouvrirLeTiroirDuPlanning } from "./_tiroir-planning-e2e";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -665,11 +666,8 @@ async function main() {
   // au chantier — une liste qui divergera au premier ajout. On le rend à
   // « Sans date », ce que fait déjà « Retirer » : les deux jours redeviennent
   // libres pour les suites suivantes.
-  await pool.query("DELETE FROM creneaux_chantier WHERE chantier_id = $1", [chantierId]);
-  await pool.query(
-    "UPDATE chantiers SET date_planifiee = NULL, creneau_debut = NULL WHERE id = $1",
-    [chantierId]
-  );
+  await daterLeChantier(pool, chantierId, null);
+  await pool.query("UPDATE chantiers SET creneau_debut = NULL WHERE id = $1", [chantierId]);
 
   await navigateur.close();
   await pool.end();

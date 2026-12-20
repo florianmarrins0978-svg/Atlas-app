@@ -24,6 +24,7 @@ import { nettoyerBase } from "./_test-db";
 import { creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier, planifierChantier, basculerEquipeDuChantier } from "../src/server/repositories/chantiers";
 import { mettreAJourEntreprise } from "../src/server/repositories/entreprises";
+import { jourDuPatron } from "./_jour-e2e";
 import { listerEquipes, nommerEquipe } from "../src/server/repositories/equipes";
 import { donnerUnAcces, listerAcces, changerLaPortee } from "../src/server/repositories/membres-entreprise";
 import { contextePlanning } from "../src/server/contexte-planning";
@@ -43,9 +44,7 @@ async function essai(nom: string, fn: () => Promise<void>) {
 
 /** Un jour à venir, pour que le chantier tombe dans la fenêtre du planning. */
 function dansHuitJours(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 8);
-  return d.toISOString().slice(0, 10);
+  return jourDuPatron(-8);
 }
 
 async function main() {

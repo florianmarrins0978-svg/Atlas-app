@@ -31,9 +31,7 @@ export default function OuvrirFiche() {
           demarrer(async () => {
             // `ouvrirFicheAction` redirige quand elle réussit : ce qui
             // revient ici est toujours un refus, jamais un succès muet.
-            // Le jour du TÉLÉPHONE, pas celui du serveur : à 23 h, un serveur
-            // à l'heure universelle serait déjà au lendemain.
-            const r = await ouvrirFicheAction(new Date().toLocaleDateString("en-CA"));
+            const r = await ouvrirFicheAction();
             if (r && !r.ok) setPhrase(r.phrase);
           })
         }

@@ -77,7 +77,7 @@ cas("des conditions générales faites de blancs n'impriment rien, comme au PDF"
 cas("le bloc de conditions garde ses phrases, mot pour mot celles du PDF", () => {
   const dira = ceQueLeDevisDira(lireConditions({ acomptePourcent: 30, delaiPaiementJours: 0 }));
   assert.deepEqual(dira.lignes, [
-    "Mode de règlement : 30 % à la commande, solde à réception de la facture.",
+    "Mode de règlement : 30 % à la signature, solde à réception de la facture.",
     "Paiement comptant à la fin des travaux.",
   ]);
 });

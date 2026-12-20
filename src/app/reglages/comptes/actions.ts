@@ -1,14 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { poserNumerosDeCompte, rendreLesNumerosProposes } from "@/server/repositories/entreprises";
 import { estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 
 export type Resultat = { ok: true; numero?: string } | { ok: false; raison: string };
-
-const ECRAN = "/reglages/comptes";
 
 /** Change le numéro d'une catégorie ; `null` le rend à celui de Cause. Le patron seul. */
 export async function poserNumeroAction(cle: string, saisie: string | null): Promise<Resultat> {
@@ -22,7 +20,7 @@ export async function poserNumeroAction(cle: string, saisie: string | null): Pro
   try {
     const r = await poserNumerosDeCompte(ctx, { [cle]: saisie });
     if (!r.ok) return r;
-    revalidatePath(ECRAN);
+    declarerLEcriture();
     return { ok: true, numero: r.numeros[cle] };
   } catch (erreur) {
     // Journalisé AVANT de rendre : un défaut muet se répare à l'aveugle.
@@ -52,7 +50,7 @@ export async function reprendreLesNumerosAction(numeros: Record<string, string>)
   try {
     const r = await poserNumerosDeCompte(ctx, changements);
     if (!r.ok) return r;
-    revalidatePath(ECRAN);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     console.error("[reglages/comptes] reprise des numéros du comptable refusée", erreur);
@@ -70,7 +68,7 @@ export async function rendreLesNumerosAction(): Promise<Resultat> {
   }
   try {
     await rendreLesNumerosProposes(ctx);
-    revalidatePath(ECRAN);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     console.error("[reglages/comptes] retour aux numéros proposés refusé", erreur);

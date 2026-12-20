@@ -586,7 +586,7 @@ export function periodeDeLaFacture(jours: readonly string[], dateTravaux: string
 }
 
 /**
- * « Le 5 novembre 2026, 5 h 30 », ou « 3 passages du 5 au 26 novembre 2026,
+ * « Le 5 novembre 2026, 5 h 30 », ou « 3 passages du 5 novembre au 26 novembre 2026,
  * 12 h 30 en tout » : la date et la durée que le client lira chez l'Urssaf,
  * tous intervenants comptés. `null` sans heures : rien ne s'invente.
  */

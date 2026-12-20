@@ -5,9 +5,9 @@ import { initialesDuClient } from "@/lib/ligne-du-client";
 import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
-import { jourCourt } from "@/lib/documents-du-client";
 import { enEuros } from "@/lib/euros";
-import { dateCitee } from "@/lib/mois";
+import { dateAbregee, jourDeLettre } from "@/lib/jour";
+import { nombreAccorde } from "@/lib/accord";
 import {
   CHAMPS_DU_TABLEAU,
   chantierDeLaLigne,
@@ -136,7 +136,7 @@ export default function ImporterTableau({
     ? decision.manque
     : plan && !plan.ok
       ? `Vérifiez ${plan.adresses} adresse${plan.adresses > 1 ? "s" : ""}`
-      : `Ranger ${nombre(aRanger)} document${aRanger > 1 ? "s" : ""}`;
+      : `Ranger ${nombreAccorde(aRanger, "document", "documents", nombre)}`;
   const peutRanger = decision.ok && !!plan?.ok && aRanger > 0 && envoi.quoi !== "en-cours";
 
   async function ranger() {
@@ -160,7 +160,6 @@ export default function ImporterTableau({
       // « N documents rangés », et « Annuler » : sur sa fiche quand l'import
       // en part, sur Vos clients sinon (`BandeImport`).
       router.push(pourLeClient ? `/clients/${pourLeClient.id}` : "/clients");
-      router.refresh();
       return;
     }
     const corps = new FormData();
@@ -174,7 +173,8 @@ export default function ImporterTableau({
       return;
     }
     if (!r.rangees) {
-      setEnvoi({ quoi: "refus", raison: `Ces ${nombre(r.dejaLa ?? aRanger)} pièces sont déjà dans Cause : rien de nouveau à ranger.` });
+      const deja = r.dejaLa ?? aRanger;
+      setEnvoi({ quoi: "refus", raison: deja > 1 ? `Ces ${nombre(deja)} pièces sont déjà dans Cause : rien de nouveau à ranger.` : "Cette pièce est déjà dans Cause : rien de nouveau à ranger." });
       return;
     }
     // « N documents rangés », et « Annuler », sur Vos clients (`BandeImport`).
@@ -186,6 +186,7 @@ export default function ImporterTableau({
   const sansQuestion = groupes.filter((g) => !g.conflit);
   const montres = sansQuestion.slice(0, MONTRES);
   const autres = sansQuestion.slice(MONTRES);
+  const piecesDesAutres = autres.reduce((t, g) => t + g.lignes.length, 0);
 
   return (
     <section className="mx-[26px] mt-[10px] pb-[110px]" data-atlas="import-tableau">
@@ -193,10 +194,10 @@ export default function ImporterTableau({
         {lot.quoi === "pdf" ? lot.nom : lot.fichier.name}
       </p>
       <p className="mt-[6px] text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-        {/* Ce qu'un rangement a laissé revient ici : parfois un seul document. */}
+        {/* Ce qu'un rangement a laissé revient ici : parfois un seul document, ou un tableau d'une seule ligne (« 1 lignes lues », la revue des oublis du 19 décembre 2026). */}
         {lot.quoi === "pdf"
-          ? `${nombre(lot.pieces.length)} document${lot.pieces.length > 1 ? "s" : ""} lu${lot.pieces.length > 1 ? "s" : ""}`
-          : `${nombre(grille.length - 1)} lignes lues`}
+          ? nombreAccorde(lot.pieces.length, "document lu", "documents lus", nombre)
+          : nombreAccorde(grille.length - 1, "ligne lue", "lignes lues", nombre)}
       </p>
 
       {!lecture && (
@@ -281,7 +282,7 @@ export default function ImporterTableau({
                   key={o}
                   premier={rang === 0}
                   pris={ordreDate === o}
-                  titre={dateCitee(jourDuTableau(exempleDate, o)!)}
+                  titre={jourDeLettre(jourDuTableau(exempleDate, o)!)}
                   onClick={() => setOrdreDate(o)}
                 />
               ))}
@@ -305,7 +306,7 @@ export default function ImporterTableau({
                     {p.nomLu ?? "Nom illisible"}
                   </span>
                   <span className="block text-[13.5px]" style={{ color: colors.inkSoft }}>
-                    {[p.numero ? `n° ${p.numero}` : null, p.jour ? jourCourt(p.jour) : null, p.montantTtc ? enEuros(p.montantTtc) : null].filter(Boolean).join(", ") || "Rien de lu"}
+                    {[p.numero ? `n° ${p.numero}` : null, p.jour ? dateAbregee(p.jour) : null, p.montantTtc ? enEuros(p.montantTtc) : null].filter(Boolean).join(", ") || "Rien de lu"}
                   </span>
                 </span>
                 <span className="flex gap-2" role="radiogroup" aria-label="Devis ou facture">
@@ -367,7 +368,7 @@ export default function ImporterTableau({
           </div>
           {autres.length > 0 && (
             <p className="mt-[14px] text-[14.5px]" style={{ color: colors.inkSoft }}>
-              Et {nombre(autres.length)} autres clients, {nombre(autres.reduce((t, g) => t + g.lignes.length, 0))} pièces.
+              Et {nombreAccorde(autres.length, "autre client", "autres clients", nombre)}, {nombreAccorde(piecesDesAutres, "pièce", "pièces", nombre)}.
             </p>
           )}
           {plan?.ok && plan.aPart > 0 && (
@@ -650,7 +651,7 @@ function ClientLu({ groupe: g, premier, choisir }: { groupe: Groupe; premier: bo
 
 function PieceLue({ ligne: l, chantier }: { ligne: LigneLue; chantier: string | null }) {
   const ref = `${l.genre === "facture" ? "Facture" : "Devis"}${l.numero ? ` n° ${l.numero}` : ""}`;
-  const quand = l.jour ? jourCourt(l.jour) : "Sans date";
+  const quand = l.jour ? dateAbregee(l.jour) : "Sans date";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-[10px] py-[7px]" data-atlas="piece-lue">
       <span className="text-[16px] leading-[1.3]" style={{ fontFamily: font.display, fontVariantNumeric: "lining-nums" }}>

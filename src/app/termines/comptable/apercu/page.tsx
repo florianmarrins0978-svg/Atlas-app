@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font, spacing } from "@/lib/design-tokens";
-import { jourComplet } from "@/lib/pour-mon-comptable";
 import { adresseDuPdfDeLApercu, demandeDApercu } from "@/lib/apercu-du-dossier";
 import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
@@ -11,6 +10,7 @@ import { garderLaPage } from "@/server/garde-page";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { composerLeDossier } from "@/server/dossier-comptable";
 import ApercuDuDossier from "./ApercuDuDossier";
+import { periodeDuDossier } from "@/lib/acces-comptable";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +35,7 @@ export default async function PageApercuDuDossier({ searchParams }: { searchPara
       <div className="pb-16">
         <EnTeteEcran
           surtitre="Aperçu du dossier"
-          titre={r.ok ? `Du ${jourComplet(r.dossier.du)} au ${jourComplet(r.dossier.au)}` : "Pas encore"}
+          titre={r.ok ? periodeDuDossier(r.dossier) : "Pas encore"}
           retour={{ href: "/termines/comptable", libelle: "Retour à Pour mon comptable" }}
         />
         {r.ok ? (

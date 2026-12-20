@@ -19,7 +19,7 @@ import {
   type Observation,
   type ResultatFige,
 } from "@/lib/diagnostic-vegetal";
-import { dateCitee } from "@/lib/mois";
+import { jourDeLettre } from "@/lib/jour";
 import PrendreUnePhoto from "../PrendreUnePhoto";
 import RattacherAUnChantier from "./RattacherAUnChantier";
 import Reessayer from "./Reessayer";
@@ -229,7 +229,7 @@ async function Rendu({
         <p className="mt-[18px] text-[12.5px] leading-[1.55]" style={{ color: colors.muted }} data-atlas="diagnostic-source">
           <span style={{ color: colors.inkSoft }}>{source.organisme}</span>
           {", consultée le "}
-          {dateCitee(source.consulteeLe)}
+          {jourDeLettre(source.consulteeLe)}
         </p>
       )}
 
@@ -530,14 +530,14 @@ async function Details({
               {resultat.details.sources.map((s, i) => (
                 <li key={i} className="mb-[8px] text-[12.5px] leading-[1.5]" style={{ color: colors.inkSoft }}>
                   {s.organisme}, {s.titre}
-                  <span style={{ color: colors.muted }}>, consultée le {dateCitee(s.consulteeLe)}</span>
+                  <span style={{ color: colors.muted }}>, consultée le {jourDeLettre(s.consulteeLe)}</span>
                 </li>
               ))}
             </ul>
           )}
           <p className="mt-[6px] text-[11.5px]" style={{ color: colors.muted }}>
             Fiche version {resultat.details.versionFiche}
-            {resultat.details.sourcesAJourLe ? `, à jour au ${dateCitee(resultat.details.sourcesAJourLe)}` : ""}
+            {resultat.details.sourcesAJourLe ? `, à jour au ${jourDeLettre(resultat.details.sourcesAJourLe)}` : ""}
           </p>
         </div>
 

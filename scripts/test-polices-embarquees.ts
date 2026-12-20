@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PDFDocument, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { TYPOGRAPHIES } from "../src/lib/allure-documents";
 import { genererPdfFacture, type FacturePdfData } from "../src/server/pdf/facture-pdf";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";

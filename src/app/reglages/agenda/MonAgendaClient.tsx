@@ -82,7 +82,10 @@ export default function MonAgendaClient({
     setMotif(null);
     setVolet(v);
   };
-  const recharger = () => window.location.reload();
+  // Chaque geste déclare son écriture (`declarerLEcriture`) : l'écran derrière
+  // la feuille est déjà relu quand elle se referme. Un rechargement entier le
+  // relisait une seconde fois, et effaçait le retour en arrière avec lui.
+  const refermer = () => setVolet(null);
 
   // Relier et rebrancher Google, c'est le même geste : la page d'accord de
   // Google. Sans identifiants, il n'y a pas de page où aller ; le seul geste
@@ -136,9 +139,9 @@ export default function MonAgendaClient({
             <PlageTon ton="rouge">{motif}</PlageTon>
           </div>
         )}
-        {volet === "gerer-google" && <GererGoogle etat={google} recharger={recharger} />}
-        {volet === "gerer-icloud" && <GererApple etat={apple} setMotif={setMotif} recharger={recharger} />}
-        {volet === "relier-icloud" && <RelierApple compteConnu={apple.compte} setMotif={setMotif} recharger={recharger} />}
+        {volet === "gerer-google" && <GererGoogle etat={google} refermer={refermer} />}
+        {volet === "gerer-icloud" && <GererApple etat={apple} setMotif={setMotif} refermer={refermer} />}
+        {volet === "relier-icloud" && <RelierApple compteConnu={apple.compte} setMotif={setMotif} refermer={refermer} />}
         {volet === "identifiants-google" && <IdentifiantsGoogle etat={google} setMotif={setMotif} />}
       </BottomSheet>
     </div>
@@ -199,7 +202,7 @@ function Ligne({
   );
 }
 
-function GererGoogle({ etat, recharger }: { etat: EtatAgenda; recharger: () => void }) {
+function GererGoogle({ etat, refermer }: { etat: EtatAgenda; refermer: () => void }) {
   const [enCours, demarrer] = useTransition();
   return (
     <>
@@ -210,12 +213,12 @@ function GererGoogle({ etat, recharger }: { etat: EtatAgenda; recharger: () => v
           libelle="Lire mon agenda"
           allume={etat.actif}
           enCours={enCours}
-          basculer={() => demarrer(async () => { await basculerAgendaAction(!etat.actif); recharger(); })}
+          basculer={() => demarrer(async () => { await basculerAgendaAction(!etat.actif); refermer(); })}
         />
       </Plage>
       <Debrancher
         phrase="Cause cessera de lire cet agenda."
-        debrancher={() => demarrer(async () => { await debrancherAgendaAction(); recharger(); })}
+        debrancher={() => demarrer(async () => { await debrancherAgendaAction(); refermer(); })}
         enCours={enCours}
       />
     </>
@@ -225,11 +228,11 @@ function GererGoogle({ etat, recharger }: { etat: EtatAgenda; recharger: () => v
 function GererApple({
   etat,
   setMotif,
-  recharger,
+  refermer,
 }: {
   etat: EtatAgendaApple;
   setMotif: (m: string | null) => void;
-  recharger: () => void;
+  refermer: () => void;
 }) {
   const [enCours, demarrer] = useTransition();
   const [agendas, setAgendas] = useState<AgendaProposé[] | null>(null);
@@ -241,7 +244,7 @@ function GererApple({
       if (etat.ecritureActive) {
         const r = await reglerEcritureAppleAction({ active: false });
         if (!r.ok) return setMotif(r.motif);
-        return recharger();
+        return refermer();
       }
       // La liste est redemandée à Apple à chaque ouverture, jamais devinée
       // d'après un état ancien.
@@ -254,7 +257,7 @@ function GererApple({
     demarrer(async () => {
       const r = await reglerEcritureAppleAction({ active: true, calendrier: { href: a.href, nom: a.nom } });
       if (!r.ok) return setMotif(r.motif);
-      recharger();
+      refermer();
     });
 
   const renvoyer = () =>
@@ -275,7 +278,7 @@ function GererApple({
           `Débranché, mais Cause n'a pas pu retirer ses rendez-vous de votre agenda : ${r.restes}. Ils sont à supprimer depuis le Calendrier.`
         );
       }
-      recharger();
+      refermer();
     });
 
   return (
@@ -287,7 +290,7 @@ function GererApple({
           libelle="Lire mon agenda"
           allume={etat.actif}
           enCours={enCours}
-          basculer={() => demarrer(async () => { await basculerAppleAction(!etat.actif); recharger(); })}
+          basculer={() => demarrer(async () => { await basculerAppleAction(!etat.actif); refermer(); })}
         />
         <Interrupteur libelle="Écrire mes chantiers dedans" allume={etat.ecritureActive} enCours={enCours} basculer={ecrire} />
       </Plage>
@@ -361,11 +364,11 @@ function GererApple({
 function RelierApple({
   compteConnu,
   setMotif,
-  recharger,
+  refermer,
 }: {
   compteConnu: string | null;
   setMotif: (m: string | null) => void;
-  recharger: () => void;
+  refermer: () => void;
 }) {
   const [enCours, demarrer] = useTransition();
   const [compte, setCompte] = useState(compteConnu ?? "");
@@ -378,7 +381,7 @@ function RelierApple({
       if (!r.ok) return setMotif(r.motif);
       // Le mot de passe quitte l'écran dès qu'il a servi.
       setMotDePasse("");
-      recharger();
+      refermer();
     });
 
   return (

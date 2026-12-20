@@ -6,7 +6,7 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
 import { colors, font, surPlein } from "@/lib/design-tokens";
-import { jourLisible, moisAbrege } from "@/lib/jour";
+import { jourEnCarre, jourLisible } from "@/lib/jour";
 import type { JourIso } from "@/lib/disponibilites";
 import { lendemain } from "@/lib/dates-du-mois";
 import { validerDatesAction, type EtatDates } from "./actions";
@@ -66,6 +66,7 @@ export default function ValiderLesDates({
         {passages.map((p, rang) => {
           const jour = choix[p.id] ?? p.jour;
           const change = choix[p.id] !== undefined && choix[p.id] !== p.jour;
+          const carre = jour ? jourEnCarre(jour) : null;
           const peutChanger = autreDateAutorisee && !fait && fenetre !== null && p.joursPossibles.length > 0;
           return (
             <div
@@ -79,11 +80,11 @@ export default function ValiderLesDates({
                   className="block text-[26px] font-normal transition-colors duration-200"
                   style={{ fontFamily: font.display, fontVariantNumeric: "lining-nums", color: change ? colors.or : colors.ink }}
                 >
-                  {jour ? Number(jour.slice(8, 10)) : "?"}
+                  {carre?.jour ?? "?"}
                 </b>
-                {jour && (
+                {carre && (
                   <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: colors.inkSoft }}>
-                    {moisAbrege(jour)}
+                    {carre.mois}
                   </span>
                 )}
               </span>

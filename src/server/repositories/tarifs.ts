@@ -2,20 +2,37 @@ import { and, eq, isNull } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { tarifs } from "../db/schema";
 import type { Ctx } from "./context";
-import { chiffreCanonique } from "@/lib/chiffre-saisi";
+import { lireLeNombreTape } from "@/lib/montant-ecrivable";
+
+/**
+ * Un prix de tarif refusé, avec la phrase qui dit pourquoi : l'action la rend
+ * à l'écran, l'assistant la dit dans son conflit. Levée et non rendue, parce
+ * que quatre portes écrivent un tarif (l'écran, l'import, l'assistant, ce
+ * qu'un devis apprend) et qu'aucune ne doit pouvoir l'oublier.
+ */
+export class PrixDeTarifRefuseError extends Error {
+  constructor(readonly raison: string) {
+    super(raison);
+    this.name = "PrixDeTarifRefuseError";
+  }
+}
 
 /**
  * Le prix tel qu'il l'a tapé, lu comme la base l'écrit : « 45,5 » devient
  * « 45.5 ». La case du prix est un champ de texte depuis le 7 décembre 2026
  * (elle montrait « 45.00 » tel que la base le rend) : sa virgule arrive donc
- * jusqu'ici, et c'est ici qu'elle se lit, comme pour les lignes d'un devis
- * (`chiffre-saisi.ts`). Un prix illisible se refuse : la base l'aurait refusé
- * aussi, sans dire pourquoi.
+ * jusqu'ici, et c'est ici qu'elle se lit, par la règle de toute case
+ * (`lireLeNombreTape`). Zéro reste un prix : un tarif neuf naît à 0 €.
+ *
+ * **Un prix négatif se refuse avec sa phrase** (sa demande du 17 décembre
+ * 2026 : *« Huit autres écrans acceptent encore un prix négatif »*). Il
+ * tombait sur la contrainte de la base, sans un mot à l'écran, et la case
+ * gardait « -50 ».
  */
 function prixLu(prix: string): string {
-  const lu = chiffreCanonique(prix);
-  if (lu === null) throw new Error(`Prix de tarif illisible : « ${prix} »`);
-  return lu;
+  const lu = lireLeNombreTape(prix, "un prix", "dans une case");
+  if (!lu.ok) throw new PrixDeTarifRefuseError(lu.raison);
+  return lu.valeur;
 }
 
 export async function listerTarifs(ctx: Ctx) {

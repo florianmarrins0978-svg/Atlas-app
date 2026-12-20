@@ -1,4 +1,6 @@
 import Decimal from "decimal.js";
+import { uniteAccordee } from "./accord";
+import { quantiteLisible } from "./lignes-du-papier";
 
 // **Deux quantités, et il ne faut jamais les confondre.**
 //
@@ -131,7 +133,7 @@ export function prevenirQuantiteNonMultipliee(
   // tonnage se multiplient déjà par leur prix unitaire.
   if (["ml", "m²", "m³", "tonne", "stère", "heure", "jour"].includes(unite.toLowerCase())) return null;
   return (
-    `« ${seule.libelle ?? "cette ligne"} » porte ${valeur} ${unite}${valeur > 1 ? "s" : ""} : ` +
+    `« ${seule.libelle ?? "cette ligne"} » porte ${quantiteLisible(valeur)} ${uniteAccordee(valeur, unite)} : ` +
     "le prix de votre grille est celui d'un seul. Vérifiez s'il doit être multiplié."
   );
 }

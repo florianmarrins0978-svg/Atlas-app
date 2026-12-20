@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Doublons et rustines, vague 2 (argent) : fait, et ce qui a été fait autrement</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="doublons-et-rustines-vague-2-argent--fait-et-ce-qui-a-été-fait-autrement">Doublons et rustines, vague 2 (argent) : fait, et ce qui a été fait autrement</h1>
+<p><strong>Le 17 décembre 2026.</strong> En réponse au prompt de la vague suivante, relayé par lui (<code>docs/prompt-vague-suivante-doublons.md</code>). Chaque affirmation porte le fichier qui la fonde.</p>
+<p><strong>État : batterie entière verte le 17 décembre (729 suites base sur 729, 254 suites navigateur sur 254, connexion derrière un proxy), cinq écrans regardés ; le lot part sur <code>main</code> avec ce document.</strong> Niveau 3 (argent, <code>npm run niveau</code>). Les chiffres sont en §7.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Je veux du code propre pour chaque élément. »</blockquote>
+<blockquote>« qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. » (16 décembre)</blockquote>
+<blockquote>« je ne veux pas de doublons, de rustine, et chaque correction doit être faite à la racine avec des vérifications. Dès qu'il y a une modification, il doit y avoir une vérification que ça n'ait pas cassé quelque chose d'autre ailleurs. » (17 décembre)</blockquote>
+<p>Et sur ce lot, le 17 décembre :</p>
+<blockquote>« Tous corriger à la racine pas de doublon et pas de rustine ? Vérification que tout fonctionne et que rien n'a été casser ailleurs ? »</blockquote>
+<blockquote>« Je veux que tu fasse de réels test »</blockquote>
+<p>Le périmètre vient du prompt de la vague suivante, qu'il a relayé : les cas 1 à 4 de <code>docs/doublons-et-rustines.md</code> (le chiffrage qui ne s'additionne pas, le paiement écrit par <code>toFixed</code>, le prix « 1 234,56 » qui devient 0, le ticket « 12/03 » qui vaut 1 203 €), et le 5 s'il tient dans la même vague.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>43</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>87 (les écrans à adresse variable, comme le devis complet d'un chantier, n'y sont pas nommés)</td>
+</tr>
+<tr>
+<td>suites sans navigateur qui importent un fichier du lot</td>
+<td>le motif tiré du diff, <code>git diff --name-only origin/main...HEAD -- src | sed -E 's#^src/##; s#\.tsx?$##' | paste -sd'|'</code>, puis <code>git grep -lE "(&lt;le motif&gt;)\"" -- 'scripts/test-*.ts' | grep -vc -- "-e2e\."</code></td>
+<td>129 ; plus 5 de la première liste, tirée d'un motif écrit de mémoire (montant de ligne, reprise des prix, cadences, garde des doublons, <code>repository-tests-3</code>) : 134, jouées une à une sur une base montée ici, <strong>134 vertes</strong> ; et <code>test-ia-08-orchestrateur</code>, <code>test-ia-02-assistant</code>, qui traversent le chiffrage sans l'importer : vertes</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td>les suites navigateur qui importent un fichier du lot (12), plus celles qui ouvrent la feuille de main d'œuvre (<code>git grep -l "_main-oeuvre-e2e|feuille-mo|poser-main-doeuvre" -- 'scripts/test-*-e2e.ts'</code>), les grilles (<code>reglages/prix</code>), le paiement et Ma TVA (<code>facture/paiement|termines/tva</code>)</td>
+<td>42, dans la batterie ; <code>test-montants-tapes-e2e</code> (6 sur 6), <code>test-tva-au-paiement-e2e</code>, <code>test-ligne-ouverte-devis-e2e</code> jouées avant elle</td>
+</tr>
+<tr>
+<td>ce qui emploie le dépôt des lignes de devis</td>
+<td><code>git grep -l "nombreDeLigneLu\|repositories/lignes-prix" -- src scripts</code></td>
+<td>118</td>
+</tr>
+<tr>
+<td>ce qui emploie le dépôt des paiements</td>
+<td><code>git grep -l "repositories/paiements-facture" -- src scripts</code></td>
+<td>46</td>
+</tr>
+<tr>
+<td>ce qui emploie les deux refus de paiement</td>
+<td><code>git grep -l "exigibilite-tva\|acomptes-facture" -- src scripts</code></td>
+<td>39</td>
+</tr>
+<tr>
+<td>ce qui emploie la lecture d'un nombre tapé</td>
+<td><code>git grep -l "chiffre-saisi" -- src scripts</code></td>
+<td>17</td>
+</tr>
+<tr>
+<td>ce qui emploie <code>montantLu</code></td>
+<td><code>git grep -l "import-tarifs" -- src scripts</code></td>
+<td>25</td>
+</tr>
+<tr>
+<td>ce qui emploie le papier de la facture</td>
+<td><code>git grep -l "pdf/facture-pdf" -- src scripts</code></td>
+<td>21</td>
+</tr>
+<tr>
+<td>ce qui emploie la grille de prix</td>
+<td><code>git grep -l "repositories/grille-prix\|GrillesPrixClient" -- src scripts</code></td>
+<td>19</td>
+</tr>
+<tr>
+<td>ce qui emploie le prix dicté</td>
+<td><code>git grep -l "prestation-structuree" -- src scripts</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>ce qui emploie l'apprentissage de la grille</td>
+<td><code>git grep -l "services/apprendre-grille" -- src scripts</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>ce qui emploie la feuille de main d'œuvre</td>
+<td><code>git grep -l "FeuilleMainDoeuvre" -- src scripts</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>ce qui emploie <code>montantSaisi</code></td>
+<td><code>git grep -l "achat-tva" -- src scripts</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>ce qui emploie la ligne ouverte</td>
+<td><code>git grep -l "ligneOuverteAEcrire" -- src scripts</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>ce qui emploie le chiffrage</td>
+<td><code>git grep -l "chiffrage/moteur" -- src scripts</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>les écrans de paiement et ce qui les cite</td>
+<td><code>git grep -l "EnAttenteDePaiement\|PaiementClient" -- src scripts</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>noms supprimés encore cités</td>
+<td><code>git grep -n "nombreDeLigneAdmis\|exigerNombresDeLigne\|montantPropre" -- src scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>lectures à la main d'un nombre qui restent (cas 5)</td>
+<td><code>git grep -nE "replace\(\",\", \"\.\"\)" -- src</code></td>
+<td>59 (61 avant la revue des oublis : la grille de prix, serveur et écran)</td>
+</tr>
+<tr>
+<td>lectures par <code>Number(String(…))</code> dans <code>src/lib</code></td>
+<td><code>git grep -n "Number(String(" -- src/lib</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir -- /chantiers/&lt;id&gt;/devis-complet</code>, <code>npm run voir -- /chantiers/&lt;id&gt;/facture</code>, <code>npm run voir -- /chantiers/&lt;id&gt;/facture/paiement</code>, <code>npm run voir -- /termines/tva</code>, <code>npm run voir -- /reglages/prix</code>, après la batterie, sur ses données de démonstration</td>
+<td>5 : le devis complet, la facture, le paiement d'une facture, Ma TVA, Mes prix ; aucun ne signale d'erreur serveur. La feuille de main d'œuvre est une feuille montante, que <code>npm run voir</code> n'ouvre pas : ses gestes sont joués par <code>test-montants-tapes-e2e</code> (6 sur 6, dans la batterie)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>cas 1 : le chiffrage compte sa TVA par <code>totauxAvecReduction</code></td>
+<td><code>git grep -nE "\.times\(.*(taux|Tva)" -- src/server src/lib</code> : 15 calculs de TVA ; lus, les contrats d'entretien (2), le papier, l'avoir : chacun part d'un montant déjà au centime, pas le même défaut ; les autres (acomptes, remises, le devis lui-même) non relus un par un</td>
+<td><code>git grep -l "chiffrage/moteur" -- src scripts</code> : 2</td>
+<td><code>test-chiffrage-qui-s-additionne</code> : 27 718 sur 64 960 rouges, puis 0 ; <code>tsc</code>, lint, gardes</td>
+</tr>
+<tr>
+<td>cas 2 : le paiement s'écrit tel que son refus l'a lu (<code>montantLu</code>)</td>
+<td><code>git grep -n "Number(.*).toFixed(2)" -- src/server/repositories</code> : 0</td>
+<td><code>git grep -l "repositories/paiements-facture" -- src scripts</code> : 46</td>
+<td><code>test-paiements-facture-db</code> rouge sur c1a02de, vert sur la branche (21 sur 21) ; 8 suites sans base ; les 97 suites ; <code>test-tva-au-paiement-e2e</code> 9 sur 9 ; <code>test-montants-tapes-e2e</code> (« 1e3 », « 1,005 »)</td>
+</tr>
+<tr>
+<td>cas 3 : <code>chiffreCanonique</code> lit les milliers et les unités, refuse « 1e3 »</td>
+<td><code>git grep -nE "replace\(\",\", \"\.\"\)" -- src</code> : 61 lectures à la main, le cas 5</td>
+<td><code>git grep -l "chiffre-saisi" -- src scripts</code> : 17</td>
+<td><code>test-chiffre-saisi</code> rouge puis vert ; 35 suites sans base ; les 97 suites ; <code>test-montants-tapes-e2e</code> (le prix d'une ligne), <code>test-ligne-ouverte-devis-e2e</code> 6 sur 6</td>
+</tr>
+<tr>
+<td>cas 4 : le ticket lit par <code>chiffreCanonique</code></td>
+<td><code>git grep -n "replace(/\[^0-9" -- src</code> : 1, la saisie de la répartition de la main d'œuvre, inscrite au cas 5</td>
+<td><code>git grep -l "achat-tva" -- src scripts</code> : 20</td>
+<td><code>test-achat-tva</code> rouge puis vert ; 12 suites sans base ; <code>test-montants-tapes-e2e</code> (le ticket)</td>
+</tr>
+<tr>
+<td>les deux écrans de paiement lisent par <code>montantLu</code></td>
+<td><code>git grep -n "Number(montant" -- src/app</code> : 2, chacun met en forme un montant de la base, aucun ne lit une saisie</td>
+<td><code>git grep -l "EnAttenteDePaiement\|PaiementClient" -- src scripts</code> : 9</td>
+<td><code>test-tva-au-paiement-e2e</code> 9 sur 9 (« 1 000 » allume, « 1e3 » grise) ; <code>test-montants-tapes-e2e</code></td>
+</tr>
+<tr>
+<td>relecture : le contrôle d'une ligne de devis lit et rend ce qu'il a lu (<code>nombreDeLigneLu</code>), le dépôt l'écrit</td>
+<td><code>git grep -n "Number(String(" -- src/lib</code> : 9 lectures de quantités dictées ou rendues par l'IA, le cas 5</td>
+<td><code>git grep -l "nombreDeLigneLu\|repositories/lignes-prix" -- src scripts</code> : 118</td>
+<td><code>test-nombres-de-ligne-db</code> rouge puis vert ; <code>test-chiffre-saisi</code> ; les 97 suites, vertes</td>
+</tr>
+<tr>
+<td>relecture : la ligne ouverte lit par <code>chiffreCanonique</code></td>
+<td><code>git grep -n "Number(String(ligne" -- src</code> : 0</td>
+<td><code>git grep -l "ligneOuverteAEcrire" -- src scripts</code> : 4</td>
+<td><code>test-ligne-ouverte-devis</code> rouge puis vert ; <code>test-montants-tapes-e2e</code>, la ligne ouverte rouge sur 02bf24a, verte sur la branche ; <code>test-ligne-ouverte-devis-e2e</code> 6 sur 6</td>
+</tr>
+<tr>
+<td>relecture : les unités se lisent dans tout ordre (<code>UNITES_AUTOUR</code>)</td>
+<td><code>git grep -n "UNITES_AUTOUR" -- src</code> : 2, sa définition et son emploi</td>
+<td><code>git grep -l "chiffre-saisi" -- src scripts</code> : 17</td>
+<td><code>test-chiffre-saisi</code> rouge puis vert ; <code>test-import-tarifs</code>, <code>test-import-tarifs-db</code>, dans les 97</td>
+</tr>
+<tr>
+<td>relecture : la déclaration du pansement du « % »</td>
+<td><code>git grep -n "pansement assumé" -- src</code> : 11, chacun avec sa ligne dans <code>TODO.md</code></td>
+<td><code>git grep -l "achat-tva" -- src scripts</code> : 20</td>
+<td><code>test-pas-de-pansement</code> vert ; rien ne change à l'exécution</td>
+</tr>
+<tr>
+<td>revue des oublis : la main d'œuvre TTC de la facture par <code>totauxAvecReduction</code></td>
+<td><code>git grep -n "times(new Decimal(1).plus" -- src</code> : 0</td>
+<td><code>git grep -l "pdf/facture-pdf" -- src scripts</code> : 21</td>
+<td><code>test-papier-devis-facture</code> rouge puis vert ; les 19 suites du papier une à une (allure, attestation, facture, Factur-X, polices, franchise…) : 19 vertes ; les 134 suites</td>
+</tr>
+<tr>
+<td>revue des oublis : le prix dicté arrondi par <code>montantLu</code></td>
+<td><code>git grep -nE "Number\([^)]*\)\.toFixed\(2\)" -- src/lib</code> : 3, deux commentaires et <code>import-tableau.ts:472</code>, qui suit un motif à deux décimales au plus (exact, pas le même défaut) ; et <code>src/server/orchestrateur/workflow.ts:78</code>, la moyenne des prix, déjà à l'inventaire</td>
+<td><code>git grep -l "prestation-structuree" -- src scripts</code> : 15</td>
+<td><code>test-prestation-structuree</code> rouge puis vert ; les 134 suites</td>
+</tr>
+<tr>
+<td>revue des oublis : la grille de prix lit et écrit par <code>montantLu</code>, serveur et écran</td>
+<td><code>git grep -n "toFixed(2)" -- src/server/repositories/grille-prix.ts src/app/reglages/prix</code> : 0</td>
+<td><code>git grep -l "repositories/grille-prix|GrillesPrixClient" -- src scripts</code> : 19</td>
+<td><code>test-cases-reglables-db</code> rouge puis vert ; <code>test-haie-par-essence-db</code> ; les 134 suites ; l'écran des grilles dans la batterie (<code>test-cases-reglables-e2e</code>, <code>test-prix-e2e</code>)</td>
+</tr>
+<tr>
+<td>revue des oublis : le prix appris d'un devis se divise en décimal</td>
+<td><code>git grep -nE "/ [a-zA-Z.]+\)\.toFixed\(2\)" -- src</code> : 1, la moyenne des prix (<code>workflow.ts:78</code>), à l'inventaire</td>
+<td><code>git grep -l "services/apprendre-grille" -- src scripts</code> : 4</td>
+<td><code>test-haie-par-essence-db</code> rouge puis vert ; <code>test-devis-grilles</code>, <code>test-dictee-devis-identite-db</code>, dans les 134</td>
+</tr>
+<tr>
+<td>revue des oublis : le prix du jour de la main d'œuvre par <code>montantLu</code></td>
+<td><code>git grep -n "quantiteTapee(" -- src</code> : 3, des quantités (A26, à l'inventaire)</td>
+<td><code>git grep -l "FeuilleMainDoeuvre" -- src scripts</code> : 7</td>
+<td><code>test-montants-tapes-e2e</code> rouge puis vert (6 sur 6) ; les suites navigateur de la feuille dans la batterie (<code>test-feuille-main-oeuvre-e2e</code>, <code>test-main-oeuvre-barre-e2e</code>, <code>test-planche-b-devis-e2e</code>…)</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, les cinq gardes et <code>verifier:memoire</code> verts.</p>
+<hr>
+<h2 id="1-verdicts-sur-le-prompt">1. Verdicts sur le prompt</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Les quatre premiers cas de <code>docs/doublons-et-rustines.md</code> ont été lus dans le code et mesurés avant toute correction. <strong>Les quatre sont vrais</strong>, et deux sont plus graves que l'inventaire ne le disait.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cas</th>
+<th>Verdict</th>
+<th>Ce que la mesure a ajouté</th>
+</tr></thead><tbody>
+<tr>
+<td>1. Le chiffrage proposé ne s'additionne pas</td>
+<td><strong>vrai, et plus large</strong></td>
+<td>l'inventaire comptait le TTC faux 3 000 fois sur 10 001. Sur 64 960 chiffrages balayés : 27 718 faux, dont 18 810 où le TTC ne vaut pas HT plus TVA, et 13 600 où le HT ne vaut pas sous-total plus marge (le second défaut n'était pas relevé)</td>
+</tr>
+<tr>
+<td>2. Un paiement reçu s'écrit en nombre à virgule</td>
+<td><strong>vrai, et pire</strong></td>
+<td>« 1,005 » accepté pour 1,01 € et écrit 1,00 €, comme dit. Mais aussi : « 1e3 » et « 0x10 » passaient le refus et s'écrivaient <strong>1 000 €</strong> et <strong>16 €</strong> en base. La lecture du montant était écrite trois fois dans <code>paiements-facture.ts</code> (en ligne, <code>montantPropre</code>, l'écriture)</td>
+</tr>
+<tr>
+<td>3. Un prix tapé « 1 234,56 » devient 0</td>
+<td><strong>vrai</strong></td>
+<td>« 1.234,56 », « 8 € » et « 12€50 » aussi. L'écran des prix les acceptait</td>
+</tr>
+<tr>
+<td>4. Un ticket « 12/03 » vaut 1 203 €</td>
+<td><strong>vrai</strong></td>
+<td>« 1e3 » donnait 13 €, « 45,90 (2 articles) » 45,90 €, « 1,005 » 1,00 €</td>
+</tr>
+<tr>
+<td>5. Treize lectures d'un montant, six d'un taux</td>
+<td><strong>vrai, pas dans cette vague</strong></td>
+<td>onze lecteurs et six lecteurs de taux : trop pour une vague de trois à cinq corrections (§5)</td>
+</tr>
+</tbody></table></div>
+<p>Le bouton « en attente de paiement » de Ma TVA (inventaire B, A23) est entré dans la vague avec le cas 2 : il lit le même montant que le paiement.</p>
+<h2 id="2-les-mesures-avant-toute-correction">2. Les mesures, avant toute correction</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Les mêmes entrées données à chaque version (les cas qui divergeaient sont désormais dans <code>scripts/test-chiffre-saisi.ts</code>, <code>test-achat-tva.ts</code>, <code>test-exigibilite-tva.ts</code>, <code>test-papier-devis-facture.ts</code>, <code>test-paiements-facture-db.ts</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>tapé</th>
+<th><code>montantLu</code> (prix)</th>
+<th><code>chiffreCanonique</code> (devis)</th>
+<th><code>montantSaisi</code> (ticket)</th>
+<th>paiement écrit</th>
+<th>prix d'une ligne de devis</th>
+</tr></thead><tbody>
+<tr>
+<td>0</td>
+<td>refus</td>
+<td>0</td>
+<td>0</td>
+<td>refus</td>
+<td>0</td>
+</tr>
+<tr>
+<td>(vide)</td>
+<td>refus</td>
+<td>refus</td>
+<td>refus</td>
+<td>refus</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1 234,56</td>
+<td>1234.56</td>
+<td><strong>refus</strong></td>
+<td>1234.56</td>
+<td>1234.56</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>1.234,56</td>
+<td>1234.56</td>
+<td><strong>refus</strong></td>
+<td><strong>refus</strong></td>
+<td>refus</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>8 €</td>
+<td>8.00</td>
+<td><strong>refus</strong></td>
+<td>8</td>
+<td>8.00</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>1,005</td>
+<td>1.01</td>
+<td>1.005</td>
+<td><strong>1</strong></td>
+<td><strong>1.00</strong></td>
+<td>1.005</td>
+</tr>
+<tr>
+<td>2,675</td>
+<td>2.68</td>
+<td>2.675</td>
+<td>2.68</td>
+<td><strong>2.67</strong></td>
+<td>2.675</td>
+</tr>
+<tr>
+<td>-5 (une remise)</td>
+<td>refus</td>
+<td>-5</td>
+<td>-5</td>
+<td>refus</td>
+<td>-5</td>
+</tr>
+<tr>
+<td>12/03</td>
+<td>refus</td>
+<td>refus</td>
+<td><strong>1203</strong></td>
+<td>refus</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1e3</td>
+<td>refus</td>
+<td><strong>1000</strong></td>
+<td><strong>13</strong></td>
+<td><strong>1000.00</strong></td>
+<td><strong>1000</strong></td>
+</tr>
+<tr>
+<td>0x10</td>
+<td>refus</td>
+<td><strong>16</strong></td>
+<td><strong>10</strong></td>
+<td><strong>16.00</strong></td>
+<td><strong>16</strong></td>
+</tr>
+<tr>
+<td>12 50</td>
+<td><strong>1250.00</strong></td>
+<td>refus</td>
+<td><strong>1250</strong></td>
+<td><strong>1250.00</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>12€50</td>
+<td><strong>1250.00</strong></td>
+<td>refus</td>
+<td><strong>1250</strong></td>
+<td><strong>1250.00</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>45,90 (2 articles)</td>
+<td>refus</td>
+<td>refus</td>
+<td><strong>45.9</strong></td>
+<td>refus</td>
+<td>0</td>
+</tr>
+<tr>
+<td>20 %</td>
+<td>refus</td>
+<td>refus</td>
+<td>20</td>
+<td>refus</td>
+<td>0</td>
+</tr>
+<tr>
+<td>250000000</td>
+<td>refus</td>
+<td>250000000</td>
+<td>250000000</td>
+<td>refus</td>
+<td>250000000</td>
+</tr>
+</tbody></table></div>
+<p>En gras : ce qui est faux. Après la vague, les quatre premières colonnes lisent toutes par <code>chiffreCanonique</code> : « 12/03 », « 1e3 », « 0x10 », « 12 50 », « 12€50 » et « 45,90 (2 articles) » sont refusés partout ; « 1 234,56 », « 1.234,56 » et « 8 € » sont lus 1234.56 et 8 partout ; un montant s'arrondit au centime en décimal (« 1,005 » 1,01 ; « 2,675 » 2,68).</p>
+<h2 id="3-les-quatre-corrections">3. Les quatre corrections</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chacune : la mesure, un test rouge d'abord, une seule version gardée dans <code>src/lib/</code>, les autres supprimées, le test gardé, puis la vérification de tous ceux qui s'en servaient <strong>avant</strong> la correction suivante.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui était faux</th>
+<th>La règle gardée</th>
+<th>Ce que la correction a supprimé</th>
+<th>Le test rouge, puis vert</th>
+<th>Ce qui a été rejoué pour voir que rien n'a cassé ailleurs</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1. Le chiffrage</strong> (<code>src/server/chiffrage/moteur.ts</code>) : chaque montant arrondi depuis la valeur exacte, et sa propre TVA. 1,5 j × 150,08 € à 12,5 % de marge : 292,64 € HT plus 58,53 € de TVA, TTC annoncé 351,16 €</td>
+<td><code>totauxAvecReduction</code>, <code>src/lib/reduction-devis.ts</code>, la règle du devis que le chiffrage prépare ; chaque part arrondie au centime avant d'entrer dans la suivante</td>
+<td>le calcul de la TVA et du TTC recopié dans <code>moteur.ts</code></td>
+<td><code>scripts/test-chiffrage-qui-s-additionne.ts</code> (neuf) : 7 cas rouges, 27 718 sur 64 960 ; puis vert, 0 sur 64 960</td>
+<td>ses appelants : <code>chiffrerChantier</code>, l'outil de l'assistant <code>calculer-chiffrage.ts</code>, l'orchestrateur et <code>proposition-builder.ts</code> (le HT proposé devient le montant d'une ligne), le fournisseur d'IA de démonstration. <code>tsc</code>, lint, les cinq gardes au vert. Suites base qui le traversent : <code>test-ia-06-chiffrage</code> (elle affirme une TVA de 200,40 € et un TTC de 1 202,40 € : écrit ici d'abord « aucune n'affirme un chiffre », c'était faux, trouvé par la revue des oublis), <code>test-ia-08-orchestrateur</code>, <code>test-ia-02-assistant</code>, jouées (§7)</td>
+</tr>
+<tr>
+<td><strong>2. Le paiement reçu</strong> (<code>src/server/repositories/paiements-facture.ts</code>) : lu en décimal par le refus, en nombre à virgule par l'écriture</td>
+<td><code>montantLu</code>, <code>src/lib/import-tarifs.ts</code>, pour le refus ET l'écriture : ce qui est écrit est exactement ce que le refus a lu</td>
+<td>la lecture propre de <code>refusDuPaiement</code> (<code>exigibilite-tva.ts</code>) et de <code>refusDuReglementRecu</code> (<code>acomptes-facture.ts</code>) ; la lecture recopiée en ligne dans <code>noterPaiementDans</code> ; <code>montantPropre</code> ; les trois <code>Number(montant).toFixed(2)</code> ; la lecture de l'écran du paiement (<code>PaiementClient.tsx</code>)</td>
+<td><code>test-exigibilite-tva.ts</code>, <code>test-papier-devis-facture.ts</code> (cas neufs, rouges puis verts) ; <code>test-paiements-facture-db.ts</code> (cas neuf sur les trois portes : « 1,005 » écrit 1.01, « 2,675 » 2.68, « 1,255 » 1.26, « 1e3 » refusé), <strong>commité seul avant la correction</strong> (c1a02de) pour qu'on le voie rouge à la batterie</td>
+<td>8 suites sans base vertes (<code>test-acces-roles</code>, <code>test-dossier-trois-fichiers</code>, <code>test-exigibilite-tva</code>, <code>test-fec-au-hasard</code>, <code>test-papier-devis-facture</code>, <code>test-plafond-des-especes</code>, <code>test-tva-par-taux</code>, <code>test-virement-en-mots</code>), <code>tsc</code>, lint, gardes. Pour la batterie : 25 suites base (règlements, factures, avoirs, dossier du comptable, FEC, rappels, banque…) et 5 suites navigateur (<code>test-avoir-et-non-payee</code>, <code>test-papier-facture</code>, <code>test-plafond-des-especes</code>, <code>test-tva-au-paiement</code>, <code>test-tva-virement-de-la-banque</code>)</td>
+</tr>
+<tr>
+<td><strong>3. Un nombre tapé</strong> (<code>src/lib/chiffre-saisi.ts</code>) : la lecture du devis ignorait les espaces et le point des milliers et l'euro, et acceptait « 1e3 » ; celle des prix avait sa propre version</td>
+<td><code>chiffreCanonique</code> : espaces des milliers (y compris les deux espaces insécables), point des milliers suivi de la virgule, euro, EUR, HT et TTC autour ; « 1e3 », « 0x10 », « 12 50 », « 12€50 » refusés. <code>montantLu</code> s'écrit dessus (positif, sous 100 000 000 €, deux décimales)</td>
+<td>la lecture propre de <code>montantLu</code> (unités, milliers, motif) ; <code>nombre</code>, exportée par <code>ChampsDuDevis.tsx</code>, qui ne faisait qu'appeler <code>nombreSaisi</code> (le compteur des copies locales baisse de 9 : voir §6)</td>
+<td><code>scripts/test-chiffre-saisi.ts</code> (neuf) : 7 cas rouges sur 8, puis vert</td>
+<td>193 suites citent ces lecteurs. 35 suites sans base vertes (prix, import des pièces et des tarifs, devis fournisseur lu, facture lue, montant de ligne, reprise des prix, prix d'achat, FEC, TVA par taux…), <code>tsc</code>, lint, gardes. Pour la batterie : 60 suites base et 98 suites navigateur</td>
+</tr>
+<tr>
+<td><strong>4. Le montant d'un ticket</strong> (<code>src/lib/achat-tva.ts</code>) : tout ce qui n'est pas chiffre retiré, le reste collé</td>
+<td><code>chiffreCanonique</code>, puis l'arrondi décimal au centime</td>
+<td>le tri des caractères et <code>Math.round(n * 100) / 100</code></td>
+<td><code>scripts/test-achat-tva.ts</code> (cas neuf : « 12/03 » rouge à 1 203, puis refusé ; <code>tvaDuTicket("12/03", 50)</code> ne rend plus rien)</td>
+<td>12 suites sans base vertes (<code>test-achat-tva</code>, <code>test-plafond-des-especes</code>, <code>test-photo-entrante</code>, <code>test-document-a-lire</code>…), <code>tsc</code>, lint, gardes. Pour la batterie : 4 suites base (<code>test-assistant-joint-les-pieces-db</code>, <code>test-reglement-panne-de-base</code>, <code>test-roles-capacites-db</code>, <code>test-ticket-en-pdf</code>) et 23 suites navigateur (Ma TVA, le comptable, la facture, le planning)</td>
+</tr>
+<tr>
+<td><strong>Les deux écrans de paiement</strong> (A23) : Ma TVA grisait « 1 234,56 » que le serveur accepte, et allumait « 1e3 », qu'il refuse</td>
+<td><code>montantLu</code>, lu une fois par écran pour le bouton, « Tout le reste » et le plafond des espèces</td>
+<td><code>Number(montant.replace(",", "."))</code> dans <code>EnAttenteDePaiement.tsx</code></td>
+<td><code>test-tva-au-paiement-e2e.ts</code> (étape neuve : « 1 000 » allume le bouton, « 1e3 » le grise)</td>
+<td>10 suites sans base vertes, <code>tsc</code>, lint, gardes. Pour la batterie : 4 suites base, 15 suites navigateur</td>
+</tr>
+</tbody></table></div>
+<p><strong>Sa décision du 16 décembre, qui vaut ici</strong> : <em>« Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun paiement déjà écrit n'est réécrit.</p>
+<h2 id="3-bis-ce-que-la-première-relecture-a-fait-corriger">3 bis. Ce que la première relecture a fait corriger</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Avant de lancer la batterie, une relecture menée par un autre agent, sans mes conclusions sous les yeux, a repris le lot. Chaque point a été vérifié dans le code avant d'être cru, et chacun a eu son test rouge avant sa correction.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a trouvé</th>
+<th>La correction, à la racine</th>
+<th>Ce que la correction a supprimé</th>
+<th>Le test rouge, puis vert</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Créé par le cas 3.</strong> Le contrôle d'une ligne de devis (<code>nombreDeLigneAdmis</code>) lisait par <code>Number()</code>, le montant de la ligne par <code>chiffreCanonique</code>. Le cas 3 a fait refuser « 1e3 » au second, pas au premier : une requête forgée écrivait 1 000 € de prix unitaire et un montant de 0,00 €</td>
+<td>le contrôle lit par <code>chiffreCanonique</code> et rend ce qu'il a lu (<code>nombreDeLigneLu</code>, <code>src/lib/montant-ecrivable.ts</code>) ; le dépôt des lignes écrit ce nombre-là, jamais le texte reçu</td>
+<td>la lecture par <code>Number()</code> du contrôle ; <code>exigerNombresDeLigne</code>, qui ne rendait qu'un oui ; l'écriture du texte reçu tel quel (« 1 234,56 » admis par le contrôle, puis refusé par PostgreSQL : une erreur 500)</td>
+<td><code>test-chiffre-saisi.ts</code> (« 1e3 passe le contrôle d'une ligne »), <code>test-nombres-de-ligne-db.ts</code> (deux cas neufs, refusés par PostgreSQL avant, écrits 1234.56 et 600.00 après)</td>
+</tr>
+<tr>
+<td>La ligne ouverte d'un devis vide (<code>ligneOuverteAEcrire</code>) lisait le prix par <code>Number()</code> : « 1 234,56 » tapé avant la description ne faisait pas naître la ligne, et le prix se perdait</td>
+<td><code>chiffreCanonique</code>, la lecture qui écrira la case</td>
+<td>ses deux lectures par <code>Number()</code></td>
+<td><code>test-ligne-ouverte-devis.ts</code> (cas neuf) ; et le geste au navigateur, ci-dessous</td>
+</tr>
+<tr>
+<td><code>montantLu</code>, posé sur <code>chiffreCanonique</code> au cas 3, refusait « HT 400 », « TTC 1 250,00 », « 400 HT € », que sa lecture d'avant lisait</td>
+<td>les unités se lisent devant ou derrière le nombre, dans n'importe quel ordre (<code>UNITES_AUTOUR</code>)</td>
+<td>rien : la même règle, élargie</td>
+<td><code>test-chiffre-saisi.ts</code> (cas neuf)</td>
+</tr>
+<tr>
+<td>Les deux contrôles du « 1e3 » ne prouvaient rien : à l'écran, l'étape « 12/03 » était grisée avant comme après ; dans la base, « 1e3 » venait après deux paiements, quand le reste dû suffisait à le refuser</td>
+<td>l'écran essaie « 1e3 », que l'ancien bouton allumait (<code>Number("1e3")</code> vaut 1 000) ; la base essaie « 1e3 » d'abord, quand 1 440 € restent dus, et lit la raison du refus</td>
+<td>les deux étapes qui ne discriminaient pas</td>
+<td>joué sur l'ancien code (c1a02de) : « « 1e3 » a été accepté », rouge ; vert sur la branche</td>
+</tr>
+<tr>
+<td>Le pansement du « % » était mal déclaré : il ne vaut pas que pour le taux, tout champ lu par <code>montantSaisi</code> prend « 45 % » pour 45 € (le total payé d'un ticket, le total hors facture)</td>
+<td>la déclaration le dit, dans le code et dans <code>TODO.md</code></td>
+<td>rien : c'est une déclaration</td>
+<td>(aucun : rien ne change à l'exécution)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Gardé malgré la relecture, et pourquoi.</strong> Le dépôt des paiements écrit <code>montantLu(…) ?? ""</code>. Ce n'est pas un défaut maquillé : le refus relit le même texte juste avant et rend le bon message ; un « "" » qui passerait quand même serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont appelés que par ce dépôt.</p>
+<h2 id="3-ter-ce-que-la-revue-des-oublis-a-fait-corriger">3 ter. Ce que la revue des oublis a fait corriger</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, sur le lot fini, a rendu douze trouvailles. Chacune a été lue dans le code avant d'être crue (le fichier et la ligne sont dans la colonne de gauche). Quatre étaient le même défaut que les cas 1, 2 et 4, ailleurs : corrigées à la racine, chacune avec son test rouge.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a trouvé, lu dans le code</th>
+<th>La correction, à la racine</th>
+<th>Ce que la correction a supprimé</th>
+<th>Le test rouge, puis vert</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Le prix du jour de la feuille de main d'œuvre</strong> (<code>src/components/atlas/FeuilleMainDoeuvre.tsx</code>, <code>const tarifLu = quantiteTapee(tarif)</code>) se lisait comme une quantité, tout ce qui n'est pas chiffre retiré : « 12/03 » valait 1 203 € le jour, « 1e3 » 13 €. Le même défaut que le cas 4</td>
+<td><code>montantLu</code>, et l'écran garde son texte (« × 450 € »)</td>
+<td>la lecture du prix par <code>quantiteTapee</code> et ses trois <code>String(tarifLu)</code></td>
+<td><code>test-montants-tapes-e2e.ts</code> (cas neuf, au navigateur) : rouge, « « 12/03 » a été lu comme un prix : 1 203,00 €HT », puis vert</td>
+</tr>
+<tr>
+<td><strong>La grille de prix</strong> (<code>src/server/repositories/grille-prix.ts</code>, <code>lireMontant</code> puis <code>montant.toFixed(2)</code> ; sa copie à l'écran, <code>GrillesPrixClient.tsx</code>) : sa lecture à elle, puis une écriture en nombre à virgule. « 1,005 » écrit 1,00 €, « 1e3 » 1 000 €. Le même défaut que le cas 2</td>
+<td><code>montantLu</code>, au serveur et à l'écran : ce que la case affiche est ce que le serveur écrit</td>
+<td><code>lireMontant</code> du dépôt (le compteur des copies locales baisse de 1), sa copie à l'écran, les deux <code>toFixed(2)</code></td>
+<td><code>test-cases-reglables-db.ts</code> (cas neuf) : rouge, « '1.00' == '1.01' », puis vert</td>
+</tr>
+<tr>
+<td><strong>Le prix appris d'un devis</strong> (<code>src/server/services/apprendre-grille.ts</code>, <code>(montant / longueur).toFixed(2)</code>, même chose à la tonne) : divisé en nombre à virgule, 1,13 € pour 2 m s'apprenait 0,56 €. Le même défaut, et déjà à l'inventaire (B, A8)</td>
+<td>la division en décimal (<code>parUnite</code>), et l'arrondi est celui de la case (<code>montantLu</code>)</td>
+<td>les trois écritures par <code>toFixed(2)</code></td>
+<td><code>test-haie-par-essence-db.ts</code> (cas neuf) : rouge, puis vert (0,57 €)</td>
+</tr>
+<tr>
+<td><strong>Le prix dicté</strong> (<code>src/lib/prestation-structuree.ts</code>, <code>prixLu</code> : <code>Number(montant).toFixed(2)</code>) : « 1,005 » dicté devenait 1,00 €. Le même défaut que le cas 2</td>
+<td><code>montantLu</code> sur ce que <code>montantDicte</code> a lu</td>
+<td>l'arrondi en nombre à virgule et le refus de zéro, que <code>montantLu</code> fait déjà</td>
+<td><code>test-prestation-structuree.ts</code> (cas neuf) : rouge, puis vert (1,01 €)</td>
+</tr>
+<tr>
+<td><strong>La main d'œuvre TTC de la facture</strong> (<code>src/server/pdf/facture-pdf.ts</code>, <code>informations()</code>) : recalculée d'un trait à pleine précision, à côté de la règle des totaux du même papier. Le même défaut que le cas 1. L'exemple de la revue (100,05 €, 10 %, 20 %) ne diverge pas : mesuré, c'est 99,99 € remisés de 7 % à 5,5 % qui donne 98,11 € contre 98,10 €</td>
+<td><code>totauxAvecReduction</code>, comme les totaux</td>
+<td>le calcul en ligne et l'import de <code>Decimal</code></td>
+<td><code>test-papier-devis-facture.ts</code> (cas neuf) : rouge, « montant de la main d’œuvre TTC : 98,11 € », puis vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Deux relectures. La première, avant que le skill <code>revue-des-oublis</code> arrive sur <code>main</code> : un agent sans mes conclusions, qui a reçu le diff et la demande. La seconde, par le skill lui-même, sur le lot fini : douze trouvailles, toutes lues dans le code avant d'en rien faire.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>première : les lectures d'un nombre que le lot laisse à côté de celles qu'il fond (<code>git grep -n "Number(" -- src/lib/montant-ecrivable.ts src/lib/ligne-ouverte-devis.ts</code>)</td>
+<td>2 : le contrôle d'une ligne de devis et la ligne ouverte lisaient encore par <code>Number()</code>, et le cas 3 avait décalé le premier de son montant</td>
+<td>corrigées à la racine (§3 bis), lu : <code>src/lib/montant-ecrivable.ts:125</code> (<code>nombreDeLigneLu</code>), <code>src/lib/ligne-ouverte-devis.ts:101</code> ; rouges puis vertes : <code>npx tsx scripts/test-nombres-de-ligne-db.ts</code>, <code>npx tsx scripts/test-ligne-ouverte-devis.ts</code></td>
+</tr>
+<tr>
+<td>première : les tests qui ne rougiraient pas sur l'ancien code, en relisant <code>scripts/test-tva-au-paiement-e2e.ts</code> et <code>scripts/test-paiements-facture-db.ts</code></td>
+<td>2 : « 12/03 » à l'écran (déjà grisé avant), « 1e3 » en base (refusé par le reste dû)</td>
+<td>rendus discriminants, joués sur l'ancien code (c1a02de) : <code>npx tsx scripts/test-paiements-facture-db.ts</code> rend « « 1e3 » a été accepté », rouge ; vert sur la branche</td>
+</tr>
+<tr>
+<td>première : ce que <code>montantLu</code> lisait avant le cas 3 (<code>git show c1a02de:src/lib/import-tarifs.ts</code>)</td>
+<td>1 : « HT 400 », « 400 HT € » refusés ; et « 1 250 ,00 », « 1 2 5 0,00 »</td>
+<td>les unités élargies, lu : <code>src/lib/chiffre-saisi.ts:53</code> (<code>UNITES_AUTOUR</code>) ; <code>npx tsx scripts/test-chiffre-saisi.ts</code> rouge puis vert. Les deux autres gardés refusés, avec leur raison (§5)</td>
+</tr>
+<tr>
+<td>première : les pansements déclarés du lot (<code>git grep -n "pansement assumé" -- src/lib/achat-tva.ts</code>)</td>
+<td>1 : le « % » ne vaut pas que pour le taux</td>
+<td>la déclaration corrigée, lu : <code>src/lib/achat-tva.ts:85</code>, <code>TODO.md:140</code></td>
+</tr>
+<tr>
+<td>première : ce qui s'écrit sans être relu (<code>git grep -n "?? \"\"" -- src/server/repositories/paiements-facture.ts</code>)</td>
+<td>1 : <code>montantLu(…) ?? ""</code>, trois fois</td>
+<td>écarté, avec sa raison (§3 bis), lu : <code>src/server/repositories/paiements-facture.ts:285</code>, <code>:596</code>, <code>:643</code>, chacune après le refus qui relit le même texte</td>
+</tr>
+<tr>
+<td>première : les lecteurs d'un nombre que l'inventaire ne liste pas, relus par la session (<code>git grep -nE "function (montantMainDoeuvreValide|memeValeur)" -- src/lib</code>)</td>
+<td>1 : cinq lecteurs, dont deux faux sur de l'argent</td>
+<td>inscrits au cas 5, lu : <code>docs/doublons-et-rustines.md:98</code></td>
+</tr>
+<tr>
+<td>skill, trouvailles 1 à 4 : le même défaut ailleurs (<code>git grep -nE 'replace\\(/\\[\\^\\\\d' -- src</code>, <code>git grep -nE "Number\\([^)]<em>\\)\\.toFixed\\(2\\)" -- src</code>, <code>git grep -nF '.replace("€", "")' -- src</code>, <code>git grep -nE "\\.times\\(.</em>(taux|Tva)" -- src/server src/lib</code>)</td>
+<td>4 : le prix du jour de la main d'œuvre, la grille de prix (et le prix appris, A8), le prix dicté, la main d'œuvre TTC de la facture</td>
+<td>les quatre vrais une fois lus, corrigés à la racine (§3 ter), lu : <code>src/components/atlas/FeuilleMainDoeuvre.tsx:155</code>, <code>src/server/repositories/grille-prix.ts:101</code>, <code>src/app/reglages/prix/GrillesPrixClient.tsx:100</code>, <code>src/server/services/apprendre-grille.ts:46</code>, <code>src/lib/prestation-structuree.ts:79</code>, <code>src/server/pdf/facture-pdf.ts:178</code>. L'exemple chiffré de la quatrième était faux : mesuré, 100,05 € à 10 % et 20 % ne diverge pas, 99,99 € à 7 % et 5,5 % si. Rouges puis verts : <code>npx tsx scripts/test-papier-devis-facture.ts</code>, <code>npx tsx scripts/test-prestation-structuree.ts</code>, <code>npx tsx scripts/test-cases-reglables-db.ts</code>, <code>npx tsx scripts/test-haie-par-essence-db.ts</code>, <code>npm run test:e2e -- --seulement "montants-tapes"</code></td>
+</tr>
+<tr>
+<td>skill, trouvaille 5 : les appelants non joués (<code>git grep -ln "chiffrage/moteur" -- src scripts</code>, <code>npm run niveau</code>)</td>
+<td>1 : <code>test-ia-06-chiffrage</code> affirme une TVA et un TTC du chiffrage, et la ligne du cas 1 (§3) disait le contraire ; <code>test-plafond-des-especes-e2e</code> et <code>test-papier-facture-e2e</code> pas joués</td>
+<td>vrai, lu : <code>scripts/test-ia-06-chiffrage.ts:59</code>. La phrase du §3 corrigée ; <code>npx tsx scripts/test-ia-06-chiffrage.ts</code> vert, et <code>test-ia-08-orchestrateur</code>, <code>test-ia-02-assistant</code> ; les deux suites navigateur dans la batterie (§7)</td>
+</tr>
+<tr>
+<td>skill, trouvaille 6 : une liste sans sa commande, les 18 commandes de <code>## Les inventaires</code> rejouées une à une (<code>git diff --name-only origin/main...HEAD -- src</code> contre le motif des suites)</td>
+<td>1 : le motif des 97 suites ne couvrait pas neuf fichiers du lot (<code>exigibilite-tva</code>, <code>acomptes-facture</code>, <code>chiffrage/moteur</code>…)</td>
+<td>vrai : la liste se tire désormais du diff (<code>git diff --name-only origin/main...HEAD -- src</code>), 134 suites, jouées vertes une à une (inventaires, §7)</td>
+</tr>
+<tr>
+<td>skill, trouvaille 7 : un écran touché non regardé (<code>npm run niveau</code>)</td>
+<td>1 : la facture, Ma TVA déductible, le comptable, les tarifs, les fournisseurs, l'entretien, et les autres</td>
+<td>vrai : regardés après la batterie, <code>npm run voir -- /chantiers/&lt;id&gt;/facture/paiement</code> et quatre autres (inventaires, ligne des écrans regardés), aucune erreur serveur. Deux factures renvoyaient du paiement vers la facture : réglées en entier par les suites (1 440 € sur 1 440 €, 1 200 € sur 1 200 €, lu en base), et la page renvoie une facture soldée, lu : <code>src/app/chantiers/[id]/facture/paiement/page.tsx:25</code>. La pastille « À régler avant » d'une facture soldée dit l'échéance de toute facture émise, lu : <code>src/app/chantiers/[id]/facture/FactureClient.tsx:796</code> ; le lot n'y touche pas (<code>git diff origin/main --stat -- "src/app/chantiers/[id]/facture/"</code> : <code>PaiementClient.tsx</code> seul). Les comptables, tarifs, fournisseurs et l'entretien : leurs suites navigateur dans la batterie, vertes</td>
+</tr>
+<tr>
+<td>skill, trouvaille 8 : l'inventaire du cas 5 (<code>git grep -n "A26" -- docs/doublons-et-rustines/inventaire-B.md</code>)</td>
+<td>1 : les quatorze lecteurs d'une quantité (A26, dont <code>quantiteTapee</code>) n'y étaient pas, et « onze lectures » n'avait pas sa commande</td>
+<td>vrai, lu : <code>docs/doublons-et-rustines/inventaire-B.md:50</code>. Inscrits, avec la commande et son nombre : <code>docs/doublons-et-rustines.md:98</code></td>
+</tr>
+<tr>
+<td>skill, trouvaille 9 : ce que sa demande voulait, phrase par phrase (<code>## La demande</code>)</td>
+<td>1 : le cas 3 tenu à moitié, à l'écran ce qui ne se lit pas vaut encore 0 sans un mot</td>
+<td>vrai, lu : <code>src/lib/chiffre-saisi.ts:87</code> (<code>nombreSaisi</code>). Écarté de ce lot : un refus visible change l'écran, donc une planche d'abord (<code>CLAUDE.md</code> §3 bis). Écrit à l'inventaire : <code>docs/doublons-et-rustines.md:96</code></td>
+</tr>
+<tr>
+<td>skill, trouvaille 10 : une règle de <code>CLAUDE.md</code> enfreinte, le doublon (<code>montantSaisi</code> contre <code>montantLu</code>)</td>
+<td>1 : les deux arrondissent au centime ; la déclaration du « % » disait « quand le taux aura sa lecture », or <code>tauxTvaValide</code> existe</td>
+<td>lu : <code>src/lib/import-tarifs.ts:72</code>, <code>src/lib/achat-tva.ts:84</code>, <code>src/lib/reduction-devis.ts:109</code>. L'arrondi écarté : leurs contrats diffèrent (le ticket admet zéro et les négatifs, le prix non), et ce qu'ils partagent, la lecture, est déjà <code>chiffreCanonique</code>. La déclaration corrigée : <code>src/lib/achat-tva.ts:85</code>, <code>TODO.md:140</code></td>
+</tr>
+<tr>
+<td>skill, trouvaille 11 : le doublon <code>lire</code> de <code>factures.ts</code> contre <code>nombreDeLigneLu</code></td>
+<td>1 : la correction d'une ligne de facture laisse passer un négatif, et un nombre démesuré fait une erreur de base</td>
+<td>vrai, lu : <code>src/server/repositories/factures.ts:1405</code>, <code>src/server/db/schema.ts:3196</code> (<code>numeric(10,2)</code>), et <code>grep -rn "CHECK" drizzle/*.sql | grep -i lignes_facture</code> : rien. Antérieur au lot ; inscrit (<code>docs/doublons-et-rustines.md:124</code>) : borner comme une ligne de devis refuserait le négatif, et une ligne de facture qui retire de l'argent est sa décision</td>
+</tr>
+<tr>
+<td>skill, trouvaille 12 : la mémoire (<code>git grep -n "nombreDeLigneAdmis" -- ARCHITECTURE.md</code>)</td>
+<td>1 : un paragraphe nommait <code>nombreDeLigneAdmis</code> comme la règle actuelle</td>
+<td>vrai ; la mention « devenu <code>nombreDeLigneLu</code> », lu : <code>ARCHITECTURE.md:36207</code></td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>rien sous ce nom : sa consigne d'alors n'avait pas cette liste (elle est arrivée sur <code>main</code> après la revue). Trois doutes dans ses trouvailles : <code>import-tableau.ts</code> (trouvaille 3), l'absence de contrainte sur <code>lignes_facture</code> (11), des archives datées (12)</td>
+<td>lus par la session : <code>src/lib/import-tableau.ts:471</code> n'admet que deux décimales au plus, <code>toFixed</code> y est exact, écarté ; <code>grep -rn "CHECK" drizzle/*.sql | grep -i lignes_facture</code> ne rend rien, le doute était juste ; <code>ARCHITECTURE.md:36207</code> garde son texte daté, avec la mention de ce que le nom est devenu</td>
+</tr>
+</tbody></table></div>
+<h2 id="4-fait-autrement-que-le-prompt-et-pourquoi">4. Fait autrement que le prompt, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La lecture gardée est celle du devis, et celle des prix s'écrit dessus.</strong> <code>chiffreCanonique</code> lisait déjà les quantités, les prix et les taux de la ligne de devis ; <code>montantLu</code> y ajoute ses bornes d'un prix (positif, plafonné, deux décimales). Garder <code>montantLu</code> comme base aurait refusé une remise négative dans une ligne de devis.</li>
+<li><strong><code>montantLu</code> reste dans <code>src/lib/import-tarifs.ts</code>.</strong> Le déménager dans un fichier de lecture aurait touché tous ses importateurs pour un nom de fichier : hors du cas, et un lot qui fait deux choses ne se défait plus pour une seule.</li>
+<li><strong>« % » n'est pas une unité pour <code>chiffreCanonique</code>.</strong> Retiré comme l'euro, un taux « 20 % » deviendrait un montant de 20, et la lecture d'un tableau de tarifs, qui prend pour prix la dernière colonne la plus remplie de montants, pourrait prendre la colonne des taux.</li>
+<li><strong>Un pansement reste, et il est avoué.</strong> Le champ du taux d'un ticket passe par <code>montantSaisi</code>, une lecture de montant. Refuser « 20 % » y aurait vidé la TVA calculée et rangé le ticket avec 0 € de TVA déductible : le « % » final s'y retire donc encore. C'est écrit « pansement assumé » dans <code>src/lib/achat-tva.ts</code> et dans <code>TODO.md</code>, et cela part avec la règle des taux (cas 5). Le fondre maintenant aurait créé une septième lecture d'un taux.</li>
+<li><strong>Le HT d'un chiffrage peut bouger d'un centime</strong> par rapport à hier : les parts sont désormais arrondies au centime avant de s'additionner, comme sur le devis. Le chiffrage est une proposition, jamais enregistrée telle quelle.</li>
+</ul>
+<h2 id="5-laissé-et-pourquoi">5. Laissé, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le cas 5</strong> (les lecteurs d'un montant qui restent, six d'un taux, quatorze d'une quantité) : chacun a ses appelants et ses écrans ; les fondre tous fait une vague à lui seul. La liste à jour est dans <code>docs/doublons-et-rustines.md</code>, ligne 5.</li>
+<li><strong>Les trois <code>nombre</code> de l'IA</strong> (ticket, allure du devis, croquis) : une copie mot pour mot l'une de l'autre, qui colle elle aussi les chiffres (« 12/03 » rendu par le modèle donne 1 203 € sur un ticket). Inscrits à l'inventaire, avec le cas 5.</li>
+<li><strong>Ce qui ne se lit pas, dans une ligne de devis, vaut encore 0.</strong> « 1 234,56 » est lu ; « 12/03 » tapé dans un prix devient 0 sans un mot. L'inventaire proposait un refus visible : c'est un changement d'écran, donc une planche d'abord (<code>CLAUDE.md</code> §3 bis), et ce n'était pas le cas 3. Inscrit à l'inventaire.</li>
+<li><strong>« 1 250 ,00 » et « 1 2 5 0,00 » restent refusés par <code>montantLu</code></strong>, que sa lecture d'avant acceptait. L'import des pièces cherche <code>\d[\d\s .]*,\d{2}</code> dans le texte d'un PDF, qui peut rendre ces formes ; ce n'est pas vérifié sur de vrais PDF. Un montant refusé y reste vide et signalé, jamais inventé.</li>
+<li><strong>Cinq lecteurs que l'inventaire ne listait pas</strong>, trouvés par la relecture, y sont désormais (ligne 5), dont deux faux sur de l'argent : la saisie de la répartition de la main d'œuvre (« 12,50 » vaut 1 250 €) et la quantité du devis d'arrosage (« 12/03 » vaut 1 203). Ils partent avec le cas 5.</li>
+</ul>
+<h2 id="6-ce-qui-a-été-dit-et-se-révèle-faux">6. Ce qui a été dit et se révèle faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Ma TVA allumait « 12/03 » »</strong> : faux. L'ancien bouton lisait par <code>Number()</code>, qui ne lit pas « 12/03 » : il était déjà grisé. C'est « 1e3 » qu'il allumait. La phrase fausse était dans ce document, dans l'inventaire et dans le message du commit db738e0 ; les deux premiers sont corrigés, le commit ne se réécrit pas.</li>
+<li><strong>« Rien de cassé ailleurs »</strong> n'était pas encore vrai : le cas 3 avait décalé le contrôle d'une ligne de devis et le calcul de son montant (§3 bis, première ligne). Aucune suite ne l'aurait vu.</li>
+</ul>
+<ul>
+<li><strong>« Les quatre cas à la racine »</strong> : vrai pour la règle gardée et les copies supprimées, mais le « % » laissé dans <code>montantSaisi</code> était un cas particulier à côté de la règle, et il n'était écrit nulle part comme tel. Relu sur ta question du 17 décembre, il porte désormais « pansement assumé » et sa ligne dans <code>TODO.md</code>.</li>
+</ul>
+<ul>
+<li><strong>Mon premier test de la base prenait « 10,005 »</strong> : il tombe juste en nombre à virgule (10,01), donc le test n'aurait jamais rougi sur l'ancien code. Ce sont « 1,005 », « 2,675 » et « 1,255 » qui s'écrivaient un centime en dessous ; le test prend ces trois-là.</li>
+<li><strong>« Aucune suite n'affirme un chiffre du chiffrage »</strong> (§3, ligne du cas 1) : faux, <code>test-ia-06-chiffrage</code> affirme sa TVA et son TTC. Trouvé par la revue des oublis ; la suite a été jouée.</li>
+<li><strong>« Les 97 suites qui importent le code touché »</strong> : la liste venait d'un motif écrit de mémoire, et neuf fichiers du lot n'y étaient pas (le chiffrage, les deux refus de paiement…). Elle se tire désormais des fichiers du lot eux-mêmes : 134 suites.</li>
+<li><strong>« Les quatre cas à la racine, le même défaut cherché ailleurs »</strong> : le même défaut restait à quatre endroits (le prix du jour de la main d'œuvre, la grille de prix, le prix dicté, la main d'œuvre TTC de la facture), trouvés par la revue des oublis et corrigés (§3 ter).</li>
+<li><strong>Le compteur des copies locales baisse de 9, pour une seule fonction supprimée.</strong> Ce n'est pas neuf copies fondues : <code>nombre</code> n'est plus exportée, donc les neuf fonctions locales du même nom ne copient plus rien d'exporté. Trois d'entre elles restent une vraie copie l'une de l'autre (ci-dessus), et l'inventaire les tient puisque le compteur ne les voit plus.</li>
+<li><strong>Les noms exportés en double ne baissent pas</strong> (53 avant, 53 après) : les règles fondues dans cette vague portaient des noms différents, que le compteur ne sait pas rapprocher. Les copies sont supprimées quand même ; seul ce document et l'inventaire le disent.</li>
+</ul>
+<h2 id="7-les-chiffres">7. Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>noms exportés en double</td>
+<td><strong>53 et 120 fichiers</strong>, avant comme après</td>
+</tr>
+<tr>
+<td>copies locales</td>
+<td><strong>54 noms et 103 copies</strong> le matin, <strong>53 et 94</strong> après les quatre cas, <strong>52 et 93</strong> après la revue des oublis (<code>lireMontant</code> de la grille)</td>
+</tr>
+<tr>
+<td><code>tsc --noEmit</code></td>
+<td>vert après chaque correction</td>
+</tr>
+<tr>
+<td>lint des fichiers touchés</td>
+<td>vert après chaque correction (17 fichiers au dernier passage, puis les 12 de la relecture)</td>
+</tr>
+<tr>
+<td>gardes</td>
+<td><code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code> : verts après chaque correction</td>
+</tr>
+<tr>
+<td>suites sans base</td>
+<td>vertes après chaque correction (§3)</td>
+</tr>
+<tr>
+<td>les suites qui importent un fichier du lot</td>
+<td><strong>97 sur 97 vertes</strong> après la première relecture (liste tirée d'un motif écrit de mémoire, trop étroit) ; <strong>134 sur 134 vertes</strong> après la revue des oublis, la liste tirée du diff (inventaires), jouées une à une sur une base montée ici ; et <code>test-ia-08-orchestrateur</code>, <code>test-ia-02-assistant</code></td>
+</tr>
+<tr>
+<td>les suites du papier de la facture</td>
+<td><strong>19 sur 19 vertes</strong>, après la correction de la main d'œuvre TTC</td>
+</tr>
+<tr>
+<td><code>npm run niveau</code></td>
+<td>3, l'argent</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-livraison</code></td>
+<td><strong>vert</strong>, le 17 décembre de 10 h 15 à 11 h 33 (Paris), sur 0bc6ffc : types, lint, atelier, construction, mémoire, fournisseurs d'IA, <strong>729 suites base sur 729</strong>, <strong>254 suites navigateur sur 254</strong>, connexion derrière un proxy</td>
+</tr>
+<tr>
+<td><code>test-paiements-facture-db.ts</code></td>
+<td><strong>rouge sur c1a02de</strong> (« 1,005 » écrit 1.00 ; puis, l'étape remise en tête, « « 1e3 » a été accepté »), <strong>vert sur la branche</strong> (21 sur 21)</td>
+</tr>
+<tr>
+<td><code>test-nombres-de-ligne-db.ts</code></td>
+<td><strong>rouge</strong> avant la correction de la relecture (le texte reçu partait tel quel, et PostgreSQL refusait « 1 234,56 », « 1,5 », « 400 € » et « HT 400 »), <strong>vert</strong> après</td>
+</tr>
+<tr>
+<td><code>test-montants-tapes-e2e.ts</code> (neuf, ses gestes au navigateur)</td>
+<td>sur c1a02de, <strong>4 rouges</strong> : le prix de devis écrit 0, « 1e3 » sans refus à l'écran, les paiements écrits 1000.00 et 1.00, la TVA du ticket « 12/03 » à 200,50 € ; sur 02bf24a, <strong>la ligne ouverte rouge</strong> (rien d'écrit) ; sur la branche, <strong>5 sur 5 verts</strong>, puis, avec le cas neuf du prix du jour (rouge : « 12/03 » affiché 1 203,00 € HT), <strong>6 sur 6</strong> ; joués avec <code>test-tva-au-paiement-e2e</code> (9 sur 9, l'étape « 1e3 » comprise) et <code>test-ligne-ouverte-devis-e2e</code> (6 sur 6)</td>
+</tr>
+<tr>
+<td>écrans regardés (<code>npm run voir</code>)</td>
+<td>5 sur ses données de démonstration, aucune erreur serveur : le devis complet, la facture, le paiement d'une facture, Ma TVA, Mes prix</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 20 (8 par la première relecture, une écartée avec sa raison ; 12 par le skill <code>revue-des-oublis</code>, toutes vraies une fois lues dans le code, dont deux laissées hors du lot avec leur raison : le cas 3 à moitié, qui demande une planche, et la ligne de facture, qui demande sa décision)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="8-ce-qui-reste-ouvert-et-qui-le-tranche">8. Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>le cas 5 : les lecteurs d'un montant qui restent, six d'un taux, quatorze d'une quantité, les trois <code>nombre</code> de l'IA</td>
+<td>la vague suivante</td>
+</tr>
+<tr>
+<td>la correction d'une ligne de facture : un négatif y passe ; le borner comme le devis le refuserait</td>
+<td><strong>lui</strong> : une ligne de facture peut-elle retirer de l'argent ?</td>
+</tr>
+<tr>
+<td>ce qui ne se lit pas dans une ligne de devis vaut 0 sans un mot (le cas 3 à moitié)</td>
+<td>une planche d'abord, puis <strong>lui</strong></td>
+</tr>
+<tr>
+<td>les cas 6 à 10 (main d'œuvre dictée à la dizaine, date de règlement impossible, compteur des connexions muet, droit de facturer par défaut, facture figée sans émetteur)</td>
+<td>les vagues suivantes</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

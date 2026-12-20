@@ -7,13 +7,13 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
 import type { MoyenDePaiement } from "@/lib/acomptes-facture";
 import { lireTicket, type TicketLu } from "@/server/ai/services/lire-ticket";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
   noterPaiement,
   remettrePaiement,
@@ -56,8 +56,18 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
   if (mouvementId && !/^[0-9a-f-]{36}$/i.test(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
 
+  // **Un nombre négatif ne s'enregistre pas** (sa demande du 17 décembre 2026 :
+  // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La phrase est celle
+  // que la feuille écrit déjà sous ses cases : une requête forgée l'entend aussi.
+  const refusDesNombres = refusDuTicket({
+    ttc: String(formData.get("totalTtc") ?? ""),
+    taux: String(formData.get("tauxTva") ?? ""),
+    tva: String(formData.get("tvaTicket") ?? ""),
+  });
+  if (refusDesNombres) return { ok: false, raison: refusDesNombres };
+
   const totalTtc = montantSaisi(String(formData.get("totalTtc") ?? ""));
-  const tauxTva = montantSaisi(String(formData.get("tauxTva") ?? ""));
+  const tauxTva = tauxSaisi(String(formData.get("tauxTva") ?? ""));
   // La TVA ÉCRITE SUR LE TICKET. Ce qui en compte se calcule au dépôt, par la
   // règle (`recuperation`) : le navigateur ne dit jamais ce qui se déduit.
   // Vide sous un total : un ticket sans TVA (`tvaDuTicket`).
@@ -183,6 +193,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // l'arrivée de la donnée, et non à l'ouverture d'un écran : deux écrans
   // diraient sinon deux comptes différents.
   await appliquerCheckUp(ctx, await dossierEnCours(ctx, new Date()));
+  declarerLEcriture();
   return { ok: true, id: ligne.id };
 }
 
@@ -213,6 +224,7 @@ export async function completerRepasAction(id: string, formData: FormData): Prom
     justificatif: formData.get("justificatif") === "oui",
   });
   if (!ligne) return { ok: false, raison: "Ce repas n'a pas pu être complété." };
+  declarerLEcriture();
   return { ok: true, id: ligne.id };
 }
 
@@ -223,6 +235,7 @@ export async function supprimerAchatAction(id: string): Promise<{ ok: boolean }>
   // `undefined` = la RLS a filtré, ou la ligne était déjà retirée. Dans les
   // deux cas l'écran doit remettre la ligne plutôt que la faire disparaître à
   // tort (`ARCHITECTURE.md` §48).
+  if (ligne) declarerLEcriture();
   return { ok: Boolean(ligne) };
 }
 
@@ -384,9 +397,9 @@ export async function soldeFactureAction(
   await exigerFacturation(ctx, "solder une facture");
   const r = await sansPanneMuette("Facture soldée", ECHEC_NOTE, () => soldera(ctx, factureId, aujourdHui, moyen));
   // **Seulement quand l'argent est entré, et HORS de l'enveloppe ci-dessus.**
-  // Rafraîchir après un refus ne sert à rien ; et une panne de `revalidatePath`
+  // Rafraîchir après un refus ne sert à rien ; et une panne de la déclaration
   // annoncerait « non enregistré » sur un règlement qui, lui, est bien en base.
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -401,7 +414,7 @@ export async function noterPaiementAction(
   const r = await sansPanneMuette("Règlement noté", ECHEC_NOTE, () =>
     noterPaiement(ctx, factureId, { date, montant, moyen })
   );
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -419,7 +432,7 @@ export async function retirerPaiementAction(paiementId: string): Promise<{ ok: t
     await retirerPaiement(ctx, paiementId);
     return { ok: true as const };
   });
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 
@@ -428,7 +441,7 @@ export async function remettrePaiementAction(reglementId: string): Promise<Resul
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "remettre un paiement");
   const r = await sansPanneMuette("Règlement remis", ECHEC_REMISE, () => remettrePaiement(ctx, reglementId));
-  if (r.ok) revalidatePath("/termines/tva");
+  if (r.ok) declarerLEcriture();
   return r;
 }
 

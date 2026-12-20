@@ -127,7 +127,9 @@ const css = readFileSync(`${F}/css.txt`, "utf8") + STYLE;
 await composer({
   css,
   titre: "Lier en un forfait, sur la facture",
-  surtitre: "Travaux en plus",
+  // Le titre de l'écran figé : « Facture » depuis le 17 décembre 2026. La
+  // planche déjà publiée garde le mot de son jour.
+  surtitre: "Facture",
   etats: [{ nom: "ts", corps: ts }],
   etapes: [{ va: "ts", mot: "Recommencer" }],
   scriptEnPlus: SCRIPT_EN_PLUS,

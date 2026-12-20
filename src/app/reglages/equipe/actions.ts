@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { exigerPreuveRecente, PreuveRecenteExigeeError } from "@/server/preuve-recente";
@@ -82,7 +82,7 @@ export async function donnerUnAccesAction(saisie: {
   const resultat = await donnerUnAcces(ctx, saisie);
   if (!resultat.ok) return phrase(resultat.refus);
 
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -98,7 +98,7 @@ export async function changerLeRoleAction(
   const resultat = await changerLeRole(ctx, accesId, role);
   if (!resultat.ok) return phrase(resultat.refus);
 
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -113,7 +113,7 @@ export async function changerLaPorteeAction(
   const resultat = await changerLaPortee(ctx, accesId, portee, equipeId);
   if (!resultat.ok) return phrase(resultat.refus);
 
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -133,7 +133,7 @@ export async function relierAuSalarieAction(
   if (!resultat.ok) return { ok: false, message: resultat.raison };
   if (resultat.aSupprimer) await supprimerObjet(resultat.aSupprimer);
 
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -149,7 +149,7 @@ export async function retirerUnAccesAction(
   if (!resultat.ok) return phrase(resultat.refus);
   if (resultat.photoOrpheline) await supprimerObjet(resultat.photoOrpheline);
 
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -181,9 +181,9 @@ export async function reglerLaFinDeChantierAction(
     retourPhotoExigee: demande ? photoExigee : false,
   });
 
-  revalidatePath("/reglages/equipe");
+  declarerLEcriture();
   // Le salarié lit ces règles en ouvrant sa fiche : sans cela il verrait
   // celles d'hier jusqu'au prochain rechargement.
-  revalidatePath("/planning");
+  declarerLEcriture();
   return { ok: true };
 }

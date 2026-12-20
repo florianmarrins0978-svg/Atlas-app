@@ -79,7 +79,6 @@ export default function NouveauCompte({
         // Retour à la liste, où il verra la ligne qu'il vient de créer. Un
         // écran de félicitations serait un appui de plus pour rien.
         router.push(retour);
-        router.refresh();
       } else if (r.preuveExigee) {
         setPreuveDemandee(r.message);
       } else {

@@ -40,6 +40,9 @@ export const colors = {
   ink: "var(--atlas-ink, #1c1c1a)", // --charcoal : texte principal
   inkSoft: "var(--atlas-inkSoft, #4a4a44)", // --charcoal-soft : texte de second plan, chapôs
   muted: "var(--atlas-muted, #8a8578)", // --muted : texte secondaire / meta
+  // L'exemple d'une case vide : le gris de la charte, que le devis et la
+  // facture laissent pâle (sa réponse du 18 décembre 2026, `variablesCharte`).
+  exemple: "var(--atlas-exemple, #8a8578)",
   // L'accent unique — actions, libellés de statut, états actifs. Le nom `rust`
   // est conservé : soixante fichiers l'emploient, et le renommer d'un coup
   // aurait mêlé un changement d'identité à un changement mécanique, chacun

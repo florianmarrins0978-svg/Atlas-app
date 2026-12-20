@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { salariesAffiches, libelleSalarie } from "@/lib/equipes";
-import { libelleAbsence, phraseDuRefus, refusDeLAbsence } from "@/lib/absences-equipe";
+import { phraseDuRefus, refusDeLAbsence } from "@/lib/absences-equipe";
+import { duJourAuJour } from "@/lib/jour";
 import { deOuD } from "@/lib/contrats-entretien";
 import { noterAbsenceAction, retirerAbsenceAction } from "./actions";
 import TeteRonde from "@/components/atlas/TeteRonde";
@@ -92,7 +92,6 @@ export default function AbsencesEquipe({
    */
   agendaRelie: boolean;
 }) {
-  const router = useRouter();
 
   const [ouverte, setOuverte] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -242,7 +241,6 @@ export default function AbsencesEquipe({
     }
     setOuverte(false);
     setLiberes(r.chantiersLiberes);
-    router.refresh();
   }
 
   async function retirer(id: string) {
@@ -256,9 +254,7 @@ export default function AbsencesEquipe({
         suivant.delete(id);
         return suivant;
       });
-      return;
     }
-    router.refresh();
   }
 
   // La même règle que le serveur, jamais une seconde : c'est elle qui décide
@@ -324,7 +320,7 @@ export default function AbsencesEquipe({
                   {nomDuRang(a.rang)}
                 </span>
                 <span className="mt-0.5 block text-[15px] font-semibold" style={{ color: colors.or }}>
-                  {libelleAbsence(a.premierJour, a.dernierJour)}
+                  {duJourAuJour(a.premierJour, a.dernierJour)}
                 </span>
                 {/* « Déplacement, compté travaillé » : ce que le comptable lira,
                     et ce que le compte des jours en fait. */}
@@ -458,7 +454,7 @@ export default function AbsencesEquipe({
               <>
                 Absence {deNom.slice(0, deNom.length - nomSaisi.length)}
                 <span className="font-bold" style={{ color: colors.ink }}>{nomSaisi}</span>{" "}
-                {libelleAbsence(premierJour, dernierJour)}, week-ends compris. La note n’est là que pour vous.
+                {duJourAuJour(premierJour, dernierJour)}, week-ends compris. La note n’est là que pour vous.
               </>
             )}
           </PlageTon>

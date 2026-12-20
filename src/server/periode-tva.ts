@@ -27,6 +27,10 @@
 // décalerait le 1er janvier au 31 décembre pour tout l'ouest de Greenwich, et
 // rangerait une facture dans la mauvaise période.
 
+import { moisDuPatron, moisEnTitre, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
+import { libelleTrimestre, trimestre } from "./trimestre";
+import { rangDuTrimestre } from "@/lib/periode";
+
 /** Ce que le patron a choisi dans Réglages. Le mois est le défaut légal. */
 export type PeriodiciteTva = "mensuelle" | "trimestrielle";
 
@@ -42,21 +46,6 @@ export type PeriodeTva = {
   /** Dernier jour inclus, au format AAAA-MM-JJ. */
   fin: string;
 };
-
-const MOIS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-];
 
 /** Combien de numéros compte une année, selon la périodicité. */
 export function nombreDePeriodes(periodicite: PeriodiciteTva): number {
@@ -84,9 +73,9 @@ export function periodeTva(periodicite: PeriodiciteTva, annee: number, numero: n
 }
 
 export function periodeCourante(periodicite: PeriodiciteTva, maintenant: Date = new Date()): PeriodeTva {
-  const mois = maintenant.getUTCMonth();
-  const numero = periodicite === "mensuelle" ? mois + 1 : Math.floor(mois / 3) + 1;
-  return periodeTva(periodicite, maintenant.getUTCFullYear(), numero);
+  const { annee, mois } = moisDuPatron(maintenant);
+  const numero = periodicite === "mensuelle" ? mois : Math.floor((mois - 1) / 3) + 1;
+  return periodeTva(periodicite, annee, numero);
 }
 
 export function periodePrecedente(p: PeriodeTva): PeriodeTva {
@@ -101,36 +90,34 @@ export function periodeSuivante(p: PeriodeTva): PeriodeTva {
     : periodeTva(p.periodicite, p.annee, p.numero + 1);
 }
 
-/** « Août 2026 » ou « 3e trimestre 2026 ». */
+/** « Août 2026 » ou « 3ᵉ trimestre 2026 ». */
 export function libellePeriode(p: PeriodeTva): string {
   if (p.periodicite === "mensuelle") {
-    const nom = MOIS[p.numero - 1];
-    return `${nom.slice(0, 1).toUpperCase()}${nom.slice(1)} ${p.annee}`;
+    return moisEnTitre(p.debut);
   }
-  return `${p.numero === 1 ? "1er" : `${p.numero}e`} trimestre ${p.annee}`;
+  return libelleTrimestre(trimestre(p.annee, p.numero));
 }
 
-/** « Août » ou « 3e trimestre » — sans l'année, pour le calendrier. */
+/** « Août » ou « 3ᵉ trimestre » — sans l'année, pour le calendrier. */
 export function libelleCourt(periodicite: PeriodiciteTva, numero: number): string {
   if (periodicite === "mensuelle") {
-    const nom = MOIS[numero - 1];
+    const nom = MOIS_LONGS[numero - 1];
     return `${nom.slice(0, 1).toUpperCase()}${nom.slice(1)}`;
   }
-  return numero === 1 ? "1er trimestre" : `${numero}e trimestre`;
+  return rangDuTrimestre(numero);
 }
 
 /**
  * « juil. – sept. » sous un trimestre, et rien sous un mois.
  *
  * Un mois n'a pas besoin qu'on lui explique de quels mois il est fait ; un
- * trimestre, si — « 3e trimestre » ne dit pas à quelqu'un qui cherche une
+ * trimestre, si — « 3ᵉ trimestre » ne dit pas à quelqu'un qui cherche une
  * facture d'août que c'est là qu'il doit regarder.
  */
 export function moisDuNumero(periodicite: PeriodiciteTva, numero: number): string | null {
   if (periodicite === "mensuelle") return null;
-  const courts = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const premier = (numero - 1) * 3;
-  return `${courts[premier]} à ${courts[premier + 2]}`;
+  return `${MOIS_ABREGES[premier]} à ${MOIS_ABREGES[premier + 2]}`;
 }
 
 /**

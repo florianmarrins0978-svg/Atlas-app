@@ -115,6 +115,48 @@ async function main() {
   assert.equal(lignes.rows[0].montant, "1250.00", `Montant enregistré : ${lignes.rows[0].montant}`);
   console.log("  ✓ une ligne écrite à la main est enregistrée avec son montant");
 
+  // --- 1 bis. Un prix négatif se refuse, et ne reste pas à l'écran ----------
+  //
+  // **Sa demande du 17 décembre 2026 :** *« Un prix négatif doit être refusé
+  // et pas affiché. »* La base le refusait déjà (`nombreDeLigneLu`), mais en
+  // levant : l'écran n'en savait rien, la case gardait « -50 », le total le
+  // comptait, et aucune phrase ne le disait. Le geste se joue au doigt, et la
+  // base, la case, le total et la phrase se relisent.
+  const totalDuDevis = page.getByText(/^Total (TTC|à payer)$/).locator("xpath=following-sibling::span[1]");
+  const lisible = (t: string) => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ").trim();
+  const totalAvant = lisible(await totalDuDevis.innerText());
+  await page.getByLabel("Prix unitaire 1").fill("-50");
+  await page.getByLabel("Prix unitaire 1").blur();
+  const phrase = page.getByText("ne se tape pas en négatif", { exact: false });
+  await phrase.first().waitFor({ timeout: 10000 }).catch(() => {
+    throw new Error("Aucune phrase ne dit que le prix négatif est refusé.");
+  });
+  assert.equal(
+    lisible((await phrase.first().textContent()) ?? ""),
+    "Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix."
+  );
+  assert.equal(await page.getByLabel("Prix unitaire 1").inputValue(), "1250", "la case garde le prix refusé");
+  assert.equal(lisible(await totalDuDevis.innerText()), totalAvant, "le total compte le prix refusé");
+  const apresRefus = await pool.query(`SELECT montant, prix_unitaire FROM lignes_prix WHERE chantier_id = $1`, [chantierId]);
+  assert.equal(apresRefus.rows[0].prix_unitaire, "1250.00", "le prix négatif s'est écrit en base");
+  console.log("  ✓ un prix négatif se refuse : la phrase le dit, la case et le total gardent 1 250");
+
+  // Un prix juste, ensuite, efface la phrase : elle parle du geste refusé.
+  await page.getByLabel("Prix unitaire 1").fill("1300");
+  await page.getByLabel("Prix unitaire 1").blur();
+  await attendreEnBase(
+    () => pool.query(`SELECT prix_unitaire FROM lignes_prix WHERE chantier_id = $1`, [chantierId]),
+    (r) => r.rows[0]?.prix_unitaire === "1300.00"
+  );
+  assert.equal(await phrase.count(), 0, "la phrase du refus reste après un prix accepté");
+  await page.getByLabel("Prix unitaire 1").fill("1250");
+  await page.getByLabel("Prix unitaire 1").blur();
+  await attendreEnBase(
+    () => pool.query(`SELECT prix_unitaire FROM lignes_prix WHERE chantier_id = $1`, [chantierId]),
+    (r) => r.rows[0]?.prix_unitaire === "1250.00"
+  );
+  console.log("  ✓ un prix accepté ensuite efface la phrase");
+
   // **Relu sur le DEVIS, et son libellé dans le CHAMP.** La synthèse d'avant
   // l'envoi — qui écrivait les libellés en toutes lettres — a disparu le 20 août
   // 2026 (`ARCHITECTURE.md` §136). Sur le devis, une ligne est un champ : son

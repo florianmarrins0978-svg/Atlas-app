@@ -10,12 +10,14 @@ import {
   emettreFacture,
   genererPdfFacturePourApercu,
   majLigneDeFacture,
+  majMainDoeuvreDeFacture,
   reprendreLeDevisSurLaFacture,
   retirerLignesDeFacture,
   terminerChantier,
 } from "../src/server/repositories/factures";
+import { poserReglementRecu } from "../src/server/repositories/paiements-facture";
 import { withEntreprise } from "../src/server/db/with-entreprise";
-import { lignesFacture } from "../src/server/db/schema";
+import { factures, lignesFacture } from "../src/server/db/schema";
 import { asc, eq } from "drizzle-orm";
 import { nettoyerBase } from "./_test-db";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
@@ -66,8 +68,11 @@ async function contexte(suffixe: string): Promise<Ctx> {
   return { utilisateurId, entrepriseId: entreprise.id };
 }
 
-/** Un chantier dont le devis est PARTI, et sa facture en brouillon. */
-async function factureEnBrouillon(ctx: Ctx, prix = "1000.00") {
+/**
+ * Un chantier dont le devis est PARTI, et sa facture en brouillon. Les prix
+ * d'après le premier posent d'autres lignes au devis, une par prix.
+ */
+async function factureEnBrouillon(ctx: Ctx, prix = "1000.00", ...autres: string[]) {
   const client = await clientsRepo.creerClient(ctx, { nom: "Mme Larousse", telephone: "0612345678" });
   const chantier = await chantiersRepo.creerChantier(ctx, {
     nom: "Chez Mme Larousse",
@@ -75,6 +80,9 @@ async function factureEnBrouillon(ctx: Ctx, prix = "1000.00") {
     clientId: client.id,
   });
   await prixRepo.ajouterLignePrix(ctx, chantier.id, "Élagage de deux tilleuls", prix);
+  for (const [rang, autre] of autres.entries()) {
+    await prixRepo.ajouterLignePrix(ctx, chantier.id, `Taille de la haie ${rang + 1}`, autre);
+  }
   const brouillon = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   await devisRepo.envoyerDevis(ctx, brouillon.id);
   const facture = await terminerChantier(ctx, chantier.id);
@@ -111,7 +119,19 @@ async function lignesDe(ctx: Ctx, factureId: string) {
   });
 }
 
-/** La ligne née du devis — celle qu'il ne doit jamais pouvoir retoucher. */
+/** La ligne née du devis. */
+/** « dont main d'œuvre HT », tel que la base le garde. */
+async function mainDoeuvreEnBase(ctx: Ctx, factureId: string) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [f] = await tx
+      .select({ mainDoeuvreHt: factures.mainDoeuvreHt })
+      .from(factures)
+      .where(eq(factures.id, factureId))
+      .limit(1);
+    return f?.mainDoeuvreHt ?? null;
+  });
+}
+
 async function ligneDuDevis(ctx: Ctx, factureId: string) {
   const l = (await lignesDe(ctx, factureId)).find((x) => !x.supplement);
   assert.ok(l, "la facture ne porte aucune ligne venue du devis : il n'y a rien à éprouver");
@@ -252,40 +272,186 @@ async function main() {
     assert.equal(relue.miseEnForme, null, "une forme dont le texte n'est pas le libellé s'est enregistrée");
   });
 
-  await test("LE DEVIS NE SE RÉÉCRIT PAS : une ligne du devis refuse d'être corrigée", async () => {
-    // Sa règle du 9 septembre : *« seulement la case travaux supplémentaires ;
-    // le reste, impossible de les modifier »*. Ce n'est pas une précaution
-    // d'écran — la garde est dans l'écriture.
-    const { facture } = await factureEnBrouillon(ctx);
-    const duDevis = await ligneDuDevis(ctx, facture.id);
-    const r = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "1.00" });
-    assert.equal(r.ok, false, "une ligne du devis a pu être corrigée depuis la facture");
+  // ═══════════════════════════════════════════════════════════════════════
+  // AVANT L'ENVOI, TOUTE LIGNE SE CORRIGE — sa demande du 17 décembre 2026
+  //
+  // *« Ce que je veux, c'est que avant d'envoyer la facture, je puisse
+  // supprimer des lignes si je le souhaite et je puisse modifier le prix des
+  // lignes si je le souhaite. Et qu'en fonction de si je supprime une ligne ou
+  // si je modifie le prix, que le total bouge en conséquence. »* Elle remplace
+  // sa règle du 9 septembre (« le reste, impossible de les modifier ») pour la
+  // facture en BROUILLON : une ligne du devis qui n'a pas été faite se retire,
+  // un prix qui a changé se corrige. Une facture partie, elle, ne bouge plus.
+  // ═══════════════════════════════════════════════════════════════════════
 
-    const apres = await lignesDe(ctx, facture.id);
-    assert.equal(apres[0].montant, duDevis.montant, "le montant du devis a bougé malgré le refus");
+  await test("AVANT L'ENVOI, LE PRIX D'UNE LIGNE DU DEVIS SE CHANGE, et le total suit", async () => {
+    const { facture } = await factureEnBrouillon(ctx, "1000.00");
+    const duDevis = await ligneDuDevis(ctx, facture.id);
+    const r = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "800,50" });
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+    assert.equal(r.montant, "800.50", "le montant de la ligne ne suit pas son prix");
+
+    const [relue] = await lignesDe(ctx, facture.id);
+    assert.equal(relue.prixUnitaire, "800.50", "le prix tapé n'est pas arrivé en base");
+    assert.equal(relue.supplement, false, "la ligne a changé de bloc en changeant de prix");
+
+    // Le papier du brouillon, celui qu'il relit avant d'envoyer, compte le
+    // prix neuf : 800,50 HT, 960,60 TTC.
+    const pdf = texteDuPdf(await genererPdfFacturePourApercu(ctx, facture.id)).replace(/[\s\u00a0\u202f]/g, "");
+    assert.ok(pdf.includes("960,60"), "le PDF du brouillon ne compte pas le prix corrigé");
+
+    const emise = await emettreFacture(ctx, facture.id);
+    assert.equal(emise.totalHt, "800.50", `HT : ${emise.totalHt}`);
+    assert.equal(emise.totalTtc, "960.60", `TTC : ${emise.totalTtc}`);
   });
 
-  await test("…et elle refuse aussi d'être retirée", async () => {
+  // **Sa réponse du 17 décembre 2026 : refuser le prix négatif.** Le retrait
+  // enlève ce qui n'a pas été fait ; une ligne négative retirait de l'argent
+  // sans le dire. Le devis la refusait déjà (`nombreDeLigneLu`) : la facture
+  // lit le même nombre, par la même règle.
+  await test("UN PRIX OU UNE QUANTITÉ NÉGATIFS SE REFUSENT, et la ligne ne bouge pas", async () => {
+    const { facture } = await factureEnBrouillon(ctx, "1000.00");
+    const duDevis = await ligneDuDevis(ctx, facture.id);
+    const prix = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "-50" });
+    assert.equal(prix.ok, false, "un prix négatif s'est écrit sur la facture");
+    assert.match(prix.ok ? "" : prix.raison, /Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix\./);
+    const quantite = await majLigneDeFacture(ctx, facture.id, duDevis.id, { quantite: "-2" });
+    assert.equal(quantite.ok, false, "une quantité négative s'est écrite sur la facture");
+    assert.match(quantite.ok ? "" : quantite.raison, /Une quantité ne se tape pas en négatif/);
+    const demesure = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "100000000" });
+    assert.equal(demesure.ok, false, "un prix plus grand que la colonne est passé");
+    assert.match(demesure.ok ? "" : demesure.raison, /100000000/);
+    // Chaque refus rend ce que la ligne garde : l'écran s'y remet, et son
+    // total redit celui de la base (`persisterLigne`).
+    for (const refus of [prix, quantite, demesure]) {
+      assert.deepEqual(refus.ok ? null : refus.enBase, { quantite: "1.00", prixUnitaire: "1000.00" }, "le refus ne dit pas ce que la base garde");
+    }
+
+    const [relue] = await lignesDe(ctx, facture.id);
+    assert.deepEqual([relue.prixUnitaire, relue.quantite, relue.montant], ["1000.00", "1.00", "1000.00"], "la ligne a bougé");
+    const emise = await emettreFacture(ctx, facture.id);
+    assert.equal(emise.totalHt, "1000.00", `HT : ${emise.totalHt}`);
+  });
+
+  await test("…et une ligne du devis qui n'a pas été faite se retire : le total perd son montant", async () => {
+    const { facture } = await factureEnBrouillon(ctx, "1000.00", "300.00");
+    const avant = await lignesDe(ctx, facture.id);
+    assert.equal(avant.length, 2, "le devis ne porte pas ses deux lignes : il n'y a rien à éprouver");
+    const nonFaite = avant.find((l) => l.montant === "300.00");
+    assert.ok(nonFaite);
+
+    const r = await retirerLignesDeFacture(ctx, facture.id, nonFaite.id);
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+    assert.equal(r.retirees, 1, "la ligne du devis n'a pas été retirée");
+    assert.deepEqual((await lignesDe(ctx, facture.id)).map((l) => l.montant), ["1000.00"]);
+
+    const emise = await emettreFacture(ctx, facture.id);
+    assert.equal(emise.totalHt, "1000.00", `HT : ${emise.totalHt}`);
+    assert.equal(emise.totalTtc, "1200.00", `TTC : ${emise.totalTtc}`);
+  });
+
+  await test("« DONT MAIN D'ŒUVRE » RESTE UNE PART DU TOTAL quand une ligne part ou baisse", async () => {
+    // Une part ne dépasse pas le tout (`montantMainDoeuvreValide`) : c'était
+    // tenu à la saisie de la main d'œuvre, et les lignes du devis ne
+    // bougeaient pas. Elles bougent : la borne doit suivre ce qu'elles valent.
+    const { facture } = await factureEnBrouillon(ctx, "1000.00", "300.00");
+    const mo = await majMainDoeuvreDeFacture(ctx, facture.id, "900");
+    assert.ok(mo.ok);
+    assert.equal(mo.mainDoeuvreHt, "900.00");
+
+    const grande = (await lignesDe(ctx, facture.id)).find((l) => l.montant === "1000.00");
+    assert.ok(grande);
+    const r = await retirerLignesDeFacture(ctx, facture.id, grande.id);
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+    assert.equal(r.ok && r.mainDoeuvreHt, "300.00", "le retrait ne rend pas « dont main d'œuvre » borné");
+    assert.equal(await mainDoeuvreEnBase(ctx, facture.id), "300.00", "« dont main d'œuvre » dépasse le total HT");
+
+    const [restante] = await lignesDe(ctx, facture.id);
+    const m = await majLigneDeFacture(ctx, facture.id, restante.id, { prixUnitaire: "200" });
+    assert.ok(m.ok, m.ok ? "" : m.raison);
+    assert.equal(m.ok && m.mainDoeuvreHt, "200.00", "la correction ne rend pas « dont main d'œuvre » borné");
+    assert.equal(await mainDoeuvreEnBase(ctx, facture.id), "200.00", "« dont main d'œuvre » dépasse le total HT");
+
+    // Un prix qui MONTE ne gonfle pas « dont » : c'est un montant qu'il a
+    // dit, la borne ne fait que le tenir sous le total.
+    const h = await majLigneDeFacture(ctx, facture.id, restante.id, { prixUnitaire: "5000" });
+    assert.ok(h.ok);
+    assert.equal(await mainDoeuvreEnBase(ctx, facture.id), "200.00", "« dont main d'œuvre » a grossi tout seul");
+  });
+
+  await test("UN RÈGLEMENT REÇU QUI PASSE LE TOTAL ARRÊTE L'ENVOI, et la facture reste à corriger", async () => {
+    // L'acompte n'est comparé au total qu'au moment où on le note
+    // (`refusDuReglementRecu`). Une ligne retirée ensuite fait passer le total
+    // sous ce qui est déjà reçu : la pièce partait avec « Net à payer 0,00 € »
+    // sous un acompte plus grand que la facture.
+    const { facture } = await factureEnBrouillon(ctx, "1000.00", "300.00");
+    const recu = await poserReglementRecu(ctx, facture.id, {
+      date: "2026-12-01",
+      montant: "1560.00",
+      moyen: "virement",
+      numero: null,
+    });
+    assert.ok(recu.ok, recu.ok ? "" : recu.raison);
+
+    const grande = (await lignesDe(ctx, facture.id)).find((l) => l.montant === "1000.00");
+    assert.ok(grande);
+    const r = await retirerLignesDeFacture(ctx, facture.id, grande.id);
+    assert.ok(r.ok, r.ok ? "" : r.raison);
+
+    await assert.rejects(
+      emettreFacture(ctx, facture.id),
+      /Les règlements reçus \(1\s560,00\s€\) dépassent le total de la facture \(360,00\s€\)/,
+      "la facture est partie avec un règlement plus grand qu'elle"
+    );
+    const statut = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+      const [f] = await tx.select({ statut: factures.statut }).from(factures).where(eq(factures.id, facture.id));
+      return f?.statut;
+    });
+    assert.equal(statut, "brouillon", "la facture refusée n'est plus un brouillon");
+  });
+
+  await test("une ligne d'une AUTRE facture ne se touche pas depuis celle-ci", async () => {
+    // Sans la protection du devis, c'est la facture dans le WHERE qui tient :
+    // un identifiant de ligne venu d'une autre facture ne vise rien.
+    const a = await factureEnBrouillon(ctx, "1000.00");
+    const b = await factureEnBrouillon(ctx, "500.00");
+    const deB = await ligneDuDevis(ctx, b.facture.id);
+    const maj = await majLigneDeFacture(ctx, a.facture.id, deB.id, { prixUnitaire: "1" });
+    assert.equal(maj.ok, false, "une ligne d'une autre facture a été corrigée");
+    const ret = await retirerLignesDeFacture(ctx, a.facture.id, deB.id);
+    assert.equal(ret.ok && ret.retirees, 0, "une ligne d'une autre facture a été retirée");
+    assert.deepEqual((await lignesDe(ctx, b.facture.id)).map((l) => l.montant), ["500.00"]);
+  });
+
+  await test("UNE FACTURE PARTIE NE SE RETOUCHE PLUS : ni son prix, ni ses lignes", async () => {
     const { facture } = await factureEnBrouillon(ctx);
     const duDevis = await ligneDuDevis(ctx, facture.id);
-    const r = await retirerLignesDeFacture(ctx, facture.id, duDevis.id);
-    assert.ok(r.ok, "le geste devrait aboutir, sans rien retirer");
-    assert.equal(r.retirees, 0, "une ligne du devis a été retirée de la facture");
-    assert.equal((await lignesDe(ctx, facture.id)).length, 1, "la ligne du devis a disparu");
+    await emettreFacture(ctx, facture.id);
+    const maj = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "1.00" });
+    assert.equal(maj.ok, false, "le prix d'une facture partie a été réécrit");
+    assert.match(maj.ok ? "" : maj.raison, /arrêtée/);
+    const ret = await retirerLignesDeFacture(ctx, facture.id, duDevis.id);
+    assert.equal(ret.ok, false, "une ligne d'une facture partie a été retirée");
+    assert.deepEqual((await lignesDe(ctx, facture.id)).map((l) => l.montant), [duDevis.montant]);
   });
 
   await test("le « − » referme la catégorie : tous les suppléments partent, le devis reste", async () => {
     const { facture } = await factureEnBrouillon(ctx);
+    const poses: string[] = [];
     for (const prix of ["100.00", "200.00"]) {
       const a = await ajouterLigneDeFacture(ctx, facture.id);
       assert.ok(a.ok);
+      poses.push(a.ligne.id);
       await majLigneDeFacture(ctx, facture.id, a.ligne.id, { libelle: "Extra", prixUnitaire: prix });
     }
     assert.equal((await lignesDe(ctx, facture.id)).filter((l) => l.supplement).length, 2);
 
-    const r = await retirerLignesDeFacture(ctx, facture.id);
-    assert.ok(r.ok);
-    assert.equal(r.retirees, 2, "le retrait n'a pas emporté les deux lignes");
+    // L'écran retire la catégorie ligne à ligne (`retirerLaCategorie`).
+    for (const id of poses) {
+      const r = await retirerLignesDeFacture(ctx, facture.id, id);
+      assert.ok(r.ok);
+      assert.equal(r.retirees, 1, "le retrait n'a pas emporté sa ligne");
+    }
     const lignes = await lignesDe(ctx, facture.id);
     assert.equal(lignes.length, 1, "le devis n'a pas survécu au retrait des suppléments");
     assert.equal(lignes[0].supplement, false);

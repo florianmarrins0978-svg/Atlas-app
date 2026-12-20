@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
+import { jourDeLaSemaine, jourEnCarre } from "@/lib/jour";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import Icone from "@/components/atlas/IconeTrait";
 import { transmettreLePdf } from "@/components/atlas/transmettre-le-pdf";
@@ -28,6 +28,7 @@ import {
 } from "@/lib/zones-deplacement";
 import { choisirLaTeinteAction, corrigerLesJoursAction, corrigerLesZonesAction } from "./actions";
 import type { JourDeZone, SalarieVu } from "./vue";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * L'écran Jours travaillés : sa planche A, et ses zones d'office quand Équipe
@@ -109,7 +110,6 @@ function situation(s: SalarieVu): { texte: string; ambre?: boolean } {
 }
 
 export default function JoursTravailles(p: Props) {
-  const router = useRouter();
   const [, demarrer] = useTransition();
   const [salaries, setSalaries] = useState(p.salaries);
   const [teinte, setTeinte] = useState<TeinteZones>(p.zones?.teinte ?? "turquoise");
@@ -156,7 +156,6 @@ export default function JoursTravailles(p: Props) {
     demarrer(async () => {
       const r = await geste();
       if (!r.ok) setRefus(r.raison);
-      router.refresh();
     });
   }
 
@@ -684,7 +683,7 @@ function FeuilleDuSalarie(f: {
       {s.absences.length ? (
         s.absences.map((a, i) => (
           <div key={i} className="flex min-h-[50px] items-center justify-between gap-3 text-[15.5px]" style={{ boxShadow: `inset 0 -1px 0 ${colors.line}` }}>
-            <span>{a.texte.charAt(0).toUpperCase() + a.texte.slice(1)}</span>
+            <span>{enCapitale(a.texte)}</span>
             <span className="flex-none tabular-nums" style={{ color: colors.inkSoft }}>
               {enJours(a.jours)}
             </span>
@@ -768,7 +767,7 @@ function JoursDUneZone(z: { s: SalarieVu; c: Case; n: number; corrigee: boolean;
         </h2>
       </div>
       <p className="mb-4 mt-1 text-[15px]" style={{ color: colors.inkSoft }}>
-        {z.c.sous.charAt(0).toUpperCase() + z.c.sous.slice(1)}, {enJours(z.n)}
+        {enCapitale(z.c.sous)}, {enJours(z.n)}
       </p>
       {z.corrigee && (
         <p className="mb-3 rounded-[14px] px-4 py-3 text-[15px]" style={{ backgroundColor: voile(colors.or, 0.13), color: colors.ink }}>
@@ -777,16 +776,16 @@ function JoursDUneZone(z: { s: SalarieVu; c: Case; n: number; corrigee: boolean;
       )}
       <div className="rounded-[22px] px-4" style={{ backgroundColor: colors.card }}>
         {z.jours.map((j, i) => {
-          const d = new Date(`${j.jour}T12:00:00Z`);
+          const carre = jourEnCarre(j.jour);
           return (
             <div key={j.jour} className="relative flex min-h-[66px] items-center gap-3.5 py-2.5">
               {i > 0 && <span aria-hidden="true" className="absolute left-[62px] right-0 top-0 h-px" style={{ backgroundColor: colors.line }} />}
               <span className="w-12 flex-none text-center">
                 <b className="block text-[22px] font-normal leading-none" style={{ fontFamily: font.display }}>
-                  {d.getUTCDate()}
+                  {carre?.jour}
                 </b>
                 <span className="text-[12.5px]" style={{ color: colors.inkSoft }}>
-                  {d.toLocaleDateString("fr-FR", { weekday: "long", timeZone: "UTC" })}
+                  {jourDeLaSemaine(j.jour)}
                 </span>
               </span>
               <span className="min-w-0 flex-1">

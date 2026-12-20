@@ -11,6 +11,7 @@ import {
 } from "./abonnements";
 import { ttcEnCentimes } from "./changement-de-formule";
 import { enEuros, enEurosEntiers } from "./euros";
+import { enCapitale } from "./capitale";
 
 // L'ESSAI AVEC LA CARTE — le modèle A, sa validation du 23 novembre 2026, et
 // ses décisions du 24 (planche `appli/soignee/essai-avec-carte.html`) :
@@ -144,7 +145,7 @@ export function lignesDeLEssai(r: ResumeDeLEssai): LigneDeLEssai[] {
   const total = `${montant(r.montantHT)} HT ${par}, soit ${montant(r.montantTTCCentimes / 100)} TTC`;
   return [
     { intitule: "Votre formule", valeur: r.formule, sous: `${montant(r.prixFormule)} HT ${par}`, changer: true },
-    ...r.modules.map((m) => ({ intitule: `${m.nom.charAt(0).toUpperCase()}${m.nom.slice(1)}`, valeur: "Ajoutés", sous: `${montant(m.prix)} HT ${par}` })),
+    ...r.modules.map((m) => ({ intitule: `${enCapitale(m.nom)}`, valeur: "Ajoutés", sous: `${montant(m.prix)} HT ${par}` })),
     r.essai
       ? { intitule: "Aujourd’hui", valeur: "0 €", sous: null }
       : { intitule: "Aujourd’hui", valeur: `${montant(r.montantTTCCentimes / 100)} TTC`, sous: `Puis ${chaque}` },

@@ -446,7 +446,7 @@ async function main() {
     // rapport l'année suivante, et « jeudi 17 septembre » n'y désigne plus rien.
     assert.match(
       texte,
-      /(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|\d{1,2}) [a-zéû]+ 20\d\d/i,
+      /(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1ᵉʳ|\d{1,2}) [a-zéû]+ 20\d\d/i,
       "le jour du passage est écrit sans son année"
     );
 

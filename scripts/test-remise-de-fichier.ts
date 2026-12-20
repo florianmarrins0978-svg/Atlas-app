@@ -13,6 +13,8 @@
 // Ni base, ni réseau, ni navigateur.
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import {
   adresseDeTelechargement,
   enTetesDeRemise,
@@ -99,6 +101,17 @@ essai("un accent ne part JAMAIS brut dans l'en-tête", () => {
   );
 });
 
+essai("« 1ᵉʳ octobre » reste « 1er octobre » dans le nom ASCII, jamais « 1 octobre »", () => {
+  // Le nom du dossier d'un client porte son jour (`nomDuDossierClient`), écrit
+  // « 1ᵉʳ » depuis sa décision du 20 décembre 2026. Les lettres en exposant ne
+  // sont pas des accents : retirées comme eux, elles rendaient « 1 octobre ».
+  const cd = enTetesDeRemise({ telecharger: true, nom: "Client, 1ᵉʳ octobre 2026.zip", type: "application/zip" })[
+    "Content-Disposition"
+  ];
+  assert.ok(cd.includes('filename="Client, 1er octobre 2026.zip"'), cd);
+  assert.ok(cd.includes(encodeURIComponent("1ᵉʳ")), `le vrai nom manque : ${cd}`);
+});
+
 essai("un nom ne peut pas refermer l'en-tête et en écrire un autre", () => {
   // Le nom d'un chantier vient de ce que le patron a tapé (la fiche de
   // chantier). Un guillemet, un retour à la ligne, et la valeur se referme.
@@ -177,6 +190,14 @@ essai("chaque refus dit ce qu'il faut faire, et jamais la même chose", () => {
   assert.match(messageDeTelechargementRate(500), /500/);
   const tous = [401, 404, 500].map(messageDeTelechargementRate);
   assert.equal(new Set(tous).size, 3, "deux refus disent la même chose");
+});
+
+essai("aucune route n'écrit le nom d'un fichier à côté de enTetesDeRemise", () => {
+  // La revue du 20 décembre 2026 : le devis d'un fournisseur dégradait son nom
+  // à sa façon (NFD, accents perdus), la sauvegarde écrivait le sien à la main.
+  const fichiers = execFileSync("git", ["ls-files", "src/*.ts", "src/*.tsx"], { encoding: "utf8" }).trim().split("\n");
+  const trouves = fichiers.filter((f) => f !== "src/lib/remise-de-fichier.ts" && /filename=/.test(readFileSync(f, "utf8")));
+  assert.deepEqual(trouves, [], "nommer le fichier par enTetesDeRemise (remise-de-fichier.ts)");
 });
 
 console.log(echecs === 0 ? "\n✅ Tout est vert." : `\n❌ ${echecs} échec(s).`);

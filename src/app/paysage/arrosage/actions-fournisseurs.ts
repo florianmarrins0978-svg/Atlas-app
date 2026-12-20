@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { logger } from "@/server/logger";
@@ -52,7 +52,7 @@ export async function enregistrerLaDemandeAction(
       quantite: String(l.quantite ?? "").slice(0, 30),
     }));
     await enregistrerDemande(ctx, s.id, { titre: titre.trim().slice(0, 120) || "Plan d’arrosage", origine: "arrosage", lignes: propres });
-    revalidatePath("/reglages/fournisseurs");
+    declarerLEcriture();
     return { ok: true, nom: s.nom };
   } catch (err) {
     logger.error("Enregistrement d'une demande au fournisseur impossible", { erreur: err instanceof Error ? err.message : String(err) });
@@ -86,7 +86,10 @@ export async function lireLeDevisDuPlanAction(formData: FormData): Promise<{ ok:
     let mimeLu: string;
     if (mime === "application/pdf") {
       const brut = new Uint8Array(await fichier.arrayBuffer());
-      const refusPdf = await refusDuPdfDepose(brut);
+      // Un devis de fournisseur ne se mesure pas en pages, comme sur sa fiche
+      // (`fournisseurs/actions.ts`) : cinq pages étaient refusées comme une
+      // attestation.
+      const refusPdf = await refusDuPdfDepose(brut, null);
       if (refusPdf) return { ok: false, raison: refusPdf };
       base64 = Buffer.from(brut).toString("base64");
       mimeLu = mime;

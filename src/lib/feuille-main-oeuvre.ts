@@ -1,7 +1,8 @@
 import Decimal from "decimal.js";
 import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
-import { margeEnMots, margeQuiVaut, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
+import { lireMarge, margeEnMots, margeQuiVaut, prixDepuisAchat, venteAvecMarge, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
+import { lireLeNombreTape } from "@/lib/montant-ecrivable";
 import { enEuros } from "@/lib/euros";
 import { DUREES } from "@/lib/durees-chantier";
 
@@ -41,6 +42,24 @@ export function rangDeLaDuree(jours: number | null): number {
 }
 
 /**
+ * Un partenaire choisi, tel que l'écran le renvoie : la feuille du devis comme
+ * la carte de la dictée (`ChoixMainOeuvre`). Une seule forme pour les deux,
+ * relue au serveur par une seule fonction (`relirePartenaire`).
+ */
+export type PartenaireChoisi = {
+  prixId: string;
+  quantite: number;
+  /** Ses gars, quand il se paie au temps (`seCompteEnHommes`) ; un seul sinon. */
+  hommes?: number;
+  /**
+   * La marge telle qu'il l'a tapée, en pour cent (« 20 », « 0 », ou vide). Le
+   * serveur la relit (`lireMarge`) comme le tarif de son équipe : c'est sa
+   * décision. Absente (une page d'avant), la marge de la base vaut.
+   */
+  margeTapee?: string;
+};
+
+/**
  * Ce que la feuille renvoie quand il appuie : un CHOIX, jamais un prix.
  *
  * **Le prix se recalcule au serveur, jamais sur la parole de l'écran** : les
@@ -51,7 +70,7 @@ export function rangDeLaDuree(jours: number | null): number {
  */
 export type ChoixDeMainOeuvre =
   | { qui: "equipe"; hommes: number; jours: number; tarif: string | null }
-  | { qui: "partenaire"; prixId: string; quantite: number };
+  | ({ qui: "partenaire" } & PartenaireChoisi);
 
 /** Ce que la feuille sait en s'ouvrant : sa dictée, son prix du jour, ses partenaires. */
 export type DonneesMainOeuvre = {
@@ -83,12 +102,23 @@ function prixPositif(prix: string | null | undefined): string | null {
 }
 
 /**
+ * Des hommes sur une durée : le temps que la ligne compte, et que le client
+ * paie. 2 hommes × 2 jours font 4 jours d'homme. **La seule écriture de cette
+ * règle**, pour son équipe comme pour un partenaire payé au temps : écrite
+ * deux fois, elle finirait par arrondir différemment selon qui travaille
+ * (`CLAUDE.md` §3).
+ */
+function tempsDesHommes(hommes: number, duree: number): Decimal {
+  return new Decimal(Math.max(0, hommes)).times(Math.max(0, duree)).toDecimalPlaces(2);
+}
+
+/**
  * Son équipe : des jours d'homme au prix du jour par homme — comme l'écrit la
  * préparation du devis (`propositionAvecMainOeuvre`, mode « ligne »), pour que
  * la même main d'œuvre se lise pareil, dictée ou ajoutée à la main.
  */
 export function ligneDeSonEquipe(hommes: number, jours: number, tarifJour: string | null): LigneDeMainOeuvre {
-  const journees = new Decimal(Math.max(0, hommes)).times(Math.max(0, jours)).toDecimalPlaces(2);
+  const journees = tempsDesHommes(hommes, jours);
   return {
     libelle: LIBELLE_LIGNE_MAIN_DOEUVRE,
     quantite: journees.toString(),
@@ -195,6 +225,30 @@ export function ligneDeSonPartenaire(p: PrixDePartenaire, quantite: number): Lig
   };
 }
 
+/**
+ * Le prix d'un partenaire avec la marge que la feuille porte : celle qu'il y a
+ * tapée, ou `null` quand la case est vide (la ligne arrive alors à chiffrer,
+ * jamais au prix d'achat : vide n'est pas « sans marge »).
+ *
+ * **Sa plainte du 16 décembre 2026** : *« quand j'ajoute celle de mes
+ * partenaires elle s'affiche à 0 »*. Sans marge enregistrée, la feuille disait
+ * « à donner » sans case où la donner. La case est là désormais, et ce qu'il
+ * y tape chiffre la ligne par la règle de la ligne dictée (`venteAvecMarge`).
+ */
+export function avecLaMarge(p: PrixDePartenaire, marge: string | null): PrixDePartenaire {
+  return { ...p, marge, venteHt: marge === null ? null : venteAvecMarge(p.prixHt, marge) };
+}
+
+/**
+ * Un partenaire payé au temps, à la journée ou à l'heure : ses gars se
+ * comptent, comme ceux de son équipe (sa demande du 16 décembre 2026, *« je
+ * veux pouvoir marquer le nombre de gars pour les partenaires comme pour
+ * moi »*). Au forfait ou au m², le prix ne dépend pas des bras.
+ */
+export function seCompteEnHommes(unite: string): boolean {
+  return aLaJournee(unite) || unite === "heure" || unite === "h";
+}
+
 /** À la journée : le partenaire travaille les jours de son chantier, il ne se tape pas. */
 export function aLaJournee(unite: string): boolean {
   return unite === "journée" || unite === "jour";
@@ -209,8 +263,7 @@ export function aLaJournee(unite: string): boolean {
  */
 export function quantiteDuPartenaire(p: PrixDePartenaire, jours: number, tapee: number | null): number | null {
   if (aLaJournee(p.unite)) return Number.isFinite(jours) && jours > 0 ? jours : null;
-  if (tapee === null || !Number.isFinite(tapee) || tapee <= 0 || tapee > 99999) return null;
-  return Math.round(tapee * 100) / 100;
+  return tapee === null ? null : quantiteAdmise(tapee);
 }
 
 const virgule = (n: number | string) => String(n).replace(".", ",");
@@ -242,16 +295,56 @@ export function prixEnMots(p: PrixDePartenaire): string {
  */
 export function mainOeuvreDUnPartenaire(
   p: PrixDePartenaire,
-  quantite: number
+  quantite: number,
+  hommes = 1
 ): { ligne: LigneDeMainOeuvre; montant: string | null; calcul: string } {
-  const ligne = ligneDeSonPartenaire(p, quantite);
+  // Ses gars multiplient le temps, comme ceux de son équipe : la ligne porte
+  // des jours, à son prix de la journée. Le client lit des jours, comme il les paie.
+  const bras = seCompteEnHommes(p.unite) && Number.isInteger(hommes) && hommes > 1 ? hommes : 1;
+  const ligne = ligneDeSonPartenaire(p, tempsDesHommes(bras, quantite).toNumber());
   return {
     ligne,
     montant: montantDeLaMainOeuvre(ligne),
     calcul:
       p.marge === null
         ? "Marge sur la main d’œuvre à donner : la ligne arrivera à chiffrer."
-        : `${enUnite(p.unite, quantite)} × ${sansCentimes(p.prixHt)}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
+        : `${bras > 1 ? `${bras} hommes × ` : ""}${enUnite(p.unite, quantite)} × ${sansCentimes(p.prixHt)}, ${margeEnMots(p.marge) === "sans marge" ? "sans marge" : `plus ${margeEnMots(p.marge)}`}`,
+  };
+}
+
+/**
+ * Un partenaire tel que l'écran le montre pendant qu'il le règle : la marge de
+ * sa case relue par la règle de Réglages, ses gars quand il se paie au temps,
+ * la quantité que la règle accepte, la ligne et le calcul en clair.
+ *
+ * **La feuille du devis et la carte de la dictée l'emploient toutes deux.**
+ * Le 16 décembre 2026, la carte n'avait ni sa marge ni ses gars : elle
+ * chiffrait autrement que la feuille ce qu'elle devait chiffrer pareil
+ * (`CLAUDE.md` §3). Le serveur rejoue les mêmes règles (`relirePartenaire`).
+ * `ligne` vaut `null` quand rien ne se pose : une marge qui ne se lit pas, ou
+ * aucune quantité. Une marge vide pose une ligne à chiffrer.
+ */
+export function partenaireALEcran(
+  p: PrixDePartenaire,
+  saisie: { jours: number; quantite: number | null; hommes: number; margeTapee: string }
+): { quantite: number | null; hommes: number; ligne: LigneDeMainOeuvre | null; montant: string | null; calcul: string } {
+  const margeLue = lireMarge(saisie.margeTapee);
+  const quantite = quantiteDuPartenaire(p, saisie.jours, saisie.quantite);
+  const hommes = seCompteEnHommes(p.unite) ? saisie.hommes : 1;
+  const chiffre =
+    margeLue.ok && quantite !== null ? mainOeuvreDUnPartenaire(avecLaMarge(p, margeLue.marge), quantite, hommes) : null;
+  return {
+    quantite,
+    hommes,
+    ligne: chiffre?.ligne ?? null,
+    montant: chiffre?.montant ?? null,
+    calcul: !margeLue.ok
+      ? margeLue.raison
+      : margeLue.marge === null
+        ? "Sans marge sur la main d’œuvre, la ligne arrivera à chiffrer."
+        : chiffre === null
+          ? "Écrivez une quantité au-dessus de zéro."
+          : chiffre.calcul,
   };
 }
 
@@ -265,12 +358,46 @@ export function montantDeLaMainOeuvre(l: LigneDeMainOeuvre): string | null {
   return montantDeLaLigne(l.quantite, l.prixUnitaire);
 }
 
-/** Une quantité tapée : virgule ou point, au-dessus de zéro. `null` sinon. */
+/** Ce qu'une quantité de partenaire peut porter, tapée ou relue au serveur. */
+export const QUANTITE_MAXIMALE = 99999;
+
+/**
+ * Une quantité de partenaire qui peut s'écrire : au centième, PUIS au-dessus
+ * de zéro et sous `QUANTITE_MAXIMALE` ; `null` sinon.
+ *
+ * **Une fois pour la case, le calcul de l'écran et le serveur** (la revue des
+ * oublis du 19 décembre 2026) : trois rédactions, dont deux comparaient avant
+ * d'arrondir, si bien que 0,001 heure passait pour une quantité et que la
+ * ligne s'écrivait à zéro heure ; l'une arrondissait 2,555 à 2,55, une autre à
+ * 2,56. En décimal exact, comme tout centième de Cause.
+ */
+export function quantiteAdmise(n: number): number | null {
+  const auCentieme = new Decimal(n).toDecimalPlaces(2).toNumber();
+  return auCentieme > 0 && auCentieme <= QUANTITE_MAXIMALE ? auCentieme : null;
+}
+
+/**
+ * Une quantité tapée : sa valeur au centième, `null` pour une case vide ou à
+ * zéro (le calcul dit alors « au-dessus de zéro »), ou la phrase du refus.
+ *
+ * **Lue par LA lecture d'un nombre tapé** (`lireLeNombreTape`, le défaut
+ * relevé le 19 décembre 2026). Elle retirait tout ce qui n'était pas chiffre,
+ * signe compris : « -5 » heures valait 5, « 1/2 » valait 12, et la ligne
+ * partait ainsi, sans un mot. « 40 m » perd son unité comme avant ; ce qui
+ * n'est que lettres se juge tel quel.
+ */
+export function lireLaQuantiteTapee(saisie: string): { ok: true; quantite: number | null } | { ok: false; raison: string } {
+  if (saisie.trim() === "") return { ok: true, quantite: null };
+  const nombre = saisie.replace(/[^\d\s,.+-]+$/, "");
+  const lu = lireLeNombreTape(nombre.trim() === "" ? saisie : nombre, "une quantité", "dans une case", QUANTITE_MAXIMALE);
+  if (!lu.ok) return lu;
+  return { ok: true, quantite: quantiteAdmise(Number(lu.valeur)) };
+}
+
+/** La quantité que le calcul compte : `null` tant qu'aucune ne se lit au-dessus de zéro. */
 export function quantiteTapee(saisie: string): number | null {
-  const brut = saisie.replace(/[^\d,.]/g, "").replace(",", ".");
-  if (!/^\d+(\.\d+)?$/.test(brut)) return null;
-  const n = Number(brut);
-  return n > 0 && n <= 99999 ? Math.round(n * 100) / 100 : null;
+  const lu = lireLaQuantiteTapee(saisie);
+  return lu.ok ? lu.quantite : null;
 }
 
 // ── RÉPARTIE SUR LES TRAVAUX — la même feuille, l'autre choix ───────────────

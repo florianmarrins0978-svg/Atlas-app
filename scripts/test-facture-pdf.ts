@@ -3,6 +3,7 @@ import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/factu
 import { composerDevisPdf } from "../src/server/pdf/devis-pdf";
 import { couleursDocument } from "../src/lib/design-tokens";
 import { PIED_DOCUMENT, type TraceDocument } from "../src/server/pdf/document-commun";
+import { textesGris } from "./_couleurs-du-texte-pdf";
 
 // La facture est la seconde pièce que le client reçoit — et la seule qu'il
 // paie. Elle partage sa feuille avec le devis (`document-commun.ts`), ce que
@@ -214,6 +215,34 @@ async function main() {
         `« ${t.contenu} » (page ${t.page}) descend sous le plancher, sur le numéro de page.`
       );
     }
+  });
+
+  // Sa demande du 17 septembre 2026, redite le 17 décembre pour le devis et
+  // la facture : « rien en gris ». La palette le dit (`teintesDe`, §378) ; ici
+  // on lit ce que la page PEINT, opération par opération, avec la règle des
+  // documents du comptable. L'acompte reçu et l'échéance sont dedans : ce sont
+  // les lignes « douces » qui ont été grises.
+  await cas("rien n'est écrit en gris sur la facture, acomptes compris", async () => {
+    const reglements = [{ date: "2026-08-10", montant: "800.00", moyen: "virement" as const, numero: null, solde: false, libelle: null, acompteRang: 1 }];
+    const { pdf, trace } = await composerFacturePdf({ ...FACTURE, reglements, acomptesDuDevis: [{ rang: 1, tauxCumule: "30" }] });
+    assert.ok(trace.textes.some((t) => t.contenu.startsWith("-") && t.contenu.includes("800,00")), "l'acompte reçu n'est pas sous le total : le cas ne lit pas ce qu'il croit");
+    const { total, encre, grises } = await textesGris(pdf);
+    assert.ok(total > 30, `seulement ${total} textes relus`);
+    assert.ok(encre, "l'encre de la facture n'a pas été relue");
+    assert.deepEqual(grises, [], `des textes de la facture sont en gris : ${grises.join(", ")}`);
+  });
+
+  // « La B » du 20 décembre 2026 : au-delà du troisième, l'acompte porte le
+  // mot qu'il a écrit sur le devis, et la facture le reprend tel quel.
+  await cas("un quatrième acompte : la facture reprend son mot dans le mode de règlement", async () => {
+    const acomptesDuDevis = [
+      { rang: 1, tauxCumule: "30" },
+      { rang: 2, tauxCumule: "50" },
+      { rang: 3, tauxCumule: "75" },
+      { rang: 4, tauxCumule: "90", moment: "à la pose des fenêtres" },
+    ];
+    const notes = contenus((await composerFacturePdf({ ...FACTURE, acomptesDuDevis })).trace).join(" ").replace(/\s+/g, " ");
+    assert.match(notes, /75 % à l'avancement, 90 % à la pose des fenêtres, solde/, `le mode de règlement de la facture perd son mot : ${notes}`);
   });
 
   await cas("le PDF produit est un vrai PDF, non vide", async () => {

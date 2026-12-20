@@ -5,6 +5,7 @@ import { lancerNavigateur, ECRAN_DU_PATRON } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { accepterEnSignant } from "./_signer-au-doigt";
 import { joursEnToutesLettres } from "../src/lib/jour";
+import { jourDuPatron } from "./_jour-e2e";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // **« LE CLIENT S'EST TROMPÉ » — son choix 3 du 7 octobre 2026**
@@ -39,7 +40,7 @@ async function cas(nom: string, fn: () => Promise<void>) {
 
 /** Un jour de semaine dans quarante-cinq jours : loin de ce que posent les autres suites. */
 function jourAPart(): string {
-  const d = new Date(Date.now() + 45 * 86400_000);
+  const d = new Date(`${jourDuPatron(-45)}T12:00:00Z`);
   while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }

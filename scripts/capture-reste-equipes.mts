@@ -11,12 +11,13 @@ import { lancerNavigateur } from "./e2e-browser";
 import { Pool } from "pg";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { jourDuPatron } from "./_jour-e2e";
 const D = process.argv[2]; mkdirSync(D, { recursive: true });
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const MARQUE = "capture-reste";
-const base = new Date(); base.setDate(base.getDate() + 5);
-const suivant = new Date(base); suivant.setDate(suivant.getDate() + 1);
-if (suivant.getMonth() !== base.getMonth()) { base.setDate(base.getDate() - 1); suivant.setDate(suivant.getDate() - 1); }
+const base = new Date(`${jourDuPatron(-5)}T12:00:00Z`);
+const suivant = new Date(base); suivant.setUTCDate(suivant.getUTCDate() + 1);
+if (suivant.getUTCMonth() !== base.getUTCMonth()) { base.setUTCDate(base.getUTCDate() - 1); suivant.setUTCDate(suivant.getUTCDate() - 1); }
 const jour = base.toISOString().slice(0, 10), libre = suivant.toISOString().slice(0, 10);
 await pool.query(`DELETE FROM chantiers WHERE nom LIKE $1`, [`${MARQUE}%`]);
 const avant = (await pool.query(`SELECT nombre_equipes FROM entreprises LIMIT 1`)).rows[0].nombre_equipes;

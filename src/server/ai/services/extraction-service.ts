@@ -9,6 +9,7 @@ import { lireLitteralement } from "../lecture-litterale";
 import { logger } from "../../logger";
 import { NATURES } from "../../../lib/natures-prestation";
 import { lireLaFormeDictee } from "../../../lib/forme-dictee";
+import { dureeDite } from "../../../lib/disponibilites";
 import type { LigneExtraite, PropositionExtraction } from "../schemas/extraction";
 
 /**
@@ -65,6 +66,8 @@ Règles absolues :
   d'un contexte : sinon null.
 - La DURÉE du chantier et la TAILLE de l'équipe ne sont pas des prestations. « quatre journées » et
   « deux hommes » vont dans "dureePrevue" et "tailleEquipe", jamais dans la quantité d'une prestation.
+- "dureePrevue" recopie la durée avec SES mots : « quinze jours », « 3 semaines », « 10 jours de
+  travail ». Ne convertis rien, et garde « de travail » quand il le dit.
 - Toute information absente vaut null (ou un tableau vide) et doit être citée dans "informationsManquantes".
 - Une information présente mais incertaine garde "aConfirmer": true, ce drapeau ne sert jamais à combler
   un vide par une supposition.
@@ -306,7 +309,14 @@ export async function extraire(
     return replier(`Réponse hors schéma : ${analyse.error.message.slice(0, 200)}`, resultat.texte);
   }
 
-  return { succes: true, proposition: sansBalises(analyse.data), lecture: "modele" };
+  const proposition = sansBalises(analyse.data);
+  return {
+    succes: true,
+    // La durée qu'il a dite, en jours de travail : « quinze jours » en vaut dix
+    // (`dureeDite`), où que le modèle l'ait recopiée.
+    proposition: { ...proposition, dureePrevue: dureeDite(proposition.dureePrevue) },
+    lecture: "modele",
+  };
 }
 
 /**

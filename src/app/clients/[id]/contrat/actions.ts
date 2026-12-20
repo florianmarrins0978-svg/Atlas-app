@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerGestionDevis } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { enregistrerContrat, envoyerContrat } from "@/server/repositories/contrats-entretien";
@@ -26,9 +26,8 @@ export async function enregistrerContratAction(
   try {
     const r = await enregistrerContrat(ctx, { id, clientId, saisi });
     if (!r.ok) return { ok: false, refus: r.refus };
-    revalidatePath(`/clients/${clientId}`);
     // Le brouillon vit aussi dans « Vos chantiers » : l'accueil se relit.
-    revalidatePath("/");
+    declarerLEcriture();
     return { ok: true, id: r.contrat.id };
   } catch (err) {
     console.error("[enregistrerContratAction] échec", { clientId, id, err });
@@ -50,8 +49,7 @@ export async function envoyerContratAction(
     if (!r.ok && !r.fige) return { ok: false, refus: r.refus };
     const e = await envoyerContrat(ctx, id);
     if (!e.ok) return { ok: false, refus: e.refus };
-    revalidatePath(`/clients/${clientId}`);
-    revalidatePath("/");
+    declarerLEcriture();
     return e;
   } catch (err) {
     console.error("[envoyerContratAction] échec", { clientId, id, err });

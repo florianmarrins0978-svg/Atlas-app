@@ -1,11 +1,12 @@
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
-import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
 import { attestationParJeton, dernierRetourParJeton, dossierParJeton, type LignePourLeComptable } from "@/server/repositories/verification-comptable";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import Verification, { type LigneAVerifier, type PieceAffichee } from "./Verification";
-import { jourIso } from "@/lib/jour";
+import { jourDeLettre, jourEtMois, jourEtMoisEnChiffres, jourIso } from "@/lib/jour";
+import { periodeDuDossier } from "@/lib/acces-comptable";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ function piece(l: LignePourLeComptable): PieceAffichee {
     return {
       genre: "ticket",
       nom: l.ticket.fournisseur,
-      date: jourComplet(l.ticket.dateAchat),
+      date: jourDeLettre(l.ticket.dateAchat),
       total: l.ticket.totalTtc ? enEuros(l.ticket.totalTtc) : null,
       tva: enEuros(l.ticket.tvaDeductible),
       // Une photo, ou une facture reçue en PDF : la règle de la route qui la sert.
@@ -120,8 +121,8 @@ export default async function PageDuComptable({
     return {
       id: l.id,
       jour: l.jour,
-      jourCourt: `${l.jour.slice(8, 10)}/${l.jour.slice(5, 7)}`,
-      jourLong: jourComplet(l.jour),
+      jourCourt: jourEtMoisEnChiffres(l.jour),
+      jourLong: jourDeLettre(l.jour),
       libelle: l.libelle || (l.contrepartie ?? ""),
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       montantBrut: l.montant,
@@ -138,17 +139,17 @@ export default async function PageDuComptable({
     <Verification
       jeton={jeton}
       titre={`Dossier justifié, ${dossier.entreprise}`}
-      periode={`Du ${jourComplet(dossier.du)} au ${jourComplet(dossier.au)}`}
-      envoye={`Envoyé le ${jourEnMots(jourIso(dossier.envoyeLe))}`}
+      periode={periodeDuDossier(dossier)}
+      envoye={`Envoyé le ${jourEtMois(jourIso(dossier.envoyeLe))}`}
       entreprise={dossier.entreprise}
       lignes={lignes}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
       attestation={
         attestation
-          ? { conclusion: attestation.conclusion, signee: `Signée le ${jourEnMots(jourIso(attestation.signeLe))}`, aJour: attestation.aJour }
+          ? { conclusion: attestation.conclusion, signee: `Signée le ${jourEtMois(jourIso(attestation.signeLe))}`, aJour: attestation.aJour }
           : null
       }
-      renvoye={retour ? `Renvoyé le ${jourEnMots(jourIso(retour.renvoyeLe))}.` : null}
+      renvoye={retour ? `Renvoyé le ${jourEtMois(jourIso(retour.renvoyeLe))}.` : null}
       apercu={apercu}
     />
   );

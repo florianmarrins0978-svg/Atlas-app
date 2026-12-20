@@ -1,3 +1,5 @@
+import { jourDeLettre, jourIso } from "./jour";
+
 /**
  * La phrase qui dit ce que vaut le bouton « Accepter » — planche du 17 octobre
  * 2026 (`appli/documents-legaux-un-geste.html`), sur le modèle d'Apple.
@@ -79,14 +81,9 @@ export function preavisTropCourt(prevenuLe: Date, enVigueurLe: Date): boolean {
   return enVigueurLe.getTime() - prevenuLe.getTime() < JOURS_DE_PREAVIS * 24 * 60 * 60 * 1000;
 }
 
-/** « 4 janvier 2027 », à l'heure de Paris. */
-function jourEnMots(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-}
-
 /** L'E-MAIL DU PRÉAVIS — le document, la date, et ce qu'il peut faire d'ici là. */
 export function courrielDePreavis(p: { titre: string; enVigueurLe: Date }): { objet: string; texte: string } {
-  const jour = jourEnMots(p.enVigueurLe);
+  const jour = jourDeLettre(jourIso(p.enVigueurLe));
   return {
     objet: `Une nouvelle version de vos ${p.titre.toLowerCase()} le ${jour}`,
     texte:

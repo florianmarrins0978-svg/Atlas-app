@@ -61,6 +61,12 @@ async function main() {
     assert.strictEqual(libres.length, 6);
   });
 
+  await test("à minuit et demie chez lui, les jours suggérés partent de SON jour", async () => {
+    // Lundi 2 mars 2026, 0 h 30 à Paris : il est 23 h 30 le dimanche 1er en UTC.
+    const tard = new Date("2026-03-01T23:30:00Z");
+    assert.deepStrictEqual(premiersJoursLibres(tard, RIEN_DE_PLANIFIE, 6), premiersJoursLibres(LUNDI, RIEN_DE_PLANIFIE, 6));
+  });
+
   await test("les jours suggérés respectent le délai minimal", async () => {
     const fenetre = fenetreProposition(LUNDI);
     for (const j of premiersJoursLibres(LUNDI, RIEN_DE_PLANIFIE, 6)) {

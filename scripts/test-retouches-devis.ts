@@ -7,12 +7,12 @@ import {
   resoudreCible,
   resoudreRetouches,
   ressemblance,
-  normaliser,
   SEUIL_RECONNAISSANCE,
   type LigneDevis,
   type Retouche,
   type RetoucheResolue,
 } from "../src/lib/retouches-devis";
+import { normaliserEnMots } from "../src/lib/recherche-client";
 import { defautsDeRedaction } from "../src/lib/redaction-lignes";
 
 // Retoucher un devis à la voix : que ce qu'il DIT tombe sur la bonne ligne.
@@ -210,7 +210,7 @@ cas("chaque retouche dite rend exactement une retouche résolue, dans l'ordre", 
 // ── La reconnaissance elle-même ─────────────────────────────────────────────
 
 cas("les accents ne décident de rien — la transcription les met au hasard", () => {
-  assert.equal(normaliser("Évacuation des déchets"), "evacuation des dechets");
+  assert.equal(normaliserEnMots("Évacuation des déchets"), "evacuation des dechets");
   assert.equal(resoudreCible(DEVIS, { libelle: "evacuation des dechets verts" }).etat, "ok");
 });
 
@@ -290,6 +290,29 @@ cas("une retouche bancale est JETÉE, pas rattrapée", () => {
     ],
   });
   assert.equal(r.length, 0);
+});
+
+cas("un prix ou une quantité qu'aucune ligne ne peut porter n'est PAS proposé", () => {
+  // Sa demande du 17 décembre 2026 : « Un prix négatif doit être refusé et
+  // pas affiché ». Un « -50 » rendu par le modèle s'écrivait parmi les
+  // retouches à cocher, et le dépôt le refusait ensuite.
+  for (const faux of ["-50", -50, "-0,01", "100000000"]) {
+    assert.equal(montantDicte(faux), null, JSON.stringify(faux));
+  }
+  assert.equal(montantDicte("0"), "0", "un zéro reste un nombre de ligne");
+  const r = lireRetouchesDuModele({
+    retouches: [
+      { type: "prix", rang: 1, prixUnitaire: "-50" },
+      { type: "quantite", rang: 1, quantite: -2 },
+      { type: "ajouter", libelle: "Broyage", quantite: "2", prixUnitaire: "-500" },
+    ],
+  });
+  assert.deepEqual(
+    r.map((x) => x.type),
+    ["ajouter"],
+    "seul l'ajout reste, sans prix : il arrive à chiffrer"
+  );
+  assert.equal(r[0].type === "ajouter" && r[0].prixUnitaire, null);
 });
 
 // ── Du coché à l'appliqué ───────────────────────────────────────────────────
