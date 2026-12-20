@@ -689,6 +689,10 @@ function joursParUnite(unite: string): number {
  *
  * Dans une fourchette (« 10 à 15 jours »), « 15 jours » borne des jours :
  * l'expression ne s'y lit pas.
+ *
+ * **« Huit jours » reste huit jours de travail**, sa décision du 20 décembre
+ * 2026 : *« Quand il parle de jour c'est des jours travaillés donc 8 jours. »*
+ * Seul « quinze jours » se dit pour des semaines.
  */
 export function dureeDite(phrase: string): string;
 export function dureeDite(phrase: string | null): string | null;

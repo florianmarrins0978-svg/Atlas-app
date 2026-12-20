@@ -268,6 +268,16 @@ cas("dans une fourchette, « 15 jours » borne des jours, quel que soit le lien"
   assert.equal(dureeDite(null), null);
 });
 
+// **Des jours dits sont des jours de travail** (sa décision du 20 décembre
+// 2026 : « Quand il parle de jour c'est des jours travaillés donc 8 jours ») :
+// « huit jours », qui se dit parfois pour une semaine, reste huit.
+cas("« huit jours » vaut huit jours de travail, pas une semaine", () => {
+  assert.equal(dureeDite("huit jours"), "huit jours");
+  assert.equal(dureeDite("8 jours"), "8 jours");
+  assert.equal(joursDictes(dureeDite("huit jours")), 8);
+  assert.equal(dureeEnDemiJournees(dureeDite("8 jours")), 16);
+});
+
 // ─── LA DURÉE D'UN CHANTIER SE LIT D'UN SEUL ENDROIT ───────────────────────
 //
 // **Sa panne du 9 septembre 2026 :** *« lorsque je clique sur le matin pour

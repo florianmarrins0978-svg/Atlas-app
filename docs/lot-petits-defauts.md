@@ -311,8 +311,11 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   appliquées. Ce que le vrai modèle recopie d'une dictée (« quinze jours » ou
   déjà « 15 jours ») : pas vérifiable ICI ; lui, `npm run verifier:ia` sur son
   espace, puis une dictée « quinze jours » qui doit donner deux semaines.
-- « Huit jours », qui se dit souvent pour une semaine : lu huit jours de
-  travail. Lui : une semaine, ou huit (`TODO.md`, « à lui, 5 »).
+- ~~« Huit jours », qui se dit souvent pour une semaine : lu huit jours de
+  travail. Lui : une semaine, ou huit (`TODO.md`, « à lui, 5 »).~~ Tranché
+  le 20 décembre 2026, sa réponse : *« Quand il parle de jour c'est des jours
+  travaillés donc 8 jours »*. Le calcul ne change pas ; `dureeDite` cite sa
+  décision et `test-creneaux` la tient.
 - Trois suites prennent encore le dernier chantier créé par une autre
   (`fiche-securite`, `travaux-a-faire`, `travaux-a-la-main`) et le laissent
   à aujourd'hui ou « Sans date ». Elles le déplacent désormais en entier ;
@@ -738,6 +741,12 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
     `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`,
     `node scripts/verifier-memoire.mjs` (8 fichiers),
     `test-todo-sans-titre-menteur` : verts ;
+  - sa réponse sur « huit jours » (huit jours de travail) : le cas neuf de
+    `test-creneaux`, rouge sur une lecture faussée qui en faisait une semaine,
+    vert sur le code ; `test-creneaux` et `test-lecture-dictee` (25 cas)
+    verts ; `npx tsc --noEmit` 0 erreur ; le lint des deux fichiers, 0 ;
+    `test-todo-sans-titre-menteur`, `test-aucun-tiret`,
+    `test-pas-de-pansement`, `verifier-memoire` verts ;
   - aucune batterie : sa consigne du 20 décembre, « Ne lance pas de
     batterie ».
 
@@ -920,7 +929,7 @@ aucune écartée. Ce que la correction a supprimé est dans chaque ligne.
 Le même skill, un troisième agent, en lecture seule, après que ses réponses
 du 20 décembre ont été appliquées. Onze trouvailles, chacune relue dans le
 code : neuf corrigées, une jouée (la fiche de sécurité), une posée à lui
-(« huit jours »).
+(« huit jours »), tranchée ensuite par lui.
 
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |
 |---|---|---|
@@ -934,7 +943,7 @@ code : neuf corrigées, une jouée (la fiche de sécurité), une posée à lui
 | les écrans regardés (``sed -n '/^## Les écrans regardés/,/^## La revue/p' docs/lot-petits-defauts.md \| grep -i "semaine\|quinze\|durée"``) | 8. l'écran Informations (« 3 semaines » sur la molette) et le brouillon (« 2 semaines ») n'avaient pas été regardés | regardés par son geste, sur le serveur bâti (« Les écrans regardés ») : le geste joué par un script de la session (`voir-duree.mts`, Playwright sur `next start`), qui lit la case « Durée » (`BrouillonSection.tsx:373`), `duree_prevue` en base, et la molette « Ce chantier prend » (`InformationsClient.tsx:196`) ; les images regardées : la dictée « quinze jours » donne « 2 semaines » au brouillon ; « 15 jours » tapé, quitté, la page rechargée, « 2 semaines » ; « 15 jours de travail » reste ; la molette dit « 10 jours » |
 | les suites navigateur qui lisent une durée (``grep -l "dureePrevue\|Durée" scripts/*-e2e.ts``, comparé à la liste des 72) | 9. `test-informations-e2e` et `test-brouillon-e2e` n'étaient pas dans la passe | jouées dans la seconde passe, `npm run test:e2e -- --seulement` (« Les chiffres des contrôles ») |
 | les nombres du document, rejoués (``git grep -nE '> ?1 \? "[a-z]*"' -- src``, ``grep -rnE "\b(nombreAccorde\|motAccorde)\(" src``) | 10. « 118 accords », « 46 appels », « 1 copie du rang » ne se retrouvaient sur aucun commit | corrigés : 117, 44, 0 (``git grep`` rejoué sur l'arbre, `7e8e94530`, `0fa1a17ab`, `8d4f0d232`) |
-| sa décision, mot à mot (`disponibilites.ts:673` avant la correction, lu) | 11. « huit jours », qui se dit pour une semaine comme « quinze jours » pour deux, se lit huit jours | sa décision : posée à lui (`TODO.md`, « à lui, 5 ») |
+| sa décision, mot à mot (`disponibilites.ts:673` avant la correction, lu) | 11. « huit jours », qui se dit pour une semaine comme « quinze jours » pour deux, se lit huit jours | posée à lui (`TODO.md`, « à lui, 5 ») ; sa réponse : *« Quand il parle de jour c'est des jours travaillés donc 8 jours »*. Le calcul reste ; un cas de `test-creneaux` la tient (`dureeDite("huit jours")` reste « huit jours », 8 jours au prix, 16 demi-journées), vu rouge sur une lecture faussée qui en faisait une semaine (`disponibilites.ts:706`, « huit » ajouté puis retiré), vert sur le code |
 
 Et la session, en jouant la première passe : `test-fiche-securite-e2e`
 rouge. La suite prend le dernier chantier créé et ne déplace que sa date
@@ -951,7 +960,8 @@ a été fait »).
   écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de
   la réouverture : 13, toutes corrigées ; celle de la décision « 1ᵉʳ » : 16,
   quinze corrigées et les écrans regardés ; celle de ses décisions 2, 3 et 4 :
-  11, neuf corrigées, les deux suites jouées, « huit jours » posé à lui)
+  11, neuf corrigées, les deux suites jouées, « huit jours » posé à lui puis
+  tranché par lui)
 - trouvé par le patron après livraison : 0
 - trouvé par la session en appliquant ses décisions 2, 3 et 4 : 3 (« de
   travail » qui finissait en prestation ; `test-ligne-planning-e2e` qui
