@@ -1,4 +1,5 @@
 import { ceQueLeDevisDira, type Conditions } from "./conditions-documents";
+import { nombreAccorde } from "./accord";
 import { TEINTES_ACCENT, teinteProposee } from "./allure-documents";
 import { formatDe } from "./numero-documents";
 import { GENRES } from "./message-client";
@@ -47,7 +48,7 @@ export function resumeConditions(c: Conditions, crochets: number): Resume {
   const morceaux = [
     dira.validite ? `validité ${dira.validite}` : null,
     c.acomptePourcent !== null ? `acompte ${c.acomptePourcent} %` : null,
-    c.delaiPaiementJours === null ? null : c.delaiPaiementJours === 0 ? "comptant" : `paiement à ${c.delaiPaiementJours} jours`,
+    c.delaiPaiementJours === null ? null : c.delaiPaiementJours === 0 ? "comptant" : `paiement à ${nombreAccorde(c.delaiPaiementJours, "jour", "jours")}`,
     c.moyensPaiement ? "moyens de paiement" : null,
     c.rappelerPenalites ? "pénalités rappelées" : null,
     c.textePied ? "votre texte en bas" : null,

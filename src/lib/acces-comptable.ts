@@ -1,4 +1,5 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
+import { nombreAccorde } from "@/lib/accord";
 import { fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
@@ -237,17 +238,15 @@ export function pieceDuRang(rangs: Record<RangeeEnCours, readonly RangDuCabinet[
   return vente ? { genre: vente[1] as "facture" | "avoir", numero: vente[2] } : { ligne: demande };
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-
 /** La ligne sous le nom d'une rangée : « 3 factures, 1 avoir. », « 12 lignes, 2 sans pièce. » */
 export function situationDeLaRangee(cle: RangeeEnCours, rangs: readonly RangDuCabinet[]): string {
   if (cle === "ventes") {
     const avoirs = rangs.filter((r) => r.cle.startsWith("avoir-")).length;
     const factures = rangs.length - avoirs;
     if (!rangs.length) return "Aucune facture pour l\u2019instant.";
-    return `${pluriel(factures, "facture", "factures")}${avoirs ? `, ${pluriel(avoirs, "avoir", "avoirs")}` : ""}.`;
+    return `${nombreAccorde(factures, "facture", "factures")}${avoirs ? `, ${nombreAccorde(avoirs, "avoir", "avoirs")}` : ""}.`;
   }
-  if (cle === "achats") return rangs.length ? `${pluriel(rangs.length, "pièce", "pièces")}.` : "Aucune pièce pour l\u2019instant.";
+  if (cle === "achats") return rangs.length ? `${nombreAccorde(rangs.length, "pièce", "pièces")}.` : "Aucune pièce pour l\u2019instant.";
   if (!rangs.length) return "Aucune ligne pour l\u2019instant.";
   const sans = rangs.filter((r) => r.sansPiece).length;
   if (rangs.length === 1) return sans ? "1 ligne, sans pièce." : "1 ligne, justifiée.";

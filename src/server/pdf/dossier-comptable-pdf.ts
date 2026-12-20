@@ -1,4 +1,5 @@
 import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
+import { nombreAccorde } from "@/lib/accord";
 import { embarquerImage } from "./image-du-pdf";
 import { charte } from "@/lib/chartes";
 import { couleursDocument } from "@/lib/design-tokens";
@@ -259,7 +260,6 @@ const signe = (l: LignePourLeDossier) => `${l.sens === "entree" ? "+" : "-"}${eu
 const somme = <X>(xs: readonly X[], f: (x: X) => number) => xs.reduce((s, x) => s + f(x), 0);
 /** Un total avec son signe, la règle des écrans (`totalSigne`), le trait d'union en plus. */
 const signeDuTotal = (c: number, sens: LignePourLeDossier["sens"]) => totalSigne(c, sens, "-");
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 /** « impôts, cotisations » : le mot d'un motif au milieu d'une phrase. */
 const enMinuscule = (t: string) => `${t.charAt(0).toLocaleLowerCase("fr-FR")}${t.slice(1)}`;
 /** « 22/10 » : la date d'une rangée ; l'année est celle du dossier, écrite en tête. */
@@ -645,7 +645,7 @@ function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: bo
 
 /** La page d'une catégorie se ferme : une page de suite dit combien de lignes elle porte. */
 function fermer(c: Composition, pg: PageDuReleve) {
-  if (pg.suite) poserADroite(pg.page, [{ t: pluriel(pg.lignes, "ligne", "lignes"), police: c.p.sans, teinte: ENCRE }], LARGEUR - MARGE, HAUT - 18, 10);
+  if (pg.suite) poserADroite(pg.page, [{ t: nombreAccorde(pg.lignes, "ligne", "lignes"), police: c.p.sans, teinte: ENCRE }], LARGEUR - MARGE, HAUT - 18, 10);
 }
 
 /**
@@ -947,7 +947,7 @@ function registre(c: Composition, d: DonneesDossier): PDFPage {
   const factures = periode.filter((r) => r.genre === "facture");
   const page = nouvellePage(c);
   const bilan: Bout[] = [
-    { t: `${pluriel(factures.length, "facture", "factures")}, HT `, police: p.sans, teinte: ENCRE },
+    { t: `${nombreAccorde(factures.length, "facture", "factures")}, HT `, police: p.sans, teinte: ENCRE },
     { t: euros(somme(periode, (r) => r.ht)), police: p.gras, teinte: ENCRE },
   ];
   let y = enTete(page, p, "Registre des ventes", bilan, { compte: d.comptes.ventes });
@@ -1066,7 +1066,7 @@ function ticketsPerdus(c: Composition, perdus: LignePourLeDossier[], apres: Page
   const hauteur = 26 + 32 + 10 + (perdus.length + 1) * RANG + 18 + 13 * phrase.length;
   const flux: Flux = apres && apres.y - hauteur >= BAS ? { page: apres.page, y: apres.y - 26 } : { page: nouvellePage(c), y: HAUT };
   const premiere = flux.page;
-  flux.y = enTete(flux.page, p, "Les tickets perdus", [{ t: pluriel(perdus.length, "ligne", "lignes"), police: p.sans, teinte: ENCRE }], { yHaut: flux.y }) - 10;
+  flux.y = enTete(flux.page, p, "Les tickets perdus", [{ t: nombreAccorde(perdus.length, "ligne", "lignes"), police: p.sans, teinte: ENCRE }], { yHaut: flux.y }) - 10;
   const rang = (ref: string, jour: string, milieu: string, montant: string, police: PDFFont) => {
     if (flux.y - RANG < BAS) {
       flux.page = nouvellePage(c);
@@ -1138,7 +1138,7 @@ async function photos(c: Composition, lignesDansLOrdre: LignePourLeDossier[], li
     const lot = tickets.slice(k, k + 6);
     const page = nouvellePage(c);
     premiere ??= page;
-    const haut = enTete(page, p, titre, [{ t: pluriel(lot.length, "ticket", "tickets"), police: p.sans, teinte: ENCRE }]) - 14;
+    const haut = enTete(page, p, titre, [{ t: nombreAccorde(lot.length, "ticket", "tickets"), police: p.sans, teinte: ENCRE }]) - 14;
     const lw = (UTILE - 24) / 3;
     const lh = (haut - BAS - 16) / 2;
     for (const [i, x] of lot.entries()) {
@@ -1185,7 +1185,7 @@ export async function composerDossierComptable(d: DonneesDossier): Promise<Dossi
   const aUnRegistre = d.ventes.periode.length + d.ventes.avant.length > 0;
   const sections: Section[] = [
     ...(aUnRegistre
-      ? [{ cle: "ventes" as const, compte: d.comptes.ventes, nom: "Registre des ventes", pastille: null, pieces: pluriel(d.ventes.periode.filter((r) => r.genre === "facture").length, "facture", "factures"), total: signeDuTotal(somme(d.ventes.periode, (r) => r.ttc), "entree"), teinte: ENTREE }]
+      ? [{ cle: "ventes" as const, compte: d.comptes.ventes, nom: "Registre des ventes", pastille: null, pieces: nombreAccorde(d.ventes.periode.filter((r) => r.genre === "facture").length, "facture", "factures"), total: signeDuTotal(somme(d.ventes.periode, (r) => r.ttc), "entree"), teinte: ENTREE }]
       : []),
     ...cles.map((k): Section => {
       const L = lignesDe(k);

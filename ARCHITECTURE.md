@@ -42683,3 +42683,90 @@ vue rouge), et les cas purs de `test-case-du-prix` (« 1.200 » et la phrase de
 l'assistant, vus rouges), `test-montant-ecrivable`, `test-feuille-main-oeuvre`,
 `test-achat-tva` et `test-contrats-entretien`. Le détail :
 `docs/lot-petits-defauts.md`.
+
+**5. Rouvert le même jour, avant la batterie.** Sa règle, posée dans
+`CLAUDE.md` §5 : *« Corrige les défauts avant de lance des batterie »*. Ce que
+le lot, sa revue et ses recherches ont trouvé ensuite, corrigé ici, chaque
+fois à la racine et rouge d'abord :
+
+- **Un seul accord.** `src/lib/accord.ts` (`motAccorde`, `nombreAccorde`) : le
+  pluriel commence à deux, « 1,5 jour ». Cinq copies (`(n, un, plusieurs)`) et
+  `compteDuContrat` y passent ; deux d'entre elles accordaient « 1,5 jours ».
+  Les phrases qui écrivaient « 1 …s » dans un cas réel sont corrigées (le
+  délai de paiement, les photos, la nourrice, le paiement noté, le
+  trop-perçu, la main d'œuvre proposée, la quantité commerciale, l'ajout
+  dicté, trois écrans d'import). Le paiement noté et le trop-perçu sont deux
+  phrases de `rapprochement-bancaire.ts`, que la banque et le comptable
+  écrivaient chacun. Les accords en ligne sur un compte entier (`n > 1`) sont
+  justes et restent.
+- **Une seule écriture d'une date en lettres** : `src/lib/jour.ts`. Le premier
+  du mois s'y écrit « 1er » (`quantieme`, privée) ; dix-neuf
+  `toLocaleDateString`, qui ne connaît pas l'ordinal, et cinq recompositions
+  y passent. Puis, en écrivant le document du lot : la table des mois n'existe
+  plus que là (`MOIS_LONGS` ; six autres retirées, dont `NOMS_DES_MOIS`), le
+  titre d'une période écrivait « Aucune fiche signée le 1 septembre 2026 »
+  (`titreDeLaPeriode`, par `jourDeLettre`), le calendrier de l'envoi lisait
+  « 1 août » à voix haute (`MoisCharge.tsx`), trois écrans recopiaient le
+  quantième (le planning, le contrat, Mon année), « du … au … » s'écrivait deux
+  fois (`duJourAuJour`, pour une absence et la semaine du planning ;
+  `libelleAbsence` retirée), le titre d'un mois neuf fois (`moisEtAnnee`,
+  `moisEnTitre` ; deux par le navigateur), et « 1er trimestre » deux fois
+  (`rangDuTrimestre`, `src/server/trimestre.ts`). Le mois en cours de Mon
+  année porte son jour (`MoisCompare.jusquAu`, un `JourIso`) plutôt que son
+  quantième. Deux fichiers écrivent « 1ᵉʳ » (`pour-mon-comptable.ts`,
+  `jours-travailles.ts`) : laquelle des deux écritures garder est sa décision
+  (`TODO.md`). `scripts/test-premier-du-mois.ts` refuse le retour de chacune.
+- **Une seule lecture des nombres dits en lettres** :
+  `src/lib/nombres-dictes.ts` (`enChiffres`, `SUITE_DE_MOTS_NOMBRES`). Cinq
+  tables à part, arrêtées à trois ou à dix, et une sixième qui additionnait
+  deux nombres voisins : « quatre sacs de ciment » comptait un sac, « deux
+  hommes et un apprenti » un homme, « douze jours » réservait une journée,
+  « quinze-vingt mètres » faisait 35 m. Deux nombres juxtaposés restent deux
+  nombres, comme dans un numéro. `nombreDicte`
+  (`src/lib/prestation-structuree.ts`) lit le premier nombre d'un texte,
+  en chiffres ou en lettres ; `quantiteLue` ne retire plus que le blanc des
+  milliers (« 2 3 hommes » faisait 23). L'ancien `parse.ts` du chiffrage est
+  retiré.
+- **Une seule lecture d'une durée dictée** : `dureeDictee`
+  (`src/lib/disponibilites.ts`) rend les deux bouts d'une fourchette, et lit
+  la demi-journée derrière les jours (« 2 jours ½ », ce que la molette écrit,
+  se relisait « 2 jours »). Le planning en réserve le haut
+  (`dureeEnDemiJournees`), le prix compte le bas (`joursDictes`), comme
+  avant : lequel le prix doit suivre est sa décision. « 2.5 » m³ ne se lit plus
+  2.
+- **Le jour du patron dans les suites.** Onze suites comptaient leurs dates
+  en temps universel : à minuit vingt, heure de Paris,
+  `test-dossiers-comptables-e2e` attendait le 20 et l'appli disait le 19.
+  Elles passent par `jourDuPatron` (`scripts/_jour-e2e.ts`), et
+  `scripts/test-jour-du-patron.ts` reconnaît désormais les deux formes
+  d'un jour décalé puis écrit en temps universel.
+
+**6. Le jour du patron partout où un instant devient une date (20 décembre
+2026, la revue de la réouverture).** `toISOString().slice(0, 10)` rend le jour
+de Greenwich : juste sur un jour posé à midi ou à minuit UTC, faux sur un
+instant. Vingt et une lectures d'instants coupaient encore ainsi (le contrat
+accepté ou envoyé, l'échéance de l'abonnement, le PDF d'un contrat
+d'entretien, le calendrier des dates du mois, les fenêtres des créneaux, le
+nom d'une sauvegarde, trois outils de l'assistant, un paiement en ligne, la
+fiche d'un client…) : elles passent par `jourIso`.
+
+- **Une fenêtre de jours part de `midiDuPatron(instant)`**
+  (`src/lib/disponibilites.ts`), midi UTC du jour où l'on est chez lui : midi
+  garde le même jour quel que soit le nombre de jours ajoutés, changement
+  d'heure compris. `versJourIso` reste réservé à un jour déjà écrit.
+- **Le carré de l'échéance** (le jour et le mois abrégé sous la date) s'écrit
+  une fois, `carreDeLEcheance` (`src/lib/abonnements.ts`), pour la ligne de
+  l'abonnement et l'écran du changement de formule ; la table des mois abrégés
+  n'existe plus que dans `jour.ts` (`MOIS_ABREGES`).
+- **La garde** (`scripts/test-jour-du-patron.ts`) compte une à une, dans `src`
+  et dans `scripts`, les coupes en UTC qui restent, toutes relues comme des
+  calculs sur des jours ; une coupe nouvelle la fait rougir. Elle suit aussi
+  la variable née de `new Date()` ou de `Date.now()` jusqu'à sa coupe, et
+  refuse une fenêtre partie de l'instant (`ajouterJours(maintenant, n)`). Dans
+  une suite, le jour du patron décalé se lit par `jourDuPatron(-n)`.
+- Corrigés par la même revue : le « et » d'un nombre dit en lettres ne coupe
+  plus une dictée (`decouper`, `analyse-demande.ts`) ; le pluriel d'une unité
+  s'écrit une fois (`uniteAccordee`, `src/lib/accord.ts`) ; `ditLaDuree` du
+  planning est retirée pour `libelleDuree` ; au-delà de la molette, seule une
+  durée impaire porte sa demi-journée (`libelleDureeCourt`) ; « - 5 » ne se lit
+  plus 5 (`quantiteLue`).

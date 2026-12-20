@@ -3,6 +3,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
 import { pool } from "../src/server/db/client";
+import { jourDuPatron } from "./_jour-e2e";
 
 // FERMER UN JOUR DEPUIS LE PLANNING — sa demande du 6 septembre 2026.
 //
@@ -44,8 +45,8 @@ async function cas(nom: string, verifier: () => Promise<void>) {
 }
 
 /** Un jour à venir, choisi loin devant pour ne croiser aucun chantier de démonstration. */
-const dansCinqJours = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
-const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+const dansCinqJours = jourDuPatron(-5);
+const hier = jourDuPatron(1);
 const decale = (jours: number) => new Date(Date.parse(`${dansCinqJours}T00:00:00Z`) + jours * 86_400_000).toISOString().slice(0, 10);
 /** Le motif qui marque la semaine posée par cette suite, pour la retirer à coup sûr. */
 const MOTIF = "Semaine d'essai, suite pas-la-ce-jour";

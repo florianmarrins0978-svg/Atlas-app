@@ -59,7 +59,7 @@
 // et le client ne saurait plus ce qu'on lui facture.
 
 import { TECHNIQUES_PAR_DEFAUT } from "./grille-prix";
-import { enChiffres } from "./mesures-arbre";
+import { enChiffres } from "./nombres-dictes";
 import { nature, natureDuLibelle } from "./natures-prestation";
 import { lireCaracteristiques } from "./prestation-structuree";
 

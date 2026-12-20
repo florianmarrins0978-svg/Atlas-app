@@ -6,7 +6,7 @@ import Picto, { type NomPicto } from "@/components/atlas/reglages/Picto";
 import Icone from "@/components/atlas/IconeTrait";
 import { styleValeurReglage } from "@/components/atlas/reglages/LigneReglage";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { libelleAbsence } from "@/lib/absences-equipe";
+import { duJourAuJour, jourEtMois, moisEnTitre } from "@/lib/jour";
 import type { JourIso } from "@/lib/disponibilites";
 import {
   basculerUnJour,
@@ -331,7 +331,6 @@ function MoisDEcole({
   const avant = (debut.getUTCDay() + 6) % 7;
   const nbJours = new Date(Date.UTC(a, m, 0)).getUTCDate();
   const cases = Math.ceil((avant + nbJours) / 7) * 7;
-  const nomDuMois = debut.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 
   const fleche = (sens: -1 | 1) => {
     const bord = sens === -1 ? mois <= premierMois : mois >= dernierMois;
@@ -355,7 +354,7 @@ function MoisDEcole({
       <div className="flex items-center justify-between gap-2 rounded-[22px] p-1.5" style={{ backgroundColor: colors.card }}>
         {fleche(-1)}
         <span className="text-center text-[26px] leading-[1.1]" style={{ fontFamily: font.display, color: colors.ink }}>
-          {nomDuMois.charAt(0).toUpperCase() + nomDuMois.slice(1)}
+          {moisEnTitre(mois)}
         </span>
         {fleche(1)}
       </div>
@@ -378,7 +377,7 @@ function MoisDEcole({
               data-jour-ecole={jour}
               aria-pressed={pris}
               aria-hidden={duMois ? undefined : true}
-              aria-label={duMois ? libelleAbsence(jour, jour).replace(/^le /, "") : undefined}
+              aria-label={duMois ? jourEtMois(jour) : undefined}
               disabled={!touchable}
               onClick={() => onToucher(jour)}
               className="flex h-11 items-center justify-center rounded-full text-[15px] transition-colors"
@@ -556,7 +555,7 @@ function ImportCalendrier({
 
 /** « Du 14 au 18 décembre », « Le 9 janvier ». */
 function phraseDUnePeriode(p: PeriodeDEcole): string {
-  const t = libelleAbsence(p.premierJour, p.dernierJour);
+  const t = duJourAuJour(p.premierJour, p.dernierJour);
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 

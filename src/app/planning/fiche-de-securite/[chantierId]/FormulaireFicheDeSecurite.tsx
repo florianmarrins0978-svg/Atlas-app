@@ -55,6 +55,7 @@ import { transmettreLePdf } from "@/components/atlas/transmettre-le-pdf";
 import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import Signature, { pngDeLaSignature, type Trace } from "@/components/atlas/Signature";
 import { DessinDuCroquis, EditeurDuCroquis, LegendeDuCroquis, ObligatoiresDuCroquis } from "./Croquis";
+import { jourDeLettre, jourEtMois, jourIso } from "@/lib/jour";
 
 /**
  * LE FORMULAIRE DE LA FICHE DE SÉCURITÉ — six écrans, tout à la suite.
@@ -77,15 +78,6 @@ import { DessinDuCroquis, EditeurDuCroquis, LegendeDuCroquis, ObligatoiresDuCroq
  * pour qu'il soit en règle »*.
  */
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-function dateLongue(d: Date): string {
-  return `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
-}
-function jourDepuisIso(iso: string | null): string {
-  if (!iso) return "";
-  const [, m, j] = iso.split("-").map(Number);
-  return `${j} ${MOIS[m - 1]}`;
-}
 
 type Ecran = "loi" | "fiche" | "signee";
 
@@ -459,10 +451,10 @@ export default function FormulaireFicheDeSecurite({
       >
         <h2 data-atlas="fiche-signee" className="m-0 text-[30px] font-normal leading-[1.1]" style={{ fontFamily: font.display, letterSpacing: "-0.01em" }}>{manquent.length ? "Signatures en attente" : "Fiche signée"}</h2>
         <p className="m-0 mt-1.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-          {manquent.length ? "Elle s’enregistre quand tout le monde a signé." : finalisee ? `Enregistrée. Gardée jusqu’au ${dateLongue(gardeeJusquAu(signeeLe))}.` : "Tout le monde a signé : enregistrez-la."}
+          {manquent.length ? "Elle s’enregistre quand tout le monde a signé." : finalisee ? `Enregistrée. Gardée jusqu’au ${jourDeLettre(jourIso(gardeeJusquAu(signeeLe)))}.` : "Tout le monde a signé : enregistrez-la."}
         </p>
         <Bloc id="signatures" titre="Les signatures" etiquette={<Etiquette ton={manquent.length ? "ambre" : "vert"}>{contenu.lectures.length + 1} sur {contenu.lectures.length + 1 + manquent.length}</Etiquette>}>
-          <Personnage nom={contenu.signataire} detail={`Chef d’entreprise. A signé la fiche le ${dateLongue(signeeLe)} à ${heure(signeeLe)}.`} signe />
+          <Personnage nom={contenu.signataire} detail={`Chef d’entreprise. A signé la fiche le ${jourDeLettre(jourIso(signeeLe))} à ${heure(signeeLe)}.`} signe />
           {(presents.length > 0 || contenu.lectures.length > 0) && <Aide haut>Chacun signe qu’il a lu la fiche, avant de commencer.</Aide>}
           {contenu.lectures.map((l) => (
             <Personnage key={l.nom} nom={l.nom} detail={`A lu la fiche à ${heure(new Date(l.le))}.`} signe image={l.png} />
@@ -497,7 +489,7 @@ export default function FormulaireFicheDeSecurite({
             {contenu.prevention === "non" && <span className="mt-2.5 block">Rien à envoyer. Un particulier n’a pas à la recevoir.</span>}
           </Destinataire>
           <Destinataire titre="La garder" obligation={finalisee ? "Fait par Cause" : "Après toutes les signatures"} ton={finalisee ? "vert" : "neutre"}>
-            Elle doit rester sur le chantier pendant les travaux : votre téléphone suffit. {finalisee ? `Cause la garde deux ans, jusqu’au ${dateLongue(gardeeJusquAu(signeeLe))}, rangée dans Outils.` : "Cause la garde deux ans, dès qu’elle est enregistrée."}
+            Elle doit rester sur le chantier pendant les travaux : votre téléphone suffit. {finalisee ? `Cause la garde deux ans, jusqu’au ${jourDeLettre(jourIso(gardeeJusquAu(signeeLe)))}, rangée dans Outils.` : "Cause la garde deux ans, dès qu’elle est enregistrée."}
             {finalisee && paysageOuvert && <> <Link href="/paysage/fiches-securite" className="font-bold no-underline" style={{ color: colors.ink }}>Voir où</Link></>}
           </Destinataire>
         </Bloc>
@@ -607,8 +599,8 @@ export default function FormulaireFicheDeSecurite({
             <Champ nom="Adresse d’accès des secours, si elle est différente" {...champ("adresseSecours")} placeholder="Exemple : portail arrière, chemin des Saules" />
             <SousTitre>Dates d’exécution, d’après le planning</SousTitre>
             <div className="mt-2.5 grid grid-cols-2 gap-2 [&>*]:mt-0 [&>*]:min-w-0">
-              <Fixe nom="Début, jour" vide={!contexte.datePlanifiee}>{jourDepuisIso(contexte.datePlanifiee) || "pas encore planifié"}</Fixe>
-              <Fixe nom="Fin, jour" vide={!contexte.datePlanifiee}>{jourDepuisIso(contexte.datePlanifiee) || "pas encore planifié"}</Fixe>
+              <Fixe nom="Début, jour" vide={!contexte.datePlanifiee}>{contexte.datePlanifiee ? jourEtMois(contexte.datePlanifiee) : "pas encore planifié"}</Fixe>
+              <Fixe nom="Fin, jour" vide={!contexte.datePlanifiee}>{contexte.datePlanifiee ? jourEtMois(contexte.datePlanifiee) : "pas encore planifié"}</Fixe>
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-2 [&>*]:mt-0 [&>*]:min-w-0">
               <Champ nom="Début, heures" {...champ("heureDebut")} type="time" />
@@ -668,8 +660,8 @@ export default function FormulaireFicheDeSecurite({
           <Bloc id="equipe" titre="L’équipe et ses compétences" explication="Cochez qui vient sur ce chantier. Les compétences s’écrivent une fois, et reviennent sur chaque fiche.">
             {contenu.equipe.map((p, i) => {
               const sst = validite(p.sst, aujourdhui), gsa = validite(p.gsa, aujourdhui);
-              const bien = [...p.formations, sst.ok && sst.fin && `SST jusqu’au ${dateLongue(sst.fin)}`, gsa.ok && gsa.fin && `GSA jusqu’au ${dateLongue(gsa.fin)}`].filter(Boolean).join(", ");
-              const mal = [!sst.ok && (sst.fin ? `SST dépassé depuis le ${dateLongue(sst.fin)}.` : "Pas de SST."), !gsa.ok && (gsa.fin ? `GSA dépassé depuis le ${dateLongue(gsa.fin)}.` : "Pas de GSA.")].filter(Boolean).join(" ");
+              const bien = [...p.formations, sst.ok && sst.fin && `SST jusqu’au ${jourDeLettre(jourIso(sst.fin))}`, gsa.ok && gsa.fin && `GSA jusqu’au ${jourDeLettre(jourIso(gsa.fin))}`].filter(Boolean).join(", ");
+              const mal = [!sst.ok && (sst.fin ? `SST dépassé depuis le ${jourDeLettre(jourIso(sst.fin))}.` : "Pas de SST."), !gsa.ok && (gsa.fin ? `GSA dépassé depuis le ${jourDeLettre(jourIso(gsa.fin))}.` : "Pas de GSA.")].filter(Boolean).join(" ");
               return (
                 <div key={i} data-atlas="personne-de-l-equipe" className="flex items-start gap-[13px] border-t py-3 first:border-t-0" style={{ borderColor: colors.lineSoft }}>
                   <button type="button" aria-pressed={p.present} aria-label={`${p.nom || "Cette personne"} vient`} onClick={() => changerLEquipe(contenu.equipe.map((x, k) => (k === i ? { ...x, present: !x.present } : x)))} className="-m-[11px] grid h-11 w-11 flex-none place-items-center"><RondCoche cochee={p.present} /></button>
@@ -968,7 +960,7 @@ export default function FormulaireFicheDeSecurite({
           </Bloc>
           <Bloc id="enregistrement" titre="Signature du chef d’entreprise" explication="Le chef d’entreprise signe. Sa signature engage sa responsabilité. Ensuite, chaque personne de l’équipe signera l’avoir lue, sur ce téléphone.">
             <Champ nom="Nom et prénom du chef d’entreprise (ou de son représentant)" {...champ("signataire")} />
-            <Fixe nom="Date">{dateLongue(new Date())}</Fixe>
+            <Fixe nom="Date">{jourDeLettre(jourIso(new Date()))}</Fixe>
             <div className="mt-3.5">
               <Signature trace={trace} onTrace={setTrace} />
             </div>

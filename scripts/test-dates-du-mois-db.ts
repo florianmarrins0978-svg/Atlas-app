@@ -116,6 +116,23 @@ async function main() {
     assert.equal(vu.contacts[0]?.telephone, "0612345678");
   });
 
+  await cas("le jour d'envoi est celui du patron : parti à 0 h 30 chez lui, il est du 21", async () => {
+    // 22 h 30 le 20 septembre en UTC : le planning écrivait « envoyées le 20 ».
+    const connexion = await pool.connect();
+    try {
+      await connexion.query("begin");
+      await connexion.query("select set_config('app.entreprise_id', $1, true)", [a.ctx.entrepriseId]);
+      await connexion.query(`update envois_dates_contrat set envoye_le = '2026-09-20T22:30:00Z' where contrat_entretien_id = $1`, [
+        contratId,
+      ]);
+      await connexion.query("commit");
+    } finally {
+      connexion.release();
+    }
+    const vu = await datesDuMoisPourLePlanning(a.ctx, aujourdhui);
+    assert.equal(vu.envois[0].envoyeLe, "2026-09-21");
+  });
+
   await cas("une autre entreprise n'envoie pas les dates de ce contrat et n'en voit rien", async () => {
     const x = await envoyerDatesDuMois(b.ctx, { contratEntretienId: contratId, mois: AVRIL, canal: "sms", autreDateAutorisee: true }, aujourdhui);
     assert.deepEqual(x, { ok: false, refus: "Ce contrat n'est pas accepté." });

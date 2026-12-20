@@ -1,3 +1,6 @@
+import { motAccorde } from "./accord";
+import { enEuros } from "./euros";
+
 /**
  * QUELLE FACTURE UN VIREMENT REÇU PAIE-T-IL ? — une PROPOSITION, jamais un fait.
  *
@@ -182,4 +185,30 @@ export function montantANoter(virement: Pick<VirementRecu, "montant">, facture: 
   const reste = enCentimes(facture.reste);
   if (montant === null || reste === null) return null;
   return Math.min(montant, reste);
+}
+
+/**
+ * Ce que l'écran dit d'un paiement noté : « 150,00 € notés sur la facture
+ * F-2026-012. Il reste 50,00 € à recevoir. », ou « …, elle est payée. ».
+ *
+ * **Une phrase pour les deux écrans qui notent un virement** (l'accueil et le
+ * dossier du comptable) : chacun l'écrivait, et tous deux disaient « 1,50 €
+ * notés ».
+ */
+export function phraseDuPaiementNote(centimes: number, resteCentimes: number, numero: string): string {
+  const note = `${enEuros(centimes / 100)} ${motAccorde(centimes / 100, "noté", "notés")} sur la facture ${numero}`;
+  return centimes < resteCentimes
+    ? `${note}. Il reste ${enEuros((resteCentimes - centimes) / 100)} à recevoir.`
+    : `${note}, elle est payée.`;
+}
+
+/**
+ * Ce que l'écran dit d'un virement plus grand que le reste de la facture :
+ * « La facture F-2026-012 est payée. Les 20,00 € en trop restent à régler
+ * avec Mme Martin. », et « Le 1,50 € en trop reste à régler » sous deux euros.
+ */
+export function phraseDuTropPercu(enTropCentimes: number, numero: string, clientNom: string | null): string {
+  const euros = enTropCentimes / 100;
+  const client = clientNom ? ` avec ${clientNom}` : "";
+  return `La facture ${numero} est payée. ${motAccorde(euros, "Le", "Les")} ${enEuros(euros)} en trop ${motAccorde(euros, "reste", "restent")} à régler${client}.`;
 }

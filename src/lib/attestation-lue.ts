@@ -1,3 +1,5 @@
+import { jourDeLettre } from "./jour";
+
 /**
  * CE QUE L'IA A LU SUR L'ATTESTATION DÉPOSÉE — sa demande du 7 octobre 2026,
  * après y avoir déposé une photo quelconque et l'avoir vue acceptée : *« je
@@ -67,14 +69,6 @@ const normal = (s: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-const enToutesLettres = (jour: string) =>
-  new Date(`${jour}T00:00:00Z`).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
 /**
  * Ce que la lecture invite à vérifier, en phrases pour l'écran. Vide : rien à
  * redire, ou rien n'a été lu.
@@ -95,7 +89,7 @@ export function remarquesSurLAttestation(
   if (lue.finValidite !== null && lue.finValidite < jour) {
     r.push({
       cle: "decennale-attestation-expiree",
-      libelle: `Votre attestation décennale a expiré le ${enToutesLettres(lue.finValidite)}`,
+      libelle: `Votre attestation décennale a expiré le ${jourDeLettre(lue.finValidite)}`,
     });
   }
   const saisi = normal(assureurSaisi ?? "");

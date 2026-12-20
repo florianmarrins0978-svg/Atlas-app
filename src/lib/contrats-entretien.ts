@@ -1,9 +1,9 @@
 import { Decimal } from "decimal.js";
 import { chiffreCanonique } from "./chiffre-saisi";
 import { lireUnMontantAuCentime } from "./montant-ecrivable";
-import { MOIS_LONGS } from "./mois";
 import { enEuros } from "./euros";
-import { jourLisible } from "./jour";
+import { jourDeLettre, jourLisible, MOIS_LONGS } from "./jour";
+import { nombreAccorde } from "./accord";
 import { enCapitale } from "./chantier-etat";
 import { libelleNettoye } from "./prestations-entretien";
 
@@ -90,14 +90,9 @@ export function finDeLaPeriode(periode: PeriodeContrat): string {
   return dernierJourDuMois(moisDeLaPeriode(periode).at(-1) ?? moisDeDebut(periode.debut));
 }
 
-function jourEnLettres(iso: string): string {
-  const jour = Number(iso.slice(8, 10));
-  return `${jour === 1 ? "1er" : jour} ${MOIS_LONGS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
-}
-
 /** « Du 1er mars 2027 au 29 février 2028 » : ce que l'écran et le PDF écrivent. */
 export function periodeEnLettres(periode: PeriodeContrat): string {
-  return `Du ${jourEnLettres(periode.debut)} au ${jourEnLettres(finDeLaPeriode(periode))}`;
+  return `Du ${jourDeLettre(periode.debut)} au ${jourDeLettre(finDeLaPeriode(periode))}`;
 }
 
 /** Combien de passages une prestation fait sur la période. */
@@ -158,37 +153,28 @@ export function mensualites(total: string, dureeMois: number): { nombre: number;
 }
 
 /**
- * « 1 facture », « 3 mensualités » : l'accord des comptes du contrat, écrit une
- * fois pour l'écran et pour le papier (le papier écrivait encore « 1
- * mensualités », la revue des oublis du 19 décembre 2026).
- */
-export function compteDuContrat(n: number, mot: "facture" | "mensualité"): string {
-  return `${n} ${mot}${n > 1 ? "s" : ""}`;
-}
-
-/**
  * Ce que chaque formule de facturation fera, dit sous son choix.
  *
  * **« 1 factures de 45,00 € HT » pour un seul passage** (vu sur la photo du
  * contrat le 19 décembre 2026) : l'écran écrivait le pluriel en dur dans trois
- * phrases sur quatre. Les quatre passent désormais par `compteDuContrat`.
+ * phrases sur quatre. Les quatre passent désormais par l'accord de `accord.ts`.
  */
 export const facturesDuContrat = {
   /** Formule A : le total, en autant de mensualités que de mois. */
   chaqueMois(totalHt: string, mensuel: { nombre: number; montant: string; derniere: string }): string {
     if (new Decimal(totalHt).isZero()) return "Rien à facturer.";
     if (mensuel.montant === mensuel.derniere) {
-      return `${compteDuContrat(mensuel.nombre, "facture")} de ${enEuros(mensuel.montant)} HT, le 1er de chaque mois.`;
+      return `${nombreAccorde(mensuel.nombre, "facture", "factures")} de ${enEuros(mensuel.montant)} HT, le 1er de chaque mois.`;
     }
-    return `${compteDuContrat(mensuel.nombre - 1, "facture")} de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1er de chaque mois.`;
+    return `${nombreAccorde(mensuel.nombre - 1, "facture", "factures")} de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1er de chaque mois.`;
   },
   /** Formule B : une facture par passage, à son prix. */
   apresChaquePassage(montants: readonly string[]): string {
     if (montants.length === 0) return "Rien à facturer.";
     const nombres = montants.map(Number);
     const [min, max] = [Math.min(...nombres), Math.max(...nombres)];
-    if (min === max) return `${compteDuContrat(montants.length, "facture")} de ${enEuros(montants[0])} HT, le jour du compte rendu.`;
-    return `${compteDuContrat(montants.length, "facture")}, de ${enEuros(String(min))} à ${enEuros(String(max))} HT, le jour du compte rendu.`;
+    if (min === max) return `${nombreAccorde(montants.length, "facture", "factures")} de ${enEuros(montants[0])} HT, le jour du compte rendu.`;
+    return `${nombreAccorde(montants.length, "facture", "factures")}, de ${enEuros(String(min))} à ${enEuros(String(max))} HT, le jour du compte rendu.`;
   },
 };
 
@@ -238,7 +224,7 @@ export function ligneDuPassage(
   const p = lu ? prestations[lu.prestation] : undefined;
   if (!lu || !p || p.prixPassageHt === null) return null;
   const quand = jour
-    ? `passage du ${jourEnLettres(jour)}`
+    ? `passage du ${jourDeLettre(jour)}`
     : `passage ${deOuD(MOIS_LONGS[lu.mois - 1])} ${lu.annee}`;
   return { libelle: `${p.libelle}, ${quand}`, prixUnitaireHt: p.prixPassageHt };
 }

@@ -1,7 +1,6 @@
 "use server";
 
-import { enEuros } from "@/lib/euros";
-import { enCentimes, facturesProposees, montantANoter, proposerFacture } from "@/lib/rapprochement-bancaire";
+import { enCentimes, facturesProposees, montantANoter, phraseDuPaiementNote, phraseDuTropPercu, proposerFacture } from "@/lib/rapprochement-bancaire";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerFacturation } from "@/server/garde-action";
 import { confirmerVirement, defaireReponse, ecarterVirement, virementsDepuis } from "@/server/repositories/banque";
@@ -62,16 +61,10 @@ export async function confirmerVirementAction(virementId: string, factureId: str
   if (centimes < reste) {
     return {
       ok: true,
-      fait: `${enEuros(centimes / 100)} notés sur la facture ${facture.numero}. Il reste ${enEuros((reste - centimes) / 100)} à recevoir.`,
+      fait: phraseDuPaiementNote(centimes, reste, facture.numero),
     };
   }
-  if (recu > reste) {
-    const client = facture.clientNom ? ` avec ${facture.clientNom}` : "";
-    return {
-      ok: true,
-      fait: `La facture ${facture.numero} est payée. Les ${enEuros((recu - reste) / 100)} en trop restent à régler${client}.`,
-    };
-  }
+  if (recu > reste) return { ok: true, fait: phraseDuTropPercu(recu - reste, facture.numero, facture.clientNom) };
   return { ok: true, fait: `La facture ${facture.numero} est payée. Elle entre au relevé de TVA.` };
 }
 

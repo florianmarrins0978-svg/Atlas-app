@@ -47,7 +47,7 @@ import { ajouterLigneDeFacture, emettreFacture, majLigneDeFacture, terminerChant
 import { creerEnvoi } from "../src/server/repositories/envois-devis";
 import { creerEnvoiFacture } from "../src/server/repositories/envois-factures";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
-import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { colors } from "../src/lib/design-tokens";
 import { adresseDeLaVisionneuse, visionneuseDeLaFacture } from "../src/lib/visionneuse-pdf";
 import { estGris } from "./_couleurs-du-texte-pdf";
@@ -199,7 +199,7 @@ async function main() {
       chantierId: chantierB.id,
       devisId: devisB.id,
       canal: "sms",
-      datesProposees: [5, 9].map((n) => versJourIso(ajouterJours(maintenant, n))),
+      datesProposees: [5, 9].map((n) => jourDuPatron(-n)),
       contenuDevis: `devis-encre-${suffixe}`,
     },
     maintenant
@@ -208,7 +208,7 @@ async function main() {
   // du client barre ce jour, et écrit sa phrase sous la grille.
   const clientF = await clientsRepo.creerClient(ctx, { nom: `Encre posé ${suffixe}`, telephone: "06 79 98 45 14" });
   const chantierF = await chantiersRepo.creerChantier(ctx, { nom: `Encre posé ${suffixe}`, clientId: clientF.id, adresseChantier: "10 rue des Lilas, Nantes" });
-  await chantiersRepo.planifierChantier(ctx, chantierF.id, versJourIso(ajouterJours(maintenant, 7)));
+  await chantiersRepo.planifierChantier(ctx, chantierF.id, jourDuPatron(-7));
   const factureB = await terminerChantier(ctx, chantierB.id);
   const enPlus = await ajouterLigneDeFacture(ctx, factureB.id, null);
   if (!enPlus.ok) throw new Error(`Montage : le travail en plus est refusé (${enPlus.raison}).`);
@@ -249,7 +249,7 @@ async function main() {
       chantierId: chantierD.id,
       devisId: devisD.id,
       canal: "sms",
-      datesProposees: [6, 11].map((n) => versJourIso(ajouterJours(maintenant, n))),
+      datesProposees: [6, 11].map((n) => jourDuPatron(-n)),
       contenuDevis: `devis-encre-parti-${suffixe}`,
     },
     maintenant

@@ -54,6 +54,7 @@
 import { compteFerme, type Fermeture } from "./fermeture-compte";
 import { coupePourImpaye } from "./impaye";
 import type { Role } from "./acces-roles";
+import { jourDeLettre, jourEtMois, jourIso, MOIS_ABREGES } from "./jour";
 
 export type FormuleCode = "artisan" | "entreprise" | "illimite";
 
@@ -892,11 +893,7 @@ export function etatAffiche(
           titre: `${nom}, s’arrête le ${jourEnLettres(abonnement.periodeFin)}`,
           detail: "Vous gardez tout jusqu’à cette date.",
           ton: "attention",
-          signe: {
-            genre: "echeance",
-            jour: abonnement.periodeFin.getUTCDate(),
-            mois: MOIS_ABREGES[abonnement.periodeFin.getUTCMonth()],
-          },
+          signe: { genre: "echeance", ...carreDeLEcheance(abonnement.periodeFin) },
         };
       }
       // **Une descente prévue se lit sur l'état** (planche du 23 novembre
@@ -913,11 +910,7 @@ export function etatAffiche(
             titre: nom,
             detail: `Jusqu’au ${jourEnLettres(abonnement.periodeFin)}, puis ${nomSuivant} à ${prixSuivant} € HT ${rythmeSuivant}.`,
             ton: "calme",
-            signe: {
-              genre: "echeance",
-              jour: abonnement.periodeFin.getUTCDate(),
-              mois: MOIS_ABREGES[abonnement.periodeFin.getUTCMonth()],
-            },
+            signe: { genre: "echeance", ...carreDeLEcheance(abonnement.periodeFin) },
           };
         }
       }
@@ -938,40 +931,15 @@ export function etatAffiche(
   }
 }
 
-const MOIS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-];
-
-/** Le mois d'un carré d'échéance, « 9 nov. » : trois lettres tiennent sous le chiffre, « novembre » non. */
-const MOIS_ABREGES = [
-  "janv.",
-  "févr.",
-  "mars",
-  "avr.",
-  "mai",
-  "juin",
-  "juil.",
-  "août",
-  "sept.",
-  "oct.",
-  "nov.",
-  "déc.",
-];
-
-/** Le mois d'un carré de date, « déc. » : celui de l'état, et celui de la feuille du changement. */
-export function moisAbrege(d: Date): string {
-  return MOIS_ABREGES[d.getUTCMonth()];
+/**
+ * Le carré d'une échéance, « 9 » sur « nov. » : celui de l'état, et celui de
+ * la feuille du changement. Trois lettres tiennent sous le chiffre, « novembre »
+ * non. **Le jour du patron** (`jourIso`), comme la phrase d'à côté : lu en
+ * temps universel, le carré disait le 8 quand la phrase disait le 9.
+ */
+export function carreDeLEcheance(d: Date): { jour: number; mois: string } {
+  const jour = jourIso(d);
+  return { jour: Number(jour.slice(8, 10)), mois: MOIS_ABREGES[Number(jour.slice(5, 7)) - 1] };
 }
 
 /**
@@ -981,10 +949,10 @@ export function moisAbrege(d: Date): string {
  * un écran qui parle d'argent.
  */
 export function jourEnLettres(d: Date): string {
-  return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return jourDeLettre(jourIso(d));
 }
 
 /** « 15 décembre », quand l'année va de soi : celle d'aujourd'hui. */
 export function jourEtMoisEnLettres(d: Date): string {
-  return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`;
+  return jourEtMois(jourIso(d));
 }

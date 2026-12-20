@@ -36,6 +36,19 @@ cas("un entier", () => assert.equal(quantiteLue("800"), "800.00"));
 cas("une virgule — un artisan écrit 12,5", () => assert.equal(quantiteLue("12,5"), "12.50"));
 cas("un point — un clavier de téléphone le propose d'abord", () => assert.equal(quantiteLue("12.5"), "12.50"));
 cas("des espaces", () => assert.equal(quantiteLue(" 1 200 "), "1200.00"));
+// « deux trois hommes » s'écrit « 2 3 hommes » : seul le blanc des milliers se
+// retire, sans quoi il faisait 23 hommes (19 décembre 2026).
+cas("deux nombres séparés d'un blanc ne se collent pas", () => {
+  assert.equal(quantiteLue("2 3 hommes"), "2.00");
+  assert.equal(quantiteLue("1 234 567,5"), "1234567.50");
+});
+
+cas("un moins séparé de son nombre reste un négatif, refusé", () => {
+  // Coller tous les blancs le gardait ; n'ôter que celui des milliers le
+  // perdait : « - 5 » se lisait 5 (la revue de la réouverture).
+  assert.equal(quantiteLue("- 5"), null);
+  assert.equal(quantiteLue("-  12,5 m"), null);
+});
 
 cas("ce qui ne se lit pas ne se devine pas", () => {
   // Une quantité fausse se multiplie par un prix, et le produit part chez un

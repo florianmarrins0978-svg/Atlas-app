@@ -1,9 +1,11 @@
 import Decimal from "decimal.js";
+import { nombreAccorde } from "./accord";
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
 import { rangerParNom } from "./bandes-clients";
 import { tarifsCorrespondants, tarifsLesPlusPrecis } from "./tarifs-correspondants";
 import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
 import { enEuros } from "./euros";
+import { nombreDicte } from "./prestation-structuree";
 
 /**
  * CE QU'IL PAIE, ET LA MARGE QU'IL Y MET — sa planche du 18 et du 19 octobre
@@ -165,14 +167,12 @@ export function initialesDeLaSociete(nom: string): string {
   return retenus.map((m) => Array.from(m)[0]).join("").toUpperCase() || "?";
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-
 /** « 2 prix, 1 devis reçu, 0 demande ». */
 export function resumeDeLaSociete(n: { prix: number; devis: number; demandes: number }): string {
   return [
-    pluriel(n.prix, "prix", "prix"),
-    pluriel(n.devis, "devis reçu", "devis reçus"),
-    pluriel(n.demandes, "demande", "demandes"),
+    nombreAccorde(n.prix, "prix", "prix"),
+    nombreAccorde(n.devis, "devis reçu", "devis reçus"),
+    nombreAccorde(n.demandes, "demande", "demandes"),
   ].join(", ");
 }
 
@@ -251,14 +251,9 @@ const motsDe = (texte: string) =>
     .filter((m) => m.length > 2 && !/^\d/.test(m) && !MOTS_VIDES.has(m))
     .map(racine);
 
-/** « 3 sacs de ciment » : 3. Un nombre écrit, sinon « deux », « trois », sinon 1. */
+/** « 3 sacs de ciment », « quatre sacs » : le nombre dit (`nombreDicte`), sinon 1. */
 export function quantiteDictee(texte: string): number {
-  const chiffre = texte.match(/\d+(?:[.,]\d+)?/);
-  if (chiffre) return Number(chiffre[0].replace(",", "."));
-  const t = normaliserPourRecherche(texte);
-  if (/\bdeux\b/.test(t)) return 2;
-  if (/\btrois\b/.test(t)) return 3;
-  return 1;
+  return nombreDicte(texte) ?? 1;
 }
 
 export type PrixAchatCandidat = {

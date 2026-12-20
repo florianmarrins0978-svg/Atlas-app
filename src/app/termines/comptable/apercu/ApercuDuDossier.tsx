@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreAccorde } from "@/lib/accord";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -177,7 +178,7 @@ export default function ApercuDuDossier({
             <div className="flex flex-wrap gap-x-3 gap-y-1 px-2.5 py-[7px] text-[12px] font-semibold" style={{ backgroundColor: colors.lineSoft }}>
               {nomFec}
               <span className="font-normal">
-                {ecritures.length} lignes, {tete.length} colonnes
+                {nombreAccorde(ecritures.length, "ligne", "lignes")}, {tete.length} colonnes
               </span>
             </div>
             <table className="border-collapse whitespace-nowrap text-[11.5px] leading-[1.4]">

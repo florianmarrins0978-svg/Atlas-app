@@ -75,7 +75,7 @@ export default async function VehiculePage({
               ? {
                   quoi: NOM_CONTROLE[prochain.controle],
                   jour: Number(prochain.avant.slice(8, 10)),
-                  mois: moisDuJour(prochain.avant) ?? "",
+                  mois: moisDuJour(prochain.avant),
                   phrase: phraseDeLEcheance(prochain),
                   ton: prochain.echeance.ton,
                 }

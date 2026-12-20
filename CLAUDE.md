@@ -236,6 +236,9 @@ sauvegarde n'est pas une permission (`scripts/test-verdict-port.ts`).
 - **Aucune batterie entière sans son « oui » explicite**, en le prévenant avant ;
   un silence n'est pas un oui. Monter la base et jouer les suites du lot n'en
   demandent pas.
+- **Pas de batterie tant qu'un défaut trouvé reste ouvert** (sa règle du 19
+  décembre 2026) : ce que le lot, sa revue ou ses recherches trouvent, le même
+  défaut ailleurs compris, se corrige avant ; seul attend un choix qui est le sien.
 - Pendant une batterie, le dossier est verrouillé (`scripts/garde-batterie.mjs` ;
   `node scripts/verrou-batterie.mjs etat` en cas de doute), et rien ne se joue à
   la main à côté : une suite base vide la base.

@@ -54,6 +54,7 @@ import { withEntreprise } from "../src/server/db/with-entreprise";
 import { entreprises, membresEntreprise, clients, chantiers } from "../src/server/db/schema";
 import { planifierChantier } from "../src/server/repositories/chantiers";
 import { distanceOiseauKm } from "../src/lib/appariement-demi-journees";
+import { jourIso } from "../src/lib/jour";
 
 type ChantierTest = {
   nom: string;
@@ -123,7 +124,7 @@ const DUREE_DEMI_JOURNEE = "une demi-journée";
  * et le planning barre ces jours.
  */
 function prochainJourOuvrable(depuis: Date): string {
-  const d = new Date(Date.UTC(depuis.getUTCFullYear(), depuis.getUTCMonth(), depuis.getUTCDate()));
+  const d = new Date(`${jourIso(depuis)}T12:00:00Z`);
   do {
     d.setUTCDate(d.getUTCDate() + 1);
   } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);

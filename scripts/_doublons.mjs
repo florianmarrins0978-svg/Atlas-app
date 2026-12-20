@@ -99,7 +99,6 @@ export const DETTE = {
   ceQuiManque: 2,
   creerEnvoi: 2,
   dansLaPeriode: 4,
-  dateLongue: 2,
   decoderTexte: 2,
   enCentimes: 2,
   enregistrerObjet: 3,
@@ -107,8 +106,6 @@ export const DETTE = {
   familleDe: 2,
   grilleDuMois: 2,
   jourCourt: 3,
-  jourEnLettres: 2,
-  jourEnMots: 2,
   joursDuChantier: 2,
   lendemain: 3,
   libelleMinutes: 2,
@@ -123,11 +120,11 @@ export const DETTE = {
   listerPrestations: 2,
   memeAdresse: 2,
   messageDePanne: 2,
-  moisAbrege: 2,
   moisDuJour: 4,
   moisVoisin: 2,
   nomDe: 2,
-  nomDuMois: 2,
+  // `nomDuMois: 2` est sorti le 19 décembre 2026 : le titre d'un mois s'écrit
+  // par `moisEnTitre` et `moisEtAnnee` (`jour.ts`), les deux copies retirées.
   normaliser: 3,
   normaliserUnite: 2,
   phraseDeCeQuiManque: 2,
@@ -167,26 +164,25 @@ export const DETTE_LOCALE = {
   chiffrer: 1,
   classer: 1,
   crc32: 1,
-  dateLongue: 2,
   dernierEnvoi: 1,
   distance: 1,
   dureeDuChantier: 1,
   echapper: 2,
   empreinteDe: 1,
   enCentimes: 1,
-  enChiffres: 1,
   enEuros: 1,
   enHexa: 1,
   euros: 8,
   jetonsDe: 1,
-  jourEnLettres: 1,
-  jourEnMots: 2,
   jourEtMois: 1,
   jourEtMoisEnLettres: 1,
-  jourIso: 3,
+  jourIso: 2,
   jourNumerique: 1,
   lendemain: 1,
-  libelleDuree: 1,
+  // `libelleDuree: 1` est sorti le 19 décembre 2026 : l'écran d'envoi écrit la
+  // durée repliée par `libelleDureeCourt`, la règle de la molette.
+  // `enChiffres: 1` aussi : la copie des numéros (`nombres-dictes.ts`) s'appelle
+  // `commeDansUnNumero`, et les mots-nombres n'ont plus qu'une lecture.
   // `lireMontant: 1` est sorti le 17 décembre 2026 (vague 2, la revue des
   // oublis) : la lecture locale de la grille de prix est remplacée par
   // `montantLu`, côté serveur comme côté écran.

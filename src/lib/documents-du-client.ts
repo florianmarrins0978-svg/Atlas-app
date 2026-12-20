@@ -2,6 +2,7 @@ import type { ReceptionLisible } from "./reception-facture";
 import { adresseDeLaVisionneuse } from "./visionneuse-pdf";
 import { rapportDansLAppli } from "./rapport-dans-l-appli";
 import { enEuros } from "./euros";
+import { MOIS_ABREGES } from "./jour";
 
 /**
  * Les pièces d'un client, rangées — la règle, sans base.
@@ -155,11 +156,6 @@ export function dernierePrestation(
   };
 }
 
-const MOIS_COURTS = [
-  "janv.", "févr.", "mars", "avr.", "mai", "juin",
-  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
-] as const;
-
 /**
  * « 12 août 2026 » — la seule façon d'écrire une date sur la fiche d'un client.
  *
@@ -173,7 +169,7 @@ const MOIS_COURTS = [
  */
 export function jourCourt(iso: string): string {
   const [annee, mois, jour] = iso.split("-");
-  const nom = MOIS_COURTS[Number(mois) - 1];
+  const nom = MOIS_ABREGES[Number(mois) - 1];
   // Une date qu'on ne sait pas lire se rend telle quelle plutôt que de sortir
   // « undefined » sur l'écran d'un client.
   if (!nom || !annee || !jour) return iso;

@@ -5,6 +5,7 @@ import { cheminAutorise } from "@/lib/acces-roles";
 import { lirePlan } from "@/server/repositories/dossiers-arrosage";
 import { lireObjet } from "@/server/storage";
 import { enTetesDeRemise, veutTelecharger } from "@/lib/remise-de-fichier";
+import { jourIso } from "@/lib/jour";
 
 /**
  * Le PDF d'un plan d'arrosage enregistré : CELUI archivé à l'enregistrement,
@@ -22,7 +23,7 @@ export async function GET(requete: Request, { params }: { params: Promise<{ doss
   const p = await lirePlan(ctx, dossier, plan);
   if (!p || !p.pdfCle) return NextResponse.json({ error: "Ce plan n'est plus là" }, { status: 404 });
   const octets = await lireObjet(p.pdfCle);
-  const jour = p.createdAt.toISOString().slice(0, 10);
+  const jour = jourIso(p.createdAt);
   return new NextResponse(new Uint8Array(octets), {
     headers: enTetesDeRemise({ telecharger: veutTelecharger(requete.url), nom: `plan-d-arrosage-${jour}-version-${p.version}.pdf`, type: "application/pdf" }),
   });

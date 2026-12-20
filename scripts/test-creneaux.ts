@@ -6,12 +6,14 @@ import {
   jourRetenable,
   dureeDuChantier,
   dureeEnDemiJournees,
+  joursDictes,
   libelleDuree,
   phraseJourComplet,
   cleCreneau,
   fenetreProposition,
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
 } from "../src/lib/disponibilites";
+import { DUREES } from "../src/lib/durees-chantier";
 
 // Les demi-journées et les équipes.
 //
@@ -184,6 +186,34 @@ cas("une durée illisible ne produit jamais un chiffre inventé", () => {
 cas("sur une fourchette, c'est le majorant qui compte", () => {
   // Sous-réserver ferait accepter une date où le patron n'a pas la place.
   assert.equal(dureeEnDemiJournees("2 à 4 jours"), 8);
+});
+
+// **Trouvé le 19 décembre 2026, en cherchant un cas de test** : la molette de
+// la fiche écrit « une journée et demie » et « 2 jours et demi »
+// (`libelleDuree`), et cette lecture les relisait « une journée » et
+// « 2 jours ». Le chantier d'une journée et demie réservait une journée, et la
+// molette revenait d'elle-même sur « 1 journée ».
+cas("chaque durée que la molette écrit se relit telle quelle", () => {
+  for (let n = 1; n <= 400; n++) assert.equal(dureeEnDemiJournees(libelleDuree(n)), n, libelleDuree(n));
+  for (const d of DUREES) assert.equal(dureeEnDemiJournees(d.libelle), d.demiJournees, d.libelle);
+});
+
+cas("la demi-journée derrière un nombre de jours : « et demi », « ½ »", () => {
+  assert.equal(dureeEnDemiJournees("une journée et demie"), 3);
+  assert.equal(dureeEnDemiJournees("1 jour et demi"), 3);
+  assert.equal(dureeEnDemiJournees("deux jours et demi"), 5);
+  assert.equal(dureeEnDemiJournees("2 jours ½"), 5);
+  assert.equal(dureeEnDemiJournees("2 à 3 jours et demi"), 7);
+});
+
+// « douze jours » réservait UNE journée, et le chiffrage n'en comptait aucune :
+// la durée ne connaissait que les mots de un à dix (19 décembre 2026).
+cas("un nombre de jours dit en lettres au-delà de dix", () => {
+  assert.equal(dureeEnDemiJournees("douze jours"), 24);
+  assert.equal(dureeEnDemiJournees("vingt et un jours"), 42);
+  assert.equal(joursDictes("douze jours"), 12);
+  assert.equal(dureeEnDemiJournees("deux-trois jours"), dureeEnDemiJournees("2-3 jours"));
+  assert.equal(joursDictes("deux-trois jours"), joursDictes("2-3 jours"));
 });
 
 // ─── LA DURÉE D'UN CHANTIER SE LIT D'UN SEUL ENDROIT ───────────────────────

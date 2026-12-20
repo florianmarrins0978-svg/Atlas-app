@@ -9,6 +9,7 @@ import { ETAPES, compteDuBandeau } from "@/lib/fiche-securite";
 import { etatDeLaFicheAction, marquerTransmiseAction, rouvrirLaFicheAction } from "./fiche-securite-actions";
 import type { FicheEnregistree } from "@/server/repositories/fiches-securite";
 import { transmettreLePdf } from "@/components/atlas/transmettre-le-pdf";
+import { jourEtMois, jourIso } from "@/lib/jour";
 
 /**
  * LE BANDEAU « FICHE DE SÉCURITÉ » — sur la fiche du jour, au-dessus de
@@ -194,5 +195,6 @@ export default function FicheDeSecurite({ chantierId }: { chantierId: string }) 
 
 function jourEtHeure(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
-  return date.toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
+  const heure = date.toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).replace(":", " h ");
+  return `${jourEtMois(jourIso(date))} à ${heure}`;
 }

@@ -6,6 +6,7 @@ import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ouvrirLeTiroirDuPlanning } from "./_tiroir-planning-e2e";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
 import { ADRESSE } from "./_adresse";
+import { jourDuPatron } from "./_jour-e2e";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // **UN DEVIS ACCEPTÉ PAR ERREUR SE SUPPRIME DU PLANNING — sa demande du
@@ -67,8 +68,7 @@ async function chantierAuPlanning(page: Page, prefixe: string): Promise<{ id: st
 
 /** Le prochain jour ouvré après demain : il est au calendrier, et pas dans le passé. */
 function jourOuvre(): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + 2);
+  const d = new Date(`${jourDuPatron(-2)}T12:00:00Z`);
   while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }

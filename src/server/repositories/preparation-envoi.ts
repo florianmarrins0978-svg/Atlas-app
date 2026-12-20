@@ -24,6 +24,7 @@ import {
   type FenetreProposition,
   versJourIso,
   ajouterJours,
+  midiDuPatron,
   compterOccupation,
   jourRetenable,
   dureeEnDemiJournees,
@@ -153,7 +154,7 @@ export async function preparerEnvoi(
 function fenetreDuCalendrier(maintenant: Date): FenetreProposition {
   return {
     debut: fenetreProposition(maintenant).debut,
-    fin: versJourIso(ajouterJours(maintenant, HORIZON_OCCUPATION_PATRON_JOURS)),
+    fin: versJourIso(ajouterJours(midiDuPatron(maintenant), HORIZON_OCCUPATION_PATRON_JOURS)),
   };
 }
 
@@ -496,8 +497,9 @@ export function joursSansPlace(
   fenetre: FenetreProposition = fenetreProposition(maintenant)
 ): JourIso[] {
   const sansPlace: JourIso[] = [];
+  const depart = midiDuPatron(maintenant);
   for (let decalage = 0; ; decalage++) {
-    const jour = versJourIso(ajouterJours(maintenant, decalage));
+    const jour = versJourIso(ajouterJours(depart, decalage));
     if (jour > fenetre.fin) break;
     if (jour < fenetre.debut) continue;
     if (
@@ -523,9 +525,10 @@ export function premiersJoursLibres(
 ): JourIso[] {
   const fenetre = fenetreProposition(maintenant);
   const libres: JourIso[] = [];
+  const depart = midiDuPatron(maintenant);
 
   for (let decalage = 0; libres.length < combien; decalage++) {
-    const jour = versJourIso(ajouterJours(maintenant, decalage));
+    const jour = versJourIso(ajouterJours(depart, decalage));
     if (jour < fenetre.debut) continue;
     if (jour > fenetre.fin) break;
     if (!jourRetenable(jour, contrainte.dureeDemiJournees, contrainte.occupation, contrainte.nombreEquipes, fenetre)) {

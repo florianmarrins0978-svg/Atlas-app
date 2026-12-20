@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { colors } from "@/lib/design-tokens";
 import { libelleJourBarre, phraseJoursBarres } from "@/lib/jours-barres";
+import { jourSansAnnee } from "@/lib/jour";
 import {
   etatDuJour,
   grilleDuMois,
@@ -129,12 +130,7 @@ export default function Calendrier({
             const etat = etatDuJour(c.jour, { debut, fin, occupes, retenus });
             const inactif = etat === "occupe" || etat === "hors_fenetre" || !c.duMois;
             const numero = Number(c.jour.slice(8));
-            const lisible = new Date(c.jour + "T00:00:00Z").toLocaleDateString("fr-FR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              timeZone: "UTC",
-            });
+            const lisible = jourSansAnnee(c.jour);
 
             return (
               <button

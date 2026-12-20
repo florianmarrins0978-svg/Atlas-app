@@ -1,5 +1,6 @@
 import type { NatureAbsence } from "./nature-absence";
 import { cleCreneau, MOMENTS, type Creneau, type JourIso, type Moment } from "@/lib/disponibilites";
+import { duJourAuJour } from "@/lib/jour";
 
 /**
  * Une équipe absente ne compte plus dans les dates proposées.
@@ -208,27 +209,6 @@ export function phraseDuRefus(refus: RefusAbsence): string {
   }
 }
 
-/**
- * « du 8 au 12 septembre », ou « le 8 septembre » quand c'est un seul jour.
- *
- * **Ce n'est pas une coquetterie.** « du 8 septembre au 8 septembre » se lit
- * comme une erreur de l'application, et le patron chercherait ce qu'il a mal
- * saisi. Le mois n'est écrit qu'une fois quand les deux jours le partagent :
- * « du 8 septembre au 12 septembre » est plus long à lire pour rien.
- */
-export function libelleAbsence(premierJour: JourIso, dernierJour: JourIso): string {
-  const format = (jour: JourIso, avecMois: boolean) =>
-    new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", {
-      day: "numeric",
-      ...(avecMois ? { month: "long" as const } : {}),
-      timeZone: "UTC",
-    });
-
-  if (premierJour === dernierJour) return `le ${format(premierJour, true)}`;
-  const memeMois = premierJour.slice(0, 7) === dernierJour.slice(0, 7);
-  return `du ${format(premierJour, !memeMois)} au ${format(dernierJour, true)}`;
-}
-
 /** Ce qu'une absence prend d'un jour : une moitié, ou la journée. */
 export type MomentDuJour = Moment | "journee";
 
@@ -343,7 +323,7 @@ export function gesteDuJour<A extends AbsenceEquipe & { id: string }>(
 export function phraseDeLaPeriode(absences: readonly BornesAbsence[], jour: JourIso): string | null {
   const longue = absences.find((a) => a.premierJour <= jour && jour <= a.dernierJour && a.premierJour < a.dernierJour);
   if (longue) {
-    const texte = libelleAbsence(longue.premierJour, longue.dernierJour);
+    const texte = duJourAuJour(longue.premierJour, longue.dernierJour);
     return texte.charAt(0).toUpperCase() + texte.slice(1);
   }
   const avant = veille(jour);
@@ -353,7 +333,7 @@ export function phraseDeLaPeriode(absences: readonly BornesAbsence[], jour: Jour
     .sort((x, y) => (x.premierJour < y.premierJour ? -1 : 1));
   if (voisines.length === 0) return null;
   const ceJour = absences.some((a) => momentDuJour(a, jour) !== null);
-  return `${ceJour ? "Absent aussi" : "Absent"} ${voisines.map((a) => libelleAbsence(a.premierJour, a.dernierJour)).join(", et ")}`;
+  return `${ceJour ? "Absent aussi" : "Absent"} ${voisines.map((a) => duJourAuJour(a.premierJour, a.dernierJour)).join(", et ")}`;
 }
 
 /** Les absences qui touchent le jour ou ses deux voisins : de quoi écrire `phraseDeLaPeriode`. */

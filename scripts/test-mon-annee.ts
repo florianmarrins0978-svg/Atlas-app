@@ -95,7 +95,7 @@ essai("le 1er du mois, le jour même suffit", () => {
 essai("tous les mois : le plus récent en haut, le mois en cours au même jour, un avoir déduit", () => {
   const f = faceAnDernier(pieces, "2026-11-08");
   assert.equal(f.mois.length, 11);
-  assert.deepEqual(f.mois[0], { mois: 10, jusquAu: 8, cetteAnnee: euros(5100), anDernier: euros(5300) });
+  assert.deepEqual(f.mois[0], { mois: 10, jusquAu: "2026-11-08", cetteAnnee: euros(5100), anDernier: euros(5300) });
   assert.deepEqual(f.mois[1], { mois: 9, jusquAu: null, cetteAnnee: euros(22000), anDernier: euros(25400) });
 });
 

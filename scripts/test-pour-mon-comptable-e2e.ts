@@ -3,6 +3,7 @@ import type { BrowserContext, Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { jourDuPatron } from "./_jour-e2e";
 
 /**
  * POUR MON COMPTABLE, LOT 2 — le parcours du patron, du doigt jusqu'à la ligne.
@@ -51,12 +52,6 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
   return page;
 }
 
-const jour = (decalage: number) => {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + decalage);
-  return d.toISOString().slice(0, 10);
-};
-
 async function sansTicket(page: Page): Promise<number> {
   await page.goto(`${BASE}/termines`, { waitUntil: "networkidle" });
   const texte = (await page.locator('[data-atlas="carte-comptable"]').textContent()) ?? "";
@@ -78,7 +73,7 @@ async function main() {
   await pool.query(`DELETE FROM devis_recus WHERE entreprise_id = $1 AND nom = 'Facture E2E'`, [entreprise]);
   await pool.query(`DELETE FROM societes_achat WHERE entreprise_id = $1 AND nom LIKE $2`, [entreprise, `${MARQUE}%`]);
 
-  const aujourdhui = jour(0);
+  const aujourdhui = jourDuPatron();
   const mouvement = (cle: string, j: string, montant: string, libelle: string) =>
     pool.query(
       `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle) VALUES ($1, $2, $3, $4, 'sortie', $5)`,
@@ -89,7 +84,7 @@ async function main() {
   await mouvement("URSSAF", aujourdhui, "456.78", "PRLV URSSAF E2E");
   await pool.query(
     `INSERT INTO achats_tva (entreprise_id, date_achat, fournisseur, total_ttc, taux_tva, tva_deductible, saisie, nature, vehicule) VALUES ($1, $2, $3, 67.89, 20, 11.31, 'main', 'carburant', 'utilitaire')`,
-    [entreprise, jour(-1), `${MARQUE} station`]
+    [entreprise, jourDuPatron(1), `${MARQUE} station`]
   );
 
   const browser = await lancerNavigateur();

@@ -1,4 +1,5 @@
 import { arrondirALaDizaine } from "./arrondi-prix";
+import { jourEtMois, jourIso } from "./jour";
 
 // La mémoire des corrections du patron — ce qu'il a RETENU, pas ce qu'on lui a
 // proposé.
@@ -156,7 +157,7 @@ export function rappelDePrix(lecons: readonly LeconObservee[]): RappelDePrix | n
   const prix = arrondirALaDizaine(derniere.prix);
   if (prix === null) return null;
 
-  const quand = derniere.constateLe.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  const quand = jourEtMois(jourIso(derniere.constateLe));
   const phrase =
     lecons.length === 1
       ? `La dernière fois, pour « ${derniere.libelle} » le ${quand}, vous aviez retenu ${prix} € HT.`

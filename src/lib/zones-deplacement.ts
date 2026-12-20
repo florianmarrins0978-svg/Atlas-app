@@ -23,6 +23,7 @@ import { distanceOiseauKm } from "@/lib/appariement-demi-journees";
 import { momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
 import { compteTravaille } from "@/lib/nature-absence";
 import { adresseEnParties } from "@/lib/adresses";
+import { jourLisibleCourt } from "@/lib/mois";
 
 export const CONVENTIONS = ["aucune", "paysage", "batiment"] as const;
 export type Convention = (typeof CONVENTIONS)[number];
@@ -420,11 +421,6 @@ export function villeDeLAdresse(adresse: string | null): { ville: string; rue: s
   return { ville: `${parties.codePostal} ${parties.ville}`, rue: parties.ligne || null };
 }
 
-/** « Mercredi 4 novembre » : la date telle qu'il la cherche dans sa tête. */
-export function jourEnClair(jour: JourIso): string {
-  const t = new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
 
 /**
  * « Mercredi 4 novembre, Les Landes, adresse non située » : ce qui lui dit
@@ -432,5 +428,5 @@ export function jourEnClair(jour: JourIso): string {
  */
 export function phraseDuJourSansZone(p: JourPlace): string {
   const lieu = p.chantier ? (p.chantier.adresse ?? p.chantier.nom) : null;
-  return [jourEnClair(p.jour), lieu, p.raison].filter(Boolean).join(", ");
+  return [jourLisibleCourt(p.jour), lieu, p.raison].filter(Boolean).join(", ");
 }

@@ -4,6 +4,8 @@ import { lireMarges, prixAchatCandidats } from "../repositories/fournisseurs-par
 import { prixDeLaLigne } from "./proposition-prix";
 import { lignesVendables } from "../../lib/lignes-vendables";
 import { prixDUneLigneDictee } from "../../lib/prix-achat";
+import { uniteAccordee } from "../../lib/accord";
+import { quantiteLisible } from "../../lib/lignes-du-papier";
 import type { RetoucheResolue } from "../../lib/retouches-devis";
 
 /**
@@ -112,8 +114,7 @@ function sourceDe(calcul: readonly { libelle: string; detail: string }[]): strin
  * que ce chiffre, c'est lui qui l'a relevé sur le chantier.
  */
 function unSeulPrix(t: { libelle: string; quantite: string | null; unite: string | null }) {
-  const pluriel = (u: string) => (Number(t.quantite) > 1 && /^[a-zà-ÿ]+$/i.test(u) && !/s$/.test(u) ? `${u}s` : u);
-  const mesure = t.quantite !== null && t.unite ? `${t.quantite} ${pluriel(t.unite)}` : null;
+  const mesure = t.quantite !== null && t.unite ? `${quantiteLisible(t.quantite)} ${uniteAccordee(Number(t.quantite), t.unite)}` : null;
   return {
     libelle: mesure && !t.libelle.includes(mesure) ? `${t.libelle}, ${mesure}` : t.libelle,
     quantite: "1",

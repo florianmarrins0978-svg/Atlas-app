@@ -1,4 +1,6 @@
 import Decimal from "decimal.js";
+import { nombreAccorde } from "../../lib/accord";
+import { enJours } from "../../lib/jours-travailles";
 import type { Ctx } from "../repositories/context";
 import { getChantier } from "../repositories/chantiers";
 import { listerPrestationsDuDevis } from "../repositories/prestations";
@@ -6,7 +8,8 @@ import { listerMateriel } from "../repositories/materiel";
 import { sansLeCamion } from "../../lib/camion-hors-du-devis";
 import { listerTarifs } from "../repositories/tarifs";
 import { getBrouillon } from "../repositories/brouillons-informations";
-import { parseNombreFrancais } from "./parse";
+import { nombreDicte } from "../../lib/prestation-structuree";
+import { joursDictes } from "../../lib/disponibilites";
 import type { SourcePrix } from "../orchestrateur/proposition-builder";
 import type { LigneExplication } from "./types";
 import { arrondirALaDizaine } from "../../lib/arrondi-prix";
@@ -435,8 +438,8 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
   // connues. C'est exactement ce que le patron dicte à chaque fois.
   const mainOeuvre = chiffrerMainOeuvre(
     tarifs.map((t) => ({ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite })),
-    parseNombreFrancais(chantier.dureePrevue),
-    parseNombreFrancais(chantier.tailleEquipe)
+    joursDictes(chantier.dureePrevue),
+    nombreDicte(chantier.tailleEquipe)
   );
 
   if (mainOeuvre) {
@@ -560,8 +563,8 @@ function mainOeuvreDictee(
     unite: string | null;
   }[],
 ): MainOeuvreDictee | null {
-  const jours = parseNombreFrancais(chantier.dureePrevue);
-  const hommes = parseNombreFrancais(chantier.tailleEquipe);
+  const jours = joursDictes(chantier.dureePrevue);
+  const hommes = nombreDicte(chantier.tailleEquipe);
   const tarif = tarifJourHomme(
     tarifs.map((t) => ({ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite })),
   );
@@ -715,7 +718,7 @@ export async function questionMainOeuvre(
       mainOeuvre: {
         total,
         detail:
-          `${hommesFactures} homme${hommesFactures > 1 ? "s" : ""} pendant ${mo.jours} jour${mo.jours > 1 ? "s" : ""}, ` +
+          `${nombreAccorde(hommesFactures, "homme", "hommes")} pendant ${enJours(mo.jours)}, ` +
           `${new Decimal(tarifMO.prix).toNumber().toLocaleString("fr-FR")} € le jour par homme` +
           (engins.length > 0 ? `, et ${engins.map((e) => e.libelle).join(", ")}` : ""),
         prixJourHomme: new Decimal(tarifMO.prix).toFixed(2),
@@ -1319,7 +1322,8 @@ export async function prixDeLaLigne(
   const saMesure = quantiteCommerciale(ligne.prestations);
   const nomme = prixDUneLigneDictee(
     membresDuLibelle(ligne.libelle)[0] ?? ligne.libelle,
-    parseNombreFrancaisDecimal(saMesure.quantite),
+    // `quantiteCommerciale` rend un nombre positif écrit en chiffres, ou « 1 ».
+    Number(saMesure.quantite),
     {
       tarifs: (await listerTarifs(ctx))
         .filter((t) => !tarifJourHomme([{ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite }]))
@@ -1349,12 +1353,6 @@ export async function prixDeLaLigne(
     };
   }
   return grille;
-}
-
-/** « 800 », « 12.5 » : la quantité commerciale en nombre, 1 quand elle ne se lit pas. */
-function parseNombreFrancaisDecimal(q: string): number {
-  const n = Number(q.replace(",", "."));
-  return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
 /** Le prix d'une ligne pris dans la grille de SA nature, ou son absence, expliquée. */
@@ -1684,7 +1682,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
   ]);
   // Des hommes dictés font partir l'engin avec son conducteur (« Mains d'œuvre
   // plus mini pelle ») ; sans hommes, il part seul (« Mini pelle »).
-  const hommesDictes = (parseNombreFrancais(chantier?.tailleEquipe) ?? 0) > 0;
+  const hommesDictes = (nombreDicte(chantier?.tailleEquipe) ?? 0) > 0;
   const sources = { achats, marges };
   const deVente = tarifs.map((t) => ({ tarifId: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite }));
   const calcul: LigneExplication[] = [];
@@ -1709,7 +1707,9 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
 
   const lignes = base.map((l) => {
     if (l.montant !== null) return l;
-    const q = parseNombreFrancais(l.quantite) ?? quantiteDictee(l.libelle);
+    // Toute ligne proposée porte sa quantité en chiffres (« 1 » au forfait) :
+    // seul le matériel, qui n'en a pas, se compte dans son libellé (plus bas).
+    const q = Number(l.quantite);
     // Son unité part avec sa quantité : 10 tonnes ne multiplient pas un forfait.
     const p = prixDUneLigneDictee(membresDuLibelle(l.libelle)[0] ?? l.libelle, q, { ...sources, tarifs: deVente }, l.unite, hommesDictes);
     if (p.montant === null) return l;
@@ -1724,7 +1724,7 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
     const brut = prixDUneLigneDictee(libelle, quantiteDictee(libelle), { ...sources, tarifs: deVente }, null, hommesDictes);
     // **Un engin avec son homme se paie à la journée** (sa règle du 21 octobre
     // 2026, « 400 plus 500 par jour ») : autant de fois que de jours dictés.
-    const jours = parseNombreFrancais(chantier?.dureePrevue) ?? 0;
+    const jours = joursDictes(chantier?.dureePrevue) ?? 0;
     const p =
       hommesDictes && jours > 1 && brut.tarif && brut.montant !== null && tarifAvecSonHomme(brut.tarif.intitule)
         ? {

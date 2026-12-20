@@ -14,6 +14,7 @@
  * planche qu'il a validée, au mot près.
  */
 import { useState } from "react";
+import { nombreAccorde } from "@/lib/accord";
 import BottomSheet from "./BottomSheet";
 import IconeTrait from "./IconeTrait";
 import PrimaryButton from "./PrimaryButton";
@@ -59,8 +60,6 @@ function Rang({ nom, prix, total = false }: { nom: string; prix: string; total?:
   );
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n < 2 ? un : plusieurs}`;
-
 /** La feuille du compte : chaque ligne se recompte à la main. */
 export function FeuilleDuCompte({ compte, ouverte, onFermer }: { compte: CompteDeLaFranchise; ouverte: boolean; onFermer: () => void }) {
   const phrase = phraseDuCompte(compte);
@@ -70,12 +69,12 @@ export function FeuilleDuCompte({ compte, ouverte, onFermer }: { compte: CompteD
         <h2 className="mb-4 mt-1.5 text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
           Franchise de TVA en {compte.annee}
         </h2>
-        <Rang nom={pluriel(compte.factures.nombre, "facture envoyée", "factures envoyées")} prix={enEurosDe(compte.factures.centimes)} />
+        <Rang nom={nombreAccorde(compte.factures.nombre, "facture envoyée", "factures envoyées")} prix={enEurosDe(compte.factures.centimes)} />
         {compte.importees.nombre > 0 && (
-          <Rang nom={pluriel(compte.importees.nombre, "facture importée", "factures importées")} prix={enEurosDe(compte.importees.centimes)} />
+          <Rang nom={nombreAccorde(compte.importees.nombre, "facture importée", "factures importées")} prix={enEurosDe(compte.importees.centimes)} />
         )}
         {compte.avoirs.nombre > 0 && (
-          <Rang nom={pluriel(compte.avoirs.nombre, "avoir", "avoirs")} prix={`moins ${enEurosDe(compte.avoirs.centimes)}`} />
+          <Rang nom={nombreAccorde(compte.avoirs.nombre, "avoir", "avoirs")} prix={`moins ${enEurosDe(compte.avoirs.centimes)}`} />
         )}
         <Rang nom="Total" prix={enEurosDe(compte.totalCentimes)} total />
         <div className="mt-3.5 text-[16px]" style={{ color: colors.inkSoft }}>

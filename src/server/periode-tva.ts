@@ -27,6 +27,9 @@
 // décalerait le 1er janvier au 31 décembre pour tout l'ouest de Greenwich, et
 // rangerait une facture dans la mauvaise période.
 
+import { moisEnTitre, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
+import { libelleTrimestre, rangDuTrimestre, trimestre } from "./trimestre";
+
 /** Ce que le patron a choisi dans Réglages. Le mois est le défaut légal. */
 export type PeriodiciteTva = "mensuelle" | "trimestrielle";
 
@@ -42,21 +45,6 @@ export type PeriodeTva = {
   /** Dernier jour inclus, au format AAAA-MM-JJ. */
   fin: string;
 };
-
-const MOIS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-];
 
 /** Combien de numéros compte une année, selon la périodicité. */
 export function nombreDePeriodes(periodicite: PeriodiciteTva): number {
@@ -104,19 +92,18 @@ export function periodeSuivante(p: PeriodeTva): PeriodeTva {
 /** « Août 2026 » ou « 3e trimestre 2026 ». */
 export function libellePeriode(p: PeriodeTva): string {
   if (p.periodicite === "mensuelle") {
-    const nom = MOIS[p.numero - 1];
-    return `${nom.slice(0, 1).toUpperCase()}${nom.slice(1)} ${p.annee}`;
+    return moisEnTitre(p.debut);
   }
-  return `${p.numero === 1 ? "1er" : `${p.numero}e`} trimestre ${p.annee}`;
+  return libelleTrimestre(trimestre(p.annee, p.numero));
 }
 
 /** « Août » ou « 3e trimestre » — sans l'année, pour le calendrier. */
 export function libelleCourt(periodicite: PeriodiciteTva, numero: number): string {
   if (periodicite === "mensuelle") {
-    const nom = MOIS[numero - 1];
+    const nom = MOIS_LONGS[numero - 1];
     return `${nom.slice(0, 1).toUpperCase()}${nom.slice(1)}`;
   }
-  return numero === 1 ? "1er trimestre" : `${numero}e trimestre`;
+  return rangDuTrimestre(numero);
 }
 
 /**
@@ -128,9 +115,8 @@ export function libelleCourt(periodicite: PeriodiciteTva, numero: number): strin
  */
 export function moisDuNumero(periodicite: PeriodiciteTva, numero: number): string | null {
   if (periodicite === "mensuelle") return null;
-  const courts = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   const premier = (numero - 1) * 3;
-  return `${courts[premier]} à ${courts[premier + 2]}`;
+  return `${MOIS_ABREGES[premier]} à ${MOIS_ABREGES[premier + 2]}`;
 }
 
 /**

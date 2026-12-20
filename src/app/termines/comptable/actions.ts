@@ -3,9 +3,8 @@
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { ecartDeMontant, estMotif } from "@/lib/pour-mon-comptable";
 import { estCleCompta } from "@/lib/categories-comptables";
-import { enEuros } from "@/lib/euros";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { enCentimes, montantANoter } from "@/lib/rapprochement-bancaire";
+import { enCentimes, montantANoter, phraseDuPaiementNote } from "@/lib/rapprochement-bancaire";
 import { ajouterBilan, dossierEnCours, retirerBilan } from "@/server/repositories/dossiers-comptables";
 import { arreterLeDossier } from "@/server/dossier-comptable";
 import { creerLienComptable } from "@/server/repositories/verification-comptable";
@@ -170,10 +169,7 @@ export async function confirmerEntreeAction(mouvementId: string, factureId: stri
   if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };
   return {
     ok: true,
-    fait:
-      centimes < reste
-        ? `${enEuros(centimes / 100)} notés sur la facture ${facture.numero}. Il reste ${enEuros((reste - centimes) / 100)} à recevoir.`
-        : `${enEuros(centimes / 100)} notés sur la facture ${facture.numero}, elle est payée.`,
+    fait: phraseDuPaiementNote(centimes, reste, facture.numero),
   };
 }
 

@@ -20,6 +20,8 @@
 // et deux copies finissent toujours par diverger — voir `libelleDureeCourt`.
 import { DUREES } from "@/lib/durees-chantier";
 import { placesPrises, type Effectif } from "@/lib/equipes";
+import { enChiffres } from "@/lib/nombres-dictes";
+import { jourIso } from "@/lib/jour";
 
 /** Fenêtre par défaut sur laquelle un client peut proposer une date. */
 export const FENETRE_PROPOSITION_JOURS = 90;
@@ -104,6 +106,17 @@ export function versJourIso(d: Date): JourIso {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * Midi, en temps universel, du jour où l'on est CHEZ LUI (`jourIso`). Une
+ * fenêtre se compte en jours, et elle partait de l'instant : entre minuit et
+ * deux heures à Paris, c'était encore la veille à Greenwich, et le délai de
+ * deux jours n'en faisait plus qu'un. Midi garde ensuite le même jour quel que
+ * soit le nombre de jours ajoutés, changement d'heure compris.
+ */
+export function midiDuPatron(instant: Date): Date {
+  return new Date(`${jourIso(instant)}T12:00:00Z`);
+}
+
 export function ajouterJours(depuis: Date, jours: number): Date {
   const d = new Date(depuis.getTime());
   d.setUTCDate(d.getUTCDate() + jours);
@@ -122,9 +135,10 @@ export function fenetreProposition(
   aujourdHui: Date,
   fenetreJours: number = FENETRE_PROPOSITION_JOURS
 ): FenetreProposition {
+  const midi = midiDuPatron(aujourdHui);
   return {
-    debut: versJourIso(ajouterJours(aujourdHui, DELAI_MINIMAL_JOURS)),
-    fin: versJourIso(ajouterJours(aujourdHui, fenetreJours)),
+    debut: versJourIso(ajouterJours(midi, DELAI_MINIMAL_JOURS)),
+    fin: versJourIso(ajouterJours(midi, fenetreJours)),
   };
 }
 
@@ -144,9 +158,10 @@ export function fenetreProposition(
  * lira ce devis demain au plus tôt, et ne peut pas retenir un jour écoulé.
  */
 export function fenetrePatron(aujourdHui: Date): FenetreProposition {
+  const midi = midiDuPatron(aujourdHui);
   return {
-    debut: versJourIso(aujourdHui),
-    fin: versJourIso(ajouterJours(aujourdHui, HORIZON_PATRON_JOURS)),
+    debut: versJourIso(midi),
+    fin: versJourIso(ajouterJours(midi, HORIZON_PATRON_JOURS)),
   };
 }
 
@@ -619,20 +634,25 @@ export function propositionRetenable(
   );
 }
 
+const UNITE_DE_JOUR = "(?:journ[ée]es?|jours?)";
+
 /**
- * Traduit la durée dictée (« 2 jours », « une demi-journée ») en demi-journées.
+ * La durée dictée (« 2 jours », « une demi-journée »), en demi-journées : les
+ * deux bouts d'une fourchette (« 2 à 3 jours » : 4 et 6), égaux sans
+ * fourchette.
  *
- * Renvoie `null` quand le texte ne dit rien d'exploitable : l'appelant décide
- * alors d'appliquer la journée par défaut, plutôt que de laisser cette fonction
- * inventer un chiffre (`CLAUDE.md` §4 — un champ sans source fiable reste vide).
+ * Renvoie `null` quand le texte ne dit aucun nombre de jours : l'appelant
+ * décide alors, plutôt que de laisser cette fonction inventer un chiffre
+ * (`CLAUDE.md` §4 : un champ sans source fiable reste vide).
  *
- * **Sur une fourchette, on retient le majorant.** « 2 à 3 jours » vaut six
- * demi-journées : sous-réserver ferait accepter au client une date où le patron
- * n'a pas la place, et c'est exactement ce que ce parcours doit supprimer.
+ * **La seule lecture d'une durée dictée.** Le planning en retient le haut
+ * (`dureeEnDemiJournees`), le prix le bas (`joursDictes`). Le chiffrage la
+ * lisait jusqu'au 19 décembre 2026 par un lecteur à lui, qui ne gardait que
+ * l'entier : « une demi-journée » comptait une journée de main d'œuvre.
  */
-export function dureeEnDemiJournees(texte: string | null | undefined): number | null {
+export function dureeDictee(texte: string | null | undefined): { bas: number; haut: number } | null {
   if (!texte) return null;
-  const t = texte.toLowerCase().replace(/ /g, " ");
+  const t = texte.toLowerCase().replace(/ /g, " ");
 
   // « demi-journée », « une demi journée », « 1/2 journée », « ½ journée »
   //
@@ -642,38 +662,71 @@ export function dureeEnDemiJournees(texte: string | null | undefined): number | 
   // sur la règle suivante — « journée » sans chiffre reconnu — et rendait DEUX
   // demi-journées : une demi-journée dictée réservait la journée entière, sans
   // qu'aucun écran ne le signale.
-  if (/(?:demi[\s-]*journ[ée]e|(?:1\s*\/\s*2|½)\s*journ[ée]e)/.test(t)) return 1;
+  if (/(?:demi[\s-]*journ[ée]e|(?:1\s*\/\s*2|½)\s*journ[ée]e)/.test(t)) return { bas: 1, haut: 1 };
 
-  const MOTS: Record<string, number> = {
-    un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5,
-    six: 6, sept: 7, huit: 8, neuf: 9, dix: 10,
-  };
+  // Les mots passent en chiffres par la lecture commune : « douze jours »
+  // réservait UNE journée quand la table d'ici s'arrêtait à dix.
+  const enClair = enChiffres(t);
   const nombre = (brut: string): number | null => {
     const n = Number(brut.replace(",", "."));
-    if (Number.isFinite(n) && n > 0) return n;
-    return MOTS[brut] ?? null;
+    return Number.isFinite(n) && n > 0 ? n : null;
   };
+  // « une journée et demie », « 2 jours ½ » : la demi-journée DERRIÈRE le
+  // nombre de jours. C'est ce que la molette écrit (`libelleDuree`, et ses
+  // libellés dans `DUREES`) ; sans elle, elle relisait « 2 jours ».
+  const enDemi = (n: number, etDemi: string | undefined) => Math.max(1, Math.round(n * 2) + (etDemi ? 1 : 0));
 
-  const unite = "(?:jours?|journ[ée]es?)";
-  const chiffre = "(\\d+(?:[.,]\\d+)?|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)";
+  const chiffre = "(\\d+(?:[.,]\\d+)?)";
+  const demi = "(\\s*(?:et\\s+demie?\\b|½))?";
 
   // Fourchette : « 2 à 3 jours », « 2-3 jours ».
-  const plage = t.match(new RegExp(`${chiffre}\\s*(?:[àa]|-|/)\\s*${chiffre}\\s*${unite}`));
+  const plage = enClair.match(new RegExp(`${chiffre}\\s*(?:[àa]|-|/)\\s*${chiffre}\\s*${UNITE_DE_JOUR}${demi}`));
   if (plage) {
-    const hauts = [nombre(plage[1]), nombre(plage[2])].filter((n): n is number => n !== null);
-    if (hauts.length > 0) return Math.max(1, Math.round(Math.max(...hauts) * 2));
+    const un = nombre(plage[1]);
+    const deux = nombre(plage[2]);
+    const bouts = [un === null ? null : enDemi(un, undefined), deux === null ? null : enDemi(deux, plage[3])].filter(
+      (n): n is number => n !== null
+    );
+    if (bouts.length > 0) return { bas: Math.min(...bouts), haut: Math.max(...bouts) };
   }
 
-  const simple = t.match(new RegExp(`${chiffre}\\s*${unite}`));
+  const simple = enClair.match(new RegExp(`${chiffre}\\s*${UNITE_DE_JOUR}${demi}`));
   if (simple) {
     const n = nombre(simple[1]);
-    if (n !== null) return Math.max(1, Math.round(n * 2));
+    if (n !== null) return { bas: enDemi(n, simple[2]), haut: enDemi(n, simple[2]) };
   }
-
-  // « une journée » sans chiffre reconnu par les motifs ci-dessus.
-  if (new RegExp(`\\b${unite}\\b`).test(t)) return DUREE_PAR_DEFAUT_DEMI_JOURNEES;
-
   return null;
+}
+
+/**
+ * La durée dictée que le planning réserve, en demi-journées.
+ *
+ * **Sur une fourchette, on retient le majorant.** « 2 à 3 jours » vaut six
+ * demi-journées : sous-réserver ferait accepter au client une date où le patron
+ * n'a pas la place, et c'est exactement ce que ce parcours doit supprimer.
+ */
+export function dureeEnDemiJournees(texte: string | null | undefined): number | null {
+  const lue = dureeDictee(texte);
+  if (lue) return lue.haut;
+  // « une journée » sans chiffre reconnu par les motifs de `dureeDictee`.
+  if (texte && new RegExp(`\\b${UNITE_DE_JOUR}\\b`).test(texte.toLowerCase())) return DUREE_PAR_DEFAUT_DEMI_JOURNEES;
+  return null;
+}
+
+/**
+ * Les jours que le prix de la main d'œuvre compte : « une journée et demie »
+ * en vaut 1,5, « une demi-journée » 0,5.
+ *
+ * **Sur une fourchette, le bas**, comme le chiffrage l'a toujours compté
+ * (« 2 à 3 jours » : 2). Le planning réserve le haut : que le prix suive l'un
+ * ou l'autre est une décision du patron (`TODO.md`). « Journée » sans nombre ne
+ * compte rien : le prix ne prête pas la journée par défaut que le planning
+ * réserve. « 3 semaines » non plus, quand l'ancien lecteur y lisait trois
+ * jours : combien de jours fait une semaine est aussi la sienne.
+ */
+export function joursDictes(texte: string | null | undefined): number | null {
+  const lue = dureeDictee(texte);
+  return lue ? lue.bas / 2 : null;
 }
 
 /**
@@ -778,8 +831,10 @@ export function libelleDureeCourt(demiJournees: number): string {
   const n = Math.max(1, Math.trunc(demiJournees));
   const dansLaListe = DUREES.find((d) => d.demiJournees === n);
   if (dansLaListe) return dansLaListe.libelle;
+  // Au-delà de la liste, seule une durée impaire a sa demi-journée : le repli
+  // écrivait « 201 jours ½ » pour 402 demi-journées.
   const jours = Math.floor(n / 2);
-  return `${jours} ${jours > 1 ? "jours" : "journée"} ½`;
+  return n % 2 === 1 ? `${jours} jours ½` : `${jours} jours`;
 }
 
 /** Libellé du moment, pour l'écran du patron — jamais pour le client. */

@@ -2,7 +2,8 @@ import type { Ctx } from "../repositories/context";
 import { lireMarges, prixAchatCandidats } from "../repositories/fournisseurs-partenaires";
 import { listerTarifs } from "../repositories/tarifs";
 import { ajouterLignePrix, poserLaLigneDeSonEquipe, type TravailSansSaPart } from "../repositories/lignes-prix";
-import { parseNombreFrancais } from "./parse";
+import { nombreDicte } from "@/lib/prestation-structuree";
+import { joursDictes } from "@/lib/disponibilites";
 import { tarifJourHomme } from "@/lib/tarif-main-oeuvre";
 import { lireMarge } from "@/lib/prix-achat";
 import {
@@ -38,8 +39,8 @@ export async function donneesDeLaMainOeuvre(
   return {
     // Repris de sa dictée quand elle les a dits (`chantiers.taille_equipe`,
     // `duree_prevue`), comme « Avant de chiffrer » les lit.
-    hommes: parseNombreFrancais(chantier.tailleEquipe),
-    jours: parseNombreFrancais(chantier.dureePrevue),
+    hommes: nombreDicte(chantier.tailleEquipe),
+    jours: joursDictes(chantier.dureePrevue),
     tarifJour: tarifJourHomme(tarifs)?.prix ?? null,
     partenaires: prixDesPartenaires(candidats, marges),
   };

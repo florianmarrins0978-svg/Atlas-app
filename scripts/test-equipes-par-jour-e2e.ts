@@ -24,6 +24,7 @@ import { noterAbsenceEquipe } from "../src/server/repositories/absences-equipe";
 import { creneauxDuChantier } from "../src/lib/disponibilites";
 import type { Ctx } from "../src/server/repositories/context";
 import { ADRESSE } from "./_adresse";
+import { jourDuPatron } from "./_jour-e2e";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
@@ -46,7 +47,7 @@ async function essai(nom: string, fn: () => Promise<void>) {
  * feraient lire à l'une les pastilles de l'autre.
  */
 function lundiDansDeuxMois(): string {
-  const d = new Date();
+  const d = new Date(`${jourDuPatron()}T12:00:00Z`);
   d.setUTCDate(1);
   d.setUTCMonth(d.getUTCMonth() + 2);
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);

@@ -229,6 +229,26 @@ async function main() {
     assert.equal(await page.locator(`a.atlas-brin[href="/clients/${clientId}/contrat"]`).count(), 0);
   });
 
+  await cas("le jour d'envoi et le jour de réponse sont ceux du patron, pas ceux de Greenwich", async () => {
+    // Un instant enregistré se lit à l'heure de Paris (`jourIso`) : à minuit et
+    // demie chez lui, l'horodatage dit encore la veille en UTC, et l'écran
+    // écrivait « Accepté le 1er janvier » pour un accord du 2.
+    const lire = async () => {
+      await page.goto(`${BASE}/clients/${clientId}/contrat`, { waitUntil: "networkidle" });
+      return (await page.locator('[data-atlas="contrat-parti"]').innerText()).replace(/\s+/g, " ");
+    };
+    await pool.query(
+      `UPDATE contrats_entretien SET statut = 'accepte', repondu_le = '2026-01-01T23:30:00Z' WHERE id = $1`,
+      [contratId]
+    );
+    assert.match(await lire(), /Accepté le 2 janvier/);
+    await pool.query(
+      `UPDATE contrats_entretien SET statut = 'envoye', repondu_le = NULL, envoye_le = '2026-03-31T22:30:00Z' WHERE id = $1`,
+      [contratId]
+    );
+    assert.match(await lire(), /Envoyé le 1er avril/);
+  });
+
   await pool.end();
   await navigateur.close();
   if (echecs > 0) {

@@ -222,6 +222,14 @@ cas("les nombres DICTÉS, en toutes lettres", () => {
   assert.equal(diametreLu("diamètre soixante-dix"), 70);
   assert.equal(diametreLu("quatre-vingt-dix centimètres de diamètre"), 90);
   assert.equal(diametreLu("cent vingt cm de diamètre"), 120);
+  assert.equal(diametreLu("quatre vingt dix centimètres de diamètre"), 90);
+});
+
+// « quinze-vingt mètres » se lisait 35 m, « soixante quatre-vingts » 140 cm :
+// deux nombres dits l'un après l'autre étaient additionnés (19 décembre 2026).
+cas("deux nombres dits en lettres se lisent comme en chiffres, jamais en somme", () => {
+  assert.equal(hauteurLue("un chêne de quinze-vingt mètres de haut"), hauteurLue("un chêne de 15-20 mètres de haut"));
+  assert.equal(diametreLu("soixante quatre-vingts centimètres de diamètre"), diametreLu("60 80 centimètres de diamètre"));
 });
 
 cas("ce qui n'est pas un nombre le reste", () => {

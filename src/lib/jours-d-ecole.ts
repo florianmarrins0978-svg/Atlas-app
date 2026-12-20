@@ -17,7 +17,8 @@
 // l'action les relit avec la même avant d'écrire.
 
 import type { JourIso } from "./disponibilites";
-import { libelleAbsence, momentDuJour, type AbsenceEquipe } from "./absences-equipe";
+import { momentDuJour, type AbsenceEquipe } from "./absences-equipe";
+import { duJourAuJour } from "./jour";
 import { couleurNettoyee } from "./allure-documents";
 import { contraste, detacher, estSombre, type Charte } from "./chartes";
 import { nomDuFerie } from "./jours-feries";
@@ -148,7 +149,7 @@ export function phraseDesJoursDEcole(periodes: readonly PeriodeDEcole[], aujourd
   const prochaine = [...periodes]
     .filter((p) => p.dernierJour >= aujourdHui)
     .sort((a, b) => (a.premierJour < b.premierJour ? -1 : 1))[0];
-  return prochaine ? `À l'école ${libelleAbsence(prochaine.premierJour, prochaine.dernierJour)}` : null;
+  return prochaine ? `À l'école ${duJourAuJour(prochaine.premierJour, prochaine.dernierJour)}` : null;
 }
 
 // ─── LA COULEUR DE CHAQUE APPRENTI ──────────────────────────────────────────

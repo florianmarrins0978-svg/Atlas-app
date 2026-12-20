@@ -66,13 +66,27 @@ dire(
     for (const e of readdirSync(dossier, { withFileTypes: true })) {
       const chemin = join(dossier, e.name);
       if (e.isDirectory()) parcourir(chemin);
-      else if (/\.(ts|tsx)$/.test(e.name) && !e.name.startsWith("test-jour-du-patron")) {
+      else if (/\.(ts|tsx|mts|mjs)$/.test(e.name) && !e.name.startsWith("test-jour-du-patron")) {
         const t = readFileSync(chemin, "utf8");
         // **`versJourIso(new Date())` est la même faute sous un autre nom**
         // (27 septembre 2026) : `versJourIso` coupe l'instant en UTC. Il est
         // juste pour un jour déjà écrit (« 2026-10-06T12:00Z »), faux pour
         // AUJOURD'HUI, qui se compte à son heure (`jourIso`).
         if (/new Date\(\)\.toISOString\(\)\.slice\(0, 10\)|versJourIso\(new Date\(\)\)/.test(t)) enUtc.push(chemin);
+        // **Et aujourd'hui décalé de N jours, sous d'autres écritures**
+        // (19 décembre 2026, à minuit vingt) : `new Date(Date.now() + n × 86 400 000)`,
+        // et `d = new Date()` puis `d.setUTCDate(…)`. `test-dossiers-comptables-e2e`
+        // attendait ainsi le 20 décembre « demain » quand l'écran disait, juste,
+        // « aujourd'hui ». Le 20 décembre, six suites et captures y échappaient
+        // encore (`setUTCMonth`, `setDate`, une boucle entre les deux) : la
+        // variable née de l'instant est suivie jusqu'à sa coupe, dans la même
+        // fonction. Le jour du patron décalé se lit par `jourDuPatron`
+        // (`scripts/_jour-e2e.ts`).
+        else if (
+          /new Date\(Date\.now\(\) *[+-][^)]*\)\.toISOString\(\)\.slice\(0, ?10\)/.test(t) ||
+          /(?:const|let) (\w+) = new Date\((?:Date\.now\(\)[^;]*)?\);(?:(?!\n\}\n)[\s\S])*?\b\1\.toISOString\(\)\.slice\(0, ?10\)/.test(t)
+        )
+          enUtc.push(chemin);
       }
     }
   };
@@ -83,6 +97,119 @@ dire(
     enUtc.length === 0
       ? "ni un écran ni une suite ne compte les jours en UTC — tout passe par `jourIso`"
       : `comptent encore les jours en UTC : ${enUtc.join(", ")}`
+  );
+}
+
+// ── DANS src ET scripts, UNE COUPE EN UTC NE PORTE QUE SUR UN JOUR DÉJÀ ÉCRIT ─
+//
+// `toISOString().slice(0, 10)` rend le jour de Greenwich. Juste sur un jour
+// posé à midi ou à minuit UTC (« 2026-10-06T12:00Z », `Date.UTC(a, m, j)`),
+// faux sur un instant : un horodatage de la base, `maintenant`, un paiement
+// Stripe. Le 20 décembre 2026, vingt et une lectures d'instants coupaient
+// encore ainsi (le contrat accepté, l'envoi des dates, la fenêtre des
+// créneaux, l'abonnement, la sauvegarde, la fiche du client…) : elles passent
+// par `jourIso`, et les fenêtres partent de `midiDuPatron`. Les coupes qui
+// restent sont des calculs sur des jours, relus un à un ce jour-là ; une
+// coupe nouvelle fait rougir ce contrôle, et se relit avant d'entrer ici.
+//
+// **Les suites et les scripts aussi, depuis le même jour.** Le premier contrôle
+// de ce fichier ne reconnaît que des écritures ; une suite qui coupait un jour
+// né de l'instant sous une autre (une `jourIso` à elle en UTC, un instant passé
+// en paramètre, un horodatage de commit) lui échappait. Leurs coupes sont
+// comptées ici comme celles de `src`, et leurs fenêtres partent du jour du
+// patron (`jourDuPatron`), jamais de `ajouterJours(maintenant, n)`.
+{
+  const COUPES_D_UN_JOUR: Record<string, number> = {
+    "src/app/planning/PlanningClient.tsx": 2,
+    "src/app/reglages/FicheApprenti.tsx": 1,
+    "src/lib/absences-equipe.ts": 2,
+    "src/lib/accord-avant-le-delai.ts": 1,
+    "src/lib/attestation-lue.ts": 1,
+    "src/lib/calendrier-ecole-lu.ts": 1,
+    "src/lib/dates-du-mois.ts": 2,
+    "src/lib/disponibilites.ts": 1,
+    "src/lib/echeance-facture.ts": 1,
+    "src/lib/exercice.ts": 1,
+    "src/lib/fec-import.ts": 1,
+    "src/lib/import-tableau.ts": 1,
+    "src/lib/jours-d-ecole.ts": 2,
+    "src/lib/jours-feries.ts": 1,
+    "src/lib/jours-travailles.ts": 3,
+    "src/lib/ma-banque-en-mots.ts": 1,
+    "src/lib/mon-annee.ts": 1,
+    "src/lib/onglet-chantier.ts": 1,
+    "src/lib/planning-jour.ts": 1,
+    "src/lib/pour-mon-comptable.ts": 2,
+    "src/lib/urssaf/branchement.ts": 1,
+    "src/lib/vehicules.ts": 1,
+    "src/server/ai/tools/rechercher-tickets.ts": 1,
+    "src/server/dossier-comptable.ts": 1,
+    "src/server/periode-tva.ts": 1,
+    "src/server/retention.ts": 1,
+    "src/server/trimestre.ts": 1,
+    // Les suites et les scripts : des jours posés à midi ou à minuit UTC, ou la
+    // valeur d'une date rendue par une règle, comparée à son jour attendu.
+    "scripts/_jour-e2e.ts": 1,
+    "scripts/_simulation-du-dossier.ts": 1,
+    "scripts/capture-reste-equipes.mts": 2,
+    "scripts/creer-chantiers-test-trajets.mts": 1,
+    "scripts/mesurer-poids-planning.mjs": 1,
+    "scripts/test-absence-equipe-e2e.ts": 2,
+    "scripts/test-agenda-google-lecture.ts": 2,
+    "scripts/test-attestation-fiscale-pdf.ts": 1,
+    "scripts/test-avoir-et-non-payee-e2e.ts": 1,
+    "scripts/test-calendrier-ecole-lu.ts": 1,
+    "scripts/test-changement-de-formule.ts": 6,
+    "scripts/test-conservation.ts": 1,
+    "scripts/test-dossiers-comptables-db.ts": 1,
+    "scripts/test-equipes-par-jour-e2e.ts": 1,
+    "scripts/test-fermeture-compte-db.ts": 2,
+    "scripts/test-fiche-securite.ts": 1,
+    "scripts/test-le-client-s-est-trompe-e2e.ts": 1,
+    "scripts/test-onglet-chantier.ts": 1,
+    "scripts/test-paiement-stripe.ts": 2,
+    "scripts/test-pas-la-ce-jour-e2e.ts": 1,
+    "scripts/test-periode-tva.ts": 1,
+    "scripts/test-planning-e2e.ts": 3,
+    "scripts/test-planning-memoire-e2e.ts": 1,
+    "scripts/test-rappel-vehicule-vu-e2e.ts": 1,
+    "scripts/test-rappels-db.ts": 1,
+    "scripts/test-rappels.ts": 2,
+    "scripts/test-reste-equipes-e2e.ts": 2,
+    "scripts/test-retention-effacement.ts": 1,
+    "scripts/test-supprimer-du-planning-e2e.ts": 1,
+    "scripts/test-travaux-a-faire-e2e.ts": 1,
+  };
+  const ecarts: string[] = [];
+  const surInstant: string[] = [];
+  const lire = (dossier: string) => {
+    for (const e of readdirSync(dossier, { withFileTypes: true })) {
+      const chemin = join(dossier, e.name);
+      if (e.isDirectory()) lire(chemin);
+      else if (/\.(ts|tsx|mts|mjs)$/.test(e.name) && !e.name.startsWith("test-jour-du-patron")) {
+        const t = readFileSync(chemin, "utf8");
+        const n = (t.match(/toISOString\(\)\.slice\(0, ?10\)/g) ?? []).length;
+        if (n !== (COUPES_D_UN_JOUR[chemin] ?? 0)) ecarts.push(`${chemin} : ${n} au lieu de ${COUPES_D_UN_JOUR[chemin] ?? 0}`);
+        // Une fenêtre de jours qui part de l'instant, sous les deux autres noms.
+        for (const m of t.matchAll(/(?:versJourIso|ajouterJours)\((?:maintenant|aujourdHui|new Date\(\))\b/g)) {
+          surInstant.push(`${chemin}:${t.slice(0, m.index).split("\n").length}`);
+        }
+      }
+    }
+  };
+  lire("src");
+  lire("scripts");
+  dire(
+    ecarts.length === 0,
+    ecarts.length === 0
+      ? "dans src et scripts, chaque coupe en UTC porte sur un jour déjà écrit, jamais sur un instant"
+      : `coupes en UTC à relire (un instant se lit par jourIso) : ${ecarts.join(" ; ")}`
+  );
+  dire(
+    surInstant.length === 0,
+    surInstant.length === 0
+      ? "aucune fenêtre de jours ne part de l'instant : elles partent de midiDuPatron"
+      : `fenêtres parties de l'instant : ${surInstant.join(", ")}`
   );
 }
 

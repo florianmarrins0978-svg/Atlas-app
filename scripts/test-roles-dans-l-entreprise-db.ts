@@ -35,6 +35,7 @@ import {
 } from "../src/app/chantiers/[id]/devis-complet/actions";
 import { mettreAJourDureeEquipeAction } from "../src/app/chantiers/[id]/informations/actions";
 import { mettreAJourEntreprise } from "../src/server/repositories/entreprises";
+import { jourDuPatron } from "./_jour-e2e";
 import { creerChantier as creerChantierPlanning, planifierChantier, basculerEquipeDuChantier } from "../src/server/repositories/chantiers";
 import { listerEquipes, nommerEquipe } from "../src/server/repositories/equipes";
 import { listerAcces, changerLaPortee } from "../src/server/repositories/membres-entreprise";
@@ -186,7 +187,7 @@ async function main() {
   await mettreAJourEntreprise(ctx, { nombreEquipes: 2 });
   await nommerEquipe(ctx, 1, "Malik");
   await nommerEquipe(ctx, 2, "Sofia");
-  const jour = new Date(Date.now() + 8 * 86_400_000).toISOString().slice(0, 10);
+  const jour = jourDuPatron(-8);
   const sien = await creerChantierPlanning(ctx, { nom: "Chantier de son équipe", clientId: client.id });
   const horsPortee = await creerChantierPlanning(ctx, { nom: "Chantier d'une autre équipe", clientId: client.id });
   await planifierChantier(ctx, sien.id, jour);

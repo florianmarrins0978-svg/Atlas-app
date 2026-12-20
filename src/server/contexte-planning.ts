@@ -3,7 +3,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { estEnAlsaceMoselle } from "@/lib/jours-feries";
 import { listerEquipes } from "@/server/repositories/equipes";
 import { absencesSurLaFenetre } from "@/server/repositories/absences-equipe";
-import { HORIZON_OCCUPATION_PATRON_JOURS, ajouterJours, versJourIso } from "@/lib/disponibilites";
+import { HORIZON_OCCUPATION_PATRON_JOURS, ajouterJours, midiDuPatron, versJourIso } from "@/lib/disponibilites";
 import type { Ctx } from "@/server/repositories/context";
 import { accesDeLaPersonne, getRole } from "@/server/autorisation";
 import { poserLesPassagesArrives } from "@/server/repositories/contrats-entretien";
@@ -59,8 +59,8 @@ export async function contextePlanning(ctx: Ctx, maintenant: Date) {
     // d'absences par an, pas des milliers.
     absencesSurLaFenetre(
       ctx,
-      seuilMemoireCalendrier(versJourIso(maintenant)),
-      versJourIso(ajouterJours(maintenant, HORIZON_OCCUPATION_PATRON_JOURS))
+      seuilMemoireCalendrier(jourIso(maintenant)),
+      versJourIso(ajouterJours(midiDuPatron(maintenant), HORIZON_OCCUPATION_PATRON_JOURS))
     ),
     accesDeLaPersonne(ctx),
     charteDeLaPersonne(ctx.utilisateurId),

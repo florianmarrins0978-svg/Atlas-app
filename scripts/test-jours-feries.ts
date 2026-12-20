@@ -114,8 +114,8 @@ essai("PRÉVENIR SANS BLOQUER : ce qu'un geste vient de poser sur un férié se 
   // Un férié déjà couvert avant le geste ne se redit pas à chaque retouche.
   assert.equal(phraseDesFeries(feriesNouveaux(pose10et11, [...pose10et11, "2026-11-12"])), null);
   assert.equal(phraseDesFeries(feriesNouveaux([], poseLe10)), null);
-  assert.equal(phraseDesFeries(feriesNouveaux([], ["2026-05-01"])), "Le 1ᵉʳ mai est férié (Fête du Travail).");
-  assert.equal(phraseDesFeries(feriesNouveaux([], ["2026-12-25", "2026-12-28", "2027-01-01"])), "Le 25 décembre et le 1ᵉʳ janvier sont fériés.");
+  assert.equal(phraseDesFeries(feriesNouveaux([], ["2026-05-01"])), "Le 1er mai est férié (Fête du Travail).");
+  assert.equal(phraseDesFeries(feriesNouveaux([], ["2026-12-25", "2026-12-28", "2027-01-01"])), "Le 25 décembre et le 1er janvier sont fériés.");
 });
 
 if (echecs) {

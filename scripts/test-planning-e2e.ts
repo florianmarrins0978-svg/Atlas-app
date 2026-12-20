@@ -26,6 +26,7 @@ import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { jourIso } from "../src/lib/jour";
+import { jourDuPatron } from "./_jour-e2e";
 
 const BASE = ADRESSE;
 // DATABASE_URL, jamais une base codée en dur : la suite doit viser la même base
@@ -47,7 +48,7 @@ async function essai(nom: string, fn: () => Promise<void>) {
 
 /** Un lundi loin devant, hors du mois courant : le planning refuse le passé. */
 function lundiDansDeuxMois(): string {
-  const d = new Date();
+  const d = new Date(`${jourDuPatron()}T12:00:00Z`);
   d.setUTCDate(1);
   d.setUTCMonth(d.getUTCMonth() + 2);
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);

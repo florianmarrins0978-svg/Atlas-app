@@ -18,6 +18,7 @@ import { RANG_DU_PATRON, libelleSalarie, nomDuPatronSurUnPapier, patronSeCoche }
 import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
 import { patronDans } from "./membres-entreprise";
 import { ditQuiPart } from "../../lib/planning-jour";
+import { jourIso } from "../../lib/jour";
 
 /**
  * Tout ce qu'il faut pour imprimer la fiche d'un chantier, en une lecture.
@@ -130,7 +131,7 @@ export async function chargerFicheChantierPourPdf(
       // l'autre : la fiche s'imprime sans date plutôt qu'avec celle du jour,
       // qui serait fausse dès le lendemain (`CLAUDE.md` §4).
       jour: chantier.termineAt
-        ? chantier.termineAt.toISOString().slice(0, 10)
+        ? jourIso(chantier.termineAt)
         : (chantier.datePlanifiee ?? null),
       creneau: chantier.creneauDebut,
       demiJournees: chantier.dureeDemiJournees,

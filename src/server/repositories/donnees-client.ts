@@ -24,7 +24,7 @@ import type { Ctx } from "./context";
 import { genererJeton } from "./envois-devis";
 import { CONSERVATION_LEGALE, motifConservation } from "../retention";
 import { echeanceConservation } from "@/lib/conservation";
-import { moisDuJour } from "@/lib/jour";
+import { jourIso, moisDuJour } from "@/lib/jour";
 import { deOuD } from "@/lib/contrats-entretien";
 
 // Droits des personnes — voir docs/RGPD.md §5.
@@ -185,7 +185,7 @@ async function cequiDoitRester(
       quoi: "contrat-accepte",
       designation: `Contrat d'entretien ${deOuD(`${moisDuJour(c.debut)} ${c.debut.slice(0, 4)}`)}`,
       pourquoi: `Un contrat accepté vaut engagement : il se conserve ${CONSERVATION_LEGALE.contratAccepteAns} ans.`,
-      jusquAu: echeanceConservation(depuis, CONSERVATION_LEGALE.contratAccepteAns).toISOString().slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(depuis, CONSERVATION_LEGALE.contratAccepteAns)),
     });
   }
 

@@ -28,6 +28,8 @@
 // (RechercherPrestation) et, à terme, d'un vrai modèle de langage — ces
 // heuristiques ne comprennent rien, elles se contentent de ne rien perdre.
 
+import { SUITE_DE_MOTS_NOMBRES } from "../../lib/nombres-dictes";
+
 // Vocabulaire de matériel. Il était celui d'un plaquiste (plaque, rail, colle,
 // enduit) dans une application faite pour un élagueur : « broyeur », « camion »
 // et « fendeuse » n'y figuraient pas, et l'écran affichait « Rien de détecté
@@ -40,7 +42,9 @@ export const MOTS_MATERIEL =
 
 export const MOTS_AMBIGUS = /environ|peut[- ]être|je pense|sans doute|à confirmer/i;
 
-const NOMBRE = "(?:\\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)";
+// Les mots d'un nombre viennent de la lecture commune : la liste d'ici
+// s'arrêtait à dix, et « douze jours » n'était pas une durée (19 décembre 2026).
+const NOMBRE = `(?:\\d+|${SUITE_DE_MOTS_NOMBRES})`;
 
 // Les frontières de mot ne sont pas décoratives. Sans elles, `jours?` se
 // déclenchait à l'intérieur de « journée » : « Une journée » était lu comme la
@@ -68,6 +72,21 @@ export const REGEX_EQUIPE = new RegExp(`\\b${NOMBRE}\\s*(?:hommes?|ouvriers?|gar
 // « 1.5 m » restent entiers. Le découpage précédent en faisait « 1 » et « 5 m »,
 // et la quantité se perdait.
 const SEPARATEURS = /\r?\n|;|(?<!\d)[,.]|[,.](?!\d)|\s+(?:plus|et)\s+/i;
+
+// **Le « et » d'un nombre dit en lettres ne sépare rien** : « vingt et un
+// jours » laissait « vingt » et « un jours » en prestations (19 décembre
+// 2026). Il se marque avant la découpe, d'un caractère que personne ne dicte,
+// et la marque part ensuite. Ce qu'est un nombre en lettres, c'est la lecture
+// commune qui le dit (`SUITE_DE_MOTS_NOMBRES`).
+const MARQUE_DU_NOMBRE = "\u0000";
+const SUITE_DE_NOMBRES = new RegExp(SUITE_DE_MOTS_NOMBRES, "gi");
+
+function decouper(texte: string): string[] {
+  return texte
+    .replace(SUITE_DE_NOMBRES, (nombre) => nombre.replace(/\bet\b/gi, (et) => `${MARQUE_DU_NOMBRE}${et}${MARQUE_DU_NOMBRE}`))
+    .split(SEPARATEURS)
+    .map((s) => s.replaceAll(MARQUE_DU_NOMBRE, ""));
+}
 
 // Amorces de dictée qui n'appartiennent à aucune prestation : « Estimation 2
 // jours 2 hommes… » commence par un mot qui annonce, pas par un travail.
@@ -108,8 +127,7 @@ function nettoyer(texte: string): string {
 }
 
 export function analyserDemandeTexte(texte: string): AnalyseDemande {
-  const segments = texte
-    .split(SEPARATEURS)
+  const segments = decouper(texte)
     .map(nettoyer)
     .filter((s) => s.length > 0);
 

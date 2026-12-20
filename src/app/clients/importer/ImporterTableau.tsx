@@ -7,7 +7,8 @@ import { colors, font, voile } from "@/lib/design-tokens";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
 import { jourCourt } from "@/lib/documents-du-client";
 import { enEuros } from "@/lib/euros";
-import { dateCitee } from "@/lib/mois";
+import { jourDeLettre } from "@/lib/jour";
+import { nombreAccorde } from "@/lib/accord";
 import {
   CHAMPS_DU_TABLEAU,
   chantierDeLaLigne,
@@ -136,7 +137,7 @@ export default function ImporterTableau({
     ? decision.manque
     : plan && !plan.ok
       ? `Vérifiez ${plan.adresses} adresse${plan.adresses > 1 ? "s" : ""}`
-      : `Ranger ${nombre(aRanger)} document${aRanger > 1 ? "s" : ""}`;
+      : `Ranger ${nombreAccorde(aRanger, "document", "documents", nombre)}`;
   const peutRanger = decision.ok && !!plan?.ok && aRanger > 0 && envoi.quoi !== "en-cours";
 
   async function ranger() {
@@ -196,8 +197,8 @@ export default function ImporterTableau({
       <p className="mt-[6px] text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
         {/* Ce qu'un rangement a laissé revient ici : parfois un seul document, ou un tableau d'une seule ligne (« 1 lignes lues », la revue des oublis du 19 décembre 2026). */}
         {lot.quoi === "pdf"
-          ? `${nombre(lot.pieces.length)} document${lot.pieces.length > 1 ? "s" : ""} lu${lot.pieces.length > 1 ? "s" : ""}`
-          : `${nombre(grille.length - 1)} ligne${grille.length - 1 > 1 ? "s" : ""} lue${grille.length - 1 > 1 ? "s" : ""}`}
+          ? nombreAccorde(lot.pieces.length, "document lu", "documents lus", nombre)
+          : nombreAccorde(grille.length - 1, "ligne lue", "lignes lues", nombre)}
       </p>
 
       {!lecture && (
@@ -282,7 +283,7 @@ export default function ImporterTableau({
                   key={o}
                   premier={rang === 0}
                   pris={ordreDate === o}
-                  titre={dateCitee(jourDuTableau(exempleDate, o)!)}
+                  titre={jourDeLettre(jourDuTableau(exempleDate, o)!)}
                   onClick={() => setOrdreDate(o)}
                 />
               ))}
@@ -368,7 +369,7 @@ export default function ImporterTableau({
           </div>
           {autres.length > 0 && (
             <p className="mt-[14px] text-[14.5px]" style={{ color: colors.inkSoft }}>
-              Et {nombre(autres.length)} autre{autres.length > 1 ? "s" : ""} client{autres.length > 1 ? "s" : ""}, {nombre(piecesDesAutres)} pièce{piecesDesAutres > 1 ? "s" : ""}.
+              Et {nombreAccorde(autres.length, "autre client", "autres clients", nombre)}, {nombreAccorde(piecesDesAutres, "pièce", "pièces", nombre)}.
             </p>
           )}
           {plan?.ok && plan.aPart > 0 && (

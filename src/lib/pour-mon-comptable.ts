@@ -1,7 +1,7 @@
 import type { NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
-import { jourIso } from "./jour";
+import { jourIso, moisEnTitre, MOIS_LONGS } from "./jour";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
 
@@ -435,7 +435,6 @@ export function ticketsPerdusEnMots(n: number): string | null {
   return n === 1 ? "1 ticket perdu" : `${n} tickets perdus`;
 }
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const DERNIER_JOUR = (annee: number, mois: number) => new Date(Date.UTC(annee, mois, 0)).getUTCDate();
 const deux = (n: number) => String(n).padStart(2, "0");
 
@@ -466,10 +465,7 @@ export function bornesDePeriode(cle: string): { du: string; au: string } | null 
 /** « Octobre 2026 », « 4ᵉ trimestre 2026 », « 2026 ». */
 export function libellePeriode(cle: string): string {
   let m = /^(\d{4})-(\d{2})$/.exec(cle);
-  if (m) {
-    const nom = MOIS[Number(m[2]) - 1] ?? "";
-    return `${nom.charAt(0).toUpperCase()}${nom.slice(1)} ${m[1]}`;
-  }
+  if (m) return moisEnTitre(cle);
   m = /^(\d{4})-T([1-4])$/.exec(cle);
   if (m) return `${m[2] === "1" ? "1ᵉʳ" : `${m[2]}ᵉ`} trimestre ${m[1]}`;
   return cle;
@@ -513,7 +509,7 @@ export function totauxDuReleve(lignes: readonly { montant: string; sens: Sens }[
 /** Le jour en mots courts, comme sur la planche : « 14 octobre ». */
 export function jourEnMots(jour: string): string {
   const j = Number(jour.slice(8, 10));
-  return `${j === 1 ? "1ᵉʳ" : j} ${MOIS[Number(jour.slice(5, 7)) - 1] ?? ""}`;
+  return `${j === 1 ? "1ᵉʳ" : j} ${MOIS_LONGS[Number(jour.slice(5, 7)) - 1] ?? ""}`;
 }
 
 // ─── Le dossier en cours, son arrêt, sa garde ────────────────────────────────

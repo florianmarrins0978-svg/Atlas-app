@@ -35,21 +35,6 @@ export type JourIso = string;
 /** Une pièce qui fait le chiffre d'affaires : une facture (+), un avoir (−). En HT. */
 export type Piece = { jour: JourIso; centimes: number };
 
-export const NOMS_DES_MOIS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-] as const;
-
 // ─── Le calendrier ──────────────────────────────────────────────────────────
 
 function enUtc(jour: JourIso): number {
@@ -152,8 +137,11 @@ export type Comparaison = { cetteAnnee: number; anDernier: number };
 
 export type MoisCompare = Comparaison & {
   mois: number;
-  /** Le mois en cours : comparé du 1er au même jour, et non au mois entier. */
-  jusquAu: number | null;
+  /**
+   * Le mois en cours : comparé du 1er à ce jour-là, et non au mois entier. Un
+   * jour et non son quantième : l'écran l'écrit par `jour.ts`.
+   */
+  jusquAu: JourIso | null;
 };
 
 export type FaceAnDernier = {
@@ -182,7 +170,7 @@ export function faceAnDernier(pieces: readonly Piece[], aujourdHui: JourIso): Fa
     const enCours = m === mois && aujourdHui !== dernierDuMois(annee, mois);
     liste.push({
       mois: m,
-      jusquAu: enCours ? jour : null,
+      jusquAu: enCours ? aujourdHui : null,
       cetteAnnee: totalEntre(pieces, premierDuMois(annee, m), enCours ? aujourdHui : dernierDuMois(annee, m)),
       anDernier: totalEntre(pieces, premierDuMois(annee - 1, m), enCours ? avant : dernierDuMois(annee - 1, m)),
     });

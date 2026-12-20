@@ -596,7 +596,7 @@ export default function FicheChantierClient({
         {envoyeLe && (
           <p className="mb-[14px] text-center text-[13.5px]" style={{ color: colors.inkSoft }} data-atlas="envoye-le">
             Envoyé le{" "}
-            {new Date(envoyeLe).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })}.
+            {jourDeLettre(jourIso(new Date(envoyeLe)))} à {new Date(envoyeLe).toLocaleTimeString("fr-FR", { timeStyle: "short", timeZone: "Europe/Paris" })}.
           </p>
         )}
         {parti ? (

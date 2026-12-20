@@ -30,10 +30,17 @@ reste ce qu'il est, seul ce qui s'écrit désormais est juste.
 Ce que `scripts/test-pas-de-doublon.ts` mesure, et qui ne peut que baisser
 (`scripts/_doublons.mjs`) :
 
-| | 16 décembre, avant | après la vague 1 | après la vague 2 (17 décembre) |
-|---|---|---|---|
-| noms de fonction exportés par plusieurs fichiers de `src/` | 56 noms, 127 fichiers | 53 noms, 120 fichiers | 53 noms, 120 fichiers |
-| fonctions locales qui portent le nom d'une fonction exportée ailleurs | 55 noms, 104 copies | 54 noms, 103 copies | 53 noms, 94 copies |
+| | 16 décembre, avant | après la vague 1 | après la vague 2 (17 décembre) | après les petits défauts (19 décembre) |
+|---|---|---|---|---|
+| noms de fonction exportés par plusieurs fichiers de `src/` | 56 noms, 127 fichiers | 53 noms, 120 fichiers | 53 noms, 120 fichiers | 49 noms, 112 fichiers |
+| fonctions locales qui portent le nom d'une fonction exportée ailleurs | 55 noms, 104 copies | 54 noms, 103 copies | 53 noms, 94 copies | 47 noms, 86 copies |
+
+Le 19 décembre (`docs/lot-petits-defauts.md`) : `dateLongue`, `jourEnLettres` et
+`jourEnMots` sortent des deux dettes. La date en lettres passe par
+`src/lib/jour.ts`, l'accord d'un nom après un nombre par `src/lib/accord.ts`.
+Avant la batterie, `nomDuMois` (le titre d'un mois) et `enChiffres` (les
+nombres dits en lettres) en sortent aussi : `moisEnTitre`, `moisEtAnnee`, et la
+lecture de `src/lib/nombres-dictes.ts`.
 
 La vague 2 a fondu des règles écrites sous des noms DIFFÉRENTS (le chiffrage
 et le devis, trois lectures d'un montant) : le compteur ne les voyait pas, il
@@ -139,11 +146,11 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 
 | Cas | Où | État |
 |---|---|---|
-| le jour et le mois de l'abonnement lus en UTC | `abonnements.ts:973, 983` contre `jour.ts`, `outils-du-planning.ts` : le prélèvement du 9 s'affiche le 8 près de minuit | relevé |
-| la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris | `fiche-securite-pdf.ts:81` | relevé |
-| le PDF du contrat d'entretien daté en UTC | inventaire B | relevé |
+| ~~le jour et le mois de l'abonnement lus en UTC~~ | `jourEnLettres`, `jourEtMoisEnLettres` et le carré de l'échéance (`carreDeLEcheance`, une fois pour la ligne et pour le changement de formule) lisent l'instant par `jourIso` ; la table des mois abrégés n'est plus que dans `jour.ts` (`moisAbrege` retirée) | corrigé le 20 décembre |
+| ~~la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris~~ | `fiche-securite-pdf.ts`, sa fiche à l'écran et la liste des fiches : le jour se lit à Paris (`jourIso`), comme l'heure | corrigé le 19 décembre |
+| ~~le PDF du contrat d'entretien daté en UTC~~ | `repositories/contrats-entretien.ts` : son `jourIso` à lui retiré pour celui de `jour.ts` ; vingt autres instants coupés en UTC dans `src`, et dix-sept suites et scripts, passent par le jour du patron (`scripts/test-jour-du-patron.ts` les compte) | corrigé le 20 décembre |
 | `grilleDuMois(2026, 12)` : décembre dans un fichier, janvier 2027 dans l'autre | `calendrier.ts:54`, `mois.ts:47` | relevé |
-| huit tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ ») | `jour.ts:157` promet pourtant « une seule table » | relevé |
+| des tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ ») | Le 19 décembre, « 1 » est parti : dix-neuf `toLocaleDateString` et cinq dates recomposées écrivaient « 1 août », elles passent par `jour.ts`. Puis, avant la batterie : la table des mois n'existe plus que dans `jour.ts` (`MOIS_LONGS` ; `git grep -nE '"janvier", *"février"' -- src ':!src/app/design'` : 1, 7 le matin), les copies du quantième « 1er » (`MonAnnee.tsx`, `PlanningClient.tsx`, `ContratClient.tsx`) sont retirées, « du … au … » s'écrit une fois (`duJourAuJour`), le titre d'un mois aussi (`moisEtAnnee`, `moisEnTitre`), « 1er trimestre » aussi (`rangDuTrimestre`). `scripts/test-premier-du-mois.ts` refuse le retour de chacune. Reste « 1ᵉʳ » (`pour-mon-comptable.ts`, `jours-travailles.ts`, et l'accès du comptable par `jourComplet`) : laquelle garder est sa décision ; ces deux copies se fondent ensuite | « 1 », les tables et les copies de « 1er » corrigés ; « 1ᵉʳ » attend son choix |
 
 ### Textes et imports
 
@@ -152,6 +159,8 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 | 39 fichiers font leur propre `normalize("NFD")` | `src/lib/` | relevé |
 | deux `memeAdresse` qui ne disent pas la même chose | `adresses.ts:21`, `suggestions-adresse.ts:129` : « 10 rue X. » et « 10 rue X » | relevé |
 | deux lectures d'un CSV, deux décodages d'un fichier | `import-tableau.ts`, `lire-csv.ts`, `decoder-texte.ts` : un guillemet au milieu d'une case avale le séparateur | relevé |
+| l'accord d'un nom après un nombre, écrit en ligne | Le 19 décembre, la règle (« le pluriel commence à deux ») vit dans `src/lib/accord.ts` ; ses cinq copies `pluriel` et `compteDuContrat` sont retirées (`scripts/test-accord.ts` refuse leur forme), et les phrases qui l’oubliaient la suivent (leur liste : `docs/lot-petits-defauts.md`) (« Paiement à 1 jour », « 1 photo au plus à la fois », « 1,50 € noté », « 1,5 jour »). Restent des conditions en ligne `> 1 ? "s"` (`git grep -nE '> ?1 \? "[a-z]*"' -- src`, hors maquettes : 118 lignes le 19 décembre) : lues une à une, elles portent sur des nombres entiers, où « > 1 » et « < 2 » disent la même chose. Les fondre est une vague à elle | règle unique ; les conditions en ligne relevées |
+| les nombres dits en lettres, lus par six tables | Le 19 décembre, avant la batterie : une seule lecture, `enChiffres` et `SUITE_DE_MOTS_NOMBRES` (`src/lib/nombres-dictes.ts`), où deux nombres voisins restent deux nombres. Les tables de `parse.ts` (retiré), de `dureeDictee`, de `quantiteDictee`, de `mesures-arbre.ts` et du motif de l'analyse d'une demande sont retirées (`git grep -lP 'deux: ?2\b\|\\\\?bdeux\\\\?b\|[\|]deux[\|]' -- src ':!src/app/design'`: 1 fichier, 6 le matin). Elles s'arrêtaient à trois ou à dix (« quatre sacs » comptait un sac, « douze jours » une journée), et celle des mesures additionnait (« quinze-vingt mètres » faisait 35 m) | corrigé |
 
 ### Les homonymes qui ne sont pas la même règle (32 noms)
 

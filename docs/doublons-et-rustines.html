@@ -72,20 +72,24 @@
 <th>16 décembre, avant</th>
 <th>après la vague 1</th>
 <th>après la vague 2 (17 décembre)</th>
+<th>après les petits défauts (19 décembre)</th>
 </tr></thead><tbody>
 <tr>
 <td>noms de fonction exportés par plusieurs fichiers de <code>src/</code></td>
 <td>56 noms, 127 fichiers</td>
 <td>53 noms, 120 fichiers</td>
 <td>53 noms, 120 fichiers</td>
+<td>49 noms, 112 fichiers</td>
 </tr>
 <tr>
 <td>fonctions locales qui portent le nom d'une fonction exportée ailleurs</td>
 <td>55 noms, 104 copies</td>
 <td>54 noms, 103 copies</td>
 <td>53 noms, 94 copies</td>
+<td>47 noms, 86 copies</td>
 </tr>
 </tbody></table></div>
+<p>Le 19 décembre (<code>docs/lot-petits-defauts.md</code>) : <code>dateLongue</code>, <code>jourEnLettres</code> et <code>jourEnMots</code> sortent des deux dettes. La date en lettres passe par <code>src/lib/jour.ts</code>, l'accord d'un nom après un nombre par <code>src/lib/accord.ts</code>. Avant la batterie, <code>nomDuMois</code> (le titre d'un mois) et <code>enChiffres</code> (les nombres dits en lettres) en sortent aussi : <code>moisEnTitre</code>, <code>moisEtAnnee</code>, et la lecture de <code>src/lib/nombres-dictes.ts</code>.</p>
 <p>La vague 2 a fondu des règles écrites sous des noms DIFFÉRENTS (le chiffrage et le devis, trois lectures d'un montant) : le compteur ne les voyait pas, il ne pouvait donc pas baisser pour elles. Ce qu'il a perdu, c'est le nom <code>nombre</code>, que l'écran du devis complet exportait : les neuf fonctions locales du même nom ne copient plus une fonction exportée. Trois d'entre elles (<code>lire-ticket.ts</code>, <code>lire-allure-devis.ts</code>, <code>lire-croquis.ts</code>) restent une vraie copie l'une de l'autre, et sont inscrites plus bas (« Argent, suite »).</p>
 <p>Ce que le compteur ne voit pas (une même règle sous deux noms, un calcul recopié en ligne, un <code>?? 0</code> qui cache un manque) est relevé à la main plus bas.</p>
 <h2 id="déjà-corrigé">Déjà corrigé</h2>
@@ -445,19 +449,19 @@
 <th>État</th>
 </tr></thead><tbody>
 <tr>
-<td>le jour et le mois de l'abonnement lus en UTC</td>
-<td><code>abonnements.ts:973, 983</code> contre <code>jour.ts</code>, <code>outils-du-planning.ts</code> : le prélèvement du 9 s'affiche le 8 près de minuit</td>
-<td>relevé</td>
+<td>~~le jour et le mois de l'abonnement lus en UTC~~</td>
+<td><code>jourEnLettres</code>, <code>jourEtMoisEnLettres</code> et le carré de l'échéance (<code>carreDeLEcheance</code>, une fois pour la ligne et pour le changement de formule) lisent l'instant par <code>jourIso</code> ; la table des mois abrégés n'est plus que dans <code>jour.ts</code> (<code>moisAbrege</code> retirée)</td>
+<td>corrigé le 20 décembre</td>
 </tr>
 <tr>
-<td>la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris</td>
-<td><code>fiche-securite-pdf.ts:81</code></td>
-<td>relevé</td>
+<td>~~la fiche de sécurité datée dans le fuseau du serveur, l'heure à Paris~~</td>
+<td><code>fiche-securite-pdf.ts</code>, sa fiche à l'écran et la liste des fiches : le jour se lit à Paris (<code>jourIso</code>), comme l'heure</td>
+<td>corrigé le 19 décembre</td>
 </tr>
 <tr>
-<td>le PDF du contrat d'entretien daté en UTC</td>
-<td>inventaire B</td>
-<td>relevé</td>
+<td>~~le PDF du contrat d'entretien daté en UTC~~</td>
+<td><code>repositories/contrats-entretien.ts</code> : son <code>jourIso</code> à lui retiré pour celui de <code>jour.ts</code> ; vingt autres instants coupés en UTC dans <code>src</code>, et dix-sept suites et scripts, passent par le jour du patron (<code>scripts/test-jour-du-patron.ts</code> les compte)</td>
+<td>corrigé le 20 décembre</td>
 </tr>
 <tr>
 <td><code>grilleDuMois(2026, 12)</code> : décembre dans un fichier, janvier 2027 dans l'autre</td>
@@ -465,9 +469,9 @@
 <td>relevé</td>
 </tr>
 <tr>
-<td>huit tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ »)</td>
-<td><code>jour.ts:157</code> promet pourtant « une seule table »</td>
-<td>relevé</td>
+<td>des tables des mois, trois façons d'écrire le premier du mois (« 1 », « 1er », « 1ᵉʳ »)</td>
+<td>Le 19 décembre, « 1 » est parti : dix-neuf <code>toLocaleDateString</code> et cinq dates recomposées écrivaient « 1 août », elles passent par <code>jour.ts</code>. Puis, avant la batterie : la table des mois n'existe plus que dans <code>jour.ts</code> (<code>MOIS_LONGS</code> ; <code>git grep -nE '"janvier", *"février"' -- src ':!src/app/design'</code> : 1, 7 le matin), les copies du quantième « 1er » (<code>MonAnnee.tsx</code>, <code>PlanningClient.tsx</code>, <code>ContratClient.tsx</code>) sont retirées, « du … au … » s'écrit une fois (<code>duJourAuJour</code>), le titre d'un mois aussi (<code>moisEtAnnee</code>, <code>moisEnTitre</code>), « 1er trimestre » aussi (<code>rangDuTrimestre</code>). <code>scripts/test-premier-du-mois.ts</code> refuse le retour de chacune. Reste « 1ᵉʳ » (<code>pour-mon-comptable.ts</code>, <code>jours-travailles.ts</code>, et l'accès du comptable par <code>jourComplet</code>) : laquelle garder est sa décision ; ces deux copies se fondent ensuite</td>
+<td>« 1 », les tables et les copies de « 1er » corrigés ; « 1ᵉʳ » attend son choix</td>
 </tr>
 </tbody></table></div>
 <h3 id="textes-et-imports">Textes et imports</h3>
@@ -490,6 +494,16 @@
 <td>deux lectures d'un CSV, deux décodages d'un fichier</td>
 <td><code>import-tableau.ts</code>, <code>lire-csv.ts</code>, <code>decoder-texte.ts</code> : un guillemet au milieu d'une case avale le séparateur</td>
 <td>relevé</td>
+</tr>
+<tr>
+<td>l'accord d'un nom après un nombre, écrit en ligne</td>
+<td>Le 19 décembre, la règle (« le pluriel commence à deux ») vit dans <code>src/lib/accord.ts</code> ; ses cinq copies <code>pluriel</code> et <code>compteDuContrat</code> sont retirées (<code>scripts/test-accord.ts</code> refuse leur forme), et les phrases qui l’oubliaient la suivent (leur liste : <code>docs/lot-petits-defauts.md</code>) (« Paiement à 1 jour », « 1 photo au plus à la fois », « 1,50 € noté », « 1,5 jour »). Restent des conditions en ligne <code>&gt; 1 ? "s"</code> (<code>git grep -nE '&gt; ?1 \? "[a-z]*"' -- src</code>, hors maquettes : 118 lignes le 19 décembre) : lues une à une, elles portent sur des nombres entiers, où « &gt; 1 » et « &lt; 2 » disent la même chose. Les fondre est une vague à elle</td>
+<td>règle unique ; les conditions en ligne relevées</td>
+</tr>
+<tr>
+<td>les nombres dits en lettres, lus par six tables</td>
+<td>Le 19 décembre, avant la batterie : une seule lecture, <code>enChiffres</code> et <code>SUITE_DE_MOTS_NOMBRES</code> (<code>src/lib/nombres-dictes.ts</code>), où deux nombres voisins restent deux nombres. Les tables de <code>parse.ts</code> (retiré), de <code>dureeDictee</code>, de <code>quantiteDictee</code>, de <code>mesures-arbre.ts</code> et du motif de l'analyse d'une demande sont retirées (<code>git grep -lP 'deux: ?2\b|\\\\?bdeux\\\\?b|[|]deux[|]' -- src ':!src/app/design'</code>: 1 fichier, 6 le matin). Elles s'arrêtaient à trois ou à dix (« quatre sacs » comptait un sac, « douze jours » une journée), et celle des mesures additionnait (« quinze-vingt mètres » faisait 35 m)</td>
+<td>corrigé</td>
 </tr>
 </tbody></table></div>
 <h3 id="les-homonymes-qui-ne-sont-pas-la-même-règle-32-noms">Les homonymes qui ne sont pas la même règle (32 noms)</h3>

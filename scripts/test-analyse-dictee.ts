@@ -116,6 +116,24 @@ async function main() {
     assert.match(p.tailleEquipe ?? "", /2\s*hommes/i);
   });
 
+  // « douze jours » n'était pas une durée : les mots s'arrêtaient à dix
+  // (19 décembre 2026).
+  await cas("une durée et une équipe dites en lettres au-delà de dix", async () => {
+    assert.equal(analyserDemandeTexte("Taille de haie, douze jours à 2 hommes").dureeTexte, "douze jours");
+    assert.equal(analyserDemandeTexte("Taille de haie, vingt et un jours").dureeTexte, "vingt et un jours");
+    assert.equal(analyserDemandeTexte("Élagage, onze personnes").equipeTexte, "onze personnes");
+  });
+
+  // Le « et » d'un nombre dit en lettres ne sépare rien : « vingt et un jours »
+  // laissait « vingt » et « un jours » en prestations (la revue de la
+  // réouverture, 19 décembre 2026). Celui d'une énumération sépare toujours.
+  await cas("« vingt et un jours » reste une durée entière, pas deux prestations", async () => {
+    assert.deepEqual(analyserDemandeTexte("Taille de haie, vingt et un jours").prestations, ["Taille de haie"]);
+    assert.deepEqual(analyserDemandeTexte("Élagage, soixante et onze hommes").prestations, ["Élagage"]);
+    assert.equal(analyserDemandeTexte("Élagage, soixante et onze hommes").equipeTexte, "soixante et onze hommes");
+    assert.deepEqual(analyserDemandeTexte("Taille de haie et tonte").prestations, ["Taille de haie", "tonte"]);
+  });
+
   await cas("la gestion des déchets n'est plus réclamée alors qu'elle est là", async () => {
     const p = await extraire(DICTEE_DU_PATRON);
     assert.ok(

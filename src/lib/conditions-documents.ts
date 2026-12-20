@@ -1,4 +1,5 @@
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } from "./conditions-generales";
+import { nombreAccorde } from "./accord";
 import { phrasesDuReglage } from "./acomptes-devis";
 
 /**
@@ -235,7 +236,7 @@ export function lignesConditionsDevis(
     lignes.push(
       c.delaiPaiementJours === 0
         ? "Paiement comptant à la fin des travaux."
-        : `Paiement à ${c.delaiPaiementJours} jours à compter de la facture.`
+        : `Paiement à ${nombreAccorde(c.delaiPaiementJours, "jour", "jours")} à compter de la facture.`
     );
   }
 

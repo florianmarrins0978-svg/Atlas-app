@@ -1,5 +1,4 @@
-import { jourIso } from "@/lib/jour";
-import { MOIS_LONGS } from "@/lib/mois";
+import { jourDeLettre, jourIso, moisEnTitre } from "@/lib/jour";
 
 /**
  * UNE PÉRIODE — une année (`2026`), un mois (`2026-09`) ou un jour
@@ -80,8 +79,9 @@ export function moisSuivantOuvert(periode: string, maintenant: Date = new Date()
 export function titreDeLaPeriode(periode: string): string {
   const [annee, mois, jour] = periode.split("-").map(Number);
   if (!mois) return String(annee);
-  const nom = `${MOIS_LONGS[mois - 1]} ${annee}`;
-  return jour ? `${jour} ${nom}` : nom.charAt(0).toUpperCase() + nom.slice(1);
+  // Un jour s'écrit par `jourDeLettre` : il composait « 1 septembre 2026 »
+  // avec sa propre table, jusqu'au 19 décembre 2026.
+  return jour ? jourDeLettre(periode) : moisEnTitre(periode);
 }
 
 /**

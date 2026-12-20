@@ -2,7 +2,7 @@ import { after } from "next/server";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
-import { jourIso, jourLisible } from "@/lib/jour";
+import { jourIso, jourLisible, moisEtAnnee } from "@/lib/jour";
 import {
   categorieDeLaLigne,
   checkUp,
@@ -39,7 +39,7 @@ import { carteDeLaLigne, facturesAffichees, type ARegarder } from "./a-regarder"
 import { garderLaPage } from "@/server/garde-page";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { MAX_SALARIES } from "@/lib/equipes";
-import { moisDuJour, nomDuMois } from "@/lib/jours-travailles";
+import { moisDuJour } from "@/lib/jours-travailles";
 import { estProprietaire } from "@/server/autorisation";
 import { accesDeLEntreprise } from "@/server/repositories/acces-comptables";
 import { porteDuComptable } from "@/lib/acces-comptable";
@@ -92,7 +92,7 @@ export default async function PageDossierEnCours() {
   const votreComptable = patron ? porteDuComptable((await accesDeLEntreprise(ctx)).personnes) : null;
   // La ligne des jours travaillés : un artisan seul n'a personne à compter.
   const salaries = Math.min(MAX_SALARIES, entreprise?.nombreSalaries ?? 0);
-  const mois = nomDuMois(moisDuJour(jourIso(maintenant))).split(" ")[0];
+  const mois = moisEtAnnee(moisDuJour(jourIso(maintenant))).split(" ")[0];
   const joursTravailles = salaries > 0 ? `${mois.charAt(0).toUpperCase() + mois.slice(1)}, ${salaries} ${salaries > 1 ? "salariés" : "salarié"}` : null;
 
   // **Une seule façon de lire une ligne et de dire une période**, pour le dossier

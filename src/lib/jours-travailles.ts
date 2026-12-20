@@ -32,7 +32,9 @@
 // pas le chiffre saisi : il voit l'écart et décide.
 
 import type { JourIso } from "@/lib/disponibilites";
-import { libelleAbsence, momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
+import { nombreAccorde } from "@/lib/accord";
+import { momentDuJour, type AbsenceEquipe } from "@/lib/absences-equipe";
+import { duJourAuJour, MOIS_LONGS } from "@/lib/jour";
 import { nomDuFerie } from "@/lib/jours-feries";
 import { compteTravaille, type NatureAbsence } from "@/lib/nature-absence";
 
@@ -61,16 +63,6 @@ export function bornesDuMois(mois: MoisIso): { debut: JourIso; fin: JourIso } {
   const m = Number(mois.slice(5, 7));
   const fin = new Date(Date.UTC(annee, m, 0, 12)).toISOString().slice(0, 10);
   return { debut: `${mois}-01`, fin };
-}
-
-const MOIS_LONGS = [
-  "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
-];
-
-/** « novembre 2026 ». */
-export function nomDuMois(mois: MoisIso): string {
-  return `${MOIS_LONGS[Number(mois.slice(5, 7)) - 1]} ${mois.slice(0, 4)}`;
 }
 
 function joursDuMois(mois: MoisIso): JourIso[] {
@@ -195,8 +187,8 @@ export function compteDuMois(
       const seul = de === a2 ? momentDuJour(a, de) : "journee";
       const dit =
         de === a2
-          ? `${libelleAbsence(de, de)}${seul === "matin" ? " au matin" : seul === "apres_midi" ? " l’après-midi" : ""}`
-          : libelleAbsence(de, a2);
+          ? `${duJourAuJour(de, de)}${seul === "matin" ? " au matin" : seul === "apres_midi" ? " l’après-midi" : ""}`
+          : duJourAuJour(de, a2);
       return { de, dit, jours, nature: a.nature ?? null, travaillee: compteTravaille(a.nature ?? null) };
     })
     .filter((a) => a.jours > 0)
@@ -265,9 +257,9 @@ export function nombreDeJours(n: number): string {
   return String(n).replace(".", ",");
 }
 
-/** « 1,5 jour », « 2 jours » : le pluriel français commence à deux. */
+/** « 1,5 jour », « 2 jours » : l'accord de `accord.ts`, la virgule des jours. */
 export function enJours(n: number): string {
-  return `${nombreDeJours(n)} ${Math.abs(n) < 2 ? "jour" : "jours"}`;
+  return nombreAccorde(n, "jour", "jours", nombreDeJours);
 }
 
 // ─── CE QUI SE LIT, À L'ÉCRAN ET SUR LE PDF ─────────────────────────────────
@@ -293,7 +285,7 @@ export function phraseDeLAbsence(a: AbsenceDuMois): string {
 
 /** « Férié travaillé le 11 novembre », « …, une demi-journée ». */
 export function phraseDuFerieTravaille(f: { jour: JourIso; part: number }): string {
-  return `Férié travaillé ${libelleAbsence(f.jour, f.jour)}${f.part < 1 ? ", une demi-journée" : ""}`;
+  return `Férié travaillé ${duJourAuJour(f.jour, f.jour)}${f.part < 1 ? ", une demi-journée" : ""}`;
 }
 
 /** Le chiffre du mois : celui saisi, sinon le calcul. */

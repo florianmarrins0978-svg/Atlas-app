@@ -17,7 +17,8 @@ import {
   phraseDuPrevu,
   type CeQueLaFicheDit,
 } from "@/lib/hivernage";
-import { grilleDuMois, jourLisibleCourt, MOIS_LONGS } from "@/lib/mois";
+import { grilleDuMois, jourLisibleCourt } from "@/lib/mois";
+import { moisEnTitre } from "@/lib/jour";
 import type { QuandPoser } from "@/lib/planning-jour";
 import {
   annulerHivernageFaitAction,
@@ -289,7 +290,7 @@ function FeuilleDuPrevoir({
         <div className="mb-1.5 flex items-center justify-between">
           <BoutonMois sens="avant" disabled={rang === 0} onClick={() => setRang(rang - 1)} />
           <span className="text-[21px] leading-[1.2]" style={{ fontFamily: font.display, color: colors.ink }}>
-            {MOIS_LONGS[vu.mois].charAt(0).toUpperCase() + MOIS_LONGS[vu.mois].slice(1)} {vu.annee}
+            {moisEnTitre(vu)}
           </span>
           <BoutonMois sens="apres" disabled={rang === mois.length - 1} onClick={() => setRang(rang + 1)} />
         </div>

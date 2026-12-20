@@ -3,6 +3,7 @@ import assert from "node:assert";
 import { Pool } from "pg";
 import { ADRESSE } from "./_adresse";
 import { jourOuvre, phraseDesJoursDEcole } from "../src/lib/jours-d-ecole";
+import { jourIso } from "../src/lib/jour";
 
 /**
  * L'APPRENTIE, PAR SES DEUX ÉCRANS — sa planche du 9 décembre 2026
@@ -42,10 +43,6 @@ async function cas(nom: string, fn: () => Promise<void>) {
     echecs++;
     console.log(`  ✗ ${nom}\n    ${(e as Error).message}`);
   }
-}
-
-function jourIso(d: Date): string {
-  return d.toISOString().slice(0, 10);
 }
 
 /** Une semaine d'école entièrement à venir : le lundi qui suit d'au moins sept jours. */

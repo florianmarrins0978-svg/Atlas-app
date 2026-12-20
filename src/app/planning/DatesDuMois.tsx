@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import { colors, font, surPlein } from "@/lib/design-tokens";
-import { MOIS_LONGS, jourLisibleCourt } from "@/lib/mois";
+import { jourLisibleCourt } from "@/lib/mois";
+import { jourIso, moisDuJour } from "@/lib/jour";
 import { avecCivilite } from "@/lib/civilite";
 import { duMois, prestationDuPassage, type EnvoiDesDates, type GroupeDuMois } from "@/lib/dates-du-mois";
 import { canalPourJoindre, composerMessageDatesDuMois, lienTransmission } from "@/lib/message-client";
@@ -98,7 +99,7 @@ export function DatesAEnvoyer({
       onEnvoye({
         contratEntretienId: groupe.contratEntretienId,
         mois: groupe.mois,
-        envoyeLe: new Date().toISOString(),
+        envoyeLe: jourIso(new Date()),
         reponduLe: null,
       });
     });
@@ -108,7 +109,7 @@ export function DatesAEnvoyer({
     <div ref={cadre} data-atlas="dates-a-envoyer" data-mois={groupe.mois}>
       {titre}
       <p className="mx-[18px] mb-0 mt-3 text-[15px] leading-[1.3]" style={{ fontFamily: font.display, color: colors.ink }}>
-        {client}, {nombre} passage{nombre > 1 ? "s" : ""} en {MOIS_LONGS[Number(groupe.mois.slice(5, 7)) - 1]}
+        {client}, {nombre} passage{nombre > 1 ? "s" : ""} en {moisDuJour(groupe.mois)}
       </p>
       <div className="mx-[18px] mt-1">
         {groupe.passages.map((p, i) => (
@@ -195,7 +196,7 @@ export function DatesEnAttente({
 }) {
   const contact = donnees.contacts.find((c) => c.contratEntretienId === groupe.contratEntretienId) ?? null;
   const client = avecCivilite(contact?.clientNom ?? "", contact?.clientCivilite ?? undefined);
-  const le = jourLisibleCourt(groupe.envoyeLe.slice(0, 10) as JourIso).toLowerCase();
+  const le = jourLisibleCourt(groupe.envoyeLe).toLowerCase();
   return (
     <div
       data-atlas="dates-en-attente"

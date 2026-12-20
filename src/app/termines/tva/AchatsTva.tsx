@@ -14,6 +14,7 @@ import {
   type PeriodiciteTva,
 } from "@/server/periode-tva";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
+import { jourEtMois } from "@/lib/jour";
 
 /**
  * Les deux façons d'ajouter un achat, et la feuille qui le saisit.
@@ -143,7 +144,7 @@ export default function AchatsTva({
     if (periodeDeLaSaisie === null || dansLaPeriode(periodeVue, date)) return null;
     return (
       <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[14px] leading-[1.5]" style={{ backgroundColor: voile(colors.or, 0.1), color: colors.or }}>
-        Ce ticket est daté du {new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })} :
+        Ce ticket est daté du {jourEtMois(date)} :
         il ira dans <b style={{ color: colors.ink, fontWeight: 500 }}>{libellePeriode(periodeDeLaSaisie)}</b>,
         pas dans {libellePeriode(periodeVue)}. L’écran vous y emmènera.
       </p>

@@ -8,6 +8,7 @@ import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { jourEnMots } from "../src/lib/pour-mon-comptable";
 import { exerciceDuJour } from "../src/lib/exercice";
+import { jourDuPatron } from "./_jour-e2e";
 import { adresseDeLApercu } from "../src/lib/apercu-du-dossier";
 
 /**
@@ -59,12 +60,6 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
   return page;
 }
 
-const jour = (decalage: number) => {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + decalage);
-  return d.toISOString().slice(0, 10);
-};
-
 /**
  * Un bilan de DOUZE pages : un vrai bilan en compte vingt à soixante. Un
  * bilan d'une page a laissé passer, le 24 octobre 2026, le plafond de
@@ -97,8 +92,8 @@ async function main() {
   // Le premier dossier tient sur deux jours, hier et aujourd'hui : rien
   // d'autre du compte de démonstration n'y tombe, et la ligne d'essai seule
   // décide s'il peut s'arrêter.
-  const hier = jour(-1);
-  const aujourdhui = jour(0);
+  const hier = jourDuPatron(1);
+  const aujourdhui = jourDuPatron();
   // Au premier jour d'un exercice, hier est dans le précédent, et un dossier
   // ne passe pas sa fin (`refusDExercice`) : il tient alors sur aujourd'hui.
   const { rows: [{ mois }] } = await pool.query(`SELECT mois_fin_exercice AS mois FROM entreprises WHERE id = $1`, [entreprise]);
@@ -198,10 +193,10 @@ async function main() {
   // « du 16 décembre au 15 décembre », et l'aperçu refusait.
   await test("arrêté au jour même, rien ne s'arrête avant demain", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
-    assert.match(await page.locator("main, body").first().innerText(), new RegExp(`Prochain dossier à partir du ${jourEnMots(jour(1))}`));
+    assert.match(await page.locator("main, body").first().innerText(), new RegExp(`Prochain dossier à partir du ${jourEnMots(jourDuPatron(-1))}`));
     const bouton = carte.locator('[data-atlas="arreter-mon-dossier"]');
     assert.equal(await bouton.getAttribute("aria-disabled"), "true");
-    assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEnMots(jour(1))}.`);
+    assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEnMots(jourDuPatron(-1))}.`);
     // Forcé : Playwright attend sinon un bouton actif, et c'est justement
     // l'appui du patron sur le bouton grisé qu'il faut éprouver.
     await bouton.click({ force: true });
@@ -275,7 +270,7 @@ async function main() {
   });
 
   await test("trois mois avant l'effacement, la carte prévient, et « J’ai compris » la range", async () => {
-    await pool.query(`UPDATE dossiers_comptables SET garde_jusqu_au = $2 WHERE entreprise_id = $1 AND au = '2024-12-31'`, [entreprise, jour(40)]);
+    await pool.query(`UPDATE dossiers_comptables SET garde_jusqu_au = $2 WHERE entreprise_id = $1 AND au = '2024-12-31'`, [entreprise, jourDuPatron(-40)]);
     await page.goto(`${BASE}/termines/comptable/dossiers`, { waitUntil: "networkidle" });
     const echeance = page.locator('[data-atlas="echeance-dossier"]');
     assert.equal(await echeance.count(), 1);

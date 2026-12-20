@@ -4,6 +4,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
+import { jourDuPatron } from "./_jour-e2e";
 
 /**
  * Une équipe absente ne compte plus — du doigt jusqu'à la date proposée.
@@ -77,7 +78,7 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
  * appuis, et le contrôle passerait son temps à naviguer.
  */
 function joursDEssai(): { premier: string; dernier: string } {
-  const d = new Date();
+  const d = new Date(`${jourDuPatron()}T12:00:00Z`);
   d.setUTCDate(1);
   d.setUTCMonth(d.getUTCMonth() + 1);
   d.setUTCDate(8);

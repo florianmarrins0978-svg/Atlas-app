@@ -7,6 +7,7 @@
  * (`src/lib/mon-annee.ts`). Ce fichier ne décide de rien.
  */
 import { useState, useTransition } from "react";
+import { nombreAccorde } from "@/lib/accord";
 import Link from "next/link";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
@@ -20,7 +21,6 @@ import {
   aLaCentaine,
   dernierDuMois,
   manqueEncore,
-  NOMS_DES_MOIS,
   objectifPasseLaFranchise,
   resteSurMilleEuros,
   sensDeLEcart,
@@ -32,6 +32,7 @@ import {
   type MoisRestant,
 } from "@/lib/mon-annee";
 import { PLAFOND_CENTIMES } from "@/lib/franchise-plafond";
+import { jourDeLettre, jourEtMois, MOIS_LONGS } from "@/lib/jour";
 import { dixPourCentDePlus, presqueToutSigne, type ConseilsDePrix, type PrixDuTarif } from "@/lib/vos-prix";
 import type { Attente } from "@/server/repositories/mon-annee";
 import { ecrireObjectifAction, ecrireSurTerminesAction } from "./actions";
@@ -39,8 +40,6 @@ import { ecrireObjectifAction, ecrireSurTerminesAction } from "./actions";
 /** Des centimes en euros entiers : « 214 600 € ». */
 const eur = (centimes: number) => enEurosEntiers(Math.round(centimes / 100));
 const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const quantieme = (j: number) => (j === 1 ? "1er" : String(j));
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n < 2 ? un : plusieurs}`;
 const CHIFFRES = { fontVariantNumeric: "tabular-nums lining-nums" } as const;
 
 function Rang({ nom, sous, prix, fort = false, filet = false }: { nom: React.ReactNode; sous?: string; prix: string; fort?: boolean; filet?: boolean }) {
@@ -140,8 +139,6 @@ export default function MonAnnee({
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
 
-  const mois = Number(aujourdHui.slice(5, 7)) - 1;
-  const jour = Number(aujourdHui.slice(8, 10));
   const fermer = () => setFeuille(null);
 
   function ouvrirObjectif() {
@@ -179,7 +176,7 @@ export default function MonAnnee({
   return (
     <div data-atlas="mon-annee">
       <p className="mx-[22px] -mt-2 text-[14.5px]" style={{ color: colors.inkSoft }}>
-        Au {quantieme(jour)} {NOMS_DES_MOIS[mois]} {annee}
+        Au {jourDeLettre(aujourdHui)}
       </p>
 
       {/* ─── Le chiffre d'affaires ─────────────────────────────────────── */}
@@ -268,7 +265,7 @@ export default function MonAnnee({
         <Paquet titre={`Face à ${annee - 1}`} dataAtlas="face-an-dernier">
           <div className="py-[18px]">
             <p className="mb-0.5 text-[19px] leading-[1.25]" style={{ fontFamily: font.display, color: colors.ink }}>
-              Le {quantieme(jour)} {NOMS_DES_MOIS[mois]}
+              Le {jourEtMois(aujourdHui)}
             </p>
             <Rang nom={String(annee)} prix={eur(face.leJour.cetteAnnee)} />
             <Rang nom={String(annee - 1)} prix={eur(face.leJour.anDernier)} filet />
@@ -277,7 +274,7 @@ export default function MonAnnee({
               <>
                 <hr className="mb-4 mt-5 border-0" style={{ height: 1, backgroundColor: colors.line }} />
                 <p className="mb-0.5 text-[19px] leading-[1.25]" style={{ fontFamily: font.display, color: colors.ink }}>
-                  Du 1er au {quantieme(jour)} {NOMS_DES_MOIS[mois]}
+                  Du 1er au {jourEtMois(aujourdHui)}
                 </p>
                 <Rang nom={String(annee)} prix={eur(face.duPremier.cetteAnnee)} />
                 <Rang nom={String(annee - 1)} prix={eur(face.duPremier.anDernier)} filet />
@@ -295,8 +292,8 @@ export default function MonAnnee({
           <Rang nom="D'ici le 31 décembre" prix={eur(etat.reste)} fort />
           <Rang
             filet
-            nom={reste[0].enCours ? `D'ici le ${quantieme(Number(dernierDuMois(annee, reste[0].mois).slice(8)))} ${NOMS_DES_MOIS[reste[0].mois]}` : maj(NOMS_DES_MOIS[reste[0].mois])}
-            sous={pluriel(reste[0].joursOuvres, "jour travaillé", "jours travaillés")}
+            nom={reste[0].enCours ? `D'ici le ${jourEtMois(dernierDuMois(annee, reste[0].mois))}` : maj(MOIS_LONGS[reste[0].mois])}
+            sous={nombreAccorde(reste[0].joursOuvres, "jour travaillé", "jours travaillés")}
             prix={eur(aLaCentaine(reste[0].centimes))}
           />
           <Rang filet nom="Par jour travaillé" prix={eur(Math.round(reste[0].centimes / reste[0].joursOuvres / 1000) * 1000)} />
@@ -311,9 +308,9 @@ export default function MonAnnee({
       {/* ─── Ce qui peut encore rentrer ────────────────────────────────── */}
       <Paquet titre="Ce qui peut encore rentrer" dataAtlas="peut-rentrer">
         {[
-          { href: "/termines", nom: pluriel(peutRentrer.aFacturer.nombre, "chantier fini, à facturer", "chantiers finis, à facturer"), a: peutRentrer.aFacturer },
-          { href: "/planning", nom: pluriel(peutRentrer.signes.nombre, "devis signé, pas encore fait", "devis signés, pas encore faits"), a: peutRentrer.signes },
-          { href: "/", nom: pluriel(peutRentrer.sansReponse.nombre, "devis sans réponse", "devis sans réponse"), a: peutRentrer.sansReponse },
+          { href: "/termines", nom: nombreAccorde(peutRentrer.aFacturer.nombre, "chantier fini, à facturer", "chantiers finis, à facturer"), a: peutRentrer.aFacturer },
+          { href: "/planning", nom: nombreAccorde(peutRentrer.signes.nombre, "devis signé, pas encore fait", "devis signés, pas encore faits"), a: peutRentrer.signes },
+          { href: "/", nom: nombreAccorde(peutRentrer.sansReponse.nombre, "devis sans réponse", "devis sans réponse"), a: peutRentrer.sansReponse },
         ].map((l) => (
           <Link
             key={l.href}
@@ -433,8 +430,8 @@ export default function MonAnnee({
             <Rang
               key={m.mois}
               filet={m.mois !== reste[0].mois}
-              nom={maj(NOMS_DES_MOIS[m.mois])}
-              sous={`${pluriel(m.joursOuvres, "jour travaillé", "jours travaillés")}, ${eur(Math.round(m.centimes / m.joursOuvres / 1000) * 1000)} par jour`}
+              nom={maj(MOIS_LONGS[m.mois])}
+              sous={`${nombreAccorde(m.joursOuvres, "jour travaillé", "jours travaillés")}, ${eur(Math.round(m.centimes / m.joursOuvres / 1000) * 1000)} par jour`}
               prix={eur(aLaCentaine(m.centimes))}
             />
           ))}
@@ -475,7 +472,7 @@ export default function MonAnnee({
                   <td className="py-3 pr-2 text-[17px] leading-[1.25]" style={{ fontFamily: font.display, color: colors.ink }}>
                     {p.intitule}
                     <small className="mt-0.5 block text-[13.5px]" style={{ fontFamily: font.body, color: colors.inkSoft }}>
-                      {pluriel(p.chantiers, "chantier facturé", "chantiers facturés")}
+                      {nombreAccorde(p.chantiers, "chantier facturé", "chantiers facturés")}
                     </small>
                   </td>
                   <td
@@ -513,7 +510,7 @@ export default function MonAnnee({
             {benefice.aJustifier > 0 && <Rang filet nom="Pas encore justifié" prix={`moins ${eur(benefice.aJustifier)}`} />}
             <Rang nom="Bénéfice estimé" prix={eur(benefice.benefice)} fort filet />
             <p className="mt-3 text-[13.5px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-              {benefice.depuis > `${annee}-01-01` && `Depuis le ${quantieme(Number(benefice.depuis.slice(8)))} ${NOMS_DES_MOIS[Number(benefice.depuis.slice(5, 7)) - 1]}. `}
+              {benefice.depuis > `${annee}-01-01` && `Depuis le ${jourEtMois(benefice.depuis)}. `}
               Pas comptés : vos dépenses perso, vos prêts, les virements entre vos comptes. Le vrai chiffre, c&apos;est votre comptable.
             </p>
             <Fermer onClick={fermer} />
@@ -596,7 +593,7 @@ function TousLesMois({ face, annee }: { face: FaceAnDernier; annee: number }) {
           return (
             <tr key={m.mois} data-sens={sens}>
               <td className="rounded-l-[6px] p-3 align-top text-[17px] leading-[1.3]" style={{ ...fond, fontFamily: font.display, color: colors.ink }}>
-                {m.jusquAu ? `Du 1er au ${quantieme(m.jusquAu)} ${NOMS_DES_MOIS[m.mois]}` : maj(NOMS_DES_MOIS[m.mois])}
+                {m.jusquAu ? `Du 1er au ${jourEtMois(m.jusquAu)}` : maj(MOIS_LONGS[m.mois])}
               </td>
               <td className="whitespace-nowrap p-3 text-right align-top text-[16px]" style={{ ...fond, color: colors.ink }}>
                 {eur(m.cetteAnnee)}

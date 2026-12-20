@@ -22,6 +22,7 @@ import {
   fonctionOuverte,
   formule,
   formuleChoisie,
+  carreDeLEcheance,
   jourEnLettres,
   lignesDeLaFormule,
   modulesChoisis,
@@ -428,9 +429,21 @@ cas("résilié : on peut reprendre, et l'écran ne dramatise pas", () => {
   assert.equal(e.ton, "calme");
 });
 
-cas("la date s'écrit en français, sans dépendre du fuseau de la machine", () => {
-  assert.equal(jourEnLettres(new Date("2026-01-01T23:30:00Z")), "1 janvier 2026");
+cas("la date s'écrit en français, au jour du patron, sans dépendre du fuseau de la machine", () => {
+  // 23 h 30 à Greenwich, 0 h 30 à Paris : le prélèvement est du 2 janvier.
+  assert.equal(jourEnLettres(new Date("2026-01-01T23:30:00Z")), "2 janvier 2026");
   assert.equal(jourEnLettres(new Date("2026-12-31T00:00:00Z")), "31 décembre 2026");
+});
+
+cas("le carré de l'échéance porte le même jour que la phrase, à minuit et demie chez lui", () => {
+  const fin = new Date("2026-11-08T23:30:00Z");
+  const arret = etatAffiche(
+    { formule: "entreprise", periodicite: "mensuelle", statut: "actif", periodeFin: fin, annulationDemandee: true },
+    LE_9
+  );
+  assert.equal(arret.titre, "Entreprise, s’arrête le 9 novembre 2026");
+  assert.deepEqual(arret.signe, { genre: "echeance", jour: 9, mois: "nov." });
+  assert.deepEqual(carreDeLEcheance(new Date("2026-11-30T23:30:00Z")), { jour: 1, mois: "déc." });
 });
 
 console.log("\n=== L'essai de quinze jours — ses trois décisions du 10 septembre 2026 ===\n");

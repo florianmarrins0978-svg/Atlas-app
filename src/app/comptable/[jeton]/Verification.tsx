@@ -5,7 +5,7 @@ import { Fragment, useMemo, useState, useTransition, type ReactNode } from "reac
 import { colors, couleursDocument, font, surPlein, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { avancementDeLaVerification, libellePeriode, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
-import { moisSeul } from "@/lib/termines-par-mois";
+import { moisDuJour } from "@/lib/jour";
 import { poserVerdictAction } from "./actions";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import { useRouter } from "next/navigation";
@@ -128,7 +128,7 @@ export default function Verification({
   const mois = useMemo(() => [...new Set(depart.map((l) => l.jour.slice(0, 7)))], [depart]);
   // Un exercice décalé court sur deux années : le mois seul ne dirait plus lequel.
   const uneAnnee = new Set(mois.map((m) => m.slice(0, 4))).size <= 1;
-  const nomDuMois = (m: string) => (uneAnnee ? moisSeul(m) : libellePeriode(m).toLowerCase());
+  const nomDuMois = (m: string) => (uneAnnee ? moisDuJour(m) : libellePeriode(m).toLowerCase());
   const [moisChoisi, setMoisChoisi] = useState(mois[0] ?? "");
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [demandeRouge, setDemandeRouge] = useState(false);

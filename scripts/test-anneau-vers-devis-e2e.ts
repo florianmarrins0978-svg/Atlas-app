@@ -8,6 +8,7 @@ import { ADRESSE } from "./_adresse";
 import { getOuCreerDevisBrouillon, envoyerDevis } from "../src/server/repositories/devis";
 import { creerEnvoi } from "../src/server/repositories/envois-devis";
 import type { JourIso } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 
@@ -311,7 +312,7 @@ async function main() {
     // suffit pas : la porte mène à `/export` quand un ENVOI existe, et c'est
     // cet envoi qui porte le lien du client. Deux gestes, deux tables — les
     // confondre était tout le défaut de ce cas.
-    const demain = new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10);
+    const demain = jourDuPatron(-3);
     await creerEnvoi(ctx, {
       chantierId,
       devisId: brouillon.id,

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Outil } from "./types";
 import { listerChantiersPourAffichage } from "../../repositories/chantiers";
 import { filtrerClientsParNom, normaliserPourRecherche } from "@/lib/recherche-client";
+import { jourIso } from "@/lib/jour";
 
 /**
  * Trouver un chantier par le nom de son client — **l'outil qui manquait**.
@@ -93,7 +94,7 @@ export const rechercherChantier: Outil = {
         adresse: c.adresseChantier ?? null,
         // La date du dernier geste : c'est elle qui distingue deux chantiers du
         // même client, et c'est ce qu'il regarde pour dire « celui d'avant ».
-        derniereActivite: c.majAt instanceof Date ? c.majAt.toISOString().slice(0, 10) : null,
+        derniereActivite: c.majAt instanceof Date ? jourIso(c.majAt) : null,
       })),
       // Dit quand la liste a été coupée : sans cela, l'assistant affirmerait
       // qu'il n'y en a que dix.

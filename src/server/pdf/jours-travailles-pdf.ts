@@ -7,7 +7,6 @@ import {
   bornesDuMois,
   enJours,
   nombreDeJours,
-  nomDuMois,
   phraseDeLAbsence,
   phraseDeLaCorrection,
   phraseDeLInscription,
@@ -16,6 +15,7 @@ import {
   valeurDuMois,
 } from "@/lib/jours-travailles";
 import { MODELES, couleurDeLaCase, manqueAuxZones } from "@/lib/zones-deplacement";
+import { moisEnTitre } from "@/lib/jour";
 import type { MoisDesSalaries } from "@/server/repositories/jours-travailles";
 import { protegerContreModification } from "./proteger-pdf";
 
@@ -116,7 +116,7 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: stri
   const ecrire = (t: string, x: number, police: PDFFont, taille: number, teinte = ENCRE) =>
     page.drawText(papier(t), { x, y, size: taille, font: police, color: teinte });
 
-  const nomMois = capitale(nomDuMois(lu.mois));
+  const nomMois = moisEnTitre(lu.mois);
   const reglage = lu.reglage;
   const avecZones = reglage !== null && reglage.convention !== "aucune";
 

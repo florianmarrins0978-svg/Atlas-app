@@ -1,4 +1,5 @@
 import { enLectureSeule, type FormuleCode, type StatutAbonnement } from "./abonnements";
+import { jourEtMois, jourIso } from "./jour";
 
 /**
  * LES CRÉDITS IA DU MOIS — combien une entreprise peut dépenser chez les
@@ -145,7 +146,7 @@ export function phraseCreditsEpuises(reprise: Date): string {
   return `Crédits IA épuisés. Cause IA reprend le ${jourDeReprise(reprise)}. D'ici là, tout s'écrit à la main.`;
 }
 
-/** « 1er novembre » : la reprise tombe toujours un premier du mois. */
+/** « 1er novembre » : la reprise tombe toujours un premier du mois, compté en temps universel. */
 export function jourDeReprise(reprise: Date): string {
-  return `1er ${reprise.toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" })}`;
+  return jourEtMois(jourIso(reprise, "UTC"));
 }

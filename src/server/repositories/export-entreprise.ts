@@ -751,7 +751,7 @@ export async function exporterEntreprise(
       aRanger.push({ storageKey: cle, origine, chantierId, libelle, jour });
     };
     const jourDe = (d: Date | string | null | undefined) =>
-      d ? (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10)) : null;
+      d ? (typeof d === "string" ? d.slice(0, 10) : jourIso(d)) : null;
 
     for (const p of lesPhotos) ajouter(p.storageKey, "photo", p.chantierId, null, jourDe(p.createdAt));
     for (const n of lesNotes) ajouter(n.storageKey, "note-vocale", n.chantierId, null, jourDe(n.createdAt));

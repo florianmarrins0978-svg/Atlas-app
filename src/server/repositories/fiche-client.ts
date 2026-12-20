@@ -449,7 +449,7 @@ export async function chargerFicheClient(ctx: Ctx, clientId: string): Promise<Fi
         nom: c.nom,
         // Le jour de la facture s'il y en a une, sinon la date posée, sinon la
         // création : on veut ranger du plus récent, pas laisser des trous.
-        jour: f?.jour ?? c.datePlanifiee ?? c.creeLe.toISOString().slice(0, 10),
+        jour: f?.jour ?? c.datePlanifiee ?? jourIso(c.creeLe),
         totalTtc: f?.totalTtc ?? null,
         reste: f?.reste ?? null,
       };
@@ -842,7 +842,7 @@ export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
         return {
           id: c.id,
           nom: c.nom,
-          jour: f?.jour ?? c.datePlanifiee ?? c.creeLe.toISOString().slice(0, 10),
+          jour: f?.jour ?? c.datePlanifiee ?? jourIso(c.creeLe),
           totalTtc: f?.totalTtc ?? null,
           reste: f?.reste ?? null,
         };
@@ -871,7 +871,7 @@ export async function listerFichesClients(ctx: Ctx): Promise<ClientEnListe[]> {
         dernierJour: jourDeRangement(
           [
             ...composables.map((c) => c.jour),
-            ...aLui.map((c) => c.creeLe.toISOString().slice(0, 10)),
+            ...aLui.map((c) => jourIso(c.creeLe)),
             derniere?.jour,
           ],
           aujourdHui

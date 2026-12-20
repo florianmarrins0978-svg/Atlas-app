@@ -35,7 +35,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as devisRepo from "../src/server/repositories/devis";
 import { creerEnvoi } from "../src/server/repositories/envois-devis";
-import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { ressembleAUnTelephone } from "../src/lib/numero-document";
 import { ADRESSE } from "./_adresse";
 
@@ -229,7 +229,7 @@ async function main() {
         chantierId: chantier.id,
         devisId: devis.id,
         canal: "sms",
-        datesProposees: [versJourIso(ajouterJours(maintenant, 10))],
+        datesProposees: [jourDuPatron(-10)],
         contenuDevis: "devis-detection",
       },
       maintenant

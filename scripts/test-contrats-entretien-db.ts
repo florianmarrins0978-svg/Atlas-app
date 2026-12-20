@@ -152,6 +152,25 @@ async function main() {
     assert.ok(pdf && pdf.length > 1000);
   });
 
+  await cas("le PDF est daté du jour du patron, pas de celui de Greenwich", async () => {
+    // Parti à 0 h 30 chez lui le 1er avril : il est 22 h 30 le 31 mars en UTC,
+    // et la copie locale de `jourIso` datait le contrat de la veille.
+    const connexion = await pool.connect();
+    try {
+      await connexion.query("begin");
+      await connexion.query("select set_config('app.entreprise_id', $1, true)", [a.ctx.entrepriseId]);
+      await connexion.query(`update contrats_entretien set envoye_le = '2026-03-31T22:30:00Z' where id = $1`, [contratId]);
+      await connexion.query("commit");
+    } finally {
+      connexion.release();
+    }
+    const pdf = await pdfDuContratPourLePatron(a.ctx, contratId);
+    assert.ok(pdf);
+    const texte = texteDuPdf(pdf);
+    assert.match(texte, /01\/04\/2026/);
+    assert.doesNotMatch(texte, /31\/03\/2026/);
+  });
+
   await cas("rien n'arrive au planning tant qu'il n'a pas accepté", async () => {
     assert.equal(await poserLesPassagesArrives(a.ctx, "2027-04-30"), 0);
   });

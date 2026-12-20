@@ -25,6 +25,7 @@ import assert from "node:assert";
 import { Pool } from "pg";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { MEMOIRE_CALENDRIER_JOURS } from "../src/lib/onglet-chantier";
+import { jourDuPatron } from "./_jour-e2e";
 import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
@@ -45,8 +46,7 @@ async function essai(nom: string, fn: () => Promise<void>) {
 
 /** Un jour à N jours en arrière — en évitant le week-end, que la planche teinte. */
 function jourEnArriere(n: number): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - n);
+  const d = new Date(`${jourDuPatron(n)}T12:00:00Z`);
   while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
 }
@@ -276,9 +276,7 @@ async function main() {
     // **L'inverse, sans quoi tout ce qui précède serait vrai d'un écran cassé.**
     // Un planning qui n'offrirait plus jamais d'ajouter un chantier passerait
     // les trois contrôles ci-dessus au vert.
-    const demain = new Date();
-    demain.setUTCDate(demain.getUTCDate() + 3);
-    const jour = demain.toISOString().slice(0, 10);
+    const jour = jourDuPatron(-3);
     await page.goto(`${BASE}/planning`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-atlas="grille-mois"]', { timeout: 30_000 });
     for (let i = 0; i < 3; i++) {

@@ -9,8 +9,7 @@ import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
-import { MOIS_ABREGES } from "@/lib/jour";
-import { MOIS_LONGS } from "@/lib/mois";
+import { jourEtMois, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
 import { TAUX_SANS_TVA } from "@/lib/autoliquidation";
 import { memeLibelle, parFamilles } from "@/lib/prestations-entretien";
@@ -61,6 +60,7 @@ type ContratRecu = {
   avecCompteRendu: boolean;
   tauxTva: string;
   jeton: string | null;
+  /** Les jours d'envoi et de réponse, « AAAA-MM-JJ » à l'heure du patron. */
   envoyeLe: string | null;
   reponduLe: string | null;
 };
@@ -99,11 +99,6 @@ function premierDuMoisSuivant(aujourdhui: string): string {
   const a = Number(aujourdhui.slice(0, 4));
   const m = Number(aujourdhui.slice(5, 7));
   return m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`;
-}
-
-function jourDit(iso: string): string {
-  const j = Number(iso.slice(8, 10));
-  return `${j === 1 ? "1er" : j} ${MOIS_LONGS[Number(iso.slice(5, 7)) - 1]}`;
 }
 
 /**
@@ -783,10 +778,10 @@ function ContratParti({ contrat, repartir }: Props & { contrat: ContratRecu; rep
   const totaux = totauxDuContrat(contrat.prestations, contrat.periode, contrat.tauxTva);
   const etat =
     contrat.statut === "accepte"
-      ? `Accepté le ${jourDit((contrat.reponduLe ?? "").slice(0, 10))}`
+      ? `Accepté le ${jourEtMois(contrat.reponduLe ?? "")}`
       : contrat.statut === "refuse"
-        ? `Refusé le ${jourDit((contrat.reponduLe ?? "").slice(0, 10))}`
-        : `Envoyé le ${jourDit((contrat.envoyeLe ?? "").slice(0, 10))}`;
+        ? `Refusé le ${jourEtMois(contrat.reponduLe ?? "")}`
+        : `Envoyé le ${jourEtMois(contrat.envoyeLe ?? "")}`;
   return (
     <div className="mx-[22px] mt-[18px] pb-6" data-atlas="contrat-parti">
       {/* **Où il en est, dans une pastille** — sa planche du 31 octobre 2026 :

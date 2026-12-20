@@ -7,10 +7,30 @@
 // une partie des clients, ce qui est pire qu'inutile sur un devis.
 
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const MOIS = [
+/**
+ * **La seule table des mois du dépôt** (`scripts/test-premier-du-mois.ts`).
+ * Sept autres s'écrivaient à la main jusqu'au 19 décembre 2026, et celle du
+ * titre d'une période composait « 1 septembre 2026 » sans l'ordinal.
+ */
+export const MOIS_LONGS = [
   "janvier", "février", "mars", "avril", "mai", "juin",
   "juillet", "août", "septembre", "octobre", "novembre", "décembre",
 ];
+
+/**
+ * « 1er », « 12 » : le quantième. Le premier du mois est le seul ordinal en
+ * français : « 1er août », jamais « 1 août ». Sur un devis, cette faute se
+ * remarque.
+ *
+ * `toLocaleDateString` ne connaît pas l'ordinal : dix-neuf écrans l'employaient
+ * (« samedi 1 août 2026 »), cinq autres recomposaient la date sans lui. Une date
+ * en lettres passe par ce fichier, et `scripts/test-premier-du-mois.ts` refuse
+ * qu'elle s'écrive à côté. Seules deux copies restent, celles qui écrivent
+ * « 1ᵉʳ » : laquelle des deux écritures garder est sa décision (`TODO.md`).
+ */
+function quantieme(j: number): string {
+  return j === 1 ? "1er" : String(j);
+}
 
 /**
  * « lundi 23 mars », « samedi 1er août » — et « lundi 8 février 2027 ».
@@ -55,15 +75,24 @@ export function jourEnTitre(iso: string): string {
 export function jourDeLettre(iso: string): string {
   const [a, m, j] = iso.split("-").map(Number);
   if (!a || !m || !j) return iso;
-  return `${j === 1 ? "1er" : j} ${MOIS[m - 1]} ${a}`;
+  return `${quantieme(j)} ${MOIS_LONGS[m - 1]} ${a}`;
 }
 
 /** « mardi 22 septembre », « samedi 1er août » : ce que les deux écritures partagent. */
 function jourEtMoisEnLettres(a: number, m: number, j: number): string {
   const jourSemaine = JOURS[new Date(Date.UTC(a, m - 1, j)).getUTCDay()];
-  // Le premier du mois est le seul ordinal en français : « 1er août », jamais
-  // « 1 août ». Sur un devis, cette faute se remarque.
-  return `${jourSemaine} ${j === 1 ? "1er" : j} ${MOIS[m - 1]}`;
+  return `${jourSemaine} ${quantieme(j)} ${MOIS_LONGS[m - 1]}`;
+}
+
+/**
+ * « samedi 1er août » : le jour de semaine, sans l'année ni la majuscule. Pour
+ * un repère où l'année va de soi (la case d'un calendrier, la journée du
+ * planning) ; `jourLisible` l'ajoute quand elle n'est pas la nôtre.
+ */
+export function jourSansAnnee(iso: string): string {
+  const [a, m, j] = iso.split("-").map(Number);
+  if (!a || !m || !j) return iso;
+  return jourEtMoisEnLettres(a, m, j);
 }
 
 /**
@@ -136,12 +165,11 @@ export function joursSurDeuxLignes(
   const parties = tries.map((j) => j.split("-").map(Number));
   const semaine = enListe(parties.map(([a, m, d]) => JOURS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()]));
   const memeMois = tries.every((j) => j.slice(0, 7) === tries[0].slice(0, 7));
-  const numero = (d: number) => (d === 1 ? "1er" : String(d));
   const dernier = parties[parties.length - 1];
   const annee = dernier[0] === aujourdHui.getUTCFullYear() ? "" : ` ${dernier[0]}`;
   const dates = memeMois
-    ? `${enListe(parties.map(([, , d]) => numero(d)))} ${MOIS[dernier[1] - 1]}${annee}`
-    : `${enListe(parties.map(([, m, d]) => `${numero(d)} ${MOIS[m - 1]}`))}${annee}`;
+    ? `${enListe(parties.map(([, , d]) => quantieme(d)))} ${MOIS_LONGS[dernier[1] - 1]}${annee}`
+    : `${enListe(parties.map(([, m, d]) => `${quantieme(d)} ${MOIS_LONGS[m - 1]}`))}${annee}`;
   return { jours: semaine.charAt(0).toUpperCase() + semaine.slice(1), dates };
 }
 
@@ -152,16 +180,35 @@ export function jourNumerique(iso: string): string {
 }
 
 /**
- * Le mois d'un jour, en toutes lettres : « septembre », « août ».
+ * Le mois d'un jour, en toutes lettres : « septembre », « août ». Le jour ou
+ * son mois (« AAAA-MM ») ; rien sur un mois illisible, comme `moisEtAnnee`.
  *
- * **Une seule table de mois dans le dépôt**, et c'est celle-ci (`CLAUDE.md`
- * §3). La liste des clients en a besoin pour nommer ses bandes ; en recopier
- * une seconde, c'est se donner deux orthographes d'« août » et n'en corriger
- * qu'une le jour venu.
+ * **La seule lecture de la table par une date** (`CLAUDE.md` §3). Les
+ * terminés, l'envoi des dates et l'écran des dates du mois la refaisaient
+ * chacun jusqu'au 19 décembre 2026 ; celle des terminés composait « Facturé le
+ * 1 août ».
  */
-export function moisDuJour(iso: string): string | null {
-  const mois = Number(iso.split("-")[1]);
-  return MOIS[mois - 1] ?? null;
+export function moisDuJour(iso: string): string {
+  return MOIS_LONGS[Number(iso.split("-")[1]) - 1] ?? "";
+}
+
+/**
+ * « septembre 2026 » : un mois et son année, pour une phrase. Le mois se donne
+ * comme on l'a : « AAAA-MM », un jour de ce mois, ou le mois d'une grille
+ * (`{ annee, mois }`, de 0 à 11, `src/lib/mois.ts`). Neuf écrans et règles le
+ * composaient chacun jusqu'au 19 décembre 2026, deux par le navigateur. Rien
+ * sur un mois illisible : on n'invente pas.
+ */
+export function moisEtAnnee(mois: string | { annee: number; mois: number }): string {
+  const [a, m] = typeof mois === "string" ? mois.split("-").map(Number) : [mois.annee, mois.mois + 1];
+  const nom = MOIS_LONGS[m - 1];
+  return a && nom ? `${nom} ${a}` : "";
+}
+
+/** « Septembre 2026 » : le titre d'un mois, capitale en tête (`moisEtAnnee`). */
+export function moisEnTitre(mois: string | { annee: number; mois: number }): string {
+  const texte = moisEtAnnee(mois);
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
 /**
@@ -180,7 +227,33 @@ export function moisDuJour(iso: string): string | null {
 export function jourEtMois(iso: string): string {
   const [a, m, j] = iso.split("-").map(Number);
   if (!a || !m || !j) return iso;
-  return `${j === 1 ? "1er" : j} ${MOIS[m - 1]}`;
+  return `${quantieme(j)} ${MOIS_LONGS[m - 1]}`;
+}
+
+/**
+ * « 1er », « 5 » : le jour seul, quand le mois s'écrit plus loin, une seule
+ * fois (« du 1er au 5 mars »).
+ */
+export function numeroDuJour(iso: string): string {
+  const j = Number(iso.split("-")[2]);
+  return j ? quantieme(j) : iso;
+}
+
+/**
+ * « du 8 au 12 septembre », « du 26 octobre au 1er novembre », ou « le 8
+ * septembre » quand c'est un seul jour. Une absence, la semaine du planning.
+ *
+ * **Ce n'est pas une coquetterie.** « du 8 septembre au 8 septembre » se lit
+ * comme une erreur de l'application, et le patron chercherait ce qu'il a mal
+ * saisi. Le mois n'est écrit qu'une fois quand les deux jours le partagent :
+ * « du 8 septembre au 12 septembre » est plus long à lire pour rien. Le titre
+ * de la semaine du planning l'écrivait avec son propre quantième jusqu'au
+ * 19 décembre 2026.
+ */
+export function duJourAuJour(premierJour: string, dernierJour: string): string {
+  if (premierJour === dernierJour) return `le ${jourEtMois(premierJour)}`;
+  const memeMois = premierJour.slice(0, 7) === dernierJour.slice(0, 7);
+  return `du ${memeMois ? numeroDuJour(premierJour) : jourEtMois(premierJour)} au ${jourEtMois(dernierJour)}`;
 }
 
 /**
@@ -227,12 +300,15 @@ export const FUSEAU_DU_PATRON = "Europe/Paris";
  * `Intl` est la seule source qui connaisse les vraies règles du fuseau —
  * l'heure d'été comprise. Un `+1` ou un `+2` figé se trompe la moitié de
  * l'année, et l'erreur ne se voit qu'un jour sur trente.
+ *
+ * Le fuseau d'un autre se donne : un accusé de réception se lit dans celui du
+ * client qui l'a confirmé.
  */
-export function jourIso(instant: Date): string {
+export function jourIso(instant: Date, fuseau: string = FUSEAU_DU_PATRON): string {
   // « en-CA » rend « AAAA-MM-JJ », l'ordre dont on a besoin. Le composer à la
   // main depuis les parties reviendrait au même au prix de trois lignes.
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: FUSEAU_DU_PATRON,
+    timeZone: fuseau,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
