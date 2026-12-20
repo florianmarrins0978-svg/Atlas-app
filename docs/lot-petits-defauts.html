@@ -232,6 +232,11 @@
 <td>le test était mal posé : il dictait les sacs comme une ligne de travail, qui porte sa propre quantité (« 1 » au forfait), quand la dictée les range dans le matériel, compté par son libellé (<code>brouillon-service.ts:234</code>). Le cas passe par le matériel, vu rouge sur le code d'avant (l'ancienne <code>quantiteDictee</code> ne connaissait que deux et trois) ; le repli sur le libellé d'une ligne de travail n'était jamais atteint (toute ligne proposée porte sa quantité en chiffres) : retiré</td>
 <td><code>src/server/chiffrage/proposition-prix.ts:1710</code> ; <code>test-main-oeuvre-dictee-db</code>, et les huit autres suites de la proposition de prix</td>
 </tr>
+<tr>
+<td>trouvé par la batterie : sur l'écran Prix, une case quittée enregistrait l'état du dernier rendu, qui peut avoir une frappe de retard (<code>onBlur={valider}</code>, venu du lot du prix négatif)</td>
+<td>corrigé : <code>valider</code> reçoit la valeur que porte le champ, à la sortie et à Entrée ; la fiche du mode d'emploi suit le code</td>
+<td><code>src/app/reglages/prix/GrillesPrixClient.tsx:585</code> ; <code>test-valeur-du-champ</code> et <code>test-mode-emploi</code>, rouges dans la batterie, verts après</td>
+</tr>
 </tbody></table></div>
 <h3 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h3>
 <ul>
@@ -245,6 +250,7 @@
 <li>Après la revue : les trois rédactions de ce qu'une quantité peut valoir (<code>Math.round(tapee * 100) / 100</code> et ses deux bornes dans <code>quantiteDuPartenaire</code>, <code>quantite &gt; 0 &amp;&amp; quantite &lt;= QUANTITE_MAXIMALE</code> dans <code>ligneDuChoix</code>, le <code>toDecimalPlaces(2)</code> et son <code>&gt; 0</code> dans <code>lireLaQuantiteTapee</code>), remplacées par <code>quantiteAdmise</code> ; la lecture d'un <code>number</code> de <code>montantEcrivable</code> et sa fonction <code>verifierNombre</code>, que plus aucun appelant n'empruntait, avec leurs cas de suite (<code>montantEcrivable(-50)</code>, l'objet, le tableau et le booléen) ; la fonction privée <code>factures(n)</code> du contrat, devenue <code>compteDuContrat</code> ; « mensualités » écrit en dur deux fois dans <code>contrat-pdf.ts</code> ; le <code>100</code> écrit en dur de <code>lire-ticket.ts</code>.</li>
 <li>À la réouverture (<code>git diff eb2d1159a -- src</code>, les lignes <code>-export</code>, <code>-const</code>, <code>-function</code>) : - l'accord : les cinq copies de <code>pluriel</code> (<code>MonAnnee.tsx</code>, <code>FranchiseDeTva.tsx</code>, <code>acces-comptable.ts</code>, <code>prix-achat.ts</code>, <code>dossier-comptable-pdf.ts</code>) et <code>compteDuContrat</code> ; - les dates : dix tables des mois (<code>mois.ts</code>, <code>NOMS_DES_MOIS</code> de <code>mon-annee.ts</code>, <code>jours-travailles.ts</code>, <code>termines-par-mois.ts</code>, <code>pour-mon-comptable.ts</code>, <code>periode-tva.ts</code>, <code>abonnements.ts</code>, <code>ListeDesFiches.tsx</code>, <code>FormulaireFicheDeSecurite.tsx</code>, <code>fiche-securite-pdf.ts</code>) ; les écritures à part d'un jour : <code>jourEnMots</code> (trois fois), <code>jourEnLettres</code> (deux), <code>dateLongue</code> (quatre), <code>jourDepuisIso</code> (deux), <code>jourEnClair</code>, <code>dateEnClair</code>, <code>dateCitee</code>, <code>enToutesLettres</code>, <code>jourDit</code>, le quantième de <code>MonAnnee.tsx</code> et du planning ; <code>libelleAbsence</code>, <code>nomDuMois</code> (deux), <code>moisSeul</code> ; le <code>?? ""</code> devenu inutile derrière <code>moisDuJour</code> (<code>vehicules/[id]/page.tsx</code>) ; - les nombres : <code>src/server/chiffrage/parse.ts</code> (<code>parseNombreFrancais</code>, sa table arrêtée à dix) et <code>parseNombreFrancaisDecimal</code> ; la table <code>NOMBRE</code> d'<code>analyse-demande.ts</code> ; <code>valeurDesMots</code> et <code>enChiffres</code> de <code>mesures-arbre.ts</code> ; la table de <code>quantiteDictee</code> (« deux », « trois ») ; le repli jamais atteint sur le libellé d'une ligne de travail (<code>proposition-prix.ts</code>) ; - la durée : l'ancienne <code>dureeEnDemiJournees</code>, réécrite sur <code>dureeDictee</code>, et <code>libelleDuree</code> de l'envoi au client.</li>
 <li>Après la revue de la réouverture : - <code>ditLaDuree</code> du planning (trouvaille 8) ; la règle d'unité à soi d'<code>ajouts-dictes.ts</code> et le « s » ajouté à l'aveugle de <code>quantite-commerciale.ts</code> (trouvaille 7) ; - trois tables des mois abrégés (<code>abonnements.ts</code>, <code>MOIS_COURTS</code> de <code>documents-du-client.ts</code>, <code>courts</code> de <code>periode-tva.ts</code>) et <code>moisAbrege(d)</code> d'<code>abonnements.ts</code> ; le <code>jourIso</code> local en UTC de <code>repositories/contrats-entretien.ts</code> ; - les trois <code>.slice(0, 10)</code> de <code>ContratClient.tsx</code> et celui de <code>DatesDuMois.tsx</code> ; l'import de <code>versJourIso</code> d'<code>abonnements.ts</code> ; - dans <code>test-travaux-a-faire-e2e</code>, le <code>EXISTS</code> qui choisissait le chantier et la seconde requête des lignes. - dans les scripts : la détection étroite de la garde (<code>d = new Date()</code> suivi de <code>d.setUTCDate(d.getUTCDate() ± n)</code> à deux lignes près), remplacée par celle qui suit la variable ; les lecteurs à soi <code>jourIso</code> de <code>test-apprentie-ecole-e2e</code> et <code>jour</code> de <code>test-acces-comptable</code> ; le <code>const aujourdHui = new Date()</code> de <code>test-date-lointaine-e2e</code> ; l'import de <code>versJourIso</code> et <code>ajouterJours</code> dans six fichiers qui ne s'en servaient plus.</li>
+<li>À l'écran Prix, la lecture de l'état <code>saisie</code> à la sortie de la case (<code>valider()</code> sans argument).</li>
 </ul>
 <h3 id="fait-autrement-que-demandé-ou-refusé">Fait autrement que demandé, ou refusé</h3>
 <ul>
@@ -263,6 +269,7 @@
 <li>Ses trois décisions de la réouverture (<code>TODO.md</code>) : « 1er » ou « 1ᵉʳ » partout (sa réponse fera aussi passer les jours travaillés par <code>duJourAuJour</code>, qui corrige « Du 20 au 20 décembre ») ; une durée dite en fourchette, le prix suit le bas ou le haut ; combien de jours fait « une semaine », et ce que veut dire « quinze jours ».</li>
 <li>Les homonymes (<code>moisDuJour</code> quatre fois, <code>enChiffres</code> de <code>MonAnnee.tsx</code> qui écrit des euros, <code>jourIso(annee, mois, jour)</code> de <code>periode-tva.ts</code> et de <code>trimestre.ts</code>, <code>jourCourt</code> trois fois ; <code>moisAbrege</code> n'en est plus un, sa copie d'<code>abonnements.ts</code> est retirée) : dans la dette de <code>scripts/_doublons.mjs</code>, pour le lot des homonymes à renommer (<code>TODO.md</code>) ; ils ne font pas le même calcul, sauf <code>moisDuJour</code> de <code>jours-travailles.ts</code> et de <code>tri-clients.ts</code>, deux découpes de « AAAA-MM » (la seconde refuse ce qui n'est pas une date). Les fondre demande d'abord de les renommer : ce lot vient dans l'ordre que <code>TODO.md</code> lui a fait choisir.</li>
 <li>Pendant la bascule, le code de <code>main</code> d'avant ce lot verrait un total négatif refusé par la base en erreur, au lieu de l'enregistrer : son espace applique la migration au même allumage que le code, la fenêtre est celle d'un redémarrage.</li>
+<li>La seconde batterie entière, après la correction de l'écran Prix : lui, son « oui » (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage au niveau 3).</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -325,7 +332,7 @@
 <tr>
 <td>à la réouverture, fichiers touchés</td>
 <td><code>{ git diff --name-only eb2d1159a; git ls-files --others --exclude-standard; } | sort -u | wc -l</code></td>
-<td>176, ce document et sa page compris</td>
+<td>176, ce document et sa page compris, mesuré avant la refusion de <code>main</code> (qui ajoute ses six fichiers de planche au compte) ; puis la correction de l'écran Prix : deux fichiers de <code>src</code>, et le document du lot du prix négatif avec sa page</td>
 </tr>
 <tr>
 <td>dates écrites par le navigateur (un jour et son mois)</td>
@@ -406,6 +413,11 @@
 <td>tables des mois abrégés</td>
 <td><code>git grep -nE '"janv\.?"' -- src | wc -l</code></td>
 <td>4 sur <code>eb2d1159a</code>, 1 après (<code>jour.ts</code>)</td>
+</tr>
+<tr>
+<td>suites qui lisent le code comme du texte, sans l'importer : l'angle mort de l'inventaire par les imports, où la batterie a trouvé ses deux rouges</td>
+<td><code>grep -lE "readFileSync|readdirSync" scripts/test-*.ts | grep -v -- "-e2e\.ts" | wc -l</code></td>
+<td>166 ; les 127 qui n'ouvrent pas de base (<code>grep -LE "DATABASE_URL|withEntreprise|from \"\.\./src/server/db|postgres|_base-de-test|monterBase|pool"</code> sur ces 166), rejouées après la correction : 127 vertes</td>
 </tr>
 <tr>
 <td>colonnes de taux en <code>numeric(5, 2)</code></td>
@@ -587,6 +599,12 @@
 <td><code>grep -rlE "jourDuPatron\(" scripts | wc -l</code> : 36 fichiers</td>
 <td><code>test-jour-du-patron</code>, <code>test-acces-comptable</code>, et au navigateur les dix suites touchées (les chiffres des contrôles)</td>
 </tr>
+<tr>
+<td><code>valider(valeur)</code> de la case de l'écran Prix</td>
+<td><code>npx tsx scripts/test-valeur-du-champ.ts</code>, qui lit tout <code>src</code> : 1 avant, 0 après</td>
+<td><code>grep -n "valider(" src/app/reglages/prix/GrillesPrixClient.tsx</code> : la sortie, Entrée et « Fermer » (les autres <code>valider</code> du fichier sont ceux des formulaires d'ajout) ; la fiche <code>reglages-prix-case</code> (<code>grep -rn "reglages-prix-case" src</code>)</td>
+<td><code>test-valeur-du-champ</code>, <code>test-mode-emploi</code> (39 sur 39) ; au navigateur <code>test-prix-negatif-partout-e2e</code>, <code>test-cases-reglables-e2e</code>, <code>test-grille-prix-e2e</code>, <code>test-case-du-prix-e2e</code>, <code>test-prix-e2e</code>, <code>test-retours-reglages-e2e</code>, <code>test-aucune-barre-de-defilement-e2e</code>, <code>test-rien-de-recouvert-e2e</code> : 8 sur 8</td>
+</tr>
 </tbody></table></div>
 <h2 id="les-chiffres-des-contrôles">Les chiffres des contrôles</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -600,7 +618,9 @@
 <li><strong>Après la revue de la réouverture, rouge d'abord</strong> (sur <code>eb2d1159a</code>, ou sur le code d'avant chaque correction) : <code>test-contrat-quitte-e2e</code> (« Accepté le 1er janvier »), <code>test-premier-du-mois</code> (2), <code>test-abonnements</code> (2), <code>test-changement-de-formule</code> (1), <code>test-contrats-entretien-db</code> (le PDF sans « 01/04/2026 »), <code>test-fenetre-lointaine</code> (1), <code>test-preparation-envoi</code> (1), <code>test-dates-du-mois-db</code> (1), <code>test-nom-cause</code> (Greenwich), <code>test-paiement-stripe</code> (1), <code>test-analyse-dictee</code> (2), <code>test-libelle-occupation</code> (1), et <code>test-jour-du-patron</code> : 3 échecs sur l'ancien arbre, puis 3 encore une fois la garde durcie (les dix-sept suites et scripts nommés), avant leur correction.</li>
 <li><strong>Vert après</strong> : les 193 suites base et unitaires qui importent un fichier touché (« Les inventaires ») : <code>vertes:193 rouges:0</code> ; la passe navigateur de 48 suites : <code>48/48 suites réussies</code>, dont <code>test-travaux-a-faire-e2e</code>, ainsi vert pour la deuxième fois après sa correction ; les 11 suites navigateur rejouées après la correction des scripts : <code>11/11 suites réussies</code>, sortie 0 ; <code>test-jour-du-patron</code> 0 échec ; <code>test-acces-comptable</code> 22 sur 22.</li>
 <li>Les gardes, rejouées après les dernières corrections : <code>npx tsc --noEmit</code> vert ; le lint vert (230 fichiers, et les cinq <code>.mts</code> et <code>.mjs</code> touchés) ; <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code> verts ; <code>garde-doublons</code> rend <code>{}</code> ; <code>verifier-memoire</code> vert (8 fichiers).</li>
-<li>La batterie entière (<code>npm run verifier:avant-livraison</code>) : à jouer, sur son « oui » de la demande.</li>
+<li>La batterie entière (<code>npm run verifier:avant-livraison</code>), jouée sur <code>e4ee40849</code> (le lot, <code>main</code> refusionné) : 260 sur 260 suites navigateur, la connexion derrière un proxy verte ; une étape rouge, les suites base : <code>test-valeur-du-champ</code> et <code>test-mode-emploi</code>, un seul défaut (le point « trouvé par la batterie »).</li>
+<li>Après sa correction, rejoués seuls : les deux verts (<code>test-mode-emploi</code> 39 sur 39) ; les huit suites navigateur de l'écran Prix, 7 sur 8, puis <code>test-rien-de-recouvert-e2e</code> rejouée seule, verte. Son serveur était tombé (<code>ERR_CONNECTION_REFUSED</code>) pendant que je jouais à côté les 127 suites qui lisent le code, dont certaines manient le port 3000 : cause probable, une passe jouée en parallèle. Les 127 : vertes ; <code>npx tsc --noEmit</code> 0, le lint vert.</li>
+<li><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> refuse le rattrapage : le lot est de niveau 3, la batterie entière est exigée. Elle attend son « oui ».</li>
 </ul>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>

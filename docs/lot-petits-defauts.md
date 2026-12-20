@@ -49,6 +49,7 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
 | trouvé en durcissant la garde (le même défaut que la trouvaille 12, cherché dans tous les scripts) : dix-sept suites et scripts comptaient encore un jour depuis l'instant, en temps universel, sous des écritures que la garde ne reconnaissait pas | corrigé : six jours nés de `new Date()` ou de `Date.now()` (`test-absence-equipe-e2e`, `test-avoir-et-non-payee-e2e`, `test-equipes-par-jour-e2e`, `test-le-client-s-est-trompe-e2e`, `test-planning-e2e`, `capture-reste-equipes.mts`) partent de `jourDuPatron` ; deux lecteurs à soi en UTC (`jourIso` de `test-apprentie-ecole-e2e`, `jour` de `test-acces-comptable`, qui passait à la règle un autre lecteur que l'écran) laissent la place à `jourIso` ; un instant passé en paramètre (`creer-chantiers-test-trajets.mts`) et un horodatage de commit (`compter-heures.mjs`) se lisent par `jourIso` ; vingt fenêtres `versJourIso(ajouterJours(maintenant, n))` de sept fichiers deviennent `jourDuPatron(-n)`. La garde suit désormais la variable née de l'instant jusqu'à sa coupe, compte les coupes des scripts une à une comme celles de `src`, et refuse dans les scripts une fenêtre partie de l'instant | `scripts/test-jour-du-patron.ts` (rouge avant : 3 échecs, ces dix-sept fichiers nommés) ; `test-acces-comptable` 22 sur 22 ; `compter-heures.mjs` rend la même sortie qu'avant ; les suites navigateur touchées rejouées (les chiffres des contrôles) |
 | trouvé par la passe navigateur : `test-travaux-a-faire-e2e` prenait un chantier dont le devis ne porte que la main d'œuvre, et attendait « 2 travai… » quand l'écran dit « 2 travaux » | la suite était mal posée : le chantier se choisit par la règle de l'écran (`tachesDuDevis` sur le dernier devis envoyé), et le compte attendu passe par `nombreAccorde` | `scripts/test-travaux-a-faire-e2e.ts` ; rejouée seule : 13 cas verts |
 | trouvé par les suites de la réouverture : « Quatre sacs de ciment » sorti à un sac | le test était mal posé : il dictait les sacs comme une ligne de travail, qui porte sa propre quantité (« 1 » au forfait), quand la dictée les range dans le matériel, compté par son libellé (`brouillon-service.ts:234`). Le cas passe par le matériel, vu rouge sur le code d'avant (l'ancienne `quantiteDictee` ne connaissait que deux et trois) ; le repli sur le libellé d'une ligne de travail n'était jamais atteint (toute ligne proposée porte sa quantité en chiffres) : retiré | `src/server/chiffrage/proposition-prix.ts:1710` ; `test-main-oeuvre-dictee-db`, et les huit autres suites de la proposition de prix |
+| trouvé par la batterie : sur l'écran Prix, une case quittée enregistrait l'état du dernier rendu, qui peut avoir une frappe de retard (`onBlur={valider}`, venu du lot du prix négatif) | corrigé : `valider` reçoit la valeur que porte le champ, à la sortie et à Entrée ; la fiche du mode d'emploi suit le code | `src/app/reglages/prix/GrillesPrixClient.tsx:585` ; `test-valeur-du-champ` et `test-mode-emploi`, rouges dans la batterie, verts après |
 
 ### Ce que la correction a supprimé
 
@@ -119,6 +120,8 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
     `const aujourdHui = new Date()` de `test-date-lointaine-e2e` ; l'import de
     `versJourIso` et `ajouterJours` dans six fichiers qui ne s'en servaient
     plus.
+- À l'écran Prix, la lecture de l'état `saisie` à la sortie de la case
+  (`valider()` sans argument).
 
 ### Fait autrement que demandé, ou refusé
 
@@ -205,6 +208,8 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   refusé par la base en erreur, au lieu de l'enregistrer : son espace applique
   la migration au même allumage que le code, la fenêtre est celle d'un
   redémarrage.
+- La seconde batterie entière, après la correction de l'écran Prix : lui,
+  son « oui » (`verifier-ce-qui-a-bouge` refuse le rattrapage au niveau 3).
 
 ## La demande
 
@@ -229,7 +234,7 @@ Puis, avant la batterie :
 | suites base et unitaires qui importent un module touché | `grep -lE "lib/(montant-ecrivable\|reduction-devis\|achat-tva\|feuille-main-oeuvre\|contrats-entretien)\|termines/tva/actions\|devis-complet/(ChampsDuDevis\|actions)\|travaux-supplementaires\|repositories/(achats-tva\|lignes-prix\|factures\|contrats-entretien)\|chiffrage/main-oeuvre-choisie" scripts/*.ts \| grep -v -- "-e2e\." \| wc -l` (les modules du lot, et les dépôts qui lisent par eux ; `grep` et non `git grep`, qui ne voit pas la suite neuve du lot), puis, après la revue, `grep -lE "montant-ecrivable\|chiffre-saisi\|contrats-entretien\|feuille-main-oeuvre\|lire-ticket\|main-oeuvre-choisie\|contrat-pdf\|lignes-prix\|achat-tva\|informations/actions\|reduction-devis\|ajouter_ligne_prix" scripts/*.ts \| grep -v -- "-e2e" \| wc -l` | 138, puis 123 ; ensemble 152, dont 5 aides : 147 suites, toutes jouées, plus `test-ligne-ouverte-devis` et `test-ligne-ouverte-facture` (elles y passent par `ligne-ouverte-devis.ts`) : 149 |
 | suites navigateur qui ouvrent un écran touché | `grep -lE 'devis-complet\|travaux-supplementaires\|/contrat\|termines/tva\|/prix\b\|/prix\?\|/prix`\|mo-quantite\|mo-partenaires\|Remplir la facture\|ajouter-travaux-supplementaires' scripts/*-e2e.ts \| wc -l` | 132 ; 45 rejouées à part (la liste ci-dessous), toutes dans la batterie |
 | pluriels écrits en JSX sur un compte de liste | `git grep -nE '[^$]\{[^{}]*\.length[^{}]*\} [a-zà-ü]+s\b' -- 'src/*.tsx' \| wc -l` | 11 après la correction (12 avant) : 3 écrans réels laissés à sa décision, 3 maquettes, 5 qui n'écrivent jamais « 1 …s » : un accord déjà écrit (`ImportTarifs.tsx:198`), un mot qui n'est pas un pluriel (« devis », « sous », un style), deux adresses au moins par construction (`ImporterTableau.tsx:599`) |
-| à la réouverture, fichiers touchés | `{ git diff --name-only eb2d1159a; git ls-files --others --exclude-standard; } \| sort -u \| wc -l` | 176, ce document et sa page compris |
+| à la réouverture, fichiers touchés | `{ git diff --name-only eb2d1159a; git ls-files --others --exclude-standard; } \| sort -u \| wc -l` | 176, ce document et sa page compris, mesuré avant la refusion de `main` (qui ajoute ses six fichiers de planche au compte) ; puis la correction de l'écran Prix : deux fichiers de `src`, et le document du lot du prix négatif avec sa page |
 | dates écrites par le navigateur (un jour et son mois) | `git grep -nE 'day: "numeric"\|dateStyle: "(long\|full\|medium)"' -- src ':!src/app/design' \| wc -l` | 19 sur `eb2d1159a`, 0 après |
 | tables des mois | `git grep -l '"février"' -- src ':!src/app/design' \| wc -l` | 11 sur `eb2d1159a`, 1 après (`jour.ts`) |
 | copies du quantième | `git grep -nE '=== ?1 \? "1er"' -- src ':!src/app/design' \| wc -l` | 10 sur `eb2d1159a`, 2 après (`jour.ts`, et « 1er trimestre » de `trimestre.ts`) |
@@ -246,6 +251,7 @@ Puis, avant la batterie :
 | suites base et unitaires qui importent un fichier touché depuis `eb2d1159a` (après la revue) | `for f in $({ git diff --name-only eb2d1159a -- src; git ls-files --others --exclude-standard -- src; }); do m=$(basename "${f%.*}"); [ "$m" = page ] \|\| [ "$m" = route ] && continue; grep -lE "/$m\"\|/$m'" scripts/test-*.ts; done \| sort -u \| grep -v -- -e2e.ts \| wc -l` | 193 |
 | instants coupés en temps universel dans `src` | `git grep -n "toISOString().slice(0, *10)" -- src \| wc -l` | 48 sur `eb2d1159a`, 34 après : chacune relue, toutes portent sur un jour déjà écrit (midi ou minuit en temps universel), et `test-jour-du-patron` les nomme une à une (`COUPES_D_UN_JOUR`) |
 | tables des mois abrégés | `git grep -nE '"janv\.?"' -- src \| wc -l` | 4 sur `eb2d1159a`, 1 après (`jour.ts`) |
+| suites qui lisent le code comme du texte, sans l'importer : l'angle mort de l'inventaire par les imports, où la batterie a trouvé ses deux rouges | `grep -lE "readFileSync\|readdirSync" scripts/test-*.ts \| grep -v -- "-e2e\.ts" \| wc -l` | 166 ; les 127 qui n'ouvrent pas de base (`grep -LE "DATABASE_URL\|withEntreprise\|from \"\.\./src/server/db\|postgres\|_base-de-test\|monterBase\|pool"` sur ces 166), rejouées après la correction : 127 vertes |
 | colonnes de taux en `numeric(5, 2)` | `git grep -nE "taux_tva.*numeric\(5, ?2\)" -- drizzle` | 8 ; les taux de ligne passent par `tauxTvaValide`, borné par la même constante |
 
 Les 45 suites navigateur rejouées à part : le devis (`devis-a-la-main`,
@@ -325,6 +331,7 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
 | le « et » d'un nombre protégé du découpage (`analyse-demande.ts`) | `git grep -n "SEPARATEURS" -- src/server/orchestrateur` : la seule coupe des dictées | `git grep -n "analyserDemandeTexte(" -- src \| grep -v "export function" \| wc -l` : 3 | `test-analyse-dictee` ; au navigateur `test-devis-depuis-dictee-e2e`, `test-informations-e2e`, `test-anneau-dictee-e2e` |
 | « - 5 » refusé par `quantiteLue` | `git grep -n "valeur <= 0" -- src/lib/prestation-structuree.ts` : 2, `quantiteLue` et la lecture des nombres d'une phrase (`:304`), qui refusent toutes deux zéro et les négatifs | `git grep -n "quantiteLue(" -- src \| grep -v "export function" \| wc -l` : 6 | `test-prestation-structuree`, `test-prestation-structuree-db` |
 | la garde du jour du patron étendue aux scripts, et dix-sept suites et scripts qui en sortent | `npx tsx scripts/test-jour-du-patron.ts` : 0 échec | `grep -rlE "jourDuPatron\(" scripts \| wc -l` : 36 fichiers | `test-jour-du-patron`, `test-acces-comptable`, et au navigateur les dix suites touchées (les chiffres des contrôles) |
+| `valider(valeur)` de la case de l'écran Prix | `npx tsx scripts/test-valeur-du-champ.ts`, qui lit tout `src` : 1 avant, 0 après | `grep -n "valider(" src/app/reglages/prix/GrillesPrixClient.tsx` : la sortie, Entrée et « Fermer » (les autres `valider` du fichier sont ceux des formulaires d'ajout) ; la fiche `reglages-prix-case` (`grep -rn "reglages-prix-case" src`) | `test-valeur-du-champ`, `test-mode-emploi` (39 sur 39) ; au navigateur `test-prix-negatif-partout-e2e`, `test-cases-reglables-e2e`, `test-grille-prix-e2e`, `test-case-du-prix-e2e`, `test-prix-e2e`, `test-retours-reglages-e2e`, `test-aucune-barre-de-defilement-e2e`, `test-rien-de-recouvert-e2e` : 8 sur 8 |
 
 ## Les chiffres des contrôles
 
@@ -389,8 +396,20 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
   `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`,
   `test-couches`, `test-aucun-tiret` verts ; `garde-doublons` rend `{}` ;
   `verifier-memoire` vert (8 fichiers).
-- La batterie entière (`npm run verifier:avant-livraison`) : à jouer, sur son
-  « oui » de la demande.
+- La batterie entière (`npm run verifier:avant-livraison`), jouée sur
+  `e4ee40849` (le lot, `main` refusionné) : 260 sur 260 suites navigateur, la
+  connexion derrière un proxy verte ; une étape rouge, les suites base :
+  `test-valeur-du-champ` et `test-mode-emploi`, un seul défaut (le point
+  « trouvé par la batterie »).
+- Après sa correction, rejoués seuls : les deux verts (`test-mode-emploi` 39
+  sur 39) ; les huit suites navigateur de l'écran Prix, 7 sur 8, puis
+  `test-rien-de-recouvert-e2e` rejouée seule, verte. Son serveur était tombé
+  (`ERR_CONNECTION_REFUSED`) pendant que je jouais à côté les 127 suites qui
+  lisent le code, dont certaines manient le port 3000 : cause probable, une
+  passe jouée en parallèle. Les 127 : vertes ; `npx tsc --noEmit` 0, le lint
+  vert.
+- `npx tsx scripts/verifier-ce-qui-a-bouge.ts` refuse le rattrapage : le lot
+  est de niveau 3, la batterie entière est exigée. Elle attend son « oui ».
 
 ## Les écrans regardés
 

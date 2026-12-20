@@ -577,9 +577,13 @@ function FormulaireCase({
   const telleQuePosee = posee ? String(Number(posee.prix)).replace(".", ",") : "";
   const [saisie, setSaisie] = useState(telleQuePosee);
   const [refus, setRefus] = useState<string | null>(null);
-  /** Pose ce qui est tapé ; refusé, le champ reprend le prix de la case et la phrase le dit. */
-  function valider(): boolean {
-    const raison = onPoser(saisie);
+  /**
+   * Pose ce que le champ porte ; refusé, le champ reprend le prix de la case et
+   * la phrase le dit. La valeur vient de l'appelant : à la sortie du champ,
+   * l'état du dernier rendu peut avoir une frappe de retard (`test-valeur-du-champ`).
+   */
+  function valider(valeur: string): boolean {
+    const raison = onPoser(valeur);
     setRefus(raison);
     if (raison !== null) setSaisie(telleQuePosee);
     return raison === null;
@@ -607,9 +611,9 @@ function FormulaireCase({
             value={saisie}
             aria-label={`${contexte}, ${libelle}`}
             onChange={(e) => setSaisie(e.target.value)}
-            onBlur={valider}
+            onBlur={(e) => valider(e.currentTarget.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && valider()) onFermer();
+              if (e.key === "Enter" && valider(e.currentTarget.value)) onFermer();
             }}
             className={`${champ} pr-[34px] text-right tabular-nums`}
             style={styleChamp}
@@ -651,7 +655,7 @@ function FormulaireCase({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            if (valider()) onFermer();
+            if (valider(saisie)) onFermer();
           }}
           className="min-h-[52px] text-[16px] font-semibold"
           style={{ color: colors.rust }}
