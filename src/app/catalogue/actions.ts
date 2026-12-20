@@ -4,6 +4,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { ajouterMot, creerEntree, ecarterMot, retirerMot, type Famille } from "@/server/repositories/mots-catalogue";
 import { phraseDuRefus } from "@/lib/mots-catalogue";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Les gestes de l'écran « Catalogue » — arrangement B, choisi le 17 août 2026.
@@ -23,6 +24,7 @@ export async function ajouterMotAction(famille: Famille, entreeId: string, mot: 
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "ajouter un mot au catalogue");
   const resultat = await ajouterMot(ctx, { famille, entreeId, mot });
+  if (resultat.ok) declarerLEcriture();
   return resultat.ok
     ? { ok: true as const, mot: resultat.mot }
     : { ok: false as const, phrase: phraseDuRefus(resultat.refus) };
@@ -32,6 +34,7 @@ export async function creerEntreeAction(famille: Famille, nom: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "créer une entrée de catalogue");
   const resultat = await creerEntree(ctx, { famille, nom });
+  if (resultat.ok) declarerLEcriture();
   return resultat.ok
     ? { ok: true as const, mot: resultat.mot }
     : { ok: false as const, phrase: phraseDuRefus(resultat.refus) };
@@ -48,7 +51,9 @@ export async function creerEntreeAction(famille: Famille, nom: string) {
 export async function retirerMotAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "retirer un mot du catalogue");
-  return retirerMot(ctx, id);
+  const retire = await retirerMot(ctx, id);
+  declarerLEcriture();
+  return retire;
 }
 
 /**
@@ -62,6 +67,7 @@ export async function retenirMotProposeAction(entreeId: string, mot: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "retenir un mot proposé");
   const resultat = await ajouterMot(ctx, { famille: "prestation", entreeId, mot });
+  if (resultat.ok) declarerLEcriture();
   return resultat.ok
     ? { ok: true as const, mot: resultat.mot }
     : { ok: false as const, phrase: phraseDuRefus(resultat.refus) };
@@ -76,5 +82,7 @@ export async function retenirMotProposeAction(entreeId: string, mot: string) {
 export async function ecarterMotAction(mot: string) {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "écarter un mot proposé");
-  return ecarterMot(ctx, { famille: "prestation", mot });
+  const ecarte = await ecarterMot(ctx, { famille: "prestation", mot });
+  declarerLEcriture();
+  return ecarte;
 }

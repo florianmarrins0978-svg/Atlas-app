@@ -6,6 +6,8 @@ import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import {
   calculerAvoir,
   motifDeLAvoir,
@@ -44,6 +46,7 @@ export default function AvoirClient({
   const [sur, setSur] = useState<"tout" | "ligne">("tout");
   const [ligneId, setLigneId] = useState<string | null>(null);
   const [montant, setMontant] = useState("");
+  const [refusDuMontant, setRefusDuMontant] = useState<string | null>(null);
   const [caseActive, setCaseActive] = useState(false);
   const [choixMotif, setChoixMotif] = useState<Choix>("geste");
   const [motifEcrit, setMotifEcrit] = useState("");
@@ -60,10 +63,30 @@ export default function AvoirClient({
       : { portee: sur === "ligne" ? ligneId : null, montantTtc: montant, motif: motifDeLAvoir(choixMotif, motifEcrit) };
   const calcul = demande ? calculerAvoir(facture, dejaFaits, demande) : null;
   const nouveau = calcul?.ok ? ttcApresAvoirs(facture.totalTtc, [...dejaFaits, calcul.avoir]) : ttcActuel;
+  // **Sa réponse du 18 décembre 2026 :** *« Oui un nombre négatif ne doit pas
+  // passer »*. Le montant qui ne s'écrit pas (« -50 ») se dit quand la case
+  // est quittée, et la case reprend ce qu'elle portait (`useCaseQuiRefuse`) :
+  // pendant la frappe, « 1 500 » passe par « 1 5 ».
+  const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireUnMontantTape, dire: setRefusDuMontant });
+  // Un autre choix (la portée, la ligne, le motif) fait de son refus le dernier
+  // dit : la phrase du montant, qui le cachait, s'en va.
+  function autreChoix<T>(poser: (v: T) => void) {
+    return (v: T) => {
+      setRefusDuMontant(null);
+      poser(v);
+    };
+  }
   // Le refus ne se montre qu'une fois qu'il a commencé à écrire : un écran qui
   // gronde avant le premier chiffre fait douter de lui.
   const refus =
-    montant.trim() === "" ? null : demande === null ? "Touchez la ligne sur laquelle porte l'avoir." : calcul?.ok ? null : (calcul?.refus ?? null);
+    refusDuMontant ??
+    (montant.trim() === "" || !lireUnMontantTape(montant).ok
+      ? null
+      : demande === null
+        ? "Touchez la ligne sur laquelle porte l'avoir."
+        : calcul?.ok
+          ? null
+          : (calcul?.refus ?? null));
 
   async function valider() {
     if (!demande || !calcul?.ok || enCours) return;
@@ -87,13 +110,13 @@ export default function AvoirClient({
       <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Sur" data-atlas="avoir-portee">
         <CarteAChoisir
           pris={sur === "tout"}
-          onChoix={() => setSur("tout")}
+          onChoix={() => autreChoix(setSur)("tout")}
           icone="facture"
           titre="Toute la facture"
           detail={`${enEuros(ttcActuel)} TTC`}
           repere="avoir-sur-tout"
         />
-        <CarteAChoisir pris={sur === "ligne"} onChoix={() => setSur("ligne")} icone="liste" titre="Une ligne" detail="Vous la choisissez" repere="avoir-sur-ligne" />
+        <CarteAChoisir pris={sur === "ligne"} onChoix={() => autreChoix(setSur)("ligne")} icone="liste" titre="Une ligne" detail="Vous la choisissez" repere="avoir-sur-ligne" />
       </div>
       {sur === "ligne" && (
         <div className="mt-2 rounded-[6px] px-3.5 py-1" style={{ backgroundColor: colors.card }} role="group" aria-label="La ligne">
@@ -104,7 +127,7 @@ export default function AvoirClient({
                 key={l.id}
                 type="button"
                 aria-pressed={prise}
-                onClick={() => setLigneId(l.id)}
+                onClick={() => autreChoix(setLigneId)(l.id)}
                 data-atlas="avoir-ligne"
                 className="flex min-h-[56px] w-full items-center gap-3 px-1 py-2 text-left text-[16px]"
                 style={{ color: colors.ink, boxShadow: i > 0 ? `inset 0 1px 0 ${colors.lineSoft}` : undefined }}
@@ -133,10 +156,15 @@ export default function AvoirClient({
           autoComplete="off"
           placeholder="0,00"
           aria-label="Montant de l'avoir, TTC, en euros"
-          value={montant}
-          onChange={(e) => setMontant(e.target.value)}
-          onFocus={() => setCaseActive(true)}
-          onBlur={() => setCaseActive(false)}
+          {...caseMontant.caseProps}
+          onFocus={() => {
+            caseMontant.caseProps.onFocus();
+            setCaseActive(true);
+          }}
+          onBlur={(e) => {
+            setCaseActive(false);
+            caseMontant.caseProps.onBlur(e);
+          }}
           className="h-full min-w-0 flex-1 border-0 bg-transparent text-right outline-none"
           style={{ fontFamily: font.display, fontSize: 40, lineHeight: "68px", color: colors.ink, fontVariantNumeric: "tabular-nums lining-nums" }}
           data-atlas="avoir-montant"
@@ -163,7 +191,7 @@ export default function AvoirClient({
       )}
 
       <Rubrique>Pourquoi</Rubrique>
-      <ChoixDuMotif choix={choixMotif} ecrit={motifEcrit} onChoix={setChoixMotif} onEcrit={setMotifEcrit} />
+      <ChoixDuMotif choix={choixMotif} ecrit={motifEcrit} onChoix={autreChoix(setChoixMotif)} onEcrit={autreChoix(setMotifEcrit)} />
 
       <ActionBas>
         {erreur && (
@@ -171,7 +199,7 @@ export default function AvoirClient({
             {erreur}
           </p>
         )}
-        <PrimaryButton onClick={valider} disabled={!calcul?.ok || enCours} repere="avoir-valider" pleineLargeur>
+        <PrimaryButton onClick={valider} disabled={!calcul?.ok || enCours || caseMontant.vientDeRefuser} repere="avoir-valider" pleineLargeur>
           {"Faire l'avoir"}
         </PrimaryButton>
       </ActionBas>

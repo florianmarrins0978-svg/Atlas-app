@@ -3,7 +3,8 @@
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { variableDeLEtat } from "@/lib/couleurs-planning";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
-import { grilleDuMois, moisDecale, JOURS_COURTS, MOIS_LONGS, type CaseMois } from "@/lib/mois";
+import { grilleDuMois, moisDecale, JOURS_COURTS, type CaseMois } from "@/lib/mois";
+import { jourEtMois, moisEnTitre } from "@/lib/jour";
 import { etatDemi, MOT_ETAT, partDeLaBarre, type EtatDemi } from "@/lib/planning-jour";
 import { axeDuGeste, pasDuGlissement, type AxeDuGeste } from "@/lib/glissement";
 import type { JourIso } from "@/lib/disponibilites";
@@ -467,7 +468,7 @@ export default function MoisCharge({
             style={{ color: colors.ink, fontFamily: font.display, fontVariantNumeric: "lining-nums" }}
           >
             {/* Capitale au mois, comme un titre — sa planche du 25 octobre 2026. */}
-            {MOIS_LONGS[moisEcrit.mois].charAt(0).toLocaleUpperCase("fr") + MOIS_LONGS[moisEcrit.mois].slice(1)} {moisEcrit.annee}
+            {moisEnTitre(moisEcrit)}
           </b>
         </div>
         <Fleche
@@ -653,7 +654,7 @@ function caseDuJour(
               // **L'état reste ANNONCÉ, même s'il ne s'écrit plus.** La planche
               // a retiré les mots de la case — c'est la couleur qui parle —,
               // mais une couleur ne se lit pas à voix haute.
-              aria-label={`${c.numero} ${MOIS_LONGS[mois]}${ferie ? `, férié, ${ferie}` : ""}${
+              aria-label={`${jourEtMois(c.jour)}${ferie ? `, férié, ${ferie}` : ""}${
                 ecole.length ? `, ${quiEstALEcole(ecole.map((a) => a.nom))}` : ""
               }, matin : ${ditLaBarre(
                 occupationDe(c.jour, "matin")

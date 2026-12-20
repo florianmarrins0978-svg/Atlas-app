@@ -34,7 +34,9 @@
 
 import { lancerNavigateur } from "./e2e-browser";
 import assert from "node:assert/strict";
+import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 
 const BASE = ADRESSE;
 
@@ -56,6 +58,29 @@ async function cas(nom: string, fn: () => Promise<void>) {
 async function main() {
   console.log("=== La poignée referme la feuille ===\n");
 
+  // **UN SALARIÉ, POSÉ ICI ET RENDU À LA FIN.**
+  //
+  // Trouvé le 20 décembre 2026 : jouée seule, juste après l'amorçage, cette
+  // suite rougissait. Le jeu de démonstration compte zéro salarié, et depuis le
+  // 15 août 2026 l'écran remplace alors « + Noter une absence » par « Seul, une
+  // absence fermerait l'entreprise » (`AbsencesEquipe.tsx`). Dans la batterie
+  // elle passait quand même, parce que des suites jouées avant elle laissaient
+  // un ou deux salariés derrière elles : un vert prêté par l'ordre alphabétique
+  // (`_effectif-e2e.ts`).
+  const rendre = await poserEffectif(pool, await entrepriseDeDemonstration(pool), { salaries: 1 });
+
+  try {
+    await eprouverLaPoignee();
+  } finally {
+    await rendre();
+    await pool.end();
+  }
+
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} Poignée — ${echecs} échec(s).`);
+  process.exit(echecs === 0 ? 0 : 1);
+}
+
+async function eprouverLaPoignee() {
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext();
   const page = await contexte.newPage();
@@ -66,10 +91,10 @@ async function main() {
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`);
 
-  // **Aucun décor à fabriquer** : « Noter une absence » est toujours là, sur un
-  // écran de réglages qui ne dépend d'aucune donnée. La version d'avant posait
-  // un chantier en base pour atteindre « Y aller » — deux minutes de montage
-  // pour n'apprendre rien de plus sur la poignée.
+  // **Un seul réglage à poser, aucun chantier** : « Noter une absence » vit sur
+  // un écran de réglages, dès qu'il y a un salarié (posé dans `main`). La
+  // version d'avant posait un chantier en base pour atteindre « Y aller » :
+  // deux minutes de montage pour n'apprendre rien de plus sur la poignée.
   async function ouvrirLaFeuille() {
     await page.goto(`${BASE}/reglages/equipe`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("text=+ Noter une absence", { timeout: 30_000 });
@@ -133,9 +158,6 @@ async function main() {
 
   await contexte.close();
   await navigateur.close();
-
-  console.log(`\n${echecs === 0 ? "✅" : "❌"} Poignée — ${echecs} échec(s).`);
-  process.exit(echecs === 0 ? 0 : 1);
 }
 
 main().catch((e) => {

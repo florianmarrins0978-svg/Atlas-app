@@ -2,14 +2,13 @@ import { after } from "next/server";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
-import { jourIso, jourLisible } from "@/lib/jour";
+import { duJourAuJour, jourEtMois, jourIso, jourLisible, moisEtAnnee } from "@/lib/jour";
 import {
   categorieDeLaLigne,
   checkUp,
   debutCouvert,
   debutDesTickets,
   etatDeLaPeriode,
-  jourEnMots,
   libelleDansLeDossier,
   libellePeriode,
   resumerPeriodes,
@@ -39,10 +38,11 @@ import { carteDeLaLigne, facturesAffichees, type ARegarder } from "./a-regarder"
 import { garderLaPage } from "@/server/garde-page";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { MAX_SALARIES } from "@/lib/equipes";
-import { moisDuJour, nomDuMois } from "@/lib/jours-travailles";
+import { moisDuJour } from "@/lib/jours-travailles";
 import { estProprietaire } from "@/server/autorisation";
 import { accesDeLEntreprise } from "@/server/repositories/acces-comptables";
 import { porteDuComptable } from "@/lib/acces-comptable";
+import { enCapitale } from "@/lib/capitale";
 
 export const dynamic = "force-dynamic";
 
@@ -92,8 +92,8 @@ export default async function PageDossierEnCours() {
   const votreComptable = patron ? porteDuComptable((await accesDeLEntreprise(ctx)).personnes) : null;
   // La ligne des jours travaillés : un artisan seul n'a personne à compter.
   const salaries = Math.min(MAX_SALARIES, entreprise?.nombreSalaries ?? 0);
-  const mois = nomDuMois(moisDuJour(jourIso(maintenant))).split(" ")[0];
-  const joursTravailles = salaries > 0 ? `${mois.charAt(0).toUpperCase() + mois.slice(1)}, ${salaries} ${salaries > 1 ? "salariés" : "salarié"}` : null;
+  const mois = moisEtAnnee(moisDuJour(jourIso(maintenant))).split(" ")[0];
+  const joursTravailles = salaries > 0 ? `${enCapitale(mois)}, ${salaries} ${salaries > 1 ? "salariés" : "salarié"}` : null;
 
   // **Une seule façon de lire une ligne et de dire une période**, pour le dossier
   // comme pour l'année : deux écritures finiraient par compter autrement.
@@ -134,12 +134,12 @@ export default async function PageDossierEnCours() {
   const totalDossier = totauxDuReleve(lignes);
   const totalAnnee = totauxDuReleve(lignesAnnee);
   const vueAnnee = {
-    titre: toutLAnnee ? "Depuis le 1ᵉʳ janvier" : `Depuis le ${jourEnMots(debutAnnee)}`,
+    titre: toutLAnnee ? "Depuis le 1ᵉʳ janvier" : `Depuis le ${jourEtMois(debutAnnee)}`,
     sous: toutLAnnee ? `toute l’année ${annee}` : "la banque n’a rien donné avant",
     sorties: totalSigne(totalAnnee.sorties, "sortie"),
     entrees: totalSigne(totalAnnee.entrees, "entree"),
     periodes: [
-      ...resumerPeriodes(ligneAnnee, "annee").map((r) => enPeriode(r, `${annee}, du ${jourEnMots(debutAnnee)} au ${jourEnMots(au)}`, false)),
+      ...resumerPeriodes(ligneAnnee, "annee").map((r) => enPeriode(r, `${annee}, ${duJourAuJour(debutAnnee, au)}`, false)),
       // Les mois dans l'ordre du calendrier, janvier d'abord, comme sur sa planche.
       ...resumerPeriodes(ligneAnnee, "mois")
         .reverse()

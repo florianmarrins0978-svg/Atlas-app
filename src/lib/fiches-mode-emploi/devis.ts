@@ -231,9 +231,9 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     intitule: "Demander un acompte sur le devis",
     motsCles: ["acompte", "avance", "arrhes", "paiement", "echeance", "pourcentage", "commande", "commencer"],
     geste: "Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire.",
-    reserve: "Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Le bouton disparaît quand il n'y a plus d'acompte à poser.",
+    reserve: "Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Après le troisième, vous écrivez quand il est versé, par exemple « à la pose des fenêtres ». Le bouton disparaît quand le devis est réglé en entier.",
     source: DC,
-    preuves: ['libelle="Ajouter un acompte"', "Ajouter l’acompte", "momentAcompte(acompteAProposer.rang)"],
+    preuves: ['libelle="Ajouter un acompte"', "Ajouter l’acompte", "momentAcompte(acompteAProposer.rang)", 'exemple: "à la pose des fenêtres"'],
     ailleurs: [
       { source: "src/app/chantiers/[id]/devis-complet/LigneAcompte.tsx", preuves: ["Retirer l'acompte "] },
       { source: "src/lib/acomptes-devis.ts", preuves: ["Reste à régler après acompte"] },
@@ -369,7 +369,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     motsCles: ["deux", "dates", "choix", "seconde", "deuxieme", "proposition", "alternative"],
     geste: "Allumez « Vous proposez deux dates », puis touchez le premier jour de la deuxième proposition.",
     source: ENVOI,
-    preuves: ["Vous proposez deux dates", "Touchez le premier jour de la 2e proposition"],
+    preuves: ["Vous proposez deux dates", "Touchez le premier jour de la ${rangDeLaProposition(1)}"],
   },
   {
     id: "devis-autre-date-client",
@@ -632,7 +632,10 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
       "La ligne tombe et « Annuler » reste six secondes en bas de l'écran.",
     reserve: "Un devis déjà parti chez le client ne se modifie plus : il faut le reprendre (voir « Corriger un devis envoyé »).",
     source: "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx",
-    preuves: ['data-atlas="croix-ligne"', "useRetraits"],
+    // La croix vit dans `CroixDeLaLigne` depuis le 17 décembre 2026 : la
+    // facture monte la même.
+    preuves: ["<CroixDeLaLigne", "useRetraits"],
+    ailleurs: [{ source: "src/components/atlas/CroixDeLaLigne.tsx", preuves: ['data-atlas="croix-ligne"'] }],
   },
   {
     id: "devis-remise",
@@ -721,7 +724,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
       "A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme.",
     reserve:
       "Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. " +
-      "Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.",
+      "Le même bandeau sert sur la facture, dans « Modifier la facture » et « Remplir la facture ». Pas sur un devis parti.",
     source: "src/app/chantiers/[id]/devis-complet/BandeauMiseEnForme.tsx",
     preuves: [
       'aria-label="Mise en forme"',
@@ -910,7 +913,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
   {
     id: "devis-franchise",
     ecran: "Devis",
-    ou: "un chantier, écran Devis ou Travaux en plus, sous le Total HT",
+    ou: "un chantier, écran Devis ou Modifier la facture, sous le Total HT",
     intitule: "Pourquoi mon devis ou ma facture n'a pas de TVA",
     motsCles: ["tva", "non", "applicable", "293", "cgi", "cibs", "franchise", "disparu", "absente", "total"],
     geste:

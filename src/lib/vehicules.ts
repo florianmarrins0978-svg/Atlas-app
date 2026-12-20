@@ -16,7 +16,7 @@
  * des contrôles, pas à remplacer les papiers de la boîte à gants.
  */
 
-import { jourEtMois } from "./jour";
+import { estUnJourValide, jourEtMois, joursEntre } from "./jour";
 
 export type NatureDocumentVehicule = "carte_grise" | "assurance" | "controle_technique";
 
@@ -150,11 +150,6 @@ export function memePlaque(a: string, b: string): boolean {
 
 // ─── UNE CASE CORRIGÉE À LA MAIN ────────────────────────────────────────────
 
-/** Un jour qui existe : « 2026-02-31 » a la forme, il n'existe pas. */
-export function estJourReel(iso: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso;
-}
-
 /**
  * Ce qu'une case tapée à la main devient, ou pourquoi elle se refuse.
  *
@@ -174,7 +169,7 @@ export function valeurDuChamp(
   }
   if (texte === "") return { ok: true, valeur: null };
   if ((CHAMPS_DATE as readonly string[]).includes(champ)) {
-    return estJourReel(texte) ? { ok: true, valeur: texte } : { ok: false, raison: "Cette date n’existe pas." };
+    return estUnJourValide(texte) ? { ok: true, valeur: texte } : { ok: false, raison: "Cette date n’existe pas." };
   }
   if (champ === "ptacKg") {
     const kg = Number(texte.replace(/[^\d]/g, ""));
@@ -316,10 +311,6 @@ export const NOM_CONTROLE: Record<ControleVehicule, string> = {
 
 export type Echeance = { ton: "calme" | "proche" | "depasse"; texte: string; joursRestants: number };
 
-function joursEntre(de: string, a: string): number {
-  return Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
-}
-
 /**
  * Où en est une date limite, ou `null` s'il est trop tôt pour en parler.
  *
@@ -327,7 +318,7 @@ function joursEntre(de: string, a: string): number {
  * procès-verbal qui la pose vient d'arriver.
  */
 export function echeance(dateLimite: string | null, jour: string, toujours = false): Echeance | null {
-  if (!dateLimite || !estJourReel(dateLimite)) return null;
+  if (!dateLimite || !estUnJourValide(dateLimite)) return null;
   const reste = joursEntre(jour, dateLimite);
   if (reste > RAPPEL_AVANT_JOURS && !toujours) return null;
   if (reste < 0) {

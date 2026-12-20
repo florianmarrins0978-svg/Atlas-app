@@ -146,7 +146,7 @@ export default function ConditionsClient({
         </Reglage>
 
         <Reglage
-          nom="Acompte à la commande"
+          nom="Acompte"
           dit="Écrit sous le total du devis"
           allume={c.acomptePourcent !== null}
           onBascule={(v) => enregistrer({ acomptePourcent: v ? 30 : null })}

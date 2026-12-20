@@ -33,6 +33,7 @@ import {
   marquerRappelVu,
 } from "../src/server/repositories/rappels";
 import { RAPPELS_PAR_DEFAUT } from "../src/lib/rappels";
+import { jourIso } from "../src/lib/jour";
 import { terminerChantier, emettreFacture } from "../src/server/repositories/factures";
 import { noterPaiement } from "../src/server/repositories/paiements-facture";
 import { declarerNonPayee } from "../src/server/repositories/factures-non-payees";
@@ -88,9 +89,7 @@ async function devisPartiIlYA(ctx: Ctx, nom: string, jours: number, joursAvantEx
   const partiLe = ilYA(jours);
   // Une date de chantier proposée bien après l'envoi : c'est elle qui fixe la
   // fenêtre du client, donc l'expiration du lien.
-  const dansTroisMois = new Date(partiLe.getTime() + 90 * 24 * 3600 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  const dansTroisMois = jourIso(new Date(partiLe.getTime() + 90 * 24 * 3600 * 1000));
   const envoi = await creerEnvoi(
     ctx,
     {

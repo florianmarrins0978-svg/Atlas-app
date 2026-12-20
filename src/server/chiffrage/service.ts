@@ -4,7 +4,8 @@ import { getChantier } from "../repositories/chantiers";
 import { getOuCreerParametresChiffrage } from "../repositories/parametres-chiffrage";
 import { listerHistoriquePrix } from "../repositories/historique-prix";
 import { rechercherCartes } from "../repositories/mots-catalogue";
-import { parseNombreFrancais } from "./parse";
+import { nombreDicte } from "../../lib/prestation-structuree";
+import { joursDictes } from "../../lib/disponibilites";
 import { calculerVariantes } from "./moteur";
 import type { ChiffrageAvecVariantes } from "./types";
 
@@ -22,8 +23,8 @@ export async function chiffrerChantier(
 
   const parametres = await getOuCreerParametresChiffrage(ctx);
 
-  const joursEstimes = parseNombreFrancais(chantier.dureePrevue);
-  const nombreOuvriers = parseNombreFrancais(chantier.tailleEquipe);
+  const joursEstimes = joursDictes(chantier.dureePrevue);
+  const nombreOuvriers = nombreDicte(chantier.tailleEquipe);
   // Simplification volontaire (MVP) : un chef d'équipe est compté dès que
   // l'équipe annoncée dépasse une seule personne.
   const aUnChefEquipe = (nombreOuvriers ?? 0) > 1;

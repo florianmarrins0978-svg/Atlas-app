@@ -66,7 +66,7 @@ async function main() {
       assert.equal(l.etat, "normal");
       assert.equal(l.valeur, "42");
       assert.match(l.texte, /Crédits IA du mois/);
-      assert.match(l.texte, /Repart à zéro le 1er \S+\./);
+      assert.match(l.texte, /Repart à zéro le 1ᵉʳ \S+\./);
       assert.doesNotMatch(l.texte, /€/, "LA BARRE MONTRE DES EUROS");
     });
 

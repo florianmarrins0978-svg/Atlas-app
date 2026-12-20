@@ -30,8 +30,8 @@ import { ADRESSE } from "./_adresse";
 //      un refus sur un mauvais mot de passe ne prouverait rien ;
 //   2. **et la connexion normale marche toujours.** Sans ce second contrôle, on
 //      aurait pu tout fermer et croire l'application sûre alors qu'elle serait
-//      simplement inutilisable — c'est la faute que `CLAUDE.md` §2 bis nomme :
-//      « plus sûr » contre « ça marche encore » ne se tranche pas seul.
+//      simplement inutilisable : « plus sûr » contre « ça marche encore » ne se
+//      tranche pas seul.
 //
 // **Elle a été VUE ROUGE avant d'être vue verte**, sur le code d'avant : le
 // rappel rendait 200 et un cookie de session. Un contrôle qui n'a jamais échoué

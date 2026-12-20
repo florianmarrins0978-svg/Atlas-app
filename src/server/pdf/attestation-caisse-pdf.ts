@@ -1,5 +1,5 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { ContenuAttestationCaisse } from "@/lib/attestation-caisse";

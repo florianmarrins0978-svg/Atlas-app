@@ -45,6 +45,7 @@ import Decimal from "decimal.js";
 import { montantEcrivable } from "../src/lib/montant-ecrivable";
 import { enMontant } from "../src/lib/euros";
 import { ligneAttendSonPrix, lignesEnAttenteDePrix, prixAEcrire } from "../src/lib/preparation-devis";
+import { casesRemisesSurLaBase, ligneEnCases } from "../src/lib/cases-de-ligne";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -81,7 +82,7 @@ function ancienneLecture(valeurDuChamp: string): string {
 function lectureActuelle(valeurDuChamp: string): string | null {
   const texte = valeurDuChamp.trim();
   if (texte === "") return "0.00";
-  const lu = montantEcrivable(texte);
+  const lu = montantEcrivable(texte, "sur une ligne");
   return lu.ok ? lu.montant : null;
 }
 
@@ -141,8 +142,44 @@ essai("ce qui n'est pas un montant est refusé, et nommé", () => {
   assert.equal(lectureActuelle("-40"), null);
   // Le refus doit NOMMER ce qu'il refuse : « cette modification n'a pas pu être
   // appliquée » envoie chercher une panne là où il s'agit d'une valeur.
-  const refus = montantEcrivable("1400,505");
+  const refus = montantEcrivable("1400,505", "sur une ligne");
   assert.ok(!refus.ok && refus.raison.includes("1400,505"), "le refus ne nomme pas le montant en cause");
+});
+
+// **Le négatif se dit comme sur le devis et la facture** (le défaut relevé le
+// 19 décembre 2026) : l'écran Prix disait « « -50 » n'est pas un montant. »,
+// comme d'un mot qui ne se lit pas. La lecture est désormais LA lecture d'un
+// nombre tapé (`lireLeNombreTape`), qui garde ici le refus de la troisième
+// décimale ; ce qu'elle lit en plus, elle le lit partout ailleurs.
+essai("le négatif se dit comme sur les lignes du devis, la troisième décimale reste refusée", () => {
+  const refus = montantEcrivable("-50", "sur une ligne");
+  assert.deepEqual(refus, { ok: false, raison: "Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix." });
+  assert.deepEqual(montantEcrivable("12,345", "sur une ligne"), { ok: false, raison: "« 12,345 » a plus de deux décimales : un euro n'en a que deux." });
+  assert.deepEqual(montantEcrivable("1.234,56", "sur une ligne"), { ok: true, montant: "1234.56" });
+  assert.deepEqual(montantEcrivable("50 HT", "sur une ligne"), { ok: true, montant: "50.00" });
+  assert.deepEqual(montantEcrivable("1 400,50", "sur une ligne"), { ok: true, montant: "1400.50" });
+  assert.deepEqual(montantEcrivable("abc", "sur une ligne"), { ok: false, raison: "« abc » n'est pas un montant." });
+  assert.deepEqual(montantEcrivable("1e3", "sur une ligne"), { ok: false, raison: "« 1e3 » n'est pas un montant." });
+  assert.deepEqual(montantEcrivable("100000000", "sur une ligne"), { ok: false, raison: "« 100000000 » dépasse ce qu'une ligne peut porter." });
+});
+
+// **Les décimales se comptent telles qu'il les a TAPÉES** (la revue des oublis
+// du 19 décembre 2026) : la lecture commune rend « 1.2 » pour « 1.200 », et le
+// refus de la troisième décimale, posé sur ce nombre relu, laissait « 1.200 »
+// s'écrire 1,20 € sans un mot. L'ancienne lecture stricte le refusait.
+essai("« 1.200 » et « 12,500 » restent refusés : trois décimales tapées", () => {
+  assert.deepEqual(montantEcrivable("1.200", "sur une ligne"), { ok: false, raison: "« 1.200 » a plus de deux décimales : un euro n'en a que deux." });
+  assert.deepEqual(montantEcrivable("12,500", "sur une ligne"), { ok: false, raison: "« 12,500 » a plus de deux décimales : un euro n'en a que deux." });
+  assert.deepEqual(montantEcrivable("12,50", "sur une ligne"), { ok: true, montant: "12.50" });
+  assert.deepEqual(montantEcrivable("1.234,56", "sur une ligne"), { ok: true, montant: "1234.56" });
+});
+
+// **L'assistant n'a pas de croix à proposer** (la revue des oublis du
+// 19 décembre 2026) : le montant qu'il propose se refuse sans renvoyer à une
+// croix qui n'est pas sous ses yeux.
+essai("le refus d'un montant hors d'une ligne ne parle pas de croix", () => {
+  assert.deepEqual(montantEcrivable("-50", "dans une case"), { ok: false, raison: "Un montant ne se tape pas en négatif." });
+  assert.deepEqual(montantEcrivable("-50", "sur une ligne"), { ok: false, raison: "Un montant ne se tape pas en négatif : retirez plutôt la ligne avec sa croix." });
 });
 
 console.log("");
@@ -286,6 +323,22 @@ essai("un prix posé s'écrit tel quel", () => {
   assert.equal(prixAEcrire("1200,50"), "1200,50");
   assert.equal(prixAEcrire("0,50"), "0,50", "un demi-euro n'est pas un zéro");
   assert.equal(prixAEcrire("-30"), "-30");
+});
+
+// **UNE SEULE ÉCRITURE DES CASES, POUR LE DEVIS ET LA FACTURE** (17 décembre
+// 2026). Après un refus, la case envoyée reprend ce que la base garde : sa
+// demande, *« Un prix négatif doit être refusé et pas affiché »*.
+essai("une ligne lue en base s'écrit comme ses cases : pas de point, pas de zéro", () => {
+  assert.deepEqual(ligneEnCases({ id: "a", quantite: "2.50", prixUnitaire: "0.00" }), { id: "a", quantite: "2,5", prixUnitaire: "" });
+  assert.deepEqual(ligneEnCases({ id: "b", quantite: "1.00", prixUnitaire: "1250.00" }), { id: "b", quantite: "1", prixUnitaire: "1250" });
+});
+
+essai("après un refus, SEULE la case envoyée reprend ce que la base garde", () => {
+  const ecran = { id: "a", quantite: "3", prixUnitaire: "-50" };
+  const base = { quantite: "1.00", prixUnitaire: "1250.00" };
+  assert.deepEqual(casesRemisesSurLaBase(ecran, { prixUnitaire: "-50" }, base), { id: "a", quantite: "3", prixUnitaire: "1250" });
+  assert.deepEqual(casesRemisesSurLaBase({ ...ecran, quantite: "-2" }, { quantite: "-2" }, base), { id: "a", quantite: "1", prixUnitaire: "-50" });
+  assert.deepEqual(casesRemisesSurLaBase(ecran, {}, base), ecran, "une case qu'on n'a pas envoyée ne bouge pas");
 });
 
 // **L'ANCIEN COMPORTEMENT, REJOUÉ** — un contrôle qui n'a jamais échoué ne

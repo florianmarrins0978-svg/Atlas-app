@@ -154,7 +154,7 @@ export function construireLeGraphe(racine) {
       continue;
     }
     sources.set(f, source);
-    for (const m of source.matchAll(/(?:from\s+|import\s*\(\s*)["']([^"']+)["']/g)) {
+    for (const m of source.matchAll(DÉSIGNÉ)) {
       const cible = résoudre(f, m[1], existe);
       if (!cible) continue;
       if (!importéPar.has(cible)) importéPar.set(cible, new Set());

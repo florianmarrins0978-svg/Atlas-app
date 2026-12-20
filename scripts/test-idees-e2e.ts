@@ -64,7 +64,7 @@ async function main() {
     await revenue.waitFor({ timeout: 10_000 });
     const lue = await revenue.innerText();
     assert.match(lue, /Envoyée/);
-    assert.match(lue, /Le \d{1,2}(er)? [a-zéû]+/);
+    assert.match(lue, /Le \d{1,2}(ᵉʳ)? [a-zéû]+/);
     assert.doesNotMatch(lue, /\d{1,2}\s*h\s*\d{2}|à la voix|écrite/, "l'idée porte l'heure ou la façon dont elle a été dite");
 
     // 4. Annuler : rien ne part.

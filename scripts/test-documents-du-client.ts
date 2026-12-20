@@ -3,12 +3,12 @@ import {
   rangerDuPlusRecent,
   dernierePrestation,
   derniereTraceDuClient,
-  jourCourt,
   jourDeLaLigne,
   nomDuFichierDeLaPiece,
   lignesDeLaPiece,
   type PieceDuClient,
 } from "../src/lib/documents-du-client";
+import { dateAbregee } from "../src/lib/jour";
 
 // Le rangement des pièces d'un client — sa demande du 20 août 2026, dite deux
 // fois : « trié par date, de la plus récente à la moins récente », puis « dans
@@ -133,22 +133,22 @@ console.log("\n=== Une date, une seule façon de l'écrire ===\n");
 // **Vu à la capture, pas au test.** L'écran portait « 12/08/2026 » au-dessus de
 // la dernière prestation et « 12 août 2026 » dans les colonnes, à trois
 // centimètres l'un de l'autre.
-dire(jourCourt("2026-08-12") === "12 août 2026", `12 août (lu : ${jourCourt("2026-08-12")})`);
-dire(jourCourt("2025-10-02") === "2 oct. 2025", `le quantième perd son zéro (lu : ${jourCourt("2025-10-02")})`);
-dire(jourCourt("2026-01-31") === "31 janv. 2026", `janvier (lu : ${jourCourt("2026-01-31")})`);
-dire(jourCourt("2026-12-01") === "1 déc. 2026", `décembre (lu : ${jourCourt("2026-12-01")})`);
+dire(dateAbregee("2026-08-12") === "12 août 2026", `12 août (lu : ${dateAbregee("2026-08-12")})`);
+dire(dateAbregee("2025-10-02") === "2 oct. 2025", `le quantième perd son zéro (lu : ${dateAbregee("2025-10-02")})`);
+dire(dateAbregee("2026-01-31") === "31 janv. 2026", `janvier (lu : ${dateAbregee("2026-01-31")})`);
+dire(dateAbregee("2026-12-01") === "1ᵉʳ déc. 2026", `décembre, et le premier du mois (lu : ${dateAbregee("2026-12-01")})`);
 // **Les douze mois, sans trou.** Un tableau mal indexé rendrait « undefined »
 // sur l'écran d'un client — et seul le mois fautif le montrerait.
 const tous = Array.from({ length: 12 }, (_, i) =>
-  jourCourt(`2026-${String(i + 1).padStart(2, "0")}-15`)
+  dateAbregee(`2026-${String(i + 1).padStart(2, "0")}-15`)
 );
 dire(
   tous.every((t) => /^15 [^u]/.test(t) && !t.includes("undefined")),
   `les douze mois se nomment : ${tous.join(" · ")}`,
 );
 // Une date illisible se rend telle quelle plutôt que « undefined ».
-dire(jourCourt("pas-une-date") === "pas-une-date", "une date illisible ne devient pas « undefined »");
-dire(jourCourt("2026-13-01") === "2026-13-01", "un mois qui n'existe pas ne devient pas « undefined »");
+dire(dateAbregee("pas-une-date") === "pas-une-date", "une date illisible ne devient pas « undefined »");
+dire(dateAbregee("2026-13-01") === "2026-13-01", "un mois qui n'existe pas ne devient pas « undefined »");
 
 // ─── Le nom sous lequel la pièce arrive dans son téléphone ─────────────────
 //
@@ -324,6 +324,15 @@ dire(lu.chantier === null, "une pièce sans chantier n'en écrit pas");
 
 const facture = lignesDeLaPiece({ titre: "n° F2026-000014", precision: "22 oct. 2026", href: "/api/factures/z/pdf", objet: "Taille de haie de thuyas", montant: "1380" });
 dire(facture.mot === "Facture" && facture.dessous === "n° F2026-000014, 22 oct. 2026", "une facture se lit comme un devis");
+
+// **Une pièce importée sans numéro a son jour pour titre**, et la fiche le
+// redisait (« 1ᵉʳ déc. 2026, 1ᵉʳ déc. 2026 », vu le 20 décembre 2026) : sa
+// ligne grise commence par ce jour, la loupe dit donc « Devis du ». Sans ligne
+// grise, le mot reste seul : « du » ne reste pas en suspens.
+const sansNumero = lignesDeLaPiece({ titre: "1ᵉʳ déc. 2026", jour: "2026-12-01", precision: null, href: "/api/pieces-importees/devis/x/pdf", objet: "Taille de haie", montant: "1200" });
+dire(sansNumero.dessous === "1ᵉʳ déc. 2026" && sansNumero.mot === "Devis du", `une pièce sans numéro dit son jour une fois, « Devis du » devant (« ${sansNumero.mot} ${sansNumero.dessous} »)`);
+const rienDessous = lignesDeLaPiece({ titre: "Sans numéro", jour: null, precision: null, href: "/api/pieces-importees/devis/x/pdf", objet: null, montant: null });
+dire(rienDessous.dessous === null && rienDessous.mot === "Devis", `sans ligne grise, la loupe dit le mot seul (« ${rienDessous.mot} »)`);
 
 console.log(echecs === 0 ? "\n✅ 0 échec." : `\n❌ ${echecs} échec(s).`);
 if (echecs > 0) process.exit(1);

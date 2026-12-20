@@ -147,8 +147,7 @@ contenu se ressemble à quelques lignes près.
 - validations dupliquées ;
 - calculs dupliqués ;
 - **règles métier ayant plusieurs sources de vérité** — le dépôt l'interdit
-  explicitement (`CLAUDE.md` §3 : « Jamais de règle dupliquée entre l'affichage
-  et la vérification »). Une même règle écrite deux fois finit par diverger, et
+  explicitement (`CLAUDE.md`, la première règle : « Pas de doublon »). Une même règle écrite deux fois finit par diverger, et
   c'est le genre de défaut qui ne se voit qu'en production ;
 - plusieurs services qui font pratiquement la même chose.
 

@@ -18,6 +18,7 @@
 import type { CroquisLu, ZoneLue } from "@/server/ai/services/lire-croquis";
 import { echelleTolerante, poserSurLeTerrain, type ZonePositionnee } from "@/lib/arrosage/geometrie-croquis";
 import { NOMS_DES_ZONES, type DessinDuPlan, type ZoneDessinee } from "@/lib/arrosage/dessin-du-plan";
+import { enCapitale } from "../capitale";
 
 /** Ce qui reste à vérifier sur une zone lue : les cotes absentes, les déduites. */
 export type AVerifier = {
@@ -122,7 +123,7 @@ export function planLuDuCroquis(lu: CroquisLu): PlanLu {
   const dejaVues = /^(la cote de |les cotes de |le croquis ne montre pas où |le croquis ne dit pas d’où vient l’eau)/;
   const reserves = [
     ...(placement ? [placement] : []),
-    ...lu.reserves.filter((r) => !dejaVues.test(r)).map((r) => `${r.charAt(0).toUpperCase()}${r.slice(1)}.`),
+    ...lu.reserves.filter((r) => !dejaVues.test(r)).map((r) => `${enCapitale(r)}.`),
   ];
   return { dessin: { terrain, zones, maisons: [], dalles: [], nourrice, piquage }, reserves, pointDEau: lu.pointDEau };
 }

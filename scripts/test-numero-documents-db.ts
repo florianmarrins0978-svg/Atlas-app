@@ -50,8 +50,10 @@ type Contexte = { utilisateurId: string; entrepriseId: string };
  */
 const numeroDevis = (c: Contexte) =>
   withEntreprise(c.utilisateurId, c.entrepriseId, (tx) => attribuerNumeroDevis(tx, c.entrepriseId));
-const numeroFacture = (c: Contexte) =>
-  withEntreprise(c.utilisateurId, c.entrepriseId, (tx) => attribuerNumeroFacture(tx, c.entrepriseId));
+const numeroFacture = (c: Contexte, maintenant?: Date) =>
+  withEntreprise(c.utilisateurId, c.entrepriseId, (tx) => attribuerNumeroFacture(tx, c.entrepriseId, maintenant));
+const numeroDevisLe = (c: Contexte, maintenant: Date) =>
+  withEntreprise(c.utilisateurId, c.entrepriseId, (tx) => attribuerNumeroDevis(tx, c.entrepriseId, maintenant));
 
 /**
  * Fait croire au compteur qu'il date d'une autre année.
@@ -101,6 +103,18 @@ async function main() {
     const rangs = numeros.map((n) => Number(n.slice(-6)));
     assert.deepEqual(rangs, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], numeros.join(" "));
     assert.equal(new Set(numeros).size, 12, "un numéro est sorti deux fois");
+  });
+
+  await essai("le 1er janvier à 0 h 30 chez lui, la pièce prend le numéro de sa nouvelle année", async () => {
+    // Encore le 31 décembre en temps universel : lue ainsi, l'année d'une
+    // facture datée du 1er janvier restait celle d'avant, et sa suite ne
+    // repartait pas à 1.
+    await nettoyerBase();
+    const { ctx } = await monter("Premier de l'an");
+    await vieillirCompteur(ctx, 2026);
+    const minuitEtDemi = new Date("2026-12-31T23:30:00Z");
+    assert.equal(await numeroFacture(ctx, minuitEtDemi), "F2027-000001");
+    assert.equal(await numeroDevisLe(ctx, minuitEtDemi), "2027-000001");
   });
 
   await essai("LES DEUX SUITES NE SE MÊLENT PAS", async () => {

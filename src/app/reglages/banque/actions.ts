@@ -9,6 +9,7 @@ import { demanderAccord } from "@/server/banque/enable-banking";
 import { adresseDeRetour, retourConfigure } from "@/server/paiement/retour";
 import { supprimerLiaison } from "@/server/repositories/banque";
 import { TEMOIN_ETAT_BANQUE } from "./temoin";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Envoie le patron donner son accord sur le site de sa banque.
@@ -56,5 +57,6 @@ export async function delierBanqueAction(): Promise<void> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "délier une banque");
   await supprimerLiaison(ctx);
+  declarerLEcriture();
   redirect("/reglages/banque");
 }

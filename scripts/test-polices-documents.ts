@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PDFDocument, rgb } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { TYPOGRAPHIES } from "../src/lib/allure-documents";
 import { POLICES_ARCHIVABLES } from "../src/server/pdf/polices-embarquees";
 import {
@@ -18,6 +18,7 @@ import {
   contenuVide,
 } from "../src/lib/fiche-securite";
 import { OUTILS_DU_CROQUIS } from "../src/lib/croquis-securite";
+import { ouvrirUnePolice } from "./_police-seule";
 import { sansCommentaires } from "./_sans-commentaires";
 
 /**
@@ -91,7 +92,7 @@ fichiers.push(...Object.values(POLICES_ARCHIVABLES));
 async function jouer(): Promise<void> {
 for (const fichier of fichiers) {
   await verifier(`${fichier} — chaque caractère a un dessin`, () => {
-    const police = fontkit.create(readFileSync(path.join(DOSSIER, fichier)));
+    const police = ouvrirUnePolice(path.join(DOSSIER, fichier));
     const absents: string[] = [];
     for (const c of CARACTERES) {
       // `.notdef` porte l'identifiant 0 : c'est le rectangle vide, ou rien du
@@ -151,7 +152,7 @@ for (const fichier of fichiers) {
     const caracteres = [...new Set(textes.join("").replace(/\s/g, ""))];
     assert.ok(caracteres.length > 60, `${caracteres.length} caractères seulement : la fiche n'a pas été lue`);
     for (const fichier of ["inter-400.ttf", "inter-700.ttf"]) {
-      const police = fontkit.create(readFileSync(path.join(DOSSIER, fichier)));
+      const police = ouvrirUnePolice(path.join(DOSSIER, fichier));
       const absents = caracteres.filter((c) => !police.hasGlyphForCodePoint(c.codePointAt(0)!));
       assert.deepEqual(absents, [], `${fichier} ne sait pas dessiner : ${absents.map((c) => `« ${c} » U+${c.codePointAt(0)!.toString(16).toUpperCase()}`).join(", ")}`);
     }

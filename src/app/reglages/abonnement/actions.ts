@@ -33,7 +33,7 @@ import {
   demanderLaResiliation,
   retirerLaResiliation,
 } from "@/server/paiement/stripe";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { lireLaFermeture, programmerLaFermeture } from "@/server/repositories/fermeture-compte";
 import {
   CHOISIR_D_ABORD,
@@ -180,7 +180,10 @@ export async function sabonnerAction(
   });
 
   if (!r.ok) return { ok: false, message: phrase(r.erreur) };
-  if (carte && r.session) await retenirLaSessionDeCarte(ctx, r.session);
+  if (carte && r.session) {
+    await retenirLaSessionDeCarte(ctx, r.session);
+    declarerLEcriture();
+  }
   return { ok: true, url: r.url };
 }
 
@@ -194,6 +197,7 @@ async function carteDejaPosee(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, se
   const lu = await lireLaSessionDePaiement(session);
   if (!lu.ok || lu.entrepriseId !== ctx.entrepriseId) return false;
   await enregistrerLAbonnement(ctx, lu.etat);
+  declarerLEcriture();
   return true;
 }
 
@@ -313,7 +317,7 @@ export async function changerDeFormuleAction(
       return { ok: false, message: phrase(r.erreur) };
     }
     await enregistrerLAbonnement(ctx, r.etat);
-    revalidatePath("/reglages/abonnement");
+    declarerLEcriture();
     return { ok: true };
   }
 
@@ -337,7 +341,7 @@ export async function changerDeFormuleAction(
 
   await enregistrerLAbonnement(ctx, r.etat);
   await noterLeChangementPrevu(ctx, voulu);
-  revalidatePath("/reglages/abonnement");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -363,7 +367,7 @@ export async function garderLaFormuleAction(): Promise<ReponsePaiement> {
 
   await enregistrerLAbonnement(ctx, r.etat);
   await noterLeChangementPrevu(ctx, null);
-  revalidatePath("/reglages/abonnement");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -420,8 +424,7 @@ export async function resilierAction(raison: string | null, texte: string | null
       maintenant
     );
   }
-  revalidatePath("/reglages/abonnement");
-  revalidatePath("/reglages/donnees/fermer");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -439,7 +442,7 @@ export async function nePasArreterAction(): Promise<ReponsePaiement> {
   if (!r.ok) return { ok: false, message: phrase(r.erreur) };
 
   await enregistrerLAbonnement(ctx, r.etat);
-  revalidatePath("/reglages/abonnement");
+  declarerLEcriture();
   return { ok: true };
 }
 

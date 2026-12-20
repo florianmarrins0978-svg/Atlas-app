@@ -23,6 +23,7 @@ import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
 import { dossierQuiRange } from "./dossiers-comptables";
 import { reglementsARemettre, relierLaRemise } from "./banque";
+import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
 
 /**
@@ -184,7 +185,11 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
     ? await tx
         .select({ cle: virementsRecus.cle, numero: factures.numeroCommercial, totalTtc: factures.totalTtc, paiementId: virementsRecus.paiementId })
         .from(virementsRecus)
-        .innerJoin(factures, eq(factures.id, virementsRecus.factureId))
+        // **Émise seulement** : un acompte apporté avant sa facture la suit dès
+        // qu'elle naît brouillon (`porterLesAcomptesNotes`, migration 0238), et
+        // les ventes du dossier ne lisent que les émises. Le brouillon laisse
+        // la ligne attendre ; « émise par Cause » ne se dit que vrai.
+        .innerJoin(factures, and(eq(factures.id, virementsRecus.factureId), eq(factures.statut, "emise")))
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme")))
     : [];
   const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc, paiementId: c.paiementId }]));
@@ -428,7 +433,8 @@ export function joindreFactureHorsAtlas(
     { ...VIDE, justification: "facture_hors_atlas", pieceCle: piece.cle, pieceNature: piece.nature, pieceTotal: piece.total, reliePar: "patron", justifieLe: new Date() },
     {
       controle: async (ligne, tx) => {
-        if (ligne.sens === "entree" && (await factureConfirmee(tx, ligne.cle))) return { ok: false, raison: "Ce virement paie déjà une facture de Cause." };
+        const refus = ligne.sens === "entree" ? await refusDuOui(tx, ligne.cle) : null;
+        if (refus) return { ok: false, raison: refus };
         return refusDEcart(ligne, piece.total, malgreEcart);
       },
     }
@@ -455,7 +461,8 @@ export function poserMotif(ctx: Ctx, mouvementId: string, motif: Motif): Promise
     controle: async (ligne, tx) => {
       if (!estMotif(motif, ligne.sens)) return { ok: false, raison: "Dites ce qu'est ce virement." };
       if (ligne.sens === "entree") {
-        if (await factureConfirmee(tx, ligne.cle)) return { ok: false, raison: "Ce virement paie déjà une facture de Cause." };
+        const refus = await refusDuOui(tx, ligne.cle);
+        if (refus) return { ok: false, raison: refus };
         await tx
           .update(virementsRecus)
           .set({ etat: "ecarte", reponduAt: new Date() })
@@ -466,9 +473,14 @@ export function poserMotif(ctx: Ctx, mouvementId: string, motif: Motif): Promise
   });
 }
 
-async function factureConfirmee(tx: DbOrTx, cle: string): Promise<boolean> {
-  const [v] = await tx.select({ id: virementsRecus.id }).from(virementsRecus).where(and(eq(virementsRecus.cle, cle), eq(virementsRecus.etat, "confirme"))).limit(1);
-  return Boolean(v);
+/** Le refus d'un virement que le « oui » de l'accueil a déjà rangé, ou rien. */
+async function refusDuOui(tx: DbOrTx, cle: string): Promise<string | null> {
+  const [v] = await tx
+    .select({ factureId: virementsRecus.factureId })
+    .from(virementsRecus)
+    .where(and(eq(virementsRecus.cle, cle), eq(virementsRecus.etat, "confirme")))
+    .limit(1);
+  return v ? refusDuVirementConfirme(v) : null;
 }
 
 /**
@@ -502,20 +514,22 @@ export function delier(ctx: Ctx, mouvementId: string): Promise<Fait> {
 }
 
 /** La ligne d'un virement reçu, pour la confirmer d'une facture d'Atlas (`confirmerLaLigneRecue`). */
-export async function ligneRecue(ctx: Ctx, mouvementId: string): Promise<{ montant: string; justifiee: boolean } | null> {
+export async function ligneRecue(ctx: Ctx, mouvementId: string): Promise<{ montant: string; refus: string | null } | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [l] = await tx.select().from(mouvementsBancaires).where(and(eq(mouvementsBancaires.id, mouvementId), eq(mouvementsBancaires.sens, "entree"))).limit(1);
     if (!l) return null;
-    return { montant: l.montant, justifiee: l.justification !== null || (await factureConfirmee(tx, l.cle)) };
+    return { montant: l.montant, refus: l.justification !== null ? DEJA_JUSTIFIEE : await refusDuOui(tx, l.cle) };
   });
 }
 
+const DEJA_JUSTIFIEE = "Cette ligne est déjà justifiée.";
+
 /** La ligne, quel que soit son sens, avant d'y ranger une facture photographiée ou en PDF. */
-export async function ligneDeposable(ctx: Ctx, mouvementId: string): Promise<{ montant: string; justifiee: boolean } | null> {
+export async function ligneDeposable(ctx: Ctx, mouvementId: string): Promise<{ montant: string; refus: string | null } | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [l] = await tx.select().from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).limit(1);
     if (!l) return null;
-    return { montant: l.montant, justifiee: l.justification !== null || (l.sens === "entree" && (await factureConfirmee(tx, l.cle))) };
+    return { montant: l.montant, refus: l.justification !== null ? DEJA_JUSTIFIEE : l.sens === "entree" ? await refusDuOui(tx, l.cle) : null };
   });
 }
 

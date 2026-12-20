@@ -109,7 +109,6 @@ export default function AbonnementClient({
     demarrer(async () => {
       const r = await nePasArreterAction();
       if (!r.ok) setMessage(r.message);
-      else window.location.reload();
     });
   }
 
@@ -126,10 +125,9 @@ export default function AbonnementClient({
     demarrer(async () => {
       const r = await sabonnerAction(code, periodicite, modules);
       if (!r.ok) setMessage(r.message);
-      else if (r.url) window.location.href = r.url;
       // Sans adresse : la carte de l'essai était déjà posée, et vient d'être
-      // enregistrée (`sabonnerAction`). L'écran se relit.
-      else window.location.reload();
+      // enregistrée (`sabonnerAction`), qui a déclaré son écriture.
+      else if (r.url) window.location.href = r.url;
     });
   }
 
@@ -138,7 +136,6 @@ export default function AbonnementClient({
     demarrer(async () => {
       const r = await garderLaFormuleAction();
       if (!r.ok) setMessage(r.message);
-      else window.location.reload();
     });
   }
 

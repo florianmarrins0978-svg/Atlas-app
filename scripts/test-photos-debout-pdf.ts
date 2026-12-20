@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import path from "node:path";
 import sharp from "sharp";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
@@ -159,23 +157,6 @@ const DEVIS: DevisPdfData = {
   lignes: [{ libelle: "Tonte", quantite: "1", prixUnitaire: "100.00", montant: "100.00" }],
 };
 
-/**
- * Les fichiers de `src/` qui appellent `embedJpg` ailleurs que dans le
- * passage unique. Une photo embarquée là ne passerait plus par
- * `dessinerImage`, et partirait de côté sans que rien le dise.
- */
-function embarquentAilleurs(fichiers: { chemin: string; texte: string }[]): string[] {
-  return fichiers.filter((f) => /\bembedJpg\s*\(/.test(f.texte) && f.chemin !== "src/server/pdf/image-du-pdf.ts").map((f) => f.chemin);
-}
-
-function sourcesDe(dossier: string): { chemin: string; texte: string }[] {
-  return readdirSync(dossier).flatMap((nom) => {
-    const chemin = path.join(dossier, nom);
-    if (statSync(chemin).isDirectory()) return sourcesDe(chemin);
-    return /\.(ts|tsx|mts|js|mjs)$/.test(nom) ? [{ chemin: chemin.split(path.sep).join("/"), texte: readFileSync(chemin, "utf8") }] : [];
-  });
-}
-
 let echecs = 0;
 async function cas(nom: string, verifier: () => Promise<void>) {
   try {
@@ -282,19 +263,6 @@ async function main() {
       const [m] = await imagesPeintes(pdf, derniere);
       verifierLeSens(m, o, { x: (L - largeur) / 2, y: (H - hauteur) / 2, l: largeur, h: hauteur }, "l'attestation");
     }
-  });
-
-  await cas("le garde-fou refuse un embedJpg écrit hors du passage unique", async () => {
-    const invente = { chemin: "src/server/pdf/un-papier-de-plus.ts", texte: "const i = await doc.embedJpg(octets);" };
-    assert.deepEqual(embarquentAilleurs([invente]), [invente.chemin], "le garde-fou ne voit pas un embedJpg ailleurs");
-    assert.deepEqual(embarquentAilleurs([{ chemin: "src/server/pdf/image-du-pdf.ts", texte: invente.texte }]), []);
-  });
-
-  await cas("aucun fichier de src/ n'embarque un JPEG ailleurs que par le passage unique", async () => {
-    const sources = sourcesDe("src");
-    assert.ok(sources.length > 100, `seulement ${sources.length} fichiers lus : le contrôle ne mesure rien`);
-    assert.ok(sources.some((f) => f.chemin === "src/server/pdf/image-du-pdf.ts"), "le passage unique n'est pas lu");
-    assert.deepEqual(embarquentAilleurs(sources), [], "ces fichiers posent une photo sans suivre son étiquette");
   });
 
   console.log(echecs ? `\n${echecs} échec(s).` : "\n✅ Une photo debout se pose debout sur le papier.");

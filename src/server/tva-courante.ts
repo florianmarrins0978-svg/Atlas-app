@@ -37,7 +37,7 @@ import type { Ctx } from "./repositories/context";
  * « Reste à payer » — et non « À payer ».
  */
 export type TvaCourante = {
-  /** « Août 2026 », ou « 3e trimestre 2026 » selon son rythme. */
+  /** « Août 2026 », ou « 3ᵉ trimestre 2026 » selon son rythme. */
   periode: string;
   /** Collectée moins déductible, jamais négatif (voir `tvaDue`). */
   reste: number;

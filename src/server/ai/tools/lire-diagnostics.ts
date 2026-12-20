@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Outil } from "./types";
 import { listerDiagnostics } from "../../repositories/diagnostics";
 import type { ResultatFige } from "@/lib/diagnostic-vegetal";
+import { jourIso } from "@/lib/jour";
 
 /**
  * Les diagnostics végétaux déjà faits, avec ce qu'ils ont conclu.
@@ -38,7 +39,7 @@ export const lireDiagnostics: Outil = {
       diagnostics: retenus.map((d) => {
         const r = d.statut === "rendu" ? (d.resultat as ResultatFige | null) : null;
         return {
-          date: d.createdAt.toISOString().slice(0, 10),
+          date: jourIso(d.createdAt),
           chantierId: d.chantierId,
           statut: d.statut,
           conclusion: r

@@ -109,7 +109,7 @@ async function main() {
   await test("le virement devient une question, avec la facture désignée par son numéro", async () => {
     const [q] = await questionsEnAttente(ctx, new Date());
     assert.ok(q, "aucune question : le numéro du libellé n'a pas été lu");
-    assert.equal(q.choix[0]?.factureId, facture.id);
+    assert.equal(q.choix[0]?.id, facture.id);
     assert.equal(q.raison, "Le numéro de la facture est écrit sur le virement.");
   });
 

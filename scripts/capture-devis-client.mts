@@ -18,7 +18,7 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { creerEnvoi } from "../src/server/repositories/envois-devis";
-import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { pool } from "../src/server/db/client";
 import { accepterEnSignant } from "./_signer-au-doigt";
 
@@ -45,7 +45,7 @@ const envoi = await creerEnvoi(
     chantierId: chantier.id,
     devisId: d.id,
     canal: "sms",
-    datesProposees: [3, 10].map((n) => versJourIso(ajouterJours(maintenant, n))),
+    datesProposees: [3, 10].map((n) => jourDuPatron(-n)),
     contenuDevis: "capture",
   },
   maintenant
@@ -55,7 +55,7 @@ const nav = await lancerNavigateur();
 const page = await (await nav.newContext()).newPage();
 await page.goto(`http://localhost:3000/devis/${envoi.jeton}`, { waitUntil: "networkidle" });
 await page.screenshot({ path: "/tmp/captures/client-1-choix.png" });
-await page.locator(`input[name="choixDate"][value="${versJourIso(ajouterJours(maintenant, 3))}"]`).check();
+await page.locator(`input[name="choixDate"][value="${jourDuPatron(-3)}"]`).check();
 await accepterEnSignant(page);
 await page.waitForSelector("text=Votre artisan est prévenu");
 await page.screenshot({ path: "/tmp/captures/client-2-accepte.png" });

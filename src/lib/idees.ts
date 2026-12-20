@@ -12,7 +12,7 @@
  * même règle).
  */
 import { libelleRole, type Role } from "./acces-roles";
-import { jourEtMois, jourIso } from "./jour";
+import { anneeSiAutre, jourEtMois, jourIso } from "./jour";
 
 /** Le nom de la porte, son choix 1 A. */
 export const NOM_DES_IDEES = "Une idée pour l'appli";
@@ -118,8 +118,8 @@ export function texteDIdeeValide(
  */
 export function dateDeLIdee(envoyeeLe: Date, maintenant: Date = new Date()): string {
   const iso = jourIso(envoyeeLe);
-  const annee = iso.slice(0, 4) === jourIso(maintenant).slice(0, 4) ? "" : ` ${iso.slice(0, 4)}`;
-  return `Le ${jourEtMois(iso)}${annee}`;
+  const annee = anneeSiAutre(iso, maintenant);
+  return `Le ${jourEtMois(iso)}${annee ? ` ${annee}` : ""}`;
 }
 
 /**

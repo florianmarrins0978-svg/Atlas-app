@@ -9,6 +9,7 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { creerEnvoi, lireParJeton, genererJeton } from "../src/server/repositories/envois-devis";
 import { fenetreProposition, versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { ADRESSE } from "./_adresse";
 import { cocherLaDemandeExpresse } from "./_demande-expresse-e2e";
 import { adresseDeTelechargement } from "../src/lib/remise-de-fichier";
@@ -77,7 +78,7 @@ async function preparerEnvoi(
       chantierId: chantier.id,
       devisId: d.id,
       canal: "sms",
-      datesProposees: datesDansNJours.map((n) => versJourIso(ajouterJours(maintenant, n))),
+      datesProposees: datesDansNJours.map((n) => jourDuPatron(-n)),
       contenuDevis: `devis-${suffixe}`,
     },
     maintenant
@@ -185,8 +186,8 @@ async function main() {
     const page = await context.newPage();
     await page.goto(`${BASE}/devis/${envoi.jeton}`, { waitUntil: "networkidle" });
 
-    const proche = versJourIso(ajouterJours(maintenant, 5));
-    const lointaine = versJourIso(ajouterJours(maintenant, 30));
+    const proche = jourDuPatron(-5);
+    const lointaine = jourDuPatron(-30);
     const laProche = page.locator(`input[name="choixDate"][value="${proche}"]`);
     const laLointaine = page.locator(`input[name="choixDate"][value="${lointaine}"]`);
     const uneAutre = page.locator('input[name="choixDate"][value="autre"]');
@@ -286,7 +287,7 @@ async function main() {
     const page = await context.newPage();
     await page.goto(`${BASE}/devis/${envoi.jeton}`, { waitUntil: "networkidle" });
 
-    const dateVoulue = versJourIso(ajouterJours(maintenant, 24));
+    const dateVoulue = jourDuPatron(-24);
     await page.locator(`input[name="choixDate"][value="${dateVoulue}"]`).check();
     await accepterEnSignant(page);
     await page.waitForSelector("text=Votre artisan est prévenu", { timeout: 10000 });
@@ -304,8 +305,8 @@ async function main() {
     const page = await context.newPage();
     await page.goto(`${BASE}/devis/${envoi.jeton}`, { waitUntil: "networkidle" });
 
-    const proche = versJourIso(ajouterJours(maintenant, 5));
-    const lointaine = versJourIso(ajouterJours(maintenant, 40));
+    const proche = jourDuPatron(-5);
+    const lointaine = jourDuPatron(-40);
     const caseRetract = page.locator('input[name="demarrageAnticipe"]');
 
     await page.locator(`input[name="choixDate"][value="${lointaine}"]`).check();
@@ -470,7 +471,7 @@ async function main() {
     const page = await context.newPage();
     await page.goto(`${BASE}/devis/${envoi.jeton}`, { waitUntil: "networkidle" });
     await page
-      .locator(`input[name="choixDate"][value="${versJourIso(ajouterJours(maintenant, 15))}"]`)
+      .locator(`input[name="choixDate"][value="${jourDuPatron(-15)}"]`)
       .check();
     await cocherLaDemandeExpresse(page);
     await accepterEnSignant(page);
@@ -641,7 +642,7 @@ async function main() {
     // reste donc plus aucune marge : deux px ajoutés n'importe où rouvrent
     // le défaut, et c'est ce contrôle qui doit le dire.
     // ═══════════════════════════════════════════════════════════════════
-    const proche = new Date(Date.now() + 4 * 86400_000).toISOString().slice(0, 10);
+    const proche = jourDuPatron(-4);
     const caseProche = page.locator(`[data-jour="${proche}"]`);
     if ((await caseProche.count()) > 0 && !(await caseProche.isDisabled())) {
       await caseProche.click();
@@ -685,7 +686,7 @@ async function main() {
     const page = await context.newPage();
     await page.goto(`${BASE}/devis/${envoi.jeton}`, { waitUntil: "networkidle" });
     await page
-      .locator(`input[name="choixDate"][value="${versJourIso(ajouterJours(maintenant, 8))}"]`)
+      .locator(`input[name="choixDate"][value="${jourDuPatron(-8)}"]`)
       .check();
     await cocherLaDemandeExpresse(page);
     await accepterEnSignant(page);

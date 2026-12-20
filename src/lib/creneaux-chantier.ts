@@ -8,6 +8,7 @@ import {
   type JourIso,
   type Moment,
 } from "./disponibilites";
+import { enCapitale } from "./capitale";
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -264,7 +265,7 @@ export function ditLeResteAPoser(
   const reste = pose.duree - pose.creneaux.length;
   if (reste > 0) {
     const l = libelleDuree(reste);
-    return `${l.charAt(0).toUpperCase()}${l.slice(1)} ${accordeAuPluriel(reste) ? "restent" : "reste"} à poser.`;
+    return `${enCapitale(l)} ${accordeAuPluriel(reste) ? "restent" : "reste"} à poser.`;
   }
   if (pose.creneaux.length === moities.length) return null;
   return moities.length === 2 ? "Dernier jour à poser." : "Dernière demi-journée à poser.";
@@ -283,7 +284,7 @@ export function dureeLue(chantier: ChantierAPoser, poses: readonly Creneau[]): s
   const duree = dureeDeLaPose(chantier, occupesDe(chantier, poses));
   if (duree === null) return null;
   const l = libelleDuree(duree);
-  return `${l.charAt(0).toUpperCase()}${l.slice(1)}`;
+  return `${enCapitale(l)}`;
 }
 
 /**

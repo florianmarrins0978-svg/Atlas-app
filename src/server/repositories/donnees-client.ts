@@ -17,6 +17,7 @@ import {
   prestations,
   propositionsIa,
   messagesAssistant,
+  paiementsFacture,
   piecesImportees,
 } from "../db/schema";
 import { dossiersDuClientDans, oublierDesDossiersDans } from "./dossiers-arrosage";
@@ -24,7 +25,8 @@ import type { Ctx } from "./context";
 import { genererJeton } from "./envois-devis";
 import { CONSERVATION_LEGALE, motifConservation } from "../retention";
 import { echeanceConservation } from "@/lib/conservation";
-import { moisDuJour } from "@/lib/jour";
+import { jourIso, jourNumerique, moisDuJour } from "@/lib/jour";
+import { enEuros } from "@/lib/euros";
 import { deOuD } from "@/lib/contrats-entretien";
 
 // Droits des personnes — voir docs/RGPD.md §5.
@@ -124,7 +126,7 @@ export async function exporterClient(
  * L'écran, qui écrivait « n° » devant, aurait affiché « n° Contrat… ».
  */
 export type PieceConservee = {
-  quoi: "facture" | "devis-accepte" | "contrat-accepte";
+  quoi: "facture" | "acompte-recu" | "devis-accepte" | "contrat-accepte";
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 ». */
   designation: string;
   /** Ce qu'on lui dit, dans ses mots. */
@@ -185,7 +187,7 @@ async function cequiDoitRester(
       quoi: "contrat-accepte",
       designation: `Contrat d'entretien ${deOuD(`${moisDuJour(c.debut)} ${c.debut.slice(0, 4)}`)}`,
       pourquoi: `Un contrat accepté vaut engagement : il se conserve ${CONSERVATION_LEGALE.contratAccepteAns} ans.`,
-      jusquAu: echeanceConservation(depuis, CONSERVATION_LEGALE.contratAccepteAns).toISOString().slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(depuis, CONSERVATION_LEGALE.contratAccepteAns)),
     });
   }
 
@@ -229,9 +231,29 @@ async function cequiDoitRester(
         f.statut === "emise"
           ? "Une facture émise se conserve dix ans."
           : "Une facture déjà numérotée reste : ses numéros doivent se suivre.",
-      jusquAu: echeanceConservation(f.emiseLe ?? maintenant, CONSERVATION_LEGALE.facturesAns)
-        .toISOString()
-        .slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(f.emiseLe ?? maintenant, CONSERVATION_LEGALE.facturesAns)),
+    });
+  }
+
+  // ─── Les ACOMPTES REÇUS avant la facture — dix ans, comme elle ───────────
+  //
+  // Noté au planning (`noterAcompteDuChantier`, migration 0238), un chèque
+  // reçu est de l'argent entré : une pièce comptable, qui se garde comme la
+  // facture qui le reprendra. Sa clé vers le chantier n'a pas de cascade :
+  // sans cette lecture, l'effacement tombait sur elle sans dire ce qui le
+  // retenait. Le chantier reste donc, et l'écran le dit avant.
+  const acomptesRecus = await tx
+    .select({ chantierId: paiementsFacture.chantierId, date: paiementsFacture.datePaiement, montant: paiementsFacture.montant })
+    .from(paiementsFacture)
+    .where(and(inArray(paiementsFacture.chantierId, chantierIds), isNull(paiementsFacture.factureId)))
+    .orderBy(paiementsFacture.datePaiement);
+  for (const a of acomptesRecus) {
+    if (a.chantierId) chantiersAConserver.add(a.chantierId);
+    pieces.push({
+      quoi: "acompte-recu",
+      designation: `${enEuros(a.montant)} du ${jourNumerique(a.date)}`,
+      pourquoi: `Un acompte reçu se conserve ${CONSERVATION_LEGALE.facturesAns} ans.`,
+      jusquAu: jourIso(echeanceConservation(new Date(`${a.date}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns)),
     });
   }
 
@@ -263,9 +285,7 @@ async function cequiDoitRester(
       quoi: "devis-accepte",
       designation: `n° ${numeros.get(a.devisId) ?? "?"}`,
       pourquoi: `Un devis accepté vaut engagement : il se conserve ${CONSERVATION_LEGALE.devisAccepteAns} ans.`,
-      jusquAu: echeanceConservation(a.responduAt ?? maintenant, CONSERVATION_LEGALE.devisAccepteAns)
-        .toISOString()
-        .slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(a.responduAt ?? maintenant, CONSERVATION_LEGALE.devisAccepteAns)),
     });
   }
 

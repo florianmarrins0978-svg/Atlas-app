@@ -6,7 +6,7 @@ import Icone from "./Icones";
 import { CATEGORIES, piecesVisibles, type Choix } from "@/lib/arrosage/choix-de-pieces";
 import { photoDe } from "@/lib/arrosage/photos";
 import type { PieceChoisie } from "@/lib/arrosage/retouches";
-import { DEBUT_DU_MESSAGE, FIN_DU_MESSAGE, lienDuMail } from "@/lib/arrosage/postes";
+import { DEBUT_DU_MESSAGE, FIN_DU_MESSAGE, demandeEnregistreeChez, lienDuMail } from "@/lib/arrosage/postes";
 import type { LigneDemandeEnvoyee } from "@/server/db/schema";
 import { enregistrerLaDemandeAction } from "./actions-fournisseurs";
 import { reglerContactAction } from "@/app/reglages/fournisseurs/actions";
@@ -296,7 +296,7 @@ function MailAuFournisseur({
         href={lienDuMail(adresse, corps)}
         onClick={() => {
           enregistrerLaDemandeAction(f.id, demande.titre, demande.lignes).then(
-            (r) => setEnregistree(r.ok ? `Enregistrée chez ${r.nom}, dans Réglages, Demandes envoyées, le ${new Date().toLocaleDateString("fr-FR")}.` : r.raison),
+            (r) => setEnregistree(r.ok ? demandeEnregistreeChez(r.nom) : r.raison),
             () => setEnregistree("La liste n’a pas pu être enregistrée. Réessayez.")
           );
         }}

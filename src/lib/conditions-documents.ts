@@ -1,5 +1,7 @@
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES, paragraphesConditionsGenerales } from "./conditions-generales";
-import { enEuros } from "./euros";
+import { nombreAccorde } from "./accord";
+import { phrasesDuReglage } from "./acomptes-devis";
+import { moyenAccepteLu } from "./modalites-paiement";
 
 /**
  * Les conditions qui s'impriment sur un devis, réglées au lieu d'être en dur.
@@ -164,6 +166,12 @@ export function lireConditions(brut: ConditionsLues | null | undefined): Conditi
  * ne s'imprimait après le bon pour accord. Un troisième appelant aurait refait
  * la même faute. La règle vit donc ici : ce qui n'est pas dit ne bouge pas.
  * `null` reste « éteint », `""` reste « allumé, rien écrit ».
+ *
+ * **LES MOYENS DE PAIEMENT S'ÉCRIVENT PARMI LES TROIS CHOIX, OU PAS DU TOUT —
+ * 17 décembre 2026.** Sa décision du 18 septembre n'était tenue que par les
+ * pastilles de l'écran ; la photo d'un devis et l'assistant écrivaient du texte
+ * libre, IBAN d'un autre compris. Un texte qui ne se range dans aucun choix ne
+ * s'écrit pas : la clef reste absente, et l'ancien réglage ne bouge pas.
  */
 export function normaliserConditions(saisie: ConditionsLues): {
   validiteJours?: number | null;
@@ -176,13 +184,16 @@ export function normaliserConditions(saisie: ConditionsLues): {
 } {
   const c = lireConditions({ ...saisie, validiteJours: saisie.validiteJours ?? null });
   const dite = (clef: keyof ConditionsLues) => saisie[clef] !== undefined;
+  // `null` (éteint) et `""` passent tels quels ; un texte hors des trois choix
+  // vaut `undefined`, c'est-à-dire « pas dit ».
+  const moyens = c.moyensPaiement ? (moyenAccepteLu(c.moyensPaiement) ?? undefined) : c.moyensPaiement;
   return {
     ...(dite("validiteJours") ? { validiteJours: c.validiteJours } : {}),
     ...(dite("acomptePourcent")
       ? { acomptePourcent: c.acomptePourcent === null ? null : String(c.acomptePourcent) }
       : {}),
     ...(dite("delaiPaiementJours") ? { delaiPaiementJours: c.delaiPaiementJours } : {}),
-    ...(dite("moyensPaiement") ? { moyensPaiement: c.moyensPaiement } : {}),
+    ...(dite("moyensPaiement") && moyens !== undefined ? { moyensPaiement: moyens } : {}),
     ...(dite("rappelerPenalites") ? { rappelerPenalites: c.rappelerPenalites } : {}),
     ...(dite("textePied") ? { textePied: c.textePied } : {}),
     ...(dite("conditionsGenerales") ? { conditionsGenerales: c.conditionsGenerales } : {}),
@@ -204,7 +215,8 @@ export function libelleValidite(c: Conditions): string | null {
  */
 export function lignesConditionsDevis(
   c: Conditions,
-  totalTtc?: number,
+  /** Le TTC du devis, en chaîne décimale (« 1024.35 ») : un montant, pas un nombre à virgule. */
+  totalTtc?: string,
   /**
    * Les phrases de l'échéancier du devis (`phrasesAcomptesDuDevis`) : elles
    * remplacent la phrase du réglage, sinon l'acompte s'imprimerait deux fois.
@@ -224,26 +236,17 @@ export function lignesConditionsDevis(
 ): string[] {
   const lignes: string[] = [];
 
-  if (phrasesAcomptes) {
-    lignes.push(...phrasesAcomptes);
-  } else if (c.acomptePourcent !== null) {
-    // **La B de sa planche, choisie le 14 septembre 2026** — la même rédaction
-    // que `phrasesAcomptes`, pour le réglage seul : le mode, puis les montants
-    // QUAND le total est connu. Sur l'aperçu des réglages il ne l'est pas — et
-    // un chiffre inventé à cet endroit finirait imprimé.
-    lignes.push(`Mode de règlement : ${c.acomptePourcent} % à la commande, solde à réception de la facture.`);
-    if (totalTtc !== undefined && Number.isFinite(totalTtc)) {
-      const acompte = Math.round(totalTtc * c.acomptePourcent) / 100;
-      lignes.push(`Montant à régler à la commande : ${enEuros(acompte)}`);
-      lignes.push(`Solde restant à régler : ${enEuros(Math.round((totalTtc - acompte) * 100) / 100)}`);
-    }
-  }
+  // **La B de sa planche, choisie le 14 septembre 2026**, et une seule
+  // rédaction : sans échéancier posé, celle du réglage est celle de
+  // l'échéancier (`phrasesDuReglage`). La sienne, écrite ici, imprimait 307,30 €
+  // quand la ligne des totaux disait 307,31 €, et « à la commande ».
+  lignes.push(...(phrasesAcomptes ?? phrasesDuReglage(c.acomptePourcent, totalTtc)));
 
   if (c.delaiPaiementJours !== null) {
     lignes.push(
       c.delaiPaiementJours === 0
         ? "Paiement comptant à la fin des travaux."
-        : `Paiement à ${c.delaiPaiementJours} jours à compter de la facture.`
+        : `Paiement à ${nombreAccorde(c.delaiPaiementJours, "jour", "jours")} à compter de la facture.`
     );
   }
 
@@ -316,10 +319,8 @@ export function lignesConditionsFacture(
   montantsVerses: string | null
 ): string[] {
   const lignes: string[] = [];
-  if (modeDeReglement) lignes.push(modeDeReglement);
-  else if (c.acomptePourcent !== null) {
-    lignes.push(`Mode de règlement : ${c.acomptePourcent} % à la commande, solde à réception de la facture.`);
-  }
+  // Sans devis, le mode du réglage, de la même plume que celui des acomptes.
+  lignes.push(...(modeDeReglement ? [modeDeReglement] : phrasesDuReglage(c.acomptePourcent)));
   if (montantsVerses) lignes.push(montantsVerses);
   if (c.moyensPaiement) lignes.push(`Moyens de paiement acceptés : ${c.moyensPaiement}.`);
   if (c.textePied) lignes.push(c.textePied);

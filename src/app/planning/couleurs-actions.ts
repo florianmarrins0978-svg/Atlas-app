@@ -7,6 +7,7 @@ import { lireCharte } from "@/server/repositories/charte-personne";
 import { charte } from "@/lib/chartes";
 import { choixAEcrire, couleursDepuisColonnes, COULEURS_DU_PLANNING, type CleCouleur, type CouleursPlanning } from "@/lib/couleurs-planning";
 import { logger } from "@/server/logger";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Pose la couleur d'un état du planning, ou celle des fériés, pour toute
@@ -32,6 +33,7 @@ export async function majCouleurPlanningAction(
     // La couleur de l'apparence s'écrit vide : elle suivra l'apparence.
     const aEcrire = choixAEcrire(etat, couleur, charte(await lireCharte()));
     await mettreAJourEntreprise(ctx, { couleursPlanning: { [etat]: aEcrire } });
+    declarerLEcriture();
     return { ok: true, couleurs: couleursDepuisColonnes(await getEntreprise(ctx)) };
   } catch (err) {
     logger.error("Enregistrement d'une couleur du planning impossible", {

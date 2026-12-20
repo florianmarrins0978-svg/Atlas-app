@@ -98,6 +98,14 @@ cas("la période courante suit la périodicité", () => {
   assert.equal(periodeCourante("trimestrielle", le12aout).numero, 3);
 });
 
+// Le 31 juillet à 22 h 30 en temps universel, c'est le 1er août chez lui.
+cas("la période courante se lit au jour du patron, pas en temps universel", () => {
+  const premierAout = new Date("2026-07-31T22:30:00Z");
+  assert.equal(periodeCourante("mensuelle", premierAout).numero, 8);
+  assert.equal(periodeCourante("trimestrielle", new Date("2026-09-30T22:30:00Z")).numero, 4);
+  assert.equal(periodeCourante("mensuelle", new Date("2026-12-31T23:30:00Z")).annee, 2027);
+});
+
 cas("janvier recule sur décembre de l'année d'avant", () => {
   const p = periodePrecedente(periodeTva("mensuelle", 2026, 1));
   assert.equal(p.annee, 2025);
@@ -129,13 +137,13 @@ cas("avancer puis reculer ramène au même endroit", () => {
 cas("les libellés se lisent en français, sans jargon", () => {
   assert.equal(libellePeriode(periodeTva("mensuelle", 2026, 8)), "Août 2026");
   assert.equal(libellePeriode(periodeTva("mensuelle", 2026, 1)), "Janvier 2026");
-  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 1)), "1er trimestre 2026");
-  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 3)), "3e trimestre 2026");
+  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 1)), "1ᵉʳ trimestre 2026");
+  assert.equal(libellePeriode(periodeTva("trimestrielle", 2026, 3)), "3ᵉ trimestre 2026");
 });
 
 cas("le libellé court sert le calendrier, sans l'année", () => {
   assert.equal(libelleCourt("mensuelle", 9), "Septembre");
-  assert.equal(libelleCourt("trimestrielle", 2), "2e trimestre");
+  assert.equal(libelleCourt("trimestrielle", 2), "2ᵉ trimestre");
 });
 
 // Un mois n'a pas besoin qu'on lui explique de quels mois il est fait ; un

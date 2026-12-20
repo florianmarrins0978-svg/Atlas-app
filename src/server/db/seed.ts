@@ -3,6 +3,7 @@ import Decimal from "decimal.js";
 import { hashSync } from "bcryptjs";
 import { pool, db } from "./client";
 import { garderSeed, phraseDeRefus } from "../../lib/garde-seed";
+import { jourIso } from "../../lib/jour";
 import { mesurerOccupation } from "./occupation-de-la-base";
 import { createHash } from "node:crypto";
 import { attribuerNumeroDevis } from "../repositories/devis";
@@ -756,7 +757,7 @@ async function main() {
     // Le jeton est fixe et sans surprise : c'est une donnée de démonstration,
     // et pouvoir ouvrir la page du client d'un lien connu vaut mieux qu'un
     // secret inutile sur un banc d'essai dont le mot de passe est public.
-    const dansTroisJours = new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10);
+    const dansTroisJours = jourIso(new Date(Date.now() + 3 * 86400_000));
     await tx.insert(envoisDevis).values({
       entrepriseId: entreprise.id,
       chantierId: idToiture,

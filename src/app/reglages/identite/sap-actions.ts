@@ -10,6 +10,7 @@ import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * LES SERVICES À LA PERSONNE, depuis Mon entreprise (migration 0178).
@@ -35,6 +36,7 @@ export async function majServicesALaPersonneAction(
   if (!lue.ok) return lue;
   try {
     await reglerServicesALaPersonne(ctx, lue.valeurs);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Services à la personne non enregistrés", {
@@ -81,6 +83,7 @@ export async function deposerLogoServicesALaPersonneAction(
     );
     const { avant } = await poserLogoServicesALaPersonne(ctx, { cle: objet.storageKey, mime: prete.photo.mimeType });
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Logo des services à la personne non enregistré", {
@@ -101,6 +104,7 @@ export async function retirerLogoServicesALaPersonneAction(): Promise<{ ok: true
   try {
     const { avant } = await poserLogoServicesALaPersonne(ctx, null);
     if (avant) await supprimerObjet(avant);
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     logger.error("Logo des services à la personne non retiré", {

@@ -59,7 +59,7 @@
 <main>
 <h1 id="le-niveau-dun-fichier-dappli-16-décembre-2026">Le niveau d'un fichier d'appli (16 décembre 2026)</h1>
 <p><strong>Sa réponse :</strong> <em>« Ensuite code »</em>, au troisième point ouvert du lot du fond.</p>
-<p><code>ARCHITECTURE.md</code> §709. Lot d'outillage : il ne touche pas l'application. <strong>Sa décision du 16 décembre</strong> : une seule batterie pour ce lot et celui des photos (<code>docs/lot-photos-debout-sur-le-papier.md</code>).</p>
+<p><code>ARCHITECTURE.md</code> §738. Lot d'outillage : il ne touche pas l'application. <strong>Sa décision du 16 décembre</strong> : une seule batterie pour ce lot et celui des photos (<code>docs/lot-photos-debout-sur-le-papier.md</code>).</p>
 <hr>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -98,6 +98,20 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le point demandait seulement les scripts de planche. En relisant la règle, le trou de l'arrosage est apparu : même racine (le dossier décidait, pas ce que le produit charge), et plus grave, puisqu'il touche un écran.</p>
 <p><strong>Corrigé noir sur blanc</strong> : la première version de ce document disait que les vues 3D demanderaient la batterie entière, faute de suite sur l'écran des dossiers d'arrosage. La suite existait ; c'est le calcul qui ne la voyait pas. Corrigé, elles valent le niveau 2.</p>
+<p><strong>L'audit du 20 décembre</strong> (<em>« Pas de doublon ? »</em>) a trouvé deux répétitions dans ce lot, et elles sont fondues :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>le rayon se calculait deux fois, une pour un fichier de <code>src/</code>, une pour un fichier chargé hors de <code>src/</code></td>
+<td>une seule mesure, <code>rayonDuFichier</code></td>
+</tr>
+<tr>
+<td>deux expressions lisaient un import, l'une voyait <code>new URL()</code>, l'autre non</td>
+<td>une seule ; le graphe reste identique fichier par fichier sur tout le dépôt</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -131,7 +145,7 @@
 <tr>
 <td><code>test-apres-fusion</code>, <code>test-ce-qui-a-bouge</code>, <code>test-portee-batterie</code>, types, lint</td>
 <td>rien d'autre n'a bougé</td>
-<td>verts</td>
+<td>verts, rejoués après la fusion du 20 décembre</td>
 </tr>
 </tbody></table></div>
 <p><strong>Batterie : pas encore jouée.</strong> Une seule pour les deux lots, à son feu vert.</p>

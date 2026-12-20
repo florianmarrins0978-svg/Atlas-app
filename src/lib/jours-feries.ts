@@ -14,6 +14,8 @@
 // travaillés le retire des jours ouvrés. Deux écrans, une seule liste.
 
 import type { JourIso } from "@/lib/disponibilites";
+import { jourEtMois } from "@/lib/jour";
+import { enCapitale } from "./capitale";
 
 /**
  * Le dimanche de Pâques, calendrier grégorien (algorithme de Meeus, Jones et
@@ -120,19 +122,14 @@ export function feriesNouveaux(avant: readonly JourIso[], apres: readonly JourIs
   return feriesParmi(apres.filter((j) => !deja.has(j)), alsaceMoselle);
 }
 
-function dateEnClair(jour: JourIso): string {
-  const t = new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
-  return t.startsWith("1 ") ? `1ᵉʳ${t.slice(1)}` : t;
-}
-
 /**
  * « Le 11 novembre est férié (Armistice 1918). », « Le 11 novembre et le
  * 25 décembre sont fériés. » ; `null` sans férié.
  */
 export function phraseDesFeries(feries: readonly { jour: JourIso; nom: string }[]): string | null {
   if (feries.length === 0) return null;
-  if (feries.length === 1) return `Le ${dateEnClair(feries[0].jour)} est férié (${feries[0].nom}).`;
-  const dates = feries.map((f) => `le ${dateEnClair(f.jour)}`);
+  if (feries.length === 1) return `Le ${jourEtMois(feries[0].jour)} est férié (${feries[0].nom}).`;
+  const dates = feries.map((f) => `le ${jourEtMois(f.jour)}`);
   const liste = `${dates.slice(0, -1).join(", ")} et ${dates[dates.length - 1]}`;
-  return `${liste.charAt(0).toUpperCase()}${liste.slice(1)} sont fériés.`;
+  return `${enCapitale(liste)} sont fériés.`;
 }

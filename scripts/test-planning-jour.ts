@@ -22,7 +22,6 @@ import {
   ditLeCompteDemi,
   ditLeCompteDuJour,
   ditLeQuand,
-  ditLaDuree,
   ditQuiPart,
   etatDemi,
   moitiesSansPlace,
@@ -34,6 +33,9 @@ import {
   quandDesMoities,
   type Demi,
 } from "../src/lib/planning-jour";
+// La durée d'un chantier s'écrit par `libelleDuree` : `ditLaDuree` en était une
+// copie, retirée à la réouverture du 19 décembre 2026.
+import { libelleDuree } from "../src/lib/disponibilites";
 
 let echecs = 0;
 function essai(nom: string, fn: () => void) {
@@ -220,10 +222,10 @@ essai("la couleur suit ses quatre cas du 7 décembre 2026", () => {
 // durée du chantier [...] parce que ce n'est pas clair quand il y a marqué le
 // matin et l'après-midi »*.
 essai("un chantier annonce le temps qu'il prend, pas l'heure où il commence", () => {
-  assert.equal(ditLaDuree(1), "une demi-journée");
-  assert.equal(ditLaDuree(2), "une journée");
-  assert.equal(ditLaDuree(4), "2 jours");
-  assert.equal(ditLaDuree(6), "3 jours");
+  assert.equal(libelleDuree(1), "une demi-journée");
+  assert.equal(libelleDuree(2), "une journée");
+  assert.equal(libelleDuree(4), "2 jours");
+  assert.equal(libelleDuree(6), "3 jours");
 });
 
 // **Trois demi-journées ne s'arrondissent NI en haut NI en bas.** Arrondir à
@@ -231,15 +233,15 @@ essai("un chantier annonce le temps qu'il prend, pas l'heure où il commence", (
 // lui ferait perdre. Ce cas-là est le seul que la formule en jours ne sait pas
 // dire toute seule, et c'est pourquoi il a sa ligne.
 essai("une journée et demie s'écrit comme telle", () => {
-  assert.equal(ditLaDuree(3), "une journée et demie");
+  assert.equal(libelleDuree(3), "une journée et demie");
 });
 
 // **Et au-delà non plus** (9 décembre 2026) : la molette propose désormais
 // deux jours et demi ; l'annoncer « 3 jours » au planning réserverait dans sa
 // tête une demi-journée qu'il n'a pas vendue.
 essai("deux jours et demi ne deviennent pas trois jours", () => {
-  assert.equal(ditLaDuree(5), "2 jours et demi");
-  assert.equal(ditLaDuree(7), "3 jours et demi");
+  assert.equal(libelleDuree(5), "2 jours et demi");
+  assert.equal(libelleDuree(7), "3 jours et demi");
 });
 
 // **Le libellé ne compte JAMAIS ce qui est visible ce jour-là.** Un chantier de
@@ -248,8 +250,8 @@ essai("deux jours et demi ne deviennent pas trois jours", () => {
 // qu'il demande de faire disparaître. La première version de la planche 86 est
 // tombée dedans, et le chiffre était juste par ailleurs.
 essai("un chantier de trois jours n'annonce pas « une journée »", () => {
-  assert.notEqual(ditLaDuree(6), "une journée");
-  assert.equal(ditLaDuree(6), "3 jours");
+  assert.notEqual(libelleDuree(6), "une journée");
+  assert.equal(libelleDuree(6), "3 jours");
 });
 
 // ─── L'ORDRE DES BLOCS — deux de ses corrections du 21 août ────────────────

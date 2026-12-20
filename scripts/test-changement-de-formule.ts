@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { etatAffiche, moisAbrege, type ModuleCode } from "../src/lib/abonnements";
+import { etatAffiche, type ModuleCode } from "../src/lib/abonnements";
+import { jourEnCarre } from "../src/lib/jour";
 import {
   changementAVenir,
   changementDeFormule,
@@ -228,7 +229,7 @@ cas("l'état dit « Jusqu'au 23 décembre 2026, puis Artisan à 39 € HT par mo
   assert.equal(e.detail, "Jusqu’au 23 décembre 2026, puis Artisan à 39 € HT par mois.");
   assert.equal(e.ton, "calme");
   assert.deepEqual(e.signe, { genre: "echeance", jour: 23, mois: "déc." });
-  assert.equal(moisAbrege(LE_23_DEC), "déc.");
+  assert.deepEqual(jourEnCarre(LE_23_DEC), { jour: 23, mois: "déc." });
 });
 
 cas("sans rien de prévu, l'état ne change pas", () => {
@@ -252,6 +253,9 @@ cas("les jours perdus : 19 du 15 décembre au 3 janvier, rien quand l'échéance
   // Échéance inconnue : le nombre ne se devine pas. Échéance passée : zéro, jamais négatif.
   assert.equal(joursPerdus(versLAnnee, null, le15), null);
   assert.equal(joursPerdus(versLAnnee, new Date("2026-12-10T12:00:00Z"), le15), 0);
+  // Le 15 décembre à 0 h 30 chez lui, encore le 14 en temps universel :
+  // l'écran écrit l'échéance à son jour (`jourEnCarre`), le compte aussi.
+  assert.equal(joursPerdus(versLAnnee, le3, new Date("2026-12-14T23:30:00Z")), 19);
 });
 
 if (echecs > 0) {

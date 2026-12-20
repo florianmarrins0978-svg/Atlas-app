@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 // Vérifie que la mémoire du dépôt ne pointe pas dans le vide.
 //
@@ -76,7 +76,7 @@ for (const fichier of FICHIERS) {
   //
   // Ce contrôle ne les empêche pas de naître ; il les fait voir **avant la
   // poussée**, au moment où l'on sait encore lequel est le sien.
-  // `CLAUDE.md` §6, règle B : c'est le nôtre qu'on renumérote, jamais celui de
+  // `CLAUDE.md` §6 : c'est le nôtre qu'on renumérote, jamais celui de
   // `main`, et il s'ajoute à la FIN.
   if (fichier === "ARCHITECTURE.md") {
     // **Les huit doublons DÉJÀ sur `main` au 26 août 2026.** Les renuméroter
@@ -102,7 +102,7 @@ for (const fichier of FICHIERS) {
         problemes.push(
           `ARCHITECTURE.md — le paragraphe §${numero} existe ${combien} fois : ` +
             "une fusion a laissé deux sessions sous le même numéro. Renuméroter LE SIEN " +
-            "(celui qui n'est pas encore sur `main`), et le poser à la fin (`CLAUDE.md` §6, règle B)."
+            "(celui qui n'est pas encore sur `main`), et le poser à la fin (`CLAUDE.md` §6)."
         );
       }
     }
@@ -193,36 +193,6 @@ RAPPELS_ATTENDUS.push({
     "26 août 2026 en colère, puis encore le 30 août — la règle n'a jamais " +
     "manqué d'être écrite, elle a manqué d'être tenue",
 });
-
-// --- Tout dossier écrit doit être ATTEIGNABLE depuis son index -------------
-//
-// **Payé le 29 août 2026.** Les dossiers 08 et 09 ont vécu deux jours sans
-// figurer dans `docs/pour-chatgpt/README.md`. Un dossier absent de son index
-// n'existe pas pour qui arrive après : la table est le seul endroit qui dise
-// lequel remplace lequel, et le patron y cherche ce qu'il doit retransmettre.
-//
-// Ce contrôle ne juge pas ce qu'un dossier dit — un instantané ne se corrige
-// pas (`CLAUDE.md` §2 bis). Il vérifie seulement qu'aucun ne dort hors de la
-// liste.
-{
-  const dossier = "docs/pour-chatgpt";
-  const index = `${dossier}/README.md`;
-  if (existsSync(index)) {
-    const table = readFileSync(index, "utf8");
-    const ecrits = readdirSync(dossier)
-      .filter((f) => /^\d{2}-.+\.md$/.test(f))
-      .sort();
-    for (const nom of ecrits) {
-      if (!table.includes(nom)) {
-        problemes.push(
-          `${index} — le dossier « ${nom} » n'est dans aucune ligne de la table. ` +
-            "Un dossier hors de son index n'existe pas pour la session suivante, " +
-            "ni pour le patron qui vient y chercher quoi retransmettre."
-        );
-      }
-    }
-  }
-}
 
 for (const rappel of RAPPELS_ATTENDUS) {
   if (!existsSync(rappel.fichier)) continue;

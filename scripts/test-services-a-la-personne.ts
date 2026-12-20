@@ -181,8 +181,8 @@ cas("la mention exacte, la date en toutes lettres", () => {
   );
 });
 
-cas("le premier du mois s'écrit « 1er »", () => {
-  assert.ok(mentionServicesALaPersonne("SAP123456789", "2024-03-01").endsWith("du 1er mars 2024."));
+cas("le premier du mois s'écrit « 1ᵉʳ »", () => {
+  assert.ok(mentionServicesALaPersonne("SAP123456789", "2024-03-01").endsWith("du 1ᵉʳ mars 2024."));
 });
 
 cas("sans date, la phrase s'arrête au numéro, sans « du » orphelin", () => {

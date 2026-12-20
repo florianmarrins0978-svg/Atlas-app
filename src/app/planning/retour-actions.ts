@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getRole } from "@/server/autorisation";
 import { exigerEcran, exigerChantierDansSaPortee } from "@/server/garde-action";
@@ -150,10 +150,8 @@ export async function poserLeRetourAction(
   // la portée du chantier, l'entreprise.
   const retour = await poserLeRetour(ctx, chantierId, { ...recu.retour, heures: heures.heures });
 
-  revalidatePath("/planning");
   // Le patron le lit dans Terminés : sans cela il verrait la liste d'hier.
-  revalidatePath("/termines");
-  revalidatePath("/termines/retours");
+  declarerLEcriture();
   // Son identifiant revient à l'écran : c'est celui qu'un appui sur « 1 retour
   // envoyé » modifiera, sans relire le chantier.
   return { ok: true, id: retour.id };
@@ -185,9 +183,7 @@ export async function modifierLeRetourAction(
   // restée ouverte après minuit) : celui-ci est la preuve d'un jour fini.
   if (!fait) return { ok: false, raison: "Ce retour ne se modifie plus. Envoyez le retour du jour." };
 
-  revalidatePath("/planning");
-  revalidatePath("/termines");
-  revalidatePath("/termines/retours");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -221,6 +217,6 @@ export async function ajouterPhotoDuRetourAction(
 
   const ajout = await recevoirPhotoDeChantier(ctx, chantierId, formData.get("fichier"));
   if (!ajout.ok) return ajout;
-
+  declarerLEcriture();
   return { ok: true, id: ajout.photo.id, storageKey: ajout.photo.storageKey };
 }

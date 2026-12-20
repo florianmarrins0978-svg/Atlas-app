@@ -6,7 +6,7 @@ import IconeTrait from "@/components/atlas/IconeTrait";
 import RondDore from "@/components/atlas/RondDore";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
 import { colors, font, libelleCaps, smallCaps, surPlein, texteSituation } from "@/lib/design-tokens";
-import { jourDeLettre, jourEnTitre, jourIso, jourLisible } from "@/lib/jour";
+import { heureDite, jourDeLettre, jourEnTitre, jourIso, jourLisible } from "@/lib/jour";
 import Signature, { pngDeLaSignature, SignatureDuClient, type Trace } from "@/components/atlas/Signature";
 import { TitreAvecRoue } from "@/components/atlas/FiltreDeDate";
 import { parFamilles } from "@/lib/prestations-entretien";
@@ -41,6 +41,7 @@ type Client = {
   adresse: string | null;
   telephone: string | null;
   email: string | null;
+  civilite: string | null;
   canal: CanalClient | null;
 };
 
@@ -218,10 +219,12 @@ export default function FicheChantierClient({
     }
     setClientId(c.id);
     setClientNom(c.nom);
-    // Ses coordonnées et son canal arrivent avec lui : sans cela, l'écran
-    // resterait sur celles d'un passage ouvert sans client, c'est-à-dire aucune.
+    // Ses coordonnées, sa civilité et son canal arrivent avec lui : sans cela,
+    // l'écran resterait sur celles d'un passage ouvert sans client, c'est-à-dire
+    // aucune, et le message dirait « Mr. » à une cliente (16 décembre 2026).
     setTelephone(c.telephone);
     setEmail(c.email);
+    setCivilite(c.civilite);
     setCanal(c.canal ?? (c.telephone ? "sms" : "email"));
     // **Le serveur rend les lignes cochées, l'écran les affiche.** Refaire les
     // coches ici donnerait deux vérités sur une même liste.
@@ -593,7 +596,7 @@ export default function FicheChantierClient({
         {envoyeLe && (
           <p className="mb-[14px] text-center text-[13.5px]" style={{ color: colors.inkSoft }} data-atlas="envoye-le">
             Envoyé le{" "}
-            {new Date(envoyeLe).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })}.
+            {jourDeLettre(jourIso(new Date(envoyeLe)))} à {heureDite(new Date(envoyeLe))}.
           </p>
         )}
         {parti ? (

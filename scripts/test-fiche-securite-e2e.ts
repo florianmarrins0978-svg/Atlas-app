@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { jpegDeTaille } from "./_images-temoins";
 
 // LA FICHE DE SÉCURITÉ, PAR OÙ IL ARRIVE — la fiche du jour sur le planning.
@@ -49,7 +50,7 @@ async function main() {
   assert.ok(rows.length === 1, "aucun chantier en cours dans le jeu de démonstration");
   const chantierId = rows[0].id;
   const chantierNom = rows[0].nom;
-  await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, jourDuPatron()]);
+  await daterLeChantier(pool, chantierId, jourDuPatron(), { moment: "matin", demiJournees: 2 });
   await pool.query(`DELETE FROM fiches_securite WHERE chantier_id = $1`, [chantierId]);
   await pool.query(`DELETE FROM fiches_securite_memoire WHERE entreprise_id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`, [chantierId]);
 
@@ -107,7 +108,7 @@ async function main() {
     await page.locator(OUVRIR).click();
     await page.locator("[data-atlas='remplir-la-fiche']").click();
     await page.waitForURL(new RegExp(`${ECRAN}/${chantierId}`), { timeout: 20_000 });
-    await page.getByRole("heading", { name: "Décret 2021-1833, en vigueur depuis le 1er mars 2022" }).waitFor({ timeout: 20_000 });
+    await page.getByRole("heading", { name: "Décret 2021-1833, en vigueur depuis le 1ᵉʳ mars 2022" }).waitFor({ timeout: 20_000 });
     assert.ok(await page.locator('a[href*="legifrance.gouv.fr"]').count(), "le lien vers le décret manque");
     await page.getByRole("button", { name: "Compris, je remplis" }).click();
     await page.locator("[data-atlas='etape-de-la-fiche']").filter({ hasText: "1 sur 6" }).waitFor({ timeout: 15_000 });

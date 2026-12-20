@@ -2,8 +2,7 @@ import type { InterventionPourLeClient } from "@/lib/accord-avant-le-delai";
 import { jourLisible } from "@/lib/jour";
 import { colors, font } from "@/lib/design-tokens";
 import QuestionDeLAccord from "./QuestionDeLAccord";
-
-const majuscule = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * « Votre intervention », sous « Devis accepté » : la date que son artisan a
@@ -33,7 +32,7 @@ export default function VotreIntervention({
       {intervention.etat === "confirme" && (
         <>
           <p className="mt-0.5 text-[15px]" style={{ color: colors.ink }}>
-            {majuscule(jourLisible(intervention.jour))}.
+            {enCapitale(jourLisible(intervention.jour))}.
           </p>
           <p className="mt-1 text-[13px] leading-[1.36]" style={{ color: colors.inkSoft }}>
             Vous avez demandé que les travaux commencent avant la fin de votre délai.

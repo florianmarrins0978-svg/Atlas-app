@@ -11,14 +11,13 @@ import type { CanalClient } from "@/lib/canal-client";
 import { createHash, randomBytes } from "node:crypto";
 import { signatureAuDoigtValable } from "@/lib/signature-au-doigt";
 import { avecCivilite, type CiviliteClient } from "@/lib/civilite";
-import { jourIso } from "@/lib/jour";
+import { estUnJourValide, jourIso } from "@/lib/jour";
 import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
 import { lignesPassage, passagesEntretien, clients, entreprises } from "../db/schema";
 import type { Ctx } from "./context";
 import { listerPrestations } from "./prestations-entretien";
-import { estUnJourValide } from "@/lib/planning-jour";
 import {
   empechementEnvoi,
   minutesValides,

@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { colors, font, libelleCaps, surPlein, voile } from "@/lib/design-tokens";
 import { initialesDuClient, phraseDeLaDerniere, resteDuDeLaLigne } from "@/lib/ligne-du-client";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
@@ -622,7 +621,6 @@ function BarreDuChoix({
   /** Combien de clients la liste porte : tous cochés, la feuille le dit en titre. */
   total: number;
 }) {
-  const router = useRouter();
   const [vises, setVises] = useState<{ id: string; nom: string; documents: number; conserve: PieceGardee[] }[] | null>(
     null
   );
@@ -670,7 +668,6 @@ function BarreDuChoix({
         // promise qui ne mène plus à rien (`SupprimerCeClient`).
         oublierCetEcran(`/clients/${c.id}`);
       }
-      router.refresh();
       if (restent.length === 0) {
         fermer();
         choisir(null);

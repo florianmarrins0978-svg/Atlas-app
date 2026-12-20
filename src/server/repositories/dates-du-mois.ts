@@ -20,6 +20,7 @@ import {
 } from "@/lib/disponibilites";
 import { datesDuMois, fenetreDuMois, finDuMois, lendemain, moisDuPassage, prestationDuPassage, type EnvoiDesDates } from "@/lib/dates-du-mois";
 import type { CiviliteChoisie } from "@/lib/civilite";
+import { jourIso } from "@/lib/jour";
 
 // LES DATES DU MOIS D'UN CONTRAT : l'envoi au client, sa page, sa réponse.
 // Sa demande du 27 septembre 2026, planche 130.
@@ -78,7 +79,7 @@ export async function datesDuMoisPourLePlanning(
       envois: envois.map((e) => ({
         contratEntretienId: e.contratEntretienId,
         mois: e.mois,
-        envoyeLe: e.envoyeLe.toISOString(),
+        envoyeLe: jourIso(e.envoyeLe),
         reponduLe: e.reponduLe ? e.reponduLe.toISOString() : null,
       })),
       contacts: contacts.map((c) => ({

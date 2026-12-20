@@ -1,6 +1,7 @@
 import { attendLeClient, etatEnvoi } from "./etat-envoi";
 import { jourLisible } from "./jour";
 import { lienVersLeChantierAuPlanning } from "./lien-planning";
+import { enCapitale } from "./capitale";
 
 // Statut d'un chantier et libellés associés — définis ici, et employés par les
 // écrans réels.
@@ -108,18 +109,6 @@ export type LigneEtatChantier = {
 
 /** Un devis est parti, et le client n'a pas encore répondu. */
 const DEVIS_PARTI_SANS_REPONSE: ChantierStatut[] = ["devis_envoye", "en_attente_client", "a_relancer"];
-
-/**
- * La première lettre en capitale — « lundi 10 août » devient « Lundi 10 août ».
- *
- * `toLocaleUpperCase("fr")` et non `toUpperCase()` : le second connaît l'ASCII
- * et rien d'autre. Aucun jour ni aucun mois français ne commence par une
- * lettre accentuée aujourd'hui, mais une chaîne vide ou une lettre hors ASCII
- * ne doit pas rendre autre chose qu'elle-même.
- */
-export function enCapitale(texte: string): string {
-  return texte ? texte[0].toLocaleUpperCase("fr") + texte.slice(1) : texte;
-}
 
 export function ligneEtatChantier(params: {
   statut: ChantierStatut;

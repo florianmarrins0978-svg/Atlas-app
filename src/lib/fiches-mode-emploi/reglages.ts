@@ -206,7 +206,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
       "Pour l'abattage, touchez d'abord la façon de faire pour ouvrir ses lignes. Videz le prix pour l'effacer.",
     reserve: "Une case vide reste une question : Cause vous la posera sur le chantier.",
     source: "src/app/reglages/prix/GrillesPrixClient.tsx",
-    preuves: ["Sans prix", "aria-expanded={deplie}", "onBlur={(e) => onPoser(e.target.value)}", "Fermer"],
+    preuves: ["Sans prix", "aria-expanded={deplie}", "onBlur={(e) => valider(e.currentTarget.value)}", "Fermer"],
   },
   {
     id: "reglages-prix-retirer-travail",
@@ -395,10 +395,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     motsCles: ["validite", "acompte", "delai", "paiement", "jours", "pourcentage", "condition", "devis", "facture"],
     geste:
       "Ouvrez « Ce qui s'imprime sur le devis », allumez l'interrupteur de la ligne voulue, puis écrivez le chiffre : " +
-      "« Durée de validité », « Acompte à la commande » ou « Délai de paiement ».",
+      "« Durée de validité », « Acompte » ou « Délai de paiement ».",
     reserve: "Les documents déjà faits ne changent pas.",
     source: "src/app/reglages/documents/conditions/ConditionsClient.tsx",
-    preuves: ["Durée de validité", "Acompte à la commande", "Délai de paiement"],
+    preuves: ["Durée de validité", "Acompte", "Délai de paiement"],
     ailleurs: [{ source: "src/lib/rubriques-reglages.ts", preuves: ["Ce qui s'imprime sur le devis"] }],
   },
   {

@@ -1,4 +1,5 @@
 import { enEuros } from "./euros";
+import { jourDeLettre, jourIso } from "./jour";
 
 /**
  * L'IMPAYÉ — ce que les conditions générales promettent (version 5, articles
@@ -54,21 +55,13 @@ export function aMettreEnDemeure(abonnement: AbonnementImpaye): boolean {
 }
 
 /**
- * « 16 décembre 2026 », à l'heure de Paris : l'e-mail dit un jour, et une date
- * posée à minuit en temps universel ne doit pas s'y lire la veille.
- */
-function jourEnMots(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-}
-
-/**
  * L'E-MAIL DE MISE EN DEMEURE — court, en phrases : la somme due et la date
  * limite. **La somme est celle de l'échéance refusée**, TTC, telle qu'elle se
  * calcule depuis la formule (`montantDu`) : le prestataire ne la transmet pas
  * dans l'objet d'abonnement que le crochet relit.
  */
 export function courrielDeMiseEnDemeure(params: { montantTtc: number; miseEnDemeureLe: Date }): { objet: string; texte: string } {
-  const limite = jourEnMots(dateDeCoupure(params.miseEnDemeureLe));
+  const limite = jourDeLettre(jourIso(dateDeCoupure(params.miseEnDemeureLe)));
   return {
     objet: "Votre paiement Cause n'est pas passé",
     texte:

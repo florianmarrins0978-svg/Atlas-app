@@ -175,6 +175,22 @@ export function marquerLaProvenance(ici: string): void {
   quittee = ici;
 }
 
+/**
+ * Retoucher l'adresse SANS changer d'écran (une fiche ouverte dans une
+ * feuille), en gardant la marque de provenance de l'entrée.
+ *
+ * **`replaceState(null, …)` l'effaçait** : `JournalDeNavigation` voyait alors
+ * une entrée sans marque et la marquait de l'adresse quittée, c'est-à-dire de
+ * l'écran lui-même. La flèche ne pouvait plus y reculer, et l'écran d'avant se
+ * rouvrait tout en haut. Next recopie ses propres clés sur ce qu'on lui donne
+ * et suit la nouvelle adresse ; la nôtre, il faut la lui redonner.
+ */
+export function retoucherLAdresse(adresse: string): void {
+  const etat: unknown = window.history.state;
+  const marque = etat && typeof etat === "object" && PROVENANCE in etat ? { [PROVENANCE]: (etat as EtatMarque)[PROVENANCE] } : null;
+  window.history.replaceState(marque, "", adresse);
+}
+
 /** L'entrée d'historique d'avant est-elle exactement cette adresse ? */
 export function onPeutReculerVers(adresse: string): boolean {
   const etat: unknown = window.history.state;

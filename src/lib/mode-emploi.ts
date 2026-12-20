@@ -29,6 +29,7 @@
  */
 
 import { FICHES_LIEUX } from "./fiches-mode-emploi/lieux";
+import { normaliserEnMots } from "./recherche-client";
 import { FICHES_CHANTIER } from "./fiches-mode-emploi/chantier";
 import { FICHES_DEVIS } from "./fiches-mode-emploi/devis";
 import { FICHES_FACTURE } from "./fiches-mode-emploi/facture";
@@ -131,16 +132,6 @@ const MOTS_VIDES = new Set([
   "fonctionne", "fonctionnent", "fonctionnement", "marche", "marchent",
 ]);
 
-/** Sans accents, sans ponctuation, en minuscules — il tape comme il parle. */
-export function normaliser(texte: string): string {
-  return texte
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
 /**
  * Les expressions dont le sens n'est pas celui de leurs mots.
  *
@@ -175,7 +166,7 @@ const EXPRESSIONS: [RegExp, string][] = [
 ];
 
 function motsUtiles(texte: string): string[] {
-  return EXPRESSIONS.reduce((t, [motif, mot]) => t.replace(motif, mot), normaliser(texte))
+  return EXPRESSIONS.reduce((t, [motif, mot]) => t.replace(motif, mot), normaliserEnMots(texte))
     .split(" ")
     .filter((m) => m.length > 1 && !MOTS_VIDES.has(m));
 }
@@ -370,13 +361,13 @@ const DEMANDE_DE_VISITE = / (comment (ca )?(fonctionnent|fonctionne|marchent|mar
 
 /** L'écran dont la question demande la visite, ou `null`. */
 export function visiteDemandee(question: string): string | null {
-  const q = ` ${normaliser(question)} `;
+  const q = ` ${normaliserEnMots(question)} `;
   if (!DEMANDE_DE_VISITE.test(q)) return null;
   let retenu: string | null = null;
   for (const ecran of new Set(FICHES_MODE_EMPLOI.map((f) => f.ecran))) {
     // « Ma TVA » se demande « la TVA » : le possessif de l'écran ne se dit pas.
-    const nom = normaliser(ecran).replace(/^(ma|mon|mes) /, "");
-    if (nom && q.includes(` ${nom} `) && (!retenu || nom.length > normaliser(retenu).length)) retenu = ecran;
+    const nom = normaliserEnMots(ecran).replace(/^(ma|mon|mes) /, "");
+    if (nom && q.includes(` ${nom} `) && (!retenu || nom.length > normaliserEnMots(retenu).length)) retenu = ecran;
   }
   return retenu;
 }

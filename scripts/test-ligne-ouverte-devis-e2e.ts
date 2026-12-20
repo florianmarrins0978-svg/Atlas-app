@@ -101,6 +101,30 @@ async function main() {
   );
   console.log("  ✓ traverser les cases n'écrit aucune ligne vide en base");
 
+  // --- 2 bis. Un prix refusé ne la fait pas naître -------------------------
+  //
+  // **Revue des oublis du 17 décembre 2026.** « -50 » tapé en premier comptait
+  // comme quelque chose à écrire : la ligne vide naissait en base, puis le
+  // dépôt refusait le prix, et elle restait. C'est la ligne vide du 7 août, par
+  // une autre porte. Sa demande : un prix négatif refusé, et pas affiché.
+  await page.getByLabel("Prix unitaire 1").fill("-50");
+  await page.getByLabel("Prix unitaire 1").blur();
+  await page
+    .getByText("Un prix ne se tape pas en négatif : retirez plutôt la ligne avec sa croix.")
+    .waitFor({ timeout: 10000 })
+    .catch(() => {
+      throw new Error("Aucune phrase ne dit que le prix négatif de la ligne ouverte est refusé.");
+    });
+  assert.equal(await page.getByLabel("Prix unitaire 1").inputValue(), "", "La case de la ligne ouverte garde le prix refusé.");
+  await page.waitForTimeout(1500);
+  const apresRefus = await lignesEnBase();
+  assert.equal(
+    apresRefus.rowCount,
+    0,
+    `Un prix refusé a fait naître ${apresRefus.rowCount} ligne(s) vide(s) en base : une dictée enregistrée ensuite serait perdue.`
+  );
+  console.log("  ✓ un prix négatif sur la ligne ouverte se refuse, et n'écrit aucune ligne vide");
+
   // --- 3. Le premier mot la fait naître, une seule fois --------------------
   await description.fill("Abattage d'un chêne mort");
   await description.blur();

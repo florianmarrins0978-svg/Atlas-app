@@ -259,12 +259,17 @@ function depuisTSL(t: number, s: number, l: number): string {
  * **Et elle ne descend jamais en dessous de ce qu'on lui demande** : faute de
  * trouver, elle rend la couleur d'origine plutôt qu'une valeur extrême — un
  * signal délavé qui aurait « passé le seuil » ne dit plus rien.
+ *
+ * **La borne ne se lit que du côté où l'on va** (17 décembre 2026) : une
+ * couleur qui part déjà du bout opposé, du blanc qu'on fonce, s'arrêtait au
+ * premier pas et sortait telle quelle, blanche sur du blanc. Un accent lu sur
+ * la photo d'un devis peut être celui-là (`accentLisible`).
  */
 export function detacher(base: string, contre: string[], seuil: number, sens: 1 | -1): string {
   const [t, s, l0] = versTSL(base);
   for (let i = 0; i <= 200; i++) {
     const l = l0 + sens * i * 0.005;
-    if (l < 0.02 || l > 0.98) break;
+    if ((sens < 0 && l < 0.02) || (sens > 0 && l > 0.98)) break;
     const essai = depuisTSL(t, s, l);
     if (Math.min(...contre.map((c) => contraste(essai, c))) >= seuil) return essai;
   }
@@ -798,6 +803,17 @@ export function variablesCharte(c: Charte): Record<string, string> {
   // les boutons PLEINS — « surtout pas ceux qui sont creux ou d'une autre
   // couleur que la verte ».
   sortie["--atlas-plein"] = c.nom === "origine" ? VERT_DES_BOUTONS : c.jetons.rust;
+
+  // **L'EXEMPLE D'UNE CASE VIDE GARDE SON GRIS, LE DEVIS ET LA FACTURE
+  // COMPRIS.** Sa réponse du 18 décembre 2026, devant l'exemple passé à
+  // l'encre avec la pièce : *« ils doivent rester pâle »*. La pièce écrit
+  // `--atlas-muted` et `--atlas-inkSoft` à l'encre (`.atlas-a-l-encre`,
+  // `globals.css`), et une variable réécrite ne rend plus sa valeur d'avant :
+  // l'exemple lit donc ces deux gris sous un nom à lui, que la pièce ne touche
+  // pas. Ils valent les jetons de la charte : rien ne bouge hors de la pièce,
+  // et Nuit garde son gris clair.
+  sortie["--atlas-exemple"] = c.jetons.muted;
+  sortie["--atlas-exempleDoux"] = c.jetons.inkSoft;
 
   // **Une forme absente n'écrit RIEN**, et c'est ce qui tient sa consigne du
   // 24 août : « ne change pas l'appli ». Poser `--atlas-police-titres:initial`

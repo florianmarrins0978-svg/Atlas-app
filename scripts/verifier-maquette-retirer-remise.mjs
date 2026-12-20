@@ -43,6 +43,7 @@
 */
 
 import { chromium } from "playwright";
+import { cheminDuNavigateur } from "./_navigateur.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
@@ -57,8 +58,7 @@ if (!existsSync(CIBLE)) {
   process.exit(1);
 }
 
-const CHROME = process.env.CHROME_ATLAS ?? "/opt/pw-browsers/chromium";
-const navigateur = await chromium.launch(existsSync(CHROME) ? { executablePath: CHROME } : {});
+const navigateur = await chromium.launch({ executablePath: cheminDuNavigateur() });
 
 const plaintes = [];
 const dire = (bon, quoi) => {

@@ -3,7 +3,7 @@
 **Sa réponse :** *« Ensuite code »*, aux points restés ouverts du lot du fond
 (`docs/lot-fond-sur-quelles-pages.md`).
 
-`ARCHITECTURE.md` §708. Aucune migration. Aucun fichier rangé n'est réécrit.
+`ARCHITECTURE.md` §737. Aucune migration. Aucun fichier rangé n'est réécrit.
 **Sa décision du 16 décembre** : une seule batterie pour ce lot et celui du
 niveau (`docs/lot-niveau-des-fichiers-d-appli.md`).
 
@@ -32,9 +32,26 @@ logos déjà rangés de côté, ce qui demandait de réécrire leurs fichiers.
 
 | | |
 |---|---|
-| un seul passage pour poser une photo dans un PDF | il lit l'étiquette de la photo et la pose debout, angle compris. Le contrôle refuse tout autre chemin pour une photo JPEG. Les signatures, que l'appli dessine elle-même en PNG, n'ont pas d'étiquette et gardent le leur |
+| un seul passage pour poser une image dans un PDF | il lit l'étiquette de la photo et la pose debout, angle compris. Les signatures, que l'appli dessine elle-même en PNG, y passent aussi : sans étiquette, elles se posent comme avant |
 | la photo se range telle qu'elle arrive | l'écran la montre déjà debout (le navigateur lit l'étiquette) ; le papier la lit maintenant pareil |
 | la place du logo n'a pas bougé | elle ne garde que la largeur ; la hauteur se déduit de la photo, lue désormais dans le bon sens |
+
+## Ce que l'audit du 20 décembre a trouvé, et corrigé
+
+Sa question : *« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'a
+cassé ailleurs ? »*
+
+| | Verdict | Ce qui a été fait |
+|---|---|---|
+| **un doublon, et il était réel** | pendant que ce lot attendait, une autre session a ouvert sur `main` une porte du même nom, `image-du-pdf.ts`, pour une autre raison : pdf-lib lisait certains JPEG au mauvais octet (`ARCHITECTURE.md` §721). Deux portes, deux contrôles | **une seule porte** : elle choisit le lecteur du format ET lit l'étiquette. Les signatures de `main` (fiche de sécurité, attestation du comptable, devis signé) passent par elle. **Un seul contrôle** : celui de `main`, plus strict (PNG et JPEG) ; le mien est retiré |
+| pdf-lib a changé sous le lot | `main` l'a remplacé par sa reprise maintenue, `@cantoo/pdf-lib`. Vérifié dans son code : elle ignore aussi l'étiquette, donc la photo n'est pas tournée deux fois | les huit sens, rejoués sur la nouvelle bibliothèque : verts. Le devis rendu et regardé de nouveau : logo et attestation debout |
+| deux répétitions dans le calcul du niveau (lot voisin) | le même calcul du rayon écrit deux fois, et deux façons de lire un import | fondus ; le graphe des imports reste identique fichier par fichier |
+| une rustine | aucune trouvée | `test-pas-de-pansement`, `test-pas-de-doublon` verts |
+| « rien n'a cassé ailleurs » | **pas encore prouvé** : la batterie n'a pas tourné | 52 suites pures vertes, types et lint propres. La batterie seule le dira |
+
+**Ce que j'avais écrit et qui était faux** : « le contrôle refuse tout autre
+chemin pour une photo JPEG ». Il ne voyait pas les PNG, et il doublait celui de
+`main`. Il est retiré.
 
 ## Ce qui a été refusé
 
@@ -48,13 +65,14 @@ logos déjà rangés de côté, ce qui demandait de réécrire leurs fichiers.
 
 | Contrôle | Ce qu'il tient | Vu rouge |
 |---|---|---|
-| `test-photos-debout-pdf.ts` (neuf) | les huit sens d'une photo, contre la table de la norme écrite à part : le logo d'une facture, le fond tourné de 20°, l'attestation d'assurance, une facture importée, la règle sous quatre angles. Il refuse un autre chemin que le passage unique | oui : la taille, le logo et la page importée, avant la correction ; le garde-fou, sur un texte inventé |
+| `test-photos-debout-pdf.ts` (neuf) | les huit sens d'une photo, contre la table de la norme écrite à part : le logo d'une facture, le fond tourné de 20°, l'attestation d'assurance, une facture importée, la règle sous quatre angles | oui : la taille, le logo et la page importée, avant la correction |
+| `test-image-du-pdf.ts` (de `main`) | une seule porte pour toute image, PNG comme JPEG | vert après la fusion |
 | `test-fond-sur-quelles-pages-pdf.ts` | une photo couchée se lit debout et son fond garde son rapport | adapté |
 | `test-placer-mon-logo-e2e.ts` | la photo se range avec son étiquette, l'écran la pose debout | adapté, **pas encore joué** : il demande la batterie |
-| 24 suites pures des PDF et des garde-fous | devis, facture, attestation fiscale, dossier du comptable, fiches de sécurité, plan d'arrosage, import, couches, code mort, pansement, tirets | toutes vertes |
+| 52 suites pures, rejouées après la fusion du 20 décembre | 33 suites des PDF (devis, facture, acomptes, attestations fiscale et du comptable, dossier du comptable, fiches de sécurité, plan d'arrosage, import), 19 garde-fous (doublons, pansement, code mort, couches, tirets, niveau) | toutes vertes |
 | un devis rendu et regardé | logo et attestation d'une photo couchée, debout tous les deux | |
 
-**Batterie : pas encore jouée.** Le lot touche le devis et la facture : niveau 3. Une seule pour les deux lots.
+**Batterie : pas encore jouée.** Le lot touche le devis et la facture : niveau 3. Une seule pour les deux lots, sur la branche fusionnée avec `main`.
 
 ## Ce qui reste ouvert
 

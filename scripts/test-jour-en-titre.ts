@@ -9,7 +9,7 @@ import { jourEnTitre } from "../src/lib/jour";
 // le mois n'a pas.
 
 assert.equal(jourEnTitre("2026-09-22"), "Mardi 22 septembre 2026");
-assert.equal(jourEnTitre("2026-08-01"), "Samedi 1er août 2026");
+assert.equal(jourEnTitre("2026-08-01"), "Samedi 1ᵉʳ août 2026");
 assert.equal(jourEnTitre("2027-02-08"), "Lundi 8 février 2027");
 // Le jour ne passe jamais par un instant : aucun fuseau ne le décale.
 assert.equal(jourEnTitre("2026-12-31"), "Jeudi 31 décembre 2026");

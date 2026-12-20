@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import { colors, font, surPlein } from "@/lib/design-tokens";
-import { formule, jourEnLettres, jourEtMoisEnLettres, moisAbrege, montantDu, nomDeLAbonnement } from "@/lib/abonnements";
+import { formule, jourEnLettres, jourEtMoisEnLettres, montantDu, nomDeLAbonnement } from "@/lib/abonnements";
+import { jourEnCarre } from "@/lib/jour";
 import { changementDeFormule, joursPerdus, memesModules, prochaineEcheance, ttcEnCentimes, type Choix } from "@/lib/changement-de-formule";
 import { enEuros, enEurosEntiers } from "@/lib/euros";
 import { changerDeFormuleAction } from "./actions";
@@ -61,6 +62,7 @@ export default function ConfirmerLeChangement({
   const aujourdhui = maintenant ? new Date(maintenant) : new Date();
   const echeanceEnCours = echeance ? new Date(echeance) : null;
   const prochaine = prochaineEcheance(changement, voulu, echeanceEnCours, aujourdhui);
+  const carre = prochaine ? jourEnCarre(prochaine) : null;
   const perdus = joursPerdus(changement, echeanceEnCours, aujourdhui);
   const debitHT = changement.genre === "tout-de-suite" ? changement.debitHT : 0;
   const memeFormule = actuel.formule === voulu.formule;
@@ -102,8 +104,10 @@ export default function ConfirmerLeChangement({
     setMessage(null);
     demarrer(async () => {
       const r = await changerDeFormuleAction(voulu.formule, voulu.periodicite, [...voulu.modules]);
+      // Le changement a déclaré son écriture : l'écran derrière la feuille est
+      // déjà relu quand elle se referme.
       if (r.ok) {
-        window.location.reload();
+        fermer();
         return;
       }
       setMessage(r.message);
@@ -147,7 +151,7 @@ export default function ConfirmerLeChangement({
             </span>
           </div>
           <div className="flex items-center gap-3.5 py-[17px]" style={{ boxShadow: `inset 0 1px 0 ${colors.lineSoft}` }}>
-            {prochaine && <CarreDeDate chiffre={prochaine.getUTCDate()} dessous={moisAbrege(prochaine)} />}
+            {carre && <CarreDeDate chiffre={carre.jour} dessous={carre.mois} />}
             <span className="min-w-0 flex-1">
               <span className="block text-[19px] leading-[1.25]" style={{ fontFamily: font.display, color: colors.ink }}>
                 {suivant}

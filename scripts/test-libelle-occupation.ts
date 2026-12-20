@@ -128,6 +128,14 @@ cas("aucune durée n'écrit « jour » là où la liste dit « journée »", () 
   assert.equal(libelleDureeCourt(5), "2 jours ½");
 });
 
+cas("au-delà de la liste, une durée paire n'a pas de demi-journée", () => {
+  // Le repli ajoutait « ½ » à toute durée hors de la liste : 402 demi-journées
+  // s'écrivaient « 201 jours ½ » (la revue de la réouverture).
+  assert.equal(libelleDureeCourt(402), "201 jours");
+  assert.equal(libelleDureeCourt(500), "250 jours");
+  assert.equal(libelleDureeCourt(401), "200 jours ½");
+});
+
 // **Sa demande du 9 décembre 2026 :** *« on peut choisir qu'une demi-journée ou
 // 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou
 // 2,5 journée »*. La molette allait de la demi-journée aux jours entiers : une

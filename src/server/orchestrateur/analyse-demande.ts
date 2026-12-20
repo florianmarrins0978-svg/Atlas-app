@@ -28,6 +28,9 @@
 // (RechercherPrestation) et, à terme, d'un vrai modèle de langage — ces
 // heuristiques ne comprennent rien, elles se contentent de ne rien perdre.
 
+import { SUITE_DE_MOTS_NOMBRES } from "../../lib/nombres-dictes";
+import { dureeDite, DE_TRAVAIL, LIEN_DE_FOURCHETTE, UNITE_DITE } from "../../lib/disponibilites";
+
 // Vocabulaire de matériel. Il était celui d'un plaquiste (plaque, rail, colle,
 // enduit) dans une application faite pour un élagueur : « broyeur », « camion »
 // et « fendeuse » n'y figuraient pas, et l'écran affichait « Rien de détecté
@@ -40,7 +43,9 @@ export const MOTS_MATERIEL =
 
 export const MOTS_AMBIGUS = /environ|peut[- ]être|je pense|sans doute|à confirmer/i;
 
-const NOMBRE = "(?:\\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)";
+// Les mots d'un nombre viennent de la lecture commune : la liste d'ici
+// s'arrêtait à dix, et « douze jours » n'était pas une durée (19 décembre 2026).
+const NOMBRE = `(?:\\d+|${SUITE_DE_MOTS_NOMBRES})`;
 
 // Les frontières de mot ne sont pas décoratives. Sans elles, `jours?` se
 // déclenchait à l'intérieur de « journée » : « Une journée » était lu comme la
@@ -50,10 +55,20 @@ const NOMBRE = "(?:\\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)";
 // « journée » et « semaine » sont des durées que le patron dicte réellement, et
 // « journ[ée]e » passe avant « jour » : une alternative plus courte placée
 // devant gagnerait la course et remettrait le défaut.
+//
+// « de travail » fait partie de la durée : coupée avant, elle restait en
+// prestation, et « 15 jours de travail » se relisait comme « quinze jours »,
+// l'expression qui veut dire deux semaines (`dureeDite`, sa décision du
+// 20 décembre 2026).
+//
+// L'unité, le lien d'une fourchette et « de travail » sont ceux de la lecture
+// d'une durée (`disponibilites.ts`) : une liste écrite ici ne gardait que
+// « à », et « entre 10 et 15 jours » devenait « 15 jours », puis deux semaines.
 export const REGEX_DUREE = new RegExp(
-  `\\b${NOMBRE}\\s*(?:à\\s*${NOMBRE}\\s*)?(?:demi[- ])?(?:journ[ée]es?|jours?|semaines?)\\b`,
+  `\\b(?:entre\\s+)?${NOMBRE}\\s*(?:${LIEN_DE_FOURCHETTE}\\s*${NOMBRE}\\s*)?(?:demi[- ])?${UNITE_DITE}\\b(?:\\s+de\\s+jours\\b)?(?:\\s+${DE_TRAVAIL}\\b)?`,
   "i"
 );
+const DUREES = new RegExp(REGEX_DUREE.source, "gi");
 export const REGEX_EQUIPE = new RegExp(`\\b${NOMBRE}\\s*(?:hommes?|ouvriers?|gars|personnes?)\\b`, "i");
 
 // Séparateurs de segments.
@@ -68,6 +83,29 @@ export const REGEX_EQUIPE = new RegExp(`\\b${NOMBRE}\\s*(?:hommes?|ouvriers?|gar
 // « 1.5 m » restent entiers. Le découpage précédent en faisait « 1 » et « 5 m »,
 // et la quantité se perdait.
 const SEPARATEURS = /\r?\n|;|(?<!\d)[,.]|[,.](?!\d)|\s+(?:plus|et)\s+/i;
+
+// **Le « et » d'un nombre dit en lettres ne sépare rien** : « vingt et un
+// jours » laissait « vingt » et « un jours » en prestations (19 décembre
+// 2026). Il se marque avant la découpe, d'un caractère que personne ne dicte,
+// et la marque part ensuite. Ce qu'est un nombre en lettres, c'est la lecture
+// commune qui le dit (`SUITE_DE_MOTS_NOMBRES`).
+const MARQUE_DU_NOMBRE = "\u0000";
+const SUITE_DE_NOMBRES = new RegExp(SUITE_DE_MOTS_NOMBRES, "gi");
+
+// Le « et » d'une fourchette non plus : « entre 10 et 15 jours » laissait
+// « entre 10 » en prestation (20 décembre 2026). La durée se marque avant les
+// nombres, que la marque couperait sinon.
+function sansCoupure(morceau: string): string {
+  return morceau.replace(/\bet\b/gi, (et) => `${MARQUE_DU_NOMBRE}${et}${MARQUE_DU_NOMBRE}`);
+}
+
+function decouper(texte: string): string[] {
+  return texte
+    .replace(DUREES, sansCoupure)
+    .replace(SUITE_DE_NOMBRES, sansCoupure)
+    .split(SEPARATEURS)
+    .map((s) => s.replaceAll(MARQUE_DU_NOMBRE, ""));
+}
 
 // Amorces de dictée qui n'appartiennent à aucune prestation : « Estimation 2
 // jours 2 hommes… » commence par un mot qui annonce, pas par un travail.
@@ -108,8 +146,7 @@ function nettoyer(texte: string): string {
 }
 
 export function analyserDemandeTexte(texte: string): AnalyseDemande {
-  const segments = texte
-    .split(SEPARATEURS)
+  const segments = decouper(texte)
     .map(nettoyer)
     .filter((s) => s.length > 0);
 
@@ -152,7 +189,7 @@ export function analyserDemandeTexte(texte: string): AnalyseDemande {
     prestations,
     materiel,
     ambiguites,
-    dureeTexte: dureeMatch?.[0] ?? null,
+    dureeTexte: dureeMatch ? dureeDite(dureeMatch[0]) : null,
     equipeTexte: equipeMatch?.[0] ?? null,
     annonces,
   };

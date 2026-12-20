@@ -6,7 +6,7 @@ import { colors, font } from "@/lib/design-tokens";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
 import { CocheFaite } from "@/components/atlas/LettreDuClient";
-import { jourIso, moisAbrege } from "@/lib/jour";
+import { anneeSiAutre, jourDeLaSemaine, jourEnCarre, jourIso } from "@/lib/jour";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import VisionneusePhoto from "@/components/atlas/VisionneusePhoto";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
@@ -132,9 +132,10 @@ function Carte({ retour, premier }: { retour: RetourEnListe; premier: boolean })
   const compte = compteDesTaches(retour.taches);
   // Le jour de SON fuseau : un retour posé à 23 h 30 appartient à ce jour-là.
   const jour = jourIso(new Date(retour.poseLe));
-  const semaine = new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", timeZone: "UTC" });
+  const semaine = jourDeLaSemaine(jour);
+  const carre = jourEnCarre(jour);
   // Le mois du haut dit l'année ; elle ne se répète que si ce n'est plus celle-ci.
-  const annee = jour.slice(0, 4) === jourIso(new Date()).slice(0, 4) ? null : jour.slice(0, 4);
+  const annee = anneeSiAutre(jour);
 
   return (
     <div className={premier ? "" : "border-t"} style={{ borderColor: colors.line }}>
@@ -161,10 +162,10 @@ function Carte({ retour, premier }: { retour: RetourEnListe; premier: boolean })
             l'œil descend la colonne des jours avant de lire les noms. */}
         <span className="w-12 flex-none text-center leading-none" aria-hidden="true">
           <b className="block text-[25px] font-normal" style={{ fontFamily: font.display, fontVariantNumeric: "lining-nums" }}>
-            {Number(jour.slice(8, 10))}
+            {carre?.jour}
           </b>
           <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: colors.inkSoft }}>
-            {moisAbrege(jour)}
+            {carre?.mois}
           </span>
           {annee && (
             <span className="mt-[3px] block text-[11px] font-semibold" style={{ color: colors.inkSoft }}>

@@ -3,10 +3,10 @@ import {
   creneauxOccupesParAbsence,
   croiseLaFenetre,
   absentsParCreneau,
-  libelleAbsence,
   phraseDuRefus,
   refusDeLAbsence,
 } from "../src/lib/absences-equipe";
+import { duJourAuJour } from "../src/lib/jour";
 import {
   cleCreneau,
   compterOccupation,
@@ -214,6 +214,10 @@ cas("une absence à l'envers est refusée, avec sa phrase", () => {
 cas("des dates illisibles sont refusées", () => {
   assert.equal(refusDeLAbsence("", "2026-09-12"), "jour_illisible");
   assert.equal(refusDeLAbsence("12 septembre", "2026-09-12"), "jour_illisible");
+  // La forme d'un jour qui n'existe pas : refusée comme illisible, jamais
+  // comme « trop longue », ni acceptée pour tomber en base.
+  assert.equal(refusDeLAbsence("2026-13-01", "2026-13-02"), "jour_illisible");
+  assert.equal(refusDeLAbsence("2026-02-30", "2026-03-02"), "jour_illisible");
 });
 
 cas("plus d'un an d'absence est une saisie fautive, pas un déplacement", () => {
@@ -229,17 +233,17 @@ cas("chaque refus porte SA phrase — jamais un « réessayez » pour trois caus
 console.log("\n=== Ce que le patron lit ===\n");
 
 cas("« du 8 au 12 septembre » — le mois n'est écrit qu'une fois", () => {
-  assert.equal(libelleAbsence("2026-09-08", "2026-09-12"), "du 8 au 12 septembre");
+  assert.equal(duJourAuJour("2026-09-08", "2026-09-12"), "du 8 au 12 septembre");
 });
 
 cas("un seul jour ne se dit pas « du 8 au 8 »", () => {
   // « du 8 septembre au 8 septembre » se lit comme une erreur de
   // l'application, et le patron chercherait ce qu'il a mal saisi.
-  assert.equal(libelleAbsence("2026-09-08", "2026-09-08"), "le 8 septembre");
+  assert.equal(duJourAuJour("2026-09-08", "2026-09-08"), "le 8 septembre");
 });
 
 cas("à cheval sur deux mois, les deux sont écrits", () => {
-  assert.equal(libelleAbsence("2026-08-30", "2026-09-02"), "du 30 août au 2 septembre");
+  assert.equal(duJourAuJour("2026-08-30", "2026-09-02"), "du 30 août au 2 septembre");
 });
 
 console.log("\n=== Une absence d'une demi-journée ===\n");

@@ -161,7 +161,7 @@ export default async function PageContratClient({ params }: { params: Promise<{ 
               engage autre chose que le total, sur une plage dorée. */}
           <p className="mt-4 rounded-md px-4 py-[13px] text-[14.5px] leading-[1.45]" style={{ backgroundColor: voile(colors.or, 0.13), color: colors.ink }}>
             {contrat.facturation === "mois"
-              ? `Vous réglez ${enEuros(mensuel.montant)}${franchise !== null ? "" : " TTC"} par mois, le 1er de chaque mois.`
+              ? `Vous réglez ${enEuros(mensuel.montant)}${franchise !== null ? "" : " TTC"} par mois, le 1ᵉʳ de chaque mois.`
               : "Chaque passage est facturé une fois fait. Un passage qui n'a pas lieu n'est pas facturé."}{" "}
             Les passages sont fixés d&apos;un mois à l&apos;autre selon la météo.
           </p>

@@ -2,6 +2,7 @@ import type { ReceptionLisible } from "./reception-facture";
 import { adresseDeLaVisionneuse } from "./visionneuse-pdf";
 import { rapportDansLAppli } from "./rapport-dans-l-appli";
 import { enEuros } from "./euros";
+import { dateAbregee } from "./jour";
 
 /**
  * Les pièces d'un client, rangées — la règle, sans base.
@@ -155,31 +156,6 @@ export function dernierePrestation(
   };
 }
 
-const MOIS_COURTS = [
-  "janv.", "févr.", "mars", "avr.", "mai", "juin",
-  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
-] as const;
-
-/**
- * « 12 août 2026 » — la seule façon d'écrire une date sur la fiche d'un client.
- *
- * **Vue à la capture, pas au test :** l'écran portait « 12/08/2026 » au-dessus
- * de la dernière prestation et « 12 août 2026 » dans les colonnes, à trois
- * centimètres l'un de l'autre. Deux formats côte à côte font hésiter — est-ce
- * la même date ? — et c'est exactement le genre de détail qui use un écran
- * qu'on ouvre vingt fois par jour (`CLAUDE.md` §5).
- *
- * Le mois est abrégé : sur une colonne de 97 px, « septembre » ne tient pas.
- */
-export function jourCourt(iso: string): string {
-  const [annee, mois, jour] = iso.split("-");
-  const nom = MOIS_COURTS[Number(mois) - 1];
-  // Une date qu'on ne sait pas lire se rend telle quelle plutôt que de sortir
-  // « undefined » sur l'écran d'un client.
-  if (!nom || !annee || !jour) return iso;
-  return `${Number(jour)} ${nom} ${annee}`;
-}
-
 /**
  * Le nom sous lequel une pièce doit ARRIVER dans son téléphone.
  *
@@ -318,7 +294,7 @@ export function derniereTraceDuClient(jours: {
  * dernier s'écrit « 12 juin 2025 » : c'est précisément le client qu'on n'a pas
  * revu, et l'omettre laisserait croire à un document récent.
  *
- * **Le même mois, la même abréviation, la même source** que `jourCourt` — un
+ * **Le même mois, la même abréviation, la même source** que `dateAbregee` — un
  * second tableau de mois finirait par dire « sept. » d'un côté et « sep. » de
  * l'autre (`CLAUDE.md` §3).
  *
@@ -327,9 +303,9 @@ export function derniereTraceDuClient(jours: {
  * l'année changerait de valeur entre minuit et deux heures du matin.
  */
 export function jourDeLaLigne(iso: string, aujourdHui: string): string {
-  const complet = jourCourt(iso);
+  const complet = dateAbregee(iso);
   const anneeDuJour = aujourdHui.slice(0, 4);
-  // `jourCourt` rend la date telle quelle quand il ne sait pas la lire : on ne
+  // `dateAbregee` rend la date telle quelle quand il ne sait pas la lire : on ne
   // rogne alors rien du tout, plutôt que d'amputer une chaîne inconnue.
   if (!complet.endsWith(` ${anneeDuJour}`)) return complet;
   return complet.slice(0, -(anneeDuJour.length + 1));
@@ -362,17 +338,23 @@ export type LignesDeLaPiece = {
  * téléphone, et la loupe le trouve encore.
  */
 export function lignesDeLaPiece(
-  piece: Pick<PieceDuClient, "titre" | "precision" | "href" | "objet" | "montant" | "format" | "chantier">
+  piece: Pick<PieceDuClient, "titre" | "precision" | "href" | "objet" | "montant" | "format" | "chantier"> &
+    Partial<Pick<PieceDuClient, "jour">>
 ): LignesDeLaPiece {
   const objet = piece.objet?.trim() || null;
   const nature = piece.format === "page" ? "fiche-chantier" : natureDeLaPiece(piece.href);
+  const dessous = objet ? [piece.titre, piece.precision].filter(Boolean).join(", ") : piece.precision;
+  // Le titre est le jour de la pièce quand rien d'autre ne la désigne : une
+  // fiche, ou une pièce importée dont le numéro n'a pas été lu.
+  const titreDuJour = nature === "fiche-chantier" || (!!piece.jour && piece.titre === dateAbregee(piece.jour));
   // La date suit le mot quand la ligne grise commence par elle : « Devis du
-  // 2 juin 2026 », mais « Devis n° 2026-000024, 3 oct. 2026 ».
-  const parLaDate = objet ? nature === "fiche-chantier" : nature !== "fiche-chantier";
+  // 2 juin 2026 », mais « Devis n° 2026-000024, 3 oct. 2026 ». Sans ligne
+  // grise, le mot reste seul : « Devis du » ne reste pas en suspens.
+  const parLaDate = dessous !== null && (objet ? titreDuJour : nature !== "fiche-chantier");
   return {
     gras: objet ?? piece.titre,
     montant: piece.montant ? enEuros(piece.montant) : null,
-    dessous: objet ? [piece.titre, piece.precision].filter(Boolean).join(", ") : piece.precision,
+    dessous,
     chantier: piece.chantier ? `Chantier au ${piece.chantier}` : null,
     mot: `${MOT_DE_LA_LOUPE[nature]}${parLaDate ? " du" : ""}`,
   };

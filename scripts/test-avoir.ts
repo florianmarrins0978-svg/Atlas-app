@@ -97,9 +97,18 @@ cas("sans motif, la loi le demande", () => {
 });
 
 cas("un montant illisible, vide ou nul", () => {
-  assert.match(refus(calculerAvoir(FACTURE, [], { portee: null, montantTtc: "abc", motif: "x" }))!, /ne se lit pas/);
+  assert.equal(refus(calculerAvoir(FACTURE, [], { portee: null, montantTtc: "abc", motif: "x" })), "« abc » n'est pas un montant.");
   assert.match(refus(calculerAvoir(FACTURE, [], { portee: null, montantTtc: "", motif: "x" }))!, /Écrivez le montant/);
   assert.match(refus(calculerAvoir(FACTURE, [], { portee: null, montantTtc: "0", motif: "x" }))!, /0 €/);
+});
+
+cas("UN MONTANT NÉGATIF : sa réponse du 18 décembre 2026, « un nombre négatif ne doit pas passer »", () => {
+  // Il se lisait par une règle à lui (`lireMontant`), qui refusait « -50 » en
+  // disant « ne se lit pas ». Il se lit maintenant par celle de toute case.
+  assert.equal(refus(calculerAvoir(FACTURE, [], { portee: null, montantTtc: "-50", motif: "x" })), "Un montant ne se tape pas en négatif.");
+  assert.equal(refus(calculerAvoir(FACTURE, [], { portee: "l1", montantTtc: "-0,01", motif: "x" })), "Un montant ne se tape pas en négatif.");
+  // Ce que lit toute case de Cause : l'espace des milliers et l'euro.
+  assert.equal(avoir(calculerAvoir(FACTURE, [], { portee: null, montantTtc: "1 000 €", motif: "x" })).totalTtc, "1000.00");
 });
 
 cas("plus que la facture", () => {

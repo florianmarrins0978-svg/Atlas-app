@@ -265,8 +265,8 @@ async function main() {
       await p.click('[data-atlas="voit-les-arretes"]');
       await p.locator('[data-atlas="note-acces"]').waitFor();
       assert.equal((await p.locator('[data-atlas="note-acces"]').innerText()).trim(), "Votre comptable ne voit plus que vos dossiers arrêtés.");
-      // L'interrupteur suit le réglage relu par l'écran (`router.refresh`), qui
-      // arrive après la phrase : on attend son état, comme dans l'autre sens.
+      // L'interrupteur suit le réglage relu avec la réponse de l'action
+      // (`declarerLEcriture`) : on attend son état, comme dans l'autre sens.
       await p.waitForFunction(() => document.querySelector('[data-atlas="voit-les-arretes"]')?.getAttribute("aria-pressed") === "true");
 
       await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });

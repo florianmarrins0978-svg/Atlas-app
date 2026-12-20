@@ -1,3 +1,5 @@
+import { normaliserEnMots } from "./recherche-client";
+
 /**
  * CE DONT L'ASSISTANT NE PARLE PAS — et ce qui l'en empêche vraiment.
  *
@@ -33,16 +35,6 @@
  * filtre attrape le cas franc — le sien —, pas la totalité, et c'est assumé :
  * mieux vaut un filtre qu'on peut croire qu'un filtre qui bâillonne.
  */
-
-/** Sans accents, en minuscules : il tape comme il parle. */
-function normaliser(texte: string): string {
-  return texte
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
 
 /**
  * Les mots du métier et de l'application.
@@ -92,7 +84,7 @@ export type VerdictPerimetre = { dehors: true; marque: string } | { dehors: fals
  * prend alors le relais.
  */
 export function horsPerimetre(question: string): VerdictPerimetre {
-  const propre = normaliser(question);
+  const propre = normaliserEnMots(question);
   if (!propre) return { dehors: false };
 
   const mots = new Set(propre.split(" "));

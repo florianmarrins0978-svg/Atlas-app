@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -10,6 +22,7 @@ import {
   commandeDuNiveau,
   dossierDeLaCommande,
   evaluerLeLot,
+  memePartDuLot,
   poussseVersMain,
   rougesToleres,
   verdictSuffit,
@@ -32,7 +45,8 @@ import { suitesDeLaRoute, suitesDesRoutes } from "./_suites-ciblees.mjs";
  * perd alors la protection sans s'en apercevoir (`CLAUDE.md` §1 bis).
  */
 
-import { tiretsDuLot } from "./garde-fusion-main.mjs";
+import { tiretsDuLot } from "./_tirets.mjs";
+import { GABARIT, LIGNE_NON_VERIFIE, SECTIONS, documentsDuLot, manquesDuDocument, retourDuLot } from "./_document-de-retour.mjs";
 
 const RACINE = path.join(__dirname, "..");
 const HOOK = path.join(__dirname, "garde-fusion-main.mjs");
@@ -48,14 +62,18 @@ function cas(nom: string, verifier: () => void) {
   }
 }
 
-/** Joue le hook avec une commande, et rend ce qu'il a décidé. */
-function jouer(commande: string): { refuse: boolean; message: string } {
+/**
+ * Joue le hook avec une commande, et rend ce qu'il a décidé.
+ *
+ * `dossier` est celui où la session est ouverte : par défaut ce dépôt-ci.
+ */
+function jouer(commande: string, dossier = RACINE): { refuse: boolean; message: string } {
   try {
     // Ce qu'il DIT en laissant passer compte aussi : un rouge toléré s'annonce.
     const sortie = execFileSync("node", [HOOK], {
       input: JSON.stringify({ tool_name: "Bash", tool_input: { command: commande } }),
       encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: RACINE },
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dossier },
       stdio: ["pipe", "pipe", "pipe"],
     });
     return { refuse: false, message: sortie };
@@ -64,6 +82,49 @@ function jouer(commande: string): { refuse: boolean; message: string } {
     return { refuse: erreur.status === 2, message: erreur.stderr ?? "" };
   }
 }
+
+/**
+ * Un document de retour qui a tout ce que la poussée exige (17 décembre 2026,
+ * `_document-de-retour.mjs`). Les cas qui ne parlent pas de lui en posent un
+ * dans leur lot : sans lui, ils seraient refusés pour une raison qui n'est pas
+ * la leur, et ne prouveraient plus ce qu'ils prouvaient.
+ */
+const DOCUMENT_COMPLET = [
+  "# Un lot d'essai",
+  "",
+  "## La demande",
+  "",
+  "> Corrige le bouton qui ne répond pas sur l'écran du planning.",
+  "",
+  "## Les inventaires",
+  "",
+  "| Liste | Commande qui l'a tirée du code | Nombre |",
+  "|---|---|---|",
+  "| fichiers du lot | `git diff --name-only origin/main...HEAD` | 2 |",
+  "",
+  "## Ce que chaque modification peut casser ailleurs",
+  "",
+  "| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |",
+  "|---|---|---|---|",
+  "| le bouton | `grep -rn onClick src/app/planning` : 0 | `npm run niveau` : 1 écran | `npx tsx scripts/test-planning.ts`, vert |",
+  "",
+  "## La revue indépendante",
+  "",
+  "| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |",
+  "|---|---|---|",
+  "| le même défaut dans les autres écrans : `grep -rn onClick src/app` | un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+  "| ce que la demande voulait et que le diff ne fait pas : `git diff origin/main...HEAD` | rien | |",
+  "| ce qu'elle n'a pas pu vérifier | la suite du planning, qu'elle n'a pas le droit de jouer | joué : `npx tsx scripts/test-planning.ts`, vert |",
+  "",
+  "## La mesure",
+  "",
+  "- trouvé par la revue : 1",
+  "- trouvé par le patron après livraison : 0",
+  "",
+].join("\n");
+
+/** Le même, réduit à sa demande : ce qu'une session pressée écrirait. */
+const DOCUMENT_INCOMPLET = ["# Un lot d'essai", "", "## La demande", "", "> Corrige le bouton du planning.", ""].join("\n");
 
 console.log("=== AUCUN TIRET NE PASSE VERS « main », MÊME EN NIVEAU 1 ===\n");
 
@@ -464,6 +525,18 @@ console.log("\n=== Le verdict doit être VERT, au bon niveau, sur CET arbre ==="
 
 const VERT_3 = { quand: 2_000, vert: true, niveau: 3 };
 
+// La part du lot ne s'absout que prouvée : un diff vide ou illisible d'un
+// côté (un fichier non suivi, git qui ne répond pas) ne vaut jamais « la
+// même ». Seuls les numéros de ligne et les empreintes de blob s'ignorent.
+cas("une part du lot vide ou illisible ne vaut jamais « la même »", () => {
+  const diff = "diff --git a/x.ts b/x.ts\nindex 1111..2222 100644\n--- a/x.ts\n+++ b/x.ts\n@@ -1,3 +1,3 @@\n a\n-b\n+c\n d\n";
+  const deplace = diff.replace("index 1111..2222", "index 3333..4444").replace("@@ -1,3 +1,3 @@", "@@ -40,3 +40,3 @@");
+  assert.equal(memePartDuLot(diff, deplace), true, "la même part, déplacée par main, n'est pas reconnue");
+  assert.equal(memePartDuLot(diff, diff.replace("+c", "+c ")), false, "une espace ajoutée par le lot est passée pour rien");
+  assert.equal(memePartDuLot("", ""), false);
+  assert.equal(memePartDuLot(null, diff), false);
+});
+
 cas("aucune vérification jouée : refus", () => {
   const { suffit, raison } = verdictSuffit(null, { niveau: 3 });
   assert.equal(suffit, false);
@@ -745,6 +818,9 @@ if (avaitDesReponses) renameSync(REPONSES_MACHINE, REPONSES_SAUVEES);
 // attente suffit à faire un lot de niveau 2, et il part avec la suite.
 const LOT_D_EPREUVE = path.join(__dirname, "_epreuve-garde-fusion-en-cours.mjs");
 writeFileSync(LOT_D_EPREUVE, "// écrit par test-garde-fusion-main.ts, effacé par elle\n");
+// Et son document de retour : ces cas parlent du verdict, pas de lui.
+const DOCUMENT_D_EPREUVE = path.join(RACINE, "docs", "lot-_epreuve-garde-fusion-en-cours.md");
+writeFileSync(DOCUMENT_D_EPREUVE, DOCUMENT_COMPLET);
 
 try {
   cas("sans verdict, une poussée sur main est REFUSÉE, et le refus dit quoi faire", () => {
@@ -783,8 +859,21 @@ try {
     );
     const { refuse, message } = jouer("git push origin claude/mon-lot:main");
     assert.equal(refuse, false, `refusé : ${message}`);
-    assert.match(message, /Fusion ouverte avec 1 rouge\(s\)/, "ce qui est toléré doit être DIT");
-    assert.match(message, /test-outil-windows\.ts/);
+    // DIT à la SESSION, pas au journal : un texte brut rendu avec le code 0
+    // avant un outil n'arrive jamais au modèle (code.claude.com/docs/en/hooks,
+    // trouvé par la revue des oublis du 17 décembre 2026). Le champ qui
+    // l'informe est `additionalContext`, sans décision : la poussée suit le
+    // circuit des permissions habituel.
+    let rendu: { hookSpecificOutput?: { hookEventName?: string; additionalContext?: string; permissionDecision?: string } };
+    try {
+      rendu = JSON.parse(message);
+    } catch {
+      throw new Error(`l'annonce n'est pas du JSON, la session ne la lira pas : ${message}`);
+    }
+    assert.equal(rendu.hookSpecificOutput?.hookEventName, "PreToolUse");
+    assert.equal(rendu.hookSpecificOutput?.permissionDecision, undefined, "informer ne décide rien à la place des permissions");
+    assert.match(rendu.hookSpecificOutput?.additionalContext ?? "", /Fusion ouverte avec 1 rouge\(s\)/, "ce qui est toléré doit être DIT");
+    assert.match(rendu.hookSpecificOutput?.additionalContext ?? "", /test-outil-windows\.ts/);
   });
 
   cas("le même verdict avec UN rouge de plus est refusé, et le refus nomme le nouveau", () => {
@@ -822,6 +911,7 @@ try {
       // Un lot de niveau 2 là-bas — un fichier d'outillage en attente —, pour
       // que le hook ait quelque chose à juger.
       writeFileSync(path.join(session, "scripts", "_epreuve-garde-fusion-session.mjs"), "// éphémère\n");
+      writeFileSync(path.join(session, "docs", "lot-_epreuve-garde-fusion-session.md"), DOCUMENT_COMPLET);
       writeFileSync(path.join(session, FICHIER_VERDICT), JSON.stringify({ quand: Date.now(), vert: true, niveau: 3, empreinte: [...empreinteDesSources(session)] }));
       assert.equal(jouer(`git -C "${session}" push origin HEAD:main`).refuse, false, "le verdict vert du dossier visé n'a pas été lu");
       rmSync(path.join(session, FICHIER_VERDICT), { force: true });
@@ -889,7 +979,7 @@ try {
   // vert, `main` qui avance dessous, la fusion — et ce que le garde-fou
   // annonce alors. Un dépôt d'essai, et non celui-ci, parce qu'il faut faire
   // bouger `main` pour de bon, ce qu'on ne fait pas dans l'arbre d'une session
-  // voisine (`CLAUDE.md` §1.0).
+  // voisine (`CLAUDE.md` §1).
   cas("main qui avance sous un lot vert ne redemande JAMAIS la batterie", () => {
     const d = mkdtempSync(path.join(tmpdir(), "atlas-fusion-"));
     const g = (...a: string[]) => execFileSync("git", ["-C", d, ...a], { stdio: "ignore" });
@@ -927,6 +1017,8 @@ try {
       // Le lot : un fichier à soi, éprouvé au vert.
       g("checkout", "-q", "-b", "lot");
       writeFileSync(path.join(d, "src/lib/mien.ts"), "export const mien = 2;\n");
+      mkdirSync(path.join(d, "docs"), { recursive: true });
+      writeFileSync(path.join(d, "docs/lot-essai.md"), DOCUMENT_COMPLET);
       g("add", "-A");
       g("commit", "-qm", "le lot");
       verdictDe(d);
@@ -965,6 +1057,74 @@ try {
     }
   });
 
+  // **Le 16 décembre 2026**, sa réponse : *« tu vas pas rejouer une batterie
+  // juste pour un truc qui a été modifié »*. Une session voisine avait changé
+  // l'écran du devis complet, que ce lot touchait aussi, loin de sa part à
+  // lui. Le garde comptait le fichier comme « changé par le lot » parce que le
+  // lot l'avait touché un jour, et réclamait la batterie entière. Ce qui dit
+  // si le LOT a bougé, c'est SA part du fichier, pas le nom du fichier.
+  cas("main qui touche un fichier du lot, loin de sa part, ne redemande pas la batterie", () => {
+    const d = mkdtempSync(path.join(tmpdir(), "atlas-partage-"));
+    const g = (...a: string[]) => execFileSync("git", ["-C", d, ...a], { stdio: "ignore" });
+    const lignes = (n: number, change: Record<number, string>) =>
+      Array.from({ length: n }, (_, i) => change[i] ?? `export const l${i} = ${i};`).join("\n") + "\n";
+    const verdictDe = (racine: string) =>
+      writeFileSync(
+        path.join(racine, FICHIER_VERDICT),
+        JSON.stringify({
+          quand: Date.now(),
+          vert: true,
+          niveau: 3,
+          empreinte: [...empreinteDesSources(racine)],
+          commit: execFileSync("git", ["-C", racine, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+        })
+      );
+    try {
+      g("init", "-q", "-b", "main");
+      g("config", "user.email", "essai@atlas.test");
+      g("config", "user.name", "Épreuve");
+      g("config", "core.autocrlf", "false");
+      mkdirSync(path.join(d, "src", "lib"), { recursive: true });
+      writeFileSync(path.join(d, "src/lib/partage.ts"), lignes(30, {}));
+      g("add", "-A");
+      g("commit", "-qm", "socle");
+      g("update-ref", "refs/remotes/origin/main", "HEAD");
+
+      // Le lot change la ligne 2, et il est éprouvé au vert.
+      g("checkout", "-q", "-b", "lot");
+      writeFileSync(path.join(d, "src/lib/partage.ts"), lignes(30, { 2: "export const l2 = 200;" }));
+      mkdirSync(path.join(d, "docs"), { recursive: true });
+      writeFileSync(path.join(d, "docs/lot-essai.md"), DOCUMENT_COMPLET);
+      g("add", "-A");
+      g("commit", "-qm", "le lot");
+      verdictDe(d);
+
+      // La session voisine change la ligne 25 du MÊME fichier ; on refusionne.
+      g("checkout", "-q", "main");
+      writeFileSync(path.join(d, "src/lib/partage.ts"), lignes(30, { 25: "export const l25 = 2500;" }));
+      g("add", "-A");
+      g("commit", "-qm", "le lot d'a côté");
+      g("update-ref", "refs/remotes/origin/main", "HEAD");
+      g("checkout", "-q", "lot");
+      g("merge", "-q", "--no-edit", "main");
+
+      const apresFusion = jouer(`git -C "${d}" push origin HEAD:main`);
+      assert.ok(apresFusion.refuse, "la rencontre avec main n'avait jamais été mesurée");
+      assert.doesNotMatch(apresFusion.message, /le lot a changé/, "la part de main dans un fichier du lot a été mise sur le dos du lot");
+      assert.match(apresFusion.message, /verifier-ce-qui-a-bouge/, "le remède annoncé n'est pas le rattrapage");
+
+      // Sa part à lui, elle, ne s'absout pas : si elle bouge, on remesure.
+      writeFileSync(
+        path.join(d, "src/lib/partage.ts"),
+        lignes(30, { 2: "export const l2 = 201;", 25: "export const l25 = 2500;" })
+      );
+      const change = jouer(`git -C "${d}" push origin HEAD:main`);
+      assert.match(change.message, /le lot a changé/, "la part du lot a changé après son verdict, et elle est passée");
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
   cas("un verdict de NIVEAU 2 ne retient pas la batterie complète", () => {
     // Trouvé le 16 septembre 2026 : `_portee-batterie` ne regardait que « des
     // fichiers ont-ils bougé ». Après un niveau 2, plus rien n'avait bougé —
@@ -992,13 +1152,335 @@ try {
       assert.match(source, /niveau: [23]/, `${fichier} ne dit pas à quel niveau il a mesuré`);
     }
   });
+
+  cas("le contrôle de niveau 2 monte la base de son atelier avant ses suites", () => {
+    // Le 11 décembre 2026, sur un poste redémarré : 246 suites base tombées sur
+    // « database does not exist », parce que seule la batterie entière montait
+    // la base de l'atelier. L'étape est prise à la batterie, et passe AVANT.
+    const source = readFileSync(path.join(__dirname, "verifier-avant-fusion.ts"), "utf8");
+    assert.match(source, /etapesDeLaBatterie\(/, "l'étape « Atelier » n'est plus prise à la batterie");
+    assert.match(source, /e\.nom === "Atelier"/, "le contrôle de niveau 2 ne monte plus la base de son atelier");
+    const atelier = source.indexOf("titre: atelier.nom");
+    const suites = source.indexOf('titre: "Suites du dépôt"');
+    assert.ok(atelier > 0 && suites > atelier, "la base de l'atelier se monte après les suites qui en ont besoin");
+  });
 } finally {
   rmSync(LOT_D_EPREUVE, { force: true });
+  rmSync(DOCUMENT_D_EPREUVE, { force: true });
   rmSync(TEMOIN, { force: true });
   if (avaitUnVerdict) renameSync(SAUVEGARDE, TEMOIN);
   rmSync(REPONSES_MACHINE, { force: true });
   if (avaitDesReponses) renameSync(REPONSES_SAUVEES, REPONSES_MACHINE);
 }
+
+console.log("\n=== Le document de retour, lu à la poussée sur « main » ===");
+
+/**
+ * **Sa demande du 17 décembre 2026 :** *« Comment on peut faire pour être sûr
+ * que lorsque je demande une correction puis une vérification, qu'il n'y ait
+ * aucun oubli ? »* Le document de retour porte la méthode (les listes tirées
+ * du code, ce que chaque modification peut casser, la revue indépendante, la
+ * mesure) ; la poussée sur `main` en contrôle la FORME, et rien d'autre.
+ *
+ * Un dossier détaché sur `origin/main`, et non ce dépôt-ci : le lot d'épreuve
+ * doit ne contenir que ce que chaque cas y pose, quel que soit l'arbre de la
+ * session qui joue la suite.
+ */
+cas("la règle : le document complet passe, le gabarit recopié sans y toucher ne passe pas", () => {
+  assert.deepEqual(manquesDuDocument(DOCUMENT_COMPLET), []);
+  assert.ok(manquesDuDocument(GABARIT).length >= 5, "le gabarit du refus passe tel quel : le contrôle serait une formalité");
+});
+
+cas("la règle : « rien » sans ce qui a été cherché est refusé", () => {
+  const sansMethode = DOCUMENT_COMPLET.replace(
+    "| ce que la demande voulait et que le diff ne fait pas : `git diff origin/main...HEAD` | rien | |",
+    "| | rien | |"
+  );
+  assert.ok(manquesDuDocument(sansMethode).some((m) => /ce qu'elle a cherché/.test(m)));
+});
+
+cas("la règle : une trouvaille ni corrigée ni écartée est refusée", () => {
+  const enPlan = DOCUMENT_COMPLET.replace("| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |", "| un second bouton muet | |");
+  assert.ok(manquesDuDocument(enPlan).some((m) => /ni corrigée ni écartée/.test(m)));
+});
+
+cas("la règle : une trouvaille tranchée sans dire ce qui a été LU est refusée (17 décembre 2026)", () => {
+  // Sa règle : *« je veux qu'à chaque fois, il vérifie en lisant le code et pas
+  // en inventant ou en déduisant »*. « Corrigé » seul ne dit pas où la
+  // trouvaille a été vérifiée ; la ligne lue, ou la commande jouée, si.
+  const deduite = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| un second bouton muet | corrigé |"
+  );
+  assert.ok(
+    manquesDuDocument(deduite).some((m) => /lu/.test(m) && /second bouton muet|onClick/.test(m)),
+    `une décision sans rien de lu est passée : ${JSON.stringify(manquesDuDocument(deduite))}`
+  );
+  // Écartée, elle le dit aussi : une raison sans rien de lu est une déduction.
+  const ecarteeSansLecture = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| un second bouton muet | écarté : ce bouton ne sert sans doute plus |"
+  );
+  assert.ok(manquesDuDocument(ecarteeSansLecture).some((m) => /lu/.test(m)));
+});
+
+cas("la règle : « ce qui y a été joué » nomme la suite ou la commande, ou dit « pas vérifié » (17 décembre 2026)", () => {
+  // Le même défaut que la décision sans rien de lu, une section plus haut :
+  // « tout est vert » ne dit pas ce qui a tourné.
+  const sansSuite = DOCUMENT_COMPLET.replace("| `npx tsx scripts/test-planning.ts`, vert |", "| tout est vert |");
+  assert.ok(manquesDuDocument(sansSuite).some((m) => /joué/.test(m) && /bouton/.test(m)), JSON.stringify(manquesDuDocument(sansSuite)));
+  const avoue = DOCUMENT_COMPLET.replace("| `npx tsx scripts/test-planning.ts`, vert |", "| pas vérifié : l'écran demande une photo |");
+  assert.deepEqual(manquesDuDocument(avoue), []);
+  // Trouvé par la revue de cette règle : l'invariant 10 et `regarder-l-ecran.md`
+  // prescrivent « pas vérifiable ICI » pour un écran qui ne s'ouvre pas ici ;
+  // le contrôle refusait la formule que le dépôt dicte.
+  const iciImpossible = DOCUMENT_COMPLET.replace("| `npx tsx scripts/test-planning.ts`, vert |", "| pas vérifiable ICI : l'écran demande une photo |");
+  assert.deepEqual(manquesDuDocument(iciImpossible), []);
+});
+
+cas("la règle : « rien ne … » est une trouvaille, seul « rien » dit qu'il n'y a rien (17 décembre 2026)", () => {
+  // Trouvé par la revue : « rien ne rappelait de compter un oubli » passait pour
+  // « rien trouvé », et sa décision échappait aux deux contrôles. Huit
+  // décisions sans rien de lu dans `docs/lot-aucun-oubli.md`, le contrôle en
+  // voyait sept.
+  const phrase = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| rien ne prévient l'artisan | vrai : corrigé |"
+  );
+  assert.ok(manquesDuDocument(phrase).some((m) => /lu/.test(m) && /onClick/.test(m)), JSON.stringify(manquesDuDocument(phrase)));
+  const enPlan = DOCUMENT_COMPLET.replace(
+    "| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |",
+    "| rien n'avertit l'artisan | |"
+  );
+  assert.ok(manquesDuDocument(enPlan).some((m) => /ni corrigée ni écartée/.test(m)), JSON.stringify(manquesDuDocument(enPlan)));
+  for (const rien of ["rien", "rien.", "rien : 0 écran atteint", "rien trouvé"]) {
+    const vide = DOCUMENT_COMPLET.replace("| un second bouton muet | vrai, lu dans `src/app/devis/bouton.tsx:12` : corrigé |", `| ${rien} | |`);
+    assert.deepEqual(manquesDuDocument(vide), [], `« ${rien} » devrait dire qu'il n'y a rien`);
+  }
+});
+
+cas("la règle : ce que la revue a cherché dit COMMENT (la commande, ou le fichier lu) (17 décembre 2026)", () => {
+  // La consigne de la revue l'exige pour chaque question ; le document ne le
+  // demandait pas, et « le même défaut ailleurs » sans sa commande passait.
+  const sansComment = DOCUMENT_COMPLET.replace(
+    "| le même défaut dans les autres écrans : `grep -rn onClick src/app` |",
+    "| le même défaut dans les autres écrans |"
+  );
+  assert.ok(manquesDuDocument(sansComment).some((m) => /cherché/.test(m)), JSON.stringify(manquesDuDocument(sansComment)));
+});
+
+cas("la règle : ce que la revue n'a pas pu vérifier a sa ligne, et la session le tranche en lisant (17 décembre 2026)", () => {
+  // Trouvé par la revue : la consigne met à part ce qu'elle n'a pas pu lire,
+  // et rien ne disait où cela allait. Un soupçon sortait des trouvailles et
+  // disparaissait sans bruit.
+  const ligne = "| ce qu'elle n'a pas pu vérifier | la suite du planning, qu'elle n'a pas le droit de jouer | joué : `npx tsx scripts/test-planning.ts`, vert |";
+  const sansLigne = DOCUMENT_COMPLET.replace(ligne + "\n", "");
+  assert.notEqual(sansLigne, DOCUMENT_COMPLET);
+  assert.ok(manquesDuDocument(sansLigne).some((m) => m.includes(LIGNE_NON_VERIFIE)), JSON.stringify(manquesDuDocument(sansLigne)));
+  const laissee = DOCUMENT_COMPLET.replace(ligne, "| ce qu'elle n'a pas pu vérifier | la suite du planning, qu'elle n'a pas le droit de jouer | |");
+  assert.ok(manquesDuDocument(laissee).some((m) => /ni corrigée ni écartée/.test(m)), JSON.stringify(manquesDuDocument(laissee)));
+  const rien = DOCUMENT_COMPLET.replace(ligne, "| ce qu'elle n'a pas pu vérifier | rien | |");
+  assert.deepEqual(manquesDuDocument(rien), []);
+});
+
+cas("la règle : une liste sans sa commande, ou sans son nombre, est refusée", () => {
+  const sansCommande = DOCUMENT_COMPLET.replace("| `git diff --name-only origin/main...HEAD` | 2 |", "| de mémoire | 2 |");
+  assert.ok(manquesDuDocument(sansCommande).some((m) => /commande/.test(m)));
+  const sansNombre = DOCUMENT_COMPLET.replace("origin/main...HEAD` | 2 |", "origin/main...HEAD` | plusieurs |");
+  assert.ok(manquesDuDocument(sansNombre).some((m) => /nombre/.test(m)));
+});
+
+cas("la règle : une barre échappée dans une commande ne décale pas les cases", () => {
+  const avecBarre = DOCUMENT_COMPLET.replace(
+    "`git diff --name-only origin/main...HEAD` | 2 |",
+    "`git diff --name-only origin/main...HEAD \\| wc -l` | 2 |"
+  );
+  assert.deepEqual(manquesDuDocument(avecBarre), []);
+});
+
+cas("la règle : la mesure se lit aussi sans accents, et chaque section est exigée", () => {
+  const sansAccents = DOCUMENT_COMPLET.replace("trouvé par le patron après livraison", "trouve par le patron apres livraison");
+  assert.deepEqual(manquesDuDocument(sansAccents), []);
+  for (const titre of Object.values(SECTIONS)) {
+    const sans = DOCUMENT_COMPLET.replace(titre, "## Autre chose");
+    assert.ok(manquesDuDocument(sans).some((m) => m.includes(titre)), `« ${titre} » retiré n'est pas vu`);
+  }
+});
+
+cas("la règle : seuls les docs/lot-*.md du lot sont lus, et un seul complet suffit", () => {
+  assert.deepEqual(
+    documentsDuLot(["docs/lot-a.md", "docs/prompt-b.md", "docs/sous/lot-c.md", "scripts/lot-d.md", "docs\\lot-e.md"]),
+    ["docs/lot-a.md", "docs/lot-e.md"]
+  );
+  const textes: Record<string, string | null> = {
+    "docs/lot-ancien.md": "# Un ancien document\n",
+    "docs/lot-sien.md": DOCUMENT_COMPLET,
+    "docs/lot-efface.md": null,
+  };
+  assert.equal(retourDuLot(Object.keys(textes), (c) => textes[c] ?? null).complet, true);
+  assert.equal(retourDuLot(["docs/lot-ancien.md", "docs/lot-efface.md"], (c) => textes[c] ?? null).complet, false);
+});
+
+cas("la consigne de la revue vit à UN endroit, isolée, et lit les sections que la règle exige", () => {
+  // Le refus renvoie à ce skill : s'il disparaissait, le refus enverrait dans le vide.
+  const consigne = readFileSync(path.join(RACINE, ".claude", "skills", "revue-des-oublis", "SKILL.md"), "utf8");
+  // `context: fork` : un agent qui ne voit pas la conversation, donc pas les conclusions.
+  assert.match(consigne, /^context: fork$/m, "la revue tourne dans la conversation de la session : elle relirait ses conclusions");
+  for (const titre of [SECTIONS.demande, SECTIONS.inventaires, SECTIONS.ailleurs]) {
+    assert.ok(consigne.includes(titre), `la revue ne lit pas « ${titre} » : la règle et sa consigne ont divergé`);
+  }
+  // Sa règle du 17 décembre 2026 : *« il vérifie en lisant le code et pas en
+  // inventant ou en déduisant »*. Chaque trouvaille cite la ligne lue ; ce qui
+  // n'a pas été lu jusqu'au bout part dans une liste à part, jamais parmi les
+  // trouvailles (la consigne d'avant y admettait une trouvaille « avec son
+  // doute »).
+  assert.match(consigne, /\| Ce que dit le code \(la ligne lue, citée\) \|/, "les trouvailles ne citent pas la ligne lue");
+  assert.match(consigne, /\*\*Ce que tu n'as pas pu vérifier\*\*/, "ce qui n'est pas vérifié n'a pas sa liste à part");
+  assert.ok(consigne.includes(LIGNE_NON_VERIFIE), `la consigne ne dit pas que ce qu'elle n'a pas pu vérifier va dans la ligne « ${LIGNE_NON_VERIFIE} » du document`);
+  assert.doesNotMatch(consigne, /avec son\s+doute/, "une trouvaille peut encore se rendre avec son doute");
+  // Une seule consigne : aucune autre copie dans le dépôt.
+  // (La phrase se compose ici, sans quoi ce fichier serait lui-même la copie trouvée.)
+  const phrase = ["Ta seule mission", "trouver ce qui a été oublié"].join(" : ");
+  const copies = execFileSync("git", ["-C", RACINE, "grep", "-lF", phrase], { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean);
+  assert.deepEqual(copies, [".claude/skills/revue-des-oublis/SKILL.md"], `la consigne de la revue est recopiée : ${copies.join(", ")}`);
+});
+
+{
+  const d = mkdtempSync(path.join(tmpdir(), "atlas-retour-"));
+  const ici = (f: string) => path.join(d, f);
+  const pousser = () => jouer("git push origin HEAD:main", d);
+  const CODE = "scripts/_epreuve-document-de-retour.mjs";
+  const SIEN = "docs/lot-epreuve-document-de-retour.md";
+  const ANCIEN = "docs/lot-page-du-logo.md";
+  // Le dossier se pose DANS un cas (trouvé par la revue des oublis, 17 décembre
+  // 2026) : sans `origin/main`, la suite entière plantait sans dire pourquoi,
+  // et un échec après l'ajout laissait le dossier enregistré dans `.git`.
+  let pose = false;
+  let ancienAvant = "";
+  cas("un dossier détaché sur origin/main, où le lot ne porte que ce que les cas y écrivent", () => {
+    const r = spawnSync("git", ["-C", RACINE, "worktree", "add", "-q", "--detach", d, "origin/main"], { encoding: "utf8" });
+    assert.equal(r.status, 0, `le dossier ne se pose pas (origin/main absent ? git fetch origin main) : ${r.stderr}`);
+    pose = true;
+    ancienAvant = readFileSync(ici(ANCIEN), "utf8");
+  });
+  // Un verdict vert sur CET arbre : la seule raison de refuser qui reste est le document.
+  const verdictVert = () =>
+    writeFileSync(
+      ici(FICHIER_VERDICT),
+      JSON.stringify({ quand: Date.now(), vert: true, niveau: 3, empreinte: [...empreinteDesSources(d)] })
+    );
+  if (pose) try {
+    cas("un lot de CODE sans document de retour est refusé, et le refus dit quoi écrire", () => {
+      writeFileSync(ici(CODE), "// éphémère\n");
+      verdictVert();
+      // Les anciens documents sont là, dans l'arbre : s'ils comptaient, ce cas ne mesurerait rien.
+      const anciens = readdirSync(ici("docs")).filter((f) => /^lot-.+\.md$/.test(f));
+      assert.ok(anciens.length > 50, `seulement ${anciens.length} ancien(s) document(s) : ce cas ne prouve rien`);
+      const r = pousser();
+      assert.ok(r.refuse, "un lot de code est parti sur main sans document de retour");
+      assert.match(r.message, /docs\/lot-<nom>\.md/, "le refus ne dit pas où écrire le document");
+      for (const s of ["## La demande", "## Les inventaires", "## Ce que chaque modification peut casser ailleurs", "## La revue indépendante", "## La mesure"]) {
+        assert.ok(r.message.includes(s), `le refus ne dit pas d'écrire « ${s} »`);
+      }
+      assert.doesNotMatch(r.message, /verifier:avant-(fusion|livraison)/, "le verdict était vert : le refus accuse la vérification");
+    });
+
+    cas("un document INCOMPLET est refusé, et le refus dit ce qui lui manque", () => {
+      writeFileSync(ici(SIEN), DOCUMENT_INCOMPLET);
+      const r = pousser();
+      assert.ok(r.refuse, "un document réduit à sa demande a suffi");
+      assert.match(r.message, /lot-epreuve-document-de-retour\.md/, "le refus ne nomme pas le document lu");
+      assert.match(r.message, /La revue indépendante/);
+      assert.doesNotMatch(r.message, /il manque « ## La demande »/, "la demande, présente, est déclarée manquante");
+    });
+
+    cas("le même lot, son document complet, PASSE", () => {
+      writeFileSync(ici(SIEN), DOCUMENT_COMPLET);
+      const r = pousser();
+      assert.equal(r.refuse, false, `refusé : ${r.message}`);
+    });
+
+    cas("un ANCIEN document touché par le lot ne tient pas lieu du sien", () => {
+      rmSync(ici(SIEN));
+      appendFileSync(ici(ANCIEN), "\nUne ligne ajoutée par le lot.\n");
+      assert.ok(pousser().refuse, "une ligne ajoutée à un ancien document a tenu lieu de document de retour");
+    });
+
+    cas("… et un ancien document du lot n'est jamais exigé complet : le sien suffit", () => {
+      writeFileSync(ici(SIEN), DOCUMENT_COMPLET);
+      const r = pousser();
+      assert.equal(r.refuse, false, `un ancien document, touché en passant, a bloqué le lot : ${r.message}`);
+    });
+
+    cas("un lot de DOCUMENTS seuls passe, sans verdict, même avec un document incomplet", () => {
+      rmSync(ici(CODE));
+      rmSync(ici(FICHIER_VERDICT));
+      writeFileSync(ici(ANCIEN), ancienAvant);
+      writeFileSync(ici(SIEN), DOCUMENT_INCOMPLET);
+      const r = pousser();
+      assert.equal(r.refuse, false, `un lot de documents seuls a été retenu : ${r.message}`);
+    });
+  } finally {
+    execFileSync("git", ["-C", RACINE, "worktree", "remove", "--force", d]);
+  }
+  else rmSync(d, { recursive: true, force: true });
+}
+
+/**
+ * **Trouvé le 17 décembre 2026 en éprouvant ce lot**, dans un conteneur du
+ * nuage qui n'avait pas encore ses dépendances : le garde-fou importait
+ * TypeScript en se chargeant, plantait, et rendait 1. Or Claude Code laisse
+ * passer le geste sur tout code autre que 2 : la poussée sur `main` partait
+ * sans aucun contrôle. Le garde-fou qui juge le dossier VISÉ fermait déjà la
+ * porte dans ce cas (23 septembre 2026) ; celui de la session, non.
+ */
+cas("sans ses dépendances, le garde-fou FERME la porte vers main au lieu de planter", () => {
+  const d = mkdtempSync(path.join(tmpdir(), "atlas-sans-dependances-"));
+  try {
+    mkdirSync(path.join(d, "scripts"));
+    for (const f of readdirSync(__dirname).filter((n) => /^(_.+|garde-fusion-main)\.mjs$/.test(n))) {
+      copyFileSync(path.join(__dirname, f), path.join(d, "scripts", f));
+    }
+    // Si TypeScript se trouve depuis là, ce cas ne mesure rien. La question se
+    // pose comme le garde-fou la pose : par un `import`, qui ne lit ni
+    // `NODE_PATH` ni les dossiers globaux, contrairement à `require`.
+    const trouve = spawnSync(
+      "node",
+      ["--input-type=module", "-e", "import('typescript').then(() => process.exit(0), () => process.exit(3))"],
+      { cwd: path.join(d, "scripts") }
+    );
+    assert.equal(trouve.status, 3, "TypeScript se trouve depuis le dossier d'essai : il n'est pas sans dépendances");
+    const g = (...a: string[]) => execFileSync("git", ["-C", d, ...a], { stdio: "ignore" });
+    g("init", "-q", "-b", "lot");
+    // Un écran : il s'affiche, donc le garde lit ses tirets, donc il a besoin de TypeScript.
+    mkdirSync(path.join(d, "src", "app", "essai"), { recursive: true });
+    writeFileSync(path.join(d, "src/app/essai/page.tsx"), 'export default function P() { return <p>Essai</p>; }\n');
+    g("add", "-A");
+    // Sans `NODE_PATH` : un `import` ne le lit pas, mais rien ne doit dépendre
+    // d'un dossier global de ce poste.
+    const env: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: d };
+    delete env.NODE_PATH;
+    let statut = 0;
+    let erreur = "";
+    try {
+      execFileSync("node", [path.join(d, "scripts", "garde-fusion-main.mjs")], {
+        input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "git push origin HEAD:main" } }),
+        encoding: "utf8",
+        env,
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+    } catch (e) {
+      statut = (e as { status?: number }).status ?? -1;
+      erreur = (e as { stderr?: string }).stderr ?? "";
+    }
+    assert.equal(statut, 2, `le garde-fou a rendu ${statut} : Claude Code laisse passer la poussée (${erreur.slice(0, 200)})`);
+    assert.match(erreur, /npm ci/, "le refus ne dit pas quoi faire");
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Le garde-fou de la fusion — ${echecs} échec(s).`);
 if (echecs > 0) process.exit(1);

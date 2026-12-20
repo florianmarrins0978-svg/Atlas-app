@@ -105,6 +105,22 @@ export function useRetraits({
   // (`test-fiche-entretien-e2e.ts`, le retrait aussitôt suivi de « Remettre »).
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enAttenteRef = useRef<Retrait[]>([]);
+  /**
+   * **Ce qui s'écrit, encore masqué — 17 décembre 2026.** Le tiroir fermé, la
+   * pile se vidait AVANT l'appel au serveur : la ligne retirée reparaissait, son
+   * montant revenait dans le total (1 140 €, puis 840 €, puis 480 € sur une
+   * facture, relevé au navigateur par `test-corriger-la-facture-e2e`), puis
+   * repartait à la réponse. Elle reste masquée jusqu'à la réponse de SON
+   * écriture, et pas au-delà : un succès laisse l'écran la retirer de sa liste,
+   * un refus la ramène avec son motif. « Annuler » ne la vise plus, elle n'est
+   * plus dans le tiroir.
+   */
+  const [enEcriture, setEnEcriture] = useState<string[]>([]);
+  const enEcritureRef = useRef<string[]>([]);
+  const poserEnEcriture = useCallback((ids: string[]) => {
+    enEcritureRef.current = ids;
+    setEnEcriture(ids);
+  }, []);
   const validerRef = useRef(valider);
   useEffect(() => {
     validerRef.current = valider;
@@ -134,6 +150,8 @@ export function useRetraits({
             ...cur,
             [r.id]: "Ce retrait n'a pas pu être enregistré. Il reste en place.",
           }));
+        } finally {
+          poserEnEcriture(enEcritureRef.current.filter((id) => id !== r.id));
         }
       }
       // **Après l'écriture, jamais avant.** Redemander la page pendant que le
@@ -145,7 +163,7 @@ export function useRetraits({
       // redemander — celui où il regarde.
       if (auMoinsUn) router.refresh();
     },
-    [router]
+    [router, poserEnEcriture]
   );
 
   /**
@@ -163,9 +181,10 @@ export function useRetraits({
     setCompteARebours(null);
     const aEcrire = enAttenteRef.current;
     if (aEcrire.length === 0) return;
+    poserEnEcriture([...enEcritureRef.current, ...aEcrire.map((r) => r.id)]);
     poserLaPile([]);
     await ecrire(aEcrire);
-  }, [ecrire, poserLaPile]);
+  }, [ecrire, poserLaPile, poserEnEcriture]);
 
   const armer = useCallback(() => {
     if (minuteur.current) clearTimeout(minuteur.current);
@@ -208,7 +227,10 @@ export function useRetraits({
     }
   }, [poserLaPile]);
 
-  const estRetire = useCallback((id: string) => enAttente.some((r) => r.id === id), [enAttente]);
+  const estRetire = useCallback(
+    (id: string) => enAttente.some((r) => r.id === id) || enEcriture.includes(id),
+    [enAttente, enEcriture]
+  );
 
   // Quitter l'écran vaut fermeture du tiroir. Sans cela, un retrait suivi d'un
   // départ immédiat ne s'écrirait jamais — et le patron retrouverait la ligne.

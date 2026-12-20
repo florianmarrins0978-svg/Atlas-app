@@ -51,8 +51,8 @@ qu'il ne fera jamais seul — est cadrée dans [`docs/AGENT.md`](docs/AGENT.md).
 
 ## La mémoire du dépôt
 
-Tenue à jour après chaque lot de travail, pour que le projet se transmette sans
-perte d'une conversation à l'autre. Protocole dans [`CLAUDE.md`](CLAUDE.md).
+Chaque lot tient `TODO.md` et `CHANGELOG.md` à jour ([`CLAUDE.md`](CLAUDE.md) §2) ;
+les autres se lisent au besoin.
 
 - [`HANDOVER.md`](HANDOVER.md) — de quoi reprendre le travail à froid
 - [`PROJECT_STATE.md`](PROJECT_STATE.md) — ce qui est fait, ce qui reste, ce qui bloque

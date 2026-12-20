@@ -1,12 +1,14 @@
 import path from "node:path";
-import { empreinteDesSources } from "./_empreinte-des-sources.mjs";
+import { empreinteDesSources, fichiersRemues } from "./_empreinte-des-sources.mjs";
 import { ecrireDernierVerdict } from "./_dernier-verdict";
+import { phraseDuVerdictCaduc } from "./_batterie-solitaire";
 import { jouerEnGardantLaSortie } from "./_jouer-etape";
 import { bilanDuJournal } from "./_bilan-suites.mjs";
 import { commitCourant } from "./_temoin-de-main.mjs";
 import { cheminsDuLot, evaluerLeLot } from "./_niveau-de-risque.mjs";
 import { suitesDesRoutes } from "./_suites-ciblees.mjs";
-import { prendreUnAtelierSync } from "./_atelier";
+import { prendreUnAtelierSync, suffixeDeLAtelier } from "./_atelier";
+import { etapesDeLaBatterie } from "./_etapes-batterie";
 import { AUTH, CRON, IA_COUPEE, SANS_CLES_IA, basesDeLAtelier } from "./_bases-essai";
 
 /**
@@ -77,10 +79,31 @@ type Etape = {
   suites?: true;
 };
 
+// **La base de l'atelier, montée avant les suites — 16 décembre 2026.** Sur un
+// poste redémarré, l'atelier 1 n'avait pas `atlas_test_a1`, et 246 suites base
+// sont tombées sur « database does not exist » : la batterie entière avait son
+// étape « Atelier », ce contrôle-ci ne l'avait pas. L'étape est PRISE à la
+// batterie, jamais recopiée : deux définitions finiraient par diverger.
+const atelier = etapesDeLaBatterie({
+  APP,
+  OWNER,
+  SUPER,
+  REDIS,
+  DIST_VERIFICATION: `.next-verification${suffixeDeLAtelier(ATELIER)}`,
+}).find((e) => e.nom === "Atelier");
+if (!atelier) throw new Error("La batterie n'a plus d'étape « Atelier » : ce contrôle ne saurait plus monter sa base.");
+
 const ETAPES: Etape[] = [
   { titre: "Types", quoi: "un appel qui ne correspond plus à sa signature", commande: ["npm", "run", "typecheck"] },
   { titre: "Lint", quoi: "les pièges connus de React et de Next", commande: ["npm", "run", "lint"] },
   { titre: "Mémoire du dépôt", quoi: "une documentation qui décrit une version disparue", commande: ["npm", "run", "verifier:memoire"] },
+  {
+    titre: atelier.nom,
+    quoi: atelier.ceQueCaAttrape,
+    commande: [atelier.commande, ...atelier.args],
+    env: atelier.env,
+    envSupprime: atelier.envSupprime,
+  },
   {
     titre: "Suites du dépôt",
     quoi: "les règles métier, l'isolation, et les garde-fous",
@@ -127,6 +150,11 @@ const rouges: string[] = [];
 const rougesHorsSuites: string[] = [];
 
 async function jouerLesControles(): Promise<void> {
+  // **L'arbre MESURÉ est celui d'avant les étapes — 17 décembre 2026.** Relevée
+  // à la fin, l'empreinte tamponnait « mesuré » un fichier réécrit pendant que
+  // les suites tournaient, et le garde-fou ouvrait `main` dessus. La batterie
+  // relevait déjà la sienne au départ ; c'est la même règle, au même endroit.
+  const empreinteAvant = empreinteDesSources(RACINE);
   for (const etape of ETAPES) {
     console.log(`\n\x1b[1m→ ${etape.titre}\x1b[0m`);
     const [programme, ...args] = etape.commande;
@@ -148,6 +176,14 @@ async function jouerLesControles(): Promise<void> {
     }
   }
 
+  // Un verdict rendu sur un arbre qui a bougé ne porte sur rien : ni vert ni
+  // rouge ne se dépose, comme pour la batterie.
+  const remues = fichiersRemues(empreinteAvant, empreinteDesSources(RACINE));
+  if (remues.length > 0) {
+    console.error(`\n${phraseDuVerdictCaduc(remues)}`);
+    process.exit(1);
+  }
+
   // **Le MÊME témoin que la batterie**, avec son niveau — jamais un second
   // fichier à côté. Deux façons de dire « voilà ce qui a été mesuré, et sur quel
   // arbre » finiraient par se contredire (`CLAUDE.md` §3). Déposé vert OU
@@ -160,7 +196,7 @@ async function jouerLesControles(): Promise<void> {
       echecs.length === 0
         ? `✅ Niveau 2 au vert (types, lint, mémoire, suites du dépôt${suitesCiblees.length ? `, ${suitesCiblees.length} suite(s) navigateur` : ""}).`
         : `❌ Niveau 2 : ${echecs.length} étape(s) en échec : ${echecs.join(", ")}`,
-    empreinte: empreinteDesSources(RACINE),
+    empreinte: empreinteAvant,
     niveau: 2,
     rouges,
     rougesHorsSuites,

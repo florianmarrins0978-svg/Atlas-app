@@ -1,3 +1,5 @@
+import { moisDuPatron } from "./jour";
+
 /**
  * JUSQU'À QUAND UNE PIÈCE SE GARDE — corrigé le 6 novembre 2026.
  *
@@ -14,10 +16,11 @@
  * coûte presque rien ; effacer trop tôt est interdit.
  *
  * Le jour rendu est le DERNIER jour de conservation : la pièce peut partir le
- * lendemain.
+ * lendemain. L'année de la pièce est la sienne, chez le patron (`moisDuPatron`),
+ * et la base la compte de même (`echeance_de_conservation`, migration 0241).
  */
 export function echeanceConservation(depuis: Date, annees: number): Date {
-  return new Date(Date.UTC(depuis.getUTCFullYear() + annees + 1, 11, 31));
+  return new Date(Date.UTC(moisDuPatron(depuis).annee + annees + 1, 11, 31));
 }
 
 /**

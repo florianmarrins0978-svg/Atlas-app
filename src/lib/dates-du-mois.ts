@@ -13,7 +13,7 @@
 //   donc rien ne bascule, et l'attente cesse quand le dernier jour est passé.
 
 import { deOuD, lirePassage } from "./contrats-entretien";
-import { MOIS_LONGS } from "./mois";
+import { moisDuJour } from "./jour";
 
 /** Ce que le tiroir sait d'un passage, et rien de plus. */
 export type PassageAuPlanning = {
@@ -27,6 +27,7 @@ export type PassageAuPlanning = {
 export type EnvoiDesDates = {
   contratEntretienId: string;
   mois: string;
+  /** Le jour d'envoi chez lui (`jourIso`), « AAAA-MM-JJ » : l'écran l'écrit tel quel. */
   envoyeLe: string;
   reponduLe: string | null;
 };
@@ -57,7 +58,7 @@ export function prestationDuPassage(nom: string): string {
 
 /** « d'octobre », « de novembre » : ce que dit le bouton d'envoi. */
 export function duMois(mois: string): string {
-  return deOuD(MOIS_LONGS[Number(mois.slice(5, 7)) - 1] ?? "");
+  return deOuD(moisDuJour(mois));
 }
 
 /** Le dernier jour du mois : la fin de ce que le client peut choisir. */

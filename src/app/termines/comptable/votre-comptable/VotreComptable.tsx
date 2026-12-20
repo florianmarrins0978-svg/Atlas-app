@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { ACCES_COMPTABLES_MAX } from "@/lib/acces-comptable";
@@ -39,7 +38,6 @@ function ceQueLAccesOuvre(voitEnCours: boolean): { oui: boolean; texte: string }
 }
 
 export default function VotreComptable({ personnes, journal, voitEnCours }: { personnes: PersonneALEcran[]; journal: LigneDuJournal[]; voitEnCours: boolean }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [email, setEmail] = useState("");
   const [nom, setNom] = useState("");
@@ -62,7 +60,6 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
         setNom("");
         setAutre(false);
         setNote({ texte: r.message, ok: true });
-        router.refresh();
       } else if (r.preuveExigee) {
         setPreuve(r.message);
       } else {
@@ -85,7 +82,6 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
     demarrer(async () => {
       const r = await reglerCeQueLeComptableVoitAction(enCours);
       setNote({ texte: r.message, ok: r.ok });
-      if (r.ok) router.refresh();
     });
   }
 
@@ -97,7 +93,6 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
       // Une invitation jamais ouverte s'ANNULE : personne n'est entré, la phrase
       // de l'accès coupé mentirait.
       setNote({ texte: r.ok && !p.ouvert ? "Invitation annulée." : r.message, ok: r.ok });
-      if (r.ok) router.refresh();
     });
   }
 

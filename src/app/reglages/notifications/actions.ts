@@ -11,6 +11,7 @@ import {
   ecrireChoixTelephone,
   envoyerUnEssai,
 } from "@/server/repositories/notifications-telephone";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 /**
  * Les deux rappels, réglés depuis « Notifications ».
@@ -38,6 +39,7 @@ export async function ecrireRappelsAction(saisie: Partial<ReglagesRappels>): Pro
 
   try {
     const reglages = await ecrireReglagesRappels(ctx, saisie);
+    declarerLEcriture();
     return { ok: true, reglages };
   } catch (erreur) {
     // Journalisé AVANT de rendre : un défaut muet se répare à l'aveugle.
@@ -65,6 +67,7 @@ export async function abonnerCeTelephoneAction(abonnement: unknown): Promise<Res
     if (!(await abonnerCeTelephone(ctx, abonnement))) {
       return { ok: false, raison: "Ce téléphone n'a pas pu être enregistré. Réessayez." };
     }
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     console.error("[reglages/notifications] abonnement refusé", erreur);
@@ -81,6 +84,7 @@ export async function desabonnerCeTelephoneAction(endpoint: string): Promise<Res
   }
   try {
     await desabonnerCeTelephone(ctx, String(endpoint));
+    declarerLEcriture();
     return { ok: true };
   } catch (erreur) {
     console.error("[reglages/notifications] désabonnement refusé", erreur);
@@ -98,7 +102,9 @@ export async function ecrireChoixTelephoneAction(choix: unknown): Promise<Result
     return { ok: false, raison: "Seul le patron peut régler ces notifications." };
   }
   try {
-    return { ok: true, choix: await ecrireChoixTelephone(ctx, choix) };
+    const ecrit = await ecrireChoixTelephone(ctx, choix);
+    declarerLEcriture();
+    return { ok: true, choix: ecrit };
   } catch (erreur) {
     console.error("[reglages/notifications] choix refusé", erreur);
     return { ok: false, raison: "Impossible d'enregistrer pour l'instant. Réessayez." };

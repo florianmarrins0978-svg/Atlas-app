@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { exigerEcran, exigerEcritureSurLePlanning } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getClient } from "@/server/repositories/clients";
@@ -8,8 +8,8 @@ import { annulerHivernageFait, noterHivernageFait, repondreSurLArrosage } from "
 import { poserLeClientSurLeJour } from "@/server/repositories/pose-d-un-client";
 import { contextePlanning } from "@/server/contexte-planning";
 import { cePlanningPorte, finDeLaSaison, jourChoisissable, TRAVAUX_DE_L_HIVERNAGE } from "@/lib/hivernage";
-import { estUnJourValide, type QuandPoser } from "@/lib/planning-jour";
-import { jourIso } from "@/lib/jour";
+import { type QuandPoser } from "@/lib/planning-jour";
+import { estUnJourValide, jourIso } from "@/lib/jour";
 
 /**
  * ─── L'HIVERNAGE, DEPUIS LA FICHE D'UN CLIENT ───────────────────────────────
@@ -45,8 +45,7 @@ export async function repondreSurLArrosageAction(
     return { ok: false, raison: "Cette réponse ne se lit pas." };
   }
   if (!(await repondreSurLArrosage(ctx, clientId, question, oui))) return { ok: false, raison: PLUS_LA };
-  revalidatePath(`/clients/${clientId}`);
-  revalidatePath("/clients");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -58,8 +57,7 @@ export async function noterHivernageFaitAction(
   await exigerEcran(ctx, "/clients", "noter l'hivernage d'un client");
   const note = await noterHivernageFait(ctx, clientId, jourIso(new Date()));
   if (!note) return { ok: false, raison: PLUS_LA };
-  revalidatePath(`/clients/${clientId}`);
-  revalidatePath("/clients");
+  declarerLEcriture();
   return { ok: true, precedent: note.precedent };
 }
 
@@ -71,8 +69,7 @@ export async function annulerHivernageFaitAction(clientId: string, precedent: st
     return { ok: false, raison: "Ce jour ne se lit pas." };
   }
   if (!(await annulerHivernageFait(ctx, clientId, precedent))) return { ok: false, raison: PLUS_LA };
-  revalidatePath(`/clients/${clientId}`);
-  revalidatePath("/clients");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -130,7 +127,6 @@ export async function prevoirLHivernageAction(
     nature: "hivernage",
     travaux: [TRAVAUX_DE_L_HIVERNAGE],
   });
-  revalidatePath(`/clients/${clientId}`);
-  revalidatePath("/planning");
+  declarerLEcriture();
   return { ok: true, chantierId: chantier.id };
 }

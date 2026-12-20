@@ -40,9 +40,22 @@ type Props = {
   apercu?: (taux: string) => ApercuDuTaux | null;
   /** Une ligne au-dessus du résultat, quand le geste en a besoin (le moment d'un acompte). */
   precision?: string;
+  /**
+   * Un mot à écrire avec le chiffre, quand le geste en demande un : le moment
+   * d'un acompte d'après le troisième (« La B », 20 décembre 2026). Il se pose
+   * à la place de la précision ; s'il manque, le bouton le réclame en mots
+   * au lieu de se taire (`AGENTS.md`, rendre le refus bavard).
+   */
+  mot?: {
+    etiquette: string;
+    exemple: string;
+    lire: (saisie: string) => string | null;
+    refus: string;
+    longueur: number;
+  };
   bouton: (taux: string) => string;
   repere: string;
-  onValider: (taux: string) => void;
+  onValider: (taux: string, mot: string | null) => void;
   onFermer: () => void;
 };
 
@@ -61,6 +74,10 @@ export default function FeuilleDuTaux(props: Props) {
 function ContenuDeLaFeuille(props: Props) {
   const [saisie, setSaisie] = useState(tauxEnMots(props.valeurInitiale));
   const caseRef = useRef<HTMLInputElement>(null);
+  const [motSaisi, setMotSaisi] = useState("");
+  const [motManque, setMotManque] = useState(false);
+  const motRef = useRef<HTMLInputElement>(null);
+  const motLu = props.mot ? props.mot.lire(motSaisi) : null;
 
   const lecture = props.lire(saisie);
   const taux = "taux" in lecture ? lecture.taux : null;
@@ -144,7 +161,7 @@ function ContenuDeLaFeuille(props: Props) {
         </div>
       )}
 
-      {(props.precision || apercu) && (
+      {(props.precision || props.mot || apercu) && (
         <div
           className="mt-4 rounded-[10px] px-4 py-3.5"
           style={{ backgroundColor: voile(colors.or, 0.13) }}
@@ -153,6 +170,45 @@ function ContenuDeLaFeuille(props: Props) {
             <p className="text-[14.5px]" style={{ color: colors.inkSoft }}>
               {props.precision}
             </p>
+          )}
+          {props.mot && (
+            <>
+              <p className="text-[14.5px]" style={{ color: colors.inkSoft }}>
+                {props.mot.etiquette}
+              </p>
+              <input
+                ref={motRef}
+                type="text"
+                autoComplete="off"
+                value={motSaisi}
+                maxLength={props.mot.longueur}
+                placeholder={props.mot.exemple}
+                onChange={(e) => {
+                  setMotSaisi(e.target.value);
+                  setMotManque(false);
+                }}
+                aria-label={`${props.mot.etiquette}, par exemple ${props.mot.exemple}`}
+                aria-invalid={motManque || undefined}
+                data-atlas={`${props.repere}-mot`}
+                className="mb-2 mt-1.5 block w-full rounded-[10px] border-0 px-3 py-2.5 outline-none"
+                style={{
+                  backgroundColor: colors.card,
+                  color: colors.ink,
+                  fontSize: 16,
+                  boxShadow: `inset 0 0 0 ${motManque ? 2 : 1.5}px ${motManque ? colors.carteAmbreTexte : colors.line}`,
+                }}
+              />
+              {motManque && (
+                <p
+                  role="alert"
+                  className="mb-2 text-[14.5px]"
+                  style={{ color: colors.carteAmbreTexte }}
+                  data-atlas={`${props.repere}-mot-refus`}
+                >
+                  {props.mot.refus}
+                </p>
+              )}
+            </>
           )}
           {apercu && (
             <>
@@ -187,7 +243,13 @@ function ContenuDeLaFeuille(props: Props) {
         <PrimaryButton
           disabled={taux === null}
           onClick={() => {
-            if (taux !== null) props.onValider(taux);
+            if (taux === null) return;
+            if (props.mot && motLu === null) {
+              setMotManque(true);
+              motRef.current?.focus();
+              return;
+            }
+            props.onValider(taux, motLu);
           }}
           repere={`${props.repere}-valider`}
           pleineLargeur

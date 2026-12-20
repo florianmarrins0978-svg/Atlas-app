@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { colors, font, texteSituation } from "@/lib/design-tokens";
 import { vibrer } from "@/lib/vibration";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
@@ -92,7 +91,6 @@ export default function EcranChantiers({
   /** La carte « Vos prix » se propose : patron, aucun prix, pas remise à plus tard. */
   carteVosPrix?: boolean;
 }) {
-  const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   // « Plus tard » la cache tout de suite ; le serveur, lui, lit le témoin.
   // Déduite et non recopiée : un prix posé ailleurs l'éteint à la relecture.
@@ -696,12 +694,7 @@ export default function EcranChantiers({
             <FormulaireNouveauChantier
               enFeuille
               fermeture={feuille}
-              onFermer={() => {
-                setOuvert(false);
-                // La liste peut avoir changé pendant que la feuille était
-                // ouverte : on la redemande au serveur plutôt que d'espérer.
-                router.refresh();
-              }}
+              onFermer={() => setOuvert(false)}
             />
           )}
         </div>

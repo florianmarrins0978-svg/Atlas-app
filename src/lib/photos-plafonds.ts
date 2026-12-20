@@ -1,3 +1,5 @@
+import { nombreAccorde } from "./accord";
+
 /**
  * LES PLAFONDS DE PHOTOS — sa décision du 20 septembre 2026.
  *
@@ -73,7 +75,7 @@ export function limiterLaSelection<T>(
     bornes.restantesSurLeChantier < bornes.parSelection
       ? bornes.restantesSurLeChantier === 0
         ? refusDuPlafondDuChantier(PHOTOS_MAX_PAR_CHANTIER)!
-        : `${bornes.restantesSurLeChantier} photo${bornes.restantesSurLeChantier > 1 ? "s" : ""} de plus au maximum sur ce chantier (${PHOTOS_MAX_PAR_CHANTIER} en tout).`
-      : `${bornes.parSelection} photos au plus à la fois.`;
+        : `${nombreAccorde(bornes.restantesSurLeChantier, "photo", "photos")} de plus au maximum sur ce chantier (${PHOTOS_MAX_PAR_CHANTIER} en tout).`
+      : `${nombreAccorde(bornes.parSelection, "photo", "photos")} au plus à la fois.`;
   return { retenues: choisies.slice(0, place), raison };
 }

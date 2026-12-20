@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useAncrageDuGeste } from "@/components/atlas/useAncrageDuGeste";
 import Link from "next/link";
-import { enCapitale, getPlanificationEtat, trierParDatePlanifiee } from "@/lib/chantier-etat";
+import { enCapitale } from "@/lib/capitale";
+import { getPlanificationEtat, trierParDatePlanifiee } from "@/lib/chantier-etat";
 import { useRouter } from "next/navigation";
 import { lienDeRelecture } from "@/lib/retour-au-planning";
 import { estAuCalendrier } from "@/lib/onglet-chantier";
-import { jourIso } from "@/lib/jour";
+import { duJourAuJour, jourIso } from "@/lib/jour";
 import { retourDuJourAttendu } from "@/lib/retour-intervention";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
-import { cheminAutorise, peutModifierLePlanning, type Role } from "@/lib/acces-roles";
+import { cheminAutorise, peutFacturer, peutModifierLePlanning, type Role } from "@/lib/acces-roles";
 import { colors, font } from "@/lib/design-tokens";
 import MoisCharge, { Fleche } from "@/components/atlas/MoisCharge";
 import Goutte from "@/components/atlas/Goutte";
@@ -25,7 +26,7 @@ import { cocheRefusee, joursDeLaPastille, type ChantierPourAbsence } from "@/lib
 import { absenceDuJourAction } from "@/app/reglages/actions";
 import { masquerRappelAgendaAction } from "@/app/reglages/agenda/actions";
 import type { BandeauAgenda } from "@/lib/agenda-externe";
-import { jourAbrege, jourLisibleCourt, MOIS_LONGS } from "@/lib/mois";
+import { jourAbrege, jourLisibleCourt } from "@/lib/mois";
 import {
   ficheOuverteDOffice,
   DEMIS,
@@ -307,6 +308,8 @@ export default function PlanningClient({
      * l'inverse une panne.
      */
     ecriture: role === null || peutModifierLePlanning(role),
+    /** Noter un acompte : la règle même qui refuse au serveur (`exigerFacturation`). */
+    facturation: role === null || peutFacturer(role),
   };
 
   const [chantiers, setChantiers] = useState<ChantierPlanning[]>(initialChantiers);
@@ -1658,21 +1661,16 @@ export default function PlanningClient({
   );
 
   const titreSemaine = useMemo(() => {
-    const debut = enDate(debutFenetre);
     // **La fin se calcule, elle ne se lit pas au rang 6** : sur la vue journée
     // le tableau n'a qu'une case, et `joursDeLaSemaine[6]` y valait `undefined`
     // — une date invalide dans le titre, sur un écran qu'il regarde tous les
     // matins.
-    const fin = enDate(plusDeJours(debutFenetre, JOURS_DE_LA_FENETRE - 1));
-    const moisDebut = MOIS_LONGS[debut.getUTCMonth()];
-    const moisFin = MOIS_LONGS[fin.getUTCMonth()];
+    const fin = plusDeJours(debutFenetre, JOURS_DE_LA_FENETRE - 1);
     // **En phrase, sans tiret — sa planche du 25 octobre 2026** : « Du 26
-    // octobre au 1er novembre » se lit à voix haute, « 26 – 1 » non.
-    const quantieme = (d: Date) => (d.getUTCDate() === 1 ? "1er" : String(d.getUTCDate()));
-    return debut.getUTCMonth() === fin.getUTCMonth()
-      ? `Du ${quantieme(debut)} au ${quantieme(fin)} ${moisFin}`
-      : `Du ${quantieme(debut)} ${moisDebut} au ${quantieme(fin)} ${moisFin}`;
-  }, [joursDeLaSemaine]);
+    // octobre au 1er novembre » se lit à voix haute, « 26 – 1 » non. La phrase
+    // d'une absence, écrite une fois (`duJourAuJour`).
+    return enCapitale(duJourAuJour(debutFenetre, fin));
+  }, [debutFenetre]);
 
   // **Un férié paraît dans la semaine même sans chantier** — sa planche du
   // 5 novembre 2026 : on le voit venir avant d'y poser quelqu'un. La journée
@@ -2325,6 +2323,7 @@ export default function PlanningClient({
       <PortesDuChantier
         chantier={portes}
         aujourdHui={aujourdHui}
+        acomptes={ouvertes.facturation}
         onFermer={() => montrerLesPortes(null)}
       />
     </div>

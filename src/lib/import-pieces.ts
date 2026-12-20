@@ -13,6 +13,12 @@
 
 import { CIVILITES, aDejaUneCivilite, categorieDuClient, pastilleDuMot, type CategorieClient, type Civilite } from "./civilite";
 import { normaliserAdresse, type LigneLue } from "./import-tableau";
+// La lecture d'un montant est celle des tarifs, et elle seule : la copie
+// d'ici exigeait deux décimales et perdait le total d'un devis imprimé
+// « 1 250 € » (16 décembre 2026).
+import { montantLu } from "./import-tarifs";
+import { enCapitale } from "./capitale";
+import { citeLaFranchise } from "./franchise-tva";
 
 /**
  * **2 000 documents ou 1 Go par envoi.** Ce qui borne vraiment, c'est l'envoi :
@@ -139,16 +145,10 @@ function jourIsoDe(j: string, m: string, a: string): string | null {
   return `${annee}-${String(mois).padStart(2, "0")}-${String(jour).padStart(2, "0")}`;
 }
 
-/** « 1 250,00 » → « 1250.00 » ; tout ce qui n'est pas un montant rend `null`. */
-export function montantLu(brut: string): string | null {
-  const net = brut.replace(/[\s  ]/g, "").replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
-  if (!/^\d{1,9}\.\d{2}$/.test(net)) return null;
-  return net;
-}
-
 // ─── L'adresse et le téléphone du client, sans IA ──────────────────────────
 
-const VOIES = [
+/** Les mots d'une voie, tels qu'un devis les imprime. Repris par la photo d'un devis (`lire-allure-devis.ts`). */
+export const VOIES = [
   "rue", "avenue", "av.", "av", "boulevard", "bd", "bld", "chemin", "ch.", "allée", "allee", "impasse", "imp.", "place", "pl.",
   "route", "rte", "quai", "cours", "square", "faubourg", "fbg", "lieu-dit", "lotissement", "résidence", "residence", "hameau",
   "sentier", "passage", "mail", "esplanade", "promenade", "rond-point", "voie", "parc", "domaine", "clos", "cité", "cite",
@@ -159,7 +159,7 @@ const VOIES = [
  * aussi les minuscules, et la ville avalait toute la phrase qui la suit. Les
  * voies s'écrivent donc sous leurs trois formes (« rue », « Rue », « RUE »).
  */
-const VOIES_ECRITES = VOIES.flatMap((v) => [v, v[0].toUpperCase() + v.slice(1), v.toUpperCase()])
+const VOIES_ECRITES = VOIES.flatMap((v) => [v, enCapitale(v), v.toUpperCase()])
   .map((v) => v.replace(/\./g, "\\."))
   .join("|");
 
@@ -681,12 +681,13 @@ export function lireChampsDuTexte(brut: string, artisan: string | null = null): 
   }
   // Le DERNIER « Total HT », pour la même raison. En franchise, la pièce imprime
   // « TVA non applicable, art. 293 B » : il n'y a pas de TVA, le HT est le total
-  // à payer. Ce n'est pas une déduction, c'est ce que le document dit.
+  // à payer. Ce n'est pas une déduction, c'est ce que le document dit. Depuis
+  // 2027 elle cite le CIBS : la phrase se reconnaît là où elle s'écrit.
   let montantHt: string | null = null;
   for (const m of texte.matchAll(/(?:total\s*H\.?\s*T\.?|montant\s*H\.?\s*T\.?|total\s*hors\s*taxes?)\s*:?\s*(?:€\s*)?(\d[\d\s  .]*,\d{2}|\d+\.\d{2})/gi)) {
     montantHt = montantLu(m[1]) ?? montantHt;
   }
-  if (!montantHt && montantTtc && /293\s*B/i.test(texte)) montantHt = montantTtc;
+  if (!montantHt && montantTtc && citeLaFranchise(texte)) montantHt = montantTtc;
 
   // Le nom se cherche AVANT le recollage : recollées, les capitales espacées
   // d'un titre de tableau (« D É S I G N A T I O N ») deviennent un mot qui se

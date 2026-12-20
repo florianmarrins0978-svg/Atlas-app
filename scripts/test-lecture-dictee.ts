@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { lireObjetJson } from "../src/lib/json-du-modele";
 import { extraire } from "../src/server/ai/services/extraction-service";
 import { lireLitteralement } from "../src/server/ai/lecture-litterale";
+import { dureeEnDemiJournees, joursDictes } from "../src/lib/disponibilites";
 import { erreurIA } from "../src/server/ai/errors";
 import type { FournisseurLLM, ResultatLLM } from "../src/server/ai/providers/llm/interface";
 
@@ -187,6 +188,81 @@ async function main() {
     const p = lireLitteralement(DICTEE_DU_PATRON);
     assert.equal(p.dureePrevue, "2 jours");
     assert.equal(p.tailleEquipe, "2 hommes");
+  });
+
+  // ─── LA DURÉE QU'IL DIT, EN JOURS DE TRAVAIL (sa décision du 20 décembre 2026) ───
+  //
+  // *« Une semaine c'est 5 jours et 15 jours (2 semaines) c'est 10 jours. Mais
+  // s'il dit 10 jours de travail c'est 10 jours. »* La molette écrit « 15 jours »
+  // pour quinze jours de travail (`libelleDuree`) : l'expression se résout donc
+  // là où la parole entre, jamais à la relecture du texte enregistré.
+  console.log("\n=== La durée dite, en jours de travail ===");
+
+  const dite = async (duree: string) => {
+    const json = JSON.stringify({ ...JSON.parse(JSON_VALIDE), dureePrevue: duree });
+    const r = await extraire("Taille de haie", fournisseurQuiRepond({ succes: true, texte: json }));
+    assert.ok(r.succes && r.lecture === "modele", "la réponse du modèle n'a pas été lue");
+    return joursDictes(r.proposition.dureePrevue);
+  };
+
+  await cas("« quinze jours », dit par lui et recopié par le modèle, compte 10 jours", async () => {
+    assert.equal(await dite("quinze jours"), 10);
+    assert.equal(await dite("15 jours"), 10);
+  });
+
+  await cas("« 15 jours de travail » compte 15 jours, « 10 jours de travail » 10", async () => {
+    assert.equal(await dite("15 jours de travail"), 15);
+    assert.equal(await dite("10 jours de travail"), 10);
+  });
+
+  await cas("une semaine compte 5 jours de travail", async () => {
+    assert.equal(await dite("une semaine"), 5);
+    assert.equal(await dite("3 semaines"), 15);
+  });
+
+  await cas("sans le modèle, la lecture mot à mot résout la même expression", () => {
+    const quinze = lireLitteralement("Taille de haie. Quinze jours à deux hommes.");
+    assert.equal(joursDictes(quinze.dureePrevue), 10);
+    const travail = lireLitteralement("Taille de haie, 15 jours de travail, 2 hommes.");
+    assert.equal(joursDictes(travail.dureePrevue), 15);
+    assert.ok(
+      !travail.prestations.some((l) => /travail/i.test(l.libelle)),
+      "« de travail » est resté en prestation : la durée a été coupée avant la fin"
+    );
+  });
+
+  await cas("dans une fourchette, « 15 jours » borne des jours : « 10 à 15 jours »", () => {
+    const fourchette = lireLitteralement("Taille de haie, 10 à 15 jours.");
+    assert.equal(joursDictes(fourchette.dureePrevue), 10);
+    assert.equal(dureeEnDemiJournees(fourchette.dureePrevue), 30);
+  });
+
+  // Les autres façons de dire une fourchette, et la quinzaine : la lecture mot
+  // à mot les garde entières, sans en laisser un bout en prestation.
+  const sansReste = (lue: ReturnType<typeof lireLitteralement>, mots: RegExp) =>
+    assert.ok(
+      !lue.prestations.some((l) => mots.test(l.libelle)),
+      `un bout de la durée est resté en prestation : ${JSON.stringify(lue.prestations.map((l) => l.libelle))}`
+    );
+
+  await cas("« entre 10 et 15 jours » : dix jours au prix, quinze au planning, rien en prestation", () => {
+    const entre = lireLitteralement("Taille de haie, entre 10 et 15 jours.");
+    assert.equal(joursDictes(entre.dureePrevue), 10, `durée lue : ${entre.dureePrevue}`);
+    assert.equal(dureeEnDemiJournees(entre.dureePrevue), 30, `durée lue : ${entre.dureePrevue}`);
+    sansReste(entre, /^(?:entre|\d+)/i);
+  });
+
+  await cas("« deux ou trois jours » : deux jours au prix", () => {
+    const ou = lireLitteralement("Taille de haie, deux ou trois jours.");
+    assert.equal(joursDictes(ou.dureePrevue), 2, `durée lue : ${ou.dureePrevue}`);
+    sansReste(ou, /\bou\b|jours/i);
+  });
+
+  await cas("« une quinzaine de jours » : dix jours, et rien en prestation", async () => {
+    const quinzaine = lireLitteralement("Taille de haie, une quinzaine de jours à deux hommes.");
+    assert.equal(joursDictes(quinzaine.dureePrevue), 10, `durée lue : ${quinzaine.dureePrevue}`);
+    sansReste(quinzaine, /quinzaine/i);
+    assert.equal(await dite("une quinzaine de jours"), 10);
   });
 
   if (echecs > 0) {

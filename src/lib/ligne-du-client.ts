@@ -1,4 +1,5 @@
 import { enEuros } from "./euros";
+import { motAccorde } from "./accord";
 import { jourDeLaLigne, type TraceDuClient } from "./documents-du-client";
 
 /**
@@ -21,12 +22,12 @@ export function phraseDeLaDerniere(trace: TraceDuClient | null, aujourdHui: stri
 }
 
 /**
- * « 312,00 € dus », d'un seul tenant. `null` quand rien n'est dû : un « 0 € »
+ * « 312,00 € dus », « 1,50 € dû », d'un seul tenant. `null` quand rien n'est dû : un « 0 € »
  * en face de chaque nom se lirait comme un mauvais payeur.
  */
 export function resteDuDeLaLigne(du: string | number | null): string | null {
   if (du === null || !(Number(du) > 0)) return null;
-  return `${enEuros(du)} dus`;
+  return `${enEuros(du)} ${motAccorde(Number(du), "dû", "dus")}`;
 }
 
 /**

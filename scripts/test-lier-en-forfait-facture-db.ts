@@ -24,8 +24,9 @@ import type { Ctx } from "../src/server/repositories/context";
  *
  * Sa planche du 11 décembre 2026 (`appli/soignee/facture-lier-en-forfait.html`).
  * La règle est éprouvée sans base (`test-lier-en-forfait.ts`) ; ce contrôle
- * tient ce qu'elle ne voit pas : le total de la facture au centime, les lignes
- * du devis qui ne se lient pas, « Délier » qui rend les lignes à leur place,
+ * tient ce qu'elle ne voit pas : le total de la facture au centime, une ligne
+ * du devis qui ne se lie pas à un travail en plus, « Délier » qui rend les
+ * lignes à leur place,
  * l'autre entreprise qui ne voit rien, et la facture partie qui refuse.
  */
 
@@ -114,11 +115,17 @@ async function main() {
     }
   });
 
-  await essai("une ligne du devis ne se lie pas, même envoyée par l'écran", async () => {
+  await essai("une ligne du devis et un travail en plus ne se lient pas ensemble", async () => {
+    // Depuis sa demande du 17 décembre 2026, une ligne du devis se corrige
+    // sur la facture en brouillon. Ce qui reste refusé, c'est le MÉLANGE : le
+    // papier range le devis et les travaux en plus en deux blocs, et un forfait
+    // fait des deux n'aurait pas de bloc où s'imprimer.
     const fait = await lierEnForfaitSurLaFacture(ctx, factureId, [duDevis[0].id, forfaitId]);
     assert.equal(fait.ok, false);
+    assert.match(fait.ok ? "" : fait.raison, /devis/);
     const f = await getFacturePourChantier(ctx, chantier.id);
     assert.ok(f!.lignes.some((l) => l.id === duDevis[0].id));
+    assert.ok(f!.lignes.some((l) => l.id === forfaitId));
   });
 
   await essai("une ligne seule ne fait pas un forfait", async () => {
@@ -153,6 +160,37 @@ async function main() {
     assert.equal(enPlus[3].id, autre);
     assert.ok(enPlus.every((l) => l.lignesDuForfait === null));
     assert.equal(fait.ok && fait.ecrites.length, 3);
+  });
+
+  await essai("deux lignes du devis se lient, et leur forfait reste dans le devis", async () => {
+    // Sa demande du 17 décembre 2026 rend les lignes du devis corrigeables
+    // avant l'envoi. Le forfait prend la provenance de ses lignes : né de deux
+    // lignes du devis, il s'imprime dans le devis, pas sous « Travaux
+    // supplémentaires ».
+    const ch = await chantiersRepo.creerChantier(ctx, { nom: "Deux lignes du devis", clientId: client.id });
+    await prixRepo.ajouterLignePrix(ctx, ch.id, "Tonte", "200.00");
+    await prixRepo.ajouterLignePrix(ctx, ch.id, "Ramassage", "100.00");
+    await devisRepo.envoyerDevis(ctx, (await devisRepo.getOuCreerDevisBrouillon(ctx, ch.id)).id);
+    await terminerChantier(ctx, ch.id, MAINTENANT);
+    const fac = await getFacturePourChantier(ctx, ch.id);
+    assert.ok(fac);
+    const fait = await lierEnForfaitSurLaFacture(ctx, fac.facture.id, fac.lignes.map((l) => l.id));
+    assert.ok(fait.ok, fait.ok ? "" : fait.raison);
+    const apres = await getFacturePourChantier(ctx, ch.id);
+    assert.deepEqual(
+      apres!.lignes.map((l) => [l.libelle, l.montant, l.supplement]),
+      [["Tonte\nRamassage", "300.00", false]]
+    );
+    const rendu = await delierLeForfaitDeLaFacture(ctx, fac.facture.id, apres!.lignes[0].id);
+    assert.ok(rendu.ok, rendu.ok ? "" : rendu.raison);
+    const relu = await getFacturePourChantier(ctx, ch.id);
+    assert.deepEqual(
+      relu!.lignes.map((l) => [l.libelle, l.montant, l.supplement]),
+      [
+        ["Tonte", "200.00", false],
+        ["Ramassage", "100.00", false],
+      ]
+    );
   });
 
   console.log("\n=== Deux TVA, et la facture sans devis ===\n");

@@ -138,7 +138,6 @@ type CaseFixe = { fichier: string; repere: string; plusLong: string; pourquoi: s
 
 const CASES_FIXES: CaseFixe[] = [
   { fichier: "src/app/chantiers/[id]/DevisDepuisDictee.tsx", repere: "aria-label={q.question}", plusLong: "99999", pourquoi: "une réponse à la dictée : un nombre de pieds, de mètres" },
-  { fichier: "src/app/chantiers/[id]/MainOeuvreDeLaDictee.tsx", repere: 'data-atlas="mo-quantite"', plusLong: "999,5", pourquoi: "des heures ou des jours de main d'œuvre" },
   { fichier: "src/app/chantiers/[id]/devis-complet/ChampsDuDevis.tsx", repere: "data-prix-ligne={marqueLigne}", plusLong: "99999,99", pourquoi: "la quantité ou le prix d'une ligne, au téléphone ; au-delà, toute la colonne" },
   { fichier: "src/app/chantiers/[id]/devis-complet/RepriseDuDevis.tsx", repere: 'aria-label="Autre pourcentage"', plusLong: "99,9", pourquoi: "une hausse de reprise, une décimale (numeric(4,1))" },
   { fichier: "src/app/chantiers/[id]/prix/PrixClient.tsx", repere: 'aria-label="Montant de la ligne, en euros"', plusLong: "99 999,99", pourquoi: "le montant d'une ligne, écrit par `enMontant`" },
@@ -150,8 +149,10 @@ const CASES_FIXES: CaseFixe[] = [
   { fichier: "src/app/reglages/notifications/NotificationsClient.tsx", repere: "Délai du rappel", plusLong: "999", pourquoi: "un délai entier, en jours" },
   { fichier: "src/app/termines/comptable/jours-travailles/JoursTravailles.tsx", repere: 'data-atlas="jours-saisis"', plusLong: "31,5", pourquoi: "des jours d'un mois, à la demi-journée" },
   { fichier: "src/app/termines/tva/EnAttenteDePaiement.tsx", repere: 'aria-label="Montant reçu, en euros"', plusLong: "99999,99", pourquoi: "un virement reçu" },
-  { fichier: "src/components/atlas/FeuilleMainDoeuvre.tsx", repere: "Quantité, en", plusLong: "999,5", pourquoi: "des heures ou des jours" },
   { fichier: "src/components/atlas/FeuilleMainDoeuvre.tsx", repere: "Prix du jour par homme", plusLong: "9999,99", pourquoi: "le prix d'une journée" },
+  // La feuille du devis et la carte de la dictée les montent toutes deux (16 décembre 2026).
+  { fichier: "src/components/atlas/PartenairesDeLaMainOeuvre.tsx", repere: "Quantité, en", plusLong: "999,5", pourquoi: "des heures ou des jours d'un partenaire" },
+  { fichier: "src/components/atlas/PartenairesDeLaMainOeuvre.tsx", repere: "Votre marge sur ce partenaire", plusLong: "999", pourquoi: "une marge en pour cent, entière" },
 ];
 
 /** Les cases chiffrées d'un fichier : `<input>` numériques, et `ChampChiffre` laissées à la mise en page. */

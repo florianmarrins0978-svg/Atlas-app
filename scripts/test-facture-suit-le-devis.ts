@@ -8,7 +8,7 @@ import {
   genererPdfPourApercu,
 } from "../src/server/repositories/devis";
 import { texteDuPdf } from "./_lecteur-pdf-protege";
-import { montantAcompteDuDevis } from "../src/lib/acomptes-facture";
+import { acomptesACocher } from "../src/lib/acomptes-facture";
 import {
   reprendreLeDevisSurLaFacture,
   terminerChantier,
@@ -131,7 +131,7 @@ async function main() {
     const promesse = await getPromesseDuDevis(ctx, facture.devisId);
     assert.equal(promesse.totalTtc, parti.totalTtc, "la promesse porte le total de la facture");
     const attendu = (Math.round(Number(parti.totalTtc) * 30) / 100).toFixed(2);
-    assert.equal(montantAcompteDuDevis(0, promesse), attendu);
+    assert.equal(acomptesACocher(promesse, promesse.totalTtc, [])[0]?.montant, attendu);
   });
 
   // Point 5, sa « A » du 7 octobre 2026 : la remise du devis reste sur les

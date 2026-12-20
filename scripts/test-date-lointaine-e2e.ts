@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
-import { ajouterJours, versJourIso, HORIZON_PATRON_JOURS } from "../src/lib/disponibilites";
+import { versJourIso, HORIZON_PATRON_JOURS } from "../src/lib/disponibilites";
+import { jourDuPatron } from "./_jour-e2e";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
 import { jourLisible } from "../src/lib/jour";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
@@ -58,7 +59,6 @@ async function main() {
   // **Depuis le 9 août 2026, c'est un vrai calendrier**, à sa demande — plus le
   // champ natif du téléphone, qui savait borner mais pas griser. Le contrôle
   // regardait `min` et `max` ; il navigue désormais comme le patron navigue.
-  const aujourdHui = new Date();
   assert.equal(
     await page.locator(`${MOIS_A_L_ECRAN} [data-jour]`).count() > 0,
     true,
@@ -78,7 +78,7 @@ async function main() {
   // accorde —, ET la fiche dit pourquoi c'est court. Un jour retenu en silence
   // serait le délai supprimé plutôt que rendu franchissable.
   // ═══════════════════════════════════════════════════════════════════════
-  const demain = versJourIso(ajouterJours(aujourdHui, 1));
+  const demain = jourDuPatron(-1);
   const caseDemain = page.locator(`${MOIS_A_L_ECRAN} [data-jour="${demain}"]`);
   if ((await caseDemain.count()) > 0) {
     await caseDemain.first().click();
@@ -114,7 +114,7 @@ async function main() {
   //
   // Un lundi, pour ne pas tomber sur l'avertissement du week-end : c'est le
   // cas courant, et c'est lui qu'on éprouve ici.
-  const dansSixMois = prochainLundi(ajouterJours(aujourdHui, 182));
+  const dansSixMois = prochainLundi(new Date(`${jourDuPatron(-182)}T12:00:00Z`));
 
   // On avance de mois en mois, comme lui. Vingt appuis couvrent largement les
   // six mois visés ; au-delà, c'est que la navigation est bornée trop tôt — et

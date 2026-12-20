@@ -46,6 +46,14 @@ const jour = (dans: number) => versJourIso(ajouterJours(LUNDI, dans));
 
 console.log("=== Ce que le patron peut proposer : dix-huit mois ===\n");
 
+cas("à minuit et demie chez lui, les fenêtres partent de SON jour, pas de celui de Greenwich", () => {
+  // Dimanche 2 août 2026, 0 h 30 à Paris : il est 22 h 30 le samedi 1er en UTC.
+  const tard = new Date("2026-08-01T22:30:00Z");
+  assert.equal(fenetrePatron(tard).debut, "2026-08-02");
+  assert.equal(fenetreProposition(tard).debut, "2026-08-04");
+  assert.equal(fenetreProposition(tard, 90).fin, "2026-10-31");
+});
+
 cas("l'horizon du patron va d'AUJOURD'HUI à dix-huit mois", () => {
   // **Sa règle du 31 août 2026 :** « si l'utilisateur veut choisir le
   // 1ᵉʳ septembre il doit pouvoir ! » L'horizon commençait après-demain, et

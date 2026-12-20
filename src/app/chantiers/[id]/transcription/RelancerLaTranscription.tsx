@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { colors, libelleCaps } from "@/lib/design-tokens";
 import { lancerTranscriptionAction } from "./actions";
 
@@ -24,7 +23,6 @@ export default function RelancerLaTranscription({
   chantierId: string;
   libelle: string;
 }) {
-  const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
 
@@ -40,9 +38,7 @@ export default function RelancerLaTranscription({
         // le cas le plus probable, et seul un rechargement le répare.
         console.error("[transcription] la relance n'a pas pu partir", panne);
         setRefus("La transcription n'a pas pu être relancée. Rechargez la page.");
-        return;
       }
-      router.refresh();
     });
   }
 

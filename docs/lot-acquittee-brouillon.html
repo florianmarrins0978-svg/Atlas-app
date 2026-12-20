@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Lot : « Facture acquittée » avant l'envoi, sur la même feuille à tuiles</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lot---facture-acquittée--avant-lenvoi-sur-la-même-feuille-à-tuiles">Lot : « Facture acquittée » avant l'envoi, sur la même feuille à tuiles</h1>
+<p><strong>20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur <code>main</code></strong> : <code>docs/lot-batterie-commune-20-decembre.md</code>.</p>
+<p>20 décembre 2026, branche <code>lot/acomptes-notes</code> (sur le lot des acomptes notés, <code>docs/lot-acomptes-notes.md</code>). Niveau 3 : il part avec les deux lots de la branche, sur ton « oui » à la batterie. Rien n'est sur <code>main</code>.</p>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce que tu as dit</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« 2 oui met les 4 tuiles ici aussi »</td>
+<td><strong>fait</strong> : avant l'envoi, « Facture acquittée » ouvre la même feuille qu'après (« Solde », le net, Chèque, Virement, Espèces, Carte) ; le solde porte le moyen touché, plus jamais « virement » d'office</td>
+<td><code>ReglementsRecus.tsx</code>, <code>paiements-facture.ts</code> (<code>basculerAcquittee</code>)</td>
+</tr>
+<tr>
+<td>« Non pour la batterie »</td>
+<td><strong>pas lancée</strong> : le lot reste sur sa branche</td>
+<td><code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Mot pour mot, ta réponse du 20 décembre 2026 :</p>
+<blockquote>2 oui met les 4 tuiles ici aussi</blockquote>
+<p>La question 2 était : « avant l'envoi, « Facture acquittée » écrit encore « virement » d'office : les tuiles là aussi ? »</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>le « virement » écrit d'office sur le solde d'un brouillon (<code>moyen: "virement"</code>, l'ancienne ligne 1128 de <code>paiements-facture.ts</code>) ;</li>
+<li>la condition <code>emise &amp;&amp;</code> de l'interrupteur, qui réservait la feuille à la facture partie ;</li>
+<li>la garde « pas de second solde » du brouillon (<code>!deja.some((g) =&gt; g.solde)</code>) : elle jetait la réponse de la feuille quand une ligne avait monté après un premier solde (trouvé par la revue) ;</li>
+<li>le second calcul du refus d'un moyen dans <code>refusDuMoyenTouche</code> (il recopiait la liste des tuiles) : une seule lecture, <code>lireLeMoyenTouche</code>, d'où le refus se déduit.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Allumer note ce qui reste, solde déjà noté compris</strong>, comme <code>soldera</code> le fait après l'envoi. Un brouillon soldé dont une ligne monte s'éteint (le net n'est plus nul) ; rallumé, la tuile touchée note la différence avec son moyen. Éteindre retire tous les soldes.</li>
+<li><strong>« + Règlement reçu » pose encore « chèque » d'office</strong>, corrigeable sur sa ligne (<code>ReglementsRecus.tsx:159</code>). La revue l'a vu ; ta réponse visait « Facture acquittée », je n'y ai pas touché et je te le pose (<code>TODO.md</code>, « à lui » 5).</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only cc366b4fb HEAD</code></td>
+<td>16</td>
+</tr>
+<tr>
+<td>moyen « virement » écrit d'office</td>
+<td><code>git grep -n 'moyen: "virement"' -- src</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>appels de l'action du solde</td>
+<td><code>git grep -n 'basculerAcquitteeAction(' -- src</code></td>
+<td>2 appels (l'interrupteur, allumer et éteindre), sa définition, la preuve de la fiche</td>
+</tr>
+<tr>
+<td>appels de <code>basculerAcquittee</code></td>
+<td><code>git grep -n 'basculerAcquittee(' -- src scripts</code></td>
+<td>20 : l'action, la définition, 18 dans trois suites base</td>
+</tr>
+<tr>
+<td>lecteurs du moyen touché</td>
+<td><code>git grep -n 'lireLeMoyenTouche(|refusDuMoyenTouche(' -- src</code></td>
+<td>7 : les deux définitions, une dérivée de l'autre, et quatre portes du dépôt</td>
+</tr>
+<tr>
+<td>écrans qui montent le bloc</td>
+<td><code>git grep -n '&lt;ReglementsRecus' -- src</code></td>
+<td>2 écrans (la facture, là où il remplit) et 2 preuves de fiche</td>
+</tr>
+<tr>
+<td>fichiers qui nomment l'interrupteur</td>
+<td><code>git grep -ln 'facture-acquittee' -- scripts</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>suites base jouées</td>
+<td><code>grep -ln "estUnMoyenPropose|refusDuMoyenTouche|REFUS_DU_MOYEN|acomptes-facture|paiements-facture|basculerAcquittee" scripts/*.ts</code>, sans les suites navigateur, plus sept contrôles fixes</td>
+<td>38</td>
+</tr>
+<tr>
+<td>suites navigateur jouées</td>
+<td>les deux qui touchent l'interrupteur, <code>git grep -ln 'facture-acquittee' -- 'scripts/<em>e2e</em>'</code></td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>l'interrupteur ouvre la feuille sur un brouillon</td>
+<td><code>git grep -n 'moyen: "virement"' -- src</code> : 0 ; <code>git grep -n 'moyen: "cheque"' -- src</code> : « + Règlement reçu », posé à toi</td>
+<td><code>git grep -n '&lt;ReglementsRecus' -- src</code> : la facture et là où il remplit</td>
+<td><code>test-acompte-coche-e2e</code>, cas neuf du brouillon (rouge sur l'ancien écran, la feuille ne s'ouvrait pas ; vert après) ; <code>test-papier-facture-e2e</code> sur les deux écrans, feuille regardée</td>
+</tr>
+<tr>
+<td>le dépôt refuse un solde sans moyen sur un brouillon</td>
+<td><code>git grep -n 'refusDuMoyenTouche(' -- src</code> : les trois autres portes refusaient déjà</td>
+<td><code>git grep -n 'basculerAcquittee(' -- src scripts</code> : l'action et trois suites base</td>
+<td><code>test-facture-acquittee-db</code> (rouge sur l'ancien code, « un solde a été noté sans moyen », puis vert), <code>test-acompte-par-la-banque-db</code>, <code>test-papier-facture-db</code></td>
+</tr>
+<tr>
+<td>allumer note ce qui reste, solde compris</td>
+<td><code>git grep -n 'facture.reste' -- src/server/repositories/paiements-facture.ts</code> : <code>soldera</code> le faisait déjà après l'envoi</td>
+<td><code>git grep -n 'solde: true' -- src</code> : l'écriture du brouillon, la feuille</td>
+<td><code>test-facture-acquittee-db</code>, cas neuf (rouge avant, « la tuile touchée n'a rien noté », puis vert)</td>
+</tr>
+<tr>
+<td>une seule lecture du moyen touché</td>
+<td><code>git grep -n 'MOYENS_PROPOSES as' -- src</code> : une seule liste lue</td>
+<td><code>git grep -n 'lireLeMoyenTouche(|refusDuMoyenTouche(' -- src</code> : quatre portes</td>
+<td>les 38 suites base, <code>test-pas-de-doublon</code></td>
+</tr>
+<tr>
+<td>la fiche d'aide « Facture acquittée »</td>
+<td><code>git grep -n 'Après l.envoi aussi' -- src/lib/fiches-mode-emploi</code></td>
+<td><code>git grep -n 'facture-acquittee' -- scripts/_questions-mode-emploi.ts</code></td>
+<td><code>test-mode-emploi</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres">Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><code>npx tsc --noEmit</code> : 0 ;</li>
+<li>les 38 suites base (la commande des inventaires, plus <code>test-mode-emploi</code>, <code>test-boutons-pleins</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-chartes-lisibles</code>, <code>test-couches</code>) : <strong>38/38</strong>, code 0 et aucun ❌, avant la revue puis après ses corrections ;</li>
+<li><code>test-facture-acquittee-db</code> : 12/12. Ses deux cas neufs ont été vus rouges sur l'ancien code (« un solde a été noté sans moyen de paiement, sur un brouillon » ; « la tuile touchée n'a rien noté : la facture n'est pas acquittée »), puis verts ;</li>
+<li>les deux suites navigateur qui touchent l'interrupteur (<code>test-acompte-coche-e2e</code>, <code>test-papier-facture-e2e</code>) : <strong>2/2</strong>, 23 cas. Le cas neuf du brouillon a été vu rouge sur l'ancien écran (la feuille ne s'ouvrait pas, 8 verts et 1 rouge), puis vert ;</li>
+<li>une passe navigateur est tombée avant son premier cas : mon script l'avait lancée sans les variables de l'atelier (<code>AUTH_SECRET</code> manquant, lu dans le journal du serveur). Rejouée avec elles : 2/2 ;</li>
+<li>regardé : la feuille « Solde » ouverte sur le brouillon, sur la facture (« 1 200,00 €, reçu aujourd'hui ») et là où il remplit (« 1 337,28 €, reçu aujourd'hui »), quatre tuiles.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée une fois sur le diff (<code>.claude/skills/revue-des-oublis</code>), avant ce document. Neuf trouvailles, relues dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ls docs/lot-acquittee-brouillon.md</code></td>
+<td>pas de document de retour, alors que le journal y renvoie</td>
+<td>vrai, <code>ls docs/lot-acquittee-brouillon.md</code> ne trouvait rien : <strong>corrigé</strong>, ce document ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td><code>git grep -n 'paiementsFacture.solde' -- src</code></td>
+<td>un brouillon soldé dont le total monte : la feuille demande le moyen puis jette la réponse</td>
+<td>vrai, lu à <code>paiements-facture.ts:1134</code> (<code>!deja.some((g) =&gt; g.solde)</code>), joué rouge par <code>test-facture-acquittee-db</code> : <strong>corrigé</strong>, la garde retirée</td>
+</tr>
+<tr>
+<td><code>grep -n "tuiles là aussi" TODO.md docs/lot-acomptes-notes.md</code></td>
+<td>la question restée ouverte dans deux lignes</td>
+<td>vrai, <code>TODO.md:29</code> et <code>docs/lot-acomptes-notes.md:109, 203</code> : <strong>corrigé</strong>, barrées avec la date</td>
+</tr>
+<tr>
+<td><code>git grep -n 'refusDuMoyenTouche|REFUS_DU_MOYEN' -- src</code></td>
+<td>le refus écrit deux fois, dans <code>refusDuMoyenTouche</code> et dans <code>basculerAcquittee</code></td>
+<td>vrai, <code>paiements-facture.ts:1111</code> : <strong>corrigé</strong>, <code>lireLeMoyenTouche</code> seule, le refus s'en déduit, <code>REFUS_DU_MOYEN</code> retiré</td>
+</tr>
+<tr>
+<td><code>git grep -n 'moyen: "cheque"' -- src</code></td>
+<td>« + Règlement reçu » écrit « chèque » d'office</td>
+<td>vrai, <code>ReglementsRecus.tsx:159</code>, corrigeable sur sa ligne : <strong>posé à toi</strong>, hors de ta réponse (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td><code>git diff -U0 -- scripts</code></td>
+<td>le journal disait trois suites base, il y en a deux</td>
+<td>vrai : deux suites, quatre appels : <strong>corrigé</strong> dans <code>CHANGELOG.md</code></td>
+</tr>
+<tr>
+<td><code>grep -n "facture partie passe par la même feuille" ARCHITECTURE.md</code></td>
+<td>l'architecture et trois commentaires ne parlaient que de la facture partie</td>
+<td>vrai : <strong>corrigé</strong>, <code>ARCHITECTURE.md</code> §734 et §732, <code>ReglementsRecus.tsx</code>, <code>paiements-facture.ts</code>, <code>test-acompte-coche-e2e.ts</code></td>
+</tr>
+<tr>
+<td><code>ls -la --time-style=full-iso /tmp/captures-atlas /tmp/atlas-vu</code></td>
+<td>la feuille du brouillon regardée sur aucun écran</td>
+<td>vrai, <code>ls /tmp/captures-atlas</code> n'avait que la facture après la feuille : <strong>corrigé</strong>, une capture feuille ouverte dans chaque suite (<code>brouillon-feuille-du-solde.png</code>, <code>feuille-du-solde-la-ou-il-remplit.png</code>), regardées</td>
+</tr>
+<tr>
+<td><code>sed -n 498,507p 'src/app/chantiers/[id]/facture/ReglementsRecus.tsx'</code></td>
+<td><code>!acquittee</code> vaut toujours faux dans la branche « éteindre »</td>
+<td>vrai : <strong>corrigé</strong>, <code>false</code> écrit en clair</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites base rejouées après leur changement, le cas de <code>test-papier-facture-e2e</code> à la ligne 326, les contrôles de doublon, <code>tsc</code></td>
+<td>joués par la session après les corrections (<code>npx tsx</code> sur les 38 suites base, <code>npm run test:e2e -- --seulement</code> sur les deux suites navigateur, <code>npx tsc --noEmit</code>) : voir « Les chiffres »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 9 (9 vraies : 8 corrigées, 1 posée à toi)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>1. la batterie, puis <code>main</code>, pour les lots de la branche</td>
+<td><strong>toi</strong> : ton « oui »</td>
+</tr>
+<tr>
+<td>2. « + Règlement reçu » pose « chèque » d'office : les tuiles là aussi ?</td>
+<td><strong>toi</strong></td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

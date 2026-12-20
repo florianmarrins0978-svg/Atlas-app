@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { colors, font, pastelsMainOeuvre, voile } from "@/lib/design-tokens";
 import ChampChiffre from "./ChampChiffre";
+import { lireLeNombreTape } from "@/lib/montant-ecrivable";
 import {
   ecrireChoix,
   ecrireUnMontant,
@@ -91,6 +92,8 @@ export default function RepartirLaMainOeuvre({
   const [largeur, setLargeur] = useState(0);
   const [tenue, setTenue] = useState<Tenue | null>(null);
   const [saisie, setSaisie] = useState<{ cle: string; texte: string } | null>(null);
+  // Le montant écrit qui se refuse (« -50 »), dit sous les travaux.
+  const [refus, setRefus] = useState<string | null>(null);
   const [bougent, setBougent] = useState<string[]>([]);
 
   const reparti = choix.mode === "reparti" && dedans.length > 0 && total > 0;
@@ -182,10 +185,19 @@ export default function RepartirLaMainOeuvre({
   }, []);
   function finirLaSaisie(garder: boolean) {
     if (!saisie) return;
-    const lu = saisie.texte.replace(/[^0-9]/g, "");
     setSaisie(null);
-    if (!garder || lu === "") return;
-    const r = ecrireUnMontant(montants, rang(saisie.cle), Number(lu));
+    setRefus(null);
+    if (!garder || saisie.texte.trim() === "") return;
+    // **Par la règle de toute case** (`lireLeNombreTape`), sa demande du
+    // 17 décembre 2026 : *« Huit autres écrans acceptent encore un prix
+    // négatif »*. Ce champ gardait ses seuls chiffres : « -50 » s'écrivait
+    // 50 €, et « 12,5 » 125 €.
+    const lu = lireLeNombreTape(saisie.texte, "un montant", "dans une case");
+    if (!lu.ok) {
+      setRefus(lu.raison);
+      return;
+    }
+    const r = ecrireUnMontant(montants, rang(saisie.cle), Number(lu.valeur));
     poser(r.montants);
     setBougent(r.touches.map((i) => dedans[i].cle));
     if (minuterie.current) clearTimeout(minuterie.current);
@@ -507,6 +519,11 @@ export default function RepartirLaMainOeuvre({
             );
           })}
         </div>
+        {refus && (
+          <p role="alert" className="m-0 pb-2 pt-1 text-[13px]" style={{ color: colors.alert }}>
+            {refus}
+          </p>
+        )}
         <div className="mt-0.5 flex items-baseline justify-between pb-2.5 pt-3" style={filet}>
           <span className="text-[13px]" style={{ color: colors.muted }}>
             Total main d&apos;œuvre

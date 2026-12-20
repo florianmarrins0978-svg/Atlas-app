@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
+import { useJusquAuGesteSuivant } from "@/components/atlas/useCaseQuiRefuse";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
-import { MOIS_ABREGES } from "@/lib/jour";
-import { MOIS_LONGS } from "@/lib/mois";
+import { jourEtMois, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
 import { TAUX_SANS_TVA } from "@/lib/autoliquidation";
 import { memeLibelle, parFamilles } from "@/lib/prestations-entretien";
@@ -24,10 +24,12 @@ import {
   MAX_DUREE_MOIS,
   MAX_PASSAGES_PAR_MOIS,
   ceQuiManque,
+  facturesDuContrat,
   mensualites,
   montantDeLaPrestation,
   passagesDeLaPrestation,
   periodeEnLettres,
+  prixDuPassage,
   relireContrat,
   totauxDuContrat,
   type ContratSaisi,
@@ -36,6 +38,7 @@ import {
 } from "@/lib/contrats-entretien";
 import { ajouterPrestationAction } from "@/app/paysage/fiche/composer/actions";
 import { enregistrerContratAction, envoyerContratAction } from "./actions";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * L'ÉCRAN DU CONTRAT, tel que sa planche 129 le montre : chaque prestation
@@ -58,6 +61,7 @@ type ContratRecu = {
   avecCompteRendu: boolean;
   tauxTva: string;
   jeton: string | null;
+  /** Les jours d'envoi et de réponse, « AAAA-MM-JJ » à l'heure du patron. */
   envoyeLe: string | null;
   reponduLe: string | null;
 };
@@ -88,7 +92,7 @@ type Props = {
 
 /** « Janv. », « Févr. »… : sa planche du 31 octobre 2026. Douze initiales
  *  faisaient lire J, M et A deux fois. */
-const MOIS_DES_CASES = MOIS_ABREGES.map((m) => m.charAt(0).toUpperCase() + m.slice(1));
+const MOIS_DES_CASES = MOIS_ABREGES.map((m) => enCapitale(m));
 /** Le taux de la maquette tant que le contrat n'existe pas : le serveur pose celui des réglages. */
 const TAUX_AFFICHE_PAR_DEFAUT = "20.00";
 
@@ -98,12 +102,12 @@ function premierDuMoisSuivant(aujourdhui: string): string {
   return m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`;
 }
 
-function jourDit(iso: string): string {
-  const j = Number(iso.slice(8, 10));
-  return `${j === 1 ? "1er" : j} ${MOIS_LONGS[Number(iso.slice(5, 7)) - 1]}`;
-}
-
-type Ligne = PrestationContrat & { cle: number; prixSaisi: string };
+/**
+ * `prixSaisi` : ce qui est dans la case ; `prixLisible` : ce qu'il y a tapé de
+ * lisible en dernier, tel quel, donc ce qui s'est enregistré. La case le
+ * reprend quand ce qu'il tape se refuse, et rien ne repart à la base.
+ */
+type Ligne = PrestationContrat & { cle: number; prixSaisi: string; prixLisible: string };
 
 export default function ContratClient(props: Props) {
   const { contrat } = props;
@@ -143,12 +147,12 @@ function Editeur({
   const origine = useAdressePourLeClient(origineServeur);
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
+  const apresUnPrixRefuse = useJusquAuGesteSuivant();
   const [lignes, setLignes] = useState<Ligne[]>(() =>
-    (depart?.prestations ?? []).map((p, i) => ({
-      ...p,
-      cle: i,
-      prixSaisi: p.prixPassageHt === null ? "" : p.prixPassageHt.replace(".", ","),
-    }))
+    (depart?.prestations ?? []).map((p, i) => {
+      const prixSaisi = p.prixPassageHt === null ? "" : p.prixPassageHt.replace(".", ",");
+      return { ...p, cle: i, prixSaisi, prixLisible: prixSaisi };
+    })
   );
   const [cleSuivante, setCleSuivante] = useState(lignes.length);
   const [debut, setDebut] = useState(depart?.periode.debut ?? premierDuMoisSuivant(aujourdhui));
@@ -196,13 +200,12 @@ function Editeur({
   const montants = prestationsRelues.flatMap((p) =>
     p.prixPassageHt === null ? [] : Array<string>(passagesDeLaPrestation(p, periode)).fill(p.prixPassageHt)
   );
-  const nombres = montants.map(Number);
 
   function changer(cle: number, modif: Partial<Ligne>) {
     setLignes((ls) => ls.map((l) => (l.cle === cle ? { ...l, ...modif } : l)));
   }
   function ajouter(famille: string | null, libelle: string) {
-    setLignes((ls) => [...ls, { libelle, famille, mois: [], foisParMois: 1, prixPassageHt: null, cle: cleSuivante, prixSaisi: "" }]);
+    setLignes((ls) => [...ls, { libelle, famille, mois: [], foisParMois: 1, prixPassageHt: null, cle: cleSuivante, prixSaisi: "", prixLisible: "" }]);
     setCleSuivante((c) => c + 1);
     setAjoutOuvert(false);
     setLibre("");
@@ -337,7 +340,6 @@ function Editeur({
         lien: `${adresse}/contrat/${e.jeton}`,
       });
       ouvrirAdresse(lienTransmission({ canal, destinataire, message }), canal);
-      router.refresh();
     });
   }
 
@@ -425,7 +427,27 @@ function Editeur({
                   value={l.prixSaisi}
                   placeholder="à chiffrer"
                   aria-label={`Prix du passage de ${l.libelle}`}
-                  onChange={(e) => changer(l.cle, { prixSaisi: e.target.value })}
+                  onFocus={apresUnPrixRefuse.lever}
+                  onChange={(e) => {
+                    apresUnPrixRefuse.lever();
+                    const lisible = prixDuPassage(e.target.value, l.libelle).ok;
+                    changer(l.cle, { prixSaisi: e.target.value, ...(lisible ? { prixLisible: e.target.value } : {}) });
+                  }}
+                  // **Refusé et pas affiché** (sa demande du 17 décembre 2026) :
+                  // « -50 » ne reste pas dans la case, qui reprend le dernier
+                  // prix lisible, et la phrase dit pourquoi. Pas
+                  // `useCaseQuiRefuse` : ce contrat s'enregistre pendant la
+                  // frappe, et ce que la base garde est le dernier prix lisible,
+                  // pas celui qu'avait la case en y entrant. Le geste qui la
+                  // quitte ainsi n'envoie rien : sans quoi « Envoyer », rallumé
+                  // par le prix repris, partait au doigt avec l'ancien prix.
+                  onBlur={() => {
+                    const lu = prixDuPassage(l.prixSaisi, l.libelle);
+                    if (lu.ok) return;
+                    changer(l.cle, { prixSaisi: l.prixLisible });
+                    apresUnPrixRefuse.armer();
+                    setRefus(lu.refus);
+                  }}
                   className="min-h-11 w-24 rounded-[10px] border-0 px-2.5 text-right text-[19px] tabular-nums outline-none placeholder:text-[15px] focus:shadow-[inset_0_0_0_2px_var(--atlas-rust)]"
                   style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.display, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
                 />
@@ -654,26 +676,14 @@ function Editeur({
               setFacturation("mois");
               setAvecCompteRendu(false);
             }}
-            consequence={
-              totaux.totalHt === "0.00"
-                ? "Rien à facturer."
-                : mensuel.montant === mensuel.derniere
-                  ? `${mensuel.nombre} facture${mensuel.nombre > 1 ? "s" : ""} de ${enEuros(mensuel.montant)} HT, le 1er de chaque mois.`
-                  : `${mensuel.nombre - 1} factures de ${enEuros(mensuel.montant)} HT et une de ${enEuros(mensuel.derniere)}, le 1er de chaque mois.`
-            }
+            consequence={facturesDuContrat.chaqueMois(totaux.totalHt, mensuel)}
           />
           <ChoixFacturation
             lettre="B"
             titre="Après chaque passage"
             actif={facturation === "passage"}
             choisir={() => setFacturation("passage")}
-            consequence={
-              nombres.length === 0
-                ? "Rien à facturer."
-                : Math.min(...nombres) === Math.max(...nombres)
-                  ? `${nombres.length} factures de ${enEuros(montants[0])} HT, le jour du compte rendu.`
-                  : `${nombres.length} factures, de ${enEuros(String(Math.min(...nombres)))} à ${enEuros(String(Math.max(...nombres)))} HT, le jour du compte rendu.`
-            }
+            consequence={facturesDuContrat.apresChaquePassage(montants)}
           />
         </div>
         {facturation === "passage" && (
@@ -719,7 +729,7 @@ function Editeur({
         <button
           type="button"
           onClick={apercu}
-          disabled={enCours || lignes.length === 0}
+          disabled={enCours || lignes.length === 0 || apresUnPrixRefuse.actif}
           className="mt-1.5 inline-flex min-h-12 items-center gap-1.5 border-0 bg-transparent px-1 text-[16px] font-semibold disabled:opacity-45"
           style={{ color: colors.rust }}
         >
@@ -747,7 +757,7 @@ function Editeur({
         <button
           type="button"
           onClick={envoyer}
-          disabled={enCours || manque !== null || !canal}
+          disabled={enCours || manque !== null || !canal || apresUnPrixRefuse.actif}
           className="atlas-plein block min-h-[52px] w-full rounded-full border-0 text-[17px] disabled:opacity-45"
           style={{ backgroundColor: colors.plein, color: surPlein, fontFamily: font.display }}
           data-atlas="envoyer-contrat"
@@ -769,10 +779,10 @@ function ContratParti({ contrat, repartir }: Props & { contrat: ContratRecu; rep
   const totaux = totauxDuContrat(contrat.prestations, contrat.periode, contrat.tauxTva);
   const etat =
     contrat.statut === "accepte"
-      ? `Accepté le ${jourDit((contrat.reponduLe ?? "").slice(0, 10))}`
+      ? `Accepté le ${jourEtMois(contrat.reponduLe ?? "")}`
       : contrat.statut === "refuse"
-        ? `Refusé le ${jourDit((contrat.reponduLe ?? "").slice(0, 10))}`
-        : `Envoyé le ${jourDit((contrat.envoyeLe ?? "").slice(0, 10))}`;
+        ? `Refusé le ${jourEtMois(contrat.reponduLe ?? "")}`
+        : `Envoyé le ${jourEtMois(contrat.envoyeLe ?? "")}`;
   return (
     <div className="mx-[22px] mt-[18px] pb-6" data-atlas="contrat-parti">
       {/* **Où il en est, dans une pastille** — sa planche du 31 octobre 2026 :

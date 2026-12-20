@@ -12,7 +12,7 @@ import {
   retirerFamille,
   remettreLeModele,
 } from "@/server/repositories/prestations-entretien";
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 // Les gestes de l'écran « Composer ma fiche ».
 //
@@ -48,7 +48,7 @@ export async function ajouterPrestationAction(
   if (!ctx) return refus("non_autorise");
   const r = await ajouterPrestation(ctx, { famille, libelle });
   if (!r.ok) return refus(r.refus);
-  revalidatePath("/paysage/fiche/composer");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -57,7 +57,7 @@ export async function retirerPrestationAction(id: string): Promise<Resultat> {
   if (!ctx) return refus("non_autorise");
   const r = await retirerPrestation(ctx, id);
   if (!r.ok) return refus(r.refus);
-  revalidatePath("/paysage/fiche/composer");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -66,7 +66,7 @@ export async function renommerPrestationAction(id: string, libelle: string): Pro
   if (!ctx) return refus("non_autorise");
   const r = await renommerPrestation(ctx, id, libelle);
   if (!r.ok) return refus(r.refus);
-  revalidatePath("/paysage/fiche/composer");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -75,7 +75,7 @@ export async function renommerFamilleAction(ancienne: string, nouvelle: string):
   if (!ctx) return refus("non_autorise");
   const r = await renommerFamille(ctx, ancienne, nouvelle);
   if (!r.ok) return refus(r.refus);
-  revalidatePath("/paysage/fiche/composer");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -93,7 +93,7 @@ export async function retirerFamilleAction(famille: string): Promise<Resultat> {
   if (!ctx) return refus("non_autorise");
   const r = await retirerFamille(ctx, famille);
   if (!r.ok) return refus(r.refus);
-  revalidatePath("/paysage/fiche/composer");
+  declarerLEcriture();
   return { ok: true };
 }
 
@@ -109,6 +109,6 @@ export async function remettreLeModeleAction(): Promise<
   if (!ctx) return refus("non_autorise");
   const r = await remettreLeModele(ctx);
   if (!r.ok) return refus(r.refus);
-  revalidatePath("/paysage/fiche/composer");
+  declarerLEcriture();
   return { ok: true, ajoutees: r.ajoutees.map(({ id, famille, libelle }) => ({ id, famille, libelle })) };
 }

@@ -27,11 +27,13 @@
 
 import assert from "node:assert/strict";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { jpegDeTaille } from "./_images-temoins";
 import { tachesDuDevis } from "../src/lib/taches-du-devis";
+import { nombreAccorde } from "../src/lib/accord";
 
 const BASE = ADRESSE;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -59,25 +61,36 @@ async function cas(nom: string, fn: () => Promise<void>) {
 async function main() {
   console.log("=== Travaux à faire — le bandeau, et le retour du jour ===\n");
 
-  // Un chantier de la journée, sans retour : c'est l'état du matin. **Avec
-  // un devis qui a des lignes** : selon les suites jouées avant, le chantier
-  // le plus récent en porte un vide, et il n'y aurait rien à cocher.
-  const { rows } = await pool.query<{ id: string; nom: string }>(
-    `SELECT c.id, c.nom FROM chantiers c
-       JOIN devis d ON d.chantier_id = c.id AND d.statut = 'envoye'
+  // Un chantier de la journée, sans retour : c'est l'état du matin. **Choisi
+  // par LA règle de l'écran** (`tachesDuDevis`), jamais par la seule présence
+  // d'une ligne : la suite du suivi des devis laisse un devis parti qui ne
+  // porte que « Main d'œuvre », et l'écran n'en fait aucune case. Le devis lu
+  // est l'envoyé le plus récent, celui que la feuille imprime (`devisÀImprimer`,
+  // `repositories/devis.ts`). **Les cases attendues se comptent par la même
+  // règle**, jamais par un compte de lignes : la main d'œuvre, le camion ou le
+  // déplacement ne donnent pas de case (sa demande du 6 novembre 2026), et le
+  // jeu de démonstration en porte (« Forfait déplacement »).
+  type LigneLue = { libelle: string; quantite: string; unite: string | null; mainDoeuvre: boolean };
+  const { rows: candidats } = await pool.query<{ id: string; nom: string; lignes: LigneLue[] }>(
+    `SELECT c.id, c.nom,
+            json_agg(json_build_object('libelle', l.libelle, 'quantite', l.quantite::text, 'unite', l.unite,
+                                       'mainDoeuvre', l.main_doeuvre) ORDER BY l.ordre) AS lignes
+       FROM chantiers c
+       JOIN LATERAL (SELECT d.id FROM devis d WHERE d.chantier_id = c.id AND d.statut = 'envoye'
+                      ORDER BY d.numero_version DESC LIMIT 1) d ON true
+       JOIN lignes_devis l ON l.devis_id = d.id
       WHERE c.deleted_at IS NULL AND c.termine_at IS NULL
-        AND EXISTS (SELECT 1 FROM lignes_devis l WHERE l.devis_id = d.id)
-      ORDER BY c.created_at DESC LIMIT 1`
+      GROUP BY c.id, c.nom, c.created_at
+      ORDER BY c.created_at DESC`
   );
-  assert.ok(rows.length === 1, "aucun chantier avec un devis envoyé dans le jeu de démonstration");
-  const chantierId = rows[0].id;
-  const chantierNom = rows[0].nom;
+  const choisi = candidats.find((c) => tachesDuDevis(c.lignes).length > 0);
+  assert.ok(choisi, "aucun chantier dont le devis envoyé porte un travail à cocher");
+  const chantierId = choisi.id;
+  const chantierNom = choisi.nom;
+  const nombreDeLignes = tachesDuDevis(choisi.lignes).length;
   // **LE JOUR DU PATRON, PAS CELUI DE POSTGRESQL** (`_jour-e2e.ts`) : entre
   // minuit et deux heures chez lui, `CURRENT_DATE` est encore la veille.
-  await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [
-    chantierId,
-    jourDuPatron(),
-  ]);
+  await daterLeChantier(pool, chantierId, jourDuPatron(), { moment: "matin", demiJournees: 2 });
   await pool.query(`DELETE FROM retours_intervention WHERE chantier_id = $1`, [chantierId]);
   // **Ce qu'il a photographié en créant la fiche** : vu AVANT le travail.
   await pool.query(`DELETE FROM photos WHERE storage_key LIKE $1`, [`chantiers/${chantierId}/photos/e2e-fiche%`]);
@@ -86,26 +99,6 @@ async function main() {
      SELECT c.entreprise_id, c.id, $2, 'image/jpeg', 10, $3 FROM chantiers c WHERE c.id = $1`,
     [chantierId, `chantiers/${chantierId}/photos/e2e-fiche.jpg`, "f".repeat(64)]
   );
-  // Le devis envoyé le plus récent — celui que la feuille imprime
-  // (`devisÀImprimer`, `repositories/devis.ts`).
-  // **Les cases attendues se comptent par LA règle de l'écran**, jamais par
-  // un compte de lignes : la main d'œuvre, le camion ou le déplacement du
-  // devis ne donnent pas de case (sa demande du 6 novembre 2026), et le jeu
-  // de démonstration en porte (« Forfait déplacement »).
-  const { rows: lignesDuDevis } = await pool.query<{
-    libelle: string;
-    quantite: string;
-    unite: string | null;
-    mainDoeuvre: boolean;
-  }>(
-    `SELECT l.libelle, l.quantite::text AS quantite, l.unite, l.main_doeuvre AS "mainDoeuvre" FROM lignes_devis l
-      WHERE l.devis_id = (SELECT id FROM devis WHERE chantier_id = $1 AND statut = 'envoye'
-                          ORDER BY numero_version DESC LIMIT 1)
-      ORDER BY l.ordre`,
-    [chantierId]
-  );
-  const nombreDeLignes = tachesDuDevis(lignesDuDevis).length;
-  assert.ok(nombreDeLignes > 0, "le devis du chantier n'a aucun travail : rien à mesurer");
 
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
@@ -138,7 +131,9 @@ async function main() {
 
   await cas("FERMÉ, le bandeau dit COMBIEN et ne montre pas les lignes du devis", async () => {
     const compte = (await page.locator(COMPTE).innerText()).trim();
-    assert.match(compte, new RegExp(`^${nombreDeLignes} travai`), `le compte dit « ${compte} »`);
+    // « travai » ne reconnaissait que « travail » : avec deux cases, « 2 travaux »
+    // échouait, et seul un chantier à une case laissait la suite verte.
+    assert.equal(compte, nombreAccorde(nombreDeLignes, "travail", "travaux"), `le compte dit « ${compte} »`);
     assert.equal(await page.locator(TACHE).count(), 0, "les lignes du devis s'étalent sur le planning");
     const texte = await page.locator(FEUILLE).innerText();
     assert.match(texte, /Travaux à faire/);
@@ -418,7 +413,7 @@ async function main() {
     // Une autre journée du MÊME mois : le calendrier affiché est celui du mois.
     const [a, m, j] = jourDuPatron().split("-").map(Number);
     const autre = new Date(Date.UTC(a, m - 1, j === 1 ? 2 : j - 1)).toISOString().slice(0, 10);
-    await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, autre]);
+    await daterLeChantier(pool, chantierId, autre);
     await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
     await page.locator(`[data-jour='${autre}']`).first().click();
     // **Dans la carte du jour, plus dans la liste du bas** : depuis sa réponse

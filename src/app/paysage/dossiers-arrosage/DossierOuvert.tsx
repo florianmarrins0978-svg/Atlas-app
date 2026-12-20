@@ -80,7 +80,6 @@ export default function DossierOuvert({ dossier }: { dossier: Dossier }) {
 }
 
 function Renommer({ dossier, onFermer }: { dossier: Dossier; onFermer: () => void }) {
-  const router = useRouter();
   const [nom, setNom] = useState(dossier.nom);
   const [client, setClient] = useState(dossier.client);
   const [refus, setRefus] = useState<string | null>(null);
@@ -96,7 +95,6 @@ function Renommer({ dossier, onFermer }: { dossier: Dossier; onFermer: () => voi
         return;
       }
       onFermer();
-      router.refresh();
     });
   }
   return (
@@ -150,7 +148,6 @@ function Supprimer({ dossier, onFermer }: { dossier: Dossier; onFermer: () => vo
       for (const v of dossier.versions) oublierCetEcran(`${ici}/${v.id}`);
       oublierCetEcran(ici);
       router.replace("/paysage/dossiers-arrosage");
-      router.refresh();
     });
   }
   return (

@@ -1,5 +1,6 @@
 import { enEuros } from "./euros";
-import { jourComplet } from "./pour-mon-comptable";
+import { duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres } from "@/lib/jour";
+import { periodeDuDossier } from "@/lib/acces-comptable";
 
 /**
  * L'ATTESTATION DU COMPTABLE — sa planche du 27 octobre 2026
@@ -156,11 +157,6 @@ export type ContenuAttestation = {
   empreinte: string;
 };
 
-/** Le jour d'une ligne, comme dans sa liste : « 05/10 ». */
-export function jourCourt(jour: string): string {
-  return `${jour.slice(8, 10)}/${jour.slice(5, 7)}`;
-}
-
 /** Le montant d'une ligne avec son sens, comme sur la page du comptable : « −9,28 € ». */
 export function montantSigne(montant: string, sens: "entree" | "sortie"): string {
   return `${sens === "entree" ? "+" : "−"}${enEuros(montant)}`;
@@ -203,12 +199,12 @@ export function contenuDeLAttestation(d: {
   return {
     titre: "Attestation de vérification",
     dossier: `Dossier justifié, ${d.entreprise}`,
-    periode: `Du ${jourComplet(d.du)} au ${jourComplet(d.au)}`,
+    periode: periodeDuDossier(d),
     conclusion: d.conclusion,
     motConclusion: MOT_DE_LA_CONCLUSION[d.conclusion],
     comptes: { lignes: n, validees: n - rejetees.length, rejetees: rejetees.length },
     rejets: rejetees.map((l) => ({
-      jour: jourCourt(l.jour),
+      jour: jourEtMoisEnChiffres(l.jour),
       libelle: l.libelle,
       montant: montantSigne(l.montant, l.sens),
       note: l.note,
@@ -219,7 +215,7 @@ export function contenuDeLAttestation(d: {
         ? "J’atteste avoir contrôlé la ligne de ce dossier et son justificatif, tels que présentés dans Cause."
         : `J’atteste avoir contrôlé les ${n} lignes de ce dossier et leurs justificatifs, tels que présentés dans Cause.`,
     signataire: lignesDuSignataire(d.signataire),
-    fait: `Fait le ${jourComplet(d.signeLe)}`,
+    fait: `Fait le ${jourDeLettre(d.signeLe)}`,
     pied: "Cette attestation porte sur les justificatifs présentés dans Cause. Elle ne certifie pas les comptes.",
     empreinte: `Empreinte du dossier ${enGroupes(d.empreinteDuDossier)}`,
   };
@@ -231,7 +227,7 @@ export function contenuDeLAttestation(d: {
  */
 export function texteDuTampon(conclusion: Conclusion, societe: string, jour: string): { haut: string; centre: string[]; bas: string } {
   const centre = conclusion === "conforme" ? ["CONFORME"] : conclusion === "reserves" ? ["CONFORME", "AVEC RÉSERVES"] : ["NON", "CONFORME"];
-  return { haut: societe.toUpperCase(), centre, bas: `LE ${jourComplet(jour).toUpperCase().replace("ᵉʳ", "ER")}` };
+  return { haut: societe.toUpperCase(), centre, bas: `LE ${jourDeLettre(jour).toUpperCase().replace("ᵉʳ", "ER")}` };
 }
 
 export type TexteDuTampon = ReturnType<typeof texteDuTampon>;
@@ -257,7 +253,7 @@ export function courrielDeLAttestation(d: { nom: string; societe: string; du: st
   return {
     objet: `Votre dossier est vérifié : ${mot}`,
     texte:
-      `Bonjour,\n\n${d.nom}, ${d.societe}, a vérifié votre dossier justifié du ${jourComplet(d.du)} au ${jourComplet(d.au)} et signé l’attestation : ${mot}.\n\n` +
+      `Bonjour,\n\n${d.nom}, ${d.societe}, a vérifié votre dossier justifié ${duJourAuJourEnEntier(d.du, d.au)} et signé l’attestation : ${mot}.\n\n` +
       "L’attestation signée est jointe, et rangée avec le dossier dans Cause : Terminés, Pour mon comptable, Mes dossiers justifiés.\n\nCause",
   };
 }
@@ -268,7 +264,7 @@ export function courrielDeLaCopie(d: { entreprise: string; du: string; au: strin
   return {
     objet: `Votre attestation pour ${d.entreprise} : ${mot}`,
     texte:
-      `Bonjour,\n\nVoici une copie de l’attestation que vous avez signée pour ${d.entreprise}, sur le dossier du ${jourComplet(d.du)} au ${jourComplet(d.au)} : ${mot}.\n\n` +
+      `Bonjour,\n\nVoici une copie de l’attestation que vous avez signée pour ${d.entreprise}, sur le dossier ${duJourAuJourEnEntier(d.du, d.au)} : ${mot}.\n\n` +
       "L’attestation signée est jointe.\n\nAtlas",
   };
 }

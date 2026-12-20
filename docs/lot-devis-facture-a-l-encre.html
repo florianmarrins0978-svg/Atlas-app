@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le devis et la facture s'écrivent à l'encre</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-devis-et-la-facture-sécrivent-à-lencre">Le devis et la facture s'écrivent à l'encre</h1>
+<p><strong>Le 17 décembre 2026.</strong> Chaque affirmation porte le fichier qui la fonde ou la commande jouée.</p>
+<p>*<em>État : codé, suites du lot jouées contre une base montée (base et navigateur). Niveau 3 (l'argent, et <code>globals.css</code>, <code>npm run niveau</code>). Son « oui » du 18 décembre (</em>« Une fois que toutes les corrections ont été faites, testées et approuvées, tu peux lancer la batterie »<em>) : la batterie se joue sur une vague, ce lot et celui du glisser (<code>docs/lot-facture-comme-le-devis.md</code>) posés ensemble sur <code>main</code> à jour. Jouée une première fois : un rouge que <code>main</code> n'avait pas, une course de la suite elle-même, mesurée sur <code>main</code> aussi et corrigée dans la suite ; puis rejouée (« Les suites jouées »).</em>*</p>
+<p><strong>Revu le 18 décembre, après livraison, sur sa réponse :</strong> l'exemple d'une case vide reste pâle (<em>« Oui ils doivent rester pâle »</em>). Ce document dit ce qui a été livré le 17 ; le retour au gris est un lot à part, <code>docs/lot-exemples-pales.md</code>. Ce lot-là a appris que la suite de l'encre lisait une couleur par ses chiffres et prenait une couleur rendue en <code>oklab(…)</code> pour du noir : rejouée en peignant chaque couleur sur une toile d'un pixel, elle n'a trouvé aucun autre gris que l'exemple du titre.</p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>« Autre chose, pour la facture et le devis il faut que tout soit écrit en noir minimum rien en gris si c pas le cas il faut corriger avec les même règles obligatoire »</blockquote>
+<p>« Les mêmes règles » sont celles de sa demande précédente du même jour : <em>« pas de rustine Correction à la racine, vérification obligatoire dans une base de teste réel et correction à chaque pb et vérification qu'il n'y a pas de casse ailleurs »</em>.</p>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le PDF du devis et de la facture</td>
+<td><strong>déjà à l'encre</strong>, rien à changer. Ses seules couleurs de texte : l'encre <code>#1c1c1a</code> et l'or <code>#b98b47</code> (« CLIENT », « LIEU DES TRAVAUX », la remise, le tampon « ACQUITTÉE »)</td>
+<td>mesuré sur les octets du PDF (<code>textesGris</code>, <code>scripts/_couleurs-du-texte-pdf.ts</code>) ; décidé le 17 septembre 2026 (<code>ARCHITECTURE.md</code> §378, <code>teintesDe</code>, <code>document-commun.ts:146</code>)</td>
+</tr>
+<tr>
+<td>le devis à écrire, la facture, « Facture » (Modifier), le devis et la facture chez le client</td>
+<td><strong>en gris, corrigé</strong> : « Devis n° », « Qté », « Prix unitaire HT », « Total HT », « Règlements reçus », « Devis établi par », « Bon pour accord… » s'écrivaient en <code>colors.muted</code> (<code>#8a8578</code>) ou <code>colors.inkSoft</code> (<code>#4a4a44</code>)</td>
+<td>relevé dans le navigateur, vu rouge : 22, 20, 28, 17, 8 et 7 textes gris</td>
+</tr>
+<tr>
+<td>le devis parti, et les écrans de la facture (paiement, avoir, impayé, non payée)</td>
+<td><strong>en gris, corrigé</strong> (trouvé par la revue)</td>
+<td>vu rouge : 3, 11, 8, 3, 5 textes gris (« Devis nº », « Le client choisit sa date… »)</td>
+</tr>
+<tr>
+<td>la mise en demeure, un avoir fait</td>
+<td><strong>en gris, corrigé</strong> par le même gabarit</td>
+<td>dans le code : un <code>colors.muted</code> ou <code>inkSoft</code> chacun (<code>grep -cE 'colors\.(muted|inkSoft)'</code>) ; dans la suite, entrés après le gabarit, donc pas vus rouges eux-mêmes : c'est la même boucle, vue rouge sur sept écrans de la facture et du devis</td>
+</tr>
+<tr>
+<td>les prix du devis (l'écran « Prix »)</td>
+<td><strong>en gris, corrigé</strong> (trouvé par la seconde revue)</td>
+<td>vu rouge : 6 textes gris (« Total », « Proposition », « Détail »…)</td>
+</tr>
+<tr>
+<td>le calendrier que le client ouvre pour proposer une autre date</td>
+<td><strong>en gris, corrigé</strong> (trouvé par la seconde revue) : ses initiales et la phrase des jours barrés s'écrivaient par opacité, hors d'atteinte de la règle</td>
+<td>vu rouge : 8 textes (« L » … « D » en <code>#93928f</code>, « Les jours barrés ne peuvent pas accueillir votre chantier. » en <code>#7e7d79</code>)</td>
+</tr>
+<tr>
+<td>le lien périmé du devis et de la facture (l'écran de retour du client)</td>
+<td><strong>en gris, corrigé</strong> (trouvé par la revue)</td>
+<td>vu rouge : « Contactez votre artisan… » en <code>#4a4a44</code></td>
+</tr>
+<tr>
+<td>l'aperçu du PDF de la pièce</td>
+<td><strong>en gris, corrigé</strong> (trouvé par la revue)</td>
+<td>vu rouge : « Déjà en haut d'une page. » en <code>#4a4a44</code>, une ligne touchée</td>
+</tr>
+<tr>
+<td>la miniature du devis dans les Réglages</td>
+<td><strong>en gris, corrigé</strong> (trouvé par la revue)</td>
+<td>vu rouge : « Adresse, SIRET, téléphone » et « n° » en encre douce, quand le papier les écrit à l'encre</td>
+</tr>
+<tr>
+<td>l'exemple d'une case vide (« Adresse », « E-mail », la note du chantier, et celui de la description, « Ex : Élagage d'un tilleul… »)</td>
+<td><strong>en gris, corrigé</strong> : à l'encre, en italique ; celui de la description était à l'encre mais droit (trouvé par la seconde revue)</td>
+<td>sa règle du 24 novembre 2026 (<em>« soit tu modifies la police, soit tu mets en gras »</em>) plutôt qu'un gris pour dire « vide »</td>
+</tr>
+<tr>
+<td>le bandeau de mise en forme (« comme Arial », « comme Georgia »…)</td>
+<td><strong>en gris, corrigé</strong></td>
+<td>12 textes en <code>#8a8578</code>, liste des polices ouverte, sur le devis comme sur la facture</td>
+</tr>
+</tbody></table></div>
+<h3 id="ce-qui-a-été-fait">Ce qui a été fait</h3>
+<p>Une règle, une fois, dans <code>src/app/globals.css</code> (<code>.atlas-a-l-encre</code>) : sur la pièce, <code>--atlas-muted</code>, <code>--atlas-inkSoft</code> et <code>--muted</code> valent l'encre de la charte posée. C'est le geste des chartes (<code>variablesCharte</code>, <code>src/lib/chartes.ts</code>) et de <code>.atlas-charte-locale</code>, réduit à ces deux teintes : sur Nuit et Sylve l'encre est claire, et le texte la suit. Une seconde règle met l'exemple d'une case vide à l'encre, en italique ; son sélecteur pèse (0,1,2), plus que <code>.atlas-case::placeholder</code> et <code>.atlas-recherche::placeholder</code> (0,1,1).</p>
+<p>La classe se pose <strong>au gabarit de la route</strong>, par un composant, <code>PieceALEncre</code> (<code>src/components/atlas/PieceALEncre.tsx</code>, une boîte <code>display: contents</code> qui ne compte pas dans la mise en page). Un écran neuf sous ces routes est à l'encre sans rien faire.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Où</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>le devis à écrire</td>
+<td><code>src/app/chantiers/[id]/devis-complet/layout.tsx</code></td>
+</tr>
+<tr>
+<td>les prix du devis</td>
+<td><code>src/app/chantiers/[id]/prix/layout.tsx</code></td>
+</tr>
+<tr>
+<td>le devis parti</td>
+<td><code>src/app/chantiers/[id]/export/layout.tsx</code></td>
+</tr>
+<tr>
+<td>la facture et ses sept écrans (Modifier, paiement, avoir, un avoir fait, impayé, non payée, mise en demeure)</td>
+<td><code>src/app/chantiers/[id]/facture/layout.tsx</code></td>
+</tr>
+<tr>
+<td>le devis chez le client, retours et lien périmé compris</td>
+<td><code>src/app/devis/[jeton]/layout.tsx</code></td>
+</tr>
+<tr>
+<td>la facture chez le client, retours et lien périmé compris</td>
+<td><code>src/app/factures/[jeton]/layout.tsx</code></td>
+</tr>
+<tr>
+<td>le bandeau de mise en forme, monté par un portail sur <code>body</code></td>
+<td><code>src/app/chantiers/[id]/devis-complet/DescriptionMiseEnForme.tsx</code></td>
+</tr>
+<tr>
+<td>l'aperçu du PDF, quand il montre un devis, une facture ou un avoir de l'artisan (pas un devis reçu d'un fournisseur)</td>
+<td><code>src/app/documents/pdf/page.tsx</code>, qui lit <code>estLePapierDeLaPiece</code> (<code>src/lib/visionneuse-pdf.ts</code>)</td>
+</tr>
+</tbody></table></div>
+<p>La miniature des Réglages écrit ses coordonnées, son numéro et le trait qui tient la place d'un montant à l'encre, comme le papier (<code>src/app/reglages/documents/pieces.tsx</code>, <code>encre</code> au lieu de <code>encreDouce</code> ; l'encre douce reste au filet sous chaque ligne, que le papier trace aussi en clair, <code>traitClair</code>).</p>
+<p>Un gris s'écrit par sa teinte, jamais par une opacité : le calendrier du client (<code>src/components/atlas/Calendrier.tsx</code>) passe ses initiales et sa phrase de <code>opacity-45</code> et <code>opacity-55</code> à <code>colors.muted</code>, que la règle reprend. Ailleurs (les dates du mois d'un contrat, <code>ValiderLesDates.tsx</code>), elles restent un gris doux.</p>
+<p>L'exemple de la description n'est pas un <code>::placeholder</code> (la case est mise en forme) : il porte <code>data-atlas="exemple-de-la-description"</code> (<code>DescriptionMiseEnForme.tsx</code>), et la règle des exemples le nomme à côté des <code>::placeholder</code>.</p>
+<h3 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Supprimé</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>la classe posée à la racine de cinq écrans (<code>devis-complet/page.tsx</code>, <code>facture/page.tsx</code>, <code>TravauxSupplementairesClient.tsx</code>, <code>devis/[jeton]/page.tsx</code>, <code>factures/[jeton]/page.tsx</code>) et sur <code>BandeauMiseEnForme.tsx</code></td>
+<td>c'était la première version : une liste d'écrans tenue à la main, qui avait déjà oublié le devis parti, six écrans de la facture et l'écran de retour du client. Le gabarit la remplace ; ces six fichiers sont revenus à leur état de <code>main</code> (<code>git diff origin/main --stat</code> sur eux : vide)</td>
+</tr>
+<tr>
+<td><code>opacity-45</code> et <code>opacity-55</code> du calendrier (<code>Calendrier.tsx</code>)</td>
+<td>un gris par opacité échappe à toute règle de teinte ; la teinte <code>muted</code> les remplace</td>
+</tr>
+<tr>
+<td>deux commentaires de <code>src/server/pdf/document-commun.ts</code> (« l'acompte en gris »)</td>
+<td>faux depuis le §378 ; ils disent l'encre</td>
+</tr>
+<tr>
+<td>dans <code>scripts/test-devis-ouvert-suit-la-base-e2e.ts</code> (trouvé par la batterie de la vague, puis par sa relecture) : la lecture à l'instant de la case « Téléphone du client », et la pause fixe de 500 ms (avec un <code>networkidle</code> qui ne fait rien sur une page déjà chargée, Playwright <code>types.d.ts:5437</code>) au bout de <code>unGesteSurLeDevis</code></td>
+<td>la lecture rougissait sans défaut, la pause cachait la même course dans les cas 2 et 3. Toute lecture de l'écran passe par l'attente bornée du même fichier (<code>quand</code>), à deux secondes (<code>surLEcran</code>) : aucune seconde attente écrite</td>
+</tr>
+</tbody></table></div>
+<p>Aucun code ne compensait le gris : il n'y avait pas de couche à retirer.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code> (après le commit)</td>
+<td>24, plus la page <code>docs/lot-devis-facture-a-l-encre.html</code></td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>55 (par <code>globals.css</code>) ; niveau 3, « l'argent »</td>
+</tr>
+<tr>
+<td>écrans sous les gabarits</td>
+<td><code>find "src/app/chantiers/[id]/devis-complet" "src/app/chantiers/[id]/prix" "src/app/chantiers/[id]/export" "src/app/chantiers/[id]/facture" "src/app/devis/[jeton]" "src/app/factures/[jeton]" -name page.tsx | wc -l</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>routes dont le chemin nomme le devis ou la facture</td>
+<td><code>find src/app -path "<em>devis</em>" -name page.tsx</code> ; <code>find src/app -path "<em>factur</em>" -name page.tsx</code></td>
+<td>12 (2 et 10) : toutes sous les gabarits, sauf <code>reglages/facture-electronique</code> (la facture électronique, pas la pièce). L'écran « Prix » ne se trouve pas ainsi (la seconde revue l'a trouvé par ses liens, <code>src/lib/chantier-etat.ts:325</code>)</td>
+</tr>
+<tr>
+<td>qui porte la règle</td>
+<td><code>grep -rln "atlas-a-l-encre" src/</code></td>
+<td>2 : <code>globals.css</code>, <code>PieceALEncre.tsx</code></td>
+</tr>
+<tr>
+<td>qui monte <code>PieceALEncre</code></td>
+<td><code>grep -rln "PieceALEncre" src/</code></td>
+<td>11 : les six gabarits, <code>DescriptionMiseEnForme.tsx</code>, <code>documents/pdf/page.tsx</code>, et trois qui le nomment en commentaire (<code>globals.css</code>, <code>visionneuse-pdf.ts</code>, le composant)</td>
+</tr>
+<tr>
+<td>emplois des deux teintes grises dans les routes de la pièce</td>
+<td><code>git grep -nE "colors\.(muted|inkSoft)" origin/main -- ':(literal)src/app/chantiers/[id]/devis-complet' ':(literal)src/app/chantiers/[id]/prix' ':(literal)src/app/chantiers/[id]/export' ':(literal)src/app/chantiers/[id]/facture' ':(literal)src/app/devis/[jeton]' ':(literal)src/app/factures/[jeton]' | wc -l</code></td>
+<td>161 lignes dans 38 fichiers (<code>git grep -l</code>, mêmes chemins) ; 82 <code>inkSoft</code>, 82 <code>muted</code></td>
+</tr>
+<tr>
+<td>composants partagés qui écrivent une teinte grise</td>
+<td><code>grep -rlE "colors\.(muted|inkSoft)" src/components | wc -l</code></td>
+<td>49 ; ceux que la pièce monte passent à l'encre sous le gabarit, les autres écrans n'en voient rien</td>
+</tr>
+<tr>
+<td>gris par opacité dans les routes de la pièce et <code>documents/pdf</code></td>
+<td><code>grep -rnE "opacity-[0-9]+|opacity: ?0?\.[0-9]" &lt;les six routes&gt; src/app/documents/pdf | grep -v "disabled:opacity"</code></td>
+<td>3, aucun sur un texte : un chevron d'icône du bandeau (<code>BandeauMiseEnForme.tsx:823</code>), deux cases invisibles (<code>opacity-0</code>, <code>FactureClient.tsx:816, 870</code>)</td>
+</tr>
+<tr>
+<td>gris par opacité dans les composants que la pièce monte</td>
+<td>les imports <code>@/components/…</code> des six routes (<code>grep -rhoE "from \"@/components/[^\"]+\""</code>, 47 fichiers), puis le même <code>grep</code> sur chacun</td>
+<td>5, tous dans <code>Calendrier.tsx</code> (lignes de <code>origin/main</code>) : 117 et 183 sur un texte (corrigés, aujourd'hui 121 et 187, par la teinte), 157, 164, 166 sur les jours hors du mois, occupés ou hors fenêtre (des boutons éteints, laissés ; aujourd'hui 161, 168, 170)</td>
+</tr>
+<tr>
+<td>texte coloré par un voile, mêmes lieux</td>
+<td><code>grep -nE "color: ?voile\(|\? voile\(colors\.ink"</code></td>
+<td>2 sur un texte (la troisième, <code>MoisCharge.tsx:676</code>, est un fond) : <code>MoisCharge.tsx:486</code> (initiales du samedi et du dimanche), <code>:725</code> (jours passés et de fin de semaine) : un état du jour, laissé et dit (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>exemples de case vide qui ne sont pas un <code>::placeholder</code></td>
+<td><code>grep -rnB3 "{placeholder}" &lt;les six routes&gt; src/components</code></td>
+<td>1 : <code>DescriptionMiseEnForme.tsx</code>, corrigé</td>
+</tr>
+<tr>
+<td>portails qui sortent de la pièce</td>
+<td><code>grep -rln "createPortal" &lt;les cinq routes&gt; src/components src/app/documents/pdf</code></td>
+<td>3 : le bandeau (enveloppé), <code>VisionneusePdf.tsx</code> (ses portails visent les pages du document, <code>f.avant</code>, sous l'écran enveloppé), <code>VisionneusePhoto</code> (la pièce ne l'ouvre pas : <code>grep -rln "VisionneusePhoto" src/</code>)</td>
+</tr>
+<tr>
+<td>ce qui est rendu au-dessus des gabarits</td>
+<td><code>ls "src/app/chantiers/[id]/"</code> ; <code>find src/app/devis src/app/factures -name loading.tsx</code> (vide) ; <code>src/app/layout.tsx</code></td>
+<td>4 : <code>src/app/chantiers/[id]/loading.tsx</code> et <code>error.tsx</code>, <code>src/app/loading.tsx</code> (l'attente des pages du client), la barre du bas (<code>CadreApplication</code>, gabarit racine)</td>
+</tr>
+<tr>
+<td>les états de la page du client</td>
+<td><code>grep -n "EcranDeRetour" "src/app/devis/[jeton]/page.tsx" "src/app/factures/[jeton]/page.tsx"</code></td>
+<td>5 retours (périmé, accepté, refusé, corrigé ; périmé pour la facture), tous par <code>EcranDeRetour</code>, dont les deux gris sont des <code>inkSoft</code> (<code>LettreDuClient.tsx:129, 134</code>)</td>
+</tr>
+<tr>
+<td>qui emploie la miniature <code>Feuille</code> des Réglages</td>
+<td><code>grep -rn "Feuille } from \"../pieces\"" src</code></td>
+<td>1 : <code>reglages/documents/allure/AllureClient.tsx</code></td>
+</tr>
+<tr>
+<td>qui emploie <code>estLePapierDeLaPiece</code></td>
+<td><code>grep -rln "estLePapierDeLaPiece" src scripts</code></td>
+<td>2 qui l'appellent, <code>documents/pdf/page.tsx</code> et <code>test-visionneuse-pdf.ts</code>, plus <code>visionneuse-pdf.ts</code> qui la pose</td>
+</tr>
+<tr>
+<td>règles <code>::placeholder</code> de <code>globals.css</code></td>
+<td><code>grep -n "::placeholder" src/app/globals.css | grep -vE "^[0-9]+: \*"</code></td>
+<td>4 règles (5 sélecteurs), dont la nouvelle ; elle passe devant <code>.atlas-case</code> et <code>.atlas-recherche, [data-atlas="coordonnee-client"]</code>, et <code>.atlas-champ-gelule</code> suit <code>--muted</code></td>
+</tr>
+<tr>
+<td>PDF peints par la palette commune</td>
+<td><code>grep -rln "composerDocument" src/server/</code></td>
+<td>10 fichiers ; <code>teintesDe</code> posée une fois (<code>document-commun.ts:1506</code>)</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent un écran touché, première passe</td>
+<td><code>grep -lE "devis-complet|/facture[\"'\</code>/?]|travaux-supplementaires|/devis/\$\{|/factures/\$\{|/devis/[\"'\<code>]|/factures/[\"'\</code>]|/chantiers/[^\"'\<code>]<em>/export|\}/export|/documents/pdf|adresseDeLaVisionneuse|visionneuseDe|reglages/documents" scripts/test-</em>-e2e.ts</code></td>
+<td>122 (le lanceur l'a confirmé : « 122 suite(s) retenue(s) »)</td>
+</tr>
+<tr>
+<td>suites qui lisent l'écran après le « appliqué » de l'assistant</td>
+<td><code>grep -rln ", appliqué" scripts/*-e2e.ts</code></td>
+<td>4 : <code>test-ia-03-e2e</code> et <code>test-ia-04-e2e</code> ouvrent un autre écran (<code>page.goto</code>, rendu neuf du serveur) ; <code>test-ligne-perdue-par-chaque-porte-e2e</code> lit l'écran après un geste et 800 ms (<code>uneTvaADix</code>) ; seule <code>test-devis-ouvert-suit-la-base-e2e</code> le lisait à l'instant. Dans cette suite, la relecture en a trouvé deux autres, après <code>unGesteSurLeDevis</code> (cas 2 et 3), tenues par une pause fixe</td>
+</tr>
+<tr>
+<td>lectures d'écran juste après un geste, dans toutes les suites navigateur</td>
+<td><code>grep -n -B1 -E "\.(inputValue|textContent|innerText|isVisible)\(" scripts/<em>-e2e.ts | grep -E "^\S+-[0-9]+-.</em>\.(click|press|fill|type|check|uncheck|selectOption)\(" | wc -l</code></td>
+<td>63 ; quatre regardées par la relecture (<code>test-verification-comptable</code>, <code>arrosage</code>, <code>dossiers-comptables</code>, <code>pour-mon-comptable</code>) : des états de l'écran, sans rendu du serveur. Les autres : pas vérifié, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>waitForLoadState("networkidle")</code> après un geste dans une page déjà chargée</td>
+<td><code>grep -o 'waitForLoadState("networkidle")' scripts/*-e2e.ts | wc -l</code></td>
+<td>53 dans 37 suites (54 avant ce correctif) : pas trié, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent un écran retouché par la seconde passe</td>
+<td><code>grep -lE "/prix[\"'\</code>/?]|contrat/dates|/devis/\$\{|/devis/[\"'\<code>]|reglages/documents|travaux-supplementaires|data-fs-zone|Description [0-9]|Ex : Élagage|devis-complet" scripts/test-*-e2e.ts</code></td>
+<td>124 (« 124 suite(s) retenue(s) »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>.atlas-a-l-encre</code> redéfinit <code>muted</code> et <code>inkSoft</code> (<code>globals.css</code>)</td>
+<td><code>grep -rln "atlas-a-l-encre" src/</code> : la règle n'est posée que par <code>PieceALEncre</code></td>
+<td><code>npm run niveau</code> : 55 écrans (par <code>globals.css</code>) ; sous les six gabarits, les composants partagés aussi (<code>grep -rlE "colors\.(muted|inkSoft)" src/components | wc -l</code> : 49 écrivent une teinte grise)</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code> (23 cas) ; les 122 puis 124 suites navigateur des écrans touchés ; <code>npx tsx scripts/test-chartes-lisibles.ts</code>, <code>test-chartes</code></td>
+</tr>
+<tr>
+<td><code>PieceALEncre</code> et les six <code>layout.tsx</code></td>
+<td><code>find src/app -path "<em>devis</em>" -name page.tsx</code> et la facture : aucune route de la pièce hors des gabarits</td>
+<td><code>find &lt;les six routes&gt; -name page.tsx | wc -l</code> : les 13 écrans des six routes, leurs <code>loading</code> et <code>error</code> de segment (<code>export/loading.tsx</code>, <code>export/error.tsx</code>)</td>
+<td>la construction de la version bâtie l'accepte (<code>npm run test:e2e</code> bâtit avant de servir) ; <code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code> : les dix-sept écrans de la suite, un par un, avec une adresse qui y mène vraiment (la suite refuse un renvoi)</td>
+</tr>
+<tr>
+<td>le portail du bandeau enveloppé (<code>DescriptionMiseEnForme.tsx</code>)</td>
+<td>les deux autres portails, lus : ni l'un ni l'autre ne sort de la pièce sur <code>body</code></td>
+<td><code>grep -rln "DescriptionMiseEnForme" src/</code> : le devis et la facture</td>
+<td>les deux cas du bandeau (devis, facture, liste des polices ouverte) ; <code>test-glisser-une-ligne-e2e</code>, <code>test-detail-sous-la-ligne-e2e</code>, <code>test-ligne-ouverte-*</code> dans les 122</td>
+</tr>
+<tr>
+<td>le gabarit de l'écran « Prix »</td>
+<td><code>find src/app/chantiers -name layout.tsx</code> : les autres écrans qui mènent au devis sont sous un gabarit (inventaire « écrans sous les gabarits »)</td>
+<td><code>grep -rn "/prix" src/lib/chantier-etat.ts "src/app/chantiers/[id]/informations" "src/app/chantiers/[id]/export"</code> : ses trois portes, <code>chantier-etat.ts:325</code>, <code>InformationsClient.tsx:145</code>, <code>EnvoiAuClient.tsx:573</code> (la quatrième ligne est un import d'action)</td>
+<td>le cas « les prix du devis » (rouge d'abord : 6 textes) ; <code>test-prix-e2e</code>, <code>test-case-du-prix-e2e</code>, <code>test-grille-prix-e2e</code> dans les 124</td>
+</tr>
+<tr>
+<td>le calendrier par sa teinte (<code>Calendrier.tsx</code>)</td>
+<td><code>grep -nE "opacity-[0-9]+|opacity: ?0?\.[0-9]"</code> sur les composants que la pièce monte : plus aucun texte gris par opacité sous la pièce</td>
+<td><code>ValiderLesDates.tsx</code> (dates du mois d'un contrat, hors de la pièce : le gris y reste, en teinte) et <code>devis/[jeton]/formulaire.tsx</code></td>
+<td>le cas « le calendrier du devis chez le client » (rouge d'abord : 8 textes) ; <code>test-pages-publiques-sans-navigation-e2e</code>, <code>test-envoi-client-e2e</code>, <code>test-suivi-devis-e2e</code> dans les 124 ; les dates d'un contrat : pas de suite qui ouvre leur calendrier, regardé (« Les écrans regardés »)</td>
+</tr>
+<tr>
+<td>le repère de l'exemple de la description</td>
+<td><code>grep -rnB3 "{placeholder}" &lt;les six routes&gt; src/components</code> : un seul exemple posé hors d'une case</td>
+<td><code>grep -rln "DescriptionMiseEnForme" src/</code> : le devis et la facture</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code>, le cas « l'exemple d'une case vide… » (rouge d'abord : l'exemple n'était pas relevé) ; les suites du devis et de la facture dans les 124</td>
+</tr>
+<tr>
+<td><code>estLePapierDeLaPiece</code> et l'aperçu enveloppé</td>
+<td>un devis REÇU (<code>/reglages/fournisseurs/devis/…/pdf</code>) et les autres documents ne sont pas la pièce : cas unitaires</td>
+<td><code>documents/pdf/page.tsx</code> seul</td>
+<td><code>test-visionneuse-pdf.ts</code> (rouge d'abord : « is not a function », puis vert) ; le cas « l'aperçu du devis, une ligne touchée » et « l'aperçu de la facture » ; <code>test-visionneuse-pdf-e2e</code>, <code>test-mise-en-page-apercu-e2e</code>, <code>test-zoom-du-document-e2e</code> dans les 122</td>
+</tr>
+<tr>
+<td>la miniature des Réglages à l'encre (<code>pieces.tsx</code>)</td>
+<td><code>encreDouce</code> reste aux filets (<code>pieces.tsx:441, 445</code>), où le papier trace aussi en douce</td>
+<td><code>AllureClient.tsx</code> seul</td>
+<td>le cas « la miniature du devis dans les Réglages » (rouge d'abord : 2 textes) ; <code>test-allure-documents</code>, <code>test-allure-pdf</code> ; <code>test-allure-de-mes-devis-e2e</code> et <code>test-placer-mon-logo-e2e</code> dans les 122</td>
+</tr>
+<tr>
+<td>l'exemple d'une case vide à l'encre, en italique</td>
+<td><code>grep -n "::placeholder" src/app/globals.css</code> : trois règles de case, inchangées hors de la pièce</td>
+<td>les cases de la pièce (<code>input</code>, <code>textarea</code> sous le gabarit)</td>
+<td>le cas « l'exemple d'une case vide est à l'encre, en italique », rouge d'abord ; <code>test-une-seule-recherche</code></td>
+</tr>
+<tr>
+<td>deux commentaires de <code>document-commun.ts</code></td>
+<td>aucun code changé (<code>git diff --stat</code> : 6 lignes de commentaire)</td>
+<td><code>grep -rln "composerDocument" src/server/</code> : 10</td>
+<td><code>test-devis-pdf</code>, <code>test-facture-pdf</code>, <code>test-acomptes-pdf</code>, <code>test-allure-pdf</code></td>
+</tr>
+<tr>
+<td>les cas neufs de <code>test-devis-pdf.ts</code> et <code>test-facture-pdf.ts</code></td>
+<td>la règle du gris est celle de <code>estGris</code>, une seule définition (<code>scripts/_couleurs-du-texte-pdf.ts</code>)</td>
+<td><code>grep -rln "_couleurs-du-texte-pdf" scripts/</code> : 5, les deux suites, <code>test-dossier-comptable-pdf</code>, <code>test-attestation-comptable</code> et la suite du lot (<code>estGris</code> n'a pas changé)</td>
+<td>vues rouges en remettant l'ancienne étiquette <code>#6b6b5c</code> (83 textes sur le devis, 58 sur la facture), puis vertes</td>
+</tr>
+<tr>
+<td><code>test-devis-ouvert-suit-la-base-e2e</code> attend l'écran, deux secondes au plus (trouvé par la batterie de la vague, étendu par sa relecture)</td>
+<td><code>grep -rln ", appliqué" scripts/*-e2e.ts</code> : 4 suites, une seule lisait l'écran à l'instant ; dans la suite elle-même, les cas 2 et 3 tenus par une pause fixe, corrigés aussi ; ailleurs, 63 lectures après un geste, pas triées (inventaire)</td>
+<td>une suite : personne ne l'importe (<code>grep -rn "import.*test-devis-ouvert-suit-la-base" scripts src | wc -l</code> : 0) ; deux commentaires la nomment (<code>scripts/test-recaler-sur-la-base.ts:8</code>, <code>src/lib/recaler-sur-la-base.ts:13</code>), qui restent vrais</td>
+<td><code>npm run test:e2e -- --seulement "devis-ouvert-suit-la-base"</code> : rouge sur un écran figé (l'en-tête semé une fois, comme avant §720), puis vert deux fois sur le vrai code (« Les suites jouées ») ; <code>npx tsc --noEmit</code>, <code>eslint</code> du fichier : 0 erreur</td>
+</tr>
+<tr>
+<td>garde-fous de la forme</td>
+<td>ils lisent tout <code>src/</code></td>
+<td><code>npm run niveau</code> : 55 écrans</td>
+<td><code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-nom-cause</code>, <code>test-chiffre-dans-la-case</code>, <code>test-une-seule-recherche</code>, <code>test-chartes-lisibles</code> ; <code>npx tsc --noEmit</code> ; <code>eslint</code> sur les fichiers du lot</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Une règle, pas cent soixante-quatre remplacements</strong> (82 <code>inkSoft</code> et 82 <code>muted</code>, inventaire ci-dessus). Remplacer chaque <code>colors.muted</code> et <code>colors.inkSoft</code> de la pièce par <code>colors.ink</code> aurait laissé la règle nulle part : la case suivante, écrite avec la teinte habituelle, aurait repris le gris. La règle vit à un endroit, comme celle du papier (§378).</li>
+<li><strong>Une vague, une batterie.</strong> Ce lot et celui du glisser (<code>docs/lot-facture-comme-le-devis.md</code>) sont ses deux corrections du même soir sur la pièce (<code>CLAUDE.md</code> §6, l'exception de la vague) : la règle de l'encre couvre l'écran où vit le glissé, leur rencontre devait se mesurer de toute façon, et une heure de batterie est épargnée. Un rouge qui ne tient qu'à l'un des deux le fait sortir de la vague.</li>
+<li><strong>Au gabarit, pas à la racine des écrans.</strong> La première version, posée écran par écran, a oublié trois choses que la revue a trouvées ; un gabarit couvre tout ce qui est rendu sous la route, et ce qui naîtra.</li>
+<li><strong>Un gris par sa teinte, pas par une opacité.</strong> La règle ne reprend que des teintes ; remettre une seconde règle pour les opacités aurait noirci aussi les jours barrés et les boutons éteints, qui sont des états.</li>
+<li><strong>L'or et le vert pin restent.</strong> Ce sont ses couleurs, pas des gris : le papier les garde aussi depuis le 17 septembre (§378). La suite les épargne par leur nom (<code>colors.rust</code>, <code>colors.rustDeep</code>).</li>
+<li><strong>Un bouton éteint reste pâle.</strong> En noir, il aurait l'air appuyable (le bouton « E-mail » d'un client sans adresse, <code>ChoixCanal.tsx</code>).</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>~~l'exemple d'une case vide en noir italique peut se lire comme une case remplie~~. Sa réponse du 18 décembre : <em>« Oui ils doivent rester pâle »</em>. Rendu pâle dans son propre lot (<code>docs/lot-exemples-pales.md</code>) : il a fallu deux variables à lui, la pièce réécrit le gris que l'exemple lisait</td>
+<td>tranché</td>
+</tr>
+<tr>
+<td>la barre du bas reste grise : elle est la même sur tous les écrans</td>
+<td>lui, sur une planche</td>
+</tr>
+<tr>
+<td>la feuille d'envoi du devis (<code>MoisCharge.tsx:486, 725</code>) écrit pâles les initiales du samedi et du dimanche, et les jours passés et de fin de semaine : un état du jour, dans un composant partagé</td>
+<td>lui, sur une planche</td>
+</tr>
+<tr>
+<td>dans <code>ChoixCanal</code>, l'onglet actif ne se distingue plus que par son trait d'or</td>
+<td>lui, à regarder</td>
+</tr>
+<tr>
+<td>« Chargement… » de <code>src/app/chantiers/[id]/loading.tsx</code> et de <code>src/app/loading.tsx</code> (l'attente des pages du client), et l'écran d'erreur de <code>src/app/chantiers/[id]/error.tsx</code>, restent gris : ils sont au-dessus des gabarits, et d'une seconde</td>
+<td>laissé</td>
+</tr>
+<tr>
+<td><code>test-message-sans-autre-date-e2e</code> rougit quand la date du lien tombe un 1er (« jusqu'au lundi 1er février 2027 ») : défaut du test, hors de ce lot (<code>TODO.md</code>)</td>
+<td>une session, dans son lot</td>
+</tr>
+<tr>
+<td>la batterie entière (niveau 3)</td>
+<td>jouée sur la vague, son « oui » du 18 décembre (« Les suites jouées »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-écrans-regardés">Les écrans regardés</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sur la version construite du lot, servie comme le lanceur la sert, avec <code>npm run voir -- &lt;l'écran&gt;</code> (la commande de <code>main</code>, qui refuse de photographier un autre écran que celui demandé).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce qu'on y voit</th>
+</tr></thead><tbody>
+<tr>
+<td>les prix du devis (<code>/chantiers/&lt;id&gt;/prix</code>)</td>
+<td>« Total », « Somme des lignes du détail… », « Proposition », « Aucun prix proposable », « Voir le détail », « Relancer le calcul », « Détail » : à l'encre. Le bouton éteint « Préparer le devis » reste pâle, et la barre du bas grise (tous deux laissés, voir « Ce qui reste ouvert »)</td>
+</tr>
+<tr>
+<td>un avoir fait (<code>/chantiers/&lt;id&gt;/facture/avoir/&lt;avoirId&gt;</code>)</td>
+<td>« Avoir A2026-000001 de 40,00 € sur la facture… » à l'encre ; « Par e-mail », « Par WhatsApp » restent dans l'or</td>
+</tr>
+<tr>
+<td>le devis chez le client (<code>/devis/&lt;jeton&gt;</code>)</td>
+<td>tout à l'encre : le montant HT et la TVA, les dates proposées, « Vous pouvez vous rétracter… », « Votre accord est horodaté… »</td>
+</tr>
+<tr>
+<td>la facture (<code>/chantiers/&lt;id&gt;/facture</code>)</td>
+<td>à l'encre ; « Titre (optionnel) » en noir italique, la question laissée ouverte</td>
+</tr>
+<tr>
+<td>le devis à écrire (<code>/chantiers/&lt;id&gt;/devis-complet</code>)</td>
+<td>« DEVIS N° », « DATE », « VALIDITÉ », les coordonnées : à l'encre</td>
+</tr>
+<tr>
+<td>le devis parti (<code>/chantiers/&lt;id&gt;/export</code>)</td>
+<td>pas regardé à la main : le chantier de démonstration choisi renvoyait au devis à écrire, et <code>npm run voir</code> a refusé de photographier l'autre écran. La suite l'ouvre avec une adresse qui y mène vraiment, et le relève vert</td>
+</tr>
+<tr>
+<td>le calendrier du client</td>
+<td>pas regardé à la main : il ne s'ouvre qu'en touchant « Je propose », que <code>npm run voir</code> ne fait pas. La suite le touche et le relève : vu rouge (8 textes) puis vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-suites-jouées-et-la-batterie">Les suites jouées, et la batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Toutes contre la base montée de la session (<code>source scripts/monter-base-locale.sh</code>), les suites navigateur par le lanceur officiel (<code>npm run test:e2e -- --seulement "&lt;motifs&gt;"</code>, qui bâtit puis sert la version construite).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Commande</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>la suite du lot, première version</td>
+<td><code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code></td>
+<td>rouge sur l'ancien code (les nombres du verdict), puis 1/1, 20 cas verts</td>
+</tr>
+<tr>
+<td>les suites des écrans touchés, première version</td>
+<td><code>npm run test:e2e -- --seulement "&lt;les 122 motifs&gt;"</code></td>
+<td>121/122 ; le rouge, <code>test-message-sans-autre-date-e2e</code> : sa phrase attendue (<code>jusqu'au \S+ \d+ \S+</code>, <code>scripts/test-message-sans-autre-date-e2e.ts:171</code>) ne reconnaît pas « 1er », que la date du lien porte ce jour-là (« samedi 1er août », <code>src/lib/jour.ts:15</code>) : hors du lot, aucun des deux fichiers touché, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la suite du lot après la seconde revue, sur l'ancien code</td>
+<td>la même</td>
+<td>0/1 : trois cas rouges, « les prix du devis » (6 textes), « l'exemple d'une case vide » (non relevé), « le calendrier du devis chez le client » (8 textes)</td>
+</tr>
+<tr>
+<td>la même, sur le code final</td>
+<td>la même</td>
+<td>1/1, 23 cas verts (dix-sept écrans, la miniature, l'aperçu, l'exemple, le calendrier, le bandeau deux fois)</td>
+</tr>
+<tr>
+<td>les suites des écrans retouchés, code final</td>
+<td><code>npm run test:e2e -- --seulement "&lt;les 124 motifs&gt;"</code></td>
+<td>46 jouées, toutes vertes, puis arrêtées à la 47ᵉ : la batterie les rejoue toutes, sur les deux lots réunis (dernière ligne). Arrêter a évité une heure et demie de double mesure</td>
+</tr>
+<tr>
+<td>la règle de l'aperçu</td>
+<td><code>npx tsx scripts/test-visionneuse-pdf.ts</code></td>
+<td>rouge d'abord (« is not a function »), puis « Tout est vert »</td>
+</tr>
+<tr>
+<td>le papier</td>
+<td><code>npx tsx scripts/test-devis-pdf.ts</code>, <code>test-facture-pdf.ts</code>, <code>test-acomptes-pdf.ts</code>, <code>test-allure-pdf.ts</code></td>
+<td>verts ; les cas neufs vus rouges avec l'ancienne étiquette <code>#6b6b5c</code> (83 textes, 58)</td>
+</tr>
+<tr>
+<td>les garde-fous</td>
+<td><code>npx tsx scripts/test-pas-de-doublon.ts</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-pas-de-pansement</code>, <code>test-chartes-lisibles</code>, <code>test-chartes</code>, <code>test-une-seule-recherche</code>, <code>test-nom-cause</code>, <code>test-chiffre-dans-la-case</code>, <code>test-allure-documents</code>, <code>test-allure-pdf</code></td>
+<td>les treize verts sur le code final</td>
+</tr>
+<tr>
+<td>les types, le style, la mémoire</td>
+<td><code>npx tsc --noEmit</code> ; <code>npx eslint &lt;les fichiers du lot&gt;</code> ; <code>node scripts/verifier-memoire.mjs</code></td>
+<td>0 erreur ; 0 erreur ; « Mémoire du dépôt cohérente (8 fichiers vérifiés) »</td>
+</tr>
+<tr>
+<td>la batterie entière, première fois</td>
+<td><code>npm run verifier:avant-livraison</code>, dans une vague avec le lot du glisser (<code>docs/lot-facture-comme-le-devis.md</code>), posée sur <code>main</code> (<code>ee613e3bc</code>)</td>
+<td>toutes les étapes vertes (types, style, construction, mémoire, suites base, données de démonstration, connexion derrière un proxy) sauf les suites navigateur : 256/258, dont la suite du lot (23 cas verts)</td>
+</tr>
+<tr>
+<td>les deux rouges, rejoués sur <code>main</code></td>
+<td><code>npx tsx scripts/verifier-rouge-prealable.ts</code></td>
+<td><code>test-message-sans-autre-date-e2e</code> : rouge des deux côtés, « ce lot n'en est pas la cause » (le « 1er », plus haut). <code>test-devis-ouvert-suit-la-base-e2e</code> : « verte sur main, rouge ici : c'est ce lot », le cas « le téléphone du client corrigé par l'assistant », « à l'écran, le téléphone du client est resté «  » »</td>
+</tr>
+<tr>
+<td>ce rouge, rejoué seul sur la vague</td>
+<td><code>npm run test:e2e -- --seulement "devis-ouvert-suit-la-base"</code></td>
+<td>1/1, vert</td>
+</tr>
+<tr>
+<td>une sonde de six tours, jetable (jamais commitée) : après « appliqué », la case lue à chaque instant</td>
+<td>le même lanceur, sur la vague puis sur le témoin de <code>main</code> (<code>.git/atlas-temoin-de-main</code>, <code>ee613e3bc</code>)</td>
+<td>le téléphone paraît à chaque tour, des deux côtés. Encore vide à l'instant de « appliqué » : 2 fois sur 6 sur la vague, 2 sur 6 sur <code>main</code>, et il y paraît alors de 21 à 65 ms plus tard ; les 8 autres tours, il y est déjà. Lu à l'instant de la croix, comme la suite le faisait : vide 1 fois sur 6 sur <code>main</code> (tour 6), 0 sur la vague. La course est sur <code>main</code> : la suite lisait avant que Next.js pose l'écran neuf, qu'il pose APRÈS avoir rendu le résultat de l'action (<code>node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js:258</code>), dans une transition (<code>node_modules/next/dist/client/sequential-call-server.js:27</code>, <code>app-router-instance.js:129</code>). Défaut du test, pas du produit : la case montre le téléphone avant qu'un doigt puisse la toucher</td>
+</tr>
+<tr>
+<td>la suite corrigée, première version (l'attente bornée <code>quand</code> du même fichier, dix secondes, pour la case du téléphone du client), sur un écran figé</td>
+<td><code>npm run test:e2e -- --seulement "devis-ouvert-suit-la-base"</code>, le client semé une fois (<code>useState(props.client)</code> à la place de <code>useSuitLeServeur</code>, le temps de la mesure, remis ensuite)</td>
+<td>0/1 : « à l'écran, le téléphone du client est resté «  » » au bout des dix secondes : elle sait toujours échouer</td>
+</tr>
+<tr>
+<td>la même, sur le vrai code</td>
+<td>la même, deux fois</td>
+<td>1/1 puis 1/1</td>
+</tr>
+<tr>
+<td>la suite corrigée, après la relecture (toute lecture de l'écran par <code>surLEcran</code>, deux secondes ; la pause de <code>unGesteSurLeDevis</code> retirée), sur l'en-tête figé</td>
+<td>la même, le client, l'émetteur et l'adresse du chantier semés une fois (<code>useState</code> à la place de <code>useSuitLeServeur</code>, <code>DevisCompletClient.tsx:481-483</code>, le temps de la mesure, remis ensuite : <code>git diff --stat -- src/</code> vide)</td>
+<td>0/1 : les trois cas rouges, chacun pour sa raison (« le téléphone du client est resté «  » », « le téléphone de l'entreprise est resté « 02 40 00 00 00 » », « l'adresse du client est «  » ») ; le quatrième vert</td>
+</tr>
+<tr>
+<td>la même, sur le vrai code</td>
+<td>la même, deux fois</td>
+<td>1/1 puis 1/1, les quatre cas verts chaque fois</td>
+</tr>
+<tr>
+<td>ce qui a bougé depuis la batterie</td>
+<td><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code></td>
+<td>refusé : « ce que le lot a changé atteint le niveau 3 ». Le nom de la suite contient « devis », que la gravité de l'argent lit (<code>scripts/_niveau-de-risque.mjs:211</code>) : une liste qui remonte le niveau, acceptée exprès (<code>.claude/rules/testing.md</code>). D'où la batterie rejouée</td>
+</tr>
+<tr>
+<td>la batterie entière, seconde fois</td>
+<td><code>npm run verifier:avant-livraison</code>, sur la vague et son correctif de suite</td>
+<td>tout vert sauf les suites navigateur, 257/258 ; le seul rouge, <code>test-message-sans-autre-date-e2e</code> (le « 1er » : « jusqu'au lundi 1er février 2027 »), rejoué sur <code>main</code> (<code>npx tsx scripts/verifier-rouge-prealable.ts</code>) : « Aucune régression nouvelle. Même sort des deux côtés ». <code>test-devis-ouvert-suit-la-base-e2e</code> (ses quatre cas) et <code>test-devis-facture-a-l-encre-e2e</code> verts ; la connexion derrière un proxy verte</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Deux passes du skill <code>revue-des-oublis</code>, chacune par un agent qui ne voyait ni la conversation ni les conclusions : la première sur la première version (classe posée à la racine de cinq écrans), la seconde sur la version au gabarit. Puis une troisième relecture, par un agent en lecture seule sur la même consigne, du correctif de suite que la batterie de la vague a demandé. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
+<p><strong>Première passe : 11 trouvailles.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les écrans de la pièce sans la classe : <code>find "src/app/chantiers/[id]" -name page.tsx</code></td>
+<td>le devis parti : sa racine (<code>export/page.tsx:125</code>) n'a pas la classe, et « Devis nº » s'écrit en <code>muted</code> (<code>ExportClient.tsx:532</code>)</td>
+<td>vrai, <code>ExportClient.tsx:532</code> relu ; corrigé par <code>src/app/chantiers/[id]/export/layout.tsx</code>, vu rouge (3 textes) puis vert</td>
+</tr>
+<tr>
+<td>les portails et l'aperçu : <code>grep -rn "createPortal" src/app/documents/pdf</code></td>
+<td>l'aperçu du PDF écrit en <code>inkSoft</code> et <code>muted</code> (<code>VisionneusePdf.tsx:461, 582, 609</code>) hors de toute racine marquée</td>
+<td>vrai, les trois lignes relues ; corrigé par <code>estLePapierDeLaPiece</code> (<code>src/lib/visionneuse-pdf.ts</code>) et l'aperçu enveloppé (<code>src/app/documents/pdf/page.tsx</code>), vu rouge (« Déjà en haut d'une page. ») puis vert</td>
+</tr>
+<tr>
+<td>les gris par opacité ou voile des composants montés : <code>grep -nE "opacity|voile\(" src/components/atlas/MoisCharge.tsx src/components/atlas/Calendrier.tsx</code></td>
+<td><code>MoisCharge.tsx:486, 725</code>, <code>Calendrier.tsx:117, 183</code></td>
+<td>d'abord laissés ; la seconde passe a montré que <code>Calendrier.tsx:117, 183</code> sont un en-tête et une phrase, pas un état : corrigés (voir plus bas). <code>MoisCharge.tsx:486, 725</code>, relus, sont des états du jour : laissés, dits (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td>ce que la règle change sans le chercher : <code>grep -n "inkSoft" src/components/atlas/ChoixCanal.tsx</code></td>
+<td>l'onglet actif (<code>ChoixCanal.tsx:98</code>, <code>actif ? colors.ink : colors.inkSoft</code>) ne se distingue plus que par son trait d'or</td>
+<td>vrai, <code>ChoixCanal.tsx:98</code> relu ; gardé, et dit (<code>TODO.md</code>, « à lui montrer »)</td>
+</tr>
+<tr>
+<td>même question : <code>grep -n "inkSoft" src/components/atlas/FlecheRetour.tsx src/components/atlas/RepartirLaMainOeuvre.tsx</code></td>
+<td>le cerne (<code>FlecheRetour.tsx:139</code>) et une bordure (<code>RepartirLaMainOeuvre.tsx:323</code>) passent à l'encre</td>
+<td>vrai, <code>FlecheRetour.tsx:139</code> et <code>RepartirLaMainOeuvre.tsx:323</code> relus ; conséquence voulue de la règle, écrite au §728 (<code>ARCHITECTURE.md:42399</code>)</td>
+</tr>
+<tr>
+<td>l'écran de retour du client : <code>grep -n "EcranDeRetour" "src/app/devis/[jeton]/page.tsx"</code></td>
+<td>rendu à côté de la racine marquée, gris (<code>LettreDuClient.tsx:129, 134</code>)</td>
+<td>vrai ; corrigé par les gabarits <code>devis/[jeton]</code> et <code>factures/[jeton]</code>, vu rouge (lien périmé, 1 texte chacun) puis vert</td>
+</tr>
+<tr>
+<td>la miniature des Réglages : <code>grep -n "encreDouce" src/app/reglages/documents/pieces.tsx</code></td>
+<td>coordonnées et numéro en encre douce (<code>pieces.tsx:420, 426</code>), quand le papier les écrit à l'encre</td>
+<td>vrai, relu avec <code>teintesDe</code> (<code>document-commun.ts:146</code>) ; corrigé, vu rouge (2 textes) puis vert</td>
+</tr>
+<tr>
+<td>ce qui est rendu au-dessus : <code>ls "src/app/chantiers/[id]/"</code></td>
+<td>« Chargement… » en <code>muted</code> (<code>src/app/chantiers/[id]/loading.tsx:13</code>)</td>
+<td>vrai ; laissé (une seconde, au-dessus du gabarit), dit au §728 et dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>les chiffres du document : <code>grep -rnE "colors\.(muted|inkSoft)" &lt;les routes&gt; | wc -l</code></td>
+<td>« environ cent trente » écrit sans commande</td>
+<td>vrai ; remplacé par la commande et son compte, rejouée (<code>git grep -nE "colors\.(muted|inkSoft)" origin/main -- &lt;les six routes&gt; | wc -l</code> : 161 lignes, 38 fichiers)</td>
+</tr>
+<tr>
+<td>les écrans regardés : les inventaires contre <code>npm run niveau</code></td>
+<td>six écrans touchés jamais ouverts</td>
+<td>vrai ; ouverts par <code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code> (dix-sept écrans), et regardés par <code>npm run voir</code> (« Les écrans regardés »)</td>
+</tr>
+<tr>
+<td>les écrans voisins de la facture : <code>find "src/app/chantiers/[id]/facture" -name page.tsx</code></td>
+<td>la liste en nommait 4 sur 6</td>
+<td>vrai ; sans objet depuis <code>src/app/chantiers/[id]/facture/layout.tsx</code>, qui les couvre tous (<code>find "src/app/chantiers/[id]/facture" -name page.tsx</code> : 8, tous dans la suite)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Seconde passe : 10 trouvailles.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>des écrans du devis hors des gabarits : <code>find src/app/chantiers -name layout.tsx</code>, et les liens de <code>src/lib/chantier-etat.ts</code></td>
+<td>l'écran « Prix » (<code>PrixClient.tsx:304</code>, « Vous écrivez ce devis vous-même… » en <code>muted</code>), hors gabarit</td>
+<td>vrai, <code>PrixClient.tsx:304</code> relu, et ses trois portes (<code>chantier-etat.ts:325</code>, <code>InformationsClient.tsx:145</code>, <code>EnvoiAuClient.tsx:573</code>) ; corrigé par <code>src/app/chantiers/[id]/prix/layout.tsx</code>, vu rouge (6 textes) puis vert</td>
+</tr>
+<tr>
+<td>les exemples qui ne sont pas un <code>::placeholder</code> : <code>grep -rnB3 "{placeholder}"</code></td>
+<td>l'exemple de la description (<code>DescriptionMiseEnForme.tsx:239</code>) passe à l'encre mais reste droit</td>
+<td>vrai, relu ; corrigé par son repère (<code>data-atlas="exemple-de-la-description"</code>) et la règle des exemples (<code>globals.css</code>), vu rouge (non relevé) puis vert (relevé, en italique)</td>
+</tr>
+<tr>
+<td>les opacités sur un texte, dans les composants montés : <code>grep -n "opacity-" src/components/atlas/Calendrier.tsx</code></td>
+<td><code>Calendrier.tsx:117</code> (les sept initiales) et <code>:183</code> (« Les jours barrés ne peuvent pas accueillir votre chantier. »), sur la page du devis chez le client ; <code>TODO.md</code> les disait « jours passés »</td>
+<td>vrai, relu ; corrigé par la teinte (<code>colors.muted</code>), vu rouge (8 textes) puis vert ; <code>TODO.md</code> corrigé</td>
+</tr>
+<tr>
+<td>les écrans sous les gabarits contre la suite : <code>find &lt;les gabarits&gt; -name page.tsx | wc -l</code></td>
+<td>l'avoir fait (<code>facture/avoir/[avoirId]/page.tsx:79</code>) jamais ouvert ; « 11 écrans » au lieu de 12</td>
+<td>vrai, <code>avoir/[avoirId]/page.tsx:79</code> relu ; l'écran entre dans la suite (vert, <code>npm run test:e2e -- --seulement "devis-facture-a-l-encre"</code>), le compte est refait avec sa commande (13 avec « Prix »)</td>
+</tr>
+<tr>
+<td>la mémoire : <code>node scripts/verifier-memoire.mjs</code></td>
+<td>rouge : <code>chantiers/[id]/loading.tsx</code> sans <code>src/app/</code> dans <code>ARCHITECTURE.md</code> et <code>TODO.md</code></td>
+<td>vrai ; chemins corrigés, <code>verifier-memoire</code> rejoué (« Les suites jouées »)</td>
+</tr>
+<tr>
+<td>les chiffres sans commande : <code>git grep -c "104 lignes" src/app/globals.css</code></td>
+<td>« 104 lignes dans 22 fichiers » dans le commentaire de <code>globals.css:1251</code></td>
+<td>vrai, le compte venait de la première version ; le chiffre sort du commentaire, qui renvoie au §728 (<code>globals.css:1252</code>), où vit la commande</td>
+</tr>
+<tr>
+<td>l'attente des pages du client : <code>find src/app/devis src/app/factures -name loading.tsx</code></td>
+<td>« Chargement… » de <code>src/app/loading.tsx:23</code> en <code>muted</code>, non dit</td>
+<td>vrai, relu ; laissé (au-dessus des gabarits, une seconde) et dit au §728, <code>HANDOVER.md</code>, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la reprise : <code>sed -n "1,12p" HANDOVER.md</code> et <code>grep -n "L(vu) &gt; L(fond)" scripts/test-devis-facture-a-l-encre-e2e.ts</code></td>
+<td><code>HANDOVER.md</code> taisait ce qui reste gris, et « rien d'autre » était faux (la suite épargne aussi un texte plus clair que son fond)</td>
+<td>vrai ; <code>HANDOVER.md</code> corrigé</td>
+</tr>
+<tr>
+<td>la miniature contre le papier : <code>sed -n "437,447p" src/app/reglages/documents/pieces.tsx</code></td>
+<td>le trait qui tient la place d'un montant (<code>pieces.tsx:445</code>) en encre douce, quand le papier écrit le montant à l'encre</td>
+<td>vrai, relu avec <code>teintesDe</code> (<code>document-commun.ts:162</code>, <code>traitClair</code> pour les filets seulement) ; corrigé (<code>encre</code>)</td>
+</tr>
+<tr>
+<td>l'état de l'arbre : <code>git status --porcelain | grep "^??"</code></td>
+<td>six fichiers du lot non suivis, dont <code>PieceALEncre.tsx</code> qu'importent deux fichiers suivis</td>
+<td>vrai ; ajoutés au commit du lot, vérifié par <code>git status --porcelain</code> après le commit (« Les suites jouées »)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites jouées ; l'écran peint pour « Prix », la description vide, le calendrier du client, l'avoir fait, <code>src/app/loading.tsx</code> ; les états de la page du client après sa réponse</td>
+<td>les suites : jouées, chiffres dans « Les suites jouées » ; les écrans : regardés (« Les écrans regardés »), sauf <code>src/app/loading.tsx</code>, d'une seconde, lu dans le code (<code>src/app/loading.tsx:23</code>) ; les états de la page du client : tous par <code>EcranDeRetour</code> (<code>grep -n "EcranDeRetour" "src/app/devis/[jeton]/page.tsx"</code> : périmé, accepté, refusé, corrigé), dont les deux gris sont des <code>inkSoft</code> (<code>LettreDuClient.tsx:129, 134</code>), le lien périmé vu rouge puis vert</td>
+</tr>
+</tbody></table></div>
+<p><strong>Troisième relecture, sur le correctif de <code>test-devis-ouvert-suit-la-base-e2e</code> (sa première version) : 9 trouvailles.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les lignes de Next.js citées : <code>sed -n 50,62p node_modules/next/dist/client/components/app-router-instance.js</code></td>
+<td><code>app-router-instance.js:60</code> est la branche d'une action devancée (<code>wasPreempted</code>, posé seulement à <code>:155</code>), pas ce chemin ; les vraies transitions sont <code>sequential-call-server.js:27</code> et <code>app-router-instance.js:129</code></td>
+<td>vrai, les trois relues (<code>grep -n "wasPreempted"</code> : 56, 57, 155) ; la citation corrigée dans la suite, ce document et <code>ARCHITECTURE.md</code> §720</td>
+</tr>
+<tr>
+<td>le commentaire contre la mesure : <code>git show ae0c3f762</code></td>
+<td>« de 20 à 65 ms », quand la sonde dit 21</td>
+<td>vrai ; le commentaire ne donne plus d'intervalle (<code>scripts/test-devis-ouvert-suit-la-base-e2e.ts:71</code>, « en moins de 70 ms ici »)</td>
+</tr>
+<tr>
+<td>le message du commit contre ce document : <code>git show ae0c3f762</code></td>
+<td>« toujours » de 21 à 65 ms, quand le téléphone était déjà là 8 tours sur 12 ; le commentaire présentait le retard comme constant</td>
+<td>vrai ; le commentaire réécrit (<code>scripts/test-devis-ouvert-suit-la-base-e2e.ts:64</code>, « une fois sur six sur main », à l'instant de la croix), et le commit suivant dit que le premier message se trompait (<code>git log -1 --format=%B -- scripts/test-devis-ouvert-suit-la-base-e2e.ts</code>)</td>
+</tr>
+<tr>
+<td>ce qui prouve la mesure : <code>git ls-files scripts | grep sonde</code></td>
+<td>la sonde n'est pas dans le dépôt : ses chiffres ne se rejouent pas</td>
+<td>vrai ; écarté : une sonde gardée serait du code que rien n'emploie (<code>CLAUDE.md</code> §4 quinquies). Ce qu'elle mesurait, la suite le tient désormais : l'écran attendu deux secondes au plus</td>
+</tr>
+<tr>
+<td>le même défaut dans la suite : <code>sed -n 84,115p scripts/test-devis-ouvert-suit-la-base-e2e.ts</code></td>
+<td>les cas 2 et 3 lisent l'écran après <code>unGesteSurLeDevis</code>, qui n'attend que la base, un <code>networkidle</code> sans effet (Playwright <code>types.d.ts:5437</code>) et 500 ms fixes</td>
+<td>vrai, relu et la note de Playwright lue ; leurs lectures passent par <code>surLEcran</code>, la pause et le <code>networkidle</code> sont retirés de <code>unGesteSurLeDevis</code></td>
+</tr>
+<tr>
+<td>même fichier : <code>grep -n "champ.count()"</code></td>
+<td>le compte de la case « Adresse du chantier » n'attend pas</td>
+<td>vrai ; il passe par <code>surLEcran</code></td>
+</tr>
+<tr>
+<td>le même défaut dans les autres suites : le <code>grep</code> des lectures après un geste, et <code>grep -o 'waitForLoadState("networkidle")'</code></td>
+<td>63 lectures, quatre regardées sans risque ; 54 <code>networkidle</code> dans 37 suites</td>
+<td>vrai, rejoué : 63, et 53 après ce correctif ; pas trié, inscrit dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>ce que l'attente peut cacher : <code>ChampsDuDevis.tsx:197</code>, <code>DevisCompletClient.tsx:1709</code>, <code>recaler-sur-la-base.ts:126</code></td>
+<td>une borne de dix secondes laisserait passer un écran lent, pendant lequel une case touchée renverrait l'ancienne valeur en base</td>
+<td>vrai, relu (<code>onBlur</code> renvoie la valeur de la case sans condition) ; la borne de l'écran est de deux secondes (<code>surLEcran</code>), la raison écrite au-dessus</td>
+</tr>
+<tr>
+<td>les contrôles « garde » : <code>grep -n "waitForTimeout(800)"</code></td>
+<td>ils lisent la base une fois, après 800 ms fixes ; l'écran étant attendu juste, ils ne peuvent plus rougir seuls</td>
+<td>vrai, et c'était déjà vrai avant le correctif ; laissé, inscrit dans <code>TODO.md</code> avec la pause de 500 ms du cas 4</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les mesures jouées ; <code>NEXT_RUNTIME</code> dans le serveur des suites ; une seconde requête de <code>navigateToKnownRoute</code></td>
+<td>les mesures : jouées (« Les suites jouées ») ; <code>NEXT_RUNTIME</code> : la sonde a vu le téléphone paraître sans navigation, donc le rendu neuf est arrivé (<code>declarer-l-ecriture.ts:46</code> ne fait rien sans lui) ; la seconde requête : pas vérifié, sans effet sur la suite, qui attend la valeur et non un délai</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 30 (11 à la première passe, 10 à la seconde, 9 à la relecture du correctif de suite)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

@@ -29,7 +29,10 @@ export const dynamic = "force-dynamic";
  * supplémentaires ; le reste, impossible de les modifier ».*
  *
  * Cette page montre donc la feuille — les lignes du devis, ses totaux — mais
- * elle écrit sur la FACTURE, dans les seules lignes marquées `supplement`.
+ * elle écrit sur la FACTURE, jamais sur le devis. **Sa demande du 17 décembre
+ * 2026** (`ARCHITECTURE.md` §726) : sur la facture en brouillon, les lignes
+ * venues du devis se retirent et leur prix se change aussi ; le devis parti,
+ * lui, ne bouge toujours pas.
  *
  * **Deux refus avant même d'ouvrir**, et ils renvoient plutôt que d'afficher un
  * écran mort : pas de facture (rien à compléter), facture déjà arrêtée (elle
@@ -76,10 +79,10 @@ export default async function TravauxSupplementairesPage({
       clientNom={existante.facture.clientNom}
       clientCivilite={existante.facture.clientCivilite}
       numeroDevis={existante.numeroDevis}
-      // **Nul = faite sans devis (migration 0086), et TOUT s'y saisit.** La
-      // règle n'est pas ici — elle est dans `ligneSeCorrige`, la même que le
-      // dépôt applique dans le WHERE de ses écritures. L'écran transporte le
-      // fait, il n'en tire aucune conclusion de son côté.
+      // **Nul = faite sans devis (migration 0086), et aucun bloc « Le
+      // devis ».** La règle n'est pas ici : elle est dans `ligneDuDevis`
+      // (`src/lib/bloc-de-la-ligne.ts`). L'écran transporte le fait, il n'en
+      // tire aucune conclusion de son côté.
       devisId={existante.facture.devisId}
       tauxTvaFacture={existante.facture.tauxTva}
       // En préparation, elle suit le régime du jour, comme sa base

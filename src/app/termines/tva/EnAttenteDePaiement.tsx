@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
-import { jourCourt, jourEtMois, jourNumerique } from "@/lib/jour";
+import { jourCourt, jourDeLettre, jourNumerique } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
-import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
-import { montantSaisi } from "@/lib/achat-tva";
+import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, moyenEnTete, type MoyenDePaiement, type MoyenPropose } from "@/lib/acomptes-facture";
+import { lireUnMontantTape } from "@/lib/import-tarifs";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
+import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
 import { noterPaiementAction, remettrePaiementAction, retirerPaiementAction, soldeFactureAction } from "./actions";
 import { MarqueAncienIban } from "@/components/atlas/AlerteAncienIban";
@@ -115,9 +116,11 @@ export default function EnAttenteDePaiement({
   // **« Payé par », un par facture — sa planche du 9 octobre 2026**
   // (`appli/moyen-de-reglement-termines.html`). Les deux boutons l'emploient :
   // le solde d'un seul appui garde ainsi lui aussi son moyen. Virement d'office,
-  // le cas le plus courant ; rien n'est à remplir pour solder.
-  const [moyens, setMoyens] = useState<Record<string, MoyenDePaiement>>({});
-  const moyenDe = (id: string): MoyenDePaiement => moyens[id] ?? "virement";
+  // le cas le plus courant ; rien n'est à remplir pour solder. **Celui que la
+  // banque écrit d'abord**, quand elle a vu la ligne (« REMISE CHEQUE ») : ce
+  // que la case montre est ce qui s'écrit (`moyenDuVirement`).
+  const [moyens, setMoyens] = useState<Record<string, MoyenPropose>>({});
+  const moyenDe = (id: string): MoyenPropose => moyens[id] ?? virements[id]?.moyenLu ?? "virement";
   // **Quelques factures d'abord, toutes sur demande** — sa planche du
   // 12 septembre 2026 : *« ne pas afficher énormément de factures directement
   // sur la page ; montrer seulement quelques factures récentes, puis un
@@ -137,12 +140,14 @@ export default function EnAttenteDePaiement({
       // Le virement vu par la banque se range LUI-MÊME, et non un paiement
       // tapé à côté : sans quoi l'accueil le reposerait comme une question.
       const v = virements[id];
-      const r = v?.enUneFois ? await confirmerVirementAction(v.virementId, id) : await soldeFactureAction(id, aujourdHui, moyenDe(id));
+      const r = v?.enUneFois ? await confirmerVirementAction(v.virementId, id, moyenDe(id)) : await soldeFactureAction(id, aujourdHui, moyenDe(id));
       if (!r.ok) setErreur(r.raison);
       else {
         const f = factures.find((x) => x.id === id);
         if (f) setRentrees((r) => [...r, { id: f.id, nom: f.clientNom ?? "Client", montant: f.reste }]);
-        router.refresh();
+        // `soldeFactureAction` a déclaré son écriture ; le virement rangé, lui,
+        // laisse l'écran choisir quand se relire (`ReponseVirement.tsx`).
+        if (v?.enUneFois) router.refresh();
       }
     } catch {
       // **Ce qui reste ici, c'est l'appel qui n'est jamais revenu** — et rien
@@ -341,9 +346,10 @@ export default function EnAttenteDePaiement({
                   choisirMoyen={(m) => setMoyens((t) => ({ ...t, [f.id]: m }))}
                   aujourdHui={aujourdHui}
                   onErreur={setErreur}
-                  onFini={() => {
+                  onFini={(virementRange) => {
                     setOuverte(null);
-                    router.refresh();
+                    // Voir `solder` : seul le virement rangé attend qu'on le relise.
+                    if (virementRange) router.refresh();
                   }}
                 />
               )}
@@ -389,7 +395,7 @@ export default function EnAttenteDePaiement({
                       </span>
                       <button
                         type="button"
-                        aria-label={`Retirer le règlement de ${euros(p.montant)} du ${enClair(p.date)}`}
+                        aria-label={`Retirer le règlement de ${euros(p.montant)} du ${jourDeLettre(p.date)}`}
                         // **Le refus se MONTRE — 17 septembre 2026.** Il partait
                         // dans le vide : la ligne restait, rien n'apparaissait,
                         // et il réappuyait sur une croix qui ne faisait rien.
@@ -399,9 +405,8 @@ export default function EnAttenteDePaiement({
                             const r = await retirerPaiementAction(p.id);
                             if (!r.ok) return setErreur(r.raison);
                           } catch {
-                            return setErreur("Votre espace n’a pas répondu. Réessayez.");
+                            setErreur("Votre espace n’a pas répondu. Réessayez.");
                           }
-                          router.refresh();
                         }}
                         // 36 px : une cible isolée dans un rang serré, visée du pouce.
                         className="flex h-9 w-9 flex-none items-center justify-center text-[15px]"
@@ -431,16 +436,15 @@ export default function EnAttenteDePaiement({
                       <button
                         type="button"
                         data-atlas="remettre-le-reglement"
-                        aria-label={`Remettre le règlement de ${euros(r.montant)} du ${enClair(r.date)}`}
+                        aria-label={`Remettre le règlement de ${euros(r.montant)} du ${jourDeLettre(r.date)}`}
                         onClick={async () => {
                           setErreur(null);
                           try {
                             const res = await remettrePaiementAction(r.id);
                             if (!res.ok) return setErreur(res.raison);
                           } catch {
-                            return setErreur("Votre espace n’a pas répondu. Réessayez.");
+                            setErreur("Votre espace n’a pas répondu. Réessayez.");
                           }
-                          router.refresh();
                         }}
                         className="min-h-[44px] flex-none pl-1.5 text-[14px]"
                         style={{ color: colors.or }}
@@ -490,11 +494,12 @@ function SaisieDuReglement({
 }: {
   facture: FactureAttendue;
   virement: VirementSurLaFacture | undefined;
-  moyen: MoyenDePaiement;
-  choisirMoyen: (m: MoyenDePaiement) => void;
+  moyen: MoyenPropose;
+  choisirMoyen: (m: MoyenPropose) => void;
   aujourdHui: string;
   onErreur: (m: string | null) => void;
-  onFini: () => void;
+  /** `virementRange` : le virement de la banque s'est rangé, et l'écran doit se relire. */
+  onFini: (virementRange: boolean) => void;
 }) {
   // **Ce que la banque a inscrit remplit la saisie** — sa B du 28 octobre
   // 2026 : la date et le montant du virement, qu'il n'a plus qu'à relire.
@@ -509,8 +514,17 @@ function SaisieDuReglement({
   // Le montant de la banque, lui, est un chiffre lu, pas inventé.
   const [montant, setMontant] = useState(montantDeLaBanque);
   const [enCours, setEnCours] = useState(false);
-  // La virgule du clavier français compte autant que le point.
-  const rien = !(Number(montant.replace(",", ".")) > 0);
+  // Lu par la règle du serveur (`lireUnMontantTape`, vague 2 des doublons) :
+  // sa copie ici grisait le bouton sur « 1 234,56 », que le serveur accepte.
+  // Et ce qui se refuse (« -50 ») le dit sous la case, sa demande du
+  // 17 décembre 2026 : le bouton s'éteignait sans un mot. Le bouton suit la
+  // frappe ; la case quittée sur un refus reprend ce qu'elle portait, et la
+  // phrase le dit (`useCaseQuiRefuse`).
+  const lu = lireUnMontantTape(montant);
+  const [refusDuMontant, setRefusDuMontant] = useState<string | null>(null);
+  const caseMontant = useCaseQuiRefuse({ valeur: montant, poser: setMontant, lire: lireUnMontantTape, dire: setRefusDuMontant });
+  const recu = lu.ok ? lu.montant : null;
+  const rien = recu === null;
 
   return (
     // Un filet la sépare des deux boutons du dessus, comme sur sa planche.
@@ -569,8 +583,7 @@ function SaisieDuReglement({
             Montant reçu
           </span>
           <input
-            value={montant}
-            onChange={(e) => setMontant(e.target.value)}
+            {...caseMontant.caseProps}
             inputMode="decimal"
             placeholder="0,00"
             aria-label="Montant reçu, en euros"
@@ -582,25 +595,30 @@ function SaisieDuReglement({
           €
         </span>
       </div>
-      {especesAuDelaDuPlafond(moyen, montantSaisi(montant), facture.paiements) && <PlafondDesEspeces marge="" />}
+      {refusDuMontant && (
+        <p role="alert" className="m-0 text-[13px]" style={{ color: colors.alert }}>
+          {refusDuMontant}
+        </p>
+      )}
+      {especesAuDelaDuPlafond(moyen, recu === null ? null : Number(recu), facture.paiements) && <PlafondDesEspeces marge="" />}
       <button
         type="button"
         // Rien de tapé, rien à enregistrer : le refus se voit AVANT l'appui,
         // plutôt que de revenir en message une seconde plus tard.
-        disabled={enCours || rien}
+        disabled={enCours || rien || caseMontant.vientDeRefuser}
         onClick={async () => {
           setEnCours(true);
           onErreur(null);
           try {
             // Rien de changé à ce que la banque a inscrit : c'est CE virement
-            // qui se range, et la carte de l'accueil reçoit sa réponse.
-            const leVirement =
-              parLaBanque && date === parLaBanque.jour && montant === montantDeLaBanque && moyen === "virement";
+            // qui se range, avec le moyen de la case, et la carte de
+            // l'accueil reçoit sa réponse.
+            const leVirement = parLaBanque && date === parLaBanque.jour && montant === montantDeLaBanque;
             const r = leVirement
-              ? await confirmerVirementAction(parLaBanque.virementId, facture.id)
+              ? await confirmerVirementAction(parLaBanque.virementId, facture.id, moyen)
               : await noterPaiementAction(facture.id, date, montant, moyen);
             if (!r.ok) onErreur(r.raison);
-            else onFini();
+            else onFini(Boolean(leVirement));
           } catch {
             // Voir `solder` plus haut : la panne de base revient en valeur.
             onErreur("Votre espace n’a pas répondu. Réessayez.");
@@ -659,17 +677,6 @@ function CeQueLeClientEnAFait({ reception, facture }: { reception: ReceptionLisi
 }
 
 /**
- * « 2026-08-14 » → « 14 août 2026 ». Le patron ne lit pas de dates à l'envers.
- *
- * La table des mois vient de `jour.ts` : elle en portait une seconde copie, et
- * deux tables finissent toujours par diverger (`CLAUDE.md` §3). L'année reste,
- * elle : une facture impayée de l'an dernier doit se dire comme telle.
- */
-function enClair(iso: string): string {
-  return `${jourEtMois(iso)} ${iso.slice(0, 4)}`;
-}
-
-/**
  * Une case à remplir, posée sur la plage de la facture : la couleur de la
  * plage, et un filet qui la dessine, comme le champ de sa planche. Sur le fond
  * crème de la page, sans plage, la case se fondait : « le mot virement n'est
@@ -692,8 +699,7 @@ function euros(montant: string): string {
  * ligne de plus dans chaque facture, et la saisie d'une partie s'allongeait
  * d'autant.
  */
-function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: MoyenDePaiement) => void }) {
-  const libelle = (m: MoyenDePaiement) => LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1);
+function PayePar({ moyen, choisir }: { moyen: MoyenPropose; choisir: (m: MoyenPropose) => void }) {
   return (
     <label className="mt-3.5 grid grid-cols-[auto_1fr] items-center gap-3" data-atlas="paye-par">
       <span className="text-[14.5px] font-semibold" style={{ color: colors.inkSoft }}>
@@ -705,14 +711,14 @@ function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: Moye
           className="flex min-h-[48px] items-center justify-between gap-2 px-3.5"
           style={{ color: colors.ink, fontSize: "16px" }}
         >
-          <span>{libelle(moyen)}</span>
+          <span>{moyenEnTete(moyen)}</span>
           <svg width="12" height="12" viewBox="0 0 20 20" fill="none">
             <path d="M5 8l5 5 5-5" stroke={colors.muted} strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </span>
         <select
           value={moyen}
-          onChange={(e) => choisir(e.target.value as MoyenDePaiement)}
+          onChange={(e) => choisir(e.target.value as MoyenPropose)}
           aria-label="Moyen de paiement"
           data-atlas="moyen-du-reglement"
           className="absolute inset-0 h-full w-full opacity-0"
@@ -720,7 +726,7 @@ function PayePar({ moyen, choisir }: { moyen: MoyenDePaiement; choisir: (m: Moye
         >
           {MOYENS_PROPOSES.map((m) => (
             <option key={m} value={m}>
-              {libelle(m)}
+              {moyenEnTete(m)}
             </option>
           ))}
         </select>

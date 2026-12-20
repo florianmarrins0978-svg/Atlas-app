@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerEditeur } from "@/server/editeur";
 import {
@@ -36,7 +36,7 @@ export async function creerTermeAction(data: {
   }
 
   const terme = await creerTermeMetier({ ...data, intitule, definition });
-  revalidatePath("/reglages/vocabulaire");
+  declarerLEcriture();
   return terme;
 }
 
@@ -47,7 +47,7 @@ export async function modifierTermeAction(
   const ctx = await getCurrentCtx();
   await exigerEditeur(ctx, "modifier le vocabulaire du métier");
   const terme = await modifierTermeMetier(id, data);
-  revalidatePath("/reglages/vocabulaire");
+  declarerLEcriture();
   return terme;
 }
 
@@ -55,5 +55,5 @@ export async function supprimerTermeAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerEditeur(ctx, "supprimer un terme du vocabulaire du métier");
   await supprimerTermeMetier(id);
-  revalidatePath("/reglages/vocabulaire");
+  declarerLEcriture();
 }

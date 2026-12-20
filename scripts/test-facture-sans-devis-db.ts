@@ -424,42 +424,30 @@ async function main() {
     assert.equal(ajout.ok, false, "on ajoute une ligne à une facture partie chez le client");
     assert.match(ajout.ok ? "" : ajout.raison, /arrêtée/);
 
-    const retrait = await retirerLignesDeFacture(ctx, facture.id);
-    assert.equal(retrait.ok, false, "on vide une facture inscrite au relevé de TVA");
+    const retrait = await retirerLignesDeFacture(ctx, facture.id, l.ligne.id);
+    assert.equal(retrait.ok, false, "on retire une ligne d'une facture inscrite au relevé de TVA");
   });
 
-  // ── CE QUI N'A PAS BOUGÉ : LE PRIX QUE LE CLIENT A ACCEPTÉ ───────────────
+  // ── CE QUI N'A PAS BOUGÉ : UNE FACTURE NÉE D'UN DEVIS GARDE SES DEUX BLOCS ─
+  //
+  // Depuis sa demande du 17 décembre 2026, toute ligne d'une facture en
+  // brouillon se corrige et se retire (`test-travaux-supplementaires-db.ts`).
+  // Ce que l'élargissement aux factures sans devis ne doit toujours pas
+  // emporter : sur une facture née d'un devis, un ajout reste un travail en
+  // plus, et son retrait laisse le devis en place.
 
-  await test("RÉGRESSION — sur une facture née d'un devis, ses lignes restent intouchables", async () => {
-    const { facture } = await avecDevis(ctx, "1000.00");
-    const lignes = await lignesDe(ctx, facture.id);
-    const duDevis = lignes.find((l) => !l.supplement);
-    assert.ok(duDevis, "la facture ne porte aucune ligne du devis : il n'y a rien à éprouver");
-
-    const maj = await majLigneDeFacture(ctx, facture.id, duDevis.id, { prixUnitaire: "1.00" });
-    assert.equal(maj.ok, false, "le prix accepté par le client vient d'être réécrit");
-    assert.match(maj.ok ? "" : maj.raison, /vient du devis/);
-
-    const relue = await lignesDe(ctx, facture.id);
-    assert.equal(
-      relue.find((l) => l.id === duDevis.id)?.montant,
-      duDevis.montant,
-      "le montant du devis a bougé malgré le refus"
-    );
-  });
-
-  await test("RÉGRESSION — « retirer la catégorie » n'emporte pas le devis", async () => {
+  await test("RÉGRESSION — un ajout sur une facture née d'un devis reste « en plus », et part seul", async () => {
     const { facture } = await avecDevis(ctx, "800.00");
     const sup = await ajouterLigneDeFacture(ctx, facture.id);
     assert.ok(sup.ok);
     assert.equal(sup.ligne.supplement, true, "un ajout sur une facture avec devis n'est plus un supplément");
 
-    const r = await retirerLignesDeFacture(ctx, facture.id);
+    const r = await retirerLignesDeFacture(ctx, facture.id, sup.ligne.id);
     assert.ok(r.ok);
-    assert.equal(r.retirees, 1, "le retrait a emporté plus que les suppléments");
+    assert.equal(r.retirees, 1, "le retrait n'a pas emporté le supplément");
 
     const restantes = await lignesDe(ctx, facture.id);
-    assert.equal(restantes.length, 1, "la ligne du devis a disparu avec les suppléments");
+    assert.equal(restantes.length, 1, "la ligne du devis a disparu avec le supplément");
     assert.equal(restantes[0].supplement, false);
   });
 

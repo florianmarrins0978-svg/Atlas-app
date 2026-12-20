@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
   exigerChantierDansSaPortee,
   exigerEcran,
@@ -33,7 +33,7 @@ export async function marquerReponseVueAction(envoiId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/", "marquer une réponse comme vue");
   await marquerReponseVue(ctx, envoiId);
-  revalidatePath("/");
+  declarerLEcriture();
 }
 
 /**
@@ -43,14 +43,13 @@ export async function marquerReponseVueAction(envoiId: string) {
  * du 9 septembre 2026 : *« en cas de litige, où est-ce que l'utilisateur va
  * rechercher cette info ? »*. Une preuve qui disparaît avec l'alerte qui
  * l'annonçait ne prouve rien. Les deux dates continuent de vivre sur
- * « Terminés › En attente de paiement », d'où le second `revalidatePath`.
+ * « Terminés › En attente de paiement ».
  */
 export async function marquerReceptionVueAction(envoiId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/", "marquer une réception comme vue");
   await marquerReceptionVue(ctx, envoiId);
-  revalidatePath("/");
-  revalidatePath("/termines/tva");
+  declarerLEcriture();
 }
 
 /**
@@ -62,7 +61,7 @@ export async function marquerAccordVuAction(envoiId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/", "marquer une réponse comme vue");
   await marquerAccordVu(ctx, envoiId);
-  revalidatePath("/");
+  declarerLEcriture();
 }
 
 /**
@@ -74,7 +73,7 @@ export async function marquerAttestationVueAction(attestationId: string) {
   await exigerEcran(ctx, "/termines/comptable", "marquer une attestation comme vue");
   if (!/^[0-9a-f-]{36}$/i.test(attestationId)) return;
   await marquerAttestationVue(ctx, attestationId);
-  revalidatePath("/");
+  declarerLEcriture();
 }
 
 /**
@@ -86,7 +85,7 @@ export async function marquerRetourVuAction(retourId: string) {
   await exigerEcran(ctx, "/termines/comptable", "marquer une correction demandée comme vue");
   if (!/^[0-9a-f-]{36}$/i.test(retourId)) return;
   await marquerRetourVu(ctx, retourId);
-  revalidatePath("/");
+  declarerLEcriture();
 }
 
 /**
@@ -118,8 +117,7 @@ export async function corrigerDevisAction(
     const ctx = await getCurrentCtx();
     await exigerGestionDevis(ctx, "rouvrir un devis en correction");
     await getOuCreerDevisBrouillon(ctx, chantierId);
-    revalidatePath(`/chantiers/${chantierId}/devis-complet`);
-    revalidatePath("/");
+    declarerLEcriture();
     return { ok: true };
   } catch (err) {
     // Journalisé avant de rendre la main : sans cela, le défaut serait muet, et
@@ -160,6 +158,7 @@ export async function repousserRappelFactureAction(
   await exigerFacturation(ctx, "repousser un rappel de facture");
   try {
     const fait = await repousserRappelFacture(ctx, factureId, jourIso(new Date()));
+    if (fait) declarerLEcriture();
     return fait
       ? { ok: true }
       : { ok: false, raison: "Cette facture n'existe plus. Rechargez l'écran." };
@@ -196,7 +195,7 @@ export async function marquerRappelVuAction(
     // **Comme pour une réponse acquittée** : sans cela, un retour en arrière
     // pourrait réafficher la carte depuis le cache du routeur, et il croirait
     // son geste perdu.
-    if (fait) revalidatePath("/");
+    if (fait) declarerLEcriture();
     return fait
       ? { ok: true }
       : { ok: false, raison: "Ce chantier n'existe plus. Rechargez l'écran." };
@@ -222,7 +221,7 @@ export async function retirerContratDeLaListeAction(
     if (!(await retirerContratDeLaListe(ctx, id))) {
       return { succes: false, erreur: "Ce contrat n'existe plus." };
     }
-    revalidatePath("/");
+    declarerLEcriture();
     return { succes: true };
   } catch (err) {
     logger.error("Retrait du contrat de la liste impossible", {
@@ -249,7 +248,7 @@ export async function retirerChantierDeLaListeAction(
     if (!(await retirerChantierDeLaListe(ctx, chantierId))) {
       return { succes: false, erreur: "Ce chantier n'existe plus." };
     }
-    revalidatePath("/");
+    declarerLEcriture();
     return { succes: true };
   } catch (err) {
     logger.error("Retrait du chantier de la liste impossible", {
@@ -270,4 +269,5 @@ export async function carteVisiteVueAction(): Promise<void> {
   // La carte vit sur l'accueil : qui ne l'atteint pas n'a rien à éteindre.
   await exigerEcran(ctx, "/", "marquer la visite guidée comme vue");
   await marquerCarteVisiteVue(ctx.utilisateurId);
+  declarerLEcriture();
 }

@@ -220,7 +220,9 @@ async function main() {
       enBase2.length,
       `l'écran montre ${aLEcran} acompte(s) et la base en porte ${enBase2.length} : ils ont divergé`
     );
-    assert.ok(enBase2.length <= 3, `${enBase2.length} acomptes en base : le maximum est trois`);
+    // Le nombre d'acomptes n'a plus de borne (« La B », 20 décembre 2026) :
+    // ce que le double appui ne doit pas faire se compte depuis zéro.
+    assert.ok(enBase2.length <= 1, `${enBase2.length} acomptes en base après un seul ajout frappé deux fois`);
   });
 
   await pool.query(`UPDATE entreprises SET acompte_pourcent = $2 WHERE id = $1`, [entrepriseId, avant[0]?.acompte_pourcent ?? null]);

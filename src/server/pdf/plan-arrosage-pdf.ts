@@ -25,13 +25,13 @@
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { PDFDocument, popGraphicsState, pushGraphicsState, setCharacterSpacing, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import { colors, couleursDocument } from "@/lib/design-tokens";
 import type { LigneDuReseau } from "@/lib/arrosage/lignes-du-reseau";
 import type { Maillon, PlanDesPieces, Poste } from "@/lib/arrosage/postes";
-import { pourLePapier } from "@/lib/texte-pdf";
+import { texteDuPapier } from "@/lib/texte-pdf";
 import { couleurPourLePapier, tracerSvg, type NoeudSvg } from "./svg-vers-pdf";
 import { FICHIER_DES_PLACES, type PlaceSurLaPhoto } from "@/lib/arrosage/nourrice-en-photo";
 
@@ -95,13 +95,11 @@ const FILET = teinte(colors.line);
 
 type Polices = { texte: PDFFont; gras: PDFFont; titres: PDFFont };
 
-const papier = (s: string) => pourLePapier(s).texte;
-
 /** Coupe un texte en lignes qui tiennent dans `largeur`. Un mot plus long que la ligne y reste seul. */
 function couper(texte: string, police: PDFFont, taille: number, largeur: number): string[] {
   const lignes: string[] = [];
   let courante = "";
-  for (const mot of papier(texte).split(/\s+/).filter(Boolean)) {
+  for (const mot of texteDuPapier(texte).split(/\s+/).filter(Boolean)) {
     const essai = courante ? `${courante} ${mot}` : mot;
     if (courante && police.widthOfTextAtSize(essai, taille) > largeur) {
       lignes.push(courante);
@@ -117,7 +115,7 @@ function rubrique(page: PDFPage, texte: string, x: number, y: number, p: Polices
   // D'un seul tenant, l'espacement réglé dans le PDF : tracé lettre à lettre, le
   // mot ne se cherchait plus et un lecteur d'écran l'épelait.
   page.pushOperators(pushGraphicsState(), setCharacterSpacing(1.3));
-  page.drawText(papier(texte.toUpperCase()), { x, y, size: 7.5, font: p.gras, color: OR });
+  page.drawText(texteDuPapier(texte.toUpperCase()), { x, y, size: 7.5, font: p.gras, color: OR });
   page.pushOperators(popGraphicsState());
   return y - 14;
 }
@@ -179,23 +177,23 @@ function legendeSous(page: PDFPage, texte: string, centre: number, y: number, la
 async function pageDeGarde(doc: PDFDocument, d: DonneesPdfDuPlan, p: Polices) {
   const page = doc.addPage([A4.largeur, A4.hauteur]);
   let y = A4.hauteur - MARGE;
-  page.drawText(papier(d.entreprise), { x: MARGE, y: y - 11, size: 11, font: p.gras, color: ENCRE });
-  page.drawText(papier(d.dossier), { x: MARGE, y: y - 26, size: 9.5, font: p.texte, color: ETIQUETTE });
-  const titre = papier("Plan d’arrosage");
+  page.drawText(texteDuPapier(d.entreprise), { x: MARGE, y: y - 11, size: 11, font: p.gras, color: ENCRE });
+  page.drawText(texteDuPapier(d.dossier), { x: MARGE, y: y - 26, size: 9.5, font: p.texte, color: ETIQUETTE });
+  const titre = texteDuPapier("Plan d’arrosage");
   page.drawText(titre, { x: A4.largeur - MARGE - p.titres.widthOfTextAtSize(titre, 24), y: y - 20, size: 24, font: p.titres, color: ENCRE });
-  const date = papier(d.date);
+  const date = texteDuPapier(d.date);
   page.drawText(date, { x: A4.largeur - MARGE - p.texte.widthOfTextAtSize(date, 9.5), y: y - 36, size: 9.5, font: p.texte, color: ETIQUETTE });
   y -= 48;
   page.drawLine({ start: { x: MARGE, y }, end: { x: A4.largeur - MARGE, y }, thickness: 0.6, color: FILET.couleur, opacity: FILET.opacite });
   y -= 22;
-  page.drawText(papier(d.resume), { x: MARGE, y, size: 10.5, font: p.texte, color: ENCRE });
+  page.drawText(texteDuPapier(d.resume), { x: MARGE, y, size: 10.5, font: p.texte, color: ENCRE });
   y -= 30;
   y = rubrique(page, "Lire les plans", MARGE, y, p);
   for (const l of d.legende) {
     tracerSvg(page, l.symbole, { gauche: MARGE + 2, haut: y + 9, largeur: 10, hauteur: 10 }, p);
     let x = MARGE + 20;
     for (const s of l.texte) {
-      const t = papier(s.texte);
+      const t = texteDuPapier(s.texte);
       const police = s.gras ? p.gras : p.texte;
       page.drawText(t, { x, y, size: 9.5, font: police, color: ENCRE });
       x += police.widthOfTextAtSize(t, 9.5);
@@ -254,7 +252,7 @@ async function ecrireLaListe(page: PDFPage, photos: Photos, lignes: LigneListe[]
     if (l.numero !== undefined) pastille(page, l.numero, x + 5, milieu, 5, p);
     if (avecPhoto) await vignette(page, photos, { photo: l.photo ?? null, pied: null, retiree: l.retiree }, x + RETRAIT - 2, milieu + PHOTO_DE_LIGNE / 2, PHOTO_DE_LIGNE, null);
     const xq = x + retraitDe(l);
-    if (l.quantite) page.drawText(papier(l.quantite), { x: xq, y, size: 9.5, font: p.gras, color: OR_TEXTE });
+    if (l.quantite) page.drawText(texteDuPapier(l.quantite), { x: xq, y, size: 9.5, font: p.gras, color: OR_TEXTE });
     for (const morceau of couper(l.nom, p.texte, 9.5, largeur - retraitDe(l) - QUANTITE)) {
       const xn = xq + QUANTITE;
       page.drawText(morceau, { x: xn, y, size: 9.5, font: p.texte, color: l.retiree ? ETIQUETTE : ENCRE });
@@ -353,7 +351,7 @@ function numeroterLaPhoto(page: PDFPage, places: PlaceSurLaPhoto[], numeros: Map
 async function pageDeLaNourrice(doc: PDFDocument, n: NonNullable<DonneesPdfDuPlan["nourrice"]>, p: Polices, photos: Photos) {
   const page = doc.addPage([A4.largeur, A4.hauteur]);
   let y = rubrique(page, n.photos.length > 1 ? "Les nourrices" : "La nourrice", MARGE, A4.hauteur - MARGE - 8, p);
-  page.drawText(papier(n.titre), { x: MARGE, y: y - 12, size: 20, font: p.titres, color: ENCRE });
+  page.drawText(texteDuPapier(n.titre), { x: MARGE, y: y - 12, size: 20, font: p.titres, color: ENCRE });
   y -= 30;
   for (const l of couper(n.phrase, p.texte, 10, UTILE)) {
     page.drawText(l, { x: MARGE, y, size: 10, font: p.texte, color: ETIQUETTE });
@@ -570,7 +568,7 @@ async function pageDuReseau(doc: PDFDocument, r: ReseauDuPdf, p: Polices, photos
   const largeurTexte = UTILE;
   let y = haut;
   page.drawRectangle({ x: MARGE, y: y - 15, width: 9, height: 9, color: couleur });
-  page.drawText(papier(r.titre), { x: MARGE + 15, y: y - 17, size: 20, font: p.titres, color: ENCRE });
+  page.drawText(texteDuPapier(r.titre), { x: MARGE + 15, y: y - 17, size: 20, font: p.titres, color: ENCRE });
   y -= 32;
   for (const zone of r.zones) {
     for (const l of couper(zone, p.texte, 10, largeurTexte)) {
@@ -581,7 +579,7 @@ async function pageDuReseau(doc: PDFDocument, r: ReseauDuPdf, p: Polices, photos
   y -= 4;
   for (const l of r.lignes) {
     const xTexte = MARGE + (l.quantite ? 34 : 0);
-    if (l.quantite) page.drawText(papier(l.quantite), { x: MARGE, y, size: 9.5, font: p.gras, color: OR_TEXTE });
+    if (l.quantite) page.drawText(texteDuPapier(l.quantite), { x: MARGE, y, size: 9.5, font: p.gras, color: OR_TEXTE });
     for (const morceau of couper(l.texte, p.texte, 9.5, largeurTexte - (xTexte - MARGE))) {
       page.drawText(morceau, { x: xTexte, y, size: 9.5, font: p.texte, color: ENCRE });
       y -= 12.5;
@@ -591,7 +589,7 @@ async function pageDuReseau(doc: PDFDocument, r: ReseauDuPdf, p: Polices, photos
   y -= 4;
   await vignette(page, photos, r.tuyau.poste, MARGE, y + 6, 22, null);
   pastillesDuCoin(page, numerosDuPoste(r, r.tuyau.poste), MARGE + 22, y + 6, 22, p);
-  page.drawText(papier(r.tuyau.texte), { x: MARGE + 28, y: y - 9, size: 9, font: p.texte, color: ETIQUETTE });
+  page.drawText(texteDuPapier(r.tuyau.texte), { x: MARGE + 28, y: y - 9, size: 9, font: p.texte, color: ETIQUETTE });
   y -= 22;
 
   // En bas : une tête, de bas en haut. Posée d'abord, pour savoir ce qu'il reste au milieu.
@@ -702,7 +700,7 @@ function pagesDeLaListe(doc: PDFDocument, d: DonneesPdfDuPlan, p: Polices) {
   };
   const titreGroupe = (t: string) => {
     y -= 6;
-    page.drawText(papier(t), { x: MARGE, y, size: 13, font: p.titres, color: ENCRE });
+    page.drawText(texteDuPapier(t), { x: MARGE, y, size: 13, font: p.titres, color: ENCRE });
     y -= 10;
   };
   for (const g of d.groupes) {
@@ -714,7 +712,7 @@ function pagesDeLaListe(doc: PDFDocument, d: DonneesPdfDuPlan, p: Polices) {
       if (y - hauteur < BAS) suite(g.titre);
       page.drawLine({ start: { x: MARGE, y }, end: { x: A4.largeur - MARGE, y }, thickness: 0.5, color: FILET.couleur, opacity: FILET.opacite });
       y -= 13;
-      page.drawText(papier(l.quantite), { x: MARGE, y, size: 10, font: p.gras, color: OR_TEXTE });
+      page.drawText(texteDuPapier(l.quantite), { x: MARGE, y, size: 10, font: p.gras, color: OR_TEXTE });
       morceaux.forEach((m, i) => page.drawText(m, { x: MARGE + 70, y: y - i * 13, size: 10, font: p.texte, color: ENCRE }));
       y -= (morceaux.length - 1) * 13 + 7;
     }
@@ -737,7 +735,7 @@ async function polices(doc: PDFDocument): Promise<Polices> {
 
 export async function composerLePdfDuPlan(d: DonneesPdfDuPlan): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(papier(`Plan d’arrosage, ${d.dossier}`));
+  doc.setTitle(texteDuPapier(`Plan d’arrosage, ${d.dossier}`));
   doc.setProducer("Cause");
   const p = await polices(doc);
   const photos = new Photos(doc);

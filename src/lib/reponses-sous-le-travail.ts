@@ -1,5 +1,6 @@
 import { mesureLisible } from "./questions-chiffrage";
 import { lireCaracteristiques } from "./prestation-structuree";
+import { enCapitale } from "./capitale";
 
 /**
  * ─── SES RÉPONSES À LA GRILLE, SOUS LE TRAVAIL DU DEVIS ─────────────────────
@@ -46,7 +47,7 @@ export function reponsesDuTravail(p: Pick<PrestationRepondue, "methodeLibelle" |
   ].filter((m) => m !== "");
   if (morceaux.length === 0) return null;
   const phrase = morceaux.join(", ");
-  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+  return enCapitale(phrase);
 }
 
 /**

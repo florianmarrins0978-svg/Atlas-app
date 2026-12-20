@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreAccorde } from "@/lib/accord";
 import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { colors, font, libelleCaps, surPlein } from "@/lib/design-tokens";
@@ -172,7 +173,7 @@ export default function DepuisUnDevis() {
               Les pièces
             </h2>
             <p className="mt-[10px] text-[14.5px]">
-              {lu.connues.length + lu.inconnues.length} lignes lues, {lu.connues.length} reconnues.
+              {nombreAccorde(lu.connues.length + lu.inconnues.length, "ligne lue", "lignes lues")}, {nombreAccorde(lu.connues.length, "reconnue", "reconnues")}.
             </p>
             {lu.inconnues.length > 0 && (
               <>

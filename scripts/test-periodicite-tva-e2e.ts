@@ -126,7 +126,7 @@ async function main() {
     // mettre, « 3e trimestre » ne disant pas à qui cherche une facture d'août
     // que c'est là qu'il faut regarder. Le contrôle ne doit donc pas ancrer la
     // fin de la chaîne.
-    assert.equal(await page.getByRole("button", { name: /^\d(er|e) trimestre/ }).count(), 4);
+    assert.equal(await page.getByRole("button", { name: /^\d(ᵉʳ|ᵉ) trimestre/ }).count(), 4);
     assert.equal(await page.getByRole("button", { name: "Janvier", exact: true }).count(), 0);
   });
 
@@ -165,13 +165,13 @@ async function main() {
 
   await test("Le calendrier emmène vraiment où l'on touche, sans passer par les flèches", async () => {
     await page.getByRole("button", { name: "Année précédente" }).click();
-    await page.getByRole("button", { name: /^1er trimestre/ }).click();
-    await page.waitForFunction(() => /1er trimestre/.test(document.querySelector("h1")?.textContent ?? ""), null, {
+    await page.getByRole("button", { name: /^1ᵉʳ trimestre/ }).click();
+    await page.waitForFunction(() => /1ᵉʳ trimestre/.test(document.querySelector("h1")?.textContent ?? ""), null, {
       timeout: 10_000,
     });
     const titre = (await page.locator("h1").first().textContent())?.trim() ?? "";
     const anneeAttendue = new Date().getUTCFullYear() - 1;
-    assert.equal(titre, `1er trimestre ${anneeAttendue}`, `arrivé sur « ${titre} »`);
+    assert.equal(titre, `1ᵉʳ trimestre ${anneeAttendue}`, `arrivé sur « ${titre} »`);
   });
 
   await test("Le réglage ramène l'écran au mois, et le calendrier avec", async () => {
@@ -197,7 +197,7 @@ async function main() {
     await page.goto(`${BASE}/termines/tva?annee=2026&t=12`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-atlas="montant-reste"]', { timeout: 30_000 });
     const titre = (await page.locator("h1").first().textContent())?.trim() ?? "";
-    assert.ok(/^[1-4](er|e) trimestre \d{4}$/.test(titre), `titre inattendu : « ${titre} »`);
+    assert.ok(/^[1-4](ᵉʳ|ᵉ) trimestre \d{4}$/.test(titre), `titre inattendu : « ${titre} »`);
     await choisir(page, "Tous les mois");
   });
 

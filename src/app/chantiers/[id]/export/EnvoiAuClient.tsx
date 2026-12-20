@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { unstable_isUnrecognizedActionError as actionInconnue } from "next/navigation";
 import { colors, font, smallCaps, texteSituation } from "@/lib/design-tokens";
-import { DUREES } from "@/lib/durees-chantier";
 import { PATRON_SANS_NOM } from "@/lib/equipes";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import ListeDesManques from "@/components/atlas/ListeDesManques";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import { CANAUX, parTelephone, type CanalClient } from "@/lib/canal-client";
-import { jourIso, jourLisible } from "@/lib/jour";
+import { jourIso, jourLisible, rangEcrit } from "@/lib/jour";
 import MoisCharge from "@/components/atlas/MoisCharge";
 import { useOccupation } from "@/components/atlas/useOccupation";
 import { ditCeQuiResteCeJour, equipesLibresCeJour } from "@/lib/planning-jour";
@@ -28,7 +27,7 @@ import {
   toucherUnJour,
   type EtatDesPropositions,
 } from "@/lib/propositions-de-jours";
-import { DUREE_PAR_DEFAUT_DEMI_JOURNEES, joursDuChantier } from "@/lib/disponibilites";
+import { DUREE_PAR_DEFAUT_DEMI_JOURNEES, joursDuChantier, libelleDureeCourt } from "@/lib/disponibilites";
 import { MOTIF_DEVIS_VIDE } from "@/lib/devis-envoyable";
 // La même règle que la flèche du devis : une seule adresse pour la fiche client.
 import { coordonneesDepuisLeDevis, libelleRetourDuDevis } from "@/lib/retour-du-devis";
@@ -98,8 +97,9 @@ const MESSAGES_BLOCAGE: Record<string, string> = {
   mentions_manquantes: "Il manque une mention obligatoire.",
 };
 
-/** Le rang d'un jour dans sa proposition — « 1er jour », « 2e jour ». */
-const rangDuJour = (i: number) => `${i + 1}${i === 0 ? "er" : "e"} jour`;
+/** Le rang d'un jour dans sa proposition — « 1ᵉʳ jour », « 2ᵉ jour ». */
+const rangDuJour = (i: number) => `${rangEcrit(i + 1)} jour`;
+const rangDeLaProposition = (p: number) => `${rangEcrit(p + 1, "feminin")} proposition`;
 
 /** Un état sans rien : ce que porte l'écran avant que la préparation réponde. */
 const AUCUNE_PROPOSITION: EtatDesPropositions = { propositions: [], secondeVoulue: false, active: 0 };
@@ -119,25 +119,6 @@ const LIBELLE_CANAL: Record<CanalClient, { titre: string; champ: string; exemple
   email: { titre: "Par e-mail", champ: "Adresse e-mail", exemple: "client@exemple.fr" },
   whatsapp: { titre: "Par WhatsApp", champ: "Numéro de téléphone", exemple: "06 12 34 56 78" },
 };
-
-/**
- * « 1 journée », « ½ journée » — le mot de la molette, pas une seconde
- * rédaction.
- *
- * La ligne repliée doit dire EXACTEMENT ce que la molette dirait une fois
- * ouverte : deux formulations de la même durée, et il croirait avoir changé
- * quelque chose en dépliant. La liste est celle de `durees-chantier.ts`, la
- * seule (`CLAUDE.md` §3).
- *
- * Le repli n'est proposé que sur une durée connue ; une valeur hors liste
- * retombe sur les demi-journées plutôt que sur du vide.
- */
-function libelleDuree(demiJournees: number): string {
-  return (
-    DUREES.find((d) => d.demiJournees === demiJournees)?.libelle ??
-    `${demiJournees} demi-journées`
-  );
-}
 
 type Props = {
   chantierId: string;
@@ -741,7 +722,7 @@ function Contenu({
                 style={{ borderBottom: `1px solid ${colors.lineSoft}` }}
               >
                 <span className="text-[15px]" style={{ color: colors.ink }}>
-                  {libelleDuree(preparation.dureeDemiJournees)}
+                  {libelleDureeCourt(preparation.dureeDemiJournees)}
                 </span>
                 <button
                   type="button"
@@ -848,7 +829,7 @@ function Contenu({
               style={{ color: colors.muted, marginBottom: 6 }}
             >
               {attendLaSeconde
-                ? "Touchez le premier jour de la 2e proposition"
+                ? `Touchez le premier jour de la ${rangDeLaProposition(1)}`
                 : joursParProposition === 1
                   ? "Proposez une ou deux dates"
                   : "Touchez le premier jour"}
@@ -950,7 +931,7 @@ function Contenu({
               sans repartir chercher sa case dans le mois.
 
               **Depuis le 18 septembre 2026, ce sont les JOURS DU CHANTIER**, un
-              par ligne et par proposition — « 1er jour », « 2e jour » — et non
+              par ligne et par proposition — « 1ᵉʳ jour », « 2ᵉ jour » — et non
               plus la seule date de départ : sa cliente lira exactement ceux-là.
               La phrase juste au-dessus est la seule de l'écran, et il l'a
               voulue là, sous le calendrier et en noir : sans elle il ne saurait
@@ -969,7 +950,7 @@ function Contenu({
                   <div key={p} className="flex flex-col gap-1.5" data-atlas={`proposition-${p + 1}`}>
                     {(etat.propositions.length > 1 || attendLaSeconde) && (
                       <p className={`${smallCaps} text-center`} style={{ color: seconde ? colors.orTexte : colors.muted, marginTop: p ? 6 : 0 }}>
-                        {seconde ? "2e proposition" : "1re proposition"}
+                        {rangDeLaProposition(p)}
                       </p>
                     )}
                     {[...proposition].sort().map((jour, i) => (

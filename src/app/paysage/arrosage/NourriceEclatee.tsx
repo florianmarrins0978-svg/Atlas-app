@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreAccorde } from "@/lib/accord";
 import { useCallback, useRef, useState, type PointerEvent as Pointeur } from "react";
 import { colors, font, libelleCaps } from "@/lib/design-tokens";
 import { OMBRE_VIGNETTE } from "./Vignette";
@@ -87,7 +88,7 @@ export default function NourriceEclatee({
   if (!parts) {
     return (
       <p className="mt-3 text-[14px]" style={{ color: colors.alert }}>
-        Aucune fiche de nourrice pour {voies.length} voies.
+        Aucune fiche de nourrice pour {nombreAccorde(voies.length, "voie", "voies")}.
       </p>
     );
   }

@@ -1,4 +1,5 @@
 import { CATALOGUE } from "./catalogue.js";
+import { jourIso, jourNumerique } from "../jour";
 import type { Dessin, ReseauDessine, Tete, ZoneDessinee } from "./plan-dessine";
 import { TE_COMPTEUR_32, piecesDuPlan, raccordsEn, type LigneCalcul } from "./pieces";
 import { photoDe } from "./photos";
@@ -605,6 +606,15 @@ export function messageAuFournisseur(groupes: Groupe[], materiel: LigneCalcul[],
 export function lienDuMail(adresse: string | null, corps: string): string {
   const a = encodeURIComponent((adresse ?? "").trim()).replace(/%40/g, "@");
   return `mailto:${a}?subject=${encodeURIComponent("Commande arrosage")}&body=${encodeURIComponent(corps)}`;
+}
+
+/**
+ * Ce que l'écran dit une fois la demande gardée chez le fournisseur. Deux
+ * écrans l'écrivaient chacun, la date par le navigateur, jusqu'au
+ * 20 décembre 2026.
+ */
+export function demandeEnregistreeChez(nom: string, maintenant: Date = new Date()): string {
+  return `Enregistrée chez ${nom}, dans Réglages, Demandes envoyées, le ${jourNumerique(jourIso(maintenant))}.`;
 }
 
 /**

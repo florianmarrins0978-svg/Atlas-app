@@ -8,6 +8,7 @@ import PrimaryButton from "@/components/atlas/PrimaryButton";
 import LigneRetirable from "@/components/atlas/LigneRetirable";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import { useJusquAuGesteSuivant } from "@/components/atlas/useCaseQuiRefuse";
 import {
   ajouterLignePrixAction,
   modifierLignePrixAction,
@@ -48,6 +49,10 @@ export default function PrixClient({
   const [propositionVisible, setPropositionVisible] = useState(!saisieManuelle);
   const [lignes, setLignes] = useState<Ligne[]>(initialLignes);
   const [validationEnCours, setValidationEnCours] = useState(false);
+  // Le geste qui quitte un montant refusé ne prépare pas le devis : touché
+  // avec « -50 » dans la case, « Préparer le devis » validait l'ancien prix
+  // dans le même geste (le 19 décembre 2026, `useJusquAuGesteSuivant`).
+  const apresUnMontantRefuse = useJusquAuGesteSuivant();
   const [erreurValidation, setErreurValidation] = useState<string | null>(null);
 
   // **Ce qu'il est en train de TAPER, séparé de ce qui est enregistré.**
@@ -90,7 +95,7 @@ export default function PrixClient({
     const frappe = saisies[ligne.id];
     if (frappe === undefined) return ligne.montant;
     if (frappe.trim() === "") return "0.00";
-    const lu = montantEcrivable(frappe);
+    const lu = montantEcrivable(frappe, "sur une ligne");
     return lu.ok ? lu.montant : ligne.montant;
   }
 
@@ -171,12 +176,19 @@ export default function PrixClient({
       return;
     }
 
-    const lu = montantEcrivable(texte);
+    const lu = montantEcrivable(texte, "sur une ligne");
     if (!lu.ok) {
-      // **On garde ce qu'il a tapé.** Reformater ou vider la case effacerait
-      // sous ses yeux le chiffre qu'il vient d'écrire, et il ne saurait plus
-      // ce qu'il corrige.
+      // **La case reprend ce que la ligne garde, et la phrase cite ce qu'il a
+      // tapé** — sa demande du 17 décembre 2026 : *« Un prix négatif doit
+      // être refusé et pas affiché »*. La case gardait « -50 » sous son refus
+      // (le choix du 4 septembre, pour qu'il sache ce qu'il corrige) : la
+      // phrase le lui dit désormais (« Un montant ne se tape pas en négatif :
+      // retirez plutôt la ligne avec sa croix. », la phrase du devis et de la
+      // facture depuis le 19 décembre 2026), et le devis comme la facture font
+      // de même.
       setRefusMontant((cur) => ({ ...cur, [id]: lu.raison }));
+      setSaisies((cur) => sans(cur, id));
+      apresUnMontantRefuse.armer();
       return;
     }
 
@@ -373,7 +385,11 @@ export default function PrixClient({
                         saisies[ligne.id] ??
                         (montantEstNul(ligne.montant) ? "" : enMontant(ligne.montant))
                       }
-                      onChange={(e) => setSaisies((cur) => ({ ...cur, [ligne.id]: e.target.value }))}
+                      onFocus={apresUnMontantRefuse.lever}
+                      onChange={(e) => {
+                        apresUnMontantRefuse.lever();
+                        setSaisies((cur) => ({ ...cur, [ligne.id]: e.target.value }));
+                      }}
                       onBlur={(e) => persisterMontant(ligne.id, e.currentTarget.value)}
                       className={`w-[108px] flex-shrink-0 border-0 px-3 py-3 text-right outline-none ${classePlage}`}
                       style={{ ...plage, fontVariantNumeric: "tabular-nums" }}
@@ -443,7 +459,7 @@ export default function PrixClient({
               )}
             </div>
           )}
-          <PrimaryButton onClick={valider} disabled={validationEnCours || !verdict.possible}>
+          <PrimaryButton onClick={valider} disabled={validationEnCours || !verdict.possible || apresUnMontantRefuse.actif}>
             {validationEnCours ? "Validation…" : "Préparer le devis"}
           </PrimaryButton>
           {erreurValidation && (

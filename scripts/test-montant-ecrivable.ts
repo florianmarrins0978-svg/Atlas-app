@@ -30,16 +30,24 @@ function essai(nom: string, fn: () => void) {
   }
 }
 
-const refuse = (brut: unknown, quoi: string) => {
-  const r = montantEcrivable(brut);
+/**
+ * **Ce que le modèle rend arrive en TEXTE** : l'assistant le passe par
+ * `String(donnees.montant ?? "").trim()` avant de le lire
+ * (`informations/actions.ts`). Un `NaN` ou un infini y arrivent donc écrits
+ * « NaN » et « Infinity », et c'est cette écriture qui doit être refusée ; la
+ * lecture d'un `number`, que plus aucun appelant n'empruntait, est partie avec
+ * sa suite (la revue des oublis du 19 décembre 2026).
+ */
+const refuse = (brut: string, quoi: string) => {
+  const r = montantEcrivable(brut, "dans une case");
   assert.equal(r.ok, false, `${quoi} : ACCEPTÉ alors qu'il devait être refusé`);
   // Le refus doit dire quelque chose : « impossible » tout court renverrait
   // chercher au mauvais endroit.
   if (!r.ok) assert.ok(r.raison.length > 10, `${quoi} : le refus n'explique rien`);
 };
 
-const accepte = (brut: unknown, attendu: string) => {
-  const r = montantEcrivable(brut);
+const accepte = (brut: string, attendu: string) => {
+  const r = montantEcrivable(brut, "dans une case");
   assert.equal(r.ok, true, `${JSON.stringify(brut)} : refusé alors qu'il est légitime`);
   if (r.ok) assert.equal(r.montant, attendu, `${JSON.stringify(brut)} rendu « ${r.montant} »`);
 };
@@ -53,8 +61,8 @@ essai("les montants ordinaires passent, dans les écritures du patron", () => {
   accepte("1234,50", "1234.50");
   // L'espace des milliers et l'euro collé : c'est ainsi qu'un artisan écrit.
   accepte("1 234,50 €", "1234.50");
-  accepte(0, "0.00");
-  accepte(38.5, "38.50");
+  accepte("0", "0.00");
+  accepte("38.5", "38.50");
 });
 
 essai("UN GROS CHANTIER PASSE — aucun plafond métier n'est inventé", () => {
@@ -65,28 +73,28 @@ essai("UN GROS CHANTIER PASSE — aucun plafond métier n'est inventé", () => {
 });
 
 essai("la limite exacte de la colonne passe encore", () => {
-  accepte(MONTANT_MAXIMAL, "99999999.99");
+  accepte(String(MONTANT_MAXIMAL), "99999999.99");
 });
 
 // ─── CE QUI DOIT ÊTRE REFUSÉ ───────────────────────────────────────────────
 essai("NaN est refusé — et c'est le cas qui échapperait à une simple comparaison", () => {
-  // `NaN > MAX` est FAUX, `NaN < 0` aussi : sans `Number.isFinite`, il
-  // traverserait les deux bornes et arriverait en base.
-  refuse(Number.NaN, "NaN");
+  // `NaN > MAX` est FAUX, `NaN < 0` aussi : lu par `Number()`, il traverserait
+  // les deux bornes et arriverait en base.
+  refuse(String(Number.NaN), "NaN");
 });
 
 essai("l'infini est refusé, dans les deux sens", () => {
-  refuse(Number.POSITIVE_INFINITY, "Infinity");
-  refuse(Number.NEGATIVE_INFINITY, "-Infinity");
+  refuse(String(Number.POSITIVE_INFINITY), "Infinity");
+  refuse(String(Number.NEGATIVE_INFINITY), "-Infinity");
 });
 
 essai("le négatif est refusé, et le refus le DIT", () => {
-  refuse(-1, "-1");
+  refuse("-1", "-1");
   refuse("-250,00", "« -250,00 »");
 });
 
 essai("au-delà de ce que la colonne porte, refusé", () => {
-  refuse(MONTANT_MAXIMAL + 0.01, "un centime de trop");
+  refuse(String(MONTANT_MAXIMAL + 0.01), "un centime de trop");
   refuse("999999999999", "douze chiffres");
 });
 
@@ -95,7 +103,7 @@ essai("plus de deux décimales : refusé plutôt que tronqué en silence", () =>
   // entre ce qui est proposé et ce qui est écrit est exactement ce que ce lot
   // corrige ailleurs.
   refuse("12.345", "trois décimales");
-  refuse(12.345, "trois décimales, en nombre");
+  refuse("12,500", "trois décimales, la dernière nulle");
 });
 
 essai("les écritures ambiguës que Number() accepterait sont refusées", () => {
@@ -109,15 +117,6 @@ essai("les écritures ambiguës que Number() accepterait sont refusées", () => 
   refuse("douze euros", "du texte");
   refuse("", "la chaîne vide");
   refuse("   ", "des espaces seuls");
-});
-
-essai("ce qui n'est ni nombre ni chaîne est refusé", () => {
-  // Le modèle rend du JSON : un objet ou un tableau peut arriver là.
-  refuse(null, "null");
-  refuse(undefined, "undefined");
-  refuse({ montant: 45 }, "un objet");
-  refuse([45], "un tableau");
-  refuse(true, "un booléen");
 });
 
 console.log("");

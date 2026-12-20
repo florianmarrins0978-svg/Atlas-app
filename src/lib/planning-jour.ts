@@ -417,24 +417,6 @@ export function ficheOuverteDOffice<C extends { id: string }>(
 }
 
 /**
- * Un jour écrit « 2026-08-31 », et rien d'autre.
- *
- * **Écrit ici, avec le reste de la règle du planning.** L'agent conversationnel
- * peut proposer une date (sa demande du 26 août 2026) : sans ce contrôle, un
- * « lundi prochain » mal traduit deviendrait une chaîne quelconque écrite en
- * base, et le chantier disparaîtrait du calendrier sans qu'on sache pourquoi.
- *
- * **Il refuse aussi un jour qui n'existe pas** — le 31 février s'écrit
- * parfaitement sur dix caractères. `Date` le décale au 3 mars ; on compare donc
- * ce qu'elle rend à ce qu'on lui a donné.
- */
-export function estUnJourValide(jour: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return false;
-  const d = new Date(`${jour}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === jour;
-}
-
-/**
  * « matin » ou « apres_midi » — les deux seuls départs possibles.
  *
  * **Ils portent les mots de la BASE, et c'est le lot du 10 septembre 2026 qui
@@ -459,33 +441,6 @@ export function estUnDemiValide(demi: string): demi is Demi {
  * Au-delà de deux demi-journées, le chantier dure plus d'une journée et l'écrire
  * « journée » serait faux : on dit alors combien de jours.
  */
-/**
- * COMBIEN DE TEMPS PREND CE CHANTIER — et non pas à quelle heure il commence.
- *
- * **Sa demande du 22 août 2026**, capture à l'appui : *« à la place de "matin",
- * je pense qu'il doit y avoir écrit la durée du chantier [...] parce que ce
- * n'est pas clair quand il y a marqué le matin et l'après-midi »*. Éprouvée sur
- * la planche 86, puis retenue le jour même — *« c'est exactement ce que je
- * veux »*.
- *
- * **Elle compte la DURÉE du chantier, jamais les demi-journées visibles ce
- * jour-là.** Un chantier de trois jours n'occupe que deux demi-journées sur la
- * journée qu'on regarde : compter ce qu'on voit lui ferait annoncer « une
- * journée », c'est-à-dire exactement le malentendu qu'il demande de faire
- * disparaître. La première version de la planche tombait dans ce piège.
- *
- * Trois demi-journées valent « une journée et demie » : arrondir à deux jours
- * ferait réserver une journée qu'on n'a pas vendue, et l'arrondir à une la
- * ferait perdre.
- */
-export function ditLaDuree(duree: number): string {
-  if (duree <= 1) return "une demi-journée";
-  if (duree === 2) return "une journée";
-  if (duree === 3) return "une journée et demie";
-  if (duree % 2 === 1) return `${Math.floor(duree / 2)} jours et demi`;
-  return `${duree / 2} jours`;
-}
-
 export function ditLeQuand(moment: Demi, duree: number): string {
   if (duree > 2) {
     const jours = Math.ceil(duree / 2);

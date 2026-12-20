@@ -23,7 +23,7 @@ import {
   typographieDe,
   type Allure,
 } from "@/lib/allure-documents";
-import fontkit from "@pdf-lib/fontkit";
+import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { logger } from "@/server/logger";
@@ -33,9 +33,6 @@ import { lignesChorus } from "@/lib/facture-publique";
 import {
   libelleReduction,
   recoitLaRemise,
-  lignesParBloc,
-  tauxLisible,
-  totauxAvecReduction,
   TITRE_TRAVAUX_SUPPLEMENTAIRES,
 } from "@/lib/reduction-devis";
 import type { PositionMentionsLegales } from "@/lib/mentions-legales";
@@ -101,7 +98,7 @@ function couleurHexa(hexa: string): RGB {
 // et là seulement.
 const PALETTE = {
   encre: couleursDocument.encre,
-  titrePartie: couleursDocument.accent, // « ÉMETTEUR » / « CLIENT »
+  titrePartie: couleursDocument.accent, // « CLIENT », « LIEU DES TRAVAUX »
   traitClair: "#e2ded3", // --paper-warm — un filet, pas une écriture
   papier: couleursDocument.papier, // le devis n'est pas sur du blanc
 } as const;
@@ -242,21 +239,26 @@ function formatMontant(v: string, devise: string): string {
   const chiffres = signe ? entiere.slice(1) : entiere;
   // Espace insécable (U+00A0) et non fine (U+202F) comme séparateur : la fine
   // n'existe pas dans l'encodage WinAnsi des polices standard d'un PDF, et
-  // pdf-lib refuse alors d'écrire la ligne entière.
+  // pdf-lib l'écrirait « ? » au milieu du montant (il refusait la ligne entière
+  // avant sa reprise, `ARCHITECTURE.md` §725).
   const groupe = chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   return `${signe}${groupe},${decimales}\u00a0${SYMBOLES[devise] ?? devise}`;
 }
 
 /**
- * **Le seul texte qui touche le papier.** Rien n'est écrit ni mesuré sans
- * être passé par là — c'est ce qui empêche un caractère de bloquer un envoi.
+ * **Le seul texte qui touche le papier.** Rien n'est écrit sans être passé
+ * par là : c'est ce qui empêchait un caractère de bloquer un envoi, et ce qui
+ * l'empêche, depuis la reprise de pdf-lib (`ARCHITECTURE.md` §725), de sortir
+ * « ? » à la place de sa lettre. Deux mesures y échappent encore, celle
+ * d'`ecrireCentre` et celle de la phrase de la signature (`TODO.md`).
  *
  * Le 7 septembre 2026, un devis juste refusait de partir sur
  * « WinAnsi cannot encode … » — le signe de diamètre —, et c'était la
  * TROISIÈME fois qu'un caractère arrêtait tout. `src/lib/texte-pdf.ts` dit
  * pourquoi la réparation vit là, et pas une rustine de plus au cas par cas.
  *
- * **Mesurer échoue autant qu'écrire** : `widthOfTextAtSize` encode lui aussi.
+ * **Mesurer se trompe autant qu'écrire** : `widthOfTextAtSize` encode lui
+ * aussi, et mesure le « ? » au lieu de la lettre.
  * D'où l'assainissement AVANT toute mesure — `ecrireADroite` et
  * `ecrireEspaceADroite` calculent leur retrait sur le texte, et poser le
  * garde seulement au moment d'écrire n'aurait rien empêché.
@@ -960,7 +962,7 @@ async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: Po
   if (deja) return place.gras ? deja.gras : deja.normal;
   try {
     const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${place.gras ? 700 : 400}.ttf`));
-    // `subset: false` : le découpeur de `pdf-lib` perd des caractères en silence (`policesDu`).
+    // `subset: false` : le découpeur du fontkit perd des caractères en silence (`policesDu`).
     return await ctx.pdfDoc.embedFont(octets, { subset: false });
   } catch (err) {
     logger.error("Police du texte de l'en-tête introuvable, écrit dans celle du document", {
@@ -1052,11 +1054,13 @@ function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
  * ferait un document à deux mains, ce qui est pire que pas de choix du tout.
  *
  * **LES FICHIERS SONT DÉJÀ RÉDUITS, ET LE PDF LES EMBARQUE ENTIERS.** C'est
- * l'inverse de ce qu'on écrit d'ordinaire, et ça a été payé : `pdf-lib`
- * découpe lui-même la police quand on lui passe `subset: true`, et **son
- * découpeur ment**. Sur EB Garamond, un devis complet ne sortait plus que
+ * l'inverse de ce qu'on écrit d'ordinaire, et ça a été payé : le fontkit que
+ * `pdf-lib` emploie découpe la police quand on lui passe `subset: true`, et
+ * **son découpeur ment**. Sur EB Garamond, un devis complet ne sortait plus que
  * « e e e Roc e e » — pas d'erreur, pas de journal : les caractères ne
  * s'imprimaient simplement pas. Un devis muet part quand même chez le client.
+ * Celui de la reprise (`@cantoo/fontkit`, `ARCHITECTURE.md` §725) ment encore :
+ * sur Arvo, la phrase s'arrête au milieu.
  *
  * Les fichiers de `polices/` ont donc été réduits une fois pour toutes au
  * latin dont ses documents ont besoin (`polices/LISEZ-MOI.md` donne la
@@ -1093,7 +1097,7 @@ async function policesDu(
       readFile(path.join(dossier, choisie.fichiers.gras)),
     ]);
     const [police, policeGrasse] = await Promise.all([
-      // `subset: false` : voir plus haut — le découpeur de `pdf-lib` perd des
+      // `subset: false` : voir plus haut — le découpeur du fontkit perd des
       // caractères en silence, et Archivo Narrow le fait carrément tomber.
       pdfDoc.embedFont(normal, { subset: false }),
       pdfDoc.embedFont(gras, { subset: false }),
@@ -1312,8 +1316,9 @@ export type OptionsDocument = {
   /** Le titre qu'il a donné, en italique sous DEVIS ou FACTURE. Vide : rien. */
   titreLibre?: string | null;
   /**
-   * Sous le Total TTC. `doux` : l'acompte, en gris ; `grand` : le reste à
-   * régler ou le net à payer, dans la fonte du Total TTC, montant en gras.
+   * Sous le Total TTC. `doux` : l'acompte, à l'encre en plus petit (le gris
+   * est parti le 17 septembre 2026, §378) ; `grand` : le reste à régler ou le
+   * net à payer, dans la fonte du Total TTC, montant en gras.
    */
   apresTotal?: { libelle: string; montant: string; style?: "doux" | "grand" }[];
   /**
@@ -2027,20 +2032,29 @@ async function composerUneFois(
   // centime résiduel (`CLAUDE.md` §3).
   const parTaux = options.sansTva ? [] : papier.parTaux;
 
-  const apresTotal = options.apresTotal ?? [];
+  const gaucheTotaux = DROITE - 220;
+  // Sous le total, un libellé se plie entre la gauche des totaux et son
+  // montant, comme une description dans sa colonne (8 décembre 2026) : le mot
+  // d'un quatrième acompte, jusqu'à 60 caractères (20 décembre 2026), ou ce
+  // qu'il écrit à un règlement passaient sous le montant, puis hors de la page.
+  const styleDoux: Style = { taille: 9, couleur: ctx.teintes.etiquette };
+  const apresTotal = (options.apresTotal ?? []).map((ligne) => {
+    if (ligne.style === "grand") return { ...ligne, plie: [ligne.libelle] };
+    const largeurDuMontant = ctx.sans.widthOfTextAtSize(surLePapier(formatMontant(ligne.montant, data.devise)), 9);
+    return { ...ligne, plie: enLignes(ligne.libelle, ctx.sans, 9, DROITE - largeurDuMontant - 12 - gaucheTotaux) };
+  });
   const sousLeTotalHt = options.sousLeTotalHt ?? [];
   const hauteurBloc =
     (avecRemise ? 74 + 32 : 74) +
     (parTaux.length - 1) * 16 +
     sousLeTotalHt.length * 16 +
-    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16), 0) +
+    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16 + (l.plie.length - 1) * 11), 0) +
     (options.tampon ? 26 : 0);
   sauterSiDemande("totaux");
   espacerSiDemande("totaux", hauteurBloc);
   place(hauteurBloc);
   const yDebutTotaux = y;
   y -= 6;
-  const gaucheTotaux = DROITE - 220;
   const yHautTotaux = y;
 
   // La ligne « Total HT », brute ou nette : c'est le premier total écrit, en
@@ -2064,7 +2078,8 @@ async function composerUneFois(
     // La remise en or : ce qui est consenti se LIT.
     ecrire(ctx, libelleRemise!, gaucheTotaux, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
     // **Le trait d'union, jamais le « moins » typographique (U+2212)** : WinAnsi
-    // ne le connaît pas, et c'est TOUT le devis qui ne se générerait plus.
+    // ne le connaît pas, et la remise sortirait « ? » (avant la reprise de
+    // pdf-lib, `ARCHITECTURE.md` §725, c'était TOUT le devis qui ne se générait plus).
     ecrireADroite(ctx, `- ${formatMontant(data.reductionMontant!, data.devise)}`, DROITE, y, { taille: 9.5, couleur: ctx.teintes.titrePartie });
     y -= 16;
 
@@ -2095,8 +2110,9 @@ async function composerUneFois(
     police: ctx.serifGras,
   });
 
-  // Sous le total : les acomptes en gris, puis le reste à régler ou le net à
-  // payer dans la fonte du Total TTC — sa planche du 14 septembre 2026.
+  // Sous le total : les acomptes en plus petit, à l'encre comme tout le papier
+  // (§378), puis le reste à régler ou le net à payer dans la fonte du Total
+  // TTC — sa planche du 14 septembre 2026.
   if (apresTotal.length) {
     y -= 20;
     for (const ligne of apresTotal) {
@@ -2106,10 +2122,11 @@ async function composerUneFois(
         ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, { taille: 13, police: ctx.serifGras });
         y -= 18;
       } else {
-        const style: Style = { taille: 9, couleur: ctx.teintes.etiquette };
-        ecrire(ctx, ligne.libelle, gaucheTotaux, y, style);
-        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, style);
-        y -= 16;
+        const [premier, ...suite] = ligne.plie;
+        ecrire(ctx, premier, gaucheTotaux, y, styleDoux);
+        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, styleDoux);
+        suite.forEach((morceau, i) => ecrire(ctx, morceau, gaucheTotaux, y - (i + 1) * 11, styleDoux));
+        y -= 16 + suite.length * 11;
       }
     }
     y -= 6;
@@ -2360,13 +2377,13 @@ async function composerUneFois(
     if (signature) {
       // Le trait garde ses proportions et tient dans le cadre, à quatre points
       // du bord : déformé, ce ne serait plus sa signature.
-      const image = await ctx.pdfDoc.embedPng(signature.png);
-      const echelle = Math.min((largeurSignature - 8) / image.width, (50 - 8) / image.height);
-      const largeur = image.width * echelle;
-      const hauteur = image.height * echelle;
+      const image = await embarquerImage(ctx.pdfDoc, signature.png, "image/png");
+      const echelle = Math.min((largeurSignature - 8) / image.largeur, (50 - 8) / image.hauteur);
+      const largeur = image.largeur * echelle;
+      const hauteur = image.hauteur * echelle;
       const x = gaucheSignature + (largeurSignature - largeur) / 2;
       const yImage = yPied - 24 + (50 - hauteur) / 2;
-      ctx.page.drawImage(image, { x, y: yImage, width: largeur, height: hauteur });
+      dessinerImage(ctx.page, image, { x, y: yImage, largeur, hauteur });
       ctx.trace.signatures.push({ page: ctx.numeroPage, x, y: yImage, largeur, hauteur });
     }
   }

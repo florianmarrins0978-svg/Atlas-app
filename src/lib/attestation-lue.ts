@@ -1,3 +1,5 @@
+import { estUnJourValide, jourDeLettre } from "./jour";
+
 /**
  * CE QUE L'IA A LU SUR L'ATTESTATION DÉPOSÉE — sa demande du 7 octobre 2026,
  * après y avoir déposé une photo quelconque et l'avoir vue acceptée : *« je
@@ -47,10 +49,7 @@ export function lireReponseAttestation(texte: string): AttestationLue | null {
   const date = chaine(brut.fin_validite);
   // Une date doit avoir la forme ET exister : « 2026-02-31 » se refuse, sans
   // quoi elle annoncerait une expiration qui n'est écrite nulle part.
-  const dateValide =
-    date !== null && /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date
-      ? date
-      : null;
+  const dateValide = date !== null && estUnJourValide(date) ? date : null;
   return {
     estAttestationDecennale: brut.est_attestation_decennale,
     assureur: chaine(brut.assureur),
@@ -66,14 +65,6 @@ const normal = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-
-const enToutesLettres = (jour: string) =>
-  new Date(`${jour}T00:00:00Z`).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 
 /**
  * Ce que la lecture invite à vérifier, en phrases pour l'écran. Vide : rien à
@@ -95,7 +86,7 @@ export function remarquesSurLAttestation(
   if (lue.finValidite !== null && lue.finValidite < jour) {
     r.push({
       cle: "decennale-attestation-expiree",
-      libelle: `Votre attestation décennale a expiré le ${enToutesLettres(lue.finValidite)}`,
+      libelle: `Votre attestation décennale a expiré le ${jourDeLettre(lue.finValidite)}`,
     });
   }
   const saisi = normal(assureurSaisi ?? "");

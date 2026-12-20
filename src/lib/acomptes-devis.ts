@@ -38,8 +38,11 @@ import { tauxLisible } from "./reduction-devis";
  * une seconde implémentation, donc un jour deux résultats (`CLAUDE.md` §3).
  */
 
-/** Ce que porte un acompte en base : son rang, et son taux CUMULÉ. */
-export type AcompteDevis = { rang: number; tauxCumule: string };
+/**
+ * Ce que porte un acompte en base : son rang, son taux CUMULÉ, et le moment
+ * qu'il a écrit lui-même quand il en a écrit un (`momentAcompte`).
+ */
+export type AcompteDevis = { rang: number; tauxCumule: string; moment?: string | null };
 
 /**
  * Le moment de chaque acompte, dans l'ordre où ils tombent.
@@ -50,8 +53,28 @@ export type AcompteDevis = { rang: number; tauxCumule: string };
  */
 export const MOMENTS_ACOMPTE = ["à la signature", "à mi-parcours", "à l'avancement"] as const;
 
-/** Au plus autant d'acomptes qu'il y a de moments : on n'invente pas de mot. */
-export const ACOMPTES_MAX = MOMENTS_ACOMPTE.length;
+/**
+ * **Au-delà du troisième, le mot est le sien** : sa réponse du 20 décembre
+ * 2026 sur la planche « Terminés et le quatrième » (`appli/soignee/
+ * acomptes-termines-et-quatrieme.html`), *« La B »*, après *« aucune limite
+ * d'acompte »* (19 décembre). Les trois moments ne nomment pas un quatrième,
+ * et on n'invente pas de mot : il écrit le sien (« à la pose des fenêtres »).
+ */
+export function acompteDemandeSonMot(rang: number): boolean {
+  return rang > MOMENTS_ACOMPTE.length;
+}
+
+/** Son mot, tel qu'il le tape : la colonne en garde 60 signes au plus (migration 0239). */
+export const MOMENT_ECRIT_MAX = 60;
+
+/** Ce que l'écran et le dépôt disent quand son mot manque : il n'y en a pas d'office. */
+export const REFUS_DU_MOMENT = "Écrivez quand il est versé, par exemple « à la pose des fenêtres ».";
+
+/** Son mot lu : les espaces resserrés ; vide ou trop long, ce n'est pas un mot. */
+export function momentEcritLu(saisie: string | null | undefined): string | null {
+  const propre = String(saisie ?? "").replace(/\s+/g, " ").trim();
+  return propre.length > 0 && propre.length <= MOMENT_ECRIT_MAX ? propre : null;
+}
 
 /**
  * Ses valeurs d'office, cumulées. Le premier vient des Réglages (`null` ici) ;
@@ -59,8 +82,15 @@ export const ACOMPTES_MAX = MOMENTS_ACOMPTE.length;
  */
 export const TAUX_CUMULES_D_OFFICE: readonly (string | null)[] = [null, "50", "75"];
 
-export function momentAcompte(rang: number): string {
-  return MOMENTS_ACOMPTE[Math.min(Math.max(rang, 1), ACOMPTES_MAX) - 1];
+/**
+ * Le moment d'un acompte : le mot qu'il a écrit, sinon celui de son rang.
+ * **Son mot suit son acompte** : retirer un acompte d'avant fait remonter les
+ * suivants d'un rang (`ecrireAcomptes`), et le sien garde ce qu'il a écrit.
+ * Un rang au-delà du troisième sans mot, la base le refuse (migration 0239) ;
+ * l'aperçu des Réglages n'en a pas. Le rang borné rend la fonction totale.
+ */
+export function momentAcompte(rang: number, moment?: string | null): string {
+  return moment ?? MOMENTS_ACOMPTE[Math.min(Math.max(rang, 1), MOMENTS_ACOMPTE.length) - 1];
 }
 
 /**
@@ -107,6 +137,12 @@ export type EcheancierDevis = {
   reste: string;
   /** « Reste à régler après acompte », au pluriel dès le deuxième. */
   libelleReste: string;
+  /**
+   * Un solde tombe à la réception de la facture : le dernier taux cumulé
+   * n'atteint pas 100 %. Il se lit sur le TAUX, jamais sur le reste : l'aperçu
+   * des Réglages n'a pas de total, et un reste de 0,00 € y effaçait le solde.
+   */
+  soldeAReception: boolean;
 };
 
 /**
@@ -130,16 +166,18 @@ export function echeancierDevis(
     dejaVerse = cumuleEnEuros;
     return {
       rang: tries[i].rang,
-      moment: momentAcompte(tries[i].rang),
+      moment: momentAcompte(tries[i].rang, tries[i].moment),
       tauxCumule: tauxLisible(taux),
       montant: montant.toFixed(2),
     };
   });
   const reste = Decimal.max(0, ttc.minus(dejaVerse)).toFixed(2);
+  const dernierTaux = cumules.length ? cumules[cumules.length - 1] : "0";
   return {
     lignes,
     reste,
     libelleReste: `Reste à régler après acompte${lignes.length > 1 ? "s" : ""}`,
+    soldeAReception: new Decimal(dernierTaux).lessThan(100),
   };
 }
 
@@ -178,19 +216,40 @@ export function libelleLigneAcompte(ligne: LigneAcompte): string {
  */
 export function modeDeReglement(echeancier: EcheancierDevis): string | null {
   if (echeancier.lignes.length === 0) return null;
-  const solde = new Decimal(echeancier.reste).greaterThan(0);
   const etapes = echeancier.lignes.map((l) => `${l.tauxCumule} % ${l.moment}`);
-  return `Mode de règlement : ${etapes.join(", ")}${solde ? ", solde à réception de la facture" : ""}.`;
+  return `Mode de règlement : ${etapes.join(", ")}${echeancier.soldeAReception ? ", solde à réception de la facture" : ""}.`;
 }
 
 export function phrasesAcomptes(echeancier: EcheancierDevis): string[] {
   if (echeancier.lignes.length === 0) return [];
-  const solde = new Decimal(echeancier.reste).greaterThan(0);
   return [
     modeDeReglement(echeancier) as string,
     ...echeancier.lignes.map((l) => `Montant à régler ${l.moment} : ${enEuros(l.montant)}`),
-    ...(solde ? [`Solde restant à régler : ${enEuros(echeancier.reste)}`] : []),
+    ...(echeancier.soldeAReception ? [`Solde restant à régler : ${enEuros(echeancier.reste)}`] : []),
   ];
+}
+
+/**
+ * Les phrases du RÉGLAGE seul, quand le devis n'a pas d'échéancier à lui :
+ * l'aperçu des Réglages, un devis parti avant les acomptes posés, une facture
+ * née sans devis. **Ce sont celles de l'échéancier**, d'un acompte au taux du
+ * réglage : la phrase du réglage avait sa propre rédaction, et elle disait « à
+ * la commande » quand l'échéancier disait « à la signature », « 33.33 % » pour
+ * « 33,33 % », un acompte arrondi autrement (16 décembre 2026, sa décision :
+ * *« on garde à la signature »*).
+ *
+ * Sans total, le mode seul : un montant inventé à cet endroit finirait imprimé.
+ */
+export function phrasesDuReglage(
+  tauxReglage: string | number | null | undefined,
+  totalTtc?: string
+): string[] {
+  const acompte = acompteDOffice(tauxReglage);
+  if (!acompte) return [];
+  const echeancier = echeancierDevis([acompte], totalTtc ?? "0");
+  if (totalTtc !== undefined) return phrasesAcomptes(echeancier);
+  const mode = modeDeReglement(echeancier);
+  return mode ? [mode] : [];
 }
 
 /**
@@ -224,19 +283,25 @@ export function phrasesAcomptesDuDevis(
  * Le rang et le taux que « + Ajouter un acompte » pose.
  *
  * Le rang suivant, et sa valeur d'office — jamais sous le cumul d'avant : un
- * premier acompte monté à 60 fait proposer 60, pas 50. `null` quand il n'y a
- * plus de moment à donner, ou que le devis est déjà réglé à 100 %.
+ * premier acompte monté à 60 fait proposer 60, pas 50. `null` quand le devis
+ * est déjà réglé à 100 % : aucune autre limite (19 décembre 2026).
+ *
+ * **Au-delà du troisième, la moitié du chemin vers 100, au 5 du dessus** :
+ * 75 fait proposer 90, la valeur de la planche qu'il a choisie le 20 décembre
+ * 2026 ; 90 fait proposer 95. Ses valeurs d'office s'arrêtent au troisième, et
+ * reprendre le cumul d'avant proposerait un acompte de 0 €. Il se tape autre.
  */
 export function acompteSuivantPropose(
   acomptes: readonly AcompteDevis[],
   tauxReglage: string | number | null | undefined
 ): AcompteDevis | null {
-  if (acomptes.length >= ACOMPTES_MAX) return null;
   const cumules = tauxCumulesBornes(acomptes);
   const precedent = cumules.length ? cumules[cumules.length - 1] : "0";
   if (new Decimal(precedent).greaterThanOrEqualTo(100)) return null;
   const rang = acomptes.length + 1;
-  const dOffice = TAUX_CUMULES_D_OFFICE[rang - 1] ?? tauxCumuleValide(tauxReglage) ?? "30";
+  const dOffice = acompteDemandeSonMot(rang)
+    ? new Decimal(precedent).plus(100).dividedBy(2).dividedBy(5).ceil().times(5).toString()
+    : (TAUX_CUMULES_D_OFFICE[rang - 1] ?? tauxCumuleValide(tauxReglage) ?? "30");
   const taux = Decimal.min(100, Decimal.max(precedent, dOffice)).toDecimalPlaces(2).toString();
   return { rang, tauxCumule: taux };
 }

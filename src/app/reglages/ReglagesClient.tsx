@@ -55,8 +55,19 @@ export default function ReglagesClient({
     setTarifs((cur) => cur.map((t) => (t.id === id ? { ...t, [champ]: valeur } : t)));
   }
 
+  // Le prix refusé d'un tarif (« -50 ») et sa phrase, sous sa case.
+  const [refusDuPrix, setRefusDuPrix] = useState<{ id: string; raison: string } | null>(null);
+
   async function persister(id: string, champ: Champ, valeur: string) {
-    await modifierTarifAction(id, { [champ]: valeur });
+    const r = await modifierTarifAction(id, { [champ]: valeur });
+    if (r.ok) {
+      if (champ === "prix") setRefusDuPrix(null);
+      return;
+    }
+    // **Refusé et pas affiché** (sa demande du 17 décembre 2026) : la case
+    // reprend le prix que le tarif garde, et la phrase dit pourquoi.
+    if (r.prix !== null) modifierLocal(id, "prix", r.prix);
+    setRefusDuPrix({ id, raison: r.raison });
   }
 
   // Le geste de l'avis : celui de la pastille « jour/homme », sans ouvrir la ligne.
@@ -117,6 +128,7 @@ export default function ReglagesClient({
                         tarif={t}
                         onModifier={(champ, valeur) => modifierLocal(t.id, champ, valeur)}
                         onEnregistrer={(champ, valeur) => void persister(t.id, champ, valeur)}
+                        refusDuPrix={refusDuPrix?.id === t.id ? refusDuPrix.raison : null}
                         onRetirer={() => {
                           setOuvert(null);
                           retraits.retirer(t.id, libelle);
@@ -225,11 +237,13 @@ function LigneOuverte({
   onRetirer,
   onFermer,
   onPasserEnJourHomme,
+  refusDuPrix,
 }: {
   tarif: Tarif;
   libelle: string;
   onModifier: (champ: Champ, valeur: string) => void;
   onEnregistrer: (champ: Champ, valeur: string) => void;
+  refusDuPrix: string | null;
   onRetirer: () => void;
   onFermer: () => void;
   onPasserEnJourHomme: () => void;
@@ -306,6 +320,11 @@ function LigneOuverte({
           </span>
         </span>
       </label>
+      {refusDuPrix && (
+        <p role="alert" className="-mt-2 mb-4 text-[13px]" style={{ color: colors.alert }}>
+          {refusDuPrix}
+        </p>
+      )}
 
       {/* L'unité est ce qui autorise la multiplication par une quantité
           confirmée lors du calcul du prix : sans elle, le tarif est toujours

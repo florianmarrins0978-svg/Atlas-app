@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import Picto from "@/components/atlas/reglages/Picto";
@@ -16,7 +15,6 @@ import { signerAttestationAction } from "./actions";
 export default function SignerAttestation({ signee, editeurASigne }: { signee: boolean; editeurASigne: boolean }) {
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
-  const router = useRouter();
   const classe = "atlas-plein flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-semibold no-underline";
   return (
     <ActionBas>
@@ -40,8 +38,7 @@ export default function SignerAttestation({ signee, editeurASigne }: { signee: b
           onClick={() =>
             demarrer(async () => {
               const r = await signerAttestationAction();
-              if (r.ok) router.refresh();
-              else setRefus(r.message);
+              if (!r.ok) setRefus(r.message);
             })
           }
           className={classe}

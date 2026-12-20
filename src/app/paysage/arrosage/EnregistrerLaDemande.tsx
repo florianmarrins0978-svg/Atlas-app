@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { colors, surPlein } from "@/lib/design-tokens";
 import type { LigneDemandeEnvoyee } from "@/server/db/schema";
 import { enregistrerLaDemandeAction, prixDesFournisseursAction } from "./actions-fournisseurs";
+import { demandeEnregistreeChez } from "@/lib/arrosage/postes";
 
 /**
  * LA LISTE ENVOYÉE S'ENREGISTRE CHEZ LE FOURNISSEUR — sa demande du 19 octobre
@@ -32,7 +33,7 @@ export default function EnregistrerLaDemande({ titre, lignes, parti }: { titre: 
     if (!parti || parti === deja.current || !choisi) return;
     deja.current = parti;
     enregistrerLaDemandeAction(choisi, titre, lignes).then((r) =>
-      setNote(r.ok ? `Enregistrée chez ${r.nom}, dans Réglages, Demandes envoyées, le ${new Date().toLocaleDateString("fr-FR")}.` : r.raison)
+      setNote(r.ok ? demandeEnregistreeChez(r.nom) : r.raison)
     );
   }, [parti, choisi, titre, lignes]);
 

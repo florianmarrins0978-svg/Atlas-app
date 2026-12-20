@@ -626,6 +626,17 @@ const HORS_CHARTE: Array<{
     seulement: /data-charte=\{charte\.nom\}/,
     pourquoi: "cartes des chartes, rangées deux par deux avec leur petit écran (planche du 26 octobre 2026)",
   },
+  {
+    // **LES QUATRE TUILES DU MOYEN DE PAIEMENT** — sa demande du 19 décembre
+    // 2026, *« Fait qlqc de plus jolie pour choisir le mode de règlement »*,
+    // puis *« Très bien code ça »* devant `appli/soignee/facture-acompte-a-cocher.html` :
+    // quatre cartes de choix en grille, une icône sur son mot. En capsule, deux
+    // lignes deviennent un galet. Oubli du lot des tuiles, trouvé le
+    // 20 décembre par la vague 4 des acomptes. Le motif vise leur repère.
+    motif: /^src[/\\]components[/\\]atlas[/\\]TuilesDuMoyen\.tsx$/,
+    seulement: /data-atlas="tuile-moyen"/,
+    pourquoi: "les quatre tuiles du moyen de paiement, cartes de choix de sa planche du 19 décembre 2026",
+  },
 ];
 
 /**

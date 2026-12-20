@@ -13,7 +13,8 @@
  * n'existe pas ne passe pas : elle poserait un rappel sur un jour faux.
  */
 
-import { aLaFormeDUnePlaque, estJourReel, type LectureDocumentVehicule, type NatureDocumentVehicule } from "./vehicules";
+import { aLaFormeDUnePlaque, type LectureDocumentVehicule, type NatureDocumentVehicule } from "./vehicules";
+import { estUnJourValide } from "./jour";
 
 const NATURES: Record<string, NatureDocumentVehicule> = {
   carte_grise: "carte_grise",
@@ -45,7 +46,7 @@ export function lireReponseDocumentVehicule(texte: string): LectureDocumentVehic
   };
   const date = (v: unknown): string | null => {
     const d = chaine(v);
-    return d !== null && estJourReel(d) ? d : null;
+    return d !== null && estUnJourValide(d) ? d : null;
   };
   const poids = (v: unknown): number | null => {
     const n = typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(/[^\d]/g, "")) : NaN;

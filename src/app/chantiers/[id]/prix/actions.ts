@@ -7,11 +7,14 @@ import { marquerPrixValide } from "@/server/repositories/chantiers";
 import { preparerPropositionPrix } from "@/server/chiffrage/proposition-prix";
 import { appliquerPropositionPrix, type ResultatApplicationPrix } from "@/server/chiffrage/appliquer-proposition";
 import { peutPreparerLaPiece, PrixNonPreparableError } from "@/lib/preparation-devis";
+import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 
 export async function ajouterLignePrixAction(chantierId: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter une ligne de prix");
-  return ajouterLignePrix(ctx, chantierId, "", "0.00");
+  const ligne = await ajouterLignePrix(ctx, chantierId, "", "0.00");
+  declarerLEcriture();
+  return ligne;
 }
 
 // Utilisée uniquement par le flux IA (confirmation de proposition) : insère
@@ -22,20 +25,25 @@ export async function ajouterLignePrixAction(chantierId: string) {
 export async function ajouterLignePrixDirectAction(chantierId: string, libelle: string, montant: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "ajouter une ligne de prix");
-  return ajouterLignePrix(ctx, chantierId, libelle, montant);
+  const ligne = await ajouterLignePrix(ctx, chantierId, libelle, montant);
+  declarerLEcriture();
+  return ligne;
 }
 
 export async function modifierLignePrixAction(id: string, data: { libelle?: string; montant?: string }) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "modifier une ligne de prix");
   const ligne = await modifierLignePrix(ctx, id, data);
+  declarerLEcriture();
   return ligne;
 }
 
 export async function supprimerLignePrixAction(id: string) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "supprimer une ligne de prix");
-  return supprimerLignePrix(ctx, id);
+  const retiree = await supprimerLignePrix(ctx, id);
+  declarerLEcriture();
+  return retiree;
 }
 
 // Réutilise le jalon prixValideAt déjà établi par l'architecture (même motif que
@@ -56,7 +64,9 @@ export async function validerPrixAction(chantierId: string) {
     throw new PrixNonPreparableError(`${verdict.probleme} ${verdict.marcheASuivre}`);
   }
 
-  return marquerPrixValide(ctx, chantierId);
+  const chantier = await marquerPrixValide(ctx, chantierId);
+  declarerLEcriture();
+  return chantier;
 }
 
 // --- Proposition de prix -------------------------------------------------
@@ -80,5 +90,7 @@ export async function appliquerPropositionPrixAction(
 ): Promise<ResultatApplicationPrix> {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "appliquer une proposition de prix");
-  return appliquerPropositionPrix(ctx, chantierId, tarifIdChoisi);
+  const applique = await appliquerPropositionPrix(ctx, chantierId, tarifIdChoisi);
+  if (applique.succes) declarerLEcriture();
+  return applique;
 }
