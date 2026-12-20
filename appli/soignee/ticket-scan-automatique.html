@@ -1929,27 +1929,553 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
     </div>
   </div>
   <input type="file" id="viseur-fichier" accept="image/*,application/pdf">
-</div><script src="redresser-ticket.js"></script>
+</div><script>"use strict";
+var CodeDeLAppli = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // <stdin>
+  var stdin_exports = {};
+  __export(stdin_exports, {
+    COTE_GARDE: () => COTE_GARDE,
+    LARGEUR_MIN: () => LARGEUR_MIN,
+    SEUIL_NETTETE: () => SEUIL_NETTETE,
+    avisSurLaPhoto: () => avisSurLaPhoto,
+    estUnPdf: () => estUnPdf,
+    homographie: () => homographie,
+    lirePhotoDuTicket: () => lirePhotoDuTicket,
+    nettete: () => nettete,
+    nettoyerTicket: () => nettoyerTicket,
+    redresser: () => redresser,
+    reduire: () => reduire,
+    ticketSurSesCoins: () => ticketSurSesCoins,
+    trouverLeTicket: () => trouverLeTicket
+  });
+
+  // src/lib/redresser-ticket.ts
+  var DETECTION = 640;
+  var COTE_GARDE = 2400;
+  var SEUIL_NETTETE = 6;
+  var LARGEUR_MIN = 650;
+  function blancheur(r, g, b) {
+    const mi = Math.min(r, g, b);
+    const ma = Math.max(r, g, b);
+    return mi - 0.6 * (ma - mi);
+  }
+  function seuilOtsu(valeurs) {
+    const h = new Array(256).fill(0);
+    const n = valeurs.length;
+    for (let i = 0; i < n; i++) h[Math.max(0, Math.min(255, valeurs[i] | 0))]++;
+    let somme = 0;
+    for (let t = 0; t < 256; t++) somme += t * h[t];
+    let sB = 0;
+    let wB = 0;
+    let meilleur = 0;
+    let seuil = 128;
+    for (let t = 0; t < 256; t++) {
+      wB += h[t];
+      if (!wB) continue;
+      const wF = n - wB;
+      if (!wF) break;
+      sB += t * h[t];
+      const mB = sB / wB;
+      const mF = (somme - sB) / wF;
+      const v = wB * wF * (mB - mF) * (mB - mF);
+      if (v > meilleur) {
+        meilleur = v;
+        seuil = t;
+      }
+    }
+    return seuil;
+  }
+  function reduire(img, coteMax) {
+    const e = Math.min(1, coteMax / Math.max(img.largeur, img.hauteur));
+    if (e === 1) return img;
+    const w = Math.max(1, Math.round(img.largeur * e));
+    const h = Math.max(1, Math.round(img.hauteur * e));
+    const data = new Uint8ClampedArray(w * h * 4);
+    const f = 1 / e;
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.floor(y * f);
+      const y1 = Math.min(img.hauteur, Math.max(y0 + 1, Math.floor((y + 1) * f)));
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.floor(x * f);
+        const x1 = Math.min(img.largeur, Math.max(x0 + 1, Math.floor((x + 1) * f)));
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        let n = 0;
+        for (let yy = y0; yy < y1; yy++) {
+          for (let xx = x0; xx < x1; xx++) {
+            const k = (yy * img.largeur + xx) * 4;
+            r += img.data[k];
+            g += img.data[k + 1];
+            b += img.data[k + 2];
+            n++;
+          }
+        }
+        const s = (y * w + x) * 4;
+        data[s] = r / n;
+        data[s + 1] = g / n;
+        data[s + 2] = b / n;
+        data[s + 3] = 255;
+      }
+    }
+    return { data, largeur: w, hauteur: h };
+  }
+  function plusGrandeTache(masque, w, h) {
+    const etiquette = new Int32Array(w * h);
+    const pile = new Int32Array(w * h);
+    let meilleure = 0;
+    let taille = 0;
+    let num = 0;
+    for (let d = 0; d < w * h; d++) {
+      if (!masque[d] || etiquette[d]) continue;
+      num++;
+      let haut = 0;
+      let n = 0;
+      pile[haut++] = d;
+      etiquette[d] = num;
+      while (haut) {
+        const p = pile[--haut];
+        n++;
+        const x = p % w;
+        const y = p / w | 0;
+        if (x > 0 && masque[p - 1] && !etiquette[p - 1]) {
+          etiquette[p - 1] = num;
+          pile[haut++] = p - 1;
+        }
+        if (x < w - 1 && masque[p + 1] && !etiquette[p + 1]) {
+          etiquette[p + 1] = num;
+          pile[haut++] = p + 1;
+        }
+        if (y > 0 && masque[p - w] && !etiquette[p - w]) {
+          etiquette[p - w] = num;
+          pile[haut++] = p - w;
+        }
+        if (y < h - 1 && masque[p + w] && !etiquette[p + w]) {
+          etiquette[p + w] = num;
+          pile[haut++] = p + w;
+        }
+      }
+      if (n > taille) {
+        taille = n;
+        meilleure = num;
+      }
+    }
+    return { etiquette, num: meilleure, taille };
+  }
+  function enveloppe(points) {
+    points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const bas = [];
+    const haut = [];
+    for (const p of points) {
+      while (bas.length >= 2 && cross(bas[bas.length - 2], bas[bas.length - 1], p) <= 0) bas.pop();
+      bas.push(p);
+    }
+    for (let i = points.length - 1; i >= 0; i--) {
+      const p = points[i];
+      while (haut.length >= 2 && cross(haut[haut.length - 2], haut[haut.length - 1], p) <= 0) haut.pop();
+      haut.push(p);
+    }
+    haut.pop();
+    bas.pop();
+    return bas.concat(haut);
+  }
+  function intersection(a1, a2, b1, b2) {
+    const d = (a1[0] - a2[0]) * (b1[1] - b2[1]) - (a1[1] - a2[1]) * (b1[0] - b2[0]);
+    if (Math.abs(d) < 1e-6) return null;
+    const t = ((a1[0] - b1[0]) * (b1[1] - b2[1]) - (a1[1] - b1[1]) * (b1[0] - b2[0])) / d;
+    return [a1[0] + t * (a2[0] - a1[0]), a1[1] + t * (a2[1] - a1[1])];
+  }
+  function boucherLesTrous(masque, w, h) {
+    const dehors = new Uint8Array(w * h);
+    const pile = new Int32Array(w * h);
+    let haut = 0;
+    const poser = (p) => {
+      if (!masque[p] && !dehors[p]) {
+        dehors[p] = 1;
+        pile[haut++] = p;
+      }
+    };
+    for (let x = 0; x < w; x++) {
+      poser(x);
+      poser((h - 1) * w + x);
+    }
+    for (let y = 0; y < h; y++) {
+      poser(y * w);
+      poser(y * w + w - 1);
+    }
+    while (haut) {
+      const p = pile[--haut];
+      const px = p % w;
+      const py = p / w | 0;
+      if (px > 0) poser(p - 1);
+      if (px < w - 1) poser(p + 1);
+      if (py > 0) poser(p - w);
+      if (py < h - 1) poser(p + w);
+    }
+    for (let k = 0; k < w * h; k++) if (!dehors[k]) masque[k] = 1;
+  }
+  var aireDe = (q) => Math.abs(q.reduce((s, p, n) => s + p[0] * q[(n + 1) % q.length][1] - q[(n + 1) % q.length][0] * p[1], 0)) / 2;
+  function ticketAuSeuil(score, w, h, seuil) {
+    const masque = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) masque[i] = score[i] > seuil ? 1 : 0;
+    boucherLesTrous(masque, w, h);
+    const t = plusGrandeTache(masque, w, h);
+    if (t.taille < w * h * 0.04) return null;
+    const bord = [];
+    let touche = { haut: false, bas: false, gauche: false, droite: false };
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const k = y * w + x;
+        if (t.etiquette[k] !== t.num) continue;
+        if (y === 0) touche = { ...touche, haut: true };
+        if (y === h - 1) touche = { ...touche, bas: true };
+        if (x === 0) touche = { ...touche, gauche: true };
+        if (x === w - 1) touche = { ...touche, droite: true };
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || t.etiquette[k - 1] !== t.num || t.etiquette[k + 1] !== t.num || t.etiquette[k - w] !== t.num || t.etiquette[k + w] !== t.num) bord.push([x, y]);
+      }
+    }
+    const env = enveloppe(bord);
+    if (env.length < 4) return null;
+    const aireEnv = aireDe(env);
+    const extreme = (f) => env.reduce((m, p, j) => f(p) > f(env[m]) ? j : m, 0);
+    const coins = [extreme((p) => -p[0] - p[1]), extreme((p) => p[0] - p[1]), extreme((p) => p[0] + p[1]), extreme((p) => -p[0] + p[1])];
+    const bords = [];
+    const chaines = [];
+    for (let b = 0; b < 4; b++) {
+      const de = coins[b];
+      const a = coins[(b + 1) % 4];
+      let long = -1;
+      let seg = null;
+      let j = de;
+      const chaine = [];
+      while (j !== a) {
+        const s2 = (j + 1) % env.length;
+        const l = Math.hypot(env[s2][0] - env[j][0], env[s2][1] - env[j][1]);
+        chaine.push({ seg: [env[j], env[s2]], l });
+        if (l > long) {
+          long = l;
+          seg = [env[j], env[s2]];
+        }
+        j = s2;
+        if (j === de) break;
+      }
+      if (!seg) return null;
+      bords.push(seg);
+      chaines.push({ morceaux: chaine, long });
+    }
+    const angle = (sg) => Math.atan2(sg[1][1] - sg[0][1], sg[1][0] - sg[0][0]);
+    const ecart = (a1, a2) => {
+      const d = Math.abs(a1 - a2) % Math.PI;
+      return Math.min(d, Math.PI - d);
+    };
+    for (let passe = 0; passe < 2; passe++) {
+      for (let b = 0; b < 4; b++) {
+        const face = angle(bords[(b + 2) % 4]);
+        let mieux = bords[b];
+        let score2 = ecart(angle(bords[b]), face);
+        for (const m of chaines[b].morceaux) {
+          if (m.l < 0.25 * chaines[b].long) continue;
+          const e2 = ecart(angle(m.seg), face);
+          if (e2 + 0.02 < score2) {
+            score2 = e2;
+            mieux = m.seg;
+          }
+        }
+        bords[b] = mieux;
+      }
+    }
+    const prolonge = [];
+    const direct = [];
+    let horsImage = false;
+    for (let b = 0; b < 4; b++) {
+      const p = intersection(bords[(b + 3) % 4][0], bords[(b + 3) % 4][1], bords[b][0], bords[b][1]) ?? env[coins[b]];
+      if (p[0] < -0.03 * w || p[0] > 1.03 * w || p[1] < -0.03 * h || p[1] > 1.03 * h) horsImage = true;
+      prolonge.push(p);
+      direct.push(env[coins[b]]);
+    }
+    const fiable = !horsImage && aireDe(prolonge) <= 1.25 * aireEnv;
+    const choisi = (fiable ? prolonge : direct).map((p) => [Math.max(0, Math.min(w, p[0])), Math.max(0, Math.min(h, p[1]))]);
+    const plenitude = t.taille / Math.max(1, aireEnv);
+    const aire = aireDe(choisi);
+    const bordsTouches = Object.values(touche).filter(Boolean).length;
+    const sur = fiable && aire > 0.04 * w * h && plenitude > 0.9 && bordsTouches <= 2 && aire >= 0.85 * t.taille && aire <= 1.3 * t.taille;
+    return { coins: choisi, plenitude, sur };
+  }
+  function trouverLeTicket(img) {
+    const petit = reduire(img, DETECTION);
+    const { largeur: w, hauteur: h, data: px } = petit;
+    if (w < 16 || h < 16) return null;
+    const score = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) score[i] = blancheur(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    const t1 = seuilOtsu(score);
+    const clairs = [];
+    for (let i = 0; i < w * h; i++) if (score[i] > t1) clairs.push(score[i]);
+    const essais = [ticketAuSeuil(score, w, h, t1)];
+    if (clairs.length > 100) essais.push(ticketAuSeuil(score, w, h, seuilOtsu(clairs)));
+    const meilleur = essais.reduce((m, e) => e && (!m || e.plenitude > m.plenitude) ? e : m, null);
+    if (!meilleur) return null;
+    const ex = img.largeur / w;
+    const ey = img.hauteur / h;
+    return { coins: meilleur.coins.map((p) => [p[0] * ex, p[1] * ey]), sur: meilleur.sur };
+  }
+  function homographie(d, s) {
+    const A = [];
+    const B = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = d[i];
+      const [X, Y] = s[i];
+      A.push([x, y, 1, 0, 0, 0, -X * x, -X * y]);
+      B.push(X);
+      A.push([0, 0, 0, x, y, 1, -Y * x, -Y * y]);
+      B.push(Y);
+    }
+    for (let i = 0; i < 8; i++) {
+      let p = i;
+      for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]];
+      [B[i], B[p]] = [B[p], B[i]];
+      for (let r = 0; r < 8; r++) {
+        if (r === i) continue;
+        const f = A[r][i] / A[i][i];
+        for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c];
+        B[r] -= f * B[i];
+      }
+    }
+    return B.map((b, i) => b / A[i][i]);
+  }
+  function nettete(gris, W, H) {
+    const f = Math.max(1, W / 420);
+    const w = Math.max(8, Math.floor(W / f));
+    const h = Math.max(8, Math.floor(H / f));
+    const r = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let s = 0;
+        let n = 0;
+        for (let yy = Math.floor(y * f); yy < Math.min(H, Math.floor((y + 1) * f)); yy++) {
+          for (let xx = Math.floor(x * f); xx < Math.min(W, Math.floor((x + 1) * f)); xx++) {
+            s += gris[yy * W + xx];
+            n++;
+          }
+        }
+        r[y * w + x] = n ? s / n : 0;
+      }
+    }
+    let somme = 0;
+    let k = 0;
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        somme += Math.abs(4 * r[i] - r[i - 1] - r[i + 1] - r[i - w] - r[i + w]);
+        k++;
+      }
+    }
+    const tri = Float32Array.from(r).sort();
+    const contraste = tri[Math.floor(tri.length * 0.95)] - tri[Math.floor(tri.length * 0.05)];
+    return k ? somme / k / Math.max(10, contraste) * 100 : 0;
+  }
+  function commeUnScan(gris, W, H) {
+    const net = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        let m = 0;
+        let c = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const u = x + dx;
+            const v2 = y + dy;
+            if (u >= 0 && u < W && v2 >= 0 && v2 < H) {
+              m += gris[v2 * W + u];
+              c++;
+            }
+          }
+        }
+        net[y * W + x] = gris[y * W + x] + 0.8 * (gris[y * W + x] - m / c);
+      }
+    }
+    const I = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) {
+      let ligne = 0;
+      for (let x = 0; x < W; x++) {
+        ligne += net[y * W + x];
+        I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + ligne;
+      }
+    }
+    const R = Math.max(8, Math.round(Math.min(W, H) / 14));
+    const v = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const x1 = Math.max(0, x - R);
+        const x2 = Math.min(W, x + R + 1);
+        const y1 = Math.max(0, y - R);
+        const y2 = Math.min(H, y + R + 1);
+        const fond = (I[y2 * (W + 1) + x2] - I[y1 * (W + 1) + x2] - I[y2 * (W + 1) + x1] + I[y1 * (W + 1) + x1]) / ((x2 - x1) * (y2 - y1));
+        v[y * W + x] = Math.min(1.2, net[y * W + x] / Math.max(1, fond));
+      }
+    }
+    const tri = Float32Array.from(v).sort();
+    const bas = tri[Math.floor(tri.length * 0.01)];
+    const haut = tri[Math.floor(tri.length * 0.5)];
+    const sortie = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0; i < W * H; i++) {
+      const t = Math.max(0, Math.min(1, (v[i] - bas) / Math.max(0.02, haut - bas)));
+      const g = 255 * Math.pow(t, 1.3);
+      sortie[i * 4] = sortie[i * 4 + 1] = sortie[i * 4 + 2] = g;
+      sortie[i * 4 + 3] = 255;
+    }
+    return sortie;
+  }
+  function redresser(img, coins, coteMax = COTE_GARDE) {
+    const { data: px, largeur: W0, hauteur: H0 } = img;
+    const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const largeur = Math.max(dist(coins[0], coins[1]), dist(coins[3], coins[2]));
+    const hauteur = Math.max(dist(coins[0], coins[3]), dist(coins[1], coins[2]));
+    const e = Math.min(1, coteMax / Math.max(largeur, hauteur));
+    const W = Math.max(40, Math.round(largeur * e));
+    const H = Math.max(40, Math.round(hauteur * e));
+    const h = homographie(
+      [
+        [0, 0],
+        [W, 0],
+        [W, H],
+        [0, H]
+      ],
+      coins
+    );
+    const gris = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const z = h[6] * x + h[7] * y + 1;
+        const u = (h[0] * x + h[1] * y + h[2]) / z;
+        const v = (h[3] * x + h[4] * y + h[5]) / z;
+        const x0 = Math.max(0, Math.min(W0 - 2, Math.floor(u)));
+        const y0 = Math.max(0, Math.min(H0 - 2, Math.floor(v)));
+        const fx = Math.min(1, Math.max(0, u - x0));
+        const fy = Math.min(1, Math.max(0, v - y0));
+        const lum = (k) => 0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2];
+        const a = lum((y0 * W0 + x0) * 4);
+        const b = lum((y0 * W0 + x0 + 1) * 4);
+        const c = lum(((y0 + 1) * W0 + x0) * 4);
+        const d = lum(((y0 + 1) * W0 + x0 + 1) * 4);
+        gris[y * W + x] = (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+      }
+    }
+    return { image: { data: commeUnScan(gris, W, H), largeur: W, hauteur: H }, nettete: nettete(gris, W, H), largeur: Math.round(largeur) };
+  }
+  function avisSurLaPhoto(m) {
+    if (m.nettete < SEUIL_NETTETE) return "Photo floue : le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumi\xE8re.";
+    if (m.largeur < LARGEUR_MIN) return "Le ticket est petit dans la photo : approchez le t\xE9l\xE9phone, ou prenez un long ticket en deux fois.";
+    return null;
+  }
+  function nettoyerTicket(img, coteMax = COTE_GARDE) {
+    const trouve = trouverLeTicket(img);
+    return trouve?.sur ? redresser(img, trouve.coins, coteMax) : null;
+  }
+
+  // src/components/atlas/nettoyer-photo.ts
+  var COTE_ORIGINALE = 1600;
+  var COTE_LU = 4e3;
+  function enJpeg(toile2, nom) {
+    return new Promise(
+      (resolve) => toile2.toBlob((b) => resolve(b ? new File([b], nom.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.85)
+    );
+  }
+  function toile(largeur, hauteur) {
+    const t = document.createElement("canvas");
+    t.width = largeur;
+    t.height = hauteur;
+    const ctx = t.getContext("2d");
+    return ctx ? { toile: t, ctx } : null;
+  }
+  function versToile(img) {
+    const t = toile(img.largeur, img.hauteur);
+    if (!t) return null;
+    t.ctx.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.largeur, img.hauteur), 0, 0);
+    return t.toile;
+  }
+  async function lirePhotoDuTicket(fichier) {
+    const nom = fichier.name || "ticket";
+    let image;
+    try {
+      image = await createImageBitmap(fichier);
+    } catch {
+      return { originale: fichier, nom, image: null, toile: null, trouve: null };
+    }
+    const dessiner = (cote) => {
+      const e = Math.min(1, cote / Math.max(image.width, image.height));
+      const t = toile(Math.round(image.width * e), Math.round(image.height * e));
+      t?.ctx.drawImage(image, 0, 0, t.toile.width, t.toile.height);
+      return t;
+    };
+    const petite = dessiner(COTE_ORIGINALE);
+    const lue = dessiner(COTE_LU);
+    image.close();
+    const originale = (petite && await enJpeg(petite.toile, nom)) ?? fichier;
+    if (!lue) return { originale, nom, image: null, toile: null, trouve: null };
+    const pixels = lue.ctx.getImageData(0, 0, lue.toile.width, lue.toile.height);
+    const img = { data: pixels.data, largeur: pixels.width, hauteur: pixels.height };
+    return { originale, nom, image: img, toile: lue.toile, trouve: trouverLeTicket(img) };
+  }
+  async function ticketSurSesCoins(lue, coins) {
+    if (!lue.image) return { nette: null, avis: null, apercu: null };
+    const r = redresser(lue.image, coins);
+    const apercu = versToile(r.image);
+    return { nette: apercu ? await enJpeg(apercu, `${lue.nom.replace(/\.[^.]+$/, "")}-net`) : null, avis: avisSurLaPhoto(r), apercu };
+  }
+
+  // src/lib/type-de-fichier.ts
+  function estUnPdf(type, nom) {
+    const t = type.split(";")[0].trim().toLowerCase();
+    if (t === "application/pdf") return true;
+    return (t === "" || t === "application/octet-stream") && /\.pdf$/i.test(nom.trim());
+  }
+  return __toCommonJS(stdin_exports);
+})();
+</script>
 <script>// Le viseur du scan automatique, tel qu'il tourne dans la planche
 // (`appli/soignee/ticket-scan-automatique.html`). Inséré tel quel par
-// `composer.mjs`, après `redresser-ticket.js` : la recherche du ticket, son
-// redressement et le jugement « flou, trop loin » SONT ceux de l'appli
-// (`src/lib/redresser-ticket.ts`). Ce qui est propre à ce fichier, le suivi
-// d'une image à l'autre et le déclic, rejoindra `src/lib/` une fois la planche
-// choisie (`CLAUDE.md` §3 bis) : rien ici n'est encore une règle de l'appli.
+// `composer.mjs`, après le code de l'appli qu'il assemble depuis `src/`
+// (`window.CodeDeLAppli`) : la recherche du ticket, la lecture de la photo, son
+// redressement et le jugement « flou, trop loin » SONT ceux de l'appli. La photo
+// prise par le viseur devient un fichier, et suit le chemin d'une photo prise
+// aujourd'hui (`lirePhotoDuTicket`, `ticketSurSesCoins`).
+//
+// Ce qui est propre à ce fichier rejoindra `src/` une fois la planche choisie
+// (`CLAUDE.md` §3 bis), et deux recopies partiront alors : `ANALYSE`, qui
+// recopie `DETECTION` (`redresser-ticket.ts`, non exportée), et l'aiguillage
+// d'`aiguiller`, qui recopie celui de `prendre` (`PriseDuTicket.tsx`, enfermé dans un
+// crochet React). Au codage, l'aiguillage devient une fonction de
+// `nettoyer-photo.ts` que les deux appellent.
 (() => {
   "use strict";
-  const R = window.RedresserTicket;
+  const R = window.CodeDeLAppli;
   const $ = (s) => document.querySelector(s);
 
-  /** Le grand côté de l'image où se cherche le ticket, celui que la règle lit déjà. */
+  /** Le grand côté de l'image où se cherche le ticket : `DETECTION`, celui que la règle lit déjà. */
   const ANALYSE = 640;
   /** Le temps qu'il faut tenir le ticket immobile avant le déclic. */
   const TENIR_MS = 700;
   /** Un coin qui bouge de plus de 2 % de la diagonale entre deux images : le téléphone bouge. */
   const BOUGE = 0.02;
-  /** La photo prise est lue à la finesse de l'appli (`COTE_LU`, `nettoyer-photo.ts`). */
-  const COTE_LU = 4000;
   const CLE_AUTO = "cause-scan-auto";
 
   const viseur = $("#viseur");
@@ -2173,17 +2699,18 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
     const vh = video.videoHeight;
     if (!vw || !vh) return;
     pris = true;
-    const e = Math.min(1, COTE_LU / Math.max(vw, vh));
+    // L'image entière de la caméra : `lirePhotoDuTicket` la borne lui-même.
     const t = document.createElement("canvas");
-    t.width = Math.round(vw * e);
-    t.height = Math.round(vh * e);
-    const c = t.getContext("2d", { willReadFrequently: true });
-    c.drawImage(video, 0, 0, t.width, t.height);
+    t.width = vw;
+    t.height = vh;
+    t.getContext("2d").drawImage(video, 0, 0, vw, vh);
     viseur.classList.remove("eclair");
     void viseur.offsetWidth;
     viseur.classList.add("eclair");
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-    const issue = traiter(t, c);
+    const fichier = await new Promise((ok) =>
+      t.toBlob((b) => ok(b ? new File([b], "ticket.jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.92)
+    );
+    const issue = fichier ? await aiguiller(fichier) : { genre: "doute", photo: t };
     // Seul le déclic automatique se reprend sans rien demander : une image
     // floue n'est jamais montrée, il attend la suivante.
     if (automatique && issue.genre !== "pris") {
@@ -2196,29 +2723,25 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
     montrerResultat(issue);
   }
 
-  /** Ce que l'appli ferait de cette photo : la même suite que `usePriseDuTicket`. */
-  function traiter(t, c) {
-    const px = c.getImageData(0, 0, t.width, t.height);
-    const img = { data: px.data, largeur: px.width, hauteur: px.height };
-    const trouve = R.trouverLeTicket(img);
-    if (!trouve || !trouve.sur) return { genre: "doute", photo: t };
-    const r = R.redresser(img, trouve.coins);
-    const net = versToile(r.image);
-    const avis = R.avisSurLaPhoto(r);
-    if (avis) return { genre: avis.startsWith("Photo floue") ? "floue" : "loin", avis, photo: t, net };
-    return { genre: "pris", net };
-  }
-
-  function versToile(img) {
-    const t = document.createElement("canvas");
-    t.width = img.largeur;
-    t.height = img.hauteur;
-    t.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(img.data), img.largeur, img.hauteur), 0, 0);
-    return t;
+  /**
+   * Ce que l'appli fait d'une photo de ticket, par ses propres fonctions :
+   * l'aiguillage est celui de `prendre` (`PriseDuTicket.tsx`), sûr et net,
+   * sûr et flou ou trop loin, ou dans le doute.
+   */
+  async function aiguiller(fichier) {
+    const lue = await R.lirePhotoDuTicket(fichier);
+    if (!lue.image || !lue.trouve || !lue.trouve.sur) return { genre: "doute", photo: lue.toile };
+    const n = await R.ticketSurSesCoins(lue, lue.trouve.coins);
+    if (!n.avis) return { genre: "pris", net: n.apercu };
+    return { genre: n.avis.startsWith("Photo floue") ? "floue" : "loin", avis: n.avis, photo: lue.toile };
   }
 
   function montrer(toile) {
     const ici = $("#viseur-apercu");
+    // Une photo que le navigateur ne sait pas décoder n'a pas de toile : rien à
+    // montrer, comme `Apercu` dans l'appli.
+    ici.hidden = !toile;
+    if (!toile) return;
     const e = Math.min(1, 900 / Math.max(toile.width, toile.height));
     ici.width = Math.round(toile.width * e);
     ici.height = Math.round(toile.height * e);
@@ -2313,26 +2836,12 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 
   // ─── « Photos » : la prise d'aujourd'hui, photothèque et PDF ────────────
   async function lireLaPhoto(f) {
-    if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+    if (R.estUnPdf(f.type, f.name)) {
       direPlanche("Dans l'appli : la facture en PDF part telle quelle, comme aujourd'hui.");
       return;
     }
-    let image;
-    try {
-      image = await createImageBitmap(f);
-    } catch {
-      direPlanche("Dans l'appli : cette photo part entière, le serveur dit quoi faire.");
-      return;
-    }
     pris = true;
-    const e = Math.min(1, COTE_LU / Math.max(image.width, image.height));
-    const t = document.createElement("canvas");
-    t.width = Math.round(image.width * e);
-    t.height = Math.round(image.height * e);
-    const c = t.getContext("2d", { willReadFrequently: true });
-    c.drawImage(image, 0, 0, t.width, t.height);
-    image.close();
-    montrerResultat(traiter(t, c));
+    montrerResultat(await aiguiller(f));
   }
 
   // ─── Les gestes ─────────────────────────────────────────────────────────

@@ -5,6 +5,12 @@
 > Le scan des tickets ne fonctionnais pas il fonctionne maintenant ?
 > Et j'aimerais bien avoir le scan automatique en plus de ce qu'on a déjà
 
+Puis, pendant le lot :
+
+> Oublie pas, je ne veux pas de rustine, pas de doublon et vérification en base
+> réel à la fin voir si la correction n'a rien casser ailleurs et que tout
+> fonctionne correctement
+
 ## 1. Le scan du ticket remarche-t-il ?
 
 **Verdict : corrigé et servi en production ; pas encore vu marcher chez lui.**
@@ -36,11 +42,22 @@ PDF restent.
 figé** (`appli/scripts/ticket-scan-automatique/figer.mjs`, données de
 démonstration), composée par `composer.mjs`.
 
-**Le calcul est celui de l'appli.** La recherche du ticket, son redressement
-et le jugement « flou, trop loin » sont `src/lib/redresser-ticket.ts`, assemblé
-dans `appli/soignee/redresser-ticket.js` (réassemblé ce jour : identique). Seuls
-le suivi d'une image à l'autre et le déclic sont propres à la planche
-(`viseur.js`) : ils rejoindront `src/lib/` au codage.
+**Le calcul est le code de l'appli, assemblé depuis `src/` à chaque
+composition** (`codeDeLAppli`, `composer.mjs`, par esbuild) : la recherche du
+ticket et son redressement (`src/lib/redresser-ticket.ts`), la lecture de la
+photo (`lirePhotoDuTicket`, `ticketSurSesCoins`, `src/components/atlas/nettoyer-photo.ts`)
+et la reconnaissance d'un PDF (`estUnPdf`). La photo du viseur devient un
+fichier et prend le chemin d'une photo d'aujourd'hui. Seuls le suivi d'une image
+à l'autre et le déclic sont propres à la planche (`viseur.js`) : ils rejoindront
+`src/` au codage.
+
+**Deux recopies restent dans la planche, nommées en tête de `viseur.js`, et
+partent au codage** (toucher `src/` avant son choix est interdit, `CLAUDE.md`
+§3 bis) : `ANALYSE` (640) recopie `DETECTION` de `redresser-ticket.ts`, qui
+n'est pas exportée ; l'aiguillage d'`aiguiller` (sûr et net, flou ou trop loin,
+doute) recopie celui de `prendre` (`PriseDuTicket.tsx`), enfermé dans un crochet
+React. Au codage, il devient une fonction de `nettoyer-photo.ts` que le viseur et
+la prise d'aujourd'hui appellent.
 
 Ce que fait le viseur :
 
@@ -68,6 +85,27 @@ Ce que fait le viseur :
 | Chaque bouton (Reprendre, Continuer, Manuel, déclencheur, Photos avec un ticket, Photos avec deux papiers, un PDF, la croix, « Écrire à la main ») | chacun répond ; aucune erreur dans la console |
 | Gardes du dépôt sur la planche | `test-aucun-tiret`, `test-aucune-fleche`, `test-nom-cause`, `test-une-seule-recherche`, `test-planche-figee-barre`, `test-chartes-lisibles` : verts |
 
+### La vérification en base montée, à la fin (sa consigne)
+
+Aucune ligne de `src/` n'a changé : rien dans l'appli ne peut avoir cassé par ce
+lot. Ce qui est vérifié, c'est que le chemin du ticket, celui de sa première
+question, marche de bout en bout sur une base PostgreSQL montée
+(`source scripts/monter-base-locale.sh`, base `atlas_test`).
+
+La liste, tirée par commande :
+`ls scripts | grep -E -i "ticket|achat|cle-de-stockage|stockage" | grep -E "^test-"` : **14 suites**.
+
+| Suites | Résultat |
+|---|---|
+| Les 12 sans navigateur (`test-achat-retenu-db`, `test-achat-tva`, `test-achats-autoliquides-db`, `test-achats-tva-repo`, `test-cle-de-stockage`, `test-devis-prix-achat-db`, `test-lecture-ticket`, `test-prix-achat`, `test-redresser-ticket`, `test-stockage-banc`, `test-ticket-en-pdf`, `test-ticket-imprime`) | **12 sur 12 vertes**, aucun échec |
+| Les 2 navigateur, sur l'appli construite (`npm run test:e2e -- --seulement "test-achat-hors-periode-e2e,test-coins-du-ticket-e2e"`) | **2 sur 2 vertes**, 11 contrôles : le ticket pris sur Ma TVA, rangé dans sa période, le doute aux coins, la photo floue, le PDF de « Fichiers » |
+| `npx tsc --noEmit` | 0 erreur |
+
+Ce n'est pas la batterie (non demandée, `CLAUDE.md` §5). **Pas vérifiable ici** :
+la lecture d'un vrai ticket par l'IA de production (Anthropic, dont la clé n'est
+pas sur ce poste) et le stockage S3 de production autrement que par
+`test-cle-de-stockage`, qui joue l'adaptateur.
+
 ### Un défaut trouvé en la jouant, corrigé
 
 Après un premier déclic, l'éclair blanc restait posé sur la scène, invisible, et
@@ -77,8 +115,18 @@ l'éclair ne prend plus aucun appui.
 
 ### Ce que la correction a supprimé
 
-Rien dans `src/` : c'est une planche. Rien de supprimé dans la planche non plus,
-elle est neuve.
+Sur sa remarque « pas de doublon », dans la première version de la planche
+(poussée sur `main` en `0100975`) : la lecture de la photo recopiée à la main
+dans `viseur.js` (`traiter`, `versToile`, la réduction à 4 000 pixels `COTE_LU`,
+le décodage par `createImageBitmap`, le test du PDF par son extension). Elles
+sont remplacées par les fonctions de l'appli, assemblées. La planche ne charge
+plus `redresser-ticket.js`, qui reste celui des deux autres planches du ticket.
+Rien dans `src/` : aucune ligne de l'appli n'a changé.
+
+**Contre-épreuve que la planche suit bien `src/`** : `SEUIL_NETTETE` passé de 6 à
+600 dans `src/lib/redresser-ticket.ts`, planche recomposée à part, la fausse
+caméra sur le ticket NET : aucun déclic seul, « Plus de lumière », et à la main
+« Photo floue ». Le seuil remis à 6 ; `git status src` vide.
 
 ### Ce qui n'a pas été vérifié, et pourquoi
 

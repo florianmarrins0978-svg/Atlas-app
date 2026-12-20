@@ -4,18 +4,46 @@
 // déclenche seul quand il est net et immobile. Usage :
 //   node appli/scripts/ticket-scan-automatique/composer.mjs <dossier de figer.mjs> <sortie.html>
 //
-// Le calcul du viseur est `viseur.js`, inséré tel quel, et il lit le ticket
-// avec `redresser-ticket.js`, la règle de l'appli assemblée (voir son en-tête) :
-// la planche doit donc vivre à côté de lui, dans `appli/soignee/`.
+// Le viseur est `viseur.js`, inséré tel quel. Ce qu'il fait d'une photo est le
+// CODE DE L'APPLI, assemblé ici à chaque composition depuis `src/` : la règle
+// du ticket (`src/lib/redresser-ticket.ts`), la lecture de la photo
+// (`src/components/atlas/nettoyer-photo.ts`) et la reconnaissance d'un PDF
+// (`src/lib/type-de-fichier.ts`). Aucune copie à la main : une règle changée
+// dans `src/` entre dans la planche à sa prochaine composition.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { composer } from "../../../scripts/planche-figee/composer.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const [S, SORTIE] = process.argv.slice(2);
 const corps = JSON.parse(readFileSync(`${S}/ma-tva.json`, "utf8"));
 const VISEUR = readFileSync(join(ICI, "viseur.js"), "utf8");
+const RACINE = join(ICI, "../../..");
+
+/** Le code de l'appli dont le viseur se sert, assemblé depuis `src/` en un seul script. */
+async function codeDeLAppli() {
+  const { build } = createRequire(import.meta.url)("esbuild");
+  const r = await build({
+    stdin: {
+      contents: [
+        'export * from "@/lib/redresser-ticket";',
+        'export { lirePhotoDuTicket, ticketSurSesCoins } from "@/components/atlas/nettoyer-photo";',
+        'export { estUnPdf } from "@/lib/type-de-fichier";',
+      ].join("\n"),
+      resolveDir: RACINE,
+      loader: "ts",
+    },
+    tsconfig: join(RACINE, "tsconfig.json"),
+    bundle: true,
+    format: "iife",
+    globalName: "CodeDeLAppli",
+    target: "es2020",
+    write: false,
+  });
+  return r.outputFiles[0].text;
+}
 
 const STYLE = `
 .planche-tete .a-trancher { margin: 12px 0 0; padding: 0 0 0 18px; font-size: 14px; line-height: 1.45; color: var(--atlas-ink, #1c1c1a); }
@@ -140,11 +168,11 @@ await composer({
   sortie: SORTIE,
 });
 
-// Le style du viseur, puis le calcul de l'appli et le viseur, avant le script
+// Le style du viseur, puis le code de l'appli et le viseur, avant le script
 // de la planche : le viseur arrête ses propres gestes, la planche dit les autres.
 let html = readFileSync(SORTIE, "utf8");
 html = html.replace("</head>", `<style>${STYLE}</style></head>`);
 const dernier = html.lastIndexOf("<script>");
-html = `${html.slice(0, dernier)}<script src="redresser-ticket.js"></script>\n<script>${VISEUR}</script>\n${html.slice(dernier)}`;
+html = `${html.slice(0, dernier)}<script>${await codeDeLAppli()}</script>\n<script>${VISEUR}</script>\n${html.slice(dernier)}`;
 writeFileSync(SORTIE, html);
 console.log(`${SORTIE} : ${html.length} caractères`);

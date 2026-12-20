@@ -1,23 +1,28 @@
 // Le viseur du scan automatique, tel qu'il tourne dans la planche
 // (`appli/soignee/ticket-scan-automatique.html`). Inséré tel quel par
-// `composer.mjs`, après `redresser-ticket.js` : la recherche du ticket, son
-// redressement et le jugement « flou, trop loin » SONT ceux de l'appli
-// (`src/lib/redresser-ticket.ts`). Ce qui est propre à ce fichier, le suivi
-// d'une image à l'autre et le déclic, rejoindra `src/lib/` une fois la planche
-// choisie (`CLAUDE.md` §3 bis) : rien ici n'est encore une règle de l'appli.
+// `composer.mjs`, après le code de l'appli qu'il assemble depuis `src/`
+// (`window.CodeDeLAppli`) : la recherche du ticket, la lecture de la photo, son
+// redressement et le jugement « flou, trop loin » SONT ceux de l'appli. La photo
+// prise par le viseur devient un fichier, et suit le chemin d'une photo prise
+// aujourd'hui (`lirePhotoDuTicket`, `ticketSurSesCoins`).
+//
+// Ce qui est propre à ce fichier rejoindra `src/` une fois la planche choisie
+// (`CLAUDE.md` §3 bis), et deux recopies partiront alors : `ANALYSE`, qui
+// recopie `DETECTION` (`redresser-ticket.ts`, non exportée), et l'aiguillage
+// d'`aiguiller`, qui recopie celui de `prendre` (`PriseDuTicket.tsx`, enfermé dans un
+// crochet React). Au codage, l'aiguillage devient une fonction de
+// `nettoyer-photo.ts` que les deux appellent.
 (() => {
   "use strict";
-  const R = window.RedresserTicket;
+  const R = window.CodeDeLAppli;
   const $ = (s) => document.querySelector(s);
 
-  /** Le grand côté de l'image où se cherche le ticket, celui que la règle lit déjà. */
+  /** Le grand côté de l'image où se cherche le ticket : `DETECTION`, celui que la règle lit déjà. */
   const ANALYSE = 640;
   /** Le temps qu'il faut tenir le ticket immobile avant le déclic. */
   const TENIR_MS = 700;
   /** Un coin qui bouge de plus de 2 % de la diagonale entre deux images : le téléphone bouge. */
   const BOUGE = 0.02;
-  /** La photo prise est lue à la finesse de l'appli (`COTE_LU`, `nettoyer-photo.ts`). */
-  const COTE_LU = 4000;
   const CLE_AUTO = "cause-scan-auto";
 
   const viseur = $("#viseur");
@@ -241,17 +246,18 @@
     const vh = video.videoHeight;
     if (!vw || !vh) return;
     pris = true;
-    const e = Math.min(1, COTE_LU / Math.max(vw, vh));
+    // L'image entière de la caméra : `lirePhotoDuTicket` la borne lui-même.
     const t = document.createElement("canvas");
-    t.width = Math.round(vw * e);
-    t.height = Math.round(vh * e);
-    const c = t.getContext("2d", { willReadFrequently: true });
-    c.drawImage(video, 0, 0, t.width, t.height);
+    t.width = vw;
+    t.height = vh;
+    t.getContext("2d").drawImage(video, 0, 0, vw, vh);
     viseur.classList.remove("eclair");
     void viseur.offsetWidth;
     viseur.classList.add("eclair");
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-    const issue = traiter(t, c);
+    const fichier = await new Promise((ok) =>
+      t.toBlob((b) => ok(b ? new File([b], "ticket.jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.92)
+    );
+    const issue = fichier ? await aiguiller(fichier) : { genre: "doute", photo: t };
     // Seul le déclic automatique se reprend sans rien demander : une image
     // floue n'est jamais montrée, il attend la suivante.
     if (automatique && issue.genre !== "pris") {
@@ -264,29 +270,25 @@
     montrerResultat(issue);
   }
 
-  /** Ce que l'appli ferait de cette photo : la même suite que `usePriseDuTicket`. */
-  function traiter(t, c) {
-    const px = c.getImageData(0, 0, t.width, t.height);
-    const img = { data: px.data, largeur: px.width, hauteur: px.height };
-    const trouve = R.trouverLeTicket(img);
-    if (!trouve || !trouve.sur) return { genre: "doute", photo: t };
-    const r = R.redresser(img, trouve.coins);
-    const net = versToile(r.image);
-    const avis = R.avisSurLaPhoto(r);
-    if (avis) return { genre: avis.startsWith("Photo floue") ? "floue" : "loin", avis, photo: t, net };
-    return { genre: "pris", net };
-  }
-
-  function versToile(img) {
-    const t = document.createElement("canvas");
-    t.width = img.largeur;
-    t.height = img.hauteur;
-    t.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(img.data), img.largeur, img.hauteur), 0, 0);
-    return t;
+  /**
+   * Ce que l'appli fait d'une photo de ticket, par ses propres fonctions :
+   * l'aiguillage est celui de `prendre` (`PriseDuTicket.tsx`), sûr et net,
+   * sûr et flou ou trop loin, ou dans le doute.
+   */
+  async function aiguiller(fichier) {
+    const lue = await R.lirePhotoDuTicket(fichier);
+    if (!lue.image || !lue.trouve || !lue.trouve.sur) return { genre: "doute", photo: lue.toile };
+    const n = await R.ticketSurSesCoins(lue, lue.trouve.coins);
+    if (!n.avis) return { genre: "pris", net: n.apercu };
+    return { genre: n.avis.startsWith("Photo floue") ? "floue" : "loin", avis: n.avis, photo: lue.toile };
   }
 
   function montrer(toile) {
     const ici = $("#viseur-apercu");
+    // Une photo que le navigateur ne sait pas décoder n'a pas de toile : rien à
+    // montrer, comme `Apercu` dans l'appli.
+    ici.hidden = !toile;
+    if (!toile) return;
     const e = Math.min(1, 900 / Math.max(toile.width, toile.height));
     ici.width = Math.round(toile.width * e);
     ici.height = Math.round(toile.height * e);
@@ -381,26 +383,12 @@
 
   // ─── « Photos » : la prise d'aujourd'hui, photothèque et PDF ────────────
   async function lireLaPhoto(f) {
-    if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+    if (R.estUnPdf(f.type, f.name)) {
       direPlanche("Dans l'appli : la facture en PDF part telle quelle, comme aujourd'hui.");
       return;
     }
-    let image;
-    try {
-      image = await createImageBitmap(f);
-    } catch {
-      direPlanche("Dans l'appli : cette photo part entière, le serveur dit quoi faire.");
-      return;
-    }
     pris = true;
-    const e = Math.min(1, COTE_LU / Math.max(image.width, image.height));
-    const t = document.createElement("canvas");
-    t.width = Math.round(image.width * e);
-    t.height = Math.round(image.height * e);
-    const c = t.getContext("2d", { willReadFrequently: true });
-    c.drawImage(image, 0, 0, t.width, t.height);
-    image.close();
-    montrerResultat(traiter(t, c));
+    montrerResultat(await aiguiller(f));
   }
 
   // ─── Les gestes ─────────────────────────────────────────────────────────
