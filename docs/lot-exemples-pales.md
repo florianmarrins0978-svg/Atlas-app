@@ -1,5 +1,7 @@
 # L'exemple d'une case vide reste pâle
 
+**20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur `main`** : `docs/lot-batterie-commune-20-decembre.md`.
+
 **Le 18 décembre 2026.** Chaque affirmation porte le fichier qui la fonde ou
 la commande jouée.
 

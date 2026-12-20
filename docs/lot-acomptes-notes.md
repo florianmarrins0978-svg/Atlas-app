@@ -1,5 +1,7 @@
 # Les acomptes se notent au fil du chantier, et la banque les note par la même porte
 
+**20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur `main`** : `docs/lot-batterie-commune-20-decembre.md`.
+
 Sa planche du 19 décembre 2026 (`appli/soignee/acomptes-au-fil-du-chantier.html`,
 `docs/lot-acomptes-au-fil-du-chantier.md`), codée en deux vagues sur
 `lot/acomptes-notes`. Niveau 3 : rien n'est sur `main`, la batterie attend son

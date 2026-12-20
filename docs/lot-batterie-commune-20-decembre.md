@@ -24,7 +24,7 @@ ce que la revue a trouvé, ce qui a été trouvé en cherchant, et la batterie.
 | l'année ou le mois d'un instant lu en temps universel | se lit chez toi (`moisDuPatron`), en base aussi (0241) : l'échéance de conservation d'une pièce du 1er janvier à 0 h 30 reculait d'un an | `src/lib/jour.ts` ; `drizzle/0241_echeance_au_jour_du_patron.sql` ; `test-conservation`, `test-fermeture-compte-db` |
 | la revue indépendante : 10 trouvailles | 10 vraies, 10 corrigées | la section « La revue indépendante » |
 | trouvé en cherchant le même défaut : 4 | 4 corrigés, chacun vu rouge puis vert | la section « Trouvé en corrigeant » |
-| la batterie | voir « La batterie » | `npm run verifier:avant-livraison` |
+| la batterie | **verte** : 742 suites base sur 742, 262 suites navigateur sur 262, la connexion derrière un proxy réussie | `npm run verifier:avant-livraison`, journal de la batterie (« ✅ Batterie complète au vert. », code 0) |
 
 ## Ce que la correction a supprimé
 
@@ -140,7 +140,26 @@ puis vert :
 
 ## La batterie
 
-En cours.
+`npm run verifier:avant-livraison`, sur ton « Je veux une batterie », jouée le
+20 décembre de 18 h 03 à 19 h 24 (temps universel) sur `78a1f4f31`, le dossier
+verrouillé du début à la fin. **Verte, du premier coup.**
+
+| Étape | Résultat |
+|---|---|
+| types (`tsc`) | vert |
+| lint | vert |
+| atelier (base `atlas_test`) | vert |
+| construction de l'appli | verte |
+| mémoire du dépôt | verte (8 fichiers, 3 rappels) |
+| fournisseurs d'IA | vert |
+| suites base de données | **742 sur 742** |
+| données de démonstration | vertes |
+| suites navigateur | **262 sur 262** |
+| connexion derrière un proxy, dans un vrai navigateur | réussie, et l'écran des chantiers s'affiche |
+
+Ce qu'elle ne dit pas : la lecture d'une vraie photo par un vrai modèle (le
+fournisseur d'essai ne lit pas d'image) et le fuseau de ta base (plus bas) ;
+pas vérifiables ICI.
 
 ## Ce qui reste ouvert
 

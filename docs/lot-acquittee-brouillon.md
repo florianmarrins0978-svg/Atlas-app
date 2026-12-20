@@ -1,5 +1,7 @@
 # Lot : « Facture acquittée » avant l'envoi, sur la même feuille à tuiles
 
+**20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur `main`** : `docs/lot-batterie-commune-20-decembre.md`.
+
 20 décembre 2026, branche `lot/acomptes-notes` (sur le lot des acomptes notés, `docs/lot-acomptes-notes.md`). Niveau 3 : il part avec les deux lots de la branche, sur ton « oui » à la batterie. Rien n'est sur `main`.
 
 ## Le verdict, point par point

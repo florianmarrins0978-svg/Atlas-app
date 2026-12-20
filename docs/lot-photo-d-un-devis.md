@@ -1,5 +1,7 @@
 # La photo d'un devis ne pose plus l'identité d'une autre entreprise
 
+**20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur `main`** : `docs/lot-batterie-commune-20-decembre.md`.
+
 17 décembre 2026. Troisième lot de `docs/lot-corrections-a-la-racine.md`.
 
 ## La demande
@@ -45,7 +47,7 @@ Le défaut corrigé vient de `TODO.md` (16 décembre 2026), relevé par le banc 
 | « Repris : vos couleurs » quand seul l'accent était pris | **dit ce qui a été pris** : « votre couleur d’accent », « votre fond de page », ou « vos couleurs » | `lire-allure-devis.ts` |
 | Les trois imports morts du PDF | **retirés** | `document-commun.ts` |
 | Sur ton « Fait les corrections » : l'écran de l'allure promettait « Émetteur » en couleur d'accent, que le devis n'imprime plus depuis le 25 août | **dit « Client » et « Lieu des travaux »**, aux mêmes places | `AllureClient.tsx`, `pieces.tsx` |
-| La batterie | **attend ton « oui »** (niveau 3 : le devis) | |
+| La batterie | **verte**, jouée le 20 décembre avec les acomptes et les petits défauts : 742 suites base, 262 suites navigateur | `docs/lot-batterie-commune-20-decembre.md` |
 
 ## Les inventaires
 
@@ -166,7 +168,9 @@ Un autre agent a relu ce que la correction ajoutait, sans mes conclusions. Onze 
 
 ## La batterie
 
-Pas jouée : elle attend ton « oui ».
+Jouée le 20 décembre, sur ton « Je veux une batterie », avec les acomptes et
+les petits défauts : verte, 742 suites base sur 742 et 262 suites navigateur
+sur 262. Le détail : `docs/lot-batterie-commune-20-decembre.md`.
 
 ## La mesure
 

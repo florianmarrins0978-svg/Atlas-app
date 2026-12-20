@@ -113,8 +113,8 @@
 </tr>
 <tr>
 <td>la batterie</td>
-<td>voir « La batterie »</td>
-<td><code>npm run verifier:avant-livraison</code></td>
+<td><strong>verte</strong> : 742 suites base sur 742, 262 suites navigateur sur 262, la connexion derrière un proxy réussie</td>
+<td><code>npm run verifier:avant-livraison</code>, journal de la batterie (« ✅ Batterie complète au vert. », code 0)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -369,7 +369,53 @@
 </ol>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>En cours.</p>
+<p><code>npm run verifier:avant-livraison</code>, sur ton « Je veux une batterie », jouée le 20 décembre de 18 h 03 à 19 h 24 (temps universel) sur <code>78a1f4f31</code>, le dossier verrouillé du début à la fin. <strong>Verte, du premier coup.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>types (<code>tsc</code>)</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>lint</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>atelier (base <code>atlas_test</code>)</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>construction de l'appli</td>
+<td>verte</td>
+</tr>
+<tr>
+<td>mémoire du dépôt</td>
+<td>verte (8 fichiers, 3 rappels)</td>
+</tr>
+<tr>
+<td>fournisseurs d'IA</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>suites base de données</td>
+<td><strong>742 sur 742</strong></td>
+</tr>
+<tr>
+<td>données de démonstration</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td><strong>262 sur 262</strong></td>
+</tr>
+<tr>
+<td>connexion derrière un proxy, dans un vrai navigateur</td>
+<td>réussie, et l'écran des chantiers s'affiche</td>
+</tr>
+</tbody></table></div>
+<p>Ce qu'elle ne dit pas : la lecture d'une vraie photo par un vrai modèle (le fournisseur d'essai ne lit pas d'image) et le fuseau de ta base (plus bas) ; pas vérifiables ICI.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>

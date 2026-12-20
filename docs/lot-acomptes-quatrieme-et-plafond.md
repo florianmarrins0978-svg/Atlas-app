@@ -1,5 +1,7 @@
 # Lot : le quatrième acompte porte son mot, les acomptes notés ne dépassent pas le devis
 
+**20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur `main`** : `docs/lot-batterie-commune-20-decembre.md`.
+
 20 décembre 2026, branche `lot/acomptes-notes`, sur les deux lots d'avant (`docs/lot-acomptes-notes.md`, `docs/lot-acquittee-brouillon.md`). Niveau 3 : il part avec eux, sur ton « oui » à la batterie. Rien n'est sur `main`.
 
 ## Sommaire

@@ -1,5 +1,7 @@
 # Les petits défauts relevés, et le crayon sur « Remplir la facture »
 
+**20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur `main`** : `docs/lot-batterie-commune-20-decembre.md`.
+
 Le 19 décembre 2026. `ARCHITECTURE.md` §731. Lot parti de `a0adb30ee`, sur la
 branche `claude/upbeat-allen-64a5tk`, qui porte aussi le lot du prix négatif
 (`docs/lot-prix-negatif-autres-ecrans.md`) : une seule batterie pour les deux,
