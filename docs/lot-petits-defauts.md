@@ -696,6 +696,38 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
     `test-couches`, `test-aucun-tiret`, `test-todo-sans-titre-menteur`,
     `verifier-memoire` verts.
 
+- **Ses décisions 2, 3 et 4, puis leur revue** :
+  - rouge d'abord : `test-creneaux` (les semaines, les fourchettes « deux ou
+    trois jours » et « entre 10 et 15 jours », la quinzaine, `dureeDite`),
+    `test-lecture-dictee` (« entre 10 et 15 jours », « deux ou trois jours »,
+    « une quinzaine de jours »), `test-ia-03-propositions` (« 15 jours »
+    tapé dans le brouillon s'enregistrait 15 jours), chacun vu rouge avant sa
+    correction, vert après ; `test-ia-03-propositions` 10/10 ;
+  - sans navigateur, les 74 suites qui lisent la durée ou la dictée
+    (« Les inventaires ») : `ok=74 ko=0` ;
+  - au navigateur, première passe, 71 suites des écrans qui dépendent des
+    salariés et de la durée : `34/35` et `36/36 suites réussies`. La rouge,
+    `test-fiche-securite-e2e`, attendait vingt secondes la ligne « Huit
+    jours » ;
+  - seconde passe, après la revue (73 suites, `test-informations-e2e` et
+    `test-brouillon-e2e` ajoutées) : la fiche seule `1/1`, derrière
+    `test-equipes-par-jour-e2e` `1/2` (le défaut, reproduit) ; les deux
+    groupes `36/37` (la fiche, même cause) et `36/36 suites réussies`. Après
+    chaque groupe, la démonstration compte 1 équipe, 0 salarié, 0 ligne de
+    salarié (`equipes=1 salaries=0 lignes=0`) ;
+  - la fiche de sécurité, après l'aide : un premier essai tout rouge, par mon
+    script de passe qui ne chargeait pas l'environnement de l'atelier (le
+    serveur sans `AUTH_SECRET`, lu dans son journal), rejoué avec lui. Puis
+    `2/4` : « Huit jours » arrivait bien à aujourd'hui, et la fiche du jour
+    portait ses six jours (six fiches de sécurité, six « Travaux à faire » où
+    les suites en attendaient un) ; les six suites du retrait `6/6`. Après la
+    forme du bloc (`pose`) : `equipes-par-jour`, `fiche-securite`,
+    `travaux-a-faire`, `travaux-a-la-main` `4/4` ; `planning` et
+    `poser-une-date` `2/2` ; la fiche seule `1/1` ; la paire `2/2`, son
+    second vert ; à chaque fois `equipes=1 salaries=0 lignes=0` ;
+  - `npx tsc --noEmit` 0 erreur après la durée, après l'effectif, après l'aide,
+    après la forme du bloc.
+
 ## Les écrans regardés
 
 Ouverts sur le serveur bâti (`next start`, base `atlas_test`), au format d'un
