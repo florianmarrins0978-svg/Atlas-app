@@ -41358,6 +41358,19 @@ une famille qui n'a pas un signe d'un devis français (`manque`, relevé dans se
 fichiers par `test-polices-documents.ts`) ne se propose pas. Arvo n'a pas l'euro,
 Comic Neue pas le Ÿ. Les anciennes clefs restent traduites.
 
+**Une seule façon de faire chaque geste d'image** (revue du 20 décembre 2026,
+sur sa question *« pas de doublon ? »*). Le lot avait recopié cinq pièces qui
+existaient déjà : l'étiquetage des taches, l'aire d'un quadrilatère, la lecture
+d'une image entre quatre coins (homographie et voisins bilinéaires), la toile du
+téléphone et sa conversion en fichier. Elles vivent maintenant une fois :
+`etiqueter`, `aireDe` et `lireEntreLesCoins` dans `redresser-ticket.ts`,
+`toile` et `versToile` dans `nettoyer-photo.ts`, `enImage` dans `logo-pret.ts`.
+Le ticket en sort identique à l'octet près (redressement, netteté, nettoyage,
+coins trouvés). La page photographiée, elle, prend la convention des coins du
+ticket au lieu du centre des pixels : un demi-pixel d'écart. Rejoué sur le
+banc, un seul cas bouge, « tout ensemble » avec gpt-5.5, qui passe de manqué
+(54 %) à entier (93 %) : un cas limite, que le moindre écart fait basculer.
+
 **Écarté.** Découper sur le serveur : aucun outil d'image, et en ajouter un
 natif pour cela seul (§707). Demander au modèle une image du logo : il n'en rend
 pas, et ses cadres sur photo brute sont trop lâches. Une seconde façon de
@@ -41369,6 +41382,7 @@ Proposer Arvo : un « € » en carré sur un devis.
 fabriquées, chacun vu rouge en cassant sa règle), `test-lecture-allure-devis.ts`
 (le cadre en millièmes, le fond seulement s'il est le logo, l'identité et l'IBAN
 refusés), `test-polices-documents.ts`, `test-allure-documents.ts`,
-`test-polices-embarquees.ts`. **Pas éprouvé ici** : l'écran, « Prendre ce
+`test-polices-embarquees.ts`, `test-mode-emploi.ts` (la fiche de l'assistant,
+qui disait encore « ni le logo »). **Pas éprouvé ici** : l'écran, « Prendre ce
 logo » jusqu'à la base, la lecture réelle avec la consigne nouvelle, et la
 feuille sur une table claire (connue, mesurée fausse) : `TODO.md`.

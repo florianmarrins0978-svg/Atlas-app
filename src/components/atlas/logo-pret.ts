@@ -43,14 +43,14 @@ export async function logoPret(fichier: File): Promise<LogoPret> {
   return logoDepuisUnPdf(fichier);
 }
 
-type Format = "image/png" | "image/jpeg";
+export type Format = "image/png" | "image/jpeg";
 
 /**
  * Une photo réencodée en PNG pèserait cinq fois plus : elle reste en JPEG, à la
  * qualité des photos de tickets (`nettoyer-photo.ts`). Un PNG reste un PNG,
  * pour garder la transparence d'un logo.
  */
-function enImage(toile: HTMLCanvasElement, nom: string, format: Format): Promise<File | null> {
+export function enImage(toile: HTMLCanvasElement, nom: string, format: Format): Promise<File | null> {
   const extension = format === "image/png" ? ".png" : ".jpg";
   return new Promise((resolve) =>
     toile.toBlob((b) => resolve(b ? new File([b], nom.replace(/\.[^.]+$/, "") + extension, { type: format }) : null), format, 0.85)

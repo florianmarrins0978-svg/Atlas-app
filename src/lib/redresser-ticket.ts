@@ -119,48 +119,61 @@ export function reduire(img: ImageRvba, coteMax: number): ImageRvba {
   return { data, largeur: w, hauteur: h };
 }
 
-/** La plus grande tache, en quatre voisins, sans récursion. */
-function plusGrandeTache(masque: Uint8Array, w: number, h: number): { etiquette: Int32Array; num: number; taille: number } {
-  const etiquette = new Int32Array(w * h);
+/**
+ * Les taches d'un masque, en quatre voisins, sans récursion, numérotées dans
+ * l'ordre de lecture de leur premier pixel. Le ticket y cherche la plus grande
+ * (`plusGrandeTache`), le logo d'un devis celle qui tombe dans le cadre de
+ * l'IA (`logo-de-la-photo.ts`).
+ */
+export function etiqueter(masque: Uint8Array, w: number, h: number): { etiquettes: Int32Array; n: number } {
+  const etiquettes = new Int32Array(w * h);
   const pile = new Int32Array(w * h);
-  let meilleure = 0;
-  let taille = 0;
-  let num = 0;
+  let n = 0;
   for (let d = 0; d < w * h; d++) {
-    if (!masque[d] || etiquette[d]) continue;
-    num++;
+    if (!masque[d] || etiquettes[d]) continue;
+    n++;
     let haut = 0;
-    let n = 0;
     pile[haut++] = d;
-    etiquette[d] = num;
+    etiquettes[d] = n;
     while (haut) {
       const p = pile[--haut]!;
-      n++;
       const x = p % w;
       const y = (p / w) | 0;
-      if (x > 0 && masque[p - 1] && !etiquette[p - 1]) {
-        etiquette[p - 1] = num;
+      if (x > 0 && masque[p - 1] && !etiquettes[p - 1]) {
+        etiquettes[p - 1] = n;
         pile[haut++] = p - 1;
       }
-      if (x < w - 1 && masque[p + 1] && !etiquette[p + 1]) {
-        etiquette[p + 1] = num;
+      if (x < w - 1 && masque[p + 1] && !etiquettes[p + 1]) {
+        etiquettes[p + 1] = n;
         pile[haut++] = p + 1;
       }
-      if (y > 0 && masque[p - w] && !etiquette[p - w]) {
-        etiquette[p - w] = num;
+      if (y > 0 && masque[p - w] && !etiquettes[p - w]) {
+        etiquettes[p - w] = n;
         pile[haut++] = p - w;
       }
-      if (y < h - 1 && masque[p + w] && !etiquette[p + w]) {
-        etiquette[p + w] = num;
+      if (y < h - 1 && masque[p + w] && !etiquettes[p + w]) {
+        etiquettes[p + w] = n;
         pile[haut++] = p + w;
       }
     }
-    if (n > taille) {
-      taille = n;
-      meilleure = num;
+  }
+  return { etiquettes, n };
+}
+
+/** La plus grande tache ; à égalité, la première dans l'ordre de lecture. */
+function plusGrandeTache(masque: Uint8Array, w: number, h: number): { etiquette: Int32Array; num: number; taille: number } {
+  const { etiquettes, n } = etiqueter(masque, w, h);
+  const tailles = new Int32Array(n + 1);
+  for (let k = 0; k < w * h; k++) tailles[etiquettes[k]!]!++;
+  let num = 0;
+  let taille = 0;
+  for (let t = 1; t <= n; t++) {
+    if (tailles[t]! > taille) {
+      taille = tailles[t]!;
+      num = t;
     }
   }
-  return { etiquette, num: meilleure, taille };
+  return { etiquette: etiquettes, num, taille };
 }
 
 /** L'enveloppe convexe (chaîne monotone d'Andrew). */
@@ -221,7 +234,8 @@ function boucherLesTrous(masque: Uint8Array, w: number, h: number) {
   for (let k = 0; k < w * h; k++) if (!dehors[k]) masque[k] = 1;
 }
 
-const aireDe = (q: readonly Point[]) => Math.abs(q.reduce((s, p, n) => s + p[0] * q[(n + 1) % q.length]![1] - q[(n + 1) % q.length]![0] * p[1], 0)) / 2;
+/** L'aire d'un polygone, par la formule du lacet. */
+export const aireDe = (q: readonly Point[]) => Math.abs(q.reduce((s, p, n) => s + p[0] * q[(n + 1) % q.length]![1] - q[(n + 1) % q.length]![0] * p[1], 0)) / 2;
 
 type Essai = { coins: Coins; plenitude: number; sur: boolean };
 
@@ -488,41 +502,56 @@ export type TicketRedresse = { image: ImageRvba; nettete: number; largeur: numbe
  * AVANT le nettoyage : c'est la photo qu'elle juge, pas son traitement.
  */
 export function redresser(img: ImageRvba, coins: Coins, coteMax = COTE_GARDE): TicketRedresse {
-  const { data: px, largeur: W0, hauteur: H0 } = img;
+  const { data: px } = img;
   const dist = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
   const largeur = Math.max(dist(coins[0], coins[1]), dist(coins[3], coins[2]));
   const hauteur = Math.max(dist(coins[0], coins[3]), dist(coins[1], coins[2]));
   const e = Math.min(1, coteMax / Math.max(largeur, hauteur));
   const W = Math.max(40, Math.round(largeur * e));
   const H = Math.max(40, Math.round(hauteur * e));
+  const gris = new Float32Array(W * H);
+  const lum = (k: number) => 0.299 * px[k]! + 0.587 * px[k + 1]! + 0.114 * px[k + 2]!;
+  lireEntreLesCoins(img, coins, W, H, (s, a, b, c, d, fx, fy) => {
+    gris[s] = (lum(a) * (1 - fx) + lum(b) * fx) * (1 - fy) + (lum(c) * (1 - fx) + lum(d) * fx) * fy;
+  });
+  return { image: { data: commeUnScan(gris, W, H), largeur: W, hauteur: H }, nettete: nettete(gris, W, H), largeur: Math.round(largeur) };
+}
+
+/**
+ * La feuille lue entre ses quatre coins : pour chaque pixel `s` d'un rectangle
+ * `largeur` × `hauteur`, l'endroit de la photo où il tombe, ses quatre pixels
+ * voisins (leur place dans `img.data`) et leurs poids. Une seule géométrie
+ * pour le ticket, qui sort en gris (`redresser`), et pour la page d'un devis,
+ * qui garde sa couleur (`pageRedressee`).
+ */
+export function lireEntreLesCoins(
+  img: ImageRvba,
+  coins: Coins,
+  largeur: number,
+  hauteur: number,
+  poser: (s: number, a: number, b: number, c: number, d: number, fx: number, fy: number) => void
+): void {
+  const { largeur: W0, hauteur: H0 } = img;
   const h = homographie(
     [
       [0, 0],
-      [W, 0],
-      [W, H],
-      [0, H],
+      [largeur, 0],
+      [largeur, hauteur],
+      [0, hauteur],
     ],
     coins
   );
-  const gris = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
+  for (let y = 0; y < hauteur; y++) {
+    for (let x = 0; x < largeur; x++) {
       const z = h[6]! * x + h[7]! * y + 1;
       const u = (h[0]! * x + h[1]! * y + h[2]!) / z;
       const v = (h[3]! * x + h[4]! * y + h[5]!) / z;
       const x0 = Math.max(0, Math.min(W0 - 2, Math.floor(u)));
       const y0 = Math.max(0, Math.min(H0 - 2, Math.floor(v)));
-      const fx = Math.min(1, Math.max(0, u - x0));
-      const fy = Math.min(1, Math.max(0, v - y0));
-      const lum = (k: number) => 0.299 * px[k]! + 0.587 * px[k + 1]! + 0.114 * px[k + 2]!;
-      const a = lum((y0 * W0 + x0) * 4);
-      const b = lum((y0 * W0 + x0 + 1) * 4);
-      const c = lum(((y0 + 1) * W0 + x0) * 4);
-      const d = lum(((y0 + 1) * W0 + x0 + 1) * 4);
-      gris[y * W + x] = (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+      const a = (y0 * W0 + x0) * 4;
+      poser(y * largeur + x, a, a + 4, a + W0 * 4, a + W0 * 4 + 4, Math.min(1, Math.max(0, u - x0)), Math.min(1, Math.max(0, v - y0)));
     }
   }
-  return { image: { data: commeUnScan(gris, W, H), largeur: W, hauteur: H }, nettete: nettete(gris, W, H), largeur: Math.round(largeur) };
 }
 
 /**

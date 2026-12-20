@@ -90,6 +90,9 @@ cas("dix-huit typographies, et les dix-sept familles ont leurs deux fichiers", (
     // Le gras doit être un AUTRE fichier : sur une police variable, les deux
     // sont le même, et le gras du devis ne serait pas gras.
     assert.notEqual(t.fichiers.normal, t.fichiers.gras, `${t.clef} : même fichier en 400 et 700`);
+    // La ligne grise sous son nom : « Comme Calibri », ou ce qu'elle est.
+    // Une famille sans l'une ni l'autre écrirait « Comme undefined ».
+    assert.ok(t.dit.length > 3 && !/undefined|null/.test(t.dit), `${t.clef} : ligne grise « ${t.dit} »`);
   }
 });
 

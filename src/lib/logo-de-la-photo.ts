@@ -1,5 +1,5 @@
 import { blancMalEclaire } from "./page-photographiee";
-import { seuilOtsu, type ImageRvba } from "./redresser-ticket";
+import { etiqueter, seuilOtsu, type ImageRvba } from "./redresser-ticket";
 import {
   bornerFond,
   bornerTete,
@@ -108,31 +108,6 @@ function epaissir(masque: Uint8Array, w: number, h: number, taille: number): Uin
     }
   }
   return sortie;
-}
-
-/** Les taches d'un masque, en quatre voisins, numérotées dans l'ordre de lecture. */
-function etiqueter(masque: Uint8Array, w: number, h: number): { etiquettes: Int32Array; n: number } {
-  const etiquettes = new Int32Array(w * h);
-  const pile = new Int32Array(w * h);
-  let n = 0;
-  for (let d = 0; d < w * h; d++) {
-    if (!masque[d] || etiquettes[d]) continue;
-    n++;
-    let haut = 0;
-    pile[haut++] = d;
-    etiquettes[d] = n;
-    while (haut) {
-      const p = pile[--haut]!;
-      const x = p % w;
-      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) {
-        if (q >= 0 && q < w * h && masque[q] && !etiquettes[q]) {
-          etiquettes[q] = n;
-          pile[haut++] = q;
-        }
-      }
-    }
-  }
-  return { etiquettes, n };
 }
 
 /**

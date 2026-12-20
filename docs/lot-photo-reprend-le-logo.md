@@ -11,6 +11,17 @@ il est de niveau 3, la batterie complète est obligatoire avant, et elle attend
 son « oui ». Le détail des décisions : `ARCHITECTURE.md` §711. Le banc qui les
 a fondées : `docs/essais-photo-reprend-le-logo.md`.
 
+## Sommaire
+
+1. [Les trois demandes, point par point](#1-les-trois-demandes-point-par-point)
+2. [La photo reprend le logo](#2-la-photo-reprend-le-logo)
+3. [Les polices : 17 sur 19](#3-les-polices--17-sur-19)
+4. [Le SIRET et l'IBAN](#4-le-siret-et-liban)
+5. [Ce que les tests ont trouvé, et qui était faux](#5-ce-que-les-tests-ont-trouvé-et-qui-était-faux)
+6. [Les chiffres](#6-les-chiffres)
+7. [La revue du 20 décembre : rustines, doublons, ce qui cassait ailleurs](#7-la-revue-du-20-décembre--rustines-doublons-ce-qui-cassait-ailleurs)
+8. [Ce qui reste ouvert](#8-ce-qui-reste-ouvert)
+
 ## 1. Les trois demandes, point par point
 
 | Demande | Verdict | Ce qui le fonde |
@@ -128,9 +139,59 @@ ce qui ratait : corrigé aussi.
 | types, lint | propres, aussi après la reprise de `main` |
 | banc rejoué sur la découpe de l'application | 11 logos sur 11 pour gpt-4o, 4.1, 5.2 et 5.5 ; identique au prototype à 1/255 près sur 44 cas |
 | de la photo au logo, de bout en bout | 5 photos sur 5 ; les pages sans logo n'en donnent pas |
-| photos difficiles | gpt-4o 3 sur 6, gpt-5.5 4 sur 6, comme le banc |
+| photos difficiles | gpt-4o 3 sur 6, gpt-5.5 5 sur 6 depuis la revue (4 sur 6 avant, voir §7) |
 
-## 7. Ce qui reste ouvert
+## 7. La revue du 20 décembre : rustines, doublons, ce qui cassait ailleurs
+
+Sur sa question : *« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien
+n'est cassé ailleurs ? »*. Tout le lot relu ligne à ligne, puis toutes les
+suites du dépôt qui tournent sans base ni navigateur rejouées.
+
+**Rustines : aucune.** Les deux endroits qui rattrapent une erreur le
+disent : l'action serveur la journalise, et la préparation de la page écrit
+dans le journal du navigateur pourquoi le logo n'a pas pu être découpé, puis
+laisse partir le document comme avant. Le contrôle des pansements est vert.
+
+**Doublons : cinq, que j'avais recopiés. Retirés.**
+
+| Ce qui existait déjà | Où c'est maintenant, une seule fois |
+|---|---|
+| trouver les taches d'une image | `etiqueter`, `redresser-ticket.ts` |
+| l'aire d'un quadrilatère | `aireDe`, `redresser-ticket.ts` |
+| lire une image entre quatre coins (redresser) | `lireEntreLesCoins`, `redresser-ticket.ts` |
+| la toile du téléphone | `toile`, `nettoyer-photo.ts` |
+| la toile en fichier | `enImage`, `logo-pret.ts` |
+
+Le ticket de caisse, qui utilisait déjà ces pièces, en sort **identique à
+l'octet près** : redressement, netteté, nettoyage et coins trouvés comparés
+avant et après.
+
+**Un cas du banc a bougé, et je le dis.** La page photographiée lit
+maintenant entre les coins comme le ticket, à un demi-pixel de ce qu'elle
+faisait. Rejoué sur les treize photos : une seule change, « tout ensemble »
+avec gpt-5.5, qui passe de manqué à entier. Dans le bon sens, mais c'est un
+cas limite : le moindre écart le fait basculer.
+
+**Ce que le lot rendait faux ailleurs : trois choses. Corrigées.**
+
+| Où | Le défaut | Corrigé |
+|---|---|---|
+| la fiche de l'assistant sur « Photographier mon devis » | elle disait que la photo ne reprend « ni le logo » : l'assistant l'aurait répété | elle dit ce qui est repris, et que rien ne remplace son logo sans « Prendre ce logo » |
+| la suite navigateur de « L'allure » | elle cherchait la dernière carte de police par son nom (Merriweather) ; avec dix-sept polices, ce n'est plus la dernière | elle prend la dernière carte, quelle qu'elle soit |
+| une famille de police sans « comme » | elle se serait affichée « Comme undefined » | le type le refuse, et un contrôle aussi (vu rouge) |
+
+**Rien d'autre cassé, dans ce qui se joue ici.** Les 404 suites du dépôt qui
+tournent sans serveur ni navigateur, rejouées sur le lot tel qu'il est :
+**401 vertes**. Les 3 autres (`test-porte-aucune-saisie-ne-tombe-db`,
+`test-porte-reglages-neufs-db`, `test-prix-poses-db`) ouvrent un compte dans
+une base, et il n'y en a pas ici : elles tombent à la première requête, sans
+rien toucher de ce lot. Elles se jouent dans la batterie.
+
+**Ce que la revue ne peut pas dire ici** : l'écran lui-même, « Prendre ce
+logo » jusqu'à la base, et la suite navigateur corrigée ci-dessus, qui n'a
+pas été jouée. Tout cela demande un serveur ou une base, donc son « oui ».
+
+## 8. Ce qui reste ouvert
 
 | Point | Pourquoi | Qui |
 |---|---|---|

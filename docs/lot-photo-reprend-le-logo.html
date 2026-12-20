@@ -60,6 +60,17 @@
 <h1 id="la-photo-reprend-le-logo-les-polices-le-siret-et-liban--compte-rendu-du-lot">La photo reprend le logo, les polices, le SIRET et l'IBAN : compte rendu du lot</h1>
 <p>16 décembre 2026. Sur sa demande : <em>« Oui, la planche, je la valide. Tu peux ajouter les 19 polices qu'on a dans l'appli. Et tu peux corriger le défaut du SIRET et de l'IBAN. Ne lance pas de batterie. Corrige à la racine, puis fais-moi des tests. »</em></p>
 <p><strong>Où en est le lot</strong> : codé et éprouvé sans batterie, sur la branche <code>claude/modest-pascal-0zyb06</code>. <strong>Pas sur <code>main</code></strong> : le lot touche les devis, il est de niveau 3, la batterie complète est obligatoire avant, et elle attend son « oui ». Le détail des décisions : <code>ARCHITECTURE.md</code> §711. Le banc qui les a fondées : <code>docs/essais-photo-reprend-le-logo.md</code>.</p>
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#1-les-trois-demandes-point-par-point">Les trois demandes, point par point</a></li>
+<li><a href="#2-la-photo-reprend-le-logo">La photo reprend le logo</a></li>
+<li><a href="#3-les-polices--17-sur-19">Les polices : 17 sur 19</a></li>
+<li><a href="#4-le-siret-et-liban">Le SIRET et l'IBAN</a></li>
+<li><a href="#5-ce-que-les-tests-ont-trouvé-et-qui-était-faux">Ce que les tests ont trouvé, et qui était faux</a></li>
+<li><a href="#6-les-chiffres">Les chiffres</a></li>
+<li><a href="#7-la-revue-du-20-décembre--rustines-doublons-ce-qui-cassait-ailleurs">La revue du 20 décembre : rustines, doublons, ce qui cassait ailleurs</a></li>
+<li><a href="#8-ce-qui-reste-ouvert">Ce qui reste ouvert</a></li>
+</ol>
 <h2 id="1-les-trois-demandes-point-par-point">1. Les trois demandes, point par point</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -201,10 +212,66 @@
 </tr>
 <tr>
 <td>photos difficiles</td>
-<td>gpt-4o 3 sur 6, gpt-5.5 4 sur 6, comme le banc</td>
+<td>gpt-4o 3 sur 6, gpt-5.5 5 sur 6 depuis la revue (4 sur 6 avant, voir §7)</td>
 </tr>
 </tbody></table></div>
-<h2 id="7-ce-qui-reste-ouvert">7. Ce qui reste ouvert</h2>
+<h2 id="7-la-revue-du-20-décembre--rustines-doublons-ce-qui-cassait-ailleurs">7. La revue du 20 décembre : rustines, doublons, ce qui cassait ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sur sa question : <em>« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'est cassé ailleurs ? »</em>. Tout le lot relu ligne à ligne, puis toutes les suites du dépôt qui tournent sans base ni navigateur rejouées.</p>
+<p><strong>Rustines : aucune.</strong> Les deux endroits qui rattrapent une erreur le disent : l'action serveur la journalise, et la préparation de la page écrit dans le journal du navigateur pourquoi le logo n'a pas pu être découpé, puis laisse partir le document comme avant. Le contrôle des pansements est vert.</p>
+<p><strong>Doublons : cinq, que j'avais recopiés. Retirés.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui existait déjà</th>
+<th>Où c'est maintenant, une seule fois</th>
+</tr></thead><tbody>
+<tr>
+<td>trouver les taches d'une image</td>
+<td><code>etiqueter</code>, <code>redresser-ticket.ts</code></td>
+</tr>
+<tr>
+<td>l'aire d'un quadrilatère</td>
+<td><code>aireDe</code>, <code>redresser-ticket.ts</code></td>
+</tr>
+<tr>
+<td>lire une image entre quatre coins (redresser)</td>
+<td><code>lireEntreLesCoins</code>, <code>redresser-ticket.ts</code></td>
+</tr>
+<tr>
+<td>la toile du téléphone</td>
+<td><code>toile</code>, <code>nettoyer-photo.ts</code></td>
+</tr>
+<tr>
+<td>la toile en fichier</td>
+<td><code>enImage</code>, <code>logo-pret.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>Le ticket de caisse, qui utilisait déjà ces pièces, en sort <strong>identique à l'octet près</strong> : redressement, netteté, nettoyage et coins trouvés comparés avant et après.</p>
+<p><strong>Un cas du banc a bougé, et je le dis.</strong> La page photographiée lit maintenant entre les coins comme le ticket, à un demi-pixel de ce qu'elle faisait. Rejoué sur les treize photos : une seule change, « tout ensemble » avec gpt-5.5, qui passe de manqué à entier. Dans le bon sens, mais c'est un cas limite : le moindre écart le fait basculer.</p>
+<p><strong>Ce que le lot rendait faux ailleurs : trois choses. Corrigées.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Où</th>
+<th>Le défaut</th>
+<th>Corrigé</th>
+</tr></thead><tbody>
+<tr>
+<td>la fiche de l'assistant sur « Photographier mon devis »</td>
+<td>elle disait que la photo ne reprend « ni le logo » : l'assistant l'aurait répété</td>
+<td>elle dit ce qui est repris, et que rien ne remplace son logo sans « Prendre ce logo »</td>
+</tr>
+<tr>
+<td>la suite navigateur de « L'allure »</td>
+<td>elle cherchait la dernière carte de police par son nom (Merriweather) ; avec dix-sept polices, ce n'est plus la dernière</td>
+<td>elle prend la dernière carte, quelle qu'elle soit</td>
+</tr>
+<tr>
+<td>une famille de police sans « comme »</td>
+<td>elle se serait affichée « Comme undefined »</td>
+<td>le type le refuse, et un contrôle aussi (vu rouge)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Rien d'autre cassé, dans ce qui se joue ici.</strong> Les 404 suites du dépôt qui tournent sans serveur ni navigateur, rejouées sur le lot tel qu'il est : <strong>401 vertes</strong>. Les 3 autres (<code>test-porte-aucune-saisie-ne-tombe-db</code>, <code>test-porte-reglages-neufs-db</code>, <code>test-prix-poses-db</code>) ouvrent un compte dans une base, et il n'y en a pas ici : elles tombent à la première requête, sans rien toucher de ce lot. Elles se jouent dans la batterie.</p>
+<p><strong>Ce que la revue ne peut pas dire ici</strong> : l'écran lui-même, « Prendre ce logo » jusqu'à la base, et la suite navigateur corrigée ci-dessus, qui n'a pas été jouée. Tout cela demande un serveur ou une base, donc son « oui ».</p>
+<h2 id="8-ce-qui-reste-ouvert">8. Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>

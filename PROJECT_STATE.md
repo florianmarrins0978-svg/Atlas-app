@@ -2,7 +2,7 @@
 
 ## LA PHOTO REPREND LE LOGO, SA PLACE ET LE FOND (16 décembre 2026) : CODÉ SUR `claude/modest-pascal-0zyb06`, PAS SUR `main`
 
-Sa planche validée : sous « Repris », le logo découpé de la photo, « Prendre ce logo » (le logo, sa place, le fond de page) ou « Garder le mien ». La lecture ne pose plus l'identité ni l'IBAN de l'entreprise photographiée, et « L'allure » propose dix-sept polices. Éprouvé ici sans batterie : 24 cas de découpe, le banc rejoué (11 logos sur 11), les suites pures voisines. Attend son « oui » : la batterie, l'écran regardé, « Prendre ce logo » jusqu'à la base (`TODO.md`).
+Sa planche validée : sous « Repris », le logo découpé de la photo, « Prendre ce logo » (le logo, sa place, le fond de page) ou « Garder le mien ». La lecture ne pose plus l'identité ni l'IBAN de l'entreprise photographiée, et « L'allure » propose dix-sept polices. Éprouvé ici sans batterie : 24 cas de découpe, le banc rejoué (11 logos sur 11), et le 20 décembre, après la revue des doublons, 401 suites du dépôt sur les 401 jouables sans base. Attend son « oui » : la batterie, l'écran regardé, « Prendre ce logo » jusqu'à la base (`TODO.md`).
 
 ## BILAN DE LA PRODUCTION SCALEWAY (16 décembre 2026) : SUR `main` ET EN PRODUCTION, BATTERIE VERTE (245 SUR 246, LE ROUGE VENAIT DE `main`, RÉPARÉ)
 

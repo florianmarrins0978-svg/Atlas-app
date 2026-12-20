@@ -393,7 +393,7 @@ export default function AllureClient({
 
           **Il reste collé même après le découpage du 7 septembre 2026.** On
           aurait pu croire l'aperçu inutile sur un écran devenu court : il ne
-          l'est pas, six polices et deux nuanciers font toujours plus d'un
+          l'est pas, dix-huit polices et deux nuanciers font plus d'un
           écran de téléphone, et c'est justement en descendant qu'on a besoin
           de voir ce qu'on change. */}
       <div

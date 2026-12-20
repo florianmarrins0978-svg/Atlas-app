@@ -8,6 +8,7 @@
 - **la découpe est la règle de `appli/scripts/photo-reprend-le-logo/decouper.py`, à un écart près** (l'allongement en pixels) : une retouche se mesure d'abord sur le banc, puis se recopie ; le harnais de comparaison n'est pas commité, il se refait en lisant les pages en `.rgba` ;
 - **une famille de police ne se propose que si ses fichiers ont tous les signes d'un devis** : `manque` dans `FAMILLES_MISE_EN_FORME`, relu dans les fichiers par `test-polices-documents.ts` ;
 - **un bas de page ou un moyen de paiement lus sur une photo passent par `piedReprenable` et `moyenAccepteDepuisLecture`** : la consigne seule ne suffit pas, les modèles la débordent ;
+- **une image se lit entre quatre coins par `lireEntreLesCoins`, ses taches s'étiquettent par `etiqueter`** (`redresser-ticket.ts`), la toile du téléphone se prend par `toile` (`nettoyer-photo.ts`), un fichier se fait par `enImage` (`logo-pret.ts`) : le ticket et la page photographiée partagent ces pièces depuis le 20 décembre ; une retouche se rejoue sur les deux (`test-redresser-ticket.ts`, `test-logo-de-la-photo.ts`) ;
 - **à jouer avant `main`, avec son « oui »** : la batterie (niveau 3), l'écran « L'allure de mes devis » regardé, une suite base et une suite navigateur pour « Prendre ce logo ».
 
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)

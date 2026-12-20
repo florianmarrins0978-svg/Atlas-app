@@ -1,4 +1,4 @@
-import { homographie, type Coins, type ImageRvba, type Point, type TicketTrouve } from "./redresser-ticket";
+import { aireDe, lireEntreLesCoins, type Coins, type ImageRvba, type Point, type TicketTrouve } from "./redresser-ticket";
 
 /**
  * LA PAGE D'UN DEVIS PHOTOGRAPHIÉ, REMISE DROITE ET BLANCHIE, avant que l'IA
@@ -30,9 +30,6 @@ export const PAGE_COTE_MAX = 1600;
 /** Sous cette part de la photo, ce qui ressemble au papier n'est pas la feuille du devis. */
 export const PART_MIN_DE_LA_FEUILLE = 0.25;
 
-const aire = (q: readonly Point[]) =>
-  Math.abs(q.reduce((s, p, n) => s + p[0] * q[(n + 1) % q.length]![1] - q[(n + 1) % q.length]![0] * p[1], 0)) / 2;
-
 /** Le bord du papier rogné de chaque côté, en part de la feuille. */
 const BORD_ROGNE = 0.01;
 
@@ -49,7 +46,7 @@ const BORD_ROGNE = 0.01;
  */
 export function feuilleARedresser(trouve: TicketTrouve | null, largeur: number, hauteur: number): Coins | null {
   if (!trouve?.sur) return null;
-  if (aire(trouve.coins) < PART_MIN_DE_LA_FEUILLE * largeur * hauteur) return null;
+  if (aireDe(trouve.coins) < PART_MIN_DE_LA_FEUILLE * largeur * hauteur) return null;
   const mx = trouve.coins.reduce((s, p) => s + p[0], 0) / 4;
   const my = trouve.coins.reduce((s, p) => s + p[1], 0) / 4;
   const k = 1 - 2 * BORD_ROGNE;
@@ -59,50 +56,24 @@ export function feuilleARedresser(trouve: TicketTrouve | null, largeur: number, 
 /**
  * La feuille remise droite, EN COULEUR : ses quatre coins deviennent ceux d'un
  * rectangle, à la moyenne de ses côtés opposés (le banc), `coteMax` au plus.
- * Le ticket, lui, sort en gris comme un scan ; l'allure d'un devis, c'est sa
- * couleur.
+ * Lue comme un ticket (`lireEntreLesCoins`), mais le ticket sort en gris comme
+ * un scan ; l'allure d'un devis, c'est sa couleur.
  */
 export function pageRedressee(img: ImageRvba, coins: Coins, coteMax = PAGE_COTE_MAX): ImageRvba {
-  const { data: px, largeur: W0, hauteur: H0 } = img;
+  const px = img.data;
   const d = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
   const larg = (d(coins[0], coins[1]) + d(coins[3], coins[2])) / 2;
   const haut = (d(coins[0], coins[3]) + d(coins[1], coins[2])) / 2;
   const e = Math.min(1, coteMax / Math.max(larg, haut));
   const W = Math.max(8, Math.trunc(larg * e));
   const H = Math.max(8, Math.trunc(haut * e));
-  const h = homographie(
-    [
-      [0, 0],
-      [W, 0],
-      [W, H],
-      [0, H],
-    ],
-    coins
-  );
   const data = new Uint8ClampedArray(W * H * 4);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      // Au centre du pixel, et lu entre les centres de ceux de la photo.
-      const cx = x + 0.5;
-      const cy = y + 0.5;
-      const z = h[6]! * cx + h[7]! * cy + 1;
-      const u = (h[0]! * cx + h[1]! * cy + h[2]!) / z - 0.5;
-      const v = (h[3]! * cx + h[4]! * cy + h[5]!) / z - 0.5;
-      const x0 = Math.max(0, Math.min(W0 - 2, Math.floor(u)));
-      const y0 = Math.max(0, Math.min(H0 - 2, Math.floor(v)));
-      const fx = Math.min(1, Math.max(0, u - x0));
-      const fy = Math.min(1, Math.max(0, v - y0));
-      const a = (y0 * W0 + x0) * 4;
-      const b = a + 4;
-      const c = a + W0 * 4;
-      const dd = c + 4;
-      const s = (y * W + x) * 4;
-      for (let k = 0; k < 3; k++) {
-        data[s + k] = (px[a + k]! * (1 - fx) + px[b + k]! * fx) * (1 - fy) + (px[c + k]! * (1 - fx) + px[dd + k]! * fx) * fy;
-      }
-      data[s + 3] = 255;
+  lireEntreLesCoins(img, coins, W, H, (s, a, b, c, dd, fx, fy) => {
+    for (let k = 0; k < 3; k++) {
+      data[s * 4 + k] = (px[a + k]! * (1 - fx) + px[b + k]! * fx) * (1 - fy) + (px[c + k]! * (1 - fx) + px[dd + k]! * fx) * fy;
     }
-  }
+    data[s * 4 + 3] = 255;
+  });
   return { data, largeur: W, hauteur: H };
 }
 

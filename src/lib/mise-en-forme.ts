@@ -43,9 +43,7 @@ export type FamilleMiseEnForme = {
   cle: string;
   nom: string;
   fichier: string;
-  comme?: string;
   genre: "linéale" | "empattements" | "chasse fixe";
-  dit?: string;
   /**
    * **Une famille qui ne dessine pas tout ce qu'un devis écrit n'habille pas un
    * document entier.** Arvo n'a pas le « € » : en police du devis, ses totaux
@@ -55,7 +53,11 @@ export type FamilleMiseEnForme = {
    * vérifie dans les fichiers que ce champ dit vrai, dans les deux sens.
    */
   manque?: string;
-};
+} & (
+  // Sa ligne grise dit quelque chose : sa jumelle (« Comme Calibri »), ou ce
+  // qu'elle est. Une famille sans l'une ni l'autre afficherait « Comme undefined ».
+  { comme: string; dit?: string } | { comme?: undefined; dit: string }
+);
 
 /**
  * Les dix-neuf familles libres de la planche, dans son ordre. « Celle

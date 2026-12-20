@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-20
+
+- **Revue du lot « la photo reprend le logo », sur sa question** *« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'est cassé ailleurs ? »* (`ARCHITECTURE.md` §711). Cinq pièces recopiées par le lot n'existent plus qu'une fois : l'étiquetage des taches, l'aire, la lecture entre quatre coins, la toile du téléphone, la conversion en fichier ; le ticket en sort identique à l'octet près. **Trois choses que le lot rendait fausses ailleurs, corrigées** : la fiche de l'assistant disait encore que la photo ne reprend « ni le logo » ; la suite navigateur de « L'allure » allait chercher la dernière carte de police par son nom (Merriweather), qui ne l'est plus avec dix-sept polices ; une famille sans « comme » aurait affiché « Comme undefined », le type le refuse désormais. Toujours sur sa branche, pas sur `main`.
+
 ## 2026-12-16
 
 - **La photo d'un devis reprend le logo, sa place et le fond de page** (sa plainte du 16 décembre, *« J'ai donné cette photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*, sa planche validée le soir même, `ARCHITECTURE.md` §711). Le téléphone remet la page droite, l'IA désigne le logo, le téléphone le découpe et le montre : « Prendre ce logo » ou « Garder le mien ». Ce que ça évite : une photo qui ne reprenait rien de ce qui se voit. **Et elle ne pose plus l'identité ni l'IBAN d'une autre entreprise** sur ses devis (8 bas de page et 5 IBAN sur 25 documents avant, aucun après). **Et « L'allure » propose dix-sept polices au lieu de cinq**, tirées de la même liste que le bandeau ; Arvo et Comic Neue restent dehors, il leur manque l'euro ou le Ÿ. Sur sa branche, pas sur `main` : la batterie attend son « oui ».

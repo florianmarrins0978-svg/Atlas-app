@@ -2,7 +2,8 @@ import { trouverLeTicket, type ImageRvba } from "@/lib/redresser-ticket";
 import { feuilleARedresser, pageBlanchie, pageRedressee, PAGE_COTE_MAX } from "@/lib/page-photographiee";
 import type { LogoDecoupe } from "@/lib/logo-de-la-photo";
 import { estUnPdf } from "@/lib/type-de-fichier";
-import { versToile } from "./nettoyer-photo";
+import { enImage } from "./logo-pret";
+import { toile, versToile } from "./nettoyer-photo";
 
 /**
  * LE DEVIS PHOTOGRAPHIÉ, PRÉPARÉ SUR LE TÉLÉPHONE (sa planche du 16 décembre
@@ -32,21 +33,6 @@ export type DocumentPrepare = {
   /** La page où le logo se découpera, ou `null` : rien à découper. */
   page: ImageRvba | null;
 };
-
-function toile(largeur: number, hauteur: number): { toile: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
-  const t = document.createElement("canvas");
-  t.width = largeur;
-  t.height = hauteur;
-  const ctx = t.getContext("2d", { willReadFrequently: true });
-  return ctx ? { toile: t, ctx } : null;
-}
-
-function enFichier(t: HTMLCanvasElement, nom: string, type: "image/jpeg" | "image/png"): Promise<File | null> {
-  const extension = type === "image/png" ? ".png" : ".jpg";
-  return new Promise((resolve) =>
-    t.toBlob((b) => resolve(b ? new File([b], nom.replace(/\.[^.]+$/, "") + extension, { type }) : null), type, 0.9)
-  );
-}
 
 function pixelsDe(source: CanvasImageSource, largeur: number, hauteur: number): ImageRvba | null {
   const t = toile(largeur, hauteur);
@@ -115,12 +101,12 @@ async function preparer(fichier: File): Promise<DocumentPrepare> {
   }
   if (!page) return { envoi: fichier, page: null };
   const t = versToile(page);
-  const envoi = t && (await enFichier(t, fichier.name || "devis", "image/jpeg"));
+  const envoi = t && (await enImage(t, fichier.name || "devis", "image/jpeg"));
   return envoi ? { envoi, page } : { envoi: fichier, page: null };
 }
 
 /** Le logo découpé, en PNG : sa transparence est ce qui le pose sur un devis à fond crème. */
 export async function logoEnPng(logo: LogoDecoupe): Promise<File | null> {
   const t = versToile(logo.image);
-  return t ? enFichier(t, "logo-de-la-photo", "image/png") : null;
+  return t ? enImage(t, "logo-de-la-photo", "image/png") : null;
 }
