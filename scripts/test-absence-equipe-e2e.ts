@@ -5,6 +5,7 @@ import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
 import { jourDuPatron } from "./_jour-e2e";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 
 /**
  * Une équipe absente ne compte plus — du doigt jusqu'à la date proposée.
@@ -87,21 +88,22 @@ function joursDEssai(): { premier: string; dernier: string } {
   return { premier, dernier: d.toISOString().slice(0, 10) };
 }
 
-/** Ce que le réglage valait avant nous — remis à la fin, quoi qu'il arrive. */
-let equipesAvant: number | null = null;
+/** Ce qui remet l'effectif d'avant nous, à la fin, quoi qu'il arrive. */
+let rendreEffectif: (() => Promise<void>) | null = null;
 
 /**
  * Ne rien laisser derrière soi.
  *
- * **Le nombre d'équipes est REMIS**, et ce n'est pas de la coquetterie : les
+ * **L'effectif est REMIS** (`_effectif-e2e.ts`), et ce n'est pas de la coquetterie : les
  * suites partagent une base et un serveur, et celles qui suivent liraient un
  * réglage qu'elles n'ont pas posé. Une suite qui modifie l'état commun sans le
  * rendre fait rougir la suivante, qui accuse alors son propre écran.
  */
 async function nettoyer() {
   await pool.query(`DELETE FROM absences_equipe WHERE motif = $1`, [MOTIF]);
-  if (equipesAvant !== null) {
-    await pool.query(`UPDATE entreprises SET nombre_equipes = $1, nombre_salaries = $1`, [equipesAvant]);
+  if (rendreEffectif) {
+    await rendreEffectif();
+    rendreEffectif = null;
   }
 }
 
@@ -109,14 +111,13 @@ async function main() {
   const { premier, dernier } = joursDEssai();
 
   await nettoyer();
-  equipesAvant = (await pool.query(`SELECT nombre_equipes FROM entreprises LIMIT 1`)).rows[0]?.nombre_equipes ?? 1;
   // **Deux équipes, sinon le bloc n'existe pas** — et c'est délibéré : seul,
   // noter son absence reviendrait à fermer l'entreprise. Le réglage est posé
   // ici plutôt que supposé, une autre suite le déplaçant.
   // **Les deux compteurs, depuis le 26 août 2026** : les équipes disent la
   // capacité du planning, les salariés décident des noms cochables sur une
   // demi-journée. Ne poser que le premier laisserait l'écran sans case.
-  await pool.query(`UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2`);
+  rendreEffectif = await poserEffectif(pool, await entrepriseDeDemonstration(pool), { equipes: 2, salaries: 2 });
 
   const browser = await lancerNavigateur();
   const context = await browser.newContext();

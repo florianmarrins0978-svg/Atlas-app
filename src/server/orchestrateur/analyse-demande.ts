@@ -29,6 +29,7 @@
 // heuristiques ne comprennent rien, elles se contentent de ne rien perdre.
 
 import { SUITE_DE_MOTS_NOMBRES } from "../../lib/nombres-dictes";
+import { dureeDite, DE_TRAVAIL, LIEN_DE_FOURCHETTE, UNITE_DITE } from "../../lib/disponibilites";
 
 // Vocabulaire de matériel. Il était celui d'un plaquiste (plaque, rail, colle,
 // enduit) dans une application faite pour un élagueur : « broyeur », « camion »
@@ -54,10 +55,20 @@ const NOMBRE = `(?:\\d+|${SUITE_DE_MOTS_NOMBRES})`;
 // « journée » et « semaine » sont des durées que le patron dicte réellement, et
 // « journ[ée]e » passe avant « jour » : une alternative plus courte placée
 // devant gagnerait la course et remettrait le défaut.
+//
+// « de travail » fait partie de la durée : coupée avant, elle restait en
+// prestation, et « 15 jours de travail » se relisait comme « quinze jours »,
+// l'expression qui veut dire deux semaines (`dureeDite`, sa décision du
+// 20 décembre 2026).
+//
+// L'unité, le lien d'une fourchette et « de travail » sont ceux de la lecture
+// d'une durée (`disponibilites.ts`) : une liste écrite ici ne gardait que
+// « à », et « entre 10 et 15 jours » devenait « 15 jours », puis deux semaines.
 export const REGEX_DUREE = new RegExp(
-  `\\b${NOMBRE}\\s*(?:à\\s*${NOMBRE}\\s*)?(?:demi[- ])?(?:journ[ée]es?|jours?|semaines?)\\b`,
+  `\\b(?:entre\\s+)?${NOMBRE}\\s*(?:${LIEN_DE_FOURCHETTE}\\s*${NOMBRE}\\s*)?(?:demi[- ])?${UNITE_DITE}\\b(?:\\s+de\\s+jours\\b)?(?:\\s+${DE_TRAVAIL}\\b)?`,
   "i"
 );
+const DUREES = new RegExp(REGEX_DUREE.source, "gi");
 export const REGEX_EQUIPE = new RegExp(`\\b${NOMBRE}\\s*(?:hommes?|ouvriers?|gars|personnes?)\\b`, "i");
 
 // Séparateurs de segments.
@@ -81,9 +92,17 @@ const SEPARATEURS = /\r?\n|;|(?<!\d)[,.]|[,.](?!\d)|\s+(?:plus|et)\s+/i;
 const MARQUE_DU_NOMBRE = "\u0000";
 const SUITE_DE_NOMBRES = new RegExp(SUITE_DE_MOTS_NOMBRES, "gi");
 
+// Le « et » d'une fourchette non plus : « entre 10 et 15 jours » laissait
+// « entre 10 » en prestation (20 décembre 2026). La durée se marque avant les
+// nombres, que la marque couperait sinon.
+function sansCoupure(morceau: string): string {
+  return morceau.replace(/\bet\b/gi, (et) => `${MARQUE_DU_NOMBRE}${et}${MARQUE_DU_NOMBRE}`);
+}
+
 function decouper(texte: string): string[] {
   return texte
-    .replace(SUITE_DE_NOMBRES, (nombre) => nombre.replace(/\bet\b/gi, (et) => `${MARQUE_DU_NOMBRE}${et}${MARQUE_DU_NOMBRE}`))
+    .replace(DUREES, sansCoupure)
+    .replace(SUITE_DE_NOMBRES, sansCoupure)
     .split(SEPARATEURS)
     .map((s) => s.replaceAll(MARQUE_DU_NOMBRE, ""));
 }
@@ -170,7 +189,7 @@ export function analyserDemandeTexte(texte: string): AnalyseDemande {
     prestations,
     materiel,
     ambiguites,
-    dureeTexte: dureeMatch?.[0] ?? null,
+    dureeTexte: dureeMatch ? dureeDite(dureeMatch[0]) : null,
     equipeTexte: equipeMatch?.[0] ?? null,
     annonces,
   };

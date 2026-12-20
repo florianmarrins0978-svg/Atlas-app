@@ -4,6 +4,10 @@ import { ADRESSE } from "./_adresse";
 import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
 import { pool } from "../src/server/db/client";
 import { jourDuPatron } from "./_jour-e2e";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin et si la suite tombe. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 // FERMER UN JOUR DEPUIS LE PLANNING — sa demande du 6 septembre 2026.
 //
@@ -124,8 +128,8 @@ async function main() {
   // **Deux salariés, sinon la feuille n'existe pas** : seul, « Absent ? » pose
   // la journée d'un appui (le dernier cas). Le réglage est posé ici plutôt que
   // supposé, une autre suite le déplaçant, et il est rendu à la fin.
-  const avant = (await pool.query(`SELECT nombre_equipes, nombre_salaries FROM entreprises LIMIT 1`)).rows[0];
-  await pool.query(`UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2`);
+  const entrepriseId = await entrepriseDeDemonstration(pool);
+  rendreEffectif = await poserEffectif(pool, entrepriseId, { equipes: 2, salaries: 2 });
 
   await rendreLeJourOuvert();
 
@@ -339,7 +343,7 @@ async function main() {
 
   // On rend la base comme on l'a trouvée, quoi qu'il soit arrivé au-dessus.
   await cas("SEUL, « Absent ? » pose la journée d'un appui, sans feuille, et la croix la retire", async () => {
-    await pool.query(`UPDATE entreprises SET nombre_salaries = 0`);
+    await pool.query(`UPDATE entreprises SET nombre_salaries = 0 WHERE id = $1`, [entrepriseId]);
     await ouvrirLeJour(dansCinqJours);
     await fermer.click();
     await page.waitForTimeout(1200);
@@ -352,7 +356,7 @@ async function main() {
     assert.equal(await posee.count(), 0, "seul, la croix n'a pas rouvert le jour");
   });
 
-  await pool.query(`UPDATE entreprises SET nombre_equipes = $1, nombre_salaries = $2`, [avant?.nombre_equipes ?? 1, avant?.nombre_salaries ?? 0]);
+  await rendreEffectif();
   await rendreLeJourOuvert();
 
   await navigateur.close();
@@ -364,7 +368,8 @@ async function main() {
   console.log("\n✅ Un jour se ferme et se rouvre depuis le planning, et le serveur suit.");
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  await rendreEffectif();
   process.exit(1);
 });

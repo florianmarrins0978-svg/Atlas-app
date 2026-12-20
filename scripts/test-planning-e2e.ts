@@ -27,6 +27,10 @@ import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { jourIso } from "../src/lib/jour";
 import { jourDuPatron } from "./_jour-e2e";
+import { poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 const BASE = ADRESSE;
 // DATABASE_URL, jamais une base codée en dur : la suite doit viser la même base
@@ -96,16 +100,17 @@ async function main() {
         "probablement plus RLS (voir CLAUDE.md §5)."
     );
   }
-  await pool.query(
-    // **Les DEUX compteurs, depuis sa demande du 26 août 2026** : celui des
-    // équipes dit combien de chantiers tiennent dans une journée, celui des
-    // salariés décide des noms cochables sur une demi-journée. Ne poser que le
-    // premier laisserait l'écran sans une seule case à cocher — et la suite
-    // accuserait le produit d'avoir perdu les équipes.
-    `UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2
-      WHERE id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`,
+  const { rows: duChantier } = await pool.query<{ entreprise_id: string }>(
+    `SELECT entreprise_id FROM chantiers WHERE id = $1`,
     [chantierId]
   );
+  // **Les DEUX compteurs, depuis sa demande du 26 août 2026** : celui des
+  // équipes dit combien de chantiers tiennent dans une journée, celui des
+  // salariés décide des noms cochables sur une demi-journée. Ne poser que le
+  // premier laisserait l'écran sans une seule case à cocher — et la suite
+  // accuserait le produit d'avoir perdu les équipes. Rendus à la fin, noms
+  // compris.
+  rendreEffectif = await poserEffectif(pool, duChantier[0].entreprise_id, { equipes: 2, salaries: 2 });
   // **Deux équipes NOMMÉES, comme sur la planche et comme chez lui.**
   //
   // Sans nom, l'écran écrit son étiquette de repli — « Salarié 1 » depuis le
@@ -1637,13 +1642,15 @@ async function main() {
   // cinq — et de ne rien ranger. Le seed vide l'entreprise de démonstration au
   // début de chaque batterie ; c'est LUI le ménage, et il ne se bat contre
   // aucune règle métier.
+  await rendreEffectif();
   await pool.end();
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Le planning refait — ${reussis} réussis, ${echecs} échec(s).`);
   process.exit(echecs === 0 ? 0 : 1);
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  await rendreEffectif();
   process.exit(1);
 });

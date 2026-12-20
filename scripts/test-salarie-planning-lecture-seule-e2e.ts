@@ -9,6 +9,10 @@ import { nommerEquipe } from "../src/server/repositories/equipes";
 import { jourIso } from "../src/lib/jour";
 import type { Ctx } from "../src/server/repositories/context";
 import { ADRESSE } from "./_adresse";
+import { poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 // UN SALARIÉ, DANS UN VRAI NAVIGATEUR, DEVANT SON PLANNING.
 //
@@ -119,9 +123,7 @@ async function main() {
    * mesure zéro ne mesure rien.** On pose donc le décor, et on vérifie qu'il a
    * pris.
    */
-  await pool.query(`UPDATE entreprises SET nombre_salaries = 2 WHERE id = $1`, [
-    ctxPatron.entrepriseId,
-  ]);
+  rendreEffectif = await poserEffectif(pool, ctxPatron.entrepriseId, { salaries: 2 });
   const { rows: effectif } = await pool.query(
     `SELECT nombre_salaries AS n FROM entreprises WHERE id = $1`,
     [ctxPatron.entrepriseId]
@@ -362,6 +364,7 @@ async function main() {
   await pageP.screenshot({ path: `${CAPTURES}/patron.png`, fullPage: true });
 
   await navigateur.close();
+  await rendreEffectif();
   await pool.end();
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Planning du salarié — ${echecs} échec(s).`);
   process.exit(echecs === 0 ? 0 : 1);
@@ -369,6 +372,7 @@ async function main() {
 
 main().catch(async (e) => {
   console.error("❌ Suite interrompue :", e instanceof Error ? e.message : e);
+  await rendreEffectif();
   await pool.end().catch(() => undefined);
   process.exit(1);
 });

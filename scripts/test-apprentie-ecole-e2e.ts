@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { ADRESSE } from "./_adresse";
 import { jourOuvre, phraseDesJoursDEcole } from "../src/lib/jours-d-ecole";
 import { jourIso } from "../src/lib/jour";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 
 /**
  * L'APPRENTIE, PAR SES DEUX ÉCRANS — sa planche du 9 décembre 2026
@@ -63,47 +64,37 @@ function semaineAVenir(): { lundi: string; vendredi: string; partage: string } {
 }
 
 async function main() {
-  const { rows } = await pool.query(
-    `SELECT m.entreprise_id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
-  );
-  const entrepriseId = rows[0]?.entreprise_id as string | undefined;
-  assert.ok(entrepriseId, "le compte de démonstration est absent : la base n'est pas amorcée");
-
-  const avant = await pool.query(`SELECT nombre_salaries FROM entreprises WHERE id = $1`, [entrepriseId]);
-  const equipesAvant = await pool.query(
-    `SELECT rang, nom, en_apprentissage, couleur_ecole FROM equipes WHERE entreprise_id = $1 AND rang IN (1, 2)`,
-    [entrepriseId]
-  );
+  const entrepriseId = await entrepriseDeDemonstration(pool);
   const { lundi, vendredi, partage } = semaineAVenir();
   const absencesPosees: string[] = [];
 
-  await pool.query(`UPDATE entreprises SET nombre_salaries = 2 WHERE id = $1`, [entrepriseId]);
-  for (const [rang, nom, couleur] of [
-    [1, "Léa", "#e1cdf0"],
-    [2, "Jean", "#f1e3b5"],
-  ] as const) {
-    await pool.query(
-      `INSERT INTO equipes (entreprise_id, rang, nom, en_apprentissage, couleur_ecole) VALUES ($1, $2, $3, true, $4)
-       ON CONFLICT (entreprise_id, rang) DO UPDATE SET nom = EXCLUDED.nom, en_apprentissage = true, couleur_ecole = EXCLUDED.couleur_ecole`,
-      [entrepriseId, rang, nom, couleur]
-    );
-  }
-  // Léa toute la semaine ; Jean le seul jour partagé.
-  for (const [rang, du, au] of [
-    [1, lundi, vendredi],
-    [2, partage, partage],
-  ] as const) {
-    const r = await pool.query(
-      `INSERT INTO absences_equipe (entreprise_id, equipe_id, premier_jour, dernier_jour, nature)
-       SELECT $1, id, $3::date, $4::date, 'ecole' FROM equipes WHERE entreprise_id = $1 AND rang = $2
-       RETURNING id`,
-      [entrepriseId, rang, du, au]
-    );
-    absencesPosees.push(r.rows[0].id);
-  }
-
   const browser = await lancerNavigateur();
+  const rendreEffectif = await poserEffectif(pool, entrepriseId, { salaries: 2 });
   try {
+    for (const [rang, nom, couleur] of [
+      [1, "Léa", "#e1cdf0"],
+      [2, "Jean", "#f1e3b5"],
+    ] as const) {
+      await pool.query(
+        `INSERT INTO equipes (entreprise_id, rang, nom, en_apprentissage, couleur_ecole) VALUES ($1, $2, $3, true, $4)
+         ON CONFLICT (entreprise_id, rang) DO UPDATE SET nom = EXCLUDED.nom, en_apprentissage = true, couleur_ecole = EXCLUDED.couleur_ecole`,
+        [entrepriseId, rang, nom, couleur]
+      );
+    }
+    // Léa toute la semaine ; Jean le seul jour partagé.
+    for (const [rang, du, au] of [
+      [1, lundi, vendredi],
+      [2, partage, partage],
+    ] as const) {
+      const r = await pool.query(
+        `INSERT INTO absences_equipe (entreprise_id, equipe_id, premier_jour, dernier_jour, nature)
+         SELECT $1, id, $3::date, $4::date, 'ecole' FROM equipes WHERE entreprise_id = $1 AND rang = $2
+         RETURNING id`,
+        [entrepriseId, rang, du, au]
+      );
+      absencesPosees.push(r.rows[0].id);
+    }
+
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
     await page.fill('input[name="email"]', "demo@atlas.local");
@@ -152,17 +143,7 @@ async function main() {
   } finally {
     await browser.close();
     await pool.query(`DELETE FROM absences_equipe WHERE id = ANY($1::uuid[])`, [absencesPosees]);
-    await pool.query(`UPDATE entreprises SET nombre_salaries = $2 WHERE id = $1`, [entrepriseId, avant.rows[0].nombre_salaries]);
-    await pool.query(`DELETE FROM equipes WHERE entreprise_id = $1 AND rang IN (1, 2) AND NOT (rang = ANY($2::int[]))`, [
-      entrepriseId,
-      equipesAvant.rows.map((r) => r.rang),
-    ]);
-    for (const r of equipesAvant.rows) {
-      await pool.query(
-        `UPDATE equipes SET nom = $3, en_apprentissage = $4, couleur_ecole = $5 WHERE entreprise_id = $1 AND rang = $2`,
-        [entrepriseId, r.rang, r.nom, r.en_apprentissage, r.couleur_ecole]
-      );
-    }
+    await rendreEffectif();
     await pool.end();
   }
 

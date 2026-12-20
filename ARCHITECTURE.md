@@ -42841,3 +42841,33 @@ travaillés et du comptable, `jourEnMots` et `jourComplet`
   leur façon, dont six par un chemin de version qui n'existe plus ;
   `scripts/test-navigateur.ts` refuse désormais `executablePath:` sans elle,
   et tout chemin `pw-browsers` dans le code.
+
+**8. La durée dite, en jours de travail, et l'effectif des suites (ses
+réponses du 20 décembre 2026).**
+
+- **Une semaine compte cinq jours de travail** (« une semaine c'est 5
+  jours »), dans la seule lecture d'une durée (`dureeDictee`,
+  `JOURS_PAR_SEMAINE`, `src/lib/disponibilites.ts`) : le calendrier de l'appli
+  travaille du lundi au vendredi (`jourOuvre`) ; une quinzaine en vaut dix.
+  Une fourchette garde ses deux bouts, quel que soit le lien (« à », « - »,
+  « / », « ou », « entre … et ») ; le prix compte le bas (`joursDictes`,
+  « compte deux jours »), le planning réserve le haut. L'unité, le lien et
+  « de travail » s'écrivent une fois (`UNITE_DITE`, `LIEN_DE_FOURCHETTE`,
+  `DE_TRAVAIL`) ; la lecture mot à mot les reprend (`REGEX_DUREE`), et garde
+  « entre 10 et 15 jours » d'un seul tenant.
+- **« Quinze jours » se résout là où la parole entre, jamais à la
+  relecture.** `dureeDite` en fait « 2 semaines » à la sortie du modèle
+  (`extraction-service.ts`), dans la lecture mot à mot (`analyse-demande.ts`)
+  dans la durée que propose l'assistant et dans la case « Durée » du brouillon
+  (`src/app/chantiers/[id]/informations/actions.ts`). La
+  molette écrit « 15 jours » pour quinze jours de travail (`libelleDuree`) :
+  résoudre à la relecture changerait la durée de ses chantiers posés. « N
+  jours de travail » (ou ouvrés, ouvrables, travaillés) reste N, et le mot
+  fait partie de la durée lue (il finissait en prestation).
+- **Une suite navigateur pose l'effectif par `poserEffectif`**
+  (`scripts/_effectif-e2e.ts`) et rend ce qu'elle a trouvé : les deux
+  compteurs, et chaque ligne de salarié, toutes colonnes ; celles nées pendant
+  la suite repartent. Sans liste à déclarer : l'appli crée des salariés en
+  silence (une absence notée pose la ligne du salarié). Les suites partagent
+  la base de la batterie ; un salarié laissé par l'une rendait verte une
+  suite qui ne le posait pas (la poignée, la ligne du planning).

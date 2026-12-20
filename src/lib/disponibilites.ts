@@ -637,6 +637,73 @@ export function propositionRetenable(
 const UNITE_DE_JOUR = "(?:journ[ée]es?|jours?)";
 
 /**
+ * **Une semaine de travail : cinq jours**, sa décision du 20 décembre 2026
+ * (« une semaine c'est 5 jours »). Le calendrier de l'appli travaille du lundi
+ * au vendredi (`jourOuvre`) : une semaine dite y occupe une semaine, ni plus ni
+ * moins. Ce n'est donc pas un choix fait sur son cas.
+ */
+const JOURS_PAR_SEMAINE = 5;
+
+/**
+ * L'unité d'une durée dite, capturée : le jour, la semaine, la quinzaine.
+ * **Écrite ici, et nulle part ailleurs** : la lecture mot à mot d'une dictée
+ * (`REGEX_DUREE`) la reprend, pour garder entière la durée que celle-ci lit.
+ */
+export const UNITE_DITE = `(${UNITE_DE_JOUR}|semaines?|quinzaines?)`;
+
+/**
+ * Ce qui relie les deux bouts d'une fourchette dite : « 2 à 3 », « 2-3 »,
+ * « 2/3 », « 2 ou 3 », « entre 2 et 3 ». Sa décision « compte deux jours » les
+ * vaut tous : « deux ou trois jours » se lisait trois jours. Les trois lecteurs
+ * d'une durée le reprennent (`dureeDictee`, `dureeDite`, `REGEX_DUREE`), qui
+ * en écrivaient chacun une liste à eux.
+ */
+export const LIEN_DE_FOURCHETTE = "(?:[àa]|-|/|ou|et)";
+
+/** Ce qui dit, derrière des jours, qu'ils sont travaillés : « 15 jours de travail » reste quinze. */
+export const DE_TRAVAIL = "(?:de\\s+travail|ouvr[ée]s|ouvrables|travaill[ée]s)";
+
+/**
+ * Une quinzaine vaut deux semaines, comme « quinze jours » (sa décision du
+ * 20 décembre 2026). Elle se lit à la relecture : aucune molette ne l'écrit,
+ * elle ne peut donc vouloir dire autre chose.
+ */
+function joursParUnite(unite: string): number {
+  if (/^quinzaine/.test(unite)) return 2 * JOURS_PAR_SEMAINE;
+  return /^semaine/.test(unite) ? JOURS_PAR_SEMAINE : 1;
+}
+
+/**
+ * La durée telle qu'il la DIT, ramenée aux jours de travail que l'appli compte.
+ *
+ * **« Quinze jours » se dit pour deux semaines**, sa décision du 20 décembre
+ * 2026 : *« 15 jours (2 semaines) c'est 10 jours. Mais s'il dit 10 jours de
+ * travail c'est 10 jours. »* L'expression devient « 2 semaines », que
+ * `dureeDictee` lit dix jours ; « 15 jours de travail » reste tel quel.
+ *
+ * **Appelée là où la parole entre, et nulle part ailleurs** : la sortie du
+ * modèle, la lecture mot à mot, la durée que l'assistant propose. La molette
+ * écrit « 15 jours » pour quinze jours de travail (`libelleDuree`), et ce texte
+ * enregistré se relit par `dureeDictee` : résoudre l'expression à la relecture
+ * changerait en silence la durée de ses chantiers déjà posés.
+ *
+ * Dans une fourchette (« 10 à 15 jours »), « 15 jours » borne des jours :
+ * l'expression ne s'y lit pas.
+ */
+export function dureeDite(phrase: string): string;
+export function dureeDite(phrase: string | null): string | null;
+export function dureeDite(phrase: string | null): string | null {
+  if (phrase === null) return null;
+  return phrase.replace(QUINZE_JOURS, (trouve, position: number, tout: string) =>
+    BOUT_DE_FOURCHETTE.test(enChiffres(tout.slice(0, position))) ? trouve : "2 semaines"
+  );
+}
+
+const QUINZE_JOURS = new RegExp(`\\b(?:quinze|15)\\s+jours?\\b(?!\\s+${DE_TRAVAIL}\\b)`, "giu");
+/** Ce qui précède le second bout d'une fourchette : « 10 à », « entre 10 et ». */
+const BOUT_DE_FOURCHETTE = new RegExp(`\\d\\s*${LIEN_DE_FOURCHETTE}\\s*$`, "i");
+
+/**
  * La durée dictée (« 2 jours », « une demi-journée »), en demi-journées : les
  * deux bouts d'une fourchette (« 2 à 3 jours » : 4 et 6), égaux sans
  * fourchette.
@@ -673,27 +740,32 @@ export function dureeDictee(texte: string | null | undefined): { bas: number; ha
   };
   // « une journée et demie », « 2 jours ½ » : la demi-journée DERRIÈRE le
   // nombre de jours. C'est ce que la molette écrit (`libelleDuree`, et ses
-  // libellés dans `DUREES`) ; sans elle, elle relisait « 2 jours ».
-  const enDemi = (n: number, etDemi: string | undefined) => Math.max(1, Math.round(n * 2) + (etDemi ? 1 : 0));
+  // libellés dans `DUREES`) ; sans elle, elle relisait « 2 jours ». Derrière
+  // une semaine, la demie est celle de la semaine : « une semaine et demie »,
+  // sept jours et demi.
+  const enDemi = (n: number, etDemi: string | undefined, unite: string) =>
+    Math.max(1, Math.round((n + (etDemi ? 0.5 : 0)) * joursParUnite(unite) * 2));
 
   const chiffre = "(\\d+(?:[.,]\\d+)?)";
   const demi = "(\\s*(?:et\\s+demie?\\b|½))?";
 
-  // Fourchette : « 2 à 3 jours », « 2-3 jours ».
-  const plage = enClair.match(new RegExp(`${chiffre}\\s*(?:[àa]|-|/)\\s*${chiffre}\\s*${UNITE_DE_JOUR}${demi}`));
+  // Fourchette : « 2 à 3 jours », « 2-3 jours », « deux ou trois semaines »,
+  // « entre 10 et 15 jours ».
+  const plage = enClair.match(new RegExp(`${chiffre}\\s*${LIEN_DE_FOURCHETTE}\\s*${chiffre}\\s*${UNITE_DITE}${demi}`));
   if (plage) {
     const un = nombre(plage[1]);
     const deux = nombre(plage[2]);
-    const bouts = [un === null ? null : enDemi(un, undefined), deux === null ? null : enDemi(deux, plage[3])].filter(
-      (n): n is number => n !== null
-    );
+    const bouts = [
+      un === null ? null : enDemi(un, undefined, plage[3]),
+      deux === null ? null : enDemi(deux, plage[4], plage[3]),
+    ].filter((n): n is number => n !== null);
     if (bouts.length > 0) return { bas: Math.min(...bouts), haut: Math.max(...bouts) };
   }
 
-  const simple = enClair.match(new RegExp(`${chiffre}\\s*${UNITE_DE_JOUR}${demi}`));
+  const simple = enClair.match(new RegExp(`${chiffre}\\s*${UNITE_DITE}${demi}`));
   if (simple) {
     const n = nombre(simple[1]);
-    if (n !== null) return { bas: enDemi(n, simple[2]), haut: enDemi(n, simple[2]) };
+    if (n !== null) return { bas: enDemi(n, simple[3], simple[2]), haut: enDemi(n, simple[3], simple[2]) };
   }
   return null;
 }
@@ -717,12 +789,11 @@ export function dureeEnDemiJournees(texte: string | null | undefined): number | 
  * Les jours que le prix de la main d'œuvre compte : « une journée et demie »
  * en vaut 1,5, « une demi-journée » 0,5.
  *
- * **Sur une fourchette, le bas**, comme le chiffrage l'a toujours compté
- * (« 2 à 3 jours » : 2). Le planning réserve le haut : que le prix suive l'un
- * ou l'autre est une décision du patron (`TODO.md`). « Journée » sans nombre ne
- * compte rien : le prix ne prête pas la journée par défaut que le planning
- * réserve. « 3 semaines » non plus, quand l'ancien lecteur y lisait trois
- * jours : combien de jours fait une semaine est aussi la sienne.
+ * **Sur une fourchette, le bas** (« 2 à 3 jours » : 2), sa décision du
+ * 20 décembre 2026 : « compte deux jours ». Le planning réserve le haut.
+ * « Journée » sans nombre ne compte rien : le prix ne prête pas la journée par
+ * défaut que le planning réserve. Une semaine compte cinq jours
+ * (`JOURS_PAR_SEMAINE`).
  */
 export function joursDictes(texte: string | null | undefined): number | null {
   const lue = dureeDictee(texte);

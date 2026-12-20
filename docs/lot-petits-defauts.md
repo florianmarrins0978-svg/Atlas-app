@@ -29,7 +29,7 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
 | trouvé après la revue, en complétant ce document : l'écran d'import d'un tableau disait aussi « Et 1 autres clients, 1 pièces. » (au-delà des trente clients montrés) et « Ces 1 pièces sont déjà dans Cause » (une ligne rangée deux fois) | corrigé, comme « 1 ligne lue » sur le même écran | `src/app/clients/importer/ImporterTableau.tsx:176`, `:199`, `:370` ; `test-importer-pieces-e2e`, deux cas neufs, vus rouges sur le serveur bâti avant (« Ces 1 pièces sont déjà dans Cause », « autres clients ») |
 | sa consigne « Corrige les défauts avant de lance des batterie » : les trois écrans laissés à sa décision | corrigés : « 1 ligne lue, 1 reconnue » (l'arrosage depuis un devis), « 1 ligne » (l'aperçu du fichier des écritures), « pour 1 voie » (la nourrice) | `src/app/paysage/arrosage/DepuisUnDevis.tsx:176`, `src/app/termines/comptable/apercu/ApercuDuDossier.tsx:181`, `src/app/paysage/arrosage/NourriceEclatee.tsx:91` ; `test-accord` |
 | le même défaut ailleurs, cherché dans tout `src` (les inventaires) : « 1 …s » dans une phrase | corrigés : « Paiement à 1 jours » (les conditions du devis, et leur résumé), « 1 photos au plus à la fois », « La nourrice 1 voies » et « 1 électrovannes sur le devis, donc 1 réseaux », « 1,50 € dus », « 1,50 € prévus », « 1,50 € notés sur la facture », « Les 1,50 € en trop restent à régler », « 1 hommes pendant 1.5 jours » (la proposition de prix : aussi le point anglais), « porte 1.5 sacs » (la quantité commerciale : aussi le point anglais), « 1.5 sacs » d'un ajout dicté | `src/lib/conditions-documents.ts:239`, `src/lib/resume-devis-et-factures.ts:52`, `src/lib/photos-plafonds.ts:78-79`, `src/lib/arrosage/devis-du-plan.ts:121-122`, `src/lib/ligne-du-client.ts:30`, `src/lib/termines-par-mois.ts:489`, `src/lib/rapprochement-bancaire.ts:198` (`phraseDuPaiementNote`, la phrase que la banque et le comptable écrivaient chacun), `src/app/reponses-virements.ts:73`, `src/server/chiffrage/proposition-prix.ts:720`, `src/lib/quantite-commerciale.ts:136`, `src/server/chiffrage/ajouts-dictes.ts:118` ; `test-accord` (7 rouges sur le code d'avant, de « Paiement à 1 jours » à « Le 1,50 € en trop »), `test-termines-par-mois` (« 1,50 € prévus »), `test-main-oeuvre-dictee-db` (« deux hommes et un apprenti ») ; `phraseDuPaiementNote` et `phraseDuTropPercu` (`rapprochement-bancaire.ts:198`, `:210`) sont neuves, la banque et le comptable écrivant chacun la leur |
-| une seule règle d'accord : le pluriel commence à deux (« 1,5 jour ») | fait : `motAccorde` et `nombreAccorde` ; les cinq copies et `compteDuContrat` passent par elle, et deux copies accordaient « 1,5 jours » (`n > 1`) | `src/lib/accord.ts` ; 46 appels (`grep -rnE "\b(nombreAccorde\|motAccorde)\(" src \| grep -v "^src/lib/accord.ts" \| wc -l`) ; `test-accord`, dont une garde qui refuse une sixième copie |
+| une seule règle d'accord : le pluriel commence à deux (« 1,5 jour ») | fait : `motAccorde` et `nombreAccorde` ; les cinq copies et `compteDuContrat` passent par elle, et deux copies accordaient « 1,5 jours » (`n > 1`) | `src/lib/accord.ts` ; 44 appels (`grep -rnE "\b(nombreAccorde\|motAccorde)\(" src \| grep -v "^src/lib/accord.ts" \| wc -l`) ; `test-accord`, dont une garde qui refuse une sixième copie |
 | « du 1 au 5 mars » dans les absences (trouvaille 15 de la revue), et le même défaut partout | corrigé à la racine : une date en lettres s'écrit par `src/lib/jour.ts` seul, qui porte la seule table des mois (`MOIS_LONGS`) et le « 1er » (`quantieme`, privée). Dix-neuf écritures par le navigateur (`toLocaleDateString`, qui ne connaît pas l'ordinal) et cinq recompositions à la main y passent ; dix tables des mois et huit copies du quantième sont retirées ; « du … au … » (`duJourAuJour` : une absence, la semaine du planning), le titre d'un mois (`moisEtAnnee`, `moisEnTitre` : neuf écritures), le nom d'un mois (`moisDuJour`) et « 1er trimestre » (`rangDuTrimestre`) s'écrivent une fois | `src/lib/jour.ts:17`, `:46`, `:264`, `:275`, `:282`, `:326` ; `src/lib/periode.ts:105` ; `test-premier-du-mois` (15 rouges sur le code d'avant : 9 portes, 6 gardes de lecture du code ; la septième garde, la lecture de la table par une date, est venue ensuite, rouge sur le code de la réouverture), `test-absences-equipe` (3), `test-jours-feries` (« Le 1ᵉʳ mai »), `test-abonnements` (« 1 janvier 2026 ») |
 | trouvé en écrivant ce document : quatre dates écrivaient encore « 1 » pour le premier du mois | corrigés : « Aucune fiche signée le 1 septembre 2026 » (`titreDeLaPeriode`), « 1 août » lu à voix haute dans le calendrier de l'envoi (`MoisCharge.tsx`), « Facturé le 1 août » et la date d'un chantier « 1 août » dans les terminés (`moisSeul`, retirée : c'était une copie de `moisDuJour`, comme deux autres lectures de la table par une date) | `src/lib/periode.ts:79`, `src/components/atlas/MoisCharge.tsx:657`, `src/lib/termines-par-mois.ts:410`, `:493`, `src/lib/dates-du-mois.ts:60`, `src/app/planning/DatesDuMois.tsx:112` ; `test-premier-du-mois`, `test-termines-par-mois` (3 rouges avant, dont deux sur le code de la réouverture) |
 | trouvé en écrivant ce document : Mon année comptait le mois en cours par son quantième | corrigé : le mois en cours porte son jour (`MoisCompare.jusquAu`, un `JourIso`), écrit par `jourEtMois` | `src/lib/mon-annee.ts:146`, `:175` ; `test-mon-annee` (rouge avant : `jusquAu: 8`) |
@@ -58,6 +58,10 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
 | trouvé en regardant l'écran : sur la fiche d'un client, une pièce importée dont le numéro n'a pas été lu portait son jour en titre ET dessous (« Taille de haie », puis « 1ᵉʳ déc. 2026, 1ᵉʳ déc. 2026 »), et la loupe laissait « Devis du » en suspens sous une pièce sans ligne grise | corrigé à la source : la pièce ne redit plus son jour en précision quand il lui sert de titre ; `lignesDeLaPiece` dit « du » quand la ligne grise commence par le jour (celui d'une fiche, ou d'une pièce sans numéro), et le mot seul quand il n'y a pas de ligne grise. Défaut d'avant le lot | `src/server/repositories/fiche-client.ts:171`, `src/lib/documents-du-client.ts:340` ; `test-pieces-importees-db` (cas neuf, rouge avant : « le jour se redit sous le titre »), `test-documents-du-client` (deux cas neufs, rouges avant : « Devis 1ᵉʳ déc. 2026 », « Devis du ») |
 | trouvé en cherchant ce que la décision casse : dans la loupe d'un client, « 1er octobre » tapé ne trouvait plus la fiche d'entretien du 1ᵉʳ octobre, ni un chantier nommé « Chantier du 1ᵉʳ août » ; le mode d'emploi lisait « 1ᵉʳ janvier » comme « 1 janvier ». Les normalisations retiraient les accents (NFD) sans replier les lettres en exposant | corrigé à la racine : la normalisation de recherche (et son double caractère par caractère, pour le surlignage) et celle du mode d'emploi passent en NFKD, qui rend « 1er ». Aucune de ces clés n'est gardée en base : chaque comparaison normalise ses deux côtés au moment même | `src/lib/recherche-client.ts:38`, `:88`, `:62` (`normaliserEnMots`, que le mode d'emploi emploie) ; `test-premier-du-mois` (cas neuf, rouge avant), `test-recherche-client`, `test-recherche-piece`, `test-mode-emploi` |
 
+| sa décision 2 (« Compte deux jours ») : « 2 à 3 jours » | rien à changer au calcul : le prix comptait déjà le bas, le planning réserve le haut. Le commentaire qui renvoyait la question à sa décision la cite désormais | `src/lib/disponibilites.ts` (`joursDictes`) ; `test-creneaux` (cas neuf : 2 jours au prix, 3 au planning) |
+| sa décision 3 : une semaine fait 5 jours, « quinze jours » en fait 10, « N jours de travail » en fait N | fait à la racine. La lecture unique de la durée connaît la semaine (`JOURS_PAR_SEMAINE`, cinq : le calendrier de l'appli travaille du lundi au vendredi, `jourOuvre`) : « 3 semaines » comptait 0 jour au prix et ne réservait rien, il en compte 15 et réserve trois semaines ; « 2 à 3 semaines », 10 au prix et 15 au planning. « Quinze jours » se résout là où la parole entre (`dureeDite`) : la sortie du modèle, la lecture mot à mot, la durée que l'assistant propose ; il devient « 2 semaines ». Pas à la relecture : la molette écrit « 15 jours » pour quinze jours de travail, et ses chantiers déjà posés changeraient de durée en silence. « De travail » fait désormais partie de la durée lue mot à mot (il restait en prestation). Dans une fourchette, « 10 à 15 jours » garde ses jours. La consigne du modèle lui demande de recopier la durée avec ses mots. Après la revue : une quinzaine vaut dix jours ; une fourchette se lit quel que soit son lien (« deux ou trois jours » : deux au prix ; « entre 10 et 15 jours » : dix au prix, quinze au planning) ; la case « Durée » du brouillon est une entrée de ses mots | `src/lib/disponibilites.ts` (`JOURS_PAR_SEMAINE`, `UNITE_DITE`, `LIEN_DE_FOURCHETTE`, `DE_TRAVAIL`, `dureeDite`, `dureeDictee`) ; `src/server/orchestrateur/analyse-demande.ts` (`REGEX_DUREE`, `dureeTexte`) ; `src/server/ai/services/extraction-service.ts` (la sortie du modèle, la consigne) ; `src/app/chantiers/[id]/informations/actions.ts` (`modifier_duree`) ; `test-creneaux` (cas neuf, rouge avant), `test-lecture-dictee` (cinq cas neufs par `extraire` et `lireLitteralement`, trois rouges avant), `test-ia-03-propositions` (cas neuf par `appliquerPropositionsAction`, vu rouge sans la correction de l'action) |
+| sa décision 4 (« corrigé maintenant ») : les suites qui laissent des salariés | fait : une seule façon de poser l'effectif d'une suite, `poserEffectif`, qui rend les deux compteurs et chaque ligne de salarié telle qu'elle l'a trouvée (après la revue : toutes, sans liste à déclarer, et sur chaque chemin de sortie). Onze suites y passent : les cinq qui ne rendaient rien, les deux qui rendaient le nombre d'équipes à la place, les trois qui rendaient juste chacune à sa façon (leurs copies retirées), et celle de la poignée | `scripts/_effectif-e2e.ts` ; les onze suites (« Les inventaires ») ; la passe navigateur des écrans qui dépendent des salariés (« Les chiffres des contrôles ») |
+| trouvé en corrigeant la décision 4 : `test-ligne-planning-e2e` cochait le salarié de rang 1 sans le poser, et quatre suites laissaient leurs salariés nommés (Paul, Julien, Antoine, Malik) | corrigé : la ligne du planning pose son salarié ; les noms sont rendus avec l'effectif (`nommes`). Aucune suite n'attend le nom de repli d'un salarié (``grep -ln "Salarié 1\|Salarié 2\|Équipe A" scripts/*-e2e.ts`` : deux fichiers, des commentaires seulement) | `scripts/test-ligne-planning-e2e.ts` ; `scripts/_effectif-e2e.ts` |
 ### Ce que la correction a supprimé
 
 - L'envoi de la ligne ENTIÈRE à chaque sortie de case du devis
@@ -175,6 +179,18 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   `_doublons.mjs`, les dettes
   `normaliser` (3) et `jourEtMois` (1), et la dette locale `normaliser` de 6 à
   5.
+- Pour ses décisions 2, 3 et 4 : le commentaire de `joursDictes` qui renvoyait
+  la fourchette à « sa décision (TODO) » ; les quatre façons de rendre
+  l'effectif écrites dans les suites (`apprentie-ecole`, `jours-dans-equipe`,
+  `pas-la-ce-jour`, la poignée), remplacées par l'aide ; les deux rendus faux
+  (`absence-equipe`, `reste-equipes` remettaient le nombre d'équipes à la place
+  des salariés) ; les noms de salariés que quatre suites laissaient ; le
+  salarié de rang 1 que `test-ligne-planning-e2e` attendait d'une autre suite.
+  Après leur revue : les trois listes du lien d'une fourchette (`dureeDite`,
+  `dureeDictee`, `REGEX_DUREE`), la liste des unités et celle de « de travail »
+  écrites dans `REGEX_DUREE` ; le paramètre `nommes` de l'aide, son type
+  `Salarie` et sa liste de trois colonnes à rendre ; `proposition.dureePrevue &&`
+  devant `dureeDite` (elle lit désormais une durée absente).
 
 ### Fait autrement que demandé, ou refusé
 
@@ -222,7 +238,7 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   figurait pas dans la liste qui lui a été donnée, et sa racine est ailleurs :
   la date s'y écrit par `toLocaleDateString`, quand `src/lib/jour.ts` porte la
   table des mois et le « 1er ». Proposé dans la réponse.
-- **Gardés, à la réouverture, avec leur raison** : les 118 accords écrits en
+- **Gardés, à la réouverture, avec leur raison** : les 117 accords écrits en
   ligne sur un compte entier (`n > 1 ? "s"`) sont justes ; les passer par
   `nombreAccorde` serait un refactoring qu'il n'a pas demandé. Le prix d'une
   durée en fourchette suit le bas, le planning réserve le haut, comme avant :
@@ -267,10 +283,22 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
 ### Ce qui reste ouvert, et qui le tranche
 
 - Les achats négatifs déjà enregistrés : lui, depuis l'écran (`TODO.md`).
-- Ses deux décisions de la réouverture qui restent (`TODO.md`) : une durée
-  dite en fourchette (« 2 à 3 jours »), le prix suit le bas ou le haut ;
-  combien de jours de travail fait « une semaine » (5 ou 6), et ce que veut
-  dire « quinze jours » (10 ou 15). La première, « 1ᵉʳ », est tranchée.
+- Ses trois décisions de la réouverture sont tranchées (« 1ᵉʳ », le bas
+  d'une fourchette, la semaine de cinq jours et la quinzaine de dix) et
+  appliquées. Ce que le vrai modèle recopie d'une dictée (« quinze jours » ou
+  déjà « 15 jours ») : pas vérifiable ICI ; lui, `npm run verifier:ia` sur son
+  espace, puis une dictée « quinze jours » qui doit donner deux semaines.
+- « Huit jours », qui se dit souvent pour une semaine : lu huit jours de
+  travail. Lui : une semaine, ou huit (`TODO.md`, « à lui, 5 »).
+- Seize suites navigateur déplacent un chantier par sa seule date, quand ses
+  créneaux posés priment ; trois prennent le dernier chantier créé
+  (`fiche-securite`, `travaux-a-faire`, `travaux-a-la-main`). Vertes dans
+  l'ordre de la batterie ; `fiche-securite` a rougi dans la passe de ce lot,
+  jouée derrière `equipes-par-jour`. À corriger avant la prochaine batterie
+  (`CLAUDE.md` §5, `TODO.md`).
+- Les chantiers déjà enregistrés par une dictée « quinze jours » gardent
+  quinze jours : rien ne distingue, en base, la quinzaine dite de quinze jours
+  de travail posés à la molette. Lui : les corriger à la main s'il en voit.
 - L'affichage de « ᵉʳ » sur son téléphone : les polices de l'appli ne l'ont
   pas, le téléphone prend la sienne. Vu ici sur Chromium ; sur son iPhone, pas
   vérifiable ICI. Lui : un regard sur Réglages, Mon année (« Du 1ᵉʳ au … »).
@@ -287,15 +315,10 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   refusé par la base en erreur, au lieu de l'enregistrer : son espace applique
   la migration au même allumage que le code, la fenêtre est celle d'un
   redémarrage.
-- Sept suites laissent un ou deux salariés derrière elles (« Les
-  inventaires ») : cinq ne rendent rien, deux rendent le nombre d'équipes à
-  la place. Les corriger change ce que voient les suites jouées après elles
-  dans la batterie, et peut faire rougir celles qui en dépendent sans le
-  dire : un lot à part, avec sa batterie (`TODO.md`). Lui : maintenant, ou
-  après celle-ci.
-- La seconde batterie entière, après la correction de l'écran Prix et sa
-  décision « 1ᵉʳ » : lui, son « oui » (`verifier-ce-qui-a-bouge` refuse le
-  rattrapage au niveau 3).
+- La seconde batterie entière, après la correction de l'écran Prix et ses
+  décisions : lui, son « oui » ; le 20 décembre, il a dit « Ne lance pas de
+  batterie » (`verifier-ce-qui-a-bouge` refuse le rattrapage au niveau 3).
+  Rien de ce lot n'est donc sur `main`.
 
 ## La demande
 
@@ -310,6 +333,15 @@ Puis, avant la batterie :
 Puis, à la première de ses trois questions (« 1er » ou « 1ᵉʳ ») :
 
 > 1 le 2eme
+
+Puis, aux trois autres (le prix d'une fourchette, la semaine et la quinzaine,
+les suites qui laissent des salariés) :
+
+> Compte deux jours
+> Une semaine c 5 jours et 15 jour ( 2 semaines ) c'est 10 jours
+> Mais si il dit 10 jours de travail c'est 10 jours
+> 4 corrigé maintenant
+> Ne lance pas de batterie
 
 ## Les inventaires
 
@@ -330,8 +362,8 @@ Puis, à la première de ses trois questions (« 1er » ou « 1ᵉʳ ») :
 | tables des mois | `git grep -l '"février"' -- src ':!src/app/design' \| wc -l` | 11 sur `eb2d1159a`, 1 après (`jour.ts`) |
 | copies du quantième | `git grep -nE '=== ?1 \? "1er"' -- src ':!src/app/design' \| wc -l` | 10 sur `eb2d1159a`, 2 après (`jour.ts`, et « 1er trimestre » de `trimestre.ts`) |
 | lectures de la table par une date | `git grep -nE 'MOIS_LONGS\[\s*Number\(' -- src \| wc -l` | 3 : `moisDuJour`, et les deux fichiers à sa décision (« 1ᵉʳ ») |
-| copies de l'accord | `git grep -nE 'const pluriel = \(n: number' -- src \| wc -l` | 5 sur `eb2d1159a`, 0 après ; 46 appels de la règle (`grep -rnE "\b(nombreAccorde\|motAccorde)\(" src \| grep -v "^src/lib/accord.ts" \| wc -l`) |
-| accords écrits en ligne | `git grep -nE '> ?1 \? "[a-z]*"' -- src ':!src/app/design' \| wc -l` | 126 sur `eb2d1159a`, 118 après, justes (`n > 1` sur un compte entier) |
+| copies de l'accord | `git grep -nE 'const pluriel = \(n: number' -- src \| wc -l` | 5 sur `eb2d1159a`, 0 après ; 44 appels de la règle (`grep -rnE "\b(nombreAccorde\|motAccorde)\(" src \| grep -v "^src/lib/accord.ts" \| wc -l`) |
+| accords écrits en ligne | `git grep -nE '> ?1 \? "[a-z]*"' -- src ':!src/app/design' \| wc -l` | 126 sur `eb2d1159a`, 117 après, justes (`n > 1` sur un compte entier) |
 | tables de nombres dits en lettres | `git grep -lP 'deux: ?2\b\|\\bdeux\\b\|[\|]deux[\|]' -- src ':!src/app/design' \| wc -l` | 6 sur `eb2d1159a`, 1 après (`nombres-dictes.ts`) |
 | lectures par `parseNombreFrancais` | `git grep -n 'parseNombreFrancais(' -- src \| wc -l` | 12 sur `eb2d1159a`, 0 après |
 | fichiers qui comptaient les jours en temps universel | `npx tsx scripts/test-jour-du-patron.ts` | 11 sur `eb2d1159a`, 0 après |
@@ -344,7 +376,7 @@ Puis, à la première de ses trois questions (« 1er » ou « 1ᵉʳ ») :
 | tables des mois abrégés | `git grep -nE '"janv\.?"' -- src \| wc -l` | 4 sur `eb2d1159a`, 1 après (`jour.ts`) |
 | suites qui lisent le code comme du texte, sans l'importer : l'angle mort de l'inventaire par les imports, où la batterie a trouvé ses deux rouges | `grep -lE "readFileSync\|readdirSync" scripts/test-*.ts \| grep -v -- "-e2e\.ts" \| wc -l` | 166 ; les 127 qui n'ouvrent pas de base (`grep -LE "DATABASE_URL\|withEntreprise\|from \"\.\./src/server/db\|postgres\|_base-de-test\|monterBase\|pool"` sur ces 166), rejouées après la correction : 127 vertes |
 | colonnes de taux en `numeric(5, 2)` | `git grep -nE "taux_tva.*numeric\(5, ?2\)" -- drizzle` | 8 ; les taux de ligne passent par `tauxTvaValide`, borné par la même constante |
-| à sa décision « 1ᵉʳ » : copies du rang | `git grep -nP '===\s*[01]\s*\?\s*"(1er\|1ᵉʳ\|er\|ᵉʳ)"' -- src ':!src/app/design' \| wc -l` | 5 sur `0fa1a17ab`, 1 après (`jour.ts`) |
+| à sa décision « 1ᵉʳ » : copies du rang | `git grep -nP '===\s*[01]\s*\?\s*"(1er\|1ᵉʳ\|er\|ᵉʳ)"' -- src ':!src/app/design' \| wc -l` | 5 sur `0fa1a17ab`, 0 après : `rangEcrit` (`jour.ts`) écrit le rang sans ce motif |
 | « 1er » dans un texte du code, commentaires exceptés | la garde « aucun « 1er » dans un texte du code » de `npx tsx scripts/test-premier-du-mois.ts`, rejouée sur les fichiers de `0fa1a17ab` | 12 dans 9 fichiers sur `0fa1a17ab`, 0 après |
 | polices embarquées qui savent écrire « ᵉ » ou « ʳ » | `hasGlyphForCodePoint(0x1d49)` et `(0x2b3)` de `@cantoo/fontkit` sur `ls src/server/pdf/polices/*.ttf` (51 fichiers) | 0 sur 51 |
 | PDF qui embarquent une police sans passer leur texte par le papier | `grep -L "pourLePapier\|texteDuPapier\|composerDocument\|policeSansExposants" $(grep -l "embedFont" src/server/pdf/*.ts)` | 1, `attestation-caisse-pdf.ts`, qui n'imprime aucune date (`grep -n "jour" src/lib/attestation-caisse.ts` : un commentaire) ; cinq passent par `policeSansExposants` (`grep -c "policeSansExposants(" src/server/pdf/*.ts`) |
@@ -362,6 +394,13 @@ Puis, à la première de ses trois questions (« 1er » ou « 1ᵉʳ ») :
 | un nom de fichier écrit hors de `enTetesDeRemise` | ``git grep -n 'filename=' <commit> -- src ':!src/lib/remise-de-fichier.ts' \| wc -l`` | 2 sur `0fa1a17ab`, 0 après |
 | un script qui cherche Chromium sans `cheminDuNavigateur()` | ``git grep -lE 'executablePath\|pw-browsers' 0fa1a17ab -- 'scripts/*.ts' 'scripts/*.mts' 'scripts/*.mjs' ':!scripts/_navigateur.mjs' ':!scripts/test-navigateur.ts'``, puis ceux qui ne nomment pas `cheminDuNavigateur` ; après, la garde `npx tsx scripts/test-navigateur.ts`, qui retire les commentaires | 14 sur `0fa1a17ab`, dont un commentaire (`test-session-perimee-e2e.ts:237`, qui passe par `lancerNavigateur`) : 13 ; 0 après |
 | suites qui importent, de proche en proche, un fichier touché par la revue | le graphe des imports sur ``{ git diff --name-only HEAD; git ls-files -o --exclude-standard; } \| grep -E '^(src\|scripts)/'`` (171 fichiers, tout ce qui a changé depuis `0fa1a17ab`), plus les suites changées | 561 : 223 sans base (`test-navigateur` en plus), 227 avec base, 111 au navigateur |
+| ses décisions 2 et 3 : où ses mots entrent une durée | ``grep -rn "dureeDite(" src \| grep -v "export function"`` | 4 : la sortie du modèle (`extraction-service.ts:317`), la lecture mot à mot (`analyse-demande.ts:192`), la case « Durée » du brouillon (`informations/actions.ts:239`, trouvée par la revue), la durée que l'assistant propose (`informations/actions.ts:478`). La molette n'y passe pas : elle écrit « N jours » pour N jours de travail |
+| ses décisions 2 et 3 : qui lit une durée | ``grep -rln "dureeDictee\|joursDictes\|dureeEnDemiJournees\|dureeDite\|UNITE_DITE\|LIEN_DE_FOURCHETTE" src \| wc -l`` | 13 fichiers, tous par `disponibilites.ts` ; l'unité, le lien d'une fourchette et « de travail » ne s'écrivent qu'à un endroit, repris par la lecture mot à mot (``grep -rln "UNITE_DITE\|LIEN_DE_FOURCHETTE\|DE_TRAVAIL" src`` : 2 fichiers) |
+| suites sans navigateur qui lisent la durée ou la dictée | ``grep -lE "lib/disponibilites\|orchestrateur/analyse-demande\|services/extraction-service\|informations/actions\|lecture-litterale\|proposition-builder\|chiffrage/(service\|proposition-prix\|main-oeuvre-choisie)\|devis-depuis-dictee\|brouillon-service" scripts/*.ts \| grep -v -- "-e2e" \| grep -v "/_"`` | 74 |
+| sa décision 4 : suites qui posent l'effectif par l'aide | ``grep -l "poserEffectif" scripts/test-*.ts \| wc -l`` | 11 |
+| sa décision 4 : ce qui écrit encore l'effectif à la main | ``grep -n "UPDATE entreprises SET nombre_" scripts/*.ts`` | 3 : l'aide elle-même (`_effectif-e2e.ts:93`), et deux étapes « aucun salarié » au milieu d'une suite, voulues (`jours-dans-equipe:112`, `pas-la-ce-jour:343`), rendues par l'aide à la fin |
+| sa décision 4 : suites qui écrivent des salariés (nom ou ligne) | ``grep -ln "INSERT INTO equipes\|nommerEquipe" scripts/*-e2e.ts`` | 7, toutes par l'aide, qui rend chaque ligne trouvée sans liste à déclarer ; et celles qui en créent par l'appli (une absence notée) : `absence-equipe`, `pas-la-ce-jour`, par l'aide aussi. Les quatre qui ouvrent l'écran Équipe sans l'aide n'écrivent aucun salarié (`acces-salarie`, `essai`, `nouveau-compte`, `roles-facturation`) |
+| sa décision 4 : suites navigateur des écrans qui dépendent des salariés | ``{ grep -lE "/planning\|/reglages/equipe\|/reglages/organigramme\|/termines/comptable\|/export\|data-atlas=\"equipe\"\|equipes_du_chantier\|nombre_salaries\|nombre_equipes" scripts/*-e2e.ts; grep -l "poserEffectif" scripts/*-e2e.ts; } \| sort -u \| wc -l`` | 72, dont l'aide : 71 suites ; la seconde passe y ajoute les deux qui lisent une durée à l'écran (`test-informations-e2e`, `test-brouillon-e2e`, trouvées par la revue) : 73 |
 
 Les 45 suites navigateur rejouées à part : le devis (`devis-a-la-main`,
 `devis-complet`, `ligne-ouverte-devis`, `devis-ouvert-suit-la-base`,
@@ -450,7 +489,7 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
 | la migration 0237 : un déclencheur sur `total_ttc` | `git grep -nE "total_ttc" -- drizzle/0036_achats_tva.sql` : la colonne sans contrainte, quand `tva_ticket` et `tva_deductible` en ont une | `git grep -nE "insert\(achatsTva\)\|update\(achatsTva\)" -- src` : 3 écritures ; aucun script n'y écrit un total négatif (`grep -rn "total_ttc" scripts \| grep -- "-[0-9]"`) | `test-petits-defauts-db` (8 cas, dont la 0237 sur un schéma habité puis rejouée), `test-achats-tva-repo`, `test-achat-retenu-db`, `test-achats-autoliquides-db` |
 | la lecture IA d'un ticket borne le taux par `TAUX_TVA_MAXIMAL` (`lire-ticket.ts:187`) | `git grep -nE "<= ?100\b" -- src \| wc -l` : 1, `acomptes-devis.ts`, un pourcentage d'acompte | `git grep -ln "ai/services/lire-ticket" -- src` : 1, `termines/tva/actions.ts`, la lecture d'un ticket photographié | `test-lecture-ticket`, `test-coins-du-ticket-e2e` |
 | les trois comptes de l'import d'un tableau accordés (`ImporterTableau.tsx:176`, `:199`, `:370`) | `git grep -nE "nombre\([^)]*\)\} [a-zà-ü]+s\b\|\$\{[^}]*\} [a-zà-ü]+s\b" -- src/app/clients/importer/` : le reste s'accorde déjà ; ailleurs, `git grep -nE '[^$]\{[^{}]*\.length[^{}]*\} [a-zà-ü]+s\b' -- 'src/*.tsx'` : trois écrans laissés à sa décision (ci-dessus) | `git grep -ln "ImporterTableau" -- src` : 4, l'écran qui le monte (`ImporterPieces.tsx`), lui-même, et deux renvois écrits (`fiches-mode-emploi/fonctionnement.ts:294`, `ligne-du-client.ts:34`) | `test-importer-pieces-e2e` (deux cas neufs, rouges puis verts) ; une ligne : vue à l'écran, ci-dessous |
-| à la réouverture, l'accord par `nombreAccorde` (`src/lib/accord.ts`) | `git grep -nE '> ?1 \? "[a-z]*"' -- src ':!src/app/design' \| wc -l` : 118 accords en ligne sur un compte entier, justes ; les « 1 …s » d'un compte qui peut valoir 1,5 sont passés par la règle | `grep -rnE "\b(nombreAccorde\|motAccorde)\(" src \| grep -v "^src/lib/accord.ts" \| wc -l` : 46 | `test-accord`, `test-contrats-entretien`, `test-contrat-signe-pdf`, `test-termines-par-mois`, `test-ajouts-dictes-db`, `test-main-oeuvre-dictee-db`, `test-importer-pieces-e2e`, et les 237 suites base |
+| à la réouverture, l'accord par `nombreAccorde` (`src/lib/accord.ts`) | `git grep -nE '> ?1 \? "[a-z]*"' -- src ':!src/app/design' \| wc -l` : 117 accords en ligne sur un compte entier, justes ; les « 1 …s » d'un compte qui peut valoir 1,5 sont passés par la règle | `grep -rnE "\b(nombreAccorde\|motAccorde)\(" src \| grep -v "^src/lib/accord.ts" \| wc -l` : 44 | `test-accord`, `test-contrats-entretien`, `test-contrat-signe-pdf`, `test-termines-par-mois`, `test-ajouts-dictes-db`, `test-main-oeuvre-dictee-db`, `test-importer-pieces-e2e`, et les 237 suites base |
 | à la réouverture, une date en lettres par `jour.ts` (`moisDuJour` rend "" sur un mois illisible, comme `moisEtAnnee`) | `git grep -nE 'day: "numeric"\|dateStyle: "(long\|full\|medium)"' -- src ':!src/app/design' \| wc -l` : 0 ; `git grep -nE 'MOIS_LONGS\[\s*Number\(' -- src` : 3, `moisDuJour` et les deux fichiers à sa décision ; les jours d'un calendrier (`CarreDeDate`, `ValiderLesDates.tsx:83`) gardent leur chiffre seul, sous le mois, depuis la revue de la décision par `jourEnCarre` | `git grep -nE "\b(duJourAuJour\|moisEtAnnee\|moisEnTitre\|moisDuJour\|jourEtMois\|numeroDuJour\|jourSansAnnee)\(" -- src \| grep -v "^src/lib/jour.ts" \| wc -l` : 106 | `test-premier-du-mois`, `test-termines-par-mois`, `test-dates-du-mois`, `test-dates-du-mois-db`, `test-mon-annee`, `test-absences-equipe`, `test-jours-feries`, `test-abonnements`, `test-calendrier`, `test-periode`, `test-vehicules`, et les suites navigateur des écrans de dates (111 rejouées) |
 | à la réouverture, une seule lecture des nombres en lettres (`nombres-dictes.ts`, `nombreDicte`) | `git grep -lP 'deux: ?2\b\|\\bdeux\\b\|[\|]deux[\|]' -- src ':!src/app/design'` : 1, `nombres-dictes.ts` | `git grep -n "nombreDicte(\|enChiffres(" -- src \| grep -v "export function" \| wc -l` : 13 | `test-main-oeuvre-dictee-db`, `test-analyse-dictee`, `test-grille-prix`, `test-prestation-structuree`, `test-prix-achat`, `test-questions-chiffrage`, `test-prestation-structuree-db`, `test-son-cas-reel`, les neuf suites de la proposition de prix (`grep -l "preparerPropositionPrix" scripts/test-*.ts`), `test-devis-depuis-dictee-e2e`, `test-informations-e2e`, `test-mo-dictee-partenaire-e2e` |
 | à la réouverture, une seule lecture d'une durée dictée (`dureeDictee`) | `git grep -n "function libelleDuree" -- src` : 2, `libelleDuree` et `libelleDureeCourt` de `disponibilites.ts` (3 sur `eb2d1159a`, avec la copie de l'envoi au client) ; la molette écrit ce que `dureeDictee` relit (`test-creneaux`, chaque durée de `DUREES`) | `git grep -n "dureeDictee(\|joursDictes(\|dureeEnDemiJournees(" -- src \| grep -v "export function" \| wc -l` : 16 | `test-creneaux`, `test-main-oeuvre-dictee-db`, `test-analyse-dictee`, `test-planning-portee-db`, et les suites navigateur du planning |
@@ -485,6 +524,11 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
 | `ouvrirFicheAction()` prend le jour du patron (`jourIso`, `paysage/fiche/actions.ts`) ; la page ne l'envoie plus (`OuvrirFiche.tsx`) | ``git grep -nE "jourIso\(new Date\(\)\)" -- 'src/app/**/*.tsx'`` : 41 lignes, des jours pris par un écran pour afficher ou comparer ; trois partent avec un geste, et aucun n'est le même défaut : la date d'un règlement reçu (`ReglementsRecus.tsx:137`) est proposée, il la corrige dans sa case (`:222`) ; « envoyé le » des dates du mois (`DatesDuMois.tsx:102`) et le jour de la signature (`FicheChantierClient.tsx:260`) s'affichent après l'envoi, sans aller à une action | ``git grep -n "ouvrirFicheAction(" -- src \| grep -v "export async"`` : 1, `OuvrirFiche` | `test-fiche-entretien-e2e`, `test-fiche-chantier-e2e` (au navigateur), `test-actions-gardees-db`, `test-acces-roles`, `test-mode-emploi` (ses preuves lisent `OuvrirFiche.tsx`) |
 | les treize scripts passent par `cheminDuNavigateur()` (`scripts/_navigateur.mjs`) | la garde neuve de `test-navigateur` : 0 | les treize eux-mêmes ; deux suites (`test-motif-avoir-lisible`, `test-dessin-glisser-zone-lue`), les onze autres sont des captures et des vérifications de planches | `test-navigateur`, `test-motif-avoir-lisible`, `test-dessin-glisser-zone-lue` (par `tsx`, le lanceur ne les joue pas) ; lint des `.mts` et `.mjs` ; les onze captures et planches : pas jouées |
 | `test-poignee-ferme-e2e` pose un salarié et le rend dans un `finally` | ``grep -l "nombre_salaries = 2" scripts/*-e2e.ts`` : 10 suites posent des salariés, 7 ne rendent pas ce qu'elles ont trouvé (« Ce qui reste ouvert ») | une suite, appelée par personne ; ce qu'elle rend (``psql … -c "select nombre_salaries …"`` après elle : 0, la valeur de l'amorçage) protège celles qui la suivent | `test-poignee-ferme-e2e` seule après l'amorçage : rouge avant (4 échecs), `1/1 suites réussies` deux fois après |
+| la semaine dans la lecture unique d'une durée (`JOURS_PAR_SEMAINE`, `UNITE_DITE`, `disponibilites.ts`) | ``git grep -nE "semaines?" -- src/lib src/server \| grep -iE "duree\|jours"`` : aucune autre lecture d'une durée en semaines ; `jourOuvre` (`jours-d-ecole.ts:86`) fixe déjà cinq jours ouvrés par semaine | les 10 fichiers qui lisent une durée (« Les inventaires ») : le prix (`chiffrage/service.ts`, `proposition-prix.ts`, `main-oeuvre-choisie.ts`), la pose et l'envoi (`chantiers.ts`, `dates-du-mois.ts`, `envois-devis.ts`, `preparation-envoi.ts`, `devis.ts`), l'écran des informations | les 74 suites sans navigateur qui lisent la durée ou la dictée : 74/74 ; `test-creneaux` relit « N jours » à l'identique pour N de 1 à 400 (la molette) |
+| « quinze jours » se résout là où ses mots entrent (`dureeDite`) | les quatre entrées, ``grep -rn "dureeDite(" src`` et ce qui écrit la durée, ``git grep -n dureePrevue -- src`` (« Les inventaires ») ; la molette écrit « 15 jours » pour quinze jours de travail, et une relecture changerait ses chantiers déjà posés : rien d'autre ne la résout | la sortie du modèle (`extraction-service.ts:317`), la lecture mot à mot (`analyse-demande.ts:192`) et ce qui la lit (`lecture-litterale.ts:102`, `proposition-builder.ts:50` : l'assistant annonce « Modifier la durée : 2 semaines »), la case « Durée » du brouillon et l'assistant (`informations/actions.ts`) | `test-lecture-dictee` (par `extraire` et `lireLitteralement`), `test-ia-03-propositions` (par `appliquerPropositionsAction`, vu rouge sans la correction de l'action ; par `enregistrerBrouillonAction` puis `confirmerBrouillonAction`, vu rouge avant) ; le vrai modèle : pas vérifiable ICI |
+| `REGEX_DUREE` reprend l'unité, le lien d'une fourchette et « de travail » de `disponibilites.ts`, accepte « entre », et la découpe ne coupe plus le « et » d'une durée (`sansCoupure`, `analyse-demande.ts`) | « de travail » restait en prestation ; « entre 10 et 15 jours » laissait « entre 10 » en prestation (vus rouges dans `test-lecture-dictee`) ; aucune autre lecture mot à mot de la durée | `lireLitteralement`, `proposition-builder` et la dictée du devis | `test-lecture-dictee`, `test-analyse-dictee` (son invariant : rien de dicté ne se perd), les suites sans navigateur de la durée, `test-devis-depuis-dictee-e2e` et `test-brouillon-e2e` (seconde passe) |
+| la consigne du modèle : recopier la durée avec ses mots (`extraction-service.ts`) | la seule consigne qui demande `dureePrevue` | l'extraction d'une dictée (``grep -rn "from \"./extraction-service\"\|services/extraction-service" src``) | les suites de l'extraction avec un fournisseur qui répond (74/74) ; ce que le vrai modèle en fait : pas vérifiable ICI (`npm run verifier:ia` chez lui) |
+| `poserEffectif` (`scripts/_effectif-e2e.ts`) rend les compteurs et chaque ligne de salarié, toutes colonnes ; celles nées pendant la suite repartent | ``grep -n "UPDATE entreprises SET nombre_" scripts/*.ts``, ``grep -ln "INSERT INTO equipes\|nommerEquipe" scripts/*-e2e.ts`` et ``git grep -n "insert(equipes)" -- src/server`` : les 10 suites qui posaient deux salariés, la poignée, les 7 qui écrivent des salariés, et les 2 où l'appli en crée (« Les inventaires ») | ``grep -l poserEffectif scripts/test-*.ts`` : les 11 suites qui l'appellent ; les 73 suites navigateur des écrans qui dépendent des salariés ou d'une durée, jouées après elles | `npm run test:e2e -- --seulement` sur les 73 (`bash passe2.sh`), avec ce qui reste de salariés à la démonstration après chaque groupe (« Les chiffres des contrôles ») |
 
 ## Les chiffres des contrôles
 
@@ -785,13 +829,49 @@ aucune écartée. Ce que la correction a supprimé est dans chaque ligne.
 | un écran touché non regardé (``{ git diff --name-only 0fa1a17ab -- 'src/app/**/*.tsx' 'src/app/*.tsx'; git ls-files -o --exclude-standard -- src/app; } \| sed 's#/[^/]*$##' \| sort -u`` : 32 dossiers) | 16. dix écrans et cinq PDF ni regardés ni dits « pas vérifiable ici » | regardés : les vingt-cinq qui s'ouvrent au compte de démonstration, puis l'envoi au client, la fiche d'entretien, la facture, le contrat, les dates du mois et la page du comptable, leurs pièces créées par leurs gestes (« Les écrans regardés ») ; un seul non regardé à la main, les clients du comptable connecté, que `test-acces-comptable-e2e` ouvre. Les PDF : la facture et les jours travaillés ouverts ; les huit fichiers PDF touchés (`git diff --name-only 0fa1a17ab -- src/server/pdf`) sont composés et relus par leurs suites (`test-attestation-comptable`, `test-attestation-fiscale-pdf`, `test-contrat-signe-pdf`, `test-dossier-comptable-pdf`, `test-fiche-securite`, `test-exposants-du-papier`, `test-mise-en-demeure`, `test-pdf-du-plan-arrosage`), vertes dans les 222. Et en cherchant le même oubli : 64 suites navigateur ouvrent un écran touché sans être dans la passe des 111, jouées ensuite en deux groupes : `33/33` et `30/31 suites réussies`. La rouge, `test-poignee-ferme-e2e`, rouge préalable : aucune ligne de diff entre 0fa1a17ab et ici pour l'écran, l'amorçage et la suite (``git diff 0fa1a17ab -- src/app/reglages/AbsencesEquipe.tsx src/app/reglages/equipe/page.tsx src/server/db/seed.ts scripts/test-poignee-ferme-e2e.ts \| wc -l`` : 0). Elle supposait un salarié que la démonstration n'a pas, et que d'autres suites laissent derrière elles ; corrigée : elle le pose et le rend, rouge seule avant, verte seule deux fois après |
 | ce qu'elle n'a pas pu vérifier | les SMS : « ᵉ » et « ʳ » sont hors de l'alphabet GSM-7 | mesuré (`composerMessageClient` et `composerMessageAccord`, chaque caractère comparé à l'alphabet GSM 03.38) : un 5 du mois, aucun caractère hors de l'alphabet ; un 1ᵉʳ, « ᵉ » et « ʳ ». Ce jour-là, le SMS part en morceaux de 70 caractères au lieu de 160. Sans effet avec un forfait SMS illimité, ni d'un iPhone à un iPhone (iMessage) ; à lui dire (`TODO.md`) |
 
+### La revue de ses décisions 2, 3 et 4
+
+Le même skill, un troisième agent, en lecture seule, après que ses réponses
+du 20 décembre ont été appliquées. Onze trouvailles, chacune relue dans le
+code : neuf corrigées, une jouée (la fiche de sécurité), une posée à lui
+(« huit jours »).
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |
+|---|---|---|
+| la mémoire du dépôt (`node scripts/verifier-memoire.mjs`) | 1. `ARCHITECTURE.md` citait `informations/actions.ts`, un chemin qui n'existe pas : le contrôle de la mémoire était rouge | corrigé : le chemin entier ; `node scripts/verifier-memoire.mjs` est vert (8 fichiers) |
+| d'autres façons de dire une durée (``git grep -n -i quinzaine -- src``) | 2. « une quinzaine (de jours) » ne se lisait nulle part : ni prix, ni planning, et la consigne au modèle lui demande de la recopier | corrigé, rouge d'abord (`test-creneaux`, `test-lecture-dictee`) : la quinzaine est une unité de `UNITE_DITE`, dix jours (`joursParUnite`) ; elle se lit à la relecture, aucune molette ne l'écrivant |
+| le lien d'une fourchette, écrit trois fois (`disponibilites.ts:675`, `:726`, `analyse-demande.ts:64`, lus avant la correction) | 3. trois listes différentes (`dureeDite`, `dureeDictee`, `REGEX_DUREE`) : « deux ou trois jours » comptait trois jours au prix ; « entre 10 et 15 jours » devenait « 15 jours » à la lecture mot à mot, puis « 2 semaines », et le planning réservait dix jours au lieu de quinze | corrigé à la racine, rouge d'abord : un seul lien (`LIEN_DE_FOURCHETTE`), une seule unité (`UNITE_DITE`), un seul « de travail » (`DE_TRAVAIL`), dans `disponibilites.ts` ; `REGEX_DUREE` les reprend et accepte « entre » ; la découpe de la dictée ne coupe plus le « et » d'une durée (`sansCoupure`), sans quoi « entre 10 » restait en prestation |
+| ce qui écrit `dureePrevue` (``git grep -n dureePrevue -- src``) | 4. la case « Durée » du brouillon : « quinze jours » tapé là s'enregistrait quinze jours | corrigé, rouge d'abord (`test-ia-03-propositions`, « 15 jours » enregistré : 15 jours) : `enregistrerBrouillonAction` passe la durée par `dureeDite`, comme les trois autres entrées ; « 15 jours de travail » y reste quinze |
+| les lignes de salariés que l'appli crée (``git grep -n "insert(equipes)" -- src/server``) | 5. noter une absence crée la ligne du salarié (`absences-equipe.ts:195`) : `absence-equipe` et `pas-la-ce-jour` la laissaient, faute de rang déclaré | corrigé à la racine : l'aide rend chaque ligne de salarié trouvée, toutes colonnes, et retire celles nées pendant la suite, sans liste à déclarer ; le paramètre `nommes` est retiré des sept suites |
+| le rendu sur chaque chemin (`test-pas-la-ce-jour-e2e.ts:368`, `test-jours-dans-equipe-e2e.ts:47`, `test-apprentie-ecole-e2e.ts:71`, `test-reste-equipes-e2e.ts:224`, lus avant la correction) | 6. `pas-la-ce-jour` ne rendait pas dans son `catch` ; `jours-dans-equipe` et `apprentie-ecole` posaient leur décor avant leur `try` ; `reste-equipes` prenait une entreprise au hasard (`LIMIT 1` sans ordre) | corrigé : le rendu dans le `catch` ; le décor sous le `try` (le `finally` rend) ; l'entreprise de la démonstration |
+| la mémoire du dépôt pour ses décisions (``grep -n "dureeDite\|poserEffectif" HANDOVER.md PROJECT_STATE.md``) | 7. `PROJECT_STATE.md` disait deux décisions ouvertes ; `HANDOVER.md` ne portait ni `dureeDite` ni `poserEffectif` | corrigé : les deux règles au relais, l'état à jour (`HANDOVER.md`, `PROJECT_STATE.md`) |
+| les écrans regardés (``sed -n '/^## Les écrans regardés/,/^## La revue/p' docs/lot-petits-defauts.md \| grep -i "semaine\|quinze\|durée"``) | 8. l'écran Informations (« 3 semaines » sur la molette) et le brouillon (« 2 semaines ») n'avaient pas été regardés | à regarder une fois la seconde passe finie, par le geste du patron (taper, quitter, recharger) |
+| les suites navigateur qui lisent une durée (``grep -l "dureePrevue\|Durée" scripts/*-e2e.ts``, comparé à la liste des 72) | 9. `test-informations-e2e` et `test-brouillon-e2e` n'étaient pas dans la passe | jouées dans la seconde passe, `npm run test:e2e -- --seulement` (« Les chiffres des contrôles ») |
+| les nombres du document, rejoués (``git grep -nE '> ?1 \? "[a-z]*"' -- src``, ``grep -rnE "\b(nombreAccorde\|motAccorde)\(" src``) | 10. « 118 accords », « 46 appels », « 1 copie du rang » ne se retrouvaient sur aucun commit | corrigés : 117, 44, 0 (``git grep`` rejoué sur l'arbre, `7e8e94530`, `0fa1a17ab`, `8d4f0d232`) |
+| sa décision, mot à mot (`disponibilites.ts:673` avant la correction, lu) | 11. « huit jours », qui se dit pour une semaine comme « quinze jours » pour deux, se lit huit jours | sa décision : posée à lui (`TODO.md`, « à lui, 5 ») |
+
+Et la session, en jouant la première passe : `test-fiche-securite-e2e`
+rouge. La suite prend le dernier chantier créé et ne déplace que sa date
+(``UPDATE chantiers SET date_planifiee``), quand ses créneaux posés priment
+(`creneauxPoses`, `disponibilites.ts`). Dans cette passe, le dernier créé
+était « Huit jours » de `test-equipes-par-jour-e2e`, posé avec ses créneaux
+deux mois plus loin. Rien de ce lot n'y touche : la preuve est dans la seconde
+passe (seule, puis derrière `equipes-par-jour`).
+
 ## La mesure
 
-- trouvé par la revue : 44 (la première : 15, dont 13 corrigées et 2
+- trouvé par la revue : 55 (la première : 15, dont 13 corrigées et 2
   écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de
   la réouverture : 13, toutes corrigées ; celle de la décision « 1ᵉʳ » : 16,
-  quinze corrigées et les écrans regardés)
+  quinze corrigées et les écrans regardés ; celle de ses décisions 2, 3 et 4 :
+  11, neuf corrigées, les deux suites jouées, « huit jours » posé à lui)
 - trouvé par le patron après livraison : 0
+- trouvé par la session en appliquant ses décisions 2, 3 et 4 : 3 (« de
+  travail » qui finissait en prestation ; `test-ligne-planning-e2e` qui
+  cochait le salarié de rang 1 d'une autre suite ; les noms de salariés que
+  quatre suites laissaient) ; et, en jouant la première passe,
+  `test-fiche-securite-e2e` qui prend le dernier chantier créé sans déplacer
+  ses créneaux
 - trouvé par la session après la revue de la décision « 1ᵉʳ », en relisant ce
   document et en jouant les suites : 3 (`carreDuJour` dite retirée quand elle
   passe par `jourEnCarre` ; la fiche d'entretien qui recevait son jour de la

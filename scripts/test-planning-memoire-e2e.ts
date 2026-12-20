@@ -27,6 +27,10 @@ import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { MEMOIRE_CALENDRIER_JOURS } from "../src/lib/onglet-chantier";
 import { jourDuPatron } from "./_jour-e2e";
 import { ADRESSE } from "./_adresse";
+import { poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 const BASE = ADRESSE;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -112,11 +116,11 @@ async function main() {
   // s'affiche quand même » passait au vert **sur une carte vide**. Confronté à
   // l'écran d'avant ce lot, il ne rougissait pas — donc il ne prouvait rien.
   // C'est le contrôle qui mesure zéro de `CLAUDE.md` §5, retrouvé ici.
-  await pool.query(
-    `UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2
-      WHERE id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`,
+  const { rows: duChantier } = await pool.query<{ entreprise_id: string }>(
+    `SELECT entreprise_id FROM chantiers WHERE id = $1`,
     [idRecent]
   );
+  rendreEffectif = await poserEffectif(pool, duChantier[0].entreprise_id, { equipes: 2, salaries: 2 });
   await pool.query(
     `INSERT INTO equipes (entreprise_id, rang, nom)
      SELECT c.entreprise_id, x.rang, x.nom
@@ -325,13 +329,15 @@ async function main() {
   });
 
   await navigateur.close();
+  await rendreEffectif();
   await pool.end();
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Mémoire du planning — ${reussis} réussi(s), ${echecs} échec(s).`);
   if (echecs > 0) process.exit(1);
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  await rendreEffectif();
   process.exit(1);
 });

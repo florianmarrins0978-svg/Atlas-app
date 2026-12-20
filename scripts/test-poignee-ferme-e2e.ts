@@ -36,6 +36,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import assert from "node:assert/strict";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
 
 const BASE = ADRESSE;
 
@@ -63,24 +64,15 @@ async function main() {
   // suite rougissait. Le jeu de démonstration compte zéro salarié, et depuis le
   // 15 août 2026 l'écran remplace alors « + Noter une absence » par « Seul, une
   // absence fermerait l'entreprise » (`AbsencesEquipe.tsx`). Dans la batterie
-  // elle passait quand même, parce que des suites jouées avant elle laissent un
-  // ou deux salariés derrière elles : un vert prêté par l'ordre alphabétique.
-  const { rows } = await pool.query(
-    `SELECT m.entreprise_id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
-  );
-  const entrepriseId = rows[0]?.entreprise_id as string | undefined;
-  assert.ok(entrepriseId, "le compte de démonstration est absent : la base n'est pas amorcée");
-  const salariesAvant = (await pool.query(`SELECT nombre_salaries FROM entreprises WHERE id = $1`, [entrepriseId]))
-    .rows[0].nombre_salaries as number;
-  const pose = await pool.query(`UPDATE entreprises SET nombre_salaries = GREATEST(nombre_salaries, 1) WHERE id = $1`, [
-    entrepriseId,
-  ]);
-  assert.equal(pose.rowCount, 1, "le salarié n'a pas été posé : la feuille ne s'ouvrira pas, et la poignée n'aura rien appris");
+  // elle passait quand même, parce que des suites jouées avant elle laissaient
+  // un ou deux salariés derrière elles : un vert prêté par l'ordre alphabétique
+  // (`_effectif-e2e.ts`).
+  const rendre = await poserEffectif(pool, await entrepriseDeDemonstration(pool), { salaries: 1 });
 
   try {
     await eprouverLaPoignee();
   } finally {
-    await pool.query(`UPDATE entreprises SET nombre_salaries = $2 WHERE id = $1`, [entrepriseId, salariesAvant]);
+    await rendre();
     await pool.end();
   }
 

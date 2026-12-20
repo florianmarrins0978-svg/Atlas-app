@@ -47,7 +47,7 @@ import {
 import { terminerChantier } from "@/server/repositories/factures";
 import { envoyerIdee } from "@/server/repositories/idees";
 import { estUnJourValide, estUnDemiValide } from "@/lib/planning-jour";
-import type { Moment } from "@/lib/disponibilites";
+import { dureeDite, type Moment } from "@/lib/disponibilites";
 import { ajouterLignePrixDirectAction } from "@/app/chantiers/[id]/prix/actions";
 import { chargerDevisAction } from "@/app/chantiers/[id]/export/actions";
 import { extraire } from "@/server/ai/services/extraction-service";
@@ -232,7 +232,12 @@ export async function enregistrerBrouillonAction(chantierId: string, contenu: un
   if (!analyse.success) {
     return { succes: false as const, erreur: "Brouillon invalide." };
   }
-  const brouillon = await enregistrerCorrectionHumaine(ctx, chantierId, analyse.data);
+  // La case « Durée » du brouillon est une entrée de ses mots, comme la
+  // dictée : « 15 jours » tapé là vaut deux semaines (`dureeDite`).
+  const brouillon = await enregistrerCorrectionHumaine(ctx, chantierId, {
+    ...analyse.data,
+    dureePrevue: dureeDite(analyse.data.dureePrevue),
+  });
   if (!brouillon) return { succes: false as const, erreur: "Aucun brouillon à modifier." };
   declarerLEcriture();
   return { succes: true as const, brouillon };
@@ -468,7 +473,9 @@ export async function appliquerPropositionsAction(
           break;
         }
         case "modifier_duree": {
-          const nouvelleDuree = String(donnees.nouvelleDuree ?? "").trim();
+          // La durée qu'il a dite, en jours de travail (`dureeDite`) : l'assistant
+          // recopie ses mots, « quinze jours » compris.
+          const nouvelleDuree = dureeDite(String(donnees.nouvelleDuree ?? "").trim());
           if (!nouvelleDuree) {
             resultats.push({ ...base, statut: "conflit", categorie: "donnee_invalide", message: "Nouvelle durée manquante." });
             break;

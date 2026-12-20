@@ -25,6 +25,10 @@ import { creneauxDuChantier } from "../src/lib/disponibilites";
 import type { Ctx } from "../src/server/repositories/context";
 import { ADRESSE } from "./_adresse";
 import { jourDuPatron } from "./_jour-e2e";
+import { poserEffectif } from "./_effectif-e2e";
+
+/** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
+let rendreEffectif: () => Promise<void> = async () => undefined;
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
@@ -76,9 +80,7 @@ async function main() {
   const ANTOINE = 1;
   const JULIEN = 2;
 
-  await pool.query(`UPDATE entreprises SET nombre_equipes = 2, nombre_salaries = 2 WHERE id = $1`, [
-    ctx.entrepriseId,
-  ]);
+  rendreEffectif = await poserEffectif(pool, ctx.entrepriseId, { equipes: 2, salaries: 2 });
   await nommerEquipe(ctx, ANTOINE, "Antoine");
   await nommerEquipe(ctx, JULIEN, "Julien");
 
@@ -217,12 +219,14 @@ async function main() {
   });
 
   await navigateur.close();
+  await rendreEffectif();
   await pool.end();
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Équipes jour par jour à l'écran — ${echecs} échec(s).`);
   process.exit(echecs === 0 ? 0 : 1);
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(e);
+  await rendreEffectif();
   process.exit(1);
 });
