@@ -580,7 +580,9 @@ function ChevronDuPli({ ouvert }: { ouvert: boolean }) {
 }
 
 /**
- * « Virement reçu » — sa planche du 23 octobre 2026, en vert (variante A).
+ * « Virement reçu » — sa planche du 23 octobre 2026, en vert (variante A) ;
+ * « Chèque déposé » quand la banque écrit une remise de chèque (sa planche du
+ * 19 décembre 2026).
  *
  * Le montant se lit avant le reste, puis ce que la banque écrit, puis POURQUOI
  * cette facture : le numéro lu, le nom, ou le seul montant. La réponse est la
@@ -591,7 +593,7 @@ function CarteVirement({ question }: { question: QuestionDeVirement }) {
   const couleurs = couleursDuTon("vert");
   return (
     <div data-atlas="carte-virement" data-atlas-ton="vert" className="rounded-[18px] px-5 py-4" style={{ backgroundColor: couleurs.fond }}>
-      <TitreDeCarte ton="vert">Virement reçu</TitreDeCarte>
+      <TitreDeCarte ton="vert">{question.titre}</TitreDeCarte>
       <p className="mt-1 text-[20px] leading-[1.2]" style={{ fontFamily: font.display, color: colors.ink }}>
         {question.qui}
       </p>
@@ -601,7 +603,14 @@ function CarteVirement({ question }: { question: QuestionDeVirement }) {
       <p className="mt-1 text-[15px] leading-[1.45]" style={{ color: couleurs.texte }}>
         {question.quandEtLibelle} {question.raison}
       </p>
-      <ReponseVirement virementId={question.virementId} question={question.question} oui={question.oui} cible={question.cible} choix={question.choix} />
+      <ReponseVirement
+        virementId={question.virementId}
+        question={question.question}
+        oui={question.oui}
+        cible={question.cible}
+        choix={question.choix}
+        moyenLu={question.moyenLu}
+      />
     </div>
   );
 }

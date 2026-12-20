@@ -67,11 +67,20 @@ dans le tableau ci-dessus (le moyen écrit d'office).
 | une ligne, pas un bouton plein | la feuille d'un chantier commencé porte déjà « Créer la facture » en bouton plein, et la règle en veut un seul (`src/app/planning/PortesDuChantier.tsx:84-87`) |
 | au planning, pas sur le devis | c'est là qu'est le chantier pendant six mois, à deux appuis ; le devis est une pièce, et la facture n'existe pas encore |
 | le montant vide, jamais deviné | un champ sans source reste vide (`CLAUDE.md` §4). Dans l'appli, le prochain acompte de l'échéancier du devis, s'il en reste un, serait une source |
-| les trois échéances du devis restent trois | l'échéancier est ce que le devis promet ; les acomptes notés sont ce qui est arrivé, sans limite. S'il veut six échéances imprimées sur le devis, c'est une autre demande |
+| les trois échéances du devis restaient trois, dans la planche | l'échéancier est ce que le devis promet ; les acomptes notés sont ce qui est arrivé, sans limite. Sa réponse du 19 décembre lève aussi la limite du devis (ci-dessous) |
 | le moyen de la banque lu dans son libellé, sans tuile | « Le moyen se touche, il ne se suppose pas » vaut quand rien ne le dit ; ici le relevé de la banque le dit. Taper « Chèque » à chaque remise serait un appui pour rien |
 | une facture sans échéancier dans l'écran figé | un devis envoyé est immuable (trigger `empecher_modification_devis_envoye`) : la facture figée est celle d'un devis sans acompte prévu, ses acomptes nommés « Acompte » |
 | la feuille du moyen figée sur le lot de l'acompte à cocher | ses quatre tuiles sont codées sur `lot/acompte-decoche` (pas encore sur `main`, il attend sa batterie) ; c'est elle que la planche reprend, sans la redessiner |
 | le calendrier de la date en anglais sur l'image d'essai | le navigateur d'essai parle anglais ; sur son téléphone, le calendrier est le sien |
+
+## Ses réponses du 19 décembre, après la planche
+
+| Il a écrit | Ce que ça décide |
+|---|---|
+| « Oui aucune limite d'acompte sur un devis ou sur une facture » | le lot codé retire la limite de trois sur le devis (`ACOMPTES_MAX`, `src/lib/acomptes-devis.ts:54`, et son refus, `src/server/repositories/devis.ts:623`). Les trois moments nommés (`MOMENTS_ACOMPTE`, `acomptes-devis.ts:51`) ne nomment pas un quatrième : leur suite se dessine avec le reste |
+| « lorsque je note un acompte et qu'après je veux créer la facture, l'acompte que j'ai noté n'apparaît pas » | vrai dans la planche : sa facture est l'écran figé, ses cinq règlements écrits en dur, et la liste du chantier ne la repeint pas. Son espace est arrêté depuis le 10 décembre (fiche n° 47, dernière écriture 2026-12-10T19:22Z) : c'est bien la planche qu'il jouait |
+| « Si c'est juste une erreur sur la planche pas besoin de la corriger ! », puis « Tant que ça fonctionnera dans lappli » | la planche reste telle quelle. Le lot codé porte une suite navigateur qui part de son geste : noter un acompte au planning, puis « Créer la facture », et lire l'acompte coché sur la facture et le net à payer baissé d'autant |
+| « Montre moi juste comment j'arrive sur cette rubrique », puis, devant les quatre captures du chemin, « Très bien code ça pas de batterie » | le dessin est choisi ; le lot se code, sans batterie |
 
 ## Les contrôles
 
@@ -85,8 +94,8 @@ dans le tableau ci-dessus (le moyen écrit d'office).
 
 | | Qui |
 |---|---|
-| ce dessin : la ligne « Les acomptes » au planning, et la banque qui lit son libellé | lui |
-| six échéances imprimées sur le devis, ou trois comme aujourd'hui | lui |
+| ~~ce dessin : la ligne « Les acomptes » au planning, et la banque qui lit son libellé~~ | choisi le 19 décembre : « Très bien code ça » |
+| ~~six échéances imprimées sur le devis, ou trois comme aujourd'hui~~ | tranché le 19 décembre : aucune limite, sur le devis comme sur la facture |
 | au régime des débits (une option demandée à l'impôt), la TVA d'un acompte reçu avant la facture : à l'encaissement aussi, d'après ma lecture (confiance moyenne) | son comptable |
 | un chantier de six mois bascule en « fini » le lendemain de son début (`onglet-chantier.ts:56`) : où le retrouve-t-il au troisième mois ? Lu dans le code, pas regardé à l'écran | à regarder avant de coder |
 | une remise de plusieurs chèques d'un coup (un seul montant pour deux clients) | à dessiner si ça lui arrive |

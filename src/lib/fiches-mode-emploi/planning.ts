@@ -458,6 +458,21 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "planning-acomptes",
+    ecran: "Planning",
+    ou: "la liste sous le calendrier du Planning, le chevron du chantier",
+    intitule: "Noter un acompte reçu pendant le chantier, avant la facture",
+    motsCles: ["acomptes", "cheque", "pendant", "rubrique", "chantier", "planning"],
+    geste:
+      "Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. " +
+      "« Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. " +
+      "Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ».",
+    reserve: "Autant d'acomptes qu'il en faut. « Créer la facture » les reprend cochés, chacun à son jour et son moyen.",
+    source: "src/app/planning/AcomptesDuChantier.tsx",
+    preuves: ['data-atlas="porte-acomptes"', "Les acomptes", "Noter un acompte", "Retirer cet acompte", "<TuilesDuMoyen"],
+    ailleurs: [{ source: ELEMENTS, preuves: ["Ouvrir le chantier"] }],
+  },
+  {
     id: "planning-facturer",
     ecran: "Planning",
     ou: "la liste sous le calendrier du Planning",

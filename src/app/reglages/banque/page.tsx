@@ -347,7 +347,7 @@ async function VirementsRecus({ maintenant }: { maintenant: Date }) {
               <div key={q.virementId} className="rounded-[6px] px-[18px] py-4" style={{ backgroundColor: colors.carteVertFond }}>
                 <p className="flex items-center gap-2 text-[15px] font-bold" style={{ color: colors.carteVertTexte }}>
                   <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: "currentColor" }} />
-                  Virement reçu
+                  {q.titre}
                 </p>
                 <p className="mt-1.5 text-[19px] leading-[1.3]" style={{ fontFamily: font.display }}>
                   {q.qui}, <span style={{ color: colors.montantEntree }}>{q.montant}</span>
@@ -355,7 +355,15 @@ async function VirementsRecus({ maintenant }: { maintenant: Date }) {
                 <p className="mt-2 text-[14.5px] leading-[1.45]" style={{ color: colors.carteVertTexte }}>
                   {q.raison}
                 </p>
-                <ReponseVirement virementId={q.virementId} question={q.question} oui={q.oui} cible={q.cible} choix={q.choix} relire />
+                <ReponseVirement
+                  virementId={q.virementId}
+                  question={q.question}
+                  oui={q.oui}
+                  cible={q.cible}
+                  choix={q.choix}
+                  moyenLu={q.moyenLu}
+                  relire
+                />
               </div>
             ))}
           </div>

@@ -1,5 +1,7 @@
 # L'acompte du devis arrive décoché sur la facture, se coche d'un doigt, et la banque le coche
 
+> **Remplacé en partie le 20 décembre 2026** (`docs/lot-acomptes-notes.md`) : le « oui » de la banque avant la facture n'attend plus sur le virement (`acompte_devis_id`, `porterLesAcomptesRecus`, retirés de la migration 0237 qui n'était jamais passée) ; il note l'acompte sur son chantier. Ce document dit ce qui avait été fait le 19 décembre.
+
 *19 décembre 2026. Branche `lot/acompte-decoche`, partie de `origin/main` `796d98c5b`. Niveau 3 : **pas sur `main`**, il attend ton « oui » à la batterie.*
 
 ## Le verdict

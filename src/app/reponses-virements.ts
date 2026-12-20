@@ -1,8 +1,9 @@
 "use server";
 
+import { estUnMoyenPropose, type MoyenPropose } from "@/lib/acomptes-facture";
 import { enEuros } from "@/lib/euros";
 import { enCentimes, facturesProposees, montantANoter, proposerPourLeVirement } from "@/lib/rapprochement-bancaire";
-import { pieceDuVirement } from "@/lib/virement-en-mots";
+import { faitPourLAcompte } from "@/lib/virement-en-mots";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerFacturation } from "@/server/garde-action";
 import { confirmerAcompte, confirmerVirement, defaireReponse, ecarterVirement, virementsDepuis } from "@/server/repositories/banque";
@@ -36,10 +37,14 @@ export type ReponseVirement = { ok: true; fait: string } | { ok: false; raison: 
  * `CLAUDE.md` §3). Entre l'affichage et l'appui, la facture a pu être soldée
  * à la main, l'acompte coché : on refuse alors plutôt que de noter un second
  * paiement.
+ *
+ * `touche` : le moyen qu'il a touché, sur les tuiles de l'accueil ou dans
+ * « Payé par » de Ma TVA (`moyenDuVirement`, sa planche du 19 décembre 2026).
  */
-export async function confirmerVirementAction(virementId: string, choisi: string): Promise<ReponseVirement> {
+export async function confirmerVirementAction(virementId: string, choisi: string, touche: MoyenPropose | null = null): Promise<ReponseVirement> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "noter un paiement reçu par virement");
+  if (touche !== null && !estUnMoyenPropose(touche)) return { ok: false, raison: "Ce moyen de paiement n'existe pas." };
 
   const [virements, cibles] = await Promise.all([virementsDepuis(ctx, debutDesQuestions(new Date())), ciblesARapprocher(ctx)]);
   const v = virements.find((x) => x.id === virementId);
@@ -48,21 +53,9 @@ export async function confirmerVirementAction(virementId: string, choisi: string
   if (p.cible === "acompte") {
     const acompte = facturesProposees(p.proposition).find((a) => a.id === choisi);
     if (!acompte) return { ok: false, raison: "Cet acompte n'est plus proposé pour ce virement. L'écran va se relire." };
-    const r = await confirmerAcompte(ctx, virementId, acompte);
+    const r = await confirmerAcompte(ctx, virementId, acompte, touche);
     if (!r.ok) return r;
-    const piece = pieceDuVirement("acompte", acompte);
-    if (r.rattache) return { ok: true, fait: `Relié à ${piece}, déjà coché sur sa facture.` };
-    const surSaFacture = r.coche ? "Il est coché sur sa facture." : "Il sera coché sur sa facture.";
-    const attendu = enCentimes(acompte.reste);
-    const recu = enCentimes(v.montant);
-    if (attendu === null || recu === null) return { ok: true, fait: surSaFacture };
-    if (recu < attendu) return { ok: true, fait: `${enEuros(recu / 100)} notés sur ${piece}. ${surSaFacture}` };
-    const recuEnEntier = `${piece.charAt(0).toUpperCase()}${piece.slice(1)} est reçu. ${surSaFacture}`;
-    if (recu > attendu) {
-      const client = acompte.clientNom ? ` avec ${acompte.clientNom}` : "";
-      return { ok: true, fait: `${recuEnEntier} Les ${enEuros((recu - attendu) / 100)} en trop restent à régler${client}.` };
-    }
-    return { ok: true, fait: recuEnEntier };
+    return { ok: true, fait: faitPourLAcompte(r, acompte, v) };
   }
   const facture = facturesProposees(p.proposition).find((f) => f.id === choisi);
   if (!facture) return { ok: false, raison: "Cette facture n'est plus proposée pour ce virement. L'écran va se relire." };
@@ -72,7 +65,7 @@ export async function confirmerVirementAction(virementId: string, choisi: string
   const recu = enCentimes(v.montant);
   if (centimes === null || reste === null || recu === null) return { ok: false, raison: "Ce montant est illisible." };
 
-  const r = await confirmerVirement(ctx, virementId, facture.id, (centimes / 100).toFixed(2));
+  const r = await confirmerVirement(ctx, virementId, facture.id, (centimes / 100).toFixed(2), touche);
   if (!r.ok) return r;
   // Relié au règlement qu'il avait déjà noté : rien de plus n'est payé, le reste ne bouge pas.
   if (r.rattache) return { ok: true, fait: `Relié au paiement déjà noté sur la facture ${facture.numero}.` };

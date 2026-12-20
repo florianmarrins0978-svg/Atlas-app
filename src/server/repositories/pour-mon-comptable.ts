@@ -185,7 +185,11 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
     ? await tx
         .select({ cle: virementsRecus.cle, numero: factures.numeroCommercial, totalTtc: factures.totalTtc, paiementId: virementsRecus.paiementId })
         .from(virementsRecus)
-        .innerJoin(factures, eq(factures.id, virementsRecus.factureId))
+        // **Émise seulement** : un acompte apporté avant sa facture la suit dès
+        // qu'elle naît brouillon (`porterLesAcomptesNotes`, migration 0238), et
+        // les ventes du dossier ne lisent que les émises. Le brouillon laisse
+        // la ligne attendre ; « émise par Cause » ne se dit que vrai.
+        .innerJoin(factures, and(eq(factures.id, virementsRecus.factureId), eq(factures.statut, "emise")))
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme")))
     : [];
   const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc, paiementId: c.paiementId }]));

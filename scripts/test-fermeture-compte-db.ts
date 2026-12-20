@@ -24,7 +24,7 @@ import {
   programmerLaFermeture,
   retirerLaFermeture,
 } from "../src/server/repositories/fermeture-compte";
-import { noterPaiement } from "../src/server/repositories/paiements-facture";
+import { noterAcompteDuChantier, noterPaiement } from "../src/server/repositories/paiements-facture";
 import { acomptesAttendus, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
 import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
@@ -111,6 +111,13 @@ async function remplir(ctx: Ctx, depuis = 60) {
   const ch4 = await chantiersRepo.creerChantier(ctx, { nom: "Gazon", clientId: brouillon.id });
   await devisRepo.getOuCreerDevisBrouillon(ctx, ch4.id);
 
+  // Un chèque noté au planning avant toute facture (migration 0238) : de
+  // l'argent reçu, qui retient son chantier et son client comme une facture.
+  const acompte = await clientsRepo.creerClient(ctx, { nom: "M. Acompte", telephone: "0633333333" });
+  const ch5 = await chantiersRepo.creerChantier(ctx, { nom: "Toiture", clientId: acompte.id });
+  const note = await noterAcompteDuChantier(ctx, ch5.id, { date: jourIso(ilYA(depuis)), montant: "150.00", moyen: "cheque" });
+  assert.ok(note.ok, "le montage n'a pas noté l'acompte : il n'y aurait rien à mesurer");
+
   // Un chantier qu'aucun client ne porte : aucun effacement de client ne
   // l'atteint, c'est la purge qui doit le voir (6 novembre 2026).
   const libre = await chantiersRepo.creerChantier(ctx, { nom: "Sans client" });
@@ -121,7 +128,8 @@ async function remplir(ctx: Ctx, depuis = 60) {
     devisAccepteId: d2.id,
     devisJamaisId: d3.id,
     chantierLibreId: libre.id,
-    clients: { facture, accepte, jamais, brouillon },
+    chantierAcompteId: ch5.id,
+    clients: { facture, accepte, jamais, brouillon, acompte },
   };
 }
 
@@ -256,7 +264,7 @@ async function main() {
   const voisinAvant = await compter(ouvert);
 
   await test("le montage porte bien de quoi mesurer", async () => {
-    assert.equal(avant.clients.length, 4);
+    assert.equal(avant.clients.length, 5);
     assert.ok(avant.devis.length >= 4, `devis : ${avant.devis.length}`);
     assert.equal(avant.factures.filter((f) => f.statut === "emise").length, 1);
   });
@@ -272,7 +280,7 @@ async function main() {
     await fermerIlYA(ferme, 31);
     const r = await effacerLeResteDesComptesFermes(MAINTENANT);
     assert.equal(r.comptesEffaces, 1, "le compte fermé n'a pas été traité");
-    assert.equal(r.clientsEffaces, 4, "la purge n'a pas VU les clients : la RLS l'aveuglait");
+    assert.equal(r.clientsEffaces, 5, "la purge n'a pas VU les clients : la RLS l'aveuglait");
 
     const apres = await compter(ferme);
     assert.equal(apres.factures.length, avant.factures.length, "une facture a disparu");
@@ -281,7 +289,8 @@ async function main() {
     assert.ok(apres.devis.length < avant.devis.length, "aucun devis n'est parti : la purge n'a rien fait");
 
     const noms = apres.clients.map((c) => c.nom).sort();
-    assert.deepEqual(noms, ["M. Vasseur", "Mme Costa"], `clients restants : ${noms.join(", ")}`);
+    assert.deepEqual(noms, ["M. Acompte", "M. Vasseur", "Mme Costa"], `clients restants : ${noms.join(", ")}`);
+    assert.ok(apres.chantiers.includes(dansFerme.chantierAcompteId), "le chantier qui porte un acompte reçu est parti");
     for (const c of apres.clients) assert.equal(c.telephone, null, `${c.nom} garde de quoi être recontacté`);
   });
 
@@ -346,15 +355,17 @@ async function main() {
   const dansGarde = await remplir(garde);
   assert.ok((await noterPaiement(efface, dansEfface.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
   assert.ok((await noterPaiement(garde, dansGarde.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
-  // L'acompte du devis jamais facturé, reçu par la banque avant la facture
-  // (migration 0237). L'effacement passe `acomptes_devis` avant
+  // L'acompte du devis jamais facturé, reçu par la banque avant la facture :
+  // il est noté sur son chantier, et le virement pointe vers ce règlement
+  // (migration 0238). L'effacement passe `paiements_facture` avant
   // `virements_recus` : sans son déclencheur, la clé viderait le lien d'un
-  // virement confirmé, la contrainte refuserait, et rien ne partirait.
+  // virement confirmé sans facture, la contrainte refuserait, et rien ne
+  // partirait.
   const [acompteDuProspect] = (await acomptesAttendus(efface)).filter((a) => a.devisId === dansEfface.devisJamaisId);
   assert.ok(acompteDuProspect, "aucun acompte attendu : le cas du virement ne serait pas mesuré");
   await ajouterVirements(efface, [{ cle: "c1:ACOMPTE", date: jourIso(new Date()), montant: acompteDuProspect.reste, payeur: null, libelle: "VIR M PROSPECT" }]);
   const [virementDuProspect] = await virementsDepuis(efface, jourIso(new Date()));
-  assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, coche: false, rattache: false });
+  assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, sur: "chantier", rattache: false, moyen: "virement" });
   await repondre(efface, "effacer");
   await repondre(garde, "garder");
   await fermerIlYA(efface, 31);

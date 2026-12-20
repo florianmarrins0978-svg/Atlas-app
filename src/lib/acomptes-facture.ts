@@ -32,6 +32,20 @@ export type MoyenDePaiement = "virement" | "cheque" | "especes" | "carte" | "ava
 export const MOYENS_PROPOSES = ["cheque", "virement", "especes", "carte"] as const satisfies readonly MoyenDePaiement[];
 export type MoyenPropose = (typeof MOYENS_PROPOSES)[number];
 
+/** Un moyen qui a sa tuile et son dessin (`TuilesDuMoyen`). */
+export function estUnMoyenPropose(m: MoyenDePaiement | null): m is MoyenPropose {
+  return (MOYENS_PROPOSES as readonly string[]).includes(m ?? "");
+}
+
+/**
+ * Le refus d'un moyen venu d'une tuile qui n'est pas l'une des quatre : la
+ * base lèverait sur un moyen inconnu, et un moyen absent s'écrirait sans un
+ * mot. Toute porte où il touche une tuile le passe ici.
+ */
+export function refusDuMoyenTouche(m: unknown): string | null {
+  return (MOYENS_PROPOSES as readonly unknown[]).includes(m) ? null : "Choisissez comment le client a payé.";
+}
+
 export const LIBELLES_MOYEN: Record<MoyenDePaiement, string> = {
   cheque: "chèque",
   virement: "virement",
@@ -67,6 +81,14 @@ export function especesAuDelaDuPlafond(
   if (moyen !== "especes" || montant === null) return false;
   const avant = deja.filter((p) => p.moyen === "especes").reduce((s, p) => s + centimes(p.montant), 0);
   return avant + centimes(montant) > PLAFOND_DES_ESPECES_CENTIMES;
+}
+
+/**
+ * « Chèque », « Virement » : le moyen en tête d'un choix ou d'une tuile. Deux
+ * écrans le recopiaient chacun (la facture, Ma TVA) : il vit ici, une fois.
+ */
+export function moyenEnTete(m: MoyenDePaiement): string {
+  return LIBELLES_MOYEN[m].charAt(0).toUpperCase() + LIBELLES_MOYEN[m].slice(1);
 }
 
 /**
@@ -219,18 +241,27 @@ export function montantDuReglementRecu(
  * Un règlement vu par la banque. `attendSaLigne` : aucune ligne du relevé ne
  * l'apporte encore, et il n'est pas en espèces. La base le dit
  * (`sansRemise`, `src/server/repositories/banque.ts`), la règle ne le refait pas.
+ * `surLeChantier` : noté avant que la facture existe (migration 0238).
  */
-export type ReglementPourLaBanque = Pick<ReglementRecu, "montant" | "acompteRang"> & { id: string; attendSaLigne: boolean };
+export type ReglementPourLaBanque = Pick<ReglementRecu, "date" | "montant" | "moyen" | "acompteRang" | "solde" | "libelle"> & {
+  id: string;
+  attendSaLigne: boolean;
+  surLeChantier: boolean;
+};
+
+/** Le règlement déjà noté qu'une ligne de la banque apporte : la question le nomme par son moyen et son jour. */
+export type ReglementDejaNote = { id: string; jour: string; moyen: MoyenDePaiement | null; surLeChantier: boolean };
 
 /** L'acompte qu'une ligne de la banque peut apporter, sur un devis parti. */
 export type AcompteQueLaBanqueAttend = {
-  rang: number;
+  /** L'acompte du devis qu'il est ; `null` pour un acompte noté d'un autre montant. */
+  rang: number | null;
   /** « Acompte 30 % », comme la facture le dira. */
   nom: string;
-  /** Ce qu'il attend : ce que le devis demande, ou ce qui a été coché à la main. */
+  /** Ce qu'il attend : ce que le devis demande, ou ce qui a été noté à la main. */
   attendu: string;
-  /** Coché à la main sans qu'une ligne l'apporte : le règlement auquel le virement se relie. */
-  dejaNote: string | null;
+  /** Noté ou coché sans qu'une ligne l'apporte : le règlement auquel la ligne se relie. */
+  dejaNote: ReglementDejaNote | null;
 };
 
 /**
@@ -239,14 +270,18 @@ export type AcompteQueLaBanqueAttend = {
  * *« si un virement a été reçu que l'appli capte que c'est sur ce devis, une
  * fois que l'utilisateur l'a accepté il se remet automatiquement »*.
  *
- * **Tous, dans l'ordre du devis** : le deuxième se paie aussi par virement,
- * quand le premier l'a été par chèque. Lequel un virement paie se décide
- * devant le virement (`unAcompteParDevis`).
+ * **Tous** : le deuxième se paie aussi par virement, quand le premier l'a été
+ * par chèque. Lequel un virement paie se décide devant le virement, dans
+ * l'ordre du devis (`unAcompteParDevis`).
  *
- * **Coché à la main, il attend encore sa ligne** : le patron voit l'argent
- * sur l'appli de sa banque et coche, la ligne arrive ensuite. Elle s'y relie,
- * elle n'en note pas un second (la règle de `confirmerDans`, planche du
- * 15 décembre 2026). Les espèces ne passent jamais par la banque.
+ * **Noté à la main, il attend encore sa ligne** : le patron reçoit le chèque
+ * et le note au planning, ou voit l'argent sur l'appli de sa banque et coche ;
+ * la ligne arrive ensuite. Elle s'y relie, elle n'en note pas un second (la
+ * règle de `confirmerDans`, planche du 15 décembre 2026). **Chacun, qu'il
+ * soit un acompte du devis ou non** (sa planche du 19 décembre 2026) : le
+ * cinquième chèque d'un chantier de six mois n'a pas d'échéance au devis, et
+ * sa remise ne doit pas le compter deux fois. Les espèces ne passent jamais
+ * par la banque.
  */
 export function acomptesQueLaBanqueAttend(
   promesse: PromesseDuDevis,
@@ -259,12 +294,19 @@ export function acomptesQueLaBanqueAttend(
     attendu: a.montant,
     dejaNote: null,
   }));
-  const cochesSansLigne: AcompteQueLaBanqueAttend[] = reglements.flatMap((g) =>
-    g.acompteRang !== null && g.attendSaLigne
-      ? [{ rang: g.acompteRang, nom: nomDeLAcompteDuDevis(g.acompteRang, promesse.acomptes), attendu: g.montant, dejaNote: g.id }]
+  const notesSansLigne: AcompteQueLaBanqueAttend[] = reglements.flatMap((g) =>
+    g.attendSaLigne
+      ? [
+          {
+            rang: g.acompteRang,
+            nom: nomAcompte(g, promesse.acomptes),
+            attendu: g.montant,
+            dejaNote: { id: g.id, jour: g.date, moyen: g.moyen, surLeChantier: g.surLeChantier },
+          },
+        ]
       : []
   );
-  return [...decoches, ...cochesSansLigne].sort((a, b) => a.rang - b.rang);
+  return [...decoches, ...notesSansLigne];
 }
 
 /** La somme reçue, à deux décimales. */
@@ -358,12 +400,26 @@ export function refusDuReglementRecu(
   dejaRecus: readonly Pick<ReglementRecu, "montant">[],
   neuf: { date: string; montant: string }
 ): string | null {
+  const refus = refusDeLaSaisie(neuf);
+  if (refus) return refus;
+  const lu = montantLu(String(neuf.montant));
+  if (lu !== null && depasseLeReste(totalTtc, dejaRecus, lu)) {
+    return `Il ne reste que ${enEuros(netAPayer(totalTtc, dejaRecus))} à recevoir sur cette facture.`;
+  }
+  return null;
+}
+
+/**
+ * Ce qui refuse un règlement quel qu'il soit : un montant illisible, une date
+ * absente. Un acompte noté sur son chantier n'a pas encore de facture, donc
+ * pas de reste à recevoir (sa demande du 19 décembre 2026, « aucune limite ») :
+ * il ne passe que par cette règle-ci.
+ */
+export function refusDeLaSaisie(neuf: { date: string; montant: string }): string | null {
   // Lu par la règle d'un montant tapé, celle avec laquelle le dépôt l'écrit
   // (`montantLu`, vague 2 des doublons) : jugé et écrit au même centime.
-  const lu = montantLu(String(neuf.montant ?? ""));
-  if (lu === null) return "Le montant reçu doit être un nombre positif.";
+  if (montantLu(String(neuf.montant ?? "")) === null) return "Le montant reçu doit être un nombre positif.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(neuf.date)) return "La date du règlement manque, ou n'est pas une date.";
-  if (depasseLeReste(totalTtc, dejaRecus, lu)) return `Il ne reste que ${enEuros(netAPayer(totalTtc, dejaRecus))} à recevoir sur cette facture.`;
   return null;
 }
 

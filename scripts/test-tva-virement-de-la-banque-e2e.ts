@@ -86,11 +86,11 @@ async function factureEnAttente(page: Page, suffixe: string, montant: string) {
  * qu'un virement paie une facture émise après lui (`rapprochement-bancaire.ts`).
  * Rouge deux fois de suite le 1er décembre 2026 à 23 h 34 UTC.
  */
-async function virementVu(f: { entreprise_id: string; numero_commercial: string; date_emission: string }, montant: string) {
+async function virementVu(f: { entreprise_id: string; numero_commercial: string; date_emission: string }, montant: string, tete = "VIR") {
   const { rows } = await pool.query(
     `INSERT INTO virements_recus (entreprise_id, cle, jour, montant, payeur, libelle)
      VALUES ($1, $2, $5::date, $3, 'M BANQUE', $4) RETURNING id, to_char(jour, 'YYYY-MM-DD') AS jour`,
-    [f.entreprise_id, `essai-${Date.now()}-${Math.random()}`, montant, `VIR ${f.numero_commercial}`, f.date_emission]
+    [f.entreprise_id, `essai-${Date.now()}-${Math.random()}`, montant, `${tete} ${f.numero_commercial}`, f.date_emission]
   );
   return rows[0] as { id: string; jour: string };
 }
@@ -153,6 +153,51 @@ async function main() {
     assert.equal(rows[0].etat, "confirme", "la saisie remplie par la banque n'a pas rangé le virement");
     assert.equal(rows[0].facture_id, f.id);
     assert.equal(rows[0].montant, "300.00");
+  });
+
+  // **Le moyen de la case est celui qui s'écrit** (sa planche du 19 décembre
+  // 2026). La banque écrivait « virement » d'office ; elle lit désormais son
+  // libellé, et Ma TVA doit lui passer ce que « Payé par » montre.
+  const moyenDuReglement = async (virementId: string) =>
+    (await pool.query("SELECT p.moyen FROM virements_recus v JOIN paiements_facture p ON p.id = v.paiement_id WHERE v.id = $1", [virementId])).rows[0]?.moyen;
+
+  await test("un libellé qui ne dit pas le moyen : « J'ai reçu le paiement » écrit celui de « Payé par »", async () => {
+    const f = await factureEnAttente(page, "muet", "200");
+    const v = await virementVu(f, f.total_ttc, "REF");
+    await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+    const ligne = ligneDe(page, f.numero_commercial);
+    await ligne.locator('[data-atlas="virement-sur-la-facture"]').waitFor({ timeout: 15000 });
+    assert.equal(await ligne.locator('[data-atlas="moyen-du-reglement"]').inputValue(), "virement", "« Payé par » ne part plus du virement");
+    await ligne.locator('[data-atlas="solder-la-facture"]').click();
+    await attendreLaReponse(v.id);
+    assert.equal(await moyenDuReglement(v.id), "virement", "le règlement est noté sans le moyen que la case montrait");
+  });
+
+  await test("une remise de chèque : « Payé par » dit Chèque, et le règlement est noté en chèque", async () => {
+    const f = await factureEnAttente(page, "remise", "200");
+    const v = await virementVu(f, f.total_ttc, "REMISE CHEQUE");
+    await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+    const ligne = ligneDe(page, f.numero_commercial);
+    await ligne.locator('[data-atlas="virement-sur-la-facture"]').waitFor({ timeout: 15000 });
+    assert.equal(await ligne.locator('[data-atlas="moyen-du-reglement"]').inputValue(), "cheque", "la case montre « Virement » pour une remise de chèque");
+    await ligne.locator('[data-atlas="solder-la-facture"]').click();
+    await attendreLaReponse(v.id);
+    assert.equal(await moyenDuReglement(v.id), "cheque");
+  });
+
+  await test("une partie, en chèque touché sur la saisie remplie par la banque : CE virement se range, en chèque", async () => {
+    const f = await factureEnAttente(page, "partie-chq", "1000");
+    const v = await virementVu(f, "300.00", "REF");
+    await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+    const ligne = ligneDe(page, f.numero_commercial);
+    await ligne.locator('[data-atlas="virement-sur-la-facture"]').waitFor({ timeout: 15000 });
+    await ligne.locator('[data-atlas="noter-un-reglement"]').click();
+    await ligne.locator('[data-atlas="moyen-du-reglement"]').selectOption("cheque");
+    await ligne.getByRole("button", { name: "Enregistrer ce règlement" }).click();
+    await attendreLaReponse(v.id);
+    const { rows } = await pool.query("SELECT etat FROM virements_recus WHERE id = $1", [v.id]);
+    assert.equal(rows[0].etat, "confirme", "le chèque touché a noté un second règlement à côté de la ligne de la banque");
+    assert.equal(await moyenDuReglement(v.id), "cheque");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

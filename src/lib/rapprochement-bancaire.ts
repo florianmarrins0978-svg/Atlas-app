@@ -1,3 +1,7 @@
+import type { MoyenPropose, ReglementDejaNote } from "./acomptes-facture";
+import type { CiviliteChoisie } from "./civilite";
+import { normaliserPourRecherche } from "./recherche-client";
+
 /**
  * QUELLE FACTURE UN VIREMENT REÇU PAIE-T-IL ? — une PROPOSITION, jamais un fait.
  *
@@ -61,13 +65,20 @@ export type FactureARapprocher = {
  * rang, sa date celle de l'envoi du devis. `id` est celui de l'acompte du
  * devis (`acomptes_devis`) ; `nom` le dit comme la facture le dira
  * (« Acompte 30 % »).
+ *
+ * **Déjà noté** (`dejaNote`, sa planche du 19 décembre 2026) : la ligne
+ * apporte un règlement que le patron a noté lui-même. `id` est alors celui
+ * de ce règlement, son reste ce qu'il a noté, sa date le jour où il l'a
+ * reçu : une remise ne précède jamais le chèque.
  */
 export type AcompteARapprocher = FactureARapprocher & {
   devisId: string;
+  /** La civilité du devis : la question nomme le client comme ses papiers (« Mr. Aubert »). */
+  clientCivilite: CiviliteChoisie;
   nom: string;
-  rang: number;
-  /** Coché à la main : le règlement que le virement apporte (`acomptesQueLaBanqueAttend`). */
-  dejaNote: string | null;
+  /** L'acompte du devis qu'il est ; `null` pour un acompte noté d'un autre montant. */
+  rang: number | null;
+  dejaNote: ReglementDejaNote | null;
 };
 
 /** Ce qui a fait proposer la facture — l'écran le dit, pour qu'il sache pourquoi. */
@@ -113,6 +124,25 @@ export function nomConcorde(clientNom: string | null, virement: VirementRecu): b
   if (mots.length === 0) return false;
   const lu = ` ${aplatir(`${virement.payeur ?? ""} ${virement.libelle}`)} `;
   return mots.some((m) => lu.includes(` ${m} `));
+}
+
+/**
+ * LE MOYEN QUE LA BANQUE ÉCRIT DANS SON LIBELLÉ — sa planche du 19 décembre
+ * 2026, devant un chèque remis à la banque et noté « virement » : *« il faut
+ * qu'il soit noté en tant que chèque »*.
+ *
+ * Un mot entier, jamais des lettres dans un mot : « VIRGINIE » n'est pas un
+ * virement. **Rien n'est supposé quand le libellé ne le dit pas** (`null`) :
+ * le « Oui » demande alors le moyen par ses quatre tuiles, comme partout où
+ * un règlement se note (« Le moyen se touche, il ne se suppose pas »).
+ */
+export function moyenDuLibelle(libelle: string): MoyenPropose | null {
+  const mots = ` ${normaliserPourRecherche(libelle)} `;
+  if (/ (cheques?|chq|chqs) /.test(mots)) return "cheque";
+  if (/ (especes|vers esp) /.test(mots)) return "especes";
+  if (/ remise (cb|cartes?) | tpe /.test(mots)) return "carte";
+  if (/ (vir|virement) /.test(mots)) return "virement";
+  return null;
 }
 
 /**
@@ -231,13 +261,24 @@ export function proposerPourLeVirement(virement: VirementRecu, cibles: CiblesDuV
  * portent tous son numéro, que `proposerFacture` ne départage pas (il se tait
  * devant deux numéros lus) ; le client, lui, paie le deuxième par virement
  * quand il a payé le premier par chèque.
+ *
+ * **Un acompte déjà noté n'est proposé qu'à son montant** : la ligne s'y
+ * relie, elle ne le complète pas (`confirmerAcompte` refuse un autre
+ * montant). Le proposer en partie ferait poser une question au « oui »
+ * impossible.
+ *
+ * L'ordre du devis : ses acomptes par rang, puis les autres notés dans
+ * l'ordre où ils viennent (celui où l'argent est entré ; le tri est stable).
+ * Un chèque noté au rang 1 passe ainsi avant le rang 2 du même montant.
  */
 function unAcompteParDevis(virement: VirementRecu, acomptes: readonly AcompteARapprocher[]): AcompteARapprocher[] {
   const montant = enCentimes(virement.montant);
   const parDevis = new Map<string, AcompteARapprocher[]>();
   for (const a of acomptes) parDevis.set(a.devisId, [...(parDevis.get(a.devisId) ?? []), a]);
-  return [...parDevis.values()].map((lesSiens) => {
-    const dansLOrdre = [...lesSiens].sort((x, y) => x.rang - y.rang);
-    return dansLOrdre.find((a) => enCentimes(a.reste) === montant) ?? dansLOrdre[0];
+  return [...parDevis.values()].flatMap((lesSiens) => {
+    const place = (a: AcompteARapprocher) => a.rang ?? Number.MAX_SAFE_INTEGER;
+    const dansLOrdre = [...lesSiens].sort((x, y) => place(x) - place(y));
+    const choisi = dansLOrdre.find((a) => enCentimes(a.reste) === montant) ?? dansLOrdre.find((a) => a.dejaNote === null);
+    return choisi ? [choisi] : [];
   });
 }

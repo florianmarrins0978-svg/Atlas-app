@@ -3044,7 +3044,21 @@ export const paiementsFacture = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     entrepriseId: uuid("entreprise_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /**
+     * La facture qu'il règle. `null` : un acompte noté sur son chantier avant
+     * que la facture existe (migration 0238) ; elle s'y pose quand la facture
+     * naît (`porterLesAcomptesNotes`). L'un de `factureId` et `chantierId` est
+     * toujours là.
+     */
+    factureId: uuid("facture_id"),
+    /**
+     * Le chantier où cet acompte a été noté, au fil des travaux (migration
+     * 0238, sa demande du 19 décembre 2026 : « Si c'est un chantier qui dure
+     * sur 6 mois, il faut pouvoir noter tous les acomptes »). Il le garde une
+     * fois la facture née : c'est là qu'il l'a noté. `null` : un règlement
+     * noté sur une facture.
+     */
+    chantierId: uuid("chantier_id"),
     /** Date civile : c'est elle qui décide du mois ou du trimestre déclaré. */
     datePaiement: date("date_paiement").notNull(),
     montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
@@ -3133,7 +3147,8 @@ export const journalDesPaiements = pgTable(
     rang: bigint("rang", { mode: "number" }).notNull(),
     geste: text("geste", { enum: ["repris", "ajoute", "modifie", "retire"] }).notNull(),
     paiementId: uuid("paiement_id").notNull(),
-    factureId: uuid("facture_id").notNull(),
+    /** `null` : un acompte noté sur son chantier, avant sa facture (migration 0238). */
+    factureId: uuid("facture_id"),
     datePaiement: date("date_paiement").notNull(),
     montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
     moyen: text("moyen"),
@@ -4981,14 +4996,6 @@ export const virementsRecus = pgTable("virements_recus", {
    * (migration 0236). Le défaire garde ce règlement.
    */
   rattache: boolean("rattache").notNull().default(false),
-  /**
-   * L'acompte du devis auquel il a dit OUI (migration 0237, sa demande du
-   * 17 décembre 2026). L'acompte d'un devis se paie à la signature, bien
-   * avant que la facture existe : le oui s'écrit ici, et devient un règlement
-   * coché sur la facture quand elle naît (`terminerChantier`). Une fois la
-   * facture là, `paiementId` le porte aussi.
-   */
-  acompteDevisId: uuid("acompte_devis_id"),
   reponduAt: timestamp("repondu_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
