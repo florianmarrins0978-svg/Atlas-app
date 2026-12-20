@@ -24,6 +24,7 @@ const FEUILLE = "[data-atlas='feuille']";
 const BANDEAU = "[data-atlas='fiche-de-securite']";
 const OUVRIR = "[data-atlas='ouvrir-fiche-de-securite']";
 const COMPTE = "[data-atlas='compte-de-la-fiche']";
+// En clair : c'est ainsi que le calcul du niveau sait quelle suite ouvre cet écran.
 const ECRAN = "/planning/fiche-de-securite";
 const TEL_DE_L_ENTREPRISE = "Téléphone (en cas d’incident ou d’accident)";
 const SIGNATAIRE = "Nom et prénom du chef d’entreprise (ou de son représentant)";

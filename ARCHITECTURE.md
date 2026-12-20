@@ -43267,8 +43267,7 @@ C'était faux : `test-dossiers-arrosage-e2e` l'ouvre, par
 `` `${BASE}/paysage/dossiers-arrosage` ``. `_suites-ciblees.mjs` ne cherchait
 l'adresse qu'entre guillemets. Vingt et un écrans ouverts par une suite
 passaient pour n'en avoir aucune (52 couverts sur 94), et tout lot qui les
-touchait partait en batterie entière ; trois suites recopiaient leur adresse
-entre guillemets pour être vues, avec un commentaire qui le disait. Une adresse
+touchait partait en batterie entière. Une adresse
 se reconnaît désormais ouverte par un guillemet ou un gabarit (`` ` `` ou `}`),
 et suivie d'autre chose qu'une lettre : 70 écrans couverts sur 94, aucun n'a
 perdu sa suite, et les correspondances retirées étaient fausses
@@ -43294,6 +43293,12 @@ l'arrosage restent au niveau 1, limite écrite dans `TODO.md`. Et
 comme les scripts des planches : la règle vaut désormais pour tout fichier
 compilé que rien ne classe autrement, où qu'il soit. Deux cas de
 `test-garde-fusion-main.ts`, rouges d'abord.
+
+**Une constante d'adresse reste entre guillemets** dans une suite qui ouvre
+l'écran par `` `${BASE}${ECRAN}` `` : c'est la seule chaîne que le calcul y
+lit, et huit suites le disent d'une ligne. Ce lot avait retiré cette ligne de
+trois d'entre elles en la croyant fausse ; la revue l'a fait relire, elle est
+remise.
 
 **Écarté.** Une liste des dossiers d'`appli/` que le produit charge : elle
 aurait oublié le suivant, et une liste qui abaisse le niveau se trompe sans

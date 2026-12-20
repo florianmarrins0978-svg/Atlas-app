@@ -34,7 +34,7 @@ import { ADRESSE } from "./_adresse";
  */
 const BASE = ADRESSE;
 
-/** Les deux visages : la suite les ouvre par `${BASE}${…}`, et c'est cette chaîne que `_suites-ciblees.mjs` lit pour savoir quels écrans elle ouvre. */
+// En clair : c'est ainsi que le calcul du niveau sait quelles suites ouvrent ces écrans.
 const ACCUEIL = "/";
 const PAGE_ENTIERE = "/chantiers/nouveau";
 
