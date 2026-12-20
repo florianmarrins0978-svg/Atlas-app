@@ -217,3 +217,28 @@ sans avoir de forfait mensuel minimum »*.
 La règle qui propose la facture payée (`src/lib/rapprochement-bancaire.ts`)
 ne connaît aucun prestataire : elle peut lire un relevé importé comme un relevé
 lu par une banque reliée.
+
+### Igdrasil en détail, relevé le 20 décembre
+
+Sa grille de développeur, en couronnes suédoises hors taxes, à environ
+11 couronnes pour un euro. Chaque palier garde son prix.
+
+| comptes reliés | prix par compte et par mois |
+|---|---|
+| les 5 premiers | 200 couronnes en tout, environ 18 € |
+| du 6e au 20e | 20 couronnes, environ 1,80 € |
+| du 21e au 50e | 15 couronnes, environ 1,35 € |
+| du 51e au 150e | 10 couronnes, environ 0,90 € |
+| à partir du 151e | 7,50 couronnes, environ 0,68 € |
+
+Soit environ 45 € pour 20 comptes, 130 € pour 100, **210 € pour 200** (Bridge :
+300 €). Annoncé : aucun frais d'ouverture, aucun engagement, rien à payer par
+appel, par mise à jour ni par renouvellement de l'accord. Paiement par carte,
+chaque mois d'avance.
+
+**Ce qui peut encore coûter** : la TVA (fournisseur suédois ; l'autoliquidation
+suppose un numéro de TVA valide dans VIES, ce que celui de Cause n'est pas
+encore) et les frais de change de sa banque sur un paiement en couronnes.
+**Pas vérifié** : les comptes pro français, et ses conditions de connexion
+bancaire. Son API n'est pas celle d'Enable Banking : le fichier de Cause qui
+parle à la banque serait à réécrire.
