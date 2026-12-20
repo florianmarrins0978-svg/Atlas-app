@@ -1,5 +1,5 @@
 import { enLectureSeule, type FormuleCode, type StatutAbonnement } from "./abonnements";
-import { jourEtMois, jourIso } from "./jour";
+import { jourEtMois, jourIso, moisDuPatron } from "./jour";
 
 /**
  * LES CRÉDITS IA DU MOIS — combien une entreprise peut dépenser chez les
@@ -69,14 +69,20 @@ export function entreprisesSansPlafond(reglage: string | undefined): Set<string>
   );
 }
 
-/** Le premier jour du mois de `instant`, en UTC : la clé du compteur. */
+/**
+ * Le premier jour du mois de `instant`, chez le patron : la clé du compteur.
+ * Lu en temps universel, ses crédits restaient ceux du mois d'avant jusqu'à
+ * 1 h ou 2 h du matin, le 1er.
+ */
 export function moisDu(instant: Date): string {
-  return `${instant.getUTCFullYear()}-${String(instant.getUTCMonth() + 1).padStart(2, "0")}-01`;
+  const { annee, mois } = moisDuPatron(instant);
+  return `${annee}-${String(mois).padStart(2, "0")}-01`;
 }
 
 /** Le premier jour du mois suivant : la date où le compteur repart à zéro. */
 export function repriseApres(instant: Date): Date {
-  return new Date(Date.UTC(instant.getUTCFullYear(), instant.getUTCMonth() + 1, 1));
+  const { annee, mois } = moisDuPatron(instant);
+  return new Date(Date.UTC(annee, mois, 1));
 }
 
 export type EtatCreditsIA =

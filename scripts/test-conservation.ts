@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { archiveEchue, echeanceConservation } from "../src/lib/conservation";
+import { jourIso } from "../src/lib/jour";
 
 // Jusqu'à quand une pièce se garde, et quand l'archive d'un compte fermé est
 // échue (6 novembre 2026). Le côté qui compte : JAMAIS avant le terme légal.
@@ -28,6 +29,13 @@ cas("jamais avant dix ans après la fin de l'année de la pièce, le terme d'un 
   for (const iso of ["2026-01-01", "2026-06-15", "2026-12-31"]) {
     assert.ok(echeanceConservation(j(iso), 10).getTime() >= Date.UTC(2036, 11, 31), iso);
   }
+});
+
+// Une facture émise le 1er janvier à 0 h 30 chez lui est encore le 31 décembre
+// en temps universel : lue en UTC, son année reculait d'un an, et elle partait
+// un an avant son terme.
+cas("une pièce du 1er janvier à 0 h 30, heure du patron, compte dans sa nouvelle année", () => {
+  assert.equal(jourIso(echeanceConservation(new Date("2026-12-31T23:30:00Z"), 10)), "2038-12-31");
 });
 
 cas("une archive sans aucune pièce datée n'est pas échue : on ne conclut pas", () => {

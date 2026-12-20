@@ -110,7 +110,11 @@ async function main() {
   await test("le trimestre courant se déduit du mois", async () => {
     assert.strictEqual(trimestreCourant(new Date("2026-05-20T09:00:00Z")).numero, 2);
     assert.strictEqual(trimestreCourant(new Date("2026-01-01T00:00:00Z")).numero, 1);
-    assert.strictEqual(trimestreCourant(new Date("2026-12-31T23:00:00Z")).numero, 4);
+    // Le 31 décembre à 23 h en temps universel, il est minuit chez lui : le
+    // trimestre est le premier de l'année suivante, pas le quatrième.
+    assert.deepStrictEqual(trimestreCourant(new Date("2026-12-31T23:00:00Z")), trimestre(2027, 1));
+    assert.deepStrictEqual(trimestreCourant(new Date("2026-12-31T22:30:00Z")), trimestre(2026, 4));
+    assert.deepStrictEqual(trimestreCourant(new Date("2026-03-31T22:30:00Z")), trimestre(2026, 2));
   });
 
   // ---- Fin de chantier

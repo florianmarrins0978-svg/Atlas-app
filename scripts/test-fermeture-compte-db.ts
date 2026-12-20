@@ -547,6 +547,14 @@ async function main() {
     }
   });
 
+  await test("la base compte l'année d'une pièce au jour du patron, comme l'écran", async () => {
+    // Le 1er janvier à 0 h 30 chez lui : encore le 31 décembre en temps universel.
+    const instant = "2026-12-31T23:30:00Z";
+    const { rows } = await pool.query<{ e: string }>("SELECT echeance_de_conservation($1::timestamptz)::text AS e", [instant]);
+    assert.strictEqual(rows[0]?.e, jourIso(echeanceConservation(new Date(instant), 10)));
+    assert.strictEqual(rows[0]?.e, "2038-12-31");
+  });
+
   await test("sans le contexte du compte, la base ne voit aucune pièce et ne conclut rien", async () => {
     const { rows } = await pool.query<{ e: string | null }>("SELECT derniere_echeance_de_l_archive($1)::text AS e", [ancien.entrepriseId]);
     assert.equal(rows[0]?.e, null);

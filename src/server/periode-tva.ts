@@ -27,7 +27,7 @@
 // décalerait le 1er janvier au 31 décembre pour tout l'ouest de Greenwich, et
 // rangerait une facture dans la mauvaise période.
 
-import { moisEnTitre, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
+import { moisDuPatron, moisEnTitre, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
 import { libelleTrimestre, trimestre } from "./trimestre";
 import { rangDuTrimestre } from "@/lib/periode";
 
@@ -73,9 +73,9 @@ export function periodeTva(periodicite: PeriodiciteTva, annee: number, numero: n
 }
 
 export function periodeCourante(periodicite: PeriodiciteTva, maintenant: Date = new Date()): PeriodeTva {
-  const mois = maintenant.getUTCMonth();
-  const numero = periodicite === "mensuelle" ? mois + 1 : Math.floor(mois / 3) + 1;
-  return periodeTva(periodicite, maintenant.getUTCFullYear(), numero);
+  const { annee, mois } = moisDuPatron(maintenant);
+  const numero = periodicite === "mensuelle" ? mois : Math.floor((mois - 1) / 3) + 1;
+  return periodeTva(periodicite, annee, numero);
 }
 
 export function periodePrecedente(p: PeriodeTva): PeriodeTva {

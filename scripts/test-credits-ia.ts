@@ -70,9 +70,13 @@ essai("à 99,2 %, la barre dit 100 et « presque », jamais un 99 rassurant", ()
   assert.equal(e.etat, "presque");
 });
 
-essai("décembre repart en janvier, et le mois se compte en temps universel", () => {
+essai("décembre repart en janvier, et le mois se compte chez le patron", () => {
   assert.deepEqual((etatDesCreditsIA(0, MICRO, new Date("2026-12-31T12:00:00Z")) as { reprise: Date }).reprise, new Date("2027-01-01T00:00:00Z"));
   assert.equal(moisDu(LE_26), "2026-10-01");
+  // Le 31 octobre à 23 h 30 en temps universel, c'est le 1er novembre chez lui :
+  // ses crédits sont ceux de novembre, et repartent le 1er décembre.
+  assert.equal(moisDu(new Date("2026-10-31T23:30:00Z")), "2026-11-01");
+  assert.deepEqual((etatDesCreditsIA(0, MICRO, new Date("2026-10-31T23:30:00Z")) as { reprise: Date }).reprise, new Date("2026-12-01T00:00:00Z"));
 });
 
 essai("le coût d'un devis dicté reste de l'ordre de quelques centimes (son estimation)", () => {

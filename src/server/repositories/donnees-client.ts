@@ -231,9 +231,7 @@ async function cequiDoitRester(
         f.statut === "emise"
           ? "Une facture émise se conserve dix ans."
           : "Une facture déjà numérotée reste : ses numéros doivent se suivre.",
-      jusquAu: echeanceConservation(f.emiseLe ?? maintenant, CONSERVATION_LEGALE.facturesAns)
-        .toISOString()
-        .slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(f.emiseLe ?? maintenant, CONSERVATION_LEGALE.facturesAns)),
     });
   }
 
@@ -255,7 +253,7 @@ async function cequiDoitRester(
       quoi: "acompte-recu",
       designation: `${enEuros(a.montant)} du ${jourNumerique(a.date)}`,
       pourquoi: `Un acompte reçu se conserve ${CONSERVATION_LEGALE.facturesAns} ans.`,
-      jusquAu: echeanceConservation(new Date(`${a.date}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns).toISOString().slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(new Date(`${a.date}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns)),
     });
   }
 
@@ -287,9 +285,7 @@ async function cequiDoitRester(
       quoi: "devis-accepte",
       designation: `n° ${numeros.get(a.devisId) ?? "?"}`,
       pourquoi: `Un devis accepté vaut engagement : il se conserve ${CONSERVATION_LEGALE.devisAccepteAns} ans.`,
-      jusquAu: echeanceConservation(a.responduAt ?? maintenant, CONSERVATION_LEGALE.devisAccepteAns)
-        .toISOString()
-        .slice(0, 10),
+      jusquAu: jourIso(echeanceConservation(a.responduAt ?? maintenant, CONSERVATION_LEGALE.devisAccepteAns)),
     });
   }
 

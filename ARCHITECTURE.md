@@ -42766,6 +42766,15 @@ d'entretien, le calendrier des dates du mois, les fenêtres des créneaux, le
 nom d'une sauvegarde, trois outils de l'assistant, un paiement en ligne, la
 fiche d'un client…) : elles passent par `jourIso`.
 
+- **L'année ou le mois d'un instant se lit par `moisDuPatron(instant)`**
+  (`src/lib/jour.ts`, la batterie commune du 20 décembre 2026,
+  `docs/batterie-commune-20-decembre.md`), jamais par `getUTCFullYear` ou
+  `getUTCMonth` : le 1er janvier à 0 h 30, l'échéance de conservation d'une
+  pièce reculait d'un an (elle partait avant son terme), le trimestre et la
+  période de TVA courants restaient à l'année d'avant, et ses crédits d'IA au
+  mois d'avant. La base compte de même (`echeance_de_conservation`, migration
+  0241). La garde reconnaît aussi une coupe écrite sur deux lignes
+  (`.toISOString()` puis `.slice(0, 10)`), qui lui échappait.
 - **Une fenêtre de jours part de `midiDuPatron(instant)`**
   (`src/lib/disponibilites.ts`), midi UTC du jour où l'on est chez lui : midi
   garde le même jour quel que soit le nombre de jours ajoutés, changement

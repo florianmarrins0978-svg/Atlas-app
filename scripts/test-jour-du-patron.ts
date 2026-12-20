@@ -162,6 +162,7 @@ dire(
     "scripts/test-changement-de-formule.ts": 6,
     "scripts/test-conservation.ts": 1,
     "scripts/test-dossiers-comptables-db.ts": 1,
+    "scripts/test-echeance-facture.ts": 1,
     "scripts/test-equipes-par-jour-e2e.ts": 1,
     "scripts/test-fermeture-compte-db.ts": 2,
     "scripts/test-fiche-securite.ts": 1,
@@ -182,13 +183,24 @@ dire(
   };
   const ecarts: string[] = [];
   const surInstant: string[] = [];
+  const moisEnUtc: string[] = [];
   const lire = (dossier: string) => {
     for (const e of readdirSync(dossier, { withFileTypes: true })) {
       const chemin = join(dossier, e.name);
       if (e.isDirectory()) lire(chemin);
       else if (/\.(ts|tsx|mts|mjs)$/.test(e.name) && !e.name.startsWith("test-jour-du-patron")) {
         const t = readFileSync(chemin, "utf8");
-        const n = (t.match(/toISOString\(\)\.slice\(0, ?10\)/g) ?? []).length;
+        // Une coupe écrite sur deux lignes (`.toISOString()` puis `.slice(0, 10)`)
+        // échappait au motif d'une seule ligne : trois échéances de
+        // conservation passaient ainsi, le 20 décembre 2026.
+        const n = (t.match(/toISOString\(\)\s*\.slice\(0, ?10\)/g) ?? []).length;
+        // L'année ou le mois d'un instant, lus en temps universel : la même coupe
+        // sous une autre forme (`moisDuPatron` lit chez le patron).
+        if (chemin.startsWith("src/")) {
+          for (const m of t.matchAll(/\b(?:maintenant|depuis|instant)\.getUTC(?:FullYear|Month)\(\)/g)) {
+            moisEnUtc.push(`${chemin}:${t.slice(0, m.index).split("\n").length}`);
+          }
+        }
         if (n !== (COUPES_D_UN_JOUR[chemin] ?? 0)) ecarts.push(`${chemin} : ${n} au lieu de ${COUPES_D_UN_JOUR[chemin] ?? 0}`);
         // Une fenêtre de jours qui part de l'instant, sous les deux autres noms.
         for (const m of t.matchAll(/(?:versJourIso|ajouterJours)\((?:maintenant|aujourdHui|new Date\(\))\b/g)) {
@@ -210,6 +222,12 @@ dire(
     surInstant.length === 0
       ? "aucune fenêtre de jours ne part de l'instant : elles partent de midiDuPatron"
       : `fenêtres parties de l'instant : ${surInstant.join(", ")}`
+  );
+  dire(
+    moisEnUtc.length === 0,
+    moisEnUtc.length === 0
+      ? "l'année ou le mois d'un instant se lit chez le patron (moisDuPatron), jamais en temps universel"
+      : `années ou mois d'un instant lus en temps universel : ${moisEnUtc.join(", ")}`
   );
 }
 

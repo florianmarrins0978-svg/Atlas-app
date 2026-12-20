@@ -98,6 +98,14 @@ cas("la période courante suit la périodicité", () => {
   assert.equal(periodeCourante("trimestrielle", le12aout).numero, 3);
 });
 
+// Le 31 juillet à 22 h 30 en temps universel, c'est le 1er août chez lui.
+cas("la période courante se lit au jour du patron, pas en temps universel", () => {
+  const premierAout = new Date("2026-07-31T22:30:00Z");
+  assert.equal(periodeCourante("mensuelle", premierAout).numero, 8);
+  assert.equal(periodeCourante("trimestrielle", new Date("2026-09-30T22:30:00Z")).numero, 4);
+  assert.equal(periodeCourante("mensuelle", new Date("2026-12-31T23:30:00Z")).annee, 2027);
+});
+
 cas("janvier recule sur décembre de l'année d'avant", () => {
   const p = periodePrecedente(periodeTva("mensuelle", 2026, 1));
   assert.equal(p.annee, 2025);

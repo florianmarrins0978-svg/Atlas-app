@@ -433,6 +433,17 @@ export function jourIso(instant: Date, fuseau: string = FUSEAU_DU_PATRON): strin
   }).format(instant);
 }
 
+/**
+ * L'année et le mois d'un instant, chez le patron (`mois` de 1 à 12). Lus en
+ * temps universel, le 1er janvier à 0 h 30 restait en décembre de l'année
+ * d'avant : le trimestre et la période de TVA courants reculaient d'un cran, et
+ * une pièce de ce jour-là partait un an avant son terme de conservation.
+ */
+export function moisDuPatron(instant: Date): { annee: number; mois: number } {
+  const [annee, mois] = jourIso(instant).split("-").map(Number);
+  return { annee, mois };
+}
+
 /** Délai légal de rétractation pour une acceptation à distance. */
 export const DELAI_RETRACTATION_JOURS = 14;
 
