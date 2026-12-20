@@ -4,6 +4,7 @@ import { devices } from "playwright";
 import { pool } from "../src/server/db/client";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 import { joursDuBloc } from "../src/lib/disponibilites";
 import type { JourIso } from "../src/lib/disponibilites";
@@ -266,11 +267,8 @@ async function main() {
     // seule laissait au chantier les deux moitiés que le cas d'avant vient de
     // poser, et la pose jour par jour répondait, à raison, « Tout est déjà
     // posé ».
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
-    await pool.query(
-      `UPDATE chantiers SET date_planifiee = NULL, duree_demi_journees = 1 WHERE id = $1`,
-      [chantierId]
-    );
+    await daterLeChantier(pool, chantierId, null);
+    await pool.query(`UPDATE chantiers SET duree_demi_journees = 1 WHERE id = $1`, [chantierId]);
     await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
     const jours = await page.$$eval('[data-atlas="grille-mois"] [data-jour]', (l) =>
       l.map((e) => ({
@@ -367,13 +365,8 @@ async function main() {
     // créneaux disent où le chantier est : écrire `date_planifiee` seule le
     // laisserait à son ancien jour, et l'écran aurait raison contre le décor.
     // Les effacer le rend à son bloc calculé — l'état d'un chantier d'avant.
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
-    await pool.query(
-      `UPDATE chantiers
-          SET date_planifiee = $2, creneau_debut = 'matin', duree_demi_journees = 4
-        WHERE id = $1`,
-      [chantierId, jour]
-    );
+    await daterLeChantier(pool, chantierId, jour);
+    await pool.query(`UPDATE chantiers SET creneau_debut = 'matin', duree_demi_journees = 4 WHERE id = $1`, [chantierId]);
     await ouvrirLePlanning(feuillets);
     await page.click(`[data-atlas="grille-mois"] [data-jour="${jour}"]`);
     await page.waitForTimeout(800);

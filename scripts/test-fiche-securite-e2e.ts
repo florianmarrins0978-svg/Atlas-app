@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { jpegDeTaille } from "./_images-temoins";
 
 // LA FICHE DE SÉCURITÉ, PAR OÙ IL ARRIVE — la fiche du jour sur le planning.
@@ -54,7 +55,7 @@ async function main() {
   assert.ok(rows.length === 1, "aucun chantier en cours dans le jeu de démonstration");
   const chantierId = rows[0].id;
   const chantierNom = rows[0].nom;
-  await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, jourDuPatron()]);
+  await daterLeChantier(pool, chantierId, jourDuPatron());
   await pool.query(`DELETE FROM fiches_securite WHERE chantier_id = $1`, [chantierId]);
   await pool.query(`DELETE FROM fiches_securite_memoire WHERE entreprise_id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`, [chantierId]);
 

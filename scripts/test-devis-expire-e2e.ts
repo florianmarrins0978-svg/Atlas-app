@@ -4,6 +4,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { fermerLeTiroirDuPlanning } from "./_tiroir-planning-e2e";
 import { pool } from "../src/server/db/client";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { ADRESSE } from "./_adresse";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
@@ -231,11 +232,8 @@ async function main() {
   // **On rend la base comme on l'a trouvée** : ces chantiers occupent des
   // jours que les autres suites cherchent libres (`CLAUDE.md` §5).
   for (const id of [ferrand.chantierId, bastide.chantierId, morel.chantierId]) {
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [id]);
-    await pool.query(
-      `UPDATE chantiers SET date_planifiee = NULL, creneau_debut = NULL, deleted_at = now() WHERE id = $1`,
-      [id]
-    );
+    await daterLeChantier(pool, id, null);
+    await pool.query(`UPDATE chantiers SET creneau_debut = NULL, deleted_at = now() WHERE id = $1`, [id]);
   }
 
   await navigateur.close();

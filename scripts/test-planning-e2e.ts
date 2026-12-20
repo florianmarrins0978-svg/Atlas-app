@@ -27,6 +27,7 @@ import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { jourIso } from "../src/lib/jour";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { poserEffectif } from "./_effectif-e2e";
 
 /** Remet l'effectif trouvé en arrivant (`_effectif-e2e.ts`) : posé dans `main`, rendu à la fin. */
@@ -1033,15 +1034,14 @@ async function main() {
   // **Et il revient dès qu'il y a de quoi poser** — sans quoi la mesure
   // d'au-dessus serait satisfaite par un bouton retiré pour de bon.
   await essai("un chantier en attente le fait revenir", async () => {
-    await pool.query(`UPDATE chantiers SET date_planifiee = NULL WHERE id = $1`, [chantierId]);
+    await daterLeChantier(pool, chantierId, null);
     await allerAuPlanning();
     await toucherLeJour(JOUR);
     await page.waitForSelector('[data-atlas="carte-jour"]', { timeout: 15_000 });
     const boutons = await page.locator('[data-atlas="ajouter"]').count();
     assert.ok(boutons >= 1, "le geste d'ajout n'est pas revenu alors qu'un chantier attend un jour");
     // On rend le chantier à sa journée pour la suite du parcours.
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
-    await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, JOUR]);
+    await daterLeChantier(pool, chantierId, JOUR);
   });
 
   // ─── LA SEMAINE — elle ne gouverne QUE les planifiés ────────────────────
@@ -1232,11 +1232,10 @@ async function main() {
       assert.ok(idVoisin, "le second chantier n'a pas été créé : rien à mesurer");
       // Les deux tiennent la journée entière : la journée n'a alors AUCUNE
       // moitié libre, et c'est le cas de sa capture.
+      for (const id of [chantierId, idVoisin]) await daterLeChantier(pool, id, JOUR);
       await pool.query(
-        `UPDATE chantiers SET date_planifiee = $2, creneau_debut = 'matin',
-                              duree_demi_journees = 2
-          WHERE id = ANY($1::uuid[])`,
-        [[chantierId, idVoisin], JOUR]
+        `UPDATE chantiers SET creneau_debut = 'matin', duree_demi_journees = 2 WHERE id = ANY($1::uuid[])`,
+        [[chantierId, idVoisin]]
       );
 
       await allerAuPlanning();
@@ -1434,12 +1433,7 @@ async function main() {
     // plus : ses créneaux le tiennent encore à son ancien jour, et l'écran les
     // croit — à raison. On efface donc les créneaux, ce qui rend le chantier à
     // son bloc calculé, exactement comme un chantier d'avant la migration.
-    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
-    const r = await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [
-      chantierId,
-      samedi,
-    ]);
-    assert.equal(r.rowCount, 1, "le décor n'a pas pu poser la date du samedi");
+    await daterLeChantier(pool, chantierId, samedi);
 
     // Visé par le NOM plutôt que par un lien : le chevron de la ligne pivote
     // désormais au lieu de mener au chantier (planche 86), et un contrôle qui
@@ -1461,7 +1455,7 @@ async function main() {
       `la fiche du samedi ne montre pas le chantier qui y est posé : « ${dit} »`
     );
 
-    await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, JOUR]);
+    await daterLeChantier(pool, chantierId, JOUR);
   });
 
   // **Ce contrôle a été RETOURNÉ le 23 août 2026.** Il exigeait qu'un samedi

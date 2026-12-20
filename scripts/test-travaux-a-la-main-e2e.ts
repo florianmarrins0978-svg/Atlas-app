@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
@@ -59,10 +60,8 @@ async function main() {
   );
   assert.ok(rows.length === 1, "aucun chantier sans devis dans le jeu de démonstration");
   const { id: chantierId, nom: chantierNom } = rows[0];
-  await pool.query(
-    `UPDATE chantiers SET date_planifiee = $2, travaux_a_la_main = '{}' WHERE id = $1`,
-    [chantierId, jourDuPatron()]
-  );
+  await daterLeChantier(pool, chantierId, jourDuPatron());
+  await pool.query(`UPDATE chantiers SET travaux_a_la_main = '{}' WHERE id = $1`, [chantierId]);
   await pool.query(`DELETE FROM retours_intervention WHERE chantier_id = $1`, [chantierId]);
 
   const navigateur = await lancerNavigateur();
@@ -138,9 +137,8 @@ async function main() {
     assert.ok(largeur <= 390, `la page fait ${largeur} px de large`);
   });
 
-  await pool.query(`UPDATE chantiers SET date_planifiee = NULL, travaux_a_la_main = '{}' WHERE id = $1`, [
-    chantierId,
-  ]);
+  await daterLeChantier(pool, chantierId, null);
+  await pool.query(`UPDATE chantiers SET travaux_a_la_main = '{}' WHERE id = $1`, [chantierId]);
   await navigateur.close();
   await pool.end();
   console.log(`\n${echecs === 0 ? "✅" : "❌"} Travaux écrits à la main, sur la fiche — ${echecs} échec(s).`);

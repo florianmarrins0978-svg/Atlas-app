@@ -42871,3 +42871,10 @@ réponses du 20 décembre 2026).**
   silence (une absence notée pose la ligne du salarié). Les suites partagent
   la base de la batterie ; un salarié laissé par l'une rendait verte une
   suite qui ne le posait pas (la poignée, la ligne du planning).
+- **Une suite date un chantier par `daterLeChantier`**
+  (`scripts/_dater-chantier-e2e.ts`) dès qu'il a pu être posé : ses créneaux
+  (`creneaux_chantier`) passent devant `date_planifiee` (`creneauxPoses`),
+  donc l'aide les efface avec la date, comme le retrait du planning
+  (`deplanifierDansLaTransaction`), et il occupe son bloc à partir de ce
+  jour. Ses équipes datées restent où elles sont. Un chantier neuf, jamais
+  posé, se date d'une requête avec le reste de son décor.

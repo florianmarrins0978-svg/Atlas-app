@@ -62,6 +62,7 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
 | sa décision 3 : une semaine fait 5 jours, « quinze jours » en fait 10, « N jours de travail » en fait N | fait à la racine. La lecture unique de la durée connaît la semaine (`JOURS_PAR_SEMAINE`, cinq : le calendrier de l'appli travaille du lundi au vendredi, `jourOuvre`) : « 3 semaines » comptait 0 jour au prix et ne réservait rien, il en compte 15 et réserve trois semaines ; « 2 à 3 semaines », 10 au prix et 15 au planning. « Quinze jours » se résout là où la parole entre (`dureeDite`) : la sortie du modèle, la lecture mot à mot, la durée que l'assistant propose ; il devient « 2 semaines ». Pas à la relecture : la molette écrit « 15 jours » pour quinze jours de travail, et ses chantiers déjà posés changeraient de durée en silence. « De travail » fait désormais partie de la durée lue mot à mot (il restait en prestation). Dans une fourchette, « 10 à 15 jours » garde ses jours. La consigne du modèle lui demande de recopier la durée avec ses mots. Après la revue : une quinzaine vaut dix jours ; une fourchette se lit quel que soit son lien (« deux ou trois jours » : deux au prix ; « entre 10 et 15 jours » : dix au prix, quinze au planning) ; la case « Durée » du brouillon est une entrée de ses mots | `src/lib/disponibilites.ts` (`JOURS_PAR_SEMAINE`, `UNITE_DITE`, `LIEN_DE_FOURCHETTE`, `DE_TRAVAIL`, `dureeDite`, `dureeDictee`) ; `src/server/orchestrateur/analyse-demande.ts` (`REGEX_DUREE`, `dureeTexte`) ; `src/server/ai/services/extraction-service.ts` (la sortie du modèle, la consigne) ; `src/app/chantiers/[id]/informations/actions.ts` (`modifier_duree`) ; `test-creneaux` (cas neuf, rouge avant), `test-lecture-dictee` (cinq cas neufs par `extraire` et `lireLitteralement`, trois rouges avant), `test-ia-03-propositions` (cas neuf par `appliquerPropositionsAction`, vu rouge sans la correction de l'action) |
 | sa décision 4 (« corrigé maintenant ») : les suites qui laissent des salariés | fait : une seule façon de poser l'effectif d'une suite, `poserEffectif`, qui rend les deux compteurs et chaque ligne de salarié telle qu'elle l'a trouvée (après la revue : toutes, sans liste à déclarer, et sur chaque chemin de sortie). Onze suites y passent : les cinq qui ne rendaient rien, les deux qui rendaient le nombre d'équipes à la place, les trois qui rendaient juste chacune à sa façon (leurs copies retirées), et celle de la poignée | `scripts/_effectif-e2e.ts` ; les onze suites (« Les inventaires ») ; la passe navigateur des écrans qui dépendent des salariés (« Les chiffres des contrôles ») |
 | trouvé en corrigeant la décision 4 : `test-ligne-planning-e2e` cochait le salarié de rang 1 sans le poser, et quatre suites laissaient leurs salariés nommés (Paul, Julien, Antoine, Malik) | corrigé : la ligne du planning pose son salarié ; les noms sont rendus avec l'effectif (`nommes`). Aucune suite n'attend le nom de repli d'un salarié (``grep -ln "Salarié 1\|Salarié 2\|Équipe A" scripts/*-e2e.ts`` : deux fichiers, des commentaires seulement) | `scripts/test-ligne-planning-e2e.ts` ; `scripts/_effectif-e2e.ts` |
+| trouvé par la passe de ce lot : `test-fiche-securite-e2e` rouge derrière `test-equipes-par-jour-e2e` | corrigé à la racine : un chantier se date dans les suites par une seule aide, `daterLeChantier`, qui efface ses créneaux posés avec la date, comme le retrait du planning de l'appli. Trois suites déplaçaient par sa seule date un chantier qu'elles n'avaient pas créé (`fiche-securite`, `travaux-a-faire`, `travaux-a-la-main`, qui le rendait aussi « Sans date » en lui laissant ses créneaux) ; deux déplacements de `test-planning-e2e` de même ; six retraits et deux déplacements écrivaient déjà les deux à la main, chacun à sa façon, et passent par l'aide | `scripts/_dater-chantier-e2e.ts` ; la paire rouge avant, verte après (« Les chiffres des contrôles ») |
 ### Ce que la correction a supprimé
 
 - L'envoi de la ligne ENTIÈRE à chaque sortie de case du devis
@@ -191,6 +192,17 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   écrites dans `REGEX_DUREE` ; le paramètre `nommes` de l'aide, son type
   `Salarie` et sa liste de trois colonnes à rendre ; `proposition.dureePrevue &&`
   devant `dureeDite` (elle lit désormais une durée absente).
+- Pour la fiche de sécurité : les cinq déplacements par la seule date d'un
+  chantier qui pouvait porter des créneaux (`fiche-securite`,
+  `travaux-a-faire` deux fois, `travaux-a-la-main` deux fois), trois de
+  `test-planning-e2e` (le chantier mis en attente, le retour du samedi, le
+  voisin du jour), et les neuf effacements de créneaux écrits à la main avant
+  une date (`planning` deux fois, `devis-expire`, `poser-a-sa-place`,
+  `bloquer-sans-devis` deux fois, `poser-une-date` deux fois,
+  `deplacer-sur-le-calendrier`) ; dans
+  `bloquer-sans-devis`, les deux boucles de retrait fondues en une ;
+  l'assertion « le décor n'a pas pu poser la date du samedi », que l'aide
+  porte pour tous.
 
 ### Fait autrement que demandé, ou refusé
 
@@ -280,6 +292,15 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   derrière une quantité se retire, et « 1/2 » ou « -5 » ne s'en servent pas
   pour passer (le retrait ne touche que la fin, après le dernier chiffre).
 
+- **Sans garde qui lise le texte des suites** : neuf suites datent par une
+  requête un chantier qu'elles viennent de créer, jamais posé, en même temps
+  que le reste de leur décor (les sept de la facture, `ligne-planning`,
+  `planning-memoire`), et `test-planning-e2e` date des chantiers « Sans
+  date », qui n'ont aucun créneau. C'est juste : sans créneau, la date dit
+  tout. Une garde qui interdirait l'écriture de la date refuserait ce code
+  juste, et une qui la permettrait laisserait passer le défaut. Ce qui tient
+  la règle : l'aide, et son commentaire qui dit quand s'en passer.
+
 ### Ce qui reste ouvert, et qui le tranche
 
 - Les achats négatifs déjà enregistrés : lui, depuis l'écran (`TODO.md`).
@@ -290,12 +311,11 @@ commit du lot ; son récit : `ARCHITECTURE.md` §731, point 5.
   espace, puis une dictée « quinze jours » qui doit donner deux semaines.
 - « Huit jours », qui se dit souvent pour une semaine : lu huit jours de
   travail. Lui : une semaine, ou huit (`TODO.md`, « à lui, 5 »).
-- Seize suites navigateur déplacent un chantier par sa seule date, quand ses
-  créneaux posés priment ; trois prennent le dernier chantier créé
-  (`fiche-securite`, `travaux-a-faire`, `travaux-a-la-main`). Vertes dans
-  l'ordre de la batterie ; `fiche-securite` a rougi dans la passe de ce lot,
-  jouée derrière `equipes-par-jour`. À corriger avant la prochaine batterie
-  (`CLAUDE.md` §5, `TODO.md`).
+- Trois suites prennent encore le dernier chantier créé par une autre
+  (`fiche-securite`, `travaux-a-faire`, `travaux-a-la-main`) et le laissent
+  à aujourd'hui ou « Sans date ». Elles le déplacent désormais en entier ;
+  qu'elles dépendent de l'ordre des suites est leur façon d'éprouver le jeu de
+  démonstration, gardée.
 - Les chantiers déjà enregistrés par une dictée « quinze jours » gardent
   quinze jours : rien ne distingue, en base, la quinzaine dite de quinze jours
   de travail posés à la molette. Lui : les corriger à la main s'il en voit.
@@ -401,6 +421,9 @@ les suites qui laissent des salariés) :
 | sa décision 4 : ce qui écrit encore l'effectif à la main | ``grep -n "UPDATE entreprises SET nombre_" scripts/*.ts`` | 3 : l'aide elle-même (`_effectif-e2e.ts:93`), et deux étapes « aucun salarié » au milieu d'une suite, voulues (`jours-dans-equipe:112`, `pas-la-ce-jour:343`), rendues par l'aide à la fin |
 | sa décision 4 : suites qui écrivent des salariés (nom ou ligne) | ``grep -ln "INSERT INTO equipes\|nommerEquipe" scripts/*-e2e.ts`` | 7, toutes par l'aide, qui rend chaque ligne trouvée sans liste à déclarer ; et celles qui en créent par l'appli (une absence notée) : `absence-equipe`, `pas-la-ce-jour`, par l'aide aussi. Les quatre qui ouvrent l'écran Équipe sans l'aide n'écrivent aucun salarié (`acces-salarie`, `essai`, `nouveau-compte`, `roles-facturation`) |
 | sa décision 4 : suites navigateur des écrans qui dépendent des salariés | ``{ grep -lE "/planning\|/reglages/equipe\|/reglages/organigramme\|/termines/comptable\|/export\|data-atlas=\"equipe\"\|equipes_du_chantier\|nombre_salaries\|nombre_equipes" scripts/*-e2e.ts; grep -l "poserEffectif" scripts/*-e2e.ts; } \| sort -u \| wc -l`` | 72, dont l'aide : 71 suites ; la seconde passe y ajoute les deux qui lisent une durée à l'écran (`test-informations-e2e`, `test-brouillon-e2e`, trouvées par la revue) : 73 |
+| la fiche de sécurité : scripts qui datent un chantier par une requête | ``grep -lzE "UPDATE chantiers[[:space:]]+SET[^\`\"]*date_planifiee" scripts/*.ts scripts/*.mts`` | 21 avant : 3 scripts de capture (hors des suites, non joués, laissés), 9 suites qui datent un chantier neuf dans la requête de leur décor, 3 qui déplaçaient un chantier qu'elles n'avaient pas créé, 5 qui effaçaient ses créneaux à la main avant, `test-planning-e2e` (huit écritures). 15 après : l'aide, les 3 captures, les 9 suites au chantier neuf, `deplacer-sur-le-calendrier` (une pose aux créneaux choisis, écrits avec elle) et `test-planning-e2e` (trois écritures sur des chantiers « Sans date », sans créneau) |
+| la fiche de sécurité : suites qui datent par l'aide | ``grep -l "daterLeChantier" scripts/test-*.ts \| wc -l`` | 9 |
+| la fiche de sécurité : effacements de créneaux écrits à la main | ``grep -n "DELETE FROM creneaux_chantier" scripts/*.ts \| grep -v _dater`` | 11 avant, 2 après : une demi-journée retirée pour un décor (`bloquer-sans-devis`), et la pose aux créneaux choisis (`deplacer-sur-le-calendrier`) |
 
 Les 45 suites navigateur rejouées à part : le devis (`devis-a-la-main`,
 `devis-complet`, `ligne-ouverte-devis`, `devis-ouvert-suit-la-base`,
@@ -529,6 +552,7 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
 | `REGEX_DUREE` reprend l'unité, le lien d'une fourchette et « de travail » de `disponibilites.ts`, accepte « entre », et la découpe ne coupe plus le « et » d'une durée (`sansCoupure`, `analyse-demande.ts`) | « de travail » restait en prestation ; « entre 10 et 15 jours » laissait « entre 10 » en prestation (vus rouges dans `test-lecture-dictee`) ; aucune autre lecture mot à mot de la durée | `lireLitteralement`, `proposition-builder` et la dictée du devis | `test-lecture-dictee`, `test-analyse-dictee` (son invariant : rien de dicté ne se perd), les suites sans navigateur de la durée, `test-devis-depuis-dictee-e2e` et `test-brouillon-e2e` (seconde passe) |
 | la consigne du modèle : recopier la durée avec ses mots (`extraction-service.ts`) | la seule consigne qui demande `dureePrevue` | l'extraction d'une dictée (``grep -rn "from \"./extraction-service\"\|services/extraction-service" src``) | les suites de l'extraction avec un fournisseur qui répond (74/74) ; ce que le vrai modèle en fait : pas vérifiable ICI (`npm run verifier:ia` chez lui) |
 | `poserEffectif` (`scripts/_effectif-e2e.ts`) rend les compteurs et chaque ligne de salarié, toutes colonnes ; celles nées pendant la suite repartent | ``grep -n "UPDATE entreprises SET nombre_" scripts/*.ts``, ``grep -ln "INSERT INTO equipes\|nommerEquipe" scripts/*-e2e.ts`` et ``git grep -n "insert(equipes)" -- src/server`` : les 10 suites qui posaient deux salariés, la poignée, les 7 qui écrivent des salariés, et les 2 où l'appli en crée (« Les inventaires ») | ``grep -l poserEffectif scripts/test-*.ts`` : les 11 suites qui l'appellent ; les 73 suites navigateur des écrans qui dépendent des salariés ou d'une durée, jouées après elles | `npm run test:e2e -- --seulement` sur les 73 (`bash passe2.sh`), avec ce qui reste de salariés à la démonstration après chaque groupe (« Les chiffres des contrôles ») |
+| `daterLeChantier` (`scripts/_dater-chantier-e2e.ts`) : la date et les créneaux posés écrits ensemble, dans neuf suites | l'inventaire des scripts qui datent un chantier par une requête (« Les inventaires ») : ce qui reste date un chantier sans créneau | les neuf suites, et `test-equipes-par-jour-e2e` qui laisse « Huit jours » posé | la paire, puis les neuf suites (« Les chiffres des contrôles ») |
 
 ## Les chiffres des contrôles
 

@@ -27,6 +27,7 @@
 
 import assert from "node:assert/strict";
 import { jourDuPatron } from "./_jour-e2e";
+import { daterLeChantier } from "./_dater-chantier-e2e";
 import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
@@ -89,10 +90,7 @@ async function main() {
   const nombreDeLignes = tachesDuDevis(choisi.lignes).length;
   // **LE JOUR DU PATRON, PAS CELUI DE POSTGRESQL** (`_jour-e2e.ts`) : entre
   // minuit et deux heures chez lui, `CURRENT_DATE` est encore la veille.
-  await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [
-    chantierId,
-    jourDuPatron(),
-  ]);
+  await daterLeChantier(pool, chantierId, jourDuPatron());
   await pool.query(`DELETE FROM retours_intervention WHERE chantier_id = $1`, [chantierId]);
   // **Ce qu'il a photographié en créant la fiche** : vu AVANT le travail.
   await pool.query(`DELETE FROM photos WHERE storage_key LIKE $1`, [`chantiers/${chantierId}/photos/e2e-fiche%`]);
@@ -415,7 +413,7 @@ async function main() {
     // Une autre journée du MÊME mois : le calendrier affiché est celui du mois.
     const [a, m, j] = jourDuPatron().split("-").map(Number);
     const autre = new Date(Date.UTC(a, m - 1, j === 1 ? 2 : j - 1)).toISOString().slice(0, 10);
-    await pool.query(`UPDATE chantiers SET date_planifiee = $2 WHERE id = $1`, [chantierId, autre]);
+    await daterLeChantier(pool, chantierId, autre);
     await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
     await page.locator(`[data-jour='${autre}']`).first().click();
     // **Dans la carte du jour, plus dans la liste du bas** : depuis sa réponse
