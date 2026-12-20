@@ -1,5 +1,19 @@
 # Reprendre le travail
 
+## LA REVUE INDÉPENDANTE DE CETTE BRANCHE (20 décembre 2026) : à lire AVANT de la fusionner
+
+Les six lots de la comptable (recherche, zip, « Nouveau depuis votre passage », règlement retiré après l'arrêt, valider et rejeter, signer) sont sur `claude/charming-cori-10kc7n`, pas sur `main`. La revue `revue-des-oublis` (20 décembre) a lu le diff contre `e969eaab` et contre `origin/main` (277 commits devant). Relu dans le code par la session, ce qui tient :
+
+| | ce qu'elle a trouvé | ce qu'il faut faire |
+|---|---|---|
+| **le lot « règlement retiré » ne tient plus face à `main`** | `main` a fait du paiement noté la seule source d'un encaissement (1fb10651c) : chèque, carte et « autre » écrivent au FEC (`reglementsDuDossier`, `cleDuMoyen`, compte `aClasser`), et la migration 0238 de `main` porte un déclencheur `reglement_parti_rend_son_virement` dont la règle est contraire à `delierLeVirementDans`. `defaireReponse` garde le règlement quand `rattache` ; les nouvelles portes de confirmation de `main` (`relierAuReglement`, `relierLaRemise`, `porterLesAcomptesNotes`) ne passent pas par `refusDuVirementFige` | **refaire ce lot sur le socle de `main`**, jamais résoudre les conflits ligne à ligne : un seul mécanisme (celui de `main`), la correction au FEC pour tout moyen noté |
+| doublons (règle du dépôt, et `test-pas-de-doublon.ts` de `main`) | numérotation des noms en collision recopiée une troisième fois (`zip-du-dossier.ts:104`, déjà dans `rangement-sauvegarde.ts:149` et `dossier-du-client.ts:71`) ; l'enveloppe du zip et « A lire.txt » recopiés de `api/clients/[id]/dossier/route.ts` ; `pieceDuDossier` déjà exporté par `pieces-de-l-assistant.ts` ; `attestationAffichee` déjà copie locale dans `termines/comptable/dossiers/page.tsx` | une seule fonction pour chacun, puis renommer |
+| deux défauts | « Fermer » de la vérification (`[dossier]/verifier/page.tsx:51`) oublie `?exercice=` : un dossier d'un exercice ancien ramène sur le plus récent ; la recherche lit « 1.250,00 » comme un nom (`acces-comptable.ts:282`) | test rouge, puis correction |
+| une question de fond | un virement confirmé dont la comptable a rejeté la ligne, puis « Annuler » : `ligneFigee` (faite pour la retouche) dit non, donc aucune correction alors que le FEC déposé porte l'écriture | la correction doit suivre « déjà au FEC arrêté », pas « retouchable » ; à trancher en refaisant le lot |
+| écarté | « Rien de nouveau depuis votre passage » absent : voulu, écrit dans `docs/lot-nouveau-depuis-votre-passage.md` | rien |
+
+**Et à la fusion :** migrations `0236_passage_du_comptable` et `0237_reglement_retire_apres_l_arret` à renuméroter au-dessus de `main` (0242 et plus, vérifier les branches actives) ; §702 à §707 d'`ARCHITECTURE.md` à remettre après le dernier de `main`, chaque renvoi relu ; les documents `docs/lot-*.md` de la branche n'ont pas les sections que la garde de `main` exige (`## La demande`, `## Les inventaires`, `## Ce que chaque modification peut casser ailleurs`, `## La revue indépendante`). Niveau 3 : batterie entière, sur son « oui ».
+
 ## CHEZ LA COMPTABLE, SIGNER L'ATTESTATION ET REVOIR UNE LIGNE CORRIGÉE DEPUIS SON ESPACE (16 décembre 2026)
 
 **Où vit la règle :** la signature, `src/server/attestation-comptable.ts` (`PorteDeLaSignature`, `signerLAttestation`, `signerEtPrevenir`) et derrière la porte `dossierASigner`, `rangerLAttestation`, `fichierDeLaDerniereAttestation` (`verification-comptable.ts`) ; la signature se lit par `lireLaSignature` (`src/lib/attestation-comptable.ts`) ; son PDF, `src/app/comptable/clients/[acces]/[dossier]/attestation/route.ts`. La ligne corrigée, `nouveautesDuClient` (`src/lib/passage-du-comptable.ts`, genre `corrigees`), nourrie par `dossiersAvecUnRejet` (`acces-comptables.ts`), qui lit les lignes par `lignes-verifiees.ts`.
