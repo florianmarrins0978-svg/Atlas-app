@@ -1956,9 +1956,11 @@ export const acomptesDevis = pgTable(
     devisId: uuid("devis_id")
       .notNull()
       .references(() => devis.id, { onDelete: "cascade" }),
-    /** 1 à la signature, 2 à mi-parcours, 3 à l'avancement. */
+    /** 1 à la signature, 2 à mi-parcours, 3 à l'avancement ; au-delà, son mot (migration 0239). */
     rang: smallint("rang").notNull(),
     tauxCumule: numeric("taux_cumule", { precision: 5, scale: 2 }).notNull(),
+    /** Le moment qu'il a écrit, d'office au-delà du troisième (`momentAcompte`). */
+    moment: text("moment"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("acomptes_devis_unique").on(t.devisId, t.rang)]

@@ -2040,20 +2040,29 @@ async function composerUneFois(
   // centime résiduel (`CLAUDE.md` §3).
   const parTaux = options.sansTva ? [] : papier.parTaux;
 
-  const apresTotal = options.apresTotal ?? [];
+  const gaucheTotaux = DROITE - 220;
+  // Sous le total, un libellé se plie entre la gauche des totaux et son
+  // montant, comme une description dans sa colonne (8 décembre 2026) : le mot
+  // d'un quatrième acompte, jusqu'à 60 caractères (20 décembre 2026), ou ce
+  // qu'il écrit à un règlement passaient sous le montant, puis hors de la page.
+  const styleDoux: Style = { taille: 9, couleur: ctx.teintes.etiquette };
+  const apresTotal = (options.apresTotal ?? []).map((ligne) => {
+    if (ligne.style === "grand") return { ...ligne, plie: [ligne.libelle] };
+    const largeurDuMontant = ctx.sans.widthOfTextAtSize(surLePapier(formatMontant(ligne.montant, data.devise)), 9);
+    return { ...ligne, plie: enLignes(ligne.libelle, ctx.sans, 9, DROITE - largeurDuMontant - 12 - gaucheTotaux) };
+  });
   const sousLeTotalHt = options.sousLeTotalHt ?? [];
   const hauteurBloc =
     (avecRemise ? 74 + 32 : 74) +
     (parTaux.length - 1) * 16 +
     sousLeTotalHt.length * 16 +
-    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16), 0) +
+    apresTotal.reduce((acc, l) => acc + (l.style === "grand" ? 22 : 16 + (l.plie.length - 1) * 11), 0) +
     (options.tampon ? 26 : 0);
   sauterSiDemande("totaux");
   espacerSiDemande("totaux", hauteurBloc);
   place(hauteurBloc);
   const yDebutTotaux = y;
   y -= 6;
-  const gaucheTotaux = DROITE - 220;
   const yHautTotaux = y;
 
   // La ligne « Total HT », brute ou nette : c'est le premier total écrit, en
@@ -2121,10 +2130,11 @@ async function composerUneFois(
         ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, { taille: 13, police: ctx.serifGras });
         y -= 18;
       } else {
-        const style: Style = { taille: 9, couleur: ctx.teintes.etiquette };
-        ecrire(ctx, ligne.libelle, gaucheTotaux, y, style);
-        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, style);
-        y -= 16;
+        const [premier, ...suite] = ligne.plie;
+        ecrire(ctx, premier, gaucheTotaux, y, styleDoux);
+        ecrireADroite(ctx, formatMontant(ligne.montant, data.devise), DROITE, y, styleDoux);
+        suite.forEach((morceau, i) => ecrire(ctx, morceau, gaucheTotaux, y - (i + 1) * 11, styleDoux));
+        y -= 16 + suite.length * 11;
       }
     }
     y -= 6;

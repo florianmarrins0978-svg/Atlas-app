@@ -161,6 +161,46 @@ async function main() {
     assert.equal((await acomptesDuChantier(ctx, a.chantierId)).prochain, null, "plus rien à attendre du devis : le champ doit rester vide");
   });
 
+  // Sa réponse du 20 décembre 2026 : « les accompte ne doivent pas dépasser le
+  // devis ! ». 1 010 € notés sur un devis de 1 200 € TTC : il en reste 190.
+  await essai("au-delà du devis, ni la note ni la correction ne passent, et le reste est dit en euros", async () => {
+    // Les euros s'écrivent avec une espace insécable : le test lit la phrase.
+    const lu = (r: unknown) => JSON.parse(JSON.stringify(r).replace(/[\u00a0\u202f]/g, " "));
+    const refus = { ok: false, raison: "Il ne reste que 190,00 € à recevoir sur le devis." };
+    assert.deepEqual(lu(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant: "190,01", moyen: "cheque" })), refus);
+    const carte = (await enBase(ctx, a.chantierId)).find((l) => l.moyen === "carte");
+    assert.ok(carte);
+    // Corrigé, il se compte sans lui-même : 50 € deviennent au plus 240 €.
+    assert.deepEqual(lu(await corrigerAcompteDuChantier(ctx, carte.id, { montant: "240,01" })), {
+      ok: false,
+      raison: "Il ne reste que 240,00 € à recevoir sur le devis.",
+    });
+    assert.deepEqual(
+      (await enBase(ctx, a.chantierId)).map((l) => l.montant),
+      ["360.00", "360.00", "240.00", "50.00"],
+      "rien ne s'est écrit"
+    );
+  });
+
+  // Le montant écrit d'avance suit la même règle : un acompte du devis que
+  // la note refuserait ne se propose pas (la revue du 20 décembre 2026).
+  await essai("le prochain acompte du devis ne s'écrit pas d'avance s'il dépasse ce qui reste", async () => {
+    const b = await devisParti(ctx, "Brunet");
+    // 1 200 € au devis, 360 puis 240 : 1 000 € notés d'autres montants, il en reste 200.
+    const r = ok(await noterAcompteDuChantier(ctx, b.chantierId, { date: AUJOURDHUI, montant: "1000", moyen: "virement" }));
+    assert.equal(r.acomptes.prochain, null, "le champ propose un acompte que la note refuserait");
+    const corrige = r.acomptes.notes[0];
+    assert.ok(corrige);
+    // Corrigé à 840 €, il en reste 360 : l'acompte 1 tient de nouveau.
+    assert.equal(ok(await corrigerAcompteDuChantier(ctx, corrige.id, { montant: "840" })).acomptes.prochain, "360.00");
+  });
+
+  await essai("un chantier sans devis parti n'a pas de plafond : rien à quoi comparer", async () => {
+    const sansDevis = await chantiersRepo.creerChantier(ctx, { nom: "Dépannage", adresseChantier: "8 rue des Lilas, 84000 Avignon" });
+    ok(await noterAcompteDuChantier(ctx, sansDevis.id, { date: AUJOURDHUI, montant: "5000", moyen: "virement" }));
+    assert.deepEqual((await enBase(ctx, sansDevis.id)).map((l) => l.montant), ["5000.00"]);
+  });
+
   await essai("une saisie illisible est refusée avec la phrase d'un règlement de facture", async () => {
     const phrase = { ok: false, raison: "Le montant reçu doit être un nombre positif." };
     assert.deepEqual(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant: "trois cents", moyen: "cheque" }), phrase);

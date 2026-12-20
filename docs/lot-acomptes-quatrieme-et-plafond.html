@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Lot : le quatrième acompte porte son mot, les acomptes notés ne dépassent pas le devis</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lot--le-quatrième-acompte-porte-son-mot-les-acomptes-notés-ne-dépassent-pas-le-devis">Lot : le quatrième acompte porte son mot, les acomptes notés ne dépassent pas le devis</h1>
+<p>20 décembre 2026, branche <code>lot/acomptes-notes</code>, sur les deux lots d'avant (<code>docs/lot-acomptes-notes.md</code>, <code>docs/lot-acquittee-brouillon.md</code>). Niveau 3 : il part avec eux, sur ton « oui » à la batterie. Rien n'est sur <code>main</code>.</p>
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#le-verdict-point-par-point">Le verdict, point par point</a></li>
+<li><a href="#la-demande">La demande</a></li>
+<li><a href="#ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</a></li>
+<li><a href="#ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</a></li>
+<li><a href="#les-inventaires">Les inventaires</a></li>
+<li><a href="#ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</a></li>
+<li><a href="#les-chiffres">Les chiffres</a></li>
+<li><a href="#la-revue-indépendante">La revue indépendante</a></li>
+<li><a href="#la-mesure">La mesure</a></li>
+<li><a href="#ce-qui-reste-ouvert">Ce qui reste ouvert</a></li>
+</ol>
+<h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce que tu as dit</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« La B »</td>
+<td><strong>fait</strong> : après le troisième, « Ajouter un acompte » reste offert ; sa feuille propose la moitié du chemin vers 100 (75 donne 90) et demande quand il est versé ; sans le mot, elle le dit et ne pose rien. Le mot s'imprime sur la ligne du devis, dans le mode de règlement, sur le PDF du devis, sur l'acompte à cocher et le PDF de la facture. Plus de borne au nombre d'acomptes</td>
+<td><code>src/lib/acomptes-devis.ts</code>, <code>FeuilleDuTaux.tsx</code>, <code>devis.ts</code> (<code>poserAcompteSuivant</code>), migration 0239</td>
+</tr>
+<tr>
+<td>« quand je note un accompte rien ne ce passe »</td>
+<td><strong>la planche seule</strong> : dans l'appli, le montant de l'acompte prévu est déjà écrit, et une tuile touchée sans montant dit « Le montant reçu doit être un nombre positif. » sous les tuiles, la feuille reste ouverte. La planche n'a pas été touchée, comme tu l'as demandé. Ton geste est maintenant joué par la suite navigateur</td>
+<td><code>AcomptesDuChantier.tsx:92</code>, <code>:250</code> ; <code>test-acomptes-notes-e2e</code>, cas « SON GESTE »</td>
+</tr>
+<tr>
+<td>« le modifier la facture il doit y avoir le style maintenant »</td>
+<td><strong>la planche seule</strong> : sur « Modifier la facture », toucher la description d'une ligne montre le bandeau (Police, 9, G, I, S), regardé à l'écran. Planche non touchée</td>
+<td><code>test-ajouts-de-la-facture-e2e.ts:133</code></td>
+</tr>
+<tr>
+<td>« Je valide tu peux coder ça »</td>
+<td><strong>codé</strong></td>
+<td>ce document</td>
+</tr>
+<tr>
+<td>« 2. Oui »</td>
+<td><strong>fait</strong> : la ligne d'un chantier dans Terminés mène à sa facture à créer, qui porte « Les acomptes », déplié, au-dessus de « Créer la facture »</td>
+<td><code>FactureClient.tsx:669</code>, <code>AcomptesDuChantier.tsx</code> (<code>deplieDAbord</code>)</td>
+</tr>
+<tr>
+<td>« 3 les accompte ne doivent pas dépasser le devis ! »</td>
+<td><strong>fait</strong> à la note, à la correction et au « oui » de la banque : « Il ne reste que 1 180,00 € à recevoir sur le devis. », la feuille reste ouverte. Le montant écrit d'avance ne propose plus un acompte qui ne tient pas. <strong>Un cas reste ouvert</strong> : une version plus basse du devis envoyée après des acomptes notés (question 3 en bas)</td>
+<td><code>refusDeLAcompteNote</code> (<code>acomptes-facture.ts</code>), <code>ceQueLaNoteRegarde</code> (<code>paiements-facture.ts:884</code>), <code>montantDuProchainAcompte</code> (<code>acomptes-du-chantier.ts</code>)</td>
+</tr>
+<tr>
+<td>« 4 . Oui »</td>
+<td><strong>noté pour la vague 2</strong> : tes clients pros reçoivent une facture d'acompte (CGI 289). Pas codé dans ce lot</td>
+<td><code>TODO.md</code>, section « LES ACOMPTES NOTÉS AU FIL DU CHANTIER »</td>
+</tr>
+<tr>
+<td>« Pas de batterie ! »</td>
+<td><strong>pas lancée</strong> : le lot reste sur sa branche</td>
+<td><code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Mot pour mot, ta réponse du 20 décembre 2026 à la planche <code>appli/soignee/acomptes-termines-et-quatrieme.html</code> :</p>
+<blockquote>La B Pareil quand je note un accompte rien ne ce passe ( si c juste un pb sur la planche ne la modifie pas tant qu'une fois coder ça fonctionne ) Et le modifier la facture il doit y avoir le style maintenant ( pareille si c juste une erreur sur la planche ne modifie pas la planche pour ça ! Je valide tu peux coder ça 2. Oui 3 les accompte ne doivent pas dépasser le devis ! 4 . Oui  Pas de batterie !</blockquote>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>la borne de trois acomptes : <code>ACOMPTES_MAX</code>, son refus « Trois acomptes au maximum », le test qui vérifiait qu'aucun bouton n'apparaissait après le troisième, et la contrainte <code>rang &lt;= 3</code> en base (remplacée par « rang 3 au plus, ou un mot », migration 0239) ;</li>
+<li>l'export de <code>refusDeLaSaisie</code>, que plus rien n'appelait du dehors ;</li>
+<li>trois lectures du devis qui fait foi, en double entre la note, la correction et la banque (<code>totalDuDevisQuiFaitFoi</code>, <code>refusDeLaNote</code>, <code>rangPourLeMontant</code>, <code>acomptesDuDevisQuiFaitFoi</code>) : une seule lecture, <code>promesseDuDevisQuiFaitFoi</code>, et ce que la note regarde, <code>ceQueLaNoteRegarde</code> ;</li>
+<li>sous le total du papier, le libellé écrit sans être mesuré (une seule ligne d'<code>ecrire</code> dans <code>document-commun.ts</code>) : il se plie maintenant dans sa colonne.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Tes deux remarques sur la planche</strong> : la planche reste telle quelle, comme tu l'as dit. J'ai vérifié dans l'appli, et ajouté le test de ton geste.</li>
+<li><strong>Un libellé plié sous le total garde son montant en face de sa première ligne.</strong> Seul un libellé plus large que sa colonne (la place entre la gauche des totaux et son montant, environ 170 points, une quarantaine de caractères) se plie : une ligne qui tenait sort identique, et celle qui se plie passait jusque-là sous le montant.</li>
+<li><strong>Les quatre tuiles du moyen rougissaient <code>test-boutons-arrondis</code></strong> depuis le lot des tuiles du 19 décembre (rayon de 16 px). Ta planche du 19 décembre les dessine ainsi : nommées en exception, comme les cartes de choix d'une planche (<code>scripts/test-boutons-arrondis.ts</code>).</li>
+<li><strong>La suite de la banque notait 450 € sur un devis où il n'en restait que 340</strong> : le cas mesure la date, son montant est passé à 300 €, avec un commentaire.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git status --porcelain</code> avant le commit, plus ce document et sa page</td>
+<td>37</td>
+</tr>
+<tr>
+<td>lecteurs de l'échéancier, donc du mot</td>
+<td><code>git grep -n 'echeancierDevis(' -- src</code>, sans sa définition</td>
+<td>9 appels dans 6 fichiers</td>
+</tr>
+<tr>
+<td>lectures de la table des acomptes du devis</td>
+<td><code>git grep -n 'acomptesDevis)' -- src</code></td>
+<td>7 : 4 lisent ses acomptes (<code>banque.ts:476</code>, <code>devis.ts:548</code>, <code>factures.ts:2235</code>, l'export <code>select()</code>), 1 ne lit que le chantier (<code>banque.ts:651</code>), 1 effacement et 1 écriture (<code>ecrireAcomptes</code>)</td>
+</tr>
+<tr>
+<td>portes d'un acompte noté</td>
+<td><code>git grep -n 'ceQueLaNoteRegarde(|promesseDuDevisQuiFaitFoi(' -- src</code></td>
+<td>7 : 2 définitions, la liste, la note, la correction, la banque, et l'appel de l'une par l'autre</td>
+</tr>
+<tr>
+<td>refus d'un règlement au-delà</td>
+<td><code>git grep -n 'refusDuReglementRecu(' -- src</code></td>
+<td>4 : sa définition, l'acompte noté, et deux portes de la facture</td>
+</tr>
+<tr>
+<td>écrans qui montent « Les acomptes »</td>
+<td><code>git grep -n '&lt;AcomptesDuChantier ' -- 'src/app/*.tsx'</code></td>
+<td>2 : le planning, la facture à créer</td>
+</tr>
+<tr>
+<td>papiers qui écrivent sous le total</td>
+<td><code>git grep -n 'apresTotal:' -- src/server/pdf</code></td>
+<td>4 : devis, facture, avoir, contrat</td>
+</tr>
+<tr>
+<td>suites qui composent un papier</td>
+<td><code>grep -lE "composerDevisPdf|composerFacturePdf|composerAvoirPdf|composerDocument|genererDevisPdf|genererFacturePdf" scripts/test-*.ts</code>, plus les deux suites de l'avoir (<code>test-avoirs-db</code>, <code>test-dossiers-comptables-db</code>)</td>
+<td>30</td>
+</tr>
+<tr>
+<td>suites base jouées après la dernière correction</td>
+<td><code>grep -lE "paiements-facture|acomptes-facture|acomptes-du-chantier|acomptes-devis|document-commun" scripts/test-*.ts</code>, sans les suites navigateur</td>
+<td>51</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés (avant la revue)</td>
+<td><code>grep -lE "Créer la facture|Le chantier est réalisé|terminerChantierAction" scripts/test-<em>-e2e.ts</code> (11) et <code>grep -lE "feuille-acompte|feuille-tva|feuille-remise|feuille-mo|ajouter-acompte|poser-prix-accorde|Ajouter un acompte|Ajouter une TVA" scripts/test-</em>-e2e.ts</code> (15), ensemble</td>
+<td>25</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>le mot du quatrième, lu en un point (<code>momentAcompte</code>)</td>
+<td><code>git grep -n 'MOMENTS_ACOMPTE' -- src</code> : 3 lignes, toutes dans <code>acomptes-devis.ts</code> (la liste, <code>acompteDemandeSonMot</code>, <code>momentAcompte</code>)</td>
+<td><code>git grep -n 'echeancierDevis(' -- src</code> : 9 appels, 6 fichiers</td>
+<td><code>test-acomptes-devis</code>, <code>test-acomptes-pdf</code>, <code>test-acomptes-nouvelle-version</code> (9/9), <code>test-papier-devis-facture</code> (cas neuf de l'acompte à cocher), <code>test-facture-pdf</code> (cas neuf du mode de règlement) ; chacun vu rouge quand <code>momentAcompte</code> ignore le mot</td>
+</tr>
+<tr>
+<td>la colonne <code>moment</code> et sa contrainte (0239)</td>
+<td><code>git grep -n 'acomptesDevis)' -- src</code> : 4 lectures, toutes la portent</td>
+<td><code>lireAcomptes</code>, <code>ecrireAcomptes</code>, la banque, la facture, l'export</td>
+<td><code>test-migration-0239-base-habitee</code> (8/8, sur une base habitée), <code>test-export-entreprise</code> (12), <code>test-retention-effacement</code> (23), <code>test-fermeture-compte-db</code> (28)</td>
+</tr>
+<tr>
+<td>le plafond au devis</td>
+<td><code>git grep -n 'refusDuReglementRecu(' -- src</code> : la facture refusait déjà au-delà de son total</td>
+<td><code>git grep -n 'ceQueLaNoteRegarde(' -- src</code> : la note, la correction, la banque</td>
+<td><code>test-acomptes-notes-db</code> (dont le cas neuf du montant proposé, vu rouge), <code>test-acompte-par-la-banque-db</code>, <code>test-papier-devis-facture</code>, <code>test-acomptes-notes-e2e</code> (cas « au-delà du devis », vu rouge)</td>
+</tr>
+<tr>
+<td>« Les acomptes » sur la facture à créer</td>
+<td><code>git grep -n '&lt;AcomptesDuChantier ' -- 'src/app/*.tsx'</code> : 2 écrans</td>
+<td>la ligne de Terminés (<code>ListeTermines.tsx:823</code>)</td>
+<td><code>test-acomptes-notes-e2e</code>, deux cas neufs (Terminés, puis noté et repris par « Créer la facture »), vus rouges ; l'écran regardé</td>
+</tr>
+<tr>
+<td>le libellé plié sous le total</td>
+<td><code>git grep -n 'enLignes(' -- src/server/pdf</code> : les autres textes longs du papier se plient déjà</td>
+<td><code>git grep -n 'apresTotal:' -- src/server/pdf</code> : 4 papiers</td>
+<td><code>test-libelle-sans-limite-pdf</code> (cas neuf, rouge : le libellé finissait à 651 sur un montant à 529), les 30 suites du papier, le rendu regardé</td>
+</tr>
+<tr>
+<td>la fiche d'aide des acomptes</td>
+<td><code>git grep -n 'id: "planning-' -- src/lib/fiches-mode-emploi/planning.ts</code> : les autres fiches du planning ne parlent pas d'acompte</td>
+<td><code>git grep -n 'planning-acomptes' -- src scripts</code> : la fiche et deux questions de l'aide (<code>_questions-mode-emploi.ts:226</code>, <code>:227</code>)</td>
+<td><code>test-mode-emploi</code> (39)</td>
+</tr>
+<tr>
+<td>tes deux remarques « planche seule »</td>
+<td><code>git grep -n 'role="alert"' -- src/app/planning/AcomptesDuChantier.tsx src/components/atlas/FeuilleDuTaux.tsx</code> : les deux feuilles disent leur refus</td>
+<td><code>git grep -n '&lt;AcomptesDuChantier ' -- 'src/app/*.tsx'</code> : 2 écrans</td>
+<td><code>test-acomptes-notes-e2e</code>, cas « SON GESTE », vu rouge quand la feuille tait son refus (<code>AcomptesDuChantier.tsx:92</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres">Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><code>npx tsc --noEmit</code> : 0 erreur ;</li>
+<li>les 51 suites base tirées par la commande des inventaires, sur le code final : <strong>51/51</strong>, code 0 et aucun ❌ ;</li>
+<li>les 19 suites base et fixes rejouées juste avant elles, code 0 et aucun ❌ : <code>test-acomptes-notes-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-papier-devis-facture</code>, <code>test-fermeture-compte-db</code> (28), <code>test-acompte-coche-db</code>, <code>test-papier-facture-db</code>, <code>test-journal-des-paiements-db</code> (9), <code>test-retention-effacement</code> (23), <code>test-export-entreprise</code> (12), <code>test-travaux-supplementaires-db</code> (18), <code>test-facture-acquittee-db</code> (12), <code>test-pas-de-code-mort</code>, <code>test-pas-de-doublon</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-mode-emploi</code> (39), <code>test-aucune-fleche</code>, <code>test-chartes-lisibles</code> (17), <code>test-boutons-arrondis</code> ; <code>garde-doublons</code> vert ;</li>
+<li>plus, avant la revue : <code>test-acomptes-nouvelle-version</code> (9/9), <code>test-migration-0237</code> et <code>test-migration-0239</code> (8/8), <code>test-onglet-chantier</code>, <code>test-portes-du-planning</code>, <code>test-ecritures-declarees</code>, <code>test-acomptes-devis</code>, <code>test-acomptes-pdf</code> ;</li>
+<li>les 30 suites du papier : <strong>30/30</strong> après le pli sous le total ;</li>
+<li>suites navigateur, avant la revue : 3/3 du lot, puis les 22 autres des écrans touchés, <strong>22/22</strong>, 158 cas ;</li>
+<li>suites navigateur après la revue, sur le code final : <strong>6/6</strong>, 74 cas (<code>test-acomptes-notes-e2e</code>, <code>test-acomptes-devis-e2e</code>, <code>test-acomptes-remise-main-doeuvre-e2e</code>, <code>test-acompte-coche-e2e</code>, <code>test-papier-facture-e2e</code>, <code>test-devis-facture-a-l-encre-e2e</code>) ;</li>
+<li>vus rouges avant d'être verts : le montant proposé au-delà du reste (<code>test-acomptes-notes-db</code>, « le champ propose un acompte que la note refuserait ») ; le mot du quatrième sur la facture (deux cas, quand <code>momentAcompte</code> ignore le mot) ; le libellé sous le total (<code>test-libelle-sans-limite-pdf</code>) ; ton geste du montant effacé (3 rouges, dont une cascade, quand la feuille tait son refus) ; le plafond et Terminés (4 rouges quand le plafond et la porte sont retirés) ;</li>
+<li>regardé : la facture à créer depuis Terminés, « Les acomptes » déplié ; le refus sous les tuiles, au-delà du devis et montant effacé (<code>acomptes-notes-sans-montant.png</code>) ; la feuille du quatrième (« Versé », 90 %, 426,60 €) ; sa ligne sur le devis ; les conditions ; le bandeau de « Modifier la facture » ; le bas du PDF du devis avec un mot de 60 caractères, avant et après le pli.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée une fois sur le diff (<code>.claude/skills/revue-des-oublis</code>). Dix trouvailles et un point qu'elle n'a pas pu vérifier, relus dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ls docs/lot-acomptes-quatrieme-et-plafond.md</code></td>
+<td>le journal renvoie à un document qui n'existe pas</td>
+<td>vrai, <code>ls</code> ne trouvait rien : <strong>corrigé</strong>, ce document ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
+</tr>
+<tr>
+<td><code>git grep -n 'lireDevisQuiFaitFoi' -- src/server/repositories/paiements-facture.ts</code></td>
+<td>une version du devis plus basse, envoyée après des notes, les laisse au-dessus du nouveau total ; la facture naît au-delà, et le journal promettait le contraire</td>
+<td>vrai : l'envoi de la facture la refuse (<code>factures.ts:2702</code>, <code>refusDesReglementsAuDelaDuTotal</code>), mais la phrase du journal était fausse : <strong>journal corrigé</strong>, et <strong>posé à toi</strong> (question 3)</td>
+</tr>
+<tr>
+<td><code>git grep -n 'montantDuProchainAcompte' -- src</code></td>
+<td>le montant écrit d'avance ignorait le plafond : 360 € proposés, la tuile répondait « Il ne reste que 200,00 € »</td>
+<td>vrai, <code>acomptes-du-chantier.ts:60</code> : <strong>corrigé</strong> par la même règle (<code>depasseLeReste</code>) ; cas neuf de <code>test-acomptes-notes-db</code> vu rouge puis vert</td>
+</tr>
+<tr>
+<td><code>sed -n 455,475p src/lib/fiches-mode-emploi/planning.ts</code></td>
+<td>l'aide ignorait la facture à créer et le plafond</td>
+<td>vrai, <code>planning.ts:463</code>, <code>:470</code> : <strong>corrigé</strong>, deux preuves ajoutées ; <code>test-mode-emploi</code> 39/39</td>
+</tr>
+<tr>
+<td><code>grep -n 'pose des fenêtres' scripts/test-papier-devis-facture.ts scripts/test-facture-pdf.ts</code></td>
+<td>aucune suite ne lisait le mot du quatrième sur l'acompte à cocher ni sur le PDF de la facture</td>
+<td>vrai, <code>acomptes-facture.ts:227</code> et <code>facture-pdf.ts:153</code> non joués : <strong>corrigé</strong>, deux cas, vus rouges quand <code>momentAcompte</code> ignore le mot (<code>acomptes-devis.ts:93</code>), puis verts</td>
+</tr>
+<tr>
+<td><code>grep -n 'fill("")' scripts/test-acomptes-notes-e2e.ts</code></td>
+<td>une tuile touchée sans montant n'était jouée nulle part</td>
+<td>vrai, aucun résultat avant le cas neuf : <strong>corrigé</strong>, cas « SON GESTE », vu rouge quand <code>AcomptesDuChantier.tsx:92</code> tait le refus, puis vert</td>
+</tr>
+<tr>
+<td><code>git grep -n 'lirePromesseDuDevis(' -- src/server/repositories/paiements-facture.ts</code></td>
+<td>la note et la correction relisaient le devis chacune de leur côté</td>
+<td>vrai : <strong>corrigé</strong>, <code>ceQueLaNoteRegarde</code> (<code>paiements-facture.ts:884</code>) ; en écrivant l'architecture, la banque relisait aussi (<code>paiements-facture.ts:994</code>) : fondue dans <code>promesseDuDevisQuiFaitFoi</code></td>
+</tr>
+<tr>
+<td><code>grep -n "dont tout lecteur passe" ARCHITECTURE.md CHANGELOG.md</code></td>
+<td>la liste des lecteurs sans sa commande ni son nombre, sans l'écran de la facture</td>
+<td>vrai : <strong>corrigé</strong>, <code>git grep -n 'echeancierDevis(' -- src</code>, 9 appels dans 6 fichiers, l'acompte à cocher compris</td>
+</tr>
+<tr>
+<td><code>sed -n 22p docs/lot-acomptes-notes.md</code></td>
+<td>trois lignes (<code>:22</code>, <code>:202</code>, <code>:203</code>) disaient encore ouvert ce que ce lot a fait</td>
+<td>vrai, relu : <strong>corrigé</strong>, barrées avec la date ; <code>node scripts/md-en-page.mjs docs/lot-acomptes-notes.md</code></td>
+</tr>
+<tr>
+<td><code>git grep -n 'refusDeLaSaisie' -- src scripts</code></td>
+<td>exportée, appelée du dehors nulle part</td>
+<td>vrai, seuls appels dans <code>acomptes-facture.ts</code> : <strong>corrigé</strong>, l'export retiré ; <code>test-pas-de-code-mort</code> vert</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>un mot de 60 caractères sur le PDF du devis, écrit sans être mesuré (<code>document-commun.ts:2125</code>)</td>
+<td>composé (<code>composerDevisPdf</code>) et regardé (<code>pdftoppm</code>) : le libellé passait sous le montant et sortait de la page, et le libellé d'un règlement de facture aussi : <strong>corrigé à la racine</strong>, il se plie dans sa colonne ; cas neuf de <code>test-libelle-sans-limite-pdf</code> vu rouge (fin à 651, montant à 529), 30 suites du papier vertes</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 11 (10 trouvailles et le point qu'elle n'a pas pu vérifier, tous vrais : 10 corrigés, 1 posé à toi)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>1. la batterie, puis <code>main</code>, pour les trois lots de la branche</td>
+<td><strong>toi</strong> : ton « oui »</td>
+</tr>
+<tr>
+<td>2. sur le devis à 390 px, un mot long passe à la ligne sous la croix de sa ligne : c'est la règle des autres acomptes ; la changer se dessine d'abord</td>
+<td><strong>toi</strong></td>
+</tr>
+<tr>
+<td>3. une version du devis envoyée plus basse APRÈS des acomptes notés : les notes dépassent le nouveau total, la facture naît au-delà et son envoi la refuse. Refuser l'envoi de cette version, ou laisser la facture le dire ?</td>
+<td><strong>toi</strong></td>
+</tr>
+<tr>
+<td>4. sans devis envoyé, un acompte noté n'a pas de plafond (rien à quoi comparer) : le garder ainsi ?</td>
+<td><strong>toi</strong></td>
+</tr>
+<tr>
+<td>5. vague 2 : la TVA de l'acompte le mois où il est reçu, et la facture d'acompte de tes clients pros (ton « 4 . Oui »)</td>
+<td>son comptable pour la TVA, puis nous</td>
+</tr>
+<tr>
+<td>6. un fichier de travail <code>/banque.sauf</code> est resté à la racine du conteneur de cette session, hors du dépôt ; son effacement a été refusé par un contrôle de sécurité. Il disparaît avec le conteneur</td>
+<td>personne</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

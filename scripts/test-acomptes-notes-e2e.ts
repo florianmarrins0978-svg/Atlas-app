@@ -14,6 +14,12 @@
  * « Créer la facture », et la facture qui les reprend cochés, le net à payer
  * baissé d'autant. Ce qui est vérifié l'est à l'écran ET en base.
  *
+ * **Les acomptes ne dépassent pas le devis** (sa réponse du 20 décembre 2026,
+ * *« les accompte ne doivent pas dépasser le devis ! »*) : au-delà, la feuille
+ * le dit et rien ne s'écrit. **Et depuis Terminés** (sa réponse « 2. Oui » à la
+ * planche `appli/soignee/acomptes-termines-et-quatrieme.html`) : la ligne du
+ * chantier mène à sa facture à créer, où « Les acomptes » se notent aussi.
+ *
  * **Puis la banque, par l'accueil** (même planche) : une remise de chèque
  * s'appelle « Chèque déposé » et se note en chèque sur son chantier ; une
  * ligne qui ne dit pas son moyen le demande par les tuiles ; la remise d'un
@@ -51,11 +57,11 @@ async function cas(nom: string, fn: () => Promise<void>) {
 const lisible = (t: string) => t.replace(/[\u202f\u00a0]/g, " ");
 
 /**
- * Un chantier commencé HIER, son devis parti à deux acomptes : 30 % à la
- * signature et 50 % cumulés à mi-parcours, sur `ht` € HT à 20 % (1 000 € :
- * 1 200 € TTC, 360 € puis 240 €).
+ * Un chantier commencé il y a `jours` jours, son devis parti à deux acomptes :
+ * 30 % à la signature et 50 % cumulés à mi-parcours, sur `ht` € HT à 20 %
+ * (1 000 € : 1 200 € TTC, 360 € puis 240 €).
  */
-async function chantierCommence(nom: string, clientNom = `Client ${nom}`, ht = "1000.00") {
+async function chantierCommence(nom: string, clientNom = `Client ${nom}`, ht = "1000.00", jours = 1) {
   const [demo] = await db.select().from(users).where(eq(users.email, "demo@atlas.local")).limit(1);
   if (!demo) throw new Error("le compte de démonstration est absent : la base n'est pas amorcée");
   const [m] = await db
@@ -75,9 +81,9 @@ async function chantierCommence(nom: string, clientNom = `Client ${nom}`, ht = "
   const promesse = await devisRepo.getPromesseDuDevis(ctx, devis.id);
   assert.deepEqual(promesse.acomptes.map((a) => [a.rang, Number(a.tauxCumule)]), [[1, 30], [2, 50]], "Montage : les acomptes du devis");
   await devisRepo.envoyerDevis(ctx, devis.id);
-  const hier = new Date();
-  hier.setDate(hier.getDate() - 1);
-  await chantiersRepo.planifierChantier(ctx, chantier.id, jourIso(hier));
+  const debut = new Date();
+  debut.setDate(debut.getDate() - jours);
+  await chantiersRepo.planifierChantier(ctx, chantier.id, jourIso(debut));
   return { ctx, chantierId: chantier.id };
 }
 
@@ -87,7 +93,10 @@ const motAuHasard = () => Array.from({ length: 8 }, () => String.fromCharCode(65
 async function main() {
   mkdirSync(CAPTURES, { recursive: true });
   const NOM = `M. Aubert ${Date.now()}`;
-  const { chantierId } = await chantierCommence(NOM);
+  // 2 000 € HT : 2 400 € TTC, 720 € puis 480 €. Assez pour que 1 100 € en
+  // espèces passent sous le devis (le plafond des espèces se mesure au-delà de
+  // 1 000 €, celui du devis refuse ce qui le dépasse).
+  const { chantierId } = await chantierCommence(NOM, `Client ${NOM}`, "2000.00");
   const enBase = async () =>
     (
       await pool.query<{ facture: string | null; chantier: string | null; rang: number | null; montant: string; moyen: string; date: string }>(
@@ -105,6 +114,8 @@ async function main() {
   const CLIENT = `Durand ${MOT.charAt(0)}${MOT.slice(1).toLowerCase()}`;
   const NOM_BANQUE = `Chantier de la banque ${Date.now()}`;
   const banque = await chantierCommence(NOM_BANQUE, CLIENT, "1234.00");
+  // Commencé il y a six jours, rangé dans Terminés : on y entre par sa ligne.
+  const termine = await chantierCommence(`Chantier de Terminés ${Date.now()}`, undefined, "1000.00", 6);
   const notesDeLaBanque = async () =>
     (
       await pool.query<{ rang: number | null; montant: string; moyen: string | null; virement: string | null }>(
@@ -185,7 +196,7 @@ async function main() {
       await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
       assert.equal(lisible(await feuille(page).locator("p").first().innerText()), "Acompte 1");
       // La case le montre comme toute case de chiffre (`ChampChiffre`) : c'est la règle, pas un libellé.
-      assert.equal(await feuille(page).locator('[data-atlas="acompte-montant"] input').inputValue(), chiffreLisible("360.00"));
+      assert.equal(await feuille(page).locator('[data-atlas="acompte-montant"] input').inputValue(), chiffreLisible("720.00"));
       assert.equal(await feuille(page).locator('[data-atlas="tuile-moyen"]').count(), 4);
       const deborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(deborde <= 0, `la feuille déborde de ${deborde} px`);
@@ -196,17 +207,17 @@ async function main() {
 
     await cas("la tuile touchée note l'acompte : la liste et le total changent, la base a le chèque, sans facture, sur le chantier", async () => {
       await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 1, null, { timeout: 15_000 });
-      assert.match(lisible(await notes(page).first().innerText()), new RegExp(`${jourNumerique(aujourdHui)}[\\s\\S]*chèque[\\s\\S]*360,00 €`));
-      assert.equal(await totalDesAcomptes(page), "360,00 €");
-      assert.deepEqual(await enBase(), [{ facture: null, chantier: chantierId, rang: 1, montant: "360.00", moyen: "cheque", date: aujourdHui }]);
+      assert.match(lisible(await notes(page).first().innerText()), new RegExp(`${jourNumerique(aujourdHui)}[\\s\\S]*chèque[\\s\\S]*720,00 €`));
+      assert.equal(await totalDesAcomptes(page), "720,00 €");
+      assert.deepEqual(await enBase(), [{ facture: null, chantier: chantierId, rang: 1, montant: "720.00", moyen: "cheque", date: aujourdHui }]);
     });
 
     await cas("un deuxième, d'un autre montant que le devis, se note aussi : aucune limite, et il n'est pas l'acompte 50 %", async () => {
       await noter(page, "500", "virement");
       await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 2, null, { timeout: 15_000 });
-      assert.equal(await totalDesAcomptes(page), "860,00 €");
+      assert.equal(await totalDesAcomptes(page), "1 220,00 €");
       const lignes = await enBase();
-      assert.deepEqual(lignes.map((l) => [l.facture, l.rang, l.montant, l.moyen]), [[null, 1, "360.00", "cheque"], [null, null, "500.00", "virement"]]);
+      assert.deepEqual(lignes.map((l) => [l.facture, l.rang, l.montant, l.moyen]), [[null, 1, "720.00", "cheque"], [null, null, "500.00", "virement"]]);
     });
 
     await cas("un troisième, noté puis touché : la même feuille le corrige, puis « Retirer cet acompte » l'enlève", async () => {
@@ -219,7 +230,7 @@ async function main() {
       await feuille(page).locator('[data-atlas="retirer-l-acompte"]').tap();
       await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
       await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 2, null, { timeout: 15_000 });
-      assert.equal(await totalDesAcomptes(page), "860,00 €");
+      assert.equal(await totalDesAcomptes(page), "1 220,00 €");
       assert.equal((await enBase()).length, 2);
       await page.screenshot({ path: `${CAPTURES}/acomptes-notes-liste.png` });
     });
@@ -227,14 +238,49 @@ async function main() {
     await cas("plus de 1 000 € en espèces : l'avertissement de la facture est là aussi, et part avec elles", async () => {
       const plafond = page.locator('[data-atlas="acomptes-du-chantier"] [data-atlas="plafond-especes"]');
       assert.equal(await plafond.count(), 0, "l'avertissement est là sans espèces");
-      await noter(page, "1200", "especes");
+      await noter(page, "1100", "especes");
       await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 3, null, { timeout: 15_000 });
       await plafond.waitFor({ timeout: 5_000 });
-      await notes(page).filter({ hasText: /200,00/ }).tap();
+      await notes(page).filter({ hasText: /100,00/ }).tap();
       await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
       await feuille(page).locator('[data-atlas="retirer-l-acompte"]').tap();
       await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 2, null, { timeout: 15_000 });
       assert.equal(await plafond.count(), 0, "l'avertissement reste après le retrait des espèces");
+    });
+
+    await cas("SA RÉPONSE : au-delà du devis, la feuille dit ce qui reste, reste ouverte, et rien ne s'écrit", async () => {
+      // 2 400 € au devis, 1 220 € notés : il en reste 1 180.
+      await page.locator('[data-atlas="noter-un-acompte"]').tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      await feuille(page).locator('[data-atlas="acompte-montant"] input').fill("1180,01");
+      await feuille(page).locator('[data-atlas="tuile-moyen"][data-moyen="cheque"]').tap();
+      const refus = feuille(page).getByRole("alert");
+      await refus.waitFor({ timeout: 15_000 });
+      assert.equal(lisible(await refus.innerText()), "Il ne reste que 1 180,00 € à recevoir sur le devis.");
+      assert.equal(await feuille(page).count(), 1, "la feuille s'est refermée sur un refus");
+      assert.equal((await enBase()).length, 2, "l'acompte au-delà du devis s'est écrit");
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-au-dela-du-devis.png` });
+      await feuille(page).getByRole("button", { name: "Annuler" }).tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
+      assert.equal(await totalDesAcomptes(page), "1 220,00 €");
+    });
+
+    // Son geste du 20 décembre 2026 sur la planche (« quand je note un
+    // acompte rien ne se passe ») : une tuile touchée sans montant. Dans
+    // l'appli, la feuille dit pourquoi sous les tuiles et reste ouverte.
+    await cas("SON GESTE : le montant effacé, la tuile touchée dit pourquoi, la feuille reste, rien ne s'écrit", async () => {
+      await page.locator('[data-atlas="noter-un-acompte"]').tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      await feuille(page).locator('[data-atlas="acompte-montant"] input').fill("");
+      await feuille(page).locator('[data-atlas="tuile-moyen"][data-moyen="virement"]').tap();
+      const refus = feuille(page).getByRole("alert");
+      await refus.waitFor({ timeout: 15_000 });
+      assert.equal(lisible(await refus.innerText()), "Le montant reçu doit être un nombre positif.");
+      assert.equal(await feuille(page).count(), 1, "la feuille s'est refermée sans rien noter");
+      assert.equal((await enBase()).length, 2, "un acompte sans montant s'est écrit");
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-sans-montant.png` });
+      await feuille(page).getByRole("button", { name: "Annuler" }).tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
     });
 
     await cas("SA REMARQUE : « Créer la facture » les reprend cochés, chacun à son jour et son moyen, et le net baisse d'autant", async () => {
@@ -244,16 +290,53 @@ async function main() {
       await page.waitForSelector('[data-atlas="reglements-recus"]', { timeout: 30_000 });
       const recus = page.locator('[data-atlas="reglement-recu"]');
       assert.equal(await recus.count(), 2, "les acomptes notés n'apparaissent pas sur la facture");
-      assert.match(lisible(await recus.filter({ hasText: "360,00" }).innerText()), /Acompte 30 %/);
+      assert.match(lisible(await recus.filter({ hasText: "720,00" }).innerText()), /Acompte 30 %/);
       assert.match(lisible(await recus.filter({ hasText: "500,00" }).innerText()), /Acompte/);
       // Le 50 % du devis n'a pas été reçu : il attend, décoché, et ne compte pas.
       assert.equal(await page.locator('[data-atlas="acompte-a-cocher"]').count(), 1);
-      assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), "340,00 €");
+      assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), "1 180,00 €");
       const [f] = (await pool.query<{ id: string }>(`SELECT id::text AS id FROM factures WHERE chantier_id = $1`, [chantierId])).rows;
       assert.ok(f, "la facture n'est pas née");
-      assert.deepEqual((await enBase()).map((l) => [l.facture, l.rang, l.montant]), [[f.id, 1, "360.00"], [f.id, null, "500.00"]]);
+      assert.deepEqual((await enBase()).map((l) => [l.facture, l.rang, l.montant]), [[f.id, 1, "720.00"], [f.id, null, "500.00"]]);
       await page.locator('[data-atlas="net-a-payer"]').scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${CAPTURES}/acomptes-notes-facture.png` });
+    });
+
+    // ─── Terminés : la facture à créer porte « Les acomptes » ──────────────
+
+    await cas("SA RÉPONSE « 2. Oui » : dans Terminés, la ligne du chantier mène à sa facture, « Les acomptes » y est déplié", async () => {
+      await page.goto(`${BASE}/termines`, { waitUntil: "networkidle" });
+      // L'œil montre ce qui attend, tous mois confondus : six jours plus tôt
+      // peut tomber dans le mois d'avant.
+      const oeil = page.locator('[data-atlas="oeil-a-facturer"]');
+      await oeil.waitFor({ state: "visible", timeout: 15_000 });
+      await oeil.tap();
+      const ligne = page.locator(`a[data-atlas="ligne-terminee"][href^="/chantiers/${termine.chantierId}/facture"]`);
+      await ligne.waitFor({ state: "visible", timeout: 15_000 });
+      await ligne.tap();
+      const porte = page.locator('[data-atlas="porte-acomptes"]');
+      await porte.waitFor({ timeout: 15_000 });
+      assert.equal(await porte.getAttribute("aria-expanded"), "true");
+      assert.equal(await notes(page).count(), 0);
+      await page.getByRole("button", { name: "Créer la facture" }).waitFor({ timeout: 5_000 });
+      await page.screenshot({ path: `${CAPTURES}/acomptes-notes-termines-facture.png` });
+    });
+
+    await cas("noté sur la facture à créer, l'acompte du devis y est, puis « Créer la facture » le reprend coché", async () => {
+      await page.locator('[data-atlas="noter-un-acompte"]').tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { timeout: 10_000 });
+      assert.equal(await feuille(page).locator('[data-atlas="acompte-montant"] input').inputValue(), chiffreLisible("360.00"));
+      await feuille(page).locator('[data-atlas="tuile-moyen"][data-moyen="cheque"]').tap();
+      await page.waitForSelector('[data-atlas="feuille-du-moyen"]', { state: "detached", timeout: 15_000 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-atlas="acompte-note"]').length === 1, null, { timeout: 15_000 });
+      assert.equal(await totalDesAcomptes(page), "360,00 €");
+      await page.getByRole("button", { name: "Créer la facture" }).tap();
+      await page.waitForSelector('[data-atlas="reglements-recus"]', { timeout: 30_000 });
+      const recus = page.locator('[data-atlas="reglement-recu"]');
+      assert.equal(await recus.count(), 1, "l'acompte noté sur la facture à créer n'y est pas");
+      assert.match(lisible(await recus.first().innerText()), /Acompte 30 %[\s\S]*360,00 €/);
+      assert.equal(await page.locator('[data-atlas="porte-acomptes"]').count(), 0, "« Les acomptes » reste sur une facture née");
+      assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), "840,00 €");
     });
 
     // ─── La banque, par l'accueil ───────────────────────────────────────────

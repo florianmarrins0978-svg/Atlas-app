@@ -42591,3 +42591,48 @@ solde déjà noté compris**, comme `soldera` après l'envoi : un brouillon sold
 dont une ligne monte s'éteint, et la tuile touchée pour le rallumer note la
 différence (la garde « pas de second solde » jetait sa réponse sans un mot).
 Éteindre retire tous les soldes. Le détail : `docs/lot-acquittee-brouillon.md`.
+
+## §733 : Le quatrième acompte porte son mot, et les acomptes notés ne dépassent pas le devis
+
+Ses réponses du 20 décembre 2026 à la planche
+`appli/soignee/acomptes-termines-et-quatrieme.html` : *« La B »*, *« 2. Oui »*,
+*« 3 les accompte ne doivent pas dépasser le devis ! »*.
+
+**Le nombre d'acomptes d'un devis n'a plus de borne** (`ACOMPTES_MAX` retiré).
+Les trois premiers gardent leur moment (`MOMENTS_ACOMPTE`) ; au-delà, il écrit
+lui-même quand l'acompte est versé (`acompteDemandeSonMot`, `momentEcritLu`,
+60 caractères), et le taux proposé est la moitié du chemin vers 100, arrondie
+au multiple de 5 supérieur (75 donne 90). Le mot vit en base
+(`acomptes_devis.moment`, migration 0239, qui remplace `rang <= 3` par « rang 3
+au plus, ou un mot ») et **n'est lu qu'en un point** : `momentAcompte`, appelé
+par `echeancierDevis`, dont tout lecteur passe. `git grep -n 'echeancierDevis(' -- src`
+en compte 9 appels dans 6 fichiers le 20 décembre 2026 : l'écran du devis et sa
+feuille, les conditions, l'acompte à cocher de la facture (`acomptesACocher`,
+affiché par `ReglementsRecus.tsx`), le PDF du devis que la page du client sert,
+le PDF de la facture, et les acomptes notés comme la banque
+(`promesseDuDevisQuiFaitFoi`). Son mot remonte avec son acompte quand un
+précédent est retiré (`ecrireAcomptes`), et suit la version corrigée
+(`lireAcomptes`). **Sous le total du papier, un libellé se plie dans sa
+colonne** (`document-commun.ts`) : 60 caractères passaient sous le montant, et
+le libellé qu'il écrit à un règlement de facture aussi.
+
+**Un acompte noté avant la facture ne dépasse pas le devis qui fait foi**
+(`refusDeLAcompteNote`, `src/lib/acomptes-facture.ts`) : la règle d'un
+règlement sur une facture (`refusDuReglementRecu`, qui nomme désormais sa
+pièce), sur le total du dernier devis parti. Sans devis parti, rien à quoi
+comparer : la saisie seule. Elle tient à la note, à la correction (la note
+corrigée se compte sans elle-même) et au « oui » de la banque, qui passent tous
+par `noterSurLeChantier` ou `corrigerAcompteDuChantier` et lisent ce qu'ils
+comparent en une fois (`ceQueLaNoteRegarde`). Le montant que « Noter un
+acompte » écrit d'avance suit la même règle (`montantDuProchainAcompte`, par
+`depasseLeReste`) : un acompte du devis qui ne tient plus dans le reste ne se
+propose pas. **Ce qui reste ouvert** : une version du devis envoyée plus basse
+APRÈS des acomptes notés laisse ces notes au-dessus du nouveau total ; la
+facture qui les reprend naît au-delà de son total, et son envoi la refuse
+(`refusDesReglementsAuDelaDuTotal`). La question lui est posée
+(`docs/lot-acomptes-quatrieme-et-plafond.md`).
+
+**« Les acomptes » est aussi sur la facture à créer**, où mène la ligne d'un
+chantier rangé dans Terminés (`ListeTermines.tsx`) : la même pièce
+(`AcomptesDuChantier`), dépliée d'abord, au-dessus de « Créer la facture ». Le
+détail : `docs/lot-acomptes-quatrieme-et-plafond.md`.

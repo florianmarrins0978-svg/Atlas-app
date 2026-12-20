@@ -83,9 +83,13 @@ import LigneMainDoeuvre from "./LigneMainDoeuvre";
 import { mainDoeuvreDeLaLigne, mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
 import ChampUnite from "./ChampUnite";
 import {
+  MOMENT_ECRIT_MAX,
+  REFUS_DU_MOMENT,
+  acompteDemandeSonMot,
   acompteSuivantPropose,
   echeancierDevis,
   momentAcompte,
+  momentEcritLu,
   phrasesAcomptesDuDevis,
   tauxCumuleValide,
   type AcompteDevis,
@@ -669,7 +673,8 @@ export default function DevisCompletClient(props: Props) {
    * 2026.** Sa phrase : *« je n'arrive pas à les remettre »*. Le serveur
    * refusait (devis parti, trois acomptes déjà, 100 % atteint) et l'écran ne
    * disait rien. Le refus s'affiche désormais sous le geste, avec ce qu'il
-   * doit faire.
+   * doit faire. Depuis « La B » (20 décembre 2026), plus de borne au nombre
+   * d'acomptes : au-delà du troisième, c'est son mot qui manque qui se dit.
    */
   const [refusAcompte, setRefusAcompte] = useState<string | null>(null);
 
@@ -688,9 +693,9 @@ export default function DevisCompletClient(props: Props) {
   const annoncer = useArrivee();
   const eclairerSurPlace = useArrivee({ amener: false });
 
-  async function ajouterUnAcompte(taux?: string) {
+  async function ajouterUnAcompte(taux?: string, mot?: string) {
     setRefusAcompte(null);
-    const pose = await aLaSuite(() => ajouterAcompteAction(props.devisId, taux));
+    const pose = await aLaSuite(() => ajouterAcompteAction(props.devisId, taux, mot));
     if (!pose) return;
     if (pose.ok) {
       setAcomptes(pose.acomptes);
@@ -2449,8 +2454,15 @@ export default function DevisCompletClient(props: Props) {
           // **Le moment se LIT, il ne se choisit pas** : il suit le rang en base
           // (`momentAcompte`), et c'est sa correction du 12 septembre, le
           // troisième n'est pas la fin du chantier. Le laisser choisir ici
-          // aurait permis un premier acompte « à mi-parcours ».
-          precision={`Versé ${momentAcompte(acompteAProposer.rang)}`}
+          // aurait permis un premier acompte « à mi-parcours ». **Au-delà du
+          // troisième, il l'écrit** (« La B », 20 décembre 2026) : les trois
+          // moments ne nomment pas un quatrième.
+          precision={acompteDemandeSonMot(acompteAProposer.rang) ? undefined : `Versé ${momentAcompte(acompteAProposer.rang)}`}
+          mot={
+            acompteDemandeSonMot(acompteAProposer.rang)
+              ? { etiquette: "Versé", exemple: "à la pose des fenêtres", lire: momentEcritLu, refus: REFUS_DU_MOMENT, longueur: MOMENT_ECRIT_MAX }
+              : undefined
+          }
           lire={(saisie) => {
             const taux = tauxCumuleValide(saisie);
             if (taux === null || Number(taux) === 0) return { refus: "Écrivez un pourcentage, par exemple 30." };
@@ -2476,9 +2488,9 @@ export default function DevisCompletClient(props: Props) {
           }}
           bouton={() => "Ajouter l’acompte"}
           repere="feuille-acompte"
-          onValider={(taux) => {
+          onValider={(taux, mot) => {
             setFeuille(null);
-            void ajouterUnAcompte(taux);
+            void ajouterUnAcompte(taux, mot ?? undefined);
           }}
           onFermer={() => setFeuille(null)}
         />

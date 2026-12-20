@@ -404,24 +404,39 @@ export function empreinteDesReglements(reglements: readonly ReglementRecu[]): st
 export function refusDuReglementRecu(
   totalTtc: string | number,
   dejaRecus: readonly Pick<ReglementRecu, "montant">[],
-  neuf: { date: string; montant: string }
+  neuf: { date: string; montant: string },
+  /** La pièce dont le total borne ce qui se reçoit : la facture, ou le devis avant elle. */
+  piece: "cette facture" | "le devis" = "cette facture"
 ): string | null {
   const refus = refusDeLaSaisie(neuf);
   if (refus) return refus;
   const lu = montantLu(String(neuf.montant));
   if (lu !== null && depasseLeReste(totalTtc, dejaRecus, lu)) {
-    return `Il ne reste que ${enEuros(netAPayer(totalTtc, dejaRecus))} à recevoir sur cette facture.`;
+    return `Il ne reste que ${enEuros(netAPayer(totalTtc, dejaRecus))} à recevoir sur ${piece}.`;
   }
   return null;
 }
 
 /**
- * Ce qui refuse un règlement quel qu'il soit : un montant illisible, une date
- * absente. Un acompte noté sur son chantier n'a pas encore de facture, donc
- * pas de reste à recevoir (sa demande du 19 décembre 2026, « aucune limite ») :
- * il ne passe que par cette règle-ci.
+ * Ce qu'un acompte noté sur son chantier, avant la facture, doit respecter.
+ *
+ * **Les acomptes ne dépassent pas le devis** : sa réponse du 20 décembre 2026,
+ * *« les accompte ne doivent pas dépasser le devis ! »*. Notés au-delà, la
+ * facture naissait « acquittée », net à payer 0 €, et seul son envoi refusait
+ * (`refusDesReglementsAuDelaDuTotal`). Le total est celui du devis qui fait
+ * foi, la règle celle d'un règlement sur une facture. Sans devis parti, rien
+ * à quoi comparer : la saisie seule.
  */
-export function refusDeLaSaisie(neuf: { date: string; montant: string }): string | null {
+export function refusDeLAcompteNote(
+  totalDuDevis: string | null,
+  dejaNotes: readonly Pick<ReglementRecu, "montant">[],
+  neuf: { date: string; montant: string }
+): string | null {
+  return totalDuDevis === null ? refusDeLaSaisie(neuf) : refusDuReglementRecu(totalDuDevis, dejaNotes, neuf, "le devis");
+}
+
+/** Ce qui refuse un règlement quel qu'il soit : un montant illisible, une date absente. */
+function refusDeLaSaisie(neuf: { date: string; montant: string }): string | null {
   // Lu par la règle d'un montant tapé, celle avec laquelle le dépôt l'écrit
   // (`montantLu`, vague 2 des doublons) : jugé et écrit au même centime.
   if (montantLu(String(neuf.montant ?? "")) === null) return "Le montant reçu doit être un nombre positif.";
@@ -429,7 +444,11 @@ export function refusDeLaSaisie(neuf: { date: string; montant: string }): string
   return null;
 }
 
-/** Plus que ce qui reste à recevoir : la règle du refus, et du rond qui ne se propose plus (`acomptesACocher`). */
-function depasseLeReste(totalTtc: string | number, dejaRecus: readonly Pick<ReglementRecu, "montant">[], montant: string): boolean {
+/**
+ * Plus que ce qui reste à recevoir : la règle du refus, du rond qui ne se
+ * propose plus (`acomptesACocher`), et du montant que « Noter un acompte »
+ * n'écrit plus d'avance (`montantDuProchainAcompte`).
+ */
+export function depasseLeReste(totalTtc: string | number, dejaRecus: readonly Pick<ReglementRecu, "montant">[], montant: string): boolean {
   return new Decimal(montant).greaterThan(netAPayer(totalTtc, dejaRecus));
 }

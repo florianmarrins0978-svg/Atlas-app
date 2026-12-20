@@ -2232,7 +2232,7 @@ export async function complementsDeLaFacture(
     : [];
   const acomptes = f.devisId
     ? await tx
-        .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule })
+        .select({ rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule, moment: acomptesDevis.moment })
         .from(acomptesDevis)
         .where(eq(acomptesDevis.devisId, f.devisId))
         .orderBy(asc(acomptesDevis.rang))

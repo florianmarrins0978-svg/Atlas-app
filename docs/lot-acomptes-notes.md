@@ -19,7 +19,7 @@ jamais passée), et le code de l'un suppose le schéma de l'autre.
 | un libellé qui ne dit pas le moyen | **fait** : « Oui » ouvre les quatre tuiles, rien ne se note avant la tuile | `ReponseVirement.tsx:144` ; e2e « une ligne qui ne dit pas son moyen » |
 | « C'est le chèque noté le 19 décembre sur son chantier ? », « Relié au chèque noté. Il ne compte pas deux fois. » | **fait** : tout règlement noté qui attend sa ligne est une cible, à son montant seulement ; « Oui » s'y relie ; relié, son montant ne se change plus | `acomptesQueLaBanqueAttend`, `questionDuDejaNote`, `confirmerAcompte`, `refusDuMontantApporte` (`paiements-facture.ts:791`) ; e2e « SA PLANCHE » |
 | « C'est l'acompte 30 % du devis de M. Aubert ? », « Noté en chèque le 16 juillet, sur le chantier de M. Aubert. » | **fait** : avant la facture, « Oui » note l'acompte sur son chantier par la même écriture que le planning ; il est dans la liste et le total | `noterAcompteDuDevisDans` puis `noterSurLeChantier` (`paiements-facture.ts:919`), `faitPourLAcompte` ; e2e « noté par la banque, il est au planning » |
-| « Oui aucune limite d'accompte sur un devis ou sur une facture » | **fait pour les acomptes notés** ; **pas fait pour le devis** (son 4e acompte) : son nom et son papier se dessinent d'abord | `paiements_facture_acompte_rang_connu` : `>= 1` (0237) ; `ACOMPTES_MAX` toujours à 3 (`acomptes-devis.ts:54`, refus `devis.ts:642`) |
+| « Oui aucune limite d'accompte sur un devis ou sur une facture » | **fait pour les acomptes notés** ; **pour le devis, fait le 20 décembre (vague 4)** après sa planche (« La B ») : `ACOMPTES_MAX` retiré, le quatrième porte son mot | `paiements_facture_acompte_rang_connu` : `>= 1` (0237) ; `docs/lot-acomptes-quatrieme-et-plafond.md` |
 | Ma TVA compte les acomptes le mois où ils sont reçus | **pas fait, bloqué** : Ma TVA et le dossier du comptable (FEC) lisent la même source ; le traitement au régime des débits se décide avec son comptable | `lireFacturesAvecPaiements` ; `TODO.md` |
 
 ## Ce que la correction a supprimé
@@ -198,8 +198,8 @@ Pas jouée : « pas de batterie ».
 | la batterie (niveau 3), puis `main`, **avec `lot/acompte-decoche`** | lui : son « oui » |
 | **le numéro 0237 pris deux fois** (la nôtre et `claude/upbeat-allen-64a5tk`) : celle qui arrive la seconde sur `main` se renumérote, aucune n'a tourné chez lui ; `test-numeros-migrations` le refuse dans la batterie | la session qui livre |
 | Ma TVA qui compte un acompte le mois où il est reçu, et le FEC avec elle ; et l'arrêt d'un dossier qui attend la facture d'un acompte (un chantier de six mois retient les dossiers de ses mois) | son comptable, puis nous |
-| la place de « Les acomptes » pour un chantier déjà dans « Terminés » | lui, sur une planche |
-| le 4e acompte du devis (son nom, son papier), puis `ACOMPTES_MAX` levé | une planche d'abord, puis lui |
+| la place de « Les acomptes » pour un chantier déjà dans « Terminés » | ~~lui, sur une planche~~ sa réponse du 20 décembre, « 2. Oui » : sur la facture à créer, fait (`docs/lot-acomptes-quatrieme-et-plafond.md`) |
+| le 4e acompte du devis (son nom, son papier), puis `ACOMPTES_MAX` levé | ~~une planche d'abord, puis lui~~ sa réponse du 20 décembre, « La B » : fait (`docs/lot-acomptes-quatrieme-et-plafond.md`) |
 | « Facture acquittée » sur un brouillon écrit encore « virement » d'office (`paiements-facture.ts:1128`) | ~~lui : les tuiles là aussi ?~~ sa réponse du 20 décembre, « met les 4 tuiles ici aussi » : fait (`docs/lot-acquittee-brouillon.md`) |
 | « Virement reçu », catégorie du relevé du comptable, pour une remise de chèque (`couleurs-comptable.ts:31`) | lui |
 | une remise reliée à un règlement d'une **facture** (pas d'un acompte) avec un libellé muet demande le moyen pour rien : la question d'une facture ne sait pas qu'un règlement l'attend | nous, `TODO.md` |

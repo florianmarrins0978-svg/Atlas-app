@@ -14,6 +14,7 @@ import {
   refusDuReglementRecu,
   tamponAcquittee,
   type ReglementRecu,
+  refusDeLAcompteNote,
 } from "../src/lib/acomptes-facture";
 import { lignesConditionsFacture, lireConditions } from "../src/lib/conditions-documents";
 import { echeancierDevis, modeDeReglement } from "../src/lib/acomptes-devis";
@@ -170,6 +171,14 @@ async function main() {
     assert.deepEqual(acomptesACocher(promesse, "1740.78", [{ ...virement, montant: "1300.00" }]).map((a) => a.rang), [2]);
   });
 
+  // « La B » du 20 décembre 2026 : l'acompte à cocher d'un quatrième porte
+  // le mot écrit sur le devis, pas un moment des trois premiers.
+  await cas("le quatrième acompte arrive à cocher avec son mot", () => {
+    const acomptes = [...DEVIS_ACOMPTES, { rang: 3, tauxCumule: "75" }, { rang: 4, tauxCumule: "90", moment: "à la pose des fenêtres" }];
+    const quatrieme = acomptesACocher({ acomptes, totalTtc: "1740.78" }, "1740.78", []).find((a) => a.rang === 4);
+    assert.deepEqual(quatrieme, { rang: 4, nom: "Acompte 90 %", moment: "à la pose des fenêtres", montant: "261.11" });
+  });
+
   await cas("« Règlement reçu » propose ce qui reste, les acomptes décochés mis à part", () => {
     const promesse = { acomptes: DEVIS_ACOMPTES, totalTtc: "1740.78" };
     assert.equal(montantDuReglementRecu("1740.78", [], acomptesACocher(promesse, "1740.78", [])), "870.39");
@@ -217,6 +226,16 @@ async function main() {
     }
     // Et un acompte daté d'AVANT la facture est normal : c'est celui de la signature.
     assert.equal(refusDuReglementRecu("1740.78", [], { date: "2026-09-02", montant: "522,23" }), null);
+  });
+
+  // Sa réponse du 20 décembre 2026 : « les accompte ne doivent pas dépasser le devis ! ».
+  await cas("un acompte noté avant la facture ne dépasse pas le devis ; sans devis parti, seule sa saisie compte", () => {
+    const deja = [{ montant: "1218.55" }];
+    assert.equal(refusDeLAcompteNote("1740.78", deja, { date: "2026-09-14", montant: "522,23" }), null, "le reste exact passe");
+    assert.match(refusDeLAcompteNote("1740.78", deja, { date: "2026-09-14", montant: "522,24" }) ?? "", /^Il ne reste que 522,23\s€ à recevoir sur le devis\.$/);
+    assert.equal(refusDeLAcompteNote("1740.78", [], { date: "2026-09-14", montant: "0" }), "Le montant reçu doit être un nombre positif.");
+    assert.equal(refusDeLAcompteNote(null, deja, { date: "2026-09-14", montant: "99999" }), null);
+    assert.equal(refusDeLAcompteNote(null, [], { date: "", montant: "10" }), "La date du règlement manque, ou n'est pas une date.");
   });
 
   await cas("les conditions de la facture : le mode de règlement, les montants versés, les moyens — pas les pénalités, scellées au pied", () => {

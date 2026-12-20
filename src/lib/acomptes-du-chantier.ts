@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import type { LigneAcompte } from "./acomptes-devis";
+import { depasseLeReste } from "./acomptes-facture";
 
 /**
  * ─── LES ACOMPTES NOTÉS AU FIL DU CHANTIER ──────────────────────────────────
@@ -41,13 +42,22 @@ export function rangDeLAcompteNote(
  * du devis qui n'est pas encore noté. **Une source, pas une supposition**
  * (`CLAUDE.md` §4) : c'est ce que le devis signé annonce. Plus rien à
  * attendre du devis : rien d'écrit, le champ reste vide.
+ *
+ * **Ni un montant que la note refuserait** : les acomptes ne dépassent pas le
+ * devis (sa réponse du 20 décembre 2026). Si les notes d'autres montants ont
+ * déjà pris sa place, il ne s'écrit pas d'avance, comme l'acompte de la
+ * facture qui ne se propose plus à cocher (`acomptesACocher`) : la même règle,
+ * `depasseLeReste`. Sans devis parti (`totalDuDevis` nul), aucun acompte.
  */
 export function montantDuProchainAcompte(
   acomptesDuDevis: readonly AcompteDuDevis[],
-  rangsDejaNotes: ReadonlySet<number>
+  rangsDejaNotes: ReadonlySet<number>,
+  totalDuDevis: string | null,
+  notes: readonly { montant: string }[]
 ): string | null {
   const prochain = [...acomptesDuDevis].sort((a, b) => a.rang - b.rang).find((a) => !rangsDejaNotes.has(a.rang));
-  return prochain?.montant ?? null;
+  if (!prochain || totalDuDevis === null) return null;
+  return depasseLeReste(totalDuDevis, notes, prochain.montant) ? null : prochain.montant;
 }
 
 /**

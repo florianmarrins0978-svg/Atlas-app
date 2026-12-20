@@ -473,7 +473,7 @@ export async function acomptesAttendus(ctx: Ctx): Promise<AcompteARapprocher[]> 
       .from(devis)
       .where(inArray(devis.id, devisIds));
     const lesAcomptes = await tx
-      .select({ id: acomptesDevis.id, devisId: acomptesDevis.devisId, rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule })
+      .select({ id: acomptesDevis.id, devisId: acomptesDevis.devisId, rang: acomptesDevis.rang, tauxCumule: acomptesDevis.tauxCumule, moment: acomptesDevis.moment })
       .from(acomptesDevis)
       .where(inArray(acomptesDevis.devisId, devisIds))
       .orderBy(asc(acomptesDevis.rang));
@@ -506,7 +506,7 @@ export async function acomptesAttendus(ctx: Ctx): Promise<AcompteARapprocher[]> 
       // Un devis parti sans date d'envoi n'a pas de jour avant lequel aucun virement ne peut le payer.
       if (!d?.envoyeLe) continue;
       const acomptes = lesAcomptes.filter((a) => a.devisId === devisId);
-      const promesse = { acomptes: acomptes.map((a) => ({ rang: a.rang, tauxCumule: a.tauxCumule })), totalTtc: d.totalTtc };
+      const promesse = { acomptes: acomptes.map((a) => ({ rang: a.rang, tauxCumule: a.tauxCumule, moment: a.moment })), totalTtc: d.totalTtc };
 
       let totalTtc: string = d.totalTtc;
       const reglements: ReglementPourLaBanque[] = [];
