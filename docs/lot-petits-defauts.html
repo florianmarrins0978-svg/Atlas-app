@@ -135,7 +135,7 @@
 <tr>
 <td>une seule règle d'accord : le pluriel commence à deux (« 1,5 jour »)</td>
 <td>fait : <code>motAccorde</code> et <code>nombreAccorde</code> ; les cinq copies et <code>compteDuContrat</code> passent par elle, et deux copies accordaient « 1,5 jours » (<code>n &gt; 1</code>)</td>
-<td><code>src/lib/accord.ts</code> ; 46 appels (<code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src | grep -v "^src/lib/accord.ts" | wc -l</code>) ; <code>test-accord</code>, dont une garde qui refuse une sixième copie</td>
+<td><code>src/lib/accord.ts</code> ; 44 appels (<code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src | grep -v "^src/lib/accord.ts" | wc -l</code>) ; <code>test-accord</code>, dont une garde qui refuse une sixième copie</td>
 </tr>
 <tr>
 <td>« du 1 au 5 mars » dans les absences (trouvaille 15 de la revue), et le même défaut partout</td>
@@ -273,6 +273,7 @@
 <td><code>src/lib/recherche-client.ts:38</code>, <code>:88</code>, <code>:62</code> (<code>normaliserEnMots</code>, que le mode d'emploi emploie) ; <code>test-premier-du-mois</code> (cas neuf, rouge avant), <code>test-recherche-client</code>, <code>test-recherche-piece</code>, <code>test-mode-emploi</code></td>
 </tr>
 </tbody></table></div>
+<p>| sa décision 2 (« Compte deux jours ») : « 2 à 3 jours » | rien à changer au calcul : le prix comptait déjà le bas, le planning réserve le haut. Le commentaire qui renvoyait la question à sa décision la cite désormais | <code>src/lib/disponibilites.ts</code> (<code>joursDictes</code>) ; <code>test-creneaux</code> (cas neuf : 2 jours au prix, 3 au planning) | | sa décision 3 : une semaine fait 5 jours, « quinze jours » en fait 10, « N jours de travail » en fait N | fait à la racine. La lecture unique de la durée connaît la semaine (<code>JOURS_PAR_SEMAINE</code>, cinq : le calendrier de l'appli travaille du lundi au vendredi, <code>jourOuvre</code>) : « 3 semaines » comptait 0 jour au prix et ne réservait rien, il en compte 15 et réserve trois semaines ; « 2 à 3 semaines », 10 au prix et 15 au planning. « Quinze jours » se résout là où la parole entre (<code>dureeDite</code>) : la sortie du modèle, la lecture mot à mot, la durée que l'assistant propose ; il devient « 2 semaines ». Pas à la relecture : la molette écrit « 15 jours » pour quinze jours de travail, et ses chantiers déjà posés changeraient de durée en silence. « De travail » fait désormais partie de la durée lue mot à mot (il restait en prestation). Dans une fourchette, « 10 à 15 jours » garde ses jours. La consigne du modèle lui demande de recopier la durée avec ses mots. Après la revue : une quinzaine vaut dix jours ; une fourchette se lit quel que soit son lien (« deux ou trois jours » : deux au prix ; « entre 10 et 15 jours » : dix au prix, quinze au planning) ; la case « Durée » du brouillon est une entrée de ses mots | <code>src/lib/disponibilites.ts</code> (<code>JOURS_PAR_SEMAINE</code>, <code>UNITE_DITE</code>, <code>LIEN_DE_FOURCHETTE</code>, <code>DE_TRAVAIL</code>, <code>dureeDite</code>, <code>dureeDictee</code>) ; <code>src/server/orchestrateur/analyse-demande.ts</code> (<code>REGEX_DUREE</code>, <code>dureeTexte</code>) ; <code>src/server/ai/services/extraction-service.ts</code> (la sortie du modèle, la consigne) ; <code>src/app/chantiers/[id]/informations/actions.ts</code> (<code>modifier_duree</code>) ; <code>test-creneaux</code> (cas neuf, rouge avant), <code>test-lecture-dictee</code> (cinq cas neufs par <code>extraire</code> et <code>lireLitteralement</code>, trois rouges avant), <code>test-ia-03-propositions</code> (cas neuf par <code>appliquerPropositionsAction</code>, vu rouge sans la correction de l'action) | | sa décision 4 (« corrigé maintenant ») : les suites qui laissent des salariés | fait : une seule façon de poser l'effectif d'une suite, <code>poserEffectif</code>, qui rend les deux compteurs et chaque ligne de salarié telle qu'elle l'a trouvée (après la revue : toutes, sans liste à déclarer, et sur chaque chemin de sortie). Onze suites y passent : les cinq qui ne rendaient rien, les deux qui rendaient le nombre d'équipes à la place, les trois qui rendaient juste chacune à sa façon (leurs copies retirées), et celle de la poignée | <code>scripts/_effectif-e2e.ts</code> ; les onze suites (« Les inventaires ») ; la passe navigateur des écrans qui dépendent des salariés (« Les chiffres des contrôles ») | | trouvé en corrigeant la décision 4 : <code>test-ligne-planning-e2e</code> cochait le salarié de rang 1 sans le poser, et quatre suites laissaient leurs salariés nommés (Paul, Julien, Antoine, Malik) | corrigé : la ligne du planning pose son salarié ; les noms sont rendus avec l'effectif (<code>nommes</code>). Aucune suite n'attend le nom de repli d'un salarié (`<code>grep -ln "Salarié 1\|Salarié 2\|Équipe A" scripts/*-e2e.ts</code><code> : deux fichiers, des commentaires seulement) | </code>scripts/test-ligne-planning-e2e.ts<code> ; </code>scripts/_effectif-e2e.ts<code> | | trouvé par la passe de ce lot : </code>test-fiche-securite-e2e<code> rouge derrière </code>test-equipes-par-jour-e2e<code> | corrigé à la racine : un chantier se date dans les suites par une seule aide, </code>daterLeChantier<code>, qui efface ses créneaux posés avec la date, comme le retrait du planning de l'appli. Trois suites déplaçaient par sa seule date un chantier qu'elles n'avaient pas créé (</code>fiche-securite<code>, </code>travaux-a-faire<code>, </code>travaux-a-la-main<code>, qui le rendait aussi « Sans date » en lui laissant ses créneaux) ; deux déplacements de </code>test-planning-e2e<code> de même ; six retraits et deux déplacements écrivaient déjà les deux à la main, chacun à sa façon, et passent par l'aide. Rejouée, la paire a montré la seconde moitié : « Huit jours » arrivait bien à aujourd'hui, avec ses huit jours, et la fiche du jour portait six fiches de sécurité où la suite en attendait une. L'aide écrit donc aussi le départ et la durée du bloc quand la suite en dépend (</code>pose<code>) : un chantier d'une journée pour les trois suites qui prennent celui d'une autre, et les deux décors qui les écrivaient à côté (</code>poser-une-date<code>, le voisin du planning) | </code>scripts/_dater-chantier-e2e.ts` ; la paire rouge avant, verte après (« Les chiffres des contrôles ») |</p>
 <h3 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h3>
 <ul>
 <li>L'envoi de la ligne ENTIÈRE à chaque sortie de case du devis (<code>libelle</code>, <code>quantite</code>, <code>prixUnitaire</code>, <code>unite</code> partaient toujours) ; et dans « Reprendre » un prix rappelé, la description et la quantité renvoyées avec lui.</li>
@@ -291,6 +292,8 @@
 <li>Pour ce que l'écran a montré ensuite : le jour redit en précision sous le titre d'une pièce sans numéro ; le « du » laissé en suspens par la loupe.</li>
 <li>Pour la loupe : rien n'est retiré, la normalisation change de forme (NFD devient NFKD) dans les trois fonctions qui comparent ce qu'il tape à ce que l'appli écrit ; aucun repli à côté n'existait à retirer.</li>
 <li>Pour la revue de la décision « 1ᵉʳ » (« La revue indépendante ») : <code>enClair</code> de la TVA en attente ; <code>carreDeLEcheance</code> de l'abonnement et les carrés recomposés de six écrans (<code>carreDuJour</code> des terminés passe par <code>jourEnCarre</code>) ; <code>heure()</code> de la fiche de sécurité, <code>heureDeParis</code> de son PDF, <code>heureDeLAtelier</code> de la banque, et trois heures écrites sur place ; la <code>heureDite</code> et le <code>PARIS</code> de <code>mots-des-dossiers.ts</code> (descendus dans <code>jour.ts</code>) ; la <code>jourEtMois</code> locale de l'accueil ; les trois copies de <code>normaliser</code> « en mots » ; les quarante et une copies de la capitale en tête, dont <code>maj</code>, trois <code>majuscule</code>, trois <code>capitale</code> et deux <code>enPhrase</code> ; le <code>papier</code> de l'arrosage ; <code>droite = droite</code> ; <code>propre</code> et <code>montant</code> de l'attestation fiscale ; les deux noms de fichier écrits à côté de <code>enTetesDeRemise</code> ; le jour que la page de la fiche d'entretien envoyait à <code>ouvrirFicheAction</code> ; les treize façons de trouver Chromium écrites dans des scripts (<code>navigateurPreInstalle</code>, <code>pre()</code>, six chemins <code>chromium-1194</code> en dur, cinq <code>/opt/pw-browsers/chromium</code>) ; le commentaire de <code>test-poignee-ferme-e2e</code> qui disait l'écran des absences « ne dépend d'aucune donnée », faux depuis le 15 août 2026 ; dans <code>_doublons.mjs</code>, les dettes <code>normaliser</code> (3) et <code>jourEtMois</code> (1), et la dette locale <code>normaliser</code> de 6 à 5.</li>
+<li>Pour ses décisions 2, 3 et 4 : le commentaire de <code>joursDictes</code> qui renvoyait la fourchette à « sa décision (TODO) » ; les quatre façons de rendre l'effectif écrites dans les suites (<code>apprentie-ecole</code>, <code>jours-dans-equipe</code>, <code>pas-la-ce-jour</code>, la poignée), remplacées par l'aide ; les deux rendus faux (<code>absence-equipe</code>, <code>reste-equipes</code> remettaient le nombre d'équipes à la place des salariés) ; les noms de salariés que quatre suites laissaient ; le salarié de rang 1 que <code>test-ligne-planning-e2e</code> attendait d'une autre suite. Après leur revue : les trois listes du lien d'une fourchette (<code>dureeDite</code>, <code>dureeDictee</code>, <code>REGEX_DUREE</code>), la liste des unités et celle de « de travail » écrites dans <code>REGEX_DUREE</code> ; le paramètre <code>nommes</code> de l'aide, son type <code>Salarie</code> et sa liste de trois colonnes à rendre ; <code>proposition.dureePrevue &amp;&amp;</code> devant <code>dureeDite</code> (elle lit désormais une durée absente).</li>
+<li>Pour la fiche de sécurité : les cinq déplacements par la seule date d'un chantier qui pouvait porter des créneaux (<code>fiche-securite</code>, <code>travaux-a-faire</code> deux fois, <code>travaux-a-la-main</code> deux fois), trois de <code>test-planning-e2e</code> (le chantier mis en attente, le retour du samedi, le voisin du jour), et les neuf effacements de créneaux écrits à la main avant une date (<code>planning</code> deux fois, <code>devis-expire</code>, <code>poser-a-sa-place</code>, <code>bloquer-sans-devis</code> deux fois, <code>poser-une-date</code> deux fois, <code>deplacer-sur-le-calendrier</code>) ; dans <code>bloquer-sans-devis</code>, les deux boucles de retrait fondues en une ; l'assertion « le décor n'a pas pu poser la date du samedi », que l'aide porte pour tous ; les deux écritures du départ et de la durée faites à côté de la date (<code>poser-une-date</code>, le voisin du planning), que l'aide écrit avec elle.</li>
 </ul>
 <h3 id="fait-autrement-que-demandé-ou-refusé">Fait autrement que demandé, ou refusé</h3>
 <ul>
@@ -299,22 +302,27 @@
 <li><strong>La case des heures reprend sa valeur, en plus de ne plus lire 5.</strong> Vue sur la photo de la feuille : « -5 » restait dans la case une fois quittée, sous la phrase. Sa règle « refusé et pas affiché » vaut pour toute case que rien en base ne tient (<code>HANDOVER.md</code>) : la case passe par <code>useCaseQuiRefuse</code>, dans la feuille comme dans la carte de la dictée, qui la partage. Pendant la frappe, le total de la carte reste celui de la dernière quantité lisible ; quittée sur un refus, la case reprend ce qu'elle portait quand le doigt s'y est posé, et le total la suit. Son bouton est sur l'écran qui la monte (<code>DevisDepuisDictee.tsx</code>) : l'écran passe son <code>useJusquAuGesteSuivant</code> à la case (<code>apresLeRefus</code>), et « Continuer » s'éteint au geste qui la quitte (trouvaille 4).</li>
 <li><strong>Refusé, hors périmètre, puis corrigé à la réouverture</strong> (les lignes du tableau à partir de « sa consigne ») : relire un à un les pluriels écrits en ligne dans <code>src</code> (<code>git grep -nE '\$\{[^}]+\} [a-zà-ü]+s\b' -- src | wc -l</code> : 174 lignes, la plupart accordées par une condition voisine). La revue en a trouvé deux qui écrivaient « 1 … s » dans un cas réel, corrigés : le papier du contrat et l'import d'un tableau d'une ligne. Cette recherche ne voyait pas les pluriels écrits en JSX ; celle-ci les voit, sur un compte de liste (<code>git grep -nE '[^$]\{[^{}]<em>\.length[^{}]</em>\} [a-zà-ü]+s\b' -- 'src/*.tsx'</code> : 12 avant la correction, 11 après). Le même écran d'import en portait encore deux, corrigés (le tableau des points). Trois autres écrans écrivent encore « 1 …s » dans un cas réel, <strong>laissés à sa décision</strong>, hors de sa liste : <code>src/app/paysage/arrosage/DepuisUnDevis.tsx:175</code> (un devis d'une ligne : « 1 lignes lues, 1 reconnues »), <code>src/app/termines/comptable/apercu/ApercuDuDossier.tsx:180</code> (un fichier des écritures d'une ligne : « 1 lignes »), <code>src/app/paysage/arrosage/NourriceEclatee.tsx:90</code> (« pour 1 voies » ; qu'une seule voie y arrive : pas vérifié). Les trois <code>src/app/design/</code> sont des maquettes. Le reste des 174 : pas vérifié.</li>
 <li><strong>Écarté, à sa décision, puis corrigé à la réouverture</strong> : « du 1 au 5 mars » dans les absences (<code>libelleAbsence</code>, <code>TODO.md</code>, « Petit défaut vu en codant la C »). Il ne figurait pas dans la liste qui lui a été donnée, et sa racine est ailleurs : la date s'y écrit par <code>toLocaleDateString</code>, quand <code>src/lib/jour.ts</code> porte la table des mois et le « 1er ». Proposé dans la réponse.</li>
-<li><strong>Gardés, à la réouverture, avec leur raison</strong> : les 118 accords écrits en ligne sur un compte entier (<code>n &gt; 1 ? "s"</code>) sont justes ; les passer par <code>nombreAccorde</code> serait un refactoring qu'il n'a pas demandé. Le prix d'une durée en fourchette suit le bas, le planning réserve le haut, comme avant : le changer est sa décision. <code>pour-mon-comptable.ts</code> et <code>jours-travailles.ts</code> écrivaient « 1ᵉʳ » : laquelle des deux écritures garder était sa décision ; il a choisi « 1ᵉʳ » le 20 décembre (ci-dessus).</li>
+<li><strong>Gardés, à la réouverture, avec leur raison</strong> : les 117 accords écrits en ligne sur un compte entier (<code>n &gt; 1 ? "s"</code>) sont justes ; les passer par <code>nombreAccorde</code> serait un refactoring qu'il n'a pas demandé. Le prix d'une durée en fourchette suit le bas, le planning réserve le haut, comme avant : le changer est sa décision. <code>pour-mon-comptable.ts</code> et <code>jours-travailles.ts</code> écrivaient « 1ᵉʳ » : laquelle des deux écritures garder était sa décision ; il a choisi « 1ᵉʳ » le 20 décembre (ci-dessus).</li>
 <li><strong>Gardé, avec sa raison : le papier écrit « 1er ».</strong> Aucune police embarquée n'a les deux lettres en exposant ; les écrire en petit et surélevées sur le papier demanderait de composer chaque date en deux morceaux, dans chaque document. Les descriptions des outils de l'assistant suivent l'écran (« depuis le 1ᵉʳ janvier »).</li>
 <li><strong>Gardé, avec sa raison : l'export comptable (FEC, en ISO-8859-15) ne reçoit aucune date en lettres</strong> : ses libellés viennent des lignes de banque et des pièces (<code>src/lib/fec-import.ts:211</code>), et <code>dossier-du-comptable.ts</code> n'importe de <code>jour.ts</code> que <code>jourNumerique</code>. Un « 1ᵉʳ » y deviendrait « 1?? ».</li>
 <li><strong>Gardés, avec leur raison, en cherchant les périodes et les dates en chiffres</strong> : « 3 passages du 5 novembre au 26 novembre 2026 » (l'Urssaf, <code>branchement.ts:600</code>), jamais un seul jour (un passage a sa phrase), et que l'Urssaf affiche telle quelle ; son commentaire disait « du 5 au 26 novembre », corrigé sur le code. Le nom des fichiers du dossier en dates ISO (« Dossier justifié du 2026-11-01 au 2026-11-30.pdf ») : un nom qui se range dans l'ordre. « Bilan du 1ᵉʳ janv. 2026 au 31 déc. 2026 » (l'assistant) : un bilan couvre un exercice, jamais un jour. Le carré d'une échéance (<code>carreDeLEcheance</code>) lit <code>MOIS_ABREGES</code> par le mois de son jour : la seule table, le jour écrit seul au-dessus ; <code>moisAbrege</code> rend <code>null</code> sur une date illisible, ce que ce jour (<code>jourIso</code> d'un instant) n'est jamais, et passer par elle demanderait un <code>??</code> qui masque. La fiche d'entretien, gardée ici d'abord au jour du téléphone, prend désormais son jour au serveur, dans le fuseau du patron (<code>ouvrirFicheAction</code>, « La revue de la décision « 1ᵉʳ » »).</li>
 <li><strong>Gardé, après la revue de la réouverture</strong> : le registre de conservation écrit « jusqu'au 2031-12-31 » (<code>src/server/retention.ts:144</code>). Le jour est juste (<code>echeanceConservation</code> le bâtit à minuit en temps universel, <code>src/lib/conservation.ts:20</code>, jamais lu d'un instant) ; seul son format est en chiffres, et c'est un texte stocké en base (<code>conservationMotif</code>) : le changer n'était pas demandé.</li>
 <li><strong>Gardé, avec sa raison</strong> : « 40 m » se lit 40 dans la case d'une quantité (trouvaille 8). Le cas est dans la suite depuis le 1er novembre 2026 (<code>1aaab43b8</code>, « une quantité se tape avec une virgule ») : l'unité tapée derrière une quantité se retire, et « 1/2 » ou « -5 » ne s'en servent pas pour passer (le retrait ne touche que la fin, après le dernier chiffre).</li>
 </ul>
+<ul>
+<li><strong>Sans garde qui lise le texte des suites</strong> : neuf suites datent par une requête un chantier qu'elles viennent de créer, jamais posé, en même temps que le reste de leur décor (les sept de la facture, <code>ligne-planning</code>, <code>planning-memoire</code>), et <code>test-planning-e2e</code> date des chantiers « Sans date », qui n'ont aucun créneau. C'est juste : sans créneau, la date dit tout. Une garde qui interdirait l'écriture de la date refuserait ce code juste, et une qui la permettrait laisserait passer le défaut. Ce qui tient la règle : l'aide, et son commentaire qui dit quand s'en passer.</li>
+</ul>
 <h3 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h3>
 <ul>
 <li>Les achats négatifs déjà enregistrés : lui, depuis l'écran (<code>TODO.md</code>).</li>
-<li>Ses deux décisions de la réouverture qui restent (<code>TODO.md</code>) : une durée dite en fourchette (« 2 à 3 jours »), le prix suit le bas ou le haut ; combien de jours de travail fait « une semaine » (5 ou 6), et ce que veut dire « quinze jours » (10 ou 15). La première, « 1ᵉʳ », est tranchée.</li>
+<li>Ses trois décisions de la réouverture sont tranchées (« 1ᵉʳ », le bas d'une fourchette, la semaine de cinq jours et la quinzaine de dix) et appliquées. Ce que le vrai modèle recopie d'une dictée (« quinze jours » ou déjà « 15 jours ») : pas vérifiable ICI ; lui, <code>npm run verifier:ia</code> sur son espace, puis une dictée « quinze jours » qui doit donner deux semaines.</li>
+<li>« Huit jours », qui se dit souvent pour une semaine : lu huit jours de travail. Lui : une semaine, ou huit (<code>TODO.md</code>, « à lui, 5 »).</li>
+<li>Trois suites prennent encore le dernier chantier créé par une autre (<code>fiche-securite</code>, <code>travaux-a-faire</code>, <code>travaux-a-la-main</code>) et le laissent à aujourd'hui ou « Sans date ». Elles le déplacent désormais en entier ; elles le posent sur une journée, quelle que soit sa durée d'avant. Qu'elles dépendent de l'ordre des suites est leur façon d'éprouver le jeu de démonstration, gardée.</li>
+<li>Les chantiers déjà enregistrés par une dictée « quinze jours » gardent quinze jours : rien ne distingue, en base, la quinzaine dite de quinze jours de travail posés à la molette. Lui : les corriger à la main s'il en voit.</li>
 <li>L'affichage de « ᵉʳ » sur son téléphone : les polices de l'appli ne l'ont pas, le téléphone prend la sienne. Vu ici sur Chromium ; sur son iPhone, pas vérifiable ICI. Lui : un regard sur Réglages, Mon année (« Du 1ᵉʳ au … »).</li>
 <li>Les homonymes (<code>moisDuJour</code> quatre fois, <code>enChiffres</code> de <code>MonAnnee.tsx</code> qui écrit des euros, <code>jourIso(annee, mois, jour)</code> de <code>periode-tva.ts</code> et de <code>trimestre.ts</code>, <code>jourCourt</code> trois fois ; <code>moisAbrege</code> n'en est plus un, sa copie d'<code>abonnements.ts</code> est retirée) : dans la dette de <code>scripts/_doublons.mjs</code>, pour le lot des homonymes à renommer (<code>TODO.md</code>) ; ils ne font pas le même calcul, sauf <code>moisDuJour</code> de <code>jours-travailles.ts</code> et de <code>tri-clients.ts</code>, deux découpes de « AAAA-MM » (la seconde refuse ce qui n'est pas une date). Les fondre demande d'abord de les renommer : ce lot vient dans l'ordre que <code>TODO.md</code> lui a fait choisir.</li>
 <li>Pendant la bascule, le code de <code>main</code> d'avant ce lot verrait un total négatif refusé par la base en erreur, au lieu de l'enregistrer : son espace applique la migration au même allumage que le code, la fenêtre est celle d'un redémarrage.</li>
-<li>Sept suites laissent un ou deux salariés derrière elles (« Les inventaires ») : cinq ne rendent rien, deux rendent le nombre d'équipes à la place. Les corriger change ce que voient les suites jouées après elles dans la batterie, et peut faire rougir celles qui en dépendent sans le dire : un lot à part, avec sa batterie (<code>TODO.md</code>). Lui : maintenant, ou après celle-ci.</li>
-<li>La seconde batterie entière, après la correction de l'écran Prix et sa décision « 1ᵉʳ » : lui, son « oui » (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage au niveau 3).</li>
+<li>La seconde batterie entière, après la correction de l'écran Prix et ses décisions : lui, son « oui » ; le 20 décembre, il a dit « Ne lance pas de batterie » (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage au niveau 3). Rien de ce lot n'est donc sur <code>main</code>.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -324,6 +332,8 @@
 <blockquote>Ça doit être une règles ça ! Rajoute la !</blockquote>
 <p>Puis, à la première de ses trois questions (« 1er » ou « 1ᵉʳ ») :</p>
 <blockquote>1 le 2eme</blockquote>
+<p>Puis, aux trois autres (le prix d'une fourchette, la semaine et la quinzaine, les suites qui laissent des salariés) :</p>
+<blockquote>Compte deux jours Une semaine c 5 jours et 15 jour ( 2 semaines ) c'est 10 jours Mais si il dit 10 jours de travail c'est 10 jours 4 corrigé maintenant Ne lance pas de batterie</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -409,12 +419,12 @@
 <tr>
 <td>copies de l'accord</td>
 <td><code>git grep -nE 'const pluriel = \(n: number' -- src | wc -l</code></td>
-<td>5 sur <code>eb2d1159a</code>, 0 après ; 46 appels de la règle (<code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src | grep -v "^src/lib/accord.ts" | wc -l</code>)</td>
+<td>5 sur <code>eb2d1159a</code>, 0 après ; 44 appels de la règle (<code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src | grep -v "^src/lib/accord.ts" | wc -l</code>)</td>
 </tr>
 <tr>
 <td>accords écrits en ligne</td>
 <td><code>git grep -nE '&gt; ?1 \? "[a-z]*"' -- src ':!src/app/design' | wc -l</code></td>
-<td>126 sur <code>eb2d1159a</code>, 118 après, justes (<code>n &gt; 1</code> sur un compte entier)</td>
+<td>126 sur <code>eb2d1159a</code>, 117 après, justes (<code>n &gt; 1</code> sur un compte entier)</td>
 </tr>
 <tr>
 <td>tables de nombres dits en lettres</td>
@@ -479,7 +489,7 @@
 <tr>
 <td>à sa décision « 1ᵉʳ » : copies du rang</td>
 <td><code>git grep -nP '===\s<em>[01]\s</em>\?\s*"(1er|1ᵉʳ|er|ᵉʳ)"' -- src ':!src/app/design' | wc -l</code></td>
-<td>5 sur <code>0fa1a17ab</code>, 1 après (<code>jour.ts</code>)</td>
+<td>5 sur <code>0fa1a17ab</code>, 0 après : <code>rangEcrit</code> (<code>jour.ts</code>) écrit le rang sans ce motif</td>
 </tr>
 <tr>
 <td>« 1er » dans un texte du code, commentaires exceptés</td>
@@ -566,6 +576,56 @@
 <td>le graphe des imports sur `<code>{ git diff --name-only HEAD; git ls-files -o --exclude-standard; } | grep -E '^(src|scripts)/'</code><code> (171 fichiers, tout ce qui a changé depuis </code>0fa1a17ab`), plus les suites changées</td>
 <td>561 : 223 sans base (<code>test-navigateur</code> en plus), 227 avec base, 111 au navigateur</td>
 </tr>
+<tr>
+<td>ses décisions 2 et 3 : où ses mots entrent une durée</td>
+<td>`<code>grep -rn "dureeDite(" src | grep -v "export function"</code>`</td>
+<td>4 : la sortie du modèle (<code>extraction-service.ts:317</code>), la lecture mot à mot (<code>analyse-demande.ts:192</code>), la case « Durée » du brouillon (<code>informations/actions.ts:239</code>, trouvée par la revue), la durée que l'assistant propose (<code>informations/actions.ts:478</code>). La molette n'y passe pas : elle écrit « N jours » pour N jours de travail</td>
+</tr>
+<tr>
+<td>ses décisions 2 et 3 : qui lit une durée</td>
+<td>`<code>grep -rln "dureeDictee|joursDictes|dureeEnDemiJournees|dureeDite|UNITE_DITE|LIEN_DE_FOURCHETTE" src | wc -l</code>`</td>
+<td>13 fichiers, tous par <code>disponibilites.ts</code> ; l'unité, le lien d'une fourchette et « de travail » ne s'écrivent qu'à un endroit, repris par la lecture mot à mot (`<code>grep -rln "UNITE_DITE|LIEN_DE_FOURCHETTE|DE_TRAVAIL" src</code>` : 2 fichiers)</td>
+</tr>
+<tr>
+<td>suites sans navigateur qui lisent la durée ou la dictée</td>
+<td>`<code>grep -lE "lib/disponibilites|orchestrateur/analyse-demande|services/extraction-service|informations/actions|lecture-litterale|proposition-builder|chiffrage/(service|proposition-prix|main-oeuvre-choisie)|devis-depuis-dictee|brouillon-service" scripts/*.ts | grep -v -- "-e2e" | grep -v "/_"</code>`</td>
+<td>74</td>
+</tr>
+<tr>
+<td>sa décision 4 : suites qui posent l'effectif par l'aide</td>
+<td>`<code>grep -l "poserEffectif" scripts/test-*.ts | wc -l</code>`</td>
+<td>11</td>
+</tr>
+<tr>
+<td>sa décision 4 : ce qui écrit encore l'effectif à la main</td>
+<td>`<code>grep -n "UPDATE entreprises SET nombre_" scripts/*.ts</code>`</td>
+<td>3 : l'aide elle-même (<code>_effectif-e2e.ts:93</code>), et deux étapes « aucun salarié » au milieu d'une suite, voulues (<code>jours-dans-equipe:112</code>, <code>pas-la-ce-jour:343</code>), rendues par l'aide à la fin</td>
+</tr>
+<tr>
+<td>sa décision 4 : suites qui écrivent des salariés (nom ou ligne)</td>
+<td>`<code>grep -ln "INSERT INTO equipes|nommerEquipe" scripts/*-e2e.ts</code>`</td>
+<td>7, toutes par l'aide, qui rend chaque ligne trouvée sans liste à déclarer ; et celles qui en créent par l'appli (une absence notée) : <code>absence-equipe</code>, <code>pas-la-ce-jour</code>, par l'aide aussi. Les quatre qui ouvrent l'écran Équipe sans l'aide n'écrivent aucun salarié (<code>acces-salarie</code>, <code>essai</code>, <code>nouveau-compte</code>, <code>roles-facturation</code>)</td>
+</tr>
+<tr>
+<td>sa décision 4 : suites navigateur des écrans qui dépendent des salariés</td>
+<td>`<code>{ grep -lE "/planning|/reglages/equipe|/reglages/organigramme|/termines/comptable|/export|data-atlas=\"equipe\"|equipes_du_chantier|nombre_salaries|nombre_equipes" scripts/<em>-e2e.ts; grep -l "poserEffectif" scripts/</em>-e2e.ts; } | sort -u | wc -l</code>`</td>
+<td>72, dont l'aide : 71 suites ; la seconde passe y ajoute les deux qui lisent une durée à l'écran (<code>test-informations-e2e</code>, <code>test-brouillon-e2e</code>, trouvées par la revue) : 73</td>
+</tr>
+<tr>
+<td>la fiche de sécurité : scripts qui datent un chantier par une requête</td>
+<td>`<code>grep -lzE "UPDATE chantiers[[:space:]]+SET[^\</code>\"]<em>date_planifiee" scripts/</em>.ts scripts/*.mts``</td>
+<td>21 avant : 3 scripts de capture (hors des suites, non joués, laissés), 9 suites qui datent un chantier neuf dans la requête de leur décor, 3 qui déplaçaient un chantier qu'elles n'avaient pas créé, 5 qui effaçaient ses créneaux à la main avant, <code>test-planning-e2e</code> (huit écritures). 15 après : l'aide, les 3 captures, les 9 suites au chantier neuf, <code>deplacer-sur-le-calendrier</code> (une pose aux créneaux choisis, écrits avec elle) et <code>test-planning-e2e</code> (trois écritures sur des chantiers « Sans date », sans créneau)</td>
+</tr>
+<tr>
+<td>la fiche de sécurité : suites qui datent par l'aide</td>
+<td>`<code>grep -l "daterLeChantier" scripts/test-*.ts | wc -l</code>`</td>
+<td>9</td>
+</tr>
+<tr>
+<td>la fiche de sécurité : effacements de créneaux écrits à la main</td>
+<td>`<code>grep -n "DELETE FROM creneaux_chantier" scripts/*.ts | grep -v _dater</code>`</td>
+<td>11 avant, 2 après : une demi-journée retirée pour un décor (<code>bloquer-sans-devis</code>), et la pose aux créneaux choisis (<code>deplacer-sur-le-calendrier</code>)</td>
+</tr>
 </tbody></table></div>
 <p>Les 45 suites navigateur rejouées à part : le devis (<code>devis-a-la-main</code>, <code>devis-complet</code>, <code>ligne-ouverte-devis</code>, <code>devis-ouvert-suit-la-base</code>, <code>prix-du-devis-survit</code>, <code>ligne-perdue-par-chaque-porte</code>, <code>saisie-ne-retire-pas-la-ligne</code>, <code>detail-sous-la-ligne</code>, <code>devis-qui-tarde</code>, <code>lecons-prix</code>, <code>reduction-devis</code>, <code>devis-tva-et-main-d-oeuvre</code>, <code>glisser-une-ligne</code>, <code>devis-facture-a-l-encre</code>, <code>montants-tapes</code>, <code>calcul-prix</code>, <code>lier-en-forfait</code>, <code>devis-refus-a-chiffrer</code>, <code>geste-muet-page-vieillie</code>, <code>dicter-dans-le-devis</code>, <code>tva-multiple</code>) ; la facture (<code>ligne-ouverte-facture</code>, <code>corriger-la-facture</code>, <code>ajouts-de-la-facture</code>, <code>facture-sans-devis</code>, <code>lier-en-forfait-facture</code>, <code>glisser-ligne-facture</code>, <code>case-du-prix-pleine</code>, <code>facture-retour-apres-pdf</code>) ; le contrat (<code>contrat-quitte</code>) ; le ticket (<code>coins-du-ticket</code>, <code>tva-calculette</code>, <code>autoliquidation</code>, <code>tva-non-recuperable</code>, <code>achat-hors-periode</code>, <code>tva-seule-garde-ses-lignes</code>, <code>tva-au-paiement</code>) ; l'écran Prix (<code>prix</code>, <code>case-du-prix</code>) ; la main d'œuvre (<code>feuille-main-oeuvre</code>, <code>mo-dictee-partenaire</code>, <code>main-oeuvre-sur-une-ligne</code>, <code>main-oeuvre-barre</code>) ; le lot (<code>petits-defauts</code>, <code>prix-negatif-partout</code>). Toutes avec le suffixe <code>-e2e</code>.</p>
 <p>Les 257 suites qui ouvrent un écran touché depuis <code>eb2d1159a</code> :</p>
@@ -649,8 +709,8 @@
 </tr>
 <tr>
 <td>à la réouverture, l'accord par <code>nombreAccorde</code> (<code>src/lib/accord.ts</code>)</td>
-<td><code>git grep -nE '&gt; ?1 \? "[a-z]*"' -- src ':!src/app/design' | wc -l</code> : 118 accords en ligne sur un compte entier, justes ; les « 1 …s » d'un compte qui peut valoir 1,5 sont passés par la règle</td>
-<td><code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src | grep -v "^src/lib/accord.ts" | wc -l</code> : 46</td>
+<td><code>git grep -nE '&gt; ?1 \? "[a-z]*"' -- src ':!src/app/design' | wc -l</code> : 117 accords en ligne sur un compte entier, justes ; les « 1 …s » d'un compte qui peut valoir 1,5 sont passés par la règle</td>
+<td><code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src | grep -v "^src/lib/accord.ts" | wc -l</code> : 44</td>
 <td><code>test-accord</code>, <code>test-contrats-entretien</code>, <code>test-contrat-signe-pdf</code>, <code>test-termines-par-mois</code>, <code>test-ajouts-dictes-db</code>, <code>test-main-oeuvre-dictee-db</code>, <code>test-importer-pieces-e2e</code>, et les 237 suites base</td>
 </tr>
 <tr>
@@ -857,6 +917,42 @@
 <td>une suite, appelée par personne ; ce qu'elle rend (`<code>psql … -c "select nombre_salaries …"</code>` après elle : 0, la valeur de l'amorçage) protège celles qui la suivent</td>
 <td><code>test-poignee-ferme-e2e</code> seule après l'amorçage : rouge avant (4 échecs), <code>1/1 suites réussies</code> deux fois après</td>
 </tr>
+<tr>
+<td>la semaine dans la lecture unique d'une durée (<code>JOURS_PAR_SEMAINE</code>, <code>UNITE_DITE</code>, <code>disponibilites.ts</code>)</td>
+<td>`<code>git grep -nE "semaines?" -- src/lib src/server | grep -iE "duree|jours"</code><code> : aucune autre lecture d'une durée en semaines ; </code>jourOuvre<code> (</code>jours-d-ecole.ts:86`) fixe déjà cinq jours ouvrés par semaine</td>
+<td>les 10 fichiers qui lisent une durée (« Les inventaires ») : le prix (<code>chiffrage/service.ts</code>, <code>proposition-prix.ts</code>, <code>main-oeuvre-choisie.ts</code>), la pose et l'envoi (<code>chantiers.ts</code>, <code>dates-du-mois.ts</code>, <code>envois-devis.ts</code>, <code>preparation-envoi.ts</code>, <code>devis.ts</code>), l'écran des informations</td>
+<td>les 74 suites sans navigateur qui lisent la durée ou la dictée : 74/74 ; <code>test-creneaux</code> relit « N jours » à l'identique pour N de 1 à 400 (la molette)</td>
+</tr>
+<tr>
+<td>« quinze jours » se résout là où ses mots entrent (<code>dureeDite</code>)</td>
+<td>les quatre entrées, `<code>grep -rn "dureeDite(" src</code><code> et ce qui écrit la durée, </code><code>git grep -n dureePrevue -- src</code>` (« Les inventaires ») ; la molette écrit « 15 jours » pour quinze jours de travail, et une relecture changerait ses chantiers déjà posés : rien d'autre ne la résout</td>
+<td>la sortie du modèle (<code>extraction-service.ts:317</code>), la lecture mot à mot (<code>analyse-demande.ts:192</code>) et ce qui la lit (<code>lecture-litterale.ts:102</code>, <code>proposition-builder.ts:50</code> : l'assistant annonce « Modifier la durée : 2 semaines »), la case « Durée » du brouillon et l'assistant (<code>informations/actions.ts</code>)</td>
+<td><code>test-lecture-dictee</code> (par <code>extraire</code> et <code>lireLitteralement</code>), <code>test-ia-03-propositions</code> (par <code>appliquerPropositionsAction</code>, vu rouge sans la correction de l'action ; par <code>enregistrerBrouillonAction</code> puis <code>confirmerBrouillonAction</code>, vu rouge avant) ; le vrai modèle : pas vérifiable ICI</td>
+</tr>
+<tr>
+<td><code>REGEX_DUREE</code> reprend l'unité, le lien d'une fourchette et « de travail » de <code>disponibilites.ts</code>, accepte « entre », et la découpe ne coupe plus le « et » d'une durée (<code>sansCoupure</code>, <code>analyse-demande.ts</code>)</td>
+<td>« de travail » restait en prestation ; « entre 10 et 15 jours » laissait « entre 10 » en prestation (vus rouges dans <code>test-lecture-dictee</code>) ; aucune autre lecture mot à mot de la durée</td>
+<td><code>lireLitteralement</code>, <code>proposition-builder</code> et la dictée du devis</td>
+<td><code>test-lecture-dictee</code>, <code>test-analyse-dictee</code> (son invariant : rien de dicté ne se perd), les suites sans navigateur de la durée, <code>test-devis-depuis-dictee-e2e</code> et <code>test-brouillon-e2e</code> (seconde passe)</td>
+</tr>
+<tr>
+<td>la consigne du modèle : recopier la durée avec ses mots (<code>extraction-service.ts</code>)</td>
+<td>la seule consigne qui demande <code>dureePrevue</code></td>
+<td>l'extraction d'une dictée (`<code>grep -rn "from \"./extraction-service\"|services/extraction-service" src</code>`)</td>
+<td>les suites de l'extraction avec un fournisseur qui répond (74/74) ; ce que le vrai modèle en fait : pas vérifiable ICI (<code>npm run verifier:ia</code> chez lui)</td>
+</tr>
+<tr>
+<td><code>poserEffectif</code> (<code>scripts/_effectif-e2e.ts</code>) rend les compteurs et chaque ligne de salarié, toutes colonnes ; celles nées pendant la suite repartent</td>
+<td>`<code>grep -n "UPDATE entreprises SET nombre_" scripts/<em>.ts</code><code>, </code><code>grep -ln "INSERT INTO equipes|nommerEquipe" scripts/</em>-e2e.ts</code><code> et </code><code>git grep -n "insert(equipes)" -- src/server</code>` : les 10 suites qui posaient deux salariés, la poignée, les 7 qui écrivent des salariés, et les 2 où l'appli en crée (« Les inventaires »)</td>
+<td>`<code>grep -l poserEffectif scripts/test-*.ts</code>` : les 11 suites qui l'appellent ; les 73 suites navigateur des écrans qui dépendent des salariés ou d'une durée, jouées après elles</td>
+<td><code>npm run test:e2e -- --seulement</code> sur les 73 (<code>bash passe2.sh</code>), avec ce qui reste de salariés à la démonstration après chaque groupe (« Les chiffres des contrôles »)</td>
+</tr>
+<tr>
+<td><code>daterLeChantier</code> (<code>scripts/_dater-chantier-e2e.ts</code>) : la date et les créneaux posés écrits ensemble, dans neuf suites</td>
+<td>`<code>grep -lzE "UPDATE chantiers[[:space:]]+SET[^</code>\"]<em>date_planifiee" scripts/</em>.ts scripts/<em>.mts`<code> : 15 après, et ce qui reste date un chantier neuf ou « Sans date », sans créneau ; </code><code>grep -n "DELETE FROM creneaux_chantier" scripts/</em>.ts | grep -v _dater</code>` : 2, une demi-journée retirée et la pose aux créneaux choisis (« Les inventaires »)</td>
+<td>`<code>grep -l daterLeChantier scripts/test-*.ts</code><code> : les neuf suites, et </code>test-equipes-par-jour-e2e` qui laisse « Huit jours » posé</td>
+<td><code>npm run test:e2e -- --seulement "test-equipes-par-jour-e2e,test-fiche-securite-e2e,test-travaux-a-faire-e2e,test-travaux-a-la-main-e2e"</code> <code>4/4</code> ; <code>--seulement "test-planning-e2e,test-poser-une-date-e2e"</code> <code>2/2</code> ; les six du retrait (<code>devis-expire</code>, <code>poser-a-sa-place</code>, <code>bloquer-sans-devis</code>, <code>deplacer-sur-le-calendrier</code>, <code>planning</code>, <code>poser-une-date</code>) <code>6/6</code>, avant la forme du bloc, qui ne touche parmi elles que les deux rejouées <code>2/2</code> ; la paire <code>test-equipes-par-jour-e2e,test-fiche-securite-e2e</code> <code>2/2</code>, après les quatre qui la contiennent (« Les chiffres des contrôles »)</td>
+</tr>
 </tbody></table></div>
 <h2 id="les-chiffres-des-contrôles">Les chiffres des contrôles</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -882,6 +978,9 @@
 </ul>
 <ul>
 <li><strong>Après la revue de la décision « 1ᵉʳ »</strong>, sur les 561 suites de son graphe (« Les inventaires ») : - sans base : les 222 (<code>ok=222 ko=0</code>) ; après la fiche d'entretien et les treize scripts, les suites qui les lisent : <code>test-navigateur</code> (son cas neuf vu rouge sur une copie d'avant), <code>test-motif-avoir-lisible</code> et <code>test-dessin-glisser-zone-lue</code> (par <code>tsx</code>), <code>test-mode-emploi</code> (39/39), <code>test-acces-roles</code>, <code>test-premier-du-mois</code>, <code>test-pas-de-code-mort</code>, toutes vertes ; - avec base : les 227, joués après la dernière correction (<code>ok=227 ko=0</code>) ; - au navigateur, les 64 suites des écrans touchés absentes des 111 : <code>33/33</code> et <code>30/31 suites réussies</code> ; la rouge, <code>test-poignee-ferme-e2e</code> (« waiting for locator('text=+ Noter une absence') »), corrigée puis <code>1/1 suites réussies</code> deux fois, seule après l'amorçage ; - au navigateur : les 111 en trois groupes, <code>35/36</code>, <code>36/36</code> et <code>37/37 suites réussies</code> (le lanceur ne joue pas les deux suites autonomes, jouées par <code>tsx</code> ci-dessus). Le rouge, <code>test-devis-qui-tarde-e2e</code> (« une carte ne peut pas se reposer à moitié coupée »), est celui de la charge, déjà vu à la passe de la décision. Après la fiche : <code>test-fiche-entretien-e2e</code> et <code>test-fiche-chantier-e2e</code>, <code>2/2 suites réussies</code> ; <code>test-devis-qui-tarde-e2e</code> seule, <code>1/1 suites réussies</code> deux fois ; - les gardes, après la dernière correction : <code>npx tsc --noEmit</code> 0 erreur ; le lint des 336 fichiers <code>.ts</code> et <code>.tsx</code> du lot (335, puis la suite de la poignée) et des dix <code>.mts</code> et <code>.mjs</code> touchés, 0 erreur ; <code>test-pas-de-doublon</code> (« Aucun doublon neuf », 46 noms exportés en double, 45 copiés en local), <code>test-pas-de-pansement</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> verts.</li>
+</ul>
+<ul>
+<li><strong>Ses décisions 2, 3 et 4, puis leur revue</strong> : - rouge d'abord : <code>test-creneaux</code> (les semaines, les fourchettes « deux ou trois jours » et « entre 10 et 15 jours », la quinzaine, <code>dureeDite</code>), <code>test-lecture-dictee</code> (« entre 10 et 15 jours », « deux ou trois jours », « une quinzaine de jours »), <code>test-ia-03-propositions</code> (« 15 jours » tapé dans le brouillon s'enregistrait 15 jours), chacun vu rouge avant sa correction, vert après ; <code>test-ia-03-propositions</code> 10/10 ; - sans navigateur, les 74 suites qui lisent la durée ou la dictée (« Les inventaires ») : <code>ok=74 ko=0</code> ; - au navigateur, première passe, 71 suites des écrans qui dépendent des salariés et de la durée : <code>34/35</code> et <code>36/36 suites réussies</code>. La rouge, <code>test-fiche-securite-e2e</code>, attendait vingt secondes la ligne « Huit jours » ; - seconde passe, après la revue (73 suites, <code>test-informations-e2e</code> et <code>test-brouillon-e2e</code> ajoutées) : la fiche seule <code>1/1</code>, derrière <code>test-equipes-par-jour-e2e</code> <code>1/2</code> (le défaut, reproduit) ; les deux groupes <code>36/37</code> (la fiche, même cause) et <code>36/36 suites réussies</code>. Après chaque groupe, la démonstration compte 1 équipe, 0 salarié, 0 ligne de salarié (<code>equipes=1 salaries=0 lignes=0</code>) ; - la fiche de sécurité, après l'aide : un premier essai tout rouge, par mon script de passe qui ne chargeait pas l'environnement de l'atelier (le serveur sans <code>AUTH_SECRET</code>, lu dans son journal), rejoué avec lui. Puis <code>2/4</code> : « Huit jours » arrivait bien à aujourd'hui, et la fiche du jour portait ses six jours (six fiches de sécurité, six « Travaux à faire » où les suites en attendaient un) ; les six suites du retrait <code>6/6</code>. Après la forme du bloc (<code>pose</code>) : <code>equipes-par-jour</code>, <code>fiche-securite</code>, <code>travaux-a-faire</code>, <code>travaux-a-la-main</code> <code>4/4</code> ; <code>planning</code> et <code>poser-une-date</code> <code>2/2</code> ; la fiche seule <code>1/1</code> ; la paire <code>2/2</code>, son second vert ; à chaque fois <code>equipes=1 salaries=0 lignes=0</code> ; - <code>test-travaux-a-la-main-e2e</code>, derrière <code>test-equipes-par-jour-e2e</code>, rejouée pour son second vert : <code>2/2</code> ; - <code>npx tsc --noEmit</code> 0 erreur après la durée, après l'effectif, après l'aide, après la forme du bloc ; - les gardes, après la dernière correction : le lint des 351 fichiers du lot, 0 erreur, 11 avertissements, tous antérieurs au lot (le seul dans un fichier touché, <code>Page</code> importé sans servir dans <code>test-bloquer-sans-devis-e2e.ts:3</code>, l'est déjà au point de départ `<code>git merge-base HEAD origin/main</code><code>, laissé hors périmètre) ; </code>test-pas-de-doublon<code> (« Aucun doublon neuf »), </code>test-pas-de-pansement<code>, </code>test-pas-de-code-mort<code>, </code>test-couches<code>, </code>test-aucun-tiret<code>, </code>node scripts/verifier-memoire.mjs<code> (8 fichiers), </code>test-todo-sans-titre-menteur` : verts ; - aucune batterie : sa consigne du 20 décembre, « Ne lance pas de batterie ».</li>
 </ul>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -1049,6 +1148,28 @@
 <tr>
 <td>les clients du comptable connecté</td>
 <td>pas regardé à la main : il faut une session de comptable et un dossier arrêté. <code>test-acces-comptable-e2e</code> s'y connecte et l'ouvre, vert dans la passe des 111</td>
+</tr>
+</tbody></table></div>
+<p>Après la revue de ses décisions 2, 3 et 4 (trouvaille 8), sur le serveur bâti (<code>next start</code>, base <code>atlas_test</code>, le compte de démonstration, 390 × 844), le 20 décembre, par son geste : un chantier neuf, la dictée « Taille de la haie du fond, quinze jours, deux hommes » posée comme le fait l'écran Note vocale, puis « Générer le brouillon ». Aucune panne (ni erreur de page, ni réponse 500).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran et geste</th>
+<th>Ce que l'image ou le texte de l'écran montre</th>
+</tr></thead><tbody>
+<tr>
+<td>le brouillon généré</td>
+<td>« Durée » : « 2 semaines » (photographié)</td>
+</tr>
+<tr>
+<td>« 15 jours » tapé dans la case, quittée, la page rechargée</td>
+<td>« 2 semaines » (photographié)</td>
+</tr>
+<tr>
+<td>« 15 jours de travail » tapé, quitté, la page rechargée</td>
+<td>« 15 jours de travail »</td>
+</tr>
+<tr>
+<td>« 15 jours » tapé, puis « Confirmer et ajouter au chantier »</td>
+<td>en base, <code>duree_prevue</code> « 2 semaines » ; l'écran Informations, « Ce chantier prend » : « 10 jours » (photographié)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
@@ -1311,11 +1432,76 @@
 <td>mesuré (<code>composerMessageClient</code> et <code>composerMessageAccord</code>, chaque caractère comparé à l'alphabet GSM 03.38) : un 5 du mois, aucun caractère hors de l'alphabet ; un 1ᵉʳ, « ᵉ » et « ʳ ». Ce jour-là, le SMS part en morceaux de 70 caractères au lieu de 160. Sans effet avec un forfait SMS illimité, ni d'un iPhone à un iPhone (iMessage) ; à lui dire (<code>TODO.md</code>)</td>
 </tr>
 </tbody></table></div>
+<h3 id="la-revue-de-ses-décisions-2-3-et-4">La revue de ses décisions 2, 3 et 4</h3>
+<p>Le même skill, un troisième agent, en lecture seule, après que ses réponses du 20 décembre ont été appliquées. Onze trouvailles, chacune relue dans le code : neuf corrigées, une jouée (la fiche de sécurité), une posée à lui (« huit jours »).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>la mémoire du dépôt (<code>node scripts/verifier-memoire.mjs</code>)</td>
+<td>1. <code>ARCHITECTURE.md</code> citait <code>informations/actions.ts</code>, un chemin qui n'existe pas : le contrôle de la mémoire était rouge</td>
+<td>corrigé : le chemin entier ; <code>node scripts/verifier-memoire.mjs</code> est vert (8 fichiers)</td>
+</tr>
+<tr>
+<td>d'autres façons de dire une durée (`<code>git grep -n -i quinzaine -- src</code>`)</td>
+<td>2. « une quinzaine (de jours) » ne se lisait nulle part : ni prix, ni planning, et la consigne au modèle lui demande de la recopier</td>
+<td>corrigé, rouge d'abord (<code>test-creneaux</code>, <code>test-lecture-dictee</code>) : la quinzaine est une unité de <code>UNITE_DITE</code>, dix jours (<code>joursParUnite</code>) ; elle se lit à la relecture, aucune molette ne l'écrivant</td>
+</tr>
+<tr>
+<td>le lien d'une fourchette, écrit trois fois (<code>disponibilites.ts:675</code>, <code>:726</code>, <code>analyse-demande.ts:64</code>, lus avant la correction)</td>
+<td>3. trois listes différentes (<code>dureeDite</code>, <code>dureeDictee</code>, <code>REGEX_DUREE</code>) : « deux ou trois jours » comptait trois jours au prix ; « entre 10 et 15 jours » devenait « 15 jours » à la lecture mot à mot, puis « 2 semaines », et le planning réservait dix jours au lieu de quinze</td>
+<td>corrigé à la racine, rouge d'abord : un seul lien (<code>LIEN_DE_FOURCHETTE</code>), une seule unité (<code>UNITE_DITE</code>), un seul « de travail » (<code>DE_TRAVAIL</code>), dans <code>disponibilites.ts</code> ; <code>REGEX_DUREE</code> les reprend et accepte « entre » ; la découpe de la dictée ne coupe plus le « et » d'une durée (<code>sansCoupure</code>), sans quoi « entre 10 » restait en prestation</td>
+</tr>
+<tr>
+<td>ce qui écrit <code>dureePrevue</code> (`<code>git grep -n dureePrevue -- src</code>`)</td>
+<td>4. la case « Durée » du brouillon : « quinze jours » tapé là s'enregistrait quinze jours</td>
+<td>corrigé, rouge d'abord (<code>test-ia-03-propositions</code>, « 15 jours » enregistré : 15 jours) : <code>enregistrerBrouillonAction</code> passe la durée par <code>dureeDite</code>, comme les trois autres entrées ; « 15 jours de travail » y reste quinze</td>
+</tr>
+<tr>
+<td>les lignes de salariés que l'appli crée (`<code>git grep -n "insert(equipes)" -- src/server</code>`)</td>
+<td>5. noter une absence crée la ligne du salarié (<code>absences-equipe.ts:195</code>) : <code>absence-equipe</code> et <code>pas-la-ce-jour</code> la laissaient, faute de rang déclaré</td>
+<td>corrigé à la racine : l'aide rend chaque ligne de salarié trouvée, toutes colonnes, et retire celles nées pendant la suite, sans liste à déclarer ; le paramètre <code>nommes</code> est retiré des sept suites</td>
+</tr>
+<tr>
+<td>le rendu sur chaque chemin (<code>test-pas-la-ce-jour-e2e.ts:368</code>, <code>test-jours-dans-equipe-e2e.ts:47</code>, <code>test-apprentie-ecole-e2e.ts:71</code>, <code>test-reste-equipes-e2e.ts:224</code>, lus avant la correction)</td>
+<td>6. <code>pas-la-ce-jour</code> ne rendait pas dans son <code>catch</code> ; <code>jours-dans-equipe</code> et <code>apprentie-ecole</code> posaient leur décor avant leur <code>try</code> ; <code>reste-equipes</code> prenait une entreprise au hasard (<code>LIMIT 1</code> sans ordre)</td>
+<td>corrigé : le rendu dans le <code>catch</code> ; le décor sous le <code>try</code> (le <code>finally</code> rend) ; l'entreprise de la démonstration</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt pour ses décisions (`<code>grep -n "dureeDite|poserEffectif" HANDOVER.md PROJECT_STATE.md</code>`)</td>
+<td>7. <code>PROJECT_STATE.md</code> disait deux décisions ouvertes ; <code>HANDOVER.md</code> ne portait ni <code>dureeDite</code> ni <code>poserEffectif</code></td>
+<td>corrigé : les deux règles au relais, l'état à jour (<code>HANDOVER.md</code>, <code>PROJECT_STATE.md</code>)</td>
+</tr>
+<tr>
+<td>les écrans regardés (`<code>sed -n '/^## Les écrans regardés/,/^## La revue/p' docs/lot-petits-defauts.md | grep -i "semaine|quinze|durée"</code>`)</td>
+<td>8. l'écran Informations (« 3 semaines » sur la molette) et le brouillon (« 2 semaines ») n'avaient pas été regardés</td>
+<td>regardés par son geste, sur le serveur bâti (« Les écrans regardés ») : le geste joué par un script de la session (<code>voir-duree.mts</code>, Playwright sur <code>next start</code>), qui lit la case « Durée » (<code>BrouillonSection.tsx:373</code>), <code>duree_prevue</code> en base, et la molette « Ce chantier prend » (<code>InformationsClient.tsx:196</code>) ; les images regardées : la dictée « quinze jours » donne « 2 semaines » au brouillon ; « 15 jours » tapé, quitté, la page rechargée, « 2 semaines » ; « 15 jours de travail » reste ; la molette dit « 10 jours »</td>
+</tr>
+<tr>
+<td>les suites navigateur qui lisent une durée (`<code>grep -l "dureePrevue|Durée" scripts/*-e2e.ts</code>`, comparé à la liste des 72)</td>
+<td>9. <code>test-informations-e2e</code> et <code>test-brouillon-e2e</code> n'étaient pas dans la passe</td>
+<td>jouées dans la seconde passe, <code>npm run test:e2e -- --seulement</code> (« Les chiffres des contrôles »)</td>
+</tr>
+<tr>
+<td>les nombres du document, rejoués (`<code>git grep -nE '&gt; ?1 \? "[a-z]*"' -- src</code><code>, </code><code>grep -rnE "\b(nombreAccorde|motAccorde)\(" src</code>`)</td>
+<td>10. « 118 accords », « 46 appels », « 1 copie du rang » ne se retrouvaient sur aucun commit</td>
+<td>corrigés : 117, 44, 0 (`<code>git grep</code><code> rejoué sur l'arbre, </code>7e8e94530<code>, </code>0fa1a17ab<code>, </code>8d4f0d232`)</td>
+</tr>
+<tr>
+<td>sa décision, mot à mot (<code>disponibilites.ts:673</code> avant la correction, lu)</td>
+<td>11. « huit jours », qui se dit pour une semaine comme « quinze jours » pour deux, se lit huit jours</td>
+<td>sa décision : posée à lui (<code>TODO.md</code>, « à lui, 5 »)</td>
+</tr>
+</tbody></table></div>
+<p>Et la session, en jouant la première passe : <code>test-fiche-securite-e2e</code> rouge. La suite prend le dernier chantier créé et ne déplace que sa date (`<code>UPDATE chantiers SET date_planifiee</code><code>), quand ses créneaux posés priment (</code>creneauxPoses<code>, </code>disponibilites.ts<code>). Dans cette passe, le dernier créé était « Huit jours » de </code>test-equipes-par-jour-e2e<code>, posé avec ses créneaux deux mois plus loin. Reproduite dans la seconde passe (seule, puis derrière </code>equipes-par-jour<code>), puis corrigée à la racine par </code>daterLeChantier` (« Ce qui a été fait »).</p>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>trouvé par la revue : 44 (la première : 15, dont 13 corrigées et 2 écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de la réouverture : 13, toutes corrigées ; celle de la décision « 1ᵉʳ » : 16, quinze corrigées et les écrans regardés)</li>
+<li>trouvé par la revue : 55 (la première : 15, dont 13 corrigées et 2 écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de la réouverture : 13, toutes corrigées ; celle de la décision « 1ᵉʳ » : 16, quinze corrigées et les écrans regardés ; celle de ses décisions 2, 3 et 4 : 11, neuf corrigées, les deux suites jouées, « huit jours » posé à lui)</li>
 <li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par la session en appliquant ses décisions 2, 3 et 4 : 3 (« de travail » qui finissait en prestation ; <code>test-ligne-planning-e2e</code> qui cochait le salarié de rang 1 d'une autre suite ; les noms de salariés que quatre suites laissaient) ; et, en jouant la première passe, <code>test-fiche-securite-e2e</code> qui prend le dernier chantier créé sans déplacer ses créneaux, corrigé, puis sa seconde moitié trouvée en le rejouant (la forme du bloc, que les trois suites ne posaient pas)</li>
 <li>trouvé par la session après la revue de la décision « 1ᵉʳ », en relisant ce document et en jouant les suites : 3 (<code>carreDuJour</code> dite retirée quand elle passe par <code>jourEnCarre</code> ; la fiche d'entretien qui recevait son jour de la page ; treize scripts qui cherchaient Chromium à leur façon, une tâche de <code>TODO.md</code> laissée le 5 novembre au prochain lot qui joue une batterie) ; et un compte faux de ce document, corrigé avant le commit (les rangs écrits à la main : « 7 et 2 » pour 8 et 3 lignes) ; puis, en cherchant les écrans non éprouvés : 2 (64 suites navigateur des écrans touchés hors de la passe des 111 ; <code>test-poignee-ferme-e2e</code>, verte dans la batterie par un salarié que d'autres suites laissent, rouge seule)</li>
 <li>trouvé par la session après la revue, en complétant ce document : 5 (les deux de l'écran d'import corrigés, les trois autres écrans laissés à sa décision, puis corrigés à la réouverture) ; après la revue de la réouverture, en cherchant le même défaut : les vingt et une lectures d'instants de <code>src</code>, les tables des mois abrégés, les dix-sept suites et scripts, et la suite mal posée de la passe navigateur</li>
 <li>trouvé par la session après sa décision « 1ᵉʳ », en l'appliquant, en cherchant le même défaut et en regardant l'écran : 9 (« Du 20 au 20 décembre » des jours travaillés, « Du 1er au 1er décembre » de Mon année, le nom de secours d'un fichier, la période d'un dossier recomposée quatorze fois, « 1 déc. 2026 » sur la fiche d'un client, les dates en chiffres recomposées à côté de <code>jour.ts</code>, <code>jourDe</code> copie de <code>jourIso</code>, la pièce sans numéro qui disait son jour deux fois, et « 1er octobre » que la loupe ne trouvait plus) ; et un relevé faux de ce document, corrigé avant le commit (les normalisations NFD déclarées sans date)</li>

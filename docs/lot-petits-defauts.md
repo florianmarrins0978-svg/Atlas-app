@@ -555,7 +555,7 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
 | `REGEX_DUREE` reprend l'unité, le lien d'une fourchette et « de travail » de `disponibilites.ts`, accepte « entre », et la découpe ne coupe plus le « et » d'une durée (`sansCoupure`, `analyse-demande.ts`) | « de travail » restait en prestation ; « entre 10 et 15 jours » laissait « entre 10 » en prestation (vus rouges dans `test-lecture-dictee`) ; aucune autre lecture mot à mot de la durée | `lireLitteralement`, `proposition-builder` et la dictée du devis | `test-lecture-dictee`, `test-analyse-dictee` (son invariant : rien de dicté ne se perd), les suites sans navigateur de la durée, `test-devis-depuis-dictee-e2e` et `test-brouillon-e2e` (seconde passe) |
 | la consigne du modèle : recopier la durée avec ses mots (`extraction-service.ts`) | la seule consigne qui demande `dureePrevue` | l'extraction d'une dictée (``grep -rn "from \"./extraction-service\"\|services/extraction-service" src``) | les suites de l'extraction avec un fournisseur qui répond (74/74) ; ce que le vrai modèle en fait : pas vérifiable ICI (`npm run verifier:ia` chez lui) |
 | `poserEffectif` (`scripts/_effectif-e2e.ts`) rend les compteurs et chaque ligne de salarié, toutes colonnes ; celles nées pendant la suite repartent | ``grep -n "UPDATE entreprises SET nombre_" scripts/*.ts``, ``grep -ln "INSERT INTO equipes\|nommerEquipe" scripts/*-e2e.ts`` et ``git grep -n "insert(equipes)" -- src/server`` : les 10 suites qui posaient deux salariés, la poignée, les 7 qui écrivent des salariés, et les 2 où l'appli en crée (« Les inventaires ») | ``grep -l poserEffectif scripts/test-*.ts`` : les 11 suites qui l'appellent ; les 73 suites navigateur des écrans qui dépendent des salariés ou d'une durée, jouées après elles | `npm run test:e2e -- --seulement` sur les 73 (`bash passe2.sh`), avec ce qui reste de salariés à la démonstration après chaque groupe (« Les chiffres des contrôles ») |
-| `daterLeChantier` (`scripts/_dater-chantier-e2e.ts`) : la date et les créneaux posés écrits ensemble, dans neuf suites | l'inventaire des scripts qui datent un chantier par une requête (« Les inventaires ») : ce qui reste date un chantier sans créneau | les neuf suites, et `test-equipes-par-jour-e2e` qui laisse « Huit jours » posé | la paire, puis les neuf suites (« Les chiffres des contrôles ») |
+| `daterLeChantier` (`scripts/_dater-chantier-e2e.ts`) : la date et les créneaux posés écrits ensemble, dans neuf suites | ``grep -lzE "UPDATE chantiers[[:space:]]+SET[^`\"]*date_planifiee" scripts/*.ts scripts/*.mts`` : 15 après, et ce qui reste date un chantier neuf ou « Sans date », sans créneau ; ``grep -n "DELETE FROM creneaux_chantier" scripts/*.ts \| grep -v _dater`` : 2, une demi-journée retirée et la pose aux créneaux choisis (« Les inventaires ») | ``grep -l daterLeChantier scripts/test-*.ts`` : les neuf suites, et `test-equipes-par-jour-e2e` qui laisse « Huit jours » posé | `npm run test:e2e -- --seulement "test-equipes-par-jour-e2e,test-fiche-securite-e2e,test-travaux-a-faire-e2e,test-travaux-a-la-main-e2e"` `4/4` ; `--seulement "test-planning-e2e,test-poser-une-date-e2e"` `2/2` ; les six du retrait (`devis-expire`, `poser-a-sa-place`, `bloquer-sans-devis`, `deplacer-sur-le-calendrier`, `planning`, `poser-une-date`) `6/6`, avant la forme du bloc, qui ne touche parmi elles que les deux rejouées `2/2` ; la paire `test-equipes-par-jour-e2e,test-fiche-securite-e2e` `2/2`, après les quatre qui la contiennent (« Les chiffres des contrôles ») |
 
 ## Les chiffres des contrôles
 
@@ -725,8 +725,21 @@ l'abonnement (`essai`, `credits-ia`, `garde-des-pages`) ; la dictée
     `travaux-a-faire`, `travaux-a-la-main` `4/4` ; `planning` et
     `poser-une-date` `2/2` ; la fiche seule `1/1` ; la paire `2/2`, son
     second vert ; à chaque fois `equipes=1 salaries=0 lignes=0` ;
+  - `test-travaux-a-la-main-e2e`, derrière `test-equipes-par-jour-e2e`,
+    rejouée pour son second vert : `2/2` ;
   - `npx tsc --noEmit` 0 erreur après la durée, après l'effectif, après l'aide,
-    après la forme du bloc.
+    après la forme du bloc ;
+  - les gardes, après la dernière correction : le lint des 351 fichiers du lot,
+    0 erreur, 11 avertissements, tous antérieurs au lot (le seul dans un
+    fichier touché, `Page` importé sans servir dans
+    `test-bloquer-sans-devis-e2e.ts:3`, l'est déjà au point de départ
+    ``git merge-base HEAD origin/main``, laissé hors périmètre) ;
+    `test-pas-de-doublon` (« Aucun doublon neuf »), `test-pas-de-pansement`,
+    `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`,
+    `node scripts/verifier-memoire.mjs` (8 fichiers),
+    `test-todo-sans-titre-menteur` : verts ;
+  - aucune batterie : sa consigne du 20 décembre, « Ne lance pas de
+    batterie ».
 
 ## Les écrans regardés
 
@@ -811,6 +824,20 @@ réamorce :
 | le PDF des jours travaillés | « Le 20 décembre, 0 jour ouvré sur 22, le 25 est férié », « Préparé le 20 décembre 2026 » (texte lu dans le PDF) |
 | la fiche de sécurité, l'abonnement, Mon année, Pour mon comptable | « en vigueur depuis le 1ᵉʳ mars 2022 », « Repart à zéro le 1ᵉʳ janvier. », « Au 20 décembre 2026 », « Dossier en cours depuis le 1ᵉʳ janvier 2026 » (texte lu) |
 | les clients du comptable connecté | pas regardé à la main : il faut une session de comptable et un dossier arrêté. `test-acces-comptable-e2e` s'y connecte et l'ouvre, vert dans la passe des 111 |
+
+Après la revue de ses décisions 2, 3 et 4 (trouvaille 8), sur le serveur bâti
+(`next start`, base `atlas_test`, le compte de démonstration, 390 × 844), le
+20 décembre, par son geste : un chantier neuf, la dictée « Taille de la haie
+du fond, quinze jours, deux hommes » posée comme le fait l'écran Note vocale,
+puis « Générer le brouillon ». Aucune panne (ni erreur de page, ni réponse
+500).
+
+| Écran et geste | Ce que l'image ou le texte de l'écran montre |
+|---|---|
+| le brouillon généré | « Durée » : « 2 semaines » (photographié) |
+| « 15 jours » tapé dans la case, quittée, la page rechargée | « 2 semaines » (photographié) |
+| « 15 jours de travail » tapé, quitté, la page rechargée | « 15 jours de travail » |
+| « 15 jours » tapé, puis « Confirmer et ajouter au chantier » | en base, `duree_prevue` « 2 semaines » ; l'écran Informations, « Ce chantier prend » : « 10 jours » (photographié) |
 
 ## La revue indépendante
 
@@ -904,7 +931,7 @@ code : neuf corrigées, une jouée (la fiche de sécurité), une posée à lui
 | les lignes de salariés que l'appli crée (``git grep -n "insert(equipes)" -- src/server``) | 5. noter une absence crée la ligne du salarié (`absences-equipe.ts:195`) : `absence-equipe` et `pas-la-ce-jour` la laissaient, faute de rang déclaré | corrigé à la racine : l'aide rend chaque ligne de salarié trouvée, toutes colonnes, et retire celles nées pendant la suite, sans liste à déclarer ; le paramètre `nommes` est retiré des sept suites |
 | le rendu sur chaque chemin (`test-pas-la-ce-jour-e2e.ts:368`, `test-jours-dans-equipe-e2e.ts:47`, `test-apprentie-ecole-e2e.ts:71`, `test-reste-equipes-e2e.ts:224`, lus avant la correction) | 6. `pas-la-ce-jour` ne rendait pas dans son `catch` ; `jours-dans-equipe` et `apprentie-ecole` posaient leur décor avant leur `try` ; `reste-equipes` prenait une entreprise au hasard (`LIMIT 1` sans ordre) | corrigé : le rendu dans le `catch` ; le décor sous le `try` (le `finally` rend) ; l'entreprise de la démonstration |
 | la mémoire du dépôt pour ses décisions (``grep -n "dureeDite\|poserEffectif" HANDOVER.md PROJECT_STATE.md``) | 7. `PROJECT_STATE.md` disait deux décisions ouvertes ; `HANDOVER.md` ne portait ni `dureeDite` ni `poserEffectif` | corrigé : les deux règles au relais, l'état à jour (`HANDOVER.md`, `PROJECT_STATE.md`) |
-| les écrans regardés (``sed -n '/^## Les écrans regardés/,/^## La revue/p' docs/lot-petits-defauts.md \| grep -i "semaine\|quinze\|durée"``) | 8. l'écran Informations (« 3 semaines » sur la molette) et le brouillon (« 2 semaines ») n'avaient pas été regardés | à regarder une fois la seconde passe finie, par le geste du patron (taper, quitter, recharger) |
+| les écrans regardés (``sed -n '/^## Les écrans regardés/,/^## La revue/p' docs/lot-petits-defauts.md \| grep -i "semaine\|quinze\|durée"``) | 8. l'écran Informations (« 3 semaines » sur la molette) et le brouillon (« 2 semaines ») n'avaient pas été regardés | regardés par son geste, sur le serveur bâti (« Les écrans regardés ») : le geste joué par un script de la session (`voir-duree.mts`, Playwright sur `next start`), qui lit la case « Durée » (`BrouillonSection.tsx:373`), `duree_prevue` en base, et la molette « Ce chantier prend » (`InformationsClient.tsx:196`) ; les images regardées : la dictée « quinze jours » donne « 2 semaines » au brouillon ; « 15 jours » tapé, quitté, la page rechargée, « 2 semaines » ; « 15 jours de travail » reste ; la molette dit « 10 jours » |
 | les suites navigateur qui lisent une durée (``grep -l "dureePrevue\|Durée" scripts/*-e2e.ts``, comparé à la liste des 72) | 9. `test-informations-e2e` et `test-brouillon-e2e` n'étaient pas dans la passe | jouées dans la seconde passe, `npm run test:e2e -- --seulement` (« Les chiffres des contrôles ») |
 | les nombres du document, rejoués (``git grep -nE '> ?1 \? "[a-z]*"' -- src``, ``grep -rnE "\b(nombreAccorde\|motAccorde)\(" src``) | 10. « 118 accords », « 46 appels », « 1 copie du rang » ne se retrouvaient sur aucun commit | corrigés : 117, 44, 0 (``git grep`` rejoué sur l'arbre, `7e8e94530`, `0fa1a17ab`, `8d4f0d232`) |
 | sa décision, mot à mot (`disponibilites.ts:673` avant la correction, lu) | 11. « huit jours », qui se dit pour une semaine comme « quinze jours » pour deux, se lit huit jours | sa décision : posée à lui (`TODO.md`, « à lui, 5 ») |
@@ -914,8 +941,9 @@ rouge. La suite prend le dernier chantier créé et ne déplace que sa date
 (``UPDATE chantiers SET date_planifiee``), quand ses créneaux posés priment
 (`creneauxPoses`, `disponibilites.ts`). Dans cette passe, le dernier créé
 était « Huit jours » de `test-equipes-par-jour-e2e`, posé avec ses créneaux
-deux mois plus loin. Rien de ce lot n'y touche : la preuve est dans la seconde
-passe (seule, puis derrière `equipes-par-jour`).
+deux mois plus loin. Reproduite dans la seconde passe (seule, puis derrière
+`equipes-par-jour`), puis corrigée à la racine par `daterLeChantier` (« Ce qui
+a été fait »).
 
 ## La mesure
 
@@ -930,7 +958,8 @@ passe (seule, puis derrière `equipes-par-jour`).
   cochait le salarié de rang 1 d'une autre suite ; les noms de salariés que
   quatre suites laissaient) ; et, en jouant la première passe,
   `test-fiche-securite-e2e` qui prend le dernier chantier créé sans déplacer
-  ses créneaux
+  ses créneaux, corrigé, puis sa seconde moitié trouvée en le rejouant (la
+  forme du bloc, que les trois suites ne posaient pas)
 - trouvé par la session après la revue de la décision « 1ᵉʳ », en relisant ce
   document et en jouant les suites : 3 (`carreDuJour` dite retirée quand elle
   passe par `jourEnCarre` ; la fiche d'entretien qui recevait son jour de la
