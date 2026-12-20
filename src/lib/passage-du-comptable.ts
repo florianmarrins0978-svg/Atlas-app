@@ -1,4 +1,5 @@
-import { exerciceDuJour } from "@/lib/exercice";
+import { adresseDuDossierArrete } from "@/lib/acces-comptable";
+import { nombreAccorde } from "@/lib/accord";
 import type { EtatDeVerification } from "@/lib/pour-mon-comptable";
 import { jourDeLettre, jourIso } from "@/lib/jour";
 
@@ -98,24 +99,22 @@ export function nouveautesDuClient(a: {
   return [...(a.enCours && a.enCours.ajoutees > 0 ? [{ genre: "en-cours" as const, ...a.enCours }] : []), ...arretes, ...corrigees];
 }
 
-const compte = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
-
 /** La ligne sous une nouveauté : « 6 pièces ajoutées, 3 lignes sans pièce. », « Arrêté le 15 décembre 2026. », « 1 ligne corrigée depuis votre rejet. » */
 export function situationDeLaNouveaute(n: Nouveaute): string {
   if (n.genre === "arrete") return `Arrêté le ${jourDeLettre(jourIso(n.arreteLe))}.`;
-  if (n.genre === "corrigees") return `${compte(n.lignes, "ligne corrigée", "lignes corrigées")} depuis votre rejet.`;
-  const ajoutees = compte(n.ajoutees, "pièce ajoutée", "pièces ajoutées");
-  return n.sansPiece ? `${ajoutees}, ${compte(n.sansPiece, "ligne sans pièce", "lignes sans pièce")}.` : `${ajoutees}.`;
+  if (n.genre === "corrigees") return `${nombreAccorde(n.lignes, "ligne corrigée", "lignes corrigées")} depuis votre rejet.`;
+  const ajoutees = nombreAccorde(n.ajoutees, "pièce ajoutée", "pièces ajoutées");
+  return n.sansPiece ? `${ajoutees}, ${nombreAccorde(n.sansPiece, "ligne sans pièce", "lignes sans pièce")}.` : `${ajoutees}.`;
 }
 
 /** Où mène une nouveauté : le dossier en cours, la carte du dossier arrêté dans son exercice, ou sa vérification pour une ligne corrigée. */
 export function adresseDeLaNouveaute(acces: string, n: Nouveaute, moisFin: number): string {
   if (n.genre === "en-cours") return `/comptable/clients/${acces}/en-cours`;
   if (n.genre === "corrigees") return `/comptable/clients/${acces}/${n.id}/verifier`;
-  return `/comptable/clients/${acces}?exercice=${exerciceDuJour(n.au, moisFin)}#dossier-${n.id}`;
+  return adresseDuDossierArrete(acces, n, moisFin);
 }
 
 /** Sous le client, dans sa liste : « 2 nouveautés depuis votre passage. » `null` quand rien n'a bougé. */
 export function nouveautesEnMots(n: number): string | null {
-  return n > 0 ? `${compte(n, "nouveauté", "nouveautés")} depuis votre passage.` : null;
+  return n > 0 ? `${nombreAccorde(n, "nouveauté", "nouveautés")} depuis votre passage.` : null;
 }

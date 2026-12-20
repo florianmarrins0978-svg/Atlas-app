@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ecrireArchiveZip, type EntreeArchive } from "@/lib/archive-zip";
+import { entreeDesAbsents, fluxDeLArchive, type EntreeArchive } from "@/lib/archive-zip";
 import { enTetesDeRemise } from "@/lib/remise-de-fichier";
 import { logger } from "@/server/logger";
 import { lireObjet } from "@/server/storage";
@@ -41,34 +41,23 @@ export async function GET(_req: Request, { params }: { params: Promise<{ acces: 
   async function* entrees(): AsyncGenerator<EntreeArchive> {
     const absents: string[] = [];
     for (const f of fichiers) {
-      const contenu = f.cle ? await lirePiece(f.cle, f.chemin) : null;
+      let contenu: Uint8Array | null = null;
+      if (f.cle) {
+        try {
+          contenu = new Uint8Array(await lireObjet(f.cle));
+        } catch (erreur) {
+          logger.error("Pièce absente du .zip d'un dossier arrêté", { chemin: f.chemin, erreur: erreur instanceof Error ? erreur.message : String(erreur) });
+        }
+      }
       if (contenu) yield { nom: f.chemin, contenu };
       else absents.push(f.chemin);
     }
-    if (absents.length) {
-      yield {
-        nom: "A lire.txt",
-        contenu: new TextEncoder().encode(
-          "Ces pièces sont au dossier, mais leur fichier n'a pas été retrouvé.\nAucune n'a été refaite à la place de l'original.\n\n" + absents.join("\n") + "\n"
-        ),
-      };
-    }
+    const aLire = entreeDesAbsents("sont au dossier", absents);
+    if (aLire) yield aLire;
     if (!(await noterLeZip(jeton, acces, nom))) throw new Error("Le journal du patron refuse le .zip : la session ou l'accès du comptable ne tient plus.");
   }
 
-  // Construit UNE fois, hors du flux : dans `pull`, il repartirait de zéro à
-  // chaque morceau demandé (`api/mes-donnees`).
-  const archive = ecrireArchiveZip(entrees(), new Date());
-  const flux = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      const { value, done } = await archive.next();
-      if (done) controller.close();
-      else controller.enqueue(value);
-    },
-    async cancel() {
-      await archive.return(undefined);
-    },
-  });
+  const flux = fluxDeLArchive(entrees(), new Date());
 
   return new NextResponse(flux, {
     headers: {
@@ -77,14 +66,4 @@ export async function GET(_req: Request, { params }: { params: Promise<{ acces: 
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
-
-/** Une pièce du stockage, ou `null` quand il ne la rend pas : elle part dans « A lire.txt ». */
-async function lirePiece(cle: string, chemin: string): Promise<Uint8Array | null> {
-  try {
-    return new Uint8Array(await lireObjet(cle));
-  } catch (erreur) {
-    logger.error("Pièce absente du .zip d'un dossier arrêté", { chemin, erreur: erreur instanceof Error ? erreur.message : String(erreur) });
-    return null;
-  }
 }

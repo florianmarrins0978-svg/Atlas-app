@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { typeDepuisCle } from "@/lib/type-de-fichier";
-import { pieceDuDossier } from "@/server/repositories/acces-comptables";
+import { pieceDuDossierAuCabinet } from "@/server/repositories/acces-comptables";
 import { jetonDeLaSessionComptable, poserLaSessionComptable } from "@/server/session-comptable";
 import { lireObjet } from "@/server/storage";
 
@@ -12,7 +12,7 @@ import { lireObjet } from "@/server/storage";
  * s'ouvre à côté, elle ne se télécharge pas.
  *
  * Le rang demandé n'ouvre que s'il est dans la liste qu'elle voit
- * (`pieceDuDossier`), jamais une clé de stockage. Tout refus est le même
+ * (`pieceDuDossierAuCabinet`), jamais une clé de stockage. Tout refus est le même
  * 404 : la route ne dit pas ce qui existe chez les autres.
  */
 const INTROUVABLE = () => NextResponse.json({ error: "Introuvable" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
@@ -20,7 +20,7 @@ const INTROUVABLE = () => NextResponse.json({ error: "Introuvable" }, { status: 
 export async function GET(_req: Request, { params }: { params: Promise<{ acces: string; dossier: string; rang: string }> }) {
   const { acces, dossier, rang } = await params;
   const jeton = await jetonDeLaSessionComptable();
-  const piece = await pieceDuDossier(jeton, acces, dossier, rang);
+  const piece = await pieceDuDossierAuCabinet(jeton, acces, dossier, rang);
   if (!piece) return INTROUVABLE();
   const contenu = await lireObjet(piece.cle);
   await poserLaSessionComptable(jeton);

@@ -1,12 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { jourEtMois, jourIso } from "@/lib/jour";
-import { periodeDuDossier } from "@/lib/acces-comptable";
+import { adresseDuDossierArrete, periodeDuDossier } from "@/lib/acces-comptable";
 import { comptableDeLaSession } from "@/server/repositories/acces-comptables";
 import { dossierAVerifierAuCabinet } from "@/server/repositories/verification-comptable";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import Verification from "../../../../[jeton]/Verification";
-import { attestationAffichee, lignesAVerifier } from "../../../../[jeton]/lignes-a-verifier";
+import { attestationDeLaVerification, lignesAVerifier } from "../../../../[jeton]/lignes-a-verifier";
 
 export const dynamic = "force-dynamic";
 
@@ -46,9 +46,9 @@ export default async function VerifierAuCabinet({ params }: { params: Promise<{ 
       entreprise={dossier.entreprise}
       lignes={lignesAVerifier(dossier.lignes)}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
-      attestation={attestationAffichee(dossier.attestation)}
+      attestation={attestationDeLaVerification(dossier.attestation)}
       renvoye={dossier.retour ? `Renvoyé le ${jourEtMois(jourIso(dossier.retour.renvoyeLe))}.` : null}
-      fermer={`/comptable/clients/${acces}#dossier-${dossierId}`}
+      fermer={adresseDuDossierArrete(acces, { id: dossierId, au: dossier.au }, dossier.moisFin)}
     />
   );
 }

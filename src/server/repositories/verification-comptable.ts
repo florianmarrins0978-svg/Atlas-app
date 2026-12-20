@@ -32,7 +32,7 @@ import type { Ctx } from "./context";
  * client, puis le dossier (`ouvrirLeDossierDuCabinet`). Ce qui suit la porte
  * est le même code pour les deux : les verdicts se rangent par dossier, et le
  * patron les lit au même endroit, quel que soit le chemin pris. Ses pièces se
- * lisent par la route de son espace (`pieceDuDossier`), qui sert déjà les
+ * lisent par la route de son espace (`pieceDuDossierAuCabinet`), qui sert déjà les
  * lignes d'un dossier arrêté.
  */
 
@@ -178,6 +178,8 @@ const CABINET_FERME = "Ce dossier ne vous est plus ouvert.";
 
 export type DossierAVerifierAuCabinet = {
   entreprise: string;
+  /** La fin de son exercice : « Fermer » ramène à la carte du dossier, dans SON exercice. */
+  moisFin: number;
   du: string;
   au: string;
   arreteLe: Date;
@@ -195,11 +197,12 @@ export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, 
     async (tx) => {
       const ouvert = await ouvrirLeDossierDuCabinet(tx, jeton, accesId, dossierId);
       if (!ouvert) return null;
-      const { email, entreprise, dossier } = ouvert;
+      const { email, entreprise, moisFin, dossier } = ouvert;
       const brutes = await lignesDuDossierRange(tx, dossier);
       const verdicts = await verdictsDuDossier(tx, dossier.id);
       return {
         entreprise,
+        moisFin,
         du: dossier.du,
         au: dossier.au,
         arreteLe: dossier.arreteLe,

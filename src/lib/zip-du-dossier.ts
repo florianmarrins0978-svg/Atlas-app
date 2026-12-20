@@ -4,7 +4,7 @@ import { moisEntier, nomDuFec } from "@/lib/fec-import";
 import { moisDuJour } from "@/lib/jour";
 import { enTirets } from "@/lib/nom-sauvegarde";
 import { fournisseurDeLaPiece, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
-import { extensionDeLaCle, nomSur } from "@/lib/rangement-sauvegarde";
+import { cheminLibre, extensionDeLaCle, nomSur } from "@/lib/rangement-sauvegarde";
 
 /**
  * UN DOSSIER ARRÊTÉ EN UN .ZIP, CHEZ LA COMPTABLE.
@@ -82,9 +82,7 @@ function nomDeLaPieceDuReleve(l: LigneDuZip): string {
  * porte ligne à ligne. Une ligne sans pièce n'a rien à emporter.
  *
  * Deux fichiers qui tomberaient sur le même nom (deux tickets du même jour
- * chez le même fournisseur) sont numérotés, la casse comptant pour rien :
- * Windows et l'app Fichiers confondent « Ticket » et « ticket », et le second
- * écraserait le premier à l'extraction.
+ * chez le même fournisseur) sont numérotés (`cheminLibre`).
  */
 export function fichiersDuZip(a: { ventes: readonly VenteDuZip[]; lignes: readonly LigneDuZip[]; dossier: DossierRange; siret: string | null }): FichierDuZip[] {
   const arrete = fichiersDuDossierArrete(a.dossier, a.siret);
@@ -100,9 +98,6 @@ export function fichiersDuZip(a: { ventes: readonly VenteDuZip[]; lignes: readon
     const point = nom.lastIndexOf(".");
     const base = point > 0 ? nom.slice(0, point) : nom;
     const ext = point > 0 ? nom.slice(point) : "";
-    let chemin = `${dossier}/${nom}`;
-    for (let n = 2; pris.has(chemin.toLowerCase()); n++) chemin = `${dossier}/${base}-${n}${ext}`;
-    pris.add(chemin.toLowerCase());
-    return { chemin, cle };
+    return { chemin: cheminLibre(pris, dossier, base, ext), cle };
   });
 }

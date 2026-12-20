@@ -182,3 +182,46 @@ export async function* ecrireArchiveZip(
   yield catalogueOctets;
   yield finDuCatalogue(nombre, catalogueOctets.length, decalage);
 }
+
+/**
+ * L'archive en flux, pour la réponse d'une route (la sauvegarde, le dossier
+ * d'un client, le .zip d'un dossier chez la comptable).
+ *
+ * **Le générateur se construit UNE fois, hors du flux** : placé dans `pull`,
+ * il se recréerait à chaque morceau demandé, et l'archive repartirait sans fin
+ * de son premier octet. **Un téléchargement interrompu le referme** : sinon
+ * la lecture de pièce en cours resterait suspendue jusqu'à la fin du
+ * processus.
+ */
+export function fluxDeLArchive(
+  entrees: AsyncIterable<EntreeArchive> | Iterable<EntreeArchive>,
+  maintenant: Date
+): ReadableStream<Uint8Array> {
+  const archive = ecrireArchiveZip(entrees, maintenant);
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { value, done } = await archive.next();
+      if (done) controller.close();
+      else controller.enqueue(value);
+    },
+    async cancel() {
+      await archive.return(undefined);
+    },
+  });
+}
+
+/**
+ * « A lire.txt » : **une pièce qui manque n'arrête pas le dossier, et elle se
+ * DIT**. Un dossier qui se tairait laisserait croire qu'il est complet, et
+ * c'est celui qu'on garde dix ans. `ou` dit où la pièce figure pourtant
+ * (« sont au dossier ») ; rien ne manque, rien ne s'écrit.
+ */
+export function entreeDesAbsents(ou: string, absents: readonly string[]): EntreeArchive | null {
+  if (!absents.length) return null;
+  return {
+    nom: "A lire.txt",
+    contenu: new TextEncoder().encode(
+      `Ces pièces ${ou}, mais leur fichier n'a pas été retrouvé.\nAucune n'a été refaite à la place de l'original.\n\n${absents.join("\n")}\n`
+    ),
+  };
+}

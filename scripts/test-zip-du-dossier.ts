@@ -102,7 +102,7 @@ test("chaque fichier part avec la clé d'où il se lit, et une vente sans PDF se
 test("deux tickets du même jour chez le même fournisseur ne s'écrasent pas, la casse comptant pour rien", () => {
   const ticket = (cle: string, fournisseur: string) => ligne({ justification: "ticket", ticket: { fournisseur }, cle });
   const chemins = fichiersDuZip({ ventes: [], lignes: [ticket("t/1.jpg", "LEROY MERLIN"), ticket("t/2.jpg", "Leroy Merlin"), ticket("t/3.jpg", "leroy merlin")], dossier: NOVEMBRE, siret: SIRET }).map((f) => f.chemin);
-  assert.deepEqual(chemins.slice(0, 3), ["Achats et frais/ticket-2026-11-03-leroy-merlin.jpg", "Achats et frais/ticket-2026-11-03-leroy-merlin-2.jpg", "Achats et frais/ticket-2026-11-03-leroy-merlin-3.jpg"]);
+  assert.deepEqual(chemins.slice(0, 3), ["Achats et frais/ticket-2026-11-03-leroy-merlin.jpg", "Achats et frais/ticket-2026-11-03-leroy-merlin (2).jpg", "Achats et frais/ticket-2026-11-03-leroy-merlin (3).jpg"]);
 });
 
 test("une pièce sans nom de tiers garde son genre et son jour, sans tiret pendu", () => {

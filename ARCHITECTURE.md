@@ -43194,7 +43194,7 @@ et le titre le dit quand il y en a plus (`piecesTrouveesEnMots`).
 devient `/comptable/clients/<accès>/<dossier>/piece/<rang>`, où `<dossier>` est
 `en-cours` (`DOSSIER_EN_COURS`) ou l'identifiant d'un dossier arrêté ; l'adresse
 du dossier en cours n'a pas bougé (le segment fixe `en-cours` n'a pas de route
-`piece` à lui, Next tombe sur le segment dynamique). `pieceDuDossier` relit le
+`piece` à lui, Next tombe sur le segment dynamique). `pieceDuDossierAuCabinet` relit le
 dossier demandé sous l'isolation du client, puis passe par `pieceDuRang` comme
 avant : une ligne ne s'ouvre que par le dossier qui la porte, un dossier d'un
 autre client ou inventé ne rend rien. Le dossier en cours caché par le patron
@@ -43346,7 +43346,7 @@ ne se signe que sur le lien ». Faux depuis le 16, §742 : elle se signe aussi
 depuis son espace.)*
 
 **Sa pièce s'ouvre par la route de son espace** (`[dossier]/piece/[rang]`,
-`pieceDuDossier`), qui servait déjà les lignes d'un dossier arrêté à la
+`pieceDuDossierAuCabinet`), qui servait déjà les lignes d'un dossier arrêté à la
 recherche : une seconde route aurait été une seconde règle pour la même
 question. L'écran choisit l'adresse par sa porte (`adresseDeLaPiece`,
 `src/app/comptable/[jeton]/porte.ts`), et les lignes se mettent en forme une

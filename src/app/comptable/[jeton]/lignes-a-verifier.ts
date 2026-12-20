@@ -100,6 +100,6 @@ export function lignesAVerifier(lignes: LignePourLeComptable[]): LigneAVerifier[
 }
 
 /** L'attestation signée, telle que la barre du bas la dit, ou rien. */
-export function attestationAffichee(a: AttestationDuDossier | null) {
+export function attestationDeLaVerification(a: AttestationDuDossier | null) {
   return a ? { conclusion: a.conclusion, signee: `Signée le ${jourEtMois(jourIso(a.signeLe))}`, aJour: a.aJour } : null;
 }

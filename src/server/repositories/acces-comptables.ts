@@ -600,7 +600,7 @@ async function fenetreDemandee(tx: DbOrTx, ouvert: ClientOuvert, dossier: string
  * Elle REGARDE, rien ne s'écrit au journal du patron : le journal dit ce qui
  * a été téléchargé, et une pièce regardée ne l'est pas.
  */
-export async function pieceDuDossier(jeton: string, accesId: string, dossier: string, rang: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
+export async function pieceDuDossierAuCabinet(jeton: string, accesId: string, dossier: string, rang: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
   return db.transaction(
     async (tx) => {
       const email = await ouvrirLaSession(tx, jeton);
@@ -729,7 +729,7 @@ export async function ouvrirLeDossierDuCabinet(tx: DbOrTx, jeton: string, accesI
   const ouvert = await ouvrirLeClient(tx, email, accesId);
   if (!ouvert) return null;
   const [dossier] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
-  return dossier ? { email, entreprise: ouvert.entreprise.nom, dossier } : null;
+  return dossier ? { email, entreprise: ouvert.entreprise.nom, moisFin: ouvert.entreprise.moisFin, dossier } : null;
 }
 
 /**

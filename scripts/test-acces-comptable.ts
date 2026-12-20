@@ -25,6 +25,7 @@ import {
   piecesTrouvees,
   piecesTrouveesEnMots,
   type LigneEnCours,
+  adresseDuDossierArrete,
 } from "../src/lib/acces-comptable";
 import { motDeLaPiece } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
@@ -303,6 +304,15 @@ test("l'exercice choisi vient de l'adresse s'il est le sien, sinon c'est le plus
   assert.equal(exerciceChoisi("2025", []), null);
 });
 
+// La revue du 20 décembre 2026 : « Fermer », depuis la vérification d'un
+// dossier de l'exercice passé, ramenait à l'exercice du jour, où sa carte
+// n'est pas : elle tombait en haut d'un autre exercice.
+test("un dossier arrêté s'ouvre dans SON exercice, sur sa carte", () => {
+  assert.equal(adresseDuDossierArrete("acc", { id: "d1", au: "2025-12-31" }, 12), "/comptable/clients/acc?exercice=2025#dossier-d1");
+  assert.equal(adresseDuDossierArrete("acc", { id: "d2", au: "2026-03-31" }, 3), "/comptable/clients/acc?exercice=2026#dossier-d2");
+  assert.equal(adresseDuDossierArrete("acc", { id: "d3", au: "2026-04-30" }, 3), "/comptable/clients/acc?exercice=2027#dossier-d3");
+});
+
 // ─── Chercher une pièce sur l'exercice (lot B) ───────────────────────────────
 // Sa planche du 8 décembre : « un numéro de facture, un nom, un montant
 // (« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche
@@ -327,6 +337,9 @@ test("« 1250 » trouve 1 250,00 €, et ni 12 500 € ni 125 €", () => {
   assert.deepEqual(noms("1 250,00 €"), ["CB 0412 MANTES"]);
   assert.deepEqual(noms("1250.0"), ["CB 0412 MANTES"]);
   assert.deepEqual(noms("1250,4"), ["Facture n\u00b0\u00a02026-0012"]);
+  // La revue du 20 décembre 2026 : le point des milliers, comme partout où il tape un chiffre (`chiffre-saisi.ts`).
+  assert.deepEqual(noms("1.250,00"), ["CB 0412 MANTES"]);
+  assert.deepEqual(noms("1\u202f250,4 \u20ac"), ["Facture n\u00b0\u00a02026-0012"]);
 });
 
 test("un montant se cherche sans son signe, une dépense comme une rentrée", () => {

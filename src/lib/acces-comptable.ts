@@ -1,5 +1,6 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
+import { nombreEcrit } from "@/lib/chiffre-saisi";
 import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
@@ -282,8 +283,9 @@ const numeroDuRang = (cle: string) => /^(?:facture|avoir)-(.+)$/.exec(cle)?.[1] 
 export function piecesTrouvees<T extends Pick<RangDuCabinet, "cle" | "jour" | "nom" | "situation" | "montant">>(pieces: readonly T[], saisie: string): T[] {
   const q = pourChercher(saisie);
   if (!q) return [];
-  const chiffres = saisie.replace(/[\s€]/g, "").replace(/^[-+\u2212]/, "").replace(".", ",");
-  const montant = /^(\d+)(?:,(\d*))?$/.exec(chiffres);
+  // Sans son signe : elle cherche une dépense comme une rentrée.
+  const ecrit = nombreEcrit(saisie.trim().replace(/^[-+\u2212]\s*/, ""));
+  const montant = ecrit === null ? null : /^(\d+)(?:\.(\d*))?$/.exec(ecrit);
   const trouvees = pieces.filter((p) => {
     if (!montant) return pourChercher(`${p.nom} ${p.situation}`).includes(q);
     const [entiers, centimes = ""] = p.montant.replace(/[^\d,]/g, "").split(",");
@@ -333,6 +335,15 @@ export function situationDuDossierEnCours(p: { du: string; au: string }): string
 // Un dossier ne passe plus la fin d'un exercice (`refusDExercice`, le
 // 15 décembre 2026) ; un dossier arrêté avant, à cheval, se range dans les
 // deux exercices qu'il touche, plutôt que de manquer à l'un.
+
+/**
+ * Où s'ouvre un dossier arrêté chez elle : sa carte, dans SON exercice. Sans
+ * l'exercice, la page montre celui du jour, où la carte d'un dossier passé
+ * n'est pas.
+ */
+export function adresseDuDossierArrete(acces: string, d: { id: string; au: string }, moisFin: number): string {
+  return `/comptable/clients/${acces}?exercice=${exerciceDuJour(d.au, moisFin)}#dossier-${d.id}`;
+}
 
 /** Le nom d'un exercice : « 2026 » s'il suit l'année civile, « 2025-2026 » sinon. */
 export function nomDeLExercice(exercice: number, moisFin: number): string {
