@@ -392,6 +392,36 @@
 <li><strong>finAPI</strong>, seulement s'il couvre les banques françaises.</li>
 <li><strong>Bridge</strong> en repli, avec la demande d'un prix par artisan.</li>
 </ol>
+<h2 id="sa-contrainte-le-20-décembre--aucun-minimum-mensuel">Sa contrainte, le 20 décembre : aucun minimum mensuel</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ses mots : <em>« il faudrait que je trouve quelqu'un qui fasse le prix par compte sans avoir de forfait mensuel minimum »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>piste</th>
+<th>ce que Cause paie sans artisan</th>
+<th>ce qui reste à vérifier</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Ponto, l'artisan paie lui même</strong> (« Customer Paying Model »)</td>
+<td><strong>rien</strong> : Ponto facture l'artisan, par compte relié, 14 jours d'essai</td>
+<td>le prix par compte, non publié ; les banques françaises ; l'artisan ouvre un compte chez Ponto et reçoit une facture à part</td>
+</tr>
+<tr>
+<td><strong>Igdrasil</strong></td>
+<td>environ 18 € par mois pour les 5 premiers comptes</td>
+<td>pas zéro ; revendeur d'Enable Banking ; 132 banques françaises annoncées, comptes pro non vérifiés</td>
+</tr>
+<tr>
+<td><strong>Le relevé importé</strong> (fichier CSV ou OFX que sa banque fournit)</td>
+<td><strong>rien</strong>, aucun prestataire</td>
+<td>n'existe pas encore dans Cause ; l'artisan télécharge son relevé lui même</td>
+</tr>
+<tr>
+<td>Enable Banking, Bridge</td>
+<td>un minimum</td>
+<td>le montant chez Enable Banking est inconnu : le demander ne coûte rien</td>
+</tr>
+</tbody></table></div>
+<p>La règle qui propose la facture payée (<code>src/lib/rapprochement-bancaire.ts</code>) ne connaît aucun prestataire : elle peut lire un relevé importé comme un relevé lu par une banque reliée.</p>
 </main>
 </body>
 </html>
