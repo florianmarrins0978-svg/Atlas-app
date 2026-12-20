@@ -40941,63 +40941,19 @@ ligne garde le compte de ses dossiers quand rien n'a bougé, plutôt que « Rien
 de nouveau depuis votre passage » : elle dit quelque chose d'utile au même
 endroit.
 
-## §705 : Un règlement retiré après l'arrêt s'annule au dossier suivant
+## §705 : Un règlement retiré après l'arrêt s'annule au dossier suivant (RETIRÉ le 20 décembre 2026, à refaire)
 
-Sa décision du 15 décembre 2026, entre deux propositions : *« on suit ta
-recommandation »*. Un règlement retiré (la croix de Ma TVA, « Annuler » sur un
-virement) alors que le dossier qui l'a rangé est arrêté ne se refuse pas : le
-dossier suivant écrit son annulation, datée du jour du retrait. Le dossier
-arrêté ne bouge pas ; sa comptable l'a, et l'a peut-être déjà importé.
-
-**Les écritures se notent au geste, dans une table à elles** (migration 0237,
-`ecritures_correctives`). Les recalculer à la composition demanderait de
-savoir, pour chaque règlement retiré, quel dossier l'avait lu et dans quel
-état : la réponse change dès qu'un autre arrêt passe. Notées au geste, elles
-portent leur montant, leur TVA et le jour d'origine tels qu'ils étaient, et
-entrent au dossier où elles sont saisies, par la même règle que toute saisie
-(`dansLeDossier`).
-
-| genre | ce qui avait été rangé | ce que le dossier suivant écrit |
-|---|---|---|
-| `especes-annulees` | des espèces, à la caisse | CA : 411 au débit, 530 au crédit |
-| `virement-retire` | un virement relié à une facture | OD : 411 du client au débit, 471 au crédit |
-| `virement-note` | ce virement, redonné à une facture | OD : 471 au débit, 411 du nouveau client au crédit |
-
-Aux encaissements, la TVA suit le règlement par la porte qui l'avait rendue
-due (`partsDesReglements`, `aDue`) : 44571 vers 44574 quand il part, l'inverse
-quand il revient. Un chèque ou une carte notés à la main n'écrivent rien au FEC
-(leur ligne de banque le fait) : leur retrait ne corrige rien.
-
-**Un virement retiré va au compte d'attente, pas à la banque.** L'argent est
-arrivé, le relevé le dit ; ce qui ne se sait plus, c'est ce qu'il paie. Un
-« oui » sur la ligne figée n'est accepté que tant qu'il attend sa facture
-(`attendSaFacture` : plus de retraits que de « notés ») ; sinon il se refuse
-(`LIGNE_ARRETEE`, `refusDuVirementFige`). C'est un chemin que §696 avait
-oublié : l'arrêt exige une réponse pour chaque ligne reçue, donc un virement
-qu'il a rangé sans facture l'a été par un motif, et un « oui » après l'arrêt
-le donnait à une facture pendant que le FEC arrêté le gardait en
-remboursement.
-
-**La croix de Ma TVA sur un règlement venu d'un virement libère le virement.**
-Avant, elle retirait le règlement et laissait le virement « Noté sur une
-facture » qu'il ne payait plus, sans moyen de le donner à la bonne. C'est le
-même geste qu'« Annuler » maintenant (`retirerPaiementDans` délie,
-`delierLeVirementDans`), et la trace garde le virement (`reglements_retires.virement_id`).
-« Remettre » le relie s'il attend encore ; répondu autrement entre-temps, la
-remise se refuse : le même argent paierait deux factures.
-
-**Remis, un règlement d'un dossier arrêté entre au dossier ouvert.** Gardé à
-l'heure de sa première saisie, il appartenait au dossier arrêté et n'entrait
-plus nulle part. La base pose l'heure de la remise.
-
-**La caisse repart de ce qu'elle a vraiment** : des espèces rangées avant le
-dossier et annulées pendant ou après lui y sont encore au début
-(`especesEncoreEnCaisse`), et sortent au jour de l'annulation
-(`sortiesDeCaisse`). Sans cela, la caisse d'avant les perdait deux fois.
-
-**Ce qui ne les montre pas encore** : le PDF du dossier (un changement visible
-demande sa planche), et la vue « en cours » de la comptable. Le FEC et l'Excel
-les portent.
+Codé le 15 décembre sur cette branche, retiré le 20 décembre avant d'atteindre
+`main`. Pendant ces cinq jours, `main` a fait du paiement noté la seule source
+d'un encaissement (chèque, carte et « autre » écrivent désormais au FEC) et a
+posé un déclencheur qui rend son virement à un règlement retiré (migration 0238
+de `main`). Le lot supposait l'inverse sur les deux points : fusionné tel quel,
+il aurait gardé deux mécanismes contraires et oublié la correction d'un chèque
+ou d'une carte. Il se refait sur le socle de `main`, avec un seul mécanisme, et
+une correction qui suit « déjà au FEC d'un dossier arrêté » plutôt que
+« retouchable » (`ligneFigee` sert la retouche : une ligne rejetée se retouche,
+mais le FEC déposé porte toujours son écriture). La revue qui l'a montré :
+`HANDOVER.md`, première entrée.
 
 ## §706 : Chez la comptable, valider et rejeter depuis son espace
 

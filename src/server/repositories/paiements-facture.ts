@@ -1,10 +1,9 @@
 import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { entreprises, factures, lignesFacture, paiementsFacture, reglementsRetires, virementsRecus } from "../db/schema";
+import { entreprises, factures, lignesFacture, paiementsFacture, reglementsRetires } from "../db/schema";
 import type { Ctx } from "./context";
 import {
   etatPaiement,
-  partsDesReglements,
   refusDuPaiement,
   resteDu,
   type EtatPaiement,
@@ -15,11 +14,6 @@ import {
 import { estUnMoyenDePaiement, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
 import { reglementSaisiLe } from "../../lib/pour-mon-comptable";
-import { enCentimes } from "../../lib/dossier-du-comptable";
-import { attendSaFacture } from "../../lib/ecritures-correctives";
-import { dossierQuiRange } from "./dossiers-comptables";
-import { LIGNE_ARRETEE, ligneDuVirementDans } from "./pour-mon-comptable";
-import { lireLesCorrections, noterUneCorrection } from "./ecritures-correctives";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
 import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
@@ -368,138 +362,13 @@ export async function retirerPaiement(ctx: Ctx, paiementId: string): Promise<voi
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => retirerPaiementDans(tx, ctx, paiementId));
 }
 
-/**
- * Le cœur de `retirerPaiement`, dans une transaction déjà ouverte : la croix
- * de Ma TVA, et « Annuler » sur un virement.
- *
- * **Rangé par un dossier arrêté, il s'annule au dossier suivant** (sa décision
- * du 15 décembre 2026, migration 0237) : l'arrêté le garde, son comptable l'a.
- * La correction se note AVANT le retrait, tant que le règlement compte encore
- * dans la TVA de sa facture.
- *
- * **Un règlement venu d'un virement libère son virement** : il redevient une
- * question. Retiré sans cela, le virement disait encore « Noté sur une
- * facture » pour une facture que plus rien ne payait, et ne pouvait plus être
- * donné à celle qu'il paie vraiment.
- */
+/** Le cœur de `retirerPaiement`, dans une transaction déjà ouverte — l'annulation d'un « oui ». */
 export async function retirerPaiementDans(tx: DbOrTx, ctx: Ctx, paiementId: string): Promise<void> {
-  const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId)).for("update");
+  const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
   // Celui d'une autre entreprise est invisible ici : la RLS a déjà répondu.
   if (!p) return;
-  const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.paiementId, p.id)).for("update");
-  if (v) await delierLeVirementDans(tx, ctx, v);
-  else if (p.moyen === "especes") await annulerLesEspecesDans(tx, ctx, p);
-  await tx.insert(reglementsRetires).values({ ...p, retirePar: ctx.utilisateurId, virementId: v?.id ?? null });
+  await tx.insert(reglementsRetires).values({ ...p, retirePar: ctx.utilisateurId });
   await tx.delete(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
-}
-
-/** Ce qu'une correction imprime de la facture, et si un dossier peut l'avoir lue. */
-async function factureCorrigee(tx: DbOrTx, factureId: string) {
-  const [f] = await tx
-    .select({ numero: factures.numeroCommercial, client: factures.clientNom, statut: factures.statut, emiseLe: factures.emiseLe })
-    .from(factures)
-    .where(eq(factures.id, factureId));
-  return f ? { ...f, client: f.client ?? "Client sans nom" } : null;
-}
-
-/**
- * La TVA que ce règlement rend due aux encaissements, en centimes : la règle
- * de l'écran TVA (`partsDesReglements`), celle que le FEC a écrite, sur les
- * règlements de sa facture dans l'ordre où le FEC les lit.
- */
-async function tvaDueDuReglementDans(tx: DbOrTx, factureId: string, paiementId: string): Promise<number> {
-  const [f] = await tx
-    .select({ dateEmission: factures.dateEmission, totalHt: factures.totalHt, totalTva: factures.totalTva, totalTtc: factures.totalTtc })
-    .from(factures)
-    .where(eq(factures.id, factureId));
-  if (!f) return 0;
-  const regles = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, factureId)).orderBy(asc(paiementsFacture.datePaiement));
-  const pourTva: FacturePourTva = { ...f, avoirs: (await avoirsDesFactures(tx, [factureId])).get(factureId) ?? [] };
-  const part = partsDesReglements(
-    pourTva,
-    regles.map((r) => ({ id: r.id, date: r.datePaiement, montant: r.montant }))
-  ).find((r) => r.reglement.id === paiementId);
-  return part ? enCentimes(part.tva) : 0;
-}
-
-/** Des espèces retirées que la caisse d'un dossier arrêté a reçues : le dossier suivant les rend. */
-async function annulerLesEspecesDans(tx: DbOrTx, ctx: Ctx, p: typeof paiementsFacture.$inferSelect): Promise<void> {
-  const f = await factureCorrigee(tx, p.factureId);
-  // Une facture encore en brouillon n'est dans aucun dossier : rien n'a été rangé.
-  if (!f || f.statut !== "emise") return;
-  const saisieLe = reglementSaisiLe(p.createdAt, f.emiseLe);
-  if ((await dossierQuiRange(tx, p.datePaiement, saisieLe)) === null) return;
-  await noterUneCorrection(tx, ctx, {
-    genre: "especes-annulees",
-    factureId: p.factureId,
-    facture: f.numero,
-    client: f.client,
-    montant: p.montant,
-    tva: await tvaDueDuReglementDans(tx, p.factureId, p.id),
-    jourDOrigine: p.datePaiement,
-    saisieDOrigine: saisieLe,
-    cleVirement: null,
-  });
-}
-
-/**
- * Le virement redevient une question. Si sa ligne est dans un dossier arrêté,
- * le dossier suivant le retire du client pour le compte d'attente, avec la
- * TVA que son règlement rendait due. À appeler AVANT de retirer ce règlement.
- */
-export async function delierLeVirementDans(tx: DbOrTx, ctx: Ctx, v: typeof virementsRecus.$inferSelect): Promise<void> {
-  if (v.etat === "confirme" && v.factureId) {
-    const ligne = await ligneDuVirementDans(tx, v.cle);
-    const f = ligne?.figee ? await factureCorrigee(tx, v.factureId) : null;
-    if (ligne && f) {
-      await noterUneCorrection(tx, ctx, {
-        genre: "virement-retire",
-        factureId: v.factureId,
-        facture: f.numero,
-        client: f.client,
-        montant: ligne.montant,
-        tva: v.paiementId ? await tvaDueDuReglementDans(tx, v.factureId, v.paiementId) : 0,
-        jourDOrigine: ligne.jour,
-        saisieDOrigine: ligne.saisieLe,
-        cleVirement: v.cle,
-      });
-    }
-  }
-  await tx.update(virementsRecus).set({ etat: "nouveau", factureId: null, paiementId: null, reponduAt: null }).where(eq(virementsRecus.id, v.id));
-}
-
-/**
- * Peut-on dire de ce virement qu'il paie une facture ? Sa ligne figée par un
- * dossier arrêté, seulement s'il a été mis au compte d'attente et n'en est pas
- * ressorti (`attendSaFacture`) : l'arrêté l'a rangé autrement sinon.
- */
-export async function refusDuVirementFige(tx: DbOrTx, v: typeof virementsRecus.$inferSelect): Promise<string | null> {
-  const ligne = await ligneDuVirementDans(tx, v.cle);
-  if (!ligne?.figee) return null;
-  return attendSaFacture(await lireLesCorrections(tx), v.cle) ? null : LIGNE_ARRETEE;
-}
-
-/**
- * Le virement paie cette facture, par ce règlement. Sa ligne figée, il sort du
- * compte d'attente pour elle au dossier suivant (`refusDuVirementFige` a déjà
- * dit oui), avec la TVA que ce règlement rend due.
- */
-export async function noterLeVirementDans(tx: DbOrTx, ctx: Ctx, v: typeof virementsRecus.$inferSelect, factureId: string, paiementId: string | null): Promise<void> {
-  await tx.update(virementsRecus).set({ etat: "confirme", factureId, paiementId, reponduAt: new Date() }).where(eq(virementsRecus.id, v.id));
-  const ligne = await ligneDuVirementDans(tx, v.cle);
-  const f = ligne?.figee ? await factureCorrigee(tx, factureId) : null;
-  if (!ligne || !f) return;
-  await noterUneCorrection(tx, ctx, {
-    genre: "virement-note",
-    factureId,
-    facture: f.numero,
-    client: f.client,
-    montant: ligne.montant,
-    tva: paiementId ? await tvaDueDuReglementDans(tx, factureId, paiementId) : 0,
-    jourDOrigine: ligne.jour,
-    saisieDOrigine: ligne.saisieLe,
-    cleVirement: v.cle,
-  });
 }
 
 /**
@@ -508,25 +377,11 @@ export async function noterLeVirementDans(tx: DbOrTx, ctx: Ctx, v: typeof vireme
  * **La même borne que la saisie** (`refusDuPaiement`) : entre le retrait et le
  * retour, la facture a pu être soldée autrement, et remettre l'acompte la
  * ferait payer deux fois. Refusé, le règlement reste dans sa trace.
- *
- * **Son virement le repaie**, s'il attend encore une réponse. Donné depuis à
- * une autre facture, ou dit sans facture, le règlement reste retiré : le
- * remettre ferait payer deux factures par le même argent.
- *
- * **Rangé par un dossier arrêté, il entre au dossier en cours** (le
- * 15 décembre 2026) : l'arrêté l'a reçu puis le suivant l'a annulé, ou il
- * l'a manqué parce qu'il était retiré ce jour-là. Dans les deux cas, ce qui
- * manque au comptable se saisit maintenant. Gardé à l'heure de sa première
- * saisie, il appartenait au dossier arrêté, et n'entrait plus nulle part.
  */
 export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<ResultatPaiement> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [r] = await tx.select().from(reglementsRetires).where(eq(reglementsRetires.id, reglementId)).for("update");
+    const [r] = await tx.select().from(reglementsRetires).where(eq(reglementsRetires.id, reglementId));
     if (!r) return { ok: false as const, raison: "Ce règlement est introuvable." };
-    const [v] = r.virementId ? await tx.select().from(virementsRecus).where(eq(virementsRecus.id, r.virementId)).for("update") : [];
-    if (v && v.etat !== "nouveau") return { ok: false as const, raison: "Son virement a reçu une autre réponse depuis. Le règlement reste retiré." };
-    const refusFige = v ? await refusDuVirementFige(tx, v) : null;
-    if (refusFige) return { ok: false as const, raison: refusFige };
 
     const [facture] = await tx
       .select({
@@ -550,8 +405,6 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
     const refus = refusDuPaiement(pourTva, dejaRegles, { date: r.datePaiement, montant: r.montant });
     if (refus) return { ok: false as const, raison: refus };
 
-    const emise = await factureCorrigee(tx, r.factureId);
-    const range = emise?.statut === "emise" && (await dossierQuiRange(tx, r.datePaiement, reglementSaisiLe(r.createdAt, emise.emiseLe))) !== null;
     await tx.insert(paiementsFacture).values({
       id: r.id,
       entrepriseId: r.entrepriseId,
@@ -564,11 +417,9 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
       libelle: r.libelle,
       solde: r.solde,
       origine: r.origine,
-      // Sans heure donnée, la base pose la sienne : celle de la remise.
-      ...(range ? {} : { createdAt: r.createdAt }),
+      createdAt: r.createdAt,
     });
     await tx.delete(reglementsRetires).where(eq(reglementsRetires.id, reglementId));
-    if (v) await noterLeVirementDans(tx, ctx, v, r.factureId, r.id);
 
     const tous = [...dejaRegles, { date: r.datePaiement, montant: r.montant }];
     return { ok: true as const, reste: resteDu(pourTva, tous), etat: etatPaiement(pourTva, tous) };

@@ -17,7 +17,6 @@ import {
   type Justificatif,
 } from "@/lib/dossier-du-comptable";
 import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
-import { correctionsDuDossier, especesEncoreEnCaisse, sortiesDeCaisse, type Correction } from "@/lib/ecritures-correctives";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
@@ -27,7 +26,6 @@ import { liaisonDeLEntreprise } from "./repositories/banque";
 import { ligneAJustifier, lignesDuDossier, lignesDuReleve, pieceDeLaLigne, type LigneDuReleve } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
 import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
-import { correctionsDeLEntreprise } from "./repositories/ecritures-correctives";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
 import { jourIso } from "@/lib/jour";
@@ -157,16 +155,14 @@ function categorieDe(l: LigneDuReleve): CleCompta {
  * Ce qu'il y a en caisse avant le dossier : les espèces reçues depuis
  * toujours, moins celles déjà déposées à la banque. C'est d'où part la caisse
  * du dossier, pour savoir si un dépôt la ferait passer sous zéro. Ce qui est
- * arrivé après l'arrêt d'avant est du dossier, pas d'avant lui. Des espèces
- * retirées après l'arrêt qui les a rangées y sont encore : c'est ce dossier-ci
- * qui les annule (`especesEncoreEnCaisse`).
+ * arrivé après l'arrêt d'avant est du dossier, pas d'avant lui.
  */
-async function caisseAvant(ctx: Ctx, f: FenetreDuDossier, corrections: readonly Correction[]): Promise<number> {
+async function caisseAvant(ctx: Ctx, f: FenetreDuDossier): Promise<number> {
   const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, f), lignesDuReleve(ctx, "0001-01-01", veille(f.du))]);
   const deposees = lignes
     .filter((l) => avantLeDossier(f, l.jour, l.saisiLe) && categorieDe(l) === "especesDeposees")
     .reduce((s, l) => s + enCentimes(l.montant), 0);
-  return recues + especesEncoreEnCaisse(corrections, f) - deposees;
+  return recues - deposees;
 }
 
 async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promise<LignePourLeDossier> {
@@ -301,13 +297,10 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   // un dépôt d'espèces qu'aucun paiement noté n'explique se dit AVANT de
   // ranger quoi que ce soit.
   const especes = encaissementsEnEspeces(factures, fenetre);
-  const toutesLesCorrections = await correctionsDeLEntreprise(ctx);
-  const corrections = correctionsDuDossier(toutesLesCorrections, fenetre);
   const refusCaisse = refusDeLaCaisse(
-    jourOuLaCaisseManque(await caisseAvant(ctx, fenetre, toutesLesCorrections), [
+    jourOuLaCaisseManque(await caisseAvant(ctx, fenetre), [
       ...especes.map((e) => ({ jour: e.jour, montant: e.montant })),
       ...pourLePdf.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: -l.ttc })),
-      ...sortiesDeCaisse(corrections),
     ])
   );
   if (refusCaisse) return { ok: false, raison: refusCaisse };
@@ -323,8 +316,6 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     tvaDeductible: compte("tvaDeductible"),
     tvaImmobilisations: compte("tvaImmobilisations"),
     tvaAutoliquidee: compte("tvaAutoliquidee"),
-    // Un virement retiré d'une facture d'un dossier arrêté y attend la sienne.
-    attente: compte("aClasser"),
   };
 
   const garde = gardeJusquAu(demande.au);
@@ -342,7 +333,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     franchise: x.franchise,
     enAttente,
   });
-  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, especes, corrections });
+  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, especes });
   const fec = texteDuFec(ecritures);
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);

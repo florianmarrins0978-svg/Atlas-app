@@ -163,7 +163,6 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.tvaDeductible, nomCategorie("tvaDeductible")],
     [e.comptes.tvaAutoliquidee, nomCategorie("tvaAutoliquidee")],
     [e.comptes.tvaImmobilisations, nomCategorie("tvaImmobilisations")],
-    [e.comptes.attente, nomCategorie("aClasser")],
   ];
   const categoriesDu = (compte: string) => [
     ...new Set([...fixes.filter(([c]) => c === compte).map(([, n]) => n), ...e.lignes.filter((l) => e.compteDe(l.cle) === compte && l.cle !== "clients").map((l) => nomCategorie(l.cle))]),

@@ -287,7 +287,6 @@ function codeDeLErreur(err: unknown): string | undefined {
 
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
-/** Le refus d'un geste sur une ligne figée, le même partout. */
 export const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
 
 /**
@@ -304,20 +303,6 @@ async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt
           .from(verdictsComptable)
           .where(and(eq(verdictsComptable.dossierId, dossierId), eq(verdictsComptable.mouvementId, ligne.id)));
   return ligneFigee(dossierId !== null, verdict?.verdict ?? null);
-}
-
-/**
- * La ligne de banque d'un virement reçu, et si un dossier arrêté l'a figée.
- * Un virement dont la ligne n'est pas (encore) au relevé n'est dans aucun
- * dossier : rien ne le fige.
- */
-export async function ligneDuVirementDans(tx: DbOrTx, cle: string): Promise<{ jour: string; montant: string; saisieLe: Date; figee: boolean } | null> {
-  const [ligne] = await tx
-    .select({ id: mouvementsBancaires.id, jour: mouvementsBancaires.jour, montant: mouvementsBancaires.montant, createdAt: mouvementsBancaires.createdAt })
-    .from(mouvementsBancaires)
-    .where(eq(mouvementsBancaires.cle, cle));
-  if (!ligne) return null;
-  return { jour: ligne.jour, montant: ligne.montant, saisieLe: ligne.createdAt, figee: await estFigee(tx, ligne) };
 }
 
 /**

@@ -50,7 +50,7 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452", attente: "471" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 /** Le dossier d'octobre, sans arrêt avant lui : ses jours seuls décident. */
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
@@ -114,7 +114,6 @@ const entree = (autour: Partial<EntreeDuFec> = {}): EntreeDuFec => ({
   ventes: registre.periode,
   lignes,
   especes: [],
-  corrections: [],
   ...autour,
 });
 

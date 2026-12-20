@@ -3,20 +3,20 @@ import { sql } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { ajouterMouvements, ajouterVirements, confirmerLaLigneRecue, confirmerVirement, defaireReponse, virementsDepuis, type MouvementEnBase } from "../src/server/repositories/banque";
+import { ajouterMouvements, confirmerLaLigneRecue, type MouvementEnBase } from "../src/server/repositories/banque";
 import { delier, marquerTicketPerdu, lignesDuReleve, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { categoriesDuSens } from "../src/lib/categories-comptables";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
-import { jourIso, jourNumerique } from "../src/lib/jour";
+import { jourIso } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
-import { facturesAvecPaiements, noterPaiement, poserReglementRecu, reglerExigibilite, remettrePaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
+import { noterPaiement, poserReglementRecu, reglerExigibilite } from "../src/server/repositories/paiements-facture";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
 import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -430,147 +430,6 @@ async function main() {
     const rangees = (suivant as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
     const caisse = rangees.filter((r) => r[0] === "CA");
     assert.ok(caisse.some((r) => r[4]!.startsWith("411") && r[12] === "50,00"), "l'acompte en espèces manque au FEC du dossier où la facture est émise");
-  });
-
-  // Sa décision du 15 décembre 2026 : un règlement retiré après l'arrêt du
-  // dossier qui l'a rangé s'annule au dossier suivant, daté du jour du
-  // retrait. Jusque-là, le FEC arrêté le gardait et le suivant n'en savait
-  // rien : son client restait quitte chez son comptable, et sa TVA due.
-  await test("des espèces retirées après l'arrêt s'annulent au dossier suivant, et sa caisse en repart", async () => {
-    const esp = await contexte("annule");
-    await exerciceLoinDAujourdhui(esp);
-    await reglerExigibilite(esp, "encaissements");
-    const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
-    const f = (await factureEmise(esp, "Mme Rendu", "100", new Date())) as { id: string };
-    assert.equal((await noterPaiement(esp, f.id, { date: aujourdhui, montant: "50.00", moyen: "especes" })).ok, true);
-    const arret = await arreterLeDossier(esp, { du: hier, au: aujourdhui, maintenant: new Date() });
-    assert.equal(arret.ok, true, JSON.stringify(arret));
-
-    const p = (await facturesAvecPaiements(esp)).find((x) => x.id === f.id)!.paiements[0]!;
-    await retirerPaiement(esp, p.id);
-
-    const demain = new Date(Date.now() + 86_400_000);
-    const suivant = await composerLeDossier(esp, { du: null, au: jourIso(demain), maintenant: demain });
-    assert.equal(suivant.ok, true, JSON.stringify(suivant).slice(0, 300));
-    const { fec, desequilibrees } = (suivant as { dossier: DossierCompose }).dossier;
-    assert.deepEqual(desequilibrees, []);
-    const annulation = fec
-      .split("\r\n")
-      .map((r) => r.split("\t"))
-      .filter((r) => r[10] === `Annulation du règlement en espèces du ${jourNumerique(aujourdhui)}, Mme Rendu`);
-    assert.equal(annulation[0]?.[0], "CA", "l'annulation manque au journal de caisse du dossier suivant");
-    assert.equal(annulation[0]?.[3], aujourdhui.replaceAll("-", ""), "l'annulation n'est pas datée du jour du retrait");
-    const sur = (prefixe: string) => annulation.find((r) => r[4]!.startsWith(prefixe));
-    assert.equal(sur("411")?.[11], "50,00", "le client ne redoit pas l'acompte retiré");
-    assert.equal(sur("530")?.[12], "50,00", "la caisse ne rend pas les espèces retirées");
-    assert.notEqual(sur("44571")?.[11] ?? "0,00", "0,00", "la TVA rendue due par l'acompte ne repasse pas en attente");
-    assert.equal(sur("44571")?.[11], sur("44574")?.[12]);
-
-    // Le dossier arrêté garde ce qu'il a reçu.
-    const [range] = await listerDossiers(esp);
-    const fichier = await fichierDuDossier(esp, range!.id);
-    const fecRange = (await lireObjet(fichier!.fecCle!)).toString("latin1");
-    assert.match(fecRange, /\tRèglement en espèces, Mme Rendu\t/, "le dossier arrêté a perdu l'acompte");
-  });
-
-  await test("des espèces retirées avant l'arrêt et remises après entrent au dossier suivant, sans annulation", async () => {
-    const remis = await contexte("remis");
-    await exerciceLoinDAujourdhui(remis);
-    await reglerExigibilite(remis, "encaissements");
-    const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
-    const f = (await factureEmise(remis, "M. Remis", "100", new Date())) as { id: string };
-    assert.equal((await noterPaiement(remis, f.id, { date: aujourdhui, montant: "40.00", moyen: "especes" })).ok, true);
-    const lue = async () => (await facturesAvecPaiements(remis)).find((x) => x.id === f.id)!;
-    await retirerPaiement(remis, (await lue()).paiements[0]!.id);
-    const arret = await arreterLeDossier(remis, { du: hier, au: aujourdhui, maintenant: new Date() });
-    assert.equal(arret.ok, true, JSON.stringify(arret));
-    assert.equal((await remettrePaiement(remis, (await lue()).retires[0]!.id)).ok, true);
-
-    const demain = new Date(Date.now() + 86_400_000);
-    const suivant = await composerLeDossier(remis, { du: null, au: jourIso(demain), maintenant: demain });
-    assert.equal(suivant.ok, true, JSON.stringify(suivant).slice(0, 300));
-    const rangees = (suivant as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
-    const reglement = rangees.filter((r) => r[10] === "Règlement en espèces, M. Remis");
-    assert.equal(reglement.find((r) => r[4]!.startsWith("411"))?.[12], "40,00", "remis après l'arrêt, l'acompte n'entre dans aucun dossier");
-    assert.ok(!rangees.some((r) => r[10]?.startsWith("Annulation")), "un retrait qu'aucun dossier n'a reçu s'annule quand même");
-  });
-
-  await test("un virement retiré après l'arrêt se délie au dossier suivant, et se rattache à la facture qu'il paie vraiment", async () => {
-    const vir = await contexte("delie");
-    await exerciceLoinDAujourdhui(vir);
-    await reglerExigibilite(vir, "encaissements");
-    const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
-    const erreur = (await factureEmise(vir, "Mme Erreur", "100", new Date())) as { id: string; numeroCommercial: string };
-    const juste = (await factureEmise(vir, "M. Juste", "100", new Date())) as { id: string; numeroCommercial: string };
-    await ajouterMouvements(vir, [{ cle: "VIR-ACOMPTE", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR ACOMPTE" }]);
-    const [ligne] = await lignesDuReleve(vir, aujourdhui, aujourdhui);
-    assert.equal((await confirmerLaLigneRecue(vir, ligne!.id, erreur.id, "50.00")).ok, true);
-    const arret = await arreterLeDossier(vir, { du: hier, au: aujourdhui, maintenant: new Date() });
-    assert.equal(arret.ok, true, JSON.stringify(arret));
-
-    const lue = async (id: string) => (await facturesAvecPaiements(vir)).find((x) => x.id === id)!;
-    const p = (await lue(erreur.id)).paiements[0]!;
-    await retirerPaiement(vir, p.id);
-    const [v] = await virementsDepuis(vir, hier);
-    assert.equal(v?.etat, "nouveau", "retiré, le virement dit encore qu'il paie la facture");
-
-    // Remis : le virement repaie la même facture.
-    assert.equal((await remettrePaiement(vir, (await lue(erreur.id)).retires[0]!.id)).ok, true);
-    assert.equal((await virementsDepuis(vir, hier))[0]?.etat, "confirme", "remis, le règlement a perdu son virement");
-    // Retiré pour de bon, puis donné à la facture qu'il paie vraiment.
-    await retirerPaiement(vir, p.id);
-    const oui = await confirmerVirement(vir, v!.id, juste.id, "50.00");
-    assert.equal(oui.ok, true, JSON.stringify(oui));
-    // Son virement paie une autre facture : le remettre la ferait payer deux fois.
-    assert.equal((await remettrePaiement(vir, (await lue(erreur.id)).retires[0]!.id)).ok, false, "remis alors que son virement paie une autre facture");
-
-    const demain = new Date(Date.now() + 86_400_000);
-    const suivant = await composerLeDossier(vir, { du: null, au: jourIso(demain), maintenant: demain });
-    assert.equal(suivant.ok, true, JSON.stringify(suivant).slice(0, 300));
-    const { fec, desequilibrees } = (suivant as { dossier: DossierCompose }).dossier;
-    assert.deepEqual(desequilibrees, []);
-    const od = fec.split("\r\n").map((r) => r.split("\t")).filter((r) => r[0] === "OD");
-    const jour = jourNumerique(aujourdhui);
-    const ecrituresDe = (lib: string) => new Set(od.filter((r) => r[10] === lib).map((r) => r[2])).size;
-    // Retiré deux fois, remis une fois, puis donné à M. Juste.
-    assert.equal(ecrituresDe(`Virement du ${jour} retiré de la facture ${erreur.numeroCommercial}, Mme Erreur`), 2);
-    assert.equal(ecrituresDe(`Virement du ${jour} noté sur la facture ${erreur.numeroCommercial}, Mme Erreur`), 1);
-    assert.equal(ecrituresDe(`Virement du ${jour} noté sur la facture ${juste.numeroCommercial}, M. Juste`), 1);
-    const euros = (x: string | undefined) => Number((x ?? "0").replace(",", "."));
-    const solde = (garder: (r: string[]) => boolean) => Math.round(od.filter(garder).reduce((s, r) => s + euros(r[11]) - euros(r[12]), 0) * 100) / 100;
-    assert.equal(solde((r) => r[4] === "471"), 0, "le compte d'attente ne revient pas à zéro");
-    assert.equal(solde((r) => r[4]!.startsWith("411") && r[7] === "Mme Erreur"), 50, "Mme Erreur ne redoit pas l'acompte");
-    assert.equal(solde((r) => r[4]!.startsWith("411") && r[7] === "M. Juste"), -50, "M. Juste n'est pas crédité du virement");
-  });
-
-  // Le chemin que le refus du 15 décembre (`ligneFigee`) avait oublié : un
-  // « oui » donné après l'arrêt à un virement que l'arrêté a rangé par un motif.
-  // Le FEC arrêté le garde en remboursement ; Cause le croirait payer une facture.
-  await test("un virement qu'un dossier arrêté a rangé par un motif ne se donne plus à une facture", async () => {
-    const motif = await contexte("motif");
-    await exerciceLoinDAujourdhui(motif);
-    const aujourdhui = jourIso(new Date());
-    const hier = veilleDe(aujourdhui);
-    const f = (await factureEmise(motif, "Mme Motif", "100", new Date())) as { id: string };
-    const vir = { cle: "VIR-MOTIF", date: aujourdhui, montant: "50.00", payeur: null, libelle: "VIR MOTIF" };
-    await ajouterMouvements(motif, [{ cle: vir.cle, date: vir.date, montant: vir.montant, sens: "entree", contrepartie: null, libelle: vir.libelle }]);
-    await ajouterVirements(motif, [vir]);
-    const [ligne] = await lignesDuReleve(motif, aujourdhui, aujourdhui);
-    assert.equal((await poserMotif(motif, ligne!.id, "remboursement")).ok, true);
-    const arret = await arreterLeDossier(motif, { du: hier, au: aujourdhui, maintenant: new Date() });
-    assert.equal(arret.ok, true, JSON.stringify(arret));
-
-    const [v] = await virementsDepuis(motif, hier);
-    assert.equal(v?.etat, "ecarte");
-    assert.equal((await defaireReponse(motif, v!.id)).ok, true);
-    const oui = await confirmerVirement(motif, v!.id, f.id, "50.00");
-    assert.equal(oui.ok, false, "un oui relie une ligne que le dossier arrêté a rangée autrement");
-    assert.match((oui as { raison: string }).raison, /dossier arrêté/);
-    assert.equal((await facturesAvecPaiements(motif)).find((x) => x.id === f.id)?.paiements.length, 0, "refusé, le règlement est resté noté");
-    assert.equal((await virementsDepuis(motif, hier))[0]?.etat, "nouveau");
   });
 
   // Trouvé le 15 décembre 2026 : rien n'empêchait un dossier de passer la fin
