@@ -283,6 +283,17 @@ test("après le « oui » : « Noté en chèque le 16 juillet, sur le chantier d
   for (const t of [partie, trop]) sansTypographieDeRapport(t);
 });
 
+// **Sous deux euros, le singulier**, comme le paiement noté sur une facture
+// (`phraseDuPaiementNote`, `phraseDuTropPercu`) : « 1,50 € notés » et « Les
+// 1,50 € en trop restent » s'écrivaient ici à part, au pluriel.
+test("après le « oui » : « 1,50 € noté », « Le 1,50 € en trop reste à régler »", () => {
+  const aubert = { reste: "360.00", clientNom: "Aubert", clientCivilite: "mr" as const };
+  const juillet = { date: "2026-07-16", montant: "1.50" };
+  assert.match(faitPourLAcompte({ sur: "chantier", rattache: false, moyen: "cheque" }, aubert, juillet), /^1,50\s€ noté en chèque le 16 juillet, sur le chantier de Mr\. Aubert\.$/);
+  const trop = faitPourLAcompte({ sur: "chantier", rattache: false, moyen: "virement" }, aubert, { ...juillet, montant: "361.50" });
+  assert.match(trop, /^Noté en virement le 16 juillet, sur le chantier de Mr\. Aubert\. Le 1,50\s€ en trop reste à régler avec Mr\. Aubert\.$/);
+});
+
 test("Ma TVA ne range pas une question d'acompte sur une ligne de facture", () => {
   const parFacture = virementsParFacture(questionsDesVirements([enDecembre("VIR SEPA MME GROSPIRON", "573.12")], f([], [GROSPIRON])));
   assert.deepEqual(Object.keys(parFacture), [], "l'acompte n'a pas encore de facture : sa question vit sur l'accueil");

@@ -244,7 +244,7 @@ export function montantANoter(virement: Pick<VirementRecu, "montant">, facture: 
  * notés ».
  */
 export function phraseDuPaiementNote(centimes: number, resteCentimes: number, numero: string): string {
-  const note = `${enEuros(centimes / 100)} ${motAccorde(centimes / 100, "noté", "notés")} sur la facture ${numero}`;
+  const note = `${sommeNotee(centimes)} sur la facture ${numero}`;
   return centimes < resteCentimes
     ? `${note}. Il reste ${enEuros((resteCentimes - centimes) / 100)} à recevoir.`
     : `${note}, elle est payée.`;
@@ -256,9 +256,27 @@ export function phraseDuPaiementNote(centimes: number, resteCentimes: number, nu
  * avec Mme Martin. », et « Le 1,50 € en trop reste à régler » sous deux euros.
  */
 export function phraseDuTropPercu(enTropCentimes: number, numero: string, clientNom: string | null): string {
+  return `La facture ${numero} est payée. ${enTropARegler(enTropCentimes, clientNom)}`;
+}
+
+/**
+ * « 150,00 € notés », « 1,50 € noté » : la somme qu'un « oui » de la banque
+ * vient de noter, sur une facture comme sur un acompte (`faitPourLAcompte`),
+ * qui l'écrivait à part, au pluriel.
+ */
+export function sommeNotee(centimes: number): string {
+  return `${enEuros(centimes / 100)} ${motAccorde(centimes / 100, "noté", "notés")}`;
+}
+
+/**
+ * « Les 20,00 € en trop restent à régler avec Mme Martin. », « Le 1,50 € en
+ * trop reste à régler. » : ce qu'un virement trop grand laisse avec le client,
+ * après une facture comme après un acompte.
+ */
+export function enTropARegler(enTropCentimes: number, clientNom: string | null): string {
   const euros = enTropCentimes / 100;
   const client = clientNom ? ` avec ${clientNom}` : "";
-  return `La facture ${numero} est payée. ${motAccorde(euros, "Le", "Les")} ${enEuros(euros)} en trop ${motAccorde(euros, "reste", "restent")} à régler${client}.`;
+  return `${motAccorde(euros, "Le", "Les")} ${enEuros(euros)} en trop ${motAccorde(euros, "reste", "restent")} à régler${client}.`;
 }
 
 /** Ce qu'un virement reçu peut payer : les factures parties, et les acomptes attendus des devis partis. */

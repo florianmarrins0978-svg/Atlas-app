@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { MoyenDePaiement } from "../src/lib/acomptes-facture";
+import { refusDuReglementRecu, type MoyenDePaiement } from "../src/lib/acomptes-facture";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
@@ -202,9 +202,16 @@ async function main() {
   });
 
   await essai("une saisie illisible est refusée avec la phrase d'un règlement de facture", async () => {
-    const phrase = { ok: false, raison: "Le montant reçu doit être un nombre positif." };
-    assert.deepEqual(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant: "trois cents", moyen: "cheque" }), phrase);
-    assert.deepEqual(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant: "0", moyen: "cheque" }), phrase);
+    // La phrase est celle de la règle d'un règlement de facture, quelle qu'elle
+    // soit : « -50 » s'y dit négatif depuis sa réponse du 18 décembre 2026, et
+    // l'acompte noté, venu d'un autre lot, le lisait encore en silence.
+    const phraseDeLaFacture = (montant: string) => ({ ok: false, raison: refusDuReglementRecu("1000.00", [], { date: AUJOURDHUI, montant }) });
+    const [l] = await enBase(ctx, a.chantierId);
+    for (const montant of ["trois cents", "0", "-50"]) {
+      assert.notEqual(phraseDeLaFacture(montant).raison, null);
+      assert.deepEqual(await noterAcompteDuChantier(ctx, a.chantierId, { date: AUJOURDHUI, montant, moyen: "cheque" }), phraseDeLaFacture(montant));
+      assert.deepEqual(await corrigerAcompteDuChantier(ctx, l.id, { montant }), phraseDeLaFacture(montant));
+    }
     const sansDate = await noterAcompteDuChantier(ctx, a.chantierId, { date: "", montant: "10", moyen: "cheque" });
     assert.equal(sansDate.ok, false);
     assert.equal((await enBase(ctx, a.chantierId)).length, 4);

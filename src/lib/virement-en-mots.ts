@@ -5,9 +5,11 @@ import { enEuros } from "./euros";
 import { jourEtMois } from "./jour";
 import {
   enCentimes,
+  enTropARegler,
   facturesProposees,
   moyenDuLibelle,
   proposerPourLeVirement,
+  sommeNotee,
   type AcompteARapprocher,
   type CiblesDuVirement,
   type FactureARapprocher,
@@ -218,10 +220,10 @@ export function faitPourLAcompte(
   const ou = r.sur === "chantier" ? (client ? `le chantier ${deOuD(client)}` : "son chantier") : client ? `la facture ${deOuD(client)}` : "sa facture";
   const attendu = enCentimes(acompte.reste);
   const recu = enCentimes(virement.montant);
-  const quoi = attendu !== null && recu !== null && recu < attendu ? `${enEuros(recu / 100)} notés` : "Noté";
+  const quoi = attendu !== null && recu !== null && recu < attendu ? sommeNotee(recu) : "Noté";
   const phrase = `${quoi}${r.moyen ? ` en ${LIBELLES_MOYEN[r.moyen]}` : ""} le ${jourEtMois(virement.date)}, sur ${ou}.`;
   if (attendu === null || recu === null || recu <= attendu) return phrase;
-  return `${phrase} Les ${enEuros((recu - attendu) / 100)} en trop restent à régler${client ? ` avec ${client}` : ""}.`;
+  return `${phrase} ${enTropARegler(recu - attendu, client)}`;
 }
 
 /** Ce qui s'écrit sur la ligne de la facture, dans Ma TVA : ce que la banque a vu. */
