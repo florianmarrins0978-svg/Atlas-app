@@ -42978,11 +42978,12 @@ par `noterSurLeChantier` ou `corrigerAcompteDuChantier` et lisent ce qu'ils
 comparent en une fois (`ceQueLaNoteRegarde`). Le montant que « Noter un
 acompte » écrit d'avance suit la même règle (`montantDuProchainAcompte`, par
 `depasseLeReste`) : un acompte du devis qui ne tient plus dans le reste ne se
-propose pas. **Ce qui reste ouvert** : une version du devis envoyée plus basse
+propose pas. **Ce qui est laissé ainsi** : une version du devis envoyée plus basse
 APRÈS des acomptes notés laisse ces notes au-dessus du nouveau total ; la
 facture qui les reprend naît au-delà de son total, et son envoi la refuse
-(`refusDesReglementsAuDelaDuTotal`). La question lui est posée
-(`docs/lot-acomptes-quatrieme-et-plafond.md`).
+(`refusDesReglementsAuDelaDuTotal`). Sa réponse du 20 décembre 2026,
+*« touche à rien »* : c'est ce refus qui le dit, et sans devis envoyé un
+acompte noté reste sans plafond.
 
 **« Les acomptes » est aussi sur la facture à créer**, où mène la ligne d'un
 chantier rangé dans Terminés (`ListeTermines.tsx`) : la même pièce

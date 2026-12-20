@@ -126,7 +126,7 @@ Jouée une fois sur le diff (`.claude/skills/revue-des-oublis`). Dix trouvailles
 |---|---|
 | 1. la batterie, puis `main`, pour les trois lots de la branche | **toi** : ton « oui » |
 | ~~2. sur le devis à 390 px, un mot long passe à la ligne sous la croix de sa ligne : c'est la règle des autres acomptes ; la changer se dessine d'abord~~ | ta réponse du 20 décembre, après la photo de l'écran : « Non ». La ligne reste ainsi |
-| 3. une version du devis envoyée plus basse APRÈS des acomptes notés : les notes dépassent le nouveau total, la facture naît au-delà et son envoi la refuse. Refuser l'envoi de cette version, ou laisser la facture le dire ? | **toi** |
-| 4. sans devis envoyé, un acompte noté n'a pas de plafond (rien à quoi comparer) : le garder ainsi ? | **toi** |
+| ~~3. une version du devis envoyée plus basse APRÈS des acomptes notés : les notes dépassent le nouveau total, la facture naît au-delà et son envoi la refuse. Refuser l'envoi de cette version, ou laisser la facture le dire ?~~ | ta réponse du 20 décembre, « touche à rien » : l'envoi de la facture refuse, rien de plus |
+| ~~4. sans devis envoyé, un acompte noté n'a pas de plafond (rien à quoi comparer) : le garder ainsi ?~~ | ta réponse du 20 décembre, « touche à rien » : gardé ainsi |
 | 5. vague 2 : la TVA de l'acompte le mois où il est reçu, et la facture d'acompte de tes clients pros (ton « 4 . Oui ») | son comptable pour la TVA, puis nous |
 | 6. un fichier de travail `/banque.sauf` est resté à la racine du conteneur de cette session, hors du dépôt ; son effacement a été refusé par un contrôle de sécurité. Il disparaît avec le conteneur | personne |
