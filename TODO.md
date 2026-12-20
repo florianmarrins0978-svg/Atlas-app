@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ LE SCAN AUTOMATIQUE DU TICKET (sa demande du 20 décembre 2026) : PLANCHE, RIEN DANS `src/`
+
+`docs/lot-scan-automatique.md`, la planche `appli/soignee/ticket-scan-automatique.html` (composée par `appli/scripts/ticket-scan-automatique/`).
+
+| | |
+|---|---|
+| fait | la planche sur le vrai écran Ma TVA : un viseur qui trouve le ticket en direct et se déclenche seul, net et immobile ; déclencheur à la main, « Photos », « Manuel » ; l'exemple filmé sans caméra. Jouée avec la fausse caméra de Chromium, flou compris |
+| à lui | 1. l'essayer sur son iPhone et dire la ligne de mesure (l'image que donne la caméra) ; 2. A (« Scanner un ticket » ouvre le viseur) ou B (un troisième bouton) ; 3. après le déclic : l'aperçu, ou la feuille de l'achat tout de suite ; 4. confirmer que « scan automatique » voulait dire ce viseur |
+| à lui, hors planche | scanner un vrai ticket sur `app.cause.fr` : la correction du 16 décembre (`93bc969`, §709) y est servie, pas encore vue chez lui ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
+| au codage, après son choix | le suivi d'une image à l'autre en règle pure de `src/lib/`, éprouvée seule ; le viseur remet sa photo à `usePriseDuTicket` (`AchatsTva.tsx`, `CarteARegarder.tsx`) ; la caméra refusée ouvre la prise d'aujourd'hui ; une suite navigateur avec `--use-file-for-fake-video-capture`, flou compris |
+| limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photos » restent |
+
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
 
 `ARCHITECTURE.md` §735, `docs/lot-acomptes-notes.md`, la planche `appli/soignee/acomptes-au-fil-du-chantier.html`.

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le scan du ticket : remarche-t-il, et le scan automatique (20 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-scan-du-ticket--remarche-t-il-et-le-scan-automatique-20-décembre-2026">Le scan du ticket : remarche-t-il, et le scan automatique (20 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>Le scan des tickets ne fonctionnais pas il fonctionne maintenant ? Et j'aimerais bien avoir le scan automatique en plus de ce qu'on a déjà</blockquote>
+<h2 id="1-le-scan-du-ticket-remarche-t-il-">1. Le scan du ticket remarche-t-il ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Verdict : corrigé et servi en production ; pas encore vu marcher chez lui.</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>La cause trouvée le 16 décembre (la photo rangée par S3 sous <code>entreprises_&lt;id&gt;_tickets/…</code>, l'achat qui attendait <code>entreprises/&lt;id&gt;/tickets/…</code>, d'où « Cette photo de ticket n'est pas reconnue. »)</td>
+<td>corrigée</td>
+<td><code>src/lib/cle-de-stockage.ts</code>, commit <code>93bc969</code>, <code>ARCHITECTURE.md</code> §709</td>
+</tr>
+<tr>
+<td>La correction est sur <code>main</code></td>
+<td>oui</td>
+<td><code>git merge-base --is-ancestor 93bc969 origin/main</code> : vrai</td>
+</tr>
+<tr>
+<td>La correction est servie sur <code>app.cause.fr</code></td>
+<td>oui</td>
+<td>dernier passage réussi de <code>deployer-scaleway.yml</code> : <code>822828d</code>, le 20 décembre à 19 h 36 (UTC), qui contient <code>93bc969</code></td>
+</tr>
+<tr>
+<td>Le contrôle de la correction, rejoué ici</td>
+<td>vert</td>
+<td><code>npx tsx scripts/test-cle-de-stockage.ts</code> : 0 échec, l'adaptateur S3 joué pour de vrai</td>
+</tr>
+<tr>
+<td>Le crédit du compte Anthropic qui lit les photos en production</td>
+<td><strong>pas vérifiable ici</strong></td>
+<td><code>TODO.md</code>, tableau « à lui », point 3. S'il est vide, l'écran le dit désormais en clair (« Cause IA est en pause… », §708) au lieu de « Erreur du fournisseur (400). »</td>
+</tr>
+<tr>
+<td>Un vrai ticket scanné sur <code>app.cause.fr</code> après la correction</td>
+<td><strong>pas vérifié</strong></td>
+<td>aucune session n'a la main sur la production ; à faire par lui</td>
+</tr>
+</tbody></table></div>
+<p>Confiance que le défaut du 16 décembre ne revient pas : forte (la clé a une seule fabrique, son contrôle joue l'adaptateur S3). Ce qui la ferait tomber : un refus qui ne serait pas « Cette photo de ticket n'est pas reconnue. ». Il dit alors la phrase exacte.</p>
+<h2 id="2-le-scan-automatique--une-planche-rien-de-codé">2. Le scan automatique : une planche, rien de codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Lecture de sa demande, à lui confirmer :</strong> « le scan automatique », c'est le viseur des applis de scan : l'appareil photo s'ouvre DANS Cause, trouve le ticket en direct, et se déclenche seul quand le ticket est net et immobile. « En plus de ce qu'on a déjà » : le déclencheur à la main, la photothèque et le PDF restent.</p>
+<p><code>CLAUDE.md</code> §3 bis : un geste neuf se dessine d'abord. La planche : <code>appli/soignee/ticket-scan-automatique.html</code>, posée sur le <strong>vrai écran Ma TVA figé</strong> (<code>appli/scripts/ticket-scan-automatique/figer.mjs</code>, données de démonstration), composée par <code>composer.mjs</code>.</p>
+<p><strong>Le calcul est celui de l'appli.</strong> La recherche du ticket, son redressement et le jugement « flou, trop loin » sont <code>src/lib/redresser-ticket.ts</code>, assemblé dans <code>appli/soignee/redresser-ticket.js</code> (réassemblé ce jour : identique). Seuls le suivi d'une image à l'autre et le déclic sont propres à la planche (<code>viseur.js</code>) : ils rejoindront <code>src/lib/</code> au codage.</p>
+<p>Ce que fait le viseur :</p>
+<ul>
+<li>il cherche le ticket environ huit fois par seconde, sur une image de 640 pixels ;</li>
+<li>un contour pointillé blanc quand il doute, doré quand il est sûr ;</li>
+<li>« Montrez le ticket », « Plus près » (moins de 650 pixels de large, la règle <code>LARGEUR_MIN</code> de l'appli), « Ne bougez plus », puis l'anneau du déclencheur se remplit en 0,7 s et il se déclenche ;</li>
+<li>une prise floue n'est <strong>jamais</strong> montrée en automatique : il la jette, dit « Plus de lumière », et attend la suivante ;</li>
+<li>le déclencheur à la main suit la prise d'aujourd'hui (floue : « Photo floue » ; il doute : la feuille des quatre coins) ;</li>
+<li>« Photos » : la photothèque et le PDF, comme aujourd'hui ;</li>
+<li>« Auto » ou « Manuel », gardé dans le téléphone ;</li>
+<li>sans caméra (ordinateur, accès refusé) : « Essayer avec un exemple » filme la photo <code>ticket-sur-le-genou.jpg</code> comme une main qui tremble et s'approche.</li>
+</ul>
+<h3 id="les-mesures-chromium-sans-écran-sur-ce-poste">Les mesures (Chromium sans écran, sur ce poste)</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Essai</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>L'exemple qui tremble et s'approche</td>
+<td>déclic seul après 2,9 à 3,3 s ; indices vus : « Plus près », « Ne bougez plus » ; ticket cherché en 29 à 31 ms</td>
+</tr>
+<tr>
+<td>Une fausse caméra Chromium qui filme le ticket immobile (<code>--use-file-for-fake-video-capture</code>)</td>
+<td>déclic seul après 1,4 et 1,5 s ; caméra éteinte à la fermeture</td>
+</tr>
+<tr>
+<td><strong>Contre-épreuve</strong> : la même caméra, image floue (<code>gblur=sigma=6</code>)</td>
+<td>aucun déclic seul en 8 s ; « Plus de lumière » ; à la main : « Photo floue » avec la phrase de l'appli</td>
+</tr>
+<tr>
+<td>Chaque bouton (Reprendre, Continuer, Manuel, déclencheur, Photos avec un ticket, Photos avec deux papiers, un PDF, la croix, « Écrire à la main »)</td>
+<td>chacun répond ; aucune erreur dans la console</td>
+</tr>
+<tr>
+<td>Gardes du dépôt sur la planche</td>
+<td><code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-planche-figee-barre</code>, <code>test-chartes-lisibles</code> : verts</td>
+</tr>
+</tbody></table></div>
+<h3 id="un-défaut-trouvé-en-la-jouant-corrigé">Un défaut trouvé en la jouant, corrigé</h3>
+<p>Après un premier déclic, l'éclair blanc restait posé sur la scène, invisible, et prenait les appuis : « Essayer avec un exemple » ne répondait plus. Racine : la classe de l'éclair n'était jamais retirée. Elle l'est à la fin de l'animation, et l'éclair ne prend plus aucun appui.</p>
+<h3 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h3>
+<p>Rien dans <code>src/</code> : c'est une planche. Rien de supprimé dans la planche non plus, elle est neuve.</p>
+<h3 id="ce-qui-na-pas-été-vérifié-et-pourquoi">Ce qui n'a pas été vérifié, et pourquoi</h3>
+<ul>
+<li><strong>Son iPhone.</strong> La caméra en direct dans Safari, et surtout depuis l'icône Cause sur l'écran d'accueil, ne se joue pas ici. La planche le mesure chez lui : la ligne sous « À trancher » dit l'image que le téléphone donne et le temps de recherche.</li>
+<li><strong>La finesse de l'image.</strong> Un viseur lit la vidéo, pas une photo de 12 mégapixels. En 1080 × 1920, le ticket doit couvrir 60 % de la largeur : un ticket plus de trois fois plus long que large ne peut pas tenir entier ET assez large, il resterait sur « Plus près » (le déclencheur à la main et « Photos » restent). Demandé à la caméra : jusqu'à 3840 × 2160. Ce que son iPhone donne réellement : inconnu, confiance moyenne qu'il donne au moins 1920 × 1080.</li>
+</ul>
+<h3 id="fait-autrement-ou-laissé-de-côté">Fait autrement ou laissé de côté</h3>
+<ul>
+<li>Pas de lampe : non demandée, et son allumage depuis une page web n'est pas sûr sur iPhone.</li>
+<li>Pas de rafale (plusieurs tickets à la suite) : non demandée.</li>
+</ul>
+<h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Essayer la planche sur son iPhone, et dire la ligne de mesure</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>A : « Scanner un ticket » ouvre le viseur, la photothèque et le PDF passent par « Photos » ; B : un troisième bouton à côté des deux d'aujourd'hui</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Après le déclic : l'aperçu du ticket pris, ou la feuille de l'achat tout de suite</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Confirmer que « scan automatique » voulait dire ce viseur</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Scanner un vrai ticket sur <code>app.cause.fr</code> et dire ce qui s'affiche</td>
+<td>lui</td>
+</tr>
+<tr>
+<td>Le codage, une fois la planche choisie : le suivi en règle pure de <code>src/lib/</code> éprouvée seule, le viseur qui remet sa photo à <code>usePriseDuTicket</code> (Ma TVA et la carte du Check up), la prise d'aujourd'hui si la caméra est refusée, une suite navigateur avec la fausse caméra de Chromium</td>
+<td>une session, après son choix</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
