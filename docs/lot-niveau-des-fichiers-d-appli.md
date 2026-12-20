@@ -59,6 +59,43 @@ batterie entière quand un lot les touche : leurs suites suffisent.
 
 **Batterie : pas encore jouée.** Une seule pour les deux lots, à son feu vert.
 
+## La demande
+
+*« Ensuite code »*, sa réponse au troisième point ouvert du lot du fond : le calcul du niveau tenait les scripts des planches pour inertes.
+
+Puis : *« on va jouer une seule batterie pour les 2 lots. Donc tu peux coder ce qu'il y a à coder, corriger ce qu'il y a à corriger, et une fois que tout est prêt, tu attends mon feu vert pour lancer une seule batterie. »*
+
+Puis, le 20 décembre : *« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'ai casser ailleurs ? »*
+
+## Les inventaires
+
+| Liste | Commande qui l'a tirée du code | Nombre |
+|---|---|---|
+| fichiers d'outillage de ce lot | `git diff --name-only origin/main...HEAD -- scripts/_niveau-de-risque.mjs scripts/_rayon-impact.mjs scripts/_suites-ciblees.mjs scripts/verifier-ce-qui-a-bouge.ts scripts/test-garde-fusion-main.ts scripts/test-fiche-client-d-aplomb-e2e.ts scripts/test-fiche-securite-e2e.ts scripts/test-micro-fiche-client-degage-e2e.ts` | 8 |
+| fichiers d'`appli/` que `src/` charge, de proche en proche | `node -e 'import("./scripts/_rayon-impact.mjs").then(({construireLeGraphe})=>{const g=construireLeGraphe(".");const f=require("child_process").execSync("git ls-files appli",{encoding:"utf8"}).trim().split("\n");console.log(f.filter((x)=>g.chargeurs(x).length).length)})'` | 49 |
+| écrans de l'appli, et ceux qu'une suite navigateur ouvre | `suitesDesRoutes` sur chaque `page.tsx` de `src/app` (le script est cité dans `ARCHITECTURE.md` §738 ; rejoué le 20 décembre) | 94, dont 70 (52 avant le lot) |
+| scripts qui emploient le calcul du niveau | `git grep -ln 'neSExecutePas\|porteUneGravite\|chargeurs\|rayonDuFichier' -- scripts` | 3 : `_niveau-de-risque.mjs`, `_rayon-impact.mjs`, `verifier-ce-qui-a-bouge.ts`, plus la suite `test-garde-fusion-main.ts` |
+| scripts qui emploient la recherche des suites d'un écran | `git grep -ln 'suitesDeLaRoute\|_suites-ciblees' -- scripts` | 7 |
+
+## Ce que chaque modification peut casser ailleurs
+
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
+|---|---|---|---|
+| le graphe suit ce que `src/` charge hors de `src/` (`chargesHorsDeSrc`, `chargeurs`) | `git grep -n "new URL(" -- src` : les autres sont des adresses web, aucune ne désigne un fichier du dépôt | `git grep -ln 'construireLeGraphe' -- scripts` : 4 | `npx tsx scripts/test-garde-fusion-main.ts`, `test-apres-fusion.ts`, `test-ce-qui-a-bouge.ts`, `test-portee-batterie.ts` : verts |
+| une seule expression lit les imports (`DÉSIGNÉ`) | `git grep -n "matchAll(/(?:from" -- scripts` : 0 | `git grep -ln 'construireLeGraphe' -- scripts` : 4 | le graphe avant et après, fichier par fichier sur `src/` et `appli/` : identique (`cmp` des deux relevés) |
+| une seule mesure du rayon (`rayonDuFichier`) | `git grep -n "pointsAtteints(" -- scripts/_niveau-de-risque.mjs` : 2, dans la mesure elle-même | `git grep -ln 'evaluerLeLot' -- scripts` : 8, dont les deux contrôles avant fusion et avant livraison | `test-garde-fusion-main.ts`, `test-ce-qui-a-bouge.ts` verts ; `npm run niveau` rend le même verdict (niveau 3, rayon de 114) ; les deux contrôles eux-mêmes : pas vérifié, la batterie les joue |
+| `neSExecutePas` et `porteUneGravite` prennent le graphe | `git grep -n "neSExecutePas(\|porteUneGravite(" -- scripts` : 3 appels, chacun passe le graphe | `verifier-ce-qui-a-bouge.ts` : 1 appel | `test-ce-qui-a-bouge.ts` vert |
+| une adresse se reconnaît aussi dans un gabarit (`_suites-ciblees.mjs`) | `git grep -n "adresse que la batterie sait lire" -- scripts` : 0, les trois commentaires de contournement retirés | `git grep -ln 'suitesDeLaRoute\|_suites-ciblees' -- scripts` : 7 | `test-garde-fusion-main.ts` (une adresse dans un gabarit se reconnaît, une adresse voisine non) ; 70 écrans couverts, aucun n'a perdu sa suite |
+
+## La revue indépendante
+
+REVUE_A_REMPLIR
+
+## La mesure
+
+- trouvé par la revue : N_REVUE
+- trouvé par le patron après livraison : 0
+
 ## Ce qui reste ouvert
 
 | | Qui tranche |

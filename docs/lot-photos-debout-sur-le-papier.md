@@ -74,6 +74,49 @@ chemin pour une photo JPEG ». Il ne voyait pas les PNG, et il doublait celui de
 
 **Batterie : pas encore jouée.** Le lot touche le devis et la facture : niveau 3. Une seule pour les deux lots, sur la branche fusionnée avec `main`.
 
+## La demande
+
+*« Ensuite code »*, sa réponse aux points restés ouverts du lot du fond (les logos déjà rangés couchés, les autres photos posées dans un PDF).
+
+Puis : *« on va jouer une seule batterie pour les 2 lots. Donc tu peux coder ce qu'il y a à coder, corriger ce qu'il y a à corriger, et une fois que tout est prêt, tu attends mon feu vert pour lancer une seule batterie. »*
+
+Puis, le 20 décembre : *« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'ai casser ailleurs ? »*
+
+## Les inventaires
+
+| Liste | Commande qui l'a tirée du code | Nombre |
+|---|---|---|
+| fichiers de la poussée (les deux lots, fusionnés avec `main`) | `git diff --name-only origin/main...HEAD` | 36, dont 14 dans `src/` |
+| écrans atteints | `npm run niveau` | 59 ; niveau 3, rayon de 114 points d'entrée |
+| fichiers qui posent une image dans un PDF | `grep -rln 'embarquerImage(' src --include=*.ts` | 8, hors de la porte |
+| appels qui embarquent une image, et appels qui la posent | `grep -rn 'embarquerImage(' src` et `grep -rn 'dessinerImage(' src`, hors de la porte | 15 et 15 |
+| lecteurs de pdf-lib appelés hors de la porte | `grep -rnE '\.embed(Jpg\|Png)\(' src` | 0 |
+| images de pdf-lib posées ou nommées hors de la porte | `grep -rn 'drawImage(' src/server` et `grep -rn 'PDFImage' src` | 0 et 0 (les `drawImage` de `src/components` et `src/app` sont ceux des toiles du navigateur) |
+| renvois à la règle d'entrée retirée | `git grep -n 'logoCouche\|REFUS_LOGO_COUCHE' -- src scripts` | 0 |
+| suites qui importent un fichier du lot | `grep -lE 'lib/allure-documents\|lib/exif\|lib/orientation-image\|import/lire-piece\|pdf/document-commun\|pdf/image-du-pdf\|pdf/attestation-comptable-pdf\|pdf/attestation-fiscale-pdf\|pdf/dossier-comptable-pdf\|pdf/fiche-securite-pdf\|pdf/plan-arrosage-pdf\|atlas/logo-pret\|reglages/documents/actions\|identite/sap-actions' scripts/test-*.ts` | 36, dont 4 suites base et 1 suite navigateur |
+
+## Ce que chaque modification peut casser ailleurs
+
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
+|---|---|---|---|
+| une seule porte d'image vers le PDF, qui lit l'étiquette (`image-du-pdf.ts`) | `grep -rnE '\.embed(Jpg\|Png)\(' src` : 0 hors de la porte | `grep -rln 'embarquerImage(' src --include=*.ts` : 8 fichiers ; `npm run niveau` : 59 écrans | `npx tsx scripts/test-image-du-pdf.ts`, `test-photos-debout-pdf.ts`, 33 suites des PDF (liste dans « Les preuves »), toutes vertes ; les 59 écrans : pas vérifié, c'est la batterie |
+| les signatures passent par `dessinerImage` (devis signé, fiche de sécurité, attestation du comptable) | `grep -rn 'PDFImage' src` : 0 hors de la porte | `grep -rn 'signature' src/server/pdf/*.ts` avec `embarquerImage` : 3 appels, et `src/server/attestation-comptable.ts` qui la lit sans la poser | `test-devis-signe-db.ts`, `test-fiche-securite-db.ts`, `test-attestation-comptable-db.ts` contre une base montée, `test-devis-signe-pdf.ts`, `test-fiche-signee-pdf.ts` : verts |
+| la règle d'entrée retirée (`logoCouche`, la repeinte de `logoPret`, deux refus) | `git grep -n 'logoCouche' -- src scripts` : 0 | `git grep -ln 'logoPret' -- src` : 4 fichiers, les écrans `/reglages/documents/allure`, `/reglages/documents/allure/placer`, `/reglages/identite` | `test-allure-documents-db.ts`, `test-allure-photo-db.ts`, `test-identite-entreprise.ts` contre une base montée : verts ; `npm run test:e2e -- --seulement "placer-mon-logo,allure-de-mes-devis,…"` : RÉSULTAT_E2E ; le logo des services à la personne à l'écran : pas vérifié, aucune suite navigateur ne le dépose |
+| `tailleDuLogo` rend la taille vue | `git grep -nE '(img\|image\|signature\|logo)\.(width\|height)' -- src/server` : 1, dans la porte elle-même, qui lit les pixels rangés pour rendre la taille vue | `git grep -ln 'tailleDuLogo' -- src` : 5 fichiers | `test-logo-a-sa-place-pdf.ts`, `test-places-du-papier.ts`, `test-image-du-pdf.ts`, `test-facture-reprend-le-devis-db.ts` : verts |
+| `photoEnPdf` prend la forme de la photo vue | `git grep -n 'addPage(\[image' -- src` : 1, celui-ci | `git grep -ln 'photoEnPdf' -- src` : la route `/api/pieces-importees` | `test-import-pieces.ts`, `test-image-du-pdf.ts`, `test-photos-debout-pdf.ts` : verts ; la route, au navigateur : pas vérifié |
+| la nouvelle bibliothèque de `main` sous la porte (`@cantoo/pdf-lib`) | `grep -rn 'orientation' node_modules/pdf-lib/cjs/core/embedders/JpegEmbedder.js` : 0, elle ne tourne rien elle-même | `npm run niveau` : 59 écrans | les huit sens rejoués sur elle (`test-photos-debout-pdf.ts`) ; un devis rendu et regardé : logo et attestation debout |
+
+Et partout : `npx tsc --noEmit` à 0, ESLint sans rien sur les fichiers du lot, `test-pas-de-doublon.ts`, `test-pas-de-pansement.ts`, `test-pas-de-code-mort.ts`, `test-couches.ts` verts.
+
+## La revue indépendante
+
+REVUE_A_REMPLIR
+
+## La mesure
+
+- trouvé par la revue : N_REVUE
+- trouvé par le patron après livraison : 0
+
 ## Ce qui reste ouvert
 
 | | Qui tranche |
