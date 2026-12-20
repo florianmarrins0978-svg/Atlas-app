@@ -106,7 +106,7 @@ deuxième ligne, chemins sans extension.
 | suites navigateur qui ouvrent le planning ou la facture, hors des 43 (le lot touche `PlanningClient`, `PortesDuChantier`, `ReglementsRecus`) | `grep -lE "/facture\b\|facture-pdf" scripts/*e2e*.ts` et `grep -lE "[\"/]planning" scripts/*e2e*.ts`, moins les 43 | 49 suites, et un outil (`_facture-neuve-e2e`) |
 | le niveau du lot | `npm run niveau` | 3 : une migration, l'argent |
 | migrations au-dessus de 0236, sur `main` et les 15 branches les plus récentes | `git ls-tree --name-only <branche> drizzle/ \| grep -E "02[3-9][0-9]_"` | 2 fichiers 0237 sur deux branches : `0237_acompte_coche` (la nôtre, poussée le 19 décembre à 20 h 39) et `0237_total_d_un_achat_jamais_negatif` (`claude/upbeat-allen-64a5tk`, 21 h 59) ; aucun sur `main` |
-| ce qui écrit un moyen « virement » d'office | `grep -rn 'moyen: "virement"' src` | 1 : « Facture acquittée » sur un brouillon (`paiements-facture.ts:1128`), laissé (ci-dessous) |
+| ce qui écrit un moyen « virement » d'office | `grep -rn 'moyen: "virement"' src` | 1 : « Facture acquittée » sur un brouillon (`paiements-facture.ts:1128`), laissé (ci-dessous) ; fait le 20 décembre (`docs/lot-acquittee-brouillon.md`) |
 | ce qui change un règlement déjà écrit | `grep -rn "update(paiementsFacture)" src` | 3 : `:772` (`majReglementRecu`) et `:1017` (`corrigerAcompteDuChantier`), gardés par `refusDuMontantApporte` ; `:1068` (`porterLesAcomptesNotes`), qui ne touche pas au montant |
 | ce qui efface un règlement dans le code | `grep -rn "delete(paiementsFacture)" src` | 1 : `retirerPaiementDans` ; plus les cascades (facture, entreprise) et la fermeture, tenues par le déclencheur |
 | les appels du « oui » d'un écran | `grep -rn "confirmerVirementAction(" src \| grep -v "export async"` | 4, dans 2 écrans : la carte (accueil et Ma banque, `ReponseVirement.tsx:109`, `:144`), Ma TVA (`EnAttenteDePaiement.tsx:142`, `:606`) |
@@ -200,7 +200,7 @@ Pas jouée : « pas de batterie ».
 | Ma TVA qui compte un acompte le mois où il est reçu, et le FEC avec elle ; et l'arrêt d'un dossier qui attend la facture d'un acompte (un chantier de six mois retient les dossiers de ses mois) | son comptable, puis nous |
 | la place de « Les acomptes » pour un chantier déjà dans « Terminés » | lui, sur une planche |
 | le 4e acompte du devis (son nom, son papier), puis `ACOMPTES_MAX` levé | une planche d'abord, puis lui |
-| « Facture acquittée » sur un brouillon écrit encore « virement » d'office (`paiements-facture.ts:1128`) | lui : les tuiles là aussi ? |
+| « Facture acquittée » sur un brouillon écrit encore « virement » d'office (`paiements-facture.ts:1128`) | ~~lui : les tuiles là aussi ?~~ sa réponse du 20 décembre, « met les 4 tuiles ici aussi » : fait (`docs/lot-acquittee-brouillon.md`) |
 | « Virement reçu », catégorie du relevé du comptable, pour une remise de chèque (`couleurs-comptable.ts:31`) | lui |
 | une remise reliée à un règlement d'une **facture** (pas d'un acompte) avec un libellé muet demande le moyen pour rien : la question d'une facture ne sait pas qu'un règlement l'attend | nous, `TODO.md` |
 | la note interne d'un règlement de la banque dit « Virement reçu : » pour une remise (`banque.ts:658`, déjà sur `main`) ; aucun écran ne la lit | nous, `TODO.md` |

@@ -317,9 +317,9 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Marquer la facture acquittée, tout est déjà payé",
     motsCles: ["acquittee", "acquitte", "acquitter", "solde", "paye", "regle", "tout", "interrupteur", "assurance", "renvoyer"],
     geste:
-      "Sous « Net à payer », allumez « Facture acquittée » : le reste est compté reçu à la date du jour, et la facture porte « Acquittée le » avec la date.",
+      "Sous « Net à payer », allumez « Facture acquittée », puis touchez comment le client a payé : le reste est compté reçu à la date du jour, et la facture porte « Acquittée le » avec la date.",
     reserve:
-      "Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : il demande alors comment le client a payé, puis « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.",
+      "Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.",
     source: R,
     preuves: ['aria-label="Facture acquittée"', "Net à payer", "noter: (m) => basculerAcquitteeAction(factureId, true, m)"],
     ailleurs: [

@@ -187,6 +187,9 @@ async function main() {
 
     await cas("et il marche depuis la facture : le net tombe à zéro, le tampon paraît", async () => {
       await page.click('[data-atlas="facture-acquittee"]');
+      // Le moyen se touche, avant l'envoi aussi (sa réponse du 20 décembre 2026).
+      await page.locator('[data-atlas="feuille-du-moyen"] [data-atlas="tuile-moyen"][data-moyen="cheque"]').click();
+      await page.locator('[data-atlas="feuille-du-moyen"]').waitFor({ state: "detached", timeout: 15_000 });
       await page.waitForTimeout(900);
       assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), lisible("0,00 €"));
       assert.equal(await page.locator('[data-atlas="acquittee"]').count(), 1, "le tampon doré manque");
@@ -322,6 +325,12 @@ async function main() {
 
     await cas("« Facture acquittée » met le net à zéro, et l'éteindre le rend", async () => {
       await page.click('[data-atlas="facture-acquittee"]');
+      // Là où il remplit, la feuille s'ouvre aussi : elle se regarde.
+      await page.locator('[data-atlas="feuille-du-moyen"]').waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${CAPTURES}/feuille-du-solde-la-ou-il-remplit.png` });
+      await page.locator('[data-atlas="feuille-du-moyen"] [data-atlas="tuile-moyen"][data-moyen="cheque"]').click();
+      await page.locator('[data-atlas="feuille-du-moyen"]').waitFor({ state: "detached", timeout: 15_000 });
       await page.waitForTimeout(800);
       assert.equal(lisible(await page.locator('[data-atlas="net-a-payer"]').innerText()), lisible("0,00 €"));
       assert.equal(await page.locator('[data-atlas="acquittee"]').count(), 1);

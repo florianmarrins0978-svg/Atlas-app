@@ -19,7 +19,8 @@
  * naît avec l'acompte coché.
  *
  * Et « Facture acquittée » sur une facture partie : la même feuille, sa
- * réponse du 19 décembre 2026, *« oui même tuile »*.
+ * réponse du 19 décembre 2026, *« oui même tuile »* ; puis avant l'envoi,
+ * *« met les 4 tuiles ici aussi »* (20 décembre 2026).
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -343,6 +344,37 @@ async function main() {
       assert.equal(await net(page), "1 200,00 €");
       assert.deepEqual(await reglementsDe(partie.factureId), []);
       assert.equal(await envoiAcquittee.count(), 0, "éteinte, la facture s'envoie encore acquittée");
+    });
+
+    // **Avant l'envoi aussi** — sa réponse du 20 décembre 2026 : *« 2 oui met
+    // les 4 tuiles ici aussi »*. Le brouillon notait « virement » d'office, et
+    // le PDF l'imprimait dans « Montants versés ».
+    await cas("le brouillon : « Facture acquittée » ouvre la MÊME feuille ; la tuile touchée note le solde avec SON moyen", async () => {
+      const brouillon = await factureADeuxAcomptes(`Brouillon à la tuile ${Date.now()}`);
+      await page.goto(`${BASE}/chantiers/${brouillon.chantierId}/facture`, { waitUntil: "networkidle" });
+      await page.waitForSelector('[data-atlas="reglements-recus"]', { timeout: 30_000 });
+      const interrupteur = page.locator('[data-atlas="facture-acquittee"]');
+      const feuille = page.locator('[data-atlas="feuille-du-moyen"]');
+      assert.equal(await net(page), "1 200,00 €");
+
+      await interrupteur.tap();
+      await feuille.waitFor({ timeout: 10_000 });
+      assert.deepEqual((await feuille.locator('[data-atlas="tuile-moyen"]').allInnerTexts()).map((t) => t.trim()), ["Chèque", "Virement", "Espèces", "Carte"]);
+      assert.deepEqual(await reglementsDe(brouillon.factureId), [], "le solde est noté avant la tuile");
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${CAPTURES}/brouillon-feuille-du-solde.png` });
+      await feuille.locator('[data-atlas="tuile-moyen"][data-moyen="especes"]').tap();
+      await feuille.waitFor({ state: "detached", timeout: 15_000 });
+      assert.equal(await interrupteur.getAttribute("aria-checked"), "true");
+      assert.equal(await net(page), "0,00 €");
+      assert.deepEqual(await reglementsDe(brouillon.factureId), [{ rang: null, montant: "1200.00", moyen: "especes", date: jourIso(new Date()) }]);
+      await page.locator('[data-atlas="net-a-payer"]').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${CAPTURES}/brouillon-solde-en-especes.png` });
+
+      await interrupteur.tap();
+      await page.waitForFunction(() => document.querySelector('[data-atlas="facture-acquittee"]')?.getAttribute("aria-checked") === "false", null, { timeout: 15_000 });
+      assert.equal(await feuille.count(), 0, "éteindre rouvre la feuille");
+      assert.deepEqual(await reglementsDe(brouillon.factureId), []);
     });
   } finally {
     await navigateur.close();

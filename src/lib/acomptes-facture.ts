@@ -33,17 +33,23 @@ export const MOYENS_PROPOSES = ["cheque", "virement", "especes", "carte"] as con
 export type MoyenPropose = (typeof MOYENS_PROPOSES)[number];
 
 /** Un moyen qui a sa tuile et son dessin (`TuilesDuMoyen`). */
-export function estUnMoyenPropose(m: MoyenDePaiement | null): m is MoyenPropose {
-  return (MOYENS_PROPOSES as readonly string[]).includes(m ?? "");
+export function estUnMoyenPropose(m: unknown): m is MoyenPropose {
+  return (MOYENS_PROPOSES as readonly unknown[]).includes(m);
 }
 
 /**
- * Le refus d'un moyen venu d'une tuile qui n'est pas l'une des quatre : la
- * base lèverait sur un moyen inconnu, et un moyen absent s'écrirait sans un
+ * Le moyen venu d'une tuile, ou son refus quand ce n'est pas l'une des quatre :
+ * la base lèverait sur un moyen inconnu, et un moyen absent s'écrirait sans un
  * mot. Toute porte où il touche une tuile le passe ici.
  */
+export function lireLeMoyenTouche(m: unknown): { ok: true; moyen: MoyenPropose } | { ok: false; raison: string } {
+  return estUnMoyenPropose(m) ? { ok: true, moyen: m } : { ok: false, raison: "Choisissez comment le client a payé." };
+}
+
+/** Le même refus, pour une porte qui l'enchaîne à d'autres. */
 export function refusDuMoyenTouche(m: unknown): string | null {
-  return (MOYENS_PROPOSES as readonly unknown[]).includes(m) ? null : "Choisissez comment le client a payé.";
+  const lu = lireLeMoyenTouche(m);
+  return lu.ok ? null : lu.raison;
 }
 
 export const LIBELLES_MOYEN: Record<MoyenDePaiement, string> = {
