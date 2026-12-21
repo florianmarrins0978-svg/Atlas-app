@@ -281,13 +281,22 @@ export async function ticketsJusquAu(ctx: Ctx, au: string): Promise<{ ticket: Ti
       .from(achatsTva)
       .where(and(lte(achatsTva.dateAchat, au), isNull(achatsTva.deletedAt)))
       .orderBy(asc(achatsTva.dateAchat), asc(achatsTva.createdAt));
-    const lignes = await tx
-      .select({ achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
-      .from(mouvementsBancaires)
-      .where(eq(mouvementsBancaires.justification, "ticket"));
-    const ligneDe = new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
+    const ligneDe = await lignesDesTickets(tx);
     return tickets.map((t) => ({ ticket: ticketDeLaLigne(t), placer: aPlacer(ticketDeLaLigne(t), ligneDe.get(t.id) ?? null) }));
   });
+}
+
+/**
+ * La ligne de banque de chaque ticket relié, ou d'un seul : la seule lecture
+ * de ce lien. La composition, l'effacement et le Check up le lisent ici,
+ * jamais chacun à sa façon.
+ */
+export async function lignesDesTickets(tx: DbOrTx, achatId?: string): Promise<Map<string, { jour: string; saisiLe: Date }>> {
+  const lignes = await tx
+    .select({ achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+    .from(mouvementsBancaires)
+    .where(and(eq(mouvementsBancaires.justification, "ticket"), achatId ? eq(mouvementsBancaires.achatId, achatId) : undefined));
+  return new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
 }
 
 /** Ce que la règle des achats lit d'un ticket et de sa ligne. */
@@ -301,11 +310,7 @@ export function aPlacer(t: TicketDeLaLigne, ligne: { jour: string; saisiLe: Date
  */
 export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<TicketDeLaLigne[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const pris = await tx
-      .select({ id: mouvementsBancaires.achatId })
-      .from(mouvementsBancaires)
-      .where(eq(mouvementsBancaires.justification, "ticket"));
-    const dejaPris = new Set(pris.flatMap((p) => (p.id ? [p.id] : [])));
+    const dejaPris = await lignesDesTickets(tx);
     const lignes = await tx
       .select()
       .from(achatsTva)

@@ -168,13 +168,17 @@ function categorieDe(l: LigneDuReleve): CleCompta {
  * du dossier, pour savoir si un dépôt la ferait passer sous zéro. Ce qui est
  * arrivé après l'arrêt d'avant est du dossier, pas d'avant lui.
  */
-async function caisseAvant(ctx: Ctx, f: FenetreDuDossier, achatsRanges: readonly TicketSeul[]): Promise<number> {
+async function caisseAvant(ctx: Ctx, f: FenetreDuDossier, tickets: readonly { ticket: TicketDeLaLigne; placer: TicketAPlacer }[], arrets: readonly ArretDesAchats[]): Promise<number> {
   const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, f), lignesDuReleve(ctx, "0001-01-01", veille(f.du))]);
   const deposees = lignes
     .filter((l) => avantLeDossier(f, l.jour, l.saisiLe) && categorieDe(l) === "especesDeposees")
     .reduce((s, l) => s + enCentimes(l.montant), 0);
-  // Les achats payés en espèces que les dossiers d'avant ont fait sortir de la caisse.
-  const payees = achatsRanges.filter((t) => t.paiement === "caisse").reduce((s, t) => s + enCentimes(t.ticket.totalTtc!), 0);
+  // Les achats payés en espèces avant lui, comme les espèces reçues avant lui :
+  // ceux des dossiers d'avant, et ceux d'avant le tout premier, qu'aucun
+  // dossier n'écrit mais qui ont vidé la caisse quand même.
+  const payees = tickets
+    .filter((t) => t.placer.moyen === "especes" && t.placer.aUnTotal && avantLeDossier(f, t.ticket.dateAchat, t.placer.saisiLe) && !ticketDuDossier(t.placer, f, arrets))
+    .reduce((s, t) => s + enCentimes(t.ticket.totalTtc), 0);
   return recues - deposees - payees;
 }
 
@@ -190,7 +194,7 @@ function ticketsSeuls(tickets: readonly { ticket: TicketDeLaLigne; placer: Ticke
   });
 }
 
-/** Ceux qu'ont écrits les dossiers rangés avant celui-ci : leurs numéros de pièce sont pris, et leurs espèces sorties. */
+/** Ceux qu'ont écrits les dossiers rangés avant celui-ci : leurs numéros de pièce sont pris. */
 function ticketsSeulsDesDossiersRanges(tickets: readonly { ticket: TicketDeLaLigne; placer: TicketAPlacer }[], f: FenetreDuDossier, arrets: readonly ArretDesAchats[]): TicketSeul[] {
   return arrets.filter((a) => a.parLaPiece && a.au < f.du).flatMap((a) => ticketsSeuls(tickets, fenetreDuDossierRange(a, arrets), arrets));
 }
@@ -399,7 +403,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   // un dépôt d'espèces qu'aucun paiement noté n'explique se dit AVANT de
   // ranger quoi que ce soit.
   const refusCaisse = refusDeLaCaisse(
-    jourOuLaCaisseManque(await caisseAvant(ctx, fenetre, achatsRanges), [
+    jourOuLaCaisseManque(await caisseAvant(ctx, fenetre, tickets, arrets), [
       ...reglements.filter((r) => r.moyen === "especes").map((r) => ({ jour: r.jour, montant: r.montant })),
       ...pourLePdf.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: -l.ttc })),
       ...pourLePdf.filter((l) => l.sansLigne?.paiement === "caisse").map((l) => ({ jour: l.jour, montant: -l.ttc })),

@@ -2,11 +2,12 @@ import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { achatsTva, entreprises, mouvementsBancaires } from "../db/schema";
+import type { DbOrTx } from "../db/client";
+import { achatsTva, entreprises } from "../db/schema";
 import { ticketRange } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange } from "@/lib/pour-mon-comptable";
 import { lireLesArrets } from "./dossiers-comptables";
-import { aPlacer, ticketDeLaLigne } from "./pour-mon-comptable";
+import { aPlacer, lignesDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
 import {
@@ -255,6 +256,17 @@ export async function creerAchatTva(
 }
 
 /**
+ * Un ticket que porte un dossier arrêté, par lui-même ou par sa ligne
+ * (`ticketRange`) : le FEC de son comptable le tient, il ne change plus,
+ * comme une ligne d'un dossier arrêté (15 décembre 2026).
+ */
+async function ticketFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect): Promise<boolean> {
+  const ligne = (await lignesDesTickets(tx, ticket.id)).get(ticket.id) ?? null;
+  const arrets = await lireLesArrets(tx);
+  return ticketRange(aPlacer(ticketDeLaLigne(ticket), ligne), arrets, (a) => fenetreDuDossierRange(a, arrets));
+}
+
+/**
  * Retrait réversible — la ligne reste, marquée.
  *
  * Refusé quand rien n'a bougé : c'est ce que voit une autre entreprise qui
@@ -262,22 +274,13 @@ export async function creerAchatTva(
  * pouvoir remettre la ligne plutôt que la faire disparaître à tort
  * (`ARCHITECTURE.md` §48).
  *
- * **Un ticket rangé dans un dossier arrêté ne s'efface plus** : le FEC de son
- * comptable le porte, par lui-même ou par sa ligne (`ticketRange`), comme une
- * ligne d'un dossier arrêté ne se retouche plus (15 décembre 2026).
+ * **Un ticket rangé dans un dossier arrêté ne s'efface plus** (`ticketFige`).
  */
 export async function supprimerAchatTva(ctx: Ctx, id: string): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
     if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
-    const [ligne] = await tx
-      .select({ jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
-      .from(mouvementsBancaires)
-      .where(and(eq(mouvementsBancaires.achatId, id), eq(mouvementsBancaires.justification, "ticket")));
-    const arrets = await lireLesArrets(tx);
-    if (ticketRange(aPlacer(ticketDeLaLigne(ticket), ligne ?? null), arrets, (a) => fenetreDuDossierRange(a, arrets))) {
-      return { ok: false as const, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." };
-    }
+    if (await ticketFige(tx, ticket)) return { ok: false as const, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." };
     await tx.update(achatsTva).set({ deletedAt: new Date(), updatedAt: new Date() }).where(eq(achatsTva.id, id));
     return { ok: true as const };
   });
@@ -291,8 +294,9 @@ export async function supprimerAchatTva(ctx: Ctx, id: string): Promise<{ ok: tru
  * fait à table. Le repas a été noté sans compter ; il compte dès que les trois
  * preuves sont là, recalculé ici par la même règle.
  *
- * Rend `undefined` quand la ligne n'est pas un repas d'affaires de cette
- * entreprise : la RLS filtre sans lever, et l'écran doit le dire.
+ * Refusé, avec sa phrase, quand la ligne n'est pas un repas d'affaires de
+ * cette entreprise (la RLS filtre sans lever, et l'écran doit le dire), ou
+ * quand un dossier arrêté la porte.
  */
 export async function completerRepasAchat(
   ctx: Ctx,
@@ -305,8 +309,11 @@ export async function completerRepasAchat(
       .from(achatsTva)
       .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)));
     if (!ligne || ligne.nature !== "repas" || ligne.repas !== "affaires" || ligne.tvaTicket === null) {
-      return undefined;
+      return { ok: false as const, raison: "Ce repas n'a pas pu être complété." };
     }
+    // Sa TVA est au FEC d'un dossier arrêté : la changer ici ferait dire à Ma
+    // TVA autre chose que ce que son comptable a reçu.
+    if (await ticketFige(tx, ligne)) return { ok: false as const, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus." };
     const avecQui = preuves.avecQui.trim() || null;
     const pourquoi = preuves.pourquoi.trim() || null;
     const { tvaRecuperee } = recuperation({
@@ -331,7 +338,7 @@ export async function completerRepasAchat(
       })
       .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)))
       .returning();
-    return row;
+    return row ? { ok: true as const, ligne: row } : { ok: false as const, raison: "Ce repas n'a pas pu être complété." };
   });
 }
 

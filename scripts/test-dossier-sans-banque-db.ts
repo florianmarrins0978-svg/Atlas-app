@@ -5,11 +5,11 @@ import { ajouterMouvements } from "../src/server/repositories/banque";
 import { listerAchatsTva } from "../src/server/repositories/achats-tva";
 import { relierTicket, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { ajouterAchatAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
+import { ajouterAchatAction, completerRepasAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, onglet, serre, solde, texteDuPdf, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LE DOSSIER DU COMPTABLE SANS BANQUE RELIÉE
@@ -91,6 +91,13 @@ async function main() {
   const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
   process.env.AUTH_TEST_UTILISATEUR_ID = utilisateurId;
 
+  // ─── Avant le tout premier dossier ────────────────────────────────────────
+  // Des espèces reçues, puis un achat payé avec : aucun dossier ne les écrit,
+  // mais la caisse dont part novembre les compte, les deux.
+  const avantTout = await vendre(ctx, "M. Morel", [{ ht: "166.67", taux: "20.00" }], "2026-10-15");
+  await noter(ctx, avantTout.id, { date: "2026-10-15", montant: "200", moyen: "especes" });
+  await acheter({ fournisseur: "Bricomarché", date: "2026-10-20", ttc: "150", tva: "25", moyen: "especes" });
+
   // ─── Novembre, sans banque ────────────────────────────────────────────────
   const roux = await vendre(ctx, "Mme Roux", [{ ht: "300", taux: "20.00" }], "2026-11-02");
   await noter(ctx, roux.id, { date: "2026-11-02", montant: "360", moyen: "especes" });
@@ -169,8 +176,10 @@ async function main() {
     assert.deepEqual(sansEntete(onglet(nov, "Banque")), [], "un achat sans ligne de banque paraît à l'onglet Banque");
   });
 
-  await test("le PDF porte chaque ticket et la façon dont il a été payé", async () => {
+  await test("le PDF porte chaque ticket et la façon dont il a été payé, et ses dépenses sont les quatre tickets", async () => {
     const pdf = serre(await texteDuPdf(nov.pdf));
+    // Facturé : la vente d'octobre n'est pas du dossier. Encaissé : rien de novembre.
+    assert.equal(quatreChiffres(pdf)?.[3], "-468,00€");
     for (const mots of ["Payé par carte", "Payé en espèces", "Paiement non dit", "Payé par chèque", "Leroy Merlin", "Brico Dépôt"]) {
       assert.ok(pdf.includes(serre(mots)), `le PDF ne dit pas « ${mots} »`);
     }
@@ -209,11 +218,12 @@ async function main() {
   }
 
   await test("un achat en espèces que la caisse ne couvre pas se refuse, la caisse d'avant comptée", async () => {
-    // 360 reçus, 48 sortis en novembre : il reste 312. Un achat de 330 la
-    // ferait passer sous zéro, et seulement si les 48 sont bien comptés.
-    // Effacé quoi qu'il arrive : resté, il fausserait les numéros de décembre,
-    // et un autre test serait accusé à sa place.
-    const gros = await acheter({ fournisseur: "Quincaillerie", date: "2026-12-10", ttc: "330", tva: "55", moyen: "especes" });
+    // 200 reçus et 150 sortis avant le premier dossier, 360 reçus et 48
+    // sortis en novembre : il reste 362. Un achat de 380 la ferait passer sous
+    // zéro, et seulement si les 150 et les 48 sont bien comptés (sans eux, 512
+    // ou 410 le couvriraient). Effacé quoi qu'il arrive : resté, il
+    // fausserait les numéros de décembre, et un autre test serait accusé à sa place.
+    const gros = await acheter({ fournisseur: "Quincaillerie", date: "2026-12-10", ttc: "380", tva: "63.33", moyen: "especes" });
     try {
       const r = await composerLeDossier(ctx, { du: null, au: "2026-12-31", maintenant: le("2027-01-02") });
       assert.ok(!r.ok && /Notez le paiement en espèces/.test(r.raison), `la caisse passe sous zéro sans refus : ${JSON.stringify(r.ok ? "composé" : r.raison)}`);
@@ -252,6 +262,12 @@ async function main() {
     assert.equal(totalAu(ecrituresDe(fecDec, "Leroy Merlin", "BQ"), "512", "credit"), 240);
     assert.deepEqual(ecrituresDe(fecDec, "Leroy Merlin", "HA"), [], "le ticket de novembre est racheté en décembre");
     assert.equal(solde(fecNov, "401", (l) => l.CompAuxLib === "Leroy Merlin") + solde(fecDec, "401", (l) => l.CompAuxLib === "Leroy Merlin"), 0);
+  });
+
+  await test("le PDF de décembre ne recompte pas les tickets de novembre que sa banque paie", async () => {
+    const pdf = serre(await texteDuPdf(dec.pdf));
+    assert.equal(quatreChiffres(pdf)?.[3], "-36,00€", "une dépense de novembre est recomptée en décembre");
+    assert.ok(pdf.includes(serre("Déjà payé au dossier d'avant")), "la ligne déjà payée par carte ne dit pas qu'elle n'écrit rien");
   });
 
   await test("la banque qui paie un ticket déjà payé par carte n'écrit rien : il n'est payé qu'une fois", () => {
@@ -304,6 +320,28 @@ async function main() {
 
   await test("un ticket que sa ligne a écrit dans un dossier de l'ancienne règle n'y revient jamais", () => {
     assert.deepEqual(duFournisseur(fecAvant, "Würth"), []);
+  });
+
+  // ─── Un repas d'un dossier arrêté ─────────────────────────────────────────
+  const auRestaurant = await entreprisesRepo.creerEntreprise({ nom: "Atelier Repas" }, { email: `repas-${marque}@t.test` });
+  const ctxRepas: Ctx = { utilisateurId: auRestaurant.utilisateurId, entrepriseId: auRestaurant.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = auRestaurant.utilisateurId;
+  const fdRepas = feuille({ fournisseur: "Le Relais", date: "2026-11-10", ttc: "55", tva: "5", moyen: "carte" });
+  fdRepas.set("nature", "repas");
+  fdRepas.set("repas", "affaires");
+  const repas = await ajouterAchatAction(fdRepas);
+  assert.ok(repas.ok, `le repas est refusé : ${!repas.ok ? repas.raison : ""}`);
+  const novRepas = await arreterLeDossier(ctxRepas, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") });
+  assert.ok(novRepas.ok, `novembre ne s'arrête pas : ${!novRepas.ok ? novRepas.raison : ""}`);
+
+  await test("un repas rangé dans un dossier arrêté ne se complète plus : Ma TVA garderait ce que le FEC a reçu", async () => {
+    const preuves = new FormData();
+    preuves.set("avecQui", "M. Durand");
+    preuves.set("pourquoi", "Devis du jardin");
+    preuves.set("justificatif", "oui");
+    assert.deepEqual(await completerRepasAction(repas.id, preuves), { ok: false, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus." });
+    const t = (await listerAchatsTva(ctxRepas, "2026-11-01", "2026-11-30")).find((x) => x.id === repas.id);
+    assert.equal(t?.tvaDeductible, "0.00", "la TVA du repas a changé après l'arrêt");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

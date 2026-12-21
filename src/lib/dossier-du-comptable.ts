@@ -475,3 +475,13 @@ export type LigneComptable = {
    */
   piecePayee?: { dejaEcrit: boolean };
 };
+
+/**
+ * Une dépense du dossier : une sortie, sauf le paiement d'un achat écrit dans
+ * un dossier d'avant, qui y a déjà compté. Les trois fichiers la lisent ici :
+ * la recompter ferait payer deux fois le même ticket sur l'année.
+ */
+export const estUneDepense = (l: Pick<LigneComptable, "sens" | "piecePayee">): boolean => l.sens === "sortie" && !l.piecePayee;
+
+/** Ce que la ligne met sur le compte de sa catégorie : rien, quand « Payé par » l'a déjà payée dans un dossier d'avant. */
+export const ecritSurSonCompte = (l: Pick<LigneComptable, "piecePayee">): boolean => !l.piecePayee?.dejaEcrit;

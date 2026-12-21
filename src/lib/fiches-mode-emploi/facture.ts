@@ -605,12 +605,12 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Scanner un ticket de caisse pour la TVA déductible",
     motsCles: ["scanner", "ticket", "photo", "caisse", "achat", "facture", "fournisseur", "deductible", "carburant"],
     geste:
-      "Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, puis « Ajouter aux achats ». " +
+      "Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ». " +
       "Une facture reçue en PDF se choisit de la même façon.",
     reserve: "Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.",
     source: ACH,
     preuves: ['"Scanner un ticket"', "accept={ACCEPT_PHOTOS_OU_PDF}"],
-    ailleurs: [{ source: FEUILLE, preuves: ['"Ajouter aux achats"', "Gardez le papier, la photo ne le remplace pas."] }],
+    ailleurs: [{ source: FEUILLE, preuves: ['"Ajouter aux achats"', "Payé par", "Gardez le papier, la photo ne le remplace pas."] }],
   },
   {
     id: "tva-achat-main",

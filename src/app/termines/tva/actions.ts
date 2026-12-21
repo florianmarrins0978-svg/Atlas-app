@@ -223,14 +223,14 @@ export async function contexteAutoliquidationAction(): Promise<{ franchise: bool
 export async function completerRepasAction(id: string, formData: FormData): Promise<ResultatAchat> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "compléter un repas d'affaires");
-  const ligne = await completerRepasAchat(ctx, id, {
+  const r = await completerRepasAchat(ctx, id, {
     avecQui: String(formData.get("avecQui") ?? ""),
     pourquoi: String(formData.get("pourquoi") ?? ""),
     justificatif: formData.get("justificatif") === "oui",
   });
-  if (!ligne) return { ok: false, raison: "Ce repas n'a pas pu être complété." };
+  if (!r.ok) return r;
   declarerLEcriture();
-  return { ok: true, id: ligne.id };
+  return { ok: true, id: r.ligne.id };
 }
 
 export async function supprimerAchatAction(id: string): Promise<{ ok: true } | { ok: false; raison: string }> {

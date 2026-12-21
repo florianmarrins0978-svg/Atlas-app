@@ -275,7 +275,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       const jourDeLaPiece = l.pieceDate ?? l.jour;
       ecrire("HA", jourDeLaPiece, l.ref, jourDeLaPiece, l.tiers ? `Facture ${l.tiers}` : lib, [...charge, { ...fournisseur, credit: l.ttc }]);
       if (paiement) {
-        ecrire(paiement === "caisse" ? "CA" : "BQ", l.jour, l.ref, l.jour, lib, [
+        ecrire(JOURNAL_DU_COMPTE[paiement], l.jour, l.ref, l.jour, lib, [
           { ...fournisseur, debit: l.ttc },
           { compte: C[paiement], credit: l.ttc },
         ]);

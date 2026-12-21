@@ -8,7 +8,7 @@ import { enEuros } from "@/lib/euros";
 import { texteDuPapier } from "@/lib/texte-pdf";
 import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
-import { ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { ecritSurSonCompte, estUneDepense, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
 import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
@@ -568,15 +568,17 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
   return {
     l,
     libelle,
-    sous: l.tvaNonLue
-      ? "TVA à lire sur la pièce"
-      : l.autoliquidee
-        ? // Son hors taxe est son TTC (rien n'est payé en TVA) : le redire
-          // faisait couper la ligne dans sa colonne.
-          `TVA autoliquidée ${euros(l.autoliquidee)}`
-        : l.tva > 0
-          ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}`
-          : null,
+    sous: !ecritSurSonCompte(l)
+      ? "Déjà payé au dossier d'avant, rien n'est écrit"
+      : l.tvaNonLue
+        ? "TVA à lire sur la pièce"
+        : l.autoliquidee
+          ? // Son hors taxe est son TTC (rien n'est payé en TVA) : le redire
+            // faisait couper la ligne dans sa colonne.
+            `TVA autoliquidée ${euros(l.autoliquidee)}`
+          : l.tva > 0
+            ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}`
+            : null,
     rangs,
     phrase: enLignes(phrase, 9, L_PIECE),
     ecart: rangs && suite && l.piece ? enLignes([{ t: `${nomDeLaPiece(l.piece)}${suite}`, police: p.gras, teinte: teinteDeLaSuite }], 8, L_PIECE) : [],
@@ -605,6 +607,8 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
   if (k === "salaires") return "Le virement de chaque salaire. Le salaire lui-même est passé par votre cabinet depuis la fiche de paie.";
   if (k === "clients") return "Chaque paiement porte le numéro de sa facture, celui du registre des ventes.";
   if (k === "aClasser") return "Les lignes que Cause n'a pas su ranger, à votre comptable de les classer.";
+  // Seul le paiement d'un achat écrit dans un dossier d'avant y vient : la catégorie ne se choisit pas.
+  if (k === "fournisseurs") return "Ce que la banque paie d'un achat écrit dans un dossier d'avant : la ligne solde son fournisseur.";
   const comptesTva = [...new Set(lignes.filter((l) => l.tva > 0 && l.compteTva).map((l) => l.compteTva!))];
   // L'autoliquidée se dit à part : elle n'est pas payée au fournisseur, elle
   // est due à l'État, et ne se déduit qu'hors franchise (CGI art. 283-2 nonies).
@@ -620,7 +624,7 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
 }
 
 /** L'en-tête d'une page de catégorie : son nom, son compte, ses totaux, ses colonnes. */
-function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: boolean, bilan: Bout[], mot: string | null): PageDuReleve {
+function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: boolean, bilan: Bout[], mot: string | null, colonne: string): PageDuReleve {
   const page = nouvellePage(c);
   const titre = k === "clients" ? "Les paiements des clients" : nomCategorie(k);
   let y = enTete(page, c.p, suite ? `${titre}, suite` : titre, bilan, { compte, pastille: COULEUR_CAT[couleurDe(k)] });
@@ -632,7 +636,7 @@ function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: bo
   y -= 18;
   etiquette(page, c.p, "Pièce", MARGE, y);
   etiquette(page, c.p, "Date", X_DATE, y);
-  etiquette(page, c.p, "Ligne de banque", X_LIBELLE, y);
+  etiquette(page, c.p, colonne, X_LIBELLE, y);
   etiquette(page, c.p, "TTC", X_MONTANT, y, true);
   etiquette(page, c.p, "Justificatif", X_PIECE, y);
   page.drawLine({ start: { x: MARGE, y: y - 10 }, end: { x: LARGEUR - MARGE, y: y - 10 }, thickness: 0.8, color: ENCRE });
@@ -653,7 +657,8 @@ function fermer(c: Composition, pg: PageDuReleve) {
 function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: LignePourLeDossier[], liaisons: Liaisons, vignettes: Map<LignePourLeDossier, Embarque | null>): { premiere: PDFPage; derniere: PageDuReleve } {
   const { p } = c;
   const sens = lignes[0]!.sens;
-  const ttc = somme(lignes, (l) => l.ttc);
+  // Le total de ce que la catégorie met sur son compte, celui du FEC.
+  const ttc = somme(lignes.filter(ecritSurSonCompte), (l) => l.ttc);
   const tva = somme(lignes, (l) => l.tva);
   const bilan: Bout[] = [
     ...(tva > 0
@@ -669,10 +674,12 @@ function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: Lign
     { t: signeDuTotal(ttc, sens), police: p.gras, teinte: sens === "entree" ? ENTREE : SORTIE },
   ];
   const compte = lignes[0]!.compte;
-  let pg = pageDeCategorie(c, k, compte, false, bilan, motDeLaCategorie(k, lignes, d));
+  // Un achat entré par sa seule pièce n'a pas de ligne de banque : la colonne dit son paiement.
+  const colonne = lignes.some((l) => l.sansLigne) ? "Paiement" : "Ligne de banque";
+  let pg = pageDeCategorie(c, k, compte, false, bilan, motDeLaCategorie(k, lignes, d), colonne);
   const premiere = pg.page;
   const changer = () => {
-    const suivante = pageDeCategorie(c, k, compte, true, [], null);
+    const suivante = pageDeCategorie(c, k, compte, true, [], null, colonne);
     ecrireADroite(pg.page, `Suite page ${numero(c, suivante.page)}`, LARGEUR - MARGE, pg.y - 14, p.sans, 8.5, ENCRE);
     fermer(c, pg);
     pg = suivante;
@@ -881,7 +888,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
     ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
     ["Encaissé", signeDuTotal(d.encaisse, "entree"), ENTREE],
     ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
-    ["Dépenses", signeDuTotal(somme(d.lignes.filter((l) => l.sens === "sortie"), (l) => l.ttc), "sortie"), SORTIE],
+    ["Dépenses", signeDuTotal(somme(d.lignes.filter(estUneDepense), (l) => l.ttc), "sortie"), SORTIE],
   ];
   const lc = UTILE / 4;
   page.drawLine({ start: { x: MARGE, y }, end: { x: LARGEUR - MARGE, y }, thickness: 0.6, color: FILET });
@@ -1186,7 +1193,7 @@ export async function composerDossierComptable(d: DonneesDossier): Promise<Dossi
     ...cles.map((k): Section => {
       const L = lignesDe(k);
       const sens = L[0]!.sens;
-      return { cle: k, compte: L[0]!.compte, nom: k === "clients" ? "Les paiements des clients" : nomCategorie(k), pastille: COULEUR_CAT[couleurDe(k)], pieces: String(L.length), total: signeDuTotal(somme(L, (l) => l.ttc), sens), teinte: sens === "entree" ? ENTREE : SORTIE };
+      return { cle: k, compte: L[0]!.compte, nom: k === "clients" ? "Les paiements des clients" : nomCategorie(k), pastille: COULEUR_CAT[couleurDe(k)], pieces: String(L.length), total: signeDuTotal(somme(L.filter(ecritSurSonCompte), (l) => l.ttc), sens), teinte: sens === "entree" ? ENTREE : SORTIE };
     }),
     ...(perdus.length > 0 ? [{ cle: "perdus" as const, compte: "", nom: "Les tickets perdus", pastille: null, pieces: String(perdus.length), total: signeDuTotal(somme(perdus, (l) => l.ttc), "sortie"), teinte: SORTIE }] : []),
     ...(avecUnFichier > 0 ? [{ cle: "photos" as const, compte: "", nom: "Les photos et les factures", pastille: null, pieces: String(avecUnFichier), total: "", teinte: ENCRE }] : []),
