@@ -54,6 +54,7 @@ import { ligneDuChoix, poserLaMainDoeuvreDeLaFeuille } from "@/server/chiffrage/
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerAudioEntrant } from "@/server/audio-entrant";
 import { lireRetouchesDictees } from "@/server/ai/services/retouches-devis-service";
+import { indicePourDictee } from "@/server/ai/indice-dictee";
 import { achatQuiChiffreLAjout, chiffrerLesAjouts } from "@/server/chiffrage/ajouts-dictes";
 import type { Changement } from "@/lib/retouches-devis";
 import type { CiviliteClient } from "@/lib/civilite";
@@ -561,9 +562,9 @@ export async function dicterRetouchesDevisAction(chantierId: string, formData: F
   if (!audio.ok) throw new Error(audio.message);
   const lu = await lireRetouchesDictees(
     audio.octets,
-    audio.mime,
     lignes.map((l) => ({ id: l.id, libelle: l.libelle, quantite: l.quantite, prixUnitaire: l.prixUnitaire })),
-    devisEnCours?.reductionPourcent ?? null
+    devisEnCours?.reductionPourcent ?? null,
+    await indicePourDictee(ctx)
   );
   // Une ligne ajoutée sans prix dicté va chercher sa grille et ses tarifs
   // AVANT de lui être montrée (21 octobre 2026) : il coche ce qu'il voit.

@@ -43821,3 +43821,87 @@ le sien ou celui de sa comptable. L'écran de sa comptable titre « Ligne de
 banque » une colonne qui porte le nom d'un ticket sans banque, et ne dit pas
 comment il a été payé : à dessiner.
 
+## §745 : Whisper n'écoute que la fin de l'indice, et ses mots s'y écrivent en dernier
+
+**Sa demande du 16 décembre 2026 :** *« teste d'autres mots et corrige les
+mots qu'il comprend mal ; essaye d'en tester un maximum »*, après « photinia »
+entendu « Fautigna » et « bouleau » entendu « boulot » (§704, l'essai de la
+voix).
+
+**Le fait, lu dans le code de Whisper** (`openai-whisper` 20250625,
+`whisper/decoding.py`, ligne 609) : `prompt_tokens[-(self.n_ctx // 2 - 1):]`.
+Le modèle ne garde que les **223 derniers jetons** de l'indice et jette le
+début, sans prévenir. `construireIndiceDictee` écrivait SES mots en tête,
+pensant que l'excédent tombait par la fin : c'était l'inverse. Mesuré avec le
+découpage réel du modèle (le tokenizer multilingue de Whisper) : le fond de
+langue seul fait 195 jetons, avec les termes du métier 282, avec trente cartes
+432. Avec douze de ses mots, les termes et le fond (313 jetons), **aucun** de
+ses douze mots n'était entendu par le modèle ; écrits en dernier, **les douze**
+le sont.
+
+**Les règles** :
+
+- `construireIndiceDictee` (`src/lib/vocabulaire-dictee.ts`) trie toujours ses
+  mots d'abord, puis les écrit **à l'envers** : le plus important ferme la
+  phrase. Ce qui tombe quand l'indice déborde, c'est le fond de langue, que le
+  modèle entend déjà le mieux ;
+- `indicePourDictee` (`src/server/ai/indice-dictee.ts`) ajoute à ses mots les
+  **essences de sa grille** (`essenceDeCase`, `src/lib/grille-prix.ts`) :
+  « ml|Photinia » souffle « Photinia ». Une essence mal entendue créait une
+  case de haie de plus (« Fautigna ») ;
+- le micro du devis (`lireRetouchesDictees`) écoute avec ses mots, comme la
+  dictée du chantier ; `indice` y est obligatoire, pour qu'un chemin neuf ne
+  l'oublie pas ;
+- le fournisseur OpenAI nomme le fichier d'après le **format lu dans les
+  octets** (`reconnaitreAudio`, `src/lib/signature-audio.ts`). L'ancienne
+  table (webm, mp4) envoyait un ogg de Firefox, un mp3 ou un wav en
+  « note.audio », et OpenAI les refusait (HTTP 400). Des octets qui ne sont
+  pas du son ne partent pas, sous `fournisseur_indisponible` : c'est le nom
+  que le 400 aurait reçu (§708), et il ne se facture pas (`rienNEstFacture`) ;
+- **aucun fournisseur de transcription ne reçoit plus le type annoncé**
+  (`FournisseurTranscription.transcrire(octets, indice?)`). Le seul qui le
+  lisait en tirait le nom faux ; les trois autres le portaient sous un
+  `eslint-disable` qui disait la signature exigeante, ce qu'elle n'était pas
+  (le fournisseur d'essai s'en passait déjà). Le paramètre est retiré de toute
+  la chaîne, `lireRetouchesDictees` et `lireCoordonneesDictees` compris.
+
+**Les outils de mesure prennent ses clés par un seul chemin, et en
+premier** (21 décembre 2026, sur son « corrige d'abord »). Cinq outils
+(`verifier-ia.ts`, `verifier-chaine-dictee.mts`, `verifier-dictee-devis.mts`,
+`verifier-croquis-arrosage.mts`, `verifier-vocabulaire-dictee.mts`) recopiaient
+le chargement de `.env.local`, quatre sous un `catch` qui avalait toute panne
+du script. Et aucun ne lisait les clés : posé après les imports, le chargement
+arrivait quand `getEnv` les avait déjà gardées, `src/server/db/client.ts`
+lisant les réglages dès son chargement. `npm run verifier:ia` répondait donc
+« mode déterministe » à qui avait ses clés dans `.env.local`, exactement ce
+que son commentaire promettait d'éviter. Désormais : `chargerLesClesDeLEspace`
+(`scripts/_cles-de-l-espace.ts`), sans `catch` (le script se tait déjà sur un
+fichier absent), et `import "./_cles-de-l-espace-posees";` en PREMIÈRE ligne
+d'import de chaque outil. `test-cles-de-l-espace.ts` refuse une copie et un
+import qui ne serait pas le premier. La batterie n'en reçoit pas les clés :
+elle pose `LLM_PROVIDER` et `TRANSCRIPTION_PROVIDER` à `dev`, et le script ne
+remplace jamais une variable déjà posée.
+
+**Écarté pour les outils.** Rendre `src/server/db/client.ts` paresseux : c'est un
+plancher, hors de ce lot, et d'autres lectures à l'import viendraient après
+lui. Appeler `_reinitialiserEnvPourTests` après le chargement : une fonction
+de test dans un outil, et une connexion déjà ouverte avec l'ancien réglage.
+
+**Écarté.** Estimer les jetons pour couper au plus juste : un estimateur qui
+ne sous-compte jamais surcompte de 1,7 fois en moyenne, et aurait jeté ses
+mots pour rien. L'ordre suffit : quoi qu'il déborde, ce qui reste est la fin.
+**Ajouter des essences au fond de langue** (`MOTS_DU_METIER`) sans mesure :
+le fond tient déjà 195 des 223 jetons, et chaque mot ajouté en pousse un autre
+dehors. À trancher avec la mesure ci-dessous.
+
+**Ce qui n'a pas pu être mesuré ici** : la série de 65 phrases et 189
+mots du métier (`scripts/_phrases-du-metier.ts`), dite par une voix de
+synthèse et transcrite par le fournisseur de l'appli
+(`scripts/verifier-vocabulaire-dictee.mts`). Le compte OpenAI de l'agent
+répond « no credits remaining » depuis le 16 décembre. Le juge des mots
+(`motEntendu`) est éprouvé sans clé (`test-mots-entendus.ts`).
+
+Rouges d'abord : `test-vocabulaire-dictee.ts` (ses mots et sa grille en fin
+d'indice), `test-transcription-openai-format.ts` (cinq sons sur huit
+partaient sous un nom illisible ; un refus avant l'envoi se facturait),
+`test-retouches-indice.ts` (le micro du devis sans ses mots).

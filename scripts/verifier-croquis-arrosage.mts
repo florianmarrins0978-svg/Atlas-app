@@ -1,5 +1,6 @@
+// Ses clés d'abord, avant tout module de l'application (`_cles-de-l-espace-posees.ts`).
+import "./_cles-de-l-espace-posees";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { lancerNavigateur } from "./e2e-browser";
 import { getConfigIA } from "../src/server/ai/config";
 import { etatVision } from "../src/lib/etat-ia";
@@ -29,19 +30,6 @@ import { lireCroquis } from "../src/server/ai/services/lire-croquis";
  * La règle de lecture, elle, est éprouvée sans clé et sait rougir :
  * `scripts/test-lecture-croquis.ts`.
  */
-
-// Même chargement de clés que `verifier-dictee-devis.mts` : le modèle de
-// `.env.local` contient des lignes vides qui écraseraient des clés déjà posées.
-try {
-  const script = new URL("../.devcontainer/charger-cles.sh", import.meta.url).pathname;
-  const fichier = new URL("../.env.local", import.meta.url).pathname;
-  for (const ligne of execFileSync("bash", [script, fichier], { encoding: "utf8" }).split("\n")) {
-    const separateur = ligne.indexOf("=");
-    if (separateur > 0) process.env[ligne.slice(0, separateur)] = ligne.slice(separateur + 1);
-  }
-} catch {
-  // Hors de son espace, ce fichier n'existe pas : ce n'est pas une anomalie.
-}
 
 /**
  * Le croquis d'un jardin, comme il en dessine un sur un coin de table.

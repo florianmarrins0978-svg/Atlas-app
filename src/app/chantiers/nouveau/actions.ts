@@ -242,7 +242,7 @@ export async function dicterCoordonneesAction(formData: FormData) {
   // chez le fournisseur d'IA, qui ne part plus sur un fichier non reconnu.
   const audio = await preparerAudioEntrant(fichier);
   if (!audio.ok) throw new Error(audio.message);
-  return lireCoordonneesDictees(audio.octets, audio.mime);
+  return lireCoordonneesDictees(audio.octets);
 }
 
 /**

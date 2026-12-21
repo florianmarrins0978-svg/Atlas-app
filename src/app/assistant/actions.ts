@@ -99,7 +99,7 @@ export async function dicterQuestionAction(formData: FormData): Promise<{ ok: tr
     const transcripteur = getFournisseurTranscription();
     // **Le vocabulaire du métier part AVANT l'écoute** — sa colère du 28 août
     // 2026 : « je lui ai dit désherbage mais il comprend mal ».
-    const transcrit = await transcripteur.transcrire(audio.octets, audio.mime, await indicePourDictee(ctx));
+    const transcrit = await transcripteur.transcrire(audio.octets, await indicePourDictee(ctx));
     if (!transcrit.succes) {
       logger.warn("dictee_assistant_transcription_refusee", {
         fournisseur: transcripteur.nom,
