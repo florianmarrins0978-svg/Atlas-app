@@ -1,5 +1,6 @@
 "use server";
 
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { headers } from "next/headers";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -27,7 +28,6 @@ import { inviterUnComptable, reglerCeQueLeComptableVoit, renvoyerLInvitation, re
 
 export type ResultatDuGeste = { ok: true; message: string } | { ok: false; message: string; preuveExigee?: true };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REFUS_ROLE: ResultatDuGeste = { ok: false, message: "Seul le patron donne cet accès." };
 
 async function contexteDuPatron() {
@@ -68,7 +68,7 @@ export async function inviterUnComptableAction(saisie: { email: string; nom: str
 export async function renvoyerLInvitationAction(accesId: string): Promise<ResultatDuGeste> {
   const ctx = await contexteDuPatron();
   if (!ctx) return REFUS_ROLE;
-  if (!UUID.test(accesId)) return { ok: false, message: "Cette invitation n’existe plus." };
+  if (!estUnIdentifiant(accesId)) return { ok: false, message: "Cette invitation n’existe plus." };
   const trop = await borne(ctx.entrepriseId);
   if (trop) return trop;
   const r = await renvoyerLInvitation(ctx, accesId, await laPorte());
@@ -80,7 +80,7 @@ export async function renvoyerLInvitationAction(accesId: string): Promise<Result
 export async function retirerUnComptableAction(accesId: string): Promise<ResultatDuGeste> {
   const ctx = await contexteDuPatron();
   if (!ctx) return REFUS_ROLE;
-  if (!UUID.test(accesId)) return { ok: false, message: "Cet accès n’existe plus." };
+  if (!estUnIdentifiant(accesId)) return { ok: false, message: "Cet accès n’existe plus." };
   const r = await retirerUnComptable(ctx, accesId, new Date());
   if (!r.ok) return { ok: false, message: r.raison };
   declarerLEcriture();

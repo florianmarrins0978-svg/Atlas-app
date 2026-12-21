@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -39,7 +40,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // Un identifiant qui n'est pas un UUID ne peut désigner aucune ligne : on
   // refuse avant d'interroger la base, plutôt que de la laisser lever sur une
   // conversion de type.
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+  if (!estUnIdentifiant(id)) {
     return NextResponse.json({ erreur: "Image introuvable." }, { status: 404 });
   }
 

@@ -32,6 +32,7 @@
  * modifier (`retourModifiable`), et l'instant lui est donné.
  */
 
+import { estUnIdentifiant } from "./identifiant";
 import { dansLaPeriode } from "./periode";
 import { jourIso } from "./jour";
 import { refusDesPhotosDuRetour } from "./photos-plafonds";
@@ -162,7 +163,6 @@ export const LONGUEUR_MAX_D_UNE_TACHE = 1_000;
 export const TACHES_MAX_PAR_RETOUR = 300;
 export const LONGUEUR_MAX_A_SIGNALER = 4_000;
 
-const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type RetourRecu = { taches: TacheDuRetour[]; photoIds: string[]; aSignaler: string | null };
 
@@ -179,7 +179,7 @@ export function retourRecu(brut: unknown): { ok: true; retour: RetourRecu } | { 
     }
     propres.push({ libelle, faite });
   }
-  if (!Array.isArray(photoIds) || !photoIds.every((id) => typeof id === "string" && IDENTIFIANT.test(id))) {
+  if (!Array.isArray(photoIds) || !photoIds.every((id) => typeof id === "string" && estUnIdentifiant(id))) {
     return { ok: false, raison: "Les photos du retour sont fausses." };
   }
   const tropDePhotos = refusDesPhotosDuRetour(photoIds.length);

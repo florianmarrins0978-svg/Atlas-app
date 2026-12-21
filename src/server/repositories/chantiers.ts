@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { and, eq, gte, isNull, isNotNull, or, sql, desc } from "drizzle-orm";
 import { seulement } from "@/lib/champs-permis";
 import { withEntreprise } from "../db/with-entreprise";
@@ -73,7 +74,6 @@ async function idEquipeDeRang(
   return creee.id;
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Le dernier envoi d'un chantier, en sous-requêtes corrélées plutôt qu'en
 // jointure : un chantier refusé puis renvoyé porte plusieurs envois, et une
@@ -170,7 +170,7 @@ export async function listerChantiersPourAffichage(ctx: Ctx) {
 }
 
 export async function getChantier(ctx: Ctx, id: string) {
-  if (!UUID_RE.test(id)) return null; // format invalide : traité comme introuvable, aucune requête inutile
+  if (!estUnIdentifiant(id)) return null; // format invalide : traité comme introuvable, aucune requête inutile
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const rows = await tx
       .select()
@@ -187,7 +187,7 @@ export async function getChantier(ctx: Ctx, id: string) {
 // ou n'appartient pas à l'entreprise du contexte (jamais distingué de "inexistant"
 // pour l'appelant — notFound() dans les deux cas, voir la route).
 export async function getChantierPourHub(ctx: Ctx, id: string) {
-  if (!UUID_RE.test(id)) return null; // format invalide : traité comme introuvable, aucune requête inutile
+  if (!estUnIdentifiant(id)) return null; // format invalide : traité comme introuvable, aucune requête inutile
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const rows = await tx
       .select({
@@ -233,7 +233,7 @@ export async function getChantierPourHub(ctx: Ctx, id: string) {
  * chantier qui n'en a aucun.
  */
 export async function getChantierPourCoordonnees(ctx: Ctx, id: string) {
-  if (!UUID_RE.test(id)) return null;
+  if (!estUnIdentifiant(id)) return null;
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const rows = await tx
       .select({
@@ -330,7 +330,7 @@ export async function reprendreChantier(
   chantierId: string,
   data: { nom: string; adresseChantier?: string | null; clientId?: string | null }
 ) {
-  if (!UUID_RE.test(chantierId)) return null;
+  if (!estUnIdentifiant(chantierId)) return null;
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [row] = await tx
       .update(chantiers)
@@ -1291,7 +1291,7 @@ export async function listerChantiersPourPlanning(ctx: Ctx) {
  * une page : personne n'y arrive en notant un broyeur.
  */
 export async function ecrireNoteChantier(ctx: Ctx, chantierId: string, note: string | null) {
-  if (!UUID_RE.test(chantierId)) return null;
+  if (!estUnIdentifiant(chantierId)) return null;
   const propre = (note ?? "").trim();
   const valeur = propre ? propre.slice(0, NOTE_MAX) : null;
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {

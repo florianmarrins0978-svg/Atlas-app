@@ -1,5 +1,6 @@
 "use server";
 
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { poserVerdictParJeton, renvoyerParJeton } from "@/server/repositories/verification-comptable";
 import { signerLAttestation } from "@/server/attestation-comptable";
 import { envoyerCourriel } from "@/server/courriel";
@@ -24,7 +25,7 @@ export async function poserVerdictAction(
   note: string | null
 ): Promise<{ ok: true } | { ok: false; raison: string }> {
   if (verdict !== null && verdict !== "valide" && verdict !== "rejete") return { ok: false, raison: "Ce choix n'est pas lisible." };
-  if (!/^[0-9a-f-]{36}$/i.test(ligneId)) return { ok: false, raison: "Cette ligne n'est pas dans le dossier." };
+  if (!estUnIdentifiant(ligneId)) return { ok: false, raison: "Cette ligne n'est pas dans le dossier." };
 
   const source = await sourceDuVisiteur(horsProductionReelle());
   const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`verdict-comptable:${jeton}`, LIMITES.verdictComptable]];

@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
@@ -24,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ligne: 
   const refus = await exigerOuverture(ctx);
   if (refus) return refus;
   if (!(await peutOuvrir(ctx, "/termines/comptable"))) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
-  if (!/^[0-9a-f-]{36}$/i.test(ligne)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  if (!estUnIdentifiant(ligne)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const piece = await pieceDuPatron(ctx, ligne);
   if (!piece) return NextResponse.json({ error: "Introuvable" }, { status: 404 });

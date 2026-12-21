@@ -52,6 +52,7 @@
  * Les mots ajoutés aux listes de la MSA sont des noms de matériel et de risques
  * communs au métier ; les textes de Kleyk ne sont pas recopiés.
  */
+import { estUnIdentifiant } from "./identifiant";
 import { signatureAuDoigtValable } from "./signature-au-doigt";
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
 import { dansLaPeriode } from "./periode";
@@ -545,7 +546,6 @@ function listeRecue<T>(brut: unknown, max: number, lire: (x: Record<string, unkn
   return sortie;
 }
 
-const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type EcritureDeLaFiche = { contenu: ContenuFiche; etapeVue: number; loiLue: boolean };
 
@@ -598,7 +598,7 @@ export function contenuRecu(brut: unknown): { ok: true; contenu: ContenuFiche } 
   contenu.ajouts = lesAjouts.mots;
   if (brut.photoIds !== undefined) {
     const ids = brut.photoIds;
-    if (!Array.isArray(ids) || ids.length > PHOTOS_MAX_SUR_LA_FICHE || !ids.every((id) => typeof id === "string" && IDENTIFIANT.test(id))) {
+    if (!Array.isArray(ids) || ids.length > PHOTOS_MAX_SUR_LA_FICHE || !ids.every((id) => typeof id === "string" && estUnIdentifiant(id))) {
       return { ok: false, raison: "Les photos de la fiche sont fausses." };
     }
     contenu.photoIds = ids as string[];

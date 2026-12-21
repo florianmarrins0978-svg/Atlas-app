@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 
@@ -9,14 +10,11 @@ export type ContexteRequete = {
 
 const stockage = new AsyncLocalStorage<ContexteRequete>();
 
-// Format strict et sûr : uuid v4 uniquement. Toute entrée qui ne correspond
-// pas exactement est ignorée (jamais tronquée, jamais réutilisée partiellement)
-// — un identifiant entrant arbitrairement long ou malformé ne peut jamais
-// être injecté dans les journaux.
-const FORMAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
+// Un identifiant entrant n'est repris que s'il a la forme d'un uuid
+// (`estUnIdentifiant`) ; sinon il est remplacé, jamais tronqué ni réutilisé en
+// partie : rien d'arbitraire n'entre dans les journaux.
 export function idRequeteValideOuGenere(entrant: string | null | undefined): string {
-  if (entrant && entrant.length <= 100 && FORMAT_UUID.test(entrant)) return entrant;
+  if (entrant && entrant.length <= 100 && estUnIdentifiant(entrant)) return entrant;
   return randomUUID();
 }
 

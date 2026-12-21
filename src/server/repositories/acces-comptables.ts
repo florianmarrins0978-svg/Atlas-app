@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { and, asc, count, desc, eq, inArray, isNull, max, min, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
@@ -316,7 +317,7 @@ async function ouvrirLaSession(tx: DbOrTx, jeton: string): Promise<string | null
  * entreprise posée. Rien pour un accès retiré, d'une autre adresse, ou inventé.
  */
 async function ouvrirLeClient(tx: DbOrTx, email: string, accesId: string) {
-  if (!UUID.test(accesId)) return null;
+  if (!estUnIdentifiant(accesId)) return null;
   // L'adresse et le retrait se redisent ici, en plus de la politique : une
   // entreprise déjà posée dans la transaction ouvrirait aussi les accès des
   // autres comptables de ce client.
@@ -335,7 +336,6 @@ async function ouvrirLeClient(tx: DbOrTx, email: string, accesId: string) {
   return ent ? { acces: a, entreprise: ent } : null;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type ClientDuComptable = { accesId: string; entreprise: string; dossiers: number; dernierAu: string | null };
 
@@ -513,7 +513,7 @@ export async function fichierPourLeComptable(
   forme: FormeDuDossier,
   maintenant: Date = new Date()
 ): Promise<FichierPourLeCabinet | null> {
-  if (!UUID.test(dossierId)) return null;
+  if (!estUnIdentifiant(dossierId)) return null;
   return db.transaction(async (tx) => {
     const email = await ouvrirLaSession(tx, jeton);
     if (!email) return null;

@@ -141,7 +141,7 @@ Une vague, un domaine, trois à cinq corrections, chacune avec son test rouge.
 | « devis prêt » rend 401 pour toute erreur, l'import rend 404 | `api/chantiers/[chantierId]/devis-pret/route.ts:83`, `src/server/import/garde.ts:15` | relevé |
 | deux `ajouterPrestationAction` portent deux contrôles d'accès sous le même nom | `informations/actions.ts:65`, `paysage/fiche/composer/actions.ts:43` | relevé |
 | l'adaptateur S3 lit et efface toute clé sans la contrôler, le local la borne | `src/server/storage/s3-storage.ts` | relevé |
-| la forme d'un identifiant recopiée, sous deux formes (stricte, et « trente six signes » qui laisse passer `------…`) | `git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}\|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'` : 29 lignes, 28 fichiers le 21 décembre 2026 (dont quatre qui la portent dans un motif d'adresse ou de clé) | la règle unique existe : `estUnIdentifiant` (`src/lib/identifiant.ts`), employée par les actions de Ma TVA et de Pour mon comptable depuis la revue de « la suite » ; les autres copies, relevées, se fondent dans une vague à part |
+| la forme d'un identifiant recopiée, sous deux formes (stricte, et « trente six signes » qui laisse passer `------…`) | `git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}\|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'` : 29 lignes, 28 fichiers avant le 21 décembre 2026 ; 4 lignes, 4 fichiers après | fondu le 21 décembre 2026 (lot « sans banque, la suite ») : 24 fichiers appellent `estUnIdentifiant` (`src/lib/identifiant.ts`). Les 4 lignes restantes extraient un identifiant d'un texte plus long (adresse, nom de clé, repère de ligne) : un autre calcul, laissé |
 
 ### Dates
 

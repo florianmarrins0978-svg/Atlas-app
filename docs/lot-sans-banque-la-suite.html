@@ -103,6 +103,12 @@
 <td>la garde écrite à côté dans <code>achatDeLaFacture</code> : la règle <code>tvaDeLaFacture</code> la porte seule, pour les deux chemins</td>
 <td><code>src/lib/achat-tva.ts</code></td>
 </tr>
+<tr>
+<td>La forme d'un identifiant (trouvé par la revue)</td>
+<td><strong>Fondu</strong> : une seule règle, <code>estUnIdentifiant</code>, dans 26 fichiers. Une adresse au faux identifiant (<code>------…</code>) répond « introuvable » avant toute requête, au lieu d'une panne de la base</td>
+<td>24 copies : <code>const UUID</code> (×3), <code>FORMAT_UUID</code> (×3), <code>UUID_RE</code>, <code>IDENTIFIANT</code> (×4), <code>FORME_UUID</code>, et 13 motifs écrits dans la condition (<code>git diff 5b9a85925 -U0 -- src | grep -E "^-.*/\^\[0-9a-f" | grep -vc "^-const"</code>)</td>
+<td><code>src/lib/identifiant.ts</code></td>
+</tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -194,12 +200,22 @@
 <tr>
 <td>appelants de <code>estUnIdentifiant</code> (né de la revue)</td>
 <td><code>git grep -n "\bestUnIdentifiant(" -- src | grep -v "function estUnIdentifiant"</code></td>
-<td>16, dans les actions de Ma TVA et de Pour mon comptable</td>
+<td>47, dans 26 fichiers : les actions de Ma TVA et de Pour mon comptable, et les 24 fichiers qui la recopiaient</td>
 </tr>
 <tr>
 <td>copies restantes de la forme d'un identifiant</td>
 <td><code>git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'</code></td>
-<td>29 lignes dans 28 fichiers, laissées à une vague à part</td>
+<td>4 lignes dans 4 fichiers (29 dans 28 avant la fonte) : chacune extrait un identifiant d'un texte plus long (adresse, nom de clé, repère de ligne), un autre calcul</td>
+</tr>
+<tr>
+<td>fichiers qui recopiaient la forme d'un identifiant, fondus</td>
+<td><code>git diff --name-only 5b9a85925..HEAD -- src | grep -v identifiant.ts</code></td>
+<td>24</td>
+</tr>
+<tr>
+<td>suites qui importent un de ces 24 fichiers</td>
+<td><code>for f in $(git diff --name-only 5b9a85925..HEAD -- src | grep -v identifiant.ts); do m=${f#src/}; m=${m%.ts}; m=${m%.tsx}; grep -lE "<a href="@/|\.\./src/|\./src/" target="_blank" rel="noopener">\"'</a>?${m//[/\\[}[\"']" scripts/<em>.ts scripts/</em>.mts; done | sort -u | wc -l</code></td>
+<td>203 (<code>chantiers.ts</code> est lu partout) : 27 jouées à la main, le reste dans la batterie</td>
 </tr>
 <tr>
 <td>appelants de <code>rangerPhotoSeuleAction</code> (né de la revue)</td>
@@ -359,6 +375,12 @@
 <td><code>src/app/termines/tva/actions.ts</code></td>
 <td><code>test-roles-capacites-db</code>, 2</td>
 </tr>
+<tr>
+<td>S17</td>
+<td><code>estUnIdentifiant</code> accepte tout texte non vide</td>
+<td><code>src/lib/identifiant.ts</code></td>
+<td>5 suites sur 7 : <code>test-logging</code> 1, <code>test-places-du-papier</code> 2, <code>test-fiche-securite</code> 2, <code>test-retour-intervention</code> 1, <code>test-credits-ia</code> 1 ; <code>test-acces-comptables-db</code> et <code>test-double-verification-db</code> restent vertes (aucun de leurs cas ne passe un identifiant mal formé)</td>
+</tr>
 </tbody></table></div>
 <p>Le premier sabotage de la photo (S3) visait <code>rendreCorrige</code> et restait vert : pour un ticket seul, « corrigé » se lit à sa date de retouche, <code>rendreCorrige</code> ne touche qu'une ligne de banque. Le contrôle était juste, le sabotage mal placé ; refait sur la date, rouge. Le contrôle « sans lecture » de la photo (revue point 7) comptait d'abord les appels d'une méthode qui n'existe pas (<code>lireImages</code>) : il ne pouvait pas rougir. Corrigé sur <code>lireImage</code>, il compte 0 lecture pour la photo seule, 1 pour le ticket scanné.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -412,10 +434,10 @@
 <td><code>test-dossier-trois-fichiers</code> 31, <code>test-fec-au-hasard</code>, <code>test-sans-banque-la-suite-db</code></td>
 </tr>
 <tr>
-<td><code>estUnIdentifiant</code></td>
-<td><code>git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'</code> : 29 lignes dans 28 fichiers, relevées, une vague à part</td>
-<td><code>git grep -n "\bestUnIdentifiant(" -- src | grep -v "function estUnIdentifiant"</code> : 16</td>
-<td>les gardes, <code>test-roles-capacites-db</code></td>
+<td><code>estUnIdentifiant</code>, puis la fonte de ses 24 copies</td>
+<td><code>git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'</code> : 29 lignes avant, 4 après, qui extraient un identifiant d'un texte plus long. La forme « trente six signes » laissait passer <code>------…</code> jusqu'à la base, qui levait ; elle répond maintenant « introuvable » avant la requête</td>
+<td><code>git grep -n "\bestUnIdentifiant(" -- src | grep -v "function estUnIdentifiant"</code> : 47 dans 26 fichiers ; les suites qui importent l'un d'eux : 203 (inventaire)</td>
+<td>27 suites à la main, 27 en code 0 (<code>test-logging</code> 11, <code>test-acces-comptables-db</code> 26, <code>test-double-verification-db</code> 18, <code>test-pour-mon-comptable-db</code> 26, <code>test-dossiers-comptables-db</code> 23, <code>test-facture-jeton-rls</code> 6, <code>test-roles-capacites-db</code>, <code>test-fichiers-autorisation-db</code>…) ; S17 ; <code>npx tsc --noEmit</code> 0 ; le reste dans la batterie</td>
 </tr>
 </tbody></table></div>
 <p>Joué en base montée, après la dernière correction : <strong>les 44 suites base qui lisent un module touché, 44 en code 0</strong> (dont <code>test-sans-banque-la-suite-db</code> 27, <code>test-dossier-sans-banque-db</code> 35, <code>test-dossier-trois-fichiers</code> 31, <code>test-dossier-comptable-pdf</code> 28, <code>test-pour-mon-comptable</code> 65, <code>test-fec-au-hasard</code> 1500 dossiers sans écart, <code>test-jour-d-une-piece-recue-db</code> 2, <code>test-export-entreprise</code> 12), plus <code>test-ecritures-declarees</code> et <code>test-roles-capacites-db</code>. Au premier passage après la revue, trois étaient rouges (<code>test-dossier-sans-banque-db</code>, <code>test-ecritures-declarees</code>, <code>test-roles-capacites-db</code>), tous trois nés des corrections de la revue : corrigés, rejoués verts. <code>npx tsc --noEmit</code> : 0. Les gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-actions-serveur-sans-export-de-type</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code>) : toutes en code 0. Les 30 suites navigateur des écrans touchés, dont <code>test-sans-banque-la-suite-e2e</code> : dans la batterie.</p>
@@ -434,7 +456,7 @@
 <li><strong>Une facture corrigée après un rejet</strong> change l'achat, pas les totaux gardés sur la fiche : l'achat est la pièce du dossier.</li>
 <li><strong>Une facture jointe à une ligne d'un autre montant</strong> demande ton accord (comme pour un ticket), puis le FEC l'écrit au montant payé, TVA au prorata : la règle du dossier depuis l'origine (<code>montantsDeLaLigne</code>). Ma TVA, elle, garde la TVA de la pièce. L'écart (2,08 € sur 1 250 €) est d'avant le lot et touche tout ticket payé d'un autre montant : à ta comptable de dire laquelle fait foi.</li>
 <li><strong>Les deux « Payé par » ne se fondent pas</strong> : la liste du règlement d'un client et les boutons d'un achat sont deux dessins que tu as choisis ; ils portent deux noms.</li>
-<li><strong>Les 28 autres copies de la forme d'un identifiant</strong> ne changent pas dans ce lot : la règle existe (<code>estUnIdentifiant</code>), les deux fichiers du lot la lisent, le reste est relevé à l'inventaire des doublons.</li>
+<li><strong>Les copies de la forme d'un identifiant</strong> devaient attendre une vague à part ; la règle de la maison (pas de batterie tant que le même défaut reste ailleurs) les a fait fondre dans ce lot : 24 fichiers appellent <code>estUnIdentifiant</code>. Restent 4 motifs qui extraient un identifiant d'une adresse ou d'un nom de fichier (<code>AssistantSidebar.tsx:32</code>, <code>sauts-de-page.ts:20</code>, <code>visionneuse-pdf.ts:46</code>, <code>enable-banking.ts:32</code>) : un autre calcul. Le schéma de l'outil de l'assistant <code>lire-dossier-client.ts:22</code> (<code>z.string().uuid()</code>) décrit l'argument au modèle : laissé.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -502,7 +524,7 @@
 <tr>
 <td>12. les doublons : <code>git grep -n "function PayePar|UN_IDENTIFIANT|const UUID" -- src</code></td>
 <td>deux composants <code>PayePar</code> ; une troisième forme du contrôle d'identifiant</td>
-<td>corrigé pour le lot : <code>estUnIdentifiant</code> (<code>src/lib/identifiant.ts</code>), <code>PayeParDeroulant</code> ; le reste relevé (<code>docs/doublons-et-rustines.md</code>) ; <code>npx tsx scripts/test-pas-de-doublon.ts</code> vert</td>
+<td>corrigé : <code>estUnIdentifiant</code> (<code>src/lib/identifiant.ts</code>), puis ses 24 copies fondues ; <code>PayeParDeroulant</code> ; <code>docs/doublons-et-rustines.md</code> (« Sécurité ») fermé ; <code>npx tsx scripts/test-pas-de-doublon.ts</code> vert</td>
 </tr>
 <tr>
 <td>après la revue, la session : ses corrections rejouées, <code>npx tsx scripts/test-roles-capacites-db.ts</code>, <code>test-ecritures-declarees.ts</code>, <code>test-dossier-sans-banque-db.ts</code></td>
@@ -561,8 +583,8 @@
 <td>toi : il faut la faire lire par l'IA</td>
 </tr>
 <tr>
-<td>les 28 fichiers qui recopient la forme d'un identifiant</td>
-<td>moi, une vague à part</td>
+<td>les numéros de migration : <code>origin/claude/hopeful-lovelace-852ypw</code> porte 0243 et 0244, <code>origin/claude/zen-johnson-74d5i5</code> 0244 (<code>git ls-tree -r --name-only &lt;branche&gt; -- drizzle | grep "/024[3-9]"</code>). Les migrations se suivent par leur nom : pas de panne, mais deux 0244 se lisent mal</td>
+<td>moi : si l'une arrive sur <code>main</code> avant ce lot, je renumérote les miennes à la fusion ; sinon, à elles</td>
 </tr>
 <tr>
 <td>la batterie unique, puis <code>main</code></td>

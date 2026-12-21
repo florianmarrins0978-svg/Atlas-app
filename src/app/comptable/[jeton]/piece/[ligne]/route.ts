@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { pieceParJeton } from "@/server/repositories/verification-comptable";
 import { lireObjet } from "@/server/storage";
@@ -11,7 +12,7 @@ import { typeDepuisCle } from "@/lib/type-de-fichier";
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ jeton: string; ligne: string }> }) {
   const { jeton, ligne } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(ligne)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  if (!estUnIdentifiant(ligne)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
   const piece = await pieceParJeton(jeton, ligne);
   if (!piece) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
   const contenu = await lireObjet(piece.cle);

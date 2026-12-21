@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { notFound } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
@@ -17,7 +18,6 @@ import { getClient } from "@/server/repositories/clients";
 
 export const dynamic = "force-dynamic";
 
-const FORMAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function ImporterPage({
   searchParams,
@@ -38,7 +38,7 @@ export default async function ImporterPage({
   // clients (migration 0177).
   const { client: demande } = await searchParams;
   const vise = reprise ? (etat?.clientId ?? null) : typeof demande === "string" ? demande : null;
-  const fiche = vise && FORMAT_UUID.test(vise) ? await getClient(ctx, vise) : null;
+  const fiche = vise && estUnIdentifiant(vise) ? await getClient(ctx, vise) : null;
   const client = fiche && !fiche.effaceLe ? { id: fiche.id, nom: fiche.nom } : null;
   // Une porte vers un client qui n'existe pas ne s'ouvre pas sur l'import de tous.
   if (!reprise && vise && !client) notFound();

@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import type { CanalClient } from "@/lib/canal-client";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import { randomBytes } from "node:crypto";
@@ -495,7 +496,6 @@ export async function factureParJeton(
  * la même entreprise, même si quelqu'un devine son identifiant. Comme pour la
  * facture, c'est le fichier ARCHIVÉ qui part, jamais un document refait.
  */
-const FORMAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function pdfAvoirParJeton(
   jeton: string,
@@ -505,7 +505,7 @@ export async function pdfAvoirParJeton(
   // Un identifiant qui n'en est pas un ferait lever PostgreSQL (« invalid input
   // syntax for type uuid ») : le client verrait une erreur brute au lieu de la
   // page qui dit que le lien n'est plus valable.
-  if (!jeton || !FORMAT_UUID.test(avoirId)) return null;
+  if (!jeton || !estUnIdentifiant(avoirId)) return null;
 
   const cle = await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT set_config('app.jeton_envoi', ${jeton}, true)`);

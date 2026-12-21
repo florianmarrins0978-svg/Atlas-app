@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "./identifiant";
 import { enLectureSeule, type FormuleCode, type StatutAbonnement } from "./abonnements";
 import { jourEtMois, jourIso, moisDuPatron } from "./jour";
 import { moisEnCours } from "./periode";
@@ -66,7 +67,7 @@ export function entreprisesSansPlafond(reglage: string | undefined): Set<string>
     (reglage ?? "")
       .split(",")
       .map((s) => s.trim().toLowerCase())
-      .filter((s) => /^[0-9a-f-]{36}$/.test(s))
+      .filter((s) => estUnIdentifiant(s))
   );
 }
 
