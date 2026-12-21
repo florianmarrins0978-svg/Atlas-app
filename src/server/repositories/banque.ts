@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, notExists, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, notExists, or } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import {
@@ -51,20 +51,23 @@ export type LiaisonEnregistree = {
 };
 
 export async function liaisonDeLEntreprise(ctx: Ctx): Promise<LiaisonEnregistree | null> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [l] = await tx.select().from(liaisonsBancaires).limit(1);
-    if (!l) return null;
-    return {
-      session: l.sessionId,
-      comptes: l.comptes,
-      banque: l.banque ?? "",
-      accordJusquAu: l.accordJusquAu,
-      luLe: l.luLe,
-      historiqueJours: l.historiqueJours,
-      historiqueRefus: l.historiqueRefus,
-      lectureRefusee: l.lectureRefusee,
-    };
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireLaLiaison);
+}
+
+/** La liaison, dans une transaction dont l'entreprise est DÉJÀ posée. */
+export async function lireLaLiaison(tx: DbOrTx): Promise<LiaisonEnregistree | null> {
+  const [l] = await tx.select().from(liaisonsBancaires).limit(1);
+  if (!l) return null;
+  return {
+    session: l.sessionId,
+    comptes: l.comptes,
+    banque: l.banque ?? "",
+    accordJusquAu: l.accordJusquAu,
+    luLe: l.luLe,
+    historiqueJours: l.historiqueJours,
+    historiqueRefus: l.historiqueRefus,
+    lectureRefusee: l.lectureRefusee,
+  };
 }
 
 /** Relier à nouveau remplace : une banque par entreprise, et la lecture repart de zéro. */
@@ -230,6 +233,9 @@ function moyenDuVirement(v: Pick<typeof virementsRecus.$inferSelect, "libelle">,
   return touche ?? moyenDuLibelle(v.libelle);
 }
 
+/** Une ligne de la banque apporte un règlement quand son « oui » est confirmé. */
+const REMIS = eq(virementsRecus.etat, "confirme");
+
 /**
  * Les règlements notés qu'aucune ligne de la banque n'apporte encore : ce
  * qu'une remise peut venir payer (`remisesDesReglements`). Un acompte noté
@@ -240,13 +246,14 @@ function moyenDuVirement(v: Pick<typeof virementsRecus.$inferSelect, "libelle">,
 const sansRemise = (tx: DbOrTx) =>
   and(
     or(isNull(paiementsFacture.moyen), ne(paiementsFacture.moyen, "especes")),
-    notExists(
-      tx
-        .select({ id: virementsRecus.id })
-        .from(virementsRecus)
-        .where(and(eq(virementsRecus.paiementId, paiementsFacture.id), eq(virementsRecus.etat, "confirme")))
-    )
+    notExists(tx.select({ id: virementsRecus.id }).from(virementsRecus).where(and(eq(virementsRecus.paiementId, paiementsFacture.id), REMIS)))
   );
+
+/** Les règlements qu'une ligne de la banque apporte, d'où qu'elle soit : eux entrent par elle. */
+export async function reglementsRemis(tx: DbOrTx): Promise<Set<string>> {
+  const remis = await tx.select({ id: virementsRecus.paiementId }).from(virementsRecus).where(and(REMIS, isNotNull(virementsRecus.paiementId)));
+  return new Set(remis.flatMap((r) => (r.id ? [r.id] : [])));
+}
 
 export async function reglementsARemettre(ctx: Ctx): Promise<{ id: string; factureId: string | null; date: string; montant: string }[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>

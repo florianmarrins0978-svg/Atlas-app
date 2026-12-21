@@ -3,9 +3,11 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import { bornesDePeriode, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, libelleMotif, libellePeriode, motDeLaPiece, suiteDeLaPiece, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { libelleDuReglement } from "@/lib/fec-import";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { ligneAJustifier, lignesDuReleve, pieceDeLaLigne, type LigneDuReleve } from "@/server/repositories/pour-mon-comptable";
+import { ligneAJustifier, pieceDeLaLigne, releveDesJours, type LigneDuReleve } from "@/server/repositories/pour-mon-comptable";
 import Releve, { type LigneAffichee } from "./Releve";
 import { garderLaPage } from "@/server/garde-page";
 import { facturesARapprocher } from "@/server/banque/questions";
@@ -24,6 +26,11 @@ export const dynamic = "force-dynamic";
  * Chaque ligne de la banque, sa couleur à gauche, sa pièce dessous. La phrase
  * de la pièce se compose ICI, sur le serveur, avec les mêmes règles que le
  * dossier : l'écran ne décide de rien.
+ *
+ * **Sans banque, ses pièces une à une** (planche
+ * `appli/soignee/dossier-sans-banque.html`, 21 décembre 2026) : le relevé est
+ * celui de l'année et du dossier (`releveDesJours`), ses tickets entrés seuls
+ * et ses règlements notés compris.
  */
 export default async function PageReleve({ params }: { params: Promise<{ periode: string }> }) {
   await garderLaPage();
@@ -32,8 +39,8 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
   if (!bornes) notFound();
 
   const ctx = await getCurrentCtx();
-  const [lignes, factures, enAttente, comptes] = await Promise.all([
-    lignesDuReleve(ctx, bornes.du, bornes.au),
+  const [releve, factures, enAttente, comptes] = await Promise.all([
+    releveDesJours(ctx, bornes.du, bornes.au),
     facturesRecuesLibres(ctx),
     facturesARapprocher(ctx),
     numerosDesComptes(ctx),
@@ -42,29 +49,56 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
   const choix = (sens: "entree" | "sortie"): ChoixDeCategorie[] =>
     categoriesDuSens(sens).map((cle) => ({ cle, nom: nomCategorie(cle), numero: numeroDuCompte(cle, comptes.situation, comptes.choisis), famille: familleDe(cle) }));
 
-  // La plus récente en haut, comme sur la planche (écran 3).
-  const affichees: LigneAffichee[] = [...lignes].reverse().map((l) => {
+  const numero = (cle: CleCompta) => numeroDuCompte(cle, comptes.situation, comptes.choisis);
+  const enLigneAffichee = (l: LigneDuReleve): LigneAffichee => {
     const piece = pieceDeLaLigne(l);
+    // Un ticket entré seul n'a pas de libellé de banque : il dit le sien, et comment il a été payé.
+    const seul = l.origine === "ticket";
     return {
       id: l.id,
       jour: jourEtMois(l.jour),
-      libelle: l.libelle || (l.contrepartie ?? ""),
+      libelle: seul ? `${motDeLaPiece(l)} ${fournisseurDeLaPiece(l)}` : l.libelle || (l.contrepartie ?? ""),
       categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       sens: l.sens,
       aJustifier: ligneAJustifier(l),
-      preuve: preuveDe(l),
+      preuve: seul ? { genre: "ticket", texte: l.libelle } : preuveDe(l),
       piece: piece ? { nature: piece.nature, quoi: l.justification === "ticket" ? "ticket" : "facture" } : null,
       // Ce que le patron a posé se défait d'un appui ; la facture d'Atlas
       // confirmée, elle, porte un règlement noté, qui se retire sur la facture.
-      defaisable: l.justification !== null,
+      // Un ticket seul n'est relié à rien : il se retouche dans Ma TVA.
+      defaisable: !seul && l.justification !== null,
       carte: ligneAJustifier(l) ? carteDeLaLigne(l, [], enAttente) : null,
-      compta: comptaDe(l, (cle) => numeroDuCompte(cle, comptes.situation, comptes.choisis)),
+      compta: comptaDe(l, numero),
     };
+  };
+  // Un règlement noté est sa propre pièce : sa facture le range, rien ne s'y défait.
+  const enReglementAffiche = (r: ReglementDuDossier): LigneAffichee => ({
+    id: r.id,
+    jour: jourEtMois(r.jour),
+    libelle: libelleDuReglement(r),
+    categorie: "recu",
+    montant: `+${enEuros(r.montant / 100)}`,
+    sens: "entree",
+    aJustifier: false,
+    preuve: { genre: "ok", texte: `Facture ${r.facture.numero}` },
+    piece: null,
+    defaisable: false,
+    carte: null,
+    compta: null,
   });
+  // La plus récente en haut, comme sur la planche (écran 3) ; à jour égal,
+  // dans l'ordre inverse du relevé, comme avant les règlements.
+  const affichees: LigneAffichee[] = [
+    ...releve.lignes.map((l) => ({ jour: l.jour, a: enLigneAffichee(l) })),
+    ...releve.reglements.map((r) => ({ jour: r.jour, a: enReglementAffiche(r) })),
+  ]
+    .sort((x, y) => x.jour.localeCompare(y.jour))
+    .reverse()
+    .map((x) => x.a);
 
-  const total = (sens: "entree" | "sortie") =>
-    enEuros(lignes.filter((l) => l.sens === sens).reduce((s, l) => s + Math.round(Number(l.montant) * 100), 0) / 100);
+  const totaux = totauxDuReleve([...releve.lignes, ...releve.reglements.map(reglementEnLigne)]);
+  const total = (sens: "entree" | "sortie") => enEuros((sens === "entree" ? totaux.entrees : totaux.sorties) / 100);
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -107,6 +141,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
 /**
  * La catégorie du comptable de la ligne : celle qu'il a choisie, sinon celle
  * que sa pièce dit. Un paiement de client n'en choisit pas : sa facture le range.
+ * Celle d'un ticket entré seul est sa nature : elle se change dans Ma TVA.
  */
 function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAffichee["compta"] {
   const cle = categorieDeLaLigneComptable({
@@ -118,7 +153,7 @@ function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAf
     choisie: l.categorieChoisie,
   });
   if (cle === "clients") return null;
-  return { cle, nom: nomCategorie(cle), numero: numero(cle), choisie: l.categorieChoisie !== null };
+  return { cle, nom: nomCategorie(cle), numero: numero(cle), choisie: l.categorieChoisie !== null, modifiable: l.origine === "banque" };
 }
 
 function preuveDe(l: LigneDuReleve): LigneAffichee["preuve"] {

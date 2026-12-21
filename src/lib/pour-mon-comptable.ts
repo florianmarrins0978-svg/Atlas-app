@@ -5,6 +5,7 @@ import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jo
 import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
+import { nombreAccorde } from "./accord";
 
 /**
  * POUR MON COMPTABLE — les règles pures du dossier : quelle pièce justifie
@@ -424,6 +425,19 @@ export function etatDeLaPeriode(r: Pick<ResumePeriode, "aJustifier" | "ticketsPe
   return r.aJustifier > 0 ? `${r.aJustifier} sans ticket` : "Tout est justifié";
 }
 
+/**
+ * Le point d'un dossier sans banque : « 3 achats, 2 règlements ». **Sans
+ * banque, rien ne peut savoir qu'une dépense manque** : le point compte ce
+ * qu'il a noté au lieu de dire « Tout est justifié » (sa réponse du
+ * 21 décembre 2026 sur `appli/soignee/dossier-sans-banque.html`). Ce qui est à
+ * zéro ne se dit pas.
+ */
+export function piecesDuDossier(lignes: readonly Pick<LigneDuDossier, "sens">[]): string {
+  const achats = lignes.filter((l) => l.sens === "sortie").length;
+  const reglements = lignes.length - achats;
+  return [achats ? nombreAccorde(achats, "achat", "achats") : null, reglements ? nombreAccorde(reglements, "règlement", "règlements") : null].filter(Boolean).join(", ");
+}
+
 /** « 1 ticket perdu », « 3 tickets perdus », rien quand il n'y en a pas. */
 export function ticketsPerdusEnMots(n: number): string | null {
   if (n <= 0) return null;
@@ -595,6 +609,14 @@ export function fenetreDuDossierEnCours(maintenant: Date, arrets: readonly Arret
     jusqua: null,
     premier: dernier === null,
   };
+}
+
+/**
+ * Deux jours compris, hors de tout dossier : une année, un mois de son relevé.
+ * Aucun arrêt ne la découpe, rien de saisi plus tard ne s'y ajoute.
+ */
+export function fenetreDesJours(du: string, au: string): FenetreDuDossier {
+  return { du, au, debut: null, apres: null, jusqua: null };
 }
 
 /**

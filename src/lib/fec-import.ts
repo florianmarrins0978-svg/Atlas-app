@@ -198,7 +198,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     const cle = cleDuMoyen(r.moyen);
     const lettre = lettreDuClient(r.facture.numero);
     const part = partDue(r.facture);
-    ecrire(JOURNAL_DU_COMPTE[cle], r.jour, r.facture.numero, r.jour, `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`, [
+    ecrire(JOURNAL_DU_COMPTE[cle], r.jour, r.facture.numero, r.jour, libelleDuReglement(r), [
       { compte: C[cle], debit: r.montant },
       { compte: C.clients, aux: codeDuTiers(r.facture.client), auxLib: r.facture.client, credit: r.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
       { compte: C.tvaEnAttente, debit: part },
@@ -329,6 +329,15 @@ const tauxDuFec = (taux: string) => tauxEnMots(taux).replace(/\u00a0/g, " ");
 
 /** Le journal d'un règlement : celui du compte où il entre. */
 const JOURNAL_DU_COMPTE: Record<CleDuMoyen, Journal> = { banque: "BQ", chequesAEncaisser: "BQ", cartesAEncaisser: "BQ", caisse: "CA", aClasser: "OD" };
+
+/**
+ * « Règlement par chèque n° 1234567, Mme Durand » : le libellé d'un règlement
+ * noté, au FEC comme sur son relevé. Il dit d'où vient l'argent, comme le
+ * libellé de la banque pour une ligne.
+ */
+export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero"> & { facture: { client: string } }): string {
+  return `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`;
+}
 
 /** « Règlement par chèque n° 1234567 » : ce que le comptable lit sur la ligne du règlement. */
 function reglementEnMots(moyen: MoyenDePaiement | null, numero: string | null): string {

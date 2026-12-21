@@ -29,9 +29,10 @@ export type LigneAffichee = {
   carte: ARegarder | null;
   /**
    * Sa catégorie du comptable et son numéro (24 novembre 2026), `null` pour un
-   * paiement de client : sa facture le range.
+   * paiement de client : sa facture le range. `modifiable` faux : un ticket
+   * entré seul, dont la nature se change dans Ma TVA.
    */
-  compta: { cle: CleCompta; nom: string; numero: string; choisie: boolean } | null;
+  compta: { cle: CleCompta; nom: string; numero: string; choisie: boolean; modifiable: boolean } | null;
 };
 
 /** Une catégorie qu'une ligne peut prendre, avec le numéro qui partira chez le comptable. */
@@ -178,7 +179,7 @@ export default function Releve({
                   <button type="button" onClick={() => setOuverte(l)} className={`flex w-full items-start gap-3 pb-3 text-left ${pas}`} style={nouveauJour ? undefined : { boxShadow: `inset 0 1px 0 ${colors.line}` }} data-atlas="ligne-avec-ticket">
                     {contenu}
                   </button>
-                ) : l.compta ? (
+                ) : l.compta?.modifiable ? (
                   // Une ligne sans pièce à ouvrir s'ouvre sur ses catégories.
                   <button type="button" onClick={() => setRangee(l)} className={`flex w-full items-start gap-3 pb-3 text-left ${pas}`} style={nouveauJour ? undefined : { boxShadow: `inset 0 1px 0 ${colors.line}` }} data-atlas="ligne-du-releve">
                     {contenu}
@@ -223,7 +224,7 @@ export default function Releve({
             <p className="mb-3 mt-3.5 text-center text-[15px]" style={{ color: colors.inkSoft }}>
               {ouverte.preuve.texte}
             </p>
-            {ouverte.compta && (
+            {ouverte.compta?.modifiable && (
               <button
                 type="button"
                 onClick={() => {

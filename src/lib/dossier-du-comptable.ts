@@ -4,7 +4,7 @@ import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categ
 import { enEuros } from "./euros";
 import { partsDesReglements } from "./exigibilite-tva";
 import { jourNumerique } from "./jour";
-import { connuALaFin, dansLeDossier, type FenetreDuDossier } from "./pour-mon-comptable";
+import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
 
 /**
  * LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : ce que le PDF, l'Excel et le FEC
@@ -276,6 +276,11 @@ export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenet
         .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, facture: reglementDe(f, p.id) }))
     )
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id));
+}
+
+/** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
+export function reglementEnLigne(r: Pick<ReglementDuDossier, "jour" | "montant">): LigneDuDossier {
+  return { jour: r.jour, montant: enTexte(r.montant), sens: "entree", categorie: "recu", aJustifier: false, ticketPerdu: false };
 }
 
 /**

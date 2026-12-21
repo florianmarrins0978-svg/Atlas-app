@@ -2,9 +2,15 @@ import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { sql } from "drizzle-orm";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { ajouterMouvements } from "../src/server/repositories/banque";
+import { ajouterMouvements, enregistrerLiaison, relierLaRemise } from "../src/server/repositories/banque";
+import { paiementsFacture } from "../src/server/db/schema";
 import { listerAchatsTva } from "../src/server/repositories/achats-tva";
-import { relierTicket, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
+import { pieceDuPatron, relierTicket, releveDesJours, releveDuDossier, ticketsLibres, type ReleveCompte } from "../src/server/repositories/pour-mon-comptable";
+import { creerAchatTva, supprimerAchatTva } from "../src/server/repositories/achats-tva";
+import { dossierEnCours } from "../src/server/repositories/dossiers-comptables";
+import { reglementEnLigne } from "../src/lib/dossier-du-comptable";
+import { piecesDuDossier, totauxDuReleve } from "../src/lib/pour-mon-comptable";
+import { getOutil } from "../src/server/ai/tools/registre";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { withEntreprise } from "../src/server/db/with-entreprise";
@@ -40,7 +46,10 @@ import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, l
 //   · à part, un dossier arrêté AVANT cette règle (0245 à NULL) : ce qu'il
 //     n'a pas écrit entre au dossier suivant, ce qu'il a écrit n'y revient pas ;
 //   · à part, deux repas d'un dossier arrêté, l'un entré seul, l'autre par sa
-//     ligne : figés, sauf rejetés par sa comptable, et alors « corrigés ».
+//     ligne : figés, sauf rejetés par sa comptable, et alors « corrigés » ;
+//   · son relevé (« Mes relevés », un mois, l'assistant) : sans banque, ses
+//     tickets et ses règlements ; un mois compte ce que l'année compte pour
+//     lui ; une banque reliée reste la seule source.
 //
 // Les attendus sont écrits ici, calculés à la main, jamais repris des
 // fonctions qu'ils contrôlent.
@@ -91,6 +100,9 @@ function ecrituresDe(fec: LigneFec[], nom: string, journal: string): LigneFec[] 
   return fec.filter((l) => l.JournalCode === journal && nums.has(l.EcritureNum));
 }
 const sansEntete = (rangees: (string | number)[][]) => rangees.slice(1).filter((r) => r[0] !== "Total");
+/** Ce qu'un relevé compte, tel que « Mes relevés » et l'assistant l'additionnent. */
+const comptes = (r: ReleveCompte) => [...r.lignes, ...r.reglements.map(reglementEnLigne)];
+const sorties = (r: ReleveCompte) => totauxDuReleve(comptes(r)).sorties;
 
 async function main() {
   await nettoyerBase();
@@ -124,6 +136,35 @@ async function main() {
 
   const nov = await composer(ctx, "2026-11-01", "2026-11-30", "2026-12-02");
   const fecNov = lireFec(nov.fec);
+
+  await test("sans banque, son relevé de novembre est fait de ses tickets et de son règlement noté", async () => {
+    const r = await releveDesJours(ctx, "2026-11-01", "2026-11-30");
+    assert.deepEqual(
+      r.lignes.map((l) => [l.origine, l.ticket?.fournisseur, l.libelle, l.montant]),
+      [
+        ["ticket", "Point P", "Payé par carte", "120.00"],
+        ["ticket", "Brico Dépôt", "Payé en espèces", "48.00"],
+        ["ticket", "Leroy Merlin", "Paiement non dit", "240.00"],
+        ["ticket", "Cedeo", "Payé par chèque", "60.00"],
+      ]
+    );
+    assert.deepEqual(r.reglements.map((x) => [x.jour, x.montant, x.facture.client]), [["2026-11-02", 36000, "Mme Roux"]]);
+    assert.deepEqual(totauxDuReleve(comptes(r)), { entrees: 36000, sorties: 46800 });
+    assert.equal(piecesDuDossier(comptes(r)), "4 achats, 1 règlement");
+  });
+
+  await test("son dossier en cours compte ce qu'il a noté depuis le 1ᵉʳ janvier, octobre compris", async () => {
+    const r = await releveDuDossier(ctx, await dossierEnCours(ctx, le("2026-11-30")));
+    assert.equal(piecesDuDossier(comptes(r)), "5 achats, 2 règlements");
+    assert.deepEqual(totauxDuReleve(comptes(r)), { entrees: 56000, sorties: 61800 });
+  });
+
+  await test("l'assistant dit les chiffres de l'écran, sans banque", async () => {
+    const r = (await getOutil("LireReleve")!.executer({ ctx, chantierId: null }, { du: "2026-11-01", au: "2026-11-30" })) as { trouve: boolean; entrees: string; sorties: string };
+    assert.equal(r.trouve, true, "sans banque, l'assistant ne trouve rien");
+    assert.equal(r.sorties.replace(/\s/g, ""), "\u2212468,00€");
+    assert.equal(r.entrees.replace(/\s/g, ""), "+360,00€");
+  });
 
   await test("sans banque, rien n'attend : le dossier de novembre se compose entier", () => {
     assert.equal(nov.enAttente, 0);
@@ -273,6 +314,18 @@ async function main() {
     const r = await relierTicket(ctx, (await ligneDec(libelle)).id, ticket, "patron");
     assert.ok(r.ok, `« ${libelle} » ne se relie pas : ${!r.ok ? r.raison : ""}`);
   }
+
+  await test("la banque arrivée, un mois compte ce que l'année compte pour lui : chaque achat une fois", async () => {
+    const deuxMois = await releveDesJours(ctx, "2026-11-01", "2026-12-31");
+    const novembre = await releveDesJours(ctx, "2026-11-01", "2026-11-30");
+    const decembre = await releveDesJours(ctx, "2026-12-01", "2026-12-31");
+    // 468 de tickets en novembre, 36 en décembre, et le retrait de 48 qu'aucun ticket n'explique.
+    assert.equal(sorties(deuxMois), 55200);
+    // Point P et Leroy Merlin sont payés par leur ligne de décembre : ils ne comptent plus en novembre.
+    assert.deepEqual(novembre.lignes.map((l) => l.ticket?.fournisseur), ["Brico Dépôt", "Cedeo"]);
+    assert.equal(sorties(novembre) + sorties(decembre), sorties(deuxMois), "un achat compte dans un mois et encore dans l'autre");
+    assert.ok(!deuxMois.lignes.some((l) => l.origine === "ticket" && (l.id === pointP || l.id === leroy)), "un ticket payé par sa ligne compte deux fois");
+  });
 
   await test("un achat en espèces que la caisse ne couvre pas se refuse, la caisse d'avant comptée", async () => {
     // 200 reçus et 150 sortis avant le premier dossier, 360 reçus et 48
@@ -437,6 +490,46 @@ async function main() {
     assert.deepEqual(await completerRepasAction(bistrot.id, preuves()), { ok: true, id: bistrot.id });
     assert.equal(await tvaDu(bistrot.id), "3.00");
     assert.equal(await etatDe(ligneBistrot.id), "corrigee", "la pièce a changé, sa comptable ne le voit pas");
+  });
+
+  // ─── Une banque reliée, et la pièce d'un ticket seul ──────────────────────
+  const reliee = await entreprisesRepo.creerEntreprise({ nom: "Atelier Relié" }, { email: `reliee-${marque}@t.test` });
+  const ctxRelie: Ctx = { utilisateurId: reliee.utilisateurId, entrepriseId: reliee.entreprise.id };
+  const especes = await creerAchatTva(ctxRelie, { dateAchat: "2026-11-10", fournisseur: "Boulangerie", totalTtc: 12, tauxTva: 5.5, tvaTicket: 0.63, nature: "autre", saisie: "main", moyenPaiement: "especes", photoCle: `tickets/${ctxRelie.entrepriseId}/boulangerie.jpg` });
+  const vente = await vendre(ctxRelie, "M. Blanc", [{ ht: "100", taux: "20.00" }], "2026-11-03");
+  await noter(ctxRelie, vente.id, { date: "2026-11-04", montant: "120", moyen: "especes" });
+  // Un chèque noté, puis remis à la banque, et la remise reliée à lui : l'argent entre par elle.
+  const cheque = await vendre(ctxRelie, "Mme Vert", [{ ht: "200", taux: "20.00" }], "2026-11-03");
+  await noter(ctxRelie, cheque.id, { date: "2026-11-05", montant: "240", moyen: "cheque" });
+  await ajouterMouvements(ctxRelie, [
+    ligneBanque("rl-retrait", "2026-11-09", "50.00", "sortie", "RETRAIT DAB"),
+    ligneBanque("rl-remise", "2026-11-07", "240.00", "entree", "REMISE CHEQUES"),
+  ]);
+  const [paiementDuCheque] = await withEntreprise(ctxRelie.utilisateurId, ctxRelie.entrepriseId, (tx) => tx.select({ id: paiementsFacture.id }).from(paiementsFacture).where(sql`${paiementsFacture.factureId} = ${cheque.id}`));
+  const remise = await relierLaRemise(ctxRelie, (await ligneDe(ctxRelie, "REMISE CHEQUES", "2026-11-01", "2026-11-30")).id, paiementDuCheque!.id);
+  assert.ok(remise.ok, `la remise ne se relie pas : ${!remise.ok ? remise.raison : ""}`);
+
+  await test("sans banque reliée, un ticket entré seul s'ouvre par lui-même ; effacé ou d'une autre entreprise, non", async () => {
+    assert.deepEqual(await pieceDuPatron(ctxRelie, especes.id), { cle: `tickets/${ctxRelie.entrepriseId}/boulangerie.jpg`, nature: "photo" });
+    assert.equal(await pieceDuPatron(ctx, especes.id), null, "la pièce d'une autre entreprise s'ouvre");
+    const efface = await creerAchatTva(ctxRelie, { dateAchat: "2026-11-11", fournisseur: "Kiosque", totalTtc: 3, tauxTva: 20, tvaTicket: 0.5, nature: "autre", saisie: "main", photoCle: `tickets/${ctxRelie.entrepriseId}/kiosque.jpg` });
+    await supprimerAchatTva(ctxRelie, efface.id);
+    assert.equal(await pieceDuPatron(ctxRelie, efface.id), null, "la pièce d'un ticket effacé s'ouvre encore");
+  });
+
+  await test("sans banque reliée, le retrait, le ticket en espèces et le règlement en liquide comptent ; le chèque remis, par sa remise", async () => {
+    const r = await releveDesJours(ctxRelie, "2026-11-01", "2026-11-30");
+    assert.deepEqual(r.reglements.map((x) => x.facture.client), ["M. Blanc"], "le chèque remis compte encore à côté de sa remise");
+    assert.deepEqual(totauxDuReleve(comptes(r)), { entrees: 36000, sorties: 6200 });
+  });
+
+  await enregistrerLiaison(ctxRelie, { session: "essai", comptes: ["compte"], banque: "Banque d'essai", accordJusquAu: le("2027-03-01") });
+  await test("une banque reliée reste la seule source : le liquide y passe par le retrait, il ne compte pas deux fois", async () => {
+    const r = await releveDesJours(ctxRelie, "2026-11-01", "2026-11-30");
+    assert.deepEqual(r.lignes.map((l) => [l.origine, l.libelle]), [["banque", "REMISE CHEQUES"], ["banque", "RETRAIT DAB"]]);
+    assert.deepEqual(r.reglements, []);
+    const enCours = await releveDuDossier(ctxRelie, await dossierEnCours(ctxRelie, le("2026-11-30")));
+    assert.deepEqual(totauxDuReleve(comptes(enCours)), { entrees: 24000, sorties: 5000 });
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

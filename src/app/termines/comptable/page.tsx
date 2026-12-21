@@ -11,11 +11,13 @@ import {
   etatDeLaPeriode,
   libelleDansLeDossier,
   libellePeriode,
+  piecesDuDossier,
   resumerPeriodes,
   ticketsPerdusEnMots,
   totalSigne,
   totauxDuReleve,
   type Decoupage,
+  type LigneDuDossier,
   type ResumePeriode,
   finProposee,
 } from "@/lib/pour-mon-comptable";
@@ -28,11 +30,13 @@ import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import {
   facturesRecuesLibres,
   ligneAJustifier,
-  lignesDuDossier,
-  lignesDuReleve,
   premierJourDuReleve,
+  releveDesJours,
+  releveDuDossier,
   ticketsLibres,
+  type ReleveCompte,
 } from "@/server/repositories/pour-mon-comptable";
+import { reglementEnLigne } from "@/lib/dossier-du-comptable";
 import DossierEnCours, { type Periode } from "./DossierEnCours";
 import { carteDeLaLigne, facturesAffichees, type ARegarder } from "./a-regarder";
 import { garderLaPage } from "@/server/garde-page";
@@ -71,7 +75,10 @@ export default async function PageDossierEnCours() {
 
   // Lues d'abord : une ligne arrivée en retard porte un jour d'avant le
   // dossier, et ses tickets se cherchent avant elle (`debutDesTickets`).
-  const lignes = await lignesDuDossier(ctx, enCours);
+  // **Le dossier tel que l'arrêt le lit** (`releveDuDossier`) : sans banque,
+  // ses tickets et ses règlements le remplissent (sa règle du 20 décembre 2026).
+  const releve = await releveDuDossier(ctx, enCours);
+  const lignes = releve.lignes;
   // **L'année, à côté du dossier** — sa demande du 8 novembre 2026, planche
   // `appli/soignee/banque-entrees-sorties.html` : « à côté, une autre case pour
   // voir toutes les dépenses depuis le 1er janvier ». Elle commence au premier
@@ -79,8 +86,8 @@ export default async function PageDossierEnCours() {
   // année comptée sur 90 jours ne se dit pas « l'année ».
   const annee = au.slice(0, 4);
   const debutAnnee = debutCouvert(`${annee}-01-01`, await premierJourDuReleve(ctx));
-  const [lignesAnnee, tickets, factures, enAttente, entreprise, patron] = await Promise.all([
-    lignesDuReleve(ctx, debutAnnee, au),
+  const [releveAnnee, tickets, factures, enAttente, entreprise, patron] = await Promise.all([
+    releveDesJours(ctx, debutAnnee, au),
     ticketsLibres(ctx, debutDesTickets(du, lignes), au),
     facturesRecuesLibres(ctx),
     facturesARapprocher(ctx),
@@ -118,34 +125,9 @@ export default async function PageDossierEnCours() {
     parCategorie: r.parCategorie,
     totalSorties: r.sorties,
   });
-  const dossier = lignes.map(enLigneDuDossier);
-
-  const periodes = Object.fromEntries(
-    (["mois", "trimestre", "annee"] as Decoupage[]).map((d) => [
-      d,
-      // **« 2026 » ne compte plus dix jours en se disant l'année** (sa remarque du
-      // 8 novembre 2026) : une période que le dossier entame dit où elle commence.
-      resumerPeriodes(dossier, d).map((r) => enPeriode(r, libelleDansLeDossier(r.cle, du), true)),
-    ])
-  ) as Record<Decoupage, Periode[]>;
-
-  const ligneAnnee = lignesAnnee.map(enLigneDuDossier);
-  const toutLAnnee = debutAnnee === `${annee}-01-01`;
-  const totalDossier = totauxDuReleve(lignes);
-  const totalAnnee = totauxDuReleve(lignesAnnee);
-  const vueAnnee = {
-    titre: toutLAnnee ? "Depuis le 1ᵉʳ janvier" : `Depuis le ${jourEtMois(debutAnnee)}`,
-    sous: toutLAnnee ? `toute l’année ${annee}` : "la banque n’a rien donné avant",
-    sorties: totalSigne(totalAnnee.sorties, "sortie"),
-    entrees: totalSigne(totalAnnee.entrees, "entree"),
-    periodes: [
-      ...resumerPeriodes(ligneAnnee, "annee").map((r) => enPeriode(r, `${annee}, ${duJourAuJour(debutAnnee, au)}`, false)),
-      // Les mois dans l'ordre du calendrier, janvier d'abord, comme sur sa planche.
-      ...resumerPeriodes(ligneAnnee, "mois")
-        .reverse()
-        .map((r) => enPeriode(r, libellePeriode(r.cle), false)),
-    ],
-  };
+  // Une ligne et un règlement se comptent de même : tous deux sont ce qui est sorti ou entré.
+  const enLignes = (r: ReleveCompte): LigneDuDossier[] => [...r.lignes.map(enLigneDuDossier), ...r.reglements.map(reglementEnLigne)];
+  const dossier = enLignes(releve);
 
   // Ce qui attend sa réponse : les sorties sans pièce, avec ce que le Check up
   // en dit, et les virements reçus que rien ne justifie encore. Les plus
@@ -165,6 +147,38 @@ export default async function PageDossierEnCours() {
       .reverse()
       .map((l) => carteDeLaLigne(l, [], enAttente)),
   ];
+  // **Sans banque, le point compte ses pièces** et les mois n'ont pas d'état :
+  // rien ne peut dire qu'une dépense manque. Une ligne qui attend sa pièce, elle,
+  // se dit toujours.
+  const compte = !liaison && aRegarder.length === 0 && dossier.length > 0 ? piecesDuDossier(dossier) : null;
+
+  const periodes = Object.fromEntries(
+    (["mois", "trimestre", "annee"] as Decoupage[]).map((d) => [
+      d,
+      // **« 2026 » ne compte plus dix jours en se disant l'année** (sa remarque du
+      // 8 novembre 2026) : une période que le dossier entame dit où elle commence.
+      resumerPeriodes(dossier, d).map((r) => enPeriode(r, libelleDansLeDossier(r.cle, du), compte === null)),
+    ])
+  ) as Record<Decoupage, Periode[]>;
+
+  const ligneAnnee = enLignes(releveAnnee);
+  const toutLAnnee = debutAnnee === `${annee}-01-01`;
+  const totalDossier = totauxDuReleve(dossier);
+  const totalAnnee = totauxDuReleve(ligneAnnee);
+  const vueAnnee = {
+    titre: toutLAnnee ? "Depuis le 1ᵉʳ janvier" : `Depuis le ${jourEtMois(debutAnnee)}`,
+    sous: toutLAnnee ? `toute l’année ${annee}` : "la banque n’a rien donné avant",
+    sorties: totalSigne(totalAnnee.sorties, "sortie"),
+    entrees: totalSigne(totalAnnee.entrees, "entree"),
+    periodes: [
+      ...resumerPeriodes(ligneAnnee, "annee").map((r) => enPeriode(r, `${annee}, ${duJourAuJour(debutAnnee, au)}`, false)),
+      // Les mois dans l'ordre du calendrier, janvier d'abord, comme sur sa planche.
+      ...resumerPeriodes(ligneAnnee, "mois")
+        .reverse()
+        .map((r) => enPeriode(r, libellePeriode(r.cle), false)),
+    ],
+  };
+
   const perdus = lignes.filter((l) => l.justification === "ticket_perdu").length;
 
   return (
@@ -181,6 +195,7 @@ export default async function PageDossierEnCours() {
           dossier={{ du, premier, aujourdhui: au, finProposee: finProposee({ du, aujourdhui: au, moisFin: entreprise?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT }) }}
           banque={liaison ? { nom: liaison.banque || "Banque reliée", lue: liaison.luLe ? jourLisible(jourIso(liaison.luLe)) : null } : null}
           perdus={ticketsPerdusEnMots(perdus)}
+          compte={compte}
           periodes={periodes}
           totalDossier={{ sorties: totalSigne(totalDossier.sorties, "sortie"), entrees: totalSigne(totalDossier.entrees, "entree") }}
           annee={vueAnnee}

@@ -35,6 +35,8 @@ import {
   ecartSignale,
   justesDAbord,
   ticketsPerdusEnMots,
+  piecesDuDossier,
+  fenetreDesJours,
   totalSigne,
   arretQuiRange,
   ligneFigee,
@@ -627,6 +629,21 @@ test("un règlement entre en comptabilité à sa saisie, ou à l'émission de sa
   assert.equal(reglementSaisiLe(saisi, emise).getTime(), emise.getTime());
   assert.equal(reglementSaisiLe(emise, saisi).getTime(), emise.getTime());
   assert.equal(reglementSaisiLe(saisi, null).getTime(), saisi.getTime());
+});
+
+test("sans banque, le point compte ses pièces, et ne dit pas ce qui est à zéro", () => {
+  const sortie = { sens: "sortie" as const };
+  const entree = { sens: "entree" as const };
+  assert.equal(piecesDuDossier([sortie, sortie, sortie, entree, entree]), "3 achats, 2 règlements");
+  assert.equal(piecesDuDossier([sortie]), "1 achat");
+  assert.equal(piecesDuDossier([entree]), "1 règlement");
+});
+
+test("une fenêtre de jours n'est découpée par aucun arrêt : ce qui est saisi plus tard d'un jour d'avant n'y entre pas", () => {
+  const f = fenetreDesJours("2026-11-01", "2026-11-30");
+  assert.equal(dansLeDossier(f, "2026-11-15", new Date("2026-12-20T10:00:00Z")), true);
+  assert.equal(dansLeDossier(f, "2026-10-31", new Date("2026-11-20T10:00:00Z")), false);
+  assert.equal(dansLeDossier(f, "2026-12-01", null), false);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

@@ -12,6 +12,7 @@ import {
   debutDesTickets,
   ecartDeMontant,
   estMotif,
+  fenetreDesJours,
   ligneFigee,
   remisesDesReglements,
   type Ecart,
@@ -24,9 +25,11 @@ import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
 import { dossierQuiRange, lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
-import { reglementsARemettre, relierLaRemise } from "./banque";
+import { lireLaLiaison, reglementsARemettre, reglementsRemis, relierLaRemise } from "./banque";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
+import { lireFacturesDuDossier } from "./ventes-du-dossier";
+import { reglementsDuDossier, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -131,14 +134,18 @@ export function ligneAJustifier(l: Pick<LigneDuReleve, "sens" | "justification" 
   return l.justification === null && (l.sens === "sortie" || l.factureEmise === null);
 }
 
+/** Le fichier gardé d'un ticket, photo ou facture reçue en PDF (8 décembre 2026) : sa clé le dit. */
+function fichierDuTicket(t: Pick<TicketDeLaLigne, "photoCle">): { cle: string; nature: "photo" | "pdf" } | null {
+  return t.photoCle ? { cle: t.photoCle, nature: natureDeLaCle(t.photoCle) } : null;
+}
+
 /**
  * Le fichier qui justifie une ligne : la photo du ticket, la facture reçue, ou
  * la facture faite hors d'Atlas. Le même pour le patron et pour son comptable :
  * deux lectures finiraient par montrer deux pièces différentes.
  */
 export function pieceDeLaLigne(l: LigneDuReleve): { cle: string; nature: "photo" | "pdf" } | null {
-  // Un ticket peut être une facture reçue en PDF (8 décembre 2026) : sa clé le dit.
-  if (l.justification === "ticket" && l.ticket?.photoCle) return { cle: l.ticket.photoCle, nature: natureDeLaCle(l.ticket.photoCle) };
+  if (l.justification === "ticket" && l.ticket) return fichierDuTicket(l.ticket);
   if (l.justification === "facture" && l.factureRecue && l.factureRecue.nature !== "tableur") {
     return { cle: l.factureRecue.fichierCle, nature: l.factureRecue.nature };
   }
@@ -364,17 +371,19 @@ export async function lireLeDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Prom
   const lignes = await lireLesLignesDuDossier(tx, fenetre);
   const arrets = await lireLesArrets(tx);
   const tickets = await lireLesTicketsJusquAu(tx, fenetre.au);
-  const entrees = [
+  const entrees = parJour([
     ...lignes.map((l) => ({
       l,
       ecriture: l.sens === "sortie" && l.justification === "ticket" && l.ticket ? { ligne: ecritureDeLaLigne(aPlacer(l.ticket, { jour: l.jour, saisiLe: l.saisiLe }), fenetre, arrets) } : null,
     })),
     ...ticketsSeuls(tickets, fenetre, arrets).map((t) => ({ l: ligneDuTicketSeul(t, fenetre), ecriture: { seul: t.paiement } })),
-  ]
-    .map((e, i) => ({ ...e, i }))
-    .sort((a, b) => a.l.jour.localeCompare(b.l.jour) || a.i - b.i)
-    .map(({ l, ecriture }) => ({ l, ecriture }));
+  ]);
   return { entrees, tickets, arrets };
+}
+
+/** Dans l'ordre des jours ; à jour égal, dans l'ordre reçu (le tri est stable). */
+function parJour<E extends { l: { jour: string } }>(entrees: E[]): E[] {
+  return entrees.sort((a, b) => a.l.jour.localeCompare(b.l.jour));
 }
 
 export async function leDossier(ctx: Ctx, fenetre: FenetreDuDossier): ReturnType<typeof lireLeDossier> {
@@ -386,8 +395,45 @@ export async function lireLesEntreesDuDossier(tx: DbOrTx, fenetre: FenetreDuDoss
   return (await lireLeDossier(tx, fenetre)).entrees.map((e) => e.l);
 }
 
-export async function entreesDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesEntreesDuDossier(tx, fenetre));
+/**
+ * CE QUI EST SORTI ET ENTRÉ, D'UNE SEULE SOURCE. **Une banque reliée : ses
+ * lignes**, rien d'autre. Un ticket payé en espèces ou un règlement en liquide
+ * y passe par le retrait ou le dépôt : les compter aussi doublerait l'argent
+ * qui va de la caisse à la banque. **Sans banque : ce qu'il note** (sa règle du
+ * 20 décembre 2026), ses tickets qu'aucune ligne ne paie et ses règlements
+ * qu'aucune ne remet, avec les lignes d'une banque reliée autrefois.
+ */
+export type ReleveCompte = { lignes: LigneDuReleve[]; reglements: ReglementDuDossier[] };
+
+/** Le relevé d'un dossier : sans banque, ses entrées telles que l'arrêt les lit (`lireLeDossier`), et ses règlements. */
+export async function releveDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<ReleveCompte> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    if (await lireLaLiaison(tx)) return { lignes: await lireLesLignesDuDossier(tx, fenetre), reglements: [] };
+    return { lignes: await lireLesEntreesDuDossier(tx, fenetre), reglements: await reglementsQuiEntrentSeuls(tx, fenetre) };
+  });
+}
+
+/**
+ * Le relevé de deux jours compris, hors de tout dossier : une année, un mois,
+ * la question posée à l'assistant. Sans banque, un ticket y entre à sa date
+ * quand aucune ligne ne le paie (`ticketsSeuls`, rien d'arrêté pour découper) :
+ * un mois compte ce que l'année compte pour lui, quelle que soit la fenêtre.
+ */
+export async function releveDesJours(ctx: Ctx, du: string, au: string): Promise<ReleveCompte> {
+  const f = fenetreDesJours(du, au);
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const banque = await lireLesLignes(tx, du, au);
+    if (await lireLaLiaison(tx)) return { lignes: banque, reglements: [] };
+    const sansLigne = (await lireLesTicketsJusquAu(tx, au)).filter((t) => t.placer.ligne === null);
+    const lignes = parJour([...banque.map((l) => ({ l })), ...ticketsSeuls(sansLigne, f, []).map((t) => ({ l: ligneDuTicketSeul(t, f) }))]).map((e) => e.l);
+    return { lignes, reglements: await reglementsQuiEntrentSeuls(tx, f) };
+  });
+}
+
+/** Les règlements notés de la fenêtre qu'aucune ligne de la banque n'apporte (`reglementsRemis`). */
+async function reglementsQuiEntrentSeuls(tx: DbOrTx, f: FenetreDuDossier): Promise<ReglementDuDossier[]> {
+  const remis = await reglementsRemis(tx);
+  return reglementsDuDossier(await lireFacturesDuDossier(tx, f, []), f).filter((r) => !remis.has(r.id));
 }
 
 /**
@@ -743,12 +789,17 @@ export async function appliquerCheckUp(ctx: Ctx, fenetre: FenetreDuDossier): Pro
 }
 
 /** Le fichier qui justifie une ligne de l'entreprise, ou rien (`pieceDeLaLigne`). */
-export async function pieceDuPatron(ctx: Ctx, mouvementId: string): Promise<{ cle: string; nature: "photo" | "pdf" } | null> {
+export async function pieceDuPatron(ctx: Ctx, id: string): Promise<{ cle: string; nature: "photo" | "pdf" } | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [l] = await tx.select({ jour: mouvementsBancaires.jour }).from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).limit(1);
-    if (!l) return null;
-    const ligne = (await lireLesLignes(tx, l.jour, l.jour)).find((x) => x.id === mouvementId);
-    return ligne ? pieceDeLaLigne(ligne) : null;
+    const [l] = await tx.select({ jour: mouvementsBancaires.jour }).from(mouvementsBancaires).where(eq(mouvementsBancaires.id, id)).limit(1);
+    if (l) {
+      const ligne = (await lireLesLignes(tx, l.jour, l.jour)).find((x) => x.id === id);
+      return ligne ? pieceDeLaLigne(ligne) : null;
+    }
+    // **Un ticket entré seul s'ouvre par lui-même** (sa règle du 20 décembre
+    // 2026) : sans ligne de banque, son relevé le montre sous son identifiant.
+    const [t] = await tx.select({ photoCle: achatsTva.photoCle }).from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).limit(1);
+    return t ? fichierDuTicket(t) : null;
   });
 }
 
