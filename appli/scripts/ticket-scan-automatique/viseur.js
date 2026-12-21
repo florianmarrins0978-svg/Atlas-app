@@ -1,17 +1,14 @@
 // Le viseur du scan automatique, tel qu'il tourne dans la planche
 // (`appli/soignee/ticket-scan-automatique.html`). Inséré tel quel par
 // `composer.mjs`, après le code de l'appli qu'il assemble depuis `src/`
-// (`window.CodeDeLAppli`) : la recherche du ticket, la lecture de la photo, son
-// redressement et le jugement « flou, trop loin » SONT ceux de l'appli. La photo
-// prise par le viseur devient un fichier, et suit le chemin d'une photo prise
-// aujourd'hui (`lirePhotoDuTicket`, `ticketSurSesCoins`).
+// (`window.CodeDeLAppli`) et après `feuilles.js` : la recherche du ticket, en
+// direct, est celle de l'appli (`trouverLeTicket`). La photo prise devient un
+// fichier et part vers les vraies feuilles de la prise (`window.Feuilles`).
 //
-// Ce qui est propre à ce fichier rejoindra `src/` une fois la planche choisie
-// (`CLAUDE.md` §3 bis), et deux recopies partiront alors : `ANALYSE`, qui
-// recopie `DETECTION` (`redresser-ticket.ts`, non exportée), et l'aiguillage
-// d'`aiguiller`, qui recopie celui de `prendre` (`PriseDuTicket.tsx`, enfermé dans un
-// crochet React). Au codage, l'aiguillage devient une fonction de
-// `nettoyer-photo.ts` que les deux appellent.
+// Ce qui est propre à ce fichier, le suivi d'une image à l'autre et le déclic,
+// rejoindra `src/` une fois la planche choisie (`CLAUDE.md` §3 bis), et une
+// recopie partira alors : `ANALYSE`, qui recopie `DETECTION`
+// (`redresser-ticket.ts`, non exportée).
 (() => {
   "use strict";
   const R = window.CodeDeLAppli;
@@ -23,7 +20,6 @@
   const TENIR_MS = 700;
   /** Un coin qui bouge de plus de 2 % de la diagonale entre deux images : le téléphone bouge. */
   const BOUGE = 0.02;
-  const CLE_AUTO = "cause-scan-auto";
 
   const viseur = $("#viseur");
   const video = $("#viseur-video");
@@ -32,10 +28,7 @@
   const contour = $("#viseur-contour");
   const indice = $("#viseur-indice");
   const declencheur = $("#viseur-declencheur");
-  const bascule = $("#viseur-auto");
-  const fichier = $("#viseur-fichier");
   const sansCam = $("#viseur-sans-camera");
-  const resultat = $("#viseur-resultat");
   const mesure = $("#planche-mesure");
 
   const toileA = document.createElement("canvas");
@@ -51,7 +44,6 @@
   let lumiereJusqua = 0;
   let cibles = null;
   let affiches = null;
-  let auto = localStorage.getItem(CLE_AUTO) !== "non";
   const durees = [];
 
   const direPlanche = (t) => {
@@ -69,18 +61,11 @@
   const progres = (p) => declencheur.style.setProperty("--p", String(p));
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-  function poserBascule() {
-    bascule.textContent = auto ? "Auto" : "Manuel";
-    bascule.setAttribute("aria-pressed", String(auto));
-  }
-
   // ─── Ouvrir, fermer ─────────────────────────────────────────────────────
   function ouvrir() {
     viseur.hidden = false;
     document.documentElement.style.overflow = "hidden";
-    resultat.hidden = true;
     sansCam.hidden = true;
-    poserBascule();
     void demarrer();
   }
 
@@ -207,7 +192,6 @@
     };
     if (!trouve.sur) return attendre("Montrez le ticket");
     if (largeur < R.LARGEUR_MIN) return attendre("Plus près");
-    if (!auto) return attendre("");
     if (bouge > BOUGE) return attendre("Ne bougez plus");
     if (!stableDepuis) stableDepuis = maintenant;
     const p = Math.min(1, (maintenant - stableDepuis) / TENIR_MS);
@@ -257,9 +241,14 @@
     const fichier = await new Promise((ok) =>
       t.toBlob((b) => ok(b ? new File([b], "ticket.jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.92)
     );
-    const issue = fichier ? await aiguiller(fichier) : { genre: "doute", photo: t };
+    if (!fichier) {
+      pris = false;
+      return;
+    }
+    const issue = await window.Feuilles.aiguiller(fichier);
     // Seul le déclic automatique se reprend sans rien demander : une image
-    // floue n'est jamais montrée, il attend la suivante.
+    // floue, ou dont il doute en pleine finesse, n'est jamais montrée, il
+    // attend la suivante.
     if (automatique && issue.genre !== "pris") {
       if (issue.genre === "floue") lumiereJusqua = performance.now() + 2000;
       pris = false;
@@ -267,61 +256,8 @@
       progres(0);
       return;
     }
-    montrerResultat(issue);
-  }
-
-  /**
-   * Ce que l'appli fait d'une photo de ticket, par ses propres fonctions :
-   * l'aiguillage est celui de `prendre` (`PriseDuTicket.tsx`), sûr et net,
-   * sûr et flou ou trop loin, ou dans le doute.
-   */
-  async function aiguiller(fichier) {
-    const lue = await R.lirePhotoDuTicket(fichier);
-    if (!lue.image || !lue.trouve || !lue.trouve.sur) return { genre: "doute", photo: lue.toile };
-    const n = await R.ticketSurSesCoins(lue, lue.trouve.coins);
-    if (!n.avis) return { genre: "pris", net: n.apercu };
-    return { genre: n.avis.startsWith("Photo floue") ? "floue" : "loin", avis: n.avis, photo: lue.toile };
-  }
-
-  function montrer(toile) {
-    const ici = $("#viseur-apercu");
-    // Une photo que le navigateur ne sait pas décoder n'a pas de toile : rien à
-    // montrer, comme `Apercu` dans l'appli.
-    ici.hidden = !toile;
-    if (!toile) return;
-    const e = Math.min(1, 900 / Math.max(toile.width, toile.height));
-    ici.width = Math.round(toile.width * e);
-    ici.height = Math.round(toile.height * e);
-    ici.getContext("2d").drawImage(toile, 0, 0, ici.width, ici.height);
-  }
-
-  const TITRES = { pris: "Le ticket pris", floue: "Photo floue", loin: "Ticket trop loin", doute: "Le téléphone doute" };
-
-  function montrerResultat(issue) {
-    resultat.dataset.genre = issue.genre;
-    $("#viseur-titre").textContent = TITRES[issue.genre];
-    const avis = $("#viseur-avis");
-    const phrase =
-      issue.genre === "doute"
-        ? "Dans l'appli, la feuille des quatre coins s'ouvre, comme aujourd'hui."
-        : issue.avis
-          ? issue.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, "")
-          : "";
-    avis.textContent = phrase ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : "";
-    avis.hidden = !phrase;
-    montrer(issue.genre === "pris" ? issue.net : issue.photo);
-    $("#viseur-continuer").textContent = issue.genre === "pris" || issue.genre === "doute" ? "Continuer" : "Garder quand même";
-    resultat.hidden = false;
-  }
-
-  function reprendre() {
-    resultat.hidden = true;
-    pris = false;
-    precedent = null;
-    stableDepuis = 0;
-    progres(0);
-    if (exemple) exemple.relancer();
-    if (!tourne && sansCam.hidden) void demarrer();
+    fermer();
+    window.Feuilles.suite(issue, "scan");
   }
 
   // ─── Sans appareil photo : l'exemple, filmé comme par une main ──────────
@@ -381,16 +317,6 @@
     brancher(source);
   }
 
-  // ─── « Photos » : la prise d'aujourd'hui, photothèque et PDF ────────────
-  async function lireLaPhoto(f) {
-    if (R.estUnPdf(f.type, f.name)) {
-      direPlanche("Dans l'appli : la facture en PDF part telle quelle, comme aujourd'hui.");
-      return;
-    }
-    pris = true;
-    montrerResultat(await aiguiller(f));
-  }
-
   // ─── Les gestes ─────────────────────────────────────────────────────────
   const geste = (el, faire) =>
     el.addEventListener("click", (ev) => {
@@ -402,38 +328,13 @@
   // L'éclair ne reste pas posé sur la scène une fois passé.
   viseur.addEventListener("animationend", () => viseur.classList.remove("eclair"));
 
-  const scanner = document.querySelector("[data-scan-auto]");
-  if (scanner) geste(scanner, ouvrir);
   geste($("#viseur-fermer"), fermer);
-  geste(bascule, () => {
-    auto = !auto;
-    localStorage.setItem(CLE_AUTO, auto ? "oui" : "non");
-    poserBascule();
-    stableDepuis = 0;
-    progres(0);
-  });
   geste(declencheur, () => void declencher(false));
-  geste($("#viseur-photos"), () => fichier.click());
   geste($("#viseur-exemple"), () => void lancerExemple());
-  geste($("#viseur-photos-sans"), () => fichier.click());
-  geste($("#viseur-reprendre"), reprendre);
-  geste($("#viseur-continuer"), () => {
-    const genre = resultat.dataset.genre;
-    fermer();
-    direPlanche(
-      genre === "doute"
-        ? "Dans l'appli : vous posez les quatre coins, puis la feuille de l'achat s'ouvre."
-        : "Dans l'appli : la feuille de l'achat s'ouvre, lue par l'IA, comme aujourd'hui."
-    );
-  });
-  fichier.addEventListener("click", (ev) => ev.stopPropagation());
-  fichier.addEventListener("change", () => {
-    const f = fichier.files && fichier.files[0];
-    fichier.value = "";
-    if (f) void lireLaPhoto(f);
-  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && !viseur.hidden && !exemple) arreter();
-    else if (!document.hidden && !viseur.hidden && !tourne && sansCam.hidden && resultat.hidden) void demarrer();
+    else if (!document.hidden && !viseur.hidden && !tourne && sansCam.hidden) void demarrer();
   });
+
+  window.Viseur = { ouvrir };
 })();
