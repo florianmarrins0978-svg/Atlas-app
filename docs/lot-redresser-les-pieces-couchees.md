@@ -81,7 +81,7 @@ Le skill `revue-des-oublis`, sur le commit `c958c454e` et les fusions de `main` 
 | l'ordre de `TODO.md:477-480` | les points 4, 7, 5, 6 | **corrigé**, relu par `sed -n '474,481p' TODO.md` : 1 à 7 dans l'ordre |
 | ce qu'elle n'a pas pu vérifier | pdf-lib 1.17.1 ; les pièces lues couchées par l'IA ; l'ascendance d'octobre dans `main` ; la planche ; le §739 d'une autre branche | **pdf-lib 1.17.1 vérifié** (installée à part, les étiquettes 2 à 8 reconnues octet pour octet) et figé dans `scripts/fixtures/` ; l'IA : écarté, raison plus haut ; l'ascendance : dite telle quelle dans §739 ; la planche répond 200 ; le §739 se renumérote à la fusion (`CLAUDE.md` §6) |
 
-**Trouvé en vérifiant, hors de ce lot** : la CI de `main` était rouge depuis le commit `12907b4` d'une autre session (le journal citait un fichier supprimé). Corrigé sur `main` (`e773ed0`), le journal seul.
+**Trouvé en vérifiant, hors de ce lot** : la CI de `main` était rouge depuis le commit `12907b4` d'une autre session (le journal citait un fichier supprimé). Corrigé sur `main` (`e773ed0`), le journal seul. La CI va alors plus loin et rougit sur `test-toucher-une-notification.ts` (deux cas dans un vrai Chromium) : vert trois fois ici sur le même commit, la machine de la CI seule ; noté dans `TODO.md`, pas corrigé (hors de ce lot).
 
 ## La mesure
 
