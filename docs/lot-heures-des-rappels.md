@@ -152,5 +152,5 @@ Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les su
 
 | | Qui |
 |---|---|
-| ~~la batterie~~ jouée le 21 décembre avec la fusion des trois sessions, ses suites vertes ; `main` : la seconde batterie de la fusion, puis la poussée (`docs/lot-fusion-sessions-2-3-8.md`) | toi, le oui à la seconde batterie ; puis Claude, la poussée |
+| ~~la batterie~~ jouée le 21 décembre avec la fusion des trois sessions, ses suites vertes ; ~~`main`~~ : la seconde batterie de la fusion, verte, puis la poussée, le 21 décembre (`docs/lot-fusion-sessions-2-3-8.md`) | ~~toi, le oui à la seconde batterie ; puis Claude, la poussée~~ : fait |
 | sur ton iPhone : régler une heure, puis voir un rappel sonner à l'heure de début | toi, une fois sur `main` ; pas vérifiable ICI |

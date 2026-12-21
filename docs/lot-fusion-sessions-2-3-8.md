@@ -14,7 +14,8 @@ lots réunis pour une seule batterie, à ta demande :
   les polices, le SIRET et l'IBAN (`docs/lot-photo-reprend-le-logo.md`).
 
 Ce document dit ce que la rencontre a demandé, ce que l'épreuve et la revue ont
-trouvé, et la batterie.
+trouvé, et les deux batteries. **La seconde est toute verte : le lot est sur
+`main` le 21 décembre 2026.**
 
 ## Sommaire
 
@@ -43,7 +44,7 @@ trouvé, et la batterie.
 | un bas de page qui redit le numéro de page ou la signature au milieu d'autre chose | **trouvé par la revue** : la fusion l'effaçait en entier, sans le dire (« Merci de votre confiance. Page 1/2 » perdait sa première phrase). Il tombe toujours, et se dit ; seul, il tombe sans bruit | `src/server/ai/services/lire-allure-devis.ts` (`DEJA_IMPRIME`) ; `test-lecture-allure-devis.ts` |
 | « Repris : …, le fond de page, votre fond de page » | **trouvé par la revue** : la couleur du papier lue se dit désormais « votre couleur de fond » | `lire-allure-devis.ts` |
 | les écrans | **regardés** : « L'allure de mes devis » (les dix-huit cartes de police, chacune dans sa police, la case du logo), « Placer mon logo » (le logo entier dans sa vignette), les Notifications, la TVA (les mois en capitale) | `npm run voir`, les quatre, plus bas |
-| la batterie | **la première : un rouge sur 1 010**, `test-une-seule-capitale`, une capitale que j'avais recollée à la main en résolvant la fusion. Corrigé, puis la revue a trouvé treize oublis, traités. Ces corrections touchent la lecture d'un devis : **une seconde batterie est exigée, et attend ton « oui »** | le journal de la batterie (744/745 suites base, 264/264 navigateur) ; `npx tsx scripts/verifier-ce-qui-a-bouge.ts` : « ce que le lot a changé atteint le niveau 3 » |
+| la batterie | **la première : un rouge sur 1 010**, `test-une-seule-capitale`, une capitale que j'avais recollée à la main en résolvant la fusion. Corrigé, puis la revue a trouvé treize oublis, traités. Ces corrections touchent la lecture d'un devis : une seconde batterie était exigée. **La seconde, sur ton « oui » : toute verte**, 745 suites base sur 745, 264 navigateur sur 264 | le journal de la première (744/745 suites base, 264/264 navigateur) ; `npx tsx scripts/verifier-ce-qui-a-bouge.ts` : « ce que le lot a changé atteint le niveau 3 » ; le journal de la seconde : « ✅ Batterie complète au vert », `.atlas-dernier-verdict.json` vert, niveau 3 |
 
 ## Ce que la correction a supprimé
 
@@ -65,7 +66,7 @@ trouvé, et la batterie.
 | **un bas de page mêlé tombe, et se dit** | la session 3 le faisait tomber sans rien dire, et ma fusion l'avait gardé ainsi. Le garder imprimerait « Page 1/2 » sur chaque page ; le taire perd ce qu'il disait d'autre. La règle de `main` dit « chaque perte se dit en réserve » : elle tranche. Seul, il tombe toujours sans bruit |
 | **la case rognée corrigée dans ce lot** | elle n'était dans aucun des trois lots, mais elle se voyait dès que « Prendre ce logo » montrait un vrai logo : la session 3 demandait de le regarder. Corrigée à la racine, et le contrôle (`imagesRognees`) mis dans les suites qui ouvrent ces cases |
 | **deux défauts d'avant la fusion, corrigés** | la capitale de `periode-tva.ts` et la copie `enJpeg` étaient sur `main` avant ce lot ; la revue les a trouvés en cherchant le même défaut ailleurs, et ta règle veut qu'aucun défaut trouvé ne reste ouvert avant une batterie |
-| **pas de seconde batterie sans toi** | ton « oui » valait pour une batterie ; la règle du dépôt en exige une seconde pour ces corrections (niveau 3 : elles touchent la lecture d'un devis). Je ne la lance pas sans ton nouveau « oui » |
+| **pas de seconde batterie sans toi** | ton « oui » valait pour une batterie ; la règle du dépôt en exige une seconde pour ces corrections (niveau 3 : elles touchent la lecture d'un devis). Je ne l'ai lancée qu'à ton nouveau « oui » (*« Oui mais pas de 3 eme batterie ! »*) ; elle est verte, il n'y en a pas de troisième |
 
 ## La demande
 
@@ -126,7 +127,7 @@ amenées). Treize trouvailles, toutes relues dans le code : toutes vraies.
 | la règle du bas de page de `main` contre celle de la branche (`git show origin/main:src/server/ai/services/lire-allure-devis.ts \| grep -n -A1 "const SANS_CONTENU"`) | désancrée à la fusion, elle effaçait en silence un bas de page mêlé (« Merci de votre confiance. Page 1/2 ») | vrai, lu : `main` avait `/^(?:page…)\s*[.:]?$/i`, la branche `/\bpage…/i` sans réserve. Corrigé : `DEJA_IMPRIME`, seul sans bruit, mêlé et dit ; 4 cas neufs, rouges sur l'ancienne règle |
 | la règle de la session 3 contre celle de la branche (`git show bb4d9a354:src/server/ai/services/lire-allure-devis.ts \| sed -n 165,166p`) | le cachet, « pour l'entreprise » et « 1/2 » seul, qu'elle écartait, perdus | vrai, lu dans sa règle `DEJA_SUR_LE_DEVIS`. Revenus dans `DEJA_IMPRIME` (« 1/2 » seul seulement : au milieu d'une phrase, c'est une demi-journée) ; 3 cas neufs, rouges avant |
 | les tests de la phrase de réserve (`git grep -nE "/\^Les" -- scripts/test-allure-photo-db.ts scripts/test-lecture-allure-devis.ts`) | plus rien ne tenait la capitale ni le point de la réserve : la fusion avait perdu le test de la session 3 | vrai, lu dans `bb4d9a354:scripts/test-lecture-allure-devis.ts:97` contre la branche. Remis dans `test-allure-photo-db` (la phrase vit désormais dans `reprendreAllureLue`) : rouge quand la capitale et le point sont retirés |
-| le dernier verdict (`.atlas-dernier-verdict.json`) | rouge, et le code a changé après : « une seule batterie » n'est tenu qu'à moitié | vrai : la seconde batterie est exigée (`verifier-ce-qui-a-bouge` la réclame) et t'est demandée ; la ligne des suites dit le rouge |
+| le dernier verdict (`.atlas-dernier-verdict.json`) | rouge, et le code a changé après : « une seule batterie » n'est tenu qu'à moitié | vrai : la seconde batterie était exigée (`verifier-ce-qui-a-bouge` la réclamait) ; jouée sur ton « oui », verte, le verdict avec elle |
 | les écrans de `npm run niveau` cherchés dans le document | 87 écrans atteints, aucun dit regardé | vrai pour le document : l'allure avait été regardée, sans être écrite. Trois de plus regardés (`npm run voir`), la ligne ajoutée aux inventaires |
 | le même défaut que la capitale (`git grep -nE "(slice\|substring\|substr)\(0, ?1\)\.(toUpperCase\|toLocaleUpperCase)" -- src`) | `periode-tva.ts:105`, une capitale recollée que la garde ne voyait pas | vrai, d'avant la fusion, lu. Corrigé par `enCapitale` ; la garde élargie, rouge sur lui avant la correction |
 | un doublon de la conversion d'une toile (`git grep -n "toBlob(" -- src`) | `enJpeg` (`nettoyer-photo.ts`) copie exacte de `toileEnFichier` | vrai, d'avant la fusion, lu ligne à ligne : même `toBlob`, même nom, même 0,85. Retiré, la photo d'un ticket passe par `toileEnFichier` |
@@ -149,13 +150,13 @@ donné, était déjà pris par une autre branche en attente (la dictée,
 | la première, sur ton « oui » du 21 décembre | Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA : verts. Suites base : **744 sur 745**. Suites navigateur : **264 sur 264**. Connexion derrière un proxy : réussie. Toutes les suites des trois lots y sont vertes |
 | le seul rouge | `test-une-seule-capitale` : *« aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une fois »*, `src/server/ai/services/lire-allure-devis.ts:449`. C'est ma résolution de la fusion de la session 3 qui l'avait écrite ; corrigée, verte |
 | depuis | les corrections du rouge et de la revue, chacune avec ses suites rejouées (la section « ailleurs ») : 8 suites navigateur sur 8, le banc de la photo 25 sur 25, les suites base et pures du lot vertes |
-| la seconde | exigée par la règle du dépôt (`verifier-ce-qui-a-bouge` refuse le rattrapage : ces corrections touchent la lecture d'un devis, niveau 3). **Elle attend ton « oui »** |
+| la seconde, sur ton « oui » (*« Oui mais pas de 3 eme batterie ! »*) | exigée par la règle du dépôt (`verifier-ce-qui-a-bouge` refusait le rattrapage : ces corrections touchent la lecture d'un devis, niveau 3). **Toute verte** : Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA ; suites base **745 sur 745** ; données de démonstration ; suites navigateur **264 sur 264** ; connexion derrière un proxy réussie. `main` n'avait pas avancé pendant qu'elle tournait (`git rev-list --count HEAD..FETCH_HEAD` : 0) |
 
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
-| la seconde batterie, puis la poussée sur `main` | toi, ton « oui » ; puis Claude |
+| ~~la seconde batterie, puis la poussée sur `main`~~ | fait le 21 décembre : verte, poussée |
 | la vraie lecture par OpenAI d'une photo de devis (le banc la remplace par une réponse fixe) | ton espace : `npm run verifier:ia` |
 | le rappel sur un vrai iPhone (session 8) | toi, sur ton téléphone, une fois sur `main` |
 | l'avertissement de `pg` au chargement de l'import | un lot à part, après celui-ci (ton « 3 ok ») |

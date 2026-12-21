@@ -102,7 +102,7 @@ Le skill `revue-des-oublis`, sur le diff du lot et sa demande. Douze trouvailles
 
 | | Qui tranche |
 |---|---|
-| La batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md` | lui, son feu vert à la seconde |
+| ~~La batterie~~ : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion, verte aussi (745 sur 745, 264 sur 264) ; sur `main` le 21 décembre : `docs/lot-fusion-sessions-2-3-8.md` | ~~lui, son feu vert à la seconde~~ : donné, *« Oui mais pas de 3 eme batterie ! »* |
 | ~~Les noms proposés : la règle de toute l'appli, ou l'étendre~~ | tranché : *« 1 garde »* |
 | ~~Son « etc » : corriger aussi ce qui est à la pièce~~ | tranché : *« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »* ; le code le faisait déjà (`src/lib/import-tableau.ts`, `correctionRecue`), un cas de `scripts/test-import-tableau.ts` le tient, vu rouge des deux côtés |
 | Un avertissement de `pg` au chargement de l'import (*« Calling client.query() when the client is already executing a query »*), constaté en chemin, d'avant ce lot : deux requêtes en même temps sur une transaction, sans effet aujourd'hui, refusé par `pg@9` | accepté (*« 3 ok »*) : un lot à part, depuis `main`, après la batterie de la branche (`TODO.md`) |

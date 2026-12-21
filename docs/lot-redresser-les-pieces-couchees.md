@@ -94,6 +94,6 @@ Le skill `revue-des-oublis`, sur le commit `c958c454e` et les fusions de `main` 
 
 | | Qui tranche |
 |---|---|
-| La batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md` | lui, son feu vert à la seconde |
+| ~~La batterie~~ : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion, verte aussi (745 sur 745, 264 sur 264) ; sur `main` le 21 décembre : `docs/lot-fusion-sessions-2-3-8.md` | ~~lui, son feu vert à la seconde~~ : donné, *« Oui mais pas de 3 eme batterie ! »* |
 | Le geste « Tourner », pour les photos que rien ne trahit (papier pris à plat, import d'avant le 28 octobre) | lui, sur la planche `appli/soignee/tourner-une-piece.html` |
 | L'ancien PDF reste sur son disque tant que rien n'appelle la purge | déjà noté : `TODO.md`, « Aucun appel des tâches planifiées » |

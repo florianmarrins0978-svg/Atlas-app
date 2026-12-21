@@ -67,7 +67,7 @@ gagne ce qu'il ne voyait pas, il ne perd aucune des correspondances justes.
 | `test-garde-fusion-main.ts` | un fichier chargé prend le rayon, les écrans et la gravité de qui le charge ; un fichier compilé vaut 2, à la racine comme dans `appli/` ; sur le vrai dépôt, la scène de la nourrice, l'image d'ambiance, la visite guidée, le service worker et le manifeste sont vus ; un nom qui ne désigne aucun fichier ne charge rien ; une adresse dans un gabarit se reconnaît, une adresse voisine non | oui : les quatre cas du 16 décembre, puis les deux de la revue (`instrumentation.ts` au niveau 1, la visite guidée sans chargeur), avant la correction |
 | `test-apres-fusion`, `test-ce-qui-a-bouge`, `test-portee-batterie`, types, lint | rien d'autre n'a bougé | verts, rejoués après la fusion du 20 décembre |
 
-**Batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md`.**
+**Batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion, verte aussi (745 sur 745, 264 sur 264) ; sur `main` le 21 décembre : `docs/lot-fusion-sessions-2-3-8.md`.**
 
 ## La demande
 
@@ -125,6 +125,6 @@ Une revue pour les deux lots (le skill `revue-des-oublis`), quinze trouvailles ;
 
 | | Qui tranche |
 |---|---|
-| La batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md` | lui, son feu vert à la seconde |
+| ~~La batterie~~ : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion, verte aussi (745 sur 745, 264 sur 264) ; sur `main` le 21 décembre : `docs/lot-fusion-sessions-2-3-8.md` | ~~lui, son feu vert à la seconde~~ : donné, *« Oui mais pas de 3 eme batterie ! »* |
 | Une photo de `public/` nommée à l'exécution (l'arrosage) reste au niveau 1 | outillage, quand une de ces photos devra changer (`TODO.md`) |
 | `instrumentation.ts` à la racine : `next build` ne le cherche que sous `src/` (`node_modules/next/dist/build/index.js:699`), Sentry serveur ne tournerait pas en production | à confirmer, lot à part (`TODO.md`) |

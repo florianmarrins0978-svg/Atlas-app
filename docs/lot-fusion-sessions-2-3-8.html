@@ -64,7 +64,7 @@
 <li>la session 8, « Planche notification » : les heures des rappels (<code>docs/lot-heures-des-rappels.md</code>) ;</li>
 <li>la session 3, « Photo de devis non fonctionnelle » : la photo reprend le logo, les polices, le SIRET et l'IBAN (<code>docs/lot-photo-reprend-le-logo.md</code>).</li>
 </ul>
-<p>Ce document dit ce que la rencontre a demandé, ce que l'épreuve et la revue ont trouvé, et la batterie.</p>
+<p>Ce document dit ce que la rencontre a demandé, ce que l'épreuve et la revue ont trouvé, et les deux batteries. <strong>La seconde est toute verte : le lot est sur <code>main</code> le 21 décembre 2026.</strong></p>
 <h2 id="sommaire">Sommaire</h2>
 <ol>
 <li><a href="#le-verdict">Le verdict</a></li>
@@ -137,8 +137,8 @@
 </tr>
 <tr>
 <td>la batterie</td>
-<td><strong>la première : un rouge sur 1 010</strong>, <code>test-une-seule-capitale</code>, une capitale que j'avais recollée à la main en résolvant la fusion. Corrigé, puis la revue a trouvé treize oublis, traités. Ces corrections touchent la lecture d'un devis : <strong>une seconde batterie est exigée, et attend ton « oui »</strong></td>
-<td>le journal de la batterie (744/745 suites base, 264/264 navigateur) ; <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : « ce que le lot a changé atteint le niveau 3 »</td>
+<td><strong>la première : un rouge sur 1 010</strong>, <code>test-une-seule-capitale</code>, une capitale que j'avais recollée à la main en résolvant la fusion. Corrigé, puis la revue a trouvé treize oublis, traités. Ces corrections touchent la lecture d'un devis : une seconde batterie était exigée. <strong>La seconde, sur ton « oui » : toute verte</strong>, 745 suites base sur 745, 264 navigateur sur 264</td>
+<td>le journal de la première (744/745 suites base, 264/264 navigateur) ; <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : « ce que le lot a changé atteint le niveau 3 » ; le journal de la seconde : « ✅ Batterie complète au vert », <code>.atlas-dernier-verdict.json</code> vert, niveau 3</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -208,7 +208,7 @@
 </tr>
 <tr>
 <td><strong>pas de seconde batterie sans toi</strong></td>
-<td>ton « oui » valait pour une batterie ; la règle du dépôt en exige une seconde pour ces corrections (niveau 3 : elles touchent la lecture d'un devis). Je ne la lance pas sans ton nouveau « oui »</td>
+<td>ton « oui » valait pour une batterie ; la règle du dépôt en exige une seconde pour ces corrections (niveau 3 : elles touchent la lecture d'un devis). Je ne l'ai lancée qu'à ton nouveau « oui » (<em>« Oui mais pas de 3 eme batterie ! »</em>) ; elle est verte, il n'y en a pas de troisième</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
@@ -407,7 +407,7 @@
 <tr>
 <td>le dernier verdict (<code>.atlas-dernier-verdict.json</code>)</td>
 <td>rouge, et le code a changé après : « une seule batterie » n'est tenu qu'à moitié</td>
-<td>vrai : la seconde batterie est exigée (<code>verifier-ce-qui-a-bouge</code> la réclame) et t'est demandée ; la ligne des suites dit le rouge</td>
+<td>vrai : la seconde batterie était exigée (<code>verifier-ce-qui-a-bouge</code> la réclamait) ; jouée sur ton « oui », verte, le verdict avec elle</td>
 </tr>
 <tr>
 <td>les écrans de <code>npm run niveau</code> cherchés dans le document</td>
@@ -480,8 +480,8 @@
 <td>les corrections du rouge et de la revue, chacune avec ses suites rejouées (la section « ailleurs ») : 8 suites navigateur sur 8, le banc de la photo 25 sur 25, les suites base et pures du lot vertes</td>
 </tr>
 <tr>
-<td>la seconde</td>
-<td>exigée par la règle du dépôt (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage : ces corrections touchent la lecture d'un devis, niveau 3). <strong>Elle attend ton « oui »</strong></td>
+<td>la seconde, sur ton « oui » (<em>« Oui mais pas de 3 eme batterie ! »</em>)</td>
+<td>exigée par la règle du dépôt (<code>verifier-ce-qui-a-bouge</code> refusait le rattrapage : ces corrections touchent la lecture d'un devis, niveau 3). <strong>Toute verte</strong> : Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA ; suites base <strong>745 sur 745</strong> ; données de démonstration ; suites navigateur <strong>264 sur 264</strong> ; connexion derrière un proxy réussie. <code>main</code> n'avait pas avancé pendant qu'elle tournait (<code>git rev-list --count HEAD..FETCH_HEAD</code> : 0)</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -491,8 +491,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la seconde batterie, puis la poussée sur <code>main</code></td>
-<td>toi, ton « oui » ; puis Claude</td>
+<td>~~la seconde batterie, puis la poussée sur <code>main</code>~~</td>
+<td>fait le 21 décembre : verte, poussée</td>
 </tr>
 <tr>
 <td>la vraie lecture par OpenAI d'une photo de devis (le banc la remplace par une réponse fixe)</td>

@@ -198,7 +198,7 @@
 - **la ligne perdue du 16 décembre n'est pas reproduite** : si elle revient, lui demander la suite exacte de ses gestes, et si un rechargement la fait revenir (le défilement vers la TVA neuve la cache au-dessus) ;
 - **le calcul de la feuille reste à l'écran au-dessus du bouton** (sa demande du 16 décembre au soir : *« ça doit s'afficher »*) : le cadré doré colle au-dessus du pied (`FeuilleMainDoeuvre.tsx`), à une hauteur MESURÉE sur le pied, jamais recopiée. `test-devis-tva-et-main-d-oeuvre-e2e` vérifie qu'il est à son écran sans rien dessus (`aSonEcran`), pas seulement dans la page ;
 
-## LA PHOTO REPREND LE LOGO, ET NE LIT PLUS L'IDENTITÉ D'UN AUTRE (16 décembre 2026) : FUSIONNÉ LE 21 DÉCEMBRE DANS LA BATTERIE COMMUNE DES SESSIONS 2, 3 ET 8
+## LA PHOTO REPREND LE LOGO, ET NE LIT PLUS L'IDENTITÉ D'UN AUTRE (16 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 2 ET 8, SUR `main` (21 décembre)
 
 `ARCHITECTURE.md` §746, aucune migration, document de retour `docs/lot-photo-reprend-le-logo.md`. Avant d'y toucher :
 

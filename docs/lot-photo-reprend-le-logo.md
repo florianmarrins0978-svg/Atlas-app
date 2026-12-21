@@ -25,7 +25,8 @@ cachet : seuls, ils tombent sans bruit ; mêlés à d'autres mots, ils tombent e
 se disent). **Fait autrement** : la validité, le paiement ou les pénalités écrits en
 bas de page se reprennent, sa décision du 17 décembre (« La 1 avec la possibilité
 de tout modifier ou supprimer ») étant postérieure. Le détail, les contrôles et
-la batterie : `docs/lot-fusion-sessions-2-3-8.md`.
+la batterie : `docs/lot-fusion-sessions-2-3-8.md`. **Les deux batteries de la
+fusion jouées, la seconde toute verte : sur `main` le 21 décembre 2026.**
 
 ## Sommaire
 
@@ -211,7 +212,7 @@ pas été jouée. Tout cela demande un serveur ou une base, donc son « oui ».
 
 | Point | Pourquoi | Qui |
 |---|---|---|
-| ~~la batterie complète~~ jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 ; la seconde, après les corrections de la revue de la fusion | niveau 3 (devis), obligatoire avant `main` (`docs/lot-fusion-sessions-2-3-8.md`) | **son « oui »** à la seconde |
+| ~~la batterie complète~~ jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 ; la seconde, après les corrections de la revue de la fusion, verte (745 sur 745, 264 sur 264) | niveau 3 (devis), obligatoire avant `main` (`docs/lot-fusion-sessions-2-3-8.md`) | ~~**son « oui »** à la seconde~~ : donné ; sur `main` le 21 décembre |
 | ~~regarder l'écran « L'allure de mes devis »~~ **regardé le 21 décembre** : les dix-huit cartes, chacune dans sa police, la case du logo entière | `npm run voir -- /reglages/documents/allure --large` | fait |
 | ~~« Prendre ce logo » jusqu'à la base, et le geste dans un navigateur~~ **éprouvé le 21 décembre** : `test-logo-de-la-photo-db.ts` (5 sur 5) et `eprouver-photo-du-devis.mts` (25 sur 25), rouges quand on dégrade ; un logo plus haut que sa case y était rogné, corrigé | `docs/lot-fusion-sessions-2-3-8.md` | fait |
 | la lecture réelle avec la consigne nouvelle | crédits OpenAI épuisés, pas de clé Claude ici | lui, sur son espace, ou après recharge |
