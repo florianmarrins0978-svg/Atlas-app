@@ -43423,10 +43423,10 @@ pièce se réimporte, chez le bon client cette fois.
 **Ce qu'il ne fait pas.** Une adresse ou un téléphone que la pièce a écrits
 dans une case vide de la fiche (`casesCompletees`) restent : l'envoi les
 retient par client, pas par pièce, et rien ne dit laquelle les a écrits. Une
-fiche créée par le rangement reste, même vide : « Supprimer ce client » la
-retire. Le nom lu ne se change pas à l'import ; pour une pièce rangée chez le
-mauvais client, le chemin est : la supprimer, puis la réimporter depuis la
-fiche du bon client (« Importer devis / facture » range tout chez lui).
+fiche créée par le rangement reste, même vide, sauf s'il coche « Supprimer
+aussi » (§741). Le nom lu se corrige à l'import depuis le §741 ; pour une
+pièce DÉJÀ rangée chez le mauvais client, le chemin reste : la supprimer, puis
+la réimporter depuis la fiche du bon client.
 
 **Écarté.** Un second dessin du bouton rouge (sa demande est « le même ») ;
 renommer `FeuilleSuppressionClients` : sept fichiers la nomment
@@ -43446,3 +43446,101 @@ facture, touche « Supprimer cette facture », lit la feuille, confirme ; la
 fiche se redessine sans elle, sans recharger (rouge sans `declarerLEcriture`),
 et ses devis restent. `test-mode-emploi.ts` : sa question, mot pour mot,
 trouve la fiche du geste.
+
+## §741 : Ce que l'import a lu se corrige avant de ranger, et une fiche part avec sa seule pièce
+
+Ses réponses du 21 décembre 2026, sur la planche
+`appli/soignee/corriger-un-import.html` : *« 1 oui / 2 oui / 3 rajouter un
+bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir
+modifier toute les infos nom adresse num etc le reste tout est bon »*.
+
+**Une seule règle, rejouée par le serveur.** Ce qu'il corrige est une
+`CorrectionDeLigne` par rang de ligne (`src/lib/import-tableau.ts`) :
+`retiree`, `nom`, `adresse`, `telephone`. `lignesCorrigees` remplace la lecture
+(bornée comme elle ; un texte vide l'efface, un champ absent la laisse), et
+`planDeRangement` part de `sansLesRetirees(lignesCorrigees(…))`. L'écran
+montre les retirées barrées à leur place (`grouperParClient` sur toutes les
+lignes, pour que rien ne bouge sous son doigt) et pose les questions et les
+comptes sur les seules restantes. Le serveur ne croit pas l'écran : un PDF
+envoie ses corrections par l'identifiant de la pièce (`rangerLesPdfAction`),
+un tableau dans ses décisions (`route.ts`), et `correctionRecue` ne garde que
+des textes et un `retiree` vrai. Les anciens « noms tapés » sous « Sans nom »
+sont le champ `nom` de la même correction, avec leur règle d'avant : un nom
+illisible ne fait pas de groupe, il se range après les groupes sans soulever
+de question (`lignesCorrigees` laisse `nom` à `null`, la boucle `sansNom` le lit).
+
+**Une réponse qui ne vaut plus s'efface.** « Laquelle est la sienne » désigne
+une adresse par sa place dans la liste du client : retirer une pièce, changer
+un nom, une adresse ou un numéro change cette liste ou la fiche retrouvée, et
+la réponse du client touché s'efface (`corriger`, `ImporterTableau.tsx`),
+comme quand une colonne change.
+
+**Le crayon.** Nom, adresse (`ChampAdresse`, celui de la fiche) et numéro,
+aux cases de « Ses coordonnées » (`.atlas-case`) ; seul ce qu'il change part.
+Une case par adresse lue : deux adresses pour un nom se corrigent chacune sur
+ses seules pièces, et sa question les départage ensuite (une seule case les
+confondait, aucune laissait une adresse mal lue). Taper un nom propose ses
+clients par la règle de toute l'appli (`clientsProposes`, le début d'un mot) ;
+en toucher un reprend son nom et son numéro. Pendant la frappe, la carte dit
+« Déjà client » ou « Nouveau client » par `rapprocherClient`, la règle du
+rangement, comme la planche le montrait. L'e-mail ne se lit pas à l'import :
+rien à corriger. Parti de sa fiche (`lignesPourLeClient`), seul le retrait
+vaut, le serveur l'impose.
+
+**Chaque client se montre, sur demande.** Au-delà de trente clients sans
+question, « Et N autres clients » les compte, et touchée les montre, comme les
+factures en attente (`EnAttenteDePaiement.tsx`) : cachés, le trente et unième
+n'avait ni croix ni crayon.
+
+**Les pièces retirées partent dans la transaction du rangement**
+(`rangerEnvoiSelonLePlan`, paramètre `retirees`) : effacées par
+`effacerDesPiecesDans` (fichier par `fichiers_a_purger`), seulement si elles
+sont de l'envoi et pas encore rangées ; une qui a changé entre-temps annule
+tout. Rien d'autre à ranger, rien ne s'écrit, et l'envoi n'attend plus que ce
+qu'il porte (`reduireLEnvoi`) : vide, il part ; laissé, il revenait à chaque
+ouverture de l'import ; gardé avec son ancien compte, la bande lisait « 1 sur
+3 », puis « Envoi interrompu », et l'import ne le reprenait plus. Le bouton dit alors
+« Retirer N documents ». « Annuler » ne rend pas une pièce retirée : elle a eu
+sa croix et son « Remettre » avant.
+
+**« Supprimer aussi ».** `seulePieceDuClient` (`donnees-client.ts`) rend la
+pièce importée qui est tout ce que porte sa fiche, en regardant chaque table
+qui vise un client (`CE_QU_UNE_FICHE_PORTE`) ; la fiche la passe à
+`PieceDuDossier`, et la feuille de confirmation montre la bascule, décochée, à
+la forme de « J'ai sauvegardé ces documents ailleurs » (`Bascule`,
+`FeuilleSuppressionClients.tsx`). Cochée, la phrase devient « part avec sa
+fiche » (`suppressionDeLaPiece`), et `effacerLaFicheAvecSaSeulePiece` refait
+le contrôle dans sa transaction, puis efface par `effacerClientDans`, la même
+que « Supprimer ce client » ; une fiche qui porte autre chose au moment du
+geste ne perd rien, et il lit « Sa fiche porte autre chose maintenant ». Puis
+la fiche sort du journal de navigation et Vos clients s'ouvre, comme après
+« Supprimer ce client » : laissée au journal, la flèche y ramenait.
+
+**Fait autrement que la planche.** Les noms proposés suivent la règle de toute
+l'appli, le début d'un mot (sa demande du 20 septembre 2026) : la planche
+proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici,
+il apparaît quand les lettres en trop sont effacées. À lui de dire si la règle
+de toute l'appli change. Tout retiré, le bouton dit « Retirer N documents » au
+lieu de s'éteindre : l'envoi retiré doit partir, sinon il revient à chaque
+ouverture. Après « Valider », un client renommé va à sa lettre, comme le
+serveur le rangera.
+
+**Écarté.** Proposer « Supprimer aussi » quand la fiche porte un chantier ou
+une autre pièce : c'est « Supprimer ce client », avec sa question de la
+sauvegarde. Annuler le retrait après le rangement : l'envoi ne garde pas ce
+qu'il a effacé, et le geste a eu son « Remettre ».
+
+**Ce qui le tient.** `test-import-tableau.ts` (la règle, 7 cas neufs, rouges
+sans le retrait ou sans le numéro corrigé) ; `test-pieces-importees-db.ts`,
+sous `atlas_app` (6 cas neufs : la pièce retirée part avec son fichier, l'envoi
+vide part, l'envoi gardé n'attend plus les retirées, un retrait tardif annule
+tout, « Supprimer aussi » et sa garde, et
+les clés étrangères vers `clients` comparées à `CE_QU_UNE_FICHE_PORTE` ; rouges
+sans l'effacement ou sans `chantiers` dans la liste) ;
+`test-importer-pieces-e2e.ts` (la croix, « Remettre », le crayon et ses
+propositions, l'état pendant la frappe, la fiche née corrigée, la pièce retirée
+partie, « Supprimer aussi » et le journal, une pièce sans genre et une sans nom,
+« Retirer 2 documents », le trente et unième client, deux adresses corrigées
+sur un tableau ; chacun vu rouge sur le code dégradé) ; `test-documents-du-client.ts` (la phrase) ;
+`test-mode-emploi.ts` (ses questions trouvent `clients-corriger-import` et
+`clients-supprimer-piece-importee`).

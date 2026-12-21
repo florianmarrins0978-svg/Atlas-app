@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { initialesDuClient } from "@/lib/ligne-du-client";
-import { clientsProposes } from "@/lib/rapprochement-client";
+import { clientsProposes, rapprocherClient } from "@/lib/rapprochement-client";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import { useRouter } from "next/navigation";
@@ -68,7 +68,13 @@ import { rangerLesPdfAction } from "./actions";
  * règle (`lignesCorrigees`), que le serveur rejoue avant de ranger.
  */
 
-/** Combien de clients sans question se montrent : au-delà, une phrase les compte. */
+/**
+ * Combien de clients sans question se montrent d'abord : au-delà, une phrase
+ * les compte, et touchée les montre. Chaque pièce doit pouvoir se retirer et
+ * chaque client se corriger (§741) ; cachés, le trente et unième n'avait ni
+ * croix ni crayon. Le geste est celui des factures en attente
+ * (`EnAttenteDePaiement.tsx`) : quelques-uns d'abord, tous sur demande.
+ */
 const MONTRES = 30;
 
 const nombre = (n: number) => n.toLocaleString("fr-FR");
@@ -109,6 +115,7 @@ export default function ImporterTableau({
   const [choix, setChoix] = useState<Record<string, ChoixAdresse>>({});
   const [corrections, setCorrections] = useState<Record<number, CorrectionDeLigne>>({});
   const [genres, setGenres] = useState<Record<string, "devis" | "facture">>({});
+  const [tousMontres, setTousMontres] = useState(false);
   const [envoi, setEnvoi] = useState<{ quoi: "pret" } | { quoi: "en-cours" } | { quoi: "refus"; raison: string }>({ quoi: "pret" });
 
   const decision = useMemo(
@@ -121,10 +128,7 @@ export default function ImporterTableau({
     return pourLeClient ? { ...lues, lignes: lignesPourLeClient(lues.lignes, pourLeClient) } : lues;
   }, [lot, genres, pourLeClient]);
   const lecture = useMemo<Lecture | null>(() => {
-    if (pdf) {
-      const factures = pdf.lignes.filter((l) => l.genre === "facture").length;
-      return { lignes: pdf.lignes, doubles: 0, ignorees: 0, devis: pdf.lignes.length - factures, factures };
-    }
+    if (pdf) return { lignes: pdf.lignes, doubles: 0, ignorees: 0 };
     return decision.ok && "reglages" in decision ? lireLignes(grille, decision.reglages) : null;
   }, [pdf, grille, decision]);
   const corrigees = useMemo(() => (lecture ? lignesCorrigees(lecture.lignes, corrections) : []), [lecture, corrections]);
@@ -230,8 +234,8 @@ export default function ImporterTableau({
 
   const avecQuestion = affichage.groupes.filter((g) => g.conflit);
   const sansQuestion = affichage.groupes.filter((g) => !g.conflit);
-  const montres = sansQuestion.slice(0, MONTRES);
-  const autres = sansQuestion.slice(MONTRES);
+  const montres = tousMontres ? sansQuestion : sansQuestion.slice(0, MONTRES);
+  const autres = sansQuestion.slice(montres.length);
   const piecesDesAutres = autres.reduce((t, g) => t + g.lignes.length, 0);
 
   return (
@@ -432,9 +436,15 @@ export default function ImporterTableau({
             ))}
           </div>
           {autres.length > 0 && (
-            <p className="mt-[14px] text-[14.5px]" style={{ color: colors.inkSoft }}>
+            <button
+              type="button"
+              data-atlas="montrer-les-autres"
+              onClick={() => setTousMontres(true)}
+              className="mt-[14px] block min-h-[44px] text-left text-[14.5px]"
+              style={{ color: colors.or }}
+            >
               Et {nombreAccorde(autres.length, "autre client", "autres clients", nombre)}, {nombreAccorde(piecesDesAutres, "pièce", "pièces", nombre)}.
-            </p>
+            </button>
           )}
           {plan?.ok && plan.aPart > 0 && (
             <p className="mt-[14px] text-[14.5px]" style={{ color: colors.carteAmbreTexte }}>
@@ -699,10 +709,20 @@ function ClientLu({
   modifiable: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
+  // Ce qu'il tape au crayon : la carte dit déjà chez qui il rangera, par la
+  // règle du rangement (`rapprocherClient`), comme la planche le montrait.
+  const [frappe, setFrappe] = useState<{ nom: string; telephone: string } | null>(null);
+  const fermer = () => {
+    setOuvert(false);
+    setFrappe(null);
+  };
   const g = vrai;
   const attend = !!g?.conflit && g.choix === undefined;
   const premiere = (g ?? carte).lignes.find((l) => l.telephone)?.telephone ?? null;
-  const etat = !g ? null : attend ? (
+  const vise = ouvert && frappe?.nom.trim() ? rapprocherClient({ nom: frappe.nom, telephone: frappe.telephone }, connus) : null;
+  const etat = !g ? null : vise ? (
+    vise.type === "reutiliser" ? <Etat>Déjà client, ses pièces s’ajoutent</Etat> : <Etat ton="vert">Nouveau client</Etat>
+  ) : attend ? (
     <Etat ton="ambre">Adresse à vérifier</Etat>
   ) : g.deja && g.choix !== "autre" && g.choix !== "deux" ? (
     <Etat>Déjà client, ses pièces s’ajoutent</Etat>
@@ -718,15 +738,14 @@ function ClientLu({
       {ouvert && g && (
         <CorrigerLeClient
           nom={g.nom}
-          // Deux adresses : sa question les départage, une seule case les confondrait.
-          adresse={g.adresses.length > 1 ? undefined : (g.adresses[0]?.lieu ?? null)}
+          // Une seule adresse vaut pour toutes ses pièces ; deux, chacune pour les siennes.
+          adresses={carte.adresses.length === 1 ? [{ lieu: carte.adresses[0].lieu, rangs: carte.lignes.map((l) => l.rang) }] : carte.adresses}
           telephone={premiere}
+          rangs={carte.lignes.map((l) => l.rang)}
           connus={connus}
-          valider={(c) => {
-            if (Object.keys(c).length > 0) corriger(carte.lignes.map((l) => l.rang), c);
-            setOuvert(false);
-          }}
-          annuler={() => setOuvert(false)}
+          suivre={setFrappe}
+          corriger={corriger}
+          fermer={fermer}
         />
       )}
       {g?.conflit === "deux" && (
@@ -818,14 +837,12 @@ function SansNomLu({
       {ouvert && !partie && (
         <CorrigerLeClient
           nom={null}
-          adresse={l.adresse}
+          adresses={[{ lieu: l.adresse, rangs: [l.rang] }]}
           telephone={l.telephone}
+          rangs={[l.rang]}
           connus={[]}
-          valider={(c) => {
-            if (Object.keys(c).length > 0) corriger([l.rang], c);
-            setOuvert(false);
-          }}
-          annuler={() => setOuvert(false)}
+          corriger={corriger}
+          fermer={() => setOuvert(false)}
         />
       )}
       <div className="mb-[8px] ml-[56px]">
@@ -858,35 +875,55 @@ function SansNomLu({
  * n'a pas touchée laisse la lecture. Taper un nom propose les clients qu'il a
  * déjà, par la règle de toute l'appli (`clientsProposes`) : en toucher un
  * reprend son nom et son numéro, et ses pièces s'ajoutent à sa fiche.
+ *
+ * **Une case par adresse lue.** Deux adresses pour un nom : chacune se
+ * corrige sur ses seules pièces, et sa question les départage ensuite ; une
+ * seule case les aurait confondues, aucune laissait une adresse mal lue.
  */
 function CorrigerLeClient({
   nom,
-  adresse,
+  adresses,
   telephone,
+  rangs,
   connus,
-  valider,
-  annuler,
+  suivre,
+  corriger,
+  fermer,
 }: {
   /** `null` : un nom illisible, qui se tape sous la pièce. */
   nom: string | null;
-  /** `undefined` : deux adresses, que sa question départage. */
-  adresse: string | null | undefined;
+  /** Ses adresses lues, chacune avec ses pièces ; aucune : une case vide, pour toutes. */
+  adresses: readonly { lieu: string | null; rangs: readonly number[] }[];
   telephone: string | null;
+  /** Ses pièces : le nom et le numéro valent pour toutes. */
+  rangs: readonly number[];
   connus: readonly ClientConnu[];
-  valider: (c: CorrectionDeLigne) => void;
-  annuler: () => void;
+  /** Le nom et le numéro à chaque frappe : la carte dit chez qui il rangera. */
+  suivre?: (frappe: { nom: string; telephone: string }) => void;
+  corriger: Corriger;
+  fermer: () => void;
 }) {
+  const lues = adresses.length > 0 ? adresses : [{ lieu: null, rangs }];
   const [n, setN] = useState(nom ?? "");
-  const [a, setA] = useState(adresse ?? "");
+  const [a, setA] = useState(() => lues.map((x) => x.lieu ?? ""));
   const [t, setT] = useState(telephone ?? "");
+  function taper(nouveau: { nom?: string; telephone?: string }) {
+    const frappe = { nom: nouveau.nom ?? n, telephone: nouveau.telephone ?? t };
+    setN(frappe.nom);
+    setT(frappe.telephone);
+    suivre?.(frappe);
+  }
   // Les cases de « Ses coordonnées » (`.atlas-case`), celle de l'adresse comprise.
   const proposes = nom === null ? [] : clientsProposes({ nom: n, telephone: t }, connus, 3).filter((c) => !(c.nom === n.trim() && (c.telephone ?? "") === t.trim()));
   function garder() {
     const c: CorrectionDeLigne = {};
     if (nom !== null && n.trim() !== nom) c.nom = n;
-    if (adresse !== undefined && a.trim() !== (adresse ?? "")) c.adresse = a;
     if (t.trim() !== (telephone ?? "")) c.telephone = t;
-    valider(c);
+    if (Object.keys(c).length > 0) corriger(rangs, c);
+    lues.forEach((x, k) => {
+      if (a[k].trim() !== (x.lieu ?? "")) corriger(x.rangs, { adresse: a[k] });
+    });
+    fermer();
   }
   return (
     <div className="mb-[12px] ml-[56px] flex flex-col gap-[8px]" data-atlas="corriger-client">
@@ -894,7 +931,7 @@ function CorrigerLeClient({
         <input
           data-atlas="corriger-nom"
           value={n}
-          onChange={(e) => setN(e.target.value)}
+          onChange={(e) => taper({ nom: e.target.value })}
           placeholder="Nom du client"
           aria-label="Nom du client"
           autoComplete="off"
@@ -909,10 +946,7 @@ function CorrigerLeClient({
               key={c.id}
               type="button"
               data-atlas="nom-propose"
-              onClick={() => {
-                setN(c.nom);
-                if (c.telephone) setT(c.telephone);
-              }}
+              onClick={() => taper({ nom: c.nom, telephone: c.telephone ?? undefined })}
               className="min-h-[40px] rounded-full px-[14px] text-[14.5px]"
               style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.ink, fontFamily: font.display }}
             >
@@ -921,15 +955,21 @@ function CorrigerLeClient({
           ))}
         </div>
       )}
-      {adresse !== undefined && (
-        <div data-atlas="corriger-adresse">
-          <ChampAdresse label="Son adresse" placeholder="12 rue des Lilas, Nantes" value={a} onChange={setA} sansLibelle />
+      {lues.map((x, k) => (
+        <div key={k} data-atlas="corriger-adresse">
+          <ChampAdresse
+            label="Son adresse"
+            placeholder="12 rue des Lilas, Nantes"
+            value={a[k]}
+            onChange={(v) => setA((avant) => avant.map((w, j) => (j === k ? v : w)))}
+            sansLibelle
+          />
         </div>
-      )}
+      ))}
       <input
         data-atlas="corriger-telephone"
         value={t}
-        onChange={(e) => setT(e.target.value)}
+        onChange={(e) => taper({ telephone: e.target.value })}
         placeholder="06 12 34 56 78"
         aria-label="Téléphone"
         type="tel"
@@ -948,7 +988,7 @@ function CorrigerLeClient({
         >
           Valider
         </button>
-        <button type="button" onClick={annuler} className="min-h-[44px] text-[15px]" style={{ color: colors.inkSoft }}>
+        <button type="button" onClick={fermer} className="min-h-[44px] text-[15px]" style={{ color: colors.inkSoft }}>
           Annuler
         </button>
       </div>

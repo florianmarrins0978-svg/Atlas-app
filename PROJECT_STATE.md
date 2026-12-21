@@ -1,8 +1,12 @@
 # État du projet
 
+## CORRIGER UN IMPORT AVANT DE RANGER (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
+
+Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir modifier toute les infos nom adresse num etc »*. À l'import, la croix retire une pièce et « Remettre » la rend ; le crayon d'un client corrige son nom, son adresse et son numéro ; le serveur rejoue la même règle (`lignesCorrigees`) et efface les pièces retirées dans la transaction du rangement. Sur la fiche, une pièce qui est tout ce qu'elle porte peut l'emporter (« Supprimer aussi »). `ARCHITECTURE.md` §741, `docs/lot-corriger-un-import.md`.
+
 ## UNE PIÈCE IMPORTÉE PAR ERREUR SE SUPPRIME (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
 
-Sa question : *« Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer »*, puis *« met le même bouton supprimer qui existe déjà dans les clients »*. Sur la feuille d'une facture ou d'un devis importés, « Supprimer cette facture » ou « Supprimer ce devis », au dessin de « Supprimer ce client » (`BoutonSupprimer`), puis la même feuille de confirmation ; le patron seul, une pièce rangée seule. `ARCHITECTURE.md` §740, `docs/lot-supprimer-une-piece-importee.md`. Ouvert, à lui : retirer une pièce à l'import avant de ranger, changer un nom lu, retirer la fiche que la pièce avait créée (`TODO.md`, point 9 du fond).
+Sa question : *« Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer »*, puis *« met le même bouton supprimer qui existe déjà dans les clients »*. Sur la feuille d'une facture ou d'un devis importés, « Supprimer cette facture » ou « Supprimer ce devis », au dessin de « Supprimer ce client » (`BoutonSupprimer`), puis la même feuille de confirmation ; le patron seul, une pièce rangée seule. `ARCHITECTURE.md` §740, `docs/lot-supprimer-une-piece-importee.md`. Ce qui restait ouvert (retirer une pièce à l'import, changer un nom lu, retirer la fiche créée) est codé : la section du dessus.
 
 ## LES PHOTOS IMPORTÉES COUCHÉES SE REDRESSENT (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE QUE LES DEUX LOTS DU 16, PAS DE BATTERIE SANS SON FEU VERT
 

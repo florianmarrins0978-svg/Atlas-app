@@ -1,13 +1,14 @@
 # Prochaines tâches
 
-## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : CODÉ SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
 
-`docs/lot-planche-corriger-un-import.md`. Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*. La planche : `appli/soignee/corriger-un-import.html`.
+`docs/lot-corriger-un-import.md`, `ARCHITECTURE.md` §741. Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir modifier toute les infos nom adresse num etc »*. La planche : `appli/soignee/corriger-un-import.html`.
 
 | | |
 |---|---|
-| à lui, sur la planche | 1. une croix devant chaque pièce lue la retire avant de ranger ; 2. un crayon au bout d'un nom lu le change, les fiches qui ressemblent proposées ; 3. « Supprimer aussi <le client> » dans la confirmation d'une pièce, quand elle est tout ce que sa fiche porte |
-| à coder ensuite | sur la branche du lot « Supprimer une pièce importée », même batterie : les pièces retirées exclues du rangement et effacées de l'envoi (fichier par la file de purge) ; le nom changé repasse par la reconnaissance des clients connus de l'import ; la pièce et sa fiche effacées ensemble, dans une seule transaction |
+| codé | 1. la croix devant chaque pièce lue la retire, « Remettre » la rend ; retirée, elle part au rangement, fichier par la file de purge ; 2. le crayon d'un client ouvre son nom, son adresse et son numéro, les clients qu'il a déjà proposés pendant la frappe ; 3. « Supprimer aussi <le client> », décochée, sur la confirmation d'une pièce qui est tout ce que sa fiche porte |
+| reste, à lui | la batterie commune de la branche ; **les noms proposés** : la planche proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu, l'appli propose par le début d'un mot (sa règle du 20 septembre), donc après l'effacement des lettres en trop : garder la règle de l'appli, ou l'étendre au nom connu qui commence ce qui est tapé ; **son « etc »** : ce qui est au client (nom, adresses, numéro) se corrige, ce qui est à la pièce (numéro, date, montant, objet, adresse du chantier) non ; l'e-mail ne se lit pas à l'import, il s'ajoute sur la fiche |
+| trouvé en chemin, hors de ce lot | un avertissement de `pg` au chargement de l'import (*« Calling client.query() when the client is already executing a query »*) : deux requêtes en même temps sur une même transaction, quelque part dans le rendu ; sans effet aujourd'hui, refusé par `pg@9`. Plusieurs dépôts le font (`git grep -n -A3 "Promise.all(\[" -- src/server \| grep "tx\."` : 18 lignes, dans 8 fichiers, le 21 décembre 2026 ; la commande lit les trois lignes qui suivent chaque `Promise.all`, une ligne de la fenêtre peut lui être extérieure : chacune se relit) ; un lot à part, à lui de dire quand |
 
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
@@ -489,9 +490,9 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 7. **Le geste « Tourner »**, pour la photo couchée sans étiquette : la section « TOURNER UNE PIÈCE IMPORTÉE » en tête de ce fichier.
 8. **Trouvé le 21 décembre, hors de ces lots : la CI de `main` rougit sur `test-toucher-une-notification.ts`**, deux cas de « Un vrai Chromium » (le message poussé rend `null`), depuis que le rouge de la mémoire ne l'arrête plus avant (`e773ed0`). Vert trois fois ici sur le même commit : la CI seule, sa version de Chromium à regarder d'abord. Pas de ces lots (`git log -1 --format=%h -- scripts/test-toucher-une-notification.ts` : `b795700df`, une autre session).
 9. **Supprimer une pièce importée** : codé le 21 décembre sur sa demande (*« met le même bouton supprimer qui existe déjà dans les clients »*), même branche, même batterie (`ARCHITECTURE.md` §740, `docs/lot-supprimer-une-piece-importee.md`). Reste ouvert, à lui :
-   - **retirer une pièce à l'import, avant de ranger** : une facture d'une autre entreprise repérée sur l'écran « Par client » doit aujourd'hui être rangée, puis supprimée ; un geste neuf de l'écran d'import, à dessiner ;
-   - **changer à l'import un nom lu par l'IA** (sa question *« On peux la changer en modifiant le nom au moment de l'import ? »*) : non aujourd'hui, seul un nom illisible se tape ; le chemin est de supprimer la pièce, puis de la réimporter depuis la fiche du bon client ; un geste neuf, à dessiner s'il le veut ;
-   - **la fiche que la pièce a créée reste**, vide, après sa suppression : « Supprimer ce client » la retire d'un geste de plus ; la retirer d'office serait supprimer un client sans qu'il l'ait demandé ;
+   - ~~**retirer une pièce à l'import, avant de ranger**~~ : codé le 21 décembre, la croix de l'écran « Par client » (`ARCHITECTURE.md` §741) ;
+   - ~~**changer à l'import un nom lu par l'IA**~~ : codé le 21 décembre, le crayon, avec l'adresse et le numéro (§741) ;
+   - ~~**la fiche que la pièce a créée reste**~~ : « Supprimer aussi », décochée, quand la pièce est tout ce que sa fiche porte (§741) ;
    - une adresse ou un téléphone qu'une pièce supprimée avait écrits dans une case vide de la fiche restent (l'envoi les retient par client, pas par pièce) ;
    - Mon année et le plafond de la franchise comptent une facture importée encore à ranger, comme une rangée (`mon-annee.ts`, `franchise-plafond.ts` ne regardent pas le statut, `hivernage.ts` oui), constat d'avant ce lot.
 

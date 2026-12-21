@@ -72,7 +72,7 @@ Le skill `revue-des-oublis`, sur le commit `513b3a9a0` : onze trouvailles, toute
 
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
-| `pieces-importees.ts:771`, `ImporterTableau.tsx:356`, `mon-annee.ts:118` | une facture repérée à l'import, avant de ranger, ne se retire pas : il faut la ranger pour la supprimer | **vrai** (lu `src/server/repositories/pieces-importees.ts:771`, le filtre `rangee`). Retirer une pièce de l'écran d'import est un geste neuf qu'il n'a pas demandé : **posé en question** (`TODO.md`, point 9 du fond, et plus bas) |
+| `pieces-importees.ts:771`, `ImporterTableau.tsx:356`, `mon-annee.ts:118` | une facture repérée à l'import, avant de ranger, ne se retire pas : il faut la ranger pour la supprimer | **vrai** (lu `src/server/repositories/pieces-importees.ts:771`, le filtre `rangee`). Retirer une pièce de l'écran d'import était un geste neuf qu'il n'avait pas demandé : **posé en question** (`TODO.md`, point 9 du fond, et plus bas) ; il l'a voulu, codé le 21 décembre 2026 (§741) |
 | `ImporterTableau.tsx:356`, `TODO.md:482` | sa question sur le nom à l'import n'est tenue par aucun code, et `TODO.md` ne la lui laisse pas | **vrai** : la réponse est « non » et le chemin (supprimer, réimporter depuis la bonne fiche), dits plus haut ; **posé en question** dans `TODO.md` |
 | `pieces-importees.ts:392`, `:624-631` | la fiche créée par le rangement reste, vide, après la suppression de sa seule pièce ; « Annuler » la retire | **vrai** (lu `src/server/repositories/pieces-importees.ts:624-631`). Pas codé : supprimer un client sans son geste (`CLAUDE.md` §4) ; « Supprimer ce client » est sous le dossier vide (regardé). **Posé en question** dans `TODO.md` |
 | les inventaires, `npm run voir` | aucune ligne ne dit l'écran regardé, ni la feuille du tableau, ni celle de la liste | **vrai** pour le document : l'écran de la pièce avait été regardé, pas écrit. **Écrit** plus haut ; la feuille du tableau et celle de la liste regardées ensuite (`npm run dev`, puis un script jetable qui importe, ouvre la feuille, appuie, et lit `[data-atlas="confirmer-suppression"]`) |
@@ -95,8 +95,8 @@ Le skill `revue-des-oublis`, sur le commit `513b3a9a0` : onze trouvailles, toute
 | | Qui tranche |
 |---|---|
 | La batterie des lots de la branche | lui, son feu vert |
-| Retirer une pièce sur l'écran d'import, avant de ranger (une facture d'une autre entreprise repérée là) | lui : un geste neuf, à dessiner |
-| La fiche qu'une pièce supprimée avait créée reste, vide | lui : la retirer d'office, ou garder « Supprimer ce client » juste dessous |
+| ~~Retirer une pièce sur l'écran d'import, avant de ranger~~ | codé le 21 décembre 2026, la croix de l'import (`ARCHITECTURE.md` §741, `docs/lot-corriger-un-import.md`) |
+| ~~La fiche qu'une pièce supprimée avait créée reste, vide~~ | codé le 21 décembre 2026 : « Supprimer aussi », décochée, quand la pièce est tout ce qu'elle porte (§741) |
 | Une adresse ou un téléphone qu'une pièce supprimée avait écrits dans une case vide de sa fiche restent (`casesCompletees` est tenu par client, pas par pièce) | lui : les retirer demande de savoir quelle pièce les a écrits, une colonne de plus |
 | Mon année et le plafond de la franchise comptent une facture importée encore à ranger comme une rangée (`src/server/repositories/mon-annee.ts:117`, `src/server/repositories/franchise-plafond.ts:54` ne lisent pas le statut ; `src/server/repositories/hivernage.ts:66` le lit) ; constat d'avant ce lot | lui : une facture lue mais pas rangée est-elle déjà dans son année ? |
-| Changer à l'import un nom lu par l'IA | lui, si le chemin « supprimer, puis réimporter depuis la bonne fiche » ne lui suffit pas : un geste neuf, à dessiner |
+| ~~Changer à l'import un nom lu par l'IA~~ | codé le 21 décembre 2026, le crayon, avec l'adresse et le numéro (§741) |

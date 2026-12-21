@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import BoutonSupprimer from "@/components/atlas/BoutonSupprimer";
 import FeuilleSuppressionClients from "@/components/atlas/FeuilleSuppressionClients";
+import { oublierCetEcran } from "@/components/atlas/journal-navigateur";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import {
   adresseOuvrirLaPiece,
@@ -108,9 +109,13 @@ export default function PieceDuDossier({
     demarrer(async () => {
       const issue = await supprimerPieceImporteeAction(piece.id, avecLaFiche);
       if (!issue.ok) setRefus(issue.raison);
-      // Sa fiche partie, il n'y a plus rien ici : Vos clients, comme après
-      // « Supprimer ce client » (`SupprimerCeClient`).
-      else if (avecLaFiche) router.replace("/clients");
+      // Sa fiche partie, il n'y a plus rien ici : elle sort du journal, puis
+      // Vos clients, comme après « Supprimer ce client » (`SupprimerCeClient`) ;
+      // laissée au journal, la flèche de l'écran suivant y ramènerait.
+      else if (avecLaFiche) {
+        oublierCetEcran(window.location.pathname);
+        router.replace("/clients");
+      }
       // Réussie, la fiche se redessine sans la pièce (`declarerLEcriture`).
       else setConfirmation(false);
     });

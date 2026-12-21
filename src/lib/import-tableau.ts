@@ -538,8 +538,6 @@ export type Lecture = {
   doubles: number;
   /** Ni devis ni facture : un avoir, une ligne de total, un mot inconnu, une ligne de carnet d'adresses. */
   ignorees: number;
-  devis: number;
-  factures: number;
 };
 
 const borne = (t: string, n: number) => (t ? t.replace(/\s+/g, " ").trim().slice(0, n) : "") || null;
@@ -552,7 +550,7 @@ export function cleDeLaPiece(l: Pick<LigneLue, "genre" | "numero" | "nom" | "jou
 
 export function lireLignes(grille: readonly (readonly string[])[], reglages: Reglages): Lecture {
   const { colonnes, ordreDate } = reglages;
-  const lecture: Lecture = { lignes: [], doubles: 0, ignorees: 0, devis: 0, factures: 0 };
+  const lecture: Lecture = { lignes: [], doubles: 0, ignorees: 0 };
   const vues = new Set<string>();
   for (let rang = 1; rang < grille.length && rang <= LIGNES_MAX; rang++) {
     const ligne = grille[rang];
@@ -593,8 +591,6 @@ export function lireLignes(grille: readonly (readonly string[])[], reglages: Reg
     }
     vues.add(cle);
     lecture.lignes.push(lue);
-    if (genre === "devis") lecture.devis++;
-    else lecture.factures++;
   }
   return lecture;
 }

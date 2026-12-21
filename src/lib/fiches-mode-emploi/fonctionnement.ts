@@ -309,13 +309,13 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     // pouvoir modifier toute les infos nom adresse num ».
     geste:
       "Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom " +
-      "ouvre son nom, son adresse et son numéro : corrigez, puis « Valider ». Un nom tapé propose vos clients ; en " +
-      "toucher un range ses pièces sur sa fiche. « Ranger » ne range que ce qui reste : une pièce retirée est effacée.",
+      "ouvre son nom, son adresse et son numéro, une case par adresse lue : corrigez, puis « Valider ». Un nom tapé " +
+      "propose vos clients ; en toucher un range ses pièces sur sa fiche. Au-delà de trente clients, touchez « Et … " +
+      "autres clients » pour les voir. « Ranger » ne range que ce qui reste : une pièce retirée est effacée.",
     reserve:
-      "Réservé au patron. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ». " +
-      "Un nom écrit à deux adresses garde sa question : le crayon y change le nom et le numéro.",
+      "Réservé au patron. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ».",
     source: "src/app/clients/importer/ImporterTableau.tsx",
-    preuves: ['data-atlas="retirer-piece"', 'data-atlas="changer-client"', "Remettre", "Valider"],
+    preuves: ['data-atlas="retirer-piece"', 'data-atlas="changer-client"', 'data-atlas="montrer-les-autres"', 'data-atlas="corriger-adresse"', "Remettre", "Valider"],
     ailleurs: [
       { source: "src/lib/import-tableau.ts", preuves: ["export function lignesCorrigees"] },
       { source: "src/server/repositories/pieces-importees.ts", preuves: ["Une pièce retirée a changé pendant le rangement."] },

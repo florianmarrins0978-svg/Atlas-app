@@ -594,6 +594,27 @@ async function main() {
     assert.equal(await envoiEnCours(ctx), null, "l'import reprend un envoi qui n'a plus rien");
   });
 
+  await essai("deux retirées, la troisième sans nom reste : l'envoi n'attend plus qu'elle, et l'import la reprend", async () => {
+    await nettoyerBase();
+    _reinitialiserFabriqueLLM(iaDeSuite("{}"));
+    const ctx = await monter("Essai retrait partiel");
+    const envoi = await ouvert(ctx, "lot.zip", 3);
+    const { piece: martins } = await deposer(ctx, envoi.id, await pdfAvecTexte(FACTURE_MARTINS));
+    const { piece: lenoir } = await deposer(ctx, envoi.id, await pdfAvecTexte(DEVIS_LENOIR));
+    const { piece: tilleuls } = await deposer(ctx, envoi.id, await pdfAvecTexte(SANS_NOM));
+    await traiterPiecesEnAttente(ctx);
+    const r = await ranger(ctx, envoi.id, { corrections: { [martins!.id]: { retiree: true }, [lenoir!.id]: { retiree: true } } });
+    assert.equal(r.rangees, 0, "la pièce sans nom s'est rangée sans nom");
+    assert.deepEqual((await piecesLuesDeLEnvoi(ctx, envoi.id)).map((p) => p.id), [tilleuls!.id], "les retirées sont restées, ou la sans nom est partie");
+    const etat = await envoiEnCours(ctx);
+    assert.deepEqual(
+      etat && { attendues: etat.attendues, recues: etat.recues },
+      { attendues: 1, recues: 1 },
+      "l'envoi attend encore les pièces retirées : la bande lirait « 1 sur 3 », puis « Envoi interrompu »"
+    );
+    assert.equal(envoiAReprendre(etat), envoi.id, "l'import ne reprend plus la pièce restée");
+  });
+
   await essai("une pièce retirée déjà rangée entre-temps : rien ne part, tout s'annule", async () => {
     const { ctx, envoi, tilleuls } = await rangementPartiel("Essai retrait tardif");
     const martins = (await tousLesClients(ctx)).find((c) => c.nom === MARTINS_RANGE)!;

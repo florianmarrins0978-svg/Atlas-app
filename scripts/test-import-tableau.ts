@@ -199,8 +199,8 @@ cas("les lignes lues : un double compté une fois, la ligne sans nom gardée", (
   const l = lire();
   assert.equal(l.lignes.length, 10, "onze lignes, dont un double");
   assert.equal(l.doubles, 1);
-  assert.equal(l.devis, 4);
-  assert.equal(l.factures, 6);
+  assert.equal(l.lignes.filter((x) => x.genre === "devis").length, 4);
+  assert.equal(l.lignes.filter((x) => x.genre === "facture").length, 6);
   const lenoir = l.lignes[0];
   assert.deepEqual(
     [lenoir.genre, lenoir.numero, lenoir.objet, lenoir.jour, lenoir.montant, lenoir.nom, lenoir.adresse, lenoir.telephone],

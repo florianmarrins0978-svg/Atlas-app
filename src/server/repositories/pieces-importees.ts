@@ -158,24 +158,25 @@ export async function empreintesConnues(ctx: Ctx, empreintes: string[]): Promise
  */
 export async function fermerEnvoi(ctx: Ctx, id: string): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    // Rien d'arrivé du tout : l'envoi part, il n'y a rien à ranger.
-    const n = await partSiVide(tx, id);
-    if (n > 0) await tx.update(envoisPieces).set({ attendues: n }).where(eq(envoisPieces.id, id));
+    await reduireLEnvoi(tx, id);
   });
 }
 
 /**
- * Ce que l'envoi porte encore. **Vide, il part** : il n'a plus rien à ranger,
- * et la bande de Vos clients annoncerait « 0 sur 312 ». Trois chemins y
- * mènent : rien n'est arrivé (`fermerEnvoi`), un tableau annulé
- * (`annulerRangement`), ou tout ce qu'il portait retiré avant de ranger.
+ * **L'envoi n'attend plus que ce qu'il porte ; vide, il part.** Des pièces
+ * l'ont quitté sans être rangées : refusées en route (`fermerEnvoi`), lignes
+ * d'un tableau annulé (`annulerRangement`), pièces retirées avant de ranger
+ * (`rangerEnvoiSelonLePlan`). Vide, la bande de Vos clients annoncerait
+ * « 0 sur 312 » ; gardé avec son ancien compte, elle lisait « 1 sur 3 », puis
+ * « Envoi interrompu », et l'import ne le reprenait plus (`envoiAReprendre`).
  */
-async function partSiVide(tx: Tx, envoiId: string): Promise<number> {
+async function reduireLEnvoi(tx: Tx, envoiId: string): Promise<number> {
   const [{ n }] = await tx
     .select({ n: sql<number>`count(*)::int` })
     .from(piecesImportees)
     .where(eq(piecesImportees.envoiId, envoiId));
   if (n === 0) await tx.delete(envoisPieces).where(eq(envoisPieces.id, envoiId));
+  else await tx.update(envoisPieces).set({ attendues: n }).where(eq(envoisPieces.id, envoiId));
   return n;
 }
 
@@ -468,9 +469,9 @@ export async function rangerEnvoiSelonLePlan(
     // comme pour une pièce à ranger qui a changé.
     if (parties !== retirees.length) throw new Error("Une pièce retirée a changé pendant le rangement.");
     // Rien à ranger : rien ne s'écrit, et le rangement d'avant garde son
-    // « Annuler ». Tout retiré, l'envoi vide part.
+    // « Annuler ». Des pièces retirées : l'envoi n'attend plus qu'elles.
     if (!aPoser.some((c) => c.pieces.some((p) => idDuRang.has(p.rang)))) {
-      if (parties > 0) await partSiVide(tx, envoi.id);
+      if (parties > 0) await reduireLEnvoi(tx, envoi.id);
       return { rangees: 0, clientsCrees: 0, completees: 0, retirees: parties };
     }
     // Déjà rangé une fois : ce qui reste se range dans un envoi neuf, et
@@ -688,11 +689,11 @@ export async function annulerRangement(
         });
       }
     }
-    // Un envoi vidé (un tableau) part (`partSiVide`). Gardé, il n'attend que
-    // ce qu'il porte : un tableau qui avait emporté les restes d'un envoi de
-    // PDF n'attend plus ses propres lignes, parties.
-    const restent = await partSiVide(tx, envoiId);
-    if (restent > 0) await tx.update(envoisPieces).set({ clientsCrees: [], casesCompletees: [], rangeLe: null, attendues: restent }).where(eq(envoisPieces.id, envoiId));
+    // Un envoi vidé (un tableau) part. Gardé, il n'attend que ce qu'il porte
+    // (`reduireLEnvoi`) : un tableau qui avait emporté les restes d'un envoi
+    // de PDF n'attend plus ses propres lignes, parties.
+    const restent = await reduireLEnvoi(tx, envoiId);
+    if (restent > 0) await tx.update(envoisPieces).set({ clientsCrees: [], casesCompletees: [], rangeLe: null }).where(eq(envoisPieces.id, envoiId));
     return { ok: true };
   });
 }

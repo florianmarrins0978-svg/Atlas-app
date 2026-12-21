@@ -43,4 +43,4 @@ Rien : une planche ne touche pas `src/`, et aucun script de planche n'existait p
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- Lui : les trois gestes, leur place, leurs mots. Puis le code, sur la branche du lot « Supprimer une pièce importée », dans la même batterie (`TODO.md`, « CORRIGER UN IMPORT »).
+- ~~Lui : les trois gestes, leur place, leurs mots.~~ Tranché le 21 décembre 2026 (*« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir modifier toute les infos nom adresse num etc »*) ; codé sur la branche du lot « Supprimer une pièce importée », dans la même batterie (`docs/lot-corriger-un-import.md`).
