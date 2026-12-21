@@ -38,7 +38,7 @@ function ceQuiPart(photo: PhotoDuTicket) {
 }
 
 function Prise() {
-  const prise = usePriseDuTicket(ceQuiPart);
+  const prise = usePriseDuTicket(ceQuiPart, "ticket");
   const { ouvrir } = prise;
   useEffect(() => {
     const scanner = document.querySelector<HTMLElement>("[data-scan-auto]")!;

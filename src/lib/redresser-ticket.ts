@@ -542,18 +542,17 @@ export function redresser(img: ImageRvba, coins: Coins, coteMax = COTE_GARDE): T
   return { image: { data: commeUnScan(gris, W, H), largeur: W, hauteur: H }, nettete: nettete(gris, W, H), largeur: Math.round(largeur) };
 }
 
+/** Ce que la photo ne pourra jamais donner : un texte flou, ou un papier trop loin pour se lire. */
+export type AvisSurLaPhoto = "floue" | "loin";
+
 /**
  * Ce que la photo ne pourra jamais donner, dit avant de la garder. Le geste
- * juste est de la reprendre, ticket en main.
+ * juste est de la reprendre, papier en main. La règle dit QUOI ; la feuille
+ * le dit avec les mots du papier, un ticket ou une facture
+ * (`PriseDuTicket.tsx`).
  */
-export function avisSurLaPhoto(m: { nettete: number; largeur: number }): string | null {
-  if (m.nettete < SEUIL_NETTETE) return "Photo floue : le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumière.";
-  if (m.largeur < LARGEUR_MIN) return "Le ticket est petit dans la photo : approchez le téléphone, ou prenez un long ticket en deux fois.";
+export function avisSurLaPhoto(m: { nettete: number; largeur: number }): AvisSurLaPhoto | null {
+  if (m.nettete < SEUIL_NETTETE) return "floue";
+  if (m.largeur < LARGEUR_MIN) return "loin";
   return null;
-}
-
-/** Trouver puis redresser ; `null` quand le ticket ne se trouve pas avec assurance. */
-export function nettoyerTicket(img: ImageRvba, coteMax = COTE_GARDE): TicketRedresse | null {
-  const trouve = trouverLeTicket(img);
-  return trouve?.sur ? redresser(img, trouve.coins, coteMax) : null;
 }

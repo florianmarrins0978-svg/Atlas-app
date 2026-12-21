@@ -87,7 +87,7 @@ export default function AchatsTva({
   // montré avant de partir, les coins au doigt quand le téléphone doute, une
   // photo floue reprise tout de suite (ses choix des 29 novembre et 21
   // décembre 2026, `PriseDuTicket.tsx`).
-  const priseDuTicket = usePriseDuTicket((photo) => void envoyer(photo));
+  const priseDuTicket = usePriseDuTicket((photo) => void envoyer(photo), "ticket");
 
   async function envoyer(photo: PhotoDuTicket) {
     setEnCours(true);

@@ -38878,6 +38878,8 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
 
+**Révisé le 21 décembre 2026 (§744)** : la facture faite hors de Cause passe désormais par ces feuilles, sous ses mots ; `photoRedresseeOuEntiere` est supprimée.
+
 **Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
 
 ## §622 : Les espèces passent par la caisse du FEC, et la caisse ne passe jamais sous zéro
@@ -43227,3 +43229,20 @@ l'image filmée, et l'exemple filmé quand l'appareil n'a pas de caméra
 (`NotFoundError`) ; un refus reste un refus. Toute retouche de la prise se voit
 dans la planche à la composition suivante, et `jouer.mts` la rejoue sur trois
 appareils (un téléphone, un ordinateur sans caméra, une caméra refusée).
+
+**La facture faite hors de Cause passe par la même prise** (sa réponse du 21
+décembre 2026 à *« la montrer aussi quand le téléphone est sûr ? »* : *« 1
+oui »*). La carte du relevé (`CarteARegarder.tsx`) tient deux prises : celle du
+ticket, et `usePriseDuTicket(deposer, "facture")`, dont les boutons ouvrent le
+menu du téléphone directement (`choisir`), comme avant. Les feuilles sont les
+mêmes, seuls leurs mots changent (`MOTS` : « La facture gardée », « Garder
+cette facture », « Facture trop loin ») ; la facture part en une seule pièce, la
+facture gardée ou la photo entière. Ont disparu avec elle : son champ caché et
+sa `ref`, `photoRedresseeOuEntiere` (`nettoyer-photo.ts`) et `nettoyerTicket`
+(`redresser-ticket.ts`), qui n'avaient plus d'autre appelant. **L'avis sur la
+photo est une valeur, plus une phrase** : `avisSurLaPhoto` rend `"floue"` ou
+`"loin"` (`AvisSurLaPhoto`), et seule la feuille en fait des mots, ceux du
+papier ; la prise ne reconnaît plus un avis au texte de sa phrase. Éprouvé par
+`test-scan-automatique-e2e.ts` (cinquième cas, par « Choisir la facture » d'un
+virement reçu ; rouge quand la feuille de la facture parle de ticket) et
+`test-prix-negatif-partout-e2e.ts`, qui passe désormais la facture gardée.

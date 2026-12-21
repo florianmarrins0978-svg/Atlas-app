@@ -107,6 +107,11 @@
 <td>trois fiches du mode d'emploi (<code>facture.ts:603</code>, <code>comptable.ts:52</code> et <code>:472</code>), prouvées contre <code>PriseDuTicket.tsx</code> par <code>test-mode-emploi</code></td>
 </tr>
 <tr>
+<td>La facture faite hors de Cause, jointe à un virement : montrée aussi quand le téléphone est sûr (ton « 1 oui »)</td>
+<td>fait, joué, et regardé</td>
+<td><code>usePriseDuTicket(deposer, "facture")</code> dans <code>CarteARegarder.tsx</code> ; les mots de la facture (<code>MOTS</code>, <code>PriseDuTicket.tsx</code>) ; <code>test-scan-automatique-e2e</code> (5) ; l'écran ouvert : la carte d'un virement reçu, « La facture gardée », ses coins</td>
+</tr>
+<tr>
 <td>La planche montre l'appli</td>
 <td>fait, rejouée</td>
 <td>elle monte le vrai crochet (<code>appli/scripts/ticket-scan-automatique/planche.tsx</code>) ; <code>jouer.mts</code> : 23 constats sur trois appareils</td>
@@ -121,6 +126,8 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa réponse du 21 décembre 2026 aux trois prémisses corrigées, et à la question restée ouverte sur la planche :</p>
 <blockquote>1ok 2 ok mais si le scan la pris correctement il faut pas qu'il ce dégrade volontairement pour que lon corrige au doigt 3 ok  Quand le tel est sur de lui je veux qu'il ouvre quand même et si ça va à l'utilisateur il valide et ça part</blockquote>
+<p>Puis, à la question de la revue (la facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?) :</p>
+<blockquote>1 oui 2 mon oui ou non sur quoi ?</blockquote>
 <p>Avant, le 21 décembre : <em>« Alors ouais, il faut que quand je clique sur le scan, on me propose les choses comme avant et en plus scan automatique. Comme ça je choisis par exemple hop, scan automatique, ça scanne. Et ensuite il faut aussi comme avant pouvoir régler les pointes pour ne prendre que le ticket et pouvoir supprimer par exemple mon doigt. »</em> Et sa règle, pendant le lot du 20 : <em>« je ne veux pas de rustine, pas de doublon et vérification en base réel à la fin »</em>.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -157,7 +164,22 @@
 <tr>
 <td>fichiers qui emploient la prise du ticket</td>
 <td><code>grep -rln "usePriseDuTicket" src</code></td>
-<td>3 : la prise, Ma TVA, la carte du Check up</td>
+<td>3 : la prise, Ma TVA, la carte du Check up (deux prises : le ticket et la facture)</td>
+</tr>
+<tr>
+<td>ce qui vise le champ de la facture faite hors de Cause</td>
+<td><code>grep -rln "fichier-facture-hors-atlas" src scripts appli/scripts</code></td>
+<td>2 : la prise (<code>MOTS</code>), <code>test-prix-negatif-partout-e2e</code></td>
+</tr>
+<tr>
+<td>ce qui lit l'avis sur la photo</td>
+<td><code>grep -rln "avisSurLaPhoto|AvisSurLaPhoto" src scripts appli/scripts</code></td>
+<td>5 : la règle, son test, la prise, <code>nettoyer-photo.ts</code>, un commentaire du viseur</td>
+</tr>
+<tr>
+<td>ce qui appelait les deux fonctions supprimées</td>
+<td><code>grep -rn "photoRedresseeOuEntiere|nettoyerTicket" src scripts appli/scripts | wc -l</code></td>
+<td>0</td>
 </tr>
 <tr>
 <td>suites navigateur des écrans atteints</td>
@@ -197,8 +219,8 @@
 <tr>
 <td>Sûr de lui, le téléphone montre « Le ticket gardé » au lieu d'envoyer</td>
 <td><code>grep -rln "photoDeTicket|filmDuTicket" scripts appli/scripts | grep -v _photo</code> : 5 donnent une photo ou un film à l'appli</td>
-<td>les quatre qui passent par la prise : <code>test-coins-du-ticket-e2e</code>, <code>test-photo-du-check-up-e2e</code>, <code>test-scan-automatique-e2e</code>, <code>jouer.mts</code> (la cinquième, <code>test-prix-negatif-partout-e2e</code>, passe par la facture faite hors de Cause, <code>photoRedresseeOuEntiere</code>, inchangée)</td>
-<td>les quatre, verts ; contre-épreuve : le retour à l'envoi direct fait rougir <code>test-coins-du-ticket-e2e</code> (3) et <code>test-scan-automatique-e2e</code> (1)</td>
+<td>les quatre qui passent par la prise : <code>test-coins-du-ticket-e2e</code>, <code>test-photo-du-check-up-e2e</code>, <code>test-scan-automatique-e2e</code>, <code>jouer.mts</code> (la cinquième, <code>test-prix-negatif-partout-e2e</code>, passe par la facture faite hors de Cause, qui passe désormais par la prise : elle touche « Continuer »)</td>
+<td>les cinq, verts ; contre-épreuve : le retour à l'envoi direct fait rougir <code>test-coins-du-ticket-e2e</code> (3) et <code>test-scan-automatique-e2e</code> (1)</td>
 </tr>
 <tr>
 <td>L'aiguillage sort du crochet : <code>aiguillerLaPhoto</code> (<code>nettoyer-photo.ts:128</code>) ; <code>lirePhotoDuTicket</code> n'est plus exporté (<code>:60</code>)</td>
@@ -243,6 +265,18 @@
 <td><code>test-scan-automatique-e2e</code> 4 sur 4, <code>jouer.mts</code> 23 sur 23 ; les planches : <code>test-planche-figee-barre</code>, vert ; leur <code>lancer()</code> reste le même appel</td>
 </tr>
 <tr>
+<td>La facture faite hors de Cause passe par la prise (<code>usePriseDuTicket(deposer, "facture")</code>, <code>choisir</code>) ; son champ et sa <code>ref</code> partent de la carte</td>
+<td><code>grep -rn "\.current?.click()" src/app/termines</code> : 2, le bilan du comptable (<code>MesDossiers.tsx:260</code> et <code>:264</code>, « Photographier les pages », « Choisir le PDF reçu ») ; laissé hors de la prise : plusieurs pages à la fois, que la prise ne sait pas prendre, et hors de ta demande</td>
+<td>la carte (<code>Releve.tsx:193</code>, <code>MesDossiers.tsx:443</code>, <code>DossierEnCours.tsx:288</code>) ; <code>test-prix-negatif-partout-e2e</code> (deux cas) ; la fiche <code>comptable-entree-client</code>, dont le geste ne change pas</td>
+<td><code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode,test-prix-negatif-partout,test-pour-mon-comptable"</code> : 6 sur 6, 56 contrôles ; <code>test-mode-emploi</code> vert</td>
+</tr>
+<tr>
+<td>L'avis sur la photo devient une valeur (<code>"floue"</code>, <code>"loin"</code>) ; la feuille en fait les mots du papier</td>
+<td><code>grep -rn "startsWith(\"Photo floue\")|Le ticket est petit dans la photo" src scripts</code> : 0</td>
+<td><code>grep -rln "avisSurLaPhoto|AvisSurLaPhoto" src scripts appli/scripts</code> : 5</td>
+<td><code>npx tsx scripts/test-redresser-ticket.ts</code> : 10 sur 10 ; <code>test-coins-du-ticket-e2e</code> (le flou) et <code>test-scan-automatique-e2e</code> (2, « Photo floue ») verts ; les phrases du ticket restent mot pour mot</td>
+</tr>
+<tr>
 <td>Trois fiches de l'assistant</td>
 <td><code>grep -rn "prenez la photo ou choisissez-la" src/lib/fiches-mode-emploi</code> : 1, la photo d'un chantier (<code>planning.ts:587</code>), sans lien avec le ticket</td>
 <td>l'assistant (<code>test-mode-emploi</code> les prouve contre leurs fichiers)</td>
@@ -261,6 +295,8 @@
 <li>L'export de <code>lirePhotoDuTicket</code>, que plus rien n'employait hors de son fichier.</li>
 <li>Le calcul <code>Math.hypot</code> écrit à la main dans l'enveloppe de <code>redresser</code> : <code>ecartEntre</code> (<code>redresser-ticket.ts:277</code>).</li>
 <li>Les films de la fausse caméra laissés dans <code>/tmp</code> : un dossier temporaire, supprimé à la fin (<code>test-scan-automatique-e2e.ts:92-96</code>).</li>
+<li>Pour la facture faite hors de Cause : son champ de fichier caché et sa <code>ref</code> (<code>fichierHorsAtlas</code>, <code>CarteARegarder.tsx</code>), <code>photoRedresseeOuEntiere</code> (<code>nettoyer-photo.ts</code>), et <code>nettoyerTicket</code> (<code>redresser-ticket.ts</code>), qui n'avait plus d'autre appelant.</li>
+<li>La lecture d'un avis au texte de sa phrase (<code>startsWith("Photo floue")</code>, les deux <code>replace</code> et <code>enCapitale</code> dans <code>PriseDuTicket.tsx</code>) : l'avis est une valeur, la feuille dit les mots.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -269,11 +305,11 @@
 <li><strong>Le viseur se referme quand le téléphone est mis de côté</strong>, au lieu de rallumer la caméra au retour : sur iPhone, la caméra coupée en arrière plan laisse un viseur noir. Rouvrir coûte un appui.</li>
 <li><strong>« Plus près » mesure comme une photo</strong> : le plus long des bords du haut et du bas (<code>largeurSurSesCoins</code>), là où la planche prenait le plus court. Le viseur ne se déclenche donc que sur ce que la photo acceptera.</li>
 <li><strong>Pas de lampe, pas de rafale</strong> : non demandées.</li>
-<li><strong>La facture faite hors de Cause</strong> jointe à un virement (<code>photoRedresseeOuEntiere</code>, <code>nettoyer-photo.ts:145</code>) part encore sans rien montrer quand le téléphone est sûr. Sa demande parle du scan des tickets ; la question lui est posée (plus bas).</li>
+<li><strong>La facture faite hors de Cause</strong> (ton « 1 oui ») prend la même prise, mais ses boutons ouvrent le menu du téléphone directement (<code>choisir</code>), sans la feuille « Scan automatique » : la question portait sur la montrer quand le téléphone est sûr, pas sur un scan des factures. Le viseur est réglé sur un ticket ; l'étendre à la facture se demande.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Jouée une fois (le skill <code>revue-des-oublis</code>), le lot écrit, la demande, les inventaires et « ce que chaque modification peut casser ailleurs » rédigés. Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une écartée avec sa raison, une posée à lui.</p>
+<p>Jouée une fois (le skill <code>revue-des-oublis</code>), le lot écrit, la demande, les inventaires et « ce que chaque modification peut casser ailleurs » rédigés. Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une écartée avec sa raison, une posée à lui puis faite sur sa réponse.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
@@ -337,7 +373,7 @@
 <tr>
 <td><code>git grep -n "photoRedresseeOuEntiere" -- src</code></td>
 <td>12. la facture faite hors de Cause part encore sans rien montrer quand le téléphone est sûr</td>
-<td>écarté de ce lot, posé à lui : sa demande parle du scan des tickets. Ligne dans <code>TODO.md</code> et plus bas</td>
+<td>posée à lui, puis faite sur son « 1 oui » : la facture passe par la prise, « La facture gardée » (<code>CarteARegarder.tsx</code>, <code>MOTS</code> de <code>PriseDuTicket.tsx</code>) ; <code>test-scan-automatique-e2e</code> (5) vert, et rouge quand la feuille de la facture dit « Le ticket gardé » (essai fait, fichier rendu, <code>cmp</code>)</td>
 </tr>
 <tr>
 <td><code>grep -rln "ticket-scan-automatique.html" scripts appli/scripts</code></td>
@@ -405,12 +441,24 @@
 <td>tous verts</td>
 </tr>
 <tr>
+<td>après la facture faite hors de Cause : <code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode,test-prix-negatif-partout,test-pour-mon-comptable"</code></td>
+<td>6 suites sur 6, 56 contrôles (5, 5, 4, 6, 22, 14)</td>
+</tr>
+<tr>
+<td>le même, la feuille de la facture qui dit « Le ticket gardé »</td>
+<td>rouge : « la feuille ne dit pas « La facture gardée » » ; fichier rendu à l'identique (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>après la facture : les 13 suites sans navigateur du ticket et les 16 gardes ci-dessus, <code>garde-doublons.mjs</code>, <code>garde-tirets.mjs</code>, <code>test-aucun-tiret</code></td>
+<td>29 sur 29 ; les trois autres, verts</td>
+</tr>
+<tr>
 <td><code>npx tsx appli/scripts/ticket-scan-automatique/jouer.mts</code></td>
-<td>23 sur 23, deux fois ; rouge sans l'exemple filmé</td>
+<td>23 sur 23, deux fois ; rouge sans l'exemple filmé ; 23 sur 23 encore, la planche recomposée sur la prise de la facture</td>
 </tr>
 <tr>
 <td>écrans regardés</td>
-<td>Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. Pas regardés : la charte Nuit, <code>/termines/comptable/dossiers</code></td>
+<td>Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. La carte d'un virement reçu : « Une facture faite hors de Cause », puis « La facture gardée » et ses coins. Pas regardés : la charte Nuit, <code>/termines/comptable/dossiers</code></td>
 </tr>
 <tr>
 <td><code>npm run verifier:avant-livraison</code> (niveau 3)</td>
@@ -442,8 +490,8 @@
 <td>lui : « oui » ou « non » à la correction</td>
 </tr>
 <tr>
-<td>La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?</td>
-<td>lui</td>
+<td>~~La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?~~</td>
+<td>tranché par lui le 21 décembre (« 1 oui ») : fait</td>
 </tr>
 </tbody></table></div>
 </main>

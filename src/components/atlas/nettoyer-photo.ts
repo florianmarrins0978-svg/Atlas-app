@@ -1,4 +1,4 @@
-import { avisSurLaPhoto, nettoyerTicket, redresser, trouverLeTicket, type Coins, type ImageRvba, type TicketTrouve } from "@/lib/redresser-ticket";
+import { avisSurLaPhoto, redresser, trouverLeTicket, type AvisSurLaPhoto, type Coins, type ImageRvba, type TicketTrouve } from "@/lib/redresser-ticket";
 import { estUnPdf } from "@/lib/type-de-fichier";
 
 /** La photo d'origine part réduite : 1 600 pixels suffisent à la garder comme pièce, sans peser un mégaoctet. */
@@ -90,7 +90,7 @@ async function lirePhotoDuTicket(fichier: File): Promise<PhotoLue> {
  * téléphone dit de la photo (floue, ticket trop loin). Les coins sont ceux que
  * la règle a trouvés, ou ceux qu'il a posés du doigt.
  */
-export async function ticketSurSesCoins(lue: PhotoLue, coins: Coins): Promise<{ nette: File | null; avis: string | null; apercu: HTMLCanvasElement | null }> {
+export async function ticketSurSesCoins(lue: PhotoLue, coins: Coins): Promise<{ nette: File | null; avis: AvisSurLaPhoto | null; apercu: HTMLCanvasElement | null }> {
   if (!lue.image) return { nette: null, avis: null, apercu: null };
   const r = redresser(lue.image, coins);
   const apercu = versToile(r.image);
@@ -118,7 +118,7 @@ function coinsParDefaut(l: number, h: number): Coins {
 export type PhotoAiguillee =
   | { e: "telle-quelle"; photo: PhotoDuTicket }
   | { e: "sure"; lue: PhotoLue; coins: Coins; apercu: HTMLCanvasElement | null; nette: File | null }
-  | { e: "floue"; lue: PhotoLue; coins: Coins; nette: File | null; avis: string }
+  | { e: "floue"; lue: PhotoLue; coins: Coins; nette: File | null; avis: AvisSurLaPhoto }
   | { e: "doute"; lue: PhotoLue; coins: Coins };
 
 /**
@@ -137,15 +137,3 @@ export async function aiguillerLaPhoto(fichier: File): Promise<PhotoAiguillee> {
   return n.avis ? { e: "floue", lue, coins, nette: n.nette, avis: n.avis } : { e: "sure", lue, coins, apercu: n.apercu, nette: n.nette };
 }
 
-/**
- * Une photo de facture, sans feuille ni question : redressée quand le téléphone
- * la trouve avec assurance, entière sinon. Une seule pièce part, comme avant
- * (la facture faite hors de Cause jointe à un virement).
- */
-export async function photoRedresseeOuEntiere(fichier: File): Promise<File> {
-  const lue = await lirePhotoDuTicket(fichier);
-  if (!lue.image) return lue.originale;
-  const propre = nettoyerTicket(lue.image);
-  const t = propre ? versToile(propre.image) : null;
-  return (t && (await enJpeg(t, `${lue.nom.replace(/\.[^.]+$/, "")}-net`))) ?? lue.originale;
-}

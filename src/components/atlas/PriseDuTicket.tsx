@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors, font, voile } from "@/lib/design-tokens";
-import type { Coins, Point } from "@/lib/redresser-ticket";
+import type { AvisSurLaPhoto, Coins, Point } from "@/lib/redresser-ticket";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { aiguillerLaPhoto, ticketSurSesCoins, type PhotoAiguillee, type PhotoDuTicket, type PhotoLue } from "./nettoyer-photo";
 import ViseurDuTicket from "./ViseurDuTicket";
-import { enCapitale } from "@/lib/capitale";
 
 /**
  * LA PRISE D'UN TICKET : ses choix du 29 novembre 2026 sur sa planche
@@ -32,6 +31,11 @@ import { enCapitale } from "@/lib/capitale";
  *     « Reprendre la photo » : c'est le seul moment où le ticket est encore en
  *     main. La feuille de l'achat ne le dit plus.
  *
+ * La facture faite hors de Cause, jointe à une ligne du relevé, passe par la
+ * même prise depuis le 21 décembre 2026 (sa réponse « 1 oui » : sûr de lui, le
+ * téléphone la montre aussi) : mêmes feuilles, ses mots à elle, et le menu du
+ * téléphone directement (`choisir`), comme avant.
+ *
  * Le calcul est `src/lib/redresser-ticket.ts`, le même que la planche : tout se
  * fait dans le téléphone, aucun jeton d'IA.
  */
@@ -39,18 +43,46 @@ import { enCapitale } from "@/lib/capitale";
 type Etape =
   | { e: "choix" }
   | { e: "coins"; lue: PhotoLue; coins: Coins }
-  | { e: "garde"; lue: PhotoLue; coins: Coins; apercu: HTMLCanvasElement | null; nette: File | null; avis: string | null }
-  | { e: "floue"; lue: PhotoLue; coins: Coins | null; nette: File | null; avis: string };
+  | { e: "garde"; lue: PhotoLue; coins: Coins; apercu: HTMLCanvasElement | null; nette: File | null; avis: AvisSurLaPhoto | null }
+  | { e: "floue"; lue: PhotoLue; coins: Coins | null; nette: File | null; avis: AvisSurLaPhoto };
 
 const NOMS = ["haut gauche", "haut droit", "bas droit", "bas gauche"];
 
+/** Le papier que la prise photographie. */
+export type Papier = "ticket" | "facture";
+
+/** Les mots de chaque papier : la feuille est la même, seul son nom change. */
+const MOTS: Record<Papier, { garde: string; garder: string; coins: string; loin: string; approcher: string; entree: string }> = {
+  ticket: {
+    garde: "Le ticket gardé",
+    garder: "Garder ce ticket",
+    coins: "du ticket",
+    loin: "Ticket trop loin",
+    approcher: "Approchez le téléphone, ou prenez un long ticket en deux fois.",
+    entree: "photo-du-ticket-entree",
+  },
+  facture: {
+    garde: "La facture gardée",
+    garder: "Garder cette facture",
+    coins: "de la facture",
+    loin: "Facture trop loin",
+    approcher: "Approchez le téléphone.",
+    entree: "fichier-facture-hors-atlas",
+  },
+};
+
 /**
- * `ouvrir()` propose le choix, depuis l'appui même : un navigateur n'ouvre le
- * menu du téléphone qu'au doigt. `envoyer` reçoit ce qui part au serveur ;
- * rien ne part quand il ferme une feuille ou reprend la photo. `lit` : la photo
- * choisie est en train d'être lue, avant toute feuille.
+ * `ouvrir()` propose le choix, `choisir()` ouvre directement le menu du
+ * téléphone ; tous deux depuis l'appui même : un navigateur n'ouvre ce menu
+ * qu'au doigt. `envoyer` reçoit ce qui part au serveur ; rien ne part quand il
+ * ferme une feuille ou reprend la photo. `lit` : la photo choisie est en train
+ * d'être lue, avant toute feuille.
  */
-export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouvrir: () => void; lit: boolean; feuille: React.ReactNode } {
+export function usePriseDuTicket(
+  envoyer: (photo: PhotoDuTicket) => void,
+  papier: Papier
+): { ouvrir: () => void; choisir: () => void; lit: boolean; feuille: React.ReactNode } {
+  const mots = MOTS[papier];
   const [etape, setEtape] = useState<Etape | null>(null);
   const [viseur, setViseur] = useState(false);
   const [lit, setLit] = useState(false);
@@ -115,7 +147,7 @@ export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouv
         type="file"
         accept={ACCEPT_PHOTOS_OU_PDF}
         className="hidden"
-        data-atlas="photo-du-ticket-entree"
+        data-atlas={mots.entree}
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
@@ -166,12 +198,12 @@ export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouv
               Les quatre coins
             </h2>
             <p className="mt-1 text-[15.5px] leading-[1.4]" style={{ color: colors.ink }}>
-              Posez chaque rond sur un coin du ticket.
+              Posez chaque rond sur un coin {mots.coins}.
             </p>
-            <CoinsAuDoigt lue={etape.lue} coins={etape.coins} poser={(coins) => setEtape({ ...etape, coins })} />
+            <CoinsAuDoigt lue={etape.lue} coins={etape.coins} poser={(coins) => setEtape({ ...etape, coins })} papier={mots.coins} />
             <div className="mt-4 grid gap-1">
               <PrimaryButton pleineLargeur onClick={() => void garder(etape.lue, etape.coins)} repere="garder-ce-ticket">
-                Garder ce ticket
+                {mots.garder}
               </PrimaryButton>
               <button type="button" onClick={() => finir({ originale: etape.lue.originale, nette: null })} className="min-h-[48px] text-[16px] font-medium" style={{ color: colors.ink }} data-atlas="garder-la-photo-entiere">
                 Garder la photo entière
@@ -195,7 +227,7 @@ export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouv
         {etape?.e === "garde" && (
           <div data-atlas="feuille-ticket-garde">
             <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-              Le ticket gardé
+              {mots.garde}
             </h2>
             <Apercu toile={etape.apercu} />
             <div className="mt-4 grid gap-1">
@@ -216,10 +248,10 @@ export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouv
         {etape?.e === "floue" && (
           <div data-atlas="feuille-photo-floue">
             <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-              {etape.avis.startsWith("Photo floue") ? "Photo floue" : "Ticket trop loin"}
+              {etape.avis === "floue" ? "Photo floue" : mots.loin}
             </h2>
             <p className="mt-2 rounded-[14px] px-3.5 py-2.5 text-[15px] leading-[1.4]" style={{ backgroundColor: colors.carteAmbreFond, color: colors.carteAmbreTexte }} role="status">
-              {enCapitale(etape.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, ""))}
+              {etape.avis === "floue" ? "Le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumière." : mots.approcher}
             </p>
             <Apercu toile={etape.lue.toile} />
             <div className="mt-4 grid gap-1">
@@ -243,7 +275,7 @@ export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouv
     </>
   );
 
-  return { ouvrir: () => setEtape({ e: "choix" }), lit, feuille };
+  return { ouvrir: () => setEtape({ e: "choix" }), choisir: photoOuFichier, lit, feuille };
 }
 
 /** Une image prête, montrée à la largeur de la feuille, sans dépasser la moitié de l'écran. */
@@ -269,7 +301,7 @@ function Apercu({ toile }: { toile: HTMLCanvasElement | null }) {
  * photo lue ; l'écran les montre à sa taille. La zone qu'on touche est deux
  * fois plus large que le rond qu'on voit : 44 points au moins sous le doigt.
  */
-function CoinsAuDoigt({ lue, coins, poser }: { lue: PhotoLue; coins: Coins; poser: (c: Coins) => void }) {
+function CoinsAuDoigt({ lue, coins, poser, papier }: { lue: PhotoLue; coins: Coins; poser: (c: Coins) => void; papier: string }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const loupe = useRef<HTMLCanvasElement>(null);
   const [tenu, setTenu] = useState<number>(-1);
@@ -336,7 +368,7 @@ function CoinsAuDoigt({ lue, coins, poser }: { lue: PhotoLue; coins: Coins; pose
         viewBox={`0 0 ${taille.l} ${taille.h}`}
         preserveAspectRatio="xMidYMid meet"
         style={{ overflow: "visible" }}
-        aria-label="Les quatre coins du ticket, à poser du doigt"
+        aria-label={`Les quatre coins ${papier}, à poser du doigt`}
         onPointerMove={(e) => {
           if (tenu < 0) return;
           deplacer(tenu, versPhoto(e));

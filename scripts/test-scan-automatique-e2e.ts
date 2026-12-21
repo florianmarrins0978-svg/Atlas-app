@@ -7,7 +7,7 @@ import type { Browser, Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
-import { HAUTEUR_TICKET, LARGEUR_TICKET, filmDuTicket, optionsDeLaFausseCamera } from "./_photo-de-ticket";
+import { HAUTEUR_TICKET, LARGEUR_TICKET, filmDuTicket, optionsDeLaFausseCamera, photoDeTicket } from "./_photo-de-ticket";
 import { jourIso } from "../src/lib/jour";
 
 /**
@@ -30,7 +30,10 @@ import { jourIso } from "../src/lib/jour";
  *   3. pas de caméra (refusée ou absente) : le viseur le dit et propose
  *      « Photo ou fichier » ;
  *   4. depuis une ligne du relevé (Check up, `CarteARegarder.tsx`), la même
- *      prise : le ticket scanné rejoint SA ligne.
+ *      prise : le ticket scanné rejoint SA ligne ;
+ *   5. la facture faite hors de Cause, jointe à un virement reçu (sa réponse
+ *      « 1 oui » du 21 décembre 2026) : sûr de lui, le téléphone la montre
+ *      aussi, sous SES mots (« La facture gardée »), et elle part au Continuer.
  *
  * **Pas joué ici : son iPhone** (la caméra d'un vrai téléphone, sa finesse,
  * l'icône de l'écran d'accueil). La lecture par l'IA non plus (aucune clé sur
@@ -205,6 +208,31 @@ async function jouer(navigateurs: Browser[], films: string) {
     }
     assert.equal(lien?.justification, "ticket", "le ticket scanné n'a pas rejoint sa ligne");
     assert.ok(lien?.photo_nette_cle, "le ticket scanné n'a pas son ticket nettoyé");
+  });
+
+  await test("la facture faite hors de Cause : sûr de lui, le téléphone la montre (« La facture gardée »), puis elle part", async () => {
+    const { rows } = await pool.query(
+      `SELECT m.entreprise_id AS entreprise FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
+    );
+    assert.ok(rows[0], "le compte de démonstration est absent : la base n'est pas amorcée");
+    await pool.query(
+      `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle) VALUES ($1, $2, $3, 52.40, 'entree', 'VIR CLIENT SCAN FACTURE')`,
+      [rows[0].entreprise, `${MARQUE}-FACTURE`, jourIso(new Date())]
+    );
+    const b = await navigateur(null);
+    navigateurs.push(b);
+    const page = await maTva(b);
+    await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+    const carte = page.locator('[data-atlas="ligne-a-regarder"]', { hasText: "VIR CLIENT SCAN FACTURE" });
+    await carte.locator('[data-atlas="choisir-la-facture"]').click();
+    const [menu] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), carte.locator('[data-atlas="facture-hors-atlas"]').click()]);
+    await menu.setFiles({ name: "facture.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    const garde = page.locator('[data-atlas="feuille-ticket-garde"]');
+    await garde.waitFor({ timeout: 20_000 });
+    assert.equal(await garde.getByText("La facture gardée", { exact: true }).count(), 1, "la feuille ne dit pas « La facture gardée »");
+    assert.equal(await garde.getByText("Le ticket gardé", { exact: true }).count(), 0, "la facture est appelée ticket");
+    await page.click('[data-atlas="continuer-le-ticket"]');
+    await carte.locator('[data-atlas="total-facture-hors-atlas"]').waitFor({ timeout: 30_000 });
   });
 }
 
