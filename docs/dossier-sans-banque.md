@@ -107,7 +107,7 @@ factures d'avant payées pendant le dossier, avec le jour de leur règlement.
 
 | quoi | qui le tranche |
 |---|---|
-| un achat payé en espèces que la caisse ne couvre pas bloque l'arrêt, et aucun écran ne le débloque ; proposé : l'apport du dirigeant (108 en entreprise individuelle, 455 en société) | lui, puis sa comptable |
+| un achat payé en espèces que la caisse ne couvre pas bloque l'arrêt et « Voir le dossier », et aucun écran ne le débloque ; proposé : l'apport du dirigeant (108 en entreprise individuelle, 455 en société) | lui, puis sa comptable |
 | le compte de chaque moyen d'un achat payé : chèque émis, virement et carte au 512 le jour de l'achat | sa comptable |
 | « Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs, qui n'entrent encore que par une ligne de banque | lui, sur une planche |
 | la batterie, et les 27 suites navigateur des écrans touchés | son « oui » |

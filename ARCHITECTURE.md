@@ -37274,7 +37274,7 @@ La racine n'était dans aucun écran : `--atlas-largeur` valait 64rem (1024 px) 
 | l'année commence au 1ᵉʳ janvier, ou au premier jour que la banque a donné s'il est plus tard (`debutCouvert`, `premierJourDuReleve`), et la case le dit | avant ce jour, rien n'est connu : compter depuis le 1ᵉʳ janvier serait inventer |
 | la vue de l'année ne porte aucun état « sans ticket » | seul le dossier se justifie et part au comptable |
 | une seule lecture de ligne et une seule mise en période pour les deux vues (`enLigneDuDossier`, `enPeriode`) | deux façons de compter finiraient par diverger (`CLAUDE.md` §3) |
-| l'outil `LireReleve` prend les mêmes lignes et les mêmes règles que l'écran (`lignesDuReleve`, `totauxDuReleve`, `totalSigne`) : totaux, reste, puis le détail mois par mois | l'assistant ne peut pas dire un autre chiffre que l'écran ; la planche montrait le détail mois par mois |
+| l'outil `LireReleve` prend les mêmes lignes et les mêmes règles que l'écran (`releveDesJours` depuis le §743, `totauxDuReleve`, `totalSigne`) : totaux, reste, puis le détail mois par mois | l'assistant ne peut pas dire un autre chiffre que l'écran ; la planche montrait le détail mois par mois |
 | une période d'avant le premier jour donné se refuse, avec la date ; une année entamée se dit « partielle » | la même règle que la case |
 
 Aucune migration : le relevé est déjà gardé (`mouvements_bancaires`). L'assistant n'est ouvert qu'au patron (`peutUtiliserLAssistant`), donc l'outil n'ouvre la banque à personne qui ne la voit déjà. Éprouvé par `scripts/test-pour-mon-comptable.ts` (les trois règles, rouges avant), `scripts/test-assistant-releve-db.ts` (six cas sous `atlas_app`, dont l'isolation ; rouges sans l'outil enregistré) et `scripts/test-pour-mon-comptable-e2e.ts` (les deux cases, rouge sur l'ancien écran).
@@ -40553,16 +40553,19 @@ rejetée**. Le rejet est la boucle voulue du lot 4 : il demande la correction,
 le patron reprend la ligne depuis Mes dossiers, elle revient « corrigée »
 (`etatDeVerification`), et il peut la reprendre tant que le verdict reste un
 rejet. Lue là où passe chaque geste sur une ligne (`poser`, `poserCategorie`,
-`estFigee` dans `src/server/repositories/pour-mon-comptable.ts`) : ce sont les
-deux seuls écrivains de `mouvements_bancaires`.
+`estFigee` dans `src/server/repositories/pour-mon-comptable.ts`). Depuis le §743,
+un troisième écrit sur `mouvements_bancaires` : `completerRepasAchat`
+(`achats-tva.ts`) remet « corrigée » la ligne qui a écrit un repas retouché, et
+le refuse d'abord dans un dossier arrêté (`achatFige`).
 
 **Corrigé en chemin** : la première version figeait tout, et cassait cette
 boucle. `test-verification-comptable-db` et `test-retour-comptable-db` l'ont
 attrapée ; `TODO.md` disait « aucun écran ne la montre », c'était faux (les
 cartes de rejet de Mes dossiers).
 
-**Ce qui n'est pas gardé, faute de chemin** : `supprimerAchatTva` délierait la
-ligne d'un ticket effacé, mais aucun écran n'appelle `supprimerAchatAction`.
+**Gardé depuis le §743** : `supprimerAchatTva` refuse un ticket rangé dans un
+dossier arrêté (`ticketFige`), un ticket entré seul compris ; aucun écran
+n'appelle encore `supprimerAchatAction`.
 
 ### 2. L'arrêt ne vérifiait pas que le FEC tombe juste
 
@@ -43204,7 +43207,21 @@ globales, pas bornées à la fenêtre : un mois compte ce que l'année compte po
 lui. Sans banque, le point de « Pour mon comptable » compte ses pièces
 (`piecesDuDossier`, « 3 achats, 2 règlements ») au lieu de « Tout est
 justifié », que rien ne peut savoir sans relevé ; la case « Pour mon comptable »
-de Terminés le dit par la même règle (`pointSansBanque`, `etatDuDossier`).
+de Terminés le dit par la même règle (`pointSansBanque`, `etatDuDossier`), et
+les deux comptent leurs lignes à justifier au même endroit (`pointDuReleve`).
+
+**Le nom d'une entrée.** Le texte d'un ticket seul (`libelle`) dit comment il
+a été payé : c'est ce que le PDF et le FEC écrivent à la place du texte de
+banque (`texteDeLaLigne`). Partout où une entrée se nomme (sa vérification, son
+attestation, son espace, Mes dossiers), elle passe par `titreDeLEntree` : le
+texte de la banque, ou la pièce d'un ticket seul (« Ticket Cedeo ») ; trois
+tickets non dits s'y appelaient tous « Paiement non dit ». La contrepartie d'un
+ticket seul est son fournisseur, comme celle d'une ligne est à qui l'argent est allé.
+
+**Les migrations, sur une base habitée** (`scripts/test-migration-0244-0246-base-habitee.ts`).
+Leur épreuve a trouvé que 0244 et 0246 cherchaient le nom de leur contrainte
+dans toute la base : une table du même nom ailleurs qui l'avait suffisait à la
+sauter. Elles la cherchent sur leur table (`conrelid`), comme 0237 et 0238.
 
 **Écarté.** A, « Payé en espèces ? » seul, la dette ouverte jusqu'à la
 banque : il a choisi B le 21 décembre. Mêler lignes de banque et tickets en
@@ -43213,8 +43230,8 @@ Borner « sans ligne » à la fenêtre du mois : un ticket payé le mois suivant
 changeait de mois selon la fenêtre lue.
 
 **Limites, écrites dans `TODO.md`.** Un achat en espèces que la caisse ne
-couvre pas bloque l'arrêt sans geste pour le débloquer (le compte de l'apport
-est à lui). Une entreprise qui a délié sa banque lit au relevé ses anciennes
+couvre pas bloque l'arrêt, et « Voir le dossier » avec, sans geste pour le
+débloquer (le compte de l'apport est à lui). Une entreprise qui a délié sa banque lit au relevé ses anciennes
 lignes avec ses tickets en espèces. Une ligne d'un dossier d'avant la règle,
 rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants
 relisent les liens d'aujourd'hui (pas éprouvé). `docs/lot-dossier-sans-banque.md`.

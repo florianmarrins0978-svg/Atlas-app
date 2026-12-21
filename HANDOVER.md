@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## UN ACHAT ENTRE AU DOSSIER PAR SA PIÈCE, LA BANQUE NE FAIT QUE LE PAYER (21 décembre 2026)
+
+`ARCHITECTURE.md` §743, `docs/lot-dossier-sans-banque.md`. Avant d'y toucher :
+
+- **où un ticket s'écrit, et qui le paie, se décide dans `src/lib/achats-par-la-piece.ts` seul** (`ouLAchatEstEcrit`, `ticketRange`) : une fois, dans le dossier de sa date ; payé par sa ligne si elle est dans ce dossier, sinon par « Payé par » (`achats_tva.moyen_paiement`, 0244 ; NULL : rien d'écrit). Une seconde lecture écrirait un achat deux fois, ou jamais ;
+- **`dossiers_comptables.achats_par_la_piece` NULL veut dire « rangé sous la règle d'avant »** (0245) : un tel dossier n'a écrit un ticket que par sa ligne de banque, et sa relecture doit rester ce qu'il a reçu. Ne jamais le remplir d'office ;
+- **ce que contient un dossier se lit dans `lireLeDossier(tx, fenetre)`** (`pour-mon-comptable.ts`) : entrées (lignes de banque et tickets entrés seuls, `origine`), tickets, arrêts. L'arrêt, sa vérification à elle, son attestation, Mes dossiers et l'en cours le lisent ; une lecture de la seule banque perd les tickets d'un patron sans banque ;
+- **le relevé a une source par situation** (`releveDuDossier`, `releveDesJours`) : banque reliée (`lireLaLiaison`), ses lignes ; sinon, les entrées et les règlements non remis. Le point et la case de Terminés se comptent dans `pointDuReleve`, et leur texte dans `etatDeLaCaseDuDossier` ;
+- **un verdict de sa comptable vise `mouvement_id` OU `achat_id`** (0246, `verdicts_comptable_une_entree`) ; la branche `claude/charming-cori-10kc7n` pose encore les siens sur `mouvement_id` seul, et doit l'adopter en se réconciliant ;
+- **le titre d'une entrée sort de `titreDeLEntree`** : le libellé d'un ticket seul dit comment il a été payé (la colonne « Paiement » du PDF, la ligne de paiement du FEC), jamais son nom.
+
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
 
 `ARCHITECTURE.md` §731, `docs/lot-petits-defauts.md`. Avant d'y toucher :
@@ -279,7 +290,7 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 
 `ARCHITECTURE.md` §693, §694, §696, §697, §698 et §699, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`, `docs/lot-dossier-fin-d-exercice.md`, `docs/lot-ouvrir-une-piece-en-cours.md`. Avant d'y toucher :
 
-- **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLesLignesDuDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
+- **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLeDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
 - **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
 - **le mot de la pièce d'une ligne vit dans `motDeLaPiece`** (`src/lib/pour-mon-comptable.ts`), lu par l'en cours ET par le lien privé ;
 - **le réglage est `entreprises.comptable_voit_en_cours`** (0232, `true` par défaut), lu dans la transaction du comptable, jamais à l'écran : « Les dossiers arrêtés seulement » doit fermer l'adresse même tapée à la main (`"cache"`).
