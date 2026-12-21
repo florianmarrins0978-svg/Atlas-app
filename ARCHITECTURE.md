@@ -43751,8 +43751,8 @@ texte de la banque, ou la pièce d'un ticket seul (« Ticket Cedeo ») ; trois
 tickets non dits s'y appelaient tous « Paiement non dit ». La contrepartie d'un
 ticket seul est son fournisseur, comme celle d'une ligne est à qui l'argent est allé.
 
-**Les migrations, sur une base habitée** (`scripts/test-migration-0244-0246-base-habitee.ts`).
-Leur épreuve a trouvé que 0244 et 0246 cherchaient le nom de leur contrainte
+**Les migrations, sur une base habitée** (`scripts/test-migration-0245-0246-0250-base-habitee.ts`).
+Leur épreuve a trouvé que 0246 et 0250 cherchaient le nom de leur contrainte
 dans toute la base : une table du même nom ailleurs qui l'avait suffisait à la
 sauter. Elles la cherchent sur leur table (`conrelid`), comme 0237 et 0238.
 

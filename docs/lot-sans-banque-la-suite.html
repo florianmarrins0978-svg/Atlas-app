@@ -615,7 +615,7 @@
 <td>toi : il faut la faire lire par l'IA</td>
 </tr>
 <tr>
-<td>~~les numéros de migration~~ tranché à la fusion de <code>main</code> (<code>b660f6804</code>), qui a reçu <code>0243_sens_des_pieces_verifie</code> et <code>0244_heures_des_rappels</code> : <code>0244_moyen_d_un_achat</code> garde son numéro. <code>main</code> porte déjà des numéros en double (<code>git ls-tree -r --name-only origin/main -- drizzle | sed -E 's#drizzle/([0-9]{4}).*#\1#' | sort | uniq -d</code> : 0035, 0036, 0062…) ; les migrations se suivent par leur nom (<code>scripts/run-migrations.ts:24</code>), <code>0244_heures…</code> passe avant <code>0244_moyen…</code>, et l'une ne lit rien de l'autre. Mes paragraphes d'<code>ARCHITECTURE.md</code> deviennent §747 et §748 (<code>main</code> porte §743 et §746, les branches actives §742, §744, §745)</td>
+<td>~~les numéros de migration~~ tranché à la fusion de <code>main</code> (<code>b660f6804</code>), qui a reçu <code>0243_sens_des_pieces_verifie</code> et <code>0244_heures_des_rappels</code> : <code>npx tsx scripts/test-numeros-migrations.ts</code> refuse deux numéros neufs pareils et dit de renommer celle qui n'est pas sur <code>main</code>. <code>0244_moyen_d_un_achat</code> devient <code>0250_moyen_d_un_achat</code> (le numéro libre au-dessus de <code>main</code> et des branches actives) ; 0245 à 0249 ne lisent rien de sa colonne (<code>grep -ln moyen drizzle/024[5-9]*.sql</code> : 0), l'ordre reste juste ; sa suite devient <code>test-migration-0245-0246-0250-base-habitee</code>. Mes paragraphes d'<code>ARCHITECTURE.md</code> deviennent §747 et §748 (<code>main</code> porte §743 et §746, les branches actives §742, §744, §745)</td>
 <td>fait</td>
 </tr>
 <tr>

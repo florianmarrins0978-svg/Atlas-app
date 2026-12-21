@@ -4,13 +4,13 @@ import path from "node:path";
 import { Pool } from "pg";
 
 /**
- * **LES MIGRATIONS 0244 À 0246 SUR UNE BASE QUI A DÉJÀ DES ACHATS ET DES VERDICTS.**
+ * **LES MIGRATIONS 0245, 0246 ET 0250 SUR UNE BASE QUI A DÉJÀ DES ACHATS ET DES VERDICTS.**
  *
- * 0244 pose une contrainte sur le moyen de paiement de `achats_tva`, 0246 une
+ * 0250 pose une contrainte sur le moyen de paiement de `achats_tva`, 0246 une
  * clé étrangère et une unicité sur `verdicts_comptable`, et relâche le NOT NULL
  * de `mouvement_id` : des contraintes posées sur des lignes déjà là. Sur une
  * base vide, tout est vert par construction. Celle-ci joue les VRAIS fichiers,
- * dans l'ordre (0245 entre les deux, comme chez lui), sur les tables
+ * dans l'ordre où sa base les applique (le nom du fichier), sur les tables
  * reconstituées telles que 0145 et 0143 les laissent, sous FORCE RLS, peuplées
  * dans deux entreprises (`.claude/rules/migrations.md`). Le propriétaire n'a
  * pas `BYPASSRLS` : il ne voit aucune ligne, mais Postgres valide une
@@ -19,11 +19,11 @@ import { Pool } from "pg";
 
 const RACINE = path.join(__dirname, "..");
 const FICHIERS = [
-  "0244_moyen_d_un_achat.sql",
   "0245_achats_par_la_piece.sql",
   "0246_verdict_sur_un_ticket.sql",
+  "0250_moyen_d_un_achat.sql",
 ].map((f) => path.join(RACINE, "drizzle", f));
-const SCHEMA = `epreuve_0244_0246_${process.pid}`;
+const SCHEMA = `epreuve_0245_0250_${process.pid}`;
 const ENTREPRISE = "11111111-1111-1111-1111-111111111111";
 const AUTRE_ENTREPRISE = "44444444-4444-4444-4444-444444444444";
 
@@ -135,7 +135,7 @@ async function main() {
     // Un script de migration ne pose aucun contexte : c'est toute la question.
     await sansContexte();
 
-    console.log("=== 0244 à 0246 sur une base qui a déjà vécu ===");
+    console.log("=== 0245, 0246 et 0250 sur une base qui a déjà vécu ===");
 
     await cas("les trois s'appliquent, sans contexte d'entreprise, sur des achats et des verdicts déjà là", async () => {
       await client.query("BEGIN");
@@ -286,7 +286,7 @@ async function main() {
     await pool.end();
   }
 
-  console.log(`\n${echecs === 0 ? "✅" : "❌"} 0244 à 0246 sur une base habitée : ${echecs} échec(s).`);
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} 0245, 0246 et 0250 sur une base habitée : ${echecs} échec(s).`);
   if (echecs > 0) process.exit(1);
 }
 

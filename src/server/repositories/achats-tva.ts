@@ -181,7 +181,7 @@ export type ChiffresDeLAchat = {
   justificatif?: boolean;
   /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
   autoliquidation?: TauxAutoliquidation | null;
-  /** « Payé par » (migration 0244) ; absent : non dit. */
+  /** « Payé par » (migration 0250) ; absent : non dit. */
   moyenPaiement?: MoyenPropose | null;
 };
 

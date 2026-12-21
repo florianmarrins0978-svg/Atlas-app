@@ -4,7 +4,7 @@
 
 `ARCHITECTURE.md` §747, `docs/lot-dossier-sans-banque.md`. Avant d'y toucher :
 
-- **où un ticket s'écrit, et qui le paie, se décide dans `src/lib/achats-par-la-piece.ts` seul** (`ouLAchatEstEcrit`, `ticketRange`) : une fois, dans le dossier de sa date ; payé par sa ligne si elle est dans ce dossier, sinon par « Payé par » (`achats_tva.moyen_paiement`, 0244 ; NULL : rien d'écrit). Une seconde lecture écrirait un achat deux fois, ou jamais ;
+- **où un ticket s'écrit, et qui le paie, se décide dans `src/lib/achats-par-la-piece.ts` seul** (`ouLAchatEstEcrit`, `ticketRange`) : une fois, dans le dossier de sa date ; payé par sa ligne si elle est dans ce dossier, sinon par « Payé par » (`achats_tva.moyen_paiement`, 0250 ; NULL : rien d'écrit). Une seconde lecture écrirait un achat deux fois, ou jamais ;
 - **`dossiers_comptables.achats_par_la_piece` NULL veut dire « rangé sous la règle d'avant »** (0245) : un tel dossier n'a écrit un ticket que par sa ligne de banque, et sa relecture doit rester ce qu'il a reçu. Ne jamais le remplir d'office ;
 - **ce que contient un dossier se lit dans `lireLeDossier(tx, fenetre)`** (`pour-mon-comptable.ts`) : entrées (lignes de banque et tickets entrés seuls, `origine`), tickets, arrêts. L'arrêt, sa vérification à elle, son attestation, Mes dossiers et l'en cours le lisent ; une lecture de la seule banque perd les tickets d'un patron sans banque ;
 - **le relevé a une source par situation** (`releveDuDossier`, `releveDesJours`) : banque reliée (`lireLaLiaison`), ses lignes ; sinon, les entrées et les règlements non remis. Le point et la case de Terminés se comptent dans `pointDuReleve`, et leur texte dans `etatDeLaCaseDuDossier` ;

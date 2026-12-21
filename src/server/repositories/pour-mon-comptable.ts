@@ -60,7 +60,7 @@ export type TicketDeLaLigne = {
   tvaAutoliquidee: string | null;
   /** Quand il a été saisi : c'est avec sa date qu'il se range dans un dossier (`dansLeDossier`). */
   saisiLe: Date;
-  /** « Payé par » (migration 0244), `null` : non dit. */
+  /** « Payé par » (migration 0250), `null` : non dit. */
   moyen: MoyenPropose | null;
   /** Sa dernière retouche : un ticket seul rejeté puis repris se lit « corrigé » (`etatDeVerification`). */
   modifieLe: Date;

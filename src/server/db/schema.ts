@@ -3662,7 +3662,7 @@ export const achatsTva = pgTable("achats_tva", {
    *  par le serveur (`achatAutoliquide`). */
   autoliquidation: boolean("autoliquidation").notNull().default(false),
   tvaAutoliquidee: numeric("tva_autoliquidee", { precision: 12, scale: 2 }),
-  /** Comment il l'a payé, « Payé par » sur la feuille (migration 0244, son
+  /** Comment il l'a payé, « Payé par » sur la feuille (migration 0250, son
    *  choix du 21 décembre 2026). `null` : non dit, un achat d'avant ou pris
    *  depuis une ligne de banque, que la ligne paie. */
   moyenPaiement: text("moyen_paiement", { enum: ["cheque", "virement", "especes", "carte"] }),

@@ -76,8 +76,8 @@
 <tr>
 <td>« Payé par » (B)</td>
 <td><strong>Codé</strong> : quatre boutons verts deux par deux sous « Total payé » ; chèque, virement, carte au 512, espèces au 530, rien s'il n'est pas dit (la dette au fournisseur reste ouverte)</td>
-<td>rien n'avait à partir : aucun achat ne savait comment il était payé (migration 0244, colonne vide d'abord)</td>
-<td><code>src/app/termines/tva/FeuilleAchat.tsx</code>, <code>drizzle/0244_moyen_d_un_achat.sql</code></td>
+<td>rien n'avait à partir : aucun achat ne savait comment il était payé (migration 0250, colonne vide d'abord)</td>
+<td><code>src/app/termines/tva/FeuilleAchat.tsx</code>, <code>drizzle/0250_moyen_d_un_achat.sql</code></td>
 </tr>
 <tr>
 <td>Aucune sélection en noir sur la feuille d'un achat</td>
@@ -129,9 +129,9 @@
 </tr>
 <tr>
 <td>Les trois migrations sur une base qui a déjà des achats et des verdicts</td>
-<td><strong>Éprouvées</strong> : 11 cas, deux entreprises sous FORCE RLS. L'épreuve a trouvé que 0244 et 0246 cherchaient leurs contraintes dans toute la base, et en auraient sauté une qu'une autre table du même nom avait déjà ; elles la cherchent sur leur table, comme 0237 et 0238</td>
+<td><strong>Éprouvées</strong> : 11 cas, deux entreprises sous FORCE RLS. L'épreuve a trouvé que 0246 et 0250 cherchaient leurs contraintes dans toute la base, et en auraient sauté une qu'une autre table du même nom avait déjà ; elles la cherchent sur leur table, comme 0237 et 0238</td>
 <td>rien : la garde est restée, bornée</td>
-<td><code>scripts/test-migration-0244-0246-base-habitee.ts</code></td>
+<td><code>scripts/test-migration-0245-0246-0250-base-habitee.ts</code></td>
 </tr>
 <tr>
 <td>Un achat en espèces plus gros que la caisse (ta réponse « 1 ok »)</td>
@@ -172,7 +172,7 @@
 <tr>
 <td>migrations</td>
 <td><code>git diff --name-only origin/main...HEAD -- drizzle/</code></td>
-<td>3 (0244, 0245, 0246)</td>
+<td>3 (0245, 0246, 0250)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>
@@ -227,7 +227,7 @@
 <tr>
 <td>épreuves des migrations du lot sur une base habitée</td>
 <td><code>ls scripts/test-migration-024*-base-habitee.ts</code></td>
-<td>1 (0244 à 0246)</td>
+<td>1 (0245, 0246 et 0250)</td>
 </tr>
 <tr>
 <td>suites navigateur qui posent des dossiers de l'ancienne règle</td>
@@ -432,7 +432,7 @@
 <tr>
 <td>S29</td>
 <td>« carte » posé d'office sur les achats d'avant (1 échec sur 11)</td>
-<td><code>drizzle/0244_moyen_d_un_achat.sql</code></td>
+<td><code>drizzle/0250_moyen_d_un_achat.sql</code></td>
 </tr>
 <tr>
 <td>S30</td>
@@ -489,7 +489,7 @@
 <th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
 </tr></thead><tbody>
 <tr>
-<td>« Payé par » et la colonne du moyen (0244), sans sélection noire</td>
+<td>« Payé par » et la colonne du moyen (0250), sans sélection noire</td>
 <td><code>git grep -n -E '(background|backgroundColor): [a-zA-Z.]+ \? colors\.ink\b|\? \{ ?backgroundColor: colors\.ink\b' -- src</code> : 6 hors de Ma TVA, hors de la demande (écartés, à toi)</td>
 <td><code>git grep -n moyenPaiement -- src</code> : 7</td>
 <td><code>test-achats-tva-repo</code> 16 sur 16, <code>test-achat-tva</code> 0 échec, <code>test-achats-autoliquides-db</code> 6 sur 6, <code>test-dossier-sans-banque-db</code> 31 sur 31 ; l'écran Ma TVA : pas vérifié</td>
@@ -531,10 +531,10 @@
 <td><code>test-acces-comptable</code> 24, <code>test-dossier-sans-banque-db</code> 33, et les suites base de la liste ; ses écrans : pas vérifié</td>
 </tr>
 <tr>
-<td>Les gardes de 0244 et 0246 bornées à leur table</td>
+<td>Les gardes de 0246 et 0250 bornées à leur table</td>
 <td><code>grep -ln "FROM pg_constraint WHERE conname = '[a-z_]<em>')" drizzle/</em>.sql</code> : 13 migrations d'avant non bornées, déjà passées chez toi (une migration passée ne se réécrit pas)</td>
 <td>le migrateur suit chaque fichier par son nom seul (<code>scripts/run-migrations.ts:24</code>) : rien ne se rejoue</td>
-<td><code>test-migration-0244-0246-base-habitee</code> 11 sur 11</td>
+<td><code>test-migration-0245-0246-0250-base-habitee</code> 11 sur 11</td>
 </tr>
 <tr>
 <td>L'aide <code>sansTicket</code> de la suite navigateur du comptable</td>
@@ -709,9 +709,9 @@
 <td>Corrigé : <code>ARCHITECTURE.md</code> (trois passages, renvoyés au §747), <code>HANDOVER.md</code> (la liste des lecteurs, et une section en tête pour ce lot)</td>
 </tr>
 <tr>
-<td>Les migrations : <code>git grep -n -E 'ADD CONSTRAINT|DROP NOT NULL' -- drizzle/0244_moyen_d_un_achat.sql drizzle/0246_verdict_sur_un_ticket.sql</code></td>
+<td>Les migrations : <code>git grep -n -E 'ADD CONSTRAINT|DROP NOT NULL' -- drizzle/0250_moyen_d_un_achat.sql drizzle/0246_verdict_sur_un_ticket.sql</code></td>
 <td>Des contraintes posées sur des tables habitées, sans épreuve sur une base habitée (invariant 6)</td>
-<td>Écrite : <code>test-migration-0244-0246-base-habitee.ts</code>, 11 cas. Elle a trouvé un défaut de plus (les gardes cherchaient dans toute la base), corrigé dans les fichiers jamais passés ; S29, S30, S31 rouges</td>
+<td>Écrite : <code>test-migration-0245-0246-0250-base-habitee.ts</code>, 11 cas. Elle a trouvé un défaut de plus (les gardes cherchaient dans toute la base), corrigé dans les fichiers jamais passés ; S29, S30, S31 rouges</td>
 </tr>
 <tr>
 <td>Sa vérification et son attestation : <code>sed -n 330,340p src/server/repositories/verification-comptable.ts</code></td>
