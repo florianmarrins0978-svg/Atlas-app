@@ -14,8 +14,9 @@ import type { MoyenDePaiement } from "./acomptes-facture";
  * colonne ValidDate reste vide pour la même raison : ce n'est pas Cause qui
  * valide une écriture, c'est le comptable.
  *
- * **Quatre journaux** : VT les ventes, HA les factures de fournisseur, BQ la
- * banque, CA la caisse. Un ticket ou un prélèvement payé sur le moment va
+ * **Cinq journaux** : VT les ventes, HA les factures de fournisseur, BQ la
+ * banque, CA la caisse, OD les opérations diverses (l'autoliquidation, un
+ * moyen non dit, l'apport). Un ticket ou un prélèvement payé sur le moment va
  * droit de la banque à son compte : il n'a jamais été une dette.
  *
  * **Un paiement noté entre par le compte de son moyen** (`cleDuMoyen`, sa
@@ -30,7 +31,9 @@ import type { MoyenDePaiement } from "./acomptes-facture";
  * caisse et arrivent au 512 par le compte des virements internes (58), qui
  * revient à zéro (plan comptable 2026, art. 1215-58). Le 531 « Caisse siège
  * social » n'existe plus dans le plan comptable de 2026 : le 530 est la
- * subdivision du 53.
+ * subdivision du 53. Un achat en espèces n'y prend que ce qu'elle tient ce
+ * jour-là ; le reste, l'artisan l'a sorti de sa poche : un apport, en
+ * opérations diverses (`marcheDeLaCaisse`).
  *
  * **Un compte garde un seul intitulé** : le taux d'une ligne de TVA se lit
  * dans son libellé, jamais dans celui du compte, que le logiciel du
@@ -284,7 +287,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
         ]);
       }
       if (apport > 0) {
-        ecrire("OD", l.jour, l.ref, l.jour, `Apport, ${lib}`, [
+        ecrire("OD", l.jour, l.ref, l.jour, l.tiers ? `${nomCategorie("apport")}, ${l.tiers}` : `${nomCategorie("apport")}, ${lib}`, [
           { ...fournisseur, debit: apport },
           { compte: C.apport, credit: apport },
         ]);

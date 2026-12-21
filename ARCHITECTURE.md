@@ -38888,7 +38888,7 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
 
-**La caisse ne passe jamais sous zéro** (`marcheDeLaCaisse`, depuis le §743) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`) ; un achat en espèces n'y prend que ce qu'elle a, le reste est un apport (§743). Le même jour, ce qui entre passe avant ce qui sort.
+**La caisse ne passe jamais sous zéro** (`marcheDeLaCaisse`, depuis le §743) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : ce que chaque dossier rangé y a laissé, par sa propre marche, après ce qui précède le tout premier ; §743) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`) ; un achat en espèces n'y prend que ce qu'elle a, le reste est un apport (§743). Le même jour, ce qui entre passe avant ce qui sort.
 
 **« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
 
@@ -43232,8 +43232,11 @@ société, modifiable dans Numéros de compte). `marcheDeLaCaisse`
 acheté, et donne à chaque achat sa part d'apport ; le FEC écrit la part de la
 caisse au journal CA (401 contre 530) et l'apport en opérations diverses (401
 contre 108), lettrés avec la facture (`fec-import.ts`). La caisse d'où part un
-dossier se calcule par la même marche (`caisseAvant`) : un achat d'avant ne
-la creuse pas plus qu'il ne l'a fait le jour où il a eu lieu. Un dépôt à la
+dossier refait ces marches dossier par dossier (`caisseAvant`), chacun avec ce
+qu'il a écrit : une seule marche dans l'ordre des jours placerait un ticket
+saisi après un arrêt avant les espèces que son dossier avait déjà comptées, et
+partirait d'une caisse que les FEC d'avant n'ont plus (trouvé par la revue,
+`test-dossier-sans-banque-db`). Un dépôt à la
 banque plus gros que la caisse reste refusé : en faire un apport cacherait
 des ventes en espèces non notées, et c'est ce que le refus doit montrer.
 

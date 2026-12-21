@@ -1,4 +1,4 @@
-import { avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
@@ -26,7 +26,7 @@ import { getEntreprise } from "./repositories/entreprises";
 import { liaisonDeLEntreprise } from "./repositories/banque";
 import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
-import { ticketDuDossier, type ArretDesAchats } from "@/lib/achats-par-la-piece";
+import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
 import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
@@ -154,29 +154,46 @@ function categorieDe(l: LigneDuReleve): CleCompta {
 }
 
 /**
- * Ce qu'il y a en caisse avant le dossier : les espèces reçues depuis
- * toujours, moins celles déposées à la banque et ce que les achats en espèces
- * y ont pris, jour après jour, par la même règle que le dossier
- * (`marcheDeLaCaisse`). C'est d'où part sa caisse. Ce qui est arrivé après
- * l'arrêt d'avant est du dossier, pas d'avant lui.
+ * Ce qu'il y a en caisse avant le dossier : ce qu'y ont laissé les dossiers
+ * rangés, chacun parcourant sa caisse à son tour (`marcheDeLaCaisse`) avec ce
+ * qu'il a lui-même écrit, en partant de celle d'avant lui. Ce qui précède le
+ * tout premier, qu'aucun n'écrit mais qui a rempli la caisse ou y a pris,
+ * passe en premier. Une seule marche sur tout l'historique, dans l'ordre des
+ * jours, mettrait un ticket saisi après un arrêt avant les espèces que son
+ * dossier avait déjà comptées : un achat payé par la caisse dans le FEC
+ * deviendrait un apport ici, et la caisse de départ ne serait plus celle que
+ * les FEC d'avant ont laissée. Ce qui est arrivé après l'arrêt d'avant est du
+ * dossier, pas d'avant lui.
  */
 async function caisseAvant(ctx: Ctx, f: FenetreDuDossier, tickets: readonly TicketEtSaPlace[], arrets: readonly ArretDesAchats[]): Promise<number> {
   const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, f), lignesDuReleve(ctx, "0001-01-01", veille(f.du))]);
   const deposees = lignes
     .filter((l) => avantLeDossier(f, l.jour, l.saisiLe) && categorieDe(l) === "especesDeposees")
-    .map((l) => ({ jour: l.jour, montant: enCentimes(l.montant) }));
-  // Les achats payés en espèces avant lui, comme les espèces reçues avant lui :
-  // ceux des dossiers d'avant, et ceux d'avant le tout premier, qu'aucun
-  // dossier n'écrit mais qui ont pris dans la caisse quand même.
-  const achats = tickets
-    .filter((t) => t.placer.moyen === "especes" && t.placer.aUnTotal && avantLeDossier(f, t.ticket.dateAchat, t.placer.saisiLe) && !ticketDuDossier(t.placer, f, arrets))
-    .map((t) => ({ jour: t.ticket.dateAchat, montant: enCentimes(t.ticket.totalTtc) }));
-  return marcheDeLaCaisse(0, { recues, deposees, achats }).solde;
+    .map((l) => ({ jour: l.jour, montant: enCentimes(l.montant), saisiLe: l.saisiLe }));
+  const duDossier = <M extends { jour: string; saisiLe: Date | null }>(m: readonly M[], a: ArretDesAchats | null) =>
+    m.filter((x) => arretQuiRange(arrets, x.jour, x.saisiLe) === a);
+  const enEspeces = (t: TicketEtSaPlace) => ({ jour: t.ticket.dateAchat, montant: enCentimes(t.ticket.totalTtc) });
+  // Les achats en espèces d'avant le tout premier dossier : aucun ne les a
+  // écrits, mais ils ont pris dans la caisse quand même.
+  const avantTout = tickets.filter(
+    (t) => t.placer.moyen === "especes" && t.placer.aUnTotal && avantLeDossier(f, t.ticket.dateAchat, t.placer.saisiLe) && arretQuiRange(arrets, t.ticket.dateAchat, t.placer.saisiLe) === null
+  );
+  let solde = marcheDeLaCaisse(0, { recues: duDossier(recues, null), deposees: duDossier(deposees, null), achats: avantTout.map(enEspeces) }).solde;
+  for (const a of arrets.filter((x) => x.au < f.du).sort((x, y) => x.au.localeCompare(y.au))) {
+    const achats = ticketsSeulsDuDossierRange(tickets, a, arrets).filter((t) => t.paiement === "caisse");
+    solde = marcheDeLaCaisse(solde, { recues: duDossier(recues, a), deposees: duDossier(deposees, a), achats: achats.map(enEspeces) }).solde;
+  }
+  return solde;
+}
+
+/** Les tickets qu'un dossier rangé a écrits seuls, s'il est de la règle (0245). */
+function ticketsSeulsDuDossierRange(tickets: readonly TicketEtSaPlace[], a: ArretDesAchats, arrets: readonly ArretDesAchats[]): TicketSeul[] {
+  return a.parLaPiece ? ticketsSeuls(tickets, fenetreDuDossierRange(a, arrets), arrets) : [];
 }
 
 /** Ceux qu'ont écrits les dossiers rangés avant celui-ci : leurs numéros de pièce sont pris. */
 function ticketsSeulsDesDossiersRanges(tickets: readonly TicketEtSaPlace[], f: FenetreDuDossier, arrets: readonly ArretDesAchats[]): TicketSeul[] {
-  return arrets.filter((a) => a.parLaPiece && a.au < f.du).flatMap((a) => ticketsSeuls(tickets, fenetreDuDossierRange(a, arrets), arrets));
+  return arrets.filter((a) => a.au < f.du).flatMap((a) => ticketsSeulsDuDossierRange(tickets, a, arrets));
 }
 
 async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecriture: EcritureDeLEntree): Promise<LignePourLeDossier> {

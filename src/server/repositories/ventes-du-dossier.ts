@@ -82,14 +82,14 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
 
 /**
  * Les espèces reçues AVANT le dossier, toutes factures confondues, chacune à
- * son jour : la caisse d'avant lui se refait jour après jour
- * (`marcheDeLaCaisse`), un achat en espèces n'y prenant que ce qu'elle avait.
+ * son jour et à sa saisie : la caisse d'avant lui se refait dossier par
+ * dossier (`caisseAvant`), et c'est la saisie qui dit lequel l'a écrite.
  * Celles notées après l'arrêt d'avant sont du dossier (`avantLeDossier`).
  */
-export async function especesRecuesAvant(ctx: Ctx, fenetre: FenetreDuDossier): Promise<MouvementDeCaisse[]> {
+export async function especesRecuesAvant(ctx: Ctx, fenetre: FenetreDuDossier): Promise<(MouvementDeCaisse & { saisiLe: Date })[]> {
   const toutes = await facturesAvecPaiements(ctx);
   return toutes
     .flatMap((f) => f.paiements)
     .filter((p) => p.moyen === "especes" && avantLeDossier(fenetre, p.date, p.saisiLe))
-    .map((p) => ({ jour: p.date, montant: enCentimes(p.montant) }));
+    .map((p) => ({ jour: p.date, montant: enCentimes(p.montant), saisiLe: p.saisiLe }));
 }

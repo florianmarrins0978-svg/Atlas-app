@@ -358,6 +358,7 @@ async function main() {
       const fec = lireFec((await composer(ctx, null, "2026-12-31", "2027-01-02")).fec);
       assert.equal(totalAu(ecrituresDe(fec, "Quincaillerie", "CA"), "530", "credit"), 362, "la caisse ne donne pas ce qu'elle avait");
       assert.deepEqual(ecrituresDe(fec, "Quincaillerie", "OD").map((l) => [l.CompteNum, l.debit, l.credit]), [["401", 18, 0], ["108", 0, 18]]);
+      assert.deepEqual([...new Set(ecrituresDe(fec, "Quincaillerie", "OD").map((l) => l.EcritureLib))], ["Apport personnel, Quincaillerie"], "l'apport ne dit pas quel achat il a payé");
       assert.equal(solde(fec, "401", (l) => l.CompAuxLib === "Quincaillerie"), 0, "le fournisseur payé reste dû");
       assert.equal(new Set(duFournisseur(fec, "Quincaillerie").map((l) => l.EcritureLet)).size, 1, "ses trois lignes ne portent pas la même lettre");
     } finally {
@@ -473,6 +474,31 @@ async function main() {
     assert.equal(totalAu(ecrituresDe(fec, "Tout Faire", "CA"), "530", "credit"), 30, "la caisse ne paie pas l'achat de novembre");
     assert.deepEqual(ecrituresDe(fec, "Tout Faire", "OD"), [], "l'achat de novembre est apporté alors que la caisse le couvre");
     assert.deepEqual(duFournisseur(fec, "Bigmat"), [], "un achat d'avant le premier dossier y est écrit");
+  });
+
+  // ─── Un ticket d'avant un arrêt, saisi après lui ──────────────────────────
+  // Octobre est arrêté avec 100 reçus le 25. Un ticket en espèces du 20,
+  // saisi ensuite, entre à novembre, qui le paie par ces 100 : sa caisse finit
+  // à zéro. Décembre doit partir de zéro. Une seule marche sur tout
+  // l'historique, dans l'ordre des jours, mettrait le ticket du 20 avant les
+  // 100 du 25, en ferait un apport, et ferait partir décembre de 100 que les
+  // FEC d'octobre et de novembre n'ont plus : le 530 passerait sous zéro.
+  const tard = await entreprisesRepo.creerEntreprise({ nom: "Atelier Saisi Tard" }, { email: `saisi-tard-${marque}@t.test` });
+  const ctxTard: Ctx = { utilisateurId: tard.utilisateurId, entrepriseId: tard.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = tard.utilisateurId;
+  const blanc = await vendre(ctxTard, "Mme Blanc", [{ ht: "83.33", taux: "20.00" }], "2026-10-25");
+  await noter(ctxTard, blanc.id, { date: "2026-10-25", montant: "100", moyen: "especes" });
+  const octTard = await arreterLeDossier(ctxTard, { du: "2026-10-01", au: "2026-10-31", maintenant: le("2026-11-02") });
+  assert.ok(octTard.ok, `octobre ne s'arrête pas : ${!octTard.ok ? octTard.raison : ""}`);
+  await acheter({ fournisseur: "Point Vert", date: "2026-10-20", ttc: "100", tva: "16.67", moyen: "especes" });
+  const novTard = await arreterLeDossier(ctxTard, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") });
+  assert.ok(novTard.ok, `novembre ne s'arrête pas : ${!novTard.ok ? novTard.raison : ""}`);
+  await acheter({ fournisseur: "Jardiland", date: "2026-12-10", ttc: "100", tva: "16.67", moyen: "especes" });
+
+  await test("la caisse d'un dossier part de celle que les dossiers d'avant ont laissée, chacun avec ce qu'il a écrit", async () => {
+    const fec = lireFec((await composer(ctxTard, "2026-12-01", "2026-12-31", "2027-01-02")).fec);
+    assert.deepEqual(ecrituresDe(fec, "Jardiland", "CA"), [], "la caisse paie avec des espèces que novembre a déjà sorties");
+    assert.equal(totalAu(ecrituresDe(fec, "Jardiland", "OD"), "108", "credit"), 100, "l'achat de décembre n'est pas apporté");
   });
 
   // ─── Un repas d'un dossier arrêté ─────────────────────────────────────────
