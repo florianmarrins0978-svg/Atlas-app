@@ -138,8 +138,8 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers du lot, document et sa page compris</td>
-<td><code>git status --short | wc -l</code></td>
-<td>35</td>
+<td><code>git diff --name-only $(git merge-base HEAD origin/main) HEAD | wc -l</code></td>
+<td>37 (35 avant la facture faite hors de Cause, comptés par <code>git status --short | wc -l</code> avant le premier commit)</td>
 </tr>
 <tr>
 <td>écrans atteints</td>

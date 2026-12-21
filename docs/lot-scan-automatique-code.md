@@ -50,7 +50,7 @@ ne veux pas de rustine, pas de doublon et vérification en base réel à la fin 
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot, document et sa page compris | `git status --short \| wc -l` | 35 |
+| fichiers du lot, document et sa page compris | `git diff --name-only $(git merge-base HEAD origin/main) HEAD \| wc -l` | 37 (35 avant la facture faite hors de Cause, comptés par `git status --short \| wc -l` avant le premier commit) |
 | écrans atteints | `npm run niveau` | 3 : `/termines/tva`, `/termines/comptable`, `/termines/comptable/dossiers` ; et le relevé `/termines/comptable/[periode]`, que `niveau` range sous `/termines/comptable` (`Releve.tsx:193` monte la carte) |
 | fiches de l'assistant qui décrivent la prise du ticket | `grep -rln "Scanner un ticket\|Photographier le ticket" src/lib/fiches-mode-emploi` | 2 fichiers, 3 fiches |
 | contrôles qui lisent le champ de fichier d'un écran | `grep -rln "ACCEPT_PHOTOS_OU_PDF" scripts` | 2 : `test-photos-acceptees`, `test-document-a-lire` |
