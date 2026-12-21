@@ -21,6 +21,7 @@ import {
   piecesImportees,
 } from "../db/schema";
 import { dossiersDuClientDans, oublierDesDossiersDans } from "./dossiers-arrosage";
+import { effacerDesPiecesDans } from "./pieces-importees";
 import type { Ctx } from "./context";
 import { genererJeton } from "./envois-devis";
 import { CONSERVATION_LEGALE, motifConservation } from "../retention";
@@ -359,6 +360,77 @@ export async function apercuSuppressionClient(
   });
 }
 
+/**
+ * CE QU'UNE FICHE PEUT PORTER, hors ses pièces importées : chaque table dont
+ * une ligne vise un client. `scripts/test-pieces-importees-db.ts` la compare
+ * aux clés étrangères vers `clients` en base : une table neuve qui vise un
+ * client et qu'on oublierait ici la fait rougir.
+ */
+export const CE_QU_UNE_FICHE_PORTE = [
+  "chantiers",
+  "contrats_entretien",
+  "passages_entretien",
+  "attestations_fiscales_envoyees",
+  "inscriptions_urssaf",
+  "dossiers_arrosage",
+] as const;
+
+/**
+ * La seule pièce de cette fiche, quand elle ne porte rien d'autre ; `null`
+ * sinon. C'est la pièce que « Supprimer aussi » peut emporter avec sa fiche
+ * (sa demande du 21 décembre 2026, *« rajouter un bouton cliquable supprimer
+ * le client en même temps »*) : la fiche née d'une facture importée par
+ * erreur. Une fiche qui porte autre chose se supprime par « Supprimer ce
+ * client », avec sa propre confirmation.
+ */
+async function seulePieceDans(tx: Parameters<Parameters<typeof withEntreprise>[2]>[0], clientId: string): Promise<string | null> {
+  const siennes = await tx
+    .select({ id: piecesImportees.id })
+    .from(piecesImportees)
+    .where(eq(piecesImportees.clientId, clientId))
+    .limit(2);
+  if (siennes.length !== 1) return null;
+  const autre = await tx.execute(
+    sql`SELECT ${sql.join(
+      CE_QU_UNE_FICHE_PORTE.map((t) => sql`EXISTS (SELECT 1 FROM ${sql.identifier(t)} WHERE client_id = ${clientId})`),
+      sql` OR `
+    )} AS porte`
+  );
+  return (autre.rows[0] as { porte: boolean } | undefined)?.porte === false ? siennes[0].id : null;
+}
+
+export async function seulePieceDuClient(ctx: Ctx, clientId: string): Promise<string | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => seulePieceDans(tx, clientId));
+}
+
+/**
+ * La pièce rangée part, et sa fiche avec elle, **d'un seul tenant** : rien ne
+ * part si la fiche porte autre chose au moment du geste (un chantier ouvert
+ * depuis, dans un autre onglet). L'effacement est celui de toute fiche
+ * (`effacerClientDans`) : la pièce part avec ses autres données, son fichier
+ * par la file de purge.
+ */
+export async function effacerLaFicheAvecSaSeulePiece(
+  ctx: Ctx,
+  pieceId: string,
+  maintenant: Date = new Date()
+): Promise<"effacee" | "introuvable" | "porte-autre-chose"> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [piece] = await tx
+      .select({ clientId: piecesImportees.clientId })
+      .from(piecesImportees)
+      .where(and(eq(piecesImportees.id, pieceId), eq(piecesImportees.statut, "rangee")))
+      .limit(1);
+    if (!piece?.clientId) return "introuvable";
+    if ((await seulePieceDans(tx, piece.clientId)) !== pieceId) return "porte-autre-chose";
+    const r = await effacerClientDans(tx, ctx, piece.clientId, maintenant);
+    // Sans chantier, rien ne retient une fiche (`cequiDoitRester`) : une fiche
+    // restée dirait une règle qui a changé, et tout s'annule.
+    if (!r?.disparu) throw new Error("La fiche d'une pièce seule n'a pas disparu à l'effacement.");
+    return "effacee";
+  });
+}
+
 // --- Effacement -----------------------------------------------------------
 
 export type RapportEffacement = {
@@ -654,15 +726,10 @@ export async function effacerClientDans(
   // logiciel : rien ne les cloue ici, et la question de la sauvegarde a été
   // posée avant (`apercuSuppressionClient`). Laissées, elles gardaient son
   // nom sans plus aucun lien vers lui.
-  const importees = await tx
-    .delete(piecesImportees)
-    .where(and(eq(piecesImportees.clientId, clientId), eq(piecesImportees.entrepriseId, ctx.entrepriseId)))
-    .returning({ cle: piecesImportees.fichierCle });
-  // Une ligne de tableau n'a pas de fichier à purger (migration 0154).
-  for (const { cle } of importees) {
-    if (cle) await tx.insert(fichiersAPurger).values({ storageKey: cle });
-  }
-  detail.piecesImportees = importees.length;
+  detail.piecesImportees = await effacerDesPiecesDans(
+    tx,
+    and(eq(piecesImportees.clientId, clientId), eq(piecesImportees.entrepriseId, ctx.entrepriseId))
+  );
 
   await effacerLesChantiersDans(tx, ctx, chantierIds, devisAConserver, chantiersAConserver, detail, maintenant);
 

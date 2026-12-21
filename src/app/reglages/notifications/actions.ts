@@ -4,11 +4,12 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { ecrireReglagesRappels } from "@/server/repositories/rappels";
 import type { ReglagesRappels } from "@/lib/rappels";
-import type { TypeTelephone } from "@/lib/notifications-telephone";
+import type { HeuresDesRappels, TypeTelephone } from "@/lib/notifications-telephone";
 import {
   abonnerCeTelephone,
   desabonnerCeTelephone,
   ecrireChoixTelephone,
+  ecrireHeuresDesRappels,
   envoyerUnEssai,
 } from "@/server/repositories/notifications-telephone";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
@@ -107,6 +108,29 @@ export async function ecrireChoixTelephoneAction(choix: unknown): Promise<Result
     return { ok: true, choix: ecrit };
   } catch (erreur) {
     console.error("[reglages/notifications] choix refusé", erreur);
+    return { ok: false, raison: "Impossible d'enregistrer pour l'instant. Réessayez." };
+  }
+}
+
+export type ResultatHeures = { ok: true; heures: HeuresDesRappels } | { ok: false; raison: string };
+
+/** Les heures de la tournée des rappels, réglées par le patron comme le choix de ce qui sonne. */
+export async function ecrireHeuresDesRappelsAction(heures: unknown): Promise<ResultatHeures> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "régler les heures des rappels");
+  } catch {
+    return { ok: false, raison: "Seul le patron peut régler ces notifications." };
+  }
+  try {
+    const ecrites = await ecrireHeuresDesRappels(ctx, heures);
+    // Un refus attendu : l'écran n'envoie que des heures du cadran, et une
+    // autre valeur ne peut venir que d'une page trafiquée.
+    if (!ecrites) return { ok: false, raison: "Une heure va de 0 h à 23 h." };
+    declarerLEcriture();
+    return { ok: true, heures: ecrites };
+  } catch (erreur) {
+    console.error("[reglages/notifications] heures refusées", erreur);
     return { ok: false, raison: "Impossible d'enregistrer pour l'instant. Réessayez." };
   }
 }

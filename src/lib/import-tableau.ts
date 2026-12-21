@@ -538,8 +538,6 @@ export type Lecture = {
   doubles: number;
   /** Ni devis ni facture : un avoir, une ligne de total, un mot inconnu, une ligne de carnet d'adresses. */
   ignorees: number;
-  devis: number;
-  factures: number;
 };
 
 const borne = (t: string, n: number) => (t ? t.replace(/\s+/g, " ").trim().slice(0, n) : "") || null;
@@ -552,7 +550,7 @@ export function cleDeLaPiece(l: Pick<LigneLue, "genre" | "numero" | "nom" | "jou
 
 export function lireLignes(grille: readonly (readonly string[])[], reglages: Reglages): Lecture {
   const { colonnes, ordreDate } = reglages;
-  const lecture: Lecture = { lignes: [], doubles: 0, ignorees: 0, devis: 0, factures: 0 };
+  const lecture: Lecture = { lignes: [], doubles: 0, ignorees: 0 };
   const vues = new Set<string>();
   for (let rang = 1; rang < grille.length && rang <= LIGNES_MAX; rang++) {
     const ligne = grille[rang];
@@ -593,8 +591,6 @@ export function lireLignes(grille: readonly (readonly string[])[], reglages: Reg
     }
     vues.add(cle);
     lecture.lignes.push(lue);
-    if (genre === "devis") lecture.devis++;
-    else lecture.factures++;
   }
   return lecture;
 }
@@ -635,6 +631,76 @@ export type Groupe = {
 const parJourDecroissant = (a: LigneLue, b: LigneLue) => (b.jour ?? "").localeCompare(a.jour ?? "") || a.rang - b.rang;
 
 /**
+ * Le nom tel qu'un groupe le compare : la clé des réponses, et celle qui range
+ * un nom tapé chez un client du même import. Un nom qui ne se compare à rien
+ * (« M. » seul) se compare tel quel.
+ */
+export function cleDuGroupe(nom: string): string {
+  return nomRapproche(nom) || nom.toLowerCase();
+}
+
+// ─── Ce qu'il corrige avant de ranger ──────────────────────────────────────
+
+/**
+ * CE QU'IL CORRIGE D'UNE PIÈCE LUE, avant de ranger (ses réponses du
+ * 21 décembre 2026, *« 1 oui, 2 oui »*, puis *« il faut pouvoir modifier
+ * toutes les infos nom adresse num »*, planche
+ * `appli/soignee/corriger-un-import.html`).
+ *
+ * `retiree` : la pièce n'est pas à lui (la facture d'une autre entreprise),
+ * elle ne se range pas. Les textes remplacent ce qui a été lu ; vides, ils
+ * l'effacent. Absents, la lecture reste.
+ *
+ * **Un nom illisible reste à part** : celui qu'il tape sous « Sans nom » ne
+ * regroupe pas sa pièce, il la range après les groupes, sans soulever de
+ * question nouvelle (`planDeRangement`, la planche du 28 octobre). C'est le
+ * même champ, porté par la même correction ; il n'y avait jusqu'ici qu'elle,
+ * sous le nom de « noms tapés ».
+ */
+export type CorrectionDeLigne = { retiree?: boolean; nom?: string; adresse?: string; telephone?: string };
+
+/** Ses corrections, par rang de ligne (`LigneLue.rang`). */
+export type Corrections = Readonly<Record<number, CorrectionDeLigne>>;
+
+/**
+ * Une correction arrivée de l'écran, que le serveur ne croit pas sur parole :
+ * des textes ou rien, `retiree` vrai ou rien. Ce qui n'en a pas la forme ne
+ * corrige rien.
+ */
+export function correctionRecue(brut: unknown): CorrectionDeLigne | null {
+  if (!brut || typeof brut !== "object") return null;
+  const b = brut as Record<string, unknown>;
+  const c: CorrectionDeLigne = {};
+  if (b.retiree === true) c.retiree = true;
+  for (const champ of ["nom", "adresse", "telephone"] as const) if (typeof b[champ] === "string") c[champ] = b[champ] as string;
+  return Object.keys(c).length > 0 ? c : null;
+}
+
+/**
+ * Les lignes telles qu'il les a corrigées, retirées comprises : l'écran les
+ * montre barrées à leur place. Le rangement les écarte (`sansLesRetirees`).
+ * Bornées comme la lecture d'un tableau (`lireLignes`).
+ */
+export function lignesCorrigees(lignes: readonly LigneLue[], corrections: Corrections): LigneLue[] {
+  return lignes.map((l) => {
+    const c = corrections[l.rang];
+    if (!c) return l;
+    const texte = (v: string | undefined, n: number, lu: string | null) => (v === undefined ? lu : borne(v, n));
+    return {
+      ...l,
+      nom: l.nom === null ? null : texte(c.nom, 120, l.nom),
+      adresse: texte(c.adresse, 300, l.adresse),
+      telephone: texte(c.telephone, 40, l.telephone),
+    };
+  });
+}
+
+/** Ce qui se range : les lignes qu'il n'a pas retirées. */
+export function sansLesRetirees(lignes: readonly LigneLue[], corrections: Corrections): LigneLue[] {
+  return lignes.filter((l) => !corrections[l.rang]?.retiree);
+}
+
+/**
  * Les pièces groupées par client. **Ce qui demande une réponse passe en tête,
  * et y reste une fois répondu** : un client qui glissait à sa lettre après
  * l'appui emportait la réponse hors de vue (vu sur la planche, 28 octobre).
@@ -654,7 +720,7 @@ export function grouperParClient(
       sansNom.push(l);
       continue;
     }
-    const cle = nomRapproche(l.nom) || l.nom.toLowerCase();
+    const cle = cleDuGroupe(l.nom);
     let g = parCle.get(cle);
     if (!g) {
       g = { cle, nom: l.nom, lignes: [], adresses: [], deja: null, conflit: null, choix: undefined };
@@ -810,9 +876,9 @@ export function planDeRangement(
   lignes: readonly LigneLue[],
   connus: readonly ClientConnu[],
   choix: Readonly<Record<string, ChoixAdresse>>,
-  tapes: Readonly<Record<number, string>>
+  corrections: Corrections
 ): Plan {
-  const { groupes, sansNom } = grouperParClient(lignes, connus, choix);
+  const { groupes, sansNom } = grouperParClient(sansLesRetirees(lignesCorrigees(lignes, corrections), corrections), connus, choix);
   const attendent = groupes.filter((g) => g.conflit && g.choix === undefined).length;
   if (attendent > 0) return { ok: false, adresses: attendent };
 
@@ -862,13 +928,14 @@ export function planDeRangement(
 
   let restent = 0;
   for (const l of sansNom) {
-    const nom = (tapes[l.rang] ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const tape = corrections[l.rang]?.nom;
+    const nom = tape === undefined ? null : borne(tape, 120);
     if (!nom) {
       restent++;
       continue;
     }
-    const cle = nomRapproche(nom) || nom.toLowerCase();
-    const memes = clients.filter((c) => (nomRapproche(c.nom) || c.nom.toLowerCase()) === cle);
+    const cle = cleDuGroupe(nom);
+    const memes = clients.filter((c) => cleDuGroupe(c.nom) === cle);
     let cible = memes.length === 1 ? memes[0] : memes.find((c) => l.adresse && adresseRetenue.get(c) && normaliserAdresse(adresseRetenue.get(c)!) === normaliserAdresse(l.adresse));
     if (!cible && memes.length > 1) {
       aPart++;

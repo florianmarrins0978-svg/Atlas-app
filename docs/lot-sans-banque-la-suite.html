@@ -540,7 +540,7 @@
 <tr>
 <td>9. la mémoire : <code>git diff --stat ee9057bfe..HEAD -- '*.md'</code>, <code>git grep -n -E '\b(achatFige|ticketFige)\b'</code></td>
 <td>rien d'écrit pour la suite, et trois renvois vers des noms disparus</td>
-<td>corrigé : <code>ARCHITECTURE.md</code> §744 et les trois renvois (<code>git grep -n -E '\b(achatFige|ticketFige)\b' -- ARCHITECTURE.md</code> : 0), <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code> ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
+<td>corrigé : <code>ARCHITECTURE.md</code> §748 et les trois renvois (<code>git grep -n -E '\b(achatFige|ticketFige)\b' -- ARCHITECTURE.md</code> : 0), <code>HANDOVER.md</code>, <code>TODO.md</code>, <code>CHANGELOG.md</code> ; <code>node scripts/verifier-memoire.mjs</code> vert</td>
 </tr>
 <tr>
 <td>10. les écrans : <code>npm run niveau | grep "Écrans atteints"</code></td>
@@ -615,8 +615,8 @@
 <td>toi : il faut la faire lire par l'IA</td>
 </tr>
 <tr>
-<td>les numéros de migration : <code>origin/claude/hopeful-lovelace-852ypw</code> porte 0243 et 0244, <code>origin/claude/zen-johnson-74d5i5</code> 0244 (<code>git ls-tree -r --name-only &lt;branche&gt; -- drizzle | grep "/024[3-9]"</code>). Les migrations se suivent par leur nom : pas de panne, mais deux 0244 se lisent mal</td>
-<td>moi : si l'une arrive sur <code>main</code> avant ce lot, je renumérote les miennes à la fusion ; sinon, à elles</td>
+<td>~~les numéros de migration~~ tranché à la fusion de <code>main</code> (<code>b660f6804</code>), qui a reçu <code>0243_sens_des_pieces_verifie</code> et <code>0244_heures_des_rappels</code> : <code>0244_moyen_d_un_achat</code> garde son numéro. <code>main</code> porte déjà des numéros en double (<code>git ls-tree -r --name-only origin/main -- drizzle | sed -E 's#drizzle/([0-9]{4}).*#\1#' | sort | uniq -d</code> : 0035, 0036, 0062…) ; les migrations se suivent par leur nom (<code>scripts/run-migrations.ts:24</code>), <code>0244_heures…</code> passe avant <code>0244_moyen…</code>, et l'une ne lit rien de l'autre. Mes paragraphes d'<code>ARCHITECTURE.md</code> deviennent §747 et §748 (<code>main</code> porte §743 et §746, les branches actives §742, §744, §745)</td>
+<td>fait</td>
 </tr>
 <tr>
 <td>la seconde batterie, puis <code>main</code></td>

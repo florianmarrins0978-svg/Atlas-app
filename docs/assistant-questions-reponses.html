@@ -58,8 +58,8 @@
 <body>
 <main>
 <h1 id="ce-que-lassistant-sait-répondre">Ce que l'assistant sait répondre</h1>
-<p><em>Engendré le 2026-12-15 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
-<p><strong>556 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
+<p><em>Engendré le 2026-12-21 par <code>npx tsx scripts/engendrer-questions-reponses.ts</code>. Ne pas corriger à la main : corriger la fiche, puis relancer.</em></p>
+<p><strong>579 questions</strong>, posées comme un artisan les pose. Pour chacune, la réponse est la fiche que l'assistant trouve et récite. Chaque fiche est confrontée au code de l'application : le jour où un bouton change de nom, le contrôle rougit au lieu de laisser l'assistant enseigner un geste mort.</p>
 <p>Ce qui n'est pas dans cette liste, il le cherche dans le sommaire de ses fiches. S'il ne trouve rien, il le dit, et donne l'adresse à qui écrire. Il répond aussi sur vos données (qui vous doit, ce que vous avez encaissé, votre planning), qu'il lit dans l'application : ces réponses-là changent chaque jour, elles ne sont donc pas ici.</p>
 <h2 id="comment-fonctionne-un-écran">Comment fonctionne un écran</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -93,6 +93,7 @@
 <li>Enlever une absence notée par erreur</li>
 <li>Pourquoi un salarié ne peut pas modifier le planning</li>
 <li>Ouvrir le devis, la fiche client ou la facture d'un chantier depuis le planning</li>
+<li>Noter un acompte reçu pendant le chantier, avant la facture</li>
 <li>Facturer un chantier fini depuis le planning</li>
 <li>Relier son agenda depuis le planning, et masquer la proposition</li>
 <li>Envoyer le retour d'intervention du jour : ce qui est fait, photos, remarques</li>
@@ -192,8 +193,10 @@
 <li>Mettre la facture à jour après avoir renvoyé un devis corrigé</li>
 <li>Écrire les lignes d'une facture faite sans devis</li>
 <li>Facturer en sous-traitance, en autoliquidation</li>
+<li>Cocher l'acompte du devis que le client a payé</li>
 <li>Marquer la facture acquittée, tout est déjà payé</li>
 <li>Télécharger la facture, la garder sur le téléphone</li>
+<li>Envoyer la facture en PDF, par WhatsApp ou Mail</li>
 <li>Envoyer la facture au client</li>
 <li>Facturer une mairie, un département : Chorus Pro, numéro d'engagement, code service</li>
 <li>Renvoyer une facture déjà envoyée, ou l'envoyer par un autre moyen</li>
@@ -421,7 +424,7 @@
 </tr>
 <tr>
 <td>Comment faire payer un acompte avant de commencer</td>
-<td>Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire. Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Le bouton disparaît quand il n'y a plus d'acompte à poser.</td>
+<td>Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire. Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Après le troisième, vous écrivez quand il est versé, par exemple « à la pose des fenêtres ». Le bouton disparaît quand le devis est réglé en entier.</td>
 </tr>
 <tr>
 <td>Est-ce que je peux travailler depuis mon ordinateur au bureau</td>
@@ -933,11 +936,11 @@
 </tr>
 <tr>
 <td>Comment demander un acompte</td>
-<td>Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire. Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Le bouton disparaît quand il n'y a plus d'acompte à poser.</td>
+<td>Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire. Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Après le troisième, vous écrivez quand il est versé, par exemple « à la pose des fenêtres ». Le bouton disparaît quand le devis est réglé en entier.</td>
 </tr>
 <tr>
 <td>Je veux 30 % d'acompte a la commande</td>
-<td>Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire. Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Le bouton disparaît quand il n'y a plus d'acompte à poser.</td>
+<td>Appuyez sur « Ajouter un acompte », tapez le pourcentage ou touchez un raccourci : le montant et le reste à régler se montrent avant d'ajouter. La croix devant l'acompte le retire. Le moment suit l'ordre des acomptes : à la signature, à mi-parcours, à l'avancement. Après le troisième, vous écrivez quand il est versé, par exemple « à la pose des fenêtres ». Le bouton disparaît quand le devis est réglé en entier.</td>
 </tr>
 <tr>
 <td>Comment enlever la remise</td>
@@ -1096,7 +1099,7 @@
 </tr>
 <tr>
 <td>Comment rajouter des travaux supplémentaires sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous les lignes de la facture, appuyez sur « Travaux en plus », puis « Ajouter un travail » : écrivez la description, la quantité, l'unité et le prix. Finissez par « Revenir à la facture ». Seulement tant que la facture n'est pas envoyée. Le devis d'origine ne bouge pas : les lignes s'ajoutent sous « En plus », et la facture les marque « En plus ».</td>
+<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous les lignes de la facture, appuyez sur « Modifier la facture », puis « Ajouter un travail » : écrivez la description, la quantité, l'unité et le prix. Finissez par « Revenir à la facture ». Seulement tant que la facture n'est pas envoyée. Le devis d'origine ne bouge pas : les lignes s'ajoutent sous « En plus », et la facture les marque « En plus ».</td>
 </tr>
 <tr>
 <td>Où j'écris les lignes d'une facture sans devis</td>
@@ -1104,47 +1107,71 @@
 </tr>
 <tr>
 <td>Comment mettre de la tva à 10 sur une ligne de la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Appuyez sur « Ajouter une TVA », tapez le taux ou touchez 10, 5,5 ou 0 %, puis « Ajouter la TVA » : une ligne s'ouvre sous ce taux. Touchez le chiffre à côté de « TVA » pour le changer ensuite. Un taux déjà sur la facture ne s'ajoute pas une seconde fois.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Appuyez sur « Ajouter une TVA », tapez le taux ou touchez 10, 5,5 ou 0 %, puis « Ajouter la TVA » : une ligne s'ouvre sous ce taux. Touchez le chiffre à côté de « TVA » pour le changer ensuite. Un taux déjà sur la facture ne s'ajoute pas une seconde fois.</td>
 </tr>
 <tr>
 <td>Comment supprimer les travaux supplémentaires</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Appuyez sur le « − » rond, à droite du bandeau de la catégorie : toutes ses lignes partent. Il retire la catégorie entière, avec toutes ses lignes. Seulement avant l'envoi de la facture.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Appuyez sur le « − » rond, à droite du bandeau de la catégorie : toutes ses lignes partent. Il retire la catégorie entière, avec toutes ses lignes. Seulement avant l'envoi de la facture.</td>
+</tr>
+<tr>
+<td>Comment supprimer une ligne de la facture qui n'a pas été faite</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Touchez le prix de la ligne pour le changer. La croix, en haut à droite de la ligne, la retire, et « Annuler » reste six secondes sous les lignes. Les lignes du devis se corrigent comme les autres, et le total suit. Seulement avant l'envoi de la facture. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes et ses prix à la place de ces corrections.</td>
+</tr>
+<tr>
+<td>Comment changer le prix d'une ligne sur la facture</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Touchez le prix de la ligne pour le changer. La croix, en haut à droite de la ligne, la retire, et « Annuler » reste six secondes sous les lignes. Les lignes du devis se corrigent comme les autres, et le total suit. Seulement avant l'envoi de la facture. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes et ses prix à la place de ces corrections.</td>
 </tr>
 <tr>
 <td>Comment j'indique la main d'oeuvre sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Appuyez sur « Main d’œuvre », à côté de « Ajouter une ligne » dans la TVA voulue : le calcul se montre, avec les hommes, la durée et votre prix du jour par homme. « Mes partenaires », à droite du titre, prend le prix d’un partenaire avec votre marge. « Ajouter la main d’œuvre » pose la ligne, et « dont main d’œuvre HT » la compte sous le Total HT. Touchez ce montant pour le corriger ; le « − » rond le retire. Sans prix du jour par homme ni marge, la ligne arrive sans prix, et « dont main d’œuvre HT » ne la compte pas.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Appuyez sur « Main d’œuvre », à côté de « Ajouter une ligne » dans la TVA voulue : le calcul se montre, avec les hommes, la durée et votre prix du jour par homme. « Mes partenaires », à droite du titre, prend le prix d’un partenaire avec votre marge. « Ajouter la main d’œuvre » pose la ligne, et « dont main d’œuvre HT » la compte sous le Total HT. Touchez ce montant pour le corriger ; le « − » rond le retire. Sans prix du jour par homme ni marge, la ligne arrive sans prix, et « dont main d’œuvre HT » ne la compte pas.</td>
 </tr>
 <tr>
 <td>Comment faire une remise sur une facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Sous le Total TTC, appuyez sur « Remise », tapez le pourcentage ou touchez 5, 10 ou 15 % : ce qu'elle retire se montre avant. « Appliquer la remise », puis touchez le chiffre pour le changer. La croix la retire. Seulement sur une facture faite sans devis : la remise d'un devis se change sur le devis.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sous le Total TTC, appuyez sur « Remise », tapez le pourcentage ou touchez 5, 10 ou 15 % : ce qu'elle retire se montre avant. « Appliquer la remise », puis touchez le chiffre pour le changer. La croix la retire. Seulement sur une facture faite sans devis : la remise d'un devis se change sur le devis.</td>
 </tr>
 <tr>
 <td>Le client m'a versé un acompte, je le mets où sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. Touchez la date ou le montant pour les corriger. Le net à payer se recalcule. Grisé quand le net à payer est à zéro. Sur l'écran de la facture, les règlements se lisent seulement.</td>
+<td>Les acomptes du devis arrivent décochés, avec leur montant. Touchez le rond devant l'acompte, puis Chèque, Virement, Espèces ou Carte : il est reçu aujourd'hui et le net à payer baisse. Touchez le rond plein pour le décocher. Seulement avant l'envoi de la facture. Un acompte qui ne tient plus dans le reste à payer ne se propose plus.</td>
+</tr>
+<tr>
+<td>Comment je coche l'acompte de 30 % sur la facture</td>
+<td>Les acomptes du devis arrivent décochés, avec leur montant. Touchez le rond devant l'acompte, puis Chèque, Virement, Espèces ou Carte : il est reçu aujourd'hui et le net à payer baisse. Touchez le rond plein pour le décocher. Seulement avant l'envoi de la facture. Un acompte qui ne tient plus dans le reste à payer ne se propose plus.</td>
+</tr>
+<tr>
+<td>J'ai coché l'acompte par erreur, comment je le décoche</td>
+<td>Les acomptes du devis arrivent décochés, avec leur montant. Touchez le rond devant l'acompte, puis Chèque, Virement, Espèces ou Carte : il est reçu aujourd'hui et le net à payer baisse. Touchez le rond plein pour le décocher. Seulement avant l'envoi de la facture. Un acompte qui ne tient plus dans le reste à payer ne se propose plus.</td>
+</tr>
+<tr>
+<td>J'ai reçu un règlement en plus de l'acompte, je le déduis où sur la facture</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sous le Total TTC, appuyez sur la pastille « Règlement reçu » : une ligne se pose avec le montant proposé. Touchez la date ou le montant pour les corriger. Le net à payer se recalcule. Les acomptes du devis ne s'y proposent pas : ils se cochent. Grisé quand il ne reste rien d'autre à recevoir. Sur l'écran de la facture, les autres règlements se lisent seulement.</td>
 </tr>
 <tr>
 <td>Comment je mets qu'il a payé par chèque et le numéro du chèque</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Sur la ligne du règlement, touchez « Chèque » et choisissez Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ». La case du numéro n'existe que pour un chèque.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Sur la ligne du règlement, touchez « Chèque » et choisissez Virement, Espèces ou Carte. Pour un chèque, tapez son numéro dans la case « n° ». La case du numéro n'existe que pour un chèque.</td>
 </tr>
 <tr>
 <td>Je veux écrire arrhes au lieu d'acompte</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Touchez le nom à gauche de la ligne, par exemple « Acompte 30 % », et écrivez ce que c'est. Vidé, il reprend le nom proposé.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Touchez le nom à gauche de la ligne, par exemple « Acompte 30 % », et écrivez ce que c'est. Vidé, il reprend le nom proposé.</td>
 </tr>
 <tr>
 <td>Comment enlever un règlement que j'ai mis par erreur sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Appuyez sur le « − » rond au début de la ligne du règlement. Seulement là où l'on remplit la facture, avant son envoi.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Appuyez sur le « − » rond au début de la ligne du règlement. Un acompte du devis se décoche par son rond plein. Avant l'envoi de la facture. Le « − » est là où l'on remplit la facture ; le rond plein, sur la facture aussi.</td>
 </tr>
 <tr>
 <td>Comment je mets facture acquittée</td>
-<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous « Net à payer », allumez « Facture acquittée » : le reste est compté reçu à la date du jour, et la facture porte « Acquittée le » avec la date. Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : il demande alors comment le client a payé, puis « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.</td>
+<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous « Net à payer », allumez « Facture acquittée », puis touchez comment le client a payé : le reste est compté reçu à la date du jour, et la facture porte « Acquittée le » avec la date. Il s'allume tout seul quand les règlements couvrent tout. Après l'envoi aussi : « Envoyer la facture acquittée » lui renvoie la même facture avec la mention.</td>
 </tr>
 <tr>
 <td>Comment télécharger la facture sur mon téléphone</td>
-<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous le Total TTC, à côté de « Voir le PDF », appuyez sur « Télécharger » : le fichier porte le numéro de la facture. Avant l'envoi, le fichier finit par brouillon.</td>
+<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous le Total TTC, à côté de « Voir le PDF », appuyez sur « Télécharger » : le fichier porte le numéro de la facture. Pas encore envoyée, la pastille dit « Envoyer en PDF » : elle l'envoie d'abord.</td>
 </tr>
 <tr>
 <td>Comment j'envoie la facture au client par sms</td>
 <td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis le bas de l'écran Facture.</em> À côté de « Envoi », touchez SMS, E-mail ou WhatsApp, puis « Envoyer la facture » : votre messagerie s'ouvre avec le message et le lien tout prêts. Grisé si le client n'a pas de coordonnée pour ce canal, ou si la facture est vide. Client supprimé : tapez son e-mail ou son numéro dans la case, il sert à cet envoi seulement. En l'envoyant, vous l'arrêtez : une correction passerait par un avoir.</td>
+</tr>
+<tr>
+<td>Comment j'envoie la facture en pdf sur whatsapp</td>
+<td><em>« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture.</em> Sous le Total TTC, appuyez sur « Envoyer en PDF » : la facture est envoyée et rangée chez votre client, puis le partage du téléphone s'ouvre. Choisissez WhatsApp, Mail ou Fichiers. En l'envoyant, vous l'arrêtez : une correction passerait par un avoir. Une mairie garde « Télécharger » : sa facture se dépose sur Chorus Pro.</td>
 </tr>
 <tr>
 <td>Comment je facture une mairie sur chorus</td>
@@ -1160,7 +1187,7 @@
 </tr>
 <tr>
 <td>Comment je corrige une facture</td>
-<td>Avant l'envoi, appuyez sur « Travaux en plus » ou « Remplir la facture », sous les lignes. Une fois envoyée, elle ne se modifie plus. Une correction après l'envoi passerait par un avoir.</td>
+<td>Avant l'envoi, appuyez sur « Modifier la facture » ou « Remplir la facture », sous les lignes. Une fois envoyée, elle ne se modifie plus. Une correction après l'envoi passerait par un avoir.</td>
 </tr>
 <tr>
 <td>Qu'est-ce que le client voit quand il ouvre le lien de la facture</td>
@@ -1336,6 +1363,14 @@
 <tr>
 <td>Comment facturer un chantier fini depuis le planning</td>
 <td>Touchez le chevron à droite du nom du chantier, puis « Créer la facture ». Le bouton n'apparaît qu'une fois le jour du chantier passé. Une fois envoyée, il devient « La facture ».</td>
+</tr>
+<tr>
+<td>À partir d'où on a accès à la rubrique pour noter les acomptes</td>
+<td>Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. « Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. « Créer la facture » les reprend cochés, chacun à son jour et son moyen.</td>
+</tr>
+<tr>
+<td>Le client m'a donné un chèque pendant le chantier, je le note où</td>
+<td>Touchez le chevron à droite du nom du chantier, puis « Les acomptes » : la liste se déplie, avec son total. Dans Terminés, la ligne du chantier ouvre sa facture à créer, « Les acomptes » déjà déplié. « Noter un acompte » ouvre la feuille : le montant, le jour (« reçu aujourd'hui » ouvre le calendrier), puis la tuile du moyen. Touchez un acompte noté pour le corriger, ou « Retirer cet acompte ». Autant d'acomptes qu'il en faut, sans dépasser le dernier devis envoyé. « Créer la facture » les reprend cochés, chacun à son jour et son moyen.</td>
 </tr>
 <tr>
 <td>C'est quoi le bandeau agenda en pause en haut du planning</td>
@@ -1581,6 +1616,34 @@
 <td><em>« Chantiers », puis « Vos clients ».</em> Dans « Vos clients », restez appuyé sur un client : il se coche. Touchez les autres, ou « Tout » en haut, puis le bouton rouge en bas. La même question qu'un client seul : s'ils ont des documents, cochez « J’ai sauvegardé ces documents ailleurs ». « Annuler » ressort sans rien supprimer.</td>
 </tr>
 <tr>
+<td>Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer</td>
+<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, touchez le devis ou la facture importés, puis « Supprimer ce devis » ou « Supprimer cette facture », et « Supprimer ». Si c'est tout ce que porte sa fiche, cochez « Supprimer aussi » : la fiche part avec. Réservé au patron, et seulement pour un document importé : ce que Cause a émis reste. C'est définitif, et une facture supprimée ne compte plus dans Mon année. Une fiche qui porte autre chose (un chantier, un autre document) se supprime par « Supprimer ce client ».</td>
+</tr>
+<tr>
+<td>Supprimer une facture importée par erreur</td>
+<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, touchez le devis ou la facture importés, puis « Supprimer ce devis » ou « Supprimer cette facture », et « Supprimer ». Si c'est tout ce que porte sa fiche, cochez « Supprimer aussi » : la fiche part avec. Réservé au patron, et seulement pour un document importé : ce que Cause a émis reste. C'est définitif, et une facture supprimée ne compte plus dans Mon année. Une fiche qui porte autre chose (un chantier, un autre document) se supprime par « Supprimer ce client ».</td>
+</tr>
+<tr>
+<td>Supprimer la facture importée et le client en même temps</td>
+<td><em>« Chantiers », « Vos clients », puis son nom.</em> Sur sa fiche, touchez le devis ou la facture importés, puis « Supprimer ce devis » ou « Supprimer cette facture », et « Supprimer ». Si c'est tout ce que porte sa fiche, cochez « Supprimer aussi » : la fiche part avec. Réservé au patron, et seulement pour un document importé : ce que Cause a émis reste. C'est définitif, et une facture supprimée ne compte plus dans Mon année. Une fiche qui porte autre chose (un chantier, un autre document) se supprime par « Supprimer ce client ».</td>
+</tr>
+<tr>
+<td>On peux la changer en modifiant le nom au moment de l'import</td>
+<td><em>« Chantiers », « Vos clients », puis « Importer devis / facture ».</em> Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom ouvre son nom, son adresse et son numéro, une case par adresse lue : corrigez, puis « Valider ». Un nom tapé propose vos clients ; en toucher un range ses pièces sur sa fiche. Au-delà de trente clients, touchez « Et … autres clients » pour les voir. « Ranger » ne range que ce qui reste : une pièce retirée est effacée. Réservé au patron. Seul ce qui crée la fiche du client se corrige : le numéro, la date, le montant et l'objet d'un devis ou d'une facture restent ce que la pièce dit. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ».</td>
+</tr>
+<tr>
+<td>Il faut pouvoir modifier toute les infos nom adresse num</td>
+<td><em>« Chantiers », « Vos clients », puis « Importer devis / facture ».</em> Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom ouvre son nom, son adresse et son numéro, une case par adresse lue : corrigez, puis « Valider ». Un nom tapé propose vos clients ; en toucher un range ses pièces sur sa fiche. Au-delà de trente clients, touchez « Et … autres clients » pour les voir. « Ranger » ne range que ce qui reste : une pièce retirée est effacée. Réservé au patron. Seul ce qui crée la fiche du client se corrige : le numéro, la date, le montant et l'objet d'un devis ou d'une facture restent ce que la pièce dit. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ».</td>
+</tr>
+<tr>
+<td>Retirer une facture qui n'est pas a moi avant de ranger l'import</td>
+<td><em>« Chantiers », « Vos clients », puis « Importer devis / facture ».</em> Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom ouvre son nom, son adresse et son numéro, une case par adresse lue : corrigez, puis « Valider ». Un nom tapé propose vos clients ; en toucher un range ses pièces sur sa fiche. Au-delà de trente clients, touchez « Et … autres clients » pour les voir. « Ranger » ne range que ce qui reste : une pièce retirée est effacée. Réservé au patron. Seul ce qui crée la fiche du client se corrige : le numéro, la date, le montant et l'objet d'un devis ou d'une facture restent ce que la pièce dit. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ».</td>
+</tr>
+<tr>
+<td>Est ce que je peux changer le montant d'une facture a l'import</td>
+<td><em>« Chantiers », « Vos clients », puis « Importer devis / facture ».</em> Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom ouvre son nom, son adresse et son numéro, une case par adresse lue : corrigez, puis « Valider ». Un nom tapé propose vos clients ; en toucher un range ses pièces sur sa fiche. Au-delà de trente clients, touchez « Et … autres clients » pour les voir. « Ranger » ne range que ce qui reste : une pièce retirée est effacée. Réservé au patron. Seul ce qui crée la fiche du client se corrige : le numéro, la date, le montant et l'objet d'un devis ou d'une facture restent ce que la pièce dit. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ».</td>
+</tr>
+<tr>
 <td>Apprendre un mot a atlas</td>
 <td><em>« Réglages » dans la barre du bas, puis Tarifs &amp; catalogue, puis Le catalogue.</em> Sous la prestation ou le matériel, touchez « Ajouter un mot », écrivez le mot tel que vous le dites, puis « Ajouter ». Vos mots s'ajoutent sous l'entrée, un par ligne.</td>
 </tr>
@@ -1664,6 +1727,26 @@
 <td><em>« Réglages » dans la barre du bas, puis Tarifs &amp; catalogue.</em> Sous « Ajouter un tarif », touchez « Reprendre mes prix d'un fichier Excel ou CSV ». Vérifiez ce que Cause ajouterait, puis « Enregistrer ces tarifs ». Rien n'est enregistré avant « Enregistrer ces tarifs ». « Annuler » laisse vos tarifs tels quels.</td>
 </tr>
 <tr>
+<td>Quand je dicte un prix ça crée une catégorie</td>
+<td>Écrivez ou dictez son prix sur un devis : un travail que vos tarifs ne connaissent pas y entre, au prix de l'unité (30 m² pour 1 500 € donnent 50 € le m²). Un tarif que vous avez posé vous-même ne bouge pas, un tarif retiré ne revient pas : le prix dit ne vaut alors que pour ce devis. L'abattage, la fente, la souche, les grumes et la haie s'inscrivent dans Mes prix, à la case de la façon et du diamètre dits. La main d'œuvre et un prix d'achat ne créent pas de tarif.</td>
+</tr>
+<tr>
+<td>Le prix que j'écris sur le devis est-il retenu dans mes tarifs</td>
+<td>Écrivez ou dictez son prix sur un devis : un travail que vos tarifs ne connaissent pas y entre, au prix de l'unité (30 m² pour 1 500 € donnent 50 € le m²). Un tarif que vous avez posé vous-même ne bouge pas, un tarif retiré ne revient pas : le prix dit ne vaut alors que pour ce devis. L'abattage, la fente, la souche, les grumes et la haie s'inscrivent dans Mes prix, à la case de la façon et du diamètre dits. La main d'œuvre et un prix d'achat ne créent pas de tarif.</td>
+</tr>
+<tr>
+<td>Pourquoi un nouveau tarif est apparu tout seul</td>
+<td>Écrivez ou dictez son prix sur un devis : un travail que vos tarifs ne connaissent pas y entre, au prix de l'unité (30 m² pour 1 500 € donnent 50 € le m²). Un tarif que vous avez posé vous-même ne bouge pas, un tarif retiré ne revient pas : le prix dit ne vaut alors que pour ce devis. L'abattage, la fente, la souche, les grumes et la haie s'inscrivent dans Mes prix, à la case de la façon et du diamètre dits. La main d'œuvre et un prix d'achat ne créent pas de tarif.</td>
+</tr>
+<tr>
+<td>Je dicte le prix d'un démontage il va dans ma grille</td>
+<td>Écrivez ou dictez son prix sur un devis : un travail que vos tarifs ne connaissent pas y entre, au prix de l'unité (30 m² pour 1 500 € donnent 50 € le m²). Un tarif que vous avez posé vous-même ne bouge pas, un tarif retiré ne revient pas : le prix dit ne vaut alors que pour ce devis. L'abattage, la fente, la souche, les grumes et la haie s'inscrivent dans Mes prix, à la case de la façon et du diamètre dits. La main d'œuvre et un prix d'achat ne créent pas de tarif.</td>
+</tr>
+<tr>
+<td>Le prix que je dicte remplace mon tarif</td>
+<td>Écrivez ou dictez son prix sur un devis : un travail que vos tarifs ne connaissent pas y entre, au prix de l'unité (30 m² pour 1 500 € donnent 50 € le m²). Un tarif que vous avez posé vous-même ne bouge pas, un tarif retiré ne revient pas : le prix dit ne vaut alors que pour ce devis. L'abattage, la fente, la souche, les grumes et la haie s'inscrivent dans Mes prix, à la case de la façon et du diamètre dits. La main d'œuvre et un prix d'achat ne créent pas de tarif.</td>
+</tr>
+<tr>
 <td>Remplir un prix dans la grille du dessouchage</td>
 <td><em>« Réglages » dans la barre du bas, puis Tarifs &amp; catalogue, puis Mes prix.</em> Touchez la ligne du diamètre voulu, écrivez le montant, puis « Fermer ». Pour l'abattage, touchez d'abord la façon de faire pour ouvrir ses lignes. Videz le prix pour l'effacer. Une case vide reste une question : Cause vous la posera sur le chantier.</td>
 </tr>
@@ -1725,7 +1808,7 @@
 </tr>
 <tr>
 <td>Régler la validité du devis et l'acompte</td>
-<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis Ce qui s'imprime sur le devis.</em> Ouvrez « Ce qui s'imprime sur le devis », allumez l'interrupteur de la ligne voulue, puis écrivez le chiffre : « Durée de validité », « Acompte à la commande » ou « Délai de paiement ». Les documents déjà faits ne changent pas.</td>
+<td><em>« Réglages » dans la barre du bas, puis Devis &amp; factures, puis Ce qui s'imprime sur le devis.</em> Ouvrez « Ce qui s'imprime sur le devis », allumez l'interrupteur de la ligne voulue, puis écrivez le chiffre : « Durée de validité », « Acompte » ou « Délai de paiement ». Les documents déjà faits ne changent pas.</td>
 </tr>
 <tr>
 <td>Mettre virement et chèque comme moyens de paiement</td>
@@ -2016,7 +2099,11 @@
 </tr>
 <tr>
 <td>Un virement reçu, c'est quelle facture</td>
-<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Sur la carte « Virement reçu » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : « Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture. « Annuler » défait la réponse tout de suite après.</td>
+<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Sur la carte « Virement reçu » ou « Chèque déposé » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : « Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture. Quand la banque n'écrit pas comment il a payé, « Oui » ouvre les quatre tuiles : touchez Chèque, Virement, Espèces ou Carte. L'acompte d'un devis parti se reconnaît aussi : avant la facture, « Oui » le note sur son chantier, avec les acomptes du planning. La remise d'un chèque déjà noté s'y relie, sans le compter deux fois. « Annuler » défait la réponse tout de suite après.</td>
+</tr>
+<tr>
+<td>Un chèque déposé à la banque, c'est quel acompte</td>
+<td><em>Réglages, puis « Ma banque », ou « Relier ma banque » dans « Pour mon comptable ».</em> Sur la carte « Virement reçu » ou « Chèque déposé » de l'accueil, ou sous « À répondre » dans « Ma banque », répondez à la question : « Oui » (ou « Oui, une partie »), « Non », ou touchez la bonne facture. Quand la banque n'écrit pas comment il a payé, « Oui » ouvre les quatre tuiles : touchez Chèque, Virement, Espèces ou Carte. L'acompte d'un devis parti se reconnaît aussi : avant la facture, « Oui » le note sur son chantier, avec les acomptes du planning. La remise d'un chèque déjà noté s'y relie, sans le compter deux fois. « Annuler » défait la réponse tout de suite après.</td>
 </tr>
 <tr>
 <td>L'accord de ma banque expire</td>
@@ -2250,19 +2337,27 @@
 </tr>
 <tr>
 <td>Comment lier des travaux en plus en forfait sur la facture</td>
-<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Travaux en plus ».</em> Appuyez sur « Forfait », à côté de « Main d’œuvre », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas : elles deviennent une seule ligne au prix de leur somme. « Délier », sous la description du forfait, les rend. Seules les lignes écrites ici se lient : celles du devis accepté restent comme elles sont. Chaque ligne doit avoir son prix, et toutes la même TVA.</td>
+<td><em>« Terminés » dans la barre du bas, la ligne du chantier, puis « Remplir la facture » ou « Modifier la facture ».</em> Appuyez sur « Forfait », à côté de « Main d’œuvre », touchez les lignes à réunir, puis « Lier 2 lignes en un forfait » en bas : elles deviennent une seule ligne au prix de leur somme. « Délier », sous la description du forfait, les rend. Seules les lignes écrites ici se lient, jamais celles du devis. Chaque ligne doit avoir son prix, et toutes la même TVA.</td>
+</tr>
+<tr>
+<td>Comment déplacer une ligne sur la facture</td>
+<td>Gardez le doigt appuyé sur la ligne : elle se soulève. Glissez-la plus haut ou plus bas, puis lâchez. Un travail en plus passe aussi dans une autre TVA, dont il prend le taux. Seulement avant l'envoi de la facture. Une ligne du devis reste dans le bloc du devis, à son taux. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes dans son ordre.</td>
+</tr>
+<tr>
+<td>Je veux remonter une ligne de la facture en restant appuyé</td>
+<td>Gardez le doigt appuyé sur la ligne : elle se soulève. Glissez-la plus haut ou plus bas, puis lâchez. Un travail en plus passe aussi dans une autre TVA, dont il prend le taux. Seulement avant l'envoi de la facture. Une ligne du devis reste dans le bloc du devis, à son taux. Si le devis est renvoyé ensuite, « Reprendre ce devis » remet ses lignes dans son ordre.</td>
 </tr>
 <tr>
 <td>Comment mettre un mot en gras dans le devis</td>
-<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.</td>
+<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Modifier la facture » et « Remplir la facture ». Pas sur un devis parti.</td>
 </tr>
 <tr>
 <td>Comment surligner ou changer la couleur du texte</td>
-<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.</td>
+<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Modifier la facture » et « Remplir la facture ». Pas sur un devis parti.</td>
 </tr>
 <tr>
 <td>Comment faire une liste à puces dans la description</td>
-<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Travaux en plus » et « Remplir la facture ». Pas sur un devis parti.</td>
+<td>Touchez la description d'une ligne : un bandeau s'ouvre sur le clavier. Sélectionnez les mots, puis touchez G (gras), I (italique), S (souligné), ab (barré), A pour la couleur, le stylo pour surligner, les puces ou les numéros pour une liste, la police ou la taille. Le dernier bouton, le T suivi d'une croix, efface la mise en forme. Les deux flèches au début du bandeau annulent et rétablissent. Un texte collé arrive sans mise en forme. Le même bandeau sert sur la facture, dans « Modifier la facture » et « Remplir la facture ». Pas sur un devis parti.</td>
 </tr>
 <tr>
 <td>Quand je dicte comment aller à la ligne</td>

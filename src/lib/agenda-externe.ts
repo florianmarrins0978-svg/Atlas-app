@@ -25,6 +25,7 @@ import {
   type JourIso,
   type Moment,
 } from "@/lib/disponibilites";
+import { FUSEAU_DU_PATRON } from "./jour";
 
 /**
  * Une période pendant laquelle l'artisan n'est pas disponible, telle qu'un
@@ -75,8 +76,9 @@ export const DEBUT_MATIN = 8;
 export const MIDI = 13;
 export const FIN_JOURNEE = 18;
 
-/**
- * Le fuseau dans lequel les heures ci-dessus se lisent.
+/*
+ * Le fuseau dans lequel les heures ci-dessus se lisent : celui du patron,
+ * `FUSEAU_DU_PATRON` (`jour.ts`), écrit une seule fois.
  *
  * **Ce n'est pas un détail cosmétique.** Un rendez-vous « 9 h – 10 h » posé à
  * Paris en été s'écrit `07:00Z`. Lu en UTC sans correction, il tomberait avant
@@ -84,7 +86,6 @@ export const FIN_JOURNEE = 18;
  * client alors qu'il est chez le médecin. C'est exactement le défaut que tout ce
  * module existe pour empêcher, reproduit par une étourderie d'une ligne.
  */
-export const FUSEAU_ARTISAN = "Europe/Paris";
 
 /**
  * L'heure locale et le jour local d'un instant, dans le fuseau de l'artisan.
@@ -135,7 +136,7 @@ function bornes(moment: Moment): { debut: number; fin: number } {
  */
 export function creneauxOccupesPar(
   periode: PeriodeOccupee,
-  fuseau: string = FUSEAU_ARTISAN
+  fuseau: string = FUSEAU_DU_PATRON
 ): Creneau[] {
   // Une période vide ou à l'envers n'occupe rien. Un agenda peut rendre l'une
   // comme l'autre ; les refuser en silence vaut mieux que de bloquer un jour
@@ -205,7 +206,7 @@ export function fusionnerOccupationExterne(
   occupation: ReadonlyMap<string, number>,
   periodes: readonly PeriodeOccupee[],
   nombreEquipes: number,
-  fuseau: string = FUSEAU_ARTISAN
+  fuseau: string = FUSEAU_DU_PATRON
 ): Map<string, number> {
   const fusionnee = new Map(occupation);
   const equipes = Math.max(1, Math.trunc(nombreEquipes));

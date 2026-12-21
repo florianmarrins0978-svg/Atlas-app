@@ -232,9 +232,27 @@ const ARGENT = [
  */
 const INERTE = [/^docs\//, /^appli\//, /\.md$/i];
 
-/** Ce chemin s'exécute-t-il dans le produit ? La gravité ne se lit que là. */
-export function neSExecutePas(chemin) {
-  return INERTE.some((m) => m.test(String(chemin).replace(/\\/g, "/")));
+/**
+ * Ce que `tsconfig.json` compile : son `include` prend tout `.ts`, `.tsx` et
+ * `.mts`, où qu'il soit. Un fichier qui ne s'exécute pas dans le produit
+ * fait quand même rougir les Types de tout le monde par une faute de type :
+ * le 16 décembre 2026, `appli/scripts/fond-sur-quelles-pages/rendre.mts` l'a
+ * fait sur `main`. La revue du 20 décembre a trouvé le même trou à la racine
+ * (`instrumentation.ts`, `sentry.server.config.ts`) : la règle vaut donc pour
+ * tout fichier compilé, et non plus pour `appli/` seul.
+ */
+const COMPILÉ = /\.(ts|tsx|mts)$/;
+
+/**
+ * Ce chemin s'exécute-t-il dans le produit ? La gravité ne se lit que là.
+ *
+ * **Le chemin ne suffit plus — 16 décembre 2026.** L'écran de l'arrosage
+ * charge ses vues 3D depuis `appli/` : ce que le produit charge s'exécute chez
+ * lui, quel que soit le dossier. Le graphe le dit (`chargeurs`).
+ */
+export function neSExecutePas(chemin, graphe) {
+  const c = String(chemin).replace(/\\/g, "/");
+  return INERTE.some((m) => m.test(c)) && graphe.chargeurs(c).length === 0;
 }
 
 const teste = (motifs, chemin) => motifs.some((m) => (Array.isArray(m) ? m[0] : m).test(chemin));
@@ -259,11 +277,11 @@ export function estUnPlancher(chemin) {
 }
 
 /** La gravité d'un chemin — l'argent ou la sécurité — sans rien décider avec. */
-export function porteUneGravite(chemin) {
+export function porteUneGravite(chemin, graphe) {
   const c = String(chemin).replace(/\\/g, "/");
   // Une maquette, un document : rien à éprouver, donc rien à remesurer quand
   // `main` les apporte sous un lot (`verifier-ce-qui-a-bouge`).
-  if (neSExecutePas(c)) return false;
+  if (neSExecutePas(c, graphe)) return false;
   return teste(SÉCURITÉ, c) || teste(ARGENT, c);
 }
 
@@ -289,6 +307,23 @@ function indéterminable(chemin, graphe) {
   return null;
 }
 
+/**
+ * Les points d'entrée qu'un fichier atteint, ou `null` s'il n'est pas du
+ * produit. Un fichier de `src/` atteint les siens ; un fichier chargé par
+ * `src/` hors de `src/` (les vues 3D d'`appli/`) atteint ceux de qui le
+ * charge, et le motif le nomme. Une seule mesure pour les deux : un rayon
+ * compté de deux façons finirait par se compter de deux façons.
+ */
+function rayonDuFichier(chemin, graphe) {
+  if (/^src\//.test(chemin) && graphe.connaît(chemin)) return { points: graphe.pointsAtteints(chemin), par: "" };
+  const chargeurs = graphe.chargeurs(chemin);
+  if (!chargeurs.length) return null;
+  return {
+    points: [...new Set(chargeurs.flatMap((c) => graphe.pointsAtteints(c)))],
+    par: `chargé par le produit (${chargeurs[0]}) : `,
+  };
+}
+
 /** Le niveau d'un lot, et de quoi le dire au patron sans qu'il ait à deviner. */
 export function evaluerLeLot(chemins, { racine, graphe } = {}) {
   const g = graphe ?? construireLeGraphe(racine ?? process.cwd());
@@ -310,7 +345,7 @@ export function evaluerLeLot(chemins, { racine, graphe } = {}) {
     // **La gravité se lit sur ce qui S'EXÉCUTE.** Une maquette ne facture
     // personne : son nom la désignait, et cinquante minutes partaient pour un
     // fichier qu'aucune étape ne regarde (21 septembre 2026).
-    if (porteUneGravite(chemin)) {
+    if (porteUneGravite(chemin, g)) {
       if (teste(SÉCURITÉ, chemin)) monter(3, "authentification, sessions, isolation ou rôles");
       if (teste(ARGENT, chemin)) monter(3, "l'argent : facturation, TVA, devis ou règlements");
     }
@@ -318,13 +353,15 @@ export function evaluerLeLot(chemins, { racine, graphe } = {}) {
     const flou = indéterminable(chemin, g);
     if (flou) monter(3, flou);
 
-    if (/^src\//.test(chemin) && g.connaît(chemin)) {
-      const points = g.pointsAtteints(chemin);
-      for (const p of points) atteints.add(p);
-      rayonMaximal = Math.max(rayonMaximal, points.length);
-      monter(points.length >= RAYON_MAXIMAL_DU_NIVEAU_2 ? 3 : 2, `rayon de ${points.length} point(s) d'entrée`);
+    const rayon = rayonDuFichier(chemin, g);
+    if (rayon) {
+      for (const p of rayon.points) atteints.add(p);
+      rayonMaximal = Math.max(rayonMaximal, rayon.points.length);
+      monter(rayon.points.length >= RAYON_MAXIMAL_DU_NIVEAU_2 ? 3 : 2, `${rayon.par}rayon de ${rayon.points.length} point(s) d'entrée`);
     } else if (/^(scripts|\.claude|\.devcontainer|\.github|maquettes)\//.test(chemin)) {
       monter(2, "l'outillage : ce qui fait tourner le produit sans en faire partie");
+    } else if (COMPILÉ.test(chemin)) {
+      monter(2, "un fichier que tsc compile : une faute de type y fait rougir les Types de tous");
     }
   }
 

@@ -67,6 +67,8 @@ export default function RegistresDuDossier({
   nomClient,
   ouvert,
   avantLesOnglets = null,
+  patron,
+  seulePiece = null,
 }: {
   registres: Registre[];
   nomClient: string;
@@ -81,6 +83,10 @@ export default function RegistresDuDossier({
    * recherche de Vos clients (planche du 8 novembre 2026).
    */
   avantLesOnglets?: React.ReactNode;
+  /** Le patron : ses pièces importées se suppriment (`PieceDuDossier`). */
+  patron: boolean;
+  /** La pièce importée qui est tout ce que la fiche porte : sa fiche peut partir avec elle. */
+  seulePiece?: string | null;
 }) {
   const [actif, setActif] = useState(() => Math.max(0, registres.findIndex((r) => r.cle === ouvert)));
   const [saisie, setSaisie] = useState("");
@@ -210,7 +216,14 @@ export default function RegistresDuDossier({
             </p>
           ) : (
             trouves[i].map((piece, rang) => (
-              <PieceDuDossier key={piece.id} piece={piece} premiere={rang === 0} enRecherche={enRecherche} />
+              <PieceDuDossier
+                key={piece.id}
+                piece={piece}
+                premiere={rang === 0}
+                enRecherche={enRecherche}
+                patron={patron}
+                seuleDeLaFiche={piece.id === seulePiece ? nomClient : null}
+              />
             ))
           )}
         </div>

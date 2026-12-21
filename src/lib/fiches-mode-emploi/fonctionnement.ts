@@ -300,6 +300,32 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "clients-corriger-import",
+    ecran: "Vos clients",
+    ou: "« Chantiers », « Vos clients », puis « Importer devis / facture »",
+    intitule: "Corriger ce que l'import a lu avant de ranger : une pièce qui n'est pas à vous, un nom, une adresse, un numéro",
+    motsCles: ["importer", "import", "corriger", "modifier", "changer", "nom", "adresse", "telephone", "numero", "retirer", "enlever", "erreur", "lu", "mal", "montant"],
+    // Ses réponses du 21 décembre 2026 : « 1 oui, 2 oui », puis « il faut
+    // pouvoir modifier toute les infos nom adresse num ».
+    geste:
+      "Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom " +
+      "ouvre son nom, son adresse et son numéro, une case par adresse lue : corrigez, puis « Valider ». Un nom tapé " +
+      "propose vos clients ; en toucher un range ses pièces sur sa fiche. Au-delà de trente clients, touchez « Et … " +
+      "autres clients » pour les voir. « Ranger » ne range que ce qui reste : une pièce retirée est effacée.",
+    // Sa règle du 21 décembre 2026 : seules les infos du client, celles qui
+    // créent sa fiche ; celles du devis ou de la facture ne se modifient pas.
+    reserve:
+      "Réservé au patron. Seul ce qui crée la fiche du client se corrige : le numéro, la date, le montant et l'objet " +
+      "d'un devis ou d'une facture restent ce que la pièce dit. L'e-mail ne se lit pas à l'import : il s'ajoute sur la " +
+      "fiche, par « Modifier ses coordonnées ».",
+    source: "src/app/clients/importer/ImporterTableau.tsx",
+    preuves: ['data-atlas="retirer-piece"', 'data-atlas="changer-client"', 'data-atlas="montrer-les-autres"', 'data-atlas="corriger-adresse"', "Remettre", "Valider"],
+    ailleurs: [
+      { source: "src/lib/import-tableau.ts", preuves: ["export function lignesCorrigees"] },
+      { source: "src/server/repositories/pieces-importees.ts", preuves: ["Une pièce retirée a changé pendant le rangement."] },
+    ],
+  },
+  {
     id: "ia-se-trompe",
     ecran: "Cause IA",
     ou: "« Réglages » dans la barre du bas, puis Cause IA",

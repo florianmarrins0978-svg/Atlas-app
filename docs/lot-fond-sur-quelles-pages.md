@@ -44,6 +44,10 @@ du 27 octobre, quand le nettoyage des photos s'est mis à garder cette étiquett
 l'envoyer, et le serveur refuse d'en ranger une couchée. Cela vaut pour le logo,
 le fond et le logo des services à la personne.
 
+**Remplacée le soir même** (`docs/lot-photos-debout-sur-le-papier.md`) : c'est
+désormais le papier qui lit l'étiquette, pour toutes les photos, et la
+correction d'entrée est retirée. Le tableau qui suit disait faux sur ce point.
+
 ## Ce qui a été fait autrement, et pourquoi
 
 | | |
@@ -87,6 +91,6 @@ lot (`TODO.md`). Rejoué sur la base de `main` de ce lot (`59d5bd88`, `verifier-
 
 | | Qui tranche |
 |---|---|
-| **Les logos déjà rangés couchés** (choisis entre le 27 octobre et le 16 décembre) partent encore de côté. Pour un artisan, rechoisir sa photo avec « Changer » suffit. Les redresser tous demande de réécrire des fichiers rangés chez chaque artisan | lui |
-| **Les autres photos posées dans un PDF** ignorent aussi l'étiquette : la photo de l'attestation d'assurance, les photos du dossier du comptable, les images des fiches de sécurité. Même racine, hors de ce lot | à coder, sur son accord |
-| **Le calcul du niveau de risque** tient les scripts des planches pour inertes alors qu'ils se compilent : c'est ce qui a laissé passer l'import qui a fait rougir les types de `main` le 16 décembre | à coder (outillage) |
+| ~~Les logos déjà rangés couchés~~ | codé le 16 décembre, sans réécrire aucun fichier (`docs/lot-photos-debout-sur-le-papier.md`) |
+| ~~Les autres photos posées dans un PDF~~ | codé le 16 décembre, même document |
+| ~~Le calcul du niveau de risque tient les scripts des planches pour inertes alors qu'ils se compilent~~ | codé le 16 décembre, étendu le 20 à tout fichier compilé et à ce que le produit lit par son nom (`docs/lot-niveau-des-fichiers-d-appli.md`) |

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les heures des rappels, codées</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-heures-des-rappels-codées">Les heures des rappels, codées</h1>
+<p>21 décembre 2026. Ta planche <code>appli/heures-des-rappels.html</code>, ta décision du 20 (aucune limite), puis ton « tu peux coder pas de batterie ».</p>
+<blockquote><strong>21 décembre 2026 : fusionné.</strong> Ce lot a été pris tel quel dans la branche <code>claude/hopeful-lovelace-852ypw</code>, avec ceux des sessions 2 et 3, pour une seule batterie, sur ta demande (<em>« tu vas d'abord fusionner avec la session 8 et la session 3 […] tu joues une seule batterie pour vous trois »</em>) : ses 1 702 lignes s'y retrouvent toutes. Sa migration garde le numéro 0244. La batterie et la livraison sur <code>main</code> : <code>docs/lot-fusion-sessions-2-3-8.md</code>.</blockquote>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>« Heures des rappels » dans Réglages, Notifications</td>
+<td><strong>Codé comme la planche</strong> : la dernière ligne de « Ce que vous réglez », pastille dorée au réveil, « Sur le téléphone », puis « De 8 h à 20 h » en deux capsules moins et plus, et la phrase « Hors de ces heures, ils attendent 8 h. » Regardé à l'écran, à côté de la planche : même dessin</td>
+<td>rien à l'écran : la ligne est neuve</td>
+<td><code>src/app/reglages/notifications/NotificationsClient.tsx</code></td>
+</tr>
+<tr>
+<td>Aucune limite (ta décision du 20)</td>
+<td><strong>Codé</strong> : chaque heure fait le tour du cadran, 23 h puis 0 h ; aucun bouton ne se grise ; une fin avant le début franchit minuit ; une fin égale au début dit « Toute la journée. »</td>
+<td>les deux constantes <code>HEURE_DE_DEBUT</code> et <code>HEURE_DE_FIN</code></td>
+<td><code>src/lib/notifications-telephone.ts</code></td>
+</tr>
+<tr>
+<td>8 h à 20 h par défaut (ta demande du 16)</td>
+<td><strong>Codé</strong> : deux colonnes de l'entreprise, 8 et 20 par défaut, posées sur toutes les entreprises existantes par la migration</td>
+<td></td>
+<td><code>drizzle/0244_heures_des_rappels.sql</code></td>
+</tr>
+<tr>
+<td>La tournée qui sonne</td>
+<td><strong>Chaque entreprise à ses heures</strong> : la tournée horaire lit les heures de chacune et laisse attendre celles dont ce n'est pas l'heure ; un rappel né la nuit sonne à l'heure de début</td>
+<td>le contrôle de l'heure unique en tête de la tournée</td>
+<td><code>src/server/repositories/notifications-telephone.ts</code></td>
+</tr>
+<tr>
+<td>Quand la ligne paraît</td>
+<td><strong>Comme la planche, plus un cas qu'elle ne montrait pas</strong> : dès qu'un rappel allumé a sa Notification, et aussi quand seul « Lien de devis expiré » sonne, parce qu'il passe par la même tournée et attend les mêmes heures. Gardé par toi le 21 : <em>« Laisse la »</em></td>
+<td></td>
+<td><code>src/lib/notifications-telephone.ts</code> (<code>laTourneeSonne</code>)</td>
+</tr>
+<tr>
+<td>Des touches rapides perdaient des pas</td>
+<td><strong>Trouvé en regardant l'écran, corrigé à la racine</strong> : douze « Finir une heure plus tard » rapides menaient de 20 h à 0 h au lieu de 8 h ; douze « Un jour de plus » à 12 jours au lieu de 19. Chaque réponse du serveur reposait la valeur de son geste, déjà dépassée, et la touche suivante partait d'elle. Seule la réponse du dernier geste touche désormais l'écran</td>
+<td>le retour en arrière écrit à la main du délai des rappels, remplacé par la dernière valeur acceptée par le serveur</td>
+<td><code>src/lib/file-d-ecritures.ts</code> (<code>suiviDesEcritures</code>), <code>NotificationsClient.tsx</code>, <code>SurCeTelephone.tsx</code></td>
+</tr>
+<tr>
+<td>Le même défaut dans Réglages, Équipe</td>
+<td><strong>Trouvé par la revue, corrigé du même geste</strong> : douze « Une équipe de plus » menaient à 5 au lieu de 13, douze « Un salarié de plus » à 5 au lieu de 12, à l'écran et en base</td>
+<td>rien : ces deux compteurs reposaient la réponse sans garde</td>
+<td><code>src/app/reglages/VosEquipes.tsx</code>, <code>VosSalaries.tsx</code></td>
+</tr>
+<tr>
+<td>L'assistant</td>
+<td><strong>Il sait expliquer le réglage</strong> : une fiche « Choisir à quelles heures les rappels sonnent sur le téléphone » (trouvé par la revue)</td>
+<td></td>
+<td><code>src/lib/fiches-mode-emploi/reglages.ts</code></td>
+</tr>
+<tr>
+<td>Le fuseau du patron</td>
+<td><strong>Un seul nom</strong> : la règle des heures le lit dans <code>FUSEAU_DU_PATRON</code>, et les deux doubles de même sens trouvés par la revue sont partis</td>
+<td><code>FUSEAU_ARTISAN</code>, <code>FUSEAU_PAR_DEFAUT</code></td>
+<td><code>src/lib/jour.ts</code>, <code>agenda-externe.ts</code>, <code>ics.ts</code></td>
+</tr>
+<tr>
+<td>La planche</td>
+<td><strong>Son commentaire corrigé</strong> : il disait que les deux alertes d'en bas sonnent à toute heure ; seule la réponse d'un client le fait</td>
+<td>la phrase fausse</td>
+<td><code>appli/scripts/heures-des-rappels/composer.mjs</code></td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td><strong>Fusionné le 21 décembre</strong> dans <code>claude/hopeful-lovelace-852ypw</code>, pour la batterie commune des trois sessions (le niveau 3 l'exige) ; sa livraison suit celle de la fusion</td>
+<td></td>
+<td><code>docs/lot-fusion-sessions-2-3-8.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Deux constantes, 8 et 20, vivaient dans <code>src/lib/notifications-telephone.ts</code>, et la tournée horaire s'arrêtait en tête pour tout le monde hors de ces heures. Personne ne pouvait les changer.</p>
+<p>En lisant la tournée, un point que la planche ne montrait pas : « Lien de devis expiré », rangé dans « Ce qui vous est toujours signalé », ne sonne pas à l'instant. Il passe par la même tournée que les rappels (<code>tourneeDeLEntreprise</code>, <code>envoisCaducs</code>), donc il obéissait déjà aux 8 h à 20 h. Seule la réponse d'un client sonne à toute heure.</p>
+<h2 id="la-correction">La correction</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La règle</strong> (<code>src/lib/notifications-telephone.ts</code>) : <code>HeuresDesRappels</code>, <code>HEURES_DES_RAPPELS_PAR_DEFAUT</code> (8, 20), <code>heureDePousserLesRappels(maintenant, heures)</code> en une seule formule (le cas « toute la journée » tombe dans la branche qui franchit minuit), <code>sonnentToutLeJour</code> (aucune heure fermée, lu dans la règle même, heure par heure), <code>heuresRecevables</code> (entières, de 0 à 23, sinon refusées), <code>heureVoisine</code> (le tour du cadran), <code>laTourneeSonne</code> (la ligne paraît-elle).</li>
+<li><strong>La base</strong> : <code>rappels_heure_debut</code> et <code>rappels_heure_fin</code>, <code>smallint</code> de 0 à 23, 8 et 20 par défaut, chacune bornée par un <code>CHECK</code>. Ajout seul, défaut constant.</li>
+<li><strong>Le dépôt</strong> : <code>lireEtatTelephone</code> rend aussi les heures ; <code>ecrireHeuresDesRappels</code> les écrit sous <code>withEntreprise</code>, ou refuse ; la tournée lit les heures dans la requête qui liste les entreprises, et son bilan compte celles qui attendent (<code>horsHeures</code>).</li>
+<li><strong>L'action</strong> : <code>ecrireHeuresDesRappelsAction</code>, réservée au patron, qui rend un refus en valeur, comme les autres de l'écran.</li>
+<li><strong>L'écran</strong> : la ligne, bâtie avec les pièces de l'écran (<code>PastilleIcone</code>, <code>BoutonPas</code>, la capsule du délai devenue <code>Capsule</code>, le petit titre « Sur le téléphone » devenu <code>SurLeTelephone</code>), et l'état des heures tenu à côté du choix (<code>useCeTelephone</code>), écrit tout de suite et rendu si le serveur refuse. « Toute la journée. » se demande à la règle (<code>sonnentToutLeJour</code>), l'écran ne la récrit pas.</li>
+<li><strong>Seule la réponse du dernier geste touche l'écran</strong> (<code>suiviDesEcritures</code>, <code>src/lib/file-d-ecritures.ts</code>, à côté de la file qui ordonne les écritures) : chaque écriture prend un numéro, et sa réponse ne s'affiche que si aucune n'est partie depuis. Un refus du dernier geste remet la dernière valeur acceptée. Next envoie déjà les actions une à une (<code>node_modules/next/dist/docs/01-app/02-guides/server-actions.md:28</code>), donc la base suivait ; seul l'écran se trompait. Branché sur les quatre pas à pas qui restent touchables pendant leur écriture : délais des rappels, heures, nombre d'équipes, nombre de salariés.</li>
+<li><strong>Un seul tableau du genre au délai</strong> : <code>CHAMP_DU_GENRE</code> (<code>src/lib/rappels.ts</code>) couvre désormais les quatre rappels ; <code>delaiDuRappel</code> et l'écran (<code>reglable(genre)</code>) le lisent ; le type <code>GenreReglable</code> remplace sa copie écrite dans l'écran.</li>
+<li><strong>Un seul fuseau du patron</strong> : <code>FUSEAU_DU_PATRON</code> (<code>jour.ts</code>), lu par la règle des heures, l'agenda extérieur, l'iCalendar et l'agenda iCloud.</li>
+<li><strong>Les suites ralentissent le réseau comme un téléphone</strong> (<code>scripts/_reseau-du-telephone-e2e.ts</code>) : réponses retardées de 300 ms, puis attente qu'aucune écriture ne soit en route. Le banc, sur la même machine, répond trop vite pour montrer le défaut.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la ligne paraît aussi pour le seul lien expiré</strong>, ce que la planche ne montrait pas</td>
+<td>sans cela, un patron qui ne fait sonner que ce lien serait tenu par des heures qu'il ne voit pas et ne peut pas changer. Tu l'as gardé le 21 : <em>« Laisse la »</em>. <code>TODO.md</code>, <code>ARCHITECTURE.md</code> §743 et le commentaire de <code>laTourneeSonne</code> le disent</td>
+</tr>
+<tr>
+<td><strong>le choix des types se pose en base dans la suite navigateur</strong>, au lieu de l'interrupteur « Notification »</td>
+<td>le banc des suites n'a pas de clés de notification, et cet interrupteur y reste grisé, comme sur un serveur sans clés. Ce que ce lot ajoute, les heures et l'apparition de leur ligne, se joue entièrement par l'écran</td>
+</tr>
+<tr>
+<td><strong>pas de cas à part pour « toute la journée » dans la règle</strong></td>
+<td>une fin égale au début rend déjà vrai à toute heure dans la branche qui franchit minuit. Le cas à part se testait vert sans servir : la mutation qui le retirait restait verte</td>
+</tr>
+<tr>
+<td><strong>une heure hors du cadran est refusée, jamais ramenée</strong></td>
+<td>l'écran n'en envoie pas ; une telle valeur vient d'une page trafiquée, et rien de ce que tu n'as pas choisi ne s'enregistre</td>
+</tr>
+<tr>
+<td><strong>le choix de ce qui sonne garde son écriture d'avant</strong></td>
+<td>son interrupteur reste grisé tant que son écriture est en route (<code>SurCeTelephone.tsx:324</code>) : deux réponses n'y sont jamais en attente. Une première version du lot l'avait passé par <code>suiviDesEcritures</code> sans raison, la revue l'a vu</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le 16 décembre : <em>« je veux bien un réglage heure des rappels dans réglage notification, comme ça eux ils choisiront. Sinon par défaut tu peux laisser 20h 8h »</em>.</p>
+<p>Le 20 décembre, devant la planche : <em>« Je veux pas de limite de temps pour les rappelle les utilisateur choisirons d'eux même »</em>.</p>
+<p>Le 21 décembre : <em>« Tu peux coder pas de batterie »</em>.</p>
+<p>Puis, sur la ligne qui paraît pour le seul lien expiré : <em>« Laisse la »</em>. Et sur la batterie : <em>« Pas de batterie »</em>.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>36</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code> (la ligne « Écrans atteints », comptée)</td>
+<td>87 : le schéma touché atteint tout ; deux écrans changent, <code>/reglages/notifications</code> et <code>/reglages/equipe</code></td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir -- /reglages/notifications --large</code>, puis la ligne capturée à côté de la planche figée</td>
+<td>1 : <code>/reglages/notifications</code>, même dessin que la planche ; <code>/reglages/equipe</code> ne change pas d'aspect, il n'a pas été regardé, ses suites l'ont joué</td>
+</tr>
+<tr>
+<td>appels de la règle des heures</td>
+<td><code>git grep -n "heureDePousserLesRappels" -- src scripts</code></td>
+<td>22 : la tournée, sa définition, l'import, un commentaire, et les lignes de sa suite</td>
+</tr>
+<tr>
+<td>lecteurs de « toute la journée »</td>
+<td><code>git grep -n "sonnentToutLeJour" -- src scripts</code></td>
+<td>7 : la règle, l'écran (import et emploi), sa suite</td>
+</tr>
+<tr>
+<td>lecteurs du bilan de la tournée</td>
+<td><code>git grep -n "horsHeures" -- src scripts</code></td>
+<td>4 : le type, ses deux retours, la suite base ; la route le journalise tel quel</td>
+</tr>
+<tr>
+<td>ce qui appelle la tournée</td>
+<td><code>git grep -ln "tourneeDesNotifications" -- src scripts</code></td>
+<td>3 : le dépôt, la route du planificateur, la suite base</td>
+</tr>
+<tr>
+<td>ce qui lit l'état du téléphone</td>
+<td><code>git grep -ln "lireEtatTelephone" -- src scripts</code></td>
+<td>3 : le dépôt, la page, la suite base</td>
+</tr>
+<tr>
+<td>ce qui emploie le tableau du genre au délai</td>
+<td><code>git grep -n "CHAMP_DU_GENRE" -- src scripts</code></td>
+<td>6 : <code>rappels.ts</code> (3), l'écran (3)</td>
+</tr>
+<tr>
+<td>copies du type des quatre rappels</td>
+<td><code>git grep -n 'Exclude&lt;GenreRappel, "retour-pas-recu"&gt;' -- src scripts</code></td>
+<td>1 après le lot (la définition) ; 2 avant (l'écran en portait une)</td>
+</tr>
+<tr>
+<td>pas à pas de l'appli qui écrivent au serveur</td>
+<td><code>git grep -n -E "[a-zA-Z.]+ [+-] 1\)" -- 'src/app/*<em>/</em>.tsx' 'src/components/*<em>/</em>.tsx'</code>, chaque ligne lue</td>
+<td>5 : les délais et les heures (Notifications), <code>CompteurRond</code> sous <code>VosEquipes</code> et <code>VosSalaries</code> (défaut, corrigés), <code>JoursTravailles.tsx</code> (la réponse ne repose rien, <code>enregistrer</code>, ligne 179) ; les autres sont un état local (<code>ContratClient.tsx</code>, <code>FeuilleMainDoeuvre.tsx</code>, la fiche de sécurité) ou une navigation</td>
+</tr>
+<tr>
+<td>écritures qui reposent la réponse du serveur</td>
+<td><code>git grep -n -A3 -E "await \w+Action\(" -- 'src/app/*<em>/</em>.tsx' 'src/components/*<em>/</em>.tsx' | grep -E "set[A-Z]\w*\(r\.\w+\)"</code></td>
+<td>135, dont 12 reposent une valeur après le lot (14 avant : les deux compteurs de l'équipe) ; aucun n'est un pas à pas, ce sont des choix d'une valeur absolue (<code>PeriodiciteTva.tsx</code>, <code>RythmeTva.tsx</code>, un interrupteur, une date) : la dernière réponse est celle du dernier choix, rien ne se perd</td>
+</tr>
+<tr>
+<td>utilisateurs de <code>suiviDesEcritures</code></td>
+<td><code>git grep -n "suiviDesEcritures(" -- src scripts</code></td>
+<td>4 dans <code>src</code> (Notifications : délais, heures ; Équipe : équipes, salariés) et 5 dans sa suite</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent les deux écrans</td>
+<td><code>grep -ln "reglages/equipe|reglages/notifications" scripts/*-e2e.ts</code></td>
+<td>12, dont 2 neuves (<code>test-heures-des-rappels-e2e</code>, <code>test-compteurs-de-l-equipe-e2e</code>), plus <code>test-reste-equipes-e2e</code> qui touche les compteurs par leur nom : 13 jouées</td>
+</tr>
+<tr>
+<td>documents qui disaient l'heure fixe</td>
+<td><code>git grep -ln "entre 8 h et 20 h|de 8 h à 20 h|20 h et 8 h|de 20 h à 8 h|avant 8 h" -- . ':!CHANGELOG.md' ':!docs/lot-<em>' ':!docs/prompt-</em>'</code></td>
+<td>7 restants, tous justes : le défaut (deux index de planches, deux suites, la fiche de l'assistant), <code>restrictions-d-eau.html</code> (l'arrosage) et <code>test-ics.ts</code> (un rendez-vous) ; corrigés : <code>ARCHITECTURE.md</code>, <code>PROJECT_STATE.md</code>, <code>docs/DEPLOYMENT.md</code>, <code>scripts/banc.mjs</code>, la route, <code>TODO.md</code> (deux lignes), <code>docs/scaleway-a-transmettre.md</code></td>
+</tr>
+<tr>
+<td>le fuseau du patron écrit en clair</td>
+<td><code>git grep -n '"Europe/Paris"' -- src | grep -v TZID</code></td>
+<td>1 après le lot (<code>jour.ts:420</code>) ; 4 avant</td>
+</tr>
+<tr>
+<td>export « Mes données » de l'entreprise</td>
+<td><code>git grep -n "from(entreprises)" -- src/server/repositories/export-entreprise.ts</code></td>
+<td>1 : <code>select()</code> sans liste, les heures partent avec l'entreprise</td>
+</tr>
+<tr>
+<td>fiches de l'assistant pour l'écran Notifications</td>
+<td><code>grep -n 'ecran: "Notifications"' src/lib/fiches-mode-emploi/reglages.ts</code></td>
+<td>5 avec la neuve</td>
+</tr>
+<tr>
+<td>numéros de migration pris ailleurs</td>
+<td><code>for b in $(git branch -r --sort=-committerdate | head -25); do git ls-tree --name-only $b drizzle/ | grep -E '^drizzle/[0-9]{4}' | sort | tail -1; done</code></td>
+<td>0243 au plus haut (<code>hopeful-lovelace</code>), 0242 (<code>charming-cori</code>) : ce lot prend 0244</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la règle des heures, avec la plage de l'entreprise</td>
+<td><code>git grep -n '"Europe/Paris"' -- src</code> : le fuseau avait deux autres doubles (<code>agenda-externe.ts</code>, <code>ics.ts</code>), partis</td>
+<td><code>git grep -n "heureDePousserLesRappels" -- src scripts</code> : la tournée et sa suite</td>
+<td><code>npx tsx scripts/test-notifications-telephone.ts</code> : 20 sur 20 ; vu rouge sur trois mutations (sans le passage de minuit, le lien expiré oublié, « toute la journée » à 23 heures)</td>
+</tr>
+<tr>
+<td>le fuseau unique</td>
+<td><code>git grep -n "FUSEAU_ARTISAN|FUSEAU_PAR_DEFAUT" -- src scripts</code> : 0 après</td>
+<td><code>npm run niveau</code> : <code>agenda-externe.ts</code> et <code>ics.ts</code>, rayon de 27 points d'entrée chacun</td>
+<td><code>npx tsx scripts/test-agenda-externe.ts</code>, <code>test-ics.ts</code>, <code>test-caldav.ts</code>, <code>test-agenda-apple-base.ts</code> : 0 échec ; <code>npm run test:e2e -- --seulement "agenda-reglages"</code> : vert</td>
+</tr>
+<tr>
+<td>la tournée, par entreprise, et son bilan</td>
+<td><code>git grep -n "horsHeures" -- src scripts</code> : aucun autre lecteur ; la route journalise le bilan tel quel (<code>src/app/api/cron/notifications/route.ts:25</code>) et <code>scripts/banc.mjs</code> n'en lit que le statut</td>
+<td><code>git grep -ln "tourneeDesNotifications" -- src scripts</code> : la route, la suite base</td>
+<td><code>npx tsx scripts/test-notifications-telephone-db.ts</code> sous <code>atlas_app</code> : 9 sur 9, dont le cas neuf ; rouge quand la tournée ignore les heures enregistrées</td>
+</tr>
+<tr>
+<td>la migration 0244</td>
+<td><code>grep -rn "FORCE ROW LEVEL SECURITY" drizzle/ | grep entreprises</code> : <code>entreprises</code> n'est pas sous FORCE RLS, et la migration n'écrit aucune ligne (défaut constant)</td>
+<td><code>npm run db:migrate</code> sous <code>atlas_owner</code></td>
+<td>appliquée sur <code>atlas_test</code> (« 1 migration(s) appliquée(s) ») puis rejouée à la main par <code>psql -f</code>, sans erreur ; les deux <code>CHECK</code> lus par <code>\d entreprises</code></td>
+</tr>
+<tr>
+<td>l'état du téléphone, avec les heures</td>
+<td><code>git grep -n "EtatTelephone" -- src</code> : la page le passe entier à l'écran, qui en prend le type</td>
+<td><code>git grep -ln "lireEtatTelephone" -- src scripts</code> : la page, la suite base</td>
+<td><code>npx tsx scripts/test-notifications-telephone-db.ts</code> : le défaut lu (8, 20) et les heures écrites relues ; <code>npx tsc --noEmit</code> : 0</td>
+</tr>
+<tr>
+<td>l'action des heures</td>
+<td><code>git grep -n "exigerProprietaire" -- src/app/reglages/notifications/actions.ts</code> : la même porte que les quatre autres actions de l'écran</td>
+<td><code>git grep -n "ecrireHeuresDesRappelsAction" -- src</code> : <code>SurCeTelephone.tsx</code></td>
+<td><code>npx tsx scripts/test-ecritures-declarees.ts</code> : vert ; chaque pas écrit en base par <code>test-heures-des-rappels-e2e.ts</code> ; le refus d'un non-patron : pas vérifié par une suite, lu dans <code>actions.ts</code> (même forme que <code>ecrireChoixTelephoneAction</code>)</td>
+</tr>
+<tr>
+<td>la ligne à l'écran, et la capsule et le petit titre mis en commun</td>
+<td><code>git grep -n "inset 0 0 0 1px" -- src/app/reglages/notifications</code> : la capsule n'est plus écrite qu'une fois ; <code>git grep -n "Sur le téléphone" -- src</code> : le petit titre, une fois</td>
+<td><code>git grep -n "&lt;NotificationDuType|&lt;Capsule|&lt;SurLeTelephone" -- src</code> : les six interrupteurs de type, le délai des quatre rappels, la ligne des heures</td>
+<td><code>npm run test:e2e -- --seulement "heures-des-rappels,devis-qui-tarde,facture-impayee"</code> : vert ; la neuve rouge quand la ligne s'affiche toujours ; <code>npm run voir -- /reglages/notifications --large</code></td>
+</tr>
+<tr>
+<td>le tableau du genre au délai, élargi à l'impayé, lu par l'écran</td>
+<td><code>git grep -n 'Exclude&lt;GenreRappel, "retour-pas-recu"&gt;' -- src</code> : la copie de l'écran remplacée par <code>GenreReglable</code> ; <code>git grep -n 'genre="' -- src/app/reglages/notifications</code> : plus aucune paire écrite à la main</td>
+<td><code>git grep -n "CHAMP_DU_GENRE|delaiDuRappel" -- src</code> : le dépôt des rappels, la règle de visibilité, l'écran</td>
+<td><code>npx tsx scripts/test-rappels.ts</code> : 0 échec ; <code>npx tsx scripts/test-rappels-db.ts</code> sous <code>atlas_app</code> : 0 échec ; <code>test-devis-qui-tarde-e2e</code>, <code>test-facture-impayee-e2e</code> : verts</td>
+</tr>
+<tr>
+<td>la réponse du dernier geste seule à l'écran (<code>suiviDesEcritures</code>)</td>
+<td><code>git grep -n -E "[a-zA-Z.]+ [+-] 1\)" -- 'src/app/*<em>/</em>.tsx' 'src/components/*<em>/</em>.tsx'</code> : les deux compteurs de l'équipe avaient le défaut, corrigés ; les autres pas à pas ne reposent pas la réponse (inventaire ci-dessus)</td>
+<td><code>git grep -n "suiviDesEcritures(" -- src scripts</code> : les quatre pas à pas et sa suite</td>
+<td><code>npx tsx scripts/test-ecritures-a-la-suite.ts</code> : 9 sur 9, rouge sur la mutation qui retire la garde ; <code>test-heures-des-rappels-e2e.ts</code> rouge sur l'écran d'avant (4 h au lieu de 11 h, 12 jours au lieu de 19) ; <code>test-compteurs-de-l-equipe-e2e.ts</code> rouge sur l'écran d'avant (5 au lieu de 13 et de 12) ; vertes après, puis rejouées deux fois</td>
+</tr>
+<tr>
+<td>les deux compteurs de l'équipe</td>
+<td><code>git grep -n "setNombre(r\." -- src/app/reglages</code> : 0 après</td>
+<td><code>grep -ln "reglages/equipe" scripts/*-e2e.ts</code> : 9 suites</td>
+<td><code>npm run test:e2e -- --seulement "absence-equipe,acces-salarie,apprentie-ecole,compteurs-de-l-equipe,essai,jours-dans-equipe,nouveau-compte,poignee-ferme,roles-facturation,reste-equipes,…"</code> : 13 sur 13</td>
+</tr>
+<tr>
+<td>la fiche de l'assistant</td>
+<td><code>grep -n -i "heure" src/lib/fiches-mode-emploi/reglages.ts</code> : aucune fiche ne parlait des heures des rappels</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : les questions retrouvent leur fiche</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : 39 sur 39 ; rouge tant que la fiche n'avait pas sa question</td>
+</tr>
+<tr>
+<td>les documents qui disaient 8 h à 20 h fixes</td>
+<td><code>git grep -ln "de 20 h à 8 h|avant 8 h|HEURE_DE_DEBUT" -- . ':!CHANGELOG.md' ':!docs/lot-*'</code> : il reste <code>docs/prompt-planche-heures-des-rappels.md</code>, ton énoncé recopié, daté d'avant le lot</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : les fichiers de mémoire que les sessions lisent</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : cohérente</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, et les gardes pures du dépôt vertes (<code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-chiffre-dans-la-case</code>, <code>test-chartes-lisibles</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-aucun-tiret</code>, <code>test-une-seule-recherche</code>, <code>test-ecritures-declarees</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>, <code>garde-doublons</code>).</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, en lecture seule, sur l'arbre de travail avant le commit. Douze trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -n -E "\(\w+ [+-] 1\)" -- 'src/app/*<em>/</em>.tsx'</code>, <code>CompteurRond.tsx</code></td>
+<td><code>VosEquipes.tsx:47</code> et <code>VosSalaries.tsx:142</code> reposent la réponse ; des touches rapides perdent des pas</td>
+<td><strong>corrigé</strong> : lu <code>CompteurRond.tsx:49,68</code> (le pas part du chiffre affiché, le bouton ne se grise qu'aux bornes) ; <code>scripts/test-compteurs-de-l-equipe-e2e.ts</code> rouge d'abord (5 au lieu de 13 et de 12), vert après <code>suiviDesEcritures</code>, rejoué deux fois</td>
+</tr>
+<tr>
+<td>la planche contre le code : <code>appli/scripts/heures-des-rappels/composer.mjs:62-66</code>, <code>notifications-telephone.ts</code> (<code>laTourneeSonne</code>)</td>
+<td>la ligne paraît pour le seul lien expiré, la planche non ; <code>TODO.md:747</code> disait encore la règle de la planche</td>
+<td><strong>gardé, et dit</strong> : l'écart était décidé et écrit dans « fait autrement » ; tu l'as gardé (<em>« Laisse la »</em>). <code>TODO.md:747</code> le dit désormais</td>
+</tr>
+<tr>
+<td>les modifications sans preuve : <code>grep -n "notification-du-type" scripts/*-e2e.ts</code>, <code>SurCeTelephone.tsx:324</code></td>
+<td><code>choisir</code> modifié sans raison : son interrupteur est grisé pendant l'écriture, et le commentaire affirmait un défaut qui n'existait pas</td>
+<td><strong>corrigé</strong> : <code>choisir</code> rendu à son code d'avant (le diff n'y montre plus rien), le commentaire de <code>src/lib/file-d-ecritures.ts</code> dit pourquoi un interrupteur grisé n'en a pas besoin</td>
+</tr>
+<tr>
+<td>les noms retirés : <code>git grep -n "HEURE_DE_DEBUT" -- src TODO.md</code></td>
+<td><code>TODO.md:747</code> citait les deux constantes supprimées</td>
+<td><strong>corrigé</strong> : <code>TODO.md:747</code> dit qu'elles étaient fixes avant le lot ; <code>git grep -n "HEURE_DE_DEBUT" -- src TODO.md</code> : 0</td>
+</tr>
+<tr>
+<td>les nombres du document : <code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>26 annoncés, 0 rendus (rien n'était commité), 24 réels</td>
+<td><strong>corrigé</strong> : <code>git diff --name-only origin/main...HEAD | wc -l</code> rejoué après le commit : 36</td>
+</tr>
+<tr>
+<td>les écrans regardés : <code>grep -c "npm run voir" docs/lot-heures-des-rappels.md</code></td>
+<td>aucun écran n'était noté comme regardé</td>
+<td><strong>corrigé</strong> : la ligne « écrans regardés » des inventaires ; l'écran avait été ouvert (<code>npm run voir -- /reglages/notifications --large</code>) et comparé à la planche, sans être écrit</td>
+</tr>
+<tr>
+<td>l'assistant : <code>grep -n -i "heure|nuit" src/lib/fiches-mode-emploi/reglages.ts</code></td>
+<td>aucune fiche ne parle des heures des rappels</td>
+<td><strong>corrigé</strong> : fiche <code>reglages-heures-des-rappels</code> et deux questions ; <code>npx tsx scripts/test-mode-emploi.ts</code> rouge sans question, puis 39 sur 39</td>
+</tr>
+<tr>
+<td>les phrases de l'heure fixe : <code>git grep -n "de 20 h à 8 h|avant 8 h"</code></td>
+<td><code>docs/scaleway-a-transmettre.md:118</code> et <code>TODO.md:746</code></td>
+<td><strong>corrigé</strong> : <code>TODO.md:746</code> et <code>docs/scaleway-a-transmettre.md:118</code> disent l'heure de début des rappels, 8 h par défaut ; la même commande ne rend plus que <code>test-ics.ts:64</code>, qui parle d'un rendez-vous</td>
+</tr>
+<tr>
+<td>le fuseau : <code>git grep -n '"Europe/Paris"' -- src</code></td>
+<td><code>FUSEAU_ARTISAN</code> (<code>agenda-externe.ts:87</code>) et <code>FUSEAU_PAR_DEFAUT</code> (<code>ics.ts:32</code>), même valeur et même sens que <code>FUSEAU_DU_PATRON</code></td>
+<td><strong>corrigé</strong> : lu les deux commentaires (le fuseau de l'artisan, l'un et l'autre) ; remplacés par <code>FUSEAU_DU_PATRON</code>, aucun cycle (<code>jour.ts</code> n'importe que <code>./capitale</code>) ; suites agenda, iCalendar, CalDAV, iCloud vertes</td>
+</tr>
+<tr>
+<td>l'écran qui décide : <code>NotificationsClient.tsx:505</code></td>
+<td><code>heures.debut === heures.fin</code> récrivait la règle dans l'écran</td>
+<td><strong>corrigé</strong> : <code>sonnentToutLeJour</code>, lue heure par heure dans la règle ; son cas compare les 576 réglages à la tournée, rouge sur une mutation</td>
+</tr>
+<tr>
+<td>le code mort : <code>git grep -n "refusee|IssueDEcriture" -- src</code></td>
+<td>le champ <code>refusee</code> n'était lu par aucun appelant ; <code>IssueDEcriture</code> exporté sans lecteur</td>
+<td><strong>corrigé</strong> : <code>refusee</code> retiré, le type n'est plus exporté ; <code>npx tsx scripts/test-pas-de-code-mort.ts</code> vert</td>
+</tr>
+<tr>
+<td>la table du genre : <code>NotificationsClient.tsx:162-188</code></td>
+<td>l'écran appariait encore chaque genre à sa clé à la main, à côté de <code>CHAMP_DU_GENRE</code></td>
+<td><strong>corrigé</strong> : <code>reglable(genre)</code> lit la table ; <code>git grep -n 'genre="' -- src/app/reglages/notifications</code> : 0</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les pas perdus sur Équipe (établis par lecture) ; le gris de l'interrupteur pendant l'écriture ; l'écran ; la planche dans un navigateur ; les chiffres des suites ; le geste qui fait paraître la ligne par l'interrupteur</td>
+<td><strong>joué ici</strong> : les pas perdus (<code>test-compteurs-de-l-equipe-e2e.ts</code>, rouge puis vert), l'écran (<code>npm run voir</code>), les suites. <strong>Pas vérifié</strong> : le gris de l'interrupteur dans un navigateur (lu dans <code>SurCeTelephone.tsx:324</code>, qu'un <code>useTransition</code> met à jour avant le geste suivant) ; la ligne paraissant par l'interrupteur « Notification », qui exige des clés que le banc n'a pas</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Test</th>
+<th>Ce qu'il tient</th>
+<th>Vu rouge d'abord</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-notifications-telephone.ts</code>, 7 cas neufs</td>
+<td>le défaut 8 h à 20 h, été comme hiver ; minuit franchi ; toute la journée à chaque heure ; « Toute la journée. » pour les 576 réglages, contre la tournée ; une heure refusée hors du cadran ou mal typée ; le tour du cadran ; la migration et le code d'accord ; quand la ligne paraît</td>
+<td>oui : la migration absente, puis trois mutations de la règle</td>
+</tr>
+<tr>
+<td><code>test-notifications-telephone-db.ts</code>, 1 cas neuf et 2 changés</td>
+<td>deux entreprises, l'une de 22 h à 6 h, l'autre toute la journée : le matin seule la seconde sonne, à 3 h seule la première ; une heure hors du cadran ne s'écrit pas et ne change rien ; le défaut lu ; la nuit, l'entreprise ordinaire attend</td>
+<td>oui, quand la tournée ignore les heures enregistrées</td>
+</tr>
+<tr>
+<td><code>test-heures-des-rappels-e2e.ts</code> (neuve), 8 cas</td>
+<td>par l'écran : pas de ligne par défaut ; la ligne en dernier, 8 h à 20 h, et sa phrase ; neuf « plus tôt » font 23 h, en base aussi ; le rechargement garde ; « Toute la journée. » ; douze touches rapides sur les heures et sur un délai, réseau ralenti ; le rappel coupé, la ligne s'efface</td>
+<td>oui : la ligne toujours affichée ; sur l'écran d'avant, 4 h et 12 jours</td>
+</tr>
+<tr>
+<td><code>test-compteurs-de-l-equipe-e2e.ts</code> (neuve), 2 cas</td>
+<td>douze « Une équipe de plus » de 1 à 13, douze « Un salarié de plus » de 0 à 12, à l'écran et en base, réseau ralenti</td>
+<td>oui, sur l'écran d'avant : 5 et 5</td>
+</tr>
+<tr>
+<td><code>test-ecritures-a-la-suite.ts</code>, 5 cas neufs</td>
+<td>seule la réponse du dernier geste s'affiche ; le témoin du défaut ; la valeur ramenée par le serveur ; le refus remet la dernière valeur acceptée ; un refus ancien ne fait rien</td>
+<td>oui, quand la garde du dernier geste est retirée</td>
+</tr>
+<tr>
+<td><code>test-mode-emploi.ts</code>, 2 questions neuves</td>
+<td>« je ne veux plus que les rappels sonnent la nuit », « à quelle heure les rappels arrivent » trouvent la fiche</td>
+<td>oui : la fiche sans question rougit le contrôle des orphelines</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Jouée avec la fusion du 21 décembre</strong>, sur ton « oui » à une seule batterie pour les trois sessions : ses suites y sont vertes (<code>docs/lot-fusion-sessions-2-3-8.md</code>). Avant cela, <strong>pas jouée</strong> : tu l'avais exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (<code>npm run niveau</code> : une migration, le schéma, une route d'API), et <code>main</code> exige alors <code>npm run verifier:avant-livraison</code>. Le lot reste donc sur la branche <code>claude/zen-johnson-74d5i5</code>.</p>
+<p>Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les suites pures et base du lot (sous <code>atlas_app</code> pour les suites base), les suites qui emploient ce qui a changé, et 14 suites navigateur, celles des deux écrans touchés et celle de l'agenda, avec la commande que <code>scripts/monter-base-locale.sh:122</code> donne. Une tentative sous <code>atlas_app</code> pour les suites navigateur a échoué au montage : leurs propres requêtes lisent à travers les entreprises, elles ne sont pas faites pour ce rôle ; la RLS du lot est tenue par les suites base sous <code>atlas_app</code>.</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 12</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>~~la batterie~~ jouée le 21 décembre avec la fusion des trois sessions, ses suites vertes ; ~~<code>main</code>~~ : la seconde batterie de la fusion, verte, puis la poussée, le 21 décembre (<code>docs/lot-fusion-sessions-2-3-8.md</code>)</td>
+<td>~~toi, le oui à la seconde batterie ; puis Claude, la poussée~~ : fait</td>
+</tr>
+<tr>
+<td>sur ton iPhone : régler une heure, puis voir un rappel sonner à l'heure de début</td>
+<td>toi, une fois sur <code>main</code> ; pas vérifiable ICI</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

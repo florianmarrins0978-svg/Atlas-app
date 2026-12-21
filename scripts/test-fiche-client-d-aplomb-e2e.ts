@@ -28,10 +28,7 @@ import { ADRESSE } from "./_adresse";
  */
 const BASE = ADRESSE;
 
-/**
- * Écrit en clair : `_suites-ciblees.mjs` dérive de cette chaîne quelles
- * suites éprouvent quel écran.
- */
+// En clair : c'est ainsi que le calcul du niveau sait quelle suite ouvre cet écran.
 const PAGE_ENTIERE = "/chantiers/nouveau";
 
 /** Une adresse de chantier de la longueur des vraies, fictive. */

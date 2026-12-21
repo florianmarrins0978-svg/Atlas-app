@@ -9,9 +9,11 @@ import { logger } from "@/server/logger";
 import {
   lireLignes,
   OCTETS_TABLEAU_MAX,
+  correctionRecue,
   planDeRangement,
   reglagesDesDecisions,
   type ChoixAdresse,
+  type CorrectionDeLigne,
   type Decisions,
 } from "@/lib/import-tableau";
 
@@ -64,7 +66,7 @@ export async function POST(requete: Request) {
     });
   }
 
-  let decisions: Decisions & { choix?: Record<string, ChoixAdresse>; tapes?: Record<string, string> };
+  let decisions: Decisions & { choix?: Record<string, ChoixAdresse>; corrections?: Record<string, unknown> };
   try {
     decisions = JSON.parse(brut);
   } catch {
@@ -73,11 +75,14 @@ export async function POST(requete: Request) {
   const reglages = reglagesDesDecisions(lu.grille, decisions ?? {});
   if (!reglages.ok) return refuser(reglages.manque, 409);
   const { lignes } = lireLignes(lu.grille, reglages.reglages);
-  const tapes: Record<number, string> = {};
-  for (const [rang, nom] of Object.entries(decisions.tapes ?? {})) {
-    if (/^\d+$/.test(rang) && typeof nom === "string") tapes[Number(rang)] = nom;
+  // Ses corrections arrivent par le rang de leur ligne : le serveur relit le
+  // même fichier, les rangs sont les siens.
+  const corrections: Record<number, CorrectionDeLigne> = {};
+  for (const [rang, brut] of Object.entries(decisions.corrections ?? {})) {
+    const c = correctionRecue(brut);
+    if (/^\d+$/.test(rang) && c) corrections[Number(rang)] = c;
   }
-  const plan = planDeRangement(lignes, connus, decisions.choix && typeof decisions.choix === "object" ? decisions.choix : {}, tapes);
+  const plan = planDeRangement(lignes, connus, decisions.choix && typeof decisions.choix === "object" ? decisions.choix : {}, corrections);
   if (!plan.ok) return refuser(`Vérifiez ${plan.adresses} adresse${plan.adresses > 1 ? "s" : ""}.`, 409);
 
   try {

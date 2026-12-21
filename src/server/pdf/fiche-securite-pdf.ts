@@ -1,10 +1,10 @@
-import { LineCapStyle, PDFDocument, PDFFont, PDFImage, PDFPage, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb, type RGB } from "pdf-lib";
-import { embarquerImage } from "./image-du-pdf";
+import { LineCapStyle, PDFDocument, PDFFont, PDFPage, clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb, type RGB } from "pdf-lib";
 import type { CarteImprimee } from "../carte/geoplateforme-tuiles";
 import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PALETTE_DOCUMENT, PIED_DOCUMENT } from "./document-commun";
+import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import { heureDite, jourDeLettre, jourIso } from "@/lib/jour";
 import {
   CONSIGNES_DE_SECOURS,
@@ -84,7 +84,7 @@ function teinte(hexa: string): RGB {
 /** Une case d'un tableau de champs : son nom au-dessus, sa valeur dessous. `plein` prend toute la ligne. */
 type Champ = { nom: string; valeur: string; plein?: boolean };
 /** Une cellule d'un tableau : un texte, rouge quand il dit un manque, ou une image (une signature). */
-type Cellule = { texte: string; manque?: boolean; image?: PDFImage };
+type Cellule = { texte: string; manque?: boolean; image?: ImageDuPdf };
 
 const LARGE = LARGEUR - 2 * MARGE;
 // La tête courante vit dans la marge du haut ; le contenu commence dessous.
@@ -258,8 +258,8 @@ class Plume {
       this.place(hauteur);
       ligne.forEach((c, i) => {
         if (c.image) {
-          const e = Math.min((colonnes[i] - 8) / c.image.width, 20 / c.image.height);
-          this.page.drawImage(c.image, { x: xs[i], y: this.y - 3 - c.image.height * e, width: c.image.width * e, height: c.image.height * e });
+          const e = Math.min((colonnes[i] - 8) / c.image.largeur, 20 / c.image.hauteur);
+          dessinerImage(this.page, c.image, { x: xs[i], y: this.y - 3 - c.image.hauteur * e, largeur: c.image.largeur * e, hauteur: c.image.hauteur * e });
           return;
         }
         mesures[i].forEach((t, j) =>
@@ -275,12 +275,12 @@ class Plume {
     this.page.drawLine({ start: { x: MARGE, y: this.y - 3 }, end: { x: LARGEUR - MARGE, y: this.y - 3 }, thickness: 0.5, color: this.trait });
     this.y -= 8;
   }
-  image(img: PDFImage, largeurMax: number, hauteurMax: number) {
-    const echelle = Math.min(largeurMax / img.width, hauteurMax / img.height, 1);
-    const w = img.width * echelle;
-    const h = img.height * echelle;
+  image(img: ImageDuPdf, largeurMax: number, hauteurMax: number) {
+    const echelle = Math.min(largeurMax / img.largeur, hauteurMax / img.hauteur, 1);
+    const w = img.largeur * echelle;
+    const h = img.hauteur * echelle;
     this.place(h + 6);
-    this.page.drawImage(img, { x: MARGE, y: this.y - h, width: w, height: h });
+    dessinerImage(this.page, img, { x: MARGE, y: this.y - h, largeur: w, hauteur: h });
     this.y -= h + 6;
   }
   /** La tête et le pied de chaque page, posés une fois toutes les pages connues : « page 2 sur 6 ». */
@@ -329,10 +329,11 @@ async function dessinerLeCroquis(doc: PDFDocument, plume: Plume, croquis: Croqui
   if (fond) {
     try {
       const img = await embarquerImage(doc, fond.octets, fond.mime);
-      // Entière, centrée : la même règle qu'à l'écran (`meet`), sinon les repères tomberaient à côté.
-      const e = Math.min(largeur / img.width, hauteur / img.height);
-      const w = img.width * e, h = img.height * e;
-      page.drawImage(img, { x: MARGE + (largeur - w) / 2, y: haut - hauteur + (hauteur - h) / 2, width: w, height: h });
+      // Entière, centrée, et dans le sens de son étiquette : la même règle qu'à
+      // l'écran (`meet`), sinon les repères tomberaient à côté.
+      const e = Math.min(largeur / img.largeur, hauteur / img.hauteur);
+      const w = img.largeur * e, h = img.hauteur * e;
+      dessinerImage(page, img, { x: MARGE + (largeur - w) / 2, y: haut - hauteur + (hauteur - h) / 2, largeur: w, hauteur: h });
     } catch (erreur) {
       console.error("[fiche-securite-pdf] fond du croquis illisible", erreur);
       page.drawText("La photo sous le croquis n’a pas pu être imprimée.", { x: MARGE + 6, y: haut - 14, size: 8, font: police.normale, color: t(TEINTES_DU_CROQUIS.alerte) });
@@ -405,7 +406,7 @@ async function dessinerLaCarte(doc: PDFDocument, plume: Plume, carte: CarteImpri
   for (const t of carte.tuiles) {
     try {
       const img = await embarquerImage(doc, t.octets, t.mime);
-      page.drawImage(img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, width: 256 * k, height: 256 * k });
+      dessinerImage(page, img, { x: MARGE + t.gauche * k, y: haut - (t.haut + 256) * k, largeur: 256 * k, hauteur: 256 * k });
     } catch (erreur) {
       console.error("[fiche-securite-pdf] tuile de carte illisible", erreur);
     }
@@ -685,8 +686,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
   if (autresPhotos.length) plume.sousTitre("Photos du balisage et des zones sensibles");
   for (const photo of autresPhotos) {
     try {
-      const img = await embarquerImage(doc, photo.octets, photo.mime);
-      plume.image(img, LARGE, 300);
+      plume.image(await embarquerImage(doc, photo.octets, photo.mime), LARGE, 300);
     } catch (erreur) {
       console.error("[fiche-securite-pdf] photo jointe illisible", erreur);
       plume.texte("Une photo jointe n’a pas pu être imprimée.", { opacite: GRIS });
@@ -788,8 +788,8 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     if (data.signaturePng?.startsWith("data:image/png;base64,")) {
       try {
         const img = await embarquerImage(doc, Buffer.from(data.signaturePng.slice("data:image/png;base64,".length), "base64"), "image/png");
-        const e = Math.min((largeurCadre - 20) / img.width, 64 / img.height);
-        plume.page.drawImage(img, { x: cadreX + (largeurCadre - img.width * e) / 2, y: haut - 8 - img.height * e, width: img.width * e, height: img.height * e });
+        const e = Math.min((largeurCadre - 20) / img.largeur, 64 / img.hauteur);
+        dessinerImage(plume.page, img, { x: cadreX + (largeurCadre - img.largeur * e) / 2, y: haut - 8 - img.hauteur * e, largeur: img.largeur * e, hauteur: img.hauteur * e });
         signee = true;
       } catch (erreur) {
         console.error("[fiche-securite-pdf] signature illisible", erreur);
@@ -824,7 +824,7 @@ export async function composerFicheSecuritePdf(data: FicheSecuritePdfData): Prom
     plume.titre("Présentée aux travailleurs", 60);
     const lignes: Cellule[][] = [];
     for (const l of c.lectures) {
-      let image: PDFImage | undefined;
+      let image: ImageDuPdf | undefined;
       try {
         image = await embarquerImage(doc, Buffer.from(l.png.slice("data:image/png;base64,".length), "base64"), "image/png");
       } catch (erreur) {

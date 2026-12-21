@@ -347,6 +347,12 @@ export const entreprises = pgTable("entreprises", {
     .array()
     .notNull()
     .default(sql`ARRAY['reponse-devis']::text[]`),
+  // Les heures où la tournée des rappels sonne (migration 0244, sa demande du
+  // 16 décembre 2026) : de 0 à 23, à l'heure du patron, 8 et 20 par défaut.
+  // Aucune limite (sa décision du 20 décembre) : une fin avant le début
+  // franchit minuit, égale au début c'est toute la journée.
+  rappelsHeureDebut: smallint("rappels_heure_debut").notNull().default(8),
+  rappelsHeureFin: smallint("rappels_heure_fin").notNull().default(20),
   // Combien de chantiers menés de front. 1 par défaut — le comportement d'avant
   // la migration 0019, où une seule équipe était supposée sans le dire.
   //
@@ -4954,6 +4960,12 @@ export const piecesImportees = pgTable("pieces_importees", {
    * avant la lecture de l'objet se relit UNE fois, à l'ouverture de sa fiche.
    */
   objetChercheLe: timestamp("objet_cherche_le", { withTimezone: true }),
+  /**
+   * Quand le sens de la pièce a été vérifié (migration 0243) : une photo rangée
+   * couchée par l'ancien `photoEnPdf` se réécrit debout UNE fois
+   * (`redresserLesPiecesCouchees`).
+   */
+  sensVerifieLe: timestamp("sens_verifie_le", { withTimezone: true }),
   clientId: uuid("client_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

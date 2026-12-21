@@ -20,6 +20,7 @@ import type { Page, Request } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { imagesRognees } from "./_images-entieres";
 import { commeAujourdhui, MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
@@ -507,8 +508,10 @@ async function main() {
 
   // Trouvé par la batterie de types de logo du 16 décembre 2026 : une photo de
   // téléphone, pixels couchés et EXIF qui dit de la redresser, était debout à
-  // l'écran et couchée sur le devis. Le téléphone la repeint debout (`logoPret`).
-  await cas("une photo couchée par son téléphone se range debout, et l'écran la pose debout", async () => {
+  // l'écran et couchée sur le devis. Elle se range telle quelle, étiquette
+  // comprise, et c'est le papier qui la suit (`image-du-pdf.ts`) : l'écran et
+  // le devis la lisent alors dans le même sens.
+  await cas("une photo couchée par son téléphone se range avec son étiquette, et l'écran la pose debout", async () => {
     const couchee = await sharp({ create: { width: 300, height: 400, channels: 3, background: { r: 40, g: 110, b: 60 } } })
       .rotate(-90)
       .jpeg()
@@ -520,9 +523,18 @@ async function main() {
     const cle = await fondEnBase();
     assert.ok(cle, "la photo n'est pas rangée");
     const rangee = await sharp(`${process.cwd()}/.storage/${cle}`).metadata();
-    assert.deepEqual([rangee.width, rangee.height, rangee.orientation ?? 1], [300, 400, 1], "la photo est rangée couchée");
+    assert.deepEqual([rangee.width, rangee.height, rangee.orientation ?? 1], [400, 300, 6], "la photo n'est pas rangée telle qu'elle est arrivée");
     const fond = await page.locator('[data-atlas="placer-fond"]').boundingBox();
     assert.ok(fond && fond.width < fond.height, `à l'écran, le fond n'est pas debout (${fond?.width} × ${fond?.height})`);
+    // Debout, elle est plus haute que sa case carrée : elle s'y voit entière,
+    // ici et dans L'allure (`_images-entieres.ts`).
+    const ici = await imagesRognees(page);
+    assert.ok(ici.mesurees >= 1 && ici.rognees.length === 0, `Placer : ${ici.mesurees} mesurée(s), rognée(s) : ${ici.rognees.join(" ; ")}`);
+    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    const allure = await imagesRognees(page);
+    assert.ok(allure.mesurees >= 2 && allure.rognees.length === 0, `L'allure : ${allure.mesurees} mesurée(s), rognée(s) : ${allure.rognees.join(" ; ")}`);
+    await page.goto(`${BASE}/reglages/documents/allure/placer`, { waitUntil: "networkidle" });
+    await attendreLaPage(page);
     await page.click('[data-atlas="placer-fond-mon-logo"]');
     await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === false);
     await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
@@ -619,8 +631,13 @@ async function main() {
   await cas("un second logo s'ajoute à droite du premier, et sa place part en base", async () => {
     await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-atlas="logo-ajouter"]', { timeout: 30_000 });
-    await page.setInputFiles('[data-atlas="logo-fichier"]', { name: "second.png", mimeType: "image/png", buffer: pngEnLargeur() });
+    // En hauteur, celui-là : un écusson, un blason. Il se voit entier dans sa
+    // case comme celui en largeur (`_images-entieres.ts`).
+    const enHauteur = await sharp({ create: { width: 120, height: 360, channels: 3, background: { r: 150, g: 60, b: 40 } } }).png().toBuffer();
+    await page.setInputFiles('[data-atlas="logo-fichier"]', { name: "second.png", mimeType: "image/png", buffer: enHauteur });
     await page.waitForFunction(() => document.querySelectorAll('[data-atlas="logo-case"] img').length === 2, null, { timeout: 30_000 });
+    const cases = await imagesRognees(page);
+    assert.ok(cases.mesurees >= 2 && cases.rognees.length === 0, `${cases.mesurees} mesurée(s), rognée(s) : ${cases.rognees.join(" ; ")}`);
     const lu = await attendreEnBase(placesEnBase, (p) => !!seulAutre(p));
     const autre = seulAutre(lu);
     assert.ok(lu?.tete && autre, "le second logo n'a pas de place en base : le PDF ne le poserait pas");
@@ -634,6 +651,8 @@ async function main() {
     await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
     await attendreLaPage(page);
     await page.waitForSelector('[data-atlas="placer-choix"]', { timeout: 30_000 });
+    const vignettes = await imagesRognees(page);
+    assert.ok(vignettes.mesurees >= 2 && vignettes.rognees.length === 0, `${vignettes.mesurees} mesurée(s), rognée(s) : ${vignettes.rognees.join(" ; ")}`);
     await page.click('[data-atlas="placer-choisir-2"]');
     assert.equal(await page.getAttribute('[data-atlas="placer-choisir-2"]', "aria-pressed"), "true");
     const placesAvant = await placesEnBase();

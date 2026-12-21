@@ -11,7 +11,8 @@
  *   2. il porte sur **le devis et la facture SEULEMENT**. La feuille de chantier
  *      et le compte rendu d'entretien gardent l'allure d'aujourd'hui — l'une est
  *      interne, l'autre est une page web, et il n'a demandé ni l'une ni l'autre ;
- *   3. **une dizaine de typographies**, et il les a validées à l'œil ;
+ *   3. **une dizaine de typographies**, et il les a validées à l'œil (dix-sept
+ *      depuis le 16 décembre 2026, celles de l'appli : `TYPOGRAPHIES`) ;
  *   4. le fond de page **modifiable** — n'importe quelle couleur —, et
  *      *« les réglages actuels doivent être par défaut »*.
  *
@@ -23,7 +24,7 @@
 
 import { contraste, detacher } from "./chartes";
 import { couleursDocument } from "./design-tokens";
-import { orientationDuJpeg } from "./exif";
+import { FAMILLES_MISE_EN_FORME, type FamilleMiseEnForme } from "./mise-en-forme";
 
 /** Une typographie proposée, et le fichier que le PDF embarque. */
 export type Typographie = {
@@ -58,34 +59,39 @@ export type Typographie = {
   fichiers: { normal: string; gras: string } | null;
 };
 
+/** Le repli de l'écran tant que le fichier charge, du même genre. */
+const REPLI: Record<FamilleMiseEnForme["genre"], string> = {
+  linéale: "ui-sans-serif, system-ui, sans-serif",
+  empattements: "ui-serif, Georgia, serif",
+  "chasse fixe": "ui-monospace, monospace",
+};
+
 /**
- * LES SIX, dans l'ordre où il les voit.
+ * CELLE D'AUJOURD'HUI, PUIS LES FAMILLES DE L'APPLI qui savent écrire un devis
+ * entier, dans l'ordre du bandeau des descriptions.
  *
  * **La première est celle d'aujourd'hui**, et c'est la valeur par défaut : sa
- * règle du 23 août. Elle n'embarque rien — c'est ce que ses devis portent
+ * règle du 23 août. Elle n'embarque rien : c'est ce que ses devis portent
  * depuis toujours, et un réglage neuf ne doit pas changer l'allure de ses
  * documents tant qu'il n'y a pas touché.
  *
- * **Les cinq autres existent en fichier**, et c'est la condition pour figurer
- * ici : une police que le PDF ne pourrait pas embarquer ferait un écran qui
- * ment — il la choisirait, et son client recevrait autre chose.
+ * **Les autres viennent de `FAMILLES_MISE_EN_FORME`, jamais d'une liste à
+ * part.** Sa demande du 16 décembre 2026 : *« tu peux ajouter les 19 polices
+ * qu'on a dans l'appli »*, pour qu'une photo de son devis en Calibri ou en
+ * Arial trouve sa jumelle (Carlito, Arimo). Cette liste en tenait cinq à elle,
+ * avec les mêmes fichiers que les dix-neuf du bandeau : deux réponses à la même
+ * question, et c'est la seconde qui ne suivait pas.
  *
- * ═══ ELLES ÉTAIENT DIX — 7 septembre 2026, et c'est lui qui l'a demandé ═══
+ * **Dix-sept sur dix-neuf**, et ce n'est pas un goût : Arvo ne dessine pas le
+ * « € », Comic Neue pas le « Ÿ » (`manque`). En police du document, un total
+ * sortirait sans son signe, sans une erreur. `test-polices-documents.ts`
+ * vérifie chaque caractère dans chaque fichier retenu ici.
  *
- * *« Pour la typographie tu peux en enlever ou en changer si tu estimes que
- * certaines sont moches et ne servent à rien. »* Quatre sont parties, chacune
- * pour une raison qui se voit sur un devis :
- *
- *   Source Sans, Work Sans  à la taille d'un devis, on ne les distingue pas
- *                           d'Inter — trois linéales neutres, c'est deux de trop
- *   Libre Baskerville       très large : le même devis prend une page de plus
- *   Playfair Display        ses déliés sont des cheveux ; à 9 px dans un
- *                           tableau, imprimés ou faxés, ils disparaissent
- *
- * **Les six qui restent ne se ressemblent pas** : la sienne, une neutre, une
- * ronde, une étroite qui tient plus de lignes, et deux à empattements. Un choix
- * où deux entrées font la même chose n'est pas un choix — c'est une hésitation
- * de plus, sur un écran fait pour des patrons qui n'aiment pas leur téléphone.
+ * **Elles étaient dix le 23 août, cinq le 7 septembre** (*« tu peux en enlever
+ * si tu estimes que certaines sont moches »* : Source Sans et Work Sans,
+ * qu'on ne distinguait pas d'Inter, Libre Baskerville, trop large, Playfair,
+ * illisible à 9 points). Elles ne reviennent pas : seules reviennent celles du
+ * bandeau, et leurs anciennes clefs restent traduites (`TYPOGRAPHIE_REMPLACEE`).
  */
 export const TYPOGRAPHIES: readonly Typographie[] = [
   {
@@ -96,46 +102,14 @@ export const TYPOGRAPHIES: readonly Typographie[] = [
     famille: null,
     fichiers: null,
   },
-  {
-    clef: "inter",
-    nom: "Inter",
-    dit: "Linéale, neutre",
-    pileCss: 'Inter, ui-sans-serif, system-ui, sans-serif',
-    famille: "Inter",
-    fichiers: { normal: "inter-400.ttf", gras: "inter-700.ttf" },
-  },
-  {
-    clef: "lato",
-    nom: "Lato",
-    dit: "Linéale, ronde",
-    pileCss: 'Lato, ui-sans-serif, system-ui, sans-serif',
-    famille: "Lato",
-    fichiers: { normal: "lato-400.ttf", gras: "lato-700.ttf" },
-  },
-  {
-    clef: "archivo-narrow",
-    nom: "Archivo Narrow",
-    dit: "Étroite, tient plus de lignes",
-    pileCss: '"Archivo Narrow", ui-sans-serif, system-ui, sans-serif',
-    famille: "Archivo Narrow",
-    fichiers: { normal: "archivo-narrow-400.ttf", gras: "archivo-narrow-700.ttf" },
-  },
-  {
-    clef: "eb-garamond",
-    nom: "EB Garamond",
-    dit: "Empattements, classique",
-    pileCss: '"EB Garamond", ui-serif, Georgia, serif',
-    famille: "EB Garamond",
-    fichiers: { normal: "eb-garamond-400.ttf", gras: "eb-garamond-700.ttf" },
-  },
-  {
-    clef: "merriweather",
-    nom: "Merriweather",
-    dit: "Empattements, solide",
-    pileCss: 'Merriweather, ui-serif, Georgia, serif',
-    famille: "Merriweather",
-    fichiers: { normal: "merriweather-400.ttf", gras: "merriweather-700.ttf" },
-  },
+  ...FAMILLES_MISE_EN_FORME.filter((f) => !f.manque).map((f) => ({
+    clef: f.cle,
+    nom: f.nom,
+    dit: f.dit ?? `Comme ${f.comme}`,
+    pileCss: `"${f.nom}", ${REPLI[f.genre]}`,
+    famille: f.nom,
+    fichiers: { normal: `${f.fichier}-400.ttf`, gras: `${f.fichier}-700.ttf` },
+  })),
 ];
 
 /**
@@ -418,21 +392,6 @@ export const ACCEPT_LOGO = [...LOGOS_ACCEPTES, "application/pdf"].join(",");
  * qu'il envoie — celui-là même que son client télécharge sur son forfait.
  */
 export const LOGO_MAX_OCTETS = 1_500_000;
-
-/**
- * UN LOGO COUCHÉ : une photo de téléphone dont les pixels sont rangés de côté,
- * avec le mot EXIF qui dit de la redresser. Le navigateur le lit, le lecteur
- * du PDF non : debout à l'écran, elle partait couchée sur chaque devis, en
- * tête comme en fond (trouvé le 16 décembre 2026, en éprouvant les sortes
- * d'images qu'un artisan choisit). Le téléphone la repeint debout avant de
- * l'envoyer (`logoPret`), et le serveur refuse d'en ranger une.
- */
-export function logoCouche(octets: Uint8Array, mime: string): boolean {
-  return mime === "image/jpeg" && orientationDuJpeg(octets) !== null;
-}
-
-/** Ce que le serveur répond à une photo arrivée couchée, par une autre porte que l'écran. */
-export const REFUS_LOGO_COUCHE = "Cette photo se poserait couchée sur le devis. Choisissez-la de nouveau.";
 
 /** Le refus à lui montrer, ou `null` si l'image convient. Dans ses mots. */
 export function refusDuLogo(mime: string, octets: number): string | null {

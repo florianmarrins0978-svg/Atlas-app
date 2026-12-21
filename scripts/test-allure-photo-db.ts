@@ -195,6 +195,9 @@ async function main() {
       assert.ok(!r.repris.repris.some((x) => /couleur/.test(x)), r.repris.repris.join(", "));
       assert.match(r.repris.reserve ?? "", /couleurs n’ont pas pu être lues/);
       assert.doesNotMatch(r.repris.reserve ?? "", /ajustée/);
+      // Une phrase, qui commence comme une phrase et finit par un point (la
+      // planche du 16 décembre) : l'écran la met à la suite d'une autre.
+      assert.match(r.repris.reserve ?? "", /^Les couleurs n’ont pas pu être lues[^.]*\.$/);
     });
 
     await essai("un accent trop pâle se fonce jusqu'à se lire sur SON fond, et l'écran le dit", async () => {

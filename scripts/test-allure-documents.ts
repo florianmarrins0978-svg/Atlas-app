@@ -67,16 +67,22 @@ cas("la première typographie n'embarque rien : c'est celle du format", () => {
   assert.equal(TYPOGRAPHIES[0].pileCss, null);
 });
 
-cas("six typographies, et les cinq familles ont leurs deux fichiers", () => {
+cas("dix-huit typographies, et les dix-sept familles ont leurs deux fichiers", () => {
   // **« Fais-en une dizaine » (23 août) est TOMBÉ le 7 septembre 2026**, par
   // lui : *« tu peux en enlever ou en changer si tu estimes que certaines sont
   // moches et ne servent à rien »*. Quatre partaient en double emploi — trois
   // linéales neutres indistinctes, une serif très large, une serif à déliés qui
   // disparaissent à l'impression.
   //
+  // **Puis le 16 décembre 2026, par lui encore** : *« tu peux ajouter les 19
+  // polices qu'on a dans l'appli »*. Les familles viennent désormais de la
+  // liste du bandeau des descriptions ; deux en restent dehors (Arvo, Comic
+  // Neue), qui ne dessinent pas tout ce qu'un devis écrit
+  // (`test-polices-documents.ts` le lit dans leurs fichiers).
+  //
   // **Le compte est EXACT, et pas « au moins »** : un minimum laisserait
-  // rentrer sans bruit celles qu'il vient de faire retirer (`CLAUDE.md` §5 bis).
-  assert.equal(TYPOGRAPHIES.length, 6, `${TYPOGRAPHIES.length} typographies au lieu de 6`);
+  // rentrer sans bruit celles qu'il a fait retirer (`CLAUDE.md` §5 bis).
+  assert.equal(TYPOGRAPHIES.length, 18, `${TYPOGRAPHIES.length} typographies au lieu de 18`);
   for (const t of TYPOGRAPHIES.slice(1)) {
     assert.ok(t.fichiers, `${t.clef} n'a pas de fichier`);
     assert.ok(t.pileCss, `${t.clef} n'a pas de pile CSS`);
@@ -90,6 +96,21 @@ cas("six typographies, et les cinq familles ont leurs deux fichiers", () => {
     // Le gras doit être un AUTRE fichier : sur une police variable, les deux
     // sont le même, et le gras du devis ne serait pas gras.
     assert.notEqual(t.fichiers.normal, t.fichiers.gras, `${t.clef} : même fichier en 400 et 700`);
+    // La ligne grise sous son nom : « Comme Calibri », ou ce qu'elle est.
+    // Une famille sans l'une ni l'autre écrirait « Comme undefined ».
+    assert.ok(t.dit.length > 3 && !/undefined|null/.test(t.dit), `${t.clef} : ligne grise « ${t.dit} »`);
+  }
+});
+
+cas("une police déjà choisie reste la sienne : aucune clef d'avant ne se perd", () => {
+  // Les cinq familles d'avant le 16 décembre 2026 sont dans des réglages
+  // enregistrés. Une clef disparue retomberait sur « Celle d'aujourd'hui »
+  // sans un mot, et son devis changerait de police dans son dos.
+  for (const clef of ["inter", "lato", "archivo-narrow", "eb-garamond", "merriweather"]) {
+    assert.equal(typographieDe(clef).clef, clef, `${clef} ne se retrouve plus`);
+  }
+  for (const [retiree, devenue] of [["source-sans", "inter"], ["work-sans", "inter"], ["libre-baskerville", "merriweather"], ["playfair", "eb-garamond"]]) {
+    assert.equal(typographieDe(retiree).clef, devenue, `${retiree} ne se traduit plus en ${devenue}`);
   }
 });
 

@@ -1,5 +1,5 @@
-import { PDFDocument, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
-import { embarquerImage } from "./image-du-pdf";
+import { PDFDocument, degrees, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { dessinerImage, embarquerImage } from "./image-du-pdf";
 import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -197,7 +197,7 @@ export async function composerAttestation(c: ContenuAttestation, signaturePng: U
   doc.setSubject(c.periode);
   doc.setCreator("Cause");
   const p = await polices(doc);
-  const signature: PDFImage = await embarquerImage(doc, signaturePng, "image/png");
+  const signature = await embarquerImage(doc, signaturePng, "image/png");
   const verdict = TEINTE_DU_TON[TON_DE_LA_CONCLUSION[c.conclusion]];
   const plume = new Plume(doc, p);
 
@@ -256,8 +256,8 @@ export async function composerAttestation(c: ContenuAttestation, signaturePng: U
   plume.page.drawText(c.fait, { x: MARGE, y: plume.y, size: 10, font: p.sans, color: ENCRE });
   const haut = plume.y - 8;
   const base = haut - zone;
-  const echelle = Math.min(260 / signature.width, (zone - 16) / signature.height, 1);
-  plume.page.drawImage(signature, { x: MARGE + 4, y: base + 12, width: signature.width * echelle, height: signature.height * echelle });
+  const echelle = Math.min(260 / signature.largeur, (zone - 16) / signature.hauteur, 1);
+  dessinerImage(plume.page, signature, { x: MARGE + 4, y: base + 12, largeur: signature.largeur * echelle, hauteur: signature.hauteur * echelle });
   plume.page.drawLine({ start: { x: MARGE, y: base + 14 }, end: { x: MARGE + 280, y: base + 14 }, thickness: 0.6, color: FILET });
   poserLeTampon(plume.page, p, MARGE + 300, base + zone / 2, 104, tampon, verdict);
   plume.y = base;

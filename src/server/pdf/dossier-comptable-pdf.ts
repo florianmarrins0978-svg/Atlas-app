@@ -1,9 +1,9 @@
-import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
+import { LineCapStyle, PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFEmbeddedPage } from "pdf-lib";
 import { nombreAccorde } from "@/lib/accord";
-import { embarquerImage } from "./image-du-pdf";
 import { charte } from "@/lib/chartes";
 import { couleursDocument } from "@/lib/design-tokens";
 import { logger } from "../logger";
+import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import { enEuros } from "@/lib/euros";
 import { texteDuPapier } from "@/lib/texte-pdf";
 import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
@@ -288,7 +288,18 @@ function poserLiens(doc: PDFDocument, liens: Lien[]) {
   }
 }
 
-type Embarque = { genre: "image"; objet: PDFImage } | { genre: "page"; objet: PDFEmbeddedPage };
+type Embarque = { genre: "image"; objet: ImageDuPdf } | { genre: "page"; objet: PDFEmbeddedPage };
+
+/** La taille vue d'un fichier embarqué : la photo dans le sens de son étiquette, la page telle quelle. */
+function tailleDe(e: Embarque): { largeur: number; hauteur: number } {
+  return e.genre === "image" ? e.objet : { largeur: e.objet.width, hauteur: e.objet.height };
+}
+
+/** Pose un fichier embarqué dans sa boîte ; une photo passe par `dessinerImage`, qui la pose debout. */
+function poserEmbarque(page: PDFPage, e: Embarque, pos: { x: number; y: number; width: number; height: number }) {
+  if (e.genre === "image") dessinerImage(page, e.objet, { x: pos.x, y: pos.y, largeur: pos.width, hauteur: pos.height });
+  else page.drawPage(e.objet, pos);
+}
 
 /** Ce que tout le dossier partage pendant qu'il se compose. */
 type Composition = {
@@ -564,8 +575,9 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
   const posee =
     vignette && rangs
       ? (() => {
-          const echelle = Math.min(L_VIGNETTE / vignette.objet.width, H_VIGNETTE_MAX / vignette.objet.height);
-          return { pose: vignette, l: vignette.objet.width * echelle, h: vignette.objet.height * echelle };
+          const t = tailleDe(vignette);
+          const echelle = Math.min(L_VIGNETTE / t.largeur, H_VIGNETTE_MAX / t.hauteur);
+          return { pose: vignette, l: t.largeur * echelle, h: t.hauteur * echelle };
         })()
       : null;
   return {
@@ -753,8 +765,7 @@ function poserLaLigne(c: Composition, plan: Plan, courante: () => PageDuReleve, 
     if (plan.vignette) {
       const v = plan.vignette;
       const pos = { x: X_PIECE, y: yCase - 6 - v.h, width: v.l, height: v.h };
-      if (v.pose.genre === "image") pg.page.drawImage(v.pose.objet, pos);
-      else pg.page.drawPage(v.pose.objet, pos);
+      poserEmbarque(pg.page, v.pose, pos);
       pg.page.drawRectangle({ ...pos, borderColor: FILET, borderWidth: 0.6 });
       yCase -= 6 + v.h;
     }
@@ -1109,12 +1120,12 @@ async function poserLaPhoto(c: Composition, page: PDFPage, l: LignePourLeDossier
   page.drawRectangle({ x: cadre.x, y: cadre.y, width: cadre.w, height: cadre.h, color: fond });
   const pose = await embarquer(c, f);
   if (pose) {
-    const echelle = Math.min(cadre.w / pose.objet.width, cadre.h / pose.objet.height);
-    const w = pose.objet.width * echelle;
-    const hh = pose.objet.height * echelle;
+    const t = tailleDe(pose);
+    const echelle = Math.min(cadre.w / t.largeur, cadre.h / t.hauteur);
+    const w = t.largeur * echelle;
+    const hh = t.hauteur * echelle;
     const pos = { x: cadre.x + (cadre.w - w) / 2, y: cadre.y + (cadre.h - hh) / 2, width: w, height: hh };
-    if (pose.genre === "image") page.drawImage(pose.objet, pos);
-    else page.drawPage(pose.objet, pos);
+    poserEmbarque(page, pose, pos);
   } else {
     ecrire(page, "Photo non lisible ici, gardée dans Cause", cadre.x + 8, cadre.y + cadre.h / 2, p.sans, 8, ENCRE, cadre.w - 16);
   }

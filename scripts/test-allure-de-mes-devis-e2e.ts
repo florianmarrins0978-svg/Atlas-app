@@ -213,7 +213,10 @@ async function main() {
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForSelector('[data-atlas="typo-merriweather"]', { timeout: 30_000 });
 
-    const derniere = page.locator('[data-atlas="typo-merriweather"]');
+    // **La dernière carte, quelle qu'elle soit** : Merriweather l'était parmi
+    // six ; parmi dix-huit (16 décembre 2026), elle est au milieu, et le cas
+    // ne descendait plus jusqu'en bas.
+    const derniere = page.locator('[data-atlas^="typo-"]').last();
     await derniere.scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
 

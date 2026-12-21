@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
+import BoutonSupprimer from "@/components/atlas/BoutonSupprimer";
+import FeuilleSuppressionClients from "@/components/atlas/FeuilleSuppressionClients";
+import { oublierCetEcran } from "@/components/atlas/journal-navigateur";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import {
   adresseOuvrirLaPiece,
@@ -9,10 +13,12 @@ import {
   NATURE_LISIBLE,
   natureDeLaPiece,
   nomDuFichierDeLaPiece,
+  suppressionDeLaPiece,
   type PieceDuClient,
 } from "@/lib/documents-du-client";
 import { enEuros } from "@/lib/euros";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
+import { supprimerPieceImporteeAction } from "../importer/actions";
 
 /**
  * Une pièce du dossier d'un client, et les trois choses qu'on peut en faire.
@@ -48,21 +54,72 @@ import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocum
  * (`src/lib/visionneuse-pdf.ts`). Le rapport d'entretien, qui est une page,
  * a suivi le 24 septembre 2026 : il se relit dans l'application
  * (`src/lib/rapport-dans-l-appli.ts`), jamais sur la page du client.
+ *
+ * ── UNE PIÈCE IMPORTÉE SE SUPPRIME — 21 décembre 2026 ──────────────────────
+ *
+ * *« Si jamais il importe une facture qui n'est pas la facture de son
+ * entreprise, il s'est trompé, il peut pas la supprimer. »* Le bouton de
+ * « Supprimer ce client », sous les gestes de la feuille, et la même feuille
+ * pour confirmer ; qui le voit et ce qu'elle dit : `suppressionDeLaPiece`.
+ * Seule sur sa fiche, elle peut l'emporter : *« rajouter un bouton cliquable
+ * supprimer le client en même temps »* (`seuleDeLaFiche`, décochée).
  */
 
 export default function PieceDuDossier({
   piece,
   premiere = false,
   enRecherche = false,
+  patron,
+  seuleDeLaFiche = null,
 }: {
   piece: PieceDuClient;
   /** La première pièce du registre : pas de filet, les onglets en ont déjà un. */
   premiere?: boolean;
   /** La loupe est tapée : les onglets sont partis, la ligne dit sa nature. */
   enRecherche?: boolean;
+  /** Le patron : ses pièces importées se suppriment (`import/garde.ts`). */
+  patron: boolean;
+  /**
+   * Le nom de sa fiche, quand cette pièce est tout ce qu'elle porte
+   * (`seulePieceDuClient`) : la fiche peut partir avec elle.
+   */
+  seuleDeLaFiche?: string | null;
 }) {
+  const router = useRouter();
   const [feuilleOuverte, setFeuilleOuverte] = useState(false);
+  const [aussiLaFiche, setAussiLaFiche] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState(false);
+  const [refus, setRefus] = useState<string | null>(null);
+  const [enCours, demarrer] = useTransition();
+  const suppression = suppressionDeLaPiece(piece.href, patron);
+
+  // La feuille des gestes laisse sa place à celle qui confirme : deux feuilles
+  // l'une sur l'autre cacheraient ce qu'on s'apprête à supprimer.
+  function demanderLaSuppression() {
+    setFeuilleOuverte(false);
+    setRefus(null);
+    setAussiLaFiche(false);
+    setConfirmation(true);
+  }
+
+  function supprimer() {
+    setRefus(null);
+    const avecLaFiche = aussiLaFiche && seuleDeLaFiche !== null;
+    demarrer(async () => {
+      const issue = await supprimerPieceImporteeAction(piece.id, avecLaFiche);
+      if (!issue.ok) setRefus(issue.raison);
+      // Sa fiche partie, il n'y a plus rien ici : elle sort du journal, puis
+      // Vos clients, comme après « Supprimer ce client » (`SupprimerCeClient`) ;
+      // laissée au journal, la flèche de l'écran suivant y ramènerait.
+      else if (avecLaFiche) {
+        oublierCetEcran(window.location.pathname);
+        router.replace("/clients");
+      }
+      // Réussie, la fiche se redessine sans la pièce (`declarerLEcriture`).
+      else setConfirmation(false);
+    });
+  }
 
   const nomFichier = nomDuFichierDeLaPiece(piece);
   // **Une fiche d'entretien n'est pas un fichier.** Elle se lit à l'adresse que
@@ -207,7 +264,11 @@ export default function PieceDuDossier({
 
       <BottomSheet open={feuilleOuverte} onBackdropClick={() => setFeuilleOuverte(false)}>
         {piece.format === "tableau" ? (
-          <ChiffresDuTableau piece={piece} fermer={() => setFeuilleOuverte(false)} />
+          <ChiffresDuTableau
+            piece={piece}
+            fermer={() => setFeuilleOuverte(false)}
+            supprimer={suppression && <BoutonSupprimer libelle={suppression.libelle} dataAtlas="supprimer-piece" onClick={demanderLaSuppression} />}
+          />
         ) : (
           <>
             <p className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display, color: colors.ink }}>
@@ -283,6 +344,12 @@ export default function PieceDuDossier({
               </p>
             )}
 
+            {suppression && (
+              <div className="mt-3">
+                <BoutonSupprimer libelle={suppression.libelle} dataAtlas="supprimer-piece" onClick={demanderLaSuppression} />
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setFeuilleOuverte(false)}
@@ -294,6 +361,26 @@ export default function PieceDuDossier({
           </>
         )}
       </BottomSheet>
+
+      {suppression && (
+        <FeuilleSuppressionClients
+          ouverte={confirmation}
+          titre={`${NATURE_LISIBLE[natureDeLaPiece(piece.href)]} ${piece.titre}`}
+          noms={null}
+          documents={0}
+          conserve={[]}
+          phrase={aussiLaFiche && seuleDeLaFiche !== null ? suppression.avecLaFiche : suppression.phrase}
+          // Sans document, la case de la sauvegarde ne se dessine pas.
+          sauvegarde={false}
+          basculerSauvegarde={() => {}}
+          aussi={seuleDeLaFiche === null ? null : { libelle: `Supprimer aussi ${seuleDeLaFiche}`, cochee: aussiLaFiche, basculer: () => setAussiLaFiche((x) => !x) }}
+          refus={refus}
+          enCours={enCours}
+          libelleConfirmer="Supprimer"
+          confirmer={supprimer}
+          fermer={() => setConfirmation(false)}
+        />
+      )}
     </>
   );
 }
@@ -304,7 +391,7 @@ export default function PieceDuDossier({
  * feuille les montre, et le dit ; rien ne propose de télécharger un fichier
  * qui n'existe pas.
  */
-function ChiffresDuTableau({ piece, fermer }: { piece: PieceDuClient; fermer: () => void }) {
+function ChiffresDuTableau({ piece, fermer, supprimer }: { piece: PieceDuClient; fermer: () => void; supprimer: React.ReactNode }) {
   const nature = NATURE_LISIBLE[natureDeLaPiece(piece.href)];
   return (
     <div data-atlas="piece-du-tableau">
@@ -323,6 +410,7 @@ function ChiffresDuTableau({ piece, fermer }: { piece: PieceDuClient; fermer: ()
       <p className="mt-[16px] text-[15px] leading-[1.5]" style={{ color: colors.inkSoft }}>
         {piece.chantier ? `Chantier au ${piece.chantier}. ` : ""}Pas de PDF : le tableau ne donnait que ces chiffres.
       </p>
+      {supprimer && <div className="mt-3">{supprimer}</div>}
       <button type="button" onClick={fermer} className="mt-4 block min-h-[48px] w-full text-center text-[15px]" style={{ color: colors.inkSoft }}>
         Fermer
       </button>

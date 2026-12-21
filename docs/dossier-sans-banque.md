@@ -100,7 +100,7 @@ par `composer.mjs` à côté.
 ## Codé le 21 décembre
 
 Les quatre points proposés, et B : `docs/lot-dossier-sans-banque.md`,
-`ARCHITECTURE.md` §743. Le point 4 compris : chez elle, Ventes ajoute les
+`ARCHITECTURE.md` §747. Le point 4 compris : chez elle, Ventes ajoute les
 factures d'avant payées pendant le dossier, avec le jour de leur règlement.
 
 Ses réponses du même soir : un achat en espèces plus gros que la caisse

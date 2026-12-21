@@ -4,7 +4,6 @@ import { ligneAttendSonPrix } from "../../lib/preparation-devis";
 import {
   PDFDocument,
   PDFFont,
-  PDFImage,
   PDFPage,
   StandardFonts,
   concatTransformationMatrix,
@@ -14,7 +13,6 @@ import {
   rgb,
   RGB,
 } from "pdf-lib";
-import { embarquerImage } from "./image-du-pdf";
 import Decimal from "decimal.js";
 import { couleursDocument } from "@/lib/design-tokens";
 import {
@@ -29,6 +27,7 @@ import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { logger } from "@/server/logger";
+import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import { avecCivilite, type CiviliteClient } from "@/lib/civilite";
 import { lignesChorus } from "@/lib/facture-publique";
 import {
@@ -418,7 +417,7 @@ type Contexte = {
   /** La page sans son fond peint : voir `OptionsDocument.sansPapier`. */
   sansPapier: boolean;
   /** Le fond de page, posé sous tout le reste des pages où il va ; `null` sans fond. */
-  fond: (PlaceDuFond & { h: number; image: PDFImage }) | null;
+  fond: (PlaceDuFond & { h: number; image: ImageDuPdf }) | null;
   /**
    * Le genre de la page en cours : `document` jusqu'à la première annexe. Il
    * vit ici, et non en paramètre de `pageSuivante`, parce qu'une annexe de
@@ -828,10 +827,10 @@ export type DonneesDocument = {
 async function imageDuLogo(
   pdfDoc: PDFDocument,
   logo: LogoDocument | null | undefined
-): Promise<PDFImage | null> {
+): Promise<ImageDuPdf | null> {
   if (!logo) return null;
   try {
-    return await embarquer(pdfDoc, logo);
+    return await embarquerImage(pdfDoc, logo.octets, logo.mime);
   } catch (err) {
     logger.error("Logo illisible, document composé sans lui", {
       mime: logo.mime,
@@ -845,19 +844,15 @@ async function imageDuLogo(
  * La taille d'un logo en pixels, LUE PAR LE MÊME LECTEUR QUE LE PDF, ou `null`
  * s'il ne la lit pas. Un logo ajouté se pose à côté du dernier, un logo changé
  * garde sa hauteur (`places-du-papier.ts`) : les deux calculs se font sur la
- * taille que le devis donnera à l'image, jamais sur celle qu'un autre lecteur
- * croirait voir (une photo tournée par ses métadonnées, par exemple).
+ * taille que le devis donnera à l'image. C'est la taille VUE : une photo de
+ * téléphone couchée par son étiquette se mesure debout, comme l'écran et le
+ * papier la montrent (`image-du-pdf.ts`).
  */
 export async function tailleDuLogo(logo: LogoDocument): Promise<TailleImage | null> {
   // Le refus se rend en valeur : c'est l'appelant qui sait le dire (« cette
   // image ne s'ouvre pas »), pas un journal qui parlerait d'un document.
-  const image = await embarquer(await PDFDocument.create(), logo).catch(() => null);
-  return image && image.width > 0 && image.height > 0 ? { largeur: image.width, hauteur: image.height } : null;
-}
-
-/** Le logo dans le PDF, au lecteur de son format : le même pour le poser et pour le mesurer. */
-function embarquer(pdfDoc: PDFDocument, logo: LogoDocument): Promise<PDFImage> {
-  return embarquerImage(pdfDoc, logo.octets, logo.mime);
+  const image = await embarquerImage(await PDFDocument.create(), logo.octets, logo.mime).catch(() => null);
+  return image && image.largeur > 0 && image.hauteur > 0 ? { largeur: image.largeur, hauteur: image.hauteur } : null;
 }
 
 /**
@@ -874,7 +869,7 @@ function embarquer(pdfDoc: PDFDocument, logo: LogoDocument): Promise<PDFImage> {
  * sens des aiguilles (le haut de la page y est en haut). Le coin se recalcule
  * donc pour que le centre reste où il l'a mis.
  */
-function poserLogo(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage) {
+function poserLogo(ctx: Contexte, image: ImageDuPdf, p: PlaceSurLaPage) {
   ctx.trace.logos.push(poserImage(ctx, image, p));
 }
 
@@ -891,7 +886,7 @@ function poserLeFond(ctx: Contexte) {
 }
 
 /** Pose une image à sa place, tournée autour de son centre et pâlie ; rend ce qu'elle a posé. */
-function poserImage(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage): ImageTrace {
+function poserImage(ctx: Contexte, image: ImageDuPdf, p: PlaceSurLaPage): ImageTrace {
   const y = HAUTEUR - p.t - p.h;
   let coin = { x: p.x, y };
   if (p.a) {
@@ -903,12 +898,12 @@ function poserImage(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage): ImageTra
       y: cy - ((p.w / 2) * Math.sin(theta) + (p.h / 2) * Math.cos(theta)),
     };
   }
-  ctx.page.drawImage(image, {
+  dessinerImage(ctx.page, image, {
     ...coin,
-    width: p.w,
-    height: p.h,
-    ...(p.a ? { rotate: degrees(-p.a) } : {}),
-    ...(p.intensite < 1 ? { opacity: p.intensite } : {}),
+    largeur: p.w,
+    hauteur: p.h,
+    angle: -p.a,
+    ...(p.intensite < 1 ? { opacite: p.intensite } : {}),
   });
   return {
     x: p.x,
@@ -1604,12 +1599,12 @@ async function composerUneFois(
   // s'embarque une fois et sert aux deux.
   const placeDuFond = options.places?.fond;
   const genresDuDocument: GenreDePage[] = ["document", ...(options.annexes ?? []).map((a) => a.genre)];
-  let imageSienne: PDFImage | null | undefined;
+  let imageSienne: ImageDuPdf | null | undefined;
   if (placeDuFond && genresDuDocument.some((g) => fondSurLaPage(placeDuFond, g))) {
     const image = placeDuFond.autre
       ? await imageDuLogo(pdfDoc, options.imageDuFond)
       : (imageSienne = await imageDuLogo(pdfDoc, options.logo));
-    const fond = image && fondDuDocument(placeDuFond, image.width, image.height);
+    const fond = image && fondDuDocument(placeDuFond, image.largeur, image.hauteur);
     if (image && fond) {
       ctx.fond = { image, ...fond };
       poserLeFond(ctx);
@@ -1620,17 +1615,17 @@ async function composerUneFois(
   const imageServices = await imageDuLogo(pdfDoc, options.servicesALaPersonne?.logo);
   const tete =
     imageSienne && (options.places?.tete?.visible ?? true)
-      ? teteDuDocument(options.places, imageSienne.width, imageSienne.height)
+      ? teteDuDocument(options.places, imageSienne.largeur, imageSienne.hauteur)
       : null;
-  const poses: { image: PDFImage; x: number; t: number; w: number; h: number; a: number; intensite: number }[] = [];
+  const poses: { image: ImageDuPdf; x: number; t: number; w: number; h: number; a: number; intensite: number }[] = [];
   if (imageSienne && tete) poses.push({ image: imageSienne, ...tete });
   for (const { id, logo } of options.autresLogos ?? []) {
     const image = await imageDuLogo(pdfDoc, logo);
-    const place = image && autreDuDocument(options.places?.autres?.[id], image.width, image.height);
+    const place = image && autreDuDocument(options.places?.autres?.[id], image.largeur, image.hauteur);
     if (image && place) poses.push({ image, ...place });
   }
   if (imageServices) {
-    const taille = taillePourLogo(imageServices.width, imageServices.height);
+    const taille = taillePourLogo(imageServices.largeur, imageServices.hauteur);
     poses.push({ image: imageServices, ...placeDesServices(poses.map(boite), taille), intensite: 1 });
   }
   for (const p of poses) poserLogo(ctx, p.image, p);
@@ -2383,12 +2378,12 @@ async function composerUneFois(
       // Le trait garde ses proportions et tient dans le cadre, à quatre points
       // du bord : déformé, ce ne serait plus sa signature.
       const image = await embarquerImage(ctx.pdfDoc, signature.png, "image/png");
-      const echelle = Math.min((largeurSignature - 8) / image.width, (50 - 8) / image.height);
-      const largeur = image.width * echelle;
-      const hauteur = image.height * echelle;
+      const echelle = Math.min((largeurSignature - 8) / image.largeur, (50 - 8) / image.hauteur);
+      const largeur = image.largeur * echelle;
+      const hauteur = image.hauteur * echelle;
       const x = gaucheSignature + (largeurSignature - largeur) / 2;
       const yImage = yPied - 24 + (50 - hauteur) / 2;
-      ctx.page.drawImage(image, { x, y: yImage, width: largeur, height: hauteur });
+      dessinerImage(ctx.page, image, { x, y: yImage, largeur, hauteur });
       ctx.trace.signatures.push({ page: ctx.numeroPage, x, y: yImage, largeur, hauteur });
     }
   }
@@ -2515,10 +2510,10 @@ async function joindreLAttestation(pdfDoc: PDFDocument, attestation: Attestation
   }
   const image = await embarquerImage(pdfDoc, attestation.octets, attestation.mime);
   const page = pdfDoc.addPage([LARGEUR, HAUTEUR]);
-  const echelle = Math.min((LARGEUR - 2 * MARGE) / image.width, (HAUTEUR - 2 * MARGE) / image.height, 1);
-  const largeur = image.width * echelle;
-  const hauteur = image.height * echelle;
-  page.drawImage(image, { x: (LARGEUR - largeur) / 2, y: (HAUTEUR - hauteur) / 2, width: largeur, height: hauteur });
+  const echelle = Math.min((LARGEUR - 2 * MARGE) / image.largeur, (HAUTEUR - 2 * MARGE) / image.hauteur, 1);
+  const largeur = image.largeur * echelle;
+  const hauteur = image.hauteur * echelle;
+  dessinerImage(page, image, { x: (LARGEUR - largeur) / 2, y: (HAUTEUR - hauteur) / 2, largeur, hauteur });
 }
 
 /**

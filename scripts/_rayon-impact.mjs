@@ -25,7 +25,7 @@
  *   · ce qui n'est pas du `.ts`/`.tsx` — une feuille de style, une image.
  * ═══════════════════════════════════════════════════════════════════════════
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 const IGNORÉS = new Set(["node_modules", ".git", ".next", "dist", "coverage"]);
@@ -71,6 +71,97 @@ function résoudre(depuis, spec, existe) {
   return null;
 }
 
+/** Un chemin que `import`, `import()` ou `new URL(…, import.meta.url)` désignent. */
+const DÉSIGNÉ = /(?:from\s+|import\s*\(\s*|new\s+URL\s*\(\s*)["']([^"']+)["']/g;
+
+/**
+ * Le fichier hors de `src/` qu'un import relatif désigne, s'il existe sur le
+ * disque. Le code d'`appli/` écrit ses extensions, comme le veut un navigateur.
+ */
+function horsDeSrc(racine, depuis, spec) {
+  if (!spec.startsWith(".")) return null;
+  const base = path.posix.normalize(path.posix.join(path.posix.dirname(depuis), spec));
+  if (base.startsWith("src/") || base.startsWith("..")) return null;
+  for (const suffixe of ["", ".js", ".mjs", "/index.js"]) {
+    const complet = path.join(racine, base + suffixe);
+    if (existsSync(complet) && statSync(complet).isFile()) return base + suffixe;
+  }
+  return null;
+}
+
+/**
+ * Un fichier que `src/` lit par son nom écrit en toutes lettres, sans
+ * l'importer — 20 décembre 2026. Deux écritures, trouvées par la revue :
+ *   · `path.join(process.cwd(), "appli", "visite-guidee.html")`, quand tous
+ *     les morceaux sont écrits (`src/app/visite-guidee/route.ts`) ;
+ *   · un nom servi depuis `public/`, la racine du site : `"/sw.js"`,
+ *     `"/manifest.json"`, `"/arrosage-photos/nourrice-3d/places.json"`.
+ * Un nom fabriqué à l'exécution (les photos de l'arrosage) ne se lit pas :
+ * c'est la limite, écrite dans `TODO.md`.
+ */
+const PAR_LA_RACINE = /path\.(?:join|resolve)\(\s*process\.cwd\(\)\s*((?:,\s*["'][^"'\n]+["']\s*)+)\)/g;
+const SERVI = /["'](\/?[\w@-][\w@.\/-]*\.\w+)["']/g;
+
+function nommésHorsDeSrc(racine, source) {
+  const trouvés = new Set();
+  const fichier = (relatif) => {
+    const complet = path.join(racine, relatif);
+    return !relatif.startsWith("..") && !relatif.startsWith("src/") && existsSync(complet) && statSync(complet).isFile();
+  };
+  for (const m of source.matchAll(PAR_LA_RACINE)) {
+    const morceaux = [...m[1].matchAll(/["']([^"']+)["']/g)].map((x) => x[1]);
+    const relatif = path.posix.normalize(path.posix.join(...morceaux));
+    if (fichier(relatif)) trouvés.add(relatif);
+  }
+  for (const m of source.matchAll(SERVI)) {
+    const relatif = path.posix.normalize(path.posix.join("public", m[1]));
+    if (relatif.startsWith("public/") && fichier(relatif)) trouvés.add(relatif);
+  }
+  return trouvés;
+}
+
+/**
+ * CE QUE LE PRODUIT CHARGE HORS DE `src/` — 16 décembre 2026.
+ *
+ * L'écran de l'arrosage charge ses vues 3D depuis `appli/nourrice-3d/` et
+ * `appli/robinet-3d/`, par `import()` et `new URL()`. Le graphe ne lisait que
+ * `src/` : ces fichiers n'avaient aucun rayon, et leur chemin les faisait
+ * passer pour des maquettes (niveau 1). On suit donc, de proche en proche, ce
+ * que `src/` charge ailleurs, et ce que ces fichiers chargent à leur tour.
+ * Chacun garde la liste des fichiers de `src/` qui le chargent : son rayon est
+ * le leur.
+ */
+function chargesHorsDeSrc(racine, sources) {
+  const chargésPar = new Map();
+  const pile = [];
+  const ajouter = (cible, chargeurs) => {
+    if (!chargésPar.has(cible)) chargésPar.set(cible, new Set());
+    const connus = chargésPar.get(cible);
+    const avant = connus.size;
+    for (const c of chargeurs) connus.add(c);
+    if (connus.size > avant) pile.push(cible);
+  };
+  for (const [f, source] of sources) {
+    for (const m of source.matchAll(DÉSIGNÉ)) {
+      const cible = horsDeSrc(racine, f, m[1]);
+      if (cible) ajouter(cible, [f]);
+    }
+    for (const cible of nommésHorsDeSrc(racine, source)) ajouter(cible, [f]);
+  }
+  // Une image ou une police chargée n'importe rien : seul le code se lit.
+  while (pile.length) {
+    const f = pile.pop();
+    if (!/\.(js|mjs|jsx|ts|mts|tsx)$/.test(f)) continue;
+    const texte = readFileSync(path.join(racine, f), "utf8");
+    for (const m of texte.matchAll(DÉSIGNÉ)) {
+      const cible = horsDeSrc(racine, f, m[1]);
+      if (cible) ajouter(cible, chargésPar.get(f));
+    }
+    for (const cible of nommésHorsDeSrc(racine, texte)) ajouter(cible, chargésPar.get(f));
+  }
+  return chargésPar;
+}
+
 /**
  * Le graphe du dépôt, construit une fois et interrogé ensuite.
  *
@@ -87,6 +178,7 @@ export function construireLeGraphe(racine) {
   // si ce que `main` vient d'apporter touche vraiment ce que le lot emploie
   // (sa règle du 17 septembre 2026, `_apres-fusion.mjs`).
   const importe = new Map();
+  const sources = new Map();
 
   for (const f of fichiers) {
     let source;
@@ -95,7 +187,8 @@ export function construireLeGraphe(racine) {
     } catch {
       continue;
     }
-    for (const m of source.matchAll(/(?:from\s+|import\s*\(\s*)["']([^"']+)["']/g)) {
+    sources.set(f, source);
+    for (const m of source.matchAll(DÉSIGNÉ)) {
       const cible = résoudre(f, m[1], existe);
       if (!cible) continue;
       if (!importéPar.has(cible)) importéPar.set(cible, new Set());
@@ -104,6 +197,8 @@ export function construireLeGraphe(racine) {
       importe.get(f).add(cible);
     }
   }
+
+  const chargésPar = chargesHorsDeSrc(racine, sources);
 
   const estPointDentrée = (f) => existe.has(f) && !importéPar.get(f)?.size;
 
@@ -160,6 +255,8 @@ export function construireLeGraphe(racine) {
     pointsAtteints: (f) => (existe.has(f) ? [...cône(f)].filter(estPointDentrée) : []),
     /** Combien il en atteint. C'est LE nombre sur lequel le niveau se décide. */
     rayon: (f) => (existe.has(f) ? [...cône(f)].filter(estPointDentrée).length : 0),
+    /** Les fichiers de `src/` qui chargent ce fichier d'ailleurs, de proche en proche. Aucun : le produit ne le charge pas. */
+    chargeurs: (f) => [...(chargésPar.get(f) ?? [])].sort(),
   };
 }
 

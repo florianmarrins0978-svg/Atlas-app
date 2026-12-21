@@ -25,7 +25,7 @@ Rien : une planche ne touche pas `src/`, et aucun script de planche n'existait p
 
 - **« Tourner » dans la visionneuse, pas dans la feuille de la pièce.** Dans la feuille, il tournerait une pièce qu'il ne voit pas ; dans la visionneuse, il la voit couchée et la voit se redresser.
 - **Pas de bouton « Enregistrer » après le tour.** Chaque appui garde la pièce : un geste de moins, et une pièce importée n'est pas un document qu'il émet.
-- **Importer deux fois** n'est pas dessiné : la pièce couchée resterait à côté de la droite, et aucun geste ne supprime une pièce seule.
+- **Importer deux fois** n'est pas dessiné : la pièce couchée resterait à côté de la droite, et aucun geste ne supprimait alors une pièce seule (il existe depuis le soir même, `ARCHITECTURE.md` §740).
 - **Pièce importée seule** : un devis ou une facture de Cause sort debout, et un document émis ne se retouche pas.
 - **Le « Issue » du serveur de développement** sur les captures figées : un avertissement du mode développement (`eval` refusé par la politique de contenu, lu dans la console à l'accueil et sur la fiche), absent de la planche.
 

@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 import { colors, font, voile } from "@/lib/design-tokens";
 import {
   BORNES_RAPPELS,
+  CHAMP_DU_GENRE,
   RYTHMES_RAPPEL,
   depuisCombien,
   derniersDelais,
   joursEcoules,
   type CleDelaiRappel,
   type GenreRappel,
+  type GenreReglable,
   type ReglagesRappels,
 } from "@/lib/rappels";
 import { couleursDuTon, type TonCarte } from "@/lib/ton-des-cartes";
@@ -19,10 +21,13 @@ import PlageTon from "@/components/atlas/reglages/PlageTon";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import { caducVersCarte, rappelVersCarte, versCarte } from "@/lib/cartes-de-l-accueil";
 import type { NotificationPatron } from "@/server/repositories/envois-devis";
+import type { EtatTelephone } from "@/server/repositories/notifications-telephone";
 import Trace from "@/components/atlas/reglages/Trace";
 import { ecrireRappelsAction } from "./actions";
-import type { TypeTelephone } from "@/lib/notifications-telephone";
-import { NotificationDuType, SectionTelephone, useCeTelephone, type CeTelephone } from "./SurCeTelephone";
+import { heureVoisine, laTourneeSonne, sonnentToutLeJour } from "@/lib/notifications-telephone";
+import { libelleHeures } from "@/lib/heures-d-intervention";
+import { suiviDesEcritures } from "@/lib/file-d-ecritures";
+import { NotificationDuType, SectionTelephone, SurLeTelephone, useCeTelephone, type CeTelephone } from "./SurCeTelephone";
 
 /**
  * « Notifications » — `maquettes/atlas-reglages-notifications.html`, puis sa
@@ -55,11 +60,11 @@ export default function NotificationsClient({
   telephone: telephoneInitial,
 }: {
   initial: ReglagesRappels;
-  /** La clé publique des notifications (absente : pas en service) et ce qui sonne. */
-  telephone: { clePublique: string | null; choix: TypeTelephone[] };
+  /** La clé publique des notifications (absente : pas en service), ce qui sonne et à quelles heures. */
+  telephone: EtatTelephone;
 }) {
   const [reglages, setReglages] = useState<ReglagesRappels>(initial);
-  const telephone = useCeTelephone(telephoneInitial.clePublique, telephoneInitial.choix);
+  const telephone = useCeTelephone(telephoneInitial.clePublique, telephoneInitial.choix, telephoneInitial.heures);
   /**
    * **Le dernier délai de chaque rappel, que le rallumage reprend** — la règle
    * vit dans `derniersDelais` (`src/lib/rappels.ts`) : l'écran ne fait que
@@ -68,36 +73,46 @@ export default function NotificationsClient({
   const [derniers, setDerniers] = useState(() => derniersDelais(initial, null));
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  // Seule la réponse du dernier geste touche l'écran (`suiviDesEcritures`) :
+  // douze « Un jour de plus » rapides font douze jours, pas sept.
+  const [suiviDesRappels] = useState(() => suiviDesEcritures(initial));
 
   function ecrire(partiel: Partial<ReglagesRappels>) {
     const vise = { ...reglages, ...partiel };
     setReglages(vise);
     setDerniers((d) => derniersDelais(vise, d));
+    const numero = suiviDesRappels.depart();
     demarrer(async () => {
       const r = await ecrireRappelsAction(vise);
-      if (r.ok) {
-        setRefus(null);
-        // **On reprend ce que le SERVEUR a retenu**, pas ce qu'on lui a envoyé :
-        // une valeur hors bornes est ramenée dans les bornes, et l'écran doit
-        // montrer le nombre qui sera vraiment employé.
-        setReglages(r.reglages);
-        setDerniers((d) => derniersDelais(r.reglages, d));
-      } else {
-        setRefus(r.raison);
-        setReglages(reglages);
-      }
+      const ecran = suiviDesRappels.reponse(numero, r.ok ? { ok: true, valeur: r.reglages } : { ok: false });
+      if (!ecran) return;
+      setRefus(r.ok ? null : r.raison);
+      // **On reprend ce que le SERVEUR a retenu**, pas ce qu'on lui a envoyé :
+      // une valeur hors bornes est ramenée dans les bornes, et l'écran doit
+      // montrer le nombre qui sera vraiment employé. Refusé, l'écran remet
+      // la dernière valeur qu'il a acceptée.
+      setReglages(ecran.montrer);
+      if (r.ok) setDerniers((d) => derniersDelais(r.reglages, d));
     });
   }
 
-  /** Les quatre lignes ne diffèrent que par leur réglage : le reste est commun. */
-  const reglable = (cle: CleDelaiRappel) => ({
-    valeur: reglages[cle],
-    bornes: BORNES_RAPPELS[cle],
-    enCours,
-    onChange: (v: number | null) => ecrire(seulement(cle, v)),
-    onRallumer: () => ecrire(seulement(cle, derniers[cle])),
-    telephone,
-  });
+  /**
+   * Les quatre lignes ne diffèrent que par leur rappel : le reste est commun.
+   * Son réglage se lit dans `CHAMP_DU_GENRE`, la table de `src/lib/rappels.ts`,
+   * et pas dans une seconde paire écrite ici à la main.
+   */
+  const reglable = (genre: GenreReglable) => {
+    const cle = CHAMP_DU_GENRE[genre];
+    return {
+      genre,
+      valeur: reglages[cle],
+      bornes: BORNES_RAPPELS[cle],
+      enCours,
+      onChange: (v: number | null) => ecrire(seulement(cle, v)),
+      onRallumer: () => ecrire(seulement(cle, derniers[cle])),
+      telephone,
+    };
+  };
 
   return (
     <div className="pb-24">
@@ -155,21 +170,18 @@ export default function NotificationsClient({
             autre, en le voyant en place. */}
         <Rappel
           nom="Chantier sans devis"
-          genre="chantier-sans-devis"
           icone={TRACE_DOCUMENT}
-          {...reglable("chantierSansDevisJours")}
+          {...reglable("chantier-sans-devis")}
         />
         <Rappel
           nom="Devis sans réponse"
-          genre="devis-sans-reponse"
           icone={TRACE_SABLIER}
-          {...reglable("devisSansReponseJours")}
+          {...reglable("devis-sans-reponse")}
         />
         <Rappel
           nom="Chantier fini, pas facturé"
-          genre="chantier-non-facture"
           icone={TRACE_FACTURE}
-          {...reglable("chantierNonFactureJours")}
+          {...reglable("chantier-non-facture")}
         />
         {/* **Le quatrième, et le seul qui porte un RYTHME.** Les trois autres
             s'éteignent d'eux-mêmes dès que le geste attendu est fait ; celui-ci
@@ -177,9 +189,8 @@ export default function NotificationsClient({
             chaque jour jusqu'au paiement (`ARCHITECTURE.md`). */}
         <Rappel
           nom="Facture impayée"
-          genre="facture-impayee"
           icone={TRACE_EURO}
-          {...reglable("factureImpayeeJours")}
+          {...reglable("facture-impayee")}
           // Le délai se compte depuis l'échéance ÉCRITE SUR LA FACTURE, pas
           // depuis l'envoi ni depuis les Réglages : sa décision du 7 octobre
           // 2026, qui a demandé que l'écran le dise.
@@ -189,6 +200,12 @@ export default function NotificationsClient({
             onChange: (v) => ecrire({ factureImpayeeRythmeJours: v }),
           }}
         />
+        {/* **LES HEURES, EN DERNIER**, sous les quatre rappels qu'elles font
+            taire et au-dessus des deux alertes d'en bas (sa planche du
+            16 décembre 2026, `appli/heures-des-rappels.html`). Elles
+            n'existent que si la tournée a quelque chose à faire sonner :
+            sinon elles ne règlent rien, comme le délai d'un rappel éteint. */}
+        {laTourneeSonne(reglages, telephone.choix) && <HeuresDesRappels telephone={telephone} />}
       </Paquet>
 
       {/* **LES DEUX QU'ON NE PEUT PAS COUPER, EN BAS — sa proposition B.**
@@ -237,7 +254,7 @@ function Rappel({
   telephone,
 }: {
   nom: string;
-  genre: Exclude<GenreRappel, "retour-pas-recu">;
+  genre: GenreReglable;
   icone: React.ReactNode;
   valeur: number | null;
   bornes: { min: number; max: number };
@@ -327,7 +344,7 @@ function Rappel({
             {/* **Moins et plus, sans clavier** (sa planche soignée) : le doigt
                 règle un délai sans ouvrir de clavier. Le nombre se tape encore
                 si on le touche, et les bornes sont celles du serveur. */}
-            <span className="inline-flex items-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${colors.line}` }}>
+            <Capsule>
               <BoutonPas
                 libelle="Un jour de moins"
                 trace={TRACE_MOINS}
@@ -345,13 +362,7 @@ function Rappel({
                 }}
                 className="w-11 border-0 bg-transparent p-0 text-center outline-none"
                 // 16 px au moins : en dessous, iOS agrandit la page à la mise au point.
-                style={{
-                  fontFamily: font.display,
-                  fontSize: 22,
-                  lineHeight: 1,
-                  color: colors.ink,
-                  fontVariantNumeric: "tabular-nums lining-nums",
-                }}
+                style={CHIFFRE_DE_LA_CAPSULE}
               />
               <BoutonPas
                 libelle="Un jour de plus"
@@ -359,7 +370,7 @@ function Rappel({
                 eteint={valeur >= bornes.max}
                 onPas={() => onChange(valeur + 1)}
               />
-            </span>
+            </Capsule>
             <span
               // Repéré parce qu'un `<input>` ne figure PAS dans le texte de la
               // page : un contrôle qui lisait « 1 jours » dans `innerText` ne
@@ -438,6 +449,97 @@ function Rappel({
     </div>
   );
 }
+
+/**
+ * « Heures des rappels » : de quelle heure à quelle heure la tournée sonne sur
+ * le téléphone (sa planche du 16 décembre 2026, `appli/heures-des-rappels.html`,
+ * codée le 21).
+ *
+ * **Pas d'interrupteur** : les heures ne s'éteignent pas, elles se règlent.
+ * **Aucune limite** (sa décision du 20 décembre 2026) : chaque heure fait le
+ * tour du cadran (`heureVoisine`), aucun bouton ne se grise ; une fin avant le
+ * début franchit minuit, une fin égale au début, c'est toute la journée, et
+ * la phrase dessous le dit plutôt que de l'expliquer.
+ *
+ * **Moins et plus, jamais de clavier**, comme le délai d'un rappel : vingt-quatre
+ * valeurs se parcourent d'un doigt, et une heure tapée « 8h » ou « 08:00 »
+ * serait une case de plus à relire.
+ */
+function HeuresDesRappels({ telephone }: { telephone: CeTelephone }) {
+  const { heures } = telephone;
+  const regler = (borne: "debut" | "fin", pas: 1 | -1) => () =>
+    telephone.reglerLesHeures({ ...heures, [borne]: heureVoisine(heures[borne], pas) });
+  const heure = (borne: "debut" | "fin", plusTot: string, plusTard: string) => (
+    <Capsule>
+      <BoutonPas libelle={plusTot} trace={TRACE_MOINS} eteint={false} onPas={regler(borne, -1)} />
+      <span
+        data-atlas={`heure-${borne}`}
+        className="min-w-[54px] whitespace-nowrap text-center"
+        style={CHIFFRE_DE_LA_CAPSULE}
+      >
+        {libelleHeures(heures[borne])}
+      </span>
+      <BoutonPas libelle={plusTard} trace={TRACE_PLUS} eteint={false} onPas={regler(borne, 1)} />
+    </Capsule>
+  );
+  return (
+    <div className="relative pb-4 pt-3" data-atlas="heures-des-rappels">
+      <span aria-hidden className="absolute inset-x-0 -top-px h-px" style={{ backgroundColor: colors.line }} />
+      <div className="flex min-h-[48px] items-center gap-3.5">
+        <PastilleIcone>{TRACE_REVEIL}</PastilleIcone>
+        <span
+          className="min-w-0 flex-1"
+          style={{ fontFamily: font.display, fontSize: 18.5, lineHeight: 1.25, color: colors.ink }}
+        >
+          Heures des rappels
+        </span>
+      </div>
+      <SurLeTelephone />
+      {/* Deux rangées alignées, « De » sur « à » : les deux capsules partent
+          du même bord, et l'œil lit la plage d'un trait. */}
+      <div
+        className="grid items-center justify-start gap-x-2.5 gap-y-1.5 text-[15px]"
+        style={{ gridTemplateColumns: "auto auto", color: colors.inkSoft }}
+      >
+        <span>De</span>
+        {heure("debut", "Commencer une heure plus tôt", "Commencer une heure plus tard")}
+        <span>à</span>
+        {heure("fin", "Finir une heure plus tôt", "Finir une heure plus tard")}
+      </div>
+      <p data-atlas="heures-phrase" className="mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
+        {sonnentToutLeJour(heures) ? (
+          "Toute la journée."
+        ) : (
+          <>
+            Hors de ces heures, ils attendent{" "}
+            <b className="whitespace-nowrap" style={{ color: colors.ink, fontWeight: 600 }}>
+              {libelleHeures(heures.debut)}
+            </b>
+            .
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** Moins, le chiffre, plus : sans clavier, dans une capsule (sa planche soignée). */
+function Capsule({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${colors.line}` }}>
+      {children}
+    </span>
+  );
+}
+
+/** Le chiffre au milieu d'une capsule, qu'il se tape ou non. */
+const CHIFFRE_DE_LA_CAPSULE: React.CSSProperties = {
+  fontFamily: font.display,
+  fontSize: 22,
+  lineHeight: 1,
+  color: colors.ink,
+  fontVariantNumeric: "tabular-nums lining-nums",
+};
 
 function BoutonPas({
   libelle,
@@ -647,5 +749,15 @@ const TRACE_HORLOGE = (
   </Trace>
 );
 const TRACE_ACCUEIL = <path d="M3.5 20.5h17M5.5 20.5V10L12 5l6.5 5v10.5M10 20.5v-5h4v5" />;
+// Un réveil : l'heure à laquelle quelque chose sonne (sa planche du
+// 16 décembre 2026, `appli/scripts/heures-des-rappels/composer.mjs`).
+const TRACE_REVEIL = (
+  <Trace>
+    <circle cx="12" cy="13" r="7" />
+    <path d="M12 9.5V13l2.5 1.5" />
+    <path d="M4 7.5 7.5 4M20 7.5 16.5 4" />
+    <path d="M7 19.5 5.5 21M17 19.5 18.5 21" />
+  </Trace>
+);
 const TRACE_MOINS = <path d="M5 12h14" />;
 const TRACE_PLUS = <path d="M12 5v14M5 12h14" />;

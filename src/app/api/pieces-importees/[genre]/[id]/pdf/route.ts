@@ -5,7 +5,9 @@ import { getPiece } from "@/server/repositories/pieces-importees";
 import { lireObjet } from "@/server/storage";
 import { enTetesDeRemise, veutTelecharger } from "@/lib/remise-de-fichier";
 
-// Le fichier d'une pièce importée, tel qu'il est arrivé : jamais recomposé.
+// Le fichier rangé d'une pièce importée, servi tel quel : rien ne se recompose
+// à la lecture. Seule une photo rangée couchée a été réécrite debout, une fois,
+// depuis l'accueil (`redresserLesPiecesCouchees`).
 //
 // **Le genre est dans l'adresse** (`/api/pieces-importees/facture/<id>/pdf`,
 // qui finit par `/pdf` comme toute route PDF : la visionneuse l'exige) pour

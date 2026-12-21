@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le niveau d'un fichier d'appli (16 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-niveau-dun-fichier-dappli-16-décembre-2026">Le niveau d'un fichier d'appli (16 décembre 2026)</h1>
+<p><strong>Sa réponse :</strong> <em>« Ensuite code »</em>, au troisième point ouvert du lot du fond.</p>
+<p><code>ARCHITECTURE.md</code> §738. Lot d'outillage : il ne touche pas l'application. <strong>Sa décision du 16 décembre</strong> : une seule batterie pour ce lot et celui des photos (<code>docs/lot-photos-debout-sur-le-papier.md</code>).</p>
+<hr>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Un script de planche que tsc compile (<code>.ts</code>, <code>.mts</code>) passait au niveau 1</td>
+<td><strong>fait</strong> : niveau 2, ses types sont vérifiés avant la poussée</td>
+<td><code>_niveau-de-risque.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Trouvé en plus</strong> : 49 fichiers d'<code>appli/</code> que l'écran de l'arrosage charge (ses vues 3D de la nourrice et du robinet) passaient pour des maquettes</td>
+<td><strong>fait</strong> : ils prennent le niveau de l'écran qui les charge</td>
+<td><code>_rayon-impact.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Trouvé en plus</strong> : une suite qui écrit son adresse dans un gabarit (<code>${BASE}/…</code>) ne comptait pas. 21 écrans passaient pour n'avoir aucune suite, donc la batterie entière pour tout lot qui les touchait</td>
+<td><strong>fait</strong> : 70 écrans sur 94 ont leur suite, 52 avant ; aucun n'a perdu la sienne</td>
+<td><code>_suites-ciblees.mjs</code></td>
+</tr>
+<tr>
+<td>Trois suites gardaient leur adresse entre guillemets, avec une ligne qui disait pourquoi</td>
+<td>la ligne avait été retirée, crue fausse ; <strong>remise le 20 décembre</strong> : ces suites ouvrent l'écran par <code>${BASE}${ECRAN}</code>, la constante reste la seule chaîne que le calcul y lit</td>
+<td>trois suites <code>-e2e</code></td>
+</tr>
+<tr>
+<td><strong>Trouvé par la revue</strong> : ce que le produit lit par son nom écrit en toutes lettres (<code>appli/visite-guidee.html</code> par <code>path.join(process.cwd(), …)</code>, <code>"/sw.js"</code> et onze autres fichiers de <code>public/</code>) passait au niveau 1</td>
+<td><strong>fait</strong> : le graphe lit ces noms ; treize fichiers y gagnent un chargeur</td>
+<td><code>_rayon-impact.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Trouvé par la revue</strong> : <code>instrumentation.ts</code> et <code>sentry.server.config.ts</code>, compilés à la racine, passaient au niveau 1</td>
+<td><strong>fait</strong> : tout fichier compilé que rien ne classe autrement vaut 2, où qu'il soit</td>
+<td><code>_niveau-de-risque.mjs</code></td>
+</tr>
+<tr>
+<td>Une planche que rien ne charge ni ne compile</td>
+<td>reste au niveau 1</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le point demandait seulement les scripts de planche. En relisant la règle, le trou de l'arrosage est apparu : même racine (le dossier décidait, pas ce que le produit charge), et plus grave, puisqu'il touche un écran.</p>
+<p><strong>Corrigé noir sur blanc</strong> : la première version de ce document disait que les vues 3D demanderaient la batterie entière, faute de suite sur l'écran des dossiers d'arrosage. La suite existait ; c'est le calcul qui ne la voyait pas. Corrigé, elles valent le niveau 2.</p>
+<p><strong>L'audit du 20 décembre</strong> (<em>« Pas de doublon ? »</em>) a trouvé deux répétitions dans ce lot, et elles sont fondues :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>le rayon se calculait deux fois, une pour un fichier de <code>src/</code>, une pour un fichier chargé hors de <code>src/</code></td>
+<td>une seule mesure, <code>rayonDuFichier</code></td>
+</tr>
+<tr>
+<td>deux expressions lisaient un import, l'une voyait <code>new URL()</code>, l'autre non</td>
+<td>une seule ; le graphe reste identique fichier par fichier sur tout le dépôt</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-refusé">Ce qui a été refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qu'il aurait coûté</th>
+</tr></thead><tbody>
+<tr>
+<td>une liste des dossiers d'<code>appli/</code> que l'appli charge</td>
+<td>elle oublierait le suivant, sans que rien le dise</td>
+</tr>
+<tr>
+<td>tout <code>appli/</code> en outillage</td>
+<td>les vues 3D au niveau 2, sans qu'aucune suite regarde l'écran</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-cela-change-pour-lui">Ce que cela change pour lui</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Un changement des vues 3D de l'arrosage joue désormais les suites de ses deux écrans (niveau 2), au lieu de rien ; de même pour la visite guidée et le service worker. Et 16 écrans de plus ne demandent plus la batterie entière quand un lot les touche (70 contre 54 avec le calcul de <code>main</code>, mesurés le 20 décembre) : leurs suites suffisent.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La seconde mesure du rayon et la seconde lecture des imports (fondues en une), la condition « <code>appli/</code> seul » sur un fichier compilé. Rien d'autre : le calcul gagne ce qu'il ne voyait pas, il ne perd aucune des correspondances justes.</p>
+<h2 id="les-preuves">Les preuves</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Ce qu'il tient</th>
+<th>Vu rouge</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-garde-fusion-main.ts</code></td>
+<td>un fichier chargé prend le rayon, les écrans et la gravité de qui le charge ; un fichier compilé vaut 2, à la racine comme dans <code>appli/</code> ; sur le vrai dépôt, la scène de la nourrice, l'image d'ambiance, la visite guidée, le service worker et le manifeste sont vus ; un nom qui ne désigne aucun fichier ne charge rien ; une adresse dans un gabarit se reconnaît, une adresse voisine non</td>
+<td>oui : les quatre cas du 16 décembre, puis les deux de la revue (<code>instrumentation.ts</code> au niveau 1, la visite guidée sans chargeur), avant la correction</td>
+</tr>
+<tr>
+<td><code>test-apres-fusion</code>, <code>test-ce-qui-a-bouge</code>, <code>test-portee-batterie</code>, types, lint</td>
+<td>rien d'autre n'a bougé</td>
+<td>verts, rejoués après la fusion du 20 décembre</td>
+</tr>
+</tbody></table></div>
+<p><strong>Batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion, verte aussi (745 sur 745, 264 sur 264) ; sur <code>main</code> le 21 décembre : <code>docs/lot-fusion-sessions-2-3-8.md</code>.</strong></p>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« Ensuite code »</em>, sa réponse au troisième point ouvert du lot du fond : le calcul du niveau tenait les scripts des planches pour inertes.</p>
+<p>Puis : <em>« on va jouer une seule batterie pour les 2 lots. Donc tu peux coder ce qu'il y a à coder, corriger ce qu'il y a à corriger, et une fois que tout est prêt, tu attends mon feu vert pour lancer une seule batterie. »</em></p>
+<p>Puis, le 20 décembre : <em>« Tout fonctionne ? Pas de rustine ? Pas de doublon ? Rien n'ai casser ailleurs ? »</em></p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers d'outillage de ce lot</td>
+<td><code>git diff --name-only origin/main...HEAD -- scripts/_niveau-de-risque.mjs scripts/_rayon-impact.mjs scripts/_suites-ciblees.mjs scripts/test-garde-fusion-main.ts scripts/test-fiche-client-d-aplomb-e2e.ts scripts/test-fiche-securite-e2e.ts scripts/test-micro-fiche-client-degage-e2e.ts</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>fichiers hors de <code>src/</code> que <code>src/</code> charge, de proche en proche ou par leur nom</td>
+<td><code>node --input-type=module -e 'import{construireLeGraphe as g}from"./scripts/_rayon-impact.mjs";import{execSync as x}from"node:child_process";const G=g(".");console.log(x("git ls-files",{encoding:"utf8"}).trim().split("\n").filter(a=&gt;!a.startsWith("src/")&amp;&amp;G.chargeurs(a).length).length)'</code></td>
+<td>62 : 50 d'<code>appli/</code> (les vues 3D et la visite guidée), 12 de <code>public/</code></td>
+</tr>
+<tr>
+<td>écrans de l'appli, et ceux qu'une suite navigateur ouvre</td>
+<td><code>node --input-type=module -e 'import{suitesDesRoutes as s}from"./scripts/_suites-ciblees.mjs";import{routeDeLEcran as r}from"./scripts/_rayon-impact.mjs";import{execSync as x}from"node:child_process";const e=[...new Set(x("git ls-files src/app",{encoding:"utf8"}).split("\n").filter(f=&gt;f.endsWith("/page.tsx")).map(r).filter(Boolean))];console.log(e.length,e.filter(a=&gt;s(".",[a]).length).length)'</code></td>
+<td>94, dont 70 ; 54 avec <code>_suites-ciblees.mjs</code> de <code>main</code> (la même commande sur <code>git show origin/main:scripts/_suites-ciblees.mjs</code>)</td>
+</tr>
+<tr>
+<td>écrans qui avaient une suite avec le calcul de <code>main</code> et n'en ont plus, puis correspondances retirées</td>
+<td><code>git show origin/main:scripts/_suites-ciblees.mjs &gt; scripts/.suites-de-main.mjs</code>, puis <code>node --input-type=module -e 'import{suitesDesRoutes as m}from"./scripts/.suites-de-main.mjs";import{suitesDesRoutes as s}from"./scripts/_suites-ciblees.mjs";import{routeDeLEcran as r}from"./scripts/_rayon-impact.mjs";import{execSync as x}from"node:child_process";const e=[...new Set(x("git ls-files src/app",{encoding:"utf8"}).split("\n").filter(f=&gt;f.endsWith("/page.tsx")).map(r).filter(Boolean))];console.log(e.filter(a=&gt;m(".",[a]).length&amp;&amp;!s(".",[a]).length).length,e.flatMap(a=&gt;m(".",[a]).filter(t=&gt;!s(".",[a]).includes(t))).length)'</code> (le fichier copié s'efface ensuite)</td>
+<td>0 écran ; 19 correspondances retirées : 5 de <code>/devis</code> (elles ouvrent <code>/devis-complet</code>), 13 de l'accueil (aucune n'écrit son adresse : l'ancien calcul prenait n'importe quel <code>"/…</code>), 1 de <code>/paysage/fiche</code> (elle ouvre <code>/paysage/fiches-securite</code>)</td>
+</tr>
+<tr>
+<td>scripts qui emploient le calcul du niveau</td>
+<td><code>git grep -l -e neSExecutePas -e porteUneGravite -e chargeurs -e rayonDuFichier -- scripts</code></td>
+<td>4 : <code>_niveau-de-risque.mjs</code>, <code>_rayon-impact.mjs</code>, <code>verifier-ce-qui-a-bouge.ts</code>, <code>test-garde-fusion-main.ts</code></td>
+</tr>
+<tr>
+<td>scripts qui emploient la recherche des suites d'un écran</td>
+<td><code>git grep -l -e suitesDeLaRoute -e _suites-ciblees -- scripts</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>suites qui disent pourquoi leur adresse reste entre guillemets</td>
+<td><code>git grep -l "c'est ainsi que le calcul du niveau sait" -- scripts</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>path.join(process.cwd(), …)</code> dans <code>src/</code></td>
+<td><code>git grep -n 'path.join(process.cwd()' -- src</code></td>
+<td>19 : un seul désigne un fichier hors de <code>src/</code> en toutes lettres (la visite guidée) ; les autres, un dossier ou un nom fabriqué</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>le graphe suit ce que <code>src/</code> charge hors de <code>src/</code> (<code>chargesHorsDeSrc</code>, <code>chargeurs</code>)</td>
+<td><code>git grep -n "new URL(" -- src</code> : les autres sont des adresses web, aucune ne désigne un fichier du dépôt</td>
+<td><code>git grep -l construireLeGraphe -- scripts</code> : 4</td>
+<td><code>npx tsx scripts/test-garde-fusion-main.ts</code>, <code>test-apres-fusion.ts</code>, <code>test-ce-qui-a-bouge.ts</code>, <code>test-portee-batterie.ts</code> : verts</td>
+</tr>
+<tr>
+<td>le graphe lit un nom écrit en toutes lettres (<code>nommésHorsDeSrc</code>)</td>
+<td><code>git grep -n 'path.join(process.cwd()' -- src</code> : 19, un seul vers un fichier hors de <code>src/</code> ; les photos de l'arrosage, nommées à l'exécution, ne se lisent pas (<code>TODO.md</code>)</td>
+<td><code>git grep -l construireLeGraphe -- scripts</code> : 4</td>
+<td><code>test-garde-fusion-main.ts</code> (la visite guidée, le service worker, le manifeste vus ; un nom sans fichier ne charge rien), <code>test-ce-qui-a-bouge.ts</code>, <code>test-portee-batterie.ts</code> : verts</td>
+</tr>
+<tr>
+<td>tout fichier compilé vaut 2</td>
+<td><code>git ls-files</code> des <code>.ts</code>, <code>.tsx</code>, <code>.mts</code> hors de <code>src/</code>, <code>scripts/</code> et <code>appli/</code> : 4, dont 2 au plancher (<code>drizzle.config.ts</code>, <code>next.config.ts</code>)</td>
+<td><code>git grep -l evaluerLeLot -- scripts</code> : 8</td>
+<td><code>test-garde-fusion-main.ts</code> (<code>instrumentation.ts</code>, <code>sentry.server.config.ts</code>, un <code>.mts</code> d'un dossier neuf : 2 ; une image que rien ne nomme : 1) : vert</td>
+</tr>
+<tr>
+<td>une seule expression lit les imports (<code>DÉSIGNÉ</code>)</td>
+<td><code>git grep -n "matchAll(/(?:from" -- scripts</code> : 0</td>
+<td><code>git grep -l construireLeGraphe -- scripts</code> : 4</td>
+<td>le graphe avant et après, fichier par fichier : identique (<code>cmp</code> des deux relevés, 16 décembre)</td>
+</tr>
+<tr>
+<td>une seule mesure du rayon (<code>rayonDuFichier</code>)</td>
+<td><code>git grep -n "pointsAtteints(" -- scripts/_niveau-de-risque.mjs</code> : 2, dans la mesure elle-même</td>
+<td><code>git grep -l evaluerLeLot -- scripts</code> : 8, dont les deux contrôles avant fusion et avant livraison</td>
+<td><code>test-garde-fusion-main.ts</code>, <code>test-ce-qui-a-bouge.ts</code> verts ; les deux contrôles eux-mêmes : pas vérifié, la batterie les joue</td>
+</tr>
+<tr>
+<td><code>neSExecutePas</code> et <code>porteUneGravite</code> prennent le graphe</td>
+<td><code>git grep -n -e "neSExecutePas(" -e "porteUneGravite(" -- scripts</code> : chaque appel passe le graphe</td>
+<td><code>verifier-ce-qui-a-bouge.ts</code> : 1 appel</td>
+<td><code>test-ce-qui-a-bouge.ts</code> vert</td>
+</tr>
+<tr>
+<td>une adresse se reconnaît aussi dans un gabarit (<code>_suites-ciblees.mjs</code>)</td>
+<td><code>git grep -l "c'est ainsi que le calcul du niveau sait" -- scripts</code> : 8 suites gardent leur constante, et c'est juste</td>
+<td><code>git grep -l -e suitesDeLaRoute -e _suites-ciblees -- scripts</code> : 7</td>
+<td><code>test-garde-fusion-main.ts</code> ; 70 écrans couverts, aucun n'a perdu sa suite ; <code>npm run test:e2e -- --seulement "micro-fiche-client-degage,fiche-client-d-aplomb,fiche-securite-e2e"</code> : vertes, dans le passage seul du 20 décembre (5 suites sur 5, avec celles du logo)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Une revue pour les deux lots (le skill <code>revue-des-oublis</code>), quinze trouvailles ; celles de ce lot :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>un fichier hors de <code>src/</code> que <code>src/</code> lit sans l'importer, <code>git grep -n 'process.cwd()' -- src</code></td>
+<td><code>src/app/visite-guidee/route.ts:21</code> sert <code>appli/visite-guidee.html</code> ; le graphe ne le voyait pas, et <code>public/</code> non plus (<code>"/sw.js"</code>, le manifeste, des icônes)</td>
+<td><strong>corrigé à la racine</strong> : le graphe lit un nom écrit en toutes lettres ; deux cas rouges d'abord dans <code>test-garde-fusion-main.ts</code>, puis verts ; 13 fichiers gagnent un chargeur</td>
+</tr>
+<tr>
+<td>les fichiers compilés hors d'<code>appli/</code>, <code>git ls-files</code> des <code>.ts</code> à la racine</td>
+<td><code>instrumentation.ts</code>, <code>sentry.server.config.ts</code> au niveau 1</td>
+<td><strong>corrigé</strong> : la règle vaut pour tout fichier compilé ; l'<code>include</code> de <code>tsconfig.json</code> (<code>*<em>/</em>.ts</code>, <code>*<em>/</em>.tsx</code>, <code>*<em>/</em>.mts</code>, <code>.cts</code> exclu) relu, la règle s'y aligne</td>
+</tr>
+<tr>
+<td>les commentaires de contournement, <code>git grep -n "c'est ainsi que le calcul du niveau sait" -- scripts</code></td>
+<td>cinq suites de <code>main</code> justifient leur constante par le calcul du niveau</td>
+<td><strong>écarté, la ligne dit vrai</strong> : <code>test-mon-annee-e2e.ts:69</code> ouvre l'écran par <code>${BASE}${ECRAN}</code>, que le calcul ne lit pas ; la constante est la seule chaîne qu'il voit. Et en le relisant, l'erreur inverse de ce lot : il avait retiré cette ligne de trois suites, remise</td>
+</tr>
+<tr>
+<td>le nombre d'écrans couverts, <code>grep -n '94, dont 70' docs/lot-niveau-des-fichiers-d-appli.md</code></td>
+<td>« 94, dont 70 » sans commande</td>
+<td><strong>corrigé</strong> : la commande, rejouée (94, 70 ; 54 avec le calcul de <code>main</code>)</td>
+</tr>
+<tr>
+<td>les points ouverts d'un document voisin, <code>docs/lot-fond-sur-quelles-pages.md:96</code></td>
+<td>le troisième point, codé, n'était pas barré</td>
+<td><strong>barré</strong>, avec son renvoi : relu à <code>docs/lot-fond-sur-quelles-pages.md:96</code>, il est codé (<code>scripts/_niveau-de-risque.mjs</code>, la règle des fichiers compilés)</td>
+</tr>
+<tr>
+<td>un commentaire qui dit quoi, <code>scripts/test-micro-fiche-client-degage-e2e.ts:37</code></td>
+<td>« Les deux visages. »</td>
+<td><strong>réécrit</strong> : la ligne des huit suites, qui dit pourquoi la constante reste ; relu, la suite attend l'accueil par <code>${BASE}${ACCUEIL}</code> (<code>scripts/test-micro-fiche-client-degage-e2e.ts:63</code>) et ouvre la page entière par <code>${BASE}${PAGE_ENTIERE}</code> (<code>:132</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les nombres 49, 94, 70 et 52</td>
+<td>rejoués par les commandes des inventaires : 50 d'<code>appli/</code> (49 et la visite guidée), 94, 70 ; 52 était la mesure du 16 décembre, 54 aujourd'hui avec le calcul de <code>main</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 6 (sur 15 pour les deux lots ; les 9 autres sont dans <code>docs/lot-photos-debout-sur-le-papier.md</code>)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>~~La batterie~~ : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion, verte aussi (745 sur 745, 264 sur 264) ; sur <code>main</code> le 21 décembre : <code>docs/lot-fusion-sessions-2-3-8.md</code></td>
+<td>~~lui, son feu vert à la seconde~~ : donné, <em>« Oui mais pas de 3 eme batterie ! »</em></td>
+</tr>
+<tr>
+<td>Une photo de <code>public/</code> nommée à l'exécution (l'arrosage) reste au niveau 1</td>
+<td>outillage, quand une de ces photos devra changer (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td><code>instrumentation.ts</code> à la racine : <code>next build</code> ne le cherche que sous <code>src/</code> (<code>node_modules/next/dist/build/index.js:699</code>), Sentry serveur ne tournerait pas en production</td>
+<td>à confirmer, lot à part (<code>TODO.md</code>)</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

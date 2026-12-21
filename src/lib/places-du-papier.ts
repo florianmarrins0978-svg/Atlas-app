@@ -737,7 +737,11 @@ export function centreDe(r: { x: number; t: number; w: number; h: number }): { x
   return { x: r.x + r.w / 2, y: r.t + r.h / 2 };
 }
 
-/** Un déplacement tourné de `a` degrés, dans le sens des aiguilles (l'écran). */
+/**
+ * Un déplacement tourné de `a` degrés : dans le sens des aiguilles sur l'écran,
+ * où y descend ; dans le sens inverse sur le papier d'un PDF, où y monte
+ * (`orientation-image.ts`).
+ */
 export function tourner(dx: number, dy: number, a: number): { x: number; y: number } {
   const c = Math.cos(a * RAD);
   const s = Math.sin(a * RAD);

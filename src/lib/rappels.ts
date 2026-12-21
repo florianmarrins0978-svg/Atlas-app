@@ -336,12 +336,21 @@ export function silenceApresVuJours(genre: GenreAcquittable, reglages: ReglagesR
   return reglages[champ] ?? RAPPELS_PAR_DEFAUT[champ]!;
 }
 
-/** Quel réglage commande quel rappel — écrit une seule fois. */
-const CHAMP_DU_GENRE: Record<GenreAcquittable, "chantierSansDevisJours" | "devisSansReponseJours" | "chantierNonFactureJours"> = {
+/** Les quatre rappels qu'on règle dans « Notifications » : le retour n'a pas de délai. */
+export type GenreReglable = Exclude<GenreRappel, "retour-pas-recu">;
+
+/** Quel réglage commande quel rappel — écrit une seule fois, et l'écran Notifications le lit ici. */
+export const CHAMP_DU_GENRE: Record<GenreReglable, CleDelaiRappel> = {
   "chantier-sans-devis": "chantierSansDevisJours",
   "devis-sans-reponse": "devisSansReponseJours",
   "chantier-non-facture": "chantierNonFactureJours",
+  "facture-impayee": "factureImpayeeJours",
 };
+
+/** Le délai réglé pour ce rappel ; `null`, il est éteint. */
+export function delaiDuRappel(genre: GenreReglable, reglages: ReglagesRappels): number | null {
+  return reglages[CHAMP_DU_GENRE[genre]];
+}
 
 /**
  * Ce rappel se tait-il encore ?

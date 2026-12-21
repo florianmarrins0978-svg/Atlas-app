@@ -12,7 +12,7 @@ import { dateAbregee, jourIso } from "@/lib/jour";
 import RegistresDuDossier from "./RegistresDuDossier";
 import RepartirDeCeClient from "./RepartirDeCeClient";
 import SupprimerCeClient from "./SupprimerCeClient";
-import { apercuSuppressionClient } from "@/server/repositories/donnees-client";
+import { apercuSuppressionClient, seulePieceDuClient } from "@/server/repositories/donnees-client";
 import { garderLaPage } from "@/server/garde-page";
 import { chercherLesObjets } from "@/server/import/traiter-pieces";
 import { etatHivernageDuClient } from "@/server/repositories/hivernage";
@@ -135,6 +135,9 @@ export default async function FicheClientPage({
   const aujourdHui = jourIso(new Date());
   const [etatArrosage, role, importe] = await Promise.all([etatHivernageDuClient(ctx, id), getRole(ctx), estProprietaire(ctx)]);
   const arrosage = etatArrosage ? ceQueLaFicheDit(etatArrosage, aujourdHui) : null;
+  // Une fiche née d'une pièce importée par erreur part avec elle, sur sa
+  // demande (« Supprimer aussi », `PieceDuDossier`) : seul le patron importe.
+  const seulePiece = importe ? await seulePieceDuClient(ctx, id) : null;
 
   // **L'avance immédiate** (lot 3, sa planche du 8 novembre 2026) : une
   // entreprise déclarée, reliée à l'Urssaf, un client particulier. Les tables
@@ -339,6 +342,8 @@ export default async function FicheClientPage({
         // Une pièce trouvée par la loupe de Vos clients ouvre SON onglet.
         ouvert={typeof registre === "string" ? registre : undefined}
         avantLesOnglets={importe ? <BandeImport duClient={fiche.client.id} /> : null}
+        patron={importe}
+        seulePiece={seulePiece}
         registres={[
           { cle: "devis", libelle: "Devis", pieces: devis, rien: "Aucun devis parti" },
           { cle: "factures", libelle: "Factures", pieces: factures, rien: "Aucune facture émise" },

@@ -29,6 +29,7 @@ import Notifications from "./Notifications";
 import { after } from "next/server";
 import { accordEnMots, PREVENIR_JOURS_AVANT } from "@/lib/accord-bancaire";
 import { lireLaBanque } from "@/server/banque/lecture";
+import { redresserLesPiecesCouchees } from "@/server/import/traiter-pieces";
 import { questionsEnAttente } from "@/server/banque/questions";
 import { liaisonDeLEntreprise } from "@/server/repositories/banque";
 import RappelsVehicules from "./RappelsVehicules";
@@ -144,6 +145,10 @@ export default async function ChantiersPage() {
   // trente secondes plus tard (`VeilleDesNouvelles`). La lecture elle-même
   // ne se fait qu'une fois par demi-heure (`lireLaBanque`).
   if (liaison) after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
+  // **Les photos importées couchées par l'ancien `photoEnPdf` se redressent
+  // ici**, après l'affichage : chaque ouverture de l'appli passe par
+  // l'accueil, et chaque pièce ne se vérifie qu'une fois.
+  after(() => redresserLesPiecesCouchees(ctx));
   const accord = liaison ? accordEnMots(liaison.accordJusquAu, maintenant) : null;
 
   // Le ruban et le bouton éteint se décident ICI, sur le même instant que les

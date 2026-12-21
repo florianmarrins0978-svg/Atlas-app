@@ -1,4 +1,5 @@
 import { avisSurLaPhoto, nettoyerTicket, redresser, trouverLeTicket, type Coins, type ImageRvba, type TicketTrouve } from "@/lib/redresser-ticket";
+import { toileEnFichier } from "./logo-pret";
 
 /** La photo d'origine part réduite : 1 600 pixels suffisent à la garder comme pièce, sans peser un mégaoctet. */
 const COTE_ORIGINALE = 1600;
@@ -10,13 +11,8 @@ const COTE_ORIGINALE = 1600;
  */
 const COTE_LU = 4000;
 
-function enJpeg(toile: HTMLCanvasElement, nom: string): Promise<File | null> {
-  return new Promise((resolve) =>
-    toile.toBlob((b) => resolve(b ? new File([b], nom.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.85)
-  );
-}
-
-function toile(largeur: number, hauteur: number): { toile: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
+/** Une toile neuve et son contexte, ou `null` quand le téléphone n'en donne pas. */
+export function toile(largeur: number, hauteur: number): { toile: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
   const t = document.createElement("canvas");
   t.width = largeur;
   t.height = hauteur;
@@ -77,7 +73,7 @@ export async function lirePhotoDuTicket(fichier: File): Promise<PhotoLue> {
   const petite = dessiner(COTE_ORIGINALE);
   const lue = dessiner(COTE_LU);
   image.close();
-  const originale = (petite && (await enJpeg(petite.toile, nom))) ?? fichier;
+  const originale = (petite && (await toileEnFichier(petite.toile, nom, "image/jpeg"))) ?? fichier;
   if (!lue) return { originale, nom, image: null, toile: null, trouve: null };
   const pixels = lue.ctx.getImageData(0, 0, lue.toile.width, lue.toile.height);
   const img: ImageRvba = { data: pixels.data, largeur: pixels.width, hauteur: pixels.height };
@@ -93,7 +89,7 @@ export async function ticketSurSesCoins(lue: PhotoLue, coins: Coins): Promise<{ 
   if (!lue.image) return { nette: null, avis: null, apercu: null };
   const r = redresser(lue.image, coins);
   const apercu = versToile(r.image);
-  return { nette: apercu ? await enJpeg(apercu, `${lue.nom.replace(/\.[^.]+$/, "")}-net`) : null, avis: avisSurLaPhoto(r), apercu };
+  return { nette: apercu ? await toileEnFichier(apercu, `${lue.nom.replace(/\.[^.]+$/, "")}-net`, "image/jpeg") : null, avis: avisSurLaPhoto(r), apercu };
 }
 
 /**
@@ -106,5 +102,5 @@ export async function photoRedresseeOuEntiere(fichier: File): Promise<File> {
   if (!lue.image) return lue.originale;
   const propre = nettoyerTicket(lue.image);
   const t = propre ? versToile(propre.image) : null;
-  return (t && (await enJpeg(t, `${lue.nom.replace(/\.[^.]+$/, "")}-net`))) ?? lue.originale;
+  return (t && (await toileEnFichier(t, `${lue.nom.replace(/\.[^.]+$/, "")}-net`, "image/jpeg"))) ?? lue.originale;
 }

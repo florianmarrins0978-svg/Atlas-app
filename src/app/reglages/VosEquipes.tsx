@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { MAX_EQUIPES, phraseDuCompteur } from "@/lib/equipes";
+import { suiviDesEcritures } from "@/lib/file-d-ecritures";
 import { MOT_ETAT } from "@/lib/planning-jour";
 import { fondDeLEtat } from "@/components/atlas/MoisCharge";
 import { mettreAJourNombreEquipesAction } from "./actions";
@@ -35,6 +36,10 @@ export default function VosEquipes({
   initialNombreEquipes: number;
 }) {
   const [nombre, setNombre] = useState(initialNombreEquipes);
+  // Seule la réponse du dernier geste touche l'écran (`suiviDesEcritures`) :
+  // douze « Une équipe de plus » rapides menaient à 5 au lieu de 13
+  // (`scripts/test-compteurs-de-l-equipe-e2e.ts`, 21 décembre 2026).
+  const [suivi] = useState(() => suiviDesEcritures(initialNombreEquipes));
   const phrase = phraseDuCompteur(nombre);
 
   async function changerNombre(valeur: number) {
@@ -43,8 +48,10 @@ export default function VosEquipes({
     const borne = Math.min(MAX_EQUIPES, Math.max(1, valeur));
     if (borne === nombre) return;
     setNombre(borne);
+    const numero = suivi.depart();
     const r = await mettreAJourNombreEquipesAction(borne);
-    setNombre(r.nombreEquipes);
+    const ecran = suivi.reponse(numero, { ok: true, valeur: r.nombreEquipes });
+    if (ecran) setNombre(ecran.montrer);
   }
 
   return (

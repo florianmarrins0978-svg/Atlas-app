@@ -31,7 +31,7 @@ import { empreinteDesSources, fichiersRemues } from "./_empreinte-des-sources.mj
 import { SUR_MAIN } from "./_rouge-prealable.mjs";
 import { baseDuLot, cheminDuTemoin } from "./_temoin-de-main.mjs";
 import { construireLeGraphe, routeDeLEcran } from "./_rayon-impact.mjs";
-import { suitesDesRoutes } from "./_suites-ciblees.mjs";
+import { suitesDeLaRoute, suitesDesRoutes } from "./_suites-ciblees.mjs";
 
 /**
  * **LE GARDE-FOU QUI NE DÉPEND PAS DE LA MÉMOIRE DE LA SESSION.**
@@ -175,13 +175,14 @@ console.log("\n=== MAX(plancher, rayon, gravité) — sur un graphe FABRIQUÉ ==
  * (`CLAUDE.md` §5 bis). Ce qui se fixe ici, c'est la RÈGLE ; les cas réels sont
  * éprouvés plus bas, sur le vrai graphe.
  */
-function grapheFabrique(rayons: Record<string, string[]>) {
+function grapheFabrique(rayons: Record<string, string[]>, charges: Record<string, string[]> = {}) {
   return {
     connait: (f: string) => f in rayons,
     connaît: (f: string) => f in rayons,
     estPointDentrée: (f: string) => (rayons[f] ?? []).includes(f),
     pointsAtteints: (f: string) => rayons[f] ?? [],
     rayon: (f: string) => (rayons[f] ?? []).length,
+    chargeurs: (f: string) => charges[f] ?? [],
   };
 }
 
@@ -322,6 +323,48 @@ cas("une MAQUETTE au nom d'argent reste niveau 1 — 21 septembre 2026", () => {
   assert.equal(evaluer([".claude/rules/testing.md"]).niveau, 2);
 });
 
+cas("un fichier d'appli/ que le PRODUIT charge prend le rayon de qui le charge — 16 décembre 2026", () => {
+  // **Le trou trouvé en relisant INERTE.** L'écran de l'arrosage charge sa vue
+  // 3D depuis `appli/nourrice-3d/` ; le chemin disait « maquette », donc
+  // niveau 1 : relire le rendu, et l'écran tombait sans qu'aucune suite le
+  // regarde.
+  const vue = "appli/nourrice-3d/vue.js";
+  const charge = grapheFabrique({ [LOCAL]: [LOCAL] }, { [vue]: [LOCAL] });
+  const lot = evaluerLeLot([vue], { racine: RACINE, graphe: charge });
+  assert.equal(lot.niveau, 2, `attendu 2, obtenu ${lot.niveau} : ${lot.raison}`);
+  assert.deepEqual(lot.routes, ["/clients"], "l'écran qui la charge doit être nommé, pour savoir quoi jouer");
+  assert.match(lot.raison, /charg/, "la raison doit dire que le produit charge ce fichier");
+
+  // Chargée par un fichier partagé, elle en prend le rayon.
+  const large = grapheFabrique({ [PARTAGE]: Array.from({ length: 11 }, (_, i) => `src/app/ecran-${i}/page.tsx`) }, { [vue]: [PARTAGE] });
+  assert.equal(evaluerLeLot([vue], { racine: RACINE, graphe: large }).niveau, 3);
+
+  // Et chargée, elle garde sa gravité : ce n'est plus une maquette.
+  const argent = "appli/devis-3d/vue.js";
+  const grave = grapheFabrique({ [LOCAL]: [LOCAL] }, { [argent]: [LOCAL] });
+  assert.equal(evaluerLeLot([argent], { racine: RACINE, graphe: grave }).niveau, 3);
+});
+
+cas("un script de planche que tsc compile est de l'outillage, pas une maquette — 16 décembre 2026", () => {
+  // `appli/scripts/fond-sur-quelles-pages/rendre.mts` a fait rougir les Types
+  // de `main` : `tsconfig.json` compile tout `.ts`, `.tsx` et `.mts`, `appli/`
+  // compris. Niveau 1, rien ne l'avait compilé avant la poussée.
+  for (const script of ["appli/scripts/une-planche/rendre.mts", "appli/scripts/une-planche/jetons.ts", "appli/une-source/entree.tsx"]) {
+    const lot = evaluer([script]);
+    assert.equal(lot.niveau, 2, `${script} : attendu 2, obtenu ${lot.niveau} (${lot.raison})`);
+  }
+  // Le reste d'appli/ que rien ne charge reste une maquette.
+  assert.equal(evaluer(["appli/scripts/une-planche/figer.mjs", "appli/une-planche.html"]).niveau, 1);
+  // Trouvé par la revue du 20 décembre 2026 : le même trou hors d'appli/.
+  // `instrumentation.ts` et `sentry.server.config.ts`, à la racine, sont
+  // compilés aussi, et passaient au niveau 1.
+  for (const racine of ["instrumentation.ts", "sentry.server.config.ts", "un-dossier-neuf/outil.mts"]) {
+    const lot = evaluer([racine]);
+    assert.equal(lot.niveau, 2, `${racine} : attendu 2, obtenu ${lot.niveau} (${lot.raison})`);
+  }
+  assert.equal(evaluer(["Dockerfile.notes.md", "public/une-image-que-rien-ne-nomme.png"]).niveau, 1);
+});
+
 cas("et chaque niveau nomme SA commande", () => {
   assert.equal(commandeDuNiveau(3), "npm run verifier:avant-livraison");
   assert.equal(commandeDuNiveau(2), "npm run verifier:avant-fusion");
@@ -340,6 +383,35 @@ cas("une pièce partagée que personne ne liste est vue quand même", () => {
   assert.equal(evaluerLeLot(["src/lib/civilite.ts"], { racine: RACINE, graphe: vrai }).niveau, 3);
 });
 
+cas("ce que l'écran de l'arrosage charge depuis appli/ est vu, de proche en proche", () => {
+  const nourrice = "src/app/paysage/arrosage/Nourrice3D.tsx";
+  const robinet = "src/app/paysage/arrosage/Robinet3D.tsx";
+  assert.ok(vrai.chargeurs("appli/nourrice-3d/vue.js").includes(nourrice), "la vue de la nourrice n'est chargée par personne");
+  // Importée par la vue du robinet, pas par l'écran : il faut suivre les imports d'appli/.
+  const scene = vrai.chargeurs("appli/nourrice-3d/scene.js");
+  assert.ok(scene.includes(nourrice) && scene.includes(robinet), `la scène n'est chargée que par ${scene.join(", ") || "personne"}`);
+  assert.ok(vrai.chargeurs("appli/vendor/hdri/studio.exr").includes(robinet), "l'image d'ambiance, chargée par « new URL », n'est pas vue");
+  assert.deepEqual(vrai.chargeurs("appli/essais.html"), [], "une planche passe pour chargée par le produit");
+  assert.ok(evaluerLeLot(["appli/nourrice-3d/scene.js"], { racine: RACINE, graphe: vrai }).niveau >= 2);
+});
+
+cas("un fichier hors de src/ que le produit lit par son nom écrit en toutes lettres est vu — 20 décembre 2026", () => {
+  // La revue du 20 décembre : `src/app/visite-guidee/route.ts` sert
+  // `appli/visite-guidee.html` par `path.join(process.cwd(), "appli", …)`,
+  // et le service worker se nomme « /sw.js » dans l'écran des notifications.
+  // Ni `import` ni `new URL` : le graphe ne les voyait pas, et les deux
+  // passaient au niveau 1.
+  assert.ok(vrai.chargeurs("appli/visite-guidee.html").includes("src/app/visite-guidee/route.ts"), "la visite guidée n'est chargée par personne");
+  assert.ok(vrai.chargeurs("public/sw.js").includes("src/app/reglages/notifications/SurCeTelephone.tsx"), "le service worker n'est chargé par personne");
+  assert.ok(vrai.chargeurs("public/manifest.json").includes("src/app/layout.tsx"), "le manifeste n'est chargé par personne");
+  for (const f of ["appli/visite-guidee.html", "public/sw.js"]) {
+    assert.ok(evaluerLeLot([f], { racine: RACINE, graphe: vrai }).niveau >= 2, `${f} passe encore pour une maquette`);
+  }
+  // Un nom qui ne désigne aucun fichier, ou un dossier de src/, ne charge rien.
+  assert.deepEqual(vrai.chargeurs("public/une-image-que-rien-ne-nomme.png"), []);
+  assert.deepEqual(vrai.chargeurs("src/server/pdf/polices"), []);
+});
+
 cas("un écran de bout de chaîne reste local", () => {
   assert.equal(vrai.rayon("src/app/clients/[id]/page.tsx"), 1);
 });
@@ -355,6 +427,25 @@ cas("les suites d'un écran se DÉRIVENT de ce qu'elles ouvrent", () => {
   const suites = suitesDesRoutes(RACINE, ["/clients"]);
   assert.ok(suites.includes("fiche-client"), `« /clients » ne rend pas fiche-client : ${suites.join(", ")}`);
   assert.equal(suitesDesRoutes(RACINE, ["/une-adresse-qui-n-existe-pas"]).length, 0);
+});
+
+cas("une adresse écrite dans un gabarit se reconnaît aussi — 16 décembre 2026", () => {
+  // **Le calcul ne lisait que les guillemets.** `test-dossiers-arrosage-e2e`
+  // ouvre son écran par `${BASE}/paysage/dossiers-arrosage` : « aucune suite
+  // n'ouvre » cet écran, donc niveau 3 pour tout lot qui le touche. Vingt et
+  // un écrans dans ce cas, et trois suites avaient recopié leur adresse entre
+  // guillemets pour être vues.
+  const suite = (texte: string) => [{ motif: "s", texte }];
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/paysage/dossiers-arrosage", suite("await page.goto(`${BASE}/paysage/dossiers-arrosage`);")), ["s"]);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/clients", suite("await page.goto(`/clients/${id}`);")), ["s"]);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/clients", suite('await page.goto(ADRESSE + "/clients");')), ["s"]);
+  assert.deepEqual(suitesDesRoutes(RACINE, ["/paysage/dossiers-arrosage"]), ["dossiers-arrosage"]);
+
+  // **Et une adresse voisine ne compte pas** : `/paysage/arrosage-bis` n'ouvre
+  // pas `/paysage/arrosage`, et « / » n'est pas l'accueil de chaque adresse.
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/paysage/arrosage", suite('goto("/paysage/arrosage-bis")')), []);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/", suite('goto("/clients")')), []);
+  assert.deepEqual(suitesDeLaRoute(RACINE, "/", suite('const ACCUEIL = "/";')), ["s"]);
 });
 
 console.log("\n=== Le diff se LIT sans perdre une lettre ===");

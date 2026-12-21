@@ -1,5 +1,4 @@
-import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
-import { embarquerImage } from "./image-du-pdf";
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@cantoo/fontkit";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -7,6 +6,7 @@ import { charte } from "@/lib/chartes";
 import type { ContenuAttestationFiscale } from "@/lib/attestation-fiscale";
 import { logger } from "../logger";
 import type { LogoDocument } from "./document-commun";
+import { dessinerImage, embarquerImage, type ImageDuPdf } from "./image-du-pdf";
 import { protegerContreModification } from "./proteger-pdf";
 import { policeSansExposants } from "./polices-embarquees";
 import { exposantsEnLettres } from "@/lib/texte-pdf";
@@ -87,7 +87,7 @@ function enLignes(texte: string, police: PDFFont, taille: number, largeur: numbe
  * papier**. Le refus utile se fait au dépôt du logo, dans Mon entreprise ;
  * ici l'incident se journalise, et l'attestation part sans lui.
  */
-async function imageDuLogo(doc: PDFDocument, logo: LogoDocument | null): Promise<PDFImage | null> {
+async function imageDuLogo(doc: PDFDocument, logo: LogoDocument | null): Promise<ImageDuPdf | null> {
   if (!logo) return null;
   try {
     return await embarquerImage(doc, logo.octets, logo.mime);
@@ -149,10 +149,10 @@ export async function composerAttestationFiscale(
   paragraphe(c.entete.nom, p.serif, 17, ENCRE, 1.2, largeurTexte);
   for (const l of c.entete.lignes) paragraphe(l, p.sans, 10, DOUX, 1.5, largeurTexte);
   if (image) {
-    const echelle = Math.min(LOGO_MAX / image.width, LOGO_MAX / image.height);
-    const w = image.width * echelle;
-    const h = image.height * echelle;
-    page.drawImage(image, { x: LARGEUR - MARGE - w, y: haut - h, width: w, height: h });
+    const echelle = Math.min(LOGO_MAX / image.largeur, LOGO_MAX / image.hauteur);
+    const w = image.largeur * echelle;
+    const h = image.hauteur * echelle;
+    dessinerImage(page, image, { x: LARGEUR - MARGE - w, y: haut - h, largeur: w, hauteur: h });
     trace.logos++;
     y = Math.min(y, haut - h);
   }

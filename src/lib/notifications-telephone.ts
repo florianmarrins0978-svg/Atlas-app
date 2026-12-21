@@ -10,6 +10,8 @@
  * Ce fichier décide ; `src/server/notifications/` envoie, et l'écran
  * « Réglages › Notifications » montre. Rien ici ne parle à la base ni au réseau.
  */
+import { FUSEAU_DU_PATRON } from "./jour";
+import { delaiDuRappel, type ReglagesRappels } from "./rappels";
 
 /**
  * Ce qui peut sonner, un nom par ligne de l'écran : les quatre rappels réglables
@@ -126,26 +128,89 @@ function octetsBase64Url(texte: string): Uint8Array | null {
 }
 
 /**
- * LES HEURES OÙ LA TOURNÉE DES RAPPELS SONNE : de 8 h à 20 h, heure de Paris.
+ * LES HEURES OÙ LA TOURNÉE DES RAPPELS SONNE, à l'heure du patron : un
+ * réglage de l'entreprise, 8 h à 20 h par défaut (sa demande du 16 décembre
+ * 2026, *« comme ça eux ils choisiront. Sinon par défaut tu peux laisser
+ * 20h 8h »*).
  *
  * Une réponse de client sonne à l'instant, quelle que soit l'heure : c'est une
  * nouvelle, et c'est lui qui a choisi de la recevoir. Un rappel, lui, décrit
  * une situation qui dure depuis des jours ; le réveiller à trois heures pour
- * un devis qui tarde serait la meilleure façon de lui faire tout couper.
+ * un devis qui tarde serait la meilleure façon de lui faire tout couper. Le
+ * lien de devis expiré passe par la même tournée : il attend les mêmes heures.
+ *
+ * **Aucune limite** : sa décision du 20 décembre 2026, devant la planche,
+ * *« je veux pas de limite de temps pour les rappels, les utilisateurs
+ * choisiront d'eux même »*. Une boulangère se lève à 4 h, un dépanneur
+ * travaille la nuit : une fin avant le début franchit minuit, et une fin égale
+ * au début, c'est toute la journée.
  */
-export const HEURE_DE_DEBUT = 8;
-export const HEURE_DE_FIN = 20;
+export type HeuresDesRappels = { debut: number; fin: number };
 
-export function heureDePousserLesRappels(maintenant: Date): boolean {
+export const HEURES_DES_RAPPELS_PAR_DEFAUT: HeuresDesRappels = { debut: 8, fin: 20 };
+
+export function heureDePousserLesRappels(maintenant: Date, heures: HeuresDesRappels): boolean {
   // **La seule part « heure », jamais le texte entier** : en français, l'heure
   // seule s'écrit « 08 h », que `Number` lit comme NaN, et la tournée ne
   // sonnait alors jamais (attrapé par `test-notifications-telephone.ts`).
   const heure = Number(
-    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "numeric", hourCycle: "h23" })
+    new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU_DU_PATRON, hour: "numeric", hourCycle: "h23" })
       .formatToParts(maintenant)
       .find((p) => p.type === "hour")?.value
   );
-  return heure >= HEURE_DE_DEBUT && heure < HEURE_DE_FIN;
+  return heureOuverte(heure, heures);
+}
+
+/** La tournée sonne-t-elle à cette heure du jour (0 à 23) ? */
+function heureOuverte(heure: number, { debut, fin }: HeuresDesRappels): boolean {
+  // Une fin égale au début tombe dans la seconde branche, vraie à toute heure :
+  // toute la journée, sans cas à part.
+  return debut < fin ? heure >= debut && heure < fin : heure >= debut || heure < fin;
+}
+
+/**
+ * Aucune heure où ils attendent : l'écran dit « Toute la journée. ».
+ *
+ * **Lu dans la règle même**, heure par heure, et pas récrit à côté
+ * (`debut === fin` dans l'écran) : si la règle change, la phrase suit.
+ */
+export function sonnentToutLeJour(heures: HeuresDesRappels): boolean {
+  return Array.from({ length: 24 }, (_, h) => h).every((h) => heureOuverte(h, heures));
+}
+
+/** Une heure de 0 à 23, entière. */
+function heureRecevable(brut: unknown): brut is number {
+  return typeof brut === "number" && Number.isInteger(brut) && brut >= 0 && brut <= 23;
+}
+
+/** Les heures venues de l'écran, ou `null` : rien d'autre ne s'enregistre. */
+export function heuresRecevables(brut: unknown): HeuresDesRappels | null {
+  if (typeof brut !== "object" || brut === null) return null;
+  const { debut, fin } = brut as Record<string, unknown>;
+  return heureRecevable(debut) && heureRecevable(fin) ? { debut, fin } : null;
+}
+
+/** Une heure plus tôt ou plus tard : après 23 h vient 0 h, avant 0 h, 23 h. */
+export function heureVoisine(heure: number, pas: 1 | -1): number {
+  return (heure + pas + 24) % 24;
+}
+
+/**
+ * La tournée a-t-elle quelque chose à faire sonner ? Un rappel allumé dont la
+ * notification est choisie, ou le lien de devis expiré. Sinon les heures ne
+ * règlent rien, et leur ligne s'efface de l'écran comme le délai d'un rappel
+ * éteint : la laisser inviterait à régler ce qui ne sonne pas.
+ *
+ * **Le lien expiré seul suffit à la faire paraître**, ce que sa planche ne
+ * montrait pas : sa décision du 21 décembre 2026, devant cet écart, *« Laisse
+ * la »*. Sans elle, des heures qu'il ne voit pas retiendraient ce lien.
+ */
+export function laTourneeSonne(reglages: ReglagesRappels, choix: readonly TypeTelephone[]): boolean {
+  return choix.some((type) => {
+    if (type === "devis-caduc") return true;
+    if (type === "reponse-devis") return false;
+    return delaiDuRappel(type, reglages) !== null;
+  });
 }
 
 /** Ce que le téléphone affiche : un titre, une ligne, et où l'ouvrir. */

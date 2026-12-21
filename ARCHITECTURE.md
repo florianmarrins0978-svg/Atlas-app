@@ -39733,7 +39733,7 @@ Connexions rouvertes après une pause de douze secondes : de 2 à 10 selon l'éc
 | **l'entreprise se lit toujours sur une ligne de la base, jamais sur ce que la page envoie** : le jeton ouvre l'envoi (`app.jeton_envoi`), l'envoi donne l'entreprise | un jeton est public ; une entreprise passée en paramètre ferait sonner le téléphone d'un autre |
 | **l'accord avant le délai sonne sous « Réponse à un devis »** | c'est une réponse de client sur sa page, comme les quatre autres ; un interrupteur de plus aurait coupé la planche en deux sans rien apporter |
 | **l'écran verrouillé dit le titre de la carte, le chantier et le client, jamais le message du client** (`messageDeLaCarte`) | il se lit par-dessus l'épaule. Le titre vient de `src/lib/cartes-de-l-accueil.ts` : le téléphone et l'accueil disent le même mot. Le toucher ouvre l'accueil, où la carte est en tête |
-| **les rappels passent par une tournée horaire** (`/api/cron/notifications`, `tourneeDesNotifications`), **entre 8 h et 20 h à Paris** (`heureDePousserLesRappels`) | un rappel naît quand un jour passe, sans que personne n'ouvre rien. Sur son espace, `scripts/banc.mjs` appelle la route toutes les heures ; en production, le planificateur de l'hébergeur (`docs/DEPLOYMENT.md`) |
+| **les rappels passent par une tournée horaire** (`/api/cron/notifications`, `tourneeDesNotifications`), **aux heures que l'entreprise règle, 8 h à 20 h à Paris par défaut** (`heureDePousserLesRappels`, §743) | un rappel naît quand un jour passe, sans que personne n'ouvre rien. Sur son espace, `scripts/banc.mjs` appelle la route toutes les heures ; en production, le planificateur de l'hébergeur (`docs/DEPLOYMENT.md`) |
 | **un rappel sonne une fois quand il apparaît** (`notifications_poussees`, `aPousser`) ; **la facture impayée se redit à son rythme** ; un rappel qui disparaît est oublié ; plusieurs rappels d'une tournée font **une** notification (`messageDesRappels`) | sans mémoire, le même devis qui tarde sonnerait douze fois par jour |
 | **la tournée lit les rappels par les fonctions de l'accueil** (`rappelsEnCours`, `envoisCaducs`, `rappelAffiche` descendu de `page.tsx` dans `src/lib/cartes-de-l-accueil.ts`) | une seule règle dit ce qu'est un rappel ; une copie pour le téléphone finirait par sonner pour une carte que l'accueil ne montre pas |
 | **« Retour pas reçu » ne sonne pas** | il n'est pas sur la planche ; il se règle avec les envois, et sonner pour lui aurait été décider à sa place |
@@ -41063,7 +41063,7 @@ de secrets, pour voir ce que ce contrôle voit sans rien démarrer.
 **Ce qu'il ne voit pas.** Un fichier lu par `readFileSync` ou `new URL(...)`
 plutôt qu'importé : celui-là reste au jugement.
 
-## §707 : Le fond se pose sur les pages qu'il choisit, et une photo couchée se redresse à l'entrée
+## §707 : Le fond se pose sur les pages qu'il choisit, et une photo couchée se redresse sur le papier (§737)
 
 **Sa demande du 16 décembre 2026** : *« il faut pouvoir mettre un bouton on off
 pour sélectionner si on a envie qu'il s'affiche seulement sur les pages du devis
@@ -41108,21 +41108,18 @@ de téléphone prise debout est rangée couchée, avec une orientation EXIF qui 
 de la tourner. Le nettoyage la garde depuis le 27 octobre 2026
 (`retirerMetadonnees`), le navigateur la suit, pdf-lib l'ignore : l'écran la
 montrait debout, dans une case de la mauvaise forme, et le devis la posait de
-côté. La correction est à l'entrée : `logoPret`, le seul chemin du logo, du fond
-et du logo des services à la personne, repeint debout un JPEG couché par la
-toile (`createImageBitmap` applique l'orientation, la toile ne la garde pas) ; le
-serveur refuse d'en ranger un (`logoCouche`, `REFUS_LOGO_COUCHE`, dans
-`imageRecue` et `sap-actions.ts`). `orientationDuJpeg` (`src/lib/exif.ts`) lit
-l'orientation d'un JPEG ; 1 ne compte pas, puisqu'elle ne tourne rien.
+côté. `orientationDuJpeg` (`src/lib/exif.ts`) lit l'orientation d'un JPEG ; 1 ne
+compte pas, puisqu'elle ne tourne rien.
 
-**Écarté pour la photo.** Tourner l'image dans chaque PDF qui la pose
-(`document-commun.ts`, l'attestation fiscale) : il y en a plusieurs, et le
-suivant referait le défaut. Retirer l'orientation au nettoyage : l'écran la
-montrerait couchée à son tour, et les photos de chantier s'en servent.
-Redresser sur le serveur plutôt que refuser : il n'a aucun outil pour
-redessiner une image (sharp n'est qu'une dépendance facultative de Next, que
-`src/` n'emploie pas), et en ajouter un, natif, se poserait sur chaque espace
-pour une photo que l'écran redresse déjà.
+**Corrigé le jour même (§737), et ce paragraphe disait faux.** La première
+correction était à l'entrée : `logoPret` repeignait debout un JPEG couché, le
+serveur refusait d'en ranger un (`logoCouche`). Elle laissait de côté les logos
+déjà rangés et toutes les autres photos posées dans un PDF. J'avais écarté
+« tourner l'image dans chaque PDF » parce qu'il y en a plusieurs et que le
+suivant referait le défaut : c'était vrai d'un geste recopié dans chaque PDF,
+faux d'un passage unique qu'un contrôle impose. C'est ce que fait le §737, et
+la règle d'entrée a été retirée avec ses refus. Retirer l'orientation au
+nettoyage reste écarté : l'écran la montrerait couchée à son tour.
 
 **Ce qui le tient.** `test-places-du-papier.ts` (la lecture de `pages`),
 `test-fond-sur-quelles-pages-pdf.ts` (les huit combinaisons, les conditions sur
@@ -41131,8 +41128,7 @@ et en fond, et la photo couchée ; 29 rouges sans le genre),
 `test-exif-diagnostic.ts` (les huit orientations, dans les deux ordres d'octets,
 avant et après nettoyage), `test-placer-mon-logo-e2e.ts` (les trois
 interrupteurs jusqu'à la base, et une vraie photo couchée choisie sur l'écran,
-rouge sans le branchement). Ce qui reste ouvert, les logos déjà rangés couchés
-et les autres photos posées dans un PDF, est dans `TODO.md`.
+rouge sans le branchement). La photo couchée est désormais tenue par le §737.
 
 ## §708 : Le refus d'un fournisseur d'IA se lit dans son corps, et ne se compte pas
 
@@ -43167,7 +43163,544 @@ couleur : le rose pâle et le crème d'une lampe se recouvrent, et un seuil s'y
 inventerait. Appliquer l'accent lisible au nuancier : il voit l'aperçu de ce
 qu'il choisit, c'est sa décision.
 
-## §743 : Un achat entre au dossier par sa pièce, et la banque ne fait que le payer
+## §737 : Une photo se pose sur le papier dans le sens de son étiquette, par un seul passage
+
+**Sa réponse « Ensuite code »** (16 décembre 2026) aux points restés ouverts du
+§707 : les logos déjà rangés couchés, les autres photos posées dans un PDF.
+
+**La racine.** Une photo de téléphone prise debout est rangée couchée, avec
+l'étiquette EXIF 0x0112 qui dit comment la tourner. Le nettoyage la garde
+(27 octobre 2026), le navigateur la suit, pdf-lib l'ignore. Chaque PDF qui
+embarquait un JPEG posait donc la photo de côté : le logo et le fond, le logo
+des services à la personne, la photo de l'attestation d'assurance, les tickets
+du dossier du comptable, les photos et le croquis des fiches de sécurité, une
+facture importée en photo (`photoEnPdf`), les photos du plan d'arrosage.
+
+**Le passage unique.** `src/server/pdf/image-du-pdf.ts` : `embarquerImage`
+embarque l'image ET lit son étiquette, et rend sa taille telle que l'œil la
+voit ; `dessinerImage` la pose debout dans la boîte voulue, angle compris.
+L'image de pdf-lib est cachée derrière un symbole : un écran ou un PDF ne
+peut pas la poser sans passer par `dessinerImage`. La règle du sens est pure,
+dans `src/lib/orientation-image.ts` : pour chaque étiquette, un quart de tour,
+un miroir (une largeur négative, que `drawImage` traduit en `cm`), et le coin
+de la boîte où tombe l'origine de l'image rangée.
+
+**Une seule porte avec le §721, réunies le 20 décembre 2026.** Une autre
+session avait ouvert, le lendemain, une porte du même nom pour une autre
+raison : le lecteur JPEG qui partait du mauvais octet. Deux portes pour une
+seule question, c'est ce que le `CLAUDE.md` §3 refuse : il n'en reste qu'une.
+`embarquerImage` choisit le lecteur du format et lit l'étiquette ;
+`dessinerImage` seule pose l'image, signatures comprises (des PNG sans
+étiquette, posées telles quelles). Le contrôle de la porte est celui de
+`test-image-du-pdf.ts`, qui refuse `embedJpg` ET `embedPng` hors d'elle ; celui
+que ce lot avait écrit, sur `embedJpg` seul, est parti.
+
+**Rien n'est réécrit chez personne.** Les fichiers rangés ne bougent pas : le
+papier les lit autrement. Les logos rangés couchés entre le 27 octobre et le
+16 décembre sortent donc debout dès que ce code est servi, sans script ni
+migration. Leur place n'est pas fausse non plus : elle ne garde que la largeur
+(`doc_places`), la hauteur se déduit du rapport que `tailleDuLogo` rend, et il
+rend désormais celui que l'œil voit, comme l'écran « Placer » (`naturalWidth`).
+
+**Sauf une pièce importée en photo, trouvé par la revue du 20 décembre.**
+`src/app/api/pieces-importees/route.ts` range la photo en PDF le jour de l'import
+(`photoEnPdf`, depuis l'import des pièces en octobre 2026) : la photo est posée de côté DANS ce
+PDF, et le lire autrement n'y change rien. La réimporter ne la redresse pas
+non plus : le même fichier est reconnu et refusé (`empreintesConnues`). Les
+redresser demande de réécrire ces PDF chez lui : **codé le 21 décembre sur sa
+demande, §739**.
+
+**La règle d'entrée retirée** (`logoCouche`, `REFUS_LOGO_COUCHE`, la repeinte
+de `logoPret`, les refus de `imageRecue` et de `sap-actions.ts`) : deux règles
+pour une seule question, et l'une ne couvrait que le logo (`CLAUDE.md` §3).
+Une photo couchée choisie aujourd'hui se range telle qu'elle arrive.
+
+**Écarté.** Redresser les fichiers rangés par un script : il réécrirait des
+fichiers chez chaque artisan pour un défaut que la lecture corrige seule.
+Redresser à l'entrée de chaque porte : sept portes, et la huitième referait le
+défaut. Ajouter sharp à `src/` pour tourner les pixels : un module natif de
+plus sur chaque espace, pour un calcul de matrice. Une photo PNG : son
+étiquette (bloc `eXIf`) est rare et pdf-lib ne la lit pas ; elle reste posée
+telle qu'elle est rangée.
+
+**Ce qui le tient.** `scripts/test-photos-debout-pdf.ts`. Son oracle est la
+table de la norme EXIF, écrite à part : pour chaque étiquette, où sont la ligne
+0 et la colonne 0. Il lit la matrice que pdf.js trouve au moment de peindre,
+pour les huit étiquettes : le logo en tête d'une facture, le fond tourné de
+20°, l'attestation d'assurance, une facture importée en photo, et la règle
+pure sous quatre angles. Vu rouge avant la correction : la taille
+(300 × 200 au lieu de 200 × 300), le logo (son coin à 31 points au lieu de 82),
+la page importée. Les 249 JPEG de `public/` n'ont aucune étiquette qui tourne
+(compté le 20 décembre par `orientationDuJpeg` sur chacun : 0) : le plan
+d'arrosage sort identique. La revue du 20 décembre y a ajouté les PDF dont la
+boîte n'était pas éprouvée (le ticket du dossier du comptable, la photo jointe
+et le fond du croquis de la fiche de sécurité, le logo de l'attestation
+fiscale) : sans connaître leur boîte, la suite la relit autour de l'image
+peinte, qui doit avoir la forme de la photo vue et le sens de la norme. Tous
+rouges sur la porte qui ignore l'étiquette, tous verts sur la vraie.
+
+## §738 : Un fichier d'`appli/` n'est une maquette que si rien ne le charge ni ne le compile
+
+**Sa réponse « Ensuite code »** (16 décembre 2026) au troisième point ouvert du
+§707 : `scripts/_niveau-de-risque.mjs` tenait tout `appli/` pour inerte
+(niveau 1, relire le rendu suffit).
+
+**Deux trous derrière un seul chemin.** Le premier était connu : `tsconfig.json`
+compile tout `.ts`, `.tsx` et `.mts`, `appli/` compris, et
+`appli/scripts/fond-sur-quelles-pages/rendre.mts` a fait rougir les Types de
+`main` le 16 décembre sans qu'aucun contrôle l'ait compilé avant. Le second a
+été trouvé en relisant la règle : **l'écran de l'arrosage charge ses vues 3D
+depuis `appli/`** (`Nourrice3D.tsx`, `Robinet3D.tsx`, par `import()` et
+`new URL()`). 49 fichiers d'`appli/nourrice-3d/`, `appli/robinet-3d/` et
+`appli/vendor/` s'exécutent chez lui, et un changement de l'un d'eux passait
+au niveau 1.
+
+**La racine : le chemin ne dit pas ce qui s'exécute.** Le graphe d'imports
+(`scripts/_rayon-impact.mjs`) suit désormais ce que `src/` charge hors de
+`src/`, puis ce que ces fichiers chargent à leur tour, de proche en proche ;
+`chargeurs(f)` rend les fichiers de `src/` qui le chargent. Dans
+`evaluerLeLot`, un tel fichier atteint ce que ses chargeurs atteignent : leur
+rayon, leurs écrans, et la gravité de son propre nom. `neSExecutePas` et
+`porteUneGravite` prennent le graphe : un fichier chargé n'est plus une
+maquette, quel que soit son dossier. Un `.ts`, `.tsx` ou `.mts` d'`appli/` que
+rien ne charge est de l'outillage (niveau 2). Le reste d'`appli/` reste au
+niveau 1.
+
+**Le troisième trou, trouvé en mesurant le premier.** Les vues 3D passaient au
+niveau 3 : « aucune suite navigateur n'ouvre `/paysage/dossiers-arrosage` ».
+C'était faux : `test-dossiers-arrosage-e2e` l'ouvre, par
+`` `${BASE}/paysage/dossiers-arrosage` ``. `_suites-ciblees.mjs` ne cherchait
+l'adresse qu'entre guillemets. Vingt et un écrans ouverts par une suite
+passaient pour n'en avoir aucune (52 couverts sur 94), et tout lot qui les
+touchait partait en batterie entière. Une adresse
+se reconnaît désormais ouverte par un guillemet ou un gabarit (`` ` `` ou `}`),
+et suivie d'autre chose qu'une lettre : 70 écrans couverts sur 94, aucun n'a
+perdu sa suite, et les correspondances retirées étaient fausses
+(`/devis-complet` comptait pour `/devis`, `/paysage/fiches-securite` pour
+`/paysage/fiche`). Les vues 3D valent le niveau 2, avec les suites de leurs
+deux écrans, comme `Nourrice3D.tsx`. Ce qui reste large, et sans danger : la
+suite d'un écran enfant compte aussi pour son parent (`/reglages/documents`
+pour `/reglages`) ; chaque parent a aujourd'hui ses propres suites, et une
+suite de trop se joue, elle ne manque pas.
+
+**Le même trou ailleurs, trouvé par la revue du 20 décembre.** Deux chemins
+passaient encore au niveau 1. `src/app/visite-guidee/route.ts` sert
+`appli/visite-guidee.html` par `path.join(process.cwd(), "appli", …)`, et
+l'écran des notifications enregistre `"/sw.js"`, servi depuis `public/` : ni
+`import` ni `new URL`, donc aucun chargeur. Le graphe lit désormais aussi un
+nom écrit en toutes lettres : un `path.join` ou `path.resolve` de
+`process.cwd()` dont chaque morceau est écrit, et une chaîne qui désigne un
+fichier existant de `public/` (`nommésHorsDeSrc`, `_rayon-impact.mjs`).
+Treize fichiers y gagnent un chargeur (la visite guidée et douze de
+`public/`). Un nom fabriqué à l'exécution ne se lit pas : les photos de
+l'arrosage restent au niveau 1, limite écrite dans `TODO.md`. Et
+`instrumentation.ts`, `sentry.server.config.ts`, à la racine, sont compilés
+comme les scripts des planches : la règle vaut désormais pour tout fichier
+compilé que rien ne classe autrement, où qu'il soit. Deux cas de
+`test-garde-fusion-main.ts`, rouges d'abord.
+
+**Une constante d'adresse reste entre guillemets** dans une suite qui ouvre
+l'écran par `` `${BASE}${ECRAN}` `` : c'est la seule chaîne que le calcul y
+lit, et huit suites le disent d'une ligne. Ce lot avait retiré cette ligne de
+trois d'entre elles en la croyant fausse ; la revue l'a fait relire, elle est
+remise.
+
+**Écarté.** Une liste des dossiers d'`appli/` que le produit charge : elle
+aurait oublié le suivant, et une liste qui abaisse le niveau se trompe sans
+que rien le dise. Tenir tout `appli/` pour de l'outillage : les
+vues 3D auraient eu le niveau 2 sans qu'aucune suite regarde l'écran.
+
+**Ce qui le tient.** `scripts/test-garde-fusion-main.ts`, quatre cas rouges
+d'abord : sur un graphe fabriqué, un fichier chargé prend le rayon, les écrans
+et la gravité de qui le charge, et un script de planche compilé vaut 2 ; sur
+le vrai dépôt, la scène de la nourrice (importée par la vue du robinet, pas
+par l'écran) et l'image d'ambiance chargée par `new URL()` sont vues ; une
+adresse écrite dans un gabarit se reconnaît, une adresse voisine non.
+
+## §739 : Une photo importée couchée se redresse une fois, à l'ouverture de l'accueil
+
+**Sa demande du 21 décembre 2026 :** *« Code le redressement »*, plutôt que
+tourner chaque pièce à la main ou l'importer deux fois (§737, « Sauf une pièce
+importée en photo »).
+
+**Ce qui le rend sûr.** L'ancien `photoEnPdf` a recopié le JPEG entier dans le
+PDF, étiquette comprise (`pdf-lib`, `JpegEmbedder`). Une pièce qu'il a rangée
+se reconnaît donc exactement : une page, une seule image JPEG, une
+page à la taille RANGÉE de la photo, et pour tout dessin `q`, des `cm` neutres
+et `largeur 0 0 hauteur 0 0 cm`, `Do`, `Q`, alors que l'étiquette tourne. La
+règle est pure (`peinteSansSonTour`, `src/lib/orientation-image.ts`), la
+lecture du PDF à côté de `photoEnPdf` (`photoCoucheeDuPdf`,
+`src/server/import/lire-piece.ts`). Le `photoEnPdf` d'aujourd'hui ajoute un
+tour, un miroir ou un décalage : une pièce redressée ne se reconnaît plus, et
+aucune ne tourne deux fois. Le JPEG ressort octet pour octet et `photoEnPdf` le
+range debout : rien de la photo ne se perd. Du 22 octobre au 17 décembre, ces
+pièces sont sorties de pdf-lib 1.17.1, que le dépôt n'installe plus : une pièce
+qu'il a écrite est figée dans `scripts/fixtures/piece-couchee-pdf-lib-1.17.1.pdf`.
+
+**Seules les pièces venues en photo.** Leur nom le dit, par la règle de
+l'import (`formatDuFichier`). Un PDF importé tel quel n'est jamais recomposé,
+même fait comme l'ancienne pièce : il se note sans être lu.
+
+**Quand.** Rien n'appelle le planificateur sur son espace
+(`/api/cron/purge-fichiers` ; « Atlas n'a pas de planificateur »,
+`traiter-pieces.ts`). Le passage (`redresserLesPiecesCouchees`) part donc de
+l'accueil par `after()`, comme la lecture de la banque : chaque ouverture de
+l'appli y passe. Une boucle par entreprise et par serveur, cinquante photos
+par visite. Chaque pièce se vérifie une fois (`sens_verifie_le`, migration
+0243, expand seul). Le PDF neuf se range dans le dossier de l'ancien ; la pièce
+le prend si elle a encore l'ancien, sinon le neuf se retire ; l'ancien part par
+`fichiers_a_purger`, comme tout fichier remplacé. Une panne du stockage laisse
+la pièce à revoir ; une photo qui ne se recompose pas se note et reste telle
+quelle, sans arrêter les suivantes (`redresserLaPhoto`) ; une base en lecture
+seule arrête le passage, qui reprend à la visite suivante.
+
+**Ce qu'il ne fait pas.** Une photo que le téléphone a rangée de côté SANS
+étiquette (un papier pris à plat sur une table) n'a rien qui la trahisse : elle
+reste telle quelle. Les photos importées avant le 28 octobre non plus : le
+nettoyage retirait alors l'EXIF entier, étiquette comprise (`segmentOrientation`
+arrive avec `ed91d20c6`, lu sur une branche : le dépôt cloné ici ne remonte pas
+`main` avant le 7 décembre). Le geste « Tourner » est dessiné pour ces cas, pas
+codé (`appli/soignee/tourner-une-piece.html`). Une pièce lue par l'IA quand elle
+était couchée n'est pas relue : ses champs, qu'il a pu corriger, ne se
+réécrivent pas sans un geste de lui. Les PDF que Cause a émis ou arrêtés (devis
+signé, exemplaire acquitté, dossier du comptable arrêté) ne se réécrivent pas
+non plus, même avec un logo ou un ticket couché : un document remis ou arrêté
+reste celui qui a été remis.
+
+**Écarté.** Importer deux fois : la couchée resterait à côté de la droite, et
+aucun geste ne supprimait alors une pièce seule (il existe depuis le §740). Une file remplie par une migration et
+vidée par le planificateur : rien ne l'appelle chez lui. Le moteur des
+migrations (`run-migrations.ts`) : il lui faudrait le stockage et toute la
+configuration de l'appli, et une panne du stockage arrêterait le démarrage de
+son espace. Redresser à la lecture : la visionneuse, « Tout télécharger » et
+l'export de ses données lisent chacun la pièce.
+
+**Ce qui le tient.** `test-photos-debout-pdf.ts`, deux cas, rouges en abîmant
+la règle dans chaque sens : la pièce d'avant se reconnaît et se redresse, sa
+photo octet pour octet, pour les étiquettes 2 à 8, et celle de pdf-lib 1.17.1 ; une pièce debout, une photo
+sans tour, un PDF de texte ou de deux pages ne se reconnaissent jamais.
+`test-pieces-importees-db.ts`, sous `atlas_app` : la couchée est réécrite
+debout, la debout et un PDF venu d'ailleurs restent intacts, toutes sont
+notées, l'ancien fichier est en file de purge, une seconde visite ne change
+rien ; rouge si le passage prend aussi les PDF ; une photo qui ne se recompose
+pas, déposée la première, n'arrête pas la suivante (rouge sur la boucle
+d'avant). `test-importer-pieces-e2e.ts` :
+il ouvre l'appli, et la pièce servie est debout.
+
+## §740 : Une pièce importée se supprime seule, par le patron, sur la feuille de la pièce
+
+**La demande.** Le 21 décembre 2026 : *« Si jamais il importe une facture qui
+n'est pas la facture de son entreprise, il s'est trompé, il peut pas la
+supprimer »*, puis *« Pas besoin de planche met le même bouton supprimer qui
+existe déjà dans les clients »*. Jusque-là, une pièce rangée ne partait
+qu'avec sa fiche entière (« Supprimer ce client ») ou par « Annuler » dans les
+six secondes du rangement, qui défait tout l'envoi.
+
+**Ce qui est fait.** Sur la feuille d'une pièce importée (`PieceDuDossier`),
+sous ses gestes, « Supprimer cette facture » ou « Supprimer ce devis », au
+dessin de « Supprimer ce client » : ce dessin vit désormais dans un seul
+composant, `BoutonSupprimer`, que les deux montent. Il ouvre la feuille de
+« Supprimer ce client » (`FeuilleSuppressionClients`), qui prend pour une pièce
+sa propre phrase (`phrase`) : « Elle part de sa fiche et ne compte plus dans
+Mon année. C’est définitif. » Sans documents, pas de case « J’ai sauvegardé ces
+documents ailleurs ». La feuille des gestes se ferme quand celle qui confirme
+s'ouvre : deux feuilles l'une sur l'autre cacheraient ce qui part. La ligne
+d'un tableau (sans PDF) a le même bouton, avant « Fermer ».
+
+**Qui le voit, et ce qu'elle dit** : une règle pure,
+`suppressionDeLaPiece(href, patron)` (`src/lib/documents-du-client.ts`).
+Seulement une pièce importée : ce que Cause a émis (devis envoyé, facture,
+avoir, fiche) ne se retire pas d'un dossier. Seulement le patron : importer
+est son geste (`patronQuiImporte`, `src/server/import/garde.ts`), et l'action
+le revérifie (`supprimerPieceImporteeAction`, `src/app/clients/importer/actions.ts`).
+La phrase dit « ne compte plus dans Mon année », pas « part de Mon année » :
+une facture dont le HT n'est pas encore lu n'y comptait pas, et la phrase
+reste vraie dans les deux cas.
+
+**En base** (`supprimerPieceImportee`, `pieces-importees.ts`) : seule une pièce
+`rangee` part ; une pièce encore à ranger appartient à son envoi, que
+« Annuler » et l'import tiennent. Le fichier part par `fichiers_a_purger`, comme
+celui d'une fiche effacée (`donnees-client.ts`) ; une ligne de tableau n'a pas
+de fichier et ne met rien en file. L'empreinte part avec la ligne : la même
+pièce se réimporte, chez le bon client cette fois.
+
+**Ce qu'il ne fait pas.** Une adresse ou un téléphone que la pièce a écrits
+dans une case vide de la fiche (`casesCompletees`) restent : l'envoi les
+retient par client, pas par pièce, et rien ne dit laquelle les a écrits. Une
+fiche créée par le rangement reste, même vide, sauf s'il coche « Supprimer
+aussi » (§741). Le nom lu se corrige à l'import depuis le §741 ; pour une
+pièce DÉJÀ rangée chez le mauvais client, le chemin reste : la supprimer, puis
+la réimporter depuis la fiche du bon client.
+
+**Écarté.** Un second dessin du bouton rouge (sa demande est « le même ») ;
+renommer `FeuilleSuppressionClients` : sept fichiers la nomment
+(`git grep -l 'FeuilleSuppressionClients' -- src scripts`), dont deux fiches du
+mode d'emploi et `test-boutons-pleins.ts`, pour un seul mot. Deux feuilles ouvertes l'une sur l'autre.
+
+**Ce qui le tient.** `test-documents-du-client.ts` : la facture et le devis
+importés se suppriment, un employé non, ce que Cause a émis jamais (rouge en
+retirant l'un ou l'autre test). `test-pieces-importees-db.ts`, sous
+`atlas_app` : la pièce rangée part, sa fiche et Mon année la perdent, son
+fichier est en file, son empreinte est libre et le même fichier se redépose ;
+une pièce à ranger, un identifiant qui n'en est pas une, une autre entreprise
+et une seconde suppression ne retirent rien ; une ligne de tableau part sans
+rien mettre en file (rouges sans le filtre `rangee`, sans la file, et avec la
+file pour une pièce sans fichier). `test-importer-pieces-e2e.ts` : il ouvre la
+facture, touche « Supprimer cette facture », lit la feuille, confirme ; la
+fiche se redessine sans elle, sans recharger (rouge sans `declarerLEcriture`),
+et ses devis restent. `test-mode-emploi.ts` : sa question, mot pour mot,
+trouve la fiche du geste.
+
+## §741 : Ce que l'import a lu se corrige avant de ranger, et une fiche part avec sa seule pièce
+
+Ses réponses du 21 décembre 2026, sur la planche
+`appli/soignee/corriger-un-import.html` : *« 1 oui / 2 oui / 3 rajouter un
+bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir
+modifier toute les infos nom adresse num etc le reste tout est bon »*.
+
+**Une seule règle, rejouée par le serveur.** Ce qu'il corrige est une
+`CorrectionDeLigne` par rang de ligne (`src/lib/import-tableau.ts`) :
+`retiree`, `nom`, `adresse`, `telephone`. `lignesCorrigees` remplace la lecture
+(bornée comme elle ; un texte vide l'efface, un champ absent la laisse), et
+`planDeRangement` part de `sansLesRetirees(lignesCorrigees(…))`. L'écran
+montre les retirées barrées à leur place (`grouperParClient` sur toutes les
+lignes, pour que rien ne bouge sous son doigt) et pose les questions et les
+comptes sur les seules restantes. Le serveur ne croit pas l'écran : un PDF
+envoie ses corrections par l'identifiant de la pièce (`rangerLesPdfAction`),
+un tableau dans ses décisions (`route.ts`), et `correctionRecue` ne garde que
+des textes et un `retiree` vrai. Les anciens « noms tapés » sous « Sans nom »
+sont le champ `nom` de la même correction, avec leur règle d'avant : un nom
+illisible ne fait pas de groupe, il se range après les groupes sans soulever
+de question (`lignesCorrigees` laisse `nom` à `null`, la boucle `sansNom` le lit).
+
+**Une réponse qui ne vaut plus s'efface.** « Laquelle est la sienne » désigne
+une adresse par sa place dans la liste du client : retirer une pièce, changer
+un nom, une adresse ou un numéro change cette liste ou la fiche retrouvée, et
+la réponse du client touché s'efface (`corriger`, `ImporterTableau.tsx`),
+comme quand une colonne change.
+
+**Le crayon.** Nom, adresse (`ChampAdresse`, celui de la fiche) et numéro,
+aux cases de « Ses coordonnées » (`.atlas-case`) ; seul ce qu'il change part.
+Une case par adresse lue : deux adresses pour un nom se corrigent chacune sur
+ses seules pièces, et sa question les départage ensuite (une seule case les
+confondait, aucune laissait une adresse mal lue). Taper un nom propose ses
+clients par la règle de toute l'appli (`clientsProposes`, le début d'un mot) ;
+en toucher un reprend son nom et son numéro. Pendant la frappe, la carte dit
+« Déjà client » ou « Nouveau client » par `rapprocherClient`, la règle du
+rangement, comme la planche le montrait. L'e-mail ne se lit pas à l'import :
+rien à corriger. Parti de sa fiche (`lignesPourLeClient`), seul le retrait
+vaut, le serveur l'impose.
+
+**Ce qui est à la pièce ne se corrige pas.** Sa règle du 21 décembre 2026 :
+*« seulement les infos du client celle qui crée sa fiche, les infos des devis
+ou facture ne doivent pas pouvoir ce modifier »*. Une correction porte le nom,
+l'adresse et le numéro, rien d'autre : `correctionRecue` ne garde que ces
+champs, et `lignesCorrigees` ne touche qu'eux ; le numéro, la date, le
+montant, l'objet, l'adresse du chantier et le genre restent ce que la pièce
+dit (`test-import-tableau.ts`, vu rouge des deux côtés).
+
+**Chaque client se montre, sur demande.** Au-delà de trente clients sans
+question, « Et N autres clients » les compte, et touchée les montre, comme les
+factures en attente (`EnAttenteDePaiement.tsx`) : cachés, le trente et unième
+n'avait ni croix ni crayon.
+
+**Les pièces retirées partent dans la transaction du rangement**
+(`rangerEnvoiSelonLePlan`, paramètre `retirees`) : effacées par
+`effacerDesPiecesDans` (fichier par `fichiers_a_purger`), seulement si elles
+sont de l'envoi et pas encore rangées ; une qui a changé entre-temps annule
+tout. Rien d'autre à ranger, rien ne s'écrit, et l'envoi n'attend plus que ce
+qu'il porte (`reduireLEnvoi`) : vide, il part ; laissé, il revenait à chaque
+ouverture de l'import ; gardé avec son ancien compte, la bande lisait « 1 sur
+3 », puis « Envoi interrompu », et l'import ne le reprenait plus. Le bouton dit alors
+« Retirer N documents ». « Annuler » ne rend pas une pièce retirée : elle a eu
+sa croix et son « Remettre » avant.
+
+**« Supprimer aussi ».** `seulePieceDuClient` (`donnees-client.ts`) rend la
+pièce importée qui est tout ce que porte sa fiche, en regardant chaque table
+qui vise un client (`CE_QU_UNE_FICHE_PORTE`) ; la fiche la passe à
+`PieceDuDossier`, et la feuille de confirmation montre la bascule, décochée, à
+la forme de « J'ai sauvegardé ces documents ailleurs » (`Bascule`,
+`FeuilleSuppressionClients.tsx`). Cochée, la phrase devient « part avec sa
+fiche » (`suppressionDeLaPiece`), et `effacerLaFicheAvecSaSeulePiece` refait
+le contrôle dans sa transaction, puis efface par `effacerClientDans`, la même
+que « Supprimer ce client » ; une fiche qui porte autre chose au moment du
+geste ne perd rien, et il lit « Sa fiche porte autre chose maintenant ». Puis
+la fiche sort du journal de navigation et Vos clients s'ouvre, comme après
+« Supprimer ce client » : laissée au journal, la flèche y ramenait.
+
+**Fait autrement que la planche.** Les noms proposés suivent la règle de toute
+l'appli, le début d'un mot (sa demande du 20 septembre 2026) : la planche
+proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici,
+il apparaît quand les lettres en trop sont effacées. Il a gardé la règle de
+toute l'appli (*« 1 garde »*, 21 décembre 2026). Tout retiré, le bouton dit « Retirer N documents » au
+lieu de s'éteindre : l'envoi retiré doit partir, sinon il revient à chaque
+ouverture. Après « Valider », un client renommé va à sa lettre, comme le
+serveur le rangera.
+
+**Écarté.** Proposer « Supprimer aussi » quand la fiche porte un chantier ou
+une autre pièce : c'est « Supprimer ce client », avec sa question de la
+sauvegarde. Annuler le retrait après le rangement : l'envoi ne garde pas ce
+qu'il a effacé, et le geste a eu son « Remettre ».
+
+**Ce qui le tient.** `test-import-tableau.ts` (la règle, 7 cas neufs, rouges
+sans le retrait ou sans le numéro corrigé) ; `test-pieces-importees-db.ts`,
+sous `atlas_app` (6 cas neufs : la pièce retirée part avec son fichier, l'envoi
+vide part, l'envoi gardé n'attend plus les retirées, un retrait tardif annule
+tout, « Supprimer aussi » et sa garde, et
+les clés étrangères vers `clients` comparées à `CE_QU_UNE_FICHE_PORTE` ; rouges
+sans l'effacement ou sans `chantiers` dans la liste) ;
+`test-importer-pieces-e2e.ts` (la croix, « Remettre », le crayon et ses
+propositions, l'état pendant la frappe, la fiche née corrigée, la pièce retirée
+partie, « Supprimer aussi » et le journal, une pièce sans genre et une sans nom,
+« Retirer 2 documents », le trente et unième client, deux adresses corrigées
+sur un tableau ; chacun vu rouge sur le code dégradé) ; `test-documents-du-client.ts` (la phrase) ;
+`test-mode-emploi.ts` (ses questions trouvent `clients-corriger-import` et
+`clients-supprimer-piece-importee`).
+
+## §743 : Chaque entreprise choisit les heures où ses rappels sonnent, sans limite
+
+*21 décembre 2026, son « tu peux coder pas de batterie » devant `appli/heures-des-rappels.html`, après sa demande du 16 (« comme ça eux ils choisiront. Sinon par défaut tu peux laisser 20h 8h ») et sa décision du 20 (« je veux pas de limite de temps pour les rappels, les utilisateurs choisiront d'eux même »).* Avant ce lot, 8 h et 20 h étaient deux constantes du code (§671).
+
+| Décision | Pourquoi |
+|---|---|
+| **deux heures sur l'entreprise** (`rappels_heure_debut`, `rappels_heure_fin`, migration 0244, `smallint` de 0 à 23, 8 et 20 par défaut), comme le choix des types | ce qui sonne se règle une fois pour l'entreprise (§671) ; les heures disent quand ça sonne, et vont avec |
+| **aucune limite, une seule formule** (`heureDePousserLesRappels`) : `debut < fin` donne la journée ordinaire ; sinon la plage franchit minuit, et une fin égale au début tombe dans la même branche, vraie à toute heure | sa décision. Une boulangère commence à 4 h, un dépanneur travaille la nuit. Un cas « toute la journée » à part se testait vert sans servir : il est parti, la mutation l'a montré |
+| **la tournée lit les heures de chaque entreprise** dans la même requête que la liste, et n'ouvre aucun contexte pour celles dont ce n'est pas l'heure ; le bilan compte `horsHeures` par entreprise | la tournée passe toutes les heures : celle qui n'est pas dans ses heures attend la suivante qui l'est, et un rappel né la nuit sonne à l'heure de début, comme la phrase de l'écran le dit |
+| **le lien de devis expiré attend aussi ces heures** | il passe par la tournée depuis §671 ; seule la réponse d'un client sonne à l'instant. La ligne des heures paraît donc aussi quand lui seul sonne (`laTourneeSonne`) : sinon un réglage invisible le retiendrait. **Gardé par lui le 21 décembre 2026**, devant l'écart à la planche : *« Laisse la »* |
+| **la ligne n'existe que si la tournée a quelque chose à faire sonner** : un rappel allumé dont la notification est choisie, ou le lien expiré (`laTourneeSonne`, `src/lib/notifications-telephone.ts`) | des heures qui ne règlent rien inviteraient à régler, comme le délai d'un rappel éteint |
+| **moins et plus, jamais de clavier**, en capsule comme le délai (`Capsule`, `CHIFFRE_DE_LA_CAPSULE`, `heureVoisine` pour le tour du cadran) ; aucun bouton ne se grise | vingt-quatre valeurs se parcourent d'un doigt ; une heure tapée « 8h » ou « 08:00 » serait une case de plus à relire |
+| **une heure hors du cadran est refusée, pas ramenée** (`heuresRecevables`) ; le refus revient en valeur, et l'écran reprend les heures d'avant | l'écran n'envoie que des heures du cadran : une autre valeur vient d'une page trafiquée, et rien de ce qu'il n'a pas choisi ne s'enregistre |
+| **seule la réponse du dernier geste touche l'écran** (`suiviDesEcritures`, `src/lib/file-d-ecritures.ts`), sur les pas à pas qui restent touchables pendant leur écriture : délais des rappels et heures (Notifications), « Combien de chantiers par jour ? » et « Combien de salariés ? » (Équipe, `VosEquipes`, `VosSalaries`). Un refus du dernier geste remet la dernière valeur acceptée. Un interrupteur grisé pendant son écriture (le choix de ce qui sonne) n'en a pas besoin | Next envoie les actions une à une, la base suivait ; l'écran, lui, reposait à chaque réponse la valeur d'un geste dépassé, et la touche suivante partait d'elle : douze « plus tard » rapides menaient à 0 h au lieu de 8 h (vu en regardant l'écran), douze « Une équipe de plus » à 5 au lieu de 13 (trouvé par la revue). Les suites ralentissent les réponses de 300 ms pour le voir (`scripts/_reseau-du-telephone-e2e.ts`) |
+| **le genre d'un rappel donne son délai par une seule table** (`CHAMP_DU_GENRE`, `delaiDuRappel`, `src/lib/rappels.ts`), élargie à l'impayé, et l'écran la lit (`reglable(genre)`) | la règle de visibilité en avait besoin pour les quatre ; l'écran appariait encore chaque genre à sa clé à la main, une seconde table qui aurait divergé à la première renommée |
+| **« Toute la journée. » se lit dans la règle** (`sonnentToutLeJour` : aucune heure fermée), pas dans un `debut === fin` de l'écran | un écran ne décide de rien ; si la règle change, la phrase suit |
+| **un seul nom pour le fuseau du patron** : `FUSEAU_DU_PATRON` (`jour.ts`) ; `FUSEAU_ARTISAN` (`agenda-externe.ts`) et `FUSEAU_PAR_DEFAUT` (`ics.ts`), même valeur et même sens, sont partis | le même double que la règle des heures avait ; trouvé par la revue |
+
+## §746 : La photo d'un devis propose son logo, découpé sur le téléphone, et ne lit plus l'identité d'un autre
+
+**Sa plainte du 16 décembre 2026**, capture à l'appui : *« J'ai donné cette
+photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La lecture avait
+fait ce qu'elle promettait (couleurs, mentions), et rien de ce qui fait
+l'allure d'un devis : ni le logo, ni sa place, ni le fond de page, ni la
+police. Sa planche validée le soir même (`appli/soignee/photo-reprend-le-logo.html`),
+et sa demande avec : *« tu peux ajouter les 19 polices qu'on a dans l'appli, et
+corriger le défaut du SIRET et de l'IBAN »*. Le banc qui a tout mesuré avant
+d'écrire une ligne : `docs/essais-photo-reprend-le-logo.md`.
+
+**Le modèle désigne, le téléphone découpe, l'artisan choisit.**
+
+| | qui | pourquoi |
+|---|---|---|
+| remettre la page droite, la blanchir | le téléphone (`src/lib/page-photographiee.ts`) | le cadre que l'IA rend tombe alors sur la page que le téléphone garde ; sur l'image brute, il est trop lâche (recouvrement 0,23 avec gpt-4o) |
+| dire où est le logo, et le fond qui le reprend | l'IA, en millièmes (`lire-allure-devis.ts`) | elle reconnaît un logo ; elle ne sait pas en serrer le bord |
+| découper l'encre autour | le téléphone (`src/lib/logo-de-la-photo.ts`) | le serveur n'a aucun outil pour redessiner une image (§707), et la règle se rejoue sans réseau |
+| le prendre ou garder le sien | lui (`prendreLeLogoDeLaPhotoAction`) | rien ne remplace son logo sans son geste |
+
+**La feuille se trouve comme un ticket** (`trouverLeTicket`), deux règles en
+plus. Sous le quart de la photo, ce n'est pas la feuille : une capture d'écran
+n'a pas de table autour, et le chercheur y prenait le bandeau d'en-tête (6 %)
+pour le papier. Et les coins se rapprochent d'un centième vers le milieu : le
+chercheur garde parfois deux pixels de table, que la découpe collait au logo
+avant de le refuser (trois photos sur treize). Mesuré sur les treize photos du
+banc : chaque coin à 0,7 % près, mieux que la règle écrite pour le banc ; les
+vingt-six pages déjà droites restent telles quelles.
+
+**La découpe est celle de `decouper.py`, reprise pas à pas, à un écart près.**
+Sur les quarante-quatre cas du banc (onze pages, quatre modèles), elle rend les
+mêmes cadres et les mêmes pixels à 1/255 près, et onze logos sur onze entiers
+pour chaque modèle. **L'écart** : « plus de huit fois plus long que large, ce
+n'est pas un logo » se mesure sur la vraie forme, en pixels de la page. Le banc
+le mesurait en fractions de page, qu'un A4 étire de √2 : un nom écrit en
+lettres, six fois et demie plus long que haut, passait pour une ligne de date.
+Aucun des onze logos du banc ne dépasse 1,8, et c'est le test qui l'a trouvé.
+
+**Le fond ne se reprend que s'il est le dessin du logo.** Une autre image en
+filigrane, on n'en a pas l'image : le cadre seul ne servirait à rien. Pris, le
+fond porte son logo (`autre: false`), son image propre s'efface, et les pages
+où il l'avait voulu restent les siennes (§707). Un fond que la photo ne montre
+pas ne change pas, la règle des couleurs et des mentions.
+
+**« Prendre ce logo » passe par la porte de tout logo** (`logoPret` à l'écran,
+`imageRecue` au serveur : format, limite, nettoyage, orientation), relit les
+cadres (`cadreDeLaPage`), borne les places comme « Placer mon logo »
+(`placesDeLaPhoto`), écrit le tout dans une transaction
+(`prendreLeLogoDUnePhoto`) et n'efface les anciens fichiers qu'après.
+
+**La page préparée sert le logo, elle ne retient jamais la lecture**
+(`photo-du-devis.ts`). Un téléphone qui ne sait pas la peindre (PDF que pdf.js
+refuse, photo que le navigateur n'ouvre pas, mémoire) envoie le document comme
+avant ; l'écran dit alors que le logo n'a pas pu être découpé, et le journal
+du navigateur dit pourquoi.
+
+**L'identité et l'IBAN d'un autre se refusent à la relecture, pas seulement
+dans la consigne.** Rejouée sur 25 documents, la lecture d'avant prenait le
+SIRET, l'adresse ou le RCS du document photographié pour bas de page 8 fois, et
+un IBAN pour moyen de paiement 5 fois avec gpt-5.5 : ils seraient partis sur
+ses devis. **Une seule règle pour chacun, celle du lot de `main`** (§736 et
+`docs/lot-photo-d-un-devis.md`, livré le 20 décembre pendant que ce lot
+attendait sa batterie) : le bas de page passe par `COORDONNEES` et
+`SANS_CONTENU` (`lire-allure-devis.ts`), les moyens par `moyenAccepteLu`
+(`modalites-paiement.ts`). Ce lot avait écrit les siennes (`piedReprenable`,
+`moyenAccepteDepuisLecture`) ; à la fusion du 21 décembre 2026, elles sont
+parties, et ce qu'elles savaient de plus est entré dans celles de `main` : un
+site, l'assurance, la banque, le gérant parmi les coordonnées ; le numéro de
+page, la signature et le cachet, que ses devis impriment déjà (`DEJA_IMPRIME`,
+une seule liste) : seuls, ils tombent sans bruit ; mêlés à d'autres mots, ils
+tombent aussi et se disent en réserve, sans quoi « Merci de votre confiance.
+Page 1/2 » perdait sa première phrase en silence (revue de la fusion). **Fait autrement** : la
+validité, le paiement ou les pénalités écrits en bas de page se reprennent, sa
+décision du 17 décembre (« La 1 avec la possibilité de tout modifier ou
+supprimer ») étant postérieure au banc qui les écartait. La consigne demande
+les moyens en liste fermée ; la règle lit la liste comme une phrase, et un
+moyen hors des trois (« carte ») ne range rien, la règle de `main`.
+
+**Les polices de « L'allure » se tirent des familles du bandeau**
+(`FAMILLES_MISE_EN_FORME`), plus de seconde liste : l'écran, le PDF, la route
+des polices et la consigne de lecture lisent la même. Dix-sept des dix-neuf :
+une famille qui n'a pas un signe d'un devis français (`manque`, relevé dans ses
+fichiers par `test-polices-documents.ts`) ne se propose pas. Arvo n'a pas l'euro,
+Comic Neue pas le Ÿ. Les anciennes clefs restent traduites.
+
+**Une seule façon de faire chaque geste d'image** (revue du 20 décembre 2026,
+sur sa question *« pas de doublon ? »*). Le lot avait recopié cinq pièces qui
+existaient déjà : l'étiquetage des taches, l'aire d'un quadrilatère, la lecture
+d'une image entre quatre coins (homographie et voisins bilinéaires), la toile du
+téléphone et sa conversion en fichier. Elles vivent maintenant une fois :
+`etiqueter`, `aireDe` et `lireEntreLesCoins` dans `redresser-ticket.ts`,
+`toile` et `versToile` dans `nettoyer-photo.ts`, `toileEnFichier` dans `logo-pret.ts` (`enImage` avant la fusion du 21 décembre, nom pris ailleurs ; la photo d'un ticket y passe aussi depuis la revue de la fusion, et `enJpeg`, sa copie, est partie).
+Le ticket en sort identique à l'octet près (redressement, netteté, nettoyage,
+coins trouvés). La page photographiée, elle, prend la convention des coins du
+ticket au lieu du centre des pixels : un demi-pixel d'écart. Rejoué sur le
+banc, un seul cas bouge, « tout ensemble » avec gpt-5.5, qui passe de manqué
+(54 %) à entier (93 %) : un cas limite, que le moindre écart fait basculer.
+
+**Écarté.** Découper sur le serveur : aucun outil d'image, et en ajouter un
+natif pour cela seul (§707). Demander au modèle une image du logo : il n'en rend
+pas, et ses cadres sur photo brute sont trop lâches. Une seconde façon de
+trouver une feuille : la règle du banc faisait pire (« tout ensemble » : 10,6 %
+contre 0,6 %), et ce serait deux réponses à une question (§3 de `CLAUDE.md`).
+Proposer Arvo : un « € » en carré sur un devis.
+
+**Ce qui le tient.** `test-logo-de-la-photo.ts` (24 cas sur des pages
+fabriquées, chacun vu rouge en cassant sa règle), `test-lecture-allure-devis.ts`
+(le cadre en millièmes, le fond seulement s'il est le logo, l'identité et l'IBAN
+refusés), `test-polices-documents.ts`, `test-allure-documents.ts`,
+`test-polices-embarquees.ts`, `test-mode-emploi.ts` (la fiche de l'assistant,
+qui disait encore « ni le logo »). **Pas éprouvé ici** : la lecture réelle avec la consigne nouvelle, et la
+feuille sur une table claire (connue, mesurée fausse) : `TODO.md`.
+
+**Éprouvé à la fusion du 21 décembre 2026** (`docs/lot-fusion-sessions-2-3-8.md`) :
+« Prendre ce logo » jusqu'à la base (`test-logo-de-la-photo-db.ts`) et au
+doigt (`eprouver-photo-du-devis.mts`), et l'écran regardé. **Une image
+contenue ne se centre pas dans une grille** : dans une case `grid
+place-items-center`, la hauteur à 100 % de l'image ne se résout pas, et un logo
+plus haut que sa case y était rogné (« Mon logo », la photo proposée, les deux
+cases du fond, les vignettes de « Placer »). Les cinq sont en `flex
+items-center justify-center` ; `imagesRognees` (`scripts/_images-entieres.ts`)
+le mesure dans les suites qui ouvrent ces cases. Dans « Repris », la couleur
+du papier lue se dit « votre couleur de fond » : « le fond de page » y est le
+logo en filigrane.
+
+## §747 : Un achat entre au dossier par sa pièce, et la banque ne fait que le payer
 
 **Le défaut (20 décembre 2026, `docs/dossier-sans-banque.md`).** Un achat
 n'entrait au dossier du comptable que par la ligne de banque que son ticket
@@ -43253,11 +43786,11 @@ lignes avec ses tickets en espèces. Une ligne d'un dossier d'avant la règle,
 rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants
 relisent les liens d'aujourd'hui (pas éprouvé). `docs/lot-dossier-sans-banque.md`.
 
-## §744 : Sans banque, la suite : le ticket se dit payé, se range, et la facture d'un fournisseur entre par sa pièce
+## §748 : Sans banque, la suite : le ticket se dit payé, se range, et la facture d'un fournisseur entre par sa pièce
 
 **Ses cinq choix du 21 décembre 2026** sur la planche
 `appli/soignee/sans-banque-suite.html` (`docs/lot-sans-banque-la-suite.md`),
-codés sur le socle du §743.
+codés sur le socle du §747.
 
 | | La règle | Où |
 |---|---|---|

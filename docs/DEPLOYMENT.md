@@ -15,8 +15,9 @@
   `x-cron-secret: $CRON_SECRET` et `curl --fail` : `/api/cron/purge-fichiers`
   une fois par jour (`docs/DEPLOIEMENT-PURGE.md`), et
   `/api/cron/notifications` **une fois par heure** (la tournée des rappels sur
-  le téléphone ; elle ne pousse rien hors de 8 h à 20 h, heure de Paris, et ne
-  repousse jamais deux fois le même rappel).
+  le téléphone ; elle ne pousse rien hors des heures que chaque entreprise a
+  réglées, 8 h à 20 h heure de Paris par défaut, et ne repousse jamais deux
+  fois le même rappel).
 - `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` (facultatives) : une paire générée
   **une seule fois** par `node scripts/cles-notifications.mjs`, rangée dans le
   gestionnaire de secrets. En changer désabonne tous les téléphones déjà

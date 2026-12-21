@@ -2,7 +2,7 @@
 
 ## UN ACHAT ENTRE AU DOSSIER PAR SA PIÈCE, LA BANQUE NE FAIT QUE LE PAYER (21 décembre 2026)
 
-`ARCHITECTURE.md` §743, `docs/lot-dossier-sans-banque.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §747, `docs/lot-dossier-sans-banque.md`. Avant d'y toucher :
 
 - **où un ticket s'écrit, et qui le paie, se décide dans `src/lib/achats-par-la-piece.ts` seul** (`ouLAchatEstEcrit`, `ticketRange`) : une fois, dans le dossier de sa date ; payé par sa ligne si elle est dans ce dossier, sinon par « Payé par » (`achats_tva.moyen_paiement`, 0244 ; NULL : rien d'écrit). Une seconde lecture écrirait un achat deux fois, ou jamais ;
 - **`dossiers_comptables.achats_par_la_piece` NULL veut dire « rangé sous la règle d'avant »** (0245) : un tel dossier n'a écrit un ticket que par sa ligne de banque, et sa relecture doit rester ce qu'il a reçu. Ne jamais le remplir d'office ;
@@ -11,11 +11,24 @@
 - **un verdict de sa comptable vise `mouvement_id` OU `achat_id`** (0246, `verdicts_comptable_une_entree`) ; la branche `claude/charming-cori-10kc7n` pose encore les siens sur `mouvement_id` seul, et doit l'adopter en se réconciliant ;
 - **le titre d'une entrée sort de `titreDeLEntree`** : le libellé d'un ticket seul dit comment il a été payé (la colonne « Paiement » du PDF, la ligne de paiement du FEC), jamais son nom.
 - **la caisse se parcourt dans `marcheDeLaCaisse` seule** (`dossier-du-comptable.ts`), pour le dossier comme pour ce qu'il y avait avant lui (`caisseAvant`) : un achat en espèces y prend ce qu'elle a, le reste est un apport (`sansLigne.apport`, écrit en OD au compte `apport`). La caisse d'avant refait une marche PAR DOSSIER RANGÉ, chacun avec ce qu'il a écrit (`arretQuiRange`, `ticketsSeulsDuDossierRange`) : une somme rendrait la caisse négative là où la marche la laisse à zéro, et une marche unique dans l'ordre des jours déplacerait un ticket saisi après un arrêt. Un dépôt plus gros que la caisse, lui, reste refusé (`refusDeLaCaisse`).
-- **la suite (§744)** : une facture de fournisseur aux deux totaux lus entre aux achats par `entrerLaFactureAuxAchats` (`achats-tva.ts`), sa TVA par `tvaDeLaFacture` seule ; elle reste offerte aux lignes (`facturesRecuesLibres`) jusqu'à ce qu'une ligne paie son achat. Joindre une pièce à une ligne passe par `relierTicket`, seul à poser `justification: "ticket"` : il paie l'achat sans le recompter, et donne à la ligne la catégorie du ticket si elle n'en a pas ;
+- **la suite (§748)** : une facture de fournisseur aux deux totaux lus entre aux achats par `entrerLaFactureAuxAchats` (`achats-tva.ts`), sa TVA par `tvaDeLaFacture` seule ; elle reste offerte aux lignes (`facturesRecuesLibres`) jusqu'à ce qu'une ligne paie son achat. Joindre une pièce à une ligne passe par `relierTicket`, seul à poser `justification: "ticket"` : il paie l'achat sans le recompter, et donne à la ligne la catégorie du ticket si elle n'en a pas ;
 - **le mot d'une pièce sort de `motDuTicket` ou `motDesPieces`**, jamais « ticket » écrit en dur : une facture se dit « Facture » ;
 - **le PDF et l'Excel lisent les mêmes règles** (`colonneDuPaiement`, `libelleAvecLApport`) : une phrase recopiée dans l'un divergera de l'autre ;
 - **une action serveur pose `exigerFacturation` dans son propre corps**, même quand elle partage un chemin privé : le contrôle des rôles la lit là, et relève toutes les actions de Ma TVA dans leur fichier ;
 - **un jour par défaut en base est celui de Paris** (`(now() AT TIME ZONE 'Europe/Paris')::date`, 0241 et 0249), jamais `current_date` : la base vit en UTC.
+
+## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026)
+
+`ARCHITECTURE.md` §738. Un fichier hors de `src/` que `src/` charge (`import()`, `new URL()`, de proche en proche, ou son nom écrit en toutes lettres : `path.join(process.cwd(), "appli", …)`, `"/sw.js"` servi depuis `public/`) prend le rayon de qui le charge : les vues 3D de l'arrosage valent le niveau 2, avec les suites de leurs deux écrans. Un `.ts`, `.tsx` ou `.mts` que rien ne charge vaut 2, où qu'il soit (`instrumentation.ts` compris). Un nom fabriqué à l'exécution ne se voit pas (`TODO.md`). `neSExecutePas` et `porteUneGravite` prennent le graphe. Une suite peut écrire son adresse dans un gabarit (`` `${BASE}/…` ``) : `_suites-ciblees.mjs` la reconnaît, inutile de la recopier entre guillemets.
+
+## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026)
+
+`ARCHITECTURE.md` §737, aucune migration. Avant d'y toucher :
+
+- **une image qui part dans un PDF entre par `embarquerImage` et se pose par `dessinerImage`** (`src/server/pdf/image-du-pdf.ts`, signatures comprises) : l'image de pdf-lib ne sort pas de la porte. Un `embedJpg` ou un `embedPng` ailleurs fait rougir `test-image-du-pdf.ts` ;
+- **`largeur` et `hauteur` d'une `ImageDuPdf` sont celles que l'œil voit**, étiquette appliquée : une boîte se calcule dessus, jamais sur les pixels rangés ;
+- **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur. Sauf une pièce importée en photo par l'ancien `photoEnPdf` : rangée en PDF de côté, elle se réécrit debout une fois, à l'ouverture de l'accueil (§739, `redresserLesPiecesCouchees`). Sa reconnaissance (`peinteSansSonTour`) suppose le dessin de `drawImage` : un `photoEnPdf` qui peindrait autrement une photo sans tour doit garder `test-photos-debout-pdf.ts` vert ;
+- **un PDF neuf qui pose une photo s'ajoute à `test-photos-debout-pdf.ts`** : `verifierDebout` relit la boîte autour de l'image peinte, sans avoir à la connaître.
 
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
 
@@ -202,6 +215,19 @@
 - **la ligne perdue du 16 décembre n'est pas reproduite** : si elle revient, lui demander la suite exacte de ses gestes, et si un rechargement la fait revenir (le défilement vers la TVA neuve la cache au-dessus) ;
 - **le calcul de la feuille reste à l'écran au-dessus du bouton** (sa demande du 16 décembre au soir : *« ça doit s'afficher »*) : le cadré doré colle au-dessus du pied (`FeuilleMainDoeuvre.tsx`), à une hauteur MESURÉE sur le pied, jamais recopiée. `test-devis-tva-et-main-d-oeuvre-e2e` vérifie qu'il est à son écran sans rien dessus (`aSonEcran`), pas seulement dans la page ;
 
+## LA PHOTO REPREND LE LOGO, ET NE LIT PLUS L'IDENTITÉ D'UN AUTRE (16 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 2 ET 8, SUR `main` (21 décembre)
+
+`ARCHITECTURE.md` §746, aucune migration, document de retour `docs/lot-photo-reprend-le-logo.md`. Avant d'y toucher :
+
+- **le cadre du logo se lit sur la page que le téléphone a envoyée** (`preparerLeDocument`) : changer ce qui part au serveur sans changer ce qui se découpe décale le cadre, en silence ;
+- **la découpe est la règle de `appli/scripts/photo-reprend-le-logo/decouper.py`, à un écart près** (l'allongement en pixels) : une retouche se mesure d'abord sur le banc, puis se recopie ; le harnais de comparaison n'est pas commité, il se refait en lisant les pages en `.rgba` ;
+- **une famille de police ne se propose que si ses fichiers ont tous les signes d'un devis** : `manque` dans `FAMILLES_MISE_EN_FORME`, relu dans les fichiers par `test-polices-documents.ts` ;
+- **un bas de page ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES`, `SANS_CONTENU` et `DEJA_IMPRIME` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§746) ;
+- **une image se lit entre quatre coins par `lireEntreLesCoins`, ses taches s'étiquettent par `etiqueter`** (`redresser-ticket.ts`), la toile du téléphone se prend par `toile` (`nettoyer-photo.ts`), un fichier se fait par `toileEnFichier` (`logo-pret.ts`) : le ticket et la page photographiée partagent ces pièces depuis le 20 décembre ; une retouche se rejoue sur les deux (`test-redresser-ticket.ts`, `test-logo-de-la-photo.ts`) ;
+- **un bas de page qui ne redit que le numéro de page, la signature ou le cachet tombe sans bruit ; mêlé à d'autres mots, il tombe et se dit** (`DEJA_IMPRIME`, une seule liste pour les deux usages) : une règle qui efface un bas de page sans le dire perd ce qu'il disait d'autre ;
+- **une image contenue se centre dans une boîte souple, jamais dans une grille `place-items-center`** : la hauteur à 100 % de l'image ne s'y résout pas, et un logo plus haut que sa case y est rogné ; `imagesRognees` (`scripts/_images-entieres.ts`) le mesure dans les suites qui ouvrent ces cases ;
+- **éprouvé à la fusion** : « Prendre ce logo » en base (`test-logo-de-la-photo-db.ts`) et au doigt (`eprouver-photo-du-devis.mts`, hors batterie), l'écran regardé ; la batterie et la livraison : `docs/lot-fusion-sessions-2-3-8.md`.
+
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
 
 `ARCHITECTURE.md` §709 et §710. Avant d'y toucher :
@@ -222,13 +248,12 @@
 
 **La production n'est pas le banc** : ni `ATLAS_IA_SANS_PLAFOND`, ni `ATLAS_EDITEUR_EMAIL`, ni appel des tâches planifiées, ni Stripe. Son compte y est en essai. `TODO.md`, en tête.
 
-## LE FOND, SUR QUELLES PAGES, ET LA PHOTO COUCHÉE (16 décembre 2026)
+## LE FOND, SUR QUELLES PAGES (16 décembre 2026)
 
 `ARCHITECTURE.md` §707, aucune migration. Avant d'y toucher :
 
 - **une page sait son genre** (`ctx.genre` dans `composerDocument`) ; une annexe neuve déclare le sien (`AnnexeDocument.genre`), et un genre neuf s'ajoute à `GENRES_DE_PAGE`, que `lireFond` relit en liste fermée : la place d'un compte qui n'a pas le genre neuf doit alors dire ce qu'il vaut, sinon `lireFond` refuse le fond entier ;
 - **le genre se pose AVANT `pageSuivante`** : les pages de suite d'une annexe longue en héritent (`test-fond-sur-quelles-pages-pdf.ts` rougit sinon) ;
-- **une image qui part dans un PDF entre par `logoPret`** : c'est lui qui repeint debout une photo couchée, et le serveur refuse d'en ranger une (`logoCouche`). Une porte neuve qui range une image pour le papier doit faire de même, ou la photo de téléphone partira de côté ;
 - **« Placer » montre toujours le fond**, quels que soient les interrupteurs : son papier se compose sans places, l'écran le peint.
 
 ## LA PRODUCTION ET SES NOTIFICATIONS (16 décembre 2026)

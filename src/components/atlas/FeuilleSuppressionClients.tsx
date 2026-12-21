@@ -4,7 +4,8 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 
 /**
- * LA FEUILLE QUI CONFIRME LA SUPPRESSION D'UN OU DE PLUSIEURS CLIENTS.
+ * LA FEUILLE QUI CONFIRME LA SUPPRESSION D'UN OU DE PLUSIEURS CLIENTS, ET
+ * CELLE D'UNE PIÈCE IMPORTÉE (plus bas).
  *
  * **Une seule feuille pour les deux gestes — 23 octobre 2026.** Sa demande :
  * *« supprimer plusieurs clients à la fois en cochant, avec la même mention de
@@ -12,13 +13,22 @@ import { colors, font, surPlein } from "@/lib/design-tokens";
  * Deux copies de la prévention finiraient par diverger, et c'est la garde la
  * plus grave de l'application qui perdrait une phrase sans que personne le voie
  * (`CLAUDE.md` §3). Le bas de la fiche (`SupprimerCeClient`) et la liste
- * (`ListeClients`) la montent toutes deux ; seul le pluriel change.
+ * (`ListeClients`) la montent toutes deux ; seul le pluriel change. La feuille
+ * d'une pièce (`PieceDuDossier`) est le troisième montage.
  *
  * ─── LA PRÉVENTION NE PARLE QUE SI ELLE A QUELQUE CHOSE À DIRE ──────────────
  *
  * Un client tout neuf n'a rien à perdre : l'alarmer pour rien apprend à ignorer
  * l'alarme, et l'on perd le garde-fou sans s'en apercevoir (`CLAUDE.md` §4 ter).
  * La question de la sauvegarde n'apparaît donc **que** s'il y a des documents.
+ *
+ * ─── UNE PIÈCE IMPORTÉE PASSE PAR ELLE AUSSI — 21 décembre 2026 ────────────
+ *
+ * Sa demande : *« met le même bouton supprimer qui existe déjà dans les
+ * clients »* (`PieceDuDossier`). Une pièce n'a ni documents ni rien que la loi
+ * garde : seule la phrase change, et c'est sa règle qui la dit
+ * (`suppressionDeLaPiece`). Le nom de la feuille reste celui des clients.
+ * Seule sur sa fiche, la pièce peut l'emporter avec elle (`aussi`).
  */
 export type PieceGardee = {
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 » : écrit par le serveur. */
@@ -34,8 +44,10 @@ export default function FeuilleSuppressionClients({
   noms,
   documents,
   conserve,
+  phrase,
   sauvegarde,
   basculerSauvegarde,
+  aussi = null,
   refus,
   enCours,
   libelleConfirmer,
@@ -43,7 +55,7 @@ export default function FeuilleSuppressionClients({
   fermer,
 }: {
   ouverte: boolean;
-  /** Le nom du client, ou « 3 clients ». */
+  /** Le nom du client, « 3 clients », ou la pièce : « Facture n° F2025-0148 ». */
   titre: string;
   /** Les noms visés, quand il y en a plusieurs : on relit qui part avant d'appuyer. */
   noms: string[] | null;
@@ -51,8 +63,12 @@ export default function FeuilleSuppressionClients({
   documents: number;
   /** Ce que la loi oblige à garder, déjà nommé, jamais deviné ici. */
   conserve: PieceGardee[];
+  /** Ce qui part, quand ce n'est pas un client : une pièce importée. */
+  phrase?: string;
   sauvegarde: boolean;
   basculerSauvegarde: () => void;
+  /** Une pièce importée seule sur sa fiche : « Supprimer aussi Mr. Garnier ». */
+  aussi?: { libelle: string; cochee: boolean; basculer: () => void } | null;
   refus: string | null;
   enCours: boolean;
   libelleConfirmer: string;
@@ -129,38 +145,30 @@ export default function FeuilleSuppressionClients({
         className="mt-[18px] text-[14.5px] leading-[1.55]"
         style={{ color: colors.inkSoft }}
       >
-        {documents > 0
-          ? plusieurs
-            ? "Leurs devis, leurs photos et leurs notes seront détruits. C’est définitif."
-            : "Ses devis, ses photos et ses notes seront détruits. C’est définitif."
-          : plusieurs
-            ? "Aucun n’a de document. C’est définitif."
-            : "Il n’a aucun document. C’est définitif."}
+        {phrase ??
+          (documents > 0
+            ? plusieurs
+              ? "Leurs devis, leurs photos et leurs notes seront détruits. C’est définitif."
+              : "Ses devis, ses photos et ses notes seront détruits. C’est définitif."
+            : plusieurs
+              ? "Aucun n’a de document. C’est définitif."
+              : "Il n’a aucun document. C’est définitif.")}
       </p>
+
+      {/* **Sa fiche peut partir avec sa seule pièce**, décochée : la pièce
+          seule est le geste attendu, la fiche en plus se demande. */}
+      {aussi && (
+        <Bascule repere="supprimer-aussi-le-client" cochee={aussi.cochee} basculer={aussi.basculer}>
+          {aussi.libelle}
+        </Bascule>
+      )}
 
       {/* **La question de la sauvegarde, et c'est elle qui déverrouille.** Sa
           règle : *« et si le client dit oui il peut supprimer quand même »*. */}
       {documents > 0 && (
-        <button
-          type="button"
-          data-atlas="sauvegarde-ailleurs"
-          aria-pressed={sauvegarde}
-          onClick={basculerSauvegarde}
-          // **`rounded-full`, comme tous les boutons** : sa règle du 12 août
-          // 2026, tenue par `scripts/test-boutons-arrondis.ts`, qui a attrapé
-          // le rayon de 12 px que cette case portait d'abord.
-          className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-full px-[18px] py-[13px] text-left"
-          style={{
-            background: sauvegarde ? colors.rustTint : "transparent",
-            border: `1px solid ${sauvegarde ? colors.rust : colors.line}`,
-            WebkitTapHighlightColor: "transparent",
-          }}
-        >
-          <CaseCochee cochee={sauvegarde} />
-          <span className="text-[14px] leading-[1.4]" style={{ color: colors.ink }}>
-            J’ai sauvegardé ces documents ailleurs
-          </span>
-        </button>
+        <Bascule repere="sauvegarde-ailleurs" cochee={sauvegarde} basculer={basculerSauvegarde}>
+          J’ai sauvegardé ces documents ailleurs
+        </Bascule>
       )}
 
       {refus && (
@@ -197,6 +205,32 @@ export default function FeuilleSuppressionClients({
         Annuler
       </button>
     </BottomSheet>
+  );
+}
+
+/** Une case qui se coche, en toutes lettres : la forme de la sauvegarde, et celle de « Supprimer aussi ». */
+function Bascule({ repere, cochee, basculer, children }: { repere: string; cochee: boolean; basculer: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      data-atlas={repere}
+      aria-pressed={cochee}
+      onClick={basculer}
+      // **`rounded-full`, comme tous les boutons** : sa règle du 12 août
+      // 2026, tenue par `scripts/test-boutons-arrondis.ts`, qui a attrapé
+      // le rayon de 12 px que cette case portait d'abord.
+      className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-full px-[18px] py-[13px] text-left"
+      style={{
+        background: cochee ? colors.rustTint : "transparent",
+        border: `1px solid ${cochee ? colors.rust : colors.line}`,
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
+      <CaseCochee cochee={cochee} />
+      <span className="text-[14px] leading-[1.4]" style={{ color: colors.ink }}>
+        {children}
+      </span>
+    </button>
   );
 }
 

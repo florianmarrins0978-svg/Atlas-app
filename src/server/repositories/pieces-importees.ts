@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, notInArray, sql, type SQL } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { chantiers, clients, envoisPieces, piecesImportees } from "../db/schema";
+import { chantiers, clients, envoisPieces, fichiersAPurger, piecesImportees } from "../db/schema";
 import type { Ctx } from "./context";
 import type { ChampsLus } from "@/lib/import-pieces";
 import { statutApresLecture, type PieceLueDuPdf } from "@/lib/import-pieces";
@@ -158,14 +158,42 @@ export async function empreintesConnues(ctx: Ctx, empreintes: string[]): Promise
  */
 export async function fermerEnvoi(ctx: Ctx, id: string): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [{ n }] = await tx
-      .select({ n: sql<number>`count(*)::int` })
-      .from(piecesImportees)
-      .where(eq(piecesImportees.envoiId, id));
-    // Rien d'arrivé du tout : l'envoi part, il n'y a rien à ranger.
-    if (n === 0) await tx.delete(envoisPieces).where(eq(envoisPieces.id, id));
-    else await tx.update(envoisPieces).set({ attendues: n }).where(eq(envoisPieces.id, id));
+    await reduireLEnvoi(tx, id);
   });
+}
+
+/**
+ * **L'envoi n'attend plus que ce qu'il porte ; vide, il part.** Des pièces
+ * l'ont quitté sans être rangées : refusées en route (`fermerEnvoi`), lignes
+ * d'un tableau annulé (`annulerRangement`), pièces retirées avant de ranger
+ * (`rangerEnvoiSelonLePlan`). Vide, la bande de Vos clients annoncerait
+ * « 0 sur 312 » ; gardé avec son ancien compte, elle lisait « 1 sur 3 », puis
+ * « Envoi interrompu », et l'import ne le reprenait plus (`envoiAReprendre`).
+ */
+async function reduireLEnvoi(tx: Tx, envoiId: string): Promise<number> {
+  const [{ n }] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(piecesImportees)
+    .where(eq(piecesImportees.envoiId, envoiId));
+  if (n === 0) await tx.delete(envoisPieces).where(eq(envoisPieces.id, envoiId));
+  else await tx.update(envoisPieces).set({ attendues: n }).where(eq(envoisPieces.id, envoiId));
+  return n;
+}
+
+/**
+ * Efface des pièces importées, et met leurs fichiers dans la file de purge :
+ * le fichier part après la transaction, jamais avant (une transaction annulée
+ * ne laisse pas une pièce sans fichier). Une ligne de tableau n'a pas de
+ * fichier (migration 0154). Rend le nombre de pièces parties.
+ *
+ * Trois appelants : une pièce rangée supprimée (`supprimerPieceImportee`),
+ * les pièces retirées avant de ranger (`rangerEnvoiSelonLePlan`), et celles
+ * d'un client effacé (`effacerClientDans`).
+ */
+export async function effacerDesPiecesDans(tx: Tx, quelles: SQL | undefined): Promise<number> {
+  const parties = await tx.delete(piecesImportees).where(quelles).returning({ cle: piecesImportees.fichierCle });
+  for (const { cle } of parties) if (cle) await tx.insert(fichiersAPurger).values({ storageKey: cle });
+  return parties.length;
 }
 
 export async function getEnvoi(ctx: Ctx, id: string): Promise<EnvoiEnBase | undefined> {
@@ -416,13 +444,36 @@ export async function rangerEnvoiSelonLePlan(
   ctx: Ctx,
   envoiId: string,
   aPoser: readonly ClientAPoser[],
-  idDuRang: ReadonlyMap<number, string>
-): Promise<{ rangees: number; clientsCrees: number; completees: number }> {
+  idDuRang: ReadonlyMap<number, string>,
+  /**
+   * Les pièces qu'il a retirées (`CorrectionDeLigne.retiree`) : elles ne sont
+   * pas à lui, et partent avant le rangement, fichier compris. Laissées dans
+   * l'envoi, elles revenaient à chaque ouverture de l'import, et rien ne
+   * pouvait les écarter (vu en figeant la planche du 21 décembre 2026).
+   */
+  retirees: readonly string[] = []
+): Promise<{ rangees: number; clientsCrees: number; completees: number; retirees: number }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     // Verrouillé : deux onglets qui rangent le même envoi passent l'un après l'autre.
     const [envoi] = await tx.select().from(envoisPieces).where(eq(envoisPieces.id, envoiId)).limit(1).for("update");
-    // Rien à ranger : rien ne s'écrit, et le rangement d'avant garde son « Annuler ».
-    if (!envoi || !aPoser.some((c) => c.pieces.some((p) => idDuRang.has(p.rang)))) return { rangees: 0, clientsCrees: 0, completees: 0 };
+    if (!envoi) return { rangees: 0, clientsCrees: 0, completees: 0, retirees: 0 };
+    // Une pièce de l'envoi, pas encore rangée : rien d'autre ne se retire ici.
+    const parties =
+      retirees.length === 0
+        ? 0
+        : await effacerDesPiecesDans(
+            tx,
+            and(eq(piecesImportees.envoiId, envoi.id), inArray(piecesImportees.id, [...retirees]), inArray(piecesImportees.statut, ["lue", "a_verifier"]))
+          );
+    // Rangée ou effacée entre-temps par un autre onglet : tout s'annule,
+    // comme pour une pièce à ranger qui a changé.
+    if (parties !== retirees.length) throw new Error("Une pièce retirée a changé pendant le rangement.");
+    // Rien à ranger : rien ne s'écrit, et le rangement d'avant garde son
+    // « Annuler ». Des pièces retirées : l'envoi n'attend plus qu'elles.
+    if (!aPoser.some((c) => c.pieces.some((p) => idDuRang.has(p.rang)))) {
+      if (parties > 0) await reduireLEnvoi(tx, envoi.id);
+      return { rangees: 0, clientsCrees: 0, completees: 0, retirees: parties };
+    }
     // Déjà rangé une fois : ce qui reste se range dans un envoi neuf, et
     // « Annuler » ne défera que ce rangement-ci (`emporterLesRestes`).
     let ici = envoi.id;
@@ -460,7 +511,7 @@ export async function rangerEnvoiSelonLePlan(
       .update(envoisPieces)
       .set({ clientsCrees: crees, casesCompletees: completees, rangeLe: new Date() })
       .where(eq(envoisPieces.id, ici));
-    return { rangees, clientsCrees: crees.length, completees: completees.length };
+    return { rangees, clientsCrees: crees.length, completees: completees.length, retirees: parties };
   });
 }
 
@@ -638,16 +689,11 @@ export async function annulerRangement(
         });
       }
     }
-    // Un envoi vidé (un tableau) part : il n'a plus rien à ranger, et la bande
-    // de Vos clients annoncerait « 0 sur 312 ».
-    const [{ restent }] = await tx
-      .select({ restent: sql<number>`count(*)::int` })
-      .from(piecesImportees)
-      .where(eq(piecesImportees.envoiId, envoiId));
-    if (restent === 0) await tx.delete(envoisPieces).where(eq(envoisPieces.id, envoiId));
-    // Gardé, il n'attend que ce qu'il porte : un tableau qui avait emporté les
-    // restes d'un envoi de PDF n'attend plus ses propres lignes, parties.
-    else await tx.update(envoisPieces).set({ clientsCrees: [], casesCompletees: [], rangeLe: null, attendues: restent }).where(eq(envoisPieces.id, envoiId));
+    // Un envoi vidé (un tableau) part. Gardé, il n'attend que ce qu'il porte
+    // (`reduireLEnvoi`) : un tableau qui avait emporté les restes d'un envoi
+    // de PDF n'attend plus ses propres lignes, parties.
+    const restent = await reduireLEnvoi(tx, envoiId);
+    if (restent > 0) await tx.update(envoisPieces).set({ clientsCrees: [], casesCompletees: [], rangeLe: null }).where(eq(envoisPieces.id, envoiId));
     return { ok: true };
   });
 }
@@ -715,6 +761,59 @@ export async function noterHtCherche(ctx: Ctx, id: string, ht: string | null): P
       .set({ montantHt: sql`coalesce(${piecesImportees.montantHt}, ${ht})`, htChercheLe: new Date(), updatedAt: new Date() })
       .where(eq(piecesImportees.id, id));
   });
+}
+
+// ─── Le sens des photos rangées couchées par l'ancien photoEnPdf (migration 0243) ───
+
+/** Les pièces dont le sens n'a jamais été vérifié : leur nom dit lesquelles sont venues en photo. */
+export async function piecesAuSensNonVerifie(ctx: Ctx): Promise<{ id: string; fichierCle: string; fichierNom: string }[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lignes = await tx
+      .select({ id: piecesImportees.id, fichierCle: piecesImportees.fichierCle, fichierNom: piecesImportees.fichierNom })
+      .from(piecesImportees)
+      .where(and(isNull(piecesImportees.sensVerifieLe), isNotNull(piecesImportees.fichierCle), isNotNull(piecesImportees.fichierNom)));
+    return lignes.map((l) => ({ id: l.id, fichierCle: l.fichierCle!, fichierNom: l.fichierNom! }));
+  });
+}
+
+/** Ces pièces ne se reliront plus : leur sens est vu. */
+export async function noterSensVerifie(ctx: Ctx, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx.update(piecesImportees).set({ sensVerifieLe: new Date() }).where(inArray(piecesImportees.id, ids));
+  });
+}
+
+/**
+ * La pièce prend son PDF redressé, si elle a encore l'ancien : une pièce
+ * effacée ou réécrite entre-temps ne reçoit rien, et l'appelant retire le
+ * neuf. L'ancien fichier part par la file de purge, comme tout fichier
+ * remplacé : une transaction annulée ne laisse jamais une pièce sans fichier.
+ */
+export async function redresserLaPiece(ctx: Ctx, id: string, ancienneCle: string, nouvelleCle: string): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ligne] = await tx
+      .update(piecesImportees)
+      .set({ fichierCle: nouvelleCle, sensVerifieLe: new Date(), updatedAt: new Date() })
+      .where(and(eq(piecesImportees.id, id), eq(piecesImportees.fichierCle, ancienneCle)))
+      .returning({ id: piecesImportees.id });
+    if (!ligne) return false;
+    await tx.insert(fichiersAPurger).values({ storageKey: ancienneCle });
+    return true;
+  });
+}
+
+/**
+ * Une pièce rangée quitte le dossier (`suppressionDeLaPiece`, sa demande du
+ * 21 décembre 2026). Son fichier part par la file de purge, comme celui d'une
+ * fiche effacée (`donnees-client.ts`) ; son empreinte part avec la ligne, et la
+ * pièce se réimporte. Une pièce encore à ranger n'est pas de ce geste : son
+ * envoi la tient. Rend `false` quand rien n'est parti.
+ */
+export async function supprimerPieceImportee(ctx: Ctx, id: string): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+    (await effacerDesPiecesDans(tx, and(eq(piecesImportees.id, id), eq(piecesImportees.statut, "rangee")))) > 0
+  );
 }
 
 export async function piecesDuClient(ctx: Ctx, clientId: string): Promise<PieceEnBase[]> {

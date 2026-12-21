@@ -11,6 +11,7 @@ import {
   logosEnPlusDe,
   placerLesLogos,
   poserLImageDuFond,
+  prendreLeLogoDUnePhoto,
   retirerUnLogo,
   sesLogos,
 } from "@/server/repositories/logos-documents";
@@ -23,7 +24,7 @@ import {
   MESSAGES_PAR_DEFAUT,
   type GenreDocument,
 } from "@/lib/message-client";
-import { logoCouche, normaliserAllure, REFUS_LOGO_COUCHE, refusDuLogo, type Allure } from "@/lib/allure-documents";
+import { normaliserAllure, refusDuLogo, type Allure } from "@/lib/allure-documents";
 import {
   apresLeChangementDe,
   avecUnLogoEnPlus,
@@ -40,6 +41,7 @@ import {
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
+import { cadreDeLaPage, placesDeLaPhoto, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 import { lireAllureDevis, reprendreAllureLue } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -308,9 +310,6 @@ async function imageRecue(
   if (!prete.ok) return { ok: false, raison: prete.raison };
 
   const { octets, extension, mimeType } = prete.photo;
-  // Couchée, elle partirait de côté sur chaque devis : l'écran la repeint
-  // debout (`logoPret`), et une autre porte n'a pas à en ranger une.
-  if (logoCouche(octets, mimeType)) return refuser(REFUS_LOGO_COUCHE, "photo couchée");
   const taille = await tailleDuLogo({ octets, mime: mimeType });
   if (!taille) return refuser(IMAGE_ILLISIBLE, "illisible par le lecteur du PDF");
   return { ok: true, octets, extension, mime: mimeType, taille };
@@ -620,8 +619,12 @@ export async function basculerFondAction(visible: boolean): Promise<EtatDesLogos
  *
  * **Ce qui est repris, et ce qui ne l'est pas** (tranché sur la maquette
  * `appli/photographier-mon-devis.html`) : les couleurs, la police reconnue et
- * les mentions/conditions. Jamais les lignes ni les prix. Le logo non plus — on
- * ne le découpe pas d'une photo —, et l'action le DIT dans sa réserve.
+ * les mentions/conditions. Jamais les lignes ni les prix.
+ *
+ * **Le logo se PROPOSE, il ne se pose pas** (sa planche du 16 décembre 2026,
+ * `appli/soignee/photo-reprend-le-logo.html`) : l'action rend où la photo le
+ * montre, et le fond de page qui le reprend ; le téléphone le découpe, le lui
+ * montre, et « Prendre ce logo » (`prendreLeLogoDeLaPhotoAction`) seul le pose.
  *
  * **On ne remplace que ce qui a été LU.** Un champ que la lecture n'a pas su
  * tirer (`null`) laisse la valeur d'avant : photographier un devis ne doit pas
@@ -640,7 +643,16 @@ export async function basculerFondAction(visible: boolean): Promise<EtatDesLogos
 export async function reprendreAllurePhotoAction(
   formData: FormData
 ): Promise<
-  | { ok: true; repris: string[]; reserve: string | null; allure: Allure }
+  | {
+      ok: true;
+      repris: string[];
+      reserve: string | null;
+      allure: Allure;
+      /** Où la page montre le logo, à découper sur le téléphone ; `null` : aucun. */
+      logo: CadreDeLaPage | null;
+      /** Où la page le reprend en fond, ou `null`. */
+      fondDeLaPage: CadreDeLaPage | null;
+    }
   | { ok: false; raison: string }
 > {
   const ctx = await getCurrentCtx();
@@ -664,7 +676,7 @@ export async function reprendreAllurePhotoAction(
 
     const repris = await reprendreAllureLue(ctx, lu.allure);
     declarerLEcriture();
-    return { ok: true, ...repris };
+    return { ok: true, ...repris, logo: lu.allure.logo, fondDeLaPage: lu.allure.fondDeLaPage };
   } catch (err) {
     logger.error("Reprise de l'allure depuis une photo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
@@ -673,6 +685,56 @@ export async function reprendreAllurePhotoAction(
       ok: false,
       raison: "Cette photo n'a pas pu être lue. Réessayez dans un instant.",
     };
+  }
+}
+
+/**
+ * « PRENDRE CE LOGO » — le logo découpé d'une photo de devis (sa planche du
+ * 16 décembre 2026, `appli/soignee/photo-reprend-le-logo.html`). Il remplace
+ * le sien, se pose à la place que la photo montre (`cadre`, en fractions de la
+ * page), et, quand la photo le porte en fond de page (`fond`), le fond le
+ * reprend à sa place, en filigrane.
+ *
+ * **L'image passe par la porte du logo** (`imageRecue`) : le format, la
+ * limite, le nettoyage, la taille lue par le PDF. **Les cadres se relisent**
+ * (`cadreDeLaPage`), et les places se bornent comme sur « Placer mon logo »
+ * (`placesDeLaPhoto`) : rien n'est cru sur parole. Les anciens fichiers
+ * s'effacent APRÈS l'écriture, la règle du logo.
+ */
+export async function prendreLeLogoDeLaPhotoAction(formData: FormData): Promise<EtatDesLogos> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "prendre le logo d'un document photographié");
+    const enCadre = (v: FormDataEntryValue | null) => (typeof v === "string" ? cadreDeLaPage(v.split(",").map(Number)) : null);
+    const cadre = enCadre(formData.get("cadre"));
+    const fondEnvoye = formData.get("fond");
+    const fond = enCadre(fondEnvoye);
+    if (!cadre || (fondEnvoye !== null && !fond)) {
+      logger.warn("Logo d'une photo : cadre illisible", { cadre: formData.get("cadre"), fond: fondEnvoye });
+      return { ok: false, raison: NON_ENREGISTREE };
+    }
+    const recue = await imageRecue(ctx, formData);
+    if (!recue.ok) return recue;
+
+    const objet = await enregistrerObjet(
+      `entreprises/${ctx.entrepriseId}/logo`,
+      recue.octets,
+      recue.extension,
+      recue.mime
+    );
+    const anciennes = await prendreLeLogoDUnePhoto(ctx, { storageKey: objet.storageKey, mime: recue.mime }, fond !== null, (lues) =>
+      placesDeLaPhoto(lues, recue.taille.largeur / recue.taille.hauteur, cadre, fond)
+    );
+    for (const cle of anciennes) await supprimerObjet(cle);
+    // L'aperçu de L'allure se relit, comme après « Placer mon logo » : toute
+    // écriture se déclare par une seule porte (§717).
+    declarerLEcriture();
+    return etatDesLogos(ctx);
+  } catch (err) {
+    logger.error("Le logo de la photo n'a pas pu être pris", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: NON_ENREGISTREE };
   }
 }
 
