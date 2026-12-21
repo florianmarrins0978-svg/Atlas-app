@@ -46,6 +46,11 @@ const TYPES: Record<string, string> = {
   // servies. Ce sont des images, elles ne portent aucun script.
   ".heic": "image/heic",
   ".heif": "image/heif",
+  // Les PDF rangés : un ticket ou une facture reçue (Ma TVA, la fiche d'un
+  // fournisseur), un bilan. Le navigateur les montre dans sa visionneuse, qui
+  // n'exécute rien avec la session de la page ; servis comme inconnus, ils se
+  // téléchargeaient au lieu de s'ouvrir.
+  ".pdf": "application/pdf",
   // Audio — les dictées (`src/server/services/note-vocale-entrante.ts`).
   ".webm": "audio/webm",
   ".ogg": "audio/ogg",

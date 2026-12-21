@@ -31,7 +31,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       ...enTetesDeRemise({
         telecharger: veutTelecharger(req.url),
         nom: `Bilan du comptable${extension}`,
-        type: b.nature === "pdf" ? "application/pdf" : typeDepuisCle(b.cle),
+        type: typeDepuisCle(b.cle),
       }),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",

@@ -17,6 +17,7 @@ const ATT = "src/app/termines/tva/EnAttenteDePaiement.tsx";
 const ACH = "src/app/termines/tva/AchatsTva.tsx";
 /** La feuille de saisie d'un achat, sortie d'AchatsTva le 24 octobre 2026 pour servir aussi au Check up. */
 const FEUILLE = "src/app/termines/tva/FeuilleAchat.tsx";
+const PAYE_PAR = "src/app/termines/tva/PayePar.tsx";
 const PUB = "src/app/factures/[jeton]/page.tsx";
 
 const OU_FACTURE = "« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture";
@@ -610,7 +611,10 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     reserve: "Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.",
     source: ACH,
     preuves: ['"Scanner un ticket"', "accept={ACCEPT_PHOTOS_OU_PDF}"],
-    ailleurs: [{ source: FEUILLE, preuves: ['"Ajouter aux achats"', "Payé par", "Gardez le papier, la photo ne le remplace pas."] }],
+    ailleurs: [
+      { source: FEUILLE, preuves: ['"Ajouter aux achats"', "<PayePar", "Gardez le papier, la photo ne le remplace pas."] },
+      { source: PAYE_PAR, preuves: ["Payé par"] },
+    ],
   },
   {
     id: "tva-achat-main",
@@ -623,7 +627,10 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     reserve: "Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.",
     source: ACH,
     preuves: ["Écrire à la main"],
-    ailleurs: [{ source: FEUILLE, preuves: ['libelle="Où"', '"Total payé"', "Payé par", "MOYENS_PROPOSES.map", 'libelle="Taux"', '"Ajouter aux achats"'] }],
+    ailleurs: [
+      { source: FEUILLE, preuves: ['libelle="Où"', '"Total payé"', "<PayePar", 'libelle="Taux"', '"Ajouter aux achats"'] },
+      { source: PAYE_PAR, preuves: ["Payé par", "MOYENS_PROPOSES.map"] },
+    ],
   },
   {
     id: "tva-detail",

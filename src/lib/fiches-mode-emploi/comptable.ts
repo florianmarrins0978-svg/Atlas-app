@@ -56,9 +56,9 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     geste:
       "Sous « À justifier », touchez « Photographier le ticket » sur la ligne, prenez la photo ou choisissez-la, " +
       "vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne.",
-    reserve: "Plusieurs tickets du même montant : Cause demande lequel.",
+    reserve: "Plusieurs pièces du même montant : Cause demande laquelle.",
     source: CARTE,
-    preuves: ["Photographier le ticket", "Plusieurs tickets du même montant.", "Ticket rangé, il rejoint sa ligne."],
+    preuves: ["Photographier le ticket", "s du même montant. ${pieces.feminin", "Ticket rangé, il rejoint sa ligne."],
     ailleurs: [
       { source: DOSSIER, preuves: ["À justifier", "<CarteARegarder"] },
       { source: FEUILLE, preuves: ['"Ajouter aux achats"'] },
