@@ -87,7 +87,14 @@ async function main() {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
     await carte.waitFor();
     assert.equal(await carte.locator('a[data-atlas="photographier-ticket"]').count(), 0, "le bouton mène encore ailleurs");
-    await carte.locator('[data-atlas="photo-du-ticket-entree"]').setInputFiles({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    // Par la porte : le bouton de la carte propose le choix de Ma TVA, et la
+    // photo nette montre le ticket gardé avant de partir (21 décembre 2026).
+    await carte.locator('[data-atlas="photographier-ticket"]').click();
+    await page.locator('[data-atlas="feuille-choix-du-scan"]').waitFor();
+    const [menu] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), page.click('[data-atlas="photo-ou-fichier"]')]);
+    await menu.setFiles({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    await page.locator('[data-atlas="feuille-ticket-garde"]').waitFor({ timeout: 60_000 });
+    await page.click('[data-atlas="continuer-le-ticket"]');
     await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
     assert.equal(new URL(page.url()).pathname, "/termines/comptable");
   });

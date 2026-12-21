@@ -13,7 +13,8 @@ import { createRequire } from "node:module";
 import { cheminDuNavigateur } from "../_navigateur.mjs";
 const exiger = createRequire(import.meta.url);
 export const { chromium } = exiger("playwright");
-export const lancer = () => chromium.launch({ executablePath: cheminDuNavigateur() });
+/** `args` : les options de Chromium d'une planche qui en a besoin (une caméra simulée). */
+export const lancer = (args = []) => chromium.launch({ executablePath: cheminDuNavigateur(), args });
 
 export const BASE = process.env.ATLAS_ADRESSE ?? "http://localhost:3001";
 

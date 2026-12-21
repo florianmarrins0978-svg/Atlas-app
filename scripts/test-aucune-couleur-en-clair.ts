@@ -69,6 +69,11 @@ const SURVEILLES = [
   "src/app/chantiers/[id]/devis-complet/BandeauMiseEnForme.tsx",
   "src/app/chantiers/[id]/devis-complet/DescriptionMiseEnForme.tsx",
   "src/components/atlas/TexteMisEnForme.tsx",
+  // La prise du ticket et le viseur du scan automatique (21 décembre 2026) :
+  // sur l'image de la caméra, les boutons prennent `surPhoto` et le contour
+  // du ticket `colors.or` ; le reste les jetons.
+  "src/components/atlas/PriseDuTicket.tsx",
+  "src/components/atlas/ViseurDuTicket.tsx",
 ];
 
 /**

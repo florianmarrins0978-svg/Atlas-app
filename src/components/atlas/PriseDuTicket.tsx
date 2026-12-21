@@ -1,21 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors, font, voile } from "@/lib/design-tokens";
 import type { Coins, Point } from "@/lib/redresser-ticket";
-import { estUnPdf } from "@/lib/type-de-fichier";
-import { lirePhotoDuTicket, ticketSurSesCoins, type PhotoDuTicket, type PhotoLue } from "./nettoyer-photo";
+import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
+import { aiguillerLaPhoto, ticketSurSesCoins, type PhotoAiguillee, type PhotoDuTicket, type PhotoLue } from "./nettoyer-photo";
+import ViseurDuTicket from "./ViseurDuTicket";
 import { enCapitale } from "@/lib/capitale";
 
 /**
  * LA PRISE D'UN TICKET : ses choix du 29 novembre 2026 sur sa planche
  * (`appli/soignee/ticket-coins-au-doigt.html`) : *« oui pour les coins, oui
- * pour floue »*.
+ * pour floue »*, puis ceux du 21 décembre 2026 sur celle du scan automatique
+ * (`appli/soignee/ticket-scan-automatique.html`).
  *
- *   · Sûr de lui, le téléphone ne demande rien : la photo et le ticket nettoyé
- *     partent ensemble, comme avant.
+ *   · « Scanner un ticket » propose **« Scan automatique »** ou **« Photo ou
+ *     fichier »**, le menu du téléphone d'avant : une page web ne peut rien
+ *     ajouter à ce menu. Le viseur (`ViseurDuTicket.tsx`) se déclenche seul.
+ *   · Sûr de lui, le téléphone montre « Le ticket gardé » : il valide et ça
+ *     part (*« quand le tel est sûr de lui je veux qu'il ouvre quand même et si
+ *     ça va à l'utilisateur il valide et ça part »*, 21 décembre). Le ticket
+ *     montré est celui qu'il a trouvé ; les coins ne se reprennent qu'à la
+ *     demande (*« si le scan l'a pris correctement il faut pas qu'il se dégrade
+ *     volontairement pour que l'on corrige au doigt »*).
  *   · S'il doute, une feuille montre la photo et ses quatre coins : il les pose
  *     du doigt, une loupe montre ce qui est sous le doigt (le doigt cache le
  *     coin qu'il déplace), puis il garde le ticket.
@@ -28,56 +37,66 @@ import { enCapitale } from "@/lib/capitale";
  */
 
 type Etape =
+  | { e: "choix" }
   | { e: "coins"; lue: PhotoLue; coins: Coins }
   | { e: "garde"; lue: PhotoLue; coins: Coins; apercu: HTMLCanvasElement | null; nette: File | null; avis: string | null }
   | { e: "floue"; lue: PhotoLue; coins: Coins | null; nette: File | null; avis: string };
 
-/** Les coins d'un ticket introuvable : un cadre au milieu, à poser à la main. */
-function coinsParDefaut(l: number, h: number): Coins {
-  return [
-    [l * 0.15, h * 0.12],
-    [l * 0.85, h * 0.12],
-    [l * 0.85, h * 0.88],
-    [l * 0.15, h * 0.88],
-  ];
-}
-
 const NOMS = ["haut gauche", "haut droit", "bas droit", "bas gauche"];
 
 /**
- * `prendre(fichier)` rend ce qui part au serveur, ou `null` quand il reprend la
- * photo ou ferme la feuille (rien ne part). `reprendre` rouvre l'appareil
- * photo, depuis l'appui même : un navigateur ne l'ouvre qu'au doigt.
+ * `ouvrir()` propose le choix, depuis l'appui même : un navigateur n'ouvre le
+ * menu du téléphone qu'au doigt. `envoyer` reçoit ce qui part au serveur ;
+ * rien ne part quand il ferme une feuille ou reprend la photo. `lit` : la photo
+ * choisie est en train d'être lue, avant toute feuille.
  */
-export function usePriseDuTicket(reprendre: () => void): { prendre: (fichier: File) => Promise<PhotoDuTicket | null>; feuille: React.ReactNode } {
+export function usePriseDuTicket(envoyer: (photo: PhotoDuTicket) => void): { ouvrir: () => void; lit: boolean; feuille: React.ReactNode } {
   const [etape, setEtape] = useState<Etape | null>(null);
-  const resoudre = useRef<((p: PhotoDuTicket | null) => void) | null>(null);
+  const [viseur, setViseur] = useState(false);
+  const [lit, setLit] = useState(false);
+  const entree = useRef<HTMLInputElement>(null);
+  /** D'où vient la photo : « Reprendre la photo » y ramène. */
+  const origine = useRef<"scan" | "photo">("photo");
 
-  const finir = useCallback((p: PhotoDuTicket | null) => {
+  const finir = (photo: PhotoDuTicket | null) => {
     setEtape(null);
-    resoudre.current?.(p);
-    resoudre.current = null;
-  }, []);
+    if (photo) envoyer(photo);
+  };
 
-  const prendre = useCallback(async (fichier: File): Promise<PhotoDuTicket | null> => {
-    // Une facture reçue en PDF (8 décembre 2026) n'a ni coins ni flou : elle
-    // part telle quelle, et le serveur la reconnaît à ses octets.
-    if (estUnPdf(fichier.type, fichier.name)) return { originale: fichier, nette: null };
-    const lue = await lirePhotoDuTicket(fichier);
-    if (!lue.image) return { originale: lue.originale, nette: null };
-    if (lue.trouve?.sur) {
-      const n = await ticketSurSesCoins(lue, lue.trouve.coins);
-      if (!n.avis) return { originale: lue.originale, nette: n.nette };
-      return new Promise((ok) => {
-        resoudre.current = ok;
-        setEtape({ e: "floue", lue, coins: lue.trouve!.coins, nette: n.nette, avis: n.avis! });
-      });
+  function montrer(a: PhotoAiguillee) {
+    if (a.e === "telle-quelle") return finir(a.photo);
+    if (a.e === "sure") return setEtape({ e: "garde", lue: a.lue, coins: a.coins, apercu: a.apercu, nette: a.nette, avis: null });
+    if (a.e === "floue") return setEtape({ e: "floue", lue: a.lue, coins: a.coins, nette: a.nette, avis: a.avis });
+    setEtape({ e: "coins", lue: a.lue, coins: a.coins });
+  }
+
+  async function lire(fichier: File) {
+    setLit(true);
+    // Une lecture qui lève (la mémoire du téléphone, un fichier abîmé) ne
+    // laisse pas le bouton sur « Envoi… » : l'erreur remonte telle quelle.
+    try {
+      montrer(await aiguillerLaPhoto(fichier));
+    } finally {
+      setLit(false);
     }
-    return new Promise((ok) => {
-      resoudre.current = ok;
-      setEtape({ e: "coins", lue, coins: lue.trouve?.coins ?? coinsParDefaut(lue.image!.largeur, lue.image!.hauteur) });
-    });
-  }, []);
+  }
+
+  function photoOuFichier() {
+    origine.current = "photo";
+    setViseur(false);
+    entree.current?.click();
+  }
+
+  function scanAutomatique() {
+    origine.current = "scan";
+    setViseur(true);
+  }
+
+  /** « Reprendre la photo » : le viseur après un scan, le menu du téléphone sinon. */
+  function reprendre() {
+    if (origine.current === "scan") scanAutomatique();
+    else photoOuFichier();
+  }
 
   async function garder(lue: PhotoLue, coins: Coins) {
     const n = await ticketSurSesCoins(lue, coins);
@@ -85,90 +104,146 @@ export function usePriseDuTicket(reprendre: () => void): { prendre: (fichier: Fi
   }
 
   const feuille = (
-    <BottomSheet open={etape !== null} onBackdropClick={() => finir(null)}>
-      {etape?.e === "coins" && (
-        <div data-atlas="feuille-coins-du-ticket">
-          <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-            Les quatre coins
-          </h2>
-          <p className="mt-1 text-[15.5px] leading-[1.4]" style={{ color: colors.ink }}>
-            Posez chaque rond sur un coin du ticket.
-          </p>
-          <CoinsAuDoigt lue={etape.lue} coins={etape.coins} poser={(coins) => setEtape({ ...etape, coins })} />
-          <div className="mt-4 grid gap-1">
-            <PrimaryButton pleineLargeur onClick={() => void garder(etape.lue, etape.coins)} repere="garder-ce-ticket">
-              Garder ce ticket
+    <>
+      {/* **Sans `capture`.** L'attribut forcerait l'appareil photo et retirerait
+          l'accès à la photothèque : un ticket déjà photographié la veille
+          deviendrait inatteignable. Sans lui, le téléphone propose les deux,
+          même arbitrage que la pellicule des chantiers (`ARCHITECTURE.md` §60).
+          Et « Fichiers » pour une facture reçue en PDF (8 décembre 2026). */}
+      <input
+        ref={entree}
+        type="file"
+        accept={ACCEPT_PHOTOS_OU_PDF}
+        className="hidden"
+        data-atlas="photo-du-ticket-entree"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void lire(f);
+        }}
+      />
+      {viseur && (
+        <ViseurDuTicket
+          pris={(a) => {
+            setViseur(false);
+            montrer(a);
+          }}
+          fermer={() => setViseur(false)}
+          photoOuFichier={photoOuFichier}
+        />
+      )}
+      <BottomSheet open={etape !== null} onBackdropClick={() => finir(null)}>
+        {etape?.e === "choix" && (
+          <div className="grid gap-1" data-atlas="feuille-choix-du-scan">
+            <PrimaryButton
+              pleineLargeur
+              onClick={() => {
+                setEtape(null);
+                scanAutomatique();
+              }}
+              repere="scan-automatique"
+            >
+              Scan automatique
             </PrimaryButton>
-            <button type="button" onClick={() => finir({ originale: etape.lue.originale, nette: null })} className="min-h-[48px] text-[16px] font-medium" style={{ color: colors.ink }} data-atlas="garder-la-photo-entiere">
-              Garder la photo entière
-            </button>
             <button
               type="button"
               onClick={() => {
-                finir(null);
-                reprendre();
+                setEtape(null);
+                photoOuFichier();
               }}
               className="min-h-[48px] text-[16px] font-semibold"
               style={{ color: colors.orTexte }}
-              data-atlas="reprendre-la-photo"
+              data-atlas="photo-ou-fichier"
             >
-              Reprendre la photo
+              Photo ou fichier
             </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {etape?.e === "garde" && (
-        <div data-atlas="feuille-ticket-garde">
-          <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-            Le ticket gardé
-          </h2>
-          <Apercu toile={etape.apercu} />
-          <div className="mt-4 grid gap-1">
-            <PrimaryButton
-              pleineLargeur
-              onClick={() => (etape.avis ? setEtape({ e: "floue", lue: etape.lue, coins: etape.coins, nette: etape.nette, avis: etape.avis }) : finir({ originale: etape.lue.originale, nette: etape.nette }))}
-              repere="continuer-le-ticket"
-            >
-              Continuer
-            </PrimaryButton>
-            <button type="button" onClick={() => setEtape({ e: "coins", lue: etape.lue, coins: etape.coins })} className="min-h-[48px] text-[16px] font-semibold" style={{ color: colors.orTexte }} data-atlas="reprendre-les-coins">
-              Reprendre les coins
-            </button>
+        {etape?.e === "coins" && (
+          <div data-atlas="feuille-coins-du-ticket">
+            <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
+              Les quatre coins
+            </h2>
+            <p className="mt-1 text-[15.5px] leading-[1.4]" style={{ color: colors.ink }}>
+              Posez chaque rond sur un coin du ticket.
+            </p>
+            <CoinsAuDoigt lue={etape.lue} coins={etape.coins} poser={(coins) => setEtape({ ...etape, coins })} />
+            <div className="mt-4 grid gap-1">
+              <PrimaryButton pleineLargeur onClick={() => void garder(etape.lue, etape.coins)} repere="garder-ce-ticket">
+                Garder ce ticket
+              </PrimaryButton>
+              <button type="button" onClick={() => finir({ originale: etape.lue.originale, nette: null })} className="min-h-[48px] text-[16px] font-medium" style={{ color: colors.ink }} data-atlas="garder-la-photo-entiere">
+                Garder la photo entière
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  finir(null);
+                  reprendre();
+                }}
+                className="min-h-[48px] text-[16px] font-semibold"
+                style={{ color: colors.orTexte }}
+                data-atlas="reprendre-la-photo"
+              >
+                Reprendre la photo
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {etape?.e === "floue" && (
-        <div data-atlas="feuille-photo-floue">
-          <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
-            {etape.avis.startsWith("Photo floue") ? "Photo floue" : "Ticket trop loin"}
-          </h2>
-          <p className="mt-2 rounded-[14px] px-3.5 py-2.5 text-[15px] leading-[1.4]" style={{ backgroundColor: colors.carteAmbreFond, color: colors.carteAmbreTexte }} role="status">
-            {enCapitale(etape.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, ""))}
-          </p>
-          <Apercu toile={etape.lue.toile} />
-          <div className="mt-4 grid gap-1">
-            <PrimaryButton
-              pleineLargeur
-              onClick={() => {
-                finir(null);
-                reprendre();
-              }}
-              repere="reprendre-la-photo-floue"
-            >
-              Reprendre la photo
-            </PrimaryButton>
-            <button type="button" onClick={() => finir({ originale: etape.lue.originale, nette: etape.nette })} className="min-h-[48px] text-[16px] font-medium" style={{ color: colors.ink }} data-atlas="garder-quand-meme">
-              Garder quand même
-            </button>
+        {etape?.e === "garde" && (
+          <div data-atlas="feuille-ticket-garde">
+            <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
+              Le ticket gardé
+            </h2>
+            <Apercu toile={etape.apercu} />
+            <div className="mt-4 grid gap-1">
+              <PrimaryButton
+                pleineLargeur
+                onClick={() => (etape.avis ? setEtape({ e: "floue", lue: etape.lue, coins: etape.coins, nette: etape.nette, avis: etape.avis }) : finir({ originale: etape.lue.originale, nette: etape.nette }))}
+                repere="continuer-le-ticket"
+              >
+                Continuer
+              </PrimaryButton>
+              <button type="button" onClick={() => setEtape({ e: "coins", lue: etape.lue, coins: etape.coins })} className="min-h-[48px] text-[16px] font-semibold" style={{ color: colors.orTexte }} data-atlas="reprendre-les-coins">
+                Reprendre les coins
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-    </BottomSheet>
+        )}
+
+        {etape?.e === "floue" && (
+          <div data-atlas="feuille-photo-floue">
+            <h2 className="text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
+              {etape.avis.startsWith("Photo floue") ? "Photo floue" : "Ticket trop loin"}
+            </h2>
+            <p className="mt-2 rounded-[14px] px-3.5 py-2.5 text-[15px] leading-[1.4]" style={{ backgroundColor: colors.carteAmbreFond, color: colors.carteAmbreTexte }} role="status">
+              {enCapitale(etape.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, ""))}
+            </p>
+            <Apercu toile={etape.lue.toile} />
+            <div className="mt-4 grid gap-1">
+              <PrimaryButton
+                pleineLargeur
+                onClick={() => {
+                  finir(null);
+                  reprendre();
+                }}
+                repere="reprendre-la-photo-floue"
+              >
+                Reprendre la photo
+              </PrimaryButton>
+              <button type="button" onClick={() => finir({ originale: etape.lue.originale, nette: etape.nette })} className="min-h-[48px] text-[16px] font-medium" style={{ color: colors.ink }} data-atlas="garder-quand-meme">
+                Garder quand même
+              </button>
+            </div>
+          </div>
+        )}
+      </BottomSheet>
+    </>
   );
 
-  return { prendre, feuille };
+  return { ouvrir: () => setEtape({ e: "choix" }), lit, feuille };
 }
 
 /** Une image prête, montrée à la largeur de la feuille, sans dépasser la moitié de l'écran. */

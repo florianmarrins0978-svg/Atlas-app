@@ -38,8 +38,13 @@ export type Coins = [Point, Point, Point, Point];
 /** Le ticket trouvé, et si le téléphone est sûr de lui. */
 export type TicketTrouve = { coins: Coins; sur: boolean };
 
-/** Le grand côté de l'image où se cherche le papier : 640 pixels suffisent à le voir. */
-const DETECTION = 640;
+/**
+ * Le grand côté de l'image où se cherche le papier : 640 pixels suffisent à le
+ * voir. Exporté pour le viseur du scan automatique, qui réduit chaque image de
+ * la caméra à cette taille en la dessinant, plutôt que de lire ses millions de
+ * pixels huit fois par seconde.
+ */
+export const DETECTION = 640;
 /** Le plus grand côté du ticket gardé : la finesse d'une photo de téléphone, bornée pour la mémoire. */
 export const COTE_GARDE = 2400;
 /** Sous ce chiffre, la photo est floue (mesuré sur ses photos, nette vers 10, floue vers 2). */
@@ -269,7 +274,7 @@ function ticketAuSeuil(score: Float32Array, w: number, h: number, seuil: number)
     const chaine: { seg: [Point, Point]; l: number }[] = [];
     while (j !== a) {
       const s2 = (j + 1) % env.length;
-      const l = Math.hypot(env[s2]![0] - env[j]![0], env[s2]![1] - env[j]![1]);
+      const l = ecartEntre(env[j]!, env[s2]!);
       chaine.push({ seg: [env[j]!, env[s2]!], l });
       if (l > long) {
         long = l;
@@ -478,6 +483,20 @@ function commeUnScan(gris: Float32Array, W: number, H: number): Uint8ClampedArra
   return sortie;
 }
 
+/** L'écart entre deux points de l'image, en pixels. */
+export function ecartEntre(a: Point, b: Point): number {
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+}
+
+/**
+ * La largeur du ticket posé sur ses coins, dans l'image : le plus long de ses
+ * bords du haut et du bas. C'est celle que `avisSurLaPhoto` juge sur une photo,
+ * et celle que le viseur juge avant de se déclencher : une seule mesure.
+ */
+export function largeurSurSesCoins(coins: Coins): number {
+  return Math.max(ecartEntre(coins[0], coins[1]), ecartEntre(coins[3], coins[2]));
+}
+
 /** Le ticket remis droit et nettoyé, sa netteté, et sa largeur dans la photo. */
 export type TicketRedresse = { image: ImageRvba; nettete: number; largeur: number };
 
@@ -488,9 +507,8 @@ export type TicketRedresse = { image: ImageRvba; nettete: number; largeur: numbe
  */
 export function redresser(img: ImageRvba, coins: Coins, coteMax = COTE_GARDE): TicketRedresse {
   const { data: px, largeur: W0, hauteur: H0 } = img;
-  const dist = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const largeur = Math.max(dist(coins[0], coins[1]), dist(coins[3], coins[2]));
-  const hauteur = Math.max(dist(coins[0], coins[3]), dist(coins[1], coins[2]));
+  const largeur = largeurSurSesCoins(coins);
+  const hauteur = Math.max(ecartEntre(coins[0], coins[3]), ecartEntre(coins[1], coins[2]));
   const e = Math.min(1, coteMax / Math.max(largeur, hauteur));
   const W = Math.max(40, Math.round(largeur * e));
   const H = Math.max(40, Math.round(hauteur * e));

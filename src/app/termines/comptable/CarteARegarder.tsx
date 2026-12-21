@@ -8,7 +8,7 @@ import { enEuros } from "@/lib/euros";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
-import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
+import { photoRedresseeOuEntiere, type PhotoDuTicket } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
@@ -95,9 +95,8 @@ export default function CarteARegarder({
     lire: (v) => lireUnMontantTape(v, "un total"),
     dire: setRefus,
   });
-  const objectif = useRef<HTMLInputElement>(null);
   const fichierHorsAtlas = useRef<HTMLInputElement>(null);
-  const priseDuTicket = usePriseDuTicket(() => objectif.current?.click());
+  const priseDuTicket = usePriseDuTicket(envoyerLaPhoto);
   // **La photo se prend ICI, pour CETTE ligne** (lot 5, 24 octobre 2026) :
   // la même feuille que Ma TVA, et le ticket rejoint sa ligne à l'enregistrement.
   const [feuille, setFeuille] = useState<(DepartDeLaFeuille & { aujourdHui: string }) | null>(null);
@@ -131,12 +130,11 @@ export default function CarteARegarder({
     });
   }
 
-  function photographier(fichier: File) {
+  // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`) : ce qui
+  // en sort part ici.
+  function envoyerLaPhoto(photo: PhotoDuTicket) {
     setRefus(null);
     demarrer(async () => {
-      // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`).
-      const photo = await priseDuTicket.prendre(fichier);
-      if (!photo) return;
       const fd = new FormData();
       fd.set("ticket", photo.originale);
       if (photo.nette) fd.set("ticketNet", photo.nette);
@@ -521,14 +519,14 @@ export default function CarteARegarder({
               <>
                 <button
                   type="button"
-                  disabled={enCours}
-                  onClick={() => objectif.current?.click()}
+                  disabled={enCours || priseDuTicket.lit}
+                  onClick={priseDuTicket.ouvrir}
                   className={creux}
                   style={styleCreux}
                   data-atlas="photographier-ticket"
                 >
                   <Icone nom="photo" taille={21} />
-                  {enCours ? "Envoi…" : "Photographier le ticket"}
+                  {enCours || priseDuTicket.lit ? "Envoi…" : "Photographier le ticket"}
                 </button>
                 <button
                   type="button"
@@ -570,21 +568,6 @@ export default function CarteARegarder({
         </>
       )}
 
-      {/* Sans `capture` : le téléphone propose l'appareil ET la photothèque, un
-          ticket photographié la veille reste atteignable (comme Ma TVA), et
-          « Fichiers » pour une facture reçue en PDF. */}
-      <input
-        ref={objectif}
-        type="file"
-        accept={ACCEPT_PHOTOS_OU_PDF}
-        className="hidden"
-        data-atlas="photo-du-ticket-entree"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) photographier(f);
-        }}
-      />
       <input
         ref={fichierHorsAtlas}
         type="file"
