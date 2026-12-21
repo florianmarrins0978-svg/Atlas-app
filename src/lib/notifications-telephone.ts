@@ -200,6 +200,10 @@ export function heureVoisine(heure: number, pas: 1 | -1): number {
  * notification est choisie, ou le lien de devis expiré. Sinon les heures ne
  * règlent rien, et leur ligne s'efface de l'écran comme le délai d'un rappel
  * éteint : la laisser inviterait à régler ce qui ne sonne pas.
+ *
+ * **Le lien expiré seul suffit à la faire paraître**, ce que sa planche ne
+ * montrait pas : sa décision du 21 décembre 2026, devant cet écart, *« Laisse
+ * la »*. Sans elle, des heures qu'il ne voit pas retiendraient ce lien.
  */
 export function laTourneeSonne(reglages: ReglagesRappels, choix: readonly TypeTelephone[]): boolean {
   return choix.some((type) => {

@@ -93,7 +93,7 @@
 </tr>
 <tr>
 <td>Quand la ligne paraît</td>
-<td><strong>Comme la planche, plus un cas qu'elle ne montrait pas</strong> : dès qu'un rappel allumé a sa Notification, et aussi quand seul « Lien de devis expiré » sonne, parce qu'il passe par la même tournée et attend les mêmes heures. À toi de trancher</td>
+<td><strong>Comme la planche, plus un cas qu'elle ne montrait pas</strong> : dès qu'un rappel allumé a sa Notification, et aussi quand seul « Lien de devis expiré » sonne, parce qu'il passe par la même tournée et attend les mêmes heures. Gardé par toi le 21 : <em>« Laisse la »</em></td>
 <td></td>
 <td><code>src/lib/notifications-telephone.ts</code> (<code>laTourneeSonne</code>)</td>
 </tr>
@@ -159,7 +159,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong>la ligne paraît aussi pour le seul lien expiré</strong>, ce que la planche ne montrait pas</td>
-<td>sans cela, un patron qui ne fait sonner que ce lien serait tenu par des heures qu'il ne voit pas et ne peut pas changer. Tu peux le refuser : la ligne ne paraîtrait alors que pour les quatre rappels, et le lien suivrait les heures sans qu'on les voie. <code>TODO.md</code> le dit aussi</td>
+<td>sans cela, un patron qui ne fait sonner que ce lien serait tenu par des heures qu'il ne voit pas et ne peut pas changer. Tu l'as gardé le 21 : <em>« Laisse la »</em>. <code>TODO.md</code>, <code>ARCHITECTURE.md</code> §743 et le commentaire de <code>laTourneeSonne</code> le disent</td>
 </tr>
 <tr>
 <td><strong>le choix des types se pose en base dans la suite navigateur</strong>, au lieu de l'interrupteur « Notification »</td>
@@ -183,6 +183,7 @@
 <p>Le 16 décembre : <em>« je veux bien un réglage heure des rappels dans réglage notification, comme ça eux ils choisiront. Sinon par défaut tu peux laisser 20h 8h »</em>.</p>
 <p>Le 20 décembre, devant la planche : <em>« Je veux pas de limite de temps pour les rappelle les utilisateur choisirons d'eux même »</em>.</p>
 <p>Le 21 décembre : <em>« Tu peux coder pas de batterie »</em>.</p>
+<p>Puis, sur la ligne qui paraît pour le seul lien expiré : <em>« Laisse la »</em>. Et sur la batterie : <em>« Pas de batterie »</em>.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -384,7 +385,7 @@
 <tr>
 <td>la planche contre le code : <code>appli/scripts/heures-des-rappels/composer.mjs:62-66</code>, <code>notifications-telephone.ts</code> (<code>laTourneeSonne</code>)</td>
 <td>la ligne paraît pour le seul lien expiré, la planche non ; <code>TODO.md:747</code> disait encore la règle de la planche</td>
-<td><strong>gardé, et dit</strong> : l'écart était décidé et écrit dans « fait autrement » ; c'est à toi de trancher. <code>TODO.md:747</code> le dit désormais</td>
+<td><strong>gardé, et dit</strong> : l'écart était décidé et écrit dans « fait autrement » ; tu l'as gardé (<em>« Laisse la »</em>). <code>TODO.md:747</code> le dit désormais</td>
 </tr>
 <tr>
 <td>les modifications sans preuve : <code>grep -n "notification-du-type" scripts/*-e2e.ts</code>, <code>SurCeTelephone.tsx:324</code></td>
@@ -482,7 +483,7 @@
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Pas jouée</strong> : tu l'as exclue (« pas de batterie »). Le niveau du lot est 3 (<code>npm run niveau</code> : une migration, le schéma, une route d'API), et <code>main</code> exige alors <code>npm run verifier:avant-livraison</code>. Le lot reste donc sur la branche <code>claude/zen-johnson-74d5i5</code>.</p>
+<p><strong>Pas jouée</strong> : tu l'as exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (<code>npm run niveau</code> : une migration, le schéma, une route d'API), et <code>main</code> exige alors <code>npm run verifier:avant-livraison</code>. Le lot reste donc sur la branche <code>claude/zen-johnson-74d5i5</code>.</p>
 <p>Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les suites pures et base du lot (sous <code>atlas_app</code> pour les suites base), les suites qui emploient ce qui a changé, et 14 suites navigateur, celles des deux écrans touchés et celle de l'agenda, avec la commande que <code>scripts/monter-base-locale.sh:122</code> donne. Une tentative sous <code>atlas_app</code> pour les suites navigateur a échoué au montage : leurs propres requêtes lisent à travers les entreprises, elles ne sont pas faites pour ce rôle ; la RLS du lot est tenue par les suites base sous <code>atlas_app</code>.</p>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -497,16 +498,12 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie, puis <code>main</code></td>
-<td>toi, le oui à la batterie ; puis Claude, la poussée</td>
+<td>la batterie, puis <code>main</code> : sans elle, le lot n'arrive pas sur ton espace</td>
+<td>toi, le oui à la batterie quand tu le voudras ; puis Claude, la poussée</td>
 </tr>
 <tr>
 <td>sur ton iPhone : régler une heure, puis voir un rappel sonner à l'heure de début</td>
 <td>toi, une fois sur <code>main</code> ; pas vérifiable ICI</td>
-</tr>
-<tr>
-<td>la ligne pour le seul lien expiré (fait autrement que la planche)</td>
-<td>toi : la garder, ou la retirer</td>
 </tr>
 </tbody></table></div>
 </main>

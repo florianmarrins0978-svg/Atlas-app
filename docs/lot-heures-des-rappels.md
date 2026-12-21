@@ -10,7 +10,7 @@
 | Aucune limite (ta décision du 20) | **Codé** : chaque heure fait le tour du cadran, 23 h puis 0 h ; aucun bouton ne se grise ; une fin avant le début franchit minuit ; une fin égale au début dit « Toute la journée. » | les deux constantes `HEURE_DE_DEBUT` et `HEURE_DE_FIN` | `src/lib/notifications-telephone.ts` |
 | 8 h à 20 h par défaut (ta demande du 16) | **Codé** : deux colonnes de l'entreprise, 8 et 20 par défaut, posées sur toutes les entreprises existantes par la migration | | `drizzle/0244_heures_des_rappels.sql` |
 | La tournée qui sonne | **Chaque entreprise à ses heures** : la tournée horaire lit les heures de chacune et laisse attendre celles dont ce n'est pas l'heure ; un rappel né la nuit sonne à l'heure de début | le contrôle de l'heure unique en tête de la tournée | `src/server/repositories/notifications-telephone.ts` |
-| Quand la ligne paraît | **Comme la planche, plus un cas qu'elle ne montrait pas** : dès qu'un rappel allumé a sa Notification, et aussi quand seul « Lien de devis expiré » sonne, parce qu'il passe par la même tournée et attend les mêmes heures. À toi de trancher | | `src/lib/notifications-telephone.ts` (`laTourneeSonne`) |
+| Quand la ligne paraît | **Comme la planche, plus un cas qu'elle ne montrait pas** : dès qu'un rappel allumé a sa Notification, et aussi quand seul « Lien de devis expiré » sonne, parce qu'il passe par la même tournée et attend les mêmes heures. Gardé par toi le 21 : *« Laisse la »* | | `src/lib/notifications-telephone.ts` (`laTourneeSonne`) |
 | Des touches rapides perdaient des pas | **Trouvé en regardant l'écran, corrigé à la racine** : douze « Finir une heure plus tard » rapides menaient de 20 h à 0 h au lieu de 8 h ; douze « Un jour de plus » à 12 jours au lieu de 19. Chaque réponse du serveur reposait la valeur de son geste, déjà dépassée, et la touche suivante partait d'elle. Seule la réponse du dernier geste touche désormais l'écran | le retour en arrière écrit à la main du délai des rappels, remplacé par la dernière valeur acceptée par le serveur | `src/lib/file-d-ecritures.ts` (`suiviDesEcritures`), `NotificationsClient.tsx`, `SurCeTelephone.tsx` |
 | Le même défaut dans Réglages, Équipe | **Trouvé par la revue, corrigé du même geste** : douze « Une équipe de plus » menaient à 5 au lieu de 13, douze « Un salarié de plus » à 5 au lieu de 12, à l'écran et en base | rien : ces deux compteurs reposaient la réponse sans garde | `src/app/reglages/VosEquipes.tsx`, `VosSalaries.tsx` |
 | L'assistant | **Il sait expliquer le réglage** : une fiche « Choisir à quelles heures les rappels sonnent sur le téléphone » (trouvé par la revue) | | `src/lib/fiches-mode-emploi/reglages.ts` |
@@ -40,7 +40,7 @@ En lisant la tournée, un point que la planche ne montrait pas : « Lien de devi
 
 | | Pourquoi |
 |---|---|
-| **la ligne paraît aussi pour le seul lien expiré**, ce que la planche ne montrait pas | sans cela, un patron qui ne fait sonner que ce lien serait tenu par des heures qu'il ne voit pas et ne peut pas changer. Tu peux le refuser : la ligne ne paraîtrait alors que pour les quatre rappels, et le lien suivrait les heures sans qu'on les voie. `TODO.md` le dit aussi |
+| **la ligne paraît aussi pour le seul lien expiré**, ce que la planche ne montrait pas | sans cela, un patron qui ne fait sonner que ce lien serait tenu par des heures qu'il ne voit pas et ne peut pas changer. Tu l'as gardé le 21 : *« Laisse la »*. `TODO.md`, `ARCHITECTURE.md` §743 et le commentaire de `laTourneeSonne` le disent |
 | **le choix des types se pose en base dans la suite navigateur**, au lieu de l'interrupteur « Notification » | le banc des suites n'a pas de clés de notification, et cet interrupteur y reste grisé, comme sur un serveur sans clés. Ce que ce lot ajoute, les heures et l'apparition de leur ligne, se joue entièrement par l'écran |
 | **pas de cas à part pour « toute la journée » dans la règle** | une fin égale au début rend déjà vrai à toute heure dans la branche qui franchit minuit. Le cas à part se testait vert sans servir : la mutation qui le retirait restait verte |
 | **une heure hors du cadran est refusée, jamais ramenée** | l'écran n'en envoie pas ; une telle valeur vient d'une page trafiquée, et rien de ce que tu n'as pas choisi ne s'enregistre |
@@ -53,6 +53,8 @@ Le 16 décembre : *« je veux bien un réglage heure des rappels dans réglage n
 Le 20 décembre, devant la planche : *« Je veux pas de limite de temps pour les rappelle les utilisateur choisirons d'eux même »*.
 
 Le 21 décembre : *« Tu peux coder pas de batterie »*.
+
+Puis, sur la ligne qui paraît pour le seul lien expiré : *« Laisse la »*. Et sur la batterie : *« Pas de batterie »*.
 
 ## Les inventaires
 
@@ -104,7 +106,7 @@ Le skill `revue-des-oublis`, en lecture seule, sur l'arbre de travail avant le c
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
 | le même défaut ailleurs : `git grep -n -E "\(\w+ [+-] 1\)" -- 'src/app/**/*.tsx'`, `CompteurRond.tsx` | `VosEquipes.tsx:47` et `VosSalaries.tsx:142` reposent la réponse ; des touches rapides perdent des pas | **corrigé** : lu `CompteurRond.tsx:49,68` (le pas part du chiffre affiché, le bouton ne se grise qu'aux bornes) ; `scripts/test-compteurs-de-l-equipe-e2e.ts` rouge d'abord (5 au lieu de 13 et de 12), vert après `suiviDesEcritures`, rejoué deux fois |
-| la planche contre le code : `appli/scripts/heures-des-rappels/composer.mjs:62-66`, `notifications-telephone.ts` (`laTourneeSonne`) | la ligne paraît pour le seul lien expiré, la planche non ; `TODO.md:747` disait encore la règle de la planche | **gardé, et dit** : l'écart était décidé et écrit dans « fait autrement » ; c'est à toi de trancher. `TODO.md:747` le dit désormais |
+| la planche contre le code : `appli/scripts/heures-des-rappels/composer.mjs:62-66`, `notifications-telephone.ts` (`laTourneeSonne`) | la ligne paraît pour le seul lien expiré, la planche non ; `TODO.md:747` disait encore la règle de la planche | **gardé, et dit** : l'écart était décidé et écrit dans « fait autrement » ; tu l'as gardé (*« Laisse la »*). `TODO.md:747` le dit désormais |
 | les modifications sans preuve : `grep -n "notification-du-type" scripts/*-e2e.ts`, `SurCeTelephone.tsx:324` | `choisir` modifié sans raison : son interrupteur est grisé pendant l'écriture, et le commentaire affirmait un défaut qui n'existait pas | **corrigé** : `choisir` rendu à son code d'avant (le diff n'y montre plus rien), le commentaire de `src/lib/file-d-ecritures.ts` dit pourquoi un interrupteur grisé n'en a pas besoin |
 | les noms retirés : `git grep -n "HEURE_DE_DEBUT" -- src TODO.md` | `TODO.md:747` citait les deux constantes supprimées | **corrigé** : `TODO.md:747` dit qu'elles étaient fixes avant le lot ; `git grep -n "HEURE_DE_DEBUT" -- src TODO.md` : 0 |
 | les nombres du document : `git diff --name-only origin/main...HEAD \| wc -l` | 26 annoncés, 0 rendus (rien n'était commité), 24 réels | **corrigé** : `git diff --name-only origin/main...HEAD \| wc -l` rejoué après le commit : 36 |
@@ -130,7 +132,7 @@ Le skill `revue-des-oublis`, en lecture seule, sur l'arbre de travail avant le c
 
 ## La batterie
 
-**Pas jouée** : tu l'as exclue (« pas de batterie »). Le niveau du lot est 3 (`npm run niveau` : une migration, le schéma, une route d'API), et `main` exige alors `npm run verifier:avant-livraison`. Le lot reste donc sur la branche `claude/zen-johnson-74d5i5`.
+**Pas jouée** : tu l'as exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (`npm run niveau` : une migration, le schéma, une route d'API), et `main` exige alors `npm run verifier:avant-livraison`. Le lot reste donc sur la branche `claude/zen-johnson-74d5i5`.
 
 Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les suites pures et base du lot (sous `atlas_app` pour les suites base), les suites qui emploient ce qui a changé, et 14 suites navigateur, celles des deux écrans touchés et celle de l'agenda, avec la commande que `scripts/monter-base-locale.sh:122` donne. Une tentative sous `atlas_app` pour les suites navigateur a échoué au montage : leurs propres requêtes lisent à travers les entreprises, elles ne sont pas faites pour ce rôle ; la RLS du lot est tenue par les suites base sous `atlas_app`.
 
@@ -143,6 +145,5 @@ Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les su
 
 | | Qui |
 |---|---|
-| la batterie, puis `main` | toi, le oui à la batterie ; puis Claude, la poussée |
+| la batterie, puis `main` : sans elle, le lot n'arrive pas sur ton espace | toi, le oui à la batterie quand tu le voudras ; puis Claude, la poussée |
 | sur ton iPhone : régler une heure, puis voir un rappel sonner à l'heure de début | toi, une fois sur `main` ; pas vérifiable ICI |
-| la ligne pour le seul lien expiré (fait autrement que la planche) | toi : la garder, ou la retirer |
