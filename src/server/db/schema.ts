@@ -347,6 +347,12 @@ export const entreprises = pgTable("entreprises", {
     .array()
     .notNull()
     .default(sql`ARRAY['reponse-devis']::text[]`),
+  // Les heures où la tournée des rappels sonne (migration 0244, sa demande du
+  // 16 décembre 2026) : de 0 à 23, à l'heure du patron, 8 et 20 par défaut.
+  // Aucune limite (sa décision du 20 décembre) : une fin avant le début
+  // franchit minuit, égale au début c'est toute la journée.
+  rappelsHeureDebut: smallint("rappels_heure_debut").notNull().default(8),
+  rappelsHeureFin: smallint("rappels_heure_fin").notNull().default(20),
   // Combien de chantiers menés de front. 1 par défaut — le comportement d'avant
   // la migration 0019, où une seule équipe était supposée sans le dire.
   //

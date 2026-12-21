@@ -1032,7 +1032,7 @@ noterEtape("serveur lancé");
 // donc quelqu'un pour aller voir. En production, c'est le planificateur de
 // l'hébergeur qui appelle `/api/cron/notifications` ; sur son espace, c'est
 // ce script, qui vit aussi longtemps que le serveur. La route décide seule de
-// l'heure (rien entre 20 h et 8 h) et de ce qui a déjà sonné : appelée trop
+// l'heure (rien hors des heures de chaque entreprise) et de ce qui a déjà sonné : appelée trop
 // souvent, elle ne redit rien.
 //
 // Un échec se dit et n'arrête rien : la tournée suivante rattrape.

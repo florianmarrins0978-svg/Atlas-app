@@ -3,8 +3,15 @@
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import { colors, ecranVerrouille, font, voile } from "@/lib/design-tokens";
-import { etatDuTelephone, ligneDuTelephone, messageDeLaCarte, type TypeTelephone } from "@/lib/notifications-telephone";
+import {
+  etatDuTelephone,
+  ligneDuTelephone,
+  messageDeLaCarte,
+  type HeuresDesRappels,
+  type TypeTelephone,
+} from "@/lib/notifications-telephone";
 import { versCarte } from "@/lib/cartes-de-l-accueil";
+import { suiviDesEcritures } from "@/lib/file-d-ecritures";
 import Paquet from "@/components/atlas/reglages/Paquet";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import Trace from "@/components/atlas/reglages/Trace";
@@ -12,6 +19,7 @@ import {
   abonnerCeTelephoneAction,
   desabonnerCeTelephoneAction,
   ecrireChoixTelephoneAction,
+  ecrireHeuresDesRappelsAction,
   envoyerUnEssaiAction,
 } from "./actions";
 
@@ -27,7 +35,8 @@ import {
  *     oui à Apple ou à Google, et un patron qui l'autorise sur son téléphone
  *     ne l'autorise pas sur l'ordinateur du bureau ;
  *   · ce qui sonne se règle PAR ENTREPRISE (`entreprises.notifications_telephone`),
- *     comme les rappels : il le choisit une fois.
+ *     comme les rappels : il le choisit une fois. Les heures où la tournée
+ *     sonne aussi (`entreprises.rappels_heure_debut` et `_fin`).
  */
 
 /** Ce que le téléphone permet, lu une fois en arrivant sur l'écran. */
@@ -39,9 +48,15 @@ type Faits = {
   endpoint: string | null;
 };
 
-export function useCeTelephone(clePublique: string | null, choixInitial: TypeTelephone[]) {
+export function useCeTelephone(clePublique: string | null, choixInitial: TypeTelephone[], heuresInitiales: HeuresDesRappels) {
   const [faits, setFaits] = useState<Faits | null>(null);
   const [choix, setChoix] = useState<TypeTelephone[]>(choixInitial);
+  const [heures, setHeures] = useState<HeuresDesRappels>(heuresInitiales);
+  // Seule la réponse du dernier geste touche l'écran (`suiviDesEcritures`) :
+  // des touches rapides sur les heures ne perdent aucun pas. Le choix de ce
+  // qui sonne n'en a pas besoin : son interrupteur reste grisé tant que son
+  // écriture est en route.
+  const [suiviDesHeures] = useState(() => suiviDesEcritures(heuresInitiales));
   const [refus, setRefus] = useState<string | null>(null);
   const [essai, setEssai] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -139,7 +154,19 @@ export function useCeTelephone(clePublique: string | null, choixInitial: TypeTel
     });
   }
 
-  return { faits, etat, choix, refus, essai, enCours, allumer, couper, envoyerUnEssai, choisir };
+  function reglerLesHeures(vise: HeuresDesRappels) {
+    setHeures(vise);
+    const numero = suiviDesHeures.depart();
+    demarrer(async () => {
+      const r = await ecrireHeuresDesRappelsAction(vise);
+      const ecran = suiviDesHeures.reponse(numero, r.ok ? { ok: true, valeur: r.heures } : { ok: false });
+      if (!ecran) return;
+      setHeures(ecran.montrer);
+      setRefus(r.ok ? null : r.raison);
+    });
+  }
+
+  return { faits, etat, choix, heures, refus, essai, enCours, allumer, couper, envoyerUnEssai, choisir, reglerLesHeures };
 }
 
 export type CeTelephone = ReturnType<typeof useCeTelephone>;
@@ -291,17 +318,7 @@ export function NotificationDuType({
   const allume = telephone.choix.includes(type);
   return (
     <div className={enLigne ? "basis-full" : undefined} data-atlas="notification-du-type" data-type={type}>
-      <p
-        className={`mb-1.5 ${enLigne ? "" : "mt-3 "}flex items-center gap-1.5 text-[13.5px] font-semibold`}
-        style={{ color: colors.inkSoft }}
-      >
-        <span className="flex" style={{ color: colors.or }}>
-          <Trace taille={16} epaisseur={2}>
-            {TRACE_TELEPHONE}
-          </Trace>
-        </span>
-        Sur le téléphone
-      </p>
+      <SurLeTelephone enLigne={enLigne} />
       <span className="flex items-center gap-2.5 text-[15px]" style={{ color: colors.inkSoft }}>
         Notification
         <Interrupteur
@@ -313,6 +330,23 @@ export function NotificationDuType({
         />
       </span>
     </div>
+  );
+}
+
+/** Le petit titre doré de ce qui se règle pour le téléphone, sous une ligne. */
+export function SurLeTelephone({ enLigne = false }: { enLigne?: boolean }) {
+  return (
+    <p
+      className={`mb-1.5 ${enLigne ? "" : "mt-3 "}flex items-center gap-1.5 text-[13.5px] font-semibold`}
+      style={{ color: colors.inkSoft }}
+    >
+      <span className="flex" style={{ color: colors.or }}>
+        <Trace taille={16} epaisseur={2}>
+          {TRACE_TELEPHONE}
+        </Trace>
+      </span>
+      Sur le téléphone
+    </p>
   );
 }
 

@@ -641,6 +641,22 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     preuves: ["Chantier sans devis", "Devis sans réponse", "Chantier fini, pas facturé", 'role="switch"'],
   },
   {
+    id: "reglages-heures-des-rappels",
+    ecran: "Notifications",
+    ou: `${R}, puis Notifications, ligne Heures des rappels`,
+    intitule: "Choisir à quelles heures les rappels sonnent sur le téléphone",
+    motsCles: ["heure", "heures", "nuit", "soir", "matin", "dormir", "reveil", "sonner", "telephone", "rappels"],
+    geste:
+      "Sous les rappels, dans « Heures des rappels », réglez « De » et « à » avec moins et plus. " +
+      "Une fin égale au début, c'est toute la journée.",
+    reserve:
+      "La ligne paraît dès qu'un rappel sonne sur le téléphone. Hors de ces heures, ils attendent l'heure de début ; " +
+      "la réponse d'un client sonne à toute heure. Par défaut, de 8 h à 20 h.",
+    source: "src/app/reglages/notifications/NotificationsClient.tsx",
+    preuves: ["Heures des rappels", "Toute la journée."],
+    ailleurs: [{ source: "src/lib/notifications-telephone.ts", preuves: ["{ debut: 8, fin: 20 }"] }],
+  },
+  {
     id: "reglages-notifications-telephone",
     ecran: "Notifications",
     ou: `${R}, puis Notifications, en haut`,

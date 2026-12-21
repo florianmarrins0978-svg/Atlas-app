@@ -346,6 +346,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["exiger une photo en fin de chantier", "reglages-fin-chantier"],
     ["être relancé chaque semaine pour une facture impayée", "reglages-rappel-relance"],
     ["couper le rappel devis sans réponse", "reglages-rappel-couper"],
+    ["je ne veux plus que les rappels sonnent la nuit sur mon téléphone", "reglages-heures-des-rappels"],
+    ["à quelle heure les rappels arrivent sur le téléphone", "reglages-heures-des-rappels"],
     ["relier mon agenda google", "reglages-agenda"],
     ["mettre en pause l'agenda", "reglages-agenda-pause"],
     ["relier mon agenda icloud", "reglages-agenda-apple"],

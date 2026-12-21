@@ -12,8 +12,9 @@ export const dynamic = "force-dynamic";
  * `scripts/banc.mjs` sur son espace.
  *
  * Elle peut être appelée aussi souvent qu'on veut : ce qui a déjà sonné ne
- * ressonne pas, et rien ne part entre 20 h et 8 h. C'est ce qui permet de ne
- * pas avoir à régler l'heure du planificateur.
+ * ressonne pas, et rien ne part hors des heures que chaque entreprise a
+ * réglées (8 h à 20 h par défaut). C'est ce qui permet de ne pas avoir à
+ * régler l'heure du planificateur.
  */
 export async function POST(request: Request) {
   const requestId = idRequeteValideOuGenere(request.headers.get("x-request-id"));

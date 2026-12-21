@@ -1,6 +1,7 @@
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import type { PeriodeOccupee } from "../../lib/agenda-externe";
-import { DEBUT_MATIN, FIN_JOURNEE, FUSEAU_ARTISAN, MIDI } from "../../lib/agenda-externe";
+import { DEBUT_MATIN, FIN_JOURNEE, MIDI } from "../../lib/agenda-externe";
+import { FUSEAU_DU_PATRON } from "../../lib/jour";
 import { instantDepuisLocal } from "../../lib/fuseau";
 import { construireVevenement, identifiantEvenement } from "../../lib/ics";
 import type { AgendaDistant } from "../../lib/caldav";
@@ -491,7 +492,7 @@ export function bornesDuChantier(
   jour: string,
   moment: Moment,
   dureeDemiJournees: number,
-  fuseau: string = FUSEAU_ARTISAN
+  fuseau: string = FUSEAU_DU_PATRON
 ): { debut: Date; fin: Date } | null {
   const creneaux = creneauxDuChantier({ jour, moment }, dureeDemiJournees);
   const premier = creneaux[0];

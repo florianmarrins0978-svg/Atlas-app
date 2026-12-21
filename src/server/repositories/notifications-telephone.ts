@@ -17,9 +17,11 @@ import {
   choixRecevable,
   estTypeTelephone,
   heureDePousserLesRappels,
+  heuresRecevables,
   messageDeLaCarte,
   messageDesRappels,
   type AbonnementTelephone,
+  type HeuresDesRappels,
   type MessageTelephone,
   type TypeTelephone,
 } from "../../lib/notifications-telephone";
@@ -59,11 +61,33 @@ export type EtatTelephone = {
   /** La clé publique que le navigateur reçoit en s'abonnant ; absente, rien ne peut s'activer. */
   clePublique: string | null;
   choix: TypeTelephone[];
+  /** Les heures où la tournée des rappels sonne. */
+  heures: HeuresDesRappels;
 };
 
 export async function lireEtatTelephone(ctx: Ctx): Promise<EtatTelephone> {
-  const choix = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeChoix(tx, ctx.entrepriseId));
-  return { clePublique: getEnv().vapid?.publique ?? null, choix };
+  const { choix, heures } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => ({
+    choix: await lireLeChoix(tx, ctx.entrepriseId),
+    heures: await lireLesHeures(tx, ctx.entrepriseId),
+  }));
+  return { clePublique: getEnv().vapid?.publique ?? null, choix, heures };
+}
+
+/**
+ * Les heures de la tournée, venues de l'écran. Une heure hors du cadran n'est
+ * pas ramenée à une heure voisine : elle est refusée, et l'écran reprend
+ * celles qu'il avait (rien de ce qu'il n'a pas choisi ne s'enregistre).
+ */
+export async function ecrireHeuresDesRappels(ctx: Ctx, brut: unknown): Promise<HeuresDesRappels | null> {
+  const heures = heuresRecevables(brut);
+  if (!heures) return null;
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    tx
+      .update(entreprises)
+      .set({ rappelsHeureDebut: heures.debut, rappelsHeureFin: heures.fin })
+      .where(eq(entreprises.id, ctx.entrepriseId))
+  );
+  return heures;
 }
 
 export async function ecrireChoixTelephone(ctx: Ctx, brut: unknown): Promise<TypeTelephone[]> {
@@ -257,8 +281,12 @@ async function pousserDepuisLeJeton(
   }
 }
 
-/** Ce que la tournée a fait, pour le journal du planificateur. */
-export type BilanTournee = { horsHeures: true } | { horsHeures: false; entreprises: number; parties: number };
+/**
+ * Ce que la tournée a fait, pour le journal du planificateur : les entreprises
+ * qui ont quelque chose à faire sonner, celles dont ce n'est pas l'heure, et
+ * les appareils atteints.
+ */
+export type BilanTournee = { entreprises: number; horsHeures: number; parties: number };
 
 /**
  * LA TOURNÉE DES RAPPELS, toutes les heures : ce qui vient d'apparaître sur
@@ -266,26 +294,28 @@ export type BilanTournee = { horsHeures: true } | { horsHeures: false; entrepris
  *
  * Les cartes sont celles de l'accueil, calculées par les mêmes fonctions
  * (`rappelsEnCours`, `envoisCaducs`) sous le compte qui a abonné le téléphone :
- * un rappel qu'un « J'ai vu » a fait taire se tait aussi ici. Rien entre 20 h et
- * 8 h (`heureDePousserLesRappels`) : un rappel décrit une situation qui dure,
- * il attend le matin.
+ * un rappel qu'un « J'ai vu » a fait taire se tait aussi ici. Rien hors des
+ * heures de l'entreprise (`heureDePousserLesRappels`, 8 h à 20 h par défaut) :
+ * un rappel décrit une situation qui dure, il attend l'heure de début.
  */
 export async function tourneeDesNotifications(maintenant: Date = new Date()): Promise<BilanTournee> {
-  if (!heureDePousserLesRappels(maintenant)) return { horsHeures: true };
   const cles = getEnv().vapid;
-  if (!cles) return { horsHeures: false, entreprises: 0, parties: 0 };
+  if (!cles) return { entreprises: 0, horsHeures: 0, parties: 0 };
 
   // Les seules entreprises qui ont choisi au moins un type que la tournée
   // pousse : par défaut, aucune (seules les réponses sonnent, et elles partent
   // à l'instant). `entreprises` n'est pas sous RLS, sa liste se lit sans contexte.
   const sonnentEnTournee = TYPES_TELEPHONE.filter((t) => t !== "reponse-devis");
   const comptes = await db
-    .select({ id: entreprises.id })
+    .select({ id: entreprises.id, debut: entreprises.rappelsHeureDebut, fin: entreprises.rappelsHeureFin })
     .from(entreprises)
     .where(sql`${entreprises.notificationsTelephone} && ARRAY[${sql.join(sonnentEnTournee.map((t) => sql`${t}`), sql`, `)}]::text[]`);
+  // Chacune à ses heures : la tournée passe toutes les heures, et celle qui
+  // n'est pas dans les siennes attend la prochaine qui l'est.
+  const aLHeure = comptes.filter((c) => heureDePousserLesRappels(maintenant, c));
 
   let parties = 0;
-  for (const { id } of comptes) {
+  for (const { id } of aLHeure) {
     try {
       parties += await tourneeDeLEntreprise(id, maintenant);
     } catch (erreur) {
@@ -297,7 +327,7 @@ export async function tourneeDesNotifications(maintenant: Date = new Date()): Pr
       });
     }
   }
-  return { horsHeures: false, entreprises: comptes.length, parties };
+  return { entreprises: comptes.length, horsHeures: comptes.length - aLHeure.length, parties };
 }
 
 async function tourneeDeLEntreprise(entrepriseId: string, maintenant: Date): Promise<number> {
@@ -422,6 +452,18 @@ async function lireLeChoix(tx: DbOrTx, entrepriseId: string): Promise<TypeTeleph
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
   return choixRecevable(ligne?.choix);
+}
+
+async function lireLesHeures(tx: DbOrTx, entrepriseId: string): Promise<HeuresDesRappels> {
+  const [ligne] = await tx
+    .select({ debut: entreprises.rappelsHeureDebut, fin: entreprises.rappelsHeureFin })
+    .from(entreprises)
+    .where(eq(entreprises.id, entrepriseId))
+    .limit(1);
+  // La base les tient entières et dans le cadran (migration 0244) : rien à
+  // ramener. Une entreprise sans sa ligne, sous son propre contexte, n'existe pas.
+  if (!ligne) throw new Error("Heures des rappels illisibles : l'entreprise est introuvable.");
+  return ligne;
 }
 
 /** Les appareils de l'entreprise, le plus récent d'abord ; un seul si `endpoint` est donné. */

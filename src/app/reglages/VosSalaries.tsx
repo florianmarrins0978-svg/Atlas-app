@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { MAX_SALARIES, phraseDesSalaries, salariesAffiches } from "@/lib/equipes";
+import { suiviDesEcritures } from "@/lib/file-d-ecritures";
 import FichePhoto from "@/components/atlas/FichePhoto";
 import FicheApprenti from "./FicheApprenti";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
@@ -98,6 +99,10 @@ export default function VosSalaries({
   alsaceMoselle: boolean;
 }) {
   const [nombre, setNombre] = useState(initialNombreSalaries);
+  // Seule la réponse du dernier geste touche l'écran (`suiviDesEcritures`) :
+  // douze « Un salarié de plus » rapides menaient à 5 au lieu de 12
+  // (`scripts/test-compteurs-de-l-equipe-e2e.ts`, 21 décembre 2026).
+  const [suiviDuNombre] = useState(() => suiviDesEcritures(initialNombreSalaries));
   const [patron, setPatron] = useState(initialPatronSurLesChantiers);
   const [patronEnCours, setPatronEnCours] = useState(false);
   const [nomDuPatron, setNomDuPatron] = useState(initialNomDuPatron);
@@ -138,8 +143,10 @@ export default function VosSalaries({
     const borne = Math.min(MAX_SALARIES, Math.max(0, valeur));
     if (borne === nombre) return;
     setNombre(borne);
+    const numero = suiviDuNombre.depart();
     const r = await mettreAJourNombreSalariesAction(borne);
-    setNombre(r.nombreSalaries);
+    const ecran = suiviDuNombre.reponse(numero, { ok: true, valeur: r.nombreSalaries });
+    if (ecran) setNombre(ecran.montrer);
   }
 
   const lignes = salariesAffiches(

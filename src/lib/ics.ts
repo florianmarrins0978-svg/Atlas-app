@@ -20,16 +20,17 @@
  */
 import type { PeriodeOccupee } from "./agenda-externe";
 import { instantDepuisLocal } from "./fuseau";
+import { FUSEAU_DU_PATRON } from "./jour";
 
-/**
- * Le fuseau supposé quand un agenda n'en donne aucun.
+/*
+ * Le fuseau supposé quand un agenda n'en donne aucun : celui du patron,
+ * `FUSEAU_DU_PATRON` (`jour.ts`), écrit une seule fois.
  *
  * L'iCalendar autorise les heures « flottantes » — sans `Z` ni `TZID` —, qui
  * signifient « l'heure qu'il est là où on regarde ». Pour Atlas, « là où on
  * regarde » est le fuseau de l'artisan : c'est le seul choix qui ne décale pas
  * ses matinées.
  */
-export const FUSEAU_PAR_DEFAUT = "Europe/Paris";
 
 /**
  * Déplie les lignes repliées.
@@ -142,7 +143,7 @@ export function echapper(valeur: string): string {
 export function lireDateIcs(
   valeur: string,
   parametres: Record<string, string> = {},
-  fuseauParDefaut = FUSEAU_PAR_DEFAUT
+  fuseauParDefaut = FUSEAU_DU_PATRON
 ): { instant: Date; journeeEntiere: boolean } | null {
   const brut = valeur.trim();
 
@@ -246,7 +247,7 @@ export function lireDureeIcs(valeur: string): number | null {
  */
 export function lireEvenementsIcs(
   texte: string,
-  fuseauParDefaut = FUSEAU_PAR_DEFAUT
+  fuseauParDefaut = FUSEAU_DU_PATRON
 ): PeriodeOccupee[] {
   const periodes: PeriodeOccupee[] = [];
   let dans = false;
