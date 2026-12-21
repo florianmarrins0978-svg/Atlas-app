@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { colors, font, libelleCaps, surPlein, voile } from "@/lib/design-tokens";
+import { colors, font, libelleCaps, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import {
@@ -25,10 +25,12 @@ import {
   type VehiculeAchat,
 } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
-import { MOYENS_PROPOSES, moyenEnTete, type MoyenPropose } from "@/lib/acomptes-facture";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { ecartEnMots } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
+import PastillePleine from "./PastillePleine";
+import PayePar from "./PayePar";
 import PreuvesRepas from "./PreuvesRepas";
 import { ajouterAchatAction, contexteAutoliquidationAction } from "./actions";
 
@@ -405,17 +407,7 @@ export default function FeuilleAchat({
         {/* Pris pour une ligne de banque, c'est la ligne qui le paie : rien à demander. */}
         {!mouvementId && (
           <div className="px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
-            <span className="mb-2 block text-[13px]" style={{ color: colors.muted }}>
-              Payé par
-            </span>
-            {/* Deux par deux : à 390 px, quatre sur une ligne laissaient « Carte » seule dessous. */}
-            <div className="grid grid-cols-2 gap-1.5" data-atlas="moyen-achat">
-              {MOYENS_PROPOSES.map((m) => (
-                <PastillePleine key={m} choisie={moyen === m} onClick={() => setMoyen(m)} data-moyen={m} large>
-                  {moyenEnTete(m)}
-                </PastillePleine>
-              ))}
-            </div>
+            <PayePar moyen={moyen} onChoix={setMoyen} />
           </div>
         )}
         {!auto && (
@@ -542,40 +534,6 @@ export default function FeuilleAchat({
 /** « a, b et c » : ce qui manque se lit comme une phrase. */
 function enPhrase(liste: string[]): string {
   return liste.length < 2 ? liste.join("") : `${liste.slice(0, -1).join(", ")} et ${liste[liste.length - 1]}`;
-}
-
-/**
- * Un choix parmi plusieurs, sur la feuille : la nature, le taux d'une
- * autoliquidation, le moyen. Choisie, elle se remplit du vert des boutons
- * qu'on appuie, jamais du noir de l'encre (sa demande du 21 décembre 2026 :
- * *« je veux pas que quand on clique, ça se sélectionne en noir »*). Un seul
- * dessin pour les trois : trois copies finiraient par diverger.
- */
-function PastillePleine({
-  choisie,
-  onClick,
-  large = false,
-  children,
-  ...marques
-}: {
-  choisie: boolean;
-  onClick: () => void;
-  /** Sur toute la largeur de sa case, le mot au milieu. */
-  large?: boolean;
-  children: React.ReactNode;
-} & { [marque: `data-${string}`]: string | number }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={choisie}
-      onClick={onClick}
-      className={`min-h-10 rounded-full px-[13px] py-2 text-[13.5px] ${large ? "w-full text-center" : ""}`}
-      style={choisie ? { backgroundColor: colors.plein, color: surPlein, border: `1px solid ${colors.plein}` } : { color: colors.inkSoft, border: `1px solid ${colors.line}` }}
-      {...marques}
-    >
-      {children}
-    </button>
-  );
 }
 
 /**

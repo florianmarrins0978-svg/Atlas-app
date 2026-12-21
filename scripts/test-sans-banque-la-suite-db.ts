@@ -5,12 +5,13 @@ import { relierTicket, releveDesJours } from "../src/server/repositories/pour-mo
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton } from "../src/server/repositories/verification-comptable";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { ajouterAchatAction } from "../src/app/termines/tva/actions";
+import { achatsAuPayeParADemander } from "../src/server/repositories/achats-tva";
+import { ajouterAchatAction, direLePaiementAction } from "../src/app/termines/tva/actions";
 import { poserCategorieAction } from "../src/app/termines/comptable/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { le, ligneBanque, ligneDe, lireFec, totalAu, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { ecrituresDe, le, ligneBanque, ligneDe, lireFec, solde, totalAu, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SANS BANQUE, LA SUITE
@@ -24,6 +25,9 @@ import { le, ligneBanque, ligneDe, lireFec, totalAu, type Ctx, type LigneFec } f
 //     471 d'attente. Un ticket qu'un dossier arrêté a écrit ne se range plus,
 //     sauf rejeté par sa comptable, et il lui revient « corrigé ». La ligne
 //     de banque qui arrive ensuite garde le choix fait sur son ticket.
+//   · « Payé par » : sous un ticket déjà saisi qui ne le dit pas, un appui, et
+//     le dossier écrit son paiement. Ni sous celui que sa ligne de banque
+//     paie, ni sous celui qu'un dossier arrêté a figé, sauf rejeté.
 //
 // Les attendus sont écrits ici, calculés à la main, jamais repris des
 // fonctions qu'ils contrôlent.
@@ -155,6 +159,61 @@ async function main() {
     assert.deepEqual(await poserCategorieAction("banque", ligne.id, "transport"), { ok: true });
     fec = lireFec((await composer(ctx, "2026-12-01", "2026-12-31", "2027-01-02")).fec);
     assert.deepEqual(compteDeCharge(fec, "Station"), ["6251"]);
+  });
+
+  // ─── « Payé par » sous un ticket déjà saisi ───────────────────────────────
+  const apres = await entreprisesRepo.creerEntreprise({ nom: "Atelier Payé Par" }, { email: `paye-par-${marque}@t.test` });
+  const ctxP: Ctx = { utilisateurId: apres.utilisateurId, entrepriseId: apres.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = apres.utilisateurId;
+  const moreau = await acheter({ fournisseur: "Quincaillerie Moreau", date: "2026-11-05", ttc: "84", tva: "14" });
+  const cedeo = await acheter({ fournisseur: "Cedeo", date: "2026-11-07", ttc: "60", tva: "10" });
+  await acheter({ fournisseur: "Point P", date: "2026-11-08", ttc: "120", tva: "20", moyen: "carte" });
+  const bigmat = await acheter({ fournisseur: "Bigmat", date: "2026-11-10", ttc: "36", tva: "6" });
+  await ajouterMouvements(ctxP, [ligneBanque("pp-bigmat", "2026-11-10", "36.00", "sortie", "CB BIGMAT")]);
+  assert.ok((await relierTicket(ctxP, (await ligneDe(ctxP, "CB BIGMAT", "2026-11-01", "2026-11-30")).id, bigmat, "patron")).ok);
+  const aDemander = async () => [...(await achatsAuPayeParADemander(ctxP, "2026-11-01", "2026-11-30"))].sort();
+
+  await test("« Payé par » se demande sous les tickets qui ne le disent pas, jamais sous celui que sa ligne de banque paie", async () => {
+    assert.deepEqual(await aDemander(), [moreau, cedeo].sort());
+  });
+
+  await test("dit d'un appui, le dossier écrit son paiement, et la question disparaît", async () => {
+    let fec = lireFec((await composer(ctxP, "2026-11-01", "2026-11-30", "2026-12-02")).fec);
+    assert.equal(solde(fec, "401", (l) => l.CompAuxLib === "Quincaillerie Moreau"), -84, "avant, la dette au fournisseur reste ouverte");
+    assert.deepEqual(await direLePaiementAction(moreau, "cheque"), { ok: true });
+    fec = lireFec((await composer(ctxP, "2026-11-01", "2026-11-30", "2026-12-02")).fec);
+    assert.equal(solde(fec, "401", (l) => l.CompAuxLib === "Quincaillerie Moreau"), 0);
+    assert.equal(totalAu(ecrituresDe(fec, "Quincaillerie Moreau", "BQ"), "512", "credit"), 84);
+    assert.deepEqual(await aDemander(), [cedeo]);
+  });
+
+  await test("déjà dit, payé par sa ligne, inconnu ou d'une autre entreprise, il se refuse et rien ne change", async () => {
+    assert.deepEqual(await direLePaiementAction(moreau, "especes"), { ok: false, raison: "Son paiement est déjà dit." });
+    assert.deepEqual(await direLePaiementAction(bigmat, "carte"), { ok: false, raison: "Son paiement est déjà dit." });
+    assert.deepEqual(await direLePaiementAction(cedeo, "bitcoin"), { ok: false, raison: "Ce moyen de paiement n'est pas connu." });
+    assert.deepEqual(await direLePaiementAction(cedeo, ""), { ok: false, raison: "Choisissez comment il a été payé." });
+    process.env.AUTH_TEST_UTILISATEUR_ID = utilisateurId;
+    assert.deepEqual(await direLePaiementAction(cedeo, "carte"), { ok: false, raison: "Cet achat n'existe plus." });
+    process.env.AUTH_TEST_UTILISATEUR_ID = apres.utilisateurId;
+    const fec = lireFec((await composer(ctxP, "2026-11-01", "2026-11-30", "2026-12-02")).fec);
+    assert.equal(solde(fec, "401", (l) => l.CompAuxLib === "Quincaillerie Moreau"), 0);
+    assert.equal(solde(fec, "401", (l) => l.CompAuxLib === "Cedeo"), -60);
+  });
+
+  const arretP = await arreterLeDossier(ctxP, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") });
+  assert.ok(arretP.ok, `novembre ne s'arrête pas : ${!arretP.ok ? arretP.raison : ""}`);
+  const lienP = await creerLienComptable(ctxP, (await listerDossiers(ctxP))[0]!.id, new Date());
+  assert.ok(lienP.ok);
+  const jetonP = (lienP as { jeton: string }).jeton;
+
+  await test("un ticket qu'un dossier arrêté a écrit sans son paiement ne le demande plus, sauf rejeté, et revient « corrigé »", async () => {
+    assert.deepEqual(await aDemander(), []);
+    assert.deepEqual(await direLePaiementAction(cedeo, "carte"), ARRETE);
+    assert.ok((await poserVerdictParJeton(jetonP, cedeo, "rejete", "Payé comment ?")).ok);
+    assert.deepEqual(await aDemander(), [cedeo]);
+    assert.deepEqual(await direLePaiementAction(cedeo, "carte"), { ok: true });
+    assert.equal((await dossierParJeton(jetonP))!.lignes.find((l) => l.id === cedeo)?.verification.etat, "corrigee");
+    assert.deepEqual(await aDemander(), []);
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

@@ -4,6 +4,7 @@ import {
   ecritureDeLaLigne,
   ecritureDuTicket,
   paiementEnMots,
+  payeParADemander,
   ticketDuDossier,
   ticketRange,
   ouLAchatEstEcrit,
@@ -26,7 +27,9 @@ import type { LigneComptable } from "../src/lib/dossier-du-comptable";
 //   · le FEC d'un ticket seul : 6xx et 44566 contre 401 au journal des achats,
 //     puis 401 contre 512 ou 530 d'après « Payé par », lettrés ; rien de dit,
 //     la dette reste ouverte et non lettrée ;
-//   · une ligne qui paie un ticket d'un autre dossier n'est pas une charge.
+//   · une ligne qui paie un ticket d'un autre dossier n'est pas une charge ;
+//   · « Payé par » se demande après coup sous le ticket qui ne le dit pas
+//     (son choix A du 21 décembre), tant que rien d'autre ne le dit.
 
 let passed = 0;
 let failed = 0;
@@ -99,6 +102,13 @@ async function main() {
     assert.equal(ticketDuDossier(t, f, [novembreNeuf]), true);
     assert.deepEqual(ecritureDuTicket(t, f), { avecSaLigne: false, paiement: "banque" });
     assert.equal(paiementEnMots(t, f), "Payé par carte");
+  });
+
+  await test("« Payé par » se demande sous le ticket qui ne le dit pas, ni payé par sa ligne, ni figé", () => {
+    assert.equal(payeParADemander(ticket({ dateAchat: "2026-12-14" }), false), true);
+    assert.equal(payeParADemander(ticket({ dateAchat: "2026-12-14", moyen: "especes" }), false), false);
+    assert.equal(payeParADemander(ticket({ dateAchat: "2026-12-14", ligne: { jour: "2026-12-16", saisiLe: jour("2026-12-17") } }), false), false);
+    assert.equal(payeParADemander(ticket({ dateAchat: "2026-12-14" }), true), false);
   });
 
   await test("Un ticket de novembre saisi avant l'arrêt n'est pas de décembre ; saisi après, il y entre", () => {

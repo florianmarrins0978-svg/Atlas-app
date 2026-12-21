@@ -464,15 +464,16 @@ async function reglementsQuiEntrentSeuls(tx: DbOrTx, f: FenetreDuDossier): Promi
 }
 
 /**
- * La ligne de banque de chaque ticket relié, ou d'un seul : la seule lecture
- * de ce lien. La composition, l'effacement et le Check up le lisent ici,
- * jamais chacun à sa façon.
+ * La ligne de banque de chaque ticket relié, ou de ceux-là : la seule lecture
+ * de ce lien. La composition, les gardes d'un achat, Ma TVA et le Check up le
+ * lisent ici, jamais chacun à sa façon.
  */
-export async function lignesDesTickets(tx: DbOrTx, achatId?: string): Promise<Map<string, { id: string; jour: string; saisiLe: Date }>> {
+export async function lignesDesTickets(tx: DbOrTx, achatIds?: readonly string[]): Promise<Map<string, { id: string; jour: string; saisiLe: Date }>> {
+  if (achatIds?.length === 0) return new Map();
   const lignes = await tx
     .select({ id: mouvementsBancaires.id, achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
     .from(mouvementsBancaires)
-    .where(and(eq(mouvementsBancaires.justification, "ticket"), achatId ? eq(mouvementsBancaires.achatId, achatId) : undefined));
+    .where(and(eq(mouvementsBancaires.justification, "ticket"), achatIds ? inArray(mouvementsBancaires.achatId, [...achatIds]) : undefined));
   return new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { id: l.id, jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
 }
 

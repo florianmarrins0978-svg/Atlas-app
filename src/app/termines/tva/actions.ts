@@ -2,7 +2,7 @@
 
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { completerRepasAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import { completerRepasAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, poserMoyenDuPaiement, supprimerAchatTva } from "@/server/repositories/achats-tva";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
@@ -231,6 +231,21 @@ export async function completerRepasAction(id: string, formData: FormData): Prom
   if (!r.ok) return r;
   declarerLEcriture();
   return { ok: true, id: r.ligne.id };
+}
+
+/**
+ * « Payé par » dit sous un ticket déjà saisi (`poserMoyenDuPaiement`). Un seul
+ * appui, pas de retour : rien à dire, c'est l'écran qui ne le montre plus.
+ */
+export async function direLePaiementAction(id: string, moyen: string): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "dire comment un achat a été payé");
+  const lu = lireLeMoyenDeLAchat(moyen);
+  if (!lu.ok) return lu;
+  if (lu.moyen === null) return { ok: false, raison: "Choisissez comment il a été payé." };
+  const r = await poserMoyenDuPaiement(ctx, id, lu.moyen);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 export async function supprimerAchatAction(id: string): Promise<{ ok: true } | { ok: false; raison: string }> {

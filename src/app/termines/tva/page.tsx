@@ -29,10 +29,11 @@ import { questionsEnAttente } from "@/server/banque/questions";
 import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
 import { facturesEnAttente } from "@/server/repositories/paiements-facture";
-import { listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
+import { achatsAuPayeParADemander, listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
 import { casesDeLaDeclaration, natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
 import CasesDeLaDeclaration from "./CasesDeLaDeclaration";
 import CompleterRepas from "./CompleterRepas";
+import PayeParDuTicket from "./PayeParDuTicket";
 import { facturesAvecAncienIban } from "@/server/repositories/factures";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -135,11 +136,12 @@ export default async function ReleveTvaPage({
   // une facture d'avril qu'on n'a jamais encaissée doit se voir en août, sinon
   // elle se perd — et une TVA jamais déclarée finit par se remarquer ailleurs.
   const maintenant = new Date();
-  const [releve, deductible, autoliquide, achats, enAttente, aPrevenir, virements] = await Promise.all([
+  const [releve, deductible, autoliquide, achats, payeParADire, enAttente, aPrevenir, virements] = await Promise.all([
     releveTvaCollectee(ctx, periode.debut, periode.fin),
     totalTvaDeductible(ctx, periode.debut, periode.fin),
     totalAutoliquide(ctx, periode.debut, periode.fin),
     listerAchatsTva(ctx, periode.debut, periode.fin),
+    achatsAuPayeParADemander(ctx, periode.debut, periode.fin),
     facturesEnAttente(ctx),
     // Ce qui reste à signaler après un changement d'IBAN. Vide presque
     // toujours — et rien ne s'affiche alors.
@@ -468,6 +470,7 @@ export default async function ReleveTvaPage({
                       facture autoliquidée n'a que son hors taxe. */}
                   {a.totalTtc && <Paire quoi="Montant" combien={`${enEuros(Number(a.totalTtc))} ${a.autoliquidation ? "HT" : "TTC"}`} />}
                   <LigneTvaAchat achat={a} />
+                  {payeParADire.has(a.id) && <PayeParDuTicket id={a.id} />}
                 </li>
               ))}
               <Total quoi="Total déductible" combien={enEuros(deductible)} marque="total-deductible" />

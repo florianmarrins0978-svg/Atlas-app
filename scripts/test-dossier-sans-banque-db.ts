@@ -20,7 +20,7 @@ import { ajouterAchatAction, completerRepasAction, supprimerAchatAction } from "
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
-import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
+import { colonne, ecartsDeLaBalance, ecrituresDe, fautesDeFormat, le, ligneBanque, ligneDe, lireFec, noter, onglet, quatreChiffres, serre, solde, texteDuPdf, totalAu, vendre, type Ctx, type LigneFec } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LE DOSSIER DU COMPTABLE SANS BANQUE RELIÉE
@@ -95,11 +95,6 @@ async function composer(ctx: Ctx, du: string | null, au: string, maintenant: str
 }
 
 const duFournisseur = (fec: LigneFec[], nom: string) => fec.filter((l) => l.CompAuxLib === nom);
-/** Les lignes du FEC d'un journal, pour un fournisseur : les écritures qui le touchent, toutes leurs lignes. */
-function ecrituresDe(fec: LigneFec[], nom: string, journal: string): LigneFec[] {
-  const nums = new Set(duFournisseur(fec, nom).filter((l) => l.JournalCode === journal).map((l) => l.EcritureNum));
-  return fec.filter((l) => l.JournalCode === journal && nums.has(l.EcritureNum));
-}
 const sansEntete = (rangees: (string | number)[][]) => rangees.slice(1).filter((r) => r[0] !== "Total");
 /** Ce qu'un relevé compte, tel que « Mes relevés » et l'assistant l'additionnent. */
 const comptes = (r: ReleveCompte) => [...r.lignes, ...r.reglements.map(reglementEnLigne)];

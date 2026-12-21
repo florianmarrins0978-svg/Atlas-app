@@ -4,7 +4,7 @@ import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, entreprises, mouvementsBancaires } from "../db/schema";
-import { ouLAchatEstEcrit, ticketRange } from "@/lib/achats-par-la-piece";
+import { ouLAchatEstEcrit, payeParADemander, ticketRange } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
 import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
 import { aPlacer, lignesDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
@@ -256,35 +256,37 @@ export async function creerAchatTva(
   });
 }
 
-/** Le ticket, sa ligne de banque et les dossiers arrêtés : ce que lisent ses deux gardes. */
-async function placeDuTicket(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
-  const ligne = (await lignesDesTickets(tx, ticket.id)).get(ticket.id) ?? null;
+/**
+ * Où en sont des tickets : leur place pour la règle des achats (leur ligne de
+ * banque, les dossiers arrêtés), le dossier rangé qui les a écrits et
+ * l'entrée que son comptable y vérifie (`ouLAchatEstEcrit`), et ce qui en
+ * découle. Une seule lecture pour un ticket ou pour une liste : ses gardes et
+ * Ma TVA, qui demande « Payé par » sous chaque ticket qui ne le dit pas, ne
+ * peuvent pas en juger autrement.
+ *
+ * - `range` (`ticketRange`) : un dossier rangé le porte, il ne s'efface plus ;
+ * - `fige` : l'achat qu'un dossier arrêté a écrit ne change plus, **sauf si
+ *   son comptable l'y a rejeté** — la règle d'une ligne (`ligneFigee`), sur
+ *   l'entrée qu'il a vérifiée, le ticket ou sa ligne. `ecrit` dit cette
+ *   entrée, pour que la correction la lui rende « corrigée ».
+ */
+async function etatDesTickets(tx: DbOrTx, tickets: readonly (typeof achatsTva.$inferSelect)[]) {
+  const lignes = await lignesDesTickets(tx, tickets.map((t) => t.id));
   const arrets = await lireLesArrets(tx);
-  return { placer: aPlacer(ticketDeLaLigne(ticket), ligne), arrets, fenetreDe: (a: (typeof arrets)[number]) => fenetreDuDossierRange(a, arrets) };
+  const fenetreDe = (a: (typeof arrets)[number]) => fenetreDuDossierRange(a, arrets);
+  const etat = async (t: (typeof tickets)[number]) => {
+    const placer = aPlacer(ticketDeLaLigne(t), lignes.get(t.id) ?? null);
+    const ecrit = ouLAchatEstEcrit(placer, arrets, fenetreDe);
+    const verdict = ecrit ? await verdictDeLEntree(tx, ecrit.arret.id, ecrit.vise === "ticket" ? { achatId: t.id } : { mouvementId: ecrit.ligne.id }) : null;
+    return { placer, range: ticketRange(placer, arrets, fenetreDe), fige: ecrit !== null && ligneFigee(true, verdict), ecrit };
+  };
+  const etats = new Map<string, Awaited<ReturnType<typeof etat>>>();
+  for (const t of tickets) etats.set(t.id, await etat(t));
+  return etats;
 }
 
-/**
- * Un ticket que porte un dossier arrêté, par lui-même ou par sa ligne
- * (`ticketRange`) : le FEC de son comptable le tient, il ne s'efface plus,
- * comme une ligne d'un dossier arrêté ne se retouche plus (15 décembre 2026).
- */
-async function ticketFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect): Promise<boolean> {
-  const { placer, arrets, fenetreDe } = await placeDuTicket(tx, ticket);
-  return ticketRange(placer, arrets, fenetreDe);
-}
-
-/**
- * L'achat d'un ticket qu'un dossier arrêté a écrit (`ouLAchatEstEcrit`) ne
- * change plus, **sauf si son comptable l'y a rejeté** : la règle d'une ligne
- * (`ligneFigee`), sur l'entrée qu'il a vérifiée, le ticket ou sa ligne.
- * Rend aussi cette entrée, pour que la correction la lui rende « corrigée ».
- */
-async function achatFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
-  const { placer, arrets, fenetreDe } = await placeDuTicket(tx, ticket);
-  const ecrit = ouLAchatEstEcrit(placer, arrets, fenetreDe);
-  if (!ecrit) return { fige: false, ecrit };
-  const verdict = await verdictDeLEntree(tx, ecrit.arret.id, ecrit.vise === "ticket" ? { achatId: ticket.id } : { mouvementId: ecrit.ligne.id });
-  return { fige: ligneFigee(true, verdict), ecrit };
+async function etatDuTicket(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
+  return (await etatDesTickets(tx, [ticket])).get(ticket.id)!;
 }
 
 /**
@@ -295,13 +297,13 @@ async function achatFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
  * pouvoir remettre la ligne plutôt que la faire disparaître à tort
  * (`ARCHITECTURE.md` §48).
  *
- * **Un ticket rangé dans un dossier arrêté ne s'efface plus** (`ticketFige`).
+ * **Un ticket rangé dans un dossier arrêté ne s'efface plus** (`etatDesTickets`).
  */
 export async function supprimerAchatTva(ctx: Ctx, id: string): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
     if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
-    if (await ticketFige(tx, ticket)) return { ok: false as const, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." };
+    if ((await etatDuTicket(tx, ticket)).range) return { ok: false as const, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." };
     await tx.update(achatsTva).set({ deletedAt: new Date(), updatedAt: new Date() }).where(eq(achatsTva.id, id));
     return { ok: true as const };
   });
@@ -334,7 +336,7 @@ export async function completerRepasAchat(
     }
     // Sa TVA est au FEC d'un dossier arrêté : la changer ici ferait dire à Ma
     // TVA autre chose que ce que son comptable a reçu, sauf s'il la demande.
-    const place = await achatFige(tx, ligne);
+    const place = await etatDuTicket(tx, ligne);
     if (place.fige) return { ok: false as const, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus, sauf si votre comptable le rejette." };
     const avecQui = preuves.avecQui.trim() || null;
     const pourquoi = preuves.pourquoi.trim() || null;
@@ -372,7 +374,7 @@ export async function completerRepasAchat(
  * par sa propre date de retouche ; une ligne qui n'a fait que le payer n'a
  * rien à revoir. Chaque retouche d'un achat passe ici.
  */
-async function rendreCorrige(tx: DbOrTx, place: Awaited<ReturnType<typeof achatFige>>, retouche: { updatedAt: Date }): Promise<void> {
+async function rendreCorrige(tx: DbOrTx, place: Awaited<ReturnType<typeof etatDuTicket>>, retouche: { updatedAt: Date }): Promise<void> {
   if (place.ecrit?.vise === "ligne") {
     await tx.update(mouvementsBancaires).set({ justifieLe: retouche.updatedAt }).where(eq(mouvementsBancaires.id, place.ecrit.ligne.id));
   }
@@ -386,7 +388,7 @@ const ACHAT_ARRETE = "Cet achat est dans un dossier arrêté. Il ne change plus,
  * choix du 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`,
  * « Autre ») : sans banque, un ticket se range d'un appui, comme une ligne
  * (`poserCategorie`). `null` le rend à celle que sa nature dit. Un ticket
- * qu'un dossier arrêté a écrit ne change plus, sauf rejeté (`achatFige`) : il
+ * qu'un dossier arrêté a écrit ne change plus, sauf rejeté (`etatDesTickets`) : il
  * revient alors « corrigé » à son comptable.
  */
 export async function poserCategorieDuTicket(ctx: Ctx, id: string, cle: CleCompta | null): Promise<{ ok: true } | { ok: false; raison: string }> {
@@ -394,10 +396,47 @@ export async function poserCategorieDuTicket(ctx: Ctx, id: string, cle: CleCompt
     const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
     if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
     if (cle !== null && !categoriesDuSens("sortie").includes(cle)) return { ok: false as const, raison: "Cette catégorie va à l'argent qui entre." };
-    const place = await achatFige(tx, ticket);
+    const place = await etatDuTicket(tx, ticket);
     if (place.fige) return { ok: false as const, raison: ACHAT_ARRETE };
     const [row] = await tx.update(achatsTva).set({ categorieComptable: cle, updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
     await rendreCorrige(tx, place, row!);
+    return { ok: true as const };
+  });
+}
+
+/**
+ * Les achats d'une période sous lesquels Ma TVA demande « Payé par »
+ * (`payeParADemander`) : ceux qui ne le disent pas, qu'aucune ligne de banque
+ * ne paie, et qu'aucun dossier arrêté n'a figés.
+ */
+export async function achatsAuPayeParADemander(ctx: Ctx, debut: string, fin: string): Promise<Set<string>> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const tickets = await tx
+      .select()
+      .from(achatsTva)
+      .where(and(isNull(achatsTva.deletedAt), isNull(achatsTva.moyenPaiement), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
+    const etats = await etatDesTickets(tx, tickets);
+    return new Set(tickets.filter((t) => { const e = etats.get(t.id)!; return payeParADemander(e.placer, e.fige); }).map((t) => t.id));
+  });
+}
+
+/**
+ * « PAYÉ PAR » DIT APRÈS COUP, sous un ticket déjà saisi (son choix A du
+ * 21 décembre 2026, planche `appli/soignee/sans-banque-suite.html`) : le
+ * dossier qui reçoit le ticket écrit son paiement (`ecritureDuTicket`). Refusé
+ * par la règle de l'écran (`payeParADemander`) : figé par un dossier arrêté,
+ * sauf rejeté, et alors il revient « corrigé » à son comptable ; payé par sa
+ * ligne de banque, ou déjà dit.
+ */
+export async function poserMoyenDuPaiement(ctx: Ctx, id: string, moyen: MoyenPropose): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    const etat = await etatDuTicket(tx, ticket);
+    if (etat.fige) return { ok: false as const, raison: ACHAT_ARRETE };
+    if (!payeParADemander(etat.placer, etat.fige)) return { ok: false as const, raison: "Son paiement est déjà dit." };
+    const [row] = await tx.update(achatsTva).set({ moyenPaiement: moyen, updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
+    await rendreCorrige(tx, etat, row!);
     return { ok: true as const };
   });
 }

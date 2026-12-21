@@ -80,6 +80,11 @@ export const solde = (fec: LigneFec[], compte: string, filtre: (l: LigneFec) => 
   arrondi(fec.filter((l) => l.CompteNum === compte && filtre(l)).reduce((s, l) => s + l.debit - l.credit, 0));
 export const totalAu = (fec: LigneFec[], compte: string, cote: "debit" | "credit") =>
   arrondi(fec.filter((l) => l.CompteNum === compte).reduce((s, l) => s + l[cote], 0));
+/** Les lignes du FEC d'un journal, pour un fournisseur : les écritures qui le touchent, toutes leurs lignes. */
+export function ecrituresDe(fec: LigneFec[], nom: string, journal: string): LigneFec[] {
+  const nums = new Set(fec.filter((l) => l.CompAuxLib === nom && l.JournalCode === journal).map((l) => l.EcritureNum));
+  return fec.filter((l) => l.JournalCode === journal && nums.has(l.EcritureNum));
+}
 
 /**
  * LE FORMAT DU FEC, relu sans le code qui l'écrit : l'en-tête de l'arrêté du

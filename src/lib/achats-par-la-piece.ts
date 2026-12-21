@@ -156,6 +156,18 @@ export function ticketRange<A extends ArretDesAchats>(t: TicketAPlacer, arrets: 
 }
 
 /**
+ * « Payé par » se demande-t-il encore sous un ticket déjà saisi ? Son choix A
+ * du 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`) : sous
+ * le ticket qui ne le dit pas, tant qu'aucune ligne de banque ne le paie (elle
+ * le dit pour lui, comme sur la feuille prise depuis une ligne) et qu'aucun
+ * dossier arrêté ne l'a écrit tel quel (`fige`, sauf rejeté par son
+ * comptable). Le serveur refuse par la même règle ce que l'écran ne montre pas.
+ */
+export function payeParADemander(t: TicketAPlacer, fige: boolean): boolean {
+  return t.moyen === null && t.ligne === null && !fige;
+}
+
+/**
  * Ce que le comptable lit à la place d'un libellé de banque, pour un achat
  * entré par sa seule pièce : comment il a été payé, ou que rien ne le dit.
  */
