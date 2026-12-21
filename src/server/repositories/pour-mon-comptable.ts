@@ -4,7 +4,7 @@ import type { DbOrTx } from "../db/client";
 import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
-import type { TicketAPlacer } from "@/lib/achats-par-la-piece";
+import { ecritureDeLaLigne, ecritureDuTicket, paiementEnMots, ticketDuDossier, type ArretDesAchats, type CompteDuPaiement, type EcritureDeLaLigne, type TicketAPlacer } from "@/lib/achats-par-la-piece";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import {
   checkUp,
@@ -23,7 +23,7 @@ import {
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
-import { dossierQuiRange } from "./dossiers-comptables";
+import { dossierQuiRange, lireLesArrets } from "./dossiers-comptables";
 import { reglementsARemettre, relierLaRemise } from "./banque";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
@@ -56,6 +56,8 @@ export type TicketDeLaLigne = {
   saisiLe: Date;
   /** « Payé par » (migration 0243), `null` : non dit. */
   moyen: MoyenPropose | null;
+  /** Sa dernière retouche : un ticket seul rejeté puis repris se lit « corrigé » (`etatDeVerification`). */
+  modifieLe: Date;
 };
 
 export type LigneDuReleve = {
@@ -94,6 +96,12 @@ export type LigneDuReleve = {
   categorieChoisie: CleCompta | null;
   /** Quand la banque l'a donnée : arrivée après un arrêt, elle va au dossier suivant (`dansLeDossier`). */
   saisiLe: Date;
+  /**
+   * D'où vient l'entrée : une ligne de la banque, ou un ticket que le dossier
+   * écrit seul, sans ligne (sa règle du 20 décembre 2026). Le verdict de son
+   * comptable se range sous l'une ou sous l'autre.
+   */
+  origine: "banque" | "ticket";
 };
 
 /** Un ticket tel que le dossier le lit, d'une seule façon pour la ligne qu'il justifie et pour le ticket seul. */
@@ -111,6 +119,7 @@ export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLig
     tvaAutoliquidee: t.tvaAutoliquidee,
     saisiLe: t.createdAt,
     moyen: t.moyenPaiement,
+    modifieLe: t.updatedAt,
   };
 }
 
@@ -264,26 +273,112 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       justifieLe: tient ? l.justifieLe : null,
       categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : null,
       saisiLe: l.createdAt,
+      origine: "banque" as const,
     };
   });
 }
 
-/**
- * Chaque ticket acheté au plus tard tel jour, avec la ligne de banque qu'il
- * justifie : ce que `ticketDuDossier` et `ecritureDuTicket` lisent pour
- * savoir où il s'écrit (`src/lib/achats-par-la-piece.ts`). Un ticket effacé
- * n'en fait pas partie, ni la ligne qu'il ne justifie plus.
- */
-export async function ticketsJusquAu(ctx: Ctx, au: string): Promise<{ ticket: TicketDeLaLigne; placer: TicketAPlacer }[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const tickets = await tx
-      .select()
-      .from(achatsTva)
-      .where(and(lte(achatsTva.dateAchat, au), isNull(achatsTva.deletedAt)))
-      .orderBy(asc(achatsTva.dateAchat), asc(achatsTva.createdAt));
-    const ligneDe = await lignesDesTickets(tx);
-    return tickets.map((t) => ({ ticket: ticketDeLaLigne(t), placer: aPlacer(ticketDeLaLigne(t), ligneDe.get(t.id) ?? null) }));
+/** Un ticket, et ce que la règle des achats lit de lui et de sa ligne. */
+export type TicketEtSaPlace = { ticket: TicketDeLaLigne; placer: TicketAPlacer };
+
+async function lireLesTicketsJusquAu(tx: DbOrTx, au: string): Promise<TicketEtSaPlace[]> {
+  const tickets = await tx
+    .select()
+    .from(achatsTva)
+    .where(and(lte(achatsTva.dateAchat, au), isNull(achatsTva.deletedAt)))
+    .orderBy(asc(achatsTva.dateAchat), asc(achatsTva.createdAt));
+  const ligneDe = await lignesDesTickets(tx);
+  return tickets.map((t) => ({ ticket: ticketDeLaLigne(t), placer: aPlacer(ticketDeLaLigne(t), ligneDe.get(t.id) ?? null) }));
+}
+
+/** Un ticket qui entre au dossier par sa seule pièce, et d'où sort son paiement (`ecritureDuTicket`). */
+export type TicketSeul = TicketEtSaPlace & { paiement: CompteDuPaiement | null };
+
+/** Les tickets que ce dossier écrit seuls, sans leur ligne de banque : la règle de `achats-par-la-piece.ts`, et elle seule. */
+export function ticketsSeuls(tickets: readonly TicketEtSaPlace[], f: FenetreDuDossier, arrets: readonly ArretDesAchats[]): TicketSeul[] {
+  return tickets.flatMap((t) => {
+    if (!ticketDuDossier(t.placer, f, arrets)) return [];
+    const e = ecritureDuTicket(t.placer, f);
+    return e.avecSaLigne ? [] : [{ ...t, paiement: e.paiement }];
   });
+}
+
+/**
+ * L'entrée d'un ticket que ce dossier écrit seul, sans ligne de banque : sa
+ * date, son montant, sa pièce. Tout le reste se lit comme pour une ligne
+ * (`pourLeDossier`) : deux lectures du même ticket finiraient par différer.
+ */
+function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier): LigneDuReleve {
+  return {
+    id: t.ticket.id,
+    jour: t.ticket.dateAchat,
+    montant: t.ticket.totalTtc!,
+    sens: "sortie",
+    contrepartie: null,
+    libelle: paiementEnMots(t.placer, f),
+    justification: "ticket",
+    reliePar: null,
+    motif: null,
+    ticket: t.ticket,
+    factureRecue: null,
+    factureEmise: null,
+    pieceJointe: null,
+    ecart: { genre: "inconnu" },
+    // Le verdict de son comptable se rapporte à la pièce telle qu'elle était.
+    justifieLe: t.ticket.modifieLe,
+    categorieChoisie: null,
+    saisiLe: t.ticket.saisiLe,
+    origine: "ticket",
+  };
+}
+
+/**
+ * Comment l'entrée du dossier écrit son achat : une ligne de banque d'après
+ * `ecritureDeLaLigne`, un ticket seul d'après « Payé par ». `null` : tout ce
+ * qui n'est pas un ticket, écrit comme avant.
+ */
+export type EcritureDeLEntree = { ligne: EcritureDeLaLigne } | { seul: CompteDuPaiement | null } | null;
+export type EntreeDuDossier = { l: LigneDuReleve; ecriture: EcritureDeLEntree };
+
+/**
+ * LE DOSSIER TEL QU'IL SE LIT : ses lignes de banque (`lireLesLignesDuDossier`,
+ * celles qui attendent leur pièce comprises) et les tickets qu'il écrit seuls,
+ * dans l'ordre des jours, celui des numéros de pièce. À jour égal, la ligne de
+ * banque avant le ticket seul, comme elles arrivaient.
+ *
+ * **La seule lecture d'un dossier** : l'arrêt, son écran, celui de sa
+ * comptable, sa vérification et « Mes dossiers » la lisent ici. Sans banque,
+ * un dossier n'est fait que de tickets ; une lecture qui les oublierait le
+ * dirait vide.
+ */
+export async function lireLeDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<{ entrees: EntreeDuDossier[]; tickets: TicketEtSaPlace[]; arrets: ArretDesAchats[] }> {
+  const lignes = await lireLesLignesDuDossier(tx, fenetre);
+  const arrets = await lireLesArrets(tx);
+  const tickets = await lireLesTicketsJusquAu(tx, fenetre.au);
+  const entrees = [
+    ...lignes.map((l) => ({
+      l,
+      ecriture: l.sens === "sortie" && l.justification === "ticket" && l.ticket ? { ligne: ecritureDeLaLigne(aPlacer(l.ticket, { jour: l.jour, saisiLe: l.saisiLe }), fenetre, arrets) } : null,
+    })),
+    ...ticketsSeuls(tickets, fenetre, arrets).map((t) => ({ l: ligneDuTicketSeul(t, fenetre), ecriture: { seul: t.paiement } })),
+  ]
+    .map((e, i) => ({ ...e, i }))
+    .sort((a, b) => a.l.jour.localeCompare(b.l.jour) || a.i - b.i)
+    .map(({ l, ecriture }) => ({ l, ecriture }));
+  return { entrees, tickets, arrets };
+}
+
+export async function leDossier(ctx: Ctx, fenetre: FenetreDuDossier): ReturnType<typeof lireLeDossier> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeDossier(tx, fenetre));
+}
+
+/** Les entrées d'un dossier, pour qui n'a besoin que d'elles. */
+export async function lireLesEntreesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
+  return (await lireLeDossier(tx, fenetre)).entrees.map((e) => e.l);
+}
+
+export async function entreesDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesEntreesDuDossier(tx, fenetre));
 }
 
 /**

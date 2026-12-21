@@ -21,11 +21,6 @@ export async function lireLesArrets(tx: DbOrTx): Promise<ArretDesAchats[]> {
   return arrets.map((a) => ({ ...a, parLaPiece: a.parLaPiece === true }));
 }
 
-/** Les dossiers arrêtés, et la règle sous laquelle chacun a écrit ses achats. */
-export async function arretsDesAchats(ctx: Ctx): Promise<ArretDesAchats[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesArrets(tx));
-}
-
 /**
  * Le dossier en cours (`fenetreDuDossierEnCours`), dans une transaction dont
  * l'entreprise est DÉJÀ posée : celle du patron, ou celle de son comptable qui
