@@ -43895,16 +43895,57 @@ de test dans un outil, et une connexion déjà ouverte avec l'ancien réglage.
 **Écarté.** Estimer les jetons pour couper au plus juste : un estimateur qui
 ne sous-compte jamais surcompte de 1,7 fois en moyenne, et aurait jeté ses
 mots pour rien. L'ordre suffit : quoi qu'il déborde, ce qui reste est la fin.
-**Ajouter des essences au fond de langue** (`MOTS_DU_METIER`) sans mesure :
-le fond tient déjà 195 des 223 jetons, et chaque mot ajouté en pousse un autre
-dehors. À trancher avec la mesure ci-dessous.
+**Le fond de langue est une liste de PRIORITÉ, mesurée** (21 décembre 2026,
+le compte rechargé). La série de 65 phrases et 189 mots
+(`scripts/_phrases-du-metier.ts`), dite par deux voix de synthèse (onyx,
+nova), transcrite par `whisper-1` :
 
-**Ce qui n'a pas pu être mesuré ici** : la série de 65 phrases et 189
-mots du métier (`scripts/_phrases-du-metier.ts`), dite par une voix de
-synthèse et transcrite par le fournisseur de l'appli
-(`scripts/verifier-vocabulaire-dictee.mts`). Le compte OpenAI de l'agent
-répond « no credits remaining » depuis le 16 décembre. Le juge des mots
-(`motEntendu`) est éprouvé sans clé (`test-mots-entendus.ts`).
+| | onyx | nova |
+|---|---|---|
+| l'ancien fond (42 mots, aucun mal entendu dedans) | 154 | 173 |
+| le fond d'aujourd'hui (les mal entendus en tête) | **180** | 173 |
+
+Aucun mot juste n'est devenu faux. `MOTS_DU_METIER` porte « désherbage »
+d'abord (sa voix, le 28 août), puis les 35 mots que Whisper écrivait faux
+avec l'ancien fond (« boulot », « Fautigna », « l'embourde »), puis l'ancien
+fond. L'indice fait 334 jetons : c'est l'ancien fond qui sort de la fenêtre,
+et ses mots (électrovanne, tuyère, gazon) restent écrits juste, avec les
+deux voix. Avec nova, les 65 transcriptions sont identiques mot pour mot
+d'un fond à l'autre : ce qu'elle manque (tilleul, robinier, nivellement), la
+liste ne le rattrape pas.
+
+**Écarté** : ne garder que les mots mal entendus (162 jetons, tout passe).
+178 sur 189 avec onyx, mais thuya, cornouiller et grimpeur élagueur, justes
+avec l'ancien fond, deviennent faux.
+
+**Le juge ne compte que l'orthographe** (`motEntendu`, `test-mots-entendus.ts`) :
+chaque mot prend sa marque de pluriel (« terres végétales » vaut « terre
+végétale »), et un nombre peut coller à son unité ou porter des centimes nuls
+(« 70cm », « 4 250,00 »). La première mesure comptait ces cas mal entendus :
+151 au lieu de 154.
+
+**Les deux modèles plus récents d'OpenAI**, sur la même série et le même
+indice :
+
+| modèle | onyx | nova | sur 378 |
+|---|---|---|---|
+| `whisper-1` | 180 | 173 | 353 |
+| `gpt-4o-mini-transcribe` | 179 | 175 | 354 |
+| `gpt-4o-transcribe` | 181 | **187** | **368** |
+
+`gpt-4o-transcribe` divise les mots faux par deux et demi (25 à 10), mais
+écrit parfois les nombres en lettres (« douze mètres linéaires à neuf euros
+quatre-vingt-dix »). Il n'est pas branché : il se facture au jeton, qu'OpenAI
+estime au prix de `whisper-1` (0,6 centime la minute) et que le compteur de
+l'IA estime à la minute d'après la taille du son (`credits-ia.ts`) ; ni ce
+prix ni sa durée maximale ne sont vérifiés sur une vraie dictée. Inscrit dans
+`TODO.md`.
+
+**Le piège du banc** : `transcrire(octets)` sans indice souffle le fond de
+langue (`formData.set("prompt", indice?.trim() || construireIndiceDictee())`).
+Une mesure « sans indice » passe donc par l'API directement, jamais par le
+fournisseur : la première comparaison « sans liste » mesurait en fait
+l'ancienne liste.
 
 Rouges d'abord : `test-vocabulaire-dictee.ts` (ses mots et sa grille en fin
 d'indice), `test-transcription-openai-format.ts` (cinq sons sur huit

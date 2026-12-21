@@ -28,9 +28,61 @@
  * phrase soit comprise — et il n'a pas ouvert Atlas pour saisir du vocabulaire.
  * Ses mots à lui s'y ajoutent (`termes_metier`, `mots_catalogue`) et passent
  * DEVANT : ce sont eux qu'il faut sauver quand la place manque.
+ *
+ * **L'ORDRE EST UNE PRIORITÉ, et il est mesuré** (21 décembre 2026 : les 65
+ * phrases de `scripts/_phrases-du-metier.ts`, dites par deux voix de
+ * synthèse, transcrites par Whisper). L'ancienne liste ne portait aucun des
+ * mots mal entendus : 154 mots justes sur 189 avec elle, 180 avec celle-ci, et
+ * aucun mot juste devenu faux. La seconde voix rend 173 avec l'une comme avec
+ * l'autre, mot pour mot : la liste ne l'aide pas, et ne la gêne pas. En tête
+ * vont donc :
+ *
+ * 1. « désherbage », entendu « herbages » dans SA voix le 28 août 2026 ;
+ * 2. les mots que Whisper écrivait faux avec l'ancienne liste (« boulot » pour
+ *    bouleau, « Fautigna » pour photinia, « l'embourde » pour lambourde), du
+ *    plus courant dans un devis au plus rare ;
+ * 3. puis l'ancienne liste. L'indice dépasse les 223 jetons que Whisper
+ *    écoute, et c'est elle qui tombe (`construireIndiceDictee`) : électrovanne,
+ *    tuyère ou gazon sortent de la fenêtre et restent écrits juste, avec les
+ *    deux voix.
  */
 export const MOTS_DU_METIER = [
   "désherbage",
+  "photinia",
+  "troène",
+  "buis",
+  "if",
+  "bouleau",
+  "frêne",
+  "pin",
+  "saule",
+  "platane",
+  "noisetier",
+  "saule pleureur",
+  "hêtre pourpre",
+  "houppier",
+  "haubanage",
+  "étêtage",
+  "lambourde",
+  "plots",
+  "drain",
+  "acier corten",
+  "défeutrage",
+  "bruyère",
+  "pittosporum",
+  "éléagnus",
+  "escallonia",
+  "abélia",
+  "weigela",
+  "céanothe",
+  "choisya",
+  "osmanthe",
+  "berbéris",
+  "cotonéaster",
+  "griselinia",
+  "séquoia",
+  "liquidambar",
+  "paulownia",
   "désherbant",
   "débroussaillage",
   "tonte",
