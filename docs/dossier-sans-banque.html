@@ -112,6 +112,13 @@
 <li><strong>B.</strong> « Payé comment ? » sur chaque ticket (carte, espèces, chèque, virement), et le dossier écrit le paiement tout de suite. Un geste de plus à chaque ticket, et une date de carte qui n'est pas celle du débit.</li>
 </ul>
 <p><strong>L'apparence</strong>, sur la planche posée sur ses vrais écrans figés (<code>CLAUDE.md</code> §3 bis) : &lt;https://florianmarrins0978-svg.github.io/Atlas-app/soignee/dossier-sans-banque.html&gt;. « Aujourd'hui » et « Proposé » chez lui, « Chez elle », puis la feuille d'un achat en A et en B. Figée par <code>appli/scripts/dossier-sans-banque/figer.mts</code> (un compte d'essai sans banque, sa comptable entrée par sa porte), composée par <code>composer.mjs</code> à côté.</p>
+<h2 id="ses-réponses-du-21-décembre">Ses réponses du 21 décembre</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><em>« un ticket scanné ou rempli, enfin ou pris en photo, même si j'ai pas de banque, il faut qu'il arrive »</em> : il arrive déjà dans Ma TVA, en TVA <strong>déductible</strong> (vu à l'écran, compte sans banque : trois achats, 54,26 €) ; le scan et la saisie à la main passent par la même action (<code>src/app/termines/tva/actions.ts:164</code>). Ce qui manque, c'est le dossier : le point 1 ci-dessus.</li>
+<li><em>« oui tu peux remplacer par ça »</em> : sans banque, le point ne dit plus « Tout est justifié » (rien ne peut savoir qu'une dépense manque), il compte : « 3 achats, 2 règlements », sur le fond neutre du bloc d'aujourd'hui. Le mois ne répète pas le point : il n'a plus d'état, comme ceux de l'année.</li>
+<li><em>« Les boutons, je les trouve pas très jolis. Et je veux pas que quand on clique, ça se sélectionne en noir »</em> : sur la feuille d'un achat, la pastille choisie de « Quoi » se remplit du vert des tuiles (aujourd'hui en noir, <code>FeuilleAchat.tsx</code>, la nature choisie) ; « Payé par » (B) reprend les quatre tuiles qu'il a choisies le 19 décembre pour la facture (<code>TuilesDuMoyen</code>), plus de pastilles. Au codage, la même feuille a une seconde sélection noire, le taux d'une autoliquidation (<code>FeuilleAchat.tsx</code>, la ligne « Son taux ») : elle passe au vert avec.</li>
+</ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
