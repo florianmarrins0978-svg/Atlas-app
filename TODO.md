@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| à lui, avant d'ouvrir les ventes | `ATLAS_PAIEMENT_CLE` en `sk_live_` ; le webhook Stripe et `ATLAS_PAIEMENT_SECRET_CROCHET` ; les cinq `ATLAS_VENDEUR_…` |
+| à lui, avant d'ouvrir les ventes | `ATLAS_PAIEMENT_CLE` en `sk_live_`, et le webhook refait en mode réel avec son `ATLAS_PAIEMENT_SECRET_CROCHET` (en TEST, posé et éprouvé le 21 décembre : 200) ; `ATLAS_VENDEUR_TVA` (les quatre autres posés le 21 décembre) |
 | à lui, avant d'ouvrir les ventes : la TVA de Cause | il n'a pas encore de numéro de TVA actif (sa réponse du 21 décembre). Or Cause facture ses abonnements à 20 % en dur (`TVA_ABONNEMENT_POURCENT`, `src/lib/abonnements.ts`, et le taux posé chez Stripe, `src/server/paiement/stripe.ts`), et sa facture exige un numéro de TVA (`src/lib/facture-atlas.ts`). Sans numéro : pas de facture de Cause. En franchise : la TVA de Cause doit devenir un réglage (`CLAUDE.md` §3), du code à faire |
 | à coder : les codes de secours | ils dépendent d'`AUTH_SECRET` (`empreinteSecours`, `src/server/repositories/double-verification.ts:64-66`), alors que le commentaire de `secretLisible` (même fichier, l. 133-136) dit qu'ils ouvrent encore quand `AUTH_SECRET` est remplacé : faux. Un `AUTH_SECRET` neuf ferme donc le compte à double vérification sans issue. Relevé le 21 décembre 2026 |
 | à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
