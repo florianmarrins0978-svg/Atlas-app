@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-vérification-du-site-des-planches-reprend-une-page-momentanément-indisponible-21-décembre-2026">La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Corrigé et éprouvé ici. Pas encore sur <code>main</code></strong> : le lot est de niveau 2 (<code>npm run niveau</code> : « l'outillage »), son contrôle <code>npm run verifier:avant-fusion</code> joue toutes les suites du dépôt, et tu as dit « pas de batterie ».</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>L'étape « Vérifier que chaque écran est servi » ne tombe plus sur un 503 passager</td>
+<td>corrigé, éprouvé</td>
+<td><code>.github/workflows/pages.yml:295</code> (<code>curl --retry 3 --retry-delay 3</code>) ; <code>scripts/test-pages-servies-reprise.ts</code>, rouge avant la correction</td>
+</tr>
+<tr>
+<td>Une page absente (404) reste rouge, du premier coup</td>
+<td>tenu, éprouvé</td>
+<td>curl ne reprend que délai, 408, 429, 500, 502, 503, 504 ; le cas 404 de la suite compte une seule demande</td>
+</tr>
+<tr>
+<td>Une page en panne durable reste rouge, et nommée</td>
+<td>tenu, éprouvé</td>
+<td>le cas « toujours 503 » de la suite</td>
+</tr>
+<tr>
+<td>La racine (« Vérifier que la racine mène à l'appli »)</td>
+<td>même reprise, éprouvée</td>
+<td><code>pages.yml:308</code> ; rouge quand la reprise lui est retirée</td>
+</tr>
+<tr>
+<td>La batterie en ligne qui suit l'étape</td>
+<td><strong>pas vérifié ici</strong></td>
+<td>elle ne tourne que chez GitHub, après une publication sur <code>main</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ma question du 21 décembre 2026 : <em>« La vérification en ligne de <code>pages.yml</code> (une page au hasard qui répond 503) : « oui » ou « non » à la correction ? »</em>, puis, à sa question <em>« mon oui ou non sur quoi ? »</em>, l'explication : redemander chaque page jusqu'à trois fois avant de la dire cassée, une page vraiment absente restant rouge. Sa réponse :</p>
+<blockquote>2 ok pas de batterie</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only $(git merge-base HEAD origin/main) HEAD | wc -l</code></td>
+<td>5 : <code>pages.yml</code>, la suite, ce document et sa page, <code>CHANGELOG.md</code></td>
+</tr>
+<tr>
+<td>appels de <code>curl</code> dans <code>pages.yml</code></td>
+<td><code>grep -n "curl" .github/workflows/pages.yml</code></td>
+<td>5 : deux vers le serveur local des tests (<code>:66</code>, <code>:69</code>), l'attente du site (<code>:220</code>, déjà 40 essais), chaque page (<code>:295</code>) et la racine (<code>:308</code>), les deux repris</td>
+</tr>
+<tr>
+<td>appels de <code>curl</code> des autres flux</td>
+<td><code>grep -n "curl" .github/workflows/*.yml | grep -v pages.yml</code></td>
+<td>2 : <code>ci.yml:273</code> (serveur local, dans une boucle d'attente), <code>deployer-site.yml:114</code> (30 essais)</td>
+</tr>
+<tr>
+<td>pages liées depuis <code>essais.html</code>, que l'étape demande</td>
+<td><code>grep -o 'href="[^"#:]*\.\(html|js\)"' appli/essais.html | sed 's/href="//; s/"$//' | sort -u | wc -l</code></td>
+<td>510, plus 12 nommées dans l'étape</td>
+</tr>
+<tr>
+<td>publications de <code>main</code> tombées sur cette étape depuis le 19 décembre</td>
+<td><code>gh api "repos/florianmarrins0978-svg/Atlas-app/actions/workflows/pages.yml/runs?branch=main&amp;per_page=12" --jq '.workflow_runs[] | "\(.head_sha[0:8]) \(.conclusion)"'</code></td>
+<td>6 rouges (<code>607df237</code>, <code>08418bba</code>, <code>822828d7</code>, <code>4f0c947d</code>, <code>56a2ddff</code>, <code>93e002aa</code>), 3 vertes entre elles, 2 annulées</td>
+</tr>
+<tr>
+<td>la page tombée, lue dans le journal</td>
+<td><code>gh api repos/florianmarrins0978-svg/Atlas-app/actions/jobs/&lt;job&gt;/logs | grep "Écran manquant"</code></td>
+<td>6 : <code>ecran-anthracnose-platane.png</code> (<code>93e002aa</code>), <code>arrosage-a-trancher.html</code> (<code>56a2ddff</code>), chaque fois 503, 7 à 30 pages après le début de la boucle ; les quatre précédentes relevées le 20 décembre (<code>allure-de-mes-devis.html</code>, <code>devis-fournisseur-pour-vous-seul.html</code>, <code>accueil-codes-couleur.html</code>, <code>le-bouton-moins-lourd.html</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--retry 3 --retry-delay 3</code> sur chaque page (<code>pages.yml:295</code>)</td>
+<td><code>grep -n "curl" .github/workflows/*.yml</code> : la racine (<code>:308</code>) avait le même essai unique, reprise aussi ; les autres appels sont déjà dans une boucle d'attente</td>
+<td>l'étape seule ; la batterie en ligne attend sa réussite (<code>needs</code>, puis l'ordre des étapes)</td>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code> : 5 sur 5 ; rouge sur le 503 passager avant la correction. Chez GitHub : <strong>pas vérifié</strong> (après la poussée sur <code>main</code>)</td>
+</tr>
+<tr>
+<td>La même reprise sur la racine (<code>pages.yml:308</code>)</td>
+<td><code>grep -n "curl" .github/workflows/pages.yml</code> : la seule autre adresse publique demandée une fois, l'attente du site (<code>:220</code>) bouclant déjà 40 fois</td>
+<td><code>grep -n "racine=" .github/workflows/pages.yml</code> : 1, l'étape « Vérifier que la racine mène à l'appli »</td>
+<td>la suite, cas 5 ; rouge quand la reprise est retirée (fichier rendu, <code>cmp</code>)</td>
+</tr>
+<tr>
+<td>La suite neuve lit <code>pages.yml</code> par le nom de ses étapes</td>
+<td><code>grep -rln "Vérifier que chaque écran est servi" scripts</code> : 1, la suite</td>
+<td><code>scripts/run-all-tests.ts</code>, qui découvre tout <code>test-*.ts</code></td>
+<td>jouée seule ; sur un poste sans <code>bash</code> ni <code>curl</code>, elle se dit « non mesurable » (<code>exigerLesOutils</code>), jamais verte</td>
+</tr>
+<tr>
+<td><code>pages.yml</code> relu par d'autres contrôles</td>
+<td><code>grep -rln "pages.yml" scripts/test-*.ts</code> : ceux qui le citent en commentaire, et <code>test-pas-de-code-mort.ts:44</code>, qui y cherche les scripts appelés</td>
+<td><code>grep -rn "\.github/workflows/pages.yml" scripts/test-*.ts</code> : 3, <code>test-pas-de-code-mort.ts:44</code> (il y cherche les scripts appelés), la suite neuve, et un commentaire de <code>test-pages-legales-uniques.ts:10</code></td>
+<td><code>npx tsx scripts/test-pas-de-code-mort.ts</code> : vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien, et c'est voulu : l'étape n'avait pas de pansement à retirer, elle manquait d'une reprise que le protocole prévoit (un 503 dit « réessayez », RFC 9110 §15.6.4). Aucune liste d'exceptions ni de pages tolérées n'a été ajoutée.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Trois reprises de trois secondes</strong>, la proposition qu'il a acceptée. Le 503 relevé répondait 200 juste après ; au pire, une page en panne durable coûte neuf secondes de plus avant le rouge.</li>
+<li><strong>La racine reprise aussi</strong> : la même question à la même adresse, l'étape suivante de la même vérification.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>À remplir.</p>
+<h2 id="les-contrôles">Les contrôles</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code>, avant la correction</td>
+<td>1 rouge : « un 503 passager fait rougir l'étape », <code>Écran manquant ou en erreur : nav.js</code></td>
+</tr>
+<tr>
+<td>la même, après</td>
+<td>5 sur 5</td>
+</tr>
+<tr>
+<td>la même, la reprise retirée de la racine</td>
+<td>1 rouge, le cas 5 ; fichier rendu à l'identique (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>gardes : <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>garde-doublons.mjs</code>, <code>npx tsc --noEmit</code></td>
+<td>tous verts</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code> (niveau 2)</td>
+<td><strong>pas joué</strong> : il joue toutes les suites du dépôt, et tu as dit « pas de batterie »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 0</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Le contrôle de niveau 2 (<code>verifier:avant-fusion</code>, les suites du dépôt), sans lequel le garde-fou refuse <code>main</code></td>
+<td>lui : « oui » ou « non »</td>
+</tr>
+<tr>
+<td>Voir la vérification verte chez GitHub à la publication suivante</td>
+<td>la session, une fois sur <code>main</code></td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

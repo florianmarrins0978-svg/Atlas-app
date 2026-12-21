@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import { exigerLesOutils } from "./_outil-requis";
+
+exigerLesOutils("bash", "curl");
+
+/**
+ * « VÉRIFIER QUE CHAQUE ÉCRAN EST SERVI » NE ROUGIT PLUS SUR UN 503 PASSAGER
+ * (`.github/workflows/pages.yml`), et rougit toujours sur une page absente.
+ *
+ * **Trouvé le 21 décembre 2026, en lisant les journaux de GitHub.** Depuis le
+ * 19 décembre au soir, la vérification tombait une fois sur deux : chaque fois
+ * UNE page au hasard répondait 503 (`ecran-anthracnose-platane.png`,
+ * `arrosage-a-trancher.html`, `allure-de-mes-devis.html`…), puis 200 juste
+ * après. La boucle d'environ 500 `curl` s'arrêtait au premier code autre que
+ * 200, et la batterie contre le site en ligne qui suit était sautée. Un 503
+ * dit « réessayez » (RFC 9110, §15.6.4) ; un 404 dit « absente ». Sa réponse
+ * du 21 décembre : *« 2 ok »*.
+ *
+ * La suite joue l'étape TELLE QU'ELLE EST ÉCRITE dans `pages.yml` (son bloc
+ * `run`, lu dans le fichier) contre un faux site local qui sert `appli/` :
+ *   1. une page qui répond 503 une fois, puis 200 : l'étape passe ;
+ *   2. une page qui répond toujours 503 : l'étape rougit et la nomme ;
+ *   3. une page absente (404) : l'étape rougit, demandée une seule fois ;
+ *   4. la racine qui répond 503 une fois : « Vérifier que la racine mène à
+ *      l'appli », l'étape suivante, passe aussi.
+ */
+
+const RACINE = path.join(__dirname, "..");
+const APPLI = path.join(RACINE, "appli");
+const ETAPE = "Vérifier que chaque écran est servi";
+const RACINE_DU_SITE = "Vérifier que la racine mène à l'appli";
+
+/** Le bloc `run: |` d'une étape, tel que GitHub l'exécute. */
+function scriptDeLEtape(etape: string): string {
+  const lignes = readFileSync(path.join(RACINE, ".github/workflows/pages.yml"), "utf8").split("\n");
+  const nom = lignes.findIndex((l) => l.trim() === `- name: ${etape}`);
+  assert.ok(nom >= 0, `l'étape « ${etape} » n'est plus dans pages.yml`);
+  const run = lignes.findIndex((l, i) => i > nom && l.trim() === "run: |");
+  assert.ok(run > nom, "l'étape n'a plus de bloc run");
+  const retrait = lignes[run + 1].length - lignes[run + 1].trimStart().length;
+  const corps: string[] = [];
+  for (const l of lignes.slice(run + 1)) {
+    if (l.trim() !== "" && l.length - l.trimStart().length < retrait) break;
+    corps.push(l.slice(retrait));
+  }
+  return corps.join("\n");
+}
+
+type Panne = { chemin: string; reponses: number[] };
+
+/** Un site local qui sert `appli/`, sauf la page en panne, qui rend ses codes dans l'ordre puis 200. */
+async function fauxSite(panne: Panne) {
+  const demandes = new Map<string, number>();
+  const serveur = http.createServer((req, res) => {
+    const chemin = decodeURIComponent((req.url ?? "/").split("?")[0]).replace(/^\/+/, "");
+    const n = demandes.get(chemin) ?? 0;
+    demandes.set(chemin, n + 1);
+    if (chemin === panne.chemin && n < panne.reponses.length && panne.reponses[n] !== 200) {
+      res.writeHead(panne.reponses[n]).end();
+      return;
+    }
+    const fichier = path.join(APPLI, chemin === "" ? "index.html" : chemin);
+    if (!fichier.startsWith(APPLI) || !existsSync(fichier) || !statSync(fichier).isFile()) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200);
+    createReadStream(fichier).pipe(res);
+  });
+  await new Promise<void>((ok) => serveur.listen(0, "127.0.0.1", ok));
+  const { port } = serveur.address() as AddressInfo;
+  return { adresse: `http://127.0.0.1:${port}/`, demandes, fermer: () => new Promise<void>((ok) => serveur.close(() => ok())) };
+}
+
+function jouerLEtape(adresse: string, etape = ETAPE): Promise<{ code: number | null; sortie: string }> {
+  return new Promise((ok) => {
+    const p = spawn("bash", ["-c", scriptDeLEtape(etape)], { cwd: RACINE, env: { ...process.env, PAGE_URL: adresse } });
+    let sortie = "";
+    p.stdout.on("data", (d) => (sortie += d));
+    p.stderr.on("data", (d) => (sortie += d));
+    p.on("close", (code) => ok({ code, sortie }));
+  });
+}
+
+let echecs = 0;
+async function cas(nom: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+    console.log(`✅ ${nom}`);
+  } catch (err) {
+    echecs++;
+    console.error(`❌ ${nom}`);
+    console.error(`   ${(err as Error).message}`);
+  }
+}
+
+// Une page que l'étape demande toujours, liée ou non depuis `essais.html`.
+const PAGE = "nav.js";
+
+async function main() {
+  assert.ok(existsSync(path.join(APPLI, PAGE)), `${PAGE} n'est plus dans appli/ : la suite ne mesure rien`);
+
+  await cas("tout le site sert : l'étape passe (sans quoi les autres cas ne prouvent rien)", async () => {
+    const site = await fauxSite({ chemin: PAGE, reponses: [] });
+    const r = await jouerLEtape(site.adresse);
+    await site.fermer();
+    assert.equal(r.code, 0, `l'étape rougit sur le site entier :\n${r.sortie.split("\n").slice(-3).join("\n")}`);
+    assert.ok(site.demandes.size > 50, `seulement ${site.demandes.size} pages demandées : la liste d'essais.html n'est plus lue`);
+  });
+
+  await cas("une page répond 503 une fois, puis 200 : l'étape passe", async () => {
+    const site = await fauxSite({ chemin: PAGE, reponses: [503] });
+    const r = await jouerLEtape(site.adresse);
+    await site.fermer();
+    assert.equal(r.code, 0, `un 503 passager fait rougir l'étape :\n${r.sortie.split("\n").slice(-2).join("\n")}`);
+    assert.equal(site.demandes.get(PAGE), 2, "la page n'a pas été redemandée une seule fois");
+  });
+
+  await cas("une page répond toujours 503 : l'étape rougit et la nomme", async () => {
+    const site = await fauxSite({ chemin: PAGE, reponses: [503, 503, 503, 503, 503, 503] });
+    const r = await jouerLEtape(site.adresse);
+    await site.fermer();
+    assert.notEqual(r.code, 0, "une page en panne durable passe");
+    assert.match(r.sortie, new RegExp(`Écran manquant ou en erreur : ${PAGE.replace(".", "\\.")}`));
+  });
+
+  await cas("une page absente (404) : l'étape rougit, sans la redemander", async () => {
+    const site = await fauxSite({ chemin: PAGE, reponses: [404, 404, 404, 404] });
+    const r = await jouerLEtape(site.adresse);
+    await site.fermer();
+    assert.notEqual(r.code, 0, "une page absente passe");
+    assert.match(r.sortie, new RegExp(`404  ${PAGE.replace(".", "\\.")}`));
+    assert.equal(site.demandes.get(PAGE), 1, "une page absente a été redemandée");
+  });
+
+  await cas("la racine répond 503 une fois : l'étape de la racine passe, et rougit sur une panne durable", async () => {
+    const passagere = await fauxSite({ chemin: "", reponses: [503] });
+    const r = await jouerLEtape(passagere.adresse, RACINE_DU_SITE);
+    await passagere.fermer();
+    assert.equal(r.code, 0, `un 503 passager sur la racine fait rougir l'étape :\n${r.sortie.trim()}`);
+    assert.equal(passagere.demandes.get(""), 2, "la racine n'a pas été redemandée une seule fois");
+    const durable = await fauxSite({ chemin: "", reponses: [503, 503, 503, 503, 503, 503] });
+    const d = await jouerLEtape(durable.adresse, RACINE_DU_SITE);
+    await durable.fermer();
+    assert.notEqual(d.code, 0, "une racine en panne durable passe");
+  });
+
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} La vérification des pages servies : ${echecs} échec(s).`);
+  process.exit(echecs === 0 ? 0 : 1);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
