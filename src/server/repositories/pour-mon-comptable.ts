@@ -1,4 +1,5 @@
-import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, min, or } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, min, or, sql } from "drizzle-orm";
+import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
@@ -286,10 +287,10 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       // n'est pas un écart.
       ecart: totalDeLaPiece === null ? { genre: "inconnu" as const } : ecartDeMontant(l.montant, totalDeLaPiece),
       justifieLe: tient ? l.justifieLe : null,
-      // Le choix fait sur la ligne, sinon celui fait sur son ticket quand il
-      // était seul : rangé sans banque, un ticket garde sa catégorie quand sa
-      // ligne arrive (migration 0247).
-      categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : justification === "ticket" && t ? ticketDeLaLigne(t).categorieChoisie : null,
+      // Le choix fait sur son ticket seul, la ligne l'a pris en le reliant
+      // (`relierTicket`) : un seul choix par entrée, et « Reprendre celle que
+      // dit la pièce » ne retombe sur rien.
+      categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : null,
       saisiLe: l.createdAt,
       origine: "banque" as const,
     };
@@ -506,9 +507,11 @@ export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<T
 }
 
 /**
- * Les factures de fournisseurs qu'aucune ligne ne porte encore. Une facture
- * entrée aux achats n'en est pas : sa ligne se relie à son achat, parmi les
- * tickets (`ticketsLibres`), sans quoi elle compterait deux fois.
+ * Les factures de fournisseurs qu'aucune ligne ne paie encore. Une facture
+ * entrée aux achats reste proposée tant qu'aucune ligne ne paie son achat :
+ * payée un mois plus tard ou en deux fois, aucun Check up ne la trouve, et la
+ * joindre relie son achat (`joindreFactureRecue`), sans la recompter. Payée en
+ * espèces, la caisse l'a déjà payée : aucune ligne de banque ne la prend.
  */
 export async function facturesRecuesLibres(
   ctx: Ctx
@@ -518,10 +521,13 @@ export async function facturesRecuesLibres(
       .select({ id: mouvementsBancaires.factureRecueId })
       .from(mouvementsBancaires)
       .where(eq(mouvementsBancaires.justification, "facture"));
-    const achetees = await tx
-      .select({ id: achatsTva.factureRecueId })
-      .from(achatsTva)
-      .where(and(isNotNull(achatsTva.factureRecueId), isNull(achatsTva.deletedAt)));
+    const achatsPayes = await lignesDesTickets(tx);
+    const achetees = (
+      await tx
+        .select({ id: achatsTva.factureRecueId, achatId: achatsTva.id, moyen: achatsTva.moyenPaiement })
+        .from(achatsTva)
+        .where(and(isNotNull(achatsTva.factureRecueId), isNull(achatsTva.deletedAt)))
+    ).filter((a) => a.moyen === "especes" || achatsPayes.has(a.achatId));
     const dejaPrises = new Set([...prises, ...achetees].flatMap((p) => (p.id ? [p.id] : [])));
     const lignes = await tx
       .select({ id: devisRecus.id, nom: devisRecus.nom, totalTtc: devisRecus.totalTtc, recuLe: devisRecus.recuLe, societe: societesAchat.nom })
@@ -573,7 +579,7 @@ async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt
 async function poser(
   ctx: Ctx,
   mouvementId: string,
-  valeurs: Partial<typeof mouvementsBancaires.$inferInsert>,
+  valeurs: PgUpdateSetSource<typeof mouvementsBancaires>,
   options: { seulementSiLibre?: boolean; controle?: (ligne: LigneEnBase, tx: DbOrTx) => Promise<Refus | null> } = {}
 ): Promise<Fait> {
   try {
@@ -615,12 +621,24 @@ function refusDEcart(ligne: LigneEnBase, totalDeLaPiece: string | null, malgreEc
  * **Un ticket d'un autre montant ne se relie pas sans son accord** (sa
  * remarque du 25 octobre 2026). Le Check up ne relie que ce qui tombe juste ;
  * le patron, lui, peut joindre quand même, et l'écart reste écrit.
+ *
+ * **La catégorie choisie sur le ticket seul passe à la ligne** (migration
+ * 0247), sauf si la ligne a la sienne : la ligne et son ticket ne font qu'une
+ * entrée, qui n'a qu'un choix, celui que « Reprendre celle que dit la pièce »
+ * efface.
  */
 export function relierTicket(ctx: Ctx, mouvementId: string, achatId: string, par: "atlas" | "patron", malgreEcart = false): Promise<Fait> {
   return poser(
     ctx,
     mouvementId,
-    { ...VIDE, justification: "ticket", achatId, reliePar: par, justifieLe: new Date() },
+    {
+      ...VIDE,
+      justification: "ticket",
+      achatId,
+      reliePar: par,
+      justifieLe: new Date(),
+      categorieComptable: sql`coalesce(${mouvementsBancaires.categorieComptable}, (select ${achatsTva.categorieComptable} from ${achatsTva} where ${achatsTva.id} = ${achatId}))`,
+    },
     {
       seulementSiLibre: par === "atlas",
       controle: async (ligne, tx) => {

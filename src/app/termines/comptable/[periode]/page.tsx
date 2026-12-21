@@ -64,7 +64,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
       sens: l.sens,
       aJustifier: ligneAJustifier(l),
       preuve: seul ? { genre: "ticket", texte: l.libelle } : preuveDe(l),
-      piece: piece ? { nature: piece.nature, quoi: l.justification === "ticket" ? "ticket" : "facture" } : null,
+      piece: piece ? { nature: piece.nature, quoi: l.justification === "ticket" && l.ticket && motDuTicket(l.ticket) === "Ticket" ? "ticket" : "facture" } : null,
       // Ce que le patron a posé se défait d'un appui ; la facture d'Atlas
       // confirmée, elle, porte un règlement noté, qui se retire sur la facture.
       // Un ticket seul n'est relié à rien : il n'y a rien à défaire.

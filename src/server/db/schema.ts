@@ -4807,7 +4807,8 @@ export const devisRecus = pgTable("devis_recus", {
   genre: text("genre", { enum: ["devis", "facture"] }).notNull().default("devis"),
   totalHt: numeric("total_ht", { precision: 12, scale: 2 }),
   totalTtc: numeric("total_ttc", { precision: 12, scale: 2 }),
-  recuLe: date("recu_le").notNull().defaultNow(),
+  /** Migration 0249 : le jour du patron, pas celui de l'horloge de la base. */
+  recuLe: date("recu_le").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -4823,7 +4824,8 @@ export const prixAchat = pgTable("prix_achat", {
   reference: text("reference"),
   unite: text("unite").notNull(),
   prixHt: numeric("prix_ht", { precision: 12, scale: 2 }).notNull(),
-  releveLe: date("releve_le").notNull().defaultNow(),
+  /** Migration 0249 : le jour du patron, pas celui de l'horloge de la base. */
+  releveLe: date("releve_le").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
   source: text("source").notNull(),
   devisRecuId: uuid("devis_recu_id"),
   /** Migration 0139 : le prix qu'une facture a remplacé, montré barré. */

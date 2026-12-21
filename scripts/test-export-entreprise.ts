@@ -180,10 +180,12 @@ async function main() {
     // On vise la COLLECTE, pas un compte de fichiers : une entreprise d'essai
     // peut n'avoir ni logo ni ticket, et un contrôle qui ne mesure rien passe
     // au vert sans rien prouver (`CLAUDE.md` §5).
+    // La facture d'un fournisseur entrée aux achats (migration 0248) se range
+    // parmi les factures reçues, « Facture », jamais en « Ticket » de caisse.
     assert.match(
       source,
-      /ajouter\(a\.photoCle,\s*"ticket-tva"/,
-      "les photos de tickets de caisse ne sont pas jointes à l'archive"
+      /ajouter\(a\.photoCle,\s*a\.factureRecueId\s*\?\s*"facture-recue"\s*:\s*"ticket-tva"/,
+      "les photos de tickets de caisse ne sont pas jointes à l'archive, ou une facture y part en ticket"
     );
     assert.match(
       source,

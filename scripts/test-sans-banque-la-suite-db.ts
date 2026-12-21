@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
-import { facturesRecuesLibres, pieceDuPatron, relierTicket, releveDesJours, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
+import { appliquerCheckUp, facturesRecuesLibres, pieceDuPatron, relierTicket, releveDesJours, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
 import { creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
 import { deposerDevisRecuAction } from "../src/app/reglages/fournisseurs/actions";
 import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabrique";
@@ -12,7 +12,8 @@ import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verification
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { achatsAuPayeParADemander, dossierDesTickets, listerAchatsTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
-import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction } from "../src/app/termines/tva/actions";
+import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction } from "../src/app/termines/tva/actions";
+import { photoDeTicket } from "./_photo-de-ticket";
 import { joindreFactureAction, poserCategorieAction } from "../src/app/termines/comptable/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
@@ -161,7 +162,7 @@ async function main() {
   // ─── La banque arrive ensuite ─────────────────────────────────────────────
   const station = await acheter({ fournisseur: "Station", date: "2026-12-04", ttc: "72", tva: "12", moyen: "carte" });
 
-  await test("la ligne de banque qui arrive garde le choix fait sur son ticket, et son propre choix l'emporte", async () => {
+  await test("la ligne de banque qui arrive garde le choix fait sur son ticket, son propre choix l'emporte, et « Reprendre celle que dit la pièce » la rend à sa nature", async () => {
     assert.deepEqual(await poserCategorieAction("ticket", station, "carburant"), { ok: true });
     await ajouterMouvements(ctx, [ligneBanque("ls-station", "2026-12-04", "72.00", "sortie", "CB STATION")]);
     const ligne = await ligneDe(ctx, "CB STATION", "2026-12-01", "2026-12-31");
@@ -173,6 +174,9 @@ async function main() {
     assert.deepEqual(await poserCategorieAction("banque", ligne.id, "transport"), { ok: true });
     fec = lireFec((await composer(ctx, "2026-12-01", "2026-12-31", "2027-01-02")).fec);
     assert.deepEqual(compteDeCharge(fec, "Station"), ["6251"]);
+    assert.deepEqual(await poserCategorieAction("banque", ligne.id, null), { ok: true });
+    fec = lireFec((await composer(ctx, "2026-12-01", "2026-12-31", "2027-01-02")).fec);
+    assert.deepEqual(compteDeCharge(fec, "Station"), ["471"], "rendue à la pièce, elle retombe sur le choix fait sur le ticket seul");
   });
 
   // ─── « Payé par » sous un ticket déjà saisi ───────────────────────────────
@@ -271,6 +275,37 @@ async function main() {
     assert.equal(await etatC(moreauC), "corrigee");
   });
 
+  await test("reprise une seconde fois, l'ancienne photo part dans la file à purger, et seule elle", async () => {
+    const seconde = `${dossierDesTickets(ctxC.entrepriseId)}/moreau-2.jpg`;
+    assert.deepEqual(await joindrePhotoAchatAction(moreauC, seconde, null), { ok: true });
+    assert.deepEqual(await pieceDuPatron(ctxC, moreauC), { cle: seconde, nature: "photo" });
+    const { rows } = await pool.query<{ storage_key: string }>("SELECT storage_key FROM fichiers_a_purger WHERE storage_key LIKE $1", [`${dossierDesTickets(ctxC.entrepriseId)}/%`]);
+    assert.deepEqual(rows.map((r) => r.storage_key), [photo], "l'ancienne photo reste orpheline dans le stockage");
+  });
+
+  await test("la photo d'un ticket déjà saisi se range sans être lue : aucune lecture d'IA pour rien", async () => {
+    let lectures = 0;
+    _reinitialiserFabriqueLLM({
+      nom: "compteur de lectures",
+      genererTexte: async () => ({ succes: true, texte: "" }),
+      lireImage: async () => {
+        lectures++;
+        return { succes: true, texte: "{}" };
+      },
+    });
+    try {
+      const fd = new FormData();
+      fd.set("ticket", new File([new Uint8Array(await photoDeTicket())], "ticket.jpg", { type: "image/jpeg" }));
+      const r = await rangerPhotoSeuleAction(fd);
+      assert.ok(r.ok, `la photo n'est pas rangée : ${!r.ok ? r.raison : ""}`);
+      assert.equal(lectures, 0, "la photo a été lue, et sa lecture jetée");
+      await rangerTicketAction(fd);
+      assert.equal(lectures, 1, "le compteur ne voit pas les lectures : il ne mesure rien");
+    } finally {
+      _reinitialiserFabriqueLLM(null);
+    }
+  });
+
   await test("« Corriger le ticket » : sa feuille se rouvre sur ce qu'il avait écrit", async () => {
     const r = await achatACorrigerAction(kiloutou);
     assert.ok(r.ok);
@@ -351,23 +386,27 @@ async function main() {
     assert.equal(titreDeLaPiece(entree), "Facture Pépinière des Coteaux");
   });
 
-  await test("la banque arrivée, elle ne se propose plus comme facture à joindre : sa ligne la trouve parmi les achats, « Facture »", async () => {
-    await ajouterMouvements(ctxF, [ligneBanque("pep-virement", jour, "1250.00", "sortie", "VIR PEPINIERE DES COTEAUX")]);
-    assert.ok(!(await facturesRecuesLibres(ctxF)).some((f) => f.id === arbustes), "elle se propose encore par l'ancien chemin");
-    const ligne = await ligneDe(ctxF, "VIR PEPINIERE DES COTEAUX", mois, jour);
-    const carte = carteDeLaLigne(ligne, await ticketsLibres(ctxF, mois, jour), []);
-    assert.deepEqual(carte.tickets.map((t) => [t.id, t.jour.split(" du ")[0]]), [[achat.id, "Facture"]]);
+  await test("payée d'un autre montant, le Check up ne la trouve pas, et elle reste parmi les factures rangées tant qu'aucune ligne ne la paie", async () => {
+    // Un escompte de 1 % : aucun Check up ne la relie, « Ou une facture déjà
+    // rangée » (chaque carte d'une sortie) reste le seul geste qui la joint.
+    await ajouterMouvements(ctxF, [ligneBanque("pep-virement", jour, "1237.50", "sortie", "VIR PEPINIERE DES COTEAUX")]);
+    const bilan = await appliquerCheckUp(ctxF, { du: mois, au: jour, debut: null, apres: null, jusqua: null });
+    assert.equal(bilan.relies.length, 0, "le Check up a relié une facture d'un autre montant");
+    assert.ok((await facturesRecuesLibres(ctxF)).some((f) => f.id === arbustes), "entrée aux achats, elle ne se joint plus à un virement d'un autre montant ou d'un autre jour");
   });
 
-  await test("la ligne de banque qui la paie, jointe à la facture, paie son achat sans la recompter", async () => {
+  await test("la ligne de banque qui la paie, jointe à la facture malgré l'écart, paie son achat sans la recompter", async () => {
     const ligne = await ligneDe(ctxF, "VIR PEPINIERE DES COTEAUX", mois, jour);
-    assert.deepEqual(await joindreFactureAction(ligne.id, arbustes), { ok: true });
+    assert.equal((await joindreFactureAction(ligne.id, arbustes)).ok, false, "l'écart passe sans son accord");
+    assert.deepEqual(await joindreFactureAction(ligne.id, arbustes, true), { ok: true });
     const apres = await ligneDe(ctxF, "VIR PEPINIERE DES COTEAUX", mois, jour);
     assert.deepEqual([apres.justification, apres.ticket?.id], ["ticket", achat.id], "la ligne ne paie pas l'achat");
     const fec = lireFec((await composer(ctxF, mois, jour, ensuite)).fec);
-    const charges = fec.filter((l) => l.JournalCode === "HA" && l.CompteNum !== "44566" && l.debit > 0);
-    assert.deepEqual([charges.length, totalAu(charges, "601", "debit")], [1, 1041.67], "la dépense est comptée deux fois");
-    assert.equal(totalAu(fec.filter((l) => l.JournalCode === "HA"), "44566", "debit"), 208.33, "sa TVA est comptée deux fois");
+    // L'écart accepté s'écrit au payé, TVA au prorata (`montantsDeLaLigne`) : une seule dépense, de 1 237,50 €.
+    const ha = fec.filter((l) => l.JournalCode === "HA");
+    const charges = ha.filter((l) => l.CompteNum !== "44566" && l.debit > 0);
+    assert.deepEqual([charges.length, totalAu(charges, "601", "debit"), totalAu(ha, "44566", "debit")], [1, 1031.25, 206.25], "la dépense est comptée deux fois");
+    assert.ok(!(await facturesRecuesLibres(ctxF)).some((f) => f.id === arbustes), "payée, elle se propose encore à une autre ligne");
   });
 
   await test("un seul total lu, ou une autre entreprise : aucun achat ne naît", async () => {
@@ -387,6 +426,13 @@ async function main() {
     await deposer(paysagiste.id, "Élagage");
     const a = (await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).find((x) => x.fournisseur === "Élagage Martin");
     assert.deepEqual([a?.nature, a?.tvaDeductible, a?.facture], ["autre", "100.00", true]);
+  });
+  await test("payée en espèces, elle ne se propose à aucune ligne de banque", async () => {
+    const elagage = (await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).find((x) => x.fournisseur === "Élagage Martin")!;
+    const piece = (await facturesRecuesLibres(ctxF)).find((f) => f.societe === "Élagage Martin");
+    assert.ok(piece, "sans ligne qui la paie, elle doit se proposer");
+    assert.deepEqual(await direLePaiementAction(elagage.id, "especes"), { ok: true });
+    assert.ok(!(await facturesRecuesLibres(ctxF)).some((f) => f.id === piece.id), "payée de la caisse, une ligne de banque la paierait deux fois");
   });
   await test("une facture sans TVA (HT égal au TTC) n'entre pas d'office : autoliquidée ou en franchise, rien ne le dit", async () => {
     lu = { total_ht: "800.00", total_ttc: "800.00" };

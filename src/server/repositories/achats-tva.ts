@@ -3,7 +3,7 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, entreprises, mouvementsBancaires } from "../db/schema";
+import { achatsTva, entreprises, fichiersAPurger, mouvementsBancaires } from "../db/schema";
 import { ouLAchatEstEcrit, payeParADemander, ticketRange } from "@/lib/achats-par-la-piece";
 import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
 import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
@@ -540,6 +540,10 @@ export async function joindrePhotoAchat(ctx: Ctx, id: string, photo: { photoCle:
       .set({ photoCle: photo.photoCle, photoNetteCle: photo.photoNetteCle, updatedAt: new Date() })
       .where(eq(achatsTva.id, id))
       .returning();
+    // L'ancienne photo n'est plus nommée par rien : elle part dans la file à
+    // purger, comme l'audio d'une dictée refaite (`notes-vocales.ts`).
+    const remplacees = [ticket.photoCle, ticket.photoNetteCle].filter((c): c is string => c !== null && c !== photo.photoCle && c !== photo.photoNetteCle);
+    if (remplacees.length) await tx.insert(fichiersAPurger).values(remplacees.map((storageKey) => ({ storageKey })));
     await rendreCorrige(tx, etat, row!);
     return { ok: true as const };
   });

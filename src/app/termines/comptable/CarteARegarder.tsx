@@ -5,6 +5,7 @@ import { colors, font, surPlein } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
+import { motDesPieces } from "@/lib/achat-tva";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
@@ -12,7 +13,7 @@ import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
-import { achatACorrigerAction, joindrePhotoAchatAction, rangerTicketAction } from "../tva/actions";
+import { achatACorrigerAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction } from "../tva/actions";
 import type { AchatACorriger } from "@/server/repositories/achats-tva";
 import {
   abandonnerFactureHorsAtlasAction,
@@ -142,14 +143,16 @@ export default function CarteARegarder({
       const fd = new FormData();
       fd.set("ticket", photo.originale);
       if (photo.nette) fd.set("ticketNet", photo.nette);
-      const r = await rangerTicketAction(fd);
-      // Un ticket déjà saisi garde ses chiffres : sa photo le rejoint, sans feuille.
+      // Un ticket déjà saisi garde ses chiffres : sa photo le rejoint, sans
+      // feuille, et sans lecture, qui serait jetée.
       if (a.genre === "ticket") {
-        const jointe = r.ok ? await joindrePhotoAchatAction(a.id, r.cle, r.cleNette) : r;
+        const rangee = await rangerPhotoSeuleAction(fd);
+        const jointe = rangee.ok ? await joindrePhotoAchatAction(a.id, rangee.cle, rangee.cleNette) : rangee;
         if (jointe.ok) fini("Photo jointe.");
         else setRefus(jointe.raison);
         return;
       }
+      const r = await rangerTicketAction(fd);
       const aujourdHui = jourIso(new Date());
       setFeuille(
         r.ok
@@ -261,6 +264,7 @@ export default function CarteARegarder({
     color: colors.ink,
   };
   const texte = "min-h-[46px] w-full px-2.5 text-center text-[16px] font-medium disabled:opacity-60";
+  const pieces = motDesPieces(a.tickets);
   const marque = (montantBrut: string | null) => (montantBrut === null ? null : ecartDeMontant(a.montantBrut, montantBrut).genre === "juste");
 
   const motifs = motifsDuSens(a.genre === "entree" ? "entree" : "sortie");
@@ -502,7 +506,9 @@ export default function CarteARegarder({
       ) : a.tickets.length > 1 || (a.rejet !== undefined && a.tickets.length > 0) ? (
         <>
           <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-            {a.tickets.length > 1 ? "Plusieurs tickets du même montant. Lequel ?" : "Un ticket du même montant :"}
+            {a.tickets.length > 1
+              ? `Plusieurs ${pieces.mot}s du même montant. ${pieces.feminin ? "Laquelle" : "Lequel"} ?`
+              : `${pieces.feminin ? "Une" : "Un"} ${pieces.mot} du même montant :`}
           </p>
           <ul className="mt-3">
             {a.tickets.map((t) => (
@@ -512,13 +518,15 @@ export default function CarteARegarder({
                   sous={t.jour}
                   disabled={enCours}
                   data="choix-ticket"
-                  onClick={() => jouer((m) => relierTicketAction(a.id, t.id, m), "Ticket relié.", { nom: "Le ticket", source: "ticket" })}
+                  onClick={() =>
+                    jouer((m) => relierTicketAction(a.id, t.id, m), t.facture ? "Facture reliée." : "Ticket relié.", { nom: t.facture ? "La facture" : "Le ticket", source: "ticket" })
+                  }
                 />
               </li>
             ))}
           </ul>
           <button type="button" disabled={enCours} onClick={() => setEtape({ e: "perdu" })} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }}>
-            {a.tickets.length > 1 ? "Aucun des deux" : "Ce n’est pas lui"}
+            {a.tickets.length > 1 ? (pieces.feminin ? "Aucune des deux" : "Aucun des deux") : pieces.feminin ? "Ce n’est pas elle" : "Ce n’est pas lui"}
           </button>
         </>
       ) : a.genre === "ticket" ? (

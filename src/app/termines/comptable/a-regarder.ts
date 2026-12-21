@@ -29,7 +29,7 @@ export type ARegarder = {
   montantBrut: string;
   categorie: Categorie;
   /** Les tickets du même montant, quand il y en a plusieurs (ou un seul, pour un rejet). */
-  tickets: { id: string; fournisseur: string; jour: string }[];
+  tickets: { id: string; fournisseur: string; jour: string; facture: boolean }[];
   /**
    * Pour un virement reçu : les factures d'Atlas qui attendent leur paiement et
    * qu'il peut payer, c'est-à-dire émises au plus tard le jour du virement.
@@ -74,7 +74,7 @@ export function carteDeLaLigne(
     montant: enEuros(l.montant),
     montantBrut: l.montant,
     categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
-    tickets: genre !== "ticket" && l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `${motDuTicket(t)} du ${jourEtMois(t.dateAchat)}` })) : [],
+    tickets: genre !== "ticket" && l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `${motDuTicket(t)} du ${jourEtMois(t.dateAchat)}`, facture: t.facture })) : [],
     factures:
       l.sens === "entree"
         ? enAttente

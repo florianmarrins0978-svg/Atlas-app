@@ -793,7 +793,10 @@ export async function exporterEntreprise(
      * tables. Il ne manquait que de les parcourir. C'est ce qui a fait juger la
      * correction sûre plutôt que disproportionnée.
      */
-    for (const a of lesAchatsTva) ajouter(a.photoCle, "ticket-tva", null, a.fournisseur, jourDe(a.dateAchat));
+    // La facture d'un fournisseur entrée aux achats (migration 0248) se range
+    // parmi les factures reçues : ce qu'il ouvre s'appelle comme Ma TVA le dit
+    // (`motDuTicket`), jamais « Ticket ».
+    for (const a of lesAchatsTva) ajouter(a.photoCle, a.factureRecueId ? "facture-recue" : "ticket-tva", null, a.fournisseur, jourDe(a.dateAchat));
     for (const ent of entreprise) ajouter(ent.logoStorageKey, "logo");
     // L'image propre du fond de page, rangée avec ses logos : c'est sa sœur.
     for (const ent of entreprise) ajouter(ent.fondStorageKey, "logo");

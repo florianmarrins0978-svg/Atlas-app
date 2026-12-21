@@ -296,6 +296,17 @@ export function motDuTicket(t: { facture: boolean }): "Facture" | "Ticket" {
 }
 
 /**
+ * Le nom commun de plusieurs achats proposés ensemble, et son genre : des
+ * tickets, des factures, ou des pièces quand les deux se mêlent. Même règle
+ * que `motDuTicket` : une facture parmi eux ne se dit pas « ticket ».
+ */
+export function motDesPieces(ts: readonly { facture: boolean }[]): { mot: "ticket" | "facture" | "pièce"; feminin: boolean } {
+  const factures = ts.filter((t) => t.facture).length;
+  if (factures === 0) return { mot: "ticket", feminin: false };
+  return { mot: factures === ts.length ? "facture" : "pièce", feminin: true };
+}
+
+/**
  * Ce qu'est l'achat, dit en mots pour la liste : « Carburant d'une voiture »,
  * « Repas d'affaires avec M. Durand ». `null` pour un achat d'avant le
  * 13 octobre 2026, qui n'a pas de nature : on ne lui en invente pas. La

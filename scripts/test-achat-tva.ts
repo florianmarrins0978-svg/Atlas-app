@@ -7,6 +7,7 @@ import {
   achatComplet,
   factureRepasExigee,
   montantSaisi,
+  motDesPieces,
   natureEnMots,
   pourquoiMoinsQueLeTicket,
   recuperation,
@@ -342,6 +343,16 @@ cas("un taux au-dessus de 100 % se refuse, sous la case comme au serveur", () =>
   assert.equal(refusDuTicket({ ttc: "120", taux: "20 %", tva: "" }), null, "« 20 % » se lit toujours");
   // Le total garde la borne d'un montant : 1 000 € se paient.
   assert.equal(refusDuTicket({ ttc: "1000", taux: "20", tva: "" }), null);
+});
+
+// **Plusieurs pièces se nomment comme elles sont** (la revue du 21 décembre
+// 2026) : une facture parmi les candidates d'une ligne ne se dit plus « ticket ».
+cas("plusieurs pièces : tickets, factures, ou pièces quand elles se mêlent, et leur genre", () => {
+  const ticket = { facture: false };
+  const facture = { facture: true };
+  assert.deepEqual(motDesPieces([ticket, ticket]), { mot: "ticket", feminin: false });
+  assert.deepEqual(motDesPieces([facture]), { mot: "facture", feminin: true });
+  assert.deepEqual(motDesPieces([ticket, facture]), { mot: "pièce", feminin: true });
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} TVA d'un achat — ${echecs} échec(s).`);
