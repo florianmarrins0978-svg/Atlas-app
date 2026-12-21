@@ -13,7 +13,7 @@ import { listerFacturesNonPayees } from "@/server/repositories/factures-non-paye
 import { facturesAvecPaiements } from "@/server/repositories/paiements-facture";
 import { tvaDeLaPeriodeCourante } from "@/server/tva-courante";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
-import { ligneAJustifier, lignesDuDossier } from "@/server/repositories/pour-mon-comptable";
+import { etatDuDossier } from "@/server/repositories/pour-mon-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import { compteDeLaFranchise } from "@/server/repositories/franchise-plafond";
 import { LigneDeLaFranchise } from "@/components/atlas/FranchiseDeTva";
@@ -99,8 +99,9 @@ async function lireLesTermines(ctx: Ctx, chantierDemande: string | undefined) {
   // et deux montants possiblement différents à deux écrans d'intervalle.
   const tva = await tvaDeLaPeriodeCourante(ctx);
   // Le dossier du comptable, sous la carte de la TVA (sa planche du 23 octobre
-  // 2026, écran 1) : combien de lignes de banque attendent leur pièce.
-  const sansTicket = (await lignesDuDossier(ctx, await dossierEnCours(ctx, new Date()))).filter(ligneAJustifier).length;
+  // 2026, écran 1) : combien de lignes de banque attendent leur pièce, et sans
+  // banque ce qu'il a noté, comme le point de son écran.
+  const etatDuComptable = await etatDuDossier(ctx, await dossierEnCours(ctx, new Date()));
 
   // **Le compte des retours, TOUS mois confondus** — sa règle du 8 septembre
   // 2026 : « il faut pouvoir les garder longtemps ». Le limiter au mois affiché
@@ -214,14 +215,14 @@ async function lireLesTermines(ctx: Ctx, chantierDemande: string | undefined) {
             </span>
             <span
               className="mt-auto flex items-center gap-1.5 pt-3.5 text-[17px] leading-[1.15]"
-              style={{ fontFamily: font.display, color: sansTicket > 0 ? colors.rust : colors.ink }}
+              style={{ fontFamily: font.display, color: etatDuComptable.ton === "rouge" ? colors.rust : colors.ink }}
             >
-              {sansTicket === 0 && (
+              {etatDuComptable.ton === "vert" && (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="flex-none">
                   <path d="M5 12.5l4.5 4.5L19 7.5" stroke={colors.carteVertTexte} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               )}
-              {sansTicket > 0 ? `${sansTicket} sans ticket` : "Tout est justifié"}
+              {etatDuComptable.texte}
             </span>
           </Link>
         </div>

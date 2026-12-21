@@ -5,7 +5,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, enregistrerLiaison, relierLaRemise } from "../src/server/repositories/banque";
 import { paiementsFacture } from "../src/server/db/schema";
 import { listerAchatsTva } from "../src/server/repositories/achats-tva";
-import { pieceDuPatron, relierTicket, releveDesJours, releveDuDossier, ticketsLibres, type ReleveCompte } from "../src/server/repositories/pour-mon-comptable";
+import { etatDuDossier, pieceDuPatron, relierTicket, releveDesJours, releveDuDossier, ticketsLibres, type ReleveCompte } from "../src/server/repositories/pour-mon-comptable";
 import { creerAchatTva, supprimerAchatTva } from "../src/server/repositories/achats-tva";
 import { dossierEnCours } from "../src/server/repositories/dossiers-comptables";
 import { reglementEnLigne } from "../src/lib/dossier-du-comptable";
@@ -157,6 +157,13 @@ async function main() {
     const r = await releveDuDossier(ctx, await dossierEnCours(ctx, le("2026-11-30")));
     assert.equal(piecesDuDossier(comptes(r)), "5 achats, 2 règlements");
     assert.deepEqual(totauxDuReleve(comptes(r)), { entrees: 56000, sorties: 61800 });
+  });
+
+  await test("la case de Terminés dit ce qu'il a noté, jamais « Tout est justifié » sans banque", async () => {
+    assert.deepEqual(await etatDuDossier(ctx, await dossierEnCours(ctx, le("2026-11-30"))), { texte: "5 achats, 2 règlements", ton: "neutre" });
+    const vide = await entreprisesRepo.creerEntreprise({ nom: "Atelier Vide" }, { email: `vide-${marque}@t.test` });
+    const ctxVide: Ctx = { utilisateurId: vide.utilisateurId, entrepriseId: vide.entreprise.id };
+    assert.deepEqual(await etatDuDossier(ctxVide, await dossierEnCours(ctxVide, le("2026-11-30"))), { texte: "Aucune banque reliée", ton: "neutre" });
   });
 
   await test("l'assistant dit les chiffres de l'écran, sans banque", async () => {
@@ -530,6 +537,8 @@ async function main() {
     assert.deepEqual(r.reglements, []);
     const enCours = await releveDuDossier(ctxRelie, await dossierEnCours(ctxRelie, le("2026-11-30")));
     assert.deepEqual(totauxDuReleve(comptes(enCours)), { entrees: 24000, sorties: 5000 });
+    // La case parle comme avec une banque : le retrait attend sa pièce.
+    assert.deepEqual(await etatDuDossier(ctxRelie, await dossierEnCours(ctxRelie, le("2026-11-30"))), { texte: "1 sans ticket", ton: "rouge" });
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

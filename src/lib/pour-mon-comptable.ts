@@ -438,6 +438,29 @@ export function piecesDuDossier(lignes: readonly Pick<LigneDuDossier, "sens">[])
   return [achats ? nombreAccorde(achats, "achat", "achats") : null, reglements ? nombreAccorde(reglements, "règlement", "règlements") : null].filter(Boolean).join(", ");
 }
 
+export type PointDuDossier = { banqueReliee: boolean; aJustifier: number; pieces: readonly Pick<LigneDuDossier, "sens">[] };
+
+/**
+ * Le point sans banque (`piecesDuDossier`), ou `null` quand l'état se dit comme
+ * avec une banque : une banque reliée, ou une ligne qui attend sa pièce, qui se
+ * dit toujours.
+ */
+export function pointSansBanque(p: PointDuDossier): string | null {
+  return !p.banqueReliee && p.aJustifier === 0 && p.pieces.length > 0 ? piecesDuDossier(p.pieces) : null;
+}
+
+/**
+ * Le même point en une ligne, sur la case « Pour mon comptable » de Terminés :
+ * sans banque, elle disait « Tout est justifié » d'un dossier que rien ne peut
+ * vérifier. Rien de noté, sans banque : ce que son écran dit à la même place.
+ */
+export function etatDeLaCaseDuDossier(p: PointDuDossier): { texte: string; ton: "rouge" | "vert" | "neutre" } {
+  const compte = pointSansBanque(p);
+  if (compte) return { texte: compte, ton: "neutre" };
+  if (p.aJustifier > 0 || p.banqueReliee) return { texte: etatDeLaPeriode({ aJustifier: p.aJustifier, ticketsPerdus: 0 }), ton: p.aJustifier > 0 ? "rouge" : "vert" };
+  return { texte: "Aucune banque reliée", ton: "neutre" };
+}
+
 /** « 1 ticket perdu », « 3 tickets perdus », rien quand il n'y en a pas. */
 export function ticketsPerdusEnMots(n: number): string | null {
   if (n <= 0) return null;

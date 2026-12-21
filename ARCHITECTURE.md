@@ -40448,9 +40448,10 @@ avant (une facture d'avant les horodatages).
 **L'instant de l'arrêt** est pris à la base (`instantDeLaBase`,
 `clock_timestamp()`) AVANT toute lecture, et rangé dans
 `dossiers_comptables.arrete_le` : ce qui est saisi pendant la composition passe
-au suivant, jamais aux deux. Une seule lecture des lignes pour tous les
-lecteurs (`lireLesLignesDuDossier`) : le patron, le comptable du dossier en
-cours (§693), la relecture d'un dossier rangé par le lien privé.
+au suivant, jamais aux deux. Une seule lecture du dossier pour tous les
+lecteurs (`lireLeDossier`, ses lignes de banque et ses tickets entrés seuls,
+§743) : le patron, le comptable du dossier en cours (§693), la relecture d'un
+dossier rangé par le lien privé.
 
 **Limite connue, écrite dans `TODO.md`** : `now()` est l'heure du DÉBUT d'une
 transaction. Une écriture commencée avant l'instant de l'arrêt et validée après
@@ -43162,3 +43163,58 @@ cela changerait la lecture de tout le reste. Reconnaître un papier à sa faible
 couleur : le rose pâle et le crème d'une lampe se recouvrent, et un seuil s'y
 inventerait. Appliquer l'accent lisible au nuancier : il voit l'aperçu de ce
 qu'il choisit, c'est sa décision.
+
+## §743 : Un achat entre au dossier par sa pièce, et la banque ne fait que le payer
+
+**Le défaut (20 décembre 2026, `docs/dossier-sans-banque.md`).** Un achat
+n'entrait au dossier du comptable que par la ligne de banque que son ticket
+justifiait. Sans banque reliée, aucun achat n'arrivait au FEC, à l'Excel, au
+PDF ni chez sa comptable, alors que Ma TVA les comptait en TVA déductible.
+Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit
+pouvoir se remplir manuellement. »* Le pendant, côté achats, de §705 pour les
+ventes.
+
+**La règle** (`src/lib/achats-par-la-piece.ts`, fonctions pures, seules à la
+décider) :
+
+| | |
+|---|---|
+| l'achat | s'écrit une fois, au journal des achats, dans le dossier de sa date (`ticketDuDossier`) |
+| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte) |
+| une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
+| un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
+| un ticket rangé | ne s'efface plus (`ticketFige`), et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`achatFige`) |
+| la caisse | retire tout achat en espèces qui précède le dossier, comme elle compte toute espèce reçue avant lui |
+
+**Une seule lecture du dossier** (`lireLeDossier`,
+`src/server/repositories/pour-mon-comptable.ts`) : ses lignes de banque et les
+tickets qu'il écrit seuls, dans l'ordre des jours. L'arrêt, son écran, celui de
+sa comptable, sa vérification et « Mes dossiers » la lisent ; une lecture qui
+ne verrait que la banque dirait vide un dossier sans banque. Un verdict de sa
+comptable vise une ligne ou un ticket, jamais les deux (`verdicts_comptable.achat_id`,
+0246, étendre seul).
+
+**Le relevé, une source par situation** (`releveDuDossier`,
+`releveDesJours`). Une banque reliée : ses lignes, rien d'autre. Un achat payé
+en espèces ou un règlement en liquide y passe par le retrait ou le dépôt : le
+compter aussi doublerait l'argent qui va de la caisse à la banque. Sans
+banque : ses tickets qu'aucune ligne ne paie, à leur date, et ses règlements
+qu'aucun virement confirmé ne remet (`reglementsRemis`). Les deux règles sont
+globales, pas bornées à la fenêtre : un mois compte ce que l'année compte pour
+lui. Sans banque, le point de « Pour mon comptable » compte ses pièces
+(`piecesDuDossier`, « 3 achats, 2 règlements ») au lieu de « Tout est
+justifié », que rien ne peut savoir sans relevé ; la case « Pour mon comptable »
+de Terminés le dit par la même règle (`pointSansBanque`, `etatDuDossier`).
+
+**Écarté.** A, « Payé en espèces ? » seul, la dette ouverte jusqu'à la
+banque : il a choisi B le 21 décembre. Mêler lignes de banque et tickets en
+espèces quand une banque est reliée : le liquide y compterait deux fois.
+Borner « sans ligne » à la fenêtre du mois : un ticket payé le mois suivant
+changeait de mois selon la fenêtre lue.
+
+**Limites, écrites dans `TODO.md`.** Un achat en espèces que la caisse ne
+couvre pas bloque l'arrêt sans geste pour le débloquer (le compte de l'apport
+est à lui). Une entreprise qui a délié sa banque lit au relevé ses anciennes
+lignes avec ses tickets en espèces. Une ligne d'un dossier d'avant la règle,
+rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants
+relisent les liens d'aujourd'hui (pas éprouvé). `docs/lot-dossier-sans-banque.md`.

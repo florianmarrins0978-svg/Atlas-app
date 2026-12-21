@@ -12,6 +12,7 @@ import {
   debutDesTickets,
   ecartDeMontant,
   estMotif,
+  etatDeLaCaseDuDossier,
   fenetreDesJours,
   ligneFigee,
   remisesDesReglements,
@@ -29,7 +30,7 @@ import { lireLaLiaison, reglementsARemettre, reglementsRemis, relierLaRemise } f
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
-import { reglementsDuDossier, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
+import { reglementEnLigne, reglementsDuDossier, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -407,9 +408,23 @@ export type ReleveCompte = { lignes: LigneDuReleve[]; reglements: ReglementDuDos
 
 /** Le relevé d'un dossier : sans banque, ses entrées telles que l'arrêt les lit (`lireLeDossier`), et ses règlements. */
 export async function releveDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<ReleveCompte> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => lireLeReleveDuDossier(tx, fenetre, (await lireLaLiaison(tx)) !== null));
+}
+
+async function lireLeReleveDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier, banqueReliee: boolean): Promise<ReleveCompte> {
+  if (banqueReliee) return { lignes: await lireLesLignesDuDossier(tx, fenetre), reglements: [] };
+  return { lignes: await lireLesEntreesDuDossier(tx, fenetre), reglements: await reglementsQuiEntrentSeuls(tx, fenetre) };
+}
+
+/**
+ * L'état d'un dossier en une ligne, celui de la case « Pour mon comptable » de
+ * Terminés (`etatDeLaCaseDuDossier`), lu dans le relevé que son écran montre.
+ */
+export async function etatDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<ReturnType<typeof etatDeLaCaseDuDossier>> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    if (await lireLaLiaison(tx)) return { lignes: await lireLesLignesDuDossier(tx, fenetre), reglements: [] };
-    return { lignes: await lireLesEntreesDuDossier(tx, fenetre), reglements: await reglementsQuiEntrentSeuls(tx, fenetre) };
+    const banqueReliee = (await lireLaLiaison(tx)) !== null;
+    const r = await lireLeReleveDuDossier(tx, fenetre, banqueReliee);
+    return etatDeLaCaseDuDossier({ banqueReliee, aJustifier: r.lignes.filter(ligneAJustifier).length, pieces: [...r.lignes, ...r.reglements.map(reglementEnLigne)] });
   });
 }
 
