@@ -43164,7 +43164,7 @@ inventerait. Appliquer l'accent lisible au nuancier : il voit l'aperçu de ce
 qu'il choisit, c'est sa décision.
 
 
-## §737 : Chez la comptable, chercher une pièce sur tout l'exercice
+## §749 : Chez la comptable, chercher une pièce sur tout l'exercice
 
 Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« une
 recherche sur tout l'exercice : un numéro de facture, un nom, un montant
@@ -43207,7 +43207,7 @@ serveur aurait relu tous les dossiers à chaque lettre. Le champ ne paraît que
 s'il a de quoi trouver. Les rangs se dessinent par `RangsDuCabinet`, le même
 pour l'écran du dossier en cours et pour la recherche.
 
-## §738 : Chez la comptable, tout un dossier arrêté en un .zip rangé
+## §750 : Chez la comptable, tout un dossier arrêté en un .zip rangé
 
 Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`, « Tout le
 mois, rangé ») : *« le mois entier en un .zip, rangé dans les mêmes dossiers,
@@ -43258,7 +43258,7 @@ dossier à l'ouverture de l'écran pour dire ce qu'elle trouverait en ouvrant le
 .zip. Le bouton dit « Tout le dossier, rangé » : un dossier arrêté n'est pas
 toujours un mois.
 
-## §739 : Chez la comptable, « Nouveau depuis votre passage »
+## §751 : Chez la comptable, « Nouveau depuis votre passage »
 
 Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« En
 haut, ce qui a bougé depuis son dernier passage : le mois en cours qui avance,
@@ -43270,7 +43270,7 @@ comptait, « Nouveau » s'effacerait dès qu'elle touche « En cours » et revie
 au moment même où elle s'en sert. Les ouvertures à moins de deux heures
 d'intervalle (`SEANCE_MS`) font une séance ; ce qui est nouveau l'est depuis la
 fin de la séance d'avant, et le reste tant que dure celle-ci. Deux instants
-suffisent, sur SON accès à ce client (migration 0242, `dernier_passage`,
+suffisent, sur SON accès à ce client (migration 0251, `dernier_passage`,
 `passage_precedent`) : la base ne gardait rien (le journal ne note que ses
 connexions et ses téléchargements, et c'est ce que le patron lit).
 
@@ -43300,7 +43300,7 @@ ligne garde le compte de ses dossiers quand rien n'a bougé, plutôt que « Rien
 de nouveau depuis votre passage » : elle dit quelque chose d'utile au même
 endroit.
 
-## §740 : Un règlement retiré après l'arrêt s'annule au dossier suivant (RETIRÉ le 20 décembre 2026, à refaire)
+## §752 : Un règlement retiré après l'arrêt s'annule au dossier suivant (RETIRÉ le 20 décembre 2026, à refaire)
 
 Codé le 15 décembre sur cette branche, retiré le 20 décembre avant d'atteindre
 `main`. Pendant ces cinq jours, `main` a fait du paiement noté la seule source
@@ -43314,7 +43314,7 @@ une correction qui suit « déjà au FEC d'un dossier arrêté » plutôt que
 mais le FEC déposé porte toujours son écriture). La revue qui l'a montré :
 `HANDOVER.md`, première entrée.
 
-## §741 : Chez la comptable, valider et rejeter depuis son espace
+## §753 : Chez la comptable, valider et rejeter depuis son espace
 
 Sa réponse du 15 décembre 2026 : *« il faut que la comptable puisse rejeter
 une ligne »*. Le bouton « Vérifier ligne à ligne » de sa planche du 8 décembre
@@ -43342,7 +43342,7 @@ serait resté invisible chez lui.
 de sa session (`renvoyerAuCabinet`) : le champ disparaît, rien ne se garde sur
 l'appareil. Le dossier en cours ne se vérifie pas : un verdict porte sur une
 ligne telle qu'un arrêt l'a figée. *(Écrit le 15 décembre : « l'attestation
-ne se signe que sur le lien ». Faux depuis le 16, §742 : elle se signe aussi
+ne se signe que sur le lien ». Faux depuis le 16, §754 : elle se signe aussi
 depuis son espace.)*
 
 **Sa pièce s'ouvre par la route de son espace** (`[dossier]/piece/[rang]`,
@@ -43358,13 +43358,13 @@ le dossier ; l'accès et le dossier venus du navigateur désignent, ils
 n'ouvrent rien (`test-actions-gardees-db.ts`, `EXEMPTIONS`). La cadence est
 celle du lien, comptée par session.
 
-## §742 : Chez la comptable, signer l'attestation et revoir une ligne corrigée depuis son espace
+## §754 : Chez la comptable, signer l'attestation et revoir une ligne corrigée depuis son espace
 
 Ses réponses du 16 décembre 2026 : *« il faut qu'elle puisse signer
 l'attestation depuis son espace »*, et *« afficher une ligne corrigée depuis
 votre rejet, fais-le aussi »*.
 
-**La signature a deux portes, comme le verdict (§741).** `signerLAttestation`
+**La signature a deux portes, comme le verdict (§753).** `signerLAttestation`
 et `signerEtPrevenir` (`src/server/attestation-comptable.ts`) reçoivent une
 `PorteDeLaSignature` : le lien (son jeton) ou son espace (sa session, son
 accès, le dossier). Derrière la porte, un seul code : `dossierASigner`,
@@ -43382,7 +43382,7 @@ espace, son adresse est déjà tapée dans « Qui signe » (celle de sa session)
 
 **« 1 ligne corrigée depuis votre rejet. »** Sa planche du 8 décembre
 (`appli/soignee/comptable-acces.html`) la posait dans « Nouveau depuis votre
-passage » ; elle attendait que la comptable puisse rejeter (§741). Une ligne
+passage » ; elle attendait que la comptable puisse rejeter (§753). Une ligne
 est corrigée au sens de SA vérification (`etatDeVerification`, la même qui
 écrit « 1 ligne corrigée, à revoir » sur sa page) : rejetée, puis justifiée
 autrement par le patron. Elle est nouvelle quand cette justification date

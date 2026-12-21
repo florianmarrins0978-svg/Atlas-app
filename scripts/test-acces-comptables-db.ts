@@ -65,7 +65,7 @@ import { nettoyerBase } from "./_test-db";
 //   · retirer coupe à l'instant ; se déconnecter et expirer aussi ;
 //   · le dossier en cours (lot B1) : celui de SON client, depuis le dernier
 //     arrêt, ses ventes et ses lignes ; rien quand le patron ne le montre pas.
-//   · « Nouveau depuis votre passage » (migration 0242) : ce qui a bougé
+//   · « Nouveau depuis votre passage » (migration 0251) : ce qui a bougé
 //     depuis sa séance d'avant, noté sur SON accès, et sur rien d'autre.
 //   · « Vérifier ligne à ligne » (sa planche du 8 décembre) : elle valide et
 //     rejette les lignes d'un dossier arrêté de SON client, le patron lit ses
