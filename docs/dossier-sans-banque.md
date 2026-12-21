@@ -57,9 +57,10 @@ la table `achats_tva` n'a aucun moyen de paiement.
   sa comptable avec son relevé, la solde. Les espèces ne passent jamais par
   une banque : c'est le seul moyen que rien d'autre ne dira. Rien n'est
   inventé.
-- **B.** « Payé comment ? » sur chaque ticket (carte, espèces, chèque,
-  virement), et le dossier écrit le paiement tout de suite. Un geste de plus à
-  chaque ticket, et une date de carte qui n'est pas celle du débit.
+- **B, son choix du 21 décembre.** « Payé par » sur chaque ticket (chèque,
+  virement, espèces, carte), et le dossier écrit le paiement tout de suite. Un
+  geste de plus à chaque ticket, et une date de carte qui n'est pas celle du
+  débit.
 
 **L'apparence**, sur la planche posée sur ses vrais écrans figés (`CLAUDE.md`
 §3 bis) :
@@ -83,17 +84,23 @@ par `composer.mjs` à côté.
   ne répète pas le point : il n'a plus d'état, comme ceux de l'année.
 - *« Les boutons, je les trouve pas très jolis. Et je veux pas que quand on
   clique, ça se sélectionne en noir »* : sur la feuille d'un achat, la pastille
-  choisie de « Quoi » se remplit du vert des tuiles (aujourd'hui en noir,
-  `FeuilleAchat.tsx`, la nature choisie) ; « Payé par » (B) reprend les quatre
-  tuiles qu'il a choisies le 19 décembre pour la facture (`TuilesDuMoyen`),
-  plus de pastilles. Au codage, la même feuille a une seconde sélection
-  noire, le taux d'une autoliquidation (`FeuilleAchat.tsx`, la ligne « Son
-  taux ») : elle passe au vert avec.
+  choisie de « Quoi » se remplit du vert plein de l'appli (aujourd'hui en
+  noir, `FeuilleAchat.tsx`, la nature choisie). Au codage, la même feuille a
+  une seconde sélection noire, le taux d'une autoliquidation
+  (`FeuilleAchat.tsx`, la ligne « Son taux ») : elle passe au vert avec.
+- *« B mais je veux les bouton en vert pas les tuiles »* : **B**. « Payé par »
+  sous « Total payé », quatre boutons au dessin de « Quoi », deux par deux (à
+  390 px, quatre sur une ligne laissaient « Carte » seule dessous), dans
+  l'ordre de la facture (`MOYENS_PROPOSES`), verts une fois choisis. Les
+  tuiles de la facture (`TuilesDuMoyen`), essayées le même jour, sont
+  écartées.
+- *« 2 non, garde le même aspect qui existe déjà »* : le contour noir de la
+  case choisie de « Mes relevés » (`DossierEnCours.tsx:196`) reste tel quel.
 
 ## Ce qui reste ouvert
 
 | quoi | qui le tranche |
 |---|---|
-| A ou B | lui |
-| la planche de son écran et de celui de sa comptable | lui, sur la planche |
-| le code, puis la batterie (niveau 3 : argent et FEC) | la session, puis son « oui » pour la batterie |
+| le code : B, son écran et celui de sa comptable, tels que sur la planche | la session (niveau 3 : argent et FEC) |
+| le compte de chaque moyen d'un achat payé (chèque émis, virement, carte, espèces) | la session, sur le plan comptable général, sans invention ; ce que la règle ne tranche pas, sa comptable |
+| la batterie | son « oui » |
