@@ -14,6 +14,10 @@
 //   5. l'apport sur le PDF : A, la ligne le dit ; B, la ligne le dit et
 //      l'apport a sa ligne à la page du 108. Dans les deux, le bandeau ne parle
 //      plus des « lignes de la banque » d'un dossier qui n'en a aucune.
+// `figer.mts` et `../apport-sur-le-pdf/exemple.ts` lisent ce que seul le lot
+// sans banque a (le moyen d'un achat, le verdict sur un ticket, `sansLigne`) :
+// ils vivent sur sa branche, `lot/dossier-sans-banque`, et rejoignent `main`
+// avec lui. Ce compositeur et `decouper.py` n'en lisent rien.
 // Usage :
 //   node appli/scripts/sans-banque-suite/composer.mjs <figé (figer.mts)> <PDF découpés (exemple.ts, puis decouper.py)> <sortie.html>
 import { readFileSync } from "node:fs";
