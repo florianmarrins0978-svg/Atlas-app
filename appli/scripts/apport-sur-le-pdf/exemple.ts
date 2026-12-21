@@ -26,7 +26,7 @@ const S = process.argv[2]!;
 mkdirSync(S, { recursive: true });
 
 const base = { tvaNonLue: false, tiers: null, pieceDate: null, achat: true, facture: null, justificatif: "ticket" as const, pieceEnMots: "Ticket", ticketPerdu: false, motif: null, ecart: { genre: "inconnu" as const } };
-const ticket = (fournisseur: string, date: string, totalTtc: string, tva: string) => ({ genre: "ticket" as const, fournisseur, date, totalTtc, tva, photo: null, photoNette: null, lignes: null });
+const ticket = (fournisseur: string, date: string, totalTtc: string, tva: string) => ({ genre: "ticket" as const, fournisseur, facture: false, date, totalTtc, tva, photo: null, photoNette: null, lignes: null });
 const l = (x: Partial<LignePourLeDossier> & { ref: string; jour: string; libelle: string; ttc: number }): LignePourLeDossier =>
   ({ sens: "sortie", ht: x.ttc, tva: 0, cle: "aClasser", compte: "471", compteTva: null, piece: null, ...base, ...x }) as LignePourLeDossier;
 

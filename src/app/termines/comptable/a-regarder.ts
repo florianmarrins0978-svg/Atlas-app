@@ -1,5 +1,6 @@
 import { enEuros } from "@/lib/euros";
 import { categorieDeLaLigne, ressembleAUnVirement, type Categorie } from "@/lib/pour-mon-comptable";
+import { motDuTicket } from "@/lib/achat-tva";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
 import type { LigneDuReleve, TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import { jourEtMois } from "@/lib/jour";
@@ -19,6 +20,8 @@ export type ARegarder = {
    * il se reprend en photo ou se corrige, il ne se relie à aucun autre.
    */
   genre: "carte" | "virement" | "entree" | "ticket";
+  /** L'achat est la facture déposée sur la fiche d'un fournisseur (migration 0248) : la carte dit « la facture ». */
+  facture: boolean;
   qui: string;
   jour: string;
   montant: string;
@@ -65,12 +68,13 @@ export function carteDeLaLigne(
   return {
     id: l.id,
     genre,
+    facture: l.ticket !== null && l.ticket.facture,
     qui: l.contrepartie ?? l.libelle,
     jour: jourEtMois(l.jour),
     montant: enEuros(l.montant),
     montantBrut: l.montant,
     categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
-    tickets: genre !== "ticket" && l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `Ticket du ${jourEtMois(t.dateAchat)}` })) : [],
+    tickets: genre !== "ticket" && l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `${motDuTicket(t)} du ${jourEtMois(t.dateAchat)}` })) : [],
     factures:
       l.sens === "entree"
         ? enAttente

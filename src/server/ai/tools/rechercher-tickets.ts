@@ -64,6 +64,7 @@ export const rechercherTickets: Outil = {
               date: a.dateAchat,
               montant: a.totalTtc,
               nature: a.nature ? LIBELLE_NATURE[a.nature] : null,
+              facture: a.facture,
               fichier: natureDeLaCle(a.photoCle),
             })
           : null,

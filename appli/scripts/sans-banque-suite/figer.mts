@@ -62,7 +62,7 @@ await achat("2026-12-09", "Quincaillerie Moreau", 143.2, 23.87, "materiel", null
 await achat("2026-12-15", "Bricoman", 38.9, 6.48, "autre", "carte");
 const pepiniere = await creerSociete(ctx, "fournisseur", "Pépinière des Coteaux");
 const facture = await ajouterDevisRecu(ctx, pepiniere.id, { nom: "Arbustes, chantier Durand", fichierCle: `planche/${ctx.entrepriseId}/facture.pdf`, fichierNom: "facture-pepiniere.pdf", nature: "pdf", genre: "facture" });
-await poserTotauxDuDevisRecu(ctx, facture.id, { totalHt: "1041.67", totalTtc: "1250.00" });
+await poserTotauxDuDevisRecu(ctx, facture.id, { totalHt: "1041.67", totalTtc: "1250.00" }, null);
 
 // ─── « Atelier Banque » : ses lignes, dans le contexte de l'entreprise (la RLS refuse sinon) ──
 const banque = await compte("Atelier Banque");

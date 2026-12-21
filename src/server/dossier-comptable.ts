@@ -1,4 +1,4 @@
-import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, titreDeLaPiece, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
@@ -118,7 +118,7 @@ type Contexte = {
 };
 
 function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string } {
-  if (l.justification === "ticket" && l.ticket) return { genre: "ticket", mots: `Ticket ${l.ticket.fournisseur}` };
+  if (l.justification === "ticket" && l.ticket) return { genre: "ticket", mots: titreDeLaPiece(l) };
   if (l.justification === "facture" && l.factureRecue) return { genre: "facture", mots: `Facture ${l.factureRecue.societe}, ${l.factureRecue.nom}` };
   if (l.justification === "facture_hors_atlas") return { genre: "facture-hors-cause", mots: l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause" };
   if (l.factureEmise) return { genre: "facture-emise", mots: `Facture ${l.factureEmise.numero}, émise par Cause` };
@@ -214,6 +214,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
       ? {
           genre: "ticket",
           fournisseur: l.ticket.fournisseur,
+          facture: l.ticket.facture,
           date: l.ticket.dateAchat,
           totalTtc: l.ticket.totalTtc,
           // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible

@@ -93,6 +93,7 @@ function ligne(l: { jour: string; libelle: string; sens: "entree" | "sortie"; mo
 }
 const ticket = (t: Partial<Extract<PieceDeLaLigne, { genre: "ticket" }>> & { fournisseur: string; date: string; totalTtc: string | null }): PieceDeLaLigne => ({
   genre: "ticket",
+  facture: false,
   tva: null,
   photo: null,
   photoNette: null,

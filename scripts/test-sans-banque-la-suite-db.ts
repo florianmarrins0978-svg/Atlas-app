@@ -1,14 +1,19 @@
 import assert from "node:assert/strict";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
-import { pieceDuPatron, relierTicket, releveDesJours, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
+import { facturesRecuesLibres, pieceDuPatron, relierTicket, releveDesJours, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
+import { creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
+import { deposerDevisRecuAction } from "../src/app/reglages/fournisseurs/actions";
+import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabrique";
+import { lendemain, titreDeLaPiece } from "../src/lib/pour-mon-comptable";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { achatsAuPayeParADemander, dossierDesTickets, listerAchatsTva } from "../src/server/repositories/achats-tva";
+import { achatsAuPayeParADemander, dossierDesTickets, listerAchatsTva, totalTvaDeductible } from "../src/server/repositories/achats-tva";
 import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction } from "../src/app/termines/tva/actions";
-import { poserCategorieAction } from "../src/app/termines/comptable/actions";
+import { joindreFactureAction, poserCategorieAction } from "../src/app/termines/comptable/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
 import { nettoyerBase } from "./_test-db";
@@ -29,6 +34,10 @@ import { ecrituresDe, le, ligneBanque, ligneDe, lireFec, solde, totalAu, type Ct
 //   · « Payé par » : sous un ticket déjà saisi qui ne le dit pas, un appui, et
 //     le dossier écrit son paiement. Ni sous celui que sa ligne de banque
 //     paie, ni sous celui qu'un dossier arrêté a figé, sauf rejeté.
+//   · « Fournisseur » : une facture déposée sur la fiche d'un fournisseur,
+//     ses deux totaux lus, rejoint Ma TVA et entre au dossier de son jour par
+//     sa pièce, « Facture » ; la ligne de banque qui la paie ensuite paie son
+//     achat, sans la recompter.
 //   · « Rejeter » : la carte d'un ticket seul rejeté ne lui propose plus de
 //     se relier à lui-même ; il se reprend en photo, ou sa feuille se rouvre
 //     sur ce qu'il avait écrit. Corrigé, il revient « corrigé » ; sa date ne
@@ -286,6 +295,100 @@ async function main() {
     const a = await achatC(kiloutou);
     assert.deepEqual([a?.dateAchat, a?.totalTtc], ["2026-11-16", "96.00"], "un refus a changé le ticket");
   });
+
+  // ─── « Fournisseur » : sa facture entre aux achats ────────────────────────
+  // Déposée sur la fiche du fournisseur, lue (un faux lecteur rend ses deux
+  // totaux, comme l'IA chez lui) : elle rejoint Ma TVA, entre au dossier de
+  // son jour par sa pièce, et la ligne de banque qui la paie ensuite ne la
+  // recompte pas.
+  const fournisseurs = await entreprisesRepo.creerEntreprise({ nom: "Atelier Fournisseur" }, { email: `fournisseur-${marque}@t.test` });
+  const ctxF: Ctx = { utilisateurId: fournisseurs.utilisateurId, entrepriseId: fournisseurs.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = fournisseurs.utilisateurId;
+  let lu = { total_ht: "1041.67", total_ttc: "1250.00" };
+  _reinitialiserFabriqueLLM({
+    nom: "lecteur de la suite",
+    genererTexte: async () => ({ succes: true, texte: "" }),
+    lireImages: async () => ({ succes: true, texte: JSON.stringify({ lignes: [], ...lu }) }),
+  });
+  const papier = await PDFDocument.create();
+  papier.addPage([300, 300]).drawText("Facture", { x: 40, y: 200, size: 18, font: await papier.embedFont(StandardFonts.Helvetica) });
+  const pdf = await papier.save();
+  const deposer = async (societeId: string, nom: string) => {
+    const fd = new FormData();
+    fd.set("societeId", societeId);
+    fd.set("genre", "facture");
+    fd.set("nom", nom);
+    fd.set("fichier", new File([pdf], `${nom}.pdf`, { type: "application/pdf" }));
+    const r = await deposerDevisRecuAction(fd);
+    assert.ok(r.ok, `la facture « ${nom} » n'est pas gardée : ${!r.ok ? r.raison : ""}`);
+    return r.devisId;
+  };
+  const pepiniere = await creerSociete(ctxF, "fournisseur", "Pépinière des Coteaux");
+  const arbustes = await deposer(pepiniere.id, "Arbustes");
+  const [achat] = await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31");
+  assert.ok(achat, "la facture déposée n'est pas entrée aux achats : la suite ne mesure rien");
+  const jour = achat.dateAchat;
+  const mois = `${jour.slice(0, 8)}01`;
+  const ensuite = lendemain(jour);
+
+  await test("déposée sur la fiche, ses deux totaux lus, elle rejoint Ma TVA à son jour, et sa TVA compte", async () => {
+    const achats = await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31");
+    assert.equal(achats.length, 1, "la facture n'est pas entrée aux achats");
+    assert.deepEqual([achats[0]!.fournisseur, achats[0]!.totalTtc, achats[0]!.tvaDeductible, achats[0]!.facture], ["Pépinière des Coteaux", "1250.00", "208.33", true]);
+    assert.equal(await totalTvaDeductible(ctxF, mois, jour), 208.33);
+    assert.ok((await achatsAuPayeParADemander(ctxF, mois, jour)).has(achats[0]!.id), "« Payé par » ne se demande pas sous elle");
+  });
+
+  await test("sans banque, le dossier l'écrit à son jour, en matériaux et plants avec sa TVA, et la dit « Facture »", async () => {
+    const fec = lireFec((await composer(ctxF, mois, jour, ensuite)).fec);
+    assert.deepEqual(compteDeCharge(fec, "Pépinière des Coteaux"), ["601"]);
+    const ha = ecrituresDe(fec, "Pépinière des Coteaux", "HA");
+    assert.deepEqual([totalAu(ha, "601", "debit"), totalAu(ha, "44566", "debit")], [1041.67, 208.33]);
+    assert.ok(ha.every((l) => l.EcritureDate === jour.replaceAll("-", "")), "elle n'est pas écrite à son jour");
+    const r = await releveDesJours(ctxF, mois, jour);
+    const entree = r.lignes.find((l) => l.ticket?.fournisseur === "Pépinière des Coteaux");
+    assert.ok(entree, "elle n'entre pas au relevé");
+    assert.equal(titreDeLaPiece(entree), "Facture Pépinière des Coteaux");
+  });
+
+  await test("la banque arrivée, elle ne se propose plus comme facture à joindre : sa ligne la trouve parmi les achats, « Facture »", async () => {
+    await ajouterMouvements(ctxF, [ligneBanque("pep-virement", jour, "1250.00", "sortie", "VIR PEPINIERE DES COTEAUX")]);
+    assert.ok(!(await facturesRecuesLibres(ctxF)).some((f) => f.id === arbustes), "elle se propose encore par l'ancien chemin");
+    const ligne = await ligneDe(ctxF, "VIR PEPINIERE DES COTEAUX", mois, jour);
+    const carte = carteDeLaLigne(ligne, await ticketsLibres(ctxF, mois, jour), []);
+    assert.deepEqual(carte.tickets.map((t) => [t.id, t.jour.split(" du ")[0]]), [[achat.id, "Facture"]]);
+  });
+
+  await test("la ligne de banque qui la paie, jointe à la facture, paie son achat sans la recompter", async () => {
+    const ligne = await ligneDe(ctxF, "VIR PEPINIERE DES COTEAUX", mois, jour);
+    assert.deepEqual(await joindreFactureAction(ligne.id, arbustes), { ok: true });
+    const apres = await ligneDe(ctxF, "VIR PEPINIERE DES COTEAUX", mois, jour);
+    assert.deepEqual([apres.justification, apres.ticket?.id], ["ticket", achat.id], "la ligne ne paie pas l'achat");
+    const fec = lireFec((await composer(ctxF, mois, jour, ensuite)).fec);
+    const charges = fec.filter((l) => l.JournalCode === "HA" && l.CompteNum !== "44566" && l.debit > 0);
+    assert.deepEqual([charges.length, totalAu(charges, "601", "debit")], [1, 1041.67], "la dépense est comptée deux fois");
+    assert.equal(totalAu(fec.filter((l) => l.JournalCode === "HA"), "44566", "debit"), 208.33, "sa TVA est comptée deux fois");
+  });
+
+  await test("un seul total lu, ou une autre entreprise : aucun achat ne naît", async () => {
+    lu = { total_ht: null as unknown as string, total_ttc: "300.00" };
+    const seule = await deposer(pepiniere.id, "Terreau");
+    assert.equal((await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).length, 1, "un achat est né sans sa TVA");
+    assert.ok((await facturesRecuesLibres(ctxF)).some((f) => f.id === seule), "sans achat, elle doit se joindre comme avant");
+    const voisin = await entreprisesRepo.creerEntreprise({ nom: "Atelier d'à côté" }, { email: `cote-${marque}@t.test` });
+    const ctxV: Ctx = { utilisateurId: voisin.utilisateurId, entrepriseId: voisin.entreprise.id };
+    await poserTotauxDuDevisRecu(ctxV, seule, { totalHt: "250.00", totalTtc: "300.00" }, `${dossierDesTickets(ctxV.entrepriseId)}/x.pdf`);
+    assert.equal((await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).length, 1, "une autre entreprise a fait naître un achat ici");
+    assert.equal((await listerAchatsTva(ctxV, "2000-01-01", "2100-12-31")).length, 0, "une facture d'ailleurs a fait naître un achat chez le voisin");
+  });
+  await test("la facture d'un partenaire entre « Autre », que sa comptable range", async () => {
+    lu = { total_ht: "500.00", total_ttc: "600.00" };
+    const paysagiste = await creerSociete(ctxF, "partenaire", "Élagage Martin");
+    await deposer(paysagiste.id, "Élagage");
+    const a = (await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).find((x) => x.fournisseur === "Élagage Martin");
+    assert.deepEqual([a?.nature, a?.tvaDeductible, a?.facture], ["autre", "100.00", true]);
+  });
+  _reinitialiserFabriqueLLM(null);
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
   await fermerLimiteur();

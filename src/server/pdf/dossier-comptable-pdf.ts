@@ -10,6 +10,7 @@ import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
 import { ecritSurSonCompte, estUneDepense, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
+import { motDuTicket } from "@/lib/achat-tva";
 import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
@@ -48,6 +49,8 @@ export type PieceDeLaLigne =
   | {
       genre: "ticket";
       fournisseur: string;
+      /** La facture déposée sur la fiche d'un fournisseur (migration 0248) : elle se dit « Facture » (`motDuTicket`). */
+      facture: boolean;
       date: string;
       totalTtc: string | null;
       tva: string | null;
@@ -506,7 +509,7 @@ function dessinerCase(page: PDFPage, rangs: readonly Rang[], yHaut: number): num
 function nomDeLaPiece(piece: PieceDeLaLigne): string {
   switch (piece.genre) {
     case "ticket":
-      return `Ticket ${piece.fournisseur}`;
+      return `${motDuTicket(piece)} ${piece.fournisseur}`;
     case "facture":
       return `Facture ${piece.societe}`;
     case "facture-hors-atlas":

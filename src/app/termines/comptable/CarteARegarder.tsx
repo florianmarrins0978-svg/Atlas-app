@@ -534,11 +534,11 @@ export default function CarteARegarder({
             data-atlas="photo-du-ticket-rejete"
           >
             <Icone nom="photo" taille={21} />
-            {enCours ? "Envoi…" : "Prendre le ticket en photo"}
+            {enCours ? "Envoi…" : `Prendre ${a.facture ? "la facture" : "le ticket"} en photo`}
           </button>
           <button type="button" disabled={enCours} onClick={ouvrirLaCorrection} className={creux} style={styleCreux} data-atlas="corriger-le-ticket">
             <Icone nom="document" taille={21} />
-            Corriger le ticket
+            Corriger {a.facture ? "la facture" : "le ticket"}
           </button>
         </div>
       ) : (
@@ -660,7 +660,7 @@ export default function CarteARegarder({
           corriger={{ achat: aCorriger, raison: a.rejet ?? null }}
           onEnregistre={() => {
             setACorriger(null);
-            fini("Ticket corrigé.");
+            fini(a.facture ? "Facture corrigée." : "Ticket corrigé.");
           }}
         />
       )}

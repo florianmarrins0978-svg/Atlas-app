@@ -44,6 +44,8 @@ import {
 // 8 Mo. Une seconde liste de formats finirait par diverger de la première.
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
 import { jourIso, jourNumerique } from "@/lib/jour";
+import { achatDeLaFacture } from "@/lib/achat-tva";
+import { dossierDesTickets } from "@/server/repositories/achats-tva";
 
 // La borne de l'import des tarifs : un tableur plus lourd n'est plus une liste de prix.
 const TABLEUR_MAX_OCTETS = 5_000_000;
@@ -353,9 +355,15 @@ export async function deposerDevisRecuAction(
     const devis = await garderLeFichier(ctx, societe.id, prep.pret, formData.get("nom"), genre);
     const lu = await lireLeFichier(prep.pret, societe.rubrique);
     // Les totaux se gardent sur la facture même s'il ne prend aucun prix : ils
-    // disent ce qu'il a payé, à côté du fichier.
+    // disent ce qu'il a payé, à côté du fichier. Les deux lus, elle entre aux
+    // achats avec une copie de son fichier parmi les tickets
+    // (`entrerLaFactureAuxAchats`) ; un tableur n'est pas une pièce qui se montre.
     if (genre === "facture" && lu && (lu.totalHt !== null || lu.totalTtc !== null)) {
-      await poserTotauxDuDevisRecu(ctx, devis.id, { totalHt: lu.totalHt, totalTtc: lu.totalTtc });
+      const piece =
+        achatDeLaFacture(lu, societe.rubrique) && prep.pret.nature !== "tableur"
+          ? (await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), prep.pret.octets, prep.pret.extension, prep.pret.mimeRange)).storageKey
+          : null;
+      await poserTotauxDuDevisRecu(ctx, devis.id, { totalHt: lu.totalHt, totalTtc: lu.totalTtc }, piece);
     }
     declarerLEcriture();
     return { ok: true, devisId: devis.id, lu };

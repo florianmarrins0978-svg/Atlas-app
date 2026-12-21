@@ -1,3 +1,4 @@
+import { motDuTicket } from "./achat-tva";
 import { adresseDeLaVisionneuse, visionneuseDuDocumentRecu } from "./visionneuse-pdf";
 import { adresseOuvrirLaPiece, type PieceDuClient } from "./documents-du-client";
 import { dateAbregee, duJourAuJourEnEntier } from "./jour";
@@ -181,6 +182,8 @@ export function pieceDuTicket(ticket: {
   date: string;
   montant: string | null;
   nature: string | null;
+  /** La facture déposée sur la fiche d'un fournisseur (migration 0248) : « Facture », sans la nature. */
+  facture: boolean;
   /** Une photo, ou une facture reçue en PDF (8 décembre 2026) : `natureDeLaCle`. */
   fichier: "photo" | "pdf";
 }): PieceJointe {
@@ -193,7 +196,7 @@ export function pieceDuTicket(ticket: {
     adresse: ticket.fichier === "pdf" ? adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: "Facture", titre }) : fichier,
     titre,
     montant: ticket.montant,
-    detail: avecLeJour(ticket.nature ? `Ticket ${ticket.nature.toLowerCase()}` : "Ticket", ticket.date),
+    detail: avecLeJour(!ticket.facture && ticket.nature ? `Ticket ${ticket.nature.toLowerCase()}` : motDuTicket(ticket), ticket.date),
     format: ticket.fichier,
   });
 }

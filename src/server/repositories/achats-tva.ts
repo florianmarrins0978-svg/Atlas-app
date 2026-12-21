@@ -13,6 +13,7 @@ import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { categoriesDuSens, type CleCompta } from "@/lib/categories-comptables";
 import {
   achatAutoliquide,
+  type achatDeLaFacture,
   nomDeFournisseur,
   recuperation,
   type NatureAchat,
@@ -48,6 +49,8 @@ export type AchatTva = {
   tvaTicket: string | null;
   autoliquidation: boolean;
   tvaAutoliquidee: string | null;
+  /** La facture déposée sur la fiche d'un fournisseur (migration 0248) : elle se dit « Facture » (`natureEnMots`). */
+  facture: boolean;
 };
 
 /**
@@ -79,6 +82,7 @@ export async function listerAchatsTva(ctx: Ctx, debut: string, fin: string) {
         tvaTicket: achatsTva.tvaTicket,
         autoliquidation: achatsTva.autoliquidation,
         tvaAutoliquidee: achatsTva.tvaAutoliquidee,
+        facture: sql<boolean>`${achatsTva.factureRecueId} IS NOT NULL`,
       })
       .from(achatsTva)
       .where(
@@ -243,31 +247,65 @@ async function chiffresDeLAchat(tx: DbOrTx, ctx: Ctx, data: ChiffresDeLAchat) {
   };
 }
 
+/** Ce qui entre avec un achat : ses chiffres, et la pièce qui le prouve. */
+type AchatAEnregistrer = ChiffresDeLAchat & {
+  photoCle?: string | null;
+  /** La photo recadrée et nettoyée au téléphone (migration 0200), à côté de l'originale. */
+  photoNetteCle?: string | null;
+  lignesImprimees?: LigneImprimee[] | null;
+  saisie: SaisieAchat;
+};
+
+async function insererAchat(tx: DbOrTx, ctx: Ctx, data: AchatAEnregistrer & { factureRecueId?: string }) {
+  const [row] = await tx
+    .insert(achatsTva)
+    .values({
+      entrepriseId: ctx.entrepriseId,
+      ...(await chiffresDeLAchat(tx, ctx, data)),
+      photoCle: data.photoCle ?? null,
+      photoNetteCle: data.photoNetteCle ?? null,
+      lignesImprimees: data.lignesImprimees ?? null,
+      saisie: data.saisie,
+      factureRecueId: data.factureRecueId ?? null,
+      createdBy: ctx.utilisateurId,
+    })
+    .returning();
+  return row;
+}
+
 /** Enregistrer un achat : ses chiffres (`chiffresDeLAchat`), et la pièce qui le prouve. */
-export async function creerAchatTva(
+export async function creerAchatTva(ctx: Ctx, data: AchatAEnregistrer) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => insererAchat(tx, ctx, data));
+}
+
+/**
+ * LA FACTURE D'UN FOURNISSEUR ENTRE AUX ACHATS (son choix du 21 décembre 2026,
+ * migration 0248) : déposée sur sa fiche, ses deux totaux lus, elle rejoint Ma
+ * TVA et entre au dossier de sa date par sa pièce, comme un ticket. Sans
+ * banque, elle n'entrait nulle part.
+ *
+ * Dans la transaction qui pose ses totaux (`poserTotauxDuDevisRecu`) : une
+ * facture aux totaux lus sans son achat ne compterait pas sa TVA. Le jour est
+ * celui du dépôt, le seul qu'elle porte (sa date imprimée ne se lit pas). Ses
+ * chiffres et sa nature, `achatDeLaFacture`. Sa pièce est une copie de
+ * son fichier parmi les tickets : partagée, l'effacement de l'un purgerait le
+ * fichier de l'autre (`FICHIERS_PAR_TABLE`), et la route d'un ticket ne sert
+ * que le dossier des tickets (`photoDuTicket`).
+ */
+export async function entrerLaFactureAuxAchats(
+  tx: DbOrTx,
   ctx: Ctx,
-  data: ChiffresDeLAchat & {
-    photoCle?: string | null;
-    /** La photo recadrée et nettoyée au téléphone (migration 0200), à côté de l'originale. */
-    photoNetteCle?: string | null;
-    lignesImprimees?: LigneImprimee[] | null;
-    saisie: SaisieAchat;
-  }
+  facture: { id: string; fournisseur: string; recuLe: string; photoCle: string; chiffres: NonNullable<ReturnType<typeof achatDeLaFacture>> }
 ) {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [row] = await tx
-      .insert(achatsTva)
-      .values({
-        entrepriseId: ctx.entrepriseId,
-        ...(await chiffresDeLAchat(tx, ctx, data)),
-        photoCle: data.photoCle ?? null,
-        photoNetteCle: data.photoNetteCle ?? null,
-        lignesImprimees: data.lignesImprimees ?? null,
-        saisie: data.saisie,
-        createdBy: ctx.utilisateurId,
-      })
-      .returning();
-    return row;
+  return insererAchat(tx, ctx, {
+    dateAchat: facture.recuLe,
+    fournisseur: facture.fournisseur,
+    totalTtc: facture.chiffres.totalTtc,
+    tvaTicket: facture.chiffres.tvaTicket,
+    nature: facture.chiffres.nature,
+    photoCle: facture.photoCle,
+    saisie: "scan",
+    factureRecueId: facture.id,
   });
 }
 

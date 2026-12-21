@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, inArray, isNull, lte, min, or } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, min, or } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
@@ -65,6 +65,8 @@ export type TicketDeLaLigne = {
   modifieLe: Date;
   /** La catégorie du comptable qu'il a choisie pour le ticket entré seul (migration 0247), `null` s'il n'a rien choisi. */
   categorieChoisie: CleCompta | null;
+  /** L'achat est la facture déposée sur la fiche d'un fournisseur (migration 0248) : il se dit « Facture » (`motDuTicket`). */
+  facture: boolean;
 };
 
 export type LigneDuReleve = {
@@ -128,6 +130,7 @@ export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLig
     moyen: t.moyenPaiement,
     modifieLe: t.updatedAt,
     categorieChoisie: estCleCompta(t.categorieComptable) ? t.categorieComptable : null,
+    facture: t.factureRecueId !== null,
   };
 }
 
@@ -502,7 +505,11 @@ export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<T
   });
 }
 
-/** Les factures de fournisseurs qu'aucune ligne ne porte encore. */
+/**
+ * Les factures de fournisseurs qu'aucune ligne ne porte encore. Une facture
+ * entrée aux achats n'en est pas : sa ligne se relie à son achat, parmi les
+ * tickets (`ticketsLibres`), sans quoi elle compterait deux fois.
+ */
 export async function facturesRecuesLibres(
   ctx: Ctx
 ): Promise<{ id: string; nom: string; societe: string; totalTtc: string | null; recuLe: string }[]> {
@@ -511,7 +518,11 @@ export async function facturesRecuesLibres(
       .select({ id: mouvementsBancaires.factureRecueId })
       .from(mouvementsBancaires)
       .where(eq(mouvementsBancaires.justification, "facture"));
-    const dejaPrises = new Set(prises.flatMap((p) => (p.id ? [p.id] : [])));
+    const achetees = await tx
+      .select({ id: achatsTva.factureRecueId })
+      .from(achatsTva)
+      .where(and(isNotNull(achatsTva.factureRecueId), isNull(achatsTva.deletedAt)));
+    const dejaPrises = new Set([...prises, ...achetees].flatMap((p) => (p.id ? [p.id] : [])));
     const lignes = await tx
       .select({ id: devisRecus.id, nom: devisRecus.nom, totalTtc: devisRecus.totalTtc, recuLe: devisRecus.recuLe, societe: societesAchat.nom })
       .from(devisRecus)
@@ -633,7 +644,21 @@ export async function ecartAvecLaLigne(ctx: Ctx, mouvementId: string, totalDuTic
   });
 }
 
-export function joindreFactureRecue(ctx: Ctx, mouvementId: string, factureRecueId: string, malgreEcart = false): Promise<Fait> {
+/**
+ * Une facture de fournisseur pour une ligne de banque. **Entrée aux achats
+ * (migration 0248), c'est son achat que la ligne paie** (`relierTicket`) : la
+ * ligne écrite en charge à son jour recompterait la dépense que l'achat a déjà
+ * écrite à sa date.
+ */
+export async function joindreFactureRecue(ctx: Ctx, mouvementId: string, factureRecueId: string, malgreEcart = false): Promise<Fait> {
+  const [achat] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    tx
+      .select({ id: achatsTva.id })
+      .from(achatsTva)
+      .where(and(eq(achatsTva.factureRecueId, factureRecueId), isNull(achatsTva.deletedAt)))
+      .limit(1)
+  );
+  if (achat) return relierTicket(ctx, mouvementId, achat.id, "patron", malgreEcart);
   return poser(ctx, mouvementId, { ...VIDE, justification: "facture", factureRecueId, reliePar: "patron", justifieLe: new Date() }, {
     controle: async (ligne, tx) => {
       if (ligne.sens !== "sortie") return { ok: false, raison: "Une facture de fournisseur justifie une sortie, pas un virement reçu." };

@@ -1,5 +1,6 @@
 import type { MoyenDePaiement } from "./acomptes-facture";
 import type { CompteDuPaiement } from "./achats-par-la-piece";
+import { tvaDeLaFacture } from "./achat-tva";
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
 import { partsDesReglements } from "./exigibilite-tva";
@@ -119,8 +120,9 @@ function montantsHorsAutoliquidation(a: Parameters<typeof montantsDeLaLigne>[0])
       return { ht: a.ttc - tva, tva, tvaNonLue: false };
     }
     case "facture": {
-      if (a.piece.ht === null || a.piece.ttc === null || a.piece.ttc <= 0) return { ...sans, tvaNonLue: true };
-      const tva = borne(auPaye(a.piece.ttc - a.piece.ht, a.piece.ttc));
+      const tvaDeLaPiece = tvaDeLaFacture(a.piece);
+      if (tvaDeLaPiece === null) return { ...sans, tvaNonLue: true };
+      const tva = borne(auPaye(tvaDeLaPiece, a.piece.ttc));
       return { ht: a.ttc - tva, tva, tvaNonLue: false };
     }
     case "non-lue":

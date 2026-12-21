@@ -236,11 +236,13 @@ cas("un repas sans « affaires » ni « perso » ne compte pas", () => {
 });
 
 cas("la liste dit ce qu'est l'achat, en phrase, et n'invente rien aux anciens", () => {
-  const vide = { vehicule: null, repas: null, avecQui: null };
+  const vide = { vehicule: null, repas: null, avecQui: null, facture: false };
   assert.equal(natureEnMots({ ...vide, nature: null }), null);
   assert.equal(natureEnMots({ ...vide, nature: "carburant", vehicule: "voiture" }), "Carburant d’une voiture");
   assert.equal(natureEnMots({ ...vide, nature: "repas", repas: "affaires", avecQui: " M. Durand " }), "Repas d’affaires avec M. Durand");
   assert.equal(natureEnMots({ ...vide, nature: "transport" }), "Train, taxi");
+  // La facture d'un fournisseur entrée aux achats (migration 0248) : sa nature « Autre » ne dit rien d'elle.
+  assert.equal(natureEnMots({ ...vide, nature: "autre", facture: true }), "Facture");
 });
 
 cas("la part se calcule sur la TVA du ticket, arrondie au centime", () => {

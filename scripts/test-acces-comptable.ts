@@ -24,7 +24,7 @@ import {
   pieceDuRang,
   type LigneEnCours,
 } from "../src/lib/acces-comptable";
-import { motDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
+import { motDeLaPiece, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
 import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
@@ -178,7 +178,9 @@ const vente = (x: Partial<RangDuRegistre>): RangDuRegistre => ({
 });
 
 test("le mot de la pièce : la justification d'abord, la facture de Cause ensuite", () => {
-  assert.equal(motDeLaPiece(ligne({ justification: "ticket", ticket: { fournisseur: "LEROY" } })), "Ticket");
+  assert.equal(motDeLaPiece(ligne({ justification: "ticket", ticket: { fournisseur: "LEROY", facture: false } })), "Ticket");
+  // La facture d'un fournisseur entrée aux achats (migration 0248) garde son nom.
+  assert.equal(titreDeLaPiece(ligne({ justification: "ticket", ticket: { fournisseur: "Pépinière des Coteaux", facture: true } })), "Facture Pépinière des Coteaux");
   // Un ticket effacé ne se nomme plus « Ticket ».
   assert.equal(motDeLaPiece(ligne({ justification: "ticket" })), "Aucune pièce");
   assert.equal(motDeLaPiece(ligne({ justification: "facture_hors_atlas", pieceJointe: {} })), "Facture du fournisseur");
@@ -189,9 +191,9 @@ test("le mot de la pièce : la justification d'abord, la facture de Cause ensuit
 
 test("le titre d'une entrée : sa banque la nomme, un ticket entré seul se nomme par sa pièce", () => {
   // Le libellé d'un ticket seul dit comment il a été payé : trois tickets non dits s'appelaient tous « Paiement non dit ».
-  assert.equal(titreDeLEntree(ligne({ origine: "ticket", libelle: "Paiement non dit", contrepartie: "Cedeo", justification: "ticket", ticket: { fournisseur: "Cedeo" } })), "Ticket Cedeo");
+  assert.equal(titreDeLEntree(ligne({ origine: "ticket", libelle: "Paiement non dit", contrepartie: "Cedeo", justification: "ticket", ticket: { fournisseur: "Cedeo", facture: false } })), "Ticket Cedeo");
   assert.equal(titreDeLEntree(ligne({ origine: "ticket", libelle: "Paiement non dit", justification: "ticket_perdu" })), "Ticket perdu");
-  assert.equal(titreDeLEntree(ligne({ libelle: "CB LEROY 03/12", justification: "ticket", ticket: { fournisseur: "Leroy Merlin" } })), "CB LEROY 03/12");
+  assert.equal(titreDeLEntree(ligne({ libelle: "CB LEROY 03/12", justification: "ticket", ticket: { fournisseur: "Leroy Merlin", facture: false } })), "CB LEROY 03/12");
   // Une ligne de banque sans texte prend le nom de qui l'a reçue, faute de mieux : rien d'inventé.
   assert.equal(titreDeLEntree(ligne({ libelle: "", contrepartie: "SARL DURAND" })), "SARL DURAND");
   assert.equal(titreDeLEntree(ligne({ libelle: "", contrepartie: null })), "");
@@ -200,7 +202,7 @@ test("le titre d'une entrée : sa banque la nomme, un ticket entré seul se nomm
 test("les trois rangées : ventes du registre, achats justifiés, toutes les lignes de la banque", () => {
   const r = rangsDuDossierEnCours({
     lignes: [
-      ligne({ libelle: "CB LEROY", montant: "48.11", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN" } }),
+      ligne({ libelle: "CB LEROY", montant: "48.11", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN", facture: false } }),
       ligne({ libelle: "CB POSTE", aJustifier: true }),
       ligne({ libelle: "VIR DURAND", sens: "entree", montant: "180.00", factureEmise: { numero: "2026-0041" } }),
     ],
@@ -229,8 +231,8 @@ test("les trois rangées : ventes du registre, achats justifiés, toutes les lig
 test("sans banque : le ticket entré seul est un achat et pas une ligne de banque ; la ligne qui paie un achat d'avant, l'inverse ; la facture d'avant payée dit quand", () => {
   const r = rangsDuDossierEnCours({
     lignes: [
-      ligne({ id: "t-seul", origine: "ticket", libelle: "Payé par carte", jour: "2026-12-05", montant: "36.00", justification: "ticket", ticket: { fournisseur: "POINT P" }, piece: true }),
-      ligne({ id: "l-paie", libelle: "CB POINT P", jour: "2026-12-04", montant: "120.00", justification: "ticket", ticket: { fournisseur: "POINT P" }, paieUnAchatDAilleurs: true }),
+      ligne({ id: "t-seul", origine: "ticket", libelle: "Payé par carte", jour: "2026-12-05", montant: "36.00", justification: "ticket", ticket: { fournisseur: "POINT P", facture: false }, piece: true }),
+      ligne({ id: "l-paie", libelle: "CB POINT P", jour: "2026-12-04", montant: "120.00", justification: "ticket", ticket: { fournisseur: "POINT P", facture: false }, paieUnAchatDAilleurs: true }),
     ],
     ventes: [],
     ventesDAvant: [vente({ numero: "2026-0030", date: "2026-11-20", payeeLe: "2026-12-06" }), vente({ numero: "2026-0031", date: "2026-11-25", payeeLe: "2026-12-07", enPartie: true })],
@@ -293,7 +295,7 @@ test("les exercices d'un client, le plus récent d'abord, et ses dossiers rangé
 test("chaque rang dit ce qu'il ouvre : la vente par son numéro, la ligne par elle-même, rien sans pièce", () => {
   const r = rangsDuDossierEnCours({
     lignes: [
-      ligne({ id: "l-ticket", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN" }, piece: true }),
+      ligne({ id: "l-ticket", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN", facture: false }, piece: true }),
       // Une facture reçue en tableur se range aux achats, mais n'a rien à montrer.
       ligne({ id: "l-tableur", justification: "facture", factureRecue: { societe: "POINT P" } }),
       ligne({ id: "l-sans", aJustifier: true }),
@@ -311,7 +313,7 @@ test("chaque rang dit ce qu'il ouvre : la vente par son numéro, la ligne par el
 test("seul un rang de la liste s'ouvre, et il dit où est sa pièce", () => {
   const rangs = rangsDuDossierEnCours({
     lignes: [
-      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000001", justification: "ticket", ticket: { fournisseur: "LEROY" }, piece: true }),
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000001", justification: "ticket", ticket: { fournisseur: "LEROY", facture: false }, piece: true }),
       ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000002", aJustifier: true }),
       ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000003", sens: "entree", factureEmise: { numero: "2025-0099" } }),
     ],

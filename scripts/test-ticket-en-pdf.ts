@@ -80,7 +80,7 @@ essai("la pièce d'une ligne justifiée par un ticket PDF est un PDF, celle d'un
 });
 
 essai("l'assistant joint un ticket PDF dans la visionneuse, par une route qui existe", () => {
-  const ticket = { achatId: ACHAT, fournisseur: "Point P", date: "2026-12-08", montant: "86.40", nature: "Matériel" };
+  const ticket = { achatId: ACHAT, fournisseur: "Point P", date: "2026-12-08", montant: "86.40", nature: "Matériel", facture: false };
   const pdf = pieceDuTicket({ ...ticket, fichier: "pdf" });
   assert.equal(pdf.format, "pdf");
   assert.equal(fichierDemandeALaVisionneuse(pdf.adresse), `/termines/tva/ticket/${ACHAT}/pdf`, "la visionneuse refuserait cette adresse");

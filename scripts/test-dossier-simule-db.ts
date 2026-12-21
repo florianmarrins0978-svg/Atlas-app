@@ -126,7 +126,7 @@ async function main() {
   const sous = await creerAchatTva(ctx, { dateAchat: "2026-11-25", fournisseur: "Élagage Sous-Traitance", totalTtc: 1000, tvaTicket: 0, nature: "autre", saisie: "main", autoliquidation: 20 });
   const pointP = await creerSociete(ctx, "fournisseur", "Point P");
   const facturePointP = await ajouterDevisRecu(ctx, pointP.id, { nom: "Facture 2026-77", fichierCle: `entreprises/${ctx.entrepriseId}/devis/pointp.pdf`, fichierNom: "pointp.pdf", nature: "pdf", genre: "facture" });
-  await poserTotauxDuDevisRecu(ctx, facturePointP.id, { totalHt: "1000.00", totalTtc: "1200.00" });
+  await poserTotauxDuDevisRecu(ctx, facturePointP.id, { totalHt: "1000.00", totalTtc: "1200.00" }, null);
   assert.ok((await relierTicket(ctx, (await ligneDe(ctx, "CB TOTALENERGIES")).id, carbu.id, "patron")).ok, "le ticket de carburant ne se relie pas");
   assert.ok((await relierTicket(ctx, (await ligneDe(ctx, "VIR ELAGAGE SOUS TRAITANT")).id, sous.id, "patron")).ok, "la facture autoliquidée ne se relie pas");
   assert.ok((await joindreFactureRecue(ctx, (await ligneDe(ctx, "VIR POINT P")).id, facturePointP.id)).ok, "la facture de Point P ne se joint pas");

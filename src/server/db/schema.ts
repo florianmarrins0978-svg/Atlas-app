@@ -3666,6 +3666,12 @@ export const achatsTva = pgTable("achats_tva", {
    * sa nature dit (`categorieProposee`). Relue par `estCleCompta`.
    */
   categorieComptable: text("categorie_comptable"),
+  /**
+   * La facture déposée sur la fiche d'un fournisseur qui a fait naître cet
+   * achat (migration 0248, son choix du 21 décembre 2026). La ligne de banque
+   * qui la paie se relie à l'achat, jamais à elle (`joindreFactureRecue`).
+   */
+  factureRecueId: uuid("facture_recue_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

@@ -4,6 +4,7 @@ import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, suiteDeLaPiece, titreDeLEntree, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { motDuTicket } from "@/lib/achat-tva";
 import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { libelleDuReglement } from "@/lib/fec-import";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -161,7 +162,7 @@ function preuveDe(l: LigneDuReleve): LigneAffichee["preuve"] {
   const genre = (base: "ok" | "ticket") => (ecartSignale(l.ecart, l.sens) ? "ecart" : base);
   if (l.factureEmise) return { genre: genre("ok"), texte: `Facture ${l.factureEmise.numero}${suite}` };
   if (l.justification === "ticket" && l.ticket) {
-    return { genre: genre("ticket"), texte: `Ticket du ${jourEtMois(l.ticket.dateAchat)}${suite}${l.reliePar === "atlas" ? ", relié par Cause" : ""}` };
+    return { genre: genre("ticket"), texte: `${motDuTicket(l.ticket)} du ${jourEtMois(l.ticket.dateAchat)}${suite}${l.reliePar === "atlas" ? ", relié par Cause" : ""}` };
   }
   if (l.justification === "facture" && l.factureRecue) return { genre: genre("ok"), texte: `Facture ${l.factureRecue.societe}${suite}` };
   if (l.justification === "facture_hors_atlas") return { genre: genre("ok"), texte: `${l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause"}${suite}` };

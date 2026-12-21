@@ -1,4 +1,4 @@
-import type { NatureAchat } from "./achat-tva";
+import { motDuTicket, type NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
 import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jour";
@@ -96,7 +96,7 @@ export type PieceDeLaLigne = {
   sens: Sens;
   justification: Justification | null;
   motif: Motif | null;
-  ticket: { fournisseur: string } | null;
+  ticket: { fournisseur: string; facture: boolean } | null;
   factureRecue: { societe: string } | null;
   pieceJointe: object | null;
   factureEmise: { numero: string } | null;
@@ -111,7 +111,7 @@ export type PieceDeLaLigne = {
  * deux noms selon la porte par où elle la lit.
  */
 export function motDeLaPiece(l: PieceDeLaLigne): string {
-  if (l.justification === "ticket" && l.ticket) return "Ticket";
+  if (l.justification === "ticket" && l.ticket) return motDuTicket(l.ticket);
   if (l.justification === "facture" && l.factureRecue) return "Facture";
   if (l.justification === "facture_hors_atlas" && l.pieceJointe) return l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause";
   if (l.justification === "ticket_perdu") return "Ticket perdu";
