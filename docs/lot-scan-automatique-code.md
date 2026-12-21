@@ -2,7 +2,7 @@
 
 ## Le verdict
 
-**Codé, éprouvé ici. Pas encore sur `main` : la batterie attend ton « oui ».**
+**Codé, éprouvé ici. Pas sur `main` : la batterie est exigée, et ta réponse du 21 décembre est « pas de batterie ».**
 Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (`npm run niveau`). La
 batterie entière est donc exigée avant la poussée (`CLAUDE.md` §5).
 
@@ -185,7 +185,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 
 | Quoi | Qui |
 |---|---|
-| Le « oui » à la batterie (niveau 3) : rien ne part sur `main` sans elle | lui |
+| Le « oui » à la batterie (niveau 3) : rien ne part sur `main` sans elle. Sa réponse du 21 décembre : *« pas de batterie »* ; le lot reste sur `claude/laughing-meitner-39qndw` | lui |
 | L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil | lui, une fois livré |
-| La vérification en ligne de `pages.yml` (une page au hasard qui répond 503) | lui : « oui » ou « non » à la correction |
+| ~~La vérification en ligne de `pages.yml` (une page au hasard qui répond 503)~~ | tranché le 21 décembre (« 2 ok ») : corrigé dans un lot à part, `docs/lot-pages-reprise.md` |
 | ~~La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?~~ | tranché par lui le 21 décembre (« 1 oui ») : fait |
