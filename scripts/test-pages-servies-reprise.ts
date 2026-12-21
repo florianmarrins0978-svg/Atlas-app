@@ -27,7 +27,9 @@ exigerLesOutils("bash", "curl");
  *   2. une page qui répond toujours 503 : l'étape rougit et la nomme ;
  *   3. une page absente (404) : l'étape rougit, demandée une seule fois ;
  *   4. la racine qui répond 503 une fois : « Vérifier que la racine mène à
- *      l'appli », l'étape suivante, passe aussi.
+ *      l'appli », l'étape suivante, passe aussi ;
+ *   5. une connexion qui tombe sans réponse : l'étape rougit ET nomme la page
+ *      (`set -e` l'arrêtait avant le nom).
  */
 
 const RACINE = path.join(__dirname, "..");
@@ -51,9 +53,16 @@ function scriptDeLEtape(etape: string): string {
   return corps.join("\n");
 }
 
+/** `COUPEE` : la connexion tombe sans réponse (curl rend « 000 »). */
+const COUPEE = 0;
 type Panne = { chemin: string; reponses: number[] };
 
-/** Un site local qui sert `appli/`, sauf la page en panne, qui rend ses codes dans l'ordre puis 200. */
+/**
+ * Un site local qui sert `appli/`, sauf la page en panne, qui rend ses codes
+ * dans l'ordre puis 200. Ce n'est pas un serveur de planche
+ * (`test-scene-3d-au-repos.ts`, `rendre-nourrice-eclatee.mts`) : il compte les
+ * demandes et injecte des pannes, ce qu'aucun des deux ne fait.
+ */
 async function fauxSite(panne: Panne) {
   const demandes = new Map<string, number>();
   const serveur = http.createServer((req, res) => {
@@ -61,7 +70,8 @@ async function fauxSite(panne: Panne) {
     const n = demandes.get(chemin) ?? 0;
     demandes.set(chemin, n + 1);
     if (chemin === panne.chemin && n < panne.reponses.length && panne.reponses[n] !== 200) {
-      res.writeHead(panne.reponses[n]).end();
+      if (panne.reponses[n] === COUPEE) req.socket.destroy();
+      else res.writeHead(panne.reponses[n]).end();
       return;
     }
     const fichier = path.join(APPLI, chemin === "" ? "index.html" : chemin);
@@ -104,6 +114,8 @@ const PAGE = "nav.js";
 
 async function main() {
   assert.ok(existsSync(path.join(APPLI, PAGE)), `${PAGE} n'est plus dans appli/ : la suite ne mesure rien`);
+  // Le `curl` exigé plus haut est celui de l'étape : sans lui, elle ne mesure plus rien ici.
+  assert.ok(scriptDeLEtape(ETAPE).includes("curl"), "l'étape n'appelle plus curl : la suite est à revoir");
 
   await cas("tout le site sert : l'étape passe (sans quoi les autres cas ne prouvent rien)", async () => {
     const site = await fauxSite({ chemin: PAGE, reponses: [] });
@@ -148,6 +160,14 @@ async function main() {
     const d = await jouerLEtape(durable.adresse, RACINE_DU_SITE);
     await durable.fermer();
     assert.notEqual(d.code, 0, "une racine en panne durable passe");
+  });
+
+  await cas("une connexion qui tombe sans réponse : l'étape rougit et nomme la page", async () => {
+    const site = await fauxSite({ chemin: PAGE, reponses: [COUPEE] });
+    const r = await jouerLEtape(site.adresse);
+    await site.fermer();
+    assert.notEqual(r.code, 0, "une connexion coupée passe");
+    assert.match(r.sortie, new RegExp(`Écran manquant ou en erreur : ${PAGE.replace(".", "\\.")}`), `la page n'est pas nommée :\n${r.sortie.split("\n").slice(-3).join("\n")}`);
   });
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} La vérification des pages servies : ${echecs} échec(s).`);

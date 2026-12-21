@@ -281,7 +281,12 @@ jobs:
           # l'accompagne pour la même raison : il a demandé la copie d'écran
           # SEULE, et une image reçue dans une conversation n'est pas plus
           # attachable qu'un PDF.
+          # `fiche-maladie.css` et `fiche-maladie.js` (septembre 2026) : la base
+          # de toutes les fiches de maladie, liée d'aucun `href` ; absente en
+          # ligne, elle rendrait les planches blanches sans qu'aucune étape le
+          # dise (`TODO.md`, « RESTE À FAIRE, ET C'EST UNE LIGNE »).
           for f in index.html essais.html nav.js arrosage-catalogue.js \
+                   fiche-maladie.css fiche-maladie.js \
                    arrosage-simple.html arrosage-plan.html \
                    arrosage-discuter.html anthracnose-du-platane.pdf \
                    ecran-anthracnose-platane.png images/porte-foret.jpg \
@@ -291,8 +296,11 @@ jobs:
             # 503 puis 200 juste après, et l'étape tombait une fois sur deux en
             # sautant la batterie en ligne. curl ne reprend que l'erreur
             # passagère (délai, 408, 429, 500, 502, 503, 504), jamais un 404.
+            # `|| true` : une connexion qui tombe rend « 000 », et la ligne
+            # suivante nomme la page ; sans lui, `set -e` arrêtait l'étape sans
+            # dire laquelle.
             # Tenu par `scripts/test-pages-servies-reprise.ts`.
-            code=$(curl -sL --retry 3 --retry-delay 3 -o /dev/null -w '%{http_code}' --max-time 20 "$BASE/$f")
+            code=$(curl -sL --retry 3 --retry-delay 3 -o /dev/null -w '%{http_code}' --max-time 20 "$BASE/$f" || true)
             echo "$code  $f"
             [ "$code" = "200" ] || { echo "Écran manquant ou en erreur : $f"; exit 1; }
           done

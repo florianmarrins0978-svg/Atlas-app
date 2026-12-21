@@ -41,7 +41,7 @@
 | à lui | 1. l'essayer sur son iPhone et dire la ligne de mesure (l'image que donne la caméra) ; 2. par « Photo ou fichier », quand le téléphone est sûr : rien, comme aujourd'hui, ou aussi « Le ticket gardé » et ses coins ; ~~A ou B, l'aperçu après le déclic, le sens de « scan automatique »~~ tranchés le 21 décembre : le choix d'abord, le ticket gardé et ses coins après le déclic, ce viseur |
 | à lui, hors planche | scanner un vrai ticket sur `app.cause.fr` : la correction du 16 décembre (`93bc969`, §709) y est servie, pas encore vue chez lui ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
 | au codage, après son choix | retirer les recopies de la planche (`ANALYSE` recopie `DETECTION`, à exporter ; l'aiguillage de `prendre` et `coinsParDefaut` deviennent des fonctions de `nettoyer-photo.ts` ; les gestes des coins redessinés dans `feuilles.js` partent, le viseur appelle la vraie prise) ; la feuille du choix ; « Le ticket gardé » après chaque scan ; le suivi d'une image à l'autre en règle pure de `src/lib/`, éprouvée seule ; le viseur remet sa photo à `usePriseDuTicket` (`AchatsTva.tsx`, `CarteARegarder.tsx`) ; la caméra refusée ouvre la prise d'aujourd'hui ; une suite navigateur avec `--use-file-for-fake-video-capture`, flou compris |
-| trouvé en vérifiant la publication, à trancher par lui | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
+| ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok »), corrigé : `docs/lot-pages-reprise.md`, sur `main` après son contrôle de niveau 2 | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
 | limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
@@ -3476,12 +3476,17 @@ sans rapport, qui répondait 200 trois fois de suite une minute plus tard.
 La publication s'affiche alors en rouge alors que le site est en ligne, et
 les deux étapes suivantes (la racine, les contrôles contre le site en
 ligne) ne se jouent pas. Le message accuse une planche qui va bien.
-**À faire, à part** (outillage, niveau 2, donc sur son « oui ») : redemander
+~~**À faire, à part** (outillage, niveau 2, donc sur son « oui ») : redemander
 deux ou trois fois une adresse qui répond 5xx avant de la dire manquante, et
 garder le refus net sur un 404. **En attendant** : devant une publication
 rouge à cette étape, relire le journal (un 5xx isolé se rejoue avec
 « Re-run failed jobs »), et vérifier l'adresse elle-même avant de conclure
-que la page n'est pas en ligne.
+que la page n'est pas en ligne.~~ **Corrigé le 21 décembre 2026** sur sa
+réponse « 2 ok » (`docs/lot-pages-reprise.md`) : chaque page et la racine se
+redemandent trois fois (`curl --retry 3`), un 404 reste rouge. La batterie
+en ligne qui suit n'a pas cette reprise (« LA BATTERIE EN LIGNE NE REPREND
+PAS UN 503 DE PASSAGE », plus bas) : un rouge de sa part se lit encore dans le
+journal avant de se rejouer.
 
 **ET LE DÉPLOIEMENT, LUI, NE SE RELANCE JAMAIS PAR « Re-run failed jobs »
 (payé le 21 novembre 2026, une demi-heure).** Ce jour-là, à partir de
@@ -8084,7 +8089,29 @@ encore. Le cas rend alors `['fiche-de-securite']`. Défaut du CONTRÔLE, pas du
 produit : attendre `[data-atlas='travaux-a-faire']` avant de mesurer. Hors du
 lot « nom et prénom repris », laissé tel quel.
 
-## LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)
+## ~~LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)~~ CORRIGÉ LE 21 DÉCEMBRE 2026
+
+Sur sa réponse « 2 ok », avec la ligne `fiche-maladie.css fiche-maladie.js`
+plus bas : `docs/lot-pages-reprise.md`. Reste ouvert, la batterie en ligne
+(section suivante).
+
+## ⏳ LA BATTERIE EN LIGNE NE REPREND PAS UN 503 DE PASSAGE (trouvé par la revue, 21 décembre 2026)
+
+`appli/tests/e2e.js`, rejouée contre le site public par la dernière étape de
+`pages.yml`, ouvre ses pages dans Chromium, qui ne redemande rien. Deux de ses
+sept rouges sur `main` en ont la forme, sans erreur de code : le 6 décembre,
+la barre absente de `devis-vocal` (« nav présente », « logo »), le 21 novembre
+une image de `vente/outils` non chargée. Au rythme relevé depuis le 19
+décembre (environ une requête sur cinq cents en 503), elle tomberait à peu
+près une fois sur quatre (estimation : le nombre de ses requêtes n'est pas compté). **Essayé et retiré le 21 décembre** : une route
+Playwright qui redemande chaque requête du site (`context.route`,
+`route.fetch`). Jouée en local, la batterie passe 263 sur 264 au lieu de 264
+sur 264 sur `main` : « la fiche monte moins de 0,3 s après l'appui » (un
+film) rougit. Cause probable : une route coupe le cache HTTP du navigateur et
+fait passer chaque requête par Node, ce qui change les temps mesurés. Une
+reprise qui ne touche pas aux temps reste à trouver ; à lui de dire si elle
+vaut un lot.
+
 
 `pages.yml`, étape « Vérifier que chaque écran est servi ». Elle interroge
 aujourd'hui **plus de cent cinquante adresses à la suite, sans une pause et
@@ -8182,7 +8209,8 @@ se déduit du chemin que la fiche déclare ; et `methodeConfirmation` n'était
 rendu nulle part, ce qui aurait fait disparaître l'exigence de laboratoire du
 chêne.
 
-**RESTE À FAIRE, ET C'EST UNE LIGNE.** Les deux fichiers ne sont liés par
+~~**RESTE À FAIRE, ET C'EST UNE LIGNE.**~~ **Fait le 21 décembre 2026**, dans
+le lot de la reprise des 503 (`docs/lot-pages-reprise.md`). Les deux fichiers ne sont liés par
 aucun `href`, donc la liste que `pages.yml` déduit d'`essais.html` ne les voit
 pas : une base absente en ligne ne casserait aucun contrôle et rendrait toutes
 les planches blanches. Il faut les **nommer dans `pages.yml`**, à côté

@@ -204,7 +204,7 @@ caméra sur le ticket NET : aucun déclic seul, « Plus de lumière », et à la
 | Essayer la planche sur son iPhone, et dire la ligne de mesure | lui |
 | Par « Photo ou fichier », quand le téléphone est sûr : rien, comme aujourd'hui, ou aussi « Le ticket gardé » et ses coins, comme après le scan | lui |
 | Scanner un vrai ticket sur `app.cause.fr` et dire ce qui s'affiche | lui |
-| La vérification en ligne de `pages.yml`, rouge depuis le 19 décembre au soir : une page au hasard répond 503, sans reprise, et la batterie contre le site en ligne est sautée depuis. La planche, elle, est publiée et répond 200 (déploiement réussi). Correction proposée dans `TODO.md` | lui : « oui » ou « non » à la correction |
+| La vérification en ligne de `pages.yml`, rouge depuis le 19 décembre au soir : une page au hasard répond 503, sans reprise, et la batterie contre le site en ligne est sautée depuis. La planche, elle, est publiée et répond 200 (déploiement réussi). Correction proposée dans `TODO.md` | ~~lui : « oui » ou « non » à la correction~~ tranché le 21 décembre (« 2 ok ») : `docs/lot-pages-reprise.md` |
 | Le codage, une fois la planche choisie : le suivi en règle pure de `src/lib/` éprouvée seule, l'aiguillage sorti du crochet dans `nettoyer-photo.ts`, la feuille du choix, le viseur qui remet sa photo à `usePriseDuTicket` (Ma TVA et la carte du Check up), « Le ticket gardé » après chaque scan, la prise d'aujourd'hui si la caméra est refusée, une suite navigateur avec la fausse caméra de Chromium | une session, après son choix |
 
 Tranché par lui le 21 décembre, et retiré de ce tableau : le scan automatique
