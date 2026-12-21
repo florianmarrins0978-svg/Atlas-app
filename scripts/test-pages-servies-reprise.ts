@@ -6,8 +6,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { exigerLesOutils } from "./_outil-requis";
 import { lancerNavigateur } from "./e2e-browser";
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { reprendreDansChaqueContexte } = require("../appli/tests/reprendre-les-pannes.js");
+import { ouvrirLeRelais } from "../appli/tests/relais-qui-reprend.js";
 
 exigerLesOutils("bash", "curl");
 
@@ -33,11 +32,13 @@ exigerLesOutils("bash", "curl");
  *      l'appli », l'étape suivante, passe aussi ;
  *   5. une connexion qui tombe sans réponse : l'étape rougit ET nomme la page
  *      (`set -e` l'arrêtait avant le nom) ;
- *   6. la batterie en ligne (`appli/tests/e2e.js`) ouvre ses pages dans
- *      Chromium, par `reprendreDansChaqueContexte` : `nav.js` puis la page
- *      elle-même en 503 une fois, la page se rouvre et sa barre est là ; sans
- *      la reprise, elle manque (la contre-épreuve se joue à chaque fois) ; un
- *      404 ne se redemande pas.
+ *   6. la batterie en ligne (`appli/tests/e2e.js`) passe par le relais
+ *      (`appli/tests/relais-qui-reprend.js`) : `nav.js` ou la page en 503 une
+ *      fois, ou sa connexion coupée, se redemande et la barre est là ; sans
+ *      le relais, elle manque (la contre-épreuve se joue à chaque fois) ; un
+ *      fichier demandé en plein test se redemande aussi ; un 404 et une panne
+ *      durable passent tels quels ; une redirection du site reste sur le
+ *      relais.
  */
 
 const RACINE = path.join(__dirname, "..");
@@ -83,7 +84,15 @@ async function fauxSite(panne: Panne) {
       else res.writeHead(panne.reponses[n]).end(panne.avecCorps ? `<h1>${panne.reponses[n]}</h1>` : undefined);
       return;
     }
-    const fichier = path.join(APPLI, chemin === "" ? "index.html" : chemin);
+    const demande = path.join(APPLI, chemin);
+    const dossier = demande.startsWith(APPLI) && existsSync(path.join(demande, "index.html"));
+    // Un dossier demandé sans sa barre finale : GitHub Pages renvoie vers lui
+    // par une adresse entière, que le relais doit réécrire.
+    if (dossier && chemin !== "" && !chemin.endsWith("/")) {
+      res.writeHead(301, { location: `http://${req.headers.host}/${chemin}/` }).end();
+      return;
+    }
+    const fichier = dossier ? path.join(demande, "index.html") : demande;
     if (!fichier.startsWith(APPLI) || !existsSync(fichier) || !statSync(fichier).isFile()) {
       res.writeHead(404).end();
       return;
@@ -184,34 +193,51 @@ async function main() {
     assert.match(r.sortie, new RegExp(`Écran manquant ou en erreur : ${PAGE.replace(".", "\\.")}`), `la page n'est pas nommée :\n${r.sortie.split("\n").slice(-3).join("\n")}`);
   });
 
-  await cas("la batterie en ligne : une page ouverte en panne passagère se rouvre, un 404 non", async () => {
-    /** La page `app.html` ouverte comme `e2e.js` l'ouvre, avec ou sans la reprise. */
-    const ouvrir = async (panne: Panne, avecReprise: boolean) => {
+  await cas("la batterie en ligne : le relais redemande un fichier en panne passagère, à l'ouverture comme en plein test ; pas un 404", async () => {
+    /**
+     * `app.html` ouverte comme `e2e.js` l'ouvre, à travers le relais ou non ;
+     * puis `nav.js` demandé une seconde fois par la page, en plein test.
+     */
+    const ouvrir = async (panne: Panne, parLeRelais: boolean) => {
       const site = await fauxSite(panne);
-      const base = site.adresse.replace(/\/$/, "");
+      // Une reprise toutes les cinquante millisecondes : la suite ne mesure
+      // pas l'écart, seulement qu'il y a reprise.
+      const relais = await ouvrirLeRelais(site.adresse, { ecartMs: 50 });
+      const base = parLeRelais ? relais.adresse : site.adresse.replace(/\/$/, "");
       const navigateur = await lancerNavigateur();
       try {
-        if (avecReprise) reprendreDansChaqueContexte(navigateur, base);
         const page = await (await navigateur.newContext()).newPage();
-        const reponse = await page.goto(`${base}/app.html`, { waitUntil: "domcontentloaded" }).catch((e: Error) => e);
-        await page.waitForTimeout(150);
+        const reponse = await page.goto(`${base}/app.html`, { waitUntil: "load" }).catch((e: Error) => e);
         const statut = reponse instanceof Error ? reponse.message.split("\n")[0] : reponse?.status();
-        return { statut, liens: await page.locator(".arborea-appnav .link").count(), demandes: site.demandes };
+        const liens = await page.locator(".arborea-appnav .link").count();
+        const plusTard = statut === 200 ? await page.evaluate((a) => fetch(a, { cache: "no-store" }).then((r) => r.status), `${base}/nav.js`) : null;
+        return { statut, liens, plusTard, demandes: site.demandes, reprises: relais.compte.reprises };
       } finally {
         await navigateur.close();
+        await relais.fermer();
         await site.fermer();
       }
     };
+
     const sans = await ouvrir({ chemin: "nav.js", reponses: [503] }, false);
-    assert.equal(sans.liens, 0, `sans la reprise, la barre est là malgré nav.js en 503 (${sans.liens} liens) : le cas ne mesure rien`);
-    const script = await ouvrir({ chemin: "nav.js", reponses: [503] }, true);
-    assert.equal(script.liens, 5, `nav.js en 503 une fois : la barre a ${script.liens} liens au lieu de 5`);
-    assert.equal(script.demandes.get("nav.js"), 2, "nav.js n'a pas été redemandé une seule fois");
+    assert.equal(sans.liens, 0, `sans le relais, la barre est là malgré nav.js en 503 (${sans.liens} liens) : le cas ne mesure rien`);
+    for (const [nom, panne] of [["en 503", 503], ["coupée", COUPEE]] as const) {
+      const script = await ouvrir({ chemin: "nav.js", reponses: [panne] }, true);
+      assert.equal(script.liens, 5, `nav.js ${nom} une fois : la barre a ${script.liens} liens au lieu de 5`);
+      assert.equal(script.demandes.get("nav.js"), 3, `nav.js ${nom} : ${script.demandes.get("nav.js")} demandes au lieu de 3 (la panne, la reprise, la demande en plein test)`);
+    }
     for (const avecCorps of [true, false]) {
       const page = await ouvrir({ chemin: "app.html", reponses: [503], avecCorps }, true);
-      assert.equal(page.statut, 200, `la page en 503 une fois${avecCorps ? "" : ", sans corps,"} n'a pas été rouverte (${page.statut})`);
-      assert.equal(page.liens, 5, "la page rouverte n'a pas sa barre");
+      assert.equal(page.statut, 200, `la page en 503 une fois${avecCorps ? "" : ", sans corps,"} n'a pas été redemandée (${page.statut})`);
+      assert.equal(page.liens, 5, "la page redemandée n'a pas sa barre");
     }
+
+    const sansEnPleinTest = await ouvrir({ chemin: "nav.js", reponses: [200, 503] }, false);
+    assert.equal(sansEnPleinTest.plusTard, 503, `sans le relais, nav.js en 503 en plein test rend ${sansEnPleinTest.plusTard} : le cas ne mesure rien`);
+    const enPleinTest = await ouvrir({ chemin: "nav.js", reponses: [200, 503] }, true);
+    assert.equal(enPleinTest.plusTard, 200, `nav.js en 503 une fois en plein test rend ${enPleinTest.plusTard}`);
+    assert.equal(enPleinTest.reprises, 1, `${enPleinTest.reprises} reprises au lieu d'une`);
+
     const durable = await ouvrir({ chemin: "app.html", reponses: [503, 503, 503, 503, 503], avecCorps: true }, true);
     assert.equal(durable.statut, 503, "une page en panne durable ne finit pas sur son 503");
     assert.equal(durable.demandes.get("app.html"), 4, "une page en panne durable n'a pas été demandée quatre fois");
@@ -219,6 +245,22 @@ async function main() {
       const absente = await ouvrir({ chemin: "app.html", reponses: [404, 404, 404, 404], avecCorps }, true);
       assert.ok(absente.statut === 404 || String(absente.statut).includes("ERR_HTTP_RESPONSE_CODE_FAILURE"), `une page absente rend ${absente.statut}`);
       assert.equal(absente.demandes.get("app.html"), 1, "une page absente a été redemandée");
+    }
+  });
+
+  await cas("la batterie en ligne : une redirection du site reste sur le relais", async () => {
+    const site = await fauxSite({ chemin: PAGE, reponses: [] });
+    const relais = await ouvrirLeRelais(site.adresse);
+    const navigateur = await lancerNavigateur();
+    try {
+      const page = await (await navigateur.newContext()).newPage();
+      const reponse = await page.goto(`${relais.adresse}/vente`, { waitUntil: "domcontentloaded" });
+      assert.equal(reponse?.status(), 200, `le dossier sans sa barre finale rend ${reponse?.status()}`);
+      assert.equal(page.url(), `${relais.adresse}/vente/`, `la redirection mène hors du relais : ${page.url()}`);
+    } finally {
+      await navigateur.close();
+      await relais.fermer();
+      await site.fermer();
     }
   });
 

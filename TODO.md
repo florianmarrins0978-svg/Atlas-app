@@ -3494,10 +3494,8 @@ rouge à cette étape, relire le journal (un 5xx isolé se rejoue avec
 que la page n'est pas en ligne.~~ **Corrigé le 21 décembre 2026** sur sa
 réponse « 2 ok » (`docs/lot-pages-reprise.md`) : chaque page et la racine se
 redemandent trois fois (`curl --retry 3`), un 404 reste rouge. La batterie
-en ligne qui suit rouvre une page servie en panne passagère, pas une image
-arrivée après l'ouverture ni une page ouverte par un clic (« LA BATTERIE EN
-LIGNE NE REPREND NI UNE IMAGE… », plus bas) : un rouge de cette forme se lit
-encore dans le journal avant de se rejouer.
+en ligne qui suit reçoit la même reprise par un relais local
+(`appli/tests/relais-qui-reprend.js`), qui écrit chaque reprise au journal.
 
 **ET LE DÉPLOIEMENT, LUI, NE SE RELANCE JAMAIS PAR « Re-run failed jobs »
 (payé le 21 novembre 2026, une demi-heure).** Ce jour-là, à partir de
@@ -8104,9 +8102,9 @@ lot « nom et prénom repris », laissé tel quel.
 
 Sur sa réponse « 2 ok », avec la ligne `fiche-maladie.css fiche-maladie.js`
 plus bas : `docs/lot-pages-reprise.md`. La batterie en ligne qui suit
-(`appli/tests/e2e.js`), trouvée par la revue avec le même défaut, rouvre
-depuis, sur son « oui tente la », une page servie en panne passagère ; ce
-qu'elle ne reprend pas : la section suivante.
+(`appli/tests/e2e.js`), trouvée par la revue avec le même défaut, passe
+depuis par un relais local qui redemande de même chaque fichier du site
+(`appli/tests/relais-qui-reprend.js`), à l'ouverture comme en plein test.
 
 `pages.yml`, étape « Vérifier que chaque écran est servi ». Elle interroge
 aujourd'hui **plus de cent cinquante adresses à la suite, sans une pause et
@@ -8129,21 +8127,6 @@ d'une.
 niveau 2, et il avait demandé le soir même de ne lancer aucune batterie. À
 reprendre avec la ligne `fiche-maladie.css fiche-maladie.js` ci-dessus, dans
 le même lot d'outillage.
-
-## ⏳ LA BATTERIE EN LIGNE NE REPREND NI UNE IMAGE ARRIVÉE APRÈS L'OUVERTURE, NI UNE PAGE OUVERTE PAR UN CLIC (21 décembre 2026)
-
-`appli/tests/reprendre-les-pannes.js` rouvre une page quand elle, ou un
-fichier du site reçu pendant son ouverture, répond 408, 429, 500, 502, 503 ou
-504 : le rouge du 6 décembre (la barre de `devis-vocal`, servie par `nav.js`)
-est couvert. Restent sans reprise une image qui arrive après que l'ouverture
-a rendu la main (21 des 26 ouvertures attendent le `DOMContentLoaded`) et
-les trois pages ouvertes par un clic (`e2e.js:174`, `:191`, `:764`) ; le
-rouge du 21 novembre (une image de `vente/outils`, ouverte par un clic) est
-de cette forme. Les reprendre voudrait rejouer le geste du test, pas
-seulement l'ouverture. Une première reprise par une route Playwright a été
-retirée : elle faisait rougir un film (`docs/lot-pages-reprise.md`). À lui de
-dire si ce reste vaut un lot ; en attendant, un rouge de cette forme se lit
-dans le journal avant de se rejouer.
 
 ## ⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026)
 

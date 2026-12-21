@@ -97,9 +97,14 @@
 <td><code>pages.yml:316</code> ; rouge quand la reprise lui est retirée</td>
 </tr>
 <tr>
+<td>Ta règle : corriger tout ce qui touche le lot sans te demander, puis la batterie, puis <code>main</code></td>
+<td>écrite</td>
+<td><code>CLAUDE.md</code> §5, à côté de celle du 19 décembre, et dans la mémoire de Claude Code</td>
+</tr>
+<tr>
 <td>La batterie en ligne qui suit l'étape, de nouveau atteinte (trouvé par la revue)</td>
-<td><strong>corrigée pour l'ouverture d'une page</strong>, sur ton « oui tente la » : une page que le site sert en panne passagère (408, 429, 500, 502, 503, 504), elle ou un fichier du site reçu pendant son ouverture, se rouvre jusqu'à trois fois, trois secondes entre deux. <strong>Pas couvert</strong> : une image qui arrive après l'ouverture, et une page ouverte par un clic (3 endroits). Des deux rouges de cette forme, celui du 6 décembre (la barre de <code>devis-vocal</code>) est couvert, celui du 21 novembre (une image de <code>vente/outils</code>, ouverte par un clic) ne l'est pas</td>
-<td><code>appli/tests/reprendre-les-pannes.js</code> ; <code>appli/tests/e2e.js:60</code> ; cas 7 de la suite, rouge sans la reprise</td>
+<td>corrigée, éprouvée, et jouée contre le vrai site : le navigateur passe par un relais local qui redemande chaque fichier du site en panne passagère (408, 429, 500, 502, 503, 504, connexion coupée), trois fois, trois secondes entre deux, à l'ouverture comme en plein test ; un 404 et une panne durable passent tels quels</td>
+<td><code>appli/tests/relais-qui-reprend.js</code> ; <code>appli/tests/e2e.js:60</code> ; cas 7 et 8 de la suite, rouges sans la reprise et sans la réécriture des redirections</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
@@ -108,6 +113,8 @@
 <blockquote>2 ok pas de batterie</blockquote>
 <p>Puis, à ma réponse « oui » à sa question <em>« t'es en train de me dire qu'il y a un problème que t'as pas réglé ? »</em> (la batterie en ligne) et à ma proposition : <em>« Le test redemande lui-même une page qui revient en erreur, sans toucher au reste. Elle couvrirait les pages, mais pas une image ou un script manquant à l'intérieur d'une page »</em> :</p>
 <blockquote>Oui tente la</blockquote>
+<p>Puis, quand je lui ai dit ce qui restait sans reprise et demandé s'il en voulait un lot :</p>
+<blockquote>Est-ce que tu peux à chaque fois corriger tous les problèmes sans revenir me voir et me demander ça tu veux que je corrige, ça tu veux que je corrige? En fait, corrige tous les problèmes qui sont liés à ce lot pour qu'ensuite on puisse le pousser sur main et jouer la batterie. Que si on va pas jouer la batterie, pousser sur main, ensuite on recorrige les problèmes liés à ce lot. Hop, ensuite on joue la batterie, on pousse sur main. Ah, il y a encore un problème et on recommence. Non, on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main.</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -136,19 +143,24 @@
 <td>2 : <code>ci.yml:273</code> (serveur local, dans une boucle d'attente), <code>deployer-site.yml:114</code> (30 essais)</td>
 </tr>
 <tr>
-<td>ouvertures de page de la batterie en ligne, toutes reprises</td>
-<td><code>grep -c "\.goto(" appli/tests/e2e.js</code> ; leur attente : <code>grep -n "goto(" appli/tests/e2e.js | grep -o "waitUntil: <em>'[a-z]</em>'" | sort | uniq -c</code></td>
-<td>26 : 21 rendent la main au <code>DOMContentLoaded</code> (les scripts et les styles de la page sont reçus, pas forcément ses images), 5 au <code>networkidle</code></td>
+<td>demandes de la batterie au site, pendant et après l'ouverture des pages</td>
+<td>la batterie jouée contre <code>appli/</code> servi en local, avec un compteur posé sur la reprise à l'ouverture (copie jetable dans le bloc-notes de la session, <code>page.on('response')</code>)</td>
+<td>565 : 299 pendant une ouverture, 266 après (95 images, 68 films, 78 scripts, 15 polices, 6 pages ouvertes par un clic, 2 <code>fetch</code>, 2 feuilles de style) : la reprise à l'ouverture en laissait près de la moitié</td>
 </tr>
 <tr>
-<td>contextes de la batterie, chacun reçoit la reprise</td>
-<td><code>grep -c "newContext(" appli/tests/e2e.js</code></td>
-<td>17</td>
+<td>demandes qui passent par le relais</td>
+<td>la dernière ligne de <code>node tests/e2e.js</code> (« relais : N demandes au site »)</td>
+<td>547 en local, 544 contre le vrai site : toutes, <code>B</code> étant l'adresse du relais</td>
 </tr>
 <tr>
-<td>pages ouvertes par un clic, hors de la reprise</td>
-<td><code>grep -n "waitForNavigation\|waitForURL" appli/tests/e2e.js</code></td>
-<td>3 : <code>:174</code>, <code>:191</code>, <code>:764</code> (la page de <code>vente/outils</code> dont une image manquait le 21 novembre)</td>
+<td>adresses du site dans la batterie</td>
+<td><code>grep -c '\${B}' appli/tests/e2e.js</code></td>
+<td>26, toutes sur le relais</td>
+</tr>
+<tr>
+<td>tests de la batterie qui posent leur propre route</td>
+<td><code>grep -n "route((url)" appli/tests/e2e.js</code></td>
+<td>2 : <code>:708</code>, <code>:740</code> ; ils visent un chemin, que le relais garde tel quel</td>
 </tr>
 <tr>
 <td>tests de l'appli joués contre le site en ligne</td>
@@ -181,9 +193,9 @@
 </tr></thead><tbody>
 <tr>
 <td><code>--retry 3 --retry-delay 3</code> sur chaque page (<code>pages.yml:303</code>)</td>
-<td><code>grep -n "curl" .github/workflows/*.yml</code> : la racine (<code>:316</code>) avait le même essai unique, reprise aussi ; les autres appels sont déjà dans une boucle d'attente. Et la batterie en ligne (<code>grep -c "\.goto(" appli/tests/e2e.js</code> : 26, sans reprise), trouvée par la revue : reprise à l'ouverture de chaque page (ligne suivante)</td>
+<td><code>grep -n "curl" .github/workflows/*.yml</code> : la racine (<code>:316</code>) avait le même essai unique, reprise aussi ; les autres appels sont déjà dans une boucle d'attente. Et la batterie en ligne (<code>grep -c "\.goto(" appli/tests/e2e.js</code> : 26, sans reprise), trouvée par la revue : le relais (ligne suivante)</td>
 <td><code>grep -n "name: Vérifier que chaque écran est servi" .github/workflows/pages.yml</code> : 1, l'étape seule ; la batterie en ligne attend sa réussite (l'ordre des étapes)</td>
-<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code> : 7 sur 7 ; rouge sur le 503 passager avant la correction. Chez GitHub : <strong>pas vérifié</strong> (après la poussée sur <code>main</code>)</td>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code> : 8 sur 8 ; rouge sur le 503 passager avant la correction. Chez GitHub : <strong>pas vérifié</strong> (après la poussée sur <code>main</code>)</td>
 </tr>
 <tr>
 <td><code>|| true</code> après le <code>curl</code> de chaque page : une connexion coupée rend « 000 » et la page est nommée</td>
@@ -204,22 +216,28 @@
 <td>la suite, cas 5 ; rouge quand la reprise est retirée (fichier rendu, <code>cmp</code>)</td>
 </tr>
 <tr>
-<td><code>reprendreDansChaqueContexte(browser, B)</code> dans <code>e2e.js:60</code> : chaque contexte ouvert ensuite rouvre ses pages servies en panne passagère ; rien n'est routé, la reprise ne fait qu'écouter les réponses (une route coupait le cache et faisait rougir un film)</td>
-<td><code>grep -n "npm run test\|node tests/" .github/workflows/*.yml</code> : la seule autre suite jouée en ligne n'existe pas, les sept autres tests de l'appli ne voient que le serveur local</td>
-<td><code>grep -rn "reprendre-les-pannes" appli scripts .github</code> : <code>e2e.js:13</code> et la suite neuve ; les deux tests qui posent leur propre route (<code>e2e.js:706</code>, <code>:738</code>) gardent la leur, la reprise n'en pose pas</td>
-<td><code>node tests/e2e.js</code> contre <code>appli/</code> servi en local : 264 sur 264, deux fois (264 sur 264 sur <code>main</code>) ; cas 7 de la suite : 503 une fois sur <code>nav.js</code> (sans corps), sur la page (avec et sans corps), 503 durable (rouge, 4 demandes), 404 (rouge, 1 demande) ; contre le site en ligne chez GitHub : <strong>pas vérifié</strong> (après la poussée sur <code>main</code>)</td>
+<td><code>B</code>, l'adresse que la batterie ouvre, devient celle du relais (<code>e2e.js:60</code>), devant <code>BASE_URL</code></td>
+<td><code>grep -rn "chromium.launch\|lancerNavigateur" appli/tests</code> : les sept autres tests de l'appli ne voient que le serveur local, sans 503</td>
+<td>les 26 adresses <code>${B}</code> ; le premier job de <code>pages.yml</code> joue aussi <code>e2e.js</code>, contre <code>python3 -m http.server</code> : il passe aussi par le relais. Ce qui change pour la page : <code>http://127.0.0.1:&lt;port&gt;/Atlas-app</code> au lieu de <code>https://…github.io/Atlas-app</code>, le même chemin ; 127.0.0.1 reste un contexte sûr (presse-papiers, partage, service)</td>
+<td><code>node tests/e2e.js</code> à travers le relais : 264 sur 264 contre <code>appli/</code> servi en local (264 sur 264 sur <code>main</code>), et 264 sur 264 contre le vrai site, 544 demandes, 0 reprise ce jour-là</td>
 </tr>
 <tr>
-<td><code>page.goto</code> remplacé dans chaque page de la batterie</td>
-<td><code>grep -n "\.status()\|on('response'\|waitForResponse" appli/tests/e2e.js</code> : aucun test ne lit le code d'une réponse ni n'écoute les réponses, aucun n'attend d'erreur d'une ouverture</td>
-<td>les 26 <code>goto</code> de <code>e2e.js</code> ; aucun autre fichier ne passe par <code>reprendreDansChaqueContexte</code></td>
-<td>la même batterie, 264 sur 264 deux fois ; une erreur d'ouverture sans panne passagère remonte telle quelle (cas 404 sans corps : <code>ERR_HTTP_RESPONSE_CODE_FAILURE</code>, une demande)</td>
+<td>Le relais redemande, réécrit les redirections, transmet les en-têtes sauf ceux de la connexion, et rend le corps décodé par <code>fetch</code> sans son encodage ni sa longueur d'origine</td>
+<td><code>curl --retry</code> dans <code>pages.yml</code> (les mêmes codes, les mêmes trois reprises de trois secondes) ; aucun autre relais dans <code>appli/tests</code> (<code>grep -rln "createServer" appli/tests</code> : 1, lui)</td>
+<td><code>grep -rn "relais-qui-reprend" appli scripts .github</code> : <code>e2e.js:13</code> et la suite</td>
+<td>cas 7 : 503 et connexion coupée sur <code>nav.js</code> à l'ouverture, 503 sur la page avec et sans corps, <code>nav.js</code> en 503 en plein test, panne durable (4 demandes), 404 (1 demande) ; cas 8 : la redirection d'un dossier reste sur le relais ; le corps compressé : <strong>joué contre le vrai site seulement</strong> (GitHub sert en gzip, le faux site n'encode pas)</td>
+</tr>
+<tr>
+<td>Le faux site de la suite renvoie un dossier sans barre finale vers lui-même, comme GitHub Pages</td>
+<td>sans objet</td>
+<td>les cas 1 à 6 (l'étape suit les redirections, <code>curl -sL</code>)</td>
+<td>la suite entière, 8 sur 8</td>
 </tr>
 <tr>
 <td>La suite neuve lit <code>pages.yml</code> par le nom de ses étapes, et déclare <code>bash</code> et <code>curl</code></td>
 <td><code>grep -rln "Vérifier que chaque écran est servi" scripts</code> : 1, la suite</td>
 <td><code>scripts/run-all-tests.ts</code>, qui découvre tout <code>test-*.ts</code> ; <code>test-outil-requis.ts</code>, qui exige qu'un outil déclaré soit appelé (trouvé par la revue : il rougissait)</td>
-<td>jouée seule, 7 sur 7 ; <code>npx tsx scripts/test-outil-requis.ts</code> : vert ; sur un poste sans <code>bash</code> ni <code>curl</code>, elle se dit « non mesurable », jamais verte</td>
+<td>jouée seule, 8 sur 8 ; <code>npx tsx scripts/test-outil-requis.ts</code> : vert ; sur un poste sans <code>bash</code> ni <code>curl</code>, elle se dit « non mesurable », jamais verte</td>
 </tr>
 <tr>
 <td><code>pages.yml</code> relu par d'autres contrôles</td>
@@ -230,18 +248,20 @@
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Rien, et c'est voulu : l'étape n'avait pas de pansement à retirer, elle manquait d'une reprise que le protocole prévoit (un 503 dit « réessayez », RFC 9110 §15.6.4). Aucune liste d'exceptions ni de pages tolérées n'a été ajoutée.</p>
+<p>Sur <code>main</code>, rien, et c'est voulu : l'étape n'avait pas de pansement à retirer, elle manquait d'une reprise que le protocole prévoit (un 503 dit « réessayez », RFC 9110 §15.6.4). Aucune liste d'exceptions ni de pages tolérées n'a été ajoutée.</p>
+<p>Dans le lot, avant <code>main</code> : la reprise à l'ouverture (<code>appli/tests/reprendre-les-pannes.js</code>), son câblage dans <code>e2e.js</code>, et la ligne <code>eslint-disable</code> qui la chargeait dans la suite, remplacés par le relais ; le README des tests disait encore « PASS: 52 » (264 aujourd'hui), devenu « PASS: N ».</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Trois reprises de trois secondes</strong>, la proposition qu'il a acceptée. Le 503 relevé répondait 200 juste après ; au pire, une page en panne durable coûte neuf secondes de plus avant le rouge.</li>
 <li><strong>La racine reprise aussi</strong> : la même question à la même adresse, l'étape suivante de la même vérification.</li>
-<li><strong>La batterie en ligne : une première reprise retirée, une seconde gardée.</strong> La première, une route Playwright qui redemande chaque requête du site, posée sur chaque contexte. Jouée en local contre <code>appli/</code> servi par <code>python3 -m http.server</code> (le premier job de <code>pages.yml</code>) : 263 sur 264, le film « la fiche monte moins de 0,3 s après l'appui » rouge (son contexte, <code>e2e.js:946</code>, ne posait aucune route) ; la même batterie sur <code>main</code> : 264 sur 264. Cause probable : une route coupe le cache HTTP du navigateur et fait passer chaque requête par Node. Retirée. La seconde, sur ton « oui tente la » : la batterie rouvre elle-même une page qui revient en panne passagère, en écoutant les réponses, sans route. Elle reprend aussi un fichier du site reçu pendant l'ouverture (la barre du 6 décembre venait de <code>nav.js</code>), plus que ce que je t'avais annoncé. Elle ne reprend pas une image qui arrive après l'ouverture, ni une page ouverte par un clic : les suivre voudrait rejouer le geste du test, plus seulement l'ouverture.</li>
-<li><strong>Une page d'erreur vide.</strong> Chromium refuse d'ouvrir une réponse 503 sans corps (<code>ERR_HTTP_RESPONSE_CODE_FAILURE</code>) : la reprise garde l'erreur et rouvre, seulement si une panne passagère a été vue ; toute autre erreur remonte telle quelle.</li>
+<li><strong>La batterie en ligne : deux reprises essayées et retirées, puis le relais.</strong> La première, une route Playwright qui redemande chaque requête du site, posée sur chaque contexte. Jouée en local contre <code>appli/</code> servi par <code>python3 -m http.server</code> (le premier job de <code>pages.yml</code>) : 263 sur 264, le film « la fiche monte moins de 0,3 s après l'appui » rouge (son contexte ne posait aucune route) ; la même batterie sur <code>main</code> : 264 sur 264. Cause probable : une route coupe le cache HTTP du navigateur et lit chaque réponse en entier dans Node. Retirée. La deuxième, sur ton « oui tente la » : rouvrir une page qui revient en panne passagère pendant son ouverture. 264 sur 264, mais comptée : elle ne voyait que 299 des 565 demandes ; les images, les films et les scripts demandés en plein test restaient sans reprise, et c'était la forme du rouge du 21 novembre. Retirée, sur ta règle : « corrige tous les problèmes qui sont liés à ce lot ». Le relais : un petit serveur local par lequel passe le navigateur, qui redemande comme curl. Il ne touche pas au cache (les en-têtes passent) ni aux temps (le corps passe au fil de l'eau), et voit chaque demande.</li>
+<li><strong>La redirection d'un dossier</strong> (<code>/vente</code> vers <code>/vente/</code>) : GitHub Pages répond par une adresse entière, qui menait le navigateur hors du relais ; le relais la réécrit vers lui. Le faux site de la suite fait de même pour l'éprouver.</li>
+<li><strong>Le corps compressé</strong> : <code>fetch</code> décode ce que GitHub envoie en gzip ; le relais rend le corps décodé sans <code>content-encoding</code> ni <code>content-length</code>, qui ne le décrivent plus.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Jouée une fois (le skill <code>revue-des-oublis</code>, sur le dossier du lot), le lot commité, la demande et les inventaires écrits. Sept trouvailles, relues dans le code : cinq corrigées, une corrigée en partie après une première tentative retirée (la quatrième), une écartée avec sa raison.</p>
+<p>Jouée une fois (le skill <code>revue-des-oublis</code>, sur le dossier du lot), le lot commité, la demande et les inventaires écrits. Sept trouvailles, relues dans le code : six corrigées (la quatrième après deux tentatives retirées), une écartée avec sa raison.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
@@ -265,7 +285,7 @@
 <tr>
 <td><code>grep -c '\.goto(' appli/tests/e2e.js</code></td>
 <td>4. la batterie en ligne ouvre 26 pages sans reprise : le même défaut, l'étape suivante</td>
-<td>vrai, et appuyé par le journal : deux de ses sept rouges ont la forme d'un 503. Une route essayée, puis retirée (263 sur 264 contre 264 sur 264, ci-dessus) ; puis, sur son « oui tente la », chaque page rouverte en écoutant les réponses (<code>appli/tests/reprendre-les-pannes.js</code>) : 264 sur 264 deux fois, cas 7 de la suite. Reste hors reprise une image arrivée après l'ouverture et une page ouverte par un clic, dit dans <code>TODO.md</code></td>
+<td>vrai, et appuyé par le journal : deux de ses sept rouges ont la forme d'un 503. Une route essayée, puis retirée (263 sur 264) ; une page rouverte à l'ouverture, retirée (299 demandes sur 565 couvertes) ; puis le relais (<code>appli/tests/relais-qui-reprend.js</code>) : 264 sur 264 en local et contre le vrai site, cas 7 et 8 de la suite</td>
 </tr>
 <tr>
 <td>six commandes du document rejouées, dont <code>grep -n "curl" .github/workflows/pages.yml | wc -l</code></td>
@@ -300,15 +320,19 @@
 </tr>
 <tr>
 <td>la même, après les corrections de la revue</td>
-<td>6 sur 6 ; puis 7 sur 7 avec le cas du navigateur</td>
-</tr>
-<tr>
-<td>la même, <code>REPRISES = 0</code> dans <code>reprendre-les-pannes.js</code></td>
-<td>1 rouge, le cas 7 : « nav.js en 503 une fois : la barre a 0 liens au lieu de 5 » ; fichier rendu (<code>cmp</code>)</td>
+<td>6 sur 6 ; puis 8 sur 8 avec les cas du relais</td>
 </tr>
 <tr>
 <td>la même, sans <code>|| true</code></td>
 <td>1 rouge, le cas 6 : « la page n'est pas nommée » ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la même, <code>REPRISES = 0</code> dans <code>relais-qui-reprend.js</code></td>
+<td>1 rouge, le cas 7 : « nav.js en 503 une fois : la barre a 0 liens au lieu de 5 » ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la même, le relais sans la réécriture de <code>location</code></td>
+<td>1 rouge, le cas 8 : « la redirection mène hors du relais : http://127.0.0.1:45591/vente/ » ; fichier rendu (<code>cmp</code>)</td>
 </tr>
 <tr>
 <td><code>npx tsx scripts/test-outil-requis.ts</code></td>
@@ -319,16 +343,24 @@
 <td>263 sur 264, puis 264 sur 264 : la route retirée</td>
 </tr>
 <tr>
-<td>la même, avec la reprise qui rouvre la page</td>
-<td>264 sur 264, deux fois</td>
+<td>la même, avec la page rouverte à l'ouverture</td>
+<td>264 sur 264, deux fois ; 299 demandes couvertes sur 565</td>
 </tr>
 <tr>
-<td>la même, la reprise retirée de la racine</td>
+<td>la même, à travers le relais</td>
+<td>264 sur 264 ; « relais : 547 demandes au site, 0 reprises »</td>
+</tr>
+<tr>
+<td>la batterie contre le vrai site (<code>BASE_URL=https://florianmarrins0978-svg.github.io/Atlas-app</code>), à travers le relais</td>
+<td>264 sur 264 ; « relais : 544 demandes au site, 0 reprises »</td>
+</tr>
+<tr>
+<td><code>test-pages-servies-reprise.ts</code>, la reprise retirée de la racine</td>
 <td>1 rouge, le cas 5 ; fichier rendu à l'identique (<code>cmp</code>)</td>
 </tr>
 <tr>
 <td>gardes : <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-outil-requis</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-scripts-entree-non-importes</code>, <code>garde-doublons.mjs</code>, <code>npx tsc --noEmit</code></td>
-<td>tous verts, rejoués avec la seconde reprise</td>
+<td>tous verts, rejoués avec le relais</td>
 </tr>
 <tr>
 <td><code>npm run verifier:avant-fusion</code> (niveau 2)</td>
@@ -348,20 +380,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Le contrôle de niveau 2 (<code>verifier:avant-fusion</code>, les suites du dépôt), sans lequel le garde-fou refuse <code>main</code></td>
-<td>lui : « oui » ou « non »</td>
-</tr>
-<tr>
-<td>Voir la vérification verte chez GitHub à la publication suivante</td>
+<td>Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante, et une reprise du relais dans un journal le jour où GitHub rend un 503</td>
 <td>la session, une fois sur <code>main</code></td>
-</tr>
-<tr>
-<td>Voir la batterie en ligne reprendre un vrai 503 chez GitHub : il n'arrive qu'au hasard</td>
-<td>la session, en lisant les journaux des publications suivantes (« reprise 1 de l'ouverture »)</td>
-</tr>
-<tr>
-<td>Une image arrivée après l'ouverture, une page ouverte par un clic (3 endroits) : sans reprise</td>
-<td>lui, s'il veut un lot de plus ; sinon un rouge de cette forme se lit dans le journal avant de se rejouer</td>
 </tr>
 </tbody></table></div>
 </main>
