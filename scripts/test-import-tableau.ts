@@ -3,11 +3,13 @@ import {
   CHAMPS_DU_TABLEAU,
   cleDeLaPiece,
   compteDesClients,
+  correctionRecue,
   entetePuisLignes,
   formatDuTableau,
   reglagesDesDecisions,
   grouperParClient,
   jourDuTableau,
+  lignesCorrigees,
   lignesPourLeClient,
   lireCsv,
   lireLignes,
@@ -17,6 +19,7 @@ import {
   ordreDesDates,
   planDeRangement,
   reconnaitreColonnes,
+  sansLesRetirees,
   type ClientConnu,
   type LigneLue,
 } from "../src/lib/import-tableau";
@@ -302,7 +305,7 @@ cas("un nom tapé range sa pièce ; s'il est celui d'un client du tableau, elle 
   const lignes = lire().lignes;
   const { groupes, sansNom } = grouperParClient(lignes, [], {});
   const choix = Object.fromEntries(groupes.filter((g) => g.conflit).map((g) => [g.cle, 0]));
-  const p = planDeRangement(lignes, [], choix, { [sansNom[0].rang]: "mme lenoir" });
+  const p = planDeRangement(lignes, [], choix, { [sansNom[0].rang]: { nom: "mme lenoir" } });
   assert.ok(p.ok);
   if (!p.ok) return;
   assert.equal(p.sansNom, 0);
@@ -451,6 +454,63 @@ cas("depuis sa fiche sans adresse : une seule adresse lue la complète ; deux re
   assert.equal(deux.clients[0].existant, sansAdresse.id, "deux adresses font naître deux fiches");
   assert.deepEqual(ceQuiChange(sansAdresse, deux.clients[0]), {}, "Atlas choisirait seul laquelle est la sienne");
   assert.deepEqual(chantiersParRang(deux.clients[0].pieces), { 1: "4 rue des Tilleuls, 44120 Vertou", 2: "9 rue Haute, 44000 Nantes" });
+});
+
+// ── Ce qu'il corrige avant de ranger — ses réponses du 21 décembre 2026 ─────
+// *« 1 oui, 2 oui »*, puis *« il faut pouvoir modifier toutes les infos nom
+// adresse num »* (planche `appli/soignee/corriger-un-import.html`).
+
+cas("une correction venue de l'écran : des textes ou rien, « retirée » vraie ou rien", () => {
+  for (const brut of [null, "M. Bernard", 3, {}, { retiree: false }, { retiree: "oui" }, { nom: 3 }]) {
+    assert.equal(correctionRecue(brut), null, `${JSON.stringify(brut)} corrige quelque chose`);
+  }
+  assert.deepEqual(correctionRecue({ retiree: true, nom: "M. A", adresse: "", telephone: "06", pirate: "x" }), { retiree: true, nom: "M. A", adresse: "", telephone: "06" });
+});
+
+cas("une ligne corrigée : le nom, l'adresse et le numéro remplacent la lecture ; vides, ils l'effacent ; absents, elle reste", () => {
+  const lues = [piece(1, "M. Bernrd", "1 rue A, 44000 Nantes", "06 00 00 00 01"), piece(2, "Mme Lenoir", "2 rue B, 44000 Nantes", "06 00 00 00 02")];
+  const [une, deux] = lignesCorrigees(lues, { 1: { nom: "  M.   Bernard ", adresse: "", telephone: "07 11 22 33 44" } });
+  assert.deepEqual([une.nom, une.adresse, une.telephone], ["M. Bernard", null, "07 11 22 33 44"]);
+  assert.equal(deux, lues[1], "une ligne qu'il n'a pas touchée a changé");
+  assert.equal(lignesCorrigees([piece(1, "M. A", null)], { 1: { nom: "x".repeat(200) } })[0].nom!.length, 120, "un nom tapé n'est pas borné comme un nom lu");
+});
+
+cas("un nom illisible reste à part : celui qu'il tape ne fait pas de groupe", () => {
+  const [l] = lignesCorrigees([piece(1, null, "9 rue de la Gare, 44230 Saint-Sébastien-sur-Loire")], { 1: { nom: "M. Tapé", adresse: "3 rue C, 44000 Nantes" } });
+  assert.equal(l.nom, null);
+  const p = planDeRangement([piece(1, null, "9 rue de la Gare, 44230 Saint-Sébastien-sur-Loire")], [], {}, { 1: { nom: "M. Tapé", adresse: "3 rue C, 44000 Nantes" } });
+  assert.ok(p.ok);
+  assert.deepEqual(p.clients.map((c) => [c.nom, c.adresse]), [["M. Tapé", "3 rue C, 44000 Nantes"]], "l'adresse corrigée d'une pièce sans nom n'est pas celle de sa fiche");
+});
+
+cas("une pièce retirée ne se range pas, et sa question part avec elle", () => {
+  const lues = [piece(1, "M. Bernard", "9 rue Haute, 44000 Nantes", BERNARD.telephone), piece(2, "Mme Lenoir", "14 rue Paul Bert, 44100 Nantes")];
+  assert.equal(planDeRangement(lues, [BERNARD], {}, {}).ok, false, "l'essai ne prouverait rien : Bernard n'attend pas sa réponse");
+  const p = planDeRangement(lues, [BERNARD], {}, { 1: { retiree: true } });
+  assert.ok(p.ok, "la question d'une pièce retirée attend encore");
+  assert.deepEqual(p.clients.map((c) => [c.nom, c.pieces.map((x) => x.rang)]), [["Mme Lenoir", [2]]]);
+  assert.deepEqual(sansLesRetirees(lues, { 1: { retiree: true }, 2: { nom: "x" } }).map((l) => l.rang), [2]);
+});
+
+cas("un nom corrigé rejoint le client du même nom dans l'import", () => {
+  const p = planDeRangement([piece(1, "M. Bernrd", "1 rue A, 44000 Nantes"), piece(2, "M. Bernard", "1 rue A, 44000 Nantes")], [], {}, { 1: { nom: "M. Bernard" } });
+  assert.ok(p.ok);
+  assert.deepEqual(p.clients.map((c) => [c.nom, c.pieces.length]), [["M. Bernard", 2]], "deux fiches pour un même nom corrigé");
+});
+
+cas("un numéro corrigé change la fiche retrouvée : même nom, autre numéro, c'est quelqu'un d'autre", () => {
+  const lue = [piece(1, "M. Bernard", "21 quai de la Fosse, 44000 Nantes", BERNARD.telephone)];
+  const avant = planDeRangement(lue, [BERNARD], {}, {});
+  assert.ok(avant.ok && avant.clients[0].existant === BERNARD.id, "l'essai ne prouverait rien : la fiche n'est pas retrouvée avant");
+  const apres = planDeRangement(lue, [BERNARD], {}, { 1: { telephone: "07 00 00 00 00" } });
+  assert.ok(apres.ok);
+  assert.deepEqual([apres.clients[0].existant, apres.clients[0].telephone], [null, "07 00 00 00 00"]);
+});
+
+cas("une adresse corrigée devient celle de la nouvelle fiche, et n'est pas un chantier", () => {
+  const p = planDeRangement([piece(1, "M. Neuf", "1 rue A, 44000 Nantes")], [], {}, { 1: { adresse: "2 rue B, 44000 Nantes" } });
+  assert.ok(p.ok);
+  assert.deepEqual([p.clients[0].adresse, p.clients[0].pieces[0].chantier], ["2 rue B, 44000 Nantes", null]);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Importer un tableau — ${echecs} échec(s).`);

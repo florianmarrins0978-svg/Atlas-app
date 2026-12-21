@@ -342,6 +342,10 @@ const factureImportee = suppressionDeLaPiece("/api/pieces-importees/facture/x/pd
 dire(factureImportee?.libelle === "Supprimer cette facture" && /Mon année/.test(factureImportee.phrase), "une facture importée se supprime, et la feuille dit qu'elle quitte Mon année");
 const devisImporte = suppressionDeLaPiece("/api/pieces-importees/devis/x/pdf", true);
 dire(devisImporte?.libelle === "Supprimer ce devis" && !/Mon année/.test(devisImporte.phrase), "un devis importé se supprime, sans parler de Mon année");
+dire(
+  /avec sa fiche.*Mon année/.test(factureImportee?.avecLaFiche ?? "") && /avec sa fiche/.test(devisImporte?.avecLaFiche ?? "") && !/Mon année/.test(devisImporte?.avecLaFiche ?? ""),
+  "seule sur sa fiche, la pièce dit qu'elle part avec elle (« Supprimer aussi », 21 décembre 2026)"
+);
 dire(suppressionDeLaPiece("/api/pieces-importees/facture/x/pdf", false) === null, "un employé ne supprime pas une pièce importée");
 for (const emise of ["/api/factures/z/pdf", "/api/devis/z/pdf", "/api/avoirs/z/pdf", "/f/jeton"]) {
   dire(suppressionDeLaPiece(emise, true) === null, `ce que Cause a émis ne se supprime pas d'un dossier (${emise})`);

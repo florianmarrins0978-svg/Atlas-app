@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import BoutonSupprimer from "@/components/atlas/BoutonSupprimer";
 import FeuilleSuppressionClients from "@/components/atlas/FeuilleSuppressionClients";
@@ -59,6 +60,8 @@ import { supprimerPieceImporteeAction } from "../importer/actions";
  * entreprise, il s'est trompé, il peut pas la supprimer. »* Le bouton de
  * « Supprimer ce client », sous les gestes de la feuille, et la même feuille
  * pour confirmer ; qui le voit et ce qu'elle dit : `suppressionDeLaPiece`.
+ * Seule sur sa fiche, elle peut l'emporter : *« rajouter un bouton cliquable
+ * supprimer le client en même temps »* (`seuleDeLaFiche`, décochée).
  */
 
 export default function PieceDuDossier({
@@ -66,6 +69,7 @@ export default function PieceDuDossier({
   premiere = false,
   enRecherche = false,
   patron,
+  seuleDeLaFiche = null,
 }: {
   piece: PieceDuClient;
   /** La première pièce du registre : pas de filet, les onglets en ont déjà un. */
@@ -74,8 +78,15 @@ export default function PieceDuDossier({
   enRecherche?: boolean;
   /** Le patron : ses pièces importées se suppriment (`import/garde.ts`). */
   patron: boolean;
+  /**
+   * Le nom de sa fiche, quand cette pièce est tout ce qu'elle porte
+   * (`seulePieceDuClient`) : la fiche peut partir avec elle.
+   */
+  seuleDeLaFiche?: string | null;
 }) {
+  const router = useRouter();
   const [feuilleOuverte, setFeuilleOuverte] = useState(false);
+  const [aussiLaFiche, setAussiLaFiche] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -87,16 +98,21 @@ export default function PieceDuDossier({
   function demanderLaSuppression() {
     setFeuilleOuverte(false);
     setRefus(null);
+    setAussiLaFiche(false);
     setConfirmation(true);
   }
 
   function supprimer() {
     setRefus(null);
+    const avecLaFiche = aussiLaFiche && seuleDeLaFiche !== null;
     demarrer(async () => {
-      const issue = await supprimerPieceImporteeAction(piece.id);
+      const issue = await supprimerPieceImporteeAction(piece.id, avecLaFiche);
+      if (!issue.ok) setRefus(issue.raison);
+      // Sa fiche partie, il n'y a plus rien ici : Vos clients, comme après
+      // « Supprimer ce client » (`SupprimerCeClient`).
+      else if (avecLaFiche) router.replace("/clients");
       // Réussie, la fiche se redessine sans la pièce (`declarerLEcriture`).
-      if (issue.ok) setConfirmation(false);
-      else setRefus(issue.raison);
+      else setConfirmation(false);
     });
   }
 
@@ -348,10 +364,11 @@ export default function PieceDuDossier({
           noms={null}
           documents={0}
           conserve={[]}
-          phrase={suppression.phrase}
+          phrase={aussiLaFiche && seuleDeLaFiche !== null ? suppression.avecLaFiche : suppression.phrase}
           // Sans document, la case de la sauvegarde ne se dessine pas.
           sauvegarde={false}
           basculerSauvegarde={() => {}}
+          aussi={seuleDeLaFiche === null ? null : { libelle: `Supprimer aussi ${seuleDeLaFiche}`, cochee: aussiLaFiche, basculer: () => setAussiLaFiche((x) => !x) }}
           refus={refus}
           enCours={enCours}
           libelleConfirmer="Supprimer"

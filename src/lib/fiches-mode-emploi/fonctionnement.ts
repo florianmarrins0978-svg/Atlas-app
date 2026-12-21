@@ -300,6 +300,28 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "clients-corriger-import",
+    ecran: "Vos clients",
+    ou: "« Chantiers », « Vos clients », puis « Importer devis / facture »",
+    intitule: "Corriger ce que l'import a lu avant de ranger : une pièce qui n'est pas à vous, un nom, une adresse, un numéro",
+    motsCles: ["importer", "import", "corriger", "modifier", "changer", "nom", "adresse", "telephone", "numero", "retirer", "enlever", "erreur", "lu", "mal"],
+    // Ses réponses du 21 décembre 2026 : « 1 oui, 2 oui », puis « il faut
+    // pouvoir modifier toute les infos nom adresse num ».
+    geste:
+      "Sous « Par client », la croix devant une pièce la retire, et « Remettre » la rend. Le crayon au bout d'un nom " +
+      "ouvre son nom, son adresse et son numéro : corrigez, puis « Valider ». Un nom tapé propose vos clients ; en " +
+      "toucher un range ses pièces sur sa fiche. « Ranger » ne range que ce qui reste : une pièce retirée est effacée.",
+    reserve:
+      "Réservé au patron. L'e-mail ne se lit pas à l'import : il s'ajoute sur la fiche, par « Modifier ses coordonnées ». " +
+      "Un nom écrit à deux adresses garde sa question : le crayon y change le nom et le numéro.",
+    source: "src/app/clients/importer/ImporterTableau.tsx",
+    preuves: ['data-atlas="retirer-piece"', 'data-atlas="changer-client"', "Remettre", "Valider"],
+    ailleurs: [
+      { source: "src/lib/import-tableau.ts", preuves: ["export function lignesCorrigees"] },
+      { source: "src/server/repositories/pieces-importees.ts", preuves: ["Une pièce retirée a changé pendant le rangement."] },
+    ],
+  },
+  {
     id: "ia-se-trompe",
     ecran: "Cause IA",
     ou: "« Réglages » dans la barre du bas, puis Cause IA",

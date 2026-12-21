@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { initialesDuClient } from "@/lib/ligne-du-client";
+import { clientsProposes } from "@/lib/rapprochement-client";
+import IconeTrait from "@/components/atlas/IconeTrait";
+import ChampAdresse from "@/components/atlas/ChampAdresse";
 import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import CocheRonde from "@/components/atlas/reglages/CocheRonde";
@@ -11,8 +14,10 @@ import { nombreAccorde } from "@/lib/accord";
 import {
   CHAMPS_DU_TABLEAU,
   chantierDeLaLigne,
+  cleDuGroupe,
   compteDesClients,
   grouperParClient,
+  lignesCorrigees,
   lignesPourLeClient,
   jourDuTableau,
   lireLignes,
@@ -20,9 +25,11 @@ import {
   planDeRangement,
   reconnaitreColonnes,
   reglagesDesDecisions,
+  sansLesRetirees,
   type ChampDuTableau,
   type ChoixAdresse,
   type ClientConnu,
+  type CorrectionDeLigne,
   type Groupe,
   type LigneLue,
   type Lecture,
@@ -53,6 +60,12 @@ import { rangerLesPdfAction } from "./actions";
  * ils deviennent des lignes (`lignesDesPdf`) et passent par la même règle. Ils
  * n'ont pas de colonnes à vérifier ; un PDF dont on ne sait pas s'il est un
  * devis ou une facture attend sa réponse, un nom illisible se tape.
+ *
+ * **Ce qui a été lu se corrige avant de ranger** (ses réponses du
+ * 21 décembre 2026, planche `appli/soignee/corriger-un-import.html`) : une
+ * croix devant une pièce la retire (la facture d'une autre entreprise), un
+ * crayon change le nom, l'adresse et le téléphone d'un client. Une seule
+ * règle (`lignesCorrigees`), que le serveur rejoue avant de ranger.
  */
 
 /** Combien de clients sans question se montrent : au-delà, une phrase les compte. */
@@ -94,7 +107,7 @@ export default function ImporterTableau({
   const [genreFixe, setGenreFixe] = useState<"devis" | "facture" | null>(null);
   const [ordreDate, setOrdreDate] = useState<OrdreDate | null>(null);
   const [choix, setChoix] = useState<Record<string, ChoixAdresse>>({});
-  const [tapes, setTapes] = useState<Record<number, string>>({});
+  const [corrections, setCorrections] = useState<Record<number, CorrectionDeLigne>>({});
   const [genres, setGenres] = useState<Record<string, "devis" | "facture">>({});
   const [envoi, setEnvoi] = useState<{ quoi: "pret" } | { quoi: "en-cours" } | { quoi: "refus"; raison: string }>({ quoi: "pret" });
 
@@ -114,13 +127,42 @@ export default function ImporterTableau({
     }
     return decision.ok && "reglages" in decision ? lireLignes(grille, decision.reglages) : null;
   }, [pdf, grille, decision]);
-  const { groupes, sansNom } = useMemo(
-    () => (lecture ? grouperParClient(lecture.lignes, connus, choix) : { groupes: [] as Groupe[], sansNom: [] as LigneLue[] }),
-    [lecture, connus, choix]
-  );
-  const plan = useMemo(() => (lecture ? planDeRangement(lecture.lignes, connus, choix, tapes) : null), [lecture, connus, choix, tapes]);
+  const corrigees = useMemo(() => (lecture ? lignesCorrigees(lecture.lignes, corrections) : []), [lecture, corrections]);
+  const restantes = useMemo(() => sansLesRetirees(corrigees, corrections), [corrigees, corrections]);
+  // Ce qui se range, et ses questions : les pièces qu'il n'a pas retirées.
+  const { groupes, sansNom } = useMemo(() => grouperParClient(restantes, connus, choix), [restantes, connus, choix]);
+  // Ce qui se montre : toutes les pièces, à leur place. Retirée, une pièce reste
+  // barrée là où elle était : la liste ne bouge pas sous son doigt.
+  const affichage = useMemo(() => grouperParClient(corrigees, connus, choix), [corrigees, connus, choix]);
+  const plan = useMemo(() => (lecture ? planDeRangement(lecture.lignes, connus, choix, corrections) : null), [lecture, connus, choix, corrections]);
   const compte = compteDesClients(groupes);
-  const sansNomRestant = sansNom.filter((l) => !(tapes[l.rang] ?? "").trim()).length;
+  const sansNomRestant = sansNom.filter((l) => !(corrections[l.rang]?.nom ?? "").trim()).length;
+  const factures = restantes.filter((l) => l.genre === "facture").length;
+  const retiree = (rang: number) => corrections[rang]?.retiree === true;
+  const corriger = (rangs: readonly number[], c: CorrectionDeLigne) => {
+    // « Laquelle est la sienne » désigne une adresse par sa place dans la liste
+    // du client : quand ses pièces, son nom ou son numéro changent, la liste et
+    // la fiche retrouvée changent, et sa réponse ne vaut plus (comme quand une
+    // colonne change). Un nom tapé sous « Sans nom » ne rejoint aucun client.
+    const cles = new Set(corrigees.flatMap((l) => (l.nom !== null && rangs.includes(l.rang) ? [cleDuGroupe(l.nom)] : [])));
+    if (c.nom !== undefined && cles.size > 0) cles.add(cleDuGroupe(c.nom));
+    if (cles.size > 0) setChoix((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !cles.has(k))));
+    setCorrections((x) => {
+      const y = { ...x };
+      for (const r of rangs) y[r] = { ...y[r], ...c };
+      return y;
+    });
+  };
+  // Un PDF retiré part au rangement, même s'il n'attendait que sa réponse
+  // « devis ou facture ».
+  const rangDuPdf = useMemo(() => new Map([...(pdf?.idDuRang ?? [])].map(([rang, id]) => [id, rang])), [pdf]);
+  const pdfRetires = [...rangDuPdf.values()].filter(retiree).length;
+  // Chaque PDF a son rang (`lignesDesPdf`), celui qui attend sa réponse aussi.
+  const aDire = useMemo(() => (pdf?.sansGenre ?? []).flatMap((p) => {
+    const rang = rangDuPdf.get(p.id);
+    return rang === undefined ? [] : [{ p, rang }];
+  }), [pdf, rangDuPdf]);
+  const genresADire = aDire.filter((x) => !retiree(x.rang)).length;
 
   // La colonne Date retenue, et ce qu'elle porte : de quoi poser la question
   // « 3 avril ou 4 mars ? » sur SA première date ambiguë.
@@ -132,24 +174,28 @@ export default function ImporterTableau({
   const montrerColonnes = lot.quoi === "tableau" && (reconnaissance.hesite.length > 0 || datesDouteuses);
 
   const aRanger = plan?.ok ? plan.clients.reduce((t, c) => t + c.pieces.length, 0) : 0;
+  // Tout retiré : le geste efface ce qu'il a retiré. Un tableau n'a rien
+  // gardé avant de ranger, il n'y a rien à effacer.
   const bouton = !decision.ok
     ? decision.manque
     : plan && !plan.ok
       ? `Vérifiez ${plan.adresses} adresse${plan.adresses > 1 ? "s" : ""}`
-      : `Ranger ${nombreAccorde(aRanger, "document", "documents", nombre)}`;
-  const peutRanger = decision.ok && !!plan?.ok && aRanger > 0 && envoi.quoi !== "en-cours";
+      : aRanger === 0 && pdfRetires > 0
+        ? `Retirer ${nombreAccorde(pdfRetires, "document", "documents", nombre)}`
+        : `Ranger ${nombreAccorde(aRanger, "document", "documents", nombre)}`;
+  const peutRanger = decision.ok && !!plan?.ok && (aRanger > 0 || pdfRetires > 0) && envoi.quoi !== "en-cours";
 
   async function ranger() {
     if (!peutRanger) return;
     setEnvoi({ quoi: "en-cours" });
     if (lot.quoi === "pdf") {
-      // Les noms tapés partent par l'identifiant de leur pièce, jamais par un rang.
-      const parId: Record<string, string> = {};
-      for (const [rang, nom] of Object.entries(tapes)) {
+      // Ses corrections partent par l'identifiant de leur pièce, jamais par un rang.
+      const parId: Record<string, CorrectionDeLigne> = {};
+      for (const [rang, c] of Object.entries(corrections)) {
         const id = pdf?.idDuRang.get(Number(rang));
-        if (id && nom.trim()) parId[id] = nom;
+        if (id) parId[id] = c;
       }
-      const r = await rangerLesPdfAction(lot.envoiId, { choix, tapes: parId, genres }, pourLeClient?.id ?? null).catch(() => ({
+      const r = await rangerLesPdfAction(lot.envoiId, { choix, corrections: parId, genres }, pourLeClient?.id ?? null).catch(() => ({
         ok: false as const,
         raison: "Le réseau ne répond pas. Réessayez.",
       }));
@@ -164,7 +210,7 @@ export default function ImporterTableau({
     }
     const corps = new FormData();
     corps.set("fichier", lot.fichier);
-    corps.set("decisions", JSON.stringify({ colonnes, ordreDate, genreFixe, choix, tapes }));
+    corps.set("decisions", JSON.stringify({ colonnes, ordreDate, genreFixe, choix, corrections }));
     const r = await fetch("/api/pieces-importees/tableau", { method: "POST", body: corps })
       .then((x) => x.json() as Promise<{ ok: boolean; raison?: string; rangees?: number; dejaLa?: number }>)
       .catch(() => ({ ok: false, raison: "Le réseau ne répond pas. Réessayez." }) as { ok: boolean; raison?: string; rangees?: number; dejaLa?: number });
@@ -182,8 +228,8 @@ export default function ImporterTableau({
     router.refresh();
   }
 
-  const avecQuestion = groupes.filter((g) => g.conflit);
-  const sansQuestion = groupes.filter((g) => !g.conflit);
+  const avecQuestion = affichage.groupes.filter((g) => g.conflit);
+  const sansQuestion = affichage.groupes.filter((g) => !g.conflit);
   const montres = sansQuestion.slice(0, MONTRES);
   const autres = sansQuestion.slice(MONTRES);
   const piecesDesAutres = autres.reduce((t, g) => t + g.lignes.length, 0);
@@ -207,9 +253,9 @@ export default function ImporterTableau({
       )}
       {lecture && (
         <div className="mt-[12px] flex flex-wrap gap-2" data-atlas="bilan-tableau">
-          <Etat>{nombre(lecture.devis)} devis</Etat>
+          <Etat>{nombre(restantes.length - factures)} devis</Etat>
           <Etat>
-            {nombre(lecture.factures)} facture{lecture.factures > 1 ? "s" : ""}
+            {nombre(factures)} facture{factures > 1 ? "s" : ""}
           </Etat>
           {compte.nouveaux > 0 && (
             <Etat ton="vert">
@@ -227,7 +273,7 @@ export default function ImporterTableau({
               {compte.aVerifier} adresse{compte.aVerifier > 1 ? "s" : ""} à vérifier
             </Etat>
           )}
-          {pdf && pdf.sansGenre.length > 0 && <Etat ton="ambre">{nombre(pdf.sansGenre.length)} devis ou facture ?</Etat>}
+          {genresADire > 0 && <Etat ton="ambre">{nombre(genresADire)} devis ou facture ?</Etat>}
           {/* Un nom tapé retire sa pièce du compte : elle se range (comme sur la planche). */}
           {sansNomRestant > 0 && <Etat ton="ambre">{nombre(sansNomRestant)} sans nom</Etat>}
           {lecture.ignorees > 0 && (
@@ -291,42 +337,66 @@ export default function ImporterTableau({
         </>
       )}
 
-      {pdf && pdf.sansGenre.length > 0 && (
+      {aDire.length > 0 && (
         <div data-atlas="genres-a-dire">
           <Rubrique>Devis ou facture ?</Rubrique>
           <div className="rounded-[14px] px-[16px] py-[2px]" style={{ backgroundColor: colors.card }}>
-            {pdf.sansGenre.map((p, rang) => (
-              <div
-                key={p.id}
-                className="flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 py-[10px]"
-                style={{ boxShadow: rang === 0 ? "none" : `inset 0 1px 0 ${colors.line}` }}
-              >
-                <span className="min-w-0">
-                  <span className="block text-[16.5px] leading-[1.25]" style={{ fontFamily: font.display }}>
-                    {p.nomLu ?? "Nom illisible"}
+            {aDire.map(({ p, rang: r }, rang) => {
+              const partie = retiree(r);
+              return (
+                <div
+                  key={p.id}
+                  className="flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 py-[10px]"
+                  style={{ boxShadow: rang === 0 ? "none" : `inset 0 1px 0 ${colors.line}` }}
+                  data-retiree={partie || undefined}
+                >
+                  <span className="flex min-w-0 items-center gap-[6px]">
+                    {!partie && (
+                      <button
+                        type="button"
+                        data-atlas="retirer-piece"
+                        aria-label="Retirer cette pièce"
+                        onClick={() => corriger([r], { retiree: true })}
+                        className="-ml-[10px] grid h-[44px] w-[44px] flex-none place-items-center"
+                        style={{ color: colors.muted }}
+                      >
+                        <IconeTrait nom="croix" />
+                      </button>
+                    )}
+                    <span className="min-w-0" style={partie ? { opacity: 0.4, textDecoration: "line-through" } : undefined}>
+                      <span className="block text-[16.5px] leading-[1.25]" style={{ fontFamily: font.display }}>
+                        {p.nomLu ?? "Nom illisible"}
+                      </span>
+                      <span className="block text-[13.5px]" style={{ color: colors.inkSoft }}>
+                        {[p.numero ? `n° ${p.numero}` : null, p.jour ? dateAbregee(p.jour) : null, p.montantTtc ? enEuros(p.montantTtc) : null].filter(Boolean).join(", ") || "Rien de lu"}
+                      </span>
+                    </span>
                   </span>
-                  <span className="block text-[13.5px]" style={{ color: colors.inkSoft }}>
-                    {[p.numero ? `n° ${p.numero}` : null, p.jour ? dateAbregee(p.jour) : null, p.montantTtc ? enEuros(p.montantTtc) : null].filter(Boolean).join(", ") || "Rien de lu"}
-                  </span>
-                </span>
-                <span className="flex gap-2" role="radiogroup" aria-label="Devis ou facture">
-                  {(["devis", "facture"] as const).map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      role="radio"
-                      data-atlas="genre-piece"
-                      aria-checked={genres[p.id] === g}
-                      onClick={() => setGenres((x) => ({ ...x, [p.id]: g }))}
-                      className="min-h-[44px] rounded-full px-5 text-[15px]"
-                      style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.ink }}
-                    >
-                      {g === "devis" ? "Devis" : "Facture"}
+                  {partie ? (
+                    <button type="button" data-atlas="remettre-piece" onClick={() => corriger([r], { retiree: false })} className="min-h-[44px] text-[14.5px] font-semibold" style={{ color: colors.or }}>
+                      Remettre
                     </button>
-                  ))}
-                </span>
-              </div>
-            ))}
+                  ) : (
+                    <span className="flex gap-2" role="radiogroup" aria-label="Devis ou facture">
+                      {(["devis", "facture"] as const).map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          role="radio"
+                          data-atlas="genre-piece"
+                          aria-checked={genres[p.id] === g}
+                          onClick={() => setGenres((x) => ({ ...x, [p.id]: g }))}
+                          className="min-h-[44px] rounded-full px-5 text-[15px]"
+                          style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.ink }}
+                        >
+                          {g === "devis" ? "Devis" : "Facture"}
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -335,35 +405,30 @@ export default function ImporterTableau({
         <div data-atlas="par-client">
           <Rubrique>Par client</Rubrique>
           <div className="rounded-[14px] px-[16px] py-[2px]" style={{ backgroundColor: colors.card }}>
-            {[...avecQuestion, ...montres].map((g, rang) => (
-              <ClientLu key={g.cle} groupe={g} premier={rang === 0} choisir={(c) => setChoix((x) => ({ ...x, [g.cle]: c }))} />
+            {[...avecQuestion, ...montres].map((carte, rang) => (
+              <ClientLu
+                key={carte.cle}
+                carte={carte}
+                vrai={groupes.find((g) => g.cle === carte.cle)}
+                premier={rang === 0}
+                choisir={(c) => setChoix((x) => ({ ...x, [carte.cle]: c }))}
+                retiree={retiree}
+                corriger={corriger}
+                connus={connus}
+                // Parti de sa fiche, tout se range chez lui : son nom ne se change pas ici.
+                modifiable={!pourLeClient}
+              />
             ))}
-            {sansNom.map((l, rang) => (
-              <div key={l.rang} style={{ boxShadow: rang === 0 && avecQuestion.length + montres.length === 0 ? "none" : `inset 0 1px 0 ${colors.line}` }}>
-                <EnTeteClient
-                  nom="Sans nom"
-                  manque
-                  lieu={[l.adresse, l.telephone].filter(Boolean).join(", ") || "Sans coordonnées"}
-                  etat={<Etat ton="ambre">{lot.quoi === "pdf" ? "Nom illisible" : "Nom absent du tableau"}</Etat>}
-                />
-                <div className="mb-[8px] ml-[56px]">
-                  <PieceLue ligne={l} chantier={l.chantier} />
-                </div>
-                {/* Taper un nom ne redessine rien : redessinée sous le doigt, la
-                    liste bougeait, et l'appui sur « Ranger » se perdait (vu sur
-                    la planche, 28 octobre). */}
-                <input
-                  data-atlas="nom-ligne"
-                  value={tapes[l.rang] ?? ""}
-                  onChange={(e) => setTapes((x) => ({ ...x, [l.rang]: e.target.value }))}
-                  placeholder="Nom du client"
-                  aria-label="Nom du client"
-                  autoComplete="off"
-                  enterKeyHint="done"
-                  className="mb-[14px] ml-[56px] block min-h-[48px] w-[calc(100%-56px)] rounded-[6px] px-[13px] py-[11px] text-[16px]"
-                  style={{ backgroundColor: colors.cream, color: colors.ink }}
-                />
-              </div>
+            {affichage.sansNom.map((l, rang) => (
+              <SansNomLu
+                key={l.rang}
+                ligne={l}
+                premier={rang === 0 && avecQuestion.length + montres.length === 0}
+                illisible={lot.quoi === "pdf"}
+                retiree={retiree}
+                corriger={corriger}
+                tape={corrections[l.rang]?.nom}
+              />
             ))}
           </div>
           {autres.length > 0 && (
@@ -552,17 +617,33 @@ function ChoixDeColonne({
   );
 }
 
-function EnTeteClient({ nom, lieu, etat, manque = false }: { nom: string; lieu: string | null; etat: React.ReactNode; manque?: boolean }) {
+function EnTeteClient({
+  nom,
+  lieu,
+  etat,
+  manque = false,
+  eteint = false,
+  action,
+}: {
+  nom: string;
+  lieu: string | null;
+  etat: React.ReactNode;
+  manque?: boolean;
+  /** Toutes ses pièces retirées : il ne se range pas, il reste à sa place. */
+  eteint?: boolean;
+  /** Au bout du nom : le crayon qui corrige ce qui a été lu. */
+  action?: React.ReactNode;
+}) {
   return (
     <div className="flex min-h-[64px] items-center gap-3 pb-[6px] pt-[12px]">
       <span
         aria-hidden
         className="grid h-[44px] w-[44px] flex-none place-items-center rounded-full text-[17px]"
-        style={{ backgroundColor: colors.rustTint, color: colors.rust, fontFamily: font.display }}
+        style={{ backgroundColor: colors.rustTint, color: colors.rust, fontFamily: font.display, opacity: eteint ? 0.4 : 1 }}
       >
         {manque ? "?" : initialesDuClient(nom)}
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1" style={{ opacity: eteint ? 0.4 : 1 }}>
         <span className="block text-[18.5px] leading-[1.25]" style={{ fontFamily: font.display, color: manque ? colors.inkSoft : colors.ink }}>
           {nom}
         </span>
@@ -571,16 +652,57 @@ function EnTeteClient({ nom, lieu, etat, manque = false }: { nom: string; lieu: 
             {lieu}
           </span>
         )}
-        <span className="mt-[6px] block">{etat}</span>
+        {etat && <span className="mt-[6px] block">{etat}</span>}
       </span>
+      {action}
     </div>
   );
 }
 
-function ClientLu({ groupe: g, premier, choisir }: { groupe: Groupe; premier: boolean; choisir: (c: ChoixAdresse) => void }) {
-  const attend = g.conflit && g.choix === undefined;
-  const premiere = g.lignes.find((l) => l.telephone)?.telephone ?? null;
-  const etat = attend ? (
+/** Le crayon, de l'or de « Modifier ses coordonnées » (la planche du 21 décembre 2026). */
+function Crayon({ ouvrir }: { ouvrir: () => void }) {
+  return (
+    <button
+      type="button"
+      data-atlas="changer-client"
+      aria-label="Changer le client"
+      onClick={ouvrir}
+      className="-mr-[10px] grid h-[44px] w-[44px] flex-none place-items-center self-start"
+      style={{ color: colors.or }}
+    >
+      <IconeTrait nom="crayon" />
+    </button>
+  );
+}
+
+type Corriger = (rangs: readonly number[], c: CorrectionDeLigne) => void;
+
+function ClientLu({
+  carte,
+  vrai,
+  premier,
+  choisir,
+  retiree,
+  corriger,
+  connus,
+  modifiable,
+}: {
+  /** Le client tel qu'il se montre : toutes ses pièces, retirées comprises. */
+  carte: Groupe;
+  /** Le même, tel qu'il se range : ses questions et son état viennent de lui. */
+  vrai: Groupe | undefined;
+  premier: boolean;
+  choisir: (c: ChoixAdresse) => void;
+  retiree: (rang: number) => boolean;
+  corriger: Corriger;
+  connus: readonly ClientConnu[];
+  modifiable: boolean;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const g = vrai;
+  const attend = !!g?.conflit && g.choix === undefined;
+  const premiere = (g ?? carte).lignes.find((l) => l.telephone)?.telephone ?? null;
+  const etat = !g ? null : attend ? (
     <Etat ton="ambre">Adresse à vérifier</Etat>
   ) : g.deja && g.choix !== "autre" && g.choix !== "deux" ? (
     <Etat>Déjà client, ses pièces s’ajoutent</Etat>
@@ -588,12 +710,26 @@ function ClientLu({ groupe: g, premier, choisir }: { groupe: Groupe; premier: bo
     <Etat ton="vert">{g.choix === "deux" ? `${g.adresses.length} nouveaux clients` : "Nouveau client"}</Etat>
   );
   // L'adresse telle qu'elle apparaît la première fois dans le fichier.
-  const lieu = g.conflit ? premiere : [g.adresses[0]?.lieu, premiere].filter(Boolean).join(", ") || null;
-  const autres = g.adresses.length > 2 ? "Les autres restent sur ses pièces, comme adresses des chantiers" : "L'autre reste sur ses pièces, comme adresse du chantier";
+  const lieu = g?.conflit ? premiere : [(g ?? carte).adresses[0]?.lieu, premiere].filter(Boolean).join(", ") || null;
+  const autres = g && g.adresses.length > 2 ? "Les autres restent sur ses pièces, comme adresses des chantiers" : "L'autre reste sur ses pièces, comme adresse du chantier";
   return (
     <div data-atlas="client-lu" style={{ boxShadow: premier ? "none" : `inset 0 1px 0 ${colors.line}` }}>
-      <EnTeteClient nom={g.nom} lieu={lieu} etat={etat} />
-      {g.conflit === "deux" && (
+      <EnTeteClient nom={carte.nom} lieu={lieu} etat={etat} eteint={!g} action={modifiable && g && !ouvert ? <Crayon ouvrir={() => setOuvert(true)} /> : null} />
+      {ouvert && g && (
+        <CorrigerLeClient
+          nom={g.nom}
+          // Deux adresses : sa question les départage, une seule case les confondrait.
+          adresse={g.adresses.length > 1 ? undefined : (g.adresses[0]?.lieu ?? null)}
+          telephone={premiere}
+          connus={connus}
+          valider={(c) => {
+            if (Object.keys(c).length > 0) corriger(carte.lignes.map((l) => l.rang), c);
+            setOuvert(false);
+          }}
+          annuler={() => setOuvert(false)}
+        />
+      )}
+      {g?.conflit === "deux" && (
         <div className="mb-[12px] ml-[56px] mt-[2px] rounded-[14px] px-[14px] pb-[2px] pt-[10px]" style={{ backgroundColor: colors.carteAmbreFond }} data-atlas="choix-adresse">
           <p className="text-[14.5px] font-semibold leading-[1.4]" style={{ color: colors.carteAmbreTexte }}>
             {g.adresses.length} adresses pour ce nom. Laquelle est la sienne ?
@@ -617,7 +753,7 @@ function ClientLu({ groupe: g, premier, choisir }: { groupe: Groupe; premier: bo
           />
         </div>
       )}
-      {g.conflit === "fiche" && g.deja && (
+      {g?.conflit === "fiche" && g.deja && (
         <div className="mb-[12px] ml-[56px] mt-[2px] rounded-[14px] px-[14px] pb-[2px] pt-[10px]" style={{ backgroundColor: colors.carteAmbreFond }} data-atlas="choix-adresse">
           <p className="text-[14.5px] font-semibold leading-[1.4]" style={{ color: colors.carteAmbreTexte }}>
             Sa fiche dit {g.deja.adresse}. Le tableau dit {g.adresses[0].lieu}.
@@ -639,12 +775,227 @@ function ClientLu({ groupe: g, premier, choisir }: { groupe: Groupe; premier: bo
         </div>
       )}
       <div className="mb-[12px] ml-[56px]">
-        {g.lignes.map((l, rang) => (
-          <div key={l.rang} style={{ boxShadow: rang === 0 ? "none" : `inset 0 1px 0 ${colors.lineSoft}` }}>
-            <PieceLue ligne={l} chantier={chantierDeLaLigne(g, l)} />
-          </div>
+        {carte.lignes.map((l, rang) => (
+          <PieceRetirable key={l.rang} ligne={l} premiere={rang === 0} chantier={g && !retiree(l.rang) ? chantierDeLaLigne(g, l) : null} retiree={retiree(l.rang)} corriger={corriger} />
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Une pièce dont le nom n'a pas pu se lire : son nom se tape dessous, et son
+ * adresse et son numéro se corrigent au crayon, comme ceux d'un client lu.
+ */
+function SansNomLu({
+  ligne: l,
+  premier,
+  illisible,
+  retiree,
+  corriger,
+  tape,
+}: {
+  ligne: LigneLue;
+  premier: boolean;
+  /** Un PDF : le nom était là, mais illisible. Un tableau : la case était vide. */
+  illisible: boolean;
+  retiree: (rang: number) => boolean;
+  corriger: Corriger;
+  tape: string | undefined;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const partie = retiree(l.rang);
+  return (
+    <div data-atlas="sans-nom-lu" style={{ boxShadow: premier ? "none" : `inset 0 1px 0 ${colors.line}` }}>
+      <EnTeteClient
+        nom="Sans nom"
+        manque
+        eteint={partie}
+        lieu={[l.adresse, l.telephone].filter(Boolean).join(", ") || "Sans coordonnées"}
+        etat={partie ? null : <Etat ton="ambre">{illisible ? "Nom illisible" : "Nom absent du tableau"}</Etat>}
+        action={partie || ouvert ? null : <Crayon ouvrir={() => setOuvert(true)} />}
+      />
+      {ouvert && !partie && (
+        <CorrigerLeClient
+          nom={null}
+          adresse={l.adresse}
+          telephone={l.telephone}
+          connus={[]}
+          valider={(c) => {
+            if (Object.keys(c).length > 0) corriger([l.rang], c);
+            setOuvert(false);
+          }}
+          annuler={() => setOuvert(false)}
+        />
+      )}
+      <div className="mb-[8px] ml-[56px]">
+        <PieceRetirable ligne={l} premiere chantier={partie ? null : l.chantier} retiree={partie} corriger={corriger} />
+      </div>
+      {/* Taper un nom ne redessine rien : redessinée sous le doigt, la
+          liste bougeait, et l'appui sur « Ranger » se perdait (vu sur
+          la planche, 28 octobre). */}
+      {!partie && (
+        <input
+          data-atlas="nom-ligne"
+          value={tape ?? ""}
+          onChange={(e) => corriger([l.rang], { nom: e.target.value })}
+          placeholder="Nom du client"
+          aria-label="Nom du client"
+          autoComplete="off"
+          enterKeyHint="done"
+          className="mb-[14px] ml-[56px] block min-h-[48px] w-[calc(100%-56px)] rounded-[6px] px-[13px] py-[11px] text-[16px]"
+          style={{ backgroundColor: colors.cream, color: colors.ink }}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * CE QUI A ÉTÉ LU, CORRIGÉ À LA MAIN : le nom, l'adresse et le numéro du
+ * client (sa demande du 21 décembre 2026, *« il faut pouvoir modifier toutes
+ * les infos nom adresse num »*). Seul ce qu'il a changé part : une case qu'il
+ * n'a pas touchée laisse la lecture. Taper un nom propose les clients qu'il a
+ * déjà, par la règle de toute l'appli (`clientsProposes`) : en toucher un
+ * reprend son nom et son numéro, et ses pièces s'ajoutent à sa fiche.
+ */
+function CorrigerLeClient({
+  nom,
+  adresse,
+  telephone,
+  connus,
+  valider,
+  annuler,
+}: {
+  /** `null` : un nom illisible, qui se tape sous la pièce. */
+  nom: string | null;
+  /** `undefined` : deux adresses, que sa question départage. */
+  adresse: string | null | undefined;
+  telephone: string | null;
+  connus: readonly ClientConnu[];
+  valider: (c: CorrectionDeLigne) => void;
+  annuler: () => void;
+}) {
+  const [n, setN] = useState(nom ?? "");
+  const [a, setA] = useState(adresse ?? "");
+  const [t, setT] = useState(telephone ?? "");
+  // Les cases de « Ses coordonnées » (`.atlas-case`), celle de l'adresse comprise.
+  const proposes = nom === null ? [] : clientsProposes({ nom: n, telephone: t }, connus, 3).filter((c) => !(c.nom === n.trim() && (c.telephone ?? "") === t.trim()));
+  function garder() {
+    const c: CorrectionDeLigne = {};
+    if (nom !== null && n.trim() !== nom) c.nom = n;
+    if (adresse !== undefined && a.trim() !== (adresse ?? "")) c.adresse = a;
+    if (t.trim() !== (telephone ?? "")) c.telephone = t;
+    valider(c);
+  }
+  return (
+    <div className="mb-[12px] ml-[56px] flex flex-col gap-[8px]" data-atlas="corriger-client">
+      {nom !== null && (
+        <input
+          data-atlas="corriger-nom"
+          value={n}
+          onChange={(e) => setN(e.target.value)}
+          placeholder="Nom du client"
+          aria-label="Nom du client"
+          autoComplete="off"
+          className="atlas-case"
+          style={{ color: colors.ink }}
+        />
+      )}
+      {proposes.length > 0 && (
+        <div className="flex flex-wrap gap-[8px]">
+          {proposes.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              data-atlas="nom-propose"
+              onClick={() => {
+                setN(c.nom);
+                if (c.telephone) setT(c.telephone);
+              }}
+              className="min-h-[40px] rounded-full px-[14px] text-[14.5px]"
+              style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.ink, fontFamily: font.display }}
+            >
+              {c.nom}
+            </button>
+          ))}
+        </div>
+      )}
+      {adresse !== undefined && (
+        <div data-atlas="corriger-adresse">
+          <ChampAdresse label="Son adresse" placeholder="12 rue des Lilas, Nantes" value={a} onChange={setA} sansLibelle />
+        </div>
+      )}
+      <input
+        data-atlas="corriger-telephone"
+        value={t}
+        onChange={(e) => setT(e.target.value)}
+        placeholder="06 12 34 56 78"
+        aria-label="Téléphone"
+        type="tel"
+        autoComplete="off"
+        className="atlas-case"
+        style={{ color: colors.ink }}
+      />
+      <div className="flex items-center gap-[18px]">
+        <button
+          type="button"
+          data-atlas="valider-client"
+          disabled={nom !== null && !n.trim()}
+          onClick={garder}
+          className="atlas-plein min-h-[44px] rounded-full px-[22px] text-[16px] disabled:opacity-45"
+          style={{ backgroundColor: colors.plein, color: colors.cream, fontFamily: font.display }}
+        >
+          Valider
+        </button>
+        <button type="button" onClick={annuler} className="min-h-[44px] text-[15px]" style={{ color: colors.inkSoft }}>
+          Annuler
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Une pièce lue, et la croix qui la retire avant de ranger (la facture d'une
+ * autre entreprise). Dans la marge, sous l'initiale, où rien n'est posé : à
+ * droite, elle repoussait le numéro sur deux lignes (la planche). Retirée,
+ * elle reste barrée à sa place, et « Remettre » passe dessous.
+ */
+function PieceRetirable({
+  ligne: l,
+  premiere,
+  chantier,
+  retiree,
+  corriger,
+}: {
+  ligne: LigneLue;
+  premiere: boolean;
+  chantier: string | null;
+  retiree: boolean;
+  corriger: Corriger;
+}) {
+  return (
+    <div className="relative" style={{ boxShadow: premiere ? "none" : `inset 0 1px 0 ${colors.lineSoft}` }} data-retiree={retiree || undefined}>
+      <div style={retiree ? { opacity: 0.4, textDecoration: "line-through" } : undefined}>
+        <PieceLue ligne={l} chantier={chantier} />
+      </div>
+      {retiree ? (
+        <button type="button" data-atlas="remettre-piece" onClick={() => corriger([l.rang], { retiree: false })} className="min-h-[44px] text-[14.5px] font-semibold" style={{ color: colors.or }}>
+          Remettre
+        </button>
+      ) : (
+        <button
+          type="button"
+          data-atlas="retirer-piece"
+          aria-label="Retirer cette pièce"
+          onClick={() => corriger([l.rang], { retiree: true })}
+          className="absolute left-[-56px] top-1/2 grid h-[44px] w-[44px] -translate-y-1/2 place-items-center"
+          style={{ color: colors.muted }}
+        >
+          <IconeTrait nom="croix" />
+        </button>
+      )}
     </div>
   );
 }

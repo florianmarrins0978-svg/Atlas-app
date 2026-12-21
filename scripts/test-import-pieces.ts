@@ -569,7 +569,7 @@ async function main() {
   await cas("un nom illisible se tape, comme pour un tableau", () => {
     const { lignes, idDuRang } = lignesDesPdf([pdfLu("a", { numero: "F9", montantTtc: "310.00" })], {});
     const rang = [...idDuRang.entries()].find(([, id]) => id === "a")![0];
-    const plan = planDeRangement(lignes, [], {}, { [rang]: "SARL Les Tilleuls" });
+    const plan = planDeRangement(lignes, [], {}, { [rang]: { nom: "SARL Les Tilleuls" } });
     assert.ok(plan.ok && plan.clients[0].nom === "SARL Les Tilleuls" && plan.sansNom === 0);
   });
 

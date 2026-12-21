@@ -35,7 +35,10 @@ import { photoDeTelephone, pieceDAvant } from "./_piece-couchee";
 //      bande, puis à l'import ; « Annuler » n'y défait que ce second rangement ;
 //   7. **supprimer ce client** pose la question de la sauvegarde, puis
 //      emporte ses pièces importées ;
-//   8. **un tableau CSV** (28 octobre 2026) se lit par client, attend sa
+//   8. **ce qui a été lu se corrige avant de ranger** (21 décembre 2026) : une
+//      croix retire une pièce, le crayon change nom, adresse et numéro, et une
+//      facture seule sur sa fiche peut l'emporter (« Supprimer aussi ») ;
+//   9. **un tableau CSV** (28 octobre 2026) se lit par client, attend sa
 //      réponse sur deux adresses, range ses pièces sans PDF, et s'annule en
 //      entier (`test-import-tableau.ts` et `test-import-tableau-db.ts` tiennent
 //      la règle).
@@ -254,6 +257,7 @@ async function main() {
     const feuille = (await confirmer.locator("xpath=..").innerText()).replace(/\s+/g, " ");
     assert.match(feuille, /Suppression définitive.*Facture n° .*ne compte plus dans Mon année/i, `la feuille ne dit pas ce qui part : ${feuille}`);
     assert.equal(await page.locator('[data-atlas="sauvegarde-ailleurs"]').count(), 0, "une pièce seule demande la sauvegarde de documents qu'elle n'a pas");
+    assert.equal(await page.locator('[data-atlas="supprimer-aussi-le-client"]').count(), 0, "une fiche qui porte deux pièces propose de partir avec l'une d'elles");
     assert.ok(!(await confirmer.isDisabled()), "« Supprimer » reste fermé");
     await confirmer.click();
 
@@ -284,6 +288,96 @@ async function main() {
     await page.waitForURL(`${BASE}/clients`, { timeout: 30_000 });
     await page.goto(`${BASE}/clients`, { waitUntil: "networkidle" });
     assert.equal(await page.getByText(NOM, { exact: true }).count(), 0, "le client est resté");
+  });
+
+  // ── Corriger un import avant de ranger — ses réponses du 21 décembre 2026 ──
+  // *« 1 oui, 2 oui, 3 rajouter un bouton cliquable supprimer le client en
+  // même temps »*, puis *« il faut pouvoir modifier toutes les infos nom
+  // adresse num »* (planche `appli/soignee/corriger-un-import.html`).
+  const LU = `${CIVILITES.mr} Malu${marque}`;
+  const ETRANGER = `${CIVILITES.mr} Etranger${marque}`;
+  const JUSTE = `${CIVILITES.mme} Juste${marque}`;
+  async function leZipACorriger(): Promise<Buffer> {
+    const mal = await pdfAvecTexte(["Jardins Eden", `FACTURE n° FC-${marque}`, "Date 14/03/2025", `Client : M. Malu${marque}`, "8 rue du Port 44120 Vertou", "Tél. 07 12 34 56 78", "Total TTC 220,00"]);
+    // La facture d'une autre entreprise, glissée dans le même zip.
+    const autre = await pdfAvecTexte(["Paysages Voisins", `FACTURE n° FE-${marque}`, "Date 15/03/2025", `Client : M. Etranger${marque}`, "2 rue Basse 44000 Nantes", "Total TTC 990,00"]);
+    const morceaux: Uint8Array[] = [];
+    for await (const m of ecrireArchiveZip(
+      [
+        { nom: "mal-lue.pdf", contenu: mal },
+        { nom: "pas-a-moi.pdf", contenu: autre },
+      ],
+      new Date()
+    )) {
+      morceaux.push(m);
+    }
+    return Buffer.concat(morceaux);
+  }
+
+  await cas("à l'import, la croix retire une pièce, « Remettre » la rend, et le compte suit", async () => {
+    await page.goto(`${BASE}/clients/importer`, { waitUntil: "networkidle" });
+    await page.setInputFiles('[data-atlas="choisir-pieces"]', { name: "a-corriger.zip", mimeType: "application/zip", buffer: await leZipACorriger() });
+    await page.locator('[data-atlas="import-tableau"]').waitFor({ state: "visible", timeout: 120_000 });
+    const ranger = page.locator('[data-atlas="ranger-tableau"]');
+    assert.equal((await ranger.textContent())?.trim(), "Ranger 2 documents");
+    const etranger = page.locator('[data-atlas="client-lu"]', { hasText: ETRANGER });
+    await etranger.locator('[data-atlas="retirer-piece"]').click();
+    assert.equal((await ranger.textContent())?.trim(), "Ranger 1 document", "la pièce retirée compte encore");
+    assert.equal(await etranger.locator("[data-retiree]").count(), 1, "la pièce retirée n'est pas barrée à sa place");
+    await etranger.locator('[data-atlas="remettre-piece"]').click();
+    assert.equal((await ranger.textContent())?.trim(), "Ranger 2 documents", "« Remettre » ne rend pas la pièce");
+    await etranger.locator('[data-atlas="retirer-piece"]').click();
+    assert.equal((await ranger.textContent())?.trim(), "Ranger 1 document");
+  });
+
+  await cas("le crayon change le nom, l'adresse et le numéro lus, et la fiche naît corrigée ; la pièce retirée part", async () => {
+    const lu = page.locator('[data-atlas="client-lu"]', { hasText: LU });
+    assert.match((await lu.innerText()).replace(/\s+/g, " "), /8 rue du Port, 44120 Vertou, 07 12 34 56 78/, "l'adresse et le numéro lus ne sont pas montrés");
+    await lu.locator('[data-atlas="changer-client"]').click();
+    await page.locator('[data-atlas="corriger-nom"]').fill(`Mme Juste${marque}`);
+    await page.locator('[data-atlas="corriger-adresse"] input, [data-atlas="corriger-adresse"] textarea').first().fill("3 place du Marché, 44000 Nantes");
+    await page.locator('[data-atlas="corriger-telephone"]').fill("06 98 76 54 32");
+    await page.keyboard.press("Escape");
+    await page.locator('[data-atlas="valider-client"]').click();
+    const juste = page.locator('[data-atlas="client-lu"]', { hasText: JUSTE });
+    await juste.waitFor({ state: "visible", timeout: 10_000 });
+    assert.match((await juste.innerText()).replace(/\s+/g, " "), /3 place du Marché, 44000 Nantes, 06 98 76 54 32/, "l'adresse ou le numéro corrigés ne sont pas montrés");
+    assert.equal(await page.locator('[data-atlas="client-lu"]', { hasText: LU }).count(), 0, "le nom lu reste à côté du nom corrigé");
+
+    await page.click('[data-atlas="ranger-tableau"]');
+    await page.waitForURL(`${BASE}/clients`, { timeout: 60_000 });
+    const bandeau = page.locator('[data-atlas="bandeau-rangement"]');
+    await bandeau.waitFor({ state: "visible", timeout: 20_000 });
+    assert.match(await bandeau.innerText(), /^1 document rangé$/m);
+    const { rows: restes } = await pool.query(`SELECT id FROM pieces_importees WHERE numero = $1`, [`FE-${marque}`]);
+    assert.equal(restes.length, 0, "la pièce retirée est restée en base");
+    assert.equal(await page.getByText(ETRANGER, { exact: true }).count(), 0, "une fiche est née de la pièce retirée");
+
+    await page.getByText(JUSTE, { exact: true }).first().click();
+    await page.locator('[data-atlas="registre"]').first().waitFor({ state: "visible", timeout: 20_000 });
+    const { rows: [fiche] } = await pool.query(`SELECT adresse, telephone FROM clients WHERE nom = $1`, [JUSTE]);
+    assert.deepEqual(fiche, { adresse: "3 place du Marché, 44000 Nantes", telephone: "06 98 76 54 32" }, "la fiche ne porte pas ce qu'il a corrigé");
+  });
+
+  await cas("seule sur sa fiche, la facture l'emporte quand il coche « Supprimer aussi »", async () => {
+    await page.locator(`[data-atlas="registre"]:text-is("Factures")`).click();
+    await page.locator('[role="tabpanel"]:not([hidden]) [data-atlas="piece"]').first().click();
+    await page.locator('[data-atlas="supprimer-piece"]').click();
+    const aussi = page.locator('[data-atlas="supprimer-aussi-le-client"]');
+    await aussi.waitFor({ state: "visible", timeout: 15_000 });
+    assert.equal((await aussi.innerText()).trim(), `Supprimer aussi ${JUSTE}`);
+    assert.equal(await aussi.getAttribute("aria-pressed"), "false", "la fiche part par défaut");
+    const confirmer = page.locator('[data-atlas="confirmer-suppression"]');
+    const feuille = () => confirmer.locator("xpath=..").innerText().then((t) => t.replace(/\s+/g, " "));
+    assert.match(await feuille(), /Elle part de sa fiche/);
+    await aussi.click();
+    assert.match(await feuille(), /Elle part avec sa fiche/, "la phrase ne dit pas que la fiche part");
+    await confirmer.click();
+    await page.waitForURL(`${BASE}/clients`, { timeout: 30_000 });
+    await page.goto(`${BASE}/clients`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByText(JUSTE, { exact: true }).count(), 0, "la fiche est restée");
+    const { rows } = await pool.query(`SELECT id FROM pieces_importees WHERE numero = $1`, [`FC-${marque}`]);
+    assert.equal(rows.length, 0, "la pièce est restée en base");
   });
 
   // ── Un tableau CSV — ses demandes du 28 octobre 2026 ────────────────────

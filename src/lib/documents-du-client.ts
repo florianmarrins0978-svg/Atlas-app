@@ -395,13 +395,19 @@ export function adresseOuvrirLaPiece(piece: Pick<PieceDuClient, "href" | "titre"
  * compte plus, ce qui est vrai qu'il l'ait été ou non.
  *
  * Rend le mot du bouton et la phrase de la feuille qui confirme, ou `null` :
- * la pièce ne se supprime pas.
+ * la pièce ne se supprime pas. `avecLaFiche` : la phrase quand sa fiche part
+ * avec elle (*« rajouter un bouton cliquable supprimer le client en même
+ * temps »*, le 21 décembre 2026).
  */
-export function suppressionDeLaPiece(href: string, patron: boolean): { libelle: string; phrase: string } | null {
+export function suppressionDeLaPiece(href: string, patron: boolean): { libelle: string; phrase: string; avecLaFiche: string } | null {
   if (!patron || !href.startsWith("/api/pieces-importees/")) return null;
   // La fiche ne montre d'une pièce importée que ses devis et ses factures
   // (`fiche-client.ts`) : ce qui n'est pas une facture est un devis.
   return natureDeLaPiece(href) === "facture"
-    ? { libelle: "Supprimer cette facture", phrase: "Elle part de sa fiche et ne compte plus dans Mon année. C’est définitif." }
-    : { libelle: "Supprimer ce devis", phrase: "Il part de sa fiche. C’est définitif." };
+    ? {
+        libelle: "Supprimer cette facture",
+        phrase: "Elle part de sa fiche et ne compte plus dans Mon année. C’est définitif.",
+        avecLaFiche: "Elle part avec sa fiche et ne compte plus dans Mon année. C’est définitif.",
+      }
+    : { libelle: "Supprimer ce devis", phrase: "Il part de sa fiche. C’est définitif.", avecLaFiche: "Il part avec sa fiche. C’est définitif." };
 }

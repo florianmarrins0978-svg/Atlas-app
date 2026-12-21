@@ -4,8 +4,9 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { patronQuiImporte } from "@/server/import/garde";
 import { annulerRangement, getEnvoi, piecesLuesDeLEnvoi, rangerEnvoiSelonLePlan, supprimerPieceImportee } from "@/server/repositories/pieces-importees";
 import { clientsQuOnPeutReconnaitre } from "@/server/repositories/clients";
+import { effacerLaFicheAvecSaSeulePiece } from "@/server/repositories/donnees-client";
 import { lignesDesPdf, type PieceLueDuPdf } from "@/lib/import-pieces";
-import { lignesPourLeClient, planDeRangement, type ChoixAdresse, type ClientConnu } from "@/lib/import-tableau";
+import { correctionRecue, lignesPourLeClient, planDeRangement, type ChoixAdresse, type ClientConnu, type CorrectionDeLigne } from "@/lib/import-tableau";
 import { logger } from "@/server/logger";
 
 // Lire, ranger, annuler. **Un refus se rend, il ne se lève pas** : le message
@@ -49,21 +50,20 @@ export async function piecesDeLEnvoiAction(
   return { ok: true, pieces, connus: connus.map(pourLEcran), pourLeClient: null };
 }
 
-/** Une chaîne de l'écran, bornée : il ne fixe ni sa longueur ni sa forme. */
-const nomTape = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 120) : "");
-
 /**
  * Ses réponses, puis le rangement. **Le serveur ne se fie pas au plan de
  * l'écran** : il relit les pièces en base et refait le plan avec la même règle
  * (`lignesDesPdf`, `planDeRangement`), comme pour un tableau, et refuse ce qui
  * attend encore une réponse.
  *
- * Les noms tapés et les genres répondus arrivent par l'identifiant de la pièce,
- * jamais par un rang que l'écran aurait calculé.
+ * Ses corrections (une pièce retirée, un nom, une adresse, un téléphone) et
+ * les genres répondus arrivent par l'identifiant de la pièce, jamais par un
+ * rang que l'écran aurait calculé. Les pièces retirées partent, fichier
+ * compris (`rangerEnvoiSelonLePlan`).
  */
 export async function rangerLesPdfAction(
   envoiId: string,
-  reponses: { choix: Record<string, ChoixAdresse>; tapes: Record<string, string>; genres: Record<string, "devis" | "facture"> },
+  reponses: { choix: Record<string, ChoixAdresse>; corrections: Record<string, CorrectionDeLigne>; genres: Record<string, "devis" | "facture"> },
   /** Le client que l'écran montre, ou `null` : ce qu'il a vu doit être ce qui se range. */
   pourLeClientId: string | null = null
 ): Promise<{ ok: true; rangees: number } | Refus> {
@@ -75,11 +75,6 @@ export async function rangerLesPdfAction(
     for (const [id, g] of Object.entries(reponses?.genres ?? {})) if (g === "devis" || g === "facture") genres[id] = g;
     const [pieces, connus] = await Promise.all([piecesLuesDeLEnvoi(ctx, envoiId), clientsQuOnPeutReconnaitre(ctx)]);
     const { lignes, idDuRang } = lignesDesPdf(pieces, genres);
-    const tapes: Record<number, string> = {};
-    for (const [rang, id] of idDuRang) {
-      const nom = nomTape(reponses?.tapes?.[id]);
-      if (nom) tapes[rang] = nom;
-    }
     const choix = reponses?.choix && typeof reponses.choix === "object" ? reponses.choix : {};
     // **Ouvert depuis sa fiche** : le serveur refait le même plan que l'écran,
     // toutes les pièces sous son nom, et ne range rien ailleurs que chez lui.
@@ -89,18 +84,28 @@ export async function rangerLesPdfAction(
     if ((client?.id ?? null) !== pourLeClientId) {
       return { ok: false, raison: "Ce client n’existe plus. Rouvrez l’import depuis Vos clients." };
     }
+    const corrections: Record<number, CorrectionDeLigne> = {};
+    for (const [rang, id] of idDuRang) {
+      const c = correctionRecue(reponses?.corrections?.[id]);
+      if (!c) continue;
+      // Depuis sa fiche, ce qui est lu ne parle plus pour le client
+      // (`lignesPourLeClient`) : il n'y a rien à y corriger, une pièce se retire.
+      if (!client) corrections[rang] = c;
+      else if (c.retiree) corrections[rang] = { retiree: true };
+    }
+    const retirees = [...idDuRang].filter(([rang]) => corrections[rang]?.retiree).map(([, id]) => id);
     const plan = client
-      ? planDeRangement(lignesPourLeClient(lignes, client), [client], {}, {})
-      : planDeRangement(lignes, connus, choix, tapes);
+      ? planDeRangement(lignesPourLeClient(lignes, client), [client], {}, corrections)
+      : planDeRangement(lignes, connus, choix, corrections);
     if (!plan.ok) return { ok: false, raison: `Vérifiez ${plan.adresses} adresse${plan.adresses > 1 ? "s" : ""}.` };
     // Un nom qui ne se compare à rien (« M. » seul) ne retrouverait pas sa
     // fiche, et en ferait naître une : refusé plutôt que rangé ailleurs.
     if (client && plan.clients.some((c) => c.existant !== client.id)) {
       return { ok: false, raison: "Ce client ne se retrouve pas. Importez depuis Vos clients." };
     }
-    const { rangees } = await rangerEnvoiSelonLePlan(ctx, envoiId, plan.clients, idDuRang);
+    const r = await rangerEnvoiSelonLePlan(ctx, envoiId, plan.clients, idDuRang, retirees);
     declarerLEcriture();
-    return { ok: true, rangees };
+    return { ok: true, rangees: r.rangees };
   } catch (err) {
     logger.error("Rangement des pièces importées impossible", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "Les pièces n’ont pas pu être rangées. Réessayez." };
@@ -123,12 +128,20 @@ export async function annulerRangementAction(envoiId: string): Promise<{ ok: tru
   }
 }
 
-/** Une pièce rangée quitte le dossier (`suppressionDeLaPiece`). */
-export async function supprimerPieceImporteeAction(pieceId: string): Promise<{ ok: true } | Refus> {
+/**
+ * Une pièce rangée quitte le dossier (`suppressionDeLaPiece`) ; avec
+ * `aussiLaFiche`, sa fiche part avec elle, si elle ne porte rien d'autre
+ * (`effacerLaFicheAvecSaSeulePiece`).
+ */
+export async function supprimerPieceImporteeAction(pieceId: string, aussiLaFiche = false): Promise<{ ok: true } | Refus> {
   const ctx = await patronQuiImporte();
   if (!ctx) return PIECE_INTROUVABLE;
   try {
-    if (!(await supprimerPieceImportee(ctx, pieceId))) return PIECE_INTROUVABLE;
+    if (aussiLaFiche) {
+      const r = await effacerLaFicheAvecSaSeulePiece(ctx, pieceId);
+      if (r === "introuvable") return PIECE_INTROUVABLE;
+      if (r === "porte-autre-chose") return { ok: false, raison: "Sa fiche porte autre chose maintenant. Rien n’a été retiré." };
+    } else if (!(await supprimerPieceImportee(ctx, pieceId))) return PIECE_INTROUVABLE;
     declarerLEcriture();
     return { ok: true };
   } catch (err) {

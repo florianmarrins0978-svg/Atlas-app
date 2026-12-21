@@ -28,6 +28,7 @@ import { colors, font, surPlein } from "@/lib/design-tokens";
  * clients »* (`PieceDuDossier`). Une pièce n'a ni documents ni rien que la loi
  * garde : seule la phrase change, et c'est sa règle qui la dit
  * (`suppressionDeLaPiece`). Le nom de la feuille reste celui des clients.
+ * Seule sur sa fiche, la pièce peut l'emporter avec elle (`aussi`).
  */
 export type PieceGardee = {
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 » : écrit par le serveur. */
@@ -46,6 +47,7 @@ export default function FeuilleSuppressionClients({
   phrase,
   sauvegarde,
   basculerSauvegarde,
+  aussi = null,
   refus,
   enCours,
   libelleConfirmer,
@@ -65,6 +67,8 @@ export default function FeuilleSuppressionClients({
   phrase?: string;
   sauvegarde: boolean;
   basculerSauvegarde: () => void;
+  /** Une pièce importée seule sur sa fiche : « Supprimer aussi Mr. Garnier ». */
+  aussi?: { libelle: string; cochee: boolean; basculer: () => void } | null;
   refus: string | null;
   enCours: boolean;
   libelleConfirmer: string;
@@ -151,29 +155,20 @@ export default function FeuilleSuppressionClients({
               : "Il n’a aucun document. C’est définitif.")}
       </p>
 
+      {/* **Sa fiche peut partir avec sa seule pièce**, décochée : la pièce
+          seule est le geste attendu, la fiche en plus se demande. */}
+      {aussi && (
+        <Bascule repere="supprimer-aussi-le-client" cochee={aussi.cochee} basculer={aussi.basculer}>
+          {aussi.libelle}
+        </Bascule>
+      )}
+
       {/* **La question de la sauvegarde, et c'est elle qui déverrouille.** Sa
           règle : *« et si le client dit oui il peut supprimer quand même »*. */}
       {documents > 0 && (
-        <button
-          type="button"
-          data-atlas="sauvegarde-ailleurs"
-          aria-pressed={sauvegarde}
-          onClick={basculerSauvegarde}
-          // **`rounded-full`, comme tous les boutons** : sa règle du 12 août
-          // 2026, tenue par `scripts/test-boutons-arrondis.ts`, qui a attrapé
-          // le rayon de 12 px que cette case portait d'abord.
-          className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-full px-[18px] py-[13px] text-left"
-          style={{
-            background: sauvegarde ? colors.rustTint : "transparent",
-            border: `1px solid ${sauvegarde ? colors.rust : colors.line}`,
-            WebkitTapHighlightColor: "transparent",
-          }}
-        >
-          <CaseCochee cochee={sauvegarde} />
-          <span className="text-[14px] leading-[1.4]" style={{ color: colors.ink }}>
-            J’ai sauvegardé ces documents ailleurs
-          </span>
-        </button>
+        <Bascule repere="sauvegarde-ailleurs" cochee={sauvegarde} basculer={basculerSauvegarde}>
+          J’ai sauvegardé ces documents ailleurs
+        </Bascule>
       )}
 
       {refus && (
@@ -210,6 +205,32 @@ export default function FeuilleSuppressionClients({
         Annuler
       </button>
     </BottomSheet>
+  );
+}
+
+/** Une case qui se coche, en toutes lettres : la forme de la sauvegarde, et celle de « Supprimer aussi ». */
+function Bascule({ repere, cochee, basculer, children }: { repere: string; cochee: boolean; basculer: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      data-atlas={repere}
+      aria-pressed={cochee}
+      onClick={basculer}
+      // **`rounded-full`, comme tous les boutons** : sa règle du 12 août
+      // 2026, tenue par `scripts/test-boutons-arrondis.ts`, qui a attrapé
+      // le rayon de 12 px que cette case portait d'abord.
+      className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-full px-[18px] py-[13px] text-left"
+      style={{
+        background: cochee ? colors.rustTint : "transparent",
+        border: `1px solid ${cochee ? colors.rust : colors.line}`,
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
+      <CaseCochee cochee={cochee} />
+      <span className="text-[14px] leading-[1.4]" style={{ color: colors.ink }}>
+        {children}
+      </span>
+    </button>
   );
 }
 

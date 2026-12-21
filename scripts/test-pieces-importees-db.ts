@@ -35,7 +35,7 @@ async function ouvert(...a: Parameters<typeof creerEnvoi>) {
   if (!r.ok) throw new Error(`l'envoi ne s'ouvre pas : ${r.raison}`);
   return r.envoi;
 }
-import { grouperParClient, lignesPourLeClient, planDeRangement, type ChoixAdresse } from "../src/lib/import-tableau";
+import { grouperParClient, lignesPourLeClient, planDeRangement, type ChoixAdresse, type CorrectionDeLigne } from "../src/lib/import-tableau";
 import { chercherLesObjets, redresserLesPiecesCouchees, traiterPiecesEnAttente } from "../src/server/import/traiter-pieces";
 import { enregistrerObjet, lireObjet } from "../src/server/storage";
 import { photoCoucheeDuPdf, photoEnPdf } from "../src/server/import/lire-piece";
@@ -44,7 +44,14 @@ import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabriq
 import type { FournisseurLLM } from "../src/server/ai/providers/llm/interface";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { clients, envoisPieces, fichiersAPurger, piecesImportees } from "../src/server/db/schema";
-import { apercuSuppressionClient, effacerClient } from "../src/server/repositories/donnees-client";
+import {
+  apercuSuppressionClient,
+  CE_QU_UNE_FICHE_PORTE,
+  effacerClient,
+  effacerLaFicheAvecSaSeulePiece,
+  seulePieceDuClient,
+} from "../src/server/repositories/donnees-client";
+import { creerChantier } from "../src/server/repositories/chantiers";
 import { eq, inArray, sql } from "drizzle-orm";
 
 // IMPORTER DEVIS ET FACTURES, en base et sous `atlas_app` — 22 octobre 2026.
@@ -113,21 +120,22 @@ const SANS_NOM = [...EN_TETE, "FACTURE n° F2024-0097", "09/10/2024", "SARL Les 
 
 /**
  * Le geste de l'écran, tel que l'action le refait : les pièces relues en base,
- * la règle des tableaux, puis le rangement. Les noms tapés arrivent par
- * l'identifiant de la pièce.
+ * la règle des tableaux, puis le rangement. Ses corrections (un nom tapé, une
+ * pièce retirée) arrivent par l'identifiant de la pièce.
  */
 async function ranger(
   ctx: Ctx,
   envoiId: string,
-  reponses: { choix?: Record<string, ChoixAdresse>; tapes?: Record<string, string>; genres?: Record<string, "devis" | "facture"> } = {}
+  reponses: { choix?: Record<string, ChoixAdresse>; corrections?: Record<string, CorrectionDeLigne>; genres?: Record<string, "devis" | "facture"> } = {}
 ) {
   const pieces = await piecesLuesDeLEnvoi(ctx, envoiId);
   const { lignes, idDuRang } = lignesDesPdf(pieces, reponses.genres ?? {});
-  const tapes: Record<number, string> = {};
-  for (const [rang, id] of idDuRang) if (reponses.tapes?.[id]) tapes[rang] = reponses.tapes[id];
-  const plan = planDeRangement(lignes, await clientsQuOnPeutReconnaitre(ctx), reponses.choix ?? {}, tapes);
+  const corrections: Record<number, CorrectionDeLigne> = {};
+  for (const [rang, id] of idDuRang) if (reponses.corrections?.[id]) corrections[rang] = reponses.corrections[id];
+  const retirees = [...idDuRang].filter(([rang]) => corrections[rang]?.retiree).map(([, id]) => id);
+  const plan = planDeRangement(lignes, await clientsQuOnPeutReconnaitre(ctx), reponses.choix ?? {}, corrections);
   if (!plan.ok) return { plan, rangees: 0 };
-  return { plan, ...(await rangerEnvoiSelonLePlan(ctx, envoiId, plan.clients, idDuRang)) };
+  return { plan, ...(await rangerEnvoiSelonLePlan(ctx, envoiId, plan.clients, idDuRang, retirees)) };
 }
 
 const tousLesClients = (ctx: Ctx) => withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => tx.select().from(clients));
@@ -270,7 +278,7 @@ async function main() {
     const { piece: tilleuls } = await deposer(ctx, envoi.id, await pdfAvecTexte(SANS_NOM));
     await traiterPiecesEnAttente(ctx);
 
-    const r = await ranger(ctx, envoi.id, { tapes: { [tilleuls!.id]: "SARL Les Tilleuls" } });
+    const r = await ranger(ctx, envoi.id, { corrections: { [tilleuls!.id]: { nom: "SARL Les Tilleuls" } } });
     assert.deepEqual([r.rangees, "clientsCrees" in r ? r.clientsCrees : -1], [3, 2], "rangement inattendu");
 
     const ficheMartins = await chargerFicheClient(ctx, martins.id);
@@ -532,6 +540,133 @@ async function main() {
     assert.deepEqual(enFile, [], "une pièce sans fichier a mis quelque chose en file de purge");
   });
 
+  // ── Corriger un import avant de ranger — ses réponses du 21 décembre 2026 ──
+  // *« 1 oui, 2 oui »*, puis *« il faut pouvoir modifier toutes les infos nom
+  // adresse num »* (planche `appli/soignee/corriger-un-import.html`).
+
+  await essai("une pièce retirée part avant le rangement, son fichier en file ; l'autre se range sous le nom, l'adresse et le numéro corrigés", async () => {
+    await nettoyerBase();
+    _reinitialiserFabriqueLLM(iaDeSuite("{}"));
+    const ctx = await monter("Essai corrections");
+    const envoi = await ouvert(ctx, "lot.zip", 2);
+    const { piece: martins } = await deposer(ctx, envoi.id, await pdfAvecTexte(FACTURE_MARTINS));
+    const { piece: lenoir } = await deposer(ctx, envoi.id, await pdfAvecTexte(DEVIS_LENOIR));
+    await traiterPiecesEnAttente(ctx);
+    const [cle] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select({ cle: piecesImportees.fichierCle }).from(piecesImportees).where(eq(piecesImportees.id, lenoir!.id))
+    );
+    const r = await ranger(ctx, envoi.id, {
+      corrections: {
+        [lenoir!.id]: { retiree: true },
+        [martins!.id]: { nom: "Mme Martin", adresse: "1 place Royale, 44000 Nantes", telephone: "06 00 00 00 01" },
+      },
+    });
+    assert.equal(r.rangees, 1, "la pièce corrigée ne s'est pas rangée seule");
+    assert.equal("retirees" in r ? r.retirees : 0, 1, "la pièce retirée n'est pas comptée partie");
+    const fiches = await tousLesClients(ctx);
+    assert.deepEqual(
+      fiches.map((c) => ({ nom: c.nom, adresse: c.adresse, telephone: c.telephone })),
+      [{ nom: "Mme Martin", adresse: "1 place Royale, 44000 Nantes", telephone: "06 00 00 00 01" }],
+      "la fiche ne porte pas ce qu'il a corrigé, ou une fiche est née de la pièce retirée"
+    );
+    const restes = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select({ id: piecesImportees.id, nomLu: piecesImportees.nomLu }).from(piecesImportees)
+    );
+    assert.deepEqual(restes, [{ id: martins!.id, nomLu: "Mme Martin" }], "la pièce retirée est restée, ou la rangée ne porte pas le nom corrigé");
+    const enFile = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select().from(fichiersAPurger).where(eq(fichiersAPurger.storageKey, cle.cle!))
+    );
+    assert.equal(enFile.length, 1, "le fichier de la pièce retirée n'est pas mis en file de purge");
+  });
+
+  await essai("tout retiré : rien ne se range, rien ne naît, et l'envoi vide part", async () => {
+    await nettoyerBase();
+    _reinitialiserFabriqueLLM(iaDeSuite("{}"));
+    const ctx = await monter("Essai tout retiré");
+    const envoi = await ouvert(ctx, "pas-a-moi.pdf", 1);
+    const { piece } = await deposer(ctx, envoi.id, await pdfAvecTexte(FACTURE_MARTINS));
+    await traiterPiecesEnAttente(ctx);
+    const r = await ranger(ctx, envoi.id, { corrections: { [piece!.id]: { retiree: true } } });
+    assert.equal(r.rangees, 0);
+    assert.deepEqual(await tousLesClients(ctx), [], "une fiche est née d'une pièce retirée");
+    const envois = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => tx.select().from(envoisPieces));
+    assert.deepEqual(envois, [], "l'envoi vide est resté : l'import le reprendrait à chaque ouverture");
+    assert.equal(await envoiEnCours(ctx), null, "l'import reprend un envoi qui n'a plus rien");
+  });
+
+  await essai("une pièce retirée déjà rangée entre-temps : rien ne part, tout s'annule", async () => {
+    const { ctx, envoi, tilleuls } = await rangementPartiel("Essai retrait tardif");
+    const martins = (await tousLesClients(ctx)).find((c) => c.nom === MARTINS_RANGE)!;
+    const [facture] = (await chargerFicheClient(ctx, martins.id))!.pieces.factures;
+    await assert.rejects(
+      rangerEnvoiSelonLePlan(ctx, envoi.id, [], new Map(), [tilleuls.id, facture.id]),
+      /Une pièce retirée a changé/,
+      "une pièce rangée a pu se retirer comme une pièce à ranger"
+    );
+    assert.deepEqual((await piecesLuesDeLEnvoi(ctx, envoi.id)).map((p) => p.id), [tilleuls.id], "la pièce à ranger est partie avec le retrait refusé");
+    assert.equal((await chargerFicheClient(ctx, martins.id))!.pieces.factures.length, 1, "la pièce rangée est partie");
+  });
+
+  await essai("« Supprimer aussi » : la pièce seule part avec sa fiche ; une fiche qui porte autre chose garde tout", async () => {
+    // *« 3 rajouter un bouton cliquable supprimer le client en même temps »*.
+    const { ctx } = await rangementPartiel("Essai fiche et pièce");
+    const autre = await monter("Entreprise voisine");
+    const fiches = await tousLesClients(ctx);
+    const martins = fiches.find((c) => c.nom === MARTINS_RANGE)!;
+    const lenoir = fiches.find((c) => c.nom === "Mme Lenoir")!;
+    const [facture] = (await chargerFicheClient(ctx, martins.id))!.pieces.factures;
+    const [devis] = (await chargerFicheClient(ctx, lenoir.id))!.pieces.devis;
+    assert.equal(await seulePieceDuClient(ctx, martins.id), facture.id, "la pièce seule de sa fiche ne se reconnaît pas");
+
+    // Une fiche à deux pièces n'est pas née de la seule pièce par erreur.
+    await rangerTableau(ctx, "t.csv", [
+      {
+        existant: martins.id,
+        nom: MARTINS_RANGE,
+        adresse: null,
+        telephone: null,
+        pieces: [{ rang: 0, genre: "devis", numero: "T-0002", objet: null, jour: "2025-01-10", montant: "90.00", nom: MARTINS_RANGE, chantier: null, cle: "t-0002" }],
+      },
+    ]);
+    const [deuxieme] = (await chargerFicheClient(ctx, martins.id))!.pieces.devis;
+    assert.ok(deuxieme, "la ligne du tableau ne s'est pas rangée chez lui");
+    assert.equal(await seulePieceDuClient(ctx, martins.id), null, "une fiche à deux pièces se propose de partir avec l'une");
+    assert.equal(await effacerLaFicheAvecSaSeulePiece(ctx, facture.id), "porte-autre-chose");
+    assert.equal(await supprimerPieceImportee(ctx, deuxieme.id), true);
+
+    // Un chantier : la fiche porte autre chose, rien ne part.
+    await creerChantier(ctx, { nom: "Taille", clientId: lenoir.id });
+    assert.equal(await seulePieceDuClient(ctx, lenoir.id), null, "une fiche qui porte un chantier se propose de partir");
+    assert.equal(await effacerLaFicheAvecSaSeulePiece(ctx, devis.id), "porte-autre-chose");
+    assert.equal((await chargerFicheClient(ctx, lenoir.id))!.pieces.devis.length, 1, "le devis est parti alors que rien ne devait partir");
+
+    assert.equal(await effacerLaFicheAvecSaSeulePiece(autre, facture.id), "introuvable", "une autre entreprise efface une fiche de la sienne");
+    assert.equal(await effacerLaFicheAvecSaSeulePiece(ctx, facture.id), "effacee");
+    assert.equal(await chargerFicheClient(ctx, martins.id), null, "la fiche est restée");
+    const restes = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select({ id: piecesImportees.id }).from(piecesImportees).where(eq(piecesImportees.id, facture.id))
+    );
+    assert.deepEqual(restes, [], "la pièce est restée");
+    assert.equal(await effacerLaFicheAvecSaSeulePiece(ctx, facture.id), "introuvable", "une pièce déjà partie s'efface une seconde fois");
+  });
+
+  await essai("toute table qui vise un client est connue de « Supprimer aussi »", async () => {
+    // Une table neuve qui vise un client, oubliée dans `CE_QU_UNE_FICHE_PORTE`,
+    // laisserait partir une fiche qui la porte.
+    const { rows } = await pool.query<{ t: string; col: string }>(
+      `SELECT DISTINCT c.conrelid::regclass::text AS t, a.attname AS col
+         FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+        WHERE c.contype = 'f' AND c.confrelid = 'clients'::regclass`
+    );
+    assert.ok(rows.length > 0, "aucune clé vers clients lue : la mesure ne prouve rien");
+    assert.deepEqual(rows.filter((r) => r.col !== "client_id"), [], "une clé vers clients ne passe pas par client_id");
+    assert.deepEqual(
+      [...new Set(rows.map((r) => r.t))].sort(),
+      [...CE_QU_UNE_FICHE_PORTE, "envois_pieces", "pieces_importees"].sort(),
+      "les tables qui visent un client ne sont pas celles que « Supprimer aussi » regarde"
+    );
+  });
+
   await essai("une AUTRE entreprise ne voit ni ne lit les pièces", async () => {
     await nettoyerBase();
     _reinitialiserFabriqueLLM(iaDeSuite("{}"));
@@ -600,7 +735,7 @@ async function main() {
     const { ctx, envoi, tilleuls } = await rangementPartiel("Essai second rangement");
     await vieillir(ctx, envoi.id, ANNULER_PENDANT_MS + 1000);
     const reste = await envoiEnCours(ctx);
-    const r = await ranger(ctx, reste!.id, { tapes: { [tilleuls.id]: "SARL Les Tilleuls" } });
+    const r = await ranger(ctx, reste!.id, { corrections: { [tilleuls.id]: { nom: "SARL Les Tilleuls" } } });
     assert.equal(r.rangees, 1, "la pièce restée ne se range pas une fois son nom tapé");
 
     const etat = await envoiEnCours(ctx);

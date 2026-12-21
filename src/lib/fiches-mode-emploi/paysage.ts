@@ -857,18 +857,21 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ecran: "Client",
     ou: "« Chantiers », « Vos clients », puis son nom",
     intitule: "Supprimer un devis ou une facture importés par erreur",
-    motsCles: ["importe", "importee", "erreur", "trompe", "autre", "entreprise", "enlever", "retirer", "piece"],
+    motsCles: ["importe", "importee", "erreur", "trompe", "autre", "entreprise", "enlever", "retirer", "piece", "aussi", "ensemble"],
     // Sa demande du 21 décembre 2026 : une facture d'une autre entreprise,
     // importée par erreur, ne se retirait pas.
     geste:
-      "Sur sa fiche, touchez le devis ou la facture importés, puis « Supprimer ce devis » ou « Supprimer cette facture », et « Supprimer ».",
+      "Sur sa fiche, touchez le devis ou la facture importés, puis « Supprimer ce devis » ou « Supprimer cette facture », et « Supprimer ». " +
+      "Si c'est tout ce que porte sa fiche, cochez « Supprimer aussi » : la fiche part avec.",
     reserve:
-      "Réservé au patron, et seulement pour un document importé : ce que Cause a émis reste. C'est définitif, et une facture supprimée ne compte plus dans Mon année.",
+      "Réservé au patron, et seulement pour un document importé : ce que Cause a émis reste. C'est définitif, et une facture supprimée ne compte plus dans Mon année. " +
+      "Une fiche qui porte autre chose (un chantier, un autre document) se supprime par « Supprimer ce client ».",
     source: "src/app/clients/[id]/PieceDuDossier.tsx",
-    preuves: ['dataAtlas="supprimer-piece"', "supprimerPieceImporteeAction(piece.id)"],
+    preuves: ['dataAtlas="supprimer-piece"', "supprimerPieceImporteeAction(piece.id, avecLaFiche)", "Supprimer aussi ${seuleDeLaFiche}"],
     ailleurs: [
-      { source: "src/lib/documents-du-client.ts", preuves: ["Supprimer ce devis", "Supprimer cette facture"] },
-      { source: DOSSIER, preuves: ["patron={importe}"] },
+      { source: "src/lib/documents-du-client.ts", preuves: ["Supprimer ce devis", "Supprimer cette facture", "Elle part avec sa fiche"] },
+      { source: DOSSIER, preuves: ["patron={importe}", "seulePieceDuClient(ctx, id)"] },
+      { source: "src/components/atlas/FeuilleSuppressionClients.tsx", preuves: ['repere="supprimer-aussi-le-client"'] },
     ],
   },
   {

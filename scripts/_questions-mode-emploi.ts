@@ -289,6 +289,11 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     // Sa question du 21 décembre 2026, mot pour mot.
     ["si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer", "clients-supprimer-piece-importee"],
     ["supprimer une facture importée par erreur", "clients-supprimer-piece-importee"],
+    // Ses mots du 21 décembre 2026.
+    ["supprimer la facture importée et le client en même temps", "clients-supprimer-piece-importee"],
+    ["on peux la changer en modifiant le nom au moment de l'import", "clients-corriger-import"],
+    ["il faut pouvoir modifier toute les infos nom adresse num", "clients-corriger-import"],
+    ["retirer une facture qui n'est pas a moi avant de ranger l'import", "clients-corriger-import"],
     ["apprendre un mot a atlas", "catalogue-mots"],
     ["ou est le catalogue", "catalogue-ouvrir"],
     ["ajouter un materiel au catalogue", "catalogue-nouvelle-entree"],
