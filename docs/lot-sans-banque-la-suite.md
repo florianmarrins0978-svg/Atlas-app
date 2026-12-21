@@ -2,8 +2,11 @@
 
 21 décembre 2026. Tes cinq choix sur la planche « Sans banque, la suite »
 (`appli/soignee/sans-banque-suite.html`), codés dans le lot « dossier sans
-banque ». Niveau 3 (migrations 0247 à 0249, la TVA). Rien n'est sur `main`
-avant la batterie unique que tu as demandée.
+banque ». Niveau 3 (migrations 0247 à 0249, la TVA). La batterie du 21 décembre
+au soir : 746 suites base sur 747, 262 suites navigateur sur 263. Ses deux
+rouges sont corrigés (ci-dessous), et rejoués seuls, verts. Leur correction
+touche les routes de fichiers : le garde-fou de `main` demande une seconde
+batterie (`npx tsx scripts/verifier-ce-qui-a-bouge.ts` : « niveau 3 »).
 
 ## Le verdict
 
@@ -16,6 +19,8 @@ avant la batterie unique que tu as demandée.
 | Rejeter (ma proposition) | **Codé** : dans Mes dossiers, un ticket seul rejeté se reprend en photo ou se corrige (sa feuille rouverte sur ce qu'il avait écrit, la raison du rejet au-dessus), et revient « corrigé ». Il ne se propose plus de se relier à lui-même | les gestes d'une ligne de banque sur la carte d'un ticket | `src/app/termines/comptable/CarteARegarder.tsx`, `src/server/repositories/achats-tva.ts` |
 | Une facture sans TVA (trouvé en vérifiant) | **Corrigé** : HT égal au TTC, une facture est autoliquidée (sous-traitance du bâtiment) ou d'un fournisseur en franchise, et ses totaux ne disent pas lequel. Elle n'entre plus d'office aux achats (elle se note dans Ma TVA, où l'autoliquidation se choisit) ; payée par la banque, le dossier dit « TVA à lire sur la pièce » au lieu d'une TVA de zéro dite sûre. Même chose pour des totaux qui se contredisent (HT nul ou au-dessus du TTC) | la garde écrite à côté dans `achatDeLaFacture` : la règle `tvaDeLaFacture` la porte seule, pour les deux chemins | `src/lib/achat-tva.ts` |
 | La forme d'un identifiant (trouvé par la revue) | **Fondu** : une seule règle, `estUnIdentifiant`, dans 26 fichiers. Une adresse au faux identifiant (`------…`) répond « introuvable » avant toute requête, au lieu d'une panne de la base | 24 copies : `const UUID` (×3), `FORMAT_UUID` (×3), `UUID_RE`, `IDENTIFIANT` (×4), `FORME_UUID`, et 13 motifs écrits dans la condition (`git diff 5b9a85925 -U0 -- src \| grep -E "^-.*/\^\[0-9a-f" \| grep -vc "^-const"`) | `src/lib/identifiant.ts` |
+| Un PDF rangé qui ne s'ouvrait pas (trouvé par la batterie) | **Corrigé**, défaut de `main` depuis le 8 décembre : la règle du type d'un fichier ignorait le PDF. Une facture rangée parmi les tickets, ou la pièce PDF d'une ligne chez ta comptable, partait comme un fichier inconnu : « Ouvrir la facture » la faisait télécharger au lieu de l'afficher. La règle porte le PDF | la compensation écrite à côté dans la route des bilans (`b.nature === "pdf" ? "application/pdf" : …`) | `src/lib/type-de-fichier.ts` |
+| Le mode d'emploi de l'assistant (trouvé par la batterie) | **Corrigé** : trois fiches citaient « Payé par » dans la feuille d'un achat et « Plusieurs tickets du même montant », que le lot a déplacé dans `PayePar` et changé en « pièces ». L'assistant aurait enseigné un geste dont le texte n'était plus là | rien : une fiche qui suit son écran | `src/lib/fiches-mode-emploi/facture.ts`, `comptable.ts` |
 
 ## La demande
 
@@ -95,6 +100,7 @@ Chacun rouge sur le bon test, le fichier rendu ensuite.
 | S15 | l'Excel sans « Paiement » ni l'apport (revue point 8, avant sa correction) | `src/lib/excel-du-dossier.ts` | `test-dossier-trois-fichiers`, 1 |
 | S16 | la garde retirée d'une action que l'ancienne liste oubliait (`direLePaiementAction`) | `src/app/termines/tva/actions.ts` | `test-roles-capacites-db`, 2 |
 | S17 | `estUnIdentifiant` accepte tout texte non vide | `src/lib/identifiant.ts` | 5 suites sur 7 : `test-logging` 1, `test-places-du-papier` 2, `test-fiche-securite` 2, `test-retour-intervention` 1, `test-credits-ia` 1 ; `test-acces-comptables-db` et `test-double-verification-db` restent vertes (aucun de leurs cas ne passe un identifiant mal formé) |
+| S18 | la règle du type d'un fichier sans le PDF (son état d'avant, le cas écrit d'abord) | `src/lib/type-de-fichier.ts` | `test-type-de-fichier` 1, et dans la batterie `test-sans-banque-la-suite-e2e` 1 (« application/octet-stream ») |
 
 Le premier sabotage de la photo (S3) visait `rendreCorrige` et restait vert : pour un ticket seul, « corrigé » se lit à sa date de retouche, `rendreCorrige` ne touche qu'une ligne de banque. Le contrôle était juste, le sabotage mal placé ; refait sur la date, rouge. Le contrôle « sans lecture » de la photo (revue point 7) comptait d'abord les appels d'une méthode qui n'existe pas (`lireImages`) : il ne pouvait pas rougir. Corrigé sur `lireImage`, il compte 0 lecture pour la photo seule, 1 pour le ticket scanné.
 
@@ -102,6 +108,8 @@ Le premier sabotage de la photo (S3) visait `rendreCorrige` et restait vert : po
 
 | Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
 |---|---|---|---|
+| le PDF dans `typeDepuisCle` | `git grep -n '"application/pdf" :' -- src` : 0 après la correction ; la seule compensation (bilans) est partie. Les autres `application/pdf` écrits dans `src/app` servent un PDF que le serveur compose, pas un fichier rangé | `git grep -n "typeDepuisCle(" -- src \| grep -v "function typeDepuisCle"` : 9 routes ; un PDF qu'elles servent s'ouvre au lieu de se télécharger, une photo ou une dictée ne change pas | `test-type-de-fichier`, `test-ticket-en-pdf`, `test-logo-depuis-un-pdf`, `test-photos-acceptees`, `test-signature-audio`, `test-remise-de-fichier`, `test-fichiers-autorisation-db`, `test-dossiers-comptables-db` : 8 en code 0 ; les 11 suites navigateur qui ouvrent un fichier rangé (`ls scripts/test-*-e2e.ts \| xargs grep -lE "/piece/\|ticket/\|bilans/\|api/fichiers\|Ouvrir la facture\|pièce s'ouvre"`) : 11 sur 11, puis `test-sans-banque-la-suite-e2e` une seconde fois, vert |
+| les fiches du mode d'emploi | `npx tsx scripts/test-mode-emploi.ts` lit chaque preuve dans son fichier : 0 preuve morte après la correction | l'assistant, qui les enseigne : `git grep -n "fiches-mode-emploi" -- src \| grep import` | `test-mode-emploi` 39, deux fois |
 | Payé par sous un ticket (A) | `git grep -n -E '<PayePar\b' -- src` : les deux composants du même nom ont maintenant deux noms (`PayeParDeroulant` pour le règlement d'un client, d'avant le lot) | `payeParADemander` : 2 ; `poserMoyenDuPaiement` : 1 | `test-sans-banque-la-suite-db` 27, `test-achats-par-la-piece` 19, `test-dossier-sans-banque-db` 35 ; Ma TVA regardé ; la suite navigateur l'appuie |
 | La catégorie d'un ticket seul (0247), copiée sur sa ligne | la ligne et le ticket lus par la même règle (`categorieDeLaLigneComptable`) ; la copie se fait dans `relierTicket`, seul à relier | `poserCategorieAction` : 1, `relierTicket` : le Check up et les trois gestes de jonction | `test-sans-banque-la-suite-db`, `test-pour-mon-comptable-db` 26, `test-pour-mon-comptable` 65 ; le relevé regardé |
 | L'apport et la colonne, au PDF et à l'Excel | `git grep -n 'dont un apport personnel\|"Ligne de banque"' -- src` : 4, la règle (3) et l'écran de ta comptable (`Verification.tsx:292`, à dessiner, ci-dessous) ; la phrase et le nom écrits à la main dans le PDF sont partis | `colonneDuPaiement`, `libelleAvecLApport` : 2 chacun | `test-dossier-comptable-pdf` 28, `test-dossier-trois-fichiers` 31, `test-dossier-sans-banque-db` 35 (qui lisait encore « Ligne de banque » : adaptée à la règle) |
@@ -157,6 +165,7 @@ Le skill `revue-des-oublis`, un agent qui ne voyait ni la conversation ni mes co
 ## La mesure
 
 - trouvé par la revue : 12
+- trouvé par la batterie : 2 (le mode d'emploi, venu du lot ; le PDF, venu de `main`)
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert, et qui le tranche
@@ -171,4 +180,4 @@ Le skill `revue-des-oublis`, un agent qui ne voyait ni la conversation ni mes co
 | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois : rien ne repère un achat en double, ni avant ni après ce lot | toi : un avertissement au dépôt (« déjà dans Ma TVA ? ») se dessine d'abord |
 | la date imprimée de la facture, plutôt que celle du dépôt | toi : il faut la faire lire par l'IA |
 | les numéros de migration : `origin/claude/hopeful-lovelace-852ypw` porte 0243 et 0244, `origin/claude/zen-johnson-74d5i5` 0244 (`git ls-tree -r --name-only <branche> -- drizzle \| grep "/024[3-9]"`). Les migrations se suivent par leur nom : pas de panne, mais deux 0244 se lisent mal | moi : si l'une arrive sur `main` avant ce lot, je renumérote les miennes à la fusion ; sinon, à elles |
-| la batterie unique, puis `main` | ton « oui », déjà donné pour une seule batterie à la fin ; je te préviens avant de la lancer |
+| la seconde batterie, puis `main` | toi : ton « oui » ; la première a été jouée sur ton « oui » d'une seule batterie à la fin |

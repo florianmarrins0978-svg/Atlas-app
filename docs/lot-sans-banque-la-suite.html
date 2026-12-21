@@ -58,7 +58,7 @@
 <body>
 <main>
 <h1 id="sans-banque-la-suite--tes-cinq-choix-codés">Sans banque, la suite : tes cinq choix codés</h1>
-<p>21 décembre 2026. Tes cinq choix sur la planche « Sans banque, la suite » (<code>appli/soignee/sans-banque-suite.html</code>), codés dans le lot « dossier sans banque ». Niveau 3 (migrations 0247 à 0249, la TVA). Rien n'est sur <code>main</code> avant la batterie unique que tu as demandée.</p>
+<p>21 décembre 2026. Tes cinq choix sur la planche « Sans banque, la suite » (<code>appli/soignee/sans-banque-suite.html</code>), codés dans le lot « dossier sans banque ». Niveau 3 (migrations 0247 à 0249, la TVA). La batterie du 21 décembre au soir : 746 suites base sur 747, 262 suites navigateur sur 263. Ses deux rouges sont corrigés (ci-dessous), et rejoués seuls, verts. Leur correction touche les routes de fichiers : le garde-fou de <code>main</code> demande une seconde batterie (<code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : « niveau 3 »).</p>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -108,6 +108,18 @@
 <td><strong>Fondu</strong> : une seule règle, <code>estUnIdentifiant</code>, dans 26 fichiers. Une adresse au faux identifiant (<code>------…</code>) répond « introuvable » avant toute requête, au lieu d'une panne de la base</td>
 <td>24 copies : <code>const UUID</code> (×3), <code>FORMAT_UUID</code> (×3), <code>UUID_RE</code>, <code>IDENTIFIANT</code> (×4), <code>FORME_UUID</code>, et 13 motifs écrits dans la condition (<code>git diff 5b9a85925 -U0 -- src | grep -E "^-.*/\^\[0-9a-f" | grep -vc "^-const"</code>)</td>
 <td><code>src/lib/identifiant.ts</code></td>
+</tr>
+<tr>
+<td>Un PDF rangé qui ne s'ouvrait pas (trouvé par la batterie)</td>
+<td><strong>Corrigé</strong>, défaut de <code>main</code> depuis le 8 décembre : la règle du type d'un fichier ignorait le PDF. Une facture rangée parmi les tickets, ou la pièce PDF d'une ligne chez ta comptable, partait comme un fichier inconnu : « Ouvrir la facture » la faisait télécharger au lieu de l'afficher. La règle porte le PDF</td>
+<td>la compensation écrite à côté dans la route des bilans (<code>b.nature === "pdf" ? "application/pdf" : …</code>)</td>
+<td><code>src/lib/type-de-fichier.ts</code></td>
+</tr>
+<tr>
+<td>Le mode d'emploi de l'assistant (trouvé par la batterie)</td>
+<td><strong>Corrigé</strong> : trois fiches citaient « Payé par » dans la feuille d'un achat et « Plusieurs tickets du même montant », que le lot a déplacé dans <code>PayePar</code> et changé en « pièces ». L'assistant aurait enseigné un geste dont le texte n'était plus là</td>
+<td>rien : une fiche qui suit son écran</td>
+<td><code>src/lib/fiches-mode-emploi/facture.ts</code>, <code>comptable.ts</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
@@ -381,6 +393,12 @@
 <td><code>src/lib/identifiant.ts</code></td>
 <td>5 suites sur 7 : <code>test-logging</code> 1, <code>test-places-du-papier</code> 2, <code>test-fiche-securite</code> 2, <code>test-retour-intervention</code> 1, <code>test-credits-ia</code> 1 ; <code>test-acces-comptables-db</code> et <code>test-double-verification-db</code> restent vertes (aucun de leurs cas ne passe un identifiant mal formé)</td>
 </tr>
+<tr>
+<td>S18</td>
+<td>la règle du type d'un fichier sans le PDF (son état d'avant, le cas écrit d'abord)</td>
+<td><code>src/lib/type-de-fichier.ts</code></td>
+<td><code>test-type-de-fichier</code> 1, et dans la batterie <code>test-sans-banque-la-suite-e2e</code> 1 (« application/octet-stream »)</td>
+</tr>
 </tbody></table></div>
 <p>Le premier sabotage de la photo (S3) visait <code>rendreCorrige</code> et restait vert : pour un ticket seul, « corrigé » se lit à sa date de retouche, <code>rendreCorrige</code> ne touche qu'une ligne de banque. Le contrôle était juste, le sabotage mal placé ; refait sur la date, rouge. Le contrôle « sans lecture » de la photo (revue point 7) comptait d'abord les appels d'une méthode qui n'existe pas (<code>lireImages</code>) : il ne pouvait pas rougir. Corrigé sur <code>lireImage</code>, il compte 0 lecture pour la photo seule, 1 pour le ticket scanné.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
@@ -391,6 +409,18 @@
 <th>Qui emploie ce qui a été touché</th>
 <th>Ce qui y a été joué</th>
 </tr></thead><tbody>
+<tr>
+<td>le PDF dans <code>typeDepuisCle</code></td>
+<td><code>git grep -n '"application/pdf" :' -- src</code> : 0 après la correction ; la seule compensation (bilans) est partie. Les autres <code>application/pdf</code> écrits dans <code>src/app</code> servent un PDF que le serveur compose, pas un fichier rangé</td>
+<td><code>git grep -n "typeDepuisCle(" -- src | grep -v "function typeDepuisCle"</code> : 9 routes ; un PDF qu'elles servent s'ouvre au lieu de se télécharger, une photo ou une dictée ne change pas</td>
+<td><code>test-type-de-fichier</code>, <code>test-ticket-en-pdf</code>, <code>test-logo-depuis-un-pdf</code>, <code>test-photos-acceptees</code>, <code>test-signature-audio</code>, <code>test-remise-de-fichier</code>, <code>test-fichiers-autorisation-db</code>, <code>test-dossiers-comptables-db</code> : 8 en code 0 ; les 11 suites navigateur qui ouvrent un fichier rangé (<code>ls scripts/test-*-e2e.ts | xargs grep -lE "/piece/|ticket/|bilans/|api/fichiers|Ouvrir la facture|pièce s'ouvre"</code>) : 11 sur 11, puis <code>test-sans-banque-la-suite-e2e</code> une seconde fois, vert</td>
+</tr>
+<tr>
+<td>les fiches du mode d'emploi</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> lit chaque preuve dans son fichier : 0 preuve morte après la correction</td>
+<td>l'assistant, qui les enseigne : <code>git grep -n "fiches-mode-emploi" -- src | grep import</code></td>
+<td><code>test-mode-emploi</code> 39, deux fois</td>
+</tr>
 <tr>
 <td>Payé par sous un ticket (A)</td>
 <td><code>git grep -n -E '&lt;PayePar\b' -- src</code> : les deux composants du même nom ont maintenant deux noms (<code>PayeParDeroulant</code> pour le règlement d'un client, d'avant le lot)</td>
@@ -547,6 +577,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 12</li>
+<li>trouvé par la batterie : 2 (le mode d'emploi, venu du lot ; le PDF, venu de <code>main</code>)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
@@ -588,8 +619,8 @@
 <td>moi : si l'une arrive sur <code>main</code> avant ce lot, je renumérote les miennes à la fusion ; sinon, à elles</td>
 </tr>
 <tr>
-<td>la batterie unique, puis <code>main</code></td>
-<td>ton « oui », déjà donné pour une seule batterie à la fin ; je te préviens avant de la lancer</td>
+<td>la seconde batterie, puis <code>main</code></td>
+<td>toi : ton « oui » ; la première a été jouée sur ton « oui » d'une seule batterie à la fin</td>
 </tr>
 </tbody></table></div>
 </main>
