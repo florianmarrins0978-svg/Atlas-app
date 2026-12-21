@@ -10,6 +10,7 @@
    (Playwright requis. Voir tests/README.md.)
    ======================================================================= */
 const { chromium } = require('playwright');
+const { reprendreDansChaqueContexte } = require('./reprendre-les-pannes');
 const B = process.env.BASE_URL || 'http://127.0.0.1:8080';
 
 let pass = 0, fail = 0; const fails = [];
@@ -54,6 +55,9 @@ const CROQUIS_ESSAI = '/tmp/croquis-essai-e2e.png';
 
 (async () => {
   const browser = await chromium.launch(EXE ? { executablePath: EXE } : {});
+  // Une page que le site en ligne sert en panne passagère se rouvre
+  // (`reprendre-les-pannes.js`).
+  reprendreDansChaqueContexte(browser, B);
   const ctx = await browser.newContext();
   // Coupe les ressources externes (polices/CDN) : tests hors-ligne, rapides et déterministes.
   await ctx.route(/googleapis|gstatic|cloudflare|jsdelivr/i, r => r.abort());

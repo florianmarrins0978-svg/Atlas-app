@@ -5,6 +5,9 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { exigerLesOutils } from "./_outil-requis";
+import { lancerNavigateur } from "./e2e-browser";
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { reprendreDansChaqueContexte } = require("../appli/tests/reprendre-les-pannes.js");
 
 exigerLesOutils("bash", "curl");
 
@@ -29,7 +32,12 @@ exigerLesOutils("bash", "curl");
  *   4. la racine qui répond 503 une fois : « Vérifier que la racine mène à
  *      l'appli », l'étape suivante, passe aussi ;
  *   5. une connexion qui tombe sans réponse : l'étape rougit ET nomme la page
- *      (`set -e` l'arrêtait avant le nom).
+ *      (`set -e` l'arrêtait avant le nom) ;
+ *   6. la batterie en ligne (`appli/tests/e2e.js`) ouvre ses pages dans
+ *      Chromium, par `reprendreDansChaqueContexte` : `nav.js` puis la page
+ *      elle-même en 503 une fois, la page se rouvre et sa barre est là ; sans
+ *      la reprise, elle manque (la contre-épreuve se joue à chaque fois) ; un
+ *      404 ne se redemande pas.
  */
 
 const RACINE = path.join(__dirname, "..");
@@ -55,7 +63,8 @@ function scriptDeLEtape(etape: string): string {
 
 /** `COUPEE` : la connexion tombe sans réponse (curl rend « 000 »). */
 const COUPEE = 0;
-type Panne = { chemin: string; reponses: number[] };
+/** `avecCorps` : la panne rend une page d'erreur, comme GitHub ; sans, Chromium refuse de l'afficher. */
+type Panne = { chemin: string; reponses: number[]; avecCorps?: boolean };
 
 /**
  * Un site local qui sert `appli/`, sauf la page en panne, qui rend ses codes
@@ -71,7 +80,7 @@ async function fauxSite(panne: Panne) {
     demandes.set(chemin, n + 1);
     if (chemin === panne.chemin && n < panne.reponses.length && panne.reponses[n] !== 200) {
       if (panne.reponses[n] === COUPEE) req.socket.destroy();
-      else res.writeHead(panne.reponses[n]).end();
+      else res.writeHead(panne.reponses[n]).end(panne.avecCorps ? `<h1>${panne.reponses[n]}</h1>` : undefined);
       return;
     }
     const fichier = path.join(APPLI, chemin === "" ? "index.html" : chemin);
@@ -84,7 +93,12 @@ async function fauxSite(panne: Panne) {
   });
   await new Promise<void>((ok) => serveur.listen(0, "127.0.0.1", ok));
   const { port } = serveur.address() as AddressInfo;
-  return { adresse: `http://127.0.0.1:${port}/`, demandes, fermer: () => new Promise<void>((ok) => serveur.close(() => ok())) };
+  const fermer = () => {
+    // Chromium garde ses connexions ouvertes : sans les couper, `close` attend.
+    serveur.closeAllConnections();
+    return new Promise<void>((ok) => serveur.close(() => ok()));
+  };
+  return { adresse: `http://127.0.0.1:${port}/`, demandes, fermer };
 }
 
 function jouerLEtape(adresse: string, etape = ETAPE): Promise<{ code: number | null; sortie: string }> {
@@ -168,6 +182,44 @@ async function main() {
     await site.fermer();
     assert.notEqual(r.code, 0, "une connexion coupée passe");
     assert.match(r.sortie, new RegExp(`Écran manquant ou en erreur : ${PAGE.replace(".", "\\.")}`), `la page n'est pas nommée :\n${r.sortie.split("\n").slice(-3).join("\n")}`);
+  });
+
+  await cas("la batterie en ligne : une page ouverte en panne passagère se rouvre, un 404 non", async () => {
+    /** La page `app.html` ouverte comme `e2e.js` l'ouvre, avec ou sans la reprise. */
+    const ouvrir = async (panne: Panne, avecReprise: boolean) => {
+      const site = await fauxSite(panne);
+      const base = site.adresse.replace(/\/$/, "");
+      const navigateur = await lancerNavigateur();
+      try {
+        if (avecReprise) reprendreDansChaqueContexte(navigateur, base);
+        const page = await (await navigateur.newContext()).newPage();
+        const reponse = await page.goto(`${base}/app.html`, { waitUntil: "domcontentloaded" }).catch((e: Error) => e);
+        await page.waitForTimeout(150);
+        const statut = reponse instanceof Error ? reponse.message.split("\n")[0] : reponse?.status();
+        return { statut, liens: await page.locator(".arborea-appnav .link").count(), demandes: site.demandes };
+      } finally {
+        await navigateur.close();
+        await site.fermer();
+      }
+    };
+    const sans = await ouvrir({ chemin: "nav.js", reponses: [503] }, false);
+    assert.equal(sans.liens, 0, `sans la reprise, la barre est là malgré nav.js en 503 (${sans.liens} liens) : le cas ne mesure rien`);
+    const script = await ouvrir({ chemin: "nav.js", reponses: [503] }, true);
+    assert.equal(script.liens, 5, `nav.js en 503 une fois : la barre a ${script.liens} liens au lieu de 5`);
+    assert.equal(script.demandes.get("nav.js"), 2, "nav.js n'a pas été redemandé une seule fois");
+    for (const avecCorps of [true, false]) {
+      const page = await ouvrir({ chemin: "app.html", reponses: [503], avecCorps }, true);
+      assert.equal(page.statut, 200, `la page en 503 une fois${avecCorps ? "" : ", sans corps,"} n'a pas été rouverte (${page.statut})`);
+      assert.equal(page.liens, 5, "la page rouverte n'a pas sa barre");
+    }
+    const durable = await ouvrir({ chemin: "app.html", reponses: [503, 503, 503, 503, 503], avecCorps: true }, true);
+    assert.equal(durable.statut, 503, "une page en panne durable ne finit pas sur son 503");
+    assert.equal(durable.demandes.get("app.html"), 4, "une page en panne durable n'a pas été demandée quatre fois");
+    for (const avecCorps of [true, false]) {
+      const absente = await ouvrir({ chemin: "app.html", reponses: [404, 404, 404, 404], avecCorps }, true);
+      assert.ok(absente.statut === 404 || String(absente.statut).includes("ERR_HTTP_RESPONSE_CODE_FAILURE"), `une page absente rend ${absente.statut}`);
+      assert.equal(absente.demandes.get("app.html"), 1, "une page absente a été redemandée");
+    }
   });
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} La vérification des pages servies : ${echecs} échec(s).`);
