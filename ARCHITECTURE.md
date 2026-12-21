@@ -40556,7 +40556,7 @@ rejet. Lue là où passe chaque geste sur une ligne (`poser`, `poserCategorie`,
 `estFigee` dans `src/server/repositories/pour-mon-comptable.ts`). Depuis le §743,
 un troisième écrit sur `mouvements_bancaires` : `completerRepasAchat`
 (`achats-tva.ts`) remet « corrigée » la ligne qui a écrit un repas retouché, et
-le refuse d'abord dans un dossier arrêté (`achatFige`).
+le refuse d'abord dans un dossier arrêté (`etatDesTickets`).
 
 **Corrigé en chemin** : la première version figeait tout, et cassait cette
 boucle. `test-verification-comptable-db` et `test-retour-comptable-db` l'ont
@@ -40564,7 +40564,7 @@ attrapée ; `TODO.md` disait « aucun écran ne la montre », c'était faux (les
 cartes de rejet de Mes dossiers).
 
 **Gardé depuis le §743** : `supprimerAchatTva` refuse un ticket rangé dans un
-dossier arrêté (`ticketFige`), un ticket entré seul compris ; aucun écran
+dossier arrêté (`etatDesTickets`), un ticket entré seul compris ; aucun écran
 n'appelle encore `supprimerAchatAction`.
 
 ### 2. L'arrêt ne vérifiait pas que le FEC tombe juste
@@ -43186,7 +43186,7 @@ décider) :
 | son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte) |
 | une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
 | un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
-| un ticket rangé | ne s'efface plus (`ticketFige`), et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`achatFige`) |
+| un ticket rangé | ne s'efface plus, et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`etatDesTickets` : rangé, figé, écrit) |
 | la caisse | retire ce que tout achat en espèces d'avant le dossier y a pris, par la même marche que le dossier (`marcheDeLaCaisse`), comme elle compte toute espèce reçue avant lui |
 
 **Une seule lecture du dossier** (`lireLeDossier`,
@@ -43252,3 +43252,39 @@ dossier » se fermait avec.
 lignes avec ses tickets en espèces. Une ligne d'un dossier d'avant la règle,
 rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants
 relisent les liens d'aujourd'hui (pas éprouvé). `docs/lot-dossier-sans-banque.md`.
+
+## §744 : Sans banque, la suite : le ticket se dit payé, se range, et la facture d'un fournisseur entre par sa pièce
+
+**Ses cinq choix du 21 décembre 2026** sur la planche
+`appli/soignee/sans-banque-suite.html` (`docs/lot-sans-banque-la-suite.md`),
+codés sur le socle du §743.
+
+| | La règle | Où |
+|---|---|---|
+| « Payé par » sous un ticket (A) | demandé sous un ticket qui ne dit pas son moyen, jamais sous un ticket qu'une ligne paie ni sous un ticket d'un dossier arrêté, sauf rejeté | `payeParADemander` (`src/lib/achats-par-la-piece.ts`), `PayeParDuTicket.tsx` |
+| un ticket « Autre » se range (0247) | `achats_tva.categorie_comptable`, posée d'un appui sur le relevé ; la ligne qui le paie ensuite garde ce choix (`relierTicket` le copie si elle n'en a pas), le sien l'emporte, « Reprendre celle que dit la pièce » rend la nature | `poserCategorieDuTicket` (`achats-tva.ts`), `relierTicket` (`pour-mon-comptable.ts`) |
+| l'apport sur le PDF et l'Excel (B) | la colonne d'un dossier sans banque s'appelle « Paiement », et la ligne d'un achat dit « dont un apport personnel de … » : deux règles lues par le PDF et l'Excel | `colonneDuPaiement`, `libelleAvecLApport` (`src/lib/dossier-du-comptable.ts`) |
+| la facture d'un fournisseur (B, 0248) | ses deux totaux lus, elle entre aux achats à son dépôt (`achats_tva.facture_recue_id`), sa TVA par `tvaDeLaFacture` seule (HT nul, au-dessus du TTC ou égal : rien n'entre, la TVA « à lire sur la pièce ») ; elle reste offerte aux lignes (`facturesRecuesLibres`) tant qu'aucune ne paie son achat et qu'il n'est pas payé en espèces, et la ligne qui la prend paie l'achat sans le recompter | `entrerLaFactureAuxAchats` (`achats-tva.ts`), `achatDeLaFacture` (`src/lib/achat-tva.ts`) |
+| le ticket rejeté se reprend | en photo, rangée sans être relue (`rangerPhotoSeuleAction`), l'ancienne photo dans la file à purger ; ou corrigé sur sa feuille rouverte ; il revient « corrigé » à sa date de retouche | `joindrePhotoAchat`, `corrigerAchat` (`achats-tva.ts`) |
+
+**Le mot de la pièce.** Une facture se dit « Facture » partout où un ticket se
+dit « Ticket » : `motDuTicket` pour une pièce, `motDesPieces` pour une carte
+qui en propose plusieurs (« Plusieurs pièces du même montant. Laquelle ? »).
+
+**Le jour d'une pièce reçue (0249).** `devis_recus.recu_le` et
+`prix_achat.releve_le` prenaient `current_date`, le jour du serveur : entre
+minuit à Paris et minuit UTC, une facture reçue entrait à la veille. Leur
+valeur par défaut est le jour de Paris, comme l'échéance d'une facture (0241).
+
+**La garde de facturation se lit dans chaque action.** Le contrôle des rôles
+(`test-roles-capacites-db.ts`) relève toutes les actions de Ma TVA dans leur
+fichier ; une liste tenue à la main en avait oublié sept. Une action qui
+partage un chemin privé pose sa garde elle-même.
+
+**Écarté ou laissé à lui.** Une facture sans totaux lus n'a aucun geste pour
+les taper (une planche d'abord). Une facture de partenaire, comme tout ticket
+« Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA : le choix est
+le sien ou celui de sa comptable. L'écran de sa comptable titre « Ligne de
+banque » une colonne qui porte le nom d'un ticket sans banque, et ne dit pas
+comment il a été payé : à dessiner.
+

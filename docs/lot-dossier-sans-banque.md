@@ -221,7 +221,7 @@ Deux revues : une après les lots 1 et 2 (14 trouvailles), une sur le lot entier
 | quoi | qui |
 |---|---|
 | l'apport au 108 (4551 en société) et le 512 pour chèque, virement et carte : modifiables dans Numéros de compte | ta comptable, pour information |
-| « Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs ; les gestes d'un ticket seul rejeté dans Mes dossiers | les quatre planches, à dessiner (ton « 2 ok »), puis toi |
-| l'apport dit sur la ligne du PDF | toi : une cinquième planche ? |
-| les 27 suites navigateur et les écrans : le compte de démonstration n'a pas de banque reliée, les lignes que posent les suites se lisent donc sans banque ; une aide corrigée sans être jouée | la batterie le dira ; les écrans, ton accord pour un serveur dans le dossier du lot |
+| « Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs ; les gestes d'un ticket seul rejeté dans Mes dossiers | ~~dessinés, choisis et codés le 21 décembre~~ : `docs/lot-sans-banque-la-suite.md` |
+| l'apport dit sur la ligne du PDF | ~~choisi (B) et codé le 21 décembre~~, l'Excel compris : `docs/lot-sans-banque-la-suite.md` |
+| les suites navigateur des écrans touchés (30 depuis la suite) : le compte de démonstration n'a pas de banque reliée, les lignes que posent les suites se lisent donc sans banque ; une aide corrigée sans être jouée | la batterie unique le dira ; les écrans ont été regardés le 21 décembre (`docs/lot-sans-banque-la-suite.md`) |
 | la batterie, puis `main` | ton « oui » |

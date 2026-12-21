@@ -11,6 +11,11 @@
 - **un verdict de sa comptable vise `mouvement_id` OU `achat_id`** (0246, `verdicts_comptable_une_entree`) ; la branche `claude/charming-cori-10kc7n` pose encore les siens sur `mouvement_id` seul, et doit l'adopter en se réconciliant ;
 - **le titre d'une entrée sort de `titreDeLEntree`** : le libellé d'un ticket seul dit comment il a été payé (la colonne « Paiement » du PDF, la ligne de paiement du FEC), jamais son nom.
 - **la caisse se parcourt dans `marcheDeLaCaisse` seule** (`dossier-du-comptable.ts`), pour le dossier comme pour ce qu'il y avait avant lui (`caisseAvant`) : un achat en espèces y prend ce qu'elle a, le reste est un apport (`sansLigne.apport`, écrit en OD au compte `apport`). La caisse d'avant refait une marche PAR DOSSIER RANGÉ, chacun avec ce qu'il a écrit (`arretQuiRange`, `ticketsSeulsDuDossierRange`) : une somme rendrait la caisse négative là où la marche la laisse à zéro, et une marche unique dans l'ordre des jours déplacerait un ticket saisi après un arrêt. Un dépôt plus gros que la caisse, lui, reste refusé (`refusDeLaCaisse`).
+- **la suite (§744)** : une facture de fournisseur aux deux totaux lus entre aux achats par `entrerLaFactureAuxAchats` (`achats-tva.ts`), sa TVA par `tvaDeLaFacture` seule ; elle reste offerte aux lignes (`facturesRecuesLibres`) jusqu'à ce qu'une ligne paie son achat. Joindre une pièce à une ligne passe par `relierTicket`, seul à poser `justification: "ticket"` : il paie l'achat sans le recompter, et donne à la ligne la catégorie du ticket si elle n'en a pas ;
+- **le mot d'une pièce sort de `motDuTicket` ou `motDesPieces`**, jamais « ticket » écrit en dur : une facture se dit « Facture » ;
+- **le PDF et l'Excel lisent les mêmes règles** (`colonneDuPaiement`, `libelleAvecLApport`) : une phrase recopiée dans l'un divergera de l'autre ;
+- **une action serveur pose `exigerFacturation` dans son propre corps**, même quand elle partage un chemin privé : le contrôle des rôles la lit là, et relève toutes les actions de Ma TVA dans leur fichier ;
+- **un jour par défaut en base est celui de Paris** (`(now() AT TIME ZONE 'Europe/Paris')::date`, 0241 et 0249), jamais `current_date` : la base vit en UTC.
 
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
 

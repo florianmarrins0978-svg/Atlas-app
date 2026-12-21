@@ -2,7 +2,7 @@
 
 21 décembre 2026. Tes cinq choix sur la planche « Sans banque, la suite »
 (`appli/soignee/sans-banque-suite.html`), codés dans le lot « dossier sans
-banque ». Niveau 3 (migrations 0247 et 0248, la TVA). Rien n'est sur `main`
+banque ». Niveau 3 (migrations 0247 à 0249, la TVA). Rien n'est sur `main`
 avant la batterie unique que tu as demandée.
 
 ## Le verdict
@@ -28,34 +28,46 @@ avant la batterie unique que tu as demandée.
 
 ## Les inventaires
 
-« La suite » se mesure depuis `ee9057bfe` (la fusion de `main` qui la précède) ; le lot entier, depuis `origin/main`.
+« La suite » se mesure depuis `ee9057bfe` (la fusion de `main` qui la précède) ; le lot entier, depuis `origin/main`. Chaque nombre est la sortie de sa commande, le 21 décembre au soir, au commit de ce document.
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers de code de la suite (src, scripts, drizzle, appli) | `git diff --name-only ee9057bfe..HEAD -- src scripts drizzle appli \| wc -l` | 43 |
-| migrations de la suite | `git diff --name-only ee9057bfe..HEAD -- drizzle/` | 2 (0247, 0248) |
+| fichiers de code de la suite (src, scripts, drizzle, appli) | `git diff --name-only ee9057bfe..HEAD -- src scripts drizzle appli \| wc -l` | 51 |
+| migrations de la suite | `git diff --name-only ee9057bfe..HEAD -- drizzle/` | 3 (0247, 0248, 0249) |
 | écrans atteints par le lot entier | `npm run niveau` (la ligne « Écrans atteints ») | 87 |
-| modules touchés hors écrans | `git diff --name-only ee9057bfe..HEAD -- src \| grep -v "\.tsx$\|/page\.ts\|route\.ts"` | 16 |
-| suites qui lisent un de ces modules (hors schéma) | `m=$(git diff --name-only ee9057bfe..HEAD -- src \| grep -v "\.tsx$\|/page\.ts\|route\.ts\|db/schema" \| sed -E "s#^src/##; s#\.ts$##" \| paste -sd"\|"); grep -lE "src/($m)(\.ts)?\"" scripts/test-*.ts` | 39 (37 base, 2 navigateur) |
+| modules touchés hors écrans | `git diff --name-only ee9057bfe..HEAD -- src \| grep -v "\.tsx$\|/page\.ts\|route\.ts"` | 19 |
+| suites qui lisent un de ces modules (hors schéma) | `m=$(git diff --name-only ee9057bfe..HEAD -- src \| grep -v "\.tsx$\|/page\.ts\|route\.ts\|db/schema" \| sed -E "s#^src/##; s#\.ts$##" \| paste -sd"\|"); grep -lE "src/($m)(\.ts)?\"" scripts/test-*.ts` | 46 (44 base, 2 navigateur) ; cinq de plus qu'avant la revue, qui lisent `export-entreprise` |
 | suites navigateur des écrans touchés | `ls scripts/test-*-e2e.ts \| xargs grep -l "termines/comptable\|/comptable/\|termines/tva\|reglages/fournisseurs"` | 30 |
-| appelants de `motDuTicket` (le mot « Facture » ou « Ticket ») | `git grep -n "\bmotDuTicket(" -- src \| grep -v "function motDuTicket"` | 6 |
+| appelants de `motDuTicket` | `git grep -n "\bmotDuTicket(" -- src \| grep -v "function motDuTicket"` | 7 |
+| appelants de `motDesPieces` (né de la revue) | `git grep -n "\bmotDesPieces(" -- src \| grep -v "function motDesPieces"` | 1 (la carte du Check up) |
 | appelants de `tvaDeLaFacture` | `git grep -n "\btvaDeLaFacture(" -- src \| grep -v "function tvaDeLaFacture"` | 2 (`montantsDeLaLigne`, `achatDeLaFacture`) |
 | soustractions TTC moins HT d'une facture écrites ailleurs | `git grep -n -E 'totalTtc\)? ?- ?(Number\()?[a-zA-Z.]*totalHt\|ttc - [a-zA-Z.]*ht\b\|total_ttc - total_ht' -- src` | 1, la règle elle-même |
 | appelants de `achatDeLaFacture` | `git grep -n "\bachatDeLaFacture(" -- src \| grep -v "function achatDeLaFacture"` | 2 (le dépôt, la pose des totaux) |
-| appelants de `poserTotauxDuDevisRecu` | `git grep -n "\bposerTotauxDuDevisRecu(" -- src \| grep -v "function"` | 1 (le dépôt) |
-| lecteurs de `facturesRecuesLibres` | `git grep -n "\bfacturesRecuesLibres(" -- src \| grep -v "function"` | 3 |
-| lecteurs de `payeParADemander` | `git grep -n "\bpayeParADemander(" -- src \| grep -v "function"` | 2 (la liste de Ma TVA, le geste) |
-| moyens d'effacer une facture déposée ou sa fiche | `git grep -n 'devisRecus' -- src \| grep -i 'delete'` et `git grep -n 'societesAchat' -- src/server \| grep -i 'delete'` | 0 : aucun geste ne retire une facture déposée ; l'achat né d'elle s'efface dans Ma TVA, et la facture redevient alors joignable à sa ligne |
+| appelants de `poserTotauxDuDevisRecu` | `git grep -n "\bposerTotauxDuDevisRecu(" -- src \| grep -v "function poserTotauxDuDevisRecu"` | 1 (le dépôt) |
+| lecteurs de `facturesRecuesLibres` | `git grep -n "\bfacturesRecuesLibres(" -- src \| grep -v "function facturesRecuesLibres"` | 3 |
+| lecteurs de `payeParADemander` | `git grep -n "\bpayeParADemander(" -- src \| grep -v "function payeParADemander"` | 2 (la liste de Ma TVA, le geste) |
+| lecteurs de `colonneDuPaiement` et `libelleAvecLApport` (nés de la revue) | `git grep -n "\bcolonneDuPaiement(" -- src \| grep -v "function colonneDuPaiement"` ; `git grep -n "\blibelleAvecLApport(" -- src \| grep -v "function libelleAvecLApport"` | 2 chacun : le PDF et l'Excel |
+| appelants de `estUnIdentifiant` (né de la revue) | `git grep -n "\bestUnIdentifiant(" -- src \| grep -v "function estUnIdentifiant"` | 16, dans les actions de Ma TVA et de Pour mon comptable |
+| copies restantes de la forme d'un identifiant | `git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}\|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'` | 29 lignes dans 28 fichiers, laissées à une vague à part |
+| appelants de `rangerPhotoSeuleAction` (né de la revue) | `git grep -n "\brangerPhotoSeuleAction(" -- src \| grep -v "function rangerPhotoSeuleAction"` | 1 (la carte d'un ticket rejeté) |
+| actions de Ma TVA que le contrôle des rôles garde | `grep -c "^export async function" src/app/termines/tva/actions.ts` | 14, relevées dans le fichier (la liste écrite à la main en gardait 7) |
+| écritures qui pourraient retirer une facture déposée ou sa fiche | `git grep -nE "(update\|delete)\((devisRecus\|societesAchat)\)" -- src` | 3 : la marge et le contact d'une fiche, les totaux d'une facture. Aucune ne pose `deletedAt` : aucun geste ne retire une facture déposée. La commande de la première version (`grep -i delete`) rendait 12 lignes, toutes des lectures qui filtrent `deletedAt` ; elle concluait juste, sans le mesurer |
 
-**Les écrans regardés** (`npm run voir`, compte « Atelier Démo » de la base d'essai locale, serveur lancé par la commande que tu as permise) :
+## Les écrans regardés
+
+Le 21 décembre au soir, au commit `55e55432e`, sur un compte d'essai « Atelier Démo » créé pour l'occasion dans la base d'essai locale (deux dossiers : novembre arrêté avec un ticket rejeté, décembre avec quatre factures de fournisseurs, deux tickets, cinq virements), serveur lancé par la commande que tu as permise, puis arrêté. Le compte et ses scripts n'entrent pas dans le dépôt.
 
 | Écran | Ce qu'il montre |
 |---|---|
-| `/termines/tva` | « Pépinière des Coteaux, 21 décembre. Facture. 1 250,00 € TTC, TVA récupérée 208,33 € », avec « Payé par » ; la Quincaillerie (sans moyen) avec « Payé par » ; Bricoman (payé par carte) sans |
-| `/termines/comptable/2026-12` | « Facture Pépinière des Coteaux, Matériaux et plants, 601, Paiement non dit » ; « Ticket Bricoman, À classer, 471, Payé par carte » ; « Ticket Quincaillerie Moreau, 601, Paiement non dit » |
-| `/termines/comptable/dossiers` | la carte rouge « Rejetée par votre comptable, Kiloutou, 60,00 €, 14 novembre, « Quel chantier ? » », « Prendre le ticket en photo » (vert) et « Corriger le ticket » |
+| `/termines/comptable`, après Check up | « 3 lignes vues, 1 reliée. 2 attendent votre réponse. » ; la carte d'une ligne de 96 € : « Plusieurs pièces du même montant. Laquelle ? », « Chaux Démo, Facture du 8 décembre », « Droguerie Démo, Ticket du 9 décembre », « Aucune des deux » ; celle de 150 € : « Plusieurs factures du même montant. Laquelle ? » |
+| « Joindre la facture » sur un virement de 480 € | « Ou une facture déjà rangée : Bois Démo, Planches, 480,00 € », avec les autres factures entrées aux achats et non payées : le point 1 de la revue, vu |
+| `/termines/comptable/2026-12` | « Facture Graviers Démo, Matériaux et plants, 601, Paiement non dit » ; la ligne qui paie le ticket de la station : « À classer, 471, Ticket du 3 décembre, relié par Cause » |
+| `/termines/comptable/dossiers` | « Rejetée par votre comptable, Loueur Démo, 60,00 €, 10 novembre, « Quel chantier ? » », « Prendre le ticket en photo », « Corriger le ticket » |
+| `/termines/tva?annee=2026&t=12` | trois factures « 21 décembre. Facture. », chacune avec « Payé par » ; le ticket de la station (payé par sa ligne) sans ; TVA déductible 541,52 € |
+| `/reglages/fournisseurs` | les trois fiches ; « 0 devis reçu » sous une fiche qui porte une facture (le compteur ne compte que les devis, `reglages/fournisseurs/page.tsx:33`, d'avant le lot) |
+| `/comptable/<jeton>`, chez elle | le dossier de novembre, « 1 sur 2 lignes vérifiées, 1 rejetée » ; **la colonne s'appelle « Ligne de banque » et porte « Ticket Loueur Démo », et rien ne dit comment il a été payé** (ce que le PDF et l'Excel disent) |
 
-Pas regardé : la feuille rouverte d'un ticket rejeté et la feuille des catégories d'un ticket seul (la suite navigateur les ouvre et les remplit), le PDF avec l'apport (sa composition est jouée par `test-dossier-comptable-pdf`).
+Pas regardés : la feuille rouverte d'un ticket rejeté et la feuille des catégories (la suite navigateur les ouvre et les remplit) ; la prise de photo (pas d'appareil ici) ; `/termines/tva/deductible`, `/termines/comptable/apercu` et la vérification d'une facture chez elle (aucune facture dans son dossier d'essai) ; `/reglages/donnees` (l'export se lit par `test-export-entreprise`) ; l'Excel et le PDF (lus par `test-dossier-trois-fichiers` et `test-dossier-comptable-pdf`). Les autres écrans que `npm run niveau` dit atteints (87 pour le lot entier) le sont par des modules partagés : leurs 30 suites navigateur se jouent dans la batterie.
 
 ## Les sabotages
 
@@ -74,21 +86,30 @@ Chacun rouge sur le bon test, le fichier rendu ensuite.
 | S9 | la nature toujours « Autre » | `src/lib/achat-tva.ts` | 2 |
 | S10 | une facture sans TVA entrée aux achats (le défaut, avant sa correction) | `src/lib/achat-tva.ts` | `test-sans-banque-la-suite-db`, 1 |
 | S11 | une ligne payée sur une facture sans TVA, TVA zéro dite sûre (le défaut, avant sa correction) | `src/lib/achat-tva.ts` | `test-dossier-trois-fichiers`, 1 |
+| S12 | une facture entrée aux achats retirée des factures offertes (l'ancienne règle, revue point 1) | `src/server/repositories/pour-mon-comptable.ts` | `test-sans-banque-la-suite-db`, 3 |
+| S13 | la catégorie du ticket non copiée sur la ligne qui le paie (revue point 2) | `src/server/repositories/pour-mon-comptable.ts` | `test-sans-banque-la-suite-db`, 1 |
+| S14 | le jour d'une pièce reçue pris à l'horloge de la base (revue point 5, avant 0249) | `drizzle/0249_jour_d_une_piece_recue.sql` | `test-jour-d-une-piece-recue-db`, 2 sur 2, l'horloge de la session décalée exprès |
+| S15 | l'Excel sans « Paiement » ni l'apport (revue point 8, avant sa correction) | `src/lib/excel-du-dossier.ts` | `test-dossier-trois-fichiers`, 1 |
+| S16 | la garde retirée d'une action que l'ancienne liste oubliait (`direLePaiementAction`) | `src/app/termines/tva/actions.ts` | `test-roles-capacites-db`, 2 |
 
-Le premier sabotage de la photo (S3) visait `rendreCorrige` et restait vert : pour un ticket seul, « corrigé » se lit à sa date de retouche, `rendreCorrige` ne touche qu'une ligne de banque. Le contrôle était juste, le sabotage mal placé ; refait sur la date, rouge.
+Le premier sabotage de la photo (S3) visait `rendreCorrige` et restait vert : pour un ticket seul, « corrigé » se lit à sa date de retouche, `rendreCorrige` ne touche qu'une ligne de banque. Le contrôle était juste, le sabotage mal placé ; refait sur la date, rouge. Le contrôle « sans lecture » de la photo (revue point 7) comptait d'abord les appels d'une méthode qui n'existe pas (`lireImages`) : il ne pouvait pas rougir. Corrigé sur `lireImage`, il compte 0 lecture pour la photo seule, 1 pour le ticket scanné.
 
 ## Ce que chaque modification peut casser ailleurs
 
 | Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
 |---|---|---|---|
-| Payé par sous un ticket (A) | `git grep -n -E '<PayePar\b' -- src` : 4 ; deux sont un autre composant du même nom, le choix du moyen d'un règlement de client (`EnAttenteDePaiement.tsx:702`, une liste), d'avant le lot | `payeParADemander` : 2 ; `poserMoyenDuPaiement` : 1 | `test-sans-banque-la-suite-db` 24, `test-achats-par-la-piece` 19, `test-dossier-sans-banque-db` 35 ; Ma TVA regardé ; la suite navigateur l'appuie |
-| La catégorie d'un ticket seul (0247) | `git grep -n 'categorieComptable' -- src` : 6 (le schéma deux fois, la pose sur un ticket, la pose sur une ligne, deux lectures), la ligne et le ticket lus par la même règle (`categorieDeLaLigneComptable`) | `poserCategorieAction` : 1 | `test-sans-banque-la-suite-db`, `test-pour-mon-comptable-db` 26, `test-pour-mon-comptable` 65 ; le relevé regardé ; la feuille des catégories, par la suite navigateur |
-| L'apport sur le PDF | la part d'apport lue par le FEC, l'Excel et le PDF (`sansLigne.apport`) | `avecLesApports` : 1 | `test-dossier-comptable-pdf` 28 |
-| La facture d'un fournisseur (0248), le mot « Facture » | les 6 lecteurs de `motDuTicket` (le relevé, sa carte, l'assistant, le PDF, le titre d'une pièce, la nature dite dans Ma TVA) | `achatDeLaFacture` : 2, `poserTotauxDuDevisRecu` : 1, `facturesRecuesLibres` : 3, `joindreFactureRecue` : 1 | `test-sans-banque-la-suite-db`, `test-fournisseurs-partenaires-rls` 16, `test-devis-prix-achat-db` 8, `test-acces-comptable` 24, `test-pieces-de-l-assistant` 9, `test-ticket-en-pdf` ; Ma TVA et le relevé regardés |
-| Le ticket rejeté repris ou corrigé | l'état « corrigé » d'un ticket seul se lit à sa date de retouche ; chaque retouche passe par `rendreCorrige` pour la ligne qui l'aurait écrit | `achatACorrigerAction`, `corrigerAchatAction`, `joindrePhotoAchatAction` : 1 chacun (la carte) | `test-sans-banque-la-suite-db`, `test-verification-comptable-db` 13, `test-retour-comptable-db` 7 ; Mes dossiers regardé |
-| Une facture sans TVA, « à lire sur la pièce » | la soustraction TTC moins HT : 1, la règle ; la ligne de banque payée sur une facture (le même défaut, corrigé par la même règle) | `tvaDeLaFacture` : 2 | `test-dossier-trois-fichiers` 30, `test-fec-au-hasard`, `test-sans-banque-la-suite-db`, et les 37 suites base |
+| Payé par sous un ticket (A) | `git grep -n -E '<PayePar\b' -- src` : les deux composants du même nom ont maintenant deux noms (`PayeParDeroulant` pour le règlement d'un client, d'avant le lot) | `payeParADemander` : 2 ; `poserMoyenDuPaiement` : 1 | `test-sans-banque-la-suite-db` 27, `test-achats-par-la-piece` 19, `test-dossier-sans-banque-db` 35 ; Ma TVA regardé ; la suite navigateur l'appuie |
+| La catégorie d'un ticket seul (0247), copiée sur sa ligne | la ligne et le ticket lus par la même règle (`categorieDeLaLigneComptable`) ; la copie se fait dans `relierTicket`, seul à relier | `poserCategorieAction` : 1, `relierTicket` : le Check up et les trois gestes de jonction | `test-sans-banque-la-suite-db`, `test-pour-mon-comptable-db` 26, `test-pour-mon-comptable` 65 ; le relevé regardé |
+| L'apport et la colonne, au PDF et à l'Excel | `git grep -n 'dont un apport personnel\|"Ligne de banque"' -- src` : 4, la règle (3) et l'écran de ta comptable (`Verification.tsx:292`, à dessiner, ci-dessous) ; la phrase et le nom écrits à la main dans le PDF sont partis | `colonneDuPaiement`, `libelleAvecLApport` : 2 chacun | `test-dossier-comptable-pdf` 28, `test-dossier-trois-fichiers` 31, `test-dossier-sans-banque-db` 35 (qui lisait encore « Ligne de banque » : adaptée à la règle) |
+| La facture d'un fournisseur (0248), offerte tant qu'elle n'est pas payée | les 7 lecteurs de `motDuTicket` ; l'export de l'entreprise rangeait sa photo sous « ticket-tva » (corrigé, `test-export-entreprise` 12) | `achatDeLaFacture` : 2, `poserTotauxDuDevisRecu` : 1, `facturesRecuesLibres` : 3 | `test-sans-banque-la-suite-db`, `test-fournisseurs-partenaires-rls` 16, `test-devis-prix-achat-db` 8, `test-acces-comptable` 24, `test-pieces-de-l-assistant` 9, `test-ticket-en-pdf` ; les cinq suites qui lisent l'export ; Ma TVA, le relevé et la jonction regardés |
+| Le ticket rejeté repris ou corrigé, la photo seule | l'ancienne photo d'un achat partait sans être purgée : `joindrePhotoAchat` la met dans la file ; la garde de facturation glissée dans un chemin privé : remise dans chaque action | `rangerPhotoSeuleAction` : 1, `joindrePhotoAchatAction` : 1 | `test-sans-banque-la-suite-db`, `test-verification-comptable-db` 13, `test-retour-comptable-db` 7, `test-roles-capacites-db`, `test-ecritures-declarees`, `test-photo-entrante`, `test-document-a-lire` ; Mes dossiers regardé |
+| Le jour d'une pièce reçue (0249) | les colonnes de jour qui ont une valeur par défaut : `grep -n 'date("' src/server/db/schema.ts \| grep -i default` rend 3 lignes, un tableau vide et les deux de ce lot, au jour de Paris. `git grep -n -i current_date -- drizzle` rend 3 lignes : les deux défauts de 0132 que 0249 remplace, et une comparaison dans le déclencheur de l'archive à dix ans (0210), d'avant le lot, où un jour d'écart à minuit ne change rien | `ajouterDevisRecu`, `ajouterPrixAchat` | `test-jour-d-une-piece-recue-db` 2, `test-devis-prix-achat-db` 8 |
+| Une facture sans TVA, « à lire sur la pièce » | `git grep -n -E 'totalTtc\)? ?- ?(Number\()?[a-zA-Z.]*totalHt\|ttc - [a-zA-Z.]*ht\b\|total_ttc - total_ht' -- src` : 1, la règle | `tvaDeLaFacture` : 2 | `test-dossier-trois-fichiers` 31, `test-fec-au-hasard`, `test-sans-banque-la-suite-db` |
+| `estUnIdentifiant` | `git grep -nE '\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}\|\[0-9a-f-\]\{36\}' -- src ':!src/lib/identifiant.ts'` : 29 lignes dans 28 fichiers, relevées, une vague à part | `git grep -n "\bestUnIdentifiant(" -- src \| grep -v "function estUnIdentifiant"` : 16 | les gardes, `test-roles-capacites-db` |
 
-Joué en base montée, après la dernière correction : les 37 suites base de la liste, **37 sur 37 en code 0** (`test-sans-banque-la-suite-db` 24, `test-dossier-sans-banque-db` 35, `test-dossier-trois-fichiers` 30, `test-dossier-comptable-pdf` 28, `test-pour-mon-comptable` 65, `test-fec-au-hasard` 1500 dossiers sans écart). `npx tsc --noEmit` : 0. Les gardes (`test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `test-aucune-fleche`, `test-chartes-lisibles`, `test-actions-serveur-sans-export-de-type`, `test-nom-cause`, `test-une-seule-recherche`, `test-chiffre-dans-la-case`, `test-todo-sans-titre-menteur`, `verifier-memoire`) : toutes en code 0. Les deux suites navigateur de la liste (`test-sans-banque-la-suite-e2e`, écrite pour ce lot, et `test-acces-comptable-e2e`) et les 30 des écrans touchés : dans la batterie.
+Joué en base montée, après la dernière correction : **les 44 suites base qui lisent un module touché, 44 en code 0** (dont `test-sans-banque-la-suite-db` 27, `test-dossier-sans-banque-db` 35, `test-dossier-trois-fichiers` 31, `test-dossier-comptable-pdf` 28, `test-pour-mon-comptable` 65, `test-fec-au-hasard` 1500 dossiers sans écart, `test-jour-d-une-piece-recue-db` 2, `test-export-entreprise` 12), plus `test-ecritures-declarees` et `test-roles-capacites-db`. Au premier passage après la revue, trois étaient rouges (`test-dossier-sans-banque-db`, `test-ecritures-declarees`, `test-roles-capacites-db`), tous trois nés des corrections de la revue : corrigés, rejoués verts. `npx tsc --noEmit` : 0. Les gardes (`test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `test-actions-serveur-sans-export-de-type`, `test-chiffre-dans-la-case`, `test-todo-sans-titre-menteur`, `verifier-memoire`) : toutes en code 0. Les 30 suites navigateur des écrans touchés, dont `test-sans-banque-la-suite-e2e` : dans la batterie.
+
+Pour monter une base neuve, la base d'essai locale a été effacée et remontée (`DROP DATABASE atlas_test`, une base jetable du conteneur, aucune de tes données) : une autre branche y avait laissé une table (`ecritures_correctives`, migration 0237 de `claude/charming-cori-10kc7n`) qui faisait rougir `test-export-entreprise`. Les 254 migrations y passent.
 
 ## Ce qui a été fait autrement, ou refusé
 
@@ -101,21 +122,47 @@ Joué en base montée, après la dernière correction : les 37 suites base de la
 - **Le fichier de la facture est copié parmi les tickets** : partagé, l'effacement de l'un purgerait le fichier de l'autre, et la route d'une pièce ne sert que le dossier des tickets.
 - **L'icône de la facture au relevé est l'appareil photo des tickets**, là où la planche dessinait une facture : la ligne est rangée comme un ticket. À changer si tu y tiens.
 - **Une facture corrigée après un rejet** change l'achat, pas les totaux gardés sur la fiche : l'achat est la pièce du dossier.
+- **Une facture jointe à une ligne d'un autre montant** demande ton accord (comme pour un ticket), puis le FEC l'écrit au montant payé, TVA au prorata : la règle du dossier depuis l'origine (`montantsDeLaLigne`). Ma TVA, elle, garde la TVA de la pièce. L'écart (2,08 € sur 1 250 €) est d'avant le lot et touche tout ticket payé d'un autre montant : à ta comptable de dire laquelle fait foi.
+- **Les deux « Payé par » ne se fondent pas** : la liste du règlement d'un client et les boutons d'un achat sont deux dessins que tu as choisis ; ils portent deux noms.
+- **Les 28 autres copies de la forme d'un identifiant** ne changent pas dans ce lot : la règle existe (`estUnIdentifiant`), les deux fichiers du lot la lisent, le reste est relevé à l'inventaire des doublons.
 
 ## La revue indépendante
 
-À remplir après la revue.
+Le skill `revue-des-oublis`, un agent qui ne voyait ni la conversation ni mes conclusions, sur le diff de la suite (`ee9057bfe..HEAD`). Douze trouvailles ; chacune relue dans le code avant d'être corrigée ou écartée. Son rapport entier n'entre pas dans le dépôt ; ce qu'elle a lu pour chacune est dans la première colonne.
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
+|---|---|---|
+| 1. les cartes d'une sortie face à une facture entrée aux achats : `pour-mon-comptable.ts:521-525`, `git grep -n "carteDeLaLigne(" -- src` | une facture entrée aux achats ne se proposait plus à aucune ligne : payée à plus de cinq jours ou d'un autre montant (un escompte), elle restait à justifier pour toujours | corrigé : `facturesRecuesLibres` l'offre tant qu'aucune ligne ne paie son achat et qu'il n'est pas payé en espèces, et la ligne qui la prend paie l'achat (`relierTicket`). `npx tsx scripts/test-sans-banque-la-suite-db.ts` : 2 rouges avant, 27 verts après ; S12 ; vu à l'écran (« Joindre la facture ») |
+| 2. « Reprendre celle que dit la pièce » sur une ligne : `pour-mon-comptable.ts:292`, `:762`, `sed -n 164,176p scripts/test-sans-banque-la-suite-db.ts` | la ligne lisait la catégorie au ticket, pas chez elle : la reprendre ne la rendait pas | corrigé : `relierTicket` copie la catégorie du ticket sur la ligne qui n'en a pas, la lecture ne repasse plus par le ticket ; le test de la station étendu, rouge puis vert ; S13 |
+| 3. le compte d'une facture de partenaire : `categories-comptables.ts:99`, `dossier-du-comptable.ts:113`, `git grep -n '"autre"' -- src/lib/achat-tva.ts src/lib/categories-comptables.ts` | déduite dans Ma TVA, écrite TTC au 471 sans TVA | écarté, d'avant le lot : relu `categories-comptables.ts:99` (`aClasser`, `tva: null`), tout ticket « Autre » s'écrit ainsi. À toi ou à ta comptable, dans `TODO.md` |
+| 4. une facture sans ses deux totaux : `fournisseurs/actions.ts:301-308`, `git grep -n "poserTotauxDuDevisRecu(" -- src` | elle n'entre nulle part, et aucun geste ne les tape | à toi : un geste neuf se dessine d'abord ; relu `git grep -n "poserTotauxDuDevisRecu(" -- src` : 1 appel, le dépôt. Dans `TODO.md` |
+| 5. le jour d'une pièce reçue : `schema.ts:4810`, `git grep -n -i "timezone" -- src/server/db drizzle/*.sql` | `recu_le` et `releve_le` prenaient le jour du serveur (UTC) | corrigé : `drizzle/0249_jour_d_une_piece_recue.sql`, le jour de Paris. `npx tsx scripts/test-jour-d-une-piece-recue-db.ts` : 0 sur 2 avant, 2 sur 2 après ; S14 |
+| 6. le mot « ticket » : `[periode]/page.tsx:67`, `CarteARegarder.tsx:505`, `git grep -n '"ticket-tva"' -- src` | « ticket » dit d'une facture : la carte du Check up, le relevé, l'export | corrigé : `motDesPieces` (`src/lib/achat-tva.ts`), le mot du relevé, la clé de l'export ; `test-achat-tva`, `test-export-entreprise` 12 ; vu : « Plusieurs pièces du même montant. Laquelle ? » |
+| 7. la photo reprise : `achats-tva.ts:540`, `git grep -n "insert(fichiersAPurger)" -- src/server/repositories` | l'ancienne photo restait au stockage ; la photo d'un ticket déjà saisi passait par une lecture d'IA jetée | corrigé : l'ancienne part dans `fichiers_a_purger` (`joindrePhotoAchat`) ; `rangerPhotoSeuleAction` range sans lire. `test-sans-banque-la-suite-db` : 0 lecture pour la photo seule, 1 pour le scan |
+| 8. l'Excel et le PDF : `excel-du-dossier.ts:92`, `grep -n '"Ligne de banque"\|"Paiement"' src/lib/excel-du-dossier.ts src/server/pdf/dossier-comptable-pdf.ts` | l'Excel ne disait ni « Paiement » ni l'apport, que le PDF dit | corrigé : `colonneDuPaiement`, `libelleAvecLApport` lues par les deux. `test-dossier-trois-fichiers` 30 sur 31 avant, 31 après ; S15 ; `test-dossier-comptable-pdf` 28 |
+| 9. la mémoire : `git diff --stat ee9057bfe..HEAD -- '*.md'`, `git grep -n -E '\b(achatFige\|ticketFige)\b'` | rien d'écrit pour la suite, et trois renvois vers des noms disparus | corrigé : `ARCHITECTURE.md` §744 et les trois renvois (`git grep -n -E '\b(achatFige\|ticketFige)\b' -- ARCHITECTURE.md` : 0), `HANDOVER.md`, `TODO.md`, `CHANGELOG.md` ; `node scripts/verifier-memoire.mjs` vert |
+| 10. les écrans : `npm run niveau \| grep "Écrans atteints"` | 3 écrans regardés sur 87, sans raison pour les autres | fait : sept écrans ouverts au commit `55e55432e` par `npm run voir` et un parcours Playwright du compte d'essai, les autres dits (section « Les écrans regardés ») ; un oubli trouvé chez ta comptable (ci-dessous) |
+| 11. la ligne « moyens d'effacer » : `git grep -n 'devisRecus' -- src \| grep -i 'delete' \| wc -l` | la commande rendait 12 lignes, le document écrivait 0 | corrigé : la commande vise les écritures, `git grep -nE "(update\|delete)\((devisRecus\|societesAchat)\)" -- src` : 3, aucune n'efface |
+| 12. les doublons : `git grep -n "function PayePar\|UN_IDENTIFIANT\|const UUID" -- src` | deux composants `PayePar` ; une troisième forme du contrôle d'identifiant | corrigé pour le lot : `estUnIdentifiant` (`src/lib/identifiant.ts`), `PayeParDeroulant` ; le reste relevé (`docs/doublons-et-rustines.md`) ; `npx tsx scripts/test-pas-de-doublon.ts` vert |
+| après la revue, la session : ses corrections rejouées, `npx tsx scripts/test-roles-capacites-db.ts`, `test-ecritures-declarees.ts`, `test-dossier-sans-banque-db.ts` | trois rouges nés des corrections : la garde de facturation glissée dans un chemin privé, une action neuve qui ne disait pas pourquoi elle ne déclare rien, une suite qui lisait l'ancien nom de colonne ; et la liste des actions gardées de Ma TVA, écrite à la main, qui en oubliait sept | corrigé : la garde dans chaque action (`src/app/termines/tva/actions.ts`), la raison écrite, la suite lit la règle ; la liste se relève dans le fichier (`test-roles-capacites-db.ts`), S16. Les trois rejouées vertes |
+| après la revue, la session : les écrans, `/comptable/<jeton>` | chez ta comptable, la colonne s'appelle « Ligne de banque » au-dessus d'un ticket sans banque, et son paiement n'y paraît pas | à toi : ce qu'elle voit change, une planche d'abord (`Verification.tsx:292`) |
+| ce qu'elle n'a pas pu vérifier | le fuseau de la base en production ; le rendu des écrans et des suites navigateur ; un balayage des fichiers orphelins hors de la file ; la vérification d'une facture chez sa comptable (`Verification.tsx:748-772`) ; le décompte de la lecture d'IA d'une photo seule | le fuseau : 0249 écrit le jour de Paris en toutes lettres (`AT TIME ZONE 'Europe/Paris'`), quel que soit le réglage de la base, et la suite le joue sous deux fuseaux extrêmes (`test-jour-d-une-piece-recue-db.ts`). Les écrans : regardés ; les suites navigateur : dans la batterie. Les orphelins : `retention.ts` pas lu, la correction passe par la file comme les autres effacements. La facture chez elle : pas regardée, jointe à la question de sa colonne. La lecture d'IA : sans objet, `rangerPhotoSeuleAction` ne lit plus |
 
 ## La mesure
 
-- trouvé par la revue : à remplir
+- trouvé par la revue : 12
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert, et qui le tranche
 
 | quoi | qui |
 |---|---|
+| chez ta comptable, la colonne « Ligne de banque » d'un ticket sans banque, et son paiement qui n'y paraît pas (`Verification.tsx:292`) | toi : je te propose « Paiement » en tête, et « Payé par carte » sous le nom du ticket, comme au PDF ; une planche d'abord |
+| une facture aux totaux non lus, ou sans TVA : aucun geste pour les taper (revue point 4) | toi : une planche d'abord |
+| une facture de partenaire, comme tout ticket « Autre », déduite dans Ma TVA et écrite TTC au 471 sans TVA (revue point 3) | toi ou ta comptable |
+| une facture payée d'un autre montant : le FEC prend la TVA au prorata du payé, Ma TVA celle de la pièce | ta comptable : laquelle fait foi |
+| au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) | toi : « Sans facture » sous un virement, si tu veux |
 | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois : rien ne repère un achat en double, ni avant ni après ce lot | toi : un avertissement au dépôt (« déjà dans Ma TVA ? ») se dessine d'abord |
 | la date imprimée de la facture, plutôt que celle du dépôt | toi : il faut la faire lire par l'IA |
-| une photo remplacée laisse l'ancien fichier dans le stockage | moi, au prochain lot qui touche les photos |
-| la batterie, puis `main` | ton « oui », déjà donné pour une seule batterie à la fin |
+| les 28 fichiers qui recopient la forme d'un identifiant | moi, une vague à part |
+| la batterie unique, puis `main` | ton « oui », déjà donné pour une seule batterie à la fin ; je te préviens avant de la lancer |

@@ -1,14 +1,16 @@
 # Prochaines tâches
 
-## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+## ⏳ SANS BANQUE, LA SUITE (ses choix du 21 décembre 2026) : CODÉ, SUR `lot/dossier-sans-banque`, DANS LA BATTERIE UNIQUE
 
-`docs/lot-planche-sans-banque-suite.md`. Ses réponses : *« 2 ok »*, *« 1 oui »*. La planche : `appli/soignee/sans-banque-suite.html`.
+`docs/lot-sans-banque-la-suite.md`, `ARCHITECTURE.md` §744. Ses choix : *« Payé par la À / Autre je choisis ce que tu as proposer / Apport la B / Fournisseur la B / Rejeter je choisis ce que tu as proposé »* ; *« On jouera une seule batterie à la fin »*.
 
 | | |
 |---|---|
-| à lui, sur la planche | 1. « Payé par » sur un ticket déjà enregistré : A ou B ; 2. le ticket « Autre » rangé comme une ligne de banque ; 3. la facture d'un fournisseur sans banque : A ou B ; 4. le ticket rejeté qui se reprend ; 5. l'apport sur le PDF : A ou B |
-| à coder ensuite | sur la branche du lot « dossier sans banque » (`lot/dossier-sans-banque`), dans sa batterie ; ses générateurs `figer.mts` et `exemple.ts` y vivent et rejoignent `main` avec lui |
-| trouvé en figeant | le bandeau du PDF qui parle de la banque sans banque (`dossier-comptable-pdf.ts:868`) ; la carte d'un ticket rejeté qui se propose à lui-même (code du lot) ; les factures de fournisseurs hors de la TVA déductible, banque reliée ou non (préexistant : `devis_recus` n'a pas de TVA) |
+| codé (niveau 3, migrations 0247 à 0249) | les cinq choix ; la revue (douze points) et ses corrections |
+| à lui, à dessiner | l'écran de sa comptable titre « Ligne de banque » la colonne d'un ticket sans banque et ne dit pas comment il a été payé (`src/app/comptable/[jeton]/Verification.tsx:292`) ; une facture dont l'IA n'a pas lu les deux totaux, ou sans TVA, n'a aucun geste pour les taper ; au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) |
+| à lui ou à sa comptable | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
+| à moi, une vague à part | 28 fichiers recopient encore la forme d'un identifiant au lieu de `estUnIdentifiant` (`docs/doublons-et-rustines.md`, « Sécurité ») |
+| limites connues | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime |
 
 ## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
@@ -36,10 +38,10 @@
 | | |
 |---|---|
 | codé (niveau 3, migrations 0244 à 0246) | « Payé par » sur la feuille d'un achat ; le ticket entre au dossier de sa date, son paiement par sa ligne ou par « Payé par » (`src/lib/achats-par-la-piece.ts`) ; une seule lecture du dossier (`lireLeDossier`) ; sa comptable valide ou rejette un ticket ; son relevé sans banque se remplit de ses tickets et règlements ; son écran tel que sur la planche, et la case de Terminés par la même règle ; un achat en espèces prend à la caisse ce qu'elle a, le reste est un apport (108 ou 4551, `marcheDeLaCaisse`, sa décision du 21 décembre) |
-| pas vérifié | les 27 suites navigateur des écrans touchés (`/termines/comptable`, `/comptable/…`, `/termines/tva`) et les écrans eux-mêmes : pas de serveur ni de batterie sans son « oui ». Le risque à y guetter : le compte de démonstration n'a pas de banque reliée, et les lignes que les suites posent elles-mêmes se lisent désormais comme sans banque ; `test-pour-mon-comptable-e2e` lisait « Tout est justifié » pour zéro, corrigée sans être jouée (`sansTicket`) |
-| à lui | la batterie ; la sauvegarde de la branche `lot/dossier-sans-banque` sur GitHub (elle n'existe que dans la session) ; ses choix sur la planche « Sans banque, la suite » (`appli/soignee/sans-banque-suite.html`, publiée le 21 décembre, `docs/lot-planche-sans-banque-suite.md`) : « Payé par » sur un ticket déjà saisi (A ou B), le ticket « Autre » rangé comme une ligne de banque, la facture d'un fournisseur sans banque (A ou B), le ticket rejeté qui se reprend, l'apport sur le PDF (A ou B) |
+| pas vérifié | les 30 suites navigateur des écrans touchés (`/termines/comptable`, `/comptable/…`, `/termines/tva`, `/reglages/fournisseurs`) : dans la batterie unique. Les écrans, eux, ont été regardés le 21 décembre sur un compte d'essai (`docs/lot-sans-banque-la-suite.md`). Le risque à y guetter : le compte de démonstration n'a pas de banque reliée, et les lignes que les suites posent elles-mêmes se lisent désormais comme sans banque ; `test-pour-mon-comptable-e2e` lisait « Tout est justifié » pour zéro, corrigée sans être jouée (`sansTicket`) |
+| à lui | la batterie unique de la fin ; la sauvegarde de la branche `lot/dossier-sans-banque` sur GitHub (elle n'existe que dans la session) |
 | à sa comptable, pour information (rien n'attend) | l'apport au 108 (4551 en société) pour la part d'un achat en espèces que la caisse n'avait pas, et le 512 pour un achat payé par chèque, virement ou carte, au jour de l'achat. Sa réponse du 21 décembre : *« elle changera si besoin tout est modifiable »* ; un autre numéro se pose dans Réglages, Numéros de compte |
-| à coder après ses choix, dans la même batterie | les cinq sujets de la planche ; trouvés en figeant : le bandeau du PDF dit « Chaque ligne de la banque a son justificatif » sans banque (`dossier-comptable-pdf.ts:875`) ; la carte d'un ticket rejeté se propose de le relier à lui-même (`dossiers/page.tsx:102`) ; `devis_recus` n'a ni TVA ni moyen. Les générateurs de la planche (`appli/scripts/sans-banque-suite/figer.mts`, `appli/scripts/apport-sur-le-pdf/exemple.ts`) vivent ici : ils lisent ce que seul le lot a |
+| ses choix de la planche « Sans banque, la suite » | codés dans le même lot : voir « SANS BANQUE, LA SUITE » plus haut |
 | limites connues | une entreprise qui a délié sa banque : ses anciennes lignes et ses tickets en espèces se lisent ensemble au relevé, un retrait y compte avec l'achat qu'il a payé (le FEC, lui, n'écrit qu'une fois) ; une ligne d'un dossier d'avant la règle, rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants relisent les liens d'aujourd'hui, pas ceux de l'arrêt (pas éprouvé) ; à la transition, un ticket qu'un dossier d'avant la règle n'a pas écrit paraît à sa date au relevé du mois et au dossier suivant à l'arrêt |
 | la branche `claude/charming-cori-10kc7n` | son code des verdicts, réconcilié avec `main`, prend le verdict sur `achat_id` (0246) |
 | pansement assumé, à remonter au prochain lot de niveau 2 | la feuille figée s'ouvre sous la tête de la planche : le même calage vit dans `appli/scripts/dossier-sans-banque/composer.mjs`, `autoliquidation`, `duree-sans-noir` et `notifications-telephone` ; il remonte dans `scripts/planche-figee/composer.mjs`, et les copies partent (le niveau 2 joue toutes les suites base : pas tant qu'il a dit « pas de batterie ») |
