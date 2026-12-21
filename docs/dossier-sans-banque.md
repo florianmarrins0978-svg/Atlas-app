@@ -69,6 +69,27 @@ achat en A et en B. Figée par `appli/scripts/dossier-sans-banque/figer.mts`
 (un compte d'essai sans banque, sa comptable entrée par sa porte), composée
 par `composer.mjs` à côté.
 
+## Ses réponses du 21 décembre
+
+- *« un ticket scanné ou rempli, enfin ou pris en photo, même si j'ai pas de
+  banque, il faut qu'il arrive »* : il arrive déjà dans Ma TVA, en TVA
+  **déductible** (vu à l'écran, compte sans banque : trois achats, 54,26 €) ;
+  le scan et la saisie à la main passent par la même action
+  (`src/app/termines/tva/actions.ts:164`). Ce qui manque, c'est le dossier :
+  le point 1 ci-dessus.
+- *« oui tu peux remplacer par ça »* : sans banque, le point ne dit plus
+  « Tout est justifié » (rien ne peut savoir qu'une dépense manque), il compte :
+  « 3 achats, 2 règlements », sur le fond neutre du bloc d'aujourd'hui. Le mois
+  ne répète pas le point : il n'a plus d'état, comme ceux de l'année.
+- *« Les boutons, je les trouve pas très jolis. Et je veux pas que quand on
+  clique, ça se sélectionne en noir »* : sur la feuille d'un achat, la pastille
+  choisie de « Quoi » se remplit du vert des tuiles (aujourd'hui en noir,
+  `FeuilleAchat.tsx`, la nature choisie) ; « Payé par » (B) reprend les quatre
+  tuiles qu'il a choisies le 19 décembre pour la facture (`TuilesDuMoyen`),
+  plus de pastilles. Au codage, la même feuille a une seconde sélection
+  noire, le taux d'une autoliquidation (`FeuilleAchat.tsx`, la ligne « Son
+  taux ») : elle passe au vert avec.
+
 ## Ce qui reste ouvert
 
 | quoi | qui le tranche |

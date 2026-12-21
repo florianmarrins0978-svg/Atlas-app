@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-21
+
+- **Planche « Le dossier se remplit sans banque », ses retouches** (`appli/soignee/dossier-sans-banque.html`, ses réponses du 21 décembre : *« oui tu peux remplacer par ça »*, *« je veux pas que quand on clique, ça se sélectionne en noir »*, `docs/lot-planche-dossier-sans-banque.md`). Sans banque, le point compte « 3 achats, 2 règlements » au lieu de « Tout est justifié » : rien ne peut savoir qu'une dépense manque. Sur la feuille d'un achat, la nature choisie se remplit du vert des tuiles, plus en noir, et « Payé par » (B) reprend les quatre tuiles du moyen de la facture, rendues depuis `TuilesDuMoyen`. Ce que ça évite : un écran qui affirme un contrôle qu'il ne fait pas, et un second dessin du choix du moyen. Rien dans `src/`.
+
 ## 2026-12-20
 
 - **Planche « Le dossier se remplit sans banque »** (`appli/soignee/dossier-sans-banque.html`, sa règle du 20 décembre : *« Même si j'ai pas de banque relier le dossier comptable doit pouvoir ce remplir manuellement »*, `docs/lot-planche-dossier-sans-banque.md`, le fond dans `docs/dossier-sans-banque.md`). Sur ses vrais écrans figés, un compte sans banque : aujourd'hui « Pour mon comptable » ne montre ni ses ventes ni ses tickets, et sa comptable lit « Aucune pièce » en Achats. Proposé : le même écran rempli par ses pièces, au dessin qu'il a avec une banque, « Voir le dossier » sans l'arrêter, et les tickets chez elle. À trancher : A, « Payé en espèces » sur la feuille d'un achat ; B, « Payé par » sur chaque ticket. Ce que ça évite : coder un écran et une règle de paiement qu'il n'a pas choisis. Rien dans `src/`.

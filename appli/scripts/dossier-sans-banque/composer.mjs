@@ -4,11 +4,15 @@
 // banque, dont on reprend le dessin du dossier). Seul s'ajoute ce qui est
 // proposé :
 //   1. sans banque, « Pour mon comptable » montre le dossier que ses pièces
-//      remplissent (le dessin qu'il a avec une banque, aux mêmes places), et
-//      « Voir le dossier » sans passer par l'arrêt ;
+//      remplissent (le dessin qu'il a avec une banque, aux mêmes places), le
+//      point compte ses pièces au lieu de dire « Tout est justifié », et
+//      « Voir le dossier » s'ouvre sans passer par l'arrêt ;
 //   2. chez sa comptable, « Achats et frais » compte et liste ses tickets ;
-//   3. sur la feuille d'un achat, A : « Payé en espèces » ; B : « Payé par ».
-// Usage :
+//   3. sur la feuille d'un achat, la pastille choisie se remplit en vert, pas
+//      en noir ; A : « Payé en espèces » ; B : « Payé par », les tuiles du
+//      moyen de la facture.
+// Usage (les tuiles d'abord, rendues dans le dossier figé sans banque) :
+//   npx tsx --tsconfig tsconfig.json appli/scripts/dossier-sans-banque/tuiles.tsx <figé sans banque>/7-tuiles.html
 //   node appli/scripts/dossier-sans-banque/composer.mjs <figé sans banque (figer.mts)> <figé avec banque (../comptable-acces/figer.mts)> <sortie.html>
 import { readFileSync } from "node:fs";
 import { composer } from "../../../scripts/planche-figee/composer.mjs";
@@ -22,7 +26,7 @@ const achatsAuCabinet = lire(`${S}/5-achats.json`);
 const ventesAuCabinet = lire(`${S}/6-ventes.json`);
 const avecBanque = lire(`${B}/1-ecran.json`);
 
-// Une pastille se choisit, une bascule bascule : chaque geste répond.
+// Une pastille se choisit, une tuile se remplit, une bascule bascule : chaque geste répond.
 const GESTES = `
 (() => {
   // Un formulaire figé (« Se déconnecter ») n'envoie rien depuis la planche.
@@ -32,7 +36,23 @@ const GESTES = `
     const pastille = ev.target.closest("[data-planche-pastille]");
     if (pastille) {
       ev.preventDefault(); ev.stopImmediatePropagation();
-      pastille.parentElement.querySelectorAll("[data-planche-pastille]").forEach((p) => p.setAttribute("style", p === pastille ? pastille.dataset.choisi : pastille.dataset.libre));
+      pastille.parentElement.querySelectorAll("[data-planche-pastille]").forEach((p) => {
+        p.setAttribute("style", p === pastille ? pastille.dataset.choisi : pastille.dataset.libre);
+        p.setAttribute("aria-pressed", String(p === pastille));
+      });
+      return;
+    }
+    // La tuile touchée se remplit, comme sur la facture (\`TuilesDuMoyen\`).
+    const tuile = ev.target.closest("[data-planche-tuile]");
+    if (tuile) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      tuile.parentElement.querySelectorAll("[data-planche-tuile]").forEach((t) => {
+        const pleine = t === tuile;
+        t.setAttribute("style", pleine ? t.dataset.pleine : t.dataset.libre);
+        t.setAttribute("aria-pressed", String(pleine));
+        t.classList.toggle("atlas-plein", pleine);
+        t.firstElementChild.style.color = pleine ? "var(--atlas-card, #faf9f5)" : "var(--atlas-or, #B98B47)";
+      });
       return;
     }
     const bascule = ev.target.closest("[data-planche-bascule]");
@@ -82,9 +102,8 @@ await composer({
     { nom: "modele", corps: avecBanque },
   ],
   scriptEnPlus: GESTES,
-  retouches: (etat) => {
-    const VERT_FOND = "var(--atlas-carteVertFond, #e1e8da)";
-    const VERT_TEXTE = "var(--atlas-carteVertTexte, #506f44)";
+  donnees: { tuiles: readFileSync(`${S}/7-tuiles.html`, "utf8") },
+  retouches: (etat, d) => {
     const MATERIEL = "var(--atlas-catMateriel, #b9732a)";
     const CARBURANT = "var(--atlas-catCarburant, #3d6e9e)";
     const SORTIES = "\u2212325,55\u00a0€";
@@ -111,12 +130,16 @@ await composer({
     for (let n = point.nextElementSibling; n && n.tagName !== "H2" || n?.textContent.trim() === "Mes relevés"; n = n.nextElementSibling) blocs.push(n);
     const copies = blocs.map((b) => b.cloneNode(true));
     const lePoint = copies[0];
-    lePoint.style.backgroundColor = VERT_FOND;
-    lePoint.setAttribute("data-ton", "vert");
+    // Sans banque, rien ne peut dire qu'une dépense manque : le point compte
+    // les pièces, il ne dit pas « Tout est justifié » (sa réponse du
+    // 21 décembre : « oui tu peux remplacer par ça »). Le fond neutre du bloc
+    // « Aucune banque reliée » d'aujourd'hui, pas le vert d'un dossier vérifié.
+    lePoint.style.backgroundColor = "var(--atlas-card, #faf9f5)";
+    lePoint.setAttribute("data-ton", "neutre");
     const titre = lePoint.querySelector("p");
-    titre.style.color = VERT_TEXTE;
-    titre.querySelector("svg").innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"></path>';
-    texteDirect(titre).nodeValue = "Tout est justifié";
+    titre.style.color = "var(--atlas-ink, #1c1c1a)";
+    titre.querySelector("svg").remove();
+    texteDirect(titre).nodeValue = "3 achats, 2 règlements";
     for (const c of copies.slice(1)) {
       remplacerTexte(c, /^\u2212\s?2[\s\u202f\u00a0]357,08[\s\u00a0]€$/, SORTIES);
       remplacerTexte(c, /^\+\s?2[\s\u202f\u00a0]944,00[\s\u00a0]€$/, ENTREES);
@@ -127,9 +150,9 @@ await composer({
     periodes.querySelectorAll(":scope > li").forEach((li, i) => { if (i > 0) li.remove(); });
     const decembre = periodes.querySelector('[data-atlas="periode"]');
     decembre.setAttribute("data-dit", "Dans l’appli : ouvre décembre, ses pièces une à une.");
-    const etatDuMois = decembre.querySelector('[data-atlas="etat-de-la-periode"]');
-    etatDuMois.style.color = VERT_TEXTE;
-    texteDirect(etatDuMois).nodeValue = "Tout est justifié";
+    // Le mois ne répète pas le point : sans banque, il n'a pas d'état à dire
+    // (le chemin `avecEtat` faux de `page.tsx`, celui de l'année).
+    decembre.querySelector('[data-atlas="etat-de-la-periode"]').remove();
     const barre = decembre.querySelector('span[aria-hidden="true"]');
     barre.innerHTML = "";
     for (const [part, couleur] of [[263.2, MATERIEL], [62.35, CARBURANT]]) {
@@ -191,7 +214,9 @@ await composer({
       for (const b of p) {
         b.setAttribute("data-planche-pastille", "");
         b.dataset.libre = b.getAttribute("style") ?? "";
-        b.dataset.choisi = "background-color:var(--atlas-ink, #1c1c1a);color:var(--atlas-cream, #f5f3ee);border:1px solid var(--atlas-ink, #1c1c1a)";
+        // Le plein des tuiles du moyen, pas le noir de l'encre (sa demande du
+        // 21 décembre : « je veux pas que quand on clique, ça se sélectionne en noir »).
+        b.dataset.choisi = "background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5);border:1px solid var(--atlas-plein, #7d9a6d)";
       }
     };
     // Un ticket de l'atelier, écrit comme il l'écrirait : la feuille se lit
@@ -231,22 +256,22 @@ await composer({
     interrupteur.setAttribute("aria-label", "Payé en espèces");
     interrupteur.setAttribute("data-planche-bascule", "");
     rangDe(a, "Total payé").after(especes);
-    // B : « Payé par », quatre pastilles au dessin de « Quoi ».
+    // B : « Payé par », les quatre tuiles qu'il a choisies le 19 décembre pour
+    // la facture (`TuilesDuMoyen`, rendues par `tuiles.tsx`) : le même choix,
+    // le même dessin.
     const b = etat("feuille-b");
     const rangQuoi = b.querySelector('[data-atlas="nature-achat"]').parentElement;
     const payePar = rangQuoi.cloneNode(true);
     payePar.firstElementChild.textContent = "Payé par";
-    const pastilles = payePar.querySelector('[data-atlas="nature-achat"]');
-    pastilles.removeAttribute("data-atlas");
-    const modelePastille = pastilles.firstElementChild;
-    pastilles.innerHTML = "";
-    for (const mot of ["Carte", "Espèces", "Chèque", "Virement"]) {
-      const p = modelePastille.cloneNode(true);
-      p.textContent = mot;
-      p.removeAttribute("data-nature");
-      pastilles.append(p);
+    const accueil = document.createElement("div");
+    accueil.innerHTML = d.tuiles;
+    const tuiles = accueil.firstElementChild;
+    for (const t of tuiles.querySelectorAll('[data-atlas="tuile-moyen"]')) {
+      t.setAttribute("data-planche-tuile", "");
+      t.dataset.libre = t.getAttribute("style") ?? "";
+      t.dataset.pleine = "background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)";
     }
-    enPastilles(pastilles);
+    payePar.querySelector('[data-atlas="nature-achat"]').replaceWith(tuiles);
     rangDe(b, "Total payé").after(payePar);
 
     // Une bascule s'allume sur le fond plein de l'appli (`FeuilleAchat.tsx`).
@@ -255,7 +280,7 @@ await composer({
       x.dataset.oui = `${x.dataset.non};background-color:var(--atlas-plein, #7d9a6d)`;
     }
     // Un lien à plusieurs lignes dit son premier mot, pas leur collage.
-    for (const el of document.querySelectorAll("[data-planche] a:not([data-dit]):not([data-va]), [data-planche] button:not([data-dit]):not([data-va]):not([data-planche-pastille]):not([data-planche-bascule])")) {
+    for (const el of document.querySelectorAll("[data-planche] a:not([data-dit]):not([data-va]), [data-planche] button:not([data-dit]):not([data-va]):not([data-planche-pastille]):not([data-planche-tuile]):not([data-planche-bascule])")) {
       const t = textes(el);
       if (t.length > 1) el.setAttribute("data-dit", `Dans l’appli : ouvre « ${t[0].nodeValue.trim()} ».`);
     }
