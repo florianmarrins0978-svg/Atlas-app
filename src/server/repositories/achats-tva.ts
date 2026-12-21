@@ -159,38 +159,37 @@ export async function fournisseursAutoliquides(ctx: Ctx): Promise<string[]> {
 }
 
 /**
- * Enregistrer un achat.
+ * Ce qu'il écrit d'un achat, sur sa feuille : la création (`creerAchatTva`)
+ * et la correction d'un ticket rejeté (`corrigerAchat`) le reçoivent, et le
+ * calculent par la même fonction (`chiffresDeLAchat`).
+ */
+export type ChiffresDeLAchat = {
+  dateAchat: string;
+  fournisseur: string;
+  totalTtc?: number | null;
+  tauxTva?: number | null;
+  tvaTicket: number;
+  nature: NatureAchat;
+  vehicule?: VehiculeAchat | null;
+  repas?: RepasAchat | null;
+  avecQui?: string | null;
+  pourquoi?: string | null;
+  justificatif?: boolean;
+  /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
+  autoliquidation?: TauxAutoliquidation | null;
+  /** « Payé par » (migration 0244) ; absent : non dit. */
+  moyenPaiement?: MoyenPropose | null;
+};
+
+/**
+ * Les colonnes d'un achat d'après ce qu'il a écrit.
  *
  * **La part qui compte se calcule ICI, jamais ne se reçoit.** Le navigateur
  * envoie la TVA du ticket et la nature ; `recuperation` en tire ce qui entre
  * au total, avec la même fonction que l'écran (`CLAUDE.md` §3). Un écran
  * trafiqué ne peut donc pas faire compter un hôtel.
  */
-export async function creerAchatTva(
-  ctx: Ctx,
-  data: {
-    dateAchat: string;
-    fournisseur: string;
-    totalTtc?: number | null;
-    tauxTva?: number | null;
-    tvaTicket: number;
-    nature: NatureAchat;
-    vehicule?: VehiculeAchat | null;
-    repas?: RepasAchat | null;
-    avecQui?: string | null;
-    pourquoi?: string | null;
-    justificatif?: boolean;
-    photoCle?: string | null;
-    /** La photo recadrée et nettoyée au téléphone (migration 0200), à côté de l'originale. */
-    photoNetteCle?: string | null;
-    lignesImprimees?: LigneImprimee[] | null;
-    saisie: SaisieAchat;
-    /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
-    autoliquidation?: TauxAutoliquidation | null;
-    /** « Payé par » (migration 0244) ; absent : non dit. */
-    moyenPaiement?: MoyenPropose | null;
-  }
-) {
+async function chiffresDeLAchat(tx: DbOrTx, ctx: Ctx, data: ChiffresDeLAchat) {
   // Une précision qui ne concerne pas cette nature ne s'enregistre pas : un
   // véhicule sur un repas mentirait sur la ligne, et on ne saurait plus lequel
   // des deux croire.
@@ -211,44 +210,60 @@ export async function creerAchatTva(
     tauxTva: data.tauxTva ?? null,
     tvaTicket: data.tvaTicket,
   });
+  // **L'autoliquidation se calcule ICI**, comme la part qui se déduit : sur
+  // le hors taxe et le taux, et zéro de déductible en franchise, que le
+  // serveur lit sur l'entreprise. Rien de ce qui compte ne vient du navigateur.
+  let auto: { tvaAutoliquidee: number; tvaRecuperee: number } | null = null;
+  if (data.autoliquidation) {
+    const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId)).limit(1);
+    auto = achatAutoliquide({ baseHt: data.totalTtc ?? null, taux: data.autoliquidation, franchise: e?.regimeTva === "franchise" });
+    // L'action refuse avant d'arriver ici un hors taxe vide : ce cas n'a pas
+    // d'écran, il se dit fort plutôt que d'enregistrer une TVA nulle.
+    if (!auto) throw new Error("Un achat autoliquidé sans montant hors taxe lisible.");
+  }
+  return {
+    dateAchat: data.dateAchat,
+    fournisseur: data.fournisseur.trim(),
+    // Les `numeric` se posent en chaînes : un nombre flottant recollé par
+    // le pilote perdrait des centimes sur les grands montants.
+    totalTtc: data.totalTtc === null || data.totalTtc === undefined ? null : data.totalTtc.toFixed(2),
+    tauxTva: auto ? (data.autoliquidation as number).toFixed(2) : data.tauxTva === null || data.tauxTva === undefined ? null : data.tauxTva.toFixed(2),
+    // Une facture autoliquidée ne porte aucune TVA payée au fournisseur.
+    tvaTicket: auto ? "0.00" : data.tvaTicket.toFixed(2),
+    tvaDeductible: (auto ? auto.tvaRecuperee : tvaRecuperee).toFixed(2),
+    autoliquidation: auto !== null,
+    tvaAutoliquidee: auto ? auto.tvaAutoliquidee.toFixed(2) : null,
+    nature: data.nature,
+    vehicule,
+    repas,
+    avecQui,
+    pourquoi,
+    justificatif,
+    moyenPaiement: data.moyenPaiement ?? null,
+  };
+}
+
+/** Enregistrer un achat : ses chiffres (`chiffresDeLAchat`), et la pièce qui le prouve. */
+export async function creerAchatTva(
+  ctx: Ctx,
+  data: ChiffresDeLAchat & {
+    photoCle?: string | null;
+    /** La photo recadrée et nettoyée au téléphone (migration 0200), à côté de l'originale. */
+    photoNetteCle?: string | null;
+    lignesImprimees?: LigneImprimee[] | null;
+    saisie: SaisieAchat;
+  }
+) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    // **L'autoliquidation se calcule ICI**, comme la part qui se déduit : sur
-    // le hors taxe et le taux, et zéro de déductible en franchise, que le
-    // serveur lit sur l'entreprise. Rien de ce qui compte ne vient du navigateur.
-    let auto: { tvaAutoliquidee: number; tvaRecuperee: number } | null = null;
-    if (data.autoliquidation) {
-      const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId)).limit(1);
-      auto = achatAutoliquide({ baseHt: data.totalTtc ?? null, taux: data.autoliquidation, franchise: e?.regimeTva === "franchise" });
-      // L'action refuse avant d'arriver ici un hors taxe vide : ce cas n'a pas
-      // d'écran, il se dit fort plutôt que d'enregistrer une TVA nulle.
-      if (!auto) throw new Error("Un achat autoliquidé sans montant hors taxe lisible.");
-    }
     const [row] = await tx
       .insert(achatsTva)
       .values({
         entrepriseId: ctx.entrepriseId,
-        dateAchat: data.dateAchat,
-        fournisseur: data.fournisseur.trim(),
-        // Les `numeric` se posent en chaînes : un nombre flottant recollé par
-        // le pilote perdrait des centimes sur les grands montants.
-        totalTtc: data.totalTtc === null || data.totalTtc === undefined ? null : data.totalTtc.toFixed(2),
-        tauxTva: auto ? (data.autoliquidation as number).toFixed(2) : data.tauxTva === null || data.tauxTva === undefined ? null : data.tauxTva.toFixed(2),
-        // Une facture autoliquidée ne porte aucune TVA payée au fournisseur.
-        tvaTicket: auto ? "0.00" : data.tvaTicket.toFixed(2),
-        tvaDeductible: (auto ? auto.tvaRecuperee : tvaRecuperee).toFixed(2),
-        autoliquidation: auto !== null,
-        tvaAutoliquidee: auto ? auto.tvaAutoliquidee.toFixed(2) : null,
-        nature: data.nature,
-        vehicule,
-        repas,
-        avecQui,
-        pourquoi,
-        justificatif,
+        ...(await chiffresDeLAchat(tx, ctx, data)),
         photoCle: data.photoCle ?? null,
         photoNetteCle: data.photoNetteCle ?? null,
         lignesImprimees: data.lignesImprimees ?? null,
         saisie: data.saisie,
-        moyenPaiement: data.moyenPaiement ?? null,
         createdBy: ctx.utilisateurId,
       })
       .returning();
@@ -440,6 +455,85 @@ export async function poserMoyenDuPaiement(ctx: Ctx, id: string, moyen: MoyenPro
     return { ok: true as const };
   });
 }
+
+/**
+ * CORRIGER UN TICKET REJETÉ (son choix du 21 décembre 2026, planche
+ * `appli/soignee/sans-banque-suite.html`, « Rejeter ») : la feuille de l'achat
+ * se rouvre sur ce qu'il avait écrit, et ses chiffres se recalculent par la
+ * même règle que sa création (`chiffresDeLAchat`). Figé par un dossier arrêté
+ * sauf rejeté (`etatDesTickets`), et il revient alors « corrigé ». **Sa date
+ * ne le fait changer de dossier dans aucun sens** : sorti de celui que son
+ * comptable vérifie, il y laisserait un trou ; entré dans un dossier arrêté
+ * qui ne l'a jamais écrit, il le changerait après coup.
+ */
+export async function corrigerAchat(ctx: Ctx, id: string, data: ChiffresDeLAchat): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    const avant = await etatDuTicket(tx, ticket);
+    if (avant.fige) return { ok: false as const, raison: ACHAT_ARRETE };
+    const apres = await etatDuTicket(tx, { ...ticket, dateAchat: data.dateAchat });
+    if ((apres.ecrit?.arret.id ?? null) !== (avant.ecrit?.arret.id ?? null)) {
+      return { ok: false as const, raison: "À cette date, il changerait de dossier. Gardez une date du même dossier." };
+    }
+    const [row] = await tx
+      .update(achatsTva)
+      .set({ ...(await chiffresDeLAchat(tx, ctx, data)), updatedAt: new Date() })
+      .where(eq(achatsTva.id, id))
+      .returning();
+    await rendreCorrige(tx, avant, row!);
+    return { ok: true as const };
+  });
+}
+
+/**
+ * LA PHOTO D'UN TICKET DÉJÀ SAISI (même choix) : « Prendre le ticket en
+ * photo » sous un ticket rejeté. Elle rejoint l'achat, qui revient « corrigé »
+ * à son comptable ; ses chiffres ne bougent pas. Figé, sauf rejeté.
+ */
+export async function joindrePhotoAchat(ctx: Ctx, id: string, photo: { photoCle: string; photoNetteCle: string | null }): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    const etat = await etatDuTicket(tx, ticket);
+    if (etat.fige) return { ok: false as const, raison: ACHAT_ARRETE };
+    const [row] = await tx
+      .update(achatsTva)
+      .set({ photoCle: photo.photoCle, photoNetteCle: photo.photoNetteCle, updatedAt: new Date() })
+      .where(eq(achatsTva.id, id))
+      .returning();
+    await rendreCorrige(tx, etat, row!);
+    return { ok: true as const };
+  });
+}
+
+/** Ce que la feuille d'un ticket à corriger rouvre : ce qu'il avait écrit, tel qu'en base. */
+export async function achatACorriger(ctx: Ctx, id: string) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [a] = await tx
+      .select({
+        id: achatsTva.id,
+        dateAchat: achatsTva.dateAchat,
+        fournisseur: achatsTva.fournisseur,
+        totalTtc: achatsTva.totalTtc,
+        tauxTva: achatsTva.tauxTva,
+        tvaTicket: achatsTva.tvaTicket,
+        nature: achatsTva.nature,
+        vehicule: achatsTva.vehicule,
+        repas: achatsTva.repas,
+        avecQui: achatsTva.avecQui,
+        pourquoi: achatsTva.pourquoi,
+        justificatif: achatsTva.justificatif,
+        autoliquidation: achatsTva.autoliquidation,
+        moyenPaiement: achatsTva.moyenPaiement,
+        photoCle: achatsTva.photoCle,
+      })
+      .from(achatsTva)
+      .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)));
+    return a ?? null;
+  });
+}
+export type AchatACorriger = NonNullable<Awaited<ReturnType<typeof achatACorriger>>>;
 
 /**
  * La photo d'un ticket, par l'identifiant de l'ACHAT, relue sous la RLS.

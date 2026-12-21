@@ -2,7 +2,7 @@
 
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { completerRepasAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, poserMoyenDuPaiement, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
@@ -42,7 +42,14 @@ export type ResultatAchat =
   /** `ecart` : pris pour une ligne de banque, le ticket ne tombe pas sur son montant. */
   | { ok: false; raison: string; ecart?: { ligne: number; piece: number } };
 
-export async function ajouterAchatAction(formData: FormData): Promise<ResultatAchat> {
+/**
+ * Ce que la feuille d'un achat envoie, relu par les règles de l'écran. La
+ * création et la correction d'un ticket rejeté le lisent ici : deux lectures
+ * finiraient par accepter deux achats différents.
+ */
+function lireLaFeuille(formData: FormData):
+  | { ok: true; chiffres: ChiffresDeLAchat; saisie: SaisieAchat; photoCle: string | null; photoNetteCle: string | null; lignes: ReturnType<typeof lignesDuFormulaire> }
+  | { ok: false; raison: string } {
   const fournisseur = String(formData.get("fournisseur") ?? "").trim();
   const dateAchat = String(formData.get("dateAchat") ?? "").trim();
   const saisie = String(formData.get("saisie") ?? "main") as SaisieAchat;
@@ -51,10 +58,6 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // Les lignes lues reviennent du navigateur : relues par la MÊME règle que la
   // lecture, jamais crues telles quelles (`ticket-imprime.ts`).
   const lignes = lignesDuFormulaire(formData.get("lignes"));
-  // La ligne de banque que ce ticket vient justifier, quand il a été pris
-  // depuis le Check up (lot 5 de « Pour mon comptable »).
-  const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
-  if (mouvementId && !/^[0-9a-f-]{36}$/i.test(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
 
   // **Un nombre négatif ne s'enregistre pas** (sa demande du 17 décembre 2026 :
   // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La phrase est celle
@@ -118,6 +121,50 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   const moyen = lireLeMoyenDeLAchat(formData.get("moyen"));
   if (!moyen.ok) return { ok: false, raison: moyen.raison };
 
+  return {
+    ok: true,
+    saisie,
+    photoCle,
+    photoNetteCle,
+    lignes,
+    chiffres: {
+      dateAchat,
+      fournisseur,
+      totalTtc,
+      tauxTva,
+      tvaTicket: tvaTicket as number,
+      nature,
+      vehicule,
+      repas,
+      avecQui: String(formData.get("avecQui") ?? ""),
+      pourquoi: String(formData.get("pourquoi") ?? ""),
+      justificatif: formData.get("justificatif") === "oui",
+      autoliquidation,
+      moyenPaiement: moyen.moyen,
+    },
+  };
+}
+
+/** Ce qu'une ligne ou un achat reçus du navigateur doivent porter avant d'aller chercher en base. */
+const UN_IDENTIFIANT = /^[0-9a-f-]{36}$/i;
+
+/** Une photo de ticket rangée hors du dossier de CETTE entreprise (`cleDuDossier`) : voir `ajouterAchatAction`. */
+const PHOTO_INCONNUE = "Cette photo de ticket n'est pas reconnue.";
+function photosDuDossier(ctx: { entrepriseId: string }, ...cles: (string | null)[]): boolean {
+  const dossier = dossierDesTickets(ctx.entrepriseId);
+  return cles.every((c) => c === null || cleDuDossier(c, dossier));
+}
+
+export async function ajouterAchatAction(formData: FormData): Promise<ResultatAchat> {
+  // La ligne de banque que ce ticket vient justifier, quand il a été pris
+  // depuis le Check up (lot 5 de « Pour mon comptable »).
+  const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
+  if (mouvementId && !UN_IDENTIFIANT.test(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
+  const feuille = lireLaFeuille(formData);
+  if (!feuille.ok) return feuille;
+  const { photoCle, photoNetteCle, lignes, saisie, chiffres } = feuille;
+  const totalTtc = chiffres.totalTtc ?? null;
+
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "enregistrer un achat");
 
@@ -150,10 +197,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
    * main, et le stockage S3 en rendait une autre : en production, chaque
    * ticket lu était refusé à l'enregistrement (16 décembre 2026).
    */
-  const dossier = dossierDesTickets(ctx.entrepriseId);
-  if ((photoCle && !cleDuDossier(photoCle, dossier)) || (photoNetteCle && !cleDuDossier(photoNetteCle, dossier))) {
-    return { ok: false, raison: "Cette photo de ticket n'est pas reconnue." };
-  }
+  if (!photosDuDossier(ctx, photoCle, photoNetteCle)) return { ok: false, raison: PHOTO_INCONNUE };
 
   // **Pris pour une ligne, un ticket d'un autre montant ne la rejoint pas sans
   // son accord** (sa remarque du 25 octobre 2026 : « je pouvais valider une
@@ -165,25 +209,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
     if (ecart) return ecart;
   }
 
-  const ligne = await creerAchatTva(ctx, {
-    dateAchat,
-    fournisseur,
-    totalTtc,
-    tauxTva,
-    tvaTicket: tvaTicket as number,
-    nature,
-    vehicule,
-    repas,
-    avecQui: String(formData.get("avecQui") ?? ""),
-    pourquoi: String(formData.get("pourquoi") ?? ""),
-    justificatif: formData.get("justificatif") === "oui",
-    photoCle,
-    photoNetteCle,
-    lignesImprimees: lignes,
-    saisie,
-    autoliquidation,
-    moyenPaiement: moyen.moyen,
-  });
+  const ligne = await creerAchatTva(ctx, { ...chiffres, photoCle, photoNetteCle, lignesImprimees: lignes, saisie });
   if (!ligne) return { ok: false, raison: "L'achat n'a pas pu être enregistré." };
   // **Pris pour une ligne, il la justifie, par le geste du patron** : le Check
   // up ne relierait que s'il tombait juste et seul, et il a montré lequel.
@@ -244,6 +270,45 @@ export async function direLePaiementAction(id: string, moyen: string): Promise<{
   if (!lu.ok) return lu;
   if (lu.moyen === null) return { ok: false, raison: "Choisissez comment il a été payé." };
   const r = await poserMoyenDuPaiement(ctx, id, lu.moyen);
+  if (r.ok) declarerLEcriture();
+  return r;
+}
+
+/**
+ * Ce que la feuille d'un ticket rejeté rouvre, tel qu'il l'avait écrit (son
+ * choix du 21 décembre 2026, « Corriger le ticket »).
+ */
+export async function achatACorrigerAction(id: string): Promise<{ ok: true; achat: AchatACorriger } | { ok: false; raison: string }> {
+  if (!UN_IDENTIFIANT.test(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "corriger un achat");
+  const achat = await achatACorriger(ctx, id);
+  return achat ? { ok: true, achat } : { ok: false, raison: "Cet achat n'existe plus." };
+}
+
+/**
+ * Corriger un ticket rejeté par son comptable (`corrigerAchat`) : la même
+ * feuille, relue par la même règle que l'ajout (`lireLaFeuille`). Sa photo ne
+ * change pas ici : elle se prend par `joindrePhotoAchatAction`.
+ */
+export async function corrigerAchatAction(id: string, formData: FormData): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!UN_IDENTIFIANT.test(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  const feuille = lireLaFeuille(formData);
+  if (!feuille.ok) return feuille;
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "corriger un achat");
+  const r = await corrigerAchat(ctx, id, feuille.chiffres);
+  if (r.ok) declarerLEcriture();
+  return r;
+}
+
+/** La photo d'un ticket déjà saisi (`joindrePhotoAchat`), rangée d'abord par `rangerTicketAction`. */
+export async function joindrePhotoAchatAction(id: string, photoCle: string, photoNetteCle: string | null): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!UN_IDENTIFIANT.test(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "joindre la photo d'un achat");
+  if (!photosDuDossier(ctx, photoCle, photoNetteCle)) return { ok: false, raison: PHOTO_INCONNUE };
+  const r = await joindrePhotoAchat(ctx, id, { photoCle, photoNetteCle });
   if (r.ok) declarerLEcriture();
   return r;
 }

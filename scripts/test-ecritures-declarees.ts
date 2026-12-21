@@ -195,6 +195,7 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
   },
   "src/app/termines/tva/actions.ts": {
     contexteAutoliquidationAction: LIT,
+    achatACorrigerAction: "Elle lit le ticket que la feuille rouvre, et n'écrit rien : c'est corrigerAchatAction qui écrit.",
     rangerTicketAction: "Elle range la photo du ticket et rend sa lecture : c'est ajouterAchatAction qui écrit l'achat.",
   },
   "src/app/verifier-email/actions.ts": {

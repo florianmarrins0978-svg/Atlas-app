@@ -12,8 +12,13 @@ import { jourEtMois } from "@/lib/jour";
 
 export type ARegarder = {
   id: string;
-  /** `carte` : un achat sans ticket ; `virement` : un virement envoyé sans pièce ; `entree` : un virement reçu. */
-  genre: "carte" | "virement" | "entree";
+  /**
+   * `carte` : un achat sans ticket ; `virement` : un virement envoyé sans
+   * pièce ; `entree` : un virement reçu ; `ticket` : un achat entré seul, par
+   * son ticket, que son comptable a rejeté (son choix du 21 décembre 2026) :
+   * il se reprend en photo ou se corrige, il ne se relie à aucun autre.
+   */
+  genre: "carte" | "virement" | "entree" | "ticket";
   qui: string;
   jour: string;
   montant: string;
@@ -50,11 +55,13 @@ export function carteDeLaLigne(
   rejet?: string | null
 ): ARegarder {
   const genre =
-    l.sens === "entree"
-      ? "entree"
-      : ressembleAUnVirement(l.libelle) || l.justification === "facture" || l.justification === "motif"
-        ? "virement"
-        : "carte";
+    l.origine === "ticket"
+      ? "ticket"
+      : l.sens === "entree"
+        ? "entree"
+        : ressembleAUnVirement(l.libelle) || l.justification === "facture" || l.justification === "motif"
+          ? "virement"
+          : "carte";
   return {
     id: l.id,
     genre,
@@ -63,7 +70,7 @@ export function carteDeLaLigne(
     montant: enEuros(l.montant),
     montantBrut: l.montant,
     categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
-    tickets: l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `Ticket du ${jourEtMois(t.dateAchat)}` })) : [],
+    tickets: genre !== "ticket" && l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `Ticket du ${jourEtMois(t.dateAchat)}` })) : [],
     factures:
       l.sens === "entree"
         ? enAttente

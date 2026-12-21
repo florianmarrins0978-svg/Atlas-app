@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
-import { relierTicket, releveDesJours } from "../src/server/repositories/pour-mon-comptable";
+import { pieceDuPatron, relierTicket, releveDesJours, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
-import { creerLienComptable, dossierParJeton, poserVerdictParJeton } from "../src/server/repositories/verification-comptable";
+import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
+import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { achatsAuPayeParADemander } from "../src/server/repositories/achats-tva";
-import { ajouterAchatAction, direLePaiementAction } from "../src/app/termines/tva/actions";
+import { achatsAuPayeParADemander, dossierDesTickets, listerAchatsTva } from "../src/server/repositories/achats-tva";
+import { achatACorrigerAction, ajouterAchatAction, corrigerAchatAction, direLePaiementAction, joindrePhotoAchatAction } from "../src/app/termines/tva/actions";
 import { poserCategorieAction } from "../src/app/termines/comptable/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { pool } from "../src/server/db/client";
@@ -28,6 +29,10 @@ import { ecrituresDe, le, ligneBanque, ligneDe, lireFec, solde, totalAu, type Ct
 //   · « Payé par » : sous un ticket déjà saisi qui ne le dit pas, un appui, et
 //     le dossier écrit son paiement. Ni sous celui que sa ligne de banque
 //     paie, ni sous celui qu'un dossier arrêté a figé, sauf rejeté.
+//   · « Rejeter » : la carte d'un ticket seul rejeté ne lui propose plus de
+//     se relier à lui-même ; il se reprend en photo, ou sa feuille se rouvre
+//     sur ce qu'il avait écrit. Corrigé, il revient « corrigé » ; sa date ne
+//     le fait pas changer de dossier.
 //
 // Les attendus sont écrits ici, calculés à la main, jamais repris des
 // fonctions qu'ils contrôlent.
@@ -214,6 +219,72 @@ async function main() {
     assert.deepEqual(await direLePaiementAction(cedeo, "carte"), { ok: true });
     assert.equal((await dossierParJeton(jetonP))!.lignes.find((l) => l.id === cedeo)?.verification.etat, "corrigee");
     assert.deepEqual(await aDemander(), []);
+  });
+
+  // ─── Un ticket seul rejeté, dans Mes dossiers ─────────────────────────────
+  const corrige = await entreprisesRepo.creerEntreprise({ nom: "Atelier Corrigé" }, { email: `corrige-${marque}@t.test` });
+  const ctxC: Ctx = { utilisateurId: corrige.utilisateurId, entrepriseId: corrige.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = corrige.utilisateurId;
+  const moreauC = await acheter({ fournisseur: "Quincaillerie Moreau", date: "2026-11-12", ttc: "84", tva: "14", moyen: "carte" });
+  const kiloutou = await acheter({ fournisseur: "Kiloutou", date: "2026-11-14", ttc: "60", tva: "10", moyen: "carte" });
+  const arretC = await arreterLeDossier(ctxC, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") });
+  assert.ok(arretC.ok, `novembre ne s'arrête pas : ${!arretC.ok ? arretC.raison : ""}`);
+  const lienC = await creerLienComptable(ctxC, (await listerDossiers(ctxC))[0]!.id, new Date());
+  assert.ok(lienC.ok);
+  const jetonC = (lienC as { jeton: string }).jeton;
+  const etatC = async (id: string) => (await dossierParJeton(jetonC))!.lignes.find((l) => l.id === id)?.verification.etat;
+  const achatC = async (id: string) => (await listerAchatsTva(ctxC, "2026-11-01", "2026-11-30")).find((x) => x.id === id);
+  const photo = `${dossierDesTickets(ctxC.entrepriseId)}/moreau.jpg`;
+
+  await test("avant son rejet, un ticket d'un dossier arrêté ne se corrige ni ne prend de photo", async () => {
+    assert.deepEqual(await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-11-14", ttc: "96", tva: "16", moyen: "carte" })), ARRETE);
+    assert.deepEqual(await joindrePhotoAchatAction(moreauC, photo, null), ARRETE);
+    assert.equal((await achatC(kiloutou))?.totalTtc, "60.00");
+  });
+
+  assert.ok((await poserVerdictParJeton(jetonC, moreauC, "rejete", "Il manque la photo du ticket")).ok);
+  assert.ok((await poserVerdictParJeton(jetonC, kiloutou, "rejete", "Le ticket dit 96 €")).ok);
+
+  await test("rejeté, sa carte ne lui propose plus de se relier à lui-même", async () => {
+    const [v] = await verificationsDesDossiers(ctxC);
+    const rejet = v!.rejets.find((r) => r.ligne.id === moreauC)!;
+    const libres = await ticketsLibres(ctxC, "2026-11-01", "2026-11-30");
+    assert.ok(libres.some((t) => t.id === moreauC), "le contrôle ne mesure rien : le ticket ne se proposerait pas");
+    const carte = carteDeLaLigne(rejet.ligne, libres.filter((t) => t.id === moreauC), [], rejet.note);
+    assert.deepEqual([carte.genre, carte.tickets, carte.rejet], ["ticket", [], "Il manque la photo du ticket"]);
+  });
+
+  await test("« Prendre le ticket en photo » : la photo le rejoint, et il revient « corrigé »", async () => {
+    assert.deepEqual(await joindrePhotoAchatAction(moreauC, `entreprises/${ctx.entrepriseId}/tickets/moreau.jpg`, null), { ok: false, raison: "Cette photo de ticket n'est pas reconnue." });
+    assert.equal(await pieceDuPatron(ctxC, moreauC), null);
+    assert.deepEqual(await joindrePhotoAchatAction(moreauC, photo, null), { ok: true });
+    assert.deepEqual(await pieceDuPatron(ctxC, moreauC), { cle: photo, nature: "photo" });
+    assert.equal(await etatC(moreauC), "corrigee");
+  });
+
+  await test("« Corriger le ticket » : sa feuille se rouvre sur ce qu'il avait écrit", async () => {
+    const r = await achatACorrigerAction(kiloutou);
+    assert.ok(r.ok);
+    const a = (r as { achat: Record<string, unknown> }).achat;
+    assert.deepEqual([a.fournisseur, a.dateAchat, a.totalTtc, a.tvaTicket, a.nature, a.moyenPaiement], ["Kiloutou", "2026-11-14", "60.00", "10.00", "autre", "carte"]);
+  });
+
+  await test("corrigé, ses chiffres se recalculent par la règle de l'ajout, et il revient « corrigé »", async () => {
+    assert.deepEqual(await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-11-16", ttc: "96", tva: "16", moyen: "cheque" })), { ok: true });
+    const a = await achatC(kiloutou);
+    assert.deepEqual([a?.dateAchat, a?.totalTtc, a?.tvaDeductible], ["2026-11-16", "96.00", "16.00"]);
+    assert.equal(await etatC(kiloutou), "corrigee");
+  });
+
+  await test("à une date d'un autre dossier, un nombre négatif, ou d'une autre entreprise, la correction se refuse", async () => {
+    assert.deepEqual(await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-12-03", ttc: "96", tva: "16" })), { ok: false, raison: "À cette date, il changerait de dossier. Gardez une date du même dossier." });
+    assert.equal((await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-11-16", ttc: "-96", tva: "16" }))).ok, false);
+    process.env.AUTH_TEST_UTILISATEUR_ID = utilisateurId;
+    assert.deepEqual(await achatACorrigerAction(kiloutou), { ok: false, raison: "Cet achat n'existe plus." });
+    assert.deepEqual(await corrigerAchatAction(kiloutou, feuille({ fournisseur: "Kiloutou", date: "2026-11-16", ttc: "1", tva: "0" })), { ok: false, raison: "Cet achat n'existe plus." });
+    process.env.AUTH_TEST_UTILISATEUR_ID = corrige.utilisateurId;
+    const a = await achatC(kiloutou);
+    assert.deepEqual([a?.dateAchat, a?.totalTtc], ["2026-11-16", "96.00"], "un refus a changé le ticket");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { colors, font } from "@/lib/design-tokens";
+import { colors, font, surPlein } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
@@ -12,7 +12,8 @@ import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
-import { rangerTicketAction } from "../tva/actions";
+import { achatACorrigerAction, joindrePhotoAchatAction, rangerTicketAction } from "../tva/actions";
+import type { AchatACorriger } from "@/server/repositories/achats-tva";
 import {
   abandonnerFactureHorsAtlasAction,
   confirmerEntreeAction,
@@ -101,6 +102,7 @@ export default function CarteARegarder({
   // **La photo se prend ICI, pour CETTE ligne** (lot 5, 24 octobre 2026) :
   // la même feuille que Ma TVA, et le ticket rejoint sa ligne à l'enregistrement.
   const [feuille, setFeuille] = useState<(DepartDeLaFeuille & { aujourdHui: string }) | null>(null);
+  const [aCorriger, setACorriger] = useState<AchatACorriger | null>(null);
 
   // Chaque geste qui mène ici a déclaré son écriture : la liste est déjà
   // relue quand il répond.
@@ -141,6 +143,13 @@ export default function CarteARegarder({
       fd.set("ticket", photo.originale);
       if (photo.nette) fd.set("ticketNet", photo.nette);
       const r = await rangerTicketAction(fd);
+      // Un ticket déjà saisi garde ses chiffres : sa photo le rejoint, sans feuille.
+      if (a.genre === "ticket") {
+        const jointe = r.ok ? await joindrePhotoAchatAction(a.id, r.cle, r.cleNette) : r;
+        if (jointe.ok) fini("Photo jointe.");
+        else setRefus(jointe.raison);
+        return;
+      }
       const aujourdHui = jourIso(new Date());
       setFeuille(
         r.ok
@@ -161,6 +170,16 @@ export default function CarteARegarder({
               aujourdHui,
             },
       );
+    });
+  }
+
+  /** La feuille du ticket rejeté, rouverte sur ce qu'il avait écrit. */
+  function ouvrirLaCorrection() {
+    setRefus(null);
+    demarrer(async () => {
+      const r = await achatACorrigerAction(a.id);
+      if (r.ok) setACorriger(r.achat);
+      else setRefus(r.raison);
     });
   }
 
@@ -502,6 +521,26 @@ export default function CarteARegarder({
             {a.tickets.length > 1 ? "Aucun des deux" : "Ce n’est pas lui"}
           </button>
         </>
+      ) : a.genre === "ticket" ? (
+        // Un ticket entré seul, rejeté : il se reprend en photo ou se corrige,
+        // il ne se relie à aucun autre (son choix du 21 décembre 2026).
+        <div className="mt-3 flex flex-col gap-2.5">
+          <button
+            type="button"
+            disabled={enCours}
+            onClick={() => objectif.current?.click()}
+            className={`atlas-plein ${creux}`}
+            style={{ backgroundColor: colors.plein, color: surPlein }}
+            data-atlas="photo-du-ticket-rejete"
+          >
+            <Icone nom="photo" taille={21} />
+            {enCours ? "Envoi…" : "Prendre le ticket en photo"}
+          </button>
+          <button type="button" disabled={enCours} onClick={ouvrirLaCorrection} className={creux} style={styleCreux} data-atlas="corriger-le-ticket">
+            <Icone nom="document" taille={21} />
+            Corriger le ticket
+          </button>
+        </div>
       ) : (
         <>
           {!rejetee && !sousLaLigne && (
@@ -608,6 +647,20 @@ export default function CarteARegarder({
           onEnregistre={() => {
             setFeuille(null);
             fini("Ticket rangé, il rejoint sa ligne.");
+          }}
+        />
+      )}
+
+      {aCorriger && (
+        <FeuilleAchat
+          ouverte
+          onFermer={() => setACorriger(null)}
+          depart={{ photoCle: null, photoNetteCle: null, lu: null, lecture: null, refus: null }}
+          aujourdHui={jourIso(new Date())}
+          corriger={{ achat: aCorriger, raison: a.rejet ?? null }}
+          onEnregistre={() => {
+            setACorriger(null);
+            fini("Ticket corrigé.");
           }}
         />
       )}
