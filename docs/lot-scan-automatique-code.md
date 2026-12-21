@@ -2,7 +2,7 @@
 
 ## Le verdict
 
-**Codé, éprouvé ici, tous les défauts trouvés corrigés. Ta règle du 21 décembre : tout le lot corrigé, puis la batterie, puis `main`.**
+**Codé, éprouvé ici, tous les défauts trouvés corrigés. La batterie attend ton go : commune avec les autres sessions, puis `main`.**
 Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (`npm run niveau`). La
 batterie entière est donc exigée avant la poussée (`CLAUDE.md` §5).
 
@@ -188,7 +188,11 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 | la planche recomposée (`figer.mjs`, `composer.mjs`) sur le viseur corrigé, puis `jouer.mts` | « Tout répond » ; la règle `priseGardee` est dans le script de la planche |
 | le viseur dans les huit chartes proposées | regardé : contour et anneau dorés, identiques |
 | gardes après la correction : `test-pas-de-pansement`, `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-couches`, `test-aucune-couleur-en-clair`, `test-aucun-tiret`, `test-aucune-fleche`, `test-nom-cause`, `test-scripts-entree-non-importes`, `garde-doublons.mjs`, `garde-tirets.mjs`, `npx tsc --noEmit` | tous verts |
-| `npm run verifier:avant-livraison` (niveau 3) | à jouer : la batterie commune avec `docs/lot-pages-reprise.md` |
+| `npm run verifier:avant-livraison` (niveau 3), les deux lots réunis | lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : deux rouges, tous deux de ce lot, et corrigés. Le lint : `AchatsTva.tsx` appelait la prise avant de déclarer `envoyer` (`react-hooks/immutability`) ; l'appel passe après. La mémoire du dépôt : `ARCHITECTURE.md` §744 citait `demo-outils/construire.ts` sans son dossier ; le chemin entier, et dans `composer.mjs` aussi |
+| après ces deux corrections : `npm run lint`, `node scripts/verifier-memoire.mjs` | 0 erreur (81 alertes, aucune bloquante), code 0 ; « Mémoire du dépôt cohérente » |
+| les mêmes : `npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-achat-hors-periode,test-photo-du-check-up,test-pour-mon-comptable,test-prix-negatif-partout"` | 6 suites sur 6 |
+| les mêmes : `test-photos-acceptees`, `test-document-a-lire`, `test-mode-emploi`, `test-aucune-couleur-en-clair`, `npx tsc --noEmit` | tous verts |
+| la batterie entière | sur ton go, commune avec les autres sessions (ton message du 21 décembre) |
 
 ## La mesure
 
@@ -199,7 +203,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 
 | Quoi | Qui |
 |---|---|
-| ~~Le « oui » à la batterie (niveau 3)~~ | donné le 21 décembre : *« on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main »* |
+| La batterie (niveau 3), puis `main` : lancée sur ton message du 21 décembre, arrêtée à ta demande ; puis *« Une fois que tout est bon on lancera une batterie avec les autres sessions donc attend mon go »* | lui : le go de la batterie commune |
 | L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil | lui, une fois livré |
 | ~~La vérification en ligne de `pages.yml` (une page au hasard qui répond 503)~~ | tranché le 21 décembre (« 2 ok ») : corrigé dans un lot à part, `docs/lot-pages-reprise.md` |
 | ~~La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?~~ | tranché par lui le 21 décembre (« 1 oui ») : fait |

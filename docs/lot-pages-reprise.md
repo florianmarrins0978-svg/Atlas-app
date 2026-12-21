@@ -3,8 +3,8 @@
 ## Le verdict
 
 **Corrigé et éprouvé ici. Pas encore sur `main`** : le lot est de niveau 2
-(`npm run niveau` : « l'outillage »), son contrôle `npm run verifier:avant-fusion`
-joue toutes les suites du dépôt, et tu as dit « pas de batterie ».
+(`npm run niveau` : « l'outillage »), réuni avec le scan automatique (niveau 3) ;
+la batterie attend ton go, commune avec les autres sessions.
 
 | Point | Verdict | Ce qui le fonde |
 |---|---|---|
@@ -186,7 +186,7 @@ ce lot »).
 | `scripts/relever-palette.mjs` contre le vrai site, par une copie jetable qui lui donne le navigateur de ce poste | code 0, quatre pages relevées, leurs adresses d'origine dans le rapport |
 | `test-pages-servies-reprise.ts`, la reprise retirée de la racine | 1 rouge, le cas 5 ; fichier rendu à l'identique (`cmp`) |
 | gardes : `test-pas-de-doublon`, `test-pas-de-pansement`, `test-pas-de-code-mort`, `test-couches`, `test-aucun-tiret`, `test-nom-cause`, `test-aucune-fleche`, `test-outil-requis`, `test-todo-sans-titre-menteur`, `test-scripts-entree-non-importes`, `garde-doublons.mjs`, `npx tsc --noEmit` | tous verts, rejoués avec le relais |
-| `npm run verifier:avant-fusion` (niveau 2) | **pas joué** : il joue toutes les suites du dépôt, et tu as dit « pas de batterie » |
+| `npm run verifier:avant-livraison` (niveau 3, qui couvre le niveau 2), réuni avec le scan | lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : `docs/lot-scan-automatique-code.md`) ; la batterie entière, sur ton go, commune avec les autres sessions |
 
 ## La mesure
 
@@ -197,4 +197,5 @@ ce lot »).
 
 | Quoi | Qui |
 |---|---|
+| La batterie, puis `main` | lui : son go, batterie commune avec les autres sessions |
 | Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante, et une reprise du relais dans un journal le jour où GitHub rend un 503 | la session, une fois sur `main` |

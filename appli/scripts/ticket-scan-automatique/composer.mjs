@@ -21,7 +21,7 @@ const [S, SORTIE] = process.argv.slice(2);
 const corps = JSON.parse(readFileSync(`${S}/ma-tva.json`, "utf8"));
 const RACINE = join(ICI, "../../..");
 
-/** La prise d'un ticket de l'appli et React, assemblés depuis `src/` en un seul script (comme `demo-outils/construire.ts`). */
+/** La prise d'un ticket de l'appli et React, assemblés depuis `src/` en un seul script (comme `appli/scripts/demo-outils/construire.ts`). */
 async function laPriseDeLAppli() {
   const { build } = createRequire(import.meta.url)("esbuild");
   const r = await build({

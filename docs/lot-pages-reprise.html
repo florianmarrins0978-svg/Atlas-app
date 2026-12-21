@@ -60,7 +60,7 @@
 <h1 id="la-vérification-du-site-des-planches-reprend-une-page-momentanément-indisponible-21-décembre-2026">La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</h1>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Corrigé et éprouvé ici. Pas encore sur <code>main</code></strong> : le lot est de niveau 2 (<code>npm run niveau</code> : « l'outillage »), son contrôle <code>npm run verifier:avant-fusion</code> joue toutes les suites du dépôt, et tu as dit « pas de batterie ».</p>
+<p><strong>Corrigé et éprouvé ici. Pas encore sur <code>main</code></strong> : le lot est de niveau 2 (<code>npm run niveau</code> : « l'outillage »), réuni avec le scan automatique (niveau 3) ; la batterie attend ton go, commune avec les autres sessions.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -468,8 +468,8 @@
 <td>tous verts, rejoués avec le relais</td>
 </tr>
 <tr>
-<td><code>npm run verifier:avant-fusion</code> (niveau 2)</td>
-<td><strong>pas joué</strong> : il joue toutes les suites du dépôt, et tu as dit « pas de batterie »</td>
+<td><code>npm run verifier:avant-livraison</code> (niveau 3, qui couvre le niveau 2), réuni avec le scan</td>
+<td>lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : <code>docs/lot-scan-automatique-code.md</code>) ; la batterie entière, sur ton go, commune avec les autres sessions</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
@@ -484,6 +484,10 @@
 <th>Quoi</th>
 <th>Qui</th>
 </tr></thead><tbody>
+<tr>
+<td>La batterie, puis <code>main</code></td>
+<td>lui : son go, batterie commune avec les autres sessions</td>
+</tr>
 <tr>
 <td>Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante, et une reprise du relais dans un journal le jour où GitHub rend un 503</td>
 <td>la session, une fois sur <code>main</code></td>

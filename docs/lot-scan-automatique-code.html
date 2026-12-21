@@ -60,7 +60,7 @@
 <h1 id="le-scan-automatique-codé-21-décembre-2026">Le scan automatique, codé (21 décembre 2026)</h1>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Codé, éprouvé ici, tous les défauts trouvés corrigés. Ta règle du 21 décembre : tout le lot corrigé, puis la batterie, puis <code>main</code>.</strong> Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (<code>npm run niveau</code>). La batterie entière est donc exigée avant la poussée (<code>CLAUDE.md</code> §5).</p>
+<p><strong>Codé, éprouvé ici, tous les défauts trouvés corrigés. La batterie attend ton go : commune avec les autres sessions, puis <code>main</code>.</strong> Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (<code>npm run niveau</code>). La batterie entière est donc exigée avant la poussée (<code>CLAUDE.md</code> §5).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -506,8 +506,24 @@
 <td>tous verts</td>
 </tr>
 <tr>
-<td><code>npm run verifier:avant-livraison</code> (niveau 3)</td>
-<td>à jouer : la batterie commune avec <code>docs/lot-pages-reprise.md</code></td>
+<td><code>npm run verifier:avant-livraison</code> (niveau 3), les deux lots réunis</td>
+<td>lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : deux rouges, tous deux de ce lot, et corrigés. Le lint : <code>AchatsTva.tsx</code> appelait la prise avant de déclarer <code>envoyer</code> (<code>react-hooks/immutability</code>) ; l'appel passe après. La mémoire du dépôt : <code>ARCHITECTURE.md</code> §744 citait <code>demo-outils/construire.ts</code> sans son dossier ; le chemin entier, et dans <code>composer.mjs</code> aussi</td>
+</tr>
+<tr>
+<td>après ces deux corrections : <code>npm run lint</code>, <code>node scripts/verifier-memoire.mjs</code></td>
+<td>0 erreur (81 alertes, aucune bloquante), code 0 ; « Mémoire du dépôt cohérente »</td>
+</tr>
+<tr>
+<td>les mêmes : <code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-achat-hors-periode,test-photo-du-check-up,test-pour-mon-comptable,test-prix-negatif-partout"</code></td>
+<td>6 suites sur 6</td>
+</tr>
+<tr>
+<td>les mêmes : <code>test-photos-acceptees</code>, <code>test-document-a-lire</code>, <code>test-mode-emploi</code>, <code>test-aucune-couleur-en-clair</code>, <code>npx tsc --noEmit</code></td>
+<td>tous verts</td>
+</tr>
+<tr>
+<td>la batterie entière</td>
+<td>sur ton go, commune avec les autres sessions (ton message du 21 décembre)</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
@@ -523,8 +539,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>~~Le « oui » à la batterie (niveau 3)~~</td>
-<td>donné le 21 décembre : <em>« on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main »</em></td>
+<td>La batterie (niveau 3), puis <code>main</code> : lancée sur ton message du 21 décembre, arrêtée à ta demande ; puis <em>« Une fois que tout est bon on lancera une batterie avec les autres sessions donc attend mon go »</em></td>
+<td>lui : le go de la batterie commune</td>
 </tr>
 <tr>
 <td>L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil</td>

@@ -43222,7 +43222,7 @@ finesse que donne sa caméra, l'icône de l'écran d'accueil).
 **La planche monte la prise de l'appli, elle n'en recopie rien.**
 `appli/scripts/ticket-scan-automatique/planche.tsx` monte `usePriseDuTicket`
 sur l'écran Ma TVA figé, assemblé avec React par `composer.mjs` (comme
-`demo-outils/construire.ts`) ; la feuille de style vient du serveur de
+`appli/scripts/demo-outils/construire.ts`) ; la feuille de style vient du serveur de
 développement par `figer.mjs`, elle porte donc les classes de tout `src/`. La
 planche n'ajoute qu'une phrase pour ce qui partirait au serveur, la taille de
 l'image filmée, et l'exemple filmé quand l'appareil n'a pas de caméra

@@ -83,12 +83,6 @@ export default function AchatsTva({
     setOuverte(true);
   }
 
-  // La prise du ticket : le scan automatique ou la photo, le ticket gardé
-  // montré avant de partir, les coins au doigt quand le téléphone doute, une
-  // photo floue reprise tout de suite (ses choix des 29 novembre et 21
-  // décembre 2026, `PriseDuTicket.tsx`).
-  const priseDuTicket = usePriseDuTicket((photo) => void envoyer(photo), "ticket");
-
   async function envoyer(photo: PhotoDuTicket) {
     setEnCours(true);
     const fd = new FormData();
@@ -102,6 +96,12 @@ export default function AchatsTva({
     }
     ouvrir({ photoCle: r.cle, photoNetteCle: r.cleNette, lu: r.lu, lecture: r.lecture, refus: null });
   }
+
+  // La prise du ticket : le scan automatique ou la photo, le ticket gardé
+  // montré avant de partir, les coins au doigt quand le téléphone doute, une
+  // photo floue reprise tout de suite (ses choix des 29 novembre et 21
+  // décembre 2026, `PriseDuTicket.tsx`).
+  const priseDuTicket = usePriseDuTicket((photo) => void envoyer(photo), "ticket");
 
   function apresEnregistrement(date: string) {
     setOuverte(false);
