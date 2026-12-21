@@ -114,7 +114,7 @@ try {
     conditions: Record<string, unknown>,
     nom: string,
     couleurs: { fond?: string; accent?: string } = {},
-    // Le logo et le fond de page, tels que le modèle les désigne (§745).
+    // Le logo et le fond de page, tels que le modèle les désigne (§746).
     designes: Record<string, unknown> = {},
     photo: Buffer = image
   ) => {
@@ -197,7 +197,7 @@ try {
   );
 
   // « PRENDRE CE LOGO » ET « GARDER LE MIEN », au doigt (sa planche du 16
-  // décembre 2026, §745) : une page dont le logo est un vrai dessin en haut à
+  // décembre 2026, §746) : une page dont le logo est un vrai dessin en haut à
   // gauche. Le téléphone le découpe autour du cadre désigné, le montre, et
   // rien ne remplace le sien sans son geste.
   const atelierDuDessin = await navigateur.newPage({ viewport: { width: 620, height: 877 } });

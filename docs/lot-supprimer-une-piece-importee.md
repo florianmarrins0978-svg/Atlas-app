@@ -94,7 +94,7 @@ Le skill `revue-des-oublis`, sur le commit `513b3a9a0` : onze trouvailles, toute
 
 | | Qui tranche |
 |---|---|
-| La batterie des lots de la branche | lui, son feu vert |
+| La batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md` | lui, son feu vert à la seconde |
 | ~~Retirer une pièce sur l'écran d'import, avant de ranger~~ | codé le 21 décembre 2026, la croix de l'import (`ARCHITECTURE.md` §741, `docs/lot-corriger-un-import.md`) |
 | ~~La fiche qu'une pièce supprimée avait créée reste, vide~~ | codé le 21 décembre 2026 : « Supprimer aussi », décochée, quand la pièce est tout ce qu'elle porte (§741) |
 | Une adresse ou un téléphone qu'une pièce supprimée avait écrits dans une case vide de sa fiche restent (`casesCompletees` est tenu par client, pas par pièce) | lui : les retirer demande de savoir quelle pièce les a écrits, une colonne de plus |

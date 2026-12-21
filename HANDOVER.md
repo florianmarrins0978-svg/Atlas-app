@@ -200,14 +200,16 @@
 
 ## LA PHOTO REPREND LE LOGO, ET NE LIT PLUS L'IDENTITÉ D'UN AUTRE (16 décembre 2026) : FUSIONNÉ LE 21 DÉCEMBRE DANS LA BATTERIE COMMUNE DES SESSIONS 2, 3 ET 8
 
-`ARCHITECTURE.md` §745, aucune migration, document de retour `docs/lot-photo-reprend-le-logo.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §746, aucune migration, document de retour `docs/lot-photo-reprend-le-logo.md`. Avant d'y toucher :
 
 - **le cadre du logo se lit sur la page que le téléphone a envoyée** (`preparerLeDocument`) : changer ce qui part au serveur sans changer ce qui se découpe décale le cadre, en silence ;
 - **la découpe est la règle de `appli/scripts/photo-reprend-le-logo/decouper.py`, à un écart près** (l'allongement en pixels) : une retouche se mesure d'abord sur le banc, puis se recopie ; le harnais de comparaison n'est pas commité, il se refait en lisant les pages en `.rgba` ;
 - **une famille de police ne se propose que si ses fichiers ont tous les signes d'un devis** : `manque` dans `FAMILLES_MISE_EN_FORME`, relu dans les fichiers par `test-polices-documents.ts` ;
-- **un bas de page ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES` et `SANS_CONTENU` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§745) ;
+- **un bas de page ou un moyen de paiement lus sur une photo passent par les règles de `main`** (`COORDONNEES`, `SANS_CONTENU` et `DEJA_IMPRIME` dans `lire-allure-devis.ts`, `moyenAccepteLu` dans `modalites-paiement.ts`) : la consigne seule ne suffit pas, les modèles la débordent. Les règles propres à ce lot sont parties à la fusion du 21 décembre (§746) ;
 - **une image se lit entre quatre coins par `lireEntreLesCoins`, ses taches s'étiquettent par `etiqueter`** (`redresser-ticket.ts`), la toile du téléphone se prend par `toile` (`nettoyer-photo.ts`), un fichier se fait par `toileEnFichier` (`logo-pret.ts`) : le ticket et la page photographiée partagent ces pièces depuis le 20 décembre ; une retouche se rejoue sur les deux (`test-redresser-ticket.ts`, `test-logo-de-la-photo.ts`) ;
-- **à jouer avant `main`, avec son « oui »** : la batterie (niveau 3), l'écran « L'allure de mes devis » regardé, une suite base et une suite navigateur pour « Prendre ce logo ».
+- **un bas de page qui ne redit que le numéro de page, la signature ou le cachet tombe sans bruit ; mêlé à d'autres mots, il tombe et se dit** (`DEJA_IMPRIME`, une seule liste pour les deux usages) : une règle qui efface un bas de page sans le dire perd ce qu'il disait d'autre ;
+- **une image contenue se centre dans une boîte souple, jamais dans une grille `place-items-center`** : la hauteur à 100 % de l'image ne s'y résout pas, et un logo plus haut que sa case y est rogné ; `imagesRognees` (`scripts/_images-entieres.ts`) le mesure dans les suites qui ouvrent ces cases ;
+- **éprouvé à la fusion** : « Prendre ce logo » en base (`test-logo-de-la-photo-db.ts`) et au doigt (`eprouver-photo-du-devis.mts`, hors batterie), l'écran regardé ; la batterie et la livraison : `docs/lot-fusion-sessions-2-3-8.md`.
 
 ## LA CLÉ D'UN FICHIER RANGÉ, ET LE DÉFI DE FACE ID (16 décembre 2026)
 

@@ -8,7 +8,7 @@ fais-moi des tests. »*
 **Où en est le lot** : codé et éprouvé sans batterie, sur la branche
 `claude/modest-pascal-0zyb06`. **Pas sur `main`** : le lot touche les devis,
 il est de niveau 3, la batterie complète est obligatoire avant, et elle attend
-son « oui ». Le détail des décisions : `ARCHITECTURE.md` §745 (§711 avant la fusion). Le banc qui les
+son « oui ». Le détail des décisions : `ARCHITECTURE.md` §746 (§711 avant la fusion). Le banc qui les
 a fondées : `docs/essais-photo-reprend-le-logo.md`.
 
 **21 décembre 2026 : fusionné** avec `main` et le lot de la session 8 dans
@@ -19,9 +19,10 @@ plus l'identité d'une autre entreprise » (`docs/lot-photo-d-un-devis.md`), liv
 le 20 décembre, corrigeait le même défaut du SIRET et de l'IBAN par ses propres
 règles. **Une seule règle reste pour chacun, celle de `main`** :
 `piedReprenable` et `moyenAccepteDepuisLecture` sont partis, et ce qu'ils
-savaient de plus est entré dans `COORDONNEES` et `SANS_CONTENU` (un site,
-l'assurance, la banque, le gérant ; le numéro de page et la signature où qu'ils
-soient). **Fait autrement** : la validité, le paiement ou les pénalités écrits en
+savaient de plus est entré dans `COORDONNEES` et `DEJA_IMPRIME` (un site,
+l'assurance, la banque, le gérant ; le numéro de page, la signature et le
+cachet : seuls, ils tombent sans bruit ; mêlés à d'autres mots, ils tombent et
+se disent). **Fait autrement** : la validité, le paiement ou les pénalités écrits en
 bas de page se reprennent, sa décision du 17 décembre (« La 1 avec la possibilité
 de tout modifier ou supprimer ») étant postérieure. Le détail, les contrôles et
 la batterie : `docs/lot-fusion-sessions-2-3-8.md`.
@@ -210,9 +211,9 @@ pas été jouée. Tout cela demande un serveur ou une base, donc son « oui ».
 
 | Point | Pourquoi | Qui |
 |---|---|---|
-| la batterie complète | niveau 3 (devis), obligatoire avant `main` | **son « oui »** |
-| regarder l'écran « L'allure de mes devis » (dix-huit cartes de police, la case du logo) | demande un serveur ici | **son « oui »** |
-| « Prendre ce logo » jusqu'à la base, et le geste dans un navigateur | une suite base vide la base, une suite navigateur prend le port | **son « oui »** |
+| ~~la batterie complète~~ jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 ; la seconde, après les corrections de la revue de la fusion | niveau 3 (devis), obligatoire avant `main` (`docs/lot-fusion-sessions-2-3-8.md`) | **son « oui »** à la seconde |
+| ~~regarder l'écran « L'allure de mes devis »~~ **regardé le 21 décembre** : les dix-huit cartes, chacune dans sa police, la case du logo entière | `npm run voir -- /reglages/documents/allure --large` | fait |
+| ~~« Prendre ce logo » jusqu'à la base, et le geste dans un navigateur~~ **éprouvé le 21 décembre** : `test-logo-de-la-photo-db.ts` (5 sur 5) et `eprouver-photo-du-devis.mts` (25 sur 25), rouges quand on dégrade ; un logo plus haut que sa case y était rogné, corrigé | `docs/lot-fusion-sessions-2-3-8.md` | fait |
 | la lecture réelle avec la consigne nouvelle | crédits OpenAI épuisés, pas de clé Claude ici | lui, sur son espace, ou après recharge |
 | la feuille photographiée sur une table claire | coins faux, mesuré ; le logo sort alors mal ou pas | à trancher : demander une surface sombre, ou placer les coins à la main |
 | l'accent illisible sur le fond (13 à 14 documents sur 25) | hors de ce lot | lot à part |

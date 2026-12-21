@@ -47,7 +47,7 @@ cassé ailleurs ? »*
 | pdf-lib a changé sous le lot | `main` l'a remplacé par sa reprise maintenue, `@cantoo/pdf-lib`. Vérifié dans son code : elle ignore aussi l'étiquette, donc la photo n'est pas tournée deux fois | les huit sens, rejoués sur la nouvelle bibliothèque : verts. Le devis rendu et regardé de nouveau : logo et attestation debout |
 | deux répétitions dans le calcul du niveau (lot voisin) | le même calcul du rayon écrit deux fois, et deux façons de lire un import | fondus ; le graphe des imports reste identique fichier par fichier |
 | une rustine | aucune trouvée | `test-pas-de-pansement`, `test-pas-de-doublon` verts |
-| « rien n'a cassé ailleurs » | **pas encore prouvé en entier** : la batterie n'a pas tourné | les suites des PDF, des garde-fous et de la base, les suites navigateur des écrans du logo, types et lint : verts (« Les preuves »). La batterie seule dira le reste |
+| « rien n'a cassé ailleurs » | **la batterie du 21 décembre** : rien de ce lot n'y rougit, le seul rouge venait de la fusion ; la seconde attend son oui (`docs/lot-fusion-sessions-2-3-8.md`) | les suites des PDF, des garde-fous et de la base, les suites navigateur des écrans du logo, types et lint : verts (« Les preuves »). La batterie seule dira le reste |
 
 **Ce que j'avais écrit et qui était faux** : « le contrôle refuse tout autre
 chemin pour une photo JPEG ». Il ne voyait pas les PNG, et il doublait celui de
@@ -72,7 +72,7 @@ chemin pour une photo JPEG ». Il ne voyait pas les PNG, et il doublait celui de
 | les suites des PDF et des garde-fous, rejouées après chaque fusion du 20 décembre | 33 suites des PDF (devis, facture, acomptes, attestations fiscale et du comptable, dossier du comptable, fiches de sécurité, plan d'arrosage, import), 19 garde-fous (doublons, pansement, code mort, couches, tirets, niveau), 8 suites pures du document | toutes vertes |
 | un devis rendu et regardé | logo et attestation d'une photo couchée, debout tous les deux | |
 
-**Batterie : pas encore jouée.** Le lot touche le devis et la facture : niveau 3. Une seule pour les deux lots, sur la branche fusionnée avec `main`.
+**Batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md`.** Le lot touche le devis et la facture : niveau 3.
 
 ## La demande
 
@@ -141,7 +141,7 @@ Une revue pour les deux lots (le skill `revue-des-oublis`), quinze trouvailles ;
 
 | | Qui tranche |
 |---|---|
-| La batterie des deux lots | lui, son feu vert |
+| La batterie : jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 (744 suites base sur 745, 264 navigateur sur 264, le rouge venu de la fusion et corrigé) ; la seconde, après les corrections de la revue de la fusion : `docs/lot-fusion-sessions-2-3-8.md` | lui, son feu vert à la seconde |
 | **Les pièces importées en photo depuis octobre restent de côté** : rangées en PDF le jour de l'import, la photo de côté dans ce PDF ; la réimporter est refusé | **tranché le 21 décembre** (*« Code le redressement »*) : elles se redressent seules, une fois, à l'ouverture de l'accueil (`docs/lot-redresser-les-pieces-couchees.md`) ; le geste « Tourner », pour celles que rien ne trahit, est dessiné (`appli/soignee/tourner-une-piece.html`) |
 | Une photo PNG avec une étiquette d'orientation | rare, et pdf-lib ne la lit pas : posée telle qu'elle est rangée. Rien à faire tant qu'aucune n'est vue |
 | ~~Le calcul du niveau de risque tient les scripts des planches pour inertes~~ | fait, `docs/lot-niveau-des-fichiers-d-appli.md` |

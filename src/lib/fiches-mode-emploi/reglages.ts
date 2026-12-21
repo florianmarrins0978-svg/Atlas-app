@@ -992,7 +992,7 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     motsCles: ["photo", "photographier", "allure", "couleur", "police", "logo", "devis", "reprendre", "modele"],
     geste: "Ouvrez « L’allure de mes devis », appuyez sur « Photographier mon devis » et choisissez l'appareil photo ou la photothèque.",
     // **Le logo se reprend depuis sa planche du 16 décembre 2026** : la fiche
-    // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §745).
+    // disait « ni le logo », et l'assistant l'aurait répété (`ARCHITECTURE.md` §746).
     reserve:
       "Le logo, les couleurs, la police et les mentions sont repris ; ni les lignes, ni les prix. " +
       "Le logo de la photo ne remplace le vôtre que si vous touchez « Prendre ce logo ».",

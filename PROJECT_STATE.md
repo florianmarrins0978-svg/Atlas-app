@@ -1,22 +1,26 @@
 # État du projet
 
-## CORRIGER UN IMPORT AVANT DE RANGER (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
+## LA FUSION DES SESSIONS 2, 3 ET 8, ET LEUR BATTERIE COMMUNE (21 décembre 2026) : PREMIÈRE BATTERIE JOUÉE, LA SECONDE À SON FEU VERT
+
+Sa demande : *« tu vas d'abord fusionner avec la session 8 et la session 3. Tu vérifies bien de prendre tout leur lot et de ne rien oublier. Et ensuite, tu joues une seule batterie pour vous trois »*. Branche `claude/hopeful-lovelace-852ypw` : mes cinq lots, les heures des rappels (session 8, migration 0244) et la photo qui reprend le logo (session 3, `ARCHITECTURE.md` §746). Rien n'est perdu (une commande compte chaque ligne de chacun). La première batterie : 744 suites base sur 745, 264 navigateur sur 264 ; le seul rouge, une capitale recollée en fusionnant, est corrigé. La revue indépendante a trouvé ensuite treize oublis, tous vrais, tous traités : un bas de page mêlé perdu en silence, des règles et un test de la session 3 perdus à la fusion, une seconde capitale recollée, une seconde conversion d'une toile, les mots « fond de page » en double, trois écrans non regardés, la mémoire des deux autres sessions, et le verdict rouge. Le §745 de la session 3 était pris par une autre branche : il devient §746. Ces corrections touchent la lecture d'un devis (niveau 3) : une seconde batterie est exigée, et attend son « oui ». `docs/lot-fusion-sessions-2-3-8.md`.
+
+## CORRIGER UN IMPORT AVANT DE RANGER (21 décembre 2026) : FUSIONNÉ AVEC LES SESSIONS 3 ET 8, PREMIÈRE BATTERIE JOUÉE, LA SECONDE À SON FEU VERT
 
 Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir modifier toute les infos nom adresse num etc »*. À l'import, la croix retire une pièce et « Remettre » la rend ; le crayon d'un client corrige son nom, son adresse et son numéro ; le serveur rejoue la même règle (`lignesCorrigees`) et efface les pièces retirées dans la transaction du rangement. Sur la fiche, une pièce qui est tout ce qu'elle porte peut l'emporter (« Supprimer aussi »). `ARCHITECTURE.md` §741, `docs/lot-corriger-un-import.md`.
 
-## UNE PIÈCE IMPORTÉE PAR ERREUR SE SUPPRIME (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
+## UNE PIÈCE IMPORTÉE PAR ERREUR SE SUPPRIME (21 décembre 2026) : FUSIONNÉ AVEC LES SESSIONS 3 ET 8, PREMIÈRE BATTERIE JOUÉE, LA SECONDE À SON FEU VERT
 
 Sa question : *« Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer »*, puis *« met le même bouton supprimer qui existe déjà dans les clients »*. Sur la feuille d'une facture ou d'un devis importés, « Supprimer cette facture » ou « Supprimer ce devis », au dessin de « Supprimer ce client » (`BoutonSupprimer`), puis la même feuille de confirmation ; le patron seul, une pièce rangée seule. `ARCHITECTURE.md` §740, `docs/lot-supprimer-une-piece-importee.md`. Ce qui restait ouvert (retirer une pièce à l'import, changer un nom lu, retirer la fiche créée) est codé : la section du dessus.
 
-## LES PHOTOS IMPORTÉES COUCHÉES SE REDRESSENT (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE QUE LES DEUX LOTS DU 16, PAS DE BATTERIE SANS SON FEU VERT
+## LES PHOTOS IMPORTÉES COUCHÉES SE REDRESSENT (21 décembre 2026) : FUSIONNÉ AVEC LES SESSIONS 3 ET 8, PREMIÈRE BATTERIE JOUÉE, LA SECONDE À SON FEU VERT
 
 Sa demande : *« Code le redressement et fait la planche pas de batterie »*. Une facture importée en photo depuis octobre, rangée couchée dans son PDF, se réécrit debout une fois, à l'ouverture de l'accueil ; la photo ressort octet pour octet, un PDF importé tel quel n'est jamais recomposé. Migration 0243, expand seul. Le geste « Tourner », pour la photo couchée sans étiquette, est dessiné sur `main` (planche « Tourner une pièce »), pas codé. `ARCHITECTURE.md` §739, `docs/lot-redresser-les-pieces-couchees.md`.
 
-## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026) : SUR SA BRANCHE, UNE SEULE BATTERIE AVEC LES PHOTOS, À SON FEU VERT
+## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026) : FUSIONNÉ AVEC LES SESSIONS 3 ET 8, PREMIÈRE BATTERIE JOUÉE, LA SECONDE À SON FEU VERT
 
 Le calcul du niveau voit ce que le produit charge hors de `src/` (les vues 3D de l'arrosage, et depuis la revue du 20 décembre ce qu'il nomme en toutes lettres : la visite guidée, le service worker, le manifeste), compte tout fichier compilé comme de l'outillage, et reconnaît une adresse écrite dans un gabarit (70 écrans sur 94 ont leur suite, 52 avant). Sa décision du 16 décembre : une seule batterie pour ce lot et celui des photos. `ARCHITECTURE.md` §738, `docs/lot-niveau-des-fichiers-d-appli.md`.
 
-## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026) : SUR SA BRANCHE, UNE SEULE BATTERIE AVEC LE NIVEAU, À SON FEU VERT
+## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026) : FUSIONNÉ AVEC LES SESSIONS 3 ET 8, PREMIÈRE BATTERIE JOUÉE, LA SECONDE À SON FEU VERT
 
 Sur son « Ensuite code » aux points ouverts du lot du fond. Une photo de téléphone suit désormais son étiquette sur chaque PDF : logo, fond, logo des services à la personne, attestation d'assurance, dossier du comptable, fiches de sécurité, facture importée en photo, plan d'arrosage. Une seule porte (`image-du-pdf.ts`), réunie le 20 décembre avec celle que `main` avait ouverte pour le lecteur JPEG (§721), les logos déjà rangés couchés sortent debout sans rien réécrire, la règle d'entrée du matin retirée. Les pièces importées en photo depuis octobre, rangées couchées en PDF, se redressent seules (lot suivant, 21 décembre). `ARCHITECTURE.md` §737, `docs/lot-photos-debout-sur-le-papier.md`.
 

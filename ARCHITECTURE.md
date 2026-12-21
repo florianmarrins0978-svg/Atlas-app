@@ -43571,7 +43571,7 @@ sur un tableau ; chacun vu rouge sur le code dégradé) ; `test-documents-du-cli
 | **« Toute la journée. » se lit dans la règle** (`sonnentToutLeJour` : aucune heure fermée), pas dans un `debut === fin` de l'écran | un écran ne décide de rien ; si la règle change, la phrase suit |
 | **un seul nom pour le fuseau du patron** : `FUSEAU_DU_PATRON` (`jour.ts`) ; `FUSEAU_ARTISAN` (`agenda-externe.ts`) et `FUSEAU_PAR_DEFAUT` (`ics.ts`), même valeur et même sens, sont partis | le même double que la règle des heures avait ; trouvé par la revue |
 
-## §745 : La photo d'un devis propose son logo, découpé sur le téléphone, et ne lit plus l'identité d'un autre
+## §746 : La photo d'un devis propose son logo, découpé sur le téléphone, et ne lit plus l'identité d'un autre
 
 **Sa plainte du 16 décembre 2026**, capture à l'appui : *« J'ai donné cette
 photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La lecture avait
@@ -43638,8 +43638,11 @@ attendait sa batterie) : le bas de page passe par `COORDONNEES` et
 (`modalites-paiement.ts`). Ce lot avait écrit les siennes (`piedReprenable`,
 `moyenAccepteDepuisLecture`) ; à la fusion du 21 décembre 2026, elles sont
 parties, et ce qu'elles savaient de plus est entré dans celles de `main` : un
-site, l'assurance, la banque, le gérant parmi les coordonnées, le numéro de
-page et la signature où qu'ils soient dans le texte. **Fait autrement** : la
+site, l'assurance, la banque, le gérant parmi les coordonnées ; le numéro de
+page, la signature et le cachet, que ses devis impriment déjà (`DEJA_IMPRIME`,
+une seule liste) : seuls, ils tombent sans bruit ; mêlés à d'autres mots, ils
+tombent aussi et se disent en réserve, sans quoi « Merci de votre confiance.
+Page 1/2 » perdait sa première phrase en silence (revue de la fusion). **Fait autrement** : la
 validité, le paiement ou les pénalités écrits en bas de page se reprennent, sa
 décision du 17 décembre (« La 1 avec la possibilité de tout modifier ou
 supprimer ») étant postérieure au banc qui les écartait. La consigne demande
@@ -43659,7 +43662,7 @@ existaient déjà : l'étiquetage des taches, l'aire d'un quadrilatère, la lect
 d'une image entre quatre coins (homographie et voisins bilinéaires), la toile du
 téléphone et sa conversion en fichier. Elles vivent maintenant une fois :
 `etiqueter`, `aireDe` et `lireEntreLesCoins` dans `redresser-ticket.ts`,
-`toile` et `versToile` dans `nettoyer-photo.ts`, `toileEnFichier` dans `logo-pret.ts` (`enImage` avant la fusion du 21 décembre, nom pris ailleurs).
+`toile` et `versToile` dans `nettoyer-photo.ts`, `toileEnFichier` dans `logo-pret.ts` (`enImage` avant la fusion du 21 décembre, nom pris ailleurs ; la photo d'un ticket y passe aussi depuis la revue de la fusion, et `enJpeg`, sa copie, est partie).
 Le ticket en sort identique à l'octet près (redressement, netteté, nettoyage,
 coins trouvés). La page photographiée, elle, prend la convention des coins du
 ticket au lieu du centre des pixels : un demi-pixel d'écart. Rejoué sur le
@@ -43678,6 +43681,17 @@ fabriquées, chacun vu rouge en cassant sa règle), `test-lecture-allure-devis.t
 (le cadre en millièmes, le fond seulement s'il est le logo, l'identité et l'IBAN
 refusés), `test-polices-documents.ts`, `test-allure-documents.ts`,
 `test-polices-embarquees.ts`, `test-mode-emploi.ts` (la fiche de l'assistant,
-qui disait encore « ni le logo »). **Pas éprouvé ici** : l'écran, « Prendre ce
-logo » jusqu'à la base, la lecture réelle avec la consigne nouvelle, et la
+qui disait encore « ni le logo »). **Pas éprouvé ici** : la lecture réelle avec la consigne nouvelle, et la
 feuille sur une table claire (connue, mesurée fausse) : `TODO.md`.
+
+**Éprouvé à la fusion du 21 décembre 2026** (`docs/lot-fusion-sessions-2-3-8.md`) :
+« Prendre ce logo » jusqu'à la base (`test-logo-de-la-photo-db.ts`) et au
+doigt (`eprouver-photo-du-devis.mts`), et l'écran regardé. **Une image
+contenue ne se centre pas dans une grille** : dans une case `grid
+place-items-center`, la hauteur à 100 % de l'image ne se résout pas, et un logo
+plus haut que sa case y était rogné (« Mon logo », la photo proposée, les deux
+cases du fond, les vignettes de « Placer »). Les cinq sont en `flex
+items-center justify-center` ; `imagesRognees` (`scripts/_images-entieres.ts`)
+le mesure dans les suites qui ouvrent ces cases. Dans « Repris », la couleur
+du papier lue se dit « votre couleur de fond » : « le fond de page » y est le
+logo en filigrane.

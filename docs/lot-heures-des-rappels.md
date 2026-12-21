@@ -2,6 +2,13 @@
 
 21 décembre 2026. Ta planche `appli/heures-des-rappels.html`, ta décision du 20 (aucune limite), puis ton « tu peux coder pas de batterie ».
 
+> **21 décembre 2026 : fusionné.** Ce lot a été pris tel quel dans la branche
+> `claude/hopeful-lovelace-852ypw`, avec ceux des sessions 2 et 3, pour une seule
+> batterie, sur ta demande (*« tu vas d'abord fusionner avec la session 8 et la
+> session 3 […] tu joues une seule batterie pour vous trois »*) : ses 1 702
+> lignes s'y retrouvent toutes. Sa migration garde le numéro 0244. La batterie et
+> la livraison sur `main` : `docs/lot-fusion-sessions-2-3-8.md`.
+
 ## Le verdict
 
 | | Verdict | Ce que la correction a supprimé | Fichier |
@@ -16,7 +23,7 @@
 | L'assistant | **Il sait expliquer le réglage** : une fiche « Choisir à quelles heures les rappels sonnent sur le téléphone » (trouvé par la revue) | | `src/lib/fiches-mode-emploi/reglages.ts` |
 | Le fuseau du patron | **Un seul nom** : la règle des heures le lit dans `FUSEAU_DU_PATRON`, et les deux doubles de même sens trouvés par la revue sont partis | `FUSEAU_ARTISAN`, `FUSEAU_PAR_DEFAUT` | `src/lib/jour.ts`, `agenda-externe.ts`, `ics.ts` |
 | La planche | **Son commentaire corrigé** : il disait que les deux alertes d'en bas sonnent à toute heure ; seule la réponse d'un client le fait | la phrase fausse | `appli/scripts/heures-des-rappels/composer.mjs` |
-| `main` | **Pas poussé** : le lot est de niveau 3 (une migration, le schéma, une route d'API), et `main` exige alors la batterie entière, que tu as exclue. Il attend sur la branche `claude/zen-johnson-74d5i5` | | `scripts/garde-fusion-main.mjs` |
+| `main` | **Fusionné le 21 décembre** dans `claude/hopeful-lovelace-852ypw`, pour la batterie commune des trois sessions (le niveau 3 l'exige) ; sa livraison suit celle de la fusion | | `docs/lot-fusion-sessions-2-3-8.md` |
 
 ## Ce qui se passait
 
@@ -132,7 +139,7 @@ Le skill `revue-des-oublis`, en lecture seule, sur l'arbre de travail avant le c
 
 ## La batterie
 
-**Pas jouée** : tu l'as exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (`npm run niveau` : une migration, le schéma, une route d'API), et `main` exige alors `npm run verifier:avant-livraison`. Le lot reste donc sur la branche `claude/zen-johnson-74d5i5`.
+**Jouée avec la fusion du 21 décembre**, sur ton « oui » à une seule batterie pour les trois sessions : ses suites y sont vertes (`docs/lot-fusion-sessions-2-3-8.md`). Avant cela, **pas jouée** : tu l'avais exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (`npm run niveau` : une migration, le schéma, une route d'API), et `main` exige alors `npm run verifier:avant-livraison`. Le lot reste donc sur la branche `claude/zen-johnson-74d5i5`.
 
 Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les suites pures et base du lot (sous `atlas_app` pour les suites base), les suites qui emploient ce qui a changé, et 14 suites navigateur, celles des deux écrans touchés et celle de l'agenda, avec la commande que `scripts/monter-base-locale.sh:122` donne. Une tentative sous `atlas_app` pour les suites navigateur a échoué au montage : leurs propres requêtes lisent à travers les entreprises, elles ne sont pas faites pour ce rôle ; la RLS du lot est tenue par les suites base sous `atlas_app`.
 
@@ -145,5 +152,5 @@ Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les su
 
 | | Qui |
 |---|---|
-| la batterie, puis `main` : sans elle, le lot n'arrive pas sur ton espace | toi, le oui à la batterie quand tu le voudras ; puis Claude, la poussée |
+| ~~la batterie~~ jouée le 21 décembre avec la fusion des trois sessions, ses suites vertes ; `main` : la seconde batterie de la fusion, puis la poussée (`docs/lot-fusion-sessions-2-3-8.md`) | toi, le oui à la seconde batterie ; puis Claude, la poussée |
 | sur ton iPhone : régler une heure, puis voir un rappel sonner à l'heure de début | toi, une fois sur `main` ; pas vérifiable ICI |
