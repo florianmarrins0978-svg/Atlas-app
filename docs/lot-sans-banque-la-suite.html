@@ -125,7 +125,7 @@
 <tr>
 <td>fichiers de code de la suite (src, scripts, drizzle, appli)</td>
 <td><code>git diff --name-only ee9057bfe..HEAD -- src scripts drizzle appli | wc -l</code></td>
-<td>51</td>
+<td>75 : 51 pour les cinq choix et la revue, 24 pour la fonte des identifiants</td>
 </tr>
 <tr>
 <td>migrations de la suite</td>
@@ -140,12 +140,12 @@
 <tr>
 <td>modules touchés hors écrans</td>
 <td><code>git diff --name-only ee9057bfe..HEAD -- src | grep -v "\.tsx$|/page\.ts|route\.ts"</code></td>
-<td>19</td>
+<td>33 : 19, puis 14 de la fonte</td>
 </tr>
 <tr>
 <td>suites qui lisent un de ces modules (hors schéma)</td>
 <td><code>m=$(git diff --name-only ee9057bfe..HEAD -- src | grep -v "\.tsx$|/page\.ts|route\.ts|db/schema" | sed -E "s#^src/##; s#\.ts$##" | paste -sd"|"); grep -lE "src/($m)(\.ts)?\"" scripts/test-*.ts</code></td>
-<td>46 (44 base, 2 navigateur) ; cinq de plus qu'avant la revue, qui lisent <code>export-entreprise</code></td>
+<td>222 (195 base) depuis la fonte, que <code>chantiers.ts</code> fait lire partout ; avant elle, 46 (44 base, 2 navigateur), dont cinq de plus qu'avant la revue, qui lisent <code>export-entreprise</code></td>
 </tr>
 <tr>
 <td>suites navigateur des écrans touchés</td>
@@ -440,7 +440,8 @@
 <td>27 suites à la main, 27 en code 0 (<code>test-logging</code> 11, <code>test-acces-comptables-db</code> 26, <code>test-double-verification-db</code> 18, <code>test-pour-mon-comptable-db</code> 26, <code>test-dossiers-comptables-db</code> 23, <code>test-facture-jeton-rls</code> 6, <code>test-roles-capacites-db</code>, <code>test-fichiers-autorisation-db</code>…) ; S17 ; <code>npx tsc --noEmit</code> 0 ; le reste dans la batterie</td>
 </tr>
 </tbody></table></div>
-<p>Joué en base montée, après la dernière correction : <strong>les 44 suites base qui lisent un module touché, 44 en code 0</strong> (dont <code>test-sans-banque-la-suite-db</code> 27, <code>test-dossier-sans-banque-db</code> 35, <code>test-dossier-trois-fichiers</code> 31, <code>test-dossier-comptable-pdf</code> 28, <code>test-pour-mon-comptable</code> 65, <code>test-fec-au-hasard</code> 1500 dossiers sans écart, <code>test-jour-d-une-piece-recue-db</code> 2, <code>test-export-entreprise</code> 12), plus <code>test-ecritures-declarees</code> et <code>test-roles-capacites-db</code>. Au premier passage après la revue, trois étaient rouges (<code>test-dossier-sans-banque-db</code>, <code>test-ecritures-declarees</code>, <code>test-roles-capacites-db</code>), tous trois nés des corrections de la revue : corrigés, rejoués verts. <code>npx tsc --noEmit</code> : 0. Les gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-actions-serveur-sans-export-de-type</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code>) : toutes en code 0. Les 30 suites navigateur des écrans touchés, dont <code>test-sans-banque-la-suite-e2e</code> : dans la batterie.</p>
+<p>Joué en base montée, avant la fonte des identifiants : <strong>les 44 suites base qui lisent un module touché, 44 en code 0</strong> (dont <code>test-sans-banque-la-suite-db</code> 27, <code>test-dossier-sans-banque-db</code> 35, <code>test-dossier-trois-fichiers</code> 31, <code>test-dossier-comptable-pdf</code> 28, <code>test-pour-mon-comptable</code> 65, <code>test-fec-au-hasard</code> 1500 dossiers sans écart, <code>test-jour-d-une-piece-recue-db</code> 2, <code>test-export-entreprise</code> 12), plus <code>test-ecritures-declarees</code> et <code>test-roles-capacites-db</code>. Au premier passage après la revue, trois étaient rouges (<code>test-dossier-sans-banque-db</code>, <code>test-ecritures-declarees</code>, <code>test-roles-capacites-db</code>), tous trois nés des corrections de la revue : corrigés, rejoués verts. <code>npx tsc --noEmit</code> : 0. Les gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-actions-serveur-sans-export-de-type</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code>) : toutes en code 0. Les 30 suites navigateur des écrans touchés, dont <code>test-sans-banque-la-suite-e2e</code> : dans la batterie.</p>
+<p>Après la fonte : 27 suites choisies parmi les 195 suites base qui lisent un fichier touché (celles qui passent un identifiant mal formé, et les deux du lot), 27 en code 0 ; les autres sont dans la batterie, qui les joue toutes.</p>
 <p>Pour monter une base neuve, la base d'essai locale a été effacée et remontée (<code>DROP DATABASE atlas_test</code>, une base jetable du conteneur, aucune de tes données) : une autre branche y avait laissé une table (<code>ecritures_correctives</code>, migration 0237 de <code>claude/charming-cori-10kc7n</code>) qui faisait rougir <code>test-export-entreprise</code>. Les 254 migrations y passent.</p>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
