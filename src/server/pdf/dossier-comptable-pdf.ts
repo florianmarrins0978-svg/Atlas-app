@@ -91,7 +91,7 @@ export type DonneesDossier = {
   /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus (`encaisseDuDossier`). */
   encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
-  comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee", string>;
+  comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee" | "apport", string>;
   exigibilite: "encaissements" | "debits";
   franchise: boolean;
   /**
@@ -872,7 +872,10 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
     page,
     attendent
       ? `${d.enAttente} ${d.enAttente > 1 ? "lignes de la banque attendent leur justificatif." : "ligne de la banque attend son justificatif."}`
-      : "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu.",
+      : d.banque
+        ? "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu."
+        : // Sans banque, le dossier est fait de ses pièces : il n'a aucune ligne de banque à justifier.
+          "Chaque achat a son justificatif. Aucune banque n'est reliée.",
     MARGE + 40,
     y - 21,
     p.gras,
@@ -1157,7 +1160,69 @@ async function photos(c: Composition, lignesDansLOrdre: LignePourLeDossier[], li
   return premiere;
 }
 
-export async function composerDossierComptable(d: DonneesDossier): Promise<DossierCompose> {
+/**
+ * L'APPORT D'UN ACHAT EN ESPÈCES, DIT PAR LE PDF : son choix B du
+ * 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`, « Apport »).
+ * La ligne de l'achat dit la part qu'il a payée de sa poche, et cette part a
+ * sa propre ligne à la page de l'apport, où vont déjà les virements qu'il fait
+ * de sa poche. Le FEC l'écrit en opérations diverses depuis le 21 décembre
+ * (`fec-import.ts`) : seul le PDF la taisait. Ces lignes ne vivent que dans le
+ * PDF ; données au FEC, elles écriraient l'apport deux fois.
+ *
+ * La pièce est celle de l'achat, sans son fichier : la photo reste à la ligne
+ * de l'achat, et « Les photos et les factures » ne la montre qu'une fois.
+ */
+function avecLesApports(lignes: readonly LignePourLeDossier[], compte: string): LignePourLeDossier[] {
+  return lignes.flatMap((l): LignePourLeDossier[] => {
+    if (!l.sansLigne || l.sansLigne.apport === 0) return [l];
+    const apport = l.sansLigne.apport;
+    const pris = l.ttc - apport;
+    return [
+      { ...l, libelle: `${l.libelle}, dont un apport personnel de ${euros(apport)}` },
+      {
+        ref: l.ref,
+        jour: l.jour,
+        libelle: pris > 0 ? `Payé de sa poche, la caisse n'avait que ${euros(pris)}` : "Payé de sa poche, la caisse était vide",
+        sens: "entree",
+        ttc: apport,
+        ht: apport,
+        tva: 0,
+        tvaNonLue: false,
+        cle: "apport",
+        compte,
+        compteTva: null,
+        tiers: l.tiers,
+        pieceDate: null,
+        achat: false,
+        facture: null,
+        justificatif: l.justificatif,
+        pieceEnMots: l.pieceEnMots,
+        sansLigne: { paiement: "caisse", apport: 0 },
+        piece: sansSonFichier(l.piece),
+        ticketPerdu: false,
+        motif: null,
+        ecart: { genre: "inconnu" },
+      },
+    ];
+  });
+}
+
+/** La pièce telle que la case la résume, sans le fichier qui l'accompagne. */
+function sansSonFichier(piece: PieceDeLaLigne | null): PieceDeLaLigne | null {
+  if (piece === null) return null;
+  switch (piece.genre) {
+    case "ticket":
+      return { ...piece, photo: null, photoNette: null };
+    case "facture":
+    case "facture-hors-atlas":
+      return { ...piece, fichier: null };
+    case "facture-emise":
+      return piece;
+  }
+}
+
+export async function composerDossierComptable(donnees: DonneesDossier): Promise<DossierCompose> {
+  const d: DonneesDossier = { ...donnees, lignes: avecLesApports(donnees.lignes, donnees.comptes.apport) };
   const doc = await PDFDocument.create();
   doc.setTitle(texteDuPapier(`${titreDuDossier(d)} ${duJourAuJourEnEntier(d.du, d.au)}`));
   doc.setAuthor(texteDuPapier(d.entreprise.nom));
