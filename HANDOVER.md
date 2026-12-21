@@ -10,7 +10,7 @@
 
 - **une image qui part dans un PDF entre par `embarquerImage` et se pose par `dessinerImage`** (`src/server/pdf/image-du-pdf.ts`, signatures comprises) : l'image de pdf-lib ne sort pas de la porte. Un `embedJpg` ou un `embedPng` ailleurs fait rougir `test-image-du-pdf.ts` ;
 - **`largeur` et `hauteur` d'une `ImageDuPdf` sont celles que l'œil voit**, étiquette appliquée : une boîte se calcule dessus, jamais sur les pixels rangés ;
-- **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur. Sauf une pièce importée en photo depuis le 7 décembre : rangée en PDF, elle est de côté dans le PDF même (`TODO.md`, à lui de trancher) ;
+- **les fichiers rangés gardent leur étiquette**, et rien ne les redresse : c'est le papier qui la lit, comme le navigateur. Sauf une pièce importée en photo du 7 au 21 décembre : rangée en PDF de côté, elle se réécrit debout une fois, à l'ouverture de l'accueil (§739, `redresserLesPiecesCouchees`). Sa reconnaissance (`peinteSansSonTour`) suppose le dessin de `drawImage` : un `photoEnPdf` qui peindrait autrement une photo sans tour doit garder `test-photos-debout-pdf.ts` vert ;
 - **un PDF neuf qui pose une photo s'ajoute à `test-photos-debout-pdf.ts`** : `verifierDebout` relit la boîte autour de l'image peinte, sans avoir à la connaître.
 
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)

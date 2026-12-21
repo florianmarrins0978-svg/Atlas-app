@@ -43203,7 +43203,8 @@ rend désormais celui que l'œil voit, comme l'écran « Placer » (`naturalWidt
 (`photoEnPdf`, depuis le 7 décembre 2026) : la photo est posée de côté DANS ce
 PDF, et le lire autrement n'y change rien. La réimporter ne la redresse pas
 non plus : le même fichier est reconnu et refusé (`empreintesConnues`). Les
-redresser demande de réécrire ces PDF chez lui : son choix, dans `TODO.md`.
+redresser demande de réécrire ces PDF chez lui : **codé le 21 décembre sur sa
+demande, §739**.
 
 **La règle d'entrée retirée** (`logoCouche`, `REFUS_LOGO_COUCHE`, la repeinte
 de `logoPret`, les refus de `imageRecue` et de `sap-actions.ts`) : deux règles
@@ -43311,3 +43312,60 @@ et la gravité de qui le charge, et un script de planche compilé vaut 2 ; sur
 le vrai dépôt, la scène de la nourrice (importée par la vue du robinet, pas
 par l'écran) et l'image d'ambiance chargée par `new URL()` sont vues ; une
 adresse écrite dans un gabarit se reconnaît, une adresse voisine non.
+
+## §739 : Une photo importée couchée se redresse une fois, à l'ouverture de l'accueil
+
+**Sa demande du 21 décembre 2026 :** *« Code le redressement »*, plutôt que
+tourner chaque pièce à la main ou l'importer deux fois (§737, « Sauf une pièce
+importée en photo »).
+
+**Ce qui le rend sûr.** L'ancien `photoEnPdf` a recopié le JPEG entier dans le
+PDF, étiquette comprise (`pdf-lib`, `JpegEmbedder`). Une pièce rangée du 7 au
+21 décembre se reconnaît donc exactement : une page, une seule image JPEG, une
+page à la taille RANGÉE de la photo, et pour tout dessin `q`, des `cm` neutres
+et `largeur 0 0 hauteur 0 0 cm`, `Do`, `Q`, alors que l'étiquette tourne. La
+règle est pure (`peinteSansSonTour`, `src/lib/orientation-image.ts`), la
+lecture du PDF à côté de `photoEnPdf` (`photoCoucheeDuPdf`,
+`src/server/import/lire-piece.ts`). Le `photoEnPdf` d'aujourd'hui ajoute un
+tour, un miroir ou un décalage : une pièce redressée ne se reconnaît plus, et
+aucune ne tourne deux fois. Le JPEG ressort octet pour octet et `photoEnPdf` le
+range debout : rien de la photo ne se perd.
+
+**Seules les pièces venues en photo.** Leur nom le dit, par la règle de
+l'import (`formatDuFichier`). Un PDF importé tel quel n'est jamais recomposé,
+même fait comme l'ancienne pièce : il se note sans être lu.
+
+**Quand.** Rien n'appelle le planificateur sur son espace
+(`/api/cron/purge-fichiers` ; « Atlas n'a pas de planificateur »,
+`traiter-pieces.ts`). Le passage (`redresserLesPiecesCouchees`) part donc de
+l'accueil par `after()`, comme la lecture de la banque : chaque ouverture de
+l'appli y passe. Une boucle par entreprise et par serveur, cinquante photos
+par visite. Chaque pièce se vérifie une fois (`sens_verifie_le`, migration
+0243, expand seul). Le PDF neuf se range dans le dossier de l'ancien ; la pièce
+le prend si elle a encore l'ancien, sinon le neuf se retire ; l'ancien part par
+`fichiers_a_purger`, comme tout fichier remplacé. Une panne du stockage laisse
+la pièce à revoir ; une base en lecture seule arrête le passage, qui reprend à
+la visite suivante.
+
+**Ce qu'il ne fait pas.** Une photo que le téléphone a rangée de côté SANS
+étiquette (un papier pris à plat sur une table) n'a rien qui la trahisse : elle
+reste telle quelle. Le geste « Tourner » est dessiné pour ce cas, pas codé
+(`appli/soignee/tourner-une-piece.html`).
+
+**Écarté.** Importer deux fois : la couchée resterait à côté de la droite, et
+aucun geste ne supprime une pièce seule. Une file remplie par une migration et
+vidée par le planificateur : rien ne l'appelle chez lui. Le moteur des
+migrations (`run-migrations.ts`) : il lui faudrait le stockage et toute la
+configuration de l'appli, et une panne du stockage arrêterait le démarrage de
+son espace. Redresser à la lecture : la visionneuse, « Tout télécharger » et
+l'export de ses données lisent chacun la pièce.
+
+**Ce qui le tient.** `test-photos-debout-pdf.ts`, deux cas, rouges en abîmant
+la règle dans chaque sens : la pièce d'avant se reconnaît et se redresse, sa
+photo octet pour octet, pour les étiquettes 2 à 8 ; une pièce debout, une photo
+sans tour, un PDF de texte ou de deux pages ne se reconnaissent jamais.
+`test-pieces-importees-db.ts`, sous `atlas_app` : la couchée est réécrite
+debout, la debout et un PDF venu d'ailleurs restent intacts, toutes sont
+notées, l'ancien fichier est en file de purge, une seconde visite ne change
+rien ; rouge si le passage prend aussi les PDF. `test-importer-pieces-e2e.ts` :
+il ouvre l'appli, et la pièce servie est debout.

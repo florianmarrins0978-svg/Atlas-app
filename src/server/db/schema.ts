@@ -4936,6 +4936,12 @@ export const piecesImportees = pgTable("pieces_importees", {
    * avant la lecture de l'objet se relit UNE fois, à l'ouverture de sa fiche.
    */
   objetChercheLe: timestamp("objet_cherche_le", { withTimezone: true }),
+  /**
+   * Quand le sens de la pièce a été vérifié (migration 0243) : une photo rangée
+   * couchée du 7 au 21 décembre 2026 se réécrit debout UNE fois
+   * (`redresserLesPiecesCouchees`).
+   */
+  sensVerifieLe: timestamp("sens_verifie_le", { withTimezone: true }),
   clientId: uuid("client_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

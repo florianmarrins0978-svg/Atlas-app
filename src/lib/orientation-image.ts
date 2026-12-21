@@ -79,3 +79,35 @@ export function poseRangee(orientation: Orientation, vue: PoseDImage): PoseDImag
   const decalage = tourner(coin[0] * vue.largeur, coin[1] * vue.hauteur, vue.angle);
   return { x: vue.x + decalage.x, y: vue.y + decalage.y, largeur, hauteur, angle: vue.angle + quart };
 }
+
+/** Une matrice `cm` : ce qu'un PDF fait subir à ce qu'il peint ensuite. */
+export type MatricePdf = readonly [number, number, number, number, number, number];
+
+const NEUTRE: MatricePdf = [1, 0, 0, 1, 0, 0];
+const memeMatrice = (a: MatricePdf, b: MatricePdf) => a.every((v, i) => v === b[i]);
+
+/**
+ * UNE PHOTO PEINTE SANS SON TOUR : ce que `photoEnPdf` rangeait du 7 au 21
+ * décembre 2026. La page avait la taille RANGÉE de la photo, et la photo y
+ * était étirée telle quelle (`largeur 0 0 hauteur 0 0 cm`, les autres `cm`
+ * neutres), alors que son étiquette la tournait.
+ *
+ * Le `photoEnPdf` d'aujourd'hui la tourne (`poseRangee`) : un quart de tour,
+ * un miroir ou un décalage s'ajoutent, jamais cette seule matrice. Une pièce
+ * redressée ne se reconnaît donc plus, et aucune ne se tourne deux fois.
+ */
+export function peinteSansSonTour(
+  orientation: Exclude<Orientation, 1> | null,
+  matrices: readonly MatricePdf[],
+  image: { largeur: number; hauteur: number },
+  page: { largeur: number; hauteur: number }
+): boolean {
+  if (orientation === null) return false;
+  const utiles = matrices.filter((m) => !memeMatrice(m, NEUTRE));
+  return (
+    utiles.length === 1 &&
+    memeMatrice(utiles[0], [image.largeur, 0, 0, image.hauteur, 0, 0]) &&
+    page.largeur === image.largeur &&
+    page.hauteur === image.hauteur
+  );
+}

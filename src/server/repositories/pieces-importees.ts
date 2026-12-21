@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, notInArray, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { chantiers, clients, envoisPieces, piecesImportees } from "../db/schema";
+import { chantiers, clients, envoisPieces, fichiersAPurger, piecesImportees } from "../db/schema";
 import type { Ctx } from "./context";
 import type { ChampsLus } from "@/lib/import-pieces";
 import { statutApresLecture, type PieceLueDuPdf } from "@/lib/import-pieces";
@@ -714,6 +714,46 @@ export async function noterHtCherche(ctx: Ctx, id: string, ht: string | null): P
       .update(piecesImportees)
       .set({ montantHt: sql`coalesce(${piecesImportees.montantHt}, ${ht})`, htChercheLe: new Date(), updatedAt: new Date() })
       .where(eq(piecesImportees.id, id));
+  });
+}
+
+// ─── Le sens des photos rangées du 7 au 21 décembre 2026 (migration 0243) ───
+
+/** Les pièces dont le sens n'a jamais été vérifié : leur nom dit lesquelles sont venues en photo. */
+export async function piecesAuSensNonVerifie(ctx: Ctx): Promise<{ id: string; fichierCle: string; fichierNom: string }[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lignes = await tx
+      .select({ id: piecesImportees.id, fichierCle: piecesImportees.fichierCle, fichierNom: piecesImportees.fichierNom })
+      .from(piecesImportees)
+      .where(and(isNull(piecesImportees.sensVerifieLe), isNotNull(piecesImportees.fichierCle), isNotNull(piecesImportees.fichierNom)));
+    return lignes.map((l) => ({ id: l.id, fichierCle: l.fichierCle!, fichierNom: l.fichierNom! }));
+  });
+}
+
+/** Ces pièces ne se reliront plus : leur sens est vu. */
+export async function noterSensVerifie(ctx: Ctx, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx.update(piecesImportees).set({ sensVerifieLe: new Date() }).where(inArray(piecesImportees.id, ids));
+  });
+}
+
+/**
+ * La pièce prend son PDF redressé, si elle a encore l'ancien : une pièce
+ * effacée ou réécrite entre-temps ne reçoit rien, et l'appelant retire le
+ * neuf. L'ancien fichier part par la file de purge, comme tout fichier
+ * remplacé : une transaction annulée ne laisse jamais une pièce sans fichier.
+ */
+export async function redresserLaPiece(ctx: Ctx, id: string, ancienneCle: string, nouvelleCle: string): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ligne] = await tx
+      .update(piecesImportees)
+      .set({ fichierCle: nouvelleCle, sensVerifieLe: new Date(), updatedAt: new Date() })
+      .where(and(eq(piecesImportees.id, id), eq(piecesImportees.fichierCle, ancienneCle)))
+      .returning({ id: piecesImportees.id });
+    if (!ligne) return false;
+    await tx.insert(fichiersAPurger).values({ storageKey: ancienneCle });
+    return true;
   });
 }
 

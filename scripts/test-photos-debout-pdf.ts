@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import sharp from "sharp";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
-import { tailleDuLogo, type LogoDocument } from "../src/server/pdf/document-commun";
-import { photoEnPdf } from "../src/server/import/lire-piece";
+import { tailleDuLogo } from "../src/server/pdf/document-commun";
+import { photoCoucheeDuPdf, photoEnPdf } from "../src/server/import/lire-piece";
+import { photoDeTelephone as photo, pieceDAvant } from "./_piece-couchee";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { fondDuJour, placeDuJour } from "../src/lib/places-du-papier";
-import { orientationDuJpeg, retirerMetadonnees } from "../src/lib/exif";
+import { orientationDuJpeg } from "../src/lib/exif";
 import { poseRangee, type Orientation } from "../src/lib/orientation-image";
 import { composerDossierComptable } from "../src/server/pdf/dossier-comptable-pdf";
 import { composerFicheSecuritePdf } from "../src/server/pdf/fiche-securite-pdf";
@@ -97,16 +98,6 @@ async function imagesPeintes(pdf: Uint8Array, page?: number): Promise<Matrice[]>
   }
   await doc.destroy();
   return peintes;
-}
-
-/** Une photo de téléphone : 300 × 200 rangée, tournée par son étiquette, nettoyée comme le serveur la range. */
-async function photo(orientation: number): Promise<LogoDocument> {
-  const pixels = Buffer.alloc(300 * 200 * 3);
-  for (let i = 0; i < pixels.length; i += 3) pixels[i] = (i / 3) % 300 < 150 ? 220 : 30;
-  const brute = await sharp(pixels, { raw: { width: 300, height: 200, channels: 3 } }).jpeg().withMetadata({ orientation }).toBuffer();
-  const nettoyage = retirerMetadonnees(new Uint8Array(brute), "image/jpeg");
-  assert.ok(nettoyage.nettoye, "le serveur refuserait cette photo");
-  return { octets: nettoyage.octets, mime: "image/jpeg" };
 }
 
 /** Debout ou non, la taille que l'œil voit : couchée de 5 à 8. */
@@ -281,6 +272,34 @@ async function main() {
       const [m] = await imagesPeintes(pdf, 1);
       verifierLeSens(m, o, { x: 0, y: 0, l: largeur, h: hauteur }, "la page importée");
     }
+  });
+
+  await cas("une pièce importée couchée avant le 21 décembre se reconnaît, se redresse, et garde sa photo octet pour octet", async () => {
+    for (const o of ORIENTATIONS.slice(1)) {
+      const { octets } = await photo(o);
+      const jpeg = await photoCoucheeDuPdf(await pieceDAvant(octets));
+      assert.ok(jpeg, `orientation ${o} : la pièce couchée n'est pas reconnue`);
+      assert.ok(Buffer.from(jpeg).equals(Buffer.from(octets)), `orientation ${o} : la photo tirée du PDF n'est plus celle qui a été rangée`);
+      const [m] = await imagesPeintes(await photoEnPdf(jpeg, "image/jpeg"), 1);
+      verifierDebout(m, o, "la pièce redressée");
+    }
+  });
+
+  await cas("une pièce déjà debout, une photo sans tour, un PDF de texte ou de deux pages ne se reconnaissent jamais", async () => {
+    for (const o of ORIENTATIONS) {
+      const { octets } = await photo(o);
+      assert.equal(await photoCoucheeDuPdf(await photoEnPdf(octets, "image/jpeg")), null, `orientation ${o} : une pièce rangée debout serait tournée une seconde fois`);
+    }
+    assert.equal(await photoCoucheeDuPdf(await pieceDAvant((await photo(1)).octets)), null, "une photo sans tour serait recomposée");
+    const texte = await PDFDocument.create();
+    texte.addPage([595, 842]).drawText("Facture", { x: 50, y: 780, size: 12, font: await texte.embedFont(StandardFonts.Helvetica) });
+    assert.equal(await photoCoucheeDuPdf(await texte.save()), null, "un PDF de texte serait pris pour une photo");
+    const deux = await PDFDocument.create();
+    for (const o of [6, 8]) {
+      const image = await deux.embedJpg((await photo(o)).octets);
+      deux.addPage([image.width, image.height]).drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+    }
+    assert.equal(await photoCoucheeDuPdf(await deux.save()), null, "un PDF de deux pages serait pris pour une photo");
   });
 
   await cas("la photo de l'attestation d'assurance se pose debout, entière, sur sa page", async () => {

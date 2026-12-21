@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
@@ -7,6 +8,9 @@ import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { ANNULER_PENDANT_MS } from "../src/lib/delai-annuler";
 import { CIVILITES } from "../src/lib/civilite";
 import { pool } from "../src/server/db/client";
+import { enregistrerObjet } from "../src/server/storage";
+import { photoCoucheeDuPdf } from "../src/server/import/lire-piece";
+import { photoDeTelephone, pieceDAvant } from "./_piece-couchee";
 
 // IMPORTER DEVIS ET FACTURES, par SON geste — 22 octobre 2026.
 //
@@ -408,6 +412,44 @@ async function main() {
     await page.locator('[data-atlas="sauvegarde-ailleurs"]').click();
     await page.click('[data-atlas="confirmer-suppression"]');
     await page.waitForURL(`${BASE}/clients`, { timeout: 30_000 });
+  });
+
+  // Sa demande du 21 décembre 2026 : *« Code le redressement »*. Une photo
+  // importée du 7 au 21 décembre est restée couchée dans son PDF : la voici
+  // telle qu'elle est chez lui, et lui ouvre l'appli.
+  await cas("une photo importée couchée avant le 21 décembre se redresse quand il ouvre l'appli, et s'ouvre debout", async () => {
+    const { rows: [ent] } = await pool.query(
+      `SELECT m.entreprise_id AS id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
+    );
+    assert.ok(ent, "le compte de démonstration est absent : la base n'est pas amorcée");
+    const couchee = Buffer.from(await pieceDAvant((await photoDeTelephone(6)).octets));
+    const objet = await enregistrerObjet(`entreprises/${ent.id}/pieces-importees`, couchee, ".pdf", "application/pdf");
+    // Rangée, donc chez un client et dans un envoi rangé, comme les siennes.
+    const { rows: [piece] } = await pool.query(
+      `WITH envoi AS (INSERT INTO envois_pieces (entreprise_id, nom, attendues, range_le) VALUES ($1, 'photos', 1, now()) RETURNING id)
+       INSERT INTO pieces_importees (entreprise_id, envoi_id, empreinte, fichier_cle, fichier_nom, statut, genre, client_id)
+       SELECT $1, envoi.id, $2, $3, 'IMG_0001.JPG', 'rangee', 'facture', c.id FROM envoi, clients c WHERE c.entreprise_id = $1 LIMIT 1
+       RETURNING id, envoi_id`,
+      [ent.id, createHash("sha256").update(couchee).update(marque).digest("hex"), objet.storageKey]
+    );
+    assert.ok(piece, "le compte de démonstration n'a aucun client");
+    try {
+      await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+      let cle = objet.storageKey;
+      for (let essai = 0; essai < 40 && cle === objet.storageKey; essai++) {
+        await page.waitForTimeout(500);
+        cle = (await pool.query(`SELECT fichier_cle FROM pieces_importees WHERE id = $1`, [piece.id])).rows[0].fichier_cle;
+      }
+      assert.notEqual(cle, objet.storageKey, "vingt secondes après l'ouverture de l'appli, la pièce est encore couchée");
+      const r = await page.request.get(`${BASE}/api/pieces-importees/facture/${piece.id}/pdf`);
+      assert.equal(r.status(), 200, `la pièce répond ${r.status()}`);
+      const pdf = new Uint8Array(await r.body());
+      assert.equal(await photoCoucheeDuPdf(pdf), null, "la pièce servie est encore couchée");
+      assert.deepEqual((await PDFDocument.load(pdf)).getPage(0).getSize(), { width: 200, height: 300 }, "la page servie n'a pas la forme de la photo vue");
+    } finally {
+      await pool.query(`DELETE FROM pieces_importees WHERE id = $1`, [piece.id]);
+      await pool.query(`DELETE FROM envois_pieces WHERE id = $1`, [piece.envoi_id]);
+    }
   });
 
   await navigateur.close();

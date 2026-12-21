@@ -32,8 +32,10 @@ async function ouvert(...a: Parameters<typeof creerEnvoi>) {
   return r.envoi;
 }
 import { grouperParClient, lignesPourLeClient, planDeRangement, type ChoixAdresse } from "../src/lib/import-tableau";
-import { chercherLesObjets, traiterPiecesEnAttente } from "../src/server/import/traiter-pieces";
-import { enregistrerObjet } from "../src/server/storage";
+import { chercherLesObjets, redresserLesPiecesCouchees, traiterPiecesEnAttente } from "../src/server/import/traiter-pieces";
+import { enregistrerObjet, lireObjet } from "../src/server/storage";
+import { photoCoucheeDuPdf, photoEnPdf } from "../src/server/import/lire-piece";
+import { photoDeTelephone, pieceDAvant } from "./_piece-couchee";
 import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabrique";
 import type { FournisseurLLM } from "../src/server/ai/providers/llm/interface";
 import { withEntreprise } from "../src/server/db/with-entreprise";
@@ -80,10 +82,10 @@ async function pdfAvecTexte(lignes: string[]): Promise<Uint8Array> {
   return doc.save();
 }
 
-async function deposer(ctx: Ctx, envoiId: string, octets: Uint8Array) {
+async function deposer(ctx: Ctx, envoiId: string, octets: Uint8Array, fichierNom = "piece.pdf") {
   const empreinte = createHash("sha256").update(octets).digest("hex");
   const objet = await enregistrerObjet(`entreprises/${ctx.entrepriseId}/pieces-importees`, Buffer.from(octets), ".pdf", "application/pdf");
-  return { empreinte, piece: await deposerPiece(ctx, { envoiId, empreinte, fichierCle: objet.storageKey, fichierNom: "piece.pdf" }) };
+  return { empreinte, piece: await deposerPiece(ctx, { envoiId, empreinte, fichierCle: objet.storageKey, fichierNom }) };
 }
 
 let appelsIA = 0;
@@ -401,6 +403,42 @@ async function main() {
       tx.select().from(fichiersAPurger).where(inArray(fichiersAPurger.storageKey, [avant.cle ?? ""]))
     );
     assert.equal(enFile.length, 1, "le fichier de la pièce n'est pas mis en file de purge");
+  });
+
+  await essai("une photo importée couchée avant le 21 décembre se redresse à l'ouverture de l'accueil, une seule fois ; un PDF importé n'est jamais recomposé", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Essai pièces couchées");
+    const envoi = await ouvert(ctx, "photos", 3);
+    const couchee = (await deposer(ctx, envoi.id, await pieceDAvant((await photoDeTelephone(6)).octets), "IMG_0001.JPG")).piece!;
+    const debout = (await deposer(ctx, envoi.id, await photoEnPdf((await photoDeTelephone(8)).octets, "image/jpeg"), "IMG_0002.jpg")).piece!;
+    // Un PDF venu d'ailleurs, fait comme l'ancienne pièce : il reste tel qu'il est arrivé.
+    const venu = (await deposer(ctx, envoi.id, await pieceDAvant((await photoDeTelephone(3)).octets), "scan.pdf")).piece!;
+    const etat = async () =>
+      Object.fromEntries(
+        (await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+          tx.select({ id: piecesImportees.id, cle: piecesImportees.fichierCle, verifie: piecesImportees.sensVerifieLe }).from(piecesImportees)
+        )).map((l) => [l.id, l])
+      );
+    const avant = await etat();
+
+    await redresserLesPiecesCouchees(ctx);
+    const apres = await etat();
+    assert.notEqual(apres[couchee.id].cle, avant[couchee.id].cle, "la photo couchée n'a pas été réécrite");
+    const neuf = new Uint8Array(await lireObjet(apres[couchee.id].cle!));
+    assert.equal(await photoCoucheeDuPdf(neuf), null, "la pièce réécrite est encore couchée");
+    const page = (await PDFDocument.load(neuf)).getPage(0).getSize();
+    assert.deepEqual(page, { width: 200, height: 300 }, "la page réécrite n'a pas la forme de la photo vue");
+    assert.equal(apres[debout.id].cle, avant[debout.id].cle, "une pièce déjà debout a été réécrite");
+    assert.equal(apres[venu.id].cle, avant[venu.id].cle, "un PDF importé a été recomposé");
+    for (const id of [couchee.id, debout.id, venu.id]) assert.ok(apres[id].verifie, `la pièce ${id} n'est pas notée vérifiée : elle se relirait à chaque visite`);
+    const enFile = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select().from(fichiersAPurger).where(eq(fichiersAPurger.storageKey, avant[couchee.id].cle!))
+    );
+    assert.equal(enFile.length, 1, "l'ancien fichier de la pièce n'est pas mis en file de purge");
+
+    // Une seconde visite ne relit ni ne réécrit rien.
+    await redresserLesPiecesCouchees(ctx);
+    assert.deepEqual(await etat(), apres, "une seconde visite a changé une pièce");
   });
 
   await essai("une AUTRE entreprise ne voit ni ne lit les pièces", async () => {

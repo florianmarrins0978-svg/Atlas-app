@@ -5,14 +5,17 @@ import {
   noterIllisible,
   noterLecture,
   noterObjetCherche,
+  noterSensVerifie,
   pdfSansObjetCherche,
+  piecesAuSensNonVerifie,
   prendrePiecesALire,
+  redresserLaPiece,
 } from "../repositories/pieces-importees";
 import { getEntreprise } from "../repositories/entreprises";
-import { lireObjet } from "../storage";
+import { enregistrerObjet, lireObjet, supprimerObjet } from "../storage";
 import { logger } from "../logger";
-import { extraireTexte, lireLeHt, lirePiece } from "./lire-piece";
-import { lireChampsDuTexte } from "../../lib/import-pieces";
+import { extraireTexte, lireLeHt, lirePiece, photoCoucheeDuPdf, photoEnPdf } from "./lire-piece";
+import { formatDuFichier, lireChampsDuTexte } from "../../lib/import-pieces";
 import { pourLeCompteDe } from "../ai/compteur";
 
 /**
@@ -124,5 +127,74 @@ export async function chercherLesHt(ctx: Ctx): Promise<void> {
     }
   } finally {
     htEnCours.delete(ctx.entrepriseId);
+  }
+}
+
+/** Combien de photos une visite de l'accueil relit au plus : une centaine de millisecondes chacune. */
+const PHOTOS_PAR_VISITE = 50;
+const redressementEnCours = new Set<string>();
+
+/**
+ * LES PHOTOS RANGÉES COUCHÉES DU 7 AU 21 DÉCEMBRE 2026, redressées une fois.
+ * Sa demande du 21 décembre : *« Code le redressement »*, plutôt que de les
+ * tourner une à une ou de les importer deux fois.
+ *
+ * Le modèle de `chercherLesHt` : lancé par `after()` depuis l'accueil, où
+ * chaque ouverture de l'appli passe, une seule boucle par entreprise et par
+ * serveur. Chaque pièce se vérifie UNE fois (`sensVerifieLe`) : un PDF
+ * importé tel quel se note sans être lu ni recomposé, une photo se relit, et
+ * se réécrit debout si elle était couchée (`photoCoucheeDuPdf`), par le même
+ * `photoEnPdf` que l'import. Le PDF neuf se range à côté de l'ancien, dans le
+ * même dossier.
+ */
+export async function redresserLesPiecesCouchees(ctx: Ctx): Promise<void> {
+  if (redressementEnCours.has(ctx.entrepriseId)) return;
+  redressementEnCours.add(ctx.entrepriseId);
+  try {
+    const aVoir = await piecesAuSensNonVerifie(ctx);
+    const photos = aVoir.filter((p) => formatDuFichier(p.fichierNom) === "photo");
+    await noterSensVerifie(ctx, aVoir.filter((p) => !photos.includes(p)).map((p) => p.id));
+    let redressees = 0;
+    for (const p of photos.slice(0, PHOTOS_PAR_VISITE)) {
+      let octets: Uint8Array;
+      try {
+        octets = new Uint8Array(await lireObjet(p.fichierCle));
+      } catch (err) {
+        // Non notée : une panne passagère du stockage ne la laisse pas couchée
+        // pour toujours. Elle se relira à la visite suivante.
+        logger.warn("Pièce importée pas encore relue pour son sens", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
+        continue;
+      }
+      let jpeg: Uint8Array | null = null;
+      try {
+        jpeg = await photoCoucheeDuPdf(octets);
+      } catch (err) {
+        // Un PDF que pdf-lib n'ouvre pas ne s'ouvrira pas mieux demain : il se
+        // note, et reste tel qu'il est arrivé.
+        logger.warn("Pièce importée illisible, laissée telle quelle", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
+      }
+      if (!jpeg) {
+        await noterSensVerifie(ctx, [p.id]);
+        continue;
+      }
+      const dossier = p.fichierCle.slice(0, p.fichierCle.lastIndexOf("/"));
+      const objet = await enregistrerObjet(dossier, Buffer.from(await photoEnPdf(jpeg, "image/jpeg")), ".pdf", "application/pdf");
+      let prise = false;
+      try {
+        prise = await redresserLaPiece(ctx, p.id, p.fichierCle, objet.storageKey);
+      } finally {
+        // Une pièce effacée entre-temps, ou une base qui refuse d'écrire : le
+        // PDF neuf ne reste pas sans pièce.
+        if (!prise) await supprimerObjet(objet.storageKey);
+      }
+      if (prise) redressees++;
+    }
+    if (photos.length > 0) logger.info("Pièces importées en photo vérifiées", { aVerifier: photos.length, redressees });
+  } catch (err) {
+    // La base refuse d'écrire (lecture seule) ou ne répond pas : rien n'est
+    // noté, la visite suivante reprend où celle-ci s'est arrêtée.
+    logger.warn("Sens des pièces importées pas encore vérifié", { entrepriseId: ctx.entrepriseId, erreur: err instanceof Error ? err.message : String(err) });
+  } finally {
+    redressementEnCours.delete(ctx.entrepriseId);
   }
 }

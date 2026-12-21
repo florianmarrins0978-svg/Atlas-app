@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
 import { getFournisseurLLM, getFournisseurVision } from "../ai/providers/llm/fabrique";
 import { logger } from "../logger";
 import { dessinerImage, embarquerImage } from "../pdf/image-du-pdf";
@@ -10,6 +10,8 @@ import {
   texteSuffit,
   type ChampsLus,
 } from "../../lib/import-pieces";
+import { orientationDuJpeg } from "../../lib/exif";
+import { peinteSansSonTour, type MatricePdf } from "../../lib/orientation-image";
 
 /**
  * LIRE UNE PIÈCE IMPORTÉE : le texte d'abord, l'IA ensuite.
@@ -161,6 +163,81 @@ export async function photoEnPdf(octets: Uint8Array, mimeType: string): Promise<
   const page = doc.addPage([image.largeur, image.hauteur]);
   dessinerImage(page, image, { x: 0, y: 0, largeur: image.largeur, hauteur: image.hauteur });
   return doc.save();
+}
+
+/**
+ * LA PHOTO D'UNE PIÈCE RANGÉE COUCHÉE, ou rien. Sa demande du 21 décembre
+ * 2026 : *« Code le redressement »*.
+ *
+ * Du 7 au 21 décembre, `photoEnPdf` peignait la photo telle que rangée
+ * (`peinteSansSonTour`). Le JPEG, lui, est entré entier dans le PDF, étiquette
+ * comprise (`pdf-lib` le recopie, `JpegEmbedder`) : c'est lui que cette
+ * fonction rend, octet pour octet, pour que `photoEnPdf` le range debout.
+ *
+ * **Seul le PDF que l'ancien `photoEnPdf` écrivait est reconnu** : une page,
+ * une image JPEG, et pour tout dessin `q`, des `cm`, `Do`, `Q`. Tout autre
+ * PDF rend `null`, sans qu'on le recompose : il n'est pas de nous, ou il est
+ * déjà debout.
+ */
+export async function photoCoucheeDuPdf(pdf: Uint8Array): Promise<Uint8Array | null> {
+  const doc = await PDFDocument.load(pdf);
+  if (doc.getPageCount() !== 1) return null;
+  const page = doc.getPage(0);
+  const xobjets = page.node.Resources()?.lookupMaybe(PDFName.of("XObject"), PDFDict);
+  if (!xobjets || xobjets.keys().length !== 1) return null;
+  const [nom] = xobjets.keys();
+  const image = xobjets.lookup(nom);
+  if (!(image instanceof PDFRawStream)) return null;
+  if (image.dict.get(PDFName.of("Subtype")) !== PDFName.of("Image") || image.dict.get(PDFName.of("Filter")) !== PDFName.of("DCTDecode")) return null;
+  const largeur = image.dict.lookup(PDFName.of("Width"));
+  const hauteur = image.dict.lookup(PDFName.of("Height"));
+  if (!(largeur instanceof PDFNumber) || !(hauteur instanceof PDFNumber)) return null;
+
+  const contenus = page.node.Contents();
+  const flux = contenus instanceof PDFArray ? contenus.asArray().map((r) => doc.context.lookup(r)) : [contenus];
+  if (!flux.every((f) => f instanceof PDFRawStream)) return null;
+  const dessin = dessinDUneImage(flux.map((f) => new TextDecoder().decode(decodePDFRawStream(f as PDFRawStream).decode())).join("\n"));
+  if (!dessin || dessin.image !== nom.toString()) return null;
+
+  const { width, height } = page.getSize();
+  const couchee = peinteSansSonTour(
+    orientationDuJpeg(image.contents),
+    dessin.matrices,
+    { largeur: largeur.asNumber(), hauteur: hauteur.asNumber() },
+    { largeur: width, hauteur: height }
+  );
+  return couchee ? image.contents.slice() : null;
+}
+
+/** Un nombre tel que `pdf-lib` l'écrit dans un dessin : jamais d'exposant. */
+const NOMBRE = /^[-+]?(\d+\.?\d*|\.\d+)$/;
+
+/**
+ * Les `cm` et l'image d'un dessin fait EXACTEMENT de `q`, de `cm`, d'un `Do`
+ * et de `Q`, dans cet ordre : celui de `drawImage`. Tout autre dessin (un
+ * texte, un trait, deux images) rend `null`.
+ */
+function dessinDUneImage(texte: string): { matrices: MatricePdf[]; image: string } | null {
+  const operandes: string[] = [];
+  const operateurs: string[] = [];
+  const matrices: MatricePdf[] = [];
+  let image: string | null = null;
+  for (const mot of texte.split(/\s+/).filter(Boolean)) {
+    if (NOMBRE.test(mot) || mot.startsWith("/")) {
+      operandes.push(mot);
+      continue;
+    }
+    if (mot === "cm" && operandes.length === 6 && operandes.every((o) => NOMBRE.test(o))) {
+      const [a, b, c, d, e, f] = operandes.map(Number);
+      matrices.push([a, b, c, d, e, f]);
+    } else if (mot === "Do" && operandes.length === 1 && operandes[0].startsWith("/")) image = operandes[0];
+    else if (!((mot === "q" || mot === "Q") && operandes.length === 0)) return null;
+    operateurs.push(mot);
+    operandes.length = 0;
+  }
+  const milieu = operateurs.slice(1, -2);
+  const forme = operateurs[0] === "q" && operateurs.at(-2) === "Do" && operateurs.at(-1) === "Q" && milieu.every((o) => o === "cm");
+  return forme && operandes.length === 0 && image ? { matrices, image } : null;
 }
 
 /**
