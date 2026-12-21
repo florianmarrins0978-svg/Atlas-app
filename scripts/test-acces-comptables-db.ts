@@ -565,13 +565,14 @@ async function main() {
     // Avant-hier, sa première séance : rien n'est « nouveau » pour qui n'est jamais venue.
     assert.deepEqual(await passerChezLeClient(jeton, accesA, heures(-48)), []);
     assert.deepEqual(await passerChezLeClient(jeton, accesA, heures(-47)), []);
-    // Depuis, novembre a été arrêté, le ticket Leroy relié, la facture émise ;
-    // deux lignes attendent leur pièce. Sa liste le compte sans rien noter…
+    // Depuis, novembre a été arrêté, le ticket Leroy relié, le ticket Brico
+    // entré sans banque, la facture émise ; deux lignes attendent leur pièce.
+    // Sa liste le compte sans rien noter…
     assert.equal((await nouveautesDesClients(jeton, heures(1)))!.get(accesA), 2);
     assert.equal((await nouveautesDesClients(jeton, heures(1)))!.get(accesB), 0, "Bâti Sud : jamais ouvert");
     // … et la page du client dit les mêmes deux.
     const attendu = [
-      { genre: "en-cours", ajoutees: 2, sansPiece: 2 },
+      { genre: "en-cours", ajoutees: 3, sansPiece: 2 },
       { genre: "arrete", id: idA, du: "2026-11-01", au: "2026-11-30" },
     ];
     const sansDate = (n: unknown[]) => n.map((x) => Object.fromEntries(Object.entries(x as object).filter(([k]) => k !== "arreteLe")));

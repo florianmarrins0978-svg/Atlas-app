@@ -35,6 +35,7 @@ const ligne = (x: Partial<LigneDuZip>): LigneDuZip => ({
   libelle: "",
   contrepartie: null,
   cle: "tickets/x.jpg",
+  paieUnAchatDAilleurs: false,
   ...x,
 });
 
@@ -99,6 +100,21 @@ test("chaque fichier part avec la clé d'où il se lit, et une vente sans PDF se
     { chemin: "Achats et frais/ticket-2026-11-03-leroy-merlin.jpg", cle: "tickets/t1.jpg" },
     { chemin: "Banque/Dossier justifié du 2026-11-01 au 2026-11-30.pdf", cle: NOVEMBRE.fichierCle },
   ]);
+});
+
+// Le ticket d'un dossier d'avant, que sa ligne de banque paie dans celui-ci :
+// sa pièce est partie avec son dossier, l'écran ne la remet pas dans les achats.
+test("une ligne qui paie un achat d'un dossier d'avant n'en remet pas la pièce", () => {
+  const chemins = fichiersDuZip({
+    ventes: [],
+    lignes: [
+      ligne({ justification: "ticket", ticket: { fournisseur: "Leroy Merlin", facture: false }, cle: "tickets/novembre.jpg", paieUnAchatDAilleurs: true }),
+      ligne({ jour: "2026-11-04", justification: "ticket", ticket: { fournisseur: "Cedeo", facture: false }, cle: "tickets/cedeo.jpg" }),
+    ],
+    dossier: NOVEMBRE,
+    siret: SIRET,
+  }).map((f) => f.chemin);
+  assert.deepEqual(chemins.filter((c) => c.startsWith("Achats")), ["Achats et frais/ticket-2026-11-04-cedeo.jpg"]);
 });
 
 test("deux tickets du même jour chez le même fournisseur ne s'écrasent pas, la casse comptant pour rien", () => {

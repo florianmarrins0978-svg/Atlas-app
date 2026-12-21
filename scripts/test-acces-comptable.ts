@@ -24,6 +24,7 @@ import {
   pieceDuRang,
   piecesTrouvees,
   piecesTrouveesEnMots,
+  rangsCherches,
   type LigneEnCours,
   adresseDuDossierArrete,
 } from "../src/lib/acces-comptable";
@@ -364,13 +365,24 @@ const DE_L_EXERCICE = (() => {
       ligne({ id: "l-pointp", jour: "2026-12-05", libelle: "CB 0412 MANTES", montant: "1250.00", justification: "facture", factureRecue: { societe: "POINT P" } }),
       ligne({ id: "l-gros", jour: "2026-10-02", libelle: "VIR ÉLAGAGE", sens: "entree", montant: "12500.00" }),
       ligne({ id: "l-petit", jour: "2026-09-20", libelle: "CB PEAGE", montant: "125.00" }),
+      // Sa règle du 20 décembre 2026 : sans banque, le ticket entre quand même au dossier.
+      ligne({ id: "t-brico", origine: "ticket", jour: "2026-12-03", libelle: "Payé par carte", montant: "36.00", justification: "ticket", ticket: { fournisseur: "BRICO DEPOT", facture: false }, piece: true }),
     ],
     ventes: [vente({ numero: "2026-0012", date: "2026-12-01", client: "Mme Durand", ttc: 125040 })],
     ventesDAvant: [],
   });
-  return [...r.ventes, ...r.banque];
+  return rangsCherches(r);
 })();
 const noms = (saisie: string) => piecesTrouvees(DE_L_EXERCICE, saisie).map((p) => p.nom);
+
+test("un ticket entré sans banque se trouve, et chaque entrée ne sort qu'une fois", () => {
+  assert.deepEqual(noms("brico"), ["Ticket BRICO DEPOT"]);
+  assert.deepEqual(noms("36"), ["Ticket BRICO DEPOT"]);
+  // Le ticket Leroy est payé par sa ligne : il sort par elle, pas une seconde fois par les achats.
+  assert.deepEqual(noms("leroy"), ["CB LEROY MERLIN"]);
+  const cles = DE_L_EXERCICE.map((p) => p.cle);
+  assert.equal(new Set(cles).size, cles.length);
+});
 
 test("« 1250 » trouve 1 250,00 €, et ni 12 500 € ni 125 €", () => {
   assert.deepEqual(noms("1250"), ["CB 0412 MANTES", "Facture n\u00b0\u00a02026-0012"]);

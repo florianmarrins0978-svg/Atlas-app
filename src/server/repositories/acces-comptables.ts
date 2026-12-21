@@ -18,6 +18,7 @@ import {
   enCoursDansLExercice,
   lireLInvitation,
   pieceDuRang,
+  rangsCherches,
   rangsDuDossierEnCours,
   type FormeDuDossier,
   type Invitation,
@@ -656,8 +657,7 @@ export type PieceDeLExercice = RangDuCabinet & { dossier: string };
  * et s'il est de cet exercice, puis de chacun de ses dossiers arrêtés
  * (`dossiersDeLExercice`, le rangement de l'écran). Les lectures sont celles
  * de l'arrêt, dossier par dossier : ce qu'elle trouve est ce que chaque
- * dossier contient. Un achat est une ligne de la banque : il ne sort qu'une
- * fois.
+ * dossier contient, chaque entrée une fois (`rangsCherches`).
  */
 export async function piecesDeLExercice(jeton: string, accesId: string, exercice: number | null, maintenant: Date = new Date()): Promise<PieceDeLExercice[] | null> {
   return db.transaction(
@@ -677,8 +677,7 @@ export async function piecesDeLExercice(jeton: string, accesId: string, exercice
       for (const d of dossiersDeLExercice(arretes, exercice, moisFin)) fenetres.push({ dossier: d.id, fenetre: await lireFenetreDuDossier(tx, d) });
       const pieces: PieceDeLExercice[] = [];
       for (const { dossier, fenetre } of fenetres) {
-        const rangs = rangsDuDossierEnCours((await dossierDuCabinet(tx, nom, fenetre)).dossier);
-        for (const r of [...rangs.ventes, ...rangs.banque]) pieces.push({ ...r, dossier });
+        for (const r of rangsCherches(rangsDuDossierEnCours((await dossierDuCabinet(tx, nom, fenetre)).dossier))) pieces.push({ ...r, dossier });
       }
       return pieces;
     },
@@ -758,9 +757,10 @@ export async function zipPourLeComptable(jeton: string, accesId: string, dossier
       const [d] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
       if (!d) return null;
       const lu = await dossierDuCabinet(tx, ouvert.entreprise.nom, await lireFenetreDuDossier(tx, d));
+      const dAilleurs = new Set(lu.dossier.lignes.filter((l) => l.paieUnAchatDAilleurs).map((l) => l.id));
       const lignes = lu.brutes.flatMap((l) => {
         const piece = pieceDeLaLigne(l);
-        return piece ? [{ ...l, cle: piece.cle }] : [];
+        return piece ? [{ ...l, cle: piece.cle, paieUnAchatDAilleurs: dAilleurs.has(l.id) }] : [];
       });
       return {
         nom: nomDuZip(ouvert.entreprise.nom, d),

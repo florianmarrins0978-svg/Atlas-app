@@ -42,7 +42,7 @@ import {
 /** Par où elle signe : le lien que le patron a envoyé, ou son espace, où sa session ouvre SON client. */
 export type PorteDeLaSignature = { par: "lien"; jeton: string } | { par: "cabinet"; session: string; acces: string; dossier: string };
 
-function lireLeDossier(porte: PorteDeLaSignature, maintenant: Date) {
+function dossierASignerParLaPorte(porte: PorteDeLaSignature, maintenant: Date) {
   return porte.par === "lien" ? dossierASignerParJeton(porte.jeton, maintenant) : dossierASignerAuCabinet(porte.session, porte.acces, porte.dossier);
 }
 
@@ -75,7 +75,7 @@ async function signatureLisible(png: Uint8Array): Promise<boolean> {
 }
 
 export async function signerLAttestation(porte: PorteDeLaSignature, saisie: SaisieLue, signaturePng: Uint8Array, maintenant: Date): Promise<ResultatSignature> {
-  const lu = await lireLeDossier(porte, maintenant);
+  const lu = await dossierASignerParLaPorte(porte, maintenant);
   if (!lu.ok) return lu;
   if (!(await signatureLisible(signaturePng))) return { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." };
 

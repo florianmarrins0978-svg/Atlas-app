@@ -30,8 +30,12 @@ export type FichierDuZip = { chemin: string; cle: string | null };
 /** Une vente du dossier, et la clé de son PDF. */
 export type VenteDuZip = { genre: "facture" | "avoir"; numero: string; cle: string | null };
 
-/** Une ligne du relevé qui porte une pièce (`pieceDeLaLigne`), et la clé de son fichier. */
-export type LigneDuZip = PieceDeLaLigne & { jour: string; libelle: string; contrepartie: string | null; cle: string };
+/**
+ * Une ligne du relevé qui porte une pièce (`pieceDeLaLigne`), et la clé de son
+ * fichier. `paieUnAchatDAilleurs` : elle paie un ticket écrit dans un dossier
+ * d'avant, dont la pièce est partie avec lui (`rangsDuDossierEnCours`, l'écran).
+ */
+export type LigneDuZip = PieceDeLaLigne & { jour: string; libelle: string; contrepartie: string | null; cle: string; paieUnAchatDAilleurs: boolean };
 
 /** Ce qu'un dossier garde de son arrêt. */
 export type DossierRange = { du: string; au: string; fichierCle: string; excelCle: string | null; fecCle: string | null };
@@ -80,7 +84,8 @@ function nomDeLaPieceDuReleve(l: LigneDuZip): string {
  * Tout ce que le .zip emporte, dans l'ordre de l'écran. **Les ventes** : les
  * factures et les avoirs du dossier (son registre), puis les factures faites
  * hors de Cause, qui entrent à la banque. **Les achats et frais** : chaque
- * pièce d'une ligne qui sort. **La banque** : le dossier justifié, qui la
+ * pièce d'une ligne qui sort, sauf celle d'un achat d'un dossier d'avant.
+ * **La banque** : le dossier justifié, qui la
  * porte ligne à ligne. Une ligne sans pièce n'a rien à emporter.
  *
  * Deux fichiers qui tomberaient sur le même nom (deux tickets du même jour
@@ -91,7 +96,7 @@ export function fichiersDuZip(a: { ventes: readonly VenteDuZip[]; lignes: readon
   const ranges: { dossier: string; nom: string; cle: string | null }[] = [
     ...a.ventes.map((v) => ({ dossier: nomDeLaRangee("ventes"), nom: `${v.genre}-${nomSur(v.numero)}.pdf`, cle: v.cle })),
     ...a.lignes.filter((l) => l.sens === "entree").map((l) => ({ dossier: nomDeLaRangee("ventes"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
-    ...a.lignes.filter((l) => l.sens === "sortie").map((l) => ({ dossier: nomDeLaRangee("achats"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
+    ...a.lignes.filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs).map((l) => ({ dossier: nomDeLaRangee("achats"), nom: nomDeLaPieceDuReleve(l), cle: l.cle })),
     { dossier: nomDeLaRangee("banque"), ...arrete.pdf },
     ...[arrete.excel, arrete.fec].filter((f) => f.cle).map((f) => ({ dossier: POUR_VOTRE_LOGICIEL, ...f })),
   ];

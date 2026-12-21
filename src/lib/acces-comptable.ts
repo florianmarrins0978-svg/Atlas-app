@@ -259,6 +259,17 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
   return { ventes, achats, banque };
 }
 
+/**
+ * Ce que sa recherche parcourt d'un dossier : ses ventes, sa banque, et les
+ * achats qui n'y sont pas, un ticket entré sans ligne de banque (sa règle du
+ * 20 décembre 2026). Un achat payé par sa ligne sort par elle : chaque entrée
+ * ne sort qu'une fois.
+ */
+export function rangsCherches(rangs: Record<RangeeEnCours, RangDuCabinet[]>): RangDuCabinet[] {
+  const deLaBanque = new Set(rangs.banque.map((r) => r.cle));
+  return [...rangs.ventes, ...rangs.banque, ...rangs.achats.filter((r) => !deLaBanque.has(r.cle))];
+}
+
 /** Où est la pièce d'un rang : la ligne du relevé, ou la vente par son numéro. */
 export type PieceDUnRang = { ligne: string } | { genre: "facture" | "avoir"; numero: string };
 
