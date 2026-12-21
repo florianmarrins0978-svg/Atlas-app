@@ -44,26 +44,30 @@ export function lireLeMoyenDeLAchat(m: unknown): { ok: true; moyen: MoyenPropose
 
 /**
  * La TVA d'une facture de fournisseur, en centimes : son TTC moins son HT,
- * tous deux lus dessus, jamais devinés. `null` quand l'un manque ou que le TTC
- * est nul. La même pour la ligne de banque qu'elle justifie
- * (`montantsDeLaLigne`) et pour l'achat qu'elle fait naître (`achatDeLaFacture`).
+ * tous deux lus dessus, jamais devinés. La même pour la ligne de banque
+ * qu'elle justifie (`montantsDeLaLigne`) et pour l'achat qu'elle fait naître
+ * (`achatDeLaFacture`).
+ *
+ * `null`, « à lire sur la pièce », quand l'un manque, ou que les deux ne
+ * laissent pas une TVA entre zéro et le TTC. **Sans TVA (HT égal au TTC)**, la
+ * facture est autoliquidée (la sous-traitance du bâtiment) ou d'un fournisseur
+ * en franchise : ses totaux ne disent pas lequel, et une TVA de zéro dite
+ * sûre passerait la première pour la seconde. Un HT nul ou au-dessus du TTC
+ * est une lecture qui se contredit.
  */
 export function tvaDeLaFacture(f: { ht: number | null; ttc: number | null }): number | null {
-  if (f.ht === null || f.ttc === null || f.ttc <= 0) return null;
+  if (f.ht === null || f.ttc === null || f.ht <= 0 || f.ht >= f.ttc) return null;
   return f.ttc - f.ht;
 }
 
 /**
  * L'achat qu'une facture déposée sur la fiche d'un fournisseur fait naître
  * (son choix du 21 décembre 2026, migration 0248) : son TTC et sa TVA, en
- * euros. `null` quand ses deux totaux ne se lisent pas, ou se contredisent (un
- * HT nul, ou au-dessus du TTC) : sans TVA sûre, elle ne compte pas. Elle reste
- * alors sur la fiche, et une ligne de banque la paie comme avant.
- *
- * **Une facture sans TVA (HT égal au TTC) n'entre pas non plus** : autoliquidée
- * (la sous-traitance du bâtiment) ou d'un fournisseur en franchise, ses deux
- * totaux ne le disent pas, et l'achat né d'elle passerait pour l'un sans
- * l'être. Il la note dans Ma TVA, où l'autoliquidation se choisit.
+ * euros. `null` quand sa TVA n'est pas sûre (`tvaDeLaFacture`) : ses deux
+ * totaux manquent, se contredisent, ou n'en portent pas (autoliquidée ou en
+ * franchise, rien ne dit lequel). Elle reste alors sur la fiche, une ligne de
+ * banque la paie comme avant, et il la note dans Ma TVA, où l'autoliquidation
+ * se choisit.
  *
  * **Sa nature vient de la fiche** : un fournisseur vend du matériel, ses
  * matériaux et plants (601), et sa TVA compte au dossier comme dans Ma TVA ;
@@ -78,7 +82,7 @@ export function achatDeLaFacture(
   const ht = totaux.totalHt === null ? null : enCentimes(totaux.totalHt);
   const ttc = totaux.totalTtc === null ? null : enCentimes(totaux.totalTtc);
   const tva = tvaDeLaFacture({ ht, ttc });
-  if (tva === null || ttc === null || ht === null || ht <= 0 || tva <= 0) return null;
+  if (tva === null || ttc === null) return null;
   return { totalTtc: ttc / 100, tvaTicket: tva / 100, nature: rubrique === "fournisseur" ? "materiel" : "autre" };
 }
 

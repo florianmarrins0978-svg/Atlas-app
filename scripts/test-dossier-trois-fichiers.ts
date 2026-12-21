@@ -148,6 +148,12 @@ async function main() {
     const base = { sens: "sortie" as const, ttc: 12000, franchise: false, perdu: false };
     assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "non-lue" } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
     assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht: null, ttc: 12000 } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
+    // Sans TVA sur ses totaux, une facture est autoliquidée ou d'un fournisseur
+    // en franchise : rien ne dit lequel, la comptable le lit sur la pièce. Des
+    // totaux qui se contredisent ne donnent pas de TVA non plus.
+    for (const [ht, ttc] of [[12000, 12000], [0, 12000], [13000, 12000]]) {
+      assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht, ttc } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 }, `HT ${ht}, TTC ${ttc}`);
+    }
     assert.equal(montantsDeLaLigne({ ...base, cle: "assurances", piece: { genre: "facture", ht: 10000, ttc: 12000 } }).tva, 0, "une assurance n'a pas de TVA à déduire");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", perdu: true, piece: { genre: "aucune" } }).tva, 0, "un ticket perdu ne déduit rien");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", franchise: true, piece: { genre: "ticket", tva: 2000, ttc: 12000 } }).tva, 0, "en franchise, rien ne se déduit");
