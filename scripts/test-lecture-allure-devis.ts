@@ -207,22 +207,39 @@ for (const [nom, pied] of [
   });
 }
 
-// Ce que le devis de Cause imprime DÉJÀ, à sa place : le numéro de page et
-// l'encadré « Bon pour accord », même au milieu d'autre chose. Relevé dans les
-// vraies réponses du 16 décembre.
+// Ce que le devis de Cause imprime DÉJÀ, à sa place : le numéro de page,
+// l'encadré « Bon pour accord », le cachet. Relevé dans les vraies réponses du
+// 16 décembre. Seul, il tombe sans bruit : rien n'est perdu.
 for (const pied of [
   "Page 1/2",
   "Page 1",
-  "Devis D202402-2 | Page 1/1",
+  "1/2",
   "Signature du client",
   "Bon pour accord",
-  "A Mention Nom Signature",
-  "Veuillez retourner le devis signé, daté avec la mention : \"Bon pour accord\"",
+  "Cachet de l'entreprise",
+  "Pour l’entreprise :",
+  "Lu et approuvé, bon pour accord",
 ]) {
   cas(`« ${pied} » est déjà sur le devis : rien n'est repris, sans bruit`, () => {
     const a = piedLu(pied);
     assert.equal(a?.conditions.textePied, null);
     assert.doesNotMatch(a ? reserve(a) : "", /bas de page/);
+  });
+}
+
+// Au milieu d'autre chose, il tombe aussi (« Page 1/2 » imprimé sur chaque
+// page mentirait), et il se dit : « Merci de votre confiance » partirait
+// sinon en silence (la revue de la fusion du 21 décembre 2026).
+for (const pied of [
+  "Devis D202402-2 | Page 1/1",
+  "A Mention Nom Signature",
+  "Veuillez retourner le devis signé, daté avec la mention : \"Bon pour accord\"",
+  "Merci de votre confiance. Page 1/2",
+]) {
+  cas(`« ${pied} » n'est pas repris, et c'est dit`, () => {
+    const a = piedLu(pied);
+    assert.equal(a?.conditions.textePied, null);
+    assert.match(a ? reserve(a) : "", /bas de page n’est pas repris \(il redisait la signature ou le numéro de page/);
   });
 }
 
@@ -435,6 +452,10 @@ cas("une vraie formule de bas de page se reprend telle quelle", () => {
     // (`civilite.ts`) ; dans une phrase, ils n'en sont pas.
     "Merci de votre confiance et à bientôt pour sa réalisation",
     "Notre entreprise vous remercie de votre confiance",
+    // Un mot qui CONTIENT « signée » n'est pas une signature, ni « 1/2 » au
+    // milieu d'une phrase un numéro de page.
+    "La date de passage désignée ensemble",
+    "Entretien en 1/2 journée",
   ]) {
     const a = lu({ pied });
     assert.equal(a.conditions.textePied, pied);

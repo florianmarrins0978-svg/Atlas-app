@@ -28,6 +28,7 @@
 // rangerait une facture dans la mauvaise période.
 
 import { moisDuPatron, moisEnTitre, MOIS_ABREGES, MOIS_LONGS } from "@/lib/jour";
+import { enCapitale } from "@/lib/capitale";
 import { libelleTrimestre, trimestre } from "./trimestre";
 import { rangDuTrimestre } from "@/lib/periode";
 
@@ -101,8 +102,7 @@ export function libellePeriode(p: PeriodeTva): string {
 /** « Août » ou « 3ᵉ trimestre » — sans l'année, pour le calendrier. */
 export function libelleCourt(periodicite: PeriodiciteTva, numero: number): string {
   if (periodicite === "mensuelle") {
-    const nom = MOIS_LONGS[numero - 1];
-    return `${nom.slice(0, 1).toUpperCase()}${nom.slice(1)}`;
+    return enCapitale(MOIS_LONGS[numero - 1]);
   }
   return rangDuTrimestre(numero);
 }

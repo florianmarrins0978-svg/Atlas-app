@@ -34,9 +34,10 @@ cas("la première lettre seule passe en capitale, le reste ne bouge pas", () => 
 });
 
 cas("aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une fois", () => {
+  // La première lettre se prend de cinq façons ; `slice(0, 1)` échappait à la
+  // garde (`periode-tva.ts`, trouvé par la revue du 21 décembre 2026).
   const motifs = [
-    /\.charAt\(0\)\.(?:toUpperCase|toLocaleUpperCase)\([^)]*\)\s*\}?\s*(?:\+|\$\{)/g,
-    /\[0\]\.(?:toUpperCase|toLocaleUpperCase)\([^)]*\)\s*\}?\s*(?:\+|\$\{)/g,
+    /(?:\.charAt\(0\)|\[0\]\??|\.at\(0\)\??|\.(?:slice|substring|substr)\(0,\s*1\))\.(?:toUpperCase|toLocaleUpperCase)\([^)]*\)\s*\}?\s*(?:\+|\$\{)/g,
   ];
   const fichiers = execFileSync("git", ["ls-files", "src/*.ts", "src/*.tsx"], { encoding: "utf8" })
     .trim()

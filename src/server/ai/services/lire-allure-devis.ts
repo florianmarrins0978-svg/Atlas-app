@@ -188,18 +188,30 @@ const COORDONNEES: RegExp[] = [
   new RegExp(`\\b(?:${FORMES_DE_SOCIETE.map((f) => f.toUpperCase()).join("|")})\\b`),
 ];
 /**
- * Ce que le modèle prend pour un bas de page et qui n'en est pas un : le numéro
- * de page et l'encadré de signature, que son devis imprime déjà à leur place.
- * **Où qu'ils soient dans le texte** : le banc du 16 décembre en a rendu au
- * milieu d'autre chose (« Devis D202402-2 | Page 1/1 », « A Mention Nom
- * Signature »), que ses devis auraient imprimé tel quel.
+ * Ce que son devis imprime déjà à sa place : le numéro de page, l'encadré de
+ * signature, le cachet. Le modèle le prend pour un bas de page ; le banc du 16
+ * décembre en a rendu seul (« Page 1/2 », « 1/2 », « Cachet de l'entreprise »)
+ * et au milieu d'autre chose (« Devis D202402-2 | Page 1/1 », « A Mention Nom
+ * Signature »).
+ *
+ * **Une seule liste, deux usages.** Un bas de page qui ne dit QUE cela tombe
+ * sans bruit : rien n'est perdu. Un bas de page qui le dit parmi d'autres mots
+ * tombe aussi (« Page 1/2 » imprimé sur chaque page mentirait), mais il se dit
+ * en réserve : « Merci de votre confiance. Page 1/2 » perdrait sinon sa
+ * première phrase en silence, et chaque perte se dit.
  *
  * La validité, le paiement ou les pénalités écrits en bas de page, eux, se
  * reprennent : sa décision du 17 décembre 2026 (« La 1 avec la possibilité de
  * tout modifier ou supprimer », `docs/lot-photo-d-un-devis.md`), et il les
  * retire sur « Ce qui s'imprime ».
  */
-const SANS_CONTENU = /\bpage\s*\d+(?:\s*(?:\/|sur)\s*\d+)?\b|\bsignature\b|\bsign[ée]e?s?\b|bon\s+pour\s+accord|lu\s+et\s+approuv/i;
+const DEJA_IMPRIME = String.raw`page\s*\d+(?:\s*(?:\/|sur)\s*\d+)?|signature(?:\s+du\s+client)?|sign[ée]e?s?|bon\s+pour\s+accord|lu\s+et\s+approuv[ée]e?|cachet(?:\s+de\s+l['’]entreprise)?|pour\s+l['’]entreprise`;
+// Un « 1/2 » seul est un numéro de page ; au milieu d'une phrase, c'est une
+// demi-journée ou une date : il ne compte que seul.
+const SANS_CONTENU = new RegExp(String.raw`^(?:(?:${DEJA_IMPRIME}|\d+\s*\/\s*\d+)\s*[.:|,]?\s*)+$`, "iu");
+// Le début d'un mot, accents compris : `\b` ne connaît que l'ASCII, et
+// « désignée » y commencerait par « signée ».
+const PARLE_DE_CE_QUI_EST_IMPRIME = new RegExp(String.raw`(?<!\p{L})(?:${DEJA_IMPRIME})`, "iu");
 
 const porte = (texte: string, motifs: RegExp[]) => motifs.some((m) => m.test(texte));
 
@@ -290,6 +302,9 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   } else if (textePied !== null && porte(textePied, COORDONNEES)) {
     textePied = null;
     reserves.push("le bas de page n’est pas repris (il portait les coordonnées d’une entreprise)");
+  } else if (textePied !== null && PARLE_DE_CE_QUI_EST_IMPRIME.test(textePied)) {
+    textePied = null;
+    reserves.push("le bas de page n’est pas repris (il redisait la signature ou le numéro de page, que vos devis impriment déjà)");
   }
   const validiteJours = dansBornes(nombre(c.validite_jours), BORNES.validiteJours);
   const acompteBrut = dansBornes(nombre(c.acompte_pourcent), BORNES.acomptePourcent);
@@ -421,7 +436,9 @@ export async function reprendreAllureLue(
   // Ce qui a été lu, et lui seul : « vos couleurs » quand seul l'accent est
   // pris (le papier ne l'est pas) lui ferait chercher un fond qui n'a pas bougé.
   if (lue.fond !== null && lue.accent !== null) repris.push("vos couleurs");
-  else if (lue.fond !== null) repris.push("votre fond de page");
+  // « couleur de fond » et non « fond de page » : à côté du logo pris d'une
+  // photo, « le fond de page » est le logo en filigrane (`AllureClient.tsx`).
+  else if (lue.fond !== null) repris.push("votre couleur de fond");
   else if (lue.accent !== null) repris.push("votre couleur d’accent");
   if (lue.typographie !== null) repris.push("votre police");
   const aDesConditions =

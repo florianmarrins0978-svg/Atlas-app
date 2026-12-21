@@ -37,9 +37,11 @@ export async function logoPret(fichier: File): Promise<LogoPret> {
 export type Format = "image/png" | "image/jpeg";
 
 /**
- * Une photo réencodée en PNG pèserait cinq fois plus : elle reste en JPEG, à la
- * qualité des photos de tickets (`nettoyer-photo.ts`). Un PNG reste un PNG,
- * pour garder la transparence d'un logo.
+ * La seule conversion d'une toile en fichier : le logo, la photo d'un devis
+ * (`photo-du-devis.ts`) et celle d'un ticket (`nettoyer-photo.ts`, qui avait
+ * la sienne jusqu'au 21 décembre 2026). Une photo réencodée en PNG pèserait
+ * cinq fois plus : elle reste en JPEG. Un PNG reste un PNG, pour garder la
+ * transparence d'un logo.
  */
 export function toileEnFichier(toile: HTMLCanvasElement, nom: string, format: Format): Promise<File | null> {
   const extension = format === "image/png" ? ".png" : ".jpg";
