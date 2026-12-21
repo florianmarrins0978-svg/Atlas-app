@@ -12,9 +12,11 @@ import { arretQuiRange, avantLeDossier, dansLeDossier, type Arret, type FenetreD
  * Un ticket s'écrit UNE fois, au journal des achats, à sa date, dans le
  * dossier qui le reçoit ; son paiement s'écrit une fois aussi, par le premier
  * qui le dit : sa ligne de banque si elle est déjà là, sinon « Payé par ».
- * Ces fonctions sont les seules à le décider : la composition, le compte des
- * numéros de pièce d'avant et le refus d'effacer un ticket rangé les lisent,
- * et trois lectures finiraient par écrire un achat deux fois, ou jamais.
+ * Ces fonctions sont les seules à le décider : la lecture du dossier (son
+ * arrêt, ce que sa comptable vérifie, son relevé), la caisse et les numéros de
+ * pièce d'avant, et le refus d'effacer un ticket rangé les lisent
+ * (`grep -rln 'achats-par-la-piece"' src` : 5 fichiers), et deux lectures
+ * finiraient par écrire un achat deux fois, ou jamais.
  *
  * **Les dossiers rangés avant la règle** (`parLaPiece` faux) n'ont écrit un
  * ticket que par sa ligne de banque. Un ticket qu'ils n'ont pas écrit entre au
