@@ -142,6 +142,6 @@ Une revue pour les deux lots (le skill `revue-des-oublis`), quinze trouvailles ;
 | | Qui tranche |
 |---|---|
 | La batterie des deux lots | lui, son feu vert |
-| **Les pièces importées en photo depuis le 7 décembre restent de côté** : rangées en PDF le jour de l'import, la photo de côté dans ce PDF ; la réimporter est refusé | lui : les redresser veut dire réécrire ces PDF chez lui (`TODO.md`) |
+| **Les pièces importées en photo depuis le 7 décembre restent de côté** : rangées en PDF le jour de l'import, la photo de côté dans ce PDF ; la réimporter est refusé | lui : les redresser veut dire réécrire ces PDF chez lui. Elles se reconnaissent sans erreur (l'étiquette reste dans le PDF, vérifié le 21 décembre), donc sans geste de lui pièce par pièce ; le bouton « Tourner » sert l'étiquette fausse d'un papier pris à plat (`TODO.md`) |
 | Une photo PNG avec une étiquette d'orientation | rare, et pdf-lib ne la lit pas : posée telle qu'elle est rangée. Rien à faire tant qu'aucune n'est vue |
 | ~~Le calcul du niveau de risque tient les scripts des planches pour inertes~~ | fait, `docs/lot-niveau-des-fichiers-d-appli.md` |
