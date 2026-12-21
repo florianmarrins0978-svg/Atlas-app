@@ -18,7 +18,7 @@ ALTER TABLE "achats_tva" ADD COLUMN IF NOT EXISTS "moyen_paiement" text;
 
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'achats_tva_moyen_paiement_connu') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'achats_tva_moyen_paiement_connu' AND conrelid = '"achats_tva"'::regclass) THEN
     ALTER TABLE "achats_tva"
       ADD CONSTRAINT "achats_tva_moyen_paiement_connu"
       CHECK ("moyen_paiement" IS NULL OR "moyen_paiement" IN ('cheque', 'virement', 'especes', 'carte'));

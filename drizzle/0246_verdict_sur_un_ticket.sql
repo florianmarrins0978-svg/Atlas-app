@@ -26,18 +26,18 @@ DO $$
 BEGIN
   -- Le ticket d'une autre entreprise est refusé par la clé double, comme la
   -- ligne (0143 a posé l'unicité (id, entreprise_id) sur `achats_tva`).
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verdicts_comptable_achat_fk') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verdicts_comptable_achat_fk' AND conrelid = '"verdicts_comptable"'::regclass) THEN
     ALTER TABLE "verdicts_comptable"
       ADD CONSTRAINT "verdicts_comptable_achat_fk" FOREIGN KEY ("achat_id", "entreprise_id")
         REFERENCES "achats_tva"("id", "entreprise_id") ON DELETE CASCADE;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verdicts_comptable_une_entree') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verdicts_comptable_une_entree' AND conrelid = '"verdicts_comptable"'::regclass) THEN
     ALTER TABLE "verdicts_comptable"
       ADD CONSTRAINT "verdicts_comptable_une_entree"
         CHECK (num_nonnulls("mouvement_id", "achat_id") = 1) NOT VALID;
   END IF;
   -- UN verdict par ticket et par dossier, comme pour une ligne (0145).
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verdicts_comptable_achat_uk') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verdicts_comptable_achat_uk' AND conrelid = '"verdicts_comptable"'::regclass) THEN
     ALTER TABLE "verdicts_comptable"
       ADD CONSTRAINT "verdicts_comptable_achat_uk" UNIQUE ("dossier_id", "achat_id");
   END IF;
