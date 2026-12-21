@@ -229,9 +229,9 @@
 </tr>
 <tr>
 <td>Le faux site de la suite renvoie un dossier sans barre finale vers lui-même, comme GitHub Pages</td>
-<td>sans objet</td>
+<td><code>grep -rln "writeHead(301" scripts/test-*.ts</code> : 1, cette suite ; aucun autre faux site ne redirige</td>
 <td>les cas 1 à 6 (l'étape suit les redirections, <code>curl -sL</code>)</td>
-<td>la suite entière, 8 sur 8</td>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code> : 8 sur 8</td>
 </tr>
 <tr>
 <td>La suite neuve lit <code>pages.yml</code> par le nom de ses étapes, et déclare <code>bash</code> et <code>curl</code></td>
