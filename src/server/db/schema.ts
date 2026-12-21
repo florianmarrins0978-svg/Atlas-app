@@ -3136,8 +3136,42 @@ export const reglementsRetires = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     retireLe: timestamp("retire_le", { withTimezone: true }).notNull().defaultNow(),
     retirePar: uuid("retire_par"),
+    /** Le virement dont la ligne l'apportait (migration 0252) : « Remettre » le lui rend. */
+    virementId: uuid("virement_id"),
   },
   (t) => [index("reglements_retires_facture_idx").on(t.entrepriseId, t.factureId)]
+);
+
+/**
+ * L'annulation, au dossier suivant, d'un règlement retiré après l'arrêt du
+ * dossier qui l'a rangé (migration 0252, sa décision du 15 décembre 2026).
+ * Écrite au geste, jamais réécrite : ce qu'un dossier arrêté a reçu ne se lit
+ * plus ailleurs. `src/lib/ecritures-correctives.ts` dit ce qu'elle écrit.
+ */
+export const ecrituresCorrectives = pgTable(
+  "ecritures_correctives",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    reglementId: uuid("reglement_id").notNull(),
+    factureId: uuid("facture_id").notNull(),
+    factureNumero: text("facture_numero").notNull(),
+    client: text("client").notNull(),
+    moyen: text("moyen", { enum: ["virement", "cheque", "especes", "carte", "avance_immediate", "autre"] }),
+    numero: text("numero"),
+    compte: text("compte", { enum: ["banque", "chequesAEncaisser", "cartesAEncaisser", "caisse", "aClasser"] }).notNull(),
+    reprise: text("reprise", { enum: ["banque", "chequesAEncaisser", "cartesAEncaisser", "caisse", "aClasser"] }),
+    montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
+    tva: numeric("tva", { precision: 12, scale: 2 }).notNull(),
+    // Le jour du patron, pris par la base au même instant que `saisieLe`.
+    jour: date("jour").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
+    saisieLe: timestamp("saisie_le", { withTimezone: true }).notNull().defaultNow(),
+    jourDOrigine: date("jour_d_origine").notNull(),
+    saisieDOrigine: timestamp("saisie_d_origine", { withTimezone: true }).notNull(),
+    virementId: uuid("virement_id"),
+    faitePar: uuid("faite_par"),
+  },
+  (t) => [index("ecritures_correctives_saisie_idx").on(t.entrepriseId, t.saisieLe)]
 );
 
 /**

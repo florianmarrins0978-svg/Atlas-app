@@ -116,6 +116,7 @@ const entree = (autour: Partial<EntreeDuFec> = {}): EntreeDuFec => ({
   ventes: registre.periode,
   lignes,
   reglements: reglementsDuDossier(factures, OCTOBRE),
+  corrections: [],
   ...autour,
 });
 

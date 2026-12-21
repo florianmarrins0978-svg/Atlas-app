@@ -186,9 +186,14 @@ export type FactureDuDossier = {
  * `paiement` : le règlement noté lui-même, son moyen et son montant. `null` :
  * il a été retiré de la facture, et la ligne de la banque paie seule.
  */
-export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number } | null };
+export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null };
 
 const enTexte = (centimes: number) => (centimes / 100).toFixed(2);
+
+/** Le client tel que le dossier l'écrit : son nom, ou ce qui dit qu'il n'en a pas. Son compte auxiliaire en dépend. */
+export function clientDuDossier(nom: string | null): string {
+  return nom ?? "Client sans nom";
+}
 
 /**
  * La TVA que chaque règlement de la facture rend due, par règlement. Tous ses
@@ -220,7 +225,7 @@ function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
 export function reglementDe(f: FactureDuDossier, paiementId: string | null): ReglementDeFacture {
   const p = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
   const tvaDue = p ? (tvaDueParReglement(f).get(p.id) ?? 0) : 0;
-  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant } : null };
+  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
 }
 
 // ─── Les paiements notés ─────────────────────────────────────────────────────
@@ -266,8 +271,13 @@ export function cleDuMoyen(moyen: MoyenDePaiement | null): CleDuMoyen {
   }
 }
 
-/** Un règlement noté pendant le dossier : son jour, son montant, son moyen, et ce qu'il paie. */
-export type ReglementDuDossier = { id: string; jour: string; montant: number; moyen: MoyenDePaiement | null; numero: string | null; facture: ReglementDeFacture };
+/**
+ * Un règlement noté pendant le dossier : son jour, son montant, son moyen, ce
+ * qu'il paie, et le compte par lequel il entre (`cle`) : celui de son moyen,
+ * sauf quand sa ligne de banque, rangée, a déjà écrit sa part
+ * (`entreeDuReglement`, `entreParSaLigne`).
+ */
+export type ReglementDuDossier = { id: string; jour: string; montant: number; moyen: MoyenDePaiement | null; numero: string | null; cle: CleDuMoyen; facture: ReglementDeFacture };
 
 /** Les règlements du dossier, toutes factures et tous moyens confondus, par jour. */
 export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): ReglementDuDossier[] {
@@ -275,7 +285,7 @@ export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenet
     .flatMap((f) =>
       f.paiements
         .filter((p) => dansLeDossier(fenetre, p.date, p.saisiLe))
-        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, facture: reglementDe(f, p.id) }))
+        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: cleDuMoyen(p.moyen), facture: reglementDe(f, p.id) }))
     )
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id));
 }

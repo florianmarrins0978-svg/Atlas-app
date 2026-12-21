@@ -2,7 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { avoirs, chantiers, factures, lignesFacture } from "../db/schema";
 import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
-import { enCentimes, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux } from "@/lib/dossier-du-comptable";
+import { clientDuDossier, enCentimes, type FactureDuDossier, type MouvementDeCaisse, type PartDeTaux } from "@/lib/dossier-du-comptable";
 import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { LigneRemisable } from "@/lib/reduction-devis";
 import { facturesAvecPaiements, lireFacturesAvecPaiements } from "./paiements-facture";
@@ -67,7 +67,7 @@ export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossie
       numero: f.numeroCommercial,
       date: f.dateEmission,
       emiseLe: f.emiseLe,
-      client: f.clientNom ?? "Client sans nom",
+      client: clientDuDossier(f.clientNom),
       chantier: piece?.chantier ?? null,
       parTaux: piece ? enParts(categoriesDeLaFacture(lignesPar.get(f.id) ?? [], piece.tauxTva, piece.reductionPourcent)) : [],
       ht: enCentimes(f.totalHt),

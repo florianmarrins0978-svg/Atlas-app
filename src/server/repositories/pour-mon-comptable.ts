@@ -15,7 +15,6 @@ import {
   estMotif,
   etatDeLaCaseDuDossier,
   fenetreDesJours,
-  ligneFigee,
   remisesDesReglements,
   type Ecart,
   type FenetreDuDossier,
@@ -27,7 +26,7 @@ import {
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
-import { dossierQuiRange, lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
+import { LIGNE_ARRETEE, estFigee, lireLesArrets } from "./dossiers-comptables";
 import { lireLaLiaison, reglementsARemettre, reglementsRemis, relierLaRemise } from "./banque";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
@@ -560,16 +559,6 @@ function codeDeLErreur(err: unknown): string | undefined {
 
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
-export const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
-
-/**
- * `ligneFigee`, lue en base, là où passe chaque geste sur une ligne : le
- * dossier arrêté qui l'a reçue, et le verdict qu'y a posé son comptable.
- */
-async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt: Date }): Promise<boolean> {
-  const dossierId = await dossierQuiRange(tx, ligne.jour, ligne.createdAt);
-  return ligneFigee(dossierId !== null, dossierId === null ? null : await verdictDeLEntree(tx, dossierId, { mouvementId: ligne.id }));
-}
 
 /**
  * Pose une justification. `controle` lit la ligne, VERROUILLÉE, dans la même

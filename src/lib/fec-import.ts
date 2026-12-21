@@ -1,6 +1,8 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { cleDuMoyen, codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
+import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { Correction } from "./ecritures-correctives";
+import { jourNumerique } from "./jour";
 
 /**
  * LE FEC D'IMPORT DU DOSSIER : les écritures en partie double, au format du
@@ -24,7 +26,9 @@ import type { MoyenDePaiement } from "./acomptes-facture";
  * un virement, les chèques ou les cartes à encaisser jusqu'à leur remise, la
  * caisse pour des espèces, le compte d'attente quand le moyen n'est pas dit.
  * La ligne de la banque qui l'apporte ensuite le fait passer de ce compte au
- * 512 ; un virement y est déjà, elle n'écrit rien de plus.
+ * 512 ; un virement y est déjà, elle n'écrit rien de plus. Retiré après
+ * l'arrêt de son dossier, il s'annule au suivant par le compte où se trouve
+ * l'argent (`ecritures-correctives.ts`).
  *
  * **Les espèces passent par la caisse** (sa planche « Le FEC, deux cas »,
  * validée le 29 novembre 2026) : déposées à la banque, elles sortent de la
@@ -88,6 +92,12 @@ export type EntreeDuFec = {
   lignes: readonly LigneComptable[];
   /** Les règlements notés de la période, tous moyens confondus (`reglementsDuDossier`). */
   reglements: readonly ReglementDuDossier[];
+  /**
+   * Les règlements retirés après l'arrêt du dossier qui les avait rangés,
+   * annulés dans celui-ci (`correctionsDuDossier`). `apport` : ce que la
+   * caisse n'avait plus pour rendre des espèces, en centimes (`marcheDeLaCaisse`).
+   */
+  corrections: readonly (Correction & { apport: number })[];
 };
 
 export const COLONNES_FEC = [
@@ -196,17 +206,48 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   // moyen, la même règle.
   const partDue = (f: ReglementDeFacture) => (!e.franchise && e.exigibilite === "encaissements" ? f.tvaDue : 0);
 
-  // ─── Les règlements notés, chacun au compte de son moyen, au jour où il est reçu.
+  // ─── Les règlements notés, chacun au compte par lequel il entre (`cle`), au jour où il est reçu.
   for (const r of e.reglements) {
-    const cle = cleDuMoyen(r.moyen);
     const lettre = lettreDuClient(r.facture.numero);
     const part = partDue(r.facture);
-    ecrire(JOURNAL_DU_COMPTE[cle], r.jour, r.facture.numero, r.jour, libelleDuReglement(r), [
-      { compte: C[cle], debit: r.montant },
+    ecrire(JOURNAL_DU_COMPTE[r.cle], r.jour, r.facture.numero, r.jour, libelleDuReglement(r), [
+      { compte: C[r.cle], debit: r.montant },
       { compte: C.clients, aux: codeDuTiers(r.facture.client), auxLib: r.facture.client, credit: r.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
       { compte: C.tvaEnAttente, debit: part },
       { compte: C.tvaCollectee, credit: part },
     ]);
+  }
+
+  // ─── Les règlements retirés après l'arrêt de leur dossier, annulés au jour
+  // du retrait : le client redoit, le compte où se trouve l'argent le rend, la
+  // TVA repasse en attente. Ce que la caisse n'a plus, le patron l'a sorti de
+  // sa poche : un apport. Rien n'y est lettré : la vente et le règlement
+  // qu'elles touchent sont dans un dossier arrêté.
+  for (const c of e.corrections) {
+    const lib = libelleDeLAnnulation(c);
+    if (c.reprise !== null) {
+      // Seule sa ligne de banque rangée l'avait écrit, et n'en avait écrit que
+      // la remise : le compte de son moyen la reprend, l'argent bien arrivé
+      // attend au 471, et le client ne redoit rien. Un moyen non dit y
+      // attendait déjà : rien ne bouge.
+      if (c.reprise !== c.compte) {
+        ecrire(JOURNAL_DU_COMPTE[c.reprise], c.jour, c.facture, c.jour, lib, [
+          { compte: C[c.reprise], debit: c.montant },
+          { compte: C[c.compte], credit: c.montant },
+        ]);
+      }
+      continue;
+    }
+    const client: Mouvement = { compte: C.clients, aux: codeDuTiers(c.client), auxLib: c.client };
+    const part = !e.franchise && e.exigibilite === "encaissements" ? c.tva : 0;
+    const rendu = c.montant - c.apport;
+    ecrire(JOURNAL_DU_COMPTE[c.compte], c.jour, c.facture, c.jour, lib, [
+      { ...client, debit: rendu },
+      { compte: C[c.compte], credit: rendu },
+      { compte: C.tvaCollectee, debit: part },
+      { compte: C.tvaEnAttente, credit: part },
+    ]);
+    if (c.apport > 0) ecrire("OD", c.jour, c.facture, c.jour, lib, [{ ...client, debit: c.apport }, { compte: C.apport, credit: c.apport }]);
   }
 
   // ─── Les lignes de la banque.
@@ -324,7 +365,7 @@ export function libelleDuCompte(compte: string, cle?: CleCompta): string {
  */
 function montantRemis(l: Pick<LigneComptable, "facture">): number {
   const p = l.facture?.paiement;
-  return p && cleDuMoyen(p.moyen) !== "banque" ? p.montant : 0;
+  return p && p.cle !== "banque" ? p.montant : 0;
 }
 
 /**
@@ -333,7 +374,7 @@ function montantRemis(l: Pick<LigneComptable, "facture">): number {
  * carte), sinon le client lui-même. Le FEC l'écrit, l'onglet Banque le montre.
  */
 export function compteQueLaLigneCredite(l: Pick<LigneComptable, "facture">, C: ComptesDuDossier): string {
-  return montantRemis(l) > 0 ? C[cleDuMoyen(l.facture!.paiement!.moyen)] : C.clients;
+  return montantRemis(l) > 0 ? C[l.facture!.paiement!.cle] : C.clients;
 }
 
 /** « 20 % », l'espace ordinaire : le jeu de caractères du fichier n'en connaît qu'un. */
@@ -349,6 +390,16 @@ const JOURNAL_DU_COMPTE: Record<CleDuMoyen, Journal> = { banque: "BQ", chequesAE
  */
 export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero"> & { facture: { client: string } }): string {
   return `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`;
+}
+
+/**
+ * « Annulation du règlement par chèque n° 1234567 du 18/12/2026, Mme Durand » :
+ * ce qu'elle annule, et de quand, pour que le comptable retrouve l'écriture
+ * du dossier arrêté qu'elle défait.
+ */
+export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client">): string {
+  const mots = reglementEnMots(c.moyen, c.numero);
+  return `Annulation du ${mots.charAt(0).toLowerCase()}${mots.slice(1)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
 }
 
 /** « Règlement par chèque n° 1234567 » : ce que le comptable lit sur la ligne du règlement. */

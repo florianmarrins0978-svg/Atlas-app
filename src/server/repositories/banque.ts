@@ -16,6 +16,10 @@ import { acomptesQueLaBanqueAttend, type MoyenPropose, type ReglementPourLaBanqu
 import { jourIso } from "../../lib/jour";
 import { refusDuVirementConfirme, type AcompteRecuParLaBanque } from "../../lib/virement-en-mots";
 import { moyenDuLibelle, type AcompteARapprocher } from "../../lib/rapprochement-bancaire";
+import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
+import { ligneEnAttente } from "../../lib/ecritures-correctives";
+import { LIGNE_ARRETEE, estFigee, ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
+import { lireLesCorrections } from "./ecritures-correctives";
 import { lireLesDevisQuiFontFoi } from "./devis";
 import {
   cocherAcompteDans,
@@ -215,8 +219,45 @@ export async function confirmerVirement(
     const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.id, virementId)).for("update");
     if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
     if (v.etat !== "nouveau") return { ok: false as const, raison: "Vous avez déjà répondu pour ce virement." };
+    const fige = await refusDuOuiApresLArret(tx, v);
+    if (fige) return { ok: false as const, raison: fige };
     return confirmerDans(tx, ctx, v, factureId, montant, touche);
   });
+}
+
+/**
+ * UN « OUI » SUR UNE LIGNE QU'UN DOSSIER ARRÊTÉ A FIGÉE (`estFigee`) ne passe
+ * que si son argent attend au compte d'attente : l'annulation du règlement
+ * qu'elle apportait l'y a mis (`ligneEnAttente`, migration 0252). Sinon
+ * l'arrêté l'a rangée autrement (un motif, une autre facture), et la relier
+ * écrirait au dossier suivant un encaissement que la banque ne porte pas.
+ * Toutes les portes du « oui » passent ici : l'accueil, la ligne du dossier,
+ * la remise du Check up, l'acompte.
+ */
+async function refusDuOuiApresLArret(tx: DbOrTx, v: Pick<typeof virementsRecus.$inferSelect, "id" | "cle">): Promise<string | null> {
+  const ligne = await ligneDuVirement(tx, v.cle);
+  if (!ligne || !(await estFigee(tx, ligne))) return null;
+  return ligneEnAttente(await lireLesCorrections(tx), v.id) ? null : LIGNE_ARRETEE;
+}
+
+/**
+ * Relier une ligne d'un dossier arrêté à un règlement qu'un dossier arrêté a
+ * déjà rangé : l'un et l'autre sont écrits, chacun de son côté, et rien ne
+ * ferait passer l'argent de l'un à l'autre. Le règlement se retire d'abord
+ * (son annulation le reprend), puis la ligne reçoit sa réponse.
+ */
+async function refusDuReglementRangeSurLaLigne(tx: DbOrTx, v: Pick<typeof virementsRecus.$inferSelect, "cle">, reglementId: string): Promise<string | null> {
+  const ligne = await ligneDuVirement(tx, v.cle);
+  if (!ligne) return null;
+  const arrets = await lireLesArrets(tx);
+  if (arretQuiRange(arrets, ligne.jour, ligne.createdAt) === null) return null;
+  const [r] = await tx
+    .select({ date: paiementsFacture.datePaiement, createdAt: paiementsFacture.createdAt, emiseLe: factures.emiseLe })
+    .from(paiementsFacture)
+    .leftJoin(factures, eq(factures.id, paiementsFacture.factureId))
+    .where(eq(paiementsFacture.id, reglementId));
+  if (!r || arretQuiRange(arrets, r.date, reglementSaisiLe(r.createdAt, r.emiseLe)) === null) return null;
+  return "Ce règlement et cette ligne sont tous deux dans un dossier arrêté. Retirez d'abord le règlement, puis répondez à la ligne.";
 }
 
 /**
@@ -249,10 +290,29 @@ const sansRemise = (tx: DbOrTx) =>
     notExists(tx.select({ id: virementsRecus.id }).from(virementsRecus).where(and(eq(virementsRecus.paiementId, paiementsFacture.id), REMIS)))
   );
 
-/** Les règlements qu'une ligne de la banque apporte, d'où qu'elle soit : eux entrent par elle. */
-export async function reglementsRemis(tx: DbOrTx): Promise<Set<string>> {
-  const remis = await tx.select({ id: virementsRecus.paiementId }).from(virementsRecus).where(and(REMIS, isNotNull(virementsRecus.paiementId)));
-  return new Set(remis.flatMap((r) => (r.id ? [r.id] : [])));
+/**
+ * Les règlements qu'une ligne de la banque apporte, d'où qu'elle soit : eux
+ * entrent par elle. Avec la ligne elle-même, son jour, sa saisie et son
+ * virement, quand elle est au relevé : rangée dans un dossier arrêté, elle y
+ * a déjà écrit sa part (`entreeDuReglement`).
+ */
+export async function reglementsRemis(tx: DbOrTx): Promise<Map<string, LigneDuRemis | null>> {
+  const remis = await tx
+    .select({ id: virementsRecus.paiementId, virementId: virementsRecus.id, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+    .from(virementsRecus)
+    .leftJoin(mouvementsBancaires, and(eq(mouvementsBancaires.entrepriseId, virementsRecus.entrepriseId), eq(mouvementsBancaires.cle, virementsRecus.cle)))
+    .where(and(REMIS, isNotNull(virementsRecus.paiementId)));
+  return new Map(
+    remis.flatMap((r) => (r.id ? [[r.id, r.jour !== null && r.saisiLe !== null ? { jour: r.jour, saisiLe: r.saisiLe, virementId: r.virementId } : null] as const] : []))
+  );
+}
+
+/** La ligne qui apporte un règlement : son jour, sa saisie, et le virement qui la relie. */
+export type LigneDuRemis = { jour: string; saisiLe: Date; virementId: string };
+
+/** `reglementsRemis`, pour le dossier qu'il compose. */
+export async function lignesDesReglements(ctx: Ctx): Promise<Map<string, LigneDuRemis | null>> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, reglementsRemis);
 }
 
 export async function reglementsARemettre(ctx: Ctx): Promise<{ id: string; factureId: string | null; date: string; montant: string }[]> {
@@ -303,7 +363,11 @@ async function confirmerDans(
     .where(and(eq(paiementsFacture.factureId, factureId), eq(paiementsFacture.montant, v.montant), lte(paiementsFacture.datePaiement, v.jour), sansRemise(tx)))
     .orderBy(asc(paiementsFacture.datePaiement), asc(paiementsFacture.createdAt))
     .limit(1);
-  if (deja) return relierAuReglement(tx, v, { id: deja.id, factureId });
+  if (deja) {
+    const range = await refusDuReglementRangeSurLaLigne(tx, v, deja.id);
+    if (range) return { ok: false as const, raison: range };
+    return relierAuReglement(tx, v, { id: deja.id, factureId });
+  }
 
   const note = await noterPaiementDans(tx, ctx, factureId, {
     date: v.jour,
@@ -367,6 +431,8 @@ async function virementDeLaLigne(
   const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.cle, m.cle)).for("update");
   if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
   if (v.etat === "confirme") return { ok: false as const, raison: refusDuVirementConfirme(v) };
+  const fige = await refusDuOuiApresLArret(tx, v);
+  if (fige) return { ok: false as const, raison: fige };
   return { ok: true as const, virement: v };
 }
 
@@ -386,6 +452,8 @@ export async function relierLaRemise(ctx: Ctx, mouvementId: string, paiementId: 
       .where(and(eq(paiementsFacture.id, paiementId), eq(paiementsFacture.montant, v.virement.montant), sansRemise(tx)))
       .for("update");
     if (!r) return { ok: false as const, raison: "Ce règlement est déjà apporté par une autre ligne." };
+    const range = await refusDuReglementRangeSurLaLigne(tx, v.virement, r.id);
+    if (range) return { ok: false as const, raison: range };
     return relierAuReglement(tx, v.virement, r);
   });
 }
@@ -414,16 +482,31 @@ export async function ecarterVirement(ctx: Ctx, virementId: string): Promise<Res
  *
  * Un « oui » qui avait RELIÉ un règlement déjà noté (`rattache`) le garde : le
  * patron l'a noté lui-même, seule la ligne s'en détache.
+ *
+ * Sur une ligne qu'un dossier arrêté a figée, la réponse défaite doit laisser
+ * une question à laquelle on peut répondre : son argent attend au 471
+ * (`refusDuOuiApresLArret`). Un « oui » qui avait noté son règlement l'y met,
+ * en le retirant : son annulation au dossier suivant (`retirerPaiementDans`).
+ * Un règlement relié ne s'en détache plus : son dossier l'a peut-être déjà
+ * fait entrer par l'attente, qu'une nouvelle réponse viderait deux fois. Un
+ * « non » ne se défait que si l'attente est là.
  */
 export async function defaireReponse(ctx: Ctx, virementId: string): Promise<ResultatReponse> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.id, virementId)).for("update");
     if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
     if (v.etat === "nouveau") return { ok: true as const };
+    if (v.rattache) {
+      const ligne = await ligneDuVirement(tx, v.cle);
+      if (ligne && (await estFigee(tx, ligne))) return { ok: false as const, raison: LIGNE_ARRETEE };
+    } else if (!v.paiementId) {
+      const fige = await refusDuOuiApresLArret(tx, v);
+      if (fige) return { ok: false as const, raison: fige };
+    }
     if (v.paiementId && !v.rattache) await retirerPaiementDans(tx, ctx, v.paiementId);
-    // Retiré sur un brouillon ou un chantier, le règlement a déjà rendu son
-    // virement, en base (`reglement_parti_rend_son_virement`, migration 0238) ;
-    // gardé (relié, ou sur une facture partie), c'est ici qu'il le rend.
+    // Retiré, le règlement a déjà rendu son virement, en base
+    // (`reglement_parti_rend_son_virement`, migrations 0238 et 0252) ; gardé
+    // (relié) ou sans règlement, c'est ici qu'il le rend.
     await tx
       .update(virementsRecus)
       .set({ etat: "nouveau", factureId: null, paiementId: null, rattache: false, reponduAt: null })
@@ -601,6 +684,8 @@ export async function confirmerAcompte(
     const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.id, virementId)).for("update");
     if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
     if (v.etat !== "nouveau") return { ok: false as const, raison: "Vous avez déjà répondu pour ce virement." };
+    const fige = await refusDuOuiApresLArret(tx, v);
+    if (fige) return { ok: false as const, raison: fige };
 
     if (acompte.dejaNote) {
       const [r] = await tx
@@ -609,6 +694,8 @@ export async function confirmerAcompte(
         .where(and(eq(paiementsFacture.id, acompte.dejaNote.id), sansRemise(tx)))
         .for("update");
       if (!r) return { ok: false as const, raison: "Cet acompte est déjà apporté par une autre ligne." };
+      const range = await refusDuReglementRangeSurLaLigne(tx, v, r.id);
+      if (range) return { ok: false as const, raison: range };
       // Relié, le règlement noté garde son montant : la ligne doit apporter
       // exactement celui-là, sinon le relevé justifierait une somme par une autre.
       if (r.montant !== v.montant) {

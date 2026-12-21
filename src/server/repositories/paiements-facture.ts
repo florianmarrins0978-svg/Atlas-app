@@ -4,6 +4,7 @@ import { chantiers, entreprises, factures, lignesFacture, paiementsFacture, regl
 import type { Ctx } from "./context";
 import {
   etatPaiement,
+  partsDesReglements,
   refusDuPaiement,
   resteDu,
   type EtatPaiement,
@@ -28,7 +29,11 @@ import { montantDuProchainAcompte, rangDeLAcompteNote, surUneFacture } from "../
 import { enCentimes, montantANoter } from "../../lib/rapprochement-bancaire";
 import { lireDevisQuiFaitFoi, lirePromesseDuDevis } from "./devis";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
-import { reglementSaisiLe } from "../../lib/pour-mon-comptable";
+import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
+import { clientDuDossier } from "../../lib/dossier-du-comptable";
+import { annulationDuReglement, ligneEnAttente } from "../../lib/ecritures-correctives";
+import { ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
+import { lireLesCorrections, noterUneAnnulation } from "./ecritures-correctives";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
 import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
@@ -389,26 +394,100 @@ export async function retirerPaiement(ctx: Ctx, paiementId: string): Promise<voi
  *
  * **Sur un brouillon, ou noté sur son chantier, le règlement part sans
  * trace** : rien n'est encore au relevé, et c'est la règle de
- * `retirerReglementRecu` ; le journal des paiements garde son retrait. Le
- * virement qui l'avait apporté redevient une question, et c'est la base qui
- * le fait en le supprimant, pour toutes les portes
- * (`reglement_parti_rend_son_virement`, migration 0238) : sans quoi il
- * resterait « confirmé » sur un règlement qui n'existe plus, et la banque ne
- * reproposerait jamais l'acompte (`acomptesAttendus`). Sur une facture émise,
- * le retrait garde sa trace (la ligne barrée de Ma TVA).
+ * `retirerReglementRecu` ; le journal des paiements garde son retrait. Sur
+ * une facture émise, le retrait garde sa trace (la ligne barrée de Ma TVA).
+ *
+ * **Le virement qui l'avait apporté redevient une question**, quelle que soit
+ * la facture, et c'est la base qui le fait en le supprimant, pour toutes les
+ * portes (`reglement_parti_rend_son_virement`, migrations 0238 et 0252) : sans
+ * quoi il resterait « confirmé » sur un règlement qui n'existe plus, la
+ * banque ne reproposerait jamais l'acompte (`acomptesAttendus`), et « Remettre »
+ * ferait compter deux fois le même argent à la banque.
  */
 export async function retirerPaiementDans(tx: DbOrTx, ctx: Ctx, paiementId: string): Promise<void> {
-  const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
+  const [p] = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.id, paiementId)).for("update");
   // Celui d'une autre entreprise est invisible ici : la RLS a déjà répondu.
   if (!p) return;
-  const [f] = p.factureId === null ? [] : await tx.select({ statut: factures.statut }).from(factures).where(eq(factures.id, p.factureId)).limit(1);
-  if (p.factureId !== null && f?.statut !== "brouillon") {
+  const [f] =
+    p.factureId === null
+      ? []
+      : await tx
+          .select({ statut: factures.statut, emiseLe: factures.emiseLe, numero: factures.numeroCommercial, client: factures.clientNom })
+          .from(factures)
+          .where(eq(factures.id, p.factureId))
+          .limit(1);
+  if (p.factureId !== null && f && f.statut !== "brouillon") {
+    // Le virement dont la ligne l'apportait : la base le rend à sa question
+    // en supprimant le règlement (0252), la trace le garde pour « Remettre ».
+    const [v] = await tx.select({ id: virementsRecus.id, cle: virementsRecus.cle }).from(virementsRecus).where(eq(virementsRecus.paiementId, p.id));
+    if (f.statut === "emise") await annulerApresLArretDans(tx, ctx, { ...p, factureId: p.factureId }, f, v ?? null);
     // Le chantier où il avait été noté ne voyage pas : la trace d'un retrait
     // est celle d'un règlement de facture, et « Remettre » le rend à elle.
     const { chantierId: _noteAuChantier, ...reglement } = p;
-    await tx.insert(reglementsRetires).values({ ...reglement, factureId: p.factureId, retirePar: ctx.utilisateurId });
+    await tx.insert(reglementsRetires).values({ ...reglement, factureId: p.factureId, retirePar: ctx.utilisateurId, virementId: v?.id ?? null });
   }
   await tx.delete(paiementsFacture).where(eq(paiementsFacture.id, paiementId));
+}
+
+/**
+ * **Écrit par un dossier arrêté, le règlement s'annule au dossier suivant**
+ * (sa décision du 15 décembre 2026, migration 0252) : l'arrêté le garde, son
+ * comptable l'a. Écrit par lui-même, ou par sa ligne de banque rangée, quand
+ * la remise d'un acompte coché après coup range la ligne avant lui
+ * (`annulationDuReglement`). L'annulation se note AVANT le retrait, tant qu'il
+ * compte encore dans la TVA de sa facture, au compte où son argent se trouve
+ * maintenant.
+ */
+async function annulerApresLArretDans(
+  tx: DbOrTx,
+  ctx: Ctx,
+  p: typeof paiementsFacture.$inferSelect & { factureId: string },
+  f: { emiseLe: Date | null; numero: string; client: string | null },
+  v: { id: string; cle: string } | null
+): Promise<void> {
+  const arrets = await lireLesArrets(tx);
+  const saisiLe = reglementSaisiLe(p.createdAt, f.emiseLe);
+  const ligne = v ? await ligneDuVirement(tx, v.cle) : null;
+  const arretDeLaLigne = ligne ? arretQuiRange(arrets, ligne.jour, ligne.createdAt) : null;
+  const enAttente = v !== null && arretDeLaLigne !== null && ligneEnAttente(await lireLesCorrections(tx), v.id);
+  const a = annulationDuReglement(arretQuiRange(arrets, p.datePaiement, saisiLe), p.moyen, { arret: arretDeLaLigne, enAttente });
+  if (!a) return;
+  await noterUneAnnulation(tx, ctx, {
+    reglementId: p.id,
+    factureId: p.factureId,
+    factureNumero: f.numero,
+    client: clientDuDossier(f.client),
+    moyen: p.moyen,
+    numero: p.numero,
+    compte: a.compte,
+    reprise: a.reprise,
+    montant: p.montant,
+    // Une remise reprise n'avait rendu aucune TVA due : seul le règlement le fait.
+    tva: a.reprise === null ? await tvaDueDuReglement(tx, p.factureId, p.id) : "0.00",
+    jourDOrigine: p.datePaiement,
+    saisieDOrigine: saisiLe,
+    virementId: v?.id ?? null,
+  });
+}
+
+/**
+ * La TVA que ce règlement rend due aux encaissements, telle que l'écran TVA et
+ * le FEC la comptent (`partsDesReglements`) : parmi les règlements de sa
+ * facture, avoirs déduits.
+ */
+async function tvaDueDuReglement(tx: DbOrTx, factureId: string, paiementId: string): Promise<string> {
+  const [facture] = await tx
+    .select({ dateEmission: factures.dateEmission, totalHt: factures.totalHt, totalTva: factures.totalTva, totalTtc: factures.totalTtc })
+    .from(factures)
+    .where(eq(factures.id, factureId));
+  if (!facture) return "0.00";
+  const regles = await tx.select().from(paiementsFacture).where(eq(paiementsFacture.factureId, factureId));
+  const pourTva: FacturePourTva = { ...facture, avoirs: (await avoirsDesFactures(tx, [factureId])).get(factureId) ?? [] };
+  const part = partsDesReglements(
+    pourTva,
+    regles.map((r) => ({ id: r.id, date: r.datePaiement, montant: r.montant }))
+  ).find((r) => r.reglement.id === paiementId);
+  return part?.tva ?? "0.00";
 }
 
 /**
@@ -417,16 +496,32 @@ export async function retirerPaiementDans(tx: DbOrTx, ctx: Ctx, paiementId: stri
  * **La même borne que la saisie** (`refusDuPaiement`) : entre le retrait et le
  * retour, la facture a pu être soldée autrement, et remettre l'acompte la
  * ferait payer deux fois. Refusé, le règlement reste dans sa trace.
+ *
+ * **Sa ligne de banque le repaie**, si son virement attend encore sa réponse.
+ * Donné depuis à une autre facture, ou écarté, le règlement reste retiré : le
+ * remettre ferait entrer deux fois le même argent. Remis à la main, il est
+ * relié (`rattache`) : défaire la réponse de la ligne le laissera noté.
+ *
+ * **Rangé par un dossier arrêté, il entre au dossier en cours** : l'arrêté
+ * l'a reçu puis le suivant l'a annulé, ou il l'a manqué parce qu'il était
+ * retiré ce jour-là. Dans les deux cas, ce qui manque au comptable se saisit
+ * maintenant. Gardé à l'heure de sa première saisie, il appartenait au
+ * dossier arrêté, et n'entrait plus nulle part.
  */
 export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<ResultatPaiement> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [r] = await tx.select().from(reglementsRetires).where(eq(reglementsRetires.id, reglementId));
+    const [r] = await tx.select().from(reglementsRetires).where(eq(reglementsRetires.id, reglementId)).for("update");
     if (!r) return { ok: false as const, raison: "Ce règlement est introuvable." };
+    const [v] = r.virementId ? await tx.select().from(virementsRecus).where(eq(virementsRecus.id, r.virementId)).for("update") : [];
+    if (v && v.etat !== "nouveau") {
+      return { ok: false as const, raison: "La ligne de banque qui l'apportait a reçu une autre réponse depuis. Le règlement reste retiré." };
+    }
 
     const [facture] = await tx
       .select({
         id: factures.id,
         dateEmission: factures.dateEmission,
+        emiseLe: factures.emiseLe,
         totalHt: factures.totalHt,
         totalTva: factures.totalTva,
         totalTtc: factures.totalTtc,
@@ -445,6 +540,7 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
     const refus = refusDuPaiement(pourTva, dejaRegles, { date: r.datePaiement, montant: r.montant });
     if (refus) return { ok: false as const, raison: refus };
 
+    const range = arretQuiRange(await lireLesArrets(tx), r.datePaiement, reglementSaisiLe(r.createdAt, facture.emiseLe)) !== null;
     await tx.insert(paiementsFacture).values({
       id: r.id,
       entrepriseId: r.entrepriseId,
@@ -458,9 +554,16 @@ export async function remettrePaiement(ctx: Ctx, reglementId: string): Promise<R
       solde: r.solde,
       origine: r.origine,
       acompteRang: r.acompteRang,
-      createdAt: r.createdAt,
+      // Sans heure donnée, la base pose la sienne : celle de la remise.
+      ...(range ? {} : { createdAt: r.createdAt }),
     });
     await tx.delete(reglementsRetires).where(eq(reglementsRetires.id, reglementId));
+    if (v) {
+      await tx
+        .update(virementsRecus)
+        .set({ etat: "confirme", factureId: r.factureId, paiementId: r.id, rattache: true, reponduAt: new Date() })
+        .where(eq(virementsRecus.id, v.id));
+    }
 
     const tous = [...dejaRegles, { date: r.datePaiement, montant: r.montant }];
     return { ok: true as const, reste: resteDu(pourTva, tous), etat: etatPaiement(pourTva, tous) };

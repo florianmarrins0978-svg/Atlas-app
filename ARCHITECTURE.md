@@ -44126,19 +44126,51 @@ ligne garde le compte de ses dossiers quand rien n'a bougé, plutôt que « Rien
 de nouveau depuis votre passage » : elle dit quelque chose d'utile au même
 endroit.
 
-## §752 : Un règlement retiré après l'arrêt s'annule au dossier suivant (RETIRÉ le 20 décembre 2026, à refaire)
+## §752 : Un règlement retiré après l'arrêt s'annule au dossier suivant
 
-Codé le 15 décembre sur cette branche, retiré le 20 décembre avant d'atteindre
-`main`. Pendant ces cinq jours, `main` a fait du paiement noté la seule source
-d'un encaissement (chèque, carte et « autre » écrivent désormais au FEC) et a
-posé un déclencheur qui rend son virement à un règlement retiré (migration 0238
-de `main`). Le lot supposait l'inverse sur les deux points : fusionné tel quel,
-il aurait gardé deux mécanismes contraires et oublié la correction d'un chèque
-ou d'une carte. Il se refait sur le socle de `main`, avec un seul mécanisme, et
-une correction qui suit « déjà au FEC d'un dossier arrêté » plutôt que
-« retouchable » (`ligneFigee` sert la retouche : une ligne rejetée se retouche,
-mais le FEC déposé porte toujours son écriture). La revue qui l'a montré :
-`HANDOVER.md`, première entrée.
+**Sa décision du 15 décembre 2026** (« on suit ta recommandation ») : un
+règlement retiré quand le dossier qui l'a écrit est arrêté ne se refuse pas,
+il s'annule au dossier suivant, daté du jour du retrait. Le dossier arrêté ne
+change pas : sa comptable l'a. Codé une première fois le 15 sur l'ancienne
+règle (seule la ligne de banque écrivait un virement), retiré le 20, refait le
+21 sur le socle de `main` : le règlement noté est la seule source d'un
+encaissement, et il entre au compte de son moyen (`cleDuMoyen`).
+
+**La règle** (`src/lib/ecritures-correctives.ts`, fonctions pures) :
+
+| | |
+|---|---|
+| ce qu'un dossier arrêté a écrit | tout règlement rangé depuis la règle du 16 décembre (`REGLE_DU_REGLEMENT_NOTE`), les espèces avant elle, et ce qu'une ligne de banque rangée apporte |
+| l'annulation (`annulationDuReglement`) | le client redoit, le compte du moyen rend (530, 5112, 5115, 512, 471) ; quand sa ligne de banque est rangée, l'argent arrivé attend au 471 |
+| seule sa ligne rangée l'avait écrit | un chèque coché après le jour où la banque l'a remis : la ligne est arrêtée, le règlement non. Sous la règle, la ligne n'avait écrit que sa remise : le compte du moyen la reprend (`reprise`), le 471 attend, le client ne redoit rien |
+| un règlement du dossier en cours dont la ligne est rangée (`entreeDuReglement`) | par le 471 s'il vide l'attente d'une annulation ; sinon par le compte de son moyen, que la remise arrêtée a vidé ; pas du tout si la ligne a été arrêtée avant la règle (elle avait écrit l'encaissement) |
+| un règlement rangé avant la règle sans y être écrit | sa ligne de banque du dossier en cours l'écrit, à son jour et par la banque (`entreParSaLigne`) |
+| la TVA, aux encaissements | celle que le règlement rendait due repasse en attente ; une remise reprise n'en rend aucune |
+| la caisse | des espèces annulées en sortent, et ce qu'elle n'a plus est un apport (`caisseDesAnnulations`, `marcheDeLaCaisse`) |
+
+**Écrite au geste, une fois** (migration 0252, table `ecritures_correctives`,
+SELECT et INSERT seulement) : trois gestes plus tard, rien ne dit plus ce
+qu'un dossier arrêté avait rangé. Elle va au dossier de sa saisie
+(`correctionsDuDossier`), comme toute saisie tardive. « Remettre » ne
+l'efface pas : le règlement rentre au dossier en cours, où les deux
+s'annulent, et rentre par le 471 quand sa ligne l'attend.
+
+**Les portes de la banque** (`src/server/repositories/banque.ts`) :
+
+- un règlement qui part rend toujours son virement à sa question
+  (`reglement_parti_rend_son_virement`, 0252), et « Remettre » le lui relie ;
+- un « oui » sur une ligne figée ne passe que si son argent attend au 471
+  (`refusDuOuiApresLArret`, `ligneEnAttente`), par l'accueil, la ligne, la
+  remise du Check up et l'acompte ;
+- relier un règlement rangé à une ligne rangée se refuse
+  (`refusDuReglementRangeSurLaLigne`) ;
+- sur une ligne figée, « Annuler » ne passe que s'il laisse une question à
+  laquelle on peut répondre : un « oui » qui avait noté son règlement (son
+  annulation met l'argent en attente), un « non » quand l'attente est là ;
+  un règlement relié ne s'en détache plus.
+
+**Ce qui ne le montre pas** : le PDF du dossier ne liste pas les annulations ;
+le FEC et l'Excel, tirés des écritures, les portent.
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 

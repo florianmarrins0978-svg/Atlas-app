@@ -1,0 +1,250 @@
+import assert from "node:assert/strict";
+import {
+  REGLE_DU_REGLEMENT_NOTE,
+  annulationDuReglement,
+  caisseDesAnnulations,
+  correctionsDuDossier,
+  entreParSaLigne,
+  entreeDuReglement,
+  ligneEnAttente,
+  type Correction,
+} from "../src/lib/ecritures-correctives";
+import { ecrituresDuDossier, ecrituresEquilibrees, libelleDeLAnnulation, type EcritureFec } from "../src/lib/fec-import";
+import { fenetreDuDossierEnCours, type Arret } from "../src/lib/pour-mon-comptable";
+import type { LigneComptable, ReglementDuDossier } from "../src/lib/dossier-du-comptable";
+
+// UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT DU DOSSIER QUI L'A RANGÉ — sa décision du
+// 15 décembre 2026, refaite le 21 sur la règle du règlement noté (migration
+// 0252). Ce que la suite défend, sans base :
+//   · un dossier arrêté a écrit un règlement selon sa règle : tout règlement
+//     depuis le 16 décembre, les espèces et ce qu'une ligne de banque apporte
+//     avant ; rien d'autre, et rien à annuler pour le reste ;
+//   · l'annulation reprend l'argent là où il est : au compte du moyen, ou au
+//     471 quand une ligne de banque rangée l'a fait arriver ;
+//   · le FEC du dossier suivant : le client redoit, le compte rend, la TVA
+//     repasse en attente (aux encaissements seulement), et ce que la caisse
+//     n'a plus est un apport ;
+//   · un règlement qui entre après sa ligne rangée vide l'attente, ou le
+//     compte que la remise arrêtée a vidé ; un chèque d'avant la règle entre
+//     par sa ligne, par la banque ;
+//   · quand seule sa ligne rangée l'avait écrit, son annulation ne reprend
+//     que la remise : le client ne redoit rien.
+// Les cas en base (retrait, remise, « oui » refusé) : test-dossiers-comptables-db.ts.
+
+let passed = 0;
+let failed = 0;
+async function test(nom: string, fn: () => void | Promise<void>) {
+  try {
+    await fn();
+    console.log(`✅ ${nom}`);
+    passed++;
+  } catch (err) {
+    console.error(`❌ ${nom}`);
+    console.error(`   ${err instanceof Error ? err.message : err}`);
+    failed++;
+  }
+}
+
+const instant = (iso: string, heure = "12:00") => new Date(`${iso}T${heure}:00Z`);
+const avantLaRegle: Arret = { du: "2026-11-01", au: "2026-11-30", arreteLe: instant("2026-12-02") };
+const sousLaRegle: Arret = { du: "2026-11-01", au: "2026-11-30", arreteLe: instant("2026-12-18") };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+
+const correction = (c: Partial<Correction> = {}): Correction => ({
+  reglementId: "r1",
+  jour: "2026-12-19",
+  saisieLe: instant("2026-12-19"),
+  facture: "F-2026-040",
+  client: "Mme Rendu",
+  moyen: "especes",
+  numero: null,
+  compte: "caisse",
+  montant: 5000,
+  tva: 833,
+  jourDOrigine: "2026-11-20",
+  saisieDOrigine: instant("2026-11-20"),
+  virementId: null,
+  reprise: null,
+  ...c,
+});
+
+const fec = (e: { corrections?: (Correction & { apport: number })[]; reglements?: ReglementDuDossier[]; lignes?: LigneComptable[]; exigibilite?: "encaissements" | "debits"; franchise?: boolean }): EcritureFec[] =>
+  ecrituresDuDossier({
+    du: "2026-12-01",
+    au: "2026-12-31",
+    exigibilite: e.exigibilite ?? "encaissements",
+    franchise: e.franchise ?? false,
+    comptes: COMPTES,
+    ventes: [],
+    lignes: e.lignes ?? [],
+    reglements: e.reglements ?? [],
+    corrections: e.corrections ?? [],
+  });
+const solde = (e: readonly EcritureFec[], compte: string) => e.filter((x) => x.compte === compte).reduce((s, x) => s + x.debit - x.credit, 0);
+
+async function main() {
+  await test("la règle du règlement noté commence au commit qui l'a posée sur main", () => {
+    assert.equal(REGLE_DU_REGLEMENT_NOTE.toISOString(), "2026-12-16T06:42:04.000Z");
+  });
+
+  const sansLigne = { arret: null, enAttente: false } as const;
+  const rangeeSous = { arret: sousLaRegle, enAttente: false } as const;
+  const rangeeAvant = { arret: avantLaRegle, enAttente: false } as const;
+  const enAttente = { arret: sousLaRegle, enAttente: true } as const;
+
+  await test("sous la règle, un dossier arrêté a écrit tout règlement rangé chez lui, et l'annulation le reprend au compte de son moyen", () => {
+    const attendu = { especes: "caisse", cheque: "chequesAEncaisser", carte: "cartesAEncaisser", virement: "banque", avance_immediate: "banque", autre: "aClasser" } as const;
+    for (const [moyen, compte] of Object.entries(attendu)) {
+      assert.deepEqual(annulationDuReglement(sousLaRegle, moyen as keyof typeof attendu, sansLigne), { compte, reprise: null }, `${moyen} rangé sous la règle`);
+    }
+    assert.deepEqual(annulationDuReglement(sousLaRegle, null, sansLigne), { compte: "aClasser", reprise: null });
+    assert.equal(annulationDuReglement(null, "cheque", sansLigne), null, "rangé nulle part, rien d'écrit, rien à annuler");
+  });
+
+  await test("avant la règle, seuls les espèces et ce qu'une ligne de banque rangée apporte avaient été écrits", () => {
+    assert.deepEqual(annulationDuReglement(avantLaRegle, "especes", sansLigne), { compte: "caisse", reprise: null });
+    assert.equal(annulationDuReglement(avantLaRegle, "cheque", sansLigne), null, "un chèque noté à la main s'annulerait sans avoir été écrit");
+    assert.equal(annulationDuReglement(avantLaRegle, "virement", sansLigne), null);
+    assert.deepEqual(annulationDuReglement(avantLaRegle, "cheque", rangeeAvant), { compte: "aClasser", reprise: null }, "la ligne rangée l'avait écrit");
+  });
+
+  await test("apporté par une ligne rangée, l'argent du règlement annulé est à la banque : il attend au 471 ce qu'il paie", () => {
+    assert.deepEqual(annulationDuReglement(sousLaRegle, "cheque", rangeeSous), { compte: "aClasser", reprise: null }, "un chèque remis par une ligne arrêtée est à la banque, pas au 5112");
+    assert.deepEqual(annulationDuReglement(sousLaRegle, "virement", rangeeSous), { compte: "aClasser", reprise: null });
+  });
+
+  // Un acompte coché sur son chantier le 2 décembre, quand la banque l'avait
+  // reçu le 28 novembre : relié à sa ligne, il entre en décembre, sa ligne en
+  // novembre. Novembre arrêté, la ligne y a écrit sa remise, pas le règlement.
+  await test("un règlement que seule sa ligne rangée a écrit : son annulation reprend la remise, le client ne redoit rien", () => {
+    assert.deepEqual(annulationDuReglement(null, "cheque", rangeeSous), { compte: "aClasser", reprise: "chequesAEncaisser" }, "la ligne arrêtée a vidé un 5112 que rien ne remplit plus");
+    assert.deepEqual(annulationDuReglement(null, "virement", rangeeSous), { compte: "aClasser", reprise: "banque" }, "l'argent arrivé à la banque n'est plus écrit nulle part");
+    assert.deepEqual(annulationDuReglement(null, "cheque", rangeeAvant), { compte: "aClasser", reprise: null }, "l'ancienne règle écrivait l'encaissement par la ligne : le client redoit");
+    assert.equal(annulationDuReglement(null, "cheque", enAttente), null, "le règlement qui vidait l'attente n'est écrit nulle part : l'attente reste");
+  });
+
+  await test("un règlement du dossier en cours entre par le compte de son moyen, par le 471 s'il vide l'attente de sa ligne", () => {
+    assert.equal(entreeDuReglement("cheque", sansLigne), "chequesAEncaisser");
+    assert.equal(entreeDuReglement("cheque", rangeeSous), "chequesAEncaisser", "sa ligne arrêtée l'a remis depuis le 5112 : il doit y entrer");
+    assert.equal(entreeDuReglement("virement", rangeeSous), "banque");
+    assert.equal(entreeDuReglement("cheque", enAttente), "aClasser");
+    assert.equal(entreeDuReglement("cheque", { arret: avantLaRegle, enAttente: true }), "aClasser");
+    assert.equal(entreeDuReglement("cheque", rangeeAvant), null, "l'ancienne règle l'a écrit par sa ligne : il entrerait deux fois");
+  });
+
+  await test("un chèque rangé avant la règle entre par sa ligne ; les espèces, rangées sous elle, ou nulle part, non", () => {
+    assert.equal(entreParSaLigne(avantLaRegle, "cheque"), true);
+    assert.equal(entreParSaLigne(avantLaRegle, "especes"), false);
+    assert.equal(entreParSaLigne(sousLaRegle, "cheque"), false);
+    assert.equal(entreParSaLigne(null, "cheque"), false);
+  });
+
+  await test("une annulation va au dossier de sa saisie, même datée d'un jour déjà arrêté", () => {
+    const decembre = fenetreDuDossierEnCours(instant("2026-12-21"), [{ du: "2026-12-01", au: "2026-12-10", arreteLe: instant("2026-12-11") }]);
+    const toutes = [
+      correction({ reglementId: "avant", jour: "2026-12-05", saisieLe: instant("2026-12-05") }),
+      correction({ reglementId: "apres", jour: "2026-12-12", saisieLe: instant("2026-12-12") }),
+      correction({ reglementId: "tardive", jour: "2026-12-10", saisieLe: instant("2026-12-15") }),
+    ];
+    assert.deepEqual(correctionsDuDossier(toutes, decembre).map((c) => c.reglementId), ["apres", "tardive"]);
+  });
+
+  await test("la caisse d'avant reprend les espèces annulées à leur origine, et leur annulation à sa saisie", () => {
+    const decembre = fenetreDuDossierEnCours(instant("2026-12-21"), [{ du: "2026-11-01", au: "2026-12-10", arreteLe: instant("2026-12-11") }]);
+    const toutes = [
+      correction({ reglementId: "passee", jour: "2026-12-05", saisieLe: instant("2026-12-05"), jourDOrigine: "2026-11-20", saisieDOrigine: instant("2026-11-20") }),
+      correction({ reglementId: "en-cours", jour: "2026-12-15", saisieLe: instant("2026-12-15"), jourDOrigine: "2026-11-22", saisieDOrigine: instant("2026-11-22") }),
+      correction({ reglementId: "cheque", compte: "chequesAEncaisser", moyen: "cheque" }),
+    ];
+    const { recues, reprises } = caisseDesAnnulations(toutes, decembre);
+    assert.deepEqual(recues.map((r) => r.jour), ["2026-11-20", "2026-11-22"], "la caisse d'avant perd des espèces qu'un dossier arrêté avait reçues");
+    assert.deepEqual(reprises.map((r) => r.jour), ["2026-12-05"], "une annulation de ce dossier sort deux fois de la caisse");
+  });
+
+  await test("un « oui » sur une ligne figée ne passe que si son argent attend au 471", () => {
+    const toutes = [correction({ compte: "aClasser", moyen: "virement", virementId: "v1" }), correction({ compte: "banque", moyen: "virement", virementId: "v2" })];
+    assert.equal(ligneEnAttente(toutes, "v1"), true);
+    assert.equal(ligneEnAttente(toutes, "v2"), false, "un virement noté à la main n'a rien mis en attente");
+    assert.equal(ligneEnAttente(toutes, "v3"), false);
+  });
+
+  await test("le libellé dit ce qu'elle annule, et de quand", () => {
+    assert.equal(libelleDeLAnnulation(correction()), "Annulation du règlement en espèces du 20/11/2026, Mme Rendu");
+    assert.equal(libelleDeLAnnulation(correction({ moyen: "cheque", numero: "1234567" })), "Annulation du règlement par chèque n° 1234567 du 20/11/2026, Mme Rendu");
+  });
+
+  await test("des espèces annulées : le client redoit, la caisse rend, la TVA repasse en attente, au journal de caisse", () => {
+    const e = fec({ corrections: [{ ...correction(), apport: 0 }] });
+    assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+    assert.deepEqual([...new Set(e.map((x) => x.journal))], ["CA"]);
+    assert.equal(solde(e, "411"), 5000);
+    assert.equal(solde(e, "530"), -5000);
+    assert.equal(solde(e, "44571"), 833);
+    assert.equal(solde(e, "44574"), -833);
+    assert.ok(e.every((x) => x.date === "2026-12-19" && x.lettre === ""), "datée du retrait, et jamais lettrée");
+  });
+
+  await test("ce que la caisse n'a plus pour les rendre est un apport, en opérations diverses", () => {
+    const e = fec({ corrections: [{ ...correction({ montant: 10000 }), apport: 6000 }] });
+    assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+    assert.equal(solde(e, "411"), 10000);
+    assert.equal(solde(e, "530"), -4000);
+    assert.equal(solde(e, "108"), -6000);
+    assert.deepEqual(e.filter((x) => x.compte === "108").map((x) => x.journal), ["OD"]);
+  });
+
+  await test("aux débits ou en franchise, l'annulation ne touche pas la TVA", () => {
+    for (const e of [fec({ exigibilite: "debits", corrections: [{ ...correction(), apport: 0 }] }), fec({ franchise: true, corrections: [{ ...correction(), apport: 0 }] })]) {
+      assert.equal(e.filter((x) => x.compte.startsWith("445")).length, 0);
+    }
+  });
+
+  await test("un virement d'une ligne arrêtée attend au 471, et le règlement qui entre ensuite l'en sort", () => {
+    const facture = { numero: "F-2026-041", client: "M. Juste", tvaDue: 833, paiement: { moyen: "virement" as const, montant: 5000, cle: "aClasser" as const } };
+    const e = fec({
+      corrections: [{ ...correction({ moyen: "virement", compte: "aClasser", client: "Mme Erreur", virementId: "v1" }), apport: 0 }],
+      reglements: [{ id: "r2", jour: "2026-12-20", montant: 5000, moyen: "virement", numero: null, cle: "aClasser", facture }],
+    });
+    assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+    assert.ok(e.every((x) => x.journal === "OD"), "le compte d'attente passe en opérations diverses");
+    assert.equal(solde(e, "471"), 0);
+    assert.equal(solde(e, "512"), 0, "la banque reçoit deux fois un argent que l'arrêté a déjà compté");
+    assert.equal(solde(e.filter((x) => x.auxLib === "Mme Erreur"), "411"), 5000);
+    assert.equal(solde(e.filter((x) => x.auxLib === "M. Juste"), "411"), -5000);
+  });
+
+  await test("la remise d'une ligne arrêtée reprise : le 5112 la reprend, le 471 l'attend, ni client ni TVA", () => {
+    const e = fec({ corrections: [{ ...correction({ moyen: "cheque", numero: "7", compte: "aClasser", reprise: "chequesAEncaisser", tva: 0, virementId: "v1" }), apport: 0 }] });
+    assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+    assert.equal(solde(e, "5112"), 5000);
+    assert.equal(solde(e, "471"), -5000);
+    assert.equal(solde(e, "411"), 0, "le client redoit un règlement qu'aucun dossier ne lui a compté");
+    assert.equal(e.filter((x) => x.compte.startsWith("445")).length, 0);
+    assert.deepEqual([...new Set(e.map((x) => x.journal))], ["BQ"]);
+  });
+
+  await test("un règlement « autre » que sa ligne arrêtée a mis au 471 : rien ne bouge, l'attente est déjà là", () => {
+    const e = fec({ corrections: [{ ...correction({ moyen: null, compte: "aClasser", reprise: "aClasser", tva: 0, virementId: "v1" }), apport: 0 }] });
+    assert.deepEqual(e, []);
+  });
+
+  await test("une ligne qui apporte un chèque d'avant la règle l'écrit par la banque, sans rien remettre du 5112", () => {
+    const facture = { numero: "F-2026-030", client: "Mme Chèque", tvaDue: 2000, paiement: { moyen: "cheque" as const, montant: 12000, cle: "banque" as const } };
+    const ligne: LigneComptable = {
+      ref: "F-2026-030", jour: "2026-12-18", libelle: "REMISE CHEQUE", sens: "entree", ttc: 12000, ht: 12000, tva: 0, tvaNonLue: false,
+      cle: "clients", compte: "411", compteTva: null, tiers: "Mme Chèque", pieceDate: null, achat: false, facture, justificatif: "facture-emise", pieceEnMots: "Facture F-2026-030",
+    };
+    const e = fec({ lignes: [ligne], reglements: [{ id: "r3", jour: "2026-12-18", montant: 12000, moyen: "cheque", numero: "7", cle: "banque", facture }] });
+    assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
+    assert.equal(solde(e, "5112"), 0, "la ligne remet du 5112 un chèque que l'ancienne règle n'y avait jamais mis");
+    assert.deepEqual(e.filter((x) => x.compte === "512" && x.credit > 0), [], "la ligne ne remet pas de la banque à la banque ce qui y est déjà");
+    assert.equal(solde(e, "512"), 12000);
+    assert.equal(solde(e, "411"), -12000);
+    assert.equal(solde(e, "44571"), -2000, "sa TVA ne devient jamais due");
+  });
+
+  console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
+  if (failed > 0) process.exit(1);
+}
+
+main();

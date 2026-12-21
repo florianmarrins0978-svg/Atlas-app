@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { bilansComptables, dossiersComptables, verdictsComptable } from "../db/schema";
-import { arretQuiRange, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { bilansComptables, dossiersComptables, mouvementsBancaires, verdictsComptable } from "../db/schema";
+import { arretQuiRange, fenetreDuDossierEnCours, fenetreDuDossierRange, ligneFigee, type Arret, type FenetreDuDossier, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
 
@@ -61,6 +61,31 @@ export async function verdictDeLEntree(tx: DbOrTx, dossierId: string, e: EntreeV
     .from(verdictsComptable)
     .where(and(eq(verdictsComptable.dossierId, dossierId), verdictVisant(e)));
   return v?.verdict ?? null;
+}
+
+/**
+ * La ligne de la banque d'un virement reçu, retrouvée par sa clé (celle que
+ * `virementDeLaLigne` lui donne). Un virement de l'accueil dont la ligne n'est
+ * pas (encore) au relevé n'en a aucune.
+ */
+export async function ligneDuVirement(tx: DbOrTx, cle: string): Promise<{ id: string; jour: string; createdAt: Date } | null> {
+  const [m] = await tx
+    .select({ id: mouvementsBancaires.id, jour: mouvementsBancaires.jour, createdAt: mouvementsBancaires.createdAt })
+    .from(mouvementsBancaires)
+    .where(eq(mouvementsBancaires.cle, cle));
+  return m ?? null;
+}
+
+export const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
+
+/**
+ * `ligneFigee`, lue en base, là où passe chaque geste sur une ligne de banque
+ * (une pièce, une catégorie, un « oui ») : le dossier arrêté qui l'a reçue, et
+ * le verdict qu'y a posé son comptable.
+ */
+export async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt: Date }): Promise<boolean> {
+  const dossierId = await dossierQuiRange(tx, ligne.jour, ligne.createdAt);
+  return ligneFigee(dossierId !== null, dossierId === null ? null : await verdictDeLEntree(tx, dossierId, { mouvementId: ligne.id }));
 }
 
 /** Un dossier rangé tel qu'il a été arrêté (`fenetreDuDossierRange`) : relu, il garde ses lignes. */

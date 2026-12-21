@@ -83,7 +83,7 @@ const achat = (l: Partial<LigneComptable>): LigneComptable => ({
 });
 
 const fec = (lignes: LigneComptable[]): EcritureFec[] =>
-  ecrituresDuDossier({ du: "2026-12-01", au: "2026-12-31", exigibilite: "encaissements", franchise: false, comptes: COMPTES, ventes: [], lignes, reglements: [] });
+  ecrituresDuDossier({ du: "2026-12-01", au: "2026-12-31", exigibilite: "encaissements", franchise: false, comptes: COMPTES, ventes: [], lignes, reglements: [], corrections: [] });
 
 const solde = (e: readonly EcritureFec[], compte: string) => e.filter((x) => x.compte === compte).reduce((s, x) => s + x.debit - x.credit, 0);
 
