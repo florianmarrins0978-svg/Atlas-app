@@ -17,6 +17,7 @@ import { citeLaFranchise } from "@/lib/franchise-tva";
 import { VOIES } from "@/lib/import-pieces";
 import { moyenAccepteLu } from "@/lib/modalites-paiement";
 import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
+import { enCapitale } from "@/lib/capitale";
 
 /**
  * Lire l'ALLURE d'un devis photographié — pour que ses futurs documents lui
@@ -446,7 +447,7 @@ export async function reprendreAllureLue(
   const phrase = reserves.join(", ");
   return {
     repris,
-    reserve: phrase === "" ? null : `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`,
+    reserve: phrase === "" ? null : `${enCapitale(phrase)}.`,
     allure: allureRelue,
   };
 }
