@@ -60,11 +60,16 @@ export function tvaDeLaFacture(f: { ht: number | null; ttc: number | null }): nu
  * HT nul, ou au-dessus du TTC) : sans TVA sûre, elle ne compte pas. Elle reste
  * alors sur la fiche, et une ligne de banque la paie comme avant.
  *
+ * **Une facture sans TVA (HT égal au TTC) n'entre pas non plus** : autoliquidée
+ * (la sous-traitance du bâtiment) ou d'un fournisseur en franchise, ses deux
+ * totaux ne le disent pas, et l'achat né d'elle passerait pour l'un sans
+ * l'être. Il la note dans Ma TVA, où l'autoliquidation se choisit.
+ *
  * **Sa nature vient de la fiche** : un fournisseur vend du matériel, ses
  * matériaux et plants (601), et sa TVA compte au dossier comme dans Ma TVA ;
  * « Autre » l'enverrait au 471 d'attente, sans sa TVA. Un partenaire vend sa
- * main d'œuvre, sous-traitance souvent autoliquidée : « Autre », que sa
- * comptable range. Dans les deux cas la catégorie se change d'un appui.
+ * main d'œuvre : « Autre », que sa comptable range. Dans les deux cas la
+ * catégorie se change d'un appui.
  */
 export function achatDeLaFacture(
   totaux: { totalHt: string | null; totalTtc: string | null },
@@ -73,7 +78,7 @@ export function achatDeLaFacture(
   const ht = totaux.totalHt === null ? null : enCentimes(totaux.totalHt);
   const ttc = totaux.totalTtc === null ? null : enCentimes(totaux.totalTtc);
   const tva = tvaDeLaFacture({ ht, ttc });
-  if (tva === null || ttc === null || ht === null || ht <= 0 || tva < 0) return null;
+  if (tva === null || ttc === null || ht === null || ht <= 0 || tva <= 0) return null;
   return { totalTtc: ttc / 100, tvaTicket: tva / 100, nature: rubrique === "fournisseur" ? "materiel" : "autre" };
 }
 

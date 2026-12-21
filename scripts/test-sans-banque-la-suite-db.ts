@@ -388,6 +388,13 @@ async function main() {
     const a = (await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).find((x) => x.fournisseur === "Élagage Martin");
     assert.deepEqual([a?.nature, a?.tvaDeductible, a?.facture], ["autre", "100.00", true]);
   });
+  await test("une facture sans TVA (HT égal au TTC) n'entre pas d'office : autoliquidée ou en franchise, rien ne le dit", async () => {
+    lu = { total_ht: "800.00", total_ttc: "800.00" };
+    const sousTraitant = await creerSociete(ctxF, "partenaire", "Terrassement Roux");
+    const terrassement = await deposer(sousTraitant.id, "Terrassement");
+    assert.ok(!(await listerAchatsTva(ctxF, "2000-01-01", "2100-12-31")).some((x) => x.fournisseur === "Terrassement Roux"), "elle est entrée avec une TVA de zéro, sans son autoliquidation");
+    assert.ok((await facturesRecuesLibres(ctxF)).some((f) => f.id === terrassement), "sans achat, elle doit se joindre comme avant");
+  });
   _reinitialiserFabriqueLLM(null);
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
