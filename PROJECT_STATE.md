@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE PIÈCE IMPORTÉE PAR ERREUR SE SUPPRIME (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
+
+Sa question : *« Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer »*, puis *« met le même bouton supprimer qui existe déjà dans les clients »*. Sur la feuille d'une facture ou d'un devis importés, « Supprimer cette facture » ou « Supprimer ce devis », au dessin de « Supprimer ce client » (`BoutonSupprimer`), puis la même feuille de confirmation ; le patron seul, une pièce rangée seule. `ARCHITECTURE.md` §740, `docs/lot-supprimer-une-piece-importee.md`. Ouvert, à lui : retirer une pièce à l'import avant de ranger, changer un nom lu, retirer la fiche que la pièce avait créée (`TODO.md`, point 9 du fond).
+
 ## LES PHOTOS IMPORTÉES COUCHÉES SE REDRESSENT (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE QUE LES DEUX LOTS DU 16, PAS DE BATTERIE SANS SON FEU VERT
 
 Sa demande : *« Code le redressement et fait la planche pas de batterie »*. Une facture importée en photo depuis octobre, rangée couchée dans son PDF, se réécrit debout une fois, à l'ouverture de l'accueil ; la photo ressort octet pour octet, un PDF importé tel quel n'est jamais recomposé. Migration 0243, expand seul. Le geste « Tourner », pour la photo couchée sans étiquette, est dessiné sur `main` (planche « Tourner une pièce »), pas codé. `ARCHITECTURE.md` §739, `docs/lot-redresser-les-pieces-couchees.md`.

@@ -113,7 +113,7 @@
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li><strong>Regardé à l'écran le 21 décembre</strong>, sur un serveur de développement et un PDF importé au nom d'une autre entreprise : la feuille de la facture porte « Supprimer cette facture » en rouge, sous Ouvrir et Partager, au-dessus d'« Annuler » ; la feuille qui confirme dit « Suppression définitive », « Facture n° FX… », la phrase, « Supprimer », « Annuler » ; après, la fiche dit « Aucune facture émise », et « Supprimer ce client » est inchangé en bas. Le « 1 Issue » du mode développement est la politique de sécurité qui refuse <code>eval</code> à React, présent dès l'accueil, sans rapport.</li>
+<li><strong>Regardé à l'écran le 21 décembre</strong>, sur un serveur de développement (<code>npm run dev</code>), par deux scripts jetables du carnet de la session : <code>npm run voir</code> ouvre une adresse, pas une feuille qui s'ouvre au doigt. Un PDF importé au nom d'une autre entreprise : la feuille de la facture porte « Supprimer cette facture » en rouge, sous Ouvrir et Partager, au-dessus d'« Annuler » ; la feuille qui confirme dit « Suppression définitive », « Facture n° FX… », la phrase, « Supprimer », « Annuler » ; après, la fiche dit « Aucune facture émise », et « Supprimer ce client » est inchangé en bas. Une ligne de tableau : « Supprimer cette facture » entre la phrase « Pas de PDF » et « Fermer », la même feuille qui confirme, et « Annuler » laisse la ligne. La feuille de la liste des clients (appui long, « Supprimer ») : inchangée, sa prévention et sa case de sauvegarde. Le « 1 Issue » du mode développement est la politique de sécurité qui refuse <code>eval</code> à React, présent dès l'accueil (lu dans la console du navigateur), sans rapport.</li>
 <li><strong>La ligne d'un tableau</strong> (sans PDF) a le même bouton, avant « Fermer ».</li>
 <li><strong>La feuille des gestes se ferme quand celle qui confirme s'ouvre</strong> : deux feuilles l'une sur l'autre cacheraient ce qui part.</li>
 <li><strong>Sa question « On peut la changer en modifiant le nom au moment de l'import ? »</strong> : non, vérifié dans le code. À l'import, seul un nom illisible se tape (<code>src/app/clients/importer/ImporterTableau.tsx</code>, <code>data-atlas="nom-ligne"</code>) ; un nom lu par l'IA ne se modifie pas. Le chemin pour une pièce rangée chez le mauvais client : la supprimer, puis la réimporter depuis la fiche du bon client (« Importer devis / facture » range tout chez lui). Une fiche créée à tort par la pièce part avec « Supprimer ce client ».</li>
@@ -125,7 +125,8 @@
 <li><strong>La feuille garde son nom</strong> (<code>FeuilleSuppressionClients</code>) : la renommer touchait trois écrans et le mode d'emploi pour un mot ; son en-tête dit qu'une pièce passe aussi par elle.</li>
 <li><strong>« ne compte plus dans Mon année » plutôt que « part de Mon année »</strong> : une facture importée dont le HT n'est pas encore lu n'y compte pas (vu au premier passage de la suite base, rouge) ; la phrase reste vraie dans les deux cas.</li>
 <li><strong>Le libellé dit la nature</strong> (« cette facture », « ce devis ») plutôt que « cette pièce » : c'est le mot de sa question. La fiche ne montre d'une pièce importée que ses devis et ses factures (<code>src/server/repositories/fiche-client.ts:300-301</code>), il n'y a pas de troisième cas.</li>
-<li><strong>Une pièce encore à ranger ne se supprime pas ici</strong> : elle n'est sur aucune fiche, et son envoi la tient (« Annuler », l'import).</li>
+<li><strong>Une pièce encore à ranger ne se supprime pas ici</strong> : elle n'est sur aucune fiche, et son envoi la tient (« Annuler », l'import). La retirer depuis l'écran d'import est un geste neuf de cet écran, qu'il n'a pas demandé : posé en question (revue, point 1).</li>
+<li><strong>La fiche que la pièce avait créée reste</strong>, vide : la retirer d'office supprimerait un client sans son geste (<code>CLAUDE.md</code> §4). « Supprimer ce client » est juste dessous ; posé en question (revue, point 3).</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -141,13 +142,13 @@
 </tr></thead><tbody>
 <tr>
 <td>fichiers de ce lot</td>
-<td><code>git status --short | wc -l</code></td>
-<td>21, dont 10 dans <code>src/</code> (un neuf, <code>BoutonSupprimer.tsx</code>)</td>
+<td><code>git diff --name-only ce4c01fb1 HEAD | wc -l</code> (le parent du lot)</td>
+<td>26, dont 10 dans <code>src/</code> (un neuf, <code>BoutonSupprimer.tsx</code>)</td>
 </tr>
 <tr>
 <td>emplois des noms neufs dans <code>src/</code></td>
 <td><code>git grep -n -e supprimerPieceImportee -e suppressionDeLaPiece -e BoutonSupprimer -- src</code></td>
-<td>20 lignes dans 7 fichiers</td>
+<td>21 lignes dans 8 fichiers (le mode d'emploi compris)</td>
 </tr>
 <tr>
 <td>feuilles de suppression montées</td>
@@ -209,8 +210,8 @@
 <tr>
 <td><code>supprimerPieceImportee</code></td>
 <td><code>git grep -n 'delete(piecesImportees)' -- src</code> : celle du client met aussi les clés en file (<code>donnees-client.ts:652-664</code>)</td>
-<td><code>git grep -n 'supprimerPieceImportee(' -- src</code> : l'action seule (<code>importer/actions.ts:131</code>) ; la ligne partie, les 7 lecteurs de la table ne la voient plus</td>
-<td><code>test-pieces-importees-db.ts</code> sous <code>atlas_app</code> : 28 cas verts ; la fiche et Mon année relus après</td>
+<td><code>git grep -n 'supprimerPieceImportee(' -- src</code> : l'action seule (<code>importer/actions.ts:131</code>) ; la ligne partie, les 7 lecteurs de la table ne la voient plus, aucun n'en garde de copie</td>
+<td><code>test-pieces-importees-db.ts</code> sous <code>atlas_app</code> : 28 cas verts ; la fiche, Mon année et le plafond de la franchise relus après (la franchise ajoutée sur la revue, point 6) ; l'hivernage ne lit que les rangées d'un client (<code>hivernage.ts:65-73</code>), l'export lit la table au moment de l'export (<code>export-entreprise.ts:522</code>) : pas rejoués</td>
 </tr>
 <tr>
 <td><code>suppressionDeLaPiece</code> (fin de <code>documents-du-client.ts</code>)</td>
@@ -229,11 +230,77 @@
 <p><strong>Rouges d'abord, chacun vu</strong> : <code>test-documents-du-client.ts</code> sans la condition du patron, puis sans celle de la pièce importée ; <code>test-pieces-importees-db.ts</code> sans le filtre <code>rangee</code>, sans la file de purge, et avec la file pour une pièce sans fichier ; <code>test-importer-pieces-e2e.ts</code> sans <code>declarerLEcriture</code> (la fiche ne se redessinait pas). Chaque fichier remis à l'identique (<code>cmp</code>).</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>À remplir après la revue.</p>
+<p>Le skill <code>revue-des-oublis</code>, sur le commit <code>513b3a9a0</code> : onze trouvailles, toutes vraies à la relecture.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td><code>pieces-importees.ts:771</code>, <code>ImporterTableau.tsx:356</code>, <code>mon-annee.ts:118</code></td>
+<td>une facture repérée à l'import, avant de ranger, ne se retire pas : il faut la ranger pour la supprimer</td>
+<td><strong>vrai</strong> (lu <code>src/server/repositories/pieces-importees.ts:771</code>, le filtre <code>rangee</code>). Retirer une pièce de l'écran d'import est un geste neuf qu'il n'a pas demandé : <strong>posé en question</strong> (<code>TODO.md</code>, point 9 du fond, et plus bas)</td>
+</tr>
+<tr>
+<td><code>ImporterTableau.tsx:356</code>, <code>TODO.md:482</code></td>
+<td>sa question sur le nom à l'import n'est tenue par aucun code, et <code>TODO.md</code> ne la lui laisse pas</td>
+<td><strong>vrai</strong> : la réponse est « non » et le chemin (supprimer, réimporter depuis la bonne fiche), dits plus haut ; <strong>posé en question</strong> dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td><code>pieces-importees.ts:392</code>, <code>:624-631</code></td>
+<td>la fiche créée par le rangement reste, vide, après la suppression de sa seule pièce ; « Annuler » la retire</td>
+<td><strong>vrai</strong> (lu <code>src/server/repositories/pieces-importees.ts:624-631</code>). Pas codé : supprimer un client sans son geste (<code>CLAUDE.md</code> §4) ; « Supprimer ce client » est sous le dossier vide (regardé). <strong>Posé en question</strong> dans <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>les inventaires, <code>npm run voir</code></td>
+<td>aucune ligne ne dit l'écran regardé, ni la feuille du tableau, ni celle de la liste</td>
+<td><strong>vrai</strong> pour le document : l'écran de la pièce avait été regardé, pas écrit. <strong>Écrit</strong> plus haut ; la feuille du tableau et celle de la liste regardées ensuite (<code>npm run dev</code>, puis un script jetable qui importe, ouvre la feuille, appuie, et lit <code>[data-atlas="confirmer-suppression"]</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n '§740' PROJECT_STATE.md HANDOVER.md</code></td>
+<td>aucune entrée de ce lot dans <code>PROJECT_STATE.md</code></td>
+<td><strong>ajoutée</strong>, en tête de <code>PROJECT_STATE.md</code></td>
+</tr>
+<tr>
+<td><code>git grep -ln 'piecesImportees' -- src/server</code></td>
+<td>5 lecteurs sur 7 non rejoués ; le plafond de la franchise change à chaque facture supprimée</td>
+<td><strong>vrai</strong> pour la franchise (lu <code>src/server/repositories/franchise-plafond.ts:51-63</code>, aucun filtre de statut) : <strong>essai ajouté</strong>, vert, dans <code>test-pieces-importees-db.ts</code> ; l'hivernage et l'export : raison dans le tableau plus haut</td>
+</tr>
+<tr>
+<td><code>git grep -n -e supprimerPieceImportee … -- src | wc -l</code></td>
+<td>21 lignes dans 8 fichiers, pas 20 dans 7</td>
+<td><strong>corrigé</strong> (le mode d'emploi, <code>src/lib/fiches-mode-emploi/paysage.ts:868</code>)</td>
+</tr>
+<tr>
+<td><code>git status --short | wc -l</code></td>
+<td>la commande ne se rejoue plus une fois le lot commité</td>
+<td><strong>remplacée</strong> par <code>git diff --name-only ce4c01fb1 HEAD | wc -l</code></td>
+</tr>
+<tr>
+<td><code>git grep -l 'FeuilleSuppressionClients' -- src scripts</code></td>
+<td>§740 disait « trois fichiers et le mode d'emploi », la commande en rend 7</td>
+<td><strong>corrigé</strong> dans <code>ARCHITECTURE.md</code> §740, avec la commande</td>
+</tr>
+<tr>
+<td><code>grep -c "importée par erreur" docs/assistant-questions-reponses.md</code></td>
+<td>la liste engendrée des questions de l'assistant n'a pas les deux questions neuves</td>
+<td><strong>réengendrée</strong> (<code>npx tsx scripts/engendrer-questions-reponses.ts</code> : 574 questions ; elle prend aussi celles des lots du 19 et du 20 qui manquaient), et sa page (<code>node scripts/md-en-page.mjs docs/assistant-questions-reponses.md</code>)</td>
+</tr>
+<tr>
+<td><code>src/components/atlas/FeuilleSuppressionClients.tsx:7</code>, <code>:14-15</code>, <code>:54</code></td>
+<td>l'en-tête et le <code>titre</code> ne parlaient que de clients</td>
+<td><strong>corrigés</strong>, relus par <code>sed -n 6,32p src/components/atlas/FeuilleSuppressionClients.tsx</code> : le troisième montage et le titre d'une pièce y sont nommés</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le rendu des feuilles ; les suites ; <code>npm run niveau</code> calculé sur toute la branche, sans <code>/clients/[id]</code></td>
+<td>le rendu : <strong>regardé</strong> (plus haut) ; les suites : jouées (plus haut) ; le niveau : vrai, <code>npm run niveau</code> rend « Niveau requis : 3 » pour la branche entière, qui attend la batterie</td>
+</tr>
+</tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>trouvé par la revue : 0</li>
+<li>trouvé par la revue : 11</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -245,6 +312,14 @@
 <tr>
 <td>La batterie des lots de la branche</td>
 <td>lui, son feu vert</td>
+</tr>
+<tr>
+<td>Retirer une pièce sur l'écran d'import, avant de ranger (une facture d'une autre entreprise repérée là)</td>
+<td>lui : un geste neuf, à dessiner</td>
+</tr>
+<tr>
+<td>La fiche qu'une pièce supprimée avait créée reste, vide</td>
+<td>lui : la retirer d'office, ou garder « Supprimer ce client » juste dessous</td>
 </tr>
 <tr>
 <td>Une adresse ou un téléphone qu'une pièce supprimée avait écrits dans une case vide de sa fiche restent (<code>casesCompletees</code> est tenu par client, pas par pièce)</td>

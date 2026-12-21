@@ -43429,8 +43429,9 @@ mauvais client, le chemin est : la supprimer, puis la réimporter depuis la
 fiche du bon client (« Importer devis / facture » range tout chez lui).
 
 **Écarté.** Un second dessin du bouton rouge (sa demande est « le même ») ;
-renommer `FeuilleSuppressionClients` : trois fichiers et le mode d'emploi la
-nomment, pour un seul mot. Deux feuilles ouvertes l'une sur l'autre.
+renommer `FeuilleSuppressionClients` : sept fichiers la nomment
+(`git grep -l 'FeuilleSuppressionClients' -- src scripts`), dont deux fiches du
+mode d'emploi et `test-boutons-pleins.ts`, pour un seul mot. Deux feuilles ouvertes l'une sur l'autre.
 
 **Ce qui le tient.** `test-documents-du-client.ts` : la facture et le devis
 importés se suppriment, un employé non, ce que Cause a émis jamais (rouge en

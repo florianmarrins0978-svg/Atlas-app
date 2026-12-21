@@ -4,7 +4,8 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 
 /**
- * LA FEUILLE QUI CONFIRME LA SUPPRESSION D'UN OU DE PLUSIEURS CLIENTS.
+ * LA FEUILLE QUI CONFIRME LA SUPPRESSION D'UN OU DE PLUSIEURS CLIENTS, ET
+ * CELLE D'UNE PIÈCE IMPORTÉE (plus bas).
  *
  * **Une seule feuille pour les deux gestes — 23 octobre 2026.** Sa demande :
  * *« supprimer plusieurs clients à la fois en cochant, avec la même mention de
@@ -12,7 +13,8 @@ import { colors, font, surPlein } from "@/lib/design-tokens";
  * Deux copies de la prévention finiraient par diverger, et c'est la garde la
  * plus grave de l'application qui perdrait une phrase sans que personne le voie
  * (`CLAUDE.md` §3). Le bas de la fiche (`SupprimerCeClient`) et la liste
- * (`ListeClients`) la montent toutes deux ; seul le pluriel change.
+ * (`ListeClients`) la montent toutes deux ; seul le pluriel change. La feuille
+ * d'une pièce (`PieceDuDossier`) est le troisième montage.
  *
  * ─── LA PRÉVENTION NE PARLE QUE SI ELLE A QUELQUE CHOSE À DIRE ──────────────
  *
@@ -51,7 +53,7 @@ export default function FeuilleSuppressionClients({
   fermer,
 }: {
   ouverte: boolean;
-  /** Le nom du client, ou « 3 clients ». */
+  /** Le nom du client, « 3 clients », ou la pièce : « Facture n° F2025-0148 ». */
   titre: string;
   /** Les noms visés, quand il y en a plusieurs : on relit qui part avant d'appuyer. */
   noms: string[] | null;

@@ -20,6 +20,7 @@ import {
   supprimerPieceImportee,
 } from "../src/server/repositories/pieces-importees";
 import { donneesMonAnnee } from "../src/server/repositories/mon-annee";
+import { compteDeLaFranchise } from "../src/server/repositories/franchise-plafond";
 import { clientsQuOnPeutReconnaitre } from "../src/server/repositories/clients";
 import { envoiAReprendre, lignesDesPdf } from "../src/lib/import-pieces";
 import { lignesDeLaPiece } from "../src/lib/documents-du-client";
@@ -465,7 +466,7 @@ async function main() {
     assert.ok(apres[cassee.id].verifie, "la photo cassée n'est pas notée : elle se relirait à chaque visite");
   });
 
-  await essai("une pièce rangée se supprime seule : sa fiche et Mon année la perdent, son fichier part en file, elle se réimporte", async () => {
+  await essai("une pièce rangée se supprime seule : sa fiche, Mon année et la franchise la perdent, son fichier part en file, elle se réimporte", async () => {
     // Sa demande du 21 décembre 2026 : *« Si jamais il importe une facture qui
     // n'est pas la facture de son entreprise, il s'est trompé, il peut pas la
     // supprimer »*. Avant, seule la fiche entière partait avec ses pièces.
@@ -485,6 +486,8 @@ async function main() {
     const EN_2025 = new Date("2025-06-15T12:00:00Z");
     const auDouzeMars = async () => (await donneesMonAnnee(ctx, EN_2025)).pieces.filter((p) => p.jour === "2025-03-12").length;
     assert.equal(await auDouzeMars(), 1, "la facture importée ne compte pas dans Mon année : l'essai ne prouverait pas qu'elle en part");
+    const importeesALaFranchise = async () => (await compteDeLaFranchise(ctx, EN_2025)).compte.importees.nombre;
+    assert.equal(await importeesALaFranchise(), 1, "la facture importée ne compte pas au plafond de la franchise : l'essai ne prouverait pas qu'elle en part");
 
     assert.equal(await supprimerPieceImportee(autre, id), false, "une autre entreprise supprime une pièce de la sienne");
     assert.equal(await supprimerPieceImportee(ctx, tilleuls.id), false, "une pièce encore à ranger est partie, son envoi la tenait");
@@ -494,6 +497,7 @@ async function main() {
 
     assert.deepEqual((await chargerFicheClient(ctx, martins.id))!.pieces.factures, [], "la facture est restée sur la fiche");
     assert.equal(await auDouzeMars(), 0, "la facture supprimée compte encore dans Mon année");
+    assert.equal(await importeesALaFranchise(), 0, "la facture supprimée compte encore au plafond de la franchise");
     const enFile = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
       tx.select().from(fichiersAPurger).where(eq(fichiersAPurger.storageKey, avant.cle!))
     );
