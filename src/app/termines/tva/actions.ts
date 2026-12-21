@@ -7,7 +7,7 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, lireLeMoyenDeLAchat, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
@@ -113,6 +113,10 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   if (saisie !== "scan" && saisie !== "main") {
     return { ok: false, raison: "Origine de saisie inconnue." };
   }
+  // « Payé par » (son choix du 21 décembre 2026) : sans banque, c'est lui seul
+  // qui dit au dossier comment l'achat a été payé.
+  const moyen = lireLeMoyenDeLAchat(formData.get("moyen"));
+  if (!moyen.ok) return { ok: false, raison: moyen.raison };
 
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "enregistrer un achat");
@@ -178,6 +182,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
     lignesImprimees: lignes,
     saisie,
     autoliquidation,
+    moyenPaiement: moyen.moyen,
   });
   if (!ligne) return { ok: false, raison: "L'achat n'a pas pu être enregistré." };
   // **Pris pour une ligne, il la justifie, par le geste du patron** : le Check
@@ -228,15 +233,15 @@ export async function completerRepasAction(id: string, formData: FormData): Prom
   return { ok: true, id: ligne.id };
 }
 
-export async function supprimerAchatAction(id: string): Promise<{ ok: boolean }> {
+export async function supprimerAchatAction(id: string): Promise<{ ok: true } | { ok: false; raison: string }> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "supprimer un achat");
-  const ligne = await supprimerAchatTva(ctx, id);
-  // `undefined` = la RLS a filtré, ou la ligne était déjà retirée. Dans les
-  // deux cas l'écran doit remettre la ligne plutôt que la faire disparaître à
+  // Refusé : la RLS a filtré, la ligne était déjà retirée, ou un dossier
+  // arrêté la porte. L'écran remet la ligne plutôt que la faire disparaître à
   // tort (`ARCHITECTURE.md` §48).
-  if (ligne) declarerLEcriture();
-  return { ok: Boolean(ligne) };
+  const r = await supprimerAchatTva(ctx, id);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 export type ResultatTicket =

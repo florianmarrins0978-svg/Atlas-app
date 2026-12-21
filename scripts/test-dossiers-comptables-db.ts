@@ -283,7 +283,7 @@ async function main() {
     assert.equal(r.ok, false);
     assert.equal(
       (r as { raison: string }).raison.replace(/\s/g, " "),
-      "La caisse passerait sous zéro le 05/03/2026 : il manque 300,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement."
+      "La caisse passerait sous zéro le 05/03/2026 : il manque 300,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt ou l'achat qui la vide."
     );
     assert.equal((await listerDossiers(caisse)).length, 0, "rien ne doit avoir été rangé");
     assert.equal((await poserMotif(caisse, depot!.id, "entre_comptes")).ok, true);

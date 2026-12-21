@@ -4,6 +4,7 @@ import type { DbOrTx } from "../db/client";
 import { bilansComptables, dossiersComptables, mouvementsBancaires } from "../db/schema";
 import { arretQuiRange, dansLeDossier, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
+import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — les dossiers arrêtés et les bilans (migration
@@ -12,8 +13,17 @@ import type { Ctx } from "./context";
  */
 
 /** Les dossiers arrêtés : leurs jours et l'instant de leur arrêt. C'est d'eux que se déduit ce que chaque dossier contient. */
-async function lireLesArrets(tx: DbOrTx): Promise<Arret[]> {
-  return tx.select({ du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe }).from(dossiersComptables);
+export async function lireLesArrets(tx: DbOrTx): Promise<ArretDesAchats[]> {
+  const arrets = await tx
+    .select({ du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe, parLaPiece: dossiersComptables.achatsParLaPiece })
+    .from(dossiersComptables);
+  // NULL : rangé sous la règle d'avant, où un ticket n'entrait que par sa ligne (migration 0244).
+  return arrets.map((a) => ({ ...a, parLaPiece: a.parLaPiece === true }));
+}
+
+/** Les dossiers arrêtés, et la règle sous laquelle chacun a écrit ses achats. */
+export async function arretsDesAchats(ctx: Ctx): Promise<ArretDesAchats[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesArrets(tx));
 }
 
 /**
@@ -111,7 +121,8 @@ export async function rangerDossier(
     return await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
       const [r] = await tx
         .insert(dossiersComptables)
-        .values({ ...d, entrepriseId: ctx.entrepriseId, arretePar: ctx.utilisateurId })
+        // Composé par `composerLeDossier`, qui écrit chaque achat par sa pièce.
+        .values({ ...d, entrepriseId: ctx.entrepriseId, arretePar: ctx.utilisateurId, achatsParLaPiece: true })
         .returning({ id: dossiersComptables.id });
       return { ok: true as const, id: r.id };
     });

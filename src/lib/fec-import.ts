@@ -239,6 +239,18 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       }
       continue;
     }
+    // **Une ligne qui paie un ticket écrit dans un autre dossier** : l'achat y
+    // est, avec son autoliquidation ; elle solde le fournisseur, ou rien si
+    // « Payé par » l'a déjà fait sortir de la banque (`ecritureDeLaLigne`).
+    if (l.piecePayee) {
+      if (!l.piecePayee.dejaEcrit) {
+        ecrire("BQ", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [
+          { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", debit: l.ttc },
+          { compte: C.banque, credit: l.ttc },
+        ]);
+      }
+      continue;
+    }
     // **L'autoliquidation d'un sous-traitant**, au jour du paiement (rescrit
     // BOI-RES-TVA-000269, 8.4) : la TVA due au 4452, déduite au 44566 ; en
     // franchise, elle ne se déduit pas et pèse sur la charge même.
@@ -254,15 +266,20 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     ];
     if (l.achat) {
       // La facture du fournisseur au journal des achats, datée de la pièce ;
-      // son paiement en banque ; les deux lettrés ensemble.
-      const lettre = lettreDe(lettres++);
-      const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", lettre, dateLettre: l.jour };
+      // son paiement en banque, ou d'après « Payé par » pour un achat sans sa
+      // ligne ; les deux lettrés ensemble. Un achat que rien ne paie encore
+      // reste ouvert au 401 : le lettrer mentirait.
+      const paiement = l.sansLigne ? l.sansLigne.paiement : "banque";
+      const lettre = paiement ? lettreDe(lettres++) : undefined;
+      const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", lettre, dateLettre: lettre ? l.jour : undefined };
       const jourDeLaPiece = l.pieceDate ?? l.jour;
       ecrire("HA", jourDeLaPiece, l.ref, jourDeLaPiece, l.tiers ? `Facture ${l.tiers}` : lib, [...charge, { ...fournisseur, credit: l.ttc }]);
-      ecrire("BQ", l.jour, l.ref, l.jour, lib, [
-        { ...fournisseur, debit: l.ttc },
-        { compte: C.banque, credit: l.ttc },
-      ]);
+      if (paiement) {
+        ecrire(paiement === "caisse" ? "CA" : "BQ", l.jour, l.ref, l.jour, lib, [
+          { ...fournisseur, debit: l.ttc },
+          { compte: C[paiement], credit: l.ttc },
+        ]);
+      }
     } else {
       ecrire("BQ", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [...charge, { compte: C.banque, credit: l.ttc }]);
     }

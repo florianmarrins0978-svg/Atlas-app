@@ -15,7 +15,7 @@ import type { Feuille } from "../src/lib/xlsx";
 // ═══════════════════════════════════════════════════════════════════════════
 // CE QUE LES SIMULATIONS DU DOSSIER PARTAGENT : les gestes du patron, et la
 // relecture des trois fichiers (`test-dossier-simule-db.ts`,
-// `test-dossier-deux-mois-db.ts`).
+// `test-dossier-deux-mois-db.ts`, `test-dossier-sans-banque-db.ts`).
 //
 // Les gestes passent par les portes qu'il emprunte (`CLAUDE.md` §5 quater),
 // jamais par une donnée posée à la main. La relecture ne reprend aucune règle

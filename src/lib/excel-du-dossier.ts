@@ -80,7 +80,9 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
-  const A = sortiesDansLOrdre(e.lignes);
+  // Une ligne qui paie un ticket d'un autre dossier n'est pas un achat : elle
+  // est à l'onglet Banque, au compte du fournisseur.
+  const A = sortiesDansLOrdre(e.lignes).filter((l) => !l.piecePayee);
   const achats: Feuille = {
     nom: "Achats",
     largeurs: [10, 11, 22, 26, 9, 11, 10, 11, 13, 11, 38, 30, 9],
@@ -118,7 +120,8 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
-  const B = e.lignes;
+  // Un achat entré par sa seule pièce n'a pas de ligne de banque.
+  const B = e.lignes.filter((l) => !l.sansLigne);
   const banque: Feuille = {
     nom: "Banque",
     largeurs: [11, 40, 12, 12, 14, 26, 9],
@@ -131,7 +134,8 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         l.sens === "entree" ? N(l.ttc) : ({ t: "vide" } as Cellule),
         T(l.ref),
         T(l.cle === "clients" ? "Paiement de client" : nomCategorie(l.cle)),
-        T(l.cle === "clients" ? compteQueLaLigneCredite(l, e.comptes) : l.compte),
+        // Payé d'après « Payé par » dans un dossier d'avant, elle n'écrit rien : aucun compte.
+        T(l.cle === "clients" ? compteQueLaLigneCredite(l, e.comptes) : l.piecePayee?.dejaEcrit ? "" : l.compte),
       ]),
       [
         T("Total", true),

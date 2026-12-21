@@ -1,4 +1,5 @@
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { CompteDuPaiement } from "./achats-par-la-piece";
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
 import { partsDesReglements } from "./exigibilite-tva";
@@ -324,7 +325,7 @@ export function jourOuLaCaisseManque(avant: number, mouvements: readonly { jour:
 /** La phrase qui refuse un dossier dont la caisse passerait sous zéro : le jour, ce qui manque, et quoi faire. */
 export function refusDeLaCaisse(m: { jour: string; manque: number } | null): string | null {
   if (!m) return null;
-  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement.`;
+  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt ou l'achat qui la vide.`;
 }
 
 /** Une rangée du registre : une facture, ou un avoir qui la corrige (en négatif). */
@@ -462,4 +463,15 @@ export type LigneComptable = {
   justificatif: Justificatif;
   /** Les mots du justificatif, pour l'onglet Achats : « Facture 2026-418 », « Par sa nature : un loyer ». */
   pieceEnMots: string;
+  /**
+   * Un achat qui entre par sa seule pièce, sans ligne de banque dans ce
+   * dossier (sa règle du 20 décembre 2026, `achats-par-la-piece.ts`) : son
+   * paiement sort du compte que dit « Payé par », ou de nulle part encore.
+   */
+  sansLigne?: { paiement: CompteDuPaiement | null };
+  /**
+   * Une ligne de banque qui paie un ticket écrit dans un autre dossier : elle
+   * solde le fournisseur, ou n'écrit rien si « Payé par » l'a déjà fait.
+   */
+  piecePayee?: { dejaEcrit: boolean };
 };

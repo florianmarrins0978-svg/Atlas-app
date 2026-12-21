@@ -2,8 +2,13 @@ import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { achatsTva, entreprises } from "../db/schema";
+import { achatsTva, entreprises, mouvementsBancaires } from "../db/schema";
+import { ticketRange } from "@/lib/achats-par-la-piece";
+import { fenetreDuDossierRange } from "@/lib/pour-mon-comptable";
+import { lireLesArrets } from "./dossiers-comptables";
+import { aPlacer, ticketDeLaLigne } from "./pour-mon-comptable";
 import type { Ctx } from "./context";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
 import {
   achatAutoliquide,
   nomDeFournisseur,
@@ -180,6 +185,8 @@ export async function creerAchatTva(
     saisie: SaisieAchat;
     /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
     autoliquidation?: TauxAutoliquidation | null;
+    /** « Payé par » (migration 0243) ; absent : non dit. */
+    moyenPaiement?: MoyenPropose | null;
   }
 ) {
   // Une précision qui ne concerne pas cette nature ne s'enregistre pas : un
@@ -239,6 +246,7 @@ export async function creerAchatTva(
         photoNetteCle: data.photoNetteCle ?? null,
         lignesImprimees: data.lignesImprimees ?? null,
         saisie: data.saisie,
+        moyenPaiement: data.moyenPaiement ?? null,
         createdBy: ctx.utilisateurId,
       })
       .returning();
@@ -249,19 +257,29 @@ export async function creerAchatTva(
 /**
  * Retrait réversible — la ligne reste, marquée.
  *
- * Rend `undefined` quand rien n'a bougé : c'est ce que voit une autre
- * entreprise qui tenterait le geste, la RLS filtrant sans lever d'exception.
- * L'écran doit pouvoir remettre la ligne plutôt que la faire disparaître à
- * tort (`ARCHITECTURE.md` §48).
+ * Refusé quand rien n'a bougé : c'est ce que voit une autre entreprise qui
+ * tenterait le geste, la RLS filtrant sans lever d'exception. L'écran doit
+ * pouvoir remettre la ligne plutôt que la faire disparaître à tort
+ * (`ARCHITECTURE.md` §48).
+ *
+ * **Un ticket rangé dans un dossier arrêté ne s'efface plus** : le FEC de son
+ * comptable le porte, par lui-même ou par sa ligne (`ticketRange`), comme une
+ * ligne d'un dossier arrêté ne se retouche plus (15 décembre 2026).
  */
-export async function supprimerAchatTva(ctx: Ctx, id: string) {
+export async function supprimerAchatTva(ctx: Ctx, id: string): Promise<{ ok: true } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [row] = await tx
-      .update(achatsTva)
-      .set({ deletedAt: new Date(), updatedAt: new Date() })
-      .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)))
-      .returning();
-    return row;
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    const [ligne] = await tx
+      .select({ jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+      .from(mouvementsBancaires)
+      .where(and(eq(mouvementsBancaires.achatId, id), eq(mouvementsBancaires.justification, "ticket")));
+    const arrets = await lireLesArrets(tx);
+    if (ticketRange(aPlacer(ticketDeLaLigne(ticket), ligne ?? null), arrets, (a) => fenetreDuDossierRange(a, arrets))) {
+      return { ok: false as const, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." };
+    }
+    await tx.update(achatsTva).set({ deletedAt: new Date(), updatedAt: new Date() }).where(eq(achatsTva.id, id));
+    return { ok: true as const };
   });
 }
 

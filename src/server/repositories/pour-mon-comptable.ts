@@ -3,6 +3,8 @@ import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
+import type { TicketAPlacer } from "@/lib/achats-par-la-piece";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import {
   checkUp,
@@ -50,6 +52,10 @@ export type TicketDeLaLigne = {
   photoNetteCle: string | null;
   /** La TVA due d'une facture autoliquidée (migration 0203), `null` sinon. */
   tvaAutoliquidee: string | null;
+  /** Quand il a été saisi : c'est avec sa date qu'il se range dans un dossier (`dansLeDossier`). */
+  saisiLe: Date;
+  /** « Payé par » (migration 0243), `null` : non dit. */
+  moyen: MoyenPropose | null;
 };
 
 export type LigneDuReleve = {
@@ -89,6 +95,24 @@ export type LigneDuReleve = {
   /** Quand la banque l'a donnée : arrivée après un arrêt, elle va au dossier suivant (`dansLeDossier`). */
   saisiLe: Date;
 };
+
+/** Un ticket tel que le dossier le lit, d'une seule façon pour la ligne qu'il justifie et pour le ticket seul. */
+export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLigne {
+  return {
+    id: t.id,
+    dateAchat: t.dateAchat,
+    fournisseur: t.fournisseur,
+    totalTtc: t.totalTtc,
+    nature: t.nature,
+    photoCle: t.photoCle,
+    tvaDeductible: t.tvaDeductible,
+    lignesImprimees: t.lignesImprimees ?? null,
+    photoNetteCle: t.photoNetteCle,
+    tvaAutoliquidee: t.tvaAutoliquidee,
+    saisiLe: t.createdAt,
+    moyen: t.moyenPaiement,
+  };
+}
 
 /**
  * Une ligne attend sa pièce tant que rien ne la justifie. Une entrée l'est
@@ -229,7 +253,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       reliePar: tient ? l.reliePar : null,
       motif: tient ? l.motif : null,
       ticket: t
-        ? { id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle, tvaAutoliquidee: t.tvaAutoliquidee }
+        ? ticketDeLaLigne(t)
         : null,
       factureRecue: f ? { id: f.id, nom: f.nom, societe: f.societe, totalHt: f.totalHt, totalTtc: f.totalTtc, fichierCle: f.fichierCle, nature: f.nature } : null,
       factureEmise: emise,
@@ -242,6 +266,33 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       saisiLe: l.createdAt,
     };
   });
+}
+
+/**
+ * Chaque ticket acheté au plus tard tel jour, avec la ligne de banque qu'il
+ * justifie : ce que `ticketDuDossier` et `ecritureDuTicket` lisent pour
+ * savoir où il s'écrit (`src/lib/achats-par-la-piece.ts`). Un ticket effacé
+ * n'en fait pas partie, ni la ligne qu'il ne justifie plus.
+ */
+export async function ticketsJusquAu(ctx: Ctx, au: string): Promise<{ ticket: TicketDeLaLigne; placer: TicketAPlacer }[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const tickets = await tx
+      .select()
+      .from(achatsTva)
+      .where(and(lte(achatsTva.dateAchat, au), isNull(achatsTva.deletedAt)))
+      .orderBy(asc(achatsTva.dateAchat), asc(achatsTva.createdAt));
+    const lignes = await tx
+      .select({ achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+      .from(mouvementsBancaires)
+      .where(eq(mouvementsBancaires.justification, "ticket"));
+    const ligneDe = new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
+    return tickets.map((t) => ({ ticket: ticketDeLaLigne(t), placer: aPlacer(ticketDeLaLigne(t), ligneDe.get(t.id) ?? null) }));
+  });
+}
+
+/** Ce que la règle des achats lit d'un ticket et de sa ligne. */
+export function aPlacer(t: TicketDeLaLigne, ligne: { jour: string; saisiLe: Date } | null): TicketAPlacer {
+  return { dateAchat: t.dateAchat, saisiLe: t.saisiLe, aUnTotal: t.totalTtc !== null, moyen: t.moyen, ligne };
 }
 
 /**
@@ -262,7 +313,9 @@ export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<T
       .orderBy(asc(achatsTva.dateAchat));
     return lignes
       .filter((t) => !dejaPris.has(t.id))
-      .map((t) => ({ id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle, tvaAutoliquidee: t.tvaAutoliquidee }));
+      // Payé en espèces, il n'est sorti d'aucune banque : aucune ligne ne le paie.
+      .filter((t) => t.moyenPaiement !== "especes")
+      .map(ticketDeLaLigne);
   });
 }
 
@@ -385,8 +438,10 @@ export function relierTicket(ctx: Ctx, mouvementId: string, achatId: string, par
       seulementSiLibre: par === "atlas",
       controle: async (ligne, tx) => {
         if (ligne.sens !== "sortie") return { ok: false, raison: "Un ticket justifie une sortie, pas un virement reçu." };
-        const [t] = await tx.select({ totalTtc: achatsTva.totalTtc }).from(achatsTva).where(and(eq(achatsTva.id, achatId), isNull(achatsTva.deletedAt))).limit(1);
+        const [t] = await tx.select({ totalTtc: achatsTva.totalTtc, moyen: achatsTva.moyenPaiement }).from(achatsTva).where(and(eq(achatsTva.id, achatId), isNull(achatsTva.deletedAt))).limit(1);
         if (!t) return { ok: false, raison: "Cette pièce n'existe pas." };
+        // Le dossier l'a déjà payé de la caisse : une ligne de banque le paierait deux fois.
+        if (t.moyen === "especes") return { ok: false, raison: "Ce ticket est payé en espèces : aucune ligne de banque ne le paie." };
         return refusDEcart(ligne, t.totalTtc, malgreEcart);
       },
     }

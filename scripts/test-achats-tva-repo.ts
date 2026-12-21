@@ -99,7 +99,7 @@ async function main() {
   await test("Un achat retiré quitte la liste ET le total", async () => {
     const liste = await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31");
     const retire = await achatsRepo.supprimerAchatTva(A, liste[0].id);
-    assert.ok(retire);
+    assert.equal(retire.ok, true);
     assert.equal((await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31")).length, 2);
     assert.equal(await achatsRepo.totalTvaDeductible(A, "2026-08-01", "2026-08-31"), 29);
   });
@@ -112,7 +112,7 @@ async function main() {
   await test("Isolation : B ne peut pas retirer un achat de A", async () => {
     const liste = await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31");
     const resultat = await achatsRepo.supprimerAchatTva(B, liste[0].id);
-    assert.equal(resultat, undefined, "la RLS doit filtrer en silence, sans exception");
+    assert.equal(resultat.ok, false, "la RLS doit filtrer en silence, sans exception");
     assert.equal((await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31")).length, 2);
   });
 

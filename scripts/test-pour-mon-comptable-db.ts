@@ -222,7 +222,7 @@ async function main() {
 
   await test("un ticket effacé rend sa ligne à justifier, et l'effacement n'est pas refusé", async () => {
     const i = await ligne(ctx, "INTER");
-    assert.ok(await supprimerAchatTva(ctx, tInterA), "l'effacement du ticket a été refusé");
+    assert.equal((await supprimerAchatTva(ctx, tInterA)).ok, true, "l'effacement du ticket a été refusé");
     const apres = await ligne(ctx, "INTER");
     assert.equal(apres.justification, null);
     assert.equal(apres.ticket, null);

@@ -1,0 +1,225 @@
+import assert from "node:assert/strict";
+import {
+  compteDuPaiement,
+  ecritureDeLaLigne,
+  ecritureDuTicket,
+  paiementEnMots,
+  ticketDuDossier,
+  ticketRange,
+  type ArretDesAchats,
+  type TicketAPlacer,
+} from "../src/lib/achats-par-la-piece";
+import { fenetreDuDossierEnCours, fenetreDuDossierRange, type FenetreDuDossier } from "../src/lib/pour-mon-comptable";
+import { ecrituresDuDossier, ecrituresEquilibrees, type EcritureFec } from "../src/lib/fec-import";
+import { feuillesDuDossier } from "../src/lib/excel-du-dossier";
+import type { LigneComptable } from "../src/lib/dossier-du-comptable";
+
+// UN ACHAT ENTRE AU DOSSIER PAR SA PIÈCE, ET LA BANQUE NE FAIT QUE LE PAYER —
+// sa règle du 20 décembre 2026 (« le dossier comptable doit pouvoir se remplir
+// manuellement ») et son choix B du 21 (« Payé par » sur chaque ticket).
+// Ce que la suite défend :
+//   · un ticket s'écrit une fois, dans le dossier de sa date, avec ou sans
+//     banque ; son paiement une fois, par le premier qui le dit ;
+//   · un ticket qu'un dossier rangé avant la règle n'a pas écrit entre au
+//     premier dossier rangé sous elle, et celui que sa ligne y a porté jamais ;
+//   · le FEC d'un ticket seul : 6xx et 44566 contre 401 au journal des achats,
+//     puis 401 contre 512 ou 530 d'après « Payé par », lettrés ; rien de dit,
+//     la dette reste ouverte et non lettrée ;
+//   · une ligne qui paie un ticket d'un autre dossier n'est pas une charge.
+
+let passed = 0;
+let failed = 0;
+async function test(nom: string, fn: () => void | Promise<void>) {
+  try {
+    await fn();
+    console.log(`✅ ${nom}`);
+    passed++;
+  } catch (err) {
+    console.error(`❌ ${nom}`);
+    console.error(`   ${err instanceof Error ? err.message : err}`);
+    failed++;
+  }
+}
+
+const jour = (iso: string, heure = "12:00") => new Date(`${iso}T${heure}:00Z`);
+const ticket = (t: Partial<TicketAPlacer> & Pick<TicketAPlacer, "dateAchat">): TicketAPlacer => ({
+  saisiLe: jour(t.dateAchat),
+  aUnTotal: true,
+  moyen: null,
+  ligne: null,
+  ...t,
+});
+
+// Novembre arrêté le 2 décembre ; décembre en cours.
+const novembreAncien: ArretDesAchats = { du: "2026-11-01", au: "2026-11-30", arreteLe: jour("2026-12-02"), parLaPiece: false };
+const novembreNeuf: ArretDesAchats = { ...novembreAncien, parLaPiece: true };
+const decembre = (arrets: ArretDesAchats[]): FenetreDuDossier => fenetreDuDossierEnCours(jour("2026-12-21"), arrets);
+
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+
+const achat = (l: Partial<LigneComptable>): LigneComptable => ({
+  ref: "A 001",
+  jour: "2026-12-14",
+  libelle: "Payé par carte",
+  sens: "sortie",
+  ttc: 12000,
+  ht: 10000,
+  tva: 2000,
+  tvaNonLue: false,
+  cle: "materiaux",
+  compte: "601",
+  compteTva: "44566",
+  tiers: "LEROY MERLIN",
+  pieceDate: "2026-12-14",
+  achat: true,
+  facture: null,
+  justificatif: "ticket",
+  pieceEnMots: "Ticket LEROY MERLIN",
+  ...l,
+});
+
+const fec = (lignes: LigneComptable[]): EcritureFec[] =>
+  ecrituresDuDossier({ du: "2026-12-01", au: "2026-12-31", exigibilite: "encaissements", franchise: false, comptes: COMPTES, ventes: [], lignes, reglements: [] });
+
+const solde = (e: readonly EcritureFec[], compte: string) => e.filter((x) => x.compte === compte).reduce((s, x) => s + x.debit - x.credit, 0);
+
+async function main() {
+  await test("« Payé par » : la banque pour la carte, le chèque et le virement, la caisse pour les espèces, rien sans réponse", () => {
+    assert.equal(compteDuPaiement("carte"), "banque");
+    assert.equal(compteDuPaiement("cheque"), "banque");
+    assert.equal(compteDuPaiement("virement"), "banque");
+    assert.equal(compteDuPaiement("especes"), "caisse");
+    assert.equal(compteDuPaiement(null), null);
+  });
+
+  await test("Sans banque, le ticket de décembre entre au dossier de décembre, payé d'après « Payé par »", () => {
+    const t = ticket({ dateAchat: "2026-12-14", moyen: "carte" });
+    const f = decembre([novembreNeuf]);
+    assert.equal(ticketDuDossier(t, f, [novembreNeuf]), true);
+    assert.deepEqual(ecritureDuTicket(t, f), { avecSaLigne: false, paiement: "banque" });
+    assert.equal(paiementEnMots(t, f), "Payé par carte");
+  });
+
+  await test("Un ticket de novembre saisi avant l'arrêt n'est pas de décembre ; saisi après, il y entre", () => {
+    const f = decembre([novembreNeuf]);
+    assert.equal(ticketDuDossier(ticket({ dateAchat: "2026-11-20" }), f, [novembreNeuf]), false);
+    assert.equal(ticketDuDossier(ticket({ dateAchat: "2026-11-20", saisiLe: jour("2026-12-05") }), f, [novembreNeuf]), true);
+  });
+
+  await test("Avec sa ligne dans le même dossier, le ticket s'écrit avec elle : la ligne le paie", () => {
+    const t = ticket({ dateAchat: "2026-12-14", moyen: "carte", ligne: { jour: "2026-12-16", saisiLe: jour("2026-12-17") } });
+    const f = decembre([novembreNeuf]);
+    assert.deepEqual(ecritureDuTicket(t, f), { avecSaLigne: true });
+    assert.equal(ecritureDeLaLigne(t, f, [novembreNeuf]), "avec-sa-piece");
+  });
+
+  await test("Sa ligne rangée avant lui l'a payé : le ticket s'écrit sans paiement, et le dit", () => {
+    // Une ligne du 28 novembre, un ticket daté du 2 décembre.
+    const t = ticket({ dateAchat: "2026-12-02", moyen: "carte", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } });
+    const f = decembre([novembreNeuf]);
+    assert.equal(ticketDuDossier(t, f, [novembreNeuf]), true);
+    assert.deepEqual(ecritureDuTicket(t, f), { avecSaLigne: false, paiement: null });
+    assert.equal(paiementEnMots(t, f), "Payé à la banque le 28/11/2026");
+    // Et dans le dossier de novembre, la ligne payait un ticket à venir.
+    assert.equal(ecritureDeLaLigne(t, fenetreDuDossierRange(novembreNeuf, [novembreNeuf]), [novembreNeuf]), "paiement");
+  });
+
+  await test("Un ticket rangé en novembre par « Payé par carte » : sa ligne de décembre n'écrit rien", () => {
+    const t = ticket({ dateAchat: "2026-11-27", moyen: "carte", ligne: { jour: "2026-12-01", saisiLe: jour("2026-12-03") } });
+    assert.equal(ecritureDeLaLigne(t, decembre([novembreNeuf]), [novembreNeuf]), "deja-paye");
+    // Rien de dit en novembre : la ligne solde le fournisseur.
+    assert.equal(ecritureDeLaLigne({ ...t, moyen: null }, decembre([novembreNeuf]), [novembreNeuf]), "paiement");
+  });
+
+  await test("Sans total, ou d'avant le premier dossier, le ticket ne s'écrit pas seul : sa ligne le porte, comme avant", () => {
+    const f = decembre([novembreNeuf]);
+    const sansTotal = ticket({ dateAchat: "2026-12-14", aUnTotal: false, ligne: { jour: "2026-12-16", saisiLe: jour("2026-12-17") } });
+    assert.equal(ticketDuDossier(sansTotal, f, [novembreNeuf]), false);
+    assert.equal(ecritureDeLaLigne(sansTotal, f, [novembreNeuf]), "charge");
+    const davant = ticket({ dateAchat: "2026-10-20", ligne: { jour: "2026-12-16", saisiLe: jour("2026-12-17") } });
+    assert.equal(ticketDuDossier(davant, f, [novembreNeuf]), false);
+    assert.equal(ecritureDeLaLigne(davant, f, [novembreNeuf]), "charge");
+  });
+
+  await test("Rangé avant la règle sans sa ligne, le ticket entre au premier dossier rangé sous elle, et à lui seul", () => {
+    const t = ticket({ dateAchat: "2026-11-20", moyen: "especes" });
+    assert.equal(ticketDuDossier(t, decembre([novembreAncien]), [novembreAncien]), true);
+    // Décembre rangé sous la règle : janvier ne le reprend pas.
+    const decembreRange: ArretDesAchats = { du: "2026-12-01", au: "2026-12-31", arreteLe: jour("2027-01-03"), parLaPiece: true };
+    const arrets = [novembreAncien, decembreRange];
+    assert.equal(ticketDuDossier(t, fenetreDuDossierRange(decembreRange, arrets), arrets), true);
+    assert.equal(ticketDuDossier(t, fenetreDuDossierEnCours(jour("2027-01-20"), arrets), arrets), false);
+  });
+
+  await test("Porté par sa ligne dans un dossier rangé avant la règle, le ticket n'est jamais écrit une seconde fois", () => {
+    const t = ticket({ dateAchat: "2026-11-20", moyen: "carte", ligne: { jour: "2026-11-22", saisiLe: jour("2026-11-23") } });
+    assert.equal(ticketDuDossier(t, decembre([novembreAncien]), [novembreAncien]), false);
+    // Même daté après ce dossier : sa ligne l'y a déjà écrit.
+    const apres = ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } });
+    assert.equal(ticketDuDossier(apres, decembre([novembreAncien]), [novembreAncien]), false);
+  });
+
+  await test("Un ticket rangé, par lui-même ou par sa ligne, ne s'efface plus ; un ticket du dossier en cours, si", () => {
+    const fenetreDe = (a: ArretDesAchats) => fenetreDuDossierRange(a, [novembreNeuf]);
+    assert.equal(ticketRange(ticket({ dateAchat: "2026-11-20" }), [novembreNeuf], fenetreDe), true);
+    assert.equal(ticketRange(ticket({ dateAchat: "2026-12-14" }), [novembreNeuf], fenetreDe), false);
+    assert.equal(ticketRange(ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } }), [novembreNeuf], fenetreDe), true);
+    // Rangé avant la règle sans sa ligne : aucun FEC ne le porte encore.
+    assert.equal(ticketRange(ticket({ dateAchat: "2026-11-20" }), [novembreAncien], (a) => fenetreDuDossierRange(a, [novembreAncien])), false);
+  });
+
+  await test("FEC d'un ticket seul payé par carte : achat au 401, puis 401 contre 512, lettrés, équilibrés", () => {
+    const e = fec([achat({ sansLigne: { paiement: "banque" } })]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.deepEqual([...new Set(e.map((x) => x.journal))], ["HA", "BQ"]);
+    assert.equal(solde(e, "601"), 10000);
+    assert.equal(solde(e, "44566"), 2000);
+    assert.equal(solde(e, "401"), 0);
+    assert.equal(solde(e, "512"), -12000);
+    const fournisseur = e.filter((x) => x.compte === "401");
+    assert.ok(fournisseur.every((x) => x.lettre !== "" && x.lettre === fournisseur[0]!.lettre), "l'achat et son paiement se lettrent ensemble");
+  });
+
+  await test("Payé en espèces, il sort de la caisse au journal de caisse", () => {
+    const e = fec([achat({ libelle: "Payé en espèces", sansLigne: { paiement: "caisse" } })]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "530"), -12000);
+    assert.equal(solde(e, "512"), 0);
+    assert.ok(e.some((x) => x.journal === "CA"));
+  });
+
+  await test("Rien de dit : la dette au fournisseur reste ouverte, et rien ne la lettre", () => {
+    const e = fec([achat({ libelle: "Paiement non dit", sansLigne: { paiement: null } })]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "401"), -12000);
+    assert.ok(e.every((x) => x.journal === "HA" && x.lettre === ""));
+  });
+
+  await test("Une ligne qui paie un ticket d'un autre dossier solde le fournisseur, ou n'écrit rien s'il est déjà payé", () => {
+    const paie = achat({ ref: "A 002", jour: "2026-12-16", libelle: "CB LEROY MERLIN", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, piecePayee: { dejaEcrit: false } });
+    const e = fec([paie]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "401"), 12000);
+    assert.equal(solde(e, "512"), -12000);
+    assert.equal(solde(e, "601"), 0, "la charge n'est pas écrite une seconde fois");
+    assert.equal(fec([{ ...paie, piecePayee: { dejaEcrit: true } }]).length, 0);
+  });
+
+  await test("Excel : le ticket seul est à l'onglet Achats et pas à l'onglet Banque ; la ligne qui paie, l'inverse", () => {
+    const seul = achat({ sansLigne: { paiement: "banque" } });
+    const paie = achat({ ref: "A 002", jour: "2026-12-16", libelle: "CB LEROY MERLIN", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, piecePayee: { dejaEcrit: false } });
+    const lignes = [seul, paie];
+    const feuilles = feuillesDuDossier({ ventes: [], lignes, ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
+    const onglet = (nom: string) => feuilles.find((f) => f.nom === nom)!.lignes.slice(1, -1).map((r) => (r[0] as { v: string }).v);
+    assert.deepEqual(onglet("Achats"), ["A 001"]);
+    assert.deepEqual(onglet("Banque").length, 1);
+  });
+
+  console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);
+  if (failed > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

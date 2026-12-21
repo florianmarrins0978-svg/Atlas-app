@@ -416,7 +416,7 @@ async function main() {
     assert.equal(
       // Les montants s'écrivent avec l'espace insécable de l'appli devant « € ».
       refusDeLaCaisse({ jour: "2026-10-21", manque: 6000 })?.replace(/\s/g, " "),
-      "La caisse passerait sous zéro le 21/10/2026 : il manque 60,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement."
+      "La caisse passerait sous zéro le 21/10/2026 : il manque 60,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt ou l'achat qui la vide."
     );
     // Seuls les paiements en espèces de la période entrent en caisse.
     assert.deepEqual(

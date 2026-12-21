@@ -619,11 +619,11 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Ajouter un achat à la main pour la TVA déductible",
     motsCles: ["achat", "main", "ecrire", "ajouter", "saisir", "depense", "deductible", "fournisseur"],
     geste:
-      "Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Puis « Ajouter aux achats ».",
+      "Appuyez sur « Écrire à la main », remplissez Où, Date, Total payé et Taux : la TVA se calcule. Touchez sous « Payé par » comment vous l'avez payé : sans banque reliée, c'est ce que le dossier de votre comptable en écrit. Puis « Ajouter aux achats ».",
     reserve: "Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.",
     source: ACH,
     preuves: ["Écrire à la main"],
-    ailleurs: [{ source: FEUILLE, preuves: ['libelle="Où"', '"Total payé"', 'libelle="Taux"', '"Ajouter aux achats"'] }],
+    ailleurs: [{ source: FEUILLE, preuves: ['libelle="Où"', '"Total payé"', "Payé par", "MOYENS_PROPOSES.map", 'libelle="Taux"', '"Ajouter aux achats"'] }],
   },
   {
     id: "tva-detail",
