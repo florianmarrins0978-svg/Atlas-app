@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+
+`docs/lot-planche-corriger-un-import.md`. Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*. La planche : `appli/soignee/corriger-un-import.html`.
+
+| | |
+|---|---|
+| à lui, sur la planche | 1. une croix devant chaque pièce lue la retire avant de ranger ; 2. un crayon au bout d'un nom lu le change, les fiches qui ressemblent proposées ; 3. « Supprimer aussi <le client> » dans la confirmation d'une pièce, quand elle est tout ce que sa fiche porte |
+| à coder ensuite | sur la branche du lot « Supprimer une pièce importée », même batterie : les pièces retirées exclues du rangement et effacées de l'envoi (fichier par la file de purge) ; le nom changé repasse par la reconnaissance des clients connus de l'import ; la pièce et sa fiche effacées ensemble, dans une seule transaction |
+
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
 `docs/lot-planche-tourner-une-piece.md`. Sa demande : *« il faut mettre la possibilité de les tourner »*. La planche : `appli/soignee/tourner-une-piece.html`.
