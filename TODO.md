@@ -52,7 +52,7 @@
 | à lui, hors planche | scanner un vrai ticket sur `app.cause.fr` : la correction du 16 décembre (`93bc969`, §709) y est servie, pas encore vue chez lui ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
 | ~~au codage, après son choix~~ fait le 21 décembre | ~~retirer les recopies de la planche, le suivi en règle pure, le viseur qui remet sa photo à la prise, la caméra refusée, une suite avec la fausse caméra~~ : la planche monte le vrai crochet `usePriseDuTicket` (`planche.tsx`, assemblé avec React par `composer.mjs`) ; ses copies du viseur et des feuilles sont supprimées ; `jouer.mts` la rejoue sur trois appareils |
 | ~~à lui, trouvé par la revue~~ fait le 21 décembre, sur son « 1 oui » | ~~la facture faite hors de Cause, jointe à un virement du relevé (`photoRedresseeOuEntiere`), part encore sans rien montrer quand le téléphone est sûr. Hors de sa demande (« le scan des tickets ») : la montrer aussi ?~~ : elle passe par la même prise, « La facture gardée » (`ARCHITECTURE.md` §744) |
-| ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok ») : corrigé dans un lot à part, `docs/lot-pages-reprise.md`, qui attend son contrôle de niveau 2 | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune ; reposée le 21 décembre (il demandait sur quoi portait son oui) |
+| ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok »), corrigé : `docs/lot-pages-reprise.md`, sur `main` avec la batterie commune du 21 décembre | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
 | limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
@@ -3487,12 +3487,16 @@ sans rapport, qui répondait 200 trois fois de suite une minute plus tard.
 La publication s'affiche alors en rouge alors que le site est en ligne, et
 les deux étapes suivantes (la racine, les contrôles contre le site en
 ligne) ne se jouent pas. Le message accuse une planche qui va bien.
-**À faire, à part** (outillage, niveau 2, donc sur son « oui ») : redemander
+~~**À faire, à part** (outillage, niveau 2, donc sur son « oui ») : redemander
 deux ou trois fois une adresse qui répond 5xx avant de la dire manquante, et
 garder le refus net sur un 404. **En attendant** : devant une publication
 rouge à cette étape, relire le journal (un 5xx isolé se rejoue avec
 « Re-run failed jobs »), et vérifier l'adresse elle-même avant de conclure
-que la page n'est pas en ligne.
+que la page n'est pas en ligne.~~ **Corrigé le 21 décembre 2026** sur sa
+réponse « 2 ok » (`docs/lot-pages-reprise.md`) : chaque page et la racine se
+redemandent trois fois (`curl --retry 3`), un 404 reste rouge. La batterie
+en ligne qui suit reçoit la même reprise par un relais local
+(`appli/tests/relais-qui-reprend.js`), qui écrit chaque reprise au journal.
 
 **ET LE DÉPLOIEMENT, LUI, NE SE RELANCE JAMAIS PAR « Re-run failed jobs »
 (payé le 21 novembre 2026, une demi-heure).** Ce jour-là, à partir de
@@ -8095,7 +8099,13 @@ encore. Le cas rend alors `['fiche-de-securite']`. Défaut du CONTRÔLE, pas du
 produit : attendre `[data-atlas='travaux-a-faire']` avant de mesurer. Hors du
 lot « nom et prénom repris », laissé tel quel.
 
-## LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)
+## ~~LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)~~ CORRIGÉ LE 21 DÉCEMBRE 2026
+
+Sur sa réponse « 2 ok », avec la ligne `fiche-maladie.css fiche-maladie.js`
+plus bas : `docs/lot-pages-reprise.md`. La batterie en ligne qui suit
+(`appli/tests/e2e.js`), trouvée par la revue avec le même défaut, passe
+depuis par un relais local qui redemande de même chaque fichier du site
+(`appli/tests/relais-qui-reprend.js`), à l'ouverture comme en plein test.
 
 `pages.yml`, étape « Vérifier que chaque écran est servi ». Elle interroge
 aujourd'hui **plus de cent cinquante adresses à la suite, sans une pause et
@@ -8109,15 +8119,13 @@ répondaient 200 trois fois de suite l'instant d'après. Un `gh run rerun
 planche, et l'habitude de rejouer sans regarder. C'est exactement le
 garde-fou qui parle à tort de `CLAUDE.md` §1 bis.
 
-**Le correctif, et il tient en trois lignes :** réessayer deux fois, avec une
-seconde d'attente, avant de déclarer une adresse morte. Ne pas relâcher le
-contrôle : une page vraiment absente échoue toujours, trois fois au lieu
-d'une.
-
-**Pourquoi ce n'est pas fait :** toucher `.github/` fait passer le lot en
-niveau 2, et il avait demandé le soir même de ne lancer aucune batterie. À
-reprendre avec la ligne `fiche-maladie.css fiche-maladie.js` ci-dessus, dans
-le même lot d'outillage.
+**Le correctif, fait le 21 décembre 2026 :** chaque adresse se redemande
+trois fois, trois secondes entre deux (`curl --retry 3 --retry-delay 3`),
+avant d'être dite morte ; une page vraiment absente (404) échoue toujours, du
+premier coup. ~~Réessayer deux fois, avec une seconde d'attente~~ : la
+proposition du 22 septembre. ~~Pourquoi ce n'est pas fait : niveau 2, et pas
+de batterie ce soir-là~~ : fait avec la ligne `fiche-maladie.css
+fiche-maladie.js` ci-dessous, dans le même lot d'outillage.
 
 ## ⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026)
 
@@ -8193,18 +8201,16 @@ se déduit du chemin que la fiche déclare ; et `methodeConfirmation` n'était
 rendu nulle part, ce qui aurait fait disparaître l'exigence de laboratoire du
 chêne.
 
-**RESTE À FAIRE, ET C'EST UNE LIGNE.** Les deux fichiers ne sont liés par
+~~**RESTE À FAIRE, ET C'EST UNE LIGNE.**~~ **Fait le 21 décembre 2026**, dans
+le lot de la reprise des 503 (`docs/lot-pages-reprise.md`). Les deux fichiers ne sont liés par
 aucun `href`, donc la liste que `pages.yml` déduit d'`essais.html` ne les voit
 pas : une base absente en ligne ne casserait aucun contrôle et rendrait toutes
-les planches blanches. Il faut les **nommer dans `pages.yml`**, à côté
-d'`arrosage-catalogue.js` :
-
-    for f in index.html essais.html nav.js arrosage-catalogue.js              fiche-maladie.css fiche-maladie.js 
-**Ce n'est pas fait**, parce que toucher `.github/` fait passer le lot en
-niveau 2 et qu'il avait demandé le soir même de **ne lancer aucune batterie**.
-La ligne est dans une remise git du dossier principal (« la ligne pages.yml de
-la base commune »), et les deux fichiers ont été **interrogés à la main** en
-ligne après la poussée. À reprendre avec un contrôle de niveau 2.
+les planches blanches. Ils sont désormais **nommés dans `pages.yml`**, à côté
+d'`arrosage-catalogue.js`, dans la liste de « Vérifier que chaque écran est
+servi » ; `scripts/test-pages-servies-reprise.ts` exige que tout ce que
+l'étape demande existe dans `appli/`. ~~Ce n'est pas fait, la ligne est dans
+une remise git du dossier principal~~ : la remise n'existait plus (`git stash
+list` vide le 21 décembre), la ligne a été réécrite.
 
 ## À REGARDER SUR SON IPHONE — LES DEUX HEURES DE LA FICHE (22 septembre 2026)
 

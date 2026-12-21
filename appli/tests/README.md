@@ -33,8 +33,15 @@ En intégration continue, ces trois étapes sont enchaînées par
 `.github/workflows/pages.yml` : **aucune mise en ligne n'a lieu si un test
 échoue**.
 
-Sortie attendue : `✅ PASS: 52   ❌ FAIL: 0`. Le code de sortie est non nul si
+Sortie attendue : `✅ PASS: N   ❌ FAIL: 0`. Le code de sortie est non nul si
 un test échoue (utilisable en intégration continue).
 
 > Note : les tests bloquent les ressources externes (polices, CDN) pour être
 > rapides et déterministes hors-ligne. Cela n'affecte pas le site en production.
+>
+> Le navigateur passe par un relais local (`relais-qui-reprend.js`) qui
+> redemande trois fois, une seconde entre deux, un fichier en panne passagère
+> (408, 429, 500, 502, 503, 504, connexion coupée), comme `curl --retry` dans
+> `pages.yml` : GitHub Pages rend parfois un 503 qui répond 200 l'instant
+> d'après. Le journal écrit chaque reprise (« reprise 1 : 503 sur … ») et
+> leur compte à la fin.
