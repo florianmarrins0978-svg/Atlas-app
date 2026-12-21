@@ -1,8 +1,10 @@
 // La planche « Les heures des rappels », posée sur le vrai écran Réglages,
 // Notifications figé par `figer.mjs`. Seul le réglage s'y ajoute : une ligne
 // « Heures des rappels » au bas de « Ce que vous réglez », sous les quatre
-// rappels qu'elle fait taire, et au-dessus des deux alertes qui sonnent à
-// toute heure. Aucune ligne existante ne bouge ni ne change de mots.
+// rappels qu'elle fait taire, et au-dessus des deux alertes toujours
+// signalées (la réponse d'un client sonne à toute heure ; le lien de devis
+// expiré, lui, passe par la même tournée et attend les mêmes heures). Aucune
+// ligne existante ne bouge ni ne change de mots.
 //
 // Ce qui est tranché, et que la planche montre :
 //   · la ligne n'existe que si au moins un rappel sonne sur le téléphone

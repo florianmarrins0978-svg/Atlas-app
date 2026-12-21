@@ -182,7 +182,7 @@ Son ordre : *« Prends la session 5 et 6 avec toi et fusionne-les et joue une se
 
 ## LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
-Réglages, Notifications : « Sur ce téléphone » allume les notifications de l'appareil (essai, aperçu de l'écran verrouillé, Safari et refus expliqués) ; sous chaque type, « Notification ». Par défaut, seules les réponses de clients sonnent, dès qu'elles arrivent ; les rappels, par une tournée horaire entre 8 h et 20 h. Web Push sans dépendance, migration 0223 (`ARCHITECTURE.md` §671). Batterie jouée avec les sept autres (voir en tête) ; l'iPhone se vérifie sur son espace.
+Réglages, Notifications : « Sur ce téléphone » allume les notifications de l'appareil (essai, aperçu de l'écran verrouillé, Safari et refus expliqués) ; sous chaque type, « Notification ». Par défaut, seules les réponses de clients sonnent, dès qu'elles arrivent ; les rappels, par une tournée horaire aux heures que l'entreprise règle (8 h à 20 h par défaut, « Heures des rappels », migration 0244). Web Push sans dépendance, migration 0223 (`ARCHITECTURE.md` §671). Batterie jouée avec les sept autres (voir en tête) ; l'iPhone se vérifie sur son espace.
 
 ## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 

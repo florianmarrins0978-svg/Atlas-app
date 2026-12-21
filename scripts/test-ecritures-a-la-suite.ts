@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fileDEcritures } from "../src/lib/file-d-ecritures";
+import { fileDEcritures, suiviDesEcritures } from "../src/lib/file-d-ecritures";
 
 /**
  * DEUX ÉCRITURES DE LA MÊME DONNÉE NE SE DOUBLENT PAS.
@@ -67,6 +67,52 @@ async function main() {
     })();
     await Promise.all([lente, rapide]);
     assert.deepEqual(arrivees, ["5 %", "null"], "le décor du témoin ne reproduit plus le défaut");
+  });
+
+  await essai("trois touches rapides : seule la réponse de la dernière touche l'écran", async () => {
+    // 20 h, puis trois « plus tard » avant la première réponse ; Next rend les
+    // réponses dans l'ordre des gestes.
+    const suivi = suiviDesEcritures(20);
+    const [a, b, c] = [suivi.depart(), suivi.depart(), suivi.depart()];
+    assert.equal(suivi.reponse(a, { ok: true, valeur: 21 }), null, "la réponse du premier geste a reposé 21 h par-dessus 23 h");
+    assert.equal(suivi.reponse(b, { ok: true, valeur: 22 }), null);
+    assert.deepEqual(suivi.reponse(c, { ok: true, valeur: 23 }), { montrer: 23 });
+  });
+
+  await essai("le TÉMOIN — chaque réponse reposée, la touche suivante part d'une valeur dépassée", async () => {
+    // Ce que faisait l'écran avant : la réponse du premier geste arrive entre
+    // la deuxième et la troisième touche, et la troisième part d'elle.
+    let ecran = 20;
+    const touche = () => (ecran = (ecran + 1) % 24);
+    touche();
+    const premiere = ecran;
+    touche();
+    ecran = premiere;
+    touche();
+    assert.equal(ecran, 22, "le décor du témoin ne reproduit plus le défaut");
+  });
+
+  await essai("le serveur ramène une valeur : l'écran montre la sienne", async () => {
+    const suivi = suiviDesEcritures(7);
+    const n = suivi.depart();
+    assert.deepEqual(suivi.reponse(n, { ok: true, valeur: 90 }), { montrer: 90 });
+  });
+
+  await essai("le dernier geste refusé : l'écran remet la dernière valeur acceptée", async () => {
+    const suivi = suiviDesEcritures(20);
+    const [a, b, c] = [suivi.depart(), suivi.depart(), suivi.depart()];
+    suivi.reponse(a, { ok: true, valeur: 21 });
+    suivi.reponse(b, { ok: true, valeur: 22 });
+    assert.deepEqual(suivi.reponse(c, { ok: false }), { montrer: 22 });
+    const seul = suiviDesEcritures(20);
+    assert.deepEqual(seul.reponse(seul.depart(), { ok: false }), { montrer: 20 }, "rien d'accepté : la valeur de départ");
+  });
+
+  await essai("un geste ancien refusé, le dernier accepté : ni refus ni retour en arrière", async () => {
+    const suivi = suiviDesEcritures(20);
+    const [a, b] = [suivi.depart(), suivi.depart()];
+    assert.equal(suivi.reponse(a, { ok: false }), null);
+    assert.deepEqual(suivi.reponse(b, { ok: true, valeur: 22 }), { montrer: 22 });
   });
 
   await essai("un refus ne bloque pas les écritures suivantes", async () => {

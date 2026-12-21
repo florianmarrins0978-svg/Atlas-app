@@ -12,7 +12,10 @@
  *     « Réponse à un devis » est choisi ;
  *   · un abonnement mort (410) est oublié ;
  *   · la tournée ne sonne rien la nuit, sonne un devis qui tarde une fois, et
- *     ne le redit pas à la tournée suivante.
+ *     ne le redit pas à la tournée suivante ;
+ *   · chaque entreprise sonne à SES heures : la nuit si elle l'a choisi, toute
+ *     la journée si la fin égale le début ; une heure hors du cadran ne
+ *     s'enregistre pas.
  *
  * Aucun réseau : `fetch` est remplacé par un témoin qui garde ce qui serait
  * parti, et le message est déchiffré comme le ferait le téléphone.
@@ -32,6 +35,7 @@ import { ecrireReglagesRappels } from "../src/server/repositories/rappels";
 import {
   abonnerCeTelephone,
   ecrireChoixTelephone,
+  ecrireHeuresDesRappels,
   envoyerUnEssai,
   lireEtatTelephone,
   pousserLaReponseDuClient,
@@ -116,6 +120,7 @@ async function main() {
     const etat = await lireEtatTelephone(a);
     assert.equal(etat.clePublique, cles.publique);
     assert.deepEqual(etat.choix, ["reponse-devis"], "par défaut, seules les réponses sonnent");
+    assert.deepEqual(etat.heures, { debut: 8, fin: 20 }, "par défaut, de 8 h à 20 h");
   });
 
   await test("l'entreprise d'à côté n'atteint pas cet appareil", async () => {
@@ -202,8 +207,9 @@ async function main() {
     const nuit = new Date(matin);
     nuit.setUTCHours(2, 0, 0, 0);
     partis.length = 0;
-    assert.deepEqual(await tourneeDesNotifications(nuit), { horsHeures: true });
-    assert.equal(partis.length, 0);
+    const deNuit = await tourneeDesNotifications(nuit);
+    assert.equal(partis.filter((p) => p.adresse === tel.abonnement.endpoint).length, 0, "un rappel a sonné à 3 h");
+    assert.ok(deNuit.horsHeures >= 1, `la nuit, elle devait attendre : ${JSON.stringify(deNuit)}`);
 
     const premiere = await tourneeDesNotifications(matin);
     const versLui = partis.filter((p) => p.adresse === tel.abonnement.endpoint);
@@ -219,6 +225,51 @@ async function main() {
     partis.length = 0;
     await tourneeDesNotifications(new Date(matin.getTime() + 3600 * 1000));
     assert.equal(partis.filter((p) => p.adresse === tel.abonnement.endpoint).length, 0, "le même devis a sonné deux fois");
+  });
+
+  await test("chacune à ses heures : la nuit si elle l'a choisi, toute la journée si la fin égale le début", async () => {
+    const matin = new Date();
+    matin.setUTCHours(9, 0, 0, 0);
+    const nuit = new Date(matin);
+    nuit.setUTCHours(2, 0, 0, 0);
+    /** Une entreprise dont un devis tarde depuis dix jours, et qui le fait sonner. */
+    async function quiTarde(nom: string) {
+      const ctx = await entreprise(nom);
+      const tel = navigateurDEssai(`https://web.push.apple.com/heures-${nom}`);
+      await abonnerCeTelephone(ctx, tel.abonnement);
+      await ecrireChoixTelephone(ctx, ["devis-sans-reponse"]);
+      await ecrireReglagesRappels(ctx, { devisSansReponseJours: 7 });
+      const { chantierId } = await devisEnvoye(ctx, nom);
+      await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+        tx
+          .update(envoisDevis)
+          .set({ envoyeAt: new Date(matin.getTime() - 10 * 24 * 3600 * 1000) })
+          .where(and(eq(envoisDevis.chantierId, chantierId), eq(envoisDevis.entrepriseId, ctx.entrepriseId)))
+      );
+      return { ctx, adresse: tel.abonnement.endpoint };
+    }
+    const deNuit = await quiTarde("nuit");
+    const touteLaJournee = await quiTarde("toute");
+    assert.deepEqual(await ecrireHeuresDesRappels(deNuit.ctx, { debut: 22, fin: 6 }), { debut: 22, fin: 6 });
+    assert.deepEqual(await ecrireHeuresDesRappels(touteLaJournee.ctx, { debut: 5, fin: 5 }), { debut: 5, fin: 5 });
+    assert.deepEqual((await lireEtatTelephone(deNuit.ctx)).heures, { debut: 22, fin: 6 });
+
+    // Une heure hors du cadran ne s'enregistre pas, et rien ne bouge.
+    assert.equal(await ecrireHeuresDesRappels(deNuit.ctx, { debut: 24, fin: 6 }), null);
+    assert.equal(await ecrireHeuresDesRappels(deNuit.ctx, { debut: 22, fin: "6" }), null);
+    assert.deepEqual((await lireEtatTelephone(deNuit.ctx)).heures, { debut: 22, fin: 6 });
+
+    const versChacune = () => ({
+      nuit: partis.filter((p) => p.adresse === deNuit.adresse).length,
+      toute: partis.filter((p) => p.adresse === touteLaJournee.adresse).length,
+    });
+    partis.length = 0;
+    await tourneeDesNotifications(matin);
+    assert.deepEqual(versChacune(), { nuit: 0, toute: 1 }, "le matin, seule celle qui sonne toute la journée");
+
+    partis.length = 0;
+    await tourneeDesNotifications(nuit);
+    assert.deepEqual(versChacune(), { nuit: 1, toute: 0 }, "à 3 h, celle de la nuit ; l'autre a déjà sonné");
   });
 
   console.log(`\n${reussis} réussi(s), ${echoues} échoué(s)`);

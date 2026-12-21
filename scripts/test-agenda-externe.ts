@@ -3,11 +3,11 @@ import {
   bandeauAgendaDuPlanning,
   creneauxOccupesPar,
   fusionnerOccupationExterne,
-  FUSEAU_ARTISAN,
   motsDeLAgenda,
   type EtatAffichableAgenda,
   type PeriodeOccupee,
 } from "../src/lib/agenda-externe";
+import { FUSEAU_DU_PATRON } from "../src/lib/jour";
 import {
   cleCreneau,
   compterOccupation,
@@ -349,4 +349,4 @@ cas("la panne d'iCloud se voit aussi", () => {
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Agenda extérieur — ${echecs} échec(s).`);
 if (echecs > 0) process.exit(1);
-console.log(`   (fuseau de référence : ${FUSEAU_ARTISAN})`);
+console.log(`   (fuseau de référence : ${FUSEAU_DU_PATRON})`);
