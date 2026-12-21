@@ -34,14 +34,14 @@ export async function logoPret(fichier: File): Promise<LogoPret> {
   return logoDepuisUnPdf(fichier);
 }
 
-type Format = "image/png" | "image/jpeg";
+export type Format = "image/png" | "image/jpeg";
 
 /**
  * Une photo réencodée en PNG pèserait cinq fois plus : elle reste en JPEG, à la
  * qualité des photos de tickets (`nettoyer-photo.ts`). Un PNG reste un PNG,
  * pour garder la transparence d'un logo.
  */
-function enImage(toile: HTMLCanvasElement, nom: string, format: Format): Promise<File | null> {
+export function toileEnFichier(toile: HTMLCanvasElement, nom: string, format: Format): Promise<File | null> {
   const extension = format === "image/png" ? ".png" : ".jpg";
   return new Promise((resolve) =>
     toile.toBlob((b) => resolve(b ? new File([b], nom.replace(/\.[^.]+$/, "") + extension, { type: format }) : null), format, 0.85)
@@ -69,7 +69,7 @@ function recadrer(source: CanvasImageSource, cadre: Cadre, facteur: number): HTM
 async function reduireJusquAPasser(source: CanvasImageSource, cadre: Cadre, nom: string, format: Format): Promise<File | "illisible" | "trop chargée"> {
   for (const facteur of [1, 0.75, 0.5, 0.35]) {
     const recadre = recadrer(source, cadre, facteur);
-    const image = recadre && (await enImage(recadre, nom, format));
+    const image = recadre && (await toileEnFichier(recadre, nom, format));
     if (!image) return "illisible";
     if (!refusDuLogo(image.type, image.size)) return image;
   }

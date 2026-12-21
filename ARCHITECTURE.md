@@ -43570,3 +43570,114 @@ sur un tableau ; chacun vu rouge sur le code dégradé) ; `test-documents-du-cli
 | **le genre d'un rappel donne son délai par une seule table** (`CHAMP_DU_GENRE`, `delaiDuRappel`, `src/lib/rappels.ts`), élargie à l'impayé, et l'écran la lit (`reglable(genre)`) | la règle de visibilité en avait besoin pour les quatre ; l'écran appariait encore chaque genre à sa clé à la main, une seconde table qui aurait divergé à la première renommée |
 | **« Toute la journée. » se lit dans la règle** (`sonnentToutLeJour` : aucune heure fermée), pas dans un `debut === fin` de l'écran | un écran ne décide de rien ; si la règle change, la phrase suit |
 | **un seul nom pour le fuseau du patron** : `FUSEAU_DU_PATRON` (`jour.ts`) ; `FUSEAU_ARTISAN` (`agenda-externe.ts`) et `FUSEAU_PAR_DEFAUT` (`ics.ts`), même valeur et même sens, sont partis | le même double que la règle des heures avait ; trouvé par la revue |
+
+## §745 : La photo d'un devis propose son logo, découpé sur le téléphone, et ne lit plus l'identité d'un autre
+
+**Sa plainte du 16 décembre 2026**, capture à l'appui : *« J'ai donné cette
+photo pour qu'il reprenne mon devis, ça ne fonctionne pas »*. La lecture avait
+fait ce qu'elle promettait (couleurs, mentions), et rien de ce qui fait
+l'allure d'un devis : ni le logo, ni sa place, ni le fond de page, ni la
+police. Sa planche validée le soir même (`appli/soignee/photo-reprend-le-logo.html`),
+et sa demande avec : *« tu peux ajouter les 19 polices qu'on a dans l'appli, et
+corriger le défaut du SIRET et de l'IBAN »*. Le banc qui a tout mesuré avant
+d'écrire une ligne : `docs/essais-photo-reprend-le-logo.md`.
+
+**Le modèle désigne, le téléphone découpe, l'artisan choisit.**
+
+| | qui | pourquoi |
+|---|---|---|
+| remettre la page droite, la blanchir | le téléphone (`src/lib/page-photographiee.ts`) | le cadre que l'IA rend tombe alors sur la page que le téléphone garde ; sur l'image brute, il est trop lâche (recouvrement 0,23 avec gpt-4o) |
+| dire où est le logo, et le fond qui le reprend | l'IA, en millièmes (`lire-allure-devis.ts`) | elle reconnaît un logo ; elle ne sait pas en serrer le bord |
+| découper l'encre autour | le téléphone (`src/lib/logo-de-la-photo.ts`) | le serveur n'a aucun outil pour redessiner une image (§707), et la règle se rejoue sans réseau |
+| le prendre ou garder le sien | lui (`prendreLeLogoDeLaPhotoAction`) | rien ne remplace son logo sans son geste |
+
+**La feuille se trouve comme un ticket** (`trouverLeTicket`), deux règles en
+plus. Sous le quart de la photo, ce n'est pas la feuille : une capture d'écran
+n'a pas de table autour, et le chercheur y prenait le bandeau d'en-tête (6 %)
+pour le papier. Et les coins se rapprochent d'un centième vers le milieu : le
+chercheur garde parfois deux pixels de table, que la découpe collait au logo
+avant de le refuser (trois photos sur treize). Mesuré sur les treize photos du
+banc : chaque coin à 0,7 % près, mieux que la règle écrite pour le banc ; les
+vingt-six pages déjà droites restent telles quelles.
+
+**La découpe est celle de `decouper.py`, reprise pas à pas, à un écart près.**
+Sur les quarante-quatre cas du banc (onze pages, quatre modèles), elle rend les
+mêmes cadres et les mêmes pixels à 1/255 près, et onze logos sur onze entiers
+pour chaque modèle. **L'écart** : « plus de huit fois plus long que large, ce
+n'est pas un logo » se mesure sur la vraie forme, en pixels de la page. Le banc
+le mesurait en fractions de page, qu'un A4 étire de √2 : un nom écrit en
+lettres, six fois et demie plus long que haut, passait pour une ligne de date.
+Aucun des onze logos du banc ne dépasse 1,8, et c'est le test qui l'a trouvé.
+
+**Le fond ne se reprend que s'il est le dessin du logo.** Une autre image en
+filigrane, on n'en a pas l'image : le cadre seul ne servirait à rien. Pris, le
+fond porte son logo (`autre: false`), son image propre s'efface, et les pages
+où il l'avait voulu restent les siennes (§707). Un fond que la photo ne montre
+pas ne change pas, la règle des couleurs et des mentions.
+
+**« Prendre ce logo » passe par la porte de tout logo** (`logoPret` à l'écran,
+`imageRecue` au serveur : format, limite, nettoyage, orientation), relit les
+cadres (`cadreDeLaPage`), borne les places comme « Placer mon logo »
+(`placesDeLaPhoto`), écrit le tout dans une transaction
+(`prendreLeLogoDUnePhoto`) et n'efface les anciens fichiers qu'après.
+
+**La page préparée sert le logo, elle ne retient jamais la lecture**
+(`photo-du-devis.ts`). Un téléphone qui ne sait pas la peindre (PDF que pdf.js
+refuse, photo que le navigateur n'ouvre pas, mémoire) envoie le document comme
+avant ; l'écran dit alors que le logo n'a pas pu être découpé, et le journal
+du navigateur dit pourquoi.
+
+**L'identité et l'IBAN d'un autre se refusent à la relecture, pas seulement
+dans la consigne.** Rejouée sur 25 documents, la lecture d'avant prenait le
+SIRET, l'adresse ou le RCS du document photographié pour bas de page 8 fois, et
+un IBAN pour moyen de paiement 5 fois avec gpt-5.5 : ils seraient partis sur
+ses devis. **Une seule règle pour chacun, celle du lot de `main`** (§736 et
+`docs/lot-photo-d-un-devis.md`, livré le 20 décembre pendant que ce lot
+attendait sa batterie) : le bas de page passe par `COORDONNEES` et
+`SANS_CONTENU` (`lire-allure-devis.ts`), les moyens par `moyenAccepteLu`
+(`modalites-paiement.ts`). Ce lot avait écrit les siennes (`piedReprenable`,
+`moyenAccepteDepuisLecture`) ; à la fusion du 21 décembre 2026, elles sont
+parties, et ce qu'elles savaient de plus est entré dans celles de `main` : un
+site, l'assurance, la banque, le gérant parmi les coordonnées, le numéro de
+page et la signature où qu'ils soient dans le texte. **Fait autrement** : la
+validité, le paiement ou les pénalités écrits en bas de page se reprennent, sa
+décision du 17 décembre (« La 1 avec la possibilité de tout modifier ou
+supprimer ») étant postérieure au banc qui les écartait. La consigne demande
+les moyens en liste fermée ; la règle lit la liste comme une phrase, et un
+moyen hors des trois (« carte ») ne range rien, la règle de `main`.
+
+**Les polices de « L'allure » se tirent des familles du bandeau**
+(`FAMILLES_MISE_EN_FORME`), plus de seconde liste : l'écran, le PDF, la route
+des polices et la consigne de lecture lisent la même. Dix-sept des dix-neuf :
+une famille qui n'a pas un signe d'un devis français (`manque`, relevé dans ses
+fichiers par `test-polices-documents.ts`) ne se propose pas. Arvo n'a pas l'euro,
+Comic Neue pas le Ÿ. Les anciennes clefs restent traduites.
+
+**Une seule façon de faire chaque geste d'image** (revue du 20 décembre 2026,
+sur sa question *« pas de doublon ? »*). Le lot avait recopié cinq pièces qui
+existaient déjà : l'étiquetage des taches, l'aire d'un quadrilatère, la lecture
+d'une image entre quatre coins (homographie et voisins bilinéaires), la toile du
+téléphone et sa conversion en fichier. Elles vivent maintenant une fois :
+`etiqueter`, `aireDe` et `lireEntreLesCoins` dans `redresser-ticket.ts`,
+`toile` et `versToile` dans `nettoyer-photo.ts`, `toileEnFichier` dans `logo-pret.ts` (`enImage` avant la fusion du 21 décembre, nom pris ailleurs).
+Le ticket en sort identique à l'octet près (redressement, netteté, nettoyage,
+coins trouvés). La page photographiée, elle, prend la convention des coins du
+ticket au lieu du centre des pixels : un demi-pixel d'écart. Rejoué sur le
+banc, un seul cas bouge, « tout ensemble » avec gpt-5.5, qui passe de manqué
+(54 %) à entier (93 %) : un cas limite, que le moindre écart fait basculer.
+
+**Écarté.** Découper sur le serveur : aucun outil d'image, et en ajouter un
+natif pour cela seul (§707). Demander au modèle une image du logo : il n'en rend
+pas, et ses cadres sur photo brute sont trop lâches. Une seconde façon de
+trouver une feuille : la règle du banc faisait pire (« tout ensemble » : 10,6 %
+contre 0,6 %), et ce serait deux réponses à une question (§3 de `CLAUDE.md`).
+Proposer Arvo : un « € » en carré sur un devis.
+
+**Ce qui le tient.** `test-logo-de-la-photo.ts` (24 cas sur des pages
+fabriquées, chacun vu rouge en cassant sa règle), `test-lecture-allure-devis.ts`
+(le cadre en millièmes, le fond seulement s'il est le logo, l'identité et l'IBAN
+refusés), `test-polices-documents.ts`, `test-allure-documents.ts`,
+`test-polices-embarquees.ts`, `test-mode-emploi.ts` (la fiche de l'assistant,
+qui disait encore « ni le logo »). **Pas éprouvé ici** : l'écran, « Prendre ce
+logo » jusqu'à la base, la lecture réelle avec la consigne nouvelle, et la
+feuille sur une table claire (connue, mesurée fausse) : `TODO.md`.

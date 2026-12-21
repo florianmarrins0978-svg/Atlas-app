@@ -16,7 +16,8 @@ function enJpeg(toile: HTMLCanvasElement, nom: string): Promise<File | null> {
   );
 }
 
-function toile(largeur: number, hauteur: number): { toile: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
+/** Une toile neuve et son contexte, ou `null` quand le téléphone n'en donne pas. */
+export function toile(largeur: number, hauteur: number): { toile: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
   const t = document.createElement("canvas");
   t.width = largeur;
   t.height = hauteur;

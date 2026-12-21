@@ -9,12 +9,14 @@ import {
   TYPOGRAPHIES,
   type Allure,
 } from "@/lib/allure-documents";
+import { FAMILLES_MISE_EN_FORME } from "@/lib/mise-en-forme";
 import { BORNES, type ConditionsLues } from "@/lib/conditions-documents";
 import { EMAIL, TELEPHONE } from "@/lib/coordonnees-dictees";
 import { FORMES_DE_SOCIETE } from "@/lib/civilite";
 import { citeLaFranchise } from "@/lib/franchise-tva";
 import { VOIES } from "@/lib/import-pieces";
 import { moyenAccepteLu } from "@/lib/modalites-paiement";
+import { cadreDeLaPage, type CadreDeLaPage } from "@/lib/logo-de-la-photo";
 
 /**
  * Lire l'ALLURE d'un devis photographié — pour que ses futurs documents lui
@@ -27,13 +29,19 @@ import { moyenAccepteLu } from "@/lib/modalites-paiement";
  * (`appli/photographier-mon-devis.html`), tranché ainsi : la photo reprend
  * l'ALLURE (couleurs, police) et les MENTIONS — jamais les lignes ni les prix.
  *
+ * **Le logo, depuis le 16 décembre 2026** (sa planche
+ * `appli/soignee/photo-reprend-le-logo.html`) : le modèle ne découpe pas une
+ * image, il DÉSIGNE où est le logo, et le fond de page qui le reprend. Le
+ * téléphone découpe ensuite l'encre autour de ce cadre (`logo-de-la-photo.ts`),
+ * et rien ne remplace son logo sans son geste.
+ *
  * **Ce que la photo NE rend pas, et pourquoi c'est dit et non caché :**
- *   · **le logo.** Le modèle décrit une image, il ne la découpe pas : on ne
- *     peut pas en tirer un fichier PNG propre. Le logo reste posé à la main.
- *   · **une police non reconnue.** On ne pose une typographie que si le modèle
- *     nomme une famille que le PDF sait embarquer (les cinq de la liste). « Une
- *     serif quelconque » n'est pas une source : la deviner poserait une police
- *     qui n'est pas la sienne, et il ne le verrait qu'à l'impression.
+ *   · **une police hors de la liste.** Le modèle choisit la plus proche PARMI
+ *     les familles que le PDF sait embarquer (dix-sept depuis le 16 décembre
+ *     2026), et seulement elles. Il n'en nommait jamais aucune tant qu'on lui
+ *     demandait la certitude (100 réponses sur 100, le banc du 16 décembre) ;
+ *     choisir dans une liste fermée, il sait. Ce qu'il voit, il le voit sur
+ *     l'aperçu tout de suite, et la change d'un doigt.
  *
  * ## Ce qui est éprouvable ici, et ce qui ne l'est pas
  *
@@ -67,19 +75,41 @@ export type AllureLue = {
    * donne pas).
    */
   reserves: readonly string[];
+  /** Où est le logo de l'entreprise sur la page, ou `null` : pas de logo, une case vide, rien de lisible. */
+  logo: CadreDeLaPage | null;
+  /**
+   * Où est le fond de page, s'il reprend le dessin du logo ; `null` sinon. Un
+   * fond qui porte un AUTRE dessin ne se reprend pas : rien ne le découpe.
+   */
+  fondDeLaPage: CadreDeLaPage | null;
 };
 
 export type ResultatAllure =
   | { ok: true; allure: AllureLue }
   | { ok: false; raison: string };
 
-const SYSTEME = `Tu regardes un devis ou une facture d'artisan français, en photo ou en PDF, et tu en décris l'ALLURE, pas le contenu.
+/**
+ * Les familles que la photo peut poser, telles que le modèle les lit : leur nom,
+ * et la police de Word dont elles sont la jumelle. Tirées de `TYPOGRAPHIES`,
+ * jamais d'une liste à part.
+ */
+const PROPOSABLES = FAMILLES_MISE_EN_FORME.filter((f) => TYPOGRAPHIES.some((t) => t.clef === f.cle));
+
+export const SYSTEME = `Tu regardes un devis ou une facture d'artisan français, en photo ou en PDF, et tu en décris l'ALLURE, pas le contenu.
 Tu réponds UNIQUEMENT par un objet JSON, sans phrase avant ni après, sans balises de code.
+Les positions sont des cadres [gauche, haut, droite, bas] en MILLIÈMES de l'image entière, ou de la première page pour un PDF : 0 est le bord gauche ou le bord haut, 1000 le bord droit ou le bord bas.
 Champs attendus :
 - fond (string|null) : la couleur de fond de la page, au format "#rrggbb". Le blanc pur vaut "#ffffff".
 - accent (string|null) : la couleur des intertitres, filets ou de l'en-tête, au format "#rrggbb".
-- police (objet) : { "empattements": true|false|null, "nom": string|null }. "empattements" = true si le texte a des serifs (empattements), false si c'est une linéale. "nom" = le nom de la famille SEULEMENT si tu la reconnais avec certitude, sinon null.
-- conditions (objet) : { "validite_jours": number|null, "acompte_pourcent": number|null, "delai_paiement_jours": number|null, "moyens_paiement": string|null, "penalites": true|false|null, "pied": string|null }. "pied" = la mention de bas de page ou la formule de politesse, telle qu'écrite.
+- police (objet) : { "empattements": true|false|null, "nom": string|null }. "empattements" = true si le texte a des serifs (empattements), false si c'est une linéale. "nom" = parmi cette liste et nulle part ailleurs, la famille qui RESSEMBLE le plus au texte courant du document, écrite exactement comme ici : ${PROPOSABLES.map((f) => (f.comme ? `${f.nom} (comme ${f.comme})` : f.nom)).join(", ")}. null seulement si le document n'a pas de texte lisible.
+- conditions (objet) : { "validite_jours": number|null, "acompte_pourcent": number|null, "delai_paiement_jours": number|null, "moyens_paiement": string[]|null, "penalites": true|false|null, "pied": string|null }.
+  "moyens_paiement" = les moyens acceptés, chacun pris dans cette liste et nulle part ailleurs : "virement", "cheque", "especes", "carte". Jamais un numéro de compte.
+  "pied" = la formule de politesse en bas de page, telle qu'écrite, SEULEMENT si elle ne porte aucune coordonnée ni mention légale : ni nom d'entreprise, ni SIRET, ni RCS, ni adresse, ni téléphone, ni e-mail, ni site, ni IBAN, ni BIC, ni numéro de TVA, ni assurance, ni validité, ni paiement, ni pénalités, ni signature, ni « bon pour accord », ni numéro de page. Sinon null.
+- logo (objet) : { "etat": "logo"|"emplacement"|"aucun", "cadre": [g,h,d,b]|null }.
+  "logo" : l'entreprise qui émet le document a un vrai logo dessiné (un dessin, un symbole, ou son nom écrit en lettrage graphique). "cadre" serre le logo entier, dessin et lettrage compris, sans rien d'autre.
+  "emplacement" : il n'y a qu'une case à remplir (« Votre logo ici », « Logo », « Ajouter votre logo », un cadre vide). "cadre" vaut null.
+  "aucun" : pas de logo. Le nom de l'entreprise écrit en texte ordinaire n'est pas un logo. Le logo d'un logiciel ou d'un site qui fournit le modèle (« modèle fourni par… ») n'est pas celui de l'entreprise : "aucun".
+- fond_de_page (objet) : { "present": true|false, "cadre": [g,h,d,b]|null, "meme_dessin_que_logo": true|false|null }. "present" = true seulement s'il y a une IMAGE pâle (un dessin en filigrane) derrière le texte ou le tableau. Une simple couleur de page n'est pas une image de fond.
 Règles ABSOLUES :
 - Tu ne DEVINES jamais. Un champ que tu ne lis pas clairement vaut null.
 - Tu ne rends NI les lignes, NI les prix, NI le nom du client : seulement l'allure et les conditions.
@@ -91,24 +121,25 @@ const CONSIGNE = "Décris l'allure de ce document et rends l'objet JSON demandé
 /**
  * Rapproche ce que le modèle dit de la police d'une des typographies connues.
  *
- * **On ne pose une typographie que sur un NOM reconnu.** La liste ne porte que
- * des polices que le PDF sait embarquer ; en désigner une « au genre » (serif
- * ou linéale) reviendrait à choisir sa police à sa place. Non reconnue → `null`,
- * et l'écran le dit : il la choisira à la main.
+ * **Le nom exact d'abord, sur toute la liste, puis le partiel.** « Arial »
+ * contient le début d'« Arial Narrow » : chercher l'un et l'autre dans l'ordre
+ * de la liste rendait l'étroite pour une Arial, et repeignait son devis plus
+ * serré que le sien. Un nom de Word mène à sa jumelle (`comme`), puisque c'est
+ * ce que la consigne lui montre et ce qu'un modèle désobéissant rendrait.
+ *
+ * Hors de la liste, `null` : la réserve le dit, et il choisit à la main.
  */
 export function typographieDepuisNom(nom: string | null): string | null {
   if (!nom) return null;
   const propre = nom.toLowerCase().replace(/\s+/g, " ").trim();
   if (propre === "") return null;
   const sansEspace = propre.replace(/\s+/g, "");
-  for (const t of TYPOGRAPHIES) {
-    if (t.clef === "systeme" || !t.famille) continue;
-    const famille = t.famille.toLowerCase();
-    if (famille === propre || famille.replace(/\s+/g, "") === sansEspace) return t.clef;
-    // « Playfair » pour « Playfair Display », « Garamond » pour « EB Garamond ».
-    if (propre.length >= 4 && (famille.includes(propre) || propre.includes(famille))) return t.clef;
-  }
-  return null;
+  const noms = PROPOSABLES.flatMap((f) => [f.nom, f.comme].filter((n): n is string => !!n).map((n) => ({ cle: f.cle, n: n.toLowerCase() })));
+  const exact = noms.find(({ n }) => n === propre || n.replace(/\s+/g, "") === sansEspace);
+  if (exact) return exact.cle;
+  // « Garamond » pour « EB Garamond », « Calibri Light » pour « Calibri ».
+  const partiel = noms.find(({ n }) => propre.length >= 4 && (n.includes(propre) || propre.includes(n)));
+  return partiel?.cle ?? null;
 }
 
 /**
@@ -125,6 +156,11 @@ export function typographieDepuisNom(nom: string | null): string | null {
 const COORDONNEES: RegExp[] = [
   /\b(?:siret|siren|rcs|r\.c\.s|capital|ape|naf|tva\s+intra\w*|iban|bic|swift|rib)\b/i,
   /\bn°\s*(?:de\s+)?tva\b/i,
+  // Relevés dans les cent réponses du banc du 16 décembre 2026
+  // (`docs/lot-photo-reprend-le-logo.md` §4) : un site, l'assurance d'un
+  // autre, ses coordonnées bancaires ou son dirigeant, sans aucun numéro.
+  /\bwww\.|https?:\/\/|\.(?:fr|com|net|org|eu)\b/i,
+  /d[ée]cennale|assurance|assureur|immatricul|dispens[ée]|domicili|bancaire|banque|g[ée]rant|directeur|t[ée]l[ée]phone|\bt[ée]l\b|\bfax\b|\bmobile\b/i,
   // Un SIREN, seul ou en tête d'un SIRET.
   /\b\d{3}\s?\d{3}\s?\d{3}\b/,
   // Un IBAN, groupé par quatre ou d'un bloc ; puis dix chiffres et plus, même
@@ -150,9 +186,19 @@ const COORDONNEES: RegExp[] = [
   // phrase, « sa » et « ei » en minuscules sont des mots ordinaires.
   new RegExp(`\\b(?:${FORMES_DE_SOCIETE.map((f) => f.toUpperCase()).join("|")})\\b`),
 ];
-/** Ce que le modèle prend pour un bas de page et qui n'en est pas un. */
-const SANS_CONTENU =
-  /^(?:page\s*\d+(?:\s*(?:\/|sur)\s*\d+)?|signature(?:\s+du\s+client)?|bon\s+pour\s+accord|lu\s+et\s+approuvé)\s*[.:]?$/i;
+/**
+ * Ce que le modèle prend pour un bas de page et qui n'en est pas un : le numéro
+ * de page et l'encadré de signature, que son devis imprime déjà à leur place.
+ * **Où qu'ils soient dans le texte** : le banc du 16 décembre en a rendu au
+ * milieu d'autre chose (« Devis D202402-2 | Page 1/1 », « A Mention Nom
+ * Signature »), que ses devis auraient imprimé tel quel.
+ *
+ * La validité, le paiement ou les pénalités écrits en bas de page, eux, se
+ * reprennent : sa décision du 17 décembre 2026 (« La 1 avec la possibilité de
+ * tout modifier ou supprimer », `docs/lot-photo-d-un-devis.md`), et il les
+ * retire sur « Ce qui s'imprime ».
+ */
+const SANS_CONTENU = /\bpage\s*\d+(?:\s*(?:\/|sur)\s*\d+)?\b|\bsignature\b|\bsign[ée]e?s?\b|bon\s+pour\s+accord|lu\s+et\s+approuv/i;
 
 const porte = (texte: string, motifs: RegExp[]) => motifs.some((m) => m.test(texte));
 
@@ -213,13 +259,9 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   const police = (brut.police ?? {}) as Record<string, unknown>;
   const typographie = typographieDepuisNom(chaine(police.nom));
   if (typographie === null) {
-    // Reconnue ou non, on le dit : sa police est peut-être hors de la liste des
-    // neuf, et alors elle reste à choisir à la main plutôt qu'approchée.
-    // **Cinq depuis le 7 septembre 2026**, et le compte se dit : quatre
-    // familles ont été retirées à sa demande, et un devis photographié en
-    // Playfair tombe maintenant ici. On le DIT plutôt que d’approcher : lui
-    // poser la plus ressemblante repeindrait ses documents sur une photo.
-    reserves.push("la police n’a pas été reconnue parmi les cinq disponibles, à choisir à la main");
+    // Le modèle a rendu un nom hors de la liste, ou rien : on le DIT, et la
+    // sienne reste.
+    reserves.push("la police n’a pas été reconnue, à choisir à la main");
   }
 
   const c = (brut.conditions ?? {}) as Record<string, unknown>;
@@ -227,7 +269,11 @@ export function lireReponseAllure(texte: string): ResultatAllure {
   // **L'un des trois choix, ou rien** (sa décision du 18 septembre 2026,
   // `modalites-paiement.ts`) : un IBAN n'est aucun des trois mots, et ne
   // passe donc jamais.
-  const moyensEcrits = chaine(c.moyens_paiement);
+  // La consigne demande une liste fermée depuis le 16 décembre 2026 ; un
+  // modèle qui rend encore une phrase passe par la même règle.
+  const moyensEcrits = chaine(
+    Array.isArray(c.moyens_paiement) ? c.moyens_paiement.filter((m) => typeof m === "string").join(", ") : c.moyens_paiement
+  );
   const moyensPaiement = moyensEcrits === null ? null : moyenAccepteLu(moyensEcrits);
   if (moyensEcrits !== null && moyensPaiement === null) {
     reserves.push("les moyens de paiement sont à choisir à la main");
@@ -257,10 +303,16 @@ export function lireReponseAllure(texte: string): ResultatAllure {
     rappelerPenalites: booleen(c.penalites),
     textePied,
   };
-
-  // **Le logo se dit toujours**, parce qu'on ne sait pas le reprendre d'une
-  // photo : il reste à poser à la main, et il ne faut pas le lui laisser croire.
-  reserves.push("le logo n’est pas repris d’une photo, ajoutez-le à la main");
+  // **Le logo et son fond : un cadre en millièmes, relu comme ce que l'écran
+  // renverra.** Seul un vrai logo en a un ; une case « Votre logo ici » n'en a
+  // pas (le banc : gpt-4o l'a prise une fois pour un logo sur l'image brute,
+  // jamais sur la page redressée). Le fond ne se reprend que s'il porte le
+  // MÊME dessin : c'est le logo découpé qui s'y posera.
+  const enMilliemes = (v: unknown) => (Array.isArray(v) ? cadreDeLaPage(v.map((n) => (typeof n === "number" ? n / 1000 : n))) : null);
+  const l = (brut.logo ?? {}) as Record<string, unknown>;
+  const logo = l.etat === "logo" ? enMilliemes(l.cadre) : null;
+  const f = (brut.fond_de_page ?? {}) as Record<string, unknown>;
+  const fondDeLaPage = logo && f.present === true && f.meme_dessin_que_logo === true ? enMilliemes(f.cadre) : null;
 
   return {
     ok: true,
@@ -270,6 +322,8 @@ export function lireReponseAllure(texte: string): ResultatAllure {
       typographie,
       conditions,
       reserves,
+      logo,
+      fondDeLaPage,
     },
   };
 }
@@ -279,14 +333,18 @@ export function lireReponseAllure(texte: string): ResultatAllure {
  *
  * **Sans fournisseur de vision, on refuse proprement** — l'écran retombe sur le
  * réglage à la main, qui reste dessous. Un fournisseur peut ne pas porter
- * `lireImage` : c'est un état prévu, pas une panne.
+ * `lireImages` : c'est un état prévu, pas une panne.
+ *
+ * **1 024 jetons, et non les 512 d'un ticket** : la réponse porte désormais le
+ * logo et le fond en plus des couleurs et des mentions, et un plafond trop bas
+ * la couperait au milieu du JSON, qui ne se relirait plus (`OptionsVision`).
  */
 export async function lireAllureDevis(base64: string, mimeType: string): Promise<ResultatAllure> {
   const fournisseur = getFournisseurLLM();
-  if (!fournisseur.lireImage) {
+  if (!fournisseur.lireImages) {
     return { ok: false, raison: "La lecture automatique n’est pas disponible ici." };
   }
-  const r = await fournisseur.lireImage(SYSTEME, CONSIGNE, { base64, mimeType });
+  const r = await fournisseur.lireImages(SYSTEME, CONSIGNE, [{ base64, mimeType }], { maxTokens: 1024 });
   if (!r.succes) {
     return { ok: false, raison: r.erreur.message };
   }
@@ -383,5 +441,12 @@ export async function reprendreAllureLue(
     ...(accent !== accentVoulu ? ["la couleur d’accent est ajustée pour rester lisible"] : []),
     ...lue.reserves,
   ];
-  return { repris, reserve: reserves.length === 0 ? null : `${reserves.join(", ")}.`, allure: allureRelue };
+  // Une phrase, qui commence comme une phrase (la planche du 16 décembre) :
+  // l'écran la met à la suite d'une autre.
+  const phrase = reserves.join(", ");
+  return {
+    repris,
+    reserve: phrase === "" ? null : `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`,
+    allure: allureRelue,
+  };
 }
