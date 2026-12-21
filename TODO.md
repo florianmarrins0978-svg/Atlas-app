@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ LE PAIEMENT EN PRODUCTION (21 décembre 2026) : CLÉ DE TEST POSÉE, LE RESTE À LUI
+
+`docs/scaleway-a-transmettre.md`, étape 7.
+
+| | |
+|---|---|
+| à lui, avant d'ouvrir les ventes | `ATLAS_PAIEMENT_CLE` en `sk_live_` ; le webhook Stripe et `ATLAS_PAIEMENT_SECRET_CROCHET` ; les cinq `ATLAS_VENDEUR_…` |
+| à lui, tout de suite | une capture des NOMS des variables et secrets du conteneur `cause`, pour comparer à la liste : elle ne nommait ni Google ni Apple, que la production a pourtant |
+| à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
+
 ## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
 `docs/lot-planche-sans-banque-suite.md`. Ses réponses : *« 2 ok »*, *« 1 oui »*. La planche : `appli/soignee/sans-banque-suite.html`.
