@@ -19,6 +19,7 @@ import { exigerFacturation } from "@/server/garde-action";
 import { lireLaBanque } from "@/server/banque/lecture";
 import { facturesARapprocher } from "@/server/banque/questions";
 import { confirmerLaLigneRecue } from "@/server/repositories/banque";
+import { poserCategorieDuTicket } from "@/server/repositories/achats-tva";
 import { lireFactureHorsAtlas } from "@/server/ai/services/lire-facture-hors-atlas";
 import { logger } from "@/server/logger";
 import {
@@ -123,15 +124,16 @@ export async function delierAction(mouvementId: string): Promise<Fait> {
 }
 
 /**
- * La catégorie du comptable d'une ligne (sa demande du 24 novembre 2026).
- * `null` la rend à celle que sa pièce dit. Les mêmes droits que justifier une
- * ligne : c'est la même ligne, au même écran.
+ * La catégorie du comptable d'une entrée du relevé (sa demande du 24 novembre
+ * 2026) : une ligne de la banque, ou un ticket entré seul (son choix du
+ * 21 décembre 2026, migration 0247). `null` la rend à celle que sa pièce dit.
+ * Les mêmes droits que justifier une ligne : c'est la même entrée, au même écran.
  */
-export async function poserCategorieAction(mouvementId: string, cle: string | null): Promise<Fait> {
-  if (!UUID.test(mouvementId)) return ADRESSE_INVALIDE;
+export async function poserCategorieAction(origine: "banque" | "ticket", id: string, cle: string | null): Promise<Fait> {
+  if (!UUID.test(id)) return ADRESSE_INVALIDE;
   if (cle !== null && !estCleCompta(cle)) return { ok: false, raison: "Cette catégorie n'existe pas." };
   const ctx = await contexte("ranger une ligne dans une catégorie");
-  return apres(await poserCategorie(ctx, mouvementId, cle));
+  return apres(origine === "ticket" ? await poserCategorieDuTicket(ctx, id, cle) : await poserCategorie(ctx, id, cle));
 }
 
 // ─── Un virement reçu se règle dans sa carte (25 octobre 2026) ───────────────

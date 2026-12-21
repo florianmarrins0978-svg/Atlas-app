@@ -3660,6 +3660,12 @@ export const achatsTva = pgTable("achats_tva", {
    *  choix du 21 décembre 2026). `null` : non dit, un achat d'avant ou pris
    *  depuis une ligne de banque, que la ligne paie. */
   moyenPaiement: text("moyen_paiement", { enum: ["cheque", "virement", "especes", "carte"] }),
+  /**
+   * La catégorie du comptable qu'il a choisie pour le ticket entré seul
+   * (migration 0247, son choix du 21 décembre 2026). Vide, il prend celle que
+   * sa nature dit (`categorieProposee`). Relue par `estCleCompta`.
+   */
+  categorieComptable: text("categorie_comptable"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

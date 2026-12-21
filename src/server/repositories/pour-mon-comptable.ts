@@ -63,6 +63,8 @@ export type TicketDeLaLigne = {
   moyen: MoyenPropose | null;
   /** Sa dernière retouche : un ticket seul rejeté puis repris se lit « corrigé » (`etatDeVerification`). */
   modifieLe: Date;
+  /** La catégorie du comptable qu'il a choisie pour le ticket entré seul (migration 0247), `null` s'il n'a rien choisi. */
+  categorieChoisie: CleCompta | null;
 };
 
 export type LigneDuReleve = {
@@ -125,6 +127,7 @@ export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLig
     saisiLe: t.createdAt,
     moyen: t.moyenPaiement,
     modifieLe: t.updatedAt,
+    categorieChoisie: estCleCompta(t.categorieComptable) ? t.categorieComptable : null,
   };
 }
 
@@ -280,7 +283,10 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       // n'est pas un écart.
       ecart: totalDeLaPiece === null ? { genre: "inconnu" as const } : ecartDeMontant(l.montant, totalDeLaPiece),
       justifieLe: tient ? l.justifieLe : null,
-      categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : null,
+      // Le choix fait sur la ligne, sinon celui fait sur son ticket quand il
+      // était seul : rangé sans banque, un ticket garde sa catégorie quand sa
+      // ligne arrive (migration 0247).
+      categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : justification === "ticket" && t ? ticketDeLaLigne(t).categorieChoisie : null,
       saisiLe: l.createdAt,
       origine: "banque" as const,
     };
@@ -336,7 +342,7 @@ function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier): LigneDuReleve {
     ecart: { genre: "inconnu" },
     // Le verdict de son comptable se rapporte à la pièce telle qu'elle était.
     justifieLe: t.ticket.modifieLe,
-    categorieChoisie: null,
+    categorieChoisie: t.ticket.categorieChoisie,
     saisiLe: t.ticket.saisiLe,
     origine: "ticket",
   };

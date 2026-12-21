@@ -10,6 +10,7 @@ import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
 import { aPlacer, lignesDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
+import { categoriesDuSens, type CleCompta } from "@/lib/categories-comptables";
 import {
   achatAutoliquide,
   nomDeFournisseur,
@@ -360,14 +361,44 @@ export async function completerRepasAchat(
       .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)))
       .returning();
     if (!row) return { ok: false as const, raison: "Ce repas n'a pas pu être complété." };
-    // Sa pièce a changé : la ligne qui l'a écrite au dossier revient à son
-    // comptable « corrigée » (`etatDeVerification`). Un ticket entré seul le
-    // dit par sa propre date de retouche ; une ligne qui n'a fait que le payer
-    // n'a rien à revoir.
-    if (place.ecrit?.vise === "ligne") {
-      await tx.update(mouvementsBancaires).set({ justifieLe: row.updatedAt }).where(eq(mouvementsBancaires.id, place.ecrit.ligne.id));
-    }
+    await rendreCorrige(tx, place, row);
     return { ok: true as const, ligne: row };
+  });
+}
+
+/**
+ * Sa pièce a changé : la ligne qui l'a écrite au dossier revient à son
+ * comptable « corrigée » (`etatDeVerification`). Un ticket entré seul le dit
+ * par sa propre date de retouche ; une ligne qui n'a fait que le payer n'a
+ * rien à revoir. Chaque retouche d'un achat passe ici.
+ */
+async function rendreCorrige(tx: DbOrTx, place: Awaited<ReturnType<typeof achatFige>>, retouche: { updatedAt: Date }): Promise<void> {
+  if (place.ecrit?.vise === "ligne") {
+    await tx.update(mouvementsBancaires).set({ justifieLe: retouche.updatedAt }).where(eq(mouvementsBancaires.id, place.ecrit.ligne.id));
+  }
+}
+
+/** Un achat qu'un dossier arrêté a écrit : il ne change plus, sauf si son comptable le rejette. */
+const ACHAT_ARRETE = "Cet achat est dans un dossier arrêté. Il ne change plus, sauf si votre comptable le rejette.";
+
+/**
+ * LA CATÉGORIE DU COMPTABLE D'UN TICKET ENTRÉ SEUL (migration 0247) — son
+ * choix du 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`,
+ * « Autre ») : sans banque, un ticket se range d'un appui, comme une ligne
+ * (`poserCategorie`). `null` le rend à celle que sa nature dit. Un ticket
+ * qu'un dossier arrêté a écrit ne change plus, sauf rejeté (`achatFige`) : il
+ * revient alors « corrigé » à son comptable.
+ */
+export async function poserCategorieDuTicket(ctx: Ctx, id: string, cle: CleCompta | null): Promise<{ ok: true } | { ok: false; raison: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [ticket] = await tx.select().from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).for("update");
+    if (!ticket) return { ok: false as const, raison: "Cet achat n'existe plus." };
+    if (cle !== null && !categoriesDuSens("sortie").includes(cle)) return { ok: false as const, raison: "Cette catégorie va à l'argent qui entre." };
+    const place = await achatFige(tx, ticket);
+    if (place.fige) return { ok: false as const, raison: ACHAT_ARRETE };
+    const [row] = await tx.update(achatsTva).set({ categorieComptable: cle, updatedAt: new Date() }).where(eq(achatsTva.id, id)).returning();
+    await rendreCorrige(tx, place, row!);
+    return { ok: true as const };
   });
 }
 

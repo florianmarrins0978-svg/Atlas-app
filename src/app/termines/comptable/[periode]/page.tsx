@@ -141,8 +141,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
 /**
  * La catégorie du comptable de la ligne : celle qu'il a choisie, sinon celle
  * que sa pièce dit. Un paiement de client n'en choisit pas : sa facture le range.
- * Celle d'un ticket entré seul est la nature saisie avec lui : rien ne la change
- * après (`TODO.md`).
+ * Un ticket entré seul se range comme une ligne (son choix du 21 décembre 2026).
  */
 function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAffichee["compta"] {
   const cle = categorieDeLaLigneComptable({
@@ -154,7 +153,7 @@ function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAf
     choisie: l.categorieChoisie,
   });
   if (cle === "clients") return null;
-  return { cle, nom: nomCategorie(cle), numero: numero(cle), choisie: l.categorieChoisie !== null, modifiable: l.origine === "banque" };
+  return { cle, nom: nomCategorie(cle), numero: numero(cle), choisie: l.categorieChoisie !== null, origine: l.origine };
 }
 
 function preuveDe(l: LigneDuReleve): LigneAffichee["preuve"] {
