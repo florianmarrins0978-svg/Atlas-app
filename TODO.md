@@ -6,10 +6,11 @@
 
 | ordre | quoi | qui | pourquoi |
 |---|---|---|---|
-| 1 | **Le crédit du compte OpenAI** : c'est le point 3 du bilan de la production, plus bas | lui | la mesure l'attend |
-| 2 | **Jouer la série de 65 phrases** : `npx tsx scripts/verifier-vocabulaire-dictee.mts`, puis `-- --voix nova` | Claude, après le 1 | dit quels mots du métier sortent mal ; quelques centimes |
-| 3 | **Corriger les mots mal entendus** et décider ce qui entre dans `MOTS_DU_METIER` (le fond tient 195 des 223 jetons : un mot qui entre en pousse un autre) | Claude, sur la mesure | |
-| 4 | **Comparer `whisper-1` à `gpt-4o-transcribe` et `gpt-4o-mini-transcribe`** sur la même série | Claude, après le 2 | ils lisent l'indice autrement ; meilleur sur les mots rares, non vérifié |
+| ~~1~~ | ~~**Le crédit du compte OpenAI**~~ : rechargé le 21 décembre 2026 | lui | |
+| ~~2~~ | ~~**Jouer la série de 65 phrases**~~ : jouée le 21 décembre, deux voix (§745) | Claude | |
+| ~~3~~ | ~~**Corriger les mots mal entendus**~~ : 35 mots en tête de `MOTS_DU_METIER`, 154 à 180 sur 189 (onyx), aucun juste devenu faux | Claude | |
+| ~~4~~ | ~~**Comparer les modèles**~~ : `gpt-4o-transcribe` 368 sur 378, `whisper-1` 353, `gpt-4o-mini-transcribe` 354 (§745) | Claude | |
+| 4 bis | **Brancher `gpt-4o-transcribe` ?** Avant : son prix réel sur une facture (il se facture au jeton ; `credits-ia.ts` l'estime à 0,6 centime la minute, comme `whisper-1`), sa durée maximale, et l'extraction du devis sur des nombres écrits en lettres (« neuf euros quatre-vingt-dix ») | Claude, sur son « oui » | deux fois et demie moins de mots faux ; touche l'argent : niveau 3 |
 | 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
 | 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
 

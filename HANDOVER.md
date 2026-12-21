@@ -9,7 +9,9 @@
 - **tout chemin qui transcrit passe `indicePourDictee(ctx)`** ; sans indice, le fournisseur souffle le seul fond de langue ;
 - **le nom du fichier envoyé sort des octets** (`reconnaitreAudio`) : aucun fournisseur de transcription ne reçoit le type annoncé par le téléphone, et `transcrire` n'a plus que `(octets, indice?)` ;
 - **un outil de mesure prend ses clés par `import "./_cles-de-l-espace-posees";`, en PREMIÈRE ligne d'import** : posé plus bas, il arrive après que les réglages ont été lus et gardés (`test-cles-de-l-espace.ts`) ;
-- **pour mesurer** : `npx tsx scripts/verifier-vocabulaire-dictee.mts` avec une clé OpenAI créditée ; dans une session du nuage, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt OPENAI_API_KEY=proxy-injected TRANSCRIPTION_PROVIDER=openai`.
+- **pour mesurer** : `npx tsx scripts/verifier-vocabulaire-dictee.mts` avec une clé OpenAI créditée ; dans une session du nuage, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt OPENAI_API_KEY=proxy-injected TRANSCRIPTION_PROVIDER=openai`. Les voix restent dans le dossier temporaire (`cause-vocabulaire-dictee`) : une seconde mesure ne paie que la transcription ;
+- **`MOTS_DU_METIER` est une liste de priorité mesurée** : le premier mot ferme l'indice. Un mot s'y ajoute sur une mesure, et la série se rejoue (154, puis 180 sur 189 avec onyx) ;
+- **une mesure « sans indice » ne passe pas par le fournisseur** : sans indice, il souffle le fond de langue.
 
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)
 

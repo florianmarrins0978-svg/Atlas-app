@@ -31,23 +31,61 @@ de la voix, « photinia » sortait « Fautigna » et « bouleau » sortait
    fichier qui n'est pas du son ne part pas, et ne te coûte rien.
    (`src/server/ai/providers/transcription/openai.ts`)
 
-## Ce qui est prêt, et pas encore joué
+## Les 65 phrases, jouées le 21 décembre
 
-**Une série de 65 phrases du métier, 189 mots** : arbres, haies,
-arbustes, sol, gazon, allées, clôtures, eau, arrosage, évacuation, matériel,
-nombres, TVA. Une voix de synthèse les dit, l'appli les transcrit, et un juge
-dit pour chaque mot : entendu, entendu sans l'accent, ou mal entendu.
+**65 phrases du métier, 189 mots** : arbres, haies, arbustes, sol, gazon,
+allées, clôtures, eau, arrosage, évacuation, matériel, nombres, TVA. Deux voix
+de synthèse les disent (une grave, une claire), l'appli les transcrit, et un
+juge dit pour chaque mot : écrit juste ou non.
 (`scripts/verifier-vocabulaire-dictee.mts`, `scripts/_phrases-du-metier.ts`)
 
-**Elle n'a pas pu tourner** : le compte OpenAI répond « plus de crédit »
-depuis cet après-midi. Les douze premières dictées étaient passées avant.
+**Ce qu'il entendait mal** : surtout des noms d'arbres et d'arbustes, et
+aucun n'était dans le vocabulaire général.
+
+| il a écrit | la phrase disait |
+|---|---|
+| boulot, freine, platâme | bouleau, frêne, platane |
+| Fautigna, Trohaine, buies | photinia, troène, buis |
+| sol pueureur, être pourpre, Yves | saule pleureur, hêtre pourpre, if |
+| l'embourde, drap, cortène | lambourde, drain, corten |
+| ordonnage du houpier | haubanage du houppier |
+
+**Corrigé** : ces 35 mots passent en tête du vocabulaire général, là où le
+modèle écoute. L'ancien vocabulaire (tonte, électrovanne, gazon…) passe
+derrière ; il sort de ce que le modèle garde, et ses mots restent écrits
+juste.
+
+| | voix grave | voix claire |
+|---|---|---|
+| avant | 154 sur 189 | 173 |
+| **maintenant** | **180 sur 189** | 173 |
+
+Aucun mot juste n'est devenu faux. Avec la voix claire, rien ne change :
+ce qu'elle manque (tilleul, robinier, nivellement), la liste ne le rattrape
+pas.
+
+**Un meilleur modèle existe**, sur les mêmes phrases :
+
+| modèle d'OpenAI | mots justes sur 378 |
+|---|---|
+| celui de l'appli (`whisper-1`) | 353 |
+| `gpt-4o-mini-transcribe` | 354 |
+| **`gpt-4o-transcribe`** | **368** |
+
+Deux fois et demie moins de mots faux, annoncé au même prix (0,6 centime la
+minute). **Pas branché** : il écrit parfois les nombres en lettres (« neuf
+euros quatre-vingt-dix »), et son prix réel comme sa durée maximale sont à
+vérifier sur une vraie dictée. C'est le prochain pas, sur ton « oui ».
+
+**Ce que la mesure a coûté** : environ 60 centimes de dollars (voix de
+synthèse et transcriptions).
 
 ## Ce qui a été écarté
 
 | | Pourquoi |
 |---|---|
 | **Compter les morceaux de mots pour couper au plus juste** | un compteur prudent se trompe d'environ 1,7 fois, et aurait jeté tes mots pour rien. Remettre l'ordre suffit : ce qui reste est toujours la fin |
-| **Ajouter des essences au vocabulaire général** tout de suite | il occupe déjà 195 des 223 places : un mot qui entre en pousse un autre dehors. À décider avec la série de 65 phrases |
+| **Ne souffler que les 35 mots mal entendus** (liste courte, tout passe) | 178 sur 189, mais thuya, cornouiller et grimpeur élagueur, justes avant, deviennent faux |
 
 ## Ta question du 21 décembre : doublon, rustine, casse ailleurs
 
@@ -87,17 +125,26 @@ Contrôles joués ici, et ceux du lot rouges d'abord :
 | l'ordre des mots et ta grille | `test-vocabulaire-dictee` 6 sur 6 (3 rouges avant) |
 | le nom du fichier envoyé | `test-transcription-openai-format` 9 sur 9 (6 rouges avant) |
 | le micro du devis | `test-retouches-indice` (rouge avant) |
-| le juge des mots | `test-mots-entendus` 7 sur 7 |
+| le juge des mots | `test-mots-entendus` 9 sur 9 (2 rouges avant : un pluriel, « 70cm ») |
 | types et style, sur tout le dépôt | verts |
 | **ailleurs** : toutes les suites qui touchent la dictée, la transcription, l'indice, le compteur de l'IA ou un fichier changé | **132 suites, toutes vertes** ; au premier passage, 131, et la rouge était la mienne (ci-dessus) |
 | les clés des outils de mesure | `test-cles-de-l-espace` 5 sur 5, rouge si l'on remet une copie ou si l'on déplace l'import ; les cinq outils essayés avec un faux `.env.local` |
 | la batterie entière | **pas jouée** : le lot touche le devis (niveau 3), elle attend ton « oui ». Les écrans (suites navigateur) ne sont pas regardés sans elle |
 
+## Corrigé noir sur blanc
+
+| J'avais dit | En vrai |
+|---|---|
+| première mesure : 151 mots justes sur 189 | **154** : le juge comptait faux « terres végétales » pour « terre végétale », et deux cas pareils |
+| une comparaison « sans liste » donnait 151, comme l'ancienne liste | elle **envoyait** l'ancienne liste : sans liste, l'appli souffle la sienne. Seule la comparaison ancienne liste, nouvelle liste vaut |
+
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
-| **Recharger le compte OpenAI** : platform.openai.com, Settings, Billing. Si l'appli emploie la même clé, ta dictée est en panne aussi | toi |
-| jouer la série de 65 phrases, corriger les mots mal entendus | Claude, après le crédit |
-| comparer le modèle actuel (whisper-1) aux deux plus récents d'OpenAI sur la même série | Claude, après le crédit |
+| ~~recharger le compte OpenAI~~ | fait le 21 décembre |
+| ~~jouer la série de 65 phrases, corriger les mots mal entendus~~ | fait le 21 décembre |
+| ~~comparer le modèle de l'appli aux deux plus récents d'OpenAI~~ | fait le 21 décembre |
+| **brancher `gpt-4o-transcribe`** : vérifier son prix et sa durée maximale, et le devis sur des nombres en lettres | Claude, sur ton « oui » |
 | une dictée de photinia et de bouleau **avec ta vraie voix** | toi |
+| la batterie entière | sur ton « oui » |

@@ -34,11 +34,32 @@ essai("trait d'union, espace et variantes se valent", () => {
   assert.equal(motEntendu("Taille d'une haie de laurier-palme", "laurier palme"), "oui");
   assert.equal(motEntendu("Évacuation en déchèterie", "déchetterie|déchèterie"), "oui");
 });
+essai("le nombre ne compte pas, mot par mot : « terres végétales » vaut « terre végétale »", () => {
+  // Relevé le 21 décembre 2026 : Whisper écrit « terres végétales », « pierre
+  // sèche », « tailles haies ». La ligne du devis se lit pareil ; seul un mot
+  // mal ÉCRIT est un défaut d'écoute.
+  assert.equal(motEntendu("Apport de terres végétales, 6 m3", "terre végétale"), "oui");
+  assert.equal(motEntendu("taille aux tailles haies", "taille haie"), "oui");
+  assert.equal(motEntendu("un muret en pierre sèche", "pierre sèche"), "oui");
+  assert.equal(motEntendu("un muret en pierres sèches", "pierre sèche"), "oui");
+  // Et le juge reste sévère sur l'orthographe : seule une marque de pluriel s'ajoute.
+  assert.equal(motEntendu("arrachage des berbéries", "berbéris"), "non");
+  assert.equal(motEntendu("un terre végétal", "terre végétale"), "non");
+});
 essai("les nombres : « 4 250 », « 4250 » et « 4.250 » se valent, « 425 » non", () => {
   assert.equal(motEntendu("Total 4 250 euros", "4250"), "oui");
   assert.equal(motEntendu("Total 4250 €", "4250"), "oui");
   assert.equal(motEntendu("Total 425 €", "4250"), "non");
   assert.equal(motEntendu("à 9,90 € le mètre", "9,90|9.90|9,9"), "oui");
+});
+essai("un nombre collé à son unité est entendu : « 70cm », « 30m² »", () => {
+  // Relevé le 21 décembre 2026 sur gpt-4o-transcribe : le chiffre est juste,
+  // seule l'espace manque, et le juge le comptait mal entendu.
+  assert.equal(motEntendu("un chêne de 70cm au-dessus", "70"), "oui");
+  assert.equal(motEntendu("sur lambourdes 30m².", "30"), "oui");
+  assert.equal(motEntendu("un chêne de 700 cm", "70"), "non");
+  assert.equal(motEntendu("un chêne de 70,5 cm", "70"), "non");
+  assert.equal(motEntendu("Total : 4 250,00 euros HT", "4250"), "oui");
 });
 essai("chaque phrase porte ses mots, et chaque mot se trouve dans la phrase telle qu'elle est dite", () => {
   for (const p of PHRASES_DU_METIER) {
@@ -50,5 +71,5 @@ essai("chaque phrase porte ses mots, et chaque mot se trouve dans la phrase tell
   }
 });
 
-console.log(`\n${echecs === 0 ? "✅" : "❌"} ${7 - echecs} réussi(s), ${echecs} échec(s).`);
+console.log(`\n${echecs === 0 ? "✅" : "❌"} ${9 - echecs} réussi(s), ${echecs} échec(s).`);
 if (echecs > 0) process.exit(1);
