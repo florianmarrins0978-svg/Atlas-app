@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+
+`docs/lot-planche-sans-banque-suite.md`. Ses réponses : *« 2 ok »*, *« 1 oui »*. La planche : `appli/soignee/sans-banque-suite.html`.
+
+| | |
+|---|---|
+| à lui, sur la planche | 1. « Payé par » sur un ticket déjà enregistré : A ou B ; 2. le ticket « Autre » rangé comme une ligne de banque ; 3. la facture d'un fournisseur sans banque : A ou B ; 4. le ticket rejeté qui se reprend ; 5. l'apport sur le PDF : A ou B |
+| à coder ensuite | sur la branche du lot « dossier sans banque » (`lot/dossier-sans-banque`), dans sa batterie ; ses générateurs `figer.mts` et `exemple.ts` y vivent et rejoignent `main` avec lui |
+| trouvé en figeant | le bandeau du PDF qui parle de la banque sans banque (`dossier-comptable-pdf.ts:868`) ; la carte d'un ticket rejeté qui se propose à lui-même (code du lot) ; les factures de fournisseurs hors de la TVA déductible, banque reliée ou non (préexistant : `devis_recus` n'a pas de TVA) |
+
 ## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : CODÉ SUR SA BRANCHE, DANS LA MÊME BATTERIE, PAS DE BATTERIE SANS SON FEU VERT
 
 `docs/lot-corriger-un-import.md`, `ARCHITECTURE.md` §741. Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*, puis *« il faut pouvoir modifier toute les infos nom adresse num etc »*. La planche : `appli/soignee/corriger-un-import.html`.
