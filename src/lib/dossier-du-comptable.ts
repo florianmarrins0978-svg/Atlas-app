@@ -517,6 +517,26 @@ export type LigneComptable = {
 };
 
 /**
+ * Le nom de la colonne qui dit d'où l'argent est sorti : « Paiement » dès
+ * qu'un achat entre par sa seule pièce (sa règle du 20 décembre 2026), car
+ * elle dit alors « Payé en espèces », pas une ligne de banque. Une seule règle
+ * pour le PDF et l'Excel.
+ */
+export function colonneDuPaiement(lignes: readonly LigneComptable[]): "Paiement" | "Ligne de banque" {
+  return lignes.some((l) => l.sansLigne) ? "Paiement" : "Ligne de banque";
+}
+
+/**
+ * Ce que dit la ligne d'un achat dont une part est payée de sa poche (son
+ * choix B du 21 décembre 2026, « Apport ») : le PDF et l'Excel disent la même
+ * phrase, et le comptable ne la cherche pas dans un seul des deux.
+ */
+export function libelleAvecLApport(l: LigneComptable): string {
+  if (!l.sansLigne || l.sansLigne.apport === 0) return l.libelle;
+  return `${l.libelle}, dont un apport personnel de ${enEuros(l.sansLigne.apport / 100)}`;
+}
+
+/**
  * Une dépense du dossier : une sortie, sauf le paiement d'un achat écrit dans
  * un dossier d'avant, qui y a déjà compté. Les trois fichiers la lisent ici :
  * la recompter ferait payer deux fois le même ticket sur l'année.

@@ -1,5 +1,5 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { ecritSurSonCompte, estUneDepense, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
+import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
 import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
 import { colonne, type Cellule, type Feuille } from "./xlsx";
 
@@ -89,7 +89,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     lignes: [
       // « TVA autoliquidée » à part : elle n'est pas payée au fournisseur, elle
       // est due à l'État (4452) ; la mêler à la TVA ferait HT + TVA ≠ TTC.
-      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", "Ligne de banque", "Justificatif", "Page PDF"].map((t) => T(t)),
+      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", colonneDuPaiement(A), "Justificatif", "Page PDF"].map((t) => T(t)),
       ...A.map((l) => [
         T(l.ref),
         D(l.jour),
@@ -101,7 +101,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         T(l.tva > 0 ? l.compteTva : ""),
         l.autoliquidee ? N(l.autoliquidee) : ({ t: "vide" } as Cellule),
         N(l.ttc),
-        T(l.libelle),
+        T(libelleAvecLApport(l)),
         T(l.tvaNonLue ? `${l.pieceEnMots}, TVA à lire sur la pièce` : l.pieceEnMots),
         e.pageDe[l.cle] ? { t: "nombre" as const, v: e.pageDe[l.cle]! } : ({ t: "vide" } as Cellule),
       ]),

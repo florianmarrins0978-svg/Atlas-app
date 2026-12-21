@@ -1,5 +1,6 @@
 "use server";
 
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
@@ -145,9 +146,6 @@ function lireLaFeuille(formData: FormData):
   };
 }
 
-/** Ce qu'une ligne ou un achat reçus du navigateur doivent porter avant d'aller chercher en base. */
-const UN_IDENTIFIANT = /^[0-9a-f-]{36}$/i;
-
 /** Une photo de ticket rangée hors du dossier de CETTE entreprise (`cleDuDossier`) : voir `ajouterAchatAction`. */
 const PHOTO_INCONNUE = "Cette photo de ticket n'est pas reconnue.";
 function photosDuDossier(ctx: { entrepriseId: string }, ...cles: (string | null)[]): boolean {
@@ -159,7 +157,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // La ligne de banque que ce ticket vient justifier, quand il a été pris
   // depuis le Check up (lot 5 de « Pour mon comptable »).
   const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
-  if (mouvementId && !UN_IDENTIFIANT.test(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
+  if (mouvementId && !estUnIdentifiant(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
   const feuille = lireLaFeuille(formData);
   if (!feuille.ok) return feuille;
   const { photoCle, photoNetteCle, lignes, saisie, chiffres } = feuille;
@@ -279,7 +277,7 @@ export async function direLePaiementAction(id: string, moyen: string): Promise<{
  * choix du 21 décembre 2026, « Corriger le ticket »).
  */
 export async function achatACorrigerAction(id: string): Promise<{ ok: true; achat: AchatACorriger } | { ok: false; raison: string }> {
-  if (!UN_IDENTIFIANT.test(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "corriger un achat");
   const achat = await achatACorriger(ctx, id);
@@ -292,7 +290,7 @@ export async function achatACorrigerAction(id: string): Promise<{ ok: true; acha
  * change pas ici : elle se prend par `joindrePhotoAchatAction`.
  */
 export async function corrigerAchatAction(id: string, formData: FormData): Promise<{ ok: true } | { ok: false; raison: string }> {
-  if (!UN_IDENTIFIANT.test(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
   const feuille = lireLaFeuille(formData);
   if (!feuille.ok) return feuille;
   const ctx = await getCurrentCtx();
@@ -304,7 +302,7 @@ export async function corrigerAchatAction(id: string, formData: FormData): Promi
 
 /** La photo d'un ticket déjà saisi (`joindrePhotoAchat`), rangée d'abord par `rangerTicketAction`. */
 export async function joindrePhotoAchatAction(id: string, photoCle: string, photoNetteCle: string | null): Promise<{ ok: true } | { ok: false; raison: string }> {
-  if (!UN_IDENTIFIANT.test(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "joindre la photo d'un achat");
   if (!photosDuDossier(ctx, photoCle, photoNetteCle)) return { ok: false, raison: PHOTO_INCONNUE };

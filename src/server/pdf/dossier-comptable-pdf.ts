@@ -8,7 +8,7 @@ import { enEuros } from "@/lib/euros";
 import { texteDuPapier } from "@/lib/texte-pdf";
 import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
-import { ecritSurSonCompte, estUneDepense, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
 import { motDuTicket } from "@/lib/achat-tva";
 import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
@@ -677,8 +677,7 @@ function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: Lign
     { t: signeDuTotal(ttc, sens), police: p.gras, teinte: sens === "entree" ? ENTREE : SORTIE },
   ];
   const compte = lignes[0]!.compte;
-  // Un achat entré par sa seule pièce n'a pas de ligne de banque : la colonne dit son paiement.
-  const colonne = lignes.some((l) => l.sansLigne) ? "Paiement" : "Ligne de banque";
+  const colonne = colonneDuPaiement(lignes);
   let pg = pageDeCategorie(c, k, compte, false, bilan, motDeLaCategorie(k, lignes, d), colonne);
   const premiere = pg.page;
   const changer = () => {
@@ -1181,7 +1180,7 @@ function avecLesApports(lignes: readonly LignePourLeDossier[], compte: string): 
     const apport = l.sansLigne.apport;
     const pris = l.ttc - apport;
     return [
-      { ...l, libelle: `${l.libelle}, dont un apport personnel de ${euros(apport)}` },
+      { ...l, libelle: libelleAvecLApport(l) },
       {
         ref: l.ref,
         jour: l.jour,

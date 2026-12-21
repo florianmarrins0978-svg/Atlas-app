@@ -320,6 +320,28 @@ async function main() {
     assert.ok(ordreDesCategories().indexOf("clients") === 0);
   });
 
+  await test("sans banque, l'Excel nomme la colonne « Paiement » et dit l'apport, comme le PDF", async () => {
+    // Un achat en espèces que la caisse ne couvrait qu'à moitié : 30 € pris
+    // dans la caisse, 20 € de sa poche (`marcheDeLaCaisse`).
+    const espece = ligne({ ref: "A 191", jour: "2026-10-30", libelle: "Payé en espèces", sens: "sortie", ttc: 5000, ht: 4167, tva: 833, cle: "outillage", compte: "6063", compteTva: "44566", tiers: "Quincaillerie", justificatif: "ticket", pieceEnMots: "Ticket", sansLigne: { paiement: "caisse", apport: 2000 } });
+    const avec = [...lignes, espece];
+    const feuilles = feuillesDuDossier({
+      ventes: registre.periode,
+      lignes: avec,
+      ecritures: ecrituresDuDossier(entree({ lignes: avec })),
+      comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
+      compteDesVentes: "706",
+      pageDe: {},
+      compteDe: (c) => avec.find((l) => l.cle === c)?.compte ?? "",
+    });
+    const achats = feuilles.find((f) => f.nom === "Achats")!;
+    const texte = (c: unknown) => (c as { t: string; v?: unknown }).v;
+    const tete = achats.lignes[0]!.map(texte);
+    assert.ok(tete.includes("Paiement") && !tete.includes("Ligne de banque"), "la colonne d'un achat sans banque s'appelle « Ligne de banque »");
+    const rang = achats.lignes.find((r) => texte(r[0]) === "A 191")!.map(texte);
+    assert.ok(rang.some((c) => typeof c === "string" && /^Payé en espèces, dont un apport personnel de 20,00\s€$/.test(c)), `l'apport n'est pas dit : ${JSON.stringify(rang)}`);
+  });
+
   await test("l'Excel dit l'autoliquidée : sa colonne dans Achats, et sa catégorie au 4452 dans Comptes", async () => {
     const martin = ligne({ ref: "A 190", jour: "2026-10-29", libelle: "VIR TERRASSEMENT MARTIN", sens: "sortie", ttc: 240000, ht: 240000, tva: 0, autoliquidee: 48000, cle: "soustraitance", compte: "604", tiers: "Terrassement Martin", justificatif: "ticket", pieceEnMots: "Ticket", pieceDate: "2026-10-20" });
     const avec = [...lignes, martin];

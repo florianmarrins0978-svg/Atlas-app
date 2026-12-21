@@ -1,5 +1,6 @@
 "use server";
 
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { ecartDeMontant, estMotif } from "@/lib/pour-mon-comptable";
 import { estCleCompta } from "@/lib/categories-comptables";
@@ -47,7 +48,6 @@ import {
  * patron et à la facturation.
  */
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ADRESSE_INVALIDE: Refus = { ok: false, raison: "Cette ligne n'existe pas." };
 
 async function contexte(action: string) {
@@ -92,33 +92,33 @@ export async function checkUpAction(): Promise<BilanDuCheckUp> {
  * revient en refus, avec l'écart à montrer (sa remarque du 25 octobre 2026).
  */
 export async function relierTicketAction(mouvementId: string, achatId: string, malgreEcart = false): Promise<Fait> {
-  if (!UUID.test(mouvementId) || !UUID.test(achatId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId) || !estUnIdentifiant(achatId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("relier un ticket à une ligne du relevé");
   return apres(await relierTicket(ctx, mouvementId, achatId, "patron", malgreEcart === true));
 }
 
 export async function ticketPerduAction(mouvementId: string): Promise<Fait> {
-  if (!UUID.test(mouvementId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("valider une ligne sans ticket");
   return apres(await marquerTicketPerdu(ctx, mouvementId));
 }
 
 /** La réponse se vérifie contre le sens de la ligne, dans le dépôt (`poserMotif`). */
 export async function motifAction(mouvementId: string, motif: string): Promise<Fait> {
-  if (!UUID.test(mouvementId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId)) return ADRESSE_INVALIDE;
   if (!estMotif(motif, "sortie") && !estMotif(motif, "entree")) return { ok: false, raison: "Dites ce qu'est ce virement." };
   const ctx = await contexte("dire ce qu'est un virement");
   return apres(await poserMotif(ctx, mouvementId, motif));
 }
 
 export async function joindreFactureAction(mouvementId: string, factureRecueId: string, malgreEcart = false): Promise<Fait> {
-  if (!UUID.test(mouvementId) || !UUID.test(factureRecueId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId) || !estUnIdentifiant(factureRecueId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("joindre une facture à un virement");
   return apres(await joindreFactureRecue(ctx, mouvementId, factureRecueId, malgreEcart === true));
 }
 
 export async function delierAction(mouvementId: string): Promise<Fait> {
-  if (!UUID.test(mouvementId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("défaire la justification d'une ligne");
   return apres(await delier(ctx, mouvementId));
 }
@@ -130,7 +130,7 @@ export async function delierAction(mouvementId: string): Promise<Fait> {
  * Les mêmes droits que justifier une ligne : c'est la même entrée, au même écran.
  */
 export async function poserCategorieAction(origine: "banque" | "ticket", id: string, cle: string | null): Promise<Fait> {
-  if (!UUID.test(id)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(id)) return ADRESSE_INVALIDE;
   if (cle !== null && !estCleCompta(cle)) return { ok: false, raison: "Cette catégorie n'existe pas." };
   const ctx = await contexte("ranger une ligne dans une catégorie");
   return apres(origine === "ticket" ? await poserCategorieDuTicket(ctx, id, cle) : await poserCategorie(ctx, id, cle));
@@ -150,7 +150,7 @@ export type ResultatEntree = { ok: true; fait: string } | Refus;
  * règle de l'accueil (`montantANoter`) : jamais plus que ce qui reste dû.
  */
 export async function confirmerEntreeAction(mouvementId: string, factureId: string, malgreEcart = false): Promise<ResultatEntree> {
-  if (!UUID.test(mouvementId) || !UUID.test(factureId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId) || !estUnIdentifiant(factureId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("noter un paiement reçu par virement");
   const [ligne, factures] = await Promise.all([ligneRecue(ctx, mouvementId), facturesARapprocher(ctx)]);
   if (!ligne) return ADRESSE_INVALIDE;
@@ -192,7 +192,7 @@ const DOSSIER_HORS_ATLAS = (entrepriseId: string) => `entreprises/${entrepriseId
 export async function deposerFactureHorsAtlasAction(formData: FormData): Promise<ResultatDepot> {
   const mouvementId = formData.get("mouvementId");
   const fichier = formData.get("fichier");
-  if (typeof mouvementId !== "string" || !UUID.test(mouvementId)) return ADRESSE_INVALIDE;
+  if (typeof mouvementId !== "string" || !estUnIdentifiant(mouvementId)) return ADRESSE_INVALIDE;
   if (!(fichier instanceof File)) return { ok: false, raison: "Aucun fichier reçu." };
   const ctx = await contexte("joindre une facture faite hors de Cause");
   const ligne = await ligneDeposable(ctx, mouvementId);
@@ -253,7 +253,7 @@ export async function joindreFactureHorsAtlasAction(
   piece: PieceDeposee,
   malgreEcart = false
 ): Promise<ResultatDepot> {
-  if (!UUID.test(mouvementId)) return ADRESSE_INVALIDE;
+  if (!estUnIdentifiant(mouvementId)) return ADRESSE_INVALIDE;
   const ctx = await contexte("joindre une facture faite hors de Cause");
   if (!cleDuDossier(piece?.cle, DOSSIER_HORS_ATLAS(ctx.entrepriseId))) {
     return { ok: false, raison: "Cette facture n'est pas reconnue." };
@@ -307,7 +307,7 @@ export async function arreterDossierAction(du: string | null, au: string): Promi
 export async function ajouterBilanAction(formData: FormData): Promise<Fait> {
   const dossierId = formData.get("dossierId");
   const fichier = formData.get("fichier");
-  if (typeof dossierId !== "string" || !UUID.test(dossierId)) return { ok: false, raison: "Ce dossier n'existe pas." };
+  if (typeof dossierId !== "string" || !estUnIdentifiant(dossierId)) return { ok: false, raison: "Ce dossier n'existe pas." };
   if (!(fichier instanceof File)) return { ok: false, raison: "Aucun fichier reçu." };
   const ctx = await contexte("ranger le bilan du comptable");
   const mime = fichier.type.split(";")[0].trim().toLowerCase();
@@ -352,7 +352,7 @@ export async function ajouterBilanAction(formData: FormData): Promise<Fait> {
 }
 
 export async function retirerBilanAction(id: string): Promise<Fait> {
-  if (!UUID.test(id)) return { ok: false, raison: "Ce bilan n'existe pas." };
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Ce bilan n'existe pas." };
   const ctx = await contexte("retirer un bilan du comptable");
   const cle = await retirerBilan(ctx, id);
   if (!cle) return { ok: false, raison: "Ce bilan n'existe plus." };
@@ -367,7 +367,7 @@ export async function retirerBilanAction(id: string): Promise<Fait> {
  * l'empreinte : chaque appui fait un lien neuf.
  */
 export async function envoyerAuComptableAction(dossierId: string): Promise<{ ok: true; chemin: string } | { ok: false; raison: string }> {
-  if (!UUID.test(dossierId)) return { ok: false, raison: "Ce dossier n'existe pas." };
+  if (!estUnIdentifiant(dossierId)) return { ok: false, raison: "Ce dossier n'existe pas." };
   const ctx = await contexte("envoyer un dossier au comptable");
   const r = await creerLienComptable(ctx, dossierId, new Date());
   if (!r.ok) return r;
