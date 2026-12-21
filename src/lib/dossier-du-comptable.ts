@@ -305,32 +305,63 @@ export function encaisseDuDossier(reglements: readonly ReglementDuDossier[], lig
   return reglements.reduce((s, r) => s + r.montant, 0) + lignes.reduce((s, l) => s + surplusDeLaLigne(l), 0);
 }
 
+/** Un mouvement de la caisse : son jour, et son montant en centimes, positif. */
+export type MouvementDeCaisse = { jour: string; montant: number };
+
 /**
- * LE PREMIER JOUR OÙ LA CAISSE PASSERAIT SOUS ZÉRO, ou `null`.
+ * LA CAISSE, JOUR APRÈS JOUR : ce qu'elle a à la fin, le premier jour où elle
+ * passerait sous zéro, et ce que chaque achat payé en espèces y a pris.
  *
  * Le plan comptable le dit du compte 53 : « son solde est soit débiteur soit
  * nul » (ANC 2014-03, art. 1215-53, version 2026). Une caisse créditrice fait
  * écarter la comptabilité au contrôle (BOI-CF-IOR-10-20 § 90) : un dossier qui
  * en porterait une ne part pas.
  *
- * `mouvements` : positifs ce qui entre (des espèces reçues), négatifs ce qui
- * sort (un dépôt à la banque). Le même jour, ce qui entre passe d'abord :
- * reçues le matin, déposées le soir, les espèces ne manquent pas.
+ * **Un achat payé en espèces ne la vide jamais au-delà de ce qu'elle a** : le
+ * reste, le patron l'a payé de sa poche, et c'est un apport (sa décision du
+ * 21 décembre 2026, `apport` : le compte de l'exploitant, ou son compte
+ * courant d'associé). Sans espèces reçues notées, c'est tout l'achat. **Un
+ * dépôt à la banque, lui, ne s'explique que par des espèces reçues** : s'il la
+ * vide au-delà, le dossier se refuse, car en faire un apport cacherait des
+ * ventes non notées.
+ *
+ * Le même jour, ce qui entre passe d'abord (reçues le matin, déposées le soir,
+ * les espèces ne manquent pas), puis les dépôts, puis les achats : un dépôt
+ * que la banque atteste passe avant un achat dont la caisse n'est qu'une
+ * déduction. Un solde déjà sous zéro (un dépôt d'avant) le reste : un achat
+ * n'y prend rien, et le refus le dit au premier mouvement.
+ *
+ * `apports` : un par achat, dans l'ordre donné, en centimes.
  */
-export function jourOuLaCaisseManque(avant: number, mouvements: readonly { jour: string; montant: number }[]): { jour: string; manque: number } | null {
-  const tries = [...mouvements].sort((a, b) => a.jour.localeCompare(b.jour) || b.montant - a.montant);
+export function marcheDeLaCaisse(
+  avant: number,
+  m: { recues: readonly MouvementDeCaisse[]; deposees: readonly MouvementDeCaisse[]; achats: readonly MouvementDeCaisse[] }
+): { solde: number; manque: { jour: string; manque: number } | null; apports: number[] } {
+  const pas = [
+    ...m.recues.map((x) => ({ ...x, rang: 0, achat: -1 })),
+    ...m.deposees.map((x) => ({ ...x, rang: 1, achat: -1 })),
+    ...m.achats.map((x, i) => ({ ...x, rang: 2, achat: i })),
+  ].sort((a, b) => a.jour.localeCompare(b.jour) || a.rang - b.rang);
+  const apports = m.achats.map(() => 0);
   let solde = avant;
-  for (const m of tries) {
-    solde += m.montant;
-    if (solde < 0) return { jour: m.jour, manque: -solde };
+  let manque: { jour: string; manque: number } | null = null;
+  for (const p of pas) {
+    if (p.rang === 0) solde += p.montant;
+    else if (p.rang === 1) solde -= p.montant;
+    else {
+      const pris = Math.min(Math.max(solde, 0), p.montant);
+      apports[p.achat] = p.montant - pris;
+      solde -= pris;
+    }
+    if (solde < 0 && !manque) manque = { jour: p.jour, manque: -solde };
   }
-  return null;
+  return { solde, manque, apports };
 }
 
 /** La phrase qui refuse un dossier dont la caisse passerait sous zéro : le jour, ce qui manque, et quoi faire. */
 export function refusDeLaCaisse(m: { jour: string; manque: number } | null): string | null {
   if (!m) return null;
-  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt ou l'achat qui la vide.`;
+  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt qui la vide.`;
 }
 
 /** Une rangée du registre : une facture, ou un avoir qui la corrige (en négatif). */
@@ -472,8 +503,10 @@ export type LigneComptable = {
    * Un achat qui entre par sa seule pièce, sans ligne de banque dans ce
    * dossier (sa règle du 20 décembre 2026, `achats-par-la-piece.ts`) : son
    * paiement sort du compte que dit « Payé par », ou de nulle part encore.
+   * `apport` : la part d'un achat en espèces que la caisse n'avait pas, payée
+   * de sa poche (`marcheDeLaCaisse`), en centimes ; 0 pour tout autre.
    */
-  sansLigne?: { paiement: CompteDuPaiement | null };
+  sansLigne?: { paiement: CompteDuPaiement | null; apport: number };
   /**
    * Une ligne de banque qui paie un ticket écrit dans un autre dossier : elle
    * solde le fournisseur, ou n'écrit rien si « Payé par » l'a déjà fait.

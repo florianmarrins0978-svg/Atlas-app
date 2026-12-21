@@ -5,7 +5,7 @@ import {
   cleDeLaTva,
   enCentimes,
   encaisseDuDossier,
-  jourOuLaCaisseManque,
+  marcheDeLaCaisse,
   refusDeLaCaisse,
   montantsDeLaLigne,
   numerosDesPieces,
@@ -155,22 +155,23 @@ function categorieDe(l: LigneDuReleve): CleCompta {
 
 /**
  * Ce qu'il y a en caisse avant le dossier : les espèces reçues depuis
- * toujours, moins celles déjà déposées à la banque. C'est d'où part la caisse
- * du dossier, pour savoir si un dépôt la ferait passer sous zéro. Ce qui est
- * arrivé après l'arrêt d'avant est du dossier, pas d'avant lui.
+ * toujours, moins celles déposées à la banque et ce que les achats en espèces
+ * y ont pris, jour après jour, par la même règle que le dossier
+ * (`marcheDeLaCaisse`). C'est d'où part sa caisse. Ce qui est arrivé après
+ * l'arrêt d'avant est du dossier, pas d'avant lui.
  */
 async function caisseAvant(ctx: Ctx, f: FenetreDuDossier, tickets: readonly TicketEtSaPlace[], arrets: readonly ArretDesAchats[]): Promise<number> {
   const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, f), lignesDuReleve(ctx, "0001-01-01", veille(f.du))]);
   const deposees = lignes
     .filter((l) => avantLeDossier(f, l.jour, l.saisiLe) && categorieDe(l) === "especesDeposees")
-    .reduce((s, l) => s + enCentimes(l.montant), 0);
+    .map((l) => ({ jour: l.jour, montant: enCentimes(l.montant) }));
   // Les achats payés en espèces avant lui, comme les espèces reçues avant lui :
   // ceux des dossiers d'avant, et ceux d'avant le tout premier, qu'aucun
-  // dossier n'écrit mais qui ont vidé la caisse quand même.
-  const payees = tickets
+  // dossier n'écrit mais qui ont pris dans la caisse quand même.
+  const achats = tickets
     .filter((t) => t.placer.moyen === "especes" && t.placer.aUnTotal && avantLeDossier(f, t.ticket.dateAchat, t.placer.saisiLe) && !ticketDuDossier(t.placer, f, arrets))
-    .reduce((s, t) => s + enCentimes(t.ticket.totalTtc), 0);
-  return recues - deposees - payees;
+    .map((t) => ({ jour: t.ticket.dateAchat, montant: enCentimes(t.ticket.totalTtc) }));
+  return marcheDeLaCaisse(0, { recues, deposees, achats }).solde;
 }
 
 /** Ceux qu'ont écrits les dossiers rangés avant celui-ci : leurs numéros de pièce sont pris. */
@@ -231,7 +232,8 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
     achat:
       l.sens === "sortie" &&
       (l.justification === "facture" || l.justification === "facture_hors_atlas" || (ecriture !== null && ("seul" in ecriture || ecriture.ligne === "avec-sa-piece"))),
-    ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul } } : {}),
+    // Sa part d'apport se sait quand la caisse du dossier a été parcourue.
+    ...(ecriture !== null && "seul" in ecriture ? { sansLigne: { paiement: ecriture.seul, apport: 0 } } : {}),
     ...(paye ? { piecePayee: { dejaEcrit: ecriture.ligne === "deja-paye" } } : {}),
     facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : null,
     justificatif: justificatif.genre,
@@ -324,8 +326,8 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     entrees.map(({ l }) => ({ jour: l.jour, factureEmise: l.factureEmise?.numero ?? null })),
     deja
   );
-  const pourLePdf: LignePourLeDossier[] = [];
-  for (const [i, e] of entrees.entries()) pourLePdf.push(await pourLeDossier(e.l, refs[i]!, x, e.ecriture));
+  const composees: LignePourLeDossier[] = [];
+  for (const [i, e] of entrees.entries()) composees.push(await pourLeDossier(e.l, refs[i]!, x, e.ecriture));
   const ventes = registreDesVentes(factures, fenetre);
 
   // Chaque règlement noté du dossier, quel que soit son moyen : c'est lui qui
@@ -334,15 +336,20 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
 
   // La caisse ne passe jamais sous zéro (sa planche « Le FEC, deux cas ») :
   // un dépôt d'espèces qu'aucun paiement noté n'explique se dit AVANT de
-  // ranger quoi que ce soit.
-  const refusCaisse = refusDeLaCaisse(
-    jourOuLaCaisseManque(await caisseAvant(ctx, fenetre, tickets, arrets), [
-      ...reglements.filter((r) => r.moyen === "especes").map((r) => ({ jour: r.jour, montant: r.montant })),
-      ...pourLePdf.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: -l.ttc })),
-      ...pourLePdf.filter((l) => l.sansLigne?.paiement === "caisse").map((l) => ({ jour: l.jour, montant: -l.ttc })),
-    ])
-  );
+  // ranger quoi que ce soit. Un achat en espèces, lui, n'y prend que ce
+  // qu'elle a : le reste est un apport (sa décision du 21 décembre 2026).
+  const enEspeces = composees.filter((l) => l.sansLigne?.paiement === "caisse");
+  const caisse = marcheDeLaCaisse(await caisseAvant(ctx, fenetre, tickets, arrets), {
+    recues: reglements.filter((r) => r.moyen === "especes").map((r) => ({ jour: r.jour, montant: r.montant })),
+    deposees: composees.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: l.ttc })),
+    achats: enEspeces.map((l) => ({ jour: l.jour, montant: l.ttc })),
+  });
+  const refusCaisse = refusDeLaCaisse(caisse.manque);
   if (refusCaisse) return { ok: false, raison: refusCaisse };
+  const pourLePdf = composees.map((l) => {
+    const i = enEspeces.indexOf(l);
+    return i < 0 ? l : { ...l, sansLigne: { paiement: "caisse" as const, apport: caisse.apports[i]! } };
+  });
 
   const comptes = {
     clients: compte("clients"),
@@ -352,6 +359,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     chequesAEncaisser: compte("chequesAEncaisser"),
     cartesAEncaisser: compte("cartesAEncaisser"),
     aClasser: compte("aClasser"),
+    apport: compte("apport"),
     ventes: compte("ventes"),
     tvaCollectee: compte("tvaCollectee"),
     tvaEnAttente: compte("tvaEnAttente"),

@@ -30,7 +30,7 @@ const lignes = [
 const ventes: RangDuRegistre[] = [
   { numero: "F2026-000041", genre: "facture", facture: "F2026-000041", date: "2026-11-18", client: "Mme Lefèvre", chantier: "Taille de haie", parTaux: [{ taux: "10.00", ht: 48000, tva: 4800 }], ht: 48000, tva: 4800, ttc: 52800, payeeLe: null, enPartie: false, reste: 52800 },
 ];
-const comptes = { clients: "411", fournisseurs: "401", banque: "512", caisse: "531", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471" };
+const comptes = { clients: "411", fournisseurs: "401", banque: "512", caisse: "531", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
 const du = "2026-11-01";
 const au = "2026-11-30";
 

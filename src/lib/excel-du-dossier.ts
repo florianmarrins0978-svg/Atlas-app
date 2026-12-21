@@ -164,6 +164,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.chequesAEncaisser, nomCategorie("chequesAEncaisser")],
     [e.comptes.cartesAEncaisser, nomCategorie("cartesAEncaisser")],
     [e.comptes.aClasser, nomCategorie("aClasser")],
+    [e.comptes.apport, nomCategorie("apport")],
     [e.compteDesVentes, nomCategorie("ventes")],
     [e.comptes.tvaCollectee, nomCategorie("tvaCollectee")],
     [e.comptes.tvaEnAttente, nomCategorie("tvaEnAttente")],

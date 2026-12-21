@@ -344,16 +344,22 @@ async function main() {
     assert.ok(!deuxMois.lignes.some((l) => l.origine === "ticket" && (l.id === pointP || l.id === leroy)), "un ticket payé par sa ligne compte deux fois");
   });
 
-  await test("un achat en espèces que la caisse ne couvre pas se refuse, la caisse d'avant comptée", async () => {
+  await test("un achat en espèces que la caisse ne couvre pas se compose : ce qu'elle n'avait pas, il l'a apporté, la caisse d'avant comptée", async () => {
     // 200 reçus et 150 sortis avant le premier dossier, 360 reçus et 48
-    // sortis en novembre : il reste 362. Un achat de 380 la ferait passer sous
-    // zéro, et seulement si les 150 et les 48 sont bien comptés (sans eux, 512
-    // ou 410 le couvriraient). Effacé quoi qu'il arrive : resté, il
-    // fausserait les numéros de décembre, et un autre test serait accusé à sa place.
+    // sortis en novembre : il reste 362. Un achat de 380 en prend 362 à la
+    // caisse et 18 de sa poche, et seulement si les 150 et les 48 sont bien
+    // comptés (sans eux, 512 ou 410 le couvriraient, et rien ne serait
+    // apporté). L'entreprise n'a pas de capital : l'apport va au 108. Le même
+    // calcul ouvre « Voir le dossier » (`apercu/page.tsx`). Effacé quoi qu'il
+    // arrive : resté, il fausserait les numéros de décembre, et un autre test
+    // serait accusé à sa place.
     const gros = await acheter({ fournisseur: "Quincaillerie", date: "2026-12-10", ttc: "380", tva: "63.33", moyen: "especes" });
     try {
-      const r = await composerLeDossier(ctx, { du: null, au: "2026-12-31", maintenant: le("2027-01-02") });
-      assert.ok(!r.ok && /Notez le paiement en espèces/.test(r.raison), `la caisse passe sous zéro sans refus : ${JSON.stringify(r.ok ? "composé" : r.raison)}`);
+      const fec = lireFec((await composer(ctx, null, "2026-12-31", "2027-01-02")).fec);
+      assert.equal(totalAu(ecrituresDe(fec, "Quincaillerie", "CA"), "530", "credit"), 362, "la caisse ne donne pas ce qu'elle avait");
+      assert.deepEqual(ecrituresDe(fec, "Quincaillerie", "OD").map((l) => [l.CompteNum, l.debit, l.credit]), [["401", 18, 0], ["108", 0, 18]]);
+      assert.equal(solde(fec, "401", (l) => l.CompAuxLib === "Quincaillerie"), 0, "le fournisseur payé reste dû");
+      assert.equal(new Set(duFournisseur(fec, "Quincaillerie").map((l) => l.EcritureLet)).size, 1, "ses trois lignes ne portent pas la même lettre");
     } finally {
       assert.deepEqual(await supprimerAchatAction(gros), { ok: true }, "un ticket d'aucun dossier arrêté s'efface");
     }
@@ -447,6 +453,26 @@ async function main() {
 
   await test("un ticket que sa ligne a écrit dans un dossier de l'ancienne règle n'y revient jamais", () => {
     assert.deepEqual(duFournisseur(fecAvant, "Würth"), []);
+  });
+
+  // ─── Une caisse vidée avant le tout premier dossier ───────────────────────
+  // Un achat en espèces de 100 sans rien en caisse, avant tout dossier : il les
+  // a sortis de sa poche, la caisse reste à zéro. Comptée comme une simple
+  // somme, elle partirait de -100, et les 50 reçus en novembre ne la
+  // remonteraient pas : novembre serait refusé pour un trou qui n'existe pas.
+  const vide = await entreprisesRepo.creerEntreprise({ nom: "Atelier Caisse Vide" }, { email: `caisse-vide-${marque}@t.test` });
+  const ctxVide: Ctx = { utilisateurId: vide.utilisateurId, entrepriseId: vide.entreprise.id };
+  process.env.AUTH_TEST_UTILISATEUR_ID = vide.utilisateurId;
+  await acheter({ fournisseur: "Bigmat", date: "2026-10-20", ttc: "100", tva: "16.67", moyen: "especes" });
+  const leroux = await vendre(ctxVide, "M. Leroux", [{ ht: "41.67", taux: "20.00" }], "2026-11-03");
+  await noter(ctxVide, leroux.id, { date: "2026-11-03", montant: "50", moyen: "especes" });
+  await acheter({ fournisseur: "Tout Faire", date: "2026-11-15", ttc: "30", tva: "5", moyen: "especes" });
+
+  await test("ce qu'un achat d'avant le premier dossier a pris de sa poche ne creuse pas la caisse dont il part", async () => {
+    const fec = lireFec((await composer(ctxVide, "2026-11-01", "2026-11-30", "2026-12-02")).fec);
+    assert.equal(totalAu(ecrituresDe(fec, "Tout Faire", "CA"), "530", "credit"), 30, "la caisse ne paie pas l'achat de novembre");
+    assert.deepEqual(ecrituresDe(fec, "Tout Faire", "OD"), [], "l'achat de novembre est apporté alors que la caisse le couvre");
+    assert.deepEqual(duFournisseur(fec, "Bigmat"), [], "un achat d'avant le premier dossier y est écrit");
   });
 
   // ─── Un repas d'un dossier arrêté ─────────────────────────────────────────

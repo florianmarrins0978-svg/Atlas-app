@@ -103,11 +103,15 @@ Les quatre points proposés, et B : `docs/lot-dossier-sans-banque.md`,
 `ARCHITECTURE.md` §743. Le point 4 compris : chez elle, Ventes ajoute les
 factures d'avant payées pendant le dossier, avec le jour de leur règlement.
 
+Ses réponses du même soir : un achat en espèces plus gros que la caisse
+prend ce qu'elle a, et le reste est un apport du dirigeant (108 en
+entreprise individuelle, 4551 en société), au lieu de bloquer l'arrêt
+(*« 1 ok »*) ; le 512 pour le chèque, le virement et la carte reste (*« 4 ok »*) ;
+un autre numéro se pose dans Réglages, Numéros de compte.
+
 ## Ce qui reste ouvert
 
 | quoi | qui le tranche |
 |---|---|
-| un achat payé en espèces que la caisse ne couvre pas bloque l'arrêt et « Voir le dossier », et aucun écran ne le débloque ; proposé : l'apport du dirigeant (108 en entreprise individuelle, 455 en société) | lui, puis sa comptable |
-| le compte de chaque moyen d'un achat payé : chèque émis, virement et carte au 512 le jour de l'achat | sa comptable |
-| « Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs, qui n'entrent encore que par une ligne de banque | lui, sur une planche |
+| « Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs, qui n'entrent encore que par une ligne de banque ; un ticket seul rejeté dans Mes dossiers | quatre planches à dessiner (son « 2 ok » du 21 décembre), puis lui |
 | la batterie, et les 27 suites navigateur des écrans touchés | son « oui » |

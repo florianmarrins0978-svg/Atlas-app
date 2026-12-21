@@ -38888,7 +38888,7 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
 
-**La caisse ne passe jamais sous zéro** (`jourOuLaCaisseManque`) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`). Le même jour, ce qui entre passe avant ce qui sort.
+**La caisse ne passe jamais sous zéro** (`marcheDeLaCaisse`, depuis le §743) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`) ; un achat en espèces n'y prend que ce qu'elle a, le reste est un apport (§743). Le même jour, ce qui entre passe avant ce qui sort.
 
 **« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
 
@@ -43187,7 +43187,7 @@ décider) :
 | une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
 | un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
 | un ticket rangé | ne s'efface plus (`ticketFige`), et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`achatFige`) |
-| la caisse | retire tout achat en espèces qui précède le dossier, comme elle compte toute espèce reçue avant lui |
+| la caisse | retire ce que tout achat en espèces d'avant le dossier y a pris, par la même marche que le dossier (`marcheDeLaCaisse`), comme elle compte toute espèce reçue avant lui |
 
 **Une seule lecture du dossier** (`lireLeDossier`,
 `src/server/repositories/pour-mon-comptable.ts`) : ses lignes de banque et les
@@ -43223,15 +43223,29 @@ Leur épreuve a trouvé que 0244 et 0246 cherchaient le nom de leur contrainte
 dans toute la base : une table du même nom ailleurs qui l'avait suffisait à la
 sauter. Elles la cherchent sur leur table (`conrelid`), comme 0237 et 0238.
 
+**Ce que la caisse n'avait pas, il l'a apporté** (sa décision du 21
+décembre, « 1 ok »). Un achat payé en espèces prend à la caisse ce qu'elle
+tient ce jour-là, et le reste, il l'a sorti de sa poche : un apport, au
+compte de la catégorie `apport` (108 en entreprise individuelle, 4551 en
+société, modifiable dans Numéros de compte). `marcheDeLaCaisse`
+(`src/lib/dossier-du-comptable.ts`) parcourt les jours, reçu puis déposé puis
+acheté, et donne à chaque achat sa part d'apport ; le FEC écrit la part de la
+caisse au journal CA (401 contre 530) et l'apport en opérations diverses (401
+contre 108), lettrés avec la facture (`fec-import.ts`). La caisse d'où part un
+dossier se calcule par la même marche (`caisseAvant`) : un achat d'avant ne
+la creuse pas plus qu'il ne l'a fait le jour où il a eu lieu. Un dépôt à la
+banque plus gros que la caisse reste refusé : en faire un apport cacherait
+des ventes en espèces non notées, et c'est ce que le refus doit montrer.
+
 **Écarté.** A, « Payé en espèces ? » seul, la dette ouverte jusqu'à la
 banque : il a choisi B le 21 décembre. Mêler lignes de banque et tickets en
 espèces quand une banque est reliée : le liquide y compterait deux fois.
 Borner « sans ligne » à la fenêtre du mois : un ticket payé le mois suivant
-changeait de mois selon la fenêtre lue.
+changeait de mois selon la fenêtre lue. Refuser l'arrêt quand un achat en espèces dépasse la caisse : rien ne le
+débloquait, « Payé par » ne se changeant pas après la saisie, et « Voir le
+dossier » se fermait avec.
 
-**Limites, écrites dans `TODO.md`.** Un achat en espèces que la caisse ne
-couvre pas bloque l'arrêt, et « Voir le dossier » avec, sans geste pour le
-débloquer (le compte de l'apport est à lui). Une entreprise qui a délié sa banque lit au relevé ses anciennes
+**Limites, écrites dans `TODO.md`.** Une entreprise qui a délié sa banque lit au relevé ses anciennes
 lignes avec ses tickets en espèces. Une ligne d'un dossier d'avant la règle,
 rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants
 relisent les liens d'aujourd'hui (pas éprouvé). `docs/lot-dossier-sans-banque.md`.

@@ -52,7 +52,7 @@ const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
 export type ComptesDuDossier = Record<
-  "clients" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
+  "clients" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "apport" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
   string
 >;
 
@@ -267,17 +267,26 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     if (l.achat) {
       // La facture du fournisseur au journal des achats, datée de la pièce ;
       // son paiement en banque, ou d'après « Payé par » pour un achat sans sa
-      // ligne ; les deux lettrés ensemble. Un achat que rien ne paie encore
-      // reste ouvert au 401 : le lettrer mentirait.
+      // ligne ; tous lettrés ensemble. Un achat que rien ne paie encore
+      // reste ouvert au 401 : le lettrer mentirait. La part d'un achat en
+      // espèces que la caisse n'avait pas, il l'a payée de sa poche : un
+      // apport, en opérations diverses (`marcheDeLaCaisse`).
       const paiement = l.sansLigne ? l.sansLigne.paiement : "banque";
+      const apport = l.sansLigne ? l.sansLigne.apport : 0;
       const lettre = paiement ? lettreDe(lettres++) : undefined;
       const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", lettre, dateLettre: lettre ? l.jour : undefined };
       const jourDeLaPiece = l.pieceDate ?? l.jour;
       ecrire("HA", jourDeLaPiece, l.ref, jourDeLaPiece, l.tiers ? `Facture ${l.tiers}` : lib, [...charge, { ...fournisseur, credit: l.ttc }]);
-      if (paiement) {
+      if (paiement && l.ttc > apport) {
         ecrire(JOURNAL_DU_COMPTE[paiement], l.jour, l.ref, l.jour, lib, [
-          { ...fournisseur, debit: l.ttc },
-          { compte: C[paiement], credit: l.ttc },
+          { ...fournisseur, debit: l.ttc - apport },
+          { compte: C[paiement], credit: l.ttc - apport },
+        ]);
+      }
+      if (apport > 0) {
+        ecrire("OD", l.jour, l.ref, l.jour, `Apport, ${lib}`, [
+          { ...fournisseur, debit: apport },
+          { compte: C.apport, credit: apport },
         ]);
       }
     } else {

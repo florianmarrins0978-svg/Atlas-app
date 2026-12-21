@@ -56,7 +56,7 @@ const novembreAncien: ArretDesAchats = { du: "2026-11-01", au: "2026-11-30", arr
 const novembreNeuf: ArretDesAchats = { ...novembreAncien, parLaPiece: true };
 const decembre = (arrets: ArretDesAchats[]): FenetreDuDossier => fenetreDuDossierEnCours(jour("2026-12-21"), arrets);
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 const achat = (l: Partial<LigneComptable>): LigneComptable => ({
   ref: "A 001",
@@ -183,7 +183,7 @@ async function main() {
   });
 
   await test("FEC d'un ticket seul payé par carte : achat au 401, puis 401 contre 512, lettrés, équilibrés", () => {
-    const e = fec([achat({ sansLigne: { paiement: "banque" } })]);
+    const e = fec([achat({ sansLigne: { paiement: "banque", apport: 0 } })]);
     assert.ok(ecrituresEquilibrees(e).ok);
     assert.deepEqual([...new Set(e.map((x) => x.journal))], ["HA", "BQ"]);
     assert.equal(solde(e, "601"), 10000);
@@ -195,15 +195,35 @@ async function main() {
   });
 
   await test("Payé en espèces, il sort de la caisse au journal de caisse", () => {
-    const e = fec([achat({ libelle: "Payé en espèces", sansLigne: { paiement: "caisse" } })]);
+    const e = fec([achat({ libelle: "Payé en espèces", sansLigne: { paiement: "caisse", apport: 0 } })]);
     assert.ok(ecrituresEquilibrees(e).ok);
     assert.equal(solde(e, "530"), -12000);
     assert.equal(solde(e, "512"), 0);
     assert.ok(e.some((x) => x.journal === "CA"));
   });
 
+  await test("La part que la caisse n'avait pas est un apport : en opérations diverses, au compte de l'exploitant, lettrée avec l'achat", () => {
+    const e = fec([achat({ libelle: "Payé en espèces", sansLigne: { paiement: "caisse", apport: 2000 } })]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "530"), -10000);
+    assert.equal(solde(e, "108"), -2000);
+    assert.equal(solde(e, "401"), 0);
+    assert.deepEqual([...new Set(e.filter((x) => x.compte === "108").map((x) => x.journal))], ["OD"]);
+    const fournisseur = e.filter((x) => x.compte === "401");
+    assert.equal(fournisseur.length, 3);
+    assert.ok(fournisseur.every((x) => x.lettre !== "" && x.lettre === fournisseur[0]!.lettre), "l'achat, sa caisse et son apport ne se lettrent pas ensemble");
+  });
+
+  await test("Sans rien en caisse, tout l'achat est un apport, et la caisse n'écrit rien", () => {
+    const e = fec([achat({ libelle: "Payé en espèces", sansLigne: { paiement: "caisse", apport: 12000 } })]);
+    assert.ok(ecrituresEquilibrees(e).ok);
+    assert.equal(solde(e, "108"), -12000);
+    assert.equal(solde(e, "401"), 0);
+    assert.ok(!e.some((x) => x.compte === "530" || x.journal === "CA"), "une caisse vide paie encore");
+  });
+
   await test("Rien de dit : la dette au fournisseur reste ouverte, et rien ne la lettre", () => {
-    const e = fec([achat({ libelle: "Paiement non dit", sansLigne: { paiement: null } })]);
+    const e = fec([achat({ libelle: "Paiement non dit", sansLigne: { paiement: null, apport: 0 } })]);
     assert.ok(ecrituresEquilibrees(e).ok);
     assert.equal(solde(e, "401"), -12000);
     assert.ok(e.every((x) => x.journal === "HA" && x.lettre === ""));
@@ -220,7 +240,7 @@ async function main() {
   });
 
   await test("Excel : le ticket seul est à l'onglet Achats et pas à l'onglet Banque ; la ligne qui paie, l'inverse", () => {
-    const seul = achat({ sansLigne: { paiement: "banque" } });
+    const seul = achat({ sansLigne: { paiement: "banque", apport: 0 } });
     const paie = achat({ ref: "A 002", jour: "2026-12-16", libelle: "CB LEROY MERLIN", cle: "fournisseurs", compte: "401", ht: 12000, tva: 0, compteTva: null, achat: false, piecePayee: { dejaEcrit: false } });
     const lignes = [seul, paie];
     const feuilles = feuillesDuDossier({ ventes: [], lignes, ecritures: fec(lignes), comptes: { ...COMPTES, tvaImmobilisations: "44562" }, compteDesVentes: "706", pageDe: {}, compteDe: () => "" });
