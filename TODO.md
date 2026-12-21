@@ -1,5 +1,24 @@
 # Prochaines tâches
 
+## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+
+`docs/lot-planche-sans-banque-suite.md`. Ses réponses : *« 2 ok »*, *« 1 oui »*. La planche : `appli/soignee/sans-banque-suite.html`.
+
+| | |
+|---|---|
+| à lui, sur la planche | 1. « Payé par » sur un ticket déjà enregistré : A ou B ; 2. le ticket « Autre » rangé comme une ligne de banque ; 3. la facture d'un fournisseur sans banque : A ou B ; 4. le ticket rejeté qui se reprend ; 5. l'apport sur le PDF : A ou B |
+| à coder ensuite | sur la branche du lot « dossier sans banque » (`lot/dossier-sans-banque`), dans sa batterie ; ses générateurs `figer.mts` et `exemple.ts` y vivent et rejoignent `main` avec lui |
+| trouvé en figeant | le bandeau du PDF qui parle de la banque sans banque (`dossier-comptable-pdf.ts:868`) ; la carte d'un ticket rejeté qui se propose à lui-même (code du lot) ; les factures de fournisseurs hors de la TVA déductible, banque reliée ou non (préexistant : `devis_recus` n'a pas de TVA) |
+
+## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+
+`docs/lot-planche-corriger-un-import.md`. Ses réponses : *« 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps »*. La planche : `appli/soignee/corriger-un-import.html`.
+
+| | |
+|---|---|
+| à lui, sur la planche | 1. une croix devant chaque pièce lue la retire avant de ranger ; 2. un crayon au bout d'un nom lu le change, les fiches qui ressemblent proposées ; 3. « Supprimer aussi <le client> » dans la confirmation d'une pièce, quand elle est tout ce que sa fiche porte |
+| à coder ensuite | sur la branche du lot « Supprimer une pièce importée », même batterie : les pièces retirées exclues du rangement et effacées de l'envoi (fichier par la file de purge) ; le nom changé repasse par la reconnaissance des clients connus de l'import ; la pièce et sa fiche effacées ensemble, dans une seule transaction |
+
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
 `docs/lot-planche-tourner-une-piece.md`. Sa demande : *« il faut mettre la possibilité de les tourner »*. La planche : `appli/soignee/tourner-une-piece.html`.
@@ -25,18 +44,18 @@
 | la branche `claude/charming-cori-10kc7n` | son code des verdicts, réconcilié avec `main`, prend le verdict sur `achat_id` (0246) |
 | pansement assumé, à remonter au prochain lot de niveau 2 | la feuille figée s'ouvre sous la tête de la planche : le même calage vit dans `appli/scripts/dossier-sans-banque/composer.mjs`, `autoliquidation`, `duree-sans-noir` et `notifications-telephone` ; il remonte dans `scripts/planche-figee/composer.mjs`, et les copies partent (le niveau 2 joue toutes les suites base : pas tant qu'il a dit « pas de batterie ») |
 
-## ⏳ LE SCAN AUTOMATIQUE DU TICKET (sa demande du 20 décembre 2026) : PLANCHE, RIEN DANS `src/`
+## ⏳ LE SCAN AUTOMATIQUE DU TICKET (ses demandes des 20 et 21 décembre 2026) : PLANCHE, RIEN DANS `src/`
 
 `docs/lot-scan-automatique.md`, la planche `appli/soignee/ticket-scan-automatique.html` (composée par `appli/scripts/ticket-scan-automatique/`).
 
 | | |
 |---|---|
-| fait | la planche sur le vrai écran Ma TVA : un viseur qui trouve le ticket en direct et se déclenche seul, net et immobile ; déclencheur à la main, « Photos », « Manuel » ; l'exemple filmé sans caméra. Jouée avec la fausse caméra de Chromium, flou compris |
-| à lui | 1. l'essayer sur son iPhone et dire la ligne de mesure (l'image que donne la caméra) ; 2. A (« Scanner un ticket » ouvre le viseur) ou B (un troisième bouton) ; 3. après le déclic : l'aperçu, ou la feuille de l'achat tout de suite ; 4. confirmer que « scan automatique » voulait dire ce viseur |
+| fait | la planche sur le vrai écran Ma TVA, refaite le 21 décembre sur sa réponse (*« on me propose les choses comme avant et en plus scan automatique »*, *« régler les pointes »*) : « Scanner un ticket » propose « Scan automatique » ou « Photo ou fichier » (le menu d'avant, tel quel) ; le viseur trouve le ticket en direct et se déclenche seul, net et immobile, puis montre la vraie feuille « Le ticket gardé » et ses coins à régler ; l'exemple filmé sans caméra. Jouée avec la fausse caméra de Chromium, flou compris |
+| à lui | 1. l'essayer sur son iPhone et dire la ligne de mesure (l'image que donne la caméra) ; 2. par « Photo ou fichier », quand le téléphone est sûr : rien, comme aujourd'hui, ou aussi « Le ticket gardé » et ses coins ; ~~A ou B, l'aperçu après le déclic, le sens de « scan automatique »~~ tranchés le 21 décembre : le choix d'abord, le ticket gardé et ses coins après le déclic, ce viseur |
 | à lui, hors planche | scanner un vrai ticket sur `app.cause.fr` : la correction du 16 décembre (`93bc969`, §709) y est servie, pas encore vue chez lui ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
-| au codage, après son choix | retirer les deux recopies de la planche (`ANALYSE` recopie `DETECTION`, à exporter ; l'aiguillage de `prendre` devient une fonction de `nettoyer-photo.ts`) ; le suivi d'une image à l'autre en règle pure de `src/lib/`, éprouvée seule ; le viseur remet sa photo à `usePriseDuTicket` (`AchatsTva.tsx`, `CarteARegarder.tsx`) ; la caméra refusée ouvre la prise d'aujourd'hui ; une suite navigateur avec `--use-file-for-fake-video-capture`, flou compris |
+| au codage, après son choix | retirer les recopies de la planche (`ANALYSE` recopie `DETECTION`, à exporter ; l'aiguillage de `prendre` et `coinsParDefaut` deviennent des fonctions de `nettoyer-photo.ts` ; les gestes des coins redessinés dans `feuilles.js` partent, le viseur appelle la vraie prise) ; la feuille du choix ; « Le ticket gardé » après chaque scan ; le suivi d'une image à l'autre en règle pure de `src/lib/`, éprouvée seule ; le viseur remet sa photo à `usePriseDuTicket` (`AchatsTva.tsx`, `CarteARegarder.tsx`) ; la caméra refusée ouvre la prise d'aujourd'hui ; une suite navigateur avec `--use-file-for-fake-video-capture`, flou compris |
 | trouvé en vérifiant la publication, à trancher par lui | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
-| limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photos » restent |
+| limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
 

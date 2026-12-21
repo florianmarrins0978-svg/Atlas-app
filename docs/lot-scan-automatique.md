@@ -1,4 +1,4 @@
-# Le scan du ticket : remarche-t-il, et le scan automatique (20 décembre 2026)
+# Le scan du ticket : remarche-t-il, et le scan automatique (20 et 21 décembre 2026)
 
 ## La demande
 
@@ -10,6 +10,14 @@ Puis, pendant le lot :
 > Oublie pas, je ne veux pas de rustine, pas de doublon et vérification en base
 > réel à la fin voir si la correction n'a rien casser ailleurs et que tout
 > fonctionne correctement
+
+Puis, le 21 décembre, après avoir vu la première planche :
+
+> Alors ouais, il faut que quand je clique sur le scan, on me propose les choses
+> comme avant et en plus scan automatique. Comme ça je choisis par exemple hop,
+> scan automatique, ça scanne. Et ensuite il faut aussi comme avant pouvoir
+> régler les pointes pour ne prendre que le ticket et pouvoir supprimer par
+> exemple mon doigt.
 
 ## 1. Le scan du ticket remarche-t-il ?
 
@@ -31,51 +39,80 @@ alors la phrase exacte.
 
 ## 2. Le scan automatique : une planche, rien de codé
 
-**Lecture de sa demande, à lui confirmer :** « le scan automatique », c'est le
-viseur des applis de scan : l'appareil photo s'ouvre DANS Cause, trouve le
-ticket en direct, et se déclenche seul quand le ticket est net et immobile.
-« En plus de ce qu'on a déjà » : le déclencheur à la main, la photothèque et le
-PDF restent.
-
 `CLAUDE.md` §3 bis : un geste neuf se dessine d'abord. La planche :
 `appli/soignee/ticket-scan-automatique.html`, posée sur le **vrai écran Ma TVA
 figé** (`appli/scripts/ticket-scan-automatique/figer.mjs`, données de
 démonstration), composée par `composer.mjs`.
 
+### Ce que sa réponse du 21 décembre suppose, corrigé
+
+| Ce qu'il suppose | Ce qui est vrai | Ce que la planche fait |
+|---|---|---|
+| « On me propose les choses comme avant et en plus scan automatique » : une ligne de plus dans le menu de l'iPhone (Photothèque, Prendre une photo, Choisir le fichier) | Une page web ne peut rien ajouter à ce menu : c'est celui du système, ouvert par `<input type="file">` | Cause propose d'abord son propre choix : **« Scan automatique »** ou **« Photo ou fichier »**, qui ouvre le menu d'avant tel quel. L'ancien chemin coûte donc un appui de plus |
+| « Comme avant pouvoir régler les pointes » | Aujourd'hui, les coins ne s'ouvrent que quand le téléphone doute ; sûr de lui, il ne demande rien (son choix du 29 novembre, `PriseDuTicket.tsx`, la prise sûre et nette part directement vers l'achat) | Après le scan automatique, **toujours** « Le ticket gardé », avec « Reprendre les coins ». Par « Photo ou fichier », sûr : rien, comme aujourd'hui (à trancher, plus bas) |
+| « Pouvoir supprimer par exemple mon doigt » | Les coins coupent un doigt posé **au bord** du ticket. Un doigt posé **sur le texte** ne s'enlève pas : l'effacer reviendrait à inventer ce qu'il cache, sur une pièce comptable (`CLAUDE.md` §4) | Rien de neuf : le doigt au bord se coupe par les coins ; sur le texte, « Reprendre la photo » |
+
+Vu en la jouant : déplacer **un seul** coin du bas pour couper un doigt penche le
+ticket gardé (le redressement suit les quatre coins). Il faut remonter les
+**deux** coins du bas, et la dernière ligne du ticket sous le doigt est perdue.
+
+### Le parcours de la planche, depuis le 21 décembre
+
+1. Ma TVA, « Scanner un ticket » : une feuille, **« Scan automatique »** (le
+   bouton plein) ou **« Photo ou fichier »**.
+2. « Scan automatique » : le viseur. Il cherche le ticket environ huit fois par
+   seconde, contour pointillé blanc quand il doute, doré quand il est sûr ;
+   « Montrez le ticket », « Plus près » (moins de 650 pixels de large,
+   `LARGEUR_MIN`), « Ne bougez plus », puis l'anneau du déclencheur se remplit
+   en 0,7 s et il se déclenche seul. Le déclencheur à la main reste.
+3. Après le déclic : la **vraie** feuille « Le ticket gardé » de l'appli, figée,
+   avec « Continuer » et « Reprendre les coins ». « Reprendre les coins » ouvre
+   la **vraie** feuille des quatre coins, la loupe sous le doigt ; « Garder ce
+   ticket » revient au ticket gardé, recoupé.
+4. Une prise floue n'est **jamais** montrée en automatique : il la jette, dit
+   « Plus de lumière », et attend la suivante. À la main : la vraie feuille
+   « Photo floue ».
+5. « Reprendre la photo » ramène d'où l'on vient : le viseur après un scan, le
+   menu du téléphone après « Photo ou fichier ».
+6. « Photo ou fichier » : le chemin d'aujourd'hui, inchangé (sûr et net : la
+   feuille de l'achat directement ; doute : les coins ; floue : « Photo floue » ;
+   un PDF part tel quel).
+7. Sans caméra (ordinateur, accès refusé) : « Essayer avec un exemple » filme la
+   photo `ticket-sur-le-genou.jpg` comme une main qui tremble et s'approche.
+
 **Le calcul est le code de l'appli, assemblé depuis `src/` à chaque
 composition** (`codeDeLAppli`, `composer.mjs`, par esbuild) : la recherche du
 ticket et son redressement (`src/lib/redresser-ticket.ts`), la lecture de la
-photo (`lirePhotoDuTicket`, `ticketSurSesCoins`, `src/components/atlas/nettoyer-photo.ts`)
-et la reconnaissance d'un PDF (`estUnPdf`). La photo du viseur devient un
-fichier et prend le chemin d'une photo d'aujourd'hui. Seuls le suivi d'une image
-à l'autre et le déclic sont propres à la planche (`viseur.js`) : ils rejoindront
-`src/` au codage.
+photo (`lirePhotoDuTicket`, `ticketSurSesCoins`, `src/components/atlas/nettoyer-photo.ts`),
+la reconnaissance d'un PDF (`estUnPdf`) et les types acceptés
+(`ACCEPT_PHOTOS_OU_PDF`). **Les feuilles sont les vraies**, figées par un vrai
+geste dans l'appli (`figer.mjs` pose une photo de deux papiers sur Ma TVA, garde
+la feuille des coins, puis « Le ticket gardé », puis une photo floue) ;
+`feuilles.js` ne fait que les rendre vivantes.
 
-**Deux recopies restent dans la planche, nommées en tête de `viseur.js`, et
+**Recopies qui restent dans la planche, nommées en tête de leur fichier, et
 partent au codage** (toucher `src/` avant son choix est interdit, `CLAUDE.md`
-§3 bis) : `ANALYSE` (640) recopie `DETECTION` de `redresser-ticket.ts`, qui
-n'est pas exportée ; l'aiguillage d'`aiguiller` (sûr et net, flou ou trop loin,
-doute) recopie celui de `prendre` (`PriseDuTicket.tsx`), enfermé dans un crochet
-React. Au codage, il devient une fonction de `nettoyer-photo.ts` que le viseur et
-la prise d'aujourd'hui appellent.
+§3 bis) : `ANALYSE` (640) recopie `DETECTION` de `redresser-ticket.ts`, non
+exportée (`viseur.js`) ; l'aiguillage d'`aiguiller` et `coinsParDefaut`
+recopient ceux de `PriseDuTicket.tsx`, enfermés dans le crochet React ; les
+gestes des coins et la loupe redessinent ceux de `CoinsAuDoigt` sur la feuille
+figée (`feuilles.js`). Au codage, le viseur remet sa photo à la vraie prise :
+aucune de ces recopies n'y entre.
 
-Ce que fait le viseur :
+### Les mesures du 21 décembre (Chromium sans écran, sur ce poste)
 
-- il cherche le ticket environ huit fois par seconde, sur une image de 640 pixels ;
-- un contour pointillé blanc quand il doute, doré quand il est sûr ;
-- « Montrez le ticket », « Plus près » (moins de 650 pixels de large, la règle
-  `LARGEUR_MIN` de l'appli), « Ne bougez plus », puis l'anneau du déclencheur se
-  remplit en 0,7 s et il se déclenche ;
-- une prise floue n'est **jamais** montrée en automatique : il la jette, dit
-  « Plus de lumière », et attend la suivante ;
-- le déclencheur à la main suit la prise d'aujourd'hui (floue : « Photo floue » ;
-  il doute : la feuille des quatre coins) ;
-- « Photos » : la photothèque et le PDF, comme aujourd'hui ;
-- « Auto » ou « Manuel », gardé dans le téléphone ;
-- sans caméra (ordinateur, accès refusé) : « Essayer avec un exemple » filme la
-  photo `ticket-sur-le-genou.jpg` comme une main qui tremble et s'approche.
+| Essai | Résultat |
+|---|---|
+| Le parcours entier, sans caméra (choix, viseur, exemple, ticket gardé, coins, loupe, Continuer, Reprendre la photo, Photo ou fichier avec un ticket net, deux papiers, une photo floue, un PDF, « Écrire à la main ») | **25 contrôles sur 25** ; déclic seul de l'exemple en 3,7 s ; un coin tiré change le ticket gardé (775 × 900 puis 715 × 900) ; aucune erreur dans la console |
+| La fausse caméra Chromium, ticket net et immobile | « Le ticket gardé » après 1,4 s ; caméra éteinte ; image de 1080 × 1920, ticket cherché en 38 ms |
+| **Contre-épreuve** : la même caméra, image floue | aucun déclic seul en 6 s ; « Plus de lumière » ; à la main, « Photo floue », dont « Reprendre la photo » rouvre le viseur |
+| Gardes du dépôt sur la planche | `test-aucun-tiret`, `test-aucune-fleche`, `test-nom-cause`, `test-une-seule-recherche`, `test-planche-figee-barre`, `test-chartes-lisibles` (17 sur 17) : verts |
 
-### Les mesures (Chromium sans écran, sur ce poste)
+### La première planche, du 20 décembre (remplacée)
+
+Un viseur qui s'ouvrait directement sur « Scanner un ticket », avec « Auto » ou
+« Manuel », un bouton « Photos » pour la photothèque et le PDF, et son propre
+aperçu du ticket pris. Ses mesures, gardées pour l'histoire :
 
 | Essai | Résultat |
 |---|---|
@@ -87,8 +124,12 @@ Ce que fait le viseur :
 
 ### La vérification en base montée, à la fin (sa consigne)
 
-Aucune ligne de `src/` n'a changé : rien dans l'appli ne peut avoir cassé par ce
-lot. Ce qui est vérifié, c'est que le chemin du ticket, celui de sa première
+Rejouée le 21 décembre, après la fusion de `main` (`e773ed0`), avec les mêmes
+chiffres que le 20 : 12 sur 12, 2 sur 2 (11 contrôles), `tsc` 0 erreur.
+`npm run niveau` : niveau 1, « rien qui s'exécute ».
+
+Aucune ligne de `src/` n'a changé (`git status --short src` : 0 ligne) : rien
+dans l'appli ne peut avoir cassé par ce lot. Ce qui est vérifié, c'est que le chemin du ticket, celui de sa première
 question, marche de bout en bout sur une base PostgreSQL montée
 (`source scripts/monter-base-locale.sh`, base `atlas_test`).
 
@@ -115,7 +156,15 @@ l'éclair ne prend plus aucun appui.
 
 ### Ce que la correction a supprimé
 
-Sur sa remarque « pas de doublon », dans la première version de la planche
+Le 21 décembre, de la planche : l'interrupteur « Auto » ou « Manuel » (le choix
+se fait désormais sur la feuille), le bouton « Photos » du viseur et son champ
+de fichier (« Photo ou fichier » ouvre celui de l'écran), l'aperçu du ticket que
+le viseur dessinait lui-même (remplacé par la vraie feuille « Le ticket gardé »),
+et la lecture de la photo qu'il refaisait (il remet son fichier à
+`window.Feuilles`, le même chemin qu'une photo choisie). `viseur.js` : 118 lignes
+retirées, 19 ajoutées.
+
+Le 20 décembre, sur sa remarque « pas de doublon », dans la première version de la planche
 (poussée sur `main` en `0100975`) : la lecture de la photo recopiée à la main
 dans `viseur.js` (`traiter`, `versToile`, la réduction à 4 000 pixels `COTE_LU`,
 le décodage par `createImageBitmap`, le test du PDF par son extension). Elles
@@ -138,7 +187,7 @@ caméra sur le ticket NET : aucun déclic seul, « Plus de lumière », et à la
   mégapixels. En 1080 × 1920, le ticket doit couvrir 60 % de la largeur : un
   ticket plus de trois fois plus long que large ne peut pas tenir entier ET
   assez large, il resterait sur « Plus près » (le déclencheur à la main et
-  « Photos » restent). Demandé à la caméra : jusqu'à 3840 × 2160. Ce que son
+  « Photo ou fichier » restent). Demandé à la caméra : jusqu'à 3840 × 2160. Ce que son
   iPhone donne réellement : inconnu, confiance moyenne qu'il donne au moins
   1920 × 1080.
 
@@ -153,9 +202,11 @@ caméra sur le ticket NET : aucun déclic seul, « Plus de lumière », et à la
 | Quoi | Qui |
 |---|---|
 | Essayer la planche sur son iPhone, et dire la ligne de mesure | lui |
-| A : « Scanner un ticket » ouvre le viseur, la photothèque et le PDF passent par « Photos » ; B : un troisième bouton à côté des deux d'aujourd'hui | lui |
-| Après le déclic : l'aperçu du ticket pris, ou la feuille de l'achat tout de suite | lui |
-| Confirmer que « scan automatique » voulait dire ce viseur | lui |
+| Par « Photo ou fichier », quand le téléphone est sûr : rien, comme aujourd'hui, ou aussi « Le ticket gardé » et ses coins, comme après le scan | lui |
 | Scanner un vrai ticket sur `app.cause.fr` et dire ce qui s'affiche | lui |
 | La vérification en ligne de `pages.yml`, rouge depuis le 19 décembre au soir : une page au hasard répond 503, sans reprise, et la batterie contre le site en ligne est sautée depuis. La planche, elle, est publiée et répond 200 (déploiement réussi). Correction proposée dans `TODO.md` | lui : « oui » ou « non » à la correction |
-| Le codage, une fois la planche choisie : le suivi en règle pure de `src/lib/` éprouvée seule, le viseur qui remet sa photo à `usePriseDuTicket` (Ma TVA et la carte du Check up), la prise d'aujourd'hui si la caméra est refusée, une suite navigateur avec la fausse caméra de Chromium | une session, après son choix |
+| Le codage, une fois la planche choisie : le suivi en règle pure de `src/lib/` éprouvée seule, l'aiguillage sorti du crochet dans `nettoyer-photo.ts`, la feuille du choix, le viseur qui remet sa photo à `usePriseDuTicket` (Ma TVA et la carte du Check up), « Le ticket gardé » après chaque scan, la prise d'aujourd'hui si la caméra est refusée, une suite navigateur avec la fausse caméra de Chromium | une session, après son choix |
+
+Tranché par lui le 21 décembre, et retiré de ce tableau : le scan automatique
+est bien ce viseur ; le choix se propose d'abord (« Scan automatique » ou
+l'ancien chemin) ; après le déclic, le ticket gardé et ses coins.

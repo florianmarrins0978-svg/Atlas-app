@@ -1837,16 +1837,16 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 .planche-tete .a-trancher-titre { margin: 12px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--atlas-orTexte, #8b6835); }
 .planche-dit { z-index: 300 !important; }
 #planche-mesure { margin: 10px 0 0; font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--atlas-inkSoft, #4a4a44); }
+/* Une feuille figée porte « flex » : sans ceci, l'attribut hidden ne la cacherait pas. */
+.feuille-planche[hidden] { display: none !important; }
+#prise-fichier { display: none; }
 
 #viseur { position: fixed; inset: 0; z-index: 200; max-width: 520px; margin: 0 auto; display: grid; grid-template-rows: auto 1fr auto;
   background: #000; color: #fff; font-family: var(--font-sans); -webkit-user-select: none; user-select: none; }
 #viseur[hidden] { display: none; }
-.viseur-haut { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; }
+.viseur-haut { display: flex; align-items: center; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; }
 .viseur-rond { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; cursor: pointer; }
 .viseur-rond svg { width: 20px; height: 20px; }
-#viseur-auto { min-width: 92px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font: 600 15px/1 var(--font-sans); cursor: pointer;
-  background: rgba(255,255,255,0.14); color: #fff; }
-#viseur-auto[aria-pressed="true"] { background: var(--atlas-or, #b98b47); color: #1c1c1a; }
 .viseur-scene { position: relative; overflow: hidden; background: #000; }
 .viseur-scene video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .viseur-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -1855,37 +1855,16 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 #viseur-indice { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; white-space: nowrap;
   background: rgba(0,0,0,0.6); font-size: 16px; font-weight: 600; }
 #viseur-indice[hidden] { display: none; }
-.viseur-bas { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px 18px calc(env(safe-area-inset-bottom) + 20px); }
-#viseur-photos { justify-self: start; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; min-height: 56px;
-  border: 0; background: none; color: #fff; font: 500 13px/1 var(--font-sans); cursor: pointer; }
-#viseur-photos svg { width: 26px; height: 26px; }
+.viseur-bas { display: grid; place-items: center; padding: 16px 18px calc(env(safe-area-inset-bottom) + 20px); }
 #viseur-declencheur { --p: 0; width: 78px; height: 78px; border: 0; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
   background: conic-gradient(var(--atlas-or, #b98b47) calc(var(--p) * 1turn), rgba(255,255,255,0.4) 0); }
 #viseur-declencheur span { width: 64px; height: 64px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #000; }
 #viseur.eclair .viseur-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #fff; animation: viseur-eclair 380ms ease-out forwards; }
 @keyframes viseur-eclair { from { opacity: 0.85; } to { opacity: 0; } }
-
 #viseur-sans-camera { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: #111; }
 #viseur-sans-camera[hidden] { display: none; }
 #viseur-sans-camera p { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
 .viseur-doux { min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; font: 600 16px/1 var(--font-sans); cursor: pointer; background: rgba(255,255,255,0.16); color: #fff; }
-
-#viseur-resultat { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: auto 1fr auto; gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 18px); background: var(--atlas-cream, #f5f3ee); color: var(--atlas-ink, #1c1c1a); }
-#viseur-resultat[hidden] { display: none; }
-#viseur-titre { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; font-weight: 400; }
-#viseur-avis { margin: 6px 0 0; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4;
-  background: var(--atlas-carteAmbreFond, #f6ecd8); color: var(--atlas-carteAmbreTexte, #6b4d1f); }
-#viseur-avis[hidden] { display: none; }
-.viseur-apercu { display: grid; place-items: center; min-height: 0; padding: 12px; border-radius: 16px; background: var(--atlas-rustTint, #ece9e1); }
-#viseur-apercu { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; background: #fff; box-shadow: 0 6px 16px -8px rgba(28,28,26,0.45); }
-.viseur-gestes { display: grid; gap: 2px; }
-#viseur-continuer { min-height: 52px; border: 0; border-radius: 999px; font: 600 16px/1 var(--font-sans); cursor: pointer;
-  background: var(--atlas-plein, #1c1c1a); color: var(--atlas-card, #fff); }
-#viseur-reprendre { min-height: 48px; border: 0; background: none; font: 600 16px/1 var(--font-sans); cursor: pointer; color: var(--atlas-orTexte, #8b6835); }
-#viseur-resultat:not([data-genre="pris"]):not([data-genre="doute"]) #viseur-continuer { order: 2; background: none; color: var(--atlas-ink, #1c1c1a); font-weight: 500; }
-#viseur-resultat:not([data-genre="pris"]):not([data-genre="doute"]) #viseur-reprendre { order: 1; min-height: 52px; border-radius: 999px; background: var(--atlas-plein, #1c1c1a); color: var(--atlas-card, #fff); }
-#viseur-fichier { display: none; }
 @media (prefers-reduced-motion: reduce) { #viseur.eclair .viseur-scene::after { animation-duration: 1ms; } }
 </style></head>
 <body class="font-body antialiased">
@@ -1893,17 +1872,15 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 
 <p class="a-trancher-titre">À trancher</p>
 <ul class="a-trancher">
-  <li><b>A</b>&nbsp;: «&nbsp;Scanner un ticket&nbsp;» ouvre ce viseur, et la photothèque comme le PDF passent par «&nbsp;Photos&nbsp;». <b>B</b>&nbsp;: un troisième bouton, à côté des deux d'aujourd'hui.</li>
-  <li>Après le déclic&nbsp;: l'aperçu du ticket pris, comme ici, ou la feuille de l'achat tout de suite.</li>
+  <li>Par «&nbsp;Photo ou fichier&nbsp;», quand le téléphone est sûr&nbsp;: rien, comme aujourd'hui, ou aussi «&nbsp;Le ticket gardé&nbsp;» et ses coins, comme après le scan.</li>
 </ul>
 <p id="planche-mesure" hidden=""></p></header>
 <div data-planche="ma-tva"><div hidden=""><!--$--><!--/$--></div><!--$--><!--/$--><div class="atlas-cadre mx-auto flex max-w-md flex-col bg-paper" style="min-height:calc(100dvh - var(--atlas-bandeau) - var(--atlas-haut))"><main class="atlas-contenu atlas-colonne flex-1"><!--$--><div style="background-color:var(--atlas-cream, #f5f3ee);color:var(--atlas-ink, #1c1c1a);font-family:var(--font-body);min-height:100%"><div class="pb-16"><header><div class="flex items-center justify-between gap-4 px-[26px] pt-7"><a aria-label="Retour" data-geste-retour="" class="flex items-center justify-center rounded-full" style="height:40px;width:40px;background-color:var(--atlas-rustTint, #ece9e1)" href="/" data-dit="Dans l'appli : ouvre « Retour »."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--atlas-rust, #2f3b2f)" stroke-width="2.4"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><button type="button" aria-label="Ouvrir l'assistant" aria-expanded="false" class="atlas-plein flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style="background-color:var(--atlas-plein, #7d9a6d)" data-dit="Dans l'appli : ouvre « Ouvrir l'assistant »."><svg width="19" height="19" viewBox="0 0 24 24" fill="none" style="stroke:var(--atlas-card, #faf9f5)" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></button></div><div class="flex items-start justify-between gap-4 px-[26px] pt-5"><div class="min-w-0"><h1 class="text-[36px] leading-[1.02]" style="font-family:var(--font-display);letter-spacing:-0.018em">Décembre 2026</h1></div><div class="flex flex-shrink-0 items-start gap-3 self-stretch"></div></div></header><p class="mt-2 px-[26px] text-[15px] font-bold" style="color:var(--atlas-or, #B98B47)">Ma TVA</p><div class="relative mt-5"><div data-atlas="frise-periodes" class="flex items-stretch gap-0.5 overflow-x-auto pr-6"><span class="sticky left-0 z-[2] flex items-center pl-6 pr-3" style="background-color:var(--atlas-cream, #f5f3ee);box-shadow:1px 0 0 var(--atlas-lineSoft, rgba(28,28,26,0.07)), 14px 0 14px -10px var(--atlas-cream, #f5f3ee)"><button type="button" aria-label="Choisir une période" aria-expanded="false" class="flex h-11 flex-shrink-0 items-center gap-[7px] rounded-full pl-2 pr-3" style="box-shadow:inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))" data-dit="Dans l'appli : ouvre « Choisir une période »."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--atlas-or, #B98B47)" stroke-width="1.6" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.4" rx="2.4"></rect><path d="M3.2 9.6h17.6"></path><path d="M8 3.4v3.2M16 3.4v3.2" stroke-linecap="round"></path></svg><span class="text-[17px] leading-none tabular-nums" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)">2026</span></button></span><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=1" data-dit="Dans l'appli : ouvre « Janvier »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Janvier</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=2" data-dit="Dans l'appli : ouvre « Février »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Février</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=3" data-dit="Dans l'appli : ouvre « Mars »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Mars</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=4" data-dit="Dans l'appli : ouvre « Avril »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Avril</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=5" data-dit="Dans l'appli : ouvre « Mai »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Mai</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=6" data-dit="Dans l'appli : ouvre « Juin »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Juin</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=7" data-dit="Dans l'appli : ouvre « Juillet »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Juillet</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=8" data-dit="Dans l'appli : ouvre « Août »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Août</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=9" data-dit="Dans l'appli : ouvre « Septembre »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Septembre</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=10" data-dit="Dans l'appli : ouvre « Octobre »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Octobre</span></a><a class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-medium" style="color:var(--atlas-inkSoft, #4a4a44);min-height:44px" href="/termines/tva?annee=2026&amp;t=11" data-dit="Dans l'appli : ouvre « Novembre »."><span class="pb-[7px]" style="border-bottom:1.5px solid transparent">Novembre</span></a><a aria-current="page" class="flex flex-none items-start px-[10px] pt-[11px] text-[15.5px] whitespace-nowrap font-bold" style="color:var(--atlas-ink, #1c1c1a);min-height:44px" href="/termines/tva?annee=2026&amp;t=12" data-dit="Dans l'appli : ouvre « Décembre »."><span class="pb-[7px]" style="border-bottom:1.5px solid var(--atlas-or, #B98B47)">Décembre</span></a></div><span aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 w-8" style="background:linear-gradient(to right, transparent, var(--atlas-cream, #f5f3ee))"></span></div><p data-atlas="rythme" class="mt-2.5 px-6 text-[15px] leading-[1.55]" style="color:var(--atlas-inkSoft, #4a4a44)">Déclaration<!-- --> <span class="relative inline-block"><button type="button" data-atlas="rythme-actuel" aria-haspopup="listbox" aria-expanded="false" class="inline-flex min-h-[44px] items-center bg-transparent p-0 font-semibold" style="color:var(--atlas-ink, #1c1c1a)" data-dit="Dans l'appli : ouvre « mensuelle »."><span style="border-bottom:1.5px solid var(--atlas-or, #B98B47);padding-bottom:1px">mensuelle</span></button></span></p><section class="mt-[22px] px-6" aria-label="Le relevé de la période"><div data-atlas="montant-collectee" class="grid w-full items-baseline gap-x-2.5 text-left py-[11px]" style="grid-template-columns:1fr auto 44px;min-height:48px"><a data-atlas="montant-collectee-ouvrir" class="-my-[11px] block py-[11px]" href="/termines/tva/collectee?annee=2026&amp;t=12" data-dit="Dans l'appli : ouvre « TVA collectée »."><span class="text-[15.5px] font-semibold" style="color:var(--atlas-ink, #1c1c1a)">TVA collectée</span></a><button type="button" aria-label="Copier tva collectée" class="col-span-2 grid items-baseline gap-x-2.5" style="grid-template-columns:auto 44px" data-dit="Dans l'appli : ouvre « Copier tva collectée »."><span class="relative justify-self-end font-medium" style="font-family:var(--font-display);font-size:20px;color:var(--atlas-carteBleuTexte, #35608d);font-variant-numeric:tabular-nums lining-nums">0,00&nbsp;€</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--atlas-or, #B98B47)" stroke-width="1.6" aria-hidden="true" class="justify-self-end self-center"><rect x="9" y="9" width="11" height="11" rx="2.4"></rect><path d="M15 5.6A2.6 2.6 0 0 0 12.4 3H6.6A2.6 2.6 0 0 0 4 5.6v5.8A2.6 2.6 0 0 0 6.6 14" stroke-linecap="round"></path></svg></button></div><div data-atlas="montant-deductible" class="grid w-full items-baseline gap-x-2.5 text-left py-[11px]" style="grid-template-columns:1fr auto 44px;min-height:48px"><a data-atlas="montant-deductible-ouvrir" class="-my-[11px] block py-[11px]" href="/termines/tva/deductible?annee=2026&amp;t=12" data-dit="Dans l'appli : ouvre « TVA déductible »."><span class="text-[15.5px] font-semibold" style="color:var(--atlas-ink, #1c1c1a)">TVA déductible</span></a><button type="button" aria-label="Copier tva déductible" class="col-span-2 grid items-baseline gap-x-2.5" style="grid-template-columns:auto 44px" data-dit="Dans l'appli : ouvre « Copier tva déductible »."><span class="relative justify-self-end font-medium" style="font-family:var(--font-display);font-size:20px;color:var(--atlas-carteVertTexte, #506f44);font-variant-numeric:tabular-nums lining-nums"><span aria-hidden="true" class="absolute right-full" style="margin-right:7px;color:var(--atlas-carteVertTexte, #506f44);font-weight:400">−</span>0,00&nbsp;€</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--atlas-or, #B98B47)" stroke-width="1.6" aria-hidden="true" class="justify-self-end self-center"><rect x="9" y="9" width="11" height="11" rx="2.4"></rect><path d="M15 5.6A2.6 2.6 0 0 0 12.4 3H6.6A2.6 2.6 0 0 0 4 5.6v5.8A2.6 2.6 0 0 0 6.6 14" stroke-linecap="round"></path></svg></button></div><div class="mt-3 h-px" style="background-color:var(--atlas-line, rgba(28,28,26,0.12))" aria-hidden="true"></div><button type="button" data-atlas="montant-reste" aria-label="Copier tva à payer" class="grid w-full items-baseline gap-x-2.5 text-left pt-[15px]" style="grid-template-columns:1fr auto 44px;min-height:48px" data-dit="Dans l'appli : ouvre « Copier tva à payer »."><span class="text-[15.5px] font-bold" style="color:var(--atlas-or, #B98B47)">TVA à payer</span><span class="relative justify-self-end font-medium" style="font-family:var(--font-display);font-size:34px;letter-spacing:-0.01em;color:var(--atlas-ink, #1c1c1a);font-variant-numeric:tabular-nums lining-nums">0,00&nbsp;€</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--atlas-or, #B98B47)" stroke-width="1.6" aria-hidden="true" class="justify-self-end self-center"><rect x="9" y="9" width="11" height="11" rx="2.4"></rect><path d="M15 5.6A2.6 2.6 0 0 0 12.4 3H6.6A2.6 2.6 0 0 0 4 5.6v5.8A2.6 2.6 0 0 0 6.6 14" stroke-linecap="round"></path></svg></button><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" value=""><div class="mt-1 flex gap-2.5" data-atlas="gestes-deductible"><button type="button" class="flex flex-1 flex-col items-center gap-[7px] rounded-full px-2 py-[13px] text-[15px] font-semibold" style="background-color:var(--atlas-carteVertFond, #e1e8da);color:var(--atlas-carteVertTexte, #506f44)" data-scan-auto=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8.4V6.2A2.2 2.2 0 0 1 6.2 4h2.2M15.6 4h2.2A2.2 2.2 0 0 1 20 6.2v2.2M20 15.6v2.2a2.2 2.2 0 0 1-2.2 2.2h-2.2M8.4 20H6.2A2.2 2.2 0 0 1 4 17.8v-2.2" stroke-linecap="round"></path><path d="M4 12h16" stroke-linecap="round"></path></svg>Scanner un ticket</button><button type="button" class="flex flex-1 flex-col items-center gap-[7px] rounded-full px-2 py-[13px] text-[15px] font-semibold" style="background-color:var(--atlas-carteAmbreFond, #ede3d2);color:var(--atlas-carteAmbreTexte, #806031)" data-dit="Dans l'appli : ouvre « Écrire à la main »."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20h4.2L19 9.2a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8V20z" stroke-linejoin="round"></path><path d="M13.6 6.6l3.8 3.8" stroke-linecap="round"></path></svg>Écrire à la main</button></div></section><div class="mt-[34px] px-6"><div class="flex items-baseline justify-between gap-3"><h2 class="text-[22px]" style="color:var(--atlas-ink, #1c1c1a);font-family:var(--font-display)">Factures en attente</h2><span class="text-[14px] tabular-nums" style="color:var(--atlas-inkSoft, #4a4a44)">rien</span></div><p class="mt-4 text-center text-[15px]" style="color:var(--atlas-inkSoft, #4a4a44)">Tout est réglé. Rien n'attend son paiement.</p></div><section class="mt-[34px] px-6" data-atlas="preuve-collectee"><div class="flex items-baseline justify-between gap-3"><h2 class="text-[22px]" style="color:var(--atlas-ink, #1c1c1a);font-family:var(--font-display)">TVA collectée</h2><span class="text-[14px] tabular-nums" style="color:var(--atlas-inkSoft, #4a4a44)"></span></div><p class="mt-2 text-[13px] font-semibold uppercase tracking-[0.12em]" style="color:var(--atlas-inkSoft, #4a4a44)">Vos factures</p><p class="mt-4 text-center text-[15px]" style="color:var(--atlas-inkSoft, #4a4a44)">Aucun règlement reçu sur cette période.</p></section><section class="mt-[34px] px-6" data-atlas="preuve-deductible"><div class="flex items-baseline justify-between gap-3"><h2 class="text-[22px]" style="color:var(--atlas-ink, #1c1c1a);font-family:var(--font-display)">TVA déductible</h2><span class="text-[14px] tabular-nums" style="color:var(--atlas-inkSoft, #4a4a44)"></span></div><p class="mt-2 text-[13px] font-semibold uppercase tracking-[0.12em]" style="color:var(--atlas-inkSoft, #4a4a44)">Vos achats</p><p class="mt-4 text-center text-[15px]" style="color:var(--atlas-inkSoft, #4a4a44)">Rien encore. Scannez un ticket, ou écrivez-le.</p></section><p class="mt-10 px-8 text-center text-[14px] leading-[1.55]" style="color:var(--atlas-inkSoft, #4a4a44)">Ce relevé est préparé par Cause à partir de vos<!-- --> <!-- -->règlements<!-- -->. Il ne vaut pas déclaration : celle-ci reste à faire par votre outil comptable.</p></div></div><!--$--><!--/$--><!--/$--></main><nav class="atlas-nav-basse fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md" aria-label="Navigation principale" style="background-color:var(--atlas-cream, #f5f3ee)"><div class="atlas-nav-onglets relative grid px-3.5 pb-2 pt-[18px]" style="--atlas-onglets:5;--atlas-onglet-rang:2"><a class="atlas-nav-onglet relative z-[1] pb-2 text-center text-[13px] leading-[1.25] font-semibold" style="color:var(--atlas-muted, #8a8578);transform:none;transition:color 320ms cubic-bezier(0.22,0.61,0.36,1), transform 340ms cubic-bezier(0.34,1.4,0.5,1)" href="/" data-dit="Dans l'appli : ouvre « Chantiers ».">Chantiers</a><a class="atlas-nav-onglet relative z-[1] pb-2 text-center text-[13px] leading-[1.25] font-semibold" style="color:var(--atlas-muted, #8a8578);transform:none;transition:color 320ms cubic-bezier(0.22,0.61,0.36,1), transform 340ms cubic-bezier(0.34,1.4,0.5,1)" href="/planning" data-dit="Dans l'appli : ouvre « Planning ».">Planning</a><a aria-current="page" class="atlas-nav-onglet relative z-[1] pb-2 text-center text-[13px] leading-[1.25] font-bold" style="color:var(--atlas-onglet-encre, var(--atlas-ink, #1c1c1a));transform:translateY(-2px);transition:color 320ms cubic-bezier(0.22,0.61,0.36,1), transform 340ms cubic-bezier(0.34,1.4,0.5,1)" href="/termines" data-dit="Dans l'appli : ouvre « Terminés ».">Terminés</a><a class="atlas-nav-onglet relative z-[1] pb-2 text-center text-[13px] leading-[1.25] font-semibold" style="color:var(--atlas-muted, #8a8578);transform:none;transition:color 320ms cubic-bezier(0.22,0.61,0.36,1), transform 340ms cubic-bezier(0.34,1.4,0.5,1)" href="/paysage" data-dit="Dans l'appli : ouvre « Outils ».">Outils</a><a class="atlas-nav-onglet relative z-[1] pb-2 text-center text-[13px] leading-[1.25] font-semibold" style="color:var(--atlas-muted, #8a8578);transform:none;transition:color 320ms cubic-bezier(0.22,0.61,0.36,1), transform 340ms cubic-bezier(0.34,1.4,0.5,1)" href="/reglages" data-dit="Dans l'appli : ouvre « Réglages ».">Réglages</a><span aria-hidden="true" class="atlas-nav-trait pointer-events-none absolute bottom-2 left-3.5 z-0"><span class="block"></span></span></div></nav></div></div>
 <div class="planche-dit" role="status"></div>
-
-<div id="viseur" hidden="" role="dialog" aria-label="Scanner un ticket">
+<div class="fixed inset-0 z-40 flex items-end feuille-planche" style="background-color: rgba(0, 0, 0, 0.35);" id="feuille-coins" hidden=""><div class="atlas-feuille overflow-y-auto rounded-t-[26px] px-6 pb-9 pt-3" style="background-color: var(--atlas-cream, #f5f3ee); max-height: 88svh;"><button type="button" aria-label="Refermer" class="mx-auto mb-3 flex h-7 w-full items-center justify-center"><span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12));"></span></button><div data-atlas="feuille-coins-du-ticket"><h2 class="text-[26px] leading-[1.15]" style="font-family: var(--font-display);">Les quatre coins</h2><p class="mt-1 text-[15.5px] leading-[1.4]" style="color: var(--atlas-ink, #1c1c1a);">Posez chaque rond sur un coin du ticket.</p><div class="relative mt-3 overflow-hidden rounded-[16px]" style="background-color: color-mix(in srgb, var(--atlas-ink, #1c1c1a) 92%, transparent); touch-action: none; user-select: none;"><canvas class="mx-auto block max-h-[46svh] w-auto max-w-full" width="675" height="900"></canvas><svg class="absolute inset-0 m-auto h-full w-full" viewBox="0 0 675 900" preserveAspectRatio="xMidYMid meet" aria-label="Les quatre coins du ticket, à poser du doigt" style="overflow: visible;"><polygon points="178.59375,150.46875 658.125,240.46875 562.5,487.96875 209.53125,468.28125" fill="color-mix(in srgb, var(--atlas-or, #B98B47) 18%, transparent)" stroke="var(--atlas-or, #B98B47)" stroke-width="9.375" stroke-linejoin="round"></polygon><g role="slider" tabindex="0" aria-label="Coin haut gauche" aria-valuetext="26 %, 17 %" data-atlas="coin-0" style="cursor: grab;"><circle cx="178.59375" cy="150.46875" r="60" fill="transparent"></circle><circle cx="178.59375" cy="150.46875" r="30" fill="color-mix(in srgb, var(--atlas-ink, #1c1c1a) 38%, transparent)" stroke="var(--atlas-card, #faf9f5)" stroke-width="8.823529411764707"></circle></g><g role="slider" tabindex="0" aria-label="Coin haut droit" aria-valuetext="98 %, 27 %" data-atlas="coin-1" style="cursor: grab;"><circle cx="658.125" cy="240.46875" r="60" fill="transparent"></circle><circle cx="658.125" cy="240.46875" r="30" fill="color-mix(in srgb, var(--atlas-ink, #1c1c1a) 38%, transparent)" stroke="var(--atlas-card, #faf9f5)" stroke-width="8.823529411764707"></circle></g><g role="slider" tabindex="0" aria-label="Coin bas droit" aria-valuetext="83 %, 54 %" data-atlas="coin-2" style="cursor: grab;"><circle cx="562.5" cy="487.96875" r="60" fill="transparent"></circle><circle cx="562.5" cy="487.96875" r="30" fill="color-mix(in srgb, var(--atlas-ink, #1c1c1a) 38%, transparent)" stroke="var(--atlas-card, #faf9f5)" stroke-width="8.823529411764707"></circle></g><g role="slider" tabindex="0" aria-label="Coin bas gauche" aria-valuetext="31 %, 52 %" data-atlas="coin-3" style="cursor: grab;"><circle cx="209.53125" cy="468.28125" r="60" fill="transparent"></circle><circle cx="209.53125" cy="468.28125" r="30" fill="color-mix(in srgb, var(--atlas-ink, #1c1c1a) 38%, transparent)" stroke="var(--atlas-card, #faf9f5)" stroke-width="8.823529411764707"></circle></g></svg><canvas width="208" height="208" aria-hidden="true" class="pointer-events-none absolute h-[104px] w-[104px] rounded-full transition-opacity duration-150" style="opacity: 0; left: 0px; top: 0px; background-color: color-mix(in srgb, var(--atlas-ink, #1c1c1a) 92%, transparent); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 55%, transparent), inset 0 0 0 3px var(--atlas-card, #faf9f5);"></canvas></div><div class="mt-4 grid gap-1"><button type="button" data-atlas="garder-ce-ticket" class="flex w-full items-center justify-center gap-2 px-9 py-[13px] text-[17px] atlas-plein" style="border-radius: 9999px; font-family: var(--font-display); background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5);">Garder ce ticket</button><button type="button" class="min-h-[48px] text-[16px] font-medium" data-atlas="garder-la-photo-entiere" style="color: var(--atlas-ink, #1c1c1a);">Garder la photo entière</button><button type="button" class="min-h-[48px] text-[16px] font-semibold" data-atlas="reprendre-la-photo" style="color: var(--atlas-orTexte, #8b6835);">Reprendre la photo</button></div></div></div></div><div class="fixed inset-0 z-40 flex items-end feuille-planche" style="background-color: rgba(0, 0, 0, 0.35);" id="feuille-garde" hidden=""><div class="atlas-feuille overflow-y-auto rounded-t-[26px] px-6 pb-9 pt-3" style="background-color: var(--atlas-cream, #f5f3ee); max-height: 88svh;"><button type="button" aria-label="Refermer" class="mx-auto mb-3 flex h-7 w-full items-center justify-center"><span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12));"></span></button><div data-atlas="feuille-ticket-garde"><h2 class="text-[26px] leading-[1.15]" style="font-family: var(--font-display);">Le ticket gardé</h2><div class="mt-3 flex justify-center rounded-[16px] p-3" style="background-color: var(--atlas-rustTint, #ece9e1);"><canvas class="block max-h-[46svh] w-auto max-w-full" width="900" height="589"></canvas></div><div class="mt-4 grid gap-1"><button type="button" data-atlas="continuer-le-ticket" class="flex w-full items-center justify-center gap-2 px-9 py-[13px] text-[17px] atlas-plein" style="border-radius: 9999px; font-family: var(--font-display); background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5);">Continuer</button><button type="button" class="min-h-[48px] text-[16px] font-semibold" data-atlas="reprendre-les-coins" style="color: var(--atlas-orTexte, #8b6835);">Reprendre les coins</button></div></div></div></div><div class="fixed inset-0 z-40 flex items-end feuille-planche" style="background-color: rgba(0, 0, 0, 0.35);" id="feuille-floue" hidden=""><div class="atlas-feuille overflow-y-auto rounded-t-[26px] px-6 pb-9 pt-3" style="background-color: var(--atlas-cream, #f5f3ee); max-height: 88svh;"><button type="button" aria-label="Refermer" class="mx-auto mb-3 flex h-7 w-full items-center justify-center"><span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12));"></span></button><div data-atlas="feuille-photo-floue"><h2 class="text-[26px] leading-[1.15]" style="font-family: var(--font-display);">Photo floue</h2><p class="mt-2 rounded-[14px] px-3.5 py-2.5 text-[15px] leading-[1.4]" role="status" style="background-color: var(--atlas-carteAmbreFond, #ede3d2); color: var(--atlas-carteAmbreTexte, #806031);">Le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumière.</p><div class="mt-3 flex justify-center rounded-[16px] p-3" style="background-color: var(--atlas-rustTint, #ece9e1);"><canvas class="block max-h-[46svh] w-auto max-w-full" width="675" height="900"></canvas></div><div class="mt-4 grid gap-1"><button type="button" data-atlas="reprendre-la-photo-floue" class="flex w-full items-center justify-center gap-2 px-9 py-[13px] text-[17px] atlas-plein" style="border-radius: 9999px; font-family: var(--font-display); background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5);">Reprendre la photo</button><button type="button" class="min-h-[48px] text-[16px] font-medium" data-atlas="garder-quand-meme" style="color: var(--atlas-ink, #1c1c1a);">Garder quand même</button></div></div></div></div><div class="fixed inset-0 z-40 flex items-end feuille-planche" style="background-color: rgba(0, 0, 0, 0.35);" id="feuille-choix" hidden=""><div class="atlas-feuille overflow-y-auto rounded-t-[26px] px-6 pb-9 pt-3" style="background-color: var(--atlas-cream, #f5f3ee); max-height: 88svh;"><button type="button" aria-label="Refermer" class="mx-auto mb-3 flex h-7 w-full items-center justify-center"><span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12));"></span></button><div data-atlas="feuille-choix-du-scan"><div class="grid gap-1"><button type="button" data-atlas="scan-automatique" class="flex w-full items-center justify-center gap-2 px-9 py-[13px] text-[17px] atlas-plein" style="border-radius: 9999px; font-family: var(--font-display); background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5);">Scan automatique</button><button type="button" class="min-h-[48px] text-[16px] font-semibold" data-atlas="photo-ou-fichier" style="color: var(--atlas-orTexte, #8b6835);">Photo ou fichier</button></div></div></div></div>
+<div id="viseur" hidden="" role="dialog" aria-label="Scan automatique">
   <div class="viseur-haut">
     <button type="button" class="viseur-rond" id="viseur-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-    <button type="button" id="viseur-auto" aria-pressed="true">Auto</button>
   </div>
   <div class="viseur-scene" id="viseur-scene">
     <video id="viseur-video" autoplay="" muted="" playsinline=""></video>
@@ -1912,24 +1889,13 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
     <div id="viseur-sans-camera" hidden="">
       <p>Pas d'appareil photo ici.</p>
       <button type="button" class="viseur-doux" id="viseur-exemple">Essayer avec un exemple</button>
-      <button type="button" class="viseur-doux" id="viseur-photos-sans">Photos</button>
     </div>
   </div>
   <div class="viseur-bas">
-    <button type="button" id="viseur-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M4 17l5.5-5 4 3.5L16 13l4 4"></path></svg>Photos</button>
     <button type="button" id="viseur-declencheur" aria-label="Prendre la photo"><span></span></button>
-    <span></span>
   </div>
-  <div id="viseur-resultat" hidden="">
-    <div><h2 id="viseur-titre">Le ticket pris</h2><p id="viseur-avis" hidden=""></p></div>
-    <div class="viseur-apercu"><canvas id="viseur-apercu"></canvas></div>
-    <div class="viseur-gestes">
-      <button type="button" id="viseur-continuer">Continuer</button>
-      <button type="button" id="viseur-reprendre">Reprendre</button>
-    </div>
-  </div>
-  <input type="file" id="viseur-fichier" accept="image/*,application/pdf">
-</div><script>"use strict";
+</div>
+<input type="file" id="prise-fichier"><script>"use strict";
 var CodeDeLAppli = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -1952,6 +1918,7 @@ var CodeDeLAppli = (() => {
   // <stdin>
   var stdin_exports = {};
   __export(stdin_exports, {
+    ACCEPT_PHOTOS_OU_PDF: () => ACCEPT_PHOTOS_OU_PDF,
     COTE_GARDE: () => COTE_GARDE,
     LARGEUR_MIN: () => LARGEUR_MIN,
     SEUIL_NETTETE: () => SEUIL_NETTETE,
@@ -2448,23 +2415,304 @@ var CodeDeLAppli = (() => {
     if (t === "application/pdf") return true;
     return (t === "" || t === "application/octet-stream") && /\.pdf$/i.test(nom.trim());
   }
+
+  // src/lib/exif.ts
+  var TYPES_IMAGE_ACCEPTES = ["image/jpeg", "image/png", "image/webp"];
+  var ACCEPT_PHOTOS = TYPES_IMAGE_ACCEPTES.join(",");
+  var ACCEPT_PHOTOS_OU_PDF = `${ACCEPT_PHOTOS},application/pdf`;
   return __toCommonJS(stdin_exports);
+})();
+</script>
+<script>// Les feuilles de la prise d'un ticket, dans la planche du scan automatique
+// (`appli/soignee/ticket-scan-automatique.html`), insérées par `composer.mjs`
+// après le code de l'appli assemblé depuis `src/` (`window.CodeDeLAppli`).
+//
+// Les feuilles sont les VRAIES, figées dans l'appli par `figer.mjs` (« Les
+// quatre coins », « Le ticket gardé », « Photo floue ») : ce fichier ne fait
+// que les rendre vivantes. Ce qui s'y calcule passe par le code de l'appli
+// (`lirePhotoDuTicket`, `ticketSurSesCoins`, `estUnPdf`).
+//
+// Recopié de `src/`, et qui en partira au codage : l'aiguillage d'`aiguiller`
+// et `coinsParDefaut` (`PriseDuTicket.tsx`, non exportés), et les gestes des
+// coins (`CoinsAuDoigt`, même fichier), redessinés ici sur la feuille figée.
+// Au codage, le viseur appelle la vraie prise : rien de ceci n'y entre.
+(() => {
+  "use strict";
+  const R = window.CodeDeLAppli;
+  const $ = (s) => document.querySelector(s);
+
+  const feuilles = {
+    choix: $("#feuille-choix"),
+    coins: $("#feuille-coins"),
+    garde: $("#feuille-garde"),
+    floue: $("#feuille-floue"),
+  };
+  const fichier = $("#prise-fichier");
+  fichier.accept = R.ACCEPT_PHOTOS_OU_PDF;
+
+  /** Où l'on revient par « Reprendre la photo » : le viseur, ou la prise d'avant. */
+  let origine = "photo";
+  /** La photo lue, ses coins, et ce que l'appli en a tiré. */
+  let etat = null;
+
+  const direPlanche = (t) => {
+    const d = document.querySelector(".planche-dit");
+    if (!d) return;
+    d.textContent = t;
+    d.classList.add("visible");
+    clearTimeout(direPlanche.m);
+    direPlanche.m = setTimeout(() => d.classList.remove("visible"), 3600);
+  };
+
+  function montrer(nom) {
+    Object.entries(feuilles).forEach(([n, f]) => (f.hidden = n !== nom));
+  }
+  const fermer = () => montrer(null);
+
+  /** Une image prête, à la largeur de la feuille : `Apercu`, dans l'appli. */
+  function peindre(ici, toile) {
+    if (!ici || !toile) return;
+    const e = Math.min(1, 900 / Math.max(toile.width, toile.height));
+    ici.width = Math.round(toile.width * e);
+    ici.height = Math.round(toile.height * e);
+    ici.getContext("2d").drawImage(toile, 0, 0, ici.width, ici.height);
+  }
+
+  function coinsParDefaut(l, h) {
+    return [
+      [l * 0.15, h * 0.12],
+      [l * 0.85, h * 0.12],
+      [l * 0.85, h * 0.88],
+      [l * 0.15, h * 0.88],
+    ];
+  }
+
+  /**
+   * Ce que l'appli fait d'une photo de ticket, par ses propres fonctions :
+   * sûr et net (« pris »), sûr mais flou ou trop loin, ou dans le doute.
+   */
+  async function aiguiller(f) {
+    const lue = await R.lirePhotoDuTicket(f);
+    if (!lue.image) return { genre: "illisible", lue };
+    if (!lue.trouve || !lue.trouve.sur) {
+      return { genre: "doute", lue, coins: lue.trouve ? lue.trouve.coins : coinsParDefaut(lue.image.largeur, lue.image.hauteur) };
+    }
+    const n = await R.ticketSurSesCoins(lue, lue.trouve.coins);
+    return { genre: n.avis ? "floue" : "pris", lue, coins: lue.trouve.coins, n };
+  }
+
+  /**
+   * La suite d'une photo. Après le scan (automatique ou au déclencheur), le
+   * ticket gardé se montre toujours, avec « Reprendre les coins » : sa demande
+   * du 21 décembre. Par « Photo ou fichier », rien ne change : sûr de lui, le
+   * téléphone ne demande rien (son choix du 29 novembre).
+   */
+  function suite(issue, d) {
+    origine = d;
+    etat = issue;
+    if (issue.genre === "illisible") return direPlanche("Dans l'appli : cette photo part entière, le serveur dit quoi faire.");
+    if (issue.genre === "doute") return ouvrirCoins();
+    if (issue.genre === "floue") return ouvrirFloue();
+    if (d === "photo") return direPlanche("Dans l'appli : le téléphone est sûr, la feuille de l'achat s'ouvre, comme aujourd'hui.");
+    ouvrirGarde();
+  }
+
+  function ouvrirGarde() {
+    peindre(feuilles.garde.querySelector("canvas"), etat.n.apercu);
+    montrer("garde");
+  }
+
+  function ouvrirFloue() {
+    peindre(feuilles.floue.querySelector("canvas"), etat.lue.toile);
+    montrer("floue");
+  }
+
+  function reprendreLaPhoto() {
+    fermer();
+    if (origine === "photo") fichier.click();
+    else window.Viseur.ouvrir();
+  }
+
+  // ─── Les quatre coins, au doigt, avec la loupe ──────────────────────────
+  const zone = feuilles.coins.querySelector("[data-atlas='feuille-coins-du-ticket'] .relative");
+  const [toileCoins, loupe] = zone.querySelectorAll("canvas");
+  const svg = zone.querySelector("svg");
+  const polygone = svg.querySelector("polygon");
+  const ronds = [...svg.querySelectorAll("g[data-atlas^='coin-']")];
+  const NOMS = ["haut gauche", "haut droit", "bas droit", "bas gauche"];
+  let tenu = -1;
+
+  function ouvrirCoins() {
+    const lue = etat.lue;
+    peindre(toileCoins, lue.toile);
+    svg.setAttribute("viewBox", `0 0 ${toileCoins.width} ${toileCoins.height}`);
+    dessinerCoins();
+    montrer("coins");
+  }
+
+  function dessinerCoins() {
+    const L = etat.lue.image.largeur;
+    const H = etat.lue.image.hauteur;
+    const w = toileCoins.width;
+    const r = Math.max(w, toileCoins.height) / 30;
+    const ech = w / L;
+    const p = etat.coins.map((c) => [c[0] * ech, c[1] * ech]);
+    polygone.setAttribute("points", p.map((q) => q.join(",")).join(" "));
+    polygone.setAttribute("stroke-width", String(r / 3.2));
+    ronds.forEach((g, i) => {
+      const [large, petit] = g.querySelectorAll("circle");
+      for (const c of [large, petit]) {
+        c.setAttribute("cx", String(p[i][0]));
+        c.setAttribute("cy", String(p[i][1]));
+      }
+      large.setAttribute("r", String(r * 2));
+      petit.setAttribute("r", String(r));
+      petit.setAttribute("stroke-width", String(r / 3.4));
+      g.setAttribute("aria-label", `Coin ${NOMS[i]}`);
+      g.setAttribute("aria-valuetext", `${Math.round((etat.coins[i][0] / L) * 100)} %, ${Math.round((etat.coins[i][1] / H) * 100)} %`);
+    });
+  }
+
+  function versPhoto(e) {
+    const L = etat.lue.image.largeur;
+    const H = etat.lue.image.hauteur;
+    const b = toileCoins.getBoundingClientRect();
+    return [Math.max(0, Math.min(L, ((e.clientX - b.left) / b.width) * L)), Math.max(0, Math.min(H, ((e.clientY - b.top) / b.height) * H))];
+  }
+
+  function dessinerLoupe(p) {
+    const L = etat.lue.image.largeur;
+    const H = etat.lue.image.hauteur;
+    const b = toileCoins.getBoundingClientRect();
+    const dx = toileCoins.offsetLeft;
+    const x = dx + (p[0] / L) * b.width;
+    const y = (p[1] / H) * b.height;
+    loupe.style.left = `${x < dx + b.width / 2 ? x + 28 : x - 132}px`;
+    loupe.style.top = `${Math.max(6, y - 132)}px`;
+    loupe.style.opacity = "1";
+    const cote = loupe.width;
+    const champ = ((cote / 3) * (L / b.width)) / 2;
+    const ctx = loupe.getContext("2d");
+    ctx.clearRect(0, 0, cote, cote);
+    ctx.drawImage(etat.lue.toile, p[0] - champ / 2, p[1] - champ / 2, champ, champ, 0, 0, cote, cote);
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--atlas-or").trim() || "#B98B47";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cote / 2 - 18, cote / 2);
+    ctx.lineTo(cote / 2 + 18, cote / 2);
+    ctx.moveTo(cote / 2, cote / 2 - 18);
+    ctx.lineTo(cote / 2, cote / 2 + 18);
+    ctx.stroke();
+  }
+
+  function deplacer(i, p) {
+    etat.coins = etat.coins.map((c, k) => (k === i ? p : c));
+    dessinerCoins();
+    dessinerLoupe(p);
+  }
+
+  const lacher = () => {
+    tenu = -1;
+    loupe.style.opacity = "0";
+  };
+  ronds.forEach((g, i) => {
+    g.addEventListener("pointerdown", (e) => {
+      svg.setPointerCapture(e.pointerId);
+      tenu = i;
+      dessinerLoupe(etat.coins[i]);
+      e.preventDefault();
+    });
+    g.addEventListener("keydown", (e) => {
+      const L = etat.lue.image.largeur;
+      const H = etat.lue.image.hauteur;
+      const pas = (4 / toileCoins.width) * L;
+      const d = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const c = etat.coins[i];
+      deplacer(i, [Math.max(0, Math.min(L, c[0] + d[0])), Math.max(0, Math.min(H, c[1] + d[1]))]);
+    });
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (tenu >= 0) deplacer(tenu, versPhoto(e));
+  });
+  svg.addEventListener("pointerup", lacher);
+  svg.addEventListener("pointercancel", lacher);
+
+  // ─── Les gestes ─────────────────────────────────────────────────────────
+  const geste = (el, faire) =>
+    el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      faire(ev);
+    });
+  const dans = (f, repere) => f.querySelector(`[data-atlas="${repere}"]`);
+
+  // Le fond et la poignée referment, comme `BottomSheet`.
+  Object.values(feuilles).forEach((f) => {
+    geste(f, (ev) => {
+      if (ev.target === f) fermer();
+    });
+    geste(f.querySelector('button[aria-label="Refermer"]'), fermer);
+    f.firstElementChild.addEventListener("click", (ev) => ev.stopPropagation());
+  });
+
+  geste(document.querySelector("[data-scan-auto]"), () => montrer("choix"));
+  geste(dans(feuilles.choix, "scan-automatique"), () => {
+    fermer();
+    window.Viseur.ouvrir();
+  });
+  geste(dans(feuilles.choix, "photo-ou-fichier"), () => {
+    fermer();
+    fichier.click();
+  });
+
+  geste(dans(feuilles.garde, "continuer-le-ticket"), () => {
+    if (etat.n && etat.n.avis) return ouvrirFloue();
+    fermer();
+    direPlanche("Dans l'appli : la feuille de l'achat s'ouvre, lue par l'IA, comme aujourd'hui.");
+  });
+  geste(dans(feuilles.garde, "reprendre-les-coins"), ouvrirCoins);
+
+  geste(dans(feuilles.coins, "garder-ce-ticket"), async () => {
+    etat.n = await R.ticketSurSesCoins(etat.lue, etat.coins);
+    ouvrirGarde();
+  });
+  geste(dans(feuilles.coins, "garder-la-photo-entiere"), () => {
+    fermer();
+    direPlanche("Dans l'appli : seule la photo part, puis la feuille de l'achat s'ouvre.");
+  });
+  geste(dans(feuilles.coins, "reprendre-la-photo"), reprendreLaPhoto);
+
+  geste(dans(feuilles.floue, "reprendre-la-photo-floue"), reprendreLaPhoto);
+  geste(dans(feuilles.floue, "garder-quand-meme"), () => {
+    fermer();
+    direPlanche("Dans l'appli : la photo part telle quelle, puis la feuille de l'achat s'ouvre.");
+  });
+
+  fichier.addEventListener("click", (ev) => ev.stopPropagation());
+  fichier.addEventListener("change", async () => {
+    const f = fichier.files && fichier.files[0];
+    fichier.value = "";
+    if (!f) return;
+    if (R.estUnPdf(f.type, f.name)) return direPlanche("Dans l'appli : la facture en PDF part telle quelle, comme aujourd'hui.");
+    suite(await aiguiller(f), "photo");
+  });
+
+  window.Feuilles = { aiguiller, suite };
 })();
 </script>
 <script>// Le viseur du scan automatique, tel qu'il tourne dans la planche
 // (`appli/soignee/ticket-scan-automatique.html`). Inséré tel quel par
 // `composer.mjs`, après le code de l'appli qu'il assemble depuis `src/`
-// (`window.CodeDeLAppli`) : la recherche du ticket, la lecture de la photo, son
-// redressement et le jugement « flou, trop loin » SONT ceux de l'appli. La photo
-// prise par le viseur devient un fichier, et suit le chemin d'une photo prise
-// aujourd'hui (`lirePhotoDuTicket`, `ticketSurSesCoins`).
+// (`window.CodeDeLAppli`) et après `feuilles.js` : la recherche du ticket, en
+// direct, est celle de l'appli (`trouverLeTicket`). La photo prise devient un
+// fichier et part vers les vraies feuilles de la prise (`window.Feuilles`).
 //
-// Ce qui est propre à ce fichier rejoindra `src/` une fois la planche choisie
-// (`CLAUDE.md` §3 bis), et deux recopies partiront alors : `ANALYSE`, qui
-// recopie `DETECTION` (`redresser-ticket.ts`, non exportée), et l'aiguillage
-// d'`aiguiller`, qui recopie celui de `prendre` (`PriseDuTicket.tsx`, enfermé dans un
-// crochet React). Au codage, l'aiguillage devient une fonction de
-// `nettoyer-photo.ts` que les deux appellent.
+// Ce qui est propre à ce fichier, le suivi d'une image à l'autre et le déclic,
+// rejoindra `src/` une fois la planche choisie (`CLAUDE.md` §3 bis), et une
+// recopie partira alors : `ANALYSE`, qui recopie `DETECTION`
+// (`redresser-ticket.ts`, non exportée).
 (() => {
   "use strict";
   const R = window.CodeDeLAppli;
@@ -2476,7 +2724,6 @@ var CodeDeLAppli = (() => {
   const TENIR_MS = 700;
   /** Un coin qui bouge de plus de 2 % de la diagonale entre deux images : le téléphone bouge. */
   const BOUGE = 0.02;
-  const CLE_AUTO = "cause-scan-auto";
 
   const viseur = $("#viseur");
   const video = $("#viseur-video");
@@ -2485,10 +2732,7 @@ var CodeDeLAppli = (() => {
   const contour = $("#viseur-contour");
   const indice = $("#viseur-indice");
   const declencheur = $("#viseur-declencheur");
-  const bascule = $("#viseur-auto");
-  const fichier = $("#viseur-fichier");
   const sansCam = $("#viseur-sans-camera");
-  const resultat = $("#viseur-resultat");
   const mesure = $("#planche-mesure");
 
   const toileA = document.createElement("canvas");
@@ -2504,7 +2748,6 @@ var CodeDeLAppli = (() => {
   let lumiereJusqua = 0;
   let cibles = null;
   let affiches = null;
-  let auto = localStorage.getItem(CLE_AUTO) !== "non";
   const durees = [];
 
   const direPlanche = (t) => {
@@ -2522,18 +2765,11 @@ var CodeDeLAppli = (() => {
   const progres = (p) => declencheur.style.setProperty("--p", String(p));
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-  function poserBascule() {
-    bascule.textContent = auto ? "Auto" : "Manuel";
-    bascule.setAttribute("aria-pressed", String(auto));
-  }
-
   // ─── Ouvrir, fermer ─────────────────────────────────────────────────────
   function ouvrir() {
     viseur.hidden = false;
     document.documentElement.style.overflow = "hidden";
-    resultat.hidden = true;
     sansCam.hidden = true;
-    poserBascule();
     void demarrer();
   }
 
@@ -2660,7 +2896,6 @@ var CodeDeLAppli = (() => {
     };
     if (!trouve.sur) return attendre("Montrez le ticket");
     if (largeur < R.LARGEUR_MIN) return attendre("Plus près");
-    if (!auto) return attendre("");
     if (bouge > BOUGE) return attendre("Ne bougez plus");
     if (!stableDepuis) stableDepuis = maintenant;
     const p = Math.min(1, (maintenant - stableDepuis) / TENIR_MS);
@@ -2710,9 +2945,14 @@ var CodeDeLAppli = (() => {
     const fichier = await new Promise((ok) =>
       t.toBlob((b) => ok(b ? new File([b], "ticket.jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.92)
     );
-    const issue = fichier ? await aiguiller(fichier) : { genre: "doute", photo: t };
+    if (!fichier) {
+      pris = false;
+      return;
+    }
+    const issue = await window.Feuilles.aiguiller(fichier);
     // Seul le déclic automatique se reprend sans rien demander : une image
-    // floue n'est jamais montrée, il attend la suivante.
+    // floue, ou dont il doute en pleine finesse, n'est jamais montrée, il
+    // attend la suivante.
     if (automatique && issue.genre !== "pris") {
       if (issue.genre === "floue") lumiereJusqua = performance.now() + 2000;
       pris = false;
@@ -2720,61 +2960,8 @@ var CodeDeLAppli = (() => {
       progres(0);
       return;
     }
-    montrerResultat(issue);
-  }
-
-  /**
-   * Ce que l'appli fait d'une photo de ticket, par ses propres fonctions :
-   * l'aiguillage est celui de `prendre` (`PriseDuTicket.tsx`), sûr et net,
-   * sûr et flou ou trop loin, ou dans le doute.
-   */
-  async function aiguiller(fichier) {
-    const lue = await R.lirePhotoDuTicket(fichier);
-    if (!lue.image || !lue.trouve || !lue.trouve.sur) return { genre: "doute", photo: lue.toile };
-    const n = await R.ticketSurSesCoins(lue, lue.trouve.coins);
-    if (!n.avis) return { genre: "pris", net: n.apercu };
-    return { genre: n.avis.startsWith("Photo floue") ? "floue" : "loin", avis: n.avis, photo: lue.toile };
-  }
-
-  function montrer(toile) {
-    const ici = $("#viseur-apercu");
-    // Une photo que le navigateur ne sait pas décoder n'a pas de toile : rien à
-    // montrer, comme `Apercu` dans l'appli.
-    ici.hidden = !toile;
-    if (!toile) return;
-    const e = Math.min(1, 900 / Math.max(toile.width, toile.height));
-    ici.width = Math.round(toile.width * e);
-    ici.height = Math.round(toile.height * e);
-    ici.getContext("2d").drawImage(toile, 0, 0, ici.width, ici.height);
-  }
-
-  const TITRES = { pris: "Le ticket pris", floue: "Photo floue", loin: "Ticket trop loin", doute: "Le téléphone doute" };
-
-  function montrerResultat(issue) {
-    resultat.dataset.genre = issue.genre;
-    $("#viseur-titre").textContent = TITRES[issue.genre];
-    const avis = $("#viseur-avis");
-    const phrase =
-      issue.genre === "doute"
-        ? "Dans l'appli, la feuille des quatre coins s'ouvre, comme aujourd'hui."
-        : issue.avis
-          ? issue.avis.replace(/^Photo floue : /, "").replace(/^Le ticket est petit dans la photo : /, "")
-          : "";
-    avis.textContent = phrase ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : "";
-    avis.hidden = !phrase;
-    montrer(issue.genre === "pris" ? issue.net : issue.photo);
-    $("#viseur-continuer").textContent = issue.genre === "pris" || issue.genre === "doute" ? "Continuer" : "Garder quand même";
-    resultat.hidden = false;
-  }
-
-  function reprendre() {
-    resultat.hidden = true;
-    pris = false;
-    precedent = null;
-    stableDepuis = 0;
-    progres(0);
-    if (exemple) exemple.relancer();
-    if (!tourne && sansCam.hidden) void demarrer();
+    fermer();
+    window.Feuilles.suite(issue, "scan");
   }
 
   // ─── Sans appareil photo : l'exemple, filmé comme par une main ──────────
@@ -2834,16 +3021,6 @@ var CodeDeLAppli = (() => {
     brancher(source);
   }
 
-  // ─── « Photos » : la prise d'aujourd'hui, photothèque et PDF ────────────
-  async function lireLaPhoto(f) {
-    if (R.estUnPdf(f.type, f.name)) {
-      direPlanche("Dans l'appli : la facture en PDF part telle quelle, comme aujourd'hui.");
-      return;
-    }
-    pris = true;
-    montrerResultat(await aiguiller(f));
-  }
-
   // ─── Les gestes ─────────────────────────────────────────────────────────
   const geste = (el, faire) =>
     el.addEventListener("click", (ev) => {
@@ -2855,40 +3032,15 @@ var CodeDeLAppli = (() => {
   // L'éclair ne reste pas posé sur la scène une fois passé.
   viseur.addEventListener("animationend", () => viseur.classList.remove("eclair"));
 
-  const scanner = document.querySelector("[data-scan-auto]");
-  if (scanner) geste(scanner, ouvrir);
   geste($("#viseur-fermer"), fermer);
-  geste(bascule, () => {
-    auto = !auto;
-    localStorage.setItem(CLE_AUTO, auto ? "oui" : "non");
-    poserBascule();
-    stableDepuis = 0;
-    progres(0);
-  });
   geste(declencheur, () => void declencher(false));
-  geste($("#viseur-photos"), () => fichier.click());
   geste($("#viseur-exemple"), () => void lancerExemple());
-  geste($("#viseur-photos-sans"), () => fichier.click());
-  geste($("#viseur-reprendre"), reprendre);
-  geste($("#viseur-continuer"), () => {
-    const genre = resultat.dataset.genre;
-    fermer();
-    direPlanche(
-      genre === "doute"
-        ? "Dans l'appli : vous posez les quatre coins, puis la feuille de l'achat s'ouvre."
-        : "Dans l'appli : la feuille de l'achat s'ouvre, lue par l'IA, comme aujourd'hui."
-    );
-  });
-  fichier.addEventListener("click", (ev) => ev.stopPropagation());
-  fichier.addEventListener("change", () => {
-    const f = fichier.files && fichier.files[0];
-    fichier.value = "";
-    if (f) void lireLaPhoto(f);
-  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && !viseur.hidden && !exemple) arreter();
-    else if (!document.hidden && !viseur.hidden && !tourne && sansCam.hidden && resultat.hidden) void demarrer();
+    else if (!document.hidden && !viseur.hidden && !tourne && sansCam.hidden) void demarrer();
   });
+
+  window.Viseur = { ouvrir };
 })();
 </script>
 <script>
