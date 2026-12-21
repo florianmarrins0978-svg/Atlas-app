@@ -8,6 +8,7 @@ import { delier, marquerTicketPerdu, lignesDuReleve, poserCategorie, poserMotif 
 import { categoriesDuSens } from "../src/lib/categories-comptables";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
 import { jourIso } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
@@ -238,12 +239,13 @@ async function main() {
     // Une ligne de l'autre entreprise, dans la même période : la RLS ne doit
     // pas la laisser grossir le compte.
     await ajouterMouvements(autre, [sortie("AUTRE", "2026-03-11", "9.00")]);
-    const parId = new Map((await listerDossiers(ctx)).map((d) => [d.id, d]));
-    assert.equal(parId.get(premierId)?.lignes, 2, "le premier dossier couvre GASOIL et ROUEN");
-    const second = [...parId.values()].find((d) => d.id !== premierId);
-    assert.equal(second?.lignes, 0, "aucun mouvement entre juillet et septembre");
-    const verif = await lignesDuReleve(ctx, "2026-02-01", "2026-06-30");
-    assert.equal(parId.get(premierId)?.lignes, verif.length, "le compte et la vérification du comptable divergent");
+    // Le compte de « Mes dossiers » est celui de la vérification : une seule lecture.
+    const parId = new Map((await verificationsDesDossiers(ctx)).map((v) => [v.dossierId, v]));
+    assert.equal(parId.get(premierId)?.total, 2, "le premier dossier couvre GASOIL et ROUEN");
+    const second = [...parId.values()].find((v) => v.dossierId !== premierId);
+    assert.equal(second?.total, 0, "aucun mouvement entre juillet et septembre");
+    const releve = await lignesDuReleve(ctx, "2026-02-01", "2026-06-30");
+    assert.equal(parId.get(premierId)?.total, releve.length, "sans ticket entré seul, le dossier compte ses lignes de relevé");
   });
 
   let bilanId = "";
@@ -337,8 +339,8 @@ async function main() {
     assert.doesNotMatch(fec, /\tFacture [^\t]*, Mme Avant\t/, "la facture du dossier arrêté revient au suivant");
 
     // Le dossier arrêté, relu, ne compte que ce qu'il a reçu.
-    const [range] = await listerDossiers(tard);
-    assert.equal(range!.lignes, 1, "le dossier arrêté s'approprie la ligne arrivée après lui");
+    const [range] = await verificationsDesDossiers(tard);
+    assert.equal(range!.total, 1, "le dossier arrêté s'approprie la ligne arrivée après lui");
   });
 
   // Trouvé le 15 décembre 2026 en vérifiant l'aspect comptable à sa demande :

@@ -24,7 +24,7 @@ import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { lireDossierEnCours } from "./dossiers-comptables";
-import { ligneAJustifier, lireLesLignesDuDossier, pieceDeLaLigne } from "./pour-mon-comptable";
+import { ligneAJustifier, lireLeDossier, paieUnAchatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import type { Ctx } from "./context";
 
@@ -400,13 +400,13 @@ async function enCoursEnJours(tx: DbOrTx, maintenant: Date): Promise<{ du: strin
   return { du, au };
 }
 
-export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[] };
+export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[]; ventesDAvant: RangDuRegistre[] };
 
 /**
  * LE DOSSIER EN COURS d'un client, tel que son comptable le regarde (sa
  * demande du 15 décembre 2026). **Les lectures sont celles de l'arrêt** :
- * le dossier (`lireDossierEnCours`), ses lignes et leurs pièces
- * (`lireLesLignesDuDossier`), ses ventes (`lireFacturesDuDossier`, puis
+ * le dossier (`lireDossierEnCours`), ses entrées et leurs pièces, lignes de
+ * banque et tickets entrés seuls (`lireLeDossier`), ses ventes (`lireFacturesDuDossier`, puis
  * `registreDesVentes`), dans la transaction de sa session, en lecture seule.
  * Le jour d'un arrêt, le dossier suivant n'a encore aucun jour à lui, mais
  * peut déjà porter ce qui a été saisi depuis : la même règle le dit.
@@ -429,17 +429,18 @@ export async function dossierEnCoursDuClient(jeton: string, accesId: string, mai
   );
 }
 
-/** Le dossier en cours, dans une transaction dont la session et le client sont DÉJÀ ouverts ; les lignes brutes gardent leurs pièces. */
+/** Le dossier en cours, dans une transaction dont la session et le client sont DÉJÀ ouverts ; les entrées brutes gardent leurs pièces. */
 async function lireLEnCours(tx: DbOrTx, entreprise: string, maintenant: Date) {
   const fenetre = await lireDossierEnCours(tx, maintenant);
-  const brutes = await lireLesLignesDuDossier(tx, fenetre);
+  const { entrees } = await lireLeDossier(tx, fenetre);
+  const brutes = entrees.map((e) => e.l);
   const numerosPayes = brutes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
-  const ventes = await lireFacturesDuDossier(tx, fenetre, numerosPayes);
+  const registre = registreDesVentes(await lireFacturesDuDossier(tx, fenetre, numerosPayes), fenetre);
   const dossier: DossierEnCoursPourLeCabinet = {
     entreprise,
     du: fenetre.du,
     au: fenetre.au,
-    lignes: brutes.map((l) => ({
+    lignes: entrees.map(({ l, ecriture }) => ({
       id: l.id,
       jour: l.jour,
       montant: l.montant,
@@ -454,8 +455,11 @@ async function lireLEnCours(tx: DbOrTx, entreprise: string, maintenant: Date) {
       factureEmise: l.factureEmise,
       aJustifier: ligneAJustifier(l),
       piece: pieceDeLaLigne(l) !== null,
+      origine: l.origine,
+      paieUnAchatDAilleurs: paieUnAchatDAilleurs(ecriture),
     })),
-    ventes: registreDesVentes(ventes, fenetre).periode,
+    ventes: registre.periode,
+    ventesDAvant: registre.avant,
   };
   return { dossier, brutes };
 }

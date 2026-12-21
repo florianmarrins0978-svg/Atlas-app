@@ -6,6 +6,7 @@ import {
   paiementEnMots,
   ticketDuDossier,
   ticketRange,
+  ouLAchatEstEcrit,
   type ArretDesAchats,
   type TicketAPlacer,
 } from "../src/lib/achats-par-la-piece";
@@ -166,6 +167,19 @@ async function main() {
     assert.equal(ticketRange(ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } }), [novembreNeuf], fenetreDe), true);
     // Rangé avant la règle sans sa ligne : aucun FEC ne le porte encore.
     assert.equal(ticketRange(ticket({ dateAchat: "2026-11-20" }), [novembreAncien], (a) => fenetreDuDossierRange(a, [novembreAncien])), false);
+  });
+
+  await test("L'achat est écrit par le dossier qui l'a reçu, seul ou avec sa ligne ; une ligne qui n'a fait que le payer ne l'écrit pas", () => {
+    const fenetreDe = (a: ArretDesAchats) => fenetreDuDossierRange(a, [novembreNeuf]);
+    assert.equal(ouLAchatEstEcrit(ticket({ dateAchat: "2026-11-20" }), [novembreNeuf], fenetreDe)?.vise, "ticket");
+    const avecSaLigne = ticket({ dateAchat: "2026-11-20", ligne: { jour: "2026-11-22", saisiLe: jour("2026-11-23") } });
+    assert.equal(ouLAchatEstEcrit(avecSaLigne, [novembreNeuf], fenetreDe)?.vise, "ligne");
+    // Rangé avant la règle, c'est sa ligne qui l'a écrit.
+    assert.equal(ouLAchatEstEcrit(avecSaLigne, [novembreAncien], (a) => fenetreDuDossierRange(a, [novembreAncien]))?.vise, "ligne");
+    // Sa ligne, rangée, n'a fait que le payer : l'achat viendra avec son dossier.
+    const payeSeulement = ticket({ dateAchat: "2026-12-02", ligne: { jour: "2026-11-28", saisiLe: jour("2026-11-29") } });
+    assert.equal(ouLAchatEstEcrit(payeSeulement, [novembreNeuf], fenetreDe), null);
+    assert.equal(ticketRange(payeSeulement, [novembreNeuf], fenetreDe), true, "la ligne rangée qui le paie le laisse s'effacer");
   });
 
   await test("FEC d'un ticket seul payé par carte : achat au 401, puis 401 contre 512, lettrés, équilibrés", () => {

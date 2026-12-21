@@ -3,10 +3,10 @@ import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, entreprises } from "../db/schema";
-import { ticketRange } from "@/lib/achats-par-la-piece";
-import { fenetreDuDossierRange } from "@/lib/pour-mon-comptable";
-import { lireLesArrets } from "./dossiers-comptables";
+import { achatsTva, entreprises, mouvementsBancaires } from "../db/schema";
+import { ouLAchatEstEcrit, ticketRange } from "@/lib/achats-par-la-piece";
+import { fenetreDuDossierRange, ligneFigee } from "@/lib/pour-mon-comptable";
+import { lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
 import { aPlacer, lignesDesTickets, ticketDeLaLigne } from "./pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
@@ -186,7 +186,7 @@ export async function creerAchatTva(
     saisie: SaisieAchat;
     /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
     autoliquidation?: TauxAutoliquidation | null;
-    /** « Payé par » (migration 0243) ; absent : non dit. */
+    /** « Payé par » (migration 0244) ; absent : non dit. */
     moyenPaiement?: MoyenPropose | null;
   }
 ) {
@@ -255,15 +255,35 @@ export async function creerAchatTva(
   });
 }
 
-/**
- * Un ticket que porte un dossier arrêté, par lui-même ou par sa ligne
- * (`ticketRange`) : le FEC de son comptable le tient, il ne change plus,
- * comme une ligne d'un dossier arrêté (15 décembre 2026).
- */
-async function ticketFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect): Promise<boolean> {
+/** Le ticket, sa ligne de banque et les dossiers arrêtés : ce que lisent ses deux gardes. */
+async function placeDuTicket(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
   const ligne = (await lignesDesTickets(tx, ticket.id)).get(ticket.id) ?? null;
   const arrets = await lireLesArrets(tx);
-  return ticketRange(aPlacer(ticketDeLaLigne(ticket), ligne), arrets, (a) => fenetreDuDossierRange(a, arrets));
+  return { placer: aPlacer(ticketDeLaLigne(ticket), ligne), arrets, fenetreDe: (a: (typeof arrets)[number]) => fenetreDuDossierRange(a, arrets) };
+}
+
+/**
+ * Un ticket que porte un dossier arrêté, par lui-même ou par sa ligne
+ * (`ticketRange`) : le FEC de son comptable le tient, il ne s'efface plus,
+ * comme une ligne d'un dossier arrêté ne se retouche plus (15 décembre 2026).
+ */
+async function ticketFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect): Promise<boolean> {
+  const { placer, arrets, fenetreDe } = await placeDuTicket(tx, ticket);
+  return ticketRange(placer, arrets, fenetreDe);
+}
+
+/**
+ * L'achat d'un ticket qu'un dossier arrêté a écrit (`ouLAchatEstEcrit`) ne
+ * change plus, **sauf si son comptable l'y a rejeté** : la règle d'une ligne
+ * (`ligneFigee`), sur l'entrée qu'il a vérifiée, le ticket ou sa ligne.
+ * Rend aussi cette entrée, pour que la correction la lui rende « corrigée ».
+ */
+async function achatFige(tx: DbOrTx, ticket: typeof achatsTva.$inferSelect) {
+  const { placer, arrets, fenetreDe } = await placeDuTicket(tx, ticket);
+  const ecrit = ouLAchatEstEcrit(placer, arrets, fenetreDe);
+  if (!ecrit) return { fige: false, ecrit };
+  const verdict = await verdictDeLEntree(tx, ecrit.arret.id, ecrit.vise === "ticket" ? { achatId: ticket.id } : { mouvementId: ecrit.ligne.id });
+  return { fige: ligneFigee(true, verdict), ecrit };
 }
 
 /**
@@ -312,8 +332,9 @@ export async function completerRepasAchat(
       return { ok: false as const, raison: "Ce repas n'a pas pu être complété." };
     }
     // Sa TVA est au FEC d'un dossier arrêté : la changer ici ferait dire à Ma
-    // TVA autre chose que ce que son comptable a reçu.
-    if (await ticketFige(tx, ligne)) return { ok: false as const, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus." };
+    // TVA autre chose que ce que son comptable a reçu, sauf s'il la demande.
+    const place = await achatFige(tx, ligne);
+    if (place.fige) return { ok: false as const, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus, sauf si votre comptable le rejette." };
     const avecQui = preuves.avecQui.trim() || null;
     const pourquoi = preuves.pourquoi.trim() || null;
     const { tvaRecuperee } = recuperation({
@@ -338,7 +359,15 @@ export async function completerRepasAchat(
       })
       .where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt)))
       .returning();
-    return row ? { ok: true as const, ligne: row } : { ok: false as const, raison: "Ce repas n'a pas pu être complété." };
+    if (!row) return { ok: false as const, raison: "Ce repas n'a pas pu être complété." };
+    // Sa pièce a changé : la ligne qui l'a écrite au dossier revient à son
+    // comptable « corrigée » (`etatDeVerification`). Un ticket entré seul le
+    // dit par sa propre date de retouche ; une ligne qui n'a fait que le payer
+    // n'a rien à revoir.
+    if (place.ecrit?.vise === "ligne") {
+      await tx.update(mouvementsBancaires).set({ justifieLe: row.updatedAt }).where(eq(mouvementsBancaires.id, place.ecrit.ligne.id));
+    }
+    return { ok: true as const, ligne: row };
   });
 }
 

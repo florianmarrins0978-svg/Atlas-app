@@ -156,6 +156,8 @@ const ligne = (x: Partial<LigneEnCours>): LigneEnCours => ({
   factureEmise: null,
   aJustifier: false,
   piece: false,
+  origine: "banque",
+  paieUnAchatDAilleurs: false,
   ...x,
 });
 const vente = (x: Partial<RangDuRegistre>): RangDuRegistre => ({
@@ -193,6 +195,7 @@ test("les trois rangées : ventes du registre, achats justifiés, toutes les lig
       ligne({ libelle: "VIR DURAND", sens: "entree", montant: "180.00", factureEmise: { numero: "2026-0041" } }),
     ],
     ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", date: "2026-12-04", ttc: -2400 })],
+    ventesDAvant: [],
   });
   assert.deepEqual(
     r.ventes.map((v) => [v.nom, v.situation, v.montant]),
@@ -212,8 +215,30 @@ test("les trois rangées : ventes du registre, achats justifiés, toutes les lig
   );
 });
 
+// Sa règle du 20 décembre 2026 : le dossier se remplit sans banque.
+test("sans banque : le ticket entré seul est un achat et pas une ligne de banque ; la ligne qui paie un achat d'avant, l'inverse ; la facture d'avant payée dit quand", () => {
+  const r = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "t-seul", origine: "ticket", libelle: "Payé par carte", jour: "2026-12-05", montant: "36.00", justification: "ticket", ticket: { fournisseur: "POINT P" }, piece: true }),
+      ligne({ id: "l-paie", libelle: "CB POINT P", jour: "2026-12-04", montant: "120.00", justification: "ticket", ticket: { fournisseur: "POINT P" }, paieUnAchatDAilleurs: true }),
+    ],
+    ventes: [],
+    ventesDAvant: [vente({ numero: "2026-0030", date: "2026-11-20", payeeLe: "2026-12-06" }), vente({ numero: "2026-0031", date: "2026-11-25", payeeLe: "2026-12-07", enPartie: true })],
+  });
+  assert.deepEqual(r.achats.map((a) => [a.cle, a.nom, a.situation, a.montant]), [["t-seul", "Ticket POINT P", "Le 5 décembre.", "\u221236,00\u00a0€"]]);
+  assert.deepEqual(r.banque.map((b) => b.cle), ["l-paie"]);
+  assert.deepEqual(
+    r.ventes.map((v) => [v.situation, v.ouvre]),
+    [
+      ["Le 20 novembre, Mme Durand, payée le 6 décembre.", "facture-2026-0030"],
+      ["Le 25 novembre, Mme Durand, payée en partie le 7 décembre.", "facture-2026-0031"],
+    ]
+  );
+  assert.equal(situationDeLaRangee("achats", r.achats), "1 pièce.");
+});
+
 test("la ligne sous chaque rangée compte ce qu'elle porte, au singulier comme au pluriel", () => {
-  const r = rangsDuDossierEnCours({ lignes: [ligne({ libelle: "A", aJustifier: true }), ligne({ libelle: "B" })], ventes: [vente({}), vente({ numero: "2026-0042" }), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })] });
+  const r = rangsDuDossierEnCours({ lignes: [ligne({ libelle: "A", aJustifier: true }), ligne({ libelle: "B" })], ventes: [vente({}), vente({ numero: "2026-0042" }), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })], ventesDAvant: [] });
   assert.equal(situationDeLaRangee("ventes", r.ventes), "2 factures, 1 avoir.");
   assert.equal(situationDeLaRangee("achats", r.achats), "Aucune pièce pour l\u2019instant.");
   assert.equal(situationDeLaRangee("banque", r.banque), "2 lignes, 1 sans pièce.");
@@ -265,6 +290,7 @@ test("chaque rang dit ce qu'il ouvre : la vente par son numéro, la ligne par el
       ligne({ id: "l-vir", sens: "entree", montant: "180.00", factureEmise: { numero: "2026-0041" } }),
     ],
     ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", ttc: -2400 })],
+    ventesDAvant: [],
   });
   assert.deepEqual(r.ventes.map((v) => v.ouvre), ["facture-2026-0041", "avoir-AV-2026-0003"]);
   assert.deepEqual(r.achats.map((a) => [a.cle, a.ouvre]), [["l-ticket", "l-ticket"], ["l-tableur", null]]);
@@ -280,6 +306,7 @@ test("seul un rang de la liste s'ouvre, et il dit où est sa pièce", () => {
       ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000003", sens: "entree", factureEmise: { numero: "2025-0099" } }),
     ],
     ventes: [vente({}), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })],
+    ventesDAvant: [],
   });
   assert.deepEqual(pieceDuRang(rangs, "6f1c2a90-1111-4c4c-8a8a-000000000001"), { ligne: "6f1c2a90-1111-4c4c-8a8a-000000000001" });
   assert.deepEqual(pieceDuRang(rangs, "facture-2026-0041"), { genre: "facture", numero: "2026-0041" });

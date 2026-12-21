@@ -114,7 +114,10 @@ async function main() {
     const d = await dossierParJeton(jeton, MAINTENANT);
     assert.ok(d, "le lien n'ouvre rien");
     assert.equal(d.entreprise, "Jardins Vérif a");
-    assert.deepEqual(d.lignes.map((l) => l.libelle).sort(), ["CB GASOIL", "CB POSTE"]);
+    assert.deepEqual(d.lignes.filter((l) => l.origine === "banque").map((l) => l.libelle).sort(), ["CB GASOIL", "CB POSTE"]);
+    // Le ticket ESSO, que rien ne relie, entre au dossier de son jour par lui-même
+    // (sa règle du 20 décembre 2026) : elle le vérifie comme une ligne.
+    assert.deepEqual(d.lignes.filter((l) => l.origine === "ticket").map((l) => l.ticket?.fournisseur), ["ESSO"]);
     assert.ok(d.lignes.every((l) => l.verification.etat === "a_verifier"));
   });
 
@@ -146,7 +149,7 @@ async function main() {
     assert.equal(v.dossierId, dossierId);
     assert.equal(v.envoye, true);
     assert.equal(v.verifiees, 1);
-    assert.equal(v.total, 2);
+    assert.equal(v.total, 3, "deux lignes et le ticket ESSO");
     assert.equal(v.rejets.length, 1);
     assert.equal(v.rejets[0].note, "Pas le bon ticket");
     assert.equal(v.rejets[0].avaitValide, true);

@@ -320,6 +320,18 @@ async function main() {
     assert.notEqual(venteA.pdfStorageKey, venteB.pdfStorageKey);
   });
 
+  // Sa règle du 20 décembre 2026 : sans ligne de banque, le ticket arrive quand même.
+  await test("sans ligne de banque, un ticket entre au dossier en cours de son client, et sa photo s'ouvre", async () => {
+    const seul = await creerAchatTva(a, { dateAchat: "2026-12-03", fournisseur: "BRICO DEPOT", totalTtc: 36, tauxTva: 20, tvaTicket: 6, nature: "materiel", photoCle: "entreprises/a/tickets/brico.jpg", saisie: "main", moyenPaiement: "carte" });
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const enCours = await dossierEnCoursDuClient(jeton, accesA, MAINTENANT);
+    assert.ok(enCours && enCours !== "cache");
+    const entree = enCours.lignes.find((l) => l.id === seul.id);
+    assert.deepEqual(entree && [entree.origine, entree.ticket?.fournisseur, entree.libelle, entree.piece], ["ticket", "BRICO DEPOT", "Payé par carte", true]);
+    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesA, seul.id, MAINTENANT), { cle: "entreprises/a/tickets/brico.jpg" });
+    assert.equal(await pieceDuDossierEnCours(jeton, accesB, seul.id, MAINTENANT), null);
+  });
+
   await test("« les dossiers arrêtés seulement » : le dossier en cours ne s'ouvre plus, les dossiers arrêtés si", async () => {
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.equal((await accesDeLEntreprise(a)).voitEnCours, true);

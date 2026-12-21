@@ -172,11 +172,23 @@ export function estUneRangee(valeur: unknown): valeur is RangeeEnCours {
 }
 
 /**
- * Une ligne du relevé telle que le dossier en cours la lit : le serveur dit si
- * elle attend sa pièce (`ligneAJustifier`) et si elle a un fichier à montrer
- * (`pieceDeLaLigne`), les deux règles du patron.
+ * Une entrée du dossier telle que le dossier en cours la lit : une ligne de
+ * banque, ou un ticket qu'il écrit seul (`origine`, sa règle du 20 décembre
+ * 2026). Le serveur dit si elle attend sa pièce (`ligneAJustifier`), si elle a
+ * un fichier à montrer (`pieceDeLaLigne`), et si elle ne fait que payer un
+ * achat qu'un autre dossier a écrit (`paieUnAchatDAilleurs`).
  */
-export type LigneEnCours = PieceDeLaLigne & { id: string; jour: string; montant: string; libelle: string; contrepartie: string | null; aJustifier: boolean; piece: boolean };
+export type LigneEnCours = PieceDeLaLigne & {
+  id: string;
+  jour: string;
+  montant: string;
+  libelle: string;
+  contrepartie: string | null;
+  aJustifier: boolean;
+  piece: boolean;
+  origine: "banque" | "ticket";
+  paieUnAchatDAilleurs: boolean;
+};
 
 /**
  * Un rang d'une rangée : son nom, sa date et ce qui la porte, son montant, et
@@ -191,26 +203,34 @@ const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entr
 
 /**
  * Les trois rangées. **Les ventes sont celles du registre du dossier**
- * (`registreDesVentes`, la période seule) et **la pièce d'une ligne porte le
- * mot du lien privé** (`motDeLaPiece`) : ce qu'elle lit en cours est ce
- * qu'elle recevra à l'arrêt, sous les mêmes noms.
+ * (`registreDesVentes`) : celles de sa période, puis les factures d'avant
+ * qu'un client a payées pendant lui, qui disent quand. **Les achats sont ses
+ * pièces**, entrées seules ou avec leur ligne, jamais celle qu'un autre dossier
+ * a écrite ; **la banque, ses seules lignes de banque**. Et **la pièce d'une
+ * ligne porte le mot du lien privé** (`motDeLaPiece`) : ce qu'elle lit en cours
+ * est ce qu'elle recevra à l'arrêt, sous les mêmes noms.
  */
-export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; ventes: readonly RangDuRegistre[] }): Record<RangeeEnCours, RangDuCabinet[]> {
-  const ventes = a.ventes.map((r) => ({
+export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; ventes: readonly RangDuRegistre[]; ventesDAvant: readonly RangDuRegistre[] }): Record<RangeeEnCours, RangDuCabinet[]> {
+  const enRang = (r: RangDuRegistre, situation: string): RangDuCabinet => ({
     cle: `${r.genre}-${r.numero}`,
     nom: `${r.genre === "avoir" ? "Avoir" : "Facture"} n\u00b0\u00a0${r.numero}`,
-    situation: `${leJour(r.date)}, ${r.client}.`,
+    situation,
     montant: `${r.ttc < 0 ? "\u2212" : ""}${enEuros(Math.abs(r.ttc) / 100)}`,
     sansPiece: false,
     ouvre: `${r.genre}-${r.numero}`,
-  }));
+  });
+  const ventes = [
+    ...a.ventes.map((r) => enRang(r, `${leJour(r.date)}, ${r.client}.`)),
+    ...a.ventesDAvant.map((r) => enRang(r, `${leJour(r.date)}, ${r.client}${r.payeeLe ? `, payée${r.enPartie ? " en partie" : ""} le ${jourEtMois(r.payeeLe)}` : ""}.`)),
+  ];
   const achats = a.lignes
-    .filter((l) => l.sens === "sortie" && ((l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe)))
+    .filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs)
+    .filter((l) => (l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe))
     .map((l) => {
       const fournisseur = fournisseurDeLaPiece(l);
       return { cle: l.id, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
     });
-  const banque = a.lignes.map((l) => {
+  const banque = a.lignes.filter((l) => l.origine === "banque").map((l) => {
     const fournisseur = fournisseurDeLaPiece(l);
     return {
       cle: l.id,

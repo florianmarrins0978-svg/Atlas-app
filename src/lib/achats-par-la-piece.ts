@@ -22,7 +22,7 @@ import { arretQuiRange, avantLeDossier, dansLeDossier, type Arret, type FenetreD
  * et celui que sa ligne y a porté n'est jamais écrit une seconde fois.
  */
 
-/** Un dossier arrêté, et la règle sous laquelle il l'a été (migration 0244). */
+/** Un dossier arrêté, et la règle sous laquelle il l'a été (migration 0245). */
 export type ArretDesAchats = Arret & { parLaPiece: boolean };
 
 export type TicketAPlacer = {
@@ -120,13 +120,36 @@ export function ecritureDeLaLigne(t: TicketAPlacer, f: FenetreDuDossier, arrets:
 }
 
 /**
- * Le ticket est-il déjà dans un dossier rangé, par lui-même ou par sa ligne ?
- * Il ne s'efface plus alors (le 15 décembre 2026, une ligne d'un dossier
- * arrêté ne se retouche plus) : le FEC du comptable le porte.
+ * Le dossier rangé qui a écrit l'achat de ce ticket, et l'entrée que son
+ * comptable y vérifie : le ticket, entré seul, ou sa ligne de banque, qui l'a
+ * porté (`charge`, `avec-sa-piece`). `null` : aucun dossier rangé ne l'a
+ * encore écrit. Une ligne rangée qui n'a fait que le payer ne l'a pas écrit.
  */
-export function ticketRange(t: TicketAPlacer, arrets: readonly ArretDesAchats[], fenetreDe: (a: ArretDesAchats) => FenetreDuDossier): boolean {
+export type AchatEcrit<A, L> = { arret: A; vise: "ticket" } | { arret: A; vise: "ligne"; ligne: L };
+
+export function ouLAchatEstEcrit<A extends ArretDesAchats, T extends TicketAPlacer>(
+  t: T,
+  arrets: readonly A[],
+  fenetreDe: (a: A) => FenetreDuDossier
+): AchatEcrit<A, NonNullable<T["ligne"]>> | null {
+  const parSaLigne = t.ligne ? arretQuiRange(arrets, t.ligne.jour, t.ligne.saisiLe) : null;
+  if (t.ligne && parSaLigne) {
+    const e = ecritureDeLaLigne(t, fenetreDe(parSaLigne), arrets);
+    if (e === "charge" || e === "avec-sa-piece") return { arret: parSaLigne, vise: "ligne", ligne: t.ligne };
+  }
+  const seul = arrets.find((a) => a.parLaPiece && ticketDuDossier(t, fenetreDe(a), arrets));
+  return seul ? { arret: seul, vise: "ticket" } : null;
+}
+
+/**
+ * Le ticket est-il déjà dans un dossier rangé, qui l'a écrit ou dont une
+ * ligne l'a payé ? Il ne s'efface plus alors (le 15 décembre 2026, une ligne
+ * d'un dossier arrêté ne se retouche plus) : le FEC du comptable le porte.
+ * Même rejeté : effacé, il quitterait le dossier que son comptable vérifie.
+ */
+export function ticketRange<A extends ArretDesAchats>(t: TicketAPlacer, arrets: readonly A[], fenetreDe: (a: A) => FenetreDuDossier): boolean {
   if (t.ligne && arretQuiRange(arrets, t.ligne.jour, t.ligne.saisiLe) !== null) return true;
-  return arrets.some((a) => a.parLaPiece && ticketDuDossier(t, fenetreDe(a), arrets));
+  return ouLAchatEstEcrit(t, arrets, fenetreDe) !== null;
 }
 
 /**

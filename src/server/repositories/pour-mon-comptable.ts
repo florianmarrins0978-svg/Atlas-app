@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, gte, inArray, isNull, lte, min, or } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
+import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
 import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { ecritureDeLaLigne, ecritureDuTicket, paiementEnMots, ticketDuDossier, type ArretDesAchats, type CompteDuPaiement, type EcritureDeLaLigne, type TicketAPlacer } from "@/lib/achats-par-la-piece";
@@ -23,7 +23,7 @@ import {
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
-import { dossierQuiRange, lireLesArrets } from "./dossiers-comptables";
+import { dossierQuiRange, lireLesArrets, verdictDeLEntree } from "./dossiers-comptables";
 import { reglementsARemettre, relierLaRemise } from "./banque";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
@@ -54,7 +54,7 @@ export type TicketDeLaLigne = {
   tvaAutoliquidee: string | null;
   /** Quand il a été saisi : c'est avec sa date qu'il se range dans un dossier (`dansLeDossier`). */
   saisiLe: Date;
-  /** « Payé par » (migration 0243), `null` : non dit. */
+  /** « Payé par » (migration 0244), `null` : non dit. */
   moyen: MoyenPropose | null;
   /** Sa dernière retouche : un ticket seul rejeté puis repris se lit « corrigé » (`etatDeVerification`). */
   modifieLe: Date;
@@ -341,6 +341,15 @@ export type EcritureDeLEntree = { ligne: EcritureDeLaLigne } | { seul: CompteDuP
 export type EntreeDuDossier = { l: LigneDuReleve; ecriture: EcritureDeLEntree };
 
 /**
+ * L'entrée ne fait-elle que payer un achat qu'un autre dossier a écrit ? Elle
+ * solde alors son fournisseur, et n'est pas une dépense de ce dossier-ci : le
+ * dossier qu'il arrête et celui que sa comptable regarde en cours le lisent ici.
+ */
+export function paieUnAchatDAilleurs(e: EcritureDeLEntree): e is { ligne: "paiement" | "deja-paye" } {
+  return e !== null && "ligne" in e && (e.ligne === "paiement" || e.ligne === "deja-paye");
+}
+
+/**
  * LE DOSSIER TEL QU'IL SE LIT : ses lignes de banque (`lireLesLignesDuDossier`,
  * celles qui attendent leur pièce comprises) et les tickets qu'il écrit seuls,
  * dans l'ordre des jours, celui des numéros de pièce. À jour égal, la ligne de
@@ -386,16 +395,16 @@ export async function entreesDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Pro
  * de ce lien. La composition, l'effacement et le Check up le lisent ici,
  * jamais chacun à sa façon.
  */
-export async function lignesDesTickets(tx: DbOrTx, achatId?: string): Promise<Map<string, { jour: string; saisiLe: Date }>> {
+export async function lignesDesTickets(tx: DbOrTx, achatId?: string): Promise<Map<string, { id: string; jour: string; saisiLe: Date }>> {
   const lignes = await tx
-    .select({ achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+    .select({ id: mouvementsBancaires.id, achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
     .from(mouvementsBancaires)
     .where(and(eq(mouvementsBancaires.justification, "ticket"), achatId ? eq(mouvementsBancaires.achatId, achatId) : undefined));
-  return new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
+  return new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { id: l.id, jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
 }
 
-/** Ce que la règle des achats lit d'un ticket et de sa ligne. */
-export function aPlacer(t: TicketDeLaLigne, ligne: { jour: string; saisiLe: Date } | null): TicketAPlacer {
+/** Ce que la règle des achats lit d'un ticket et de sa ligne, la ligne telle qu'on la lui donne. */
+export function aPlacer<L extends { jour: string; saisiLe: Date }>(t: TicketDeLaLigne, ligne: L | null): TicketAPlacer & { ligne: L | null } {
   return { dateAchat: t.dateAchat, saisiLe: t.saisiLe, aUnTotal: t.totalTtc !== null, moyen: t.moyen, ligne };
 }
 
@@ -468,14 +477,7 @@ const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change 
  */
 async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt: Date }): Promise<boolean> {
   const dossierId = await dossierQuiRange(tx, ligne.jour, ligne.createdAt);
-  const [verdict] =
-    dossierId === null
-      ? []
-      : await tx
-          .select({ verdict: verdictsComptable.verdict })
-          .from(verdictsComptable)
-          .where(and(eq(verdictsComptable.dossierId, dossierId), eq(verdictsComptable.mouvementId, ligne.id)));
-  return ligneFigee(dossierId !== null, verdict?.verdict ?? null);
+  return ligneFigee(dossierId !== null, dossierId === null ? null : await verdictDeLEntree(tx, dossierId, { mouvementId: ligne.id }));
 }
 
 /**

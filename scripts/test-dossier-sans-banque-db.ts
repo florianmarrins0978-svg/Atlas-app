@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { Pool } from "pg";
+import { sql } from "drizzle-orm";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements } from "../src/server/repositories/banque";
 import { listerAchatsTva } from "../src/server/repositories/achats-tva";
 import { relierTicket, ticketsLibres } from "../src/server/repositories/pour-mon-comptable";
+import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
+import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { ajouterAchatAction, completerRepasAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -31,8 +35,12 @@ import { colonne, ecartsDeLaBalance, fautesDeFormat, le, ligneBanque, ligneDe, l
 //   · décembre : un ticket de plus, puis la banque arrive et apporte la carte
 //     de novembre, le virement d'un ticket resté non dit, et un retrait
 //     qu'on voudrait relier au ticket payé en espèces ;
-//   · à part, un dossier arrêté AVANT cette règle (0244 à NULL) : ce qu'il
-//     n'a pas écrit entre au dossier suivant, ce qu'il a écrit n'y revient pas.
+//   · sa comptable vérifie novembre par son lien : chaque ticket est une
+//     entrée qu'elle valide ou rejette (migration 0246) ;
+//   · à part, un dossier arrêté AVANT cette règle (0245 à NULL) : ce qu'il
+//     n'a pas écrit entre au dossier suivant, ce qu'il a écrit n'y revient pas ;
+//   · à part, deux repas d'un dossier arrêté, l'un entré seul, l'autre par sa
+//     ligne : figés, sauf rejetés par sa comptable, et alors « corrigés ».
 //
 // Les attendus sont écrits ici, calculés à la main, jamais repris des
 // fonctions qu'ils contrôlent.
@@ -193,8 +201,57 @@ async function main() {
     assert.ok((await listerAchatsTva(ctx, "2026-11-01", "2026-11-30")).some((t) => t.id === pointP));
   });
 
+  // ─── Sa comptable vérifie novembre ────────────────────────────────────────
+  const [novRange] = await listerDossiers(ctx);
+  const lien = await creerLienComptable(ctx, novRange!.id, new Date());
+  assert.ok(lien.ok, "le lien de sa comptable ne se crée pas");
+  const jeton = (lien as { jeton: string }).jeton;
+
+  await test("sa comptable vérifie les quatre tickets de novembre, chacun avec la façon dont il a été payé", async () => {
+    const d = await dossierParJeton(jeton);
+    assert.ok(d, "le lien n'ouvre rien");
+    assert.deepEqual(
+      d.lignes.map((l) => [l.origine, l.ticket?.fournisseur, l.libelle, l.verification.etat]),
+      [
+        ["ticket", "Point P", "Payé par carte", "a_verifier"],
+        ["ticket", "Brico Dépôt", "Payé en espèces", "a_verifier"],
+        ["ticket", "Leroy Merlin", "Paiement non dit", "a_verifier"],
+        ["ticket", "Cedeo", "Payé par chèque", "a_verifier"],
+      ]
+    );
+  });
+
+  await test("elle rejette un ticket : son verdict vise le ticket, et Mes dossiers le compte", async () => {
+    assert.deepEqual(await poserVerdictParJeton(jeton, pointP, "rejete", "Photo illisible"), { ok: true });
+    const d = (await dossierParJeton(jeton))!;
+    assert.deepEqual(d.lignes.find((l) => l.id === pointP)?.verification, { etat: "rejete", note: "Photo illisible", avaitValide: false });
+    const [v] = await verificationsDesDossiers(ctx);
+    assert.equal(v.total, 4, "Mes dossiers ne compte pas les tickets entrés seuls");
+    assert.deepEqual(v.rejets.map((r) => [r.ligne.ticket?.fournisseur, r.note]), [["Point P", "Photo illisible"]]);
+  });
+
+  await test("rejeté, un ticket rangé ne s'efface toujours pas : il quitterait le dossier qu'elle vérifie", async () => {
+    assert.deepEqual(await supprimerAchatAction(pointP), { ok: false, raison: "Cet achat est dans un dossier arrêté. Il ne s'efface plus." });
+  });
+
+  await test("la base refuse un verdict qui vise une ligne et un ticket, ou rien", async () => {
+    for (const [mouvement, achat] of [[pointP, pointP], [null, null]] as const) {
+      const code = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+        tx.execute(sql`INSERT INTO verdicts_comptable (entreprise_id, dossier_id, mouvement_id, achat_id, verdict) VALUES (${ctx.entrepriseId}, ${novRange!.id}, ${mouvement}, ${achat}, 'valide')`)
+      ).then(
+        () => "accepté",
+        (err: { code?: string; cause?: { code?: string } }) => err?.cause?.code ?? err?.code
+      );
+      assert.equal(code, "23514", `un verdict (${mouvement}, ${achat}) passe la base`);
+    }
+  });
+
   // ─── Décembre : un ticket, puis la banque arrive ──────────────────────────
-  await acheter({ fournisseur: "Point P", date: "2026-12-03", ttc: "36", tva: "6", moyen: "carte" });
+  const pointPDec = await acheter({ fournisseur: "Point P", date: "2026-12-03", ttc: "36", tva: "6", moyen: "carte" });
+
+  await test("un ticket d'un autre dossier ne se vérifie pas par ce lien", async () => {
+    assert.deepEqual(await poserVerdictParJeton(jeton, pointPDec, "valide", null), { ok: false, raison: "Cette ligne n'est pas dans le dossier." });
+  });
   await ajouterMouvements(ctx, [
     ligneBanque("sb-pointp", "2026-12-04", "120.00", "sortie", "CB POINT P"),
     ligneBanque("sb-leroy", "2026-12-06", "240.00", "sortie", "VIR LEROY MERLIN"),
@@ -290,7 +347,7 @@ async function main() {
   assert.ok((await relierTicket(ctxAvant, (await ligneDe(ctxAvant, "CB WURTH", "2026-10-01", "2026-10-31")).id, parSaLigne, "patron")).ok);
   const octobre = await arreterLeDossier(ctxAvant, { du: "2026-10-01", au: "2026-10-31", maintenant: le("2026-11-02") });
   assert.ok(octobre.ok, `octobre ne s'arrête pas : ${!octobre.ok ? octobre.raison : ""}`);
-  // Le dossier rangé avant la migration 0244 porte NULL : on le remet dans cet
+  // Le dossier rangé avant la migration 0245 porte NULL : on le remet dans cet
   // état, sous le rôle propriétaire (`atlas_app` ne réécrit aucun dossier).
   const admin = new Pool({ connectionString: process.env.DATABASE_ADMIN_URL });
   try {
@@ -326,22 +383,60 @@ async function main() {
   const auRestaurant = await entreprisesRepo.creerEntreprise({ nom: "Atelier Repas" }, { email: `repas-${marque}@t.test` });
   const ctxRepas: Ctx = { utilisateurId: auRestaurant.utilisateurId, entrepriseId: auRestaurant.entreprise.id };
   process.env.AUTH_TEST_UTILISATEUR_ID = auRestaurant.utilisateurId;
-  const fdRepas = feuille({ fournisseur: "Le Relais", date: "2026-11-10", ttc: "55", tva: "5", moyen: "carte" });
-  fdRepas.set("nature", "repas");
-  fdRepas.set("repas", "affaires");
-  const repas = await ajouterAchatAction(fdRepas);
+  const repasSansPreuves = (fournisseur: string, date: string, ttc: string, tva: string) => {
+    const fd = feuille({ fournisseur, date, ttc, tva, moyen: "carte" });
+    fd.set("nature", "repas");
+    fd.set("repas", "affaires");
+    return fd;
+  };
+  const repas = await ajouterAchatAction(repasSansPreuves("Le Relais", "2026-11-10", "55", "5"));
   assert.ok(repas.ok, `le repas est refusé : ${!repas.ok ? repas.raison : ""}`);
+  // Le second entre par sa ligne de banque, du même mois.
+  const bistrot = await ajouterAchatAction(repasSansPreuves("Le Bistrot", "2026-11-20", "33", "3"));
+  assert.ok(bistrot.ok, `le second repas est refusé : ${!bistrot.ok ? bistrot.raison : ""}`);
+  await ajouterMouvements(ctxRepas, [ligneBanque("rp-bistrot", "2026-11-20", "33.00", "sortie", "CB LE BISTROT")]);
+  const ligneBistrot = await ligneDe(ctxRepas, "CB LE BISTROT", "2026-11-01", "2026-11-30");
+  assert.ok((await relierTicket(ctxRepas, ligneBistrot.id, bistrot.id, "patron")).ok);
   const novRepas = await arreterLeDossier(ctxRepas, { du: "2026-11-01", au: "2026-11-30", maintenant: le("2026-12-02") });
   assert.ok(novRepas.ok, `novembre ne s'arrête pas : ${!novRepas.ok ? novRepas.raison : ""}`);
+  const [novRepasRange] = await listerDossiers(ctxRepas);
+  const lienRepas = await creerLienComptable(ctxRepas, novRepasRange!.id, new Date());
+  assert.ok(lienRepas.ok);
+  const jetonRepas = (lienRepas as { jeton: string }).jeton;
+  const preuves = () => {
+    const fd = new FormData();
+    fd.set("avecQui", "M. Durand");
+    fd.set("pourquoi", "Devis du jardin");
+    fd.set("justificatif", "oui");
+    return fd;
+  };
+  const tvaDu = async (id: string) => (await listerAchatsTva(ctxRepas, "2026-11-01", "2026-11-30")).find((x) => x.id === id)?.tvaDeductible;
+  const etatDe = async (id: string) => (await dossierParJeton(jetonRepas))!.lignes.find((l) => l.id === id)?.verification.etat;
+  const FIGE = { ok: false, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus, sauf si votre comptable le rejette." };
 
   await test("un repas rangé dans un dossier arrêté ne se complète plus : Ma TVA garderait ce que le FEC a reçu", async () => {
-    const preuves = new FormData();
-    preuves.set("avecQui", "M. Durand");
-    preuves.set("pourquoi", "Devis du jardin");
-    preuves.set("justificatif", "oui");
-    assert.deepEqual(await completerRepasAction(repas.id, preuves), { ok: false, raison: "Ce repas est dans un dossier arrêté. Ses preuves ne se complètent plus." });
-    const t = (await listerAchatsTva(ctxRepas, "2026-11-01", "2026-11-30")).find((x) => x.id === repas.id);
-    assert.equal(t?.tvaDeductible, "0.00", "la TVA du repas a changé après l'arrêt");
+    assert.deepEqual(await completerRepasAction(repas.id, preuves()), FIGE);
+    assert.deepEqual(await completerRepasAction(bistrot.id, preuves()), FIGE, "le repas porté par sa ligne se complète après l'arrêt");
+    assert.equal(await tvaDu(repas.id), "0.00", "la TVA du repas a changé après l'arrêt");
+    // Validé, il reste ce que le FEC a reçu.
+    assert.ok((await poserVerdictParJeton(jetonRepas, repas.id, "valide", null)).ok);
+    assert.deepEqual(await completerRepasAction(repas.id, preuves()), FIGE, "un repas validé se complète");
+  });
+
+  await test("rejeté par sa comptable, le repas entré seul se complète, et lui revient « corrigé »", async () => {
+    assert.ok((await poserVerdictParJeton(jetonRepas, repas.id, "rejete", "Avec qui ?")).ok);
+    assert.equal(await etatDe(repas.id), "rejete");
+    assert.deepEqual(await completerRepasAction(repas.id, preuves()), { ok: true, id: repas.id });
+    assert.equal(await tvaDu(repas.id), "5.00");
+    assert.equal(await etatDe(repas.id), "corrigee");
+  });
+
+  await test("rejeté, le repas porté par sa ligne se complète, et c'est sa ligne qui revient « corrigée »", async () => {
+    assert.ok((await poserVerdictParJeton(jetonRepas, ligneBistrot.id, "rejete", "Avec qui ?")).ok);
+    assert.equal(await etatDe(ligneBistrot.id), "rejete");
+    assert.deepEqual(await completerRepasAction(bistrot.id, preuves()), { ok: true, id: bistrot.id });
+    assert.equal(await tvaDu(bistrot.id), "3.00");
+    assert.equal(await etatDe(ligneBistrot.id), "corrigee", "la pièce a changé, sa comptable ne le voit pas");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

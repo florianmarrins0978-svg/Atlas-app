@@ -1,8 +1,8 @@
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { bilansComptables, dossiersComptables, mouvementsBancaires } from "../db/schema";
-import { arretQuiRange, dansLeDossier, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { bilansComptables, dossiersComptables, verdictsComptable } from "../db/schema";
+import { arretQuiRange, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
 import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
 
@@ -12,12 +12,15 @@ import type { ArretDesAchats } from "@/lib/achats-par-la-piece";
  * lui donne que SELECT et INSERT.
  */
 
-/** Les dossiers arrêtés : leurs jours et l'instant de leur arrêt. C'est d'eux que se déduit ce que chaque dossier contient. */
-export async function lireLesArrets(tx: DbOrTx): Promise<ArretDesAchats[]> {
+/** Un dossier arrêté tel que la base le garde : la règle des achats y lit ses jours, un verdict s'y range par son identifiant. */
+export type ArretEnBase = ArretDesAchats & { id: string };
+
+/** Les dossiers arrêtés : leurs jours, l'instant de leur arrêt, et la règle sous laquelle chacun a écrit ses achats. C'est d'eux que se déduit ce que chaque dossier contient. */
+export async function lireLesArrets(tx: DbOrTx): Promise<ArretEnBase[]> {
   const arrets = await tx
-    .select({ du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe, parLaPiece: dossiersComptables.achatsParLaPiece })
+    .select({ id: dossiersComptables.id, du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe, parLaPiece: dossiersComptables.achatsParLaPiece })
     .from(dossiersComptables);
-  // NULL : rangé sous la règle d'avant, où un ticket n'entrait que par sa ligne (migration 0244).
+  // NULL : rangé sous la règle d'avant, où un ticket n'entrait que par sa ligne (migration 0245).
   return arrets.map((a) => ({ ...a, parLaPiece: a.parLaPiece === true }));
 }
 
@@ -37,8 +40,27 @@ export async function dossierEnCours(ctx: Ctx, maintenant: Date): Promise<Fenetr
 
 /** Le dossier arrêté qui a reçu ce jour, saisi à cet instant (`arretQuiRange`), ou rien. */
 export async function dossierQuiRange(tx: DbOrTx, jour: string, saisiLe: Date | null): Promise<string | null> {
-  const arrets = await tx.select({ id: dossiersComptables.id, du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe }).from(dossiersComptables);
-  return arretQuiRange(arrets, jour, saisiLe)?.id ?? null;
+  return arretQuiRange(await lireLesArrets(tx), jour, saisiLe)?.id ?? null;
+}
+
+/**
+ * Ce que vise un verdict de son comptable : une ligne de banque, ou un ticket
+ * entré seul au dossier (migration 0246), jamais les deux.
+ */
+export type EntreeVisee = { mouvementId: string } | { achatId: string };
+
+/** La colonne qui désigne cette entrée dans `verdicts_comptable`. */
+export function verdictVisant(e: EntreeVisee) {
+  return "mouvementId" in e ? eq(verdictsComptable.mouvementId, e.mouvementId) : eq(verdictsComptable.achatId, e.achatId);
+}
+
+/** Le verdict posé sur cette entrée de ce dossier, ou rien : ce que lisent les gardes d'une ligne et d'un ticket rangés. */
+export async function verdictDeLEntree(tx: DbOrTx, dossierId: string, e: EntreeVisee): Promise<VerdictDuComptable | null> {
+  const [v] = await tx
+    .select({ verdict: verdictsComptable.verdict })
+    .from(verdictsComptable)
+    .where(and(eq(verdictsComptable.dossierId, dossierId), verdictVisant(e)));
+  return v?.verdict ?? null;
 }
 
 /** Un dossier rangé tel qu'il a été arrêté (`fenetreDuDossierRange`) : relu, il garde ses lignes. */
@@ -63,8 +85,6 @@ export type DossierRange = {
   du: string;
   au: string;
   tailleOctets: number;
-  /** Ses lignes de relevé, celles que son comptable vérifie (« 60 lignes »). */
-  lignes: number;
   gardeJusquAu: string;
   arreteLe: Date;
   /** Son Excel et son FEC d'import (migration 0200) : un dossier d'avant n'a que son PDF. */
@@ -78,20 +98,14 @@ export async function listerDossiers(ctx: Ctx): Promise<DossierRange[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const dossiers = await tx.select().from(dossiersComptables).orderBy(desc(dossiersComptables.au));
     const bilans = await tx.select().from(bilansComptables).orderBy(asc(bilansComptables.ajouteLe));
-    // Compté ici, sous la même isolation que le reste : une ligne d'une autre
-    // entreprise ne peut pas grossir le compte. Et par la même règle que
-    // l'arrêt (`dansLeDossier`) : une ligne arrivée après lui ne le grossit pas.
-    const saisies = await tx.select({ jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt }).from(mouvementsBancaires);
-    const lignes = dossiers.map((d) => {
-      const fenetre = fenetreDuDossierRange(d, dossiers);
-      return saisies.filter((l) => dansLeDossier(fenetre, l.jour, l.saisiLe)).length;
-    });
-    return dossiers.map((d, i) => ({
+    // Ses entrées (« 60 lignes ») ne se comptent pas ici : c'est la lecture que
+    // vérifie son comptable qui les compte (`verificationsDesDossiers`), une
+    // seule fois, tickets entrés seuls compris.
+    return dossiers.map((d) => ({
       id: d.id,
       du: d.du,
       au: d.au,
       tailleOctets: d.tailleOctets,
-      lignes: lignes[i],
       gardeJusquAu: d.gardeJusquAu,
       arreteLe: d.arreteLe,
       excel: d.excelCle !== null,

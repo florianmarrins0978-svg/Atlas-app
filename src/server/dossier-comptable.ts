@@ -24,7 +24,7 @@ import { logger } from "./logger";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
 import { liaisonDeLEntreprise } from "./repositories/banque";
-import { leDossier, ligneAJustifier, lignesDuReleve, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
+import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
 import { ticketDuDossier, type ArretDesAchats } from "@/lib/achats-par-la-piece";
 import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
@@ -181,7 +181,7 @@ function ticketsSeulsDesDossiersRanges(tickets: readonly TicketEtSaPlace[], f: F
 async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecriture: EcritureDeLEntree): Promise<LignePourLeDossier> {
   // Une ligne qui paie un ticket écrit dans un autre dossier n'est pas une
   // charge : elle solde le fournisseur (`fournisseurs`), sans TVA.
-  const paye = ecriture !== null && "ligne" in ecriture && (ecriture.ligne === "paiement" || ecriture.ligne === "deja-paye");
+  const paye = paieUnAchatDAilleurs(ecriture);
   const cle = paye ? "fournisseurs" : categorieDe(l);
   const ttc = enCentimes(l.montant);
   const montants = paye

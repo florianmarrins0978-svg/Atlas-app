@@ -19,12 +19,12 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
  */
 export async function poserVerdictAction(
   jeton: string,
-  mouvementId: string,
+  ligneId: string,
   verdict: VerdictDuComptable | null,
   note: string | null
 ): Promise<{ ok: true } | { ok: false; raison: string }> {
   if (verdict !== null && verdict !== "valide" && verdict !== "rejete") return { ok: false, raison: "Ce choix n'est pas lisible." };
-  if (!/^[0-9a-f-]{36}$/i.test(mouvementId)) return { ok: false, raison: "Cette ligne n'est pas dans le dossier." };
+  if (!/^[0-9a-f-]{36}$/i.test(ligneId)) return { ok: false, raison: "Cette ligne n'est pas dans le dossier." };
 
   const source = await sourceDuVisiteur(horsProductionReelle());
   const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`verdict-comptable:${jeton}`, LIMITES.verdictComptable]];
@@ -36,7 +36,7 @@ export async function poserVerdictAction(
   }
 
   try {
-    const r = await poserVerdictParJeton(jeton, mouvementId, verdict, typeof note === "string" ? note : null);
+    const r = await poserVerdictParJeton(jeton, ligneId, verdict, typeof note === "string" ? note : null);
     if (r.ok) declarerLEcriture();
     return r;
   } catch (err) {

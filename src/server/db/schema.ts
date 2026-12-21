@@ -3656,7 +3656,7 @@ export const achatsTva = pgTable("achats_tva", {
    *  par le serveur (`achatAutoliquide`). */
   autoliquidation: boolean("autoliquidation").notNull().default(false),
   tvaAutoliquidee: numeric("tva_autoliquidee", { precision: 12, scale: 2 }),
-  /** Comment il l'a payé, « Payé par » sur la feuille (migration 0243, son
+  /** Comment il l'a payé, « Payé par » sur la feuille (migration 0244, son
    *  choix du 21 décembre 2026). `null` : non dit, un achat d'avant ou pris
    *  depuis une ligne de banque, que la ligne paie. */
   moyenPaiement: text("moyen_paiement", { enum: ["cheque", "virement", "especes", "carte"] }),
@@ -5204,7 +5204,7 @@ export const dossiersComptables = pgTable("dossiers_comptables", {
   gardeJusquAu: date("garde_jusqu_au").notNull(),
   arretePar: uuid("arrete_par").references(() => users.id),
   arreteLe: timestamp("arrete_le", { withTimezone: true }).notNull().defaultNow(),
-  /** Rangé en écrivant chaque achat par sa pièce (migration 0244) ; `null` : sous la règle d'avant, où un ticket n'entrait que par sa ligne de banque. */
+  /** Rangé en écrivant chaque achat par sa pièce (migration 0245) ; `null` : sous la règle d'avant, où un ticket n'entrait que par sa ligne de banque. */
   achatsParLaPiece: boolean("achats_par_la_piece"),
 });
 
@@ -5237,14 +5237,19 @@ export const envoisComptable = pgTable("envois_comptable", {
   expireLe: timestamp("expire_le", { withTimezone: true }).notNull(),
 });
 
-/** Valider ou rejeter, ligne par ligne, posé par le comptable (migration 0145). */
+/**
+ * Valider ou rejeter, ligne par ligne, posé par le comptable (migration 0145).
+ * Il vise une ligne de banque ou un ticket entré seul au dossier, l'un ou
+ * l'autre et jamais les deux (migration 0246).
+ */
 export const verdictsComptable = pgTable("verdicts_comptable", {
   id: uuid("id").primaryKey().defaultRandom(),
   entrepriseId: uuid("entreprise_id")
     .notNull()
     .references(() => entreprises.id, { onDelete: "cascade" }),
   dossierId: uuid("dossier_id").notNull(),
-  mouvementId: uuid("mouvement_id").notNull(),
+  mouvementId: uuid("mouvement_id"),
+  achatId: uuid("achat_id"),
   verdict: text("verdict", { enum: ["valide", "rejete"] }).notNull(),
   note: text("note"),
   avaitValide: boolean("avait_valide").notNull().default(false),
