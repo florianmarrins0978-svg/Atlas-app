@@ -44,7 +44,7 @@ voulait un lot :
 
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only $(git merge-base HEAD origin/main) HEAD \| wc -l` | 10 : `pages.yml`, la suite, `appli/tests/e2e.js` et `appli/tests/reprendre-les-pannes.js`, ce document et sa page, `CHANGELOG.md`, `TODO.md`, `docs/lot-scan-automatique.md` et sa page |
+| fichiers du lot | `git diff --name-only $(git merge-base HEAD origin/main) HEAD \| wc -l` | 12 : `pages.yml`, la suite, `appli/tests/e2e.js`, `appli/tests/relais-qui-reprend.js` et le README des tests, `CLAUDE.md`, ce document et sa page, `CHANGELOG.md`, `TODO.md`, `docs/lot-scan-automatique.md` et sa page |
 | rouges de la batterie en ligne sur `main` | pour chaque publication rouge de `pages.yml` (`gh api ".../workflows/pages.yml/runs?branch=main&per_page=100&page=N"`, trois pages), l'étape tombée (`gh api .../runs/<id>/jobs`) | 46 publications rouges : 17 sur cette étape, 16 au déploiement, 7 sur la batterie en ligne, 6 sur les tests d'avant ; des 7, deux ont la forme d'un 503 (6 décembre, 21 novembre) |
 | lignes qui nomment `curl` dans `pages.yml` | `grep -n "curl" .github/workflows/pages.yml \| wc -l` | 6 : deux vers le serveur local des tests (`:66`, `:69`), l'attente du site (`:220`, déjà 40 essais), le commentaire neuf (`:297`), chaque page (`:303`) et la racine (`:316`), les deux reprises |
 | appels de `curl` des autres flux | `grep -n "curl" .github/workflows/*.yml \| grep -v pages.yml` | 2 : `ci.yml:273` (serveur local, dans une boucle d'attente), `deployer-site.yml:114` (30 essais) |
