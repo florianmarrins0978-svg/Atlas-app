@@ -323,6 +323,53 @@
 <td>le secret du webhook Stripe (<code>whsec_…</code>). <strong>Pas encore posé.</strong> Dans Stripe, Développeurs, Webhooks : une destination <code>https://app.cause.fr/api/paiement</code>, événements <code>invoice.paid</code> et <code>customer.subscription.created</code>, <code>.updated</code>, <code>.deleted</code> (<code>src/app/api/paiement/route.ts</code>). Sans lui, l'appli ne sait rien des mois suivants : ni renouvellement, ni impayé, ni résiliation faite chez Stripe, ni la facture de Cause. À refaire avec la clé <code>sk_live_</code> : un secret de test ne signe pas les événements réels</td>
 </tr>
 </tbody></table></div>
+<p><strong>Relevé du conteneur <code>cause</code> le 21 décembre 2026, sur ses captures de la console</strong> (les noms seulement). Secrets, 11 : <code>ANTHROPIC_API_KEY</code>, <code>ATLAS_PAIEMENT_CLE</code>, <code>AUTH_SECRET</code>, <code>BREVO_API_KEY</code>, <code>CRON_SECRET</code>, <code>DATABASE_URL</code>, <code>OPENAI_API_KEY</code>, <code>STORAGE_S3_ACCESS_KEY_ID</code>, <code>STORAGE_S3_SECRET_ACCESS_KEY</code>, <code>VAPID_PRIVATE_KEY</code>, <code>VAPID_PUBLIC_KEY</code>. Variables, 10 : celles du tableau ci-dessous, toutes présentes. Ce que le code lit et que la production n'a pas :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Absent</th>
+<th>Ce qui est éteint</th>
+<th>Quand le poser</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ATLAS_PAIEMENT_SECRET_CROCHET</code></td>
+<td>renouvellements, impayés, résiliations faites chez Stripe, facture de Cause</td>
+<td>avant d'ouvrir les ventes</td>
+</tr>
+<tr>
+<td><code>ATLAS_VENDEUR_NOM</code>, <code>_ADRESSE</code>, <code>_SIRET</code>, <code>_TVA</code>, <code>_EMAIL</code></td>
+<td>la facture d'abonnement de Cause</td>
+<td>avec le secret du webhook</td>
+</tr>
+<tr>
+<td><code>ATLAS_EDITEUR_EMAIL</code> (variable)</td>
+<td>la page des idées reçues : sans elle personne n'est éditeur, et les idées envoyées depuis l'appli ne se lisent nulle part (<code>src/server/editeur.ts</code>)</td>
+<td>dès qu'il veut les lire : son adresse de connexion</td>
+</tr>
+<tr>
+<td><code>AUTH_GOOGLE_ID</code>, <code>AUTH_GOOGLE_SECRET</code>, <code>AUTH_APPLE_ID</code>, <code>AUTH_APPLE_SECRET</code></td>
+<td>entrer avec Google ou Apple : les boutons se dessinent toujours (<code>src/lib/fournisseurs-connexion.ts</code>), et répondent « pas encore branché »</td>
+<td>s'il veut ces boutons (<code>docs/entrer-avec-google.md</code>)</td>
+</tr>
+<tr>
+<td><code>ATLAS_GOOGLE_CLIENT_ID</code>, <code>ATLAS_GOOGLE_CLIENT_SECRET</code>, <code>ATLAS_GOOGLE_REDIRECTION</code></td>
+<td>la liaison avec l'agenda Google (<code>src/server/agenda/google.ts</code>)</td>
+<td>s'il veut la proposer</td>
+</tr>
+<tr>
+<td><code>ATLAS_PENNYLANE_FLUX_URL</code>, <code>ATLAS_PENNYLANE_JETON_URL</code></td>
+<td>Pennylane n'est pas proposé (<code>src/server/plateformes/catalogue.ts</code>)</td>
+<td>s'il veut le proposer</td>
+</tr>
+<tr>
+<td><code>SENTRY_DSN</code></td>
+<td>le relevé automatique des erreurs</td>
+<td>facultatif</td>
+</tr>
+<tr>
+<td><code>REDIS_URL</code></td>
+<td>rien d'éteint : la limite des essais de mot de passe se tient en mémoire, par instance (<code>src/server/env.ts</code>, plus exigée depuis le 4 décembre 2026)</td>
+<td>facultatif</td>
+</tr>
+</tbody></table></div>
 <p><strong>Enregistrer les paramètres d'un conteneur, jamais pendant un déploiement.</strong> Le formulaire de la console renvoie l'image qu'il a lue en s'ouvrant : le 16 décembre 2026, ses deux secrets enregistrés quarante secondes après la bascule de <code>baea1db</code> ont remis l'image d'avant, et le déploiement a échoué à sa vérification. Rien de perdu, mais regarder d'abord que « Déployer sur Scaleway » ne tourne pas (GitHub, Actions).</p>
 <p><strong>Variables simples du conteneur <code>cause</code></strong></p>
 <div class="tablewrap"><table><thead><tr>

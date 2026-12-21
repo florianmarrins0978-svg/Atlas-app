@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Ton essai fini | **Réglé par toi** : clé Stripe de TEST posée dans Scaleway, abonnement Entreprise pris avec Apple Pay dans l'environnement de test, prochain paiement le 21 janvier 2027 (tes captures) | rien dans le code : la panne était un réglage absent | |
 | La liste de production | **Corrigée** : elle nomme `ATLAS_PAIEMENT_CLE`, `ATLAS_PAIEMENT_SECRET_CROCHET` et les cinq `ATLAS_VENDEUR_…`, avec ce que chacun éteint | la liste qui ne les nommait pas, d'où un conteneur parti sans eux | `docs/scaleway-a-transmettre.md`, étape 7 |
-| Les autres réglages manquants | **Pas vérifiable ICI** : la console Scaleway ne se lit pas d'ici, et la liste du dépôt n'est pas complète (la production a Google et Apple, que la liste ne nomme pas) | | `TODO.md` |
+| Les autres réglages manquants | **Relevés sur tes captures de la console** : 11 secrets et 10 variables. Manquent, outre le webhook et le vendeur : l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane, Sentry. J'avais dit Google et Apple posés parce que leurs boutons s'affichent : faux, ils se dessinent toujours (`src/lib/fournisseurs-connexion.ts`) | | `docs/scaleway-a-transmettre.md`, étape 7 |
 | La production muette sur ce qui lui manque | **Ouvert** : c'est la racine, et c'est du code | | `TODO.md` |
 
 ## Ce qui se passait
@@ -31,5 +31,5 @@ Ton téléphone ouvre `app.cause.fr`, la production chez Scaleway. Ton espace Gi
 | | Qui |
 |---|---|
 | `ATLAS_PAIEMENT_CLE` en `sk_live_`, le webhook et son secret, les cinq `ATLAS_VENDEUR_…`, avant d'ouvrir les ventes | toi, dans Stripe et Scaleway |
-| Une capture des NOMS des réglages du conteneur `cause`, pour savoir ce qui manque d'autre | toi |
+| Poser ou non l'adresse de l'éditeur, Google et Apple, l'agenda Google, Pennylane | toi |
 | La production qui nomme elle-même les réglages absents | une session, sur ton go |

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | à lui, avant d'ouvrir les ventes | `ATLAS_PAIEMENT_CLE` en `sk_live_` ; le webhook Stripe et `ATLAS_PAIEMENT_SECRET_CROCHET` ; les cinq `ATLAS_VENDEUR_…` |
-| à lui, tout de suite | une capture des NOMS des variables et secrets du conteneur `cause`, pour comparer à la liste : elle ne nommait ni Google ni Apple, que la production a pourtant |
+| à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
 | à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
 
 ## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
