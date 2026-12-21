@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+
+`docs/lot-planche-tourner-une-piece.md`. Sa demande : *« il faut mettre la possibilité de les tourner »*. La planche : `appli/soignee/tourner-une-piece.html`.
+
+| | |
+|---|---|
+| le cas | une photo que le téléphone a couchée SANS étiquette (un papier pris à plat sur une table) : rien ne la trahit, aucun redressement seul n'est possible. Celles que l'étiquette a couchées se redressent seules (lot « redresser les pièces couchées », sur sa branche) |
+| à lui, sur la planche | « Tourner » au-dessus de la page, dans la visionneuse, sur une pièce importée seule ; chaque appui tourne d'un quart dans le sens des aiguilles et garde la pièce ainsi |
+| à coder ensuite | le PDF de la pièce réécrit tourné (`/Rotate` de la page, ou la photo reposée), sous une clé neuve, l'ancien fichier par la file de purge ; la visionneuse ne le montre que pour une pièce importée |
+
 ## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
 `docs/dossier-sans-banque.md`. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »* La planche : `appli/soignee/dossier-sans-banque.html`.
