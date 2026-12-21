@@ -757,6 +757,25 @@ export async function redresserLaPiece(ctx: Ctx, id: string, ancienneCle: string
   });
 }
 
+/**
+ * Une pièce rangée quitte le dossier (`suppressionDeLaPiece`, sa demande du
+ * 21 décembre 2026). Son fichier part par la file de purge, comme celui d'une
+ * fiche effacée (`donnees-client.ts`) ; son empreinte part avec la ligne, et la
+ * pièce se réimporte. Une pièce encore à ranger n'est pas de ce geste : son
+ * envoi la tient. Rend `false` quand rien n'est parti.
+ */
+export async function supprimerPieceImportee(ctx: Ctx, id: string): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [p] = await tx
+      .delete(piecesImportees)
+      .where(and(eq(piecesImportees.id, id), eq(piecesImportees.statut, "rangee")))
+      .returning({ cle: piecesImportees.fichierCle });
+    if (!p) return false;
+    if (p.cle) await tx.insert(fichiersAPurger).values({ storageKey: p.cle });
+    return true;
+  });
+}
+
 export async function piecesDuClient(ctx: Ctx, clientId: string): Promise<PieceEnBase[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
     tx

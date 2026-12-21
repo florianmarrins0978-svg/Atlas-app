@@ -227,6 +227,46 @@ async function main() {
     }
   });
 
+  await cas("une facture importée par erreur se supprime seule, après sa feuille, et le client reste", async () => {
+    // Sa demande du 21 décembre 2026 : *« Si jamais il importe une facture qui
+    // n'est pas la facture de son entreprise, il s'est trompé, il peut pas la
+    // supprimer »*, puis *« met le même bouton supprimer qui existe déjà dans
+    // les clients »*.
+    await page.goto(`${BASE}/clients`, { waitUntil: "networkidle" });
+    await page.getByText(NOM, { exact: true }).first().click();
+    await page.locator('[data-atlas="registre"]').first().waitFor({ state: "visible", timeout: 20_000 });
+    const pieces = page.locator('[role="tabpanel"]:not([hidden]) [data-atlas="piece"]');
+    await page.locator(`[data-atlas="registre"]:text-is("Devis")`).click();
+    const devis = await pieces.count();
+    await page.locator(`[data-atlas="registre"]:text-is("Factures")`).click();
+    const factures = await pieces.count();
+    assert.ok(factures > 0, "aucune facture importée sur la fiche");
+    const titre = (await pieces.first().locator('[data-atlas="piece-titre"]').innerText()).trim();
+    await pieces.first().click();
+    const supprimer = page.locator('[data-atlas="supprimer-piece"]');
+    await supprimer.waitFor({ state: "visible", timeout: 15_000 });
+    assert.equal((await supprimer.textContent())?.trim(), "Supprimer cette facture");
+    await supprimer.click();
+
+    const confirmer = page.locator('[data-atlas="confirmer-suppression"]');
+    await confirmer.waitFor({ state: "visible", timeout: 15_000 });
+    assert.equal(await page.locator('[data-atlas="piece-ouvrir"]').count(), 0, "la feuille des gestes reste sous celle qui confirme");
+    const feuille = (await confirmer.locator("xpath=..").innerText()).replace(/\s+/g, " ");
+    assert.match(feuille, /Suppression définitive.*Facture n° .*ne compte plus dans Mon année/i, `la feuille ne dit pas ce qui part : ${feuille}`);
+    assert.equal(await page.locator('[data-atlas="sauvegarde-ailleurs"]').count(), 0, "une pièce seule demande la sauvegarde de documents qu'elle n'a pas");
+    assert.ok(!(await confirmer.isDisabled()), "« Supprimer » reste fermé");
+    await confirmer.click();
+
+    await confirmer.waitFor({ state: "hidden", timeout: 30_000 });
+    // La fiche se redessine sans elle, sans recharger (`declarerLEcriture`).
+    await page.locator('[role="tabpanel"]:not([hidden]) [data-atlas="piece-titre"]', { hasText: titre }).waitFor({ state: "detached", timeout: 30_000 });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator(`[data-atlas="registre"]:text-is("Factures")`).click();
+    assert.equal(await pieces.count(), factures - 1, "la facture supprimée revient au rechargement, ou une autre est partie avec elle");
+    await page.locator(`[data-atlas="registre"]:text-is("Devis")`).click();
+    assert.equal(await pieces.count(), devis, "un devis du même client est parti avec la facture");
+  });
+
   await cas("supprimer le client demande la sauvegarde, et emporte ses pièces", async () => {
     // Sa décision du 22 octobre 2026 : les pièces importées partent avec le
     // client, *« avec le même message »* : la case « J'ai sauvegardé ces
@@ -300,6 +340,7 @@ async function main() {
     await feuille.waitFor({ state: "visible", timeout: 15_000 });
     assert.match((await feuille.innerText()).replace(/\s+/g, " "), /960,00 € TTC.*Pas de PDF/);
     assert.equal(await page.locator('[data-atlas="piece-enregistrer"]').count(), 0, "« Télécharger » propose un PDF qui n'existe pas");
+    assert.equal((await feuille.locator('[data-atlas="supprimer-piece"]').textContent())?.trim(), "Supprimer cette facture", "la ligne d'un tableau ne se supprime pas");
     await feuille.getByRole("button", { name: "Fermer" }).click();
 
     await page.click('[data-atlas="supprimer-client"]');

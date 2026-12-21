@@ -19,6 +19,13 @@ import { colors, font, surPlein } from "@/lib/design-tokens";
  * Un client tout neuf n'a rien à perdre : l'alarmer pour rien apprend à ignorer
  * l'alarme, et l'on perd le garde-fou sans s'en apercevoir (`CLAUDE.md` §4 ter).
  * La question de la sauvegarde n'apparaît donc **que** s'il y a des documents.
+ *
+ * ─── UNE PIÈCE IMPORTÉE PASSE PAR ELLE AUSSI — 21 décembre 2026 ────────────
+ *
+ * Sa demande : *« met le même bouton supprimer qui existe déjà dans les
+ * clients »* (`PieceDuDossier`). Une pièce n'a ni documents ni rien que la loi
+ * garde : seule la phrase change, et c'est sa règle qui la dit
+ * (`suppressionDeLaPiece`). Le nom de la feuille reste celui des clients.
  */
 export type PieceGardee = {
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 » : écrit par le serveur. */
@@ -34,6 +41,7 @@ export default function FeuilleSuppressionClients({
   noms,
   documents,
   conserve,
+  phrase,
   sauvegarde,
   basculerSauvegarde,
   refus,
@@ -51,6 +59,8 @@ export default function FeuilleSuppressionClients({
   documents: number;
   /** Ce que la loi oblige à garder, déjà nommé, jamais deviné ici. */
   conserve: PieceGardee[];
+  /** Ce qui part, quand ce n'est pas un client : une pièce importée. */
+  phrase?: string;
   sauvegarde: boolean;
   basculerSauvegarde: () => void;
   refus: string | null;
@@ -129,13 +139,14 @@ export default function FeuilleSuppressionClients({
         className="mt-[18px] text-[14.5px] leading-[1.55]"
         style={{ color: colors.inkSoft }}
       >
-        {documents > 0
-          ? plusieurs
-            ? "Leurs devis, leurs photos et leurs notes seront détruits. C’est définitif."
-            : "Ses devis, ses photos et ses notes seront détruits. C’est définitif."
-          : plusieurs
-            ? "Aucun n’a de document. C’est définitif."
-            : "Il n’a aucun document. C’est définitif."}
+        {phrase ??
+          (documents > 0
+            ? plusieurs
+              ? "Leurs devis, leurs photos et leurs notes seront détruits. C’est définitif."
+              : "Ses devis, ses photos et ses notes seront détruits. C’est définitif."
+            : plusieurs
+              ? "Aucun n’a de document. C’est définitif."
+              : "Il n’a aucun document. C’est définitif.")}
       </p>
 
       {/* **La question de la sauvegarde, et c'est elle qui déverrouille.** Sa

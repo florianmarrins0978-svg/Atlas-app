@@ -339,6 +339,7 @@ export default async function FicheClientPage({
         // Une pièce trouvée par la loupe de Vos clients ouvre SON onglet.
         ouvert={typeof registre === "string" ? registre : undefined}
         avantLesOnglets={importe ? <BandeImport duClient={fiche.client.id} /> : null}
+        patron={importe}
         registres={[
           { cle: "devis", libelle: "Devis", pieces: devis, rien: "Aucun devis parti" },
           { cle: "factures", libelle: "Factures", pieces: factures, rien: "Aucune facture émise" },

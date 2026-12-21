@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Une pièce importée par erreur se supprime seule (21 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="une-pièce-importée-par-erreur-se-supprime-seule-21-décembre-2026">Une pièce importée par erreur se supprime seule (21 décembre 2026)</h1>
+<p>Sur sa branche, avec les lots qui attendent la même batterie. Pas de batterie jouée : il l'a dit (<em>« Pas de batterie »</em>).</p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Une facture ou un devis importés par erreur</td>
+<td><strong>« Supprimer cette facture » ou « Supprimer ce devis »</strong> sur la feuille de la pièce, puis la feuille de confirmation ; la fiche se redessine sans elle</td>
+<td>rien de l'appli : c'est un geste neuf</td>
+<td><code>src/app/clients/[id]/PieceDuDossier.tsx</code></td>
+</tr>
+<tr>
+<td>« le même bouton supprimer qui existe déjà dans les clients »</td>
+<td><strong>Un seul composant</strong> pour « Supprimer ce client » et pour la pièce</td>
+<td>le dessin recopié dans <code>SupprimerCeClient.tsx</code> (le bouton, sa croix)</td>
+<td><code>src/components/atlas/BoutonSupprimer.tsx</code></td>
+</tr>
+<tr>
+<td>La confirmation</td>
+<td><strong>La feuille de « Supprimer ce client »</strong>, avec la phrase de la pièce : « Elle part de sa fiche et ne compte plus dans Mon année. C’est définitif. » ; sans case de sauvegarde</td>
+<td>rien</td>
+<td><code>src/components/atlas/FeuilleSuppressionClients.tsx</code> (<code>phrase</code>)</td>
+</tr>
+<tr>
+<td>Qui la voit, et sur quoi</td>
+<td><strong>Règle pure</strong> : le patron seul, une pièce importée seule ; ce que Cause a émis reste</td>
+<td>rien</td>
+<td><code>src/lib/documents-du-client.ts</code> (<code>suppressionDeLaPiece</code>)</td>
+</tr>
+<tr>
+<td>En base</td>
+<td><strong>Seule une pièce rangée part</strong>, son fichier par la file de purge, son empreinte avec elle : la même pièce se réimporte</td>
+<td>rien</td>
+<td><code>src/server/repositories/pieces-importees.ts</code> (<code>supprimerPieceImportee</code>)</td>
+</tr>
+<tr>
+<td>L'action</td>
+<td><strong>Le patron revérifié</strong> (<code>patronQuiImporte</code>), un refus rendu en phrase, une panne journalisée avant la phrase</td>
+<td>rien</td>
+<td><code>src/app/clients/importer/actions.ts</code> (<code>supprimerPieceImporteeAction</code>)</td>
+</tr>
+<tr>
+<td>Le mode d'emploi</td>
+<td><strong>Une fiche du geste</strong>, que sa question mot pour mot retrouve</td>
+<td>rien</td>
+<td><code>src/lib/fiches-mode-emploi/paysage.ts</code>, <code>scripts/_questions-mode-emploi.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Regardé à l'écran le 21 décembre</strong>, sur un serveur de développement et un PDF importé au nom d'une autre entreprise : la feuille de la facture porte « Supprimer cette facture » en rouge, sous Ouvrir et Partager, au-dessus d'« Annuler » ; la feuille qui confirme dit « Suppression définitive », « Facture n° FX… », la phrase, « Supprimer », « Annuler » ; après, la fiche dit « Aucune facture émise », et « Supprimer ce client » est inchangé en bas. Le « 1 Issue » du mode développement est la politique de sécurité qui refuse <code>eval</code> à React, présent dès l'accueil, sans rapport.</li>
+<li><strong>La ligne d'un tableau</strong> (sans PDF) a le même bouton, avant « Fermer ».</li>
+<li><strong>La feuille des gestes se ferme quand celle qui confirme s'ouvre</strong> : deux feuilles l'une sur l'autre cacheraient ce qui part.</li>
+<li><strong>Sa question « On peut la changer en modifiant le nom au moment de l'import ? »</strong> : non, vérifié dans le code. À l'import, seul un nom illisible se tape (<code>src/app/clients/importer/ImporterTableau.tsx</code>, <code>data-atlas="nom-ligne"</code>) ; un nom lu par l'IA ne se modifie pas. Le chemin pour une pièce rangée chez le mauvais client : la supprimer, puis la réimporter depuis la fiche du bon client (« Importer devis / facture » range tout chez lui). Une fiche créée à tort par la pièce part avec « Supprimer ce client ».</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Pas de planche</strong> : il l'a dit (<em>« Pas besoin de planche »</em>), et le geste est le dessin existant.</li>
+<li><strong>La feuille garde son nom</strong> (<code>FeuilleSuppressionClients</code>) : la renommer touchait trois écrans et le mode d'emploi pour un mot ; son en-tête dit qu'une pièce passe aussi par elle.</li>
+<li><strong>« ne compte plus dans Mon année » plutôt que « part de Mon année »</strong> : une facture importée dont le HT n'est pas encore lu n'y compte pas (vu au premier passage de la suite base, rouge) ; la phrase reste vraie dans les deux cas.</li>
+<li><strong>Le libellé dit la nature</strong> (« cette facture », « ce devis ») plutôt que « cette pièce » : c'est le mot de sa question. La fiche ne montre d'une pièce importée que ses devis et ses factures (<code>src/server/repositories/fiche-client.ts:300-301</code>), il n'y a pas de troisième cas.</li>
+<li><strong>Une pièce encore à ranger ne se supprime pas ici</strong> : elle n'est sur aucune fiche, et son envoi la tient (« Annuler », l'import).</li>
+</ul>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« Oui, mais moi j'ai une question. Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer. »</em></p>
+<p>Puis : <em>« Pas besoin de planche met le même bouton supprimer qui existe déjà dans les clients / On peux la changer en modifiant le nom au moment de l'import ? »</em></p>
+<p>Puis : <em>« Pas de batterie »</em></p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de ce lot</td>
+<td><code>git status --short | wc -l</code></td>
+<td>21, dont 10 dans <code>src/</code> (un neuf, <code>BoutonSupprimer.tsx</code>)</td>
+</tr>
+<tr>
+<td>emplois des noms neufs dans <code>src/</code></td>
+<td><code>git grep -n -e supprimerPieceImportee -e suppressionDeLaPiece -e BoutonSupprimer -- src</code></td>
+<td>20 lignes dans 7 fichiers</td>
+</tr>
+<tr>
+<td>feuilles de suppression montées</td>
+<td><code>git grep -n '&lt;FeuilleSuppressionClients' -- src</code></td>
+<td>3 : la liste, la fiche, la pièce</td>
+</tr>
+<tr>
+<td>copies du bouton rouge à croix</td>
+<td><code>git grep -n 'M6.5 6.5l11 11' -- src</code></td>
+<td>3, aucune n'est ce bouton : le rond « Revenir à tous les clients » de <code>ListeClients.tsx:405</code>, et deux tables d'icônes (<code>IconeTrait.tsx:13</code>, <code>reglages/Picto.tsx:66</code>) d'avant le lot</td>
+</tr>
+<tr>
+<td>lecteurs de <code>pieces_importees</code>, qui perdent la ligne</td>
+<td><code>git grep -ln 'piecesImportees' -- src/server | grep -v schema</code></td>
+<td>7 : la fiche, Mon année, le plafond de la franchise, l'hivernage, l'export, la suppression du client, le dépôt</td>
+</tr>
+<tr>
+<td>suppressions de pièces importées</td>
+<td><code>git grep -n 'delete(piecesImportees)' -- src</code></td>
+<td>3 : le client, l'annulation d'un tableau, la pièce seule</td>
+</tr>
+<tr>
+<td>tables qui pointent une pièce importée</td>
+<td><code>git grep -n 'references(() =&gt; piecesImportees' -- src</code></td>
+<td>0 : rien ne retient la ligne</td>
+</tr>
+<tr>
+<td>suites navigateur qui ouvrent la feuille d'une pièce ou une feuille de suppression</td>
+<td><code>grep -ln -e supprimer-client -e confirmer-suppression -e sauvegarde-ailleurs -e piece-ouvrir -e piece-du-tableau -e piece-enregistrer scripts/<em>e2e</em>.ts</code></td>
+<td>8, toutes jouées, et <code>test-retour-fiche-client-e2e.ts</code> que le motif <code>fiche-client-e2e</code> a pris avec elles : 9 suites vertes</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>BoutonSupprimer</code> sort de <code>SupprimerCeClient</code></td>
+<td><code>git grep -n 'M6.5 6.5l11 11' -- src</code> : aucune autre copie de ce bouton</td>
+<td><code>git grep -n 'BoutonSupprimer' -- src</code> : <code>SupprimerCeClient.tsx</code> et <code>PieceDuDossier.tsx</code> ; <code>git grep -n '&lt;SupprimerCeClient' -- src</code> : <code>page.tsx:362</code>, le bas de chaque fiche</td>
+<td><code>test-fiche-client-e2e.ts</code>, <code>test-facture-client-supprime-e2e.ts</code>, <code>test-importer-pieces-e2e.ts</code> (deux suppressions de client) : verts ; le bas de fiche regardé</td>
+</tr>
+<tr>
+<td><code>phrase</code> sur <code>FeuilleSuppressionClients</code></td>
+<td><code>git grep -n '&lt;FeuilleSuppressionClients' -- src</code> : les deux autres ne la passent pas, leur phrase est celle d'avant</td>
+<td><code>ListeClients.tsx:723</code>, <code>SupprimerCeClient.tsx:86</code></td>
+<td><code>test-fiche-client-e2e.ts</code> (la prévention présente, absente pour un client vide), <code>test-boutons-pleins.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>PieceDuDossier</code> prend <code>patron</code>, <code>RegistresDuDossier</code> le passe</td>
+<td><code>git grep -n '&lt;PieceDuDossier|&lt;RegistresDuDossier' -- src</code> : un seul montage chacun</td>
+<td><code>git grep -n '&lt;PieceDuDossier|&lt;RegistresDuDossier' -- src</code> : <code>RegistresDuDossier.tsx:216</code> et <code>page.tsx:337</code>, la fiche d'un client, toutes ses pièces</td>
+<td><code>test-enregistrer-piece-e2e.ts</code>, <code>test-envoi-whatsapp-e2e.ts</code>, <code>test-envoyer-en-pdf-e2e.ts</code>, <code>test-retour-fiche-client-e2e.ts</code>, <code>test-retrait-ne-revient-pas-e2e.ts</code>, <code>test-supprimer-du-planning-e2e.ts</code> : verts ; <code>npx tsc --noEmit</code> à 0</td>
+</tr>
+<tr>
+<td><code>supprimerPieceImportee</code></td>
+<td><code>git grep -n 'delete(piecesImportees)' -- src</code> : celle du client met aussi les clés en file (<code>donnees-client.ts:652-664</code>)</td>
+<td><code>git grep -n 'supprimerPieceImportee(' -- src</code> : l'action seule (<code>importer/actions.ts:131</code>) ; la ligne partie, les 7 lecteurs de la table ne la voient plus</td>
+<td><code>test-pieces-importees-db.ts</code> sous <code>atlas_app</code> : 28 cas verts ; la fiche et Mon année relus après</td>
+</tr>
+<tr>
+<td><code>suppressionDeLaPiece</code> (fin de <code>documents-du-client.ts</code>)</td>
+<td><code>git grep -n 'pieces-importees/' -- src/lib</code> : <code>natureDeLaPiece</code> lit le genre de la même adresse, rien d'autre ne décide d'une suppression de pièce</td>
+<td><code>PieceDuDossier.tsx</code> seul</td>
+<td><code>test-documents-du-client.ts</code>, <code>test-dossier-du-client.ts</code>, <code>test-recherche-piece.ts</code> : verts</td>
+</tr>
+<tr>
+<td>la fiche du mode d'emploi</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : « comment supprimer une facture » doit garder l'avoir parmi les trois premières</td>
+<td><code>git grep -n 'FICHES_MODE_EMPLOI' -- src/lib/mode-emploi.ts</code> : la recherche du mode d'emploi, que l'assistant lit</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : rouge au premier essai (la fiche neuve prenait « comment on fait une facture » et « comment supprimer une facture ») ; mots-clés resserrés, 39 cas verts</td>
+</tr>
+</tbody></table></div>
+<p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint sans rien sur les 14 fichiers touchés, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-nom-cause.ts</code>, <code>test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-chartes-lisibles.ts</code>, <code>test-boutons-arrondis.ts</code>, <code>test-chiffre-dans-la-case.ts</code>, <code>test-une-seule-recherche.ts</code>, <code>test-todo-sans-titre-menteur.ts</code> verts.</p>
+<p><strong>Rouges d'abord, chacun vu</strong> : <code>test-documents-du-client.ts</code> sans la condition du patron, puis sans celle de la pièce importée ; <code>test-pieces-importees-db.ts</code> sans le filtre <code>rangee</code>, sans la file de purge, et avec la file pour une pièce sans fichier ; <code>test-importer-pieces-e2e.ts</code> sans <code>declarerLEcriture</code> (la fiche ne se redessinait pas). Chaque fichier remis à l'identique (<code>cmp</code>).</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>À remplir après la revue.</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 0</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie des lots de la branche</td>
+<td>lui, son feu vert</td>
+</tr>
+<tr>
+<td>Une adresse ou un téléphone qu'une pièce supprimée avait écrits dans une case vide de sa fiche restent (<code>casesCompletees</code> est tenu par client, pas par pièce)</td>
+<td>lui : les retirer demande de savoir quelle pièce les a écrits, une colonne de plus</td>
+</tr>
+<tr>
+<td>Mon année et le plafond de la franchise comptent une facture importée encore à ranger comme une rangée (<code>src/server/repositories/mon-annee.ts:117</code>, <code>src/server/repositories/franchise-plafond.ts:54</code> ne lisent pas le statut ; <code>src/server/repositories/hivernage.ts:66</code> le lit) ; constat d'avant ce lot</td>
+<td>lui : une facture lue mais pas rangée est-elle déjà dans son année ?</td>
+</tr>
+<tr>
+<td>Changer à l'import un nom lu par l'IA</td>
+<td>lui, si le chemin « supprimer, puis réimporter depuis la bonne fiche » ne lui suffit pas : un geste neuf, à dessiner</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

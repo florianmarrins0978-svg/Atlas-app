@@ -12,11 +12,14 @@ import {
   deposerPiece,
   empreintesConnues,
   envoiEnCours,
+  noterHtCherche,
   piecesLuesDeLEnvoi,
   prendrePiecesALire,
   rangerEnvoiSelonLePlan,
   rangerTableau,
+  supprimerPieceImportee,
 } from "../src/server/repositories/pieces-importees";
+import { donneesMonAnnee } from "../src/server/repositories/mon-annee";
 import { clientsQuOnPeutReconnaitre } from "../src/server/repositories/clients";
 import { envoiAReprendre, lignesDesPdf } from "../src/lib/import-pieces";
 import { lignesDeLaPiece } from "../src/lib/documents-du-client";
@@ -460,6 +463,69 @@ async function main() {
     assert.notEqual(apres[couchee.id].cle, avant[couchee.id].cle, "une photo qui ne se recompose pas a arrêté le redressement de la suivante");
     assert.equal(apres[cassee.id].cle, avant[cassee.id].cle, "la photo cassée a changé de fichier");
     assert.ok(apres[cassee.id].verifie, "la photo cassée n'est pas notée : elle se relirait à chaque visite");
+  });
+
+  await essai("une pièce rangée se supprime seule : sa fiche et Mon année la perdent, son fichier part en file, elle se réimporte", async () => {
+    // Sa demande du 21 décembre 2026 : *« Si jamais il importe une facture qui
+    // n'est pas la facture de son entreprise, il s'est trompé, il peut pas la
+    // supprimer »*. Avant, seule la fiche entière partait avec ses pièces.
+    const { ctx, envoi, tilleuls } = await rangementPartiel("Essai pièce supprimée");
+    const autre = await monter("Entreprise voisine");
+    const martins = (await tousLesClients(ctx)).find((c) => c.nom === MARTINS_RANGE);
+    assert.ok(martins, "la fiche de M. Martins n'a pas été créée");
+    const [facture] = (await chargerFicheClient(ctx, martins.id))!.pieces.factures;
+    const id = facture.id;
+    const [avant] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select({ cle: piecesImportees.fichierCle, empreinte: piecesImportees.empreinte }).from(piecesImportees).where(eq(piecesImportees.id, id))
+    );
+    assert.ok(avant?.cle, "la facture rangée n'a pas de fichier");
+    // Le PDF ne porte que son TTC : son HT arrive par la relecture
+    // (`chercherLesHt`), et c'est lui que Mon année compte.
+    await noterHtCherche(ctx, id, "400.00");
+    const EN_2025 = new Date("2025-06-15T12:00:00Z");
+    const auDouzeMars = async () => (await donneesMonAnnee(ctx, EN_2025)).pieces.filter((p) => p.jour === "2025-03-12").length;
+    assert.equal(await auDouzeMars(), 1, "la facture importée ne compte pas dans Mon année : l'essai ne prouverait pas qu'elle en part");
+
+    assert.equal(await supprimerPieceImportee(autre, id), false, "une autre entreprise supprime une pièce de la sienne");
+    assert.equal(await supprimerPieceImportee(ctx, tilleuls.id), false, "une pièce encore à ranger est partie, son envoi la tenait");
+    assert.equal(await supprimerPieceImportee(ctx, envoi.id), false, "un identifiant qui n'est pas une pièce a supprimé quelque chose");
+    assert.equal(await supprimerPieceImportee(ctx, id), true, "la pièce rangée ne s'est pas supprimée");
+    assert.equal(await supprimerPieceImportee(ctx, id), false, "une pièce déjà partie se supprime une seconde fois");
+
+    assert.deepEqual((await chargerFicheClient(ctx, martins.id))!.pieces.factures, [], "la facture est restée sur la fiche");
+    assert.equal(await auDouzeMars(), 0, "la facture supprimée compte encore dans Mon année");
+    const enFile = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+      tx.select().from(fichiersAPurger).where(eq(fichiersAPurger.storageKey, avant.cle!))
+    );
+    assert.equal(enFile.length, 1, "le fichier de la pièce n'est pas mis en file de purge");
+    assert.deepEqual(await empreintesConnues(ctx, [avant.empreinte]), [], "son empreinte reste : l'import la sauterait");
+    assert.deepEqual((await piecesLuesDeLEnvoi(ctx, envoi.id)).map((p) => p.id), [tilleuls.id], "la pièce à ranger est partie avec elle");
+    const encore = await ouvert(ctx, "encore.pdf", 1);
+    const neuf = await enregistrerObjet(`entreprises/${ctx.entrepriseId}/pieces-importees`, Buffer.from("%PDF-1.7"), ".pdf", "application/pdf");
+    const reimportee = await deposerPiece(ctx, { envoiId: encore.id, empreinte: avant.empreinte, fichierCle: neuf.storageKey, fichierNom: "piece.pdf" });
+    assert.ok(reimportee, "le même fichier ne se réimporte pas");
+  });
+
+  await essai("une ligne de tableau rangée se supprime aussi, sans fichier à purger", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Essai tableau supprimé");
+    const bilan = await rangerTableau(ctx, "t.csv", [
+      {
+        existant: null,
+        nom: "M. Tableau",
+        adresse: null,
+        telephone: null,
+        pieces: [{ rang: 0, genre: "facture", numero: "T-0001", objet: null, jour: "2025-01-10", montant: "90.00", nom: "M. Tableau", chantier: null, cle: "t-0001" }],
+      },
+    ]);
+    const client = (await tousLesClients(ctx)).find((c) => c.nom === "M. Tableau");
+    assert.ok(bilan.envoiId && client, "le tableau ne s'est pas rangé");
+    const [ligne] = (await chargerFicheClient(ctx, client.id))!.pieces.factures;
+    assert.equal(ligne.format, "tableau");
+    assert.equal(await supprimerPieceImportee(ctx, ligne.id), true, "la ligne du tableau ne s'est pas supprimée");
+    assert.deepEqual((await chargerFicheClient(ctx, client.id))!.pieces.factures, [], "la ligne est restée sur la fiche");
+    const enFile = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => tx.select().from(fichiersAPurger));
+    assert.deepEqual(enFile, [], "une pièce sans fichier a mis quelque chose en file de purge");
   });
 
   await essai("une AUTRE entreprise ne voit ni ne lit les pièces", async () => {

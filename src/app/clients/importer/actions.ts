@@ -2,7 +2,7 @@
 
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { patronQuiImporte } from "@/server/import/garde";
-import { annulerRangement, getEnvoi, piecesLuesDeLEnvoi, rangerEnvoiSelonLePlan } from "@/server/repositories/pieces-importees";
+import { annulerRangement, getEnvoi, piecesLuesDeLEnvoi, rangerEnvoiSelonLePlan, supprimerPieceImportee } from "@/server/repositories/pieces-importees";
 import { clientsQuOnPeutReconnaitre } from "@/server/repositories/clients";
 import { lignesDesPdf, type PieceLueDuPdf } from "@/lib/import-pieces";
 import { lignesPourLeClient, planDeRangement, type ChoixAdresse, type ClientConnu } from "@/lib/import-tableau";
@@ -14,6 +14,7 @@ import { logger } from "@/server/logger";
 
 type Refus = { ok: false; raison: string };
 const INTROUVABLE: Refus = { ok: false, raison: "Cet envoi n'existe plus." };
+const PIECE_INTROUVABLE: Refus = { ok: false, raison: "Cette pièce n’existe plus." };
 // Les six secondes passées, ou un envoi plus récent ouvert entre-temps
 // (`annulerRangement`) : le bandeau le dit à la place de son compte.
 const PLUS_ANNULABLE: Refus = { ok: false, raison: "Ce rangement ne peut plus s’annuler." };
@@ -119,5 +120,19 @@ export async function annulerRangementAction(envoiId: string): Promise<{ ok: tru
     // Sans « Réessayez » : le bandeau part avec ses six secondes, et le
     // bouton avec lui.
     return { ok: false, raison: "Le rangement n’a pas pu être annulé." };
+  }
+}
+
+/** Une pièce rangée quitte le dossier (`suppressionDeLaPiece`). */
+export async function supprimerPieceImporteeAction(pieceId: string): Promise<{ ok: true } | Refus> {
+  const ctx = await patronQuiImporte();
+  if (!ctx) return PIECE_INTROUVABLE;
+  try {
+    if (!(await supprimerPieceImportee(ctx, pieceId))) return PIECE_INTROUVABLE;
+    declarerLEcriture();
+    return { ok: true };
+  } catch (err) {
+    logger.error("Suppression d'une pièce importée impossible", { erreur: err instanceof Error ? err.message : String(err) });
+    return { ok: false, raison: "La suppression n’a pas abouti. Rien n’a été retiré. Réessayez." };
   }
 }

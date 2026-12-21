@@ -6,6 +6,7 @@ import {
   jourDeLaLigne,
   nomDuFichierDeLaPiece,
   lignesDeLaPiece,
+  suppressionDeLaPiece,
   type PieceDuClient,
 } from "../src/lib/documents-du-client";
 import { dateAbregee } from "../src/lib/jour";
@@ -333,6 +334,18 @@ const sansNumero = lignesDeLaPiece({ titre: "1ᵉʳ déc. 2026", jour: "2026-12-
 dire(sansNumero.dessous === "1ᵉʳ déc. 2026" && sansNumero.mot === "Devis du", `une pièce sans numéro dit son jour une fois, « Devis du » devant (« ${sansNumero.mot} ${sansNumero.dessous} »)`);
 const rienDessous = lignesDeLaPiece({ titre: "Sans numéro", jour: null, precision: null, href: "/api/pieces-importees/devis/x/pdf", objet: null, montant: null });
 dire(rienDessous.dessous === null && rienDessous.mot === "Devis", `sans ligne grise, la loupe dit le mot seul (« ${rienDessous.mot} »)`);
+
+// **Une pièce importée se supprime, par le patron seul** (sa demande du 21
+// décembre 2026). Ce que Cause a émis ne se retire pas d'un dossier : une
+// facture émise se conserve dix ans, un devis envoyé est une trace.
+const factureImportee = suppressionDeLaPiece("/api/pieces-importees/facture/x/pdf", true);
+dire(factureImportee?.libelle === "Supprimer cette facture" && /Mon année/.test(factureImportee.phrase), "une facture importée se supprime, et la feuille dit qu'elle quitte Mon année");
+const devisImporte = suppressionDeLaPiece("/api/pieces-importees/devis/x/pdf", true);
+dire(devisImporte?.libelle === "Supprimer ce devis" && !/Mon année/.test(devisImporte.phrase), "un devis importé se supprime, sans parler de Mon année");
+dire(suppressionDeLaPiece("/api/pieces-importees/facture/x/pdf", false) === null, "un employé ne supprime pas une pièce importée");
+for (const emise of ["/api/factures/z/pdf", "/api/devis/z/pdf", "/api/avoirs/z/pdf", "/f/jeton"]) {
+  dire(suppressionDeLaPiece(emise, true) === null, `ce que Cause a émis ne se supprime pas d'un dossier (${emise})`);
+}
 
 console.log(echecs === 0 ? "\n✅ 0 échec." : `\n❌ ${echecs} échec(s).`);
 if (echecs > 0) process.exit(1);

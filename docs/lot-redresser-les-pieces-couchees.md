@@ -23,7 +23,7 @@ Sur sa branche, avec les deux lots qui attendent la même batterie. Pas de batte
 
 ## Ce qui a été fait autrement, et pourquoi
 
-- **Redresser plutôt que réimporter** (sa question) : la réimportation laisse la couchée à côté de la droite, et aucun geste ne supprime une pièce seule.
+- **Redresser plutôt que réimporter** (sa question) : la réimportation laisse la couchée à côté de la droite, et aucun geste ne supprimait alors une pièce seule (il existe depuis le soir même, `ARCHITECTURE.md` §740).
 - **Depuis l'accueil plutôt que par une migration** : une migration ne lit pas le stockage, et une panne du stockage arrêterait l'allumage de son espace.
 - **Réécrire le fichier plutôt que redresser à la lecture** : la visionneuse, « Tout télécharger » et l'export de ses données lisent chacun la pièce ; un seul fichier juste les sert tous.
 - **Non fait, écarté par la revue (point 9)** : une photo au nom de plus de 160 caractères perd son extension à l'import (`route.ts`, `slice(0, 160)`), et se note sans être lue. Son nom est la seule preuve que Cause a composé ce PDF ; sans elle, la laisser telle quelle est l'erreur sûre. Le geste « Tourner » la couvrira.

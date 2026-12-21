@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import FeuilleSuppressionClients from "@/components/atlas/FeuilleSuppressionClients";
-import { colors } from "@/lib/design-tokens";
+import BoutonSupprimer from "@/components/atlas/BoutonSupprimer";
 import { supprimerClientAction } from "./actions";
 import { oublierCetEcran } from "@/components/atlas/journal-navigateur";
 
@@ -77,25 +77,10 @@ export default function SupprimerCeClient({
       {/* ── LE GESTE NE S'ANNONCE PLUS, IL SE TROUVE — 2 septembre 2026 ─────
           Retenu sur maquette : plus de capsule rouge, le seul objet dessiné de
           l'écran, qui appelait l'œil vers la sortie. Il reste en bas de la
-          fiche, là où on le trouve en le cherchant.
-
-          **En toutes lettres depuis le 25 octobre 2026**, sur sa planche :
-          9,5 px en capitales espacées étaient le texte le plus petit de la
-          fiche. Le mot passe à 15,5 px, en gras, précédé d'une croix ; il reste
-          sans cadre, et c'est la feuille qui protège, pas le dessin. */}
+          fiche, là où on le trouve en le cherchant. Son dessin vit dans
+          `BoutonSupprimer`. */}
       <div className="mt-[34px] px-[22px]">
-        <button
-          type="button"
-          data-atlas="supprimer-client"
-          onClick={() => setOuverte(true)}
-          className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 text-[15.5px] font-bold"
-          style={{ background: "transparent", color: colors.alert, WebkitTapHighlightColor: "transparent" }}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
-          </svg>
-          Supprimer ce client
-        </button>
+        <BoutonSupprimer libelle="Supprimer ce client" dataAtlas="supprimer-client" onClick={() => setOuverte(true)} />
       </div>
 
       <FeuilleSuppressionClients

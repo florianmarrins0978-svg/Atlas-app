@@ -853,6 +853,25 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ],
   },
   {
+    id: "clients-supprimer-piece-importee",
+    ecran: "Client",
+    ou: "« Chantiers », « Vos clients », puis son nom",
+    intitule: "Supprimer un devis ou une facture importés par erreur",
+    motsCles: ["importe", "importee", "erreur", "trompe", "autre", "entreprise", "enlever", "retirer", "piece"],
+    // Sa demande du 21 décembre 2026 : une facture d'une autre entreprise,
+    // importée par erreur, ne se retirait pas.
+    geste:
+      "Sur sa fiche, touchez le devis ou la facture importés, puis « Supprimer ce devis » ou « Supprimer cette facture », et « Supprimer ».",
+    reserve:
+      "Réservé au patron, et seulement pour un document importé : ce que Cause a émis reste. C'est définitif, et une facture supprimée ne compte plus dans Mon année.",
+    source: "src/app/clients/[id]/PieceDuDossier.tsx",
+    preuves: ['dataAtlas="supprimer-piece"', "supprimerPieceImporteeAction(piece.id)"],
+    ailleurs: [
+      { source: "src/lib/documents-du-client.ts", preuves: ["Supprimer ce devis", "Supprimer cette facture"] },
+      { source: DOSSIER, preuves: ["patron={importe}"] },
+    ],
+  },
+  {
     id: "clients-hivernage",
     ecran: "Client",
     ou: "« Chantiers », « Vos clients », puis son nom",

@@ -43364,7 +43364,7 @@ non plus, même avec un logo ou un ticket couché : un document remis ou arrêt�
 reste celui qui a été remis.
 
 **Écarté.** Importer deux fois : la couchée resterait à côté de la droite, et
-aucun geste ne supprime une pièce seule. Une file remplie par une migration et
+aucun geste ne supprimait alors une pièce seule (il existe depuis le §740). Une file remplie par une migration et
 vidée par le planificateur : rien ne l'appelle chez lui. Le moteur des
 migrations (`run-migrations.ts`) : il lui faudrait le stockage et toute la
 configuration de l'appli, et une panne du stockage arrêterait le démarrage de
@@ -43382,3 +43382,66 @@ rien ; rouge si le passage prend aussi les PDF ; une photo qui ne se recompose
 pas, déposée la première, n'arrête pas la suivante (rouge sur la boucle
 d'avant). `test-importer-pieces-e2e.ts` :
 il ouvre l'appli, et la pièce servie est debout.
+
+## §740 : Une pièce importée se supprime seule, par le patron, sur la feuille de la pièce
+
+**La demande.** Le 21 décembre 2026 : *« Si jamais il importe une facture qui
+n'est pas la facture de son entreprise, il s'est trompé, il peut pas la
+supprimer »*, puis *« Pas besoin de planche met le même bouton supprimer qui
+existe déjà dans les clients »*. Jusque-là, une pièce rangée ne partait
+qu'avec sa fiche entière (« Supprimer ce client ») ou par « Annuler » dans les
+six secondes du rangement, qui défait tout l'envoi.
+
+**Ce qui est fait.** Sur la feuille d'une pièce importée (`PieceDuDossier`),
+sous ses gestes, « Supprimer cette facture » ou « Supprimer ce devis », au
+dessin de « Supprimer ce client » : ce dessin vit désormais dans un seul
+composant, `BoutonSupprimer`, que les deux montent. Il ouvre la feuille de
+« Supprimer ce client » (`FeuilleSuppressionClients`), qui prend pour une pièce
+sa propre phrase (`phrase`) : « Elle part de sa fiche et ne compte plus dans
+Mon année. C’est définitif. » Sans documents, pas de case « J’ai sauvegardé ces
+documents ailleurs ». La feuille des gestes se ferme quand celle qui confirme
+s'ouvre : deux feuilles l'une sur l'autre cacheraient ce qui part. La ligne
+d'un tableau (sans PDF) a le même bouton, avant « Fermer ».
+
+**Qui le voit, et ce qu'elle dit** : une règle pure,
+`suppressionDeLaPiece(href, patron)` (`src/lib/documents-du-client.ts`).
+Seulement une pièce importée : ce que Cause a émis (devis envoyé, facture,
+avoir, fiche) ne se retire pas d'un dossier. Seulement le patron : importer
+est son geste (`patronQuiImporte`, `src/server/import/garde.ts`), et l'action
+le revérifie (`supprimerPieceImporteeAction`, `src/app/clients/importer/actions.ts`).
+La phrase dit « ne compte plus dans Mon année », pas « part de Mon année » :
+une facture dont le HT n'est pas encore lu n'y comptait pas, et la phrase
+reste vraie dans les deux cas.
+
+**En base** (`supprimerPieceImportee`, `pieces-importees.ts`) : seule une pièce
+`rangee` part ; une pièce encore à ranger appartient à son envoi, que
+« Annuler » et l'import tiennent. Le fichier part par `fichiers_a_purger`, comme
+celui d'une fiche effacée (`donnees-client.ts`) ; une ligne de tableau n'a pas
+de fichier et ne met rien en file. L'empreinte part avec la ligne : la même
+pièce se réimporte, chez le bon client cette fois.
+
+**Ce qu'il ne fait pas.** Une adresse ou un téléphone que la pièce a écrits
+dans une case vide de la fiche (`casesCompletees`) restent : l'envoi les
+retient par client, pas par pièce, et rien ne dit laquelle les a écrits. Une
+fiche créée par le rangement reste, même vide : « Supprimer ce client » la
+retire. Le nom lu ne se change pas à l'import ; pour une pièce rangée chez le
+mauvais client, le chemin est : la supprimer, puis la réimporter depuis la
+fiche du bon client (« Importer devis / facture » range tout chez lui).
+
+**Écarté.** Un second dessin du bouton rouge (sa demande est « le même ») ;
+renommer `FeuilleSuppressionClients` : trois fichiers et le mode d'emploi la
+nomment, pour un seul mot. Deux feuilles ouvertes l'une sur l'autre.
+
+**Ce qui le tient.** `test-documents-du-client.ts` : la facture et le devis
+importés se suppriment, un employé non, ce que Cause a émis jamais (rouge en
+retirant l'un ou l'autre test). `test-pieces-importees-db.ts`, sous
+`atlas_app` : la pièce rangée part, sa fiche et Mon année la perdent, son
+fichier est en file, son empreinte est libre et le même fichier se redépose ;
+une pièce à ranger, un identifiant qui n'en est pas une, une autre entreprise
+et une seconde suppression ne retirent rien ; une ligne de tableau part sans
+rien mettre en file (rouges sans le filtre `rangee`, sans la file, et avec la
+file pour une pièce sans fichier). `test-importer-pieces-e2e.ts` : il ouvre la
+facture, touche « Supprimer cette facture », lit la feuille, confirme ; la
+fiche se redessine sans elle, sans recharger (rouge sans `declarerLEcriture`),
+et ses devis restent. `test-mode-emploi.ts` : sa question, mot pour mot,
+trouve la fiche du geste.
