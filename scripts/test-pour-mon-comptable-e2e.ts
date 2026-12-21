@@ -55,10 +55,12 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
 async function sansTicket(page: Page): Promise<number> {
   await page.goto(`${BASE}/termines`, { waitUntil: "networkidle" });
   const texte = (await page.locator('[data-atlas="carte-comptable"]').textContent()) ?? "";
-  if (/Tout est justifié/.test(texte)) return 0;
   const m = /(\d+) sans ticket/.exec(texte);
-  assert.ok(m, `la carte du dossier est illisible : « ${texte} »`);
-  return Number(m[1]);
+  if (m) return Number(m[1]);
+  // Rien à justifier : « Tout est justifié » avec une banque reliée, sinon le
+  // compte de ce qu'il a noté (`etatDeLaCaseDuDossier`) : le compte de démonstration n'a pas de banque reliée.
+  assert.ok(/Tout est justifié|\d+ (achat|règlement)/.test(texte), `la carte du dossier est illisible : « ${texte} »`);
+  return 0;
 }
 
 async function main() {
