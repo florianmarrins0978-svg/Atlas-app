@@ -43207,6 +43207,28 @@ le sont.
   (le fournisseur d'essai s'en passait déjà). Le paramètre est retiré de toute
   la chaîne, `lireRetouchesDictees` et `lireCoordonneesDictees` compris.
 
+**Les outils de mesure prennent ses clés par un seul chemin, et en
+premier** (21 décembre 2026, sur son « corrige d'abord »). Cinq outils
+(`verifier-ia.ts`, `verifier-chaine-dictee.mts`, `verifier-dictee-devis.mts`,
+`verifier-croquis-arrosage.mts`, `verifier-vocabulaire-dictee.mts`) recopiaient
+le chargement de `.env.local`, quatre sous un `catch` qui avalait toute panne
+du script. Et aucun ne lisait les clés : posé après les imports, le chargement
+arrivait quand `getEnv` les avait déjà gardées, `src/server/db/client.ts`
+lisant les réglages dès son chargement. `npm run verifier:ia` répondait donc
+« mode déterministe » à qui avait ses clés dans `.env.local`, exactement ce
+que son commentaire promettait d'éviter. Désormais : `chargerLesClesDeLEspace`
+(`scripts/_cles-de-l-espace.ts`), sans `catch` (le script se tait déjà sur un
+fichier absent), et `import "./_cles-de-l-espace-posees";` en PREMIÈRE ligne
+d'import de chaque outil. `test-cles-de-l-espace.ts` refuse une copie et un
+import qui ne serait pas le premier. La batterie n'en reçoit pas les clés :
+elle pose `LLM_PROVIDER` et `TRANSCRIPTION_PROVIDER` à `dev`, et le script ne
+remplace jamais une variable déjà posée.
+
+**Écarté pour les outils.** Rendre `src/server/db/client.ts` paresseux : c'est un
+plancher, hors de ce lot, et d'autres lectures à l'import viendraient après
+lui. Appeler `_reinitialiserEnvPourTests` après le chargement : une fonction
+de test dans un outil, et une connexion déjà ouverte avec l'ancien réglage.
+
 **Écarté.** Estimer les jetons pour couper au plus juste : un estimateur qui
 ne sous-compte jamais surcompte de 1,7 fois en moyenne, et aurait jeté ses
 mots pour rien. L'ordre suffit : quoi qu'il déborde, ce qui reste est la fin.
@@ -43214,8 +43236,8 @@ mots pour rien. L'ordre suffit : quoi qu'il déborde, ce qui reste est la fin.
 le fond tient déjà 195 des 223 jetons, et chaque mot ajouté en pousse un autre
 dehors. À trancher avec la mesure ci-dessous.
 
-**Ce qui n'a pas pu être mesuré ici** : la série de 66 phrases et environ
-180 mots du métier (`scripts/_phrases-du-metier.ts`), dite par une voix de
+**Ce qui n'a pas pu être mesuré ici** : la série de 65 phrases et 189
+mots du métier (`scripts/_phrases-du-metier.ts`), dite par une voix de
 synthèse et transcrite par le fournisseur de l'appli
 (`scripts/verifier-vocabulaire-dictee.mts`). Le compte OpenAI de l'agent
 répond « no credits remaining » depuis le 16 décembre. Le juge des mots

@@ -33,7 +33,7 @@ de la voix, « photinia » sortait « Fautigna » et « bouleau » sortait
 
 ## Ce qui est prêt, et pas encore joué
 
-**Une série de 66 phrases du métier, environ 180 mots** : arbres, haies,
+**Une série de 65 phrases du métier, 189 mots** : arbres, haies,
 arbustes, sol, gazon, allées, clôtures, eau, arrosage, évacuation, matériel,
 nombres, TVA. Une voix de synthèse les dit, l'appli les transcrit, et un juge
 dit pour chaque mot : entendu, entendu sans l'accent, ou mal entendu.
@@ -47,7 +47,7 @@ depuis cet après-midi. Les douze premières dictées étaient passées avant.
 | | Pourquoi |
 |---|---|
 | **Compter les morceaux de mots pour couper au plus juste** | un compteur prudent se trompe d'environ 1,7 fois, et aurait jeté tes mots pour rien. Remettre l'ordre suffit : ce qui reste est toujours la fin |
-| **Ajouter des essences au vocabulaire général** tout de suite | il occupe déjà 195 des 223 places : un mot qui entre en pousse un autre dehors. À décider avec la série de 66 phrases |
+| **Ajouter des essences au vocabulaire général** tout de suite | il occupe déjà 195 des 223 places : un mot qui entre en pousse un autre dehors. À décider avec la série de 65 phrases |
 
 ## Ta question du 21 décembre : doublon, rustine, casse ailleurs
 
@@ -64,10 +64,19 @@ corrigé :
 | **une suite de ce lot ne marchait que sur ma machine** : elle attendait qu'on lui pose le fournisseur à éprouver, ce que la batterie ne fait pas. Elle y aurait été rouge | elle le pose elle-même, et rougit toujours si le micro du devis oublie tes mots |
 | ma ligne « recharger le crédit » répétait deux lignes déjà dans la liste des tâches | elle y renvoie |
 
-**Ce qui reste, et qui n'est pas corrigé ici** : mon outil de mesure recopie
-huit lignes de chargement des clés, comme trois autres outils de mesure le
-font déjà. C'est de l'outillage, jamais l'appli ; les réunir toucherait trois
-fichiers hors de ce lot. Noté dans la liste des tâches.
+**Puis ton « corrige d'abord »** : le dernier doublon, huit lignes de
+chargement des clés, était recopié dans **cinq** outils de mesure, pas quatre.
+Les réunir a montré pire qu'un doublon :
+
+| Trouvé | Corrigé |
+|---|---|
+| **aucun des cinq outils ne lisait tes clés de `.env.local`** : le chargement arrivait après que les réglages avaient été lus et gardés. `npm run verifier:ia` sur ton espace pouvait te répondre « aucun prestataire » alors que tes clés marchent | une seule fonction, chargée la première ; essayé avec un faux fichier : les cinq lisent les clés |
+| quatre copies cachaient toute panne du chargement | plus aucune : un fichier absent se tait déjà tout seul, une vraie panne se dit |
+| j'avais écrit « 66 phrases, environ 180 mots » | c'est **65 phrases et 189 mots** |
+
+Une suite refuse désormais une sixième copie, et un chargement placé trop bas.
+La batterie, elle, reste sans clé : elle force le mode sans IA, et le
+chargement ne remplace jamais ce qui est déjà posé.
 
 ## Les chiffres
 
@@ -81,6 +90,7 @@ Contrôles joués ici, et ceux du lot rouges d'abord :
 | le juge des mots | `test-mots-entendus` 7 sur 7 |
 | types et style, sur tout le dépôt | verts |
 | **ailleurs** : toutes les suites qui touchent la dictée, la transcription, l'indice, le compteur de l'IA ou un fichier changé | **132 suites, toutes vertes** ; au premier passage, 131, et la rouge était la mienne (ci-dessus) |
+| les clés des outils de mesure | `test-cles-de-l-espace` 5 sur 5, rouge si l'on remet une copie ou si l'on déplace l'import ; les cinq outils essayés avec un faux `.env.local` |
 | la batterie entière | **pas jouée** : le lot touche le devis (niveau 3), elle attend ton « oui ». Les écrans (suites navigateur) ne sont pas regardés sans elle |
 
 ## Ce qui reste ouvert
@@ -88,6 +98,6 @@ Contrôles joués ici, et ceux du lot rouges d'abord :
 | | Qui |
 |---|---|
 | **Recharger le compte OpenAI** : platform.openai.com, Settings, Billing. Si l'appli emploie la même clé, ta dictée est en panne aussi | toi |
-| jouer la série de 66 phrases, corriger les mots mal entendus | Claude, après le crédit |
+| jouer la série de 65 phrases, corriger les mots mal entendus | Claude, après le crédit |
 | comparer le modèle actuel (whisper-1) aux deux plus récents d'OpenAI sur la même série | Claude, après le crédit |
 | une dictée de photinia et de bouleau **avec ta vraie voix** | toi |

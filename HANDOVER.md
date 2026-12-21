@@ -8,6 +8,7 @@
 - **ses mots viennent de quatre sources** (`indicePourDictee`) : les essences de sa grille, ses cartes du catalogue et leurs « mes mots », les termes du métier, puis le fond de langue (`MOTS_DU_METIER`) ;
 - **tout chemin qui transcrit passe `indicePourDictee(ctx)`** ; sans indice, le fournisseur souffle le seul fond de langue ;
 - **le nom du fichier envoyé sort des octets** (`reconnaitreAudio`) : aucun fournisseur de transcription ne reçoit le type annoncé par le téléphone, et `transcrire` n'a plus que `(octets, indice?)` ;
+- **un outil de mesure prend ses clés par `import "./_cles-de-l-espace-posees";`, en PREMIÈRE ligne d'import** : posé plus bas, il arrive après que les réglages ont été lus et gardés (`test-cles-de-l-espace.ts`) ;
 - **pour mesurer** : `npx tsx scripts/verifier-vocabulaire-dictee.mts` avec une clé OpenAI créditée ; dans une session du nuage, `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt OPENAI_API_KEY=proxy-injected TRANSCRIPTION_PROVIDER=openai`.
 
 ## UNE CASE N'ENVOIE QU'ELLE-MÊME, ET CHAQUE NOMBRE SE LIT AVEC SA BORNE (19 décembre 2026)

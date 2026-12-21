@@ -92,7 +92,7 @@
 </ol>
 <h2 id="ce-qui-est-prêt-et-pas-encore-joué">Ce qui est prêt, et pas encore joué</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Une série de 66 phrases du métier, environ 180 mots</strong> : arbres, haies, arbustes, sol, gazon, allées, clôtures, eau, arrosage, évacuation, matériel, nombres, TVA. Une voix de synthèse les dit, l'appli les transcrit, et un juge dit pour chaque mot : entendu, entendu sans l'accent, ou mal entendu. (<code>scripts/verifier-vocabulaire-dictee.mts</code>, <code>scripts/_phrases-du-metier.ts</code>)</p>
+<p><strong>Une série de 65 phrases du métier, 189 mots</strong> : arbres, haies, arbustes, sol, gazon, allées, clôtures, eau, arrosage, évacuation, matériel, nombres, TVA. Une voix de synthèse les dit, l'appli les transcrit, et un juge dit pour chaque mot : entendu, entendu sans l'accent, ou mal entendu. (<code>scripts/verifier-vocabulaire-dictee.mts</code>, <code>scripts/_phrases-du-metier.ts</code>)</p>
 <p><strong>Elle n'a pas pu tourner</strong> : le compte OpenAI répond « plus de crédit » depuis cet après-midi. Les douze premières dictées étaient passées avant.</p>
 <h2 id="ce-qui-a-été-écarté">Ce qui a été écarté</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -106,7 +106,7 @@
 </tr>
 <tr>
 <td><strong>Ajouter des essences au vocabulaire général</strong> tout de suite</td>
-<td>il occupe déjà 195 des 223 places : un mot qui entre en pousse un autre dehors. À décider avec la série de 66 phrases</td>
+<td>il occupe déjà 195 des 223 places : un mot qui entre en pousse un autre dehors. À décider avec la série de 65 phrases</td>
 </tr>
 </tbody></table></div>
 <h2 id="ta-question-du-21-décembre--doublon-rustine-casse-ailleurs">Ta question du 21 décembre : doublon, rustine, casse ailleurs</h2>
@@ -141,7 +141,25 @@
 <td>elle y renvoie</td>
 </tr>
 </tbody></table></div>
-<p><strong>Ce qui reste, et qui n'est pas corrigé ici</strong> : mon outil de mesure recopie huit lignes de chargement des clés, comme trois autres outils de mesure le font déjà. C'est de l'outillage, jamais l'appli ; les réunir toucherait trois fichiers hors de ce lot. Noté dans la liste des tâches.</p>
+<p><strong>Puis ton « corrige d'abord »</strong> : le dernier doublon, huit lignes de chargement des clés, était recopié dans <strong>cinq</strong> outils de mesure, pas quatre. Les réunir a montré pire qu'un doublon :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Trouvé</th>
+<th>Corrigé</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>aucun des cinq outils ne lisait tes clés de <code>.env.local</code></strong> : le chargement arrivait après que les réglages avaient été lus et gardés. <code>npm run verifier:ia</code> sur ton espace pouvait te répondre « aucun prestataire » alors que tes clés marchent</td>
+<td>une seule fonction, chargée la première ; essayé avec un faux fichier : les cinq lisent les clés</td>
+</tr>
+<tr>
+<td>quatre copies cachaient toute panne du chargement</td>
+<td>plus aucune : un fichier absent se tait déjà tout seul, une vraie panne se dit</td>
+</tr>
+<tr>
+<td>j'avais écrit « 66 phrases, environ 180 mots »</td>
+<td>c'est <strong>65 phrases et 189 mots</strong></td>
+</tr>
+</tbody></table></div>
+<p>Une suite refuse désormais une sixième copie, et un chargement placé trop bas. La batterie, elle, reste sans clé : elle force le mode sans IA, et le chargement ne remplace jamais ce qui est déjà posé.</p>
 <h2 id="les-chiffres">Les chiffres</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Contrôles joués ici, et ceux du lot rouges d'abord :</p>
@@ -174,6 +192,10 @@
 <td><strong>132 suites, toutes vertes</strong> ; au premier passage, 131, et la rouge était la mienne (ci-dessus)</td>
 </tr>
 <tr>
+<td>les clés des outils de mesure</td>
+<td><code>test-cles-de-l-espace</code> 5 sur 5, rouge si l'on remet une copie ou si l'on déplace l'import ; les cinq outils essayés avec un faux <code>.env.local</code></td>
+</tr>
+<tr>
 <td>la batterie entière</td>
 <td><strong>pas jouée</strong> : le lot touche le devis (niveau 3), elle attend ton « oui ». Les écrans (suites navigateur) ne sont pas regardés sans elle</td>
 </tr>
@@ -189,7 +211,7 @@
 <td>toi</td>
 </tr>
 <tr>
-<td>jouer la série de 66 phrases, corriger les mots mal entendus</td>
+<td>jouer la série de 65 phrases, corriger les mots mal entendus</td>
 <td>Claude, après le crédit</td>
 </tr>
 <tr>

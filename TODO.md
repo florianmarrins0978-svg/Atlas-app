@@ -7,12 +7,11 @@
 | ordre | quoi | qui | pourquoi |
 |---|---|---|---|
 | 1 | **Le crédit du compte OpenAI** : c'est le point 3 du bilan de la production, plus bas | lui | la mesure l'attend |
-| 2 | **Jouer la série de 66 phrases** : `npx tsx scripts/verifier-vocabulaire-dictee.mts`, puis `-- --voix nova` | Claude, après le 1 | dit quels mots du métier sortent mal ; quelques centimes |
+| 2 | **Jouer la série de 65 phrases** : `npx tsx scripts/verifier-vocabulaire-dictee.mts`, puis `-- --voix nova` | Claude, après le 1 | dit quels mots du métier sortent mal ; quelques centimes |
 | 3 | **Corriger les mots mal entendus** et décider ce qui entre dans `MOTS_DU_METIER` (le fond tient 195 des 223 jetons : un mot qui entre en pousse un autre) | Claude, sur la mesure | |
 | 4 | **Comparer `whisper-1` à `gpt-4o-transcribe` et `gpt-4o-mini-transcribe`** sur la même série | Claude, après le 2 | ils lisent l'indice autrement ; meilleur sur les mots rares, non vérifié |
 | 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
 | 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
-| 7 | Le chargement des clés IA est recopié dans quatre outils de mesure (`verifier-ia.ts`, `verifier-chaine-dictee.mts`, `verifier-dictee-devis.mts`, `verifier-vocabulaire-dictee.mts`) : une fonction commune | Claude, lot à part | outillage seulement ; trois des quatre sont hors de ce lot |
 
 ## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 

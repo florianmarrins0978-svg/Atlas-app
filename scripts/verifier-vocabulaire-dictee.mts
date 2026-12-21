@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+// Ses clés d'abord, avant tout module de l'application (`_cles-de-l-espace-posees.ts`).
+import "./_cles-de-l-espace-posees";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,17 +30,6 @@ import { PHRASES_DU_METIER, motEntendu } from "./_phrases-du-metier";
  * centime par phrase. Les voix sont gardées dans le dossier temporaire et ne
  * se repaient pas. Hors de la batterie, qui coupe les clés.
  */
-
-const cles = new URL("../.devcontainer/charger-cles.sh", import.meta.url).pathname;
-const envLocal = new URL("../.env.local", import.meta.url).pathname;
-// Sur son espace, ses clés vivent dans `.env.local` ; ailleurs, le fichier
-// n'existe pas et l'environnement suffit.
-if (existsSync(cles) && existsSync(envLocal)) {
-  for (const ligne of execFileSync("bash", [cles, envLocal], { encoding: "utf8" }).split("\n")) {
-    const separateur = ligne.indexOf("=");
-    if (separateur > 0) process.env[ligne.slice(0, separateur)] = ligne.slice(separateur + 1);
-  }
-}
 
 const voix = process.argv.includes("--voix") ? process.argv[process.argv.indexOf("--voix") + 1] : "onyx";
 const dossier = join(tmpdir(), "cause-vocabulaire-dictee");

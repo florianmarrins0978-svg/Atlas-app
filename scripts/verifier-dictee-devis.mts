@@ -1,5 +1,6 @@
+// Ses clés d'abord, avant tout module de l'application (`_cles-de-l-espace-posees.ts`).
+import "./_cles-de-l-espace-posees";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { getFournisseurLLM } from "../src/server/ai/providers/llm/fabrique";
 import { getConfigIA } from "../src/server/ai/config";
 import { devisEnDonnee, systeme } from "../src/server/ai/services/retouches-devis-service";
@@ -27,19 +28,6 @@ import { defautsDeRedaction } from "../src/lib/redaction-lignes";
  * `scripts/test-retouches-devis.ts`, section « Une ligne de devis, ou une
  * phrase recopiée ? ».
  */
-
-// Même chargement de clés que `verifier-ia.ts` : le modèle de `.env.local`
-// contient des lignes vides qui écraseraient des clés déjà posées.
-try {
-  const script = new URL("../.devcontainer/charger-cles.sh", import.meta.url).pathname;
-  const fichier = new URL("../.env.local", import.meta.url).pathname;
-  for (const ligne of execFileSync("bash", [script, fichier], { encoding: "utf8" }).split("\n")) {
-    const separateur = ligne.indexOf("=");
-    if (separateur > 0) process.env[ligne.slice(0, separateur)] = ligne.slice(separateur + 1);
-  }
-} catch {
-  // Hors de son espace, ce fichier n'existe pas : ce n'est pas une anomalie.
-}
 
 /**
  * Sa dictée, telle qu'il l'a décrite le 20 août 2026 — hésitations comprises.
