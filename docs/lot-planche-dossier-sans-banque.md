@@ -60,11 +60,27 @@ de l'autoliquidation retirée ; je l'ai redescendu (voir plus bas), et rien n'a
 | Parcours de chaque geste | 79 gestes, 0 muet, 0 erreur |
 | Batterie, suites base, suites navigateur | **pas jouées** : sa consigne ; aucune ligne de `src/` ne change |
 
+## Le 21 décembre : ses retouches
+
+> 2 oui tu peux remplacer par ça
+
+> Les boutons, je les trouve pas très jolis. Et je veux pas que quand on
+> clique, ça se sélectionne en noir.
+
+> B mais je veux les bouton en vert pas les tuiles
+> 2 non, garde le même aspect qui existe déjà
+
+| Point | Verdict | Ce qui le fonde |
+|---|---|---|
+| Le point sans banque | « 3 achats, 2 règlements », fond neutre, plus de coche verte ni de « Tout est justifié » ; la ligne de décembre n'a plus d'état (elle aurait répété le point) | `composer.mjs`, partie 1 ; regardé à l'écran |
+| La sélection en noir | la nature choisie (« Quoi ») se remplit du vert plein de l'appli ; le noir venait de l'écran d'aujourd'hui (`FeuilleAchat.tsx`, la nature choisie), il changera au codage, avec le taux d'une autoliquidation qui fait pareil | `composer.mjs`, partie 3 |
+| Les boutons de « Payé par » (B) | d'abord les quatre tuiles de la facture (`TuilesDuMoyen`) ; sa réponse, « B mais je veux les bouton en vert pas les tuiles » : quatre boutons clonés de « Quoi », deux par deux, Chèque, Virement, Espèces, Carte, verts une fois choisis. `appli/scripts/dossier-sans-banque/tuiles.tsx` et le geste des tuiles sont supprimés | regardé à l'écran : deux rangées de deux, « Carte » en vert |
+| Chaque geste répond | 79 gestes, 0 muet, aucune erreur | même parcours qu'au 20 décembre |
+| Ailleurs sur ses écrans | la case choisie de « Mes relevés » (Pour mon comptable) se marque d'un contour noir (`DossierEnCours.tsx:196`) ; sa réponse, « 2 non, garde le même aspect qui existe déjà » : **elle reste telle quelle**. Les fonds noirs de `ZoomDuDocument`, `OuLeClientLiraLaNote`, `BandeImport` et le message `passe` de `DossierEnCours` sont des bandeaux de message, pas des sélections | sa réponse du 21 décembre |
+
 ## Ce qui reste ouvert, et qui le tranche
 
 | Quoi | Qui |
 |---|---|
-| A ou B pour le paiement d'un achat sans banque | lui |
-| L'écran proposé, chez lui et chez elle | lui, sur la planche |
-| Le code (la pièce seule source de l'achat, la banque ne fait que le payer, son écran sans banque, la rangée Achats chez elle) | la session, après son choix ; niveau 3, batterie sur son « oui » |
+| Le code (B ; la pièce seule source de l'achat, la banque ne fait que le payer ; son écran sans banque ; la rangée Achats chez elle) | la session ; niveau 3, batterie sur son « oui » |
 | Le calage de la feuille remonté dans le composeur commun | le prochain lot de niveau 2 |

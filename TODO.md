@@ -1,6 +1,16 @@
 # Prochaines tâches
 
-## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+
+`docs/lot-planche-tourner-une-piece.md`. Sa demande : *« il faut mettre la possibilité de les tourner »*. La planche : `appli/soignee/tourner-une-piece.html`.
+
+| | |
+|---|---|
+| le cas | une photo que le téléphone a couchée SANS étiquette (un papier pris à plat sur une table) : rien ne la trahit, aucun redressement seul n'est possible. Celles que l'étiquette a couchées se redressent seules (lot « redresser les pièces couchées », sur sa branche) |
+| à lui, sur la planche | « Tourner » au-dessus de la page, dans la visionneuse, sur une pièce importée seule ; chaque appui tourne d'un quart dans le sens des aiguilles et garde la pièce ainsi |
+| à coder ensuite | le PDF de la pièce réécrit tourné (`/Rotate` de la page, ou la photo reposée), sous une clé neuve, l'ancien fichier par la file de purge ; la visionneuse ne le montre que pour une pièce importée |
+
+## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : B CHOISIE LE 21 DÉCEMBRE, À CODER
 
 `docs/dossier-sans-banque.md`. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »* La planche : `appli/soignee/dossier-sans-banque.html`.
 
@@ -8,8 +18,8 @@
 |---|---|
 | mesuré le 20 décembre | sans banque, la vente et son chèque noté entrent au dossier (FEC VT et BQ) ; **le ticket saisi dans Ma TVA n'entre nulle part** (ni FEC, ni onglet Achats, ni PDF) : un achat n'a de chemin que par sa ligne de banque |
 | vu à l'écran, figé le 20 décembre | « Pour mon comptable » remplace tout le dossier en cours par « Aucune banque reliée », sans « Voir le dossier » (`DossierEnCours.tsx`, `ArretDuDossier.tsx`) ; chez sa comptable, « Achats et frais » dit « Aucune pièce pour l'instant. » et Ventes compte ses factures ; Ventes jette les factures d'avant payées pendant le dossier (lu, pas vu : le compte d'essai n'en a pas) |
-| à lui, sur la planche | A (« Payé en espèces » seul, la dette au fournisseur reste ouverte jusqu'à la banque ou au relevé de sa comptable), recommandée, ou B (« Payé par » à chaque ticket) ; l'écran proposé, chez lui et chez elle |
-| à coder ensuite (niveau 3) | la pièce seule source de l'achat, la banque ne fait que la payer (401 contre 512), comme les ventes depuis §705 ; une ligne reliée à un ticket déjà au FEC d'un dossier arrêté n'écrit jamais la charge une seconde fois (le même critère que le règlement retiré, §740) |
+| tranché le 21 décembre | **B** : « Payé par » sous « Total payé », quatre boutons au dessin de « Quoi », deux par deux, verts une fois choisis (*« je veux les bouton en vert pas les tuiles »*) ; sans banque, le point compte (« 3 achats, 2 règlements ») au lieu de « Tout est justifié », et le mois n'a plus d'état ; sur la feuille d'un achat, aucune sélection en noir : la nature choisie et le taux d'une autoliquidation se remplissent du vert plein (`FeuilleAchat.tsx`) ; le contour noir de la case choisie de « Mes relevés » reste (*« garde le même aspect »*) |
+| à coder (niveau 3) | le moyen de paiement d'un achat (`achats_tva`, colonne nullable d'abord) ; l'achat entre au dossier à sa date, et son paiement selon le moyen ; la pièce seule source de l'achat, la banque ne fait que la payer, comme les ventes depuis §705 ; une ligne reliée à un ticket déjà au FEC d'un dossier arrêté n'écrit jamais la charge une seconde fois (le même critère que le règlement retiré, §740) ; son écran sans banque et la rangée Achats chez elle, tels que sur la planche |
 | pansement assumé, à remonter au prochain lot de niveau 2 | la feuille figée s'ouvre sous la tête de la planche : le même calage vit dans `appli/scripts/dossier-sans-banque/composer.mjs`, `autoliquidation`, `duree-sans-noir` et `notifications-telephone` ; il remonte dans `scripts/planche-figee/composer.mjs`, et les copies partent (le niveau 2 joue toutes les suites base : pas tant qu'il a dit « pas de batterie ») |
 
 ## ⏳ LE SCAN AUTOMATIQUE DU TICKET (sa demande du 20 décembre 2026) : PLANCHE, RIEN DANS `src/`
@@ -465,7 +475,7 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 2. ~~**Les autres photos posées dans un PDF ignorent aussi l'orientation.**~~ **Codé le 16 décembre** (§737) : une seule porte pour toutes, réunie avec celle du §721, et `test-image-du-pdf.ts` refuse toute autre.
 3. ~~**`scripts/_niveau-de-risque.mjs` tient tout `appli/` pour inerte (niveau 1)**, alors que `tsc` compile les `.mts` des planches.~~ **Codé le 16 décembre** (`ARCHITECTURE.md` §738), avec un trou de plus : les 49 fichiers d'`appli/` que l'écran de l'arrosage charge passaient eux aussi pour des maquettes.
 4. ~~**Les pièces importées en photo depuis le 7 décembre restent couchées**~~ si son téléphone les a rangées de côté. **Codé le 21 décembre, sur sa demande « Code le redressement »** (`ARCHITECTURE.md` §739, document de retour `docs/lot-redresser-les-pieces-couchees.md`) : le PDF a gardé le JPEG entier, étiquette comprise, et la pièce d'avant se reconnaît sans erreur (`photoCoucheeDuPdf`) ; elle se réécrit debout à l'ouverture de l'accueil, une fois (`sens_verifie_le`, migration 0243). Tant que ce lot n'est pas sur `main`, chaque photo importée continue d'arriver couchée, et se redressera à son tour.
-7. **À lui de choisir : le geste « Tourner » sur une pièce importée**, pour la photo que le téléphone a rangée de côté sans étiquette (un papier pris à plat) : rien ne la trahit, le redressement la laisse telle quelle. Dessiné, pas codé : `appli/soignee/tourner-une-piece.html`.
+7. **Le geste « Tourner »**, pour la photo couchée sans étiquette : la section « TOURNER UNE PIÈCE IMPORTÉE » en tête de ce fichier.
 5. **Le calcul du niveau ne voit pas un fichier de `public/` nommé à l'exécution** : les photos de l'arrosage (`arrosage-photos/…`, nommées par `${…}`). Un changement d'une de ces photos vaut le niveau 1. Les noms écrits en toutes lettres sont vus depuis le 20 décembre (§738). À lever si une de ces photos doit changer sans qu'une suite la regarde ; outillage.
 6. **Hors de ces lots, trouvé en les vérifiant : `instrumentation.ts` est à la racine, et `next build` ne le cherche que sous `src/`** (`node_modules/next/dist/build/index.js:699`, le dossier parent de `src/app`) ; en développement, Next le surveille à la racine (`setup-dev-bundler.js:305`). L'initialisation de Sentry côté serveur ne tournerait donc pas en production. Confiance moyenne : à confirmer sur une construction (`.next-batie/server/instrumentation.js` présent ou non), puis le déplacer sous `src/` en lot à part.
 

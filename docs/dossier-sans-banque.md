@@ -57,9 +57,10 @@ la table `achats_tva` n'a aucun moyen de paiement.
   sa comptable avec son relevé, la solde. Les espèces ne passent jamais par
   une banque : c'est le seul moyen que rien d'autre ne dira. Rien n'est
   inventé.
-- **B.** « Payé comment ? » sur chaque ticket (carte, espèces, chèque,
-  virement), et le dossier écrit le paiement tout de suite. Un geste de plus à
-  chaque ticket, et une date de carte qui n'est pas celle du débit.
+- **B, son choix du 21 décembre.** « Payé par » sur chaque ticket (chèque,
+  virement, espèces, carte), et le dossier écrit le paiement tout de suite. Un
+  geste de plus à chaque ticket, et une date de carte qui n'est pas celle du
+  débit.
 
 **L'apparence**, sur la planche posée sur ses vrais écrans figés (`CLAUDE.md`
 §3 bis) :
@@ -69,10 +70,37 @@ achat en A et en B. Figée par `appli/scripts/dossier-sans-banque/figer.mts`
 (un compte d'essai sans banque, sa comptable entrée par sa porte), composée
 par `composer.mjs` à côté.
 
+## Ses réponses du 21 décembre
+
+- *« un ticket scanné ou rempli, enfin ou pris en photo, même si j'ai pas de
+  banque, il faut qu'il arrive »* : il arrive déjà dans Ma TVA, en TVA
+  **déductible** (vu à l'écran, compte sans banque : trois achats, 54,26 €) ;
+  le scan et la saisie à la main passent par la même action
+  (`src/app/termines/tva/actions.ts:164`). Ce qui manque, c'est le dossier :
+  le point 1 ci-dessus.
+- *« oui tu peux remplacer par ça »* : sans banque, le point ne dit plus
+  « Tout est justifié » (rien ne peut savoir qu'une dépense manque), il compte :
+  « 3 achats, 2 règlements », sur le fond neutre du bloc d'aujourd'hui. Le mois
+  ne répète pas le point : il n'a plus d'état, comme ceux de l'année.
+- *« Les boutons, je les trouve pas très jolis. Et je veux pas que quand on
+  clique, ça se sélectionne en noir »* : sur la feuille d'un achat, la pastille
+  choisie de « Quoi » se remplit du vert plein de l'appli (aujourd'hui en
+  noir, `FeuilleAchat.tsx`, la nature choisie). Au codage, la même feuille a
+  une seconde sélection noire, le taux d'une autoliquidation
+  (`FeuilleAchat.tsx`, la ligne « Son taux ») : elle passe au vert avec.
+- *« B mais je veux les bouton en vert pas les tuiles »* : **B**. « Payé par »
+  sous « Total payé », quatre boutons au dessin de « Quoi », deux par deux (à
+  390 px, quatre sur une ligne laissaient « Carte » seule dessous), dans
+  l'ordre de la facture (`MOYENS_PROPOSES`), verts une fois choisis. Les
+  tuiles de la facture (`TuilesDuMoyen`), essayées le même jour, sont
+  écartées.
+- *« 2 non, garde le même aspect qui existe déjà »* : le contour noir de la
+  case choisie de « Mes relevés » (`DossierEnCours.tsx:196`) reste tel quel.
+
 ## Ce qui reste ouvert
 
 | quoi | qui le tranche |
 |---|---|
-| A ou B | lui |
-| la planche de son écran et de celui de sa comptable | lui, sur la planche |
-| le code, puis la batterie (niveau 3 : argent et FEC) | la session, puis son « oui » pour la batterie |
+| le code : B, son écran et celui de sa comptable, tels que sur la planche | la session (niveau 3 : argent et FEC) |
+| le compte de chaque moyen d'un achat payé (chèque émis, virement, carte, espèces) | la session, sur le plan comptable général, sans invention ; ce que la règle ne tranche pas, sa comptable |
+| la batterie | son « oui » |

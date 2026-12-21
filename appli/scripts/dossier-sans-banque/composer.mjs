@@ -4,10 +4,13 @@
 // banque, dont on reprend le dessin du dossier). Seul s'ajoute ce qui est
 // proposé :
 //   1. sans banque, « Pour mon comptable » montre le dossier que ses pièces
-//      remplissent (le dessin qu'il a avec une banque, aux mêmes places), et
-//      « Voir le dossier » sans passer par l'arrêt ;
+//      remplissent (le dessin qu'il a avec une banque, aux mêmes places), le
+//      point compte ses pièces au lieu de dire « Tout est justifié », et
+//      « Voir le dossier » s'ouvre sans passer par l'arrêt ;
 //   2. chez sa comptable, « Achats et frais » compte et liste ses tickets ;
-//   3. sur la feuille d'un achat, A : « Payé en espèces » ; B : « Payé par ».
+//   3. sur la feuille d'un achat, la pastille choisie se remplit en vert, pas
+//      en noir ; A : « Payé en espèces » ; B, choisie le 21 décembre :
+//      « Payé par », des boutons au dessin de « Quoi », verts une fois choisis.
 // Usage :
 //   node appli/scripts/dossier-sans-banque/composer.mjs <figé sans banque (figer.mts)> <figé avec banque (../comptable-acces/figer.mts)> <sortie.html>
 import { readFileSync } from "node:fs";
@@ -32,7 +35,10 @@ const GESTES = `
     const pastille = ev.target.closest("[data-planche-pastille]");
     if (pastille) {
       ev.preventDefault(); ev.stopImmediatePropagation();
-      pastille.parentElement.querySelectorAll("[data-planche-pastille]").forEach((p) => p.setAttribute("style", p === pastille ? pastille.dataset.choisi : pastille.dataset.libre));
+      pastille.parentElement.querySelectorAll("[data-planche-pastille]").forEach((p) => {
+        p.setAttribute("style", p === pastille ? pastille.dataset.choisi : pastille.dataset.libre);
+        p.setAttribute("aria-pressed", String(p === pastille));
+      });
       return;
     }
     const bascule = ev.target.closest("[data-planche-bascule]");
@@ -83,8 +89,6 @@ await composer({
   ],
   scriptEnPlus: GESTES,
   retouches: (etat) => {
-    const VERT_FOND = "var(--atlas-carteVertFond, #e1e8da)";
-    const VERT_TEXTE = "var(--atlas-carteVertTexte, #506f44)";
     const MATERIEL = "var(--atlas-catMateriel, #b9732a)";
     const CARBURANT = "var(--atlas-catCarburant, #3d6e9e)";
     const SORTIES = "\u2212325,55\u00a0€";
@@ -111,12 +115,16 @@ await composer({
     for (let n = point.nextElementSibling; n && n.tagName !== "H2" || n?.textContent.trim() === "Mes relevés"; n = n.nextElementSibling) blocs.push(n);
     const copies = blocs.map((b) => b.cloneNode(true));
     const lePoint = copies[0];
-    lePoint.style.backgroundColor = VERT_FOND;
-    lePoint.setAttribute("data-ton", "vert");
+    // Sans banque, rien ne peut dire qu'une dépense manque : le point compte
+    // les pièces, il ne dit pas « Tout est justifié » (sa réponse du
+    // 21 décembre : « oui tu peux remplacer par ça »). Le fond neutre du bloc
+    // « Aucune banque reliée » d'aujourd'hui, pas le vert d'un dossier vérifié.
+    lePoint.style.backgroundColor = "var(--atlas-card, #faf9f5)";
+    lePoint.setAttribute("data-ton", "neutre");
     const titre = lePoint.querySelector("p");
-    titre.style.color = VERT_TEXTE;
-    titre.querySelector("svg").innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"></path>';
-    texteDirect(titre).nodeValue = "Tout est justifié";
+    titre.style.color = "var(--atlas-ink, #1c1c1a)";
+    titre.querySelector("svg").remove();
+    texteDirect(titre).nodeValue = "3 achats, 2 règlements";
     for (const c of copies.slice(1)) {
       remplacerTexte(c, /^\u2212\s?2[\s\u202f\u00a0]357,08[\s\u00a0]€$/, SORTIES);
       remplacerTexte(c, /^\+\s?2[\s\u202f\u00a0]944,00[\s\u00a0]€$/, ENTREES);
@@ -127,9 +135,9 @@ await composer({
     periodes.querySelectorAll(":scope > li").forEach((li, i) => { if (i > 0) li.remove(); });
     const decembre = periodes.querySelector('[data-atlas="periode"]');
     decembre.setAttribute("data-dit", "Dans l’appli : ouvre décembre, ses pièces une à une.");
-    const etatDuMois = decembre.querySelector('[data-atlas="etat-de-la-periode"]');
-    etatDuMois.style.color = VERT_TEXTE;
-    texteDirect(etatDuMois).nodeValue = "Tout est justifié";
+    // Le mois ne répète pas le point : sans banque, il n'a pas d'état à dire
+    // (le chemin `avecEtat` faux de `page.tsx`, celui de l'année).
+    decembre.querySelector('[data-atlas="etat-de-la-periode"]').remove();
     const barre = decembre.querySelector('span[aria-hidden="true"]');
     barre.innerHTML = "";
     for (const [part, couleur] of [[263.2, MATERIEL], [62.35, CARBURANT]]) {
@@ -191,7 +199,9 @@ await composer({
       for (const b of p) {
         b.setAttribute("data-planche-pastille", "");
         b.dataset.libre = b.getAttribute("style") ?? "";
-        b.dataset.choisi = "background-color:var(--atlas-ink, #1c1c1a);color:var(--atlas-cream, #f5f3ee);border:1px solid var(--atlas-ink, #1c1c1a)";
+        // Le vert plein de l'appli, pas le noir de l'encre (sa demande du
+        // 21 décembre : « je veux pas que quand on clique, ça se sélectionne en noir »).
+        b.dataset.choisi = "background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5);border:1px solid var(--atlas-plein, #7d9a6d)";
       }
     };
     // Un ticket de l'atelier, écrit comme il l'écrirait : la feuille se lit
@@ -231,19 +241,26 @@ await composer({
     interrupteur.setAttribute("aria-label", "Payé en espèces");
     interrupteur.setAttribute("data-planche-bascule", "");
     rangDe(a, "Total payé").after(especes);
-    // B : « Payé par », quatre pastilles au dessin de « Quoi ».
+    // B, son choix du 21 décembre : « Payé par », quatre boutons au dessin de
+    // « Quoi », verts une fois choisis (« je veux les bouton en vert pas les
+    // tuiles »). Les moyens dans l'ordre de la facture (`MOYENS_PROPOSES`).
     const b = etat("feuille-b");
     const rangQuoi = b.querySelector('[data-atlas="nature-achat"]').parentElement;
     const payePar = rangQuoi.cloneNode(true);
     payePar.firstElementChild.textContent = "Payé par";
     const pastilles = payePar.querySelector('[data-atlas="nature-achat"]');
     pastilles.removeAttribute("data-atlas");
+    // Deux par deux, à largeur égale : à 390 px, quatre boutons ne tiennent pas
+    // sur une ligne, et « Carte » tombait seule sur la seconde.
+    pastilles.className = "grid grid-cols-2 gap-1.5";
     const modelePastille = pastilles.firstElementChild;
     pastilles.innerHTML = "";
-    for (const mot of ["Carte", "Espèces", "Chèque", "Virement"]) {
+    for (const mot of ["Chèque", "Virement", "Espèces", "Carte"]) {
       const p = modelePastille.cloneNode(true);
+      p.classList.add("w-full", "text-center");
       p.textContent = mot;
       p.removeAttribute("data-nature");
+      p.setAttribute("aria-pressed", "false");
       pastilles.append(p);
     }
     enPastilles(pastilles);

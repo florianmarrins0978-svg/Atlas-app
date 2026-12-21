@@ -135,6 +135,42 @@
 <td><strong>pas jouées</strong> : sa consigne ; aucune ligne de <code>src/</code> ne change</td>
 </tr>
 </tbody></table></div>
+<h2 id="le-21-décembre--ses-retouches">Le 21 décembre : ses retouches</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>2 oui tu peux remplacer par ça</blockquote>
+<blockquote>Les boutons, je les trouve pas très jolis. Et je veux pas que quand on clique, ça se sélectionne en noir.</blockquote>
+<blockquote>B mais je veux les bouton en vert pas les tuiles 2 non, garde le même aspect qui existe déjà</blockquote>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Le point sans banque</td>
+<td>« 3 achats, 2 règlements », fond neutre, plus de coche verte ni de « Tout est justifié » ; la ligne de décembre n'a plus d'état (elle aurait répété le point)</td>
+<td><code>composer.mjs</code>, partie 1 ; regardé à l'écran</td>
+</tr>
+<tr>
+<td>La sélection en noir</td>
+<td>la nature choisie (« Quoi ») se remplit du vert plein de l'appli ; le noir venait de l'écran d'aujourd'hui (<code>FeuilleAchat.tsx</code>, la nature choisie), il changera au codage, avec le taux d'une autoliquidation qui fait pareil</td>
+<td><code>composer.mjs</code>, partie 3</td>
+</tr>
+<tr>
+<td>Les boutons de « Payé par » (B)</td>
+<td>d'abord les quatre tuiles de la facture (<code>TuilesDuMoyen</code>) ; sa réponse, « B mais je veux les bouton en vert pas les tuiles » : quatre boutons clonés de « Quoi », deux par deux, Chèque, Virement, Espèces, Carte, verts une fois choisis. <code>appli/scripts/dossier-sans-banque/tuiles.tsx</code> et le geste des tuiles sont supprimés</td>
+<td>regardé à l'écran : deux rangées de deux, « Carte » en vert</td>
+</tr>
+<tr>
+<td>Chaque geste répond</td>
+<td>79 gestes, 0 muet, aucune erreur</td>
+<td>même parcours qu'au 20 décembre</td>
+</tr>
+<tr>
+<td>Ailleurs sur ses écrans</td>
+<td>la case choisie de « Mes relevés » (Pour mon comptable) se marque d'un contour noir (<code>DossierEnCours.tsx:196</code>) ; sa réponse, « 2 non, garde le même aspect qui existe déjà » : <strong>elle reste telle quelle</strong>. Les fonds noirs de <code>ZoomDuDocument</code>, <code>OuLeClientLiraLaNote</code>, <code>BandeImport</code> et le message <code>passe</code> de <code>DossierEnCours</code> sont des bandeaux de message, pas des sélections</td>
+<td>sa réponse du 21 décembre</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -142,16 +178,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>A ou B pour le paiement d'un achat sans banque</td>
-<td>lui</td>
-</tr>
-<tr>
-<td>L'écran proposé, chez lui et chez elle</td>
-<td>lui, sur la planche</td>
-</tr>
-<tr>
-<td>Le code (la pièce seule source de l'achat, la banque ne fait que le payer, son écran sans banque, la rangée Achats chez elle)</td>
-<td>la session, après son choix ; niveau 3, batterie sur son « oui »</td>
+<td>Le code (B ; la pièce seule source de l'achat, la banque ne fait que le payer ; son écran sans banque ; la rangée Achats chez elle)</td>
+<td>la session ; niveau 3, batterie sur son « oui »</td>
 </tr>
 <tr>
 <td>Le calage de la feuille remonté dans le composeur commun</td>
