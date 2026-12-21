@@ -134,14 +134,21 @@ export function titreDeLaPiece(l: PieceDeLaLigne): string {
 }
 
 /**
+ * Ce que le PDF et le FEC écrivent pour une entrée : le texte de sa banque, ou
+ * à défaut à qui l'argent est allé ; pour un ticket entré seul, comment il a
+ * été payé (« Paiement non dit »).
+ */
+export function texteDeLaLigne(l: { libelle: string; contrepartie: string | null }): string {
+  return l.libelle || (l.contrepartie ?? "");
+}
+
+/**
  * Le titre d'une entrée du dossier, partout où elle se montre : le texte de sa
- * banque, ou, pour un ticket entré seul, sa pièce. Le libellé d'un ticket seul
- * ne dit que comment il a été payé (« Paiement non dit ») : c'est ce que le PDF
- * et le FEC écrivent à la place du texte de banque, et trois tickets non dits
- * s'appelaient pareil chez sa comptable.
+ * banque, ou, pour un ticket entré seul, sa pièce. Son texte ne dit que comment
+ * il a été payé, et trois tickets non dits s'appelaient pareil chez sa comptable.
  */
 export function titreDeLEntree(l: PieceDeLaLigne & { origine: "banque" | "ticket"; libelle: string; contrepartie: string | null }): string {
-  return l.origine === "ticket" ? titreDeLaPiece(l) : l.libelle || (l.contrepartie ?? "");
+  return l.origine === "ticket" ? titreDeLaPiece(l) : texteDeLaLigne(l);
 }
 
 /** Une réponse permise pour ce sens. Un salaire ne s'écrit pas sur ce qui entre. */

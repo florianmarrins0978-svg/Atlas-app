@@ -1,6 +1,6 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
-import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, titreDeLaPiece, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, titreDeLaPiece, titreDeLEntree, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
@@ -233,7 +233,7 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     const fournisseur = fournisseurDeLaPiece(l);
     return {
       cle: l.id,
-      nom: l.libelle || l.contrepartie || "Ligne sans libellé",
+      nom: titreDeLEntree(l) || "Ligne sans libellé",
       situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${minuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
       montant: signe(l),
       sansPiece: l.aJustifier,

@@ -1,4 +1,4 @@
-import { avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { avantLeDossier, fenetreDuDossierRange, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, texteDeLaLigne, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
@@ -217,7 +217,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte, ecritur
   return {
     ref,
     jour: l.jour,
-    libelle: l.libelle || (l.contrepartie ?? ""),
+    libelle: texteDeLaLigne(l),
     sens: l.sens,
     ttc,
     ...montants,
