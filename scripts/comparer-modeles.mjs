@@ -1,5 +1,6 @@
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { demanderEnReprenant } from "../appli/tests/relais-qui-reprend.js";
 
 // Rapporte, ligne à ligne, l'écart entre les modèles publiés sur le site du
 // patron et les copies versées dans `appli/`.
@@ -43,7 +44,9 @@ for (const { nom, local } of MODELES) {
 
   let distant;
   try {
-    const reponse = await fetch(url, { redirect: "follow" });
+    // Un 503 passager de GitHub Pages se redemande : sans quoi le modèle se
+    // disait absent alors qu'il est en ligne.
+    const reponse = await demanderEnReprenant(url, { redirect: "follow" });
     if (!reponse.ok) {
       console.log(`  ❌ ${reponse.status} sur ${url} — pas de modèle à cette adresse`);
       absents++;

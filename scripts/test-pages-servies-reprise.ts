@@ -4,9 +4,10 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
+import { createGzip } from "node:zlib";
 import { exigerLesOutils } from "./_outil-requis";
 import { lancerNavigateur } from "./e2e-browser";
-import { ouvrirLeRelais } from "../appli/tests/relais-qui-reprend.js";
+import { demanderEnReprenant, ouvrirLeRelais } from "../appli/tests/relais-qui-reprend.js";
 
 exigerLesOutils("bash", "curl");
 
@@ -24,21 +25,26 @@ exigerLesOutils("bash", "curl");
  * du 21 décembre : *« 2 ok »*.
  *
  * La suite joue l'étape TELLE QU'ELLE EST ÉCRITE dans `pages.yml` (son bloc
- * `run`, lu dans le fichier) contre un faux site local qui sert `appli/` :
- *   1. une page qui répond 503 une fois, puis 200 : l'étape passe ;
- *   2. une page qui répond toujours 503 : l'étape rougit et la nomme ;
- *   3. une page absente (404) : l'étape rougit, demandée une seule fois ;
- *   4. la racine qui répond 503 une fois : « Vérifier que la racine mène à
+ * `run`, lu dans le fichier) contre un faux site local qui sert `appli/`,
+ * compressé comme GitHub Pages quand on le lui demande :
+ *   1. tout le site sert : l'étape passe (sans quoi les autres cas ne
+ *      prouvent rien) ;
+ *   2. une page qui répond 503 une fois, puis 200 : l'étape passe ;
+ *   3. une page qui répond toujours 503 : l'étape rougit et la nomme ;
+ *   4. une page absente (404) : l'étape rougit, demandée une seule fois ;
+ *   5. la racine qui répond 503 une fois : « Vérifier que la racine mène à
  *      l'appli », l'étape suivante, passe aussi ;
- *   5. une connexion qui tombe sans réponse : l'étape rougit ET nomme la page
+ *   6. une connexion qui tombe sans réponse : l'étape rougit ET nomme la page
  *      (`set -e` l'arrêtait avant le nom) ;
- *   6. la batterie en ligne (`appli/tests/e2e.js`) passe par le relais
+ *   7. la batterie en ligne (`appli/tests/e2e.js`) passe par le relais
  *      (`appli/tests/relais-qui-reprend.js`) : `nav.js` ou la page en 503 une
  *      fois, ou sa connexion coupée, se redemande et la barre est là ; sans
  *      le relais, elle manque (la contre-épreuve se joue à chaque fois) ; un
  *      fichier demandé en plein test se redemande aussi ; un 404 et une panne
- *      durable passent tels quels ; une redirection du site reste sur le
- *      relais.
+ *      durable passent tels quels ;
+ *   8. une redirection du site reste sur le relais ;
+ *   9. un script qui demande une adresse (`scripts/comparer-modeles.mjs`) :
+ *      un 503 passager se redemande, une connexion qui tombe toujours lève.
  */
 
 const RACINE = path.join(__dirname, "..");
@@ -95,6 +101,11 @@ async function fauxSite(panne: Panne) {
     const fichier = dossier ? path.join(demande, "index.html") : demande;
     if (!fichier.startsWith(APPLI) || !existsSync(fichier) || !statSync(fichier).isFile()) {
       res.writeHead(404).end();
+      return;
+    }
+    if (/gzip/.test(String(req.headers["accept-encoding"] ?? ""))) {
+      res.writeHead(200, { "content-encoding": "gzip" });
+      createReadStream(fichier).pipe(createGzip()).pipe(res);
       return;
     }
     res.writeHead(200);
@@ -262,6 +273,21 @@ async function main() {
       await relais.fermer();
       await site.fermer();
     }
+  });
+
+  await cas("un script qui demande une adresse : un 503 passager se redemande, une connexion toujours coupée lève", async () => {
+    const passagere = await fauxSite({ chemin: PAGE, reponses: [503] });
+    const r = await demanderEnReprenant(`${passagere.adresse}${PAGE}`, {}, { ecartMs: 50 });
+    const corps = await r.text();
+    await passagere.fermer();
+    assert.equal(r.status, 200, `nav.js en 503 une fois rend ${r.status}`);
+    assert.equal(corps, readFileSync(path.join(APPLI, PAGE), "utf8"), "le corps redemandé n'est pas celui du fichier");
+    assert.equal(passagere.demandes.get(PAGE), 2, "nav.js n'a pas été redemandé une seule fois");
+    const coupee = await fauxSite({ chemin: PAGE, reponses: [COUPEE, COUPEE, COUPEE, COUPEE] });
+    const leve = await demanderEnReprenant(`${coupee.adresse}${PAGE}`, {}, { ecartMs: 50 }).then(() => null, (e: Error) => e);
+    await coupee.fermer();
+    assert.ok(leve instanceof Error, "une connexion toujours coupée ne lève pas");
+    assert.equal(coupee.demandes.get(PAGE), 4, "une connexion toujours coupée n'a pas été demandée quatre fois");
   });
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} La vérification des pages servies : ${echecs} échec(s).`);

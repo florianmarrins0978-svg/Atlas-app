@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { ouvrirLeRelais } from "../appli/tests/relais-qui-reprend.js";
 
 // Relève les couleurs et les polices **calculées** sur une ou plusieurs pages
 // publiées, et les met en regard.
@@ -47,6 +48,16 @@ function enHexa(couleur) {
   return `#${[r, v, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
 }
 
+// Le navigateur passe par un relais par site, qui redemande un fichier en
+// panne passagère : sans quoi un 503 de GitHub Pages se lisait « page
+// absente », ou une feuille de style manquante, une autre couleur.
+const relais = new Map();
+for (const origine of new Set(PAGES.map((u) => new URL(u).origin))) relais.set(origine, await ouvrirLeRelais(origine));
+const parLeRelais = (u) => {
+  const x = new URL(u);
+  return relais.get(x.origin).adresse + x.pathname + x.search;
+};
+
 const navigateur = await chromium.launch();
 const releves = [];
 
@@ -54,7 +65,7 @@ for (const url of PAGES) {
   const page = await navigateur.newPage();
   const releve = { url };
   try {
-    const reponse = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 40000 });
+    const reponse = await page.goto(parLeRelais(url), { waitUntil: "domcontentloaded", timeout: 40000 });
     releve.code = reponse ? reponse.status() : 0;
     if (releve.code !== 200) {
       releves.push(releve);
@@ -124,6 +135,7 @@ for (const url of PAGES) {
 }
 
 await navigateur.close();
+for (const r of relais.values()) await r.fermer();
 
 // ─── Rapport ────────────────────────────────────────────────────────────────
 for (const r of releves) {

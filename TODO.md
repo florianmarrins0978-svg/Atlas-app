@@ -8118,15 +8118,13 @@ répondaient 200 trois fois de suite l'instant d'après. Un `gh run rerun
 planche, et l'habitude de rejouer sans regarder. C'est exactement le
 garde-fou qui parle à tort de `CLAUDE.md` §1 bis.
 
-**Le correctif, et il tient en trois lignes :** réessayer deux fois, avec une
-seconde d'attente, avant de déclarer une adresse morte. Ne pas relâcher le
-contrôle : une page vraiment absente échoue toujours, trois fois au lieu
-d'une.
-
-**Pourquoi ce n'est pas fait :** toucher `.github/` fait passer le lot en
-niveau 2, et il avait demandé le soir même de ne lancer aucune batterie. À
-reprendre avec la ligne `fiche-maladie.css fiche-maladie.js` ci-dessus, dans
-le même lot d'outillage.
+**Le correctif, fait le 21 décembre 2026 :** chaque adresse se redemande
+trois fois, trois secondes entre deux (`curl --retry 3 --retry-delay 3`),
+avant d'être dite morte ; une page vraiment absente (404) échoue toujours, du
+premier coup. ~~Réessayer deux fois, avec une seconde d'attente~~ : la
+proposition du 22 septembre. ~~Pourquoi ce n'est pas fait : niveau 2, et pas
+de batterie ce soir-là~~ : fait avec la ligne `fiche-maladie.css
+fiche-maladie.js` ci-dessous, dans le même lot d'outillage.
 
 ## ⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026)
 
@@ -8206,15 +8204,12 @@ chêne.
 le lot de la reprise des 503 (`docs/lot-pages-reprise.md`). Les deux fichiers ne sont liés par
 aucun `href`, donc la liste que `pages.yml` déduit d'`essais.html` ne les voit
 pas : une base absente en ligne ne casserait aucun contrôle et rendrait toutes
-les planches blanches. Il faut les **nommer dans `pages.yml`**, à côté
-d'`arrosage-catalogue.js` :
-
-    for f in index.html essais.html nav.js arrosage-catalogue.js              fiche-maladie.css fiche-maladie.js 
-**Ce n'est pas fait**, parce que toucher `.github/` fait passer le lot en
-niveau 2 et qu'il avait demandé le soir même de **ne lancer aucune batterie**.
-La ligne est dans une remise git du dossier principal (« la ligne pages.yml de
-la base commune »), et les deux fichiers ont été **interrogés à la main** en
-ligne après la poussée. À reprendre avec un contrôle de niveau 2.
+les planches blanches. Ils sont désormais **nommés dans `pages.yml`**, à côté
+d'`arrosage-catalogue.js`, dans la liste de « Vérifier que chaque écran est
+servi » ; `scripts/test-pages-servies-reprise.ts` exige que tout ce que
+l'étape demande existe dans `appli/`. ~~Ce n'est pas fait, la ligne est dans
+une remise git du dossier principal~~ : la remise n'existait plus (`git stash
+list` vide le 21 décembre), la ligne a été réécrite.
 
 ## À REGARDER SUR SON IPHONE — LES DEUX HEURES DE LA FICHE (22 septembre 2026)
 
