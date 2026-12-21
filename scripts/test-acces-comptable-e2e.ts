@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { execFileSync } from "node:child_process";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
@@ -7,6 +8,7 @@ import { empreinteDuCode } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
 import { jourIso } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
+import { allerALAnnee } from "./_choix-annee";
 
 /**
  * L'ACCÈS DU COMPTABLE, LOT A — le parcours des DEUX côtés, dans un vrai
@@ -22,7 +24,9 @@ import { lendemain } from "../src/lib/pour-mon-comptable";
  *   3. la comptable arrive par le lien (adresse déjà tapée), reçoit un code,
  *      le tape, et voit son client ;
  *   4. elle télécharge le FEC d'un dossier arrêté ; le patron le lit au journal,
- *      et la personne passe au vert ;
+ *      et la personne passe au vert ; puis tout le dossier en un .zip rangé
+ *      (`unzip` l'ouvre, comme son ordinateur) ; puis elle rejette une ligne
+ *      de ce dossier depuis son espace, et le patron lit son rejet ;
  *   5. il retire l'accès : le client disparaît de chez elle, l'adresse du
  *      dossier ne s'ouvre plus ;
  *   6. elle se déconnecte, et la liste ne s'ouvre plus sans code.
@@ -41,6 +45,8 @@ const NOM = "Claire Essai";
 const CODE = "482913";
 const FOURNISSEUR = "ESSAI PIECE";
 const CLE_DE_LA_LIGNE = "e2e-piece-du-dossier-en-cours";
+const CLE_A_VERIFIER = "e2e-ligne-a-verifier";
+const RAISON = "Ce prélèvement attend sa facture";
 
 let passed = 0;
 let failed = 0;
@@ -68,7 +74,7 @@ async function main() {
   assert.ok(secret, "AUTH_SECRET manque : le code posé ne serait pas celui que le serveur compare");
 
   const nettoyer = async () => {
-    await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle = $2`, [entreprise, CLE_DE_LA_LIGNE]);
+    await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle = ANY($2)`, [entreprise, [CLE_DE_LA_LIGNE, CLE_A_VERIFIER]]);
     await pool.query(`DELETE FROM achats_tva WHERE entreprise_id = $1 AND fournisseur = $2`, [entreprise, FOURNISSEUR]);
     await pool.query(`DELETE FROM acces_comptables WHERE entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM codes_comptables WHERE email = ANY($1)`, [[EMAIL, INCONNUE]]);
@@ -80,6 +86,13 @@ async function main() {
     await pool.query(`UPDATE entreprises SET comptable_voit_en_cours = true WHERE id = $1`, [entreprise]);
   };
   await nettoyer();
+
+  // Une ligne de banque de janvier 2019, reçue AVANT l'arrêt du dossier : elle
+  // y entre, et c'est elle qu'elle vérifiera depuis son espace.
+  await pool.query(
+    `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle, justification, relie_par, justifie_le) VALUES ($1, $2, '2019-01-15', 12.00, 'sortie', 'PRLV VERIF E2E', 'ticket_perdu', 'patron', now())`,
+    [entreprise, CLE_A_VERIFIER]
+  );
 
   // Un dossier arrêté de janvier 2019, avec son FEC : c'est ce qu'elle viendra
   // chercher.
@@ -191,6 +204,106 @@ async function main() {
       assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
     });
 
+    // Sa planche du 8 décembre : « Tout le mois, rangé ».
+    await test("tout le dossier en un .zip, rangé comme sur sa planche ; le patron le lit au journal", async () => {
+      const { rows: e } = await pool.query(`SELECT nom FROM entreprises WHERE id = $1`, [entreprise]);
+      const dossier = c.locator('[data-atlas="dossier"]', { hasText: "Du 1ᵉʳ janvier 2019 au 31 janvier 2019" });
+      const [telechargement] = await Promise.all([c.waitForEvent("download", { timeout: 30_000 }), dossier.locator('[data-atlas="telecharger-zip"]').click()]);
+      assert.equal(telechargement.suggestedFilename(), `${(e[0] as { nom: string }).nom}, janvier 2019.zip`);
+      const fichier = await telechargement.path();
+      const noms = execFileSync("unzip", ["-Z1", fichier]).toString().trim().split("\n");
+      assert.equal(noms.length, 2, noms.join(", "));
+      assert.equal(noms[0], "Banque/Dossier justifié du 2019-01-01 au 2019-01-31.pdf");
+      assert.match(noms[1]!, /^Pour votre logiciel\/\d{9}_import_FEC_2019-01\.txt$/);
+      // Les octets rangés, pas une copie refaite.
+      assert.equal(execFileSync("unzip", ["-p", fichier, noms[0]!]).toString(), "%PDF-1.4 essai");
+      assert.equal(execFileSync("unzip", ["-p", fichier, noms[1]!]).toString(), "JournalCode|JournalLib\n");
+
+      await p.reload({ waitUntil: "networkidle" });
+      assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
+    });
+
+    // Sa réponse du 15 décembre 2026 : « il faut que la comptable puisse rejeter une ligne ».
+    await test("depuis son espace, elle rejette une ligne du dossier arrêté et renvoie ; le patron lit son rejet", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      const dossier = c.locator('[data-atlas="dossier"]', { hasText: "Du 1ᵉʳ janvier 2019 au 31 janvier 2019" });
+      await dossier.locator('[data-atlas="verifier-ligne-a-ligne"]').click();
+      await c.waitForURL(`${BASE}/comptable/clients/${accesId}/${dossierId}/verifier`, { timeout: 15_000 });
+      assert.match(await c.locator('[data-atlas="avancement"]').innerText(), /0 sur 1/);
+      // Fermer la ramène à son client, à la place du dossier.
+      assert.equal(await c.locator('[data-atlas="fermer-apercu"]').getAttribute("href"), `/comptable/clients/${accesId}#dossier-${dossierId}`);
+
+      await c.locator('[data-atlas="ligne-du-comptable"]', { hasText: "PRLV VERIF E2E" }).locator('[data-atlas="ouvrir-justificatif"]').click();
+      await c.click('[data-atlas="rejeter"]');
+      await c.fill('[data-atlas="raison-du-rejet"]', RAISON);
+      await c.click('[data-atlas="confirmer-rejet"]');
+      assert.match(await c.locator('[data-atlas="accord"]').innerText(), new RegExp(`Rejetée : ${RAISON}`));
+      await c.locator('[data-atlas="panneau-justificatif"] button', { hasText: "Fermer" }).click();
+
+      // Le rejet est en base, sous ce dossier : c'est ce que le patron lit.
+      await c.reload({ waitUntil: "networkidle" });
+      assert.match(await c.locator('[data-atlas="ligne-du-comptable"]', { hasText: "PRLV VERIF E2E" }).innerText(), new RegExp(`Rejetée : ${RAISON}`));
+      await c.click('[data-atlas="renvoyer-a-corriger"]');
+      // Son adresse est celle de sa session : rien ne la redemande.
+      assert.equal(await c.locator('[data-atlas="renvoi-comptable"] input[type="email"]').count(), 0);
+      await c.click('[data-atlas="renvoyer-a-l-artisan"]');
+      await c.locator('[data-atlas="renvoi-envoye"]').waitFor({ timeout: 15_000 });
+      assert.match(await c.locator('[data-atlas="renvoi-envoye"]').innerText(), new RegExp(`à ${EMAIL.replace(/\./g, "\\.")}`));
+      const { rows: retours } = await pool.query(`SELECT email, rejetees FROM retours_comptable WHERE dossier_id = $1`, [dossierId]);
+      assert.deepEqual(retours, [{ email: EMAIL, rejetees: 1 }]);
+
+      // Un autre onglet du patron : le sien reste sur « Votre comptable », où la suite continue.
+      const mesDossiers = await patron.newPage();
+      await mesDossiers.goto(`${BASE}/termines/comptable/dossiers`, { waitUntil: "networkidle" });
+      await allerALAnnee(mesDossiers, 2019);
+      assert.match(await mesDossiers.locator('[data-atlas="verification-du-comptable"]').innerText(), /Vérifié par votre comptable : 1 sur 1/);
+      const carte = mesDossiers.locator('[data-atlas="rejets-du-comptable"] [data-atlas="ligne-a-regarder"]');
+      assert.equal(await carte.count(), 1, "son rejet ne paraît pas chez le patron");
+      assert.match(await carte.innerText(), new RegExp(`Rejetée par votre comptable[\\s\\S]*« ${RAISON} »`));
+      await mesDossiers.close();
+    });
+
+    // Sa réponse du 16 décembre 2026 : « il faut qu'elle puisse signer l'attestation depuis son espace ».
+    await test("depuis son espace, elle signe l'attestation ; le PDF s'ouvre à elle, et le patron la lit", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}/${dossierId}/verifier`, { waitUntil: "networkidle" });
+      await c.click('[data-atlas="terminer-et-signer"]');
+      // Son rejet : Cause propose « avec réserves ».
+      assert.equal(await c.locator('[data-atlas="conclusion-reserves"]').getAttribute("aria-checked"), "true");
+      await c.click('[data-atlas="continuer"]');
+      // Son adresse est celle de sa session, déjà tapée.
+      assert.equal(await c.getByLabel("E-mail", { exact: true }).inputValue(), EMAIL);
+      await c.getByLabel("Nom et prénom", { exact: true }).fill("Claire Bernard");
+      await c.getByLabel("Dénomination sociale", { exact: true }).fill("Cabinet Bernard & Associés");
+      await c.click('[data-atlas="continuer"]');
+      assert.match(await c.locator('[data-atlas="apercu-attestation"]').innerText(), /J’atteste avoir contrôlé la ligne de ce dossier/);
+      const zone = c.locator('[data-atlas="zone-de-signature"]');
+      await zone.scrollIntoViewIfNeeded();
+      const b = await zone.boundingBox();
+      assert.ok(b && b.width > 100 && b.height > 60, "la zone de signature ne se mesure pas");
+      await c.mouse.move(b.x + 30, b.y + b.height * 0.6);
+      await c.mouse.down();
+      for (let i = 0; i < 30; i++) await c.mouse.move(b.x + 30 + i * 6, b.y + b.height * 0.6 + Math.sin(i / 3) * 18);
+      await c.mouse.up();
+      await c.click('[data-atlas="signer-et-envoyer"]');
+      await c.locator('[data-atlas="attestation-envoyee"]').waitFor({ timeout: 30_000 });
+      assert.match(await c.locator('[data-atlas="destinataires"]').innerText(), new RegExp(EMAIL.replace(/\./g, "\\.")));
+
+      await c.reload({ waitUntil: "networkidle" });
+      assert.match(await c.locator('[data-atlas="attestation-signee"]').innerText(), /Conforme avec réserves[\s\S]*Signée le/);
+      const r = await c.request.get(`${BASE}/comptable/clients/${accesId}/${dossierId}/attestation`);
+      assert.equal(r.status(), 200);
+      assert.equal(r.headers()["content-type"], "application/pdf");
+      assert.equal((await r.body()).subarray(0, 5).toString("latin1"), "%PDF-");
+      // Le dossier d'un autre client, par son accès : rien.
+      assert.equal((await c.request.get(`${BASE}/comptable/clients/${accesId}/00000000-0000-4000-8000-000000000000/attestation`)).status(), 404);
+
+      const mesDossiers = await patron.newPage();
+      await mesDossiers.goto(`${BASE}/termines/comptable/dossiers`, { waitUntil: "networkidle" });
+      await allerALAnnee(mesDossiers, 2019);
+      assert.match(await mesDossiers.locator('[data-atlas="attestation-du-comptable"]').innerText(), /Conforme avec réserves, signée le/);
+      await mesDossiers.close();
+    });
+
     // Sa planche du 8 décembre 2026 : le client, l'exercice, puis ses dossiers.
     await test("ses dossiers se rangent par exercice : le plus récent d'abord, l'autre d'un appui", async () => {
       const { rows: r } = await pool.query(
@@ -215,6 +328,48 @@ async function main() {
         assert.equal(await c.locator('[data-atlas="exercice-2019"]').getAttribute("aria-current"), "page");
       } finally {
         await pool.query(`DELETE FROM dossiers_comptables WHERE id = $1`, [(r[0] as { id: string }).id]);
+      }
+    });
+
+    await test("« Nouveau depuis votre passage » : sa liste et la page du client disent le même compte, et le dossier arrêté depuis s'ouvre à sa place", async () => {
+      // Sa séance d'avant a fini il y a trois heures : janvier 2019 et le
+      // ticket du jour sont arrivés depuis.
+      await pool.query(`UPDATE acces_comptables SET dernier_passage = now() - interval '3 hours', passage_precedent = NULL WHERE id = $1`, [accesId]);
+      // Depuis, le patron a justifié à nouveau la ligne qu'elle a rejetée. Son
+      // geste à lui n'est pas ce qu'on éprouve ici : seule la date de la
+      // justification décide qu'elle est « corrigée ».
+      await pool.query(`UPDATE mouvements_bancaires SET justifie_le = now() WHERE entreprise_id = $1 AND cle = $2`, [entreprise, CLE_A_VERIFIER]);
+      try {
+        await c.goto(`${BASE}/comptable/clients`, { waitUntil: "networkidle" });
+        const ligne = await c.locator('[data-atlas="clients"]').innerText();
+        const annonce = /(\d+) nouveautés? depuis votre passage\./.exec(ligne);
+        assert.ok(annonce, `sa liste ne dit rien de nouveau : ${ligne}`);
+        assert.doesNotMatch(ligne, /le dernier jusqu’au/, "la ligne change de texte, pas de place");
+
+        await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+        const rangs = c.locator('[data-atlas="nouveau"] > li');
+        assert.equal(await rangs.count(), Number(annonce[1]), "sa liste et la page du client ne disent pas le même compte");
+        const arrete = c.locator('[data-atlas="nouveau-arrete"]');
+        assert.match((await arrete.innerText()).replace(/\s+/g, " "), /^Du 1ᵉʳ janvier 2019 au 31 janvier 2019 Arrêté le \d+/);
+        assert.match((await c.locator('[data-atlas="nouveau-en-cours"]').innerText()).replace(/\s+/g, " "), /^En cours \d+ pièces? ajoutées?/, "le ticket relié aujourd'hui");
+        // Sa réponse du 16 décembre 2026 : « Afficher une ligne corrigée depuis votre rejet. »
+        const corrigee = c.locator('[data-atlas="nouveau-corrigees"]');
+        assert.equal((await corrigee.innerText()).replace(/\s+/g, " ").trim(), "Du 1ᵉʳ janvier 2019 au 31 janvier 2019 1 ligne corrigée depuis votre rejet.");
+        assert.equal(await corrigee.getAttribute("href"), `/comptable/clients/${accesId}/${dossierId}/verifier`);
+        // Elle revient : la même séance, « Nouveau » est toujours là.
+        await c.reload({ waitUntil: "networkidle" });
+        assert.equal(await rangs.count(), Number(annonce[1]));
+        await arrete.click();
+        await c.waitForURL(`${BASE}/comptable/clients/${accesId}?exercice=2019#dossier-${dossierId}`);
+        assert.ok(await c.locator(`#dossier-${dossierId}`).isVisible(), "la carte du dossier n'est pas à l'écran");
+        // La ligne corrigée mène à sa vérification, où elle se revoit.
+        await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+        await corrigee.click();
+        await c.waitForURL(`${BASE}/comptable/clients/${accesId}/${dossierId}/verifier`);
+        assert.match(await c.locator('[data-atlas="lignes-corrigees"]').innerText(), /1 ligne corrigée, à revoir/);
+      } finally {
+        // Une séance qui commence : les suites d'après lisent la page sans « Nouveau ».
+        await pool.query(`UPDATE acces_comptables SET dernier_passage = now(), passage_precedent = NULL WHERE id = $1`, [accesId]);
       }
     });
 
@@ -261,6 +416,31 @@ async function main() {
       assert.equal((await p.request.get(`${BASE}${adresseDeLaPiece}`)).status(), 404);
     });
 
+    await test("chercher sur l'exercice : un nom, un montant, rien ; effacer rend les dossiers", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      const champ = c.locator('[data-atlas="chercher-piece"]');
+      const titre = c.locator('[data-atlas="pieces-trouvees-titre"]');
+      const trouvee = c.locator('[data-atlas="pieces-trouvees"] [data-atlas="rang"]', { hasText: "CB ESSAI PIECE" });
+      await champ.fill("essai piece");
+      await trouvee.waitFor();
+      assert.equal((await titre.innerText()).trim().toLowerCase(), "1 pièce trouvée");
+      // Ce qu'elle trouve prend la place du dossier en cours et des dossiers arrêtés.
+      assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 0);
+      // Le rang trouvé ouvre la même pièce que l'écran du dossier en cours.
+      assert.equal(await trouvee.locator('[data-atlas="ouvrir-piece"]').getAttribute("href"), adresseDeLaPiece);
+      // Par son montant, tel qu'elle le lit sur le relevé.
+      await champ.fill("6,00");
+      await trouvee.waitFor();
+      await champ.fill("zzzz");
+      await titre.filter({ hasText: /rien sur cet exercice/i }).waitFor();
+      assert.equal(await c.locator('[data-atlas="pieces-trouvees"] [data-atlas="rang"]').count(), 0);
+      await c.click('[data-atlas="effacer-recherche"]');
+      await c.locator('[data-atlas="en-cours"]').waitFor();
+      assert.equal(await c.locator('[data-atlas="pieces-trouvees"]').count(), 0);
+      // La ligne d'aujourd'hui ne s'ouvre pas par le dossier de 2019 : chaque pièce par le sien.
+      assert.equal((await c.request.get(`${BASE}${adresseDeLaPiece.replace("/en-cours/", `/${dossierId}/`)}`)).status(), 404);
+    });
+
     await test("« Les dossiers arrêtés seulement » : la ligne « En cours » disparaît, et son adresse le dit", async () => {
       await p.click('[data-atlas="voit-les-arretes"]');
       await p.locator('[data-atlas="note-acces"]').waitFor();
@@ -293,6 +473,7 @@ async function main() {
       assert.match(await c.locator('[data-atlas="clients"]').innerText(), /Aucun client pour l’instant\./);
       const reponse = await c.request.get(`${BASE}/comptable/clients/${accesId}/${dossierId}/fec`);
       assert.equal(reponse.status(), 404);
+      assert.equal((await c.request.get(`${BASE}/comptable/clients/${accesId}/${dossierId}/zip`)).status(), 404, "le .zip s'ouvre encore après le retrait");
     });
 
     await test("se déconnecter ferme la session : la liste ramène à la porte", async () => {

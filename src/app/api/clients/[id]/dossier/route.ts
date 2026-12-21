@@ -9,7 +9,7 @@ import { lireRapportParJeton } from "@/server/repositories/passages-entretien";
 import { genererPdfRapportEntretien } from "@/server/pdf/rapport-entretien-pdf";
 import { lireObjet } from "@/server/storage";
 import { logger } from "@/server/logger";
-import { ecrireArchiveZip, type EntreeArchive } from "@/lib/archive-zip";
+import { entreeDesAbsents, fluxDeLArchive, type EntreeArchive } from "@/lib/archive-zip";
 import { enTetesDeRemise } from "@/lib/remise-de-fichier";
 import { jourIso } from "@/lib/jour";
 import {
@@ -98,32 +98,11 @@ export async function GET(_requete: Request, { params }: { params: Promise<{ id:
         absents.push(chemins[rang]);
       }
     }
-    if (absents.length > 0) {
-      yield {
-        nom: "A lire.txt",
-        contenu: new TextEncoder().encode(
-          "Ces pièces apparaissent sur la fiche du client, mais leur fichier n'a pas été retrouvé.\n" +
-            "Aucune n'a été refaite à la place de l'original.\n\n" +
-            absents.join("\n") +
-            "\n"
-        ),
-      };
-    }
+    const aLire = entreeDesAbsents("apparaissent sur la fiche du client", absents);
+    if (aLire) yield aLire;
   }
 
-  // Construit UNE fois, hors du flux : dans `pull`, il repartirait de zéro à
-  // chaque morceau demandé (`api/mes-donnees`).
-  const archive = ecrireArchiveZip(entrees(), maintenant);
-  const flux = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      const { value, done } = await archive.next();
-      if (done) controller.close();
-      else controller.enqueue(value);
-    },
-    async cancel() {
-      await archive.return(undefined);
-    },
-  });
+  const flux = fluxDeLArchive(entrees(), maintenant);
 
   return new NextResponse(flux, {
     headers: {

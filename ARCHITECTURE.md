@@ -43989,3 +43989,238 @@ papier ; la prise ne reconnaît plus un avis au texte de sa phrase. Éprouvé pa
 `test-scan-automatique-e2e.ts` (cinquième cas, par « Choisir la facture » d'un
 virement reçu ; rouge quand la feuille de la facture parle de ticket) et
 `test-prix-negatif-partout-e2e.ts`, qui passe désormais la facture gardée.
+
+## §749 : Chez la comptable, chercher une pièce sur tout l'exercice
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« une
+recherche sur tout l'exercice : un numéro de facture, un nom, un montant
+(« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche une
+pièce. »* Codé le 15 décembre, sur sa consigne *« continue de faire ce qu'il
+reste à faire »*.
+
+**Ce qu'elle parcourt.** L'exercice choisi sur l'écran du client : le dossier en
+cours, s'il est montré et s'il commence dans cet exercice
+(`enCoursDansLExercice`, la règle de la carte « En cours », désormais à un seul
+endroit), puis chacun de ses dossiers arrêtés (`dossiersDeLExercice`, le
+rangement de l'écran). `piecesDeLExercice` relit chaque dossier par les
+lectures de l'arrêt (`lireLeDossier` sur sa fenêtre, `lireFenetreDuDossier`
+pour un dossier arrêté) : ce qu'elle trouve est ce que chaque dossier contient.
+Elle cherche dans les ventes et la banque ; un achat est une ligne de la
+banque, il ne sort pas deux fois.
+
+**La règle, pure** (`piecesTrouvees`). Une saisie en chiffres est un montant :
+sa partie entière doit être celle de la pièce, ses centimes commencer comme les
+siens, sans le signe. **La planche cherchait par le début du nombre ; écarté**,
+parce que « 1250 » aurait aussi rendu 12 500 €. Les mêmes chiffres cherchent
+dans le numéro d'une vente (« 0012 »). Sinon c'est un nom, dans la ligne et sa
+pièce, accents et capitales ignorés. Les plus récentes d'abord, trente au plus,
+et le titre le dit quand il y en a plus (`piecesTrouveesEnMots`).
+
+**La pièce d'un dossier arrêté s'ouvre par son dossier.** La route de §699
+devient `/comptable/clients/<accès>/<dossier>/piece/<rang>`, où `<dossier>` est
+`en-cours` (`DOSSIER_EN_COURS`) ou l'identifiant d'un dossier arrêté ; l'adresse
+du dossier en cours n'a pas bougé (le segment fixe `en-cours` n'a pas de route
+`piece` à lui, Next tombe sur le segment dynamique). `pieceDuDossierAuCabinet` relit le
+dossier demandé sous l'isolation du client, puis passe par `pieceDuRang` comme
+avant : une ligne ne s'ouvre que par le dossier qui la porte, un dossier d'un
+autre client ou inventé ne rend rien. Le dossier en cours caché par le patron
+non plus ; ses dossiers arrêtés, si : il les lui montre toujours.
+
+**Tout se charge avec l'écran, et l'écran filtre.** Les rangs de l'exercice
+partent avec la page, et `ChercherDansLExercice` applique la règle à chaque
+lettre, comme la liste de ses clients (`ListeDesClients`). Une recherche par le
+serveur aurait relu tous les dossiers à chaque lettre. Le champ ne paraît que
+s'il a de quoi trouver. Les rangs se dessinent par `RangsDuCabinet`, le même
+pour l'écran du dossier en cours et pour la recherche.
+
+## §750 : Chez la comptable, tout un dossier arrêté en un .zip rangé
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`, « Tout le
+mois, rangé ») : *« le mois entier en un .zip, rangé dans les mêmes dossiers,
+avec l'Excel et le FEC à part »*. Codé le 15 décembre, sur sa consigne
+*« continue de faire ce qu'il reste à faire »*.
+
+**Ce qu'il emporte, et où** (`fichiersDuZip`, `src/lib/zip-du-dossier.ts`).
+« Ventes » : les factures et les avoirs du registre du dossier, puis les
+factures faites hors de Cause, qui entrent à la banque. « Achats et frais » :
+la pièce de chaque ligne qui sort. « Banque » : le dossier justifié, qui la
+porte ligne à ligne. « Pour votre logiciel » : l'Excel et le FEC, quand le
+dossier les a (un dossier rangé avant le 24 novembre n'a que son PDF). Une
+ligne sans pièce n'a rien à emporter. Les noms sont ceux de sa planche :
+« facture-2026-0012.pdf », « ticket-2026-11-03-leroy-merlin.jpg »,
+« facture-recue-… », et « facture-hors-cause-… » pour une vente faite ailleurs.
+Deux noms égaux à la casse près sont numérotés : l'app Fichiers et Windows les
+confondraient, et le second écraserait le premier.
+
+**Une seule règle par nom.** Les trois fichiers d'un dossier arrêté se nomment
+par `fichiersDuDossierArrete`, qu'elle les prenne un à un (`[forme]`) ou dans le
+.zip. Le mois entier se lit par `moisEntier`, sorti de `nomDuFec` : le FEC et le
+.zip se nomment par lui (« Eden Nature, novembre 2026.zip »). Le tiret d'un nom
+vient d'`enTirets`, sorti du nom de la sauvegarde, qui coupe désormais à
+quarante AVANT d'ôter les tirets du bout : il finissait parfois sur un tiret.
+La clé du PDF d'une vente se lit par `clesDesVentes`, pour une pièce ouverte et
+pour le .zip. Le fichier est à part de `acces-comptable.ts`, qui part dans le
+navigateur avec la recherche : le nom du FEC et de l'Excel n'a rien à y faire.
+
+**La base lit, le .zip se remplit hors d'elle.** `zipPourLeComptable` lit ce
+qu'il emporte et ses clés sous l'isolation du client, en lecture seule, avec les
+refus de `fichierPourLeComptable` (un dossier d'un autre client, inventé, un
+autre comptable, sans session : rien, et la route rend le même 404). Les
+fichiers se lisent un à un pendant que le .zip part (`ecrireArchiveZip`) :
+cinquante photos ne tiennent pas une connexion à la base. Une pièce que le
+stockage ne rend pas n'arrête rien et se DIT dans « A lire.txt », comme le
+dossier d'un client.
+
+**Le journal du patron s'écrit avant le catalogue du .zip** (`noterLeZip`, à
+la fin des entrées). Sans catalogue, aucun .zip ne s'ouvre : un journal qui
+refuse (accès retiré pendant l'envoi) fait tomber le .zip avec lui. Rien ne part
+chez elle que l'artisan ne voie, et le journal ne dit jamais « téléchargé » pour
+un .zip qui n'a pas fini de partir.
+
+**Ce qui a été fait autrement que la planche.** La planche ouvrait une feuille
+qui montrait l'arbre avant « Télécharger ». Le vrai écran télécharge d'un appui,
+comme les trois fichiers juste au-dessus : la feuille demandait de relire chaque
+dossier à l'ouverture de l'écran pour dire ce qu'elle trouverait en ouvrant le
+.zip. Le bouton dit « Tout le dossier, rangé » : un dossier arrêté n'est pas
+toujours un mois.
+
+## §751 : Chez la comptable, « Nouveau depuis votre passage »
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« En
+haut, ce qui a bougé depuis son dernier passage : le mois en cours qui avance,
+le mois que vous venez d'arrêter. Elle n'a plus à chercher ce qui a changé. »*
+Et sous chaque client de sa liste : « 2 nouveautés depuis votre passage. »
+
+**Un passage est une séance, pas une ouverture de page.** Si chaque ouverture
+comptait, « Nouveau » s'effacerait dès qu'elle touche « En cours » et revient,
+au moment même où elle s'en sert. Les ouvertures à moins de deux heures
+d'intervalle (`SEANCE_MS`) font une séance ; ce qui est nouveau l'est depuis la
+fin de la séance d'avant, et le reste tant que dure celle-ci. Deux instants
+suffisent, sur SON accès à ce client (migration 0251, `dernier_passage`,
+`passage_precedent`) : la base ne gardait rien (le journal ne note que ses
+connexions et ses téléchargements, et c'est ce que le patron lit).
+
+**La liste lit, la page du client écrit, et les deux disent le même compte.**
+`repereDuPassage` et `apresLePassage` (`src/lib/passage-du-comptable.ts`) sont
+écrits pour que le repère lu avant une ouverture soit celui d'après ; la suite
+pure le vérifie sur mille séquences au hasard, et la suite navigateur compare
+le chiffre de la liste aux lignes de la page. `passerChezLeClient` note le
+passage dans la transaction de sa session, l'adresse redite dans le `WHERE` :
+l'entreprise posée ouvrirait aussi l'accès d'un autre comptable de ce client.
+Seules les deux colonnes s'ajoutent aux droits d'écriture de la table ; le
+patron ne peut toujours réécrire ni une adresse ni un nom.
+
+**Ce qui compte comme nouveau**, lu comme elle le lit (`lireLeDossier`, les
+lectures de l'arrêt) : dans le dossier en cours, s'il le montre, une vente
+émise depuis (une facture à son émission, un avoir à sa création), ou une
+ligne justifiée depuis PAR UNE PIÈCE (`pieceDeLaLigne` ; un motif ou un ticket
+perdu n'en apporte aucune) ; puis chaque dossier arrêté depuis. Les lignes sans
+pièce se comptent telles qu'elles sont maintenant. Jamais venue : rien n'est
+« nouveau ».
+
+**Ce qui a été fait autrement que la planche.** « 1 ligne corrigée depuis votre
+rejet » n'y est pas : la comptable ne rejette encore rien dans Cause. La ligne
+d'un dossier arrêté mène à SA carte, dans son exercice (`?exercice=…#dossier-…`),
+puisque le vrai écran n'a pas d'écran par mois. Sous un client de sa liste, la
+ligne garde le compte de ses dossiers quand rien n'a bougé, plutôt que « Rien
+de nouveau depuis votre passage » : elle dit quelque chose d'utile au même
+endroit.
+
+## §752 : Un règlement retiré après l'arrêt s'annule au dossier suivant (RETIRÉ le 20 décembre 2026, à refaire)
+
+Codé le 15 décembre sur cette branche, retiré le 20 décembre avant d'atteindre
+`main`. Pendant ces cinq jours, `main` a fait du paiement noté la seule source
+d'un encaissement (chèque, carte et « autre » écrivent désormais au FEC) et a
+posé un déclencheur qui rend son virement à un règlement retiré (migration 0238
+de `main`). Le lot supposait l'inverse sur les deux points : fusionné tel quel,
+il aurait gardé deux mécanismes contraires et oublié la correction d'un chèque
+ou d'une carte. Il se refait sur le socle de `main`, avec un seul mécanisme, et
+une correction qui suit « déjà au FEC d'un dossier arrêté » plutôt que
+« retouchable » (`ligneFigee` sert la retouche : une ligne rejetée se retouche,
+mais le FEC déposé porte toujours son écriture). La revue qui l'a montré :
+`HANDOVER.md`, première entrée.
+
+## §753 : Chez la comptable, valider et rejeter depuis son espace
+
+Sa réponse du 15 décembre 2026 : *« il faut que la comptable puisse rejeter
+une ligne »*. Le bouton « Vérifier ligne à ligne » de sa planche du 8 décembre
+(`appli/soignee/comptable-acces.html`) est posé sous chaque dossier arrêté de
+la page d'un client. Il ouvre `/comptable/clients/<accès>/<dossier>/verifier`,
+l'écran même du lien (`Verification`) : Valider, Rejeter avec sa raison,
+Renvoyer à corriger, la pièce à côté.
+
+**Deux portes, un seul geste.** Le lien ouvre le dossier par l'empreinte de
+son jeton (`ouvrir`) ; son espace, par sa session, SON accès, puis le dossier
+lu sous l'entreprise ainsi posée (`ouvrirLeDossierDuCabinet`, dans
+`acces-comptables.ts`). Derrière la porte, le même code : `poserLeVerdict`,
+`renvoyer`, `lignesVerifiees`. Les verdicts se rangent par dossier et par
+ligne (`verdicts_comptable`, sans référence au lien) : le patron les lit dans
+Mes dossiers, au même endroit, quel que soit le chemin pris. Aucune migration :
+les politiques d'isolation de 0145 et 0152 suivent `app.entreprise_id`, que sa
+session pose déjà.
+
+**Le patron voit une vérification dès qu'elle a posé un verdict**
+(`VerificationDuDossier.suivie`, qui remplace `envoye`). Avant, rien ne
+paraissait tant qu'aucun lien n'était parti : un rejet posé depuis son espace
+serait resté invisible chez lui.
+
+**Ce qui diffère d'une porte à l'autre.** Son adresse, au renvoi, est celle
+de sa session (`renvoyerAuCabinet`) : le champ disparaît, rien ne se garde sur
+l'appareil. Le dossier en cours ne se vérifie pas : un verdict porte sur une
+ligne telle qu'un arrêt l'a figée. *(Écrit le 15 décembre : « l'attestation
+ne se signe que sur le lien ». Faux depuis le 16, §754 : elle se signe aussi
+depuis son espace.)*
+
+**Sa pièce s'ouvre par la route de son espace** (`[dossier]/piece/[rang]`,
+`pieceDuDossierAuCabinet`), qui servait déjà les lignes d'un dossier arrêté à la
+recherche : une seconde route aurait été une seconde règle pour la même
+question. L'écran choisit l'adresse par sa porte (`adresseDeLaPiece`,
+`src/app/comptable/[jeton]/porte.ts`), et les lignes se mettent en forme une
+seule fois pour les deux pages (`lignesAVerifier`).
+
+**Les actions de son espace n'ont pas de rôle à exiger** : elle n'a pas de
+compte Cause. Sa session est la garde, relue à chaque appui avec son accès et
+le dossier ; l'accès et le dossier venus du navigateur désignent, ils
+n'ouvrent rien (`test-actions-gardees-db.ts`, `EXEMPTIONS`). La cadence est
+celle du lien, comptée par session.
+
+## §754 : Chez la comptable, signer l'attestation et revoir une ligne corrigée depuis son espace
+
+Ses réponses du 16 décembre 2026 : *« il faut qu'elle puisse signer
+l'attestation depuis son espace »*, et *« afficher une ligne corrigée depuis
+votre rejet, fais-le aussi »*.
+
+**La signature a deux portes, comme le verdict (§753).** `signerLAttestation`
+et `signerEtPrevenir` (`src/server/attestation-comptable.ts`) reçoivent une
+`PorteDeLaSignature` : le lien (son jeton) ou son espace (sa session, son
+accès, le dossier). Derrière la porte, un seul code : `dossierASigner`,
+`rangerLAttestation`, `fichierDeLaDerniereAttestation`
+(`verification-comptable.ts`), chacun ouvert par `...ParJeton` ou
+`...AuCabinet`. `signerEtPrevenir` relit la saisie et la signature, signe, et
+envoie les deux courriels : les deux actions
+(`src/app/comptable/[jeton]/actions.ts`,
+`src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts`) n'en font
+plus qu'un appel. La signature se lit par
+`lireLaSignature` (`src/lib/attestation-comptable.ts`), une seule règle pour
+les deux portes. Son PDF se sert à `/comptable/clients/<accès>/<dossier>/attestation`,
+qui revérifie la session, l'accès et le dossier à chaque appui. Depuis son
+espace, son adresse est déjà tapée dans « Qui signe » (celle de sa session).
+
+**« 1 ligne corrigée depuis votre rejet. »** Sa planche du 8 décembre
+(`appli/soignee/comptable-acces.html`) la posait dans « Nouveau depuis votre
+passage » ; elle attendait que la comptable puisse rejeter (§753). Une ligne
+est corrigée au sens de SA vérification (`etatDeVerification`, la même qui
+écrit « 1 ligne corrigée, à revoir » sur sa page) : rejetée, puis justifiée
+autrement par le patron. Elle est nouvelle quand cette justification date
+d'après le repère du passage (`nouveautesDuClient`, `DossierVerifie`). Une
+ligne dont la pièce est partie (`justifieLe` à `null`) reste à revoir dans sa
+vérification, mais rien ne dit quand elle a bougé : elle n'est pas annoncée.
+La rangée mène à la vérification du dossier.
+
+**Pourquoi `lignes-verifiees.ts`.** Les accès de la comptable doivent lire
+les lignes comme sa vérification les lit, et la vérification dépend déjà des
+accès (`ouvrirLeDossierDuCabinet`). Plutôt que deux modules qui s'importent
+l'un l'autre, la lecture descend dans son propre module (`lignesVerifiees`,
+`avecVerification`, `lignesDuDossierRange`, `verdictsDuDossier`), que les deux
+importent. Seuls les dossiers qui portent un rejet se relisent
+(`dossiersAvecUnRejet`) : ce sont les seuls où une ligne peut être corrigée.

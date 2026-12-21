@@ -6,6 +6,7 @@ import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
 import { nombreAccorde } from "./accord";
+import { estUnIdentifiant } from "./identifiant";
 
 /**
  * POUR MON COMPTABLE — les règles pures du dossier : quelle pièce justifie
@@ -851,6 +852,17 @@ export function etatDeVerification(
   const meme = (verdict.ligneJustifieeLe?.getTime() ?? null) === (ligneJustifieeLe?.getTime() ?? null);
   if (!meme) return verdict.verdict === "rejete" ? { etat: "corrigee", note: verdict.note } : { etat: "a_verifier" };
   return verdict.verdict === "valide" ? { etat: "valide" } : { etat: "rejete", note: verdict.note, avaitValide: verdict.avaitValide };
+}
+
+/**
+ * Un verdict venu du navigateur, relu avant d'ouvrir aucune porte : le choix
+ * doit en être un, la ligne doit avoir la forme d'un identifiant. Le reste
+ * (la ligne est-elle DANS le dossier) se décide derrière la porte.
+ */
+export function refusDuVerdict(verdict: unknown, ligneId: unknown): string | null {
+  if (verdict !== null && verdict !== "valide" && verdict !== "rejete") return "Ce choix n'est pas lisible.";
+  if (typeof ligneId !== "string" || !estUnIdentifiant(ligneId)) return "Cette ligne n'est pas dans le dossier.";
+  return null;
 }
 
 /** La raison d'un rejet, propre : rien d'écrit reste rien, jamais une chaîne vide. */

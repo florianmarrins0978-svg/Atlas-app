@@ -4,11 +4,12 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
 import Icone from "@/components/atlas/IconeTrait";
 import { colors, font } from "@/lib/design-tokens";
-import { estUneRangee, periodeDuDossier, rangsDuDossierEnCours, RANGEES_EN_COURS, situationDeLaRangee, situationDuDossierEnCours } from "@/lib/acces-comptable";
+import { DOSSIER_EN_COURS, estUneRangee, periodeDuDossier, rangsDuDossierEnCours, RANGEES_EN_COURS, situationDeLaRangee, situationDuDossierEnCours } from "@/lib/acces-comptable";
 import { comptableDeLaSession, dossierEnCoursDuClient } from "@/server/repositories/acces-comptables";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import SeDeconnecter from "../../SeDeconnecter";
+import RangsDuCabinet from "../RangsDuCabinet";
 
 export const dynamic = "force-dynamic";
 
@@ -26,9 +27,9 @@ export const metadata = { title: "Dossier en cours", robots: { index: false, fol
  * comptent ; avec, ce qu'une rangée porte. Chaque page se relit à l'ouverture
  * (`force-dynamic`) : ce que le patron ajoute, elle le voit en revenant.
  *
- * Un rang qui a sa pièce l'ouvre à côté (`ouvre`, la règle que la route
- * relit) : la photo du ticket, la facture reçue, le PDF de la vente. Un rang
- * sans pièce reste une ligne qui ne promet rien.
+ * Un rang qui a sa pièce l'ouvre à côté (`RangsDuCabinet`, et `ouvre`, la
+ * règle que la route relit) : la photo du ticket, la facture reçue, le PDF de
+ * la vente. Un rang sans pièce reste une ligne qui ne promet rien.
  */
 export default async function PageDossierEnCours({
   params,
@@ -82,33 +83,7 @@ export default async function PageDossierEnCours({
               {situationDeLaRangee(rangee, liste)}
             </li>
           )}
-          {liste.map((r, i) => {
-            const contenu = (
-              <>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] leading-[1.3]">{r.nom}</span>
-                  <span className="mt-0.5 block text-[14px]" style={{ color: r.sansPiece ? colors.carteAmbreTexte : colors.inkSoft }}>
-                    {r.situation}
-                  </span>
-                </span>
-                <span className="flex-none whitespace-nowrap text-[15px] tabular-nums" style={{ color: colors.ink }}>
-                  {r.montant}
-                </span>
-              </>
-            );
-            const forme = "flex min-h-[64px] items-center gap-3 py-2.5";
-            return (
-              <li key={r.cle} style={i ? { borderTop: `1px solid ${colors.line}` } : undefined} data-atlas="rang">
-                {r.ouvre ? (
-                  <a href={`/comptable/clients/${acces}/en-cours/piece/${encodeURIComponent(r.ouvre)}`} target="_blank" rel="noopener" className={forme} data-atlas="ouvrir-piece">
-                    {contenu}
-                  </a>
-                ) : (
-                  <div className={forme}>{contenu}</div>
-                )}
-              </li>
-            );
-          })}
+          <RangsDuCabinet acces={acces} rangs={liste.map((r) => ({ ...r, dossier: DOSSIER_EN_COURS }))} />
         </ul>
       </Cadre>
     );

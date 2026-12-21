@@ -147,7 +147,7 @@ async function main() {
   await test("le patron lit le rejet dans Mes dossiers, avec sa raison", async () => {
     const [v] = await verificationsDesDossiers(ctx);
     assert.equal(v.dossierId, dossierId);
-    assert.equal(v.envoye, true);
+    assert.equal(v.suivie, true);
     assert.equal(v.verifiees, 1);
     assert.equal(v.total, 3, "deux lignes et le ticket ESSO");
     assert.equal(v.rejets.length, 1);

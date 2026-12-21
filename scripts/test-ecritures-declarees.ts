@@ -80,6 +80,9 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
   "src/app/comptable/[jeton]/actions.ts": {
     signerAttestationAction: "La feuille joue sa confirmation, puis le dossier se relit quand elle s'achève (`signee`, Verification.tsx) : relu avant, il la couperait.",
   },
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts": {
+    signerAttestationAuCabinetAction: "La même feuille que par le lien (`signerAttestationAction`) : elle joue sa confirmation, puis le dossier se relit quand elle s'achève.",
+  },
   "src/app/comptable/connexion/actions.ts": {
     recevoirUnCodeComptableAction: CODE,
     entrerComptableAction: COOKIE,

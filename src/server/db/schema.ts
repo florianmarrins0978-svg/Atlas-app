@@ -5496,6 +5496,9 @@ export const accesComptables = pgTable(
     inviteLe: timestamp("invite_le", { withTimezone: true }).notNull().defaultNow(),
     retireLe: timestamp("retire_le", { withTimezone: true }),
     retirePar: uuid("retire_par").references(() => users.id, { onDelete: "set null" }),
+    /** Son dernier passage chez ce client, et la fin de la séance d'avant (migration 0251, `passage-du-comptable.ts`). */
+    dernierPassage: timestamp("dernier_passage", { withTimezone: true }),
+    passagePrecedent: timestamp("passage_precedent", { withTimezone: true }),
   },
   (t) => [unique("acces_comptables_id_entreprise_uk").on(t.id, t.entrepriseId)]
 );

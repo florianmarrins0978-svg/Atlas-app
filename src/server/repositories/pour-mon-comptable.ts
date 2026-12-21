@@ -560,7 +560,7 @@ function codeDeLErreur(err: unknown): string | undefined {
 
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
-const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
+export const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
 
 /**
  * `ligneFigee`, lue en base, là où passe chaque geste sur une ligne : le

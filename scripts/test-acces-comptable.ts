@@ -22,7 +22,10 @@ import {
   dossiersDeLExercice,
   exerciceChoisi,
   pieceDuRang,
+  piecesTrouvees,
+  piecesTrouveesEnMots,
   type LigneEnCours,
+  adresseDuDossierArrete,
 } from "../src/lib/acces-comptable";
 import { motDeLaPiece, titreDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
@@ -338,6 +341,78 @@ test("l'exercice choisi vient de l'adresse s'il est le sien, sinon c'est le plus
   assert.equal(exerciceChoisi("2019", [2026, 2025]), 2026);
   assert.equal(exerciceChoisi("2025x", [2026, 2025]), 2026);
   assert.equal(exerciceChoisi("2025", []), null);
+});
+
+// La revue du 20 décembre 2026 : « Fermer », depuis la vérification d'un
+// dossier de l'exercice passé, ramenait à l'exercice du jour, où sa carte
+// n'est pas : elle tombait en haut d'un autre exercice.
+test("un dossier arrêté s'ouvre dans SON exercice, sur sa carte", () => {
+  assert.equal(adresseDuDossierArrete("acc", { id: "d1", au: "2025-12-31" }, 12), "/comptable/clients/acc?exercice=2025#dossier-d1");
+  assert.equal(adresseDuDossierArrete("acc", { id: "d2", au: "2026-03-31" }, 3), "/comptable/clients/acc?exercice=2026#dossier-d2");
+  assert.equal(adresseDuDossierArrete("acc", { id: "d3", au: "2026-04-30" }, 3), "/comptable/clients/acc?exercice=2027#dossier-d3");
+});
+
+// ─── Chercher une pièce sur l'exercice (lot B) ───────────────────────────────
+// Sa planche du 8 décembre : « un numéro de facture, un nom, un montant
+// (« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche
+// une pièce. »
+
+const DE_L_EXERCICE = (() => {
+  const r = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "l-leroy", jour: "2026-11-14", libelle: "CB LEROY MERLIN", montant: "48.11", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN", facture: false }, piece: true }),
+      ligne({ id: "l-pointp", jour: "2026-12-05", libelle: "CB 0412 MANTES", montant: "1250.00", justification: "facture", factureRecue: { societe: "POINT P" } }),
+      ligne({ id: "l-gros", jour: "2026-10-02", libelle: "VIR ÉLAGAGE", sens: "entree", montant: "12500.00" }),
+      ligne({ id: "l-petit", jour: "2026-09-20", libelle: "CB PEAGE", montant: "125.00" }),
+    ],
+    ventes: [vente({ numero: "2026-0012", date: "2026-12-01", client: "Mme Durand", ttc: 125040 })],
+    ventesDAvant: [],
+  });
+  return [...r.ventes, ...r.banque];
+})();
+const noms = (saisie: string) => piecesTrouvees(DE_L_EXERCICE, saisie).map((p) => p.nom);
+
+test("« 1250 » trouve 1 250,00 €, et ni 12 500 € ni 125 €", () => {
+  assert.deepEqual(noms("1250"), ["CB 0412 MANTES", "Facture n\u00b0\u00a02026-0012"]);
+  assert.deepEqual(noms("1 250,00 €"), ["CB 0412 MANTES"]);
+  assert.deepEqual(noms("1250.0"), ["CB 0412 MANTES"]);
+  assert.deepEqual(noms("1250,4"), ["Facture n\u00b0\u00a02026-0012"]);
+  // La revue du 20 décembre 2026 : le point des milliers, comme partout où il tape un chiffre (`chiffre-saisi.ts`).
+  assert.deepEqual(noms("1.250,00"), ["CB 0412 MANTES"]);
+  assert.deepEqual(noms("1\u202f250,4 \u20ac"), ["Facture n\u00b0\u00a02026-0012"]);
+});
+
+test("un montant se cherche sans son signe, une dépense comme une rentrée", () => {
+  assert.deepEqual(noms("48,11"), ["CB LEROY MERLIN"]);
+  assert.deepEqual(noms("\u221248,1"), ["CB LEROY MERLIN"]);
+  assert.deepEqual(noms("12500"), ["VIR ÉLAGAGE"]);
+});
+
+test("un numéro de facture se trouve en entier ou par sa fin", () => {
+  assert.deepEqual(noms("2026-0012"), ["Facture n\u00b0\u00a02026-0012"]);
+  assert.deepEqual(noms("0012"), ["Facture n\u00b0\u00a02026-0012"]);
+});
+
+test("un nom se trouve dans la ligne ou dans sa pièce, sans accents ni capitales", () => {
+  assert.deepEqual(noms("leroy"), ["CB LEROY MERLIN"]);
+  assert.deepEqual(noms("  Élagage "), ["VIR ÉLAGAGE"]);
+  // Le libellé de la banque ne dit pas Point P : sa pièce, si.
+  assert.deepEqual(noms("point p"), ["CB 0412 MANTES"]);
+  assert.deepEqual(noms("durand"), ["Facture n\u00b0\u00a02026-0012"]);
+  assert.deepEqual(noms("plombier"), []);
+});
+
+test("les plus récentes d'abord, et rien tant qu'elle n'a rien écrit", () => {
+  assert.deepEqual(noms("cb"), ["CB 0412 MANTES", "CB LEROY MERLIN", "CB PEAGE"]);
+  assert.deepEqual(noms(""), []);
+  assert.deepEqual(noms("   "), []);
+});
+
+test("le titre compte ce qu'elle a trouvé, et dit quand il en montre moins", () => {
+  assert.equal(piecesTrouveesEnMots(0), "Rien sur cet exercice");
+  assert.equal(piecesTrouveesEnMots(1), "1 pièce trouvée");
+  assert.equal(piecesTrouveesEnMots(30), "30 pièces trouvées");
+  assert.equal(piecesTrouveesEnMots(48), "48 pièces trouvées, les 30 plus récentes");
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

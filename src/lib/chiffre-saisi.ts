@@ -52,8 +52,13 @@ export function decimalesTapees(valeur: string | number | null | undefined): num
   return virgule === -1 ? 0 : ecrit.length - virgule - 1;
 }
 
-/** Le nombre tapé, débarrassé de ce qui l'entoure et de ses milliers, le point pour virgule ; `null` s'il ne se lit pas. */
-function nombreEcrit(valeur: string | number | null | undefined): string | null {
+/**
+ * Le nombre tapé, débarrassé de ce qui l'entoure et de ses milliers, le point
+ * pour virgule, ses chiffres tels qu'il les a tapés (« 1250.0 » garde son
+ * zéro) ; `null` s'il ne se lit pas. La recherche de la comptable s'en sert :
+ * « 1250,0 » y veut dire « les centimes commencent par 0 ».
+ */
+export function nombreEcrit(valeur: string | number | null | undefined): string | null {
   const nombre = String(valeur ?? "").trim().replace(UNITES_AUTOUR, "$1");
   const sansEspaces = MILLIERS_ESPACES.test(nombre) ? nombre.replace(/\s/g, "") : nombre;
   const sansPoints = MILLIERS_POINTS.test(sansEspaces) ? sansEspaces.replace(/\./g, "") : sansEspaces;

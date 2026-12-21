@@ -5,7 +5,7 @@ import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { montantSigne } from "@/lib/attestation-comptable";
 import { jourEtMoisEnChiffres } from "@/lib/jour";
 import { lignesAReprendre } from "@/lib/retour-comptable";
-import { renvoyerAction } from "./actions";
+import { renvoyerParLaPorte, type PorteDeLaVerification } from "./porte";
 import Icone from "@/components/atlas/IconeTrait";
 import { garderLEmail, signataireGarde } from "./appareil";
 
@@ -17,6 +17,9 @@ import { garderLEmail, signataireGarde } from "./appareil";
  * Les lignes renvoyées sont ses rejets, relus tels quels ; il n'y ajoute qu'un
  * mot et son adresse. **Le même lien le ramène ici** : ce que le patron
  * corrige repasse sur sa page, rien ne se renvoie dans l'autre sens.
+ *
+ * Depuis son espace (15 décembre 2026), son adresse est celle de sa session :
+ * le champ disparaît, et rien ne se garde sur l'appareil.
  */
 
 export type LigneRenvoyee = { id: string; jour: string; libelle: string; montant: string; sens: "entree" | "sortie"; note: string | null };
@@ -24,12 +27,12 @@ export type LigneRenvoyee = { id: string; jour: string; libelle: string; montant
 const plein = "inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[17px] font-semibold disabled:opacity-50";
 
 export default function Renvoi({
-  jeton,
+  porte,
   entreprise,
   lignes,
   fermer,
 }: {
-  jeton: string;
+  porte: PorteDeLaVerification;
   entreprise: string;
   lignes: LigneRenvoyee[];
   fermer: () => void;
@@ -37,7 +40,7 @@ export default function Renvoi({
   const [fait, setFait] = useState(false);
   const [mot, setMot] = useState("");
   // Monté après un appui, jamais au premier rendu du serveur : lire l'appareil ici ne fait pas diverger l'hydratation.
-  const [email, setEmail] = useState(() => signataireGarde()?.email ?? "");
+  const [email, setEmail] = useState(() => (porte.par === "cabinet" ? porte.email : signataireGarde()?.email ?? ""));
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const idMot = useId();
@@ -47,12 +50,12 @@ export default function Renvoi({
   function renvoyer() {
     setRefus(null);
     demarrer(async () => {
-      const r = await renvoyerAction(jeton, { message: mot, email });
+      const r = await renvoyerParLaPorte(porte, mot, email);
       if (!r.ok) {
         setRefus(r.raison);
         return;
       }
-      garderLEmail(email.trim());
+      if (porte.par === "lien") garderLEmail(email.trim());
       setFait(true);
     });
   }
@@ -84,7 +87,7 @@ export default function Renvoi({
                 Renvoyer à corriger
               </h2>
               <p className="mt-2 text-[14.5px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-                {entreprise} reprend ces lignes. Le même lien vous ramène ici.
+                {entreprise} reprend ces lignes.{porte.par === "lien" ? " Le même lien vous ramène ici." : ""}
               </p>
               <ul className="mt-3 flex flex-col gap-2" data-atlas="lignes-renvoyees">
                 {lignes.map((l) => (
@@ -112,16 +115,20 @@ export default function Renvoi({
                 </span>
                 <textarea id={idMot} value={mot} rows={3} maxLength={1000} placeholder="Facultatif" onChange={(e) => setMot(e.target.value)} className="block min-h-[84px] w-full resize-none rounded-[6px] px-[15px] py-3.5 text-[16px] outline-none" style={champ} data-atlas="mot-du-comptable" />
               </label>
-              <label htmlFor={idEmail} className="mt-4 block">
-                <span className="mb-[7px] block text-[14.5px] font-semibold" style={{ color: colors.inkSoft }}>
-                  Votre e-mail
-                </span>
-                <input id={idEmail} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={idAide} className="block min-h-[52px] w-full rounded-[6px] px-[15px] text-[16px] outline-none" style={champ} />
-              </label>
-              {/* Hors de l'étiquette : dedans, elle s'ajoutait au nom du champ lu à voix haute. */}
-              <p id={idAide} className="mt-1.5 text-[13.5px]" style={{ color: colors.inkSoft }}>
-                Pour recevoir un mot quand c’est corrigé.
-              </p>
+              {porte.par === "lien" && (
+                <>
+                  <label htmlFor={idEmail} className="mt-4 block">
+                    <span className="mb-[7px] block text-[14.5px] font-semibold" style={{ color: colors.inkSoft }}>
+                      Votre e-mail
+                    </span>
+                    <input id={idEmail} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={idAide} className="block min-h-[52px] w-full rounded-[6px] px-[15px] text-[16px] outline-none" style={champ} />
+                  </label>
+                  {/* Hors de l'étiquette : dedans, elle s'ajoutait au nom du champ lu à voix haute. */}
+                  <p id={idAide} className="mt-1.5 text-[13.5px]" style={{ color: colors.inkSoft }}>
+                    Pour recevoir un mot quand c’est corrigé.
+                  </p>
+                </>
+              )}
             </>
           )}
           {refus && (

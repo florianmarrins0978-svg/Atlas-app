@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ArchiveTropVolumineuseError, crc32, ecrireArchiveZip, type EntreeArchive } from "../src/lib/archive-zip";
+import { ArchiveTropVolumineuseError, crc32, ecrireArchiveZip, entreeDesAbsents, fluxDeLArchive, type EntreeArchive } from "../src/lib/archive-zip";
 
 // Un format écrit à la main ne se prouve pas en se relisant.
 //
@@ -169,6 +169,35 @@ async function main() {
     assert.deepEqual(lues, ["a"], "la seconde entrée a été lue trop tôt");
     for await (const _ of flux) void _;
     assert.deepEqual(lues, ["a", "b"]);
+  });
+
+  await cas("le flux d'une route rend l'archive entière, et s'arrête de lire quand on l'interrompt", async () => {
+    // Trois routes recopiaient cette enveloppe (la revue du 20 décembre 2026) :
+    // elle vit ici, une fois.
+    const lues: string[] = [];
+    async function* source(): AsyncGenerator<EntreeArchive> {
+      lues.push("a");
+      yield { nom: "a.txt", contenu: Buffer.from("a") };
+      lues.push("b");
+      yield { nom: "b.txt", contenu: Buffer.from("b") };
+    }
+    const entiere = Buffer.from(await new Response(fluxDeLArchive(source(), LE_5_AOUT)).arrayBuffer());
+    assert.ok(entiere.equals(await construire([{ nom: "a.txt", contenu: Buffer.from("a") }, { nom: "b.txt", contenu: Buffer.from("b") }])));
+    lues.length = 0;
+    const lecteur = fluxDeLArchive(source(), LE_5_AOUT).getReader();
+    await lecteur.read();
+    await lecteur.cancel();
+    assert.deepEqual(lues, ["a"], "un téléchargement interrompu continuait de lire les pièces");
+  });
+
+  await cas("« A lire.txt » nomme ce qui manque, et n'existe pas quand rien ne manque", async () => {
+    assert.equal(entreeDesAbsents("sont au dossier", []), null);
+    const lire = entreeDesAbsents("sont au dossier", ["Ventes/F-1.pdf", "Banque/2026-12-01.jpg"]);
+    assert.equal(lire?.nom, "A lire.txt");
+    assert.equal(
+      new TextDecoder().decode(lire?.contenu),
+      "Ces pièces sont au dossier, mais leur fichier n'a pas été retrouvé.\nAucune n'a été refaite à la place de l'original.\n\nVentes/F-1.pdf\nBanque/2026-12-01.jpg\n"
+    );
   });
 
   await cas("un fichier de plus de 4 Gio est refusé, pas tronqué", async () => {

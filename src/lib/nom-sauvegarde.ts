@@ -30,15 +30,21 @@ export function nomFichierSauvegarde(nomEntreprise: string, quand: Date): string
 /**
  * Nom de fichier lisible, et sûr partout — un accent ou une apostrophe dans le
  * nom de la société suffirait à faire arriver l'archive sous un nom illisible.
+ * Vide quand le texte n'a ni lettre ni chiffre : à l'appelant de dire quoi
+ * mettre. Les pièces du .zip du comptable se nomment par lui
+ * (« ticket-2026-11-03-leroy-merlin.jpg », `zip-du-dossier.ts`).
  */
+export function enTirets(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .toLowerCase()
+    .slice(0, 40)
+    // Coupé à quarante, il finirait parfois sur un tiret : « leroy-.jpg ».
+    .replace(/^-+|-+$/g, "");
+}
+
 function partieDeNom(texte: string): string {
-  return (
-    texte
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/[^A-Za-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .toLowerCase()
-      .slice(0, 40) || "entreprise"
-  );
+  return enTirets(texte) || "entreprise";
 }
