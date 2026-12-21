@@ -62,7 +62,6 @@
 <p>Le 19 décembre 2026. <code>ARCHITECTURE.md</code> §731. Lot parti de <code>a0adb30ee</code>, sur la branche <code>claude/upbeat-allen-64a5tk</code>, qui porte aussi le lot du prix négatif (<code>docs/lot-prix-negatif-autres-ecrans.md</code>) : une seule batterie pour les deux, à sa demande.</p>
 <p>Le lot a été rouvert le même jour, avant la batterie, par sa consigne « Corrige les défauts avant de lance des batterie », devenue une règle (<code>CLAUDE.md</code> §5) : ce que le lot, sa revue et ses recherches ont trouvé ensuite est corrigé ici, le même défaut ailleurs compris (le tableau, à partir de la ligne « sa consigne »). La réouverture part de <code>eb2d1159a</code>, le premier commit du lot ; son récit : <code>ARCHITECTURE.md</code> §731, point 5.</p>
 <h2 id="ce-qui-a-été-fait-point-par-point">Ce qui a été fait, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -326,7 +325,6 @@
 <li>La seconde batterie entière, après la correction de l'écran Prix et ses décisions : lui, son « oui » ; le 20 décembre, il a dit « Ne lance pas de batterie » (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage au niveau 3). Rien de ce lot n'est donc sur <code>main</code>.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>Mets le crayon aussi pour remplir la facture. Et fais-moi les petits défauts relevés. Tu me les fais maintenant. Tu me corriges tout ça. Pas de rustine, pas de doublon. Tu vérifies bien tout. C'est rien cassé ailleurs. Et une fois que tout ça, ça sera fait, on jouera une seule batterie pour l'ensemble.</blockquote>
 <p>Puis, avant la batterie :</p>
 <blockquote>Corrige les défauts avant de lance des batterie</blockquote>
@@ -336,7 +334,6 @@
 <p>Puis, aux trois autres (le prix d'une fourchette, la semaine et la quinzaine, les suites qui laissent des salariés) :</p>
 <blockquote>Compte deux jours Une semaine c 5 jours et 15 jour ( 2 semaines ) c'est 10 jours Mais si il dit 10 jours de travail c'est 10 jours 4 corrigé maintenant Ne lance pas de batterie</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -635,7 +632,6 @@
 <p>``<code>bash git diff --name-only 0fa1a17ab -- src &gt; modifies.lst python3 - modifies.lst &lt;&lt;'EOF' import os, re, subprocess, sys fs = [f for f in subprocess.check_output(["git", "ls-files", "src", "scripts"], text=True).split() if re.search(r"\.(ts|tsx|mts|mjs)$", f)] ens = set(fs); inv = {} def res(de, spec): if spec.startswith("@/"): base = "src/" + spec[2:] elif spec.startswith("."): base = os.path.normpath(os.path.join(os.path.dirname(de), spec)) else: return None return next((c for c in [base, base + ".ts", base + ".tsx", base + ".mts", base + ".mjs", base + "/index.ts", base + "/index.tsx"] if c in ens), None) for f in fs: for m in re.finditer(r'''(?:from|import|require)\s<em>\(?\s</em><a href="[^"']+" target="_blank" rel="noopener">"'</a>["']''', open(f, encoding="utf8").read()): r = res(f, m.group(1)) if r: inv.setdefault(r, set()).add(f) vus, pile = set(), [l.strip() for l in open(sys.argv[1]) if l.strip() in ens] while pile: for y in inv.get(pile.pop(), ()): if y not in vus: vus.add(y); pile.append(y) print(len([v for v in vus if v.startswith("scripts/test-")])) EOF </code>``</p>
 <p>Les 48 jouées à part après la revue de la réouverture, une par comportement changé : <code>suivi-devis</code> puis <code>travaux-a-faire</code> (la suite rouge de la passe d'avant, rejouée derrière celle qui lui laisse son devis), <code>travaux-a-la-main</code>, <code>contrat-quitte</code> (le jour du contrat) ; les terminés et la facture (<code>onglets-termines</code>, <code>planning-vers-facture</code>, <code>avoir-et-non-payee</code>, <code>petits-defauts</code>) ; le comptable (<code>verification-comptable</code>, <code>acces-comptable</code>, <code>retour-comptable</code>, <code>attestation-comptable</code>, <code>numeros-du-comptable</code>, <code>dossiers-comptables</code>, <code>pour-mon-comptable</code>) ; les véhicules (<code>vehicule-date-reinitialisee</code>, <code>rappel-vehicule-vu</code>) ; le planning et les dates (<code>planning</code>, <code>planning-memoire</code>, <code>deux-dates-calendrier</code>, <code>ligne-planning</code>, <code>jours-dans-equipe</code>, <code>supprimer-du-planning</code>, <code>mon-annee</code>, <code>poser-une-date</code>, <code>choisir-la-date</code>, <code>pages-publiques-sans-navigation</code>) ; l'abonnement (<code>essai</code>, <code>credits-ia</code>, <code>garde-des-pages</code>) ; la dictée (<code>devis-depuis-dictee</code>, <code>informations</code>, <code>anneau-dictee</code>) ; l'envoi au client (<code>devis-client</code>, <code>date-lointaine</code>, <code>note-du-devis</code>, <code>poser-a-sa-place</code>, <code>envoi-client</code>, <code>client-page-vieillie</code>) ; le reste des écrans de dates (<code>dossiers-arrosage</code>, <code>arrosage</code>, <code>mes-donnees</code>, <code>fiche-client</code>, <code>retour-fiche-client</code>, <code>fiche-chantier</code>, <code>fiche-securite</code>, <code>periodicite-tva</code>, <code>tva-calculette</code>). Toutes avec le suffixe <code>-e2e</code>.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -956,7 +952,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-chiffres-des-contrôles">Les chiffres des contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Rouge d'abord</strong>, sur le code d'avant (<code>a0adb30ee</code>, un arbre de travail à part) : <code>test-petits-defauts-e2e</code> 7 rouges sur 7 ; <code>test-case-du-prix-e2e</code> rouge (aucune phrase « négatif ») ; <code>test-feuille-main-oeuvre-e2e</code> rouge (« 5 heures × 60 €, plus 35 % » au lieu de la phrase) ; <code>test-petits-defauts-db</code> 5 rouges (le taux 1000 lève une erreur numérique, le -50 passe) ; les quatre suites unitaires, un rouge chacune ; <code>test-chiffre-saisi</code>, adapté, rouge sur l'ancien <code>normaliser</code> (« 12/03 » lu 0).</li>
 <li><strong>Rouge d'abord, pour la revue</strong> : <code>test-case-du-prix</code> 2 rouges (« 1.200 » accepté, la croix proposée à l'assistant) ; <code>test-contrat-signe-pdf</code> 1 rouge (« Facturation : 1 mensualités ») ; <code>test-feuille-main-oeuvre</code> 1 rouge (0,001 heure rendait 0) ; <code>test-main-oeuvre-partenaire-db</code> 1 rouge (la ligne <code>"quantite":"0"</code> acceptée) ; <code>test-mo-dictee-partenaire-e2e</code> 1 rouge, joué sur le serveur bâti avant la correction (« Continuer » allumé après le refus).</li>
@@ -984,7 +979,6 @@
 <li><strong>Ses décisions 2, 3 et 4, puis leur revue</strong> : - rouge d'abord : <code>test-creneaux</code> (les semaines, les fourchettes « deux ou trois jours » et « entre 10 et 15 jours », la quinzaine, <code>dureeDite</code>), <code>test-lecture-dictee</code> (« entre 10 et 15 jours », « deux ou trois jours », « une quinzaine de jours »), <code>test-ia-03-propositions</code> (« 15 jours » tapé dans le brouillon s'enregistrait 15 jours), chacun vu rouge avant sa correction, vert après ; <code>test-ia-03-propositions</code> 10/10 ; - sans navigateur, les 74 suites qui lisent la durée ou la dictée (« Les inventaires ») : <code>ok=74 ko=0</code> ; - au navigateur, première passe, 71 suites des écrans qui dépendent des salariés et de la durée : <code>34/35</code> et <code>36/36 suites réussies</code>. La rouge, <code>test-fiche-securite-e2e</code>, attendait vingt secondes la ligne « Huit jours » ; - seconde passe, après la revue (73 suites, <code>test-informations-e2e</code> et <code>test-brouillon-e2e</code> ajoutées) : la fiche seule <code>1/1</code>, derrière <code>test-equipes-par-jour-e2e</code> <code>1/2</code> (le défaut, reproduit) ; les deux groupes <code>36/37</code> (la fiche, même cause) et <code>36/36 suites réussies</code>. Après chaque groupe, la démonstration compte 1 équipe, 0 salarié, 0 ligne de salarié (<code>equipes=1 salaries=0 lignes=0</code>) ; - la fiche de sécurité, après l'aide : un premier essai tout rouge, par mon script de passe qui ne chargeait pas l'environnement de l'atelier (le serveur sans <code>AUTH_SECRET</code>, lu dans son journal), rejoué avec lui. Puis <code>2/4</code> : « Huit jours » arrivait bien à aujourd'hui, et la fiche du jour portait ses six jours (six fiches de sécurité, six « Travaux à faire » où les suites en attendaient un) ; les six suites du retrait <code>6/6</code>. Après la forme du bloc (<code>pose</code>) : <code>equipes-par-jour</code>, <code>fiche-securite</code>, <code>travaux-a-faire</code>, <code>travaux-a-la-main</code> <code>4/4</code> ; <code>planning</code> et <code>poser-une-date</code> <code>2/2</code> ; la fiche seule <code>1/1</code> ; la paire <code>2/2</code>, son second vert ; à chaque fois <code>equipes=1 salaries=0 lignes=0</code> ; - <code>test-travaux-a-la-main-e2e</code>, derrière <code>test-equipes-par-jour-e2e</code>, rejouée pour son second vert : <code>2/2</code> ; - <code>npx tsc --noEmit</code> 0 erreur après la durée, après l'effectif, après l'aide, après la forme du bloc ; - les gardes, après la dernière correction : le lint des 351 fichiers du lot, 0 erreur, 11 avertissements, tous antérieurs au lot (le seul dans un fichier touché, <code>Page</code> importé sans servir dans <code>test-bloquer-sans-devis-e2e.ts:3</code>, l'est déjà au point de départ `<code>git merge-base HEAD origin/main</code><code>, laissé hors périmètre) ; </code>test-pas-de-doublon<code> (« Aucun doublon neuf »), </code>test-pas-de-pansement<code>, </code>test-pas-de-code-mort<code>, </code>test-couches<code>, </code>test-aucun-tiret<code>, </code>node scripts/verifier-memoire.mjs<code> (8 fichiers), </code>test-todo-sans-titre-menteur<code> : verts ; - sa réponse sur « huit jours » (huit jours de travail) : le cas neuf de </code>test-creneaux<code>, rouge sur une lecture faussée qui en faisait une semaine, vert sur le code ; </code>test-creneaux<code> et </code>test-lecture-dictee<code> (25 cas) verts ; </code>npx tsc --noEmit<code> 0 erreur ; le lint des deux fichiers, 0 ; </code>test-todo-sans-titre-menteur<code>, </code>test-aucun-tiret<code>, </code>test-pas-de-pansement<code>, </code>verifier-memoire` verts ; - aucune batterie : sa consigne du 20 décembre, « Ne lance pas de batterie ».</li>
 </ul>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ouverts sur le serveur bâti (<code>next start</code>, base <code>atlas_test</code>), au format d'un téléphone (390 × 844), et chaque image regardée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran et geste</th>
@@ -1174,7 +1168,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un second agent, en lecture seule, sur le lot avant cette section. Quinze trouvailles, chacune relue dans le code ; treize corrigées (cinq avec un test vu rouge d'abord), deux écartées avec leur raison.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -1498,7 +1491,6 @@
 </tbody></table></div>
 <p>Et la session, en jouant la première passe : <code>test-fiche-securite-e2e</code> rouge. La suite prend le dernier chantier créé et ne déplace que sa date (`<code>UPDATE chantiers SET date_planifiee</code><code>), quand ses créneaux posés priment (</code>creneauxPoses<code>, </code>disponibilites.ts<code>). Dans cette passe, le dernier créé était « Huit jours » de </code>test-equipes-par-jour-e2e<code>, posé avec ses créneaux deux mois plus loin. Reproduite dans la seconde passe (seule, puis derrière </code>equipes-par-jour<code>), puis corrigée à la racine par </code>daterLeChantier` (« Ce qui a été fait »).</p>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 55 (la première : 15, dont 13 corrigées et 2 écartées avec leur raison, toutes deux corrigées à la réouverture ; celle de la réouverture : 13, toutes corrigées ; celle de la décision « 1ᵉʳ » : 16, quinze corrigées et les écrans regardés ; celle de ses décisions 2, 3 et 4 : 11, neuf corrigées, les deux suites jouées, « huit jours » posé à lui puis tranché par lui)</li>
 <li>trouvé par le patron après livraison : 0</li>

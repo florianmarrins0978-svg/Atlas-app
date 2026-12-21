@@ -60,7 +60,6 @@
 <h1 id="fournisseurs-et-partenaires--ce-qui-est-codé-19-octobre-2026">Fournisseurs et partenaires : ce qui est codé (19 octobre 2026)</h1>
 <p>La planche validée : https://claude.ai/artifact/HfsXhoFq4iLtS8FMyrvJqt. Branche <code>claude/reglages-fournisseurs-partenaires</code>, <strong>pas encore sur <code>main</code></strong>.</p>
 <h2 id="ses-règles-une-par-une">Ses règles, une par une</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sa règle</th>
 <th>Verdict</th>
@@ -123,17 +122,14 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>« Je dicte » n'est pas dans les réglages.</strong> Sur la planche, c'était la démonstration du devis. Dans l'application, c'est le devis qu'il dicte déjà.</li>
 <li><strong>Aqua Plus et France Bonhomme ne sont pas créés d'office</strong> : l'application sert tous les artisans. Il les ajoute en une ligne.</li>
 <li><strong>Le matériel dicté part TOUJOURS au devis</strong> (ta réponse du 19 octobre) : « 3 sacs de ciment », sans aucun prix, s'écrit avec sa quantité et « à chiffrer » à côté, comme le travail. Éprouvé par <code>test-devis-prix-achat-db</code> et les deux suites navigateur de la dictée.</li>
 </ul>
 <h2 id="ce-que-la-suite-rouge-a-corrigé">Ce que la suite rouge a corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>« 3 sacs de ciment » ne retrouvait son tarif « Sac de ciment » qu'à la lettre, alors que l'achat se retrouvait par les mots : <strong>l'achat passait devant sa vente</strong>, à l'envers de sa règle. Les deux suivent désormais la même règle.</p>
 <h2 id="ce-qui-est-éprouvé">Ce qui est éprouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -169,7 +165,6 @@
 </tbody></table></div>
 <p><strong>Pas vérifiable ICI</strong> : la lecture IA d'un vrai devis (aucune clé sur ce poste). À jouer sur ton espace avec un devis Aqua Plus en photo puis en PDF.</p>
 <h2 id="ce-qui-reste">Ce qui reste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>La batterie entière : <code>npm run verifier:avant-livraison</code> (niveau 3, migration et argent).</li>
 <li>Puis <code>main</code>, avec ton accord.</li>

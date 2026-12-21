@@ -61,7 +61,6 @@
 <p><strong>8 septembre 2026.</strong> Document de retour : un verdict par point, ce qui a été fait autrement, ce qui a été refusé, les chiffres, et ce qui reste.</p>
 <hr>
 <h2 id="en-cinq-lignes">En cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>Quand l'IBAN change, les factures <strong>déjà envoyées et non réglées</strong> gardent l'ancien — et le client risque de virer sur un compte fermé.</li>
 <li>Atlas ne les réécrit pas : il <strong>prévient</strong>, et écrit le message.</li>
@@ -71,7 +70,6 @@
 </ol>
 <hr>
 <h2 id="1-ce-quil-a-demandé-et-ce-qui-a-été-livré">1. Ce qu'il a demandé, et ce qui a été livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sa demande</th>
 <th>Verdict</th>
@@ -118,13 +116,11 @@
 </tbody></table></div>
 <hr>
 <h2 id="2-ce-que-sa-question-a-corrigé">2. CE QUE SA QUESTION A CORRIGÉ</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><em>« Si on choisit la B et que je décide de les relancer plus tard, où je dois aller pour retrouver l'écran B ? »</em></blockquote>
 <p><strong>Nulle part.</strong> Je lui avais proposé « A ou B » — l'encart sous le champ, ou un écran qui s'ouvre. Avec B seul, « Plus tard » ne menait à rien : il aurait fallu <strong>rechanger d'IBAN</strong> pour revoir l'écran.</p>
 <p>B n'est donc pas une alternative à A : <strong>il en a besoin</strong>. C'est ce qui a produit les trois endroits, et c'est lui qui l'a vu — pas moi.</p>
 <hr>
 <h2 id="3-ce-qui-a-été-fait-autrement-que-dans-la-maquette">3. Ce qui a été fait autrement que dans la maquette</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="-prévenir-les-3--a-été-retiré-et-cest-assumé">« Prévenir les 3 » a été retiré, et c'est assumé</h3>
 <p>La maquette portait un bouton qui promettait de prévenir tout le monde d'un coup. <strong>Le coder aurait menti</strong> : chaque message part dans la messagerie de l'artisan, une conversation à la fois. Un bouton unique en aurait ouvert <strong>une</strong> et laissé croire que les trois étaient parties.</p>
 <p>Un geste par client, et l'on voit ce qui reste.</p>
@@ -135,7 +131,6 @@
 <p>Atlas ne voit pas partir un SMS : il ouvre la messagerie, et la suite appartient à l'artisan. Attendre une preuve qu'on n'aura jamais laisserait l'alerte réclamer indéfiniment. Ce qu'on note, c'est le geste — et il est honnête de ne pas prétendre davantage.</p>
 <hr>
 <h2 id="4-le-mur-rencontré-et-il-avait-raison">4. LE MUR RENCONTRÉ, ET IL AVAIT RAISON</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>trg_facture_immuable</code> (migration 0018) refuse <strong>toute</strong> écriture sur une facture émise. C'est ce qui garantit que le relevé de TVA — qui n'est pas une table, mais un calcul sur les factures émises — ne peut pas diverger de ce qui a été facturé. La colonne du signalement s'y est heurtée, et c'est ce qu'on attend d'une protection.</p>
 <p><strong>Il s'ouvre d'une seule colonne</strong> (migration 0079), et la comparaison se fait en JSON :</p>
 <p>``<code>sql IF (to_jsonb(NEW) - 'iban_signale') IS DISTINCT FROM (to_jsonb(OLD) - 'iban_signale') </code>``</p>
@@ -144,7 +139,6 @@
 <p><strong>Ce qui a été écarté :</strong> une table à part, sur le modèle de <code>paiements_facture</code> — qui existe justement pour que noter un règlement ne touche pas la facture. Elle aurait évité de rouvrir le trigger, au prix d'une table, d'une politique d'isolation, de droits et d'une jointure sur une lecture qui sert déjà deux écrans. Pour un seul texte que rien ne calcule, la dépense n'était pas juste — et le garde-fou ci-dessus rend l'ouverture plus étroite que la table ne l'aurait été.</p>
 <hr>
 <h2 id="5-les-chiffres">5. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -190,7 +184,6 @@
 <p>Dans l'encart des réglages, la date se coupait en deux — « émise le 8 / septembre » — parce que le nom, le montant et le bouton se partageaient 390 px. Réorganisé en deux lignes. <strong>Vu sur l'image, jamais par une suite</strong> : c'est la cinquième fois dans ce dépôt.</p>
 <hr>
 <h2 id="6-ce-qui-reste-ouvert">6. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui tranche</th>

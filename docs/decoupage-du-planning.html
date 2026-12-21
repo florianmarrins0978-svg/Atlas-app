@@ -61,7 +61,6 @@
 <p><em>Lot ouvert et codé le 15 octobre 2026, sur votre « vas-y, lance le découpage du planning, mais prends ton temps, vérifie chaque chose, je veux aucun bug ».</em></p>
 <hr>
 <h2 id="ce-qui-a-été-fait-en-cinq-lignes">Ce qui a été fait, en cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong><code>PlanningClient.tsx</code> (6 095 lignes, 39 morceaux d'écran) est rangé en douze fichiers</strong> du même dossier. Le plus gros fait désormais 1 953 lignes.</li>
 <li><strong>Rien n'a été réécrit.</strong> Chaque morceau a été déplacé tel quel, commentaires compris, par un outil qui lit le code et vérifie qu'aucun ne s'est perdu. Seul le mot <code>export</code> s'ajoute quand un autre fichier lit le morceau.</li>
@@ -71,7 +70,6 @@
 </ol>
 <hr>
 <h2 id="1-les-douze-fichiers">1. Les douze fichiers</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Fichier</th>
 <th>Ce qu'il porte</th>
@@ -140,7 +138,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="2-comment-on-sait-quaucun-bug-nest-entré">2. Comment on sait qu'aucun bug n'est entré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>La preuve</th>
 <th>Le résultat</th>
@@ -173,21 +170,17 @@
 <p><strong>Le niveau demandé par le dépôt était 2</strong> (impact borné). La batterie complète (niveau 3) a été jouée quand même, sur votre « je veux aucun bug ».</p>
 <hr>
 <h2 id="3-ce-que-la-batterie-a-attrapé-et-qui-a-été-corrigé">3. Ce que la batterie a attrapé, et qui a été corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le mode d'emploi de l'assistant pointait sur l'ancien fichier.</strong> Chaque fiche du mode d'emploi prouve son geste en retrouvant ses mots dans un fichier nommé (<code>src/lib/fiches-mode-emploi/planning.ts</code>). Vingt-deux fiches cherchaient dans <code>PlanningClient.tsx</code> des mots qui avaient déménagé. Rien ne cassait à l'écran, mais le contrôle qui empêche l'assistant d'enseigner un geste disparu ne mesurait plus rien. Chaque preuve pointe désormais sur le fichier où elle vit ; aucune n'a été retirée ni réécrite. Le contrôle est vert : 32 sur 32.</p>
 <p><strong>Ce qui a été corrigé avant tout essai.</strong> L'outil de découpage regroupait d'abord tous les imports d'un même fichier sur une ligne. Or une règle du planning l'interdit pour les actions serveur : un type mêlé aux actions fait tomber TOUTES les actions de l'écran (<code>scripts/test-actions-serveur-sans-export-de-type.ts</code>). La relecture l'a vu ; l'outil a été corrigé pour garder chaque ligne d'import telle quelle.</p>
 <p><strong>Deux autres contrôles lisaient <code>PlanningClient.tsx</code> par son nom</strong> : celui de la commune d'une adresse lit désormais tout le dossier du planning, et celui des flèches déclare le chevron « Ouvrir le chantier » dans son nouveau fichier, avec sa vraie raison. Les deux ont été vus rouges sur la faute qu'ils doivent attraper, posée dans un fichier déplacé.</p>
 <hr>
 <h2 id="4-un-rouge-qui-ne-vient-pas-de-ce-lot">4. Un rouge qui ne vient pas de ce lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong><code>/reglages/vehicules</code> manque à la liste des écrans préparés d'avance</strong> (<code>scripts/test-prechauffage.ts</code>). L'écran est arrivé avec le lot des véhicules, déjà sur <code>main</code>. Le même contrôle rejoué sur <code>main</code> seul rougit de la même façon. Il n'est pas corrigé ici : c'est hors de ce lot.</p>
 <hr>
 <h2 id="5-ce-qui-na-pas-été-fait-et-pourquoi">5. Ce qui n'a pas été fait, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong><code>PlanningClient.tsx</code> garde 1 953 lignes, et <code>CarteDuJour.tsx</code> 998.</strong> Ces deux fichiers tiennent chacun un seul gros composant qui porte l'état de l'écran (72 mémoires internes pour le premier). Les couper demanderait de faire passer cet état d'un fichier à l'autre, donc de réécrire du comportement. C'est un autre lot, avec un autre risque, et il se décide : celui-ci ne touche à aucune logique.</p>
 <hr>
 <h2 id="6-ce-qui-reste-ouvert">6. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

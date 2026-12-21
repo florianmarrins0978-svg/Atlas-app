@@ -61,12 +61,10 @@
 <p><em>8 septembre 2026 — ce que tu as demandé, ce qui marche, ce qui reste.</em></p>
 <hr>
 <h2 id="ce-que-tu-voulais">Ce que tu voulais</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><em>« Une session utilise le port 3000, mais si tu as besoin de coder pour réaliser ça tu peux déjà le faire. L'idée c'est qu'après ça chaque session puisse tourner en même temps sans se gêner. »</em></blockquote>
 <p>Et ta condition, du 5 septembre : <strong>aucune manip en plus</strong>. Tu envoies un prompt, la session se débrouille.</p>
 <hr>
 <h2 id="ce-qui-est-en-place">Ce qui est en place</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-un-atelier-par-session">1. Un ATELIER par session</h3>
 <p>Chaque session prend un <strong>rang</strong>, au premier port libre, sans se coordonner avec personne. Ce rang lui donne tout ce que la batterie s'appropriait :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -107,14 +105,12 @@
 <p><strong>Le seul geste, une seule fois :</strong> un <code>npm install</code> par dossier.</p>
 <hr>
 <h2 id="pourquoi-le-dossier-était-obligatoire-et-pas-un-confort">Pourquoi le dossier était OBLIGATOIRE, et pas un confort</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>C'est le point important de la nuit, et il n'a pas été deviné — il a été <strong>mesuré</strong>, après avoir rendu bavarde une étape qui échouait en silence depuis trois batteries.</p>
 <p>L'étape « Connexion derrière un proxy » disait seulement <em>« le serveur n'a pas répondu en dix minutes »</em>. Sa sortie partait à la poubelle. Rétablie, elle a donné la cause en une ligne :</p>
 <p>``<code> ⨯ Another next dev server is already running. Dir: C:\Users\Flori\Desktop\atlas-real-app\atlas-app </code>``</p>
 <p><strong>Next.js refuse un second serveur de développement dans le même dossier</strong>, quel que soit le port. Donner un port à chaque session ne suffisait donc pas : tant qu'elles partagent l'arbre, une seule peut jouer ses suites navigateur.</p>
 <hr>
 <h2 id="ce-que-la-mesure-a-corrigé-et-quaucune-lecture-naurait-vu">Ce que la mesure a corrigé, et qu'aucune lecture n'aurait vu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Défaut</th>
 <th>Ce qu'il aurait coûté</th>
@@ -142,7 +138,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Deux batteries lancées en même temps</strong>, dans deux dossiers différents, pendant que ta session gardait le port 3000 :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -173,7 +168,6 @@
 <p>Chacune a pris son rang toute seule, a créé sa base, l'a amorcée et a joué ses suites base <strong>sans jamais toucher à celle de l'autre</strong>. C'est ce qu'on voulait démontrer, et c'est démontré.</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert--et-il-faut-que-tu-le-saches">Ce qui reste ouvert — et il faut que tu le saches</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-main-ne-compile-pas-à-neuf--réparé-et-cétait-moi">1. ~~<code>main</code> ne compile pas à neuf~~ — RÉPARÉ, et c'était MOI</h3>
 <p><strong>Je t'ai dit que c'était une autre session. C'était faux, et tu as bien fait de demander laquelle.</strong></p>
 <p>Mon <code>git add scripts/</code> a mis sur <code>main</code> <strong>527 lignes qui ne sont pas de mon lot</strong> : le travail en cours d'une session voisine, qu'elle avait laissé non enregistré dans le dossier partagé. Quatre fichiers, dont deux entiers.</p>
@@ -189,7 +183,6 @@
 <p>À rejouer d'une traite quand la machine est libre.</p>
 <hr>
 <h2 id="où-cest-écrit">Où c'est écrit</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

@@ -64,7 +64,6 @@
 <p>Elle se manipule : le téléphone défile, les boutons <strong>Après / Avant</strong> basculent sans bouger le doigt, et <strong>Voir sur Nuit</strong> montre les deux pôles.</p>
 <hr>
 <h2 id="ce-qui-a-été-tranché-à-votre-place">Ce qui a été tranché à votre place</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Vous avez demandé que les deux planches en attente soient décidées plutôt que reposées une troisième fois. Les voici, et <strong>ce ne sont plus des questions</strong>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Question</th>
@@ -85,7 +84,6 @@
 <p><strong>Pourquoi le premier a été tranché ainsi.</strong> Le motif était déjà dans votre propre question du 19 août : <em>une phrase d'explication ne répare jamais un mauvais titre, elle le cache</em>. Donc on corrige les titres et on retire les phrases — jamais l'inverse.</p>
 <hr>
 <h2 id="verdict-point-par-point">Verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-les-douze-phrases-grises-sont-parties">1. Les douze phrases grises sont parties</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -155,7 +153,6 @@
 <p>Mesuré sur vos huit chartes, ce gris tient de <strong>2,85</strong> (Moka) à <strong>3,59</strong> (Brume) là où la norme demande 4,5. <strong>Les deux seules qui passent sont Nuit et Sylve</strong> — celles dont vous vous étiez plaint le 22 août, et qui ont été corrigées ce jour-là.</p>
 <hr>
 <h2 id="ce-que-ça-change-en-chiffres">Ce que ça change, en chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Relevés dans un navigateur sur l'écran réel, à 390 × 664, avant et après, sur les deux pôles — <code>scripts/capture-sommaire-reglages.mts</code>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -191,25 +188,21 @@
 <p><strong>La ligne la plus parlante est la quatrième.</strong> Avant, les lignes n'avaient pas toutes la même hauteur : celle dont l'explication tenait sur deux lignes — « Équipe » — poussait à 84 px. Une liste au pas irrégulier se parcourt moins vite qu'une liste au pas égal, et cela ne se voit pas en lisant le code.</p>
 <hr>
 <h2 id="ce-qui-a-été-refusé-et-ce-que-ça-aurait-coûté">Ce qui a été REFUSÉ, et ce que ça aurait coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. Renommer « Tarifs &amp; catalogue » et « Devis &amp; factures ».</strong> Ce sont des mots de votre métier, ils sont justes, et <strong>neuf suites les lisent</strong>. Les retoucher aurait coûté une demi-journée pour un gain nul.</p>
 <p><strong>2. Serrer les lignes pour tenir en un seul écran.</strong> Il aurait fallu descendre les rubriques sous 56 px — au-delà de la cible de 44 px d'Apple, et c'est <strong>toute la ligne</strong> qui se touche aujourd'hui. Gagner un demi-écran se serait payé au pouce, contre votre consigne même.</p>
 <p><strong>3. Retirer la version du bas de l'écran.</strong> C'est votre règle : ce n'est pas un réglage, c'est la réponse à « est-ce que mes correctifs sont arrivés ».</p>
 <p><strong>4. Toucher aux phrases grises que vous aviez déjà fait retirer le 31 août.</strong> Elles ne sont pas revenues ; elles ne reviendront pas.</p>
 <hr>
 <h2 id="ce-que-ça-ne-fait-pas-et-il-faut-le-dire">Ce que ça NE fait pas, et il faut le dire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>L'écran ne tient toujours pas en une seule fenêtre.</strong> 1 145 px contre 664. Douze rubriques à 56 px, plus la version en bas, font davantage. Annoncer le contraire aurait été un mensonge de trois lignes.</p>
 <p>Ce qui a vraiment changé, c'est qu'on <strong>atteint les huit rubriques de l'entreprise sans bouger le doigt</strong> — avant, il en fallait six et un coup de pouce pour voir les deux dernières.</p>
 <hr>
 <h2 id="deux-contrôles-ont-été-retournés-pas-réparés">Deux contrôles ont été RETOURNÉS, pas réparés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>C'est la règle du dépôt : <em>une suite qui réclame ce que le patron a fait enlever rend son écran impossible à changer.</em></p>
 <p><strong>1.</strong> <code>scripts/test-rubriques-reglages.ts</code> exigeait que chaque rubrique porte une explication de plus de quatre lettres. Il a été remplacé par son contraire utile : <strong>aucune rubrique ne reprend un des quatre mots retirés</strong>. Ce contrôle a été confronté au défaut qu'il prétend attraper — remis « Intégrations » à la main, il rougit ; remis « Mon agenda », il repasse au vert.</p>
 <p><strong>2.</strong> Les listes de rubriques y étaient écrites <strong>par libellé</strong>. Elles sont désormais <strong>par adresse</strong>. Ce n'est pas seulement plus robuste, c'est plus sûr : le contrôle qui vérifie qu'un salarié ne reçoit aucune rubrique de l'entreprise se serait <strong>désarmé tout seul</strong> au premier renommage — « Intégrations » devenue « Mon agenda » ne figurait plus dans sa liste d'interdits, et la rubrique aurait pu sortir chez un salarié sans que rien ne rougisse.</p>
 <hr>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée en entier sur votre poste.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -275,7 +268,6 @@
 <p><strong>Ce que ça veut dire pour vous :</strong> l'étape qui attrape le « Invalid Server Actions request. » <strong>n'a rien vérifié</strong>, ni pour ce lot ni pour les précédents joués sur ce poste. Elle est réparée dans un lot à part — mêler une réparation d'outillage à un lot d'écran rend les deux illisibles.</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui tranche</th>

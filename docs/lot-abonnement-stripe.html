@@ -61,11 +61,9 @@
 <p><strong>9 septembre 2026.</strong> Sa demande : <em>« et que si on clique sur s'abonner qu'on puisse payer, mets tout le système en place »</em>, puis, après la comparaison des prestataires : <em>« fais-moi Stripe »</em>.</p>
 <hr>
 <h2 id="en-trois-lignes">En trois lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>L'écran « Abonnement » ne décrit plus ce qu'il y aura un jour : il porte les trois formules de sa planche, l'état de son abonnement, et de quoi le régler. Le paiement passe par Stripe, aucun numéro de carte ne traverse Atlas. La sixième personne aux devis est refusée en « Entreprise » — sa règle. <strong>Rien ne se ferme pour ceux qui n'ont pas d'abonnement.</strong></p>
 <hr>
 <h2 id="ce-qui-a-été-fait-point-par-point">Ce qui a été fait, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -114,7 +112,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-décisions-que-jai-prises-et-pourquoi">Les décisions que j'ai prises, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-le-prix-ne-vient-pas-de-stripe--cest-la-décision-structurante">1. Le prix ne vient PAS de Stripe — c'est la décision structurante</h3>
 <p>Brancher Stripe se fait d'ordinaire ainsi : on crée trois tarifs à la main dans son tableau de bord, on copie les identifiants dans la configuration, et l'application les cite.</p>
 <p><strong>Je l'ai refusé.</strong> Ce serait deux grilles tarifaires : l'une dans le code, l'autre chez Stripe. Le jour où l'une change sans l'autre — et cela arrive — l'écran affiche 29 € pendant que la banque prélève autre chose. Sur le seul écran d'Atlas où une erreur se compte en euros, c'est le défaut à éviter avant tous les autres.</p>
@@ -130,13 +127,11 @@
 <p>La durée de l'essai gratuit est l'une des seize cases <code>[À COMPLÉTER]</code> de vos conditions générales. L'écrire dans le code aurait fait décider par une machine d'un engagement qui vous engage. La base <strong>refuse</strong> la valeur tant que la décision n'est pas prise — un refus franc plutôt qu'un chiffre qui dort.</p>
 <hr>
 <h2 id="ce-que-jai-refusé-et-ce-que-cela-aurait-coûté">Ce que j'ai refusé, et ce que cela aurait coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le cloisonnement des fonctions par formule.</strong> Votre planche annonce « les absences de vos équipes » et « les retours d'intervention » comme un plus d'« Entreprise ». Je ne l'ai <strong>pas</strong> appliqué.</p>
 <p>Le poser en silence aurait retiré à un artisan abonné « Artisan » des écrans dont il se sert déjà aujourd'hui — sans qu'il comprenne pourquoi, et sans que personne le lui ait annoncé. C'est une décision commerciale, pas une décision de code.</p>
 <p><strong>La question est pour vous :</strong> voulez-vous vraiment fermer les absences et les retours d'intervention à un abonné « Artisan » ? Tant que vous n'avez pas répondu, la carte promet un peu <strong>moins</strong> que ce que l'application donne — dans votre sens, jamais l'inverse.</p>
 <hr>
 <h2 id="ce-qui-a-été-vérifié-et-ce-qui-ne-la-pas-été">Ce qui a été vérifié, et ce qui ne l'a pas été</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>C'est le paragraphe le plus important de ce document.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Vérifié ici</th>
@@ -178,7 +173,6 @@
 <p><strong>Et deux rouges qui n'étaient pas les miens, réparés en passant.</strong> Deux contrôles rougissaient <strong>sur votre machine seulement</strong>, jamais sur le serveur : ils cherchaient des fins de ligne Unix dans des fichiers Windows. Ils accusaient donc du code parfaitement sain. C'est la deuxième fois que ce dépôt paie exactement cette faute — je l'ai corrigée aux deux endroits, et écrit pourquoi dans le code pour qu'on ne la recommence pas une troisième fois.</p>
 <hr>
 <h2 id="ce-quil-vous-reste-à-faire">Ce qu'il vous reste à faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-créer-le-compte-stripe-et-poser-trois-lignes">1. Créer le compte Stripe, et poser trois lignes</h3>
 <p>ATLAS_PAIEMENT_CLE=sk_test_…            Stripe › Développeurs › Clés d'API ATLAS_PAIEMENT_SECRET_CROCHET=whsec_…   Stripe › Développeurs › Webhooks ATLAS_URL_PUBLIQUE=https://…            l'adresse de votre Atlas</p>
 <p>Le crochet à déclarer chez Stripe : <strong>votre adresse + <code>/api/paiement</code></strong>, et les événements <code>customer.subscription.<em></code> et <code>invoice.</em></code>.</p>
@@ -194,7 +188,6 @@
 <p>Votre raison sociale, votre siège, votre SIRET, l'hébergeur. Elles s'affichent telles quelles à qui lit le document — c'est voulu : les cacher ferait accepter un contrat qui a l'air fini alors qu'il ne l'est pas.</p>
 <hr>
 <h2 id="ce-que-ça-vous-coûtera-quand-ça-tournera">Ce que ça vous coûtera, quand ça tournera</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Formule</th>
 <th>Ce que Stripe prend</th>

@@ -61,7 +61,6 @@
 <p>Ta demande : <em>« code ça, pas de batterie »</em>, devant la planche <code>appli/soignee/reglages-banque.html</code>.</p>
 <p><strong>Où c'est :</strong> sur la branche <code>lot/ma-banque-soignee</code>. <strong>Pas sur <code>main</code></strong> : le lot touche l'argent et ajoute une colonne en base, donc il lui faut la batterie entière avant de partir chez toi. Elle n'a pas été jouée, à ta demande.</p>
 <h2 id="ce-qui-est-codé-point-par-point">Ce qui est codé, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point de la planche</th>
 <th>Verdict</th>
@@ -124,16 +123,13 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les boutons Oui et Non</strong> de la carte « Virement reçu » gardent la forme de l'accueil (Oui en pilule verte, Non écrit). Ce bouton est le même à l'accueil, dans Ma TVA et dans Ma banque : le changer ici le changeait aussi sur les deux autres écrans, que tu n'as pas demandés.</li>
 </ul>
 <h2 id="ce-que-jai-trouvé-en-le-codant-et-corrigé">Ce que j'ai trouvé en le codant, et corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Après une lecture ratée, Ma banque affichait « Lue ».</strong> Atlas note l'heure de lecture AVANT d'appeler la banque. Si la banque ne répond pas, puis que tu rouvres Ma banque dans la demi-heure, l'écran ne relit pas : il voyait seulement l'heure, et affichait « Lue ». C'est exactement ton cas de ce soir (« quand je scanne, il ne trouve pas de nouvelles lignes »).</p>
 <p>Corrigé : le refus de la banque est maintenant gardé en base (une colonne ajoutée, rien de réécrit, migration 0157) jusqu'à la prochaine lecture réussie. Je l'ai rejoué ici dans les vraies conditions : la lecture échoue à l'accueil, Ma banque rouverte affiche « Pas lue à 22 h 07 » et la raison.</p>
 <h2 id="ce-qui-a-été-éprouvé">Ce qui a été éprouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -168,7 +164,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La batterie</strong>, puis <code>main</code> : à lancer avec ton accord.</li>
 <li><strong>Le Check up</strong> de Pour mon comptable ne relit pas la banque si elle a été lue il y a moins d'une demi-heure, et ne le dit pas. Pas touché ici.</li>

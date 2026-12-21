@@ -59,10 +59,8 @@
 <main>
 <p>Ce texte vient de la session Claude qui a fait la vague 1 des doublons (16 et 17 décembre 2026). Il sert à CHAQUE vague suivante, jusqu'à ce que l'inventaire soit vide. Vérifie chaque affirmation dans le code avant d'agir (CLAUDE.md §2 bis) ; ce qui est faux, corrige-le et dis-le.</p>
 <h2 id="sa-demande-dans-ses-mots">Sa demande, dans ses mots</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>« Je veux du code propre pour chaque élément. » Et le 16 décembre : « qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. »</p>
 <h2 id="où-on-en-est">Où on en est</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tout est sur <code>main</code>. Rien à fusionner d'une autre branche.</p>
 <ul>
 <li>Le robinet est fermé : <code>scripts/test-pas-de-doublon.ts</code> refuse un nom de fonction exporté deux fois dans <code>src/</code> (et une copie locale d'une fonction exportée ailleurs). Sa dette, dans <code>scripts/_doublons.mjs</code>, ne peut que baisser. <code>scripts/garde-doublons.mjs</code> avertit à l'écriture. CLAUDE.md, la première règle : depuis le 17 décembre, une vague se termine par le skill <code>revue-des-oublis</code> et un document <code>docs/lot-&lt;nom&gt;.md</code> à cinq sections, dont la poussée sur <code>main</code> contrôle la forme (<code>docs/lot-aucun-oubli.md</code>).</li>
@@ -71,7 +69,6 @@
 <li>Les relevés bruts des trois lectures du 16 décembre : <code>docs/doublons-et-rustines/inventaire-A.md</code>, <code>-B.md</code>, <code>-C.md</code>. <strong><code>docs/doublons-et-rustines.md</code> fait foi.</strong> Une ligne « relevé » n'a été lue que par une lecture parallèle ; confronte-la au code avant d'y toucher. Deux de ces lectures se sont déjà trompées.</li>
 </ul>
 <h2 id="ses-décisions-déjà-données--ne-pas-les-lui-redemander">Ses décisions, déjà données : ne pas les lui redemander</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -94,7 +91,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ta-vague--la-prochaine-et-une-seule-à-la-fois">Ta vague : la prochaine, et une seule à la fois</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>Prends les <strong>3 à 5 premières lignes non barrées d'un même domaine</strong>, dans l'ordre du fichier : les dix premiers cas d'abord, l'argent d'abord. La vague 2, c'est donc les cas 1 à 4 (le chiffrage qui ne s'additionne pas, le paiement écrit par <code>toFixed</code>, le prix « 1 234,56 » qui devient 0, le ticket « 12/03 » qui vaut 1 203 €), et le 5 s'il tient dans la même vague. Deux sujets sans rapport ne se groupent pas (CLAUDE.md §6).</li>
 <li>Pour chaque cas, dans cet ordre : - <strong>le lire dans le code</strong> ; s'il est faux, barre-le avec la raison ; - <strong>un test ROUGE</strong> : les mêmes entrées à toutes les versions (0, vide, « 1 234,56 », « 8 € », le demi-centime, une remise négative, une grande quantité), et l'on note où elles divergent ; - <strong>une seule version, pure, dans <code>src/lib/</code></strong> (decimal.js pour l'argent). Tous les appelants s'y branchent, <strong>les autres versions sont SUPPRIMÉES</strong> ; - le test passe au <strong>vert</strong> et <strong>reste</strong> ; - <strong>SA RÈGLE : chaque correction a son test de vérification que rien n'a cassé ailleurs, AVANT de passer à la correction suivante.</strong> Le test rouge puis vert prouve la règle gardée ; il ne dit rien de ceux qui s'en servaient. Donc, pour chaque correction : 1. la liste de <strong>tous</strong> ceux qui employaient une version supprimée ou la version gardée : <code>grep -rln "&lt;le nom&gt;" src/</code>, plus une recherche du calcul lui-même (le concept, pas seulement le nom) ; 2. pour chacun, <strong>les suites qui l'éprouvent</strong> : <code>grep -ln "&lt;le fichier ou la fonction&gt;" scripts/test-<em>.ts</code>. Un appelant qu'aucune suite n'éprouve : tu lui en écris une, ou tu le dis noir sur blanc ; 3. tu les <strong>joues toutes</strong>, plus <code>tsc</code>, le lint et les gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>) ; 4. les suites navigateur des écrans de ces appelants (<code>npm run test:e2e -- --seulement "&lt;motifs&gt;"</code>) se jouent aussi, contre la base montée, sans lui demander : sa règle du 17 décembre 2026, </em>« que tu montes une base et que tu me fasses de vrais tests »* (CLAUDE.md, la première règle, point 3). Seule la batterie de fin de vague garde son « oui » ; 5. dans le document de retour, la section <strong>« Ce que chaque modification peut casser ailleurs »</strong> (CLAUDE.md §2 bis) : correction par correction, le même défaut ailleurs, qui l'emploie, chacun avec sa commande, et les suites jouées avec leur résultat ; - la dette de <code>scripts/_doublons.mjs</code> baisse du nombre exact de noms disparus ; - si un chiffre change sur un document déjà envoyé, c'est accepté (sa décision plus haut), mais dis-le dans le document de retour.</li>
@@ -102,7 +98,6 @@
 <li>À la fin de la vague, avant la batterie, tout ensemble encore une fois : les suites de chaque correction (point 2), et <code>npm run niveau</code> pour le niveau. Restent verts : <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>tsc</code>, le lint, <code>verifier:memoire</code>.</li>
 </ol>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Son « oui » d'abord</strong>, une ligne pour le demander, puis tu attends, le travail commité sur ta branche (CLAUDE.md §5).</li>
 <li>En tâche suivie (<code>run_in_background</code>, sortie vers un fichier), jamais <code>nohup … &amp;</code>, jamais par <code>tail</code>.</li>
@@ -113,10 +108,8 @@
 <li>Vert et <code>git push origin HEAD:main</code> accepté par le garde-fou (il se juge à la poussée) : c'est livré. Ne pas écrire « poussé sur <code>main</code> » dans les documents avant que ce soit vrai.</li>
 </ul>
 <h2 id="ce-que-tu-ne-touches-pas">Ce que tu ne touches pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien hors des cas de ta vague (CLAUDE.md §0, point 5). Ni les noms internes (<code>data-atlas</code>, <code>atlas_*</code>), ni le texte des conditions générales.</p>
 <h2 id="ce-quon-lui-rend">Ce qu'on lui rend</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>docs/lot-vague-&lt;n&gt;-&lt;domaine&gt;.md</code> (le nom compte : la poussée sur <code>main</code> ne lit que <code>docs/lot-*.md</code>) et sa page (<code>node scripts/md-en-page.mjs</code>), <strong>envoyé</strong>. Un verdict par cas, le fichier qui le fonde, <strong>ce que la correction a supprimé</strong>, ce qui a été fait autrement, les chiffres de la batterie, ce qui reste, et les cinq sections de CLAUDE.md §2 bis : la demande, les inventaires, ce que chaque modification peut casser ailleurs, la revue indépendante (le skill <code>revue-des-oublis</code>, lancé une fois les trois premières écrites), la mesure. Modèles : <code>docs/vague-1-argent.md</code> pour le verdict, <code>docs/lot-aucun-oubli.md</code> pour les sections.</li>
 <li><code>docs/doublons-et-rustines.md</code> : les lignes barrées avec leur date, le compteur mis à jour.</li>

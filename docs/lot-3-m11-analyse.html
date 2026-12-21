@@ -61,7 +61,6 @@
 <p><strong>Document destiné à ChatGPT.</strong> 25 août 2026. <strong>Aucune ligne n'est codée</strong> : son brief demande de résoudre la liaison preuve ↔ session d'abord.</p>
 <hr>
 <h2 id="1-le-modèle-de-session-réel-constaté">1. Le modèle de session RÉEL, constaté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qu'Atlas fait</th>
@@ -88,7 +87,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="2-le-point-que-le-brief-soulève-et-il-est-juste">2. Le point que le brief soulève, et il est juste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Une date globale <code>derniere_preuve_at</code> par utilisateur <strong>profiterait à une session volée</strong> : le patron se ré-authentifie sur son iPhone, et l'ordinateur volé en bénéficie dans la seconde. La preuve doit être liée à la session qui l'a obtenue.</p>
 <h3 id="la-liaison-retenue--iat-linstant-de-signature-du-jeton">La liaison retenue : <code>iat</code>, l'instant de signature du jeton</h3>
 <p><strong>Elle existe déjà, et elle est inforgeable.</strong> <code>iat</code> vit <strong>à l'intérieur du JWT signé</strong> : le navigateur ne peut ni le choisir ni le modifier sans invalider la signature. Atlas le lit déjà, pour la coupure globale.</p>
@@ -124,7 +122,6 @@
 <p><em>(<code>jti</code> existe dans les types d'<code>@auth/core</code> mais n'est pas garanti présent ici. S'il l'est réellement, il vaudra mieux qu'<code>iat</code> — à constater avant, pas à supposer.)</em></p>
 <hr>
 <h2 id="3-les-opérations-sensibles--la-liste-réelle-pas-celle-du-brief">3. Les opérations sensibles — la liste RÉELLE, pas celle du brief</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le brief en énumérait sept. <strong>Trois de ses hypothèses sont contredites par le code</strong>, et le brief demande alors de s'arrêter et de le dire.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Opération</th>
@@ -187,7 +184,6 @@
 <p>C'est le geste d'urgence de quelqu'un qui <strong>craint justement d'être volé</strong>. Lui réclamer son mot de passe au moment où il veut fermer les portes, c'est le retarder — et il est peut-être sur un chantier, sans son gestionnaire de mots de passe. Une protection qui gêne la victime et pas l'attaquant est une mauvaise protection.</p>
 <hr>
 <h2 id="4-ce-que-la-preuve-devra-tenir">4. Ce que la preuve devra tenir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Exigence du brief</th>
 <th>Comment</th>
@@ -219,7 +215,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="5-ce-que-je-ne-ferai-pas">5. Ce que je ne ferai pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong><code>session.maxAge</code> ne bouge pas.</strong> Un artisan déconnecté sur un chantier coûte plus cher que le risque traité, et la ré-authentification traite le vrai danger — une session volée qui peut tout — sans toucher au travail ordinaire.</li>
 <li><strong>Aucune modale ne décidera de rien.</strong> Ce que l'écran envoie n'est jamais une preuve.</li>

@@ -61,7 +61,6 @@
 <p><em>30 août 2026. Décision du patron, appliquée au serveur puis à l'écran.</em></p>
 <hr>
 <h2 id="1-ce-qui-a-été-décidé-et-ce-que-cétait-avant">1. Ce qui a été décidé, et ce que c'était avant</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><strong>« Un salarié peut uniquement CONSULTER son planning. Il ne doit pouvoir effectuer AUCUNE modification depuis le planning. »</strong></blockquote>
 <p>Cette phrase tranche la seule question que le lot de clôture avait laissée ouverte, et elle la tranche <strong>plus largement</strong> qu'elle n'était posée : la question était « peut-il supprimer un chantier ? », la réponse ferme les six.</p>
 <p><strong>Ce qu'un salarié pouvait faire jusqu'ici</strong>, depuis son écran, sans rien forcer :</p>
@@ -97,7 +96,6 @@
 <p>Les sept actions du planning vérifiaient <strong>quel</strong> chantier — le lot précédent avait posé ce tamis. Aucune ne vérifiait <strong>si</strong> la personne avait le droit d'écrire.</p>
 <hr>
 <h2 id="2-la-sécurité-est-au-serveur-pas-dans-lécran">2. La sécurité est au serveur, pas dans l'écran</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa consigne, mot pour mot : <em>« Ne te contente surtout pas de retirer ou masquer les boutons dans l'interface. »</em></p>
 <p><strong>Une règle, un seul endroit.</strong> <code>peutModifierLePlanning</code> dans <code>src/lib/acces-roles.ts</code> — le fichier où toutes les questions de rôle se tranchent déjà.</p>
 <p><strong>Une garde, en tête de chaque action qui écrit.</strong> <code>exigerEcritureSurLePlanning</code> dans <code>src/server/garde-action.ts</code>, appelée par les six actions de <code>src/app/planning/actions.ts</code>.</p>
@@ -123,7 +121,6 @@
 <p><strong>La note, elle, se lit</strong> — c'est la raison même pour laquelle elle existe (<em>« elle peut rester là, car les salariés auront accès au planning »</em>, 23 août). Un cadre grisé aurait été le mauvais choix : il se touche, il ne répond pas, et l'on croit à une panne.</p>
 <hr>
 <h2 id="3-ce-qui-prouve-que-ça-tient">3. Ce qui prouve que ça tient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="la-requête-fabriquée--lessai-qui-compte">La requête fabriquée — l'essai qui compte</h3>
 <p><code>scripts/test-salarie-planning-lecture-seule-e2e.ts</code> ne clique sur aucun bouton absent. Il fait ce que le patron décrit :</p>
 <ol>
@@ -154,7 +151,6 @@
 <p>Deux captures dans <code>artifacts/screenshots/salarie-planning-lecture-seule/</code> — la sienne et celle du patron, côte à côte. Quatre défauts réels de ce dépôt sont sortis d'une image regardée et d'aucun test vert : l'écran du salarié devait rester un écran, pas une page trouée. Il l'est.</p>
 <hr>
 <h2 id="4-la-vérification-ciblée--y-avait-il-une-seconde-porte">4. La vérification ciblée : y avait-il une seconde porte</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Oui. <strong>Une, et elle était pire que celle qu'on fermait.</strong></p>
 <p><code>src/app/chantiers/[id]/photos-actions.ts</code> ne portait <strong>aucune</strong> garde. Un salarié pouvait ajouter une photo à n'importe quel chantier de l'entreprise, et en <strong>supprimer</strong> n'importe laquelle — cette fois pour de bon : un effacement en base, pas une corbeille.</p>
 <p><strong>Pourquoi personne ne l'avait vu.</strong> Le contrôle du lot précédent lisait deux listes de fichiers <strong>écrites à la main</strong>, et toutes deux ne nommaient que des <code>actions.ts</code>. Ce fichier-là s'appelle <code>photos-actions.ts</code>. La suite était verte : elle ne mentait pas, elle ne regardait pas.</p>
@@ -163,7 +159,6 @@
 <p><strong>Les routes d'API ont été passées en revue</strong> : la seule qui écrit et qui n'est pas l'authentification ou la purge est celle des notes vocales, et elle est fermée au salarié par la garde des routes. Aucune autre porte d'écriture.</p>
 <hr>
 <h2 id="5-ce-qui-reste-ouvert">5. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Rien sur ce sujet.</strong> La décision est appliquée, éprouvée, et le point est barré dans <code>TODO.md</code>.</p>
 <p>Deux choses, qui ne dépendent pas de ce lot :</p>
 <ul>
@@ -172,7 +167,6 @@
 </ul>
 <hr>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

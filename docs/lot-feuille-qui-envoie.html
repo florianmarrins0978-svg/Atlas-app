@@ -63,12 +63,10 @@
 <blockquote><strong>https://florianmarrins0978-svg.github.io/Atlas-app/la-feuille-qui-envoie.html</strong></blockquote>
 <hr>
 <h2 id="ce-qui-a-été-dit-et-qui-était-faux">CE QUI A ÉTÉ DIT ET QUI ÉTAIT FAUX</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le défaut du canal touchait CINQ chartes, pas deux.</strong> Le premier document annonçait « Nuit et Sylve ». Le contrôle écrit ensuite les compte lui-même, et il en trouve <strong>cinq</strong> : <code>rust</code> et <code>ink</code> valent exactement la même couleur sur <strong>pierre, beurre, moka, sylve et nuit</strong>. Sur ces cinq-là, les deux capsules étaient rigoureusement identiques — même fond à 1,04-1,29 de contraste, <strong>et la même couleur de texte</strong>. Le défaut était donc plus large que ce que j'ai écrit, et c'est la mesure qui l'a dit, pas la relecture.</p>
 <p><strong>Deux choses ont été faites autrement que la planche ne le montrait</strong>, et les deux sont expliquées à leur point : la phrase du devis vide est gardée mot pour mot (point 2), et le bouton d'envoi a été réparé par son libellé plutôt que par un artifice de largeur — après avoir essayé l'artifice et l'avoir jeté (point 5).</p>
 <hr>
 <h2 id="comment-jai-regardé">Comment j'ai regardé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/voir-envoi-au-client.mts</code> photographie la feuille dans <strong>onze états</strong>, à <strong>390 × 664</strong> — son écran, barre d'adresse déduite —, pour la charte qu'on lui donne. Il pose son propre décor : une journée à demi prise, une journée complète, un client sans coordonnée, un devis sans ligne.</p>
 <p>``<code>bash npx tsx scripts/voir-envoi-au-client.mts /tmp/vues            # sa charte npx tsx scripts/voir-envoi-au-client.mts /tmp/vues nuit       # la sombre </code>``</p>
 <p>Trois choses valent d'être notées, parce qu'elles ne se déduisent d'aucun document du dépôt :</p>
@@ -80,7 +78,6 @@
 <p>Les contrastes ne sont pas estimés à l'œil : ils sont recalculés depuis <code>src/lib/chartes.ts</code> sur les huit chartes.</p>
 <hr>
 <h2 id="les-sept-points-et-ce-qui-a-été-fait">Les sept points, et ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1--on-ne-voyait-pas-quel-canal-était-choisi">1 — On ne voyait pas quel canal était choisi</h3>
 <p><strong>Verdict : défaut réel, le plus grave du lot. Réparé.</strong></p>
 <p>Quand le client n'a ni numéro ni e-mail, la feuille propose deux capsules « Par SMS » / « Par e-mail ». Elles étaient <strong>redessinées à la main</strong> dans <code>EnvoiAuClient.tsx</code>, alors que la maison a <code>ChoixCanal</code> depuis le 22 août — la pièce du nouveau chantier et de la facture.</p>
@@ -200,7 +197,6 @@
 <p><strong>Ce qui reste visible même repliée :</strong> la valeur, et la phrase du chantier long. Celle-là parle du CHANTIER, pas de la molette.</p>
 <hr>
 <h2 id="ce-que-je-nai-pas-touché">Ce que je n'ai pas touché</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le calendrier reste celui du planning</strong> — même composant (<code>MoisCharge</code>), même calcul de charge (<code>useOccupation</code>).</li>
 <li><strong>Le serveur garde le dernier mot</strong> : l'aller-retour de <code>verifierJourPropose</code> est intact.</li>
@@ -210,10 +206,8 @@
 <li><strong><code>PrimaryButton</code> n'a pas bougé d'un pixel.</strong></li>
 </ul>
 <h2 id="ce-que-je-refuse">Ce que je refuse</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Sortir la durée de la feuille, ou la passer après le calendrier.</strong> C'est elle qui décide quels jours sont proposables : après, elle arriverait trop tard. Repliée, elle reste au même endroit et dit la même chose en une ligne.</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-peut-le-trancher">Ce qui reste ouvert, et qui peut le trancher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>qui</th>
@@ -233,7 +227,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="le-contrôle-et-ce-quil-a-attrapé">Le contrôle, et ce qu'il a attrapé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-feuille-envoi-lisible-e2e.ts</code> tient les trois points qui comptent :</p>
 <ol>
 <li>la capsule active porte une marque que <strong>la couleur du texte ne fait pas</strong> — et il commence par compter les chartes où <code>rust</code> et <code>ink</code> se confondent, pour que le jour où ce piège disparaîtrait, ce soit lui qui le dise ;</li>
@@ -244,7 +237,6 @@
 <p>``<code> ✗ un devis vide offre la porte des prix, au lieu d'un bouton éteint et muet aucune porte : le refus dit d'aller poser ses prix, et il faut refermer la feuille, sortir du devis et retrouver l'écran des prix pour le faire ✗ le pied de la feuille reste au bas de l'écran le pied s'arrête à 36 px du bas de la feuille : le contenu se voit passer dessous, et « Envoyer le devis » n'est plus au ras du pouce </code>``</p>
 <p><code>scripts/verifier-maquette-feuille-qui-envoie.mts</code> garde la planche honnête : il recalcule ses couleurs et ses chiffres depuis <code>chartes.ts</code>. À sa première exécution il a attrapé <strong>une erreur dans ma propre planche</strong> — elle annonçait « 2,85 à 3,86 », or 3,86 est la mesure du gris sur la plage et non sur le fond de page. La fourchette juste est <strong>2,85 à 3,59</strong>.</p>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>&lt;!-- BATTERIE --&gt;</p>
 </main>
 </body>

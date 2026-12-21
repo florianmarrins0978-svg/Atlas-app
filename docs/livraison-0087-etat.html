@@ -61,11 +61,9 @@
 <p><em>13 septembre 2026, 21 h. Fait suite à <code>docs/diagnostic-trois-ecrans.md</code> et <code>docs/correction-0087.md</code>.</em></p>
 <hr>
 <h2 id="en-une-phrase">En une phrase</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le correctif est sur <code>main</code>. Il n'est pas encore sur votre espace, et un seul geste manque : rallumer l'espace.</strong></p>
 <hr>
 <h2 id="ce-qui-est-terminé">Ce qui est terminé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -108,24 +106,20 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-nest-pas-terminé-et-pourquoi">Ce qui n'est pas terminé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Votre espace n'a pas encore le correctif.</strong> Sa fiche, à 19 h 41 :</p>
 <p>``<code> Code récupéré    : de4f1c9      ← le correctif (a3a40a6) n'est pas encore arrivé Base             : EN RETARD DE 4 — 0087, 0088, 0089, 0090 Port 3000        : INJOIGNABLE DE L'EXTÉRIEUR — renvoi vers github.dev </code>``</p>
 <p><strong>Le blocage, précisément :</strong> il n'existe aucun chemin d'ici vers votre machine. Le réseau de cet environnement refuse <code>*.app.github.dev</code>, et aucun canal d'exécution vers votre espace n'existe — c'est un refus de conception, pas une limite technique : une boucle qui lirait des ordres dans le dépôt serait une porte dérobée sur une machine qui porte vos identifiants GitHub et vos clés d'IA. Le canal est à sens unique : votre espace publie, je lis.</p>
 <p>Je ne peux donc ni lancer vos migrations, ni ouvrir vos écrans.</p>
 <h2 id="le-geste-qui-reste">Le geste qui reste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Rallumez l'espace</strong> — github.com/codespaces, l'arrêter puis le rouvrir.</p>
 <p>Au démarrage, il récupère le code neuf <strong>et</strong> applique les migrations : c'est déjà sur <code>main</code> depuis cet après-midi. <strong>Aucune donnée n'est touchée</strong> — rallumer n'est pas reconstruire.</p>
 <p>Ce geste est de toute façon nécessaire : votre port public s'est perdu, et votre application est actuellement injoignable de l'extérieur pour cette raison-là, indépendamment de la base.</p>
 <h2 id="comment-vous-saurez-que-cest-fini">Comment vous saurez que c'est fini</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sans rien taper : la fiche de l'espace se réécrit tous les quarts d'heure et affichera</p>
 <p>``<code> Base             : à jour </code>``</p>
 <p>et l'avertissement « LA BASE N'A PAS SUIVI LE CODE » aura disparu de ses conclusions.</p>
 <hr>
 <h2 id="les-cinq-réponses-demandées">Les cinq réponses demandées</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

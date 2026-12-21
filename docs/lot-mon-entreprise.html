@@ -62,7 +62,6 @@
 <p>Pas de maquette : ce lot ne dessine rien de neuf. Il remet une chose à sa place et en supprime deux copies. Les preuves sont des mesures et des captures de l'application.</p>
 <hr>
 <h2 id="1-votre-tva-était-coupée-en-deux-et-le-code-prétendait-le-contraire">1. Votre TVA était coupée en deux, et le code prétendait le contraire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le 14 août, la périodicité de TVA a quitté l'écran d'ensemble des réglages pour « rejoindre le régime de TVA ». Le commentaire du code le dit encore mot pour mot.</p>
 <p><strong>Elle ne l'a jamais rejoint.</strong> Elle était posée <em>après</em> tout l'écran d'identité — donc après le téléphone, l'e-mail et vos coordonnées bancaires.</p>
 <p>Mesuré au navigateur, à 390 × 664 :</p>
@@ -96,7 +95,6 @@
 <p><strong>Un titre est parti avec le déplacement.</strong> La périodicité portait son propre intertitre, « VOTRE TVA ». Collé sous « VOTRE RÉGIME DE TVA », il donnait deux titres de TVA à trois centimètres l'un de l'autre. La phrase qui suit suffit, et elle dit mieux ce que le titre disait : <em>« à quel rythme vous la déclarez »</em>.</p>
 <hr>
 <h2 id="2-la-barre-denregistrement-était-écrite-trois-fois">2. La barre d'enregistrement était écrite TROIS fois</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Hier, le lot 3 a corrigé cette barre sur « Devis &amp; factures » : elle était rendue en permanence, opaque, et le contenu passait dessous.</p>
 <p><strong>Le correctif n'a atteint qu'un écran sur trois.</strong> « Mon entreprise » et « Mon compte » portaient <strong>leur propre copie</strong> de la même barre, à quelques lignes près, et rien dans le code ne le disait.</p>
 <p>C'est la faute du lot 2 en pire : là-bas, quatre écrans n'employaient pas la pièce commune ; ici, <strong>il n'y avait pas de pièce commune du tout — il y avait trois jumelles.</strong></p>
@@ -104,19 +102,16 @@
 <p><strong>Un détail qui dit tout de l'état d'avant :</strong> les trois copies ne s'accordaient même pas sur la question posée. Deux répondaient « oui ou non », la troisième comptait les champs modifiés. La barre en faisait exactement la même chose.</p>
 <hr>
 <h2 id="deux-contrôles-ont-été-retournés-et-cest-moi-qui-les-ai-fait-rougir">Deux contrôles ont été RETOURNÉS, et c'est moi qui les ai fait rougir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La première batterie de ce lot a rendu <strong>deux rouges qui étaient bien les miens</strong>. Je ne les ai pas mis sur le compte du hasard : ils disaient exactement ce que j'avais changé.</p>
 <p><strong>1. <code>test-periodicite-tva-e2e</code></strong> attendait le mot « Votre TVA » — l'intertitre que je venais de retirer. Il ne vise plus un mot mais un repère posé dans le code (<code>data-atlas="periodicite-tva"</code>), qui ne se renomme pas pour faire joli.</p>
 <p><strong>2. <code>test-compte-connexion-e2e</code></strong> exigeait <em>« le bouton du bas est là, et dit que tout est écrit »</em> — c'est-à-dire la barre permanente qu'on vient de retirer. Il défend désormais la règle : au repos, aucune barre ; et elle revient dès qu'on écrit dans un champ.</p>
 <p><strong>Dans les deux cas, on adapte le contrôle — on ne remet pas ce qui a été retiré.</strong> Une suite qui réclame l'ancien écran rend l'écran impossible à changer.</p>
 <hr>
 <h2 id="ce-que-le-contrôle-tient-maintenant">Ce que le contrôle tient maintenant</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-barre-enregistrer-e2e.ts</code> parcourt <strong>les trois écrans</strong>, pas le seul d'origine — sinon le défaut reviendrait par les deux autres.</p>
 <p><strong>Il sait échouer, et je l'ai vérifié :</strong> en retirant la condition dans la pièce partagée, <strong>les trois cas rougissent d'un coup</strong>. C'est la démonstration que la pièce est bien partagée.</p>
 <hr>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée <strong>deux fois</strong> : la première a trouvé mes deux rouges, la seconde après correction.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -147,12 +142,10 @@
 <p><strong>Les treize rouges au navigateur</strong> sont ceux qui reviennent d'une batterie à l'autre sans qu'on touche à leur code — deux d'entre eux, rouges au lot précédent, sont verts aujourd'hui sans que personne ne les ait corrigés. Ce sont des suites qui se gênent entre elles, et c'est consigné depuis le 26 août.</p>
 <hr>
 <h2 id="une-chose-que-je-nai-pas-faite-et-que-je-vous-signale">Une chose que je n'ai pas faite, et que je vous signale</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>src/app/reglages/compte/CompteClient.tsx</code> et <code>IdentiteClient.tsx</code> gardent chacun leur propre logique de « ce qui reste à enregistrer » — l'un en oui/non, l'autre en liste de champs. Ce n'est plus un défaut d'affichage depuis que la barre est commune, mais c'est encore deux façons de dire la même chose.</p>
 <p>Les unifier demande de toucher à la façon dont ces deux écrans enregistrent, ce qui n'est pas une mise en ordre : c'est un lot.</p>
 <hr>
 <h2 id="ce-qui-reste-des-réglages">Ce qui reste des Réglages</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Lot</th>
 <th>Quoi</th>

@@ -60,7 +60,6 @@
 <h1 id="la-fiche-de-sécurité-complète--verdict-du-lot">La fiche de sécurité complète : verdict du lot</h1>
 <p><em>14 et 15 octobre 2026. Codé d'après la planche <code>appli/fiche-de-securite-mieux.html</code>, validée par « Parfait, code ça », puis la carte d'après <code>appli/fiche-securite-carte-gps.html</code>. Sur <code>main</code> le 15 octobre, dans une batterie commune avec les véhicules et le banc d'essai.</em></p>
 <h2 id="ce-qui-est-codé">Ce qui est codé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point de la planche</th>
 <th>Verdict</th>
@@ -138,14 +137,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement">Ce qui a été fait autrement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les lectures ne viennent jamais de l'écran.</strong> Un enregistrement ordinaire aurait pu écrire la signature d'un ouvrier qui n'a rien lu. Elles passent par leur propre action, sur une fiche signée verrouillée le temps de l'écrire.</li>
 <li><strong>Paysage ne liste que les fiches enregistrées.</strong> Les fiches signées avant ce lot n'ont pas d'équipe : elles restent visibles, sans migration.</li>
 <li><strong>Rouvrir une fiche efface les lectures</strong> : elles portaient sur la version d'avant.</li>
 </ul>
 <h2 id="la-carte-du-point-gps-ajoutée-le-15-octobre">La carte du point GPS, ajoutée le 15 octobre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -184,7 +181,6 @@
 </tbody></table></div>
 <p><strong>Trouvé en regardant l'écran, et c'est le plus important du lot</strong> : « Relever ici » n'avait <strong>jamais</strong> pu marcher. L'en-tête posé le premier jour, <code>geolocation=()</code>, interdisait la position à Atlas lui-même ; le navigateur refusait sans rien demander. C'était sa remarque du 22 septembre, <em>« la position exacte fonctionne pas »</em>. Corrigé (<code>geolocation=(self)</code>), avec un contrôle vu rouge d'abord, et la suite navigateur relève désormais une vraie position. Un contrôle de sécurité exigeait l'interdiction : il exige maintenant « nos pages seules », comme pour la caméra.</p>
 <h2 id="ce-qui-a-été-éprouvé">Ce qui a été éprouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -219,7 +215,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

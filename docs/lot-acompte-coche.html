@@ -62,7 +62,6 @@
 <blockquote><strong>Remplacé en partie le 20 décembre 2026</strong> (<code>docs/lot-acomptes-notes.md</code>) : le « oui » de la banque avant la facture n'attend plus sur le virement (<code>acompte_devis_id</code>, <code>porterLesAcomptesRecus</code>, retirés de la migration 0237 qui n'était jamais passée) ; il note l'acompte sur son chantier. Ce document dit ce qui avait été fait le 19 décembre.</blockquote>
 <p><em>19 décembre 2026. Branche <code>lot/acompte-decoche</code>, partie de <code>origin/main</code> <code>796d98c5b</code>. Niveau 3 : <strong>pas sur <code>main</code></strong>, il attend ton « oui » à la batterie.</em></p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que tu as demandé</th>
 <th>Verdict</th>
@@ -110,13 +109,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>Ensuite il faudrais que l'acompte soit décocher par défaut ! mais facilement recochable, si il a été payer ou si un virement a été reçu que lappli capte que c'est sur ce devis une fois que l'utilisateur la accepter il ce remet automatiquement</blockquote>
 <blockquote>Fait qlqc de plus jolie pour choisir le mode de règlement</blockquote>
 <blockquote>Très bien code ça pas de batterie, pas de doublon, pas de rustine vérifie chaque étape que rien n ai cassé ailleurs</blockquote>
 <p>Tu as approuvé la planche sans choisir entre A (la feuille du bas) et B (la rangée sous la ligne). J'ai pris <strong>A</strong> : elle réutilise la feuille de toutes les autres (<code>BottomSheet</code>), B en aurait demandé une nouvelle. Le moyen se demande à chaque coche, sans virement d'office.</p>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Supprimé</th>
 <th>Pourquoi</th>
@@ -159,7 +156,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé-et-pourquoi">Ce qui a été fait autrement, ou refusé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La banque choisit l'acompte devant le virement.</strong> Les acomptes d'un devis portent tous son numéro. Parmi eux, celui dont le virement a le montant, sinon le premier dans l'ordre du devis (<code>unAcompteParDevis</code>). Ma première version ne regardait que le premier : le virement du deuxième, quand le premier était payé par chèque, était refusé. La revue l'a trouvé.</li>
 <li><strong>La facture passe avant l'acompte</strong> : ce que la banque reconnaissait avant ce lot, elle le reconnaît toujours.</li>
@@ -172,7 +168,6 @@
 <li><strong>Pas touché, hors de ta demande</strong> : la règle « le devis qui fait foi » est recopiée dans cinq fichiers hors de <code>devis.ts</code> ; noté dans <code>TODO.md</code>.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -225,7 +220,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -331,7 +325,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0 ; ESLint à 0 sur les fichiers du lot ; <code>test-pas-de-doublon</code> (« Aucun doublon neuf »), <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code> (17), <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code> (6), <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-todo-sans-titre-menteur</code>, <code>garde-tirets</code>, <code>garde-doublons</code> : verts.</p>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chaque correction a été vue rouge avant d'être verte, en retirant ce qui la tient :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'on retire</th>
@@ -386,7 +379,6 @@
 <p>Les 28 suites navigateur : <strong>28/28</strong> (<code>npm run test:e2e -- --seulement …</code>, code 0). Les deux rougies au premier passage, rejouées deux fois de plus : 2/2, puis <code>test-acompte-coche-e2e</code> seule, 1/1 (7 cas).</p>
 <p>La capture du refus, regardée, montrait la tuile « Virement » encore verte, son dessin déjà ocre : prise au milieu du retour de 200 ms. Le dessin suit maintenant la tuile (<code>transition-colors</code>), la capture se prend animations figées, et le cas vérifie que la tuile refusée redevient vide (<code>aria-pressed</code>). Sans <code>setMoyenTouche(null)</code> après le refus : <code>test-acompte-coche-e2e</code> rouge (« la tuile refusée reste pleine »).</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée une fois, sur le lot entier (<code>.claude/skills/revue-des-oublis</code>), avant ce document. Onze trouvailles, chacune relue dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -455,13 +447,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 11 (11 vraies : 10 corrigées, 1 écartée du lot et posée en question)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui tranche</th>

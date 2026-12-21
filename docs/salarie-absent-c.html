@@ -60,7 +60,6 @@
 <h1 id="salarié-absent-la-c--ce-qui-est-codé">Salarié absent, la C : ce qui est codé</h1>
 <p><em>27 octobre 2026. Sa demande : « tu peux coder la C, pas de batterie ».</em></p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -91,16 +90,13 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-relecture-a-trouvé-et-qui-est-corrigé">Ce que la relecture a trouvé, et qui est corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Retirer un salarié d'un seul jour du planning effaçait toute son absence.</strong> Une semaine notée dans Réglages, Équipe disparaissait d'un appui sur « Julien, annuler » ou sur la croix, et ses dates redevenaient proposables au client. Choisir « Matin » sur un jour de la semaine faisait pareil.</p>
 <p>Reproduit avant de corriger : la suite <code>test-absence-d-un-jour-repo.ts</code>, jouée avec l'ancien geste, rougit 4 fois sur 5 ; avec le nouveau, 8 sur 8 au vert. La période se coupe maintenant autour du jour, son motif gardé, dans une seule écriture avec les chantiers qu'elle défait.</p>
 <p><strong>Le moment d'un jour se lisait mal</strong> : une absence qui commence un jeudi après-midi s'affichait « journée » le jeudi. Il se lit désormais sur le jour.</p>
 <h2 id="trouvé-en-jouant-le-glissé-et-corrigé">Trouvé en jouant le glissé, et corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La feuille sortait de l'écran et glissait avec les mois.</strong> La fiche du jour vit dans le carrousel des mois, qui se déplace sous le doigt : une feuille posée dedans se mesurait sur lui, pas sur l'écran. Et glisser le curseur faisait tourner les mois, ce qui refermait la feuille. Deux corrections, chacune à sa source : la feuille se dessine sous la page entière (comme le calendrier des périodes de Ma TVA), et le carrousel ne glisse plus que sous un doigt posé sur lui. Un contrôle tient désormais que la feuille tient dans l'écran.</p>
 <p><strong>Ce qui n'est pas de ce lot</strong> : <code>test-planning-e2e</code> lit le devis d'un chantier neuf avant que sa création l'ait écrit, en insère un second, et la base refuse. Rouge deux fois sur quatre ici, vert sur <code>main</code> ; noté dans <code>TODO.md</code>.</p>
 <h2 id="ce-qui-a-été-fait-autrement-que-la-planche">Ce qui a été fait autrement que la planche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>la planche</th>
@@ -115,7 +111,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-éprouvé-ici">Ce qui a été éprouvé ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -166,7 +161,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>qui</th>

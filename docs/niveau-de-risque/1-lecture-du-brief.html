@@ -61,13 +61,11 @@
 <p><strong>14 septembre 2026.</strong> Proposition reçue : remplacer « tout changement dans <code>src/</code> = Niveau 3 » par un niveau choisi sur le risque réel.</p>
 <hr>
 <h2 id="1-le-constat-est-exact">1. Le constat est exact</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La règle actuelle vit dans <code>scripts/_niveau-de-risque.mjs</code> :</p>
 <p>``<code>js if (/^(src|drizzle)\//.test(c) || c === "package.json" || c === "next.config.ts") return 3; </code>``</p>
 <p>Un mot changé dans un écran déclenche donc la batterie complète (~50 min).</p>
 <p><strong>Et la moitié de <code>src/</code> est réellement locale</strong> : 339 fichiers sur 697 n'atteignent qu'un seul point d'entrée de l'application (<code>3-mesures.md</code>). Le grief est fondé.</p>
 <h2 id="2-ce-qui-est-refusé-dans-le-brief-et-pourquoi">2. Ce qui est refusé dans le brief, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="21-la--liste-de-fichiers-centraux-connus---refusée">2.1 La « liste de fichiers centraux connus » — refusée</h3>
 <p>Une liste tenue à la main pourrit, et sa panne est <strong>silencieuse</strong> : elle laisse partir du danger sans rien dire.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -101,10 +99,8 @@
 <h3 id="24--claude-annonce-risque--niveau--raison---refusé-comme-mécanisme">2.4 « Claude annonce Risque / Niveau / Raison » — refusé comme mécanisme</h3>
 <p>Si c'est la session qui écrit la ligne, le niveau redevient <strong>déclaratif</strong> — précisément ce que le brief dit vouloir éviter. La ligne doit être <strong>calculée et imprimée par le garde-fou</strong> à partir du diff : une sortie, jamais une entrée.</p>
 <h2 id="3-ce-qui-est-proposé-à-la-place">3. Ce qui est proposé à la place</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le rayon d'impact se <strong>calcule</strong> sur le graphe d'imports inverse. La règle complète — avec les deux corrections apportées par la revue — est au §4 de <code>2-revue-d-architecture.md</code>.</p>
 <h2 id="4-une-erreur-de-ce-document-corrigée">4. Une erreur de ce document, corrigée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La première version citait comme cas de référence mesuré :</strong></p>
 <p>``<code> src/app/chantiers/[id]/coordonnees/actions.ts  →  3 points d'entrée </code>``</p>
 <p><strong>C'était le mauvais fichier.</strong> Le lot en cours porte sur les coordonnées <strong>client</strong>, pas chantier. La mesure était réelle, mais elle ne portait pas sur le lot dont il était question.</p>

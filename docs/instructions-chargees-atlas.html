@@ -61,7 +61,6 @@
 <p>Relevé du 14 septembre 2026. Tout ce qui suit est lu dans le dépôt, pas de mémoire.</p>
 <hr>
 <h2 id="1-le-fichier-de-règles">1. Le fichier de règles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Oui, chargé</strong> : <code>/home/user/Atlas-app/CLAUDE.md</code></p>
 <p>Il est lu au début de <strong>chaque</strong> conversation, et il en importe cinq autres :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -91,7 +90,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="2-les-trois-niveaux-dépreuve">2. Les trois niveaux d'épreuve</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>C'est <strong>ce que le lot touche</strong> qui décide, jamais l'habitude.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que le lot touche</th>
@@ -119,7 +117,6 @@
 <p><strong>Niveau 1, pendant qu'on écrit</strong> : les suites du domaine touché, à la main — <code>npx tsx scripts/test-&lt;la-suite&gt;.ts</code>. Un contrôle joué en boucle sur ce qu'on vient d'écrire vaut mieux qu'une batterie jouée une fois à la fin.</p>
 <hr>
 <h2 id="3-quand-la-batterie-complète-50-min-doit-tourner">3. Quand la batterie complète (~50 min) doit tourner</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Elle est obligatoire :</strong></p>
 <ul>
 <li>dès que le lot touche <code>src/</code> ou <code>drizzle/</code> ;</li>
@@ -136,7 +133,6 @@
 <p><strong>Et pendant qu'elle mesure, le dossier se ferme</strong> (<code>verrou-batterie.mjs</code> + <code>garde-batterie.mjs</code>) : plus rien ne s'écrit tant qu'elle tourne. Lire reste possible.</p>
 <hr>
 <h2 id="4-pourquoi-le-niveau-3-sur-la-fiche-client">4. Pourquoi le niveau 3 sur la fiche client</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La modification en cours — la porte « Modifier ses coordonnées » — touche <strong><code>src/</code></strong> :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Fichier</th>
@@ -171,7 +167,6 @@
 <p>Le garde-fou la refuserait de toute façon : il lit le diff, pas ce qu'on déclare.</p>
 <hr>
 <h2 id="ce-qui-a-déjà-été-joué-avant-elle">Ce qui a déjà été joué avant elle</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>npx tsc --noEmit</code> — vert</li>
 <li><code>npm run lint</code> — 0 erreur</li>

@@ -79,7 +79,6 @@
 <p><strong>État :</strong> codé sur la branche <code>claude/pour-mon-comptable-soigne</code>, <strong>pas encore sur <code>main</code></strong>. Le lot est de niveau 3 (une migration, de l'argent) : la batterie se joue avant de pousser, et il a demandé qu'elle ne parte pas ce soir.</p>
 <hr>
 <h2 id="1-les-deux-défauts-quil-a-signalés">1. Les deux défauts qu'il a signalés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Son signalement</th>
 <th>Verdict</th>
@@ -103,7 +102,6 @@
 <p><strong>Le contrôle du montant vaut partout où une pièce se joint</strong> : le ticket choisi parmi deux, le ticket photographié depuis sa ligne (vérifié AVANT d'être rangé, sans quoi un refus laissait un achat rangé et une ligne vide), la facture de fournisseur, la facture d'Atlas (contre ce qui reste à payer), la facture faite hors d'Atlas. « Payée en partie » se dit sans alerte : c'est le cas normal d'un acompte.</p>
 <hr>
 <h2 id="2-lécran-point-par-point">2. L'écran, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sur la planche</th>
 <th>Codé</th>
@@ -151,7 +149,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="3-le-dossier-pdf-point-par-point">3. Le dossier PDF, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sur la planche</th>
 <th>Codé</th>
@@ -195,7 +192,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="4-la-page-du-comptable-point-par-point">4. La page du comptable, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sur la planche</th>
 <th>Codé</th>
@@ -235,7 +231,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="5-ce-qui-a-été-fait-autrement-et-pourquoi">5. Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La phrase d'un écart est plus courte que sur la planche.</strong> La planche écrivait <em>« Elle attend 1 728,00 € : ce virement en paie une partie, il restera 864,00 € »</em> sous un encart qui montrait déjà les deux montants. L'écran dit <em>« Ce virement en paie une partie, il restera 864,00 € »</em> : le montant ne se répète pas (<code>CLAUDE.md</code> §3, le moins de mots).</li>
 <li><strong>Sans banque mais avec des lignes déjà lues</strong>, l'écran garde le point et le Check up, et la ligne de la banque dit « Aucune banque reliée » avec « Relier ma banque ». La planche ne montrait le cas sans banque que sans aucune ligne ; dans l'autre cas, le Check up a encore des tickets à relier, et son bilan doit pouvoir s'écrire.</li>
@@ -245,11 +240,9 @@
 <li><strong>La facture faite hors d'Atlas a son propre lecteur</strong>, qui ne rend que le total et le numéro. Le lecteur des factures de fournisseurs lisait des lignes d'articles d'un fournisseur qui écrit à l'artisan : pas la même pièce. Sans clé ou sans total lisible, l'écran le fait taper.</li>
 </ul>
 <h2 id="6-trouvé-en-route-et-refermé">6. Trouvé en route, et refermé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La contrainte de cohérence de la migration 0143 ne refusait rien sur une ligne « à justifier ».</strong> Elle finissait par « la justification est l'une de celles-ci », ce qui vaut <em>inconnu</em> quand la justification est vide ; et une contrainte qui vaut inconnu passe. Une ligne à justifier qui portait un ticket ou un motif entrait donc sans refus. L'épreuve de 0148 sur une base habitée l'a montré dès son premier jet (<code>scripts/test-migration-0148-base-habitee.ts</code>).</p>
 <p>0148 la referme, <strong>sans risquer sa base</strong> : la nouvelle règle est posée pour toute écriture nouvelle, sans juger les lignes d'hier. Une ligne ancienne qui ne la tiendrait pas ne peut donc pas bloquer la migration, comme 0087 l'avait fait le 13 septembre. Elle se validera une fois sa base regardée.</p>
 <h2 id="7-ce-qui-a-été-éprouvé-sans-batterie">7. Ce qui a été éprouvé, sans batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Résultat</th>
@@ -303,7 +296,6 @@
 <p><strong>Le chemin entier a été joué</strong> dans un vrai navigateur : une facture photographiée depuis la carte d'un virement reçu, son total tapé (aucune clé d'IA ici), l'écart montré, jointe quand même, le dossier arrêté, son PDF ouvert avec la facture posée au bout.</p>
 <p><strong>Les écrans ont été regardés</strong>, état par état, à la largeur de son téléphone : deux défauts en sont sortis et sont corrigés (les titres de rubrique en serif, un « ? » seul à la ligne).</p>
 <h2 id="8-ce-qui-reste-ouvert">8. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>

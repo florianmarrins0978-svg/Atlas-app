@@ -62,7 +62,6 @@
 <p><code>ARCHITECTURE.md</code> §708, §709, §710. Aucune migration.</p>
 <hr>
 <h2 id="le-ticket-de-gasoil--la-cause-trouvée">Le ticket de gasoil : la cause trouvée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur Scaleway, les fichiers vont dans un compartiment S3 ; sur son ancien espace, sur le disque. Les deux rangeaient la photo sous un nom différent :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -82,7 +81,6 @@
 <p>Aucun test ne pouvait le voir : la batterie range sur le disque, jamais dans un compartiment S3. Le test neuf fait tourner le vrai rangement S3.</p>
 <p><strong>Confiance : forte que c'était ça</strong>, pas certaine. Ce qui le confirmera : un ticket scanné et enregistré sur <code>app.cause.fr</code> une fois ce lot en ligne. Si l'écran dit alors autre chose, c'est l'IA (crédit, plafond), et le message dit laquelle.</p>
 <h2 id="ce-qui-a-été-regardé-et-comment">Ce qui a été regardé, et comment</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Cette session n'a pas accès à <code>app.cause.fr</code> en tant qu'utilisateur, ni aux journaux de Scaleway. Une <strong>copie de la production</strong> a donc été montée ici : l'application construite comme en production, le stockage S3 sur un émulateur avec verrou d'objet (comme <code>cause-fichiers</code>), sans Redis, une base aux 243 migrations. Puis un audit de sécurité ciblé sur ce que Scaleway change.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -114,7 +112,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Défaut</th>
 <th>Ce qu'il voyait</th>
@@ -153,7 +150,6 @@
 </tbody></table></div>
 <p>Chaque défaut a d'abord eu son test rouge, puis sa correction, puis son vert.</p>
 <h2 id="la-vérification-à-la-racine">La vérification à la racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa question : est-ce que des couches de code empilées créent des failles ? Trois endroits en avaient, et c'est chaque fois la même forme : <strong>une même décision écrite plusieurs fois, et les copies qui divergent</strong> quand la production change.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Où</th>
@@ -203,13 +199,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="corrigé-noir-sur-blanc">Corrigé noir sur blanc</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>J'ai d'abord écrit « c'est l'IA qui refuse, pas Scaleway ».</strong> C'était incomplet : sur la copie, le scan allait jusqu'à l'IA, et je n'ai pas joué l'enregistrement. C'est l'audit qui a trouvé le refus du nom de la photo, propre à Scaleway.</li>
 <li><strong>J'ai d'abord cru que la production n'avait plus de crédit OpenAI.</strong> C'est la clé de cette session qui est vide (473 lectures du banc « la photo reprend le logo », le même jour) ; celle de la production n'est pas lisible d'ici.</li>
 </ul>
 <h2 id="ce-qui-na-pas-pu-être-vérifié-ici">Ce qui n'a pas pu être vérifié ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Ce qui le dira</th>
@@ -228,7 +222,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-attend-sa-décision-ou-son-geste">Ce qui attend sa décision ou son geste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ordre</th>
 <th>Quoi</th>
@@ -268,7 +261,6 @@
 <p>Pour 1 et 2, la proposition : reconnaître <strong>son</strong> entreprise par l'adresse de son compte, comme l'éditeur de Cause. Elle n'aurait ni essai qui finit, ni plafond IA. Rien n'est codé sans son « oui ».</p>
 <p>Pour 5, Scaleway sait appeler une adresse à heure fixe avec un en-tête secret (déclencheur CRON du conteneur, <code>x-cron-secret</code>). Pas vérifié d'ici : la console de Scaleway ne s'ouvre pas depuis cette session.</p>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Niveau 3 (rayon de 175 points d'entrée, le devis, la connexion). Batterie complète jouée le 16 décembre 2026 sur <code>93bc969</code>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -293,7 +285,6 @@
 </tbody></table></div>
 <p><strong>Le seul rouge ne venait pas de ce lot.</strong> <code>test-le-client-s-est-trompe-e2e</code> choisit sur la page du client un jour tiré quarante-cinq jours plus loin. Ce 16 décembre, ce jour était le lundi 1er février 2027, et la page l'écrit « le lundi 1er février 2027 », ce qui est juste. La suite n'attendait qu'un nombre (« 1 », jamais « 1er ») : elle tombait chaque fois que son jour tombait un 1er du mois. Rejouée sur <code>main</code> (<code>0137d8a4</code>), elle y est rouge de la même façon ; corrigée (elle accepte « 1er »), elle est verte sur ce lot. Le produit n'y est pour rien : le client voit et choisit bien sa date.</p>
 <h2 id="en-production">En production</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Servi sur <code>app.cause.fr</code> depuis le 16 décembre 2026 au soir</strong> (<code>baea1db</code>, vérifié : la page de santé répond, et annonce ce commit).</p>
 <p>Le premier déploiement a été refusé : les deux clés des notifications ont été enregistrées dans la console Scaleway quarante secondes après la bascule, et le formulaire de la console a remis l'image qu'il avait lue. La vérification n'a donc jamais vu la nouvelle version, et l'image d'avant a été remise toute seule : rien n'a été cassé ni perdu. La même version, construite ici comme dans l'image, démarre en un dixième de seconde. Le déploiement relancé tel quel est passé.</p>
 <p><strong>Ce qu'il reste à faire de ton côté</strong> : scanner un ticket de gasoil sur <code>app.cause.fr</code>, et me dire ce que l'écran répond. C'est la seule preuve que ce poste ne peut pas apporter.</p>

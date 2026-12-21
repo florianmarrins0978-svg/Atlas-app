@@ -60,7 +60,6 @@
 <h1 id="la-page-du-logo--une-image-lue-au-bon-octet-un-texte-qui-ne-fait-plus-tomber-le-serveur">La page du logo : une image lue au bon octet, un texte qui ne fait plus tomber le serveur</h1>
 <p>17 décembre 2026. Le rouge du logo couché qui revenait dans chaque batterie, et un second défaut trouvé en le regardant.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -99,13 +98,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le logo.</strong> Trois batteries de suite, la photo couchée du fond n'arrivait pas en base, et elle passait seule. Le journal ne disait rien : les refus de l'image étaient muets. Rendus bavards, le premier rouge a donné la cause : « illisible par le lecteur du PDF ». Or la même photo, hors de l'appli, se lit très bien.</p>
 <p>La bibliothèque qui fabrique les PDF lit un JPEG depuis le début du bloc de mémoire où il est rangé, sans regarder où il commence. Le serveur range les petites images (moins de 4 Ko) dans un bloc commun, à la suite d'autres choses : l'image y commence n'importe où, et la bibliothèque lit ce qui la précède. D'où le hasard : tout dépend de ce que le serveur a rangé avant elle.</p>
 <p>Ce que tu aurais vu : un petit logo JPEG refusé « Cette image ne s'ouvre pas », une fois sur plusieurs. Et, plus grave, ce même logo relu pour un devis, posé ou non selon la mémoire du serveur à ce moment.</p>
 <p><strong>Le texte.</strong> En lisant le journal du serveur pendant la suite du logo : une erreur à chaque ouverture de L'allure et de « Placer sur la page » dès qu'un texte y est posé. La largeur de chaque lettre se mesure dans le navigateur, et le serveur essayait de la mesurer lui aussi. Il renvoyait une page sans l'écran, et ton téléphone le reconstruisait seul : plus lent, et une erreur au journal à chaque fois.</p>
 <h2 id="la-correction">La correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -128,7 +125,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -147,7 +143,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Test</th>
 <th>Ce qu'il tient</th>
@@ -171,7 +166,6 @@
 </tbody></table></div>
 <p>Avant la batterie, les 39 suites base qui fabriquent un PDF ou touchent ces fichiers : 39 sur 39 vertes.</p>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée le 17 décembre 2026 sur <code>main</code> d'alors (<code>529bf25d8</code>, le lot du devis compris) plus ce lot. Niveau 3 : la porte des images atteint 112 points d'entrée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -196,7 +190,6 @@
 </tbody></table></div>
 <p>Le journal du serveur de la batterie : plus aucun « document is not defined », et aucune image du logo refusée.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
