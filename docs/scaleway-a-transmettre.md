@@ -100,7 +100,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | Absent | Ce qui est éteint | Quand le poser |
 |---|---|---|
 | `ATLAS_PAIEMENT_SECRET_CROCHET` | renouvellements, impayés, résiliations faites chez Stripe, facture de Cause | avant d'ouvrir les ventes |
-| `ATLAS_VENDEUR_NOM`, `_ADRESSE`, `_SIRET`, `_TVA`, `_EMAIL` | la facture d'abonnement de Cause | avec le secret du webhook |
+| `ATLAS_VENDEUR_NOM`, `_ADRESSE`, `_SIRET`, `_TVA`, `_EMAIL` | la facture d'abonnement de Cause | avec le secret du webhook. **`ATLAS_VENDEUR_TVA` reste vide tant que Cause n'a pas de numéro de TVA actif** (sa réponse du 21 décembre 2026) : la facture de Cause ne part pas, et en franchise sa TVA à 20 % codée en dur serait fausse (`TODO.md`) |
 | `ATLAS_EDITEUR_EMAIL` (variable) | la page des idées reçues : sans elle personne n'est éditeur, et les idées envoyées depuis l'appli ne se lisent nulle part (`src/server/editeur.ts`) | dès qu'il veut les lire : son adresse de connexion |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_APPLE_ID`, `AUTH_APPLE_SECRET` | entrer avec Google ou Apple : les boutons se dessinent toujours (`src/lib/fournisseurs-connexion.ts`), et répondent « pas encore branché » | s'il veut ces boutons (`docs/entrer-avec-google.md`) |
 | `ATLAS_GOOGLE_CLIENT_ID`, `ATLAS_GOOGLE_CLIENT_SECRET`, `ATLAS_GOOGLE_REDIRECTION` | la liaison avec l'agenda Google (`src/server/agenda/google.ts`) | s'il veut la proposer |

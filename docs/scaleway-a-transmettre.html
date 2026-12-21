@@ -337,7 +337,7 @@
 <tr>
 <td><code>ATLAS_VENDEUR_NOM</code>, <code>_ADRESSE</code>, <code>_SIRET</code>, <code>_TVA</code>, <code>_EMAIL</code></td>
 <td>la facture d'abonnement de Cause</td>
-<td>avec le secret du webhook</td>
+<td>avec le secret du webhook. <strong><code>ATLAS_VENDEUR_TVA</code> reste vide tant que Cause n'a pas de numéro de TVA actif</strong> (sa réponse du 21 décembre 2026) : la facture de Cause ne part pas, et en franchise sa TVA à 20 % codée en dur serait fausse (<code>TODO.md</code>)</td>
 </tr>
 <tr>
 <td><code>ATLAS_EDITEUR_EMAIL</code> (variable)</td>

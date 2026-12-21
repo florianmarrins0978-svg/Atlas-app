@@ -7,6 +7,7 @@
 | | |
 |---|---|
 | à lui, avant d'ouvrir les ventes | `ATLAS_PAIEMENT_CLE` en `sk_live_` ; le webhook Stripe et `ATLAS_PAIEMENT_SECRET_CROCHET` ; les cinq `ATLAS_VENDEUR_…` |
+| à lui, avant d'ouvrir les ventes : la TVA de Cause | il n'a pas encore de numéro de TVA actif (sa réponse du 21 décembre). Or Cause facture ses abonnements à 20 % en dur (`TVA_ABONNEMENT_POURCENT`, `src/lib/abonnements.ts`, et le taux posé chez Stripe, `src/server/paiement/stripe.ts`), et sa facture exige un numéro de TVA (`src/lib/facture-atlas.ts`). Sans numéro : pas de facture de Cause. En franchise : la TVA de Cause doit devenir un réglage (`CLAUDE.md` §3), du code à faire |
 | à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
 | à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
 
