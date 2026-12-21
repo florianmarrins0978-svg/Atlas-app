@@ -28,6 +28,8 @@ import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
 import { LIGNE_ARRETEE, estFigee, lireLesArrets } from "./dossiers-comptables";
 import { lireLaLiaison, reglementsARemettre, reglementsRemis, relierLaRemise } from "./banque";
+import { lireLesCorrections } from "./ecritures-correctives";
+import type { Correction } from "@/lib/ecritures-correctives";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
@@ -241,6 +243,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme")))
     : [];
   const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc, paiementId: c.paiementId }]));
+  const aLArret = await reponsesALArret(tx, lignes);
 
   return lignes.map((l) => {
     const t = l.achatId ? parTicket.get(l.achatId) : undefined;
@@ -255,7 +258,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
             ? Boolean(jointe)
             : l.justification !== null;
     const justification = tient ? l.justification : null;
-    const emise = parCle.get(l.cle) ?? null;
+    const emise = aLArret.get(l.cle) ?? parCle.get(l.cle) ?? null;
     const totalDeLaPiece =
       justification === "ticket"
         ? (t?.totalTtc ?? null)
@@ -294,6 +297,45 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       origine: "banque" as const,
     };
   });
+}
+
+/**
+ * LA FACTURE QU'UNE LIGNE FIGÉE PAYAIT À L'ARRÊT, quand le règlement qu'elle
+ * apportait a été retiré depuis. Le retrait rend son virement à sa question
+ * (migration 0252) et la ligne peut en recevoir une autre ; la relecture du
+ * dossier arrêté, elle, doit rester ce PDF (`ligneFigee`). L'annulation,
+ * notée au geste, garde la facture que la ligne payait : la première de son
+ * virement, puisqu'un « oui » sur une ligne figée n'est possible qu'après
+ * elle (`refusDuOuiApresLArret`). Une ligne rejetée se relit telle qu'elle
+ * est maintenant : c'est sa correction que son comptable attend.
+ */
+async function reponsesALArret(
+  tx: DbOrTx,
+  lignes: readonly Pick<typeof mouvementsBancaires.$inferSelect, "id" | "cle" | "jour" | "createdAt" | "sens">[]
+): Promise<Map<string, LigneDuReleve["factureEmise"]>> {
+  const entrees = lignes.filter((l) => l.sens === "entree");
+  if (entrees.length === 0) return new Map();
+  const virements = await tx.select({ id: virementsRecus.id, cle: virementsRecus.cle }).from(virementsRecus).where(inArray(virementsRecus.cle, entrees.map((l) => l.cle)));
+  const corrections = virements.length ? await lireLesCorrections(tx) : [];
+  const premiere = new Map<string, Correction>();
+  for (const c of corrections) if (c.virementId !== null && !premiere.has(c.virementId)) premiere.set(c.virementId, c);
+  const parCle = new Map(virements.flatMap((v) => (premiere.has(v.id) ? [[v.cle, premiere.get(v.id)!] as const] : [])));
+  if (parCle.size === 0) return new Map();
+
+  const numeros = [...new Set([...parCle.values()].map((c) => c.facture))];
+  const totaux = new Map(
+    (await tx.select({ numero: factures.numeroCommercial, totalTtc: factures.totalTtc }).from(factures).where(inArray(factures.numeroCommercial, numeros))).map((f) => [f.numero, f.totalTtc])
+  );
+  const reponses = new Map<string, LigneDuReleve["factureEmise"]>();
+  for (const l of entrees) {
+    const c = parCle.get(l.cle);
+    if (!c || !(await estFigee(tx, l))) continue;
+    const totalTtc = totaux.get(c.facture);
+    // La clé étrangère de l'annulation vers sa facture (0252) l'interdit.
+    if (totalTtc === undefined) throw new Error(`L'annulation du règlement ${c.reglementId} vise la facture ${c.facture}, introuvable.`);
+    reponses.set(l.cle, { numero: c.facture, totalTtc, paiementId: c.reglementId });
+  }
+  return reponses;
 }
 
 /** Un ticket, et ce que la règle des achats lit de lui et de sa ligne. */

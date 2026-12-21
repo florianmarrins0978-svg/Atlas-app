@@ -230,8 +230,8 @@ async function main() {
       await dossier.locator('[data-atlas="verifier-ligne-a-ligne"]').click();
       await c.waitForURL(`${BASE}/comptable/clients/${accesId}/${dossierId}/verifier`, { timeout: 15_000 });
       assert.match(await c.locator('[data-atlas="avancement"]').innerText(), /0 sur 1/);
-      // Fermer la ramène à son client, à la place du dossier.
-      assert.equal(await c.locator('[data-atlas="fermer-apercu"]').getAttribute("href"), `/comptable/clients/${accesId}#dossier-${dossierId}`);
+      // Fermer la ramène à son client, à la place du dossier, dans SON exercice (`adresseDuDossierArrete`).
+      assert.equal(await c.locator('[data-atlas="fermer-apercu"]').getAttribute("href"), `/comptable/clients/${accesId}?exercice=2019#dossier-${dossierId}`);
 
       await c.locator('[data-atlas="ligne-du-comptable"]', { hasText: "PRLV VERIF E2E" }).locator('[data-atlas="ouvrir-justificatif"]').click();
       await c.click('[data-atlas="rejeter"]');

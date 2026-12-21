@@ -5,6 +5,7 @@ import { avecCivilite } from "../src/lib/civilite";
 import { pool } from "../src/server/db/client";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE, ACCUEIL_EXACT } from "./_adresse";
+import { jourDuPatron } from "./_jour-e2e";
 
 // **« Est-ce qu'il y a une possibilité pour que la facture rentre au relevé de
 // TVA seulement une fois que le client m'a payé ? »** — le patron, le 14 août
@@ -432,6 +433,45 @@ async function main() {
     );
     const apres = await collectee(page);
     assert.strictEqual((apres - avant).toFixed(2), "100.00", `l'acompte remis a apporté ${(apres - avant).toFixed(2)} €`);
+  });
+
+  // Sa décision du 15 décembre 2026 (« on suit ta recommandation ») : un
+  // règlement qu'un dossier arrêté a rangé s'annule au dossier suivant. Par SA
+  // porte : la croix, sous un dossier arrêté qui porte l'acompte.
+  await test("LA CROIX APRÈS L'ARRÊT : l'acompte s'annule au dossier suivant, au compte de son moyen", async () => {
+    const { chantierId } = await chantierRealise(page, "arrete");
+    const numero = await emettre(page, chantierId);
+    await page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+    const ligne = page.locator("li").filter({ hasText: numero });
+    await ligne.locator('[data-atlas="noter-un-reglement"]').click();
+    await ligne.getByLabel("Montant reçu, en euros").fill("600");
+    await ligne.locator('[data-atlas="moyen-du-reglement"]').selectOption("cheque");
+    await ligne.getByRole("button", { name: "Enregistrer ce règlement" }).click();
+    const croix = ligne.getByRole("button", { name: /^Retirer le règlement de 600,00/ });
+    await croix.waitFor({ timeout: 15_000 });
+
+    const { rows: [f] } = await inspecter(`SELECT id, entreprise_id FROM factures WHERE numero_commercial = $1`, [numero], 1);
+    const { rows: [r] } = await inspecter(`SELECT id, moyen FROM paiements_facture WHERE facture_id = $1`, [f.id], 1);
+    const deja = await inspecter(`SELECT 1 FROM dossiers_comptables WHERE entreprise_id = $1`, [f.entreprise_id]);
+    assert.strictEqual(deja.rowCount, 0, "un dossier de démonstration traîne : la suite ne mesure rien");
+    // Le dossier arrêté qui a rangé l'acompte : ses fichiers ne sont pas l'objet ici.
+    const jour = jourDuPatron();
+    await inspecter(
+      `INSERT INTO dossiers_comptables (entreprise_id, du, au, fichier_cle, taille_octets, empreinte, garde_jusqu_au, arrete_par)
+       SELECT $1, $2, $2, 'e2e-croix-apres-arret', 1, repeat('0', 64), '2036-12-31', utilisateur_id FROM membres_entreprise WHERE entreprise_id = $1 LIMIT 1`,
+      [f.entreprise_id, jour],
+      1
+    );
+    try {
+      await croix.click();
+      await ligne.locator('[data-atlas="reglement-retire"]').waitFor({ timeout: 15_000 });
+      const { rows } = await inspecter(`SELECT compte, reprise, montant::text AS montant FROM ecritures_correctives WHERE reglement_id = $1`, [r.id]);
+      assert.strictEqual(r.moyen, "cheque", "le chèque touché n'a pas été noté : la suite ne mesure pas le bon compte");
+      assert.deepStrictEqual(rows, [{ compte: "chequesAEncaisser", reprise: null, montant: "600.00" }], "retiré après l'arrêt, l'acompte n'est pas annulé au compte des chèques");
+    } finally {
+      await inspecter(`DELETE FROM ecritures_correctives WHERE reglement_id = $1`, [r.id]);
+      await inspecter(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1 AND fichier_cle = 'e2e-croix-apres-arret'`, [f.entreprise_id], 1);
+    }
   });
 
   await test("UN MONTANT TROP GRAND EST REFUSÉ, et le refus lui parvient", async () => {

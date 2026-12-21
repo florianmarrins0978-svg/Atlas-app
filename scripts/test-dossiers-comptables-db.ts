@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
+import { Pool } from "pg";
 import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { ajouterMouvements, ajouterVirements, confirmerLaLigneRecue, confirmerVirement, defaireReponse, relierLaRemise, virementsDepuis, type MouvementEnBase } from "../src/server/repositories/banque";
+import { ajouterMouvements, ajouterVirements, confirmerLaLigneRecue, confirmerVirement, defaireReponse, ecarterVirement, relierLaRemise, virementsDepuis, type MouvementEnBase } from "../src/server/repositories/banque";
 import { delier, marquerTicketPerdu, lignesDuReleve, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { categoriesDuSens } from "../src/lib/categories-comptables";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
-import { verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
+import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
 import { jourIso, jourNumerique } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
@@ -17,7 +18,7 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
-import { facturesAvecPaiements, noterPaiement, poserReglementRecu, reglerExigibilite, remettrePaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
+import { basculerAcquittee, facturesAvecPaiements, noterPaiement, poserReglementRecu, reglerExigibilite, remettrePaiement, retirerPaiement } from "../src/server/repositories/paiements-facture";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
 import { lireObjet } from "../src/server/storage";
@@ -673,6 +674,237 @@ async function main() {
     const fin = await fecDuSuivant(tard);
     assert.equal(soldeDe(fin, (x) => x[4] === "471"), 0, "le règlement redonné à la ligne ne vide pas l'attente");
     assert.equal(soldeDe(fin, (x) => x[0] !== "VT" && x[4]!.startsWith("411")), -50);
+  });
+
+  // La revue du 21 décembre 2026 : la relecture d'un dossier arrêté se fait en
+  // direct (`completer`), et le retrait rend le virement à sa question (0252).
+  await test("un dossier arrêté se relit tel qu'il a été arrêté, après le retrait du règlement de sa ligne et sa nouvelle réponse", async () => {
+    const relu = await contexte("relu");
+    await exerciceLoinDAujourdhui(relu);
+    const aujourdhui = jourIso(new Date());
+    const erreur = (await factureEmise(relu, "Mme Avant", "100", new Date())) as { id: string; numeroCommercial: string };
+    const juste = (await factureEmise(relu, "M. Apres", "100", new Date())) as { id: string };
+    await ajouterMouvements(relu, [{ cle: "VIR-RELU", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR RELU" }]);
+    const [ligne] = await lignesDuReleve(relu, aujourdhui, aujourdhui);
+    assert.equal((await confirmerLaLigneRecue(relu, ligne!.id, erreur.id, "50.00")).ok, true);
+    await arreterHierEtAujourdhui(relu);
+    const [rangee] = await listerDossiers(relu);
+    const lien = await creerLienComptable(relu, rangee!.id, new Date());
+    assert.equal(lien.ok, true, JSON.stringify(lien));
+    const lue = async () => (await dossierParJeton((lien as { jeton: string }).jeton))!.lignes.find((l) => l.id === ligne!.id)!;
+    assert.equal((await lue()).factureEmise?.numero, erreur.numeroCommercial, "le montage ne mesure rien : la ligne arrêtée ne dit pas sa facture");
+
+    await retirerPaiement(relu, (await premierReglement(relu, erreur.id)).id);
+    assert.equal((await lue()).factureEmise?.numero, erreur.numeroCommercial, "retiré après l'arrêt, le dossier arrêté relit sa ligne « à justifier »");
+    const [v] = await virementsDepuis(relu, veilleDe(aujourdhui));
+    assert.equal((await confirmerVirement(relu, v!.id, juste.id, "50.00")).ok, true);
+    assert.equal((await lue()).factureEmise?.numero, erreur.numeroCommercial, "redonnée après l'arrêt, la ligne arrêtée change de facture");
+  });
+
+  await test("une ligne arrêtée que sa comptable rejette, donnée après à une facture : le règlement attend au 471, la banque ne double pas", async () => {
+    const rej = await contexte("rejet-oui");
+    await exerciceLoinDAujourdhui(rej);
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(rej, "M. Rejet", "100", new Date())) as { id: string };
+    const vir = { cle: "VIR-REJET", date: aujourdhui, montant: "50.00", payeur: null, libelle: "VIR REJET" };
+    await ajouterMouvements(rej, [{ cle: vir.cle, date: vir.date, montant: vir.montant, sens: "entree", contrepartie: null, libelle: vir.libelle }]);
+    await ajouterVirements(rej, [vir]);
+    const [ligne] = await lignesDuReleve(rej, aujourdhui, aujourdhui);
+    assert.equal((await poserMotif(rej, ligne!.id, "remboursement")).ok, true);
+    await arreterHierEtAujourdhui(rej);
+    const [rangee] = await listerDossiers(rej);
+    const lien = await creerLienComptable(rej, rangee!.id, new Date());
+    assert.equal(lien.ok, true, JSON.stringify(lien));
+    assert.deepEqual(await poserVerdictParJeton((lien as { jeton: string }).jeton, ligne!.id, "rejete", "C'est le paiement de M. Rejet"), { ok: true });
+
+    assert.equal((await delier(rej, ligne!.id)).ok, true, "une ligne rejetée ne se délie pas");
+    const oui = await confirmerLaLigneRecue(rej, ligne!.id, f.id, "50.00");
+    assert.equal(oui.ok, true, JSON.stringify(oui));
+    const suivant = await fecDuSuivant(rej);
+    assert.equal(soldeDe(suivant, (x) => x[4] === "512"), 0, "la banque compte deux fois une ligne déjà au dossier arrêté");
+    assert.equal(soldeDe(suivant, (x) => x[4] === "471"), 50, "le règlement relié après l'arrêt n'attend pas au 471 que sa comptable reclasse");
+    assert.equal(soldeDe(suivant, (x) => x[0] !== "VT" && x[4]!.startsWith("411")), -50);
+  });
+
+  // « Annuler », juste après un « oui » qui a relié la ligne arrêtée à un
+  // règlement noté à la main : l'arrêté ne porte pas ce lien, il se défait.
+  // Une fois le dossier suivant arrêté, qui l'a fait entrer par l'attente, non.
+  await test("un « oui » qui relie une ligne arrêtée à un règlement noté depuis se défait, jusqu'à l'arrêt qui le porte", async () => {
+    const lien = await contexte("lien-defait");
+    await exerciceLoinDAujourdhui(lien);
+    const aujourdhui = jourIso(new Date());
+    const veille = veilleDe(aujourdhui);
+    const jourDeLaLigne = veilleDe(veille);
+    const f = (await factureEmise(lien, "Mme Lien", "100", new Date(Date.now() - 3 * 86_400_000))) as { id: string };
+    await ajouterMouvements(lien, [{ cle: "VIR-LIEN", date: jourDeLaLigne, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR LIEN" }]);
+    const [ligne] = await lignesDuReleve(lien, jourDeLaLigne, jourDeLaLigne);
+    assert.equal((await confirmerLaLigneRecue(lien, ligne!.id, f.id, "50.00")).ok, true);
+    const premier = await arreterLeDossier(lien, { du: veilleDe(jourDeLaLigne), au: jourDeLaLigne, maintenant: new Date() });
+    assert.equal(premier.ok, true, JSON.stringify(premier).slice(0, 300));
+    await retirerPaiement(lien, (await premierReglement(lien, f.id)).id);
+    assert.equal((await noterPaiement(lien, f.id, { date: jourDeLaLigne, montant: "50.00", moyen: "virement" })).ok, true);
+    const note = await premierReglement(lien, f.id);
+    const [v] = await virementsDepuis(lien, jourDeLaLigne);
+    const oui = await confirmerVirement(lien, v!.id, f.id, "50.00");
+    assert.equal(oui.ok && oui.rattache, true, `le « oui » n'a pas relié le règlement noté : la suite ne mesure rien (${JSON.stringify(oui)})`);
+
+    const defait = await defaireReponse(lien, v!.id);
+    assert.equal(defait.ok, true, `« Annuler » refusé sur un lien que l'arrêté ne porte pas : ${JSON.stringify(defait)}`);
+    assert.equal((await virementsDepuis(lien, jourDeLaLigne))[0]?.etat, "nouveau");
+    assert.equal((await premierReglement(lien, f.id)).id, note.id, "« Annuler » a emporté le règlement noté à la main");
+    const seul = await fecDuSuivant(lien);
+    assert.equal(soldeDe(seul, (x) => x[4] === "471"), -50, "l'argent de la ligne n'attend plus au 471");
+    assert.equal(soldeDe(seul, (x) => x[0] !== "VT" && x[4]!.startsWith("411")), 0);
+
+    assert.equal((await confirmerVirement(lien, v!.id, f.id, "50.00")).ok, true, "la ligne ne se relie plus");
+    const fin = await fecDuSuivant(lien);
+    assert.equal(soldeDe(fin, (x) => x[4] === "471"), 0, "relié de nouveau, le règlement ne vide pas l'attente");
+    assert.equal(soldeDe(fin, (x) => x[4] === "512"), 0, "la banque compte deux fois l'argent de la ligne arrêtée");
+
+    const second = await arreterLeDossier(lien, { du: veille, au: aujourdhui, maintenant: new Date() });
+    assert.equal(second.ok, true, JSON.stringify(second).slice(0, 300));
+    assert.equal((await defaireReponse(lien, v!.id)).ok, false, "le lien que le dossier suivant a fait entrer par l'attente se défait");
+  });
+
+  // Un retrait d'avant la migration 0252 : son virement restait « confirmé »
+  // sans règlement (0238), et sa trace ne le nommait pas.
+  const enAncienRetrait = async (c: Ctx, factureId: string, reglementId: string, virementId: string) => {
+    const t = (await facturesAvecPaiements(c)).find((x) => x.id === factureId)!.retires.find((x) => x.id === reglementId)!;
+    assert.ok(t, "le règlement n'a pas de trace de retrait : la suite ne mesure rien");
+    await withEntreprise(c.utilisateurId, c.entrepriseId, async (tx) => {
+      const [r] = (await tx.execute(sql`DELETE FROM reglements_retires WHERE id = ${t.id} RETURNING *`)).rows as Record<string, unknown>[];
+      assert.ok(r, "la trace du retrait est introuvable : la suite ne mesure rien");
+      await tx.execute(sql`INSERT INTO reglements_retires (id, entreprise_id, facture_id, date_paiement, montant, moyen, note, numero, libelle, solde, origine, acompte_rang, created_at, retire_le, retire_par)
+        VALUES (${r.id}, ${r.entreprise_id}, ${r.facture_id}, ${r.date_paiement}, ${r.montant}, ${r.moyen}, ${r.note}, ${r.numero}, ${r.libelle}, ${r.solde}, ${r.origine}, ${r.acompte_rang}, ${r.created_at}, ${r.retire_le}, ${r.retire_par})`);
+      await tx.execute(sql`UPDATE virements_recus SET etat = 'confirme', facture_id = ${factureId}, paiement_id = NULL WHERE id = ${virementId}`);
+    });
+    return t;
+  };
+
+  await test("un retrait d'avant 0252, remis : son virement resté confirmé lui est relié, la banque ne compte qu'une fois", async () => {
+    const vieux = await contexte("vieux-retrait");
+    await exerciceLoinDAujourdhui(vieux);
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(vieux, "M. Ancien", "100", new Date())) as { id: string };
+    await ajouterMouvements(vieux, [{ cle: "VIR-VIEUX", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR VIEUX" }]);
+    const [ligne] = await lignesDuReleve(vieux, aujourdhui, aujourdhui);
+    assert.equal((await confirmerLaLigneRecue(vieux, ligne!.id, f.id, "50.00")).ok, true);
+    const reglement = await premierReglement(vieux, f.id);
+    await retirerPaiement(vieux, reglement.id);
+    const [v] = await virementsDepuis(vieux, veilleDe(aujourdhui));
+    const trace = await enAncienRetrait(vieux, f.id, reglement.id, v!.id);
+
+    assert.equal((await remettrePaiement(vieux, trace.id)).ok, true);
+    const relie = await withEntreprise(vieux.utilisateurId, vieux.entrepriseId, (tx) => tx.execute(sql`SELECT paiement_id FROM virements_recus WHERE id = ${v!.id}`));
+    assert.equal((relie.rows[0] as { paiement_id: string | null }).paiement_id, trace.id, "remis, le règlement ne retrouve pas le virement resté confirmé");
+    const c = await composerLeDossier(vieux, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+    assert.equal(c.ok, true, JSON.stringify(c).slice(0, 300));
+    const rangees = (c as { dossier: DossierCompose }).dossier.fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12);
+    assert.equal(soldeDe(rangees, (r) => r[4] === "512"), 50, "la banque compte deux fois le virement remis");
+    assert.equal(soldeDe(rangees, (r) => r[0] !== "VT" && r[4]!.startsWith("411")), -50, "le client paie deux fois");
+  });
+
+  // Deux lignes du même montant sur la même facture : rien ne dit laquelle
+  // apportait quel retrait, et elles se valent pour elle. Chaque remise en
+  // relie une ; sans quoi la ligne restée sans règlement paie une seconde fois.
+  await test("deux retraits d'avant 0252 du même montant, remis : chacun retrouve un virement, la banque ne compte qu'une fois", async () => {
+    const deux = await contexte("deux-vieux");
+    await exerciceLoinDAujourdhui(deux);
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(deux, "M. Double", "100", new Date())) as { id: string };
+    await ajouterMouvements(deux, [
+      { cle: "VIR-UN", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR UN" },
+      { cle: "VIR-DEUX", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR DEUX" },
+    ]);
+    for (const ligne of await lignesDuReleve(deux, aujourdhui, aujourdhui)) assert.equal((await confirmerLaLigneRecue(deux, ligne.id, f.id, "50.00")).ok, true);
+    const reglements = (await facturesAvecPaiements(deux)).find((x) => x.id === f.id)!.paiements;
+    assert.equal(reglements.length, 2, "les deux lignes n'ont pas noté deux règlements : la suite ne mesure rien");
+    for (const r of reglements) await retirerPaiement(deux, r.id);
+    const virements = await virementsDepuis(deux, veilleDe(aujourdhui));
+    assert.equal(virements.length, 2);
+    for (const [i, r] of reglements.entries()) await enAncienRetrait(deux, f.id, r.id, virements[i]!.id);
+
+    const fec = async () => {
+      const c = await composerLeDossier(deux, { du: veilleDe(aujourdhui), au: aujourdhui, maintenant: new Date() });
+      assert.equal(c.ok, true, JSON.stringify(c).slice(0, 300));
+      return (c as { dossier: DossierCompose }).dossier.fec.split("\r\n").slice(1).map((r) => r.split("\t")).filter((r) => r.length > 12);
+    };
+    for (const r of reglements) {
+      assert.equal((await remettrePaiement(deux, r.id)).ok, true);
+      const rangees = await fec();
+      assert.equal(soldeDe(rangees, (x) => x[4] === "512"), 100, "la banque compte deux fois un virement remis");
+      assert.equal(soldeDe(rangees, (x) => x[0] !== "VT" && x[4]!.startsWith("411")), -100, "le client paie deux fois");
+    }
+    const relies = await withEntreprise(deux.utilisateurId, deux.entrepriseId, (tx) => tx.execute(sql`SELECT paiement_id FROM virements_recus WHERE facture_id = ${f.id} ORDER BY paiement_id`));
+    assert.deepEqual(
+      (relies.rows as { paiement_id: string | null }[]).map((x) => x.paiement_id).sort(),
+      reglements.map((r) => r.id).sort(),
+      "chaque règlement remis ne retrouve pas son propre virement"
+    );
+  });
+
+  await test("un retrait après l'arrêt d'avant 0252, sans annulation, remis : il reste au dossier arrêté qui le porte", async () => {
+    const porte = await contexte("porte");
+    await exerciceLoinDAujourdhui(porte);
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(porte, "Mme Porte", "100", new Date())) as { id: string };
+    assert.equal((await noterPaiement(porte, f.id, { date: aujourdhui, montant: "50.00", moyen: "cheque", numero: "12" })).ok, true);
+    await arreterHierEtAujourdhui(porte);
+    const r = await premierReglement(porte, f.id);
+    await retirerPaiement(porte, r.id);
+    // Avant 0252, le retrait n'écrivait aucune annulation : on l'efface sous le
+    // rôle propriétaire (`atlas_app` n'efface aucune écriture).
+    const admin = new Pool({ connectionString: process.env.DATABASE_ADMIN_URL });
+    try {
+      const client = await admin.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT set_config('app.entreprise_id', $1, true)", [porte.entrepriseId]);
+        const d = await client.query("DELETE FROM ecritures_correctives WHERE reglement_id = $1", [r.id]);
+        assert.equal(d.rowCount, 1, "le retrait n'avait pas d'annulation à effacer : la suite ne mesure rien");
+        await client.query("COMMIT");
+      } finally {
+        client.release();
+      }
+    } finally {
+      await admin.end();
+    }
+
+    assert.equal((await remettrePaiement(porte, (await premierRetire(porte, f.id)).id)).ok, true);
+    const suivant = await fecDuSuivant(porte);
+    assert.equal(soldeDe(suivant, (x) => x[4] === "5112"), 0, "remis, le chèque que l'arrêté porte entre une seconde fois");
+    assert.equal(soldeDe(suivant, (x) => x[0] !== "VT" && x[4]!.startsWith("411")), 0, "le client paie deux fois");
+  });
+
+  await test("« acquittée » décochée après l'arrêt annule ses règlements au dossier suivant", async () => {
+    const acq = await contexte("acquittee");
+    await exerciceLoinDAujourdhui(acq);
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(acq, "M. Acquitte", "100", new Date())) as { id: string };
+    assert.equal((await basculerAcquittee(acq, f.id, true, aujourdhui, "cheque")).ok, true);
+    await arreterHierEtAujourdhui(acq);
+    assert.equal((await basculerAcquittee(acq, f.id, false, aujourdhui)).ok, true);
+    const suivant = await fecDuSuivant(acq);
+    assert.equal(annulations(suivant).length > 0, true, "décochée après l'arrêt, le règlement n'est annulé nulle part");
+    assert.equal(soldeDe(suivant, (x) => x[0] !== "VT" && x[4]!.startsWith("411")), 120, "le client ne redoit pas ce que l'arrêté lui a compté");
+    assert.equal(soldeDe(suivant, (x) => x[4] === "5112"), -120, "le chèque reste à encaisser");
+  });
+
+  await test("un « non » sur la ligne arrêtée revenue à sa question laisse son argent au 471, et se défait", async () => {
+    const non = await contexte("non-revenu");
+    await exerciceLoinDAujourdhui(non);
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(non, "Mme Non", "100", new Date())) as { id: string };
+    await ajouterMouvements(non, [{ cle: "VIR-NON", date: aujourdhui, montant: "50.00", sens: "entree", contrepartie: null, libelle: "VIR NON" }]);
+    const [ligne] = await lignesDuReleve(non, aujourdhui, aujourdhui);
+    assert.equal((await confirmerLaLigneRecue(non, ligne!.id, f.id, "50.00")).ok, true);
+    await arreterHierEtAujourdhui(non);
+    await retirerPaiement(non, (await premierReglement(non, f.id)).id);
+    const [v] = await virementsDepuis(non, veilleDe(aujourdhui));
+    assert.equal((await ecarterVirement(non, v!.id)).ok, true);
+    assert.equal(soldeDe(await fecDuSuivant(non), (x) => x[4] === "471"), -50, "l'argent arrivé quitte le compte d'attente sans réponse");
+    assert.equal((await defaireReponse(non, v!.id)).ok, true, "le « non » d'une ligne en attente ne se défait pas");
+    assert.equal((await virementsDepuis(non, veilleDe(aujourdhui)))[0]?.etat, "nouveau");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

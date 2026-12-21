@@ -45,10 +45,39 @@ function ecritLeReglement(arret: Arret, moyen: MoyenDePaiement | null): boolean 
 /**
  * Ce que le dossier arrêté qui range la ligne de banque d'un règlement en a
  * fait (`arret`, rien si elle n'est rangée nulle part), et si l'argent de
- * cette ligne attend au 471 depuis l'annulation d'un règlement qu'elle
- * apportait (`ligneEnAttente`).
+ * cette ligne attend au 471 pour lui (`ligneDuReglement`).
  */
 export type LigneDuReglement = { arret: Arret | null; enAttente: boolean };
+
+/**
+ * La ligne de banque qui apporte un règlement, lue pour lui. Rangée par un
+ * dossier arrêté, son argent l'attend au 471 quand l'arrêté ne l'a pas écrite
+ * pour ce règlement : l'annulation d'un règlement qu'elle apportait l'y a mis
+ * (`ligneEnAttente`), ou le règlement lui a été relié après l'arrêt. Une ligne
+ * figée ne reçoit de « oui » qu'en attente (`refusDuOuiApresLArret`) : celle
+ * reliée après est une ligne que son comptable a rejetée, qu'elle reclasse en
+ * la voyant « corrigée ». L'arrêté l'avait rangée autrement (un motif, une
+ * catégorie), et le compte du moyen compterait deux fois son argent.
+ *
+ */
+export function ligneDuReglement(
+  ligne: { arret: Arret | null; virementId: string; relieeLe: Date | null } | null,
+  corrections: readonly Pick<Correction, "virementId" | "compte">[]
+): LigneDuReglement {
+  if (ligne === null || ligne.arret === null) return { arret: null, enAttente: false };
+  return { arret: ligne.arret, enAttente: relieeApresLArret(ligne.arret, ligne.relieeLe) || ligneEnAttente(corrections, ligne.virementId) };
+}
+
+/**
+ * Le lien d'une ligne rangée à son règlement, posé après l'arrêt qui la
+ * range : l'arrêté ne le porte pas. Il entre par le 471 (`ligneDuReglement`),
+ * et « Annuler » le défait sans rien retoucher de l'arrêté.
+ * Un virement relié sans date gardée l'a été avant l'arrêt : la date de la
+ * réponse se garde depuis que la question existe.
+ */
+export function relieeApresLArret(arret: Arret | null, relieeLe: Date | null): boolean {
+  return arret !== null && relieeLe !== null && relieeLe > arret.arreteLe;
+}
 
 /** L'ancienne règle écrivait l'encaissement par la ligne ; la nouvelle, seulement sa remise (`montantRemis`). */
 const ecritLEncaissement = (ligne: Arret) => ligne.arreteLe < REGLE_DU_REGLEMENT_NOTE;
@@ -60,7 +89,7 @@ const ecritLEncaissement = (ligne: Arret) => ligne.arreteLe < REGLE_DU_REGLEMENT
  *
  * | sa ligne rangée | il entre |
  * |---|---|
- * | son argent attend au 471 (un règlement annulé avant lui) | par le 471, qu'il vide |
+ * | son argent attend au 471 (un règlement annulé avant lui, ou relié après l'arrêt) | par le 471, qu'il vide |
  * | arrêtée sous la règle : elle a écrit sa remise, depuis le compte du moyen | par le compte de son moyen, qui la couvre |
  * | arrêtée avant la règle : elle a écrit l'encaissement | pas du tout (`null`) : il entrerait deux fois |
  */
@@ -96,6 +125,25 @@ export function annulationDuReglement(
   }
   if (arret !== null || ligne.arret === null || ligne.enAttente) return null;
   return { compte: "aClasser", reprise: ecritLEncaissement(ligne.arret) ? null : cleDuMoyen(moyen) };
+}
+
+/**
+ * **Remis, un règlement rangé par un dossier arrêté rentre au dossier en
+ * cours quand l'arrêté ne le porte plus** : retiré avant l'arrêt, celui-ci
+ * l'a manqué ; retiré après, son annulation l'a repris au dossier suivant.
+ * Retiré après l'arrêt sans annulation (avant la migration 0252, ou sous
+ * l'ancienne règle qui ne l'écrivait pas), il reste à sa première saisie :
+ * l'arrêté le porte, ou sa ligne l'écrira (`entreParSaLigne`). L'annulation
+ * est celle de CE rangement : sa saisie d'origine est celle du règlement.
+ */
+export function rentreAuDossierEnCours(
+  arret: Arret | null,
+  retrait: { reglementId: string; retireLe: Date; saisiLe: Date },
+  corrections: readonly Pick<Correction, "reglementId" | "saisieDOrigine">[]
+): boolean {
+  if (arret === null) return false;
+  if (retrait.retireLe < arret.arreteLe) return true;
+  return corrections.some((c) => c.reglementId === retrait.reglementId && c.saisieDOrigine.getTime() === retrait.saisiLe.getTime());
 }
 
 /**

@@ -18,7 +18,7 @@ import {
   type Justificatif,
   type ReglementDuDossier,
 } from "@/lib/dossier-du-comptable";
-import { caisseDesAnnulations, correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneEnAttente, type Correction, type LigneDuReglement } from "@/lib/ecritures-correctives";
+import { caisseDesAnnulations, correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type Correction, type LigneDuReglement } from "@/lib/ecritures-correctives";
 import { correctionsDeLEntreprise } from "./repositories/ecritures-correctives";
 import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
@@ -373,10 +373,9 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   // entre alors par ce qui la couvre (`entreeDuReglement`). Rangé sans être
   // écrit sous l'ancienne règle, c'est sa ligne de ce dossier qui l'apporte, à
   // son jour et par la banque (`entreParSaLigne`).
-  const ligneDuReglement = (id: string): LigneDuReglement => {
+  const laLigneDe = (id: string): LigneDuReglement => {
     const l = lignesDesPaiements.get(id);
-    const arret = l ? arretQuiRange(arrets, l.jour, l.saisiLe) : null;
-    return { arret, enAttente: l != null && arret !== null && ligneEnAttente(toutesLesCorrections, l.virementId) };
+    return ligneDuReglement(l ? { ...l, arret: arretQuiRange(arrets, l.jour, l.saisiLe) } : null, toutesLesCorrections);
   };
   const parSaLigne = entrees.flatMap(({ l }): ReglementDuDossier[] => {
     const f = l.factureEmise?.paiementId ? x.factures.get(l.factureEmise.numero) : undefined;
@@ -386,7 +385,7 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   });
   const reglements = [
     ...reglementsDuDossier(factures, fenetre).flatMap((r) => {
-      const cle = entreeDuReglement(r.moyen, ligneDuReglement(r.id));
+      const cle = entreeDuReglement(r.moyen, laLigneDe(r.id));
       return cle === null ? [] : [{ ...r, cle }];
     }),
     ...parSaLigne,

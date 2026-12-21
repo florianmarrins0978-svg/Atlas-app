@@ -16,8 +16,8 @@ import { acomptesQueLaBanqueAttend, type MoyenPropose, type ReglementPourLaBanqu
 import { jourIso } from "../../lib/jour";
 import { refusDuVirementConfirme, type AcompteRecuParLaBanque } from "../../lib/virement-en-mots";
 import { moyenDuLibelle, type AcompteARapprocher } from "../../lib/rapprochement-bancaire";
-import { arretQuiRange, reglementSaisiLe } from "../../lib/pour-mon-comptable";
-import { ligneEnAttente } from "../../lib/ecritures-correctives";
+import { arretQuiRange, reglementSaisiLe, type Arret } from "../../lib/pour-mon-comptable";
+import { ligneEnAttente, relieeApresLArret } from "../../lib/ecritures-correctives";
 import { LIGNE_ARRETEE, estFigee, ligneDuVirement, lireLesArrets } from "./dossiers-comptables";
 import { lireLesCorrections } from "./ecritures-correctives";
 import { lireLesDevisQuiFontFoi } from "./devis";
@@ -231,8 +231,11 @@ export async function confirmerVirement(
  * qu'elle apportait l'y a mis (`ligneEnAttente`, migration 0252). Sinon
  * l'arrêté l'a rangée autrement (un motif, une autre facture), et la relier
  * écrirait au dossier suivant un encaissement que la banque ne porte pas.
- * Toutes les portes du « oui » passent ici : l'accueil, la ligne du dossier,
- * la remise du Check up, l'acompte.
+ * Toutes les portes du « oui » passent ici (`git grep -n 'etat: "confirme"'
+ * -- src/server` : quatre) : l'accueil et la ligne du dossier
+ * (`confirmerDans`, `relierAuReglement`), la remise du Check up, l'acompte.
+ * La quatrième, « Remettre », relie de nouveau le virement que son retrait a
+ * rendu (`virementQuiApportait`) : son argent l'attend déjà.
  */
 async function refusDuOuiApresLArret(tx: DbOrTx, v: Pick<typeof virementsRecus.$inferSelect, "id" | "cle">): Promise<string | null> {
   const ligne = await ligneDuVirement(tx, v.cle);
@@ -251,13 +254,30 @@ async function refusDuReglementRangeSurLaLigne(tx: DbOrTx, v: Pick<typeof vireme
   if (!ligne) return null;
   const arrets = await lireLesArrets(tx);
   if (arretQuiRange(arrets, ligne.jour, ligne.createdAt) === null) return null;
+  if (!(await reglementRange(tx, arrets, reglementId))) return null;
+  return "Ce règlement et cette ligne sont tous deux dans un dossier arrêté. Retirez d'abord le règlement, puis répondez à la ligne.";
+}
+
+/** Un dossier arrêté a rangé ce règlement : il l'a écrit, par sa ligne ou par son moyen. */
+async function reglementRange(tx: DbOrTx, arrets: readonly Arret[], reglementId: string): Promise<boolean> {
   const [r] = await tx
     .select({ date: paiementsFacture.datePaiement, createdAt: paiementsFacture.createdAt, emiseLe: factures.emiseLe })
     .from(paiementsFacture)
     .leftJoin(factures, eq(factures.id, paiementsFacture.factureId))
     .where(eq(paiementsFacture.id, reglementId));
-  if (!r || arretQuiRange(arrets, r.date, reglementSaisiLe(r.createdAt, r.emiseLe)) === null) return null;
-  return "Ce règlement et cette ligne sont tous deux dans un dossier arrêté. Retirez d'abord le règlement, puis répondez à la ligne.";
+  return r !== undefined && arretQuiRange(arrets, r.date, reglementSaisiLe(r.createdAt, r.emiseLe)) !== null;
+}
+
+/**
+ * Le lien d'une ligne rangée au règlement qu'un « oui » lui a relié, porté par
+ * un dossier arrêté : celui de la ligne, s'il y était à son arrêt ; ou celui
+ * du règlement, qui l'a fait entrer par l'attente (`ligneDuReglement`), et
+ * qu'une nouvelle réponse viderait deux fois.
+ */
+async function lienPorteParUnArrete(tx: DbOrTx, ligne: { jour: string; createdAt: Date }, v: Pick<typeof virementsRecus.$inferSelect, "paiementId" | "reponduAt">): Promise<boolean> {
+  const arrets = await lireLesArrets(tx);
+  if (!relieeApresLArret(arretQuiRange(arrets, ligne.jour, ligne.createdAt), v.reponduAt)) return true;
+  return v.paiementId !== null && (await reglementRange(tx, arrets, v.paiementId));
 }
 
 /**
@@ -298,17 +318,17 @@ const sansRemise = (tx: DbOrTx) =>
  */
 export async function reglementsRemis(tx: DbOrTx): Promise<Map<string, LigneDuRemis | null>> {
   const remis = await tx
-    .select({ id: virementsRecus.paiementId, virementId: virementsRecus.id, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+    .select({ id: virementsRecus.paiementId, virementId: virementsRecus.id, relieeLe: virementsRecus.reponduAt, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
     .from(virementsRecus)
     .leftJoin(mouvementsBancaires, and(eq(mouvementsBancaires.entrepriseId, virementsRecus.entrepriseId), eq(mouvementsBancaires.cle, virementsRecus.cle)))
     .where(and(REMIS, isNotNull(virementsRecus.paiementId)));
   return new Map(
-    remis.flatMap((r) => (r.id ? [[r.id, r.jour !== null && r.saisiLe !== null ? { jour: r.jour, saisiLe: r.saisiLe, virementId: r.virementId } : null] as const] : []))
+    remis.flatMap((r) => (r.id ? [[r.id, r.jour !== null && r.saisiLe !== null ? { jour: r.jour, saisiLe: r.saisiLe, virementId: r.virementId, relieeLe: r.relieeLe } : null] as const] : []))
   );
 }
 
-/** La ligne qui apporte un règlement : son jour, sa saisie, et le virement qui la relie. */
-export type LigneDuRemis = { jour: string; saisiLe: Date; virementId: string };
+/** La ligne qui apporte un règlement : son jour, sa saisie, le virement qui la relie, et quand. */
+export type LigneDuRemis = { jour: string; saisiLe: Date; virementId: string; relieeLe: Date | null };
 
 /** `reglementsRemis`, pour le dossier qu'il compose. */
 export async function lignesDesReglements(ctx: Ctx): Promise<Map<string, LigneDuRemis | null>> {
@@ -487,9 +507,10 @@ export async function ecarterVirement(ctx: Ctx, virementId: string): Promise<Res
  * une question à laquelle on peut répondre : son argent attend au 471
  * (`refusDuOuiApresLArret`). Un « oui » qui avait noté son règlement l'y met,
  * en le retirant : son annulation au dossier suivant (`retirerPaiementDans`).
- * Un règlement relié ne s'en détache plus : son dossier l'a peut-être déjà
- * fait entrer par l'attente, qu'une nouvelle réponse viderait deux fois. Un
- * « non » ne se défait que si l'attente est là.
+ * Un règlement relié ne s'en détache plus quand un dossier arrêté porte le
+ * lien (`lienPorteParUnArrete`) ; relié depuis, au dossier en cours, il s'en
+ * détache, et la ligne attend de nouveau sa réponse. Un « non » ne se défait
+ * que si l'attente est là.
  */
 export async function defaireReponse(ctx: Ctx, virementId: string): Promise<ResultatReponse> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -498,7 +519,7 @@ export async function defaireReponse(ctx: Ctx, virementId: string): Promise<Resu
     if (v.etat === "nouveau") return { ok: true as const };
     if (v.rattache) {
       const ligne = await ligneDuVirement(tx, v.cle);
-      if (ligne && (await estFigee(tx, ligne))) return { ok: false as const, raison: LIGNE_ARRETEE };
+      if (ligne && (await estFigee(tx, ligne)) && (await lienPorteParUnArrete(tx, ligne, v))) return { ok: false as const, raison: LIGNE_ARRETEE };
     } else if (!v.paiementId) {
       const fige = await refusDuOuiApresLArret(tx, v);
       if (fige) return { ok: false as const, raison: fige };

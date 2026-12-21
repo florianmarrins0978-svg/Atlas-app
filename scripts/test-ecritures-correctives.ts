@@ -6,7 +6,9 @@ import {
   correctionsDuDossier,
   entreParSaLigne,
   entreeDuReglement,
+  ligneDuReglement,
   ligneEnAttente,
+  rentreAuDossierEnCours,
   type Correction,
 } from "../src/lib/ecritures-correctives";
 import { ecrituresDuDossier, ecrituresEquilibrees, libelleDeLAnnulation, type EcritureFec } from "../src/lib/fec-import";
@@ -166,6 +168,31 @@ async function main() {
     assert.equal(ligneEnAttente(toutes, "v1"), true);
     assert.equal(ligneEnAttente(toutes, "v2"), false, "un virement noté à la main n'a rien mis en attente");
     assert.equal(ligneEnAttente(toutes, "v3"), false);
+  });
+
+  await test("une ligne rangée attend au 471 pour un règlement annulé avant lui, ou relié après son arrêt", () => {
+    const sous = (relieeLe: Date | null) => ({ arret: sousLaRegle, virementId: "v1", relieeLe });
+    assert.deepEqual(ligneDuReglement(null, []), sansLigne);
+    assert.deepEqual(ligneDuReglement({ arret: null, virementId: "v1", relieeLe: instant("2026-12-20") }, []), sansLigne, "une ligne rangée nulle part n'attend rien");
+    assert.deepEqual(ligneDuReglement(sous(instant("2026-12-10")), []), rangeeSous, "relié avant l'arrêt, l'arrêté a écrit sa remise");
+    assert.deepEqual(ligneDuReglement(sous(null), []), rangeeSous, "relié sans date gardée, il l'a été avant");
+    assert.deepEqual(ligneDuReglement(sous(instant("2026-12-20")), []), enAttente, "relié après l'arrêt, le compte du moyen le compterait deux fois");
+    assert.deepEqual(ligneDuReglement(sous(instant("2026-12-10")), [correction({ compte: "aClasser", virementId: "v1" })]), enAttente);
+    assert.equal(entreeDuReglement("virement", ligneDuReglement(sous(instant("2026-12-20")), [])), "aClasser");
+  });
+
+  await test("remis, un règlement rangé ne rentre au dossier en cours que si l'arrêté ne le porte plus", () => {
+    const saisiLe = instant("2026-11-15");
+    const retrait = (retireLe: Date) => ({ reglementId: "r1", retireLe, saisiLe });
+    assert.equal(rentreAuDossierEnCours(null, retrait(instant("2026-12-20")), []), false, "rangé nulle part, il garde sa saisie");
+    assert.equal(rentreAuDossierEnCours(sousLaRegle, retrait(instant("2026-12-10")), []), true, "retiré avant l'arrêt, l'arrêté l'a manqué");
+    assert.equal(rentreAuDossierEnCours(sousLaRegle, retrait(instant("2026-12-20")), []), false, "retiré après sans annulation, l'arrêté le porte encore");
+    assert.equal(rentreAuDossierEnCours(sousLaRegle, retrait(instant("2026-12-20")), [correction({ reglementId: "r1", saisieDOrigine: saisiLe })]), true);
+    assert.equal(
+      rentreAuDossierEnCours(sousLaRegle, retrait(instant("2026-12-20")), [correction({ reglementId: "r1", saisieDOrigine: instant("2026-10-01") })]),
+      false,
+      "l'annulation d'un autre rangement le fait rentrer"
+    );
   });
 
   await test("le libellé dit ce qu'elle annule, et de quand", () => {

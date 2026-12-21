@@ -40557,7 +40557,8 @@ rejetée**. Le rejet est la boucle voulue du lot 4 : il demande la correction,
 le patron reprend la ligne depuis Mes dossiers, elle revient « corrigée »
 (`etatDeVerification`), et il peut la reprendre tant que le verdict reste un
 rejet. Lue là où passe chaque geste sur une ligne (`poser`, `poserCategorie`,
-`estFigee` dans `src/server/repositories/pour-mon-comptable.ts`). Depuis le §743,
+`estFigee`, dans `src/server/repositories/dossiers-comptables.ts` depuis le §752,
+où les portes de la banque la lisent aussi). Depuis le §743,
 un troisième écrit sur `mouvements_bancaires` : `completerRepasAchat`
 (`achats-tva.ts`) remet « corrigée » la ligne qui a écrit un repas retouché, et
 le refuse d'abord dans un dossier arrêté (`etatDesTickets`).
@@ -44143,7 +44144,7 @@ encaissement, et il entre au compte de son moyen (`cleDuMoyen`).
 | ce qu'un dossier arrêté a écrit | tout règlement rangé depuis la règle du 16 décembre (`REGLE_DU_REGLEMENT_NOTE`), les espèces avant elle, et ce qu'une ligne de banque rangée apporte |
 | l'annulation (`annulationDuReglement`) | le client redoit, le compte du moyen rend (530, 5112, 5115, 512, 471) ; quand sa ligne de banque est rangée, l'argent arrivé attend au 471 |
 | seule sa ligne rangée l'avait écrit | un chèque coché après le jour où la banque l'a remis : la ligne est arrêtée, le règlement non. Sous la règle, la ligne n'avait écrit que sa remise : le compte du moyen la reprend (`reprise`), le 471 attend, le client ne redoit rien |
-| un règlement du dossier en cours dont la ligne est rangée (`entreeDuReglement`) | par le 471 s'il vide l'attente d'une annulation ; sinon par le compte de son moyen, que la remise arrêtée a vidé ; pas du tout si la ligne a été arrêtée avant la règle (elle avait écrit l'encaissement) |
+| un règlement du dossier en cours dont la ligne est rangée (`entreeDuReglement`, `ligneDuReglement`) | par le 471 s'il vide l'attente d'une annulation, ou s'il a été relié à la ligne après son arrêt (une ligne rejetée : l'arrêté l'avait rangée autrement, sa comptable reclasse en la voyant « corrigée ») ; sinon par le compte de son moyen, que la remise arrêtée a vidé ; pas du tout si la ligne a été arrêtée avant la règle (elle avait écrit l'encaissement) |
 | un règlement rangé avant la règle sans y être écrit | sa ligne de banque du dossier en cours l'écrit, à son jour et par la banque (`entreParSaLigne`) |
 | la TVA, aux encaissements | celle que le règlement rendait due repasse en attente ; une remise reprise n'en rend aucune |
 | la caisse | des espèces annulées en sortent, et ce qu'elle n'a plus est un apport (`caisseDesAnnulations`, `marcheDeLaCaisse`) |
@@ -44153,21 +44154,42 @@ SELECT et INSERT seulement) : trois gestes plus tard, rien ne dit plus ce
 qu'un dossier arrêté avait rangé. Elle va au dossier de sa saisie
 (`correctionsDuDossier`), comme toute saisie tardive. « Remettre » ne
 l'efface pas : le règlement rentre au dossier en cours, où les deux
-s'annulent, et rentre par le 471 quand sa ligne l'attend.
+s'annulent, et rentre par le 471 quand sa ligne l'attend. Il n'y rentre que
+si l'arrêté ne le porte plus (`rentreAuDossierEnCours`) : retiré avant
+l'arrêt, ou annulé. Retiré après l'arrêt sans annulation (avant 0252), il
+garde sa première saisie : l'arrêté le porte.
+
+**La relecture d'un dossier arrêté reste son PDF** (`reponsesALArret`, dans
+`pour-mon-comptable.ts`) : le retrait rend le virement d'une ligne figée à sa
+question, et la ligne peut recevoir une autre réponse ; relue, elle dit la
+facture qu'elle payait à l'arrêt, celle de la première annulation de son
+virement. Une ligne rejetée se relit telle qu'elle est maintenant.
 
 **Les portes de la banque** (`src/server/repositories/banque.ts`) :
 
 - un règlement qui part rend toujours son virement à sa question
-  (`reglement_parti_rend_son_virement`, 0252), et « Remettre » le lui relie ;
+  (`reglement_parti_rend_son_virement`, 0252), et « Remettre » le lui relie
+  (`virementQuiApportait`) ; un retrait d'avant 0252 avait laissé son
+  virement « confirmé » sur la facture, sans règlement : « Remettre » relie
+  un de ceux du même montant, le plus ancien (ils se valent pour la facture,
+  et chaque remise en relie un) ;
 - un « oui » sur une ligne figée ne passe que si son argent attend au 471
-  (`refusDuOuiApresLArret`, `ligneEnAttente`), par l'accueil, la ligne, la
-  remise du Check up et l'acompte ;
+  (`refusDuOuiApresLArret`, `ligneEnAttente`), ou si sa comptable l'a
+  rejetée, par l'accueil, la ligne, la remise du Check up et l'acompte
+  (`git grep -n 'etat: "confirme"' -- src/server` : quatre sites, le
+  quatrième étant « Remettre ») ;
 - relier un règlement rangé à une ligne rangée se refuse
   (`refusDuReglementRangeSurLaLigne`) ;
 - sur une ligne figée, « Annuler » ne passe que s'il laisse une question à
   laquelle on peut répondre : un « oui » qui avait noté son règlement (son
   annulation met l'argent en attente), un « non » quand l'attente est là ;
-  un règlement relié ne s'en détache plus.
+  un règlement relié ne s'en détache plus quand un dossier arrêté porte le
+  lien (`lienPorteParUnArrete` : celui de la ligne, s'il y était à son arrêt,
+  ou celui du règlement, qui l'a fait entrer par l'attente) : la croix de Ma
+  TVA le retire, et son annulation met l'argent en attente ; relié depuis, au
+  dossier en cours, « Annuler » le détache ;
+- un « non » sur une ligne revenue à sa question laisse son argent au 471,
+  que sa comptable solde ; « Annuler » rouvre la question.
 
 **Ce qui ne le montre pas** : le PDF du dossier ne liste pas les annulations ;
 le FEC et l'Excel, tirés des écritures, les portent.
