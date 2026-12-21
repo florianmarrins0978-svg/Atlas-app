@@ -59,7 +59,8 @@
 <main>
 <h1 id="la-photo-reprend-le-logo-les-polices-le-siret-et-liban--compte-rendu-du-lot">La photo reprend le logo, les polices, le SIRET et l'IBAN : compte rendu du lot</h1>
 <p>16 décembre 2026. Sur sa demande : <em>« Oui, la planche, je la valide. Tu peux ajouter les 19 polices qu'on a dans l'appli. Et tu peux corriger le défaut du SIRET et de l'IBAN. Ne lance pas de batterie. Corrige à la racine, puis fais-moi des tests. »</em></p>
-<p><strong>Où en est le lot</strong> : codé et éprouvé sans batterie, sur la branche <code>claude/modest-pascal-0zyb06</code>. <strong>Pas sur <code>main</code></strong> : le lot touche les devis, il est de niveau 3, la batterie complète est obligatoire avant, et elle attend son « oui ». Le détail des décisions : <code>ARCHITECTURE.md</code> §711. Le banc qui les a fondées : <code>docs/essais-photo-reprend-le-logo.md</code>.</p>
+<p><strong>Où en est le lot</strong> : codé et éprouvé sans batterie, sur la branche <code>claude/modest-pascal-0zyb06</code>. <strong>Pas sur <code>main</code></strong> : le lot touche les devis, il est de niveau 3, la batterie complète est obligatoire avant, et elle attend son « oui ». Le détail des décisions : <code>ARCHITECTURE.md</code> §746 (§711 avant la fusion). Le banc qui les a fondées : <code>docs/essais-photo-reprend-le-logo.md</code>.</p>
+<p><strong>21 décembre 2026 : fusionné</strong> avec <code>main</code> et le lot de la session 8 dans la branche <code>claude/hopeful-lovelace-852ypw</code>, sur sa demande (<em>« tu vas d'abord fusionner avec la session 8 et la session 3 […] Et ensuite, tu joues une seule batterie pour vous trois »</em>). Le lot de <code>main</code> « La photo d'un devis ne pose plus l'identité d'une autre entreprise » (<code>docs/lot-photo-d-un-devis.md</code>), livré le 20 décembre, corrigeait le même défaut du SIRET et de l'IBAN par ses propres règles. <strong>Une seule règle reste pour chacun, celle de <code>main</code></strong> : <code>piedReprenable</code> et <code>moyenAccepteDepuisLecture</code> sont partis, et ce qu'ils savaient de plus est entré dans <code>COORDONNEES</code> et <code>DEJA_IMPRIME</code> (un site, l'assurance, la banque, le gérant ; le numéro de page, la signature et le cachet : seuls, ils tombent sans bruit ; mêlés à d'autres mots, ils tombent et se disent). <strong>Fait autrement</strong> : la validité, le paiement ou les pénalités écrits en bas de page se reprennent, sa décision du 17 décembre (« La 1 avec la possibilité de tout modifier ou supprimer ») étant postérieure. Le détail, les contrôles et la batterie : <code>docs/lot-fusion-sessions-2-3-8.md</code>.</p>
 <h2 id="sommaire">Sommaire</h2>
 <ol>
 <li><a href="#1-les-trois-demandes-point-par-point">Les trois demandes, point par point</a></li>
@@ -90,8 +91,8 @@
 </tr>
 <tr>
 <td>le SIRET et l'IBAN d'un autre sur ses devis</td>
-<td><strong>fait, à la racine</strong></td>
-<td><code>piedReprenable</code> et <code>moyenAccepteDepuisLecture</code></td>
+<td><strong>fait, à la racine</strong> ; depuis la fusion du 21 décembre, par les règles de <code>main</code> (voir l'encadré en tête)</td>
+<td><code>COORDONNEES</code>, <code>SANS_CONTENU</code> (<code>lire-allure-devis.ts</code>) et <code>moyenAccepteLu</code> (<code>modalites-paiement.ts</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="2-la-photo-reprend-le-logo">2. La photo reprend le logo</h2>
@@ -242,7 +243,7 @@
 </tr>
 <tr>
 <td>la toile en fichier</td>
-<td><code>enImage</code>, <code>logo-pret.ts</code></td>
+<td><code>toileEnFichier</code> (<code>enImage</code> avant la fusion), <code>logo-pret.ts</code></td>
 </tr>
 </tbody></table></div>
 <p>Le ticket de caisse, qui utilisait déjà ces pièces, en sort <strong>identique à l'octet près</strong> : redressement, netteté, nettoyage et coins trouvés comparés avant et après.</p>
@@ -279,19 +280,19 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie complète</td>
-<td>niveau 3 (devis), obligatoire avant <code>main</code></td>
-<td><strong>son « oui »</strong></td>
+<td>~~la batterie complète~~ jouée le 21 décembre avec la fusion des sessions 2, 3 et 8 ; la seconde, après les corrections de la revue de la fusion</td>
+<td>niveau 3 (devis), obligatoire avant <code>main</code> (<code>docs/lot-fusion-sessions-2-3-8.md</code>)</td>
+<td><strong>son « oui »</strong> à la seconde</td>
 </tr>
 <tr>
-<td>regarder l'écran « L'allure de mes devis » (dix-huit cartes de police, la case du logo)</td>
-<td>demande un serveur ici</td>
-<td><strong>son « oui »</strong></td>
+<td>~~regarder l'écran « L'allure de mes devis »~~ <strong>regardé le 21 décembre</strong> : les dix-huit cartes, chacune dans sa police, la case du logo entière</td>
+<td><code>npm run voir -- /reglages/documents/allure --large</code></td>
+<td>fait</td>
 </tr>
 <tr>
-<td>« Prendre ce logo » jusqu'à la base, et le geste dans un navigateur</td>
-<td>une suite base vide la base, une suite navigateur prend le port</td>
-<td><strong>son « oui »</strong></td>
+<td>~~« Prendre ce logo » jusqu'à la base, et le geste dans un navigateur~~ <strong>éprouvé le 21 décembre</strong> : <code>test-logo-de-la-photo-db.ts</code> (5 sur 5) et <code>eprouver-photo-du-devis.mts</code> (25 sur 25), rouges quand on dégrade ; un logo plus haut que sa case y était rogné, corrigé</td>
+<td><code>docs/lot-fusion-sessions-2-3-8.md</code></td>
+<td>fait</td>
 </tr>
 <tr>
 <td>la lecture réelle avec la consigne nouvelle</td>

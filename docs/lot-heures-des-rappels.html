@@ -59,6 +59,7 @@
 <main>
 <h1 id="les-heures-des-rappels-codées">Les heures des rappels, codées</h1>
 <p>21 décembre 2026. Ta planche <code>appli/heures-des-rappels.html</code>, ta décision du 20 (aucune limite), puis ton « tu peux coder pas de batterie ».</p>
+<blockquote><strong>21 décembre 2026 : fusionné.</strong> Ce lot a été pris tel quel dans la branche <code>claude/hopeful-lovelace-852ypw</code>, avec ceux des sessions 2 et 3, pour une seule batterie, sur ta demande (<em>« tu vas d'abord fusionner avec la session 8 et la session 3 […] tu joues une seule batterie pour vous trois »</em>) : ses 1 702 lignes s'y retrouvent toutes. Sa migration garde le numéro 0244. La batterie et la livraison sur <code>main</code> : <code>docs/lot-fusion-sessions-2-3-8.md</code>.</blockquote>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -129,9 +130,9 @@
 </tr>
 <tr>
 <td><code>main</code></td>
-<td><strong>Pas poussé</strong> : le lot est de niveau 3 (une migration, le schéma, une route d'API), et <code>main</code> exige alors la batterie entière, que tu as exclue. Il attend sur la branche <code>claude/zen-johnson-74d5i5</code></td>
+<td><strong>Fusionné le 21 décembre</strong> dans <code>claude/hopeful-lovelace-852ypw</code>, pour la batterie commune des trois sessions (le niveau 3 l'exige) ; sa livraison suit celle de la fusion</td>
 <td></td>
-<td><code>scripts/garde-fusion-main.mjs</code></td>
+<td><code>docs/lot-fusion-sessions-2-3-8.md</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
@@ -483,7 +484,7 @@
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Pas jouée</strong> : tu l'as exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (<code>npm run niveau</code> : une migration, le schéma, une route d'API), et <code>main</code> exige alors <code>npm run verifier:avant-livraison</code>. Le lot reste donc sur la branche <code>claude/zen-johnson-74d5i5</code>.</p>
+<p><strong>Jouée avec la fusion du 21 décembre</strong>, sur ton « oui » à une seule batterie pour les trois sessions : ses suites y sont vertes (<code>docs/lot-fusion-sessions-2-3-8.md</code>). Avant cela, <strong>pas jouée</strong> : tu l'avais exclue deux fois (« pas de batterie », puis « Pas de batterie » quand je te l'ai redemandée). Le niveau du lot est 3 (<code>npm run niveau</code> : une migration, le schéma, une route d'API), et <code>main</code> exige alors <code>npm run verifier:avant-livraison</code>. Le lot reste donc sur la branche <code>claude/zen-johnson-74d5i5</code>.</p>
 <p>Joué à la place, contre PostgreSQL et Redis montés dans ce conteneur : les suites pures et base du lot (sous <code>atlas_app</code> pour les suites base), les suites qui emploient ce qui a changé, et 14 suites navigateur, celles des deux écrans touchés et celle de l'agenda, avec la commande que <code>scripts/monter-base-locale.sh:122</code> donne. Une tentative sous <code>atlas_app</code> pour les suites navigateur a échoué au montage : leurs propres requêtes lisent à travers les entreprises, elles ne sont pas faites pour ce rôle ; la RLS du lot est tenue par les suites base sous <code>atlas_app</code>.</p>
 <h2 id="la-mesure">La mesure</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -498,8 +499,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie, puis <code>main</code> : sans elle, le lot n'arrive pas sur ton espace</td>
-<td>toi, le oui à la batterie quand tu le voudras ; puis Claude, la poussée</td>
+<td>~~la batterie~~ jouée le 21 décembre avec la fusion des trois sessions, ses suites vertes ; <code>main</code> : la seconde batterie de la fusion, puis la poussée (<code>docs/lot-fusion-sessions-2-3-8.md</code>)</td>
+<td>toi, le oui à la seconde batterie ; puis Claude, la poussée</td>
 </tr>
 <tr>
 <td>sur ton iPhone : régler une heure, puis voir un rappel sonner à l'heure de début</td>

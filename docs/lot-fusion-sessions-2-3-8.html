@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La fusion des sessions 2, 3 et 8, et leur batterie commune</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-fusion-des-sessions-2-3-et-8-et-leur-batterie-commune">La fusion des sessions 2, 3 et 8, et leur batterie commune</h1>
+<p>Le 21 décembre 2026, sur la branche <code>claude/hopeful-lovelace-852ypw</code>. Trois lots réunis pour une seule batterie, à ta demande :</p>
+<ul>
+<li>la session 2 (celle-ci) : les photos debout (<code>docs/lot-photos-debout-sur-le-papier.md</code>), le niveau des fichiers d'appli (<code>docs/lot-niveau-des-fichiers-d-appli.md</code>), les pièces couchées redressées (<code>docs/lot-redresser-les-pieces-couchees.md</code>), une pièce importée qui se supprime (<code>docs/lot-supprimer-une-piece-importee.md</code>) et l'import qui se corrige avant de ranger (<code>docs/lot-corriger-un-import.md</code>) ;</li>
+<li>la session 8, « Planche notification » : les heures des rappels (<code>docs/lot-heures-des-rappels.md</code>) ;</li>
+<li>la session 3, « Photo de devis non fonctionnelle » : la photo reprend le logo, les polices, le SIRET et l'IBAN (<code>docs/lot-photo-reprend-le-logo.md</code>).</li>
+</ul>
+<p>Ce document dit ce que la rencontre a demandé, ce que l'épreuve et la revue ont trouvé, et la batterie.</p>
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#le-verdict">Le verdict</a></li>
+<li><a href="#ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</a></li>
+<li><a href="#ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</a></li>
+<li><a href="#la-demande">La demande</a></li>
+<li><a href="#les-inventaires">Les inventaires</a></li>
+<li><a href="#ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</a></li>
+<li><a href="#la-revue-indépendante">La revue indépendante</a></li>
+<li><a href="#la-batterie">La batterie</a></li>
+<li><a href="#ce-qui-reste-ouvert">Ce qui reste ouvert</a></li>
+<li><a href="#la-mesure">La mesure</a></li>
+</ol>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>tout prendre de la session 8</td>
+<td>fait : sa dernière poussée <code>b9c89c29b</code> est dans la branche, et chacune de ses 1 561 lignes de code se retrouve à l'identique</td>
+<td><code>git log HEAD..b9c89c29b --oneline</code> : 0 commit ; la commande des inventaires : 0 ligne absente</td>
+</tr>
+<tr>
+<td>tout prendre de la session 3</td>
+<td>fait : <code>bb4d9a354</code> est dans la branche ; 92 de ses 1 992 lignes de code ne se retrouvent pas à l'identique, toutes là où <code>main</code> avait écrit la même chose autrement (le détail plus bas). Ce que la fusion en avait perdu (le cachet, « 1/2 » seul, le test de la capitale) est revenu par la revue</td>
+<td><code>git log HEAD..bb4d9a354 --oneline</code> : 0 commit ; la même commande, fichier par fichier</td>
+</tr>
+<tr>
+<td>rien perdu des miens</td>
+<td>mes 4 859 lignes de code sont là</td>
+<td>la même commande : 0 ligne absente</td>
+</tr>
+<tr>
+<td>les numéros</td>
+<td>migrations 0243 (la mienne) et 0244 (session 8), au-dessus de <code>main</code> (0241). ARCHITECTURE : §737 à §741 (les miens), §743 (session 8), <strong>§746</strong> (session 3, qui était §711 ; le §745 que je lui avais donné était déjà pris par une autre branche en attente, la dictée) ; §742 et §744 sont pris par deux autres branches</td>
+<td><code>ls drizzle/*.sql | tail -4</code> ; <code>grep -n "^## §7[34]" ARCHITECTURE.md</code> ; pour chaque branche distante, <code>git show &lt;branche&gt;:ARCHITECTURE.md | grep -E "^## §74[56]"</code></td>
+</tr>
+<tr>
+<td>« Prendre ce logo » jusqu'à la base</td>
+<td><strong>éprouvé</strong>, ce que la session 3 laissait ouvert : la clé du logo change, la place est celle de la photo, le fond ne se pose pas seul</td>
+<td><code>scripts/test-logo-de-la-photo-db.ts</code> (neuf) : 5 sur 5, rouge quand on dégrade</td>
+</tr>
+<tr>
+<td>« Prendre ce logo » au doigt</td>
+<td><strong>éprouvé</strong> : la proposition montre le logo entier, rien ne bouge avant le geste, « Prendre ce logo » le pose et l'aperçu le montre ; « Garder » ne change rien</td>
+<td><code>scripts/eprouver-photo-du-devis.mts</code> : 25 sur 25 ; rouge quand <code>placesDeLaPhoto</code> est dégradée. <strong>Hors batterie</strong> par construction (il remplace l'IA par une réponse fixe) : joué ici, à la main</td>
+</tr>
+<tr>
+<td>un logo plus haut que sa case</td>
+<td><strong>était rogné</strong> dans cinq cases (« Mon logo », la photo proposée, les deux cases du fond, les vignettes de « Placer ») : dans une grille centrée, la hauteur à 100 % de l'image ne se résout pas. Les cinq passent en boîte souple centrée</td>
+<td><code>src/app/reglages/documents/allure/AllureClient.tsx:329</code>, <code>:466</code>, <code>:537</code> ; <code>PlacerClient.tsx:1105</code>, <code>:1170</code> ; <code>scripts/_images-entieres.ts</code></td>
+</tr>
+<tr>
+<td>un bas de page qui redit le numéro de page ou la signature au milieu d'autre chose</td>
+<td><strong>trouvé par la revue</strong> : la fusion l'effaçait en entier, sans le dire (« Merci de votre confiance. Page 1/2 » perdait sa première phrase). Il tombe toujours, et se dit ; seul, il tombe sans bruit</td>
+<td><code>src/server/ai/services/lire-allure-devis.ts</code> (<code>DEJA_IMPRIME</code>) ; <code>test-lecture-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>« Repris : …, le fond de page, votre fond de page »</td>
+<td><strong>trouvé par la revue</strong> : la couleur du papier lue se dit désormais « votre couleur de fond »</td>
+<td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>les écrans</td>
+<td><strong>regardés</strong> : « L'allure de mes devis » (les dix-huit cartes de police, chacune dans sa police, la case du logo), « Placer mon logo » (le logo entier dans sa vignette), les Notifications, la TVA (les mois en capitale)</td>
+<td><code>npm run voir</code>, les quatre, plus bas</td>
+</tr>
+<tr>
+<td>la batterie</td>
+<td><strong>la première : un rouge sur 1 010</strong>, <code>test-une-seule-capitale</code>, une capitale que j'avais recollée à la main en résolvant la fusion. Corrigé, puis la revue a trouvé treize oublis, traités. Ces corrections touchent la lecture d'un devis : <strong>une seconde batterie est exigée, et attend ton « oui »</strong></td>
+<td>le journal de la batterie (744/745 suites base, 264/264 navigateur) ; <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : « ce que le lot a changé atteint le niveau 3 »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui est parti</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>les capitales recollées à la main</td>
+<td><code>phrase.charAt(0).toUpperCase()</code> (fusion) et <code>nom.slice(0, 1).toUpperCase()</code> (<code>periode-tva.ts</code>, d'avant) : les deux passent par <code>enCapitale</code>, la seule règle, et la garde voit désormais <code>slice</code>, <code>substring</code>, <code>substr</code> et <code>at(0)</code></td>
+<td><code>lire-allure-devis.ts</code> ; <code>src/server/periode-tva.ts</code> ; <code>scripts/test-une-seule-capitale.ts</code></td>
+</tr>
+<tr>
+<td>la seconde conversion d'une toile en fichier</td>
+<td><code>enJpeg</code> (<code>nettoyer-photo.ts</code>, d'avant la fusion) : la copie exacte de <code>toileEnFichier</code>, même qualité, même nom ; la photo d'un ticket passe par elle</td>
+<td><code>src/components/atlas/nettoyer-photo.ts</code> ; <code>logo-pret.ts:46</code></td>
+</tr>
+<tr>
+<td>la grille centrée dans les cinq cases d'image</td>
+<td><code>grid place-items-center</code> remplacé par <code>flex items-center justify-center</code> ; aucune règle de plus n'a été ajoutée à côté pour rattraper la hauteur</td>
+<td>les deux écrans, aux lignes du verdict</td>
+</tr>
+<tr>
+<td>les deux règles du bas de page, l'une ancrée, l'autre non</td>
+<td><code>SANS_CONTENU</code> ancrée de <code>main</code> et la règle non ancrée que la fusion avait mise à sa place : une seule liste, <code>DEJA_IMPRIME</code>, d'où sortent la règle seule (sans bruit) et la règle mêlée (dite)</td>
+<td><code>lire-allure-devis.ts</code></td>
+</tr>
+<tr>
+<td>la règle des moyens de paiement de la session 3</td>
+<td><code>moyenAccepteDepuisLecture</code> : <code>main</code> avait déjà <code>moyenAccepteLu</code>, qui lit la même chose</td>
+<td><code>src/lib/modalites-paiement.ts:100</code></td>
+</tr>
+<tr>
+<td>les écritures annoncées à l'ancienne</td>
+<td>les <code>revalidatePath</code> de la session 3 : <code>main</code> les avait remplacés par <code>declarerLEcriture()</code> (§717)</td>
+<td><code>src/app/reglages/documents/actions.ts</code></td>
+</tr>
+<tr>
+<td>les deux noms en double</td>
+<td><code>enImage</code> (session 3) devient <code>toileEnFichier</code>, déjà le nom de <code>main</code> ; <code>preparer</code> devient <code>preparerSurLeTelephone</code></td>
+<td><code>src/components/atlas/logo-pret.ts:46</code> ; <code>src/components/atlas/photo-du-devis.ts:83</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>les 92 lignes de code de la session 3 qui ne sont pas à l'identique</strong></td>
+<td>ce sont celles que <code>main</code> avait écrites autrement entre-temps : les coordonnées (site, assurance, banque) plus riches dans <code>main</code>, la lecture des moyens de paiement, <code>declarerLEcriture</code>, les noms de fonctions. J'ai gardé la version de <code>main</code> partout où elle faisait au moins la même chose, et vérifié par les suites de la session 3 que ce qu'elle voulait tient : <code>test-lecture-allure-devis</code>, <code>test-allure-photo-db</code>, <code>test-polices-documents</code>, et son banc de photos. La revue a montré que trois cas de sa règle du bas de page (le cachet, « pour l'entreprise », « 1/2 » seul) et le test de sa phrase n'y étaient pas : revenus</td>
+</tr>
+<tr>
+<td><strong>un bas de page mêlé tombe, et se dit</strong></td>
+<td>la session 3 le faisait tomber sans rien dire, et ma fusion l'avait gardé ainsi. Le garder imprimerait « Page 1/2 » sur chaque page ; le taire perd ce qu'il disait d'autre. La règle de <code>main</code> dit « chaque perte se dit en réserve » : elle tranche. Seul, il tombe toujours sans bruit</td>
+</tr>
+<tr>
+<td><strong>la case rognée corrigée dans ce lot</strong></td>
+<td>elle n'était dans aucun des trois lots, mais elle se voyait dès que « Prendre ce logo » montrait un vrai logo : la session 3 demandait de le regarder. Corrigée à la racine, et le contrôle (<code>imagesRognees</code>) mis dans les suites qui ouvrent ces cases</td>
+</tr>
+<tr>
+<td><strong>deux défauts d'avant la fusion, corrigés</strong></td>
+<td>la capitale de <code>periode-tva.ts</code> et la copie <code>enJpeg</code> étaient sur <code>main</code> avant ce lot ; la revue les a trouvés en cherchant le même défaut ailleurs, et ta règle veut qu'aucun défaut trouvé ne reste ouvert avant une batterie</td>
+</tr>
+<tr>
+<td><strong>pas de seconde batterie sans toi</strong></td>
+<td>ton « oui » valait pour une batterie ; la règle du dépôt en exige une seconde pour ces corrections (niveau 3 : elles touchent la lecture d'un devis). Je ne la lance pas sans ton nouveau « oui »</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« Alors oui, mais tu vas d'abord fusionner avec la session 8 et la session 3. Tu vérifies bien de prendre tout leur lot et de ne rien oublier. Et ensuite, tu joues une seule batterie pour vous trois. »</em></p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La commande des lignes de code absentes, écrite une fois ici et rejouée sur chaque lot (<code>&lt;base&gt;</code> et <code>&lt;tête&gt;</code> dans la colonne) ; sans <code>-- . ':!*.md'</code>, elle compte aussi les lignes d'état des documents, que la fusion a réécrites exprès (« pas de batterie », « attend sur la branche ») :</p>
+<p><code>git diff -U0 &lt;base&gt; &lt;tête&gt; -- . ':!*.md' | awk '/^\+\+\+ b\//{f=substr($0,7)} /^\+[^+]/{print f"\t"substr($0,2)}' | while IFS=$'\t' read -r f l; do git show HEAD:"$f" 2&gt;/dev/null | grep -Fxq -- "$l" || echo "$f"; done | wc -l</code></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de la session 8</td>
+<td><code>git diff --name-only e773ed0c0 b9c89c29b | wc -l</code></td>
+<td>36</td>
+</tr>
+<tr>
+<td>lignes de code de la session 8, absentes de la branche</td>
+<td>la commande ci-dessus, <code>e773ed0c0 b9c89c29b</code></td>
+<td>0 sur 1 561</td>
+</tr>
+<tr>
+<td>fichiers de la session 3</td>
+<td><code>git diff --name-only 3a252fd59 bb4d9a354 | wc -l</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td>lignes de code de la session 3, absentes de la branche</td>
+<td>la commande ci-dessus, <code>3a252fd59 bb4d9a354</code>, puis <code>| sort | uniq -c</code> à la place de <code>| wc -l</code></td>
+<td>92 sur 1 992 : 47 <code>lire-allure-devis.ts</code>, 18 <code>modalites-paiement.ts</code>, 12 <code>test-lecture-allure-devis.ts</code>, 6 <code>actions.ts</code>, 5 <code>photo-du-devis.ts</code>, 1 chacun : <code>fiches-mode-emploi/reglages.ts</code> (le renvoi §711), <code>logo-pret.ts</code> (<code>enImage</code>), <code>AllureClient.tsx</code> (la case corrigée), <code>test-polices-documents.ts</code> (<code>ouvrirUnePolice</code>)</td>
+</tr>
+<tr>
+<td>fichiers de mes cinq lots</td>
+<td><code>git diff --name-only b41620728 7aae91098 | wc -l</code></td>
+<td>77</td>
+</tr>
+<tr>
+<td>mes lignes de code absentes de la branche</td>
+<td>la commande ci-dessus, <code>b41620728 7aae91098</code></td>
+<td>0 sur 4 859</td>
+</tr>
+<tr>
+<td>fichiers du lot entier contre <code>main</code></td>
+<td><code>git diff --name-only origin/main...HEAD | wc -l</code></td>
+<td>128 avant la revue ; la revue ajoute <code>periode-tva.ts</code>, <code>nettoyer-photo.ts</code> et ce document</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau 2&gt;&amp;1 | grep "^Écrans atteints" | tr ',' '\n' | wc -l</code></td>
+<td>87, niveau 3 (migrations 0243 et 0244, une route d'API, le devis)</td>
+</tr>
+<tr>
+<td>écrans regardés dans ce lot</td>
+<td><code>npm run voir -- &lt;écran&gt; --large</code></td>
+<td>4 : <code>/reglages/documents/allure</code>, <code>/reglages/documents/allure/placer</code>, <code>/reglages/notifications</code>, <code>/termines/tva</code> ; les autres l'ont été par leur lot (<code>grep -n "npm run voir" docs/lot-*.md</code>), et la batterie les ouvre tous</td>
+</tr>
+<tr>
+<td>cases d'image centrées en grille qui restent</td>
+<td><code>git grep -n "place-items-center overflow-hidden" -- src</code></td>
+<td>1 : <code>RepartirLaMainOeuvre.tsx:263</code>, qui ne tient que du texte</td>
+</tr>
+<tr>
+<td>grilles centrées qui tiennent une image</td>
+<td><code>git grep -n -A6 "place-items-center" -- 'src/*.tsx' | grep -E "&lt;img|&lt;Image" | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>capitales prises à la main dans <code>src</code></td>
+<td><code>git grep -nE "(\.charAt\(0\)|\[0\]\??|\.at\(0\)\??|\.(slice|substring|substr)\(0, ?1\))\.(toUpperCase|toLocaleUpperCase)\(" -- 'src/<em>.ts' 'src/</em>.tsx' | grep -v "src/lib/capitale.ts|src/app/design/" | wc -l</code></td>
+<td>7, des initiales seules (un rond, un repli), que la garde laisse ; 8 avant la revue, la huitième recollée (<code>periode-tva.ts:105</code>), corrigée</td>
+</tr>
+<tr>
+<td>conversions d'une toile en fichier</td>
+<td><code>git grep -n "toBlob(" -- src</code></td>
+<td>1 : <code>logo-pret.ts</code> (2 avant la revue)</td>
+</tr>
+<tr>
+<td>suites de la première batterie</td>
+<td><code>grep -n "Exécution de|suites réussies" &lt;journal de la batterie&gt;</code></td>
+<td>745 base (744 vertes), 264 navigateur (264 vertes), 1 connexion derrière un proxy</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la réserve de la lecture passe par <code>enCapitale</code></td>
+<td><code>npx tsx scripts/test-une-seule-capitale.ts</code> : la garde, élargie à <code>slice(0, 1)</code> et aux autres formes, n'en trouve plus</td>
+<td><code>git grep -ln "lire-allure-devis" -- src scripts</code> : <code>actions.ts</code>, <code>allure-documents.ts</code>, <code>import-pieces.ts</code>, <code>_doublons.mjs</code>, <code>test-allure-documents.ts</code>, <code>test-allure-photo-db.ts</code>, <code>test-lecture-allure-devis.ts</code></td>
+<td><code>test-une-seule-capitale</code> (rouge sur <code>periode-tva.ts</code> avant sa correction), <code>test-allure-photo-db</code> (sa phrase : rouge quand la capitale et le point sont retirés), <code>test-lecture-allure-devis</code>, <code>test-allure-documents-db</code>, <code>test-logo-de-la-photo-db</code> : 0 échec ; <code>npx tsc --noEmit</code> : 0</td>
+</tr>
+<tr>
+<td>le bas de page : <code>DEJA_IMPRIME</code>, seul sans bruit, mêlé et dit</td>
+<td><code>git grep -n "SANS_CONTENU|PARLE_DE_CE_QUI_EST_IMPRIME|DEJA_IMPRIME" -- src</code> : une liste, deux usages, dans <code>lire-allure-devis.ts</code> seul</td>
+<td><code>git grep -ln "lireReponseAllure" -- src scripts</code> : <code>lire-allure-devis.ts</code> et <code>test-lecture-allure-devis.ts</code> ; <code>reprendreAllureLue</code> l'appelle, et <code>test-allure-photo-db</code> la joue en base</td>
+<td><code>test-lecture-allure-devis</code> : rouge sur l'ancienne règle (7 cas : le cachet, « pour l'entreprise », « 1/2 », les quatre bas de page mêlés ; puis « désignée »), vert sur la neuve ; le banc de la photo : 25 sur 25</td>
+</tr>
+<tr>
+<td>« votre couleur de fond »</td>
+<td><code>git grep -n "votre fond de page" -- src scripts</code> : plus rien</td>
+<td>l'écran de l'allure, par <code>reprendreAllureLue</code></td>
+<td><code>test-allure-photo-db</code> ; le banc de la photo (la phrase « Repris » lue à chaque photo)</td>
+</tr>
+<tr>
+<td><code>periode-tva.ts</code> par <code>enCapitale</code></td>
+<td><code>npx tsx scripts/test-une-seule-capitale.ts</code> : la garde élargie n'en trouve plus</td>
+<td><code>git grep -ln "libelleCourt" -- src scripts</code> : <code>CalendrierPeriodes.tsx</code>, <code>FrisePeriodes.tsx</code>, <code>test-periode-tva.ts</code>, <code>test-premier-du-mois.ts</code></td>
+<td><code>test-periode-tva</code>, <code>test-premier-du-mois</code> : 0 échec ; <code>test-periodicite-tva-e2e</code>, <code>test-tva-en-tete-e2e</code>, <code>test-achat-hors-periode-e2e</code> : verts ; <code>/termines/tva</code> regardé</td>
+</tr>
+<tr>
+<td>la photo d'un ticket par <code>toileEnFichier</code></td>
+<td><code>git grep -n "toBlob(" -- src</code> : 1</td>
+<td><code>git grep -ln "nettoyer-photo" -- src</code> : <code>PriseDuTicket.tsx</code>, <code>CarteARegarder.tsx</code>, et <code>photo-du-devis.ts</code>, <code>logo-pret.ts</code></td>
+<td><code>test-coins-du-ticket-e2e</code>, <code>test-verification-comptable-e2e</code>, <code>test-logo-pdf-au-navigateur</code> : verts</td>
+</tr>
+<tr>
+<td>cinq cases d'image en boîte souple centrée</td>
+<td><code>git grep -n "place-items-center overflow-hidden" -- src</code> : 1, du texte seul</td>
+<td><code>git grep -ln "AllureClient\b|PlacerClient\b" -- src</code> : leurs deux pages, et les fiches du mode d'emploi qui les nomment</td>
+<td><code>test-placer-mon-logo-e2e</code>, <code>test-allure-de-mes-devis-e2e</code>, <code>test-apercu-colle-e2e</code>, <code>test-devis-facture-a-l-encre-e2e</code> : 4 sur 4, deux fois, puis de nouveau après la revue ; rouges sur l'ancien code (3 cases rognées), et le banc de la photo aussi</td>
+</tr>
+<tr>
+<td><code>moyenAccepteLu</code> à la place de la règle de la session 3</td>
+<td><code>git grep -n "moyenAccepteDepuisLecture" -- src scripts | wc -l</code> : 0</td>
+<td><code>git grep -ln "moyenAccepteLu" -- src</code> : <code>informations/actions.ts</code>, <code>conditions-documents.ts</code>, <code>modalites-paiement.ts</code>, <code>lire-allure-devis.ts</code></td>
+<td><code>test-modalites-paiement</code>, <code>test-lecture-allure-devis</code> : 0 échec</td>
+</tr>
+<tr>
+<td><code>declarerLEcriture()</code> dans les actions de la photo</td>
+<td><code>git grep -n "revalidatePath" -- src/app/reglages/documents/actions.ts | wc -l</code> : 0</td>
+<td><code>git grep -ln "photo-logo-prendre|reprendreAllurePhotoAction|prendreLeLogoDeLaPhotoAction" -- src scripts</code> : <code>AllureClient.tsx</code>, <code>actions.ts</code>, le banc de la photo et <code>capture-documents-photo.mts</code>, qui passent par l'écran</td>
+<td>le banc de la photo seul les appelle : 25 sur 25. <strong>Aucune suite de la batterie ne les appelle</strong> ; <code>test-allure-photo-db</code> et <code>test-logo-de-la-photo-db</code> éprouvent en base les fonctions qu'elles appellent</td>
+</tr>
+<tr>
+<td>les noms <code>toileEnFichier</code> et <code>preparerSurLeTelephone</code></td>
+<td><code>git grep -nw "enImage" -- src/components</code> : 0 ; les autres <code>enImage</code> et <code>preparer</code> du dépôt sont d'autres fonctions (<code>places-du-papier.ts:1018</code>, <code>TransmettreLaFacture.tsx:213</code>)</td>
+<td><code>git grep -ln "toileEnFichier|photo-du-devis" -- src</code></td>
+<td><code>npx tsc --noEmit</code> : 0 ; le banc de la photo : 25 sur 25</td>
+</tr>
+<tr>
+<td>la suite neuve <code>test-logo-de-la-photo-db</code></td>
+<td><code>git grep -ln "prendreLeLogoDUnePhoto" -- scripts</code> : elle seule l'éprouve en base</td>
+<td>jouée par <code>npm test</code></td>
+<td>5 sur 5 sous <code>atlas_app</code> ; rouge quand on dégrade ; verte dans la batterie</td>
+</tr>
+<tr>
+<td>le contrôle <code>imagesRognees</code> (<code>scripts/_images-entieres.ts</code>)</td>
+<td><code>git grep -ln "naturalWidth|imagesRognees" -- scripts</code> : 8 ; les six autres attendent qu'une image soit chargée, aucune ne la compare à sa case (lu dans chacune) ; <code>ls scripts/_<em>.ts scripts/_</em>.mjs | xargs grep -ln "getBoundingClientRect"</code> : aucune autre aide partagée qui mesure</td>
+<td><code>eprouver-photo-du-devis.mts</code>, <code>test-placer-mon-logo-e2e.ts</code></td>
+<td><code>npm run test:e2e -- --seulement "test-placer-mon-logo-e2e"</code> et <code>npx tsx scripts/eprouver-photo-du-devis.mts</code> : verts ; rouges sur l'ancien code, et rouges de nouveau quand seules deux cases reviennent en grille</td>
+</tr>
+<tr>
+<td>la fusion de la session 8 (0244, les heures des rappels)</td>
+<td><code>npx tsx scripts/test-numeros-migrations.ts</code> : aucun numéro en double</td>
+<td><code>git grep -ln "rappelsHeureDebut|rappels_heure_debut" -- src</code> : <code>schema.ts</code>, <code>notifications-telephone.ts</code>, <code>SurCeTelephone.tsx</code></td>
+<td>dans la batterie : <code>test-notifications-telephone-db</code>, <code>test-notifications-telephone</code>, <code>test-ecritures-a-la-suite</code>, <code>test-heures-des-rappels-e2e</code>, <code>test-compteurs-de-l-equipe-e2e</code>, <code>test-mode-emploi</code> : vertes ; <code>/reglages/notifications</code> regardé (la ligne des heures ne paraît qu'avec une Notification allumée, ce que le banc ne peut pas)</td>
+</tr>
+<tr>
+<td>§745 devenu §746</td>
+<td><code>for b in $(git branch -r); do git show $b:ARCHITECTURE.md | grep -qE '^## §746' &amp;&amp; echo $b; done</code> : aucune branche</td>
+<td><code>git grep -n "§745" -- .</code> : ne reste que dans les lignes qui racontent le changement (<code>CHANGELOG.md</code>, <code>PROJECT_STATE.md</code>, ce document) ; les renvois réécrits</td>
+<td><code>node scripts/verifier-memoire.mjs</code> : cohérente</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée une fois, sur ce document et le diff entier, une fois la demande, les inventaires et la section précédente écrits (avant les corrections qu'elle a amenées). Treize trouvailles, toutes relues dans le code : toutes vraies.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>la règle du bas de page de <code>main</code> contre celle de la branche (<code>git show origin/main:src/server/ai/services/lire-allure-devis.ts | grep -n -A1 "const SANS_CONTENU"</code>)</td>
+<td>désancrée à la fusion, elle effaçait en silence un bas de page mêlé (« Merci de votre confiance. Page 1/2 »)</td>
+<td>vrai, lu : <code>main</code> avait <code>/^(?:page…)\s*[.:]?$/i</code>, la branche <code>/\bpage…/i</code> sans réserve. Corrigé : <code>DEJA_IMPRIME</code>, seul sans bruit, mêlé et dit ; 4 cas neufs, rouges sur l'ancienne règle</td>
+</tr>
+<tr>
+<td>la règle de la session 3 contre celle de la branche (<code>git show bb4d9a354:src/server/ai/services/lire-allure-devis.ts | sed -n 165,166p</code>)</td>
+<td>le cachet, « pour l'entreprise » et « 1/2 » seul, qu'elle écartait, perdus</td>
+<td>vrai, lu dans sa règle <code>DEJA_SUR_LE_DEVIS</code>. Revenus dans <code>DEJA_IMPRIME</code> (« 1/2 » seul seulement : au milieu d'une phrase, c'est une demi-journée) ; 3 cas neufs, rouges avant</td>
+</tr>
+<tr>
+<td>les tests de la phrase de réserve (<code>git grep -nE "/\^Les" -- scripts/test-allure-photo-db.ts scripts/test-lecture-allure-devis.ts</code>)</td>
+<td>plus rien ne tenait la capitale ni le point de la réserve : la fusion avait perdu le test de la session 3</td>
+<td>vrai, lu dans <code>bb4d9a354:scripts/test-lecture-allure-devis.ts:97</code> contre la branche. Remis dans <code>test-allure-photo-db</code> (la phrase vit désormais dans <code>reprendreAllureLue</code>) : rouge quand la capitale et le point sont retirés</td>
+</tr>
+<tr>
+<td>le dernier verdict (<code>.atlas-dernier-verdict.json</code>)</td>
+<td>rouge, et le code a changé après : « une seule batterie » n'est tenu qu'à moitié</td>
+<td>vrai : la seconde batterie est exigée (<code>verifier-ce-qui-a-bouge</code> la réclame) et t'est demandée ; la ligne des suites dit le rouge</td>
+</tr>
+<tr>
+<td>les écrans de <code>npm run niveau</code> cherchés dans le document</td>
+<td>87 écrans atteints, aucun dit regardé</td>
+<td>vrai pour le document : l'allure avait été regardée, sans être écrite. Trois de plus regardés (<code>npm run voir</code>), la ligne ajoutée aux inventaires</td>
+</tr>
+<tr>
+<td>le même défaut que la capitale (<code>git grep -nE "(slice|substring|substr)\(0, ?1\)\.(toUpperCase|toLocaleUpperCase)" -- src</code>)</td>
+<td><code>periode-tva.ts:105</code>, une capitale recollée que la garde ne voyait pas</td>
+<td>vrai, d'avant la fusion, lu. Corrigé par <code>enCapitale</code> ; la garde élargie, rouge sur lui avant la correction</td>
+</tr>
+<tr>
+<td>un doublon de la conversion d'une toile (<code>git grep -n "toBlob(" -- src</code>)</td>
+<td><code>enJpeg</code> (<code>nettoyer-photo.ts</code>) copie exacte de <code>toileEnFichier</code></td>
+<td>vrai, d'avant la fusion, lu ligne à ligne : même <code>toBlob</code>, même nom, même 0,85. Retiré, la photo d'un ticket passe par <code>toileEnFichier</code></td>
+</tr>
+<tr>
+<td>la phrase « Repris » (<code>AllureClient.tsx:196</code> et <code>lire-allure-devis.ts:424</code>)</td>
+<td>« le fond de page » (le filigrane) et « votre fond de page » (le papier) dans la même phrase</td>
+<td>vrai, lu dans <code>AllureClient.tsx:196</code> (<code>const pris = ["votre logo", "sa place", ...(p.fond ? ["le fond de page"] : [])]</code>) et <code>lire-allure-devis.ts:424</code> (<code>repris.push("votre fond de page")</code>), que l'écran met à la suite. « votre couleur de fond » pour le papier</td>
+</tr>
+<tr>
+<td>les suites qui appellent les actions de la photo (<code>git grep -ln "photo-logo-prendre|reprendreAllurePhotoAction|prendreLeLogoDeLaPhotoAction" -- scripts</code>)</td>
+<td>la ligne de <code>declarerLEcriture</code> citait deux suites qui ne les appellent pas</td>
+<td>vrai, lu par la même commande : <code>eprouver-photo-du-devis.mts</code>, <code>actions.ts</code>, <code>AllureClient.tsx</code>, aucune suite. La ligne dit désormais : le banc seul, hors batterie</td>
+</tr>
+<tr>
+<td>la mémoire de la session 8 (<code>git diff b9c89c29b HEAD --stat -- docs/lot-heures-des-rappels.md</code>)</td>
+<td>son document et <code>TODO.md:787</code> la disaient encore sur sa branche, sans batterie</td>
+<td>vrai, lu. L'encadré de fusion, sa batterie, son reste ouvert, la ligne du <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>la mémoire de la session 3 (<code>grep -n "modest-pascal-0zyb06" TODO.md</code>, <code>grep -n "FEU VERT" PROJECT_STATE.md</code>)</td>
+<td><code>TODO.md:441</code>, <code>HANDOVER.md:210</code> et <code>PROJECT_STATE.md</code> disaient le lot seul, sans batterie ni épreuve</td>
+<td>vrai, lu. Réécrits ; l'état de la fusion en tête de <code>PROJECT_STATE.md</code></td>
+</tr>
+<tr>
+<td>les pages des documents (<code>grep -c "§745" docs/lot-photo-reprend-le-logo.html</code>)</td>
+<td>la page de la session 3 renvoyait à §711 et à deux fonctions parties ; ce document n'avait pas de page</td>
+<td>vrai, lu. Les deux pages regénérées (<code>node scripts/md-en-page.mjs</code>)</td>
+</tr>
+<tr>
+<td>le journal (<code>git grep -n "lot-fusion-sessions|imagesRognees|_images-entieres" -- CHANGELOG.md HANDOVER.md ARCHITECTURE.md</code>)</td>
+<td>rien de la fusion dans <code>CHANGELOG.md</code>, <code>ARCHITECTURE.md</code> ni <code>HANDOVER.md</code></td>
+<td>vrai : une entrée du jour, et dans §746 et <code>HANDOVER.md</code> la règle de la case d'image et celle du bas de page</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les chiffres des suites (lancer une suite lui est interdit) ; si le garde refuserait la poussée ; les écrans eux-mêmes ; qui renumérote §742 et §744 à leur arrivée</td>
+<td><strong>joué ici</strong> : chaque suite citée, rejouée après les corrections ; les écrans (<code>npm run voir</code>) ; le garde le dira à la poussée. <strong>Pas vérifié</strong> : la renumérotation des branches <code>charming-cori</code> et <code>laughing-meitner</code>, qui revient à la session qui arrive la seconde sur <code>main</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Trouvé en corrigeant</strong> : le §745 de la session 3, que la fusion lui avait donné, était déjà pris par une autre branche en attente (la dictée, <code>hopeful-fermi</code>). Devenu §746, vérifié libre sur toutes les branches.</p>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la première, sur ton « oui » du 21 décembre</td>
+<td>Types, Lint, Atelier, Construction, Mémoire du dépôt, Fournisseurs d'IA : verts. Suites base : <strong>744 sur 745</strong>. Suites navigateur : <strong>264 sur 264</strong>. Connexion derrière un proxy : réussie. Toutes les suites des trois lots y sont vertes</td>
+</tr>
+<tr>
+<td>le seul rouge</td>
+<td><code>test-une-seule-capitale</code> : <em>« aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une fois »</em>, <code>src/server/ai/services/lire-allure-devis.ts:449</code>. C'est ma résolution de la fusion de la session 3 qui l'avait écrite ; corrigée, verte</td>
+</tr>
+<tr>
+<td>depuis</td>
+<td>les corrections du rouge et de la revue, chacune avec ses suites rejouées (la section « ailleurs ») : 8 suites navigateur sur 8, le banc de la photo 25 sur 25, les suites base et pures du lot vertes</td>
+</tr>
+<tr>
+<td>la seconde</td>
+<td>exigée par la règle du dépôt (<code>verifier-ce-qui-a-bouge</code> refuse le rattrapage : ces corrections touchent la lecture d'un devis, niveau 3). <strong>Elle attend ton « oui »</strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la seconde batterie, puis la poussée sur <code>main</code></td>
+<td>toi, ton « oui » ; puis Claude</td>
+</tr>
+<tr>
+<td>la vraie lecture par OpenAI d'une photo de devis (le banc la remplace par une réponse fixe)</td>
+<td>ton espace : <code>npm run verifier:ia</code></td>
+</tr>
+<tr>
+<td>le rappel sur un vrai iPhone (session 8)</td>
+<td>toi, sur ton téléphone, une fois sur <code>main</code></td>
+</tr>
+<tr>
+<td>l'avertissement de <code>pg</code> au chargement de l'import</td>
+<td>un lot à part, après celui-ci (ton « 3 ok »)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>trouvé par la revue : 13</p>
+<p>trouvé par le patron après livraison : 0</p>
+</main>
+</body>
+</html>
