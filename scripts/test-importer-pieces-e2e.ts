@@ -415,9 +415,9 @@ async function main() {
   });
 
   // Sa demande du 21 décembre 2026 : *« Code le redressement »*. Une photo
-  // importée du 7 au 21 décembre est restée couchée dans son PDF : la voici
+  // importée par l'ancien `photoEnPdf` est restée couchée dans son PDF : la voici
   // telle qu'elle est chez lui, et lui ouvre l'appli.
-  await cas("une photo importée couchée avant le 21 décembre se redresse quand il ouvre l'appli, et s'ouvre debout", async () => {
+  await cas("une photo importée couchée par l'ancien dessin se redresse quand il ouvre l'appli, et s'ouvre debout", async () => {
     const { rows: [ent] } = await pool.query(
       `SELECT m.entreprise_id AS id FROM membres_entreprise m JOIN users u ON u.id = m.utilisateur_id WHERE u.email = 'demo@atlas.local' LIMIT 1`
     );

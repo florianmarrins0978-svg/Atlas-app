@@ -35,7 +35,7 @@ import { grouperParClient, lignesPourLeClient, planDeRangement, type ChoixAdress
 import { chercherLesObjets, redresserLesPiecesCouchees, traiterPiecesEnAttente } from "../src/server/import/traiter-pieces";
 import { enregistrerObjet, lireObjet } from "../src/server/storage";
 import { photoCoucheeDuPdf, photoEnPdf } from "../src/server/import/lire-piece";
-import { photoDeTelephone, pieceDAvant } from "./_piece-couchee";
+import { photoDeTelephone, pieceAPhotoCassee, pieceDAvant } from "./_piece-couchee";
 import { _reinitialiserFabriqueLLM } from "../src/server/ai/providers/llm/fabrique";
 import type { FournisseurLLM } from "../src/server/ai/providers/llm/interface";
 import { withEntreprise } from "../src/server/db/with-entreprise";
@@ -405,7 +405,7 @@ async function main() {
     assert.equal(enFile.length, 1, "le fichier de la pièce n'est pas mis en file de purge");
   });
 
-  await essai("une photo importée couchée avant le 21 décembre se redresse à l'ouverture de l'accueil, une seule fois ; un PDF importé n'est jamais recomposé", async () => {
+  await essai("une photo importée couchée par l'ancien dessin se redresse à l'ouverture de l'accueil, une seule fois ; un PDF importé n'est jamais recomposé", async () => {
     await nettoyerBase();
     const ctx = await monter("Essai pièces couchées");
     const envoi = await ouvert(ctx, "photos", 3);
@@ -439,6 +439,27 @@ async function main() {
     // Une seconde visite ne relit ni ne réécrit rien.
     await redresserLesPiecesCouchees(ctx);
     assert.deepEqual(await etat(), apres, "une seconde visite a changé une pièce");
+  });
+
+  await essai("une photo qui ne se recompose pas se note et n'arrête pas le redressement des suivantes", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Essai photo cassée");
+    const envoi = await ouvert(ctx, "photos", 2);
+    // Déposée la première : la visite la rencontre avant l'autre.
+    const cassee = (await deposer(ctx, envoi.id, await pieceAPhotoCassee(), "IMG_0003.JPG")).piece!;
+    const couchee = (await deposer(ctx, envoi.id, await pieceDAvant((await photoDeTelephone(6)).octets), "IMG_0004.JPG")).piece!;
+    const etat = async () =>
+      Object.fromEntries(
+        (await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) =>
+          tx.select({ id: piecesImportees.id, cle: piecesImportees.fichierCle, verifie: piecesImportees.sensVerifieLe }).from(piecesImportees)
+        )).map((l) => [l.id, l])
+      );
+    const avant = await etat();
+    await redresserLesPiecesCouchees(ctx);
+    const apres = await etat();
+    assert.notEqual(apres[couchee.id].cle, avant[couchee.id].cle, "une photo qui ne se recompose pas a arrêté le redressement de la suivante");
+    assert.equal(apres[cassee.id].cle, avant[cassee.id].cle, "la photo cassée a changé de fichier");
+    assert.ok(apres[cassee.id].verifie, "la photo cassée n'est pas notée : elle se relirait à chaque visite");
   });
 
   await essai("une AUTRE entreprise ne voit ni ne lit les pièces", async () => {

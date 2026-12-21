@@ -145,7 +145,7 @@ export default async function ChantiersPage() {
   // trente secondes plus tard (`VeilleDesNouvelles`). La lecture elle-même
   // ne se fait qu'une fois par demi-heure (`lireLaBanque`).
   if (liaison) after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
-  // **Les photos importées couchées du 7 au 21 décembre 2026 se redressent
+  // **Les photos importées couchées par l'ancien `photoEnPdf` se redressent
   // ici**, après l'affichage : chaque ouverture de l'appli passe par
   // l'accueil, et chaque pièce ne se vérifie qu'une fois.
   after(() => redresserLesPiecesCouchees(ctx));

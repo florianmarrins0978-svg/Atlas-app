@@ -717,7 +717,7 @@ export async function noterHtCherche(ctx: Ctx, id: string, ht: string | null): P
   });
 }
 
-// ─── Le sens des photos rangées du 7 au 21 décembre 2026 (migration 0243) ───
+// ─── Le sens des photos rangées couchées par l'ancien photoEnPdf (migration 0243) ───
 
 /** Les pièces dont le sens n'a jamais été vérifié : leur nom dit lesquelles sont venues en photo. */
 export async function piecesAuSensNonVerifie(ctx: Ctx): Promise<{ id: string; fichierCle: string; fichierNom: string }[]> {

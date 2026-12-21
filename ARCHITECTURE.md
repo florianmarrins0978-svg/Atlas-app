@@ -43200,7 +43200,7 @@ rend désormais celui que l'œil voit, comme l'écran « Placer » (`naturalWidt
 
 **Sauf une pièce importée en photo, trouvé par la revue du 20 décembre.**
 `src/app/api/pieces-importees/route.ts` range la photo en PDF le jour de l'import
-(`photoEnPdf`, depuis le 7 décembre 2026) : la photo est posée de côté DANS ce
+(`photoEnPdf`, depuis l'import des pièces en octobre 2026) : la photo est posée de côté DANS ce
 PDF, et le lire autrement n'y change rien. La réimporter ne la redresse pas
 non plus : le même fichier est reconnu et refusé (`empreintesConnues`). Les
 redresser demande de réécrire ces PDF chez lui : **codé le 21 décembre sur sa
@@ -43320,8 +43320,8 @@ tourner chaque pièce à la main ou l'importer deux fois (§737, « Sauf une pi�
 importée en photo »).
 
 **Ce qui le rend sûr.** L'ancien `photoEnPdf` a recopié le JPEG entier dans le
-PDF, étiquette comprise (`pdf-lib`, `JpegEmbedder`). Une pièce rangée du 7 au
-21 décembre se reconnaît donc exactement : une page, une seule image JPEG, une
+PDF, étiquette comprise (`pdf-lib`, `JpegEmbedder`). Une pièce qu'il a rangée
+se reconnaît donc exactement : une page, une seule image JPEG, une
 page à la taille RANGÉE de la photo, et pour tout dessin `q`, des `cm` neutres
 et `largeur 0 0 hauteur 0 0 cm`, `Do`, `Q`, alors que l'étiquette tourne. La
 règle est pure (`peinteSansSonTour`, `src/lib/orientation-image.ts`), la
@@ -43329,7 +43329,9 @@ lecture du PDF à côté de `photoEnPdf` (`photoCoucheeDuPdf`,
 `src/server/import/lire-piece.ts`). Le `photoEnPdf` d'aujourd'hui ajoute un
 tour, un miroir ou un décalage : une pièce redressée ne se reconnaît plus, et
 aucune ne tourne deux fois. Le JPEG ressort octet pour octet et `photoEnPdf` le
-range debout : rien de la photo ne se perd.
+range debout : rien de la photo ne se perd. Du 22 octobre au 17 décembre, ces
+pièces sont sorties de pdf-lib 1.17.1, que le dépôt n'installe plus : une pièce
+qu'il a écrite est figée dans `scripts/fixtures/piece-couchee-pdf-lib-1.17.1.pdf`.
 
 **Seules les pièces venues en photo.** Leur nom le dit, par la règle de
 l'import (`formatDuFichier`). Un PDF importé tel quel n'est jamais recomposé,
@@ -43344,13 +43346,22 @@ par visite. Chaque pièce se vérifie une fois (`sens_verifie_le`, migration
 0243, expand seul). Le PDF neuf se range dans le dossier de l'ancien ; la pièce
 le prend si elle a encore l'ancien, sinon le neuf se retire ; l'ancien part par
 `fichiers_a_purger`, comme tout fichier remplacé. Une panne du stockage laisse
-la pièce à revoir ; une base en lecture seule arrête le passage, qui reprend à
-la visite suivante.
+la pièce à revoir ; une photo qui ne se recompose pas se note et reste telle
+quelle, sans arrêter les suivantes (`redresserLaPhoto`) ; une base en lecture
+seule arrête le passage, qui reprend à la visite suivante.
 
 **Ce qu'il ne fait pas.** Une photo que le téléphone a rangée de côté SANS
 étiquette (un papier pris à plat sur une table) n'a rien qui la trahisse : elle
-reste telle quelle. Le geste « Tourner » est dessiné pour ce cas, pas codé
-(`appli/soignee/tourner-une-piece.html`).
+reste telle quelle. Les photos importées avant le 28 octobre non plus : le
+nettoyage retirait alors l'EXIF entier, étiquette comprise (`segmentOrientation`
+arrive avec `ed91d20c6`, lu sur une branche : le dépôt cloné ici ne remonte pas
+`main` avant le 7 décembre). Le geste « Tourner » est dessiné pour ces cas, pas
+codé (`appli/soignee/tourner-une-piece.html`). Une pièce lue par l'IA quand elle
+était couchée n'est pas relue : ses champs, qu'il a pu corriger, ne se
+réécrivent pas sans un geste de lui. Les PDF que Cause a émis ou arrêtés (devis
+signé, exemplaire acquitté, dossier du comptable arrêté) ne se réécrivent pas
+non plus, même avec un logo ou un ticket couché : un document remis ou arrêté
+reste celui qui a été remis.
 
 **Écarté.** Importer deux fois : la couchée resterait à côté de la droite, et
 aucun geste ne supprime une pièce seule. Une file remplie par une migration et
@@ -43362,10 +43373,12 @@ l'export de ses données lisent chacun la pièce.
 
 **Ce qui le tient.** `test-photos-debout-pdf.ts`, deux cas, rouges en abîmant
 la règle dans chaque sens : la pièce d'avant se reconnaît et se redresse, sa
-photo octet pour octet, pour les étiquettes 2 à 8 ; une pièce debout, une photo
+photo octet pour octet, pour les étiquettes 2 à 8, et celle de pdf-lib 1.17.1 ; une pièce debout, une photo
 sans tour, un PDF de texte ou de deux pages ne se reconnaissent jamais.
 `test-pieces-importees-db.ts`, sous `atlas_app` : la couchée est réécrite
 debout, la debout et un PDF venu d'ailleurs restent intacts, toutes sont
 notées, l'ancien fichier est en file de purge, une seconde visite ne change
-rien ; rouge si le passage prend aussi les PDF. `test-importer-pieces-e2e.ts` :
+rien ; rouge si le passage prend aussi les PDF ; une photo qui ne se recompose
+pas, déposée la première, n'arrête pas la suivante (rouge sur la boucle
+d'avant). `test-importer-pieces-e2e.ts` :
 il ouvre l'appli, et la pièce servie est debout.

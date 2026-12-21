@@ -2,7 +2,7 @@
 
 ## LES PHOTOS IMPORTÉES COUCHÉES SE REDRESSENT (21 décembre 2026) : SUR SA BRANCHE, DANS LA MÊME BATTERIE QUE LES DEUX LOTS DU 16, PAS DE BATTERIE SANS SON FEU VERT
 
-Sa demande : *« Code le redressement et fait la planche pas de batterie »*. Une facture importée en photo du 7 au 21 décembre, rangée couchée dans son PDF, se réécrit debout une fois, à l'ouverture de l'accueil ; la photo ressort octet pour octet, un PDF importé tel quel n'est jamais recomposé. Migration 0243, expand seul. Le geste « Tourner », pour la photo couchée sans étiquette, est dessiné sur `main` (planche « Tourner une pièce »), pas codé. `ARCHITECTURE.md` §739, `docs/lot-redresser-les-pieces-couchees.md`.
+Sa demande : *« Code le redressement et fait la planche pas de batterie »*. Une facture importée en photo depuis octobre, rangée couchée dans son PDF, se réécrit debout une fois, à l'ouverture de l'accueil ; la photo ressort octet pour octet, un PDF importé tel quel n'est jamais recomposé. Migration 0243, expand seul. Le geste « Tourner », pour la photo couchée sans étiquette, est dessiné sur `main` (planche « Tourner une pièce »), pas codé. `ARCHITECTURE.md` §739, `docs/lot-redresser-les-pieces-couchees.md`.
 
 ## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026) : SUR SA BRANCHE, UNE SEULE BATTERIE AVEC LES PHOTOS, À SON FEU VERT
 
@@ -10,7 +10,7 @@ Le calcul du niveau voit ce que le produit charge hors de `src/` (les vues 3D de
 
 ## UNE PHOTO DEBOUT SUR LE PAPIER (16 décembre 2026) : SUR SA BRANCHE, UNE SEULE BATTERIE AVEC LE NIVEAU, À SON FEU VERT
 
-Sur son « Ensuite code » aux points ouverts du lot du fond. Une photo de téléphone suit désormais son étiquette sur chaque PDF : logo, fond, logo des services à la personne, attestation d'assurance, dossier du comptable, fiches de sécurité, facture importée en photo, plan d'arrosage. Une seule porte (`image-du-pdf.ts`), réunie le 20 décembre avec celle que `main` avait ouverte pour le lecteur JPEG (§721), les logos déjà rangés couchés sortent debout sans rien réécrire, la règle d'entrée du matin retirée. Les pièces importées en photo depuis le 7 décembre, rangées couchées en PDF, se redressent seules (lot suivant, 21 décembre). `ARCHITECTURE.md` §737, `docs/lot-photos-debout-sur-le-papier.md`.
+Sur son « Ensuite code » aux points ouverts du lot du fond. Une photo de téléphone suit désormais son étiquette sur chaque PDF : logo, fond, logo des services à la personne, attestation d'assurance, dossier du comptable, fiches de sécurité, facture importée en photo, plan d'arrosage. Une seule porte (`image-du-pdf.ts`), réunie le 20 décembre avec celle que `main` avait ouverte pour le lecteur JPEG (§721), les logos déjà rangés couchés sortent debout sans rien réécrire, la règle d'entrée du matin retirée. Les pièces importées en photo depuis octobre, rangées couchées en PDF, se redressent seules (lot suivant, 21 décembre). `ARCHITECTURE.md` §737, `docs/lot-photos-debout-sur-le-papier.md`.
 
 ## LA BATTERIE COMMUNE DES TROIS LOTS : LES ACOMPTES, LA PHOTO D'UN DEVIS, LES PETITS DÉFAUTS (20 décembre 2026) : BATTERIE VERTE, SUR `main`
 

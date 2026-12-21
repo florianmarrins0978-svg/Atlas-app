@@ -169,7 +169,7 @@ export async function photoEnPdf(octets: Uint8Array, mimeType: string): Promise<
  * LA PHOTO D'UNE PIÈCE RANGÉE COUCHÉE, ou rien. Sa demande du 21 décembre
  * 2026 : *« Code le redressement »*.
  *
- * Du 7 au 21 décembre, `photoEnPdf` peignait la photo telle que rangée
+ * Depuis octobre, `photoEnPdf` peignait la photo telle que rangée
  * (`peinteSansSonTour`). Le JPEG, lui, est entré entier dans le PDF, étiquette
  * comprise (`pdf-lib` le recopie, `JpegEmbedder`) : c'est lui que cette
  * fonction rend, octet pour octet, pour que `photoEnPdf` le range debout.

@@ -1,5 +1,5 @@
 -- LE SENS D'UNE PIÈCE IMPORTÉE EN PHOTO, vérifié une fois. Sa demande du
--- 21 décembre 2026 : *« Code le redressement »*. Du 7 au 21 décembre,
+-- 21 décembre 2026 : *« Code le redressement »*. Depuis octobre,
 -- `photoEnPdf` rangeait la photo d'un téléphone telle que rangée, sans suivre
 -- son étiquette : une photo prise debout restait couchée dans son PDF.
 --

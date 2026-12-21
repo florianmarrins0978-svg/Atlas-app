@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| le cas | une photo que le téléphone a couchée SANS étiquette (un papier pris à plat sur une table) : rien ne la trahit, aucun redressement seul n'est possible. Celles que l'étiquette a couchées se redressent seules (lot « redresser les pièces couchées », sur sa branche) |
+| le cas | une photo que le téléphone a couchée SANS étiquette (un papier pris à plat sur une table), ou importée avant le 28 octobre (le nettoyage retirait alors l'étiquette) : rien ne la trahit, aucun redressement seul n'est possible. Celles que l'étiquette a couchées se redressent seules (lot « redresser les pièces couchées », sur sa branche) |
 | à lui, sur la planche | « Tourner » au-dessus de la page, dans la visionneuse, sur une pièce importée seule ; chaque appui tourne d'un quart dans le sens des aiguilles et garde la pièce ainsi |
 | à coder ensuite | le PDF de la pièce réécrit tourné (`/Rotate` de la page, ou la photo reposée), sous une clé neuve, l'ancien fichier par la file de purge ; la visionneuse ne le montre que pour une pièce importée |
 
@@ -474,10 +474,10 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 1. ~~**Les logos rangés couchés entre le 27 octobre et le 16 décembre** partent encore de côté.~~ **Codé le 16 décembre** (§737) : le papier lit l'étiquette, ils sortent debout sans qu'aucun fichier soit réécrit.
 2. ~~**Les autres photos posées dans un PDF ignorent aussi l'orientation.**~~ **Codé le 16 décembre** (§737) : une seule porte pour toutes, réunie avec celle du §721, et `test-image-du-pdf.ts` refuse toute autre.
 3. ~~**`scripts/_niveau-de-risque.mjs` tient tout `appli/` pour inerte (niveau 1)**, alors que `tsc` compile les `.mts` des planches.~~ **Codé le 16 décembre** (`ARCHITECTURE.md` §738), avec un trou de plus : les 49 fichiers d'`appli/` que l'écran de l'arrosage charge passaient eux aussi pour des maquettes.
-4. ~~**Les pièces importées en photo depuis le 7 décembre restent couchées**~~ si son téléphone les a rangées de côté. **Codé le 21 décembre, sur sa demande « Code le redressement »** (`ARCHITECTURE.md` §739, document de retour `docs/lot-redresser-les-pieces-couchees.md`) : le PDF a gardé le JPEG entier, étiquette comprise, et la pièce d'avant se reconnaît sans erreur (`photoCoucheeDuPdf`) ; elle se réécrit debout à l'ouverture de l'accueil, une fois (`sens_verifie_le`, migration 0243). Tant que ce lot n'est pas sur `main`, chaque photo importée continue d'arriver couchée, et se redressera à son tour.
-7. **Le geste « Tourner »**, pour la photo couchée sans étiquette : la section « TOURNER UNE PIÈCE IMPORTÉE » en tête de ce fichier.
+4. ~~**Les pièces importées en photo depuis octobre restent couchées**~~ si son téléphone les a rangées de côté. **Codé le 21 décembre, sur sa demande « Code le redressement »** (`ARCHITECTURE.md` §739, document de retour `docs/lot-redresser-les-pieces-couchees.md`) : le PDF a gardé le JPEG entier, étiquette comprise, et la pièce d'avant se reconnaît sans erreur (`photoCoucheeDuPdf`) ; elle se réécrit debout à l'ouverture de l'accueil, une fois (`sens_verifie_le`, migration 0243). Tant que ce lot n'est pas sur `main`, chaque photo importée continue d'arriver couchée, et se redressera à son tour.
 5. **Le calcul du niveau ne voit pas un fichier de `public/` nommé à l'exécution** : les photos de l'arrosage (`arrosage-photos/…`, nommées par `${…}`). Un changement d'une de ces photos vaut le niveau 1. Les noms écrits en toutes lettres sont vus depuis le 20 décembre (§738). À lever si une de ces photos doit changer sans qu'une suite la regarde ; outillage.
 6. **Hors de ces lots, trouvé en les vérifiant : `instrumentation.ts` est à la racine, et `next build` ne le cherche que sous `src/`** (`node_modules/next/dist/build/index.js:699`, le dossier parent de `src/app`) ; en développement, Next le surveille à la racine (`setup-dev-bundler.js:305`). L'initialisation de Sentry côté serveur ne tournerait donc pas en production. Confiance moyenne : à confirmer sur une construction (`.next-batie/server/instrumentation.js` présent ou non), puis le déplacer sous `src/` en lot à part.
+7. **Le geste « Tourner »**, pour la photo couchée sans étiquette : la section « TOURNER UNE PIÈCE IMPORTÉE » en tête de ce fichier.
 
 ## ✅ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

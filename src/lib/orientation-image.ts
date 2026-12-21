@@ -87,8 +87,8 @@ const NEUTRE: MatricePdf = [1, 0, 0, 1, 0, 0];
 const memeMatrice = (a: MatricePdf, b: MatricePdf) => a.every((v, i) => v === b[i]);
 
 /**
- * UNE PHOTO PEINTE SANS SON TOUR : ce que `photoEnPdf` rangeait du 7 au 21
- * décembre 2026. La page avait la taille RANGÉE de la photo, et la photo y
+ * UNE PHOTO PEINTE SANS SON TOUR : ce que `photoEnPdf` rangeait depuis
+ * octobre 2026. La page avait la taille RANGÉE de la photo, et la photo y
  * était étirée telle quelle (`largeur 0 0 hauteur 0 0 cm`, les autres `cm`
  * neutres), alors que son étiquette la tournait.
  *

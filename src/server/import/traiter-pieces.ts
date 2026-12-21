@@ -34,14 +34,27 @@ import { pourLeCompteDe } from "../ai/compteur";
  */
 const enCours = new Set<string>();
 
+/**
+ * Une seule boucle par entreprise et par serveur, pour chacune des boucles de
+ * ce fichier : l'appel qui la trouve en marche rend `dejaEnCours` sans rien
+ * lancer, et la boucle en marche ramasse ce qu'il apportait.
+ */
+async function seuleBoucle<T>(enMarche: Set<string>, entrepriseId: string, dejaEnCours: T, boucle: () => Promise<T>): Promise<T> {
+  if (enMarche.has(entrepriseId)) return dejaEnCours;
+  enMarche.add(entrepriseId);
+  try {
+    return await boucle();
+  } finally {
+    enMarche.delete(entrepriseId);
+  }
+}
+
 /** Quatre pièces à la fois : l'IA répond en secondes, le texte en millisecondes. */
 const PAR_TOUR = 4;
 
 export async function traiterPiecesEnAttente(ctx: Ctx): Promise<number> {
-  if (enCours.has(ctx.entrepriseId)) return 0;
-  enCours.add(ctx.entrepriseId);
-  let lues = 0;
-  try {
+  return seuleBoucle(enCours, ctx.entrepriseId, 0, async () => {
+    let lues = 0;
     // Le nom de son entreprise, que l'en-tête de ses pièces imprime : jamais
     // celui du client (`lireChampsDuTexte`). Lu une fois pour tout l'envoi.
     const artisan = (await getEntreprise(ctx))?.nom ?? null;
@@ -64,10 +77,8 @@ export async function traiterPiecesEnAttente(ctx: Ctx): Promise<number> {
         })
       );
     }
-  } finally {
-    enCours.delete(ctx.entrepriseId);
-  }
-  return lues;
+    return lues;
+  });
 }
 
 /**
@@ -112,9 +123,7 @@ const htEnCours = new Set<string>();
  * entreprise et par serveur.
  */
 export async function chercherLesHt(ctx: Ctx): Promise<void> {
-  if (htEnCours.has(ctx.entrepriseId)) return;
-  htEnCours.add(ctx.entrepriseId);
-  try {
+  return seuleBoucle(htEnCours, ctx.entrepriseId, undefined, async () => {
     for (const p of await facturesSansHtCherche(ctx, HT_PAR_VISITE)) {
       try {
         const ht = await pourLeCompteDe(ctx, async () => lireLeHt(new Uint8Array(await lireObjet(p.fichierCle))));
@@ -125,9 +134,7 @@ export async function chercherLesHt(ctx: Ctx): Promise<void> {
         logger.warn("HT d'une facture importée pas encore lu", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
       }
     }
-  } finally {
-    htEnCours.delete(ctx.entrepriseId);
-  }
+  });
 }
 
 /** Combien de photos une visite de l'accueil relit au plus : une centaine de millisecondes chacune. */
@@ -135,7 +142,7 @@ const PHOTOS_PAR_VISITE = 50;
 const redressementEnCours = new Set<string>();
 
 /**
- * LES PHOTOS RANGÉES COUCHÉES DU 7 AU 21 DÉCEMBRE 2026, redressées une fois.
+ * LES PHOTOS RANGÉES COUCHÉES PAR L'ANCIEN `photoEnPdf`, redressées une fois.
  * Sa demande du 21 décembre : *« Code le redressement »*, plutôt que de les
  * tourner une à une ou de les importer deux fois.
  *
@@ -148,53 +155,64 @@ const redressementEnCours = new Set<string>();
  * même dossier.
  */
 export async function redresserLesPiecesCouchees(ctx: Ctx): Promise<void> {
-  if (redressementEnCours.has(ctx.entrepriseId)) return;
-  redressementEnCours.add(ctx.entrepriseId);
-  try {
-    const aVoir = await piecesAuSensNonVerifie(ctx);
-    const photos = aVoir.filter((p) => formatDuFichier(p.fichierNom) === "photo");
-    await noterSensVerifie(ctx, aVoir.filter((p) => !photos.includes(p)).map((p) => p.id));
-    let redressees = 0;
-    for (const p of photos.slice(0, PHOTOS_PAR_VISITE)) {
-      let octets: Uint8Array;
-      try {
-        octets = new Uint8Array(await lireObjet(p.fichierCle));
-      } catch (err) {
-        // Non notée : une panne passagère du stockage ne la laisse pas couchée
-        // pour toujours. Elle se relira à la visite suivante.
-        logger.warn("Pièce importée pas encore relue pour son sens", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
-        continue;
+  return seuleBoucle(redressementEnCours, ctx.entrepriseId, undefined, async () => {
+    try {
+      const aVoir = await piecesAuSensNonVerifie(ctx);
+      const photos = aVoir.filter((p) => formatDuFichier(p.fichierNom) === "photo");
+      await noterSensVerifie(ctx, aVoir.filter((p) => !photos.includes(p)).map((p) => p.id));
+      let redressees = 0;
+      for (const p of photos.slice(0, PHOTOS_PAR_VISITE)) {
+        if (await redresserLaPhoto(ctx, p)) redressees++;
       }
-      let jpeg: Uint8Array | null = null;
-      try {
-        jpeg = await photoCoucheeDuPdf(octets);
-      } catch (err) {
-        // Un PDF que pdf-lib n'ouvre pas ne s'ouvrira pas mieux demain : il se
-        // note, et reste tel qu'il est arrivé.
-        logger.warn("Pièce importée illisible, laissée telle quelle", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
-      }
-      if (!jpeg) {
-        await noterSensVerifie(ctx, [p.id]);
-        continue;
-      }
-      const dossier = p.fichierCle.slice(0, p.fichierCle.lastIndexOf("/"));
-      const objet = await enregistrerObjet(dossier, Buffer.from(await photoEnPdf(jpeg, "image/jpeg")), ".pdf", "application/pdf");
-      let prise = false;
-      try {
-        prise = await redresserLaPiece(ctx, p.id, p.fichierCle, objet.storageKey);
-      } finally {
-        // Une pièce effacée entre-temps, ou une base qui refuse d'écrire : le
-        // PDF neuf ne reste pas sans pièce.
-        if (!prise) await supprimerObjet(objet.storageKey);
-      }
-      if (prise) redressees++;
+      if (photos.length > 0) logger.info("Pièces importées en photo vérifiées", { aVerifier: photos.length, redressees });
+    } catch (err) {
+      // La base refuse d'écrire (lecture seule) ou ne répond pas : rien n'est
+      // noté, la visite suivante reprend où celle-ci s'est arrêtée.
+      logger.warn("Sens des pièces importées pas encore vérifié", { entrepriseId: ctx.entrepriseId, erreur: err instanceof Error ? err.message : String(err) });
     }
-    if (photos.length > 0) logger.info("Pièces importées en photo vérifiées", { aVerifier: photos.length, redressees });
+  });
+}
+
+/**
+ * Une photo, relue et redressée si elle était couchée. Ce qui ne changera pas
+ * demain se note, et la pièce reste telle qu'elle est arrivée ; une panne du
+ * stockage ne note rien, la visite suivante la reprend. Seule une panne de la
+ * base remonte : elle arrête la visite entière.
+ */
+async function redresserLaPhoto(ctx: Ctx, p: { id: string; fichierCle: string }): Promise<boolean> {
+  let octets: Uint8Array;
+  try {
+    octets = new Uint8Array(await lireObjet(p.fichierCle));
   } catch (err) {
-    // La base refuse d'écrire (lecture seule) ou ne répond pas : rien n'est
-    // noté, la visite suivante reprend où celle-ci s'est arrêtée.
-    logger.warn("Sens des pièces importées pas encore vérifié", { entrepriseId: ctx.entrepriseId, erreur: err instanceof Error ? err.message : String(err) });
-  } finally {
-    redressementEnCours.delete(ctx.entrepriseId);
+    logger.warn("Pièce importée pas encore relue pour son sens", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
+    return false;
   }
+  let debout: Uint8Array | null = null;
+  try {
+    const jpeg = await photoCoucheeDuPdf(octets);
+    if (jpeg) debout = await photoEnPdf(jpeg, "image/jpeg");
+  } catch (err) {
+    // Les mêmes octets donneront la même erreur demain.
+    logger.warn("Pièce importée illisible, laissée telle quelle", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
+  }
+  if (!debout) {
+    await noterSensVerifie(ctx, [p.id]);
+    return false;
+  }
+  let cle: string;
+  try {
+    cle = (await enregistrerObjet(p.fichierCle.slice(0, p.fichierCle.lastIndexOf("/")), Buffer.from(debout), ".pdf", "application/pdf")).storageKey;
+  } catch (err) {
+    logger.warn("Pièce importée couchée pas encore redressée", { piece: p.id, erreur: err instanceof Error ? err.message : String(err) });
+    return false;
+  }
+  let prise = false;
+  try {
+    prise = await redresserLaPiece(ctx, p.id, p.fichierCle, cle);
+  } finally {
+    // Une pièce effacée entre-temps, ou une base qui refuse d'écrire : le
+    // PDF neuf ne reste pas sans pièce.
+    if (!prise) await supprimerObjet(cle);
+  }
+  return prise;
 }

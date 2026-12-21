@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
 import { tailleDuLogo } from "../src/server/pdf/document-commun";
@@ -274,7 +275,7 @@ async function main() {
     }
   });
 
-  await cas("une pièce importée couchée avant le 21 décembre se reconnaît, se redresse, et garde sa photo octet pour octet", async () => {
+  await cas("une pièce importée couchée par l'ancien dessin se reconnaît, se redresse, et garde sa photo octet pour octet", async () => {
     for (const o of ORIENTATIONS.slice(1)) {
       const { octets } = await photo(o);
       const jpeg = await photoCoucheeDuPdf(await pieceDAvant(octets));
@@ -283,6 +284,14 @@ async function main() {
       const [m] = await imagesPeintes(await photoEnPdf(jpeg, "image/jpeg"), 1);
       verifierDebout(m, o, "la pièce redressée");
     }
+    // Du 22 octobre au 17 décembre, les pièces sont sorties de pdf-lib 1.17.1,
+    // que le dépôt n'installe plus : sa pièce, figée, prouve que ce dessin-là
+    // se reconnaît aussi.
+    const jpeg = await photoCoucheeDuPdf(readFileSync("scripts/fixtures/piece-couchee-pdf-lib-1.17.1.pdf"));
+    assert.ok(jpeg, "une pièce rangée par pdf-lib 1.17.1 n'est pas reconnue");
+    assert.equal(orientationDuJpeg(jpeg), 6, "la photo tirée de la pièce de pdf-lib 1.17.1 a perdu son étiquette");
+    const [m] = await imagesPeintes(await photoEnPdf(jpeg, "image/jpeg"), 1);
+    verifierDebout(m, 6, "la pièce de pdf-lib 1.17.1 redressée");
   });
 
   await cas("une pièce déjà debout, une photo sans tour, un PDF de texte ou de deux pages ne se reconnaissent jamais", async () => {
