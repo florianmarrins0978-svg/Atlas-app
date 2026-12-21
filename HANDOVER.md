@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## UNE CONNEXION À LA BASE SERT UNE REQUÊTE À LA FOIS (21 décembre 2026)
+
+`ARCHITECTURE.md` §747, aucune migration, document de retour `docs/lot-une-requete-a-la-fois.md`. Avant d'y toucher :
+
+- **un pool ouvert dans `src/` pose la file sur ses connexions** : `pool.on("connect", uneRequeteALaFois)` (`src/server/db/une-requete-a-la-fois.ts`). `test-une-requete-a-la-fois-db` refuse un `new Pool(` de `src/` sans elle. Un outil de `scripts/` qui lance plusieurs requêtes ensemble sur une connexion la pose aussi (`importer-fiches-phyto.ts`) ;
+- **plusieurs lectures ensemble dans une transaction (`Promise.all`) sont permises** : la connexion les passe une à une, dans l'ordre des appels. Ne pas les remettre en série dépôt par dépôt, c'était la correction qui revenait ;
+- **la méthode `query` propre à une connexion, c'est la file** : un espion ou une mesure se pose sur `pg.Client.prototype.query` (`scripts/_compter-les-allers.ts`), que la file relit à chaque envoi. `surveillerLesErreurs` (`with-entreprise.ts`) rend toujours la méthode qu'il a remplacée : c'est la file ;
+- **l'appelant reçoit sa propre promesse**, que la file n'observe pas : une requête en échec que personne n'attend se signale encore (`unhandledRejection`).
+
 ## LE NIVEAU D'UN FICHIER D'`appli/` (16 décembre 2026)
 
 `ARCHITECTURE.md` §738. Un fichier hors de `src/` que `src/` charge (`import()`, `new URL()`, de proche en proche, ou son nom écrit en toutes lettres : `path.join(process.cwd(), "appli", …)`, `"/sw.js"` servi depuis `public/`) prend le rayon de qui le charge : les vues 3D de l'arrosage valent le niveau 2, avec les suites de leurs deux écrans. Un `.ts`, `.tsx` ou `.mts` que rien ne charge vaut 2, où qu'il soit (`instrumentation.ts` compris). Un nom fabriqué à l'exécution ne se voit pas (`TODO.md`). `neSExecutePas` et `porteUneGravite` prennent le graphe. Une suite peut écrire son adresse dans un gabarit (`` `${BASE}/…` ``) : `_suites-ciblees.mjs` la reconnaît, inutile de la recopier entre guillemets.

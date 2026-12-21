@@ -60,7 +60,6 @@
 <h1 id="corriger-un-import-avant-de-ranger-21-décembre-2026">Corriger un import avant de ranger (21 décembre 2026)</h1>
 <p>Sur sa branche, avec les lots qui attendent la même batterie. Pas de batterie jouée : il l'a dit (<em>« code pas de batterie »</em>).</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -105,7 +104,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-que-la-planche-et-pourquoi">Ce qui a été fait autrement que la planche, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les noms proposés</strong> suivent la règle de toute l'appli, le début d'un mot (<code>clientsProposes</code>, sa demande du 20 septembre 2026). La planche proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici il apparaît quand les lettres en trop sont effacées. Une règle à part pour l'import serait un second sens du même geste. Il l'a gardée (<em>« 1 garde »</em>).</li>
 <li><strong>Tout retiré</strong>, le bouton dit « Retirer N documents » au lieu de s'éteindre : l'envoi retiré doit partir, sinon il revient à chaque ouverture de l'import (constaté en figeant la planche).</li>
@@ -113,13 +111,11 @@
 <li><strong>Pas de nouvelle planche</strong> : il l'a dit.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps</blockquote>
 <blockquote>Parfait juste il faut pouvoir modifier toute les infos nom adresse num etc le reste tout est bon, pas besoin de nouvelle planche corrige juste ça et code pas de batterie</blockquote>
 <p>Ses réponses aux questions du document :</p>
 <blockquote>1 garde 2 non seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier 3 ok  Pas de batterie</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -182,7 +178,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -240,7 +235,6 @@
 </tbody></table></div>
 <p>Les gardes : <code>npx tsc --noEmit</code> propre ; <code>test-pas-de-doublon</code> ✅, <code>test-pas-de-pansement</code> ✅, <code>test-pas-de-code-mort</code> ✅, <code>test-couches</code> ✅, <code>test-nom-cause</code> ✅, <code>test-aucune-fleche</code> ✅, <code>test-aucun-tiret</code> ✅, <code>test-chartes-lisibles</code> (17, 0 échec), <code>test-boutons-pleins</code> (5, 0), <code>test-chiffre-dans-la-case</code> (6, 0), <code>test-une-seule-recherche</code> ✅, <code>test-todo-sans-titre-menteur</code> ✅.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, sur le diff du lot et sa demande. Douze trouvailles, chacune relue dans le code.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -314,13 +308,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 12</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="les-contrôles-en-chiffres">Les contrôles, en chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>npx tsc --noEmit</code> : propre.</li>
 <li><code>test-import-tableau.ts</code> : 0 échec (dont sa règle 2 : vue rouge quand le serveur accepte un montant, et quand la règle recopie la correction entière) ; <code>test-import-pieces.ts</code> ✅ ; <code>test-documents-du-client.ts</code> : 0 échec ; <code>test-mode-emploi.ts</code> : 39, 0 échec.</li>
@@ -329,7 +321,6 @@
 <li>Vus rouges sur le code dégradé, puis restaurés (<code>cmp</code>) : la règle (le numéro ignoré, la retirée gardée : 3 ✗) ; la base (<code>chantiers</code> ôté de la liste, les retirées gardées : 5 ✗ ; <code>attendues</code> non réglé : 2 ✗) ; le navigateur (l'adresse du crayon non envoyée ; « Supprimer aussi » ignorée ; l'état pendant la frappe ; le journal ; le trente et unième ; les deux cases d'adresse : chacun rouge à son endroit).</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>
@@ -347,8 +338,8 @@
 <td>tranché : <em>« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »</em> ; le code le faisait déjà (<code>src/lib/import-tableau.ts</code>, <code>correctionRecue</code>), un cas de <code>scripts/test-import-tableau.ts</code> le tient, vu rouge des deux côtés</td>
 </tr>
 <tr>
-<td>Un avertissement de <code>pg</code> au chargement de l'import (<em>« Calling client.query() when the client is already executing a query »</em>), constaté en chemin, d'avant ce lot : deux requêtes en même temps sur une transaction, sans effet aujourd'hui, refusé par <code>pg@9</code></td>
-<td>accepté (<em>« 3 ok »</em>) : un lot à part, depuis <code>main</code>, après la batterie de la branche (<code>TODO.md</code>)</td>
+<td>~~Un avertissement de <code>pg</code> au chargement de l'import (<em>« Calling client.query() when the client is already executing a query »</em>), constaté en chemin~~</td>
+<td>codé le 21 décembre 2026, sur son <em>« Corrige le »</em> : <code>docs/lot-une-requete-a-la-fois.md</code></td>
 </tr>
 </tbody></table></div>
 </main>
