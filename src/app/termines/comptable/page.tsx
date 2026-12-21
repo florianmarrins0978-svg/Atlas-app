@@ -31,6 +31,7 @@ import {
   facturesRecuesLibres,
   ligneAJustifier,
   premierJourDuReleve,
+  pointDuReleve,
   releveDesJours,
   releveDuDossier,
   ticketsLibres,
@@ -150,7 +151,7 @@ export default async function PageDossierEnCours() {
   // **Sans banque, le point compte ses pièces** et les mois n'ont pas d'état :
   // rien ne peut dire qu'une dépense manque. Une ligne qui attend sa pièce, elle,
   // se dit toujours.
-  const compte = pointSansBanque({ banqueReliee: liaison !== null, aJustifier: aRegarder.length, pieces: dossier });
+  const compte = pointSansBanque(pointDuReleve(releve, liaison !== null));
 
   const periodes = Object.fromEntries(
     (["mois", "trimestre", "annee"] as Decoupage[]).map((d) => [

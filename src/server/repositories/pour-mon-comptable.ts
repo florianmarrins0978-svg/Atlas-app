@@ -19,6 +19,7 @@ import {
   type Ecart,
   type FenetreDuDossier,
   type Justification,
+  type PointDuDossier,
   type Motif,
   type Verdict,
 } from "@/lib/pour-mon-comptable";
@@ -322,7 +323,8 @@ function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier): LigneDuReleve {
     jour: t.ticket.dateAchat,
     montant: t.ticket.totalTtc!,
     sens: "sortie",
-    contrepartie: null,
+    // Ce que la banque nomme pour une ligne : à qui l'argent est allé.
+    contrepartie: t.ticket.fournisseur,
     libelle: paiementEnMots(t.placer, f),
     justification: "ticket",
     reliePar: null,
@@ -423,9 +425,13 @@ async function lireLeReleveDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier, banq
 export async function etatDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<ReturnType<typeof etatDeLaCaseDuDossier>> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const banqueReliee = (await lireLaLiaison(tx)) !== null;
-    const r = await lireLeReleveDuDossier(tx, fenetre, banqueReliee);
-    return etatDeLaCaseDuDossier({ banqueReliee, aJustifier: r.lignes.filter(ligneAJustifier).length, pieces: [...r.lignes, ...r.reglements.map(reglementEnLigne)] });
+    return etatDeLaCaseDuDossier(pointDuReleve(await lireLeReleveDuDossier(tx, fenetre, banqueReliee), banqueReliee));
   });
+}
+
+/** Ce que le point d'un dossier compte, lu dans son relevé : son écran et la case de Terminés le lisent ici. */
+export function pointDuReleve(r: ReleveCompte, banqueReliee: boolean): PointDuDossier {
+  return { banqueReliee, aJustifier: r.lignes.filter(ligneAJustifier).length, pieces: [...r.lignes, ...r.reglements.map(reglementEnLigne)] };
 }
 
 /**

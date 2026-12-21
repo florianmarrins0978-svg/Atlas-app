@@ -8,6 +8,7 @@ import {
   avancementDeLaVerification,
   etatDeVerification,
   noteDuRejet,
+  titreDeLEntree,
   type EtatDeVerification,
   type VerdictDuComptable,
 } from "@/lib/pour-mon-comptable";
@@ -333,7 +334,7 @@ export async function dossierASignerParJeton(jeton: string, maintenant: Date): P
         empreinteDuDossier: dossier.empreinte,
         lignes: lignes.map((l) => ({
           jour: l.jour,
-          libelle: l.libelle || (l.contrepartie ?? ""),
+          libelle: titreDeLEntree(l),
           montant: l.montant,
           sens: l.sens,
           verdict: l.verification.etat === "rejete" ? ("rejete" as const) : ("valide" as const),

@@ -30,7 +30,7 @@ export type LigneAffichee = {
   /**
    * Sa catégorie du comptable et son numéro (24 novembre 2026), `null` pour un
    * paiement de client : sa facture le range. `modifiable` faux : un ticket
-   * entré seul, dont la nature se change dans Ma TVA.
+   * entré seul, rangé par la nature saisie avec lui.
    */
   compta: { cle: CleCompta; nom: string; numero: string; choisie: boolean; modifiable: boolean } | null;
 };

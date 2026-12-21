@@ -1,6 +1,6 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
-import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, motDeLaPiece, rienAArreter, titreDeLaPiece, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
 import { exerciceDuJour, finDExerciceEnMots } from "@/lib/exercice";
@@ -227,8 +227,7 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     .filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs)
     .filter((l) => (l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe))
     .map((l) => {
-      const fournisseur = fournisseurDeLaPiece(l);
-      return { cle: l.id, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
+      return { cle: l.id, nom: titreDeLaPiece(l), situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
     });
   const banque = a.lignes.filter((l) => l.origine === "banque").map((l) => {
     const fournisseur = fournisseurDeLaPiece(l);

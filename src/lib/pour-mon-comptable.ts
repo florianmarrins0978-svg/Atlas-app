@@ -127,6 +127,23 @@ export function fournisseurDeLaPiece(l: PieceDeLaLigne): string {
   return "";
 }
 
+/** « Ticket Leroy Merlin » : le mot de la pièce, et son fournisseur quand elle en a un. */
+export function titreDeLaPiece(l: PieceDeLaLigne): string {
+  const fournisseur = fournisseurDeLaPiece(l);
+  return fournisseur ? `${motDeLaPiece(l)} ${fournisseur}` : motDeLaPiece(l);
+}
+
+/**
+ * Le titre d'une entrée du dossier, partout où elle se montre : le texte de sa
+ * banque, ou, pour un ticket entré seul, sa pièce. Le libellé d'un ticket seul
+ * ne dit que comment il a été payé (« Paiement non dit ») : c'est ce que le PDF
+ * et le FEC écrivent à la place du texte de banque, et trois tickets non dits
+ * s'appelaient pareil chez sa comptable.
+ */
+export function titreDeLEntree(l: PieceDeLaLigne & { origine: "banque" | "ticket"; libelle: string; contrepartie: string | null }): string {
+  return l.origine === "ticket" ? titreDeLaPiece(l) : l.libelle || (l.contrepartie ?? "");
+}
+
 /** Une réponse permise pour ce sens. Un salaire ne s'écrit pas sur ce qui entre. */
 export function estMotif(v: unknown, sens: Sens): v is Motif {
   return typeof v === "string" && (motifsDuSens(sens) as readonly string[]).includes(v);

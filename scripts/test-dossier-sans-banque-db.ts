@@ -12,7 +12,8 @@ import { reglementEnLigne } from "../src/lib/dossier-du-comptable";
 import { piecesDuDossier, totauxDuReleve } from "../src/lib/pour-mon-comptable";
 import { getOutil } from "../src/server/ai/tools/registre";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
-import { creerLienComptable, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
+import { creerLienComptable, dossierASignerParJeton, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
+import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { ajouterAchatAction, completerRepasAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
@@ -276,6 +277,15 @@ async function main() {
     const [v] = await verificationsDesDossiers(ctx);
     assert.equal(v.total, 4, "Mes dossiers ne compte pas les tickets entrés seuls");
     assert.deepEqual(v.rejets.map((r) => [r.ligne.ticket?.fournisseur, r.note]), [["Point P", "Photo illisible"]]);
+  });
+
+  await test("chez elle comme dans Mes dossiers, un ticket entré seul porte le nom de sa pièce, pas comment il a été payé", async () => {
+    for (const l of (await dossierParJeton(jeton))!.lignes.filter((x) => x.id !== pointP)) assert.deepEqual(await poserVerdictParJeton(jeton, l.id, "valide", null), { ok: true });
+    const a = await dossierASignerParJeton(jeton, new Date());
+    assert.ok(a.ok, `le dossier à signer ne s'ouvre pas : ${a.ok ? "" : a.raison}`);
+    assert.deepEqual(a.dossier.lignes.map((l) => l.libelle), ["Ticket Point P", "Ticket Brico Dépôt", "Ticket Leroy Merlin", "Ticket Cedeo"]);
+    const [v] = await verificationsDesDossiers(ctx);
+    assert.equal(carteDeLaLigne(v.rejets[0]!.ligne, [], [], "Photo illisible").qui, "Point P", "la carte du rejet s'appelle comme son paiement");
   });
 
   await test("rejeté, un ticket rangé ne s'efface toujours pas : il quitterait le dossier qu'elle vérifie", async () => {

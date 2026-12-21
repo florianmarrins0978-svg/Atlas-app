@@ -3,7 +3,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
-import { bornesDePeriode, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, libelleMotif, libellePeriode, motDeLaPiece, suiteDeLaPiece, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { bornesDePeriode, categorieDeLaLigne, ecartSignale, libelleMotif, libellePeriode, suiteDeLaPiece, titreDeLEntree, totauxDuReleve } from "@/lib/pour-mon-comptable";
 import { reglementEnLigne, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 import { libelleDuReglement } from "@/lib/fec-import";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -52,12 +52,12 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
   const numero = (cle: CleCompta) => numeroDuCompte(cle, comptes.situation, comptes.choisis);
   const enLigneAffichee = (l: LigneDuReleve): LigneAffichee => {
     const piece = pieceDeLaLigne(l);
-    // Un ticket entré seul n'a pas de libellé de banque : il dit le sien, et comment il a été payé.
+    // Un ticket entré seul n'a pas de libellé de banque : sa pièce le titre (`titreDeLEntree`), sa preuve dit comment il a été payé.
     const seul = l.origine === "ticket";
     return {
       id: l.id,
       jour: jourEtMois(l.jour),
-      libelle: seul ? `${motDeLaPiece(l)} ${fournisseurDeLaPiece(l)}` : l.libelle || (l.contrepartie ?? ""),
+      libelle: titreDeLEntree(l),
       categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       sens: l.sens,
@@ -66,7 +66,7 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
       piece: piece ? { nature: piece.nature, quoi: l.justification === "ticket" ? "ticket" : "facture" } : null,
       // Ce que le patron a posé se défait d'un appui ; la facture d'Atlas
       // confirmée, elle, porte un règlement noté, qui se retire sur la facture.
-      // Un ticket seul n'est relié à rien : il se retouche dans Ma TVA.
+      // Un ticket seul n'est relié à rien : il n'y a rien à défaire.
       defaisable: !seul && l.justification !== null,
       carte: ligneAJustifier(l) ? carteDeLaLigne(l, [], enAttente) : null,
       compta: comptaDe(l, numero),
@@ -141,7 +141,8 @@ export default async function PageReleve({ params }: { params: Promise<{ periode
 /**
  * La catégorie du comptable de la ligne : celle qu'il a choisie, sinon celle
  * que sa pièce dit. Un paiement de client n'en choisit pas : sa facture le range.
- * Celle d'un ticket entré seul est sa nature : elle se change dans Ma TVA.
+ * Celle d'un ticket entré seul est la nature saisie avec lui : rien ne la change
+ * après (`TODO.md`).
  */
 function comptaDe(l: LigneDuReleve, numero: (cle: CleCompta) => string): LigneAffichee["compta"] {
   const cle = categorieDeLaLigneComptable({

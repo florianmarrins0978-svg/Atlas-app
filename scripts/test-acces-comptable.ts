@@ -24,7 +24,7 @@ import {
   pieceDuRang,
   type LigneEnCours,
 } from "../src/lib/acces-comptable";
-import { motDeLaPiece } from "../src/lib/pour-mon-comptable";
+import { motDeLaPiece, titreDeLEntree } from "../src/lib/pour-mon-comptable";
 import { jourIso } from "../src/lib/jour";
 import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
@@ -185,6 +185,16 @@ test("le mot de la pièce : la justification d'abord, la facture de Cause ensuit
   assert.equal(motDeLaPiece(ligne({ sens: "entree", justification: "facture_hors_atlas", pieceJointe: {} })), "Facture faite hors de Cause");
   assert.equal(motDeLaPiece(ligne({ sens: "entree", factureEmise: { numero: "2026-0041" } })), "Facture 2026-0041");
   assert.equal(motDeLaPiece(ligne({ justification: "ticket_perdu" })), "Ticket perdu");
+});
+
+test("le titre d'une entrée : sa banque la nomme, un ticket entré seul se nomme par sa pièce", () => {
+  // Le libellé d'un ticket seul dit comment il a été payé : trois tickets non dits s'appelaient tous « Paiement non dit ».
+  assert.equal(titreDeLEntree(ligne({ origine: "ticket", libelle: "Paiement non dit", contrepartie: "Cedeo", justification: "ticket", ticket: { fournisseur: "Cedeo" } })), "Ticket Cedeo");
+  assert.equal(titreDeLEntree(ligne({ origine: "ticket", libelle: "Paiement non dit", justification: "ticket_perdu" })), "Ticket perdu");
+  assert.equal(titreDeLEntree(ligne({ libelle: "CB LEROY 03/12", justification: "ticket", ticket: { fournisseur: "Leroy Merlin" } })), "CB LEROY 03/12");
+  // Une ligne de banque sans texte prend le nom de qui l'a reçue, faute de mieux : rien d'inventé.
+  assert.equal(titreDeLEntree(ligne({ libelle: "", contrepartie: "SARL DURAND" })), "SARL DURAND");
+  assert.equal(titreDeLEntree(ligne({ libelle: "", contrepartie: null })), "");
 });
 
 test("les trois rangées : ventes du registre, achats justifiés, toutes les lignes de la banque", () => {

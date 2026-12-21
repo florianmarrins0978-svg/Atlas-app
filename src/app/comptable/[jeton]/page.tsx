@@ -1,7 +1,7 @@
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
-import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
+import { libelleMotif, categorieDeLaLigne, ecartSignale, fournisseurDeLaPiece, motDeLaPiece, suiteDeLaPiece, titreDeLEntree } from "@/lib/pour-mon-comptable";
 import { attestationParJeton, dernierRetourParJeton, dossierParJeton, type LignePourLeComptable } from "@/server/repositories/verification-comptable";
 import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import Verification, { type LigneAVerifier, type PieceAffichee } from "./Verification";
@@ -123,7 +123,7 @@ export default async function PageDuComptable({
       jour: l.jour,
       jourCourt: jourEtMoisEnChiffres(l.jour),
       jourLong: jourDeLettre(l.jour),
-      libelle: l.libelle || (l.contrepartie ?? ""),
+      libelle: titreDeLEntree(l),
       montant: `${l.sens === "entree" ? "+" : "−"}${enEuros(l.montant)}`,
       montantBrut: l.montant,
       sens: l.sens,
