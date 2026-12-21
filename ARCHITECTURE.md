@@ -43487,6 +43487,14 @@ rangement, comme la planche le montrait. L'e-mail ne se lit pas à l'import :
 rien à corriger. Parti de sa fiche (`lignesPourLeClient`), seul le retrait
 vaut, le serveur l'impose.
 
+**Ce qui est à la pièce ne se corrige pas.** Sa règle du 21 décembre 2026 :
+*« seulement les infos du client celle qui crée sa fiche, les infos des devis
+ou facture ne doivent pas pouvoir ce modifier »*. Une correction porte le nom,
+l'adresse et le numéro, rien d'autre : `correctionRecue` ne garde que ces
+champs, et `lignesCorrigees` ne touche qu'eux ; le numéro, la date, le
+montant, l'objet, l'adresse du chantier et le genre restent ce que la pièce
+dit (`test-import-tableau.ts`, vu rouge des deux côtés).
+
 **Chaque client se montre, sur demande.** Au-delà de trente clients sans
 question, « Et N autres clients » les compte, et touchée les montre, comme les
 factures en attente (`EnAttenteDePaiement.tsx`) : cachés, le trente et unième
@@ -43519,8 +43527,8 @@ la fiche sort du journal de navigation et Vos clients s'ouvre, comme après
 **Fait autrement que la planche.** Les noms proposés suivent la règle de toute
 l'appli, le début d'un mot (sa demande du 20 septembre 2026) : la planche
 proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici,
-il apparaît quand les lettres en trop sont effacées. À lui de dire si la règle
-de toute l'appli change. Tout retiré, le bouton dit « Retirer N documents » au
+il apparaît quand les lettres en trop sont effacées. Il a gardé la règle de
+toute l'appli (*« 1 garde »*, 21 décembre 2026). Tout retiré, le bouton dit « Retirer N documents » au
 lieu de s'éteindre : l'envoi retiré doit partir, sinon il revient à chaque
 ouverture. Après « Valider », un client renommé va à sa lettre, comme le
 serveur le rangera.

@@ -21,6 +21,7 @@ import {
   reconnaitreColonnes,
   sansLesRetirees,
   type ClientConnu,
+  type CorrectionDeLigne,
   type LigneLue,
 } from "../src/lib/import-tableau";
 import { complementsPourFiche } from "../src/lib/rapprochement-client";
@@ -465,6 +466,23 @@ cas("une correction venue de l'écran : des textes ou rien, « retirée » vraie
     assert.equal(correctionRecue(brut), null, `${JSON.stringify(brut)} corrige quelque chose`);
   }
   assert.deepEqual(correctionRecue({ retiree: true, nom: "M. A", adresse: "", telephone: "06", pirate: "x" }), { retiree: true, nom: "M. A", adresse: "", telephone: "06" });
+});
+
+// Sa règle du 21 décembre 2026 : *« seulement les infos du client, celles qui
+// créent sa fiche ; les infos des devis ou factures ne doivent pas pouvoir se
+// modifier »*. Ni le serveur ni la règle ne prennent ce qui est à la pièce.
+cas("ce qui est au devis ou à la facture ne se corrige pas : numéro, date, montant, objet, chantier, genre", () => {
+  const aLaPiece = { numero: "F-9", jour: "2025-01-01", montant: "1.00", objet: "Autre", chantier: "9 rue Z, 44000 Nantes", genre: "devis" };
+  assert.equal(correctionRecue(aLaPiece), null, "le serveur reçoit une correction de la pièce");
+  assert.deepEqual(correctionRecue({ ...aLaPiece, nom: "M. A" }), { nom: "M. A" }, "le serveur garde ce qui est à la pièce à côté du nom");
+  const lue = piece(1, "M. A", "1 rue A, 44000 Nantes", "06 00 00 00 01");
+  const [corrigee] = lignesCorrigees([lue], { 1: { ...aLaPiece, nom: "M. B" } as CorrectionDeLigne });
+  assert.deepEqual(
+    [corrigee.numero, corrigee.jour, corrigee.montant, corrigee.objet, corrigee.chantier, corrigee.genre],
+    [lue.numero, lue.jour, lue.montant, lue.objet, lue.chantier, lue.genre],
+    "une correction a changé ce que la pièce dit"
+  );
+  assert.equal(corrigee.nom, "M. B");
 });
 
 cas("une ligne corrigée : le nom, l'adresse et le numéro remplacent la lecture ; vides, ils l'effacent ; absents, elle reste", () => {

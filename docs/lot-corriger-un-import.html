@@ -97,11 +97,17 @@
 <td>rien</td>
 <td><code>src/lib/fiches-mode-emploi/fonctionnement.ts</code> (<code>reserve</code>)</td>
 </tr>
+<tr>
+<td>Ce que dit le devis ou la facture (sa règle : <em>« les infos des devis ou facture ne doivent pas pouvoir ce modifier »</em>)</td>
+<td><strong>Ne se corrige pas</strong> : numéro, date, montant, objet, adresse du chantier et genre restent ce que la pièce dit ; le serveur refuse tout autre champ que le nom, l'adresse et le numéro</td>
+<td>rien : le code le faisait déjà ; un cas de suite le tient désormais</td>
+<td><code>src/lib/import-tableau.ts</code> (<code>correctionRecue</code>, <code>lignesCorrigees</code>), <code>scripts/test-import-tableau.ts</code></td>
+</tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-que-la-planche-et-pourquoi">Ce qui a été fait autrement que la planche, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li><strong>Les noms proposés</strong> suivent la règle de toute l'appli, le début d'un mot (<code>clientsProposes</code>, sa demande du 20 septembre 2026). La planche proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici il apparaît quand les lettres en trop sont effacées. Une règle à part pour l'import serait un second sens du même geste : à lui de dire si la règle de toute l'appli change (<code>TODO.md</code>).</li>
+<li><strong>Les noms proposés</strong> suivent la règle de toute l'appli, le début d'un mot (<code>clientsProposes</code>, sa demande du 20 septembre 2026). La planche proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici il apparaît quand les lettres en trop sont effacées. Une règle à part pour l'import serait un second sens du même geste. Il l'a gardée (<em>« 1 garde »</em>).</li>
 <li><strong>Tout retiré</strong>, le bouton dit « Retirer N documents » au lieu de s'éteindre : l'envoi retiré doit partir, sinon il revient à chaque ouverture de l'import (constaté en figeant la planche).</li>
 <li><strong>Un client renommé va à sa lettre</strong> après « Valider », comme le serveur le rangera.</li>
 <li><strong>Pas de nouvelle planche</strong> : il l'a dit.</li>
@@ -110,6 +116,8 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps</blockquote>
 <blockquote>Parfait juste il faut pouvoir modifier toute les infos nom adresse num etc le reste tout est bon, pas besoin de nouvelle planche corrige juste ça et code pas de batterie</blockquote>
+<p>Ses réponses aux questions du document :</p>
+<blockquote>1 garde 2 non seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier 3 ok  Pas de batterie</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -315,7 +323,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>npx tsc --noEmit</code> : propre.</li>
-<li><code>test-import-tableau.ts</code> : 0 échec ; <code>test-import-pieces.ts</code> ✅ ; <code>test-documents-du-client.ts</code> : 0 échec ; <code>test-mode-emploi.ts</code> : 39, 0 échec.</li>
+<li><code>test-import-tableau.ts</code> : 0 échec (dont sa règle 2 : vue rouge quand le serveur accepte un montant, et quand la règle recopie la correction entière) ; <code>test-import-pieces.ts</code> ✅ ; <code>test-documents-du-client.ts</code> : 0 échec ; <code>test-mode-emploi.ts</code> : 39, 0 échec.</li>
 <li><code>test-pieces-importees-db.ts</code> ✅ (6 cas neufs) ; <code>test-import-tableau-db.ts</code> : 5 ✓ ; les onze suites base des appelants : 0 échec.</li>
 <li>Navigateur, 6 suites : 6/6, 65 ✓, 0 ✗.</li>
 <li>Vus rouges sur le code dégradé, puis restaurés (<code>cmp</code>) : la règle (le numéro ignoré, la retirée gardée : 3 ✗) ; la base (<code>chantiers</code> ôté de la liste, les retirées gardées : 5 ✗ ; <code>attendues</code> non réglé : 2 ✗) ; le navigateur (l'adresse du crayon non envoyée ; « Supprimer aussi » ignorée ; l'état pendant la frappe ; le journal ; le trente et unième ; les deux cases d'adresse : chacun rouge à son endroit).</li>
@@ -331,16 +339,16 @@
 <td>lui, son feu vert</td>
 </tr>
 <tr>
-<td>Les noms proposés : la règle de toute l'appli (début d'un mot), ou l'étendre au nom connu qui commence ce qui est tapé (« M. Bernardin » mal lu propose alors « M. Bernard »)</td>
-<td>lui</td>
+<td>~~Les noms proposés : la règle de toute l'appli, ou l'étendre~~</td>
+<td>tranché : <em>« 1 garde »</em></td>
 </tr>
 <tr>
-<td>Son « etc » : corriger aussi ce qui est à la pièce (numéro, date, montant, objet, adresse du chantier) avant de ranger</td>
-<td>lui</td>
+<td>~~Son « etc » : corriger aussi ce qui est à la pièce~~</td>
+<td>tranché : <em>« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »</em> ; le code le faisait déjà (<code>src/lib/import-tableau.ts</code>, <code>correctionRecue</code>), un cas de <code>scripts/test-import-tableau.ts</code> le tient, vu rouge des deux côtés</td>
 </tr>
 <tr>
 <td>Un avertissement de <code>pg</code> au chargement de l'import (<em>« Calling client.query() when the client is already executing a query »</em>), constaté en chemin, d'avant ce lot : deux requêtes en même temps sur une transaction, sans effet aujourd'hui, refusé par <code>pg@9</code></td>
-<td>lui : un lot à part (<code>TODO.md</code>)</td>
+<td>accepté (<em>« 3 ok »</em>) : un lot à part, depuis <code>main</code>, après la batterie de la branche (<code>TODO.md</code>)</td>
 </tr>
 </tbody></table></div>
 </main>

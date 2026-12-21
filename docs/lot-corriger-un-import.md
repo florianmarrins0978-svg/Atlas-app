@@ -11,10 +11,11 @@ Sur sa branche, avec les lots qui attendent la même batterie. Pas de batterie j
 | 3. *« supprimer le client en même temps »* | **« Supprimer aussi <le client> »**, décochée, sur la confirmation d'une pièce qui est tout ce que sa fiche porte ; cochée, la fiche part avec elle, sort du journal de navigation, et Vos clients s'ouvre | le dessin de la case « J'ai sauvegardé ces documents ailleurs », devenu `Bascule`, que les deux cases emploient | `src/app/clients/[id]/PieceDuDossier.tsx`, `src/server/repositories/donnees-client.ts`, `src/components/atlas/FeuilleSuppressionClients.tsx` |
 | Au-delà de trente clients | **« Et N autres clients » les montre**, touchée (le geste des factures en attente) : cachés, ils n'avaient ni croix ni crayon | rien : la phrase reste, à sa place | `ImporterTableau.tsx` (`montrer-les-autres`) |
 | L'e-mail | **Pas lu à l'import**, donc rien à corriger : il s'ajoute sur la fiche | rien | `src/lib/fiches-mode-emploi/fonctionnement.ts` (`reserve`) |
+| Ce que dit le devis ou la facture (sa règle : *« les infos des devis ou facture ne doivent pas pouvoir ce modifier »*) | **Ne se corrige pas** : numéro, date, montant, objet, adresse du chantier et genre restent ce que la pièce dit ; le serveur refuse tout autre champ que le nom, l'adresse et le numéro | rien : le code le faisait déjà ; un cas de suite le tient désormais | `src/lib/import-tableau.ts` (`correctionRecue`, `lignesCorrigees`), `scripts/test-import-tableau.ts` |
 
 ## Ce qui a été fait autrement que la planche, et pourquoi
 
-- **Les noms proposés** suivent la règle de toute l'appli, le début d'un mot (`clientsProposes`, sa demande du 20 septembre 2026). La planche proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici il apparaît quand les lettres en trop sont effacées. Une règle à part pour l'import serait un second sens du même geste : à lui de dire si la règle de toute l'appli change (`TODO.md`).
+- **Les noms proposés** suivent la règle de toute l'appli, le début d'un mot (`clientsProposes`, sa demande du 20 septembre 2026). La planche proposait « M. Bernard » dès l'ouverture pour « M. Bernardin » mal lu ; ici il apparaît quand les lettres en trop sont effacées. Une règle à part pour l'import serait un second sens du même geste. Il l'a gardée (*« 1 garde »*).
 - **Tout retiré**, le bouton dit « Retirer N documents » au lieu de s'éteindre : l'envoi retiré doit partir, sinon il revient à chaque ouverture de l'import (constaté en figeant la planche).
 - **Un client renommé va à sa lettre** après « Valider », comme le serveur le rangera.
 - **Pas de nouvelle planche** : il l'a dit.
@@ -24,6 +25,14 @@ Sur sa branche, avec les lots qui attendent la même batterie. Pas de batterie j
 > 1 oui / 2 oui / 3 rajouter un bouton cliquable supprimer le client en même temps
 
 > Parfait juste il faut pouvoir modifier toute les infos nom adresse num etc le reste tout est bon, pas besoin de nouvelle planche corrige juste ça et code pas de batterie
+
+Ses réponses aux questions du document :
+
+> 1 garde
+> 2 non seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier
+> 3 ok
+>
+> Pas de batterie
 
 ## Les inventaires
 
@@ -84,7 +93,7 @@ Le skill `revue-des-oublis`, sur le diff du lot et sa demande. Douze trouvailles
 ## Les contrôles, en chiffres
 
 - `npx tsc --noEmit` : propre.
-- `test-import-tableau.ts` : 0 échec ; `test-import-pieces.ts` ✅ ; `test-documents-du-client.ts` : 0 échec ; `test-mode-emploi.ts` : 39, 0 échec.
+- `test-import-tableau.ts` : 0 échec (dont sa règle 2 : vue rouge quand le serveur accepte un montant, et quand la règle recopie la correction entière) ; `test-import-pieces.ts` ✅ ; `test-documents-du-client.ts` : 0 échec ; `test-mode-emploi.ts` : 39, 0 échec.
 - `test-pieces-importees-db.ts` ✅ (6 cas neufs) ; `test-import-tableau-db.ts` : 5 ✓ ; les onze suites base des appelants : 0 échec.
 - Navigateur, 6 suites : 6/6, 65 ✓, 0 ✗.
 - Vus rouges sur le code dégradé, puis restaurés (`cmp`) : la règle (le numéro ignoré, la retirée gardée : 3 ✗) ; la base (`chantiers` ôté de la liste, les retirées gardées : 5 ✗ ; `attendues` non réglé : 2 ✗) ; le navigateur (l'adresse du crayon non envoyée ; « Supprimer aussi » ignorée ; l'état pendant la frappe ; le journal ; le trente et unième ; les deux cases d'adresse : chacun rouge à son endroit).
@@ -94,6 +103,6 @@ Le skill `revue-des-oublis`, sur le diff du lot et sa demande. Douze trouvailles
 | | Qui tranche |
 |---|---|
 | La batterie des lots de la branche | lui, son feu vert |
-| Les noms proposés : la règle de toute l'appli (début d'un mot), ou l'étendre au nom connu qui commence ce qui est tapé (« M. Bernardin » mal lu propose alors « M. Bernard ») | lui |
-| Son « etc » : corriger aussi ce qui est à la pièce (numéro, date, montant, objet, adresse du chantier) avant de ranger | lui |
-| Un avertissement de `pg` au chargement de l'import (*« Calling client.query() when the client is already executing a query »*), constaté en chemin, d'avant ce lot : deux requêtes en même temps sur une transaction, sans effet aujourd'hui, refusé par `pg@9` | lui : un lot à part (`TODO.md`) |
+| ~~Les noms proposés : la règle de toute l'appli, ou l'étendre~~ | tranché : *« 1 garde »* |
+| ~~Son « etc » : corriger aussi ce qui est à la pièce~~ | tranché : *« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »* ; le code le faisait déjà (`src/lib/import-tableau.ts`, `correctionRecue`), un cas de `scripts/test-import-tableau.ts` le tient, vu rouge des deux côtés |
+| Un avertissement de `pg` au chargement de l'import (*« Calling client.query() when the client is already executing a query »*), constaté en chemin, d'avant ce lot : deux requêtes en même temps sur une transaction, sans effet aujourd'hui, refusé par `pg@9` | accepté (*« 3 ok »*) : un lot à part, depuis `main`, après la batterie de la branche (`TODO.md`) |

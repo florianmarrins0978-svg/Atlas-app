@@ -294,6 +294,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["on peux la changer en modifiant le nom au moment de l'import", "clients-corriger-import"],
     ["il faut pouvoir modifier toute les infos nom adresse num", "clients-corriger-import"],
     ["retirer une facture qui n'est pas a moi avant de ranger l'import", "clients-corriger-import"],
+    ["est ce que je peux changer le montant d'une facture a l'import", "clients-corriger-import"],
     ["apprendre un mot a atlas", "catalogue-mots"],
     ["ou est le catalogue", "catalogue-ouvrir"],
     ["ajouter un materiel au catalogue", "catalogue-nouvelle-entree"],
