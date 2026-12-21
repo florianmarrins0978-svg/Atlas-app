@@ -91,19 +91,19 @@ const MATRICE: Record<Role, { montants: boolean; devis: boolean; facturer: boole
   salarie: { montants: false, devis: false, facturer: false, planning: false, assistant: false },
 };
 
-/** Les quinze actions du cycle comptable, et le fichier où chacune vit. */
-const FACTURATION = [
-  [FICHIER_FACTURE, "terminerChantierAction"],
-  [FICHIER_FACTURE, "emettreFactureAction"],
-  [FICHIER_FACTURE, "majEcheanceFactureAction"],
-  [FICHIER_FACTURE, "preparerLienFactureAction"],
-  [FICHIER_TVA, "ajouterAchatAction"],
-  [FICHIER_TVA, "supprimerAchatAction"],
-  [FICHIER_TVA, "rangerTicketAction"],
-  [FICHIER_TVA, "soldeFactureAction"],
-  [FICHIER_TVA, "noterPaiementAction"],
-  [FICHIER_TVA, "retirerPaiementAction"],
-] as const;
+/**
+ * Les actions du chantier qui facturent. Celles de Ma TVA se relèvent dans
+ * leur fichier (`actionsDuCycle`) : toutes sont du cycle comptable, et une
+ * liste tenue à la main en avait oublié sept.
+ */
+const FACTURATION_DU_CHANTIER = ["terminerChantierAction", "emettreFactureAction", "majEcheanceFactureAction", "preparerLienFactureAction"] as const;
+
+function actionsDuCycle(sources: Map<string, string>): (readonly [string, string])[] {
+  return [
+    ...FACTURATION_DU_CHANTIER.map((nom) => [FICHIER_FACTURE, nom] as const),
+    ...[...corpsDesActions(sources.get(FICHIER_TVA)!).keys()].map((nom) => [FICHIER_TVA, nom] as const),
+  ];
+}
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void> | void) {
@@ -144,7 +144,7 @@ function corpsDesActions(source: string): Map<string, string> {
  */
 function actionsSansGardeDeFacturation(sources: Map<string, string>): string[] {
   const nues: string[] = [];
-  for (const [fichier, nom] of FACTURATION) {
+  for (const [fichier, nom] of actionsDuCycle(sources)) {
     const corps = corpsDesActions(sources.get(fichier)!);
     const c = corps.get(nom);
     // Une action disparue est un manque, pas une absence : renommée ailleurs,
@@ -382,7 +382,7 @@ async function main() {
     const nues = actionsSansGardeDeFacturation(sources);
     assert.deepEqual(nues, [], `des actions facturent sans garde : ${nues.join(", ")}`);
     // Un contrôle qui ne mesure rien ne prouve rien (`CLAUDE.md` §5).
-    assert.ok(FACTURATION.length >= 10, "la liste des actions comptables a fondu");
+    assert.ok(actionsDuCycle(sources).length >= 15, "la liste des actions comptables a fondu");
   });
 
   await essai("AUCUNE ACTION DU CYCLE COMPTABLE N'EST RESTÉE SUR L'ANCIENNE GARDE", () => {

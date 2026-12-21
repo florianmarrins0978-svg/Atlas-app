@@ -197,6 +197,7 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
     contexteAutoliquidationAction: LIT,
     achatACorrigerAction: "Elle lit le ticket que la feuille rouvre, et n'écrit rien : c'est corrigerAchatAction qui écrit.",
     rangerTicketAction: "Elle range la photo du ticket et rend sa lecture : c'est ajouterAchatAction qui écrit l'achat.",
+    rangerPhotoSeuleAction: "Elle range la photo d'un ticket déjà saisi : c'est joindrePhotoAchatAction qui la joint à l'achat.",
   },
   "src/app/verifier-email/actions.ts": {
     verifierLeCodeAction: "Elle ouvre la suite du parcours d'entrée : l'écran qui la porte part aussitôt vers les conditions, et relu pendant le geste il y partirait deux fois.",

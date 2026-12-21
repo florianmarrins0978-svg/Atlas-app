@@ -3,6 +3,7 @@
 import { estUnIdentifiant } from "@/lib/identifiant";
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
+import type { Ctx } from "@/server/repositories/context";
 import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
@@ -339,7 +340,9 @@ export type ResultatTicket =
  * formelle. L'écran le dit plutôt que de le laisser supposer.
  */
 export async function rangerTicketAction(formData: FormData): Promise<ResultatTicket> {
-  const rangee = await rangerLaPhoto(formData);
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "ranger un ticket de caisse");
+  const rangee = await rangerLaPhoto(ctx, formData);
   if (!rangee.ok) return rangee;
   const { lue } = rangee;
 
@@ -375,13 +378,15 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
  * d'IA.
  */
 export async function rangerPhotoSeuleAction(formData: FormData): Promise<{ ok: true; cle: string; cleNette: string | null } | { ok: false; raison: string }> {
-  const rangee = await rangerLaPhoto(formData);
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "ranger un ticket de caisse");
+  const rangee = await rangerLaPhoto(ctx, formData);
   return rangee.ok ? { ok: true, cle: rangee.cle, cleNette: rangee.cleNette } : rangee;
 }
 
-async function rangerLaPhoto(formData: FormData) {
-  const ctx = await getCurrentCtx();
-  await exigerFacturation(ctx, "ranger un ticket de caisse");
+// La garde de facturation se pose dans chaque action qui l'appelle, où le
+// contrôle des rôles la lit (`test-roles-capacites-db.ts`).
+async function rangerLaPhoto(ctx: Ctx, formData: FormData) {
   const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
   if (!limite.autorise) return { ok: false as const, raison: limite.message };
 

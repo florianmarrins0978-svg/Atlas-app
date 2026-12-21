@@ -215,7 +215,7 @@ async function main() {
 
   await test("l'Excel range les quatre tickets aux Achats, numérotés dans l'ordre des jours, et rien à la Banque", () => {
     const achats = onglet(nov, "Achats");
-    const [piece, paye, ligne] = [colonne(achats, "Pièce"), colonne(achats, "Payé à"), colonne(achats, "Ligne de banque")];
+    const [piece, paye, ligne] = [colonne(achats, "Pièce"), colonne(achats, "Payé à"), colonne(achats, "Paiement")];
     assert.deepEqual(
       sansEntete(achats).map((r) => [r[piece], r[paye], r[ligne]]),
       [
