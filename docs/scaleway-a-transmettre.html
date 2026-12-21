@@ -277,7 +277,7 @@
 <td><code>/sante</code></td>
 </tr>
 </tbody></table></div>
-<p><strong>7. Secrets du conteneur <code>cause</code></strong> (une copie aussi dans <strong>Secret Manager</strong>, région <code>nl-ams</code>, avec sa date : SCW-17 ; ne jamais supprimer une version de moins de 30 jours : SCW-18)</p>
+<p><strong>7. Secrets du conteneur <code>cause</code></strong> (une copie aussi dans <strong>Secret Manager</strong>, région <code>nl-ams</code>, avec sa date : SCW-17 ; ne jamais supprimer une version de moins de 30 jours : SCW-18). <strong>Cette copie n'a jamais été faite</strong> : le 16 décembre 2026, sa capture de Secret Manager <code>nl-ams</code> le montrait vide, et la console ne rend pas la valeur d'un secret de conteneur une fois posé. Un secret perdu se remplace donc, il ne se relit pas</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Nom</th>
 <th>Valeur</th>
@@ -295,6 +295,10 @@
 <td>16 caractères au moins</td>
 </tr>
 <tr>
+<td><code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code></td>
+<td>la paire des notifications sur le téléphone, tirée <strong>une seule fois</strong> par <code>node scripts/cles-notifications.mjs</code> et gardée (à garder hors du dépôt : la copie dans Secret Manager n'existe pas, voir l'en-tête de cette étape). Sans elle, Réglages, Notifications dit « Pas encore en service sur Cause. ». <strong>Ne jamais la changer</strong> : une paire neuve rend muets les téléphones déjà abonnés. Absente de cette liste jusqu'au 16 décembre 2026, d'où sa capture de ce jour-là. <strong>Posée le 16 décembre 2026</strong>, l'essai reçu sur son iPhone</td>
+</tr>
+<tr>
 <td><code>STORAGE_S3_ACCESS_KEY_ID</code>, <code>STORAGE_S3_SECRET_ACCESS_KEY</code></td>
 <td>la clé de l'application IAM <strong><code>cause-fichiers</code></strong> (créée le 5 décembre 2026, policy <code>cause-fichiers-droits</code> : <code>ObjectStorageObjectsRead</code>, <code>Write</code>, <code>Delete</code>, projet <code>Cause-beta</code> seul, donc jamais <code>cause-sauvegardes</code>). Clé à générer au moment de remplir ce secret, projet préféré Object Storage <code>Cause-beta</code>, <strong>expiration 4 décembre 2027</strong> comme celle du déploiement : le même rappel couvre les deux</td>
 </tr>
@@ -310,7 +314,53 @@
 <td><code>SENTRY_DSN</code></td>
 <td>facultatif</td>
 </tr>
+<tr>
+<td><code>ATLAS_PAIEMENT_CLE</code></td>
+<td>la clé secrète Stripe. <strong>Posée le 21 décembre 2026 avec une clé de TEST (<code>sk_test_…</code>)</strong> : son essai était fini et l'écran Abonnement disait « Le paiement n'est pas encore branché » (le bouton ne s'allume qu'avec elle, <code>src/server/paiement/stripe.ts:67</code>). Abonnement Entreprise pris le soir même avec Apple Pay, dans l'environnement de test de Stripe, sans rien débiter. <strong>Avant d'ouvrir les ventes, la remplacer par la clé <code>sk_live_…</code></strong> : avec une clé de test, n'importe qui s'abonne gratuitement avec la carte 4242, et un abonnement de test n'existe plus pour la clé réelle</td>
+</tr>
+<tr>
+<td><code>ATLAS_PAIEMENT_SECRET_CROCHET</code></td>
+<td>le secret du webhook Stripe (<code>whsec_…</code>). <strong>Posé le 21 décembre 2026, en TEST</strong> : destination « cause production », avis <code>customer.subscription.updated</code> reçu en 200 à 22:55 UTC. Dans Stripe, Développeurs, Webhooks : une destination <code>https://app.cause.fr/api/paiement</code>, événements <code>invoice.paid</code> et <code>customer.subscription.created</code>, <code>.updated</code>, <code>.deleted</code> (<code>src/app/api/paiement/route.ts</code>). Sans lui, l'appli ne sait rien des mois suivants : ni renouvellement, ni impayé, ni résiliation faite chez Stripe, ni la facture de Cause. À refaire avec la clé <code>sk_live_</code> : un secret de test ne signe pas les événements réels</td>
+</tr>
 </tbody></table></div>
+<p><strong>Relevé du conteneur <code>cause</code> le 21 décembre 2026, sur ses captures de la console</strong> (les noms seulement). Secrets, 11, puis 12 avec <code>ATLAS_PAIEMENT_SECRET_CROCHET</code> le soir même : <code>ANTHROPIC_API_KEY</code>, <code>ATLAS_PAIEMENT_CLE</code>, <code>AUTH_SECRET</code>, <code>BREVO_API_KEY</code>, <code>CRON_SECRET</code>, <code>DATABASE_URL</code>, <code>OPENAI_API_KEY</code>, <code>STORAGE_S3_ACCESS_KEY_ID</code>, <code>STORAGE_S3_SECRET_ACCESS_KEY</code>, <code>VAPID_PRIVATE_KEY</code>, <code>VAPID_PUBLIC_KEY</code>. Variables, 10 : celles du tableau ci-dessous, toutes présentes ; le soir même il a ajouté <code>ATLAS_EDITEUR_EMAIL</code> et quatre <code>ATLAS_VENDEUR_…</code> (sans <code>ATLAS_VENDEUR_TVA</code>). Ce que le code lit et que la production n'a pas :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Absent</th>
+<th>Ce qui est éteint</th>
+<th>Quand le poser</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ATLAS_VENDEUR_TVA</code> (les quatre autres posés le 21 décembre 2026)</td>
+<td>la facture d'abonnement de Cause</td>
+<td><strong><code>ATLAS_VENDEUR_TVA</code> reste vide tant que Cause n'a pas de numéro de TVA actif</strong> (sa réponse du 21 décembre 2026) : la facture de Cause ne part pas, et en franchise sa TVA à 20 % codée en dur serait fausse (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td><code>AUTH_GOOGLE_ID</code>, <code>AUTH_GOOGLE_SECRET</code>, <code>AUTH_APPLE_ID</code>, <code>AUTH_APPLE_SECRET</code></td>
+<td>entrer avec Google ou Apple : les boutons se dessinent toujours (<code>src/lib/fournisseurs-connexion.ts</code>), et répondent « pas encore branché »</td>
+<td>s'il veut ces boutons (<code>docs/entrer-avec-google.md</code>)</td>
+</tr>
+<tr>
+<td><code>ATLAS_GOOGLE_CLIENT_ID</code>, <code>ATLAS_GOOGLE_CLIENT_SECRET</code>, <code>ATLAS_GOOGLE_REDIRECTION</code></td>
+<td>la liaison avec l'agenda Google (<code>src/server/agenda/google.ts</code>)</td>
+<td>s'il veut la proposer</td>
+</tr>
+<tr>
+<td><code>ATLAS_PENNYLANE_FLUX_URL</code>, <code>ATLAS_PENNYLANE_JETON_URL</code></td>
+<td>Pennylane n'est pas proposé (<code>src/server/plateformes/catalogue.ts</code>)</td>
+<td>s'il veut le proposer</td>
+</tr>
+<tr>
+<td><code>SENTRY_DSN</code></td>
+<td>le relevé automatique des erreurs</td>
+<td>facultatif</td>
+</tr>
+<tr>
+<td><code>REDIS_URL</code></td>
+<td>rien d'éteint : la limite des essais de mot de passe se tient en mémoire, par instance (<code>src/server/env.ts</code>, plus exigée depuis le 4 décembre 2026)</td>
+<td>facultatif</td>
+</tr>
+</tbody></table></div>
+<p><strong>Enregistrer les paramètres d'un conteneur, jamais pendant un déploiement.</strong> Le formulaire de la console renvoie l'image qu'il a lue en s'ouvrant : le 16 décembre 2026, ses deux secrets enregistrés quarante secondes après la bascule de <code>baea1db</code> ont remis l'image d'avant, et le déploiement a échoué à sa vérification. Rien de perdu, mais regarder d'abord que « Déployer sur Scaleway » ne tourne pas (GitHub, Actions).</p>
 <p><strong>Variables simples du conteneur <code>cause</code></strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Nom</th>
@@ -356,6 +406,10 @@
 <td><code>COURRIEL_EXPEDITEUR</code></td>
 <td>l'adresse d'envoi de cause.fr</td>
 </tr>
+<tr>
+<td><code>ATLAS_VENDEUR_NOM</code>, <code>ATLAS_VENDEUR_ADRESSE</code>, <code>ATLAS_VENDEUR_SIRET</code>, <code>ATLAS_VENDEUR_TVA</code>, <code>ATLAS_VENDEUR_EMAIL</code></td>
+<td>l'identité de Cause sur la facture d'abonnement qu'elle émet à chaque paiement reçu : les coordonnées de l'éditeur (<code>EDITEUR</code>, <code>src/lib/attestation-caisse.ts</code>). <strong>Pas encore posées.</strong> Il en manque une : aucune facture ne part (<code>src/server/repositories/factures-atlas.ts</code>) ; la facture que l'artisan voit alors est celle de Stripe. Inutiles tant que <code>ATLAS_PAIEMENT_SECRET_CROCHET</code> manque : c'est le webhook qui fait naître la facture</td>
+</tr>
 </tbody></table></div>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -377,7 +431,13 @@
 <td>brancher ton domaine sur le conteneur <code>cause</code></td>
 <td>onglet du conteneur, domaine personnalisé, puis l'enregistrement DNS que Scaleway indique</td>
 </tr>
+<tr>
+<td>10</td>
+<td><strong>le réveil des rappels</strong> : un déclencheur CRON sur le conteneur <code>cause</code></td>
+<td>onglet <strong>Triggers</strong>, <strong>Create trigger</strong>, type <strong>CRON</strong>. Nom <code>rappels</code> ; horaire <code>0 <em> </em> <em> </em></code> ; méthode <code>POST</code> ; chemin <code>/api/cron/notifications</code> ; un en-tête <code>x-cron-secret</code> dont la valeur est celle de <code>CRON_SECRET</code>. <strong><code>CRON_SECRET</code> remplacé le 16 décembre 2026 vers 21 h 47</strong> par une valeur neuve, transmise hors du dépôt, l'ancienne étant illisible ; vérifié d'ici : 200 avec elle, 401 avec une autre. <strong>Déclencheur <code>rappels</code> créé par lui le 16 décembre 2026 à 21 h 58</strong> (sa capture : CRON, <code>0 <em> </em> <em> </em></code>, point vert). Au collage de la valeur, Edge a proposé d'enregistrer ce « mot de passe » pour la console : refuser, sinon il remplace le vrai. Son premier effet visible attend l'heure de début des rappels (8 h par défaut, réglable dans Réglages, Notifications), rien ne sonnant hors de leurs heures ; un rappel ne sonne que si son interrupteur téléphone est allumé dans Réglages, Notifications ; arguments <code>{}</code>. Sans lui, les réponses de client sonnent sur le téléphone, les rappels jamais</td>
+</tr>
 </tbody></table></div>
+<p><strong>Le déclencheur de l'étape 10, vérifié le 16 décembre 2026.</strong> La documentation de Scaleway (page « How to add a trigger to a container », validée le 27 octobre 2025) donne au déclencheur CRON d'un conteneur une méthode, un chemin et des en-têtes : il n'appelle donc pas seulement la racine, et aucune ligne de code n'est à écrire. Ce jour-là, <code>app.cause.fr/api/cron/notifications</code> appelé sans le secret rendait 401, donc <code>CRON_SECRET</code> est bien posé. Créer un déclencheur ne passe pas par le formulaire des paramètres du conteneur ; l'onglet Paramètres, lui, ne s'enregistre toujours pas pendant un déploiement. La purge (<code>/api/cron/purge-fichiers</code>, une fois par jour) se brancherait du même geste ; elle efface les fichiers arrivés au bout de leur durée de conservation, c'est donc sa décision, et elle n'est pas posée.</p>
 <p>À partir de l'étape 9, chaque poussée sur <code>main</code> déploie : migrer, basculer seulement si c'est vert, vérifier l'adresse publique, revenir en arrière tout seul sinon.</p>
 <h2 id="d-ce-qui-reste-avant-le-premier-client-et-nest-pas-encore-codé">D. Ce qui reste avant le premier client, et n'est pas encore codé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
