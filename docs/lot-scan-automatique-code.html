@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le scan automatique, codé (21 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-scan-automatique-codé-21-décembre-2026">Le scan automatique, codé (21 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Codé, éprouvé ici, tous les défauts trouvés corrigés. La batterie attend ton go : commune avec les autres sessions, puis <code>main</code>.</strong> Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (<code>npm run niveau</code>). La batterie entière est donc exigée avant la poussée (<code>CLAUDE.md</code> §5).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>« Scanner un ticket » propose « Scan automatique » ou « Photo ou fichier »</td>
+<td>fait, joué</td>
+<td><code>PriseDuTicket.tsx</code> (la feuille <code>feuille-choix-du-scan</code>), <code>test-coins-du-ticket-e2e</code>, <code>test-scan-automatique-e2e</code></td>
+</tr>
+<tr>
+<td>Le viseur trouve le ticket et se déclenche seul</td>
+<td>fait, joué avec une fausse caméra</td>
+<td><code>ViseurDuTicket.tsx</code>, <code>src/lib/viseur-du-ticket.ts</code>, <code>test-scan-automatique-e2e</code> (1)</td>
+</tr>
+<tr>
+<td>Une photo floue ne part jamais seule</td>
+<td>fait, joué</td>
+<td><code>priseJetee</code>, <code>test-scan-automatique-e2e</code> (2), <code>test-viseur-du-ticket</code></td>
+</tr>
+<tr>
+<td>Appuyer sur le déclencheur pendant un essai automatique : la pression n'est plus perdue</td>
+<td>trouvé après la revue, corrigé, joué rouge puis vert</td>
+<td>le cas « ticket flou » rougissait deux fois sur trois dans la suite entière, au hasard des cadences : le viseur occupé ignorait la main. La règle <code>priseGardee</code> (<code>src/lib/viseur-du-ticket.ts</code>) : la prise en cours devient celle de la main (<code>ViseurDuTicket.tsx</code>, <code>aLaMain</code>). <code>test-viseur-du-ticket</code> (7) ; <code>test-scan-automatique-e2e</code> (2) appuie exprès pendant un essai</td>
+</tr>
+<tr>
+<td>Une lecture de photo qui lève ne fige rien</td>
+<td>fait, joué</td>
+<td>le bouton se libère (<code>finally</code> de <code>lire</code>, <code>PriseDuTicket.tsx</code>), le viseur reprend sa recherche, l'erreur n'est pas avalée : <code>test-scan-automatique-e2e</code> (3)</td>
+</tr>
+<tr>
+<td>Sûr de lui, le téléphone ouvre quand même « Le ticket gardé » : on valide et ça part</td>
+<td>fait, joué</td>
+<td><code>montrer</code> dans <code>PriseDuTicket.tsx</code> ; <code>test-coins-du-ticket-e2e</code> (3), <code>test-photo-du-check-up-e2e</code></td>
+</tr>
+<tr>
+<td>« Si le scan l'a pris correctement il ne doit pas se dégrader »</td>
+<td>tenu, et mesuré</td>
+<td>le ticket montré est celui qu'il a trouvé, redressé à pleine finesse ; les coins ne s'ouvrent que sur « Reprendre les coins ». Les suites mesurent les proportions du ticket montré et du ticket rangé (2,37, celles du ticket seul)</td>
+</tr>
+<tr>
+<td>Caméra refusée ou absente</td>
+<td>fait, joué</td>
+<td>le viseur le dit et propose « Photo ou fichier » ; <code>test-scan-automatique-e2e</code> (3)</td>
+</tr>
+<tr>
+<td>La même prise sur la carte du Check up</td>
+<td>fait, joué, et regardé</td>
+<td><code>CarteARegarder.tsx</code> ; <code>test-photo-du-check-up-e2e</code> (« Photo ou fichier ») et <code>test-scan-automatique-e2e</code> (4, le scan jusqu'à la ligne justifiée) ; l'écran ouvert, la carte puis le choix</td>
+</tr>
+<tr>
+<td>L'assistant enseigne le nouveau geste</td>
+<td>fait</td>
+<td>trois fiches du mode d'emploi (<code>facture.ts:603</code>, <code>comptable.ts:52</code> et <code>:472</code>), prouvées contre <code>PriseDuTicket.tsx</code> par <code>test-mode-emploi</code></td>
+</tr>
+<tr>
+<td>La facture faite hors de Cause, jointe à un virement : montrée aussi quand le téléphone est sûr (ton « 1 oui »)</td>
+<td>fait, joué, et regardé</td>
+<td><code>usePriseDuTicket(deposer, "facture")</code> dans <code>CarteARegarder.tsx</code> ; les mots de la facture (<code>MOTS</code>, <code>PriseDuTicket.tsx</code>) ; <code>test-scan-automatique-e2e</code> (5) ; l'écran ouvert : la carte d'un virement reçu, « La facture gardée », ses coins</td>
+</tr>
+<tr>
+<td>La planche montre l'appli</td>
+<td>fait, rejouée</td>
+<td>elle monte le vrai crochet (<code>appli/scripts/ticket-scan-automatique/planche.tsx</code>) ; <code>jouer.mts</code> : 23 constats sur trois appareils</td>
+</tr>
+<tr>
+<td>Son iPhone</td>
+<td><strong>pas vérifié</strong></td>
+<td>aucune vraie caméra ici. Inconnus : l'image que donne sa caméra, et la caméra depuis l'icône de l'écran d'accueil</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sa réponse du 21 décembre 2026 aux trois prémisses corrigées, et à la question restée ouverte sur la planche :</p>
+<blockquote>1ok 2 ok mais si le scan la pris correctement il faut pas qu'il ce dégrade volontairement pour que lon corrige au doigt 3 ok  Quand le tel est sur de lui je veux qu'il ouvre quand même et si ça va à l'utilisateur il valide et ça part</blockquote>
+<p>Puis, à la question de la revue (la facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?) :</p>
+<blockquote>1 oui 2 mon oui ou non sur quoi ?</blockquote>
+<p>Avant, le 21 décembre : <em>« Alors ouais, il faut que quand je clique sur le scan, on me propose les choses comme avant et en plus scan automatique. Comme ça je choisis par exemple hop, scan automatique, ça scanne. Et ensuite il faut aussi comme avant pouvoir régler les pointes pour ne prendre que le ticket et pouvoir supprimer par exemple mon doigt. »</em> Et sa règle, pendant le lot du 20 : <em>« je ne veux pas de rustine, pas de doublon et vérification en base réel à la fin »</em>.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot, document et sa page compris</td>
+<td><code>git diff --name-only $(git merge-base HEAD origin/main) HEAD | wc -l</code></td>
+<td>37 (35 avant la facture faite hors de Cause, comptés par <code>git status --short | wc -l</code> avant le premier commit)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>3 : <code>/termines/tva</code>, <code>/termines/comptable</code>, <code>/termines/comptable/dossiers</code> ; et le relevé <code>/termines/comptable/[periode]</code>, que <code>niveau</code> range sous <code>/termines/comptable</code> (<code>Releve.tsx:193</code> monte la carte)</td>
+</tr>
+<tr>
+<td>fiches de l'assistant qui décrivent la prise du ticket</td>
+<td><code>grep -rln "Scanner un ticket|Photographier le ticket" src/lib/fiches-mode-emploi</code></td>
+<td>2 fichiers, 3 fiches</td>
+</tr>
+<tr>
+<td>contrôles qui lisent le champ de fichier d'un écran</td>
+<td><code>grep -rln "ACCEPT_PHOTOS_OU_PDF" scripts</code></td>
+<td>2 : <code>test-photos-acceptees</code>, <code>test-document-a-lire</code></td>
+</tr>
+<tr>
+<td>scripts qui emploient les deux aides touchées (<code>_photo-de-ticket.ts</code>, <code>planche-figee/figer.mjs</code>)</td>
+<td><code>grep -rln "_photo-de-ticket|planche-figee/figer.mjs" scripts appli/scripts</code></td>
+<td>63, dont 59 planches qui appellent <code>lancer()</code> sans argument (inchangé pour elles : <code>grep -rn "\blancer([^)]" appli/scripts scripts</code> ne rend que <code>jouer.mts</code> et la fonction homonyme de <code>test-deployer-scaleway.ts</code>)</td>
+</tr>
+<tr>
+<td>fichiers qui emploient la prise du ticket</td>
+<td><code>grep -rln "usePriseDuTicket" src</code></td>
+<td>3 : la prise, Ma TVA, la carte du Check up (deux prises : le ticket et la facture)</td>
+</tr>
+<tr>
+<td>ce qui vise le champ de la facture faite hors de Cause</td>
+<td><code>grep -rln "fichier-facture-hors-atlas" src scripts appli/scripts</code></td>
+<td>2 : la prise (<code>MOTS</code>), <code>test-prix-negatif-partout-e2e</code></td>
+</tr>
+<tr>
+<td>ce qui lit l'avis sur la photo</td>
+<td><code>grep -rln "avisSurLaPhoto|AvisSurLaPhoto" src scripts appli/scripts</code></td>
+<td>5 : la règle, son test, la prise, <code>nettoyer-photo.ts</code>, un commentaire du viseur</td>
+</tr>
+<tr>
+<td>ce qui appelait les deux fonctions supprimées</td>
+<td><code>grep -rn "photoRedresseeOuEntiere|nettoyerTicket" src scripts appli/scripts | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans atteints</td>
+<td><code>grep -l "termines/tva|termines/comptable" scripts/*-e2e.ts</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td>suites qui donnent une photo fabriquée à l'appli</td>
+<td><code>grep -rln "photoDeTicket|filmDuTicket" scripts appli/scripts | grep -v _photo</code></td>
+<td>5 : les coins, le Check up, les prix négatifs, le scan, et le rejeu de la planche</td>
+</tr>
+<tr>
+<td>suites sans navigateur du chemin du ticket</td>
+<td><code>ls scripts | grep -E -i "ticket|achat|cle-de-stockage|stockage|viseur" | grep -E "^test-" | grep -v e2e</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>fichiers qui appellent <code>redresser(</code></td>
+<td><code>grep -rln "redresser(" src scripts appli/scripts</code></td>
+<td>6, dont 3 en Python du banc du logo, sans lien (une autre fonction du même nom)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>La prise change de forme : <code>usePriseDuTicket(envoyer)</code> rend <code>ouvrir</code>, <code>lit</code>, <code>feuille</code> ; le champ de fichier caché vit dans la prise</td>
+<td><code>grep -rn "objectif.current?.click()" src</code> : 0</td>
+<td><code>grep -rln "usePriseDuTicket" src</code> : 3 ; les contrôles qui lisaient le champ dans Ma TVA (<code>test-photos-acceptees.ts:178</code>, <code>test-document-a-lire.ts:147</code>) et les fiches de l'assistant</td>
+<td><code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode"</code> : 4 sur 4, 19 contrôles ; les 23 autres suites des écrans atteints (chiffre plus bas) ; <code>test-mode-emploi</code>, <code>test-photos-acceptees</code>, <code>test-document-a-lire</code> : verts</td>
+</tr>
+<tr>
+<td>Sûr de lui, le téléphone montre « Le ticket gardé » au lieu d'envoyer</td>
+<td><code>grep -rln "photoDeTicket|filmDuTicket" scripts appli/scripts | grep -v _photo</code> : 5 donnent une photo ou un film à l'appli</td>
+<td>les quatre qui passent par la prise : <code>test-coins-du-ticket-e2e</code>, <code>test-photo-du-check-up-e2e</code>, <code>test-scan-automatique-e2e</code>, <code>jouer.mts</code> (la cinquième, <code>test-prix-negatif-partout-e2e</code>, passe par la facture faite hors de Cause, qui passe désormais par la prise : elle touche « Continuer »)</td>
+<td>les cinq, verts ; contre-épreuve : le retour à l'envoi direct fait rougir <code>test-coins-du-ticket-e2e</code> (3) et <code>test-scan-automatique-e2e</code> (1)</td>
+</tr>
+<tr>
+<td>L'aiguillage sort du crochet : <code>aiguillerLaPhoto</code> (<code>nettoyer-photo.ts:128</code>) ; <code>lirePhotoDuTicket</code> n'est plus exporté (<code>:60</code>)</td>
+<td><code>grep -rn "lirePhotoDuTicket(" src</code> : 3, la fonction, l'aiguillage et <code>photoRedresseeOuEntiere</code></td>
+<td><code>grep -rln "aiguillerLaPhoto" src</code> : la prise et le viseur</td>
+<td><code>test-coins-du-ticket-e2e</code> (le doute, le flou, le net, le PDF) ; <code>npx tsx appli/scripts/ticket-scan-automatique/jouer.mts</code> : 23 constats</td>
+</tr>
+<tr>
+<td><code>redresser</code> mesure la largeur par <code>largeurSurSesCoins</code> ; <code>DETECTION</code> exporté</td>
+<td><code>grep -c "Math.hypot" src/lib/redresser-ticket.ts</code> : 2, l'enveloppe et <code>ecartEntre</code></td>
+<td><code>grep -rln "redresser(" src scripts appli/scripts</code> : 6, dont 3 hors sujet (Python)</td>
+<td><code>npx tsx scripts/test-redresser-ticket.ts</code> : 10 sur 10 ; les 13 suites sans navigateur du ticket (chiffre plus bas)</td>
+</tr>
+<tr>
+<td>Le viseur, neuf (<code>ViseurDuTicket.tsx</code>, <code>viseur-du-ticket.ts</code>)</td>
+<td><code>grep -rln "getUserMedia" src</code> : 4 autres, tous le micro de la dictée, aucune caméra</td>
+<td>la prise, et la planche (<code>planche.tsx</code>)</td>
+<td><code>npx tsx scripts/test-viseur-du-ticket.ts</code> : 6 sur 6, et rouge sur deux règles cassées exprès ; <code>test-scan-automatique-e2e</code> : 4 sur 4, et rouge sur le viseur cassé exprès</td>
+</tr>
+<tr>
+<td>Le champ <code>photo-du-ticket-entree</code> quitte la carte du Check up pour la prise</td>
+<td><code>grep -rn "photo-du-ticket-entree" src scripts</code> : 1, dans la prise</td>
+<td><code>grep -rln "photographier-ticket" scripts</code> : 3, <code>test-photo-du-check-up-e2e</code> (qui passe désormais par le bouton), <code>test-scan-automatique-e2e</code> (4) et <code>test-pour-mon-comptable-e2e</code> (qui compte le bouton)</td>
+<td><code>npm run test:e2e -- --seulement "test-photo-du-check-up,test-scan-automatique"</code> : 4 sur 4 et 4 sur 4 ; <code>test-pour-mon-comptable-e2e</code> parmi les 23 autres, vert</td>
+</tr>
+<tr>
+<td>La liste du garde des couleurs s'allonge de la prise et du viseur</td>
+<td><code>grep -n "ViseurDuTicket|PriseDuTicket" scripts/test-aucune-couleur-en-clair.ts</code> : 2</td>
+<td><code>grep -rln "test-aucune-couleur-en-clair" scripts package.json</code> : aucun fichier ; le garde est une suite que <code>scripts/run-all-tests.ts</code> découvre comme tout <code>test-*.ts</code></td>
+<td><code>npx tsx scripts/test-aucune-couleur-en-clair.ts</code> : 21 écrans, vert ; rouge sur une couleur écrite en clair dans le viseur</td>
+</tr>
+<tr>
+<td>La planche monte le vrai crochet (<code>planche.tsx</code>, assemblé avec React par <code>composer.mjs</code>) ; <code>figer.mjs</code> ne fige plus que Ma TVA et la feuille de style</td>
+<td><code>ls appli/scripts/ticket-scan-automatique</code> : <code>composer.mjs</code>, <code>figer.mjs</code>, <code>jouer.mts</code>, <code>planche.tsx</code> ; plus aucune copie du viseur ni des feuilles</td>
+<td><code>grep -rln "ticket-scan-automatique" appli scripts --include=<em>.html --include=</em>.mjs --include=<em>.mts --include=</em>.ts</code> : 6, son lien dans <code>appli/essais.html</code>, ses trois scripts, et deux suites qui la citent en commentaire</td>
+<td><code>npx tsx appli/scripts/ticket-scan-automatique/jouer.mts</code> : 23 constats sur 23, deux fois ; rouge quand l'exemple filmé est retiré exprès</td>
+</tr>
+<tr>
+<td>La fausse caméra mise en commun (<code>filmDuTicket</code>, <code>optionsDeLaFausseCamera</code>, <code>_photo-de-ticket.ts</code>) ; <code>lancer(args = [])</code> (<code>planche-figee/figer.mjs</code>)</td>
+<td><code>grep -rn "use-file-for-fake-video-capture" scripts appli/scripts</code> : 2, l'aide et un commentaire de la suite</td>
+<td><code>test-scan-automatique-e2e</code>, <code>jouer.mts</code> ; <code>lancer</code> : 59 planches, sans argument</td>
+<td><code>test-scan-automatique-e2e</code> 4 sur 4, <code>jouer.mts</code> 23 sur 23 ; les planches : <code>test-planche-figee-barre</code>, vert ; leur <code>lancer()</code> reste le même appel</td>
+</tr>
+<tr>
+<td>La facture faite hors de Cause passe par la prise (<code>usePriseDuTicket(deposer, "facture")</code>, <code>choisir</code>) ; son champ et sa <code>ref</code> partent de la carte</td>
+<td><code>grep -rn "\.current?.click()" src/app/termines</code> : 2, le bilan du comptable (<code>MesDossiers.tsx:260</code> et <code>:264</code>, « Photographier les pages », « Choisir le PDF reçu ») ; laissé hors de la prise : plusieurs pages à la fois, que la prise ne sait pas prendre, et hors de ta demande</td>
+<td>la carte (<code>Releve.tsx:193</code>, <code>MesDossiers.tsx:443</code>, <code>DossierEnCours.tsx:288</code>) ; <code>test-prix-negatif-partout-e2e</code> (deux cas) ; la fiche <code>comptable-entree-client</code>, dont le geste ne change pas</td>
+<td><code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode,test-prix-negatif-partout,test-pour-mon-comptable"</code> : 6 sur 6, 56 contrôles ; <code>test-mode-emploi</code> vert</td>
+</tr>
+<tr>
+<td>L'avis sur la photo devient une valeur (<code>"floue"</code>, <code>"loin"</code>) ; la feuille en fait les mots du papier</td>
+<td><code>grep -rn "startsWith(\"Photo floue\")|Le ticket est petit dans la photo" src scripts</code> : 0</td>
+<td><code>grep -rln "avisSurLaPhoto|AvisSurLaPhoto" src scripts appli/scripts</code> : 5</td>
+<td><code>npx tsx scripts/test-redresser-ticket.ts</code> : 10 sur 10 ; <code>test-coins-du-ticket-e2e</code> (le flou) et <code>test-scan-automatique-e2e</code> (2, « Photo floue ») verts ; les phrases du ticket restent mot pour mot</td>
+</tr>
+<tr>
+<td>Trois fiches de l'assistant</td>
+<td><code>grep -rn "prenez la photo ou choisissez-la" src/lib/fiches-mode-emploi</code> : 1, la photo d'un chantier (<code>planning.ts:587</code>), sans lien avec le ticket</td>
+<td>l'assistant (<code>test-mode-emploi</code> les prouve contre leurs fichiers)</td>
+<td><code>npx tsx scripts/test-mode-emploi.ts</code> : vert</td>
+</tr>
+<tr>
+<td>La pression de la main pendant un essai automatique (<code>priseGardee</code>, <code>aLaMain</code>)</td>
+<td><code>grep -rn "occupe) return|if (occupe" src/components</code> : 2, toutes deux dans le viseur : la recherche, qui doit se taire pendant une prise (<code>ViseurDuTicket.tsx:105</code>), et le déclic, corrigé (<code>:159</code>)</td>
+<td><code>grep -rln "ViseurDuTicket|priseGardee" src scripts appli/scripts</code> : 5, le viseur, sa règle, la prise, <code>test-viseur-du-ticket</code>, <code>test-aucune-couleur-en-clair</code> (qui lit le fichier) ; et par la prise, la planche (<code>planche.tsx</code>, recomposée) et <code>test-scan-automatique-e2e</code></td>
+<td><code>test-viseur-du-ticket</code> 7 sur 7, <code>test-scan-automatique-e2e</code> 6 sur 6 deux fois, <code>jouer.mts</code> « Tout répond », <code>test-aucune-couleur-en-clair</code> vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>La décision « une prise automatique ne rend que du sûr », écrite dans l'écran (<code>automatique &amp;&amp; photo.e !== "sure"</code>, <code>ViseurDuTicket.tsx</code>) : elle est la règle <code>priseGardee</code> de <code>src/lib/viseur-du-ticket.ts</code>, où la main gagne aussi la prise déjà en cours.</li>
+<li>L'aiguillage d'une photo enfermé dans <code>prendre</code> (<code>PriseDuTicket.tsx</code>), et sa promesse résolue à la main (<code>resoudre</code>) : il est <code>aiguillerLaPhoto</code>, une fois, pour la photo choisie et pour le viseur.</li>
+<li>L'envoi silencieux d'une photo sûre (le <code>return</code> direct de <code>prendre</code>), par sa décision du 21 décembre.</li>
+<li>Les deux champs de fichier cachés et leur <code>ref</code> <code>objectif</code>, dans Ma TVA et dans la carte du Check up : la prise les tient seule.</li>
+<li>La <code>dist</code> locale de <code>redresser</code> : la largeur du ticket a une seule mesure, <code>largeurSurSesCoins</code>, que le viseur juge aussi.</li>
+<li>Toute la copie de la prise dans la planche : <code>feuilles.js</code>, <code>viseur.js</code> et les trois feuilles figées (les coins, le ticket gardé, la photo floue). La planche monte le vrai crochet, React compris : la revue a montré que la boucle de la caméra y était réécrite à l'identique de <code>ViseurDuTicket.tsx</code>.</li>
+<li>Le <code>setTimeout</code> d'attente du viseur (la vidéo sans taille, la prise en cours) : la recherche repart à l'événement <code>loadeddata</code> (<code>ViseurDuTicket.tsx:108</code>) et à la fin de la prise (<code>:184</code>).</li>
+<li>L'export de <code>lirePhotoDuTicket</code>, que plus rien n'employait hors de son fichier.</li>
+<li>Le calcul <code>Math.hypot</code> écrit à la main dans l'enveloppe de <code>redresser</code> : <code>ecartEntre</code> (<code>redresser-ticket.ts:277</code>).</li>
+<li>Les films de la fausse caméra laissés dans <code>/tmp</code> : un dossier temporaire, supprimé à la fin (<code>test-scan-automatique-e2e.ts:92-96</code>).</li>
+<li>Pour la facture faite hors de Cause : son champ de fichier caché et sa <code>ref</code> (<code>fichierHorsAtlas</code>, <code>CarteARegarder.tsx</code>), <code>photoRedresseeOuEntiere</code> (<code>nettoyer-photo.ts</code>), et <code>nettoyerTicket</code> (<code>redresser-ticket.ts</code>), qui n'avait plus d'autre appelant.</li>
+<li>La lecture d'un avis au texte de sa phrase (<code>startsWith("Photo floue")</code>, les deux <code>replace</code> et <code>enCapitale</code> dans <code>PriseDuTicket.tsx</code>) : l'avis est une valeur, la feuille dit les mots.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La carte du Check up a le choix aussi.</strong> Elle partage la prise de Ma TVA ; lui laisser l'ancienne prise aurait demandé une seconde prise.</li>
+<li><strong>Le viseur se referme quand le téléphone est mis de côté</strong>, au lieu de rallumer la caméra au retour : sur iPhone, la caméra coupée en arrière plan laisse un viseur noir. Rouvrir coûte un appui.</li>
+<li><strong>« Plus près » mesure comme une photo</strong> : le plus long des bords du haut et du bas (<code>largeurSurSesCoins</code>), là où la planche prenait le plus court. Le viseur ne se déclenche donc que sur ce que la photo acceptera.</li>
+<li><strong>Pas de lampe, pas de rafale</strong> : non demandées.</li>
+<li><strong>La facture faite hors de Cause</strong> (ton « 1 oui ») prend la même prise, mais ses boutons ouvrent le menu du téléphone directement (<code>choisir</code>), sans la feuille « Scan automatique » : la question portait sur la montrer quand le téléphone est sûr, pas sur un scan des factures. Le viseur est réglé sur un ticket ; l'étendre à la facture se demande.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée une fois (le skill <code>revue-des-oublis</code>), le lot écrit, la demande, les inventaires et « ce que chaque modification peut casser ailleurs » rédigés. Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une écartée avec sa raison, une posée à lui puis faite sur sa réponse.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les contrôles qui lisent les fichiers touchés (<code>grep -rln "AchatsTva.tsx|CarteARegarder.tsx|PriseDuTicket.tsx" scripts src/lib/fiches-mode-emploi</code>)</td>
+<td>1. trois fiches de l'assistant prouvent <code>accept={ACCEPT_PHOTOS_OU_PDF}</code> dans <code>AchatsTva.tsx</code>, qui ne l'a plus, et enseignent l'ancien geste</td>
+<td>vrai (<code>grep -c "accept={ACCEPT_PHOTOS_OU_PDF}" src/app/termines/tva/AchatsTva.tsx</code> : 0) : les trois gestes réécrits (« Scan automatique » ou « Photo ou fichier », « Le ticket gardé »), prouvés contre <code>PriseDuTicket.tsx</code> (<code>facture.ts:603</code>, <code>comptable.ts:52</code>, <code>:472</code>) ; <code>test-mode-emploi</code> vert. Pas rejoué rouge avant la correction : sa règle (<code>code.includes(preuve)</code>) le dit</td>
+</tr>
+<tr>
+<td><code>grep -n "AchatsTva.tsx" scripts/test-photos-acceptees.ts</code></td>
+<td>2. <code>test-photos-acceptees</code> cherche l'attribut dans Ma TVA</td>
+<td>vrai : la liste vise la prise (<code>test-photos-acceptees.ts:178</code>) ; vert</td>
+</tr>
+<tr>
+<td><code>grep -n "ACCEPT_PHOTOS_OU_PDF" src/app/termines/comptable/CarteARegarder.tsx</code> (9 et 574)</td>
+<td>3. <code>test-document-a-lire</code> : rouge pour Ma TVA, vert pour le relevé grâce au champ de la facture faite hors de Cause, pas au ticket</td>
+<td>vrai : une entrée pour la prise (<code>test-document-a-lire.ts:147</code>), et les deux écrans doivent monter <code>usePriseDuTicket(</code> et appeler <code>rangerTicketAction(</code>. Vert ; rouge quand la carte ne monte plus la prise (essai fait, fichier rendu à l'identique, <code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>git grep -n "prendre(fichier)" -- ARCHITECTURE.md</code>)</td>
+<td>4. le §621 et <code>HANDOVER.md</code> décrivent <code>prendre(fichier)</code> et « sûr de lui : rien »</td>
+<td>vrai : « Révisé le 21 décembre 2026 (§744) » posé au §621 (<code>ARCHITECTURE.md:38873</code>) ; la ligne de <code>HANDOVER.md</code> renvoie au §744 ; une section neuve en tête de <code>HANDOVER.md</code></td>
+</tr>
+<tr>
+<td>le même calcul ailleurs (<code>grep -n "0.45|0.92|120 -|CADENCE_MS" appli/scripts/ticket-scan-automatique/viseur.js src/components/atlas/ViseurDuTicket.tsx</code>)</td>
+<td>5. la boucle de la caméra réécrite dans la planche, et la feuille du choix faite à la main</td>
+<td>vrai : corrigé à la racine, la planche monte le vrai crochet (<code>planche.tsx</code>) ; <code>feuilles.js</code>, <code>viseur.js</code> et les feuilles figées supprimés</td>
+</tr>
+<tr>
+<td><code>grep -n "Math.hypot" src/lib/redresser-ticket.ts</code></td>
+<td>6. l'enveloppe calcule encore l'écart à la main, à côté de <code>ecartEntre</code></td>
+<td>vrai : <code>redresser-ticket.ts:277</code> emploie <code>ecartEntre</code> ; <code>test-redresser-ticket</code> 10 sur 10</td>
+</tr>
+<tr>
+<td><code>grep -n "colors.or" src/components/atlas/ViseurDuTicket.tsx</code></td>
+<td>7. la mémoire dit « sur l'image, <code>surPhoto</code> », le contour et l'anneau prennent <code>colors.or</code></td>
+<td>vrai : le code reste (les coins posés au doigt prennent déjà <code>colors.or</code> sur la photo, <code>PriseDuTicket.tsx:353</code>) ; la mémoire corrigée (<code>ARCHITECTURE.md</code> §744, <code>test-aucune-couleur-en-clair.ts:73</code>), avec ce qui n'est pas mesuré</td>
+</tr>
+<tr>
+<td><code>git status --short | wc -l</code> (21)</td>
+<td>8. « 22 fichiers » quand la commande en rend 21</td>
+<td>vrai : <code>git status --short | wc -l</code> rejoué à la fin du lot, page comprise : 35</td>
+</tr>
+<tr>
+<td><code>grep -n "voir" docs/lot-scan-automatique-code.md</code> ; <code>git grep -n "CarteARegarder" -- src | grep import</code></td>
+<td>9. aucun écran atteint dit regardé, et le relevé <code>[periode]</code> non nommé</td>
+<td>vrai : <code>/termines/comptable</code> ouvert sur le serveur de développement, la carte puis le choix ; le relevé nommé dans les inventaires. Puis regardés aussi : <code>/termines/comptable/2026-12</code> (la ligne « CB SANS PIECE E2E », « Photographier le ticket », le choix) et <code>/termines/comptable/dossiers</code> (la ligne refusée « CB LA POSTE RETOUR », le même choix)</td>
+</tr>
+<tr>
+<td><code>grep -ln "scan-automatique\"" scripts/*-e2e.ts</code></td>
+<td>10. le scan lancé depuis la carte n'est joué nulle part</td>
+<td>vrai : <code>test-scan-automatique-e2e.ts:170</code>, le scan depuis une ligne du relevé jusqu'à la ligne justifiée et son ticket nettoyé ; vert</td>
+</tr>
+<tr>
+<td>les exports de <code>nettoyer-photo.ts</code></td>
+<td>11. <code>lirePhotoDuTicket</code> exporté sans plus aucun emploi dehors</td>
+<td>vrai : n'est plus exporté (<code>nettoyer-photo.ts:60</code>) ; <code>tsc</code> 0</td>
+</tr>
+<tr>
+<td><code>git grep -n "photoRedresseeOuEntiere" -- src</code></td>
+<td>12. la facture faite hors de Cause part encore sans rien montrer quand le téléphone est sûr</td>
+<td>posée à lui, puis faite sur son « 1 oui » : la facture passe par la prise, « La facture gardée » (<code>CarteARegarder.tsx</code>, <code>MOTS</code> de <code>PriseDuTicket.tsx</code>) ; <code>test-scan-automatique-e2e</code> (5) vert, et rouge quand la feuille de la facture dit « Le ticket gardé » (essai fait, fichier rendu, <code>cmp</code>)</td>
+</tr>
+<tr>
+<td><code>grep -rln "ticket-scan-automatique.html" scripts appli/scripts</code></td>
+<td>13. « 26 contrôles » de la planche sans commande</td>
+<td>vrai : <code>appli/scripts/ticket-scan-automatique/jouer.mts</code>, 23 constats, rejouable</td>
+</tr>
+<tr>
+<td><code>sed -n 200,212p docs/lot-scan-automatique.md</code></td>
+<td>14. le document de la planche dit encore « à trancher » et « à coder »</td>
+<td>vrai, lu dans <code>docs/lot-scan-automatique.md:205</code> et <code>:208</code> : les deux lignes barrées, avec leur date ; page refaite</td>
+</tr>
+<tr>
+<td><code>grep -n "scan automatique" PROJECT_STATE.md</code></td>
+<td>15. pas d'entrée pour ce lot, et la ligne du 29 novembre ignore le viseur</td>
+<td>vrai : entrée en tête (<code>PROJECT_STATE.md:3</code>) ; la ligne du 29 dit « Revu le 21 décembre 2026 (§744) »</td>
+</tr>
+<tr>
+<td>les pansements (<code>setTimeout</code>) dans <code>ViseurDuTicket.tsx:99-123</code></td>
+<td>16. une attente par minuterie de la vidéo et de la fin de la prise</td>
+<td>vrai : supprimée ; <code>loadeddata</code> (<code>:108</code>), et la prise relance la recherche (<code>:184</code>) ; une prise qui lève ne bloque plus rien (<code>finally</code>, <code>:178</code> ; et <code>PriseDuTicket.tsx:79</code>). Rejoué : <code>test-scan-automatique-e2e</code> 4 sur 4</td>
+</tr>
+<tr>
+<td><code>grep -n "rmSync|unlink" scripts/test-scan-automatique-e2e.ts</code></td>
+<td>17. les films de la fausse caméra restent dans <code>/tmp</code></td>
+<td>vrai : <code>mkdtempSync</code> puis <code>rmSync</code> dans un <code>finally</code> (<code>:92-96</code>) ; <code>ls /tmp | grep -c scan-automatique-</code> : 0 après la suite</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>que les trois contrôles rougissent vraiment ; les gardes des doublons ; <code>colors.or</code> sur une photo dans les sept chartes ; refus ou absence de caméra sous Chromium sans écran ; une exception d'<code>aiguillerLaPhoto</code> ; son iPhone</td>
+<td>joués rouges : <code>test-mode-emploi</code> (« Scan automatique » renommé exprès), <code>test-photos-acceptees</code> (<code>accept="image/*"</code> exprès), <code>test-document-a-lire</code> (ligne 3) ; fichiers rendus (<code>cmp</code>). Refus et absence séparés par <code>jouer.mts</code> : sans appareil, <code>NotFoundError</code>, appareil sans permission, le refus. L'exception : jouée (<code>test-scan-automatique-e2e</code> (3)), rouge sur trois défauts posés exprès (le bouton laissé sur « Envoi… », l'erreur avalée, le viseur qui ne reprend pas). Les chartes : <code>or</code> ne bouge pas d'une charte à l'autre (<code>chartes.ts:57</code>, <code>:330</code>) ; le viseur photographié dans les huit proposées (<code>button[data-charte]</code> de <code>/reglages/apparence</code> : 8), contour et anneau identiques et visibles. Pas vérifié : son iPhone</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-viseur-du-ticket.ts</code></td>
+<td>6 sur 6 ; rouge sur un seuil de mouvement cassé (2) et sur une largeur cassée (1), puis rendu</td>
+</tr>
+<tr>
+<td><code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode"</code>, après les dernières retouches</td>
+<td>4 suites sur 4, 19 contrôles</td>
+</tr>
+<tr>
+<td>le même, viseur et prise cassés exprès (prises floues gardées, envoi direct d'une prise sûre)</td>
+<td>rouges : le net des coins, les tests 1 et 2 du scan ; fichiers rendus à l'identique (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>les 23 autres suites navigateur des écrans atteints (<code>grep -l "termines/tva|termines/comptable" scripts/*-e2e.ts</code>, moins les 4)</td>
+<td>23 sur 23, 132 contrôles, 0 rouge. Jouées avant les dernières retouches du viseur et de la planche, qu'elles n'empruntent pas ; la batterie les rejouera</td>
+</tr>
+<tr>
+<td>les 13 suites sans navigateur du chemin du ticket, base montée</td>
+<td>13 sur 13</td>
+</tr>
+<tr>
+<td>gardes : <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucune-couleur-en-clair</code> (21 écrans), <code>test-chartes-lisibles</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-une-seule-recherche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-redresser-ticket</code>, <code>test-mode-emploi</code>, <code>test-photos-acceptees</code>, <code>test-document-a-lire</code>, <code>test-planche-figee-barre</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-planche-b-devis</code></td>
+<td>tous verts</td>
+</tr>
+<tr>
+<td>après la facture faite hors de Cause : <code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode,test-prix-negatif-partout,test-pour-mon-comptable"</code></td>
+<td>6 suites sur 6, 56 contrôles (5, 5, 4, 6, 22, 14)</td>
+</tr>
+<tr>
+<td>le même, la feuille de la facture qui dit « Le ticket gardé »</td>
+<td>rouge : « la feuille ne dit pas « La facture gardée » » ; fichier rendu à l'identique (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>après la facture : les 13 suites sans navigateur du ticket et les 16 gardes ci-dessus, <code>garde-doublons.mjs</code>, <code>garde-tirets.mjs</code>, <code>test-aucun-tiret</code></td>
+<td>29 sur 29 ; les trois autres, verts</td>
+</tr>
+<tr>
+<td><code>npx tsx appli/scripts/ticket-scan-automatique/jouer.mts</code></td>
+<td>23 sur 23, deux fois ; rouge sans l'exemple filmé ; 23 sur 23 encore, la planche recomposée sur la prise de la facture</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td>Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. La carte d'un virement reçu : « Une facture faite hors de Cause », puis « La facture gardée » et ses coins. Puis le relevé d'un mois et Mes dossiers, et le viseur dans les huit chartes, Nuit et Sylve comprises</td>
+</tr>
+<tr>
+<td>après la pression perdue : <code>npx tsx scripts/test-viseur-du-ticket.ts</code></td>
+<td>7 sur 7</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-scan-automatique-e2e.ts</code>, le viseur d'avant la correction</td>
+<td>rouge : le cas 2 attend « Photo floue » trente secondes ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>le même, corrigé</td>
+<td>6 sur 6, deux fois</td>
+</tr>
+<tr>
+<td>le cas 3 (une lecture qui lève), trois défauts posés exprès un à un</td>
+<td>rouge à chaque fois, au bon endroit ; fichiers rendus (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la planche recomposée (<code>figer.mjs</code>, <code>composer.mjs</code>) sur le viseur corrigé, puis <code>jouer.mts</code></td>
+<td>« Tout répond » ; la règle <code>priseGardee</code> est dans le script de la planche</td>
+</tr>
+<tr>
+<td>le viseur dans les huit chartes proposées</td>
+<td>regardé : contour et anneau dorés, identiques</td>
+</tr>
+<tr>
+<td>gardes après la correction : <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucune-couleur-en-clair</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-scripts-entree-non-importes</code>, <code>garde-doublons.mjs</code>, <code>garde-tirets.mjs</code>, <code>npx tsc --noEmit</code></td>
+<td>tous verts</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-livraison</code> (niveau 3), les deux lots réunis</td>
+<td>lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : deux rouges, tous deux de ce lot, et corrigés. Le lint : <code>AchatsTva.tsx</code> appelait la prise avant de déclarer <code>envoyer</code> (<code>react-hooks/immutability</code>) ; l'appel passe après. La mémoire du dépôt : <code>ARCHITECTURE.md</code> §744 citait <code>demo-outils/construire.ts</code> sans son dossier ; le chemin entier, et dans <code>composer.mjs</code> aussi</td>
+</tr>
+<tr>
+<td>après ces deux corrections : <code>npm run lint</code>, <code>node scripts/verifier-memoire.mjs</code></td>
+<td>0 erreur (81 alertes, aucune bloquante), code 0 ; « Mémoire du dépôt cohérente »</td>
+</tr>
+<tr>
+<td>les mêmes : <code>npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-achat-hors-periode,test-photo-du-check-up,test-pour-mon-comptable,test-prix-negatif-partout"</code></td>
+<td>6 suites sur 6</td>
+</tr>
+<tr>
+<td>les mêmes : <code>test-photos-acceptees</code>, <code>test-document-a-lire</code>, <code>test-mode-emploi</code>, <code>test-aucune-couleur-en-clair</code>, <code>npx tsc --noEmit</code></td>
+<td>tous verts</td>
+</tr>
+<tr>
+<td>la batterie entière</td>
+<td>sur ton go, commune avec les autres sessions (ton message du 21 décembre)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 17</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie (niveau 3), puis <code>main</code> : lancée sur ton message du 21 décembre, arrêtée à ta demande ; puis <em>« Une fois que tout est bon on lancera une batterie avec les autres sessions donc attend mon go »</em></td>
+<td>lui : le go de la batterie commune</td>
+</tr>
+<tr>
+<td>L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil</td>
+<td>lui, une fois livré</td>
+</tr>
+<tr>
+<td>~~La vérification en ligne de <code>pages.yml</code> (une page au hasard qui répond 503)~~</td>
+<td>tranché le 21 décembre (« 2 ok ») : corrigé dans un lot à part, <code>docs/lot-pages-reprise.md</code></td>
+</tr>
+<tr>
+<td>~~La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?~~</td>
+<td>tranché par lui le 21 décembre (« 1 oui ») : fait</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

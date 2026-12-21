@@ -361,6 +361,8 @@ async function main() {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
     const carte = page.locator('[data-atlas="ligne-a-regarder"]', { hasText: libelle });
     await carte.locator('[data-atlas="fichier-facture-hors-atlas"]').setInputFiles({ name: "facture.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    // Sûr de lui, le téléphone montre la facture gardée avant qu'elle parte.
+    await page.click('[data-atlas="continuer-le-ticket"]');
     const total = carte.locator('[data-atlas="total-facture-hors-atlas"]');
     await total.waitFor({ timeout: 30_000 });
     await total.fill("-50");
@@ -609,6 +611,7 @@ async function main() {
     await doigt.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
     const carte = doigt.locator('[data-atlas="ligne-a-regarder"]', { hasText: libelle });
     await carte.locator('[data-atlas="fichier-facture-hors-atlas"]').setInputFiles({ name: "facture.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    await doigt.click('[data-atlas="continuer-le-ticket"]');
     const total = carte.locator('[data-atlas="total-facture-hors-atlas"]');
     await total.waitFor({ timeout: 30_000 });
     await total.fill("77,77");

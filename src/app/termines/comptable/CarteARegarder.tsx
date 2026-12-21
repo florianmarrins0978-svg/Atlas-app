@@ -1,15 +1,14 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { colors, font, surPlein } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
 import { motDesPieces } from "@/lib/achat-tva";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
-import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
+import type { PhotoDuTicket } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
@@ -97,9 +96,13 @@ export default function CarteARegarder({
     lire: (v) => lireUnMontantTape(v, "un total"),
     dire: setRefus,
   });
-  const objectif = useRef<HTMLInputElement>(null);
-  const fichierHorsAtlas = useRef<HTMLInputElement>(null);
-  const priseDuTicket = usePriseDuTicket(() => objectif.current?.click());
+  // Le ticket rejeté peut être la facture d'un fournisseur (0248) : la prise
+  // la nomme comme la carte.
+  const priseDuTicket = usePriseDuTicket(envoyerLaPhoto, a.facture ? "facture" : "ticket");
+  // La facture faite hors de Cause se prend par la même prise : sûr de lui, le
+  // téléphone la montre aussi avant qu'elle parte (sa réponse du 21 décembre
+  // 2026), et le menu du téléphone s'ouvre directement, comme avant.
+  const priseDeLaFacture = usePriseDuTicket(deposer, "facture");
   // **La photo se prend ICI, pour CETTE ligne** (lot 5, 24 octobre 2026) :
   // la même feuille que Ma TVA, et le ticket rejoint sa ligne à l'enregistrement.
   const [feuille, setFeuille] = useState<(DepartDeLaFeuille & { aujourdHui: string }) | null>(null);
@@ -134,12 +137,11 @@ export default function CarteARegarder({
     });
   }
 
-  function photographier(fichier: File) {
+  // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`) : ce qui
+  // en sort part ici.
+  function envoyerLaPhoto(photo: PhotoDuTicket) {
     setRefus(null);
     demarrer(async () => {
-      // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`).
-      const photo = await priseDuTicket.prendre(fichier);
-      if (!photo) return;
       const fd = new FormData();
       fd.set("ticket", photo.originale);
       if (photo.nette) fd.set("ticketNet", photo.nette);
@@ -187,15 +189,15 @@ export default function CarteARegarder({
   }
 
   /** La facture faite hors d'Atlas : rangée, lue, comparée au virement. */
-  function deposer(fichier: File) {
+  function deposer(photo: PhotoDuTicket) {
     setRefus(null);
     setEtape({ e: "lecture" });
     demarrer(async () => {
       const fd = new FormData();
       fd.set("mouvementId", a.id);
-      // Une facture photographiée part redressée quand le téléphone la trouve
-      // avec assurance, entière sinon : une seule pièce, comme avant.
-      fd.set("fichier", fichier.type.startsWith("image/") ? await photoRedresseeOuEntiere(fichier) : fichier);
+      // Une seule pièce, comme avant : la facture gardée, redressée, ou la
+      // photo entière (« Garder la photo entière », un PDF).
+      fd.set("fichier", photo.nette ? photo.nette : photo.originale);
       const r = await deposerFactureHorsAtlasAction(fd);
       if (r.ok) return fini(r.fait);
       if (r.piece && r.ecart) {
@@ -249,7 +251,7 @@ export default function CarteARegarder({
   function reprendre(piece: PieceDeposee | null) {
     setEtape({ e: "facture" });
     if (piece) demarrer(async () => void (await abandonnerFactureHorsAtlasAction(piece.cle)));
-    fichierHorsAtlas.current?.click();
+    priseDeLaFacture.choisir();
   }
 
   const fermer = () => {
@@ -426,9 +428,9 @@ export default function CarteARegarder({
               <Piece
                 nom="Une facture faite hors de Cause"
                 sous="La photographier ou choisir le PDF"
-                disabled={enCours}
+                disabled={enCours || priseDeLaFacture.lit}
                 data="facture-hors-atlas"
-                onClick={() => fichierHorsAtlas.current?.click()}
+                onClick={priseDeLaFacture.choisir}
               />
             </li>
           </ul>
@@ -443,9 +445,9 @@ export default function CarteARegarder({
               <Piece
                 nom="Photographier la facture"
                 sous="Ou choisir une photo, un PDF"
-                disabled={enCours}
+                disabled={enCours || priseDeLaFacture.lit}
                 data="facture-hors-atlas"
-                onClick={() => fichierHorsAtlas.current?.click()}
+                onClick={priseDeLaFacture.choisir}
               />
             </li>
           </ul>
@@ -535,14 +537,14 @@ export default function CarteARegarder({
         <div className="mt-3 flex flex-col gap-2.5">
           <button
             type="button"
-            disabled={enCours}
-            onClick={() => objectif.current?.click()}
+            disabled={enCours || priseDuTicket.lit}
+            onClick={priseDuTicket.ouvrir}
             className={`atlas-plein ${creux}`}
             style={{ backgroundColor: colors.plein, color: surPlein }}
             data-atlas="photo-du-ticket-rejete"
           >
             <Icone nom="photo" taille={21} />
-            {enCours ? "Envoi…" : `Prendre ${a.facture ? "la facture" : "le ticket"} en photo`}
+            {enCours || priseDuTicket.lit ? "Envoi…" : `Prendre ${a.facture ? "la facture" : "le ticket"} en photo`}
           </button>
           <button type="button" disabled={enCours} onClick={ouvrirLaCorrection} className={creux} style={styleCreux} data-atlas="corriger-le-ticket">
             <Icone nom="document" taille={21} />
@@ -568,14 +570,14 @@ export default function CarteARegarder({
               <>
                 <button
                   type="button"
-                  disabled={enCours}
-                  onClick={() => objectif.current?.click()}
+                  disabled={enCours || priseDuTicket.lit}
+                  onClick={priseDuTicket.ouvrir}
                   className={creux}
                   style={styleCreux}
                   data-atlas="photographier-ticket"
                 >
                   <Icone nom="photo" taille={21} />
-                  {enCours ? "Envoi…" : "Photographier le ticket"}
+                  {enCours || priseDuTicket.lit ? "Envoi…" : "Photographier le ticket"}
                 </button>
                 <button
                   type="button"
@@ -617,34 +619,10 @@ export default function CarteARegarder({
         </>
       )}
 
-      {/* Sans `capture` : le téléphone propose l'appareil ET la photothèque, un
-          ticket photographié la veille reste atteignable (comme Ma TVA), et
-          « Fichiers » pour une facture reçue en PDF. */}
-      <input
-        ref={objectif}
-        type="file"
-        accept={ACCEPT_PHOTOS_OU_PDF}
-        className="hidden"
-        data-atlas="photo-du-ticket-entree"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) photographier(f);
-        }}
-      />
-      <input
-        ref={fichierHorsAtlas}
-        type="file"
-        accept={ACCEPT_PHOTOS_OU_PDF}
-        className="hidden"
-        data-atlas="fichier-facture-hors-atlas"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) deposer(f);
-        }}
-      />
       {priseDuTicket.feuille}
+      {/* Un ticket entré seul ne dépose aucune facture hors de Cause : une
+          seconde prise y doublerait l'entrée « fichier-facture-hors-atlas ». */}
+      {a.genre !== "ticket" && priseDeLaFacture.feuille}
       {feuille && (
         <FeuilleAchat
           ouverte

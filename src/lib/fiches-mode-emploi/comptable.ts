@@ -10,6 +10,7 @@ const TERMINES = "src/app/termines/page.tsx";
 const PAGE = "src/app/termines/comptable/page.tsx";
 const DOSSIER = "src/app/termines/comptable/DossierEnCours.tsx";
 const CARTE = "src/app/termines/comptable/CarteARegarder.tsx";
+const PRISE = "src/components/atlas/PriseDuTicket.tsx";
 const ARRET = "src/app/termines/comptable/ArretDuDossier.tsx";
 const APERCU = "src/app/termines/comptable/apercu/ApercuDuDossier.tsx";
 const RELEVE = "src/app/termines/comptable/[periode]/Releve.tsx";
@@ -54,12 +55,13 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     intitule: "Justifier un paiement par carte avec la photo du ticket",
     motsCles: ["ticket", "photo", "photographier", "justifier", "carte", "depense", "achat", "ligne", "banque"],
     geste:
-      "Sous « À justifier », touchez « Photographier le ticket » sur la ligne, prenez la photo ou choisissez-la, " +
-      "vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne.",
+      "Sous « À justifier », touchez « Photographier le ticket » sur la ligne, puis « Scan automatique » ou « Photo ou fichier ». " +
+      "Le ticket gardé s'affiche : « Continuer », vérifiez les montants, puis « Ajouter aux achats » : le ticket rejoint sa ligne.",
     reserve: "Plusieurs pièces du même montant : Cause demande laquelle.",
     source: CARTE,
     preuves: ["Photographier le ticket", "s du même montant. ${pieces.feminin", "Ticket rangé, il rejoint sa ligne."],
     ailleurs: [
+      { source: PRISE, preuves: ["Scan automatique", "Photo ou fichier", "Le ticket gardé"] },
       { source: DOSSIER, preuves: ["À justifier", "<CarteARegarder"] },
       { source: FEUILLE, preuves: ['"Ajouter aux achats"'] },
     ],
@@ -472,10 +474,13 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     ou: OU_TVA,
     intitule: "Ajouter une facture de fournisseur reçue en PDF",
     motsCles: ["pdf", "fournisseur", "recue", "mail", "fichier", "fichiers", "deductible", "document"],
-    geste: "Touchez « Scanner un ticket », puis choisissez le PDF au lieu d'une photo. Vérifiez les montants lus, puis « Ajouter aux achats ».",
+    geste: "Touchez « Scanner un ticket », puis « Photo ou fichier », et choisissez le PDF. Vérifiez les montants lus, puis « Ajouter aux achats ».",
     source: ACHATS,
-    preuves: ['"Scanner un ticket"', "accept={ACCEPT_PHOTOS_OU_PDF}"],
-    ailleurs: [{ source: FEUILLE, preuves: ['"Facture lue"', '"Ajouter aux achats"'] }],
+    preuves: ['"Scanner un ticket"'],
+    ailleurs: [
+      { source: PRISE, preuves: ["Photo ou fichier", "accept={ACCEPT_PHOTOS_OU_PDF}"] },
+      { source: FEUILLE, preuves: ['"Facture lue"', '"Ajouter aux achats"'] },
+    ],
   },
   {
     id: "especes-plafond",

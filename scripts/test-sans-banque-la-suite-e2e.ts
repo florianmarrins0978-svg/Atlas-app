@@ -202,8 +202,15 @@ async function main() {
     });
 
     await test("« Prendre le ticket en photo » : la photo rejoint le ticket, et il lui revient corrigé", async () => {
-      const [choix] = await Promise.all([page.waitForEvent("filechooser"), carteRejetee(LOUEUR).locator('[data-atlas="photo-du-ticket-rejete"]').click()]);
+      // Par la même prise que Ma TVA (`PriseDuTicket.tsx`) : le choix, puis le
+      // ticket gardé montré avant de partir.
+      await carteRejetee(LOUEUR).locator('[data-atlas="photo-du-ticket-rejete"]').click();
+      await page.locator('[data-atlas="feuille-choix-du-scan"]').waitFor();
+      const [choix] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), page.click('[data-atlas="photo-ou-fichier"]')]);
       await choix.setFiles({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+      await page.locator('[data-atlas="feuille-ticket-garde"]').waitFor({ timeout: 60_000 });
+      assert.match(await page.locator('[data-atlas="feuille-ticket-garde"]').innerText(), /Le ticket gardé/);
+      await page.click('[data-atlas="continuer-le-ticket"]');
       await carteRejetee(LOUEUR).waitFor({ state: "detached", timeout: 60_000 });
       assert.ok(await colonne(loueur, "photo_cle"), "le ticket n'a pas sa photo");
       assert.equal(await colonne(loueur, "total_ttc"), "60.00", "la photo a changé ses chiffres");

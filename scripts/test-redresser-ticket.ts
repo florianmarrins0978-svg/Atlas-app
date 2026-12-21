@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { avisSurLaPhoto, nettoyerTicket, redresser, trouverLeTicket, type ImageRvba, type Point } from "../src/lib/redresser-ticket";
+import { avisSurLaPhoto, redresser, trouverLeTicket, type ImageRvba, type Point } from "../src/lib/redresser-ticket";
 
 // POUR MON COMPTABLE, LOT 5 — redresser la photo d'un ticket, refait sur sa
 // planche du 24 novembre 2026 (`appli/soignee/ticket-lisible.html`) : un pouce
@@ -124,8 +124,9 @@ test("un pouce sur un coin : le coin caché se retrouve en prolongeant les bords
 
 test("redressé, il garde ses proportions, son papier blanc et son encre", () => {
   const { img } = ticketPose(800, 1000, 300, 600, 8);
-  const r = nettoyerTicket(img, 500);
-  assert.ok(r);
+  const t = trouverLeTicket(img);
+  assert.ok(t?.sur);
+  const r = redresser(img, t.coins, 500);
   assert.equal(r.image.hauteur, 500, "le grand côté suit le plafond demandé");
   assert.ok(Math.abs(r.image.hauteur / r.image.largeur - 2) < 0.1, `rapport ${r.image.hauteur / r.image.largeur}`);
   let clairs = 0;
@@ -141,16 +142,18 @@ test("redressé, il garde ses proportions, son papier blanc et son encre", () =>
 
 test("le ticket garde la finesse de la photo : il n'est plus ramené à 1 000 pixels", () => {
   const { img } = ticketPose(1400, 2000, 600, 1400, 4);
-  const r = nettoyerTicket(img);
-  assert.ok(r);
+  const t = trouverLeTicket(img);
+  assert.ok(t?.sur);
+  const r = redresser(img, t.coins);
   assert.ok(r.image.hauteur > 1300, `un long ticket ramené à ${r.image.hauteur} pixels de haut`);
   assert.ok(r.largeur > 550, "sa largeur dans la photo se mesure");
 });
 
 test("l'ombre sur la moitié du ticket s'efface", () => {
   const { img } = ticketPose(800, 1000, 300, 600, 0, true);
-  const r = nettoyerTicket(img, 600);
-  assert.ok(r);
+  const t = trouverLeTicket(img);
+  assert.ok(t?.sur);
+  const r = redresser(img, t.coins, 600);
   const { image } = r;
   // Une bande de papier sans encre, à gauche (dans l'ombre) et à droite.
   const moyenne = (f0: number, f1: number) => {
@@ -174,14 +177,13 @@ test("une photo floue se dit avant d'être gardée, une photo nette ne dit rien"
   const bouge = redresser(flou(img, 6), attendus as [Point, Point, Point, Point]);
   assert.ok(net.nettete > bouge.nettete * 2, `nette ${net.nettete.toFixed(1)}, floue ${bouge.nettete.toFixed(1)}`);
   assert.equal(avisSurLaPhoto(net), null);
-  assert.match(avisSurLaPhoto(bouge) ?? "", /^Photo floue/);
-  assert.match(avisSurLaPhoto({ nettete: 20, largeur: 300 }) ?? "", /petit dans la photo/);
+  assert.equal(avisSurLaPhoto(bouge), "floue");
+  assert.equal(avisSurLaPhoto({ nettete: 20, largeur: 300 }), "loin");
 });
 
 test("une photo où le ticket remplit tout ne se touche pas", () => {
   const img = image(600, 800, () => [240, 240, 236]);
   assert.notEqual(trouverLeTicket(img)?.sur, true);
-  assert.equal(nettoyerTicket(img), null);
 });
 
 test("une miette de papier ne se prend pas pour le ticket", () => {
@@ -192,7 +194,6 @@ test("une miette de papier ne se prend pas pour le ticket", () => {
 test("une forme ronde n'a pas quatre coins : on ne la découpe pas", () => {
   const img = image(800, 1000, (x, y) => (Math.hypot(x - 400, y - 500) < 300 ? [245, 245, 240] : BOIS));
   assert.notEqual(trouverLeTicket(img)?.sur, true);
-  assert.equal(nettoyerTicket(img), null);
 });
 
 test("une image trop petite ne se mesure pas", () => {

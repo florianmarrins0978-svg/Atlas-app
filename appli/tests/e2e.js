@@ -10,7 +10,11 @@
    (Playwright requis. Voir tests/README.md.)
    ======================================================================= */
 const { chromium } = require('playwright');
-const B = process.env.BASE_URL || 'http://127.0.0.1:8080';
+const { ouvrirLeRelais } = require('./relais-qui-reprend');
+const SITE = process.env.BASE_URL || 'http://127.0.0.1:8080';
+// Le navigateur passe par un relais qui redemande un fichier en panne
+// passagère, comme curl à l'étape d'avant (`relais-qui-reprend.js`).
+let B;
 
 let pass = 0, fail = 0; const fails = [];
 // Le troisième mot dit CE QUI A ÉTÉ MESURÉ. Il était passé par des dizaines de
@@ -53,6 +57,8 @@ const CROQUIS_ESSAI = '/tmp/croquis-essai-e2e.png';
 }
 
 (async () => {
+  const relais = await ouvrirLeRelais(SITE);
+  B = relais.adresse;
   const browser = await chromium.launch(EXE ? { executablePath: EXE } : {});
   const ctx = await browser.newContext();
   // Coupe les ressources externes (polices/CDN) : tests hors-ligne, rapides et déterministes.
@@ -1187,6 +1193,8 @@ const CROQUIS_ESSAI = '/tmp/croquis-essai-e2e.png';
   }
 
   await browser.close();
+  await relais.fermer();
+  console.log(`\nrelais : ${relais.compte.demandes} demandes au site, ${relais.compte.reprises} reprises`);
   console.log(`\n✅ PASS: ${pass}   ❌ FAIL: ${fail}`);
   if (fails.length){ console.log('\nÉchecs :'); fails.forEach(f => console.log('  - ' + f)); }
   process.exit(fail ? 1 : 0);

@@ -38870,11 +38870,15 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 | il doute | la photo et ses quatre ronds, posés là où la règle les a mis, une loupe sous le doigt ; « Garder ce ticket », « Garder la photo entière », « Reprendre la photo » |
 | il a posé les coins | le ticket redressé, « Continuer », ou « Reprendre les coins » ; le flou se dit ensuite, s'il y a lieu |
 
+**Révisé le 21 décembre 2026 (§744)** : `prendre(fichier)` n'existe plus. Le crochet rend `ouvrir`, qui propose « Scan automatique » ou « Photo ou fichier », et il envoie lui-même la photo gardée. La première ligne de la table a changé : sûr de lui sur une photo nette, le téléphone montre le ticket gardé (« Continuer », ou « Reprendre les coins ») au lieu de rien. La photo se lit et s'aiguille par `aiguillerLaPhoto` (`nettoyer-photo.ts`), pour la photo comme pour le scan. Les trois autres lignes restent vraies.
+
 **L'avis sur le flou a quitté la feuille de l'achat** (`FeuilleAchat.tsx`) : dit après coup, il venait quand la photo ne pouvait plus se reprendre sans tout ressaisir.
 
 **Les coins posés au doigt redressent par la même règle** (`ticketSurSesCoins`, `redresser` de `src/lib/redresser-ticket.ts`) : seuls les coins viennent de lui. La photo lue (`lirePhotoDuTicket`) sert à la fois à trouver le ticket, à le montrer et à la loupe, sans la relire.
 
 **La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
+
+**Révisé le 21 décembre 2026 (§744)** : la facture faite hors de Cause passe désormais par ces feuilles, sous ses mots ; `photoRedresseeOuEntiere` est supprimée.
 
 **Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
 
@@ -43905,3 +43909,83 @@ Rouges d'abord : `test-vocabulaire-dictee.ts` (ses mots et sa grille en fin
 d'indice), `test-transcription-openai-format.ts` (cinq sons sur huit
 partaient sous un nom illisible ; un refus avant l'envoi se facturait),
 `test-retouches-indice.ts` (le micro du devis sans ses mots).
+
+## §744 : Le scan automatique, et le ticket gardé montré même quand le téléphone est sûr
+
+Ses demandes du 20 et 21 décembre 2026, sur la planche
+`appli/soignee/ticket-scan-automatique.html` : *« j'aimerais bien avoir le scan
+automatique en plus de ce qu'on a déjà »*, puis *« quand je clique sur le scan,
+on me propose les choses comme avant et en plus scan automatique »*, *« quand
+le tel est sûr de lui je veux qu'il ouvre quand même et si ça va à
+l'utilisateur il valide et ça part »*, et *« si le scan l'a pris correctement il
+faut pas qu'il se dégrade volontairement pour que l'on corrige au doigt »*.
+
+- **Le choix d'abord.** Une page web ne peut rien ajouter au menu du téléphone
+  qu'ouvre `<input type="file">`. « Scanner un ticket » (Ma TVA) et
+  « Photographier le ticket » (la carte du Check up) ouvrent donc la feuille
+  « Scan automatique » ou « Photo ou fichier », qui ouvre ce menu tel quel. La
+  prise entière vit dans `usePriseDuTicket` (`PriseDuTicket.tsx`) : le champ de
+  fichier, le choix, le viseur et les feuilles ; l'écran ne donne que
+  `envoyer(photo)`. Les deux champs cachés des écrans sont partis avec leur
+  `ref`.
+- **Un seul aiguillage d'une photo** : `aiguillerLaPhoto`
+  (`nettoyer-photo.ts`), sorti du crochet, rend `telle-quelle` (PDF, photo que
+  le navigateur ne lit pas), `sure`, `floue` ou `doute`. La photo choisie et la
+  prise du viseur y passent toutes deux.
+- **Sûr de lui, le téléphone montre « Le ticket gardé »** au lieu d'envoyer en
+  silence (le choix du 29 novembre est remplacé). Le ticket montré est celui
+  qu'il a trouvé, redressé à pleine finesse ; les coins ne s'ouvrent que sur
+  « Reprendre les coins ».
+- **Le viseur** (`ViseurDuTicket.tsx`) filme la caméra arrière jusqu'en 4K,
+  réduit chaque image à `DETECTION` (640, désormais exporté) en la dessinant,
+  et cherche le ticket environ huit fois par seconde avec `trouverLeTicket`.
+  Quand se déclencher est une règle pure, `jugerUneImage`
+  (`src/lib/viseur-du-ticket.ts`) : trouvé avec assurance, assez large, immobile
+  700 ms. La largeur est `largeurSurSesCoins`, celle que `redresser` mesure et
+  que `avisSurLaPhoto` juge : une seule mesure pour la photo et le viseur (la
+  `dist` locale de `redresser` est partie). Une prise automatique qui n'est pas
+  `sure` n'est jamais montrée (`priseJetee`, « Plus de lumière » si elle était
+  floue) ; le déclencheur à la main rend tout aux feuilles. Caméra refusée ou
+  absente : le viseur le dit et propose « Photo ou fichier ». Sur l'image de
+  la caméra, les boutons et l'indice prennent `surPhoto` ; le contour du
+  ticket trouvé prend `colors.or`, comme les coins posés au doigt sur la photo
+  (`PriseDuTicket.tsx`). Son contraste sur une image n'est pas mesuré dans les
+  sept chartes : une photo n'a pas de couleur de fond connue.
+- **« Reprendre la photo » ramène d'où l'on vient** : le viseur après un scan,
+  le menu du téléphone après « Photo ou fichier ».
+
+Éprouvé par `test-viseur-du-ticket.ts` (la règle, ses abstentions) et
+`test-scan-automatique-e2e.ts`, qui joue la fausse caméra de Chromium
+(`--use-file-for-fake-video-capture`) sur le ticket de `_photo-de-ticket.ts` :
+net, il part seul et le ticket rangé a les proportions du ticket ; flou, rien ne
+part seul ; caméra refusée, « Photo ou fichier » ; depuis une ligne du relevé,
+le ticket scanné rejoint sa ligne. **Pas éprouvé ici : un vrai iPhone** (la
+finesse que donne sa caméra, l'icône de l'écran d'accueil).
+
+**La planche monte la prise de l'appli, elle n'en recopie rien.**
+`appli/scripts/ticket-scan-automatique/planche.tsx` monte `usePriseDuTicket`
+sur l'écran Ma TVA figé, assemblé avec React par `composer.mjs` (comme
+`appli/scripts/demo-outils/construire.ts`) ; la feuille de style vient du serveur de
+développement par `figer.mjs`, elle porte donc les classes de tout `src/`. La
+planche n'ajoute qu'une phrase pour ce qui partirait au serveur, la taille de
+l'image filmée, et l'exemple filmé quand l'appareil n'a pas de caméra
+(`NotFoundError`) ; un refus reste un refus. Toute retouche de la prise se voit
+dans la planche à la composition suivante, et `jouer.mts` la rejoue sur trois
+appareils (un téléphone, un ordinateur sans caméra, une caméra refusée).
+
+**La facture faite hors de Cause passe par la même prise** (sa réponse du 21
+décembre 2026 à *« la montrer aussi quand le téléphone est sûr ? »* : *« 1
+oui »*). La carte du relevé (`CarteARegarder.tsx`) tient deux prises : celle du
+ticket, et `usePriseDuTicket(deposer, "facture")`, dont les boutons ouvrent le
+menu du téléphone directement (`choisir`), comme avant. Les feuilles sont les
+mêmes, seuls leurs mots changent (`MOTS` : « La facture gardée », « Garder
+cette facture », « Facture trop loin ») ; la facture part en une seule pièce, la
+facture gardée ou la photo entière. Ont disparu avec elle : son champ caché et
+sa `ref`, `photoRedresseeOuEntiere` (`nettoyer-photo.ts`) et `nettoyerTicket`
+(`redresser-ticket.ts`), qui n'avaient plus d'autre appelant. **L'avis sur la
+photo est une valeur, plus une phrase** : `avisSurLaPhoto` rend `"floue"` ou
+`"loin"` (`AvisSurLaPhoto`), et seule la feuille en fait des mots, ceux du
+papier ; la prise ne reconnaît plus un avis au texte de sa phrase. Éprouvé par
+`test-scan-automatique-e2e.ts` (cinquième cas, par « Choisir la facture » d'un
+virement reçu ; rouge quand la feuille de la facture parle de ticket) et
+`test-prix-negatif-partout-e2e.ts`, qui passe désormais la facture gardée.

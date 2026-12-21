@@ -18,6 +18,7 @@ const ACH = "src/app/termines/tva/AchatsTva.tsx";
 /** La feuille de saisie d'un achat, sortie d'AchatsTva le 24 octobre 2026 pour servir aussi au Check up. */
 const FEUILLE = "src/app/termines/tva/FeuilleAchat.tsx";
 const PAYE_PAR = "src/app/termines/tva/PayePar.tsx";
+const PRISE = "src/components/atlas/PriseDuTicket.tsx";
 const PUB = "src/app/factures/[jeton]/page.tsx";
 
 const OU_FACTURE = "« Terminés » dans la barre du bas, puis la ligne du chantier, écran Facture";
@@ -606,12 +607,14 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Scanner un ticket de caisse pour la TVA déductible",
     motsCles: ["scanner", "ticket", "photo", "caisse", "achat", "facture", "fournisseur", "deductible", "carburant"],
     geste:
-      "Sous « TVA à payer », appuyez sur « Scanner un ticket », prenez la photo ou choisissez-la, vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ». " +
-      "Une facture reçue en PDF se choisit de la même façon.",
+      "Sous « TVA à payer », appuyez sur « Scanner un ticket », puis « Scan automatique » : tenez le téléphone au dessus du ticket, il le prend seul. " +
+      "Ou « Photo ou fichier », pour une photo déjà prise ou une facture reçue en PDF. " +
+      "Le ticket gardé s'affiche : « Continuer », ou « Reprendre les coins » pour n'en garder que le ticket. Vérifiez les montants lus, touchez sous « Payé par » comment vous l'avez payé, puis « Ajouter aux achats ».",
     reserve: "Gardez le papier, la photo ne le remplace pas. Un ticket d'une autre période y part, et l'écran le dit avant.",
     source: ACH,
-    preuves: ['"Scanner un ticket"', "accept={ACCEPT_PHOTOS_OU_PDF}"],
+    preuves: ['"Scanner un ticket"', "priseDuTicket.ouvrir"],
     ailleurs: [
+      { source: PRISE, preuves: ["Scan automatique", "Photo ou fichier", "Le ticket gardé", "Reprendre les coins", "accept={ACCEPT_PHOTOS_OU_PDF}"] },
       { source: FEUILLE, preuves: ['"Ajouter aux achats"', "<PayePar", "Gardez le papier, la photo ne le remplace pas."] },
       { source: PAYE_PAR, preuves: ["Payé par"] },
     ],

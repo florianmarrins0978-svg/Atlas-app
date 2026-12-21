@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { colors, voile } from "@/lib/design-tokens";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
+import type { PhotoDuTicket } from "@/components/atlas/nettoyer-photo";
 import FeuilleAchat, { type DepartDeLaFeuille } from "./FeuilleAchat";
 import { rangerTicketAction } from "./actions";
 import {
@@ -13,7 +14,6 @@ import {
   periodeTva,
   type PeriodiciteTva,
 } from "@/server/periode-tva";
-import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourEtMois } from "@/lib/jour";
 
 /**
@@ -69,7 +69,6 @@ export default function AchatsTva({
 }) {
   const periodeVue = periodeTva(periodicite, annee, numero);
   const router = useRouter();
-  const objectif = useRef<HTMLInputElement>(null);
 
   const [ouverte, setOuverte] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -84,18 +83,8 @@ export default function AchatsTva({
     setOuverte(true);
   }
 
-  // La prise du ticket : sûr de lui, le téléphone ne demande rien ; s'il doute,
-  // les coins se posent au doigt ; une photo floue se reprend tout de suite
-  // (ses choix du 29 novembre 2026, `PriseDuTicket.tsx`).
-  const priseDuTicket = usePriseDuTicket(() => objectif.current?.click());
-
-  async function photographier(fichier: File) {
+  async function envoyer(photo: PhotoDuTicket) {
     setEnCours(true);
-    const photo = await priseDuTicket.prendre(fichier);
-    if (!photo) {
-      setEnCours(false);
-      return;
-    }
     const fd = new FormData();
     fd.set("ticket", photo.originale);
     if (photo.nette) fd.set("ticketNet", photo.nette);
@@ -107,6 +96,12 @@ export default function AchatsTva({
     }
     ouvrir({ photoCle: r.cle, photoNetteCle: r.cleNette, lu: r.lu, lecture: r.lecture, refus: null });
   }
+
+  // La prise du ticket : le scan automatique ou la photo, le ticket gardé
+  // montré avant de partir, les coins au doigt quand le téléphone doute, une
+  // photo floue reprise tout de suite (ses choix des 29 novembre et 21
+  // décembre 2026, `PriseDuTicket.tsx`).
+  const priseDuTicket = usePriseDuTicket((photo) => void envoyer(photo), "ticket");
 
   function apresEnregistrement(date: string) {
     setOuverte(false);
@@ -153,22 +148,6 @@ export default function AchatsTva({
 
   return (
     <>
-      {/* **Sans `capture`.** L'attribut forcerait l'appareil photo et retirerait
-          l'accès à la photothèque : un ticket déjà photographié la veille
-          deviendrait inatteignable. Sans lui, le téléphone propose les deux —
-          même arbitrage que la pellicule des chantiers (`ARCHITECTURE.md` §60).
-          Et « Fichiers » pour une facture reçue en PDF (8 décembre 2026). */}
-      <input
-        ref={objectif}
-        type="file"
-        accept={ACCEPT_PHOTOS_OU_PDF}
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) void photographier(f);
-        }}
-      />
       {priseDuTicket.feuille}
 
       {/* **LES DEUX GESTES TOUCHENT LA LIGNE « DÉDUCTIBLE » — c'est la
@@ -197,8 +176,8 @@ export default function AchatsTva({
       <div className="mt-1 flex gap-2.5" data-atlas="gestes-deductible">
         <button
           type="button"
-          onClick={() => objectif.current?.click()}
-          disabled={enCours}
+          onClick={priseDuTicket.ouvrir}
+          disabled={enCours || priseDuTicket.lit}
           className="flex flex-1 flex-col items-center gap-[7px] rounded-full px-2 py-[13px] text-[15px] font-semibold"
           style={{ backgroundColor: colors.carteVertFond, color: colors.carteVertTexte }}
         >
@@ -206,7 +185,7 @@ export default function AchatsTva({
             <path d="M4 8.4V6.2A2.2 2.2 0 0 1 6.2 4h2.2M15.6 4h2.2A2.2 2.2 0 0 1 20 6.2v2.2M20 15.6v2.2a2.2 2.2 0 0 1-2.2 2.2h-2.2M8.4 20H6.2A2.2 2.2 0 0 1 4 17.8v-2.2" strokeLinecap="round" />
             <path d="M4 12h16" strokeLinecap="round" />
           </svg>
-          {enCours && !ouverte ? "Envoi…" : "Scanner un ticket"}
+          {(enCours || priseDuTicket.lit) && !ouverte ? "Envoi…" : "Scanner un ticket"}
         </button>
         <button
           type="button"
