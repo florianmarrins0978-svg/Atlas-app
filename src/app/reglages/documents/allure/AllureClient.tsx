@@ -326,7 +326,7 @@ export default function AllureClient({
         <div data-atlas="photo-logo" className="mx-[22px] mt-2.5 flex flex-wrap items-center gap-3">
           <span
             data-atlas="photo-logo-case"
-            className="grid h-20 w-32 flex-none place-items-center overflow-hidden rounded-[10px] text-[13px]"
+            className="flex h-20 w-32 flex-none items-center justify-center overflow-hidden rounded-[10px] text-[13px]"
             style={{ backgroundColor: colors.cream, color: colors.inkSoft, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
           >
             <Image
@@ -463,7 +463,7 @@ export default function AllureClient({
             <div key={l.id ?? "sien"} className={`flex flex-wrap items-center gap-3 ${rang > 0 ? "mt-3" : ""}`}>
               <span
                 data-atlas="logo-case"
-                className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px] text-[13px]"
+                className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-[10px] text-[13px]"
                 style={{ backgroundColor: colors.cream, color: colors.inkSoft, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
               >
                 <Image
@@ -534,7 +534,7 @@ export default function AllureClient({
           {places?.fond?.visible && (
             <div className="flex flex-wrap items-center gap-3 pb-3">
               <span
-                className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px]"
+                className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-[10px]"
                 style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
               >
                 {imageDuFond && (

@@ -1102,7 +1102,7 @@ export default function PlacerClient({
                   {plusieurs && (
                     <span
                       aria-hidden
-                      className="grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-[8px]"
+                      className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-[8px]"
                       style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
                     >
                       <img alt="" src={`/api/fichiers/${cle}`} className="h-full w-full object-contain" />
@@ -1167,7 +1167,7 @@ export default function PlacerClient({
             <>
               <div className="flex flex-wrap items-center gap-3 py-3" style={rang(false)}>
                 <span
-                  className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px]"
+                  className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-[10px]"
                   style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
                 >
                   {srcDuFond && <img alt="L'image du fond" src={srcDuFond} className="h-full w-full object-contain" />}

@@ -6,8 +6,10 @@ import path from "node:path";
 import { setTimeout as attendre } from "node:timers/promises";
 import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
+import { imagesRognees } from "./_images-entieres";
 import { baseDeLAtelier, prendreUnAtelier } from "./_atelier";
 import { ALLURE_PAR_DEFAUT, CONTRASTE_ACCENT_MINIMAL } from "../src/lib/allure-documents";
+import { HAUTEUR_PAGE, LARGEUR_PAGE } from "../src/lib/places-du-papier";
 import { contraste } from "../src/lib/chartes";
 
 /**
@@ -111,20 +113,24 @@ try {
   const photographier = async (
     conditions: Record<string, unknown>,
     nom: string,
-    couleurs: { fond?: string; accent?: string } = {}
+    couleurs: { fond?: string; accent?: string } = {},
+    // Le logo et le fond de page, tels que le modèle les désigne (§745).
+    designes: Record<string, unknown> = {},
+    photo: Buffer = image
   ) => {
     reponse = JSON.stringify({
       fond: couleurs.fond ?? "#FFFFFF",
       accent: couleurs.accent ?? "#2F3B2F",
       police: { empattements: false, nom: null },
       conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
+      ...designes,
     });
     await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
     // Le seul passage hors du doigt : le sélecteur de fichiers du téléphone.
     const avant = appels;
     const choix = page.waitForEvent("filechooser");
     await page.click('[data-atlas="photo-devis"]');
-    await (await choix).setFiles({ name: "devis.png", mimeType: "image/png", buffer: image });
+    await (await choix).setFiles({ name: "devis.png", mimeType: "image/png", buffer: photo });
     const bloc = page.locator('[data-atlas="photo-repris"]');
     await bloc.waitFor({ timeout: 120_000 });
     await bloc.scrollIntoViewIfNeeded();
@@ -189,6 +195,79 @@ try {
     "l'accent écrit se lit sur son fond",
     `${accentE} sur ${sonFond} : ${accentE ? contraste(accentE, sonFond).toFixed(2) : "rien"}`
   );
+
+  // « PRENDRE CE LOGO » ET « GARDER LE MIEN », au doigt (sa planche du 16
+  // décembre 2026, §745) : une page dont le logo est un vrai dessin en haut à
+  // gauche. Le téléphone le découpe autour du cadre désigné, le montre, et
+  // rien ne remplace le sien sans son geste.
+  const atelierDuDessin = await navigateur.newPage({ viewport: { width: 620, height: 877 } });
+  await atelierDuDessin.setContent(
+    `<body style="margin:0;background:#fff;font:16px sans-serif;color:#444">
+      <svg style="position:absolute;left:45px;top:38px" width="120" height="96">
+        <circle cx="48" cy="48" r="44" fill="#2E6B3A"/><rect x="62" y="20" width="56" height="56" fill="#C8612B"/>
+      </svg>
+      <div style="position:absolute;left:60px;top:330px;width:500px;line-height:2.2">
+        Devis n° 2026-118<br>Taille de la haie, évacuation des déchets verts<br>Total TTC 840,00 €
+      </div></body>`
+  );
+  const devisAuDessin = await atelierDuDessin.screenshot({ type: "png" });
+  await atelierDuDessin.close();
+  const designes = {
+    logo: { etat: "logo", cadre: [70, 43, 270, 155] },
+    fond_de_page: { present: true, cadre: [150, 300, 850, 700], meme_dessin_que_logo: true },
+  };
+  const sesPlaces = (v: unknown) => (v ?? {}) as { tete?: { x: number; t: number; w: number }; fond?: { autre?: boolean } };
+
+  const avantF = await reglages();
+  await photographier({}, "logo-propose", {}, designes, devisAuDessin);
+  const proposition = page.locator('[data-atlas="photo-logo"]');
+  await proposition.waitFor({ timeout: 60_000 });
+  await proposition.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${sortie}-logo-propose.png` });
+  verifier(await page.locator('[data-atlas="photo-logo-case"] img').isVisible(), "le logo découpé se montre, à côté de « Prendre ce logo »");
+  const vues = await imagesRognees(page);
+  verifier(vues.mesurees >= 1 && vues.rognees.length === 0, "il s'y voit entier", `${vues.mesurees} mesurée(s), rognée(s) : ${vues.rognees.join(" ; ")}`);
+  verifier((await reglages()).logo_storage_key === avantF.logo_storage_key, "rien ne change tant qu'il n'a pas touché");
+  await page.click('[data-atlas="photo-logo-prendre"]');
+  await proposition.waitFor({ state: "detached", timeout: 60_000 });
+  const f = (await page.locator('[data-atlas="photo-repris"]').innerText()).replace(/\s+/g, " ").trim();
+  console.log("  l'écran :", f);
+  // « Ce qui s'imprime » le montre aussitôt, sans recharger la page.
+  const montre = await page
+    .waitForFunction(
+      () => {
+        const i = document.querySelector<HTMLImageElement>('[data-atlas="allure-apercu-colle"] img');
+        return i && i.complete && i.naturalWidth > 0 ? i.getAttribute("src") : null;
+      },
+      null,
+      { timeout: 30_000 }
+    )
+    .then((h) => h.jsonValue(), () => null);
+  await page.locator('[data-atlas="allure-apercu-colle"]').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${sortie}-logo-pris.png` });
+  verifier(/Repris : votre logo, sa place, le fond de page/.test(f), "l'écran dit que le logo, sa place et le fond sont repris");
+  const apresF = await reglages();
+  const cleF = apresF.logo_storage_key;
+  verifier(typeof cleF === "string" && cleF !== avantF.logo_storage_key, "son logo est celui de la photo", `${String(avantF.logo_storage_key)} puis ${String(cleF)}`);
+  verifier(typeof cleF === "string" && !!montre?.endsWith(cleF), "l'aperçu montre aussitôt le logo pris", String(montre));
+  verifier(apresF.fond_storage_key === null, "le fond porte le logo, pas une autre image");
+  const tete = sesPlaces(apresF.doc_places).tete;
+  // La place lue sur la page : le dessin commence à 45 px sur 620, en haut.
+  verifier(
+    !!tete && Math.abs(tete.x / LARGEUR_PAGE - 45 / 620) < 0.03 && tete.t / HAUTEUR_PAGE < 0.08,
+    "le logo est posé à la place que la photo montre",
+    JSON.stringify(tete)
+  );
+  verifier(sesPlaces(apresF.doc_places).fond?.autre === false, "le fond de page est le sien, sous le texte");
+
+  await photographier({}, "logo-garde", {}, designes, devisAuDessin);
+  await proposition.waitFor({ timeout: 60_000 });
+  await page.click('[data-atlas="photo-logo-garder"]');
+  await proposition.waitFor({ state: "detached", timeout: 60_000 });
+  const g = (await page.locator('[data-atlas="photo-repris"]').innerText()).replace(/\s+/g, " ").trim();
+  console.log("  l'écran :", g);
+  verifier(/Votre logo reste\./.test(g), "« Garder le mien » le dit");
+  verifier((await reglages()).logo_storage_key === cleF, "et son logo reste le sien");
 
   await navigateur.close();
 } catch (e) {
