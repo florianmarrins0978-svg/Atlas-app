@@ -9,10 +9,9 @@
 //      « Voir le dossier » s'ouvre sans passer par l'arrêt ;
 //   2. chez sa comptable, « Achats et frais » compte et liste ses tickets ;
 //   3. sur la feuille d'un achat, la pastille choisie se remplit en vert, pas
-//      en noir ; A : « Payé en espèces » ; B : « Payé par », les tuiles du
-//      moyen de la facture.
-// Usage (les tuiles d'abord, rendues dans le dossier figé sans banque) :
-//   npx tsx --tsconfig tsconfig.json appli/scripts/dossier-sans-banque/tuiles.tsx <figé sans banque>/7-tuiles.html
+//      en noir ; A : « Payé en espèces » ; B, choisie le 21 décembre :
+//      « Payé par », des boutons au dessin de « Quoi », verts une fois choisis.
+// Usage :
 //   node appli/scripts/dossier-sans-banque/composer.mjs <figé sans banque (figer.mts)> <figé avec banque (../comptable-acces/figer.mts)> <sortie.html>
 import { readFileSync } from "node:fs";
 import { composer } from "../../../scripts/planche-figee/composer.mjs";
@@ -26,7 +25,7 @@ const achatsAuCabinet = lire(`${S}/5-achats.json`);
 const ventesAuCabinet = lire(`${S}/6-ventes.json`);
 const avecBanque = lire(`${B}/1-ecran.json`);
 
-// Une pastille se choisit, une tuile se remplit, une bascule bascule : chaque geste répond.
+// Une pastille se choisit, une bascule bascule : chaque geste répond.
 const GESTES = `
 (() => {
   // Un formulaire figé (« Se déconnecter ») n'envoie rien depuis la planche.
@@ -39,19 +38,6 @@ const GESTES = `
       pastille.parentElement.querySelectorAll("[data-planche-pastille]").forEach((p) => {
         p.setAttribute("style", p === pastille ? pastille.dataset.choisi : pastille.dataset.libre);
         p.setAttribute("aria-pressed", String(p === pastille));
-      });
-      return;
-    }
-    // La tuile touchée se remplit, comme sur la facture (\`TuilesDuMoyen\`).
-    const tuile = ev.target.closest("[data-planche-tuile]");
-    if (tuile) {
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      tuile.parentElement.querySelectorAll("[data-planche-tuile]").forEach((t) => {
-        const pleine = t === tuile;
-        t.setAttribute("style", pleine ? t.dataset.pleine : t.dataset.libre);
-        t.setAttribute("aria-pressed", String(pleine));
-        t.classList.toggle("atlas-plein", pleine);
-        t.firstElementChild.style.color = pleine ? "var(--atlas-card, #faf9f5)" : "var(--atlas-or, #B98B47)";
       });
       return;
     }
@@ -102,8 +88,7 @@ await composer({
     { nom: "modele", corps: avecBanque },
   ],
   scriptEnPlus: GESTES,
-  donnees: { tuiles: readFileSync(`${S}/7-tuiles.html`, "utf8") },
-  retouches: (etat, d) => {
+  retouches: (etat) => {
     const MATERIEL = "var(--atlas-catMateriel, #b9732a)";
     const CARBURANT = "var(--atlas-catCarburant, #3d6e9e)";
     const SORTIES = "\u2212325,55\u00a0€";
@@ -214,7 +199,7 @@ await composer({
       for (const b of p) {
         b.setAttribute("data-planche-pastille", "");
         b.dataset.libre = b.getAttribute("style") ?? "";
-        // Le plein des tuiles du moyen, pas le noir de l'encre (sa demande du
+        // Le vert plein de l'appli, pas le noir de l'encre (sa demande du
         // 21 décembre : « je veux pas que quand on clique, ça se sélectionne en noir »).
         b.dataset.choisi = "background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5);border:1px solid var(--atlas-plein, #7d9a6d)";
       }
@@ -256,22 +241,29 @@ await composer({
     interrupteur.setAttribute("aria-label", "Payé en espèces");
     interrupteur.setAttribute("data-planche-bascule", "");
     rangDe(a, "Total payé").after(especes);
-    // B : « Payé par », les quatre tuiles qu'il a choisies le 19 décembre pour
-    // la facture (`TuilesDuMoyen`, rendues par `tuiles.tsx`) : le même choix,
-    // le même dessin.
+    // B, son choix du 21 décembre : « Payé par », quatre boutons au dessin de
+    // « Quoi », verts une fois choisis (« je veux les bouton en vert pas les
+    // tuiles »). Les moyens dans l'ordre de la facture (`MOYENS_PROPOSES`).
     const b = etat("feuille-b");
     const rangQuoi = b.querySelector('[data-atlas="nature-achat"]').parentElement;
     const payePar = rangQuoi.cloneNode(true);
     payePar.firstElementChild.textContent = "Payé par";
-    const accueil = document.createElement("div");
-    accueil.innerHTML = d.tuiles;
-    const tuiles = accueil.firstElementChild;
-    for (const t of tuiles.querySelectorAll('[data-atlas="tuile-moyen"]')) {
-      t.setAttribute("data-planche-tuile", "");
-      t.dataset.libre = t.getAttribute("style") ?? "";
-      t.dataset.pleine = "background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)";
+    const pastilles = payePar.querySelector('[data-atlas="nature-achat"]');
+    pastilles.removeAttribute("data-atlas");
+    // Deux par deux, à largeur égale : à 390 px, quatre boutons ne tiennent pas
+    // sur une ligne, et « Carte » tombait seule sur la seconde.
+    pastilles.className = "grid grid-cols-2 gap-1.5";
+    const modelePastille = pastilles.firstElementChild;
+    pastilles.innerHTML = "";
+    for (const mot of ["Chèque", "Virement", "Espèces", "Carte"]) {
+      const p = modelePastille.cloneNode(true);
+      p.classList.add("w-full", "text-center");
+      p.textContent = mot;
+      p.removeAttribute("data-nature");
+      p.setAttribute("aria-pressed", "false");
+      pastilles.append(p);
     }
-    payePar.querySelector('[data-atlas="nature-achat"]').replaceWith(tuiles);
+    enPastilles(pastilles);
     rangDe(b, "Total payé").after(payePar);
 
     // Une bascule s'allume sur le fond plein de l'appli (`FeuilleAchat.tsx`).
@@ -280,7 +272,7 @@ await composer({
       x.dataset.oui = `${x.dataset.non};background-color:var(--atlas-plein, #7d9a6d)`;
     }
     // Un lien à plusieurs lignes dit son premier mot, pas leur collage.
-    for (const el of document.querySelectorAll("[data-planche] a:not([data-dit]):not([data-va]), [data-planche] button:not([data-dit]):not([data-va]):not([data-planche-pastille]):not([data-planche-tuile]):not([data-planche-bascule])")) {
+    for (const el of document.querySelectorAll("[data-planche] a:not([data-dit]):not([data-va]), [data-planche] button:not([data-dit]):not([data-va]):not([data-planche-pastille]):not([data-planche-bascule])")) {
       const t = textes(el);
       if (t.length > 1) el.setAttribute("data-dit", `Dans l’appli : ouvre « ${t[0].nodeValue.trim()} ».`);
     }
