@@ -60,7 +60,7 @@
 <h1 id="le-scan-automatique-codé-21-décembre-2026">Le scan automatique, codé (21 décembre 2026)</h1>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Codé, éprouvé ici. Pas sur <code>main</code> : la batterie est exigée, et ta réponse du 21 décembre est « pas de batterie ».</strong> Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (<code>npm run niveau</code>). La batterie entière est donc exigée avant la poussée (<code>CLAUDE.md</code> §5).</p>
+<p><strong>Codé, éprouvé ici, tous les défauts trouvés corrigés. Ta règle du 21 décembre : tout le lot corrigé, puis la batterie, puis <code>main</code>.</strong> Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (<code>npm run niveau</code>). La batterie entière est donc exigée avant la poussée (<code>CLAUDE.md</code> §5).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -80,6 +80,16 @@
 <td>Une photo floue ne part jamais seule</td>
 <td>fait, joué</td>
 <td><code>priseJetee</code>, <code>test-scan-automatique-e2e</code> (2), <code>test-viseur-du-ticket</code></td>
+</tr>
+<tr>
+<td>Appuyer sur le déclencheur pendant un essai automatique : la pression n'est plus perdue</td>
+<td>trouvé après la revue, corrigé, joué rouge puis vert</td>
+<td>le cas « ticket flou » rougissait deux fois sur trois dans la suite entière, au hasard des cadences : le viseur occupé ignorait la main. La règle <code>priseGardee</code> (<code>src/lib/viseur-du-ticket.ts</code>) : la prise en cours devient celle de la main (<code>ViseurDuTicket.tsx</code>, <code>aLaMain</code>). <code>test-viseur-du-ticket</code> (7) ; <code>test-scan-automatique-e2e</code> (2) appuie exprès pendant un essai</td>
+</tr>
+<tr>
+<td>Une lecture de photo qui lève ne fige rien</td>
+<td>fait, joué</td>
+<td>le bouton se libère (<code>finally</code> de <code>lire</code>, <code>PriseDuTicket.tsx</code>), le viseur reprend sa recherche, l'erreur n'est pas avalée : <code>test-scan-automatique-e2e</code> (3)</td>
 </tr>
 <tr>
 <td>Sûr de lui, le téléphone ouvre quand même « Le ticket gardé » : on valide et ça part</td>
@@ -282,10 +292,17 @@
 <td>l'assistant (<code>test-mode-emploi</code> les prouve contre leurs fichiers)</td>
 <td><code>npx tsx scripts/test-mode-emploi.ts</code> : vert</td>
 </tr>
+<tr>
+<td>La pression de la main pendant un essai automatique (<code>priseGardee</code>, <code>aLaMain</code>)</td>
+<td><code>grep -rn "occupe) return|if (occupe" src/components</code> : 2, toutes deux dans le viseur : la recherche, qui doit se taire pendant une prise (<code>ViseurDuTicket.tsx:105</code>), et le déclic, corrigé (<code>:159</code>)</td>
+<td><code>grep -rln "ViseurDuTicket|priseGardee" src scripts appli/scripts</code> : 5, le viseur, sa règle, la prise, <code>test-viseur-du-ticket</code>, <code>test-aucune-couleur-en-clair</code> (qui lit le fichier) ; et par la prise, la planche (<code>planche.tsx</code>, recomposée) et <code>test-scan-automatique-e2e</code></td>
+<td><code>test-viseur-du-ticket</code> 7 sur 7, <code>test-scan-automatique-e2e</code> 6 sur 6 deux fois, <code>jouer.mts</code> « Tout répond », <code>test-aucune-couleur-en-clair</code> vert</td>
+</tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
+<li>La décision « une prise automatique ne rend que du sûr », écrite dans l'écran (<code>automatique &amp;&amp; photo.e !== "sure"</code>, <code>ViseurDuTicket.tsx</code>) : elle est la règle <code>priseGardee</code> de <code>src/lib/viseur-du-ticket.ts</code>, où la main gagne aussi la prise déjà en cours.</li>
 <li>L'aiguillage d'une photo enfermé dans <code>prendre</code> (<code>PriseDuTicket.tsx</code>), et sa promesse résolue à la main (<code>resoudre</code>) : il est <code>aiguillerLaPhoto</code>, une fois, pour la photo choisie et pour le viseur.</li>
 <li>L'envoi silencieux d'une photo sûre (le <code>return</code> direct de <code>prendre</code>), par sa décision du 21 décembre.</li>
 <li>Les deux champs de fichier cachés et leur <code>ref</code> <code>objectif</code>, dans Ma TVA et dans la carte du Check up : la prise les tient seule.</li>
@@ -358,7 +375,7 @@
 <tr>
 <td><code>grep -n "voir" docs/lot-scan-automatique-code.md</code> ; <code>git grep -n "CarteARegarder" -- src | grep import</code></td>
 <td>9. aucun écran atteint dit regardé, et le relevé <code>[periode]</code> non nommé</td>
-<td>vrai : <code>/termines/comptable</code> ouvert sur le serveur de développement, la carte puis le choix ; le relevé nommé dans les inventaires. Pas regardés : <code>/termines/comptable/dossiers</code> et <code>[periode]</code> (la même carte)</td>
+<td>vrai : <code>/termines/comptable</code> ouvert sur le serveur de développement, la carte puis le choix ; le relevé nommé dans les inventaires. Puis regardés aussi : <code>/termines/comptable/2026-12</code> (la ligne « CB SANS PIECE E2E », « Photographier le ticket », le choix) et <code>/termines/comptable/dossiers</code> (la ligne refusée « CB LA POSTE RETOUR », le même choix)</td>
 </tr>
 <tr>
 <td><code>grep -ln "scan-automatique\"" scripts/*-e2e.ts</code></td>
@@ -403,7 +420,7 @@
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
 <td>que les trois contrôles rougissent vraiment ; les gardes des doublons ; <code>colors.or</code> sur une photo dans les sept chartes ; refus ou absence de caméra sous Chromium sans écran ; une exception d'<code>aiguillerLaPhoto</code> ; son iPhone</td>
-<td>joués : <code>test-mode-emploi</code>, <code>test-photos-acceptees</code>, <code>test-document-a-lire</code>, <code>test-pas-de-doublon</code> verts (pas rejoués rouges avant correction). Refus et absence séparés par <code>jouer.mts</code> : sans appareil, <code>NotFoundError</code> (l'exemple dans la planche), appareil sans permission, le refus ; la suite navigateur dit « refusée ou absente ». Une exception : tenue par deux <code>finally</code>, pas jouée. Pas vérifiés : les sept chartes sur une photo, son iPhone</td>
+<td>joués rouges : <code>test-mode-emploi</code> (« Scan automatique » renommé exprès), <code>test-photos-acceptees</code> (<code>accept="image/*"</code> exprès), <code>test-document-a-lire</code> (ligne 3) ; fichiers rendus (<code>cmp</code>). Refus et absence séparés par <code>jouer.mts</code> : sans appareil, <code>NotFoundError</code>, appareil sans permission, le refus. L'exception : jouée (<code>test-scan-automatique-e2e</code> (3)), rouge sur trois défauts posés exprès (le bouton laissé sur « Envoi… », l'erreur avalée, le viseur qui ne reprend pas). Les chartes : <code>or</code> ne bouge pas d'une charte à l'autre (<code>chartes.ts:57</code>, <code>:330</code>) ; le viseur photographié dans les huit proposées (<code>button[data-charte]</code> de <code>/reglages/apparence</code> : 8), contour et anneau identiques et visibles. Pas vérifié : son iPhone</td>
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
@@ -458,11 +475,39 @@
 </tr>
 <tr>
 <td>écrans regardés</td>
-<td>Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. La carte d'un virement reçu : « Une facture faite hors de Cause », puis « La facture gardée » et ses coins. Pas regardés : la charte Nuit, <code>/termines/comptable/dossiers</code></td>
+<td>Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. La carte d'un virement reçu : « Une facture faite hors de Cause », puis « La facture gardée » et ses coins. Puis le relevé d'un mois et Mes dossiers, et le viseur dans les huit chartes, Nuit et Sylve comprises</td>
+</tr>
+<tr>
+<td>après la pression perdue : <code>npx tsx scripts/test-viseur-du-ticket.ts</code></td>
+<td>7 sur 7</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-scan-automatique-e2e.ts</code>, le viseur d'avant la correction</td>
+<td>rouge : le cas 2 attend « Photo floue » trente secondes ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>le même, corrigé</td>
+<td>6 sur 6, deux fois</td>
+</tr>
+<tr>
+<td>le cas 3 (une lecture qui lève), trois défauts posés exprès un à un</td>
+<td>rouge à chaque fois, au bon endroit ; fichiers rendus (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la planche recomposée (<code>figer.mjs</code>, <code>composer.mjs</code>) sur le viseur corrigé, puis <code>jouer.mts</code></td>
+<td>« Tout répond » ; la règle <code>priseGardee</code> est dans le script de la planche</td>
+</tr>
+<tr>
+<td>le viseur dans les huit chartes proposées</td>
+<td>regardé : contour et anneau dorés, identiques</td>
+</tr>
+<tr>
+<td>gardes après la correction : <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucune-couleur-en-clair</code>, <code>test-aucun-tiret</code>, <code>test-aucune-fleche</code>, <code>test-nom-cause</code>, <code>test-scripts-entree-non-importes</code>, <code>garde-doublons.mjs</code>, <code>garde-tirets.mjs</code>, <code>npx tsc --noEmit</code></td>
+<td>tous verts</td>
 </tr>
 <tr>
 <td><code>npm run verifier:avant-livraison</code> (niveau 3)</td>
-<td><strong>pas jouée</strong> : attend son « oui »</td>
+<td>à jouer : la batterie commune avec <code>docs/lot-pages-reprise.md</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
@@ -478,8 +523,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Le « oui » à la batterie (niveau 3) : rien ne part sur <code>main</code> sans elle. Sa réponse du 21 décembre : <em>« pas de batterie »</em> ; le lot reste sur <code>claude/laughing-meitner-39qndw</code></td>
-<td>lui</td>
+<td>~~Le « oui » à la batterie (niveau 3)~~</td>
+<td>donné le 21 décembre : <em>« on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main »</em></td>
 </tr>
 <tr>
 <td>L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil</td>

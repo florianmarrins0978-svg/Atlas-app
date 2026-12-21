@@ -2,7 +2,7 @@
 
 ## Le verdict
 
-**Codé, éprouvé ici. Pas sur `main` : la batterie est exigée, et ta réponse du 21 décembre est « pas de batterie ».**
+**Codé, éprouvé ici, tous les défauts trouvés corrigés. Ta règle du 21 décembre : tout le lot corrigé, puis la batterie, puis `main`.**
 Le lot est de niveau 3, parce qu'il touche l'écran Ma TVA (`npm run niveau`). La
 batterie entière est donc exigée avant la poussée (`CLAUDE.md` §5).
 
@@ -11,6 +11,8 @@ batterie entière est donc exigée avant la poussée (`CLAUDE.md` §5).
 | « Scanner un ticket » propose « Scan automatique » ou « Photo ou fichier » | fait, joué | `PriseDuTicket.tsx` (la feuille `feuille-choix-du-scan`), `test-coins-du-ticket-e2e`, `test-scan-automatique-e2e` |
 | Le viseur trouve le ticket et se déclenche seul | fait, joué avec une fausse caméra | `ViseurDuTicket.tsx`, `src/lib/viseur-du-ticket.ts`, `test-scan-automatique-e2e` (1) |
 | Une photo floue ne part jamais seule | fait, joué | `priseJetee`, `test-scan-automatique-e2e` (2), `test-viseur-du-ticket` |
+| Appuyer sur le déclencheur pendant un essai automatique : la pression n'est plus perdue | trouvé après la revue, corrigé, joué rouge puis vert | le cas « ticket flou » rougissait deux fois sur trois dans la suite entière, au hasard des cadences : le viseur occupé ignorait la main. La règle `priseGardee` (`src/lib/viseur-du-ticket.ts`) : la prise en cours devient celle de la main (`ViseurDuTicket.tsx`, `aLaMain`). `test-viseur-du-ticket` (7) ; `test-scan-automatique-e2e` (2) appuie exprès pendant un essai |
+| Une lecture de photo qui lève ne fige rien | fait, joué | le bouton se libère (`finally` de `lire`, `PriseDuTicket.tsx`), le viseur reprend sa recherche, l'erreur n'est pas avalée : `test-scan-automatique-e2e` (3) |
 | Sûr de lui, le téléphone ouvre quand même « Le ticket gardé » : on valide et ça part | fait, joué | `montrer` dans `PriseDuTicket.tsx` ; `test-coins-du-ticket-e2e` (3), `test-photo-du-check-up-e2e` |
 | « Si le scan l'a pris correctement il ne doit pas se dégrader » | tenu, et mesuré | le ticket montré est celui qu'il a trouvé, redressé à pleine finesse ; les coins ne s'ouvrent que sur « Reprendre les coins ». Les suites mesurent les proportions du ticket montré et du ticket rangé (2,37, celles du ticket seul) |
 | Caméra refusée ou absente | fait, joué | le viseur le dit et propose « Photo ou fichier » ; `test-scan-automatique-e2e` (3) |
@@ -80,9 +82,14 @@ ne veux pas de rustine, pas de doublon et vérification en base réel à la fin 
 | La facture faite hors de Cause passe par la prise (`usePriseDuTicket(deposer, "facture")`, `choisir`) ; son champ et sa `ref` partent de la carte | `grep -rn "\.current?.click()" src/app/termines` : 2, le bilan du comptable (`MesDossiers.tsx:260` et `:264`, « Photographier les pages », « Choisir le PDF reçu ») ; laissé hors de la prise : plusieurs pages à la fois, que la prise ne sait pas prendre, et hors de ta demande | la carte (`Releve.tsx:193`, `MesDossiers.tsx:443`, `DossierEnCours.tsx:288`) ; `test-prix-negatif-partout-e2e` (deux cas) ; la fiche `comptable-entree-client`, dont le geste ne change pas | `npm run test:e2e -- --seulement "test-scan-automatique,test-coins-du-ticket,test-photo-du-check-up,test-achat-hors-periode,test-prix-negatif-partout,test-pour-mon-comptable"` : 6 sur 6, 56 contrôles ; `test-mode-emploi` vert |
 | L'avis sur la photo devient une valeur (`"floue"`, `"loin"`) ; la feuille en fait les mots du papier | `grep -rn "startsWith(\"Photo floue\")\|Le ticket est petit dans la photo" src scripts` : 0 | `grep -rln "avisSurLaPhoto\|AvisSurLaPhoto" src scripts appli/scripts` : 5 | `npx tsx scripts/test-redresser-ticket.ts` : 10 sur 10 ; `test-coins-du-ticket-e2e` (le flou) et `test-scan-automatique-e2e` (2, « Photo floue ») verts ; les phrases du ticket restent mot pour mot |
 | Trois fiches de l'assistant | `grep -rn "prenez la photo ou choisissez-la" src/lib/fiches-mode-emploi` : 1, la photo d'un chantier (`planning.ts:587`), sans lien avec le ticket | l'assistant (`test-mode-emploi` les prouve contre leurs fichiers) | `npx tsx scripts/test-mode-emploi.ts` : vert |
+| La pression de la main pendant un essai automatique (`priseGardee`, `aLaMain`) | `grep -rn "occupe) return\|if (occupe" src/components` : 2, toutes deux dans le viseur : la recherche, qui doit se taire pendant une prise (`ViseurDuTicket.tsx:105`), et le déclic, corrigé (`:159`) | `grep -rln "ViseurDuTicket\|priseGardee" src scripts appli/scripts` : 5, le viseur, sa règle, la prise, `test-viseur-du-ticket`, `test-aucune-couleur-en-clair` (qui lit le fichier) ; et par la prise, la planche (`planche.tsx`, recomposée) et `test-scan-automatique-e2e` | `test-viseur-du-ticket` 7 sur 7, `test-scan-automatique-e2e` 6 sur 6 deux fois, `jouer.mts` « Tout répond », `test-aucune-couleur-en-clair` vert |
 
 ## Ce que la correction a supprimé
 
+- La décision « une prise automatique ne rend que du sûr », écrite dans
+  l'écran (`automatique && photo.e !== "sure"`, `ViseurDuTicket.tsx`) : elle
+  est la règle `priseGardee` de `src/lib/viseur-du-ticket.ts`, où la main
+  gagne aussi la prise déjà en cours.
 - L'aiguillage d'une photo enfermé dans `prendre` (`PriseDuTicket.tsx`), et sa
   promesse résolue à la main (`resoudre`) : il est `aiguillerLaPhoto`, une fois,
   pour la photo choisie et pour le viseur.
@@ -147,7 +154,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 | `grep -n "Math.hypot" src/lib/redresser-ticket.ts` | 6. l'enveloppe calcule encore l'écart à la main, à côté de `ecartEntre` | vrai : `redresser-ticket.ts:277` emploie `ecartEntre` ; `test-redresser-ticket` 10 sur 10 |
 | `grep -n "colors.or" src/components/atlas/ViseurDuTicket.tsx` | 7. la mémoire dit « sur l'image, `surPhoto` », le contour et l'anneau prennent `colors.or` | vrai : le code reste (les coins posés au doigt prennent déjà `colors.or` sur la photo, `PriseDuTicket.tsx:353`) ; la mémoire corrigée (`ARCHITECTURE.md` §744, `test-aucune-couleur-en-clair.ts:73`), avec ce qui n'est pas mesuré |
 | `git status --short \| wc -l` (21) | 8. « 22 fichiers » quand la commande en rend 21 | vrai : `git status --short \| wc -l` rejoué à la fin du lot, page comprise : 35 |
-| `grep -n "voir" docs/lot-scan-automatique-code.md` ; `git grep -n "CarteARegarder" -- src \| grep import` | 9. aucun écran atteint dit regardé, et le relevé `[periode]` non nommé | vrai : `/termines/comptable` ouvert sur le serveur de développement, la carte puis le choix ; le relevé nommé dans les inventaires. Pas regardés : `/termines/comptable/dossiers` et `[periode]` (la même carte) |
+| `grep -n "voir" docs/lot-scan-automatique-code.md` ; `git grep -n "CarteARegarder" -- src \| grep import` | 9. aucun écran atteint dit regardé, et le relevé `[periode]` non nommé | vrai : `/termines/comptable` ouvert sur le serveur de développement, la carte puis le choix ; le relevé nommé dans les inventaires. Puis regardés aussi : `/termines/comptable/2026-12` (la ligne « CB SANS PIECE E2E », « Photographier le ticket », le choix) et `/termines/comptable/dossiers` (la ligne refusée « CB LA POSTE RETOUR », le même choix) |
 | `grep -ln "scan-automatique\"" scripts/*-e2e.ts` | 10. le scan lancé depuis la carte n'est joué nulle part | vrai : `test-scan-automatique-e2e.ts:170`, le scan depuis une ligne du relevé jusqu'à la ligne justifiée et son ticket nettoyé ; vert |
 | les exports de `nettoyer-photo.ts` | 11. `lirePhotoDuTicket` exporté sans plus aucun emploi dehors | vrai : n'est plus exporté (`nettoyer-photo.ts:60`) ; `tsc` 0 |
 | `git grep -n "photoRedresseeOuEntiere" -- src` | 12. la facture faite hors de Cause part encore sans rien montrer quand le téléphone est sûr | posée à lui, puis faite sur son « 1 oui » : la facture passe par la prise, « La facture gardée » (`CarteARegarder.tsx`, `MOTS` de `PriseDuTicket.tsx`) ; `test-scan-automatique-e2e` (5) vert, et rouge quand la feuille de la facture dit « Le ticket gardé » (essai fait, fichier rendu, `cmp`) |
@@ -156,7 +163,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 | `grep -n "scan automatique" PROJECT_STATE.md` | 15. pas d'entrée pour ce lot, et la ligne du 29 novembre ignore le viseur | vrai : entrée en tête (`PROJECT_STATE.md:3`) ; la ligne du 29 dit « Revu le 21 décembre 2026 (§744) » |
 | les pansements (`setTimeout`) dans `ViseurDuTicket.tsx:99-123` | 16. une attente par minuterie de la vidéo et de la fin de la prise | vrai : supprimée ; `loadeddata` (`:108`), et la prise relance la recherche (`:184`) ; une prise qui lève ne bloque plus rien (`finally`, `:178` ; et `PriseDuTicket.tsx:79`). Rejoué : `test-scan-automatique-e2e` 4 sur 4 |
 | `grep -n "rmSync\|unlink" scripts/test-scan-automatique-e2e.ts` | 17. les films de la fausse caméra restent dans `/tmp` | vrai : `mkdtempSync` puis `rmSync` dans un `finally` (`:92-96`) ; `ls /tmp \| grep -c scan-automatique-` : 0 après la suite |
-| ce qu'elle n'a pas pu vérifier | que les trois contrôles rougissent vraiment ; les gardes des doublons ; `colors.or` sur une photo dans les sept chartes ; refus ou absence de caméra sous Chromium sans écran ; une exception d'`aiguillerLaPhoto` ; son iPhone | joués : `test-mode-emploi`, `test-photos-acceptees`, `test-document-a-lire`, `test-pas-de-doublon` verts (pas rejoués rouges avant correction). Refus et absence séparés par `jouer.mts` : sans appareil, `NotFoundError` (l'exemple dans la planche), appareil sans permission, le refus ; la suite navigateur dit « refusée ou absente ». Une exception : tenue par deux `finally`, pas jouée. Pas vérifiés : les sept chartes sur une photo, son iPhone |
+| ce qu'elle n'a pas pu vérifier | que les trois contrôles rougissent vraiment ; les gardes des doublons ; `colors.or` sur une photo dans les sept chartes ; refus ou absence de caméra sous Chromium sans écran ; une exception d'`aiguillerLaPhoto` ; son iPhone | joués rouges : `test-mode-emploi` (« Scan automatique » renommé exprès), `test-photos-acceptees` (`accept="image/*"` exprès), `test-document-a-lire` (ligne 3) ; fichiers rendus (`cmp`). Refus et absence séparés par `jouer.mts` : sans appareil, `NotFoundError`, appareil sans permission, le refus. L'exception : jouée (`test-scan-automatique-e2e` (3)), rouge sur trois défauts posés exprès (le bouton laissé sur « Envoi… », l'erreur avalée, le viseur qui ne reprend pas). Les chartes : `or` ne bouge pas d'une charte à l'autre (`chartes.ts:57`, `:330`) ; le viseur photographié dans les huit proposées (`button[data-charte]` de `/reglages/apparence` : 8), contour et anneau identiques et visibles. Pas vérifié : son iPhone |
 
 ## Les contrôles
 
@@ -173,8 +180,15 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 | le même, la feuille de la facture qui dit « Le ticket gardé » | rouge : « la feuille ne dit pas « La facture gardée » » ; fichier rendu à l'identique (`cmp`) |
 | après la facture : les 13 suites sans navigateur du ticket et les 16 gardes ci-dessus, `garde-doublons.mjs`, `garde-tirets.mjs`, `test-aucun-tiret` | 29 sur 29 ; les trois autres, verts |
 | `npx tsx appli/scripts/ticket-scan-automatique/jouer.mts` | 23 sur 23, deux fois ; rouge sans l'exemple filmé ; 23 sur 23 encore, la planche recomposée sur la prise de la facture |
-| écrans regardés | Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. La carte d'un virement reçu : « Une facture faite hors de Cause », puis « La facture gardée » et ses coins. Pas regardés : la charte Nuit, `/termines/comptable/dossiers` |
-| `npm run verifier:avant-livraison` (niveau 3) | **pas jouée** : attend son « oui » |
+| écrans regardés | Ma TVA : le choix, le viseur (contour doré, anneau, « Ne bougez plus »), le ticket gardé, les coins ; le Check up : la carte, puis le choix ; la planche sur trois appareils. La carte d'un virement reçu : « Une facture faite hors de Cause », puis « La facture gardée » et ses coins. Puis le relevé d'un mois et Mes dossiers, et le viseur dans les huit chartes, Nuit et Sylve comprises |
+| après la pression perdue : `npx tsx scripts/test-viseur-du-ticket.ts` | 7 sur 7 |
+| `npx tsx scripts/test-scan-automatique-e2e.ts`, le viseur d'avant la correction | rouge : le cas 2 attend « Photo floue » trente secondes ; fichier rendu (`cmp`) |
+| le même, corrigé | 6 sur 6, deux fois |
+| le cas 3 (une lecture qui lève), trois défauts posés exprès un à un | rouge à chaque fois, au bon endroit ; fichiers rendus (`cmp`) |
+| la planche recomposée (`figer.mjs`, `composer.mjs`) sur le viseur corrigé, puis `jouer.mts` | « Tout répond » ; la règle `priseGardee` est dans le script de la planche |
+| le viseur dans les huit chartes proposées | regardé : contour et anneau dorés, identiques |
+| gardes après la correction : `test-pas-de-pansement`, `test-pas-de-doublon`, `test-pas-de-code-mort`, `test-couches`, `test-aucune-couleur-en-clair`, `test-aucun-tiret`, `test-aucune-fleche`, `test-nom-cause`, `test-scripts-entree-non-importes`, `garde-doublons.mjs`, `garde-tirets.mjs`, `npx tsc --noEmit` | tous verts |
+| `npm run verifier:avant-livraison` (niveau 3) | à jouer : la batterie commune avec `docs/lot-pages-reprise.md` |
 
 ## La mesure
 
@@ -185,7 +199,7 @@ Dix-sept trouvailles, toutes relues dans le code : quinze corrigées, une
 
 | Quoi | Qui |
 |---|---|
-| Le « oui » à la batterie (niveau 3) : rien ne part sur `main` sans elle. Sa réponse du 21 décembre : *« pas de batterie »* ; le lot reste sur `claude/laughing-meitner-39qndw` | lui |
+| ~~Le « oui » à la batterie (niveau 3)~~ | donné le 21 décembre : *« on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main »* |
 | L'essayer sur son iPhone, depuis l'icône de l'écran d'accueil | lui, une fois livré |
 | ~~La vérification en ligne de `pages.yml` (une page au hasard qui répond 503)~~ | tranché le 21 décembre (« 2 ok ») : corrigé dans un lot à part, `docs/lot-pages-reprise.md` |
 | ~~La facture faite hors de Cause, jointe à un virement : la montrer aussi quand le téléphone est sûr ?~~ | tranché par lui le 21 décembre (« 1 oui ») : fait |

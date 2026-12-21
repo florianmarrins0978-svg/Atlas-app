@@ -79,6 +79,19 @@ export function jugerUneImage(
   };
 }
 
+/** Ce que la lecture a fait de la prise (`aiguillerLaPhoto`). */
+export type PriseLue = "sure" | "floue" | "doute" | "telle-quelle";
+
+/**
+ * Une prise rendue à l'écran, ou jetée. Seule une prise sûre part seule ; une
+ * prise voulue à la main est toujours montrée, floue ou douteuse, même quand la
+ * main a appuyé pendant un essai automatique déjà en cours : la pression n'est
+ * pas perdue, la prise en cours devient la sienne.
+ */
+export function priseGardee(prise: PriseLue, aLaMain: boolean): boolean {
+  return aLaMain || prise === "sure";
+}
+
 /**
  * Une prise automatique que le téléphone n'a pas gardée : floue, ou dont il
  * doute en pleine finesse. Elle n'est jamais montrée ; le viseur recommence à

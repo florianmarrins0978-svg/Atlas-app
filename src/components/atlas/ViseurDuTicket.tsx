@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { colors, surPhoto, surPlein, voile } from "@/lib/design-tokens";
 import { DETECTION, trouverLeTicket, type Point } from "@/lib/redresser-ticket";
-import { SUIVI_VIERGE, jugerUneImage, priseJetee, type IndiceDuViseur } from "@/lib/viseur-du-ticket";
+import { SUIVI_VIERGE, jugerUneImage, priseGardee, priseJetee, type IndiceDuViseur } from "@/lib/viseur-du-ticket";
 import { aiguillerLaPhoto, type PhotoAiguillee } from "./nettoyer-photo";
 
 /**
@@ -61,6 +61,8 @@ export default function ViseurDuTicket({
     let peinture = 0;
     let suivi = SUIVI_VIERGE;
     let occupe = false;
+    /** La main a voulu la prise en cours : appuyer pendant un essai automatique en compte. */
+    let aLaMain = false;
     /** Les coins trouvés, en pixels de la caméra ; ceux qu'on montre glissent vers eux. */
     let cibles: Point[] | null = null;
     let montres: Point[] | null = null;
@@ -154,8 +156,13 @@ export default function ViseurDuTicket({
     }
 
     async function prendre(automatique: boolean) {
-      if (occupe || !v || !v.videoWidth) return;
+      if (occupe) {
+        if (!automatique) aLaMain = true;
+        return;
+      }
+      if (!v || !v.videoWidth) return;
       occupe = true;
+      aLaMain = !automatique;
       let rendue = false;
       try {
         // L'image entière de la caméra : la lecture de la photo la borne elle-même.
@@ -169,7 +176,7 @@ export default function ViseurDuTicket({
         const image = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.92));
         const photo = image ? await aiguillerLaPhoto(new File([image], "ticket.jpg", { type: "image/jpeg" })) : null;
         if (fini) return;
-        if (!photo || (automatique && photo.e !== "sure")) {
+        if (!photo || !priseGardee(photo.e, aLaMain)) {
           suivi = priseJetee(suivi, photo?.e === "floue", performance.now());
           return;
         }

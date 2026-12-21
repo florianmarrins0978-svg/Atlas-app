@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { LARGEUR_MIN, largeurSurSesCoins, type Coins } from "../src/lib/redresser-ticket";
-import { SUIVI_VIERGE, TENIR_MS, jugerUneImage, priseJetee, type SuiviDuTicket } from "../src/lib/viseur-du-ticket";
+import { SUIVI_VIERGE, TENIR_MS, jugerUneImage, priseGardee, priseJetee, type SuiviDuTicket } from "../src/lib/viseur-du-ticket";
 
 // LE SCAN AUTOMATIQUE : quand le viseur se déclenche seul (sa planche du 21
 // décembre 2026, `appli/soignee/ticket-scan-automatique.html`). Des coins
@@ -110,6 +110,14 @@ test("une prise automatique floue jetée : le compte repart, et il dit « Plus d
   assert.equal(jugerUneImage(juste.suivi, sur(GRAND), IMAGE, ECHELLE, t + 2200).indice, "Ne bougez plus");
   // Jetée parce qu'il doutait en pleine finesse : il ne parle pas de lumière.
   assert.equal(jugerUneImage(priseJetee(tenu.suivi, false, t), sur(GRAND), IMAGE, ECHELLE, t + 120).indice, "Ne bougez plus");
+});
+
+test("seule une prise sûre part seule ; voulue à la main, même pendant un essai automatique, elle est toujours montrée", () => {
+  assert.equal(priseGardee("sure", false), true);
+  for (const prise of ["floue", "doute", "telle-quelle"] as const) {
+    assert.equal(priseGardee(prise, false), false, `une prise ${prise} part seule`);
+    assert.equal(priseGardee(prise, true), true, `une prise ${prise} voulue à la main est jetée`);
+  }
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

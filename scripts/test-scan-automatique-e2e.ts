@@ -140,16 +140,34 @@ async function jouer(navigateurs: Browser[], films: string) {
     assert.ok(Math.abs(rapport - HAUTEUR_TICKET / LARGEUR_TICKET) < 0.15, `rapport ${rapport.toFixed(2)} : le ticket rangé n'est pas le ticket seul`);
   });
 
-  await test("contre-épreuve, ticket flou : rien ne part seul, « Plus de lumière », et la main mène à « Photo floue »", async () => {
+  await test("contre-épreuve, ticket flou : rien ne part seul, « Plus de lumière », et la main, même pendant un essai automatique, mène à « Photo floue »", async () => {
     const b = await navigateur(await filmDuTicket(films, "ticket-flou", 8));
     navigateurs.push(b);
     const page = await maTva(b);
+    // Chaque essai automatique dure une seconde et demie de plus : la main peut
+    // appuyer pendant l'un d'eux à coup sûr. Une pression perdue là laissait le
+    // viseur sans réponse (vu le 21 décembre 2026, au hasard des cadences).
+    await page.evaluate(() => {
+      const enBlob = HTMLCanvasElement.prototype.toBlob;
+      const w = window as unknown as { prisesEnCours: number };
+      w.prisesEnCours = 0;
+      HTMLCanvasElement.prototype.toBlob = function (this: HTMLCanvasElement, rappel: BlobCallback, type?: string, qualite?: number) {
+        // La recherche du viseur lit une image de 640 au plus : seule la photo prise dépasse.
+        if (Math.max(this.width, this.height) <= 700) return enBlob.call(this, rappel, type, qualite);
+        w.prisesEnCours++;
+        enBlob.call(this, (blob) => setTimeout(() => {
+          w.prisesEnCours--;
+          rappel(blob);
+        }, 1_500), type, qualite);
+      };
+    });
     await scanner(page);
-    await page.locator('[data-atlas="indice-du-viseur"]', { hasText: "Plus de lumière" }).waitFor({ timeout: 20_000 });
+    await page.locator('[data-atlas="indice-du-viseur"]', { hasText: "Plus de lumière" }).waitFor({ timeout: 30_000 });
     await page.waitForTimeout(3_000);
     assert.equal(await page.locator('[data-atlas="feuille-ticket-garde"]').count(), 0, "une prise floue a été montrée sans qu'il appuie");
     assert.equal(await page.locator('[data-atlas="viseur-du-ticket"]').count(), 1, "le viseur s'est refermé seul sur une image floue");
 
+    await page.waitForFunction(() => (window as unknown as { prisesEnCours: number }).prisesEnCours > 0, undefined, { timeout: 20_000 });
     await page.click('[data-atlas="declencheur-du-viseur"]');
     await page.locator('[data-atlas="feuille-photo-floue"]').waitFor({ timeout: 30_000 });
     await page.click('[data-atlas="reprendre-la-photo-floue"]');
@@ -157,6 +175,58 @@ async function jouer(navigateurs: Browser[], films: string) {
     await page.click('[data-atlas="fermer-le-viseur"]');
     assert.equal(await page.locator('[data-atlas="viseur-du-ticket"]').count(), 0, "la croix ne ferme pas le viseur");
     assert.equal(await page.locator("video").count(), 0, "la caméra filme encore après la croix");
+  });
+
+  // Rien de connu ne fait lever la lecture (un format illisible part entier,
+  // `lirePhotoDuTicket`) : ce qui lève est un défaut du code, et il doit se
+  // voir. L'épreuve vérifie qu'il ne fige rien et qu'il n'est pas avalé.
+  await test("une lecture de photo qui lève : le viseur reprend sa recherche, le bouton se libère, l'erreur n'est pas avalée", async () => {
+    const leverUneFois = () => {
+      const lire = CanvasRenderingContext2D.prototype.getImageData;
+      let restant = 1;
+      // La recherche du viseur lit une image de 640 au plus : seule la photo prise dépasse.
+      CanvasRenderingContext2D.prototype.getImageData = function (this: CanvasRenderingContext2D, ...a: Parameters<typeof lire>) {
+        if (restant > 0 && Math.max(this.canvas.width, this.canvas.height) > 700) {
+          restant--;
+          throw new Error("lecture qui lève, essai");
+        }
+        return lire.apply(this, a);
+      };
+    };
+
+    const avecCamera = await navigateur(await filmDuTicket(films, "ticket-qui-leve"));
+    navigateurs.push(avecCamera);
+    const viseur = await maTva(avecCamera);
+    const erreursDuViseur: string[] = [];
+    viseur.on("pageerror", (e) => erreursDuViseur.push(e.message));
+    await viseur.evaluate(leverUneFois);
+    await scanner(viseur);
+    await viseur.locator('[data-atlas="feuille-ticket-garde"]').waitFor({ timeout: 30_000 });
+    assert.ok(erreursDuViseur.some((m) => m.includes("lecture qui lève")), `la prise n'a pas levé, ou l'erreur a été avalée : ${JSON.stringify(erreursDuViseur)}`);
+
+    const sansCamera = await navigateur(null);
+    navigateurs.push(sansCamera);
+    const page = await maTva(sansCamera);
+    const erreurs: string[] = [];
+    page.on("pageerror", (e) => erreurs.push(e.message));
+    await page.evaluate(leverUneFois);
+    const bouton = page.locator('[data-atlas="gestes-deductible"] button').first();
+    const choisir = async () => {
+      await bouton.click();
+      await page.locator('[data-atlas="feuille-choix-du-scan"]').waitFor();
+      const [menu] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), page.click('[data-atlas="photo-ou-fichier"]')]);
+      await menu.setFiles({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    };
+    await choisir();
+    for (let essai = 0; essai < 60 && !erreurs.some((m) => m.includes("lecture qui lève")); essai++) await page.waitForTimeout(250);
+    assert.ok(erreurs.some((m) => m.includes("lecture qui lève")), `la lecture n'a pas levé, ou l'erreur a été avalée : ${JSON.stringify(erreurs)}`);
+    await page.waitForFunction(() => {
+      const b = document.querySelector<HTMLButtonElement>('[data-atlas="gestes-deductible"] button');
+      return b && !b.disabled && b.textContent?.includes("Scanner un ticket");
+    }, undefined, { timeout: 10_000 });
+    assert.equal(await page.locator('[data-atlas="feuille-ticket-garde"]').count(), 0, "une photo que la lecture n'a pas lue a été montrée");
+    await choisir();
+    await page.locator('[data-atlas="feuille-ticket-garde"]').waitFor({ timeout: 30_000 });
   });
 
   await test("pas de caméra (refusée ou absente) : le viseur le dit, et « Photo ou fichier » ouvre le menu du téléphone", async () => {
