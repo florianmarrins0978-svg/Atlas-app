@@ -419,8 +419,8 @@
 </tr>
 </tbody></table></div>
 <p>Le même défaut ailleurs : <code>git grep -n "waitForURL(.<em>devis-complet" -- 'scripts/</em>e2e.ts'</code> rend 42 attentes ; celles qui lisent la base juste après n'y cherchent jamais un devis. <code>git grep -ln "documents/allure" -- 'scripts/<em>e2e</em>'</code> : quatre suites ouvrent l'allure, deux la règlent.</p>
-<p>Rejouées dans l'ordre de la batterie, les quatre suites concernées sont vertes. Les 107 suites que ces corrections touchent se rejouent ; leur résultat s'écrit ici.</p>
-<p><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> refuse le rattrapage (« ce que le lot a changé atteint le niveau 3 » : une suite corrigée porte « devis » dans son nom). Une seconde batterie est donc due avant <code>main</code>, et elle attend ton « oui ».</p>
+<p>Rejouées dans l'ordre de la batterie, les quatre suites concernées sont vertes. Les 107 suites que ces corrections touchent, rejouées ensemble : 107 sur 107.</p>
+<p><code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> refuse le rattrapage (« ce que le lot a changé atteint le niveau 3 » : une suite corrigée porte « devis » dans son nom). Une seconde batterie était donc due avant <code>main</code> : lancée sur ton « Oui » du 22 décembre.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>

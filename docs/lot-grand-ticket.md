@@ -197,11 +197,12 @@ devis. `git grep -ln "documents/allure" -- 'scripts/*e2e*'` : quatre suites
 ouvrent l'allure, deux la règlent.
 
 Rejouées dans l'ordre de la batterie, les quatre suites concernées sont vertes.
-Les 107 suites que ces corrections touchent se rejouent ; leur résultat s'écrit ici.
+Les 107 suites que ces corrections touchent, rejouées ensemble : 107 sur 107.
 
 `npx tsx scripts/verifier-ce-qui-a-bouge.ts` refuse le rattrapage (« ce que le lot
 a changé atteint le niveau 3 » : une suite corrigée porte « devis » dans son nom).
-Une seconde batterie est donc due avant `main`, et elle attend ton « oui ».
+Une seconde batterie était donc due avant `main` : lancée sur ton « Oui » du
+22 décembre.
 
 ## Ce qui reste ouvert
 
