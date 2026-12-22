@@ -39,7 +39,7 @@ Rien dans `src/`.
 
 | Liste | Commande | Nombre |
 |---|---|---|
-| fichiers du lot | `git diff --name-only origin/main...HEAD` | 11 : les 8 de la planche et du moteur, ce document, sa page, `CHANGELOG.md` |
+| fichiers du lot | `git diff --name-only origin/main...HEAD` | 12 : les 8 de la planche et du moteur, ce document, sa page, `CHANGELOG.md`, et le commentaire de `appli/scripts/dossier-sans-banque/composer.mjs` (trouvaille 5) |
 | planches qui composent par le moteur commun | `grep -rln "planche-figee/composer.mjs" appli scripts \| wc -l` | 61 (le contrôle de la barre compris) |
 | planches qui emploient la nouvelle option | `grep -rln "sujets:" appli/scripts \| wc -l` | 2 : celle-ci et celle des quatre choix |
 | gestes joués sur la planche | `node scripts/planche-figee/parcourir.mjs …` (« Les contrôles ») | 20 |
