@@ -404,20 +404,25 @@ export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "j
 
 /** « Règlement par chèque n° 1234567 » : ce que le comptable lit sur la ligne du règlement. */
 function reglementEnMots(moyen: MoyenDePaiement | null, numero: string | null): string {
+  return `Règlement${moyenDuReglement(moyen, numero)}`;
+}
+
+/** « par chèque n° 1234567 », « en espèces », avec ce qui l'attache au nom du règlement, au FEC comme au registre du PDF. */
+export function moyenDuReglement(moyen: MoyenDePaiement | null, numero: string | null): string {
   switch (moyen) {
     case "virement":
-      return "Règlement par virement";
+      return " par virement";
     case "cheque":
-      return numero ? `Règlement par chèque n° ${numero}` : "Règlement par chèque";
+      return numero ? ` par chèque n° ${numero}` : " par chèque";
     case "carte":
-      return "Règlement par carte";
+      return " par carte";
     case "especes":
-      return "Règlement en espèces";
+      return " en espèces";
     case "avance_immediate":
-      return "Règlement par l'avance immédiate";
+      return " par l'avance immédiate";
     case "autre":
     case null:
-      return "Règlement, moyen non dit";
+      return ", moyen non dit";
   }
 }
 

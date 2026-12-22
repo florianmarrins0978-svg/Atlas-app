@@ -44232,8 +44232,17 @@ virement. Une ligne rejetée se relit telle qu'elle est maintenant.
 - un « non » sur une ligne revenue à sa question laisse son argent au 471,
   que sa comptable solde ; « Annuler » rouvre la question.
 
-**Ce qui ne le montre pas** : le PDF du dossier ne liste pas les annulations ;
-le FEC et l'Excel, tirés des écritures, les portent.
+**Le PDF les montre depuis le 22 décembre 2026** (son choix C, planche
+`appli/soignee/annulations-sur-le-pdf.html`) : « Les annulations », un tableau
+sous le registre des ventes, et sa ligne au sommaire, page comprise. Le PDF ne
+recevait que les lignes et les ventes ; il reçoit maintenant
+`annulationsAuRegistre` (`src/lib/annulations-au-registre.ts`), tirées de la
+même liste que les écritures : ce que le FEC n'écrit pas ne s'y lit pas. Chaque
+rangée dit le nom du règlement par la règle de la facture, sans le taux d'un
+acompte du devis (`nomsDesReglements`), son moyen, le dossier arrêté qui l'avait rangé, le compte, et ce que la facture
+doit à la fin du dossier (`resteALaFin`). Ce n'est pas une ligne de dépense :
+les quatre chiffres de la première page ne bougent pas, « Encaissé » compris
+(sa réponse est attendue).
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 

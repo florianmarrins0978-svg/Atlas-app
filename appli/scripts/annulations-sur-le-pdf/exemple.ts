@@ -4,15 +4,15 @@
 // s'annule au suivant (`ARCHITECTURE.md` §752). Le FEC le porte, pas le PDF.
 // L'exemple est celui de `scripts/test-tva-au-paiement-e2e.ts`, « LA CROIX APRÈS
 // L'ARRÊT » : 600,00 € par chèque, rangés en novembre, retirés en décembre.
-//   aujourdhui : le PDF de décembre, composé par `composerDossierComptable` ;
+//   aujourdhui : le PDF de décembre d'avant son choix, sans annulation ;
 //   a          : le même appel, avec une ligne de plus, au 5112. La page naît
-//                d'elle-même : le PDF n'en a pas pour ce compte aujourd'hui ;
+//                d'elle-même : le PDF n'en a pas pour ce compte sans elle ;
 //   b          : a, et « Les annulations » au sommaire ;
-//   c          : ni ligne ni page au 5112 : un tableau dans le registre des
-//                ventes, et la même ligne au sommaire.
-// b et c demandent un sommaire et un registre que le code n'a pas : ils sont
-// composés par une COPIE du même fichier, où seuls les ajouts de `AJOUTS` sont
-// posés. Un repère disparu du code lève, au lieu de rendre un PDF sans l'ajout.
+//   c          : SON CHOIX, codé le 22 décembre 2026 : un tableau dans le
+//                registre des ventes, et sa ligne au sommaire. C'est le vrai code.
+// b demande un sommaire que le code n'a pas : il est composé par une COPIE du
+// même fichier, où l'ajout de `AJOUTS_DE_B` est posé. Un repère disparu du code
+// lève, au lieu de rendre un PDF sans l'ajout.
 // Rien n'est écrit dans la base ni dans `src/`. Les écritures du FEC, tirées de
 // la vraie `ecrituresDuDossier`, s'affichent pour comparer. Usage :
 //   npx tsx appli/scripts/annulations-sur-le-pdf/exemple.ts <dossier de sortie>
@@ -21,6 +21,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { composerDossierComptable, type DonneesDossier, type LignePourLeDossier } from "../../../src/server/pdf/dossier-comptable-pdf";
 import type { RangDuRegistre } from "../../../src/lib/dossier-du-comptable";
+import { annulationsAuRegistre } from "../../../src/lib/annulations-au-registre";
 import { ecrituresDuDossier } from "../../../src/lib/fec-import";
 import type { Correction } from "../../../src/lib/ecritures-correctives";
 import { l, ticket } from "../_lignes-du-dossier-fictif";
@@ -84,6 +85,7 @@ const donnees: DonneesDossier = {
   gardeJusquAu: "2036-12-31",
   lignes,
   ventes: { periode, avant: [] },
+  annulations: [],
   comptes,
   exigibilite: "encaissements",
   franchise: false,
@@ -91,67 +93,46 @@ const donnees: DonneesDossier = {
   encaisse: 120000,
 };
 
-/** Ce que b et c ajoutent au code, chacun posé juste avant un repère qui n'y est qu'une fois. */
-const AU_SOMMAIRE = (page: string): [string, string] => [
-  `    ...(perdus.length > 0 ? [{ cle: "perdus" as const`,
-  `    { cle: "${page}" as const, compte: "", nom: "Les annulations", pastille: null, pieces: "1", total: "-600,00 €", teinte: SORTIE },\n`,
+/** Ce que b ajoute au code, juste avant un repère qui n'y est qu'une fois : sa ligne du sommaire mène à la page du 5112. */
+const AJOUTS_DE_B: [string, string][] = [
+  [
+    `    ...(perdus.length > 0 ? [{ cle: "perdus" as const`,
+    `    { cle: "chequesAEncaisser" as const, compte: "", nom: "Les annulations", pastille: null, pieces: "1", total: "-600,00 €", teinte: SORTIE },\n`,
+  ],
 ];
-const AU_REGISTRE: [string, string] = [
-  `  const fin = enLignes([{ t: "Chaque facture se retrouve sous son numéro`,
-  `  flux.y -= 6;
-  tableau(
-    c, flux, suite, "Les annulations",
-    [
-      { titre: "N°", x: MARGE, aDroite: false },
-      { titre: "Retiré le", x: xDate, aDroite: false },
-      { titre: "Client, paiement", x: xClient + 34, aDroite: false },
-      { titre: "Compte", x: xPayee - 74, aDroite: true },
-      { titre: "Montant", x: xPayee, aDroite: true },
-      { titre: "Reste dû", x: xReste, aDroite: true },
-    ],
-    [null],
-    () => 28,
-    (_r, pg, yb) => {
-      ecrire(pg, "F2026-000041", MARGE, yb, p.gras, corpsQuiTient("F2026-000041", p.gras, 8.5, 6, 64), ENCRE, 64);
-      ecrire(pg, "09/12/2026", xDate, yb, p.sans, 8.5, ENCRE, 54);
-      ecrire(pg, "Mme Durand", xClient + 34, yb, p.gras, 8.5, ENCRE, 200);
-      ecrire(pg, "Acompte par chèque, dossier de novembre", xClient + 34, yb - 11, p.sans, 8, ENCRE, 200);
-      ecrireADroite(pg, "5112", xPayee - 74, yb, p.sans, 8.5);
-      ecrireADroite(pg, "-600,00 €", xPayee, yb, p.gras, 8.5, SORTIE);
-      ecrireADroite(pg, "1 800,00 €", xReste, yb, p.gras, 8.5, SORTIE);
-    }
-  );
-`,
-];
-/** La ligne du sommaire mène à une page que le code connaît déjà : celle du 5112 (b), ou le registre (c). */
-const AJOUTS = {
-  b: [AU_SOMMAIRE("chequesAEncaisser")],
-  // Le sommaire met « Registre des ventes » en gras par sa clé : la ligne des annulations, qui la partage ici, ne l'est pas.
-  c: [AU_SOMMAIRE("ventes"), AU_REGISTRE, [`s.cle === "ventes" ? p.gras`, `s.compte !== "" && `] as [string, string]],
-};
 
-async function copieAvec(variante: "b" | "c"): Promise<typeof composerDossierComptable> {
+async function copieAvecLeSommaire(): Promise<typeof composerDossierComptable> {
   let source = readFileSync(`${RACINE}/src/server/pdf/dossier-comptable-pdf.ts`, "utf8")
     .replace(/from "@\//g, `from "${RACINE}/src/`)
     .replace(`from "../logger"`, `from "${RACINE}/src/server/logger"`)
     .replace(`from "./image-du-pdf"`, `from "${RACINE}/src/server/pdf/image-du-pdf"`)
     .replace(`from "pdf-lib"`, `from "${RACINE}/node_modules/pdf-lib/cjs/index.js"`);
-  for (const [repere, ajout] of AJOUTS[variante]) {
+  for (const [repere, ajout] of AJOUTS_DE_B) {
     if (source.split(repere).length !== 2) throw new Error(`Le repère « ${repere.trim()} » n'est plus une fois et une seule dans le code du PDF.`);
     source = source.replace(repere, () => `${ajout}${repere}`);
   }
-  const chemin = `${S}/copie-${variante}.ts`;
+  const chemin = `${S}/copie-b.ts`;
   writeFileSync(chemin, source);
   return (await import(pathToFileURL(chemin).href)).composerDossierComptable;
 }
+
+/** C, son choix du 22 décembre 2026, telle que le code la compose depuis. */
+const auRegistre = annulationsAuRegistre({
+  annulations: [{ ...annulation, apport: 0 }],
+  factures: [{ numero: "F2026-000041", date: "2026-11-16", client: "Mme Durand", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: null, avoirs: [], paiements: [] }],
+  fenetre: { du: donnees.du, au: donnees.au, debut: "2026-11-01", apres: new Date("2026-11-30T20:00:00Z"), jusqua: new Date("2026-12-31T20:00:00Z") },
+  arrets: [{ du: "2026-11-01", au: "2026-11-30", arreteLe: new Date("2026-11-30T20:00:00Z") }],
+  noms: new Map([[annulation.reglementId, "Acompte"]]),
+  compte: (cle) => comptes[cle],
+});
 
 void (async () => {
   const avec = { ...donnees, lignes: [...lignes, ligneAnnulee] };
   const sorties = {
     aujourdhui: await composerDossierComptable(donnees),
     a: await composerDossierComptable(avec),
-    b: await (await copieAvec("b"))(avec),
-    c: await (await copieAvec("c"))(donnees),
+    b: await (await copieAvecLeSommaire())(avec),
+    c: await composerDossierComptable({ ...donnees, annulations: auRegistre }),
   };
   for (const [nom, { pdf }] of Object.entries(sorties)) writeFileSync(`${S}/${nom}.pdf`, pdf);
   const ecritures = ecrituresDuDossier({ du: donnees.du, au: donnees.au, exigibilite: "encaissements", franchise: false, comptes, ventes: periode, lignes, reglements: [], corrections: [{ ...annulation, apport: 0 }] });

@@ -1,7 +1,8 @@
-import { asc } from "drizzle-orm";
+import { asc, inArray } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { ecrituresCorrectives } from "../db/schema";
+import { ecrituresCorrectives, paiementsFacture, reglementsRetires } from "../db/schema";
+import { nomAcompte } from "@/lib/acomptes-facture";
 import { enCentimes } from "@/lib/dossier-du-comptable";
 import type { Correction } from "@/lib/ecritures-correctives";
 import type { Ctx } from "./context";
@@ -47,4 +48,22 @@ export async function lireLesCorrections(tx: DbOrTx): Promise<Correction[]> {
 
 export async function correctionsDeLEntreprise(ctx: Ctx): Promise<Correction[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireLesCorrections);
+}
+
+/**
+ * Le nom de chaque règlement annulé, par la règle de la facture
+ * (`nomAcompte`) : « Acompte », « Solde », ou ce que le patron a écrit. Sans
+ * le taux d'un acompte du devis (« Acompte 30 % ») : le montant est à côté, et
+ * relire le devis de chaque facture n'apprendrait rien de plus. Il est
+ * dans sa trace, ou revenu sur sa facture si « Remettre » l'y a rendu, sous le
+ * même identifiant.
+ */
+export async function nomsDesReglements(ctx: Ctx, ids: readonly string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lu = (t: typeof reglementsRetires | typeof paiementsFacture) =>
+      tx.select({ id: t.id, solde: t.solde, libelle: t.libelle, acompteRang: t.acompteRang }).from(t).where(inArray(t.id, [...ids]));
+    const trouves = [...(await lu(reglementsRetires)), ...(await lu(paiementsFacture))];
+    return new Map(trouves.map((r) => [r.id, nomAcompte(r, [])]));
+  });
 }

@@ -119,5 +119,5 @@ conversation. Cinq trouvailles, chacune relue dans le code.
 
 ## Ce qui reste ouvert, et qui le tranche
 
-- **Vous** : A, B ou C ; et « Encaissé », avec ou sans l'annulation.
-- **Ensuite** : le code, un lot de niveau 3.
+- **C, votre choix du 22 décembre**, codé : `docs/lot-annulations-sur-le-pdf.md`.
+- **Vous** : « Encaissé », avec ou sans l'annulation.

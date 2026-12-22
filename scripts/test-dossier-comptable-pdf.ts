@@ -112,6 +112,7 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     gardeJusquAu: "2036-10-31",
     lignes,
     ventes: SANS_VENTES,
+    annulations: [],
     comptes: COMPTES,
     exigibilite: "encaissements",
     franchise: false,
@@ -312,6 +313,41 @@ async function main() {
     assert.doesNotMatch(page.texte, /dont TVA/);
     const franchise = tout(await lirePages(await dossier([martin], { franchise: true })));
     assert.match(franchise, /TVA autoliquidée due au 4452, non déduite en franchise\./);
+  });
+
+  // Son choix C du 22 décembre 2026 (`appli/soignee/annulations-sur-le-pdf.html`).
+  const annulee = (a: Partial<DonneesDossier["annulations"][number]> = {}) => ({ facture: "F-2026-030", jour: "2026-10-09", client: "Mme Durand", quoi: "Acompte par chèque, dossier de septembre", compte: "5112", montant: 60000, reste: 180000, ...a });
+  const TETE_DES_ANNULATIONS = "Les annulations N° RETIRÉ LE CLIENT, PAIEMENT COMPTE MONTANT RESTE DÛ";
+  await test("un règlement annulé se lit au registre des ventes, et le sommaire y mène, sans toucher les quatre chiffres", async () => {
+    const deux = await composer(lignes, { ventes, annulations: [annulee(), annulee({ facture: "F-2026-031", client: "M. Reste", quoi: "Acompte en espèces, dossier de novembre, dont 60,00 € au 108", compte: "530", montant: 10000, reste: 0 })] });
+    const lus = await lirePages(deux.pdf);
+    const r = lus.find((p) => p.texte.startsWith("Registre des ventes 706"))!;
+    assert.ok(r.texte.includes(`${TETE_DES_ANNULATIONS} F-2026-030 09/10/2026 Mme Durand Acompte par chèque, dossier de septembre 5112 -600,00 € 1 800,00 €`), r.texte);
+    assert.match(r.texte, /F-2026-031 09\/10\/2026 M\. Reste Acompte en espèces, dossier de novembre, dont 60,00 € au 108 530 -100,00 € 0,00 €/);
+    const lien = lus[0].liens.find((k) => k.texte.startsWith("Les annulations"));
+    assert.equal(lien?.texte, `Les annulations 2 -700,00 € ${r.numero}`);
+    assert.equal(lien?.vers, r.numero);
+    const chiffres = (t: string) => /FACTURÉ HORS TAXE .* DÉPENSES -[\d ,]+€/.exec(t)?.[0];
+    assert.ok(chiffres(lus[0].texte));
+    assert.equal(chiffres(lus[0].texte), chiffres((await lirePages((await composer(lignes, { ventes })).pdf))[0].texte), "une annulation a changé un chiffre de la première page");
+    assert.deepEqual((await textesGris(deux.pdf)).grises, []);
+  });
+
+  await test("un dossier sans vente mais avec une annulation a son registre ; sans annulation, le PDF n'en dit rien", async () => {
+    const lus = await lirePages(await dossier([], { annulations: [annulee()] }));
+    const r = lus.find((p) => p.texte.startsWith("Registre des ventes 706"));
+    assert.ok(r?.texte.includes(TETE_DES_ANNULATIONS));
+    assert.doesNotMatch(r!.texte, /Total/, "un registre sans vente porte un total à zéro");
+    assert.doesNotMatch(r!.texte, /l'onglet Ventes/, "la facture d'un autre dossier n'est pas dans l'onglet Ventes");
+    assert.doesNotMatch(texte, /Les annulations/);
+  });
+
+  await test("quand le registre déborde, le sommaire mène à la page où commencent les annulations", async () => {
+    const longues = Array.from({ length: 40 }, (_, i) => ({ ...ventes.periode[0]!, numero: `F-2026-${100 + i}` }));
+    const lus = await lirePages(await dossier([], { ventes: { periode: longues, avant: [] }, annulations: [annulee()] }));
+    const page = lus.find((p) => p.texte.includes(TETE_DES_ANNULATIONS))!;
+    assert.match(page.texte, /^Registre des ventes, suite/);
+    assert.equal(lus[0].liens.find((k) => k.texte.startsWith("Les annulations"))?.vers, page.numero);
   });
 
   await test("le registre des ventes compte les avoirs, les règlements, et les factures d'avant payées pendant", async () => {

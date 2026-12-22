@@ -407,6 +407,9 @@ function etatAu(f: FactureDuDossier, fenetre: FenetreDuDossier): { payeeLe: stri
   return { payeeLe, reste: Math.max(0, f.ttc - corrige - paye) };
 }
 
+/** Ce que la facture doit encore à la fin du dossier, en centimes (`etatAu`). */
+export const resteALaFin = (f: FactureDuDossier, fenetre: FenetreDuDossier): number => etatAu(f, fenetre).reste;
+
 /**
  * Le registre des ventes du dossier (son choix 1) : chaque facture du dossier,
  * chaque avoir du dossier en négatif, puis les factures d'avant qu'un client a

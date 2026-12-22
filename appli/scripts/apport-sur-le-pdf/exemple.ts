@@ -68,6 +68,7 @@ void (async () => {
       gardeJusquAu: "2036-12-31",
       lignes: lignes(variante),
       ventes: { periode: ventes, avant: [] },
+      annulations: [],
       comptes,
       exigibilite: "encaissements",
       franchise: false,
