@@ -60,7 +60,7 @@
 <h1 id="la-vérification-du-site-des-planches-reprend-une-page-momentanément-indisponible-21-décembre-2026">La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</h1>
 <h2 id="le-verdict">Le verdict</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Corrigé et éprouvé ici. Pas encore sur <code>main</code></strong> : le lot est de niveau 2 (<code>npm run niveau</code> : « l'outillage »), réuni avec le scan automatique (niveau 3) ; la batterie attend ton go, commune avec les autres sessions.</p>
+<p><strong>Corrigé, éprouvé, sur <code>main</code> le 22 décembre 2026 (<code>675311206</code>)</strong>, réuni avec le scan automatique, par la batterie unique des sessions, verte. Chez GitHub, la publication suivante est verte de bout en bout, et la batterie en ligne, sautée depuis le 19 décembre, rejoue : 264 sur 264.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -469,7 +469,11 @@
 </tr>
 <tr>
 <td><code>npm run verifier:avant-livraison</code> (niveau 3, qui couvre le niveau 2), réuni avec le scan</td>
-<td>lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : <code>docs/lot-scan-automatique-code.md</code>) ; la batterie entière, sur ton go, commune avec les autres sessions</td>
+<td>lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : <code>docs/lot-scan-automatique-code.md</code>)  ; puis la batterie unique des sessions, rejouée verte après ses quatre rouges corrigés : 759 suites base sur 759, 266 suites navigateur sur 266 (<code>PROJECT_STATE.md</code>, en tête ; <code>docs/lot-reglement-retire-apres-l-arret.md</code>, « La batterie unique »)</td>
+</tr>
+<tr>
+<td>chez GitHub, une fois sur <code>main</code></td>
+<td>publication <code>pages.yml</code> de <code>675311206</code> (exécution 50948376347) : verte, chaque étape ; « Vérifier que chaque écran est servi » passe, et « Batterie de tests contre le site en ligne », sautée depuis le 19 décembre, joue : <code>PASS: 264 FAIL: 0</code>, « relais : 548 demandes au site, 0 reprises » (journal du job) ; <code>relever-palette.yml</code> (exécution 50948375881), vert</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
@@ -485,12 +489,16 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>La batterie, puis <code>main</code></td>
-<td>lui : son go, batterie commune avec les autres sessions</td>
+<td>~~La batterie, puis <code>main</code>~~</td>
+<td>faites le 22 décembre : la batterie unique, verte ; sur <code>main</code> à <code>675311206</code></td>
 </tr>
 <tr>
-<td>Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante, et une reprise du relais dans un journal le jour où GitHub rend un 503</td>
-<td>la session, une fois sur <code>main</code></td>
+<td>~~Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante~~</td>
+<td>vu le 22 décembre : vertes, 264 sur 264 (« Les contrôles »)</td>
+</tr>
+<tr>
+<td>Une reprise du relais dans un vrai journal, le jour où GitHub rend un 503</td>
+<td>personne : rien à faire. Cette publication n'en a pas eu (0 reprise) ; la reprise elle-même est éprouvée contre le faux site (cas 7 et 8 de <code>test-pages-servies-reprise</code>)</td>
 </tr>
 </tbody></table></div>
 </main>
