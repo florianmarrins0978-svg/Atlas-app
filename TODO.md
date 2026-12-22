@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : PLANCHE FAITE, SA RÉPONSE ATTENDUE
+
+Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la facture [...] on peut également le régler pour la facture [...] et ensuite, on valide les deux »*. Planche `appli/soignee/la-meme-chose-pour-la-facture.html`, document `docs/lot-planche-meme-chose-pour-la-facture.md` (ce que le code devra toucher y est inventorié).
+
+| | |
+|---|---|
+| aujourd'hui | une seule allure pour les deux : « Photographier ma facture » change aussi le devis |
+| à lui de dire | la planche lui va-t-elle ; elle remplace « Enregistré au fur et à mesure » par « Valider » |
+| au code | niveau 3 : migration (étendre seulement), devis et factures |
+
 ## ⏳ LE PAIEMENT EN PRODUCTION (21 décembre 2026) : CLÉ DE TEST POSÉE, LE RESTE À LUI
 
 `docs/scaleway-a-transmettre.md`, étape 7.
