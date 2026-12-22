@@ -83,8 +83,15 @@ Puis *« Oui ça me vas »* (pas de TVA d'acompte sans devis envoyé), *« 1 »*
 - **La flèche de retour de son écran** dit « Retour au planning » : ce n'est
   que le repli. Elle ramène d'abord à la page d'avant
   (`src/components/atlas/FlecheRetour.tsx:83`), planning ou facture.
-- **Le FEC et la liste des factures du comptable** ne la nomment pas encore :
-  la pièce du 4191 reste le numéro du devis. C'est la question 14 à sa
+- **Le FEC la nomme, sur sa réponse du 22 décembre au soir** (*« Met le
+  numéro que tu penses être le bon elle pourra le changer dans tout les
+  cas »*) : l'écriture de l'acompte reste au jour reçu, où la TVA est due, et
+  prend pour pièce le numéro et la date de sa facture d'acompte quand elle
+  existe (`EntreeDuFec.facturesDAcompte`, `piecesDesAcomptes`) ; sans elle, le
+  devis, comme avant. Vu dans un FEC composé : `4191 … F2026-000001 20261222`.
+  **La liste des factures du dossier** ne la montre toujours pas : l'y ajouter
+  compterait deux fois la vente que la facture des travaux porte ; c'est la
+  seconde moitié de la question 14 à sa
   comptable (`appli/soignee/questions-au-comptable.html#q14`), pas décidé ici.
 
 ## Les contrôles
@@ -99,6 +106,7 @@ Puis *« Oui ça me vas »* (pas de TVA d'acompte sans devis envoyé), *« 1 »*
 | sabotages | 12, tous rouges puis rendus : le verrou, le particulier, le `set_config` du jeton, l'expiration, `nomSurLaFacture`, l'aperçu, la TVA au renommage, l'archive, la porte d'effacement, la fiche client, le dossier, Ma TVA |
 | écrans regardés | au planning, « Pas de facture d’acompte » et « La faire » ; son écran (« F2026-000005 », « 360,00 €, devis 2026-000006, le 22/12/2026 », « Voir la facture », « Envoyer la facture d’acompte au client ») ; la page de son client (« FACTURE D’ACOMPTE », « Télécharger ma facture ») ; la facture des travaux (« Acompte 30 % », « facture F2026-000003 » souligné, « Net à payer 840,00 € ») ; après la revue, la fiche du client (`npm run voir -- "/clients/<id>?registre=factures"` : « Facture d’acompte, 360,00 €, n° F2026-000001, 22 déc. 2026 » sous la facture des travaux) et Ma TVA (`npm run voir -- /termines/tva --large` : « Acompte payé le 22/12/2026 par chèque, 360,00 € », sans croix) |
 | « La faire » sur la facture (après son oui) | `test-facture-d-acompte-db.ts` : 30 sur 30 (trois cas neufs : faite depuis la facture, refusée la facture partie, pas offerte sans devis) ; trois sabotages rouges puis rendus ; `test-acomptes-notes-db`, `test-acompte-coche-db`, `test-paiements-facture-db` : verts ; suites navigateur `facture-d-acompte` (10 cas, dont « La faire » sur la facture), `acomptes-notes`, `acompte-coche` : 3 sur 3 ; regardé : sous « Acompte 30 % », « Pas de facture d’acompte » et « La faire », puis « facture F2026-000010 » souligné à sa place |
+| La pièce au FEC (après sa réponse) | `npx tsx scripts/test-fec-acomptes.ts` : 7 sur 7 (un cas neuf), saboté : rouge ; `test-facture-d-acompte-db.ts` (`piecesDesAcomptes`, sous `atlas_app`, une autre entreprise ne lit rien) ; `test-dossiers-comptables-db`, `test-acompte-par-la-banque-db`, `test-tva-d-un-acompte-db`, `test-dossier-trois-fichiers`, `test-fec-au-hasard`, `test-ecritures-correctives`, `test-achats-par-la-piece` : verts ; le FEC d'un dossier composé sur la base de démonstration : la ligne 4191 porte `F2026-000001` |
 | Batterie | **pas jouée** : « Ne lance pas la batterie » |
 
 ## La revue indépendante
@@ -128,5 +136,5 @@ trouvailles.
 
 | Point | Qui |
 |---|---|
-| Question 14 : le numéro de la facture d'acompte au FEC (pièce du 4191) et dans la liste des factures du dossier | sa comptable |
+| Question 14 : la pièce choisie au FEC lui convient-elle, et veut-elle les factures d'acompte dans la liste des factures du dossier | sa comptable |
 | La batterie (`npm run verifier:avant-livraison`, niveau 3), puis `main` : il a dit « Ne lance pas la batterie » le 22 décembre au soir | lui |

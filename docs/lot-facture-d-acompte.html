@@ -230,7 +230,7 @@
 <ul>
 <li><strong>« La faire » aussi sur la facture des travaux</strong>, sur son « oui » du 22 décembre au soir : le planning ne montre plus les acomptes une fois la facture née. Le même bouton que la planche B, sous le nom de l'acompte (<code>ReglementsRecus.tsx</code>, <code>faire-la-facture-d-acompte-sur-la-facture</code>), sans planche neuve : c'est l'élément de la B, posé où il l'a demandé. <strong>Tant que la facture des travaux n'est pas partie</strong> : faite après, la facture d'acompte facturerait une seconde fois la somme que la facture des travaux déduit déjà ; le serveur le refuse (<code>refusDeLaFactureDAcompte</code>, <code>travauxPartis</code>). Le planning et la facture lisent la même règle (<code>offreLaFactureDAcompte</code>), qui ne l'offre plus sous un acompte sans devis parti (il était offert, puis refusé).</li>
 <li><strong>La flèche de retour de son écran</strong> dit « Retour au planning » : ce n'est que le repli. Elle ramène d'abord à la page d'avant (<code>src/components/atlas/FlecheRetour.tsx:83</code>), planning ou facture.</li>
-<li><strong>Le FEC et la liste des factures du comptable</strong> ne la nomment pas encore : la pièce du 4191 reste le numéro du devis. C'est la question 14 à sa comptable (<code>appli/soignee/questions-au-comptable.html#q14</code>), pas décidé ici.</li>
+<li><strong>Le FEC la nomme, sur sa réponse du 22 décembre au soir</strong> (<em>« Met le numéro que tu penses être le bon elle pourra le changer dans tout les cas »</em>) : l'écriture de l'acompte reste au jour reçu, où la TVA est due, et prend pour pièce le numéro et la date de sa facture d'acompte quand elle existe (<code>EntreeDuFec.facturesDAcompte</code>, <code>piecesDesAcomptes</code>) ; sans elle, le devis, comme avant. Vu dans un FEC composé : <code>4191 … F2026-000001 20261222</code>. <strong>La liste des factures du dossier</strong> ne la montre toujours pas : l'y ajouter compterait deux fois la vente que la facture des travaux porte ; c'est la seconde moitié de la question 14 à sa comptable (<code>appli/soignee/questions-au-comptable.html#q14</code>), pas décidé ici.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
 <div class="tablewrap"><table><thead><tr>
@@ -268,6 +268,10 @@
 <tr>
 <td>« La faire » sur la facture (après son oui)</td>
 <td><code>test-facture-d-acompte-db.ts</code> : 30 sur 30 (trois cas neufs : faite depuis la facture, refusée la facture partie, pas offerte sans devis) ; trois sabotages rouges puis rendus ; <code>test-acomptes-notes-db</code>, <code>test-acompte-coche-db</code>, <code>test-paiements-facture-db</code> : verts ; suites navigateur <code>facture-d-acompte</code> (10 cas, dont « La faire » sur la facture), <code>acomptes-notes</code>, <code>acompte-coche</code> : 3 sur 3 ; regardé : sous « Acompte 30 % », « Pas de facture d’acompte » et « La faire », puis « facture F2026-000010 » souligné à sa place</td>
+</tr>
+<tr>
+<td>La pièce au FEC (après sa réponse)</td>
+<td><code>npx tsx scripts/test-fec-acomptes.ts</code> : 7 sur 7 (un cas neuf), saboté : rouge ; <code>test-facture-d-acompte-db.ts</code> (<code>piecesDesAcomptes</code>, sous <code>atlas_app</code>, une autre entreprise ne lit rien) ; <code>test-dossiers-comptables-db</code>, <code>test-acompte-par-la-banque-db</code>, <code>test-tva-d-un-acompte-db</code>, <code>test-dossier-trois-fichiers</code>, <code>test-fec-au-hasard</code>, <code>test-ecritures-correctives</code>, <code>test-achats-par-la-piece</code> : verts ; le FEC d'un dossier composé sur la base de démonstration : la ligne 4191 porte <code>F2026-000001</code></td>
 </tr>
 <tr>
 <td>Batterie</td>
@@ -343,7 +347,7 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Question 14 : le numéro de la facture d'acompte au FEC (pièce du 4191) et dans la liste des factures du dossier</td>
+<td>Question 14 : la pièce choisie au FEC lui convient-elle, et veut-elle les factures d'acompte dans la liste des factures du dossier</td>
 <td>sa comptable</td>
 </tr>
 <tr>

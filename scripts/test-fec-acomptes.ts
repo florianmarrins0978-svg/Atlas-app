@@ -26,8 +26,26 @@ function test(nom: string, fn: () => void) {
 }
 
 const COMPTES = { clients: "411", acomptesRecus: "4191", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
-const fec = (e: { ventes?: RangDuRegistre[]; reglements?: ReglementDuDossier[]; corrections?: (Correction & { apport: number })[]; exigibilite?: "encaissements" | "debits"; franchise?: boolean }): EcritureFec[] =>
-  ecrituresDuDossier({ du: "2026-10-01", au: "2026-12-31", exigibilite: e.exigibilite ?? "encaissements", franchise: e.franchise ?? false, comptes: COMPTES, ventes: e.ventes ?? [], lignes: [], reglements: e.reglements ?? [], corrections: e.corrections ?? [] });
+const fec = (e: {
+  ventes?: RangDuRegistre[];
+  reglements?: ReglementDuDossier[];
+  corrections?: (Correction & { apport: number })[];
+  exigibilite?: "encaissements" | "debits";
+  franchise?: boolean;
+  facturesDAcompte?: Map<string, { numero: string; date: string }>;
+}): EcritureFec[] =>
+  ecrituresDuDossier({
+    du: "2026-10-01",
+    au: "2026-12-31",
+    exigibilite: e.exigibilite ?? "encaissements",
+    franchise: e.franchise ?? false,
+    comptes: COMPTES,
+    ventes: e.ventes ?? [],
+    lignes: [],
+    reglements: e.reglements ?? [],
+    corrections: e.corrections ?? [],
+    facturesDAcompte: e.facturesDAcompte ?? new Map(),
+  });
 const solde = (e: readonly EcritureFec[], compte: string) => e.filter((x) => x.compte === compte).reduce((s, x) => s + x.debit - x.credit, 0);
 
 // Le devis D-2026-018 de « SARL Bâtir Ouest » : 30 000 € HT à 20 %. Un chèque
@@ -94,6 +112,16 @@ test("un acompte que la facture n'a pas encore repris se lit sous le numéro de 
   assert.equal(solde(e, "512"), 600000);
   assert.equal(solde(e, "4191"), -500000);
   assert.equal(solde(e, "44571"), -100000);
+});
+
+test("sa facture d'acompte faite, l'écriture de l'acompte porte son numéro et son jour ; sans elle, le devis", () => {
+  const avant = { id: "a3", date: "2026-11-05", saisiLe: new Date("2026-11-05T10:00:00Z"), montant: 600000, moyen: "virement" as const, numero: null, devis: "D-2026-018", client: "SARL Bâtir Ouest", figees: [{ taux: "20.00", ht: "5000.00", tva: "1000.00" }] };
+  const reglements = reglementsEtAcomptesDuDossier([], [avant], FENETRE);
+  const piecesDu4191 = (e: EcritureFec[]) => e.filter((x) => x.compte === "4191").map((x) => [x.date, x.piece, x.pieceDate]);
+  const avec = fec({ reglements, facturesDAcompte: new Map([["a3", { numero: "F-2026-031", date: "2026-11-07" }]]) });
+  assert.deepEqual(piecesDu4191(avec), [["2026-11-05", "F-2026-031", "2026-11-07"]], "l'écriture reste au jour reçu, sa pièce est la facture d'acompte");
+  assert.deepEqual(new Set(avec.map((x) => x.piece)), new Set(["F-2026-031"]), "toute l'écriture porte la même pièce");
+  assert.deepEqual(piecesDu4191(fec({ reglements })), [["2026-11-05", "D-2026-018", "2026-11-05"]]);
 });
 
 test("annulé après l'arrêt de son dossier, l'acompte non repris sort du 4191 avec sa TVA", () => {

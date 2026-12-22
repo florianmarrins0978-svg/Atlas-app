@@ -50,7 +50,7 @@ const { pdf, pageDe } = await composerDossierComptable({
   enAttente: 0,
   encaisse: encaisseDuDossier([], lignes),
 });
-const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [] });
+const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [], facturesDAcompte: new Map() });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";
 const feuilles = feuillesDuDossier({ ventes, lignes, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe });
 const fec = nomDuFec(null, du, au);

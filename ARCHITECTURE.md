@@ -44492,6 +44492,10 @@ partie : après, elle déduit déjà l'acompte, et `refusDeLaFactureDAcompte` re
 son dossier téléchargé (`sourcesDuDossier`), la sauvegarde
 (`export-entreprise.ts`), la cohérence des fichiers (`objets-stockes.ts`).
 
+**Elle est la pièce de son acompte au FEC** : l'écriture reste au jour reçu,
+sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, lu par
+`piecesDesAcomptes`) ; sans elle, le devis.
+
 **Elle se garde dix ans depuis son jour** : `cequiDoitRester` la dit à
 l'effacement d'un client, et l'archive gardée la compte
 (`derniere_echeance_de_l_archive`, redéfinie en 0256).

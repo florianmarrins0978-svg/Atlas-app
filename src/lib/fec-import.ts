@@ -98,6 +98,13 @@ export type EntreeDuFec = {
    * caisse n'avait plus pour rendre des espèces, en centimes (`marcheDeLaCaisse`).
    */
   corrections: readonly (Correction & { apport: number })[];
+  /**
+   * La facture d'acompte de chaque acompte qui en a une (migration 0256), par
+   * son règlement : sa pièce au FEC. Sa réponse du 22 décembre 2026 à la
+   * question 14 : *« Met le numéro que tu penses être le bon, elle pourra le
+   * changer »*.
+   */
+  facturesDAcompte: ReadonlyMap<string, { numero: string; date: string }>;
 };
 
 export const COLONNES_FEC = [
@@ -236,7 +243,11 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     // sous les deux régimes (CGI art. 269-2-a et c).
     if (r.acompte !== null) {
       const tvaAcompte = e.franchise ? 0 : r.acompte.tva;
-      ecrire(JOURNAL_DU_COMPTE[r.cle], r.jour, r.facture.numero, r.jour, libelleDuReglement(r), [
+      // Sa pièce : sa facture d'acompte quand il en a une, à son jour à elle
+      // (CGI art. 289, I-1-c : c'est elle qui le facture) ; sinon le devis qui
+      // a figé sa TVA. L'écriture reste au jour reçu, où la TVA est due.
+      const piece = e.facturesDAcompte.get(r.id);
+      ecrire(JOURNAL_DU_COMPTE[r.cle], r.jour, piece ? piece.numero : r.facture.numero, piece ? piece.date : r.jour, libelleDuReglement(r), [
         { compte: C[r.cle], debit: r.montant },
         { compte: C.acomptesRecus, aux: codeDuTiers(r.facture.client), auxLib: r.facture.client, credit: r.montant - tvaAcompte },
         { compte: C.tvaCollectee, credit: tvaAcompte },

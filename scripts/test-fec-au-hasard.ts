@@ -117,7 +117,7 @@ for (let t = 0; t < tours; t++) {
   }
   const ventes = registreDesVentes(factures, OCTOBRE).periode;
   const reglements = reglementsDuDossier(factures, OCTOBRE);
-  const ecr = ecrituresDuDossier({ du: OCTOBRE.du, au: OCTOBRE.au, exigibilite, franchise, comptes: COMPTES, ventes, lignes, reglements, corrections: [] });
+  const ecr = ecrituresDuDossier({ du: OCTOBRE.du, au: OCTOBRE.au, exigibilite, franchise, comptes: COMPTES, ventes, lignes, reglements, corrections: [], facturesDAcompte: new Map() });
   dossiers++;
   const faute = (quoi: string) => {
     ecarts++;

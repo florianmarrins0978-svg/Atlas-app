@@ -25,6 +25,7 @@ import {
   factureDAcompteParJeton,
   faireLaFactureDAcompte,
   pdfDeLaFactureDAcompte,
+  piecesDesAcomptes,
   pdfFactureDAcompteParJeton,
   preparerLienFactureDAcompte,
 } from "../src/server/repositories/factures-d-acompte";
@@ -287,6 +288,12 @@ async function main() {
     const p = enAttente.find((f) => f.id === factureId)?.paiements.find((x) => x.id === paiementId);
     assert.ok(p, "l'acompte manque à la facture partie");
     assert.equal(p.factureDAcompte, numero);
+  });
+
+  await essai("au FEC, l'acompte a pour pièce sa facture d'acompte, et une autre entreprise ne la lit pas", async () => {
+    const pieces = await piecesDesAcomptes(ctx);
+    assert.deepEqual(pieces.get(paiementId), { numero, date: AUJOURDHUI });
+    assert.equal((await piecesDesAcomptes(autre)).size, 0);
   });
 
   console.log("\n=== « La faire » sur la facture des travaux ===\n");

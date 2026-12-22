@@ -155,6 +155,6 @@ void (async () => {
     c: await (await copieAvec("c"))(donnees),
   };
   for (const [nom, { pdf }] of Object.entries(sorties)) writeFileSync(`${S}/${nom}.pdf`, pdf);
-  const ecritures = ecrituresDuDossier({ du: donnees.du, au: donnees.au, exigibilite: "encaissements", franchise: false, comptes, ventes: periode, lignes, reglements: [], corrections: [{ ...annulation, apport: 0 }] });
+  const ecritures = ecrituresDuDossier({ du: donnees.du, au: donnees.au, exigibilite: "encaissements", franchise: false, comptes, ventes: periode, lignes, reglements: [], corrections: [{ ...annulation, apport: 0 }], facturesDAcompte: new Map() });
   for (const e of ecritures.filter((x) => x.piece === annulation.facture)) console.log(`FEC ${e.journal} ${e.date} ${e.compte} débit ${e.debit / 100} crédit ${e.credit / 100} ${e.lib}`);
 })();

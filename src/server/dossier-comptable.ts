@@ -27,6 +27,7 @@ import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
+import { piecesDesAcomptes } from "./repositories/factures-d-acompte";
 import { liaisonDeLEntreprise, lignesDesReglements } from "./repositories/banque";
 import { leDossier, ligneAJustifier, lignesDuReleve, paieUnAchatDAilleurs, pieceDeLaLigne, ticketsSeuls, type EcritureDeLEntree, type LigneDuReleve, type TicketEtSaPlace, type TicketSeul } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
@@ -461,7 +462,18 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     franchise: x.franchise,
     enAttente,
   });
-  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, reglements, corrections: annulations });
+  const ecritures = ecrituresDuDossier({
+    du,
+    au: demande.au,
+    exigibilite,
+    franchise: x.franchise,
+    comptes,
+    ventes: ventes.periode,
+    lignes: pourLePdf,
+    reglements,
+    corrections: annulations,
+    facturesDAcompte: await piecesDesAcomptes(ctx),
+  });
   const fec = texteDuFec(ecritures);
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);
