@@ -365,16 +365,16 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     id: "logo-placer",
     ecran: "Placer mon logo",
     ou: OU_PLACER,
-    intitule: "Placer, agrandir ou tourner mon logo sur la page du devis",
+    intitule: "Placer, agrandir ou tourner mon logo sur la page du devis ou de la facture",
     motsCles: ["logo", "placer", "deplacer", "agrandir", "tourner", "position", "bouger", "glisser", "grossir"],
     geste:
-      "Touchez « Placer sur la page » : la première page de votre devis s'ouvre. Glissez le logo, tirez son coin " +
-      "pour l'agrandir, tournez-le à deux doigts. « Remettre le logo comme aujourd'hui » le remet à sa place d'avant.",
-    reserve: "Réservé au patron. Il faut un devis déjà fait : le logo se place sur le vôtre.",
+      "Choisissez « Devis » ou « Facture », puis « Placer sur la page » : sa première page s'ouvre. Glissez le logo, tirez son coin " +
+      "pour l'agrandir, tournez-le à deux doigts, puis « Valider ». « Remettre le logo comme aujourd'hui » le remet à sa place d'avant.",
+    reserve: "Réservé au patron. Il faut un devis, ou une facture, déjà fait : le logo se place sur le vôtre.",
     source: PLACER,
     preuves: ["Tirez son coin pour l'agrandir. Tournez-le à deux doigts.", "Remettre le logo comme aujourd&apos;hui", "Faites d'abord un devis : le logo se place sur le vôtre."],
     ailleurs: [
-      { source: "src/app/reglages/documents/allure/AllureClient.tsx", preuves: ['href="/reglages/documents/allure/placer"', "Placer sur la page"] },
+      { source: "src/app/reglages/documents/allure/AllureClient.tsx", preuves: ['href={adresseDe("/reglages/documents/allure/placer", quoi)}', "Placer sur la page"] },
       { source: "src/app/reglages/documents/allure/placer/page.tsx", preuves: ['titre="Placer mon logo"'] },
     ],
   },
@@ -386,7 +386,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     motsCles: ["texte", "arquer", "arc", "courber", "slogan", "gras", "italique", "souligne", "surligner", "encadre"],
     geste:
       "Allumez « Un texte » et écrivez-le. Choisissez police, taille, couleur, gras, italique, souligné, alignement. " +
-      "Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas.",
+      "Pour le courber, touchez « Arquer », puis glissez vers le haut ou vers le bas. « Valider » le met sur vos documents.",
     reserve: "Réservé au patron.",
     source: PLACER,
     preuves: ['libelle="Un texte"', "Arquer", "Glissez vers le haut ou vers le bas pour arquer le texte."],
@@ -405,7 +405,7 @@ export const FICHES_ENTREPRISE: FicheModeEmploi[] = [
     motsCles: ["fond", "filigrane", "image", "transparence", "transparent", "visibilite", "attenuer"],
     geste:
       "Allumez « En fond de page », puis « Choisir une image » (une photo du téléphone convient) ou « Mon logo ». " +
-      "Réglez sa « Visibilité » au curseur, et glissez-la sur la page.",
+      "Réglez sa « Visibilité » au curseur, glissez-la sur la page, puis « Valider ».",
     reserve: "Réservé au patron. Une photo trop lourde se réduit seule ; PNG, JPEG ou PDF.",
     source: PLACER,
     preuves: ['libelle="Le fond de page"', "En fond de page", '"Choisir une image"', "Mon logo", "Visibilité"],

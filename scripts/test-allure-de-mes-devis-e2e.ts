@@ -26,6 +26,7 @@ import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { TYPOGRAPHIES } from "../src/lib/allure-documents";
 import { ADRESSE } from "./_adresse";
+import { allureReglee, valider } from "./_allures-e2e";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 const BASE = ADRESSE;
@@ -60,6 +61,9 @@ const allureEnBase = async () =>
     )
   ).rows[0] ?? null;
 
+/** Ce que l'écran a gardé pour ce document, pas encore validé (migration 0253). */
+const regle = (document: "devis" | "facture") => allureReglee(pool, document);
+
 async function main() {
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext();
@@ -72,6 +76,10 @@ async function main() {
   await page.fill('input[name="password"]', "demo1234");
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
+
+  // Un départ connu, sans brouillon ni facture à part.
+  await pool.query(`DELETE FROM allures_documents`);
+  await pool.query(`UPDATE entreprises SET doc_typographie = NULL, doc_fond = NULL, doc_accent = NULL`);
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-atlas="typo-merriweather"]', { timeout: 30_000 });
@@ -156,22 +164,20 @@ async function main() {
     );
   });
 
-  await cas("choisir une typographie l'enregistre, sans toucher au bouton du bas", async () => {
-    // L'allure s'enregistre seule : le bouton du bas engage les conditions, qui
-    // lient l'entreprise. Lui faire valider des conditions pour changer une
-    // police serait une chausse-trappe.
+  await cas("choisir une typographie la garde, sans rien changer au devis avant « Valider »", async () => {
     await page.click('[data-atlas="typo-merriweather"]');
-    const lu = await attendreEnBase(allureEnBase, (v) => v?.doc_typographie === "merriweather");
-    assert.equal(lu?.doc_typographie, "merriweather", "la typographie n'est pas arrivée en base");
+    const lu = await attendreEnBase(() => regle("devis"), (v) => v?.typographie === "merriweather");
+    assert.equal(lu?.typographie, "merriweather", "la typographie n'a pas été gardée");
+    assert.equal((await allureEnBase())?.doc_typographie, null, "le devis a changé avant « Valider »");
   });
 
-  await cas("un fond choisi s'enregistre, et l'aperçu se repeint", async () => {
+  await cas("un fond choisi se garde, et l'aperçu se repeint", async () => {
     // **`fill`, et pas `value = …` suivi d'un événement.** React suit la valeur
     // de ses champs contrôlés : posée à la main, elle ne déclenche pas son
     // `onChange`, et le contrôle rougirait sur un écran qui marche.
     await page.fill('[data-atlas="couleur-fond"]', "#1c2b1c");
-    const lu = await attendreEnBase(allureEnBase, (v) => v?.doc_fond === "#1c2b1c");
-    assert.equal(lu?.doc_fond, "#1c2b1c", "le fond n'est pas arrivé en base");
+    const lu = await attendreEnBase(() => regle("devis"), (v) => v?.fond === "#1c2b1c");
+    assert.equal(lu?.fond, "#1c2b1c", "le fond n'a pas été gardé");
 
     // Et l'aperçu doit MONTRER ce fond : un aperçu resté crème pendant que le
     // devis part en vert, c'est le mensonge d'écran que ce lot combat.
@@ -291,11 +297,73 @@ async function main() {
     assert.equal(valeur.toLowerCase(), "#1c2b1c", `le nuancier porte ${valeur}`);
   });
 
-  await cas("« revenir aux réglages d'aujourd'hui » vide les colonnes", async () => {
+  await cas("« Valider le devis » met le réglage sur le devis, et la barre s'en va", async () => {
+    await valider(page, "Valider le devis");
+    const lu = await allureEnBase();
+    assert.equal(lu?.doc_typographie, "merriweather");
+    assert.equal(lu?.doc_fond, "#1c2b1c");
+    assert.equal(await regle("devis"), null, "un brouillon est resté après « Valider »");
+  });
+
+  // ── LA MÊME CHOSE POUR LA FACTURE, sa demande du 22 décembre 2026 ─────────
+  // *« ce que je veux pour le devis, je veux la même chose pour la facture. Et
+  // après, on peut également le régler pour la facture. Et ensuite, on valide
+  // les deux »*. Ses gestes, dans l'ordre où il les dit.
+  const fondDeLaFeuille = () => page.locator('[data-atlas="allure-feuille"]').evaluate((n) => getComputedStyle(n).backgroundColor);
+
+  await cas("le devis validé seul n'a pas changé la facture : son onglet montre la sienne", async () => {
+    await page.click('[data-atlas="allure-document-facture"]');
+    assert.equal(await page.getAttribute('[data-atlas="allure-document-facture"]', "aria-pressed"), "true");
+    await page.locator('[data-atlas="allure-feuille"]', { hasText: "FACTURE" }).waitFor({ timeout: 10_000 });
+    assert.notEqual(await fondDeLaFeuille(), "rgb(28, 43, 28)", "la facture a pris le fond du devis sans qu'il le demande");
+  });
+
+  await cas("« La même chose pour la facture » : elle reprend le devis, et l'écran la montre", async () => {
+    await page.click('[data-atlas="allure-document-devis"]');
+    await page.locator('[data-atlas="allure-meme-chose"]').click();
+    await page.locator('[data-atlas="allure-pareils"]').waitFor({ timeout: 20_000 });
+    assert.equal(await page.getAttribute('[data-atlas="allure-document-facture"]', "aria-pressed"), "true", "la facture ne se montre pas");
+    assert.equal(await fondDeLaFeuille(), "rgb(28, 43, 28)");
+    assert.equal((await regle("facture"))?.fond, "#1c2b1c");
+    mkdirSync(CAPTURES, { recursive: true });
+    await page.screenshot({ path: `${CAPTURES}/allure-meme-chose.png` });
+  });
+
+  await cas("réglée à part, la facture ne touche pas au devis ; l'adresse retient son onglet", async () => {
+    await page.fill('[data-atlas="couleur-accent"]', "#6e2433");
+    await attendreEnBase(() => regle("facture"), (v) => v?.accent === "#6e2433");
+    assert.equal(await regle("devis"), null, "régler la facture a touché au devis");
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await page.getAttribute('[data-atlas="allure-document-facture"]', "aria-pressed"), "true", "relu, l'écran a perdu la facture");
+    assert.equal(await page.inputValue('[data-atlas="couleur-accent"]'), "#6e2433");
+  });
+
+  await cas("« Placer sur la page » ouvre la facture, et la flèche ramène à la facture", async () => {
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer?document=facture`, { timeout: 30_000 });
+    await page.locator('[data-atlas="placer-page"][aria-label="La première page de votre facture"]').waitFor({ timeout: 30_000 });
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure?document=facture`, { timeout: 30_000 });
+    await page.locator('[data-atlas="allure-document-facture"][aria-pressed="true"]').waitFor({ timeout: 30_000 });
+  });
+
+  await cas("les deux réglés : « Valider les deux »", async () => {
+    await page.click('[data-atlas="allure-document-devis"]');
+    await page.fill('[data-atlas="couleur-accent"]', "#1f3a5f");
+    await attendreEnBase(() => regle("devis"), (v) => v?.accent === "#1f3a5f");
+    await valider(page, "Valider les deux");
+    assert.equal((await allureEnBase())?.doc_accent, "#1f3a5f");
+    const facture = await allureReglee(pool, "facture", "valide");
+    assert.equal(facture?.accent, "#6e2433", "la facture validée ne porte pas son accent à elle");
+    assert.equal(facture?.fond, "#1c2b1c");
+  });
+
+  await cas("« revenir aux réglages d'aujourd'hui », puis « Valider », vide les colonnes", async () => {
     // **Vide, et pas la couleur du jour écrite en clair** : c'est ce qui permet
     // à ses documents de suivre la charte si elle bouge.
     await page.click('[data-atlas="allure-defaut"]');
-    const lu = await attendreEnBase(allureEnBase, (v) => v?.doc_fond === null);
+    await valider(page, "Valider le devis");
+    const lu = await allureEnBase();
     assert.equal(lu?.doc_fond, null, "le fond n'a pas été remis à vide");
     assert.equal(lu?.doc_typographie, null, "la typographie n'a pas été remise à vide");
     assert.equal(lu?.doc_accent, null);
@@ -337,6 +405,8 @@ async function main() {
       buffer: pixel,
     });
     await page.waitForSelector('[data-atlas="logo-case"] img', { timeout: 30_000 });
+
+    await valider(page, "Valider le devis");
 
     // Un chantier avec son devis, comme il y arrive.
     await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });

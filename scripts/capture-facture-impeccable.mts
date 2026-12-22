@@ -25,8 +25,8 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { terminerChantier, emettreFacture } from "../src/server/repositories/factures";
 import { creerEnvoiFacture } from "../src/server/repositories/envois-factures";
-import { mettreAJourEntreprise } from "../src/server/repositories/entreprises";
 import { ecrireCharte } from "../src/server/repositories/charte-personne";
+import { habiller } from "./_allures";
 
 const dossier = process.argv[2];
 if (!dossier) {
@@ -113,7 +113,7 @@ const envoiC = await creerEnvoiFacture(ctx, factureC.id, "sms");
 // l'ÉMISSION : une facture partie avant le réglage n'en porte rien, une facture
 // partie après le porte pour toujours. Les deux se photographient côte à côte,
 // et c'est la seule façon de VOIR sa règle du 4 septembre.
-await mettreAJourEntreprise(ctx, {
+await habiller(ctx, {
   allure: { typographie: "inter", fond: "#101010", accent: "#c0392b" },
 });
 const idD = await chantier("Massif d'automne", [{ libelle: "Plantation", montant: "450.00" }]);
@@ -221,12 +221,12 @@ await ecrireCharte(ctx.utilisateurId, null);
 // **Ni C ni D ne doivent bouger d'un pixel.** C reste sans allure, D garde
 // celle du jour de son envoi. C'est sa règle du 4 septembre, photographiée :
 // *« un changement de réglage ne rattrape pas les anciennes »*.
-await mettreAJourEntreprise(ctx, {
+await habiller(ctx, {
   allure: { typographie: "lato", fond: "#ffffff", accent: "#1a5c2e" },
 });
 await photographier("c-client-defaut-apres-reglage", `/factures/${envoiC.jeton}`);
 await photographier("d-client-allure-figee-apres-reglage", `/factures/${envoiD.jeton}`);
-await mettreAJourEntreprise(ctx, { allure: null });
+await habiller(ctx, { allure: null });
 
 /**
  * DEUX CAPTURES DU MÊME ÉCRAN DOIVENT ÊTRE LE MÊME FICHIER.

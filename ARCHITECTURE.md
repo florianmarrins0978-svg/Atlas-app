@@ -22733,7 +22733,8 @@ près*. C'est le cas de tous tant qu'ils n'y ont pas touché.
 dans le gabarit racine, et la page en « Nuit » est identique à la page par
 défaut — photographié, pas supposé.
 
-**Une seconde porte, pas une seconde règle.** `allureSeuleDesDocuments` évite
+**Une seconde porte, pas une seconde règle** (retirée le 22 décembre 2026, §756 : plus personne ne l'appelait).
+`allureSeuleDesDocuments` évitait
 d'aller chercher le logo dans le stockage à chaque consultation — un
 aller-retour réseau pour une image que la page n'affiche pas, payé en secondes
 d'attente sur un téléphone au bord d'une route. Les deux portes passent par
@@ -39821,7 +39822,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 - **Le sien retiré, le premier ajouté devient le sien, là où il était** (sa ligne part, sa clé passe dans `entreprises`). Le dernier retiré rend la page d'aujourd'hui (`null`).
 - **`placesAEcrire` n'écrit `null` que sans logo en plus** : éteints, ils gardent leur place pour le jour où il les rallume.
 - **Le logo des services suit la boîte de tous ses logos allumés** (`placeDesServices`).
-- **L'écran « Placer mon logo » n'écrit que les places des logos qui existent** (`placerLesLogos`) : resté ouvert pendant un retrait, il renverrait une place orpheline, et `lirePlaces` n'en garde que trois.
+- **L'écran « Placer mon logo » n'écrit que les places des logos qui existent** (`placesGardees`, depuis le §756) : resté ouvert pendant un retrait, il renverrait une place orpheline, et `lirePlaces` n'en garde que trois.
 - **Rangés comme le sien** : `entreprises/<id>/logos/`, lus par `api/fichiers`, emportés par l'export et la fermeture du compte (`objets-stockes.ts`).
 - **L'aperçu de « L'allure » pose les autres à leur écart au premier, à l'échelle du premier** (la planche) : à la part de la place libre, deux logos voisins se chevauchaient.
 
@@ -43628,7 +43629,7 @@ pas ne change pas, la règle des couleurs et des mentions.
 `imageRecue` au serveur : format, limite, nettoyage, orientation), relit les
 cadres (`cadreDeLaPage`), borne les places comme « Placer mon logo »
 (`placesDeLaPhoto`), écrit le tout dans une transaction
-(`prendreLeLogoDUnePhoto`) et n'efface les anciens fichiers qu'après.
+(`reglerUnDocument`, depuis le §756) et n'efface les anciens fichiers qu'après.
 
 **La page préparée sert le logo, elle ne retient jamais la lecture**
 (`photo-du-devis.ts`). Un téléphone qui ne sait pas la peindre (PDF que pdf.js
@@ -44383,3 +44384,38 @@ de `pg` absent. Vu rouge avant la correction (cinq échecs, dont
 l'avertissement mot pour mot), et rouge quand la file oublie d'avancer après
 une erreur, de rendre un rappel, quand elle fige l'envoi, quand elle observe
 la promesse de l'appelant, et quand le pool ne la pose pas (sept échecs).
+
+## §756 : Le devis et la facture ont chacun leur allure, et « Valider » les applique
+
+Sa demande du 22 décembre 2026 : *« ce que je veux pour le devis, je veux la
+même chose pour la facture. Et du coup, après, [...] on peut également le
+régler pour la facture. [...] Et ensuite, on valide les deux »*. Jusqu'ici une
+seule allure servait les deux, et chaque geste s'écrivait aussitôt.
+
+**Où vit chaque état.** Le devis validé reste dans `entreprises` et
+`logos_documents`, que tout le reste connaît déjà. La facture validée et les
+deux brouillons vivent dans `allures_documents` (migration 0253, étendre
+seulement, `FORCE` RLS). La base refuse une ligne « devis, valide » : elle
+ferait une seconde vérité.
+
+**Sans ligne, la facture porte l'allure du devis**, comme avant ce lot : aucune
+donnée n'est à reprendre, et ses factures ne changent pas au déploiement. **La
+première validation écrit toujours la ligne de la facture**, même quand seul le
+devis a bougé : sans elle, valider le devis aurait changé la facture en silence.
+
+**Une seule écriture** : `reglerUnDocument` verrouille l'entreprise, applique
+une règle pure (`src/lib/reglages-du-papier.ts`) et range le brouillon. Les
+règles des logos, du fond et des places ont quitté les actions pour y vivre ;
+le dépôt `logos-documents` est supprimé.
+
+**Un fichier peut servir aux deux documents et à leurs brouillons.** Il n'est
+rendu à effacer que si plus aucun des quatre états ne le porte.
+
+**Les mentions restent communes** (son accord : *« fait ce que tu conseil »*) :
+la photo de la facture ne reprend que l'allure. Celles d'une photo du devis
+s'écrivent tout de suite, comme avant : elles vivent dans « Ce qui s'imprime ».
+
+**L'aperçu collé se borne à l'écran** : avec les onglets au-dessus et
+« Valider » en bas, un petit téléphone ne montrait plus que soixante pixels de
+réglages. Il en reste toujours deux cents ; c'est le bas de l'exemple qui se
+coupe.

@@ -183,6 +183,13 @@ body {
 body:has(.atlas-sous-l-heure) {
   padding-top: 0;
 }
+/* **Ce qu'on amène à l'écran ne s'arrête pas sous la barre Enregistrer** (22
+ * décembre 2026) : le bouton rejoint au clavier, ou par un lecteur d'écran, se
+ * posait derrière elle. Sa hauteur, 85 px, au-dessus de celle du bas. */
+html:has([data-atlas="barre-enregistrer"]) {
+  scroll-padding-bottom: calc(var(--atlas-barre) + 85px);
+}
+
 /* **Et la page prend le fond de la porte** — 6 décembre 2026. Sous l'heure de
  * l'appli installée, l'iPhone peint le fond de la page, pas l'écran posé dessus :
  * la marge retirée ci-dessus ne suffisait pas, le bandeau crème restait (sa

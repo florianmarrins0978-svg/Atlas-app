@@ -449,7 +449,7 @@ async function pdfDuContrat(
     .from(clients)
     .where(eq(clients.id, l.clientId))
     .limit(1);
-  const habillage = await allureDesDocuments(tx, l.entrepriseId);
+  const habillage = await allureDesDocuments(tx, l.entrepriseId, "devis");
   const { pdf } = await composerContratPdf(
     {
       ...identiteDeLEmetteur(e),

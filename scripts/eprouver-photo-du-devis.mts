@@ -1,3 +1,4 @@
+import { adresseDe, type ReglagesDuPapier } from "../src/lib/reglages-du-papier";
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -79,10 +80,30 @@ serveur.stdout.on("data", (d) => (journal += d));
 serveur.stderr.on("data", (d) => (journal += d));
 
 const pool = new Pool({ connectionString: DATABASE_URL });
+const brouillon = async (document: "devis" | "facture") => {
+  const { rows } = await pool.query(
+    `SELECT a.reglages FROM allures_documents a JOIN entreprises e ON e.id = a.entreprise_id
+      WHERE e.nom = 'Atelier Démo' AND a.document = $1 AND a.etat = 'brouillon'`,
+    [document]
+  );
+  return (rows[0]?.reglages ?? null) as ReglagesDuPapier | null;
+};
 const reglages = async () => {
   const r = await pool.query(`SELECT * FROM entreprises WHERE nom = 'Atelier Démo'`);
   if (r.rowCount !== 1) throw new Error(`entreprise de démonstration : ${r.rowCount} ligne(s), la base n'est pas amorcée`);
-  return r.rows[0] as Record<string, unknown>;
+  const e = r.rows[0] as Record<string, unknown>;
+  // Ce que la photo reprend de l'allure attend « Valider » dans un brouillon
+  // (migration 0253) : c'est lui qu'on lit, tant qu'il existe.
+  const b = await brouillon("devis");
+  if (!b) return e;
+  return {
+    ...e,
+    doc_fond: b.allure?.fond ?? null,
+    doc_accent: b.allure?.accent ?? null,
+    doc_places: b.places,
+    logo_storage_key: b.logos.find((l) => l.id === null)?.cle ?? null,
+    fond_storage_key: b.fond?.cle ?? null,
+  };
 };
 
 let echecs = 0;
@@ -116,7 +137,8 @@ try {
     couleurs: { fond?: string; accent?: string } = {},
     // Le logo et le fond de page, tels que le modèle les désigne (§746).
     designes: Record<string, unknown> = {},
-    photo: Buffer = image
+    photo: Buffer = image,
+    papier: "devis" | "facture" = "devis"
   ) => {
     reponse = JSON.stringify({
       fond: couleurs.fond ?? "#FFFFFF",
@@ -125,11 +147,11 @@ try {
       conditions: { validite_jours: 30, acompte_pourcent: null, delai_paiement_jours: null, penalites: null, ...conditions },
       ...designes,
     });
-    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}${adresseDe("/reglages/documents/allure", papier)}`, { waitUntil: "networkidle" });
     // Le seul passage hors du doigt : le sélecteur de fichiers du téléphone.
     const avant = appels;
     const choix = page.waitForEvent("filechooser");
-    await page.click('[data-atlas="photo-devis"]');
+    await page.click(`[data-atlas="photo-${papier}"]`);
     await (await choix).setFiles({ name: "devis.png", mimeType: "image/png", buffer: photo });
     const bloc = page.locator('[data-atlas="photo-repris"]');
     await bloc.waitFor({ timeout: 120_000 });
@@ -268,6 +290,18 @@ try {
   console.log("  l'écran :", g);
   verifier(/Votre logo reste\./.test(g), "« Garder le mien » le dit");
   verifier((await reglages()).logo_storage_key === cleF, "et son logo reste le sien");
+
+  // LA PHOTO DE SA FACTURE (sa réponse du 22 décembre 2026) : elle ne règle que
+  // la facture, et les mentions du devis restent les siennes.
+  const avantH = await reglages();
+  const h = await photographier({ moyens_paiement: "Chèque", pied: "Un autre pied" }, "facture", { accent: "#6E2433" }, {}, image, "facture");
+  console.log("  l'écran :", h.texte);
+  verifier(!/mentions/.test(h.texte), "la photo de la facture n'annonce aucune mention");
+  verifier((await brouillon("facture"))?.allure?.accent === "#6e2433", "la facture attend « Valider » avec l'accent de sa photo");
+  const apresH = await reglages();
+  for (const colonne of ["moyens_paiement", "texte_pied_documents", "doc_accent", "logo_storage_key"]) {
+    verifier(apresH[colonne] === avantH[colonne], `le devis garde : ${colonne}`, JSON.stringify(apresH[colonne]));
+  }
 
   await navigateur.close();
 } catch (e) {

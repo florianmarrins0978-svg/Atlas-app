@@ -16,6 +16,7 @@ import {
   type PlacesDuPapier,
   type TailleImage,
 } from "@/lib/places-du-papier";
+import type { DocumentHabille } from "@/lib/reglages-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
 import { TexteDessine, useTexteALEcran } from "./texte-encadre";
@@ -249,8 +250,8 @@ export function Etat({ ton, children, dataAtlas }: { ton?: Ton; children: React.
 }
 
 /**
- * « Enregistré au fur et à mesure. », la coche verte devant : le numéro et
- * l'allure s'enregistrent seuls, sans bouton, et il doit le lire.
+ * « Enregistré au fur et à mesure. », la coche verte devant : le numéro
+ * s'enregistre seul, sans bouton, et il doit le lire.
  */
 export function Enregistre({ enCours }: { enCours: boolean }) {
   return (
@@ -279,6 +280,7 @@ export function Enregistre({ enCours }: { enCours: boolean }) {
  * fond derrière tout, à la part de la page qu'il occupe sur le papier.
  */
 export function Feuille({
+  document,
   allure,
   logos,
   places,
@@ -286,8 +288,10 @@ export function Feuille({
   nom,
   numero,
 }: {
+  /** Le devis ou la facture : son titre. */
+  document: DocumentHabille;
   allure: Allure;
-  /** Ses logos, le sien d'abord (`sesLogos`). */
+  /** Ses logos, le sien d'abord. */
   logos: LogoPose[];
   /** Où il a placé ses logos, son texte et son fond (« Placer mon logo »), ou `null` : la page du jour. */
   places: PlacesDuPapier | null;
@@ -328,8 +332,8 @@ export function Feuille({
   const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
   const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
   // Le fond porte l'image qu'il lui a donnée, sinon son logo. La feuille est
-  // la première page du devis : il y est si « Sur le devis et la facture »
-  // est allumé, la même règle que le papier.
+  // la première page du document : il y est si « Sur le devis », ou « Sur la
+  // facture », est allumé, la même règle que le papier.
   const fond = places?.fond && fondSurLaPage(places.fond, "document") ? places.fond : null;
   const sien = logos.find((l) => l.id === null);
   const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
@@ -426,7 +430,7 @@ export function Feuille({
       </p>
       <div className="mb-[9px] mt-2.5 h-[1.5px]" style={{ backgroundColor: encre }} />
       <p className="flex items-baseline justify-between gap-3">
-        <span className="text-[15px] tracking-[0.2em]">DEVIS</span>
+        <span className="text-[15px] tracking-[0.2em]">{document === "facture" ? "FACTURE" : "DEVIS"}</span>
         <span className="text-[13px]" style={{ color: encre, fontVariantNumeric: "tabular-nums" }}>
           n° {numero}
         </span>

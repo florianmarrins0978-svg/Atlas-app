@@ -168,6 +168,14 @@ Les lots de la comptable (recherche, zip, « Nouveau depuis votre passage », va
 - **Le seuil de l'accent se calcule sur les teintes de l'écran** (`CONTRASTE_ACCENT_MINIMAL`). Une teinte proposée plus pâle que le doré le ferait baisser : c'est voulu, l'écran ne peut pas offrir moins lisible que ce que la photo accepte.
 - **Le geste se rejoue** : `npx tsx scripts/eprouver-photo-du-devis.mts` (serveur de développement, faux modèle ; la version bâtie refuse un modèle détourné).
 
+## LE DEVIS ET LA FACTURE ONT CHACUN LEUR ALLURE (22 décembre 2026)
+
+`ARCHITECTURE.md` §756, `docs/lot-la-meme-chose-pour-la-facture.md`. Avant d'y toucher :
+
+- **Un réglage n'écrit que le brouillon** (`allures_documents`) ; `entreprises.doc_*` et `logos_documents` ne bougent qu'à « Valider » (`validerLesAllures`). Une suite qui lit `doc_accent` ou `doc_places` après un geste doit valider d'abord (`scripts/_allures.ts`, `scripts/_allures-e2e.ts`).
+- **Un fichier d'image peut servir aux deux.** On n'efface que ce que `reglerUnDocument` ou `validerLesAllures` rend dans `aEffacer`, jamais l'image qu'on vient de quitter.
+- **`allureDesDocuments` demande le document** : l'avoir suit la facture, le contrat d'entretien suit le devis.
+
 ## `pdf-lib` EST `@cantoo/pdf-lib`, SOUS LE MÊME NOM (17 décembre 2026)
 
 `ARCHITECTURE.md` §725, `docs/lot-lecture-jpeg.md`. Avant d'y toucher :
@@ -431,7 +439,7 @@ Pour reprendre : la règle est `src/lib/lier-en-forfait.ts` ; le dépôt `lierEn
 Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0227`, devis et facture) : batterie jouée le 10 décembre (base 694 sur 694, navigateur 237 sur 239, les deux rouges venus d'ailleurs, comparés sur `main`). Avant d'y toucher :
 
 - **le texte se compose dans `src/lib/texte-de-la-page.ts`, et nulle part ailleurs** : l'écran et le PDF ne diffèrent que par la mesure d'une lettre (toile ou `fontkit`, le même fichier) ; une seconde composition lui montrerait une boîte que son devis n'a pas ;
-- **`fond.autre` vient de la base** (`placerLesLogos`), jamais de l'écran ;
+- **`fond.autre` vient de la base** (`placesGardees`, `src/lib/reglages-du-papier.ts`), jamais de l'écran ;
 - **le logo et le fond n'ont qu'une borne, `bornerImage`** (§679) : trois pages au plus par le plus grand côté, 60 points (ou la moitié) toujours sur la page, et la lecture (`horsDePortee`) couvre tout ce qu'elle donne. Une borne ajoutée ailleurs, à l'écran ou dans le PDF, l'empêcherait de couper son logo comme il l'a demandé ;
 - **éteints, le fond et le texte se gardent** (`placesAEcrire`) : « Remettre » ne doit pas effacer ses mots ;
 - **un style de texte invalide n'est pas corrigé, il n'est pas posé** (`lireTexte`) ; seules la taille et l'arc se bornent ;
@@ -514,7 +522,7 @@ Venu de la session 6, sur `main` le 9 décembre avec les sept autres lots (nivea
 - **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
 - **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ; **et cette page est son dernier devis envoyé** (`composerLeDevisAPlacer`, 9 décembre), l'exemple seulement s'il n'en a envoyé aucun ;
 - **les lots 2 (fond) et 3 (texte) écrivent dans la même colonne**, sous les clés `fond` et `texte`, relues par `lirePlaces` (voir en tête) ;
-- **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Tout passe par `src/server/repositories/logos-documents.ts` (ajouter, changer, retirer avec promotion du suivant, `placerLesLogos`) ;
+- **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Les règles (ajouter, changer, retirer avec promotion du suivant) vivent dans `src/lib/reglages-du-papier.ts`, leur écriture dans `src/server/repositories/allures-documents.ts` (§756) ;
 - **joué vert dans la batterie du 9 décembre** : `test-placer-mon-logo-e2e.ts`, `test-places-du-papier-db.ts` et `test-fichiers-autorisation-db.ts`. La suite navigateur y a trouvé un vrai défaut : L'allure gardait l'ancien aperçu au retour, corrigé par `revalidatePath` dans `placerLogoAction`. L'écran n'a pas été regardé à la main.
 
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE

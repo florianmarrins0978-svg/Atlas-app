@@ -24,7 +24,8 @@ function cas(nom: string, f: () => void) {
 console.log("=== Lire l'allure d'un devis photographié ===\n");
 
 /** Ce que l'écran lira : la phrase se compose à l'écriture (`reprendreAllureLue`). */
-const reserve = (a: { reserves: readonly string[] }) => a.reserves.join(", ");
+const reserve = (a: { reserves: readonly string[]; reservesDesMentions: readonly string[] }) =>
+  [...a.reserves, ...a.reservesDesMentions].join(", ");
 
 const BON = `{"fond":"#FAF9F5","accent":"#2F3B2F","police":{"empattements":true,"nom":"EB Garamond"},"conditions":{"validite_jours":30,"acompte_pourcent":30,"delai_paiement_jours":45,"moyens_paiement":"Virement, chèque","penalites":true,"pied":"Bien à vous, Eden Nature"}}`;
 
