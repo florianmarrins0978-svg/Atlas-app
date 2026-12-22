@@ -8,7 +8,7 @@ import {
   avancementDeLaVerification,
   etatDeVerification,
   noteDuRejet,
-  titreDeLEntree,
+  nomChezLeComptable,
   type VerdictDuComptable,
 } from "@/lib/pour-mon-comptable";
 import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue } from "@/lib/attestation-comptable";
@@ -387,7 +387,7 @@ async function dossierASigner(tx: DbOrTx, dossier: Dossier): Promise<{ ok: true;
       empreinteDuDossier: dossier.empreinte,
       lignes: lignes.map((l) => ({
         jour: l.jour,
-        libelle: titreDeLEntree(l),
+        libelle: nomChezLeComptable(l),
         montant: l.montant,
         sens: l.sens,
         verdict: l.verification.etat === "rejete" ? ("rejete" as const) : ("valide" as const),

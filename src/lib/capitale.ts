@@ -14,3 +14,13 @@
 export function enCapitale(texte: string): string {
   return texte ? texte[0].toLocaleUpperCase("fr") + texte.slice(1) : texte;
 }
+
+/**
+ * L'inverse, pour un mot repris au milieu d'une phrase : « Payé par carte »
+ * devient « payé par carte » après « Ticket Point P, ». Sept règles le
+ * recopiaient en ligne jusqu'au 22 décembre 2026 (trouvé par la revue du lot
+ * `quatre-choix`) ; la même garde le refuse.
+ */
+export function enMinuscule(texte: string): string {
+  return texte ? texte[0].toLocaleLowerCase("fr") + texte.slice(1) : texte;
+}

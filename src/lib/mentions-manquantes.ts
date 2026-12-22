@@ -42,6 +42,7 @@
  * vide, lui, partirait tel quel chez le client.
  */
 import { formeADuCapital } from "./formes-juridiques";
+import { enMinuscule } from "./capitale";
 import { CROCHET_DECENNALE, conditionsGeneralesRemplies } from "./conditions-generales";
 import { remarquesSurLAttestation, type AttestationLue } from "./attestation-lue";
 
@@ -225,6 +226,6 @@ export function manquesDeLaFacture(
 /** La phrase du refus côté serveur, quand l'écran a été contourné. */
 export function phraseDesManques(manques: readonly Manque[]): string {
   // Seule la première lettre s'abaisse : « votre SIRET », pas « votre siret ».
-  const liste = manques.map((x) => x.libelle.charAt(0).toLowerCase() + x.libelle.slice(1)).join(", ");
+  const liste = manques.map((x) => enMinuscule(x.libelle)).join(", ");
   return `Il manque une mention obligatoire : ${liste}.`;
 }

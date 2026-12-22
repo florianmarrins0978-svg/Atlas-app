@@ -37,7 +37,7 @@ cas("aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une 
   // La première lettre se prend de cinq façons ; `slice(0, 1)` échappait à la
   // garde (`periode-tva.ts`, trouvé par la revue du 21 décembre 2026).
   const motifs = [
-    /(?:\.charAt\(0\)|\[0\]\??|\.at\(0\)\??|\.(?:slice|substring|substr)\(0,\s*1\))\.(?:toUpperCase|toLocaleUpperCase)\([^)]*\)\s*\}?\s*(?:\+|\$\{)/g,
+    /(?:\.charAt\(0\)|\[0\]\??|\.at\(0\)\??|\.(?:slice|substring|substr)\(0,\s*1\))\.(?:toUpperCase|toLocaleUpperCase|toLowerCase|toLocaleLowerCase)\([^)]*\)\s*\}?\s*(?:\+|\$\{)/g,
   ];
   const fichiers = execFileSync("git", ["ls-files", "src/*.ts", "src/*.tsx"], { encoding: "utf8" })
     .trim()
@@ -50,7 +50,7 @@ cas("aucune copie : la capitale recollée à la suite du mot ne s'écrit qu'une 
       for (const m of s.matchAll(motif)) trouves.push(`${f}:${s.slice(0, m.index).split("\n").length}`);
     }
   }
-  assert.deepEqual(trouves, [], "écrire la capitale par enCapitale (src/lib/capitale.ts)");
+  assert.deepEqual(trouves, [], "écrire la capitale par enCapitale, la minuscule par enMinuscule (src/lib/capitale.ts)");
 });
 
 console.log(echecs === 0 ? "\nUne seule capitale : vert." : `\n${echecs} échec(s).`);

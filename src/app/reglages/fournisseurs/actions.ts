@@ -4,7 +4,7 @@ import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
-import { enregistrerObjet } from "@/server/storage";
+import { enregistrerObjet, lireObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
@@ -44,7 +44,10 @@ import {
 // 8 Mo. Une seconde liste de formats finirait par diverger de la première.
 import { refusDuDocumentVehicule } from "@/lib/vehicules";
 import { jourIso, jourNumerique } from "@/lib/jour";
-import { achatDeLaFacture } from "@/lib/achat-tva";
+import { achatDeLaFacture, montantSaisi, refusDuTicket, totauxATaper, tvaDuTicket } from "@/lib/achat-tva";
+import { estUnIdentifiant } from "@/lib/identifiant";
+import { typeDepuisCle } from "@/lib/type-de-fichier";
+import { extname } from "node:path";
 import { dossierDesTickets } from "@/server/repositories/achats-tva";
 
 // La borne de l'import des tarifs : un tableur plus lourd n'est plus une liste de prix.
@@ -370,6 +373,51 @@ export async function deposerDevisRecuAction(
   } catch (err) {
     journaliser("Dépôt d'un devis reçu impossible", err);
     return { ok: false, raison: "Le document n’a pas pu être gardé. Réessayez." };
+  }
+}
+
+/**
+ * TAPER LES TOTAUX D'UNE FACTURE ILLISIBLE — son choix du 22 décembre 2026
+ * (`appli/soignee/sans-banque-quatre-choix.html`, « Facture illisible ») :
+ * déposée sans totaux lus, elle n'entrait nulle part. Tapés sur la feuille d'un
+ * achat (son total, son taux, sa TVA), ils se posent comme des totaux lus
+ * (`poserTotauxDuDevisRecu`) : elle entre à Ma TVA et au dossier, comme une
+ * facture lue, par la même règle (`achatDeLaFacture`).
+ *
+ * Les nombres se relisent par la règle de la feuille (`refusDuTicket`,
+ * `tvaDuTicket`) : une requête forgée entend la même phrase. Une facture sans
+ * TVA n'y entre pas plus qu'une facture lue sans TVA : rien ne dit si elle est
+ * autoliquidée ou en franchise, et Ma TVA le demande.
+ */
+export async function taperLesTotauxAction(factureId: string, formData: FormData): Promise<{ ok: true } | Refus> {
+  const garde = await patron("taper les totaux d'une facture reçue");
+  if (!garde.ok) return garde;
+  const { ctx } = garde;
+  if (!estUnIdentifiant(factureId)) return { ok: false, raison: "Cette facture n’existe plus." };
+  const champs = { ttc: String(formData.get("totalTtc") ?? ""), taux: String(formData.get("tauxTva") ?? ""), tva: String(formData.get("tvaTicket") ?? "") };
+  const refus = refusDuTicket(champs);
+  if (refus) return { ok: false, raison: refus };
+  const totalTtc = montantSaisi(champs.ttc);
+  const tva = tvaDuTicket(champs.tva, totalTtc);
+  if (totalTtc === null || tva === null) return { ok: false, raison: "Il manque le total de la facture." };
+  const totaux = { totalHt: ((Math.round(totalTtc * 100) - Math.round(tva * 100)) / 100).toFixed(2), totalTtc: totalTtc.toFixed(2) };
+  try {
+    const facture = await getDevisRecu(ctx, factureId);
+    const societe = facture ? await getSociete(ctx, facture.societeId) : undefined;
+    if (!facture || !societe || facture.genre !== "facture") return { ok: false, raison: "Cette facture n’existe plus." };
+    if (!totauxATaper(facture)) return { ok: false, raison: "Ses totaux sont déjà connus." };
+    if (!achatDeLaFacture(totaux, societe.rubrique)) {
+      return { ok: false, raison: tva === 0 ? "Une facture sans TVA se note dans Ma TVA, où l’autoliquidation se choisit." : "Cette TVA dépasse le total de la facture." };
+    }
+    // Sa pièce est une copie de son fichier parmi les tickets, comme au dépôt
+    // (`entrerLaFactureAuxAchats` dit pourquoi elle ne se partage pas).
+    const copie = await enregistrerObjet(dossierDesTickets(ctx.entrepriseId), await lireObjet(facture.fichierCle), extname(facture.fichierCle), typeDepuisCle(facture.fichierCle));
+    await poserTotauxDuDevisRecu(ctx, facture.id, totaux, copie.storageKey);
+    declarerLEcriture();
+    return { ok: true };
+  } catch (err) {
+    journaliser("Totaux tapés d'une facture reçue impossibles à enregistrer", err);
+    return { ok: false, raison: "Les totaux n’ont pas pu être enregistrés. Réessayez." };
   }
 }
 

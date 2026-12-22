@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { enMinuscule } from "./capitale";
 import { tauxDeLaLigne, pourcentValide } from "./reduction-devis";
 import { formatEuros } from "./termines-par-mois";
 import { lireUnMontantTape } from "./import-tarifs";
@@ -162,10 +163,6 @@ export function motifDeLAvoir(choix: ChoixDuMotif, ecrit: string): string {
 export function ventilerTtc(ttc: Decimal, taux: string): { ht: Decimal; tva: Decimal } {
   const ht = ttc.times(100).dividedBy(new Decimal(taux).plus(100)).toDecimalPlaces(2);
   return { ht, tva: ttc.minus(ht) };
-}
-
-function enMinuscule(libelle: string): string {
-  return libelle.charAt(0).toLowerCase() + libelle.slice(1);
 }
 
 /**

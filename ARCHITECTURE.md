@@ -43801,7 +43801,7 @@ codés sur le socle du §747.
 |---|---|---|
 | « Payé par » sous un ticket (A) | demandé sous un ticket qui ne dit pas son moyen, jamais sous un ticket qu'une ligne paie ni sous un ticket d'un dossier arrêté, sauf rejeté | `payeParADemander` (`src/lib/achats-par-la-piece.ts`), `PayeParDuTicket.tsx` |
 | un ticket « Autre » se range (0247) | `achats_tva.categorie_comptable`, posée d'un appui sur le relevé ; la ligne qui le paie ensuite garde ce choix (`relierTicket` le copie si elle n'en a pas), le sien l'emporte, « Reprendre celle que dit la pièce » rend la nature | `poserCategorieDuTicket` (`achats-tva.ts`), `relierTicket` (`pour-mon-comptable.ts`) |
-| l'apport sur le PDF et l'Excel (B) | la colonne d'un dossier sans banque s'appelle « Paiement », et la ligne d'un achat dit « dont un apport personnel de … » : deux règles lues par le PDF et l'Excel | `colonneDuPaiement`, `libelleAvecLApport` (`src/lib/dossier-du-comptable.ts`) |
+| l'apport sur le PDF et l'Excel (B) | la colonne d'un dossier sans banque s'appelle « Paiement », et la ligne d'un achat dit « dont un apport personnel de … » : deux règles lues par le PDF et l'Excel ; la première, depuis le 22 décembre, par l'écran de sa comptable aussi (§ « Quatre choix sans banque ») | `colonneDuPaiement`, `libelleAvecLApport` (`src/lib/dossier-du-comptable.ts`) |
 | la facture d'un fournisseur (B, 0248) | ses deux totaux lus, elle entre aux achats à son dépôt (`achats_tva.facture_recue_id`), sa TVA par `tvaDeLaFacture` seule (HT nul, au-dessus du TTC ou égal : rien n'entre, la TVA « à lire sur la pièce ») ; elle reste offerte aux lignes (`facturesRecuesLibres`) tant qu'aucune ne paie son achat et qu'il n'est pas payé en espèces, et la ligne qui la prend paie l'achat sans le recompter | `entrerLaFactureAuxAchats` (`achats-tva.ts`), `achatDeLaFacture` (`src/lib/achat-tva.ts`) |
 | le ticket rejeté se reprend | en photo, rangée sans être relue (`rangerPhotoSeuleAction`), l'ancienne photo dans la file à purger ; ou corrigé sur sa feuille rouverte ; il revient « corrigé » à sa date de retouche | `joindrePhotoAchat`, `corrigerAchat` (`achats-tva.ts`) |
 
@@ -44319,3 +44319,46 @@ l'un l'autre, la lecture descend dans son propre module (`lignesVerifiees`,
 `avecVerification`, `lignesDuDossierRange`, `verdictsDuDossier`), que les deux
 importent. Seuls les dossiers qui portent un rejet se relisent
 (`dossiersAvecUnRejet`) : ce sont les seuls où une ligne peut être corrigée.
+
+## §756 : Quatre choix sans banque : son nom chez la comptable, les totaux tapés, « Sans facture », « En double ? »
+
+Ses choix du 22 décembre 2026 sur `appli/soignee/sans-banque-quatre-choix.html` :
+*« Chez ta comptable B / Le reste je valide les proposer / Pour en double la B
+mais faut d'abord sélectionner le mode de paiement avant de pouvoir la valider
+ou non »*.
+
+**Chez la comptable, un ticket entré seul porte sa pièce et son paiement.**
+`nomChezLeComptable` (`src/lib/pour-mon-comptable.ts`) écrit « Ticket Point P,
+payé par carte » ; une ligne de banque garde son libellé. Trois lecteurs, une
+règle : son écran (`lignes-a-verifier.ts`), l'attestation qu'elle signe
+(`verification-comptable.ts`, `dossierASigner`) et sa rangée « Achats » de
+l'« En cours » (`acces-comptable.ts`). Le PDF et le FEC gardent
+`titreDeLEntree` : leur colonne « Paiement » dit déjà le moyen. La colonne de
+son écran s'appelle comme celle du PDF, par `colonneDuPaiement`, qui prend
+désormais « un achat par sa pièce » et non plus le dossier entier.
+
+**« Totaux non lus. »** `totauxATaper` (`src/lib/achat-tva.ts`) : une facture
+reçue dont la lecture n'a pas rendu ses deux totaux. Sa fiche le dit, et
+« Taper les totaux » ouvre `FeuilleAchat` en mode facture ;
+`taperLesTotauxAction` (`src/app/reglages/fournisseurs/actions.ts`) pose les
+totaux, copie la pièce parmi les tickets et la fait entrer aux achats par la
+même porte qu'au dépôt. Une facture lue SANS TVA a ses totaux : elle se note
+dans Ma TVA, où l'autoliquidation se choisit.
+
+**« Sans facture. »** Sous une ligne sans pièce, le relevé dit « Sans facture »
+quand la ligne est un virement au sens de `genreDeLaLigne`
+(`src/app/termines/comptable/a-regarder.ts`), la règle même qui choisit le
+bouton de sa carte. L'état d'une période dit « N à justifier », comme le
+filtre et la case du haut (`etatDeLaPeriode`).
+
+**« En double ? »** La table `achats_distincts` (migration 0254, FORCE RLS)
+garde les paires qu'il a dites « Une autre ». `achatsEnDouble`
+(`src/lib/achat-en-double.ts`) pose la question sous l'achat né d'une facture
+déposée, face à l'achat du même fournisseur et du même total le plus proche
+par sa date, sauf une paire dite distincte, et sauf deux achats déjà TENUS
+(dans un dossier rangé, ou payés par une ligne) : aucune réponse n'y pourrait
+rien. Les deux boutons restent gris tant que « Payé par » n'est pas dit
+(`payeParADemander`), et le serveur le refuse aussi (`trancherLeDouble`).
+« La même » retire l'achat qui n'est pas tenu, l'autre d'abord
+(`achatARetirer`) ; si la photo est déjà dans un dossier arrêté, c'est la
+facture qui part.

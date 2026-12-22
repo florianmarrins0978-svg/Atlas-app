@@ -35,6 +35,7 @@ import PastillePleine from "./PastillePleine";
 import PayePar from "./PayePar";
 import PreuvesRepas from "./PreuvesRepas";
 import { ajouterAchatAction, contexteAutoliquidationAction, corrigerAchatAction } from "./actions";
+import { taperLesTotauxAction } from "@/app/reglages/fournisseurs/actions";
 import type { AchatACorriger } from "@/server/repositories/achats-tva";
 
 /** Ce que la lecture propose — jamais ce qui est enregistré. */
@@ -81,6 +82,7 @@ export default function FeuilleAchat({
   aujourdHui,
   mouvementId,
   corriger,
+  facture,
   avantLeBouton,
   onEnregistre,
 }: {
@@ -96,6 +98,14 @@ export default function FeuilleAchat({
    * raison du rejet, et enregistre sur lui (`corrigerAchatAction`).
    */
   corriger?: { achat: AchatACorriger; raison: string | null };
+  /**
+   * Une facture déposée sur la fiche d'un fournisseur, ses totaux non lus (son
+   * choix du 22 décembre 2026, `appli/soignee/sans-banque-quatre-choix.html`) :
+   * la feuille se réduit à son total, son taux et sa TVA ; son fournisseur et
+   * sa nature viennent de la fiche, et ses totaux se posent comme des totaux
+   * lus (`taperLesTotauxAction`). « Payé par » se demande ensuite dans Ma TVA.
+   */
+  facture?: { id: string; fournisseur: string; nom: string; nature: NatureAchat };
   /** Ce qui se dit sous la saisie selon la date (la période où l'achat tombera). */
   avantLeBouton?: (date: string) => React.ReactNode;
   onEnregistre: (date: string) => void;
@@ -112,7 +122,7 @@ export default function FeuilleAchat({
   const [ecart, setEcart] = useState<{ ligne: number; piece: number } | null>(null);
 
   const deja = corriger?.achat ?? null;
-  const [fournisseur, setFournisseur] = useState(deja?.fournisseur ?? lu?.fournisseur ?? "");
+  const [fournisseur, setFournisseur] = useState(deja?.fournisseur ?? facture?.fournisseur ?? lu?.fournisseur ?? "");
   const [date, setDate] = useState(deja?.dateAchat ?? lu?.date ?? aujourdHui);
   const [saisie] = useState(() =>
     saisieDepuisLaLecture(
@@ -135,7 +145,7 @@ export default function FeuilleAchat({
   // ce qui se récupère compte (`recuperation`, `src/lib/achat-tva.ts`).
   // Utilitaire et Perso sont cochés d'avance : *« 99 % du temps ce sera ça »*.
   // La lecture PROPOSE la nature ; sans elle, aucune puce n'est cochée.
-  const [nature, setNature] = useState<NatureAchat | null>(deja?.nature ?? lu?.nature ?? null);
+  const [nature, setNature] = useState<NatureAchat | null>(deja?.nature ?? facture?.nature ?? lu?.nature ?? null);
   const [vehicule, setVehicule] = useState<VehiculeAchat>(deja?.vehicule ?? "utilitaire");
   const [repas, setRepas] = useState<RepasAchat>(deja?.repas ?? "perso");
   const [avecQui, setAvecQui] = useState(deja?.avecQui ?? "");
@@ -158,6 +168,8 @@ export default function FeuilleAchat({
   const [touche, setTouche] = useState(deja !== null);
   const [contexte, setContexte] = useState<{ franchise: boolean; fournisseurs: string[] } | null>(null);
   useEffect(() => {
+    // Une facture aux totaux tapés n'est pas autoliquidée ici : comme une facture lue, elle ne le dit pas.
+    if (facture) return;
     let vivant = true;
     contexteAutoliquidationAction()
       .then((c) => vivant && setContexte(c))
@@ -165,9 +177,9 @@ export default function FeuilleAchat({
     return () => {
       vivant = false;
     };
-  }, []);
+  }, [facture]);
   const deLaDerniere = !lu?.autoliquidation && contexte !== null && fournisseur.trim() !== "" && contexte.fournisseurs.includes(nomDeFournisseur(fournisseur));
-  const auto = touche ? autoliquidee : autoliquidee || deLaDerniere;
+  const auto = facture ? false : touche ? autoliquidee : autoliquidee || deLaDerniere;
 
   /** La TVA se calcule pendant la frappe — la faire calculer de tête sur un
    *  coin de camionnette, c'est la faire écrire fausse. */
@@ -218,7 +230,9 @@ export default function FeuilleAchat({
     // Corrigé, il n'est pris pour aucune ligne : jamais d'écart à montrer.
     const r: { ok: true } | { ok: false; raison: string; ecart?: { ligne: number; piece: number } } = corriger
       ? await corrigerAchatAction(corriger.achat.id, fd)
-      : await ajouterAchatAction(fd);
+      : facture
+        ? await taperLesTotauxAction(facture.id, fd)
+        : await ajouterAchatAction(fd);
     setEnCours(false);
     if (!r.ok) {
       if (r.ecart) setEcart(r.ecart);
@@ -313,10 +327,10 @@ export default function FeuilleAchat({
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
       <p className={`text-center ${libelleCaps}`} style={{ color: colors.or }}>
-        {corriger ? "Corriger un achat" : photoCle ? (enPdf ? "Facture en PDF" : "Ticket photographié") : "Écrire un achat"}
+        {corriger ? "Corriger un achat" : facture ? facture.fournisseur : photoCle ? (enPdf ? "Facture en PDF" : "Ticket photographié") : "Écrire un achat"}
       </p>
       <p className={`${corriger ? "" : "mb-3.5 "}mt-2 text-center text-[20px]`} style={{ fontFamily: font.display }}>
-        {corriger ? jourEtMois(corriger.achat.dateAchat) : photoCle ? "Ses montants" : "À la main"}
+        {corriger ? jourEtMois(corriger.achat.dateAchat) : facture ? facture.nom : photoCle ? "Ses montants" : "À la main"}
       </p>
       {corriger && (
         <p className="mb-3.5 text-center text-[15px]" style={{ color: colors.carteRougeTexte }} data-atlas="raison-du-rejet">
@@ -325,6 +339,8 @@ export default function FeuilleAchat({
       )}
 
       <div className="flex flex-col gap-px overflow-hidden rounded-xl" style={{ backgroundColor: colors.lineSoft }}>
+        {!facture && (
+          <>
         <Ligne libelle="Où">
           <input
             value={fournisseur}
@@ -387,6 +403,8 @@ export default function FeuilleAchat({
             </span>
           </div>
         )}
+          </>
+        )}
 
         {nature === "carburant" && (
           <EnDeux
@@ -426,7 +444,7 @@ export default function FeuilleAchat({
         )}
 
         {/* Autoliquidée, la facture n'a ni taux ni TVA : son montant est son hors taxe. */}
-        <Ligne libelle={auto ? "Total hors taxe" : "Total payé"}>
+        <Ligne libelle={auto ? "Total hors taxe" : facture ? "Total TTC" : "Total payé"}>
           <input
             inputMode="decimal"
             {...caseTtc.caseProps}
@@ -435,7 +453,7 @@ export default function FeuilleAchat({
           />
         </Ligne>
         {/* Pris pour une ligne de banque, c'est la ligne qui le paie : rien à demander. */}
-        {!mouvementId && (
+        {!mouvementId && !facture && (
           <div className="px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
             <PayePar moyen={moyen} onChoix={setMoyen} />
           </div>
@@ -450,7 +468,7 @@ export default function FeuilleAchat({
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
         </Ligne>
-        <Ligne libelle="TVA du ticket">
+        <Ligne libelle={facture ? "TVA de la facture" : "TVA du ticket"}>
           <input
             inputMode="decimal"
             {...caseTva.caseProps}
@@ -510,7 +528,7 @@ export default function FeuilleAchat({
             ? "Autoliquidée sur sa dernière facture : vérifiez que celle-ci porte la mention."
             : photoCle
           ? `${depart.lecture || `${enPdf ? "Facture lue" : "Ticket lu"}. Vérifiez les montants avant d’ajouter.`}${garderLePapier}`
-          : "La TVA se calcule depuis le total et le taux. Si votre ticket en affiche une autre, écrivez la sienne : c’est elle qui fait foi."}
+          : `La TVA se calcule depuis le total et le taux. Si votre ${facture ? "facture" : "ticket"} en affiche une autre, écrivez la sienne : c’est elle qui fait foi.`}
       </p>
 
       {avantLeBouton?.(date)}
@@ -552,7 +570,7 @@ export default function FeuilleAchat({
         style={{ backgroundColor: colors.plein, color: colors.cream, fontFamily: font.display, opacity: armé ? 1 : 0.35 }}
         data-atlas="ajouter-aux-achats"
       >
-        {enCours ? "Enregistrement…" : corriger ? "Enregistrer" : "Ajouter aux achats"}
+        {enCours ? "Enregistrement…" : corriger || facture ? "Enregistrer" : "Ajouter aux achats"}
       </button>
       <button type="button" onClick={onFermer} className="mt-1.5 w-full rounded-full py-3 text-[14.5px]" style={{ color: colors.muted }}>
         Annuler

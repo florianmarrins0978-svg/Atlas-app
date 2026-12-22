@@ -56,6 +56,8 @@ import type { SocieteProposee } from "./actions";
 import Picto from "@/components/atlas/reglages/Picto";
 import { retoucherLAdresse } from "@/components/atlas/journal-navigateur";
 import { visionneuseDuDocumentRecu } from "@/lib/visionneuse-pdf";
+import { natureDeLaRubrique } from "@/lib/achat-tva";
+import FeuilleAchat from "@/app/termines/tva/FeuilleAchat";
 
 export type SocieteVue = {
   id: string;
@@ -79,6 +81,8 @@ type Recu = {
   nature: "photo" | "pdf" | "tableur";
   fichierNom: string | null;
   totalTtc: string | null;
+  /** Une facture aux totaux non lus, qui n'est pas entrée aux achats (`totauxATaper`). */
+  totauxATaper: boolean;
 };
 
 type Marges = { materiel: string | null; mainOeuvre: string | null };
@@ -724,6 +728,8 @@ function Fiche({
   const [telephone, setTelephone] = useState(societe.telephone ?? "");
   const [alerteTelephone, setAlerteTelephone] = useState<string | null>(null);
   const [refus, setRefus] = useState<string | null>(null);
+  // La facture dont il tape les totaux : la feuille d'un achat s'ouvre sur elle.
+  const [aTaper, setATaper] = useState<Recu | null>(null);
   const [article, setArticle] = useState({ nom: "", unite: UNITES_ACHAT[rubrique][0], prix: "" });
   // « -50 » se refuse à la sortie de la case, par la règle que l'action
   // rejoue (`ajouterPrixAction`), et la case revient à ce qu'elle portait.
@@ -855,6 +861,7 @@ function Fiche({
   const demandes = dateesAMontrer(societe.demandes, { saisie, periode });
 
   return (
+    <>
     <BottomSheet open onBackdropClick={onFermer}>
       <div data-atlas="fiche-societe" className="min-h-[70svh]">
         <div className="mt-1 flex items-center gap-3">
@@ -1203,6 +1210,7 @@ function Fiche({
                   lignes={recus}
                   saisie={saisie}
                   ligne={(d) => (
+                    <>
                     <div className="flex min-h-[66px] items-center gap-3 py-2.5" data-atlas={facture ? "facture-recue" : "devis-recu"}>
                       {d.nature === "photo" ? (
                         <Image
@@ -1224,7 +1232,9 @@ function Fiche({
                         </span>
                         <small className="mt-0.5 block text-[14px] leading-[1.35]" style={{ color: colors.inkSoft }}>
                           {facture
-                            ? `Reçue le ${d.recuLe}${d.totalTtc ? `, ${enEuros(d.totalTtc)} TTC` : ""}`
+                            ? d.totauxATaper
+                              ? `Reçue le ${d.recuLe}. Totaux non lus.`
+                              : `Reçue le ${d.recuLe}${d.totalTtc ? `, ${enEuros(d.totalTtc)} TTC` : ""}`
                             : `Reçu le ${d.recuLe}, ${d.nature === "photo" ? "Photo" : d.fichierNom ?? "PDF"}`}
                         </small>
                       </span>
@@ -1254,6 +1264,12 @@ function Fiche({
                         </a>
                       )}
                     </div>
+                    {facture && d.totauxATaper && (
+                      <button type="button" onClick={() => setATaper(d)} className={`mb-2.5 w-full ${boutonCreux}`} style={styleCreux} data-atlas="taper-les-totaux">
+                        Taper les totaux
+                      </button>
+                    )}
+                    </>
                   )}
                 />
               </div>
@@ -1303,6 +1319,20 @@ function Fiche({
         )}
       </div>
     </BottomSheet>
+    {/* Hors de la fiche, par-dessus elle : la feuille d'un achat, réduite aux
+        totaux de la facture (son choix du 22 décembre 2026). */}
+    {aTaper && (
+      <FeuilleAchat
+        key={aTaper.id}
+        ouverte
+        onFermer={() => setATaper(null)}
+        depart={{ photoCle: null, photoNetteCle: null, lu: null, lecture: null, refus: null }}
+        aujourdHui={aTaper.jour}
+        facture={{ id: aTaper.id, fournisseur: societe.nom, nom: aTaper.nom, nature: natureDeLaRubrique(rubrique) }}
+        onEnregistre={() => setATaper(null)}
+      />
+    )}
+    </>
   );
 }
 

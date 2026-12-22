@@ -14,6 +14,7 @@ import { getOutil } from "../src/server/ai/tools/registre";
 import { listerDossiers } from "../src/server/repositories/dossiers-comptables";
 import { creerLienComptable, dossierASignerParJeton, dossierParJeton, poserVerdictParJeton, verificationsDesDossiers } from "../src/server/repositories/verification-comptable";
 import { carteDeLaLigne } from "../src/app/termines/comptable/a-regarder";
+import { lignesAVerifier } from "../src/app/comptable/[jeton]/lignes-a-verifier";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { ajouterAchatAction, completerRepasAction, supprimerAchatAction } from "../src/app/termines/tva/actions";
@@ -263,6 +264,10 @@ async function main() {
         ["ticket", "Cedeo", "Payé par chèque", "a_verifier"],
       ]
     );
+    // Son choix B du 22 décembre 2026 : à l'écran, sous « Paiement », la pièce et son paiement.
+    const aLEcran = lignesAVerifier(d.lignes);
+    assert.deepEqual(aLEcran.map((l) => l.libelle), ["Ticket Point P, payé par carte", "Ticket Brico Dépôt, payé en espèces", "Ticket Leroy Merlin, paiement non dit", "Ticket Cedeo, payé par chèque"]);
+    assert.ok(aLEcran.every((l) => l.parSaPiece), "un ticket entré seul ne nomme pas sa colonne « Paiement »");
   });
 
   await test("elle rejette un ticket : son verdict vise le ticket, et Mes dossiers le compte", async () => {
@@ -274,11 +279,13 @@ async function main() {
     assert.deepEqual(v.rejets.map((r) => [r.ligne.ticket?.fournisseur, r.note]), [["Point P", "Photo illisible"]]);
   });
 
-  await test("chez elle comme dans Mes dossiers, un ticket entré seul porte le nom de sa pièce, pas comment il a été payé", async () => {
+  // Son choix B du 22 décembre 2026 : chez elle, l'attestation aussi dit la
+  // pièce ET comment elle a été payée ; Mes dossiers garde le nom de la pièce.
+  await test("sur l'attestation qu'elle signe, un ticket entré seul porte le nom de sa pièce et comment il a été payé ; dans Mes dossiers, sa pièce", async () => {
     for (const l of (await dossierParJeton(jeton))!.lignes.filter((x) => x.id !== pointP)) assert.deepEqual(await poserVerdictParJeton(jeton, l.id, "valide", null), { ok: true });
     const a = await dossierASignerParJeton(jeton, new Date());
     assert.ok(a.ok, `le dossier à signer ne s'ouvre pas : ${a.ok ? "" : a.raison}`);
-    assert.deepEqual(a.dossier.lignes.map((l) => l.libelle), ["Ticket Point P", "Ticket Brico Dépôt", "Ticket Leroy Merlin", "Ticket Cedeo"]);
+    assert.deepEqual(a.dossier.lignes.map((l) => l.libelle), ["Ticket Point P, payé par carte", "Ticket Brico Dépôt, payé en espèces", "Ticket Leroy Merlin, paiement non dit", "Ticket Cedeo, payé par chèque"]);
     const [v] = await verificationsDesDossiers(ctx);
     assert.equal(carteDeLaLigne(v.rejets[0]!.ligne, [], [], "Photo illisible").qui, "Point P", "la carte du rejet s'appelle comme son paiement");
   });
@@ -595,7 +602,7 @@ async function main() {
     const enCours = await releveDuDossier(ctxRelie, await dossierEnCours(ctxRelie, le("2026-11-30")));
     assert.deepEqual(totauxDuReleve(comptes(enCours)), { entrees: 24000, sorties: 5000 });
     // La case parle comme avec une banque : le retrait attend sa pièce.
-    assert.deepEqual(await etatDuDossier(ctxRelie, await dossierEnCours(ctxRelie, le("2026-11-30"))), { texte: "1 sans ticket", ton: "rouge" });
+    assert.deepEqual(await etatDuDossier(ctxRelie, await dossierEnCours(ctxRelie, le("2026-11-30"))), { texte: "1 à justifier", ton: "rouge" });
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

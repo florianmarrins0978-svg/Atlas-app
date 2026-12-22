@@ -3718,6 +3718,23 @@ export const achatsTva = pgTable("achats_tva", {
   createdBy: uuid("created_by").references(() => users.id),
 });
 
+/**
+ * « Une autre » dans Ma TVA (migration 0254, son choix B du 22 décembre 2026) :
+ * l'achat né d'une facture déposée et l'achat qu'il a dit être un autre. La
+ * question « En double ? » ne revient plus sur ce couple (`achatsEnDouble`).
+ */
+export const achatsDistincts = pgTable(
+  "achats_distincts",
+  {
+    entrepriseId: uuid("entreprise_id").notNull(),
+    factureId: uuid("facture_id").notNull(),
+    autreId: uuid("autre_id").notNull(),
+    ditLe: timestamp("dit_le", { withTimezone: true }).notNull().defaultNow(),
+    ditPar: uuid("dit_par"),
+  },
+  (t) => [primaryKey({ columns: [t.entrepriseId, t.factureId, t.autreId] })]
+);
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Diagnostic végétal (migration 0056) — deux mondes qui ne se mélangent jamais
 // ═══════════════════════════════════════════════════════════════════════════
