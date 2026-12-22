@@ -120,8 +120,8 @@
 </tr>
 <tr>
 <td>la batterie</td>
-<td><strong>pas jouée</strong> : le lot touche la connexion à la base, donc tous les écrans (niveau 3). Elle attend ton « oui » ; sans elle, <code>main</code> refuse le lot</td>
-<td><code>npm run niveau</code> : « l'accès à la base : schéma, client, isolation », 87 écrans</td>
+<td><strong>verte, une seule pour mes deux lots</strong> (celui-ci et le générateur des pages), sur ton « Ok prend tout ce que tu as comme lot et joue qu'une seul batterie », après la fusion de <code>main</code> (<code>f18745213</code>) : types, lint, construction, mémoire, 760 sur 760 suites, 266 sur 266 suites navigateur, la connexion derrière un proxy. Le journal du serveur des suites : 0 « already executing »</td>
+<td><code>npm run verifier:avant-livraison</code> : « ✅ Batterie complète au vert » ; <code>grep -c "already executing" /tmp/atlas-serveur-e2e.log</code> : 0</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
@@ -184,7 +184,7 @@
 <tr>
 <td>les fichiers de <code>src/server</code> qui lancent plusieurs requêtes ensemble sur une transaction</td>
 <td><code>git grep -n -A4 "Promise.all(" -- 'src/server/*<em>/</em>.ts' | grep -E "\btx\b|\(tx|, tx" | sed -E 's/[-:][0-9]+[-:].*//' | sort -u | wc -l</code></td>
-<td>16 fichiers</td>
+<td>16 fichiers au départ du lot ; 17 après la fusion de <code>main</code> (<code>f18745213</code>), que la file sert de même</td>
 </tr>
 <tr>
 <td>les écrans et gardes qui font partager une transaction (<code>lireLEcran</code>)</td>
@@ -234,7 +234,7 @@
 <tr>
 <td>les suites base</td>
 <td><code>ls scripts/test-*-db.ts | wc -l</code>, plus <code>scripts/test-seed-conserve-identifiants.ts</code> et <code>scripts/test-diagnostic-base.ts</code>, qui passent aussi par la base</td>
-<td>162 + 2 = 164</td>
+<td>162 + 2 = 164 ; 165 + 2 après la fusion de <code>main</code>, toutes jouées par la batterie</td>
 </tr>
 <tr>
 <td>les écrans atteints</td>
@@ -294,7 +294,7 @@
 </tr>
 <tr>
 <td>le retour au sommaire du générateur (<code>scripts/md-en-page.mjs</code>)</td>
-<td><code>for f in $(git ls-files '*.html'); do n=$(grep -c 'href="#sommaire"' "$f"); i=$(grep -c 'id="sommaire"' "$f"); [ "$n" -gt 0 ] &amp;&amp; [ "$i" -eq 0 ] &amp;&amp; echo "$f"; done | wc -l</code> : 291 avant, 0 après</td>
+<td><code>for f in $(git ls-files '*.html'); do n=$(grep -c 'href="#sommaire"' "$f"); i=$(grep -c 'id="sommaire"' "$f"); [ "$n" -gt 0 ] &amp;&amp; [ "$i" -eq 0 ] &amp;&amp; echo "$f"; done | wc -l</code> : 291 avant, 0 après ; la fusion de <code>main</code> en apportait 14 de plus, régénérées : 0</td>
 <td>chaque page de document : <code>git grep -ln "md-en-page" -- scripts</code> ; <code>scripts/fusionner-maquettes.mjs</code> pose son propre retour, qui a sa cible (<code>:1005</code>)</td>
 <td><code>npx tsx scripts/test-tableau-markdown.ts</code> : vert ; <code>git diff --numstat -- '*.html'</code> : rien d'ajouté, hors des deux pages de ce lot</td>
 </tr>
@@ -361,9 +361,9 @@
 <td><strong>corrigé</strong> : réécrit sur ce que la file fait (<code>scripts/test-une-requete-a-la-fois-db.ts:35</code>)</td>
 </tr>
 <tr>
-<td>la mémoire du dépôt (<code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code> §747) et un garde contre l'oubli</td>
+<td>la mémoire du dépôt (<code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code> §755) et un garde contre l'oubli</td>
 <td>rien ne disait à la session suivante qu'un pool neuf doit poser la file, et rien ne la rattrapait</td>
-<td><strong>corrigé</strong> : <code>HANDOVER.md</code> en tête, §747 complété ; un cas de la suite exige la file sur chaque <code>new Pool(</code> de <code>src/</code>, vu rouge quand <code>client.ts</code> ne la pose plus</td>
+<td><strong>corrigé</strong> : <code>HANDOVER.md</code> en tête, §755 complété ; un cas de la suite exige la file sur chaque <code>new Pool(</code> de <code>src/</code>, vu rouge quand <code>client.ts</code> ne la pose plus</td>
 </tr>
 <tr>
 <td>les 87 écrans du niveau (<code>npm run niveau</code>)</td>
@@ -388,8 +388,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>la batterie entière (niveau 3 : la connexion sert tous les écrans), puis la poussée sur <code>main</code></td>
-<td>toi, ton « oui » ; puis Claude</td>
+<td>~~la batterie entière, puis la poussée sur <code>main</code>~~</td>
+<td><strong>faites le 22 décembre 2026</strong> : batterie unique verte, lot sur <code>main</code></td>
 </tr>
 <tr>
 <td>sur ton espace, le journal du serveur ne doit plus jamais dire « already executing a query »</td>

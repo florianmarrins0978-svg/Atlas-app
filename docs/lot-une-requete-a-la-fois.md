@@ -29,7 +29,7 @@ de côté avec ton « 3 ok ».
 | un second défaut de ma version, trouvé par la revue | **une requête lancée sans être attendue échouait en silence** : la file observait la promesse rendue à l'appelant, et Node ne signalait plus son rejet. Corrigé : la file observe sa propre promesse, l'appelant reçoit la sienne, que personne d'autre n'observe, comme avec `pg` seul | `src/server/db/une-requete-a-la-fois.ts` (`envoi`, `reponse`) ; le cas « un échec non attendu reste signalé », vu rouge avant (« rejets signalés : 0 ») |
 | la suite qui tient la règle | `test-une-requete-a-la-fois-db` : dix cas sous `atlas_app`. **Rouge avant la correction** (cinq échecs, dont l'avertissement de `pg` mot pour mot) ; rouge quand la file oublie d'avancer après une erreur, quand elle oublie un rappel (la suite reste suspendue), quand elle fige l'envoi, quand elle avale un échec non attendu, et quand `client.ts` ne la pose plus (le cas qui exige la file sur chaque pool de `src/`) | `npx tsx scripts/test-une-requete-a-la-fois-db.ts` : « ✅ 0 échec(s) », deux fois |
 | trouvé en chemin : les pages des documents | en vérifiant les ancres de cette page, **291 pages de `docs/` et `appli/` portaient sous chaque titre un « ↑ Sommaire » qui ne menait nulle part** (elles n'ont pas de sommaire). Corrigé dans le générateur : le retour n'est posé que si la page a un sommaire. 274 pages régénérées (la nouvelle ne diffère de l'ancienne que par ces liens) ; sur les 17 autres, dont la source a changé depuis, seuls ces liens sont retirés | `scripts/md-en-page.mjs` (`aUnSommaire`) ; `npx tsx scripts/test-tableau-markdown.ts`, vu rouge avant (« un « ↑ Sommaire » vise une ancre que la page n'a pas ») ; liens morts restants sur les pages du dépôt : 0 |
-| la batterie | **pas jouée** : le lot touche la connexion à la base, donc tous les écrans (niveau 3). Elle attend ton « oui » ; sans elle, `main` refuse le lot | `npm run niveau` : « l'accès à la base : schéma, client, isolation », 87 écrans |
+| la batterie | **verte, une seule pour mes deux lots** (celui-ci et le générateur des pages), sur ton « Ok prend tout ce que tu as comme lot et joue qu'une seul batterie », après la fusion de `main` (`f18745213`) : types, lint, construction, mémoire, 760 sur 760 suites, 266 sur 266 suites navigateur, la connexion derrière un proxy. Le journal du serveur des suites : 0 « already executing » | `npm run verifier:avant-livraison` : « ✅ Batterie complète au vert » ; `grep -c "already executing" /tmp/atlas-serveur-e2e.log` : 0 |
 
 ## Ce que la correction a supprimé
 
@@ -60,7 +60,7 @@ corrigerai dans un lot à part. »)
 
 | Liste | Commande | Nombre |
 |---|---|---|
-| les fichiers de `src/server` qui lancent plusieurs requêtes ensemble sur une transaction | `git grep -n -A4 "Promise.all(" -- 'src/server/**/*.ts' \| grep -E "\btx\b\|\(tx\|, tx" \| sed -E 's/[-:][0-9]+[-:].*//' \| sort -u \| wc -l` | 16 fichiers |
+| les fichiers de `src/server` qui lancent plusieurs requêtes ensemble sur une transaction | `git grep -n -A4 "Promise.all(" -- 'src/server/**/*.ts' \| grep -E "\btx\b\|\(tx\|, tx" \| sed -E 's/[-:][0-9]+[-:].*//' \| sort -u \| wc -l` | 16 fichiers au départ du lot ; 17 après la fusion de `main` (`f18745213`), que la file sert de même |
 | les écrans et gardes qui font partager une transaction (`lireLEcran`) | `git grep -ln "lireLEcran(" -- src \| grep -v with-entreprise.ts` | 2 (`src/server/garde-page.ts`, `src/app/termines/page.tsx`) |
 | le code hors suites qui ouvre son propre pool ou client | `git grep -ln "new Pool(\|new pg.Pool(\|new pg.Client(\|new Client(" -- src scripts appli \| grep -v "^scripts/test-" \| wc -l` | 62 |
 | parmi eux, ceux qui lancent plusieurs requêtes ensemble sur une connexion | `git grep -n -A6 "Promise.all(" -- scripts appli 'drizzle/*.ts' \| grep -v "scripts/test-" \| grep -E "client\.query\|\btx\.\|pool\.query\|\.query\(" \| sed -E 's/-[0-9]+-.*//' \| sort -u` | 1 (`scripts/importer-fiches-phyto.ts`) |
@@ -70,7 +70,7 @@ corrigerai dans un lot à part. »)
 | les fichiers qui posent un espion sur `pg.Client.prototype.query` | `git grep -ln "pg.Client.prototype.query =" -- scripts` | 2 (`scripts/_compter-les-allers.ts`, `scripts/test-une-requete-a-la-fois-db.ts`) |
 | les commentaires de compensation sur `main` | `git show origin/main:src/server/repositories/banque.ts origin/main:src/server/repositories/dossier-client.ts origin/main:src/server/repositories/fournisseurs-partenaires.ts \| grep -c "L'une après l'autre : une transaction n'a qu'une connexion"` | 3 |
 | les fichiers de `src/` qui chargent la connexion | `git grep -ln "db/client\"\|from \"\./client\"" -- src \| wc -l` | 72 |
-| les suites base | `ls scripts/test-*-db.ts \| wc -l`, plus `scripts/test-seed-conserve-identifiants.ts` et `scripts/test-diagnostic-base.ts`, qui passent aussi par la base | 162 + 2 = 164 |
+| les suites base | `ls scripts/test-*-db.ts \| wc -l`, plus `scripts/test-seed-conserve-identifiants.ts` et `scripts/test-diagnostic-base.ts`, qui passent aussi par la base | 162 + 2 = 164 ; 165 + 2 après la fusion de `main`, toutes jouées par la batterie |
 | les écrans atteints | `npm run niveau` | 87 |
 
 ## Ce que chaque modification peut casser ailleurs
@@ -84,7 +84,7 @@ corrigerai dans un lot à part. »)
 | trois commentaires retirés | `git grep -n "L'une après l'autre : une transaction" -- src \| wc -l` : 0 | le code des trois dépôts, inchangé ; leurs suites : `grep -lE "repositories/(banque\|dossier-client\|fournisseurs-partenaires)\"" scripts/test-*-db.ts` | `npx tsc --noEmit` : 0 ; ces suites, toutes dans les 164 |
 | la même file sur le pool des fiches phyto | `git grep -n -A6 "Promise.all(" -- scripts appli 'drizzle/*.ts' \| grep -v "scripts/test-"` : ce seul outil | `git grep -ln "importer-fiches-phyto" -- scripts` : quatre suites le lancent | `test-assistant-lit-equipes-rappels-diagnostics-db` et `test-diagnostic-base` dans les 164, sous la sonde : 0 requête sur une connexion occupée (16 avant) ; `npm run test:e2e -- --seulement "diagnostic-ecrans,diagnostic-quatre-issues"` |
 | l'espion mis en commun (`scripts/_compter-les-allers.ts`) | `git grep -ln "compterLesAllers" -- scripts` | `test-personne-db`, `test-une-requete-a-la-fois-db` | `npx tsx scripts/test-personne-db.ts` et `npx tsx scripts/test-une-requete-a-la-fois-db.ts` : vert, et toutes deux dans les 164 |
-| le retour au sommaire du générateur (`scripts/md-en-page.mjs`) | `for f in $(git ls-files '*.html'); do n=$(grep -c 'href="#sommaire"' "$f"); i=$(grep -c 'id="sommaire"' "$f"); [ "$n" -gt 0 ] && [ "$i" -eq 0 ] && echo "$f"; done \| wc -l` : 291 avant, 0 après | chaque page de document : `git grep -ln "md-en-page" -- scripts` ; `scripts/fusionner-maquettes.mjs` pose son propre retour, qui a sa cible (`:1005`) | `npx tsx scripts/test-tableau-markdown.ts` : vert ; `git diff --numstat -- '*.html'` : rien d'ajouté, hors des deux pages de ce lot |
+| le retour au sommaire du générateur (`scripts/md-en-page.mjs`) | `for f in $(git ls-files '*.html'); do n=$(grep -c 'href="#sommaire"' "$f"); i=$(grep -c 'id="sommaire"' "$f"); [ "$n" -gt 0 ] && [ "$i" -eq 0 ] && echo "$f"; done \| wc -l` : 291 avant, 0 après ; la fusion de `main` en apportait 14 de plus, régénérées : 0 | chaque page de document : `git grep -ln "md-en-page" -- scripts` ; `scripts/fusionner-maquettes.mjs` pose son propre retour, qui a sa cible (`:1005`) | `npx tsx scripts/test-tableau-markdown.ts` : vert ; `git diff --numstat -- '*.html'` : rien d'ajouté, hors des deux pages de ce lot |
 | les gardes du dépôt | `npx tsx scripts/test-pas-de-doublon.ts`, `npx tsx scripts/test-pas-de-pansement.ts`, `npx tsx scripts/test-pas-de-code-mort.ts`, `npx tsx scripts/test-couches.ts`, `npx tsx scripts/test-aucun-tiret.ts`, `npx tsx scripts/test-nom-cause.ts` | tout le dépôt : `git ls-files src scripts \| wc -l` | les six : code 0 ; `node scripts/garde-doublons.mjs` : 0 ; `npx eslint` sur les fichiers touchés : 0 |
 
 **Les suites base, avec la sonde** : les 162 `scripts/test-*-db.ts`, plus
@@ -133,7 +133,7 @@ dans le code.
 
 | | Qui |
 |---|---|
-| la batterie entière (niveau 3 : la connexion sert tous les écrans), puis la poussée sur `main` | toi, ton « oui » ; puis Claude |
+| ~~la batterie entière, puis la poussée sur `main`~~ | **faites le 22 décembre 2026** : batterie unique verte, lot sur `main` |
 | sur ton espace, le journal du serveur ne doit plus jamais dire « already executing a query » | toi, en ouvrant l'import une fois le lot sur `main` ; pas vérifiable ICI sur ta machine |
 
 ## La mesure
