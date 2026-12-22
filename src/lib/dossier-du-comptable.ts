@@ -1,9 +1,11 @@
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { CompteDuPaiement } from "./achats-par-la-piece";
+import { tvaDeLaFacture } from "./achat-tva";
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
 import { partsDesReglements } from "./exigibilite-tva";
 import { jourNumerique } from "./jour";
-import { connuALaFin, dansLeDossier, type FenetreDuDossier } from "./pour-mon-comptable";
+import { connuALaFin, dansLeDossier, type FenetreDuDossier, type LigneDuDossier } from "./pour-mon-comptable";
 
 /**
  * LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : ce que le PDF, l'Excel et le FEC
@@ -118,8 +120,9 @@ function montantsHorsAutoliquidation(a: Parameters<typeof montantsDeLaLigne>[0])
       return { ht: a.ttc - tva, tva, tvaNonLue: false };
     }
     case "facture": {
-      if (a.piece.ht === null || a.piece.ttc === null || a.piece.ttc <= 0) return { ...sans, tvaNonLue: true };
-      const tva = borne(auPaye(a.piece.ttc - a.piece.ht, a.piece.ttc));
+      const tvaDeLaPiece = tvaDeLaFacture(a.piece);
+      if (tvaDeLaPiece === null) return { ...sans, tvaNonLue: true };
+      const tva = borne(auPaye(tvaDeLaPiece, a.piece.ttc));
       return { ht: a.ttc - tva, tva, tvaNonLue: false };
     }
     case "non-lue":
@@ -183,9 +186,14 @@ export type FactureDuDossier = {
  * `paiement` : le règlement noté lui-même, son moyen et son montant. `null` :
  * il a été retiré de la facture, et la ligne de la banque paie seule.
  */
-export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number } | null };
+export type ReglementDeFacture = { numero: string; client: string; tvaDue: number; paiement: { moyen: MoyenDePaiement | null; montant: number; cle: CleDuMoyen } | null };
 
 const enTexte = (centimes: number) => (centimes / 100).toFixed(2);
+
+/** Le client tel que le dossier l'écrit : son nom, ou ce qui dit qu'il n'en a pas. Son compte auxiliaire en dépend. */
+export function clientDuDossier(nom: string | null): string {
+  return nom ?? "Client sans nom";
+}
 
 /**
  * La TVA que chaque règlement de la facture rend due, par règlement. Tous ses
@@ -217,7 +225,7 @@ function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
 export function reglementDe(f: FactureDuDossier, paiementId: string | null): ReglementDeFacture {
   const p = paiementId === null ? undefined : f.paiements.find((x) => x.id === paiementId);
   const tvaDue = p ? (tvaDueParReglement(f).get(p.id) ?? 0) : 0;
-  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant } : null };
+  return { numero: f.numero, client: f.client, tvaDue, paiement: p ? { moyen: p.moyen, montant: p.montant, cle: cleDuMoyen(p.moyen) } : null };
 }
 
 // ─── Les paiements notés ─────────────────────────────────────────────────────
@@ -263,8 +271,13 @@ export function cleDuMoyen(moyen: MoyenDePaiement | null): CleDuMoyen {
   }
 }
 
-/** Un règlement noté pendant le dossier : son jour, son montant, son moyen, et ce qu'il paie. */
-export type ReglementDuDossier = { id: string; jour: string; montant: number; moyen: MoyenDePaiement | null; numero: string | null; facture: ReglementDeFacture };
+/**
+ * Un règlement noté pendant le dossier : son jour, son montant, son moyen, ce
+ * qu'il paie, et le compte par lequel il entre (`cle`) : celui de son moyen,
+ * sauf quand sa ligne de banque, rangée, a déjà écrit sa part
+ * (`entreeDuReglement`, `entreParSaLigne`).
+ */
+export type ReglementDuDossier = { id: string; jour: string; montant: number; moyen: MoyenDePaiement | null; numero: string | null; cle: CleDuMoyen; facture: ReglementDeFacture };
 
 /** Les règlements du dossier, toutes factures et tous moyens confondus, par jour. */
 export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): ReglementDuDossier[] {
@@ -272,9 +285,14 @@ export function reglementsDuDossier(factures: readonly FactureDuDossier[], fenet
     .flatMap((f) =>
       f.paiements
         .filter((p) => dansLeDossier(fenetre, p.date, p.saisiLe))
-        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, facture: reglementDe(f, p.id) }))
+        .map((p) => ({ id: p.id, jour: p.date, montant: p.montant, moyen: p.moyen, numero: p.numero, cle: cleDuMoyen(p.moyen), facture: reglementDe(f, p.id) }))
     )
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero) || a.id.localeCompare(b.id));
+}
+
+/** Un règlement compté parmi les entrées d'un relevé, comme une ligne : il est sa propre pièce. */
+export function reglementEnLigne(r: Pick<ReglementDuDossier, "jour" | "montant">): LigneDuDossier {
+  return { jour: r.jour, montant: enTexte(r.montant), sens: "entree", categorie: "recu", aJustifier: false, ticketPerdu: false };
 }
 
 /**
@@ -299,32 +317,63 @@ export function encaisseDuDossier(reglements: readonly ReglementDuDossier[], lig
   return reglements.reduce((s, r) => s + r.montant, 0) + lignes.reduce((s, l) => s + surplusDeLaLigne(l), 0);
 }
 
+/** Un mouvement de la caisse : son jour, et son montant en centimes, positif. */
+export type MouvementDeCaisse = { jour: string; montant: number };
+
 /**
- * LE PREMIER JOUR OÙ LA CAISSE PASSERAIT SOUS ZÉRO, ou `null`.
+ * LA CAISSE, JOUR APRÈS JOUR : ce qu'elle a à la fin, le premier jour où elle
+ * passerait sous zéro, et ce que chaque achat payé en espèces y a pris.
  *
  * Le plan comptable le dit du compte 53 : « son solde est soit débiteur soit
  * nul » (ANC 2014-03, art. 1215-53, version 2026). Une caisse créditrice fait
  * écarter la comptabilité au contrôle (BOI-CF-IOR-10-20 § 90) : un dossier qui
  * en porterait une ne part pas.
  *
- * `mouvements` : positifs ce qui entre (des espèces reçues), négatifs ce qui
- * sort (un dépôt à la banque). Le même jour, ce qui entre passe d'abord :
- * reçues le matin, déposées le soir, les espèces ne manquent pas.
+ * **Un achat payé en espèces ne la vide jamais au-delà de ce qu'elle a** : le
+ * reste, le patron l'a payé de sa poche, et c'est un apport (sa décision du
+ * 21 décembre 2026, `apport` : le compte de l'exploitant, ou son compte
+ * courant d'associé). Sans espèces reçues notées, c'est tout l'achat. **Un
+ * dépôt à la banque, lui, ne s'explique que par des espèces reçues** : s'il la
+ * vide au-delà, le dossier se refuse, car en faire un apport cacherait des
+ * ventes non notées.
+ *
+ * Le même jour, ce qui entre passe d'abord (reçues le matin, déposées le soir,
+ * les espèces ne manquent pas), puis les dépôts, puis les achats : un dépôt
+ * que la banque atteste passe avant un achat dont la caisse n'est qu'une
+ * déduction. Un solde déjà sous zéro (un dépôt d'avant) le reste : un achat
+ * n'y prend rien, et le refus le dit au premier mouvement.
+ *
+ * `apports` : un par achat, dans l'ordre donné, en centimes.
  */
-export function jourOuLaCaisseManque(avant: number, mouvements: readonly { jour: string; montant: number }[]): { jour: string; manque: number } | null {
-  const tries = [...mouvements].sort((a, b) => a.jour.localeCompare(b.jour) || b.montant - a.montant);
+export function marcheDeLaCaisse(
+  avant: number,
+  m: { recues: readonly MouvementDeCaisse[]; deposees: readonly MouvementDeCaisse[]; achats: readonly MouvementDeCaisse[] }
+): { solde: number; manque: { jour: string; manque: number } | null; apports: number[] } {
+  const pas = [
+    ...m.recues.map((x) => ({ ...x, rang: 0, achat: -1 })),
+    ...m.deposees.map((x) => ({ ...x, rang: 1, achat: -1 })),
+    ...m.achats.map((x, i) => ({ ...x, rang: 2, achat: i })),
+  ].sort((a, b) => a.jour.localeCompare(b.jour) || a.rang - b.rang);
+  const apports = m.achats.map(() => 0);
   let solde = avant;
-  for (const m of tries) {
-    solde += m.montant;
-    if (solde < 0) return { jour: m.jour, manque: -solde };
+  let manque: { jour: string; manque: number } | null = null;
+  for (const p of pas) {
+    if (p.rang === 0) solde += p.montant;
+    else if (p.rang === 1) solde -= p.montant;
+    else {
+      const pris = Math.min(Math.max(solde, 0), p.montant);
+      apports[p.achat] = p.montant - pris;
+      solde -= pris;
+    }
+    if (solde < 0 && !manque) manque = { jour: p.jour, manque: -solde };
   }
-  return null;
+  return { solde, manque, apports };
 }
 
 /** La phrase qui refuse un dossier dont la caisse passerait sous zéro : le jour, ce qui manque, et quoi faire. */
 export function refusDeLaCaisse(m: { jour: string; manque: number } | null): string | null {
   if (!m) return null;
-  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement.`;
+  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt qui la vide.`;
 }
 
 /** Une rangée du registre : une facture, ou un avoir qui la corrige (en négatif). */
@@ -462,4 +511,47 @@ export type LigneComptable = {
   justificatif: Justificatif;
   /** Les mots du justificatif, pour l'onglet Achats : « Facture 2026-418 », « Par sa nature : un loyer ». */
   pieceEnMots: string;
+  /**
+   * Un achat qui entre par sa seule pièce, sans ligne de banque dans ce
+   * dossier (sa règle du 20 décembre 2026, `achats-par-la-piece.ts`) : son
+   * paiement sort du compte que dit « Payé par », ou de nulle part encore.
+   * `apport` : la part d'un achat en espèces que la caisse n'avait pas, payée
+   * de sa poche (`marcheDeLaCaisse`), en centimes ; 0 pour tout autre.
+   */
+  sansLigne?: { paiement: CompteDuPaiement | null; apport: number };
+  /**
+   * Une ligne de banque qui paie un ticket écrit dans un autre dossier : elle
+   * solde le fournisseur, ou n'écrit rien si « Payé par » l'a déjà fait.
+   */
+  piecePayee?: { dejaEcrit: boolean };
 };
+
+/**
+ * Le nom de la colonne qui dit d'où l'argent est sorti : « Paiement » dès
+ * qu'un achat entre par sa seule pièce (sa règle du 20 décembre 2026), car
+ * elle dit alors « Payé en espèces », pas une ligne de banque. Une seule règle
+ * pour le PDF et l'Excel.
+ */
+export function colonneDuPaiement(lignes: readonly LigneComptable[]): "Paiement" | "Ligne de banque" {
+  return lignes.some((l) => l.sansLigne) ? "Paiement" : "Ligne de banque";
+}
+
+/**
+ * Ce que dit la ligne d'un achat dont une part est payée de sa poche (son
+ * choix B du 21 décembre 2026, « Apport ») : le PDF et l'Excel disent la même
+ * phrase, et le comptable ne la cherche pas dans un seul des deux.
+ */
+export function libelleAvecLApport(l: LigneComptable): string {
+  if (!l.sansLigne || l.sansLigne.apport === 0) return l.libelle;
+  return `${l.libelle}, dont un apport personnel de ${enEuros(l.sansLigne.apport / 100)}`;
+}
+
+/**
+ * Une dépense du dossier : une sortie, sauf le paiement d'un achat écrit dans
+ * un dossier d'avant, qui y a déjà compté. Les trois fichiers la lisent ici :
+ * la recompter ferait payer deux fois le même ticket sur l'année.
+ */
+export const estUneDepense = (l: Pick<LigneComptable, "sens" | "piecePayee">): boolean => l.sens === "sortie" && !l.piecePayee;
+
+/** Ce que la ligne met sur le compte de sa catégorie : rien, quand « Payé par » l'a déjà payée dans un dossier d'avant. */
+export const ecritSurSonCompte = (l: Pick<LigneComptable, "piecePayee">): boolean => !l.piecePayee?.dejaEcrit;

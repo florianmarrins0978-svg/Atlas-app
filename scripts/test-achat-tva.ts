@@ -7,6 +7,7 @@ import {
   achatComplet,
   factureRepasExigee,
   montantSaisi,
+  motDesPieces,
   natureEnMots,
   pourquoiMoinsQueLeTicket,
   recuperation,
@@ -236,11 +237,13 @@ cas("un repas sans « affaires » ni « perso » ne compte pas", () => {
 });
 
 cas("la liste dit ce qu'est l'achat, en phrase, et n'invente rien aux anciens", () => {
-  const vide = { vehicule: null, repas: null, avecQui: null };
+  const vide = { vehicule: null, repas: null, avecQui: null, facture: false };
   assert.equal(natureEnMots({ ...vide, nature: null }), null);
   assert.equal(natureEnMots({ ...vide, nature: "carburant", vehicule: "voiture" }), "Carburant d’une voiture");
   assert.equal(natureEnMots({ ...vide, nature: "repas", repas: "affaires", avecQui: " M. Durand " }), "Repas d’affaires avec M. Durand");
   assert.equal(natureEnMots({ ...vide, nature: "transport" }), "Train, taxi");
+  // La facture d'un fournisseur entrée aux achats (migration 0248) : sa nature « Autre » ne dit rien d'elle.
+  assert.equal(natureEnMots({ ...vide, nature: "autre", facture: true }), "Facture");
 });
 
 cas("la part se calcule sur la TVA du ticket, arrondie au centime", () => {
@@ -340,6 +343,16 @@ cas("un taux au-dessus de 100 % se refuse, sous la case comme au serveur", () =>
   assert.equal(refusDuTicket({ ttc: "120", taux: "20 %", tva: "" }), null, "« 20 % » se lit toujours");
   // Le total garde la borne d'un montant : 1 000 € se paient.
   assert.equal(refusDuTicket({ ttc: "1000", taux: "20", tva: "" }), null);
+});
+
+// **Plusieurs pièces se nomment comme elles sont** (la revue du 21 décembre
+// 2026) : une facture parmi les candidates d'une ligne ne se dit plus « ticket ».
+cas("plusieurs pièces : tickets, factures, ou pièces quand elles se mêlent, et leur genre", () => {
+  const ticket = { facture: false };
+  const facture = { facture: true };
+  assert.deepEqual(motDesPieces([ticket, ticket]), { mot: "ticket", feminin: false });
+  assert.deepEqual(motDesPieces([facture]), { mot: "facture", feminin: true });
+  assert.deepEqual(motDesPieces([ticket, facture]), { mot: "pièce", feminin: true });
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} TVA d'un achat — ${echecs} échec(s).`);

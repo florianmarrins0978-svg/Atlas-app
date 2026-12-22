@@ -43,4 +43,4 @@ La pièce s'ouvre à côté, dans un nouvel onglet. Rien d'autre ne bouge à l'�
 | | Qui |
 |---|---|
 | **Un règlement retiré après l'arrêt du dossier qui l'a rangé** : une écriture d'annulation au dossier suivant (ma recommandation), ou un refus. Toujours en attente de votre choix (`docs/lot-dossier-arrete-fige.md`) | **vous** |
-| Le reste du lot B chez votre comptable : la recherche d'une pièce, « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture | Cause, votre planche du 8 décembre est déjà validée |
+| Le reste du lot B chez votre comptable : « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture (la recherche d'une pièce : faite le même jour, `docs/lot-chercher-une-piece.md`) | Cause, votre planche du 8 décembre est déjà validée |

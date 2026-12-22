@@ -1,18 +1,19 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { colors, font } from "@/lib/design-tokens";
+import { useState, useTransition } from "react";
+import { colors, font, surPlein } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
+import { motDesPieces } from "@/lib/achat-tva";
 import { lireUnMontantTape } from "@/lib/import-tarifs";
-import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
-import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
+import type { PhotoDuTicket } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import { useCaseQuiRefuse } from "@/components/atlas/useCaseQuiRefuse";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
-import { rangerTicketAction } from "../tva/actions";
+import { achatACorrigerAction, joindrePhotoAchatAction, rangerPhotoSeuleAction, rangerTicketAction } from "../tva/actions";
+import type { AchatACorriger } from "@/server/repositories/achats-tva";
 import {
   abandonnerFactureHorsAtlasAction,
   confirmerEntreeAction,
@@ -95,12 +96,17 @@ export default function CarteARegarder({
     lire: (v) => lireUnMontantTape(v, "un total"),
     dire: setRefus,
   });
-  const objectif = useRef<HTMLInputElement>(null);
-  const fichierHorsAtlas = useRef<HTMLInputElement>(null);
-  const priseDuTicket = usePriseDuTicket(() => objectif.current?.click());
+  // Le ticket rejeté peut être la facture d'un fournisseur (0248) : la prise
+  // la nomme comme la carte.
+  const priseDuTicket = usePriseDuTicket(envoyerLaPhoto, a.facture ? "facture" : "ticket");
+  // La facture faite hors de Cause se prend par la même prise : sûr de lui, le
+  // téléphone la montre aussi avant qu'elle parte (sa réponse du 21 décembre
+  // 2026), et le menu du téléphone s'ouvre directement, comme avant.
+  const priseDeLaFacture = usePriseDuTicket(deposer, "facture");
   // **La photo se prend ICI, pour CETTE ligne** (lot 5, 24 octobre 2026) :
   // la même feuille que Ma TVA, et le ticket rejoint sa ligne à l'enregistrement.
   const [feuille, setFeuille] = useState<(DepartDeLaFeuille & { aujourdHui: string }) | null>(null);
+  const [aCorriger, setACorriger] = useState<AchatACorriger | null>(null);
 
   // Chaque geste qui mène ici a déclaré son écriture : la liste est déjà
   // relue quand il répond.
@@ -131,15 +137,23 @@ export default function CarteARegarder({
     });
   }
 
-  function photographier(fichier: File) {
+  // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`) : ce qui
+  // en sort part ici.
+  function envoyerLaPhoto(photo: PhotoDuTicket) {
     setRefus(null);
     demarrer(async () => {
-      // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`).
-      const photo = await priseDuTicket.prendre(fichier);
-      if (!photo) return;
       const fd = new FormData();
       fd.set("ticket", photo.originale);
       if (photo.nette) fd.set("ticketNet", photo.nette);
+      // Un ticket déjà saisi garde ses chiffres : sa photo le rejoint, sans
+      // feuille, et sans lecture, qui serait jetée.
+      if (a.genre === "ticket") {
+        const rangee = await rangerPhotoSeuleAction(fd);
+        const jointe = rangee.ok ? await joindrePhotoAchatAction(a.id, rangee.cle, rangee.cleNette) : rangee;
+        if (jointe.ok) fini("Photo jointe.");
+        else setRefus(jointe.raison);
+        return;
+      }
       const r = await rangerTicketAction(fd);
       const aujourdHui = jourIso(new Date());
       setFeuille(
@@ -164,16 +178,26 @@ export default function CarteARegarder({
     });
   }
 
+  /** La feuille du ticket rejeté, rouverte sur ce qu'il avait écrit. */
+  function ouvrirLaCorrection() {
+    setRefus(null);
+    demarrer(async () => {
+      const r = await achatACorrigerAction(a.id);
+      if (r.ok) setACorriger(r.achat);
+      else setRefus(r.raison);
+    });
+  }
+
   /** La facture faite hors d'Atlas : rangée, lue, comparée au virement. */
-  function deposer(fichier: File) {
+  function deposer(photo: PhotoDuTicket) {
     setRefus(null);
     setEtape({ e: "lecture" });
     demarrer(async () => {
       const fd = new FormData();
       fd.set("mouvementId", a.id);
-      // Une facture photographiée part redressée quand le téléphone la trouve
-      // avec assurance, entière sinon : une seule pièce, comme avant.
-      fd.set("fichier", fichier.type.startsWith("image/") ? await photoRedresseeOuEntiere(fichier) : fichier);
+      // Une seule pièce, comme avant : la facture gardée, redressée, ou la
+      // photo entière (« Garder la photo entière », un PDF).
+      fd.set("fichier", photo.nette ? photo.nette : photo.originale);
       const r = await deposerFactureHorsAtlasAction(fd);
       if (r.ok) return fini(r.fait);
       if (r.piece && r.ecart) {
@@ -227,7 +251,7 @@ export default function CarteARegarder({
   function reprendre(piece: PieceDeposee | null) {
     setEtape({ e: "facture" });
     if (piece) demarrer(async () => void (await abandonnerFactureHorsAtlasAction(piece.cle)));
-    fichierHorsAtlas.current?.click();
+    priseDeLaFacture.choisir();
   }
 
   const fermer = () => {
@@ -242,6 +266,7 @@ export default function CarteARegarder({
     color: colors.ink,
   };
   const texte = "min-h-[46px] w-full px-2.5 text-center text-[16px] font-medium disabled:opacity-60";
+  const pieces = motDesPieces(a.tickets);
   const marque = (montantBrut: string | null) => (montantBrut === null ? null : ecartDeMontant(a.montantBrut, montantBrut).genre === "juste");
 
   const motifs = motifsDuSens(a.genre === "entree" ? "entree" : "sortie");
@@ -403,9 +428,9 @@ export default function CarteARegarder({
               <Piece
                 nom="Une facture faite hors de Cause"
                 sous="La photographier ou choisir le PDF"
-                disabled={enCours}
+                disabled={enCours || priseDeLaFacture.lit}
                 data="facture-hors-atlas"
-                onClick={() => fichierHorsAtlas.current?.click()}
+                onClick={priseDeLaFacture.choisir}
               />
             </li>
           </ul>
@@ -420,9 +445,9 @@ export default function CarteARegarder({
               <Piece
                 nom="Photographier la facture"
                 sous="Ou choisir une photo, un PDF"
-                disabled={enCours}
+                disabled={enCours || priseDeLaFacture.lit}
                 data="facture-hors-atlas"
-                onClick={() => fichierHorsAtlas.current?.click()}
+                onClick={priseDeLaFacture.choisir}
               />
             </li>
           </ul>
@@ -483,7 +508,9 @@ export default function CarteARegarder({
       ) : a.tickets.length > 1 || (a.rejet !== undefined && a.tickets.length > 0) ? (
         <>
           <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-            {a.tickets.length > 1 ? "Plusieurs tickets du même montant. Lequel ?" : "Un ticket du même montant :"}
+            {a.tickets.length > 1
+              ? `Plusieurs ${pieces.mot}s du même montant. ${pieces.feminin ? "Laquelle" : "Lequel"} ?`
+              : `${pieces.feminin ? "Une" : "Un"} ${pieces.mot} du même montant :`}
           </p>
           <ul className="mt-3">
             {a.tickets.map((t) => (
@@ -493,15 +520,37 @@ export default function CarteARegarder({
                   sous={t.jour}
                   disabled={enCours}
                   data="choix-ticket"
-                  onClick={() => jouer((m) => relierTicketAction(a.id, t.id, m), "Ticket relié.", { nom: "Le ticket", source: "ticket" })}
+                  onClick={() =>
+                    jouer((m) => relierTicketAction(a.id, t.id, m), t.facture ? "Facture reliée." : "Ticket relié.", { nom: t.facture ? "La facture" : "Le ticket", source: "ticket" })
+                  }
                 />
               </li>
             ))}
           </ul>
           <button type="button" disabled={enCours} onClick={() => setEtape({ e: "perdu" })} className={`mt-1 ${texte}`} style={{ color: colors.inkSoft }}>
-            {a.tickets.length > 1 ? "Aucun des deux" : "Ce n’est pas lui"}
+            {a.tickets.length > 1 ? (pieces.feminin ? "Aucune des deux" : "Aucun des deux") : pieces.feminin ? "Ce n’est pas elle" : "Ce n’est pas lui"}
           </button>
         </>
+      ) : a.genre === "ticket" ? (
+        // Un ticket entré seul, rejeté : il se reprend en photo ou se corrige,
+        // il ne se relie à aucun autre (son choix du 21 décembre 2026).
+        <div className="mt-3 flex flex-col gap-2.5">
+          <button
+            type="button"
+            disabled={enCours || priseDuTicket.lit}
+            onClick={priseDuTicket.ouvrir}
+            className={`atlas-plein ${creux}`}
+            style={{ backgroundColor: colors.plein, color: surPlein }}
+            data-atlas="photo-du-ticket-rejete"
+          >
+            <Icone nom="photo" taille={21} />
+            {enCours || priseDuTicket.lit ? "Envoi…" : `Prendre ${a.facture ? "la facture" : "le ticket"} en photo`}
+          </button>
+          <button type="button" disabled={enCours} onClick={ouvrirLaCorrection} className={creux} style={styleCreux} data-atlas="corriger-le-ticket">
+            <Icone nom="document" taille={21} />
+            Corriger {a.facture ? "la facture" : "le ticket"}
+          </button>
+        </div>
       ) : (
         <>
           {!rejetee && !sousLaLigne && (
@@ -521,14 +570,14 @@ export default function CarteARegarder({
               <>
                 <button
                   type="button"
-                  disabled={enCours}
-                  onClick={() => objectif.current?.click()}
+                  disabled={enCours || priseDuTicket.lit}
+                  onClick={priseDuTicket.ouvrir}
                   className={creux}
                   style={styleCreux}
                   data-atlas="photographier-ticket"
                 >
                   <Icone nom="photo" taille={21} />
-                  {enCours ? "Envoi…" : "Photographier le ticket"}
+                  {enCours || priseDuTicket.lit ? "Envoi…" : "Photographier le ticket"}
                 </button>
                 <button
                   type="button"
@@ -570,34 +619,10 @@ export default function CarteARegarder({
         </>
       )}
 
-      {/* Sans `capture` : le téléphone propose l'appareil ET la photothèque, un
-          ticket photographié la veille reste atteignable (comme Ma TVA), et
-          « Fichiers » pour une facture reçue en PDF. */}
-      <input
-        ref={objectif}
-        type="file"
-        accept={ACCEPT_PHOTOS_OU_PDF}
-        className="hidden"
-        data-atlas="photo-du-ticket-entree"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) photographier(f);
-        }}
-      />
-      <input
-        ref={fichierHorsAtlas}
-        type="file"
-        accept={ACCEPT_PHOTOS_OU_PDF}
-        className="hidden"
-        data-atlas="fichier-facture-hors-atlas"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) deposer(f);
-        }}
-      />
       {priseDuTicket.feuille}
+      {/* Un ticket entré seul ne dépose aucune facture hors de Cause : une
+          seconde prise y doublerait l'entrée « fichier-facture-hors-atlas ». */}
+      {a.genre !== "ticket" && priseDeLaFacture.feuille}
       {feuille && (
         <FeuilleAchat
           ouverte
@@ -608,6 +633,20 @@ export default function CarteARegarder({
           onEnregistre={() => {
             setFeuille(null);
             fini("Ticket rangé, il rejoint sa ligne.");
+          }}
+        />
+      )}
+
+      {aCorriger && (
+        <FeuilleAchat
+          ouverte
+          onFermer={() => setACorriger(null)}
+          depart={{ photoCle: null, photoNetteCle: null, lu: null, lecture: null, refus: null }}
+          aujourdHui={jourIso(new Date())}
+          corriger={{ achat: aCorriger, raison: a.rejet ?? null }}
+          onEnregistre={() => {
+            setACorriger(null);
+            fini(a.facture ? "Facture corrigée." : "Ticket corrigé.");
           }}
         />
       )}

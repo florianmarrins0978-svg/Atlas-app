@@ -21,6 +21,11 @@ import { jourDeLettre, jourEtMois } from "@/lib/jour";
  * « Tout est justifié » en vert, et la banque dessous. Check up est le seul
  * bouton plein, collé en bas ; sans banque et sans rien à vérifier, il
  * disparaît, et « Relier ma banque » devient le bouton plein.
+ *
+ * **Sans banque, le dossier se remplit de ce qu'il note** (planche
+ * `appli/soignee/dossier-sans-banque.html`, son choix du 21 décembre 2026) :
+ * le point compte ses pièces sur un fond neutre, et « Voir le dossier » se
+ * tient sous l'arrêt, sans passer par lui.
  */
 
 export type Periode = {
@@ -49,6 +54,7 @@ export default function DossierEnCours({
   dossier,
   banque,
   perdus,
+  compte,
   periodes,
   totalDossier,
   annee,
@@ -62,6 +68,8 @@ export default function DossierEnCours({
   banque: { nom: string; lue: string | null } | null;
   /** Les tickets perdus depuis le début du dossier : « 3 tickets perdus ». */
   perdus: string | null;
+  /** « 3 achats, 2 règlements » : le point d'un dossier sans banque où rien n'attend (`piecesDuDossier`). */
+  compte: string | null;
   periodes: Record<Decoupage, Periode[]>;
   /** Ce qui est sorti et entré depuis le début du dossier, pour sa case. */
   totalDossier: { sorties: string; entrees: string };
@@ -113,8 +121,9 @@ export default function DossierEnCours({
 
   const n = aRegarder.length;
   const aDesLignes = periodes.mois.length > 0;
-  // Sans banque et sans ligne, le Check up n'aurait rien à vérifier.
-  const avecCheckUp = (banque !== null || aDesLignes) && !arretOuvert;
+  // Sans banque, le Check up n'a rien à vérifier tant qu'aucune ligne n'attend.
+  const avecCheckUp = (banque !== null || (aDesLignes && compte === null)) && !arretOuvert;
+  const ton = compte ? "neutre" : n > 0 ? "rouge" : "vert";
   const enMots = debutDuDossierEnMots(dossier);
 
   return (
@@ -127,13 +136,13 @@ export default function DossierEnCours({
       {banque || aDesLignes ? (
         <section
           className="mx-6 mt-5 rounded-[18px] px-[18px] pb-1.5 pt-4"
-          style={{ backgroundColor: n > 0 ? colors.carteRougeFond : colors.carteVertFond }}
+          style={{ backgroundColor: { neutre: colors.card, rouge: colors.carteRougeFond, vert: colors.carteVertFond }[ton] }}
           data-atlas="le-point"
-          data-ton={n > 0 ? "rouge" : "vert"}
+          data-ton={ton}
         >
-          <p className="flex items-center gap-2.5 text-[23px] leading-[1.2]" style={{ fontFamily: font.display, color: n > 0 ? colors.carteRougeTexte : colors.carteVertTexte }}>
-            <Icone nom={n > 0 ? "alerte" : "coche"} taille={24} epaisseur={2} />
-            {n > 0 ? `${n} ${n > 1 ? "lignes à justifier" : "ligne à justifier"}` : "Tout est justifié"}
+          <p className="flex items-center gap-2.5 text-[23px] leading-[1.2]" style={{ fontFamily: font.display, color: { neutre: colors.ink, rouge: colors.carteRougeTexte, vert: colors.carteVertTexte }[ton] }}>
+            {!compte && <Icone nom={n > 0 ? "alerte" : "coche"} taille={24} epaisseur={2} />}
+            {compte ?? (n > 0 ? `${n} ${n > 1 ? "lignes à justifier" : "ligne à justifier"}` : "Tout est justifié")}
           </p>
           {(bilan || (n === 0 && perdus)) && (
             <p className="mt-1.5 text-[15px] leading-[1.45]" style={{ color: colors.ink }} data-atlas="bilan-check-up">
@@ -294,7 +303,7 @@ export default function DossierEnCours({
       <h2 className={rubrique} style={{ color: colors.inkSoft, fontFamily: font.body }}>
         Le dossier
       </h2>
-      <ArretDuDossier du={dossier.du} premier={dossier.premier} aujourdhui={dossier.aujourdhui} finProposee={dossier.finProposee} aJustifier={n} ouvert={arretOuvert} onOuvert={setArretOuvert} onPasse={setPasse} />
+      <ArretDuDossier du={dossier.du} premier={dossier.premier} aujourdhui={dossier.aujourdhui} finProposee={dossier.finProposee} aJustifier={n} voirSansArreter={compte !== null} ouvert={arretOuvert} onOuvert={setArretOuvert} onPasse={setPasse} />
       <Link href="/termines/comptable/dossiers" className="mx-6 mt-2.5 flex min-h-[64px] items-center gap-3.5 py-2" data-atlas="mes-dossiers">
         <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}>
           <Icone nom="document" taille={21} />

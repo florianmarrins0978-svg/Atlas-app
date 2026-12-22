@@ -21,6 +21,8 @@
  * taille de l'écran qui l'a dessiné.
  */
 
+import { estUnIdentifiant } from "./identifiant";
+
 export const LARGEUR_DU_CROQUIS = 400;
 export const HAUTEUR_DU_CROQUIS = 300;
 
@@ -120,7 +122,6 @@ export const POINTS_MAX_DU_CROQUIS = 40_000;
 export const LONGUEUR_MAX_D_UNE_ZONE = 80;
 
 const TYPES = new Set<string>(OUTILS_DU_CROQUIS.map((o) => o.t));
-const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const dansLeCadre = (n: unknown, max: number): n is number => typeof n === "number" && Number.isFinite(n) && n >= -50 && n <= max + 50;
 
 export function croquisRecu(brut: unknown): { ok: true; croquis: Croquis } | { ok: false; raison: string } {
@@ -129,7 +130,7 @@ export function croquisRecu(brut: unknown): { ok: true; croquis: Croquis } | { o
   if (typeof brut !== "object" || Array.isArray(brut)) return refus;
   const b = brut as Record<string, unknown>;
   if (b.fond !== null && b.fond !== "photo" && b.fond !== "blanc" && b.fond !== "import") return refus;
-  if (b.fondPhotoId !== null && !(typeof b.fondPhotoId === "string" && IDENTIFIANT.test(b.fondPhotoId))) return refus;
+  if (b.fondPhotoId !== null && !(typeof b.fondPhotoId === "string" && estUnIdentifiant(b.fondPhotoId))) return refus;
   if (!Array.isArray(b.marques) || b.marques.length > MARQUES_MAX) return refus;
   const marques: Marque[] = [];
   let points = 0;

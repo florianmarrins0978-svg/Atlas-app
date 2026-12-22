@@ -2,22 +2,50 @@
 
 ## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : CODÉ, LA BATTERIE À SON OUI
 
-`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §747. Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction ; la file se pose à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`).
+`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755. Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction ; la file se pose à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`).
 
 | | |
 |---|---|
 | reste, à lui | la batterie entière (niveau 3 : la connexion sert tous les écrans), son « oui » ; puis Claude, la poussée sur `main` |
 | reste, sur son espace | le journal ne doit plus dire « already executing a query » en ouvrant l'import ; pas vérifiable ICI |
 
-## ⏳ SANS BANQUE, LA SUITE (ses réponses du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
+## ⏳ LE PAIEMENT EN PRODUCTION (21 décembre 2026) : CLÉ DE TEST POSÉE, LE RESTE À LUI
 
-`docs/lot-planche-sans-banque-suite.md`. Ses réponses : *« 2 ok »*, *« 1 oui »*. La planche : `appli/soignee/sans-banque-suite.html`.
+`docs/scaleway-a-transmettre.md`, étape 7.
 
 | | |
 |---|---|
-| à lui, sur la planche | 1. « Payé par » sur un ticket déjà enregistré : A ou B ; 2. le ticket « Autre » rangé comme une ligne de banque ; 3. la facture d'un fournisseur sans banque : A ou B ; 4. le ticket rejeté qui se reprend ; 5. l'apport sur le PDF : A ou B |
-| à coder ensuite | sur la branche du lot « dossier sans banque » (`lot/dossier-sans-banque`), dans sa batterie ; ses générateurs `figer.mts` et `exemple.ts` y vivent et rejoignent `main` avec lui |
-| trouvé en figeant | le bandeau du PDF qui parle de la banque sans banque (`dossier-comptable-pdf.ts:868`) ; la carte d'un ticket rejeté qui se propose à lui-même (code du lot) ; les factures de fournisseurs hors de la TVA déductible, banque reliée ou non (préexistant : `devis_recus` n'a pas de TVA) |
+| à lui, avant d'ouvrir les ventes | `ATLAS_PAIEMENT_CLE` en `sk_live_`, et le webhook refait en mode réel avec son `ATLAS_PAIEMENT_SECRET_CROCHET` (en TEST, posé et éprouvé le 21 décembre : 200) ; `ATLAS_VENDEUR_TVA` (les quatre autres posés le 21 décembre) |
+| à lui, avant d'ouvrir les ventes : la TVA de Cause | il n'a pas encore de numéro de TVA actif (sa réponse du 21 décembre). Or Cause facture ses abonnements à 20 % en dur (`TVA_ABONNEMENT_POURCENT`, `src/lib/abonnements.ts`, et le taux posé chez Stripe, `src/server/paiement/stripe.ts`), et sa facture exige un numéro de TVA (`src/lib/facture-atlas.ts`). Sans numéro : pas de facture de Cause. En franchise : la TVA de Cause doit devenir un réglage (`CLAUDE.md` §3), du code à faire |
+| à coder avant la clé `sk_live_` : le passage du test au réel | la table des abonnements garde `client_prestataire` et `abonnement_prestataire` (`src/server/db/schema.ts`), des identifiants Stripe de TEST ; rien dans `src/` ne distingue test et réel (aucune occurrence de `livemode`, `sk_test`, `sk_live`). Après la bascule, un abonnement pris en test resterait « actif » en base sans jamais être débité, et « Gérer mon abonnement » viserait un client inconnu du mode réel. Relevé le 21 décembre 2026 ; son propre abonnement de test est dans ce cas |
+| à coder : les codes de secours | ils dépendent d'`AUTH_SECRET` (`empreinteSecours`, `src/server/repositories/double-verification.ts:64-66`), alors que le commentaire de `secretLisible` (même fichier, l. 133-136) dit qu'ils ouvrent encore quand `AUTH_SECRET` est remplacé : faux. Un `AUTH_SECRET` neuf ferme donc le compte à double vérification sans issue. Relevé le 21 décembre 2026 |
+| à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
+| à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
+
+## ⏳ LA DICTÉE ENTEND SES MOTS (16 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
+
+`ARCHITECTURE.md` §745, `docs/la-dictee-entend-mieux.md`. Corrigé et éprouvé ici, rouges d'abord : ses mots et les essences de sa grille s'écrivent en fin d'indice, là où Whisper écoute ; le micro du devis les reçoit ; le nom du fichier envoyé sort du format lu (ogg, mp3, wav, flac) ; plus aucun fournisseur de transcription ne reçoit le type annoncé. Le lot touche le devis : niveau 3, la batterie entière attend son « oui ».
+
+| ordre | quoi | qui | pourquoi |
+|---|---|---|---|
+| ~~1~~ | ~~**Le crédit du compte OpenAI**~~ : rechargé le 21 décembre 2026 | lui | |
+| ~~2~~ | ~~**Jouer la série de 65 phrases**~~ : jouée le 21 décembre, deux voix (§745) | Claude | |
+| ~~3~~ | ~~**Corriger les mots mal entendus**~~ : 35 mots en tête de `MOTS_DU_METIER`, 154 à 180 sur 189 (onyx), aucun juste devenu faux | Claude | |
+| ~~4~~ | ~~**Comparer les modèles**~~ : `gpt-4o-transcribe` 368 sur 378, `whisper-1` 353, `gpt-4o-mini-transcribe` 354 (§745) | Claude | |
+| 4 bis | **Brancher `gpt-4o-transcribe` ?** Avant : son prix réel sur une facture (il se facture au jeton ; `credits-ia.ts` l'estime à 0,6 centime la minute, comme `whisper-1`), sa durée maximale, et l'extraction du devis sur des nombres écrits en lettres (« neuf euros quatre-vingt-dix ») | Claude, sur son « oui » | deux fois et demie moins de mots faux ; touche l'argent : niveau 3 |
+| 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
+| 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
+
+## ⏳ SANS BANQUE, LA SUITE (ses choix du 21 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
+
+`docs/lot-sans-banque-la-suite.md`, `ARCHITECTURE.md` §748. Ses choix : *« Payé par la À / Autre je choisis ce que tu as proposer / Apport la B / Fournisseur la B / Rejeter je choisis ce que tu as proposé »* ; *« On jouera une seule batterie à la fin »*.
+
+| | |
+|---|---|
+| codé (niveau 3, migrations 0247 à 0249) | les cinq choix ; la revue (douze points) et ses corrections |
+| à lui, ~~à dessiner~~ dessinés le 22 décembre, **à choisir** : `appli/soignee/sans-banque-quatre-choix.html` (`docs/lot-planche-sans-banque-quatre-choix.md`) | l'écran de sa comptable titre « Ligne de banque » la colonne d'un ticket sans banque et ne dit pas comment il a été payé (`src/app/comptable/[jeton]/Verification.tsx:292`) ; une facture dont l'IA n'a pas lu les deux totaux, ou sans TVA, n'a aucun geste pour les taper ; au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) |
+| à lui ou à sa comptable : ~~à rédiger~~ rédigées le 22 décembre, questions 10 et 11 de `appli/soignee/questions-au-comptable.html`, **à lui envoyer** | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
+| limites connues | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois (dessiné le 22 décembre, « En double » de la même planche, **à choisir**) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime |
 
 ## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 3 ET 8, SUR `main`
 
@@ -28,7 +56,7 @@
 | codé | 1. la croix devant chaque pièce lue la retire, « Remettre » la rend ; retirée, elle part au rangement, fichier par la file de purge ; 2. le crayon d'un client ouvre son nom, son adresse et son numéro, les clients qu'il a déjà proposés pendant la frappe ; 3. « Supprimer aussi <le client> », décochée, sur la confirmation d'une pièce qui est tout ce que sa fiche porte |
 | ~~reste, à lui~~ | ~~la batterie commune de la branche~~ : verte le 21 décembre 2026, avec les sessions 3 et 8 (`docs/lot-fusion-sessions-2-3-8.md`) |
 | tranché le 21 décembre 2026 | ~~les noms proposés~~ : *« 1 garde »*, la règle de toute l'appli (le début d'un mot) reste ; ~~son « etc »~~ : *« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »*, ce que le code faisait déjà, désormais tenu par `test-import-tableau.ts` ; l'e-mail ne se lit pas à l'import, il s'ajoute sur la fiche |
-| ~~trouvé en chemin, hors de ce lot~~ | ~~un avertissement de `pg` au chargement de l'import~~ : **codé le 21 décembre 2026** sur son *« Corrige le »* (`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §747) : la file à la naissance de chaque connexion ; la batterie attend son oui |
+| ~~trouvé en chemin, hors de ce lot~~ | ~~un avertissement de `pg` au chargement de l'import~~ : **codé le 21 décembre 2026** sur son *« Corrige le »* (`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755) : la file à la naissance de chaque connexion ; la batterie attend son oui |
 
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
@@ -40,29 +68,33 @@
 | à lui, sur la planche | « Tourner » au-dessus de la page, dans la visionneuse, sur une pièce importée seule ; chaque appui tourne d'un quart dans le sens des aiguilles et garde la pièce ainsi |
 | à coder ensuite | le PDF de la pièce réécrit tourné (`/Rotate` de la page, ou la photo reposée), sous une clé neuve, l'ancien fichier par la file de purge ; la visionneuse ne le montre que pour une pièce importée |
 
-## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : B CHOISIE LE 21 DÉCEMBRE, À CODER
+## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
-`docs/dossier-sans-banque.md`. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »* La planche : `appli/soignee/dossier-sans-banque.html`.
+`docs/lot-dossier-sans-banque.md`, `docs/dossier-sans-banque.md`, `ARCHITECTURE.md` §747. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »* La planche : `appli/soignee/dossier-sans-banque.html`.
 
 | | |
 |---|---|
-| mesuré le 20 décembre | sans banque, la vente et son chèque noté entrent au dossier (FEC VT et BQ) ; **le ticket saisi dans Ma TVA n'entre nulle part** (ni FEC, ni onglet Achats, ni PDF) : un achat n'a de chemin que par sa ligne de banque |
-| vu à l'écran, figé le 20 décembre | « Pour mon comptable » remplace tout le dossier en cours par « Aucune banque reliée », sans « Voir le dossier » (`DossierEnCours.tsx`, `ArretDuDossier.tsx`) ; chez sa comptable, « Achats et frais » dit « Aucune pièce pour l'instant. » et Ventes compte ses factures ; Ventes jette les factures d'avant payées pendant le dossier (lu, pas vu : le compte d'essai n'en a pas) |
-| tranché le 21 décembre | **B** : « Payé par » sous « Total payé », quatre boutons au dessin de « Quoi », deux par deux, verts une fois choisis (*« je veux les bouton en vert pas les tuiles »*) ; sans banque, le point compte (« 3 achats, 2 règlements ») au lieu de « Tout est justifié », et le mois n'a plus d'état ; sur la feuille d'un achat, aucune sélection en noir : la nature choisie et le taux d'une autoliquidation se remplissent du vert plein (`FeuilleAchat.tsx`) ; le contour noir de la case choisie de « Mes relevés » reste (*« garde le même aspect »*) |
-| à coder (niveau 3) | le moyen de paiement d'un achat (`achats_tva`, colonne nullable d'abord) ; l'achat entre au dossier à sa date, et son paiement selon le moyen ; la pièce seule source de l'achat, la banque ne fait que la payer, comme les ventes depuis §705 ; une ligne reliée à un ticket déjà au FEC d'un dossier arrêté n'écrit jamais la charge une seconde fois (le même critère que le règlement retiré, §740) ; son écran sans banque et la rangée Achats chez elle, tels que sur la planche |
+| codé (niveau 3, migrations 0245, 0246 et 0250) | « Payé par » sur la feuille d'un achat ; le ticket entre au dossier de sa date, son paiement par sa ligne ou par « Payé par » (`src/lib/achats-par-la-piece.ts`) ; une seule lecture du dossier (`lireLeDossier`) ; sa comptable valide ou rejette un ticket ; son relevé sans banque se remplit de ses tickets et règlements ; son écran tel que sur la planche, et la case de Terminés par la même règle ; un achat en espèces prend à la caisse ce qu'elle a, le reste est un apport (108 ou 4551, `marcheDeLaCaisse`, sa décision du 21 décembre) |
+| joué le 21 décembre au soir | la batterie : 746 suites base sur 747, 262 suites navigateur sur 263. Ses deux rouges (le mode d'emploi ; un PDF rangé qui se téléchargeait au lieu de s'ouvrir, défaut de `main` depuis le 8 décembre) corrigés, rejoués seuls, verts. Reste : la seconde batterie que le garde-fou demande, sur son « oui », puis `main` |
+| à lui | la batterie unique de la fin ; la sauvegarde de la branche `lot/dossier-sans-banque` sur GitHub (elle n'existe que dans la session) |
+| à sa comptable, pour information (rien n'attend) | l'apport au 108 (4551 en société) pour la part d'un achat en espèces que la caisse n'avait pas, et le 512 pour un achat payé par chèque, virement ou carte, au jour de l'achat. Sa réponse du 21 décembre : *« elle changera si besoin tout est modifiable »* ; un autre numéro se pose dans Réglages, Numéros de compte |
+| ses choix de la planche « Sans banque, la suite » | codés dans le même lot : voir « SANS BANQUE, LA SUITE » plus haut |
+| limites connues | une entreprise qui a délié sa banque : ses anciennes lignes et ses tickets en espèces se lisent ensemble au relevé, un retrait y compte avec l'achat qu'il a payé (le FEC, lui, n'écrit qu'une fois) ; une ligne d'un dossier d'avant la règle, rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants relisent les liens d'aujourd'hui, pas ceux de l'arrêt (pas éprouvé) ; à la transition, un ticket qu'un dossier d'avant la règle n'a pas écrit paraît à sa date au relevé du mois et au dossier suivant à l'arrêt |
+| les lots de la comptable (`claude/charming-cori-10kc7n`) | portés dans ce lot le 21 décembre, pour la même batterie : leurs verdicts visent l'entrée (0246), la pièce d'un ticket entré seul s'ouvre chez elle (§749 à §754). Et le règlement retiré après l'arrêt, refait ici sur le socle de `main` (0252, §752) |
 | pansement assumé, à remonter au prochain lot de niveau 2 | la feuille figée s'ouvre sous la tête de la planche : le même calage vit dans `appli/scripts/dossier-sans-banque/composer.mjs`, `autoliquidation`, `duree-sans-noir` et `notifications-telephone` ; il remonte dans `scripts/planche-figee/composer.mjs`, et les copies partent (le niveau 2 joue toutes les suites base : pas tant qu'il a dit « pas de batterie ») |
 
-## ⏳ LE SCAN AUTOMATIQUE DU TICKET (ses demandes des 20 et 21 décembre 2026) : PLANCHE, RIEN DANS `src/`
+## ⏳ LE SCAN AUTOMATIQUE DU TICKET (ses demandes des 20 et 21 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `docs/lot-scan-automatique.md`, la planche `appli/soignee/ticket-scan-automatique.html` (composée par `appli/scripts/ticket-scan-automatique/`).
 
 | | |
 |---|---|
-| fait | la planche sur le vrai écran Ma TVA, refaite le 21 décembre sur sa réponse (*« on me propose les choses comme avant et en plus scan automatique »*, *« régler les pointes »*) : « Scanner un ticket » propose « Scan automatique » ou « Photo ou fichier » (le menu d'avant, tel quel) ; le viseur trouve le ticket en direct et se déclenche seul, net et immobile, puis montre la vraie feuille « Le ticket gardé » et ses coins à régler ; l'exemple filmé sans caméra. Jouée avec la fausse caméra de Chromium, flou compris |
-| à lui | 1. l'essayer sur son iPhone et dire la ligne de mesure (l'image que donne la caméra) ; 2. par « Photo ou fichier », quand le téléphone est sûr : rien, comme aujourd'hui, ou aussi « Le ticket gardé » et ses coins ; ~~A ou B, l'aperçu après le déclic, le sens de « scan automatique »~~ tranchés le 21 décembre : le choix d'abord, le ticket gardé et ses coins après le déclic, ce viseur |
+| fait | la planche sur le vrai écran Ma TVA, refaite le 21 décembre sur sa réponse (*« on me propose les choses comme avant et en plus scan automatique »*, *« régler les pointes »*) : « Scanner un ticket » propose « Scan automatique » ou « Photo ou fichier » (le menu d'avant, tel quel) ; le viseur trouve le ticket en direct et se déclenche seul, net et immobile, puis montre la vraie feuille « Le ticket gardé » et ses coins à régler ; l'exemple filmé sans caméra. Jouée avec la fausse caméra de Chromium, flou compris ; **codé le 21 décembre** sur ses réponses (*« 1 ok, 2 ok mais si le scan la pris correctement il faut pas qu'il ce dégrade volontairement »*, *« Quand le tel est sur de lui je veux qu'il ouvre quand même »*) : le choix, le viseur `ViseurDuTicket.tsx`, la règle `jugerUneImage`, « Le ticket gardé » montré même sûr de lui (`docs/lot-scan-automatique-code.md`, `ARCHITECTURE.md` §744) |
+| à lui | ~~1. le go de la batterie~~ fait : sur `main` le 22 décembre (`675311206`), par la batterie unique des sessions, verte (759 sur 759, 266 sur 266), avec la reprise des 503 (`docs/lot-pages-reprise.md`) ; 2. une fois livré, l'essayer sur son iPhone, depuis l'icône de l'écran d'accueil ; ~~par « Photo ou fichier », quand le téléphone est sûr~~ tranché le 21 décembre : « Le ticket gardé » s'ouvre aussi ; ~~A ou B, l'aperçu après le déclic, le sens de « scan automatique »~~ tranchés le 21 décembre |
 | à lui, hors planche | scanner un vrai ticket sur `app.cause.fr` : la correction du 16 décembre (`93bc969`, §709) y est servie, pas encore vue chez lui ; le crédit Anthropic de la production reste à vérifier par lui (point 3 de « BILAN DE LA PRODUCTION SCALEWAY ») |
-| au codage, après son choix | retirer les recopies de la planche (`ANALYSE` recopie `DETECTION`, à exporter ; l'aiguillage de `prendre` et `coinsParDefaut` deviennent des fonctions de `nettoyer-photo.ts` ; les gestes des coins redessinés dans `feuilles.js` partent, le viseur appelle la vraie prise) ; la feuille du choix ; « Le ticket gardé » après chaque scan ; le suivi d'une image à l'autre en règle pure de `src/lib/`, éprouvée seule ; le viseur remet sa photo à `usePriseDuTicket` (`AchatsTva.tsx`, `CarteARegarder.tsx`) ; la caméra refusée ouvre la prise d'aujourd'hui ; une suite navigateur avec `--use-file-for-fake-video-capture`, flou compris |
-| trouvé en vérifiant la publication, à trancher par lui | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
+| ~~au codage, après son choix~~ fait le 21 décembre | ~~retirer les recopies de la planche, le suivi en règle pure, le viseur qui remet sa photo à la prise, la caméra refusée, une suite avec la fausse caméra~~ : la planche monte le vrai crochet `usePriseDuTicket` (`planche.tsx`, assemblé avec React par `composer.mjs`) ; ses copies du viseur et des feuilles sont supprimées ; `jouer.mts` la rejoue sur trois appareils |
+| ~~à lui, trouvé par la revue~~ fait le 21 décembre, sur son « 1 oui » | ~~la facture faite hors de Cause, jointe à un virement du relevé (`photoRedresseeOuEntiere`), part encore sans rien montrer quand le téléphone est sûr. Hors de sa demande (« le scan des tickets ») : la montrer aussi ?~~ : elle passe par la même prise, « La facture gardée » (`ARCHITECTURE.md` §744) |
+| ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok »), corrigé : `docs/lot-pages-reprise.md`, sur `main` avec la batterie commune du 21 décembre | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
 | limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
@@ -530,7 +562,7 @@ Batterie le 16 décembre (niveau 3) : 717 sur 717 suites base, 245 sur 246 navig
 
 Batterie complète le 16 décembre, sur son « oui » (« seulement tes lots »), avec le lot des fiches : 713 sur 713 suites base, 245 sur 246 navigateur, connexion derrière un proxy. Le seul rouge, `test-le-client-s-est-trompe-e2e` (le jour proposé au client ne s'affiche pas), rougit de même sur `main` seul (`c475e1eb`, `verifier-rouge-prealable.ts`) : il ne vient pas du lot. Un prix qu'il a tapé lui-même ne bouge pas : son « Non » du 16 décembre (`ARCHITECTURE.md` §704). Reste :
 
-1. **La voix, éprouvée le 16 décembre avec la clé OpenAI** (posée sur l'environnement de l'agent) : douze dictées en voix de synthèse, aux formats d'un iPhone (m4a) et d'un Android (webm), transcrites par le fournisseur de l'appli. Tous les prix et toutes les mesures arrivent justes (« 1200 € », « 2 000 € », « 8,40 € », « 30 mètres carrés »). Deux essences mal entendues : **« photinia » devient « Fautigna », « bouleau » devient « boulot »**. Le fond de langue soufflé (`MOTS_DU_METIER`, `src/lib/vocabulaire-dictee.ts`) ne porte aucune essence : y souffler celles de sa grille, en lot à part. À confirmer avec sa vraie voix. Et « 12 mètres carrés cinquante » s'écrit « 12 m² 50 » : c'est au modèle de lire 12,5.
+1. **La voix, éprouvée le 16 décembre avec la clé OpenAI** (posée sur l'environnement de l'agent) : douze dictées en voix de synthèse, aux formats d'un iPhone (m4a) et d'un Android (webm), transcrites par le fournisseur de l'appli. Tous les prix et toutes les mesures arrivent justes (« 1200 € », « 2 000 € », « 8,40 € », « 30 mètres carrés »). Deux essences mal entendues : **« photinia » devient « Fautigna », « bouleau » devient « boulot »**. Le fond de langue soufflé (`MOTS_DU_METIER`, `src/lib/vocabulaire-dictee.ts`) ne porte aucune essence. **Repris** (`ARCHITECTURE.md` §745) : les essences de sa grille entrent dans l'indice, et ses mots s'y écrivent là où Whisper écoute ; la mesure attend le crédit OpenAI. À confirmer avec sa vraie voix. Et « 12 mètres carrés cinquante » s'écrit « 12 m² 50 » : c'est au modèle de lire 12,5.
 2. **Sur son espace** : `npm run verifier:chaine-dictee`. Sa troisième dictée dit si le vrai modèle range « 50 € le mètre carré » en prix à l'unité. Pas vérifiable ici (aucune clé).
 3. **Un prix à l'unité dit SANS quantité** (« la pose de pavé, 50 € le m² ») est signalé « à vérifier » mais ne crée pas de tarif : la prestation n'a pas de case pour un prix unitaire. Il faudrait une colonne `prestations.prix_unitaire_dicte` et son unité (migration d'extension, numéro au-dessus de ceux que `main` et les branches actives posent).
 4. ~~**`test-fermeture-compte-db` rougit sur `main` tel quel** après 23 h (heure UTC) : le règlement de douze ans se date un jour avant sa facture (« Ce règlement est daté d'avant la facture »). Mesuré le 15 décembre sur `182d1f458` sans ce lot.~~ **Corrigé le 16 décembre 2026** (l'entrée « ROUGIT ENTRE MINUIT ET UNE HEURE », plus bas).
@@ -881,7 +913,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B1 sur `main` le 15 décembre ; le reste du lot B à faire
 
-**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le rangement par exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §698, sur `main` le 15 décembre, batterie verte) : la ligne « exercice clos le … » sous le nom du client, ses exercices au-dessus de ses dossiers. Le mot « mois » de la planche reste « dossier » (B1). **Ouvrir une pièce depuis le dossier en cours, codé le 15 décembre 2026** (`ARCHITECTURE.md` §699) : chaque rang qui a sa pièce l'ouvre à côté. **Le reste du lot B, à faire** : la recherche d'une pièce, « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture.
+**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le rangement par exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §698, sur `main` le 15 décembre, batterie verte) : la ligne « exercice clos le … » sous le nom du client, ses exercices au-dessus de ses dossiers. Le mot « mois » de la planche reste « dossier » (B1). **Ouvrir une pièce depuis le dossier en cours, codé le 15 décembre 2026** (`ARCHITECTURE.md` §699) : chaque rang qui a sa pièce l'ouvre à côté. **Chercher une pièce sur l'exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §749) : un numéro, un nom, un montant, sur le dossier en cours et les dossiers arrêtés ; la pièce d'un dossier arrêté s'ouvre aussi. **Tout un dossier arrêté en un .zip rangé, codé le 15 décembre 2026** (`ARCHITECTURE.md` §750) : Ventes, Achats et frais, Banque, Pour votre logiciel, d'un appui sous ses trois fichiers ; sur sa branche, en attente de la batterie suivante. **« Nouveau depuis votre passage », codé le 15 décembre 2026** (`ARCHITECTURE.md` §751, migration 0251) : en haut de la page d'un client et sous lui dans sa liste ; sur sa branche, en attente de la même batterie. **Valider et rejeter depuis son espace, codé le 15 décembre 2026** (*« il faut que la comptable puisse rejeter une ligne »*, `ARCHITECTURE.md` §753) : « Vérifier ligne à ligne » sous chaque dossier arrêté ; sur sa branche, en attente de la batterie commune. **Signer l'attestation et revoir une ligne corrigée depuis son espace, codés le 16 décembre 2026** (`ARCHITECTURE.md` §754) : sur sa branche, en attente de la batterie commune. **La revue indépendante du 20 décembre 2026 bloque la fusion telle quelle** (`HANDOVER.md`, première entrée) : le lot « règlement retiré après l'arrêt » a été retiré de la branche le 20 décembre, **refait le 21 décembre sur le socle de `main`** (§752, migration 0252) ; les quatre doublons et deux défauts corrigés, migrations et paragraphes renumérotés, le tout porté dans `lot/dossier-sans-banque` pour la batterie commune. **Ce qui reste du lot B** : « Le dossier de clôture » dans « À traiter », qui attend que Cause prépare une clôture.
 
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
@@ -896,19 +928,21 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 
-## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, à trancher par lui
+## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, TRANCHÉ PAR LUI (une annulation au dossier suivant), REFAIT LE 21 DÉCEMBRE sur le socle de `main`, BATTERIE UNIQUE VERTE, SUR `main`
 
 Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
 rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
 (argent), le test rouge d'abord. Trois lignes réglées le 15 décembre au soir
-(`ARCHITECTURE.md` §696) ; une attend son choix.
+(`ARCHITECTURE.md` §696). La quatrième, le règlement retiré : **son choix du 15 décembre** (*« on suit ta recommandation »*, une écriture d'annulation au dossier suivant). Codée le 15 décembre sur `claude/charming-cori-10kc7n`, **retirée le 20 décembre** avant d'atteindre `main` (`ARCHITECTURE.md` §752, `HANDOVER.md` première entrée) : `main` avait changé le socle (paiement noté seule source d'un encaissement, déclencheur de sa migration 0238). **Refaite le 21 décembre 2026 sur ce socle**, un seul mécanisme (migration 0252, `ARCHITECTURE.md` §752, `docs/lot-reglement-retire-apres-l-arret.md`), dans `lot/dossier-sans-banque` pour la batterie commune.
 
 | | ce qui se passe | piste |
 |---|---|---|
-| retirer un règlement d'une facture déjà rangée (`retirerPaiementDans` : la ligne barrée de Ma TVA, ou un « oui » défait) | le FEC arrêté le garde, le suivant n'en sait rien. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux. (`majReglementRecu` n'en est pas : il ne corrige qu'un acompte de brouillon) | une écriture d'annulation au dossier suivant (datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix**. Recommandé : l'annulation, qui laisse corriger un « oui » donné à la mauvaise facture |
+| ~~retirer un règlement d'une facture déjà rangée (`retirerPaiementDans` : la ligne barrée de Ma TVA, ou un « oui » défait)~~ | ~~le FEC arrêté le garde, le suivant n'en sait rien ; remis après un arrêt, il manquait aux deux~~ | **CODÉ LE 21 DÉCEMBRE 2026** (son choix : l'annulation au dossier suivant) : `annulationDuReglement`, `entreeDuReglement` ; « Remettre » le fait rentrer au dossier en cours |
 | ~~retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif)~~ | ~~aucune action serveur ne la refuse~~ | **FAIT le 15 décembre 2026** : `ligneFigee`, sauf la ligne que le comptable a rejetée |
 | ~~l'arrêt ne vérifie pas que le FEC est équilibré~~ | ~~`ecrituresEquilibrees` ne tourne qu'en suite~~ | **FAIT le 15 décembre 2026** : `refusDuDossierCompose` |
 | ~~un acompte noté sur le brouillon avant un arrêt, la facture émise après~~ | ~~il manque aux deux FEC~~ | **FAIT le 15 décembre 2026** : `reglementSaisiLe` |
+| le PDF du dossier ne liste pas les annulations (le FEC et l'Excel les portent) | avant d'arrêter, l'aperçu ne lui montre pas qu'un règlement rangé a été retiré | **SON CHOIX** : une planche d'abord (un changement visible se dessine), `docs/lot-reglement-retire-apres-l-arret.md` |
+| la TVA d'une annulation se recalcule au retrait (`tvaDueDuReglement`), par la règle de Ma TVA et du FEC (`partsDesReglements`) | la réserve connue de cette règle (« un avoir émis APRÈS un acompte déplace les parts par taux », plus bas) la touche aussi : un avoir d'un autre taux émis entre l'arrêt et le retrait ferait différer sa TVA de celle que l'arrêté a écrite. **Pas vérifié** : aucun essai ne monte ce cas | se traite avec la réserve : garder les parts par taux de chaque règlement quand elles sont déclarées |
 | une écriture commencée avant l'instant de l'arrêt et validée après ses lectures (`ARCHITECTURE.md` §694) | elle porte une heure d'avant l'arrêt sans avoir été lue : elle manque aux deux dossiers. Fenêtre de quelques secondes | ranger à l'arrêt CE QUE le dossier a pris (une table d'appartenance) plutôt que de le déduire des heures |
 
 ## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
@@ -3516,12 +3550,16 @@ sans rapport, qui répondait 200 trois fois de suite une minute plus tard.
 La publication s'affiche alors en rouge alors que le site est en ligne, et
 les deux étapes suivantes (la racine, les contrôles contre le site en
 ligne) ne se jouent pas. Le message accuse une planche qui va bien.
-**À faire, à part** (outillage, niveau 2, donc sur son « oui ») : redemander
+~~**À faire, à part** (outillage, niveau 2, donc sur son « oui ») : redemander
 deux ou trois fois une adresse qui répond 5xx avant de la dire manquante, et
 garder le refus net sur un 404. **En attendant** : devant une publication
 rouge à cette étape, relire le journal (un 5xx isolé se rejoue avec
 « Re-run failed jobs »), et vérifier l'adresse elle-même avant de conclure
-que la page n'est pas en ligne.
+que la page n'est pas en ligne.~~ **Corrigé le 21 décembre 2026** sur sa
+réponse « 2 ok » (`docs/lot-pages-reprise.md`) : chaque page et la racine se
+redemandent trois fois (`curl --retry 3`), un 404 reste rouge. La batterie
+en ligne qui suit reçoit la même reprise par un relais local
+(`appli/tests/relais-qui-reprend.js`), qui écrit chaque reprise au journal.
 
 **ET LE DÉPLOIEMENT, LUI, NE SE RELANCE JAMAIS PAR « Re-run failed jobs »
 (payé le 21 novembre 2026, une demi-heure).** Ce jour-là, à partir de
@@ -8124,7 +8162,13 @@ encore. Le cas rend alors `['fiche-de-securite']`. Défaut du CONTRÔLE, pas du
 produit : attendre `[data-atlas='travaux-a-faire']` avant de mesurer. Hors du
 lot « nom et prénom repris », laissé tel quel.
 
-## LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)
+## ~~LA VÉRIFICATION DU SITE EN LIGNE TOMBE SUR DES 503 PASSAGERS (22 septembre 2026)~~ CORRIGÉ LE 21 DÉCEMBRE 2026
+
+Sur sa réponse « 2 ok », avec la ligne `fiche-maladie.css fiche-maladie.js`
+plus bas : `docs/lot-pages-reprise.md`. La batterie en ligne qui suit
+(`appli/tests/e2e.js`), trouvée par la revue avec le même défaut, passe
+depuis par un relais local qui redemande de même chaque fichier du site
+(`appli/tests/relais-qui-reprend.js`), à l'ouverture comme en plein test.
 
 `pages.yml`, étape « Vérifier que chaque écran est servi ». Elle interroge
 aujourd'hui **plus de cent cinquante adresses à la suite, sans une pause et
@@ -8138,15 +8182,13 @@ répondaient 200 trois fois de suite l'instant d'après. Un `gh run rerun
 planche, et l'habitude de rejouer sans regarder. C'est exactement le
 garde-fou qui parle à tort de `CLAUDE.md` §1 bis.
 
-**Le correctif, et il tient en trois lignes :** réessayer deux fois, avec une
-seconde d'attente, avant de déclarer une adresse morte. Ne pas relâcher le
-contrôle : une page vraiment absente échoue toujours, trois fois au lieu
-d'une.
-
-**Pourquoi ce n'est pas fait :** toucher `.github/` fait passer le lot en
-niveau 2, et il avait demandé le soir même de ne lancer aucune batterie. À
-reprendre avec la ligne `fiche-maladie.css fiche-maladie.js` ci-dessus, dans
-le même lot d'outillage.
+**Le correctif, fait le 21 décembre 2026 :** chaque adresse se redemande
+trois fois, trois secondes entre deux (`curl --retry 3 --retry-delay 3`),
+avant d'être dite morte ; une page vraiment absente (404) échoue toujours, du
+premier coup. ~~Réessayer deux fois, avec une seconde d'attente~~ : la
+proposition du 22 septembre. ~~Pourquoi ce n'est pas fait : niveau 2, et pas
+de batterie ce soir-là~~ : fait avec la ligne `fiche-maladie.css
+fiche-maladie.js` ci-dessous, dans le même lot d'outillage.
 
 ## ⏳ DEUX PLANCHES À REGARDER — FICHE 3 A LE CHÊNE, FICHE 3 B LE HÊTRE (25 septembre 2026)
 
@@ -8222,18 +8264,16 @@ se déduit du chemin que la fiche déclare ; et `methodeConfirmation` n'était
 rendu nulle part, ce qui aurait fait disparaître l'exigence de laboratoire du
 chêne.
 
-**RESTE À FAIRE, ET C'EST UNE LIGNE.** Les deux fichiers ne sont liés par
+~~**RESTE À FAIRE, ET C'EST UNE LIGNE.**~~ **Fait le 21 décembre 2026**, dans
+le lot de la reprise des 503 (`docs/lot-pages-reprise.md`). Les deux fichiers ne sont liés par
 aucun `href`, donc la liste que `pages.yml` déduit d'`essais.html` ne les voit
 pas : une base absente en ligne ne casserait aucun contrôle et rendrait toutes
-les planches blanches. Il faut les **nommer dans `pages.yml`**, à côté
-d'`arrosage-catalogue.js` :
-
-    for f in index.html essais.html nav.js arrosage-catalogue.js              fiche-maladie.css fiche-maladie.js 
-**Ce n'est pas fait**, parce que toucher `.github/` fait passer le lot en
-niveau 2 et qu'il avait demandé le soir même de **ne lancer aucune batterie**.
-La ligne est dans une remise git du dossier principal (« la ligne pages.yml de
-la base commune »), et les deux fichiers ont été **interrogés à la main** en
-ligne après la poussée. À reprendre avec un contrôle de niveau 2.
+les planches blanches. Ils sont désormais **nommés dans `pages.yml`**, à côté
+d'`arrosage-catalogue.js`, dans la liste de « Vérifier que chaque écran est
+servi » ; `scripts/test-pages-servies-reprise.ts` exige que tout ce que
+l'étape demande existe dans `appli/`. ~~Ce n'est pas fait, la ligne est dans
+une remise git du dossier principal~~ : la remise n'existait plus (`git stash
+list` vide le 21 décembre), la ligne a été réécrite.
 
 ## À REGARDER SUR SON IPHONE — LES DEUX HEURES DE LA FICHE (22 septembre 2026)
 

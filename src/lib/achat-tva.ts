@@ -24,9 +24,67 @@
 
 import { MONTANT_MAXIMAL, lireUnMontantAuCentime } from "./montant-ecrivable";
 import { TAUX_TVA_MAXIMAL } from "./reduction-devis";
+import { estUnMoyenPropose, type MoyenPropose } from "./acomptes-facture";
+import { enCentimes } from "./rapprochement-bancaire";
+import type { RubriqueAchat } from "./prix-achat";
 
 /** Deux façons pour un achat d'entrer : l'objectif, ou le clavier. */
 export type SaisieAchat = "scan" | "main";
+
+/**
+ * « Payé par » sur la feuille d'un achat (son choix du 21 décembre 2026) : l'un
+ * des quatre moyens d'une facture, ou rien. Rien est vrai : un achat pris pour
+ * une ligne de banque, que la ligne paie, et tout achat d'avant la question.
+ * Un moyen inconnu se refuse, la base lèverait (`AGENTS.md`).
+ */
+export function lireLeMoyenDeLAchat(m: unknown): { ok: true; moyen: MoyenPropose | null } | { ok: false; raison: string } {
+  if (m === null || m === undefined || m === "") return { ok: true, moyen: null };
+  return estUnMoyenPropose(m) ? { ok: true, moyen: m } : { ok: false, raison: "Ce moyen de paiement n'est pas connu." };
+}
+
+/**
+ * La TVA d'une facture de fournisseur, en centimes : son TTC moins son HT,
+ * tous deux lus dessus, jamais devinés. La même pour la ligne de banque
+ * qu'elle justifie (`montantsDeLaLigne`) et pour l'achat qu'elle fait naître
+ * (`achatDeLaFacture`).
+ *
+ * `null`, « à lire sur la pièce », quand l'un manque, ou que les deux ne
+ * laissent pas une TVA entre zéro et le TTC. **Sans TVA (HT égal au TTC)**, la
+ * facture est autoliquidée (la sous-traitance du bâtiment) ou d'un fournisseur
+ * en franchise : ses totaux ne disent pas lequel, et une TVA de zéro dite
+ * sûre passerait la première pour la seconde. Un HT nul ou au-dessus du TTC
+ * est une lecture qui se contredit.
+ */
+export function tvaDeLaFacture(f: { ht: number | null; ttc: number | null }): number | null {
+  if (f.ht === null || f.ttc === null || f.ht <= 0 || f.ht >= f.ttc) return null;
+  return f.ttc - f.ht;
+}
+
+/**
+ * L'achat qu'une facture déposée sur la fiche d'un fournisseur fait naître
+ * (son choix du 21 décembre 2026, migration 0248) : son TTC et sa TVA, en
+ * euros. `null` quand sa TVA n'est pas sûre (`tvaDeLaFacture`) : ses deux
+ * totaux manquent, se contredisent, ou n'en portent pas (autoliquidée ou en
+ * franchise, rien ne dit lequel). Elle reste alors sur la fiche, une ligne de
+ * banque la paie comme avant, et il la note dans Ma TVA, où l'autoliquidation
+ * se choisit.
+ *
+ * **Sa nature vient de la fiche** : un fournisseur vend du matériel, ses
+ * matériaux et plants (601), et sa TVA compte au dossier comme dans Ma TVA ;
+ * « Autre » l'enverrait au 471 d'attente, sans sa TVA. Un partenaire vend sa
+ * main d'œuvre : « Autre », que sa comptable range. Dans les deux cas la
+ * catégorie se change d'un appui.
+ */
+export function achatDeLaFacture(
+  totaux: { totalHt: string | null; totalTtc: string | null },
+  rubrique: RubriqueAchat
+): { totalTtc: number; tvaTicket: number; nature: NatureAchat } | null {
+  const ht = totaux.totalHt === null ? null : enCentimes(totaux.totalHt);
+  const ttc = totaux.totalTtc === null ? null : enCentimes(totaux.totalTtc);
+  const tva = tvaDeLaFacture({ ht, ttc });
+  if (tva === null || ttc === null) return null;
+  return { totalTtc: ttc / 100, tvaTicket: tva / 100, nature: rubrique === "fournisseur" ? "materiel" : "autre" };
+}
 
 /**
  * La TVA contenue dans un total qui la comprend déjà.
@@ -229,9 +287,31 @@ export function estNatureAchat(v: unknown): v is NatureAchat {
 }
 
 /**
+ * Le mot d'un achat entré par sa pièce. La facture déposée sur la fiche d'un
+ * fournisseur (migration 0248) se dit « Facture » partout où un ticket se dit
+ * « Ticket » : le même achat ne porte pas deux noms selon l'écran.
+ */
+export function motDuTicket(t: { facture: boolean }): "Facture" | "Ticket" {
+  return t.facture ? "Facture" : "Ticket";
+}
+
+/**
+ * Le nom commun de plusieurs achats proposés ensemble, et son genre : des
+ * tickets, des factures, ou des pièces quand les deux se mêlent. Même règle
+ * que `motDuTicket` : une facture parmi eux ne se dit pas « ticket ».
+ */
+export function motDesPieces(ts: readonly { facture: boolean }[]): { mot: "ticket" | "facture" | "pièce"; feminin: boolean } {
+  const factures = ts.filter((t) => t.facture).length;
+  if (factures === 0) return { mot: "ticket", feminin: false };
+  return { mot: factures === ts.length ? "facture" : "pièce", feminin: true };
+}
+
+/**
  * Ce qu'est l'achat, dit en mots pour la liste : « Carburant d'une voiture »,
  * « Repas d'affaires avec M. Durand ». `null` pour un achat d'avant le
- * 13 octobre 2026, qui n'a pas de nature : on ne lui en invente pas.
+ * 13 octobre 2026, qui n'a pas de nature : on ne lui en invente pas. La
+ * facture déposée sur la fiche d'un fournisseur (migration 0248) se dit
+ * « Facture » : sa nature, « Autre », ne dit rien d'elle.
  *
  * Des phrases, ni point médian ni tiret (`CLAUDE.md` §3).
  */
@@ -240,7 +320,9 @@ export function natureEnMots(a: {
   vehicule: VehiculeAchat | null;
   repas: RepasAchat | null;
   avecQui: string | null;
+  facture: boolean;
 }): string | null {
+  if (a.facture) return motDuTicket(a);
   if (a.nature === null) return null;
   if (a.nature === "carburant") {
     if (a.vehicule === "utilitaire") return "Carburant d’un utilitaire";

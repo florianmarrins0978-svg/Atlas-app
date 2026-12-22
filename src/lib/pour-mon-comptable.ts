@@ -1,10 +1,12 @@
-import type { NatureAchat } from "./achat-tva";
+import { motDuTicket, type NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
 import { jourDeLettre, jourEtMois, jourIso, joursEntre, moisEnTitre } from "./jour";
 import { rangDuTrimestre } from "./periode";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
 import { finDeLExercice } from "./exercice";
+import { nombreAccorde } from "./accord";
+import { estUnIdentifiant } from "./identifiant";
 
 /**
  * POUR MON COMPTABLE — les règles pures du dossier : quelle pièce justifie
@@ -95,7 +97,7 @@ export type PieceDeLaLigne = {
   sens: Sens;
   justification: Justification | null;
   motif: Motif | null;
-  ticket: { fournisseur: string } | null;
+  ticket: { fournisseur: string; facture: boolean } | null;
   factureRecue: { societe: string } | null;
   pieceJointe: object | null;
   factureEmise: { numero: string } | null;
@@ -110,7 +112,7 @@ export type PieceDeLaLigne = {
  * deux noms selon la porte par où elle la lit.
  */
 export function motDeLaPiece(l: PieceDeLaLigne): string {
-  if (l.justification === "ticket" && l.ticket) return "Ticket";
+  if (l.justification === "ticket" && l.ticket) return motDuTicket(l.ticket);
   if (l.justification === "facture" && l.factureRecue) return "Facture";
   if (l.justification === "facture_hors_atlas" && l.pieceJointe) return l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause";
   if (l.justification === "ticket_perdu") return "Ticket perdu";
@@ -124,6 +126,30 @@ export function fournisseurDeLaPiece(l: PieceDeLaLigne): string {
   if (l.justification === "ticket" && l.ticket) return l.ticket.fournisseur;
   if (l.justification === "facture" && l.factureRecue) return l.factureRecue.societe;
   return "";
+}
+
+/** « Ticket Leroy Merlin » : le mot de la pièce, et son fournisseur quand elle en a un. */
+export function titreDeLaPiece(l: PieceDeLaLigne): string {
+  const fournisseur = fournisseurDeLaPiece(l);
+  return fournisseur ? `${motDeLaPiece(l)} ${fournisseur}` : motDeLaPiece(l);
+}
+
+/**
+ * Ce que le PDF et le FEC écrivent pour une entrée : le texte de sa banque, ou
+ * à défaut à qui l'argent est allé ; pour un ticket entré seul, comment il a
+ * été payé (« Paiement non dit »).
+ */
+export function texteDeLaLigne(l: { libelle: string; contrepartie: string | null }): string {
+  return l.libelle || (l.contrepartie ?? "");
+}
+
+/**
+ * Le titre d'une entrée du dossier, partout où elle se montre : le texte de sa
+ * banque, ou, pour un ticket entré seul, sa pièce. Son texte ne dit que comment
+ * il a été payé, et trois tickets non dits s'appelaient pareil chez sa comptable.
+ */
+export function titreDeLEntree(l: PieceDeLaLigne & { origine: "banque" | "ticket"; libelle: string; contrepartie: string | null }): string {
+  return l.origine === "ticket" ? titreDeLaPiece(l) : texteDeLaLigne(l);
 }
 
 /** Une réponse permise pour ce sens. Un salaire ne s'écrit pas sur ce qui entre. */
@@ -424,6 +450,42 @@ export function etatDeLaPeriode(r: Pick<ResumePeriode, "aJustifier" | "ticketsPe
   return r.aJustifier > 0 ? `${r.aJustifier} sans ticket` : "Tout est justifié";
 }
 
+/**
+ * Le point d'un dossier sans banque : « 3 achats, 2 règlements ». **Sans
+ * banque, rien ne peut savoir qu'une dépense manque** : le point compte ce
+ * qu'il a noté au lieu de dire « Tout est justifié » (sa réponse du
+ * 21 décembre 2026 sur `appli/soignee/dossier-sans-banque.html`). Ce qui est à
+ * zéro ne se dit pas.
+ */
+export function piecesDuDossier(lignes: readonly Pick<LigneDuDossier, "sens">[]): string {
+  const achats = lignes.filter((l) => l.sens === "sortie").length;
+  const reglements = lignes.length - achats;
+  return [achats ? nombreAccorde(achats, "achat", "achats") : null, reglements ? nombreAccorde(reglements, "règlement", "règlements") : null].filter(Boolean).join(", ");
+}
+
+export type PointDuDossier = { banqueReliee: boolean; aJustifier: number; pieces: readonly Pick<LigneDuDossier, "sens">[] };
+
+/**
+ * Le point sans banque (`piecesDuDossier`), ou `null` quand l'état se dit comme
+ * avec une banque : une banque reliée, ou une ligne qui attend sa pièce, qui se
+ * dit toujours.
+ */
+export function pointSansBanque(p: PointDuDossier): string | null {
+  return !p.banqueReliee && p.aJustifier === 0 && p.pieces.length > 0 ? piecesDuDossier(p.pieces) : null;
+}
+
+/**
+ * Le même point en une ligne, sur la case « Pour mon comptable » de Terminés :
+ * sans banque, elle disait « Tout est justifié » d'un dossier que rien ne peut
+ * vérifier. Rien de noté, sans banque : ce que son écran dit à la même place.
+ */
+export function etatDeLaCaseDuDossier(p: PointDuDossier): { texte: string; ton: "rouge" | "vert" | "neutre" } {
+  const compte = pointSansBanque(p);
+  if (compte) return { texte: compte, ton: "neutre" };
+  if (p.aJustifier > 0 || p.banqueReliee) return { texte: etatDeLaPeriode({ aJustifier: p.aJustifier, ticketsPerdus: 0 }), ton: p.aJustifier > 0 ? "rouge" : "vert" };
+  return { texte: "Aucune banque reliée", ton: "neutre" };
+}
+
 /** « 1 ticket perdu », « 3 tickets perdus », rien quand il n'y en a pas. */
 export function ticketsPerdusEnMots(n: number): string | null {
   if (n <= 0) return null;
@@ -595,6 +657,14 @@ export function fenetreDuDossierEnCours(maintenant: Date, arrets: readonly Arret
     jusqua: null,
     premier: dernier === null,
   };
+}
+
+/**
+ * Deux jours compris, hors de tout dossier : une année, un mois de son relevé.
+ * Aucun arrêt ne la découpe, rien de saisi plus tard ne s'y ajoute.
+ */
+export function fenetreDesJours(du: string, au: string): FenetreDuDossier {
+  return { du, au, debut: null, apres: null, jusqua: null };
 }
 
 /**
@@ -782,6 +852,17 @@ export function etatDeVerification(
   const meme = (verdict.ligneJustifieeLe?.getTime() ?? null) === (ligneJustifieeLe?.getTime() ?? null);
   if (!meme) return verdict.verdict === "rejete" ? { etat: "corrigee", note: verdict.note } : { etat: "a_verifier" };
   return verdict.verdict === "valide" ? { etat: "valide" } : { etat: "rejete", note: verdict.note, avaitValide: verdict.avaitValide };
+}
+
+/**
+ * Un verdict venu du navigateur, relu avant d'ouvrir aucune porte : le choix
+ * doit en être un, la ligne doit avoir la forme d'un identifiant. Le reste
+ * (la ligne est-elle DANS le dossier) se décide derrière la porte.
+ */
+export function refusDuVerdict(verdict: unknown, ligneId: unknown): string | null {
+  if (verdict !== null && verdict !== "valide" && verdict !== "rejete") return "Ce choix n'est pas lisible.";
+  if (typeof ligneId !== "string" || !estUnIdentifiant(ligneId)) return "Cette ligne n'est pas dans le dossier.";
+  return null;
 }
 
 /** La raison d'un rejet, propre : rien d'écrit reste rien, jamais une chaîne vide. */

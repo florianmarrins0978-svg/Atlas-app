@@ -92,6 +92,19 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `BREVO_API_KEY` | clé Brevo **`cause-production`** créée le 5 décembre 2026 : accès restreint, **seulement Emails transactionnels sur Tous** (l'appli n'appelle que `POST /v3/smtp/email`, vérifié), expire le 5 décembre 2027 ou après 90 jours sans servir ; couverte par le même rappel |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA. Anthropic : clé `cause-production` dans la console Claude. OpenAI : clé de compte de service `cause-production`, projet Default, sans expiration (son choix du 5 décembre 2026), plafond de dépenses à poser à 20 $ et alerte à 15 $ (menu Alerts) |
 | `SENTRY_DSN` | facultatif |
+| `ATLAS_PAIEMENT_CLE` | la clé secrète Stripe. **Posée le 21 décembre 2026 avec une clé de TEST (`sk_test_…`)** : son essai était fini et l'écran Abonnement disait « Le paiement n'est pas encore branché » (le bouton ne s'allume qu'avec elle, `src/server/paiement/stripe.ts:67`). Abonnement Entreprise pris le soir même avec Apple Pay, dans l'environnement de test de Stripe, sans rien débiter. **Avant d'ouvrir les ventes, la remplacer par la clé `sk_live_…`** : avec une clé de test, n'importe qui s'abonne gratuitement avec la carte 4242, et un abonnement de test n'existe plus pour la clé réelle |
+| `ATLAS_PAIEMENT_SECRET_CROCHET` | le secret du webhook Stripe (`whsec_…`). **Posé le 21 décembre 2026, en TEST** : destination « cause production », avis `customer.subscription.updated` reçu en 200 à 22:55 UTC. Dans Stripe, Développeurs, Webhooks : une destination `https://app.cause.fr/api/paiement`, événements `invoice.paid` et `customer.subscription.created`, `.updated`, `.deleted` (`src/app/api/paiement/route.ts`). Sans lui, l'appli ne sait rien des mois suivants : ni renouvellement, ni impayé, ni résiliation faite chez Stripe, ni la facture de Cause. À refaire avec la clé `sk_live_` : un secret de test ne signe pas les événements réels |
+
+**Relevé du conteneur `cause` le 21 décembre 2026, sur ses captures de la console** (les noms seulement). Secrets, 11, puis 12 avec `ATLAS_PAIEMENT_SECRET_CROCHET` le soir même : `ANTHROPIC_API_KEY`, `ATLAS_PAIEMENT_CLE`, `AUTH_SECRET`, `BREVO_API_KEY`, `CRON_SECRET`, `DATABASE_URL`, `OPENAI_API_KEY`, `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`. Variables, 10 : celles du tableau ci-dessous, toutes présentes ; le soir même il a ajouté `ATLAS_EDITEUR_EMAIL` et quatre `ATLAS_VENDEUR_…` (sans `ATLAS_VENDEUR_TVA`). Ce que le code lit et que la production n'a pas :
+
+| Absent | Ce qui est éteint | Quand le poser |
+|---|---|---|
+| `ATLAS_VENDEUR_TVA` (les quatre autres posés le 21 décembre 2026) | la facture d'abonnement de Cause | **`ATLAS_VENDEUR_TVA` reste vide tant que Cause n'a pas de numéro de TVA actif** (sa réponse du 21 décembre 2026) : la facture de Cause ne part pas, et en franchise sa TVA à 20 % codée en dur serait fausse (`TODO.md`) |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_APPLE_ID`, `AUTH_APPLE_SECRET` | entrer avec Google ou Apple : les boutons se dessinent toujours (`src/lib/fournisseurs-connexion.ts`), et répondent « pas encore branché » | s'il veut ces boutons (`docs/entrer-avec-google.md`) |
+| `ATLAS_GOOGLE_CLIENT_ID`, `ATLAS_GOOGLE_CLIENT_SECRET`, `ATLAS_GOOGLE_REDIRECTION` | la liaison avec l'agenda Google (`src/server/agenda/google.ts`) | s'il veut la proposer |
+| `ATLAS_PENNYLANE_FLUX_URL`, `ATLAS_PENNYLANE_JETON_URL` | Pennylane n'est pas proposé (`src/server/plateformes/catalogue.ts`) | s'il veut le proposer |
+| `SENTRY_DSN` | le relevé automatique des erreurs | facultatif |
+| `REDIS_URL` | rien d'éteint : la limite des essais de mot de passe se tient en mémoire, par instance (`src/server/env.ts`, plus exigée depuis le 4 décembre 2026) | facultatif |
 
 **Enregistrer les paramètres d'un conteneur, jamais pendant un déploiement.** Le formulaire de la console renvoie l'image qu'il a lue en s'ouvrant : le 16 décembre 2026, ses deux secrets enregistrés quarante secondes après la bascule de `baea1db` ont remis l'image d'avant, et le déploiement a échoué à sa vérification. Rien de perdu, mais regarder d'abord que « Déployer sur Scaleway » ne tourne pas (GitHub, Actions).
 
@@ -109,6 +122,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `STORAGE_S3_REGION` | **`nl-ams`** |
 | `STORAGE_S3_ENDPOINT` | **`https://s3.nl-ams.scw.cloud`** |
 | `COURRIEL_EXPEDITEUR` | l'adresse d'envoi de cause.fr |
+| `ATLAS_VENDEUR_NOM`, `ATLAS_VENDEUR_ADRESSE`, `ATLAS_VENDEUR_SIRET`, `ATLAS_VENDEUR_TVA`, `ATLAS_VENDEUR_EMAIL` | l'identité de Cause sur la facture d'abonnement qu'elle émet à chaque paiement reçu : les coordonnées de l'éditeur (`EDITEUR`, `src/lib/attestation-caisse.ts`). **Pas encore posées.** Il en manque une : aucune facture ne part (`src/server/repositories/factures-atlas.ts`) ; la facture que l'artisan voit alors est celle de Stripe. Inutiles tant que `ATLAS_PAIEMENT_SECRET_CROCHET` manque : c'est le webhook qui fait naître la facture |
 
 | | Ce qu'on fait | Valeur |
 |---|---|---|

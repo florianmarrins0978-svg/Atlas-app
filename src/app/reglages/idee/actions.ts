@@ -51,7 +51,7 @@ export async function transcrireIdeeAction(
       return { ok: false, raison: audio.message };
     }
     const transcripteur = getFournisseurTranscription();
-    const transcrit = await transcripteur.transcrire(audio.octets, audio.mime, await indicePourDictee(ctx));
+    const transcrit = await transcripteur.transcrire(audio.octets, await indicePourDictee(ctx));
     if (!transcrit.succes) {
       logger.warn("idee_transcription_refusee", { fournisseur: transcripteur.nom, type: transcrit.erreur.type });
       return { ok: false, raison: transcrit.erreur.message };

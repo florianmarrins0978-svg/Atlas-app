@@ -41,7 +41,7 @@ const lire = (f: string) => readFileSync(path.join(RACINE, f), "utf8");
 
 async function main() {
   await test("il rend un texte ORDINAIRE — c'est toute sa raison d'être", async () => {
-    const r = await fournisseurTranscriptionEssai.transcrire(Buffer.from("des octets"), "audio/webm");
+    const r = await fournisseurTranscriptionEssai.transcrire(Buffer.from("des octets"));
     assert.ok(r.succes, "le fournisseur d'essai échoue sur un enregistrement valable");
     assert.ok(
       !estTranscriptionSimulee(r.succes ? r.texte : ""),
@@ -64,7 +64,7 @@ async function main() {
   });
 
   await test("un enregistrement VIDE reste un échec, comme chez les vrais", async () => {
-    const r = await fournisseurTranscriptionEssai.transcrire(Buffer.alloc(0), "audio/webm");
+    const r = await fournisseurTranscriptionEssai.transcrire(Buffer.alloc(0));
     assert.equal(r.succes, false, "zéro octet rend un succès : une suite ne verrait pas ce que le patron verrait");
   });
 

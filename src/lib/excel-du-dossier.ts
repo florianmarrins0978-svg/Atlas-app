@@ -1,5 +1,5 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
+import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
 import { compteQueLaLigneCredite, type ComptesDuDossier, type EcritureFec } from "./fec-import";
 import { colonne, type Cellule, type Feuille } from "./xlsx";
 
@@ -80,14 +80,16 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
-  const A = sortiesDansLOrdre(e.lignes);
+  // Une ligne qui paie un ticket d'un autre dossier n'est pas un achat : elle
+  // est à l'onglet Banque, au compte du fournisseur.
+  const A = sortiesDansLOrdre(e.lignes).filter(estUneDepense);
   const achats: Feuille = {
     nom: "Achats",
     largeurs: [10, 11, 22, 26, 9, 11, 10, 11, 13, 11, 38, 30, 9],
     lignes: [
       // « TVA autoliquidée » à part : elle n'est pas payée au fournisseur, elle
       // est due à l'État (4452) ; la mêler à la TVA ferait HT + TVA ≠ TTC.
-      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", "Ligne de banque", "Justificatif", "Page PDF"].map((t) => T(t)),
+      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", colonneDuPaiement(A), "Justificatif", "Page PDF"].map((t) => T(t)),
       ...A.map((l) => [
         T(l.ref),
         D(l.jour),
@@ -99,7 +101,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         T(l.tva > 0 ? l.compteTva : ""),
         l.autoliquidee ? N(l.autoliquidee) : ({ t: "vide" } as Cellule),
         N(l.ttc),
-        T(l.libelle),
+        T(libelleAvecLApport(l)),
         T(l.tvaNonLue ? `${l.pieceEnMots}, TVA à lire sur la pièce` : l.pieceEnMots),
         e.pageDe[l.cle] ? { t: "nombre" as const, v: e.pageDe[l.cle]! } : ({ t: "vide" } as Cellule),
       ]),
@@ -118,7 +120,8 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     ],
   };
 
-  const B = e.lignes;
+  // Un achat entré par sa seule pièce n'a pas de ligne de banque.
+  const B = e.lignes.filter((l) => !l.sansLigne);
   const banque: Feuille = {
     nom: "Banque",
     largeurs: [11, 40, 12, 12, 14, 26, 9],
@@ -131,7 +134,8 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         l.sens === "entree" ? N(l.ttc) : ({ t: "vide" } as Cellule),
         T(l.ref),
         T(l.cle === "clients" ? "Paiement de client" : nomCategorie(l.cle)),
-        T(l.cle === "clients" ? compteQueLaLigneCredite(l, e.comptes) : l.compte),
+        // Payé d'après « Payé par » dans un dossier d'avant, elle n'écrit rien : aucun compte.
+        T(l.cle === "clients" ? compteQueLaLigneCredite(l, e.comptes) : ecritSurSonCompte(l) ? l.compte : ""),
       ]),
       [
         T("Total", true),
@@ -160,6 +164,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.chequesAEncaisser, nomCategorie("chequesAEncaisser")],
     [e.comptes.cartesAEncaisser, nomCategorie("cartesAEncaisser")],
     [e.comptes.aClasser, nomCategorie("aClasser")],
+    [e.comptes.apport, nomCategorie("apport")],
     [e.compteDesVentes, nomCategorie("ventes")],
     [e.comptes.tvaCollectee, nomCategorie("tvaCollectee")],
     [e.comptes.tvaEnAttente, nomCategorie("tvaEnAttente")],

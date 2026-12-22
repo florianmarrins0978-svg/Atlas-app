@@ -1,8 +1,11 @@
-import { and, asc, eq, gt, gte, inArray, isNull, lte, min, or } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lte, min, or, sql } from "drizzle-orm";
+import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
+import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
+import { ecritureDeLaLigne, ecritureDuTicket, paiementEnMots, ticketDuDossier, type ArretDesAchats, type CompteDuPaiement, type EcritureDeLaLigne, type TicketAPlacer } from "@/lib/achats-par-la-piece";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import {
   checkUp,
@@ -10,21 +13,27 @@ import {
   debutDesTickets,
   ecartDeMontant,
   estMotif,
-  ligneFigee,
+  etatDeLaCaseDuDossier,
+  fenetreDesJours,
   remisesDesReglements,
   type Ecart,
   type FenetreDuDossier,
   type Justification,
+  type PointDuDossier,
   type Motif,
   type Verdict,
 } from "@/lib/pour-mon-comptable";
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
-import { dossierQuiRange } from "./dossiers-comptables";
-import { reglementsARemettre, relierLaRemise } from "./banque";
+import { LIGNE_ARRETEE, estFigee, lireLesArrets } from "./dossiers-comptables";
+import { lireLaLiaison, reglementsARemettre, reglementsRemis, relierLaRemise } from "./banque";
+import { lireLesCorrections } from "./ecritures-correctives";
+import type { Correction } from "@/lib/ecritures-correctives";
 import { refusDuVirementConfirme } from "@/lib/virement-en-mots";
 import { facturesEnAttente } from "./paiements-facture";
+import { lireFacturesDuDossier } from "./ventes-du-dossier";
+import { reglementEnLigne, reglementsDuDossier, type ReglementDuDossier } from "@/lib/dossier-du-comptable";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -50,6 +59,16 @@ export type TicketDeLaLigne = {
   photoNetteCle: string | null;
   /** La TVA due d'une facture autoliquidée (migration 0203), `null` sinon. */
   tvaAutoliquidee: string | null;
+  /** Quand il a été saisi : c'est avec sa date qu'il se range dans un dossier (`dansLeDossier`). */
+  saisiLe: Date;
+  /** « Payé par » (migration 0250), `null` : non dit. */
+  moyen: MoyenPropose | null;
+  /** Sa dernière retouche : un ticket seul rejeté puis repris se lit « corrigé » (`etatDeVerification`). */
+  modifieLe: Date;
+  /** La catégorie du comptable qu'il a choisie pour le ticket entré seul (migration 0247), `null` s'il n'a rien choisi. */
+  categorieChoisie: CleCompta | null;
+  /** L'achat est la facture déposée sur la fiche d'un fournisseur (migration 0248) : il se dit « Facture » (`motDuTicket`). */
+  facture: boolean;
 };
 
 export type LigneDuReleve = {
@@ -88,7 +107,34 @@ export type LigneDuReleve = {
   categorieChoisie: CleCompta | null;
   /** Quand la banque l'a donnée : arrivée après un arrêt, elle va au dossier suivant (`dansLeDossier`). */
   saisiLe: Date;
+  /**
+   * D'où vient l'entrée : une ligne de la banque, ou un ticket que le dossier
+   * écrit seul, sans ligne (sa règle du 20 décembre 2026). Le verdict de son
+   * comptable se range sous l'une ou sous l'autre.
+   */
+  origine: "banque" | "ticket";
 };
+
+/** Un ticket tel que le dossier le lit, d'une seule façon pour la ligne qu'il justifie et pour le ticket seul. */
+export function ticketDeLaLigne(t: typeof achatsTva.$inferSelect): TicketDeLaLigne {
+  return {
+    id: t.id,
+    dateAchat: t.dateAchat,
+    fournisseur: t.fournisseur,
+    totalTtc: t.totalTtc,
+    nature: t.nature,
+    photoCle: t.photoCle,
+    tvaDeductible: t.tvaDeductible,
+    lignesImprimees: t.lignesImprimees ?? null,
+    photoNetteCle: t.photoNetteCle,
+    tvaAutoliquidee: t.tvaAutoliquidee,
+    saisiLe: t.createdAt,
+    moyen: t.moyenPaiement,
+    modifieLe: t.updatedAt,
+    categorieChoisie: estCleCompta(t.categorieComptable) ? t.categorieComptable : null,
+    facture: t.factureRecueId !== null,
+  };
+}
 
 /**
  * Une ligne attend sa pièce tant que rien ne la justifie. Une entrée l'est
@@ -98,14 +144,18 @@ export function ligneAJustifier(l: Pick<LigneDuReleve, "sens" | "justification" 
   return l.justification === null && (l.sens === "sortie" || l.factureEmise === null);
 }
 
+/** Le fichier gardé d'un ticket, photo ou facture reçue en PDF (8 décembre 2026) : sa clé le dit. */
+function fichierDuTicket(t: Pick<TicketDeLaLigne, "photoCle">): { cle: string; nature: "photo" | "pdf" } | null {
+  return t.photoCle ? { cle: t.photoCle, nature: natureDeLaCle(t.photoCle) } : null;
+}
+
 /**
  * Le fichier qui justifie une ligne : la photo du ticket, la facture reçue, ou
  * la facture faite hors d'Atlas. Le même pour le patron et pour son comptable :
  * deux lectures finiraient par montrer deux pièces différentes.
  */
 export function pieceDeLaLigne(l: LigneDuReleve): { cle: string; nature: "photo" | "pdf" } | null {
-  // Un ticket peut être une facture reçue en PDF (8 décembre 2026) : sa clé le dit.
-  if (l.justification === "ticket" && l.ticket?.photoCle) return { cle: l.ticket.photoCle, nature: natureDeLaCle(l.ticket.photoCle) };
+  if (l.justification === "ticket" && l.ticket) return fichierDuTicket(l.ticket);
   if (l.justification === "facture" && l.factureRecue && l.factureRecue.nature !== "tableur") {
     return { cle: l.factureRecue.fichierCle, nature: l.factureRecue.nature };
   }
@@ -193,6 +243,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme")))
     : [];
   const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc, paiementId: c.paiementId }]));
+  const aLArret = await reponsesALArret(tx, lignes);
 
   return lignes.map((l) => {
     const t = l.achatId ? parTicket.get(l.achatId) : undefined;
@@ -207,7 +258,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
             ? Boolean(jointe)
             : l.justification !== null;
     const justification = tient ? l.justification : null;
-    const emise = parCle.get(l.cle) ?? null;
+    const emise = aLArret.get(l.cle) ?? parCle.get(l.cle) ?? null;
     const totalDeLaPiece =
       justification === "ticket"
         ? (t?.totalTtc ?? null)
@@ -229,7 +280,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       reliePar: tient ? l.reliePar : null,
       motif: tient ? l.motif : null,
       ticket: t
-        ? { id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle, tvaAutoliquidee: t.tvaAutoliquidee }
+        ? ticketDeLaLigne(t)
         : null,
       factureRecue: f ? { id: f.id, nom: f.nom, societe: f.societe, totalHt: f.totalHt, totalTtc: f.totalTtc, fichierCle: f.fichierCle, nature: f.nature } : null,
       factureEmise: emise,
@@ -238,10 +289,242 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
       // n'est pas un écart.
       ecart: totalDeLaPiece === null ? { genre: "inconnu" as const } : ecartDeMontant(l.montant, totalDeLaPiece),
       justifieLe: tient ? l.justifieLe : null,
+      // Le choix fait sur son ticket seul, la ligne l'a pris en le reliant
+      // (`relierTicket`) : un seul choix par entrée, et « Reprendre celle que
+      // dit la pièce » ne retombe sur rien.
       categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : null,
       saisiLe: l.createdAt,
+      origine: "banque" as const,
     };
   });
+}
+
+/**
+ * LA FACTURE QU'UNE LIGNE FIGÉE PAYAIT À L'ARRÊT, quand le règlement qu'elle
+ * apportait a été retiré depuis. Le retrait rend son virement à sa question
+ * (migration 0252) et la ligne peut en recevoir une autre ; la relecture du
+ * dossier arrêté, elle, doit rester ce PDF (`ligneFigee`). L'annulation,
+ * notée au geste, garde la facture que la ligne payait : la première de son
+ * virement, puisqu'un « oui » sur une ligne figée n'est possible qu'après
+ * elle (`refusDuOuiApresLArret`). Une ligne rejetée se relit telle qu'elle
+ * est maintenant : c'est sa correction que son comptable attend.
+ */
+async function reponsesALArret(
+  tx: DbOrTx,
+  lignes: readonly Pick<typeof mouvementsBancaires.$inferSelect, "id" | "cle" | "jour" | "createdAt" | "sens">[]
+): Promise<Map<string, LigneDuReleve["factureEmise"]>> {
+  const entrees = lignes.filter((l) => l.sens === "entree");
+  if (entrees.length === 0) return new Map();
+  const virements = await tx.select({ id: virementsRecus.id, cle: virementsRecus.cle }).from(virementsRecus).where(inArray(virementsRecus.cle, entrees.map((l) => l.cle)));
+  const corrections = virements.length ? await lireLesCorrections(tx) : [];
+  const premiere = new Map<string, Correction>();
+  for (const c of corrections) if (c.virementId !== null && !premiere.has(c.virementId)) premiere.set(c.virementId, c);
+  const parCle = new Map(virements.flatMap((v) => (premiere.has(v.id) ? [[v.cle, premiere.get(v.id)!] as const] : [])));
+  if (parCle.size === 0) return new Map();
+
+  const numeros = [...new Set([...parCle.values()].map((c) => c.facture))];
+  const totaux = new Map(
+    (await tx.select({ numero: factures.numeroCommercial, totalTtc: factures.totalTtc }).from(factures).where(inArray(factures.numeroCommercial, numeros))).map((f) => [f.numero, f.totalTtc])
+  );
+  const reponses = new Map<string, LigneDuReleve["factureEmise"]>();
+  for (const l of entrees) {
+    const c = parCle.get(l.cle);
+    if (!c || !(await estFigee(tx, l))) continue;
+    const totalTtc = totaux.get(c.facture);
+    // La clé étrangère de l'annulation vers sa facture (0252) l'interdit.
+    if (totalTtc === undefined) throw new Error(`L'annulation du règlement ${c.reglementId} vise la facture ${c.facture}, introuvable.`);
+    reponses.set(l.cle, { numero: c.facture, totalTtc, paiementId: c.reglementId });
+  }
+  return reponses;
+}
+
+/** Un ticket, et ce que la règle des achats lit de lui et de sa ligne. */
+export type TicketEtSaPlace = { ticket: TicketDeLaLigne; placer: TicketAPlacer };
+
+async function lireLesTicketsJusquAu(tx: DbOrTx, au: string): Promise<TicketEtSaPlace[]> {
+  const tickets = await tx
+    .select()
+    .from(achatsTva)
+    .where(and(lte(achatsTva.dateAchat, au), isNull(achatsTva.deletedAt)))
+    .orderBy(asc(achatsTva.dateAchat), asc(achatsTva.createdAt));
+  const ligneDe = await lignesDesTickets(tx);
+  return tickets.map((t) => ({ ticket: ticketDeLaLigne(t), placer: aPlacer(ticketDeLaLigne(t), ligneDe.get(t.id) ?? null) }));
+}
+
+/** Un ticket qui entre au dossier par sa seule pièce, et d'où sort son paiement (`ecritureDuTicket`). */
+export type TicketSeul = TicketEtSaPlace & { paiement: CompteDuPaiement | null };
+
+/** Les tickets que ce dossier écrit seuls, sans leur ligne de banque : la règle de `achats-par-la-piece.ts`, et elle seule. */
+export function ticketsSeuls(tickets: readonly TicketEtSaPlace[], f: FenetreDuDossier, arrets: readonly ArretDesAchats[]): TicketSeul[] {
+  return tickets.flatMap((t) => {
+    if (!ticketDuDossier(t.placer, f, arrets)) return [];
+    const e = ecritureDuTicket(t.placer, f);
+    return e.avecSaLigne ? [] : [{ ...t, paiement: e.paiement }];
+  });
+}
+
+/**
+ * L'entrée d'un ticket que ce dossier écrit seul, sans ligne de banque : sa
+ * date, son montant, sa pièce. Tout le reste se lit comme pour une ligne
+ * (`pourLeDossier`) : deux lectures du même ticket finiraient par différer.
+ */
+function ligneDuTicketSeul(t: TicketSeul, f: FenetreDuDossier): LigneDuReleve {
+  return {
+    id: t.ticket.id,
+    jour: t.ticket.dateAchat,
+    montant: t.ticket.totalTtc!,
+    sens: "sortie",
+    // Ce que la banque nomme pour une ligne : à qui l'argent est allé.
+    contrepartie: t.ticket.fournisseur,
+    libelle: paiementEnMots(t.placer, f),
+    justification: "ticket",
+    reliePar: null,
+    motif: null,
+    ticket: t.ticket,
+    factureRecue: null,
+    factureEmise: null,
+    pieceJointe: null,
+    ecart: { genre: "inconnu" },
+    // Le verdict de son comptable se rapporte à la pièce telle qu'elle était.
+    justifieLe: t.ticket.modifieLe,
+    categorieChoisie: t.ticket.categorieChoisie,
+    saisiLe: t.ticket.saisiLe,
+    origine: "ticket",
+  };
+}
+
+/**
+ * Comment l'entrée du dossier écrit son achat : une ligne de banque d'après
+ * `ecritureDeLaLigne`, un ticket seul d'après « Payé par ». `null` : tout ce
+ * qui n'est pas un ticket, écrit comme avant.
+ */
+export type EcritureDeLEntree = { ligne: EcritureDeLaLigne } | { seul: CompteDuPaiement | null } | null;
+export type EntreeDuDossier = { l: LigneDuReleve; ecriture: EcritureDeLEntree };
+
+/**
+ * L'entrée ne fait-elle que payer un achat qu'un autre dossier a écrit ? Elle
+ * solde alors son fournisseur, et n'est pas une dépense de ce dossier-ci : le
+ * dossier qu'il arrête et celui que sa comptable regarde en cours le lisent ici.
+ */
+export function paieUnAchatDAilleurs(e: EcritureDeLEntree): e is { ligne: "paiement" | "deja-paye" } {
+  return e !== null && "ligne" in e && (e.ligne === "paiement" || e.ligne === "deja-paye");
+}
+
+/**
+ * LE DOSSIER TEL QU'IL SE LIT : ses lignes de banque (`lireLesLignesDuDossier`,
+ * celles qui attendent leur pièce comprises) et les tickets qu'il écrit seuls,
+ * dans l'ordre des jours, celui des numéros de pièce. À jour égal, la ligne de
+ * banque avant le ticket seul, comme elles arrivaient.
+ *
+ * **La seule lecture d'un dossier** : l'arrêt, son écran, celui de sa
+ * comptable, sa vérification et « Mes dossiers » la lisent ici. Sans banque,
+ * un dossier n'est fait que de tickets ; une lecture qui les oublierait le
+ * dirait vide.
+ */
+export async function lireLeDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<{ entrees: EntreeDuDossier[]; tickets: TicketEtSaPlace[]; arrets: ArretDesAchats[] }> {
+  const lignes = await lireLesLignesDuDossier(tx, fenetre);
+  const arrets = await lireLesArrets(tx);
+  const tickets = await lireLesTicketsJusquAu(tx, fenetre.au);
+  const entrees = parJour([
+    ...lignes.map((l) => ({
+      l,
+      ecriture: l.sens === "sortie" && l.justification === "ticket" && l.ticket ? { ligne: ecritureDeLaLigne(aPlacer(l.ticket, { jour: l.jour, saisiLe: l.saisiLe }), fenetre, arrets) } : null,
+    })),
+    ...ticketsSeuls(tickets, fenetre, arrets).map((t) => ({ l: ligneDuTicketSeul(t, fenetre), ecriture: { seul: t.paiement } })),
+  ]);
+  return { entrees, tickets, arrets };
+}
+
+/** Dans l'ordre des jours ; à jour égal, dans l'ordre reçu (le tri est stable). */
+function parJour<E extends { l: { jour: string } }>(entrees: E[]): E[] {
+  return entrees.sort((a, b) => a.l.jour.localeCompare(b.l.jour));
+}
+
+export async function leDossier(ctx: Ctx, fenetre: FenetreDuDossier): ReturnType<typeof lireLeDossier> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLeDossier(tx, fenetre));
+}
+
+/** Les entrées d'un dossier, pour qui n'a besoin que d'elles. */
+export async function lireLesEntreesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
+  return (await lireLeDossier(tx, fenetre)).entrees.map((e) => e.l);
+}
+
+/**
+ * CE QUI EST SORTI ET ENTRÉ, D'UNE SEULE SOURCE. **Une banque reliée : ses
+ * lignes**, rien d'autre. Un ticket payé en espèces ou un règlement en liquide
+ * y passe par le retrait ou le dépôt : les compter aussi doublerait l'argent
+ * qui va de la caisse à la banque. **Sans banque : ce qu'il note** (sa règle du
+ * 20 décembre 2026), ses tickets qu'aucune ligne ne paie et ses règlements
+ * qu'aucune ne remet, avec les lignes d'une banque reliée autrefois.
+ */
+export type ReleveCompte = { lignes: LigneDuReleve[]; reglements: ReglementDuDossier[] };
+
+/** Le relevé d'un dossier : sans banque, ses entrées telles que l'arrêt les lit (`lireLeDossier`), et ses règlements. */
+export async function releveDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<ReleveCompte> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => lireLeReleveDuDossier(tx, fenetre, (await lireLaLiaison(tx)) !== null));
+}
+
+async function lireLeReleveDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier, banqueReliee: boolean): Promise<ReleveCompte> {
+  if (banqueReliee) return { lignes: await lireLesLignesDuDossier(tx, fenetre), reglements: [] };
+  return { lignes: await lireLesEntreesDuDossier(tx, fenetre), reglements: await reglementsQuiEntrentSeuls(tx, fenetre) };
+}
+
+/**
+ * L'état d'un dossier en une ligne, celui de la case « Pour mon comptable » de
+ * Terminés (`etatDeLaCaseDuDossier`), lu dans le relevé que son écran montre.
+ */
+export async function etatDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<ReturnType<typeof etatDeLaCaseDuDossier>> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const banqueReliee = (await lireLaLiaison(tx)) !== null;
+    return etatDeLaCaseDuDossier(pointDuReleve(await lireLeReleveDuDossier(tx, fenetre, banqueReliee), banqueReliee));
+  });
+}
+
+/** Ce que le point d'un dossier compte, lu dans son relevé : son écran et la case de Terminés le lisent ici. */
+export function pointDuReleve(r: ReleveCompte, banqueReliee: boolean): PointDuDossier {
+  return { banqueReliee, aJustifier: r.lignes.filter(ligneAJustifier).length, pieces: [...r.lignes, ...r.reglements.map(reglementEnLigne)] };
+}
+
+/**
+ * Le relevé de deux jours compris, hors de tout dossier : une année, un mois,
+ * la question posée à l'assistant. Sans banque, un ticket y entre à sa date
+ * quand aucune ligne ne le paie (`ticketsSeuls`, rien d'arrêté pour découper) :
+ * un mois compte ce que l'année compte pour lui, quelle que soit la fenêtre.
+ */
+export async function releveDesJours(ctx: Ctx, du: string, au: string): Promise<ReleveCompte> {
+  const f = fenetreDesJours(du, au);
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const banque = await lireLesLignes(tx, du, au);
+    if (await lireLaLiaison(tx)) return { lignes: banque, reglements: [] };
+    const sansLigne = (await lireLesTicketsJusquAu(tx, au)).filter((t) => t.placer.ligne === null);
+    const lignes = parJour([...banque.map((l) => ({ l })), ...ticketsSeuls(sansLigne, f, []).map((t) => ({ l: ligneDuTicketSeul(t, f) }))]).map((e) => e.l);
+    return { lignes, reglements: await reglementsQuiEntrentSeuls(tx, f) };
+  });
+}
+
+/** Les règlements notés de la fenêtre qu'aucune ligne de la banque n'apporte (`reglementsRemis`). */
+async function reglementsQuiEntrentSeuls(tx: DbOrTx, f: FenetreDuDossier): Promise<ReglementDuDossier[]> {
+  const remis = await reglementsRemis(tx);
+  return reglementsDuDossier(await lireFacturesDuDossier(tx, f, []), f).filter((r) => !remis.has(r.id));
+}
+
+/**
+ * La ligne de banque de chaque ticket relié, ou de ceux-là : la seule lecture
+ * de ce lien. La composition, les gardes d'un achat, Ma TVA et le Check up le
+ * lisent ici, jamais chacun à sa façon.
+ */
+export async function lignesDesTickets(tx: DbOrTx, achatIds?: readonly string[]): Promise<Map<string, { id: string; jour: string; saisiLe: Date }>> {
+  if (achatIds?.length === 0) return new Map();
+  const lignes = await tx
+    .select({ id: mouvementsBancaires.id, achatId: mouvementsBancaires.achatId, jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt })
+    .from(mouvementsBancaires)
+    .where(and(eq(mouvementsBancaires.justification, "ticket"), achatIds ? inArray(mouvementsBancaires.achatId, [...achatIds]) : undefined));
+  return new Map(lignes.flatMap((l) => (l.achatId ? [[l.achatId, { id: l.id, jour: l.jour, saisiLe: l.saisiLe }] as const] : [])));
+}
+
+/** Ce que la règle des achats lit d'un ticket et de sa ligne, la ligne telle qu'on la lui donne. */
+export function aPlacer<L extends { jour: string; saisiLe: Date }>(t: TicketDeLaLigne, ligne: L | null): TicketAPlacer & { ligne: L | null } {
+  return { dateAchat: t.dateAchat, saisiLe: t.saisiLe, aUnTotal: t.totalTtc !== null, moyen: t.moyen, ligne };
 }
 
 /**
@@ -250,11 +533,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
  */
 export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<TicketDeLaLigne[]> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const pris = await tx
-      .select({ id: mouvementsBancaires.achatId })
-      .from(mouvementsBancaires)
-      .where(eq(mouvementsBancaires.justification, "ticket"));
-    const dejaPris = new Set(pris.flatMap((p) => (p.id ? [p.id] : [])));
+    const dejaPris = await lignesDesTickets(tx);
     const lignes = await tx
       .select()
       .from(achatsTva)
@@ -262,11 +541,19 @@ export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<T
       .orderBy(asc(achatsTva.dateAchat));
     return lignes
       .filter((t) => !dejaPris.has(t.id))
-      .map((t) => ({ id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle, tvaAutoliquidee: t.tvaAutoliquidee }));
+      // Payé en espèces, il n'est sorti d'aucune banque : aucune ligne ne le paie.
+      .filter((t) => t.moyenPaiement !== "especes")
+      .map(ticketDeLaLigne);
   });
 }
 
-/** Les factures de fournisseurs qu'aucune ligne ne porte encore. */
+/**
+ * Les factures de fournisseurs qu'aucune ligne ne paie encore. Une facture
+ * entrée aux achats reste proposée tant qu'aucune ligne ne paie son achat :
+ * payée un mois plus tard ou en deux fois, aucun Check up ne la trouve, et la
+ * joindre relie son achat (`joindreFactureRecue`), sans la recompter. Payée en
+ * espèces, la caisse l'a déjà payée : aucune ligne de banque ne la prend.
+ */
 export async function facturesRecuesLibres(
   ctx: Ctx
 ): Promise<{ id: string; nom: string; societe: string; totalTtc: string | null; recuLe: string }[]> {
@@ -275,7 +562,14 @@ export async function facturesRecuesLibres(
       .select({ id: mouvementsBancaires.factureRecueId })
       .from(mouvementsBancaires)
       .where(eq(mouvementsBancaires.justification, "facture"));
-    const dejaPrises = new Set(prises.flatMap((p) => (p.id ? [p.id] : [])));
+    const achatsPayes = await lignesDesTickets(tx);
+    const achetees = (
+      await tx
+        .select({ id: achatsTva.factureRecueId, achatId: achatsTva.id, moyen: achatsTva.moyenPaiement })
+        .from(achatsTva)
+        .where(and(isNotNull(achatsTva.factureRecueId), isNull(achatsTva.deletedAt)))
+    ).filter((a) => a.moyen === "especes" || achatsPayes.has(a.achatId));
+    const dejaPrises = new Set([...prises, ...achetees].flatMap((p) => (p.id ? [p.id] : [])));
     const lignes = await tx
       .select({ id: devisRecus.id, nom: devisRecus.nom, totalTtc: devisRecus.totalTtc, recuLe: devisRecus.recuLe, societe: societesAchat.nom })
       .from(devisRecus)
@@ -307,23 +601,6 @@ function codeDeLErreur(err: unknown): string | undefined {
 
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
-const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
-
-/**
- * `ligneFigee`, lue en base, là où passe chaque geste sur une ligne : le
- * dossier arrêté qui l'a reçue, et le verdict qu'y a posé son comptable.
- */
-async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt: Date }): Promise<boolean> {
-  const dossierId = await dossierQuiRange(tx, ligne.jour, ligne.createdAt);
-  const [verdict] =
-    dossierId === null
-      ? []
-      : await tx
-          .select({ verdict: verdictsComptable.verdict })
-          .from(verdictsComptable)
-          .where(and(eq(verdictsComptable.dossierId, dossierId), eq(verdictsComptable.mouvementId, ligne.id)));
-  return ligneFigee(dossierId !== null, verdict?.verdict ?? null);
-}
 
 /**
  * Pose une justification. `controle` lit la ligne, VERROUILLÉE, dans la même
@@ -333,7 +610,7 @@ async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt
 async function poser(
   ctx: Ctx,
   mouvementId: string,
-  valeurs: Partial<typeof mouvementsBancaires.$inferInsert>,
+  valeurs: PgUpdateSetSource<typeof mouvementsBancaires>,
   options: { seulementSiLibre?: boolean; controle?: (ligne: LigneEnBase, tx: DbOrTx) => Promise<Refus | null> } = {}
 ): Promise<Fait> {
   try {
@@ -375,18 +652,32 @@ function refusDEcart(ligne: LigneEnBase, totalDeLaPiece: string | null, malgreEc
  * **Un ticket d'un autre montant ne se relie pas sans son accord** (sa
  * remarque du 25 octobre 2026). Le Check up ne relie que ce qui tombe juste ;
  * le patron, lui, peut joindre quand même, et l'écart reste écrit.
+ *
+ * **La catégorie choisie sur le ticket seul passe à la ligne** (migration
+ * 0247), sauf si la ligne a la sienne : la ligne et son ticket ne font qu'une
+ * entrée, qui n'a qu'un choix, celui que « Reprendre celle que dit la pièce »
+ * efface.
  */
 export function relierTicket(ctx: Ctx, mouvementId: string, achatId: string, par: "atlas" | "patron", malgreEcart = false): Promise<Fait> {
   return poser(
     ctx,
     mouvementId,
-    { ...VIDE, justification: "ticket", achatId, reliePar: par, justifieLe: new Date() },
+    {
+      ...VIDE,
+      justification: "ticket",
+      achatId,
+      reliePar: par,
+      justifieLe: new Date(),
+      categorieComptable: sql`coalesce(${mouvementsBancaires.categorieComptable}, (select ${achatsTva.categorieComptable} from ${achatsTva} where ${achatsTva.id} = ${achatId}))`,
+    },
     {
       seulementSiLibre: par === "atlas",
       controle: async (ligne, tx) => {
         if (ligne.sens !== "sortie") return { ok: false, raison: "Un ticket justifie une sortie, pas un virement reçu." };
-        const [t] = await tx.select({ totalTtc: achatsTva.totalTtc }).from(achatsTva).where(and(eq(achatsTva.id, achatId), isNull(achatsTva.deletedAt))).limit(1);
+        const [t] = await tx.select({ totalTtc: achatsTva.totalTtc, moyen: achatsTva.moyenPaiement }).from(achatsTva).where(and(eq(achatsTva.id, achatId), isNull(achatsTva.deletedAt))).limit(1);
         if (!t) return { ok: false, raison: "Cette pièce n'existe pas." };
+        // Le dossier l'a déjà payé de la caisse : une ligne de banque le paierait deux fois.
+        if (t.moyen === "especes") return { ok: false, raison: "Ce ticket est payé en espèces : aucune ligne de banque ne le paie." };
         return refusDEcart(ligne, t.totalTtc, malgreEcart);
       },
     }
@@ -402,7 +693,21 @@ export async function ecartAvecLaLigne(ctx: Ctx, mouvementId: string, totalDuTic
   });
 }
 
-export function joindreFactureRecue(ctx: Ctx, mouvementId: string, factureRecueId: string, malgreEcart = false): Promise<Fait> {
+/**
+ * Une facture de fournisseur pour une ligne de banque. **Entrée aux achats
+ * (migration 0248), c'est son achat que la ligne paie** (`relierTicket`) : la
+ * ligne écrite en charge à son jour recompterait la dépense que l'achat a déjà
+ * écrite à sa date.
+ */
+export async function joindreFactureRecue(ctx: Ctx, mouvementId: string, factureRecueId: string, malgreEcart = false): Promise<Fait> {
+  const [achat] = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+    tx
+      .select({ id: achatsTva.id })
+      .from(achatsTva)
+      .where(and(eq(achatsTva.factureRecueId, factureRecueId), isNull(achatsTva.deletedAt)))
+      .limit(1)
+  );
+  if (achat) return relierTicket(ctx, mouvementId, achat.id, "patron", malgreEcart);
   return poser(ctx, mouvementId, { ...VIDE, justification: "facture", factureRecueId, reliePar: "patron", justifieLe: new Date() }, {
     controle: async (ligne, tx) => {
       if (ligne.sens !== "sortie") return { ok: false, raison: "Une facture de fournisseur justifie une sortie, pas un virement reçu." };
@@ -586,12 +891,17 @@ export async function appliquerCheckUp(ctx: Ctx, fenetre: FenetreDuDossier): Pro
 }
 
 /** Le fichier qui justifie une ligne de l'entreprise, ou rien (`pieceDeLaLigne`). */
-export async function pieceDuPatron(ctx: Ctx, mouvementId: string): Promise<{ cle: string; nature: "photo" | "pdf" } | null> {
+export async function pieceDuPatron(ctx: Ctx, id: string): Promise<{ cle: string; nature: "photo" | "pdf" } | null> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [l] = await tx.select({ jour: mouvementsBancaires.jour }).from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).limit(1);
-    if (!l) return null;
-    const ligne = (await lireLesLignes(tx, l.jour, l.jour)).find((x) => x.id === mouvementId);
-    return ligne ? pieceDeLaLigne(ligne) : null;
+    const [l] = await tx.select({ jour: mouvementsBancaires.jour }).from(mouvementsBancaires).where(eq(mouvementsBancaires.id, id)).limit(1);
+    if (l) {
+      const ligne = (await lireLesLignes(tx, l.jour, l.jour)).find((x) => x.id === id);
+      return ligne ? pieceDeLaLigne(ligne) : null;
+    }
+    // **Un ticket entré seul s'ouvre par lui-même** (sa règle du 20 décembre
+    // 2026) : sans ligne de banque, son relevé le montre sous son identifiant.
+    const [t] = await tx.select({ photoCle: achatsTva.photoCle }).from(achatsTva).where(and(eq(achatsTva.id, id), isNull(achatsTva.deletedAt))).limit(1);
+    return t ? fichierDuTicket(t) : null;
   });
 }
 

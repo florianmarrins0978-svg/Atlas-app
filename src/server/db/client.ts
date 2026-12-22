@@ -83,7 +83,7 @@ function creerPool(): Pool {
     logger.error("Erreur inattendue sur une connexion inactive du pool PostgreSQL", { erreur: err });
   });
 
-  // Une requête à la fois sur chaque connexion, quoi qu'on lui envoie (§747).
+  // Une requête à la fois sur chaque connexion, quoi qu'on lui envoie (§755).
   pool.on("connect", uneRequeteALaFois);
 
   return pool;

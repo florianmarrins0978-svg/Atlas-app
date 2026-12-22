@@ -1,6 +1,8 @@
 import { construireIndiceDictee } from "@/lib/vocabulaire-dictee";
 import { termesPourConsigne } from "../repositories/termes-metier";
 import { listerCartes } from "../repositories/mots-catalogue";
+import { lireGrillePrix } from "../repositories/grille-prix";
+import { essenceDeCase } from "@/lib/grille-prix";
 import type { Ctx } from "../repositories/context";
 import { logger } from "../logger";
 
@@ -8,12 +10,15 @@ import { logger } from "../logger";
  * Ce qu'on souffle au transcripteur avant qu'il écoute.
  *
  * **Sa colère du 28 août 2026 : « je lui ai dit désherbage mais il comprend
- * mal ».** Trois sources, et l'ordre compte — SES mots passent devant, parce
+ * mal ».** Quatre sources, et l'ordre compte — SES mots passent devant, parce
  * que ce sont eux qu'il faut sauver quand la place manque :
  *
- * 1. les mots qu'il a ajoutés au catalogue (`mots_catalogue`) ;
- * 2. le vocabulaire du métier tenu par Atlas (`termes_metier`) ;
- * 3. le fond de langue d'un paysagiste (`vocabulaire-dictee.ts`).
+ * 1. les essences de SA grille de haie (« Photinia », « Thuya ») : un nom
+ *    mal entendu y créerait une case fausse (« Fautigna », le 16 décembre
+ *    2026, en voix de synthèse) ;
+ * 2. les mots qu'il a ajoutés au catalogue (`mots_catalogue`) ;
+ * 3. le vocabulaire du métier tenu par Cause (`termes_metier`) ;
+ * 4. le fond de langue d'un paysagiste (`vocabulaire-dictee.ts`).
  *
  * **Un échec ici ne doit JAMAIS empêcher une dictée.** Sans indice, la
  * transcription retombe sur ce qu'elle faisait avant — c'est-à-dire ce qui
@@ -22,13 +27,14 @@ import { logger } from "../logger";
  */
 export async function indicePourDictee(ctx: Ctx): Promise<string> {
   try {
-    const [termes, prestations, materiels] = await Promise.all([
+    const [termes, prestations, materiels, cases] = await Promise.all([
       termesPourConsigne(),
       listerCartes(ctx, "prestation"),
       listerCartes(ctx, "materiel"),
+      lireGrillePrix(ctx),
     ]);
 
-    const siens: string[] = [];
+    const siens: string[] = cases.map((c) => essenceDeCase(c.cellule.cle)).filter((e): e is string => e !== null);
     for (const carte of [...prestations, ...materiels]) {
       // Le nom de l'entrée d'abord, puis les mots qu'il y a posés : ce sont
       // exactement les tournures qu'il emploie en parlant.

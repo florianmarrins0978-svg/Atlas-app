@@ -8,8 +8,9 @@ import { enEuros } from "@/lib/euros";
 import { texteDuPapier } from "@/lib/texte-pdf";
 import { ligneDuTotal, type LigneImprimee } from "@/lib/ticket-imprime";
 import { couleurDe, nomCategorie, type CleCompta } from "@/lib/categories-comptables";
-import { ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { colonneDuPaiement, ecritSurSonCompte, estUneDepense, libelleAvecLApport, ordreDesCategories, tauxDuRegistre, tauxEnMots, tvaAuTaux, type LigneComptable, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { mentionFranchise } from "@/lib/franchise-tva";
+import { motDuTicket } from "@/lib/achat-tva";
 import { libelleMotif, suiteDeLaPiece, ecartSignale, totalSigne, type Categorie, type Ecart, type Motif } from "@/lib/pour-mon-comptable";
 import { duJourAuJour, duJourAuJourEnEntier, jourDeLettre, jourEtMoisEnChiffres, jourNumerique } from "@/lib/jour";
 import { periodeDuDossier } from "@/lib/acces-comptable";
@@ -48,6 +49,8 @@ export type PieceDeLaLigne =
   | {
       genre: "ticket";
       fournisseur: string;
+      /** La facture déposée sur la fiche d'un fournisseur (migration 0248) : elle se dit « Facture » (`motDuTicket`). */
+      facture: boolean;
       date: string;
       totalTtc: string | null;
       tva: string | null;
@@ -91,7 +94,7 @@ export type DonneesDossier = {
   /** Ce que ses clients ont payé pendant le dossier, en centimes, tous moyens confondus (`encaisseDuDossier`). */
   encaisse: number;
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
-  comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee", string>;
+  comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee" | "apport", string>;
   exigibilite: "encaissements" | "debits";
   franchise: boolean;
   /**
@@ -517,7 +520,7 @@ function dessinerCase(page: PDFPage, rangs: readonly Rang[], yHaut: number): num
 function nomDeLaPiece(piece: PieceDeLaLigne): string {
   switch (piece.genre) {
     case "ticket":
-      return `Ticket ${piece.fournisseur}`;
+      return `${motDuTicket(piece)} ${piece.fournisseur}`;
     case "facture":
       return `Facture ${piece.societe}`;
     case "facture-hors-atlas":
@@ -580,15 +583,17 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
   return {
     l,
     libelle,
-    sous: l.tvaNonLue
-      ? "TVA à lire sur la pièce"
-      : l.autoliquidee
-        ? // Son hors taxe est son TTC (rien n'est payé en TVA) : le redire
-          // faisait couper la ligne dans sa colonne.
-          `TVA autoliquidée ${euros(l.autoliquidee)}`
-        : l.tva > 0
-          ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}`
-          : null,
+    sous: !ecritSurSonCompte(l)
+      ? "Déjà payé au dossier d'avant, rien n'est écrit"
+      : l.tvaNonLue
+        ? "TVA à lire sur la pièce"
+        : l.autoliquidee
+          ? // Son hors taxe est son TTC (rien n'est payé en TVA) : le redire
+            // faisait couper la ligne dans sa colonne.
+            `TVA autoliquidée ${euros(l.autoliquidee)}`
+          : l.tva > 0
+            ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}`
+            : null,
     rangs,
     phrase: enLignes(phrase, 9, L_PIECE),
     ecart: rangs && suite && l.piece ? enLignes([{ t: `${nomDeLaPiece(l.piece)}${suite}`, police: p.gras, teinte: teinteDeLaSuite }], 8, L_PIECE) : [],
@@ -617,6 +622,8 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
   if (k === "salaires") return "Le virement de chaque salaire. Le salaire lui-même est passé par votre cabinet depuis la fiche de paie.";
   if (k === "clients") return "Chaque paiement porte le numéro de sa facture, celui du registre des ventes.";
   if (k === "aClasser") return "Les lignes que Cause n'a pas su ranger, à votre comptable de les classer.";
+  // Seul le paiement d'un achat écrit dans un dossier d'avant y vient : la catégorie ne se choisit pas.
+  if (k === "fournisseurs") return "Ce que la banque paie d'un achat écrit dans un dossier d'avant : la ligne solde son fournisseur.";
   const comptesTva = [...new Set(lignes.filter((l) => l.tva > 0 && l.compteTva).map((l) => l.compteTva!))];
   // L'autoliquidée se dit à part : elle n'est pas payée au fournisseur, elle
   // est due à l'État, et ne se déduit qu'hors franchise (CGI art. 283-2 nonies).
@@ -632,7 +639,7 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
 }
 
 /** L'en-tête d'une page de catégorie : son nom, son compte, ses totaux, ses colonnes. */
-function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: boolean, bilan: Bout[], mot: string | null): PageDuReleve {
+function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: boolean, bilan: Bout[], mot: string | null, colonne: string): PageDuReleve {
   const page = nouvellePage(c);
   const titre = k === "clients" ? "Les paiements des clients" : nomCategorie(k);
   let y = enTete(page, c.p, suite ? `${titre}, suite` : titre, bilan, { compte, pastille: COULEUR_CAT[couleurDe(k)] });
@@ -644,7 +651,7 @@ function pageDeCategorie(c: Composition, k: CleCompta, compte: string, suite: bo
   y -= 18;
   etiquette(page, c.p, "Pièce", MARGE, y);
   etiquette(page, c.p, "Date", X_DATE, y);
-  etiquette(page, c.p, "Ligne de banque", X_LIBELLE, y);
+  etiquette(page, c.p, colonne, X_LIBELLE, y);
   etiquette(page, c.p, "TTC", X_MONTANT, y, true);
   etiquette(page, c.p, "Justificatif", X_PIECE, y);
   page.drawLine({ start: { x: MARGE, y: y - 10 }, end: { x: LARGEUR - MARGE, y: y - 10 }, thickness: 0.8, color: ENCRE });
@@ -665,7 +672,8 @@ function fermer(c: Composition, pg: PageDuReleve) {
 function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: LignePourLeDossier[], liaisons: Liaisons, vignettes: Map<LignePourLeDossier, Embarque | null>): { premiere: PDFPage; derniere: PageDuReleve } {
   const { p } = c;
   const sens = lignes[0]!.sens;
-  const ttc = somme(lignes, (l) => l.ttc);
+  // Le total de ce que la catégorie met sur son compte, celui du FEC.
+  const ttc = somme(lignes.filter(ecritSurSonCompte), (l) => l.ttc);
   const tva = somme(lignes, (l) => l.tva);
   const bilan: Bout[] = [
     ...(tva > 0
@@ -681,10 +689,11 @@ function categorie(c: Composition, d: DonneesDossier, k: CleCompta, lignes: Lign
     { t: signeDuTotal(ttc, sens), police: p.gras, teinte: sens === "entree" ? ENTREE : SORTIE },
   ];
   const compte = lignes[0]!.compte;
-  let pg = pageDeCategorie(c, k, compte, false, bilan, motDeLaCategorie(k, lignes, d));
+  const colonne = colonneDuPaiement(lignes);
+  let pg = pageDeCategorie(c, k, compte, false, bilan, motDeLaCategorie(k, lignes, d), colonne);
   const premiere = pg.page;
   const changer = () => {
-    const suivante = pageDeCategorie(c, k, compte, true, [], null);
+    const suivante = pageDeCategorie(c, k, compte, true, [], null, colonne);
     ecrireADroite(pg.page, `Suite page ${numero(c, suivante.page)}`, LARGEUR - MARGE, pg.y - 14, p.sans, 8.5, ENCRE);
     fermer(c, pg);
     pg = suivante;
@@ -876,7 +885,10 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
     page,
     attendent
       ? `${d.enAttente} ${d.enAttente > 1 ? "lignes de la banque attendent leur justificatif." : "ligne de la banque attend son justificatif."}`
-      : "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu.",
+      : d.banque
+        ? "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu."
+        : // Sans banque, le dossier est fait de ses pièces : il n'a aucune ligne de banque à justifier.
+          "Chaque achat a son justificatif. Aucune banque n'est reliée.",
     MARGE + 40,
     y - 21,
     p.gras,
@@ -892,7 +904,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
     ["Facturé hors taxe", euros(somme(ventes, (v) => v.ht)), ENCRE],
     ["Encaissé", signeDuTotal(d.encaisse, "entree"), ENTREE],
     ["Reste dû", euros(somme(ventes, (v) => v.reste)), ENCRE],
-    ["Dépenses", signeDuTotal(somme(d.lignes.filter((l) => l.sens === "sortie"), (l) => l.ttc), "sortie"), SORTIE],
+    ["Dépenses", signeDuTotal(somme(d.lignes.filter(estUneDepense), (l) => l.ttc), "sortie"), SORTIE],
   ];
   const lc = UTILE / 4;
   page.drawLine({ start: { x: MARGE, y }, end: { x: LARGEUR - MARGE, y }, thickness: 0.6, color: FILET });
@@ -1161,7 +1173,69 @@ async function photos(c: Composition, lignesDansLOrdre: LignePourLeDossier[], li
   return premiere;
 }
 
-export async function composerDossierComptable(d: DonneesDossier): Promise<DossierCompose> {
+/**
+ * L'APPORT D'UN ACHAT EN ESPÈCES, DIT PAR LE PDF : son choix B du
+ * 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`, « Apport »).
+ * La ligne de l'achat dit la part qu'il a payée de sa poche, et cette part a
+ * sa propre ligne à la page de l'apport, où vont déjà les virements qu'il fait
+ * de sa poche. Le FEC l'écrit en opérations diverses depuis le 21 décembre
+ * (`fec-import.ts`) : seul le PDF la taisait. Ces lignes ne vivent que dans le
+ * PDF ; données au FEC, elles écriraient l'apport deux fois.
+ *
+ * La pièce est celle de l'achat, sans son fichier : la photo reste à la ligne
+ * de l'achat, et « Les photos et les factures » ne la montre qu'une fois.
+ */
+function avecLesApports(lignes: readonly LignePourLeDossier[], compte: string): LignePourLeDossier[] {
+  return lignes.flatMap((l): LignePourLeDossier[] => {
+    if (!l.sansLigne || l.sansLigne.apport === 0) return [l];
+    const apport = l.sansLigne.apport;
+    const pris = l.ttc - apport;
+    return [
+      { ...l, libelle: libelleAvecLApport(l) },
+      {
+        ref: l.ref,
+        jour: l.jour,
+        libelle: pris > 0 ? `Payé de sa poche, la caisse n'avait que ${euros(pris)}` : "Payé de sa poche, la caisse était vide",
+        sens: "entree",
+        ttc: apport,
+        ht: apport,
+        tva: 0,
+        tvaNonLue: false,
+        cle: "apport",
+        compte,
+        compteTva: null,
+        tiers: l.tiers,
+        pieceDate: null,
+        achat: false,
+        facture: null,
+        justificatif: l.justificatif,
+        pieceEnMots: l.pieceEnMots,
+        sansLigne: { paiement: "caisse", apport: 0 },
+        piece: sansSonFichier(l.piece),
+        ticketPerdu: false,
+        motif: null,
+        ecart: { genre: "inconnu" },
+      },
+    ];
+  });
+}
+
+/** La pièce telle que la case la résume, sans le fichier qui l'accompagne. */
+function sansSonFichier(piece: PieceDeLaLigne | null): PieceDeLaLigne | null {
+  if (piece === null) return null;
+  switch (piece.genre) {
+    case "ticket":
+      return { ...piece, photo: null, photoNette: null };
+    case "facture":
+    case "facture-hors-atlas":
+      return { ...piece, fichier: null };
+    case "facture-emise":
+      return piece;
+  }
+}
+
+export async function composerDossierComptable(donnees: DonneesDossier): Promise<DossierCompose> {
+  const d: DonneesDossier = { ...donnees, lignes: avecLesApports(donnees.lignes, donnees.comptes.apport) };
   const doc = await PDFDocument.create();
   doc.setTitle(texteDuPapier(`${titreDuDossier(d)} ${duJourAuJourEnEntier(d.du, d.au)}`));
   doc.setAuthor(texteDuPapier(d.entreprise.nom));
@@ -1197,7 +1271,7 @@ export async function composerDossierComptable(d: DonneesDossier): Promise<Dossi
     ...cles.map((k): Section => {
       const L = lignesDe(k);
       const sens = L[0]!.sens;
-      return { cle: k, compte: L[0]!.compte, nom: k === "clients" ? "Les paiements des clients" : nomCategorie(k), pastille: COULEUR_CAT[couleurDe(k)], pieces: String(L.length), total: signeDuTotal(somme(L, (l) => l.ttc), sens), teinte: sens === "entree" ? ENTREE : SORTIE };
+      return { cle: k, compte: L[0]!.compte, nom: k === "clients" ? "Les paiements des clients" : nomCategorie(k), pastille: COULEUR_CAT[couleurDe(k)], pieces: String(L.length), total: signeDuTotal(somme(L.filter(ecritSurSonCompte), (l) => l.ttc), sens), teinte: sens === "entree" ? ENTREE : SORTIE };
     }),
     ...(perdus.length > 0 ? [{ cle: "perdus" as const, compte: "", nom: "Les tickets perdus", pastille: null, pieces: String(perdus.length), total: signeDuTotal(somme(perdus, (l) => l.ttc), "sortie"), teinte: SORTIE }] : []),
     ...(avecUnFichier > 0 ? [{ cle: "photos" as const, compte: "", nom: "Les photos et les factures", pastille: null, pieces: String(avecUnFichier), total: "", teinte: ENCRE }] : []),

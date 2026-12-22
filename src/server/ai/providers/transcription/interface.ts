@@ -16,6 +16,10 @@ export interface FournisseurTranscription {
    *
    *   **Optionnel, et ignoré sans dommage** par un fournisseur qui ne sait pas
    *   s'en servir : il transcrit alors comme avant.
+   *
+   * **Aucun type annoncé** (16 décembre 2026) : le format se lit dans les
+   * octets (`reconnaitreAudio`), jamais dans ce que le téléphone annonce. Le
+   * seul fournisseur qui le lisait en tirait un nom de fichier faux.
    */
-  transcrire(octets: Buffer, mimeType: string, indice?: string): Promise<ResultatTranscription>;
+  transcrire(octets: Buffer, indice?: string): Promise<ResultatTranscription>;
 }

@@ -5,6 +5,7 @@ import { ADRESSE } from "./_adresse";
 import { jourOuvre, phraseDesJoursDEcole } from "../src/lib/jours-d-ecole";
 import { jourIso } from "../src/lib/jour";
 import { entrepriseDeDemonstration, poserEffectif } from "./_effectif-e2e";
+import { MOIS_A_L_ECRAN } from "./_calendrier-e2e";
 
 /**
  * L'APPRENTIE, PAR SES DEUX ÉCRANS — sa planche du 9 décembre 2026
@@ -115,10 +116,15 @@ async function main() {
       assert.ok(ligne.includes(attendue), `sa ligne dit « ${ligne} », la règle « ${attendue} »`);
     });
 
-    const caseDuJour = page.locator(`[data-jour="${partage}"]`).first();
+    // **Dans le mois QUI EST À L'ÉCRAN** (`_calendrier-e2e.ts`) : ses deux
+    // voisins sont montés hors du cadre, et Playwright les dit visibles. Le
+    // jour partagé tombe le mois suivant fin décembre : la boucle ne tournait
+    // pas la page, et le clic partait dans le cadre (batterie du 22 décembre 2026).
+    const caseDuJour = page.locator(`${MOIS_A_L_ECRAN} [data-jour="${partage}"]`);
     await cas("Planning : la case du jour partagé porte les deux apprentis", async () => {
       await page.goto(`${BASE}${PLANNING}`, { waitUntil: "networkidle" });
-      for (let i = 0; i < 2 && !(await caseDuJour.isVisible().catch(() => false)); i++) {
+      await page.waitForSelector(`${MOIS_A_L_ECRAN} [data-jour]`, { timeout: 30_000 });
+      for (let i = 0; i < 2 && !(await caseDuJour.count()); i++) {
         await page.getByRole("button", { name: "Mois suivant" }).first().click();
         await page.waitForTimeout(400);
       }

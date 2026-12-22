@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { CorpsTropGros, jsonBorne } from "@/server/corps-borne";
 import { patronQuiImporte } from "@/server/import/garde";
@@ -11,7 +12,6 @@ import { refusDeLEnvoi } from "@/lib/import-pieces";
 
 export const dynamic = "force-dynamic";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(requete: Request) {
   const ctx = await patronQuiImporte();
@@ -42,7 +42,7 @@ export async function POST(requete: Request) {
   const nom = typeof corps?.nom === "string" && corps.nom.trim() ? corps.nom.trim() : "Devis et factures";
   // Ouvert depuis la fiche d'un client : il se range chez lui (8 novembre 2026).
   // Un identifiant mal formé ne part pas jusqu'à la base.
-  const client = typeof corps?.client === "string" && UUID.test(corps.client) ? corps.client : null;
+  const client = typeof corps?.client === "string" && estUnIdentifiant(corps.client) ? corps.client : null;
   if (corps?.client !== undefined && corps.client !== null && !client) {
     return NextResponse.json({ ok: false, raison: "Ce client n’existe plus." }, { status: 400 });
   }

@@ -1,13 +1,15 @@
 "use server";
 
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { completerRepasAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import type { Ctx } from "@/server/repositories/context";
+import { achatACorriger, completerRepasAchat, corrigerAchat, creerAchatTva, dossierDesTickets, fournisseursAutoliquides, joindrePhotoAchat, poserMoyenDuPaiement, supprimerAchatTva, type AchatACorriger, type ChiffresDeLAchat } from "@/server/repositories/achats-tva";
 import { cleDuDossier } from "@/lib/cle-de-stockage";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, lireLeMoyenDeLAchat, montantSaisi, refusDuTicket, tauxSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
@@ -42,7 +44,14 @@ export type ResultatAchat =
   /** `ecart` : pris pour une ligne de banque, le ticket ne tombe pas sur son montant. */
   | { ok: false; raison: string; ecart?: { ligne: number; piece: number } };
 
-export async function ajouterAchatAction(formData: FormData): Promise<ResultatAchat> {
+/**
+ * Ce que la feuille d'un achat envoie, relu par les règles de l'écran. La
+ * création et la correction d'un ticket rejeté le lisent ici : deux lectures
+ * finiraient par accepter deux achats différents.
+ */
+function lireLaFeuille(formData: FormData):
+  | { ok: true; chiffres: ChiffresDeLAchat; saisie: SaisieAchat; photoCle: string | null; photoNetteCle: string | null; lignes: ReturnType<typeof lignesDuFormulaire> }
+  | { ok: false; raison: string } {
   const fournisseur = String(formData.get("fournisseur") ?? "").trim();
   const dateAchat = String(formData.get("dateAchat") ?? "").trim();
   const saisie = String(formData.get("saisie") ?? "main") as SaisieAchat;
@@ -51,10 +60,6 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // Les lignes lues reviennent du navigateur : relues par la MÊME règle que la
   // lecture, jamais crues telles quelles (`ticket-imprime.ts`).
   const lignes = lignesDuFormulaire(formData.get("lignes"));
-  // La ligne de banque que ce ticket vient justifier, quand il a été pris
-  // depuis le Check up (lot 5 de « Pour mon comptable »).
-  const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
-  if (mouvementId && !/^[0-9a-f-]{36}$/i.test(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
 
   // **Un nombre négatif ne s'enregistre pas** (sa demande du 17 décembre 2026 :
   // *« Le pire : un achat de TVA s'enregistre à -50 € »*). La phrase est celle
@@ -113,6 +118,51 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   if (saisie !== "scan" && saisie !== "main") {
     return { ok: false, raison: "Origine de saisie inconnue." };
   }
+  // « Payé par » (son choix du 21 décembre 2026) : sans banque, c'est lui seul
+  // qui dit au dossier comment l'achat a été payé.
+  const moyen = lireLeMoyenDeLAchat(formData.get("moyen"));
+  if (!moyen.ok) return { ok: false, raison: moyen.raison };
+
+  return {
+    ok: true,
+    saisie,
+    photoCle,
+    photoNetteCle,
+    lignes,
+    chiffres: {
+      dateAchat,
+      fournisseur,
+      totalTtc,
+      tauxTva,
+      tvaTicket: tvaTicket as number,
+      nature,
+      vehicule,
+      repas,
+      avecQui: String(formData.get("avecQui") ?? ""),
+      pourquoi: String(formData.get("pourquoi") ?? ""),
+      justificatif: formData.get("justificatif") === "oui",
+      autoliquidation,
+      moyenPaiement: moyen.moyen,
+    },
+  };
+}
+
+/** Une photo de ticket rangée hors du dossier de CETTE entreprise (`cleDuDossier`) : voir `ajouterAchatAction`. */
+const PHOTO_INCONNUE = "Cette photo de ticket n'est pas reconnue.";
+function photosDuDossier(ctx: { entrepriseId: string }, ...cles: (string | null)[]): boolean {
+  const dossier = dossierDesTickets(ctx.entrepriseId);
+  return cles.every((c) => c === null || cleDuDossier(c, dossier));
+}
+
+export async function ajouterAchatAction(formData: FormData): Promise<ResultatAchat> {
+  // La ligne de banque que ce ticket vient justifier, quand il a été pris
+  // depuis le Check up (lot 5 de « Pour mon comptable »).
+  const mouvementId = String(formData.get("mouvementId") ?? "").trim() || null;
+  if (mouvementId && !estUnIdentifiant(mouvementId)) return { ok: false, raison: "Cette ligne n'existe pas." };
+  const feuille = lireLaFeuille(formData);
+  if (!feuille.ok) return feuille;
+  const { photoCle, photoNetteCle, lignes, saisie, chiffres } = feuille;
+  const totalTtc = chiffres.totalTtc ?? null;
 
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "enregistrer un achat");
@@ -146,10 +196,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
    * main, et le stockage S3 en rendait une autre : en production, chaque
    * ticket lu était refusé à l'enregistrement (16 décembre 2026).
    */
-  const dossier = dossierDesTickets(ctx.entrepriseId);
-  if ((photoCle && !cleDuDossier(photoCle, dossier)) || (photoNetteCle && !cleDuDossier(photoNetteCle, dossier))) {
-    return { ok: false, raison: "Cette photo de ticket n'est pas reconnue." };
-  }
+  if (!photosDuDossier(ctx, photoCle, photoNetteCle)) return { ok: false, raison: PHOTO_INCONNUE };
 
   // **Pris pour une ligne, un ticket d'un autre montant ne la rejoint pas sans
   // son accord** (sa remarque du 25 octobre 2026 : « je pouvais valider une
@@ -161,24 +208,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
     if (ecart) return ecart;
   }
 
-  const ligne = await creerAchatTva(ctx, {
-    dateAchat,
-    fournisseur,
-    totalTtc,
-    tauxTva,
-    tvaTicket: tvaTicket as number,
-    nature,
-    vehicule,
-    repas,
-    avecQui: String(formData.get("avecQui") ?? ""),
-    pourquoi: String(formData.get("pourquoi") ?? ""),
-    justificatif: formData.get("justificatif") === "oui",
-    photoCle,
-    photoNetteCle,
-    lignesImprimees: lignes,
-    saisie,
-    autoliquidation,
-  });
+  const ligne = await creerAchatTva(ctx, { ...chiffres, photoCle, photoNetteCle, lignesImprimees: lignes, saisie });
   if (!ligne) return { ok: false, raison: "L'achat n'a pas pu être enregistré." };
   // **Pris pour une ligne, il la justifie, par le geste du patron** : le Check
   // up ne relierait que s'il tombait juste et seul, et il a montré lequel.
@@ -218,25 +248,79 @@ export async function contexteAutoliquidationAction(): Promise<{ franchise: bool
 export async function completerRepasAction(id: string, formData: FormData): Promise<ResultatAchat> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "compléter un repas d'affaires");
-  const ligne = await completerRepasAchat(ctx, id, {
+  const r = await completerRepasAchat(ctx, id, {
     avecQui: String(formData.get("avecQui") ?? ""),
     pourquoi: String(formData.get("pourquoi") ?? ""),
     justificatif: formData.get("justificatif") === "oui",
   });
-  if (!ligne) return { ok: false, raison: "Ce repas n'a pas pu être complété." };
+  if (!r.ok) return r;
   declarerLEcriture();
-  return { ok: true, id: ligne.id };
+  return { ok: true, id: r.ligne.id };
 }
 
-export async function supprimerAchatAction(id: string): Promise<{ ok: boolean }> {
+/**
+ * « Payé par » dit sous un ticket déjà saisi (`poserMoyenDuPaiement`). Un seul
+ * appui, pas de retour : rien à dire, c'est l'écran qui ne le montre plus.
+ */
+export async function direLePaiementAction(id: string, moyen: string): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "dire comment un achat a été payé");
+  const lu = lireLeMoyenDeLAchat(moyen);
+  if (!lu.ok) return lu;
+  if (lu.moyen === null) return { ok: false, raison: "Choisissez comment il a été payé." };
+  const r = await poserMoyenDuPaiement(ctx, id, lu.moyen);
+  if (r.ok) declarerLEcriture();
+  return r;
+}
+
+/**
+ * Ce que la feuille d'un ticket rejeté rouvre, tel qu'il l'avait écrit (son
+ * choix du 21 décembre 2026, « Corriger le ticket »).
+ */
+export async function achatACorrigerAction(id: string): Promise<{ ok: true; achat: AchatACorriger } | { ok: false; raison: string }> {
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "corriger un achat");
+  const achat = await achatACorriger(ctx, id);
+  return achat ? { ok: true, achat } : { ok: false, raison: "Cet achat n'existe plus." };
+}
+
+/**
+ * Corriger un ticket rejeté par son comptable (`corrigerAchat`) : la même
+ * feuille, relue par la même règle que l'ajout (`lireLaFeuille`). Sa photo ne
+ * change pas ici : elle se prend par `joindrePhotoAchatAction`.
+ */
+export async function corrigerAchatAction(id: string, formData: FormData): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  const feuille = lireLaFeuille(formData);
+  if (!feuille.ok) return feuille;
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "corriger un achat");
+  const r = await corrigerAchat(ctx, id, feuille.chiffres);
+  if (r.ok) declarerLEcriture();
+  return r;
+}
+
+/** La photo d'un ticket déjà saisi (`joindrePhotoAchat`), rangée d'abord par `rangerTicketAction`. */
+export async function joindrePhotoAchatAction(id: string, photoCle: string, photoNetteCle: string | null): Promise<{ ok: true } | { ok: false; raison: string }> {
+  if (!estUnIdentifiant(id)) return { ok: false, raison: "Cet achat n'existe plus." };
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "joindre la photo d'un achat");
+  if (!photosDuDossier(ctx, photoCle, photoNetteCle)) return { ok: false, raison: PHOTO_INCONNUE };
+  const r = await joindrePhotoAchat(ctx, id, { photoCle, photoNetteCle });
+  if (r.ok) declarerLEcriture();
+  return r;
+}
+
+export async function supprimerAchatAction(id: string): Promise<{ ok: true } | { ok: false; raison: string }> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "supprimer un achat");
-  const ligne = await supprimerAchatTva(ctx, id);
-  // `undefined` = la RLS a filtré, ou la ligne était déjà retirée. Dans les
-  // deux cas l'écran doit remettre la ligne plutôt que la faire disparaître à
+  // Refusé : la RLS a filtré, la ligne était déjà retirée, ou un dossier
+  // arrêté la porte. L'écran remet la ligne plutôt que la faire disparaître à
   // tort (`ARCHITECTURE.md` §48).
-  if (ligne) declarerLEcriture();
-  return { ok: Boolean(ligne) };
+  const r = await supprimerAchatTva(ctx, id);
+  if (r.ok) declarerLEcriture();
+  return r;
 }
 
 export type ResultatTicket =
@@ -258,47 +342,9 @@ export type ResultatTicket =
 export async function rangerTicketAction(formData: FormData): Promise<ResultatTicket> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "ranger un ticket de caisse");
-  const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
-  if (!limite.autorise) return { ok: false, raison: limite.message };
-
-  /**
-   * **Le ticket ne se range QUE nettoyé** — constat M3, resserré le 24 août.
-   *
-   * Un ticket photographié porte les coordonnées GPS de la station-service,
-   * l'heure exacte, le modèle du téléphone. Aucune de ces trois choses n'entre
-   * dans une déclaration de TVA.
-   *
-   * **La version d'avant rangeait le ticket même quand le nettoyage échouait**,
-   * au nom du geste du patron sur le trottoir. Le geste est sauvé de toute
-   * façon : le refus lui dit quoi faire, et sa photo est encore à l'écran. Ce
-   * que l'ancienne version ne sauvait pas, c'était la donnée.
-   */
-  //
-  // **Ou une facture reçue en PDF, rangée telle quelle** — sa demande du
-  // 8 décembre 2026 : *« si la facture nous a été envoyée en PDF, il faut
-  // pouvoir le joindre »*. Elle passe la porte des documents
-  // (`document-a-lire.ts`) : une photo y est toujours nettoyée par la porte
-  // des images, un PDF y est reconnu à ses octets, et refusé s'il ne s'ouvre
-  // pas ou compte trop de pages.
-  const prete = await preparerDocumentALire(formData.get("ticket"), "ticket de TVA");
-  if (!prete.ok) return { ok: false, raison: prete.raison };
-
-  // **La photo nettoyée au téléphone part À CÔTÉ de l'originale** (sa planche
-  // B du 24 novembre 2026) : l'originale reste la pièce, telle que prise ; la
-  // nettoyée est celle qui se lit dans le dossier. Elle passe par le même
-  // nettoyage d'entrée : rien de ce que le navigateur envoie ne se croit.
-  // Absente (le téléphone n'a pas trouvé le ticket avec assurance), la photo
-  // part seule, comme avant. Un PDF n'en a jamais : il est déjà net.
-  const nette = prete.document.nature === "photo" ? formData.get("ticketNet") : null;
-  const preteNette = nette instanceof File && nette.size > 0 ? await preparerPhotoEntrante(nette, "ticket de TVA") : null;
-  if (preteNette && !preteNette.ok) return { ok: false, raison: preteNette.raison };
-
-  const dossier = dossierDesTickets(ctx.entrepriseId);
-  const objet = await enregistrerObjet(dossier, prete.document.octets, prete.document.extension);
-  const objetNet = preteNette?.ok ? await enregistrerObjet(dossier, preteNette.photo.octets, preteNette.photo.extension) : null;
-  // L'IA lit la photo nettoyée quand il y en a une : le ticket seul, droit,
-  // sans le genou ni l'ombre. Une seule lecture, comme avant.
-  const lue = preteNette?.ok ? preteNette.photo : prete.document;
+  const rangee = await rangerLaPhoto(ctx, formData);
+  if (!rangee.ok) return rangee;
+  const { lue } = rangee;
 
   // **La photo est rangée AVANT la lecture, et le reste quoi qu'elle donne.**
   // Si le fournisseur d'IA est absent, refuse ou se trompe, le patron garde sa
@@ -322,7 +368,67 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
     lecture = "La lecture automatique n’a pas abouti. Recopiez les montants.";
   }
 
-  return { ok: true, cle: objet.storageKey, cleNette: objetNet?.storageKey ?? null, lu, lecture };
+  return { ok: true, cle: rangee.cle, cleNette: rangee.cleNette, lu, lecture };
+}
+
+/**
+ * Ranger la photo d'un ticket déjà saisi, SANS la lire : il garde ses
+ * chiffres (la carte d'un ticket rejeté, « Prendre le ticket en photo »), et
+ * une lecture faite pour être jetée coûterait le temps du patron et un appel
+ * d'IA.
+ */
+export async function rangerPhotoSeuleAction(formData: FormData): Promise<{ ok: true; cle: string; cleNette: string | null } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "ranger un ticket de caisse");
+  const rangee = await rangerLaPhoto(ctx, formData);
+  return rangee.ok ? { ok: true, cle: rangee.cle, cleNette: rangee.cleNette } : rangee;
+}
+
+// La garde de facturation se pose dans chaque action qui l'appelle, où le
+// contrôle des rôles la lit (`test-roles-capacites-db.ts`).
+async function rangerLaPhoto(ctx: Ctx, formData: FormData) {
+  const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
+  if (!limite.autorise) return { ok: false as const, raison: limite.message };
+
+  /**
+   * **Le ticket ne se range QUE nettoyé** — constat M3, resserré le 24 août.
+   *
+   * Un ticket photographié porte les coordonnées GPS de la station-service,
+   * l'heure exacte, le modèle du téléphone. Aucune de ces trois choses n'entre
+   * dans une déclaration de TVA.
+   *
+   * **La version d'avant rangeait le ticket même quand le nettoyage échouait**,
+   * au nom du geste du patron sur le trottoir. Le geste est sauvé de toute
+   * façon : le refus lui dit quoi faire, et sa photo est encore à l'écran. Ce
+   * que l'ancienne version ne sauvait pas, c'était la donnée.
+   */
+  //
+  // **Ou une facture reçue en PDF, rangée telle quelle** — sa demande du
+  // 8 décembre 2026 : *« si la facture nous a été envoyée en PDF, il faut
+  // pouvoir le joindre »*. Elle passe la porte des documents
+  // (`document-a-lire.ts`) : une photo y est toujours nettoyée par la porte
+  // des images, un PDF y est reconnu à ses octets, et refusé s'il ne s'ouvre
+  // pas ou compte trop de pages.
+  const prete = await preparerDocumentALire(formData.get("ticket"), "ticket de TVA");
+  if (!prete.ok) return { ok: false as const, raison: prete.raison };
+
+  // **La photo nettoyée au téléphone part À CÔTÉ de l'originale** (sa planche
+  // B du 24 novembre 2026) : l'originale reste la pièce, telle que prise ; la
+  // nettoyée est celle qui se lit dans le dossier. Elle passe par le même
+  // nettoyage d'entrée : rien de ce que le navigateur envoie ne se croit.
+  // Absente (le téléphone n'a pas trouvé le ticket avec assurance), la photo
+  // part seule, comme avant. Un PDF n'en a jamais : il est déjà net.
+  const nette = prete.document.nature === "photo" ? formData.get("ticketNet") : null;
+  const preteNette = nette instanceof File && nette.size > 0 ? await preparerPhotoEntrante(nette, "ticket de TVA") : null;
+  if (preteNette && !preteNette.ok) return { ok: false as const, raison: preteNette.raison };
+
+  const dossier = dossierDesTickets(ctx.entrepriseId);
+  const objet = await enregistrerObjet(dossier, prete.document.octets, prete.document.extension);
+  const objetNet = preteNette?.ok ? await enregistrerObjet(dossier, preteNette.photo.octets, preteNette.photo.extension) : null;
+  // L'IA lit la photo nettoyée quand il y en a une : le ticket seul, droit,
+  // sans le genou ni l'ombre. Une seule lecture, comme avant.
+  const lue = preteNette?.ok ? preteNette.photo : prete.document;
+  return { ok: true as const, cle: objet.storageKey, cleNette: objetNet?.storageKey ?? null, lue };
 }
 
 // ---------------------------------------------------------------------------

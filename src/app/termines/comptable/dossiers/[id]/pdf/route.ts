@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
@@ -18,7 +19,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const refus = await exigerOuverture(ctx);
   if (refus) return refus;
   if (!(await peutOuvrir(ctx, "/termines/comptable"))) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  if (!estUnIdentifiant(id)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const d = await fichierDuDossier(ctx, id);
   if (!d) return NextResponse.json({ error: "Introuvable" }, { status: 404 });

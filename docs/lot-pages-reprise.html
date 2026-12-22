@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-vérification-du-site-des-planches-reprend-une-page-momentanément-indisponible-21-décembre-2026">La vérification du site des planches reprend une page momentanément indisponible (21 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<p><strong>Corrigé, éprouvé, sur <code>main</code> le 22 décembre 2026 (<code>675311206</code>)</strong>, réuni avec le scan automatique, par la batterie unique des sessions, verte. Chez GitHub, la publication suivante est verte de bout en bout, et la batterie en ligne, sautée depuis le 19 décembre, rejoue : 264 sur 264.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>L'étape « Vérifier que chaque écran est servi » ne tombe plus sur un 503 passager</td>
+<td>corrigé, éprouvé</td>
+<td><code>.github/workflows/pages.yml:303</code> (<code>curl --retry 3 --retry-delay 3</code>) ; <code>scripts/test-pages-servies-reprise.ts</code>, rouge avant la correction</td>
+</tr>
+<tr>
+<td>Une connexion qui tombe nomme la page (trouvé par la revue)</td>
+<td>corrigé, éprouvé</td>
+<td><code>pages.yml:303</code> (<code>|| true</code>) : <code>set -e</code> arrêtait l'étape avant le nom ; cas 6 de la suite, rouge sans</td>
+</tr>
+<tr>
+<td><code>fiche-maladie.css</code> et <code>fiche-maladie.js</code> vérifiés en ligne (trouvé par la revue : <code>TODO.md</code> les rattachait à ce lot)</td>
+<td>fait, éprouvé</td>
+<td><code>pages.yml:288</code> ; le premier cas de la suite exige que tout ce que l'étape demande existe dans <code>appli/</code></td>
+</tr>
+<tr>
+<td>Une page absente (404) reste rouge, du premier coup</td>
+<td>tenu, éprouvé</td>
+<td>curl ne reprend que délai, 408, 429, 500, 502, 503, 504 ; le cas 404 de la suite compte une seule demande</td>
+</tr>
+<tr>
+<td>Une page en panne durable reste rouge, et nommée</td>
+<td>tenu, éprouvé</td>
+<td>le cas « toujours 503 » de la suite</td>
+</tr>
+<tr>
+<td>La racine (« Vérifier que la racine mène à l'appli »)</td>
+<td>même reprise, éprouvée</td>
+<td><code>pages.yml:316</code> ; rouge quand la reprise lui est retirée</td>
+</tr>
+<tr>
+<td>Ta règle : corriger tout ce qui touche le lot sans te demander, puis la batterie, puis <code>main</code></td>
+<td>écrite</td>
+<td><code>CLAUDE.md</code> §5, à côté de celle du 19 décembre, et dans la mémoire de Claude Code</td>
+</tr>
+<tr>
+<td>La batterie en ligne qui suit l'étape, de nouveau atteinte (trouvé par la revue)</td>
+<td>corrigée, éprouvée, et jouée contre le vrai site : le navigateur passe par un relais local qui redemande chaque fichier du site en panne passagère (408, 429, 500, 502, 503, 504, connexion coupée), trois fois, une seconde entre deux, à l'ouverture comme en plein test ; un 404 et une panne durable passent tels quels. Contre un faux site où chacun des 147 fichiers répond 503 à sa première demande : 264 sur 264 ; la batterie de <code>main</code> y tombe dès sa première page</td>
+<td><code>appli/tests/relais-qui-reprend.js</code> ; <code>appli/tests/e2e.js:60</code> ; cas 7 et 8 de la suite, rouges sans la reprise et sans la réécriture des redirections</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<p>Ma question du 21 décembre 2026 : <em>« La vérification en ligne de <code>pages.yml</code> (une page au hasard qui répond 503) : « oui » ou « non » à la correction ? »</em>, puis, à sa question <em>« mon oui ou non sur quoi ? »</em>, l'explication : redemander chaque page jusqu'à trois fois avant de la dire cassée, une page vraiment absente restant rouge. Sa réponse :</p>
+<blockquote>2 ok pas de batterie</blockquote>
+<p>Puis, à ma réponse « oui » à sa question <em>« t'es en train de me dire qu'il y a un problème que t'as pas réglé ? »</em> (la batterie en ligne) et à ma proposition : <em>« Le test redemande lui-même une page qui revient en erreur, sans toucher au reste. Elle couvrirait les pages, mais pas une image ou un script manquant à l'intérieur d'une page »</em> :</p>
+<blockquote>Oui tente la</blockquote>
+<p>Puis, quand je lui ai dit ce qui restait sans reprise et demandé s'il en voulait un lot :</p>
+<blockquote>Est-ce que tu peux à chaque fois corriger tous les problèmes sans revenir me voir et me demander ça tu veux que je corrige, ça tu veux que je corrige? En fait, corrige tous les problèmes qui sont liés à ce lot pour qu'ensuite on puisse le pousser sur main et jouer la batterie. Que si on va pas jouer la batterie, pousser sur main, ensuite on recorrige les problèmes liés à ce lot. Hop, ensuite on joue la batterie, on pousse sur main. Ah, il y a encore un problème et on recommence. Non, on fait tous les problèmes qui sont liés à ce lot. Ensuite, on joue la batterie et on pousse tout sur main.</blockquote>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only $(git merge-base HEAD origin/main) HEAD | wc -l</code></td>
+<td>14 : <code>pages.yml</code>, la suite, <code>appli/tests/e2e.js</code>, <code>appli/tests/relais-qui-reprend.js</code> et le README des tests, <code>scripts/comparer-modeles.mjs</code> et <code>scripts/relever-palette.mjs</code>, <code>CLAUDE.md</code>, ce document et sa page, <code>CHANGELOG.md</code>, <code>TODO.md</code>, <code>docs/lot-scan-automatique.md</code> et sa page</td>
+</tr>
+<tr>
+<td>rouges de la batterie en ligne sur <code>main</code></td>
+<td>pour chaque publication rouge de <code>pages.yml</code> (<code>gh api ".../workflows/pages.yml/runs?branch=main&amp;per_page=100&amp;page=N"</code>, trois pages), l'étape tombée (<code>gh api .../runs/&lt;id&gt;/jobs</code>)</td>
+<td>46 publications rouges : 17 sur cette étape, 16 au déploiement, 7 sur la batterie en ligne, 6 sur les tests d'avant ; des 7, deux ont la forme d'un 503 (6 décembre, 21 novembre)</td>
+</tr>
+<tr>
+<td>lignes qui nomment <code>curl</code> dans <code>pages.yml</code></td>
+<td><code>grep -n "curl" .github/workflows/pages.yml | wc -l</code></td>
+<td>6 : deux vers le serveur local des tests (<code>:66</code>, <code>:69</code>), l'attente du site (<code>:220</code>, déjà 40 essais), le commentaire neuf (<code>:297</code>), chaque page (<code>:303</code>) et la racine (<code>:316</code>), les deux reprises</td>
+</tr>
+<tr>
+<td>appels de <code>curl</code> des autres flux</td>
+<td><code>grep -n "curl" .github/workflows/*.yml | grep -v pages.yml</code></td>
+<td>2 : <code>ci.yml:273</code> (serveur local, dans une boucle d'attente), <code>deployer-site.yml:114</code> (30 essais)</td>
+</tr>
+<tr>
+<td>demandes de la batterie au site, pendant et après l'ouverture des pages</td>
+<td>la batterie jouée contre <code>appli/</code> servi en local, avec un compteur posé sur la reprise à l'ouverture (copie jetable dans le bloc-notes de la session, <code>page.on('response')</code>)</td>
+<td>565 : 299 pendant une ouverture, 266 après (95 images, 68 films, 78 scripts, 15 polices, 6 pages ouvertes par un clic, 2 <code>fetch</code>, 2 feuilles de style) : la reprise à l'ouverture en laissait près de la moitié</td>
+</tr>
+<tr>
+<td>demandes qui passent par le relais</td>
+<td>la dernière ligne de <code>node tests/e2e.js</code> (« relais : N demandes au site »)</td>
+<td>547 en local, 544 contre le vrai site : toutes, <code>B</code> étant l'adresse du relais</td>
+</tr>
+<tr>
+<td>adresses du site dans la batterie</td>
+<td><code>grep -c '\${B}' appli/tests/e2e.js</code></td>
+<td>26, toutes sur le relais</td>
+</tr>
+<tr>
+<td>tests de la batterie qui posent leur propre route</td>
+<td><code>grep -n "route((url)" appli/tests/e2e.js</code></td>
+<td>2 : <code>:708</code>, <code>:740</code> ; ils visent un chemin, que le relais garde tel quel</td>
+</tr>
+<tr>
+<td>batteries des flux de GitHub</td>
+<td><code>grep -n "npm run test\|node tests/" .github/workflows/*.yml</code></td>
+<td>2 : <code>ci.yml:239</code>, la batterie de l'appli Next, à la racine du dépôt et contre son propre serveur ; <code>pages.yml:328</code>, celle d'<code>appli/</code> contre le site en ligne, la seule tournée vers GitHub Pages ; les sept autres tests d'<code>appli/</code> (<code>pages.yml:86</code>) ne se jouent que contre le serveur local du premier job</td>
+</tr>
+<tr>
+<td>ce qui interroge GitHub Pages en dehors de curl</td>
+<td><code>git grep -n "github\\.io" -- scripts .github appli/tests</code></td>
+<td>2 scripts : <code>scripts/comparer-modeles.mjs</code> (un <code>fetch</code> par modèle) et <code>scripts/relever-palette.mjs</code> (un navigateur sur quatre pages), joués par <code>.github/workflows/relever-palette.yml</code> ; trouvés par la seconde revue, repris par la même règle</td>
+</tr>
+<tr>
+<td>l'épreuve dure : chaque fichier du site en 503 à sa première demande</td>
+<td>un faux site jetable (bloc-notes de la session) qui sert <code>appli/</code>, plages comprises, et rend 503 sans corps à la première demande de chaque chemin ; la batterie à travers le relais, puis celle de <code>main</code> sans relais</td>
+<td>147 fichiers en panne, 146 reprises : 264 sur 264 ; sans relais, la batterie de <code>main</code> tombe à sa première page (<code>ERR_HTTP_RESPONSE_CODE_FAILURE</code> sur <code>app.html</code>)</td>
+</tr>
+<tr>
+<td>pages liées depuis <code>essais.html</code>, que l'étape demande</td>
+<td><code>grep -o 'href="[^"#:]*\.\(html|js\)"' appli/essais.html | sed 's/href="//; s/"$//' | sort -u | wc -l</code> ; la boucle : <code>sed -n '/for f in index.html/,/LIES; do/p' .github/workflows/pages.yml</code></td>
+<td>511 liées, plus 14 nommées dans la boucle (12 avant ce lot), dont 3 aussi liées</td>
+</tr>
+<tr>
+<td>publications de <code>main</code> tombées sur cette étape depuis le 19 décembre</td>
+<td><code>gh api "repos/florianmarrins0978-svg/Atlas-app/actions/workflows/pages.yml/runs?branch=main&amp;per_page=12" --jq '.workflow_runs[] | "\(.head_sha[0:8]) \(.conclusion)"'</code></td>
+<td>6 rouges (<code>607df237</code>, <code>08418bba</code>, <code>822828d7</code>, <code>4f0c947d</code>, <code>56a2ddff</code>, <code>93e002aa</code>), 3 vertes entre elles, 2 annulées</td>
+</tr>
+<tr>
+<td>la page tombée, lue dans le journal</td>
+<td><code>gh api repos/florianmarrins0978-svg/Atlas-app/actions/jobs/&lt;job&gt;/logs | grep "Écran manquant"</code></td>
+<td>6 : <code>ecran-anthracnose-platane.png</code> (<code>93e002aa</code>), <code>arrosage-a-trancher.html</code> (<code>56a2ddff</code>), chaque fois 503, 7 à 30 pages après le début de la boucle ; les quatre précédentes relevées le 20 décembre (<code>allure-de-mes-devis.html</code>, <code>devis-fournisseur-pour-vous-seul.html</code>, <code>accueil-codes-couleur.html</code>, <code>le-bouton-moins-lourd.html</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--retry 3 --retry-delay 3</code> sur chaque page (<code>pages.yml:303</code>)</td>
+<td><code>grep -n "curl" .github/workflows/*.yml</code> : la racine (<code>:316</code>) avait le même essai unique, reprise aussi ; les autres appels sont déjà dans une boucle d'attente. Et la batterie en ligne (<code>grep -c "\.goto(" appli/tests/e2e.js</code> : 26, sans reprise), trouvée par la revue : le relais (ligne suivante)</td>
+<td><code>grep -n "name: Vérifier que chaque écran est servi" .github/workflows/pages.yml</code> : 1, l'étape seule ; la batterie en ligne attend sa réussite (l'ordre des étapes)</td>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code> : 8 sur 8 ; rouge sur le 503 passager avant la correction. Chez GitHub : <strong>pas vérifié</strong> (après la poussée sur <code>main</code>)</td>
+</tr>
+<tr>
+<td><code>|| true</code> après le <code>curl</code> de chaque page : une connexion coupée rend « 000 » et la page est nommée</td>
+<td><code>grep -n 'true)' .github/workflows/*.yml</code> : <code>deployer-site.yml:114</code> fait déjà de même, et la ligne de ce lot</td>
+<td><code>grep -n 'code=\$(curl' .github/workflows/pages.yml</code> : 1, l'étape seule</td>
+<td>cas 6 de la suite ; rouge sans <code>|| true</code> (fichier rendu, <code>cmp</code>)</td>
+</tr>
+<tr>
+<td><code>fiche-maladie.css</code> et <code>fiche-maladie.js</code> dans la liste de l'étape</td>
+<td><code>grep -rl "fiche-maladie" appli/*.html | wc -l</code> : 4 fiches qui les chargent, toutes liées par <code>essais.html</code> ; les deux fichiers communs, eux, ne le sont pas (<code>grep -c fiche-maladie appli/essais.html</code> : 0)</td>
+<td><code>grep -n "fiche-maladie" .github/workflows/pages.yml</code> : la liste de l'étape et son commentaire</td>
+<td>premier cas de la suite : les deux fichiers sont dans <code>appli/</code></td>
+</tr>
+<tr>
+<td>La même reprise sur la racine (<code>pages.yml:316</code>)</td>
+<td><code>grep -n "curl" .github/workflows/pages.yml</code> : la seule autre adresse publique demandée une fois, l'attente du site (<code>:220</code>) bouclant déjà 40 fois</td>
+<td><code>grep -n "racine=" .github/workflows/pages.yml</code> : 1, l'étape « Vérifier que la racine mène à l'appli »</td>
+<td>la suite, cas 5 ; rouge quand la reprise est retirée (fichier rendu, <code>cmp</code>)</td>
+</tr>
+<tr>
+<td><code>B</code>, l'adresse que la batterie ouvre, devient celle du relais (<code>e2e.js:60</code>), devant <code>BASE_URL</code></td>
+<td><code>grep -rn "chromium.launch\|lancerNavigateur" appli/tests</code> : les sept autres tests de l'appli ne voient que le serveur local, sans 503</td>
+<td>les 26 adresses <code>${B}</code> ; le premier job de <code>pages.yml</code> joue aussi <code>e2e.js</code>, contre <code>python3 -m http.server</code> : il passe aussi par le relais. Ce qui change pour la page : <code>http://127.0.0.1:&lt;port&gt;/Atlas-app</code> au lieu de <code>https://…github.io/Atlas-app</code>, le même chemin ; 127.0.0.1 reste un contexte sûr (presse-papiers, partage, service)</td>
+<td><code>node tests/e2e.js</code> à travers le relais : 264 sur 264 contre <code>appli/</code> servi en local (264 sur 264 sur <code>main</code>), et 264 sur 264 contre le vrai site, 544 demandes, 0 reprise ce jour-là</td>
+</tr>
+<tr>
+<td>Le relais redemande (par <code>demanderEnReprenant</code>), réécrit les redirections, transmet les en-têtes sauf ceux de la connexion, et rend le corps décodé par <code>fetch</code> sans son encodage ni sa longueur d'origine</td>
+<td><code>curl --retry</code> dans <code>pages.yml</code> (les mêmes codes, les mêmes trois reprises ; une seconde d'écart au lieu de trois, un test attendant la réponse) ; aucun autre relais dans <code>appli/tests</code> (<code>grep -rln "createServer" appli/tests</code> : 1, lui)</td>
+<td><code>grep -rn "relais-qui-reprend" appli scripts .github</code> : <code>e2e.js:13</code>, la suite, <code>comparer-modeles.mjs</code>, <code>relever-palette.mjs</code></td>
+<td>cas 7 : 503 et connexion coupée sur <code>nav.js</code> à l'ouverture, 503 sur la page avec et sans corps, <code>nav.js</code> en 503 en plein test, panne durable (4 demandes), 404 (1 demande), le tout servi compressé comme GitHub ; cas 8 : la redirection d'un dossier reste sur le relais ; rouge sans le retrait de l'encodage (cas 7 et 8), sans les reprises (cas 7 et 9), sans la réécriture (cas 8)</td>
+</tr>
+<tr>
+<td><code>scripts/comparer-modeles.mjs</code> et <code>scripts/relever-palette.mjs</code> passent par la même reprise (trouvés par la seconde revue)</td>
+<td><code>git grep -n "github\\.io" -- scripts .github appli/tests</code> : ces deux-là, plus les adresses écrites en commentaire</td>
+<td><code>.github/workflows/relever-palette.yml:63</code> et <code>:71</code>, à la main et à chaque poussée de ces fichiers</td>
+<td>cas 9 de <code>npx tsx scripts/test-pages-servies-reprise.ts</code> (la reprise d'un <code>fetch</code>, et la connexion toujours coupée qui lève) ; joués ici contre le vrai site : <code>comparer-modeles.mjs</code> lit ses six modèles (code 0), <code>relever-palette.mjs</code> ses quatre pages par le relais (code 0, une copie jetable qui lui donne le navigateur de ce poste)</td>
+</tr>
+<tr>
+<td>Le faux site de la suite renvoie un dossier sans barre finale vers lui-même, comme GitHub Pages</td>
+<td><code>grep -rln "writeHead(301" scripts/test-*.ts</code> : 1, cette suite ; aucun autre faux site ne redirige</td>
+<td>les cas 1 à 6 (l'étape suit les redirections, <code>curl -sL</code>)</td>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code> : 8 sur 8</td>
+</tr>
+<tr>
+<td>La suite neuve lit <code>pages.yml</code> par le nom de ses étapes, et déclare <code>bash</code> et <code>curl</code></td>
+<td><code>grep -rln "Vérifier que chaque écran est servi" scripts</code> : 1, la suite</td>
+<td><code>scripts/run-all-tests.ts</code>, qui découvre tout <code>test-*.ts</code> ; <code>test-outil-requis.ts</code>, qui exige qu'un outil déclaré soit appelé (trouvé par la revue : il rougissait)</td>
+<td>jouée seule, 8 sur 8 ; <code>npx tsx scripts/test-outil-requis.ts</code> : vert ; sur un poste sans <code>bash</code> ni <code>curl</code>, elle se dit « non mesurable », jamais verte</td>
+</tr>
+<tr>
+<td><code>pages.yml</code> relu par d'autres contrôles</td>
+<td><code>grep -rln "pages.yml" scripts/test-*.ts | wc -l</code> : 5, dont trois qui le citent en commentaire (<code>test-aucun-tiret</code>, <code>test-pages-legales-uniques</code>, <code>test-recherche-adresse</code>)</td>
+<td><code>grep -rn "\.github/workflows/pages.yml" scripts/test-*.ts | wc -l</code> : 4 lignes dans 3 fichiers, <code>test-pas-de-code-mort.ts:44</code> (il y cherche les scripts appelés), la suite neuve (deux lignes), un commentaire de <code>test-pages-legales-uniques.ts:10</code></td>
+<td><code>npx tsx scripts/test-pas-de-code-mort.ts</code> : vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>Sur <code>main</code>, rien, et c'est voulu : l'étape n'avait pas de pansement à retirer, elle manquait d'une reprise que le protocole prévoit (un 503 dit « réessayez », RFC 9110 §15.6.4). Aucune liste d'exceptions ni de pages tolérées n'a été ajoutée.</p>
+<p>Dans le lot, avant <code>main</code> : la reprise à l'ouverture (<code>appli/tests/reprendre-les-pannes.js</code>), son câblage dans <code>e2e.js</code>, et la ligne <code>eslint-disable</code> qui la chargeait dans la suite, remplacés par le relais ; les exports <code>PASSAGERES</code> et <code>REPRISES</code>, sans emploi, et la branche qui lisait un corps de demande, sans appelant (la seconde revue) ; le README des tests disait encore « PASS: 52 » (264 aujourd'hui), devenu « PASS: N ».</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Trois reprises de trois secondes</strong>, la proposition qu'il a acceptée. Le 503 relevé répondait 200 juste après ; au pire, une page en panne durable coûte neuf secondes de plus avant le rouge.</li>
+<li><strong>La racine reprise aussi</strong> : la même question à la même adresse, l'étape suivante de la même vérification.</li>
+<li><strong>La batterie en ligne : deux reprises essayées et retirées, puis le relais.</strong> La première, une route Playwright qui redemande chaque requête du site, posée sur chaque contexte. Jouée en local contre <code>appli/</code> servi par <code>python3 -m http.server</code> (le premier job de <code>pages.yml</code>) : 263 sur 264, le film « la fiche monte moins de 0,3 s après l'appui » rouge (son contexte ne posait aucune route) ; la même batterie sur <code>main</code> : 264 sur 264. Cause probable : une route coupe le cache HTTP du navigateur et lit chaque réponse en entier dans Node. Retirée. La deuxième, sur ton « oui tente la » : rouvrir une page qui revient en panne passagère pendant son ouverture. 264 sur 264, mais comptée : elle ne voyait que 299 des 565 demandes ; les images, les films et les scripts demandés en plein test restaient sans reprise, et c'était la forme du rouge du 21 novembre. Retirée, sur ta règle : « corrige tous les problèmes qui sont liés à ce lot ». Le relais : un petit serveur local par lequel passe le navigateur, qui redemande comme curl. Il ne touche pas au cache (les en-têtes passent) ni aux temps (le corps passe au fil de l'eau), et voit chaque demande.</li>
+<li><strong>Une seconde entre deux reprises, au lieu des trois de curl</strong> : un test attend la réponse, et dans les journaux le 503 de GitHub a toujours répondu 200 dès la demande suivante. L'épreuve dure le confirme : 146 fichiers retardés chacun d'une seconde, et la batterie passe entière.</li>
+<li><strong>La reprise mise en commun</strong> (<code>demanderEnReprenant</code>), plutôt que recopiée dans <code>scripts/comparer-modeles.mjs</code> : le relais et ce script appellent la même fonction.</li>
+<li><strong>La redirection d'un dossier</strong> (<code>/vente</code> vers <code>/vente/</code>) : GitHub Pages répond par une adresse entière, qui menait le navigateur hors du relais ; le relais la réécrit vers lui. Le faux site de la suite fait de même pour l'éprouver.</li>
+<li><strong>Le corps compressé</strong> : <code>fetch</code> décode ce que GitHub envoie en gzip ; le relais rend le corps décodé sans <code>content-encoding</code> ni <code>content-length</code>, qui ne le décrivent plus.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois (le skill <code>revue-des-oublis</code>, sur le dossier du lot), le lot commité, la demande et les inventaires écrits. Sept trouvailles, relues dans le code : six corrigées (la quatrième après deux tentatives retirées), une écartée avec sa raison.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les suites qui lisent tout <code>scripts/</code> (<code>git grep -ln 'readdirSync(' -- 'scripts/test-*.ts'</code>)</td>
+<td>1. <code>test-outil-requis.ts:134-150</code> rougit : « curl » déclaré, jamais nommé ailleurs dans la suite</td>
+<td>vrai (<code>npx tsx scripts/test-outil-requis.ts</code> : 1 échec) : la suite vérifie désormais que l'étape appelle <code>curl</code>, la raison même de l'exiger ; vert</td>
+</tr>
+<tr>
+<td><code>git grep -n -i 'réessai|sans reprise|503|Re-run failed'</code> sur les <code>.md</code></td>
+<td>2. <code>TODO.md</code> (le tableau du scan, « Vu en livrant », la section du 22 septembre) et <code>docs/lot-scan-automatique.md:207</code> restent ouverts</td>
+<td>vrai, lu à <code>TODO.md:44</code>, <code>:3470-3485</code>, <code>:8087-8108</code> et <code>docs/lot-scan-automatique.md:207</code> : les quatre entrées barrées avec leur date, la consigne « Re-run failed jobs » limitée à la batterie en ligne ; pages refaites</td>
+</tr>
+<tr>
+<td><code>sed -n '8184,8197p' TODO.md</code></td>
+<td>3. <code>fiche-maladie.css</code> et <code>fiche-maladie.js</code>, rattachés par <code>TODO.md</code> à « un contrôle de niveau 2 » sur <code>pages.yml</code>, non faits</td>
+<td>vrai : ajoutés à la liste (<code>pages.yml:288</code>) ; ce sont les fichiers communs de quatre fiches, liés d'aucun <code>href</code> d'<code>essais.html</code>. Fait dans ce lot parce que la mémoire l'y attachait ; le premier cas de la suite les exige</td>
+</tr>
+<tr>
+<td><code>grep -c '\.goto(' appli/tests/e2e.js</code></td>
+<td>4. la batterie en ligne ouvre 26 pages sans reprise : le même défaut, l'étape suivante</td>
+<td>vrai, et appuyé par le journal : deux de ses sept rouges ont la forme d'un 503. Une route essayée, puis retirée (263 sur 264) ; une page rouverte à l'ouverture, retirée (299 demandes sur 565 couvertes) ; puis le relais (<code>appli/tests/relais-qui-reprend.js</code>) : 264 sur 264 en local et contre le vrai site, cas 7 et 8 de la suite</td>
+</tr>
+<tr>
+<td>six commandes du document rejouées, dont <code>grep -n "curl" .github/workflows/pages.yml | wc -l</code></td>
+<td>5. trois nombres du document ne sont pas ceux de leur commande</td>
+<td>vrai, rejoué : <code>grep -n "curl" .github/workflows/pages.yml | wc -l</code> rend 6, <code>grep -rn "\.github/workflows/pages.yml" scripts/test-<em>.ts | wc -l</code> rend 4, <code>grep -rln "pages.yml" scripts/test-</em>.ts | wc -l</code> rend 5 ; corrigés</td>
+</tr>
+<tr>
+<td><code>sed -n '233,236p;295,297p' .github/workflows/pages.yml</code></td>
+<td>6. une connexion coupée arrête l'étape par <code>set -e</code>, sans nommer la page</td>
+<td>vrai : <code>|| true</code>, comme <code>deployer-site.yml:114</code> ; cas 6 de la suite, rouge sans</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les deux inventaires tirés de <code>gh api</code> (non permis en revue), les résultats de la suite, la liste des codes que curl reprend, la batterie en ligne chez GitHub, la page du document</td>
+<td>rejoués par la session : la suite (6 sur 6, et ses deux rouges), <code>test-outil-requis</code> ; les codes de curl : relus dans <code>curl --manual</code> (curl 8.5.0, celui de ce poste), « a timeout, an FTP 4xx response code or an HTTP 408, 429, 500, 502, 503 or 504 response code » ; la batterie en ligne chez GitHub : <strong>pas vérifiée</strong> ; la page refaite par <code>md-en-page.mjs</code></td>
+</tr>
+<tr>
+<td><code>git grep -ln 'createServer' -- scripts</code></td>
+<td>7. le serveur local de la suite est une troisième copie de celui de <code>test-scene-3d-au-repos.ts</code> et <code>rendre-nourrice-eclatee.mts</code></td>
+<td>écarté : la suite compte les demandes et injecte des pannes, ce que les deux autres ne font pas, et elle ne sert aucune page à un navigateur ; la raison est écrite au-dessus de <code>fauxSite</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>La seconde revue</strong>, sur le même dossier, une fois le relais commité, ta règle écrite et le document à jour. Onze trouvailles, relues dans le code : toutes corrigées, sur ta règle (« corrige tous les problèmes qui sont liés à ce lot »).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les diffs de <code>TODO.md</code></td>
+<td>1. sous les titres barrés, le corps disait encore « Il faut les nommer », « Ce n'est pas fait », « réessayer deux fois, avec une seconde », et une remise git qui n'existe pas</td>
+<td>vrai (<code>git stash list</code> : 0) : les deux corps réécrits, l'ancien texte barré avec sa raison</td>
+</tr>
+<tr>
+<td><code>git grep -n "github\.io" -- .github scripts appli/tests</code></td>
+<td>2. <code>scripts/comparer-modeles.mjs</code> et <code>scripts/relever-palette.mjs</code> demandent GitHub Pages une seule fois, et lisent un 503 comme « absent »</td>
+<td>vrai : la reprise sort du relais en une fonction, <code>demanderEnReprenant</code>, que le relais et <code>comparer-modeles.mjs</code> emploient ; <code>relever-palette.mjs</code> ouvre un relais par site ; cas 9 ; les deux joués contre le vrai site, code 0</td>
+</tr>
+<tr>
+<td><code>git grep -n "PASSAGERES|REPRISES\b"</code></td>
+<td>3. <code>PASSAGERES</code> et <code>REPRISES</code> exportés sans emploi</td>
+<td>vrai : retirés des exports (<code>relais-qui-reprend.js:132</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n "gzip|zlib" scripts/test-pages-servies-reprise.ts</code></td>
+<td>4. le corps compressé, le seul chemin que prend GitHub, n'était joué par aucune suite</td>
+<td>vrai : le faux site sert compressé quand on le lui demande, comme GitHub ; sans le retrait de l'encodage, les cas 7 et 8 rougissent (fichier rendu, <code>cmp</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n "npm run test\|node tests/" .github/workflows/*.yml</code></td>
+<td>5. « 1 » quand elle rend 2 lignes (<code>ci.yml:239</code>)</td>
+<td>vrai, rejoué : 2 lignes, <code>ci.yml:239</code> et <code>pages.yml:328</code> ; la ligne d'inventaire dit les deux, et pourquoi seule <code>pages.yml:328</code> vise GitHub Pages</td>
+</tr>
+<tr>
+<td><code>grep -o 'href="[^"#:]*\.\(html|js\)"' appli/essais.html | sed 's/href="//; s/"$//' | sort -u | wc -l</code></td>
+<td>6. 511 et non 510 ; la boucle nomme 14 fichiers, dont 3 aussi liés</td>
+<td>vrai, rejoué : 511 ; la boucle relue par <code>sed -n '/for f in index.html/,/LIES; do/p' .github/workflows/pages.yml</code>, 14 noms ; corrigé</td>
+</tr>
+<tr>
+<td><code>grep -o 'href="fiche-[a-z-]*\.html"' appli/essais.html</code></td>
+<td>7. les quatre fiches sont liées par <code>essais.html</code> ; ce sont les deux fichiers communs qui ne le sont pas</td>
+<td>vrai, rejoué : les quatre fiches sortent de la commande, et <code>grep -c fiche-maladie appli/essais.html</code> rend 0 ; la phrase corrigée</td>
+</tr>
+<tr>
+<td><code>grep -rn "huit cents"</code></td>
+<td>8. « une demande sur huit cents » sans commande</td>
+<td>vrai : remplacé par le fait relevé, six publications sur neuf tombées sur un 503, que l'inventaire tire de <code>gh api</code></td>
+</tr>
+<tr>
+<td><code>sed -n 11p CHANGELOG.md | grep -c CLAUDE</code></td>
+<td>9. l'entrée du <code>CHANGELOG.md</code> ne disait pas la règle écrite dans <code>CLAUDE.md</code> §5</td>
+<td>vrai, la commande rendait 0 : la règle dite à la fin de l'entrée (<code>CHANGELOG.md:11</code>), la commande rend 1</td>
+</tr>
+<tr>
+<td><code>git grep -lE "method: *<a href="POST|PUT|DELETE|PATCH" target="_blank" rel="noopener">'\"</a>" -- appli</code></td>
+<td>10. la branche des demandes avec un corps n'a aucun appelant</td>
+<td>vrai, la commande ne rend rien : <code>lireLeCorps</code> et la branche retirés ; le site est statique, le relais transmet la méthode seule (<code>relais-qui-reprend.js</code>, en-tête d'<code>ouvrirLeRelais</code>)</td>
+</tr>
+<tr>
+<td><code>grep -n 'await cas("' scripts/test-pages-servies-reprise.ts</code> contre l'en-tête du fichier</td>
+<td>11. l'en-tête numérotait six cas, le document en citait huit</td>
+<td>vrai : l'en-tête (<code>test-pages-servies-reprise.ts:27-47</code>) dit les neuf cas, dans l'ordre où la commande les rend</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td><code>tsc</code> ; une reprise d'une seconde ou plus face aux attentes courtes de la batterie ; les chiffres tirés d'exécutions ; la page du document ; la batterie vue en <code>http://127.0.0.1</code> au lieu de HTTPS ; GitHub après la poussée</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur. Les attentes courtes : l'épreuve dure, chaque fichier en 503 à sa première demande, 146 reprises, 264 sur 264. Les chiffres : rejoués par la session, commandes dans les inventaires. La page refaite par <code>md-en-page.mjs</code>. HTTPS : l'étape d'avant demande chaque page en HTTPS, et aucune ressource <code>http://</code> n'est dans <code>appli</code> ; la batterie, elle, ne l'éprouve plus. GitHub : <strong>pas vérifié</strong> avant la poussée</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>npx tsx scripts/test-pages-servies-reprise.ts</code>, avant la correction</td>
+<td>1 rouge : « un 503 passager fait rougir l'étape », <code>Écran manquant ou en erreur : nav.js</code></td>
+</tr>
+<tr>
+<td>la même, après les corrections de la revue</td>
+<td>6 sur 6 ; puis 8 sur 8 avec les cas du relais ; 9 sur 9 après la seconde revue</td>
+</tr>
+<tr>
+<td>la même, sans <code>|| true</code></td>
+<td>1 rouge, le cas 6 : « la page n'est pas nommée » ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la même, <code>REPRISES = 0</code> dans <code>relais-qui-reprend.js</code></td>
+<td>rouges, le cas 7 (« nav.js en 503 une fois : la barre a 0 liens au lieu de 5 ») et, après la seconde revue, le cas 9 (« nav.js en 503 une fois rend 503 ») ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la même, le relais sans le retrait de <code>content-encoding</code> et <code>content-length</code></td>
+<td>2 rouges, les cas 7 et 8 (le corps compressé) ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>la même, le relais sans la réécriture de <code>location</code></td>
+<td>1 rouge, le cas 8 : « la redirection mène hors du relais : http://127.0.0.1:45591/vente/ » ; fichier rendu (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td><code>npx tsx scripts/test-outil-requis.ts</code></td>
+<td>rouge avant, vert après</td>
+</tr>
+<tr>
+<td>la batterie de l'appli publiée en local (<code>python3 -m http.server</code>, <code>node tests/e2e.js</code>), avec la route, puis sur <code>main</code></td>
+<td>263 sur 264, puis 264 sur 264 : la route retirée</td>
+</tr>
+<tr>
+<td>la même, avec la page rouverte à l'ouverture</td>
+<td>264 sur 264, deux fois ; 299 demandes couvertes sur 565</td>
+</tr>
+<tr>
+<td>la même, à travers le relais</td>
+<td>264 sur 264 ; « relais : 547 demandes au site, 0 reprises »</td>
+</tr>
+<tr>
+<td>la batterie contre le vrai site (<code>BASE_URL=https://florianmarrins0978-svg.github.io/Atlas-app</code>), à travers le relais</td>
+<td>264 sur 264 ; « relais : 544 demandes au site, 0 reprises »</td>
+</tr>
+<tr>
+<td>la batterie à travers le relais (une seconde d'écart) contre un faux site où chaque fichier répond 503, sans corps, à sa première demande</td>
+<td>264 sur 264 ; « relais : 518 demandes au site, 146 reprises » ; le faux site : 147 pannes (une prise par un <code>curl</code> de contrôle)</td>
+</tr>
+<tr>
+<td>la batterie de <code>main</code>, sans relais, contre le même faux site</td>
+<td>rouge dès la première page : <code>page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at …/app.html</code></td>
+</tr>
+<tr>
+<td><code>scripts/comparer-modeles.mjs</code> contre le vrai site, <code>SITE=https://florianmarrins0978-svg.github.io/Arborea-</code></td>
+<td>code 0, six modèles lus, six écarts rapportés comme avant</td>
+</tr>
+<tr>
+<td><code>scripts/relever-palette.mjs</code> contre le vrai site, par une copie jetable qui lui donne le navigateur de ce poste</td>
+<td>code 0, quatre pages relevées, leurs adresses d'origine dans le rapport</td>
+</tr>
+<tr>
+<td><code>test-pages-servies-reprise.ts</code>, la reprise retirée de la racine</td>
+<td>1 rouge, le cas 5 ; fichier rendu à l'identique (<code>cmp</code>)</td>
+</tr>
+<tr>
+<td>gardes : <code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-aucun-tiret</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-outil-requis</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-scripts-entree-non-importes</code>, <code>garde-doublons.mjs</code>, <code>npx tsc --noEmit</code></td>
+<td>tous verts, rejoués avec le relais</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-livraison</code> (niveau 3, qui couvre le niveau 2), réuni avec le scan</td>
+<td>lancée le 21 décembre sur ton message, arrêtée à ta demande (« Stop la ») après les suites sans navigateur : aucun rouge de ce lot (les deux rouges vus sont du scan, corrigés : <code>docs/lot-scan-automatique-code.md</code>)  ; puis la batterie unique des sessions, rejouée verte après ses quatre rouges corrigés : 759 suites base sur 759, 266 suites navigateur sur 266 (<code>PROJECT_STATE.md</code>, en tête ; <code>docs/lot-reglement-retire-apres-l-arret.md</code>, « La batterie unique »)</td>
+</tr>
+<tr>
+<td>chez GitHub, une fois sur <code>main</code></td>
+<td>publication <code>pages.yml</code> de <code>675311206</code> (exécution 50948376347) : verte, chaque étape ; « Vérifier que chaque écran est servi » passe, et « Batterie de tests contre le site en ligne », sautée depuis le 19 décembre, joue : <code>PASS: 264 FAIL: 0</code>, « relais : 548 demandes au site, 0 reprises » (journal du job) ; <code>relever-palette.yml</code> (exécution 50948375881), vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 18 (7 à la première, 11 à la seconde)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>~~La batterie, puis <code>main</code>~~</td>
+<td>faites le 22 décembre : la batterie unique, verte ; sur <code>main</code> à <code>675311206</code></td>
+</tr>
+<tr>
+<td>~~Voir la vérification et la batterie en ligne vertes chez GitHub à la publication suivante~~</td>
+<td>vu le 22 décembre : vertes, 264 sur 264 (« Les contrôles »)</td>
+</tr>
+<tr>
+<td>Une reprise du relais dans un vrai journal, le jour où GitHub rend un 503</td>
+<td>personne : rien à faire. Cette publication n'en a pas eu (0 reprise) ; la reprise elle-même est éprouvée contre le faux site (cas 7 et 8 de <code>test-pages-servies-reprise</code>)</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

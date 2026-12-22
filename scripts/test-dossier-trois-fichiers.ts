@@ -3,7 +3,7 @@ import type { FenetreDuDossier } from "../src/lib/pour-mon-comptable";
 import { inflateRawSync } from "node:zlib";
 import {
   codeDuTiers,
-  jourOuLaCaisseManque,
+  marcheDeLaCaisse,
   montantsDeLaLigne,
   refusDeLaCaisse,
   numerosDesPieces,
@@ -52,7 +52,7 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 /** Le dossier d'octobre, sans arrêt avant lui : ses jours seuls décident. */
 const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
@@ -116,6 +116,7 @@ const entree = (autour: Partial<EntreeDuFec> = {}): EntreeDuFec => ({
   ventes: registre.periode,
   lignes,
   reglements: reglementsDuDossier(factures, OCTOBRE),
+  corrections: [],
   ...autour,
 });
 
@@ -148,6 +149,12 @@ async function main() {
     const base = { sens: "sortie" as const, ttc: 12000, franchise: false, perdu: false };
     assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "non-lue" } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
     assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht: null, ttc: 12000 } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
+    // Sans TVA sur ses totaux, une facture est autoliquidée ou d'un fournisseur
+    // en franchise : rien ne dit lequel, la comptable le lit sur la pièce. Des
+    // totaux qui se contredisent ne donnent pas de TVA non plus.
+    for (const [ht, ttc] of [[12000, 12000], [0, 12000], [13000, 12000]]) {
+      assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht, ttc } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 }, `HT ${ht}, TTC ${ttc}`);
+    }
     assert.equal(montantsDeLaLigne({ ...base, cle: "assurances", piece: { genre: "facture", ht: 10000, ttc: 12000 } }).tva, 0, "une assurance n'a pas de TVA à déduire");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", perdu: true, piece: { genre: "aucune" } }).tva, 0, "un ticket perdu ne déduit rien");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", franchise: true, piece: { genre: "ticket", tva: 2000, ttc: 12000 } }).tva, 0, "en franchise, rien ne se déduit");
@@ -314,6 +321,28 @@ async function main() {
     assert.ok(ordreDesCategories().indexOf("clients") === 0);
   });
 
+  await test("sans banque, l'Excel nomme la colonne « Paiement » et dit l'apport, comme le PDF", async () => {
+    // Un achat en espèces que la caisse ne couvrait qu'à moitié : 30 € pris
+    // dans la caisse, 20 € de sa poche (`marcheDeLaCaisse`).
+    const espece = ligne({ ref: "A 191", jour: "2026-10-30", libelle: "Payé en espèces", sens: "sortie", ttc: 5000, ht: 4167, tva: 833, cle: "outillage", compte: "6063", compteTva: "44566", tiers: "Quincaillerie", justificatif: "ticket", pieceEnMots: "Ticket", sansLigne: { paiement: "caisse", apport: 2000 } });
+    const avec = [...lignes, espece];
+    const feuilles = feuillesDuDossier({
+      ventes: registre.periode,
+      lignes: avec,
+      ecritures: ecrituresDuDossier(entree({ lignes: avec })),
+      comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
+      compteDesVentes: "706",
+      pageDe: {},
+      compteDe: (c) => avec.find((l) => l.cle === c)?.compte ?? "",
+    });
+    const achats = feuilles.find((f) => f.nom === "Achats")!;
+    const texte = (c: unknown) => (c as { t: string; v?: unknown }).v;
+    const tete = achats.lignes[0]!.map(texte);
+    assert.ok(tete.includes("Paiement") && !tete.includes("Ligne de banque"), "la colonne d'un achat sans banque s'appelle « Ligne de banque »");
+    const rang = achats.lignes.find((r) => texte(r[0]) === "A 191")!.map(texte);
+    assert.ok(rang.some((c) => typeof c === "string" && /^Payé en espèces, dont un apport personnel de 20,00\s€$/.test(c)), `l'apport n'est pas dit : ${JSON.stringify(rang)}`);
+  });
+
   await test("l'Excel dit l'autoliquidée : sa colonne dans Achats, et sa catégorie au 4452 dans Comptes", async () => {
     const martin = ligne({ ref: "A 190", jour: "2026-10-29", libelle: "VIR TERRASSEMENT MARTIN", sens: "sortie", ttc: 240000, ht: 240000, tva: 0, autoliquidee: 48000, cle: "soustraitance", compte: "604", tiers: "Terrassement Martin", justificatif: "ticket", pieceEnMots: "Ticket", pieceDate: "2026-10-20" });
     const avec = [...lignes, martin];
@@ -405,18 +434,35 @@ async function main() {
     assert.deepEqual([...new Set(especes.map((x) => x.journal))], ["VT", "HA", "BQ", "CA"], "le journal de caisse ne suit pas les autres");
   });
 
-  await test("la caisse ne passe jamais sous zéro : le jour où elle manque se dit", () => {
-    assert.equal(jourOuLaCaisseManque(0, [{ jour: "2026-10-14", montant: 66000 }, { jour: "2026-10-21", montant: -66000 }]), null);
+  await test("la caisse ne passe jamais sous zéro : un dépôt qu'elle ne couvre pas se dit, un achat qu'elle ne couvre pas est un apport", () => {
+    const sans = { recues: [], deposees: [], achats: [] };
+    const manque = (avant: number, m: Partial<Parameters<typeof marcheDeLaCaisse>[1]>) => marcheDeLaCaisse(avant, { ...sans, ...m }).manque;
+    assert.equal(manque(0, { recues: [{ jour: "2026-10-14", montant: 66000 }], deposees: [{ jour: "2026-10-21", montant: 66000 }] }), null);
     // Reçu et déposé le même jour : la caisse ne manque pas.
-    assert.equal(jourOuLaCaisseManque(0, [{ jour: "2026-10-14", montant: -30000 }, { jour: "2026-10-14", montant: 30000 }]), null);
-    assert.deepEqual(jourOuLaCaisseManque(10000, [{ jour: "2026-10-14", montant: 66000 }, { jour: "2026-10-21", montant: -82000 }]), { jour: "2026-10-21", manque: 6000 });
+    assert.equal(manque(0, { deposees: [{ jour: "2026-10-14", montant: 30000 }], recues: [{ jour: "2026-10-14", montant: 30000 }] }), null);
+    assert.deepEqual(manque(10000, { recues: [{ jour: "2026-10-14", montant: 66000 }], deposees: [{ jour: "2026-10-21", montant: 82000 }] }), { jour: "2026-10-21", manque: 6000 });
     // Le premier jour seulement, même si elle remonte ensuite.
-    assert.deepEqual(jourOuLaCaisseManque(0, [{ jour: "2026-10-03", montant: -100 }, { jour: "2026-10-04", montant: 50000 }]), { jour: "2026-10-03", manque: 100 });
+    assert.deepEqual(manque(0, { deposees: [{ jour: "2026-10-03", montant: 100 }], recues: [{ jour: "2026-10-04", montant: 50000 }] }), { jour: "2026-10-03", manque: 100 });
+    // Un achat plus gros que la caisse : elle donne ce qu'elle a, le reste vient de sa poche.
+    assert.deepEqual(marcheDeLaCaisse(0, { ...sans, recues: [{ jour: "2026-10-01", montant: 5000 }], achats: [{ jour: "2026-10-02", montant: 8000 }] }), { solde: 0, manque: null, apports: [3000] });
+    assert.deepEqual(marcheDeLaCaisse(0, { ...sans, achats: [{ jour: "2026-10-02", montant: 8000 }] }), { solde: 0, manque: null, apports: [8000] });
+    // Le même jour : reçu, puis déposé, puis acheté. Le dépôt passe avant l'achat.
+    assert.deepEqual(
+      marcheDeLaCaisse(0, { achats: [{ jour: "2026-10-05", montant: 6000 }], deposees: [{ jour: "2026-10-05", montant: 6000 }], recues: [{ jour: "2026-10-05", montant: 10000 }] }),
+      { solde: 0, manque: null, apports: [2000] }
+    );
+    // Un apport par achat, dans l'ordre donné, quel que soit l'ordre des jours.
+    assert.deepEqual(
+      marcheDeLaCaisse(0, { ...sans, recues: [{ jour: "2026-10-01", montant: 5000 }], achats: [{ jour: "2026-10-05", montant: 8000 }, { jour: "2026-10-02", montant: 3000 }] }).apports,
+      [6000, 0]
+    );
+    // Une caisse déjà sous zéro (un dépôt d'avant) : l'achat n'y prend rien, et le refus le dit.
+    assert.deepEqual(marcheDeLaCaisse(-500, { ...sans, achats: [{ jour: "2026-10-02", montant: 1000 }] }), { solde: -500, manque: { jour: "2026-10-02", manque: 500 }, apports: [1000] });
     assert.equal(refusDeLaCaisse(null), null);
     assert.equal(
       // Les montants s'écrivent avec l'espace insécable de l'appli devant « € ».
       refusDeLaCaisse({ jour: "2026-10-21", manque: 6000 })?.replace(/\s/g, " "),
-      "La caisse passerait sous zéro le 21/10/2026 : il manque 60,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement."
+      "La caisse passerait sous zéro le 21/10/2026 : il manque 60,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez autrement le dépôt qui la vide."
     );
     // Seuls les paiements en espèces de la période entrent en caisse.
     assert.deepEqual(

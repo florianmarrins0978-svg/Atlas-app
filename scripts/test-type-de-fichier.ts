@@ -77,6 +77,15 @@ essai("les photos que les écrans déposent s'affichent", () => {
   assert.equal(typeDepuisCle("entreprises/a/logo/b.png"), "image/png");
 });
 
+essai("un PDF rangé s'ouvre comme un PDF : ticket, facture reçue, bilan", () => {
+  // Une facture reçue en PDF se range parmi les tickets depuis le 8 décembre
+  // 2026 ; servie comme un fichier inconnu, « Ouvrir la facture » la faisait
+  // télécharger au lieu de l'afficher (`test-sans-banque-la-suite-e2e`).
+  assert.equal(typeDepuisCle("entreprises/a/tickets/b.pdf"), "application/pdf");
+  assert.equal(typeDepuisCle("entreprises/a/devis-recus/b.pdf"), "application/pdf");
+  assert.equal(typeDepuisCle("entreprises/a/bilans/b.PDF"), "application/pdf");
+});
+
 essai("une photo d'iPhone non transcodée s'affiche aussi", () => {
   // Une image, sans script : la refuser ne protégerait de rien et priverait
   // l'artisan de sa photo.

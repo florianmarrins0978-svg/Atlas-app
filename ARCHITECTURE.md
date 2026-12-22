@@ -37274,7 +37274,7 @@ La racine n'était dans aucun écran : `--atlas-largeur` valait 64rem (1024 px) 
 | l'année commence au 1ᵉʳ janvier, ou au premier jour que la banque a donné s'il est plus tard (`debutCouvert`, `premierJourDuReleve`), et la case le dit | avant ce jour, rien n'est connu : compter depuis le 1ᵉʳ janvier serait inventer |
 | la vue de l'année ne porte aucun état « sans ticket » | seul le dossier se justifie et part au comptable |
 | une seule lecture de ligne et une seule mise en période pour les deux vues (`enLigneDuDossier`, `enPeriode`) | deux façons de compter finiraient par diverger (`CLAUDE.md` §3) |
-| l'outil `LireReleve` prend les mêmes lignes et les mêmes règles que l'écran (`lignesDuReleve`, `totauxDuReleve`, `totalSigne`) : totaux, reste, puis le détail mois par mois | l'assistant ne peut pas dire un autre chiffre que l'écran ; la planche montrait le détail mois par mois |
+| l'outil `LireReleve` prend les mêmes lignes et les mêmes règles que l'écran (`releveDesJours` depuis le §743, `totauxDuReleve`, `totalSigne`) : totaux, reste, puis le détail mois par mois | l'assistant ne peut pas dire un autre chiffre que l'écran ; la planche montrait le détail mois par mois |
 | une période d'avant le premier jour donné se refuse, avec la date ; une année entamée se dit « partielle » | la même règle que la case |
 
 Aucune migration : le relevé est déjà gardé (`mouvements_bancaires`). L'assistant n'est ouvert qu'au patron (`peutUtiliserLAssistant`), donc l'outil n'ouvre la banque à personne qui ne la voit déjà. Éprouvé par `scripts/test-pour-mon-comptable.ts` (les trois règles, rouges avant), `scripts/test-assistant-releve-db.ts` (six cas sous `atlas_app`, dont l'isolation ; rouges sans l'outil enregistré) et `scripts/test-pour-mon-comptable-e2e.ts` (les deux cases, rouge sur l'ancien écran).
@@ -38870,11 +38870,15 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 | il doute | la photo et ses quatre ronds, posés là où la règle les a mis, une loupe sous le doigt ; « Garder ce ticket », « Garder la photo entière », « Reprendre la photo » |
 | il a posé les coins | le ticket redressé, « Continuer », ou « Reprendre les coins » ; le flou se dit ensuite, s'il y a lieu |
 
+**Révisé le 21 décembre 2026 (§744)** : `prendre(fichier)` n'existe plus. Le crochet rend `ouvrir`, qui propose « Scan automatique » ou « Photo ou fichier », et il envoie lui-même la photo gardée. La première ligne de la table a changé : sûr de lui sur une photo nette, le téléphone montre le ticket gardé (« Continuer », ou « Reprendre les coins ») au lieu de rien. La photo se lit et s'aiguille par `aiguillerLaPhoto` (`nettoyer-photo.ts`), pour la photo comme pour le scan. Les trois autres lignes restent vraies.
+
 **L'avis sur le flou a quitté la feuille de l'achat** (`FeuilleAchat.tsx`) : dit après coup, il venait quand la photo ne pouvait plus se reprendre sans tout ressaisir.
 
 **Les coins posés au doigt redressent par la même règle** (`ticketSurSesCoins`, `redresser` de `src/lib/redresser-ticket.ts`) : seuls les coins viennent de lui. La photo lue (`lirePhotoDuTicket`) sert à la fois à trouver le ticket, à le montrer et à la loupe, sans la relire.
 
 **La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
+
+**Révisé le 21 décembre 2026 (§744)** : la facture faite hors de Cause passe désormais par ces feuilles, sous ses mots ; `photoRedresseeOuEntiere` est supprimée.
 
 **Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
 
@@ -38888,7 +38892,7 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
 
-**La caisse ne passe jamais sous zéro** (`jourOuLaCaisseManque`) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`). Le même jour, ce qui entre passe avant ce qui sort.
+**La caisse ne passe jamais sous zéro** (`marcheDeLaCaisse`, depuis le §743) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : ce que chaque dossier rangé y a laissé, par sa propre marche, après ce qui précède le tout premier ; §743) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`) ; un achat en espèces n'y prend que ce qu'elle a, le reste est un apport (§743). Le même jour, ce qui entre passe avant ce qui sort.
 
 **« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
 
@@ -40448,9 +40452,10 @@ avant (une facture d'avant les horodatages).
 **L'instant de l'arrêt** est pris à la base (`instantDeLaBase`,
 `clock_timestamp()`) AVANT toute lecture, et rangé dans
 `dossiers_comptables.arrete_le` : ce qui est saisi pendant la composition passe
-au suivant, jamais aux deux. Une seule lecture des lignes pour tous les
-lecteurs (`lireLesLignesDuDossier`) : le patron, le comptable du dossier en
-cours (§693), la relecture d'un dossier rangé par le lien privé.
+au suivant, jamais aux deux. Une seule lecture du dossier pour tous les
+lecteurs (`lireLeDossier`, ses lignes de banque et ses tickets entrés seuls,
+§743) : le patron, le comptable du dossier en cours (§693), la relecture d'un
+dossier rangé par le lien privé.
 
 **Limite connue, écrite dans `TODO.md`** : `now()` est l'heure du DÉBUT d'une
 transaction. Une écriture commencée avant l'instant de l'arrêt et validée après
@@ -40552,16 +40557,20 @@ rejetée**. Le rejet est la boucle voulue du lot 4 : il demande la correction,
 le patron reprend la ligne depuis Mes dossiers, elle revient « corrigée »
 (`etatDeVerification`), et il peut la reprendre tant que le verdict reste un
 rejet. Lue là où passe chaque geste sur une ligne (`poser`, `poserCategorie`,
-`estFigee` dans `src/server/repositories/pour-mon-comptable.ts`) : ce sont les
-deux seuls écrivains de `mouvements_bancaires`.
+`estFigee`, dans `src/server/repositories/dossiers-comptables.ts` depuis le §752,
+où les portes de la banque la lisent aussi). Depuis le §743,
+un troisième écrit sur `mouvements_bancaires` : `completerRepasAchat`
+(`achats-tva.ts`) remet « corrigée » la ligne qui a écrit un repas retouché, et
+le refuse d'abord dans un dossier arrêté (`etatDesTickets`).
 
 **Corrigé en chemin** : la première version figeait tout, et cassait cette
 boucle. `test-verification-comptable-db` et `test-retour-comptable-db` l'ont
 attrapée ; `TODO.md` disait « aucun écran ne la montre », c'était faux (les
 cartes de rejet de Mes dossiers).
 
-**Ce qui n'est pas gardé, faute de chemin** : `supprimerAchatTva` délierait la
-ligne d'un ticket effacé, mais aucun écran n'appelle `supprimerAchatAction`.
+**Gardé depuis le §743** : `supprimerAchatTva` refuse un ticket rangé dans un
+dossier arrêté (`etatDesTickets`), un ticket entré seul compris ; aucun écran
+n'appelle encore `supprimerAchatAction`.
 
 ### 2. L'arrêt ne vérifiait pas que le FEC tombe juste
 
@@ -43696,7 +43705,622 @@ le mesure dans les suites qui ouvrent ces cases. Dans « Repris », la couleur
 du papier lue se dit « votre couleur de fond » : « le fond de page » y est le
 logo en filigrane.
 
-## §747 : Une connexion à la base sert une requête à la fois, quoi qu'on lui envoie
+## §747 : Un achat entre au dossier par sa pièce, et la banque ne fait que le payer
+
+**Le défaut (20 décembre 2026, `docs/dossier-sans-banque.md`).** Un achat
+n'entrait au dossier du comptable que par la ligne de banque que son ticket
+justifiait. Sans banque reliée, aucun achat n'arrivait au FEC, à l'Excel, au
+PDF ni chez sa comptable, alors que Ma TVA les comptait en TVA déductible.
+Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit
+pouvoir se remplir manuellement. »* Le pendant, côté achats, de §705 pour les
+ventes.
+
+**La règle** (`src/lib/achats-par-la-piece.ts`, fonctions pures, seules à la
+décider) :
+
+| | |
+|---|---|
+| l'achat | s'écrit une fois, au journal des achats, dans le dossier de sa date (`ticketDuDossier`) |
+| son paiement | une fois, par le premier qui le dit : sa ligne de banque si elle est du même dossier, sinon « Payé par » (`ecritureDuTicket`) : chèque, virement et carte au 512, espèces au 530 (`compteDuPaiement`), rien s'il n'a rien dit (la dette au fournisseur reste ouverte) |
+| une ligne arrivée après | solde le fournisseur (401 contre 512), ou n'écrit rien si « Payé par » l'a déjà payé par la banque (`ecritureDeLaLigne`) ; jamais la charge une seconde fois |
+| un dossier arrêté avant la règle | `dossiers_comptables.achats_par_la_piece` NULL (0245) : il n'a écrit un ticket que par sa ligne. Ce qu'il n'a pas écrit entre au premier dossier de la nouvelle règle (`ouLAchatEstEcrit`) |
+| un ticket rangé | ne s'efface plus, et son repas ne se complète plus, sauf si sa comptable l'a rejeté (`etatDesTickets` : rangé, figé, écrit) |
+| la caisse | retire ce que tout achat en espèces d'avant le dossier y a pris, par la même marche que le dossier (`marcheDeLaCaisse`), comme elle compte toute espèce reçue avant lui |
+
+**Une seule lecture du dossier** (`lireLeDossier`,
+`src/server/repositories/pour-mon-comptable.ts`) : ses lignes de banque et les
+tickets qu'il écrit seuls, dans l'ordre des jours. L'arrêt, son écran, celui de
+sa comptable, sa vérification et « Mes dossiers » la lisent ; une lecture qui
+ne verrait que la banque dirait vide un dossier sans banque. Un verdict de sa
+comptable vise une ligne ou un ticket, jamais les deux (`verdicts_comptable.achat_id`,
+0246, étendre seul).
+
+**Le relevé, une source par situation** (`releveDuDossier`,
+`releveDesJours`). Une banque reliée : ses lignes, rien d'autre. Un achat payé
+en espèces ou un règlement en liquide y passe par le retrait ou le dépôt : le
+compter aussi doublerait l'argent qui va de la caisse à la banque. Sans
+banque : ses tickets qu'aucune ligne ne paie, à leur date, et ses règlements
+qu'aucun virement confirmé ne remet (`reglementsRemis`). Les deux règles sont
+globales, pas bornées à la fenêtre : un mois compte ce que l'année compte pour
+lui. Sans banque, le point de « Pour mon comptable » compte ses pièces
+(`piecesDuDossier`, « 3 achats, 2 règlements ») au lieu de « Tout est
+justifié », que rien ne peut savoir sans relevé ; la case « Pour mon comptable »
+de Terminés le dit par la même règle (`pointSansBanque`, `etatDuDossier`), et
+les deux comptent leurs lignes à justifier au même endroit (`pointDuReleve`).
+
+**Le nom d'une entrée.** Le texte d'un ticket seul (`libelle`) dit comment il
+a été payé : c'est ce que le PDF et le FEC écrivent à la place du texte de
+banque (`texteDeLaLigne`). Partout où une entrée se nomme (sa vérification, son
+attestation, son espace, Mes dossiers), elle passe par `titreDeLEntree` : le
+texte de la banque, ou la pièce d'un ticket seul (« Ticket Cedeo ») ; trois
+tickets non dits s'y appelaient tous « Paiement non dit ». La contrepartie d'un
+ticket seul est son fournisseur, comme celle d'une ligne est à qui l'argent est allé.
+
+**Les migrations, sur une base habitée** (`scripts/test-migration-0245-0246-0250-base-habitee.ts`).
+Leur épreuve a trouvé que 0246 et 0250 cherchaient le nom de leur contrainte
+dans toute la base : une table du même nom ailleurs qui l'avait suffisait à la
+sauter. Elles la cherchent sur leur table (`conrelid`), comme 0237 et 0238.
+
+**Ce que la caisse n'avait pas, il l'a apporté** (sa décision du 21
+décembre, « 1 ok »). Un achat payé en espèces prend à la caisse ce qu'elle
+tient ce jour-là, et le reste, il l'a sorti de sa poche : un apport, au
+compte de la catégorie `apport` (108 en entreprise individuelle, 4551 en
+société, modifiable dans Numéros de compte). `marcheDeLaCaisse`
+(`src/lib/dossier-du-comptable.ts`) parcourt les jours, reçu puis déposé puis
+acheté, et donne à chaque achat sa part d'apport ; le FEC écrit la part de la
+caisse au journal CA (401 contre 530) et l'apport en opérations diverses (401
+contre 108), lettrés avec la facture (`fec-import.ts`). La caisse d'où part un
+dossier refait ces marches dossier par dossier (`caisseAvant`), chacun avec ce
+qu'il a écrit : une seule marche dans l'ordre des jours placerait un ticket
+saisi après un arrêt avant les espèces que son dossier avait déjà comptées, et
+partirait d'une caisse que les FEC d'avant n'ont plus (trouvé par la revue,
+`test-dossier-sans-banque-db`). Un dépôt à la
+banque plus gros que la caisse reste refusé : en faire un apport cacherait
+des ventes en espèces non notées, et c'est ce que le refus doit montrer.
+
+**Écarté.** A, « Payé en espèces ? » seul, la dette ouverte jusqu'à la
+banque : il a choisi B le 21 décembre. Mêler lignes de banque et tickets en
+espèces quand une banque est reliée : le liquide y compterait deux fois.
+Borner « sans ligne » à la fenêtre du mois : un ticket payé le mois suivant
+changeait de mois selon la fenêtre lue. Refuser l'arrêt quand un achat en espèces dépasse la caisse : rien ne le
+débloquait, « Payé par » ne se changeant pas après la saisie, et « Voir le
+dossier » se fermait avec.
+
+**Limites, écrites dans `TODO.md`.** Une entreprise qui a délié sa banque lit au relevé ses anciennes
+lignes avec ses tickets en espèces. Une ligne d'un dossier d'avant la règle,
+rejetée puis reliée à un autre ticket après l'arrêt : les dossiers suivants
+relisent les liens d'aujourd'hui (pas éprouvé). `docs/lot-dossier-sans-banque.md`.
+
+## §748 : Sans banque, la suite : le ticket se dit payé, se range, et la facture d'un fournisseur entre par sa pièce
+
+**Ses cinq choix du 21 décembre 2026** sur la planche
+`appli/soignee/sans-banque-suite.html` (`docs/lot-sans-banque-la-suite.md`),
+codés sur le socle du §747.
+
+| | La règle | Où |
+|---|---|---|
+| « Payé par » sous un ticket (A) | demandé sous un ticket qui ne dit pas son moyen, jamais sous un ticket qu'une ligne paie ni sous un ticket d'un dossier arrêté, sauf rejeté | `payeParADemander` (`src/lib/achats-par-la-piece.ts`), `PayeParDuTicket.tsx` |
+| un ticket « Autre » se range (0247) | `achats_tva.categorie_comptable`, posée d'un appui sur le relevé ; la ligne qui le paie ensuite garde ce choix (`relierTicket` le copie si elle n'en a pas), le sien l'emporte, « Reprendre celle que dit la pièce » rend la nature | `poserCategorieDuTicket` (`achats-tva.ts`), `relierTicket` (`pour-mon-comptable.ts`) |
+| l'apport sur le PDF et l'Excel (B) | la colonne d'un dossier sans banque s'appelle « Paiement », et la ligne d'un achat dit « dont un apport personnel de … » : deux règles lues par le PDF et l'Excel | `colonneDuPaiement`, `libelleAvecLApport` (`src/lib/dossier-du-comptable.ts`) |
+| la facture d'un fournisseur (B, 0248) | ses deux totaux lus, elle entre aux achats à son dépôt (`achats_tva.facture_recue_id`), sa TVA par `tvaDeLaFacture` seule (HT nul, au-dessus du TTC ou égal : rien n'entre, la TVA « à lire sur la pièce ») ; elle reste offerte aux lignes (`facturesRecuesLibres`) tant qu'aucune ne paie son achat et qu'il n'est pas payé en espèces, et la ligne qui la prend paie l'achat sans le recompter | `entrerLaFactureAuxAchats` (`achats-tva.ts`), `achatDeLaFacture` (`src/lib/achat-tva.ts`) |
+| le ticket rejeté se reprend | en photo, rangée sans être relue (`rangerPhotoSeuleAction`), l'ancienne photo dans la file à purger ; ou corrigé sur sa feuille rouverte ; il revient « corrigé » à sa date de retouche | `joindrePhotoAchat`, `corrigerAchat` (`achats-tva.ts`) |
+
+**Le mot de la pièce.** Une facture se dit « Facture » partout où un ticket se
+dit « Ticket » : `motDuTicket` pour une pièce, `motDesPieces` pour une carte
+qui en propose plusieurs (« Plusieurs pièces du même montant. Laquelle ? »).
+
+**Le jour d'une pièce reçue (0249).** `devis_recus.recu_le` et
+`prix_achat.releve_le` prenaient `current_date`, le jour du serveur : entre
+minuit à Paris et minuit UTC, une facture reçue entrait à la veille. Leur
+valeur par défaut est le jour de Paris, comme l'échéance d'une facture (0241).
+
+**La garde de facturation se lit dans chaque action.** Le contrôle des rôles
+(`test-roles-capacites-db.ts`) relève toutes les actions de Ma TVA dans leur
+fichier ; une liste tenue à la main en avait oublié sept. Une action qui
+partage un chemin privé pose sa garde elle-même.
+
+**Écarté ou laissé à lui.** Une facture sans totaux lus n'a aucun geste pour
+les taper (une planche d'abord). Une facture de partenaire, comme tout ticket
+« Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA : le choix est
+le sien ou celui de sa comptable. L'écran de sa comptable titre « Ligne de
+banque » une colonne qui porte le nom d'un ticket sans banque, et ne dit pas
+comment il a été payé : à dessiner.
+
+## §745 : Whisper n'écoute que la fin de l'indice, et ses mots s'y écrivent en dernier
+
+**Sa demande du 16 décembre 2026 :** *« teste d'autres mots et corrige les
+mots qu'il comprend mal ; essaye d'en tester un maximum »*, après « photinia »
+entendu « Fautigna » et « bouleau » entendu « boulot » (§704, l'essai de la
+voix).
+
+**Le fait, lu dans le code de Whisper** (`openai-whisper` 20250625,
+`whisper/decoding.py`, ligne 609) : `prompt_tokens[-(self.n_ctx // 2 - 1):]`.
+Le modèle ne garde que les **223 derniers jetons** de l'indice et jette le
+début, sans prévenir. `construireIndiceDictee` écrivait SES mots en tête,
+pensant que l'excédent tombait par la fin : c'était l'inverse. Mesuré avec le
+découpage réel du modèle (le tokenizer multilingue de Whisper) : le fond de
+langue seul fait 195 jetons, avec les termes du métier 282, avec trente cartes
+432. Avec douze de ses mots, les termes et le fond (313 jetons), **aucun** de
+ses douze mots n'était entendu par le modèle ; écrits en dernier, **les douze**
+le sont.
+
+**Les règles** :
+
+- `construireIndiceDictee` (`src/lib/vocabulaire-dictee.ts`) trie toujours ses
+  mots d'abord, puis les écrit **à l'envers** : le plus important ferme la
+  phrase. Ce qui tombe quand l'indice déborde, c'est le fond de langue, que le
+  modèle entend déjà le mieux ;
+- `indicePourDictee` (`src/server/ai/indice-dictee.ts`) ajoute à ses mots les
+  **essences de sa grille** (`essenceDeCase`, `src/lib/grille-prix.ts`) :
+  « ml|Photinia » souffle « Photinia ». Une essence mal entendue créait une
+  case de haie de plus (« Fautigna ») ;
+- le micro du devis (`lireRetouchesDictees`) écoute avec ses mots, comme la
+  dictée du chantier ; `indice` y est obligatoire, pour qu'un chemin neuf ne
+  l'oublie pas ;
+- le fournisseur OpenAI nomme le fichier d'après le **format lu dans les
+  octets** (`reconnaitreAudio`, `src/lib/signature-audio.ts`). L'ancienne
+  table (webm, mp4) envoyait un ogg de Firefox, un mp3 ou un wav en
+  « note.audio », et OpenAI les refusait (HTTP 400). Des octets qui ne sont
+  pas du son ne partent pas, sous `fournisseur_indisponible` : c'est le nom
+  que le 400 aurait reçu (§708), et il ne se facture pas (`rienNEstFacture`) ;
+- **aucun fournisseur de transcription ne reçoit plus le type annoncé**
+  (`FournisseurTranscription.transcrire(octets, indice?)`). Le seul qui le
+  lisait en tirait le nom faux ; les trois autres le portaient sous un
+  `eslint-disable` qui disait la signature exigeante, ce qu'elle n'était pas
+  (le fournisseur d'essai s'en passait déjà). Le paramètre est retiré de toute
+  la chaîne, `lireRetouchesDictees` et `lireCoordonneesDictees` compris.
+
+**Les outils de mesure prennent ses clés par un seul chemin, et en
+premier** (21 décembre 2026, sur son « corrige d'abord »). Cinq outils
+(`verifier-ia.ts`, `verifier-chaine-dictee.mts`, `verifier-dictee-devis.mts`,
+`verifier-croquis-arrosage.mts`, `verifier-vocabulaire-dictee.mts`) recopiaient
+le chargement de `.env.local`, quatre sous un `catch` qui avalait toute panne
+du script. Et aucun ne lisait les clés : posé après les imports, le chargement
+arrivait quand `getEnv` les avait déjà gardées, `src/server/db/client.ts`
+lisant les réglages dès son chargement. `npm run verifier:ia` répondait donc
+« mode déterministe » à qui avait ses clés dans `.env.local`, exactement ce
+que son commentaire promettait d'éviter. Désormais : `chargerLesClesDeLEspace`
+(`scripts/_cles-de-l-espace.ts`), sans `catch` (le script se tait déjà sur un
+fichier absent), et `import "./_cles-de-l-espace-posees";` en PREMIÈRE ligne
+d'import de chaque outil. `test-cles-de-l-espace.ts` refuse une copie et un
+import qui ne serait pas le premier. La batterie n'en reçoit pas les clés :
+elle pose `LLM_PROVIDER` et `TRANSCRIPTION_PROVIDER` à `dev`, et le script ne
+remplace jamais une variable déjà posée.
+
+**Écarté pour les outils.** Rendre `src/server/db/client.ts` paresseux : c'est un
+plancher, hors de ce lot, et d'autres lectures à l'import viendraient après
+lui. Appeler `_reinitialiserEnvPourTests` après le chargement : une fonction
+de test dans un outil, et une connexion déjà ouverte avec l'ancien réglage.
+
+**Écarté.** Estimer les jetons pour couper au plus juste : un estimateur qui
+ne sous-compte jamais surcompte de 1,7 fois en moyenne, et aurait jeté ses
+mots pour rien. L'ordre suffit : quoi qu'il déborde, ce qui reste est la fin.
+**Le fond de langue est une liste de PRIORITÉ, mesurée** (21 décembre 2026,
+le compte rechargé). La série de 65 phrases et 189 mots
+(`scripts/_phrases-du-metier.ts`), dite par deux voix de synthèse (onyx,
+nova), transcrite par `whisper-1` :
+
+| | onyx | nova |
+|---|---|---|
+| l'ancien fond (42 mots, aucun mal entendu dedans) | 154 | 173 |
+| le fond d'aujourd'hui (les mal entendus en tête) | **180** | 173 |
+
+Aucun mot juste n'est devenu faux. `MOTS_DU_METIER` porte « désherbage »
+d'abord (sa voix, le 28 août), puis les 35 mots que Whisper écrivait faux
+avec l'ancien fond (« boulot », « Fautigna », « l'embourde »), puis l'ancien
+fond. L'indice fait 334 jetons : c'est l'ancien fond qui sort de la fenêtre,
+et ses mots (électrovanne, tuyère, gazon) restent écrits juste, avec les
+deux voix. Avec nova, les 65 transcriptions sont identiques mot pour mot
+d'un fond à l'autre : ce qu'elle manque (tilleul, robinier, nivellement), la
+liste ne le rattrape pas.
+
+**Écarté** : ne garder que les mots mal entendus (162 jetons, tout passe).
+178 sur 189 avec onyx, mais thuya, cornouiller et grimpeur élagueur, justes
+avec l'ancien fond, deviennent faux.
+
+**Le juge ne compte que l'orthographe** (`motEntendu`, `test-mots-entendus.ts`) :
+chaque mot prend sa marque de pluriel (« terres végétales » vaut « terre
+végétale »), et un nombre peut coller à son unité ou porter des centimes nuls
+(« 70cm », « 4 250,00 »). La première mesure comptait ces cas mal entendus :
+151 au lieu de 154.
+
+**Les deux modèles plus récents d'OpenAI**, sur la même série et le même
+indice :
+
+| modèle | onyx | nova | sur 378 |
+|---|---|---|---|
+| `whisper-1` | 180 | 173 | 353 |
+| `gpt-4o-mini-transcribe` | 179 | 175 | 354 |
+| `gpt-4o-transcribe` | 181 | **187** | **368** |
+
+`gpt-4o-transcribe` divise les mots faux par deux et demi (25 à 10), mais
+écrit parfois les nombres en lettres (« douze mètres linéaires à neuf euros
+quatre-vingt-dix »). Il n'est pas branché : il se facture au jeton, qu'OpenAI
+estime au prix de `whisper-1` (0,6 centime la minute) et que le compteur de
+l'IA estime à la minute d'après la taille du son (`credits-ia.ts`) ; ni ce
+prix ni sa durée maximale ne sont vérifiés sur une vraie dictée. Inscrit dans
+`TODO.md`.
+
+**Le piège du banc** : `transcrire(octets)` sans indice souffle le fond de
+langue (`formData.set("prompt", indice?.trim() || construireIndiceDictee())`).
+Une mesure « sans indice » passe donc par l'API directement, jamais par le
+fournisseur : la première comparaison « sans liste » mesurait en fait
+l'ancienne liste.
+
+Rouges d'abord : `test-vocabulaire-dictee.ts` (ses mots et sa grille en fin
+d'indice), `test-transcription-openai-format.ts` (cinq sons sur huit
+partaient sous un nom illisible ; un refus avant l'envoi se facturait),
+`test-retouches-indice.ts` (le micro du devis sans ses mots).
+
+## §744 : Le scan automatique, et le ticket gardé montré même quand le téléphone est sûr
+
+Ses demandes du 20 et 21 décembre 2026, sur la planche
+`appli/soignee/ticket-scan-automatique.html` : *« j'aimerais bien avoir le scan
+automatique en plus de ce qu'on a déjà »*, puis *« quand je clique sur le scan,
+on me propose les choses comme avant et en plus scan automatique »*, *« quand
+le tel est sûr de lui je veux qu'il ouvre quand même et si ça va à
+l'utilisateur il valide et ça part »*, et *« si le scan l'a pris correctement il
+faut pas qu'il se dégrade volontairement pour que l'on corrige au doigt »*.
+
+- **Le choix d'abord.** Une page web ne peut rien ajouter au menu du téléphone
+  qu'ouvre `<input type="file">`. « Scanner un ticket » (Ma TVA) et
+  « Photographier le ticket » (la carte du Check up) ouvrent donc la feuille
+  « Scan automatique » ou « Photo ou fichier », qui ouvre ce menu tel quel. La
+  prise entière vit dans `usePriseDuTicket` (`PriseDuTicket.tsx`) : le champ de
+  fichier, le choix, le viseur et les feuilles ; l'écran ne donne que
+  `envoyer(photo)`. Les deux champs cachés des écrans sont partis avec leur
+  `ref`.
+- **Un seul aiguillage d'une photo** : `aiguillerLaPhoto`
+  (`nettoyer-photo.ts`), sorti du crochet, rend `telle-quelle` (PDF, photo que
+  le navigateur ne lit pas), `sure`, `floue` ou `doute`. La photo choisie et la
+  prise du viseur y passent toutes deux.
+- **Sûr de lui, le téléphone montre « Le ticket gardé »** au lieu d'envoyer en
+  silence (le choix du 29 novembre est remplacé). Le ticket montré est celui
+  qu'il a trouvé, redressé à pleine finesse ; les coins ne s'ouvrent que sur
+  « Reprendre les coins ».
+- **Le viseur** (`ViseurDuTicket.tsx`) filme la caméra arrière jusqu'en 4K,
+  réduit chaque image à `DETECTION` (640, désormais exporté) en la dessinant,
+  et cherche le ticket environ huit fois par seconde avec `trouverLeTicket`.
+  Quand se déclencher est une règle pure, `jugerUneImage`
+  (`src/lib/viseur-du-ticket.ts`) : trouvé avec assurance, assez large, immobile
+  700 ms. La largeur est `largeurSurSesCoins`, celle que `redresser` mesure et
+  que `avisSurLaPhoto` juge : une seule mesure pour la photo et le viseur (la
+  `dist` locale de `redresser` est partie). Une prise automatique qui n'est pas
+  `sure` n'est jamais montrée (`priseJetee`, « Plus de lumière » si elle était
+  floue) ; le déclencheur à la main rend tout aux feuilles. Caméra refusée ou
+  absente : le viseur le dit et propose « Photo ou fichier ». Sur l'image de
+  la caméra, les boutons et l'indice prennent `surPhoto` ; le contour du
+  ticket trouvé prend `colors.or`, comme les coins posés au doigt sur la photo
+  (`PriseDuTicket.tsx`). Son contraste sur une image n'est pas mesuré dans les
+  sept chartes : une photo n'a pas de couleur de fond connue.
+- **« Reprendre la photo » ramène d'où l'on vient** : le viseur après un scan,
+  le menu du téléphone après « Photo ou fichier ».
+
+Éprouvé par `test-viseur-du-ticket.ts` (la règle, ses abstentions) et
+`test-scan-automatique-e2e.ts`, qui joue la fausse caméra de Chromium
+(`--use-file-for-fake-video-capture`) sur le ticket de `_photo-de-ticket.ts` :
+net, il part seul et le ticket rangé a les proportions du ticket ; flou, rien ne
+part seul ; caméra refusée, « Photo ou fichier » ; depuis une ligne du relevé,
+le ticket scanné rejoint sa ligne. **Pas éprouvé ici : un vrai iPhone** (la
+finesse que donne sa caméra, l'icône de l'écran d'accueil).
+
+**La planche monte la prise de l'appli, elle n'en recopie rien.**
+`appli/scripts/ticket-scan-automatique/planche.tsx` monte `usePriseDuTicket`
+sur l'écran Ma TVA figé, assemblé avec React par `composer.mjs` (comme
+`appli/scripts/demo-outils/construire.ts`) ; la feuille de style vient du serveur de
+développement par `figer.mjs`, elle porte donc les classes de tout `src/`. La
+planche n'ajoute qu'une phrase pour ce qui partirait au serveur, la taille de
+l'image filmée, et l'exemple filmé quand l'appareil n'a pas de caméra
+(`NotFoundError`) ; un refus reste un refus. Toute retouche de la prise se voit
+dans la planche à la composition suivante, et `jouer.mts` la rejoue sur trois
+appareils (un téléphone, un ordinateur sans caméra, une caméra refusée).
+
+**La facture faite hors de Cause passe par la même prise** (sa réponse du 21
+décembre 2026 à *« la montrer aussi quand le téléphone est sûr ? »* : *« 1
+oui »*). La carte du relevé (`CarteARegarder.tsx`) tient deux prises : celle du
+ticket, et `usePriseDuTicket(deposer, "facture")`, dont les boutons ouvrent le
+menu du téléphone directement (`choisir`), comme avant. Les feuilles sont les
+mêmes, seuls leurs mots changent (`MOTS` : « La facture gardée », « Garder
+cette facture », « Facture trop loin ») ; la facture part en une seule pièce, la
+facture gardée ou la photo entière. Ont disparu avec elle : son champ caché et
+sa `ref`, `photoRedresseeOuEntiere` (`nettoyer-photo.ts`) et `nettoyerTicket`
+(`redresser-ticket.ts`), qui n'avaient plus d'autre appelant. **L'avis sur la
+photo est une valeur, plus une phrase** : `avisSurLaPhoto` rend `"floue"` ou
+`"loin"` (`AvisSurLaPhoto`), et seule la feuille en fait des mots, ceux du
+papier ; la prise ne reconnaît plus un avis au texte de sa phrase. Éprouvé par
+`test-scan-automatique-e2e.ts` (cinquième cas, par « Choisir la facture » d'un
+virement reçu ; rouge quand la feuille de la facture parle de ticket) et
+`test-prix-negatif-partout-e2e.ts`, qui passe désormais la facture gardée.
+
+## §749 : Chez la comptable, chercher une pièce sur tout l'exercice
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« une
+recherche sur tout l'exercice : un numéro de facture, un nom, un montant
+(« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche une
+pièce. »* Codé le 15 décembre, sur sa consigne *« continue de faire ce qu'il
+reste à faire »*.
+
+**Ce qu'elle parcourt.** L'exercice choisi sur l'écran du client : le dossier en
+cours, s'il est montré et s'il commence dans cet exercice
+(`enCoursDansLExercice`, la règle de la carte « En cours », désormais à un seul
+endroit), puis chacun de ses dossiers arrêtés (`dossiersDeLExercice`, le
+rangement de l'écran). `piecesDeLExercice` relit chaque dossier par les
+lectures de l'arrêt (`lireLeDossier` sur sa fenêtre, `lireFenetreDuDossier`
+pour un dossier arrêté) : ce qu'elle trouve est ce que chaque dossier contient.
+Elle cherche dans les ventes et la banque ; un achat est une ligne de la
+banque, il ne sort pas deux fois.
+
+**La règle, pure** (`piecesTrouvees`). Une saisie en chiffres est un montant :
+sa partie entière doit être celle de la pièce, ses centimes commencer comme les
+siens, sans le signe. **La planche cherchait par le début du nombre ; écarté**,
+parce que « 1250 » aurait aussi rendu 12 500 €. Les mêmes chiffres cherchent
+dans le numéro d'une vente (« 0012 »). Sinon c'est un nom, dans la ligne et sa
+pièce, accents et capitales ignorés. Les plus récentes d'abord, trente au plus,
+et le titre le dit quand il y en a plus (`piecesTrouveesEnMots`).
+
+**La pièce d'un dossier arrêté s'ouvre par son dossier.** La route de §699
+devient `/comptable/clients/<accès>/<dossier>/piece/<rang>`, où `<dossier>` est
+`en-cours` (`DOSSIER_EN_COURS`) ou l'identifiant d'un dossier arrêté ; l'adresse
+du dossier en cours n'a pas bougé (le segment fixe `en-cours` n'a pas de route
+`piece` à lui, Next tombe sur le segment dynamique). `pieceDuDossierAuCabinet` relit le
+dossier demandé sous l'isolation du client, puis passe par `pieceDuRang` comme
+avant : une ligne ne s'ouvre que par le dossier qui la porte, un dossier d'un
+autre client ou inventé ne rend rien. Le dossier en cours caché par le patron
+non plus ; ses dossiers arrêtés, si : il les lui montre toujours.
+
+**Tout se charge avec l'écran, et l'écran filtre.** Les rangs de l'exercice
+partent avec la page, et `ChercherDansLExercice` applique la règle à chaque
+lettre, comme la liste de ses clients (`ListeDesClients`). Une recherche par le
+serveur aurait relu tous les dossiers à chaque lettre. Le champ ne paraît que
+s'il a de quoi trouver. Les rangs se dessinent par `RangsDuCabinet`, le même
+pour l'écran du dossier en cours et pour la recherche.
+
+## §750 : Chez la comptable, tout un dossier arrêté en un .zip rangé
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`, « Tout le
+mois, rangé ») : *« le mois entier en un .zip, rangé dans les mêmes dossiers,
+avec l'Excel et le FEC à part »*. Codé le 15 décembre, sur sa consigne
+*« continue de faire ce qu'il reste à faire »*.
+
+**Ce qu'il emporte, et où** (`fichiersDuZip`, `src/lib/zip-du-dossier.ts`).
+« Ventes » : les factures et les avoirs du registre du dossier, puis les
+factures faites hors de Cause, qui entrent à la banque. « Achats et frais » :
+la pièce de chaque ligne qui sort. « Banque » : le dossier justifié, qui la
+porte ligne à ligne. « Pour votre logiciel » : l'Excel et le FEC, quand le
+dossier les a (un dossier rangé avant le 24 novembre n'a que son PDF). Une
+ligne sans pièce n'a rien à emporter. Les noms sont ceux de sa planche :
+« facture-2026-0012.pdf », « ticket-2026-11-03-leroy-merlin.jpg »,
+« facture-recue-… », et « facture-hors-cause-… » pour une vente faite ailleurs.
+Deux noms égaux à la casse près sont numérotés : l'app Fichiers et Windows les
+confondraient, et le second écraserait le premier.
+
+**Une seule règle par nom.** Les trois fichiers d'un dossier arrêté se nomment
+par `fichiersDuDossierArrete`, qu'elle les prenne un à un (`[forme]`) ou dans le
+.zip. Le mois entier se lit par `moisEntier`, sorti de `nomDuFec` : le FEC et le
+.zip se nomment par lui (« Eden Nature, novembre 2026.zip »). Le tiret d'un nom
+vient d'`enTirets`, sorti du nom de la sauvegarde, qui coupe désormais à
+quarante AVANT d'ôter les tirets du bout : il finissait parfois sur un tiret.
+La clé du PDF d'une vente se lit par `clesDesVentes`, pour une pièce ouverte et
+pour le .zip. Le fichier est à part de `acces-comptable.ts`, qui part dans le
+navigateur avec la recherche : le nom du FEC et de l'Excel n'a rien à y faire.
+
+**La base lit, le .zip se remplit hors d'elle.** `zipPourLeComptable` lit ce
+qu'il emporte et ses clés sous l'isolation du client, en lecture seule, avec les
+refus de `fichierPourLeComptable` (un dossier d'un autre client, inventé, un
+autre comptable, sans session : rien, et la route rend le même 404). Les
+fichiers se lisent un à un pendant que le .zip part (`ecrireArchiveZip`) :
+cinquante photos ne tiennent pas une connexion à la base. Une pièce que le
+stockage ne rend pas n'arrête rien et se DIT dans « A lire.txt », comme le
+dossier d'un client.
+
+**Le journal du patron s'écrit avant le catalogue du .zip** (`noterLeZip`, à
+la fin des entrées). Sans catalogue, aucun .zip ne s'ouvre : un journal qui
+refuse (accès retiré pendant l'envoi) fait tomber le .zip avec lui. Rien ne part
+chez elle que l'artisan ne voie, et le journal ne dit jamais « téléchargé » pour
+un .zip qui n'a pas fini de partir.
+
+**Ce qui a été fait autrement que la planche.** La planche ouvrait une feuille
+qui montrait l'arbre avant « Télécharger ». Le vrai écran télécharge d'un appui,
+comme les trois fichiers juste au-dessus : la feuille demandait de relire chaque
+dossier à l'ouverture de l'écran pour dire ce qu'elle trouverait en ouvrant le
+.zip. Le bouton dit « Tout le dossier, rangé » : un dossier arrêté n'est pas
+toujours un mois.
+
+## §751 : Chez la comptable, « Nouveau depuis votre passage »
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« En
+haut, ce qui a bougé depuis son dernier passage : le mois en cours qui avance,
+le mois que vous venez d'arrêter. Elle n'a plus à chercher ce qui a changé. »*
+Et sous chaque client de sa liste : « 2 nouveautés depuis votre passage. »
+
+**Un passage est une séance, pas une ouverture de page.** Si chaque ouverture
+comptait, « Nouveau » s'effacerait dès qu'elle touche « En cours » et revient,
+au moment même où elle s'en sert. Les ouvertures à moins de deux heures
+d'intervalle (`SEANCE_MS`) font une séance ; ce qui est nouveau l'est depuis la
+fin de la séance d'avant, et le reste tant que dure celle-ci. Deux instants
+suffisent, sur SON accès à ce client (migration 0251, `dernier_passage`,
+`passage_precedent`) : la base ne gardait rien (le journal ne note que ses
+connexions et ses téléchargements, et c'est ce que le patron lit).
+
+**La liste lit, la page du client écrit, et les deux disent le même compte.**
+`repereDuPassage` et `apresLePassage` (`src/lib/passage-du-comptable.ts`) sont
+écrits pour que le repère lu avant une ouverture soit celui d'après ; la suite
+pure le vérifie sur mille séquences au hasard, et la suite navigateur compare
+le chiffre de la liste aux lignes de la page. `passerChezLeClient` note le
+passage dans la transaction de sa session, l'adresse redite dans le `WHERE` :
+l'entreprise posée ouvrirait aussi l'accès d'un autre comptable de ce client.
+Seules les deux colonnes s'ajoutent aux droits d'écriture de la table ; le
+patron ne peut toujours réécrire ni une adresse ni un nom.
+
+**Ce qui compte comme nouveau**, lu comme elle le lit (`lireLeDossier`, les
+lectures de l'arrêt) : dans le dossier en cours, s'il le montre, une vente
+émise depuis (une facture à son émission, un avoir à sa création), ou une
+ligne justifiée depuis PAR UNE PIÈCE (`pieceDeLaLigne` ; un motif ou un ticket
+perdu n'en apporte aucune) ; puis chaque dossier arrêté depuis. Les lignes sans
+pièce se comptent telles qu'elles sont maintenant. Jamais venue : rien n'est
+« nouveau ».
+
+**Ce qui a été fait autrement que la planche.** « 1 ligne corrigée depuis votre
+rejet » n'y est pas : la comptable ne rejette encore rien dans Cause. La ligne
+d'un dossier arrêté mène à SA carte, dans son exercice (`?exercice=…#dossier-…`),
+puisque le vrai écran n'a pas d'écran par mois. Sous un client de sa liste, la
+ligne garde le compte de ses dossiers quand rien n'a bougé, plutôt que « Rien
+de nouveau depuis votre passage » : elle dit quelque chose d'utile au même
+endroit.
+
+## §752 : Un règlement retiré après l'arrêt s'annule au dossier suivant
+
+**Sa décision du 15 décembre 2026** (« on suit ta recommandation ») : un
+règlement retiré quand le dossier qui l'a écrit est arrêté ne se refuse pas,
+il s'annule au dossier suivant, daté du jour du retrait. Le dossier arrêté ne
+change pas : sa comptable l'a. Codé une première fois le 15 sur l'ancienne
+règle (seule la ligne de banque écrivait un virement), retiré le 20, refait le
+21 sur le socle de `main` : le règlement noté est la seule source d'un
+encaissement, et il entre au compte de son moyen (`cleDuMoyen`).
+
+**La règle** (`src/lib/ecritures-correctives.ts`, fonctions pures) :
+
+| | |
+|---|---|
+| ce qu'un dossier arrêté a écrit | tout règlement rangé depuis la règle du 16 décembre (`REGLE_DU_REGLEMENT_NOTE`), les espèces avant elle, et ce qu'une ligne de banque rangée apporte |
+| l'annulation (`annulationDuReglement`) | le client redoit, le compte du moyen rend (530, 5112, 5115, 512, 471) ; quand sa ligne de banque est rangée, l'argent arrivé attend au 471 |
+| seule sa ligne rangée l'avait écrit | un chèque coché après le jour où la banque l'a remis : la ligne est arrêtée, le règlement non. Sous la règle, la ligne n'avait écrit que sa remise : le compte du moyen la reprend (`reprise`), le 471 attend, le client ne redoit rien |
+| un règlement du dossier en cours dont la ligne est rangée (`entreeDuReglement`, `ligneDuReglement`) | par le 471 s'il vide l'attente d'une annulation, ou s'il a été relié à la ligne après son arrêt (une ligne rejetée : l'arrêté l'avait rangée autrement, sa comptable reclasse en la voyant « corrigée ») ; sinon par le compte de son moyen, que la remise arrêtée a vidé ; pas du tout si la ligne a été arrêtée avant la règle (elle avait écrit l'encaissement) |
+| un règlement rangé avant la règle sans y être écrit | sa ligne de banque du dossier en cours l'écrit, à son jour et par la banque (`entreParSaLigne`) |
+| la TVA, aux encaissements | celle que le règlement rendait due repasse en attente ; une remise reprise n'en rend aucune |
+| la caisse | des espèces annulées en sortent, et ce qu'elle n'a plus est un apport (`caisseDesAnnulations`, `marcheDeLaCaisse`) |
+
+**Écrite au geste, une fois** (migration 0252, table `ecritures_correctives`,
+SELECT et INSERT seulement) : trois gestes plus tard, rien ne dit plus ce
+qu'un dossier arrêté avait rangé. Elle va au dossier de sa saisie
+(`correctionsDuDossier`), comme toute saisie tardive. « Remettre » ne
+l'efface pas : le règlement rentre au dossier en cours, où les deux
+s'annulent, et rentre par le 471 quand sa ligne l'attend. Il n'y rentre que
+si l'arrêté ne le porte plus (`rentreAuDossierEnCours`) : retiré avant
+l'arrêt, ou annulé. Retiré après l'arrêt sans annulation (avant 0252), il
+garde sa première saisie : l'arrêté le porte.
+
+**La relecture d'un dossier arrêté reste son PDF** (`reponsesALArret`, dans
+`pour-mon-comptable.ts`) : le retrait rend le virement d'une ligne figée à sa
+question, et la ligne peut recevoir une autre réponse ; relue, elle dit la
+facture qu'elle payait à l'arrêt, celle de la première annulation de son
+virement. Une ligne rejetée se relit telle qu'elle est maintenant.
+
+**Les portes de la banque** (`src/server/repositories/banque.ts`) :
+
+- un règlement qui part rend toujours son virement à sa question
+  (`reglement_parti_rend_son_virement`, 0252), et « Remettre » le lui relie
+  (`virementQuiApportait`) ; un retrait d'avant 0252 avait laissé son
+  virement « confirmé » sur la facture, sans règlement : « Remettre » relie
+  un de ceux du même montant, le plus ancien (ils se valent pour la facture,
+  et chaque remise en relie un) ;
+- un « oui » sur une ligne figée ne passe que si son argent attend au 471
+  (`refusDuOuiApresLArret`, `ligneEnAttente`), ou si sa comptable l'a
+  rejetée, par l'accueil, la ligne, la remise du Check up et l'acompte
+  (`git grep -n 'etat: "confirme"' -- src/server` : quatre sites, le
+  quatrième étant « Remettre ») ;
+- relier un règlement rangé à une ligne rangée se refuse
+  (`refusDuReglementRangeSurLaLigne`) ;
+- sur une ligne figée, « Annuler » ne passe que s'il laisse une question à
+  laquelle on peut répondre : un « oui » qui avait noté son règlement (son
+  annulation met l'argent en attente), un « non » quand l'attente est là ;
+  un règlement relié ne s'en détache plus quand un dossier arrêté porte le
+  lien (`lienPorteParUnArrete` : celui de la ligne, s'il y était à son arrêt,
+  ou celui du règlement, qui l'a fait entrer par l'attente) : la croix de Ma
+  TVA le retire, et son annulation met l'argent en attente ; relié depuis, au
+  dossier en cours, « Annuler » le détache ;
+- un « non » sur une ligne revenue à sa question laisse son argent au 471,
+  que sa comptable solde ; « Annuler » rouvre la question.
+
+**Ce qui ne le montre pas** : le PDF du dossier ne liste pas les annulations ;
+le FEC et l'Excel, tirés des écritures, les portent.
+
+## §753 : Chez la comptable, valider et rejeter depuis son espace
+
+Sa réponse du 15 décembre 2026 : *« il faut que la comptable puisse rejeter
+une ligne »*. Le bouton « Vérifier ligne à ligne » de sa planche du 8 décembre
+(`appli/soignee/comptable-acces.html`) est posé sous chaque dossier arrêté de
+la page d'un client. Il ouvre `/comptable/clients/<accès>/<dossier>/verifier`,
+l'écran même du lien (`Verification`) : Valider, Rejeter avec sa raison,
+Renvoyer à corriger, la pièce à côté.
+
+**Deux portes, un seul geste.** Le lien ouvre le dossier par l'empreinte de
+son jeton (`ouvrir`) ; son espace, par sa session, SON accès, puis le dossier
+lu sous l'entreprise ainsi posée (`ouvrirLeDossierDuCabinet`, dans
+`acces-comptables.ts`). Derrière la porte, le même code : `poserLeVerdict`,
+`renvoyer`, `lignesVerifiees`. Les verdicts se rangent par dossier et par
+ligne (`verdicts_comptable`, sans référence au lien) : le patron les lit dans
+Mes dossiers, au même endroit, quel que soit le chemin pris. Aucune migration :
+les politiques d'isolation de 0145 et 0152 suivent `app.entreprise_id`, que sa
+session pose déjà.
+
+**Le patron voit une vérification dès qu'elle a posé un verdict**
+(`VerificationDuDossier.suivie`, qui remplace `envoye`). Avant, rien ne
+paraissait tant qu'aucun lien n'était parti : un rejet posé depuis son espace
+serait resté invisible chez lui.
+
+**Ce qui diffère d'une porte à l'autre.** Son adresse, au renvoi, est celle
+de sa session (`renvoyerAuCabinet`) : le champ disparaît, rien ne se garde sur
+l'appareil. Le dossier en cours ne se vérifie pas : un verdict porte sur une
+ligne telle qu'un arrêt l'a figée. *(Écrit le 15 décembre : « l'attestation
+ne se signe que sur le lien ». Faux depuis le 16, §754 : elle se signe aussi
+depuis son espace.)*
+
+**Sa pièce s'ouvre par la route de son espace** (`[dossier]/piece/[rang]`,
+`pieceDuDossierAuCabinet`), qui servait déjà les lignes d'un dossier arrêté à la
+recherche : une seconde route aurait été une seconde règle pour la même
+question. L'écran choisit l'adresse par sa porte (`adresseDeLaPiece`,
+`src/app/comptable/[jeton]/porte.ts`), et les lignes se mettent en forme une
+seule fois pour les deux pages (`lignesAVerifier`).
+
+**Les actions de son espace n'ont pas de rôle à exiger** : elle n'a pas de
+compte Cause. Sa session est la garde, relue à chaque appui avec son accès et
+le dossier ; l'accès et le dossier venus du navigateur désignent, ils
+n'ouvrent rien (`test-actions-gardees-db.ts`, `EXEMPTIONS`). La cadence est
+celle du lien, comptée par session.
+
+## §754 : Chez la comptable, signer l'attestation et revoir une ligne corrigée depuis son espace
+
+Ses réponses du 16 décembre 2026 : *« il faut qu'elle puisse signer
+l'attestation depuis son espace »*, et *« afficher une ligne corrigée depuis
+votre rejet, fais-le aussi »*.
+
+**La signature a deux portes, comme le verdict (§753).** `signerLAttestation`
+et `signerEtPrevenir` (`src/server/attestation-comptable.ts`) reçoivent une
+`PorteDeLaSignature` : le lien (son jeton) ou son espace (sa session, son
+accès, le dossier). Derrière la porte, un seul code : `dossierASigner`,
+`rangerLAttestation`, `fichierDeLaDerniereAttestation`
+(`verification-comptable.ts`), chacun ouvert par `...ParJeton` ou
+`...AuCabinet`. `signerEtPrevenir` relit la saisie et la signature, signe, et
+envoie les deux courriels : les deux actions
+(`src/app/comptable/[jeton]/actions.ts`,
+`src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts`) n'en font
+plus qu'un appel. La signature se lit par
+`lireLaSignature` (`src/lib/attestation-comptable.ts`), une seule règle pour
+les deux portes. Son PDF se sert à `/comptable/clients/<accès>/<dossier>/attestation`,
+qui revérifie la session, l'accès et le dossier à chaque appui. Depuis son
+espace, son adresse est déjà tapée dans « Qui signe » (celle de sa session).
+
+**« 1 ligne corrigée depuis votre rejet. »** Sa planche du 8 décembre
+(`appli/soignee/comptable-acces.html`) la posait dans « Nouveau depuis votre
+passage » ; elle attendait que la comptable puisse rejeter (§753). Une ligne
+est corrigée au sens de SA vérification (`etatDeVerification`, la même qui
+écrit « 1 ligne corrigée, à revoir » sur sa page) : rejetée, puis justifiée
+autrement par le patron. Elle est nouvelle quand cette justification date
+d'après le repère du passage (`nouveautesDuClient`, `DossierVerifie`). Une
+ligne dont la pièce est partie (`justifieLe` à `null`) reste à revoir dans sa
+vérification, mais rien ne dit quand elle a bougé : elle n'est pas annoncée.
+La rangée mène à la vérification du dossier.
+
+**Pourquoi `lignes-verifiees.ts`.** Les accès de la comptable doivent lire
+les lignes comme sa vérification les lit, et la vérification dépend déjà des
+accès (`ouvrirLeDossierDuCabinet`). Plutôt que deux modules qui s'importent
+l'un l'autre, la lecture descend dans son propre module (`lignesVerifiees`,
+`avecVerification`, `lignesDuDossierRange`, `verdictsDuDossier`), que les deux
+importent. Seuls les dossiers qui portent un rejet se relisent
+(`dossiersAvecUnRejet`) : ce sont les seuls où une ligne peut être corrigée.
+
+## §755 : Une connexion à la base sert une requête à la fois, quoi qu'on lui envoie
 
 Le journal de son espace, au chargement de l'import (21 décembre 2026) :
 *« Calling client.query() when the client is already executing a query is

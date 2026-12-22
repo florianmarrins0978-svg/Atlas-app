@@ -61,7 +61,7 @@ async function pdfVide(): Promise<Uint8Array> {
   return d.save();
 }
 
-const COMPTES = { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452" };
+const COMPTES = { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452", apport: "108" };
 const COMPTE: Partial<Record<CleCompta, string>> = { carburant: "6061", materiaux: "601", aClasser: "471", impots: "635", prelevement: "108", loyer: "6132", clients: "411", apport: "108", repas: "6256", remboursement: "471" };
 
 /** Une ligne du dossier ; ce qui n'est pas dit est ce qu'une ligne sans pièce porte. */
@@ -93,6 +93,7 @@ function ligne(l: { jour: string; libelle: string; sens: "entree" | "sortie"; mo
 }
 const ticket = (t: Partial<Extract<PieceDeLaLigne, { genre: "ticket" }>> & { fournisseur: string; date: string; totalTtc: string | null }): PieceDeLaLigne => ({
   genre: "ticket",
+  facture: false,
   tva: null,
   photo: null,
   photoNette: null,
@@ -536,9 +537,65 @@ async function main() {
   });
 
   await test("sans ligne en attente, le PDF rangé reste « Dossier justifié »", async () => {
-    const t = (await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 0 })))[0].texte;
+    const t = (await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 0, banque: "Crédit Agricole" })))[0].texte;
     assert.match(t, /Dossier justifié/);
     assert.match(t, /Chaque ligne de la banque a son justificatif/);
+  });
+
+  // Son choix du 21 décembre 2026 (planche `appli/soignee/sans-banque-suite.html`) :
+  // un dossier sans banque n'a aucune ligne de banque, le bandeau n'en parle pas.
+  await test("sans banque reliée, le bandeau dit que chaque achat a son justificatif, sans parler de la banque", async () => {
+    const t = (await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 0, banque: null })))[0].texte;
+    assert.match(t, /Chaque achat a son justificatif\. Aucune banque n'est reliée\./);
+    assert.doesNotMatch(t, /ligne de la banque/);
+  });
+
+  // Son choix B du 21 décembre 2026 : la ligne d'un achat en espèces dit la
+  // part qu'il a payée de sa poche, et cette part a sa ligne à la page de
+  // l'apport, comme le FEC l'écrit en opérations diverses.
+  await test("un achat en espèces plus gros que la caisse : sa ligne dit l'apport, et l'apport a sa ligne au 108", async () => {
+    const especes = ligne({
+      ref: "A 002",
+      jour: "2026-10-10",
+      libelle: "Payé en espèces",
+      sens: "sortie",
+      montant: "380.00",
+      ht: 31667,
+      tva: 6333,
+      cle: "materiaux",
+      compte: "601",
+      compteTva: "44566",
+      tiers: "Quincaillerie Martin",
+      achat: true,
+      justificatif: "ticket",
+      pieceEnMots: "Ticket",
+      sansLigne: { paiement: "caisse", apport: 1800 },
+      piece: ticket({ fournisseur: "Quincaillerie Martin", date: "2026-10-10", totalTtc: "380.00", tva: "63.33", photo: { octets: PNG, nature: "image" } }),
+    });
+    const vide = ligne({
+      ...especes,
+      ref: "A 003",
+      montant: "50.00",
+      ttc: 5000,
+      ht: 5000,
+      tva: 0,
+      compteTva: null,
+      tiers: "Marché de Cholet",
+      sansLigne: { paiement: "caisse", apport: 5000 },
+      piece: ticket({ fournisseur: "Marché de Cholet", date: "2026-10-10", totalTtc: "50.00", photo: { octets: PNG, nature: "image" } }),
+    });
+    const lues = await lirePages(await dossier([especes, vide]));
+    const t = tout(lues);
+    assert.match(t, /Payé en espèces, dont un apport personnel de 18,00 €/);
+    // Sans banque, la colonne dit « Paiement » : la page se reconnaît à son titre.
+    const apport = lues.find((p) => p.texte.startsWith("Apport personnel") && /PAIEMENT/.test(p.texte));
+    assert.ok(apport, "la page de l'apport manque");
+    assert.match(apport.texte, /Payé de sa poche, la caisse n'avait que 362,00 €/);
+    // La caisse vide ne se dit pas « n'avait que 0,00 € ».
+    assert.match(apport.texte, /Payé de sa poche, la caisse était vide/);
+    assert.match(lues[0].texte, /108 Apport personnel 2 \+68,00 €/);
+    // La photo ne se montre qu'une fois : celle de l'achat, pas celle de sa part d'apport.
+    assert.equal(liensVers(lues, /Voir la photo/).length, 2, "une photo par achat, aucune pour l'apport");
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

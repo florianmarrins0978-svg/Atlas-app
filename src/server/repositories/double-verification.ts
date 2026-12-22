@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { randomBytes } from "node:crypto";
 import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/server/db/client";
@@ -46,7 +47,6 @@ function enTantQue<T>(utilisateurId: string, fn: (tx: Tx) => Promise<T>): Promis
   });
 }
 
-const FORME_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** `<utilisateur>.<aléa>` : le propriétaire, ou `null` pour une forme inconnue. */
 function proprietaireDuJeton(jeton: string | undefined): string | null {
@@ -54,7 +54,7 @@ function proprietaireDuJeton(jeton: string | undefined): string | null {
   const point = jeton.indexOf(".");
   if (point < 0) return null;
   const id = jeton.slice(0, point);
-  return FORME_UUID.test(id) && jeton.length > point + 20 ? id : null;
+  return estUnIdentifiant(id) && jeton.length > point + 20 ? id : null;
 }
 
 function nouveauJeton(utilisateurId: string): string {

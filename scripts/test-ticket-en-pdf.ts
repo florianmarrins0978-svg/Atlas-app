@@ -80,7 +80,7 @@ essai("la pièce d'une ligne justifiée par un ticket PDF est un PDF, celle d'un
 });
 
 essai("l'assistant joint un ticket PDF dans la visionneuse, par une route qui existe", () => {
-  const ticket = { achatId: ACHAT, fournisseur: "Point P", date: "2026-12-08", montant: "86.40", nature: "Matériel" };
+  const ticket = { achatId: ACHAT, fournisseur: "Point P", date: "2026-12-08", montant: "86.40", nature: "Matériel", facture: false };
   const pdf = pieceDuTicket({ ...ticket, fichier: "pdf" });
   assert.equal(pdf.format, "pdf");
   assert.equal(fichierDemandeALaVisionneuse(pdf.adresse), `/termines/tva/ticket/${ACHAT}/pdf`, "la visionneuse refuserait cette adresse");
@@ -93,8 +93,11 @@ essai("l'assistant joint un ticket PDF dans la visionneuse, par une route qui ex
 
 essai("l'assistant et la page du comptable lisent la nature du ticket au même endroit", () => {
   assert.match(code("src/server/ai/tools/rechercher-tickets.ts"), /natureDeLaCle\(a\.photoCle\)/, "l'assistant ne dit pas si le ticket est un PDF");
-  assert.match(code("src/app/comptable/[jeton]/page.tsx"), /original: pieceDeLaLigne\(l\)\?\.nature \?\? null/, "la page du comptable croit toujours à une photo");
-  assert.match(code("src/server/repositories/pour-mon-comptable.ts"), /nature: natureDeLaCle\(l\.ticket\.photoCle\)/, "le relevé croit toujours à une photo");
+  assert.match(code("src/app/comptable/[jeton]/lignes-a-verifier.ts"), /original: pieceDeLaLigne\(l\)\?\.nature \?\? null/, "la page du comptable croit toujours à une photo");
+  // La ligne et le ticket entré seul lisent la même règle (`fichierDuTicket`).
+  const releve = code("src/server/repositories/pour-mon-comptable.ts");
+  assert.match(releve, /function fichierDuTicket[^]{0,200}nature: natureDeLaCle\(t\.photoCle\)/, "le relevé croit toujours à une photo");
+  assert.match(releve, /l\.justification === "ticket" && l\.ticket\) return fichierDuTicket\(l\.ticket\)/, "la ligne d'un ticket ne lit pas la nature de sa pièce");
 });
 
 essai("une facture en PDF ne demande pas de « garder le papier » : elle n'en a pas", () => {

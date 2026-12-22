@@ -290,6 +290,19 @@ const EXEMPTIONS: Record<string, string> = {
     "Même porte et même serrure (27 octobre 2026) : le comptable renvoie SON dossier à corriger, sans compte. " +
     "Le jeton n'ouvre que ce dossier, le renvoi est refusé sans ligne rejetée, il ne touche à aucune ligne " +
     "(il note un geste, jamais réécrit, migration 0152), et la cadence est étroite (LIMITES.retourComptable).",
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts#poserVerdictAuCabinetAction":
+    "La comptable invitée n'a pas de compte Cause, donc pas de rôle (15 décembre 2026) : sa SESSION est la garde. " +
+    "Chaque appui relit la session, puis SON accès (son adresse, pas retiré), puis le dossier sous l'entreprise " +
+    "ainsi posée (`ouvrirLeDossierDuCabinet`) ; la ligne doit être dans ce dossier (`poserLeVerdict`). L'accès et " +
+    "le dossier venus du navigateur désignent, ils n'ouvrent rien. La cadence est celle du lien, par session.",
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts#renvoyerAuCabinetAction":
+    "Même porte et même serrure que son verdict (15 décembre 2026). Le renvoi est refusé sans ligne rejetée, ne " +
+    "touche à aucune ligne (un geste noté, jamais réécrit, migration 0152), porte l'adresse de SA session et " +
+    "jamais une saisie, et sa cadence est étroite (LIMITES.retourComptable).",
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts#signerAttestationAuCabinetAction":
+    "Même porte et même serrure que son verdict (16 décembre 2026). La signature relit la session, SON accès et " +
+    "le dossier sous l'entreprise ainsi posée, refuse tant qu'une ligne reste à vérifier, ne touche à aucune ligne " +
+    "(elle range un PDF et une ligne d'attestation, jamais réécrite), et sa cadence est celle du lien, par session.",
   "src/app/comptable/connexion/actions.ts#recevoirUnCodeComptableAction":
     "Le comptable invité n'a pas de compte Cause (14 décembre 2026, ARCHITECTURE.md §689) : aucun rôle n'existe " +
     "pour lui. C'est la porte d'avant la session, comme le code de connexion. Elle répond pareil à toute adresse, " +

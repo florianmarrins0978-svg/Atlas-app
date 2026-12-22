@@ -99,7 +99,7 @@ async function main() {
   await test("Un achat retiré quitte la liste ET le total", async () => {
     const liste = await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31");
     const retire = await achatsRepo.supprimerAchatTva(A, liste[0].id);
-    assert.ok(retire);
+    assert.equal(retire.ok, true);
     assert.equal((await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31")).length, 2);
     assert.equal(await achatsRepo.totalTvaDeductible(A, "2026-08-01", "2026-08-31"), 29);
   });
@@ -112,7 +112,7 @@ async function main() {
   await test("Isolation : B ne peut pas retirer un achat de A", async () => {
     const liste = await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31");
     const resultat = await achatsRepo.supprimerAchatTva(B, liste[0].id);
-    assert.equal(resultat, undefined, "la RLS doit filtrer en silence, sans exception");
+    assert.equal(resultat.ok, false, "la RLS doit filtrer en silence, sans exception");
     assert.equal((await achatsRepo.listerAchatsTva(A, "2026-08-01", "2026-08-31")).length, 2);
   });
 
@@ -178,8 +178,9 @@ async function main() {
     const complete = await achatsRepo.completerRepasAchat(A, a!.id, {
       avecQui: "M. Durand", pourquoi: "Devis du jardin", justificatif: true,
     });
-    assert.equal(complete?.tvaDeductible, "7.82");
-    assert.equal(complete?.pourquoi, "Devis du jardin");
+    assert.ok(complete.ok, !complete.ok ? complete.raison : "");
+    assert.equal(complete.ligne.tvaDeductible, "7.82");
+    assert.equal(complete.ligne.pourquoi, "Devis du jardin");
   });
 
   await test("Une autre entreprise ne peut pas compléter ce repas", async () => {
@@ -190,7 +191,7 @@ async function main() {
     const vol = await achatsRepo.completerRepasAchat(B, a!.id, {
       avecQui: "X", pourquoi: "Y", justificatif: true,
     });
-    assert.equal(vol, undefined);
+    assert.deepEqual(vol, { ok: false, raison: "Ce repas n'a pas pu être complété." });
   });
 
   await test("Seul un repas d'affaires se complète", async () => {
@@ -198,7 +199,7 @@ async function main() {
       dateAchat: "2026-07-08", fournisseur: "Ibis", tvaTicket: 5, nature: "hotel", saisie: "main",
     });
     const r = await achatsRepo.completerRepasAchat(A, a!.id, { avecQui: "X", pourquoi: "Y", justificatif: true });
-    assert.equal(r, undefined);
+    assert.deepEqual(r, { ok: false, raison: "Ce repas n'a pas pu être complété." });
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

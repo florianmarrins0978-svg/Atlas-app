@@ -1,6 +1,8 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { cleDuMoyen, codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
+import { codeDuTiers, surplusDeLaLigne, tauxEnMots, type CleDuMoyen, type LigneComptable, type RangDuRegistre, type ReglementDeFacture, type ReglementDuDossier } from "./dossier-du-comptable";
 import type { MoyenDePaiement } from "./acomptes-facture";
+import type { Correction } from "./ecritures-correctives";
+import { jourNumerique } from "./jour";
 
 /**
  * LE FEC D'IMPORT DU DOSSIER : les écritures en partie double, au format du
@@ -14,8 +16,9 @@ import type { MoyenDePaiement } from "./acomptes-facture";
  * colonne ValidDate reste vide pour la même raison : ce n'est pas Cause qui
  * valide une écriture, c'est le comptable.
  *
- * **Quatre journaux** : VT les ventes, HA les factures de fournisseur, BQ la
- * banque, CA la caisse. Un ticket ou un prélèvement payé sur le moment va
+ * **Cinq journaux** : VT les ventes, HA les factures de fournisseur, BQ la
+ * banque, CA la caisse, OD les opérations diverses (l'autoliquidation, un
+ * moyen non dit, l'apport). Un ticket ou un prélèvement payé sur le moment va
  * droit de la banque à son compte : il n'a jamais été une dette.
  *
  * **Un paiement noté entre par le compte de son moyen** (`cleDuMoyen`, sa
@@ -23,14 +26,18 @@ import type { MoyenDePaiement } from "./acomptes-facture";
  * un virement, les chèques ou les cartes à encaisser jusqu'à leur remise, la
  * caisse pour des espèces, le compte d'attente quand le moyen n'est pas dit.
  * La ligne de la banque qui l'apporte ensuite le fait passer de ce compte au
- * 512 ; un virement y est déjà, elle n'écrit rien de plus.
+ * 512 ; un virement y est déjà, elle n'écrit rien de plus. Retiré après
+ * l'arrêt de son dossier, il s'annule au suivant par le compte où se trouve
+ * l'argent (`ecritures-correctives.ts`).
  *
  * **Les espèces passent par la caisse** (sa planche « Le FEC, deux cas »,
  * validée le 29 novembre 2026) : déposées à la banque, elles sortent de la
  * caisse et arrivent au 512 par le compte des virements internes (58), qui
  * revient à zéro (plan comptable 2026, art. 1215-58). Le 531 « Caisse siège
  * social » n'existe plus dans le plan comptable de 2026 : le 530 est la
- * subdivision du 53.
+ * subdivision du 53. Un achat en espèces n'y prend que ce qu'elle tient ce
+ * jour-là ; le reste, l'artisan l'a sorti de sa poche : un apport, en
+ * opérations diverses (`marcheDeLaCaisse`).
  *
  * **Un compte garde un seul intitulé** : le taux d'une ligne de TVA se lit
  * dans son libellé, jamais dans celui du compte, que le logiciel du
@@ -52,7 +59,7 @@ const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
 export type ComptesDuDossier = Record<
-  "clients" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
+  "clients" | "fournisseurs" | "banque" | "caisse" | "chequesAEncaisser" | "cartesAEncaisser" | "aClasser" | "apport" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee",
   string
 >;
 
@@ -85,6 +92,12 @@ export type EntreeDuFec = {
   lignes: readonly LigneComptable[];
   /** Les règlements notés de la période, tous moyens confondus (`reglementsDuDossier`). */
   reglements: readonly ReglementDuDossier[];
+  /**
+   * Les règlements retirés après l'arrêt du dossier qui les avait rangés,
+   * annulés dans celui-ci (`correctionsDuDossier`). `apport` : ce que la
+   * caisse n'avait plus pour rendre des espèces, en centimes (`marcheDeLaCaisse`).
+   */
+  corrections: readonly (Correction & { apport: number })[];
 };
 
 export const COLONNES_FEC = [
@@ -193,17 +206,48 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   // moyen, la même règle.
   const partDue = (f: ReglementDeFacture) => (!e.franchise && e.exigibilite === "encaissements" ? f.tvaDue : 0);
 
-  // ─── Les règlements notés, chacun au compte de son moyen, au jour où il est reçu.
+  // ─── Les règlements notés, chacun au compte par lequel il entre (`cle`), au jour où il est reçu.
   for (const r of e.reglements) {
-    const cle = cleDuMoyen(r.moyen);
     const lettre = lettreDuClient(r.facture.numero);
     const part = partDue(r.facture);
-    ecrire(JOURNAL_DU_COMPTE[cle], r.jour, r.facture.numero, r.jour, `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`, [
-      { compte: C[cle], debit: r.montant },
+    ecrire(JOURNAL_DU_COMPTE[r.cle], r.jour, r.facture.numero, r.jour, libelleDuReglement(r), [
+      { compte: C[r.cle], debit: r.montant },
       { compte: C.clients, aux: codeDuTiers(r.facture.client), auxLib: r.facture.client, credit: r.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
       { compte: C.tvaEnAttente, debit: part },
       { compte: C.tvaCollectee, credit: part },
     ]);
+  }
+
+  // ─── Les règlements retirés après l'arrêt de leur dossier, annulés au jour
+  // du retrait : le client redoit, le compte où se trouve l'argent le rend, la
+  // TVA repasse en attente. Ce que la caisse n'a plus, le patron l'a sorti de
+  // sa poche : un apport. Rien n'y est lettré : la vente et le règlement
+  // qu'elles touchent sont dans un dossier arrêté.
+  for (const c of e.corrections) {
+    const lib = libelleDeLAnnulation(c);
+    if (c.reprise !== null) {
+      // Seule sa ligne de banque rangée l'avait écrit, et n'en avait écrit que
+      // la remise : le compte de son moyen la reprend, l'argent bien arrivé
+      // attend au 471, et le client ne redoit rien. Un moyen non dit y
+      // attendait déjà : rien ne bouge.
+      if (c.reprise !== c.compte) {
+        ecrire(JOURNAL_DU_COMPTE[c.reprise], c.jour, c.facture, c.jour, lib, [
+          { compte: C[c.reprise], debit: c.montant },
+          { compte: C[c.compte], credit: c.montant },
+        ]);
+      }
+      continue;
+    }
+    const client: Mouvement = { compte: C.clients, aux: codeDuTiers(c.client), auxLib: c.client };
+    const part = !e.franchise && e.exigibilite === "encaissements" ? c.tva : 0;
+    const rendu = c.montant - c.apport;
+    ecrire(JOURNAL_DU_COMPTE[c.compte], c.jour, c.facture, c.jour, lib, [
+      { ...client, debit: rendu },
+      { compte: C[c.compte], credit: rendu },
+      { compte: C.tvaCollectee, debit: part },
+      { compte: C.tvaEnAttente, credit: part },
+    ]);
+    if (c.apport > 0) ecrire("OD", c.jour, c.facture, c.jour, lib, [{ ...client, debit: c.apport }, { compte: C.apport, credit: c.apport }]);
   }
 
   // ─── Les lignes de la banque.
@@ -239,6 +283,18 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       }
       continue;
     }
+    // **Une ligne qui paie un ticket écrit dans un autre dossier** : l'achat y
+    // est, avec son autoliquidation ; elle solde le fournisseur, ou rien si
+    // « Payé par » l'a déjà fait sortir de la banque (`ecritureDeLaLigne`).
+    if (l.piecePayee) {
+      if (!l.piecePayee.dejaEcrit) {
+        ecrire("BQ", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [
+          { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", debit: l.ttc },
+          { compte: C.banque, credit: l.ttc },
+        ]);
+      }
+      continue;
+    }
     // **L'autoliquidation d'un sous-traitant**, au jour du paiement (rescrit
     // BOI-RES-TVA-000269, 8.4) : la TVA due au 4452, déduite au 44566 ; en
     // franchise, elle ne se déduit pas et pèse sur la charge même.
@@ -254,15 +310,29 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     ];
     if (l.achat) {
       // La facture du fournisseur au journal des achats, datée de la pièce ;
-      // son paiement en banque ; les deux lettrés ensemble.
-      const lettre = lettreDe(lettres++);
-      const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", lettre, dateLettre: l.jour };
+      // son paiement en banque, ou d'après « Payé par » pour un achat sans sa
+      // ligne ; tous lettrés ensemble. Un achat que rien ne paie encore
+      // reste ouvert au 401 : le lettrer mentirait. La part d'un achat en
+      // espèces que la caisse n'avait pas, il l'a payée de sa poche : un
+      // apport, en opérations diverses (`marcheDeLaCaisse`).
+      const paiement = l.sansLigne ? l.sansLigne.paiement : "banque";
+      const apport = l.sansLigne ? l.sansLigne.apport : 0;
+      const lettre = paiement ? lettreDe(lettres++) : undefined;
+      const fournisseur: Mouvement = { compte: C.fournisseurs, aux: codeDuTiers(l.tiers), auxLib: l.tiers ?? "Divers", lettre, dateLettre: lettre ? l.jour : undefined };
       const jourDeLaPiece = l.pieceDate ?? l.jour;
       ecrire("HA", jourDeLaPiece, l.ref, jourDeLaPiece, l.tiers ? `Facture ${l.tiers}` : lib, [...charge, { ...fournisseur, credit: l.ttc }]);
-      ecrire("BQ", l.jour, l.ref, l.jour, lib, [
-        { ...fournisseur, debit: l.ttc },
-        { compte: C.banque, credit: l.ttc },
-      ]);
+      if (paiement && l.ttc > apport) {
+        ecrire(JOURNAL_DU_COMPTE[paiement], l.jour, l.ref, l.jour, lib, [
+          { ...fournisseur, debit: l.ttc - apport },
+          { compte: C[paiement], credit: l.ttc - apport },
+        ]);
+      }
+      if (apport > 0) {
+        ecrire("OD", l.jour, l.ref, l.jour, l.tiers ? `${nomCategorie("apport")}, ${l.tiers}` : `${nomCategorie("apport")}, ${lib}`, [
+          { ...fournisseur, debit: apport },
+          { compte: C.apport, credit: apport },
+        ]);
+      }
     } else {
       ecrire("BQ", l.jour, l.ref, l.pieceDate ?? l.jour, lib, [...charge, { compte: C.banque, credit: l.ttc }]);
     }
@@ -295,7 +365,7 @@ export function libelleDuCompte(compte: string, cle?: CleCompta): string {
  */
 function montantRemis(l: Pick<LigneComptable, "facture">): number {
   const p = l.facture?.paiement;
-  return p && cleDuMoyen(p.moyen) !== "banque" ? p.montant : 0;
+  return p && p.cle !== "banque" ? p.montant : 0;
 }
 
 /**
@@ -304,7 +374,7 @@ function montantRemis(l: Pick<LigneComptable, "facture">): number {
  * carte), sinon le client lui-même. Le FEC l'écrit, l'onglet Banque le montre.
  */
 export function compteQueLaLigneCredite(l: Pick<LigneComptable, "facture">, C: ComptesDuDossier): string {
-  return montantRemis(l) > 0 ? C[cleDuMoyen(l.facture!.paiement!.moyen)] : C.clients;
+  return montantRemis(l) > 0 ? C[l.facture!.paiement!.cle] : C.clients;
 }
 
 /** « 20 % », l'espace ordinaire : le jeu de caractères du fichier n'en connaît qu'un. */
@@ -312,6 +382,25 @@ const tauxDuFec = (taux: string) => tauxEnMots(taux).replace(/\u00a0/g, " ");
 
 /** Le journal d'un règlement : celui du compte où il entre. */
 const JOURNAL_DU_COMPTE: Record<CleDuMoyen, Journal> = { banque: "BQ", chequesAEncaisser: "BQ", cartesAEncaisser: "BQ", caisse: "CA", aClasser: "OD" };
+
+/**
+ * « Règlement par chèque n° 1234567, Mme Durand » : le libellé d'un règlement
+ * noté, au FEC comme sur son relevé. Il dit d'où vient l'argent, comme le
+ * libellé de la banque pour une ligne.
+ */
+export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero"> & { facture: { client: string } }): string {
+  return `${reglementEnMots(r.moyen, r.numero)}, ${r.facture.client}`;
+}
+
+/**
+ * « Annulation du règlement par chèque n° 1234567 du 18/12/2026, Mme Durand » :
+ * ce qu'elle annule, et de quand, pour que le comptable retrouve l'écriture
+ * du dossier arrêté qu'elle défait.
+ */
+export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client">): string {
+  const mots = reglementEnMots(c.moyen, c.numero);
+  return `Annulation du ${mots.charAt(0).toLowerCase()}${mots.slice(1)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
+}
 
 /** « Règlement par chèque n° 1234567 » : ce que le comptable lit sur la ligne du règlement. */
 function reglementEnMots(moyen: MoyenDePaiement | null, numero: string | null): string {
@@ -426,10 +515,16 @@ export function enIso885915(texte: string): Uint8Array {
  */
 export function nomDuFec(siret: string | null, du: string, au: string): string {
   const siren = (siret ?? "").replace(/\D/g, "").slice(0, 9) || "sans-siren";
-  const finDuMois = (j: string) => {
-    const [a, m] = j.split("-").map(Number);
-    return new Date(Date.UTC(a!, m!, 0)).toISOString().slice(0, 10);
-  };
-  const moisEntier = du.slice(0, 7) === au.slice(0, 7) && du.endsWith("-01") && au === finDuMois(au);
-  return `${siren}_import_FEC_${moisEntier ? du.slice(0, 7) : `${du}_${au}`}.txt`;
+  return `${siren}_import_FEC_${moisEntier(du, au) ?? `${du}_${au}`}.txt`;
+}
+
+/**
+ * Le mois (« 2026-10 ») quand un dossier le couvre tout entier, du premier au
+ * dernier jour ; `null` sinon. Le FEC et le .zip du comptable se nomment par
+ * lui : deux règles finiraient par nommer le même dossier de deux façons.
+ */
+export function moisEntier(du: string, au: string): string | null {
+  const [a, m] = au.split("-").map(Number);
+  const finDuMois = new Date(Date.UTC(a!, m!, 0)).toISOString().slice(0, 10);
+  return du.slice(0, 7) === au.slice(0, 7) && du.endsWith("-01") && au === finDuMois ? du.slice(0, 7) : null;
 }

@@ -5,7 +5,7 @@ import { exigerPreuveRecente } from "@/server/preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { exporterEntreprise, type ExportEntreprise } from "@/server/repositories/export-entreprise";
-import { ecrireArchiveZip, type EntreeArchive } from "@/lib/archive-zip";
+import { fluxDeLArchive, type EntreeArchive } from "@/lib/archive-zip";
 import { lireObjet } from "@/server/storage";
 import { nomFichierSauvegarde } from "@/lib/nom-sauvegarde";
 import { enTetesDeRemise } from "@/lib/remise-de-fichier";
@@ -145,23 +145,7 @@ export async function GET() {
     }
   }
 
-  // Le générateur est construit UNE fois, hors du flux : le placer dans `pull`
-  // le recréerait à chaque morceau demandé, et l'archive repartirait sans fin
-  // de son premier octet.
-  const archive = ecrireArchiveZip(entrees(), maintenant);
-
-  const flux = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      const { value, done } = await archive.next();
-      if (done) controller.close();
-      else controller.enqueue(value);
-    },
-    async cancel() {
-      // Téléchargement interrompu : refermer le générateur, sinon la lecture de
-      // fichier en cours resterait suspendue jusqu'à la fin du processus.
-      await archive.return(undefined);
-    },
-  });
+  const flux = fluxDeLArchive(entrees(), maintenant);
 
   // Le MÊME nom que celui porté par le lien qui a déclenché ce téléchargement
   // (`src/lib/nom-sauvegarde.ts`) : deux calculs finiraient par diverger, et un

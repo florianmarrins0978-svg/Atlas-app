@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { rangerLesFichiers, type FichierARanger } from "../src/lib/rangement-sauvegarde";
+import { cheminLibre, rangerLesFichiers, type FichierARanger } from "../src/lib/rangement-sauvegarde";
 
 // Où chaque fichier se range dans la sauvegarde. Règle pure, sans base : sa
 // capture du 26 septembre 2026 montrait des dossiers nommés par identifiant,
@@ -64,6 +64,18 @@ cas("deux photos du même jour ne s'écrasent pas, casse comprise", () => {
       "fichiers/Mme Costa/Taille de haie/Photos/Photo 2026-09-12 (3).jpg",
     ]
   );
+});
+
+cas("un nom déjà pris se numérote, la casse comptant pour rien, l'extension gardée", () => {
+  // Une seule numérotation pour la sauvegarde, le dossier d'un client et le
+  // .zip de la comptable (la revue du 20 décembre 2026 en avait trouvé trois).
+  const pris = new Set<string>();
+  assert.equal(cheminLibre(pris, "Ventes", "facture-1", ".pdf"), "Ventes/facture-1.pdf");
+  assert.equal(cheminLibre(pris, "Ventes", "Facture-1", ".pdf"), "Ventes/Facture-1 (2).pdf");
+  assert.equal(cheminLibre(pris, "Ventes", "facture-1", ".pdf"), "Ventes/facture-1 (3).pdf");
+  assert.equal(cheminLibre(pris, "Banque", "facture-1", ".pdf"), "Banque/facture-1.pdf");
+  assert.equal(cheminLibre(pris, "Ventes", "S.A", ""), "Ventes/S.A");
+  assert.equal(cheminLibre(pris, "Ventes", "S.A", ""), "Ventes/S.A (2)");
 });
 
 cas("un / dans un nom ne crée pas de dossier de plus", () => {

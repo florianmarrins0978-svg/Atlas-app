@@ -222,7 +222,7 @@ async function main() {
 
   await test("un ticket effacé rend sa ligne à justifier, et l'effacement n'est pas refusé", async () => {
     const i = await ligne(ctx, "INTER");
-    assert.ok(await supprimerAchatTva(ctx, tInterA), "l'effacement du ticket a été refusé");
+    assert.equal((await supprimerAchatTva(ctx, tInterA)).ok, true, "l'effacement du ticket a été refusé");
     const apres = await ligne(ctx, "INTER");
     assert.equal(apres.justification, null);
     assert.equal(apres.ticket, null);
@@ -254,7 +254,7 @@ async function main() {
     await ajouterMouvements(ctx, [sortie("MOTO", "2026-10-24", "1450.00")]);
     const societe = await creerSociete(ctx, "fournisseur", "Motoculture Ouest");
     const f = await ajouterDevisRecu(ctx, societe.id, { nom: "Facture débroussailleuse", fichierCle: `entreprises/${ctx.entrepriseId}/devis/m.pdf`, fichierNom: "m.pdf", nature: "pdf", genre: "facture" });
-    await poserTotauxDuDevisRecu(ctx, f.id, { totalHt: "1155.33", totalTtc: "1386.40" });
+    await poserTotauxDuDevisRecu(ctx, f.id, { totalHt: "1155.33", totalTtc: "1386.40" }, null);
     const m = await ligne(ctx, "MOTO");
     const r = await joindreFactureRecue(ctx, m.id, f.id);
     assert.equal(r.ok, false);

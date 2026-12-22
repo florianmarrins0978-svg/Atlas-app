@@ -25,6 +25,10 @@ import { duJourAuJourEnEntier, jourEtMois } from "@/lib/jour";
  * des lignes attendent, « Voir le dossier » se tient sous le bouton grisé
  * (planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`).
  *
+ * **Sans banque, « Voir le dossier » s'y tient aussi** (planche
+ * `appli/soignee/dossier-sans-banque.html`, 21 décembre 2026) : *« je peux
+ * les voir nulle part sur le dossier comptable, à part si je le ferme »*.
+ *
  * **Arrêté au jour même, le bouton se grise jusqu'à demain** (sa capture du
  * 15 décembre 2026) : il s'ouvrait sur « du 16 décembre au 15 décembre »,
  * qu'aucune date ne pouvait corriger. La même forme que l'attente d'une pièce,
@@ -36,6 +40,7 @@ export default function ArretDuDossier({
   aujourdhui,
   finProposee,
   aJustifier,
+  voirSansArreter,
   ouvert,
   onOuvert,
   onPasse,
@@ -46,6 +51,8 @@ export default function ArretDuDossier({
   /** Aujourd'hui, ou la fin de l'exercice si le dossier la passerait : le serveur refuse un dossier qui la passe. */
   finProposee: string;
   aJustifier: number;
+  /** « Voir le dossier » sous le bouton même quand rien n'attend : le dossier sans banque. */
+  voirSansArreter: boolean;
   /** Ouvert, le Check up du bas se retire : un seul bouton plein à la fois. */
   ouvert: boolean;
   onOuvert: (ouvert: boolean) => void;
@@ -82,23 +89,23 @@ export default function ArretDuDossier({
             </p>
           )}
           {attend && (
-            <>
-              <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-attend">
-                Possible une fois {aJustifier > 1 ? `les ${aJustifier} lignes justifiées.` : "la dernière ligne justifiée."}
-              </p>
-              {/* Sa demande du 4 décembre 2026 : voir le dossier AVANT d'avoir
-                  tout justifié. L'aperçu se compose sans les lignes qui
-                  attendent et le dit ; l'arrêt, lui, attend toujours. */}
-              <Link
-                href={adresseDeLApercu({ du: premier ? du : null, au: finProposee })}
-                className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
-                style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
-                data-atlas="voir-le-dossier"
-              >
-                <Icone nom="oeil" taille={21} />
-                Voir le dossier
-              </Link>
-            </>
+            <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-attend">
+              Possible une fois {aJustifier > 1 ? `les ${aJustifier} lignes justifiées.` : "la dernière ligne justifiée."}
+            </p>
+          )}
+          {/* Sa demande du 4 décembre 2026 : voir le dossier AVANT d'avoir
+              tout justifié. L'aperçu se compose sans les lignes qui attendent
+              et le dit ; l'arrêt, lui, attend toujours. */}
+          {!pasEncore && (attend || voirSansArreter) && (
+            <Link
+              href={adresseDeLApercu({ du: premier ? du : null, au: finProposee })}
+              className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
+              style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
+              data-atlas="voir-le-dossier"
+            >
+              <Icone nom="oeil" taille={21} />
+              Voir le dossier
+            </Link>
           )}
         </>
       ) : (

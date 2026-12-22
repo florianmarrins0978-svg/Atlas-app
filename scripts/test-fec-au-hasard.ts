@@ -32,7 +32,7 @@ const hasard = () => {
 const entier = (a: number, b: number) => a + Math.floor(hasard() * (b - a + 1));
 const un = <T,>(xs: readonly T[]) => xs[Math.floor(hasard() * xs.length)]!;
 const jour = () => `2026-10-${String(entier(1, 31)).padStart(2, "0")}`;
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452", chequesAEncaisser: "5112", cartesAEncaisser: "5115", aClasser: "471", apport: "108" };
 // Le compte de chaque moyen, écrit ici sans passer par la règle qu'on éprouve :
 // la relire ferait passer pour juste n'importe quelle erreur de la table.
 const COMPTE_DU_MOYEN = (m: MoyenDePaiement | null) => (m === "virement" || m === "avance_immediate" ? "512" : m === "cheque" ? "5112" : m === "carte" ? "5115" : m === "especes" ? "530" : "471");
@@ -117,7 +117,7 @@ for (let t = 0; t < tours; t++) {
   }
   const ventes = registreDesVentes(factures, OCTOBRE).periode;
   const reglements = reglementsDuDossier(factures, OCTOBRE);
-  const ecr = ecrituresDuDossier({ du: OCTOBRE.du, au: OCTOBRE.au, exigibilite, franchise, comptes: COMPTES, ventes, lignes, reglements });
+  const ecr = ecrituresDuDossier({ du: OCTOBRE.du, au: OCTOBRE.au, exigibilite, franchise, comptes: COMPTES, ventes, lignes, reglements, corrections: [] });
   dossiers++;
   const faute = (quoi: string) => {
     ecarts++;

@@ -1,7 +1,7 @@
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import { colors, font } from "@/lib/design-tokens";
-import { checkUp, echeanceProche, tailleEtLignes } from "@/lib/pour-mon-comptable";
+import { checkUp, echeanceProche, tailleEtLignes, tailleLisible } from "@/lib/pour-mon-comptable";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { listerDossiers } from "@/server/repositories/dossiers-comptables";
 import { getEntreprise } from "@/server/repositories/entreprises";
@@ -40,24 +40,30 @@ export default async function PageMesDossiers() {
   const avecRejets = verifications.filter((v) => v.rejets.length > 0);
   const tickets: TicketDeLaLigne[] = avecRejets.length ? await ticketsLibres(ctx, "2000-01-01", aujourdhui) : [];
 
-  const affiches: DossierAffiche[] = dossiers.map((d) => ({
-    id: d.id,
-    nom: periodeDuDossier(d),
-    annee: Number(d.au.slice(0, 4)),
-    detail: `Rangé le ${jourDeLettre(jourIso(d.arreteLe))}, gardé jusqu’au ${jourDeLettre(d.gardeJusquAu)}`,
-    fichier: tailleEtLignes(d.tailleOctets, d.lignes),
-    // Ses deux autres fichiers, rangés avec lui depuis le 24 novembre 2026 ;
-    // un dossier d'avant n'a que son PDF, et rien ne se réécrit.
-    autres: [
-      ...(d.excel ? [{ forme: "excel" as const, nom: nomDeLExcel(nomDuFec(entreprise?.siret ?? null, d.du, d.au)), quoi: "Pour son tableur" }] : []),
-      ...(d.fec ? [{ forme: "fec" as const, nom: nomDuFec(entreprise?.siret ?? null, d.du, d.au), quoi: "Pour son logiciel comptable" }] : []),
-    ],
-    echeance: echeanceProche(d.gardeJusquAu, aujourdhui) ? jourDeLettre(d.gardeJusquAu) : null,
-    verification: verificationAffichee(verificationDe.get(d.id), tickets, enAttente),
-    attestation: attestationAffichee(verificationDe.get(d.id)),
-    retour: retourAffiche(verificationDe.get(d.id), d),
-    bilans: d.bilans.map((b) => ({ id: b.id, nature: b.nature, nom: b.fichierNom ?? (b.nature === "pdf" ? "Bilan, PDF" : "Bilan, photo"), ajoute: jourDeLettre(jourIso(b.ajouteLe)) })),
-  }));
+  const affiches: DossierAffiche[] = dossiers.map((d) => {
+    const v = verificationDe.get(d.id);
+    return {
+      id: d.id,
+      nom: periodeDuDossier(d),
+      annee: Number(d.au.slice(0, 4)),
+      detail: `Rangé le ${jourDeLettre(jourIso(d.arreteLe))}, gardé jusqu’au ${jourDeLettre(d.gardeJusquAu)}`,
+      // Ses entrées, comptées par la lecture que vérifie son comptable. Un
+      // dossier rangé entre les deux lectures n'a pas encore la sienne : sa
+      // taille seule, plutôt qu'un « aucune ligne » faux.
+      fichier: v ? tailleEtLignes(d.tailleOctets, v.total) : tailleLisible(d.tailleOctets),
+      // Ses deux autres fichiers, rangés avec lui depuis le 24 novembre 2026 ;
+      // un dossier d'avant n'a que son PDF, et rien ne se réécrit.
+      autres: [
+        ...(d.excel ? [{ forme: "excel" as const, nom: nomDeLExcel(nomDuFec(entreprise?.siret ?? null, d.du, d.au)), quoi: "Pour son tableur" }] : []),
+        ...(d.fec ? [{ forme: "fec" as const, nom: nomDuFec(entreprise?.siret ?? null, d.du, d.au), quoi: "Pour son logiciel comptable" }] : []),
+      ],
+      echeance: echeanceProche(d.gardeJusquAu, aujourdhui) ? jourDeLettre(d.gardeJusquAu) : null,
+      verification: verificationAffichee(v, tickets, enAttente),
+      attestation: attestationAffichee(v),
+      retour: retourAffiche(v, d),
+      bilans: d.bilans.map((b) => ({ id: b.id, nature: b.nature, nom: b.fichierNom ?? (b.nature === "pdf" ? "Bilan, PDF" : "Bilan, photo"), ajoute: jourDeLettre(jourIso(b.ajouteLe)) })),
+    };
+  });
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -89,7 +95,7 @@ export default async function PageMesDossiers() {
  * justification de la ligne, qui revient au comptable « corrigée ».
  */
 function verificationAffichee(v: VerificationDuDossier | undefined, tickets: TicketDeLaLigne[], enAttente: FactureARapprocher[]): DossierAffiche["verification"] {
-  if (!v || !v.envoye) return { texte: null, rejets: [] };
+  if (!v || !v.suivie) return { texte: null, rejets: [] };
   const rejets = v.rejets.map(({ ligne: l, note }): ARegarder => {
     const choix = checkUp([{ id: l.id, jour: l.jour, montant: l.montant }], tickets.map((t) => ({ id: t.id, dateAchat: t.dateAchat, totalTtc: t.totalTtc }))).get(l.id);
     const ids = choix?.genre === "relie" ? [choix.ticketId] : choix?.genre === "choix" ? choix.ticketIds : [];

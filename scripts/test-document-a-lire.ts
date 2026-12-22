@@ -139,16 +139,22 @@ async function main() {
 
   await essai("chaque écran qui LIT un document l'ouvre au PDF, et passe par cette porte", () => {
     // L'allure de ses devis, l'assistant à qui il montre un document, et le
-    // ticket de Ma TVA, pris dans Ma TVA ou sous une ligne du relevé.
+    // ticket de Ma TVA, pris dans Ma TVA ou sous une ligne du relevé : depuis
+    // le 21 décembre 2026, les deux passent par la même prise du ticket.
     const ecrans = [
       { quoi: "l'allure de ses devis", ecran: "src/app/reglages/documents/allure/AllureClient.tsx", action: "src/app/reglages/documents/actions.ts" },
       { quoi: "l'assistant", ecran: "src/components/atlas/AssistantSidebar.tsx", action: "src/app/assistant/actions.ts" },
-      { quoi: "le ticket de Ma TVA", ecran: "src/app/termines/tva/AchatsTva.tsx", action: "src/app/termines/tva/actions.ts" },
-      { quoi: "le ticket d'une ligne du relevé", ecran: "src/app/termines/comptable/CarteARegarder.tsx", action: "src/app/termines/tva/actions.ts" },
+      { quoi: "le ticket de Ma TVA et du relevé", ecran: "src/components/atlas/PriseDuTicket.tsx", action: "src/app/termines/tva/actions.ts" },
     ];
     for (const { quoi, ecran, action } of ecrans) {
       assert.match(code(ecran), /accept=\{ACCEPT_PHOTOS_OU_PDF\}/, `${quoi} : le choix ne propose pas le PDF`);
       assert.match(code(action), /preparerDocumentALire\(/, `${quoi} : l'action ne passe pas par la porte des documents`);
+    }
+    // La prise ne vaut que si les deux écrans du ticket la montent, et
+    // envoient ce qu'elle rend à l'action qui lit.
+    for (const ecran of ["src/app/termines/tva/AchatsTva.tsx", "src/app/termines/comptable/CarteARegarder.tsx"]) {
+      assert.match(code(ecran), /usePriseDuTicket\(/, `${ecran} : le ticket ne passe pas par la prise du ticket`);
+      assert.match(code(ecran), /rangerTicketAction\(/, `${ecran} : le ticket n'est pas envoyé à l'action qui lit`);
     }
   });
 

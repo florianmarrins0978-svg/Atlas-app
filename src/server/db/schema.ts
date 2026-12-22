@@ -3136,8 +3136,42 @@ export const reglementsRetires = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     retireLe: timestamp("retire_le", { withTimezone: true }).notNull().defaultNow(),
     retirePar: uuid("retire_par"),
+    /** Le virement dont la ligne l'apportait (migration 0252) : « Remettre » le lui rend. */
+    virementId: uuid("virement_id"),
   },
   (t) => [index("reglements_retires_facture_idx").on(t.entrepriseId, t.factureId)]
+);
+
+/**
+ * L'annulation, au dossier suivant, d'un règlement retiré après l'arrêt du
+ * dossier qui l'a rangé (migration 0252, sa décision du 15 décembre 2026).
+ * Écrite au geste, jamais réécrite : ce qu'un dossier arrêté a reçu ne se lit
+ * plus ailleurs. `src/lib/ecritures-correctives.ts` dit ce qu'elle écrit.
+ */
+export const ecrituresCorrectives = pgTable(
+  "ecritures_correctives",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    reglementId: uuid("reglement_id").notNull(),
+    factureId: uuid("facture_id").notNull(),
+    factureNumero: text("facture_numero").notNull(),
+    client: text("client").notNull(),
+    moyen: text("moyen", { enum: ["virement", "cheque", "especes", "carte", "avance_immediate", "autre"] }),
+    numero: text("numero"),
+    compte: text("compte", { enum: ["banque", "chequesAEncaisser", "cartesAEncaisser", "caisse", "aClasser"] }).notNull(),
+    reprise: text("reprise", { enum: ["banque", "chequesAEncaisser", "cartesAEncaisser", "caisse", "aClasser"] }),
+    montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
+    tva: numeric("tva", { precision: 12, scale: 2 }).notNull(),
+    // Le jour du patron, pris par la base au même instant que `saisieLe`.
+    jour: date("jour").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
+    saisieLe: timestamp("saisie_le", { withTimezone: true }).notNull().defaultNow(),
+    jourDOrigine: date("jour_d_origine").notNull(),
+    saisieDOrigine: timestamp("saisie_d_origine", { withTimezone: true }).notNull(),
+    virementId: uuid("virement_id"),
+    faitePar: uuid("faite_par"),
+  },
+  (t) => [index("ecritures_correctives_saisie_idx").on(t.entrepriseId, t.saisieLe)]
 );
 
 /**
@@ -3662,6 +3696,22 @@ export const achatsTva = pgTable("achats_tva", {
    *  par le serveur (`achatAutoliquide`). */
   autoliquidation: boolean("autoliquidation").notNull().default(false),
   tvaAutoliquidee: numeric("tva_autoliquidee", { precision: 12, scale: 2 }),
+  /** Comment il l'a payé, « Payé par » sur la feuille (migration 0250, son
+   *  choix du 21 décembre 2026). `null` : non dit, un achat d'avant ou pris
+   *  depuis une ligne de banque, que la ligne paie. */
+  moyenPaiement: text("moyen_paiement", { enum: ["cheque", "virement", "especes", "carte"] }),
+  /**
+   * La catégorie du comptable qu'il a choisie pour le ticket entré seul
+   * (migration 0247, son choix du 21 décembre 2026). Vide, il prend celle que
+   * sa nature dit (`categorieProposee`). Relue par `estCleCompta`.
+   */
+  categorieComptable: text("categorie_comptable"),
+  /**
+   * La facture déposée sur la fiche d'un fournisseur qui a fait naître cet
+   * achat (migration 0248, son choix du 21 décembre 2026). La ligne de banque
+   * qui la paie se relie à l'achat, jamais à elle (`joindreFactureRecue`).
+   */
+  factureRecueId: uuid("facture_recue_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -4797,7 +4847,8 @@ export const devisRecus = pgTable("devis_recus", {
   genre: text("genre", { enum: ["devis", "facture"] }).notNull().default("devis"),
   totalHt: numeric("total_ht", { precision: 12, scale: 2 }),
   totalTtc: numeric("total_ttc", { precision: 12, scale: 2 }),
-  recuLe: date("recu_le").notNull().defaultNow(),
+  /** Migration 0249 : le jour du patron, pas celui de l'horloge de la base. */
+  recuLe: date("recu_le").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -4813,7 +4864,8 @@ export const prixAchat = pgTable("prix_achat", {
   reference: text("reference"),
   unite: text("unite").notNull(),
   prixHt: numeric("prix_ht", { precision: 12, scale: 2 }).notNull(),
-  releveLe: date("releve_le").notNull().defaultNow(),
+  /** Migration 0249 : le jour du patron, pas celui de l'horloge de la base. */
+  releveLe: date("releve_le").notNull().default(sql`((now() AT TIME ZONE 'Europe/Paris')::date)`),
   source: text("source").notNull(),
   devisRecuId: uuid("devis_recu_id"),
   /** Migration 0139 : le prix qu'une facture a remplacé, montré barré. */
@@ -5212,6 +5264,8 @@ export const dossiersComptables = pgTable("dossiers_comptables", {
   gardeJusquAu: date("garde_jusqu_au").notNull(),
   arretePar: uuid("arrete_par").references(() => users.id),
   arreteLe: timestamp("arrete_le", { withTimezone: true }).notNull().defaultNow(),
+  /** Rangé en écrivant chaque achat par sa pièce (migration 0245) ; `null` : sous la règle d'avant, où un ticket n'entrait que par sa ligne de banque. */
+  achatsParLaPiece: boolean("achats_par_la_piece"),
 });
 
 /** Le bilan rendu par le comptable, rangé avec son dossier. */
@@ -5243,14 +5297,19 @@ export const envoisComptable = pgTable("envois_comptable", {
   expireLe: timestamp("expire_le", { withTimezone: true }).notNull(),
 });
 
-/** Valider ou rejeter, ligne par ligne, posé par le comptable (migration 0145). */
+/**
+ * Valider ou rejeter, ligne par ligne, posé par le comptable (migration 0145).
+ * Il vise une ligne de banque ou un ticket entré seul au dossier, l'un ou
+ * l'autre et jamais les deux (migration 0246).
+ */
 export const verdictsComptable = pgTable("verdicts_comptable", {
   id: uuid("id").primaryKey().defaultRandom(),
   entrepriseId: uuid("entreprise_id")
     .notNull()
     .references(() => entreprises.id, { onDelete: "cascade" }),
   dossierId: uuid("dossier_id").notNull(),
-  mouvementId: uuid("mouvement_id").notNull(),
+  mouvementId: uuid("mouvement_id"),
+  achatId: uuid("achat_id"),
   verdict: text("verdict", { enum: ["valide", "rejete"] }).notNull(),
   note: text("note"),
   avaitValide: boolean("avait_valide").notNull().default(false),
@@ -5471,6 +5530,9 @@ export const accesComptables = pgTable(
     inviteLe: timestamp("invite_le", { withTimezone: true }).notNull().defaultNow(),
     retireLe: timestamp("retire_le", { withTimezone: true }),
     retirePar: uuid("retire_par").references(() => users.id, { onDelete: "set null" }),
+    /** Son dernier passage chez ce client, et la fin de la séance d'avant (migration 0251, `passage-du-comptable.ts`). */
+    dernierPassage: timestamp("dernier_passage", { withTimezone: true }),
+    passagePrecedent: timestamp("passage_precedent", { withTimezone: true }),
   },
   (t) => [unique("acces_comptables_id_entreprise_uk").on(t.id, t.entrepriseId)]
 );

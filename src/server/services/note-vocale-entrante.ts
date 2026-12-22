@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { enregistrerNoteVocale, noteDejaRecue } from "@/server/repositories/notes-vocales";
 import { enregistrerObjet } from "@/server/storage";
@@ -68,7 +69,7 @@ export type ResultatNoteVocale =
  * cette version n'en envoie aucun, et sa note doit passer comme hier.
  */
 function lireEnvoiId(brut: FormDataEntryValue | null): string | undefined {
-  return typeof brut === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(brut) ? brut.toLowerCase() : undefined;
+  return typeof brut === "string" && estUnIdentifiant(brut) ? brut.toLowerCase() : undefined;
 }
 
 // `extensionPour(mimeType)` vivait ici. Elle est morte le 26 août 2026 avec le

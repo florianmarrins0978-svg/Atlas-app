@@ -3,6 +3,7 @@ import { nomDuFichierDeLaPiece } from "./documents-du-client";
 import { cheminAutorise, type Role } from "./acces-roles";
 import { rapportDansLAppli } from "./rapport-dans-l-appli";
 import { jourDeLettre } from "./jour";
+import { cheminLibre } from "./rangement-sauvegarde";
 
 /**
  * TOUT TÉLÉCHARGER D'UN CLIENT : ce qui entre dans le fichier, et où.
@@ -64,13 +65,7 @@ export function piecesOuvertes(role: Role, pieces: readonly PieceDuDossier[]): P
 export function cheminsDuDossier(pieces: readonly PieceDuDossier[]): string[] {
   const pris = new Set<string>();
   return pieces.map(({ registre, piece }) => {
-    const dossier = DOSSIER_DU_REGISTRE[registre];
-    const nom = nomDuFichierDeLaPiece(piece);
-    const base = nom.replace(/\.pdf$/, "");
-    let chemin = `${dossier}/${nom}`;
-    for (let n = 2; pris.has(chemin.toLowerCase()); n++) chemin = `${dossier}/${base} (${n}).pdf`;
-    pris.add(chemin.toLowerCase());
-    return chemin;
+    return cheminLibre(pris, DOSSIER_DU_REGISTRE[registre], nomDuFichierDeLaPiece(piece).replace(/\.pdf$/, ""), ".pdf");
   });
 }
 

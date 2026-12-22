@@ -1,5 +1,6 @@
 "use server";
 
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { declarerLEcriture } from "@/server/declarer-l-ecriture";
 import {
   exigerChantierDansSaPortee,
@@ -71,7 +72,7 @@ export async function marquerAccordVuAction(envoiId: string) {
 export async function marquerAttestationVueAction(attestationId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/termines/comptable", "marquer une attestation comme vue");
-  if (!/^[0-9a-f-]{36}$/i.test(attestationId)) return;
+  if (!estUnIdentifiant(attestationId)) return;
   await marquerAttestationVue(ctx, attestationId);
   declarerLEcriture();
 }
@@ -83,7 +84,7 @@ export async function marquerAttestationVueAction(attestationId: string) {
 export async function marquerRetourVuAction(retourId: string) {
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/termines/comptable", "marquer une correction demandée comme vue");
-  if (!/^[0-9a-f-]{36}$/i.test(retourId)) return;
+  if (!estUnIdentifiant(retourId)) return;
   await marquerRetourVu(ctx, retourId);
   declarerLEcriture();
 }

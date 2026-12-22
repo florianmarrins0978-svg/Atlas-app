@@ -92,6 +92,7 @@ import {
   logosDocuments,
   accesComptables,
   journalComptable,
+  ecrituresCorrectives,
   mouvementsBancaires,
   dossiersComptables,
   bilansComptables,
@@ -284,6 +285,7 @@ export async function exporterEntreprise(
       sesLogos,
       sesAccesComptables,
       sonJournalComptable,
+      sesAnnulations,
     ] = await Promise.all([
       tx.select().from(entreprises).where(eq(entreprises.id, e)),
       tx.select().from(entrepriseCompteurs).where(eq(entrepriseCompteurs.entrepriseId, e)),
@@ -587,6 +589,9 @@ export async function exporterEntreprise(
       // trace aussi lui appartient.
       tx.select().from(accesComptables).where(eq(accesComptables.entrepriseId, e)),
       tx.select().from(journalComptable).where(eq(journalComptable.entrepriseId, e)),
+      // Les règlements retirés après l'arrêt de leur dossier (0252) : sans
+      // elles, le dossier suivant restauré ne dirait plus pourquoi il annule.
+      tx.select().from(ecrituresCorrectives).where(eq(ecrituresCorrectives.entrepriseId, e)),
     ]);
 
     // Ordre volontaire : parents avant enfants. Une reprise qui rejouerait ce
@@ -729,6 +734,8 @@ export async function exporterEntreprise(
       // Parent avant enfants : l'accès, puis ce qu'il a ouvert.
       acces_comptables: sesAccesComptables,
       journal_comptable: sonJournalComptable,
+      // Après les factures, qu'elles désignent.
+      ecritures_correctives: sesAnnulations,
     };
 
     const compte: Record<string, number> = {};
@@ -793,7 +800,10 @@ export async function exporterEntreprise(
      * tables. Il ne manquait que de les parcourir. C'est ce qui a fait juger la
      * correction sûre plutôt que disproportionnée.
      */
-    for (const a of lesAchatsTva) ajouter(a.photoCle, "ticket-tva", null, a.fournisseur, jourDe(a.dateAchat));
+    // La facture d'un fournisseur entrée aux achats (migration 0248) se range
+    // parmi les factures reçues : ce qu'il ouvre s'appelle comme Ma TVA le dit
+    // (`motDuTicket`), jamais « Ticket ».
+    for (const a of lesAchatsTva) ajouter(a.photoCle, a.factureRecueId ? "facture-recue" : "ticket-tva", null, a.fournisseur, jourDe(a.dateAchat));
     for (const ent of entreprise) ajouter(ent.logoStorageKey, "logo");
     // L'image propre du fond de page, rangée avec ses logos : c'est sa sœur.
     for (const ent of entreprise) ajouter(ent.fondStorageKey, "logo");

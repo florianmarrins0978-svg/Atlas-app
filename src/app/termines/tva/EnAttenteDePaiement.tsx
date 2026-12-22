@@ -296,7 +296,7 @@ export default function EnAttenteDePaiement({
                   fermée, il reste ici, avant « J'ai reçu le paiement ». Un
                   seul choix pour les deux boutons. */}
               {ouverte !== f.id && (
-                <PayePar moyen={moyenDe(f.id)} choisir={(m) => setMoyens((t) => ({ ...t, [f.id]: m }))} />
+                <PayeParDeroulant moyen={moyenDe(f.id)} choisir={(m) => setMoyens((t) => ({ ...t, [f.id]: m }))} />
               )}
               {/* « J'ai reçu le paiement » solde d'un appui : l'avertissement
                   vient dès que les espèces sont choisies, avant l'appui. */}
@@ -529,7 +529,7 @@ function SaisieDuReglement({
   return (
     // Un filet la sépare des deux boutons du dessus, comme sur sa planche.
     <div className="mt-3 flex flex-col gap-2 pt-3" style={{ boxShadow: `inset 0 1px 0 ${colors.line}` }}>
-      <PayePar moyen={moyen} choisir={choisirMoyen} />
+      <PayeParDeroulant moyen={moyen} choisir={choisirMoyen} />
       <div className="flex items-end gap-2">
         <label className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span
@@ -699,7 +699,7 @@ function euros(montant: string): string {
  * ligne de plus dans chaque facture, et la saisie d'une partie s'allongeait
  * d'autant.
  */
-function PayePar({ moyen, choisir }: { moyen: MoyenPropose; choisir: (m: MoyenPropose) => void }) {
+function PayeParDeroulant({ moyen, choisir }: { moyen: MoyenPropose; choisir: (m: MoyenPropose) => void }) {
   return (
     <label className="mt-3.5 grid grid-cols-[auto_1fr] items-center gap-3" data-atlas="paye-par">
       <span className="text-[14.5px] font-semibold" style={{ color: colors.inkSoft }}>

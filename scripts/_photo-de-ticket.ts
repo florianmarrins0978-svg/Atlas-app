@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import sharp from "sharp";
 
 /**
@@ -64,4 +66,21 @@ export async function photoDeTicket({ carte = false, flou = 0 }: { carte?: boole
   let image = sharp(data, { raw: { width: W, height: H, channels: 3 } });
   if (flou) image = image.blur(flou);
   return image.jpeg({ quality: 90 }).toBuffer();
+}
+
+/**
+ * Ce que filme la fausse caméra de Chromium : la photo du ticket, cadrée en
+ * portrait 1080 × 1920 autour de lui, comme un téléphone tenu au dessus. Rendu :
+ * le chemin du fichier écrit dans `dossier`, à passer à `optionsDeLaFausseCamera`.
+ */
+export async function filmDuTicket(dossier: string, nom: string, flou = 0): Promise<string> {
+  const image = await sharp(await photoDeTicket({ flou })).extract({ left: 360, top: 240, width: 1080, height: 1920 }).jpeg({ quality: 92 }).toBuffer();
+  const chemin = join(dossier, `${nom}.mjpeg`);
+  writeFileSync(chemin, image);
+  return chemin;
+}
+
+/** Les options d'un Chromium dont la caméra, acceptée sans question, filme `fichier` sans fin. */
+export function optionsDeLaFausseCamera(fichier: string): string[] {
+  return ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-video-capture=${fichier}`];
 }

@@ -160,7 +160,7 @@ function getPool(): Pool {
     }
     pool = new Pool({ connectionString: url });
     // La relecture d'une fiche lance ses cinq lectures ensemble sur une même
-    // connexion : la file de l'application les y passe une à une (§747).
+    // connexion : la file de l'application les y passe une à une (§755).
     pool.on("connect", uneRequeteALaFois);
   }
   return pool;

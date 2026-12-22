@@ -11,7 +11,9 @@ import { COINS_DU_TICKET, HAUTEUR_PHOTO, HAUTEUR_TICKET, LARGEUR_PHOTO, LARGEUR_
 /**
  * LA PRISE D'UN TICKET : ses choix du 29 novembre 2026 sur sa planche
  * (`appli/soignee/ticket-coins-au-doigt.html`), « oui pour les coins, oui pour
- * floue ». Joué depuis Ma TVA, comme il le fait :
+ * floue », et ceux du 21 décembre sur celle du scan automatique. Joué depuis Ma
+ * TVA, comme il le fait : « Scanner un ticket », puis « Photo ou fichier », le
+ * menu du téléphone (le scan automatique a sa suite, `test-scan-automatique-e2e.ts`) :
  *
  *   1. le téléphone doute (une carte de visite touche le ticket) : la feuille
  *      des coins s'ouvre, on les pose au doigt, on garde le ticket, et la
@@ -20,7 +22,9 @@ import { COINS_DU_TICKET, HAUTEUR_PHOTO, HAUTEUR_TICKET, LARGEUR_PHOTO, LARGEUR_
  *      papiers ;
  *   2. une photo floue s'arrête à la prise de vue, et « Reprendre la photo »
  *      rouvre l'appareil ;
- *   3. sûr de lui, le téléphone ne demande rien ;
+ *   3. sûr de lui, le téléphone montre « Le ticket gardé », le ticket seul,
+ *      sans les coins : il valide et la feuille de l'achat vient (sa réponse
+ *      du 21 décembre 2026) ;
  *   4. une facture reçue en PDF (sa demande du 8 décembre 2026) part telle
  *      quelle, sans feuille des coins, et l'achat la garde en « .pdf ».
  *
@@ -69,12 +73,19 @@ async function main() {
   const browser = await lancerNavigateur();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await seConnecter(context);
-  const entree = () => page.locator('input[type="file"]').first();
   const ouvrirMaTva = () => page.goto(`${BASE}/termines/tva`, { waitUntil: "networkidle" });
+  /** Par la porte : « Scanner un ticket », « Photo ou fichier », et le fichier choisi dans le menu du téléphone. */
+  async function choisir(fichier: { name: string; mimeType: string; buffer: Buffer }) {
+    await page.locator('[data-atlas="gestes-deductible"] button').first().click();
+    await page.locator('[data-atlas="feuille-choix-du-scan"]').waitFor();
+    assert.equal(await page.locator('[data-atlas="scan-automatique"]').count(), 1, "le scan automatique n'est pas proposé");
+    const [menu] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), page.click('[data-atlas="photo-ou-fichier"]')]);
+    await menu.setFiles(fichier);
+  }
 
   await test("le téléphone doute : les coins se posent au doigt, et la feuille de l'achat s'ouvre ensuite", async () => {
     await ouvrirMaTva();
-    await entree().setInputFiles({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket({ carte: true }) });
+    await choisir({ name: "ticket.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket({ carte: true }) });
     const feuille = page.locator('[data-atlas="feuille-coins-du-ticket"]');
     await feuille.waitFor({ timeout: 60_000 });
     // Chaque coin à sa place, glissé au doigt depuis là où le téléphone l'a mis.
@@ -120,7 +131,7 @@ async function main() {
 
   await test("une photo floue s'arrête à la prise de vue, et « Reprendre la photo » rouvre l'appareil", async () => {
     await ouvrirMaTva();
-    await entree().setInputFiles({ name: "flou.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket({ flou: 8 }) });
+    await choisir({ name: "flou.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket({ flou: 8 }) });
     const feuille = page.locator('[data-atlas="feuille-photo-floue"]');
     await feuille.waitFor({ timeout: 60_000 });
     assert.match(await feuille.innerText(), /Photo floue/);
@@ -129,12 +140,19 @@ async function main() {
     assert.equal(await feuille.count(), 0, "la feuille de la photo floue est restée ouverte");
   });
 
-  await test("sûr de lui, le téléphone ne demande rien : la feuille de l'achat vient directement", async () => {
+  await test("sûr de lui, le téléphone montre le ticket gardé, le ticket seul : il valide et la feuille de l'achat vient", async () => {
     await ouvrirMaTva();
-    await entree().setInputFiles({ name: "net.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
-    await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
+    await choisir({ name: "net.jpg", mimeType: "image/jpeg", buffer: await photoDeTicket() });
+    const garde = page.locator('[data-atlas="feuille-ticket-garde"]');
+    await garde.waitFor({ timeout: 60_000 });
     assert.equal(await page.locator('[data-atlas="feuille-coins-du-ticket"]').count(), 0, "la feuille des coins s'est ouverte sur une photo nette");
     assert.equal(await page.locator('[data-atlas="feuille-photo-floue"]').count(), 0);
+    assert.equal(await page.locator('[data-atlas="ajouter-aux-achats"]').count(), 0, "la feuille de l'achat s'est ouverte sans qu'il valide");
+    // Le ticket montré est celui que le téléphone a trouvé, pas un cadre à reprendre au doigt.
+    const apercu = await garde.locator("canvas").evaluate((c: HTMLCanvasElement) => c.height / c.width);
+    assert.ok(Math.abs(apercu - HAUTEUR_TICKET / LARGEUR_TICKET) < 0.15, `rapport ${apercu.toFixed(2)} : ce n'est pas le ticket seul`);
+    await page.click('[data-atlas="continuer-le-ticket"]');
+    await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
   });
 
   await test("une facture en PDF, tirée de « Fichiers », part telle quelle, et l'achat la garde", async () => {
@@ -143,7 +161,7 @@ async function main() {
     const facture = Buffer.from(await doc.save());
     await ouvrirMaTva();
     // Sans type : c'est ainsi qu'arrive parfois un fichier tiré de « Fichiers ».
-    await entree().setInputFiles({ name: "Facture Point P.pdf", mimeType: "", buffer: facture });
+    await choisir({ name: "Facture Point P.pdf", mimeType: "", buffer: facture });
     await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
     assert.equal(await page.locator('[data-atlas="feuille-coins-du-ticket"]').count(), 0, "la feuille des coins s'est ouverte sur un PDF");
     const feuille = page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..");

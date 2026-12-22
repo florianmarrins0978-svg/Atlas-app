@@ -80,6 +80,9 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
   "src/app/comptable/[jeton]/actions.ts": {
     signerAttestationAction: "La feuille joue sa confirmation, puis le dossier se relit quand elle s'achève (`signee`, Verification.tsx) : relu avant, il la couperait.",
   },
+  "src/app/comptable/clients/[acces]/[dossier]/verifier/actions.ts": {
+    signerAttestationAuCabinetAction: "La même feuille que par le lien (`signerAttestationAction`) : elle joue sa confirmation, puis le dossier se relit quand elle s'achève.",
+  },
   "src/app/comptable/connexion/actions.ts": {
     recevoirUnCodeComptableAction: CODE,
     entrerComptableAction: COOKIE,
@@ -195,7 +198,9 @@ const SANS_DECLARATION: Record<string, Record<string, string>> = {
   },
   "src/app/termines/tva/actions.ts": {
     contexteAutoliquidationAction: LIT,
+    achatACorrigerAction: "Elle lit le ticket que la feuille rouvre, et n'écrit rien : c'est corrigerAchatAction qui écrit.",
     rangerTicketAction: "Elle range la photo du ticket et rend sa lecture : c'est ajouterAchatAction qui écrit l'achat.",
+    rangerPhotoSeuleAction: "Elle range la photo d'un ticket déjà saisi : c'est joindrePhotoAchatAction qui la joint à l'achat.",
   },
   "src/app/verifier-email/actions.ts": {
     verifierLeCodeAction: "Elle ouvre la suite du parcours d'entrée : l'écran qui la porte part aussitôt vers les conditions, et relu pendant le geste il y partirait deux fois.",

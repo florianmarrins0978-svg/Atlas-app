@@ -109,7 +109,7 @@ async function main() {
 
   await test("un dossier inachevé ne se signe pas", async () => {
     assert.ok((await poserVerdictParJeton(jeton, id("GASOIL"), "valide", null, MAINTENANT)).ok);
-    const r = await signerLAttestation(jeton, saisie("conforme"), SIGNATURE, MAINTENANT);
+    const r = await signerLAttestation({ par: "lien", jeton }, saisie("conforme"), SIGNATURE, MAINTENANT);
     assert.deepEqual(r, { ok: false, raison: "Il reste des lignes à vérifier." });
     assert.equal(await attestationParJeton(jeton, MAINTENANT), null);
   });
@@ -117,7 +117,7 @@ async function main() {
   let attestationId = "";
   await test("le dossier vérifié se signe : comptes faits au serveur, PDF rangé, avis au patron", async () => {
     assert.ok((await poserVerdictParJeton(jeton, id("POSTE"), "rejete", "Pas de pièce.", MAINTENANT)).ok);
-    const r = await signerLAttestation(jeton, saisie("reserves"), SIGNATURE, MAINTENANT);
+    const r = await signerLAttestation({ par: "lien", jeton }, saisie("reserves"), SIGNATURE, MAINTENANT);
     assert.ok(r.ok, r.ok ? "" : r.raison);
     attestationId = r.attestation.id;
     assert.equal(r.attestation.conclusion, "reserves");
@@ -172,9 +172,9 @@ async function main() {
   });
 
   await test("une signature illisible ou un jeton expiré ne signent rien", async () => {
-    const r1 = await signerLAttestation(jeton, saisie("conforme"), new Uint8Array([1, 2, 3]), MAINTENANT);
+    const r1 = await signerLAttestation({ par: "lien", jeton }, saisie("conforme"), new Uint8Array([1, 2, 3]), MAINTENANT);
     assert.deepEqual(r1, { ok: false, raison: "La signature n'est pas lisible. Signez à nouveau." });
-    const r2 = await signerLAttestation(jeton, saisie("conforme"), SIGNATURE, EXPIRE);
+    const r2 = await signerLAttestation({ par: "lien", jeton }, saisie("conforme"), SIGNATURE, EXPIRE);
     assert.equal(r2.ok, false);
   });
 

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { Outil } from "./types";
-import { lignesDuReleve, premierJourDuReleve } from "../../repositories/pour-mon-comptable";
+import { premierJourDuReleve, releveDesJours } from "../../repositories/pour-mon-comptable";
 import { debutCouvert, libellePeriode, totalSigne, totauxDuReleve } from "@/lib/pour-mon-comptable";
+import { reglementEnLigne } from "@/lib/dossier-du-comptable";
 import { jourDeLettre, jourIso } from "@/lib/jour";
 
 const JOUR = z
@@ -19,8 +20,9 @@ const JOUR = z
  * détail mois par mois.
  *
  * **Les mêmes lignes et les mêmes règles que l'écran du comptable**
- * (`lignesDuReleve`, `totauxDuReleve`, `totalSigne`) : l'assistant ne peut pas
- * dire un autre chiffre que celui que l'écran montre.
+ * (`releveDesJours`, `totauxDuReleve`, `totalSigne`) : l'assistant ne peut pas
+ * dire un autre chiffre que celui que l'écran montre. Sans banque, ce sont ses
+ * tickets et ses règlements notés (sa règle du 20 décembre 2026).
  *
  * **Avant le premier jour donné par la banque, rien n'est connu** : la période
  * commence alors à ce jour-là, et la réponse le dit (`debutCouvert`). Lire une
@@ -32,7 +34,8 @@ const JOUR = z
 export const lireReleve: Outil = {
   nom: "LireReleve",
   description:
-    "Lit le relevé de la banque reliée : ce qui est entré, ce qui est sorti et ce qui reste, sur une période (du, au, compris), " +
+    "Lit le relevé : ce qui est entré, ce qui est sorti et ce qui reste, sur une période (du, au, compris), " +
+    "les lignes de la banque reliée, les tickets qu'aucune ne paie et les règlements notés qu'aucune n'apporte ; " +
     "puis le détail mois par mois. Sans dates : depuis le 1ᵉʳ janvier de l'année en cours jusqu'à aujourd'hui. " +
     "À utiliser pour « mes entrées et sorties de l'année », « combien j'ai dépensé en octobre », « ce qui est rentré depuis septembre ». " +
     "Si « partielle » est rempli, le dire : la banque n'a pas donné ses lignes plus tôt.",
@@ -43,15 +46,16 @@ export const lireReleve: Outil = {
     if (demande > fin) return { trouve: false, raison: "La période commence après sa fin." };
 
     const premier = await premierJourDuReleve(ctx);
-    if (!premier) {
-      return { trouve: false, raison: "Aucune ligne de banque : la banque n'est pas reliée, ou ne l'a pas encore été lue." };
-    }
     const debut = debutCouvert(demande, premier);
-    if (debut > fin) {
+    if (premier && debut > fin) {
       return { trouve: false, raison: `La banque n'a donné ses lignes qu'à partir du ${jourDeLettre(premier)}.` };
     }
 
-    const lignes = await lignesDuReleve(ctx, debut, fin);
+    const releve = await releveDesJours(ctx, debut, fin);
+    const lignes = [...releve.lignes, ...releve.reglements.map(reglementEnLigne)];
+    if (!premier && lignes.length === 0) {
+      return { trouve: false, raison: "Aucune ligne de banque, et aucun ticket ni règlement noté sur cette période." };
+    }
     const total = totauxDuReleve(lignes);
     const reste = total.entrees - total.sorties;
     const mois = [...new Set(lignes.map((l) => l.jour.slice(0, 7)))].sort();

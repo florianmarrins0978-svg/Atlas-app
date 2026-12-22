@@ -1,0 +1,18 @@
+-- UN ACHAT ENTRE AU DOSSIER PAR SA PIÈCE — sa règle du 20 décembre 2026,
+-- « même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se
+-- remplir manuellement » (`docs/dossier-sans-banque.md`).
+--
+-- Jusqu'ici, un ticket n'entrait au dossier que par la ligne de banque qu'il
+-- justifie. Désormais, il entre par lui-même, à sa date, et la banque ne fait
+-- que le payer. Les dossiers déjà rangés ne changent pas (0144) : il faut donc
+-- savoir sous quelle règle chacun l'a été, pour que rien ne s'écrive deux fois
+-- ni ne se perde au passage (`src/lib/achats-par-la-piece.ts`).
+--
+--   NULL : rangé sous la règle d'avant (tout dossier existant, et tout
+--          dossier qu'un code d'avant rangerait encore pendant un déploiement :
+--          il ne connaît pas la colonne, et c'est vrai de lui) ;
+--   true : rangé par un code qui écrit les achats par leur pièce.
+--
+-- **EXPAND SEUL** : une colonne nullable, aucun UPDATE, donc aucune question de
+-- RLS (`dossiers_comptables` est sous FORCE RLS).
+ALTER TABLE "dossiers_comptables" ADD COLUMN IF NOT EXISTS "achats_par_la_piece" boolean;

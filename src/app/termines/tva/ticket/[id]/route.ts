@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
@@ -21,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const ctx = await getCurrentCtx();
   const refus = await exigerOuverture(ctx);
   if (refus) return refus;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  if (!estUnIdentifiant(id)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const cle = await photoDuTicket(ctx, id);
   if (!cle) return NextResponse.json({ error: "Introuvable" }, { status: 404 });

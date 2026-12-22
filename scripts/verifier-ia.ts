@@ -1,4 +1,7 @@
-import { execFileSync } from "node:child_process";
+// Ses clés d'abord, avant tout module de l'application : sans elles, cette
+// commande répondrait « mode déterministe » à quelqu'un dont les clés
+// fonctionnent, et un diagnostic qui se trompe est pire que pas de diagnostic.
+import "./_cles-de-l-espace-posees";
 import { decrireEtatIA, aFaireIA, type EtatFournisseur } from "../src/lib/etat-ia";
 import { getConfigIA } from "../src/server/ai/config";
 import { getFournisseurLLM } from "../src/server/ai/providers/llm/fabrique";
@@ -24,28 +27,6 @@ import { fournisseurLLMOpenAI } from "../src/server/ai/providers/llm/openai";
  */
 
 const AVEC_RESEAU = process.argv.includes("--reseau");
-
-// Lit le même `.env.local` que l'application au démarrage. Sans cela, cette
-// commande aurait répondu « mode déterministe » à quelqu'un dont les clés
-// fonctionnent — un diagnostic qui se trompe est pire que pas de diagnostic.
-//
-// Passe par `charger-cles.sh`, et pas par `process.loadEnvFile`, pour la même
-// raison que `demarrer.sh` : le modèle de fichier écrit d'avance contient des
-// lignes VIDES, qui écraseraient des clés déjà posées dans l'environnement.
-// Une seule règle de chargement, un seul endroit où elle est éprouvée
-// (`CLAUDE.md` §3).
-try {
-  const script = new URL("../.devcontainer/charger-cles.sh", import.meta.url).pathname;
-  const fichier = new URL("../.env.local", import.meta.url).pathname;
-  const sortie = execFileSync("bash", [script, fichier], { encoding: "utf8" });
-  for (const ligne of sortie.split("\n")) {
-    const separateur = ligne.indexOf("=");
-    if (separateur > 0) process.env[ligne.slice(0, separateur)] = ligne.slice(separateur + 1);
-  }
-} catch {
-  // Fichier absent, ou script injoignable : c'est le cas courant hors espace
-  // d'essai, et ce n'est pas une anomalie.
-}
 
 // L'état vient de `src/lib/etat-ia.ts` — le MÊME que celui affiché à l'écran
 // Réglages. Deux descriptions de la même configuration auraient fini par se

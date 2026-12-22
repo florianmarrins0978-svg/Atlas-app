@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "./identifiant";
 import { taillePourLogo } from "./allure-documents";
 import { enHexa, familleDe, SES_COULEURS } from "./mise-en-forme";
 
@@ -406,12 +407,9 @@ export function lirePlaces(brut: unknown): PlacesDuPapier | null {
   return Object.keys(lues).length ? lues : null;
 }
 
-/** L'identifiant d'une ligne de `logos_documents` : rien d'autre ne sert de clé. */
-const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** Ce que l'écran envoie pour désigner un logo en plus : un identifiant, ou rien. */
 export function estUnIdentifiantDeLogo(id: unknown): id is string {
-  return typeof id === "string" && IDENTIFIANT.test(id);
+  return typeof id === "string" && estUnIdentifiant(id);
 }
 
 /** Une image plus grande que les bornes ne la laissent, ou plus loin du papier. */

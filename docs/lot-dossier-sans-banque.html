@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le dossier comptable se remplit sans banque</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-dossier-comptable-se-remplit-sans-banque">Le dossier comptable se remplit sans banque</h1>
+<p>21 décembre 2026. Ta règle du 20 décembre, ton choix B du 21 et tes quatre réponses du soir, codés. Niveau 3 : pas de batterie, à ta demande ; rien n'est sur <code>main</code>.</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Ce que la correction a supprimé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Un ticket scanné, photographié ou tapé, sans banque</td>
+<td><strong>Entre au dossier de sa date</strong> : FEC (journal des achats), Excel, PDF, et chez ta comptable. Avant, un achat n'entrait que par la ligne de banque que son ticket justifiait : sans banque, aucun</td>
+<td>le chemin unique « ligne de banque, puis son ticket » : la composition lit désormais la lecture du dossier</td>
+<td><code>src/lib/achats-par-la-piece.ts</code>, <code>src/server/dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>« Payé par » (B)</td>
+<td><strong>Codé</strong> : quatre boutons verts deux par deux sous « Total payé » ; chèque, virement, carte au 512, espèces au 530, rien s'il n'est pas dit (la dette au fournisseur reste ouverte)</td>
+<td>rien n'avait à partir : aucun achat ne savait comment il était payé (migration 0250, colonne vide d'abord)</td>
+<td><code>src/app/termines/tva/FeuilleAchat.tsx</code>, <code>drizzle/0250_moyen_d_un_achat.sql</code></td>
+</tr>
+<tr>
+<td>Aucune sélection en noir sur la feuille d'un achat</td>
+<td><strong>Codé</strong> : la nature et le taux d'une autoliquidation prennent le même bouton vert</td>
+<td>les deux styles noirs de la feuille</td>
+<td><code>src/app/termines/tva/FeuilleAchat.tsx</code></td>
+</tr>
+<tr>
+<td>Un achat jamais écrit deux fois</td>
+<td><strong>Tenu</strong> : le ticket s'écrit une fois, dans le dossier de sa date ; une ligne arrivée après solde le fournisseur, ou n'écrit rien si « Payé par » l'a déjà payé</td>
+<td>le second chemin par lequel une ligne écrivait la charge d'un ticket déjà rangé</td>
+<td><code>src/lib/achats-par-la-piece.ts</code></td>
+</tr>
+<tr>
+<td>Les dossiers déjà arrêtés</td>
+<td><strong>Gardent leur règle</strong> (0245 : vide, l'ancienne) ; un ticket qu'ils n'ont pas écrit entre au premier dossier de la nouvelle</td>
+<td></td>
+<td><code>drizzle/0245_achats_par_la_piece.sql</code></td>
+</tr>
+<tr>
+<td>Voir le dossier en temps réel, toi et elle</td>
+<td><strong>Codé</strong> : ton écran sans banque montre le dossier en cours, compte ses pièces (« 3 achats, 2 règlements ») au lieu de « Tout est justifié », et « Voir le dossier » s'ouvre sans l'arrêter. Chez elle, Achats et frais lit les tickets, Ventes ajoute les factures d'avant payées pendant le dossier avec leur jour</td>
+<td>le bloc « Aucune banque reliée » qui remplaçait le dossier en cours</td>
+<td><code>src/app/termines/comptable/DossierEnCours.tsx</code>, <code>src/server/repositories/acces-comptables.ts</code></td>
+</tr>
+<tr>
+<td>La case « Pour mon comptable » de Terminés</td>
+<td><strong>Corrigée, le même défaut que le point</strong> : sans banque, elle disait toujours « Tout est justifié » ; elle dit désormais ce que dit le point de ton écran (« 3 achats, 2 règlements », ou « Aucune banque reliée » s'il n'y a rien), par la même règle</td>
+<td>le calcul à part de la case, qui ne lisait que la banque, la condition écrite dans la page du comptable, et le second compte des lignes à justifier : une seule règle (<code>pointSansBanque</code>), un seul compte (<code>pointDuReleve</code>)</td>
+<td><code>src/lib/pour-mon-comptable.ts</code>, <code>src/server/repositories/pour-mon-comptable.ts</code>, <code>src/app/termines/page.tsx</code></td>
+</tr>
+<tr>
+<td>Tes factures de Ma TVA visibles au relevé (ta plainte)</td>
+<td><strong>Codé</strong> : sans banque, ton relevé (le mois, l'année, l'assistant) se remplit de tes tickets qu'aucune ligne ne paie et de tes règlements qu'aucune ne remet ; avec une banque reliée, ses lignes seules</td>
+<td>les trois lectures qui ne voyaient que la banque, remplacées par une (<code>releveDesJours</code>)</td>
+<td><code>src/server/repositories/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>Elle valide ou rejette un ticket</td>
+<td><strong>Codé</strong> : un verdict vise une ligne ou un ticket, jamais les deux (0246) ; un ticket rejeté se complète et revient « corrigé »</td>
+<td>le recompte à part de « Mes dossiers », qui ne voyait que la banque</td>
+<td><code>src/server/repositories/verification-comptable.ts</code>, <code>drizzle/0246_verdict_sur_un_ticket.sql</code></td>
+</tr>
+<tr>
+<td>Un ticket entré seul porte son nom chez elle</td>
+<td><strong>Corrigé (seconde revue)</strong> : sa vérification, son attestation et ses cartes le nommaient « Paiement non dit », comme tous les tickets non dits ; il s'appelle « Ticket Cedeo », par la même règle partout (<code>titreDeLEntree</code>), et sa carte nomme son fournisseur</td>
+<td>le titre recomposé dans Mes dossiers et les deux pages qui prenaient le libellé tel quel</td>
+<td><code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>Les trois migrations sur une base qui a déjà des achats et des verdicts</td>
+<td><strong>Éprouvées</strong> : 11 cas, deux entreprises sous FORCE RLS. L'épreuve a trouvé que 0246 et 0250 cherchaient leurs contraintes dans toute la base, et en auraient sauté une qu'une autre table du même nom avait déjà ; elles la cherchent sur leur table, comme 0237 et 0238</td>
+<td>rien : la garde est restée, bornée</td>
+<td><code>scripts/test-migration-0245-0246-0250-base-habitee.ts</code></td>
+</tr>
+<tr>
+<td>Un achat en espèces plus gros que la caisse (ta réponse « 1 ok »)</td>
+<td><strong>Corrigé</strong> : il prend à la caisse ce qu'elle tient ce jour-là, le reste est un apport (108 en entreprise individuelle, 4551 en société), écrit en opérations diverses (« Apport personnel, Quincaillerie ») et lettré avec la facture. L'arrêt et « Voir le dossier » ne sont plus refusés pour lui. Un dépôt à la banque plus gros que la caisse reste refusé</td>
+<td><code>jourOuLaCaisseManque</code>, « ou l'achat » dans le refus, et la caisse d'avant comptée comme une somme : une marche de la caisse, refaite dossier par dossier (<code>marcheDeLaCaisse</code>, <code>caisseAvant</code>)</td>
+<td><code>src/lib/dossier-du-comptable.ts</code>, <code>src/lib/fec-import.ts</code>, <code>src/server/dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>Les six sélections noires hors de Ma TVA (ta réponse « 3 non ») ; le 512 (« 4 ok »)</td>
+<td><strong>Gardés</strong> : les six restent ; chèque, virement et carte vont au 512, un autre numéro se pose dans Réglages, Numéros de compte</td>
+<td>rien</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>« Ok fais ça, et ce que j'avais demander d'avoir accès en temps réel au dossier comptable autant elle que moi n'ai toujours pas d'actualité car les facture qui sont rentrer au relever de tva je peux les voir nul par sur le dossier comptable ( ma banque n'ai pas relier ) a part si je le ferme »</blockquote>
+<blockquote>« Même si j'ai pas de banque relier le dossier comptable doit pouvoir ce remplir manuellement »</blockquote>
+<blockquote>« Ah mais un ticket scanné ou rempli, enfin ou pris en photo, même si j'ai pas de banque, il faut qu'il arrive. Il faut qu'il rentre dans la TVA déductible. Ou collecté, je sais plus. Collecté, je crois. »</blockquote>
+<blockquote>« Les boutons, je les trouve pas très jolis. Et je veux pas que quand on clique, ça se sélectionne en noir. »</blockquote>
+<blockquote>« 2 oui tu peux remplacer par ça »</blockquote>
+<blockquote>« B mais je veux les bouton en vert pas les tuiles 2 non, garde le même aspect qui existe déjà »</blockquote>
+<blockquote>« Fait ce qu'il faut faire mais ne joue pas de batterie »</blockquote>
+<blockquote>« 1 ok 2 ok 3 non 4 ok elle changera si besoin tout est modifiable  On corrige ça d'abord pas de batterie »</blockquote>
+<p>Sur « collectée » : un achat porte de la TVA <strong>déductible</strong> (celle que tu récupères) ; la collectée est celle de tes factures. Ma TVA range déjà tes tickets en déductible.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers de code du lot (src, scripts, drizzle)</td>
+<td><code>git diff --name-only origin/main...HEAD -- src scripts drizzle | wc -l</code></td>
+<td>47</td>
+</tr>
+<tr>
+<td>migrations</td>
+<td><code>git diff --name-only origin/main...HEAD -- drizzle/</code></td>
+<td>3 (0245, 0246, 0250)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code> (la ligne « Écrans atteints »)</td>
+<td>87</td>
+</tr>
+<tr>
+<td>modules touchés hors écrans</td>
+<td><code>git diff --name-only origin/main...HEAD -- src | grep -v "\.tsx$|/page\.ts|route\.ts"</code></td>
+<td>20</td>
+</tr>
+<tr>
+<td>suites qui lisent un module touché (hors schéma)</td>
+<td><code>m=$(git diff --name-only origin/main...HEAD -- src | grep -v "\.tsx$|/page\.ts|route\.ts|db/schema" | sed -E "s#^src/##; s#\.ts$##" | paste -sd"|"); grep -lE "src/($m)(\.ts)?\"" scripts/test-*.ts</code></td>
+<td>37 (35 base, 2 navigateur)</td>
+</tr>
+<tr>
+<td>suites navigateur des écrans touchés</td>
+<td><code>ls scripts/test-*-e2e.ts | xargs grep -l "termines/comptable|/comptable/|termines/tva"</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td>lecteurs de la règle des achats</td>
+<td><code>grep -rln 'achats-par-la-piece"' src | grep -v 'src/lib/achats-par-la-piece.ts$'</code></td>
+<td>5 (le fichier lui-même exclu : sans ce filtre, 6)</td>
+</tr>
+<tr>
+<td>lecteurs de la lecture unique du dossier</td>
+<td><code>git grep -n -E '\b(lireLeDossier|lireLesEntreesDuDossier)\(' -- src | grep -v 'function '</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>lecteurs du relevé</td>
+<td><code>git grep -n -E '\b(releveDuDossier|releveDesJours)\(' -- src | grep -v 'function '</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>lecteurs qui ne lisent que la banque</td>
+<td><code>git grep -n -E '\b(lignesDuDossier|lignesDuReleve|lireLesLignesDuDossier|lireLesLignes)\(' -- src | grep -v 'function '</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td>appelants de la composition</td>
+<td><code>git grep -n 'composerLeDossier(' -- src | grep -v 'function composerLeDossier'</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>sélections pleines en noir restantes</td>
+<td><code>git grep -n -E '(background|backgroundColor): [a-zA-Z.]+ \? colors\.ink\b|\? \{ ?backgroundColor: colors\.ink\b' -- src</code></td>
+<td>6 : quatre à l'arrosage (<code>ChoixDuTuyau.tsx:36</code>, <code>FeuillePiece.tsx:132</code>, <code>Nourrice3D.tsx:208</code>, <code>Robinet3D.tsx:133</code>), <code>FeuilleRefus.tsx:129</code>, <code>NumerosDeCompte.tsx:270</code>. La première commande ne voyait que la première forme : 1</td>
+</tr>
+<tr>
+<td>épreuves des migrations du lot sur une base habitée</td>
+<td><code>ls scripts/test-migration-024*-base-habitee.ts</code></td>
+<td>1 (0245, 0246 et 0250)</td>
+</tr>
+<tr>
+<td>suites navigateur qui posent des dossiers de l'ancienne règle</td>
+<td><code>git grep -ln 'INSERT INTO dossiers_comptables' -- scripts</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>fichiers touchés par l'apport</td>
+<td><code>git diff --name-only aef202f8b..HEAD | wc -l</code></td>
+<td>20 : 5 de code (<code>src</code>), 5 suites, 2 sous <code>appli</code> (l'exemple de l'aperçu, les questions à ta comptable), 8 de mémoire (avec les deux pages)</td>
+</tr>
+<tr>
+<td>appels de la marche de la caisse</td>
+<td><code>git grep -n "marcheDeLaCaisse(" -- src | grep -v "export function"</code></td>
+<td>3 : la caisse d'avant (deux, <code>dossier-comptable.ts:181</code> et <code>:184</code>), le dossier (<code>:359</code>)</td>
+</tr>
+<tr>
+<td>lectures de <code>sansLigne</code> (la part d'apport)</td>
+<td><code>git grep -n -E "\bsansLigne\b" -- src | grep -v "sansLigneVide|const sansLigne = |sansLigne\.has|ticketsSeuls(sansLigne"</code></td>
+<td>8 : le type, le FEC (2), l'Excel, le PDF, la composition (3)</td>
+</tr>
+<tr>
+<td>objets des comptes du dossier (le compte de l'apport ajouté)</td>
+<td><code>git grep -n -E 'aClasser: ("|compte\()' -- src scripts appli</code></td>
+<td>7 : la composition, quatre suites, la planche de l'aperçu, et <code>JOURNAL_DU_COMPTE</code>, qui n'en est pas un</td>
+</tr>
+<tr>
+<td>lectures du refus de la caisse</td>
+<td><code>git grep -n "refusDeLaCaisse(" -- src | grep -v "export function"</code></td>
+<td>1 (<code>dossier-comptable.ts:364</code>)</td>
+</tr>
+<tr>
+<td>les tris de la caisse (le même défaut ailleurs)</td>
+<td><code>git grep -n -E 'paiement === "caisse"|=== "especesDeposees"' -- src</code></td>
+<td>5, tous dans la marche ou le FEC</td>
+</tr>
+<tr>
+<td>suites qui lisent un module touché par l'apport</td>
+<td>les suites qui importent <code>dossier-du-comptable</code>, <code>fec-import</code>, <code>excel-du-dossier</code>, <code>ventes-du-dossier</code> ou <code>server/dossier-comptable</code>, plus celles qui importent un des 16 fichiers de <code>src</code> qui les importent (<code>grep -rlE '(dossier-du-comptable|fec-import|excel-du-dossier|ventes-du-dossier|/dossier-comptable)"' src</code>), sans les navigateur</td>
+<td>43</td>
+</tr>
+<tr>
+<td>phrases qui disent encore « la caisse sous zéro refuse »</td>
+<td><code>grep -rln "caisse passerait sous zéro|refuse d'arrêter un dossier dont la caisse" appli docs</code></td>
+<td>3 : la planche des questions à ta comptable, corrigée ; <code>docs/coins-du-ticket-et-fec</code> (md et page), compte rendu daté du 29 novembre, juste pour un dépôt, gardé</td>
+</tr>
+<tr>
+<td>« Tout est justifié » écrit dans le code</td>
+<td><code>git grep -n "Tout est justifié" -- src</code></td>
+<td>7 : la case de Terminés passe désormais par la règle (<code>pour-mon-comptable.ts:425</code>) ; les autres disent un contrôle fait (la banque relue par le Check up, l'attestation signée) ou sont des commentaires</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les dix lecteurs qui ne lisent que la banque, un par un</strong> (lus dans le code) : l'écran Banque des réglages (<code>reglages/banque/page.tsx:280</code>), les dépôts d'espèces de la caisse (<code>dossier-comptable.ts:163</code>), les numéros de pièce des lignes d'avant (<code>:266</code>, les tickets d'avant y sont comptés à part), <code>lignesDuReleve</code> et <code>lignesDuDossier</code> eux-mêmes (<code>pour-mon-comptable.ts:175</code>, <code>:180</code>), la lecture du dossier et du relevé qui les assemble (<code>:374</code>, <code>:417</code>, <code>:446</code>), le check-up qui relie une ligne à un ticket (<code>:778</code>) et la pièce d'une ligne lue par son identifiant (<code>:817</code>). Chacun parle d'une ligne de banque par nature. Le onzième de la première revue, la case de Terminés (<code>termines/page.tsx</code>), lit désormais le relevé (<code>etatDuDossier</code>).</p>
+<h2 id="les-sabotages">Les sabotages</h2>
+<p>Chacun rouge sur le bon test, le fichier rendu ensuite (31, plus deux reprises de S3) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui était faussé</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>S1</td>
+<td>les tickets seuls absents du dossier</td>
+<td><code>dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S2</td>
+<td>les numéros de pièce sans les tickets rangés</td>
+<td><code>dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S3, bis, ter</td>
+<td>la caisse sans les achats d'avant, puis d'avant le premier dossier</td>
+<td><code>dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S4</td>
+<td>un ticket en espèces reliable à une ligne</td>
+<td><code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S5</td>
+<td>un ticket rangé effaçable</td>
+<td><code>achats-tva.ts</code></td>
+</tr>
+<tr>
+<td>S6</td>
+<td>un achat déjà payé repayé par sa ligne</td>
+<td><code>achats-par-la-piece.ts</code></td>
+</tr>
+<tr>
+<td>S7</td>
+<td>l'ancienne règle prise pour la nouvelle</td>
+<td><code>achats-par-la-piece.ts</code></td>
+</tr>
+<tr>
+<td>S8</td>
+<td>le moyen non lu à la saisie</td>
+<td><code>termines/tva/actions.ts</code></td>
+</tr>
+<tr>
+<td>S9</td>
+<td>la ligne d'un dossier d'avant la règle ignorée</td>
+<td><code>achats-par-la-piece.ts</code></td>
+</tr>
+<tr>
+<td>S10</td>
+<td>le repas d'un dossier arrêté complétable</td>
+<td><code>achats-tva.ts</code></td>
+</tr>
+<tr>
+<td>S11</td>
+<td>les dépenses du PDF recomptées</td>
+<td><code>dossier-comptable-pdf.ts</code></td>
+</tr>
+<tr>
+<td>S12</td>
+<td>la ligne corrigée non marquée</td>
+<td><code>achats-tva.ts</code></td>
+</tr>
+<tr>
+<td>S13</td>
+<td>le rejet ne rouvre pas l'achat</td>
+<td><code>achats-tva.ts</code></td>
+</tr>
+<tr>
+<td>S14</td>
+<td>le verdict d'un ticket vise une ligne</td>
+<td><code>verification-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S15</td>
+<td>la vérification ne lit que la banque</td>
+<td><code>verification-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S16</td>
+<td>un ticket rejeté s'efface</td>
+<td><code>achats-tva.ts</code></td>
+</tr>
+<tr>
+<td>S17</td>
+<td>l'achat écrit par sa ligne vu écrit seul</td>
+<td><code>achats-par-la-piece.ts</code></td>
+</tr>
+<tr>
+<td>S18</td>
+<td>la banque reliée ignorée au relevé d'un mois</td>
+<td><code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S19</td>
+<td>les tickets payés par une ligne comptés au relevé</td>
+<td><code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S20</td>
+<td>les règlements remis comptés</td>
+<td><code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S21</td>
+<td>un ticket effacé encore ouvrable</td>
+<td><code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S22</td>
+<td>la banque reliée ignorée au relevé du dossier</td>
+<td><code>pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S23</td>
+<td>« 0 règlement » dit dans le point (vert d'abord ; rouge après le test pur ajouté)</td>
+<td><code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S24</td>
+<td>la case de Terminés sans les règlements</td>
+<td><code>src/server/repositories/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S25</td>
+<td>le point sans banque dit aussi avec une banque</td>
+<td><code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S26</td>
+<td>le titre d'un ticket seul retombe sur son libellé (<code>test-dossier-sans-banque-db</code>)</td>
+<td><code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S27</td>
+<td>la contrepartie d'un ticket seul vide : sa carte ne nomme plus son fournisseur</td>
+<td><code>src/server/repositories/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S28</td>
+<td>le même, sur la règle seule (<code>test-acces-comptable</code>, 23 sur 24)</td>
+<td><code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S29</td>
+<td>« carte » posé d'office sur les achats d'avant (1 échec sur 11)</td>
+<td><code>drizzle/0250_moyen_d_un_achat.sql</code></td>
+</tr>
+<tr>
+<td>S30</td>
+<td><code>mouvement_id</code> resté obligatoire : un verdict sur un ticket n'entre pas (3 échecs)</td>
+<td><code>drizzle/0246_verdict_sur_un_ticket.sql</code></td>
+</tr>
+<tr>
+<td>S31</td>
+<td>la contrainte cherchée dans toute la base : elle n'est pas posée (4 échecs)</td>
+<td><code>drizzle/0246_verdict_sur_un_ticket.sql</code></td>
+</tr>
+<tr>
+<td>S32</td>
+<td>l'apport ignoré au FEC (<code>test-achats-par-la-piece</code> 2 échecs, <code>test-dossier-sans-banque-db</code> 1)</td>
+<td><code>src/lib/fec-import.ts</code></td>
+</tr>
+<tr>
+<td>S33</td>
+<td>un achat pris en entier à la caisse, sans borne (<code>test-dossier-trois-fichiers</code> 1, <code>test-dossier-sans-banque-db</code> 2)</td>
+<td><code>src/lib/dossier-du-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S34</td>
+<td>le même jour, l'achat avant les espèces reçues (<code>test-dossier-trois-fichiers</code> 1)</td>
+<td><code>src/lib/dossier-du-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S35</td>
+<td>la caisse d'avant comptée comme une somme : un achat d'avant le premier dossier la creuse (<code>test-dossier-sans-banque-db</code> 1)</td>
+<td><code>src/server/dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S36</td>
+<td>la part d'apport calculée mais pas donnée au dossier (<code>test-dossier-sans-banque-db</code> 1)</td>
+<td><code>src/server/dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S37</td>
+<td>une seule marche de la caisse sur tout l'historique, dans l'ordre des jours (<code>test-dossier-sans-banque-db</code> 1, le cas de la troisième revue)</td>
+<td><code>src/server/dossier-comptable.ts</code></td>
+</tr>
+<tr>
+<td>S38</td>
+<td>la caisse d'avant sans les achats d'avant le tout premier dossier (<code>test-dossier-sans-banque-db</code> 1)</td>
+<td><code>src/server/dossier-comptable.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>« Payé par » et la colonne du moyen (0250), sans sélection noire</td>
+<td><code>git grep -n -E '(background|backgroundColor): [a-zA-Z.]+ \? colors\.ink\b|\? \{ ?backgroundColor: colors\.ink\b' -- src</code> : 6 hors de Ma TVA, hors de la demande (écartés, à toi)</td>
+<td><code>git grep -n moyenPaiement -- src</code> : 7</td>
+<td><code>test-achats-tva-repo</code> 16 sur 16, <code>test-achat-tva</code> 0 échec, <code>test-achats-autoliquides-db</code> 6 sur 6, <code>test-dossier-sans-banque-db</code> 31 sur 31 ; l'écran Ma TVA : pas vérifié</td>
+</tr>
+<tr>
+<td>L'achat entre par sa pièce, la banque ne fait que payer (0245)</td>
+<td><code>git grep -n 'facturesRecuesLibres' -- src</code> : 7, les factures de fournisseurs n'entrent encore que par une ligne (à toi, sur une planche)</td>
+<td><code>grep -rln 'achats-par-la-piece"' src</code> : 5 ; <code>git grep -n 'composerLeDossier(' -- src</code> : 3</td>
+<td><code>test-achats-par-la-piece</code> 16, <code>test-dossier-comptable-pdf</code> 26, <code>test-dossier-trois-fichiers</code> 30, <code>test-dossier-deux-mois-db</code> 16, <code>test-dossier-simule-db</code> 19, <code>test-fec-au-hasard</code> 0, <code>test-ecritures-declarees</code> 0, <code>test-ticket-en-pdf</code> 0 échec ; l'aperçu et le PDF à l'écran : pas vérifié</td>
+</tr>
+<tr>
+<td>Une seule lecture du dossier</td>
+<td><code>git grep -n -E '\b(lignesDuDossier|lignesDuReleve|lireLesLignesDuDossier|lireLesLignes)\(' -- src | grep -v 'function '</code> : 10, chacun une ligne de banque par nature (liste ci-dessus)</td>
+<td><code>git grep -n -E '\b(lireLeDossier|lireLesEntreesDuDossier)\(' -- src | grep -v 'function '</code> : 5</td>
+<td><code>test-pour-mon-comptable-db</code> 26, <code>test-acces-comptables-db</code> 26, <code>test-verification-comptable-db</code> 13, <code>test-dossiers-comptables-db</code> 23, <code>test-attestation-comptable-db</code> 8, <code>test-retour-comptable-db</code> 7 ; ses écrans à elle : pas vérifié</td>
+</tr>
+<tr>
+<td>Le verdict sur un ticket (0246)</td>
+<td><code>git grep -n -E 'achatId|mouvementId' -- src/server/repositories/verification-comptable.ts src/server/repositories/acces-comptables.ts src/server/repositories/achats-tva.ts</code> : 8, chacun lu</td>
+<td>les mêmes 8 ; la branche <code>claude/charming-cori-10kc7n</code> pose encore ses verdicts sur <code>mouvement_id</code> seul</td>
+<td><code>test-verification-comptable-db</code> 13, <code>test-attestation-comptable-db</code> 8, <code>test-retour-comptable-db</code> 7, <code>test-acces-comptables-db</code> 26, <code>test-dossier-sans-banque-db</code> 32 ; les 6 suites navigateur qui posent des dossiers de l'ancienne règle : pas vérifié</td>
+</tr>
+<tr>
+<td>Le relevé, une source par situation</td>
+<td><code>git grep -n -E '\b(lignesDuDossier|lignesDuReleve|lireLesLignesDuDossier|lireLesLignes)\(' -- src | grep -v 'function '</code> : 10, lus un par un</td>
+<td><code>git grep -n -E '\b(releveDuDossier|releveDesJours)\(' -- src | grep -v 'function '</code> : 4 (ton écran, un mois, l'année, l'assistant)</td>
+<td><code>test-dossier-sans-banque-db</code> 32, <code>test-assistant-releve-db</code> 6, <code>test-pour-mon-comptable</code> 65, <code>test-banque-db</code> 14, <code>test-mouvements-bancaires-db</code> 8 ; les écrans : pas vérifié</td>
+</tr>
+<tr>
+<td>Ton écran et la case de Terminés (le point qui compte, les mois sans état, « Voir le dossier » sans arrêt, la catégorie d'un ticket non modifiable au relevé)</td>
+<td><code>git grep -n "Tout est justifié" -- src</code> : 7, la case de Terminés corrigée (S24, S25)</td>
+<td><code>git grep -n -E '&lt;(DossierEnCours|ArretDuDossier|Releve)\b' -- src/app</code> : 3 qui comptent (le quatrième est un composant homonyme de <code>/essai</code>) ; <code>git grep -n 'etatDuDossier(' -- src</code> : 1</td>
+<td><code>test-pour-mon-comptable</code> 65, <code>test-dossier-sans-banque-db</code> 32 ; les 27 suites navigateur des écrans touchés : pas vérifié ; les écrans : pas vérifiable ICI sans serveur</td>
+</tr>
+<tr>
+<td>Le titre d'une entrée (<code>titreDeLEntree</code>, <code>texteDeLaLigne</code>) et la contrepartie d'un ticket seul (seconde revue)</td>
+<td><code>git grep -n -E 'l\.libelle || \(?l\.contrepartie' -- src</code> : 1, la règle elle-même ; 5 avant (sa vérification, son espace, sa rangée Banque, Mes dossiers, la composition du PDF et du FEC)</td>
+<td><code>git grep -n -E '\b(titreDeLEntree|titreDeLaPiece|texteDeLaLigne)\(' -- src | grep -v 'export function'</code> : 7 ; la contrepartie d'un ticket seul est lue par sa carte (<code>a-regarder.ts:61</code>)</td>
+<td><code>test-acces-comptable</code> 24, <code>test-dossier-sans-banque-db</code> 33, et les suites base de la liste ; ses écrans : pas vérifié</td>
+</tr>
+<tr>
+<td>Les gardes de 0246 et 0250 bornées à leur table</td>
+<td><code>grep -ln "FROM pg_constraint WHERE conname = '[a-z_]<em>')" drizzle/</em>.sql</code> : 13 migrations d'avant non bornées, déjà passées chez toi (une migration passée ne se réécrit pas)</td>
+<td>le migrateur suit chaque fichier par son nom seul (<code>scripts/run-migrations.ts:24</code>) : rien ne se rejoue</td>
+<td><code>test-migration-0245-0246-0250-base-habitee</code> 11 sur 11</td>
+</tr>
+<tr>
+<td>L'aide <code>sansTicket</code> de la suite navigateur du comptable</td>
+<td><code>grep -rln 'carte-comptable|sans ticket|Aucune banque reliée' scripts/</code> : 4, les trois autres sont des suites base jouées</td>
+<td><code>git grep -n 'sansTicket(' -- scripts</code> : 2 appels dans la même suite</td>
+<td><code>test-pour-mon-comptable-e2e</code> : pas vérifié, elle attend la batterie ; <code>npx tsc --noEmit</code> : 0</td>
+</tr>
+<tr>
+<td>L'apport : la marche de la caisse, sa part au FEC (opérations diverses) et à l'Excel (onglet Comptes)</td>
+<td><code>git grep -n -E 'paiement === "caisse"|=== "especesDeposees"' -- src</code> : 5, tous dans la marche ou le FEC ; <code>git grep -n jourOuLaCaisseManque</code> : 0</td>
+<td><code>git grep -n -E "\bsansLigne\b" -- src</code> (filtré, plus haut) : 8 ; <code>git grep -n 'composerLeDossier(' -- src</code> : 3 (l'aperçu, le PDF de l'aperçu, l'arrêt)</td>
+<td>les 43 suites qui lisent un module touché, <strong>43 sur 43 en code 0</strong> (plus bas) ; l'aperçu et l'arrêt à l'écran : pas vérifié (pas de serveur sans ton accord) ; leur composition, la même fonction, jouée par <code>test-dossier-sans-banque-db</code></td>
+</tr>
+<tr>
+<td>La caisse d'avant, refaite dossier par dossier (troisième revue)</td>
+<td><code>git grep -n "arretQuiRange(" -- src/server/dossier-comptable.ts</code> : 2, le même rangement que chaque dossier a fait de ses règlements et de ses dépôts ; ses achats, par la règle des tickets (<code>ticketsSeulsDuDossierRange</code>, que la suite des numéros de pièce lit aussi)</td>
+<td><code>caisseAvant</code> : 1 appelant (<code>composerLeDossier</code>)</td>
+<td><code>test-dossier-sans-banque-db</code> 35 sur 35 ; S37 et S38 rouges</td>
+</tr>
+<tr>
+<td>Le refus de la caisse, qui ne vise plus qu'un dépôt</td>
+<td><code>grep -rln "caisse passerait sous zéro|refuse d'arrêter un dossier dont la caisse" appli docs</code> : 3 (plus haut)</td>
+<td><code>git grep -n "refusDeLaCaisse(" -- src</code> : 1</td>
+<td><code>test-dossiers-comptables-db</code> 23 sur 23 (son message, mot pour mot), <code>test-dossier-trois-fichiers</code> 30 sur 30</td>
+</tr>
+</tbody></table></div>
+<p>Joué en base montée, après les corrections de la seconde revue : les 35 suites base de la liste des 37, plus l'épreuve des migrations, <strong>36 sur 36 en code 0</strong> ; après la dernière correction (<code>texteDeLaLigne</code>), les 12 suites qui lisent la composition ou la règle du titre (<code>grep -lE 'src/server/dossier-comptable"\|src/lib/pour-mon-comptable"\|src/lib/acces-comptable"' scripts/test-*.ts \| grep -v e2e</code>), <strong>12 sur 12 en code 0</strong>. <code>npx tsc --noEmit</code> : 0 erreur. Les gardes (<code>test-pas-de-doublon</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-chartes-lisibles</code>, <code>test-nom-cause</code>, <code>test-aucune-fleche</code>, <code>test-chiffre-dans-la-case</code>, <code>test-une-seule-recherche</code>, <code>test-aucun-tiret</code>, <code>test-todo-sans-titre-menteur</code>, <code>test-accord</code>, <code>verifier-memoire</code>) : toutes en code 0. <code>eslint</code> sur les fichiers du lot : 0 erreur, 1 avertissement d'avant le lot (<code>&lt;img&gt;</code>, <code>Releve.tsx:216</code>, déjà sur <code>main</code>). <code>garde-tirets</code> et <code>garde-doublons</code> sont des crochets qui lisent un appel d'outil : lancés seuls, ils ne contrôlent rien, et ne sont pas comptés. Pas joué : les 27 suites navigateur, les écrans.</p>
+<p>Joué pour l'apport, en base montée, après la correction de la troisième revue : les 43 suites qui lisent un module touché (la commande plus haut), <strong>43 sur 43 en code 0</strong> (<code>test-dossier-sans-banque-db</code> 35 sur 35, <code>test-dossier-trois-fichiers</code> 30, <code>test-achats-par-la-piece</code> 18, <code>test-dossier-comptable-pdf</code> 26, <code>test-dossiers-comptables-db</code> 23, <code>test-dossier-deux-mois-db</code> 16, <code>test-dossier-simule-db</code> 19, <code>test-fec-au-hasard</code> 1500 dossiers sans écart). <code>npx tsc --noEmit</code> : 0. Les gardes <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>, <code>test-pas-de-pansement</code>, <code>test-aucun-tiret</code>, <code>test-chiffre-dans-la-case</code>, <code>test-todo-sans-titre-menteur</code>, <code>verifier-memoire</code> : code 0. Pas joué : les écrans de l'aperçu et de l'arrêt, les suites navigateur.</p>
+<h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
+<ul>
+<li><strong>A n'est pas codé</strong> : tu as choisi B.</li>
+<li><strong>Avec une banque reliée, le relevé reste ses lignes seules.</strong> Y ajouter les tickets en espèces et les règlements doublerait l'argent qui passe par un retrait ou un dépôt. Le dossier (FEC, Excel, PDF), lui, écrit les tickets seuls avec ou sans banque.</li>
+<li><strong>Le doublon signalé entre <code>lireLeMoyenDeLAchat</code> et <code>lireLeMoyenTouche</code> est écarté</strong> : les deux passent par la même règle (<code>estUnMoyenPropose</code>) ; l'un accepte « rien » (un achat peut ne pas dire comment il a été payé), l'autre l'exige (un règlement de client a toujours un moyen).</li>
+<li><strong>Les six sélections noires hors de Ma TVA</strong> (quatre à l'arrosage, <code>FeuilleRefus.tsx:129</code>, <code>NumerosDeCompte.tsx:270</code>) restent noires : ta réponse « 3 non ».</li>
+<li><strong>Un dépôt à la banque plus gros que la caisse reste refusé</strong> : en faire un apport cacherait des ventes en espèces non notées, et c'est ce que le refus doit montrer. Le refus ne parle plus que du dépôt (« ou l'achat » est parti).</li>
+<li><strong>Le même jour, la caisse reçoit, puis dépose, puis paie</strong> : un dépôt de la journée passe avant l'achat. L'ordre inverse refuserait le dépôt d'espèces que l'achat a vidées, sans geste pour en sortir ; celui-ci fait de l'achat un apport, que ta comptable voit au FEC.</li>
+<li><strong>Le PDF ne dit pas encore l'apport</strong> : la ligne de l'achat dit « Payé en espèces » (<code>paiementEnMots</code>), vrai, sans la part payée de ta poche, que portent le FEC (« Apport personnel, Quincaillerie ») et l'onglet Comptes de l'Excel. Le dire change ce que tu lis : une planche d'abord, je te la propose avec les quatre.</li>
+<li><strong>L'apport s'écrit au compte de la catégorie <code>apport</code></strong>, celui qu'une ligne de banque « Apport personnel » emploie déjà (<code>numeroDuCompte</code>) : un seul numéro, modifiable dans Numéros de compte, et pas un 108 écrit en dur.</li>
+<li><strong>« Le ranger sans le joindre » ne demande pas « Payé par »</strong> : écarté. Ce bouton n'existe que devant un écart avec une ligne de banque (<code>FeuilleAchat.tsx:501-521</code>) : il y a donc une banque, le ticket entre avec sa dette au fournisseur ouverte, et la ligne qui le paiera la solde. Payé en espèces, c'est le cas de « Payé par » sur un ticket déjà saisi, déjà sur ta liste des planches.</li>
+<li><strong>L'onglet Banque de l'Excel ne montre pas un ticket payé par carte sans ligne</strong> : voulu. Il recopie le relevé de la banque (« Libellé de la banque », <code>excel-du-dossier.ts:124-129</code>) ; la balance (onglet Comptes) suit le FEC, qui l'écrit au 512. L'écart entre les deux est le rapprochement de ta comptable : la question du 512 le jour de l'achat lui est déjà posée.</li>
+<li><strong>La carte d'un ticket seul rejeté dans Mes dossiers</strong> n'a pas été redessinée : ses gestes sont ceux d'une ligne de banque (<code>dossiers/page.tsx:102</code>), et ce qu'il faut à la place (compléter, reprendre la photo, effacer) est un geste à dessiner d'abord. Corrigé sans attendre : elle nomme son fournisseur.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Deux revues : une après les lots 1 et 2 (14 trouvailles), une sur le lot entier (plus bas).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>Ta demande, phrase par phrase ; <code>git grep -n supprimerAchatAction -- src</code></td>
+<td>Un achat en espèces que la caisse ne couvre pas bloque l'arrêt (<code>dossier-comptable.ts:405</code>), et rien ne le débloque</td>
+<td>Ouvert, à toi : relu <code>dossier-comptable.ts:338</code> (le refus) et <code>git grep -n supprimerAchatAction -- src</code> (aucun écran ne l'appelle) ; proposé : l'apport du dirigeant. Corrigé le 21 décembre sur ta réponse « 1 ok » (plus haut)</td>
+</tr>
+<tr>
+<td>Les appelants : <code>git grep -n -E 'lireLesLignesDuDossier|lignesDuDossier\('</code></td>
+<td>Sa vérification, son attestation et « Mes dossiers » ne lisaient que la banque (<code>verification-comptable.ts:88</code>)</td>
+<td>Corrigé : <code>verification-comptable.ts:89</code> lit <code>lireLesEntreesDuDossier</code> ; S14, S15 rouges</td>
+</tr>
+<tr>
+<td>Les appelants : <code>sed -n 80,100p src/server/repositories/dossiers-comptables.ts</code></td>
+<td>« Mes dossiers » recomptait à part, banque seule (<code>dossiers-comptables.ts:89</code>)</td>
+<td>Corrigé : il compte par la vérification (<code>dossiers-comptables.ts:102</code>)</td>
+</tr>
+<tr>
+<td>Les appelants : <code>grep -n -E 'piecePayee|sansLigne' src/server/pdf/dossier-comptable-pdf.ts</code></td>
+<td>Le PDF recomptait en dépense la ligne qui paie un ticket d'avant (<code>dossier-comptable-pdf.ts:884</code>)</td>
+<td>Corrigé : <code>estUneDepense</code> (<code>dossier-du-comptable.ts:489</code>), lue par le PDF (<code>:891</code>) et l'Excel (<code>excel-du-dossier.ts:85</code>) ; S11 rouge</td>
+</tr>
+<tr>
+<td>Le même défaut ailleurs : <code>git grep -n 'update(achatsTva)' -- src</code></td>
+<td>Un repas d'un dossier arrêté se complétait encore (<code>achats-tva.ts:297</code>)</td>
+<td>Corrigé : <code>achatFige</code> (<code>achats-tva.ts:281</code>) ; S10 rouge</td>
+</tr>
+<tr>
+<td>Ta demande : <code>git grep -n -E 'moyenPaiement|moyen_paiement' -- src</code></td>
+<td>« Payé par » ne se pose qu'à la saisie (<code>FeuilleAchat.tsx:131</code>)</td>
+<td>Ouvert, à toi : relu <code>git grep -n moyenPaiement -- src</code> (7, aucune modification après la saisie) ; une planche d'abord</td>
+</tr>
+<tr>
+<td>Le même défaut ailleurs : <code>sed -n 355,372p src/server/dossier-comptable.ts</code></td>
+<td>Les factures de fournisseurs n'entrent que par une ligne de banque</td>
+<td>Ouvert, à toi : relu <code>git grep -n facturesRecuesLibres -- src</code> (7) ; une planche d'abord</td>
+</tr>
+<tr>
+<td>Les écrans : <code>git diff --stat -- src/app/termines/comptable src/server/repositories/acces-comptables.ts</code></td>
+<td>Ton écran et le sien ne lisaient que la banque</td>
+<td>Corrigé : <code>releveDuDossier</code> (<code>pour-mon-comptable.ts:409</code>), <code>acces-comptables.ts:435</code> lit <code>lireLeDossier</code></td>
+</tr>
+<tr>
+<td>La mémoire : <code>node scripts/verifier-memoire.mjs</code></td>
+<td>Ni document, ni CHANGELOG, ni ARCHITECTURE ; <code>ARCHITECTURE.md:40451</code> périmé</td>
+<td>Corrigé : ce document, <code>CHANGELOG.md</code>, <code>TODO.md</code>, <code>ARCHITECTURE.md</code> §747 et le passage de la lecture des lignes ; <code>verifier-memoire</code> vert</td>
+</tr>
+<tr>
+<td>Ta demande : <code>sed -n 603,627p src/lib/fiches-mode-emploi/facture.ts</code></td>
+<td>La fiche du scan ne disait pas « Payé par »</td>
+<td>Corrigé : <code>facture.ts:608</code></td>
+</tr>
+<tr>
+<td>Une liste sans sa commande : <code>git grep -n -E '\b(ticketDuDossier|ecritureDuTicket|ecritureDeLaLigne|ticketRange)\(' -- src</code></td>
+<td>La liste des lecteurs de la règle des achats était de mémoire (<code>achats-par-la-piece.ts:15</code>)</td>
+<td>Corrigé : <code>achats-par-la-piece.ts:15</code>, avec <code>grep -rln 'achats-par-la-piece"' src</code> (5)</td>
+</tr>
+<tr>
+<td>Les doublons : <code>sed -n 36,50p src/lib/acomptes-facture.ts</code></td>
+<td>Le moyen lu deux fois, le journal d'un paiement recopié, la ligne d'un ticket lue à trois endroits</td>
+<td>Deux corrigés : <code>JOURNAL_DU_COMPTE</code> repris (<code>fec-import.ts:278</code>), <code>lignesDesTickets</code> seule (<code>pour-mon-comptable.ts:444</code>). Le moyen lu, écarté : <code>achat-tva.ts:38</code> et <code>acomptes-facture.ts:46</code> passent par <code>estUnMoyenPropose</code>, l'un accepte « rien », l'autre l'exige</td>
+</tr>
+<tr>
+<td>La caisse : <code>sed -n 171,180p src/server/dossier-comptable.ts</code></td>
+<td>La caisse oubliait les achats en espèces d'avant le premier dossier</td>
+<td>Corrigé : <code>caisseAvant</code> (<code>dossier-comptable.ts:162</code>) ; S3 ter rouge</td>
+</tr>
+<tr>
+<td>Le même défaut ailleurs : <code>git grep -n -E '\? \{ ?backgroundColor: colors\.ink\b' -- src</code></td>
+<td>Une sélection noire reste à l'arrosage (<code>ChoixDuTuyau.tsx:36</code>)</td>
+<td>Écarté : hors de ta demande (<code>CLAUDE.md</code> §0, invariant 5) ; je te la pose</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>Les suites ; le compte de chaque moyen ; une ligne rejetée puis reliée ailleurs après l'arrêt</td>
+<td>Les 35 suites base jouées, code 0 ; les 27 navigateur : pas vérifié. Le compte de chaque moyen : à ta comptable. La ligne reliée ailleurs : pas éprouvé, écrit dans <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>La seconde revue, sur le lot entier</strong> (11 trouvailles, chacune relue dans le code) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>Les écrans : <code>git grep -n 'carteDeLaLigne(' -- src</code></td>
+<td>Un ticket seul rejeté reçoit dans Mes dossiers la carte d'une ligne de banque (<code>dossiers/page.tsx:102</code>) : ses gestes ne valent pas pour lui, et elle disait « Paiement non dit » à la place du fournisseur</td>
+<td>Le nom corrigé : la contrepartie d'un ticket seul est son fournisseur (<code>pour-mon-comptable.ts:327</code>), lue par la carte (<code>a-regarder.ts:61</code>) ; S27 rouge. Les gestes : ouvert, à toi, une planche d'abord (Cause ne corrige un ticket qu'en le complétant ou l'effaçant)</td>
+</tr>
+<tr>
+<td>Le même défaut ailleurs : <code>git grep -n 'composerLeDossier(' -- src</code></td>
+<td>Le refus de la caisse ferme aussi « Voir le dossier » (<code>apercu/page.tsx:31</code>)</td>
+<td>Relu : <code>dossier-comptable.ts:344</code> rend le refus, l'aperçu n'affiche que « Pas encore ». Ouvert, à toi, avec le point D'ABORD ; corrigé avec lui (l'apport)</td>
+</tr>
+<tr>
+<td>Ta demande : <code>sed -n 495,522p src/app/termines/tva/FeuilleAchat.tsx</code></td>
+<td>« Le ranger sans le joindre » range un ticket sans « Payé par »</td>
+<td>Écarté : relu <code>FeuilleAchat.tsx:501</code> (le bouton est dans le bloc <code>ecart</code>, qui n'existe que devant une ligne de banque) ; la ligne qui paiera solde le fournisseur (plus haut)</td>
+</tr>
+<tr>
+<td>Les commentaires : <code>git grep -n 'Ma TVA' -- 'src/app/termines/comptable/[periode]'</code></td>
+<td>Deux commentaires disaient que la nature d'un ticket « se change dans Ma TVA » : rien ne la change après la saisie</td>
+<td>Corrigé : <code>[periode]/page.tsx:69</code>, <code>Releve.tsx:33</code></td>
+</tr>
+<tr>
+<td>Une liste sans sa commande : <code>git grep -n -E '(background|backgroundColor): [a-zA-Z.]+ \? colors\.ink\b' -- src</code></td>
+<td>La commande des sélections noires ne voyait qu'une forme d'écriture ; il en reste 6, pas 1</td>
+<td>Corrigé : la commande des deux formes, jouée (6 : <code>ChoixDuTuyau.tsx:36</code>, <code>FeuillePiece.tsx:132</code>, <code>Nourrice3D.tsx:208</code>, <code>Robinet3D.tsx:133</code>, <code>FeuilleRefus.tsx:129</code>, <code>NumerosDeCompte.tsx:270</code>) ; les 6 écartés, hors de ta demande, à toi</td>
+</tr>
+<tr>
+<td>Les inventaires, recomptés : <code>git diff --name-only origin/main...HEAD -- src scripts drizzle | wc -l</code> et <code>grep -rln 'achats-par-la-piece"' src</code></td>
+<td>Le nombre de fichiers (43), les lecteurs de la règle (le fichier lui-même compté : 6, et le commentaire de <code>achats-par-la-piece.ts:17</code> disait 5 avec la même commande), les lecteurs de la seule banque (11, la case de Terminés partie), des numéros de ligne décalés</td>
+<td>Corrigé : 47, la commande filtrée (5) ici et dans <code>achats-par-la-piece.ts:18</code>, 10 lecteurs relus un par un avec leurs lignes</td>
+</tr>
+<tr>
+<td>Les écrans et les suites navigateur : <code>sed -n 55,62p scripts/test-pour-mon-comptable-e2e.ts</code></td>
+<td>Aucun écran regardé, 27 suites navigateur pas jouées ; l'aide <code>sansTicket</code> ne lisait que « Tout est justifié » pour zéro, et le compte de démonstration n'a pas de banque reliée</td>
+<td>L'aide lit la règle (<code>test-pour-mon-comptable-e2e.ts:55</code>, §5 bis), pas jouée ; les écrans : pas vérifié, il faut un serveur dans le dossier du lot, et ton accord</td>
+</tr>
+<tr>
+<td>La mémoire : <code>grep -n "deux seuls écrivains|faute de chemin|lignesDuReleve|lireLesLignesDuDossier" ARCHITECTURE.md HANDOVER.md</code></td>
+<td>Quatre passages périmés : les écrivains des lignes de banque, l'effacement d'un ticket « non gardé », l'outil de l'assistant, les lecteurs du comptable</td>
+<td>Corrigé : <code>ARCHITECTURE.md</code> (trois passages, renvoyés au §747), <code>HANDOVER.md</code> (la liste des lecteurs, et une section en tête pour ce lot)</td>
+</tr>
+<tr>
+<td>Les migrations : <code>git grep -n -E 'ADD CONSTRAINT|DROP NOT NULL' -- drizzle/0250_moyen_d_un_achat.sql drizzle/0246_verdict_sur_un_ticket.sql</code></td>
+<td>Des contraintes posées sur des tables habitées, sans épreuve sur une base habitée (invariant 6)</td>
+<td>Écrite : <code>test-migration-0245-0246-0250-base-habitee.ts</code>, 11 cas. Elle a trouvé un défaut de plus (les gardes cherchaient dans toute la base), corrigé dans les fichiers jamais passés ; S29, S30, S31 rouges</td>
+</tr>
+<tr>
+<td>Sa vérification et son attestation : <code>sed -n 330,340p src/server/repositories/verification-comptable.ts</code></td>
+<td>Un ticket seul s'y appelait « Paiement non dit », comme tous les tickets non dits</td>
+<td>Corrigé à la racine : <code>titreDeLEntree</code> (<code>src/lib/pour-mon-comptable.ts:150</code>), lu par sa vérification (<code>verification-comptable.ts:337</code>), son espace (<code>comptable/[jeton]/page.tsx:126</code>) et Mes dossiers (<code>[periode]/page.tsx:60</code>) ; S26, S28 rouges</td>
+</tr>
+<tr>
+<td>Les doublons : <code>git grep -n 'ligneAJustifier).length' -- src</code></td>
+<td>Le nombre de lignes à justifier se comptait deux fois (ton écran, la case de Terminés)</td>
+<td>Corrigé : <code>pointDuReleve</code> (<code>pour-mon-comptable.ts:433</code>), lu par les deux (<code>termines/comptable/page.tsx:154</code>, <code>etatDuDossier</code>). Le même défaut trouvé en vérifiant : le texte d'une ligne recomposé à cinq endroits, désormais <code>texteDeLaLigne</code> (<code>src/lib/pour-mon-comptable.ts:141</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>Le serveur ; les suites navigateur ; le sens de B et de 2 ; l'onglet Banque de l'Excel face au 512 ; la TVA sur les débits</td>
+<td>Serveur et suites : pas vérifié, ton accord. B et 2 : relus dans tes réponses (<code>docs/dossier-sans-banque.md:97</code>, <code>CHANGELOG.md</code>). L'onglet Banque : voulu (plus haut). La TVA d'un achat : ce lot ne change pas quand elle est déductible, Ma TVA la lit comme avant</td>
+</tr>
+</tbody></table></div>
+<p><strong>La troisième revue, sur l'apport</strong> (commit <code>8047f10c2</code>, 8 trouvailles, chacune relue dans le code) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>Le même défaut ailleurs : <code>sed -n 163,175p src/server/dossier-comptable.ts</code>, <code>sed -n 613,635p src/lib/pour-mon-comptable.ts</code></td>
+<td>La caisse d'avant refaisait une seule marche dans l'ordre des jours, alors que chaque dossier a fait la sienne : un ticket saisi après un arrêt, rangé au dossier suivant (<code>dansLeDossier</code>, <code>pour-mon-comptable.ts:616</code>), changeait de place. Le FEC pouvait passer sous zéro sans refus, ou un dépôt être refusé à tort</td>
+<td>Corrigé à la racine : une marche par dossier rangé, chacun avec ce qu'il a écrit (<code>caisseAvant</code>, <code>dossier-comptable.ts:162</code>) ; le test rouge d'abord (son scénario, « Atelier Saisi Tard »), vert ensuite ; S37 rouge</td>
+</tr>
+<tr>
+<td>Ta demande : <code>grep -n -i apport src/server/pdf/dossier-comptable-pdf.ts</code></td>
+<td>L'apport n'est dit qu'au FEC et à l'onglet Comptes ; le PDF et l'onglet Achats disent « Payé en espèces »</td>
+<td>Ouvert, à toi : relu <code>achats-par-la-piece.ts:165</code> ; le dire change ce que tu lis, une planche d'abord (plus haut). Le libellé du FEC nomme désormais l'achat (« Apport personnel, Quincaillerie », <code>fec-import.ts:290</code>), au lieu de « Apport, Payé en espèces »</td>
+</tr>
+<tr>
+<td>La mémoire : <code>grep -n -i 'apport|1 ok' docs/lot-dossier-sans-banque.md</code></td>
+<td>Ce document disait encore l'apport ouvert, sans ta réponse</td>
+<td>Corrigé : ce document, relu par <code>grep -n -i 'apport|1 ok' docs/lot-dossier-sans-banque.md</code> (le verdict, la demande, les sabotages, la mesure)</td>
+</tr>
+<tr>
+<td>Les appelants : <code>git grep -ln 'src/lib/dossier-du-comptable"|src/lib/fec-import"|src/lib/excel-du-dossier"|src/server/dossier-comptable"|src/server/repositories/ventes-du-dossier"' -- scripts</code> (11)</td>
+<td>Rien d'écrit sur les suites jouées ni sur <code>tsc</code></td>
+<td>Joué et écrit : 43 sur 43, <code>tsc</code> 0 (plus haut)</td>
+</tr>
+<tr>
+<td>Les écrans : <code>git grep -n 'composerLeDossier(' -- src</code></td>
+<td>L'aperçu, son PDF et l'arrêt ne sont pas regardés</td>
+<td>Pas vérifié ici : il faut un serveur dans le dossier du lot, et ton accord. Leur composition est jouée : <code>apercu/page.tsx:31</code> appelle <code>composerLeDossier</code>, que <code>test-dossier-sans-banque-db</code> compose avec l'apport</td>
+</tr>
+<tr>
+<td>La mémoire : <code>grep -n -i apport TODO.md docs/dossier-sans-banque.md</code></td>
+<td>La confirmation par ta comptable avait disparu ; la planche des questions à ta comptable disait toujours « Cause refuse d'arrêter un dossier dont la caisse passerait sous zéro »</td>
+<td>Corrigé : une ligne « à sa comptable, pour information » dans <code>TODO.md</code> (l'apport et le 512, ta réponse « elle changera si besoin ») ; la planche dit le dépôt refusé et l'apport (<code>appli/soignee/questions-au-comptable.html:172</code>)</td>
+</tr>
+<tr>
+<td>La mémoire : <code>grep -n caisseAvant ARCHITECTURE.md</code></td>
+<td><code>ARCHITECTURE.md</code> §622 disait la caisse d'avant sans les achats</td>
+<td>Corrigé : le §622 renvoie à la marche par dossier du §747 (<code>ARCHITECTURE.md:38891</code>, relu)</td>
+</tr>
+<tr>
+<td>La tête de <code>fec-import.ts</code></td>
+<td>« Quatre journaux », alors que le fichier écrit aussi les opérations diverses, et la caisse sans l'apport</td>
+<td>Corrigé : « Cinq journaux », et l'apport dit avec les espèces (<code>fec-import.ts:17</code>, <code>:33</code>)</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>Ses deux scénarios (lus, pas joués) ; <code>tsc</code> ; le PDF à l'écran ; une ligne en espèces rejetée puis effacée après l'arrêt</td>
+<td>Le premier scénario joué, rouge puis vert ; le second est le même défaut, la même correction. <code>tsc</code> : 0. Le PDF : pas vérifié à l'écran. La ligne effacée après l'arrêt : déjà le cas avec la somme d'avant, pas éprouvé, écrit dans <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 33 (14 à la première, 11 à la seconde, 8 à la troisième)</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>quoi</th>
+<th>qui</th>
+</tr></thead><tbody>
+<tr>
+<td>l'apport au 108 (4551 en société) et le 512 pour chèque, virement et carte : modifiables dans Numéros de compte</td>
+<td>ta comptable, pour information</td>
+</tr>
+<tr>
+<td>« Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs ; les gestes d'un ticket seul rejeté dans Mes dossiers</td>
+<td>~~dessinés, choisis et codés le 21 décembre~~ : <code>docs/lot-sans-banque-la-suite.md</code></td>
+</tr>
+<tr>
+<td>l'apport dit sur la ligne du PDF</td>
+<td>~~choisi (B) et codé le 21 décembre~~, l'Excel compris : <code>docs/lot-sans-banque-la-suite.md</code></td>
+</tr>
+<tr>
+<td>les suites navigateur des écrans touchés (30 depuis la suite) : le compte de démonstration n'a pas de banque reliée, les lignes que posent les suites se lisent donc sans banque ; une aide corrigée sans être jouée</td>
+<td>la batterie unique le dira ; les écrans ont été regardés le 21 décembre (<code>docs/lot-sans-banque-la-suite.md</code>)</td>
+</tr>
+<tr>
+<td>la batterie, puis <code>main</code></td>
+<td>ton « oui »</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

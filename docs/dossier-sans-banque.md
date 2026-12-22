@@ -97,10 +97,21 @@ par `composer.mjs` à côté.
 - *« 2 non, garde le même aspect qui existe déjà »* : le contour noir de la
   case choisie de « Mes relevés » (`DossierEnCours.tsx:196`) reste tel quel.
 
+## Codé le 21 décembre
+
+Les quatre points proposés, et B : `docs/lot-dossier-sans-banque.md`,
+`ARCHITECTURE.md` §747. Le point 4 compris : chez elle, Ventes ajoute les
+factures d'avant payées pendant le dossier, avec le jour de leur règlement.
+
+Ses réponses du même soir : un achat en espèces plus gros que la caisse
+prend ce qu'elle a, et le reste est un apport du dirigeant (108 en
+entreprise individuelle, 4551 en société), au lieu de bloquer l'arrêt
+(*« 1 ok »*) ; le 512 pour le chèque, le virement et la carte reste (*« 4 ok »*) ;
+un autre numéro se pose dans Réglages, Numéros de compte.
+
 ## Ce qui reste ouvert
 
 | quoi | qui le tranche |
 |---|---|
-| le code : B, son écran et celui de sa comptable, tels que sur la planche | la session (niveau 3 : argent et FEC) |
-| le compte de chaque moyen d'un achat payé (chèque émis, virement, carte, espèces) | la session, sur le plan comptable général, sans invention ; ce que la règle ne tranche pas, sa comptable |
-| la batterie | son « oui » |
+| « Payé par » sur un ticket déjà saisi ; la catégorie d'un ticket « Autre » sans banque ; les factures de fournisseurs, qui n'entrent encore que par une ligne de banque ; un ticket seul rejeté dans Mes dossiers | quatre planches à dessiner (son « 2 ok » du 21 décembre), puis lui |
+| la batterie, et les 27 suites navigateur des écrans touchés | son « oui » |

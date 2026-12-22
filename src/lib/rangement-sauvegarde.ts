@@ -94,7 +94,7 @@ const NOM_PAR_ORIGINE: Record<OrigineFichier, string> = {
  * et un `/` laissé dans un nom de client (« Dupont / Martin ») créerait un
  * dossier de plus. Les accents restent : l'archive les écrit en UTF-8.
  */
-function nomSur(texte: string | null | undefined): string {
+export function nomSur(texte: string | null | undefined): string {
   const propre = (texte ?? "")
     .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
     .replace(/\s+/g, " ")
@@ -106,7 +106,21 @@ function nomSur(texte: string | null | undefined): string {
   return propre;
 }
 
-function extension(storageKey: string): string {
+/**
+ * Le chemin de `base` puis `ext` sous `dossier`, numéroté « (2) », « (3) »
+ * quand la même archive l'a déjà pris, et noté pris. La casse compte pour
+ * rien : l'app Fichiers et Windows confondent « Photo » et « photo », et le
+ * second écraserait le premier à l'extraction. Le seul numérotage des
+ * archives : la sauvegarde, le dossier d'un client, le .zip de la comptable.
+ */
+export function cheminLibre(pris: Set<string>, dossier: string, base: string, ext: string): string {
+  let chemin = `${dossier}/${base}${ext}`;
+  for (let n = 2; pris.has(chemin.toLowerCase()); n++) chemin = `${dossier}/${base} (${n})${ext}`;
+  pris.add(chemin.toLowerCase());
+  return chemin;
+}
+
+export function extensionDeLaCle(storageKey: string): string {
   const dernier = storageKey.split("/").pop() ?? "";
   const point = dernier.lastIndexOf(".");
   if (point <= 0) return "";
@@ -142,14 +156,9 @@ export function rangerLesFichiers(
     }
 
     const base = [NOM_PAR_ORIGINE[f.origine], nomSur(f.libelle), f.jour ?? ""].filter(Boolean).join(" ");
-    const ext = extension(f.storageKey);
+    const ext = extensionDeLaCle(f.storageKey);
     const dossier = ["fichiers", ...dossiers].join("/");
 
-    let chemin = `${dossier}/${base}${ext}`;
-    for (let n = 2; pris.has(chemin.toLowerCase()); n++) chemin = `${dossier}/${base} (${n})${ext}`;
-    // Comparé sans la casse : l'app Fichiers et Windows confondent « Photo » et
-    // « photo », et le second écraserait le premier à l'extraction.
-    pris.add(chemin.toLowerCase());
-    return chemin;
+    return cheminLibre(pris, dossier, base, ext);
   });
 }

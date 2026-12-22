@@ -110,7 +110,7 @@ async function main() {
     await essai("la dictée aussi : au plafond, rien ne part à la transcription", async () => {
       let ecoutes = 0;
       const t = avecCompteurTranscription({ nom: "openai", async transcrire() { ecoutes++; return { succes: true, texte: "x" }; } });
-      const r = await t.transcrire(Buffer.alloc(1000), "audio/webm");
+      const r = await t.transcrire(Buffer.alloc(1000));
       assert.equal(r.succes, false);
       assert.equal(ecoutes, 0);
     });
@@ -141,7 +141,7 @@ async function main() {
           return { succes: false, erreur: { type: "credit_fournisseur_epuise", message: "refusé" } };
         },
       });
-      await t.transcrire(Buffer.alloc(100_000), "audio/webm");
+      await t.transcrire(Buffer.alloc(100_000));
       assert.equal(await depenseDuMois(ctx, new Date()), 0, "un refus du fournisseur a été compté à l'artisan");
     });
 

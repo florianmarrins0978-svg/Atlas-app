@@ -1,5 +1,6 @@
 import { enEuros } from "@/lib/euros";
 import { categorieDeLaLigne, ressembleAUnVirement, type Categorie } from "@/lib/pour-mon-comptable";
+import { motDuTicket } from "@/lib/achat-tva";
 import type { FactureARapprocher } from "@/lib/rapprochement-bancaire";
 import type { LigneDuReleve, TicketDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import { jourEtMois } from "@/lib/jour";
@@ -12,8 +13,15 @@ import { jourEtMois } from "@/lib/jour";
 
 export type ARegarder = {
   id: string;
-  /** `carte` : un achat sans ticket ; `virement` : un virement envoyé sans pièce ; `entree` : un virement reçu. */
-  genre: "carte" | "virement" | "entree";
+  /**
+   * `carte` : un achat sans ticket ; `virement` : un virement envoyé sans
+   * pièce ; `entree` : un virement reçu ; `ticket` : un achat entré seul, par
+   * son ticket, que son comptable a rejeté (son choix du 21 décembre 2026) :
+   * il se reprend en photo ou se corrige, il ne se relie à aucun autre.
+   */
+  genre: "carte" | "virement" | "entree" | "ticket";
+  /** L'achat est la facture déposée sur la fiche d'un fournisseur (migration 0248) : la carte dit « la facture ». */
+  facture: boolean;
   qui: string;
   jour: string;
   montant: string;
@@ -21,7 +29,7 @@ export type ARegarder = {
   montantBrut: string;
   categorie: Categorie;
   /** Les tickets du même montant, quand il y en a plusieurs (ou un seul, pour un rejet). */
-  tickets: { id: string; fournisseur: string; jour: string }[];
+  tickets: { id: string; fournisseur: string; jour: string; facture: boolean }[];
   /**
    * Pour un virement reçu : les factures d'Atlas qui attendent leur paiement et
    * qu'il peut payer, c'est-à-dire émises au plus tard le jour du virement.
@@ -50,20 +58,23 @@ export function carteDeLaLigne(
   rejet?: string | null
 ): ARegarder {
   const genre =
-    l.sens === "entree"
-      ? "entree"
-      : ressembleAUnVirement(l.libelle) || l.justification === "facture" || l.justification === "motif"
-        ? "virement"
-        : "carte";
+    l.origine === "ticket"
+      ? "ticket"
+      : l.sens === "entree"
+        ? "entree"
+        : ressembleAUnVirement(l.libelle) || l.justification === "facture" || l.justification === "motif"
+          ? "virement"
+          : "carte";
   return {
     id: l.id,
     genre,
+    facture: l.ticket !== null && l.ticket.facture,
     qui: l.contrepartie ?? l.libelle,
     jour: jourEtMois(l.jour),
     montant: enEuros(l.montant),
     montantBrut: l.montant,
     categorie: categorieDeLaLigne({ sens: l.sens, libelle: l.libelle, natureDuTicket: l.ticket?.nature ?? null, justification: l.justification }),
-    tickets: l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `Ticket du ${jourEtMois(t.dateAchat)}` })) : [],
+    tickets: genre !== "ticket" && l.sens === "sortie" ? tickets.map((t) => ({ id: t.id, fournisseur: t.fournisseur, jour: `${motDuTicket(t)} du ${jourEtMois(t.dateAchat)}`, facture: t.facture })) : [],
     factures:
       l.sens === "entree"
         ? enAttente

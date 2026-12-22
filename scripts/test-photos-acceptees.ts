@@ -173,7 +173,9 @@ essai("LES QUATRE ÉCRANS emploient le même attribut — jamais `image/*` recop
   const racine = path.join(__dirname, "..");
   const ecrans = [
     "src/app/chantiers/[id]/Pellicule.tsx",
-    "src/app/termines/tva/AchatsTva.tsx",
+    // Le ticket se prend par la prise partagée de Ma TVA et du relevé depuis
+    // le 21 décembre 2026 : c'est elle qui porte le choix du fichier.
+    "src/components/atlas/PriseDuTicket.tsx",
     "src/app/paysage/arrosage/ArrosageClient.tsx",
     "src/app/paysage/diagnostic/PrendreUnePhoto.tsx",
   ];

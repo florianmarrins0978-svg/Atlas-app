@@ -29,9 +29,10 @@ export type LigneAffichee = {
   carte: ARegarder | null;
   /**
    * Sa catégorie du comptable et son numéro (24 novembre 2026), `null` pour un
-   * paiement de client : sa facture le range.
+   * paiement de client : sa facture le range. `origine` dit où elle se range :
+   * sur la ligne de la banque, ou sur le ticket entré seul (migration 0247).
    */
-  compta: { cle: CleCompta; nom: string; numero: string; choisie: boolean } | null;
+  compta: { cle: CleCompta; nom: string; numero: string; choisie: boolean; origine: "banque" | "ticket" } | null;
 };
 
 /** Une catégorie qu'une ligne peut prendre, avec le numéro qui partira chez le comptable. */
@@ -74,10 +75,10 @@ export default function Releve({
   const presentes = useMemo(() => ORDRE_CATEGORIES.filter((c) => lignes.some((l) => l.sens === "sortie" && l.categorie === c)), [lignes]);
   const visibles = lignes.filter((l) => (filtre === "tout" ? true : filtre === "manque" ? l.aJustifier : l.sens === "sortie" && l.categorie === filtre));
 
-  function ranger(l: LigneAffichee, cle: CleCompta | null) {
+  function ranger(l: LigneAffichee, origine: "banque" | "ticket", cle: CleCompta | null) {
     setRefus(null);
     demarrer(async () => {
-      const r = await poserCategorieAction(l.id, cle);
+      const r = await poserCategorieAction(origine, l.id, cle);
       if (!r.ok) {
         setRefus(r.raison);
         return;
@@ -284,7 +285,7 @@ export default function Releve({
                             type="button"
                             disabled={enCours}
                             aria-pressed={pris}
-                            onClick={() => ranger(rangee, c.cle)}
+                            onClick={() => ranger(rangee, rangee.compta!.origine, c.cle)}
                             className={`flex min-h-[52px] w-full items-center justify-between gap-3 text-left text-[16px] ${pris ? "font-semibold" : ""}`}
                             style={{ color: colors.ink }}
                             data-atlas={`categorie-${c.cle}`}
@@ -310,7 +311,7 @@ export default function Releve({
               </p>
             )}
             {rangee.compta.choisie && (
-              <button type="button" disabled={enCours} onClick={() => ranger(rangee, null)} className="mt-4 min-h-[48px] w-full text-[16px] font-semibold" style={{ color: colors.orTexte }} data-atlas="categorie-de-la-piece">
+              <button type="button" disabled={enCours} onClick={() => ranger(rangee, rangee.compta!.origine, null)} className="mt-4 min-h-[48px] w-full text-[16px] font-semibold" style={{ color: colors.orTexte }} data-atlas="categorie-de-la-piece">
                 Reprendre celle que dit la pièce
               </button>
             )}

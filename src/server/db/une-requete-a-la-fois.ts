@@ -23,7 +23,7 @@ import type { PoolClient } from "pg";
 // Deux formes passent : la promesse (drizzle) et le rappel (`pool.query`).
 // Une requête « soumise » (curseur, flux) n'est employée nulle part dans
 // `src/` ; elle recevrait ici une promesse, et l'échec se verrait au premier
-// essai. `ARCHITECTURE.md` §747, `scripts/test-une-requete-a-la-fois-db.ts`.
+// essai. `ARCHITECTURE.md` §755, `scripts/test-une-requete-a-la-fois-db.ts`.
 // ═══════════════════════════════════════════════════════════════════════════
 export function uneRequeteALaFois(client: PoolClient): void {
   // L'envoi se lit au moment d'envoyer, pas à la naissance de la connexion :

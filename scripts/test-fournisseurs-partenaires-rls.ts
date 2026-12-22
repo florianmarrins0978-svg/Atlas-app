@@ -163,7 +163,7 @@ async function main() {
   });
 
   await test("une facture se range à part des devis, et garde ses totaux", async () => {
-    await poserTotauxDuDevisRecu(A, facture.id, { totalHt: "486.22", totalTtc: "583.46" });
+    await poserTotauxDuDevisRecu(A, facture.id, { totalHt: "486.22", totalTtc: "583.46" }, null);
     const [s] = await listerSocietes(A, "fournisseur");
     const f = s.devis.find((d) => d.id === facture.id);
     assert.deepEqual([f?.genre, f?.nature, f?.totalHt, f?.totalTtc], ["facture", "tableur", "486.22", "583.46"]);
@@ -172,7 +172,7 @@ async function main() {
 
   await test("une autre entreprise ne peut ni voir sa facture, ni en changer les totaux", async () => {
     assert.equal(await getDevisRecu(B, facture.id), undefined);
-    await poserTotauxDuDevisRecu(B, facture.id, { totalHt: "0.00", totalTtc: "0.00" });
+    await poserTotauxDuDevisRecu(B, facture.id, { totalHt: "0.00", totalTtc: "0.00" }, null);
     assert.equal((await getDevisRecu(A, facture.id))?.totalTtc, "583.46", "les totaux ont été touchés depuis l'autre entreprise");
   });
 

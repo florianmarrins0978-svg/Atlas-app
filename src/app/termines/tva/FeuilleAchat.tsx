@@ -17,6 +17,7 @@ import {
   lireLeChampDuTicket,
   refusDuTicket,
   saisieDepuisLaLecture,
+  estTauxAutoliquidation,
   tvaDepuisTtc,
   tvaDuTicket,
   type NatureAchat,
@@ -25,11 +26,16 @@ import {
   type VehiculeAchat,
 } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
+import type { MoyenPropose } from "@/lib/acomptes-facture";
 import { ecartEnMots } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
+import { jourEtMois } from "@/lib/jour";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
+import PastillePleine from "./PastillePleine";
+import PayePar from "./PayePar";
 import PreuvesRepas from "./PreuvesRepas";
-import { ajouterAchatAction, contexteAutoliquidationAction } from "./actions";
+import { ajouterAchatAction, contexteAutoliquidationAction, corrigerAchatAction } from "./actions";
+import type { AchatACorriger } from "@/server/repositories/achats-tva";
 
 /** Ce que la lecture propose — jamais ce qui est enregistré. */
 export type TicketLuAffiche = {
@@ -74,6 +80,7 @@ export default function FeuilleAchat({
   depart,
   aujourdHui,
   mouvementId,
+  corriger,
   avantLeBouton,
   onEnregistre,
 }: {
@@ -83,6 +90,12 @@ export default function FeuilleAchat({
   aujourdHui: string;
   /** La ligne de banque que ce ticket justifie, quand il est pris depuis le Check up. */
   mouvementId?: string;
+  /**
+   * Un ticket que son comptable a rejeté, rouvert pour le corriger (son choix
+   * du 21 décembre 2026) : la feuille repart de ce qu'il avait écrit, dit la
+   * raison du rejet, et enregistre sur lui (`corrigerAchatAction`).
+   */
+  corriger?: { achat: AchatACorriger; raison: string | null };
   /** Ce qui se dit sous la saisie selon la date (la période où l'achat tombera). */
   avantLeBouton?: (date: string) => React.ReactNode;
   onEnregistre: (date: string) => void;
@@ -98,9 +111,16 @@ export default function FeuilleAchat({
   // choisit de le joindre quand même, de corriger le total, ou de le ranger seul.
   const [ecart, setEcart] = useState<{ ligne: number; piece: number } | null>(null);
 
-  const [fournisseur, setFournisseur] = useState(lu?.fournisseur ?? "");
-  const [date, setDate] = useState(lu?.date ?? aujourdHui);
-  const [saisie] = useState(() => saisieDepuisLaLecture(lu));
+  const deja = corriger?.achat ?? null;
+  const [fournisseur, setFournisseur] = useState(deja?.fournisseur ?? lu?.fournisseur ?? "");
+  const [date, setDate] = useState(deja?.dateAchat ?? lu?.date ?? aujourdHui);
+  const [saisie] = useState(() =>
+    saisieDepuisLaLecture(
+      deja
+        ? { totalTtc: deja.totalTtc === null ? null : Number(deja.totalTtc), tauxTva: deja.tauxTva === null ? null : Number(deja.tauxTva), tvaDeductible: Number(deja.tvaTicket) }
+        : lu
+    )
+  );
   const [ttc, setTtc] = useState(saisie.ttc);
   const [taux, setTaux] = useState(saisie.taux);
   const [tva, setTva] = useState(saisie.tva);
@@ -115,19 +135,27 @@ export default function FeuilleAchat({
   // ce qui se récupère compte (`recuperation`, `src/lib/achat-tva.ts`).
   // Utilitaire et Perso sont cochés d'avance : *« 99 % du temps ce sera ça »*.
   // La lecture PROPOSE la nature ; sans elle, aucune puce n'est cochée.
-  const [nature, setNature] = useState<NatureAchat | null>(lu?.nature ?? null);
-  const [vehicule, setVehicule] = useState<VehiculeAchat>("utilitaire");
-  const [repas, setRepas] = useState<RepasAchat>("perso");
-  const [avecQui, setAvecQui] = useState("");
-  const [pourquoi, setPourquoi] = useState("");
-  const [justificatif, setJustificatif] = useState(false);
+  const [nature, setNature] = useState<NatureAchat | null>(deja?.nature ?? lu?.nature ?? null);
+  const [vehicule, setVehicule] = useState<VehiculeAchat>(deja?.vehicule ?? "utilitaire");
+  const [repas, setRepas] = useState<RepasAchat>(deja?.repas ?? "perso");
+  const [avecQui, setAvecQui] = useState(deja?.avecQui ?? "");
+  const [pourquoi, setPourquoi] = useState(deja?.pourquoi ?? "");
+  const [justificatif, setJustificatif] = useState(deja?.justificatif ?? false);
 
   // **L'autoliquidation** (sa planche, validée le 30 novembre 2026). Allumée
   // d'avance quand la facture porte la mention, ou quand la dernière facture
   // du même fournisseur l'était ; un appui de sa part l'emporte ensuite.
-  const [autoliquidee, setAutoliquidee] = useState(Boolean(lu?.autoliquidation));
-  const [tauxAuto, setTauxAuto] = useState<TauxAutoliquidation>(20);
-  const [touche, setTouche] = useState(false);
+  const [autoliquidee, setAutoliquidee] = useState(deja ? deja.autoliquidation : Boolean(lu?.autoliquidation));
+  const [tauxAuto, setTauxAuto] = useState<TauxAutoliquidation>(() => {
+    const t = Number(deja?.tauxTva);
+    return deja?.autoliquidation && estTauxAutoliquidation(t) ? t : 20;
+  });
+  // « Payé par » (son choix du 21 décembre 2026) : sans banque, rien d'autre
+  // ne dit au dossier comment l'achat a été payé. Rien n'est choisi d'avance.
+  const [moyen, setMoyen] = useState<MoyenPropose | null>(deja?.moyenPaiement ?? null);
+  // À corriger, son choix d'autoliquidation est déjà fait : la dernière
+  // facture du fournisseur ne le rallume pas.
+  const [touche, setTouche] = useState(deja !== null);
   const [contexte, setContexte] = useState<{ franchise: boolean; fournisseurs: string[] } | null>(null);
   useEffect(() => {
     let vivant = true;
@@ -180,13 +208,17 @@ export default function FeuilleAchat({
         if (justificatif) fd.set("justificatif", "oui");
       }
     }
+    if (moyen && !mouvementId) fd.set("moyen", moyen);
     fd.set("saisie", photoCle ? "scan" : "main");
     if (photoCle) fd.set("photoCle", photoCle);
     if (depart.photoNetteCle) fd.set("photoNetteCle", depart.photoNetteCle);
     if (lu?.lignes) fd.set("lignes", JSON.stringify(lu.lignes));
     if (mouvementId && suite !== "sansLaLigne") fd.set("mouvementId", mouvementId);
     if (suite === "malgreEcart") fd.set("malgreEcart", "oui");
-    const r = await ajouterAchatAction(fd);
+    // Corrigé, il n'est pris pour aucune ligne : jamais d'écart à montrer.
+    const r: { ok: true } | { ok: false; raison: string; ecart?: { ligne: number; piece: number } } = corriger
+      ? await corrigerAchatAction(corriger.achat.id, fd)
+      : await ajouterAchatAction(fd);
     setEnCours(false);
     if (!r.ok) {
       if (r.ecart) setEcart(r.ecart);
@@ -281,11 +313,16 @@ export default function FeuilleAchat({
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
       <p className={`text-center ${libelleCaps}`} style={{ color: colors.or }}>
-        {photoCle ? (enPdf ? "Facture en PDF" : "Ticket photographié") : "Écrire un achat"}
+        {corriger ? "Corriger un achat" : photoCle ? (enPdf ? "Facture en PDF" : "Ticket photographié") : "Écrire un achat"}
       </p>
-      <p className="mb-3.5 mt-2 text-center text-[20px]" style={{ fontFamily: font.display }}>
-        {photoCle ? "Ses montants" : "À la main"}
+      <p className={`${corriger ? "" : "mb-3.5 "}mt-2 text-center text-[20px]`} style={{ fontFamily: font.display }}>
+        {corriger ? jourEtMois(corriger.achat.dateAchat) : photoCle ? "Ses montants" : "À la main"}
       </p>
+      {corriger && (
+        <p className="mb-3.5 text-center text-[15px]" style={{ color: colors.carteRougeTexte }} data-atlas="raison-du-rejet">
+          {corriger.raison ? `« ${corriger.raison} »` : "Sans raison écrite."}
+        </p>
+      )}
 
       <div className="flex flex-col gap-px overflow-hidden rounded-xl" style={{ backgroundColor: colors.lineSoft }}>
         <Ligne libelle="Où">
@@ -305,21 +342,9 @@ export default function FeuilleAchat({
           </span>
           <div className="flex flex-wrap gap-1.5" data-atlas="nature-achat">
             {NATURES_ACHAT.map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={nature === n}
-                data-nature={n}
-                onClick={() => setNature(n)}
-                className="min-h-10 rounded-full px-[13px] py-2 text-[13.5px]"
-                style={
-                  nature === n
-                    ? { backgroundColor: colors.ink, color: colors.cream, border: `1px solid ${colors.ink}` }
-                    : { color: colors.inkSoft, border: `1px solid ${colors.line}` }
-                }
-              >
+              <PastillePleine key={n} choisie={nature === n} onClick={() => setNature(n)} data-nature={n}>
                 {LIBELLE_NATURE[n]}
-              </button>
+              </PastillePleine>
             ))}
           </div>
         </div>
@@ -355,17 +380,9 @@ export default function FeuilleAchat({
             </span>
             <span className="flex gap-1.5">
               {TAUX_AUTOLIQUIDATION.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={tauxAuto === t}
-                  data-taux-auto={t}
-                  onClick={() => setTauxAuto(t)}
-                  className="min-h-10 rounded-full px-[13px] py-2 text-[13.5px]"
-                  style={tauxAuto === t ? { backgroundColor: colors.ink, color: colors.cream, border: `1px solid ${colors.ink}` } : { color: colors.inkSoft, border: `1px solid ${colors.line}` }}
-                >
+                <PastillePleine key={t} choisie={tauxAuto === t} onClick={() => setTauxAuto(t)} data-taux-auto={t}>
                   {String(t).replace(".", ",")} %
-                </button>
+                </PastillePleine>
               ))}
             </span>
           </div>
@@ -417,6 +434,12 @@ export default function FeuilleAchat({
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
         </Ligne>
+        {/* Pris pour une ligne de banque, c'est la ligne qui le paie : rien à demander. */}
+        {!mouvementId && (
+          <div className="px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
+            <PayePar moyen={moyen} onChoix={setMoyen} />
+          </div>
+        )}
         {!auto && (
           <>
         <Ligne libelle="Taux">
@@ -529,7 +552,7 @@ export default function FeuilleAchat({
         style={{ backgroundColor: colors.plein, color: colors.cream, fontFamily: font.display, opacity: armé ? 1 : 0.35 }}
         data-atlas="ajouter-aux-achats"
       >
-        {enCours ? "Enregistrement…" : "Ajouter aux achats"}
+        {enCours ? "Enregistrement…" : corriger ? "Enregistrer" : "Ajouter aux achats"}
       </button>
       <button type="button" onClick={onFermer} className="mt-1.5 w-full rounded-full py-3 text-[14.5px]" style={{ color: colors.muted }}>
         Annuler

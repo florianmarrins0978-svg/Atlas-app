@@ -1,3 +1,4 @@
+import { estUnIdentifiant } from "@/lib/identifiant";
 import { NextResponse } from "next/server";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
@@ -10,9 +11,9 @@ import { typeDepuisCle } from "@/lib/type-de-fichier";
  * LA PIÈCE D'UNE LIGNE DU RELEVÉ — la photo du ticket, la facture reçue, ou la
  * facture faite hors d'Atlas, pour la voir depuis le relevé du dossier.
  *
- * Elle ne prend pas une clé de stockage mais l'identifiant de la LIGNE, relue
- * sous la RLS : une clé tapée à la main, ou la ligne d'une autre entreprise,
- * rend « introuvable ». La même règle choisit la pièce que la page du
+ * Elle ne prend pas une clé de stockage mais l'identifiant de la LIGNE, ou du
+ * ticket entré seul au relevé, relu sous la RLS : une clé tapée à la main, ou
+ * la ligne d'une autre entreprise, rend « introuvable ». La même règle choisit la pièce que la page du
  * comptable (`pieceDeLaLigne`) : les deux montrent le même fichier.
  *
  * Réservée à qui ouvre le dossier (patron et facturation) : un écran gardé ne
@@ -24,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ ligne: 
   const refus = await exigerOuverture(ctx);
   if (refus) return refus;
   if (!(await peutOuvrir(ctx, "/termines/comptable"))) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
-  if (!/^[0-9a-f-]{36}$/i.test(ligne)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
+  if (!estUnIdentifiant(ligne)) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const piece = await pieceDuPatron(ctx, ligne);
   if (!piece) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
