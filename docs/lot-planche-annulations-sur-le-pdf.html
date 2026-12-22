@@ -214,7 +214,7 @@
 </tr>
 <tr>
 <td><code>npm run verifier:avant-fusion</code></td>
-<td>types, lint, mémoire et atelier verts ; 758 suites sur 759. La rouge, <code>test-fiche-pendant-relance.ts</code>, compte des publications en quelques secondes pendant qu'une machine chargée joue tout : rejouée seule, verte deux fois de suite ; aucun fichier du lot n'y entre. Puis <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : la rouge et ce que ce document a fait bouger</td>
+<td>types, lint, mémoire et atelier verts ; 758 suites sur 759. La rouge, <code>test-fiche-pendant-relance.ts</code>, compte des publications en quelques secondes pendant qu'une machine chargée joue tout : rejouée seule, verte deux fois de suite ; aucun fichier du lot n'y entre. Puis <code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> rejoue types, lint et toutes les suites : la poussée sur <code>main</code> n'a lieu que s'il est vert</td>
 </tr>
 <tr>
 <td>Batterie, suites base</td>

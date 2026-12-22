@@ -95,7 +95,7 @@ Rien : une planche, aucune ligne de `src/`.
 | `node scripts/planche-figee/parcourir.mjs`, les quatre boutons à 390 px | 0 état inattendu, 0 geste muet, 0 erreur |
 | Regardé | les pages entières de B et C ; les quatre états, au téléphone et en large |
 | Le FEC du même exemple (`ecrituresDuDossier`, affiché par `exemple.ts`) | 411 débit 600,00, 5112 crédit 600,00, 44571 débit 100,00, 44574 crédit 100,00 |
-| `npm run verifier:avant-fusion` | types, lint, mémoire et atelier verts ; 758 suites sur 759. La rouge, `test-fiche-pendant-relance.ts`, compte des publications en quelques secondes pendant qu'une machine chargée joue tout : rejouée seule, verte deux fois de suite ; aucun fichier du lot n'y entre. Puis `npx tsx scripts/verifier-ce-qui-a-bouge.ts` : la rouge et ce que ce document a fait bouger |
+| `npm run verifier:avant-fusion` | types, lint, mémoire et atelier verts ; 758 suites sur 759. La rouge, `test-fiche-pendant-relance.ts`, compte des publications en quelques secondes pendant qu'une machine chargée joue tout : rejouée seule, verte deux fois de suite ; aucun fichier du lot n'y entre. Puis `npx tsx scripts/verifier-ce-qui-a-bouge.ts` rejoue types, lint et toutes les suites : la poussée sur `main` n'a lieu que s'il est vert |
 | Batterie, suites base | pas jouées, à votre demande : aucune ligne de `src/` ne change |
 
 ## La revue indépendante
