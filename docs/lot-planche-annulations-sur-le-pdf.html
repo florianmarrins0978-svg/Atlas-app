@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Planche : les annulations sur le PDF du dossier (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="planche--les-annulations-sur-le-pdf-du-dossier-22-décembre-2026">Planche : les annulations sur le PDF du dossier (22 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>LE SUJET : le PDF du dossier comptable ne montre pas les annulations. Mon choix du 15 décembre : un règlement retiré après l'arrêt d'un dossier s'annule au dossier suivant (ARCHITECTURE.md §752, docs/lot-reglement-retire-apres-l-arret.md). Le FEC et l'Excel portent cette annulation, le PDF non. Vérifie-le dans le code avant de dessiner […] Le défaut : avant d'arrêter, l'aperçu ne me dit pas qu'un règlement déjà rangé a été retiré […] L'EXEMPLE : un acompte de 600,00 € payé par chèque, rangé dans le dossier de novembre, puis retiré en décembre. L'annulation va au compte des chèques à encaisser (5112), dans le dossier de décembre. […] CE QUE LA PLANCHE MONTRE, sur le VRAI PDF composé par le vrai chemin (composerDossierComptable), sur un compte fictif « Atelier Démo » : aucune donnée à moi, rien d'écrit dans la base. - Aujourd'hui : le PDF de décembre, sans trace de l'annulation. - A : l'annulation a sa ligne à la page de son compte (5112), qui dit d'où elle vient (« acompte retiré après le dossier de novembre »). - B : A, plus une ligne « Les annulations » au sommaire de la première page, avec sa page. Propose autre chose si le code montre mieux ; dis pourquoi.</blockquote>
+<p>Et : <em>« Une planche, aucun code dans src/, aucune batterie. »</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>le PDF ne reçoit pas l'annulation</td>
+<td><strong>vrai</strong></td>
+<td><code>src/server/dossier-comptable.ts:443</code> : l'appel à <code>composerDossierComptable</code> ne porte aucune correction ; <code>:458</code> : <code>ecrituresDuDossier</code> reçoit <code>corrections: annulations</code> ; <code>grep -ci annul src/server/pdf/dossier-comptable-pdf.ts</code> : 0</td>
+</tr>
+<tr>
+<td>« la page de son compte (5112) »</td>
+<td><strong>elle n'existe pas aujourd'hui</strong></td>
+<td>une page naît d'une catégorie qui a une ligne (<code>dossier-comptable-pdf.ts</code>, <code>const cles</code>) ; aucune ligne ne prend le 5112 (<code>categorieProposee</code>, <code>src/lib/categories-comptables.ts</code>). Le chèque reçu n'a lui-même aucune ligne : le PDF n'en dit que « Payée le », au registre</td>
+</tr>
+<tr>
+<td>la planche</td>
+<td><strong>faite</strong></td>
+<td><code>appli/soignee/annulations-sur-le-pdf.html</code>, en tête de <code>appli/essais.html</code></td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>État</th>
+<th>Ce qu'il montre</th>
+<th>Comment il est composé</th>
+</tr></thead><tbody>
+<tr>
+<td>Aujourd'hui</td>
+<td>aucune trace</td>
+<td>le vrai <code>composerDossierComptable</code></td>
+</tr>
+<tr>
+<td>A</td>
+<td>une page 5112 neuve, avec la ligne ; le compte entre aussi au sommaire, de lui-même</td>
+<td>le même appel, une ligne de plus</td>
+</tr>
+<tr>
+<td>B</td>
+<td>A, et « Les annulations » au sommaire</td>
+<td>une copie du même fichier, avec cette ligne ajoutée</td>
+</tr>
+<tr>
+<td>C (ajouté)</td>
+<td>« Les annulations » au sommaire, et un tableau sous le registre des ventes : facture, jour du retrait, client, compte, montant, reste dû</td>
+<td>la même copie, avec cette ligne et ce tableau</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-je-recommande--c">Ce que je recommande : C</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Une page du 5112 qui ne porte que l'annulation trompe.</strong> Elle afficherait « TTC -600,00 € » sans montrer aucun chèque reçu : le comptable y lirait le mouvement du compte, qui est ailleurs.</li>
+<li><strong>A ouvre une page par moyen</strong> : 5112, 530, 5115, 512, ou le 471 quand la banque avait apporté l'argent. C les réunit toutes, le compte en colonne.</li>
+<li><strong>B écrit deux fois 600,00 € au sommaire</strong> : au 5112, puis aux annulations.</li>
+<li><strong>Le registre est l'endroit où le PDF parle déjà des paiements</strong> (« Payée le », « Reste dû ») : C y dit ce que le client redoit.</li>
+</ul>
+<p>Confiance haute sur le défaut de la page 5112, moyenne sur la préférence de votre comptable : si elle pointe compte par compte, B lui parlera mieux.</p>
+<h2 id="ce-que-le-code-devra-trancher">Ce que le code devra trancher</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>« Encaissé », en première page</strong> : il reste à +1 200,00 € dans les quatre états. L'annulation n'y est pas retranchée (<code>encaisseDuDossier</code>, <code>src/lib/dossier-du-comptable.ts:316</code>) : additionnés, novembre et décembre comptent 600,00 € que le client n'a pas payés. Laissé tel quel ici : c'est votre choix, à dire avec A, B ou C.</li>
+<li><strong>Une annulation ne doit pas compter dans « Dépenses »</strong> : passée au PDF comme une sortie ordinaire, elle ajouterait 600,00 € (<code>estUneDepense</code>). La planche l'en écarte ; le code aura besoin d'une donnée à part.</li>
+<li><strong>« Acompte » et « dossier de novembre » ne sont pas dans l'annulation</strong> (<code>Correction</code>) : le premier se lit sur le règlement retiré (<code>nomAcompte</code>, <code>reglements_retires</code>), le second sur l'arrêt qui l'avait rangé. Un dossier qui n'est pas un mois plein dira ses dates.</li>
+<li><strong>Une annulation qui ne touche pas le client</strong> (<code>reprise</code>) n'a pas de « Reste dû » qui change ; une facture sans registre ce mois-là devra l'ouvrir.</li>
+</ul>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien : une planche, aucune ligne de <code>src/</code>.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>états de la planche</td>
+<td><code>grep -o '&lt;div data-planche="' appli/soignee/annulations-sur-le-pdf.html | wc -l</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>comptes où une annulation peut aller</td>
+<td><code>grep -n 'compte: text("compte", { enum' src/server/db/schema.ts</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>appli/scripts/annulations-sur-le-pdf/</code>, trois fichiers neufs</td>
+<td><code>ls appli/scripts/apport-sur-le-pdf</code> : le modèle, qui réécrivait un texte par-dessus la page ; ici une copie du code, qui lève si un repère a disparu</td>
+<td><code>git grep -n "annulations-sur-le-pdf" -- scripts src</code> : aucun appelant</td>
+<td>joués de bout en bout ; <code>npx tsc --noEmit</code></td>
+</tr>
+<tr>
+<td><code>appli/essais.html</code>, un lien de plus</td>
+<td><code>grep -c "annulations-sur-le-pdf" appli/essais.html</code> : 1</td>
+<td><code>grep -l "essais.html" scripts/test-*.ts</code></td>
+<td><code>npm run verifier:avant-fusion</code></td>
+</tr>
+<tr>
+<td><code>TODO.md</code>, la ligne du PDF</td>
+<td><code>grep -n "ne liste pas les annulations" TODO.md</code> : 1</td>
+<td><code>scripts/test-todo-sans-titre-menteur.ts</code></td>
+<td><code>npm run verifier:avant-fusion</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>node scripts/planche-figee/parcourir.mjs</code>, les quatre boutons à 390 px</td>
+<td>0 état inattendu, 0 geste muet, 0 erreur</td>
+</tr>
+<tr>
+<td>Regardé</td>
+<td>les pages entières de B et C ; les quatre états, au téléphone et en large</td>
+</tr>
+<tr>
+<td>Le FEC du même exemple (<code>ecrituresDuDossier</code>, affiché par <code>exemple.ts</code>)</td>
+<td>411 débit 600,00, 5112 crédit 600,00, 44571 débit 100,00, 44574 crédit 100,00</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code></td>
+<td>@@CONTROLE@@</td>
+</tr>
+<tr>
+<td>Batterie, suites base</td>
+<td>pas jouées, à votre demande : aucune ligne de <code>src/</code> ne change</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>@@REVUE@@</p>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : @@N@@</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Vous</strong> : A, B ou C ; et « Encaissé », avec ou sans l'annulation.</li>
+<li><strong>Ensuite</strong> : le code, un lot de niveau 3.</li>
+</ul>
+</main>
+</body>
+</html>
