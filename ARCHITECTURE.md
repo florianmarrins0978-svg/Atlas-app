@@ -38461,7 +38461,7 @@ certification ISO 27001 (ou SecNumCloud).
 
 **L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
 
-**Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
+**Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à quatre millions de pixels (2 400 de haut jusqu'au §758), netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
 
 ## §612 : La visite guidée est servie par l'appli elle-même, depuis le fichier du site
 
@@ -43223,7 +43223,8 @@ Une photo couchée choisie aujourd'hui se range telle qu'elle arrive.
 fichiers chez chaque artisan pour un défaut que la lecture corrige seule.
 Redresser à l'entrée de chaque porte : sept portes, et la huitième referait le
 défaut. Ajouter sharp à `src/` pour tourner les pixels : un module natif de
-plus sur chaque espace, pour un calcul de matrice. Une photo PNG : son
+plus sur chaque espace, pour un calcul de matrice (il y est entré au §758, où
+il faut lire les pixels ; ce calcul-ci s'en passe toujours). Une photo PNG : son
 étiquette (bloc `eXIf`) est rare et pdf-lib ne la lit pas ; elle reste posée
 telle qu'elle est rangée.
 
@@ -44409,18 +44410,18 @@ puis la phrase de sa capture. Le croquis était tombé dans le même trou le
   « tronquée », que chacun des onze lecteurs devait penser à regarder : sept
   l'oubliaient, le végétal, l'allure et le calendrier en accusant la photo. Le
   croquis, lui, la regardait depuis octobre sur une valeur que `lireImages` ne
-  rendait jamais. Maintenant personne n'a rien à penser ; seuls le ticket et le
-  document montré à l'assistant réclament le début.
+  rendait jamais. Maintenant personne n'a rien à penser ; seul le document
+  montré à l'assistant réclame le début (le ticket aussi, jusqu'au §758).
 - **La fin se lit au même endroit pour les deux fournisseurs** (`finDeReponse`) :
   `stop_reason` chez Anthropic, `finish_reason` chez OpenAI. Toute coupure
   s'écrit au journal (`ia_reponse_coupee`, l'usage et le plafond). Un texte et
   une conversation gardent la réussite marquée `fin` : la dictée et l'assistant
   la lisent, et l'assistant dit sa réponse coupée.
-- **Des lignes illisibles ne coûtent pas le total d'un ticket** (`objetDuTicket`),
-  qu'elles soient coupées ou mal écrites. Elles viennent en dernier ; elles
+- **Des lignes illisibles ne coûtent pas le total d'un ticket.** Elles
   s'oublient alors toutes, parce qu'un ticket recopié à moitié passerait pour le
   ticket entier dans le dossier. La feuille dit qu'elles n'ont pas pu être
-  recopiées, facture autoliquidée comprise.
+  recopiées, facture autoliquidée comprise. Le jour même, le total et les lignes
+  se demandent à part (§758).
 - **Un devis lu pour le plan d'arrosage dit pourquoi il ne l'a pas été**
   (`lireDevisFournisseur` rend sa raison) : « Reprenez la photo, bien à plat » se
   disait aussi pour un compte sans crédit ou un fournisseur trop lent.
@@ -44431,18 +44432,19 @@ puis la phrase de sa capture. Le croquis était tombé dans le même trou le
 
 | lecture | besoin mesuré | avant | maintenant |
 |---|---|---|---|
-| ticket | 561 jetons pour 20 lignes, environ 27 par ligne | 512 | 2 400, plus de quatre-vingts lignes |
-| devis ou facture d'un fournisseur | environ 69 par ligne d'article | 4 096, coupé vers la 58ᵉ ligne | 8 192 |
-| document montré à l'assistant | le document recopié | 512, vingt lignes | 4 096 |
+| ticket | 561 jetons pour 20 lignes, environ 27 par ligne | 512 | par morceau (§758) : 500 pour le total, 4 096 pour les lignes |
+| devis ou facture d'un fournisseur | environ 69 par ligne d'article | 4 096, coupé vers la 58ᵉ ligne | 8 192 par page (§758) |
+| document montré à l'assistant | le document recopié | 512, vingt lignes | 4 096 par page (§758) |
 | pièce importée | 200, champs longs | 400 | 1 024 |
 | calendrier d'école | 780 pour 86 jours | 3 000 | inchangé |
 | facture hors de Cause, véhicule, attestation, allure | 22, 98, 33, 164 | 512, 512, 256, 1 024 | inchangé |
 | croquis, observation d'un végétal | pas mesuré | 4 096, 1 500 | inchangé |
 
-**Pourquoi le ticket s'arrête à 2 400.** Une image a 55 secondes
-(`DELAI_LECTURE_IMAGE_MS`) ; une réponse coupée garde le total, une réponse trop
-lente perd tout. 2 400 jetons y tiennent dès 50 par seconde. Rejoué chez OpenAI :
-un ticket de 60 lignes entier en 14 secondes, un de 180 coupé, total juste.
+**Le ticket à 2 400 n'a tenu qu'un matin.** Une image a 55 secondes
+(`DELAI_LECTURE_IMAGE_MS`), et une seule réponse y portait tout le ticket. Un
+ticket de 180 lignes y perdait ses lignes, et son total : 3 760,80 € rendus pour
+3 760,00 €, écrits ici « total juste » sans avoir été comparés. Le §758 le
+remplace.
 
 **Pas vérifié : Anthropic, qui lit ses tickets en production.** Les deux clés y
 sont posées et `LLM_PROVIDER` n'y figure pas (`docs/scaleway-a-transmettre.md`) :
@@ -44456,3 +44458,86 @@ le délai, et l'écran dit alors qu'il n'a pas répondu à temps.
 fournisseur coupe au `max_tokens` que la requête porte, comme un vrai, et la
 coupure est suivie chez les onze lecteurs. Un modèle qui rendrait toujours sa
 réponse entière laissait passer ce défaut.
+
+## §758 : Un long papier se lit en morceaux, chacun à la taille que l'IA voit
+
+Sa demande du 22 décembre 2026 : *« si je scanne un grand ticket faut que ça
+fonctionne aussi »*. Le §757 sauvait le total d'un long ticket ; ses lignes
+restaient perdues, et parfois son total était faux.
+
+**La cause.** Deux limites tiennent à la taille du papier. Un modèle réduit une
+grande image avant de la lire (Anthropic : 1 568 pixels de côté et 1,15 million
+en tout ; OpenAI : 2 048 de côté, puis 768 pour le petit) : un ticket haut et
+étroit y arrive illisible. Et une réponse a un plafond et un délai. Relever l'un
+ou l'autre repousse la limite d'un ticket.
+
+**Ce qui est décidé.**
+
+- **Une pièce se coupe avant de partir** (`morceauxALire`,
+  `src/server/morceaux-a-lire.ts`) : un ticket redressé en bandes, un PDF page
+  par page, vingt morceaux au plus (une page de devis garde ainsi sa place
+  entière jusqu'à la vingtième). Le ticket, la facture d'un fournisseur, le devis
+  du plan d'arrosage et le document montré à l'assistant passent par elle ; une
+  photo non redressée reste entière, on ne sait pas où passent ses lignes.
+- **`sharp` entre dans `src/`, que le §737 avait écarté.** Il s'agissait alors
+  de tourner une photo, une matrice y suffisait ; ici il faut les pixels, sur le
+  serveur. Il était déjà installé, par Next : il est maintenant déclaré.
+- **La coupe suit le blanc entre deux lignes, et chaque bande se remet
+  d'aplomb** (`src/lib/bandes-du-ticket.ts`). Un ticket reste penché ou creusé
+  de quelques pixels après le redressement : coupé droit, le prix d'un article
+  tombait dans la bande du voisin, ou en face d'un autre. Une bande fait 1,6 fois
+  la largeur (mesuré : 1,2 n'est pas mieux et coûte un tiers d'appels en plus,
+  2,0 perd des lignes).
+- **Le total se demande à part, sur tous les morceaux à la fois**
+  (`lire-ticket.ts`) : un total ne se lit pas sur une bande qui n'en porte qu'un
+  bout, et ne dépend plus de la longueur du ticket. Les lignes se recopient
+  bande par bande, toutes en même temps.
+- **Un total écrit sur aucune ligne n'est pas proposé, ni rien d'autre.** Sur la
+  photo entière d'un long ticket, OpenAI répond quand même : 173,78 € pour
+  4 039,51 €, 1 996,73 € pour 1 956,73 €, un magasin et 482,70 € inventés. Le
+  total et les lignes viennent de deux lectures, l'une contrôle l'autre
+  (`montantImprime`). Une première version posait une réserve à côté du faux
+  montant : écartée, un montant faux déjà dans la case s'ajoute d'un appui. Sur
+  vingt-deux papiers remis droits, le total était toujours sur une ligne : aucun
+  refus à tort. Un morceau en panne n'est pas une preuve, il garde le total.
+- **Plus de soixante lignes sur une seule image ne se gardent pas**
+  (`LIGNES_LISIBLES`). Mesuré sur la photo entière : 43 justes sur 56, 30 sur 76,
+  6 sur 81. Elles servent à vérifier le total, qui reste juste jusqu'à 80. Une
+  recopie coupée est « illisible » sur une image (188 lignes écrites, deux
+  vraies) et une simple « panne » sur un PDF, dont le texte est toujours net.
+- **Une page de devis qui manque, et le devis n'est pas lu** : il passerait pour
+  entier. Un ticket garde son total quand un morceau tombe en panne, et perd
+  toutes ses lignes, pour la même raison.
+- **Le ticket gardé se borne en surface** (`SURFACE_GARDEE`, quatre millions de
+  pixels), plus en hauteur : 2 400 de haut ôtait à un long ticket la moitié de sa
+  finesse. `LARGEUR_MIN` passe de 650 à 450 pixels, mesuré : au-dessous, la
+  lecture se trompe vraiment ; à 650, un ticket de 100 lignes pris entier était
+  refusé, et l'écran conseillait de le prendre en deux fois, ce dont
+  l'application faisait deux achats.
+- **Mille lignes gardées par achat, douze cents prix pris d'un devis**
+  (`LIGNES_MAX`, `LIGNES_DU_DEVIS_MAX`) : à deux cents, la fin d'un papier enfin
+  lu en entier se perdait sans un mot. Au-delà de douze cents, l'écran refuse et
+  le dit.
+- **Le document montré à l'assistant se recopie avant de se décrire**
+  (`regarder-photo.ts`). « En quelques lignes » contredisait « mot pour mot » :
+  23 références rendues sur 130, sans le dire.
+
+**Mesuré chez OpenAI, sur des papiers inventés.** De 30 à 200 lignes, total, TVA
+et date justes partout ; 156 lignes sur 156 à 160 articles, 188 sur 196 à 200,
+144 sur 146 penché et flou, 100 sur 126 très flou (la feuille dit « photo
+floue »). Une facture de 130 lignes sur trois pages : un échec d'un bloc, 130
+prix justes sur 130 page par page, et 130 références sur 130 devant
+l'assistant. 6 à 9 secondes pour un long ticket.
+
+**Ce que ça coûte.** Chaque bande part deux fois. Par la règle du compteur, un
+petit ticket passe de 1,7 à 2,4 centimes ; un ticket de 160 lignes en coûte 15.
+
+**Pas vérifié.** Anthropic, qui lit ses tickets en production : ni sa lecture, ni
+la limite d'appels par minute de son compte, qu'un long ticket sollicite davantage
+(une panne garde le total). Et de vrais longs tickets photographiés.
+
+**Ce qui le tient.** `scripts/test-grand-ticket-db.ts` va de la photo à la base et
+au PDF du comptable, sous `atlas_app`, avec un faux modèle qui réduit l'image et
+ne rend que les lignes qu'il y retrouve ; `test-bandes-du-ticket.ts`,
+`test-lecture-ticket.ts`, `test-ticket-imprime.ts`, `test-redresser-ticket.ts`,
+`test-coins-du-ticket-e2e.ts`.

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { consigneDeLecture, lireReponseTicket as lireAuJour } from "../src/server/ai/services/lire-ticket";
+import { consigneDeLecture, lignesDuMorceau, lireReponseTicket as lireAuJour, type MorceauRecopie } from "../src/server/ai/services/lire-ticket";
 
 // Ce que le modèle répond, et ce qu'on en tire.
 //
@@ -23,7 +23,9 @@ console.log("=== Lire la réponse d'un ticket ===\n");
 // Le jour de la lecture est FIXÉ : un contrôle qui lirait l'horloge rougirait
 // tout seul dans deux ans, sur des tickets de 2026 devenus trop vieux.
 const AUJOURDHUI = "2026-10-26";
-const lireReponseTicket = (texte: string) => lireAuJour(texte, AUJOURDHUI);
+// Le ticket recopié à côté de l'en-tête : il porte les totaux que ces cas lisent.
+const RECOPIE = [{ g: "TOTAL", d: "96,00" }, { g: "50,00 120,00", d: "18,90 €" }];
+const lireReponseTicket = (texte: string, morceaux: MorceauRecopie[] = [RECOPIE]) => lireAuJour(texte, morceaux, AUJOURDHUI);
 
 const BON = `{"fournisseur":"Station Total Pessac","date":"2026-08-12","total_ttc":96,"taux_tva":20,"tva":16}`;
 
@@ -209,61 +211,84 @@ cas("le délai de récupération se tient jusqu'au 1er janvier d'il y a deux ans
   assert.equal(duJour.ok && duJour.ticket.date, "2026-10-26");
 });
 
-cas("les lignes imprimées se recopient telles quelles, doublons compris", () => {
-  const r = lireReponseTicket(
-    `{"fournisseur":"INTERMARCHE","date":"2026-10-22","total_ttc":30.12,"taux_tva":5.5,"tva":1.57,"lignes":[{"g":"REAL THAI LAIT COCO","d":"1,66 EUR A"},{"g":"REAL THAI LAIT COCO","d":"1,66 EUR A"},{"g":"MONTANT DU","d":"30,12 EUR"}]}`
-  );
+cas("les morceaux se suivent dans l'ordre du papier, doublons compris", () => {
+  const lait = { g: "REAL THAI LAIT COCO", d: "1,66 EUR A" };
+  const r = lireReponseTicket(`{"fournisseur":"INTERMARCHE","date":"2026-10-22","total_ttc":30.12,"taux_tva":5.5,"tva":1.57}`, [[lait, lait], [{ g: "MONTANT DU", d: "30,12 EUR" }]]);
   assert.ok(r.ok);
-  assert.equal(r.ticket.lignes?.length, 3);
-  assert.deepEqual(r.ticket.lignes?.[2], { gauche: "MONTANT DU", droite: "30,12 EUR" });
-  const sans = lireReponseTicket(`{"fournisseur":"X","date":"2026-10-22","total_ttc":5,"taux_tva":20,"tva":0.83}`);
-  assert.equal(sans.ok && sans.ticket.lignes, null);
+  assert.equal(r.ticket.reserve, null);
+  assert.deepEqual(r.ticket.lignes, [
+    { gauche: "REAL THAI LAIT COCO", droite: "1,66 EUR A" },
+    { gauche: "REAL THAI LAIT COCO", droite: "1,66 EUR A" },
+    { gauche: "MONTANT DU", droite: "30,12 EUR" },
+  ]);
 });
 
 cas("la mention « Autoliquidation » allume l'interrupteur, lue par le modèle ou dans les lignes", () => {
-  const dite = lireReponseTicket(`{"fournisseur":"TERRASSEMENT MARTIN","date":"2026-10-20","total_ttc":2400,"taux_tva":null,"tva":null,"autoliquidation":true}`);
+  const total = { g: "TOTAL HT", d: "2 400,00 €" };
+  const mention = [total, { g: "TVA : autoliquidation, art. 283-2 nonies du CGI", d: null }];
+  const dite = lireReponseTicket(`{"fournisseur":"TERRASSEMENT MARTIN","date":"2026-10-20","total_ttc":2400,"taux_tva":null,"tva":null,"autoliquidation":true}`, [[total]]);
   assert.ok(dite.ok && dite.ticket.autoliquidation);
-  assert.ok(dite.ok && !(dite.ticket.reserve ?? "").includes("aucun taux"), "une facture autoliquidée n'a pas de TVA, et c'est voulu");
-  const ecrite = lireReponseTicket(`{"fournisseur":"MARTIN","date":"2026-10-20","total_ttc":2400,"lignes":[{"g":"TVA : autoliquidation, art. 283-2 nonies du CGI","d":null}]}`);
+  assert.ok(dite.ok && !(dite.ticket.reserve ?? "").toLowerCase().includes("aucun taux"), "une facture autoliquidée n'a pas de TVA, et c'est voulu");
+  const ecrite = lireReponseTicket(`{"fournisseur":"MARTIN","date":"2026-10-20","total_ttc":2400}`, [mention]);
   assert.ok(ecrite.ok && ecrite.ticket.autoliquidation, "la mention écrite fait foi, même si le modèle l'oublie");
+  const ailleurs = lireReponseTicket(`{"fournisseur":"MARTIN","date":"2026-10-20","total_ttc":2400}`, [mention, "panne"]);
+  assert.ok(ailleurs.ok && ailleurs.ticket.autoliquidation, "un autre morceau perdu ne l'efface pas");
   const sans = lireReponseTicket(BON);
   assert.ok(sans.ok && !sans.ticket.autoliquidation);
-  const inventee = lireReponseTicket(`{"fournisseur":"X","date":"2026-10-20","total_ttc":10,"autoliquidation":"oui"}`);
+  const inventee = lireReponseTicket(`{"fournisseur":"X","date":"2026-10-20","total_ttc":10,"autoliquidation":"oui"}`, [[{ g: "TOTAL", d: "10,00" }]]);
   assert.ok(inventee.ok && !inventee.ticket.autoliquidation, "seul un vrai « true » compte");
 });
 
-// **Son ticket de gazole du 22 décembre 2026.** La réponse, coupée au milieu
-// d'une ligne recopiée, emportait le total, la TVA et la date, déjà écrits.
-cas("coupée dans les lignes recopiées, la réponse garde ce qui était écrit avant, et le dit", () => {
-  const entiere = `{"fournisseur":"GARAGE DU PORT","date_ecrite":"25/10/2026","total_ttc":10,"taux_tva":20,"tva":1.67,"nature":"carburant","autoliquidation":true,"lignes":[{"g":"Gazole","d":"10,00 €"},{"g":"Total TTC","d":"10,00 €"}]}`;
-  const debutDesLignes = entiere.indexOf('"lignes"');
-  for (let coupe = debutDesLignes + 9; coupe < entiere.length; coupe++) {
-    for (const debut of ["", "\`\`\`json\n"]) {
-      const r = lireReponseTicket(debut + entiere.slice(0, coupe));
-      assert.ok(r.ok, `coupée à ${coupe} : refusée`);
-      assert.deepEqual([r.ticket.fournisseur, r.ticket.date, r.ticket.totalTtc, r.ticket.tvaDeductible, r.ticket.autoliquidation], ["GARAGE DU PORT", "2026-10-25", 10, 1.67, true]);
-      assert.equal(r.ticket.lignes, null, "un ticket recopié à moitié passerait pour le ticket entier");
-      assert.match(r.ticket.reserve ?? "", /lignes/);
-    }
+// **Son ticket de gazole du 22 décembre 2026** : une seule réponse portait le
+// total et les lignes, et les lignes coupées emportaient le total.
+cas("un morceau perdu garde le total, oublie toutes les lignes, et le dit", () => {
+  for (const perdu of ["illisible", "panne"] as const) {
+    const r = lireReponseTicket(BON, [RECOPIE, perdu]);
+    assert.ok(r.ok && r.ticket.totalTtc === 96 && r.ticket.tvaDeductible === 16, perdu);
+    assert.equal(r.ticket.lignes, null, "un ticket recopié à moitié passerait pour le ticket entier");
+    assert.match(r.ticket.reserve ?? "", /lignes/);
   }
-  const complete = lireReponseTicket(entiere);
-  assert.ok(complete.ok && complete.ticket.lignes?.length === 2 && complete.ticket.reserve === null);
+  const muet = lireReponseTicket(BON, ["panne"]);
+  assert.ok(muet.ok && muet.ticket.totalTtc === 96, "une panne du fournisseur n'est pas un ticket illisible");
 });
 
-cas("coupée avant les lignes, rien n'est sûr : aucun champ n'est proposé", () => {
-  assert.ok(!lireReponseTicket(`{"fournisseur":"GARAGE DU PORT","total_ttc":10,"taux_`).ok);
+// Un ticket de 160 lignes pris de trop loin : 173,78 € rendus pour 4 039,51 €.
+cas("un papier dont aucune ligne ne se recopie ne propose aucun montant", () => {
+  for (const morceaux of [["illisible"], ["illisible", "illisible"], [[]], [[], "illisible"]] as MorceauRecopie[][]) {
+    const r = lireReponseTicket(BON, morceaux);
+    assert.ok(!r.ok && /ne se lit pas avec certitude/.test(r.raison), JSON.stringify(morceaux));
+  }
 });
 
-cas("une ligne mal écrite par le modèle ne coûte pas le total", () => {
-  const r = lireReponseTicket(`{"fournisseur":"GARAGE DU PORT","total_ttc":10,"tva":1.67,"lignes":[{"g":"Raccord 3/4" laiton","d":"10,00 €"}]}`);
-  assert.ok(r.ok && r.ticket.totalTtc === 10 && r.ticket.lignes === null, JSON.stringify(r));
+// La photo entière d'un ticket de 180 lignes : « WHOLE FOODS », 482,70 €, et
+// soixante-cinq lignes, tout inventé. Proposé avec une réserve, il partait au
+// comptable s'il ne la lisait pas.
+cas("un total que le ticket recopié ne porte nulle part fait refuser la lecture entière", () => {
+  const ailleurs = [{ g: "TOTAL TTC", d: "69,00" }];
+  for (const morceaux of [[ailleurs], [{ douteuses: ailleurs }]] as MorceauRecopie[][]) {
+    const r = lireReponseTicket(BON, morceaux);
+    assert.ok(!r.ok && /ne se lit pas avec certitude/.test(r.raison), JSON.stringify(r));
+  }
+  // Écrit à gauche, en deuxième montant, avec des milliers : il y est.
+  const y = lireReponseTicket(`{"fournisseur":"X","date":"2026-08-12","total_ttc":1096.5,"taux_tva":20,"tva":182.75}`, [[{ g: "HT 913,75 TTC 1 096,50 €", d: null }]]);
+  assert.ok(y.ok && y.ticket.reserve === null, JSON.stringify(y));
 });
 
-cas("la mention « Autoliquidation » se lit aussi dans des lignes coupées", () => {
-  const r = lireReponseTicket(`{"fournisseur":"X","total_ttc":100,"autoliquidation":false,"lignes":[{"g":"TVA : autoliquidation","d":null},{"g":"Tot`);
-  assert.ok(r.ok && r.ticket.autoliquidation);
-  const sans = lireReponseTicket(`{"fournisseur":"X","total_ttc":100,"autoliquidation":false,"lignes":[{"g":"Gazole","d":null},{"g":"Tot`);
-  assert.ok(sans.ok && !sans.ticket.autoliquidation, "le nom du champ ne compte pas pour la mention");
+cas("des lignes trop petites pour être sûres vérifient le total, et ne se gardent pas", () => {
+  const r = lireReponseTicket(BON, [{ douteuses: RECOPIE }]);
+  assert.ok(r.ok && r.ticket.totalTtc === 96, JSON.stringify(r));
+  assert.equal(r.ticket.lignes, null);
+  assert.match(r.ticket.reserve ?? "", /lignes/);
+});
+
+cas("les lignes d'un morceau se lisent dans leur enveloppe ou sans elle ; le reste est illisible", () => {
+  const tableau = `[{"g":"Raccord [laiton]","d":"10,00 €"}]`;
+  for (const texte of [`{"lignes": ${tableau}}`, tableau, "```json\n" + tableau + "\n```", `Voici :\n{"lignes":${tableau}}`]) {
+    assert.deepEqual(lignesDuMorceau(texte), JSON.parse(tableau), texte);
+  }
+  for (const texte of ["Je ne peux pas lire ce ticket.", "", `[{"g":"Raccord 3/4" laiton"}]`, `{"lignes":[{"g":"Gaz`]) {
+    assert.equal(lignesDuMorceau(texte), "illisible", texte);
+  }
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Lecture d'un ticket — ${echecs} échec(s).`);

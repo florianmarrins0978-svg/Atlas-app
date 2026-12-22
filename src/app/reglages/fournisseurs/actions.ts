@@ -7,6 +7,7 @@ import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { morceauxALire } from "@/server/morceaux-a-lire";
 import { logger } from "@/server/logger";
 import { lireDevisFournisseur } from "@/server/ai/services/lire-devis-fournisseur";
 import { lireFichierTarifs } from "@/server/import/lire-fichier-tarifs";
@@ -30,6 +31,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserPourRecherche } from "@/lib/recherche-client";
 import { lireUnMontantTape, montantLu } from "@/lib/import-tarifs";
 import {
+  LIGNES_DU_DEVIS_MAX,
   lignesDuTableau,
   rapprocherDuPrix,
   sourceDeLaFactureLue,
@@ -301,7 +303,7 @@ async function preparerLeFichier(
 async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promise<DevisLu | null> {
   if (pret.nature === "tableur") return pret.luDuTableur;
   try {
-    const lu = await lireDevisFournisseur(pret.octets.toString("base64"), pret.mimeRange, rubrique);
+    const lu = await lireDevisFournisseur(await morceauxALire({ octets: pret.octets, mimeType: pret.mimeRange, redressee: false }), rubrique);
     return lu.ok ? lu.devis : null;
   } catch (err) {
     journaliser("Lecture d'un devis reçu impossible", err);
@@ -376,6 +378,8 @@ export async function deposerDevisRecuAction(
 
 type LigneAPrendre = { designation: string; reference?: string | null; unite: string; prixHt: string };
 
+const TROP_DE_PRIX: Refus = { ok: false, raison: `Pas plus de ${LIGNES_DU_DEVIS_MAX} prix à la fois. Déposez ce document en plusieurs fois.` };
+
 /**
  * Ce qu'il a accepté d'un devis ou d'une facture lus passe dans ses prix, la
  * partie « Prix » de la fiche (et non « Mes prix », l'écran de ses grilles de
@@ -403,7 +407,7 @@ async function prendreLesLignes(
   let connus: PrixConnu[] = await prixDeLaSociete(ctx, societe.id);
   let ajoutes = 0;
   let refuses = 0;
-  for (const l of lignes.slice(0, 200)) {
+  for (const l of lignes) {
     const nom = l.designation?.replace(/\s+/g, " ").trim().slice(0, 160);
     // La règle qui a lu la ligne la relit ici (`montantLu`) : un prix à zéro
     // venu du navigateur est refusé comme il l'aurait été sur le devis.
@@ -442,6 +446,7 @@ export async function accepterLignesDuDevisAction(
 ): Promise<{ ok: true; ajoutes: number; refuses: number } | Refus> {
   const garde = await patron("prendre les prix d'un devis reçu");
   if (!garde.ok) return garde;
+  if (lignes.length > LIGNES_DU_DEVIS_MAX) return TROP_DE_PRIX;
   try {
     const devis = await getDevisRecu(garde.ctx, devisId);
     if (!devis) return { ok: false, raison: "Ce document n’existe plus." };
@@ -525,6 +530,7 @@ export async function rangerLeDevisLuAction(
     journaliser("Lignes d'un devis lu illisibles", err);
     return { ok: false, raison: "Les prix cochés ne se lisent pas. Rechargez l’écran." };
   }
+  if (lignes.length > LIGNES_DU_DEVIS_MAX) return TROP_DE_PRIX;
   const mail = lireAdresseMail(texte("email"));
   if (!mail.ok) return mail;
   const tel = lireTelephone(texte("telephone"));

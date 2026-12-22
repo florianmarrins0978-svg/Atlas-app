@@ -6,7 +6,9 @@ import {
   rapprocherDuPrix,
   societeReconnue,
   sourceDeLaFactureLue,
+  reunirLesPages,
   sourceDuDevisLu,
+  type DevisLu,
   typeDuFichierRecu,
 } from "../src/lib/devis-fournisseur-lu";
 import { lireTableau } from "../src/lib/import-tarifs";
@@ -248,6 +250,18 @@ test("un devis en photo et le même en Excel donnent les mêmes prix", () => {
     parTableur.lignes.map((l) => [l.designation, l.prixHt])
   );
   assert.equal(parIa?.ecartees, parTableur.ecartees);
+});
+
+test("un devis de plusieurs pages se réunit : l'en-tête de la première, les totaux de la dernière", () => {
+  const page = (o: Partial<DevisLu>): DevisLu => ({ emetteur: null, lignes: [], ecartees: 0, totalHt: null, totalTtc: null, ...o });
+  const ligne = (designation: string) => ({ designation, reference: null, quantite: null, unite: "pièce", prixHt: "1.00" });
+  const garnier = { nom: "Garnier", email: null, telephone: null };
+  const r = reunirLesPages([
+    page({ emetteur: garnier, lignes: [ligne("a")], totalHt: "100.00" }), // un report de bas de page
+    page({ emetteur: { nom: "Garnier SAS", email: null, telephone: null }, lignes: [ligne("b")], ecartees: 2, totalHt: "300.00", totalTtc: "360.00" }),
+    page({ ecartees: 1 }), // les conditions générales
+  ]);
+  assert.deepEqual(r, { emetteur: garnier, lignes: [ligne("a"), ligne("b")], ecartees: 3, totalHt: "300.00", totalTtc: "360.00" });
 });
 
 console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

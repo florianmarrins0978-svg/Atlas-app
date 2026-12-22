@@ -11,7 +11,7 @@ ligne : la batterie attend ton go.
 | Ton ticket de gazole | lu en entier, trois fois sur trois, par la vraie IA d'OpenAI : 10,00 €, TVA 1,67 €, 21/12/2026, carburant, garage reconnu | ta photo rejouée le 22 décembre avec le code du lot ; avec celui de `main`, la phrase de ta capture |
 | La cause | trouvée, corrigée à la racine | `src/server/ai/providers/llm/interface.ts` (`OptionsVision`) : chaque lecture dit la place de sa réponse. Elle avait 512 jetons, ton ticket en demande 561 |
 | **Chez Anthropic, l'IA qui lit tes tickets en ligne** | **pas vérifié** : aucune clé ici. Même plafond de 512, même correction, éprouvée contre un faux serveur qui coupe comme le vrai | `src/server/env.ts` (les deux clés posées : Anthropic) ; `scripts/test-appel-fournisseurs-ia.ts` |
-| Un ticket très long | garde son total ; la feuille dit que ses lignes n'ont pas pu être recopiées | `src/server/ai/services/lire-ticket.ts` (`objetDuTicket`) ; rejoué chez OpenAI avec 180 lignes |
+| Un ticket très long | **ce document disait « garde son total », c'était faux** : à 180 lignes, 3 760,80 € lus pour 3 760,00 €, sans que je compare. Corrigé le jour même : `docs/lot-grand-ticket.md` | `src/server/morceaux-a-lire.ts` |
 | Une facture fournisseur de plus d'une soixantaine de lignes | même défaut, corrigé : 90 lignes lues sur 90, total juste | `src/server/ai/services/lire-devis-fournisseur.ts` (`PLACE_DU_DEVIS`) |
 | Un document montré à l'assistant, une longue dictée par OpenAI | même défaut, corrigé | `src/server/ai/services/regarder-photo.ts` ; `src/server/ai/providers/appel-fournisseur.ts` (`MAX_TOKENS_TEXTE`) |
 | Croquis, végétal, allure du devis, calendrier d'école, pièce importée | une lecture coupée se dit coupée, au lieu d'accuser la photo | `src/server/ai/providers/appel-fournisseur.ts` (`lectureDImage`) ; les onze lecteurs suivis par la même suite |
@@ -43,6 +43,8 @@ tombait avant. Il est complété (`docs/bilan-production-scaleway.md`).
 
 ## Les inventaires
 
+Comptés dans le code de ce lot (`2a4c57b7a`) ; le suivant, `docs/lot-grand-ticket.md`, en a changé quelques-uns.
+
 | Liste | Commande qui l'a tirée du code | Nombre |
 |---|---|---|
 | lectures d'image de l'application | `git grep -n "\.lireImages(" -- src` | 11 : ticket, document montré à l'assistant, devis fournisseur, croquis, calendrier d'école, véhicule, facture hors de Cause, attestation, allure, végétal, pièce importée |
@@ -53,7 +55,7 @@ tombait avant. Il est complété (`docs/bilan-production-scaleway.md`).
 | écrans et actions qui lisent un ticket, un devis fournisseur ou un document montré | `git grep -nE "(rangerTicketAction\|lireDevisFournisseur\|regarderPhoto)\(" -- src/app` | 6 lignes, dont la déclaration de l'action : le ticket depuis Ma TVA et depuis le relevé (`CarteARegarder.tsx`), le devis depuis le plan d'arrosage et la fiche d'un fournisseur, le document depuis l'assistant |
 | phrases « rien d'exploitable » | `git grep -nE "raison: .*rien rendu" -- src` | 9 : ticket, allure, croquis, végétal, et la discussion du plan, qui est du texte ; dites seulement devant une réponse entière et illisible |
 | points d'entrée atteints | `npm run niveau` | 178 : niveau 3, toute l'application passe par le compteur de l'IA |
-| écrans regardés | `npm run voir -- /paysage/arrosage` (puis `/reglages/fournisseurs`, `/termines/comptable`) ; Ma TVA et l'assistant joués au doigt avec ta photo et la vraie IA d'OpenAI | 5 : dans Ma TVA, « Scanner un ticket », « Photo ou fichier », et la feuille s'ouvre en 5 secondes avec le garage, la date, carburant, 10,00, 20 %, 1,67 ; un ticket inventé de 180 lignes garde son total et dit ses lignes manquantes ; l'assistant dit « Photo lue ». Le végétal, l'école, le véhicule et l'import : par leurs suites navigateur, sans vraie IA |
+| écrans regardés | `npm run voir -- /paysage/arrosage` (puis `/reglages/fournisseurs`, `/termines/comptable`) ; Ma TVA et l'assistant joués au doigt avec ta photo et la vraie IA d'OpenAI | 5 : dans Ma TVA, « Scanner un ticket », « Photo ou fichier », et la feuille s'ouvre en 5 secondes avec le garage, la date, carburant, 10,00, 20 %, 1,67 ; un ticket inventé de 180 lignes disait ses lignes manquantes (son total, faux de 80 centimes, n'avait pas été comparé : `docs/lot-grand-ticket.md`) ; l'assistant dit « Photo lue ». Le végétal, l'école, le véhicule et l'import : par leurs suites navigateur, sans vraie IA |
 
 ## Ce que chaque lecture demande
 
@@ -133,7 +135,7 @@ commit. Quinze trouvailles, toutes relues dans le code : quatorze corrigées, un
 ## La mesure
 
 - trouvé par la revue : 15
-- trouvé par le patron après livraison : 0
+- trouvé par le patron après livraison : 1 (un grand ticket ne se lisait pas en entier : `docs/lot-grand-ticket.md`)
 
 Ta question vient d'un oubli plus ancien : le 16 décembre, « le ticket de gasoil :
 la cause trouvée » n'en avait trouvé qu'une sur deux. Ce bilan-là n'a pas de

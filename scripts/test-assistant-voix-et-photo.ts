@@ -59,7 +59,7 @@ async function main() {
 
   await test("SANS VISION, on refuse proprement — et on le DIT", async () => {
     _reinitialiserFabriqueLLM(fournisseurAveugle);
-    const r = await regarderPhoto("AAAA", "image/jpeg");
+    const r = await regarderPhoto([{ base64: "AAAA", mimeType: "image/jpeg" }]);
     assert.equal(r.ok, false);
     if (r.ok) return;
     // **Un refus qui parle du produit, jamais du fournisseur.** « lireImage
@@ -70,7 +70,7 @@ async function main() {
 
   await test("AVEC vision, la lecture revient telle quelle", async () => {
     _reinitialiserFabriqueLLM(fournisseurQuiVoit("Devis Aqua Plus — Taille de haie 12 ml à 18 €/ml"));
-    const r = await regarderPhoto("AAAA", "image/jpeg");
+    const r = await regarderPhoto([{ base64: "AAAA", mimeType: "image/jpeg" }]);
     assert.equal(r.ok, true);
     if (!r.ok) return;
     // Les CHIFFRES doivent survivre : c'est tout l'intérêt d'une photo de devis.
@@ -83,7 +83,7 @@ async function main() {
     // « ok » sur une chaîne vide ferait poser une observation muette dans la
     // conversation, et le modèle répondrait à propos d'une photo qu'il n'a pas.
     _reinitialiserFabriqueLLM(fournisseurQuiVoit("   \n  "));
-    const r = await regarderPhoto("AAAA", "image/jpeg");
+    const r = await regarderPhoto([{ base64: "AAAA", mimeType: "image/jpeg" }]);
     assert.equal(r.ok, false);
   });
 
@@ -97,7 +97,7 @@ async function main() {
         return { succes: false, erreur: erreurIA("quota_depasse", "Quota de vision dépassé.") };
       },
     });
-    const r = await regarderPhoto("AAAA", "image/jpeg");
+    const r = await regarderPhoto([{ base64: "AAAA", mimeType: "image/jpeg" }]);
     assert.equal(r.ok, false);
     if (r.ok) return;
     // « Clé refusée » et « quota dépassé » ne se réparent pas de la même façon.

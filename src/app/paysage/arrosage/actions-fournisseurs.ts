@@ -9,6 +9,7 @@ import type { LigneDemandeEnvoyee } from "@/server/db/schema";
 import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { morceauxALire } from "@/server/morceaux-a-lire";
 import { lireDevisFournisseur } from "@/server/ai/services/lire-devis-fournisseur";
 import type { LigneDevisLue } from "@/lib/devis-fournisseur-lu";
 // Les mêmes bornes qu'un devis reçu dans les réglages : un PDF ou une photo de moins de 8 Mo.
@@ -82,24 +83,23 @@ export async function lireLeDevisDuPlanAction(formData: FormData): Promise<{ ok:
     if (refus) return { ok: false, raison: refus };
     const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
     if (!limite.autorise) return { ok: false, raison: limite.message };
-    let base64: string;
-    let mimeLu: string;
+    let octets: Buffer;
+    let mimeType: string;
     if (mime === "application/pdf") {
-      const brut = new Uint8Array(await fichier.arrayBuffer());
+      octets = Buffer.from(await fichier.arrayBuffer());
       // Un devis de fournisseur ne se mesure pas en pages, comme sur sa fiche
       // (`fournisseurs/actions.ts`) : cinq pages étaient refusées comme une
       // attestation.
-      const refusPdf = await refusDuPdfDepose(brut, null);
+      const refusPdf = await refusDuPdfDepose(octets, null);
       if (refusPdf) return { ok: false, raison: refusPdf };
-      base64 = Buffer.from(brut).toString("base64");
-      mimeLu = mime;
+      mimeType = mime;
     } else {
       const prete = await preparerPhotoEntrante(fichier, "devis fournisseur");
       if (!prete.ok) return { ok: false, raison: prete.raison };
-      base64 = Buffer.from(prete.photo.octets).toString("base64");
-      mimeLu = prete.photo.mimeType;
+      octets = Buffer.from(prete.photo.octets);
+      mimeType = prete.photo.mimeType;
     }
-    const lu = await lireDevisFournisseur(base64, mimeLu, "fournisseur");
+    const lu = await lireDevisFournisseur(await morceauxALire({ octets, mimeType, redressee: false }), "fournisseur");
     if (!lu.ok) return lu;
     return { ok: true, lignes: lu.devis.lignes, ecartees: lu.devis.ecartees };
   } catch (err) {

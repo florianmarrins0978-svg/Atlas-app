@@ -6,6 +6,7 @@ import type { BrowserContext, Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { photoDuLongTicket } from "./_long-ticket";
 import { COINS_DU_TICKET, HAUTEUR_PHOTO, HAUTEUR_TICKET, LARGEUR_PHOTO, LARGEUR_TICKET, photoDeTicket } from "./_photo-de-ticket";
 
 /**
@@ -25,7 +26,9 @@ import { COINS_DU_TICKET, HAUTEUR_PHOTO, HAUTEUR_TICKET, LARGEUR_PHOTO, LARGEUR_
  *   3. sûr de lui, le téléphone montre « Le ticket gardé », le ticket seul,
  *      sans les coins : il valide et la feuille de l'achat vient (sa réponse
  *      du 21 décembre 2026) ;
- *   4. une facture reçue en PDF (sa demande du 8 décembre 2026) part telle
+ *   4. un ticket de 160 lignes, large de 480 pixels dans la photo, se garde
+ *      comme un autre, sans « Ticket trop loin », et sans perdre de finesse ;
+ *   5. une facture reçue en PDF (sa demande du 8 décembre 2026) part telle
  *      quelle, sans feuille des coins, et l'achat la garde en « .pdf ».
  *
  * Des photos FABRIQUÉES : elles disent exactement où est le ticket. **La
@@ -153,6 +156,32 @@ async function main() {
     assert.ok(Math.abs(apercu - HAUTEUR_TICKET / LARGEUR_TICKET) < 0.15, `rapport ${apercu.toFixed(2)} : ce n'est pas le ticket seul`);
     await page.click('[data-atlas="continuer-le-ticket"]');
     await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
+  });
+
+  // « Si je scanne un grand ticket faut que ça fonctionne aussi » (22 décembre
+  // 2026). Il était jugé « trop loin », avec le conseil de le prendre en deux
+  // fois : l'application en aurait fait deux achats. Puis réduit d'un tiers.
+  await test("un ticket de 160 lignes se garde comme un autre, à toute sa finesse", async () => {
+    await ouvrirMaTva();
+    await choisir({ name: "long.jpg", mimeType: "image/jpeg", buffer: await photoDuLongTicket(160) });
+    const garde = page.locator('[data-atlas="feuille-ticket-garde"]');
+    await garde.or(page.locator('[data-atlas="feuille-photo-floue"]')).waitFor({ timeout: 60_000 });
+    assert.equal(await page.locator('[data-atlas="feuille-photo-floue"]').count(), 0, "le téléphone refuse un long ticket pris entier");
+    await page.click('[data-atlas="continuer-le-ticket"]');
+    const feuille = page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..");
+    await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} LONG`, { timeout: 60_000 });
+    await feuille.locator('[data-nature="materiel"]').click();
+    await feuille.locator('input[placeholder="0,00 €"]').fill("4039,51");
+    await page.click('[data-atlas="ajouter-aux-achats"]');
+    let cle: string | undefined;
+    for (let essai = 0; essai < 40 && !cle; essai++) {
+      const { rows } = await pool.query(`SELECT photo_nette_cle FROM achats_tva WHERE fournisseur = $1`, [`${MARQUE} LONG`]);
+      cle = rows[0]?.photo_nette_cle;
+      if (!cle) await page.waitForTimeout(250);
+    }
+    assert.ok(cle, "l'achat n'a pas son ticket nettoyé");
+    const nette = await sharp(`${process.cwd()}/.storage/${cle}`).metadata();
+    assert.ok((nette.width ?? 0) >= 470, `le ticket gardé n'a plus que ${nette.width} pixels de large, contre 480 dans la photo`);
   });
 
   await test("une facture en PDF, tirée de « Fichiers », part telle quelle, et l'achat la garde", async () => {

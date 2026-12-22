@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Un grand ticket se lit en entier (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="un-grand-ticket-se-lit-en-entier-22-décembre-2026">Un grand ticket se lit en entier (22 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<p><strong>Un ticket de 160 lignes scanné dans Ma TVA entre maintenant en base en entier, avec le bon total, la bonne TVA et la bonne date.</strong> Avant ce lot, il perdait toutes ses lignes, et souvent la photo était refusée comme « trop loin ». Éprouvé en base et avec la vraie IA d'OpenAI ; pas encore en ligne : la batterie attend ton go.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Un grand ticket</td>
+<td>lu en entier : 156 lignes sur 156 pour 160 articles et leurs lignes de tête et de pied, total 4 039,51 €, TVA 673,25 €. De 40 à 200 lignes, total, TVA et date justes à chaque fois</td>
+<td><code>src/lib/bandes-du-ticket.ts</code>, <code>src/server/morceaux-a-lire.ts</code> ; joué dans Ma TVA, la ligne relue dans <code>achats_tva</code></td>
+</tr>
+<tr>
+<td>Ton ticket de gazole</td>
+<td>toujours juste : 10,00 €, 1,67 €, 21/12/2026, en 5 secondes</td>
+<td>ta photo rejouée avec ce code</td>
+</tr>
+<tr>
+<td><strong>Un total inventé</strong></td>
+<td>trouvé et fermé. Avec « Garder la photo entière » sur un très long ticket, l'IA rendait 173,78 € au lieu de 4 039,51 €, ou un magasin et 482,70 € qui n'existaient pas. Un total que Cause ne retrouve sur aucune ligne du ticket n'est plus proposé : « Ce papier ne se lit pas avec certitude ». Aucun des 22 papiers bien pris n'est refusé à tort</td>
+<td><code>lireReponseTicket</code>, <code>src/server/ai/services/lire-ticket.ts</code></td>
+</tr>
+<tr>
+<td>« Ticket trop loin » sur un ticket pris en entier</td>
+<td>ne se dit plus jusqu'à 160 lignes environ</td>
+<td><code>LARGEUR_MIN</code>, <code>src/lib/redresser-ticket.ts</code></td>
+</tr>
+<tr>
+<td>Le conseil « prenez un long ticket en deux fois »</td>
+<td>retiré : Cause en aurait fait deux achats, donc deux fois la TVA</td>
+<td><code>src/components/atlas/PriseDuTicket.tsx</code></td>
+</tr>
+<tr>
+<td>Une facture de fournisseur de plusieurs pages</td>
+<td>même défaut, corrigé. 130 lignes sur trois pages : échec avant, 130 prix justes sur 130 maintenant, en 17 secondes</td>
+<td><code>src/server/ai/services/lire-devis-fournisseur.ts</code></td>
+</tr>
+<tr>
+<td>Les prix cochés au-delà de 200</td>
+<td>étaient oubliés sans le dire. Ils entrent jusqu'à 1 200 ; au-delà, l'écran refuse et dit de déposer en plusieurs fois</td>
+<td><code>LIGNES_DU_DEVIS_MAX</code>, <code>src/lib/devis-fournisseur-lu.ts</code></td>
+</tr>
+<tr>
+<td>Un document de plusieurs pages montré à l'assistant</td>
+<td>même défaut, corrigé. Il n'en rendait que 23 références sur 130 sans le dire ; les 130 maintenant, en 9 secondes</td>
+<td><code>src/server/ai/services/regarder-photo.ts</code></td>
+</tr>
+<tr>
+<td>Une photo très floue</td>
+<td><strong>pas parfait</strong> : total juste, 100 lignes sur 126, et la feuille prévient que la photo est floue</td>
+<td>mesuré sur un ticket inventé flouté exprès</td>
+</tr>
+<tr>
+<td><strong>Chez Anthropic, l'IA qui lit tes tickets en ligne</strong></td>
+<td><strong>pas vérifié</strong> : aucune clé ici</td>
+<td><code>src/server/env.ts</code></td>
+</tr>
+<tr>
+<td>De vrais grands tickets photographiés</td>
+<td><strong>pas vérifié</strong> : je n'en ai pas. Mes tickets d'essai sont dessinés, avec table, biais, courbure et flou</td>
+<td>ton prochain grand ticket</td>
+</tr>
+</tbody></table></div>
+<p><strong>Une phrase à corriger de ma part.</strong> Ce matin, j'ai écrit qu'un ticket de 180 lignes gardait « son total juste ». C'était faux : 3 760,80 € au lieu de 3 760,00 €. Je n'avais pas comparé. Il est juste maintenant, et corrigé dans les documents.</p>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Alors fait des teste réel en base pour reproduire et corriger le problème ou les problème éventuelle qu'on pourrait rencontrer, pas de rustine pas de doublon corrigé à la racine et surtout je veux que ça fonctionne, si je scanne un grand ticket faut que ça fonctionne aussi  Vérifie que tout passe correctement et que ça ne casse rien ailleurs</blockquote>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p>Une IA réduit une grande image avant de la regarder. Un ticket est haut et étroit : réduit pour tenir en hauteur, son texte devient trop petit pour être lu. Et recopier 160 lignes d'un coup prend plus de place et de temps que ce qu'on lui donne. Le lot de ce matin sauvait le total ; les lignes restaient perdues.</p>
+<p>Le ticket redressé se coupe maintenant <strong>entre deux lignes</strong>, en bandes que l'IA voit à leur taille. Chaque bande se recopie seule, toutes en même temps, et le total se demande à part, sur le ticket entier. Une facture en PDF se coupe entre deux pages, par la même règle.</p>
+<p>Les deux lectures se contrôlent : un total qui n'est écrit sur aucune ligne ne vient pas du papier, et ne se propose pas.</p>
+<h2 id="ce-qui-a-été-mesuré-avec-la-vraie-ia-openai-le-22-décembre-2026">Ce qui a été mesuré avec la vraie IA (OpenAI, le 22 décembre 2026)</h2>
+<p>Tickets et factures inventés, photographiés de synthèse. Total, TVA et date justes partout.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Papier</th>
+<th>Lignes exactes</th>
+</tr></thead><tbody>
+<tr>
+<td>30 et 40 lignes</td>
+<td>toutes</td>
+</tr>
+<tr>
+<td>80 lignes</td>
+<td>74 sur 76</td>
+</tr>
+<tr>
+<td>120 lignes</td>
+<td>116 sur 116</td>
+</tr>
+<tr>
+<td>160 lignes</td>
+<td>156 sur 156</td>
+</tr>
+<tr>
+<td>180 lignes</td>
+<td>160 sur 176</td>
+</tr>
+<tr>
+<td>200 lignes</td>
+<td>188 sur 196</td>
+</tr>
+<tr>
+<td>150 lignes, penché et flou</td>
+<td>144 sur 146</td>
+</tr>
+<tr>
+<td>90 lignes, trois taux de TVA</td>
+<td>88 sur 88</td>
+</tr>
+<tr>
+<td>130 lignes, très flou</td>
+<td>100 sur 126, « photo floue » affiché</td>
+</tr>
+<tr>
+<td>six factures A4 en photo</td>
+<td>202 sur 204</td>
+</tr>
+<tr>
+<td>facture PDF de trois pages, scannée comme ticket</td>
+<td>130 sur 130</td>
+</tr>
+<tr>
+<td>la même, déposée chez un fournisseur</td>
+<td>130 prix sur 130, dans l'ordre</td>
+</tr>
+<tr>
+<td>la même, montrée à l'assistant</td>
+<td>130 références sur 130</td>
+</tr>
+</tbody></table></div>
+<p>Un grand ticket demande 6 à 9 secondes, contre 17 à 20 avant.</p>
+<p><strong>Et la photo gardée entière</strong>, quand le téléphone ne trouve pas les bords du ticket : le total est juste jusqu'à 80 lignes. À 90, 100, 120, 160, 180 et 200 lignes, la lecture est refusée, sans montant. Entre 60 et 80 lignes, le total entre et la feuille dit que les lignes n'ont pas pu être recopiées. Au-dessous, elles se gardent, avec des erreurs : 43 justes sur 56 à 60 lignes, 35 sur 36 à 40.</p>
+<p><strong>Ce que ça coûte.</strong> Chaque bande part deux fois à l'IA, une pour le total, une pour ses lignes. Par la règle de ton compteur (<code>src/lib/credits-ia.ts</code>), estimé : 2,4 centimes pour un petit ticket (1,7 avant), 8,5 pour 80 lignes, 15 pour 160.</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>lectures d'image de l'application</td>
+<td><code>git grep -nE "maxTokens: [A-Z0-9]" -- src</code></td>
+<td>12 : onze lecteurs, le ticket en demande deux (le total, les lignes)</td>
+</tr>
+<tr>
+<td>qui recopie un papier entier</td>
+<td><code>git grep -nE "(lireTicket|lireDevisFournisseur|regarderPhoto)\(" -- src</code></td>
+<td>7 : trois fonctions, quatre appelants (Ma TVA et le relevé par la même action, la fiche d'un fournisseur, le plan d'arrosage, l'assistant)</td>
+</tr>
+<tr>
+<td>qui coupe une pièce en morceaux</td>
+<td><code>git grep -n "morceauxALire(" -- src</code></td>
+<td>5 : la fonction et ces quatre appelants</td>
+</tr>
+<tr>
+<td>qui redresse un ticket</td>
+<td><code>git grep -nE "\bredresser\(" -- src</code></td>
+<td>2 : la fonction et <code>nettoyer-photo.ts</code></td>
+</tr>
+<tr>
+<td>qui juge la largeur</td>
+<td><code>git grep -nw "LARGEUR_MIN" -- src</code></td>
+<td>5 : <code>redresser-ticket.ts</code> (la photo) et <code>viseur-du-ticket.ts</code> (le scan automatique)</td>
+</tr>
+<tr>
+<td>la place d'un ticket dans l'ancien code</td>
+<td><code>git grep -nE "objetDuTicket|PLACE_DU_TICKET|COTE_GARDE" -- src scripts</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>points d'entrée atteints</td>
+<td><code>npm run niveau</code></td>
+<td>178 : niveau 3, l'argent, et toute l'application par le compteur de l'IA</td>
+</tr>
+<tr>
+<td>suites base et pures jouées</td>
+<td><code>ls scripts/test-*.ts | grep -v e2e | xargs grep -lE "ticket|achats?-?tva|appel-fournisseur|lire-ticket|compteur|credits|ai/services|ai/providers|dossier-comptable|pour-mon-comptable|document-a-lire|lire-piece|erreurIA|nettoyer-photo|viseur|verification-comptable"</code></td>
+<td>165</td>
+</tr>
+<tr>
+<td>les mêmes, pour l'assistant et les prix d'un fournisseur</td>
+<td><code>ls scripts/test-*.ts | grep -v e2e | xargs grep -lE "assistant|fournisseurs/actions|reglages/fournisseurs|prixDeLaSociete|devis-fournisseur-lu"</code></td>
+<td>27 de plus</td>
+</tr>
+<tr>
+<td>suites navigateur jouées</td>
+<td><code>grep -lE "usePriseDuTicket|termines/tva|scanner|photo-ou-fichier|ticket-garde|coins-du-ticket|reglages/fournisseurs|depuis-un-devis|DepuisUnDevis|devis-recu|fournisseur-depuis|CarteARegarder|termines/comptable|lignes_imprimees|placer-mon-logo" scripts/test-*-e2e.ts</code></td>
+<td>31, et 8 pour l'assistant</td>
+</tr>
+<tr>
+<td>écrans ouverts, avec la vraie IA</td>
+<td><code>npm run voir -- /termines/comptable</code>, et de même <code>/paysage/arrosage</code>, <code>/reglages/fournisseurs</code>, <code>/termines/tva</code></td>
+<td>4 : dans Ma TVA, des tickets de 40 et 160 lignes, celui de 160 ajouté aux achats et relu en base, et la feuille « Ticket trop loin » ; chez un fournisseur, la facture de trois pages déposée au doigt, lue en 22 secondes, ses prix pris ; les deux autres s'ouvrent sans erreur</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td>Le ticket se lit en bandes (<code>bandes-du-ticket.ts</code>, <code>morceaux-a-lire.ts</code>)</td>
+<td><code>git grep -nE "maxTokens: [A-Z0-9]" -- src</code> : 12, ouvertes une à une ; la facture d'un fournisseur, le devis du plan d'arrosage, le document montré à l'assistant : corrigés par la même fonction. La pièce importée ne rend que quatre champs ; le croquis, l'allure, l'école ne recopient pas un long papier</td>
+<td><code>git grep -n "morceauxALire(" -- src</code> : 4 appelants</td>
+<td><code>npx tsx scripts/test-bandes-du-ticket.ts</code> ; <code>npx tsx scripts/test-grand-ticket-db.ts</code> ; <code>npx tsx scripts/test-lecture-ticket.ts</code></td>
+</tr>
+<tr>
+<td>Le total et les lignes se demandent à part (<code>lire-ticket.ts</code>)</td>
+<td><code>git grep -n "rangerTicketAction(" -- src/app</code> : Ma TVA et le relevé, même action</td>
+<td><code>git grep -ln "lignesImprimees" -- src</code> : 8 fichiers, la feuille d'achat, la base et le dossier du comptable, qui reçoivent la même forme qu'avant</td>
+<td><code>npx tsx scripts/test-grand-ticket-db.ts</code> (jusqu'au PDF du comptable) ; <code>npm run test:e2e -- --seulement "sans-banque-la-suite,achat-hors-periode,tva-non-recuperable,autoliquidation"</code></td>
+</tr>
+<tr>
+<td>Un total écrit sur aucune ligne est refusé (<code>lire-ticket.ts</code>, <code>montantImprime</code>)</td>
+<td><code>git grep -n "total_ttc|total_ht" -- src/server/ai/services</code> : le devis et la facture hors de Cause montrent leur lecture avant de l'enregistrer, et viennent surtout d'un PDF net ; pas étendu</td>
+<td><code>git grep -n "montantImprime(" -- src</code> : 1, le ticket</td>
+<td><code>npx tsx scripts/test-ticket-imprime.ts</code> (seize façons d'imprimer un montant) ; <code>npx tsx scripts/test-lecture-ticket.ts</code> ; 22 papiers et 10 photos entières chez OpenAI</td>
+</tr>
+<tr>
+<td>Le document montré à l'assistant se lit page par page, et se recopie avant de se décrire (<code>regarder-photo.ts</code>)</td>
+<td><code>git grep -n "quelques lignes" -- src/server/ai/services</code> : 1, qui parle du planning, pas d'un document</td>
+<td><code>git grep -n "regarderPhoto(" -- src</code> : 1 appelant, l'assistant</td>
+<td><code>npx tsx scripts/test-assistant-voix-et-photo.ts</code> ; <code>npx tsx scripts/test-grand-ticket-db.ts</code> (cinq pages) ; <code>npm run test:e2e -- --seulement "assistant,fil-assistant,test-ia-0"</code></td>
+</tr>
+<tr>
+<td>Le devis d'un fournisseur se lit page par page</td>
+<td><code>git grep -n "lireDevisFournisseur(" -- src</code> : 2 appelants</td>
+<td>la même commande : la fiche d'un fournisseur et « Prendre un devis en photo » du plan d'arrosage ; <code>git grep -n "LIGNES_DU_DEVIS_MAX" -- src</code> pour la limite</td>
+<td><code>npx tsx scripts/test-appel-fournisseurs-ia.ts</code> ; <code>npx tsx scripts/test-grand-ticket-db.ts</code> (300 lignes) ; <code>npm run test:e2e -- --seulement "fournisseurs-devis,assistant-joint-le-devis"</code></td>
+</tr>
+<tr>
+<td>Le ticket gardé à sa finesse (<code>SURFACE_GARDEE</code>), la largeur minimale abaissée (<code>LARGEUR_MIN</code>)</td>
+<td><code>git grep -nw "LARGEUR_MIN" -- src</code> : la photo et le viseur, une seule règle</td>
+<td><code>git grep -ln "redresser-ticket\"" -- src</code> : 8 fichiers ; le scan automatique se déclenche aussi sur un ticket plus étroit, la photo du devis et celle du logo n'en prennent ni la largeur ni la finesse, seules changées</td>
+<td><code>npx tsx scripts/test-redresser-ticket.ts</code> ; <code>npx tsx scripts/test-viseur-du-ticket.ts</code> ; <code>npm run test:e2e -- --seulement "coins-du-ticket,scan-automatique,photo-du-check-up"</code></td>
+</tr>
+<tr>
+<td>Mille lignes gardées par achat, au lieu de 200 (<code>ticket-imprime.ts</code>)</td>
+<td>les prix d'un devis coupés à 200 (<code>reglages/fournisseurs/actions.ts</code>) : corrigé</td>
+<td><code>git grep -n "ligneDuTotal(" -- src</code> : le dossier du comptable et sa page de vérification</td>
+<td><code>npx tsx scripts/test-ticket-imprime.ts</code> ; les neuf pages du PDF regardées</td>
+</tr>
+<tr>
+<td><code>sharp</code> déclaré par l'application</td>
+<td><code>npm ls sharp</code> : une seule version, celle que Next installait déjà</td>
+<td><code>git grep -n "from .sharp" -- src</code> : 1, <code>morceaux-a-lire.ts</code> ; l'image de production</td>
+<td><code>npx tsx scripts/test-coherence-dependances.ts</code> ; <code>npx tsx scripts/test-image-complete.ts</code> ; l'image elle-même : pas vérifié, elle se bâtit sur GitHub</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<p>Le code (<code>npx tsc --noEmit</code>), son style et les dix gardes du dépôt : verts. Les 192 suites base et pures : 192 vertes. Une était rouge à cause du lot (<code>test-sans-banque-la-suite-db</code>, qui comptait un appel à l'IA par ticket : il y en a maintenant deux au moins) ; quatre autres ne se jouent que sur la base d'essai elle-même, mes copies leur refusant un droit. Les 39 suites navigateur (31, et 8 pour l'assistant) : 39 vertes.</p>
+<p>Quatorze sabotages, quatorze rouges au bon endroit : le ticket d'un bloc, la coupe droite, la bande laissée de travers, le PDF d'un bloc, les prix coupés à 200, le ticket réduit, l'ancienne largeur minimale ; puis le total sans source accepté, les lignes trop petites gardées, le PDF coupé pris pour une photo illisible et l'inverse, l'assistant lisant d'un bloc, le document démesuré accepté, les bandes sans plafond.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<ul>
+<li><code>objetDuTicket</code>, qui repêchait le total dans une réponse coupée : le total a maintenant sa propre réponse, courte ;</li>
+<li>la place de 2 400 jetons et la phrase « les lignes n'ont pas pu être recopiées » pour un ticket seulement trop long ;</li>
+<li>la réduction du ticket à 2 400 pixels de haut, qui lui ôtait la moitié de sa finesse ;</li>
+<li>le conseil de prendre un long ticket en deux fois ;</li>
+<li>la lecture d'un bloc des factures de plusieurs pages et des documents montrés à l'assistant, et la coupe à 200 prix ;</li>
+<li>la réserve « le total lu n'est écrit sur aucune ligne », posée puis remplacée par un refus : un montant faux déjà dans la case s'ajoute d'un appui.</li>
+</ul>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Augmenter encore la place de la réponse</strong> : refusé, c'est la rustine. À 160 lignes l'IA ne voit plus le texte, quelle que soit la place.</li>
+<li><strong>Couper la photo à hauteur fixe</strong> : essayé, retiré. Sur un ticket penché, un prix tombait dans la bande de l'article voisin.</li>
+<li><strong>Réunir deux photos d'un même ticket</strong> : pas fait. C'est un geste neuf, il lui faut une maquette.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois (le skill <code>revue-des-oublis</code>), sur le lot entier avant son commit. Onze trouvailles, toutes relues dans le code et corrigées.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>ce que la demande voulait, contre <code>src/server/ai/services/lire-ticket.ts</code></td>
+<td>1. un papier en un seul morceau, coupé en route, perd son total et accuse la photo</td>
+<td>vrai pour un PDF, dont le texte est toujours net : il garde son total (<code>src/server/ai/services/lire-ticket.ts:328</code>). Sur une image, le refus est voulu : 188 lignes écrites, deux vraies. En le mesurant, un défaut plus grave est sorti : un total inventé passait avec une simple réserve ; il est refusé</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>git grep -n "sharp" -- ARCHITECTURE.md</code></td>
+<td>2. le §737 avait écarté <code>sharp</code> dans <code>src/</code>, renversé sans le dire</td>
+<td>vrai, lu dans <code>ARCHITECTURE.md:43225</code> : dit au §737 et au §758, avec la raison</td>
+</tr>
+<tr>
+<td>la place de chaque lecture : <code>git grep -nE "maxTokens: [A-Z0-9]" -- src</code></td>
+<td>3. dès onze pages, deux pages d'un devis se partagent la place d'une</td>
+<td>vrai, lu dans <code>src/server/morceaux-a-lire.ts</code> : une page par morceau jusqu'à la vingtième</td>
+</tr>
+<tr>
+<td>les bornes : <code>git grep -n "MORCEAUX_MAX" -- src</code></td>
+<td>4. le plafond de morceaux ne vaut que pour un PDF, pas pour les bandes</td>
+<td>vrai, lu dans <code>src/lib/bandes-du-ticket.ts</code> : <code>bandesDuTicket</code> reçoit le même plafond, avec son cas dans <code>scripts/test-bandes-du-ticket.ts</code></td>
+</tr>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -n "\.lireImages(" -- src</code></td>
+<td>5. le document montré à l'assistant se lit encore d'un bloc</td>
+<td>vrai, lu dans <code>src/server/ai/services/regarder-photo.ts</code> : page par page, par la même fonction. Joué avec la vraie IA : sa consigne le faisait aussi résumer, 23 références sur 130 ; corrigée, 130 sur 130</td>
+</tr>
+<tr>
+<td>les pages des documents : <code>ls docs/lot-*.html</code></td>
+<td>6. la page de ce lot manque, celle du précédent est périmée</td>
+<td>vrai : les deux refaites par <code>node scripts/md-en-page.mjs docs/lot-grand-ticket.md</code>, et de même pour <code>docs/lot-ticket-coupe.md</code></td>
+</tr>
+<tr>
+<td>un écran touché non regardé : <code>npm run niveau</code></td>
+<td>7. la fiche d'un fournisseur, le plan d'arrosage, l'écran du comptable et « Ticket trop loin » n'ont pas été ouverts</td>
+<td>vrai : les quatre ouverts, la facture de trois pages déposée au doigt chez un fournisseur, ses 130 prix relus en base (<code>psql</code>, table <code>prix_achat</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>git grep -n "650 px" -- TODO.md</code></td>
+<td>8. <code>TODO.md</code> dit encore 650 pixels et « trois fois plus long »</td>
+<td>vrai, lu dans <code>TODO.md:120</code> : 450, et quatre fois (1 920 divisé par 450)</td>
+</tr>
+<tr>
+<td>la même : <code>git grep -n "2 400 pixels" -- ARCHITECTURE.md</code></td>
+<td>9. « finesse gardée jusqu'à 2 400 pixels » n'est plus vrai</td>
+<td>vrai, lu dans <code>ARCHITECTURE.md:38464</code> : corrigé</td>
+</tr>
+<tr>
+<td>la même : <code>git grep -n "debut" -- src/server/ai</code></td>
+<td>10. le ticket ne lit plus le début d'une réponse coupée, deux phrases le disent encore</td>
+<td>vrai, lu dans <code>src/server/ai/providers/llm/interface.ts:20</code> : les deux corrigées</td>
+</tr>
+<tr>
+<td>les listes et leurs commandes : celles de <code>docs/lot-ticket-coupe.md</code> rejouées</td>
+<td>11. deux nombres du lot précédent ne se retrouvent plus</td>
+<td>vrai, <code>git grep -n "\.lireImages(" 2a4c57b7a -- src</code> rend bien 11, et 8 aujourd'hui : le document dit maintenant sur quel code il a compté</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>Anthropic, l'image de production, de vrais longs tickets</td>
+<td>pas vérifiable ICI non plus : dit dans le verdict et dans ce qui reste ouvert ; la planche <code>appli/soignee/ticket-scan-automatique.html</code> porte encore l'ancien conseil, une planche déjà codée raconte le chemin (<code>CLAUDE.md</code> §3 bis)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie, puis <code>main</code></td>
+<td>ton go</td>
+</tr>
+<tr>
+<td>un vrai grand ticket sur <code>app.cause.fr</code>, lu par Anthropic</td>
+<td>toi, une fois en ligne</td>
+</tr>
+<tr>
+<td>réunir deux photos d'un même ticket de plus de 200 lignes</td>
+<td>ta réponse ; une maquette d'abord</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 11</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+</main>
+</body>
+</html>

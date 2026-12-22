@@ -25,6 +25,7 @@ import {
 } from "@/server/repositories/paiements-facture";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { preparerDocumentALire } from "@/server/document-a-lire";
+import { morceauxALire } from "@/server/morceaux-a-lire";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import { appliquerCheckUp, ecartAvecLaLigne, relierTicket } from "@/server/repositories/pour-mon-comptable";
 import { lignesImprimees } from "@/lib/ticket-imprime";
@@ -353,7 +354,7 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
   let lu: TicketLu | null = null;
   let lecture: string | null = null;
   try {
-    const r = await lireTicket(lue.octets.toString("base64"), lue.mimeType);
+    const r = await lireTicket(await morceauxALire(lue));
     if (r.ok) {
       lu = r.ticket;
       lecture = r.ticket.reserve;
@@ -426,8 +427,8 @@ async function rangerLaPhoto(ctx: Ctx, formData: FormData) {
   const objet = await enregistrerObjet(dossier, prete.document.octets, prete.document.extension);
   const objetNet = preteNette?.ok ? await enregistrerObjet(dossier, preteNette.photo.octets, preteNette.photo.extension) : null;
   // L'IA lit la photo nettoyée quand il y en a une : le ticket seul, droit,
-  // sans le genou ni l'ombre. Une seule lecture, comme avant.
-  const lue = preteNette?.ok ? preteNette.photo : prete.document;
+  // sans le genou ni l'ombre, coupé en morceaux quand il est long.
+  const lue = preteNette?.ok ? { ...preteNette.photo, redressee: true } : { ...prete.document, redressee: false };
   return { ok: true as const, cle: objet.storageKey, cleNette: objetNet?.storageKey ?? null, lue };
 }
 

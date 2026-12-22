@@ -52,13 +52,12 @@ const NOMS = ["haut gauche", "haut droit", "bas droit", "bas gauche"];
 export type Papier = "ticket" | "facture";
 
 /** Les mots de chaque papier : la feuille est la même, seul son nom change. */
-const MOTS: Record<Papier, { garde: string; garder: string; coins: string; loin: string; approcher: string; entree: string }> = {
+const MOTS: Record<Papier, { garde: string; garder: string; coins: string; loin: string; entree: string }> = {
   ticket: {
     garde: "Le ticket gardé",
     garder: "Garder ce ticket",
     coins: "du ticket",
     loin: "Ticket trop loin",
-    approcher: "Approchez le téléphone, ou prenez un long ticket en deux fois.",
     entree: "photo-du-ticket-entree",
   },
   facture: {
@@ -66,7 +65,6 @@ const MOTS: Record<Papier, { garde: string; garder: string; coins: string; loin:
     garder: "Garder cette facture",
     coins: "de la facture",
     loin: "Facture trop loin",
-    approcher: "Approchez le téléphone.",
     entree: "fichier-facture-hors-atlas",
   },
 };
@@ -251,7 +249,7 @@ export function usePriseDuTicket(
               {etape.avis === "floue" ? "Photo floue" : mots.loin}
             </h2>
             <p className="mt-2 rounded-[14px] px-3.5 py-2.5 text-[15px] leading-[1.4]" style={{ backgroundColor: colors.carteAmbreFond, color: colors.carteAmbreTexte }} role="status">
-              {etape.avis === "floue" ? "Le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumière." : mots.approcher}
+              {etape.avis === "floue" ? "Le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumière." : "Approchez le téléphone."}
             </p>
             <Apercu toile={etape.lue.toile} />
             <div className="mt-4 grid gap-1">

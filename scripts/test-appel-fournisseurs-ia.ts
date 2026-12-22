@@ -3,6 +3,7 @@ import http from "node:http";
 import { AddressInfo } from "node:net";
 import { _reinitialiserEnvPourTests } from "../src/server/env";
 import { z } from "zod";
+import { CARACTERES_PAR_JETON, reponseCoupeeAuPlafond } from "./_modele-qui-ecrit";
 import { temoinWebm } from "./_temoins-audio";
 import type { MessageConversation } from "../src/server/ai/providers/llm/interface";
 
@@ -74,29 +75,16 @@ const serveur = http.createServer((req, res) => {
   });
 });
 
-// Mesuré le 22 décembre 2026 sur la vraie lecture d'un ticket de gazole de
-// vingt lignes : 1 901 caractères pour 561 jetons.
-const CARACTERES_PAR_JETON = 1901 / 561;
+/** Un modèle qui écrit `texte`, coupé par le plafond que la requête porte. */
+const modeleQuiEcrit = (texte: string) => (recu: string) => reponseCoupeeAuPlafond(texte, recu);
 
-/**
- * Un modèle qui écrit `texte`, et que SON PLAFOND coupe, celui que la requête
- * porte : ce que font les vrais, chacun avec son mot pour le dire.
- */
-function modeleQuiEcrit(texte: string) {
-  return (recu: string) => {
-    const place = Math.floor((JSON.parse(recu) as { max_tokens: number }).max_tokens * CARACTERES_PAR_JETON);
-    const coupe = texte.length > place;
-    const rendu = texte.slice(0, place);
-    return {
-      content: [{ type: "text", text: rendu }],
-      stop_reason: coupe ? "max_tokens" : "end_turn",
-      choices: [{ message: { content: rendu }, finish_reason: coupe ? "length" : "stop" }],
-    };
-  };
-}
+/** Un vrai modèle devant un ticket de `n` lignes d'articles : l'en-tête, ou la recopie, selon ce qu'on lui demande. */
+const modeleDevantUnTicket = (n: number) => (recu: string) => reponseCoupeeAuPlafond(recu.includes("Recopie ce papier") ? recopieDUnTicket(n) : ENTETE_DU_TICKET, recu);
 
-/** La réponse d'un vrai modèle à un ticket de `n` lignes d'articles, telle qu'il la met en page. */
-function reponseDUnTicket(n: number): string {
+const ENTETE_DU_TICKET = JSON.stringify({ fournisseur: "SARL GARAGE DU PORT", date_ecrite: "21/12/2026", date: "2026-12-21", total_ttc: 10, taux_tva: 20, tva: 1.67, nature: "carburant", autoliquidation: false }, null, 4);
+
+/** La recopie d'un ticket, telle que le modèle la met en page. */
+function recopieDUnTicket(n: number): string {
   const lignes = [
     { g: "SARL GARAGE DU PORT", d: null },
     { g: "STATION SERVICE", d: null },
@@ -120,11 +108,7 @@ function reponseDUnTicket(n: number): string {
     { g: "Ticket", d: "202600000001" },
     { g: "garageduport.exemple.fr", d: null },
   ];
-  return JSON.stringify(
-    { fournisseur: "SARL GARAGE DU PORT", date_ecrite: "21/12/2026", date: "2026-12-21", total_ttc: 10, taux_tva: 20, tva: 1.67, nature: "carburant", autoliquidation: false, lignes },
-    null,
-    4
-  );
+  return JSON.stringify({ lignes }, null, 4);
 }
 
 async function main() {
@@ -433,6 +417,7 @@ async function main() {
   console.log("\n=== Une réponse coupée par son plafond ===");
 
   const IMAGE = { base64: "AAAA", mimeType: "image/jpeg" };
+  const PAGE = { base64: "AAAA", mimeType: "application/pdf" };
   const SIX_CHEMINS = [
     ["Anthropic, texte", () => fournisseurLLMAnthropic.genererTexte("s", "m")],
     ["Anthropic, conversation", () => fournisseurLLMAnthropic.genererAvecOutils!("s", [{ role: "user", contenu: "x" }], OUTILS)],
@@ -471,7 +456,8 @@ async function main() {
   // imprimées, toutes recopiées : 561 jetons, pour un plafond resté à 512 du
   // temps où un ticket rendait cinq champs. Coupée au milieu d'une ligne, la
   // lecture entière était perdue, total compris, et l'écran disait « La
-  // lecture n'a rien rendu d'exploitable. »
+  // lecture n'a rien rendu d'exploitable. » Le total se demande désormais à
+  // part : le ticket peut s'allonger, lui ne se fait plus couper.
   const { lireTicket } = await import("../src/server/ai/services/lire-ticket");
   const { regarderPhoto } = await import("../src/server/ai/services/regarder-photo");
   const { lireDevisFournisseur } = await import("../src/server/ai/services/lire-devis-fournisseur");
@@ -489,25 +475,50 @@ async function main() {
   };
 
   await cas("un ticket de gazole se lit en entier, chaque ligne comprise", async () => {
-    const reponse = reponseDUnTicket(1);
-    assert.ok(reponse.length > 512 * CARACTERES_PAR_JETON, "cette réponse tenait dans l'ancien plafond : elle ne prouve rien");
+    assert.ok(ENTETE_DU_TICKET.length + recopieDUnTicket(1).length > 512 * CARACTERES_PAR_JETON, "cette réponse tenait dans l'ancien plafond : elle ne prouve rien");
     await chezChacun(async (nom) => {
-      prochaine = { statut: 200, corps: modeleQuiEcrit(reponse) };
-      const r = await lireTicket(IMAGE.base64, IMAGE.mimeType);
+      prochaine = { statut: 200, corps: modeleDevantUnTicket(1) };
+      const r = await lireTicket([IMAGE]);
       assert.ok(r.ok, `${nom} : ${!r.ok ? r.raison : ""}`);
-      assert.deepEqual([r.ticket.fournisseur, r.ticket.totalTtc, r.ticket.tvaDeductible, r.ticket.nature], ["SARL GARAGE DU PORT", 10, 1.67, "carburant"], nom);
+      assert.deepEqual([r.ticket.fournisseur, r.ticket.totalTtc, r.ticket.tvaDeductible, r.ticket.nature, r.ticket.reserve], ["SARL GARAGE DU PORT", 10, 1.67, "carburant", null], nom);
       assert.equal(r.ticket.lignes?.length, 21, nom);
     });
   });
 
-  await cas("un ticket plus long que le plafond garde son total, et dit que ses lignes manquent", async () => {
+  await cas("un morceau plus long que son plafond laisse le total aux autres, et dit que les lignes manquent", async () => {
+    const LONG = { base64: "BBBB", mimeType: "image/jpeg" };
     await chezChacun(async (nom) => {
-      prochaine = { statut: 200, corps: modeleQuiEcrit(reponseDUnTicket(400)) };
-      const r = await lireTicket(IMAGE.base64, IMAGE.mimeType);
+      prochaine = { statut: 200, corps: (recu: string) => modeleDevantUnTicket(recu.includes(LONG.base64) ? 400 : 1)(recu) };
+      const r = await lireTicket([IMAGE, LONG]);
       assert.ok(r.ok, `${nom} : ${!r.ok ? r.raison : ""}`);
       assert.deepEqual([r.ticket.fournisseur, r.ticket.totalTtc, r.ticket.tvaDeductible], ["SARL GARAGE DU PORT", 10, 1.67], nom);
       assert.equal(r.ticket.lignes, null, "un ticket recopié à moitié passerait pour le ticket entier");
       assert.match(r.ticket.reserve ?? "", /lignes/, nom);
+    });
+  });
+
+  // Une image se laisse recopier sans fin quand le modèle n'y voit rien : il
+  // invente, et le total avec. Une page de PDF est nette : elle est longue.
+  await cas("un papier d'un seul morceau trop long : la page d'un PDF garde son total, une image n'en propose aucun", async () => {
+    await chezChacun(async (nom) => {
+      prochaine = { statut: 200, corps: modeleDevantUnTicket(400) };
+      const pdf = await lireTicket([PAGE]);
+      assert.ok(pdf.ok, `${nom} : ${!pdf.ok ? pdf.raison : ""}`);
+      assert.deepEqual([pdf.ticket.totalTtc, pdf.ticket.tvaDeductible, pdf.ticket.lignes], [10, 1.67, null], nom);
+      assert.match(pdf.ticket.reserve ?? "", /lignes/, nom);
+      const photo = await lireTicket([IMAGE]);
+      assert.ok(!photo.ok && /ne se lit pas avec certitude/.test(photo.raison), nom);
+    });
+  });
+
+  await cas("soixante-dix lignes sur une seule image : le total y est écrit, elles ne se gardent pas", async () => {
+    await chezChacun(async (nom) => {
+      prochaine = { statut: 200, corps: modeleDevantUnTicket(50) };
+      const photo = await lireTicket([IMAGE]);
+      assert.ok(photo.ok, `${nom} : ${!photo.ok ? photo.raison : ""}`);
+      assert.deepEqual([photo.ticket.totalTtc, photo.ticket.lignes], [10, null], nom);
+      const pdf = await lireTicket([PAGE]);
+      assert.ok(pdf.ok && (pdf.ticket.lignes?.length ?? 0) > 60, nom);
     });
   });
 
@@ -519,9 +530,28 @@ async function main() {
     assert.ok(facture.length > 4096 * CARACTERES_PAR_JETON, "cette facture tenait dans l'ancien plafond : elle ne prouve rien");
     await chezChacun(async (nom) => {
       prochaine = { statut: 200, corps: modeleQuiEcrit(facture) };
-      const lu = await lireDevisFournisseur(IMAGE.base64, "application/pdf", "fournisseur");
+      const lu = await lireDevisFournisseur([PAGE], "fournisseur");
       assert.ok(lu.ok, `${nom} : ${!lu.ok ? lu.raison : ""}`);
       assert.deepEqual([lu.devis.lignes.length, lu.devis.totalTtc], [90, "2700.00"], nom);
+    });
+  });
+
+  await cas("un devis de trois pages se lit en entier, page par page, avec le total de la dernière", async () => {
+    const page = (n: number) =>
+      JSON.stringify({
+        fournisseur: { nom: n === 1 ? "MATERIAUX DU PORT" : null, email: null, telephone: null },
+        lignes: Array.from({ length: 60 }, (_, i) => ({ designation: `Raccord laiton 20/27, page ${n}`, reference: `P${n}L${i}`, quantite: "2", unite: "U", prix_unitaire_ht: "12,50", remise_pourcent: null })),
+        total_ht: n === 3 ? "4500,00" : `${n * 1500},00`,
+        total_ttc: n === 3 ? "5400,00" : null,
+      }, null, 2);
+    assert.ok([1, 2, 3].map(page).join("").length > 8192 * CARACTERES_PAR_JETON, "ce devis tenait dans une seule réponse : il ne prouve rien");
+    const PAGES = ["P1P1", "P2P2", "P3P3"].map((base64) => ({ base64, mimeType: "application/pdf" }));
+    await chezChacun(async (nom) => {
+      prochaine = { statut: 200, corps: (recu: string) => reponseCoupeeAuPlafond(page(PAGES.findIndex((p) => recu.includes(p.base64)) + 1), recu) };
+      const lu = await lireDevisFournisseur(PAGES, "fournisseur");
+      assert.ok(lu.ok, `${nom} : ${!lu.ok ? lu.raison : ""}`);
+      assert.deepEqual([lu.devis.emetteur?.nom, lu.devis.totalHt, lu.devis.totalTtc], ["MATERIAUX DU PORT", "4500.00", "5400.00"], nom);
+      assert.deepEqual(lu.devis.lignes.map((l) => l.reference), [1, 2, 3].flatMap((n) => Array.from({ length: 60 }, (_, i) => `P${n}L${i}`)), nom);
     });
   });
 
@@ -531,7 +561,7 @@ async function main() {
     await chezChacun(async (nom) => {
       const raison = async (statut: number, corps: typeof prochaine.corps) => {
         prochaine = { statut, corps };
-        const lu = await lireDevisFournisseur(IMAGE.base64, "application/pdf", "fournisseur");
+        const lu = await lireDevisFournisseur([PAGE], "fournisseur");
         assert.ok(!lu.ok, nom);
         return lu.raison;
       };
@@ -553,8 +583,8 @@ async function main() {
     const { observer } = await import("../src/server/diagnostic/observation");
     const { lireLeHt } = await import("../src/server/import/lire-piece");
     const parlent = [
-      ["ticket", () => lireTicket(IMAGE.base64, IMAGE.mimeType)],
-      ["devis fournisseur", () => lireDevisFournisseur(IMAGE.base64, IMAGE.mimeType, "fournisseur")],
+      ["ticket", () => lireTicket([IMAGE])],
+      ["devis fournisseur", () => lireDevisFournisseur([IMAGE], "fournisseur")],
       ["croquis", () => lireCroquis(IMAGE.base64, IMAGE.mimeType)],
       ["allure", () => lireAllureDevis(IMAGE.base64, IMAGE.mimeType)],
       ["calendrier", () => lireCalendrierEcole(IMAGE.base64, IMAGE.mimeType)],
@@ -582,11 +612,18 @@ async function main() {
     await chezChacun(async (nom) => {
       const devis = Array.from({ length: 60 }, (_, i) => `Ligne ${i + 1} : taille de haie, 12 ml à 18,00 €/ml`).join("\n");
       prochaine = { statut: 200, corps: modeleQuiEcrit(devis) };
-      const entier = await regarderPhoto(IMAGE.base64, IMAGE.mimeType);
+      const entier = await regarderPhoto([IMAGE]);
       assert.ok(entier.ok && entier.lecture === devis, `${nom} : un devis de 60 lignes est coupé`);
       prochaine = { statut: 200, corps: modeleQuiEcrit(`${devis}\n`.repeat(20)) };
-      const partiel = await regarderPhoto(IMAGE.base64, IMAGE.mimeType);
+      const partiel = await regarderPhoto([IMAGE]);
       assert.ok(partiel.ok && /pas été lue/.test(partiel.lecture.slice(-200)), `${nom} : la coupure ne se dit pas`);
+      // Trois pages : chacune sa place, dans l'ordre, et celle qui manque se dit.
+      const pages = ["P1P1", "P2P2", "P3P3"].map((base64) => ({ base64, mimeType: "application/pdf" }));
+      prochaine = { statut: 200, corps: (recu: string) => modeleQuiEcrit(recu.includes("P2P2") ? "" : `${recu.includes("P1P1") ? "PAGE 1" : "PAGE 3"}\n${devis.repeat(3)}`)(recu) };
+      const trois = await regarderPhoto(pages);
+      assert.ok(trois.ok, nom);
+      assert.match(trois.lecture, /PAGE 1[^]*Cette page n'a pas pu être lue[^]*PAGE 3/, `${nom} : une page perdue ne se dit pas`);
+      assert.ok(trois.lecture.indexOf("PAGE 1") === 0 && trois.lecture.indexOf("PAGE 3") > 0 && !/arrêtée/.test(trois.lecture), `${nom} : un document de trois pages est coupé`);
     });
   });
 

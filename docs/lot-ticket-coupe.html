@@ -82,8 +82,8 @@
 </tr>
 <tr>
 <td>Un ticket très long</td>
-<td>garde son total ; la feuille dit que ses lignes n'ont pas pu être recopiées</td>
-<td><code>src/server/ai/services/lire-ticket.ts</code> (<code>objetDuTicket</code>) ; rejoué chez OpenAI avec 180 lignes</td>
+<td><strong>ce document disait « garde son total », c'était faux</strong> : à 180 lignes, 3 760,80 € lus pour 3 760,00 €, sans que je compare. Corrigé le jour même : <code>docs/lot-grand-ticket.md</code></td>
+<td><code>src/server/morceaux-a-lire.ts</code></td>
 </tr>
 <tr>
 <td>Une facture fournisseur de plus d'une soixantaine de lignes</td>
@@ -119,6 +119,7 @@
 <p>Le 21 octobre, ton croquis d'arrosage était tombé pour la même raison. Il avait été corrigé seul ; la place fixée pour tout le monde était restée.</p>
 <p><strong>Le bilan du 16 décembre s'était arrêté trop tôt.</strong> Il avait trouvé une cause, vraie (la photo refusée à l'enregistrement), sans voir que la lecture elle-même tombait avant. Il est complété (<code>docs/bilan-production-scaleway.md</code>).</p>
 <h2 id="les-inventaires">Les inventaires</h2>
+<p>Comptés dans le code de ce lot (<code>2a4c57b7a</code>) ; le suivant, <code>docs/lot-grand-ticket.md</code>, en a changé quelques-uns.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -167,7 +168,7 @@
 <tr>
 <td>écrans regardés</td>
 <td><code>npm run voir -- /paysage/arrosage</code> (puis <code>/reglages/fournisseurs</code>, <code>/termines/comptable</code>) ; Ma TVA et l'assistant joués au doigt avec ta photo et la vraie IA d'OpenAI</td>
-<td>5 : dans Ma TVA, « Scanner un ticket », « Photo ou fichier », et la feuille s'ouvre en 5 secondes avec le garage, la date, carburant, 10,00, 20 %, 1,67 ; un ticket inventé de 180 lignes garde son total et dit ses lignes manquantes ; l'assistant dit « Photo lue ». Le végétal, l'école, le véhicule et l'import : par leurs suites navigateur, sans vraie IA</td>
+<td>5 : dans Ma TVA, « Scanner un ticket », « Photo ou fichier », et la feuille s'ouvre en 5 secondes avec le garage, la date, carburant, 10,00, 20 %, 1,67 ; un ticket inventé de 180 lignes disait ses lignes manquantes (son total, faux de 80 centimes, n'avait pas été comparé : <code>docs/lot-grand-ticket.md</code>) ; l'assistant dit « Photo lue ». Le végétal, l'école, le véhicule et l'import : par leurs suites navigateur, sans vraie IA</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-lecture-demande">Ce que chaque lecture demande</h2>
@@ -343,7 +344,7 @@
 <h2 id="la-mesure">La mesure</h2>
 <ul>
 <li>trouvé par la revue : 15</li>
-<li>trouvé par le patron après livraison : 0</li>
+<li>trouvé par le patron après livraison : 1 (un grand ticket ne se lisait pas en entier : <code>docs/lot-grand-ticket.md</code>)</li>
 </ul>
 <p>Ta question vient d'un oubli plus ancien : le 16 décembre, « le ticket de gasoil : la cause trouvée » n'en avait trouvé qu'une sur deux. Ce bilan-là n'a pas de ligne de mesure à corriger ; il est complété.</p>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>

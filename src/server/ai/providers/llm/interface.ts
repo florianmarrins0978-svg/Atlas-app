@@ -20,8 +20,8 @@ export type ResultatLLM =
   // `debut` : ce qu'une lecture d'image avait écrit quand son plafond l'a
   // arrêtée. **Un échec, et non une réussite à vérifier** : onze lecteurs
   // devaient penser à regarder `fin`, et sept l'oubliaient, en accusant la
-  // photo. Seul celui qui sait se servir d'un début (le ticket, dont le total
-  // précède les lignes) le réclame.
+  // photo. Seul celui qui sait se servir d'un début (le document montré à
+  // l'assistant) le réclame.
   | { succes: false; erreur: ErreurIA; debut?: string };
 
 // --- Extension additive (Lot IA-02) : usage d'outils --------------------

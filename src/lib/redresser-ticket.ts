@@ -18,7 +18,7 @@
  *   · chaque bord est porté par le plus long segment de l'enveloppe, puis par
  *     le morceau le plus parallèle au bord d'en face : un pouce sur un coin y
  *     fait un pan coupé, et le coin caché se retrouve en prolongeant les bords ;
- *   · le ticket garde la finesse de la photo, jusqu'à 2 400 pixels ;
+ *   · le ticket garde la finesse de la photo (`SURFACE_GARDEE`) ;
  *   · sa NETTETÉ se mesure, pour dire avant de le garder qu'une photo floue se
  *     reprend : une photo floue ne devient pas nette sans inventer, et une
  *     pièce inventée est une fausse pièce.
@@ -45,12 +45,23 @@ export type TicketTrouve = { coins: Coins; sur: boolean };
  * pixels huit fois par seconde.
  */
 export const DETECTION = 640;
-/** Le plus grand côté du ticket gardé : la finesse d'une photo de téléphone, bornée pour la mémoire. */
-export const COTE_GARDE = 2400;
+/**
+ * La surface du ticket gardé, en pixels : la finesse d'une photo de téléphone,
+ * bornée pour la mémoire. **Une surface, et non un grand côté** : c'est elle que
+ * la mémoire paie, et un côté borné à 2 400 ôtait à un ticket long la moitié de
+ * ses pixels alors qu'il en porte peu. Une page A4 y garde ses 2 400 de haut.
+ */
+export const SURFACE_GARDEE = 4_000_000;
 /** Sous ce chiffre, la photo est floue (mesuré sur ses photos, nette vers 10, floue vers 2). */
 export const SEUIL_NETTETE = 6;
-/** Moins de 650 pixels de large dans la photo : le ticket était trop loin pour se lire. */
-export const LARGEUR_MIN = 650;
+/**
+ * Sous cette largeur dans la photo, le ticket était trop loin pour se lire :
+ * neuf pixels par lettre. Mesuré le 22 décembre 2026 avec la vraie IA, lignes
+ * recopiées sans faute : toutes à 480 pixels de large, neuf sur dix à 430. Un
+ * ticket de 160 lignes en a 480 dans la photo d'un téléphone : au-dessus, le
+ * viseur le refuserait, et s'approcher le couperait.
+ */
+export const LARGEUR_MIN = 450;
 
 /** Le papier d'un ticket est CLAIR et PEU COLORÉ ; un jean, une main, une table en bois ne le sont pas. */
 function blancheur(r: number, g: number, b: number): number {
@@ -517,14 +528,14 @@ export type TicketRedresse = { image: ImageRvba; nettete: number; largeur: numbe
 
 /**
  * Le ticket remis droit par ses quatre coins, à la finesse de la photo
- * (`COTE_GARDE` au plus), puis nettoyé comme un scan. La netteté se mesure
+ * (`SURFACE_GARDEE` au plus), puis nettoyé comme un scan. La netteté se mesure
  * AVANT le nettoyage : c'est la photo qu'elle juge, pas son traitement.
  */
-export function redresser(img: ImageRvba, coins: Coins, coteMax = COTE_GARDE): TicketRedresse {
+export function redresser(img: ImageRvba, coins: Coins, surface = SURFACE_GARDEE): TicketRedresse {
   const { data: px } = img;
   const largeur = largeurSurSesCoins(coins);
   const hauteur = Math.max(ecartEntre(coins[0], coins[3]), ecartEntre(coins[1], coins[2]));
-  const e = Math.min(1, coteMax / Math.max(largeur, hauteur));
+  const e = Math.min(1, Math.sqrt(surface / (largeur * hauteur)));
   const W = Math.max(40, Math.round(largeur * e));
   const H = Math.max(40, Math.round(hauteur * e));
   const gris = new Float32Array(W * H);

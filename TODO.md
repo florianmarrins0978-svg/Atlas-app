@@ -1,13 +1,15 @@
 # Prochaines tâches
 
-## ⏳ LE TICKET COUPÉ (sa question du 22 décembre 2026) : CODÉ, SON GO ATTENDU POUR LA BATTERIE
+## ⏳ LE TICKET COUPÉ, PUIS LE GRAND TICKET (22 décembre 2026) : CODÉS, SON GO ATTENDU POUR LA BATTERIE
+
+`docs/lot-grand-ticket.md`, `ARCHITECTURE.md` §758. Sa demande : *« si je scanne un grand ticket faut que ça fonctionne aussi »*. Un long ticket se lit en bandes, une facture page par page ; de 30 à 200 lignes, total, TVA et date justes chez OpenAI.
 
 `docs/lot-ticket-coupe.md`, `ARCHITECTURE.md` §757. Sa question : *« Pourquoi les ticket ne fonctionne toujours pas ? »*. La réponse de l'IA était coupée à 512 jetons, son ticket en demande 561 ; tout était perdu et l'écran accusait la photo. Sa photo rejouée chez OpenAI : lue en entier, trois fois sur trois.
 
 | | |
 |---|---|
-| à lui | 1. son go pour la batterie (niveau 3), puis `main` ; 2. une fois en ligne, rescanner ce ticket sur `app.cause.fr` |
-| pas vérifiable ICI | un vrai appel chez Anthropic, qui lit ses tickets en production (les deux clés y sont, `LLM_PROVIDER` non) ; une facture fournisseur d'une cinquantaine de lignes peut y dépasser le délai |
+| à lui | 1. son go pour la batterie (niveau 3), puis `main` ; 2. une fois en ligne, rescanner ce ticket, puis un vrai grand ticket, sur `app.cause.fr` ; 3. s'il veut réunir deux photos d'un même ticket : un geste neuf, une maquette d'abord |
+| pas vérifiable ICI | un vrai appel chez Anthropic, qui lit ses tickets en production (les deux clés y sont, `LLM_PROVIDER` non), ni la limite d'appels par minute de son compte ; de vrais longs tickets photographiés |
 | vu en mesurant, à étudier à part | sur deux documents inventés, de basse qualité, OpenAI a lu 5 880 € au lieu de 5 580 € (facture scannée) et pris deux jours d'école isolés pour une semaine ; l'import et le calendrier montrent la lecture avant de l'enregistrer |
 
 ## ⏳ LA MÊME CHOSE POUR LA FACTURE (22 décembre 2026) : PLANCHE FAITE, SA RÉPONSE ATTENDUE
@@ -115,7 +117,7 @@ Sa demande : *« ce que je veux pour le devis, je veux la même chose pour la fa
 | ~~au codage, après son choix~~ fait le 21 décembre | ~~retirer les recopies de la planche, le suivi en règle pure, le viseur qui remet sa photo à la prise, la caméra refusée, une suite avec la fausse caméra~~ : la planche monte le vrai crochet `usePriseDuTicket` (`planche.tsx`, assemblé avec React par `composer.mjs`) ; ses copies du viseur et des feuilles sont supprimées ; `jouer.mts` la rejoue sur trois appareils |
 | ~~à lui, trouvé par la revue~~ fait le 21 décembre, sur son « 1 oui » | ~~la facture faite hors de Cause, jointe à un virement du relevé (`photoRedresseeOuEntiere`), part encore sans rien montrer quand le téléphone est sûr. Hors de sa demande (« le scan des tickets ») : la montrer aussi ?~~ : elle passe par la même prise, « La facture gardée » (`ARCHITECTURE.md` §744) |
 | ~~trouvé en vérifiant la publication, à trancher par lui~~ tranché le 21 décembre (« 2 ok »), corrigé : `docs/lot-pages-reprise.md`, sur `main` avec la batterie commune du 21 décembre | la vérification de `pages.yml` (« Vérifier que chaque écran est servi ») est rouge sur `main` depuis le 19 décembre au soir (`607df23`, `08418bb`, `822828d`, `4f0c947`) : chaque fois UNE page au hasard répond 503 (`allure-de-mes-devis.html`, `devis-fournisseur-pour-vous-seul.html`, `accueil-codes-couleur.html`, `le-bouton-moins-lourd.html`), qui répond 200 juste après. La boucle fait environ 500 `curl` sans reprise et s'arrête au premier code autre que 200 ; la « Batterie de tests contre le site en ligne » qui suit est donc sautée depuis. Correction proposée : `curl --retry 3 --retry-delay 3` (reprend 503 et les autres erreurs passagères, jamais un 404). Non faite : hors de sa demande, et elle touche la CI commune |
-| limite connue | en 1080 × 1920, un ticket plus de trois fois plus long que large ne tient pas entier en dépassant `LARGEUR_MIN` (650 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
+| limite connue | en 1080 × 1920, un ticket plus de quatre fois plus long que large (trois, avant le 22 décembre) ne tient pas entier en dépassant `LARGEUR_MIN` (450 px) : il reste sur « Plus près ». Le déclencheur à la main et « Photo ou fichier » restent |
 
 ## ⏳ LES ACOMPTES NOTÉS AU FIL DU CHANTIER (sa demande du 19 décembre 2026) : BATTERIE VERTE, SUR `main` (20 décembre 2026) ; LA VAGUE 2 RESTE
 

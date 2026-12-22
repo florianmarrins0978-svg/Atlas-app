@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## UN LONG PAPIER SE LIT EN MORCEAUX (22 décembre 2026)
+
+`ARCHITECTURE.md` §758, aucune migration, document de retour `docs/lot-grand-ticket.md`. Avant d'y toucher :
+
+- **une lecture qui recopie un papier entier passe par `morceauxALire`** (`src/server/morceaux-a-lire.ts`) : relever `maxTokens` ne rend pas lisible une image que le modèle a réduite ;
+- **le total d'un ticket et ses lignes se demandent à part** (`lire-ticket.ts`), et un total écrit sur aucune ligne se refuse : sur une photo illisible, l'IA invente un total plausible, et parfois le magasin avec. `montantImprime` doit donc reconnaître chaque façon d'imprimer un montant : ce qu'elle ne reconnaît pas fait refuser un bon ticket ;
+- **une mesure de lecture se compare au vrai papier, chiffre à chiffre** : « total juste » a été écrit pour un total faux de 80 centimes ;
+- **les bandes et leur mise d'aplomb (`bandes-du-ticket.ts`) se rejouent sur un ticket penché, un ticket creusé et un liseré de table** : une bande droite met un prix en face du mauvais article, sans que rien ne le signale ;
+- **le faux modèle de `test-grand-ticket-db.ts` réduit l'image et lit ce qui reste** (`_long-ticket.ts`) : un faux modèle qui sait déjà les lignes ne prouve rien d'un long ticket.
+
 ## UNE LECTURE D'IMAGE DIT LA PLACE DE SA RÉPONSE (22 décembre 2026)
 
 `ARCHITECTURE.md` §757, aucune migration, document de retour `docs/lot-ticket-coupe.md`. Avant d'y toucher :

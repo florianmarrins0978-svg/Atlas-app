@@ -126,8 +126,8 @@ test("redressé, il garde ses proportions, son papier blanc et son encre", () =>
   const { img } = ticketPose(800, 1000, 300, 600, 8);
   const t = trouverLeTicket(img);
   assert.ok(t?.sur);
-  const r = redresser(img, t.coins, 500);
-  assert.equal(r.image.hauteur, 500, "le grand côté suit le plafond demandé");
+  const r = redresser(img, t.coins, 125_000);
+  assert.ok(Math.abs(r.image.hauteur * r.image.largeur - 125_000) < 1_500, "la surface suit le plafond demandé");
   assert.ok(Math.abs(r.image.hauteur / r.image.largeur - 2) < 0.1, `rapport ${r.image.hauteur / r.image.largeur}`);
   let clairs = 0;
   let sombres = 0;
@@ -149,11 +149,20 @@ test("le ticket garde la finesse de la photo : il n'est plus ramené à 1 000 pi
   assert.ok(r.largeur > 550, "sa largeur dans la photo se mesure");
 });
 
+// « Si je scanne un grand ticket » (22 décembre 2026) : borné sur son grand
+// côté, un ticket de 160 lignes passait de 480 à 310 pixels de large.
+test("un ticket très long garde toute la largeur qu'il a dans la photo", () => {
+  const { img, attendus } = ticketPose(700, 3900, 480, 3700, 0);
+  const r = redresser(img, attendus as [Point, Point, Point, Point]);
+  assert.ok(r.image.largeur >= 478, `ramené à ${r.image.largeur} pixels de large`);
+  assert.equal(avisSurLaPhoto({ nettete: 20, largeur: r.largeur }), null, "un ticket de 160 lignes n'est pas « trop loin » : s'approcher le couperait");
+});
+
 test("l'ombre sur la moitié du ticket s'efface", () => {
   const { img } = ticketPose(800, 1000, 300, 600, 0, true);
   const t = trouverLeTicket(img);
   assert.ok(t?.sur);
-  const r = redresser(img, t.coins, 600);
+  const r = redresser(img, t.coins, 180_000);
   const { image } = r;
   // Une bande de papier sans encre, à gauche (dans l'ombre) et à droite.
   const moyenne = (f0: number, f1: number) => {

@@ -300,7 +300,7 @@ async function main() {
       assert.ok(r.ok, `la photo n'est pas rangée : ${!r.ok ? r.raison : ""}`);
       assert.equal(lectures, 0, "la photo a été lue, et sa lecture jetée");
       await rangerTicketAction(fd);
-      assert.equal(lectures, 1, "le compteur ne voit pas les lectures : il ne mesure rien");
+      assert.ok(lectures > 0, "le compteur ne voit pas les lectures : il ne mesure rien");
     } finally {
       _reinitialiserFabriqueLLM(null);
     }
