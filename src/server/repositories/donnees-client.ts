@@ -24,6 +24,7 @@ import { dossiersDuClientDans, oublierDesDossiersDans } from "./dossiers-arrosag
 import { effacerDesPiecesDans } from "./pieces-importees";
 import type { Ctx } from "./context";
 import { genererJeton } from "./envois-devis";
+import { facturesDAcompteDesChantiers } from "./factures-d-acompte";
 import { CONSERVATION_LEGALE, motifConservation } from "../retention";
 import { echeanceConservation } from "@/lib/conservation";
 import { jourIso, jourNumerique, moisDuJour } from "@/lib/jour";
@@ -127,7 +128,7 @@ export async function exporterClient(
  * L'écran, qui écrivait « n° » devant, aurait affiché « n° Contrat… ».
  */
 export type PieceConservee = {
-  quoi: "facture" | "acompte-recu" | "devis-accepte" | "devis-d-un-acompte" | "contrat-accepte";
+  quoi: "facture" | "facture-d-acompte" | "acompte-recu" | "devis-accepte" | "devis-d-un-acompte" | "contrat-accepte";
   /** « n° F2026-000007 », « Contrat d'entretien de mars 2026 ». */
   designation: string;
   /** Ce qu'on lui dit, dans ses mots. */
@@ -255,6 +256,20 @@ async function cequiDoitRester(
       designation: `${enEuros(a.montant)} du ${jourNumerique(a.date)}`,
       pourquoi: `Un acompte reçu se conserve ${CONSERVATION_LEGALE.facturesAns} ans.`,
       jusquAu: jourIso(echeanceConservation(new Date(`${a.date}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns)),
+    });
+  }
+
+  // ─── Les FACTURES D'ACOMPTE (migration 0256) — dix ans, ce sont des factures
+  //
+  // Leur acompte retient déjà le chantier (au-dessus, ou par la facture qui
+  // l'a repris) ; elles se disent quand même : la pièce que son client a
+  // reçue a son propre numéro, dans la suite des factures.
+  for (const f of await facturesDAcompteDesChantiers(tx, chantierIds, facturesNumerotees.map((x) => x.id))) {
+    pieces.push({
+      quoi: "facture-d-acompte",
+      designation: `n° ${f.numero}`,
+      pourquoi: "Une facture d'acompte se conserve dix ans.",
+      jusquAu: jourIso(echeanceConservation(new Date(`${f.date}T00:00:00Z`), CONSERVATION_LEGALE.facturesAns)),
     });
   }
 

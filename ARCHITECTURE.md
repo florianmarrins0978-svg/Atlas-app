@@ -44452,3 +44452,44 @@ fois, après les factures et les devis acceptés qui le retiendraient déjà.
 facture couverte par des acomptes figés ne baisse la TVA nulle part, ni dans
 Ma TVA ni au FEC (le 44574 en garde le débit) ; la loi la rend récupérable au
 remboursement (CGI art. 272), que l'appli ne note pas.
+
+**Le lot 3** : §758.
+
+## §758 : La facture d'acompte, faite à la demande
+
+Sa B du 22 décembre 2026 (`appli/soignee/facture-d-acompte.html`) et sa
+décision : *« il faut pouvoir les envoyer aussi par le même chemin qu'une
+facture normale »*. Le détail : `docs/lot-facture-d-acompte.md`.
+
+**Une pièce à elle** (migration 0256) : `factures_d_acompte`, une ligne par
+acompte au plus (`paiement_id` unique), son numéro pris dans la suite des
+factures (`attribuerNumero(…, "facture")`), sa TVA recopiée de celle que
+l'acompte a figée (`tva_de_l_acompte`, migration 0255), son PDF. Immuable
+(`trg_facture_d_acompte_immuable`), sauf par la porte de 0209 ; sa clé vers
+l'acompte n'a pas de cascade. Les règles : `src/lib/facture-d-acompte.ts`
+(`veutSaFactureDAcompte`, `refusDeLaFactureDAcompte`,
+`refusDeToucherUnAcompteFacture`) ; le dépôt :
+`src/server/repositories/factures-d-acompte.ts`.
+
+**L'acompte facturé est tenu** : `retirerPaiementDans`, par où passent toutes
+les portes du retrait, le refuse ; `majReglementRecu` et
+`corrigerAcompteDuChantier` aussi, sauf le seul nom, qui garde sa TVA figée.
+
+**Son envoi est celui de la facture** : `TransmettreLaFacture`, prop
+`factureDAcompte`, sur un lien à elle (`envois_factures_d_acompte`, lecture
+publique par `app.jeton_envoi`, puis le contexte de l'entreprise de l'envoi :
+`/factures/acompte/<jeton>`).
+
+**La facture des travaux la nomme** : `ReglementRecu.factureDAcompte`, lu par
+`lireReglements`, dit par `nomSurLaFacture` (papier et écran) ; un acompte sans
+facture d'acompte garde son mot (`nomAcompte`).
+Sur l'écran, ce nom ouvre la pièce (`ReglementEnregistre.factureDAcompteId`).
+
+**Elle se range avec les factures** : la fiche du client (`chargerFicheClient`),
+son dossier téléchargé (`sourcesDuDossier`), la sauvegarde
+(`export-entreprise.ts`), la cohérence des fichiers (`objets-stockes.ts`).
+
+**Elle se garde dix ans depuis son jour** : `cequiDoitRester` la dit à
+l'effacement d'un client, et l'archive gardée la compte
+(`derniere_echeance_de_l_archive`, redéfinie en 0256).
+

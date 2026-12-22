@@ -1,0 +1,371 @@
+import assert from "node:assert/strict";
+import { pool } from "../src/server/db/client";
+import { nettoyerBase } from "./_test-db";
+import { texteDuPdf, serre } from "./_simulation-du-dossier";
+import * as entreprisesRepo from "../src/server/repositories/entreprises";
+import * as chantiersRepo from "../src/server/repositories/chantiers";
+import * as clientsRepo from "../src/server/repositories/clients";
+import * as devisRepo from "../src/server/repositories/devis";
+import * as prixRepo from "../src/server/repositories/lignes-prix";
+import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
+import { chargerFicheClient } from "../src/server/repositories/fiche-client";
+import { sourcesDuDossier } from "../src/server/repositories/dossier-client";
+import {
+  acomptesDuChantier,
+  corrigerAcompteDuChantier,
+  facturesAvecPaiements,
+  majReglementRecu,
+  noterAcompteDuChantier,
+  reglementsRecus,
+  retirerAcompteDuChantier,
+  retirerPaiement,
+  retirerReglementRecu,
+} from "../src/server/repositories/paiements-facture";
+import {
+  factureDAcompteParJeton,
+  faireLaFactureDAcompte,
+  pdfDeLaFactureDAcompte,
+  pdfFactureDAcompteParJeton,
+  preparerLienFactureDAcompte,
+} from "../src/server/repositories/factures-d-acompte";
+import { apercuSuppressionClient } from "../src/server/repositories/donnees-client";
+import { nomSurLaFacture } from "../src/lib/acomptes-facture";
+import { jourIso } from "../src/lib/jour";
+import type { Ctx } from "../src/server/repositories/context";
+
+/**
+ * LA FACTURE D'ACOMPTE — sa B du 22 décembre 2026 (migration 0256,
+ * `appli/soignee/facture-d-acompte.html`).
+ *
+ * Par le dépôt, sous `atlas_app`, donc sous la RLS, y compris la lecture
+ * publique par jeton (`CLAUDE.md` §5 : un chemin public s'éprouve sous le rôle
+ * de l'application, les suites navigateur traversent la RLS). « La faire » sous
+ * l'acompte d'un client professionnel : numérotée dans la suite des factures,
+ * son papier titré, sa TVA celle que l'acompte a figée ; refusée à un
+ * particulier, sans adresse, ou deux fois ; l'acompte facturé ne se retire ni
+ * ne se corrige plus, par aucune porte ; la facture des travaux la nomme ; son
+ * lien ne sert qu'elle, et pas après son terme ; une autre entreprise n'en voit
+ * rien ; l'effacement d'un client la dit gardée.
+ */
+
+let echecs = 0;
+async function essai(nom: string, fn: () => Promise<void> | void) {
+  try {
+    await fn();
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.log(`  ✗ ${nom}\n    ${(e as Error).message}`);
+  }
+}
+
+const AUJOURDHUI = jourIso(new Date());
+
+/** Un devis de 1 200 € TTC (1 000 HT à 20 %) parti, 30 % à la signature. */
+async function devisParti(ctx: Ctx, qui: { nom: string; civilite: "entreprise" | "mr"; adresse?: string }) {
+  const client = await clientsRepo.creerClient(ctx, { ...qui, telephone: "0698765432" });
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Toiture", adresseChantier: "8 rue des Lilas, 84000 Avignon", clientId: client.id });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Reprise de la toiture", "1000.00", { quantite: "1", prixUnitaire: "1000.00", unite: "forfait", tauxTva: "20.00" });
+  const d = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+  await devisRepo.poserAcompteSuivant(ctx, d.id);
+  await devisRepo.envoyerDevis(ctx, d.id);
+  const foi = await devisRepo.devisQuiFaitFoi(ctx, chantier.id);
+  assert.ok(foi, "le devis n'est pas parti : le montage ne mesure rien");
+  return { clientId: client.id, chantierId: chantier.id, devis: foi.numeroCommercial };
+}
+
+/** L'acompte de 360 € noté au planning : sa TVA se fige sur le devis parti (0255). */
+async function acompteNote(ctx: Ctx, chantierId: string) {
+  const r = await noterAcompteDuChantier(ctx, chantierId, { date: AUJOURDHUI, montant: "360.00", moyen: "cheque" });
+  if (!r.ok) throw new Error(`l'acompte n'a pas été noté : ${r.raison}`);
+  const note = r.acomptes.notes.at(-1);
+  assert.ok(note, "l'acompte noté n'est pas relu");
+  return note.id;
+}
+
+/** Une lecture nue dans le contexte de l'entreprise : sans lui, la RLS rendrait zéro ligne. */
+async function lire<T extends Record<string, unknown>>(ctx: Ctx, requete: string, valeurs: unknown[] = []): Promise<T[]> {
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    await c.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
+    const { rows } = await c.query<T>(requete, valeurs);
+    await c.query("COMMIT");
+    return rows;
+  } finally {
+    c.release();
+  }
+}
+
+async function main() {
+  await nettoyerBase();
+  const nouvelle = async (nom: string) => {
+    const { entreprise, utilisateurId } = await entreprisesRepo.creerEntreprise(
+      { nom },
+      { email: `facture-d-acompte-${Math.random().toString(36).slice(2)}@essai.local`, nom: "Patron" }
+    );
+    const ctx: Ctx = { utilisateurId, entrepriseId: entreprise.id };
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { conditions: { acomptePourcent: "30" } });
+    return ctx;
+  };
+  const ctx = await nouvelle("Atelier Démo");
+  const autre = await nouvelle("Atelier voisin");
+
+  console.log("\n=== La faire ===\n");
+  const pro = await devisParti(ctx, { nom: "SARL Bâtir Ouest", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes" });
+  const paiementId = await acompteNote(ctx, pro.chantierId);
+  let factureDAcompteId = "";
+  let numero = "";
+
+  await essai("le planning offre « La faire » sous l'acompte d'un client professionnel", async () => {
+    const a = await acomptesDuChantier(ctx, pro.chantierId);
+    assert.equal(a.facturesDAcompte, true);
+    assert.equal(a.notes[0]?.factureDAcompte, null);
+  });
+
+  await essai("faite, elle prend le numéro suivant des factures et sa TVA est celle figée sur l'acompte", async () => {
+    const r = await faireLaFactureDAcompte(ctx, paiementId);
+    if (!r.ok) throw new Error(`refusée : ${r.raison}`);
+    factureDAcompteId = r.factureDAcompte.id;
+    numero = r.factureDAcompte.numero;
+    const [l] = await lire<{ numero: string; ht: string; tva: string; ttc: string; devis: string; client: string }>(
+      ctx,
+      `SELECT numero, total_ht::text AS ht, total_tva::text AS tva, total_ttc::text AS ttc, devis_numero AS devis, client_nom AS client
+         FROM factures_d_acompte WHERE id = $1`,
+      [factureDAcompteId]
+    );
+    assert.ok(l, "la facture d'acompte n'est pas en base");
+    assert.deepEqual([l.ht, l.tva, l.ttc, l.devis], ["300.00", "60.00", "360.00", pro.devis]);
+    const [compteur] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte WHERE numero = $1", [numero]);
+    assert.equal(compteur?.n, 1);
+  });
+
+  await essai("son papier est titré « FACTURE D'ACOMPTE », nomme le devis et dit l'acompte reçu", async () => {
+    const piece = await pdfDeLaFactureDAcompte(ctx, factureDAcompteId);
+    assert.ok(piece, "le papier ne se lit pas");
+    const texte = serre(await texteDuPdf(new Uint8Array(piece.pdf)));
+    assert.ok(texte.includes("FACTURED'ACOMPTE") || texte.includes("FACTURED’ACOMPTE"), `pas de titre : ${texte.slice(0, 300)}`);
+    assert.ok(texte.includes(serre(`Acompte sur le devis n° ${pro.devis}`)), "la ligne ne nomme pas le devis");
+    assert.ok(texte.includes("Acompteréuparchèque") || texte.includes("Acomptereçuparchèque"), "la note de l'acompte reçu manque");
+    assert.ok(texte.includes(serre(numero)), "son numéro n'est pas sur le papier");
+  });
+
+  await essai("le planning nomme sa facture d'acompte, et ne la refait pas", async () => {
+    const a = await acomptesDuChantier(ctx, pro.chantierId);
+    assert.deepEqual(a.notes[0]?.factureDAcompte, { id: factureDAcompteId, numero });
+    const r = await faireLaFactureDAcompte(ctx, paiementId);
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.raison, new RegExp(`déjà sa facture d'acompte, n° ${numero}`));
+  });
+
+  console.log("\n=== Les refus ===\n");
+
+  await essai("un particulier n'en a pas besoin", async () => {
+    const p = await devisParti(ctx, { nom: "Aubert", civilite: "mr", adresse: "1 rue Basse, 84000 Avignon" });
+    const id = await acompteNote(ctx, p.chantierId);
+    assert.equal((await acomptesDuChantier(ctx, p.chantierId)).facturesDAcompte, false);
+    const r = await faireLaFactureDAcompte(ctx, id);
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.raison, /particulier/);
+  });
+
+  await essai("sans adresse du client, elle ne se fait pas, et aucun numéro n'est pris", async () => {
+    const s = await devisParti(ctx, { nom: "SAS Sans Adresse", civilite: "entreprise" });
+    const id = await acompteNote(ctx, s.chantierId);
+    const [avant] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte");
+    const r = await faireLaFactureDAcompte(ctx, id);
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.raison, /adresse/);
+    const [apres] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM factures_d_acompte");
+    assert.equal(apres?.n, avant?.n);
+  });
+
+  await essai("une autre entreprise ne la fait pas, ne la lit pas, ne la voit pas", async () => {
+    const r = await faireLaFactureDAcompte(autre, paiementId);
+    assert.equal(r.ok, false);
+    assert.equal(await pdfDeLaFactureDAcompte(autre, factureDAcompteId), null);
+    const lignes = await lire<{ n: number }>(autre, "SELECT count(*)::int AS n FROM factures_d_acompte");
+    assert.equal(lignes[0]?.n, 0);
+  });
+
+  await essai("sans contexte d'entreprise, la table ne rend rien (FORCE RLS)", async () => {
+    const { rows } = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM factures_d_acompte");
+    assert.equal(rows[0]?.n, 0);
+  });
+
+  console.log("\n=== L'acompte facturé est tenu ===\n");
+
+  await essai("il ne se corrige plus au planning", async () => {
+    const r = await corrigerAcompteDuChantier(ctx, paiementId, { date: AUJOURDHUI, montant: "400.00", moyen: "cheque" });
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.raison, /facture d'acompte/);
+  });
+
+  await essai("il ne se retire plus au planning", async () => {
+    const r = await retirerAcompteDuChantier(ctx, paiementId);
+    assert.equal(r.ok, false);
+    assert.match(r.ok ? "" : r.raison, /facture d'acompte/);
+  });
+
+  await essai("ni par la porte de Ma TVA", async () => {
+    assert.match((await retirerPaiement(ctx, paiementId)) ?? "", /facture d'acompte/);
+    const [l] = await lire<{ n: number }>(ctx, "SELECT count(*)::int AS n FROM paiements_facture WHERE id = $1", [paiementId]);
+    assert.equal(l?.n, 1, "l'acompte facturé est parti");
+  });
+
+  await essai("la base aussi refuse de le supprimer : la clé n'a pas de cascade", async () => {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
+      await assert.rejects(c.query("DELETE FROM paiements_facture WHERE id = $1", [paiementId]));
+    } finally {
+      await c.query("ROLLBACK");
+      c.release();
+    }
+  });
+
+  await essai("la pièce ne se modifie pas en base", async () => {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
+      await assert.rejects(c.query("UPDATE factures_d_acompte SET total_ttc = total_ttc WHERE id = $1", [factureDAcompteId]));
+    } finally {
+      await c.query("ROLLBACK");
+      c.release();
+    }
+  });
+
+  console.log("\n=== Sur la facture des travaux ===\n");
+  let factureId = "";
+
+  await essai("la facture née reprend l'acompte, qui nomme sa facture d'acompte", async () => {
+    factureId = (await terminerChantier(ctx, pro.chantierId)).id;
+    const recus = await reglementsRecus(ctx, factureId);
+    assert.equal(recus.length, 1);
+    assert.equal(recus[0]?.factureDAcompte, numero);
+    assert.match(nomSurLaFacture(recus[0]!, []), new RegExp(`, facture ${numero}$`));
+  });
+
+  await essai("sur la facture, son nom se change, pas son montant, et il ne se retire pas", async () => {
+    // Une marque posée sur la TVA figée : le changement de nom doit la garder
+    // telle quelle, et non la recalculer, sans quoi l'acompte ne dirait plus
+    // la TVA que sa facture d'acompte porte (un recalcul la rendrait sans marque).
+    await lire(ctx, `UPDATE paiements_facture SET tva_de_l_acompte = jsonb_set(tva_de_l_acompte, '{client}', '"marque"') WHERE id = $1`, [paiementId]);
+    const nom = await majReglementRecu(ctx, paiementId, { libelle: "Acompte à la signature" });
+    assert.equal(nom.ok, true, nom.ok ? "" : nom.raison);
+    const montant = await majReglementRecu(ctx, paiementId, { montant: "400.00" });
+    assert.equal(montant.ok, false);
+    const retrait = await retirerReglementRecu(ctx, paiementId);
+    assert.equal(retrait.ok, false);
+    const [l] = await lire<{ client: string | null }>(ctx, "SELECT tva_de_l_acompte->>'client' AS client FROM paiements_facture WHERE id = $1", [paiementId]);
+    assert.equal(l?.client, "marque", "le changement de nom a recalculé la TVA que sa facture d'acompte porte");
+  });
+
+  await essai("un acompte sans facture d'acompte se dit comme avant", async () => {
+    assert.equal(nomSurLaFacture({ solde: false, libelle: "Arrhes", acompteRang: null, factureDAcompte: null }, []), "Arrhes");
+  });
+
+  console.log("\n=== Partout où il la cherche ===\n");
+
+  await essai("sa fiche client la range avec ses factures, et son dossier l'emporte", async () => {
+    const fiche = await chargerFicheClient(ctx, pro.clientId);
+    const piece = fiche?.pieces.factures.find((p) => p.id === factureDAcompteId);
+    assert.ok(piece, "la facture d'acompte manque à la colonne des factures du client");
+    assert.equal(piece.titre, `n° ${numero}`);
+    assert.equal(piece.href, `/api/factures/acompte/${factureDAcompteId}/pdf`);
+    const sources = await sourcesDuDossier(ctx, [{ registre: "factures", piece }]);
+    const source = sources.get(factureDAcompteId);
+    assert.ok(source && "cle" in source && source.cle, "le dossier du client ne sait pas où lire son papier");
+  });
+
+  await essai("la facture partie, Ma TVA la nomme sur l'acompte, qui n'offre plus sa croix", async () => {
+    await emettreFacture(ctx, factureId, new Date());
+    const enAttente = await facturesAvecPaiements(ctx);
+    const p = enAttente.find((f) => f.id === factureId)?.paiements.find((x) => x.id === paiementId);
+    assert.ok(p, "l'acompte manque à la facture partie");
+    assert.equal(p.factureDAcompte, numero);
+  });
+
+  console.log("\n=== Son lien, sans compte ===\n");
+  let jeton = "";
+
+  await essai("le lien se prépare une fois ; le canal choisi ensuite corrige le registre", async () => {
+    const r = await preparerLienFactureDAcompte(ctx, factureDAcompteId, "sms");
+    if (!r.ok) throw new Error(r.raison);
+    jeton = r.jeton;
+    const encore = await preparerLienFactureDAcompte(ctx, factureDAcompteId, "email");
+    assert.equal(encore.ok && encore.jeton, jeton, "un second lien est né");
+    const [e] = await lire<{ canal: string; n: number }>(ctx, "SELECT max(canal) AS canal, count(*)::int AS n FROM envois_factures_d_acompte");
+    assert.deepEqual([e?.canal, e?.n], ["email", 1]);
+  });
+
+  await essai("le client lit sa pièce et son papier par le jeton, sous atlas_app", async () => {
+    const p = await factureDAcompteParJeton(jeton);
+    assert.ok(p, "la page du client ne lit rien : la RLS a mangé la lecture");
+    assert.equal(p.numero, numero);
+    assert.equal(p.entrepriseNom, "Atelier Démo");
+    const f = await pdfFactureDAcompteParJeton(jeton);
+    assert.ok(f && f.octets.length > 1000, "le papier ne se lit pas par le lien");
+  });
+
+  await essai("un jeton inconnu, ou celui d'une facture, ne lit rien", async () => {
+    assert.equal(await factureDAcompteParJeton("x".repeat(43)), null);
+    assert.equal(await pdfFactureDAcompteParJeton(""), null);
+  });
+
+  await essai("passé son terme, le lien ne lit plus rien", async () => {
+    const dans61Jours = new Date(Date.now() + 61 * 86_400_000);
+    assert.equal(await factureDAcompteParJeton(jeton, dans61Jours), null);
+    assert.equal(await pdfFactureDAcompteParJeton(jeton, dans61Jours), null);
+  });
+
+  await essai("le jeton posé seul n'ouvre que son envoi, aucune autre pièce", async () => {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("SELECT set_config('app.jeton_envoi', $1, true)", [jeton]);
+      const envois = await c.query<{ n: number }>("SELECT count(*)::int AS n FROM envois_factures_d_acompte");
+      const pieces = await c.query<{ n: number }>("SELECT count(*)::int AS n FROM factures_d_acompte");
+      assert.deepEqual([envois.rows[0]?.n, pieces.rows[0]?.n], [1, 0]);
+    } finally {
+      await c.query("ROLLBACK");
+      c.release();
+    }
+  });
+
+  console.log("\n=== L'effacement du client ===\n");
+
+  await essai("l'aperçu la dit gardée dix ans", async () => {
+    const apercu = await apercuSuppressionClient(ctx, pro.clientId);
+    assert.ok(apercu);
+    const piece = apercu.pieces.find((p) => p.quoi === "facture-d-acompte");
+    assert.ok(piece, `l'aperçu ne la dit pas : ${JSON.stringify(apercu.pieces)}`);
+    assert.equal(piece.designation, `n° ${numero}`);
+  });
+
+  console.log("\n=== L'archive gardée ===\n");
+
+  await essai("faite deux ans après son acompte, elle retient l'archive dix ans depuis SON jour", async () => {
+    const archive = await nouvelle("Atelier archive");
+    const p = await devisParti(archive, { nom: "SARL Tardive", civilite: "entreprise", adresse: "2 rue Haute, 44000 Nantes" });
+    const r = await noterAcompteDuChantier(archive, p.chantierId, { date: "2024-03-01", montant: "360.00", moyen: "virement" });
+    if (!r.ok) throw new Error(`l'acompte ancien n'a pas été noté : ${r.raison}`);
+    const faite = await faireLaFactureDAcompte(archive, r.acomptes.notes[0]!.id, new Date("2026-06-15T10:00:00Z"));
+    if (!faite.ok) throw new Error(faite.raison);
+    const [e] = await lire<{ e: string | null }>(archive, "SELECT derniere_echeance_de_l_archive($1)::text AS e", [archive.entrepriseId]);
+    // L'acompte seul la dirait au 31 décembre 2035 ; sa facture d'acompte de 2026 la porte à 2037.
+    assert.equal(e?.e, "2037-12-31");
+  });
+
+  await pool.end();
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} La facture d'acompte, en base — ${echecs} échec(s).`);
+  if (echecs > 0) process.exit(1);
+}
+
+main().catch(async (e) => {
+  console.error(e);
+  await pool.end();
+  process.exit(1);
+});

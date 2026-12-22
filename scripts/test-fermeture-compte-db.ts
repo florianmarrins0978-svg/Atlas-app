@@ -26,6 +26,7 @@ import {
 } from "../src/server/repositories/fermeture-compte";
 import { noterAcompteDuChantier, noterPaiement } from "../src/server/repositories/paiements-facture";
 import { acomptesAttendus, ajouterVirements, confirmerAcompte, virementsDepuis } from "../src/server/repositories/banque";
+import { faireLaFactureDAcompte, preparerLienFactureDAcompte } from "../src/server/repositories/factures-d-acompte";
 import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
 import { echeanceConservation } from "../src/lib/conservation";
@@ -366,6 +367,20 @@ async function main() {
   await ajouterVirements(efface, [{ cle: "c1:ACOMPTE", date: jourIso(new Date()), montant: acompteDuProspect.reste, payeur: null, libelle: "VIR M PROSPECT" }]);
   const [virementDuProspect] = await virementsDepuis(efface, jourIso(new Date()));
   assert.deepEqual(await confirmerAcompte(efface, virementDuProspect.id, acompteDuProspect), { ok: true, sur: "chantier", rattache: false, moyen: "virement" });
+  // Une facture d'acompte et son lien (migration 0256) : la pièce est
+  // immuable et retient son acompte sans cascade. La porte de 0209 doit la
+  // laisser partir, et l'ordre des tables se trouver seul.
+  const pro = await clientsRepo.creerClient(efface, { nom: "SARL Démo Bâtiment", civilite: "entreprise", adresse: "3 quai des Docks, 44000 Nantes", telephone: "0644444444" });
+  const ch6 = await chantiersRepo.creerChantier(efface, { nom: "Charpente", clientId: pro.id });
+  await lignesPrixRepo.ajouterLignePrix(efface, ch6.id, "Charpente", "1000.00");
+  const d6 = await devisRepo.getOuCreerDevisBrouillon(efface, ch6.id);
+  await devisRepo.poserAcompteSuivant(efface, d6.id);
+  await devisRepo.envoyerDevis(efface, d6.id);
+  const note6 = await noterAcompteDuChantier(efface, ch6.id, { date: jourIso(new Date()), montant: "300.00", moyen: "cheque" });
+  assert.ok(note6.ok, "le montage n'a pas noté l'acompte du client professionnel");
+  const faite = await faireLaFactureDAcompte(efface, note6.acomptes.notes[0]!.id);
+  assert.ok(faite.ok, `le montage n'a pas fait la facture d'acompte : ${faite.ok ? "" : faite.raison}`);
+  assert.ok((await preparerLienFactureDAcompte(efface, faite.factureDAcompte.id, "sms")).ok);
   await repondre(efface, "effacer");
   await repondre(garde, "garder");
   await fermerIlYA(efface, 31);
@@ -373,7 +388,7 @@ async function main() {
   const avantEffacer = await lignesParTable(efface);
 
   await test("le montage d'« effacer » porte de quoi mesurer : facture, devis, journal des paiements", async () => {
-    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements", "acomptes_devis", "virements_recus"]) {
+    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements", "acomptes_devis", "virements_recus", "factures_d_acompte", "envois_factures_d_acompte"]) {
       assert.ok((avantEffacer[t] ?? 0) > 0, `rien dans ${t} avant la purge : la mesure ne prouverait rien`);
     }
   });

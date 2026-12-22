@@ -19,6 +19,8 @@ import {
   envoisDevis,
   acceptationsDefaites,
   envoisFactures,
+  envoisFacturesDAcompte,
+  facturesDAcompte,
   correctionsDictee,
   grillePrix,
   agendasExternes,
@@ -286,6 +288,8 @@ export async function exporterEntreprise(
       sesAccesComptables,
       sonJournalComptable,
       sesAnnulations,
+      sesFacturesDAcompte,
+      sesEnvoisDeFacturesDAcompte,
     ] = await Promise.all([
       tx.select().from(entreprises).where(eq(entreprises.id, e)),
       tx.select().from(entrepriseCompteurs).where(eq(entrepriseCompteurs.entrepriseId, e)),
@@ -592,6 +596,11 @@ export async function exporterEntreprise(
       // Les règlements retirés après l'arrêt de leur dossier (0252) : sans
       // elles, le dossier suivant restauré ne dirait plus pourquoi il annule.
       tx.select().from(ecrituresCorrectives).where(eq(ecrituresCorrectives.entrepriseId, e)),
+      // Ses factures d'acompte (0256) et leurs liens : des factures, numérotées
+      // dans la suite des siennes ; sans elles, une restauration trouerait la
+      // suite des numéros.
+      tx.select().from(facturesDAcompte).where(eq(facturesDAcompte.entrepriseId, e)),
+      tx.select().from(envoisFacturesDAcompte).where(eq(envoisFacturesDAcompte.entrepriseId, e)),
     ]);
 
     // Ordre volontaire : parents avant enfants. Une reprise qui rejouerait ce
@@ -736,6 +745,8 @@ export async function exporterEntreprise(
       journal_comptable: sonJournalComptable,
       // Après les factures, qu'elles désignent.
       ecritures_correctives: sesAnnulations,
+      factures_d_acompte: sesFacturesDAcompte,
+      envois_factures_d_acompte: sesEnvoisDeFacturesDAcompte,
     };
 
     const compte: Record<string, number> = {};
@@ -774,6 +785,12 @@ export async function exporterEntreprise(
     const chantierDeLaFacture = new Map(lesFactures.map((f) => [f.id, f.chantierId]));
     for (const a of lesAvoirs)
       ajouter(a.pdfStorageKey, "avoir-pdf", chantierDeLaFacture.get(a.factureId) ?? null, a.numero, null);
+    // La facture d'acompte se range avec les factures, au chantier de son acompte.
+    const chantierDuReglement = new Map(
+      lesReglements.map((r) => [r.id, r.chantierId ?? (r.factureId ? (chantierDeLaFacture.get(r.factureId) ?? null) : null)])
+    );
+    for (const f of sesFacturesDAcompte)
+      ajouter(f.pdfStorageKey, "facture-pdf", chantierDuReglement.get(f.paiementId) ?? null, f.numero, f.dateEmission);
     // Les photos de diagnostic partent avec le reste. Celles déjà purgées ont
     // une clé nulle : `ajouter` les ignore, plutôt que de faire échouer
     // l'archive sur un objet qui n'existe plus (c'est le cas normal après

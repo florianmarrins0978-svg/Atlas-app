@@ -536,7 +536,10 @@ export async function defaireReponse(ctx: Ctx, virementId: string): Promise<Resu
       const fige = await refusDuOuiApresLArret(tx, v);
       if (fige) return { ok: false as const, raison: fige };
     }
-    if (v.paiementId && !v.rattache) await retirerPaiementDans(tx, ctx, v.paiementId);
+    if (v.paiementId && !v.rattache) {
+      const refus = await retirerPaiementDans(tx, ctx, v.paiementId);
+      if (refus) return { ok: false as const, raison: refus };
+    }
     // Retiré, le règlement a déjà rendu son virement, en base
     // (`reglement_parti_rend_son_virement`, migrations 0238 et 0252) ; gardé
     // (relié) ou sans règlement, c'est ici qu'il le rend.

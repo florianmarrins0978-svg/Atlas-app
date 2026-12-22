@@ -319,6 +319,7 @@ export default async function ReleveTvaPage({
               montant: p.montant,
               moyen: p.moyen,
               origine: p.origine,
+              factureDAcompte: p.factureDAcompte,
             })),
             retires: f.retires.map((r) => ({
               id: r.id,

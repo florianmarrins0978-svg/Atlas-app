@@ -121,8 +121,8 @@ async function main() {
   console.log("\n=== Les acomptes reçus sur la facture ===\n");
 
   const DEVIS_ACOMPTES = [{ rang: 1, tauxCumule: "30" }, { rang: 2, tauxCumule: "50" }];
-  const cheque: ReglementRecu = { date: "2026-09-02", montant: "522.23", moyen: "cheque", numero: "1806028", solde: false, libelle: null, acompteRang: 1 };
-  const virement: ReglementRecu = { date: "2026-09-14", montant: "25.00", moyen: "virement", numero: null, solde: false, libelle: null, acompteRang: null };
+  const cheque: ReglementRecu = { date: "2026-09-02", montant: "522.23", moyen: "cheque", numero: "1806028", solde: false, libelle: null, acompteRang: 1, factureDAcompte: null };
+  const virement: ReglementRecu = { date: "2026-09-14", montant: "25.00", moyen: "virement", numero: null, solde: false, libelle: null, acompteRang: null, factureDAcompte: null };
 
   await cas("l'acompte qu'il EST dit son nom : « Acompte 30 % », « Acompte 50 % », puis « Acompte »", () => {
     assert.equal(nomAcompte(cheque, DEVIS_ACOMPTES), "Acompte 30 %");
@@ -205,7 +205,7 @@ async function main() {
     assert.equal(netAPayer("1740.78", [cheque, virement]), "1193.55");
     assert.equal(estAcquittee("1740.78", [cheque]), false);
     assert.equal(tamponAcquittee("1740.78", [cheque]), null);
-    const solde: ReglementRecu = { date: "2026-09-21", montant: "1218.55", moyen: "virement", numero: null, solde: true, libelle: null, acompteRang: null };
+    const solde: ReglementRecu = { date: "2026-09-21", montant: "1218.55", moyen: "virement", numero: null, solde: true, libelle: null, acompteRang: null, factureDAcompte: null };
     assert.equal(netAPayer("1740.78", [cheque, solde]), "0.00");
     assert.equal(tamponAcquittee("1740.78", [cheque, solde]), "Acquittée le 21/09/2026");
     // Une facture sans aucun règlement n'est pas acquittée, même à zéro.
@@ -372,7 +372,7 @@ async function main() {
   });
 
   await cas("acquittée : le tampon, et le net à zéro", async () => {
-    const solde: ReglementRecu = { date: "2026-09-21", montant: "1193.55", moyen: "virement", numero: null, solde: true, libelle: null, acompteRang: null };
+    const solde: ReglementRecu = { date: "2026-09-21", montant: "1193.55", moyen: "virement", numero: null, solde: true, libelle: null, acompteRang: null, factureDAcompte: null };
     const { trace } = await composerFacturePdf({ ...FACTURE, reglements: [cheque, virement, solde] });
     const textes = trace.textes.map((t) => t.contenu);
     assert.ok(textes.includes("ACQUITTÉE LE 21/09/2026"), `le tampon manque : ${textes.filter((t) => t.includes("ACQUITT")).join("|")}`);

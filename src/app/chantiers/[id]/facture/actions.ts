@@ -49,6 +49,7 @@ import {
   noterPaiement,
 } from "@/server/repositories/paiements-facture";
 import { faireUnAvoir } from "@/server/repositories/avoirs";
+import { preparerLienFactureDAcompte } from "@/server/repositories/factures-d-acompte";
 import { declarerNonPayee } from "@/server/repositories/factures-non-payees";
 import type { MoyenDePaiement } from "@/lib/acomptes-facture";
 import type { ChoixDeMainOeuvre } from "@/lib/feuille-main-oeuvre";
@@ -317,6 +318,24 @@ export async function preparerLienFactureAction(
     return { succes: true, jeton: envoi.jeton };
   } catch (e) {
     return { succes: false, erreur: e instanceof Error ? e.message : "Le lien n'a pas pu être préparé." };
+  }
+}
+
+/**
+ * Le lien de la facture d'acompte (migration 0256) : le geste de la facture,
+ * sur la porte de sa facture d'acompte.
+ */
+export async function preparerLienFactureDAcompteAction(factureDAcompteId: string, canal: CanalClient): Promise<ResultatLienFacture> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "envoyer la facture d'acompte");
+  if (!estUnCanal(canal)) return { succes: false, erreur: CANAL_INCONNU };
+  try {
+    const r = await preparerLienFactureDAcompte(ctx, factureDAcompteId, canal);
+    declarerLEcriture();
+    return r.ok ? { succes: true, jeton: r.jeton } : { succes: false, erreur: r.raison };
+  } catch (err) {
+    logger.error("Lien de facture d'acompte non préparé", { erreur: err instanceof Error ? err.message : String(err) });
+    return { succes: false, erreur: "La facture d'acompte n'a pas pu être préparée. Réessayez." };
   }
 }
 

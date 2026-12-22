@@ -134,7 +134,7 @@ async function main() {
   const a = await devisParti(ctx, "Aubert");
 
   await essai("sans rien de noté, la liste est vide et propose l'acompte du devis", async () => {
-    assert.deepEqual(await acomptesDuChantier(ctx, a.chantierId), { notes: [], prochain: "360.00", ouverts: true });
+    assert.deepEqual(await acomptesDuChantier(ctx, a.chantierId), { notes: [], prochain: "360.00", ouverts: true, facturesDAcompte: false });
   });
 
   let cheque = "";

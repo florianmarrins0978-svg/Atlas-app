@@ -415,7 +415,7 @@ export function identiteDeLEmetteur(e: EntreprisePourFacture | undefined) {
  * regarde avant d'envoyer est ce qui part, et deux lectures finiraient par
  * diverger (`CLAUDE.md` §3).
  */
-async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
+export async function emetteurDuJour(tx: DbOrTx, entrepriseId: string) {
   const [e] = await tx
     .select(COLONNES_EMETTEUR)
     .from(entreprises)

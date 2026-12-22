@@ -176,7 +176,7 @@ async function main() {
     const mot = "à la pose des fenêtres et des volets roulants du premier étage";
     const acomptes = [{ rang: 1, tauxCumule: "30" }, { rang: 2, tauxCumule: "50" }, { rang: 3, tauxCumule: "75" }, { rang: 4, tauxCumule: "90", moment: mot }];
     const libelle = "Acompte versé par chèque de la grand-mère du client pour la cuisine";
-    const reglements = [{ date: "2026-11-02", montant: "300.00", moyen: "cheque" as const, numero: null, solde: false, libelle, acompteRang: null }];
+    const reglements = [{ date: "2026-11-02", montant: "300.00", moyen: "cheque" as const, numero: null, solde: false, libelle, acompteRang: null, factureDAcompte: null }];
     const cas: [string, Promise<{ trace: TraceDocument }>, string, string][] = [
       ["le devis", composerDevisPdf({ ...devis([longue("l", "Pose")]), statut: "envoye", acomptes }), `Acompte ${mot} 90 %`, "225,00"],
       ["la facture", composerFacturePdf({ ...facture([longue("l", "Pose")]), reglements }), libelle, "300,00"],

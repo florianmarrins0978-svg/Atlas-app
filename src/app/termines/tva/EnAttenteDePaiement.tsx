@@ -33,6 +33,8 @@ export type FactureAttendue = {
     montant: string;
     moyen: MoyenDePaiement | null;
     origine: "saisi" | "reprise" | "banque";
+    /** Sa facture d'acompte (0256) : faite, la croix ne s'offre plus. */
+    factureDAcompte: string | null;
   }[];
   /** Les règlements retirés, gardés pour leur trace (migration 0103). */
   retires: { id: string; date: string; montant: string; retireLe: string }[];
@@ -393,6 +395,9 @@ export default function EnAttenteDePaiement({
                       <span className="flex-none tabular-nums" style={{ color: colors.inkSoft }}>
                         {euros(p.montant)}
                       </span>
+                      {p.factureDAcompte !== null ? (
+                        <span className="h-9 w-9 flex-none" />
+                      ) : (
                       <button
                         type="button"
                         aria-label={`Retirer le règlement de ${euros(p.montant)} du ${jourDeLettre(p.date)}`}
@@ -414,6 +419,7 @@ export default function EnAttenteDePaiement({
                       >
                         ×
                       </button>
+                      )}
                     </li>
                   ))}
                   {/* **LE RETRAIT LAISSE SA TRACE — sa planche du 26 septembre

@@ -21,7 +21,7 @@
  * (`CLAUDE.md` §3).
  */
 /** Ce qui part par la messagerie, et que le bandeau sait annoncer. */
-export const TRANSMISSIONS = ["devis", "facture", "avoir", "fiche"] as const;
+export const TRANSMISSIONS = ["devis", "facture", "avoir", "facture-d-acompte", "fiche"] as const;
 
 export type Transmission = {
   quoi: (typeof TRANSMISSIONS)[number];
@@ -48,6 +48,9 @@ export function annonceTransmission(t: Transmission): string {
     // jamais, et lui ferait relancer un client qui n'a rien à répondre.
     return `Facture transmise${destinataire}.`;
   }
+
+  // Payée avant d'être faite, la facture d'acompte n'attend rien non plus.
+  if (t.quoi === "facture-d-acompte") return `Facture d’acompte transmise${destinataire}.`;
 
   // L'avoir non plus n'attend pas de réponse : il rend, il ne demande rien.
   if (t.quoi === "avoir") return `Avoir transmis${destinataire}.`;

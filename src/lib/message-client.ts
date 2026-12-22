@@ -493,6 +493,39 @@ export function composerMessageFacture(params: {
 }
 
 /**
+ * Compose le message remettant la FACTURE D'ACOMPTE (migration 0256) : elle
+ * part par le même geste que la facture (sa décision du 22 décembre 2026,
+ * « par le même chemin qu'une facture normale »), sur un lien à elle, puisqu'elle
+ * naît avant la facture des travaux. Pas de modèle réglable, comme l'avoir.
+ */
+export function composerMessageFactureDAcompte(params: {
+  clientNom: string;
+  clientCivilite?: CiviliteChoisie;
+  entrepriseNom: string;
+  numero: string;
+  numeroDevis: string;
+  lien: string;
+}): MessageClient {
+  const { clientNom, clientCivilite, entrepriseNom, numero, numeroDevis, lien } = params;
+  return {
+    objet: `Votre facture d'acompte ${numero} de ${entrepriseNom}`,
+    corps: rendreMessage(
+      enveloppe(
+        `Voici votre facture d'acompte [numero], pour l'acompte reçu sur le devis ${numeroDevis}. ` +
+          "Vous pouvez la consulter et la télécharger ici :"
+      ),
+      {
+        client: nommer(clientNom, clientCivilite),
+        document: "facture d'acompte",
+        numero,
+        lien,
+        entreprise: entrepriseNom,
+      }
+    ),
+  };
+}
+
+/**
  * Compose le message remettant l'AVOIR au client — sa question du 24 septembre
  * 2026 : *« lorsque j'envoie l'avoir, ça fait comme pour envoyer un devis, ça
  * ouvre soit les SMS soit les mails ? »*
