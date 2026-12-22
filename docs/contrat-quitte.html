@@ -60,7 +60,6 @@
 <h1 id="le-contrat-dentretien-quitté--il-se-retrouve-dans--vos-chantiers-">Le contrat d'entretien quitté : il se retrouve dans « Vos chantiers »</h1>
 <p>29 septembre 2026. Branche <code>claude/contrat-quitte-dans-chantiers</code>. <strong>Sur <code>main</code> le 30 septembre 2026</strong>, après une batterie commune.</p>
 <h2 id="ta-remarque">Ta remarque</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Lorsque j'ouvre un contrat d'entretien pour réaliser le devis, si je quitte, il ne s'enregistre pas dans mes chantiers en cours sur la page chantier. »</blockquote>
 <p><strong>Vrai, et pour deux raisons</strong>, vérifiées dans le code puis rejouées dans un navigateur.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -80,7 +79,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Comment</th>
@@ -129,7 +127,6 @@
 </tbody></table></div>
 <p><strong>Retiré</strong> : l'envoi créait le contrat de son côté s'il n'existait pas encore. Il passe maintenant par le même enregistrement que le reste.</p>
 <h2 id="ta-règle-du-même-jour">Ta règle du même jour</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Tout ce qui est devis, contrat d'entretien, dernier devis ou autre doivent arriver là. »</blockquote>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -154,7 +151,6 @@
 </tbody></table></div>
 <p><strong>Corrigé noir sur blanc</strong> : la première version de ce lot faisait sortir le contrat de la liste dès l'envoi. C'était mon choix, et il était contraire à ta règle.</p>
 <h2 id="glisser-sans-couper-le-lien-ta-règle-du-même-jour">Glisser sans couper le lien (ta règle du même jour)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Si l'utilisateur veut les retirer de la liste des chantiers en cours, il doit pouvoir en les slidant sur le côté, mais ça ne doit pas impacter le lien cliquable envoyé au client ! »</blockquote>
 <p><strong>Ta règle a fait trouver un vrai défaut.</strong> Glisser un devis envoyé <strong>supprimait</strong> le chantier. Le client ouvrait encore son lien et pouvait accepter, mais son acceptation restait invisible : pas de carte sur l'accueil, rien au planning. Reproduit par un test, qui échouait sur l'ancien code.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -181,7 +177,6 @@
 <p>Un devis retiré ne revient pas non plus par le rappel « devis sans réponse » : tu l'as retiré en sachant qu'il attendait. S'il est renvoyé, il revient.</p>
 <p>Il a fallu une colonne en base (migration 0114). Elle ne fait qu'ajouter : rien d'existant n'est modifié, et elle s'appliquera toute seule au démarrage de ton espace.</p>
 <h2 id="-il-doit-pouvoir-lutiliser-peu-importe-ce-quon-fera-dans-lappli-">« Il doit pouvoir l'utiliser peu importe ce qu'on fera dans l'appli »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Il n'existe aucun moyen d'annuler un lien depuis l'application, et il n'en a jamais existé.</strong> L'ancien glissement ne coupait pas le lien : il faisait disparaître la réponse du client.</p>
 <p>Ce qui peut encore empêcher un client d'utiliser son lien :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -206,7 +201,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-preuves">Les preuves</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -249,10 +243,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée le 30 septembre, commune à sept lots prêts : 445 suites base sur 446 (une non mesurable ici), 173 suites navigateur sur 174. Le seul rouge, <code>test-poser-une-date-e2e</code>, est rouge de la même façon sur <code>main</code> sans nos lots : il ne vient pas d'ici. Il semble tomber en fin de mois, quand le calendrier affiché n’a plus de jour libre après le chantier (à confirmer, noté dans <code>TODO.md</code>).</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien à trancher. Redémarre ton espace : les migrations s'appliquent toutes seules.</p>
 </main>
 </body>

@@ -60,7 +60,6 @@
 <h1 id="les-photos-importées-couchées-se-redressent-seules-21-décembre-2026">Les photos importées couchées se redressent seules (21 décembre 2026)</h1>
 <p>Sur sa branche, avec les deux lots qui attendent la même batterie. Pas de batterie jouée : il l'a dit.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -111,7 +110,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>L'accueil lance le passage après s'être affiché</strong> (<code>after()</code>, comme la lecture de la banque) : chaque ouverture de l'appli y passe, et son espace n'a aucun planificateur. Cinquante photos par visite, une boucle par entreprise et par serveur.</li>
 <li><strong>Seules les pièces venues en photo sont lues</strong> : leur nom le dit, par la règle de l'import (<code>formatDuFichier</code>). Les autres se notent d'un coup, sans être ouvertes.</li>
@@ -119,7 +117,6 @@
 <li><strong>Vu à l'écran le 21 décembre</strong> (une facture photographiée debout, étiquette 6, rangée par l'ancien dessin chez un client de la démonstration) : dans la visionneuse de sa fiche, couchée avant ; l'accueil ouvert, rien n'y change ; la visionneuse ensuite, debout et lisible.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Redresser plutôt que réimporter</strong> (sa question) : la réimportation laisse la couchée à côté de la droite, et aucun geste ne supprimait alors une pièce seule (il existe depuis le soir même, <code>ARCHITECTURE.md</code> §740).</li>
 <li><strong>Depuis l'accueil plutôt que par une migration</strong> : une migration ne lit pas le stockage, et une panne du stockage arrêterait l'allumage de son espace.</li>
@@ -129,11 +126,9 @@
 <li><strong>Non fait : les PDF que Cause a émis ou arrêtés</strong> (devis signé, exemplaire acquitté, dossier du comptable arrêté), même avec un logo ou un ticket couché : un document remis reste celui qui a été remis. Les nouveaux sortent debout depuis le lot des photos.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Dans ce cas, il faut mettre la possibilité de les tourner. Ou alors, pourquoi on pourrait pas autoriser de les importer plusieurs fois? »</em></p>
 <p>Puis, après la réponse : <em>« Code le redressement et fait la planche pas de batterie »</em></p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -186,7 +181,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -232,7 +226,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint sans rien sur les fichiers touchés, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-nom-cause.ts</code>, <code>test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-todo-sans-titre-menteur.ts</code>, <code>test-chartes-lisibles.ts</code>, <code>verifier:memoire</code> verts.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, sur le commit <code>c958c454e</code> et les fusions de <code>main</code> : dix trouvailles.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -297,14 +290,12 @@
 </tbody></table></div>
 <p><strong>Trouvé en vérifiant, hors de ce lot</strong> : la CI de <code>main</code> était rouge depuis le commit <code>12907b4</code> d'une autre session (le journal citait un fichier supprimé). Corrigé sur <code>main</code> (<code>e773ed0</code>), le journal seul. La CI va alors plus loin et rougit sur <code>test-toucher-une-notification.ts</code> (deux cas dans un vrai Chromium) : vert trois fois ici sur le même commit, la machine de la CI seule ; noté dans <code>TODO.md</code>, pas corrigé (hors de ce lot).</p>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 10</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <p><strong>Deux fautes de la session, à dire.</strong> La suite navigateur a été lancée deux fois sans l'environnement de la base : rouge à la connexion, sans rapport avec le lot, relancée verte. Puis une suite base a vidé la base de test locale avant que la pièce soit regardée : réamorcée, dans ce conteneur seulement.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>

@@ -61,7 +61,6 @@
 <p><strong>7 et 8 septembre 2026.</strong> Document de retour, à lire d'un bout à l'autre : un verdict par point, le fichier qui le fonde, ce qui a été fait autrement, ce qui a été refusé, les chiffres de la batterie, et ce qui reste ouvert.</p>
 <hr>
 <h2 id="en-cinq-lignes">En cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>La page de facture de son client</strong> est refaite : couleurs d'Atlas, montant retiré, un seul bouton, IBAN et numéro à copier d'un doigt, ordre du chèque.</li>
 <li><strong>La page de devis</strong> aussi — et elle portait encore une couleur abandonnée le 3 août.</li>
@@ -71,7 +70,6 @@
 </ol>
 <hr>
 <h2 id="1-la-facture--ses-six-points-un-par-un">1. La facture — ses six points, un par un</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa demande du 8 septembre, capture à l'appui.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'il a demandé</th>
@@ -121,7 +119,6 @@
 <p><strong>Rien de sa demande.</strong> Une réserve a été dite avant de coder, et elle tient toujours : montant caché, le client qui règle sans ouvrir le PDF n'a pas le montant sous les yeux. L'échéance reste, pour qu'il sache qu'il y a une date.</p>
 <hr>
 <h2 id="2-la-correction-de-racine--sa-question-et-ce-quelle-a-trouvé">2. LA CORRECTION DE RACINE — sa question, et ce qu'elle a trouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote><em>« Lorsque l'utilisateur modifie son IBAN dans ses réglages ou le nom de sa société, les infos se modifient automatiquement dans le lien que recevra le client ? »</em> — puis : <em>« ne fais pas de pansement, corrige à la racine. »</em></blockquote>
 <p><strong>La réponse était non, et le défaut était plus haut que la page.</strong></p>
 <p>Une facture recopiait l'identité <strong>du devis</strong> (<code>instantaneDuDevis</code>), figée le jour du devis. Un devis de janvier facturé en juin partait donc avec l'IBAN de janvier — et si l'artisan avait changé de banque entre-temps, <strong>son client virait l'argent sur un compte fermé, sur une facture toute neuve.</strong> Le nom de l'entreprise avait le même défaut, en pire : la facture portait une raison sociale qui n'existait plus.</p>
@@ -170,7 +167,6 @@
 <p><strong>Le contrôle a été confronté au défaut qu'il prétend attraper</strong> : le défaut a été remis en place une minute, la suite a rougi en désignant l'IBAN du devis, puis le défaut a été retiré et elle a reverdi.</p>
 <hr>
 <h2 id="3-le-devis--deux-défauts-que-la-capture-ne-montrait-pas">3. Le devis — deux défauts que la capture ne montrait pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa demande : <em>« on va le modifier aussi comme la facture »</em>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que la lecture a trouvé</th>
@@ -195,7 +191,6 @@
 <p><strong>Et un contrôle a été retourné</strong> (<code>scripts/test-devis-client-e2e.ts</code>) : il exigeait que le lien soit <strong>en gras et souligné</strong>. C'était la façon dont le geste avait été rendu visible le 31 août, pas la règle. Il mesure désormais ce qui compte et survivra au prochain remaniement : <strong>le geste est une cible qu'un doigt atteint</strong> — au moins 40 px de haut, et il se distingue du texte.</p>
 <hr>
 <h2 id="4-la-serrure-face-id--le-seul-défaut-de-sécurité-connu-et-non-réparé">4. La serrure Face ID — le seul défaut de sécurité connu et non réparé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Constaté le 25 août 2026, écrit à l'écran, et jamais corrigé.</strong></p>
 <p>Une clé Face ID posée depuis une session volée <strong>rouvrait Atlas après « Me déconnecter partout »</strong>, et après un changement de mot de passe. <code>deconnecterPartout</code> ne touchait pas <code>cles_appareil</code>, et <code>ouvrirAvecCle</code> ne consultait jamais la coupure.</p>
 <p>La raison notée pour ne pas le corriger — « il faudrait tout réenregistrer » — ne tient pas : ce bouton n'est pas un geste courant, c'est celui qu'on appuie quand on croit s'être fait voler quelque chose. Son prix doit être la fermeture complète, et remettre Face ID est un toucher sur le téléphone qu'on tient.</p>
@@ -223,13 +218,11 @@
 <p><strong>Ce qui n'a pas été touché, et pourquoi :</strong> changer son mot de passe ne déconnecte toujours aucun autre appareil. C'est un choix documenté, et il l'a confirmé le 7 septembre — deux gestes séparés, plus prévisibles.</p>
 <hr>
 <h2 id="5-ce-qui-a-été-abandonné-en-cours-de-route">5. Ce qui a été abandonné en cours de route</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>La porte d'Atlas</strong> — la page de connexion « comme les plus grandes applis », avec Google et Apple. Trois propositions ont été dessinées et publiées ; il a répondu <em>« j'ai changé d'idée, je ne fais plus ça »</em>. <strong>Rien n'a été codé.</strong></p>
 <p><strong>Conséquence à retenir : le compte développeur Apple (99 $/an) n'a pas à être pris.</strong> Il ne servait qu'à ça.</p>
 <p>La planche reste en ligne — même écartée, elle raconte le chemin : <code>https://florianmarrins0978-svg.github.io/Atlas-app/la-porte-d-atlas.html</code></p>
 <hr>
 <h2 id="6-les-chiffres-de-la-batterie">6. Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, sur <code>atlas_test</code>, le 8 septembre 2026.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -311,7 +304,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="7-ce-qui-reste-ouvert">7. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui tranche</th>

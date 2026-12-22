@@ -61,7 +61,6 @@
 <p><strong>Document destiné à ChatGPT.</strong> 25 août 2026.</p>
 <blockquote><strong>CE N'EST PAS LE RAPPORT FINAL.</strong> M12, M10 et M9 sont clos et éprouvés. M11 est <strong>à moitié fait</strong> : la partie la plus dure — l'identité de session — est posée et prouvée, la preuve récente ne l'est pas encore. F1–F13, l'audio et les sauvegardes ne sont pas commencés.</blockquote>
 <h2 id="où-en-est-le-lot">Où en est le lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>État</th>
@@ -101,7 +100,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="a--m12--la-mise-à-jour-du-banc">A — M12 : la mise à jour du banc</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="avant">Avant</h3>
 <p>``<code>ts export async function mettreAJourApplicationAction(): Promise&lt;ResultatMiseAJour&gt; { await getCurrentCtx();                            // ← une session, rien de plus if (process.env.ATLAS_BANC_ESSAI !== "1") { … }   // ← et le profil ignoré </code>``</p>
 <p><strong>Deux défauts, pas un.</strong> N'importe quel compte connecté — un salarié — pouvait tirer du code et jouer des migrations sur le banc du patron. Et <code>ATLAS_PROFIL=banc</code> était ignoré, alors que <code>.devcontainer/demarrer.sh</code> ne pose <strong>que</strong> celui-là.</p>
@@ -113,7 +111,6 @@
 <p>Un contrôle structurel interdit désormais toute lecture directe de <code>process.env.ATLAS_BANC_ESSAI</code> hors des deux fichiers qui en ont le droit.</p>
 <hr>
 <h2 id="b--m10--dépendances">B — M10 : dépendances</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>AVANT</th>
@@ -131,7 +128,6 @@
 <p><strong><code>next-auth</code> n'a pas bougé, et pas seulement parce qu'il est en bêta :</strong> il n'existe <strong>aucune version stable de la v5</strong> — la marque <code>latest</code> pointe encore sur <code>4.24.15</code>, la ligne incompatible. Question tranchée par le registre, pas par une opinion.</p>
 <hr>
 <h2 id="c--m9--le-condensat-hors-de-portée">C — M9 : le condensat hors de portée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="la-propriété-tenue">La propriété tenue</h3>
 <blockquote><code>atlas_app</code> ne peut plus lire <code>users.password_hash</code> — même en SQL direct — mais peut demander à la base de vérifier <strong>un</strong> mot de passe sans jamais en recevoir le condensat.</blockquote>
 <p><code>drizzle/0064_secret_authentification.sql</code> : trois fonctions <code>SECURITY DEFINER</code> appartenant à <code>atlas_owner</code>, <code>search_path</code> épinglé, tout qualifié, <code>EXECUTE</code> retiré à <code>PUBLIC</code> puis accordé au seul <code>atlas_app</code>. <strong>Aucune signature ne peut rendre un condensat</strong> — elles rendent un <code>uuid</code> ou un <code>boolean</code>, et la suite le vérifie sur <code>pg_proc</code>, pas sur leur commentaire.</p>
@@ -175,7 +171,6 @@
 <p><strong>Risque résiduel assumé :</strong> <code>INSERT</code> reste au niveau table. Une injection pourrait donc <strong>créer</strong> un compte avec un condensat connu — mais ce compte n'appartient à aucune entreprise, et <code>getCurrentCtx</code> refuse un utilisateur sans adhésion. Le danger réel était de <strong>changer</strong> le condensat d'un compte existant : c'est <code>UPDATE</code>, et il est retiré.</p>
 <hr>
 <h2 id="d--la-vulnérabilité-trouvée-pendant-m11-ce-nest-pas-m11">D — LA VULNÉRABILITÉ TROUVÉE PENDANT M11 (ce n'est PAS M11)</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="constat">Constat</h3>
 <blockquote><strong>« Me déconnecter partout » se contournait.</strong></blockquote>
 <p><code>GET /api/auth/session</code> est une route publique d'Auth.js. Elle décode le cookie, rejoue les rappels et <strong>repose un cookie neuf</strong> — sans jamais consulter la coupure. Or <code>@auth/core</code> fait, à chaque réémission :</p>
@@ -214,7 +209,6 @@
 <p>Un jeton signé avant cette version ne porte pas <code>authentifieLe</code> : il retombe sur son <code>iat</code>. <strong>Le refuser d'office déconnecterait tout le monde au déploiement</strong> — un geste que personne n'a demandé. Le repli s'éteint seul quand les anciens jetons expirent.</p>
 <hr>
 <h2 id="e--m11--ce-qui-est-fait-ce-qui-ne-lest-pas">E — M11 : ce qui est fait, ce qui ne l'est pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="fait-et-prouvé">Fait, et prouvé</h3>
 <p>L'identité stable de session (ci-dessus). C'était le verrou : sans elle, une preuve récente n'aurait pas su à quelle session appartenir.</p>
 <h3 id="constaté-et-qui-contredit-trois-hypothèses-du-brief">Constaté, et qui contredit trois hypothèses du brief</h3>
@@ -254,7 +248,6 @@
 <p>Preuve récente de <strong>10 minutes</strong>, liée au <code>sessionId</code>, pour quatre gestes : IBAN, ajout d'une clé, suppression d'une clé, export complet. Plus l'isolation entre deux sessions du même utilisateur.</p>
 <hr>
 <h2 id="f--f1--f13--4-instruits-sur-13">F — F1 → F13 : 4 instruits sur 13</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Constat</th>
@@ -288,17 +281,14 @@
 </tbody></table></div>
 <hr>
 <h2 id="g--audio">G — Audio</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>verifierTypeAudio</code> ne regarde que <strong>le type déclaré</strong> — inchangé.</p>
 <p><strong>Ce qui borne le risque, et que le brief ne dit pas :</strong> depuis M1, le type <strong>servi</strong> est dérivé de l'extension de la clé, choisie par le serveur. Ce qui reste possible est de <strong>ranger</strong> un fichier inerte sous une extension audio, pas de le faire exécuter.</p>
 <hr>
 <h2 id="h--sauvegardes">H — Sauvegardes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>BLOQUANT PRODUCTION — SAUVEGARDE/RESTAURATION NON ÉPROUVÉE.</strong></p>
 <p>Aucun fournisseur n'est déclaré dans le dépôt. <strong>NON VÉRIFIABLE DEPUIS LE DÉPÔT.</strong></p>
 <hr>
 <h2 id="i--régressions-rencontrées-pendant-ce-lot">I — Régressions rencontrées pendant ce lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Rattrapée par</th>
@@ -322,13 +312,11 @@
 </tbody></table></div>
 <hr>
 <h2 id="j--fichiers-et-migrations">J — Fichiers et migrations</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Migration :</strong> <code>drizzle/0064_secret_authentification.sql</code> (la seule).</p>
 <p><strong>Créés :</strong> <code>src/server/secret-authentification.ts</code>, <code>src/lib/identite-session.ts</code>, <code>scripts/test-mise-a-jour-role-db.ts</code>, <code>scripts/test-secret-authentification-db.ts</code>, <code>scripts/test-identite-session.ts</code>, <code>scripts/test-coupure-sessions-e2e.ts</code>, <code>scripts/sonde-jeton-session.mts</code>.</p>
 <p><strong>Modifiés :</strong> <code>src/auth.ts</code>, <code>src/auth.config.ts</code>, <code>src/server/session-ctx.ts</code>, <code>src/types/next-auth.d.ts</code>, <code>src/app/reglages/actions.ts</code>, <code>src/app/reglages/page.tsx</code>, <code>src/server/version-executee.ts</code>, <code>src/server/repositories/compte.ts</code>, <code>src/server/repositories/entreprises.ts</code>, <code>package.json</code>, plus trois suites adaptées.</p>
 <hr>
 <h2 id="k--reste-à-faire">K — Reste à faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>M11</strong> — la preuve récente de 10 minutes et les quatre gestes ;</li>
 <li>le <strong>libellé</strong> de « me déconnecter partout », qui promet trop ;</li>
@@ -338,7 +326,6 @@
 </ol>
 <hr>
 <h2 id="verdict">Verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>LOT 3 PARTIELLEMENT VALIDÉ.</strong></p>
 <p>Trois points sur sept sont clos et éprouvés, plus une vulnérabilité hors périmètre trouvée, reproduite et fermée. M11 a franchi son verrou. Le reste n'est pas commencé, et l'annoncer autrement serait transformer un « à faire » en « fait ».</p>
 </main>

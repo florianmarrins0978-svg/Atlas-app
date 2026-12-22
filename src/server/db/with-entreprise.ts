@@ -319,7 +319,8 @@ function connexionDe(tx: DbOrTx): Connexion | null {
  * pool.
  */
 function surveillerLesErreurs(connexion: Connexion, surErreur: () => void): () => void {
-  const avaitLaSienne = Object.prototype.hasOwnProperty.call(connexion, "query");
+  // Celle qu'on remplace est toujours propre à la connexion : sa file, posée à
+  // sa naissance (`une-requete-a-la-fois.ts`). C'est elle qu'on lui rend.
   const query = connexion.query;
   connexion.query = function (this: unknown, ...args: unknown[]) {
     const reponse = query.apply(this, args);
@@ -327,8 +328,7 @@ function surveillerLesErreurs(connexion: Connexion, surErreur: () => void): () =
     return reponse;
   };
   return () => {
-    if (avaitLaSienne) connexion.query = query;
-    else delete (connexion as Partial<Connexion>).query;
+    connexion.query = query;
   };
 }
 

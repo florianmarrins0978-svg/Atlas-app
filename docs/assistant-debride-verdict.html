@@ -60,7 +60,6 @@
 <h1 id="lassistant-débridé--le-verdict">L'assistant débridé : le verdict</h1>
 <p>26 septembre 2026. Branche <code>claude/is-this-normal-6jbxjy</code>. <strong>Pas encore sur <code>main</code></strong> : la batterie n'a pas été jouée, sur ta consigne. Rien ne change chez toi tant qu'elle n'est pas passée.</p>
 <h2 id="ce-que-tu-as-vu">Ce que tu as vu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>« Huguette Groupiron » : <em>« Il faut au moins un mot du libellé ou un nom de client »</em>, puis <em>« problème technique, réessayez »</em>.</li>
 <li>« Comment je supprime un client ? » : <em>« L'assistant est momentanément indisponible »</em>, puis <em>« Je n'ai pas pu appeler l'outil RechercherModeEmploi »</em>, rechargement compris.</li>
@@ -68,7 +67,6 @@
 <li>Ta question : <em>« pourquoi on dirait qu'il est bridé ? »</em></li>
 </ol>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui le bridait</th>
 <th>Verdict</th>
@@ -131,16 +129,13 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-corrigé-en-cours-de-route">Ce qui a été corrigé en cours de route</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Mon premier diagnostic était faux.</strong> Je t'avais dit que « momentanément indisponible » venait sans doute d'une page restée ouverte pendant un redémarrage. En relisant le code, j'ai trouvé une cause plus sûre : quand l'assistant se reprenait après une erreur, il rappelait le même outil sous le même identifiant, et Anthropic refuse ce doublon. Toute la question tombait alors. C'est corrigé, et un test le prouve : il échoue sur l'ancien code.</p>
 <p><strong>En regardant l'écran, un défaut que personne n'avait vu.</strong> Une fois le panneau réduit pour laisser le gris visible, le bouton d'envoi sortait de l'écran : le champ de saisie refusait de rétrécir. Le même défaut aurait touché tout téléphone de moins de 384 px. Corrigé, et regardé sur trois largeurs : 320, 390 et 430 px.</p>
 <h2 id="ce-qui-a-été-fait-autrement">Ce qui a été fait autrement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Pas « tout dans sa mémoire » à chaque question.</strong> Lui donner toutes tes données d'un coup serait lent, cher, et il s'y perdrait. Chaque partie de l'application a maintenant son outil de lecture, et il va chercher ce dont il a besoin.</p>
 <p><strong>Les montants ne sortent jamais de sa tête.</strong> Le reste dû et le total viennent de l'écran « En attente », au centime. Un modèle qui additionne trente montants se trompe, et c'est ce chiffre qu'on répète au client.</p>
 <p><strong>Un diagnostic n'est jamais « confirmé » par lui.</strong> L'outil lui donne ce qu'il faut pour confirmer (une analyse en laboratoire, par exemple), comme l'écran.</p>
 <h2 id="ce-qui-a-été-refusé-et-pourquoi">Ce qui a été refusé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Refusé</th>
 <th>Ce que ça aurait coûté</th>
@@ -159,7 +154,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Aucune batterie, sur ta consigne. Joués ici, dans mon conteneur, un par un :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
@@ -199,7 +193,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>

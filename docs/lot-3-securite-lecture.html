@@ -62,7 +62,6 @@
 <p>Conformément à la règle du dépôt (<code>CLAUDE.md</code> §2 bis), un texte transmis par le patron se lit et se confronte au code <strong>avant</strong> d'être exécuté. Ce qui suit dit, point par point : ce qui est fondé, ce qui est déjà fait, ce qui est faux, et ce qui casserait l'application.</p>
 <hr>
 <h2 id="en-un-tableau">En un tableau</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -111,7 +110,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="m9--le-point-le-plus-important-du-lot-et-le-plus-facile-à-casser">M9 — le point le plus important du lot, et le plus facile à casser</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="ce-qui-est-constaté">Ce qui est constaté</h3>
 <p><code>users</code> n'a <strong>aucune</strong> politique RLS, et aucun <code>REVOKE</code> ne restreint la colonne. <code>atlas_app</code> peut donc lire tous les condensats. Le constat est juste.</p>
 <h3 id="ce-que-le-brief-ne-dit-pas-et-qui-rend-la-correction-faisable">Ce que le brief ne dit pas, et qui rend la correction faisable</h3>
@@ -153,7 +151,6 @@
 </ol>
 <hr>
 <h2 id="m10--le-constat-est-juste-le-remède-proposé-est-le-vrai-danger">M10 — le constat est juste, le remède proposé est le vrai danger</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="ce-que-npm-audit-rend-aujourdhui">Ce que <code>npm audit</code> rend aujourd'hui</h3>
 <p>``<code> 11 vulnerabilities (4 moderate, 7 high) </code>``</p>
 <div class="tablewrap"><table><thead><tr>
@@ -186,7 +183,6 @@
 <p><strong>Ce que je ne propose pas :</strong> migrer <code>next-auth</code> hors de sa bêta. La version 5.0.0-beta est celle qu'Atlas éprouve depuis le début, Face ID compris. Le brief autorise lui-même à documenter plutôt qu'à refondre — c'est le bon choix.</p>
 <hr>
 <h2 id="m11--le-constat-est-juste-et-une-correction-de-fond-mérite-dêtre-faite">M11 — le constat est juste, et une correction de fond mérite d'être faite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="ce-que-le-code-fait-vraiment-sans-complaisance">Ce que le code fait VRAIMENT, sans complaisance</h3>
 <p>``<code>ts // src/auth.ts:35 session: { strategy: "jwt" }, </code>``</p>
 <p><strong>Aucun <code>maxAge</code> n'est posé.</strong> La session dure donc ce que Auth.js décide par défaut — <strong>trente jours, glissants</strong>. Le constat de l'audit tient.</p>
@@ -225,7 +221,6 @@
 <p><strong>Sur <code>session.maxAge</code> :</strong> je ne le changerais <strong>pas</strong> dans ce lot. Un artisan qui se fait déconnecter sur un chantier appellera le patron, et le remède aurait coûté plus cher que le mal. La ré-authentification récente traite le vrai risque — une session volée qui peut tout — sans toucher au travail ordinaire.</p>
 <hr>
 <h2 id="m12--fondé-et-le-brief-a-raison-de-parler-des-deux-mécanismes">M12 — fondé, et le brief a raison de parler des DEUX mécanismes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="ce-qui-est-constaté-mot-pour-mot">Ce qui est constaté, mot pour mot</h3>
 <p>```ts // src/app/reglages/actions.ts:294 export async function mettreAJourApplicationAction(): Promise&lt;ResultatMiseAJour&gt; { await getCurrentCtx(); // Réservé à quelqu'un de connecté, comme le reste de l'écran.</p>
 <p>if (process.env.ATLAS_BANC_ESSAI !== "1") { ```</p>
@@ -237,7 +232,6 @@
 <p><strong>Correction : <code>exigerProprietaire()</code> + <code>estBancDEssai()</code>.</strong> Deux lignes, aucun risque, et un contrôle de rôle qui rougit sur l'ancien code.</p>
 <hr>
 <h2 id="ce-qui-est-faux-ou-déjà-réglé">Ce qui est FAUX, ou déjà réglé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="f6--migrations-en-double--ne-rien-faire-et-surtout-ne-rien-renommer">F6 — migrations en double : ne rien faire, et surtout ne rien renommer</h3>
 <p><code>drizzle/</code> porte deux fichiers <code>0063_*</code>. <strong>Ce n'est pas un défaut</strong> : <code>scripts/run-migrations.ts</code> suit les migrations par <strong>nom de fichier</strong> dans une table <code>_migrations</code>, et les applique par ordre alphabétique. Deux noms distincts sont deux migrations distinctes.</p>
 <p><strong>Renommer serait la seule façon de casser quelque chose</strong> : le nouveau nom serait vu comme une migration jamais appliquée, et rejoué. C'est déjà écrit dans <code>HANDOVER.md</code> §77.</p>
@@ -249,7 +243,6 @@
 <p>Une vérification par signature est faisable et légère (WebM/Matroska, MP4/M4A, OGG, WAV ont des en-têtes courts et stables). <strong>Le piège</strong> : un iPhone envoie du MP4/AAC et un navigateur Android du WebM/Opus ; une liste trop étroite ferait refuser des dictées réelles sur un chantier. C'est à éprouver avant de livrer, pas après.</p>
 <hr>
 <h2 id="ce-que-je-dirais-du-périmètre">Ce que je dirais du périmètre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce brief n'est pas un lot, c'en est trois ou quatre.</strong> M9 seul touche à la connexion — ce qui casse le plus mal et se voit le plus tard. M11 demande une pièce nouvelle. À quoi s'ajoutent treize constats et une politique de sauvegarde.</p>
 <p>L'ordre que je propose, du plus utile au moins risqué :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -289,7 +282,6 @@
 <blockquote><strong>BLOQUANT PRODUCTION — SAUVEGARDE/RESTAURATION NON ÉPROUVÉE.</strong></blockquote>
 <hr>
 <h2 id="ce-que-je-ne-ferai-pas-sans-son-accord">Ce que je ne ferai pas sans son accord</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>toucher à <code>session.maxAge</code></strong> — cela se voit sur son téléphone, pas ici ;</li>
 <li><strong>migrer <code>next-auth</code></strong> hors de sa bêta ;</li>

@@ -60,20 +60,17 @@
 <h1 id="prompt--quaucune-correction-ne-reparte-avec-un-oubli">Prompt : qu'aucune correction ne reparte avec un oubli</h1>
 <p>Ce texte vient de la session Claude du 17 décembre 2026. Vérifie chaque affirmation dans le code avant d'agir (CLAUDE.md §2 bis) ; ce qui est faux, corrige-le et dis-le.</p>
 <h2 id="ma-demande">Ma demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »</em></p>
 <p>Et la première règle de CLAUDE.md, posée le même jour : pas de doublon, pas de rustine, la racine, et après chaque modification la vérification de ce qu'elle peut casser ailleurs.</p>
 <p>Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà.</p>
 <p>Contrôle : tu as mon oui pour <code>npm run verifier:avant-fusion</code> si <code>npm run niveau</code> dit 2, et pour pousser sur <code>main</code> s'il est vert. S'il dit 3, demande-moi.</p>
 <h2 id="pourquoi-il-y-a-eu-des-oublis-le-17-décembre">Pourquoi il y a eu des oublis le 17 décembre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Les listes étaient faites de mémoire.</strong> Le prompt de la lecture du JPEG a listé 8 PDF, puis 24 ; le code en sortait davantage (mise en demeure, rapport d'entretien, facture d'abonnement de Cause, papier du logo…).</li>
 <li><strong>On vérifie ce qu'on a corrigé, pas ce qui emploie ce qu'on a touché.</strong></li>
 <li><strong>La relecture critique n'arrive que quand je demande « t'es sûr ? ».</strong> Les deux fois, c'est ma question qui a trouvé les oublis.</li>
 </ol>
 <h2 id="ce-quil-faut-obtenir--trois-parades-et-une-mesure">Ce qu'il faut obtenir : trois parades et une mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Cause</th>
 <th>Parade</th>
@@ -93,7 +90,6 @@
 </tbody></table></div>
 <p><strong>La mesure</strong> : chaque document de retour porte deux lignes, « trouvé par la revue » et « trouvé par le patron après livraison ». La seconde se remplit par la session qui corrige un oubli que j'ai signalé sur un lot déjà livré, dans le document de CE lot. Si elle ne tombe pas à zéro en trois lots, la parade ne marche pas : dis-le-moi.</p>
 <h2 id="ce-qui-existe-déjà-vérifié-le-17-décembre--à-réemployer-jamais-à-doubler">Ce qui existe déjà (vérifié le 17 décembre) : à réemployer, jamais à doubler</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -132,7 +128,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-contraintes">Les contraintes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Un garde-fou qui parle à tort s'apprend à être ignoré</strong> (CLAUDE.md §1 bis). Le contrôle se tait sur un lot de documents seuls (niveau 1). Il ne bloque pas une fin de tour au milieu d'un lot : une session s'arrête pour me poser une question, elle ne doit pas être forcée d'écrire un document à moitié. Le moment qui compte est la poussée sur <code>main</code>.</li>
 <li>Ne contrôler que le document du lot (diff contre <code>main</code>), jamais les 117 anciens.</li>
@@ -142,7 +137,6 @@
 <li>Un lot qui se pousse en plusieurs fois, ou une poussée de documents seuls après un lot de code : regarde comment <code>garde-fusion-main.mjs</code> découpe déjà un lot (<code>cheminsDuLot</code>) avant de décider.</li>
 </ul>
 <h2 id="comment-faire">Comment faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>Un lot isolé, depuis <code>origin/main</code> propre (CLAUDE.md §6).</li>
 <li>Lis la documentation de Claude Code sur les crochets (<code>Stop</code>, <code>PreToolUse</code>, codes de sortie, <code>stop_hook_active</code>) et sur les skills et agents de projet. Écris dans le document de retour ce qu'elle dit, avec la source.</li>
@@ -160,7 +154,6 @@
 <li><code>npm run niveau</code>, son contrôle, <code>main</code>, et envoie-moi le document de retour et sa page (CLAUDE.md §2 bis).</li>
 </ol>
 <h2 id="ce-que-je-ne-veux-pas">Ce que je ne veux pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Un mécanisme de plus à côté de ceux qui existent.</li>
 <li>Un contrôle qui me ralentit sans rien attraper : s'il bloque un lot légitime, il se corrige à la racine, pas avec une exception.</li>

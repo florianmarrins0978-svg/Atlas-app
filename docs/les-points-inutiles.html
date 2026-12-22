@@ -63,7 +63,6 @@
 <p>Puis son arbitrage, une fois le relevé sous les yeux : <em>« pour dernière prestation tu peux remplacer le · par le "le". Pour les autres supprime-les simplement. Ne lance aucune batterie. »</em></p>
 <hr>
 <h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -91,7 +90,6 @@
 </tbody></table></div>
 <p><strong>Il reste zéro point du milieu de phrase dans ce que le produit affiche.</strong></p>
 <h2 id="par-quoi-chacun-a-été-remplacé">Par quoi chacun a été remplacé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa consigne était « supprime-les simplement ». Elle a été suivie à la lettre <strong>partout où l'espace seule se lit</strong> :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Avant</th>
@@ -187,17 +185,14 @@
 </tr>
 </tbody></table></div>
 <h2 id="pourquoi-pas--probable-sur-un-peuplier-">Pourquoi pas « Probable sur un peuplier »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>CLAUDE.md</code> §3 donne cette phrase en exemple, et elle demande un genre — « un » peuplier, « une » aubépine. <strong>Aucune donnée du dépôt ne porte ce genre</strong> : ni la table des taxons, ni la fiche. L'écrire reviendrait à le deviner, ce que la même règle interdit (<em>« ce qui a besoin d'un genre se lit dans la donnée, jamais deviné »</em>). L'écran dit donc « Probable, peuplier » — et la phrase complète reste possible le jour où le genre entre en base.</p>
 <h2 id="trois-choses-trouvées-en-chemin-qui-nétaient-pas-dans-la-demande">Trois choses trouvées en chemin, qui n'étaient pas dans la demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>La version servie était comparée par son point.</strong> <code>demarrer.sh</code> écrit <code>%cd · %h · branche</code> dans <code>ATLAS_VERSION</code>, <code>version-executee.ts</code> écrit le même format, et <code>version-servie.ts</code> compare les deux <strong>caractère pour caractère</strong> pour dire si le serveur est en retard sur le dépôt. Changer un seul des deux aurait fait annoncer « en retard » en permanence dans Réglages. Les deux ont été changés ensemble.</li>
 <li><strong>Le point portait une marge de 5 px sur la ligne des clients.</strong> Une boîte flexible mange l'espace qui la commence : la marge existait pour que le point ne colle pas à l'adresse. Une virgule, elle, doit coller au mot qu'elle suit — la marge est partie avec le point.</li>
 <li><strong><code>abonnements.ts</code> remplaçait un tiret par un point</strong> — les deux caractères qu'il refuse, l'un mis à la place de l'autre. C'est une virgule maintenant.</li>
 </ol>
 <h2 id="les-contrôles-qui-réclamaient-un-point">Les contrôles qui réclamaient un point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa règle du 20 août : quand une suite rougit après un retrait qu'il a demandé, <strong>on adapte le contrôle, on ne remet pas le libellé</strong>. Neuf suites le réclamaient :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>La suite</th>
@@ -226,7 +221,6 @@
 </tbody></table></div>
 <p>Deux suites interdisaient DÉJÀ le point — <code>test-fiche-client-e2e</code> et <code>test-travaux-a-faire-e2e</code> : elles restent vertes, et elles gardent la règle.</p>
 <h2 id="ce-qui-na-pas-été-touché-et-pourquoi">Ce qui n'a pas été touché, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -249,7 +243,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-vérifié--et-ce-qui-ne-la-pas-été">Ce qui a été vérifié — et ce qui ne l'a pas été</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Sa consigne : aucune batterie.</strong> Elle n'a donc pas été jouée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Joué ici</th>
@@ -288,7 +281,6 @@
 <p><strong>Ce lot est de niveau 3</strong> — il touche la TVA, les devis et les règlements, et <code>abonnements.ts</code> atteint 68 points d'entrée. Le garde-fou de <code>main</code> exigera <code>npm run verifier:avant-livraison</code> avant toute fusion : <strong>rien n'arrivera sur son espace tant que la batterie n'aura pas été jouée</strong>, et c'est lui qui dit quand.</p>
 <hr>
 <h2 id="le-garde-fou--23-septembre-2026">Le garde-fou — 23 septembre 2026</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa demande du lendemain : <em>« mets cette règle en garde-fou, que les sessions futures ne recommencent pas à mettre des points inutiles là où elles peuvent faire des phrases »</em>.</p>
 <p><code>scripts/test-aucun-tiret.ts</code> (qui a absorbé celui des points le 23 septembre, voir plus bas), joué par <code>npm test</code>, donc par la batterie. Il lit les 152 000 lignes de <code>src/</code>, commentaires retirés, et refuse tout « · » qui n'est pas déclaré <strong>avec sa raison</strong> :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -319,7 +311,6 @@
 <p>Les deux contrôles de style — points et flèches — lisent désormais le code par le même module, <code>scripts/_sans-commentaires.ts</code>. Deux copies auraient divergé, et la copie d'origine avait déjà un trou : elle prenait le « // » d'une adresse <code>https://…</code> pour un commentaire et cessait de lire la ligne.</p>
 <p>En la remplaçant, deux commentaires de <code>dev.ts</code> ont surgi : une expression régulière <code>/['"]/</code> y ouvrait une chaîne qui n'a jamais existé, et cinq cents lignes échappaient au contrôle des flèches. La lecture des chaînes s'arrête maintenant à la fin de leur ligne — seule une chaîne à gabarit peut contenir un retour à la ligne, c'est la règle du langage.</p>
 <h2 id="le-check-up-du-23-septembre">Le check-up du 23 septembre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>main</code> avait avancé de <strong>63 commits</strong> depuis le relevé.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -340,7 +331,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-deux-trous-que-sa-question-a-trouvés--23-septembre-2026">Les deux trous que SA question a trouvés — 23 septembre 2026</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Si dans la maquette il met des points n'importe où, quand il va pousser sur main il va pousser avec les points ? Donc c'est pas bon. »</em></p>
 <p>Il a raison deux fois : la planche est ce qu'il OUVRE depuis son téléphone, et une planche validée se recopie en code — c'est le chemin normal de ce dépôt.</p>
 <h3 id="1-les-maquettes">1. Les maquettes</h3>
@@ -372,7 +362,6 @@
 <h3 id="et-la-lecture-partagée-avait-un-trou">Et la lecture partagée avait un trou</h3>
 <p><code>https://</code> n'est pas un commentaire : le « // » d'une adresse coupait la ligne en deux, et tout ce qui suivait devenait invisible au contrôle. Corrigé, avec le commentaire <code>&lt;!-- --&gt;</code> des maquettes ajouté au passage.</p>
 <h2 id="ce-qui-reste-et-quil-faut-savoir">Ce qui reste, et qu'il faut savoir</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -392,7 +381,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-deux-lots-combinés--23-septembre-2026">Les deux lots combinés — 23 septembre 2026</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa demande : <em>« j'ai une session qui taffe sur les tirets, combinez-vous »</em>.</p>
 <p>Une autre session traitait la même règle par l'autre bout, et <strong>son contrôle refusait déjà le point médian</strong>. Deux contrôles pour une règle, c'est la divergence assurée (<code>CLAUDE.md</code> §3) : un seul reste, <strong>le sien</strong>, parce qu'il lit l'arbre TypeScript pour savoir où sont les vraies chaînes — là où celui-ci lisait caractère par caractère. <code>test-aucun-point-median.ts</code> est supprimé.</p>
 <div class="tablewrap"><table><thead><tr>

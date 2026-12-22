@@ -61,7 +61,6 @@
 <p><strong>Le 17 décembre 2026.</strong> En réponse au prompt de la vague suivante, relayé par lui (<code>docs/prompt-vague-suivante-doublons.md</code>). Chaque affirmation porte le fichier qui la fonde.</p>
 <p><strong>État : batterie entière verte le 17 décembre (729 suites base sur 729, 254 suites navigateur sur 254, connexion derrière un proxy), cinq écrans regardés ; le lot part sur <code>main</code> avec ce document.</strong> Niveau 3 (argent, <code>npm run niveau</code>). Les chiffres sont en §7.</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Je veux du code propre pour chaque élément. »</blockquote>
 <blockquote>« qu'il aille me chercher partout dans l'application où il y a des doublons, des rustines, et qu'on corrige ça […] et qu'une fois qu'il les a corrigés, qu'il fasse des tests pour voir si ça n'a pas cassé quelque chose d'autre ailleurs. » (16 décembre)</blockquote>
 <blockquote>« je ne veux pas de doublons, de rustine, et chaque correction doit être faite à la racine avec des vérifications. Dès qu'il y a une modification, il doit y avoir une vérification que ça n'ait pas cassé quelque chose d'autre ailleurs. » (17 décembre)</blockquote>
@@ -70,7 +69,6 @@
 <blockquote>« Je veux que tu fasse de réels test »</blockquote>
 <p>Le périmètre vient du prompt de la vague suivante, qu'il a relayé : les cas 1 à 4 de <code>docs/doublons-et-rustines.md</code> (le chiffrage qui ne s'additionne pas, le paiement écrit par <code>toFixed</code>, le prix « 1 234,56 » qui devient 0, le ticket « 12/03 » qui vaut 1 203 €), et le 5 s'il tient dans la même vague.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -188,7 +186,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -283,7 +280,6 @@
 <p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, les cinq gardes et <code>verifier:memoire</code> verts.</p>
 <hr>
 <h2 id="1-verdicts-sur-le-prompt">1. Verdicts sur le prompt</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les quatre premiers cas de <code>docs/doublons-et-rustines.md</code> ont été lus dans le code et mesurés avant toute correction. <strong>Les quatre sont vrais</strong>, et deux sont plus graves que l'inventaire ne le disait.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Cas</th>
@@ -318,7 +314,6 @@
 </tbody></table></div>
 <p>Le bouton « en attente de paiement » de Ma TVA (inventaire B, A23) est entré dans la vague avec le cas 2 : il lit le même montant que le paiement.</p>
 <h2 id="2-les-mesures-avant-toute-correction">2. Les mesures, avant toute correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les mêmes entrées données à chaque version (les cas qui divergeaient sont désormais dans <code>scripts/test-chiffre-saisi.ts</code>, <code>test-achat-tva.ts</code>, <code>test-exigibilite-tva.ts</code>, <code>test-papier-devis-facture.ts</code>, <code>test-paiements-facture-db.ts</code>) :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>tapé</th>
@@ -459,7 +454,6 @@
 </tbody></table></div>
 <p>En gras : ce qui est faux. Après la vague, les quatre premières colonnes lisent toutes par <code>chiffreCanonique</code> : « 12/03 », « 1e3 », « 0x10 », « 12 50 », « 12€50 » et « 45,90 (2 articles) » sont refusés partout ; « 1 234,56 », « 1.234,56 » et « 8 € » sont lus 1234.56 et 8 partout ; un montant s'arrondit au centime en décimal (« 1,005 » 1,01 ; « 2,675 » 2,68).</p>
 <h2 id="3-les-quatre-corrections">3. Les quatre corrections</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chacune : la mesure, un test rouge d'abord, une seule version gardée dans <code>src/lib/</code>, les autres supprimées, le test gardé, puis la vérification de tous ceux qui s'en servaient <strong>avant</strong> la correction suivante.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui était faux</th>
@@ -506,7 +500,6 @@
 </tbody></table></div>
 <p><strong>Sa décision du 16 décembre, qui vaut ici</strong> : <em>« Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun paiement déjà écrit n'est réécrit.</p>
 <h2 id="3-bis-ce-que-la-première-relecture-a-fait-corriger">3 bis. Ce que la première relecture a fait corriger</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Avant de lancer la batterie, une relecture menée par un autre agent, sans mes conclusions sous les yeux, a repris le lot. Chaque point a été vérifié dans le code avant d'être cru, et chacun a eu son test rouge avant sa correction.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a trouvé</th>
@@ -547,7 +540,6 @@
 </tbody></table></div>
 <p><strong>Gardé malgré la relecture, et pourquoi.</strong> Le dépôt des paiements écrit <code>montantLu(…) ?? ""</code>. Ce n'est pas un défaut maquillé : le refus relit le même texte juste avant et rend le bon message ; un « "" » qui passerait quand même serait refusé par PostgreSQL, jamais écrit en silence ; et les refus ne sont appelés que par ce dépôt.</p>
 <h2 id="3-ter-ce-que-la-revue-des-oublis-a-fait-corriger">3 ter. Ce que la revue des oublis a fait corriger</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, sur le lot fini, a rendu douze trouvailles. Chacune a été lue dans le code avant d'être crue (le fichier et la ligne sont dans la colonne de gauche). Quatre étaient le même défaut que les cas 1, 2 et 4, ailleurs : corrigées à la racine, chacune avec son test rouge.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a trouvé, lu dans le code</th>
@@ -587,7 +579,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux relectures. La première, avant que le skill <code>revue-des-oublis</code> arrive sur <code>main</code> : un agent sans mes conclusions, qui a reçu le diff et la demande. La seconde, par le skill lui-même, sur le lot fini : douze trouvailles, toutes lues dans le code avant d'en rien faire.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -676,7 +667,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="4-fait-autrement-que-le-prompt-et-pourquoi">4. Fait autrement que le prompt, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La lecture gardée est celle du devis, et celle des prix s'écrit dessus.</strong> <code>chiffreCanonique</code> lisait déjà les quantités, les prix et les taux de la ligne de devis ; <code>montantLu</code> y ajoute ses bornes d'un prix (positif, plafonné, deux décimales). Garder <code>montantLu</code> comme base aurait refusé une remise négative dans une ligne de devis.</li>
 <li><strong><code>montantLu</code> reste dans <code>src/lib/import-tarifs.ts</code>.</strong> Le déménager dans un fichier de lecture aurait touché tous ses importateurs pour un nom de fichier : hors du cas, et un lot qui fait deux choses ne se défait plus pour une seule.</li>
@@ -685,7 +675,6 @@
 <li><strong>Le HT d'un chiffrage peut bouger d'un centime</strong> par rapport à hier : les parts sont désormais arrondies au centime avant de s'additionner, comme sur le devis. Le chiffrage est une proposition, jamais enregistrée telle quelle.</li>
 </ul>
 <h2 id="5-laissé-et-pourquoi">5. Laissé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le cas 5</strong> (les lecteurs d'un montant qui restent, six d'un taux, quatorze d'une quantité) : chacun a ses appelants et ses écrans ; les fondre tous fait une vague à lui seul. La liste à jour est dans <code>docs/doublons-et-rustines.md</code>, ligne 5.</li>
 <li><strong>Les trois <code>nombre</code> de l'IA</strong> (ticket, allure du devis, croquis) : une copie mot pour mot l'une de l'autre, qui colle elle aussi les chiffres (« 12/03 » rendu par le modèle donne 1 203 € sur un ticket). Inscrits à l'inventaire, avec le cas 5.</li>
@@ -694,7 +683,6 @@
 <li><strong>Cinq lecteurs que l'inventaire ne listait pas</strong>, trouvés par la relecture, y sont désormais (ligne 5), dont deux faux sur de l'argent : la saisie de la répartition de la main d'œuvre (« 12,50 » vaut 1 250 €) et la quantité du devis d'arrosage (« 12/03 » vaut 1 203). Ils partent avec le cas 5.</li>
 </ul>
 <h2 id="6-ce-qui-a-été-dit-et-se-révèle-faux">6. Ce qui a été dit et se révèle faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>« Ma TVA allumait « 12/03 » »</strong> : faux. L'ancien bouton lisait par <code>Number()</code>, qui ne lit pas « 12/03 » : il était déjà grisé. C'est « 1e3 » qu'il allumait. La phrase fausse était dans ce document, dans l'inventaire et dans le message du commit db738e0 ; les deux premiers sont corrigés, le commit ne se réécrit pas.</li>
 <li><strong>« Rien de cassé ailleurs »</strong> n'était pas encore vrai : le cas 3 avait décalé le contrôle d'une ligne de devis et le calcul de son montant (§3 bis, première ligne). Aucune suite ne l'aurait vu.</li>
@@ -711,7 +699,6 @@
 <li><strong>Les noms exportés en double ne baissent pas</strong> (53 avant, 53 après) : les règles fondues dans cette vague portaient des noms différents, que le compteur ne sait pas rapprocher. Les copies sont supprimées quand même ; seul ce document et l'inventaire le disent.</li>
 </ul>
 <h2 id="7-les-chiffres">7. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -774,13 +761,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 20 (8 par la première relecture, une écartée avec sa raison ; 12 par le skill <code>revue-des-oublis</code>, toutes vraies une fois lues dans le code, dont deux laissées hors du lot avec leur raison : le cas 3 à moitié, qui demande une planche, et la ligne de facture, qui demande sa décision)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="8-ce-qui-reste-ouvert-et-qui-le-tranche">8. Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

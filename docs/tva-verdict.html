@@ -62,7 +62,6 @@
 <p>Maquette validée : <code>https://claude.ai/code/artifact/b5ca650a-c15b-4995-96a6-190268a650da</code></p>
 <hr>
 <h2 id="1-ce-qui-est-en-place-point-par-point">1. Ce qui est en place, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce que la maquette montrait</th>
 <th>Codé</th>
@@ -140,7 +139,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="2-ce-que-la-logique-métier-garde-mot-pour-mot">2. Ce que la logique métier garde, mot pour mot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien n'a bougé du calcul. Vérifié suite par suite :</p>
 <ul>
 <li>le <strong>régime</strong> (débits / encaissements) et son effet sur la collectée ;</li>
@@ -152,7 +150,6 @@
 <li>la mention finale : <em>« Ce relevé est préparé par Atlas… Il ne vaut pas déclaration »</em>, au caractère près.</li>
 </ul>
 <h2 id="3-trois-défauts-trouvés-en-regardant-la-maquette">3. Trois défauts trouvés en REGARDANT la maquette</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ils ne se voyaient dans aucun test, et deux d'entre eux <strong>existaient déjà dans l'application</strong>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -177,7 +174,6 @@
 </tbody></table></div>
 <p><strong>Le premier était déjà résolu dans le dépôt</strong> : <code>enEuros</code> (<code>src/lib/euros.ts</code>) remplace U+202F depuis le 30 août 2026, pour une raison d'impression PDF. Cet écran portait <strong>trois formateurs locaux</strong> qui l'ignoraient. Il n'en porte plus aucun.</p>
 <h2 id="4-ce-que-jai-retiré-et-ce-que-ça-coûterait-de-le-remettre">4. Ce que j'ai retiré, et ce que ça coûterait de le remettre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Retiré</th>
 <th>Pourquoi</th>
@@ -205,31 +201,26 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-ce-que-je-nai-pas-fait-et-qui-reste-à-toi">5. Ce que je n'ai PAS fait, et qui reste à toi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Retirer un achat.</strong> <code>supprimerAchatAction</code> existe, est gardée par rôle et éprouvée — et <strong>aucun écran ne l'appelle</strong>. Un ticket mal lu ne se retire donc pas. Le dépôt a déjà la pièce (<code>LigneRetirable</code> + le tiroir d'annulation). Ce n'était pas dans la maquette validée : je ne l'ai pas ajouté tout seul.</li>
 <li><strong>Le rond de la flèche de retour</strong> reste sur <code>rustTint</code>, donc invisible sur Nuit et Sylve. Il vient d'<code>EnTeteEcran</code>, partagé par tous les écrans : le corriger ici seul aurait fait diverger la grammaire commune. Le chevron, lui, se voit — c'est un défaut d'aplat, pas d'usage.</li>
 </ul>
 <h2 id="6-deux-suites-visaient-une-mise-en-page-pas-une-règle">6. Deux suites visaient une mise en page, pas une règle</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Elles seraient devenues rouges <strong>sur du code juste</strong> :</p>
 <ul>
 <li><code>test-achat-hors-periode-e2e.ts</code> lisait <code>div:has(&gt; span:text-is("Déductible"))</code> — c'est-à-dire la TUILE — et remontait au fournisseur par <code>xpath=ancestor::div[1]</code>. Elle vise maintenant des repères <code>data-atlas</code>, qui survivent au remaniement ;</li>
 <li><code>test-periodicite-tva-e2e.ts</code> touchait les deux mots soulignés directement sur l'écran ; ils sont derrière la ligne de provenance. Elle rejoue donc <strong>ton</strong> geste — un appui de plus — au lieu d'un écran qui n'existe plus.</li>
 </ul>
 <h2 id="7-deux-contrôles-qui-accusaient-à-tort-corrigés-au-passage">7. Deux contrôles qui accusaient à tort, corrigés au passage</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>test-actions-gardees-db.ts</code> déclarait <strong>treize actions serveur sans garde de rôle</strong> — connexion, déconnexion, réponse du client au devis, choix de la charte… Toutes sont pourtant exemptées, avec leur raison écrite.</p>
 <p><code>test-reglages-gardes.ts</code> faisait la même chose sur <strong>trois rubriques</strong> des réglages : « elles se laissent ouvrir par un salarié qui tape leur adresse ».</p>
 <p>La cause est commune : sur Windows, l'énumération rend <code>src\app\login\actions.ts</code> quand les exemptions sont écrites <code>src/app/login/actions.ts</code>. Aucune ne correspondait. <strong>Le défaut n'existe que sur ta machine, jamais sur la CI</strong>, et il désigne le mauvais coupable — ce que <code>CLAUDE.md</code> §5 refuse. Une ligne chacun : les chemins sont normalisés en barres obliques. <strong>Les deux sont au vert.</strong></p>
 <h2 id="8-ce-que-jai-dit-et-qui-était-faux--noir-sur-blanc">8. Ce que j'ai dit et qui était faux — noir sur blanc</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>J'ai annoncé deux fois un défaut du produit qui n'existait pas.</strong></p>
 <p>En regardant les captures, la frise s'ouvrait sur <strong>janvier</strong> au lieu du mois regardé. J'ai écrit deux correctifs, en expliquant à chaque fois pourquoi. Les deux étaient inutiles : <strong>la cause était dans mon banc de capture</strong>, qui ouvrait l'application sur <code>127.0.0.1</code>. Next 16, en développement, refuse alors les fichiers JavaScript de la page — trois erreurs <code>403</code>, muettes à l'écran. Rien ne s'hydratait ; aucun bouton n'aurait répondu non plus.</p>
 <p>Ce qui a tranché : <strong>sonder la page</strong>, au lieu de la relire. Déplacer la frise à la main depuis la console marchait — donc la mise en page n'était pas en cause ; relever les réponses en erreur a montré les trois <code>403</code>. Sur <code>localhost</code>, la frise se centre.</p>
 <p>Une heure. Le banc vise désormais <code>localhost</code> et porte la raison en tête, pour que personne ne la repaie.</p>
 <h2 id="9-les-chiffres-de-la-batterie">9. Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

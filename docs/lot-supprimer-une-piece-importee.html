@@ -60,7 +60,6 @@
 <h1 id="une-pièce-importée-par-erreur-se-supprime-seule-21-décembre-2026">Une pièce importée par erreur se supprime seule (21 décembre 2026)</h1>
 <p>Sur sa branche, avec les lots qui attendent la même batterie. Pas de batterie jouée : il l'a dit (<em>« Pas de batterie »</em>).</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -111,7 +110,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Regardé à l'écran le 21 décembre</strong>, sur un serveur de développement (<code>npm run dev</code>), par deux scripts jetables du carnet de la session : <code>npm run voir</code> ouvre une adresse, pas une feuille qui s'ouvre au doigt. Un PDF importé au nom d'une autre entreprise : la feuille de la facture porte « Supprimer cette facture » en rouge, sous Ouvrir et Partager, au-dessus d'« Annuler » ; la feuille qui confirme dit « Suppression définitive », « Facture n° FX… », la phrase, « Supprimer », « Annuler » ; après, la fiche dit « Aucune facture émise », et « Supprimer ce client » est inchangé en bas. Une ligne de tableau : « Supprimer cette facture » entre la phrase « Pas de PDF » et « Fermer », la même feuille qui confirme, et « Annuler » laisse la ligne. La feuille de la liste des clients (appui long, « Supprimer ») : inchangée, sa prévention et sa case de sauvegarde. Le « 1 Issue » du mode développement est la politique de sécurité qui refuse <code>eval</code> à React, présent dès l'accueil (lu dans la console du navigateur), sans rapport.</li>
 <li><strong>La ligne d'un tableau</strong> (sans PDF) a le même bouton, avant « Fermer ».</li>
@@ -119,7 +117,6 @@
 <li><strong>Sa question « On peut la changer en modifiant le nom au moment de l'import ? »</strong> : non, vérifié dans le code. À l'import, seul un nom illisible se tape (<code>src/app/clients/importer/ImporterTableau.tsx</code>, <code>data-atlas="nom-ligne"</code>) ; un nom lu par l'IA ne se modifie pas. Le chemin pour une pièce rangée chez le mauvais client : la supprimer, puis la réimporter depuis la fiche du bon client (« Importer devis / facture » range tout chez lui). Une fiche créée à tort par la pièce part avec « Supprimer ce client ».</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Pas de planche</strong> : il l'a dit (<em>« Pas besoin de planche »</em>), et le geste est le dessin existant.</li>
 <li><strong>La feuille garde son nom</strong> (<code>FeuilleSuppressionClients</code>) : la renommer touchait trois écrans et le mode d'emploi pour un mot ; son en-tête dit qu'une pièce passe aussi par elle.</li>
@@ -129,12 +126,10 @@
 <li><strong>La fiche que la pièce avait créée reste</strong>, vide : la retirer d'office supprimerait un client sans son geste (<code>CLAUDE.md</code> §4). « Supprimer ce client » est juste dessous ; posé en question (revue, point 3).</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Oui, mais moi j'ai une question. Si jamais il importe une facture qui n'est pas la facture de son entreprise, il s'est trompé, il peut pas la supprimer. »</em></p>
 <p>Puis : <em>« Pas besoin de planche met le même bouton supprimer qui existe déjà dans les clients / On peux la changer en modifiant le nom au moment de l'import ? »</em></p>
 <p>Puis : <em>« Pas de batterie »</em></p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -182,7 +177,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -229,7 +223,6 @@
 <p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint sans rien sur les 14 fichiers touchés, <code>test-pas-de-doublon.ts</code>, <code>test-pas-de-pansement.ts</code>, <code>test-pas-de-code-mort.ts</code>, <code>test-couches.ts</code>, <code>test-nom-cause.ts</code>, <code>test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-chartes-lisibles.ts</code>, <code>test-boutons-arrondis.ts</code>, <code>test-chiffre-dans-la-case.ts</code>, <code>test-une-seule-recherche.ts</code>, <code>test-todo-sans-titre-menteur.ts</code> verts.</p>
 <p><strong>Rouges d'abord, chacun vu</strong> : <code>test-documents-du-client.ts</code> sans la condition du patron, puis sans celle de la pièce importée ; <code>test-pieces-importees-db.ts</code> sans le filtre <code>rangee</code>, sans la file de purge, et avec la file pour une pièce sans fichier ; <code>test-importer-pieces-e2e.ts</code> sans <code>declarerLEcriture</code> (la fiche ne se redessinait pas). Chaque fichier remis à l'identique (<code>cmp</code>).</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, sur le commit <code>513b3a9a0</code> : onze trouvailles, toutes vraies à la relecture.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -298,13 +291,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 11</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>

@@ -64,7 +64,6 @@
 <p><strong>Le 18 décembre 2026, sa réponse a ajouté deux écrans</strong> : le paiement de la facture et l'avoir (« La demande », plus bas). Le même jour, une sonde au navigateur a trouvé que le geste qui quitte une case refusée enregistrait quand même : il est corrigé dans la case commune, pour les neuf cases.</p>
 <p><strong>Le 19 décembre 2026, la troisième revue</strong> a trouvé le même geste sur le contrat d'entretien (« Envoyer », touché avec « -50 » dans un prix, partait chez le client à l'ancien prix), deux phrases restées après un autre choix (l'avoir, « Tout le reste » du paiement), et des inventaires périmés. En cherchant le défaut du contrat ailleurs, la session l'a trouvé sur l'écran Prix du chantier (« Préparer le devis » validait l'ancien prix). Tout est corrigé, rouge d'abord (« La revue indépendante », la troisième).</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Corrige ça : Huit autres écrans acceptent encore un prix négatif. Le pire : un achat de TVA s'enregistre à -50 €. Je les ai notés dans TODO.md pour un prochain lot. »</blockquote>
 <p>Et la règle qu'il a posée juste avant, sur le devis, que ce lot tient sur chaque écran :</p>
 <blockquote>« Un prix négatif doit être refusé et pas affiché. Donc corrige ce défaut. En appliquant les règles pas de rustine, corriger à la racine et vérification obligatoire à chaque fois. »</blockquote>
@@ -72,7 +71,6 @@
 <blockquote>« Oui un nombre négatif ne doit pas passer »</blockquote>
 <p>Les huit écrans sont ceux de <code>TODO.md</code>, « LE MÊME PRIX NÉGATIF SUR D'AUTRES ÉCRANS (17 décembre 2026) », relevés par la revue du lot du devis. Ses règles s'y appliquent : pas de doublon, pas de rustine, la racine, et chaque modification vérifiée ailleurs, contre une base montée.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -180,7 +178,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -321,7 +318,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="1-ce-qui-se-passait">1. Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
 <th>« -50 » tapé</th>
@@ -405,7 +401,6 @@
 </tbody></table></div>
 <p>La racine commune : chaque case lisait le nombre à sa façon, et les lectures partagées rendaient <code>null</code> pour un négatif comme pour une case vide. Chaque écran en concluait autre chose : effacer, se taire, ou garder le signe.</p>
 <h2 id="2-la-correction-à-la-racine">2. La correction, à la racine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -528,7 +523,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="3-fait-autrement-et-pourquoi">3. Fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Chaque écran dit le refus avec ses mots, par la même lecture.</strong> « Un total ne se tape pas en négatif. », « Un prix ne se tape pas en négatif. », « Le prix de « Tonte » ne se tape pas en négatif. ». La phrase des lignes (« retirez plutôt la ligne avec sa croix ») ne convenait pas hors d'une ligne : seule la fin change, la règle reste une.</li>
 <li><strong>Le contrat remet le dernier prix LISIBLE tapé, pas le prix enregistré.</strong> Son enregistrement automatique se déclenche sur le texte tapé : remettre le prix réécrit (« 45,00 » au lieu de « 45 ») relançait une écriture dont le succès effaçait la phrase. Trouvé au navigateur.</li>
@@ -548,7 +542,6 @@
 <li><strong>Le prix appris d'un devis n'est pas touché.</strong> Il appelle le même dépôt de la grille (<code>apprendre-grille.ts:187</code>, <code>:201</code>, <code>:228</code>), et n'apprend pas une ligne à 0 ou moins (<code>apprendre-grille.ts:130</code>). Il ignore la réponse : un prix appris qui dépasse ce qu'une case tient ne l'efface plus (l'ancien plafond rendait <code>null</code>, donc l'effacement), il ne l'écrit pas.</li>
 </ul>
 <h2 id="4-les-chiffres">4. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -651,7 +644,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce qu'elle a cherché, et comment.</strong> Le skill <code>revue-des-oublis</code>, en lecture seule, sans la conversation : sa demande mot pour mot, le diff, les inventaires ci-dessus. Il a cherché le même défaut sur les écrans absents du relevé, les appelants des fonctions touchées, les phrases montrées en cours de frappe, les copies d'un même calcul, les gardes qui ne vivent que dans une action, les commentaires et la mémoire du dépôt contredits par le code, et les listes sans leur commande.</p>
 <p><strong>Ce qu'elle a trouvé, et ce qui en a été fait.</strong> Chaque trouvaille a été relue dans le code avant d'être retenue ou écartée.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -885,7 +877,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -900,7 +891,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-ce-qui-reste-ouvert">5. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>

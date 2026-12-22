@@ -39,8 +39,6 @@ export async function sourcesDuDossier(
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const sources = new Map<string, SourceDeLaPiece>();
-    // L'une après l'autre : une transaction n'a qu'une connexion, et des
-    // requêtes lancées ensemble sur elle s'empilent sans aller plus vite.
     const d = idsDevis.length
       ? await tx
           .select({ id: devis.id, cle: devis.pdfStorageKey })

@@ -60,10 +60,8 @@
 <h1 id="lurssaf-calculée-par-cause--ce-que-font-les-autres-et-comment-faire-mieux">L'Urssaf calculée par Cause : ce que font les autres, et comment faire mieux</h1>
 <p><strong>19 décembre 2026.</strong> Lot de recherche, sans code. Rien de <code>src/</code> n'a bougé.</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>J'ai vu que certaine appli faisait le calcule automatique pour l'Urssaf je suppose que c'est seulement pour les auto va te renseigner comment elle font il faut qu'on fasse mieux que eux je te donne accès à tout les site que tu souhaites</blockquote>
 <h2 id="le-verdict-en-cinq-lignes">Le verdict, en cinq lignes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Ta supposition est à moitié juste.</strong> Déclarer et payer à la place de l'artisan, par l'API de l'Urssaf : seulement pour les auto-entrepreneurs. Calculer : possible pour tous les indépendants (micro, EI au réel, EURL, SASU), avec le modèle de calcul que l'Urssaf publie elle-même. Les salariés relèvent de la paie (la DSN), un autre métier : hors sujet ici.</li>
 <li><strong>Le meilleur sur le marché, Abby</strong>, se connecte à l'Urssaf, tire le chiffre d'affaires des factures encaissées, déclare et paie sans quitter l'appli, et rappelle les échéances. À partir de 9 € HT par mois (offre Start), auto-entrepreneurs seulement.</li>
@@ -72,7 +70,6 @@
 <li><strong>Déclarer et payer à sa place demande une habilitation de Cause par l'Urssaf</strong> (API gratuite, sur dossier). Ça, c'est ton geste ; le reste se code.</li>
 </ol>
 <h2 id="ce-que-font-les-autres">Ce que font les autres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Appli</th>
 <th>Calcule</th>
@@ -153,7 +150,6 @@
 </tbody></table></div>
 <p><strong>Le mécanisme d'Abby</strong> porte un nom : l'<strong>API Tierce Déclaration auto-entrepreneur</strong> de l'Urssaf. Elle « facilite l'accès aux éditeurs de logiciels, aux plateformes collaboratives et de services en ligne » ; elle est « gratuite avec un accès restreint », en OAuth2 (client credentials) ; l'accès se demande par un formulaire, « Une fois le dossier validé, un accès API bac à sable puis un accès API production sont fournis ». Ses opérations : savoir si un compte est éligible et sa périodicité, enregistrer le mandat de l'artisan, <strong>estimer</strong> les cotisations sur un chiffre donné, <strong>déclarer</strong> le chiffre (retour : les cotisations dues), <strong>payer</strong> par télépaiement SEPA, gérer les mandats SEPA (data.gouv.fr, fiche de l'API). Contact : contact.tiercedeclaration@urssaf.fr. « Un auto-entrepreneur ne peut avoir qu'un seul tiers déclarant actif (une seule plateforme) pour le moment » (autoentrepreneur.urssaf.fr, questions fréquentes), et il garde la main : il ajoute lui-même sur le site de l'Urssaf ce que le tiers ne connaît pas (« informations tierce déclaration »).</p>
 <h2 id="les-règles-de-2026-relues-à-la-source">Les règles de 2026, relues à la source</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Toutes sur autoentrepreneur.urssaf.fr, « L'essentiel du statut », lu le 19 décembre 2026, sauf mention contraire.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Règle</th>
@@ -222,7 +218,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="le-calcul-officiel-essayé-ici">Le calcul officiel, essayé ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>L'Urssaf publie les règles de son simulateur (mon-entreprise.urssaf.fr) en paquet npm : <strong><code>modele-social</code>, licence MIT, version 12.0.0 publiée le 18 décembre 2026</strong> (registry.npmjs.org), à lancer avec <code>publicodes</code>. Essayé dans un dossier de travail, hors du dépôt :</p>
 <p>``<code> npm install publicodes modele-social@12.0.0 </code>``</p>
 <p>Le cas : auto-entrepreneur artisan, activité mixte, 4 000 € de services et 1 500 € de ventes encaissés par mois, en décembre 2026.</p>
@@ -284,7 +279,6 @@
 </tbody></table></div>
 <p><strong>Le modèle n'est pas parfait</strong> : il compte la TFC dès la première année (22 € pour une entreprise créée le 1er septembre 2026), quand la page de l'Urssaf dit « à compter de la deuxième année ». Deux conséquences : Cause éprouve le modèle contre la page de l'Urssaf, cas par cas ; et, une fois habilité, il demande à l'Urssaf elle-même son estimation (l'opération « Estimer » de l'API) avant d'afficher un montant à payer.</p>
 <h2 id="ce-que-cause-sait-déjà-et-ce-qui-lui-manque">Ce que Cause sait déjà, et ce qui lui manque</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'il faut</th>
 <th>Dans Cause</th>
@@ -333,7 +327,6 @@
 </tbody></table></div>
 <p><strong>Le point à ne pas se raconter</strong> : <code>HT moins main d'œuvre</code> ne donne pas la fourniture. Ce reste contient aussi le déplacement, l'évacuation des déchets, la location d'engin, qui sont des services. Le compter en vente ferait sous-déclarer : redressement. Seule une ligne <strong>marquée fourniture</strong> passe en vente ; une ligne sans marque reste en service, le côté qui ne coûte jamais de redressement (<code>CLAUDE.md</code> §4 : un champ sans source reste vide et signalé).</p>
 <h2 id="faire-mieux-queux--le-plan-dans-lordre">Faire mieux qu'eux : le plan, dans l'ordre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>#</th>
 <th>Quoi</th>
@@ -400,14 +393,12 @@
 </tbody></table></div>
 <p><strong>Ce qui ne se fait pas</strong> : les cotisations des salariés (la paie et la DSN, un logiciel à part), et toute déclaration envoyée sans un geste de l'artisan (<code>CLAUDE.md</code> §4).</p>
 <h2 id="ce-que-tu-dois-trancher">Ce que tu dois trancher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Lancer la demande d'habilitation à l'API Tierce Déclaration</strong> (point 7) ? C'est un contrat entre ton entreprise et l'Urssaf ; aucune session ne le signe à ta place. Le reste du plan avance sans elle, avec les points 1 à 6.</li>
 <li><strong>Par quoi commencer</strong> : je recommande 1, 2, 3 et 4 ensemble, dessinés d'abord sur une planche (<code>CLAUDE.md</code> §3 bis) : c'est là que Cause dépasse Abby. Le 7 ne fait que le rattraper.</li>
 <li><strong>Où ça vit à l'écran</strong> : dans Mon année, sur Terminés à côté de la ligne de la franchise, ou une rubrique « Urssaf » dans Mon entreprise. La planche montrera les trois.</li>
 </ol>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Pourquoi</th>
@@ -440,10 +431,8 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-ce-lot-a-supprimé">Ce que ce lot a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien : lot de recherche, aucun code touché. Les fichiers téléchargés et les essais du modèle sont restés dans le dossier de travail de la session, hors du dépôt.</p>
 <h2 id="sources">Sources</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>autoentrepreneur.urssaf.fr, « L'essentiel du statut » ; « Questions fréquentes » ; « Informations tierce déclaration » (lus le 19 décembre 2026)</li>
 <li>data.gouv.fr, « API Tierce Déclaration auto-entrepreneur » (lu le 19 décembre 2026)</li>

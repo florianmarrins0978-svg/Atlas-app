@@ -61,7 +61,6 @@
 <p>Ses demandes du soir : <em>« il faut qu'elle importe du CSV, qu'on puisse importer une année de clients et qu'elle les range en créant des fiches clients »</em>, puis <em>« faut pouvoir importer des devis ou factures en CSV »</em>, et sa règle : <strong>« il faut zéro erreur ! Faut pas se tromper sur une adresse »</strong>. Planche <code>appli/soignee/clients-importer.html</code>. Ses trois réponses, données avant le code : la migration oui, Excel par SheetJS corrigé lu dans le téléphone, les cases vides d'une fiche déjà là complétées.</p>
 <p>Branche : <code>claude/quatre-planches-atlas-6hi21h</code>. <strong>Rien n'est sur <code>main</code></strong> : niveau 3, et la batterie n'a pas été jouée, à sa demande.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point de la planche</th>
 <th>Fait</th>
@@ -148,7 +147,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-que-la-planche-et-pourquoi">Ce qui a été fait autrement que la planche, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Excel <code>.xlsx</code> est lu au serveur par le lecteur qu'Atlas avait déjà</strong>, et pas par SheetJS. Je ne le savais pas en vous posant la question : Atlas lit déjà les <code>.xlsx</code> pour les tarifs, sans bibliothèque, et ce lecteur a été durci par deux audits. <strong>Ma question disait que SheetJS lirait les deux formats : c'était incomplet.</strong> SheetJS ne sert donc qu'au vieux <code>.xls</code>.</li>
 <li><strong>L'écran « Dix ans » (« vous pouvez fermer l'appli ») n'est pas codé.</strong> Mesuré : 5 120 lignes et 1 240 clients se lisent en 0,13 s et se rangent en 1,3 s. Le bouton dit « Rangement… » le temps qu'il faut.</li>
@@ -157,7 +155,6 @@
 <li><strong>La date reste courte</strong> à l'écran (« 3 oct. 2025 »), comme sur la fiche.</li>
 </ul>
 <h2 id="ce-qui-reste-et-qui-tranche">Ce qui reste, et qui tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -180,7 +177,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -211,7 +207,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-dit-dans-ce-lot-et-qui-était-faux">Ce qui a été dit dans ce lot et qui était faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Ma question sur Excel disait que SheetJS lirait <code>.xlsx</code> et <code>.xls</code>. Atlas lisait déjà les <code>.xlsx</code>, sans bibliothèque. Seul le <code>.xls</code> en a besoin.</li>
 <li>Deux fois, j'ai voulu arrêter mon serveur d'essai par son nom ; c'est interdit (<code>CLAUDE.md</code> §6), la session l'a refusé, et c'est maintenant écrit dans <code>HANDOVER.md</code>.</li>

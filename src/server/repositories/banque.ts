@@ -570,8 +570,6 @@ export async function acomptesAttendus(ctx: Ctx): Promise<AcompteARapprocher[]> 
     if (parChantier.size === 0) return [];
 
     const devisIds = [...parChantier.values()].map((c) => c.devisId);
-    // L'une après l'autre : une transaction n'a qu'une connexion, et `pg`
-    // refusera bientôt deux requêtes lancées ensemble dessus.
     const lesDevis = await tx
       .select({
         id: devis.id,

@@ -61,7 +61,6 @@
 <p>Le brief disait que quatre planches attendaient leur code. <strong>Les quatre sont déjà sur <code>main</code>.</strong> La troisième y est dans la variante que le patron a choisie le 23 octobre (A), pas dans celle que le brief annonce (B). Vérifié dans le code et à l'écran, pas dans les titres.</p>
 <p>Branche : <code>claude/quatre-planches-atlas-6hi21h</code>. Aucune ligne de <code>src/</code> n'y change : seulement la documentation. Rien n'est poussé sur <code>main</code>.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Planche</th>
@@ -99,7 +98,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-essayé-puis-défait">Ce qui a été essayé, puis défait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mesurées au navigateur à la largeur d'un iPhone 13, deux marges de l'écran ne sont pas celles de la planche :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -124,7 +122,6 @@
 </ul>
 <p><strong>Ce qui a été dit dans ce lot et qui était faux</strong> : j'ai d'abord écrit que ces 8 px venaient d'une planche mal lue. Ils sont voulus. C'est écrit dans <code>ARCHITECTURE.md</code> §504 pour qu'aucune session ne refasse l'essai.</p>
 <h2 id="ce-qui-reste-et-pourquoi-ce-nest-pas-fait">Ce qui reste, et pourquoi ce n'est pas fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -147,7 +144,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="à-trancher--a-ou-b">À trancher : A ou B</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le brief dit « le patron a choisi B ». Le dépôt dit A, et le code fait A :</p>
 <blockquote><code>appli/banque-numero-et-termines.html</code> : [...] Dans Terminés, Ma TVA : <strong>variante A</strong>, « Oui / Non » à la place des deux boutons de la ligne. (<code>TODO.md</code>, « SES CHOIX DU 23 OCTOBRE 2026 »)</blockquote>
 <p>Rien n'a été recodé. Si le patron veut vraiment B (garder « J'ai reçu le paiement » et « J'ai reçu une partie », remplis avec la date et le montant de la banque) :</p>
@@ -156,7 +152,6 @@
 <li>ce serait revenir sur sa réponse du 23 octobre, et l'accueil garderait son Oui ou Non : les deux endroits ne poseraient plus la même question.</li>
 </ul>
 <h2 id="ce-qui-a-été-joué">Ce qui a été joué</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Types, lint, tirets et pansements : verts.</li>
 <li>Deux suites navigateur seules (<code>--seulement</code>), pas la batterie : <code>test-dashboard-e2e</code> et <code>test-devis-qui-tarde-e2e</code>, vertes sur l'état de <code>main</code>.</li>

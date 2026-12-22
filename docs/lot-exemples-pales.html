@@ -62,11 +62,9 @@
 <p><strong>Le 18 décembre 2026.</strong> Chaque affirmation porte le fichier qui la fonde ou la commande jouée.</p>
 <p>*<em>État : codé sur la branche <code>lot/exemples-pales</code>, suites du lot jouées contre une base montée (navigateur). Niveau 3 (<code>globals.css</code>, et l'argent : <code>npm run niveau</code>). Il a dit le même jour </em>« Ne lance pas de batterie »<em> : la batterie n'est pas jouée, le lot attend son « oui » et ne part pas sur <code>main</code> (le garde-fou la réclame pour ce niveau).</em>*</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Oui ils doivent rester pâle  Non le bandeau ni touche pas Ne lance pas de batterie »</blockquote>
 <p>Ses réponses à deux questions du lot de l'encre et du lot du glissé (<code>docs/lot-devis-facture-a-l-encre.md</code>, <code>docs/lot-facture-comme-le-devis.md</code>) : l'exemple d'une case vide, passé à l'encre en italique, doit rester pâle ; le bandeau de mise en forme ne va pas sur l'écran « Facture ».</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -95,7 +93,6 @@
 </tbody></table></div>
 <p><strong>Pourquoi retirer la règle de l'encre ne suffisait pas.</strong> La pièce réécrit <code>--atlas-muted</code> et <code>--atlas-inkSoft</code> à l'encre (<code>globals.css</code>, <code>.atlas-a-l-encre</code>). L'exemple d'une case lisait ces deux noms (<code>.atlas-case::placeholder</code>, <code>.atlas-recherche::placeholder</code>, l'exemple de la description en <code>colors.muted</code>) : la règle retirée, il serait resté à l'encre, droit. Une variable réécrite ne rend plus sa valeur d'avant. L'exemple lit donc deux variables à lui, posées par <code>variablesCharte</code> avec les jetons de la charte, que la pièce ne réécrit pas.</p>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Supprimé</th>
 <th>Pourquoi</th>
@@ -123,7 +120,6 @@
 </tbody></table></div>
 <p><strong>Ce qui a été ajouté, et pourquoi.</strong> Deux variables (<code>chartes.ts:810-811</code>), un jeton (<code>design-tokens.ts:45</code>) et une règle pour les deux titres (<code>globals.css</code>, <code>titre-devis</code>, <code>titre-facture</code>). Rien ne pouvait se retirer à la place : la valeur d'avant n'existe plus sous l'ancien nom, dans la pièce.</p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -182,7 +178,6 @@
 </tbody></table></div>
 <p><strong>Les quatre règles laissées</strong> : <code>globals.css:1085</code> (la porte de connexion), <code>CompteClient.tsx:45</code>, <code>SectionDoubleVerification.tsx:140</code>, <code>OutilsDuTexte.tsx:299</code> (les Réglages). Aucun de ces écrans n'est sous la pièce : le nom qu'ils lisent n'y est jamais réécrit, et leur gris est celui d'avant. Les passer à <code>--atlas-exemple</code> serait un changement hors de sa demande.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -227,7 +222,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-suites-jouées">Les suites jouées</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Base montée ici (<code>source scripts/monter-base-locale.sh</code>), suites navigateur sous le rôle <code>postgres</code>, une à la fois.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui a été joué</th>
@@ -292,7 +286,6 @@
 </tbody></table></div>
 <p><strong>Ce que la lecture par la toile a appris du lot de l'encre.</strong> Sa suite lisait une couleur par ses chiffres : une couleur rendue en <code>oklab(…)</code> passait pour du noir. Rejouée avec la toile, elle ne trouve aucun autre texte gris sur les dix-sept écrans : le verdict de l'encre tient, mais il tenait en partie sur une mesure aveugle à cette forme. Écrit aussi dans son document.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, sur le diff avant ce document : sept trouvailles.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -341,7 +334,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
@@ -360,7 +352,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 7</li>
 <li>trouvé par le patron après livraison : 0</li>

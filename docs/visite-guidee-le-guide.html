@@ -61,7 +61,6 @@
 <p><em>21 novembre 2026, au soir. Ta réponse devant le début revu : « Très bien tu peux tout faire maintenant en gardant en tête que l'utilisateur puisse avoir accès à toutes les informations. Des fois, la petite barre noire cache les informations. Il faut trouver une manière de soit la masquer temporairement, soit la déplacer. »</em></p>
 <p><strong>La planche :</strong> <code>appli/visite-guidee.html</code>, la visite entière, sur les mêmes vrais écrans figés. Rien dans <code>src/</code>.</p>
 <h2 id="ce-que-la-barre-noire-fait-maintenant-pour-ne-plus-rien-cacher">Ce que la barre noire fait maintenant pour ne plus rien cacher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Il fallait les deux : la masquer et la déplacer. Et rendre tout l'écran atteignable même quand elle est là.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -106,7 +105,6 @@
 </tbody></table></div>
 <p>Sur les feuilles et chez le client, la barre était retirée (tes captures du 20 novembre). Elle y revient repliée : le geste reste lu sans rien couvrir de la feuille, et un appui sur la ligne rend Retour et Passer.</p>
 <h2 id="ce-qui-change-sur-toute-la-visite">Ce qui change sur toute la visite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Avant</th>
@@ -167,7 +165,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ta-remarque-suivante--essayer-les-boutons-à-la-suite">Ta remarque suivante : essayer les boutons à la suite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« À chaque fois que c'est à nous d'essayer, dès qu'on touche un bouton, on est obligé de faire retour pour essayer les autres. Il faudrait pouvoir toucher tous les boutons à la suite, et quand on en a marre, faire passer. »</em></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -198,7 +195,6 @@
 <p><strong>Ce qui ne se cumule pas, et c'est une limite des écrans figés :</strong> chaque essai repart du devis d'origine. Une remise puis un acompte montrent l'acompte seul, sans la remise. Les cumuler demanderait de figer chaque combinaison.</p>
 <p>Vérifié ici : les cinq essais du devis et les trois de la facture enchaînés au doigt sans Retour, à 320, 390, 1024 et 1280 points ; les 233 boutons des écrans d'essai touchés un par un, aucun muet.</p>
 <h2 id="ta-remarque-suivante---on-reste-sur-la-page-plusieurs-secondes-">Ta remarque suivante : « on reste sur la page plusieurs secondes »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Trouvé, et c'était la seule étape sur 75 :</strong> « Un particulier », où la fiche du client se remplit toute seule. Le guide s'y retirait le temps que les quatre champs s'écrivent lettre à lettre (72 lettres, à 38 millisecondes chacune, plus une demi-seconde) : <strong>3,5 secondes sans rien à lire ni à toucher.</strong></p>
 <p><strong>Ce qui a été fait :</strong></p>
 <ul>
@@ -208,7 +204,6 @@
 <p><strong>À vérifier sur ton téléphone :</strong> tu as écrit « après envoyer le devis ». J'ai chronométré l'étape qui suit « Envoyer le devis » : le guide y est là en un sixième de seconde, même processeur ralenti. Si l'attente que tu as vue est bien à cet endroit et pas sur la fiche du client, dis-le-moi : c'est alors propre à Safari, que ce poste ne sait pas jouer.</p>
 <p><strong>Ce qui le tient désormais :</strong> <code>appli/scripts/visite-guidee/parcourir.mjs</code> chronomètre chaque étape, processeur ralenti quatre fois : il a rougi sur l'ancienne visite (3 546 ms) et passe au vert sur la nouvelle.</p>
 <h2 id="ta-demande-suivante--la-fiche-de-sécurité-les-véhicules-toutes-les-portes-des-réglages">Ta demande suivante : la fiche de sécurité, les véhicules, toutes les portes des Réglages</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Montrer ce que le client reçoit à la fin, une fois qu'on a rempli la fiche, avec un petit croquis qui voit comment on dessine à l'intérieur. Expliquer que les véhicules, on les rentre pour que Cause nous prévienne du contrôle technique ou de l'anti-pollution. Qu'ils puissent avoir accès à n'importe quelle porte dans la page réglage. Que des informations bidons. »</em></p>
 <p>Tu as dit oui pour lancer l'appli ici, sur une base de démonstration neuve. Rien n'a touché ton espace. Les nouveaux écrans sont les vrais écrans de l'appli, figés.</p>
 <p><strong>La fiche de sécurité, après le décret (quatre étapes de plus) :</strong></p>
@@ -259,7 +254,6 @@
 <p><strong>Trouvé et corrigé en route :</strong> la photo du ticket restait 1,3 seconde sur l'étape suivante si l'on passait vite.</p>
 <p><strong>Ce que la visite compte maintenant :</strong> 83 étapes, dans 14 chapitres.</p>
 <h2 id="ta-demande-du-22--la-fiche-client-remplie-par-la-note-vocale-den-haut-à-droite">Ta demande du 22 : la fiche client remplie par la note vocale d'en haut à droite</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux étapes de plus, juste avant que la fiche se remplisse :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -281,7 +275,6 @@
 <p>L'écoute n'a pas été figée depuis l'appli : la visite la rejoue sur l'écran figé de la fiche, avec exactement les couleurs et la phrase que pose le code. Ce micro remplit les champs vides, il n'écrase rien et ne valide rien.</p>
 <p>La visite compte 85 étapes.</p>
 <h2 id="ta-demande-du-22--les-sauts-dans-laperçu-du-pdf-et-la-facture-qui-sessaie">Ta demande du 22 : les sauts dans l'aperçu du PDF, et la facture qui s'essaie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Expliquer aussi qu'on peut faire des sauts de ligne et des sauts de page avec l'aperçu du PDF du devis. Sur la facture, je peux pas ajouter un travail ou un règlement reçu. Faudrait le faire, ça. »</em></p>
 <p><strong>L'aperçu du devis, quatre étapes de plus</strong> (figées dans l'appli, sur le devis de M. Lefèvre) :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -339,7 +332,6 @@
 <p><strong>Le poids de la page :</strong> une même page de PDF (conditions générales, formulaire, attestation) revenait sur les cinq écrans de l'aperçu. Elle n'est écrite qu'une fois ; la visite passe de 6,6 à 7,3 Mo au lieu de 8,8.</p>
 <p>La visite compte 89 étapes.</p>
 <h2 id="ta-capture-du-22--lanneau-à-côté-du-bouton">Ta capture du 22 : l'anneau à côté du bouton</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« Quand on arrive sur une page, en ayant cliqué sur passer, la zone qui nous montre où on doit cliquer est pas vraiment centrée par rapport au bouton. Et ça arrive assez souvent. »</em></p>
 <p><strong>Ce qui se passait :</strong> l'anneau doré était dessiné sur une couche fixée à l'écran, posée par-dessus la page ; le bouton, lui, est dans la page. Les deux ne tombent l'un sur l'autre que si Safari garde ses éléments fixes à leur place. Safari 26 les décale de quelques points quand sa barre d'adresse bouge (un défaut connu de WebKit, le 297779) : sur ta capture, l'anneau est remonté d'environ quatre points au-dessus de « Arrêter et ranger ».</p>
 <p><strong>Ce qui a été fait :</strong> l'anneau vit maintenant dans la page avec son bouton, et défile avec lui. Seul l'anneau d'un bouton posé dans une feuille fixe (le calendrier de la date) reste sur la couche fixe, avec sa feuille : là, les deux bougent ensemble.</p>
@@ -347,14 +339,12 @@
 <p><strong>Et elle élargissait la page sur ton iPhone</strong> (ta capture de l'aperçu du PDF, coupé à droite, et la bulle absente après le choix de la date). Le halo doré qui pulse autour d'un anneau sort de 16 points autour de lui ; près d'un bord (le micro en haut à droite), il sortait de l'écran. Chrome le coupe, Safari a élargi toute la page pour le loger : l'écran débordait à droite, et ce qui est fixé en bas pouvait passer hors de l'écran. Le halo est maintenant coupé d'une façon que Safari respecte, et un contrôle refuse un halo qui sort de l'écran (rouge sur 4 étapes avant la correction). <strong>La bulle absente après l'envoi du devis n'a pas pu être reproduite ici</strong> : c'est la cause la plus probable, pas une certitude. Si elle manque encore, une capture de ce moment.</p>
 <p><strong>Pas vérifiable ici :</strong> ce poste n'a que Chromium, où l'anneau tombait déjà juste à chaque étape (mesuré). Le contrôle de la visite exige maintenant que l'anneau soit dans le même plan que son bouton : rouge sur la visite d'avant (53 étapes), vert sur la nouvelle. <strong>À regarder sur ton iPhone</strong> ; si un anneau tombe encore à côté, une capture me dira lequel.</p>
 <h2 id="ta-remarque-du-22--la-page-des-réglages-qui-se-balade">Ta remarque du 22 : la page des Réglages qui se balade</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« La page de réglage se balade de droite à gauche. Il faut faire gaffe et regarder que les autres pages ne se baladent pas non plus. »</em></p>
 <p><strong>La cause la plus probable :</strong> les cases des écrans figés (le nom de l'entreprise dans les Réglages, « Quelle longueur ? » avant de chiffrer) étaient en lecture seule, mais elles prenaient encore le doigt. Sur l'iPhone, toucher une case dont le texte fait moins de 16 points fait zoomer la page ; zoomée, elle glisse ensuite de droite à gauche sous le doigt. Les cases de l'appli font 15 points.</p>
 <p><strong>Ce qui a été fait :</strong> aucune case d'un écran figé ne prend plus le doigt, ni le clavier ; le doigt touche ce qui l'entoure, et les deux étapes qui visent une case (la longueur avant de chiffrer, le 25 du calendrier) avancent toujours. Le message du devis, qui s'écrivait encore dans la visite, est figé lui aussi. Un contrôle touche une case à ces deux endroits : rouge sur la visite d'avant (les deux cases prenaient la main), vert sur la nouvelle.</p>
 <p><strong>Les autres pages :</strong> les 124 écrans de la visite, Réglages libres compris, ont été mesurés sur trois tailles d'iPhone (SE, 15 Pro, 15 Pro Max) : aucun ne dépasse de l'écran.</p>
 <p><strong>Pas vérifiable ici :</strong> ce poste n'a pas d'iPhone, et Chromium ne zoome pas sur une case. À regarder sur ton téléphone ; si une page se balade encore, dis-moi laquelle et ce que tu as touché juste avant.</p>
 <h2 id="des-informations-cachées-trouvées-en-route">Des informations cachées, trouvées en route</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Où</th>
 <th>Ce qui était caché</th>
@@ -393,7 +383,6 @@
 </tbody></table></div>
 <p><strong>Une question pour l'appli elle-même, pas vérifiable ici :</strong> sur ordinateur, la liste de l'accueil s'ouvre-t-elle déjà défilée quand une carte (virement, devis accepté) est en tête ? Si oui, c'est un défaut de l'appli. À regarder sur ton espace.</p>
 <h2 id="vérifié-ici">Vérifié ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>Mis à jour le 22 novembre, sur la visite de 89 étapes.</em></p>
 <ul>
 <li>La visite entière jouée au doigt à 320 × 568, 390 × 664 (ton écran), 1024 × 768 et 1280 × 800 : à chacune des 89 étapes, le doigt mène à la suivante, la cible n'est jamais sous la barre ni hors de l'écran, aucune page ne déborde, et l'anneau est dans le plan de son bouton.</li>
@@ -405,7 +394,6 @@
 </ul>
 <p><strong>Pas vérifiable ici : Safari sur ton iPhone.</strong> Ce poste n'a que Chromium. Safari n'envoie un appui que sur ce qui se touche : la visite pose <code>cursor: pointer</code> sur chaque cible pour qu'il le fasse (repris de la seconde proposition). Si un cadre doré ne réagit pas sur ton téléphone, dis-moi lequel.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>La longueur</strong> : 89 étapes, une dizaine de minutes.</li>
 <li>~~<strong>Le règlement reçu qui perd un champ</strong>~~ <strong>corrigé le 22 au soir</strong>, sur ton « oui » : l'écran n'envoie que le champ changé, et l'appli le pose sur la ligne telle qu'elle est en base. Vu rouge avant (en base, et au navigateur avec les trois champs changés sans attendre), vert après ; batterie complète au vert, avec la nourrice 3D de l'autre session, et c'est sur <code>main</code>.</li>

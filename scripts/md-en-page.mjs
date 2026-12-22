@@ -99,6 +99,9 @@ function convertir(markdown) {
   const lignes = markdown.split(/\r?\n/);
   const sortie = [];
   const sections = [];
+  // Le retour n'existe que si sa cible existe : sans « ## Sommaire », il ne
+  // menait nulle part, sous chaque titre de 291 pages (21 décembre 2026).
+  const aUnSommaire = lignes.some((l) => /^##\s+sommaire\s*$/i.test(l));
   let i = 0;
 
   const fermer = (balise) => sortie.push(`</${balise}>`);
@@ -123,7 +126,7 @@ function convertir(markdown) {
       sortie.push(`<h${niveau} id="${id}">${enligne(texte)}</h${niveau}>`);
       // Retour au sommaire après chaque question : sans lui, il faut remonter
       // la page à la main, ce qui décourage la consultation.
-      if (niveau === 2 && !/^sommaire$/i.test(texte)) {
+      if (niveau === 2 && aUnSommaire && !/^sommaire$/i.test(texte)) {
         sortie.push('<a class="retour" href="#sommaire">↑ Sommaire</a>');
       }
       i++;

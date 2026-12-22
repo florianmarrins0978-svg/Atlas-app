@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (21 décembre 2026) : CODÉ, LA BATTERIE À SON OUI
+
+Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import (*« already executing a query »*, que sa version 9 refusera) venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction, et de `lireLEcran`. Corrigé à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`, posé par `client.ts` et par l'import des fiches phyto, qui avait le même défaut) : une requête à la fois, dans l'ordre des appels, rien de plus lent. Suite : `test-une-requete-a-la-fois-db`. Niveau 3 : la batterie attend son « oui ». `ARCHITECTURE.md` §755, `docs/lot-une-requete-a-la-fois.md`.
+
 ## LE DOSSIER SANS BANQUE, LES LOTS DE LA COMPTABLE, LE RÈGLEMENT RETIRÉ APRÈS L'ARRÊT, LE SCAN ET LA DICTÉE (21 décembre 2026) : BATTERIE UNIQUE VERTE, SUR `main`
 
 Ses demandes : *« Ok mais fusionne avec la session 4 »*, *« Je veux qu'une batterie je veux pas qu'à la fin elle me dise qu'il reste encore qlqc à corriger ou un lot à coder et à jouer »*, puis *« Les intégrer »* pour les lots de la comptable. Branche locale `lot/dossier-sans-banque` : le dossier en cours qui se remplit sans banque (`docs/lot-dossier-sans-banque.md`, `docs/lot-sans-banque-la-suite.md`, migrations 0245 à 0250), la dictée de la session 4, le scan automatique et la reprise des 503 (`docs/lot-scan-automatique-code.md`, `docs/lot-pages-reprise.md`), les lots de la comptable (recherche, .zip, « Nouveau depuis votre passage », valider et rejeter, signer ; migration 0251), et le règlement retiré après l'arrêt refait sur le socle de `main` (migration 0252, `docs/lot-reglement-retire-apres-l-arret.md`). La batterie unique : 759 suites base sur 759, 266 suites navigateur sur 266 ; ses quatre rouges du premier passage corrigés entre les deux (`docs/lot-reglement-retire-apres-l-arret.md`, « La batterie unique »). Sur `main` le 22 décembre.

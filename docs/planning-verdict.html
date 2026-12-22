@@ -62,7 +62,6 @@
 <p>Ce document dit, pour chaque point de la maquette : ce qui a été fait, ce qui a été fait <strong>autrement</strong>, ce qui a été <strong>refusé</strong> et ce que ça aurait coûté.</p>
 <hr>
 <h2 id="en-un-coup-dœil">En un coup d'œil</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -90,7 +89,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="point-par-point">Point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="1-la-journée-souvre-dans-le-mois--fait">1. La journée s'ouvre DANS le mois — <strong>fait</strong></h3>
 <p>La fiche se déplie entre la semaine qui porte le jour et la suivante, l'encoche pointant la case touchée.</p>
 <p><strong>Ce que ça répare, et ce n'était pas qu'une question d'allure.</strong> Elle naissait sous le calendrier ENTIER. Il avait fallu poser un <code>scrollIntoView</code> pour la ramener sous le doigt, après deux <em>« rien ne s'ouvre quand je touche un jour »</em> — un remède qui soignait le symptôme, pas la place. <strong>Ce rattrapage est supprimé</strong> : il n'a plus d'objet, et il déplacerait désormais la case qu'on vient de toucher.</p>
@@ -115,17 +113,14 @@
 <p><strong>Ce que la maquette voulait supprimer n'était d'ailleurs pas tout à fait un doublon</strong> : la ligne des planifiés ne dépliait déjà que ce qu'elle ne dit pas — les demi-journées et la feuille, jamais un second titre de journée. Elle garde donc son dépliage sur place.</p>
 <hr>
 <h2 id="un-défaut-réel-trouvé-par-le-contrôle-et-pas-par-la-relecture">Un défaut réel, trouvé par le contrôle et pas par la relecture</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Tiroir fermé, ses boutons restaient atteignables.</strong> <code>max-height: 0</code> ne cache rien : les boutons gardaient leur taille, la tabulation les atteignait, un lecteur d'écran les annonçait, et le navigateur les tenait pour visibles — au point que « Journée » était trouvé et cliqué à travers la poignée. Corrigé par <code>visibility</code>, qui les retire vraiment sans casser l'animation.</p>
 <p>C'est la suite qui l'a vu. Personne ne l'aurait vu en relisant.</p>
 <hr>
 <h2 id="ce-qui-a-dû-être-adapté-ailleurs-et-pourquoi-ce-nest-pas-de-la-triche">Ce qui a dû être adapté ailleurs, et pourquoi ce n'est pas de la triche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Trois suites cherchaient « Sans date » là où elle n'est plus. Elles rejouent maintenant votre geste — un appui sur la poignée — au lieu d'exiger un écran qui n'existe plus. C'est la règle du dépôt : <strong>une suite fixe la règle, pas la façon dont un écran la montre</strong>. Réclamer ce que vous avez fait déplacer rendrait votre écran impossible à changer.</p>
 <p>De même, un contrôle exigeait que le bouton du nom porte <em>exactement</em> le nom du client. Il porte maintenant le nom, la durée et la commune : le contrôle vérifie désormais que le nom n'est écrit <strong>qu'une fois</strong> — la règle — au lieu du texte exact — la mise en page.</p>
 <hr>
 <h2 id="les-chiffres-de-la-batterie-et-ce-quils-valent-sur-cette-machine">Les chiffres de la batterie, et ce qu'ils valent sur cette machine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce qui est vert, et qui éprouve ce lot :</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -177,7 +172,6 @@
 <p><strong>Ce que cela veut dire honnêtement :</strong> ce lot est éprouvé, suite par suite, et il est vert. La batterie <strong>d'un seul tenant</strong> ne peut pas l'être ici, et ce n'est pas ce lot qui l'en empêche.</p>
 <hr>
 <h2 id="ce-qui-reste-ouvert-et-qui-est-à-vous">Ce qui reste ouvert, et qui est à vous</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>L'appui sur la poignée vous gêne-t-il à l'usage ?</strong> C'est le seul échange du lot. Une semaine de chantier tranchera mieux que n'importe quelle mesure ici.</li>
 <li><strong>Le volet repousse la fin du mois</strong> d'environ 330 px quand une journée est ouverte. C'est voulu — on regarde une journée, pas le mois — mais il faut faire défiler pour retrouver les dernières semaines.</li>

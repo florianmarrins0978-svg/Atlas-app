@@ -18,6 +18,7 @@
 // par leurs propres suites.
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
+import { compterLesAllers } from "./_compter-les-allers";
 import pg from "pg";
 import { db, pool } from "../src/server/db/client";
 import { creerEntreprise } from "../src/server/repositories/entreprises";
@@ -74,23 +75,6 @@ async function sousLeSuperUtilisateur<T>(fn: (c: pg.Client) => Promise<T>): Prom
   } finally {
     await client.end();
   }
-}
-
-/** Compte les requêtes envoyées par `pg` pendant `fn` (le protocole, pas drizzle). */
-async function compterLesAllers(fn: () => Promise<unknown>): Promise<string[]> {
-  const vues: string[] = [];
-  const query = pg.Client.prototype.query;
-  pg.Client.prototype.query = function (this: pg.Client, ...args: unknown[]) {
-    const premier = args[0] as string | { text?: string };
-    vues.push(typeof premier === "string" ? premier : (premier?.text ?? "?"));
-    return (query as (...a: unknown[]) => unknown).apply(this, args);
-  } as typeof query;
-  try {
-    await fn();
-  } finally {
-    pg.Client.prototype.query = query;
-  }
-  return vues;
 }
 
 async function main() {

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Une requête à la fois sur une connexion à la base</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="une-requête-à-la-fois-sur-une-connexion-à-la-base">Une requête à la fois sur une connexion à la base</h1>
+<p>Le 21 décembre 2026, sur la branche <code>claude/hopeful-lovelace-852ypw</code>, partie de <code>main</code> (<code>b660f6804</code>). L'avertissement de <code>pg</code> vu au chargement de l'import, pendant le lot « corriger un import » (<code>docs/lot-corriger-un-import.md</code>), mis de côté avec ton « 3 ok ».</p>
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#le-verdict">Le verdict</a></li>
+<li><a href="#ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</a></li>
+<li><a href="#ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</a></li>
+<li><a href="#la-demande">La demande</a></li>
+<li><a href="#les-inventaires">Les inventaires</a></li>
+<li><a href="#ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</a></li>
+<li><a href="#la-revue-indépendante">La revue indépendante</a></li>
+<li><a href="#ce-qui-reste-ouvert">Ce qui reste ouvert</a></li>
+<li><a href="#la-mesure">La mesure</a></li>
+</ol>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>d'où part l'avertissement</td>
+<td><strong>une transaction n'a qu'une connexion, et seize dépôts y lancent plusieurs lectures ensemble</strong> ; <code>lireLEcran</code> y fait aussi passer celles de tout un écran. <code>pg</code> les mettait en file lui-même, et prévient que sa version 9 ne le fera plus</td>
+<td>une sonde posée sur <code>pg.Client.prototype.query</code>, sur le chemin connexion, accueil, import : la lecture des règlements que <code>lireFacturesAvecPaiements</code> lance avec celle des factures (<code>src/server/repositories/paiements-facture.ts:178</code>)</td>
+</tr>
+<tr>
+<td>corrigé</td>
+<td><strong>à la naissance de chaque connexion</strong> : le pool pose sur elle une file qui n'envoie une requête qu'une fois la précédente rendue, réussie ou non, dans l'ordre des appels</td>
+<td><code>src/server/db/une-requete-a-la-fois.ts</code> ; <code>src/server/db/client.ts</code> (<code>pool.on("connect", uneRequeteALaFois)</code>)</td>
+</tr>
+<tr>
+<td>plus lent ?</td>
+<td>non : <code>pg</code> attendait déjà la réponse avant d'envoyer la suivante. La file ne change que qui attend</td>
+<td><code>node_modules/pg/lib/client.js:368</code> (<code>_handleReadyForQuery</code> libère la connexion avant de rendre la réponse)</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs</td>
+<td><strong>trouvé par la sonde</strong> dans un autre pool, celui de <code>scripts/importer-fiches-phyto.ts</code> (cinq lectures ensemble pour relire une fiche) : il pose la même file</td>
+<td><code>scripts/importer-fiches-phyto.ts:164</code> ; la sonde sur <code>test-assistant-lit-equipes-rappels-diagnostics-db</code>, qui le lance</td>
+</tr>
+<tr>
+<td>un défaut que ma première version créait</td>
+<td><strong>trouvé en jouant les suites ailleurs</strong> : la file prenait la méthode d'envoi une fois pour toutes, à la naissance de la connexion ; ce qui se pose plus tard sur <code>pg</code> ne voyait plus rien. <code>test-personne-db</code>, qui compte ses allers ainsi, est tombé à 0 sur 4. Corrigé : l'envoi se lit au moment d'envoyer, et la suite de la file tient ce cas</td>
+<td><code>src/server/db/une-requete-a-la-fois.ts</code> (<code>Reflect.apply(Object.getPrototypeOf(client).query, …)</code>) ; <code>scripts/test-une-requete-a-la-fois-db.ts</code></td>
+</tr>
+<tr>
+<td>un second défaut de ma version, trouvé par la revue</td>
+<td><strong>une requête lancée sans être attendue échouait en silence</strong> : la file observait la promesse rendue à l'appelant, et Node ne signalait plus son rejet. Corrigé : la file observe sa propre promesse, l'appelant reçoit la sienne, que personne d'autre n'observe, comme avec <code>pg</code> seul</td>
+<td><code>src/server/db/une-requete-a-la-fois.ts</code> (<code>envoi</code>, <code>reponse</code>) ; le cas « un échec non attendu reste signalé », vu rouge avant (« rejets signalés : 0 »)</td>
+</tr>
+<tr>
+<td>la suite qui tient la règle</td>
+<td><code>test-une-requete-a-la-fois-db</code> : dix cas sous <code>atlas_app</code>. <strong>Rouge avant la correction</strong> (cinq échecs, dont l'avertissement de <code>pg</code> mot pour mot) ; rouge quand la file oublie d'avancer après une erreur, quand elle oublie un rappel (la suite reste suspendue), quand elle fige l'envoi, quand elle avale un échec non attendu, et quand <code>client.ts</code> ne la pose plus (le cas qui exige la file sur chaque pool de <code>src/</code>)</td>
+<td><code>npx tsx scripts/test-une-requete-a-la-fois-db.ts</code> : « ✅ 0 échec(s) », deux fois</td>
+</tr>
+<tr>
+<td>trouvé en chemin : les pages des documents</td>
+<td>en vérifiant les ancres de cette page, <strong>291 pages de <code>docs/</code> et <code>appli/</code> portaient sous chaque titre un « ↑ Sommaire » qui ne menait nulle part</strong> (elles n'ont pas de sommaire). Corrigé dans le générateur : le retour n'est posé que si la page a un sommaire. 274 pages régénérées (la nouvelle ne diffère de l'ancienne que par ces liens) ; sur les 17 autres, dont la source a changé depuis, seuls ces liens sont retirés</td>
+<td><code>scripts/md-en-page.mjs</code> (<code>aUnSommaire</code>) ; <code>npx tsx scripts/test-tableau-markdown.ts</code>, vu rouge avant (« un « ↑ Sommaire » vise une ancre que la page n'a pas ») ; liens morts restants sur les pages du dépôt : 0</td>
+</tr>
+<tr>
+<td>la batterie</td>
+<td><strong>pas jouée</strong> : le lot touche la connexion à la base, donc tous les écrans (niveau 3). Elle attend ton « oui » ; sans elle, <code>main</code> refuse le lot</td>
+<td><code>npm run niveau</code> : « l'accès à la base : schéma, client, isolation », 87 écrans</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui est parti</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>trois commentaires de compensation</td>
+<td>« L'une après l'autre : une transaction n'a qu'une connexion, et <code>pg</code> refusera… » : trois dépôts avaient été remis en série un par un, pour ce même avertissement. Le refus qu'ils invoquaient n'arrivera plus. Leur code reste : en série, il n'est pas plus lent, et le remettre en parallèle serait une retouche hors du lot</td>
+<td><code>src/server/repositories/banque.ts</code>, <code>dossier-client.ts</code>, <code>fournisseurs-partenaires.ts</code></td>
+</tr>
+<tr>
+<td>l'embranchement mort de <code>surveillerLesErreurs</code></td>
+<td>il savait rendre une connexion qui n'avait pas sa propre méthode de requête (<code>delete</code>) ; elles l'ont toutes désormais, la file</td>
+<td><code>src/server/db/with-entreprise.ts:321</code></td>
+</tr>
+<tr>
+<td>ce qui n'est pas parti, et pourquoi</td>
+<td>les seize <code>Promise.all</code> des dépôts : ils disent « ces lectures ne dépendent pas l'une de l'autre », ce qui reste vrai. Les remettre en série un par un serait la correction chez l'appelant, celle qui revenait</td>
+<td>(le verdict)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la file à la connexion, pas dans les dépôts</strong></td>
+<td>trois sessions avaient déjà corrigé ce défaut dépôt par dépôt, et il était revenu dans seize autres. C'est la forme d'une correction chez l'appelant : elle ne tient que tant que personne n'écrit le suivant. <code>pg</code> propose les deux (« async/await or an external async flow control mechanism ») ; la file est le second, posé une fois</td>
+</tr>
+<tr>
+<td><strong>une file à nous plutôt que celle de <code>pg</code></strong></td>
+<td>c'est celle de <code>pg</code> qui disparaît en version 9 ; tant qu'elle existe, elle ne sert plus (la file n'envoie jamais sur une connexion occupée, la suite le mesure)</td>
+</tr>
+<tr>
+<td><strong>un module à part</strong> (<code>une-requete-a-la-fois.ts</code>)</td>
+<td>l'import des fiches phyto a son propre pool, ouvert sous le rôle propriétaire (<code>scripts/importer-fiches-phyto.ts:153</code>) ; le fondre dans celui de l'application serait hors du lot. Une seule fonction sert les deux pools, sans copie</td>
+</tr>
+<tr>
+<td><strong>l'espion de <code>test-personne-db</code> mis en commun</strong></td>
+<td>la suite neuve en avait besoin aussi ; plutôt qu'une seconde copie, il vit dans <code>scripts/_compter-les-allers.ts</code>, que les deux importent (trouvé par la revue)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>Corrige le</blockquote>
+<p>(sa réponse du 21 décembre 2026 à « Il reste aussi l'avertissement technique trouvé au chargement de l'import, que tu as accepté de traiter (« 3 ok »). Je le corrigerai dans un lot à part. »)</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>les fichiers de <code>src/server</code> qui lancent plusieurs requêtes ensemble sur une transaction</td>
+<td><code>git grep -n -A4 "Promise.all(" -- 'src/server/*<em>/</em>.ts' | grep -E "\btx\b|\(tx|, tx" | sed -E 's/[-:][0-9]+[-:].*//' | sort -u | wc -l</code></td>
+<td>16 fichiers</td>
+</tr>
+<tr>
+<td>les écrans et gardes qui font partager une transaction (<code>lireLEcran</code>)</td>
+<td><code>git grep -ln "lireLEcran(" -- src | grep -v with-entreprise.ts</code></td>
+<td>2 (<code>src/server/garde-page.ts</code>, <code>src/app/termines/page.tsx</code>)</td>
+</tr>
+<tr>
+<td>le code hors suites qui ouvre son propre pool ou client</td>
+<td><code>git grep -ln "new Pool(|new pg.Pool(|new pg.Client(|new Client(" -- src scripts appli | grep -v "^scripts/test-" | wc -l</code></td>
+<td>62</td>
+</tr>
+<tr>
+<td>parmi eux, ceux qui lancent plusieurs requêtes ensemble sur une connexion</td>
+<td><code>git grep -n -A6 "Promise.all(" -- scripts appli 'drizzle/<em>.ts' | grep -v "scripts/test-" | grep -E "client\.query|\btx\.|pool\.query|\.query\(" | sed -E 's/-[0-9]+-.</em>//' | sort -u</code></td>
+<td>1 (<code>scripts/importer-fiches-phyto.ts</code>)</td>
+</tr>
+<tr>
+<td>ceux qui lancent cet outil</td>
+<td><code>git grep -ln "importer-fiches-phyto" -- scripts src appli package.json</code></td>
+<td>7 : l'outil, le module neuf (son commentaire), <code>capture-inrae.mts</code> (un message d'erreur), et quatre suites qui le lancent : <code>test-assistant-lit-equipes-rappels-diagnostics-db</code>, <code>test-diagnostic-base</code>, <code>test-diagnostic-ecrans-e2e</code>, <code>test-diagnostic-quatre-issues-e2e</code></td>
+</tr>
+<tr>
+<td>les appels à la forme à rappel dans <code>src/</code></td>
+<td><code>git grep -nE "pool\.query[(&lt;]" -- src</code></td>
+<td>3 (<code>src/app/api/health/ready/route.ts:21</code>, <code>src/server/rate-limit/postgres.ts:76</code> et <code>:88</code>)</td>
+</tr>
+<tr>
+<td>les requêtes « soumises » dans <code>src/</code> (curseur, flux)</td>
+<td><code>git grep -n "pg-cursor|QueryStream|pg-copy|\.submit(" -- src | wc -l</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>les fichiers qui posent un espion sur <code>pg.Client.prototype.query</code></td>
+<td><code>git grep -ln "pg.Client.prototype.query =" -- scripts</code></td>
+<td>2 (<code>scripts/_compter-les-allers.ts</code>, <code>scripts/test-une-requete-a-la-fois-db.ts</code>)</td>
+</tr>
+<tr>
+<td>les commentaires de compensation sur <code>main</code></td>
+<td><code>git show origin/main:src/server/repositories/banque.ts origin/main:src/server/repositories/dossier-client.ts origin/main:src/server/repositories/fournisseurs-partenaires.ts | grep -c "L'une après l'autre : une transaction n'a qu'une connexion"</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>les fichiers de <code>src/</code> qui chargent la connexion</td>
+<td><code>git grep -ln "db/client\"|from \"\./client\"" -- src | wc -l</code></td>
+<td>72</td>
+</tr>
+<tr>
+<td>les suites base</td>
+<td><code>ls scripts/test-*-db.ts | wc -l</code>, plus <code>scripts/test-seed-conserve-identifiants.ts</code> et <code>scripts/test-diagnostic-base.ts</code>, qui passent aussi par la base</td>
+<td>162 + 2 = 164</td>
+</tr>
+<tr>
+<td>les écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>87</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Où ailleurs le même défaut</th>
+<th>Qui l'emploie</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td>la file posée sur chaque connexion du pool (<code>client.ts</code>, <code>une-requete-a-la-fois.ts</code>)</td>
+<td><code>git grep -ln "new Pool(|new pg.Pool(|new pg.Client(|new Client(" -- src scripts appli | grep -v "^scripts/test-"</code> (62), puis la sonde sur toutes les suites base : un seul autre pool lance des requêtes ensemble, celui des fiches phyto</td>
+<td>toute l'application : <code>git grep -ln "db/client\"|from \"\./client\"" -- src</code> (72 fichiers) ; <code>npm run niveau</code> : 87 écrans</td>
+<td><code>npx tsx scripts/test-une-requete-a-la-fois-db.ts</code> ; les 164 suites base sous la sonde (plus bas) ; <code>npm run test:e2e -- --seulement</code> (plus bas) ; <code>npx tsc --noEmit</code> : 0</td>
+</tr>
+<tr>
+<td>l'envoi lu au moment d'envoyer</td>
+<td><code>git grep -ln "pg.Client.prototype.query =" -- scripts</code> : 2</td>
+<td><code>test-personne-db</code> (ses allers, par <code>scripts/_compter-les-allers.ts</code>)</td>
+<td><code>npx tsx scripts/test-personne-db.ts</code> : vert, deux fois ; le cas « un espion posé après la naissance de la connexion », rouge sur l'envoi figé</td>
+</tr>
+<tr>
+<td>la forme à rappel</td>
+<td><code>git grep -nE "pool\.query[(&lt;]" -- src</code> : 3</td>
+<td>la limite de débit (<code>src/server/rate-limit/postgres.ts:76</code>, <code>:88</code>), donc chaque connexion ; la santé (<code>src/app/api/health/ready/route.ts:21</code>)</td>
+<td>le cas « forme à rappel » ; <code>npx tsx scripts/test-health.ts</code> contre le serveur ; <code>npm run test:e2e -- --seulement "connexion-limite"</code></td>
+</tr>
+<tr>
+<td><code>surveillerLesErreurs</code> rend toujours la propre méthode</td>
+<td><code>git grep -n "hasOwnProperty.<em>query|delete.</em>\.query" -- src | wc -l</code> : 0</td>
+<td><code>lireLEcran</code> : <code>git grep -ln "lireLEcran(" -- src</code> (<code>garde-page.ts</code>, <code>termines/page.tsx</code>)</td>
+<td><code>npx tsx scripts/test-lecture-d-ecran-db.ts</code> : vert ; <code>npm run test:e2e -- --seulement "onglets-termines"</code></td>
+</tr>
+<tr>
+<td>trois commentaires retirés</td>
+<td><code>git grep -n "L'une après l'autre : une transaction" -- src | wc -l</code> : 0</td>
+<td>le code des trois dépôts, inchangé ; leurs suites : <code>grep -lE "repositories/(banque|dossier-client|fournisseurs-partenaires)\"" scripts/test-*-db.ts</code></td>
+<td><code>npx tsc --noEmit</code> : 0 ; ces suites, toutes dans les 164</td>
+</tr>
+<tr>
+<td>la même file sur le pool des fiches phyto</td>
+<td><code>git grep -n -A6 "Promise.all(" -- scripts appli 'drizzle/*.ts' | grep -v "scripts/test-"</code> : ce seul outil</td>
+<td><code>git grep -ln "importer-fiches-phyto" -- scripts</code> : quatre suites le lancent</td>
+<td><code>test-assistant-lit-equipes-rappels-diagnostics-db</code> et <code>test-diagnostic-base</code> dans les 164, sous la sonde : 0 requête sur une connexion occupée (16 avant) ; <code>npm run test:e2e -- --seulement "diagnostic-ecrans,diagnostic-quatre-issues"</code></td>
+</tr>
+<tr>
+<td>l'espion mis en commun (<code>scripts/_compter-les-allers.ts</code>)</td>
+<td><code>git grep -ln "compterLesAllers" -- scripts</code></td>
+<td><code>test-personne-db</code>, <code>test-une-requete-a-la-fois-db</code></td>
+<td><code>npx tsx scripts/test-personne-db.ts</code> et <code>npx tsx scripts/test-une-requete-a-la-fois-db.ts</code> : vert, et toutes deux dans les 164</td>
+</tr>
+<tr>
+<td>le retour au sommaire du générateur (<code>scripts/md-en-page.mjs</code>)</td>
+<td><code>for f in $(git ls-files '*.html'); do n=$(grep -c 'href="#sommaire"' "$f"); i=$(grep -c 'id="sommaire"' "$f"); [ "$n" -gt 0 ] &amp;&amp; [ "$i" -eq 0 ] &amp;&amp; echo "$f"; done | wc -l</code> : 291 avant, 0 après</td>
+<td>chaque page de document : <code>git grep -ln "md-en-page" -- scripts</code> ; <code>scripts/fusionner-maquettes.mjs</code> pose son propre retour, qui a sa cible (<code>:1005</code>)</td>
+<td><code>npx tsx scripts/test-tableau-markdown.ts</code> : vert ; <code>git diff --numstat -- '*.html'</code> : rien d'ajouté, hors des deux pages de ce lot</td>
+</tr>
+<tr>
+<td>les gardes du dépôt</td>
+<td><code>npx tsx scripts/test-pas-de-doublon.ts</code>, <code>npx tsx scripts/test-pas-de-pansement.ts</code>, <code>npx tsx scripts/test-pas-de-code-mort.ts</code>, <code>npx tsx scripts/test-couches.ts</code>, <code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>npx tsx scripts/test-nom-cause.ts</code></td>
+<td>tout le dépôt : <code>git ls-files src scripts | wc -l</code></td>
+<td>les six : code 0 ; <code>node scripts/garde-doublons.mjs</code> : 0 ; <code>npx eslint</code> sur les fichiers touchés : 0</td>
+</tr>
+</tbody></table></div>
+<p><strong>Les suites base, avec la sonde</strong> : les 162 <code>scripts/test-*-db.ts</code>, plus <code>test-seed-conserve-identifiants</code> et <code>test-diagnostic-base</code>, chacune sous la sonde posée sur <code>pg.Client.prototype.query</code> : <strong>164 sur 164 vertes</strong> ; 521 processus sondés ; <strong>0 requête envoyée sur une connexion occupée</strong> (la même sonde en voyait 16, toutes de l'outil des fiches phyto, avant que son pool pose la file). La première passe, sur 152 suites, avait fait tomber <code>test-personne-db</code> (le défaut de l'envoi figé, plus haut).</p>
+<p><strong>Les suites navigateur</strong> : <code>DATABASE_URL=postgresql://postgres@localhost:5432/atlas_test npm run test:e2e -- --seulement "importer-pieces,accueil-se-relit-tout-seul,onglets-termines,connexion-limite,avoir-et-non-payee,tva-virement-de-la-banque,fournisseurs-devis,dossiers-comptables,diagnostic-ecrans,diagnostic-quatre-issues,test-health"</code>, contre la version bâtie (<code>next start</code>) : <strong>11 sur 11 vertes</strong>. Elles traversent l'import (<code>/clients/importer</code>), l'accueil (la lecture où l'avertissement naissait), Terminés (<code>lireLEcran</code>), la limite de débit (la forme à rappel), la santé, la banque, les fournisseurs, les dossiers du comptable et les deux suites qui lancent l'outil des fiches phyto. <strong>Le journal de ce serveur</strong> : <code>grep -c "already executing" /tmp/atlas-serveur-e2e.log</code> : 0, sur 80 lignes, où la sortie d'erreur est écrite (<code>scripts/run-e2e-tests.ts</code>, <code>stdio</code>). Ce contrôle-là n'a pas été vu rouge ici (il faudrait rebâtir sans la file) ; celui qui l'a été est le cas « aucun avertissement de <code>pg</code> » de la suite neuve.</p>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Faite par un second agent (<code>.claude/skills/revue-des-oublis/SKILL.md</code>), qui n'a vu que le diff, le dépôt et la demande. Douze trouvailles, chacune relue dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Cherché, et comment</th>
+<th>Trouvé</th>
+<th>Ce que la session en a fait</th>
+</tr></thead><tbody>
+<tr>
+<td>l'écran où l'avertissement est apparu, rejoué ? (<code>git grep -ln "clients/importer" -- scripts</code>)</td>
+<td>non : ni l'écran ouvert, ni le journal du serveur relu, ni <code>test-importer-pieces-e2e</code> joué</td>
+<td><strong>corrigé</strong> : <code>npm run test:e2e -- --seulement "importer-pieces"</code> (plus haut), et le journal de son serveur relu : <code>grep -c "already executing" /tmp/atlas-serveur-e2e.log</code> : 0 (plus haut)</td>
+</tr>
+<tr>
+<td>les chiffres du document (<code>grep -n "CHIFFRE" docs/lot-une-requete-a-la-fois.md</code>)</td>
+<td>des chiffres laissés à remplir</td>
+<td><strong>corrigé</strong> : remplis par les mesures ; <code>grep -n "^\<em>\</em>Les suites" docs/lot-une-requete-a-la-fois.md</code> : les deux lignes, avec leurs chiffres</td>
+</tr>
+<tr>
+<td>les commandes des inventaires (<code>grep -c "…" docs/lot-une-requete-a-la-fois.md</code>)</td>
+<td>des commandes abrégées, qu'on ne peut pas rejouer</td>
+<td><strong>corrigé</strong> : chaque commande écrite entière, et rejouée pour son nombre (<code>docs/lot-une-requete-a-la-fois.md</code>, « Les inventaires »)</td>
+</tr>
+<tr>
+<td>les nombres, recomptés (<code>git grep -ln "db/client\"" -- src</code>, <code>git grep -ln "lireLEcran" -- src</code>, <code>git grep -n "pool\.query" -- src</code>)</td>
+<td>70 au lieu de 72, 3 au lieu de 2, 4 au lieu de 3 : mes motifs et mes nombres ne se répondaient pas</td>
+<td><strong>corrigé</strong> : 72 compte aussi <code>from "./client"</code> (le module de <code>db/</code>) ; <code>lireLEcran(</code> écarte le commentaire du module neuf (2) ; <code>pool\.query[(&lt;]</code> écarte un commentaire (3). Chaque nombre suit maintenant sa commande</td>
+</tr>
+<tr>
+<td>les suites base hors de ma liste (<code>ls scripts/test-*-db.ts</code>, comparé aux 152)</td>
+<td>six suites base atteignent <code>client.ts</code> sans être dans les 152, dont <code>test-prix-poses-db</code> et <code>test-photo-des-personnes-db</code></td>
+<td><strong>corrigé</strong> : toutes les suites base jouées sous la sonde, <code>ls scripts/test-*-db.ts</code> (162) plus deux : 164 sur 164 vertes</td>
+</tr>
+<tr>
+<td>les appelants de l'outil des fiches phyto (<code>git grep -ln "importer-fiches-phyto" -- scripts</code>)</td>
+<td><code>test-diagnostic-base</code>, deux suites navigateur, <code>capture-inrae.mts</code></td>
+<td><strong>corrigé</strong> : <code>test-diagnostic-base</code> dans les 164 ; les deux suites navigateur jouées ; <code>capture-inrae.mts</code> ne le lance pas (un message d'erreur, <code>scripts/capture-inrae.mts:57</code>)</td>
+</tr>
+<tr>
+<td>la santé et l'amorçage (<code>scripts/test-health.ts</code>, <code>scripts/test-seed-conserve-identifiants.ts</code>)</td>
+<td>la santé appelle <code>pool.query</code>, l'amorçage ouvre la base : ni l'une ni l'autre jouée</td>
+<td><strong>corrigé</strong> : <code>test-seed-conserve-identifiants</code> dans les 164 ; <code>npx tsx scripts/test-health.ts</code> contre le serveur (plus haut)</td>
+</tr>
+<tr>
+<td>un espion en double (<code>grep -n "function compterLesAllers" scripts/*.ts</code>)</td>
+<td>la suite neuve recopiait celui de <code>test-personne-db</code></td>
+<td><strong>corrigé</strong> : <code>scripts/_compter-les-allers.ts</code>, importé par les deux</td>
+</tr>
+<tr>
+<td>le commentaire du témoin de la suite neuve (<code>scripts/test-une-requete-a-la-fois-db.ts</code>)</td>
+<td>il décrivait la première version de la file</td>
+<td><strong>corrigé</strong> : réécrit sur ce que la file fait (<code>scripts/test-une-requete-a-la-fois-db.ts:35</code>)</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt (<code>HANDOVER.md</code>, <code>ARCHITECTURE.md</code> §755) et un garde contre l'oubli</td>
+<td>rien ne disait à la session suivante qu'un pool neuf doit poser la file, et rien ne la rattrapait</td>
+<td><strong>corrigé</strong> : <code>HANDOVER.md</code> en tête, §755 complété ; un cas de la suite exige la file sur chaque <code>new Pool(</code> de <code>src/</code>, vu rouge quand <code>client.ts</code> ne la pose plus</td>
+</tr>
+<tr>
+<td>les 87 écrans du niveau (<code>npm run niveau</code>)</td>
+<td>aucun marqué regardé</td>
+<td><strong>écarté, avec sa raison</strong> : le lot ne change rien de ce qu'un écran affiche (<code>git diff --stat b660f6804 -- src/app src/components</code> : aucun fichier) ; les écrans que traversent les suites navigateur jouées sont éprouvés, les autres le seront par la batterie, à ton « oui »</td>
+</tr>
+<tr>
+<td>un échec non attendu (<code>src/server/db/une-requete-a-la-fois.ts</code>, la promesse rendue)</td>
+<td>la file observait la promesse de l'appelant : une requête lancée sans <code>await</code> qui échouait ne déclenchait plus <code>unhandledRejection</code></td>
+<td><strong>corrigé</strong> : la file observe sa propre promesse (<code>src/server/db/une-requete-a-la-fois.ts:37</code>, <code>:38</code>), l'appelant reçoit la sienne (<code>:42</code>) ; le cas « un échec non attendu reste signalé », vu rouge avant (« rejets signalés : 0 »), vert après</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>d'où venait l'avertissement sur ta machine ; si un rechargement à chaud de <code>next dev</code> garde l'ancien pool (<code>globalThis.__atlasPgPool</code>) ; l'instrumentation de <code>pg</code> par Sentry</td>
+<td><strong>pas vérifiable ICI</strong> pour ta machine : ton espace sert une version bâtie (<code>.devcontainer/demarrer.sh:98</code>, « Le banc sert une version BÂTIE »), qui ne recharge pas à chaud ; la sonde a trouvé ici la même cause sur le même chemin. Sentry ne s'allume qu'avec <code>SENTRY_DSN</code> (<code>sentry.server.config.ts:10</code>) et ne nomme aucune intégration ; s'il enveloppe <code>pg</code>, c'est sur le prototype, que la file relit à chaque envoi : le cas de l'espion posé après la naissance de la connexion tient ce chemin. Avec <code>SENTRY_DSN</code> posé, pas vérifiable ICI</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie entière (niveau 3 : la connexion sert tous les écrans), puis la poussée sur <code>main</code></td>
+<td>toi, ton « oui » ; puis Claude</td>
+</tr>
+<tr>
+<td>sur ton espace, le journal du serveur ne doit plus jamais dire « already executing a query »</td>
+<td>toi, en ouvrant l'import une fois le lot sur <code>main</code> ; pas vérifiable ICI sur ta machine</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>trouvé par la revue : 12</p>
+<p>trouvé par le patron après livraison : 0</p>
+</main>
+</body>
+</html>

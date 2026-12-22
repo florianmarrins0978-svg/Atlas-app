@@ -60,7 +60,6 @@
 <h1 id="le-site-sur-causefr-5-décembre-2026">Le site sur cause.fr (5 décembre 2026)</h1>
 <p>Sa demande : <em>« tu peux faire tout ce que tu viens de me dire »</em>, puis <em>« là c'est juste mettre le site en ligne »</em>.</p>
 <h2 id="ce-qui-est-fait">Ce qui est fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -113,12 +112,10 @@
 </tr>
 </tbody></table></div>
 <h2 id="fait-autrement-que-proposé">Fait autrement que proposé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le formulaire n'envoie pas depuis un serveur</strong> : il ouvre la messagerie du visiteur. Un envoi par l'appli demanderait une adresse publique qui écrit des e-mails, donc une porte à spam à surveiller. Tant que personne ne vient, ce n'est pas justifié.</li>
 </ul>
 <h2 id="ce-qui-reste">Ce qui reste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui</th>
@@ -141,7 +138,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="éprouvé">Éprouvé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-assembler-site.ts</code> : 9 contrôles verts, et rouge sur l'ancienne page. Le site assemblé ouvert dans Chromium avec la politique de contenu de nginx : les cinq polices chargées, aucune requête extérieure, l'essai mène à la création de compte, les trois autres pages répondent 200. La configuration nginx jouée ici (nginx 1.24) : l'accueil, les redirections de l'ancien chemin <code>vente/</code>, les films, les polices, la politique de contenu ; elle a attrapé une <strong>boucle de redirection</strong> sur l'accueil, corrigée avant livraison. <strong>Pas joué ici</strong> : l'image Docker elle-même (aucun démon Docker ne tourne ici) ; elle se construit au premier déploiement.</p>
 </main>
 </body>

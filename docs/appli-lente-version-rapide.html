@@ -59,15 +59,12 @@
 <main>
 <h1 id="-elle-est-super-lente---31-août-2026-midi">« Elle est super lente » — 31 août 2026, midi</h1>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le bandeau <strong>« Version rapide en construction »</strong> que tu avais en haut de l'écran dit tout : la version rapide n'était pas construite, donc chaque page se compilait au moment où tu l'ouvrais. D'où l'attente.</p>
 <p>La construction échouait, et elle a échoué toute la matinée pour la même raison.</p>
 <h2 id="la-cause">La cause</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un morceau de l'application manquait sur ton espace (le paquet <code>next</code>). Au lieu de s'arrêter là, l'outil de construction <strong>allait en télécharger un autre sur Internet</strong> — une version différente de celle du projet — et travaillait avec. Évidemment, ça ne marchait pas. Et ça recommençait toutes les demi-heures.</p>
 <p>C'est aussi ce qui expliquait le « 16.3.3 » qu'on cherchait depuis deux jours sans comprendre.</p>
 <h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -86,21 +83,16 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-tu-as-à-faire">Ce que tu as à faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Rallume ton espace.</strong> Il se répare tout seul au démarrage : il voit ce qui manque, le réinstalle, construit la version rapide, et bascule dessus.</p>
 <h2 id="un-défaut-trouvé-avant-livraison-et-corrigé">Un défaut trouvé avant livraison, et corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le premier correctif rendait ton banc <strong>pire</strong> : en appelant l'outil du projet, un paquet manquant tuait le serveur à la seconde, ce qui coupait la réparation en plein milieu. Ça ne se voyait pas en relisant le code — seulement en le lançant pour de bon.</p>
 <p>La réparation a donc lieu <strong>avant</strong> que quoi que ce soit ne démarre. Vérifié en retirant le paquet à la main et en lançant le banc :</p>
 <blockquote>next ABSENT → réinstallation → « Dépendances remises d'aplomb » → construction terminée → <strong>passage à la version rapide</strong></blockquote>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>On ne sait pas <strong>pourquoi</strong> ce paquet disparaît de ton espace. Le banc répare la conséquence à chaque démarrage ; il n'empêche pas la cause. Si ça revient, la fiche le dira avec l'heure, et on saura à quoi la rapprocher.</p>
 <h2 id="au-passage">Au passage</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le correctif de cette nuit a marché : ta fiche dit maintenant « Port 3000 : ouvert — Atlas répond bien à l'adresse publique (vérifié) ».</p>
 <h2 id="où-cest-écrit-dans-le-dépôt">Où c'est écrit dans le dépôt</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>ARCHITECTURE.md</code> §219 — le raisonnement complet et les pièges</li>
 <li><code>HANDOVER.md</code> — quoi lire devant « c'est lent »</li>

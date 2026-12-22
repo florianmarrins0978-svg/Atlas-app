@@ -60,7 +60,6 @@
 <h1 id="la-dictée-entend-tes-mots">La dictée entend tes mots</h1>
 <p><em>16 décembre 2026. Ta demande : « teste d'autres mots et corrige les mots qu'il comprend mal ; essaye d'en tester un maximum ». Le point de départ : à l'essai de la voix, « photinia » sortait « Fautigna » et « bouleau » sortait « boulot ».</em></p>
 <h2 id="ce-qui-ne-marchait-pas">Ce qui ne marchait pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui se passait</th>
 <th>Pourquoi</th>
@@ -83,7 +82,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-est-corrigé">Ce qui est corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Tes mots s'écrivent à la fin de la liste</strong>, là où le modèle écoute. Ce qui tombe quand la liste est trop longue, c'est le vocabulaire général, que le modèle connaît déjà. Mesuré avec le découpage réel du modèle : sur douze de tes mots, <strong>aucun</strong> n'était gardé avant, <strong>les douze</strong> le sont maintenant. (<code>src/lib/vocabulaire-dictee.ts</code>)</li>
 <li><strong>Les essences de ta grille entrent dans la liste</strong> : une case « Photinia » souffle « Photinia ». Un « Fautigna » aurait créé une case de haie en trop. (<code>src/server/ai/indice-dictee.ts</code>)</li>
@@ -91,7 +89,6 @@
 <li><strong>Le fichier part sous le nom de son vrai format</strong> (webm, m4a, ogg, mp3, wav, flac), lu dans le son lui-même, jamais dans ce que le téléphone annonce. Un fichier qui n'est pas du son ne part pas, et ne te coûte rien. (<code>src/server/ai/providers/transcription/openai.ts</code>)</li>
 </ol>
 <h2 id="les-65-phrases-jouées-le-21-décembre">Les 65 phrases, jouées le 21 décembre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>65 phrases du métier, 189 mots</strong> : arbres, haies, arbustes, sol, gazon, allées, clôtures, eau, arrosage, évacuation, matériel, nombres, TVA. Deux voix de synthèse les disent (une grave, une claire), l'appli les transcrit, et un juge dit pour chaque mot : écrit juste ou non. (<code>scripts/verifier-vocabulaire-dictee.mts</code>, <code>scripts/_phrases-du-metier.ts</code>)</p>
 <p><strong>Ce qu'il entendait mal</strong> : surtout des noms d'arbres et d'arbustes, et aucun n'était dans le vocabulaire général.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -158,7 +155,6 @@
 <p>Deux fois et demie moins de mots faux, annoncé au même prix (0,6 centime la minute). <strong>Pas branché</strong> : il écrit parfois les nombres en lettres (« neuf euros quatre-vingt-dix »), et son prix réel comme sa durée maximale sont à vérifier sur une vraie dictée. C'est le prochain pas, sur ton « oui ».</p>
 <p><strong>Ce que la mesure a coûté</strong> : environ 60 centimes de dollars (voix de synthèse et transcriptions).</p>
 <h2 id="ce-qui-a-été-écarté">Ce qui a été écarté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Pourquoi</th>
@@ -173,7 +169,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ta-question-du-21-décembre--doublon-rustine-casse-ailleurs">Ta question du 21 décembre : doublon, rustine, casse ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Relu ligne à ligne, et reporté sur <code>main</code> à jour (220 changements arrivés entre-temps). Ce que la relecture a trouvé <strong>dans mon propre travail</strong>, et corrigé :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Trouvé</th>
@@ -224,7 +219,6 @@
 </tbody></table></div>
 <p>Une suite refuse désormais une sixième copie, et un chargement placé trop bas. La batterie, elle, reste sans clé : elle force le mode sans IA, et le chargement ne remplace jamais ce qui est déjà posé.</p>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Contrôles joués ici, et ceux du lot rouges d'abord :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -264,7 +258,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="corrigé-noir-sur-blanc">Corrigé noir sur blanc</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>J'avais dit</th>
 <th>En vrai</th>
@@ -279,7 +272,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

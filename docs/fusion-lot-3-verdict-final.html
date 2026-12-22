@@ -61,7 +61,6 @@
 <p><em>27 août 2026. Ce document remplace <code>docs/fusion-lot-3-rapport.md</code>, qui rendait un verdict provisoire sur une batterie incomplète.</em></p>
 <hr>
 <h2 id="verdict">Verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>## FUSION VALIDÉE — PRÊTE À POUSSER SUR <code>main</code></blockquote>
 <p>Rien n'a été poussé sur <code>main</code>. L'autorisation se demande.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -100,14 +99,12 @@
 <p><strong>Deux tours de fusion, deux batteries complètes.</strong> <code>main</code> a bougé pendant la première : dix commits de plus, dont une migration. La règle du dépôt est nette — migration nouvelle = l'appliquer, puis batterie complète. C'est ce qui a été fait, et les chiffres ci-dessus sont ceux du <strong>second</strong> tour, sur <code>19cd448</code>.</p>
 <hr>
 <h2 id="1-la-correction-attendue-est-arrivée-et-elle-est-saine">1. La correction attendue est arrivée, et elle est saine</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>15ee55d — Désamorcer trois suites qui rougissaient en fin de mois et sous la charge</code>.</p>
 <p>C'est le <strong>montage</strong> de <code>test-carte-reponse-mene-au-geste-e2e</code> qui a été réparé. <strong>Aucune assertion n'a été abaissée</strong> : la nouvelle version refuse même de conclure quand la liste des dates proposées revient vide, plutôt que de rendre un vert qui ne mesure rien.</p>
 <p>Le diagnostic d'en face recoupe le nôtre au mot près : le calendrier de démonstration se vide en fin de mois, la suite prenait le dernier jour cliquable — devenu la date que l'artisan proposait déjà —, le client « acceptait » sans surprise, ce qui ne fait volontairement aucune carte, et le contrôle accusait un produit juste. <strong>Vert le 26, rouge le 27, code identique.</strong></p>
 <p>Vérifié après fusion : la suite est <strong>verte</strong>.</p>
 <hr>
 <h2 id="2-deux-collisions-chacune-où-les-deux-côtés-avaient-la-moitié-raison">2. Deux collisions, chacune où les deux côtés avaient la moitié raison</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="la-lecture-du-calendrier">La lecture du calendrier</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -128,7 +125,6 @@
 <p>Trois renvois ont suivi le décalage. <strong>Un quatrième s'est révélé faux depuis toujours</strong> : <code>PROJECT_STATE.md</code> envoyait en §199 pour « je dois pouvoir désélectionner », qui est en §191. Il n'a été trouvé qu'en relisant chaque renvoi un par un — et c'est exactement l'argument de la dette notée dans <code>TODO.md</code> : <strong>un renvoi faux a l'air juste.</strong></p>
 <hr>
 <h2 id="3-trois-commentaires-qui-mentaient-redressés">3. Trois commentaires qui mentaient, redressés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong><code>retirerCleAction</code></strong> promettait <em>« Rien ne demande le mot de passe pour ce geste, et c'est délibéré »</em> — alors que la garde M11 est posée <strong>deux lignes plus bas</strong> depuis le 25 août. Une prochaine session l'aurait lu et se serait crue autorisée à retirer la garde. Le vrai arbitrage est écrit à la place : c'est « Me déconnecter partout » qui sert le téléphone perdu, sans preuve ; la liste des portes ne se défait qu'en prouvant qui l'on est.</li>
 <li><strong><code>NoteVocaleClient.tsx</code></strong> citait <code>verifierTypeAudio</code>, morte avec le lot Audio.</li>
@@ -137,7 +133,6 @@
 <p>Aucun comportement ne change : ce sont des commentaires. Mais un commentaire périmé est pire qu'absent — on s'y fie encore.</p>
 <hr>
 <h2 id="4-les-contrôles-critiques-un-par-un-avec-ce-qui-les-prouve">4. Les contrôles critiques, un par un, avec ce qui les prouve</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Ce qui le prouve</th>
@@ -207,7 +202,6 @@
 <p><strong>Correction d'un de mes propres rapports.</strong> J'ai résumé M11 par « les trois gestes » dans des rapports précédents. Il y en a <strong>quatre</strong> — mon « trois » comptait des FICHIERS de garde, pas des gestes. La correction du patron était juste, et les quatre sont désormais prouvés séparément ci-dessus.</p>
 <hr>
 <h2 id="5-ce-qui-a-empêché-la-batterie-de-tourner-dune-traite--et-qui-nest-pas-le-code">5. Ce qui a empêché la batterie de tourner d'une traite — et qui n'est PAS le code</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La batterie a été tuée deux fois par le <strong>manque de mémoire</strong> avant d'être comprise. Mesuré plutôt que supposé, en relevant la mémoire du serveur toutes les cinq secondes :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -233,14 +227,12 @@
 <p><strong>Et le phénomène est INTERMITTENT</strong> — donnée du second tour : les mêmes 115 suites, dans les mêmes tranches, sont passées <strong>sans une seule mort de serveur</strong>, <code>test-cron-purge</code> comprise. Une cause qui va et vient n'est pas une cause dans le code — celui-ci n'a pas changé, pour ce qui touche cette suite, entre les deux tours. Raison de plus pour ne pas écrire que c'est réglé.</p>
 <hr>
 <h2 id="6-deux-erreurs-de-ma-part-corrigées-noir-sur-blanc">6. Deux erreurs de ma part, corrigées noir sur blanc</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>J'ai d'abord accusé le cache froid.</strong> Ayant supprimé <code>.next</code> avant la première batterie, j'ai annoncé que la recompilation à froid expliquait les 13,5 Go. <strong>C'était faux</strong> : la seconde batterie, cache chaud, a atteint le même chiffre. C'est la mesure suite par suite qui a donné la vraie cause.</li>
 <li><strong>Mon premier pilote de tranches n'a pas transmis les variables d'environnement.</strong> Le dépôt a <strong>refusé de tourner</strong> — <em>« REDIS_URL n'est pas posée, et sans elle cette batterie ne veut rien dire »</em> — plutôt que de rendre de faux verts. Le garde-fou a fonctionné exactement comme il devait.</li>
 </ol>
 <hr>
 <h2 id="7-ce-qui-reste-ouvert">7. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui peut le trancher</th>
