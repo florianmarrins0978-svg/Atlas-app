@@ -162,7 +162,7 @@ for (let t = 0; t < tours; t++) {
   const attenduBanque = lignes.reduce((s, l) => s + (l.sens === "entree" ? l.ttc : -l.ttc), 0) + total(reglements.filter((r) => COMPTE_DU_MOYEN(r.moyen) === "512" && pasRemis(r)));
   if (solde("512") !== attenduBanque) faute(`banque ${solde("512")}, attendu ${attenduBanque}`);
   // Le client : facturé, moins avoirs, moins tout ce qu'il a versé, une fois.
-  const attenduClients = ventes.reduce((s, v) => s + v.ttc, 0) - encaisseDuDossier(reglements, lignes);
+  const attenduClients = ventes.reduce((s, v) => s + v.ttc, 0) - encaisseDuDossier(reglements, lignes, []);
   if (solde("411") !== attenduClients) faute(`clients ${solde("411")}, attendu ${attenduClients}`);
   // L'encaissé : les règlements, plus ce qu'une ligne apporte au-delà.
   const auDela = lignes.reduce((s, l) => s + surplusDeLaLigne(l), 0);

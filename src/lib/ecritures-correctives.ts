@@ -181,6 +181,11 @@ export type Correction = {
    * qu'il avait mise au 4191, d'où il sort. `null` : un règlement, par le 411.
    */
   acompteHt: number | null;
+  /**
+   * Un acompte qu'aucune facture n'avait repris : `facture` porte le numéro de
+   * son devis (0255), pas celui d'une facture.
+   */
+  surSonDevis: boolean;
   /** Ce que l'arrêté avait rangé : son jour et sa saisie. */
   jourDOrigine: string;
   saisieDOrigine: Date;

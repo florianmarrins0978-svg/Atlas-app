@@ -44238,8 +44238,28 @@ virement. Une ligne rejetée se relit telle qu'elle est maintenant.
 - un « non » sur une ligne revenue à sa question laisse son argent au 471,
   que sa comptable solde ; « Annuler » rouvre la question.
 
-**Ce qui ne le montre pas** : le PDF du dossier ne liste pas les annulations ;
-le FEC et l'Excel, tirés des écritures, les portent.
+**Le PDF les montre depuis le 22 décembre 2026** (son choix C, planche
+`appli/soignee/annulations-sur-le-pdf.html`) : « Les annulations », un tableau
+sous le registre des ventes, et sa ligne au sommaire, page comprise. Le PDF ne
+recevait que les lignes et les ventes ; il reçoit maintenant
+`annulationsAuRegistre` (`src/lib/annulations-au-registre.ts`), tirées de la
+même liste que les écritures : ce que le FEC n'écrit pas ne s'y lit pas. Chaque
+rangée dit le nom du règlement par la règle de la facture, sans le taux d'un
+acompte du devis (`nomsDesReglements`), son moyen, le dossier arrêté qui l'avait rangé, le compte, et ce que la facture
+doit à la fin du dossier (`resteALaFin`). « Encaissé », en première page, en baisse
+(sa réponse du 22 décembre : « 1 ok ») : il reste ce que le FEC porte au
+client, et passe sous zéro quand un dossier annule plus qu'il ne reçoit.
+
+**Les écrans de sa comptable les disent aussi** (ses choix du 22 décembre, A et
+A, planche `appli/soignee/annulations-chez-la-comptable.html`) : sous les lignes
+du dossier qu'elle vérifie, sans verdict, et sous les factures du dossier en
+cours. Une seule lecture, `lireLesAnnulationsDuDossier`, dans une transaction
+dont l'entreprise est déjà posée ; le texte d'une rangée est celui du PDF
+(`dite`, `src/lib/annulations-au-registre.ts`), sans les comptes, que ces
+écrans ne nomment pour aucune ligne. Relu après son arrêt, un dossier
+compte encore le règlement retiré depuis : il doit dire le reste dû de son PDF.
+Par le lien, `piece/facture-<numéro>` n'ouvre que la facture que CE dossier
+annule (`factureAnnuleeParJeton`).
 
 ## §753 : Chez la comptable, valider et rejeter depuis son espace
 

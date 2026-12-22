@@ -6,7 +6,7 @@ import { dossierAVerifierAuCabinet } from "@/server/repositories/verification-co
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import Verification from "../../../../[jeton]/Verification";
-import { attestationDeLaVerification, lignesAVerifier } from "../../../../[jeton]/lignes-a-verifier";
+import { annulationsALire, attestationDeLaVerification, lignesAVerifier } from "../../../../[jeton]/lignes-a-verifier";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +45,7 @@ export default async function VerifierAuCabinet({ params }: { params: Promise<{ 
       quand={`Arrêté le ${jourEtMois(jourIso(dossier.arreteLe))}`}
       entreprise={dossier.entreprise}
       lignes={lignesAVerifier(dossier.lignes)}
+      annulations={annulationsALire(dossier.annulations)}
       dossier={{ du: dossier.du, au: dossier.au, empreinte: dossier.empreinte }}
       attestation={attestationDeLaVerification(dossier.attestation)}
       renvoye={dossier.retour ? `Renvoyé le ${jourEtMois(jourIso(dossier.retour.renvoyeLe))}.` : null}

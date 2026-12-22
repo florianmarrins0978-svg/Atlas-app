@@ -1,3 +1,4 @@
+import type { AnnulationDuDossier } from "./annulations-au-registre";
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
 import { nombreAccorde } from "@/lib/accord";
 import { nombreEcrit } from "@/lib/chiffre-saisi";
@@ -221,8 +222,12 @@ const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entr
  * a écrite ; **la banque, ses seules lignes de banque**. Et **la pièce d'une
  * ligne porte le mot du lien privé** (`motDeLaPiece`) : ce qu'elle lit en cours
  * est ce qu'elle recevra à l'arrêt, sous les mêmes noms.
+ *
+ * **Un règlement annulé se lit sous les ventes** (son choix du 22 décembre
+ * 2026, `appli/soignee/annulations-chez-la-comptable.html`), comme sur le PDF :
+ * c'est la facture qui change, et c'est elle qu'il ouvre.
  */
-export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; ventes: readonly RangDuRegistre[]; ventesDAvant: readonly RangDuRegistre[] }): Record<RangeeEnCours, RangDuCabinet[]> {
+export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; ventes: readonly RangDuRegistre[]; ventesDAvant: readonly RangDuRegistre[]; annulations: readonly AnnulationDuDossier[] }): Record<RangeeEnCours, RangDuCabinet[]> {
   const enRang = (r: RangDuRegistre, situation: string): RangDuCabinet => ({
     cle: `${r.genre}-${r.numero}`,
     jour: r.date,
@@ -235,6 +240,16 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
   const ventes = [
     ...a.ventes.map((r) => enRang(r, `${leJour(r.date)}, ${r.client}.`)),
     ...a.ventesDAvant.map((r) => enRang(r, `${leJour(r.date)}, ${r.client}${r.payeeLe ? `, payée${r.enPartie ? " en partie" : ""} le ${jourEtMois(r.payeeLe)}` : ""}.`)),
+    ...a.annulations.map((n): RangDuCabinet => ({
+      cle: `annulation-${n.cle}`,
+      jour: n.jour,
+      nom: `${n.nom} annulé`,
+      situation: `${leJour(n.jour)}, ${n.client}. ${enCapitale(n.origine)}${n.reste === null ? "" : `, reste dû ${enEuros(n.reste / 100)}`}.`,
+      montant: `\u2212${enEuros(n.montant / 100)}`,
+      sansPiece: false,
+      // Un acompte annulé sous son devis n'a aucune facture à ouvrir.
+      ouvre: n.reste === null ? null : `facture-${n.facture}`,
+    })),
   ];
   const achats = a.lignes
     .filter((l) => l.sens === "sortie" && !l.paieUnAchatDAilleurs)
@@ -302,6 +317,9 @@ export const PIECES_TROUVEES_MAX = 30;
 /** Le numéro d'une vente, lu dans sa clé (`facture-2026-0012`) ; une ligne de banque n'en a pas. */
 const numeroDuRang = (cle: string) => /^(?:facture|avoir)-(.+)$/.exec(cle)?.[1] ?? null;
 
+/** Le numéro par lequel on cherche un rang : celui de sa vente, ou de la facture dont il annule un règlement. */
+const numeroCherche = (r: Pick<RangDuCabinet, "cle" | "ouvre">) => numeroDuRang(r.cle.startsWith("annulation-") && r.ouvre ? r.ouvre : r.cle);
+
 /**
  * Les pièces que la saisie désigne, les plus récentes d'abord. **Une saisie en
  * chiffres est un montant** : sa partie entière doit être celle de la pièce,
@@ -312,17 +330,17 @@ const numeroDuRang = (cle: string) => /^(?:facture|avoir)-(.+)$/.exec(cle)?.[1] 
  * cherchent aussi dans le numéro d'une vente (« 0012 »). **Sinon, c'est un
  * nom** : la ligne et sa pièce, accents et capitales ignorés.
  */
-export function piecesTrouvees<T extends Pick<RangDuCabinet, "cle" | "jour" | "nom" | "situation" | "montant">>(pieces: readonly T[], saisie: string): T[] {
+export function piecesTrouvees<T extends Pick<RangDuCabinet, "cle" | "jour" | "nom" | "situation" | "montant" | "ouvre">>(pieces: readonly T[], saisie: string): T[] {
   const q = pourChercher(saisie);
   if (!q) return [];
   // Sans son signe : elle cherche une dépense comme une rentrée.
   const ecrit = nombreEcrit(saisie.trim().replace(/^[-+\u2212]\s*/, ""));
   const montant = ecrit === null ? null : /^(\d+)(?:\.(\d*))?$/.exec(ecrit);
   const trouvees = pieces.filter((p) => {
-    if (!montant) return pourChercher(`${p.nom} ${p.situation}`).includes(q);
+    if (!montant) return pourChercher(`${p.nom} ${p.situation} ${numeroCherche(p) ?? ""}`).includes(q);
     const [entiers, centimes = ""] = p.montant.replace(/[^\d,]/g, "").split(",");
     if (entiers === montant[1] && centimes.startsWith(montant[2] ?? "")) return true;
-    const numero = numeroDuRang(p.cle);
+    const numero = numeroCherche(p);
     return montant[2] === undefined && numero !== null && numero.replace(/\D/g, "").includes(montant[1]);
   });
   return trouvees.sort((a, b) => (a.jour < b.jour ? 1 : a.jour > b.jour ? -1 : 0));
@@ -339,9 +357,15 @@ export function piecesTrouveesEnMots(n: number): string {
 export function situationDeLaRangee(cle: RangeeEnCours, rangs: readonly RangDuCabinet[]): string {
   if (cle === "ventes") {
     const avoirs = rangs.filter((r) => r.cle.startsWith("avoir-")).length;
-    const factures = rangs.length - avoirs;
+    const annulations = rangs.filter((r) => r.cle.startsWith("annulation-")).length;
+    const factures = rangs.length - avoirs - annulations;
     if (!rangs.length) return "Aucune facture pour l\u2019instant.";
-    return `${nombreAccorde(factures, "facture", "factures")}${avoirs ? `, ${nombreAccorde(avoirs, "avoir", "avoirs")}` : ""}.`;
+    const comptes = [
+      { n: factures, mot: nombreAccorde(factures, "facture", "factures") },
+      { n: avoirs, mot: nombreAccorde(avoirs, "avoir", "avoirs") },
+      { n: annulations, mot: nombreAccorde(annulations, "annulation", "annulations") },
+    ];
+    return `${comptes.filter((c) => c.n > 0).map((c) => c.mot).join(", ")}.`;
   }
   if (cle === "achats") return rangs.length ? `${nombreAccorde(rangs.length, "pièce", "pièces")}.` : "Aucune pièce pour l\u2019instant.";
   if (!rangs.length) return "Aucune ligne pour l\u2019instant.";

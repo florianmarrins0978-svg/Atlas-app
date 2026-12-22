@@ -12,10 +12,12 @@ import {
   type VerdictDuComptable,
 } from "@/lib/pour-mon-comptable";
 import { attestationAJour, type Conclusion, type LigneAttestee, type SaisieLue } from "@/lib/attestation-comptable";
+import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { courrielDuRetour } from "@/lib/retour-comptable";
 import { pieceDeLaLigne, type LigneDuReleve } from "./pour-mon-comptable";
-import { verdictVisant, type EntreeVisee } from "./dossiers-comptables";
-import { ouvrirLeDossierDuCabinet } from "./acces-comptables";
+import { lireFenetreDuDossier, verdictVisant, type EntreeVisee } from "./dossiers-comptables";
+import { clesDesVentes, ouvrirLeDossierDuCabinet } from "./acces-comptables";
+import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import { avecVerification, idDuVerdict, lignesDuDossierRange, lignesVerifiees, verdictsDuDossier, type LignePourLeComptable } from "./lignes-verifiees";
 import type { Ctx } from "./context";
 
@@ -48,6 +50,7 @@ export type DossierPourLeComptable = {
   empreinte: string;
   envoyeLe: Date;
   lignes: LignePourLeComptable[];
+  annulations: AnnulationDuDossier[];
 };
 
 /** Un nouveau lien pour ce dossier. Le jeton n'est rendu qu'ici : la base n'en garde que l'empreinte. */
@@ -130,6 +133,9 @@ async function poserLeVerdict(
   return { ok: true };
 }
 
+/** Les règlements qu'un dossier rangé annule : elle les lit, sans verdict (son choix du 22 décembre 2026). */
+const annulationsDuDossierRange = async (tx: DbOrTx, dossier: Dossier) => lireLesAnnulationsDuDossier(tx, await lireFenetreDuDossier(tx, dossier));
+
 /** Le dossier tel que le comptable le vérifie, ou rien. */
 export async function dossierParJeton(jeton: string, maintenant: Date = new Date()): Promise<DossierPourLeComptable | null> {
   return db.transaction(async (tx) => {
@@ -144,6 +150,7 @@ export async function dossierParJeton(jeton: string, maintenant: Date = new Date
       empreinte: dossier.empreinte,
       envoyeLe: envoi.creeLe,
       lignes: await lignesVerifiees(tx, dossier),
+      annulations: await annulationsDuDossierRange(tx, dossier),
     };
   });
 }
@@ -160,6 +167,20 @@ export async function poserVerdictParJeton(
     const ouvert = await ouvrir(tx, jeton, maintenant);
     if (!ouvert) return { ok: false as const, raison: "Ce lien n'est plus valable. Demandez-en un nouveau." };
     return poserLeVerdict(tx, ouvert.dossier, ligneId, verdict, note, maintenant);
+  });
+}
+
+/**
+ * Le PDF de la facture qu'une annulation du dossier concerne, par le lien :
+ * une autre facture, même de la même entreprise, ne s'ouvre pas.
+ */
+export async function factureAnnuleeParJeton(jeton: string, numero: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
+  return db.transaction(async (tx) => {
+    const ouvert = await ouvrir(tx, jeton, maintenant);
+    if (!ouvert) return null;
+    if (!(await annulationsDuDossierRange(tx, ouvert.dossier)).some((a) => a.facture === numero)) return null;
+    const [f] = await clesDesVentes(tx, [{ genre: "facture", numero }]);
+    return f?.cle ? { cle: f.cle } : null;
   });
 }
 
@@ -194,6 +215,7 @@ export type DossierAVerifierAuCabinet = {
   /** Son adresse, celle de sa session : le renvoi la porte sans la lui redemander. */
   email: string;
   lignes: LignePourLeComptable[];
+  annulations: AnnulationDuDossier[];
   retour: RetourDuDossier | null;
   attestation: AttestationDuDossier | null;
 };
@@ -216,6 +238,7 @@ export async function dossierAVerifierAuCabinet(jeton: string, accesId: string, 
         empreinte: dossier.empreinte,
         email,
         lignes: avecVerification(brutes, verdicts),
+        annulations: await annulationsDuDossierRange(tx, dossier),
         retour: await dernierRetour(tx, dossier.id),
         attestation: await derniereAttestation(tx, dossier.id, brutes, verdicts),
       };

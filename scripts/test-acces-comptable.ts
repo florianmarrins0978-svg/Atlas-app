@@ -226,6 +226,7 @@ test("les trois rangées : ventes du registre, achats justifiés, toutes les lig
     ],
     ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", date: "2026-12-04", ttc: -2400 })],
     ventesDAvant: [],
+    annulations: [],
   });
   assert.deepEqual(
     r.ventes.map((v) => [v.nom, v.situation, v.montant]),
@@ -254,6 +255,7 @@ test("sans banque : le ticket entré seul est un achat et pas une ligne de banqu
     ],
     ventes: [],
     ventesDAvant: [vente({ numero: "2026-0030", date: "2026-11-20", payeeLe: "2026-12-06" }), vente({ numero: "2026-0031", date: "2026-11-25", payeeLe: "2026-12-07", enPartie: true })],
+    annulations: [],
   });
   assert.deepEqual(r.achats.map((a) => [a.cle, a.nom, a.situation, a.montant]), [["t-seul", "Ticket POINT P, payé par carte", "Le 5 décembre.", "\u221236,00\u00a0€"]]);
   assert.deepEqual(r.banque.map((b) => b.cle), ["l-paie"]);
@@ -268,12 +270,41 @@ test("sans banque : le ticket entré seul est un achat et pas une ligne de banqu
 });
 
 test("la ligne sous chaque rangée compte ce qu'elle porte, au singulier comme au pluriel", () => {
-  const r = rangsDuDossierEnCours({ lignes: [ligne({ libelle: "A", aJustifier: true }), ligne({ libelle: "B" })], ventes: [vente({}), vente({ numero: "2026-0042" }), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })], ventesDAvant: [] });
+  const r = rangsDuDossierEnCours({ lignes: [ligne({ libelle: "A", aJustifier: true }), ligne({ libelle: "B" })], ventes: [vente({}), vente({ numero: "2026-0042" }), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })], ventesDAvant: [], annulations: [] });
   assert.equal(situationDeLaRangee("ventes", r.ventes), "2 factures, 1 avoir.");
   assert.equal(situationDeLaRangee("achats", r.achats), "Aucune pièce pour l\u2019instant.");
   assert.equal(situationDeLaRangee("banque", r.banque), "2 lignes, 1 sans pièce.");
   assert.equal(situationDeLaRangee("banque", r.banque.slice(1)), "1 ligne, justifiée.");
   assert.equal(situationDeLaRangee("banque", []), "Aucune ligne pour l\u2019instant.");
+});
+
+// Son choix du 22 décembre 2026 (`appli/soignee/annulations-chez-la-comptable.html`, A).
+test("un règlement annulé se lit sous les factures, se compte à part, et ouvre SA facture", () => {
+  const annulation = { cle: "r1-1", facture: "2026-0030", jour: "2026-12-22", client: "Mme Durand", nom: "Acompte par chèque", origine: "dossier de novembre", montant: 60000, reste: 120000 };
+  const r = rangsDuDossierEnCours({ lignes: [], ventes: [vente({})], ventesDAvant: [], annulations: [annulation] });
+  assert.deepEqual(r.ventes.at(-1), {
+    cle: "annulation-r1-1",
+    jour: "2026-12-22",
+    nom: "Acompte par chèque annulé",
+    situation: "Le 22 décembre, Mme Durand. Dossier de novembre, reste dû 1\u00a0200,00\u00a0€.",
+    montant: "\u2212600,00\u00a0€",
+    sansPiece: false,
+    ouvre: "facture-2026-0030",
+  });
+  assert.equal(situationDeLaRangee("ventes", r.ventes), "1 facture, 1 annulation.");
+  assert.equal(situationDeLaRangee("ventes", r.ventes.slice(1)), "1 annulation.");
+  assert.deepEqual(pieceDuRang(r, "facture-2026-0030"), { genre: "facture", numero: "2026-0030" });
+  assert.equal(piecesTrouvees(rangsCherches(r), "600,00").length, 1, "la recherche de l'exercice ne trouve pas l'annulation par son montant");
+  for (const q of ["2026-0030", "0030"]) assert.deepEqual(piecesTrouvees(rangsCherches(r), q).map((x) => x.cle), ["annulation-r1-1"], `« ${q} » ne trouve pas l'annulation par sa facture`);
+});
+
+// Trouvé en fusionnant ce lot avec celui des acomptes : un acompte qu'aucune
+// facture n'avait repris s'annule sous son devis, sans facture à ouvrir.
+test("un acompte annulé sous son devis ne dit chez le cabinet ni reste dû ni facture à ouvrir", () => {
+  const annulation = { cle: "a1-1", facture: "D-2026-018", jour: "2026-12-22", client: "Mme Durand", nom: "Acompte par chèque", origine: "dossier de novembre", montant: 60000, reste: null };
+  const rang = rangsDuDossierEnCours({ lignes: [], ventes: [], ventesDAvant: [], annulations: [annulation] }).ventes[0]!;
+  assert.equal(rang.situation, "Le 22 décembre, Mme Durand. Dossier de novembre.");
+  assert.equal(rang.ouvre, null);
 });
 
 test("« En cours » dit depuis quand ; arrêté le jour même, il n'a encore rien", () => {
@@ -321,6 +352,7 @@ test("chaque rang dit ce qu'il ouvre : la vente par son numéro, la ligne par el
     ],
     ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", ttc: -2400 })],
     ventesDAvant: [],
+    annulations: [],
   });
   assert.deepEqual(r.ventes.map((v) => v.ouvre), ["facture-2026-0041", "avoir-AV-2026-0003"]);
   assert.deepEqual(r.achats.map((a) => [a.cle, a.ouvre]), [["l-ticket", "l-ticket"], ["l-tableur", null]]);
@@ -337,6 +369,7 @@ test("seul un rang de la liste s'ouvre, et il dit où est sa pièce", () => {
     ],
     ventes: [vente({}), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })],
     ventesDAvant: [],
+    annulations: [],
   });
   assert.deepEqual(pieceDuRang(rangs, "6f1c2a90-1111-4c4c-8a8a-000000000001"), { ligne: "6f1c2a90-1111-4c4c-8a8a-000000000001" });
   assert.deepEqual(pieceDuRang(rangs, "facture-2026-0041"), { genre: "facture", numero: "2026-0041" });
@@ -384,6 +417,7 @@ const DE_L_EXERCICE = (() => {
     ],
     ventes: [vente({ numero: "2026-0012", date: "2026-12-01", client: "Mme Durand", ttc: 125040 })],
     ventesDAvant: [],
+    annulations: [],
   });
   return rangsCherches(r);
 })();

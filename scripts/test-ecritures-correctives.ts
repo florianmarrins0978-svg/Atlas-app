@@ -13,7 +13,8 @@ import {
 } from "../src/lib/ecritures-correctives";
 import { ecrituresDuDossier, ecrituresEquilibrees, libelleDeLAnnulation, type EcritureFec } from "../src/lib/fec-import";
 import { fenetreDuDossierEnCours, type Arret } from "../src/lib/pour-mon-comptable";
-import type { LigneComptable, ReglementDuDossier } from "../src/lib/dossier-du-comptable";
+import { annulationsAuRegistre, annulationsDuDossier, nomDuDossierArrete } from "../src/lib/annulations-au-registre";
+import { encaisseDuDossier, type FactureDuDossier, type LigneComptable, type ReglementDuDossier } from "../src/lib/dossier-du-comptable";
 
 // UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT DU DOSSIER QUI L'A RANGÉ — sa décision du
 // 15 décembre 2026, refaite le 21 sur la règle du règlement noté (migration
@@ -30,7 +31,9 @@ import type { LigneComptable, ReglementDuDossier } from "../src/lib/dossier-du-c
 //     compte que la remise arrêtée a vidé ; un chèque d'avant la règle entre
 //     par sa ligne, par la banque ;
 //   · quand seule sa ligne rangée l'avait écrit, son annulation ne reprend
-//     que la remise : le client ne redoit rien.
+//     que la remise : le client ne redoit rien ;
+//   · le registre du PDF dit les mêmes annulations que le FEC, chacune avec
+//     son dossier d'origine, son compte et ce que la facture doit encore.
 // Les cas en base (retrait, remise, « oui » refusé) : test-dossiers-comptables-db.ts.
 
 let passed = 0;
@@ -64,6 +67,7 @@ const correction = (c: Partial<Correction> = {}): Correction => ({
   montant: 5000,
   tva: 833,
   acompteHt: null,
+  surSonDevis: false,
   jourDOrigine: "2026-11-20",
   saisieDOrigine: instant("2026-11-20"),
   virementId: null,
@@ -270,6 +274,91 @@ async function main() {
     assert.equal(solde(e, "512"), 12000);
     assert.equal(solde(e, "411"), -12000);
     assert.equal(solde(e, "44571"), -2000, "sa TVA ne devient jamais due");
+  });
+
+  // Sa réponse du 22 décembre 2026 : « 1 ok », « Encaissé » baisse des annulations.
+  await test("l'encaissé du dossier est ce que le FEC porte au client, annulations comprises", () => {
+    const reglements: ReglementDuDossier[] = [{ id: "r2", jour: "2026-12-10", montant: 12000, moyen: "virement", numero: null, cle: "banque", facture: { numero: "F-2026-041", client: "M. Juste", tvaDue: 2000, paiement: { moyen: "virement", montant: 12000, cle: "banque" } }, acompte: null }];
+    const corrections = [
+      { ...correction(), apport: 3000 },
+      { ...correction({ reglementId: "r3", moyen: "cheque", compte: "aClasser", reprise: "chequesAEncaisser", tva: 0, montant: 7000 }), apport: 0 },
+    ];
+    assert.equal(encaisseDuDossier(reglements, [], corrections), 7000, "une remise reprise, que le client ne redoit pas, a baissé l'encaissé");
+    assert.equal(-solde(fec({ reglements, corrections }), "411"), 7000);
+  });
+
+  // Son choix C du 22 décembre 2026 : ce que le registre du PDF en montre.
+  const facture = (f: Partial<FactureDuDossier> = {}): FactureDuDossier => ({ numero: "F-2026-040", date: "2026-11-10", client: "Mme Rendu", chantier: null, parTaux: [], ht: 150000, tva: 30000, ttc: 180000, emiseLe: instant("2026-11-10"), avoirs: [], paiements: [], ...f });
+  const auRegistre = (c: Partial<Correction> & { apport?: number }, autour: { f?: FactureDuDossier; noms?: [string, string][]; arrets?: Arret[] } = {}) =>
+    annulationsAuRegistre({
+      annulations: [{ ...correction(c), apport: c.apport ?? 0 }],
+      factures: [autour.f ?? facture()],
+      fenetre: { du: "2026-12-01", au: "2026-12-31", debut: "2026-11-01", apres: sousLaRegle.arreteLe, jusqua: instant("2026-12-31") },
+      arrets: autour.arrets ?? [sousLaRegle],
+      noms: new Map(autour.noms ?? [["r1", "Acompte"]]),
+      compte: (cle) => COMPTES[cle],
+    });
+
+  await test("au registre : le nom du règlement, son dossier d'origine, son compte, et ce que le client redoit", () => {
+    assert.deepEqual(auRegistre({ moyen: "cheque", compte: "chequesAEncaisser", montant: 60000 }), [
+      { facture: "F-2026-040", jour: "2026-12-19", client: "Mme Rendu", quoi: "Acompte par chèque, dossier de novembre", compte: "5112", montant: 60000, reste: 180000 },
+    ]);
+    const payee = facture({ paiements: [{ id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement", numero: null, figees: null }] });
+    assert.equal(auRegistre({}, { f: payee })[0]!.reste, 80000, "le reste dû ignore ce que le client a payé depuis");
+  });
+
+  await test("au registre : ce que la caisse n'avait plus se dit à l'apport, en tout ou en partie", () => {
+    const partie = auRegistre({ apport: 3000 })[0]!;
+    assert.equal(partie.compte, "530");
+    assert.match(partie.quoi, /^Acompte en espèces, dossier de novembre, dont 30,00\s€ au 108$/);
+    const tout = auRegistre({ apport: 5000 })[0]!;
+    assert.deepEqual([tout.compte, tout.quoi], ["108", "Acompte en espèces, dossier de novembre"]);
+  });
+
+  await test("au registre : une remise reprise dit son compte, et ce que le FEC n'écrit pas ne s'y lit pas", () => {
+    const reprise = auRegistre({ moyen: "cheque", numero: "7", compte: "aClasser", reprise: "chequesAEncaisser" }, { arrets: [] })[0]!;
+    assert.deepEqual([reprise.compte, reprise.quoi], ["471", "Acompte par chèque n° 7, du 20/11/2026, repris au 5112"]);
+    assert.deepEqual(auRegistre({ moyen: null, compte: "aClasser", reprise: "aClasser" }), []);
+  });
+
+  // Trouvé en fusionnant ce lot avec celui des acomptes (22 décembre 2026) : un
+  // acompte qu'aucune facture n'avait repris s'annule sous son devis (0255).
+  // Le registre cherchait sa facture, et le PDF et les écrans de la comptable
+  // tombaient sur « La facture … manque au dossier ».
+  await test("un acompte annulé sous son devis se lit sans reste dû ni facture à ouvrir, au PDF comme chez la comptable", () => {
+    const surLeDevis = { facture: "D-2026-018", surSonDevis: true, acompteHt: 50000, moyen: "cheque" as const, compte: "chequesAEncaisser" as const, montant: 60000, tva: 10000 };
+    assert.deepEqual(auRegistre(surLeDevis), [
+      { facture: "D-2026-018", jour: "2026-12-19", client: "Mme Rendu", quoi: "Acompte par chèque, dossier de novembre", compte: "5112", montant: 60000, reste: null },
+    ]);
+    const fenetre = { du: "2026-12-01", au: "2026-12-31", debut: "2026-11-01", apres: sousLaRegle.arreteLe, jusqua: instant("2026-12-31") };
+    const lue = annulationsDuDossier({ annulations: [correction(surLeDevis)], toutes: [correction(surLeDevis)], factures: [facture()], fenetre, arrets: [sousLaRegle], noms: new Map([["r1", "Acompte"]]) });
+    assert.equal(lue[0]!.reste, null);
+    // Un devis et une facture peuvent porter le même numéro (chacun sa suite, son format) : la base dit lequel.
+    assert.equal(auRegistre(surLeDevis, { f: facture({ numero: "D-2026-018" }) })[0]!.reste, null, "le devis a pris le reste d'une facture de même numéro");
+    assert.throws(() => auRegistre({ facture: "F-2026-099" }), /F-2026-099 manque au dossier/, "un règlement sans sa facture reste une incohérence");
+  });
+
+  // Les écrans de la comptable relisent un dossier arrêté : ils doivent dire le reste dû de SON PDF.
+  await test("relu après son arrêt, un dossier dit le même reste dû, même si un autre règlement en est retiré depuis", () => {
+    const annulee = correction({ moyen: "cheque", compte: "chequesAEncaisser", montant: 60000 });
+    const fenetre = { du: "2026-12-01", au: "2026-12-31", debut: "2026-11-01", apres: sousLaRegle.arreteLe, jusqua: instant("2026-12-31") };
+    const noms = new Map([["r1", "Acompte"]]);
+    const lu = (toutes: Correction[], f: FactureDuDossier) => annulationsDuDossier({ annulations: [annulee], toutes, factures: [f], fenetre, arrets: [sousLaRegle], noms });
+    const deux = { id: "r2", date: "2026-12-20", saisiLe: instant("2026-12-20"), montant: 100000, moyen: "virement" as const, numero: null, figees: null };
+    assert.deepEqual(lu([annulee], facture({ paiements: [deux] })), [
+      { cle: `r1-${annulee.saisieLe.getTime()}`, facture: "F-2026-040", jour: "2026-12-19", client: "Mme Rendu", nom: "Acompte par chèque", origine: "dossier de novembre", montant: 60000, reste: 80000 },
+    ]);
+    const retireEnJanvier = correction({ reglementId: "r2", jour: "2027-01-08", saisieLe: instant("2027-01-08"), jourDOrigine: "2026-12-20", saisieDOrigine: instant("2026-12-20"), montant: 100000 });
+    assert.equal(lu([annulee, retireEnJanvier], facture())[0]!.reste, 80000, "le retrait de janvier change ce que dit le dossier de décembre");
+  });
+
+  await test("un dossier arrêté se nomme par son mois quand il le couvre, par ses jours sinon, avec l'année quand elle change", () => {
+    const nom = (du: string, au: string, retrait = "2026-12-19") => nomDuDossierArrete({ du, au }, retrait);
+    assert.equal(nom("2026-10-01", "2026-10-31"), "dossier d'octobre");
+    assert.equal(nom("2026-12-01", "2026-12-31", "2027-01-08"), "dossier de décembre 2026");
+    assert.equal(nom("2026-11-01", "2026-11-15"), "dossier du 1ᵉʳ au 15 novembre");
+    assert.equal(nom("2026-12-18", "2026-12-18"), "dossier du 18 décembre 2026");
+    assert.equal(nom("2025-12-15", "2026-01-31"), "dossier du 15 décembre 2025 au 31 janvier 2026");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

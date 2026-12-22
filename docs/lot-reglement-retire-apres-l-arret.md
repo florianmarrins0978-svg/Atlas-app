@@ -10,7 +10,7 @@
 | le remettre | **fait** : il ne rentre au dossier en cours que si l'arrêté ne le porte plus | `rentreAuDossierEnCours`, `remettrePaiement` |
 | redonner sa ligne de banque à la bonne facture | **fait** : l'argent attend au compte 471, la bonne facture l'en sort | `refusDuOuiApresLArret`, `ligneDuReglement` |
 | relire un dossier arrêté après ces gestes | **fait** : il se relit tel qu'il a été arrêté | `reponsesALArret` |
-| montrer les annulations sur le PDF du dossier | **pas fait**, votre choix : le fichier pour son logiciel et l'Excel les portent ; le PDF a sa planche depuis le 22 décembre | `docs/lot-planche-annulations-sur-le-pdf.md` |
+| montrer les annulations sur le PDF du dossier | **fait le 22 décembre**, votre choix C | `docs/lot-annulations-sur-le-pdf.md` |
 
 ## Ce qui change pour vous
 
@@ -129,6 +129,6 @@ Les suites navigateur jouées : `tva-au-paiement`, `acces-comptable`, `tva-virem
 
 | | Qui |
 |---|---|
-| le PDF du dossier montre-t-il les annulations ? la planche est faite (22 décembre 2026) : `appli/soignee/annulations-sur-le-pdf.html`, `docs/lot-planche-annulations-sur-le-pdf.md` | **vous** : A, B ou C |
+| ~~le PDF du dossier montre-t-il les annulations ?~~ oui, votre choix C du 22 décembre 2026 : `docs/lot-annulations-sur-le-pdf.md` | tranché |
 | la réserve connue de la TVA aux encaissements (un avoir d'un autre taux émis après un acompte déplace ses parts par taux) touche aussi la TVA d'une annulation | Cause, avec cette réserve (`TODO.md`) |
 | un retrait d'avant ce lot, fait avant l'arrêt puis remis : il entre par le 471, que votre comptable reclasse | rien à faire : elle le voit |

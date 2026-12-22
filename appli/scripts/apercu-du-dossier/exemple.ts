@@ -44,11 +44,12 @@ const { pdf, pageDe } = await composerDossierComptable({
   gardeJusquAu: "2036-11-30",
   lignes,
   ventes: { periode: ventes, avant: [] },
+  annulations: [],
   comptes,
   exigibilite: "encaissements",
   franchise: false,
   enAttente: 0,
-  encaisse: encaisseDuDossier([], lignes),
+  encaisse: encaisseDuDossier([], lignes, []),
 });
 const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, reglements: [], corrections: [], facturesDAcompte: new Map() });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";

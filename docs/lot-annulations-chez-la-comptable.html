@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les règlements annulés, sur les écrans de ta comptable (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-règlements-annulés-sur-les-écrans-de-ta-comptable-22-décembre-2026">Les règlements annulés, sur les écrans de ta comptable (22 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Ok pour À les 2</blockquote>
+<p>A pour les deux écrans, sur la planche <code>appli/soignee/annulations-chez-la-comptable.html</code> : dans le dossier arrêté, « Les annulations » sous les lignes, à lire ; dans le dossier en cours, sous les factures de « Ventes ».</p>
+<h2 id="le-verdict">Le verdict</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>dossier arrêté : « Les annulations » sous les lignes, rien à valider</td>
+<td><strong>fait</strong>, par son espace et par le lien que tu lui envoies</td>
+<td><code>src/app/comptable/[jeton]/Verification.tsx</code></td>
+</tr>
+<tr>
+<td>dossier en cours : sous les factures, « 1 facture, 1 annulation. »</td>
+<td><strong>fait</strong></td>
+<td><code>rangsDuDossierEnCours</code>, <code>situationDeLaRangee</code>, <code>src/lib/acces-comptable.ts</code></td>
+</tr>
+<tr>
+<td>la facture s'ouvre depuis l'annulation</td>
+<td><strong>fait</strong>, par les trois portes</td>
+<td><code>pieceDuDossierAuCabinet</code>, <code>factureAnnuleeParJeton</code></td>
+</tr>
+<tr>
+<td>la recherche sur l'exercice la trouve</td>
+<td><strong>fait</strong>, par son montant, le nom du client ou le numéro de la facture</td>
+<td><code>rangsCherches</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-rangée-dit">Ce que chaque rangée dit</h2>
+<p>Le jour du retrait, le client, ce qui est annulé et son moyen, le dossier qui l'avait rangé, ce que le client doit encore à la fin de CE dossier, et le montant. Ce sont les mots du PDF : une seule règle les écrit.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>Aucune compensation n'existait : les deux écrans se taisaient, simplement. Les classes d'une rangée, écrites en dur dans <code>Verification.tsx</code>, sont devenues communes aux lignes et aux annulations, au lieu d'être recopiées. La règle qui composait le texte du PDF s'est coupée en deux, sans copie.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Le compte ne se lit pas à l'écran</strong>, ni la part d'espèces rendue de ta poche : ces écrans ne donnent le compte d'aucune ligne. Le PDF, l'Excel et le FEC les portent.</li>
+<li><strong>Un dossier de plusieurs mois montre toutes ses annulations sous chaque mois</strong> : un mois sans ligne n'a pas d'onglet, son annulation serait cachée.</li>
+<li><strong>Par le lien, seule la facture annulée s'ouvre</strong> : jamais une autre facture.</li>
+<li><strong>« Tout le dossier, rangé » (.zip) ne porte pas cette facture</strong> : elle est dans le .zip du dossier où elle a été émise.</li>
+<li><strong>« Nouveau depuis votre passage » ne compte pas une annulation</strong> : la phrase compte des pièces ajoutées, une annulation n'en est pas une.</li>
+</ul>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>écrans de la comptable qui listent un dossier</td>
+<td><code>git grep -lE "lignesAVerifier\(|rangsDuDossierEnCours\(" -- "src/app/**/page.tsx" | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>lecteurs de <code>piecesDeLExercice</code></td>
+<td><code>git grep -n "await piecesDeLExercice(" -- src | wc -l</code> : la recherche, sur la page du client</td>
+<td>1</td>
+</tr>
+<tr>
+<td>écrans regardés, sur des images prises pendant la suite puis retirées d'elle</td>
+<td><code>git grep -n "page.goto|verifier(p" -- scripts/test-annulations-chez-la-comptable-e2e.ts</code> : l'en cours et ses ventes, la recherche, l'arrêté par son espace et par le lien ; les images de l'en cours montrent « Ventes », pas ses trois rangées</td>
+<td>4</td>
+</tr>
+<tr>
+<td>lecteurs de <code>rangsDuDossierEnCours</code></td>
+<td><code>git grep -n "rangsDuDossierEnCours(" -- src | grep -v "export function" | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>lecteurs de <code>dossierDuCabinet</code></td>
+<td><code>git grep -n "dossierDuCabinet(" -- src | grep -v "async function" | wc -l</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>lecteurs de <code>clesDesVentes</code></td>
+<td><code>git grep -n "clesDesVentes(" -- src | grep -v "async function" | wc -l</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>points d'entrée du rayon</td>
+<td><code>npm run niveau</code></td>
+<td>81</td>
+</tr>
+</tbody></table></div>
+<p>Le rayon de 81 vient de <code>ecritures-correctives.ts</code> et de <code>dossier-du-comptable.ts</code> : une lecture coupée en deux, sans changer son résultat. Changent de contenu les trois écrans de l'inventaire, et la recherche.</p>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué</th>
+</tr></thead><tbody>
+<tr>
+<td><code>annulationsAuRegistre</code> coupée : <code>dite</code> écrit la rangée, le PDF y ajoute les comptes</td>
+<td><code>git grep -n "nomDuDossierArrete(" -- src</code> : un seul appel</td>
+<td><code>composerLeDossier</code></td>
+<td><code>test-ecritures-correctives.ts</code>, <code>test-dossier-comptable-pdf.ts</code>, <code>test-dossiers-comptables-db.ts</code></td>
+</tr>
+<tr>
+<td><code>dossierDuCabinet</code> rend les annulations</td>
+<td>le lien et l'espace, qui ne passent pas par lui : faits aussi</td>
+<td>l'écran en cours, la pièce ouverte, la recherche, le .zip, les nouveautés</td>
+<td><code>test-acces-comptables-db.ts</code> ; navigateur <code>acces-comptable</code></td>
+</tr>
+<tr>
+<td><code>situationDeLaRangee</code> compte trois sortes</td>
+<td>une rangée de seuls avoirs disait « 0 facture, 1 avoir. » : elle dit « 1 avoir. »</td>
+<td>l'écran en cours</td>
+<td><code>test-acces-comptable.ts</code></td>
+</tr>
+<tr>
+<td>la route de la pièce accepte <code>facture-&lt;numéro&gt;</code></td>
+<td><code>git grep -n "pieceParJeton(" -- src</code> : une seule route</td>
+<td>le lien</td>
+<td>la suite base, sous <code>atlas_app</code> : une autre facture, un autre dossier, un faux jeton n'ouvrent rien ; navigateur <code>verification-comptable</code></td>
+</tr>
+<tr>
+<td>les cases d'une rangée partagées dans <code>Verification.tsx</code></td>
+<td>aucun autre tableau ne les recopiait</td>
+<td>les lignes à vérifier</td>
+<td>navigateur <code>verification-comptable</code>, <code>retour-comptable</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles">Les contrôles</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Suite base neuve, sous <code>atlas_app</code> : <code>test-annulations-chez-la-comptable-db.ts</code></td>
+<td>5 sur 5 ; rouge quand on retire le reste dû figé, rouge quand le lien ouvre n'importe quelle facture</td>
+</tr>
+<tr>
+<td>Suites base voisines (<code>acces-comptables</code>, <code>verification-comptable</code>, <code>retour-comptable</code>, <code>dossiers-comptables</code>, <code>dossier-simule</code>, <code>dossier-deux-mois</code>, <code>dossier-sans-banque</code>, <code>paiements-facture</code>, <code>pour-mon-comptable</code>, <code>attestation-comptable</code>)</td>
+<td>10 sur 10 ; les quatre qui lisent le code repris après la revue, rejouées après elle</td>
+</tr>
+<tr>
+<td>Suites navigateur (<code>annulations-chez-la-comptable</code>, <code>acces-comptable</code>, <code>verification-comptable</code>, <code>retour-comptable</code>, <code>attestation-comptable</code>, <code>dossiers-comptables</code>, <code>pour-mon-comptable</code>)</td>
+<td>7 sur 7, après la revue</td>
+</tr>
+<tr>
+<td>Suites navigateur du PDF du même jour, rejouées sur « Encaissé » (<code>tva-au-paiement</code>, <code>fin-d-exercice</code>)</td>
+<td>2 sur 2</td>
+</tr>
+<tr>
+<td>Un rouge trouvé en chemin</td>
+<td>la suite neuve laissait son entreprise dans la base d'essai, et deux suites lisaient ses dossiers : elle l'efface désormais ; les sept rejouées dans le même ordre, vertes</td>
+</tr>
+<tr>
+<td>Doublons, couches, code mort, pansements, flèches, nom, chartes, boutons, capitale, recherche, tableaux</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code>, <code>npx eslint</code> sur les fichiers touchés</td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td>La batterie entière (niveau 3)</td>
+<td><strong>pas jouée</strong> : elle attend votre accord</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Le skill <code>revue-des-oublis</code>, un agent en lecture seule qui ne voyait pas la conversation. Il a lu aussi « Encaissé ». Sept trouvailles, aucune sur les calculs, chacune relue.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les écrans : <code>git grep -n "piecesDeLExercice(" -- src</code></td>
+<td>1. la recherche de la page du client change aussi, et n'a pas été regardée</td>
+<td>corrigé : regardée, et jouée par la suite navigateur</td>
+</tr>
+<tr>
+<td><code>grep -n "numeroDuRang" src/lib/acces-comptable.ts</code></td>
+<td>2. le numéro de la facture ne trouve pas son annulation</td>
+<td>corrigé : <code>numeroCherche</code> ; essai « 2026-0030 » et « 0030 »</td>
+</tr>
+<tr>
+<td><code>git grep -n "RONDS_SOUS_LE_PANNEAU" -- src</code></td>
+<td>3. entre 1024 et 1280 px, une pièce ouverte, la colonne « Vérification » restait pour l'annulation</td>
+<td>corrigé ; l'essai rougit sans la correction : 16 px au lieu de 0</td>
+</tr>
+<tr>
+<td><code>grep -n "screenshot" scripts/test-annulations-chez-la-comptable-e2e.ts</code></td>
+<td>4. « écrans regardés » sans commande</td>
+<td>corrigé : la ligne dit d'où viennent les images</td>
+</tr>
+<tr>
+<td><code>ls docs/lot-annulations-chez-la-comptable.html</code></td>
+<td>5. une page manque, deux redemandent un choix déjà fait</td>
+<td>corrigé : <code>node scripts/md-en-page.mjs</code> sur les trois</td>
+</tr>
+<tr>
+<td><code>sed -n 1,10p appli/scripts/annulations-chez-la-comptable/figer.mts</code></td>
+<td>6. le script de la planche ne dit pas que les écrans ont changé</td>
+<td>corrigé : son en-tête le dit</td>
+</tr>
+<tr>
+<td><code>grep -n "ajoutees" src/server/repositories/acces-comptables.ts</code></td>
+<td>7. « Nouveau depuis votre passage » tait une annulation</td>
+<td>écarté, la raison est dans « Ce qui a été fait autrement »</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>les suites ; l'effet visible de la 3 ; un numéro au caractère spécial par le lien ; les images</td>
+<td>les suites sont dans « Les contrôles » ; la 3 est mesurée ; <code>adresseDeLaPiece</code> encode désormais, comme <code>RangsDuCabinet.tsx:30</code> ; les images ont été regardées pendant le travail</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 7</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<ul>
+<li><strong>Vous</strong> : votre accord pour la batterie (niveau 3), puis <code>main</code>, avec le PDF du même jour (<code>docs/lot-annulations-sur-le-pdf.md</code>).</li>
+</ul>
+</main>
+</body>
+</html>

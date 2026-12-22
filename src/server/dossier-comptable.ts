@@ -20,7 +20,8 @@ import {
   type ReglementDuDossier,
 } from "@/lib/dossier-du-comptable";
 import { caisseDesAnnulations, correctionsDuDossier, entreParSaLigne, entreeDuReglement, ligneDuReglement, type Correction, type LigneDuReglement } from "@/lib/ecritures-correctives";
-import { correctionsDeLEntreprise } from "./repositories/ecritures-correctives";
+import { annulationsAuRegistre } from "@/lib/annulations-au-registre";
+import { correctionsDeLEntreprise, nomsDesReglements } from "./repositories/ecritures-correctives";
 import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
@@ -355,7 +356,11 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     lignesDesReglements(ctx),
     correctionsDeLEntreprise(ctx),
   ]);
-  const numerosPayes = entrees.flatMap(({ l }) => (l.factureEmise ? [l.factureEmise.numero] : []));
+  // Les règlements retirés après l'arrêt de leur dossier, annulés dans celui-ci.
+  // Leur facture se lit avec celles du dossier, même faite et payée bien avant
+  // lui : le registre dit ce que le client redoit.
+  const corrections = correctionsDuDossier(toutesLesCorrections, fenetre);
+  const numerosPayes = [...entrees.flatMap(({ l }) => (l.factureEmise ? [l.factureEmise.numero] : [])), ...corrections.map((c) => c.facture)];
   const factures = await facturesDuDossier(ctx, fenetre, numerosPayes);
   const x: Contexte = {
     situation: situationDe({ formeJuridique: entreprise?.formeJuridique ?? null }),
@@ -402,8 +407,6 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     return id && versLaBanque.has(id) && c.facture?.paiement ? { ...c, facture: { ...c.facture, paiement: { ...c.facture.paiement, cle: "banque" } } } : c;
   });
 
-  // Les règlements retirés après l'arrêt de leur dossier, annulés dans celui-ci.
-  const corrections = correctionsDuDossier(toutesLesCorrections, fenetre);
   const especesRendues = corrections.filter((c) => c.compte === "caisse");
 
   // La caisse ne passe jamais sous zéro (sa planche « Le FEC, deux cas ») :
@@ -456,7 +459,8 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     gardeJusquAu: garde,
     lignes: pourLePdf,
     ventes,
-    encaisse: encaisseDuDossier(reglements, pourLePdf),
+    annulations: annulationsAuRegistre({ annulations, factures, fenetre, arrets, noms: await nomsDesReglements(ctx, annulations.map((a) => a.reglementId)), compte }),
+    encaisse: encaisseDuDossier(reglements, pourLePdf, annulations),
     comptes,
     exigibilite,
     franchise: x.franchise,

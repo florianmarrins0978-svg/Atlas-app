@@ -19,6 +19,7 @@ import {
   retirerPaiement,
 } from "../src/server/repositories/paiements-facture";
 import { arreterLeDossier, composerLeDossier } from "../src/server/dossier-comptable";
+import { correctionsDeLEntreprise } from "../src/server/repositories/ecritures-correctives";
 import { fautesDeFormat, le, lireFec, solde } from "./_simulation-du-dossier";
 import type { Ctx } from "../src/server/repositories/context";
 
@@ -244,6 +245,11 @@ async function main() {
     // La facture de décembre n'est pas arrêtée : elle ne le reprend plus, il sort du 4191.
     assert.equal(c.acompte_ht, "750.00");
     assert.equal(c.tva, "100.00");
+    // Sa pièce est son devis, et la base le dit sans se fier au numéro : le
+    // registre du PDF ne lui cherche pas de facture (trouvé à la fusion avec le
+    // lot des annulations sur le PDF, qui tombait là).
+    const lue = (await correctionsDeLEntreprise(ctx)).find((x) => x.reglementId === p.id);
+    assert.equal(lue?.surSonDevis, true);
     const r = await composerLeDossier(ctx, { du: "2026-12-01", au: "2026-12-31", maintenant: le("2027-01-02") });
     assert.ok(r.ok, JSON.stringify(r));
     const fec = lireFec(r.dossier.fec);

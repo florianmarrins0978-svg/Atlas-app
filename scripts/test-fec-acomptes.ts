@@ -138,6 +138,7 @@ test("annulé après l'arrêt de son dossier, l'acompte non repris sort du 4191 
     montant: 600000,
     tva: 100000,
     acompteHt: 500000,
+    surSonDevis: true,
     jourDOrigine: "2026-11-05",
     saisieDOrigine: new Date("2026-11-05T10:00:00Z"),
     virementId: null,

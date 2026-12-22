@@ -28,12 +28,14 @@ import {
 } from "@/lib/acces-comptable";
 import { fichiersDuDossierArrete, fichiersDuZip, nomDuZip, type FichierDuZip, type VenteDuZip } from "@/lib/zip-du-dossier";
 import { apresLePassage, nouveautesDuClient, repereDuPassage, type Nouveaute } from "@/lib/passage-du-comptable";
+import type { AnnulationDuDossier } from "@/lib/annulations-au-registre";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
 import { ligneAJustifier, lireLeDossier, paieUnAchatDAilleurs, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lignesVerifiees } from "./lignes-verifiees";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
+import { lireLesAnnulationsDuDossier } from "./annulations-du-dossier";
 import type { Ctx } from "./context";
 
 /**
@@ -513,7 +515,7 @@ async function enCoursEnJours(tx: DbOrTx, maintenant: Date): Promise<{ du: strin
   return { du, au };
 }
 
-export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[]; ventesDAvant: RangDuRegistre[] };
+export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[]; ventesDAvant: RangDuRegistre[]; annulations: AnnulationDuDossier[] };
 
 /**
  * LE DOSSIER EN COURS d'un client, tel que son comptable le regarde (sa
@@ -578,6 +580,7 @@ async function dossierDuCabinet(tx: DbOrTx, entreprise: string, fenetre: Fenetre
     })),
     ventes: registre.periode,
     ventesDAvant: registre.avant,
+    annulations: await lireLesAnnulationsDuDossier(tx, fenetre),
   };
   return { dossier, brutes };
 }
@@ -637,7 +640,7 @@ export async function pieceDuDossierAuCabinet(jeton: string, accesId: string, do
  * vente ne se lit pas de deux façons selon la porte. `null` : la vente est au
  * dossier, son PDF n'a pas été rangé.
  */
-async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: "facture" | "avoir"; numero: string }[]): Promise<VenteDuZip[]> {
+export async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: "facture" | "avoir"; numero: string }[]): Promise<VenteDuZip[]> {
   const numeros = (genre: "facture" | "avoir") => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
   const [lesFactures, lesAvoirs] = await Promise.all([
     numeros("facture").length

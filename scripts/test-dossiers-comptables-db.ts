@@ -24,6 +24,9 @@ import { faireUnAvoir } from "../src/server/repositories/avoirs";
 import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
+import { nomDuDossierArrete } from "../src/lib/annulations-au-registre";
+import { texteDuPapier } from "../src/lib/texte-pdf";
+import { quatreChiffres, serre, texteDuPdf } from "./_simulation-du-dossier";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // POUR MON COMPTABLE, LOT 3 — arrêter le dossier, le ranger, son bilan
@@ -603,7 +606,7 @@ async function main() {
     const chq = await contexte("cheque");
     await exerciceLoinDAujourdhui(chq);
     const aujourdhui = jourIso(new Date());
-    const f = (await factureEmise(chq, "Mme Chèque", "100", new Date())) as { id: string };
+    const f = (await factureEmise(chq, "Mme Chèque", "100", new Date())) as { id: string; numeroCommercial: string };
     assert.equal((await noterPaiement(chq, f.id, { date: aujourdhui, montant: "120.00", moyen: "cheque", numero: "1234567" })).ok, true);
     await arreterHierEtAujourdhui(chq);
     await retirerPaiement(chq, (await premierReglement(chq, f.id)).id);
@@ -613,6 +616,24 @@ async function main() {
     assert.equal(annulation[0]?.[0], "BQ");
     assert.equal(soldeDe(annulation, (r) => r[4]!.startsWith("411")), 120);
     assert.equal(soldeDe(annulation, (r) => r[4] === "5112"), -120, "le chèque reste à encaisser alors qu'il n'est plus noté");
+
+    // Le PDF le dit aussi, et l'aperçu avec lui (son choix C du 22 décembre 2026).
+    const demain = new Date(Date.now() + 86_400_000);
+    const pdfDuSuivant = async () => serre(await texteDuPdf(((await composerLeDossier(chq, { du: null, au: jourIso(demain), maintenant: demain })) as { dossier: DossierCompose }).dossier.pdf));
+    const annulee = (reste: string) =>
+      serre(`${f.numeroCommercial} ${jourNumerique(aujourdhui)} Mme Chèque Solde par chèque n° 1234567, ${nomDuDossierArrete({ du: veilleDe(aujourdhui), au: aujourdhui }, aujourdhui)}`) + serre(`5112 -120,00 € ${reste}`);
+    // L'exposant du papier (« 1er ») n'est pas celui de l'écran (« 1ᵉʳ »).
+    const surLePapier = (t: string) => serre(texteDuPapier(t));
+    const lu = await pdfDuSuivant();
+    // Sa réponse du 22 décembre 2026 : « Encaissé » baisse de ce qui est annulé.
+    assert.equal(quatreChiffres(lu)?.[1], "-120,00€", "« Encaissé » compte encore un règlement que le client n'a pas payé");
+    assert.ok(lu.includes(surLePapier(annulee("120,00 €"))), `le PDF tait l'annulation que son FEC écrit : ${lu.slice(lu.indexOf("Lesannulations"))}`);
+
+    // Remis avant l'arrêt suivant : l'annulation reste dite, sous le même nom, et le client ne doit plus rien.
+    assert.equal((await remettrePaiement(chq, (await premierRetire(chq, f.id)).id)).ok, true);
+    const luRemis = await pdfDuSuivant();
+    assert.equal(quatreChiffres(luRemis)?.[1], "0,00€", "remis, le règlement et son annulation ne se compensent pas");
+    assert.ok(luRemis.includes(surLePapier(annulee("0,00 €"))), "remis, le règlement annulé perd son nom ou son reste dû");
   });
 
   await test("un virement retiré après l'arrêt attend au 471, et en sort pour la facture qu'il paie vraiment", async () => {
