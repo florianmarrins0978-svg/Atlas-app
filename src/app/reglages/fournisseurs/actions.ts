@@ -301,7 +301,8 @@ async function preparerLeFichier(
 async function lireLeFichier(pret: FichierPret, rubrique: RubriqueAchat): Promise<DevisLu | null> {
   if (pret.nature === "tableur") return pret.luDuTableur;
   try {
-    return await lireDevisFournisseur(pret.octets.toString("base64"), pret.mimeRange, rubrique);
+    const lu = await lireDevisFournisseur(pret.octets.toString("base64"), pret.mimeRange, rubrique);
+    return lu.ok ? lu.devis : null;
   } catch (err) {
     journaliser("Lecture d'un devis reçu impossible", err);
     return null;

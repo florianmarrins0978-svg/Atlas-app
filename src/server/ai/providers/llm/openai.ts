@@ -11,7 +11,7 @@ import type {
 import { erreurIA, type ErreurIA } from "../../errors";
 import { getConfigIA } from "../../config";
 import { schemaJsonDeLOutil } from "./schema-outils";
-import { appelerLeFournisseur } from "../appel-fournisseur";
+import { appelerLeFournisseur, DELAI_LECTURE_IMAGE_MS, finDeReponse, lectureDImage, MAX_TOKENS_TEXTE } from "../appel-fournisseur";
 
 // **Pourquoi ce fichier a cessé d'être une ébauche.**
 //
@@ -36,6 +36,8 @@ type ReponseChat = {
       content?: string | null;
       tool_calls?: { id?: string; function?: { name?: string; arguments?: string } }[];
     };
+    /** « length » : la réponse a été coupée par son plafond. */
+    finish_reason?: string;
   }[];
 };
 
@@ -71,7 +73,8 @@ function construireMessagesOpenAI(systeme: string, historique: MessageConversati
 
 async function appeler(
   usage: string,
-  corps: Record<string, unknown>
+  corps: Record<string, unknown>,
+  delaiMs = DELAI_MS
 ): Promise<{ ok: true; donnees: ReponseChat } | { ok: false; erreur: ErreurIA }> {
   const cle = getConfigIA().openaiApiKey;
   if (!cle) {
@@ -85,24 +88,12 @@ async function appeler(
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
       body: JSON.stringify({ model: MODELE, ...corps }),
     },
-    DELAI_MS
+    delaiMs
   );
   return r.ok ? { ok: true, donnees: r.donnees as ReponseChat } : r;
 }
 
 export const fournisseurLLMOpenAI: FournisseurLLM = {
-  /**
-   * Lire une image — un ticket de caisse.
-   *
-   * **Un raccourci vers `lireImages`, comme chez Anthropic.** Les deux
-   * portaient la même requête à un tableau près, et deux copies de la même
-   * règle finissent toujours par diverger (`CLAUDE.md` §3). Le plafond de 512
-   * jetons reste ici : il appartient au ticket, pas à la lecture d'image.
-   */
-  async lireImage(systeme: string, consigne: string, image: ImagePourLecture): Promise<ResultatLLM> {
-    return this.lireImages!(systeme, consigne, [image], { maxTokens: 512 });
-  },
-
   /**
    * Lire une ou plusieurs images.
    *
@@ -118,16 +109,16 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     systeme: string,
     consigne: string,
     images: ImagePourLecture[],
-    options?: OptionsVision
+    options: OptionsVision
   ): Promise<ResultatLLM> {
     if (images.length === 0) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Aucune image à lire.") };
     }
     const resultat = await appeler("lecture d'image", {
-      ...(options?.modele || getConfigIA().visionModele
-        ? { model: options?.modele ?? getConfigIA().visionModele }
+      ...(options.modele || getConfigIA().visionModele
+        ? { model: options.modele ?? getConfigIA().visionModele }
         : {}),
-      max_tokens: options?.maxTokens ?? 1024,
+      max_tokens: options.maxTokens,
       temperature: 0,
       messages: [
         { role: "system", content: systeme },
@@ -144,13 +135,14 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
           ],
         },
       ],
-    });
+    }, DELAI_LECTURE_IMAGE_MS);
     if (!resultat.ok) return { succes: false, erreur: resultat.erreur };
-    const texte = resultat.donnees.choices?.[0]?.message?.content?.trim();
+    const choix = resultat.donnees.choices?.[0];
+    const texte = choix?.message?.content?.trim();
     if (!texte) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Le fournisseur n'a rien renvoyé de lisible.") };
     }
-    return { succes: true, texte };
+    return lectureDImage("OpenAI", texte, choix?.finish_reason === "length", options.maxTokens);
   },
 
   nom: "openai",
@@ -161,7 +153,7 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     }
 
     const resultat = await appeler("texte", {
-      max_tokens: 1024,
+      max_tokens: MAX_TOKENS_TEXTE,
       // Le contexte est un TOUR À PART — voir le fournisseur Anthropic pour le
       // détail : ni dans `system` (autorité d'une règle), ni collé à la dictée
       // (le repli littéral la lirait de travers).
@@ -179,11 +171,12 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     });
     if (!resultat.ok) return { succes: false, erreur: resultat.erreur };
 
-    const texte = resultat.donnees.choices?.[0]?.message?.content?.trim();
+    const choix = resultat.donnees.choices?.[0];
+    const texte = choix?.message?.content?.trim();
     if (!texte) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Réponse du fournisseur vide.") };
     }
-    return { succes: true, texte };
+    return { succes: true, texte, fin: finDeReponse("OpenAI", "texte", choix?.finish_reason === "length", MAX_TOKENS_TEXTE) };
   },
 
   async genererAvecOutils(
@@ -194,7 +187,7 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     const resultat = await appeler("outils", {
       // Le même budget qu'une rédaction : à 1024, une réponse qui résume
       // trois recherches s'arrêtait au milieu d'une phrase.
-      max_tokens: 4096,
+      max_tokens: MAX_TOKENS_TEXTE,
       messages: construireMessagesOpenAI(systeme, historique),
       tools: outils.map((o) => ({
         type: "function",
@@ -203,7 +196,9 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     });
     if (!resultat.ok) return { succes: false, erreur: resultat.erreur };
 
-    const message = resultat.donnees.choices?.[0]?.message;
+    const choix = resultat.donnees.choices?.[0];
+    const fin = finDeReponse("OpenAI", "outils", choix?.finish_reason === "length", MAX_TOKENS_TEXTE);
+    const message = choix?.message;
     const appelsRecus = (message?.tool_calls ?? []).flatMap((a) =>
       a.function?.name ? [{ id: a.id, nom: a.function.name, texte: a.function.arguments }] : []
     );
@@ -229,6 +224,6 @@ export const fournisseurLLMOpenAI: FournisseurLLM = {
     if (!texte) {
       return { succes: false, erreur: erreurIA("reponse_invalide", "Réponse du fournisseur vide.") };
     }
-    return { succes: true, type: "texte", texte };
+    return { succes: true, type: "texte", texte, fin };
   },
 };

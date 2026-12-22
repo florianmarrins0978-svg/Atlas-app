@@ -10,8 +10,8 @@ import { lireReponseAttestation, type AttestationLue } from "@/lib/attestation-l
  * elle ne peut rien dire (pas de fournisseur, réponse illisible), elle rend
  * `null` : se taire vaut mieux qu'accuser un vrai papier.
  *
- * **L'appel au fournisseur n'est pas éprouvé dans cet environnement** : il n'y
- * a aucune clé ici. La lecture du texte rendu l'est (`test-attestation-lue.ts`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic. La lecture du texte rendu : `test-attestation-lue.ts`.
  */
 
 const SYSTEME = `Tu lis un document déposé par un artisan paysagiste comme attestation d'assurance décennale.

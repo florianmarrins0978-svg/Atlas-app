@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le ticket de caisse se lit jusqu'au bout (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-ticket-de-caisse-se-lit-jusquau-bout-22-décembre-2026">Le ticket de caisse se lit jusqu'au bout (22 décembre 2026)</h1>
+<h2 id="le-verdict">Le verdict</h2>
+<p><strong>La photo était bonne. C'est Cause qui coupait la réponse de l'IA avant la fin, et perdait tout, le total compris.</strong> Corrigé et éprouvé ; pas encore en ligne : la batterie attend ton go.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>Ton ticket de gazole</td>
+<td>lu en entier, trois fois sur trois, par la vraie IA d'OpenAI : 10,00 €, TVA 1,67 €, 21/12/2026, carburant, garage reconnu</td>
+<td>ta photo rejouée le 22 décembre avec le code du lot ; avec celui de <code>main</code>, la phrase de ta capture</td>
+</tr>
+<tr>
+<td>La cause</td>
+<td>trouvée, corrigée à la racine</td>
+<td><code>src/server/ai/providers/llm/interface.ts</code> (<code>OptionsVision</code>) : chaque lecture dit la place de sa réponse. Elle avait 512 jetons, ton ticket en demande 561</td>
+</tr>
+<tr>
+<td><strong>Chez Anthropic, l'IA qui lit tes tickets en ligne</strong></td>
+<td><strong>pas vérifié</strong> : aucune clé ici. Même plafond de 512, même correction, éprouvée contre un faux serveur qui coupe comme le vrai</td>
+<td><code>src/server/env.ts</code> (les deux clés posées : Anthropic) ; <code>scripts/test-appel-fournisseurs-ia.ts</code></td>
+</tr>
+<tr>
+<td>Un ticket très long</td>
+<td>garde son total ; la feuille dit que ses lignes n'ont pas pu être recopiées</td>
+<td><code>src/server/ai/services/lire-ticket.ts</code> (<code>objetDuTicket</code>) ; rejoué chez OpenAI avec 180 lignes</td>
+</tr>
+<tr>
+<td>Une facture fournisseur de plus d'une soixantaine de lignes</td>
+<td>même défaut, corrigé : 90 lignes lues sur 90, total juste</td>
+<td><code>src/server/ai/services/lire-devis-fournisseur.ts</code> (<code>PLACE_DU_DEVIS</code>)</td>
+</tr>
+<tr>
+<td>Un document montré à l'assistant, une longue dictée par OpenAI</td>
+<td>même défaut, corrigé</td>
+<td><code>src/server/ai/services/regarder-photo.ts</code> ; <code>src/server/ai/providers/appel-fournisseur.ts</code> (<code>MAX_TOKENS_TEXTE</code>)</td>
+</tr>
+<tr>
+<td>Croquis, végétal, allure du devis, calendrier d'école, pièce importée</td>
+<td>une lecture coupée se dit coupée, au lieu d'accuser la photo</td>
+<td><code>src/server/ai/providers/appel-fournisseur.ts</code> (<code>lectureDImage</code>) ; les onze lecteurs suivis par la même suite</td>
+</tr>
+<tr>
+<td>« Reprenez la photo, bien à plat » sur le devis du plan d'arrosage</td>
+<td>ne se dit plus que si la photo est en cause</td>
+<td><code>src/server/ai/services/lire-devis-fournisseur.ts</code> (<code>LectureDuDevis</code>)</td>
+</tr>
+<tr>
+<td>Sur <code>app.cause.fr</code></td>
+<td><strong>pas vérifié</strong> : pas encore en ligne</td>
+<td>ton prochain scan</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-demande">La demande</h2>
+<blockquote>Pourquoi les ticket ne fonctionne toujours pas ?</blockquote>
+<p>Avec deux images : la feuille d'achat de Ma TVA, qui dit « La lecture n'a rien rendu d'exploitable. Gardez le papier, la photo ne le remplace pas. », et la photo du ticket, un plein de gazole de 10,00 €.</p>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<p>L'IA écrit sa réponse dans une place qu'on lui donne. Pour une photo, cette place était fixée une fois pour toutes, du temps où un ticket rendait cinq informations. Depuis octobre, pour ta comptable, Cause demande de recopier chaque ligne imprimée. La réponse s'arrêtait au milieu d'une ligne, devenait illisible, et l'écran s'en prenait à la photo.</p>
+<p>Le 21 octobre, ton croquis d'arrosage était tombé pour la même raison. Il avait été corrigé seul ; la place fixée pour tout le monde était restée.</p>
+<p><strong>Le bilan du 16 décembre s'était arrêté trop tôt.</strong> Il avait trouvé une cause, vraie (la photo refusée à l'enregistrement), sans voir que la lecture elle-même tombait avant. Il est complété (<code>docs/bilan-production-scaleway.md</code>).</p>
+<h2 id="les-inventaires">Les inventaires</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>lectures d'image de l'application</td>
+<td><code>git grep -n "\.lireImages(" -- src</code></td>
+<td>11 : ticket, document montré à l'assistant, devis fournisseur, croquis, calendrier d'école, véhicule, facture hors de Cause, attestation, allure, végétal, pièce importée</td>
+</tr>
+<tr>
+<td>celles qui passaient par le raccourci à 512</td>
+<td><code>git grep -n "\.lireImage(" origin/main -- src</code></td>
+<td>2 : le ticket, le document montré à l'assistant</td>
+</tr>
+<tr>
+<td>ce qui nomme encore le raccourci</td>
+<td><code>git grep -n "lireImage\b" -- src scripts</code></td>
+<td>3 : la phrase de <code>llm/interface.ts</code> qui dit pourquoi il n'existe plus, et deux lignes de <code>test-assistant-voix-et-photo.ts</code> qui refusent ce mot à l'écran</td>
+</tr>
+<tr>
+<td>appels qui donnent un plafond au fournisseur</td>
+<td><code>git grep -nE "^\s+max_tokens:" -- src</code></td>
+<td>6 : texte, conversation et image, chez les deux</td>
+</tr>
+<tr>
+<td>fins de réponse lues</td>
+<td><code>git grep -nE "(finDeReponse|lectureDImage)\(" -- src/server/ai/providers/llm</code></td>
+<td>6 : une par appel</td>
+</tr>
+<tr>
+<td>écrans et actions qui lisent un ticket, un devis fournisseur ou un document montré</td>
+<td><code>git grep -nE "(rangerTicketAction|lireDevisFournisseur|regarderPhoto)\(" -- src/app</code></td>
+<td>6 lignes, dont la déclaration de l'action : le ticket depuis Ma TVA et depuis le relevé (<code>CarteARegarder.tsx</code>), le devis depuis le plan d'arrosage et la fiche d'un fournisseur, le document depuis l'assistant</td>
+</tr>
+<tr>
+<td>phrases « rien d'exploitable »</td>
+<td><code>git grep -nE "raison: .*rien rendu" -- src</code></td>
+<td>9 : ticket, allure, croquis, végétal, et la discussion du plan, qui est du texte ; dites seulement devant une réponse entière et illisible</td>
+</tr>
+<tr>
+<td>points d'entrée atteints</td>
+<td><code>npm run niveau</code></td>
+<td>178 : niveau 3, toute l'application passe par le compteur de l'IA</td>
+</tr>
+<tr>
+<td>écrans regardés</td>
+<td><code>npm run voir -- /paysage/arrosage</code> (puis <code>/reglages/fournisseurs</code>, <code>/termines/comptable</code>) ; Ma TVA et l'assistant joués au doigt avec ta photo et la vraie IA d'OpenAI</td>
+<td>5 : dans Ma TVA, « Scanner un ticket », « Photo ou fichier », et la feuille s'ouvre en 5 secondes avec le garage, la date, carburant, 10,00, 20 %, 1,67 ; un ticket inventé de 180 lignes garde son total et dit ses lignes manquantes ; l'assistant dit « Photo lue ». Le végétal, l'école, le véhicule et l'import : par leurs suites navigateur, sans vraie IA</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-lecture-demande">Ce que chaque lecture demande</h2>
+<p>Mesuré chez OpenAI le 22 décembre 2026, en laissant l'IA finir sa réponse :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Lecture</th>
+<th>Besoin mesuré</th>
+<th>Avant</th>
+<th>Maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td>ticket</td>
+<td>561 jetons pour 20 lignes, environ 27 par ligne</td>
+<td>512</td>
+<td>2 400</td>
+</tr>
+<tr>
+<td>devis ou facture fournisseur</td>
+<td>environ 69 par ligne</td>
+<td>4 096</td>
+<td>8 192</td>
+</tr>
+<tr>
+<td>document montré à l'assistant</td>
+<td>le document recopié</td>
+<td>512</td>
+<td>4 096</td>
+</tr>
+<tr>
+<td>pièce importée, champs longs</td>
+<td>200</td>
+<td>400</td>
+<td>1 024</td>
+</tr>
+<tr>
+<td>calendrier d'école de 86 jours</td>
+<td>780</td>
+<td>3 000</td>
+<td>inchangé</td>
+</tr>
+<tr>
+<td>allure, véhicule, attestation, facture hors de Cause</td>
+<td>164, 98, 33, 22</td>
+<td>1 024, 512, 256, 512</td>
+<td>inchangé</td>
+</tr>
+<tr>
+<td>croquis, végétal</td>
+<td>pas mesuré</td>
+<td>4 096, 1 500</td>
+<td>inchangé</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>lireImage</code> supprimé, <code>maxTokens</code> obligatoire</td>
+<td><code>git grep -n "\.lireImage(" origin/main -- src</code> : 2, passés à <code>lireImages</code> avec leur place</td>
+<td><code>git grep -n "\.lireImages(" -- src</code> : 11 ; le compilateur refuse celle qui ne dit pas sa place</td>
+<td><code>npx tsc --noEmit</code> : 0</td>
+</tr>
+<tr>
+<td>Une lecture d'image coupée devient un échec (<code>lectureDImage</code>)</td>
+<td><code>git grep -nE "^\s+max_tokens:" -- src</code> : 6 appels, 6 fins lues</td>
+<td><code>git grep -n "\.lireImages(" -- src</code> : les 11 lecteurs, et <code>git grep -n "coutDuTexte(" -- src</code> : le compteur</td>
+<td><code>npx tsx scripts/test-appel-fournisseurs-ia.ts</code> (la coupure suivie chez les onze, chez les deux fournisseurs) ; <code>npx tsx scripts/test-credits-ia-db.ts</code></td>
+</tr>
+<tr>
+<td>Le ticket : sa place, son total gardé</td>
+<td><code>git grep -nE "raison: .*rien rendu" -- src</code> : 9</td>
+<td><code>git grep -n "rangerTicketAction(" -- src/app</code> : Ma TVA et le relevé</td>
+<td><code>npx tsx scripts/test-lecture-ticket.ts</code> ; <code>npm run test:e2e -- --seulement "coins-du-ticket,scan-automatique,achat-hors-periode,tva-non-recuperable,sans-banque-la-suite"</code></td>
+</tr>
+<tr>
+<td>La feuille d'une facture autoliquidée dit aussi ce qui n'a pas été lu (<code>FeuilleAchat.tsx</code>)</td>
+<td><code>git grep -n "depart.lecture" -- src</code> : la seule feuille qui montre cette phrase</td>
+<td><code>git grep -ln "FeuilleAchat" -- src/app</code> : Ma TVA, le relevé</td>
+<td><code>npm run test:e2e -- --seulement "autoliquidation"</code> ; la phrase ajoutée, dans ce cas précis : pas vérifiée à l'écran</td>
+</tr>
+<tr>
+<td><code>lireDevisFournisseur</code> rend sa raison au lieu de <code>null</code></td>
+<td><code>git grep -n "Reprenez la photo" -- src</code> : 1, devant une réponse illisible</td>
+<td><code>git grep -n "lireDevisFournisseur(" -- src/app</code> : 2, le plan d'arrosage (il la montre) et la fiche d'un fournisseur (inchangée)</td>
+<td><code>npx tsx scripts/test-appel-fournisseurs-ia.ts</code> ; <code>npm run test:e2e -- --seulement "fournisseurs-devis,arrosage"</code></td>
+</tr>
+<tr>
+<td>L'assistant : document lu en partie, réponse coupée, chacun le dit</td>
+<td><code>git grep -nE "fin === .tronque." -- src</code> : la dictée et l'assistant</td>
+<td><code>git grep -n "genererAvecOutils(" -- src/server/ai/services</code> : 1, <code>assistant-service.ts</code></td>
+<td><code>npx tsx scripts/test-assistant-se-corrige.ts</code> ; <code>npx tsx scripts/test-assistant-voix-et-photo.ts</code> ; <code>npm run test:e2e -- --seulement "assistant,ia-0"</code></td>
+</tr>
+<tr>
+<td>Le délai d'une image, 55 secondes ; 30 avant chez OpenAI, 45 chez Anthropic</td>
+<td><code>git grep -n "30_000" -- src/server/ai/providers</code> : texte, conversation et dictée gardent 30</td>
+<td><code>git grep -n "DELAI_LECTURE_IMAGE_MS" -- src</code> : les deux fournisseurs, donc les 11 lectures</td>
+<td><code>npx tsx scripts/test-appel-fournisseurs-ia.ts</code> (« une attente coupée par notre délai ») ; les écrans du végétal, de l'école, du véhicule, de l'import et de l'allure par <code>npm run test:e2e -- --seulement "diagnostic,ecole,vehicule,import,allure-de-mes-devis"</code>, sans vraie IA</td>
+</tr>
+</tbody></table></div>
+<p>Les suites base qui touchent l'IA, la TVA, les fournisseurs, l'assistant, l'import et l'arrosage : 83 jouées, 83 vertes. L'une, <code>test-petits-defauts-db</code>, ne se joue que sur la base d'essai elle-même : la copie lui refuse un droit, sur <code>main</code> aussi. Les suites navigateur : 22 sur 22, puis 26 sur 26 avec le code final (les onze de la première série les plus proches du ticket, de l'assistant et des fournisseurs comprises). Cinq sabotages dans une copie, cinq rouges au bon endroit : le plafond remis à 512, la coupure rendue réussie, le compteur qui l'oublie, l'assistant qui se tait, la mention d'autoliquidation perdue.</p>
+<h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
+<p>Le raccourci <code>lireImage</code> des deux fournisseurs et celui du compteur, la place par défaut de 1 024, la copie du plafond du texte chez Anthropic, la garde du croquis coupé, qui n'avait jamais pu jouer, le <code>null</code> muet de la lecture d'un devis, et onze commentaires qui disaient ces lectures impossibles à essayer ici.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<ul>
+<li><strong>Relever la place à 4 096 et s'arrêter là</strong>, la correction du croquis en octobre : refusé. Le ticket suivant, plus long, serait retombé pareil.</li>
+<li><strong>Demander à chaque lecteur s'il a été coupé</strong> : fait d'abord, retiré après la revue. Sept lecteurs sur onze ne le demandaient pas. Une lecture coupée est maintenant un échec, et plus personne n'a à y penser.</li>
+<li><strong>La place du ticket s'arrête à 2 400</strong> : au-delà, la réponse risque de dépasser le temps d'attente, et un ticket trop lent perd tout quand un ticket coupé garde son total.</li>
+<li><strong>Demander à l'IA d'écrire plus serré</strong> : essayé, retiré. Elle sautait l'en-tête du ticket, 12 lignes rendues au lieu de 21.</li>
+<li><strong>Ton ticket n'est pas dans le dépôt</strong>, qui est public : les suites emploient un garage inventé, avec les mêmes lignes.</li>
+</ul>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<p>Jouée une fois (le skill <code>revue-des-oublis</code>), sur le lot entier avant son commit. Quinze trouvailles, toutes relues dans le code : quatorze corrigées, une écartée en partie.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>ce que sa demande voulait : sa phrase et ses deux images, contre <code>lire-ticket.ts</code>, <code>openai.ts</code>, <code>anthropic.ts</code>, <code>env.ts</code></td>
+<td>1. ses tickets passent par Anthropic, que rien n'a joué ; le lot l'écrivait avec un « si »</td>
+<td>vrai, lu dans <code>src/server/env.ts:423</code> (Anthropic quand sa clé est là et que <code>LLM_PROVIDER</code> manque) et par <code>grep -c LLM_PROVIDER docs/scaleway-a-transmettre.md</code> (0). Écrit comme un fait ici, dans <code>ARCHITECTURE.md</code> et <code>TODO.md</code> ; place du ticket ramenée de 3 000 à 2 400, pour tenir dans le délai d'une IA plus lente</td>
+</tr>
+<tr>
+<td>le même défaut ailleurs : <code>git grep -n "\.lireImages(" -- src</code>, les 11 lectures ouvertes une à une ; <code>git grep -n "rien rendu d.exploitable" -- src</code></td>
+<td>2, 3, 4. végétal, calendrier et pièce importée ne regardent pas la coupure ; 7. le ticket non plus, et une réponse mal écrite se dit « trop longue »</td>
+<td>vrai pour les quatre, lu dans <code>src/server/diagnostic/observation.ts</code>, <code>lire-calendrier-ecole.ts</code>, <code>src/server/import/lire-piece.ts</code> et <code>lire-ticket.ts</code>. Repris à la racine : une lecture coupée est un échec (<code>lectureDImage</code>), suivi chez les onze ; <code>objetDuTicket</code> garde le total dans les deux cas, sans dire le ticket trop long</td>
+</tr>
+<tr>
+<td>la même coupure dans la conversation : <code>git grep -n "genererTexte(\|genererAvecOutils(" -- src</code></td>
+<td>5. l'assistant coupé s'affiche comme entier</td>
+<td>vrai, lu dans <code>src/server/ai/providers/llm/anthropic.ts</code> (la fin lue, puis jetée) : elle est rendue, et l'assistant le dit</td>
+</tr>
+<tr>
+<td>les écrans qui affichent la raison (<code>FeuilleAchat.tsx</code>, <code>FournisseursPartenaires.tsx</code>, <code>DepuisUnDevis.tsx</code>)</td>
+<td>6. une facture autoliquidée perd ses lignes sans le dire, et la mention qu'elles portaient</td>
+<td>vrai, lu dans <code>src/app/termines/tva/FeuilleAchat.tsx:508</code> : la phrase s'affiche aussi dans ce cas, et la mention se cherche dans les lignes coupées</td>
+</tr>
+<tr>
+<td>les mêmes écrans : <code>sed -n 301,310p src/app/reglages/fournisseurs/actions.ts</code></td>
+<td>8. la fiche d'un fournisseur ne dit pas pourquoi le devis n'a pas été lu</td>
+<td>écarté, lu dans <code>src/app/reglages/fournisseurs/FournisseursPartenaires.tsx:1164</code> et <code>:1633</code> : « Cause n'a pas pu en lire les prix : tapez-les » n'accuse pas la photo et donne le bon geste, le devis est gardé. Y ajouter la raison changerait deux écrans choisis par toi</td>
+</tr>
+<tr>
+<td>les appelants : <code>git grep -n "rangerTicketAction" -- src</code></td>
+<td>9. le relevé lit aussi des tickets</td>
+<td>vrai, lu dans <code>src/app/termines/comptable/CarteARegarder.tsx:157</code> : ajouté, l'écran ouvert, sa suite <code>sans-banque-la-suite</code> jouée</td>
+</tr>
+<tr>
+<td>une liste sans sa commande : les 8 inventaires de <code>docs/lot-ticket-coupe.md</code> rejoués</td>
+<td>10. une commande rendait 0 au lieu de 6</td>
+<td>vrai, <code>git grep -nE "^\S+\s+max_tokens:" -- src</code> rend 0 ; remplacée par <code>git grep -nE "^\s+max_tokens:" -- src</code> (6), et chaque commande rejouée</td>
+</tr>
+<tr>
+<td>un écran touché non regardé : <code>npm run niveau</code>, <code>grep -n "npm run voir" docs/lot-ticket-coupe.md</code></td>
+<td>11, 12. aucun écran dit regardé, des résultats « en cours », des écrans non joués</td>
+<td>vrai, <code>grep -n "en cours" docs/lot-ticket-coupe.md</code> les rendait : cinq écrans ouverts, 26 suites navigateur jouées, chiffres écrits</td>
+</tr>
+<tr>
+<td>la mémoire du dépôt : <code>node scripts/verifier-memoire.mjs</code>, <code>git grep -n "aucune clé"</code>, les <code>.md</code> du lot</td>
+<td>13, 14. un renvoi aux « 512 d'un ticket » périmé, et des phrases qui disent encore « aucune clé ici » ; 15. les pages des documents manquaient</td>
+<td>vrai, <code>git grep -n "512 d'un ticket" -- src</code> et <code>git grep -n "aucune clé" -- src PROJECT_STATE.md</code> les rendaient : corrigés, <code>CLAUDE.md</code> §1 ter compris ; pages refaites</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le fournisseur réellement servi, le temps d'Anthropic, une réponse mal formée, les mesures du croquis et du végétal</td>
+<td>la réponse mal formée a maintenant son cas dans <code>scripts/test-lecture-ticket.ts</code>. Le reste n'est pas vérifiable ici : il y faut une clé Anthropic ou un vrai croquis ; le fournisseur est déduit de <code>docs/scaleway-a-transmettre.md:98</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<ul>
+<li>trouvé par la revue : 15</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<p>Ta question vient d'un oubli plus ancien : le 16 décembre, « le ticket de gasoil : la cause trouvée » n'en avait trouvé qu'une sur deux. Ce bilan-là n'a pas de ligne de mesure à corriger ; il est complété.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>La batterie (niveau 3), puis <code>main</code></td>
+<td>toi : ton go</td>
+</tr>
+<tr>
+<td>Rescanner ce ticket sur <code>app.cause.fr</code>, une fois en ligne : c'est ce qui dira pour Anthropic</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Une facture fournisseur d'une cinquantaine de lignes lue par Anthropic peut dépasser les 55 secondes ; l'écran dit alors qu'il n'a pas répondu à temps</td>
+<td>à mesurer avec une vraie clé</td>
+</tr>
+<tr>
+<td>Vu en mesurant, sans rapport avec la coupure : sur deux documents inventés, de basse qualité, OpenAI a lu 5 880 € au lieu de 5 580 € (une facture scannée) et pris deux jours d'école isolés pour une semaine</td>
+<td>à étudier à part ; l'import et le calendrier montrent ce qui a été lu avant de l'enregistrer</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

@@ -288,7 +288,7 @@ async function main() {
     _reinitialiserFabriqueLLM({
       nom: "compteur de lectures",
       genererTexte: async () => ({ succes: true, texte: "" }),
-      lireImage: async () => {
+      lireImages: async () => {
         lectures++;
         return { succes: true, texte: "{}" };
       },

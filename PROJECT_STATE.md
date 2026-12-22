@@ -4494,9 +4494,9 @@ l'application. Ce qui est **fait** :
   clés du patron ; **la vision a dû être ajoutée à la couche IA**, qui ne
   manipulait que du texte. Ce qu'elle rend est une proposition : c'est ce qu'il
   confirme qui compte. Un crédit de TVA s'affiche en négatif, signe et phrase.
-  **NON VÉRIFIÉ ICI : la lecture d'un vrai ticket** — pas de clé sur le poste de
-  l'agent. **Chez lui, elle est posée et l'IA tourne** (`CLAUDE.md` §1 ter) :
-  c'est un moyen de mesure qui manque ici, pas une fonctionnalité.
+  La lecture de son ticket de gazole est vérifiée chez OpenAI depuis le
+  22 décembre 2026 (§757) ; **chez Anthropic, qui lit ses tickets en
+  production, NON VÉRIFIÉ ICI**.
   `ARCHITECTURE.md` §84.
 - **Un ticket daté d'un autre mois ne disparaît plus** (13 août) : le patron
   ajoute un ticket du 24 juillet depuis l'écran d'août ; il était enregistré —

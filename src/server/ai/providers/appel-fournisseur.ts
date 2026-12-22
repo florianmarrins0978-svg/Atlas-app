@@ -1,5 +1,6 @@
 import { erreurIA, type ErreurIA } from "../errors";
 import { logger } from "../../logger";
+import type { FinDeReponse, ResultatLLM } from "./llm/interface";
 
 /**
  * L'APPEL À UN FOURNISSEUR D'IA, et ce que veut dire chacune de ses issues.
@@ -32,6 +33,46 @@ import { logger } from "../../logger";
  * coupée en route ou une cause inconnue, se range du côté qui se paie.
  */
 export type Fournisseur = "Anthropic" | "OpenAI";
+
+/**
+ * Le plafond d'un texte rédigé, extraction de dictée comprise.
+ *
+ * **1 024 était trop court, et le défaut était muet.** La sortie grandit avec
+ * le nombre de prestations dictées ; une dictée de chantier complet la dépasse,
+ * et le JSON était coupé en plein milieu. Relevé chez Anthropic seulement, il
+ * était resté à 1 024 chez OpenAI : les deux le lisent désormais ici.
+ *
+ * Une dictée plus longue le dépassera aussi : ce qui répare, c'est que la
+ * coupure se dise (`finDeReponse`).
+ */
+export const MAX_TOKENS_TEXTE = 4096;
+
+/**
+ * Le temps laissé à une lecture d'image. Plus long que pour du texte : une
+ * photo pèse, le patron est souvent sur le réseau du bord de route, et le
+ * modèle recopie. Mesuré chez OpenAI le 22 décembre 2026 : un ticket de 60
+ * lignes prend 15 s, une facture fournisseur de 90 lignes 31 s, et son délai
+ * était à 30 s.
+ */
+export const DELAI_LECTURE_IMAGE_MS = 55_000;
+
+/**
+ * Entière, ou coupée par le plafond qu'on lui a donné. **Une coupure se
+ * journalise ici, pour les deux fournisseurs** : c'est elle qui a fait dire
+ * « La lecture n'a rien rendu d'exploitable. » devant un croquis (21 octobre
+ * 2026), puis devant un ticket de gazole (22 décembre), sans que rien nulle
+ * part ne nomme le plafond.
+ */
+export function finDeReponse(fournisseur: Fournisseur, usage: string, coupee: boolean, plafond: number): FinDeReponse {
+  if (coupee) logger.warn("ia_reponse_coupee", { fournisseur, usage, plafond });
+  return coupee ? "tronque" : "complet";
+}
+
+/** Ce qu'une lecture d'image a rendu : entière, ou un échec qui dit la coupure et garde le début. */
+export function lectureDImage(fournisseur: Fournisseur, texte: string, coupee: boolean, plafond: number): ResultatLLM {
+  if (finDeReponse(fournisseur, "lecture d'image", coupee, plafond) === "complet") return { succes: true, texte };
+  return { succes: false, debut: texte, erreur: erreurIA("reponse_coupee", "La lecture a été coupée avant la fin : le document est trop long.") };
+}
 
 export type IssueDeLAppel = { ok: true; donnees: unknown } | { ok: false; erreur: ErreurIA };
 

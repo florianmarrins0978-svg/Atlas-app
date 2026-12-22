@@ -51,10 +51,8 @@ import { enCapitale } from "@/lib/capitale";
  * clé ni réseau (`scripts/test-lecture-allure-devis.ts`), là où vivent les
  * pièges : une couleur mal écrite, une police inventée, un acompte à 300 %.
  *
- * **L'appel au fournisseur de vision, lui, n'est PAS éprouvé ici** : aucune clé
- * dans cet environnement. Il se prouve sur le banc du patron, avec un vrai
- * devis — comme la dictée. Tant que ce n'est pas fait, ça reste « non vérifié »
- * (`AGENTS.md`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic.
  */
 
 /** Ce que la lecture rend : chaque champ peut être `null` — non trouvé se dit. */
@@ -351,9 +349,8 @@ export function lireReponseAllure(texte: string): ResultatAllure {
  * réglage à la main, qui reste dessous. Un fournisseur peut ne pas porter
  * `lireImages` : c'est un état prévu, pas une panne.
  *
- * **1 024 jetons, et non les 512 d'un ticket** : la réponse porte désormais le
- * logo et le fond en plus des couleurs et des mentions, et un plafond trop bas
- * la couperait au milieu du JSON, qui ne se relirait plus (`OptionsVision`).
+ * **1 024 jetons** : la réponse porte le logo et le fond en plus des couleurs
+ * et des mentions. Elle en a pris 164, mesurée le 22 décembre 2026.
  */
 export async function lireAllureDevis(base64: string, mimeType: string): Promise<ResultatAllure> {
   const fournisseur = getFournisseurLLM();

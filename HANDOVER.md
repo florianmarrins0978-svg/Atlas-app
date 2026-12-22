@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## UNE LECTURE D'IMAGE DIT LA PLACE DE SA RÉPONSE (22 décembre 2026)
+
+`ARCHITECTURE.md` §757, aucune migration, document de retour `docs/lot-ticket-coupe.md`. Avant d'y toucher :
+
+- **ajouter un champ à une lecture, c'est rallonger sa réponse** : relire son `maxTokens` dans le même geste. Le ticket est tombé le jour où il a recopié ses lignes, le croquis le jour où ses zones ont grandi, chaque fois sans que personne touche au plafond ;
+- **la consigne du ticket (`SYSTEME`, `lire-ticket.ts`) ne se retouche pas sans la rejouer sur un vrai ticket** : une phrase de plus sur la mise en page a fait sauter l'en-tête au modèle (12 lignes rendues au lieu de 21). `api.openai.com` répond depuis une session distante : `LLM_PROVIDER=openai OPENAI_API_KEY=sk-proxy-injected NODE_USE_ENV_PROXY=1` ;
+- **une lecture d'image coupée arrive en échec, `debut` compris** (`lectureDImage`) : ne pas la refaire réussir avec une marque à regarder, sept lecteurs sur onze l'oubliaient ;
+- **un faux fournisseur coupe au `max_tokens` reçu** (`modeleQuiEcrit`, `test-appel-fournisseurs-ia.ts`) : une réponse factice toujours entière ne prouve rien d'un plafond.
+
 ## UNE CONNEXION À LA BASE SERT UNE REQUÊTE À LA FOIS (21 décembre 2026)
 
 `ARCHITECTURE.md` §755, aucune migration, document de retour `docs/lot-une-requete-a-la-fois.md`. Avant d'y toucher :

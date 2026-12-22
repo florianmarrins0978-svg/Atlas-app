@@ -6516,7 +6516,7 @@ manipulait que du texte** — `genererTexte(systeme, message)`, aucun passage
 d'image. La vision existe chez les deux fournisseurs ; notre code ne la leur
 demandait pas.
 
-`lireImage` est **optionnelle**, comme `genererAvecOutils` avant elle : un
+`lireImages` est **optionnelle**, comme `genererAvecOutils` avant elle : un
 fournisseur qui ne la porte pas reste valide, et l'écran retombe sur la saisie à
 la main — un parcours entier, pas une panne. Les deux implémentations diffèrent
 sur un détail que l'interface commune existe pour cacher : Anthropic veut les
@@ -11959,11 +11959,10 @@ configuration existante : rien ne change pour une installation en place.
 refusé, et le diagnostic aurait rendu des observations fabriquées sur de vraies
 photos.
 
-`lireImages` est une extension **additive** de l'interface, comme `lireImage`
-l'avait été : plusieurs images (la photo initiale et son complément partent
-ENSEMBLE — séparée, la seconde perdrait le contexte de la première) et un modèle
-réglable. `lireImage` en est désormais un raccourci : les deux portaient la même
-requête à un tableau près.
+`lireImages` est une extension **additive** de l'interface : plusieurs images
+(la photo initiale et son complément partent ENSEMBLE — séparée, la seconde
+perdrait le contexte de la première) et un modèle réglable. C'est la seule
+porte vers une image, et chaque lecture y dit la place de sa réponse (§757).
 
 ### 135.12 Les sources sont hors d'atteinte d'ici — et ce qu'on en fait
 
@@ -44383,3 +44382,77 @@ de `pg` absent. Vu rouge avant la correction (cinq échecs, dont
 l'avertissement mot pour mot), et rouge quand la file oublie d'avancer après
 une erreur, de rendre un rappel, quand elle fige l'envoi, quand elle observe
 la promesse de l'appelant, et quand le pool ne la pose pas (sept échecs).
+
+## §757 : Chaque lecture d'image dit la place de sa réponse, et une réponse coupée se dit coupée
+
+Sa question du 22 décembre 2026, devant un ticket de gazole de 10 € : *« Pourquoi
+les ticket ne fonctionne toujours pas ? »*. L'écran répondait « La lecture n'a
+rien rendu d'exploitable. Gardez le papier, la photo ne le remplace pas. »
+
+**La cause.** Un modèle s'arrête au nombre de jetons qu'on lui accorde. Un
+raccourci des deux fournisseurs, `lireImage`, en accordait 512, du temps où un
+ticket rendait cinq champs. Depuis « Pour mon comptable » (octobre), la lecture
+recopie chaque ligne imprimée : son ticket en demande 561. La réponse s'arrêtait
+au milieu d'une ligne, le JSON ne se refermait pas, et tout était perdu, total
+compris. Rejoué chez OpenAI avec sa photo : `finish_reason: "length"` à 512,
+puis la phrase de sa capture. Le croquis était tombé dans le même trou le
+21 octobre, corrigé alors chez lui seul : le raccourci restait.
+
+**Ce qui est décidé.**
+
+- **`lireImage` n'existe plus, et `maxTokens` est obligatoire** (`OptionsVision`,
+  `src/server/ai/providers/llm/interface.ts`). Ni raccourci ni valeur par
+  défaut : le compilateur refuse une lecture qui ne dit pas sa place.
+- **Une lecture d'image coupée est un échec** (`lectureDImage`,
+  `appel-fournisseur.ts`, type `reponse_coupee`), avec sa phrase et le `debut`
+  qu'elle avait écrit. La première version rendait une réussite marquée
+  « tronquée », que chacun des onze lecteurs devait penser à regarder : sept
+  l'oubliaient, le végétal, l'allure et le calendrier en accusant la photo. Le
+  croquis, lui, la regardait depuis octobre sur une valeur que `lireImages` ne
+  rendait jamais. Maintenant personne n'a rien à penser ; seuls le ticket et le
+  document montré à l'assistant réclament le début.
+- **La fin se lit au même endroit pour les deux fournisseurs** (`finDeReponse`) :
+  `stop_reason` chez Anthropic, `finish_reason` chez OpenAI. Toute coupure
+  s'écrit au journal (`ia_reponse_coupee`, l'usage et le plafond). Un texte et
+  une conversation gardent la réussite marquée `fin` : la dictée et l'assistant
+  la lisent, et l'assistant dit sa réponse coupée.
+- **Des lignes illisibles ne coûtent pas le total d'un ticket** (`objetDuTicket`),
+  qu'elles soient coupées ou mal écrites. Elles viennent en dernier ; elles
+  s'oublient alors toutes, parce qu'un ticket recopié à moitié passerait pour le
+  ticket entier dans le dossier. La feuille dit qu'elles n'ont pas pu être
+  recopiées, facture autoliquidée comprise.
+- **Un devis lu pour le plan d'arrosage dit pourquoi il ne l'a pas été**
+  (`lireDevisFournisseur` rend sa raison) : « Reprenez la photo, bien à plat » se
+  disait aussi pour un compte sans crédit ou un fournisseur trop lent.
+- **Une lecture coupée se compte au plafond de l'artisan** comme la même lecture
+  entière (`coutDuTexte`) : elle a été écrite.
+
+**La place de chaque réponse, mesurée le 22 décembre 2026 chez OpenAI.**
+
+| lecture | besoin mesuré | avant | maintenant |
+|---|---|---|---|
+| ticket | 561 jetons pour 20 lignes, environ 27 par ligne | 512 | 2 400, plus de quatre-vingts lignes |
+| devis ou facture d'un fournisseur | environ 69 par ligne d'article | 4 096, coupé vers la 58ᵉ ligne | 8 192 |
+| document montré à l'assistant | le document recopié | 512, vingt lignes | 4 096 |
+| pièce importée | 200, champs longs | 400 | 1 024 |
+| calendrier d'école | 780 pour 86 jours | 3 000 | inchangé |
+| facture hors de Cause, véhicule, attestation, allure | 22, 98, 33, 164 | 512, 512, 256, 1 024 | inchangé |
+| croquis, observation d'un végétal | pas mesuré | 4 096, 1 500 | inchangé |
+
+**Pourquoi le ticket s'arrête à 2 400.** Une image a 55 secondes
+(`DELAI_LECTURE_IMAGE_MS`) ; une réponse coupée garde le total, une réponse trop
+lente perd tout. 2 400 jetons y tiennent dès 50 par seconde. Rejoué chez OpenAI :
+un ticket de 60 lignes entier en 14 secondes, un de 180 coupé, total juste.
+
+**Pas vérifié : Anthropic, qui lit ses tickets en production.** Les deux clés y
+sont posées et `LLM_PROVIDER` n'y figure pas (`docs/scaleway-a-transmettre.md`) :
+`src/server/env.ts` choisit alors Anthropic. Aucune clé ici. Le plafond de 512
+était le même chez les deux, et sa capture porte la phrase d'une réponse coupée.
+Restent inconnus le nombre de jetons qu'Anthropic compte pour le même ticket et
+son débit : une facture fournisseur d'une cinquantaine de lignes peut y dépasser
+le délai, et l'écran dit alors qu'il n'a pas répondu à temps.
+
+**Ce qui le tient.** `scripts/test-appel-fournisseurs-ia.ts` : son faux
+fournisseur coupe au `max_tokens` que la requête porte, comme un vrai, et la
+coupure est suivie chez les onze lecteurs. Un modèle qui rendrait toujours sa
+réponse entière laissait passer ce défaut.

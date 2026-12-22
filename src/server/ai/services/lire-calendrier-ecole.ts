@@ -1,5 +1,5 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
-import { AUCUNE_PERIODE_LUE, lireReponseCalendrierEcole } from "@/lib/calendrier-ecole-lu";
+import { lireReponseCalendrierEcole } from "@/lib/calendrier-ecole-lu";
 import type { PeriodeDEcole } from "@/lib/jours-d-ecole";
 
 /**
@@ -16,9 +16,9 @@ import type { PeriodeDEcole } from "@/lib/jours-d-ecole";
  * Rend un refus en phrase quand rien n'a pu être lu (pas de fournisseur qui
  * lit les images, réponse illisible) : la saisie à la main reste.
  *
- * **L'appel au fournisseur n'est pas éprouvé dans cet environnement** : il n'y
- * a aucune clé ici. La relecture du texte rendu l'est
- * (`scripts/test-calendrier-ecole-lu.ts`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic. La relecture du texte rendu :
+ * `scripts/test-calendrier-ecole-lu.ts`.
  */
 
 const SYSTEME = `Tu lis le calendrier d'alternance d'un apprenti, déposé par son employeur, un artisan.
@@ -44,6 +44,6 @@ export async function lireCalendrierEcole(
   // Une semaine par mois sur une année d'alternance fait une douzaine de
   // périodes ; la marge couvre un calendrier en jours isolés.
   const r = await fournisseur.lireImages(SYSTEME, CONSIGNE, [{ base64, mimeType }], { maxTokens: 3000 });
-  if (!r.succes) return { ok: false, raison: AUCUNE_PERIODE_LUE };
+  if (!r.succes) return { ok: false, raison: r.erreur.message };
   return lireReponseCalendrierEcole(r.texte);
 }

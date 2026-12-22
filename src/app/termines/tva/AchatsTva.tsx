@@ -49,9 +49,7 @@ import { jourEtMois } from "@/lib/jour";
  * la sienne — et l'écran DIT laquelle, au lieu d'un « réessayez » unique pour
  * trois causes différentes.
  *
- * **Ce qui n'a pas pu être éprouvé ici** : la lecture d'un vrai ticket. Cet
- * environnement n'a aucune clé. La transformation de la réponse en champs, elle,
- * l'est entièrement (`scripts/test-lecture-ticket.ts`).
+ * La lecture d'un vrai ticket : `src/server/ai/services/lire-ticket.ts`.
  */
 
 export default function AchatsTva({

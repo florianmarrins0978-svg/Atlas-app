@@ -107,7 +107,8 @@ function longueurHistorique(historique: MessageConversation[]): number {
 }
 
 function coutDuTexte(fournisseur: string, caracteresEntree: number, r: ResultatLLM, imagesLues = 0): number {
-  const sortie = r.succes ? r.texte.length : 0;
+  // Une lecture coupée a été écrite, donc payée, jusqu'à son plafond.
+  const sortie = r.succes ? r.texte.length : (r.debut?.length ?? 0);
   return coutDUnAppel(fournisseur, jetonsDe(caracteresEntree) + imagesLues * JETONS_PAR_IMAGE, jetonsDe(sortie));
 }
 
@@ -131,16 +132,6 @@ export function avecCompteurLLM(f: FournisseurLLM): FournisseurLLM {
       const entree = longueur(systeme) + longueurHistorique(historique) + JSON.stringify(outils.map((o) => [o.nom, o.description])).length;
       const sortie = r.succes ? (r.type === "texte" ? r.texte.length : JSON.stringify(r.appels).length) : 0;
       await compter(avant.payeur, r, coutDUnAppel(f.nom, jetonsDe(entree), jetonsDe(sortie)));
-      return r;
-    };
-  }
-  if (f.lireImage) {
-    const lire = f.lireImage.bind(f);
-    compte.lireImage = async (systeme, consigne, image) => {
-      const avant = await avantLAppel();
-      if ("refus" in avant) return { succes: false, erreur: avant.refus };
-      const r = await lire(systeme, consigne, image);
-      await compter(avant.payeur, r, coutDuTexte(f.nom, longueur(systeme, consigne), r, 1));
       return r;
     };
   }

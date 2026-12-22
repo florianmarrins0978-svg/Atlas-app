@@ -10,9 +10,9 @@ import { lireReponseFactureHorsAtlas, type FactureHorsAtlasLue } from "@/lib/fac
  * Rend `null` quand elle ne peut rien dire (pas de fournisseur, réponse
  * illisible) : la facture reste jointe, et le total se tape à la main.
  *
- * **L'appel au fournisseur n'est pas éprouvé dans cet environnement** : il n'y
- * a aucune clé ici. La relecture du texte rendu l'est
- * (`test-facture-hors-atlas-lue.ts`).
+ * L'appel lui-même a été joué chez OpenAI le 22 décembre 2026, jamais chez
+ * Anthropic. La relecture du texte rendu :
+ * `test-facture-hors-atlas-lue.ts`.
  */
 
 const SYSTEME = `Tu lis une facture qu'un artisan paysagiste a faite à son client.

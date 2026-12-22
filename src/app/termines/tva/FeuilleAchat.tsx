@@ -505,7 +505,7 @@ export default function FeuilleAchat({
 
       <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style={{ backgroundColor: voile(colors.or, 0.1), color: colors.or }}>
         {auto && lu?.autoliquidation && !touche
-          ? `« Autoliquidation » lu sur la facture.${garderLePapier}`
+          ? `« Autoliquidation » lu sur la facture.${depart.lecture ? ` ${depart.lecture}` : ""}${garderLePapier}`
           : auto && deLaDerniere && !touche
             ? "Autoliquidée sur sa dernière facture : vérifiez que celle-ci porte la mention."
             : photoCle

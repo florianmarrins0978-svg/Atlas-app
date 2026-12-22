@@ -2,6 +2,10 @@ export type TypeErreurIA =
   | "fournisseur_indisponible"
   | "timeout"
   | "reponse_invalide"
+  // La lecture d'une image arrêtée par son plafond (`lectureDImage`,
+  // `appel-fournisseur.ts`). Distinct de `reponse_invalide`, que l'écran
+  // traduit par « reprenez la photo » : ici la photo est bonne.
+  | "reponse_coupee"
   | "schema_invalide"
   | "quota_depasse"
   | "cle_api_absente"

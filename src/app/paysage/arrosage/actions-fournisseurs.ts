@@ -100,8 +100,8 @@ export async function lireLeDevisDuPlanAction(formData: FormData): Promise<{ ok:
       mimeLu = prete.photo.mimeType;
     }
     const lu = await lireDevisFournisseur(base64, mimeLu, "fournisseur");
-    if (!lu) return { ok: false, raison: "Le devis n’a pas pu être lu. Reprenez la photo, bien à plat." };
-    return { ok: true, lignes: lu.lignes, ecartees: lu.ecartees };
+    if (!lu.ok) return lu;
+    return { ok: true, lignes: lu.devis.lignes, ecartees: lu.devis.ecartees };
   } catch (err) {
     logger.error("Lecture d'un devis pour le plan impossible", { erreur: err instanceof Error ? err.message : String(err) });
     return { ok: false, raison: "Le devis n’a pas pu être lu. Réessayez." };

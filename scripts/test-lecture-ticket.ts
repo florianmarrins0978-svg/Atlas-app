@@ -9,8 +9,8 @@ import { consigneDeLecture, lireReponseTicket as lireAuJour } from "../src/serve
 // ou invente un montant pour ne pas laisser un champ vide. Chacun de ces
 // travers a sa défense ci-dessous.
 //
-// **L'appel au fournisseur, lui, n'est PAS éprouvé ici** : cet environnement
-// n'a aucune clé. Il devra l'être sur le banc du patron, avec un vrai ticket.
+// L'appel lui-même, et le plafond qui a coupé son ticket de gazole le
+// 22 décembre 2026, s'éprouvent dans `test-appel-fournisseurs-ia.ts`.
 
 let echecs = 0;
 function cas(nom: string, f: () => void) {
@@ -230,6 +230,40 @@ cas("la mention « Autoliquidation » allume l'interrupteur, lue par le modèle 
   assert.ok(sans.ok && !sans.ticket.autoliquidation);
   const inventee = lireReponseTicket(`{"fournisseur":"X","date":"2026-10-20","total_ttc":10,"autoliquidation":"oui"}`);
   assert.ok(inventee.ok && !inventee.ticket.autoliquidation, "seul un vrai « true » compte");
+});
+
+// **Son ticket de gazole du 22 décembre 2026.** La réponse, coupée au milieu
+// d'une ligne recopiée, emportait le total, la TVA et la date, déjà écrits.
+cas("coupée dans les lignes recopiées, la réponse garde ce qui était écrit avant, et le dit", () => {
+  const entiere = `{"fournisseur":"GARAGE DU PORT","date_ecrite":"25/10/2026","total_ttc":10,"taux_tva":20,"tva":1.67,"nature":"carburant","autoliquidation":true,"lignes":[{"g":"Gazole","d":"10,00 €"},{"g":"Total TTC","d":"10,00 €"}]}`;
+  const debutDesLignes = entiere.indexOf('"lignes"');
+  for (let coupe = debutDesLignes + 9; coupe < entiere.length; coupe++) {
+    for (const debut of ["", "\`\`\`json\n"]) {
+      const r = lireReponseTicket(debut + entiere.slice(0, coupe));
+      assert.ok(r.ok, `coupée à ${coupe} : refusée`);
+      assert.deepEqual([r.ticket.fournisseur, r.ticket.date, r.ticket.totalTtc, r.ticket.tvaDeductible, r.ticket.autoliquidation], ["GARAGE DU PORT", "2026-10-25", 10, 1.67, true]);
+      assert.equal(r.ticket.lignes, null, "un ticket recopié à moitié passerait pour le ticket entier");
+      assert.match(r.ticket.reserve ?? "", /lignes/);
+    }
+  }
+  const complete = lireReponseTicket(entiere);
+  assert.ok(complete.ok && complete.ticket.lignes?.length === 2 && complete.ticket.reserve === null);
+});
+
+cas("coupée avant les lignes, rien n'est sûr : aucun champ n'est proposé", () => {
+  assert.ok(!lireReponseTicket(`{"fournisseur":"GARAGE DU PORT","total_ttc":10,"taux_`).ok);
+});
+
+cas("une ligne mal écrite par le modèle ne coûte pas le total", () => {
+  const r = lireReponseTicket(`{"fournisseur":"GARAGE DU PORT","total_ttc":10,"tva":1.67,"lignes":[{"g":"Raccord 3/4" laiton","d":"10,00 €"}]}`);
+  assert.ok(r.ok && r.ticket.totalTtc === 10 && r.ticket.lignes === null, JSON.stringify(r));
+});
+
+cas("la mention « Autoliquidation » se lit aussi dans des lignes coupées", () => {
+  const r = lireReponseTicket(`{"fournisseur":"X","total_ttc":100,"autoliquidation":false,"lignes":[{"g":"TVA : autoliquidation","d":null},{"g":"Tot`);
+  assert.ok(r.ok && r.ticket.autoliquidation);
+  const sans = lireReponseTicket(`{"fournisseur":"X","total_ttc":100,"autoliquidation":false,"lignes":[{"g":"Gazole","d":null},{"g":"Tot`);
+  assert.ok(sans.ok && !sans.ticket.autoliquidation, "le nom du champ ne compte pas pour la mention");
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Lecture d'un ticket — ${echecs} échec(s).`);

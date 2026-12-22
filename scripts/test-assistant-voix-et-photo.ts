@@ -40,7 +40,7 @@ function fournisseurQuiVoit(texte: string): FournisseurLLM {
     async genererTexte() {
       return { succes: true, texte: "" };
     },
-    async lireImage() {
+    async lireImages() {
       return { succes: true, texte };
     },
   };
@@ -93,7 +93,7 @@ async function main() {
       async genererTexte() {
         return { succes: true, texte: "" };
       },
-      async lireImage() {
+      async lireImages() {
         return { succes: false, erreur: erreurIA("quota_depasse", "Quota de vision dépassé.") };
       },
     });

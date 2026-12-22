@@ -5,6 +5,7 @@ import { jourIso } from "@/lib/jour";
 import { TAUX_TVA_MAXIMAL } from "@/lib/reduction-devis";
 import { lignesImprimees, type LigneImprimee } from "@/lib/ticket-imprime";
 import { enCapitale } from "@/lib/capitale";
+import { lireObjetJson } from "@/lib/json-du-modele";
 
 /**
  * Lire un ticket de caisse photographié.
@@ -25,11 +26,23 @@ import { enCapitale } from "@/lib/capitale";
  * pièges : un modèle qui répond en prose, qui entoure son objet de balises, qui
  * invente un montant négatif, ou qui rend une TVA supérieure au total.
  *
- * **L'appel au fournisseur, lui, n'est pas éprouvé dans cet environnement** :
- * il n'y a aucune clé ici. Il devra l'être sur le banc du patron, avec un vrai
- * ticket — et tant que ce n'est pas fait, ça s'écrit « non vérifié »
- * (`AGENTS.md`).
+ * L'appel lui-même, plafond compris, se joue contre un serveur qui coupe comme
+ * un vrai (`scripts/test-appel-fournisseurs-ia.ts`). Il a été joué le
+ * 22 décembre 2026 chez OpenAI avec son ticket de gazole, lu en entier ; chez
+ * Anthropic, « pas vérifié » d'ici, faute de clé.
  */
+
+/**
+ * La place d'un ticket recopié : environ 27 jetons par ligne imprimée (mesuré
+ * le 22 décembre 2026 chez OpenAI), soit plus de quatre-vingts lignes. Un
+ * ticket de gazole en compte une vingtaine et demandait 561 jetons quand le
+ * plafond était à 512.
+ *
+ * **Pas plus haut : un ticket coupé garde son total (`objetDuTicket`), un
+ * ticket qui dépasse le temps d'attente (`DELAI_LECTURE_IMAGE_MS`) perd tout.**
+ * À 2 400, la réponse tient dans les 55 secondes dès 50 jetons par seconde.
+ */
+const PLACE_DU_TICKET = 2400;
 
 export type TicketLu = {
   fournisseur: string | null;
@@ -121,6 +134,20 @@ function premierJourRecuperable(aujourdHui: string): string {
 }
 
 /**
+ * L'objet que le modèle a écrit, ou ce qui précède ses lignes quand elles sont
+ * illisibles : coupées par le plafond, ou mal écrites. Le fournisseur, la date,
+ * le total et la TVA les précèdent, et y sont entiers. `perdues` : ce qui
+ * restait des lignes, `null` si l'objet se lit en entier.
+ */
+function objetDuTicket(reponse: string): { brut: Record<string, unknown>; perdues: string | null } | null {
+  const entier = lireObjetJson(reponse);
+  if (entier !== null) return { brut: entier as Record<string, unknown>, perdues: null };
+  const lignes = reponse.match(/,\s*"lignes"\s*:/)?.index;
+  const entete = lignes === undefined ? null : lireObjetJson(`${reponse.slice(0, lignes)}}`);
+  return entete === null ? null : { brut: entete as Record<string, unknown>, perdues: reponse.slice(lignes) };
+}
+
+/**
  * Ce que le modèle a répondu, transformé en champs — ou refusé.
  *
  * **Trois défenses, chacune contre un travers observé des modèles :**
@@ -134,19 +161,13 @@ function premierJourRecuperable(aujourdHui: string): string {
  *     négatif, une date de l'an 3000 : refusés, et le champ retombe à `null`.
  *     C'est la règle du dépôt — sans source fiable, on n'écrit pas.
  */
-export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLecture {
-  const debut = texte.indexOf("{");
-  const fin = texte.lastIndexOf("}");
-  if (debut === -1 || fin <= debut) {
-    return { ok: false, raison: "La lecture n'a rien rendu d'exploitable." };
-  }
-
-  let brut: Record<string, unknown>;
-  try {
-    brut = JSON.parse(texte.slice(debut, fin + 1)) as Record<string, unknown>;
-  } catch {
-    return { ok: false, raison: "La lecture n'a rien rendu d'exploitable." };
-  }
+export function lireReponseTicket(reponse: string, aujourdHui: string): ResultatLecture {
+  // **Des lignes illisibles ne coûtent pas le total.** Elles s'oublient alors
+  // toutes : un ticket recopié à moitié passerait pour le ticket entier dans le
+  // dossier.
+  const objet = objetDuTicket(reponse);
+  if (objet === null) return { ok: false, raison: "La lecture n'a rien rendu d'exploitable." };
+  const { brut, perdues } = objet;
 
   const chaine = (v: unknown): string | null => {
     if (typeof v !== "string") return null;
@@ -212,13 +233,15 @@ export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLe
   // doit l'avoir vue écrite.
   const lignes = lignesImprimees(brut.lignes);
   const mention = /auto[\s-]?liquidation|283[\s-]*2[\s-]*nonies/i;
-  const autoliquidation = brut.autoliquidation === true || (lignes ?? []).some((l) => mention.test(`${l.gauche} ${l.droite ?? ""}`));
+  const recopie = perdues ?? (lignes ?? []).map((l) => `${l.gauche} ${l.droite ?? ""}`).join("\n");
+  const autoliquidation = brut.autoliquidation === true || mention.test(recopie);
   // Une facture autoliquidée n'a pas de TVA, et c'est voulu : rien à en dire.
   if (autoliquidation) {
     // rien : la TVA due se calcule sur la feuille, au taux qu'il choisit.
   } else if (tva === null && totalTtc !== null && tauxTva === null) {
     reserves.push("aucun taux de TVA n’a été lu : sans TVA écrite, l’achat se note sans TVA");
   } else if (tva === null) reserves.push("le montant de TVA n’a pas pu être lu");
+  if (perdues !== null) reserves.push("ses lignes n’ont pas pu être recopiées");
   if (fournisseur === null) reserves.push("le nom du fournisseur n’a pas pu être lu");
   if (date === null) reserves.push(dateBienFormee ? "la date lue ne tenait pas debout" : "la date n’a pas pu être lue");
 
@@ -245,21 +268,21 @@ export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLe
  *
  * **Sans fournisseur de vision, on refuse proprement** — l'écran retombe alors
  * sur la saisie à la main, ce qui est un parcours entier et non une panne. Un
- * fournisseur peut ne pas porter `lireImage` : c'est un état prévu.
+ * fournisseur peut ne pas porter `lireImages` : c'est un état prévu.
  */
 export async function lireTicket(base64: string, mimeType: string): Promise<ResultatLecture> {
   const fournisseur = getFournisseurLLM();
-  if (!fournisseur.lireImage) {
+  if (!fournisseur.lireImages) {
     return { ok: false, raison: "La lecture automatique n’est pas disponible ici." };
   }
   const aujourdHui = jourIso(new Date());
-  const r = await fournisseur.lireImage(SYSTEME, consigneDeLecture(aujourdHui), { base64, mimeType });
-  if (!r.succes) {
-    // Le message du fournisseur est repris tel quel : « clé refusée » et
-    // « quota dépassé » ne se réparent pas de la même façon, et une seule
-    // phrase pour les deux ferait chercher au mauvais endroit.
-    return { ok: false, raison: r.erreur.message };
-  }
-  return lireReponseTicket(r.texte, aujourdHui);
+  const r = await fournisseur.lireImages(SYSTEME, consigneDeLecture(aujourdHui), [{ base64, mimeType }], { maxTokens: PLACE_DU_TICKET });
+  if (r.succes) return lireReponseTicket(r.texte, aujourdHui);
+  // Coupée dans ses lignes, la lecture garde ce qui les précède.
+  const debut = r.debut === undefined ? null : lireReponseTicket(r.debut, aujourdHui);
+  if (debut?.ok) return debut;
+  // Le message du fournisseur est repris tel quel : « clé refusée » et
+  // « quota dépassé » ne se réparent pas de la même façon, et une seule
+  // phrase pour les deux ferait chercher au mauvais endroit.
+  return { ok: false, raison: r.erreur.message };
 }
-

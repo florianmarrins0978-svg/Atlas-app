@@ -13,6 +13,11 @@ et qu'il n'y ait pas d'empilement de code qui crée des failles »*.
 
 ## Le ticket de gasoil : la cause trouvée
 
+**Complété le 22 décembre 2026 : il y en avait deux.** Celle-ci était vraie,
+et venait après l'autre : la lecture elle-même était coupée avant la fin sur
+un ticket d'une vingtaine de lignes, et ce bilan ne l'avait pas vue
+(`docs/lot-ticket-coupe.md`).
+
 Sur Scaleway, les fichiers vont dans un compartiment S3 ; sur son ancien
 espace, sur le disque. Les deux rangeaient la photo sous un nom différent :
 
