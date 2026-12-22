@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Sans banque, quatre choix : la planche, et deux questions pour ta comptable (22 décembre 2026)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="sans-banque-quatre-choix--la-planche-et-deux-questions-pour-ta-comptable-22-décembre-2026">Sans banque, quatre choix : la planche, et deux questions pour ta comptable (22 décembre 2026)</h1>
+<h2 id="la-demande">La demande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote>4. Mes choix en attente. Pour chacun, une planche d'abord, je choisis, puis tu codes :    - chez la comptable, la colonne « Ligne de banque » d'un ticket sans banque, qui ne dit pas comment il a été payé (Verification.tsx) ;    - un geste pour taper les totaux d'une facture illisible ;    - « Sans ticket » ou « Sans facture » sous un virement ;    - un avertissement quand une même facture est déposée sur la fiche ET photographiée dans Ma TVA.    Les questions pour ma comptable (la TVA d'une facture payée d'un autre montant, celle d'un partenaire) : rédige-les pour moi, ne tranche pas.</blockquote>
+<p>Puis, quand la session « 6 » a pris les lots de la comptable : <em>« Fait ce que tu peux »</em>, <em>« Sans la gêner »</em>. Les planches et les questions ne touchent que <code>appli/</code> ; les acomptes (vague 2) attendaient sa poussée, arrivée sur <code>main</code> le 22 décembre (<code>675311206</code>).</p>
+<h2 id="ce-qui-est-livré">Ce qui est livré</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien dans <code>src/</code>.</p>
+<ol>
+<li><strong>La planche</strong> <code>appli/soignee/sans-banque-quatre-choix.html</code>, en tête de « L'appli soignée » dans <code>appli/essais.html</code>. Quatre sujets ; chacun montre l'écran d'aujourd'hui (le code de <code>main</code> à <code>675311206</code>), puis ce qui est proposé.</li>
+<li><strong>Deux questions de plus</strong> dans le document des questions pour le comptable, <code>appli/soignee/questions-au-comptable.html</code> (questions 10 et 11), au lieu d'un second document.</li>
+</ol>
+<div class="tablewrap"><table><thead><tr>
+<th>Sujet</th>
+<th>Aujourd'hui</th>
+<th>Proposé</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>1. Chez ta comptable</td>
+<td>la colonne s'appelle « Ligne de banque » et la ligne d'un ticket ne dit que sa catégorie</td>
+<td><strong>A</strong> : « Paiement » en tête, « Payé par carte » (ou « Paiement non dit ») sous la catégorie. <strong>B</strong> : « Paiement » en tête, « Ticket Point P, payé par carte »</td>
+<td><code>src/app/comptable/[jeton]/Verification.tsx:297</code> (l’en-tête), <code>:557</code> à <code>:561</code> (le nom et la catégorie)</td>
+</tr>
+<tr>
+<td>2. Facture illisible</td>
+<td>« Terreau, chantier Moreau, Reçue le 22/12/2026 » : sans total, et aucun geste</td>
+<td>« Totaux non lus », puis « Taper les totaux », qui ouvre la feuille d'un achat réduite au total TTC, au taux et à la TVA ; enregistrée, la facture se lit comme une facture lue</td>
+<td><code>FournisseursPartenaires.tsx:1225</code> à <code>:1228</code> ; « Ses deux totaux, ou rien » (<code>docs/lot-sans-banque-la-suite.md</code>)</td>
+</tr>
+<tr>
+<td>3. Sans facture</td>
+<td>« Sans ticket » sous <code>VIR SEPA PEPINIERE DES COTEAUX</code>, dont le bouton dit pourtant « Joindre la facture »</td>
+<td>« Sans facture » sous un virement ; « Sans ticket » reste sous une carte (<code>CB LE RELAIS</code>)</td>
+<td><code>src/app/termines/comptable/[periode]/page.tsx:171</code></td>
+</tr>
+<tr>
+<td>4. En double</td>
+<td>pris en photo le 3, déposé le 22 : Ma TVA compte deux achats Pépinière des Coteaux de 1 250,00 € : 416,66 € déductibles au lieu de 208,33 €</td>
+<td><strong>A</strong> : sous la facture déposée, sur la fiche : « Déjà dans Ma TVA ? », « La même » ou « Une autre ». <strong>B</strong> : la même question dans Ma TVA, sur l'achat le plus récent</td>
+<td>regardé sur l'écran figé <code>4-tva</code> (deux lignes, « 2 achats ») ; l'entrée aux achats au dépôt : <code>fournisseurs-partenaires.ts:199</code> à <code>:202</code></td>
+</tr>
+</tbody></table></div>
+<p>Les questions 10 et 11 :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Les deux réponses de Cause aujourd'hui</th>
+<th>Ce qui le fonde</th>
+</tr></thead><tbody>
+<tr>
+<td>10. Une facture payée d'un autre montant</td>
+<td>1 250,00 € TTC dont 208,33 € de TVA, réglée 1 237,50 € : le FEC déduit 206,25 € (au prorata du payé), Ma TVA 208,33 € (la pièce)</td>
+<td><code>src/lib/dossier-du-comptable.ts:115</code> (<code>auPaye</code>)</td>
+</tr>
+<tr>
+<td>11. La facture d'un partenaire</td>
+<td>600,00 € TTC dont 100,00 € de TVA : Ma TVA déduit les 100,00 €, le FEC écrit 600,00 € au 471 sans TVA</td>
+<td><code>src/lib/achat-tva.ts:86</code> (un partenaire est « autre »), <code>:410</code> (« autre » déduit tout) ; <code>src/lib/categories-comptables.ts:99</code> (<code>aClasser</code>, <code>tva: null</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-inventaires">Les inventaires</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Liste</th>
+<th>Commande qui l'a tirée du code</th>
+<th>Nombre</th>
+</tr></thead><tbody>
+<tr>
+<td>fichiers du lot</td>
+<td><code>git diff --name-only origin/main...HEAD</code></td>
+<td>11 : avec ce document, sa page, <code>CHANGELOG.md</code> et le document du lot sans banque et sa page</td>
+</tr>
+<tr>
+<td>points restés ouverts du lot sans banque, barrés exceptés</td>
+<td><code>awk '/^## Ce qui reste ouvert/,0' docs/lot-sans-banque-la-suite.md | grep '^| ' | grep -v '^| quoi|^|---' | grep -vc '~~'</code></td>
+<td>8 : 4 dessinés ici, 2 rédigés ici, la date imprimée (non demandée), la batterie (faite)</td>
+</tr>
+<tr>
+<td>états de la planche</td>
+<td><code>grep -c 'data-planche="' appli/soignee/sans-banque-quatre-choix.html</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td>questions du document de la comptable</td>
+<td><code>grep -c 'class="question" id="q' appli/soignee/questions-au-comptable.html</code></td>
+<td>11 (9 avant)</td>
+</tr>
+<tr>
+<td>écrans atteints</td>
+<td><code>npm run niveau</code></td>
+<td>0 : niveau 2 pour <code>figer.mts</code>, que <code>tsc</code> compile, aucun écran</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Modification</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>appli/soignee/questions-au-comptable.html</code>, questions 10 et 11 et leur sommaire</td>
+<td><code>grep -c 'href="#q' appli/soignee/questions-au-comptable.html</code> : 11 liens, 11 ancres</td>
+<td><code>grep -l "questions-au-comptable" appli/scripts/*.cjs</code> : le script des photos, qui ne réécrit que les images</td>
+<td><code>npx tsx scripts/test-aucun-tiret.ts</code>, <code>test-aucune-fleche.ts</code>, <code>test-nom-cause.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>appli/essais.html</code>, un lien de plus</td>
+<td><code>grep -c "sans-banque-quatre-choix" appli/essais.html</code> : 1</td>
+<td><code>grep -l "essais.html" scripts/test-*.ts</code> : 4 suites</td>
+<td><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-garde-tirets.ts</code> : verts</td>
+</tr>
+<tr>
+<td><code>appli/scripts/sans-banque-quatre-choix/figer.mts</code>, neuf</td>
+<td><code>ls appli/scripts/*/figer.mts</code> : le modèle <code>sans-banque-suite</code>, dont il reprend la connexion et l'ouverture</td>
+<td><code>grep -rn "sans-banque-quatre-choix/figer" --include=<em>.ts --include=</em>.mjs .</code> : aucun appelant</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; joué contre la base locale montée et <code>next dev</code> : 13 états figés</td>
+</tr>
+<tr>
+<td><code>appli/scripts/sans-banque-quatre-choix/composer.mjs</code> et la planche</td>
+<td><code>scripts/planche-figee/composer.mjs</code> n'est pas modifié (<code>git diff --stat origin/main...HEAD -- scripts/</code>)</td>
+<td><code>node scripts/planche-figee/parcourir.mjs</code></td>
+<td>14 gestes joués, 0 état inattendu, 0 geste muet, 0 erreur ; saboté une fois (une cible renommée), il dit « ATTENDU totaux-feuille », puis le fichier rendu</td>
+</tr>
+<tr>
+<td><code>TODO.md</code>, trois cases de « SANS BANQUE, LA SUITE »</td>
+<td><code>grep -n "sans-banque-quatre-choix" TODO.md</code></td>
+<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code></td>
+<td>vert</td>
+</tr>
+</tbody></table></div>
+<p>Contrôles du dépôt joués aussi, verts : <code>test-chartes-lisibles</code>, <code>test-une-seule-recherche</code>, <code>test-pas-de-pansement</code>, <code>test-pas-de-doublon</code>, <code>test-pas-de-code-mort</code>, <code>test-couches</code>.</p>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le sujet 1 entre en image.</strong> Le tableau de sa comptable n'a ses en-têtes qu'au-delà de 768 px (<code>Verification.tsx:295</code>, <code>hidden md:table-header-group</code>) : figé, il se replierait sur un téléphone, sans la colonne en question. La planche montre la vraie page à 1 180 px, prise dans le navigateur et retouchée sur place, qu'on fait glisser.</li>
+<li><strong>Le moyen montré chez sa comptable</strong> est celui de chaque ticket : « Payé par carte » pour deux, « Paiement non dit » pour celui qui ne l'a pas dit, le mot du PDF.</li>
+<li><strong>Les totaux tapés reprennent la feuille d'un achat</strong>, réduite à son total, son taux et sa TVA : la règle qui calcule la TVA depuis le total et le taux existe (<code>tvaDuTicket</code>, <code>src/lib/achat-tva.ts:248</code>). Un second formulaire « hors taxe, TTC » la doublerait. Le taux couvre aussi une facture sans TVA.</li>
+<li><strong>« La même » garde la facture et retire l'achat écrit à la main</strong> : la facture est la pièce du fournisseur. Lu, pas tranché : si l'achat du 3 est dans un dossier déjà arrêté, il ne peut plus se retirer ; le code le dira.</li>
+</ul>
+<h2 id="ce-que-je-recommande">Ce que je recommande</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Sujet 1 : A.</strong> La catégorie et le moyen sont deux informations ; les mettre dans le nom l'allonge sur toutes les lignes. Confiance moyenne.</li>
+<li><strong>Sujet 4 : A et B ensemble.</strong> La facture peut arriver dans les deux ordres (déposée puis photographiée, ou l'inverse) : la question se pose là où arrive la seconde. Confiance haute sur le besoin, moyenne sur le geste.</li>
+</ul>
+<h2 id="les-contrôles">Les contrôles</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>node scripts/planche-figee/parcourir.mjs</code>, 14 gestes à 390 px</td>
+<td>0 état inattendu, 0 geste muet, 0 erreur ; saboté une fois, il rougit</td>
+</tr>
+<tr>
+<td>Regardé à l'écran</td>
+<td>chaque état proposé, la feuille ouverte comprise ; <code>1-a.png</code> et <code>1-b.png</code> à 1 180 px</td>
+</tr>
+<tr>
+<td><code>npx tsc --noEmit</code></td>
+<td>0 erreur</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code> (le contrôle du niveau 2)</td>
+<td>VERDICT_AVANT_FUSION</td>
+</tr>
+<tr>
+<td>Batterie, suites base</td>
+<td><strong>pas jouées</strong> : aucune ligne de <code>src/</code> ne change</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-revue-indépendante">La revue indépendante</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le skill <code>revue-des-oublis</code>, un agent en lecture seule qui ne voyait pas la conversation, sur <code>origin/main...HEAD</code>. Neuf trouvailles, chacune relue dans le code puis corrigée ou écartée. Elle a aussi lu, par une commande trop large, deux sections qu'elle ne devait pas lire (« Ce qui a été fait autrement », « Ce que je recommande ») ; sa trouvaille 4 recoupe la première, elle l'a vérifiée dans le code.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'elle a cherché</th>
+<th>Ce qu'elle a trouvé</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
+</tr></thead><tbody>
+<tr>
+<td>les liens vers le document des questions : <code>git grep -n "questions-au-comptable"</code></td>
+<td>1. <code>appli/essais.html:685</code> et <code>:740</code> disent « Neuf questions », sur l'autoliquidation, les espèces, la caisse, le FEC</td>
+<td>corrigé : <code>grep -n "Onze questions" appli/essais.html</code> rend les deux lignes, avec les deux sujets neufs</td>
+</tr>
+<tr>
+<td>la mémoire : <code>git diff --stat … -- CHANGELOG.md</code></td>
+<td>2. aucune entrée au <code>CHANGELOG.md</code></td>
+<td>corrigé : l'entrée en tête du 22 décembre (<code>grep -n "quatre choix" CHANGELOG.md</code>)</td>
+</tr>
+<tr>
+<td><code>ls docs/lot-planche-sans-banque-quatre-choix.html</code></td>
+<td>3. la page de ce document manque, quand l'inventaire la compte</td>
+<td>corrigé : <code>node scripts/md-en-page.mjs docs/lot-planche-sans-banque-quatre-choix.md</code></td>
+</tr>
+<tr>
+<td><code>sed -n 55,72p appli/scripts/sans-banque-quatre-choix/figer.mts</code></td>
+<td>4. la facture « photographiée » de sa demande est un achat écrit à la main (<code>saisie: "main"</code>), et le commentaire le dit photographié</td>
+<td>corrigé : l'achat du 3 porte une photo et <code>saisie: "scan"</code> (<code>figer.mts</code>, l'aide <code>achat</code>) ; les mots suivent, « pris en photo le 3 décembre » (<code>composer.mjs</code>, <code>essais.html:78</code>)</td>
+</tr>
+<tr>
+<td><code>git grep -n "css-comptable|1-comptable" -- appli scripts</code></td>
+<td>5. <code>css-comptable.txt</code> et <code>1-comptable</code> étaient écrits et jamais lus</td>
+<td>corrigé : les deux lignes retirées de <code>figer.mts</code> ; <code>git grep</code> ne rend plus rien</td>
+</tr>
+<tr>
+<td><code>awk '/^## Ce qui reste ouvert/,0' docs/lot-sans-banque-la-suite.md</code></td>
+<td>6. le document du lot sans banque dit encore « une planche d'abord » pour ce qui est dessiné</td>
+<td>corrigé : ses six lignes renvoient à la planche ou à la question, et sa page est réécrite (<code>node scripts/md-en-page.mjs docs/lot-sans-banque-la-suite.md</code>)</td>
+</tr>
+<tr>
+<td><code>grep -c "Paiement non dit" appli/soignee/sans-banque-quatre-choix.html</code> (0)</td>
+<td>7. le ticket qui ne dit pas son moyen, cas même de sa demande, n'était montré nulle part</td>
+<td>corrigé : un troisième ticket de novembre sans « Payé par » ; A et B disent « Paiement non dit », le mot du PDF (<code>src/lib/achats-par-la-piece.ts:176</code>), regardé sur <code>1-a.png</code> et <code>1-b.png</code></td>
+</tr>
+<tr>
+<td><code>sed -n 96,100p appli/soignee/questions-au-comptable.html</code></td>
+<td>8. la question 11 renvoie aux questions 1 à 4, la 5 porte les comptes de l'autoliquidation</td>
+<td>corrigé : « questions 1 à 5 » (<code>grep -n "1 à 5" appli/soignee/questions-au-comptable.html</code>)</td>
+</tr>
+<tr>
+<td><code>sed -n "/id=\"q10\"/,/&lt;\/section&gt;/p" … | grep -c '&lt;img'</code></td>
+<td>9. le chapeau dit que chaque question montre l'écran et sa source ; 10 et 11 n'ont ni l'un ni l'autre (la 9 non plus, d'avant)</td>
+<td>corrigé en partie : 10 et 11 portent leur source (CGI art. 271, II, 1, a ; art. 283, 2 nonies) et le chapeau dit « quand un écran le montre ». Écarté pour l'image : aucun écran de Cause ne montre le désaccord, qui est entre Ma TVA et le FEC</td>
+</tr>
+<tr>
+<td>ce qu'elle n'a pas pu vérifier</td>
+<td>le contrôle de niveau 2, le rendu des images 1-a et 1-b, la publication, les chiffres des questions</td>
+<td><code>npm run verifier:avant-fusion</code> : voir « Les contrôles » ; <code>1-a.png</code> et <code>1-b.png</code> regardés (trois tickets, la colonne « Paiement ») ; la publication suit <code>main</code>, pas encore ; les chiffres relus : <code>src/lib/dossier-du-comptable.ts:115</code> (<code>auPaye</code>, 208,33 × 1 237,50 / 1 250 = 206,25) et <code>src/lib/categories-comptables.ts:99</code> (<code>aClasser</code>, <code>tva: null</code>), ce dernier dans <code>src/</code>, pas dans la suite de même nom</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-mesure">La mesure</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>trouvé par la revue : 9</li>
+<li>trouvé par le patron après livraison : 0</li>
+</ul>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Lui</strong> : A ou B pour les sujets 1 et 4 ; oui ou non pour les sujets 2 et 3.</li>
+<li><strong>Lui</strong> : envoyer les questions 10 et 11 à sa comptable.</li>
+<li><strong>Lui</strong> : le « go » pour pousser sur <code>main</code> (sa règle du 21 décembre) : la planche n'est publiée qu'avec <code>main</code>.</li>
+<li><strong>Ensuite</strong> : les acomptes (vague 2), un lot à part, migration au-dessus de 0252.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -10,9 +10,9 @@
 // changement s'y ajoute (`composer.mjs`).
 //
 // Deux comptes d'essai se créent (rien ne se vide) :
-//   « Atelier Démo », SANS banque : novembre arrêté avec deux tickets, le lien
+//   « Atelier Démo », SANS banque : novembre arrêté avec trois tickets, le lien
 //   de sa comptable ; en décembre, un ticket Pépinière des Coteaux de 1 250 €
-//   écrit dans Ma TVA, la même facture déposée sur la fiche du fournisseur, et
+//   pris en photo dans Ma TVA, la même facture déposée sur la fiche du fournisseur, et
 //   une seconde facture dont les totaux n'ont pas été lus ;
 //   « Atelier Banque », AVEC des lignes de banque : une carte et un virement,
 //   tous deux sans pièce.
@@ -48,10 +48,12 @@ async function compte(nom: string) {
 // ─── « Atelier Démo », sans banque ───────────────────────────────────────────
 const demo = await compte("Atelier Démo");
 const ctx = demo.ctx;
-const achat = (dateAchat: string, fournisseur: string, totalTtc: number, tvaTicket: number, nature: "materiel" | "carburant", moyenPaiement: "carte" | "virement" | null) =>
-  creerAchatTva(ctx, { dateAchat, fournisseur, totalTtc, tauxTva: 20, tvaTicket, nature, saisie: "main", moyenPaiement });
+const achat = (dateAchat: string, fournisseur: string, totalTtc: number, tvaTicket: number, nature: "materiel" | "carburant", moyenPaiement: "carte" | "virement" | null, photoCle: string | null = null) =>
+  creerAchatTva(ctx, { dateAchat, fournisseur, totalTtc, tauxTva: 20, tvaTicket, nature, saisie: photoCle ? "scan" : "main", photoCle, moyenPaiement });
 await achat("2026-11-12", "Point P", 86.4, 14.4, "materiel", "carte");
 await achat("2026-11-20", "Station du Val", 62.35, 10.39, "carburant", "carte");
+// Saisi sans « Payé par » : chez sa comptable, il dit « Paiement non dit ».
+await achat("2026-11-25", "Quincaillerie Moreau", 143.2, 23.87, "materiel", null);
 const arret = await arreterLeDossier(ctx, { du: "2026-11-01", au: "2026-11-30", maintenant });
 if (!arret.ok) throw new Error(`Novembre ne s'arrête pas : ${arret.raison}`);
 const [novembre] = await listerDossiers(ctx);
@@ -59,7 +61,7 @@ const lien = await creerLienComptable(ctx, novembre!.id, maintenant);
 if (!lien.ok) throw new Error("Le lien de sa comptable ne se crée pas.");
 
 // La facture photographiée dans Ma TVA le 3, puis déposée sur la fiche du fournisseur.
-await achat("2026-12-03", "Pépinière des Coteaux", 1250, 208.33, "materiel", "virement");
+await achat("2026-12-03", "Pépinière des Coteaux", 1250, 208.33, "materiel", "virement", `planche/${ctx.entrepriseId}/photo-pepiniere.jpg`);
 const pepiniere = await creerSociete(ctx, "fournisseur", "Pépinière des Coteaux");
 const lue = await ajouterDevisRecu(ctx, pepiniere.id, { nom: "Arbustes, chantier Durand", fichierCle: `planche/${ctx.entrepriseId}/facture.pdf`, fichierNom: "facture-pepiniere.pdf", nature: "pdf", genre: "facture" });
 // Sa copie parmi les tickets la fait entrer aux achats, comme le dépôt (`deposerDevisRecuAction`).
@@ -152,11 +154,9 @@ try {
   // Sa comptable, sur son ordinateur : le tableau n'a ses en-têtes qu'au-delà du téléphone.
   const elle = await entrer(null, 1180);
   await elle.ouvrir(`/comptable/${lien.jeton}`, '[data-atlas="lignes-du-comptable"]');
-  writeFileSync(`${S}/css-comptable.txt`, await feuilles(elle.page, elle.contexte));
-  await elle.figer("1-comptable");
   // Le tableau ne vit qu'à la largeur d'un ordinateur : la planche le montre en
   // image, prise sur la vraie page, chaque variante retouchée sur place.
-  const cadre = { x: 0, y: 0, width: 1180, height: 440 };
+  const cadre = { x: 0, y: 0, width: 1180, height: 520 };
   await elle.page.screenshot({ path: `${S}/1-aujourdhui.png`, clip: cadre });
   const retoucher = (variante: "a" | "b") =>
     elle.page.evaluate((v: "a" | "b") => {
@@ -167,10 +167,12 @@ try {
         const nom = tr.querySelector("td:nth-child(2) > span");
         const categorie = nom?.nextElementSibling as HTMLElement | null;
         if (!nom || !categorie) throw new Error("Le nom ou la catégorie d'une ligne est introuvable.");
-        if (v === "b") nom.textContent = `${nom.textContent}, payé par carte`;
+        // Le moyen de chaque ticket, tel que le PDF l'écrit (`achats-par-la-piece.ts`) : la Quincaillerie n'en a pas dit.
+        const moyen = nom.textContent?.includes("Quincaillerie") ? "Paiement non dit" : "Payé par carte";
+        if (v === "b") nom.textContent = `${nom.textContent}, ${moyen.charAt(0).toLowerCase()}${moyen.slice(1)}`;
         else {
           const paye = categorie.cloneNode(false) as HTMLElement;
-          paye.textContent = "Payé par carte";
+          paye.textContent = moyen;
           paye.style.marginTop = "1px";
           categorie.after(paye);
         }

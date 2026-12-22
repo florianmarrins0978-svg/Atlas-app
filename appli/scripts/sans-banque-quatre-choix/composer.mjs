@@ -6,14 +6,14 @@
 // (`CLAUDE.md` §3 bis) :
 //   1. chez sa comptable, la colonne « Ligne de banque » d'un ticket sans
 //      banque, qui ne dit pas comment il a été payé : A, « Paiement » en tête et
-//      « Payé par carte » sous la catégorie ; B, la même tête, et le moyen dans
+//      « Payé par carte », ou « Paiement non dit », sous la catégorie ; B, la même tête, et le moyen dans
 //      le nom (le tableau ne vit qu'à la largeur d'un ordinateur : il entre en
 //      image, prise sur la vraie page et retouchée sur place) ;
 //   2. une facture aux totaux non lus : « Taper les totaux » ouvre la feuille
 //      d'un achat, réduite à ses totaux ;
 //   3. « Sans facture » sous un virement qui n'a pas sa pièce, « Sans ticket »
 //      restant sous une carte ;
-//   4. la même facture déposée sur la fiche ET écrite dans Ma TVA : A, la fiche
+//   4. la même facture déposée sur la fiche ET prise en photo dans Ma TVA : A, la fiche
 //      le demande au dépôt ; B, Ma TVA le demande sur l'achat le plus récent.
 // Usage :
 //   node appli/scripts/sans-banque-quatre-choix/composer.mjs <figé (figer.mts)> <sortie.html>
@@ -41,7 +41,7 @@ const SUJETS = [
     mot: "Chez ta comptable",
     variantes: [
       { va: "comptable-aujourdhui", mot: "Aujourd’hui", dit: "Un ticket sans banque, sous « Ligne de banque », ne dit pas comment il a été payé." },
-      { va: "comptable-a", mot: "A", dit: "A : « Paiement » en tête, et « Payé par carte » sous la catégorie." },
+      { va: "comptable-a", mot: "A", dit: "A : « Paiement » en tête, et comment il a été payé sous la catégorie." },
       { va: "comptable-b", mot: "B", dit: "B : « Paiement » en tête, et le moyen dans le nom." },
     ],
   },
@@ -65,7 +65,7 @@ const SUJETS = [
     cle: "double",
     mot: "En double",
     variantes: [
-      { va: "double-aujourdhui", mot: "Aujourd’hui", dit: "La même facture, écrite le 3 et déposée le 22 : sa TVA compte deux fois." },
+      { va: "double-aujourdhui", mot: "Aujourd’hui", dit: "La même facture, prise en photo le 3 et déposée le 22 : sa TVA compte deux fois." },
       { va: "double-a", mot: "A", dit: "A : la fiche du fournisseur le demande au dépôt.", sous: ["double-a-fiche"] },
       { va: "double-b", mot: "B", dit: "B : Ma TVA le demande sur l’achat le plus récent." },
     ],
@@ -250,7 +250,7 @@ await composer({
 
     // ─── 4. La même facture, deux fois ───
     const ligneAchat = (racine, mot) => parTexte(racine, '[data-atlas="ligne-achat"]', mot);
-    const memeOui = "Dans l’appli : la facture garde sa place, l’achat écrit le 3 décembre se retire. Sa TVA ne compte plus qu’une fois.";
+    const memeOui = "Dans l’appli : la facture garde sa place, l’achat du 3 décembre se retire. Sa TVA ne compte plus qu’une fois.";
     const memeNon = "Dans l’appli : les deux achats restent, et la question ne revient plus.";
     // A : au dépôt, sur la fiche du fournisseur.
     const depot = ligneAchat(etat("double-a"), "22 décembre");
@@ -258,7 +258,7 @@ await composer({
     depot.style.cursor = "pointer";
     depot.dataset.dit = "La facture vient de la fiche du fournisseur : c’est là qu’elle a été déposée.";
     facture(etat("double-a-fiche"), "Arbustes").after(
-      question("Déjà dans Ma TVA ?", "Pépinière des Coteaux, 1\u00a0250,00\u00a0€, écrit le 3 décembre.", [
+      question("Déjà dans Ma TVA ?", "Pépinière des Coteaux, 1\u00a0250,00\u00a0€, pris en photo le 3 décembre.", [
         ["La même", memeOui, null],
         ["Une autre", memeNon, null],
       ])

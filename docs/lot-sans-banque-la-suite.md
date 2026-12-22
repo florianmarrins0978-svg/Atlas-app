@@ -172,12 +172,12 @@ Le skill `revue-des-oublis`, un agent qui ne voyait ni la conversation ni mes co
 
 | quoi | qui |
 |---|---|
-| chez ta comptable, la colonne « Ligne de banque » d'un ticket sans banque, et son paiement qui n'y paraît pas (`Verification.tsx:292`) | toi : je te propose « Paiement » en tête, et « Payé par carte » sous le nom du ticket, comme au PDF ; une planche d'abord |
-| une facture aux totaux non lus, ou sans TVA : aucun geste pour les taper (revue point 4) | toi : une planche d'abord |
-| une facture de partenaire, comme tout ticket « Autre », déduite dans Ma TVA et écrite TTC au 471 sans TVA (revue point 3) | toi ou ta comptable |
-| une facture payée d'un autre montant : le FEC prend la TVA au prorata du payé, Ma TVA celle de la pièce | ta comptable : laquelle fait foi |
-| au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) | toi : « Sans facture » sous un virement, si tu veux |
-| la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois : rien ne repère un achat en double, ni avant ni après ce lot | toi : un avertissement au dépôt (« déjà dans Ma TVA ? ») se dessine d'abord |
+| chez ta comptable, la colonne « Ligne de banque » d'un ticket sans banque, et son paiement qui n'y paraît pas (`Verification.tsx:292`) | toi : je te propose « Paiement » en tête, et « Payé par carte » sous le nom du ticket, comme au PDF ; ~~une planche d'abord~~ dessinée le 22 décembre, à choisir (`appli/soignee/sans-banque-quatre-choix.html`) |
+| une facture aux totaux non lus, ou sans TVA : aucun geste pour les taper (revue point 4) | toi : ~~une planche d'abord~~ dessinée le 22 décembre, à choisir (même planche) |
+| une facture de partenaire, comme tout ticket « Autre », déduite dans Ma TVA et écrite TTC au 471 sans TVA (revue point 3) | toi ou ta comptable : la question 11, rédigée le 22 décembre (`appli/soignee/questions-au-comptable.html`) |
+| une facture payée d'un autre montant : le FEC prend la TVA au prorata du payé, Ma TVA celle de la pièce | ta comptable : laquelle fait foi ; la question 10, rédigée le 22 décembre (même document) |
+| au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) | toi : « Sans facture » sous un virement, si tu veux ; dessiné le 22 décembre, à choisir (même planche) |
+| la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois : rien ne repère un achat en double, ni avant ni après ce lot | toi : un avertissement au dépôt (« déjà dans Ma TVA ? ») se dessine d'abord ; dessiné le 22 décembre, à choisir (même planche) |
 | la date imprimée de la facture, plutôt que celle du dépôt | toi : il faut la faire lire par l'IA |
 | ~~les numéros de migration~~ tranché à la fusion de `main` (`b660f6804`), qui a reçu `0243_sens_des_pieces_verifie` et `0244_heures_des_rappels` : `npx tsx scripts/test-numeros-migrations.ts` refuse deux numéros neufs pareils et dit de renommer celle qui n'est pas sur `main`. `0244_moyen_d_un_achat` devient `0250_moyen_d_un_achat` (le numéro libre au-dessus de `main` et des branches actives) ; 0245 à 0249 ne lisent rien de sa colonne (`grep -ln moyen drizzle/024[5-9]*.sql` : 0), l'ordre reste juste ; sa suite devient `test-migration-0245-0246-0250-base-habitee`. Mes paragraphes d'`ARCHITECTURE.md` deviennent §747 et §748 (`main` porte §743 et §746, les branches actives §742, §744, §745) | fait |
 | la seconde batterie, puis `main` | toi : ton « oui » ; la première a été jouée sur ton « oui » d'une seule batterie à la fin |
