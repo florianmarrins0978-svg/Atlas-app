@@ -13,7 +13,7 @@
 | à lui, s'il les veut | l'adresse de l'éditeur, Google et Apple à la connexion, l'agenda Google, Pennylane : absents de la production (relevé du 21 décembre, `docs/scaleway-a-transmettre.md`, étape 7) |
 | à coder | la production ne dit nulle part quel réglage lui manque : il l'a appris par un bouton grisé, après des heures à chercher dans son espace. Une page de santé qui nomme les réglages absents et ce que chacun éteint, sans valeur |
 
-## ⏳ LA DICTÉE ENTEND SES MOTS (16 décembre 2026) : CODÉ, SUR `lot/dossier-sans-banque`, DANS LA BATTERIE UNIQUE
+## ⏳ LA DICTÉE ENTEND SES MOTS (16 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `ARCHITECTURE.md` §745, `docs/la-dictee-entend-mieux.md`. Corrigé et éprouvé ici, rouges d'abord : ses mots et les essences de sa grille s'écrivent en fin d'indice, là où Whisper écoute ; le micro du devis les reçoit ; le nom du fichier envoyé sort du format lu (ogg, mp3, wav, flac) ; plus aucun fournisseur de transcription ne reçoit le type annoncé. Le lot touche le devis : niveau 3, la batterie entière attend son « oui ».
 
@@ -27,7 +27,7 @@
 | 5 | **Un aac brut** est-il lu par OpenAI ? Hors de la liste éprouvée | Claude, après le 1 | non vérifié |
 | 6 | **Avec sa vraie voix**, une dictée de photinia et de bouleau | lui | la voix de synthèse n'est pas la sienne |
 
-## ⏳ SANS BANQUE, LA SUITE (ses choix du 21 décembre 2026) : CODÉ, SUR `lot/dossier-sans-banque`, DANS LA BATTERIE UNIQUE
+## ⏳ SANS BANQUE, LA SUITE (ses choix du 21 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `docs/lot-sans-banque-la-suite.md`, `ARCHITECTURE.md` §748. Ses choix : *« Payé par la À / Autre je choisis ce que tu as proposer / Apport la B / Fournisseur la B / Rejeter je choisis ce que tu as proposé »* ; *« On jouera une seule batterie à la fin »*.
 
@@ -59,7 +59,7 @@
 | à lui, sur la planche | « Tourner » au-dessus de la page, dans la visionneuse, sur une pièce importée seule ; chaque appui tourne d'un quart dans le sens des aiguilles et garde la pièce ainsi |
 | à coder ensuite | le PDF de la pièce réécrit tourné (`/Rotate` de la page, ou la photo reposée), sous une clé neuve, l'ancien fichier par la file de purge ; la visionneuse ne le montre que pour une pièce importée |
 
-## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : CODÉ, SUR `lot/dossier-sans-banque`, ATTEND SON « OUI » À LA BATTERIE
+## ⏳ LE DOSSIER COMPTABLE SE REMPLIT SANS BANQUE (sa règle du 20 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `docs/lot-dossier-sans-banque.md`, `docs/dossier-sans-banque.md`, `ARCHITECTURE.md` §747. Sa règle : *« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »* La planche : `appli/soignee/dossier-sans-banque.html`.
 
@@ -74,7 +74,7 @@
 | les lots de la comptable (`claude/charming-cori-10kc7n`) | portés dans ce lot le 21 décembre, pour la même batterie : leurs verdicts visent l'entrée (0246), la pièce d'un ticket entré seul s'ouvre chez elle (§749 à §754). Et le règlement retiré après l'arrêt, refait ici sur le socle de `main` (0252, §752) |
 | pansement assumé, à remonter au prochain lot de niveau 2 | la feuille figée s'ouvre sous la tête de la planche : le même calage vit dans `appli/scripts/dossier-sans-banque/composer.mjs`, `autoliquidation`, `duree-sans-noir` et `notifications-telephone` ; il remonte dans `scripts/planche-figee/composer.mjs`, et les copies partent (le niveau 2 joue toutes les suites base : pas tant qu'il a dit « pas de batterie ») |
 
-## ⏳ LE SCAN AUTOMATIQUE DU TICKET (ses demandes des 20 et 21 décembre 2026) : CODÉ, SUITES DU LOT VERTES ; LA BATTERIE ATTEND SON GO (COMMUNE AVEC LES AUTRES SESSIONS), DONC PAS SUR `main`
+## ⏳ LE SCAN AUTOMATIQUE DU TICKET (ses demandes des 20 et 21 décembre 2026) : CODÉ, BATTERIE UNIQUE VERTE, SUR `main`
 
 `docs/lot-scan-automatique.md`, la planche `appli/soignee/ticket-scan-automatique.html` (composée par `appli/scripts/ticket-scan-automatique/`).
 
@@ -919,7 +919,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 
-## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, TRANCHÉ PAR LUI (une annulation au dossier suivant), REFAIT LE 21 DÉCEMBRE sur le socle de `main`, LA BATTERIE COMMUNE ATTEND
+## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, TRANCHÉ PAR LUI (une annulation au dossier suivant), REFAIT LE 21 DÉCEMBRE sur le socle de `main`, BATTERIE UNIQUE VERTE, SUR `main`
 
 Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
 rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
