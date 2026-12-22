@@ -60,10 +60,8 @@
 <h1 id="planche--la-même-chose-pour-la-facture">Planche : la même chose pour la facture</h1>
 <p>22 décembre 2026. Niveau 2 (<code>npm run niveau</code>, lot commité : les scripts de la planche passent par <code>tsc</code>). Rien dans <code>src/</code>.</p>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Je viens de changer l'allure de mon devis en prenant celui que j'avais en photo. Et si j'ai envie qu'ils reprennent par exemple la même chose pour la facture, il faudrait rajouter un bouton pour dire qu'en gros, ce que je veux pour le devis, et ben, je veux la même chose pour la facture. Et du coup, après, on peut pareil régler tout ce qu'on peut régler pour le devis. On peut également le régler pour la facture. Donc si on veut déplacer les logos, les fonds de forme, voilà, la même chose. Et ensuite, on valide les deux comme ça. »</blockquote>
 <h2 id="ce-que-lappli-fait-aujourdhui">Ce que l'appli fait aujourd'hui</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Une seule allure sert les deux documents.</strong> Le logo, les couleurs, la police et les places vivent dans un seul jeu de colonnes (<code>src/server/db/schema.ts:287</code> à <code>295</code>, la table <code>logos_documents</code> à la ligne 889). La facture prend celle du jour à son émission et la garde (<code>src/server/repositories/factures.ts:2781</code>).</p>
 <ul>
 <li>Sa facture a donc <strong>déjà</strong> pris l'allure qu'il vient de poser sur son devis. L'écran le dit dans sa première phrase, mais l'aperçu ne montre que « DEVIS ».</li>
@@ -71,7 +69,6 @@
 <li>Régler la facture à part est impossible. C'est ce que la planche ajoute.</li>
 </ul>
 <h2 id="ce-que-la-planche-propose">Ce que la planche propose</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -102,7 +99,6 @@
 <p><strong>Ce qui est supprimé</strong> : rien, la planche est neuve. Au code, partiront la ligne « Enregistré au fur et à mesure » de ces deux écrans et l'enregistrement à chaque geste.</p>
 <p><strong>Fait autrement que d'habitude</strong> : les vrais composants <code>AllureClient</code> et <code>PlacerClient</code> tournent dans l'enveloppe du vrai écran figé, leurs actions tenues en mémoire (<code>actions.ts</code>), au lieu d'un dessin retouché. <code>composer.mjs</code> s'arrête si un point d'accroche a bougé dans <code>src/</code>. <strong>Ce que la planche ne fait pas</strong> : lire une photo (elle le dit).</p>
 <h2 id="ce-que-le-code-devra-toucher">Ce que le code devra toucher</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les fichiers de l'inventaire ci-dessous, à relire au codage :</p>
 <ul>
 <li><code>schema.ts</code> et une migration qui étend : l'allure, les places, le logo et le fond de la facture. Vides, la facture porte l'allure commune d'aujourd'hui ; au premier réglage du devis seul, elle garde ce qu'elle portait, comme sur la planche.</li>
@@ -115,7 +111,6 @@
 <li>Un même fichier d'image servira aux deux : l'effacer au « Changer » de l'un ne doit pas l'enlever à l'autre.</li>
 </ul>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande qui l'a tirée du code</th>
@@ -138,7 +133,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -147,80 +141,76 @@
 </tr></thead><tbody>
 <tr>
 <td><code>appli/scripts/devis-et-facture/</code>, neuf</td>
-<td>sans objet, rien n'est corrigé</td>
-<td>personne : <code>git grep devis-et-facture</code> ne rend que le lot</td>
-<td><code>npm run verifier:avant-fusion</code>, <code>parcourir.mjs</code></td>
+<td>aucun défaut corrigé dans <code>src/</code> : <code>git diff --name-only origin/main -- src</code> : 0</td>
+<td><code>git grep -l "appli/scripts/devis-et-facture"</code> : le dossier et ce document seuls</td>
+<td><code>npm run verifier:avant-fusion</code> : 760 suites sur 760 ; <code>node appli/scripts/devis-et-facture/parcourir.mjs</code> : 44 sur 44</td>
 </tr>
 <tr>
 <td><code>appli/essais.html</code>, un lien de plus</td>
-<td>sans objet</td>
-<td>le site des planches</td>
-<td>l'adresse publiée, après la poussée</td>
+<td>une page liée absente : <code>git ls-files appli/soignee/la-meme-chose-pour-la-facture.html</code> : 1, elle y est</td>
+<td><code>git grep -l "essais.html" -- .github scripts</code> : <code>pages.yml</code>, qui vérifie chaque lien, et cinq scripts</td>
+<td><code>npx tsx scripts/test-assembler-site.ts</code>, <code>npx tsx scripts/test-pages-servies-reprise.ts</code></td>
 </tr>
 </tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>node appli/scripts/devis-et-facture/parcourir.mjs</code> : 44 vérifications, toutes vertes. Le parcours entier sur téléphone, chaque réglage de la facture, et le devis identique à la fin.</li>
 <li><code>npm run verifier:avant-fusion</code> : exigé par le garde-fou, qui refuse la poussée sans son vert.</li>
 <li>Batterie : pas jouée, aucun code de l'appli ne change. Son iPhone : pas vérifié ici.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
 <th>Ce qu'elle a trouvé</th>
-<th>Ce que la session en a fait</th>
+<th>Ce que la session en a fait, et ce qu'elle a lu pour le dire</th>
 </tr></thead><tbody>
 <tr>
-<td>les textes qui supposent une seule allure</td>
+<td>les textes qui supposent une seule allure : « devis » et « facture » cherchés par <code>grep</code> dans <code>PlacerClient.tsx</code>, <code>pieces.tsx</code>, <code>page.tsx</code>, lecture de <code>AllureClient.tsx</code></td>
 <td>« Elle habille votre devis et votre facture » contredisait les onglets ; la page de la facture s'annonçait « votre devis »</td>
-<td>corrigés (<code>composer.mjs</code>, <code>RETOUCHES</code>)</td>
+<td>corrigés : <code>appli/scripts/devis-et-facture/composer.mjs:31</code> et <code>composer.mjs:39</code></td>
 </tr>
 <tr>
-<td>régler tout ce qu'on peut régler</td>
+<td>« régler tout ce qu'on peut régler », en lisant <code>planche.tsx</code>, <code>rendre.mts</code> et <code>actions.ts</code></td>
 <td>sur « Placer », la page gardait la police et l'accent de la photo</td>
-<td>corrigé : chaque police est rendue, l'accent et l'encre suivent</td>
+<td>corrigé : chaque police est rendue (<code>rendre.mts:42</code>), l'encre et l'accent suivent (<code>planche.tsx:152</code>), contrôlé par <code>parcourir.mjs</code></td>
 </tr>
 <tr>
-<td>la photo de la facture</td>
-<td>elle promettait de ne pas toucher au devis, or les mentions sont communes</td>
-<td>la phrase ne parle plus que de l'allure ; la question est écrite plus haut</td>
+<td>ce que la photo écrit, en lisant <code>src/server/ai/services/lire-allure-devis.ts:421</code></td>
+<td>la planche promettait de ne pas toucher au devis, or les mentions sont communes</td>
+<td>la phrase ne parle plus que de l'allure (<code>actions.ts:106</code>) ; la question est écrite dans « Ce que le code devra toucher »</td>
 </tr>
 <tr>
-<td>les boutons jamais touchés par le parcours</td>
-<td>huit repères, dont « La même chose que le devis » depuis la facture</td>
-<td>tous touchés ; <strong>le dernier cachait un vrai défaut</strong>, l'écran ne se redessinait pas : corrigé (<code>reprises</code>)</td>
+<td>les boutons jamais touchés : <code>parcourir.mjs</code> lu contre les repères <code>data-atlas</code> des deux écrans</td>
+<td>huit gestes, dont « La même chose que le devis » depuis la facture</td>
+<td>tous touchés ; <strong>ce dernier cachait un vrai défaut</strong>, l'écran ne se redessinait pas : corrigé (<code>planche.tsx:126</code>), tenu par <code>parcourir.mjs:46</code></td>
 </tr>
 <tr>
-<td>le code mort</td>
+<td>le code mort : <code>grep -n PastilleAjout appli/scripts/devis-et-facture/planche.tsx</code></td>
 <td>un import jamais employé</td>
-<td>retiré</td>
+<td>retiré : <code>grep -c PastilleAjout appli/scripts/devis-et-facture/planche.tsx</code> rend 0</td>
 </tr>
 <tr>
-<td>refaire la planche</td>
+<td>refaire la planche : <code>git ls-files</code> et l'usage écrit dans <code>composer.mjs</code></td>
 <td>l'origine des deux logos n'était pas dite</td>
-<td>écrite en tête de <code>composer.mjs</code></td>
+<td>écrite (<code>composer.mjs:10</code>)</td>
 </tr>
 <tr>
-<td>les inventaires</td>
-<td>absents</td>
-<td>cette section et la précédente</td>
+<td>les sections du document : <code>grep -n '^## ' docs/lot-planche-meme-chose-pour-la-facture.md</code></td>
+<td>les inventaires absents</td>
+<td>ajoutés : <code>grep -c "^## Les inventaires" docs/lot-planche-meme-chose-pour-la-facture.md</code> rend 1</td>
 </tr>
 <tr>
 <td>ce qu'elle n'a pas pu vérifier</td>
-<td>la page composée, le parcours, les types, l'adresse</td>
-<td>joués par la session, l'adresse après la poussée</td>
+<td>la page composée, le parcours, les types ; l'adresse publiée</td>
+<td>les trois premiers joués par la session (<code>parcourir.mjs</code>, <code>npx tsc --noEmit</code>) ; l'adresse après la poussée</td>
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 9</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La planche : à lui de dire si elle lui va. Le code ensuite, niveau 3.</p>
 </main>
 </body>

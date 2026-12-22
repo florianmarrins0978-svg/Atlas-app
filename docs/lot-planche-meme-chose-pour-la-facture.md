@@ -54,8 +54,8 @@ Les fichiers de l'inventaire ci-dessous, à relire au codage :
 
 | Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué |
 |---|---|---|---|
-| `appli/scripts/devis-et-facture/`, neuf | sans objet, rien n'est corrigé | personne : `git grep devis-et-facture` ne rend que le lot | `npm run verifier:avant-fusion`, `parcourir.mjs` |
-| `appli/essais.html`, un lien de plus | sans objet | le site des planches | l'adresse publiée, après la poussée |
+| `appli/scripts/devis-et-facture/`, neuf | aucun défaut corrigé dans `src/` : `git diff --name-only origin/main -- src` : 0 | `git grep -l "appli/scripts/devis-et-facture"` : le dossier et ce document seuls | `npm run verifier:avant-fusion` : 760 suites sur 760 ; `node appli/scripts/devis-et-facture/parcourir.mjs` : 44 sur 44 |
+| `appli/essais.html`, un lien de plus | une page liée absente : `git ls-files appli/soignee/la-meme-chose-pour-la-facture.html` : 1, elle y est | `git grep -l "essais.html" -- .github scripts` : `pages.yml`, qui vérifie chaque lien, et cinq scripts | `npx tsx scripts/test-assembler-site.ts`, `npx tsx scripts/test-pages-servies-reprise.ts` |
 
 ## Les contrôles
 
@@ -65,16 +65,16 @@ Les fichiers de l'inventaire ci-dessous, à relire au codage :
 
 ## La revue indépendante
 
-| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait |
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
-| les textes qui supposent une seule allure | « Elle habille votre devis et votre facture » contredisait les onglets ; la page de la facture s'annonçait « votre devis » | corrigés (`composer.mjs`, `RETOUCHES`) |
-| régler tout ce qu'on peut régler | sur « Placer », la page gardait la police et l'accent de la photo | corrigé : chaque police est rendue, l'accent et l'encre suivent |
-| la photo de la facture | elle promettait de ne pas toucher au devis, or les mentions sont communes | la phrase ne parle plus que de l'allure ; la question est écrite plus haut |
-| les boutons jamais touchés par le parcours | huit repères, dont « La même chose que le devis » depuis la facture | tous touchés ; **le dernier cachait un vrai défaut**, l'écran ne se redessinait pas : corrigé (`reprises`) |
-| le code mort | un import jamais employé | retiré |
-| refaire la planche | l'origine des deux logos n'était pas dite | écrite en tête de `composer.mjs` |
-| les inventaires | absents | cette section et la précédente |
-| ce qu'elle n'a pas pu vérifier | la page composée, le parcours, les types, l'adresse | joués par la session, l'adresse après la poussée |
+| les textes qui supposent une seule allure : « devis » et « facture » cherchés par `grep` dans `PlacerClient.tsx`, `pieces.tsx`, `page.tsx`, lecture de `AllureClient.tsx` | « Elle habille votre devis et votre facture » contredisait les onglets ; la page de la facture s'annonçait « votre devis » | corrigés : `appli/scripts/devis-et-facture/composer.mjs:31` et `composer.mjs:39` |
+| « régler tout ce qu'on peut régler », en lisant `planche.tsx`, `rendre.mts` et `actions.ts` | sur « Placer », la page gardait la police et l'accent de la photo | corrigé : chaque police est rendue (`rendre.mts:42`), l'encre et l'accent suivent (`planche.tsx:152`), contrôlé par `parcourir.mjs` |
+| ce que la photo écrit, en lisant `src/server/ai/services/lire-allure-devis.ts:421` | la planche promettait de ne pas toucher au devis, or les mentions sont communes | la phrase ne parle plus que de l'allure (`actions.ts:106`) ; la question est écrite dans « Ce que le code devra toucher » |
+| les boutons jamais touchés : `parcourir.mjs` lu contre les repères `data-atlas` des deux écrans | huit gestes, dont « La même chose que le devis » depuis la facture | tous touchés ; **ce dernier cachait un vrai défaut**, l'écran ne se redessinait pas : corrigé (`planche.tsx:126`), tenu par `parcourir.mjs:46` |
+| le code mort : `grep -n PastilleAjout appli/scripts/devis-et-facture/planche.tsx` | un import jamais employé | retiré : `grep -c PastilleAjout appli/scripts/devis-et-facture/planche.tsx` rend 0 |
+| refaire la planche : `git ls-files` et l'usage écrit dans `composer.mjs` | l'origine des deux logos n'était pas dite | écrite (`composer.mjs:10`) |
+| les sections du document : `grep -n '^## ' docs/lot-planche-meme-chose-pour-la-facture.md` | les inventaires absents | ajoutés : `grep -c "^## Les inventaires" docs/lot-planche-meme-chose-pour-la-facture.md` rend 1 |
+| ce qu'elle n'a pas pu vérifier | la page composée, le parcours, les types ; l'adresse publiée | les trois premiers joués par la session (`parcourir.mjs`, `npx tsc --noEmit`) ; l'adresse après la poussée |
 
 ## La mesure
 
