@@ -62,7 +62,6 @@
 <p><strong>État : batterie verte, poussé sur <code>main</code> le 16 décembre</strong>, avec le lot des devis reçus d'un fournisseur, que la même branche porte. Niveau 3 (argent). Son « oui » : <em>« si tout a été corrigé à la racine et qu'il n'y a pas de rustine […] oui, tu peux jouer la batterie »</em>. Les chiffres en §6.</p>
 <hr>
 <h2 id="1-verdicts-sur-le-prompt">1. Verdicts sur le prompt</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
 <th>Verdict</th>
@@ -115,7 +114,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="2-les-cinq-fusions">2. Les cinq fusions</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chacune : un test rouge d'abord, une seule version gardée dans <code>src/lib/</code>, les autres supprimées, la dette baissée dans le même geste, le test gardé.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui était faux</th>
@@ -156,7 +154,6 @@
 </tbody></table></div>
 <p><strong>Sa décision du 16 décembre, qui s'applique aux cinq</strong> : <em>« l'application est en phase de test […] on n'est pas obligé de modifier ce qui est déjà en cours. Les PDF qui gardent l'ancien montant avec 1 centime de moins, c'est pas grave. Ce qui compte, c'est que les problèmes soient corrigés. »</em> Aucun montant déjà enregistré n'est réécrit.</p>
 <h2 id="3-fait-autrement-que-le-prompt-et-pourquoi">3. Fait autrement que le prompt, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le choix des fusions.</strong> La liste de départ citait le taux de TVA écrit deux fois (<code>tauxLisible</code>) et les centimes (<code>enCentimes</code>). Mesurées, leurs copies ne divergent sur <strong>aucune</strong> donnée de la base (taux et montants y ont deux décimales) : elles restent des doublons, pas des erreurs. La ville d'une adresse et l'acompte du réglage, eux, <strong>imprimaient</strong> du faux. « L'argent d'abord » a été lu comme « ce qui est faux d'abord » ; les deux autres sont dans l'inventaire, pour la vague suivante.</li>
 <li><strong>La ville n'est pas de l'argent pur</strong> : c'est la lettre de relance d'une facture impayée et l'attestation fiscale du crédit d'impôt, deux documents qu'on produit devant un juge ou les impôts. Elle est entrée dans la vague pour cette raison.</li>
@@ -164,21 +161,18 @@
 <li><strong>L'arrêt demandé devant un document existant</strong> (« un document envoyé ne change jamais de montant ») n'a pas eu à jouer : sa décision le rend sans objet en phase de test, et aucune fusion ne réécrit une ligne enregistrée.</li>
 </ul>
 <h2 id="4-laissé-et-pourquoi">4. Laissé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>« Acompte à la commande » dans les conditions générales d'origine</strong> (<code>src/lib/conditions-generales.ts</code>). C'est un texte juridique : il se compare mot pour mot à celui que l'artisan a gardé, et le reformuler change la pièce de tous ceux qui ne l'ont pas touchée. « À la commande » y dit la même chose (la commande est le devis signé). <strong>Sa réponse du 17 décembre 2026 : non</strong>, le texte reste tel quel.</li>
 <li><strong>Les planches déjà publiées dans <code>appli/</code></strong> qui montrent « Acompte à la commande » : ce sont des images d'un jour, pas l'appli.</li>
 <li><strong>Un import jamais appelé</strong> (<code>tauxLisible</code> dans <code>src/server/pdf/document-commun.ts:37</code>) : hors de ce lot, inscrit à l'inventaire.</li>
 </ul>
 <h2 id="5-ce-qui-a-été-dit-et-se-révèle-faux">5. Ce qui a été dit et se révèle faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>« Treize étapes »</strong> (le lot des devis reçus, <code>CHANGELOG.md</code>, <code>PROJECT_STATE.md</code>, le document du lot) : il y en a onze. Corrigé.</li>
 <li><strong>Les trois lectures parallèles écrivent qu'« une autre session modifiait l'arbre »</strong> : c'était cette session, en train de fondre le montant d'une ligne. Retiré des relevés gardés.</li>
 <li><strong>« Le lot a changé »</strong>, disait le contrôle après la deuxième fusion de <code>main</code> : faux. La part du lot était la même, ligne pour ligne ; c'est <code>main</code> qui avait touché trois de ses fichiers ailleurs. J'ai relancé la batterie entière sur ce mot, et tu l'as arrêtée. Le contrôle est corrigé à la racine : il compare désormais la part du lot dans chaque fichier (<code>cheminsOuLeLotABouge</code>, <code>ARCHITECTURE.md</code> §716), et la seconde fusion s'est rejouée en petite batterie.</li>
 </ul>
 <h2 id="6-les-chiffres">6. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -229,7 +223,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="7-ce-qui-reste-ouvert-et-qui-le-tranche">7. Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

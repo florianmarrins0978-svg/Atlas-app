@@ -63,7 +63,6 @@
 <p><strong>Pas de maquette pour ce lot, et c'est voulu.</strong> Il n'invente aucune apparence : il fait entrer quatre écrans dans la grammaire des treize autres, que vous avez déjà validée. Ce qui se montre ici, ce sont donc des <strong>captures de l'application</strong> — pas un dessin.</p>
 <hr>
 <h2 id="le-défaut-et-pourquoi-il-ne-se-voyait-pas">Le défaut, et pourquoi il ne se voyait pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur dix-sept écrans des Réglages, <strong>quatre se dessinaient leur propre en-tête</strong> au lieu d'employer la pièce commune : « Mon agenda », « Mes prix », « Mes mesures » et le vocabulaire.</p>
 <p>Chacun était juste pris isolément. Ensemble, ils divergeaient :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -91,7 +90,6 @@
 <p><strong>Et l'assistant manquait là où il sert le plus.</strong> Le recours — le bouton vert qui ouvre l'aide — était absent de « Mon agenda » et de « Mes prix », c'est-à-dire des deux écrans les plus difficiles des Réglages.</p>
 <hr>
 <h2 id="ce-qui-a-été-fait">Ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Fichier</th>
 <th>Quoi</th>
@@ -121,7 +119,6 @@
 <p><strong>Le surtitre de « Mon agenda » disait « Mes disponibilités ».</strong> Il dit « Réglages ». La grammaire de ce mot est <em>d'où l'on vient</em>, pas <em>de quoi ça parle</em> : c'est ce qui permet de savoir où la flèche ramène sans l'essayer.</p>
 <hr>
 <h2 id="mesuré-après">Mesuré, après</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npx tsx --env-file=.env scripts/capture-entetes-reglages.mts</code>, à 390 × 664 :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
@@ -176,19 +173,16 @@
 <p><strong>Les deux témoins ne sont pas de l'ornement.</strong> Sans un écran qui employait déjà la bonne en-tête, ce tableau ne dirait pas si les quatre autres ont rejoint la grammaire ou en ont inventé une nouvelle.</p>
 <hr>
 <h2 id="deux-choses-que-seule-la-capture-a-montrées">Deux choses que seule la capture a montrées</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>1. Un titre qui se cassait en deux, à cause de l'assistant.</strong> « Le vocabulaire de mon métier » tenait sur une ligne à 32 px. Passé à 36, avec la pastille de l'assistant à sa droite, il se coupait en deux lignes — le défaut exact que le dépôt surveille depuis le 11 août.</p>
 <p><strong>L'écran s'appelle donc « Mon vocabulaire ».</strong> C'est la règle du lot 1 appliquée à elle-même : un titre qui ne tient pas est un titre trop long. Et il rejoint la famille — Mon agenda, Mes prix, Mes mesures, Mes données, Mon compte.</p>
 <p><strong>2. « Mon agenda » demande de créer un identifiant OAuth.</strong> La capture montre ce qu'on y lit vraiment : <em>« Il faut d'abord créer des identifiants Google pour cette application »</em>, puis <code>console.cloud.google.com</code>, <em>« l'API Google Agenda activée »</em>, <em>« un identifiant OAuth de type application Web »</em>. Le raccordement Google <strong>n'est pas disponible</strong> tant que ce n'est pas fait.</p>
 <p>Ce n'est pas ce lot qui le répare — c'est le lot 5. Mais c'est pire que ce que je vous ai écrit hier : je n'avais signalé que le mot de passe iCloud, et le côté Google est au moins aussi hors de portée.</p>
 <hr>
 <h2 id="un-contrôle-a-été-retourné-pas-réparé">Un contrôle a été RETOURNÉ, pas réparé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-vocabulaire-editeur-e2e.ts</code> vérifie qu'un compte ordinaire ne se voit pas proposer le vocabulaire. Il cherchait la <strong>phrase</strong> « vocabulaire de mon métier ». L'écran renommé, ce contrôle serait resté <strong>vert en ne prouvant plus rien</strong> — le texte cherché n'existant plus nulle part.</p>
 <p>Il vise désormais l'<strong>adresse</strong> du lien. C'est la même correction qu'au lot 1, et la même raison : une adresse ne se renomme pas pour faire tenir un titre.</p>
 <hr>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée en entier sur votre poste, <strong>après</strong> la fusion avec <code>main</code>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -217,7 +211,6 @@
 <p><strong>Quatre rouges navigateur sont apparus</strong> par rapport à hier : <code>test-anneau-dictee-e2e</code>, <code>test-arrosage-e2e</code>, <code>test-brouillon-e2e</code>, <code>test-feuille-envoi-lisible-e2e</code>. Ils sont sur la note vocale, l'arrosage, le brouillon de devis et la feuille d'envoi — <strong>aucun des quatre ne mentionne un seul des écrans de ce lot</strong>, vérifié fichier par fichier, et ils tombent dans les zones que la fusion vient d'apporter. Je ne les mets pas sur le dos de la fusion pour autant : je dis seulement qu'ils ne sont pas de ce lot, et ils sont notés dans <code>TODO.md</code>.</p>
 <hr>
 <h2 id="ce-qui-reste">Ce qui reste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Lot</th>
 <th>Quoi</th>

@@ -60,10 +60,8 @@
 <h1 id="un-écran-attend-moins-la-base">Un écran attend moins la base</h1>
 <p><strong>7 décembre 2026.</strong> Sa phrase : <em>« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois »</em>. Puis : <em>« code la correction et surtout teste-la avant de me proposer de lancer la batterie »</em>.</p>
 <h2 id="en-une-ligne">En une ligne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Codé et éprouvé ici, pas en ligne.</strong> Deux passages. Le premier : Terminés de 117 allers vers la base à 55. Le second, <em>« pour toute l'appli »</em> : onze allers de moins sur chaque écran, et plus aucune connexion à la base rouverte après une pause. Du début à la fin, au toucher : Terminés d'environ 400 à 200 ms, Planning de 265 à 150, Paysage de 160 à 100. La batterie et les suites navigateur attendent son « oui ».</p>
 <h2 id="ce-qui-change-point-par-point">Ce qui change, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -101,7 +99,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="mesuré">Mesuré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Version bâtie, base de démonstration, à travers un relais qui fait payer environ deux millisecondes par aller (<code>scripts/relais-latence-base.mjs</code>), quatre tours, du toucher à l'écran (<code>scripts/mesurer-changement-d-ecran.mts</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
@@ -148,14 +145,12 @@
 </tbody></table></div>
 <p><strong>Ce que ces chiffres ne disent pas</strong> : la vraie distance jusqu'à la base en ligne, le processeur d'en ligne (0,5 vCPU), le réseau du téléphone. Le gain réel se lit sur son téléphone.</p>
 <h2 id="ce-qui-a-été-fait-autrement-que-prévu">Ce qui a été fait autrement que prévu</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Chantiers n'est pas regroupé.</strong> Ses dix-neuf lectures partent ensemble sur plusieurs connexions. Regroupées, elles passent l'une après l'autre sur une seule : 52 allers au lieu de 120, mais <strong>197 à 276 ms au lieu de 185 à 237</strong>. Plus lent, donc retiré. J'avais écrit « Terminés et Chantiers d'abord » : c'était faux pour Chantiers, et la mesure l'a montré avant de livrer.</li>
 <li><strong>Ma première détection d'une erreur avalée était insuffisante.</strong> Elle lisait l'état que Postgres annonce après une erreur ; cet état arrive dans le message suivant, parfois après que la lecture a rendu la main. Une version cassée exprès l'a montré : sur deux exécutions, une écriture avalée s'est perdue une fois. Corrigé avant livraison : un témoin sur chaque requête de la transaction partagée voit l'erreur avant la lecture.</li>
 <li><strong>La suite de contrôle avait deux trous</strong>, trouvés en cassant exprès le mécanisme : elle ne distinguait pas « la même personne dans son autre entreprise », ni le cas de l'état pas encore arrivé. Les deux cas sont ajoutés ; la suite rougit maintenant sur les sept versions cassées.</li>
 </ul>
 <h2 id="ce-qui-ne-peut-pas-arriver-et-ce-qui-le-tient">Ce qui ne peut pas arriver, et ce qui le tient</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-lecture-d-ecran-db.ts</code>, 20 cas, sous le rôle de l'application (la RLS s'applique) :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -191,7 +186,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="éprouvé-ici">Éprouvé ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -218,7 +212,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="second-passage--toute-lappli">Second passage : toute l'appli</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sa demande : <em>« fait l'amélioration pour toute l'appli »</em>.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
@@ -342,7 +335,6 @@
 <li>Une suite du dépôt (<code>test-double-verification-facultative</code>) cherchait l'ancienne forme de la lecture de session, changée au premier passage. Le premier passage avait donc laissé un rouge que je n'avais pas vu. Adaptée : elle vérifie toujours la même règle.</li>
 </ul>
 <h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

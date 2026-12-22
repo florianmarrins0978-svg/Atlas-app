@@ -60,7 +60,6 @@
 <h1 id="lier-des-lignes-du-devis-en-un-forfait--ce-qui-a-été-codé">Lier des lignes du devis en un forfait : ce qui a été codé</h1>
 <p>9 décembre 2026. Sa planche <code>soignee/devis-lier-en-forfait.html</code>, et sa consigne : <em>« ta planche me va, ne me fais pas d'erreur en la codant, vérifie qu'elle fonctionne, et corrige à la racine »</em>.</p>
 <h2 id="où-en-est-le-lot">Où en est le lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -79,7 +78,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-fait-lécran-point-par-point-de-la-planche">Ce que fait l'écran, point par point de la planche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>La planche</th>
 <th>L'écran</th>
@@ -122,7 +120,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-est-refusé-en-une-phrase-à-lécran">Ce qui est refusé, en une phrase à l'écran</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Le cas</th>
 <th>Pourquoi</th>
@@ -141,7 +138,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ta-question--les-anciennes-lignes-reviennent-elles-">Ta question : les anciennes lignes reviennent-elles ?</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Elles revenaient, et c'est corrigé, mais pas par moi.</strong> Le défaut était plus ancien que le forfait : un devis de dictée vidé se refabriquait tout seul en rouvrant la page. Je l'avais corrigé de mon côté ; une autre session l'avait corrigé la veille au soir, autrement et sans migration, et c'est sa correction qui est sur <code>main</code> (<code>devisAPreparer</code>, <code>dejaChiffree</code>, tenue par <code>test-devis-dictee-videe-e2e.ts</code>). Garder les deux aurait fait deux règles pour une seule question : <strong>la mienne est retirée</strong> (migration 0226 comprise, jamais partie chez toi).</p>
 <p>Joué dans le navigateur, sur téléphone, en vérifiant la base à chaque étape :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -174,7 +170,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="vérifié-avec-les-chiffres">Vérifié, avec les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -209,21 +204,18 @@
 </tr>
 </tbody></table></div>
 <h2 id="fait-autrement-que-la-planche-et-pourquoi">Fait autrement que la planche, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>La barre du bas prend la place de « Choisir la date ».</strong> Posée à part, elle passait sous la barre d'onglets de ton téléphone, et sur ordinateur le bouton vert dépassait de chaque côté. Vu à la capture, pas au test.</li>
 <li><strong>Le rond est à la place exacte de la croix.</strong> Au bout de la ligne, sur ordinateur, il couvrait le montant.</li>
 <li><strong>« dont 640 € de main d'œuvre » reste sous le forfait.</strong> La planche l'effaçait ; la part est juste (la somme de celles des lignes), et c'est ce qui explique le prix.</li>
 </ol>
 <h2 id="ce-que-jai-corrigé-dans-mon-propre-travail">Ce que j'ai corrigé dans mon propre travail</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>J'avais ajouté un refus pour qu'un forfait n'apprenne aucun prix. <strong>Retiré avant livraison</strong> : un forfait est une ligne à plusieurs travaux, et la règle qui décide déjà de ce cas (<code>prixAttribuable</code>) suffit. Deux règles pour la même question finissent par diverger.</li>
 <li>En liant, l'ordre des prestations sous le forfait tenait du hasard de la base (trouvé par la suite en base, qui a rougi en la rejouant). Corrigé : elles suivent l'ordre des lignes.</li>
 <li>Le test du bouton « Main d'œuvre » écrit plus tôt aujourd'hui faisait rougir les types : corrigé (une ligne), dans son propre lot.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

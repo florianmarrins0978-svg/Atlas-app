@@ -61,13 +61,11 @@
 <p><strong>6 septembre 2026.</strong> Le raccourci que vous avez validé sur la maquette <code>https://florianmarrins0978-svg.github.io/Atlas-app/pas-la-ce-jour.html</code>.</p>
 <hr>
 <h2 id="dabord-la-correction">D'abord, la correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Je vous ai dit que les absences ne bloquaient pas les dates proposées à vos clients. C'était faux.</strong> Elles les bloquent depuis le 14 août, et les trois chemins les voient : l'écran d'envoi, l'envoi lui-même, et la vérification quand votre client répond.</p>
 <p>Ma vérification avait été bâclée : j'avais cherché qui appelait une fonction de lecture, alors que le calcul interroge la table directement.</p>
 <p><strong>Donc ce lot n'est pas « remplacer l'agenda relié ».</strong> C'est un raccourci, et rien de plus.</p>
 <hr>
 <h2 id="ce-qui-change-pour-vous">Ce qui change pour vous</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Avant</th>
 <th>Maintenant</th>
@@ -86,25 +84,21 @@
 <p><strong>Votre correction du jour, appliquée :</strong> <em>« c'est pas les équipes, c'est le nom des salariés »</em>. L'écran affiche le nom que vous avez saisi — ou « Salarié 2 » tant que vous n'avez rien tapé, exactement comme l'écran des absences.</p>
 <hr>
 <h2 id="ce-que-je-nai-pas-ajouté-et-cest-le-plus-important">Ce que je n'ai PAS ajouté, et c'est le plus important</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Aucune nouvelle façon de fermer un jour.</strong> Le geste écrit <strong>la même ligne</strong> que l'écran des Réglages — une absence d'un jour —, et c'est le calcul existant qui retire la place. Une seconde façon de fermer un jour aurait fini par diverger de la première, et c'est votre disponibilité qui l'aurait payé : un jour fermé ici mais ouvert là-bas part chez un client.</p>
 <p>Aucune migration, aucune nouvelle action serveur : tout existait.</p>
 <hr>
 <h2 id="ce-que-seule-la-capture-a-montré">Ce que seule la capture a montré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le geste était en bas de la carte, et il tombait derrière le tiroir du bas.</strong> Les noms de vos salariés étaient coupés en deux — un geste qu'on ne peut pas viser.</p>
 <p>Mon raisonnement tenait pourtant : c'est le geste le moins fréquent des trois, donc il ne devait pas passer devant vos chantiers. <strong>Être inatteignable est pire qu'être second.</strong> Il est maintenant juste sous la date du jour.</p>
 <p><strong>Et je n'ai pas ajouté de défilement forcé pour rattraper ça</strong> : le dépôt en a retiré un le 3 septembre, parce qu'il soignait le symptôme et pas la place.</p>
 <hr>
 <h2 id="le-contrôle-et-ce-quil-a-coûté">Le contrôle, et ce qu'il a coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>scripts/test-pas-la-ce-jour-e2e.ts</code> part du planning et touche un jour comme vous — pas l'action serveur, sinon il resterait vert sur un écran où le geste n'apparaît pas.</p>
 <p><strong>Il mesure que le geste est ATTEIGNABLE</strong>, pas seulement présent : c'est exactement la nuance que la capture a révélée. Avant correction, il était bien là — et inutilisable.</p>
 <p><strong>Il sait échouer :</strong> geste retiré, quatre de ses cinq cas rougissent.</p>
 <p><strong>Il a sali la base une fois, et c'est corrigé.</strong> Une première version a échoué en cours de route en laissant deux absences derrière elle ; le tour suivant trouvait un jour déjà fermé et accusait le code. Il remet maintenant le jour à l'état ouvert avant de commencer <strong>et</strong> à la fin.</p>
 <hr>
 <h2 id="les-chiffres-de-la-batterie">Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><code>npm run verifier:avant-livraison</code>, jouée en entier sur votre poste.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -149,7 +143,6 @@
 <p>L'écran satisfait donc ses deux exigences. Son rouge vient de l'état de ses propres données, pas du planning. <strong>Ce n'est pas une preuve que tout va bien dans cette suite — c'est une preuve que ce lot-ci n'en est pas la cause</strong>, et elle reste à démêler.</p>
 <hr>
 <h2 id="ce-qui-reste">Ce qui reste</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>

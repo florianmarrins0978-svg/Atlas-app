@@ -62,7 +62,6 @@
 <p><strong>État : fait, éprouvé, sur la branche <code>claude/golden-color-all-themes-exf2ji</code>.</strong></p>
 <hr>
 <h2 id="1-ce-qui-nallait-pas">1. Ce qui n'allait pas</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Atlas a <strong>deux</strong> accents, et le partage n'est pas décoratif : le vert pin porte ce qu'on <strong>fait</strong> (le bouton, l'onglet où l'on est), l'or porte ce qu'on <strong>lit</strong> (l'accueil, les libellés d'état, les filets, le sceau, le compteur de la dictée).</p>
 <p>La planche du 14 août donnait à chaque charte son propre second accent, et le code le recopiait tel quel dans le jeton <code>or</code> :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -108,11 +107,9 @@
 </tbody></table></div>
 <p>Changer d'apparence ne changeait donc pas que le fond : <strong>cela repeignait tout ce que l'or porte</strong>, et sur trois apparences l'or n'existait plus du tout.</p>
 <h2 id="2-ce-qui-a-été-fait">2. Ce qui a été fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les <strong>huit</strong> apparences portent désormais l'or d'Origine, <code>#B98B47</code>, au caractère près — et <code>#C9A15E</code> pour ce qui se pose sur un aplat ou sur une photo.</p>
 <p><code>src/lib/chartes.ts</code> : deux constantes, <code>OR_ORIGINE</code> et <code>OR_CLAIR_ORIGINE</code>, posées sur les huit. La fonction qui construit une apparence ne reçoit plus de second accent du tout — un paramètre qui ne sert plus finit par resservir à autre chose.</p>
 <h2 id="3-ce-qui-a-été-mesuré-avant-de-figer-lor">3. Ce qui a été mesuré avant de figer l'or</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>L'alerte, le bordeaux et le vert pâle, eux, s'éclaircissent sur les apparences sombres, sinon ils disparaissent (§160). <strong>L'or n'en a pas besoin, et ce n'est pas une intuition :</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -142,7 +139,6 @@
 </tbody></table></div>
 <p>L'or se détache <strong>mieux</strong> sur les deux sombres que sur les cinq claires. Le remonter « par précaution » aurait corrigé ce qui n'était pas cassé — et cessé d'être le même or, c'est-à-dire manqué la consigne.</p>
 <h2 id="4-deux-décisions-prises-et-ce-quelles-coûtent">4. Deux décisions prises, et ce qu'elles coûtent</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Les valeurs de la planche pour ce second accent sont abandonnées.</strong> Elles étaient les siennes, choisies au pouce le 14 août devant seize propositions. Sa consigne du 31 les remplace : les deux ne peuvent pas tenir ensemble. Elles restent lisibles dans le tableau ci-dessus et dans les planches d'origine.</p>
 <p><strong>Deux phrases de présentation ont dû changer</strong>, sans quoi l'écran des réglages décrirait une application disparue :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -162,11 +158,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="5-ce-qui-nétait-pas-dans-la-demande-et-qui-est-corrigé-quand-même">5. Ce qui n'était pas dans la demande, et qui est corrigé quand même</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ce n'était pas une demande neuve.</strong> Le 27 août il l'avait déjà posée pour une seule apparence — <em>« lorsque je choisis l'apparence Brume, tout ce qui est en doré sur Origine le reste aussi sur Brume »</em> — et l'on avait corrigé Brume seule, sans voir que la règle valait pour les six autres. Une consigne exaucée sur un seul cas n'est pas une consigne exaucée ; c'est ce qui a fait revenir la même demande quatre jours plus tard.</p>
 <p><strong>Et aucun contrôle ne l'attrapait.</strong> Les deux suites d'apparences vérifiaient que <em>tous les jetons sont présents</em> et que <em>tout se lit</em> — vertes toutes les deux pendant que l'identité changeait. Un contrôle sur la lisibilité ne dit rien de l'identité : il lui fallait sa propre suite. Elle existe désormais (<code>scripts/test-chartes.ts</code>, « l'or est le même sur les huit chartes »), et elle a été <strong>vue rouge</strong> contre la version d'avant, en lui remettant la sauge de Pierre.</p>
 <h2 id="6-ce-qui-a-été-vérifié">6. Ce qui a été vérifié</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -193,7 +187,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="7-ce-qui-reste-ouvert">7. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien sur ce point. À décider par lui, s'il le veut : les apparences gardent aujourd'hui leur propre <strong>accent plein</strong> (le vert pin d'Origine devient bleu marine sur Brume, aubergine sur Prune). Sa consigne ne porte que sur l'or, et l'accent plein n'a donc pas été touché.</p>
 </main>
 </body>

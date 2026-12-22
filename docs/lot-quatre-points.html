@@ -60,7 +60,6 @@
 <h1 id="tes-quatre-points-dune-seule-batterie">Tes quatre points, d'une seule batterie</h1>
 <p>17 décembre 2026. Ta demande : <em>« Fais les points 2, 4, 1 et 3 avec une seule batterie si c'est possible. Garde en tête que je veux éliminer toute rustine et avoir que des corrections à la racine. »</em></p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Verdict</th>
@@ -99,15 +98,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="point-1--chaque-saisie-dit--cest-enregistré-">Point 1 : chaque saisie dit « c'est enregistré »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le défaut, mesuré sur l'ancien code.</strong> Un prix changé au catalogue, une autre page, puis retour : l'écran montrait l'ancien prix, et le geste suivant pouvait le réécrire. Même chose pour un message au client. Partout où une saisie ne le disait pas (planning, réglages, catalogue, messages, assistant), le retour du téléphone te rendait la page d'avant.</p>
 <p><strong>La correction : une seule porte pour toute l'appli.</strong> Chaque saisie appelle <code>declarerLEcriture()</code>, après avoir écrit. La page te revient à jour, et celle gardée pour le retour est jetée. Un contrôle lit désormais <strong>tous</strong> les fichiers de saisie : une saisie neuve qui l'oublie fait rougir la batterie, sauf si sa raison est écrite (elle ne fait que lire, elle te connecte ou te déconnecte, elle envoie un code, c'est une page publique de ton client).</p>
 <p><strong>Ce qui est parti</strong> : près de quatre-vingts « relis la page » posés après une saisie. Ils masquaient le défaut sur la page ouverte, jamais sur celle du retour, et ils faisaient le travail deux fois.</p>
 <h2 id="point-2--le-partenaire-après-la-dictée">Point 2 : le partenaire après la dictée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La main d'œuvre d'un partenaire proposée après ta dictée a maintenant <strong>la case de ta marge et le compteur de tes gars</strong>, comme la feuille du devis. Ce sont <strong>les mêmes pièces</strong> : le même calcul (« 2 hommes × 2 jours × 450 €, plus 20 % »), la même relecture au serveur. Une troisième porte prendra ces pièces, pas une copie.</p>
 <h2 id="point-3--ta-ligne-par-chaque-porte">Point 3 : ta ligne, par chaque porte</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>J'ai rejoué ton geste (une ligne, puis une TVA à 10 %) par quatre portes, en vérifiant l'écran <strong>et</strong> la base :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>La porte</th>
@@ -140,7 +136,6 @@
 <p><strong>Écarté</strong> : tout remplacer par ce que dit le serveur (ce que tu tapes dans la case suivante disparaîtrait), et recharger la page après l'assistant (une rustine, qui laissait la réécriture des anciennes valeurs).</p>
 <p><strong>Le même défaut reste à un endroit, et je le dis</strong> : sur le même écran, le nom du client, l'adresse du chantier et tes coordonnées. L'assistant sait changer les deux premiers ; l'écran te les montrerait d'avant jusqu'au rechargement. La règle est prête, c'est noté dans <code>TODO.md</code>.</p>
 <h2 id="point-4--le-téléchargement">Point 4 : le téléchargement</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rejoué <strong>70 fois</strong> contre l'appli construite, sans rien changer au test ni à l'appli :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Conditions</th>
@@ -167,7 +162,6 @@
 <p><strong>Mon hypothèse, dite comme telle (confiance moyenne)</strong> : le test lit le libellé du bouton une seule fois, à l'instant où le fichier part, sans attendre. Si l'écran met quelques millisecondes de plus à remettre « Télécharger », le test lit encore « Un instant… ». Toi, tu ne verrais rien : le libellé revient aussitôt après. Ce qui me ferait changer d'avis : un rouge qui se rejoue, avec un bouton resté sur « Un instant… » plus d'une seconde.</p>
 <p>S'il retombe pendant la batterie, je garde son journal entier et je le rejoue seul, avant de toucher quoi que ce soit.</p>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Ce qu'elle tient</th>
@@ -206,7 +200,6 @@
 </tbody></table></div>
 <p>Avant la batterie, 17 suites du devis rejouées au doigt : <strong>17 sur 17 vertes</strong>.</p>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée le 17 décembre 2026, une seule fois pour les quatre points. Une première tentative s'est arrêtée à mi-chemin, sans un rouge : la machine a redémarré. Elle a été relancée telle quelle.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -233,7 +226,6 @@
 <p><strong>Le seul rouge : <code>test-placer-mon-logo-e2e</code></strong>, cas « une photo couchée par son téléphone se range debout ». Il est déjà rouge sur <code>main</code> depuis hier, noté dans <code>TODO.md</code> (« cause non trouvée ») ; ce lot n'y change que la déclaration d'écriture des actions du logo, et le rouge l'a précédée. Rejoué seul sur la base de <code>main</code> puis sur ce lot (<code>verifier-rouge-prealable.ts</code>) : <strong>vert des deux côtés</strong>. Verdict du garde-fou : aucune régression nouvelle, la fusion est ouverte.</p>
 <p>Ce rouge n'est pas corrigé ici : il sort des quatre points, et sa cause n'est pas trouvée. Je n'ai rien inventé pour le faire taire.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

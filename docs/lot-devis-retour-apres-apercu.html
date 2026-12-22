@@ -60,7 +60,6 @@
 <h1 id="le-devis-revient-de-laperçu-tel-que-tu-las-laissé">Le devis revient de l'aperçu tel que tu l'as laissé</h1>
 <p>16 décembre 2026. Ta remarque : <em>« Quand je clique sur aperçu et que je reviens en arrière, le gras souligné du devis a disparu. Pareil, une batterie de tests pour ça, que tu vérifies et corriges à chaque étape. »</em></p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ta demande</th>
 <th>Verdict</th>
@@ -83,7 +82,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Au retour, l'appli ressortait ton devis <strong>tel qu'il était au moment où tu l'avais ouvert</strong>, et non tel que tu l'avais laissé. Aucune de tes saisies ne lui disait « le devis a changé » : vingt-deux sur vingt-cinq ne le faisaient pas.</p>
 <p>Le plus grave n'était pas l'écran. <strong>Le geste suivant réécrivait en base ce que l'écran montrait.</strong> Mesuré sur ton cas : le gras était bien enregistré avant l'aperçu ; au retour, tu touches la description puis le prix, et le gras était effacé pour de bon.</p>
 <p>Même chose, trouvée en testant :</p>
@@ -110,13 +108,10 @@
 </tbody></table></div>
 <p><strong>Une piste pour ta ligne perdue de ce matin</strong> (la TVA à 10 %) : si tu étais passé par l'aperçu entre l'écriture de la ligne et la TVA, c'est exactement ce défaut. Il est corrigé ; je ne peux pas l'affirmer sans tes gestes.</p>
 <h2 id="la-correction">La correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un seul endroit : chaque saisie du devis, et chaque geste de mise en page de l'aperçu, dit maintenant « le devis a changé ». Au retour, l'appli relit ton devis. Rien ne bouge pendant que tu écris.</p>
 <h2 id="une-erreur-du-9-décembre-corrigée-ici">Une erreur du 9 décembre, corrigée ici</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le 9 décembre, pour ta panne « aperçu puis retour, mes anciennes lignes sont revenues », une session avait écrit que <strong>cette cause était écartée</strong>, parce que son test passait. <strong>C'était faux.</strong> Son test passait pour une raison sans rapport : il retirait une ligne juste avant de partir, et ce retrait forçait la relecture au retour. Sans ce retrait, le défaut était là.</p>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Ce qu'elle tient</th>
@@ -137,7 +132,6 @@
 <p><strong>Ce que la correction coûte</strong> : chaque saisie du devis renvoie la page à jour. Mesuré ici (serveur de développement, plus lent que le tien) : une saisie passe de 91 ms à environ 270 ms. Elle part en arrière-plan : tu ne l'attends pas en tapant.</p>
 <p><strong>Pas encore jouée : la batterie complète.</strong> Le devis, c'est l'argent : niveau 3. Elle attend ton « oui », avec le lot TVA de ce matin ; rien ne part sur <code>main</code> avant.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui tranche</th>

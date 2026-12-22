@@ -61,7 +61,6 @@
 <p><em>26 août 2026 · branche d'essai <code>fusion-essai</code> · <strong>RIEN N'EST POUSSÉ SUR <code>main</code></strong></em></p>
 <hr>
 <h2 id="a--état-avant-fusion">A — État avant fusion</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -114,7 +113,6 @@
 <p>Plus : conditions sur le devis, format de numéro, propositions sans chantier.</p>
 <hr>
 <h2 id="b--conflits">B — Conflits</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Onze fichiers en conflit</strong> : un de production, cinq de tests, cinq de mémoire.</p>
 <h3 id="1-srclibrubriques-reglagests--production">1. <code>src/lib/rubriques-reglages.ts</code> — production</h3>
 <div class="tablewrap"><table><thead><tr>
@@ -197,7 +195,6 @@
 <p><strong><code>ARCHITECTURE.md</code> : mes §170 et §171 renumérotés en §191 et §192.</strong> <code>main</code> est monté à §190, et la règle dit de renuméroter <strong>celui qui n'est pas encore sur <code>main</code></strong> — c'était le nôtre. Mes renvois croisés ont suivi ; ceux de <code>main</code> vers <strong>ses</strong> §170/§171 n'ont pas été touchés.</p>
 <hr>
 <h2 id="c--migrations">C — Migrations</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="lordre-final">L'ordre final</h3>
 <p>``<code> 0063_allure_documents.sql          0063_cles_appareil.sql 0064_conditions_sur_le_devis.sql  0064_secret_authentification.sql   ← M9 0065_preuve_recente.sql     ← M11 0065_roles_et_acces.sql 0066_format_numero.sql            0066_preuve_par_le_moteur.sql      ← M11 0067_isolation_contexte_vide.sql  ← F5   0067_propositions_sans_chantier.sql </code>``</p>
 <h3 id="cinq-numéros-partagés--et-pourquoi-ce-nest-pas-un-problème">Cinq numéros partagés — et pourquoi ce n'est PAS un problème</h3>
@@ -223,7 +220,6 @@
 <p>Les quatre migrations arrivées de <code>main</code> ont été relues une par une : <strong>aucune ne porte de <code>GRANT</code> ni de <code>REVOKE</code> sur <code>users</code>, sur les preuves ou sur les secrets d'authentification.</strong></p>
 <hr>
 <h2 id="d--sécurité-propriété-par-propriété">D — Sécurité, propriété par propriété</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Lot</th>
 <th>Propriété attendue</th>
@@ -290,7 +286,6 @@
 <p>La garde du lot 3 le ferme, et <strong>elle suit exactement le modèle que <code>main</code> documente lui-même</strong> pour <code>/reglages/tarifs</code> et <code>/reglages/prix</code> : <em>« ces deux pages portent leur propre garde <code>estProprietaire</code> […] et elles la gardent »</em>.</p>
 <hr>
 <h2 id="e--batterie">E — Batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Quatre fusions successives ont été nécessaires : <strong><code>main</code> a bougé pendant tout le travail</strong> — 185 commits, puis 19, puis 12, puis 27. Chaque mouvement a été réintégré, et la batterie rejouée quand le code arrivé touchait le nôtre.</p>
 <h3 id="le-tour-final-sur-létat-exact-destiné-à-la-fusion">Le tour final, sur l'état exact destiné à la fusion</h3>
 <div class="tablewrap"><table><thead><tr>
@@ -335,7 +330,6 @@
 <p>De 234/110 sur notre branche seule à <strong>258/115</strong> après fusion : <code>main</code> a légitimement ajouté 24 suites base et 5 suites navigateur. Aucun total n'a été reproduit artificiellement.</p>
 <hr>
 <h2 id="f--revue-hostile-après-fusion">F — Revue hostile après fusion</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="les-privilèges-mesurés-en-base">Les privilèges, MESURÉS en base</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -412,7 +406,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="g--régressions-classées-avec-preuve">G — Régressions, classées avec preuve</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="sur-la-première-fusion--trois-rouges-trois-causes">Sur la première fusion — trois rouges, trois causes</h3>
 <p><strong>1. <code>test-acces-roles-db.ts</code> — défaut du contrôle.</strong> Il lisait <code>users.password_hash</code> en direct. <strong>C'est M9 qui parle, pas une panne.</strong> Le contrôle passe désormais par la porte <code>SECURITY DEFINER</code> : même règle éprouvée, et il éprouve en plus le vrai chemin de connexion.</p>
 <p><strong>2. <code>test-assistant-explique-l-appli.ts</code> — défaut du contrôle</strong>, même famille : <code>returning()</code> nu sur <code>users</code>.</p>
@@ -429,13 +422,11 @@
 <p>Aucune assertion affaiblie. Aucun délai allongé. Aucune suite désactivée. Aucun <code>--force</code>. Aucune règle métier modifiée pour faciliter la fusion.</p>
 <hr>
 <h2 id="h--diff-final">H — Diff final</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Aucune modification opportuniste. Hors résolution de conflits, les seuls changements sont les quatre corrections du §G — chacune imposée par un rouge — et la mise à jour du commentaire de <code>rubriques-reglages.ts</code>, pour qu'il cesse de contredire la réalité fusionnée.</p>
 <p><strong>Rien n'a été traité de :</strong> F7 / RGPD, F10 / CSP, rôles Salarié et Commercial, <code>/catalogue</code>, qualité Dictée → Devis, sauvegardes, refonte, nettoyage.</p>
 <p><strong><code>ATLAS_PROXY_SAUTS</code> n'a pas été configuré.</strong> La valeur dépend de l'hébergement réel ; le comportement de repli est conservé.</p>
 <hr>
 <h2 id="i--défauts-encore-ouverts">I — Défauts encore ouverts</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="sécurité">Sécurité</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -498,7 +489,6 @@
 <p><strong>Toujours aucune. C'est le point le plus grave du dépôt</strong>, et il ne se règle pas en codant.</p>
 <hr>
 <h2 id="j--verdict">J — Verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h1 id="fusion-effectuée-mais-non-validée">FUSION EFFECTUÉE MAIS NON VALIDÉE</h1>
 <p><strong>Ce qui est démontré</strong>, et qui justifie « effectuée » :</p>
 <ul>

@@ -59,13 +59,11 @@
 <main>
 <h1 id="-lappli-est-lente---31-août-2026-au-soir">« L'appli est lente » — 31 août 2026, au soir</h1>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tu as rallumé ton espace, et pendant les minutes qui ont suivi, <strong>rien ne s'ouvrait</strong>. C'est ce que disait le bandeau en haut de ton écran : « Version rapide en construction ».</p>
 <p>Voilà pourquoi. Quand du code neuf arrive, ton espace doit refabriquer la version rapide de l'application — deux à cinq minutes. Pendant ce temps-là, il te servait une version d'atelier qui <strong>fabrique chaque écran au moment où tu l'ouvres</strong> : trente secondes à une minute et demie par écran, alors que GitHub coupe la connexion au bout d'une minute. Autrement dit : pendant toute la fabrication, tu ne pouvais ouvrir que les écrans que tu avais déjà ouverts.</p>
 <p><strong>Et ça recommençait à chaque fois.</strong> Il y a plusieurs sessions qui travaillent sur l'application en même temps ; à chaque redémarrage tu récupérais du code neuf, donc il refabriquait, donc tu repassais en lent. Ce n'était pas un mauvais moment à passer : c'était devenu ton état normal.</p>
 <p>C'est la huitième fois que tu le signales — les 14, 16, 17, 20, 25 et 29 août, puis deux fois le 31.</p>
 <h2 id="ce-qui-a-été-corrigé">Ce qui a été corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ta version rapide n'est plus jetée.</strong> Elle continue de te servir pendant que la nouvelle se fabrique à côté, et l'échange se fait tout seul à la fin.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -89,23 +87,19 @@
 </tr>
 </tbody></table></div>
 <h2 id="le-seul-défaut-et-il-est-dit-à-lécran">Le seul défaut, et il est dit à l'écran</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Pendant la fabrication, <strong>tu essaies le code d'avant</strong>. C'est important, parce que c'est exactement le malentendu qui nous a coûté deux heures le 12 août : tu essayais une correction sur une version qui ne la portait pas encore.</p>
 <p>Donc le bandeau te le dit maintenant, en toutes lettres :</p>
 <blockquote>Version rapide en construction — <strong>vous voyez celle d'avant.</strong></blockquote>
 <p>Quand le bandeau disparaît, tu es sur le code du jour.</p>
 <h2 id="au-passage--la-fiche-de-ton-espace-te-mentait">Au passage : la fiche de ton espace te mentait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>La fiche que ton espace publie disait ce soir, à deux lignes d'écart :</p>
 <p>``<code> Code SERVI : aucune version bâtie ✅ Tout concorde : le code récupéré est le code servi, et il est à jour. […] ce n'est pas votre espace — c'est le produit. </code>``</p>
 <p>La seconde phrase est fausse, et elle envoyait chercher le problème dans l'application alors que la cause était écrite juste au-dessus. Corrigé : cet état a maintenant son propre verdict, qui nomme la lenteur et dit combien de temps elle dure.</p>
 <p>Et son conseil a changé avec : elle disait « arrêtez puis rouvrez votre espace ». Maintenant qu'une fabrication en cours ne t'empêche plus de travailler, la rallumer <strong>jetterait</strong> cette fabrication. Elle dit donc l'inverse : attends, ça bascule tout seul.</p>
 <h2 id="ce-que-tu-as-à-faire">Ce que tu as à faire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Rien.</strong> Le prochain démarrage de ton espace prend le correctif.</p>
 <p>La première fois, il fabriquera encore une version rapide comme avant — il n'y en a pas encore une à garder. <strong>À partir de la suivante, tu ne devrais plus jamais retomber en mode lent.</strong></p>
 <h2 id="ce-qui-a-été-vérifié-et-comment">Ce qui a été vérifié, et comment</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Pas relu : <strong>joué</strong>. Une vraie version rapide fabriquée, son repère forcé sur un code périmé, puis le démarrage lancé pour de bon — deux fois.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -129,7 +123,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie-chiffres-exacts">La batterie, chiffres exacts</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -154,18 +147,15 @@
 <p><strong>Trois rouges rencontrés en chemin, tous corrigés, et il faut les dire.</strong> Aucun n'était un défaut de l'application : c'étaient des contrôles qui visaient la forme d'hier. L'un comptait les détachements de processus du fichier et en exigeait exactement deux ; un autre cherchait une ligne de code mot pour mot. Le troisième, lui, avait raison — un fichier refaisait de son côté la décision « est-ce le banc d'essai », ce que le dépôt interdit depuis M12 : c'est le code qui a été corrigé, pas le contrôle.</p>
 <p><strong>Et une difficulté qui n'est pas de ce lot.</strong> Les suites navigateur n'ont pas tenu d'une traite : le serveur d'essai a été <strong>tué par le noyau à 13,5 Go</strong>, comme les 27, 29 et 30 août. C'est un défaut connu de la machine des essais, sans rapport avec ton application ni avec ce correctif — le dépôt a un outil fait pour ça, qui les joue par groupes avec un serveur neuf à chaque fois. Les six suites qu'un groupe n'avait pas pu jouer ont été rejouées une par une : toutes vertes.</p>
 <h2 id="ce-qui-a-été-refusé-et-pourquoi">Ce qui a été refusé, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ne pas refabriquer quand le code de l'application n'a pas changé.</strong> Un quart des mises à jour ne touchent que de la documentation — elles déclenchent quand même une fabrication complète chez toi. C'est mesuré, et c'est vrai.</p>
 <p>Écarté quand même. Pour savoir « ce qui ne change rien à l'application », il faut une liste de dossiers ; se tromper d'un seul, c'est te servir le code d'hier en croyant te servir celui du jour — précisément la panne qu'on essaie d'éviter. Et depuis ce soir, une fabrication ne te coûte plus l'usage de l'application : le gain ne vaut plus le risque. C'est noté pour plus tard.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Deux choses, et ce sont les mêmes qu'avant :</p>
 <ul>
 <li><strong>on ne sait toujours pas pourquoi <code>node_modules/next</code> disparaît de ton espace</strong> (voir le document du 31 août à midi). Le banc répare la conséquence à chaque démarrage ;</li>
 <li><strong>sa mémoire reste juste</strong> — 8 Go, dont la fabrication en demande 2,5. Ce correctif enlève au moins une des deux charges qui se les disputaient : quand ta version rapide sert déjà, il n'y a plus rien à préchauffer, et la fabrication récupère les 900 Mo que le préchauffage lui prenait.</li>
 </ul>
 <h2 id="où-cest-écrit-dans-le-dépôt">Où c'est écrit dans le dépôt</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>ARCHITECTURE.md</code> §225 — le raisonnement, ce qui a été écarté, et les pièges</li>
 <li><code>scripts/relais-version-batie.mjs</code> — la règle de la relève</li>

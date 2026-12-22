@@ -60,7 +60,6 @@
 <h1 id="la-batterie-dintégration-du-28-octobre-2026">La batterie d'intégration du 28 octobre 2026</h1>
 <p>Sa demande, la nuit du 28 au 29 : vérifier le prompt d'une session qui n'arrivait pas à jouer la batterie des planches « pas sur <code>main</code> », parce que <em>« la batterie s'est coupée deux fois toute seule, bizarrement, ça n'est jamais arrivé »</em>, puis <em>« une fois vert tu peux fusionner, tu es autonome »</em>.</p>
 <h2 id="ce-que-le-prompt-affirmait-et-ce-qui-était-vrai">Ce que le prompt affirmait, et ce qui était vrai</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Affirmation du prompt</th>
 <th>Verdict</th>
@@ -108,12 +107,10 @@
 </tr>
 </tbody></table></div>
 <h2 id="pourquoi-la-batterie-sest-coupée-deux-fois">Pourquoi la batterie s'est coupée deux fois</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Ni le délai de 30 minutes, ni « Stop tout », ni la mémoire, ni le disque.</strong> La session lançait la batterie par <code>nohup … &amp;</code> dans une commande ordinaire : l'outil ne la suivait pas (<code>tasks: []</code>). Son tour fini, le conteneur s'est mis en veille, et la batterie est morte avec lui, au bout de 7 puis 5 minutes. Le journal le montre : « Allocating sandbox » à 20 h 06, puis un nouveau démarrage 25 secondes après la dernière ligne de la deuxième batterie.</p>
 <p><strong>Et une troisième cause, que personne n'avait vue</strong> : sur ces postes, toutes les suites navigateur tombaient. Le dépôt cherche Chromium à <code>/opt/pw-browsers/chromium-1194</code>, qui n'existe plus ici (c'est <code>chromium-1243</code>, lien stable <code>/opt/pw-browsers/chromium</code>). Même jouée jusqu'au bout, sa batterie aurait rendu 88 suites rouges sans aucun défaut du produit.</p>
 <p><strong>Ce qui marche</strong> : une tâche d'arrière-plan suivie par l'outil (2 heures autorisées), et <code>PLAYWRIGHT_EXECUTABLE_PATH=/opt/pw-browsers/chromium CHROMIUM_PATH=/opt/pw-browsers/chromium</code>. Trois batteries sont allées au bout cette nuit ainsi.</p>
 <h2 id="les-défauts-que-la-batterie-a-trouvés-dans-les-lots">Les défauts que la batterie a trouvés dans les lots</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Défaut</th>
 <th>D'où il venait</th>
@@ -136,7 +133,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-chiffres">Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -171,13 +167,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-dit-cette-nuit-et-qui-était-faux">Ce qui a été dit cette nuit et qui était faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>J'ai d'abord écrit que la branche d'intégration « n'existait que dans le conteneur de l'autre session » sans savoir si Payé par et Vos clients étaient perdus : ils ne le sont pas, ils attendent sur deux branches locales.</li>
 <li>La première batterie de cette session a été arrêtée exprès à mi-course : ses suites navigateur tombaient toutes faute de Chromium, son verdict ne valait rien. La deuxième a trouvé la suite de la grille des prix ; la troisième, complète, est celle qui a ouvert <code>main</code>.</li>
 </ul>
 <h2 id="ce-qui-reste-et-qui-tranche">Ce qui reste, et qui tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

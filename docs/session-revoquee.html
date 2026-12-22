@@ -62,10 +62,8 @@
 <p><strong>État :</strong> sur <code>main</code> le 23 octobre 2026, après que sa fiche d'espace a dit « Base : à jour » jusqu'à 0137 (§7). Batterie : §6.</p>
 <hr>
 <h2 id="1-le-défaut-en-une-phrase">1. Le défaut, en une phrase</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Se déconnecter effaçait le cookie, et rien d'autre.</strong> Chaque réponse du serveur repose ce cookie pour prolonger la session. Une réponse partie avant la sortie et revenue après le reposait : la session revivait. Le même trou laissait un cookie relevé avant la sortie valable après.</p>
 <h2 id="2-verdicts-point-par-point">2. Verdicts, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -104,16 +102,13 @@
 </tr>
 </tbody></table></div>
 <h2 id="3-la-piste-refusée--quun-préchargement-ne-prolonge-jamais-la-session">3. La piste refusée : qu'un préchargement ne prolonge jamais la session</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Elle ne fermait qu'une porte sur plusieurs.</strong> Une action serveur, une navigation, le sondage du bandeau du banc, partis avant la sortie, reposent le cookie exactement comme un préchargement. La piste aurait tari la source mesurée le 22 octobre, pas le défaut.</p>
 <p><strong>Et elle coûtait cher là où elle se posait.</strong> Il aurait fallu, dans le middleware, une seconde lecture de la session qui ne réémet pas, à côté de celle d'Auth.js : deux règles pour une seule question, dans le fichier le plus risqué de l'application.</p>
 <p><strong>La révocation la rend inutile</strong> : un cookie revenu par N'IMPORTE quel chemin est inerte.</p>
 <h2 id="4-ce-qui-a-été-trouvé-en-chemin-et-qui-nétait-dans-aucun-point">4. Ce qui a été trouvé en chemin, et qui n'était dans aucun point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le <code>GRANT</code> de la migration ne retirait rien.</strong> La première version accordait <code>SELECT, INSERT</code> au rôle de l'application, et croyait lui refuser l'effacement. Or les privilèges par défaut du schéma lui donnent les quatre droits sur toute table neuve. Le contrôle écrit pour le vérifier (« <code>atlas_app</code> ne peut ni effacer ni modifier une session fermée ») <strong>a rougi</strong> : il a effacé la ligne. Une injection SQL aurait donc pu rouvrir une session fermée. La migration retire désormais tout (<code>REVOKE ALL</code>) avant d'accorder.</p>
 <p><strong>L'ancienne parade de la suite a été retirée.</strong> Le 22 octobre, la suite attendait que la page se pose avant de confirmer, et laissait cinq secondes au cookie pour mourir : elle esquivait la course au lieu de la gagner. Elle confirme désormais dès que la feuille s'ouvre, au pire moment, et exige que la porte soit fermée.</p>
 <h2 id="5-ce-qui-a-été-décidé-et-ce-que-ça-coûte">5. Ce qui a été décidé, et ce que ça coûte</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Décision</th>
 <th>Pourquoi</th>
@@ -141,7 +136,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="6-les-chiffres">6. Les chiffres</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -182,7 +176,6 @@
 </ul>
 <p><strong>Une première batterie n'a rien mesuré</strong> : le conteneur de travail avait redémarré entre deux messages, et PostgreSQL avec lui. Base remontée, batterie rejouée en entier ; ce sont ses chiffres ci-dessus.</p>
 <h2 id="7-ce-qui-reste-ouvert">7. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Huit lectures directes de la session ne passent pas par <code>getCurrentCtx</code></strong> (gardes du gabarit, documents légaux, vérification de l'adresse, charte). Elles ne consultent ni la coupure de « me déconnecter partout » ni la fermeture de « se déconnecter ». Un cookie révoqué y obtient peu (lire sa charte, accepter les documents légaux, saisir le code de l'adresse), et rien des données de l'entreprise. Mais la règle « une session fermée n'ouvre rien » n'y tient pas. Inscrit dans <code>TODO.md</code> comme un lot de niveau 3 à part ; c'est à nous de le mener, il n'y a rien à trancher pour le patron.</p>
 <p><strong>Avant de livrer sur <code>main</code></strong> : la migration 0138 doit passer chez lui. Elle ne peut pas échouer sur sa base (une table neuve, sans données), mais le code qui la lit est sur CHAQUE écran : si une migration plus ancienne restait bloquée chez lui, 0138 ne passerait pas, et tous les écrans tomberaient.</p>
 <p>Sa fiche d'espace (lue le 23 octobre) date du 22 octobre à 06 h 38 : l'espace est arrêté depuis. Sa base était alors à jour <strong>jusqu'à 0134</strong>. Au prochain allumage, il appliquera 0135, 0136 et 0137 (les lots d'autres sessions) avant</p>

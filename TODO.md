@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ UNE REQUÊTE À LA FOIS SUR UNE CONNEXION (sa réponse du 21 décembre 2026) : SUR `main`, BATTERIE VERTE, À REGARDER SUR SON ESPACE
+
+`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755. Sa réponse : *« Corrige le »*. L'avertissement de `pg` vu à l'import venait de seize dépôts qui lancent leurs lectures ensemble sur la connexion unique d'une transaction ; la file se pose à la naissance de chaque connexion (`src/server/db/une-requete-a-la-fois.ts`).
+
+| | |
+|---|---|
+| ~~reste, à lui~~ | ~~la batterie entière~~ : **verte le 22 décembre 2026** (760 base, 266 navigateur, la connexion), jouée avec le lot de la photo ; sur `main` |
+| reste, sur son espace | le journal ne doit plus dire « already executing a query » en ouvrant l'import ; pas vérifiable ICI |
+
 ## ⏳ LE PAIEMENT EN PRODUCTION (21 décembre 2026) : CLÉ DE TEST POSÉE, LE RESTE À LUI
 
 `docs/scaleway-a-transmettre.md`, étape 7.
@@ -47,7 +56,7 @@
 | codé | 1. la croix devant chaque pièce lue la retire, « Remettre » la rend ; retirée, elle part au rangement, fichier par la file de purge ; 2. le crayon d'un client ouvre son nom, son adresse et son numéro, les clients qu'il a déjà proposés pendant la frappe ; 3. « Supprimer aussi <le client> », décochée, sur la confirmation d'une pièce qui est tout ce que sa fiche porte |
 | ~~reste, à lui~~ | ~~la batterie commune de la branche~~ : verte le 21 décembre 2026, avec les sessions 3 et 8 (`docs/lot-fusion-sessions-2-3-8.md`) |
 | tranché le 21 décembre 2026 | ~~les noms proposés~~ : *« 1 garde »*, la règle de toute l'appli (le début d'un mot) reste ; ~~son « etc »~~ : *« seulement les infos du client celle qui crée sa fiche, les infos des devis ou facture ne doivent pas pouvoir ce modifier »*, ce que le code faisait déjà, désormais tenu par `test-import-tableau.ts` ; l'e-mail ne se lit pas à l'import, il s'ajoute sur la fiche |
-| trouvé en chemin, hors de ce lot | un avertissement de `pg` au chargement de l'import (*« Calling client.query() when the client is already executing a query »*) : deux requêtes en même temps sur une même transaction, quelque part dans le rendu ; sans effet aujourd'hui, refusé par `pg@9`. Plusieurs dépôts le font (`git grep -n -A3 "Promise.all(\[" -- src/server \| grep "tx\."` : 18 lignes, dans 8 fichiers, le 21 décembre 2026 ; la commande lit les trois lignes qui suivent chaque `Promise.all`, une ligne de la fenêtre peut lui être extérieure : chacune se relit) ; un lot à part, accepté (*« 3 ok »*, 21 décembre 2026), à ouvrir depuis `main` après la batterie de la branche |
+| ~~trouvé en chemin, hors de ce lot~~ | ~~un avertissement de `pg` au chargement de l'import~~ : **codé le 21 décembre 2026** sur son *« Corrige le »* (`docs/lot-une-requete-a-la-fois.md`, `ARCHITECTURE.md` §755) : la file à la naissance de chaque connexion ; la batterie attend son oui |
 
 ## ⏳ TOURNER UNE PIÈCE IMPORTÉE (sa demande du 21 décembre 2026) : PLANCHE PUBLIÉE, À LUI DE CHOISIR, PUIS CODE
 
@@ -932,7 +941,7 @@ rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
 | ~~retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif)~~ | ~~aucune action serveur ne la refuse~~ | **FAIT le 15 décembre 2026** : `ligneFigee`, sauf la ligne que le comptable a rejetée |
 | ~~l'arrêt ne vérifie pas que le FEC est équilibré~~ | ~~`ecrituresEquilibrees` ne tourne qu'en suite~~ | **FAIT le 15 décembre 2026** : `refusDuDossierCompose` |
 | ~~un acompte noté sur le brouillon avant un arrêt, la facture émise après~~ | ~~il manque aux deux FEC~~ | **FAIT le 15 décembre 2026** : `reglementSaisiLe` |
-| le PDF du dossier ne liste pas les annulations (le FEC et l'Excel les portent) | avant d'arrêter, l'aperçu ne lui montre pas qu'un règlement rangé a été retiré | **SON CHOIX** : une planche d'abord (un changement visible se dessine), `docs/lot-reglement-retire-apres-l-arret.md` |
+| le PDF du dossier ne liste pas les annulations (le FEC et l'Excel les portent) | avant d'arrêter, l'aperçu ne lui montre pas qu'un règlement rangé a été retiré | **SON CHOIX** : **PLANCHE À REGARDER le 22 décembre 2026**, A, B ou C : `appli/soignee/annulations-sur-le-pdf.html`, `docs/lot-planche-annulations-sur-le-pdf.md` (ce que le code devra trancher y est écrit) |
 | la TVA d'une annulation se recalcule au retrait (`tvaDueDuReglement`), par la règle de Ma TVA et du FEC (`partsDesReglements`) | la réserve connue de cette règle (« un avoir émis APRÈS un acompte déplace les parts par taux », plus bas) la touche aussi : un avoir d'un autre taux émis entre l'arrêt et le retrait ferait différer sa TVA de celle que l'arrêté a écrite. **Pas vérifié** : aucun essai ne monte ce cas | se traite avec la réserve : garder les parts par taux de chaque règlement quand elles sont déclarées |
 | une écriture commencée avant l'instant de l'arrêt et validée après ses lectures (`ARCHITECTURE.md` §694) | elle porte une heure d'avant l'arrêt sans avoir été lue : elle manque aux deux dossiers. Fenêtre de quelques secondes | ranger à l'arrêt CE QUE le dossier a pris (une table d'appartenance) plutôt que de le déduire des heures |
 

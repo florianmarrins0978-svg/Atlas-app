@@ -59,12 +59,10 @@
 <main>
 <h1 id="la-facture-dacompte--la-planche-22-décembre-2026">La facture d'acompte : la planche (22 décembre 2026)</h1>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>Ok Et dessine l'autre planche aussi</blockquote>
 <p>« L'autre planche » : celle que la réponse précédente annonçait, la facture d'acompte d'un client professionnel, que la vague 2 des acomptes doit coder (<code>TODO.md</code>, « LES ACOMPTES NOTÉS AU FIL DU CHANTIER »). Sa réponse « 4. Oui » du 20 décembre : il a des clients professionnels, et à eux la loi veut une facture pour chaque acompte reçu (CGI art. 289, I-1-c). Sa règle de <code>CLAUDE.md</code> §3 bis : une planche d'abord, il choisit, puis le code.</p>
 <p>Le « Ok » a été pris pour la poussée sur <code>main</code> de la planche des quatre choix, faite avant ce lot (<code>20e49b53f</code>).</p>
 <h2 id="ce-qui-est-livré">Ce qui est livré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien dans <code>src/</code>.</p>
 <ol>
 <li><strong>La planche</strong> <code>appli/soignee/facture-d-acompte.html</code>, en tête de « L'appli soignée » dans <code>appli/essais.html</code>. Trois sujets :</li>
@@ -98,7 +96,6 @@
 <li><strong>Le moteur commun des planches</strong> (<code>scripts/planche-figee/composer.mjs</code>) prend une option <code>sujets</code> : chaque sujet en étape, ses variantes dessous, la phrase de celle qui est vue, une feuille de l'appli calée sous la tête. Ce code vivait dans la planche des quatre choix ; il y aurait été recopié. La planche des quatre choix le prend dans le moteur, et ses 14 gestes répondent comme avant.</li>
 </ol>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -126,7 +123,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -171,7 +167,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le papier est un vrai PDF</strong>, sorti du moteur des factures puis mis en image (<code>pdftoppm</code>), et non un dessin. Seul le titre change sur la facture d'acompte ; seuls les libellés sous le total changent sur la facture des travaux, par le champ que l'appli lit déjà.</li>
 <li><strong>Seulement pour un client professionnel.</strong> Un particulier ne change pas : la loi n'y oblige pas, et son « 4. Oui » portait sur ses clients professionnels. L'appli sait déjà les reconnaître (<code>estUneEntreprise</code>, <code>src/lib/civilite.ts:289</code>).</li>
@@ -180,10 +175,8 @@
 <li><strong>La facture d'acompte F-2026-039 n'a pas de papier figé</strong> : la planche n'en montre qu'un ; toucher la seconde le dit.</li>
 </ul>
 <h2 id="ce-que-je-recommande">Ce que je recommande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>A</strong>. Pour un client professionnel, la facture d'acompte n'est pas un choix : la loi la veut à chaque acompte reçu. Un bouton à toucher (B) laisse partir un acompte sans sa facture. Confiance : forte sur l'obligation (CGI 289, I-1-c) ; moyenne sur la mention attendue sur la facture des travaux (le numéro de chaque facture d'acompte déduite), à confirmer par sa comptable.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
 <th>Résultat</th>
@@ -218,7 +211,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un agent en lecture seule qui ne voyait pas la conversation, sur <code>origin/main...HEAD</code>. Six trouvailles, chacune relue dans le code puis corrigée ou écartée.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -262,13 +254,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 6</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui</th>

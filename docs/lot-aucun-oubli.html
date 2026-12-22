@@ -60,7 +60,6 @@
 <h1 id="aucun-oubli--le-document-de-retour-contrôlé-à-la-poussée-et-une-revue-indépendante-avant--fini-">Aucun oubli : le document de retour contrôlé à la poussée, et une revue indépendante avant « fini »</h1>
 <p>17 décembre 2026. Ta question sur les oublis, et ce qui la tient désormais sans la mémoire d'une session.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -135,12 +134,10 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les trois causes du prompt sont exactes : des listes de mémoire (8 PDF, puis 24, le code en sortait davantage), la vérification de ce qu'on a corrigé et pas de ce qui l'emploie, et ta question qui trouvait les oublis. Rien dans le dépôt ne demandait une liste avec sa commande, ni une relecture qui ne vienne pas de la session elle-même.</p>
 <p><strong>Le rappel du dossier ChatGPT ne t'a jamais servi.</strong> Il sortait avec le code 0 et écrivait sur la sortie d'erreur. La documentation de Claude Code est nette : <em>« Claude never sees stderr from a hook that exits 0 »</em>. Il n'a donc jamais rien dit à une session. Et il regardait <code>docs/pour-chatgpt/NN-<em>.md</code> (19 dossiers), une convention remplacée par les 117 <code>docs/lot-</em>.md</code>.</p>
 <p><strong>Le garde de <code>main</code> laissait passer une poussée dans un conteneur neuf.</strong> Trouvé au début de ce lot : ce conteneur n'avait pas <code>node_modules</code>. Le garde importait la règle des tirets, qui charge TypeScript, avant de lire la commande. Sans dépendances, il plantait avec le code 1, que Claude Code traite comme « laisser faire ». Toute poussée sur <code>main</code> passait alors sans niveau, sans verdict, sans rien.</p>
 <h2 id="ce-que-dit-la-documentation-de-claude-code">Ce que dit la documentation de Claude Code</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Lue le 17 décembre 2026.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -181,7 +178,6 @@
 </tbody></table></div>
 <p>Constaté en l'employant : <code>$ARGUMENTS</code> arrive bien au skill forké (le faux lot et ce lot ont reçu leur dossier). <strong>Pas vérifié en pratique</strong> : que <code>additionalContext</code> arrive au modèle quand le crochet ne pose aucune décision. La documentation donne le champ pour cet événement sans le lier à une décision ; aucune poussée de ce lot n'avait de rouge à annoncer.</p>
 <h2 id="la-correction">La correction</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -221,7 +217,6 @@
 </tbody></table></div>
 <p><strong>Ce que le contrôle voit, et ce qu'il ne voit pas.</strong> Il lit la forme : les sections, une commande et un nombre sur chaque liste, une revue qui dit ce qu'elle a cherché (« rien trouvé » sans ce qui a été cherché est refusé), les deux lignes de la mesure. Il ne juge pas la qualité : une commande peut être la mauvaise, une liste incomplète, une demande mal recopiée. Il ne prouve pas non plus que la revue a tourné. C'est la revue, puis la mesure, qui le disent.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -256,13 +251,11 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>« J'ai l'impression qu'à chaque fois, il y a beaucoup d'oublis. Comment on peut faire pour être sûr que lorsque je demande une correction puis une vérification, qu'il n'y ait aucun oubli ? »</em></p>
 <p>Et pendant le lot : <em>« Je veux également que lorsque tu fais des tests, que tu fasses de vrais tests, que tu montes une base et que tu me fasses de vrais tests, et que cette règle soit inscrite. »</em> Puis <em>« Oui »</em> pour que les suites navigateur des écrans touchés se jouent aussi sans te demander.</p>
 <p>Et après la livraison : <em>« Et je veux qu'à chaque fois, il vérifie en lisant le code et pas en inventant ou en déduisant. »</em></p>
 <p>Et dans le prompt du 17 décembre (<code>docs/prompt-aucun-oubli.md</code>) : <em>« Fais que cela ne dépende plus de la mémoire d'une session, ni de moi qui demande « t'es sûr ? ». Applique toi-même la première règle à ce lot : rien en double de ce qui existe déjà. »</em></p>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
 <th>Commande</th>
@@ -335,7 +328,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -441,7 +433,6 @@
 </tbody></table></div>
 <p>Et partout : <code>npx tsc --noEmit</code> à 0, ESLint à 0 sur les fichiers touchés, <code>test-pas-de-pansement.ts</code> à 0.</p>
 <h2 id="le-parcours-entier-sur-un-faux-lot">Le parcours entier, sur un faux lot</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un dossier détaché sur <code>origin/main</code>, une vraie petite correction (l'apostrophe ’ dans un rappel), et un document sans revue ni mesure.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -462,7 +453,6 @@
 </tbody></table></div>
 <p>La revue a trouvé dans ce faux lot ce que ta question trouvait d'habitude. Le dossier a été retiré.</p>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Jouée deux fois, chaque fois une fois la demande, les inventaires et « ce que chaque modification peut casser ailleurs » écrits. Chaque trouvaille a été relue dans le code avant d'être corrigée ou écartée.</p>
 <p><strong>La première revue</strong>, sur le lot livré. Ce qu'elle a cherché porte la commande de son propre rapport.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -594,7 +584,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Test</th>
 <th>Ce qu'il tient</th>
@@ -647,7 +636,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Niveau 2 (l'outillage, aucun écran) : <code>npm run verifier:avant-fusion</code>, sur ton oui, contre PostgreSQL et Redis montés dans ce conteneur (<code>source scripts/monter-base-locale.sh</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
@@ -669,7 +657,6 @@
 <p>Puis ta règle des vrais tests, inscrite dans le rappel : ce qui a bougé depuis ce verdict, rejoué seul sur la même base (<code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>) : types et lint verts, 727 suites base sur 727.</p>
 <p>Puis la seconde poussée, ta règle « en lisant le code », rejouée de même sur la base montée (<code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code>) : types, lint et atelier verts, 727 suites base sur 727, « la fusion est ouverte au niveau 2 ».</p>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
@@ -684,7 +671,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>

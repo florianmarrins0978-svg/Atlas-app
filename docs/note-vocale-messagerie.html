@@ -61,7 +61,6 @@
 <p><em>30 août 2026 · branche <code>claude/voice-note-ui-simplify-8mwebk</code></em></p>
 <hr>
 <h2 id="ce-qui-a-été-demandé-et-ce-que-ça-donne">Ce qui a été demandé, et ce que ça donne</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sa demande</th>
 <th>État</th>
@@ -120,7 +119,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="les-trois-exigences-de-la-fin-mesurées">Les trois exigences de la fin, mesurées</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Rien de tout cela ne se voit dans une suite fonctionnelle : c'est de la géométrie. Un script les mesure sur <strong>son</strong> écran — 390 × 664, un iPhone 13 barre d'adresse déduite — en entrant <strong>par son parcours</strong> (accueil → « Nouveau chantier », qui ouvre la fiche en feuille, pas en page) :</p>
 <p>``<code> npx tsx scripts/capture-dictee-fiche-client.mts /tmp/captures </code>``</p>
 <p>Ce qu'il rend aujourd'hui :</p>
@@ -129,14 +127,12 @@
 <p><strong>Les 48 px de vide pendant la dictée sont l'empreinte du bouton parti</strong>, et c'est voulu : il a demandé qu'il disparaisse. Faire grandir la zone de dictée pour les combler ferait descendre le micro d'une vingtaine de pixels <strong>sous le doigt qui vient de l'appuyer</strong> — le seul moment où l'écran doit être immobile.</p>
 <hr>
 <h2 id="le-défilement-latéral--deux-causes-pas-une">Le défilement latéral : deux causes, pas une</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Le champ du nom.</strong> Il était <code>flex-shrink-0</code> sans <code>flex-1</code> : il gardait la largeur naturelle d'un <code>&lt;input&gt;</code>, 273 px, et poussait le téléphone à 421 — soit 31 px hors d'un écran qui en fait 390. Toute la page suivait.</li>
 <li><strong>La pellicule de photos.</strong> <code>-mx-[26px]</code> sur un écran qui a 24 px de retrait : deux pixels de débordement de chaque côté. Invisibles, et suffisants.</li>
 </ol>
 <hr>
 <h2 id="ce-qui-a-été-fait-autrement-que-prévu-et-pourquoi">Ce qui a été fait AUTREMENT que prévu, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Les valeurs de resserrement viennent de SA planche, pas de mon jugement.</strong> Premier réflexe : rogner au petit bonheur — 46 px de case, 66 px de carré photo, 10 px de pastille. Puis relecture de <code>appli/note-vocale-choix.html</code>, celle qu'il a validée et à laquelle il a demandé de se référer : <strong>elle porte déjà toutes ces mesures, et elles sont plus serrées que les miennes.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -193,7 +189,6 @@
 <p><strong>La place réservée sous le bouton a été rendue.</strong> Dix-neuf pixels étaient gardés en permanence pour qu'un message d'erreur ne fasse pas sauter la mise en page. Cette ligne est la <strong>dernière</strong> de l'écran : rien ne la suit, donc rien ne bouge quand elle paraît. C'était une protection qui ne protégeait rien.</p>
 <hr>
 <h2 id="ce-qui-a-été-corrigé-en-cours-de-route-et-qui-était-faux">Ce qui a été corrigé en cours de route, et qui était faux</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le script de mesure rendait un vert qui ne prouvait rien.</strong> Il cherchait « ce qui est dessiné » dans la feuille entière — or le cadre qui défile l'occupe entièrement, donc le bas du contenu tombait toujours pile sur le bas de l'écran et « vide en bas : aucun » sortait en vert <strong>quoi qu'il arrive</strong>. Corrigé : on mesure à l'intérieur du cadre, jamais la feuille.</p>
 <p><strong>Et il mesurait le mauvais écran, deux fois.</strong> D'abord <code>/chantiers/nouveau</code> en page, qu'il ne voit jamais — 200 px de contrainte qui n'existent pas. Puis le document entier, alors que c'est la feuille qui défile en elle-même : la hauteur du document ne bouge pas d'un pixel pendant que la moitié basse est sous le pli.</p>
 <p><strong>Le contrôle sait rougir</strong>, et cela a été éprouvé : <code>HAUTEUR=560</code> rend un écran trop court, et il annonce alors les 101 px qui passent sous le pli.</p>
@@ -220,7 +215,6 @@
 <p><strong>Une suite a rougi pour rien pendant la première batterie</strong> (<code>test-fiche-pendant-relance.ts</code>). Cause : un serveur de développement tournait à côté et tenait le port 3000. C'est exactement ce que <code>CLAUDE.md</code> §5 interdit — la batterie est une machine à un seul occupant. Rejouée seule : verte. Rejouée dans une batterie propre : verte.</p>
 <hr>
 <h2 id="ce-qui-na-pas-été-touché-et-pourquoi">Ce qui n'a PAS été touché, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La réserve de 104 px sous la note vocale.</strong> Elle empêche l'écran de sauter au moment de l'appui. La rogner aurait rendu 12 px et coûté la stabilité du seul geste qui compte sur cet écran.</li>
 <li><strong>Le liseré doré en tirets du carré photo.</strong> C'est ce qu'il montrait du doigt le 22 août ; seule la taille a suivi sa nouvelle planche.</li>
@@ -228,7 +222,6 @@
 </ul>
 <hr>
 <h2 id="les-suites-qui-rougissaient-et-pourquoi-on-les-a-adaptées">Les suites qui rougissaient, et pourquoi on les a ADAPTÉES</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Cinq suites visaient l'ancien dessin plutôt que la règle. Aucune n'a été écartée, aucune assertion supprimée :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>La suite</th>
@@ -263,11 +256,9 @@
 </tbody></table></div>
 <p>C'est la règle du dépôt, et elle était déjà écrite dans deux de ces fichiers : <em>« quand une suite rougit après un retrait qu'il a demandé, on adapte le contrôle, on ne remet pas le libellé »</em>. Une assertion posée sur un mot rend l'écran impossible à changer.</p>
 <h2 id="ce-qui-nest-pas-vérifiable-ici-et-quil-faudra-regarder-sur-votre-espace">Ce qui n'est PAS vérifiable ici, et qu'il faudra regarder sur votre espace</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>L'avion mène au devis</strong> — le chemin est codé (<code>DevisDepuisDictee</code>, <code>auto</code> et <code>surLeDevis={false}</code> : la chaîne part seule, puis va sur la page du devis). Mais il ne se parcourt pas jusqu'au bout sur cette machine : <strong>elle n'a aucune clé d'IA</strong>, le mandataire refuse les fournisseurs, et la transcription s'arrête donc sur « la note n'a pas été transcrite ». Ce qui est éprouvé ici, c'est que la note part, que le chantier se crée, et que la chaîne démarre toute seule ; ce qui reste à voir chez vous, c'est la dernière marche.</p>
 <p>Le geste à faire, une fois le lot arrivé : ouvrir une fiche client, appuyer, dire deux phrases, appuyer sur l'avion — et dire si le devis s'ouvre.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui peut le trancher</th>

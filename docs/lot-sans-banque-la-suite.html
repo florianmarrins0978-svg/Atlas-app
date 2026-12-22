@@ -60,7 +60,6 @@
 <h1 id="sans-banque-la-suite--tes-cinq-choix-codés">Sans banque, la suite : tes cinq choix codés</h1>
 <p>21 décembre 2026. Tes cinq choix sur la planche « Sans banque, la suite » (<code>appli/soignee/sans-banque-suite.html</code>), codés dans le lot « dossier sans banque ». Niveau 3 (migrations 0247 à 0249, la TVA). La batterie du 21 décembre au soir : 746 suites base sur 747, 262 suites navigateur sur 263. Ses deux rouges sont corrigés (ci-dessous), et rejoués seuls, verts. Leur correction touche les routes de fichiers : le garde-fou de <code>main</code> demande une seconde batterie (<code>npx tsx scripts/verifier-ce-qui-a-bouge.ts</code> : « niveau 3 »).</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -123,11 +122,9 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <blockquote>« Payé par la À Autre je choisis ce que tu as proposer Apport la B Fournisseur la B Rejeter je choisis ce que tu as proposé »</blockquote>
 <blockquote>« On jouera une seule batterie à la fin »</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>« La suite » se mesure depuis <code>ee9057bfe</code> (la fusion de <code>main</code> qui la précède) ; le lot entier, depuis <code>origin/main</code>. Chaque nombre est la sortie de sa commande, le 21 décembre au soir, au commit de ce document.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -246,7 +243,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-écrans-regardés">Les écrans regardés</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le 21 décembre au soir, au commit <code>55e55432e</code>, sur un compte d'essai « Atelier Démo » créé pour l'occasion dans la base d'essai locale (deux dossiers : novembre arrêté avec un ticket rejeté, décembre avec quatre factures de fournisseurs, deux tickets, cinq virements), serveur lancé par la commande que tu as permise, puis arrêté. Le compte et ses scripts n'entrent pas dans le dépôt.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Écran</th>
@@ -283,7 +279,6 @@
 </tbody></table></div>
 <p>Pas regardés : la feuille rouverte d'un ticket rejeté et la feuille des catégories (la suite navigateur les ouvre et les remplit) ; la prise de photo (pas d'appareil ici) ; <code>/termines/tva/deductible</code>, <code>/termines/comptable/apercu</code> et la vérification d'une facture chez elle (aucune facture dans son dossier d'essai) ; <code>/reglages/donnees</code> (l'export se lit par <code>test-export-entreprise</code>) ; l'Excel et le PDF (lus par <code>test-dossier-trois-fichiers</code> et <code>test-dossier-comptable-pdf</code>). Les autres écrans que <code>npm run niveau</code> dit atteints (87 pour le lot entier) le sont par des modules partagés : leurs 30 suites navigateur se jouent dans la batterie.</p>
 <h2 id="les-sabotages">Les sabotages</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Chacun rouge sur le bon test, le fichier rendu ensuite.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -402,7 +397,6 @@
 </tbody></table></div>
 <p>Le premier sabotage de la photo (S3) visait <code>rendreCorrige</code> et restait vert : pour un ticket seul, « corrigé » se lit à sa date de retouche, <code>rendreCorrige</code> ne touche qu'une ligne de banque. Le contrôle était juste, le sabotage mal placé ; refait sur la date, rouge. Le contrôle « sans lecture » de la photo (revue point 7) comptait d'abord les appels d'une méthode qui n'existe pas (<code>lireImages</code>) : il ne pouvait pas rougir. Corrigé sur <code>lireImage</code>, il compte 0 lecture pour la photo seule, 1 pour le ticket scanné.</p>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -474,7 +468,6 @@
 <p>Après la fonte : 27 suites choisies parmi les 195 suites base qui lisent un fichier touché (celles qui passent un identifiant mal formé, et les deux du lot), 27 en code 0 ; les autres sont dans la batterie, qui les joue toutes.</p>
 <p>Pour monter une base neuve, la base d'essai locale a été effacée et remontée (<code>DROP DATABASE atlas_test</code>, une base jetable du conteneur, aucune de tes données) : une autre branche y avait laissé une table (<code>ecritures_correctives</code>, migration 0237 de <code>claude/charming-cori-10kc7n</code>) qui faisait rougir <code>test-export-entreprise</code>. Les 254 migrations y passent.</p>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le dépôt de la facture et sa lecture par l'IA ne se jouent pas dans le navigateur</strong> : la batterie coupe les clés, et sans lecture aucun total, donc aucun achat. La suite base passe par le vrai dépôt (<code>deposerDevisRecuAction</code>) avec une lecture scriptée ; la suite navigateur pose la facture par la même fonction que le dépôt appelle, et regarde ce que tu vois.</li>
 <li><strong>La date de la facture est celle de son dépôt</strong> : la lecture ne lit pas la date imprimée (<code>DevisLu</code>, <code>src/lib/devis-fournisseur-lu.ts:41</code>). Déposée le jour où elle arrive, c'est la même ; déposée des semaines après, elle entre au dossier du dépôt.</li>
@@ -490,7 +483,6 @@
 <li><strong>Les copies de la forme d'un identifiant</strong> devaient attendre une vague à part ; la règle de la maison (pas de batterie tant que le même défaut reste ailleurs) les a fait fondre dans ce lot : 24 fichiers appellent <code>estUnIdentifiant</code>. Restent 4 motifs qui extraient un identifiant d'une adresse ou d'un nom de fichier (<code>AssistantSidebar.tsx:32</code>, <code>sauts-de-page.ts:20</code>, <code>visionneuse-pdf.ts:46</code>, <code>enable-banking.ts:32</code>) : un autre calcul. Le schéma de l'outil de l'assistant <code>lire-dossier-client.ts:22</code> (<code>z.string().uuid()</code>) décrit l'argument au modèle : laissé.</li>
 </ul>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, un agent qui ne voyait ni la conversation ni mes conclusions, sur le diff de la suite (<code>ee9057bfe..HEAD</code>). Douze trouvailles ; chacune relue dans le code avant d'être corrigée ou écartée. Son rapport entier n'entre pas dans le dépôt ; ce qu'elle a lu pour chacune est dans la première colonne.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -574,14 +566,12 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 12</li>
 <li>trouvé par la batterie : 2 (le mode d'emploi, venu du lot ; le PDF, venu de <code>main</code>)</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>quoi</th>
 <th>qui</th>

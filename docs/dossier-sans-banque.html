@@ -62,7 +62,6 @@
 <blockquote>« Même si j'ai pas de banque reliée, le dossier comptable doit pouvoir se remplir manuellement. »</blockquote>
 <p>Elle prolonge celle du 14 décembre (<code>ARCHITECTURE.md</code> §705) : <em>« on ne peut pas avoir des documents qui ne se remplissent pas si on en remplit certains à la main, ils doivent tous se suivre »</em>. Elle touche tous les artisans : sans le contrat avec le prestataire bancaire (<code>docs/A-FAIRE.md</code> §13), seul le propriétaire de l'application peut relier une banque.</p>
 <h2 id="ce-qui-se-remplit-aujourdhui-sans-banque-mesuré">Ce qui se remplit aujourd'hui sans banque, mesuré</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Mesure du 20 décembre, sur la base de cette session : une entreprise sans banque, une facture de 1 200 € payée par chèque, un ticket Leroy Merlin de 120 € saisi dans Ma TVA, puis le dossier composé comme à l'arrêt (<code>composerLeDossier</code>).</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
@@ -97,7 +96,6 @@
 </tbody></table></div>
 <p>Pourquoi : un achat n'entre au dossier que par la ligne de banque à laquelle son ticket est relié (<code>lignesDuDossier</code>, puis <code>pourLeDossier</code>). Un ticket seul n'a pas de chemin. Et un achat de Ma TVA ne sait pas comment il a été payé : la table <code>achats_tva</code> n'a aucun moyen de paiement.</p>
 <h2 id="ce-que-je-propose">Ce que je propose</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Un achat saisi dans Ma TVA entre au dossier à sa date</strong>, comme une vente : la charge et sa TVA au journal des achats, la dette au fournisseur (401). C'est sa règle ; il n'y a rien à choisir.</li>
 <li><strong>La pièce est la seule source de l'achat, la banque ne fait que le payer</strong>, comme pour les ventes depuis §705 : une ligne de banque reliée au ticket écrit 401 contre 512, jamais la charge une seconde fois. Sans cela, un ticket rangé en novembre puis payé par une ligne lue en décembre compterait deux fois.</li>
@@ -105,7 +103,6 @@
 <li><strong>Chez elle, les trois rangées se remplissent de la même façon</strong> : Achats et frais lit les pièces saisies, avec ou sans ligne de banque ; Ventes ajoute les factures d'avant payées pendant le dossier, qui disent quand elles ont été payées.</li>
 </ol>
 <h2 id="ce-quil-tranche">Ce qu'il tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Le paiement d'un achat sans banque.</strong></p>
 <ul>
 <li><strong>A, recommandée.</strong> Rien de plus à saisir, sauf « Payé en espèces ? » sur le ticket. La dette au fournisseur reste ouverte jusqu'à ce que la banque, ou sa comptable avec son relevé, la solde. Les espèces ne passent jamais par une banque : c'est le seul moyen que rien d'autre ne dira. Rien n'est inventé.</li>
@@ -113,7 +110,6 @@
 </ul>
 <p><strong>L'apparence</strong>, sur la planche posée sur ses vrais écrans figés (<code>CLAUDE.md</code> §3 bis) : &lt;https://florianmarrins0978-svg.github.io/Atlas-app/soignee/dossier-sans-banque.html&gt;. « Aujourd'hui » et « Proposé » chez lui, « Chez elle », puis la feuille d'un achat en A et en B. Figée par <code>appli/scripts/dossier-sans-banque/figer.mts</code> (un compte d'essai sans banque, sa comptable entrée par sa porte), composée par <code>composer.mjs</code> à côté.</p>
 <h2 id="ses-réponses-du-21-décembre">Ses réponses du 21 décembre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><em>« un ticket scanné ou rempli, enfin ou pris en photo, même si j'ai pas de banque, il faut qu'il arrive »</em> : il arrive déjà dans Ma TVA, en TVA <strong>déductible</strong> (vu à l'écran, compte sans banque : trois achats, 54,26 €) ; le scan et la saisie à la main passent par la même action (<code>src/app/termines/tva/actions.ts:164</code>). Ce qui manque, c'est le dossier : le point 1 ci-dessus.</li>
 <li><em>« oui tu peux remplacer par ça »</em> : sans banque, le point ne dit plus « Tout est justifié » (rien ne peut savoir qu'une dépense manque), il compte : « 3 achats, 2 règlements », sur le fond neutre du bloc d'aujourd'hui. Le mois ne répète pas le point : il n'a plus d'état, comme ceux de l'année.</li>
@@ -122,11 +118,9 @@
 <li><em>« 2 non, garde le même aspect qui existe déjà »</em> : le contour noir de la case choisie de « Mes relevés » (<code>DossierEnCours.tsx:196</code>) reste tel quel.</li>
 </ul>
 <h2 id="codé-le-21-décembre">Codé le 21 décembre</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Les quatre points proposés, et B : <code>docs/lot-dossier-sans-banque.md</code>, <code>ARCHITECTURE.md</code> §747. Le point 4 compris : chez elle, Ventes ajoute les factures d'avant payées pendant le dossier, avec le jour de leur règlement.</p>
 <p>Ses réponses du même soir : un achat en espèces plus gros que la caisse prend ce qu'elle a, et le reste est un apport du dirigeant (108 en entreprise individuelle, 4551 en société), au lieu de bloquer l'arrêt (<em>« 1 ok »</em>) ; le 512 pour le chèque, le virement et la carte reste (<em>« 4 ok »</em>) ; un autre numéro se pose dans Réglages, Numéros de compte.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>quoi</th>
 <th>qui le tranche</th>

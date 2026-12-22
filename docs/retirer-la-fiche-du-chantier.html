@@ -61,11 +61,9 @@
 <p><em>4 septembre 2026 · lot suivant celui de la facture au planning</em></p>
 <hr>
 <h2 id="en-une-phrase">En une phrase</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>L'écran <code>/chantiers/[id]</code> ne montre plus rien. Son adresse existe toujours et <strong>redirige</strong> vers l'endroit où le travail s'est arrêté ; un chantier dont la date est posée ouvre <strong>sa journée</strong> au planning, portes levées.</p>
 <hr>
 <h2 id="1-le-brief-point-par-point">1. Le brief, point par point</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qui était demandé</th>
 <th>Verdict</th>
@@ -109,14 +107,12 @@
 </tbody></table></div>
 <hr>
 <h2 id="2-le-piège-et-il-était-pire-que-ce-que-le-brief-disait">2. Le piège, et il était pire que ce que le brief disait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le brief annonçait trois cas où <code>lienDeReprise</code> rendait <code>/chantiers/[id]</code>.</p>
 <p><strong>Il y en avait quatre</strong>, et le quatrième n'était pas dans la liste : un devis parti sans date encore posée. Et surtout, <strong>un cinquième chemin bouclait ailleurs</strong>, que personne n'avait relevé — <code>apresLesCoordonnees()</code> rendait la fiche du chantier quand aucune provenance n'était donnée. Enregistrer la fiche client y renvoyait, la redirection ramenait à la fiche client : le patron serait retombé sur le formulaire qu'il venait de quitter, sans comprendre.</p>
 <p>Les deux fonctions ont donc été corrigées <strong>avant</strong> la route, dans cet ordre.</p>
 <p><strong>Un contrôle nouveau empêche la boucle de renaître</strong> (<code>test-reprendre-ou-il-en-etait.ts</code>, <code>test-retour-du-devis.ts</code>) : il parcourt les huit états possibles d'un chantier et refuse que la reprise rende jamais cette adresse. Sans lui, un retour en arrière dans six mois se verrait chez lui, sur un chantier posé, et nulle part ailleurs.</p>
 <hr>
 <h2 id="3-où-mène-chaque-chemin-maintenant">3. Où mène chaque chemin, maintenant</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>D'où</th>
 <th>Vers</th>
@@ -162,14 +158,12 @@
 <p><strong>L'identifiant voyage, jamais la date.</strong> Le planning connaît déjà la date de chaque chantier ; la répéter dans l'adresse ferait deux vérités sur la même journée — un signet gardé une semaine ouvrirait le mois d'avant.</p>
 <hr>
 <h2 id="4-ce-qui-a-été-fait-en-plus-et-pourquoi-cétait-nécessaire">4. Ce qui a été fait EN PLUS, et pourquoi c'était nécessaire</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>« Sans date » et « En attente du client » n'avaient AUCUN lien vers le chantier.</strong> Ni chevron, ni nom cliquable, ni bouton. Tant que la fiche existait cela ne se voyait pas : la liste des chantiers y menait. En la retirant, un devis parti serait devenu injoignable — c'est-à-dire le cul-de-sac qu'il signalait le 8 août 2026, <em>« comment moi je fais pour avoir accès au devis ? »</em>, sous un autre nom.</p>
 <p>Les deux listes portent donc le <strong>même chevron et la même feuille</strong> que les journées. Aucune règle nouvelle : <code>portesDuPlanning</code> rend déjà le devis et la fiche client sur un chantier sans date, et pas la facture — un chantier qui n'a pas eu lieu ne se facture pas.</p>
 <p><strong>Le chevron, jamais le nom</strong> : sa consigne du 4 septembre.</p>
 <p>Et le chevron vit désormais dans <strong>une seule pièce</strong>, employée par les trois listes. Recopié trois fois, il aurait changé de couleur dans l'une le jour où l'on retouche les deux autres.</p>
 <hr>
 <h2 id="5-ce-qui-a-été-refusé-et-ce-que-ça-aurait-coûté">5. Ce qui a été REFUSÉ, et ce que ça aurait coûté</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Refusé</th>
 <th>Pourquoi</th>
@@ -197,7 +191,6 @@
 </tbody></table></div>
 <hr>
 <h2 id="6-ce-que-ça-coûte--les-deux-contreparties-écrites-plutôt-que-découvertes">6. CE QUE ÇA COÛTE — les deux contreparties, écrites plutôt que découvertes</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <h3 id="a-plus-aucun-écran-nouvre-la-fiche-du-client-depuis-un-chantier">a) Plus aucun écran n'ouvre la fiche du client depuis un chantier</h3>
 <p>Cette porte — « ce qu'on sait de ce client » : ses chantiers, ce qu'il doit — vivait dans le tiroir de la fiche du chantier, retenue le 16 août. Elle part avec l'écran.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -219,7 +212,6 @@
 <p>Il y arrive par le planning, dont la porte reste, et le retour du navigateur marche. C'est ce qu'un <code>?de=</code> aurait fermé — et il a été refusé plus haut. Si ça le gêne à l'usage, c'est ce refus qu'il faut lever.</p>
 <hr>
 <h2 id="7-les-suites--onze-adaptées-aucune-contournée">7. Les suites — onze adaptées, aucune contournée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Ce qu'elle visait</th>
@@ -274,7 +266,6 @@
 <p><strong>Un cas a été retiré sans remplaçant</strong>, et il faut le savoir : « le corps ne porte que l'anneau, et le tiroir garde tout le reste » défendait la maquette du 11 août sur un écran qui n'existe plus. Le réécrire sur la fiche client aurait été lui prêter une promesse qu'il n'a jamais faite sur cet écran-là.</p>
 <hr>
 <h2 id="8-les-chiffres-de-la-batterie">8. Les chiffres de la batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Étape</th>
 <th>Résultat</th>
@@ -360,7 +351,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="9-ce-qui-reste-ouvert">9. Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Quoi</th>
 <th>Qui peut trancher</th>

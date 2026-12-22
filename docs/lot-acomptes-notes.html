@@ -61,7 +61,6 @@
 <p><strong>20 décembre 2026 : la batterie commune est jouée, verte (742 suites base, 262 suites navigateur), et ce lot est sur <code>main</code></strong> : <code>docs/lot-batterie-commune-20-decembre.md</code>.</p>
 <p>Sa planche du 19 décembre 2026 (<code>appli/soignee/acomptes-au-fil-du-chantier.html</code>, <code>docs/lot-acomptes-au-fil-du-chantier.md</code>), codée en deux vagues sur <code>lot/acomptes-notes</code>. Niveau 3 : rien n'est sur <code>main</code>, la batterie attend son « oui ». <strong>Ce lot part avec <code>lot/acompte-decoche</code>, jamais l'un sans l'autre</strong> : il corrige la migration 0237 de ce lot-là dans son propre fichier (elle n'est jamais passée), et le code de l'un suppose le schéma de l'autre.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Sa demande</th>
 <th>Verdict</th>
@@ -119,7 +118,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-la-correction-a-supprimé">Ce que la correction a supprimé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le second chemin de la banque avant la facture</strong> : le virement qui attendait à part sur l'acompte du devis (<code>virements_recus.acompte_devis_id</code>), recopié en règlement à la naissance de la facture (<code>porterLesAcomptesRecus</code>). Retirés, avec leur clé, leur index unique, leur déclencheur (<code>acompte_efface_rend_son_virement</code>) et la clé composite d'<code>acomptes_devis</code>. <strong>Dans la migration 0237 elle-même</strong>, qui n'est jamais passée sur <code>main</code> (<code>.claude/rules/migrations.md</code>) : une 0239 qui les défaisait a été écrite, puis repliée dans 0237 et 0238.</li>
 <li><strong>La remise à zéro du virement écrite dans le code</strong> (<code>virementRedevientQuestion</code>) : remplacée par un déclencheur en base (<code>reglement_parti_rend_son_virement</code>), qui vaut pour toutes les portes, la fermeture d'un compte comprise.</li>
@@ -132,7 +130,6 @@
 <li>L'export de <code>pieceDuVirement</code>, qui n'a plus d'appelant hors de son fichier.</li>
 </ul>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>« Mr. Aubert »</strong> et non « M. Aubert » de la planche : la forme de ses papiers depuis le 13 août (<code>avecCivilite</code>, migration 0037).</li>
 <li><strong>« Noté en carte », « en virement »</strong> : les mots du moyen viennent de <code>LIBELLES_MOYEN</code>, comme partout.</li>
@@ -144,11 +141,9 @@
 <li><strong>Au dossier du comptable, une ligne reliée à une facture encore en brouillon attend son émission</strong> (<code>pour-mon-comptable.ts:192</code>) : « émise par Cause » ne se dit que vrai.</li>
 </ul>
 <h2 id="la-demande">La demande</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>« Très bien code ça pas de batterie » (19 décembre 2026, devant les captures du chemin), sur la planche dont ses messages du même jour sont la source :</p>
 <blockquote>« Ok, donc ça c'est un problème parce que il faut qu'il soit noté en tant que chèque. Et comment on peut faire pour l'ajouter avant la facture? Si c'est un chantier qui dure sur 6 mois, il faut pouvoir noter tous les acomptes. Il y en aura peut-être 5 ou 6. Il faut les noter au fur et à mesure. »  « lorsque je note un acompte et qu'après je veux créer la facture, l'acompte que j'ai noté n'apparaît pas. Est-ce normal? Et à partir d'où on a accès à la rubrique pour noter les acomptes? »  « Oui aucune limite d'accompte sur un devis ou sur une facture »</blockquote>
 <h2 id="les-inventaires">Les inventaires</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Tirés du lot tel qu'il est commité ; <code>&lt;les 33 modules&gt;</code> est la liste de la deuxième ligne, chemins sans extension.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Liste</th>
@@ -242,7 +237,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-chaque-modification-peut-casser-ailleurs">Ce que chaque modification peut casser ailleurs</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
 <th>Le même défaut ailleurs</th>
@@ -335,7 +329,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="la-revue-indépendante">La revue indépendante</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le skill <code>revue-des-oublis</code>, une fois, sur le lot avant ces corrections : seize trouvailles (quinze, et une de sa liste de ce qu'elle n'a pas pu vérifier).</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Ce qu'elle a cherché</th>
@@ -429,7 +422,6 @@
 </tr>
 </tbody></table></div>
 <h2 id="les-tests">Les tests</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Suite</th>
 <th>Résultat</th>
@@ -478,16 +470,13 @@
 <p>Les écrans vus par les suites navigateur, captures dans <code>/tmp/captures-atlas</code> : la carte « Chèque déposé », les tuiles sur « Oui », la remise reliée, la feuille du chantier et sa liste, la facture née avec ses acomptes, Ma TVA.</p>
 <p>La base d'épreuve de la session (<code>atlas_test</code>) a été reconstruite depuis les migrations corrigées : <code>_migrations</code> s'arrête à 0238, la colonne <code>acompte_devis_id</code> n'existe pas, le déclencheur est posé.</p>
 <h2 id="la-batterie">La batterie</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Pas jouée : « pas de batterie ».</p>
 <h2 id="la-mesure">La mesure</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>trouvé par la revue : 16</li>
 <li>trouvé par le patron après livraison : 0</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Point</th>
 <th>Qui le tranche</th>

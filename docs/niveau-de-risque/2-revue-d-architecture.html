@@ -61,7 +61,6 @@
 <p><strong>14 septembre 2026.</strong> Trois réserves ont été opposées à la proposition du graphe d'impact. Les trois sont fondées, et deux d'entre elles changent la règle.</p>
 <hr>
 <h2 id="réserve-1---compter-les-écrans-ne-suffit-pas-">Réserve 1 — « compter les écrans ne suffit pas »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Exacte.</strong> Le premier calcul ne comptait que les écrans. Il manquait <strong>24 routes API</strong>, <code>middleware.ts</code>, et trois entrées serveur (<code>seed</code>, <code>appariement</code>, <code>trimestre</code>).</p>
 <p><strong>Mais la réponse n'est pas d'énumérer les catégories</strong> — traitements serveur, génération de documents, Server Actions, « autres entrypoints pertinents ». Ce serait une liste de plus, et elle pourrirait comme la première.</p>
 <p><strong>Un point d'entrée est une propriété du graphe : un fichier que personne n'importe.</strong> Il est donc appelé de l'extérieur du code — par le routeur Next, un cron, un script. Rien à tenir à jour : le jour où un générateur PDF ou un cron est ajouté, il devient un point d'entrée tout seul.</p>
@@ -100,11 +99,9 @@
 </tbody></table></div>
 <p><em>Les trois <code>lib/</code> non importées sont soit du code mort, soit appelées depuis <code>scripts/</code> — le calcul ne parcourt que <code>src/</code>. À vérifier, pas à affirmer.</em></p>
 <h2 id="réserve-2---le-cas-de-référence-portait-sur-un-fichier-chantier-">Réserve 2 — « le cas de référence portait sur un fichier chantier »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Exacte, et c'était une erreur de mesure, pas de rédaction.</strong> Elle est racontée en entier au §4 de <code>1-lecture-du-brief.md</code>.</p>
 <p>Le lot réel : les huit fichiers de <code>src/app/clients/</code> sont tous à un rayon de <strong>1</strong>.</p>
 <h2 id="réserve-3---la-nature-compte-pas-seulement-le-nombre-">Réserve 3 — « la nature compte, pas seulement le nombre »</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>C'est la réserve la plus forte, et elle casse le seuil employé seul.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th>Fichier</th>
@@ -145,7 +142,6 @@
 <p>C'est l'asymétrie qui tient partout ailleurs dans ce dépôt : le doute tranche vers le haut.</p>
 <hr>
 <h2 id="3-les-angles-morts-et-ce-quon-en-fait">3. Les angles morts, et ce qu'on en fait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le graphe mesure le <strong>couplage de code</strong>. Il ne voit pas le couplage d'exécution.</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Angle mort</th>
@@ -171,7 +167,6 @@
 <p><strong>Ce qui les couvre :</strong> ce que le calcul ne sait pas résoudre remonte à 3, et les routes API se relient par leur <strong>chemin d'URL</strong> cherché dans le code, pas par leurs imports. <em>Une mesure impossible n'est jamais un vert</em> (<code>CLAUDE.md</code> §5).</p>
 <hr>
 <h2 id="4-la-règle-proposée">4. La règle proposée</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>``<code> niveau = MAX( plancher , rayon , gravité ) </code>``</p>
 <p>Jamais un minimum, jamais une moyenne.</p>
 <div class="tablewrap"><table><thead><tr>
@@ -203,7 +198,6 @@
 <p><strong>Réserve, et elle n'est pas levée :</strong> une suite qui navigue au clic plutôt qu'à l'URL échappe à ce repérage. À mesurer avant d'y compter.</p>
 <hr>
 <h2 id="5-le-lot-client-classé-pour-de-bon">5. Le lot client, classé POUR DE BON</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><strong>Branche trouvée :</strong> <code>claude/modifications-breaking-elsewhere-fp0x04</code>, commit <code>d0fc128c</code> — <em>« Ouvrir une porte "Modifier" sur la fiche du client »</em>.</p>
 <p>Son diff entier, mesuré :</p>
 <div class="tablewrap"><table><thead><tr>

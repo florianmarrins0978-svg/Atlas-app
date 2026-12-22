@@ -60,7 +60,6 @@
 <h1 id="le-paiement-de-labonnement-en-production">Le paiement de l'abonnement en production</h1>
 <p>21 décembre 2026. Ta question : <em>« Mon essai gratuit est terminé, comment je fais pour continuer sachant que les abonnements ne fonctionnent pas encore »</em>, puis : <em>« Vas-y, ajoute-les à la liste de production »</em>.</p>
 <h2 id="le-verdict">Le verdict</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Verdict</th>
@@ -93,23 +92,19 @@
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-se-passait">Ce qui se passait</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Ton téléphone ouvre <code>app.cause.fr</code>, la production chez Scaleway. Ton espace GitHub est un banc d'essai, avec sa propre base : ton compte <code>contact@cause.fr</code> n'y existe pas. La clé Stripe posée dans <code>.env.local</code> de l'espace ne pouvait donc rien changer à ton téléphone. J'ai cherché dans l'espace pendant des heures, et trois hypothèses étaient fausses (la clé non relue, l'adresse publique absente, deux espaces pour deux appareils), avant de lire la production elle-même : elle répondait, servait le code du jour, et la liste de ses secrets ne contenait pas la clé.</p>
 <h2 id="ce-qui-a-été-fait-autrement-ou-refusé">Ce qui a été fait autrement, ou refusé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>La correction de l'essai</strong> (l'essai fini ne ferme rien tant que le paiement n'est pas branché) : proposée, écartée par toi au profit de la clé de test, plus rapide.</li>
 <li><strong>Ce que la clé de test ouvre</strong> : n'importe qui peut s'abonner gratuitement avec la carte 4242 tant qu'elle est en place. C'est écrit dans la liste, à côté de la clé.</li>
 </ul>
 <h2 id="les-contrôles">Les contrôles</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><code>npm run niveau</code> : niveau 1, « rien qui s'exécute », aucun contrôle exigé.</li>
 <li><code>node scripts/garde-tirets.mjs</code> : code 0.</li>
 <li>Revue indépendante : pas faite, ce lot ne touche aucun code (<code>CLAUDE.md</code>, première règle, point 5 : une par lot de code).</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
