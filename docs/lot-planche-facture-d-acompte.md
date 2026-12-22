@@ -52,6 +52,8 @@ Rien dans `src/`.
 | la planche des quatre choix sans son code de variantes | ses états et ses gestes | recomposée sur ses écrans figés ; mêmes `data-va` qu'avant (`diff` des listes, vide) ; ses 14 gestes rejoués : 0 inattendu, 0 muet ; la variante allumée et sa phrase relues sur 4 gestes |
 | `appli/essais.html` | la page des essais, son assemblage | `npx tsx scripts/test-assembler-site.ts`, vert |
 | `TODO.md` | le contrôle des titres | `npx tsx scripts/test-todo-sans-titre-menteur.ts`, vert |
+| `appli/scripts/facture-d-acompte/figer.mts`, que `tsc` compile (`npm run niveau`) | les Types de tout le dépôt | `npx tsc --noEmit`, 0 erreur |
+| le commentaire de `appli/scripts/dossier-sans-banque/composer.mjs` | rien d'autre qu'un commentaire | `npx tsx scripts/test-pas-de-pansement.ts`, vert (il lit la marque `pansement assumé`) |
 
 ## Ce qui a été fait autrement, et pourquoi
 
@@ -96,11 +98,23 @@ chaque facture d'acompte déduite), à confirmer par sa comptable.
 
 ## La revue indépendante
 
-À remplir par la revue.
+Le skill `revue-des-oublis`, un agent en lecture seule qui ne voyait pas la
+conversation, sur `origin/main...HEAD`. Six trouvailles, chacune relue dans le
+code puis corrigée ou écartée.
+
+| Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
+|---|---|---|
+| `git diff --name-only origin/main...HEAD \| wc -l` | 1. l'inventaire annonçait 11 fichiers, la commande en rendait 9 | corrigé : le `CHANGELOG.md` et la page sont venus (trouvailles 2 et 3) ; l'inventaire dit le nombre rejoué après eux |
+| `git grep -n "facture d.acompte" -- CHANGELOG.md` | 2. aucune entrée au `CHANGELOG.md` | corrigé : l'entrée en tête du 22 décembre |
+| `ls docs/lot-planche-facture-d-acompte.*` | 3. la page de ce document manquait | corrigé : `node scripts/md-en-page.mjs docs/lot-planche-facture-d-acompte.md` |
+| `git grep -n "data-sujet\|planche-variantes" -- appli/scripts scripts` | 4. `appli/scripts/sans-banque-suite/composer.mjs` garde une copie entière de ce que l'option `sujets` porte | écarté : la recomposer veut la figer à nouveau, et ses états « Aujourd'hui » montreraient le code d'aujourd'hui, où ses choix sont codés depuis ; une planche choisie raconte le chemin (`CLAUDE.md` §3 bis). Écrit dans `TODO.md` (la ligne du calage), avec les six autres copies |
+| `git grep -ln "const caler" -- appli/scripts scripts` | 5. la ligne du `TODO.md` sur le calage ne disait ni qu'il est remonté pour les planches neuves, ni les vraies copies (`notifications-telephone` n'en a pas) ; le commentaire de `dossier-sans-banque/composer.mjs` renvoyait encore « au prochain lot de niveau 2 » | corrigé : la ligne dit ce qui est remonté, les sept copies que la commande rend, et pourquoi elles restent ; le commentaire renvoie au composeur et au `TODO.md` (le HTML de cette planche n'est pas recomposé : seul un commentaire change) |
+| `npm run niveau` | 6. aucune ligne pour `figer.mts`, que `tsc` compile | corrigé : la ligne est ajoutée plus haut ; `npx tsc --noEmit`, 0 erreur |
+| ce qu'elle n'a pas pu vérifier | les types de `figer.mts`, la publication, le fond du papier, les 20 gestes | `npx tsc --noEmit` : 0 erreur ; la publication suit `main`, pas encore ; le fond du papier (les mentions de la facture d'acompte, CGI ann. II art. 242 nonies A, et la reprise de la TVA déjà facturée sur la facture des travaux) va à sa comptable, voir « Ce qui reste ouvert » ; les 20 gestes joués par la session (« Les contrôles ») |
 
 ## La mesure
 
-- trouvé par la revue : 0
+- trouvé par la revue : 6
 - trouvé par le patron après livraison : 0
 
 ## Ce qui reste ouvert, et qui le tranche
@@ -109,6 +123,6 @@ chaque facture d'acompte déduite), à confirmer par sa comptable.
 |---|---|
 | A ou B | lui |
 | Le 19 décembre il avait répondu « non » à une facture d'acompte « pour le comptable » (`TODO.md:116`) ; le 20, « 4. Oui » pour ses clients professionnels. La planche suit la seconde réponse | lui, s'il la voulait autrement |
-| La mention de chaque facture d'acompte sur la facture des travaux | sa comptable, à confirmer |
+| La mention de chaque facture d'acompte sur la facture des travaux, les mentions de la facture d'acompte (CGI ann. II art. 242 nonies A), et si la facture des travaux reprend la TVA déjà facturée plutôt que de déduire l'acompte sous le total | sa comptable, à confirmer |
 | La poussée sur `main`, qui publie la planche | lui : son go (sa règle du 21 décembre) |
 | Le code de la vague 2 (la TVA de l'acompte au relevé du mois reçu, la ligne de banque justifiée par l'acompte, la facture d'acompte) | nous, une fois la planche choisie ; migration au-dessus de 0252 |
