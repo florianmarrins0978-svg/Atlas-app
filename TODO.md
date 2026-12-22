@@ -34,9 +34,9 @@
 | | |
 |---|---|
 | codé (niveau 3, migrations 0247 à 0249) | les cinq choix ; la revue (douze points) et ses corrections |
-| à lui, à dessiner | l'écran de sa comptable titre « Ligne de banque » la colonne d'un ticket sans banque et ne dit pas comment il a été payé (`src/app/comptable/[jeton]/Verification.tsx:292`) ; une facture dont l'IA n'a pas lu les deux totaux, ou sans TVA, n'a aucun geste pour les taper ; au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) |
-| à lui ou à sa comptable | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
-| limites connues | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime |
+| à lui, ~~à dessiner~~ dessinés le 22 décembre, **à choisir** : `appli/soignee/sans-banque-quatre-choix.html` (`docs/lot-planche-sans-banque-quatre-choix.md`) | l'écran de sa comptable titre « Ligne de banque » la colonne d'un ticket sans banque et ne dit pas comment il a été payé (`src/app/comptable/[jeton]/Verification.tsx:292`) ; une facture dont l'IA n'a pas lu les deux totaux, ou sans TVA, n'a aucun geste pour les taper ; au relevé, « Sans ticket » sous un virement qui attend une facture (`[periode]/page.tsx:135`, d'avant le lot) |
+| à lui ou à sa comptable : ~~à rédiger~~ rédigées le 22 décembre, questions 10 et 11 de `appli/soignee/questions-au-comptable.html`, **à lui envoyer** | une facture de partenaire, comme tout ticket « Autre », est déduite dans Ma TVA et écrite TTC au 471 sans TVA (`categories-comptables.ts:99`) ; une facture jointe à une ligne d'un autre montant : le FEC prend la TVA au prorata du payé (206,25 €), Ma TVA garde celle de la pièce (208,33 €) |
+| limites connues | la même facture déposée sur la fiche ET photographiée dans Ma TVA compte deux fois (dessiné le 22 décembre, « En double » de la même planche, **à choisir**) ; la date d'une facture est celle de son dépôt, pas celle qu'elle imprime |
 
 ## ⏳ CORRIGER UN IMPORT (ses réponses du 21 décembre 2026) : BATTERIE VERTE AVEC LES SESSIONS 3 ET 8, SUR `main`
 
