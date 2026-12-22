@@ -338,7 +338,7 @@ async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferS
  * elle (`refusDuOuiApresLArret`). Une ligne rejetée se relit telle qu'elle
  * est maintenant : c'est sa correction que son comptable attend. Un acompte
  * à TVA figée se relit acompte, sous son devis, comme avant son retrait : son
- * annulation le dit (`acompteHt`), ou le règlement retiré qui l'a gardé
+ * annulation le dit (`surSonDevis`), ou le règlement retiré qui l'a gardé
  * (`reglements_retires.tva_de_l_acompte`) quand sa facture l'avait repris.
  */
 async function reponsesALArret(
@@ -361,7 +361,7 @@ async function reponsesALArret(
   const figeAuRetrait = new Map(retires.flatMap((r) => (r.tva ? [[r.id, r.tva] as const] : [])));
   const acompteDe = (c: Correction): AcompteDeLaLigne | null => {
     const tva = figeAuRetrait.get(c.reglementId);
-    if (c.acompteHt === null && !tva) return null;
+    if (!c.surSonDevis && !tva) return null;
     return { devis: tva?.devis ?? c.facture, client: tva?.client ?? c.client, paiementId: c.reglementId, montant: (c.montant / 100).toFixed(2), moyen: c.moyen };
   };
   const numeros = [...new Set([...parCle.values()].filter((c) => acompteDe(c) === null).map((c) => c.facture))];
@@ -380,7 +380,7 @@ async function reponsesALArret(
       continue;
     }
     const totalTtc = totaux.get(c.facture);
-    // La clé étrangère de l'annulation vers sa facture (0252) l'interdit.
+    // Hors son devis, l'annulation lie sa facture (0252), sous ce numéro.
     if (totalTtc === undefined) throw new Error(`L'annulation du règlement ${c.reglementId} vise la facture ${c.facture}, introuvable.`);
     reponses.set(l.cle, { factureEmise: { numero: c.facture, totalTtc, paiementId: c.reglementId }, acompteRecu: null });
   }

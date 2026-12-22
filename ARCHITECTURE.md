@@ -44757,3 +44757,21 @@ sa pièce et sa date sont les siennes (`EntreeDuFec.facturesDAcompte`, lu par
 l'effacement d'un client, et l'archive gardée la compte
 (`derniere_echeance_de_l_archive`, redéfinie en 0256).
 
+
+## §763 : Un acompte annulé sous son devis
+
+Trouvé en réunissant les acomptes (§760 à §762) et les annulations sur le PDF
+et chez la comptable (§752), le 22 décembre 2026. Un acompte qu'aucune facture
+n'avait repris s'annule sous le numéro de son devis (0255) ; le registre des
+annulations lui cherchait une facture, et le PDF du dossier comme les deux
+écrans de la comptable tombaient.
+
+**Une annulation dit si sa pièce est son devis** (`Correction.surSonDevis`) :
+la base le dit par la facture qu'elle lie (`lireLesCorrections`), jamais par
+le numéro, qu'un devis peut partager avec une facture. Sous son devis, elle
+n'a **ni reste dû ni facture à ouvrir** (`dite`, `annulationsALire`,
+`rangsDuDossierEnCours`, `factureAnnuleeParJeton`), ne revient sur aucune
+facture quand on relit un dossier arrêté, et **se nomme « Acompte »** au
+registre comme au FEC : noté sur le chantier ou sur un brouillon, il n'a
+laissé aucune trace d'où lire son nom. Un règlement, lui, a toujours sa
+facture au dossier ; sans elle, le registre le dit et s'arrête.

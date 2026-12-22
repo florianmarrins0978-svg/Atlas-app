@@ -24,10 +24,12 @@ acomptes, mesurés ensemble sur `main`.
 
 | Liste | Commande | Nombre |
 |---|---|---|
-| Les branches des quatre sessions, et ce qu'elles ont que `main` n'a pas | `git rev-list --count origin/main..origin/claude/<branche>` | 1 : 0 ; 5 : 6 ; 6 : 1 (la ligne de `TODO.md`) ; 8 : 0 |
+| Les branches des quatre sessions, et ce qu'elles ont que `main` n'a pas | `for b in pensive-allen-yv7gm8 fervent-feynman-km6qo1 charming-cori-10kc7n zen-johnson-74d5i5; do git rev-list --count origin/main..origin/claude/$b; done` | 1 : 0 ; 5 : 6 ; 6 : 1 (la ligne de `TODO.md`) ; 8 : 0 |
 | Les fichiers en conflit | `git diff --name-only --diff-filter=U`, aux deux fusions | 6 avec `main`, 3 avec la session 5 |
 | Les appelants de `allureDesDocuments` | `git grep -n "allureDesDocuments(" -- src` | 6, dont la facture d'acompte, la seule sans document |
-| Ce qui lit le reste dû d'une annulation | `git grep -n "\.reste\b" -- src/lib/annulations-au-registre.ts src/server/pdf/dossier-comptable-pdf.ts src/app/comptable/[jeton]/lignes-a-verifier.ts src/lib/acces-comptable.ts` | 5 lignes dans 3 fichiers, toutes traitées |
+| Ce qui lit le reste dû d'une annulation | `git grep -n -E "(a\|n)\.reste\b" -- src/lib/annulations-au-registre.ts src/server/pdf/dossier-comptable-pdf.ts 'src/app/comptable/[jeton]/lignes-a-verifier.ts' src/lib/acces-comptable.ts src/server/repositories/verification-comptable.ts` | 6 lignes dans 4 fichiers, toutes traitées (la commande d'abord écrite en sortait 9, dont 4 lisaient le reste des ventes : revue, trouvaille 8) |
+| Ce qui lit les annulations (`lireLesCorrections`) | `git grep -n "lireLesCorrections\|correctionsDeLEntreprise" -- src` | 14 lignes, dont `reponsesALArret` (`pour-mon-comptable.ts`), qui reconnaissait l'acompte par `acompteHt` (revue, trouvaille 3) |
+| Les écrans que le niveau rend | `npm run niveau` | 7 écrans ; regardés : le lien de la comptable (`npm run voir -- /comptable/<jeton> --large`) et le PDF du dossier (`pdftotext`), sur un acompte annulé sous son devis ; les autres, par les suites navigateur de la batterie |
 | Ce qui emploie les deux types d'annulation | `git grep -n "AnnulationDuDossier\|AnnulationAuRegistre" -- src` | 13 lignes hors leur fichier |
 | Ce qui construit une `Correction` | `git grep -ln "acompteHt:" -- src scripts appli` | 7 fichiers, chacun porte `surSonDevis` ou le lit de la base |
 | Le libellé d'un moyen | `git grep -n "reglementEnMots(\|moyenDuReglement(" -- src` | 6 |
@@ -43,12 +45,25 @@ acomptes, mesurés ensemble sur `main`.
 
 ## La revue indépendante
 
-Le skill `revue-des-oublis`, sur la fusion entière (`origin/main...HEAD`) :
-voir la section ci-dessous une fois la revue rendue.
+Le skill `revue-des-oublis`, sur la fusion entière (`origin/main...HEAD`).
+
+| Cherché | Trouvé | Ce que la session en a fait |
+|---|---|---|
+| La facture reconnue par son numéro : `git grep -nE "=== c\.facture\|=== a\.facture" -- src` | 1. `src/lib/annulations-au-registre.ts:115` remettait sur une facture de même numéro l'acompte retiré depuis, sous son devis | **Corrigé** (`!c.surSonDevis`, même ligne) ; `npx tsx scripts/test-ecritures-correctives.ts`, saboté rouge |
+| Les lecteurs des annulations : `git grep -n "lireLesCorrections" -- src` | 3. `src/server/repositories/pour-mon-comptable.ts:363` reconnaissait l'acompte par `acompteHt`, vide pour une remise reprise, puis cherchait une facture au numéro du devis | **Corrigé** : `surSonDevis` (même ligne) ; le commentaire de la clé étrangère, faux depuis 0255, réécrit (`pour-mon-comptable.ts:383`) |
+| La porte du lien : `sed -n 173,185p src/server/repositories/verification-comptable.ts` | 4. `verification-comptable.ts:181` ouvrait la facture qui porterait le numéro d'un devis annulé | **Corrigé** : seule une annulation qui a sa facture l'ouvre (`verification-comptable.ts:183`). Le cas sans homonyme est joué (`test-annulations-chez-la-comptable-db.ts`) ; **pas vérifié par une suite** avec un devis et une facture de même numéro : les formats des deux suites se règlent |
+| Les noms : `git grep -n "nomsDesReglements\|lireLesNomsDesReglements" -- src`, `sed -n 540,552p src/server/repositories/paiements-facture.ts` | 2. Noté sur le chantier ou sur un brouillon, l'acompte retiré ne laisse aucune trace : le PDF et les écrans disaient « Règlement par chèque », le FEC « Annulation de l'acompte » | **Corrigé** : sous son devis, c'est un acompte, au registre (`annulations-au-registre.ts:93`) comme au FEC (`fec-import.ts:459`), un seul critère ; montage neuf `acompteSousSonDevisAnnule` ; `npx tsx scripts/test-annulations-chez-la-comptable-db.ts` 7 sur 7, saboté rouge deux fois |
+| Ce que le FEC nomme : `git grep -n -i "facturesDAcompte" -- src/server/dossier-comptable.ts src/lib/zip-du-dossier.ts` | 5. La pièce d'un acompte au FEC est sa facture d'acompte, absente du registre, du .zip et des écrans | **Laissé ouvert, et dit** : la seconde moitié de la question 14 posée à sa comptable (`appli/soignee/questions-au-comptable.html`, q14) ; l'ajouter au registre compterait deux fois la vente (`registreDesVentes`, `dossier-du-comptable.ts:526`) |
+| La mémoire : `git grep -n "surSonDevis" -- '*.md'` | 6. La règle de la fusion n'était écrite nulle part | **Écrite** : `ARCHITECTURE.md` §763 |
+| Les écrans : `npm run niveau` comparé à `grep "voir --"` dans ce document | 7. Aucun écran regardé | **Regardés** : `npm run voir -- /comptable/<jeton> --large` (« Acompte par chèque », ni reste dû ni « Facture ») et `pdftotext` du PDF du dossier (même ligne, « Reste dû » vide) |
+| Les listes : chaque commande des inventaires rejouée, `git grep -n "\.reste\b" -- … \| wc -l` | 8. « Ce qui lit le reste dû » rendait 9 lignes pour 5 ; la ligne des branches écrivait `<branche>` | **Corrigées** : les deux commandes réécrites dans « Les inventaires », rejouées (`git grep … \| wc -l` : 6) |
+| ce qu'elle n'a pas pu vérifier : `src/server/repositories/pour-mon-comptable.ts:363` | si le cas de la trouvaille 3 arrive en vrai (un acompte sans facture, sa ligne de banque rangée, retiré) | lu : `src/server/repositories/paiements-facture.ts:585-597`, qui écrit `acompteHt` vide pour une remise reprise ; la correction ne dépend plus d'`acompteHt` ; pas joué par une suite |
+| ce qu'elle n'a pas pu vérifier : `src/lib/exigibilite-tva.ts` | Ma TVA après le retrait d'un acompte annulé sous son devis | joué : `npx tsx scripts/test-tva-d-un-acompte-db.ts` (le dossier suivant rend au 44571 la TVA de l'acompte annulé) ; Ma TVA du mois du retrait : pas vérifié |
+
 
 ## La mesure
 
-- trouvé par la revue : 0
+- trouvé par la revue : 8
 - trouvé par le patron après livraison : 0
 
 ## La batterie

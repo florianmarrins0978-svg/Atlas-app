@@ -336,6 +336,14 @@ async function main() {
     // Un devis et une facture peuvent porter le même numéro (chacun sa suite, son format) : la base dit lequel.
     assert.equal(auRegistre(surLeDevis, { f: facture({ numero: "D-2026-018" }) })[0]!.reste, null, "le devis a pris le reste d'une facture de même numéro");
     assert.throws(() => auRegistre({ facture: "F-2026-099" }), /F-2026-099 manque au dossier/, "un règlement sans sa facture reste une incohérence");
+    // Retiré depuis l'arrêt, il ne revient pas sur la facture qui porterait le numéro de son devis.
+    const homonyme = facture({ numero: "D-2026-018" });
+    const retireDepuis = correction({ ...surLeDevis, reglementId: "a9", jour: "2027-01-08", saisieLe: instant("2027-01-08") });
+    const relue = annulationsDuDossier({ annulations: [correction({ moyen: "cheque", compte: "chequesAEncaisser", montant: 60000, facture: "D-2026-018" })], toutes: [retireDepuis], factures: [homonyme], fenetre, arrets: [sousLaRegle], noms: new Map([["r1", "Acompte"]]) });
+    assert.equal(relue[0]!.reste, 180000, "l'acompte du devis a payé la facture de même numéro");
+    // Noté sur le chantier, il n'a laissé aucun nom : sous son devis, c'est un acompte.
+    assert.match(auRegistre(surLeDevis, { noms: [] })[0]!.quoi, /^Acompte par chèque/);
+    assert.match(auRegistre({}, { noms: [] })[0]!.quoi, /^Règlement en espèces/);
   });
 
   // Les écrans de la comptable relisent un dossier arrêté : ils doivent dire le reste dû de SON PDF.

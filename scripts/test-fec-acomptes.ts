@@ -145,6 +145,9 @@ test("annulé après l'arrêt de son dossier, l'acompte non repris sort du 4191 
     apport: 0,
   };
   assert.equal(libelleDeLAnnulation(annulation), "Annulation de l'acompte par chèque n° 7654321 du 05/11/2026, SARL Bâtir Ouest");
+  // Une remise reprise n'a pas de base au 4191, mais reste l'acompte de son devis.
+  const repriseSansBase: Correction = { ...annulation, acompteHt: null };
+  assert.match(libelleDeLAnnulation(repriseSansBase), /^Annulation de l'acompte/);
   const e = fec({ corrections: [annulation] });
   assert.deepEqual(ecrituresEquilibrees(e).desequilibrees, []);
   assert.equal(solde(e, "4191"), 500000);

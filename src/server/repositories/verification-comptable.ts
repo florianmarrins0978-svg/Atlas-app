@@ -178,7 +178,9 @@ export async function factureAnnuleeParJeton(jeton: string, numero: string, main
   return db.transaction(async (tx) => {
     const ouvert = await ouvrir(tx, jeton, maintenant);
     if (!ouvert) return null;
-    if (!(await annulationsDuDossierRange(tx, ouvert.dossier)).some((a) => a.facture === numero)) return null;
+    // Une annulation sous son devis n'a pas de facture (`reste` vide) : son
+    // numéro peut être celui d'une autre, qui ne s'ouvre pas par elle.
+    if (!(await annulationsDuDossierRange(tx, ouvert.dossier)).some((a) => a.reste !== null && a.facture === numero)) return null;
     const [f] = await clesDesVentes(tx, [{ genre: "facture", numero }]);
     return f?.cle ? { cle: f.cle } : null;
   });

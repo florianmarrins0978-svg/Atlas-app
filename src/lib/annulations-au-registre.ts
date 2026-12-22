@@ -92,7 +92,9 @@ function dite(a: Correction, e: CeQuiLesNomme): AnnulationDuDossier {
     facture: a.facture,
     jour: a.jour,
     client: a.client,
-    nom: `${e.noms.get(a.reglementId) ?? "Règlement"}${moyenDuReglement(a.moyen, a.numero)}`,
+    // Sous son devis, c'est un acompte : noté sur le chantier ou sur un
+    // brouillon, il n'a laissé aucune trace d'où lire son nom.
+    nom: `${e.noms.get(a.reglementId) ?? (a.surSonDevis ? "Acompte" : "Règlement")}${moyenDuReglement(a.moyen, a.numero)}`,
     origine: arret ? nomDuDossierArrete(arret, a.jour) : `du ${jourNumerique(a.jourDOrigine)}`,
     montant: a.montant,
     reste: facture && !a.surSonDevis ? resteALaFin(facture, e.fenetre) : null,
@@ -112,7 +114,7 @@ export function annulationsDuDossier(e: CeQuiLesNomme & { annulations: readonly 
   // sa TVA figée n'y change rien (`etatAu`).
   const factures = e.factures.map((f) => ({
     ...f,
-    paiements: [...f.paiements, ...retiresDepuis.filter((c) => c.facture === f.numero).map((c) => ({ id: c.reglementId, date: c.jourDOrigine, saisiLe: c.saisieDOrigine, montant: c.montant, moyen: c.moyen, numero: c.numero, figees: null }))],
+    paiements: [...f.paiements, ...retiresDepuis.filter((c) => !c.surSonDevis && c.facture === f.numero).map((c) => ({ id: c.reglementId, date: c.jourDOrigine, saisiLe: c.saisieDOrigine, montant: c.montant, moyen: c.moyen, numero: c.numero, figees: null }))],
   }));
   return e.annulations.filter(queLeFecEcrit).map((a) => dite(a, { ...e, factures }));
 }

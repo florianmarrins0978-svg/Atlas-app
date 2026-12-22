@@ -12,7 +12,7 @@ import { exerciceDuJour } from "../src/lib/exercice";
 import { empreinteDuCode } from "../src/server/empreinte-du-code";
 import { getEnv } from "../src/server/env";
 import { fermerLimiteur } from "../src/server/rate-limit";
-import { acompteAnnule, arreter, ilYA, cleDuPdf } from "./_annulation-au-dossier";
+import { acompteAnnule, acompteSousSonDevisAnnule, arreter, ilYA, cleDuPdf } from "./_annulation-au-dossier";
 import { noter, vendre, type Ctx } from "./_simulation-du-dossier";
 import { nettoyerBase } from "./_test-db";
 
@@ -141,6 +141,26 @@ async function main() {
     assert.equal(reste.length, 1);
     await retirerPaiement(a, reste[0]!.id);
     assert.deepEqual(sansCle((await dossierParJeton(lien.jeton))!.annulations), [DITE_ARRETEE]);
+  });
+
+  // Trouvé à la fusion avec le lot des acomptes : un acompte noté sur le
+  // chantier, que son dossier arrêté avait rangé sous son devis, puis retiré.
+  // Le registre lui cherchait une facture et tombait.
+  const g = await contexte("gamma");
+  const accesG = (await accesDeLEntreprise(g)).personnes[0]!.id;
+  const leroy = await acompteSousSonDevisAnnule(g);
+  const SOUS_LE_DEVIS = { facture: leroy.devis, jour: ilYA(0), client: "M. Leroy", nom: "Acompte par chèque", montant: 30000, reste: null };
+
+  await test("un acompte annulé sous son devis se lit « Acompte », sans reste dû ni facture à ouvrir, en cours puis arrêté", async () => {
+    const lu = await dossierEnCoursDuClient(session, accesG, new Date());
+    assert.ok(lu && lu !== "cache");
+    assert.deepEqual(sansCle(lu.annulations), [SOUS_LE_DEVIS]);
+    assert.equal(await pieceDuDossierAuCabinet(session, accesG, DOSSIER_EN_COURS, `facture-${leroy.devis}`, new Date()), null);
+    const dossier = await arreter(g, ilYA(29), ilYA(0));
+    const lienG = await creerLienComptable(g, dossier, new Date());
+    assert.ok(lienG.ok);
+    assert.deepEqual(sansCle((await dossierParJeton(lienG.jeton))!.annulations), [SOUS_LE_DEVIS]);
+    assert.equal(await factureAnnuleeParJeton(lienG.jeton, leroy.devis), null);
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

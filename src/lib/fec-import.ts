@@ -455,9 +455,9 @@ export function libelleDuReglement(r: Pick<ReglementDuDossier, "moyen" | "numero
  * ce qu'elle annule, et de quand, pour que le comptable retrouve l'écriture
  * du dossier arrêté qu'elle défait.
  */
-export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client" | "acompteHt">): string {
-  const mots = reglementEnMots(c.acompteHt === null ? "Règlement" : "Acompte", c.moyen, c.numero);
-  const article = c.acompteHt === null ? "du " : "de l'";
+export function libelleDeLAnnulation(c: Pick<Correction, "moyen" | "numero" | "jourDOrigine" | "client" | "surSonDevis">): string {
+  const mots = reglementEnMots(c.surSonDevis ? "Acompte" : "Règlement", c.moyen, c.numero);
+  const article = c.surSonDevis ? "de l'" : "du ";
   return `Annulation ${article}${enMinuscule(mots)} du ${jourNumerique(c.jourDOrigine)}, ${c.client}`;
 }
 
