@@ -46,14 +46,14 @@ Rien dans `src/`.
 
 ## Ce que chaque modification peut casser ailleurs
 
-| Modification | Ce qu'elle peut casser | Vérifié par |
-|---|---|---|
-| l'option `sujets` du moteur commun | les 59 autres planches | elle ne s'active que si `sujets` est donné : les autres reçoivent la même page qu'avant. `npx tsx scripts/test-planche-figee-barre.ts`, vert |
-| la planche des quatre choix sans son code de variantes | ses états et ses gestes | recomposée sur ses écrans figés ; mêmes `data-va` qu'avant (`diff` des listes, vide) ; ses 14 gestes rejoués : 0 inattendu, 0 muet ; la variante allumée et sa phrase relues sur 4 gestes |
-| `appli/essais.html` | la page des essais, son assemblage | `npx tsx scripts/test-assembler-site.ts`, vert |
-| `TODO.md` | le contrôle des titres | `npx tsx scripts/test-todo-sans-titre-menteur.ts`, vert |
-| `appli/scripts/facture-d-acompte/figer.mts`, que `tsc` compile (`npm run niveau`) | les Types de tout le dépôt | `npx tsc --noEmit`, 0 erreur |
-| le commentaire de `appli/scripts/dossier-sans-banque/composer.mjs` | rien d'autre qu'un commentaire | `npx tsx scripts/test-pas-de-pansement.ts`, vert (il lit la marque `pansement assumé`) |
+| Modification | Le même défaut ailleurs | Qui emploie ce qui a été touché | Ce qui y a été joué (la suite, ou « pas vérifié ») |
+|---|---|---|---|
+| l'option `sujets` du moteur commun (`scripts/planche-figee/composer.mjs`) | `git grep -ln "const caler" -- appli/scripts` : 7 planches gardent leur copie du calage, écrites dans `TODO.md` (revue, trouvaille 4) | `grep -rln "planche-figee/composer.mjs" appli scripts \| wc -l` : 61 ; `grep -rln "sujets:" appli/scripts \| wc -l` : 2 l'emploient | `npx tsx scripts/test-planche-figee-barre.ts` : vert ; les 59 autres planches ne sont pas recomposées : elle ne s'active que si `sujets` est donné, leurs pages ne changent pas (pas vérifié en les recomposant) |
+| la planche des quatre choix sans son code de variantes | `git grep -n "planche-variantes" -- appli/scripts` : sa copie partie, reste celle de `sans-banque-suite` (revue, trouvaille 4) | `grep -rn "sans-banque-quatre-choix/composer" --include=*.mjs --include=*.ts . \| grep -v node_modules` : aucun appelant | recomposée sur ses écrans figés ; `data-va` identiques (`diff`, vide) ; `parcourir.mjs`, 14 gestes : 0 inattendu, 0 muet, 0 erreur ; la variante allumée et sa phrase relues sur 4 gestes |
+| `appli/essais.html`, un lien de plus | `grep -c "facture-d-acompte.html" appli/essais.html` : 1 | `grep -l "essais.html" scripts/test-*.ts \| wc -l` : 4 suites | `npx tsx scripts/test-assembler-site.ts`, `test-aucun-tiret.ts`, `test-nom-cause.ts` : verts |
+| `TODO.md`, deux lignes | `grep -n "facture-d-acompte.html" TODO.md` : 1 renvoi | `grep -rln "TODO.md" scripts/test-*.ts \| wc -l` : 33 suites le lisent | `npx tsx scripts/test-todo-sans-titre-menteur.ts`, `node scripts/verifier-memoire.mjs` : verts ; les 33 jouées par `npm run verifier:avant-fusion` : vert |
+| `appli/scripts/facture-d-acompte/figer.mts`, neuf, que `tsc` compile (`npm run niveau`) | `ls appli/scripts/*/figer.mts` : le modèle `sans-banque-quatre-choix`, dont il reprend la connexion | `grep -rn "facture-d-acompte/figer" --include=*.ts --include=*.mjs --include=*.mts . \| grep -v node_modules` hors de son dossier : 0 appelant | `npx tsc --noEmit` : 0 erreur ; joué contre la base locale montée et `next dev` : 1 écran et 3 papiers figés |
+| le commentaire de `appli/scripts/dossier-sans-banque/composer.mjs` | `grep -c "pansement assumé" appli/scripts/*/composer.mjs` : 2 planches en portent | `grep -rn "dossier-sans-banque/composer" --include=*.mjs --include=*.ts . \| grep -v node_modules` : aucun appelant ; un commentaire, le HTML de la planche n'est pas recomposé | `npx tsx scripts/test-pas-de-pansement.ts` : vert |
 
 ## Ce qui a été fait autrement, et pourquoi
 
@@ -105,7 +105,7 @@ code puis corrigée ou écartée.
 | Ce qu'elle a cherché | Ce qu'elle a trouvé | Ce que la session en a fait, et ce qu'elle a lu pour le dire |
 |---|---|---|
 | `git diff --name-only origin/main...HEAD \| wc -l` | 1. l'inventaire annonçait 11 fichiers, la commande en rendait 9 | corrigé : le `CHANGELOG.md` et la page sont venus (trouvailles 2 et 3) ; l'inventaire dit le nombre rejoué après eux |
-| `git grep -n "facture d.acompte" -- CHANGELOG.md` | 2. aucune entrée au `CHANGELOG.md` | corrigé : l'entrée en tête du 22 décembre |
+| `git grep -n "facture d.acompte" -- CHANGELOG.md` | 2. aucune entrée au `CHANGELOG.md` | corrigé : l'entrée en tête du 22 décembre, relue par `grep -n "La facture d'acompte" CHANGELOG.md` |
 | `ls docs/lot-planche-facture-d-acompte.*` | 3. la page de ce document manquait | corrigé : `node scripts/md-en-page.mjs docs/lot-planche-facture-d-acompte.md` |
 | `git grep -n "data-sujet\|planche-variantes" -- appli/scripts scripts` | 4. `appli/scripts/sans-banque-suite/composer.mjs` garde une copie entière de ce que l'option `sujets` porte | écarté : la recomposer veut la figer à nouveau, et ses états « Aujourd'hui » montreraient le code d'aujourd'hui, où ses choix sont codés depuis ; une planche choisie raconte le chemin (`CLAUDE.md` §3 bis). Écrit dans `TODO.md` (la ligne du calage), avec les six autres copies |
 | `git grep -ln "const caler" -- appli/scripts scripts` | 5. la ligne du `TODO.md` sur le calage ne disait ni qu'il est remonté pour les planches neuves, ni les vraies copies (`notifications-telephone` n'en a pas) ; le commentaire de `dossier-sans-banque/composer.mjs` renvoyait encore « au prochain lot de niveau 2 » | corrigé : la ligne dit ce qui est remonté, les sept copies que la commande rend, et pourquoi elles restent ; le commentaire renvoie au composeur et au `TODO.md` (le HTML de cette planche n'est pas recomposé : seul un commentaire change) |

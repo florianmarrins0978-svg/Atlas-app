@@ -129,38 +129,45 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th>Modification</th>
-<th>Ce qu'elle peut casser</th>
-<th>Vérifié par</th>
+<th>Le même défaut ailleurs</th>
+<th>Qui emploie ce qui a été touché</th>
+<th>Ce qui y a été joué (la suite, ou « pas vérifié »)</th>
 </tr></thead><tbody>
 <tr>
-<td>l'option <code>sujets</code> du moteur commun</td>
-<td>les 59 autres planches</td>
-<td>elle ne s'active que si <code>sujets</code> est donné : les autres reçoivent la même page qu'avant. <code>npx tsx scripts/test-planche-figee-barre.ts</code>, vert</td>
+<td>l'option <code>sujets</code> du moteur commun (<code>scripts/planche-figee/composer.mjs</code>)</td>
+<td><code>git grep -ln "const caler" -- appli/scripts</code> : 7 planches gardent leur copie du calage, écrites dans <code>TODO.md</code> (revue, trouvaille 4)</td>
+<td><code>grep -rln "planche-figee/composer.mjs" appli scripts | wc -l</code> : 61 ; <code>grep -rln "sujets:" appli/scripts | wc -l</code> : 2 l'emploient</td>
+<td><code>npx tsx scripts/test-planche-figee-barre.ts</code> : vert ; les 59 autres planches ne sont pas recomposées : elle ne s'active que si <code>sujets</code> est donné, leurs pages ne changent pas (pas vérifié en les recomposant)</td>
 </tr>
 <tr>
 <td>la planche des quatre choix sans son code de variantes</td>
-<td>ses états et ses gestes</td>
-<td>recomposée sur ses écrans figés ; mêmes <code>data-va</code> qu'avant (<code>diff</code> des listes, vide) ; ses 14 gestes rejoués : 0 inattendu, 0 muet ; la variante allumée et sa phrase relues sur 4 gestes</td>
+<td><code>git grep -n "planche-variantes" -- appli/scripts</code> : sa copie partie, reste celle de <code>sans-banque-suite</code> (revue, trouvaille 4)</td>
+<td><code>grep -rn "sans-banque-quatre-choix/composer" --include=<em>.mjs --include=</em>.ts . | grep -v node_modules</code> : aucun appelant</td>
+<td>recomposée sur ses écrans figés ; <code>data-va</code> identiques (<code>diff</code>, vide) ; <code>parcourir.mjs</code>, 14 gestes : 0 inattendu, 0 muet, 0 erreur ; la variante allumée et sa phrase relues sur 4 gestes</td>
 </tr>
 <tr>
-<td><code>appli/essais.html</code></td>
-<td>la page des essais, son assemblage</td>
-<td><code>npx tsx scripts/test-assembler-site.ts</code>, vert</td>
+<td><code>appli/essais.html</code>, un lien de plus</td>
+<td><code>grep -c "facture-d-acompte.html" appli/essais.html</code> : 1</td>
+<td><code>grep -l "essais.html" scripts/test-*.ts | wc -l</code> : 4 suites</td>
+<td><code>npx tsx scripts/test-assembler-site.ts</code>, <code>test-aucun-tiret.ts</code>, <code>test-nom-cause.ts</code> : verts</td>
 </tr>
 <tr>
-<td><code>TODO.md</code></td>
-<td>le contrôle des titres</td>
-<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code>, vert</td>
+<td><code>TODO.md</code>, deux lignes</td>
+<td><code>grep -n "facture-d-acompte.html" TODO.md</code> : 1 renvoi</td>
+<td><code>grep -rln "TODO.md" scripts/test-*.ts | wc -l</code> : 33 suites le lisent</td>
+<td><code>npx tsx scripts/test-todo-sans-titre-menteur.ts</code>, <code>node scripts/verifier-memoire.mjs</code> : verts ; les 33 jouées par <code>npm run verifier:avant-fusion</code> : vert</td>
 </tr>
 <tr>
-<td><code>appli/scripts/facture-d-acompte/figer.mts</code>, que <code>tsc</code> compile (<code>npm run niveau</code>)</td>
-<td>les Types de tout le dépôt</td>
-<td><code>npx tsc --noEmit</code>, 0 erreur</td>
+<td><code>appli/scripts/facture-d-acompte/figer.mts</code>, neuf, que <code>tsc</code> compile (<code>npm run niveau</code>)</td>
+<td><code>ls appli/scripts/*/figer.mts</code> : le modèle <code>sans-banque-quatre-choix</code>, dont il reprend la connexion</td>
+<td><code>grep -rn "facture-d-acompte/figer" --include=<em>.ts --include=</em>.mjs --include=*.mts . | grep -v node_modules</code> hors de son dossier : 0 appelant</td>
+<td><code>npx tsc --noEmit</code> : 0 erreur ; joué contre la base locale montée et <code>next dev</code> : 1 écran et 3 papiers figés</td>
 </tr>
 <tr>
 <td>le commentaire de <code>appli/scripts/dossier-sans-banque/composer.mjs</code></td>
-<td>rien d'autre qu'un commentaire</td>
-<td><code>npx tsx scripts/test-pas-de-pansement.ts</code>, vert (il lit la marque <code>pansement assumé</code>)</td>
+<td><code>grep -c "pansement assumé" appli/scripts/*/composer.mjs</code> : 2 planches en portent</td>
+<td><code>grep -rn "dossier-sans-banque/composer" --include=<em>.mjs --include=</em>.ts . | grep -v node_modules</code> : aucun appelant ; un commentaire, le HTML de la planche n'est pas recomposé</td>
+<td><code>npx tsx scripts/test-pas-de-pansement.ts</code> : vert</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
@@ -226,7 +233,7 @@
 <tr>
 <td><code>git grep -n "facture d.acompte" -- CHANGELOG.md</code></td>
 <td>2. aucune entrée au <code>CHANGELOG.md</code></td>
-<td>corrigé : l'entrée en tête du 22 décembre</td>
+<td>corrigé : l'entrée en tête du 22 décembre, relue par <code>grep -n "La facture d'acompte" CHANGELOG.md</code></td>
 </tr>
 <tr>
 <td><code>ls docs/lot-planche-facture-d-acompte.*</code></td>
